@@ -205,12 +205,38 @@ function moduleConstant(name: string, source: string): string | null {
   return value.length > 0 ? value : null;
 }
 
+/** Values of `CLASSES.{key}` imported from a shared classes module, so computed control classes stay readable. */
+const importedClassesCache = new Map<string, Map<string, string>>();
+
+function importedClasses(file: string, source: string): Map<string, string> | null {
+  const importMatch = /import\s*\{[^}]*\bCLASSES\b[^}]*\}\s*from\s*['"]([^'"]+)['"]/.exec(source);
+  if (!importMatch) return null;
+  const base = path.resolve(path.dirname(path.join(ROOT, file)), importMatch[1]);
+  let resolved = base;
+  if (!fs.existsSync(resolved)) {
+    if (fs.existsSync(`${base}.ts`)) resolved = `${base}.ts`;
+    else if (fs.existsSync(`${base}.tsx`)) resolved = `${base}.tsx`;
+    else return null;
+  }
+  const cached = importedClassesCache.get(resolved);
+  if (cached) return cached;
+  const text = fs.readFileSync(resolved, 'utf8');
+  const bodyMatch = /export\s+const\s+CLASSES\s*=\s*\{([\s\S]*?)\n\};/.exec(text);
+  if (!bodyMatch) return null;
+  const values = new Map<string, string>();
+  for (const entry of bodyMatch[1].matchAll(/^\s*([A-Za-z_$][\w$]*)\s*:\s*'((?:[^'\\]|\\.)*)',?\s*$/gm)) {
+    values.set(entry[1], entry[2].replace(/\\'/g, "'"));
+  }
+  importedClassesCache.set(resolved, values);
+  return values;
+}
+
 /**
  * Reads a class expression without a JSX parser: quoted literals, template literal bodies and
  * ternary arms are collected, and a bare identifier is followed into its module constant. What is
  * left over (a call, an unknown identifier) is recorded rather than assumed away.
  */
-function resolveClassExpression(expression: string, source: string, depth = 0): ClassResolution {
+function resolveClassExpression(expression: string, source: string, file: string, depth = 0): ClassResolution {
   const tokens: string[] = [];
   const unresolved: string[] = [];
   let rest = '';
@@ -255,7 +281,7 @@ function resolveClassExpression(expression: string, source: string, depth = 0): 
           inner += nested;
           cursor += 1;
         }
-        const resolved = resolveClassExpression(inner, source, depth + 1);
+        const resolved = resolveClassExpression(inner, source, file, depth + 1);
         tokens.push(...resolved.tokens);
         unresolved.push(...resolved.unresolved);
         cursor += 1;
@@ -283,6 +309,19 @@ function resolveClassExpression(expression: string, source: string, depth = 0): 
     index += 1;
   }
 
+  if (rest.includes('CLASSES.')) {
+    const imported = importedClasses(file, source);
+    rest = rest.replace(/CLASSES\.([A-Za-z_$][\w$]*)/g, (whole, key: string) => {
+      const value = imported?.get(key);
+      if (value === undefined) {
+        unresolved.push(whole);
+      } else {
+        tokens.push(...tokensFromLiteral(value));
+      }
+      return '';
+    });
+  }
+
   const IDENTIFIER = /([A-Za-z_$][\w$]*)\s*(\()?/g;
   let match: RegExpExecArray | null;
   while ((match = IDENTIFIER.exec(rest)) !== null) {
@@ -294,7 +333,7 @@ function resolveClassExpression(expression: string, source: string, depth = 0): 
     }
     const constant = depth < 4 ? moduleConstant(name, source) : null;
     if (constant !== null) {
-      const resolved = resolveClassExpression(constant, source, depth + 1);
+      const resolved = resolveClassExpression(constant, source, file, depth + 1);
       tokens.push(...resolved.tokens);
       unresolved.push(...resolved.unresolved);
       continue;
@@ -311,7 +350,7 @@ function resolveClassExpression(expression: string, source: string, depth = 0): 
 }
 
 /** The class tokens of a control, whatever form `className` takes. */
-function resolveClassName(attributes: string, source: string): ClassResolution | null {
+function resolveClassName(attributes: string, source: string, file: string): ClassResolution | null {
   const start = /className\s*=\s*/.exec(attributes);
   if (!start) return null;
   const from = start.index + start[0].length;
@@ -331,7 +370,7 @@ function resolveClassName(attributes: string, source: string): ClassResolution |
       if (brace === 0) break;
     }
   }
-  return resolveClassExpression(attributes.slice(from + 1, index), source);
+  return resolveClassExpression(attributes.slice(from + 1, index), source, file);
 }
 
 /** A size class, or padding that reaches the floor around a 16px glyph. */
@@ -371,7 +410,7 @@ function report(control: Control, message: string): void {
 
 function checkControl(control: Control, source: string): void {
   controls += 1;
-  const resolution = resolveClassName(control.attributes, source);
+  const resolution = resolveClassName(control.attributes, source, control.file);
   const tokens = resolution?.tokens ?? [];
   const label = `<${control.tag}>`;
   if (tokens.includes('sr-only')) return;

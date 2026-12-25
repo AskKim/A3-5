@@ -1171,8 +1171,13 @@ export default defineConfig(() => {
                 // `SampleParentWarning` rides here too: five lazy creation doors import it, and left
                 // alone it is its own chunk and precache entry for under a KiB of warning. Every
                 // door already loads this chunk, so grouping adds no chunk, entry or boot byte.
+                // `settings-sync/settingsClasses.ts` is imported by `SettingsRouteView`,
+                // `HealthReferencePanel` and the entry chunk, so left alone rolldown makes a
+                // standalone `settingsClasses` chunk (+1 audit chunk over the 138 ceiling). All
+                // three importers already load `DialogShell`, so grouping it here adds no chunk,
+                // no precache entry and no static edge.
                 name: 'DialogShell',
-                test: /[\\/]src[\\/]components[\\/](?:DialogShell|SampleParentWarning)\.tsx$|[\\/]src[\\/]app[\\/]ports[\\/]storageStress\.ts$|[\\/]src[\\/]app[\\/]adminQuickAddPack\.ts$|[\\/]src[\\/]domain[\\/]storageStress\.ts$/,
+                test: /[\\/]src[\\/]components[\\/](?:DialogShell|SampleParentWarning)\.tsx$|[\\/]src[\\/]components[\\/]settings-sync[\\/]settingsClasses\.ts$|[\\/]src[\\/]app[\\/]ports[\\/]storageStress\.ts$|[\\/]src[\\/]app[\\/]adminQuickAddPack\.ts$|[\\/]src[\\/]domain[\\/]storageStress\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 13,
               },

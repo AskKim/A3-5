@@ -9,6 +9,7 @@
  * owns every handler, lock and piece of state; this module renders the same element tree in the
  * same order and keeps the same guards and formatting.
  */
+import { CLASSES } from './hubClasses';
 import { Archive, Database, Download, Eye, EyeOff, FileSpreadsheet, Images, Info, Loader2, Lock, ShieldCheck } from 'lucide-react';
 
 import type { BackupStatusEvaluation } from '../../domain/backupStatus';
@@ -29,9 +30,9 @@ import type { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import type { DeviceCapabilityTierNumber, HeavyZipExportGate } from '@engine/primitives/deviceCapabilityProfile';
 
 const HUB_CLASS_1 =
-  'min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-base font-medium hover:bg-[var(--workspace-subtle)] disabled:opacity-60 inline-flex items-center justify-center gap-1.5';
+  `${CLASSES.H} border ${CLASSES.g} ${CLASSES.v} ${CLASSES.Q} ${CLASSES.p} gap-1.5`;
 const HUB_CLASS_4 =
-  'text-base text-[var(--workspace-muted)]';
+  CLASSES.b;
 
 interface HubBackupPanelProps {
   activeDeviceTier: DeviceCapabilityTierNumber;
@@ -186,9 +187,9 @@ export function HubBackupPanel({
   <section
     id="hub-section-backup"
     aria-labelledby={`${baseId}-backup-heading`}
-    className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-5 sm:p-6 space-y-5"
+    className={`bg-[var(--workspace-surface)] ${CLASSES.a} rounded-2xl p-5 sm:p-6 space-y-5`}
   >
-    <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--workspace-border)] pb-4">
+    <div className={`${CLASSES.L} gap-3 border-b border-[var(--workspace-border)] pb-4`}>
       <div className="space-y-1">
         <div className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[var(--workspace-sage)]">
           Section 01 · Redundant Disaster Protection
@@ -211,13 +212,13 @@ export function HubBackupPanel({
           backup into another program.
         </p>
       </div>
-      <ShieldCheck className="w-5 h-5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+      <ShieldCheck className={`w-5 h-5 ${CLASSES.n}`} aria-hidden="true" />
     </div>
 
     {showDevPreviewDownloadNote && (
       <div
         role="note"
-        className="flex items-start gap-2 p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-base text-[var(--workspace-muted)]"
+        className={`flex items-start gap-2 p-3 ${CLASSES.m} border ${CLASSES.f} text-[var(--workspace-muted)]`}
       >
         <Info className="w-3.5 h-3.5 mt-0.5 shrink-0 text-[var(--workspace-sage)]" aria-hidden="true" />
         <span>
@@ -235,16 +236,16 @@ export function HubBackupPanel({
             : 'bg-[var(--workspace-terracotta-tint)] border-[var(--workspace-terracotta)]'
         }`}
       >
-        <div className="flex flex-wrap items-center justify-between gap-2 font-semibold text-[var(--workspace-ink)]">
+        <div className={`${CLASSES.s} ${CLASSES.h}`}>
           <span>{backupStatus.headline}</span>
           {backupStatus.lastExportRelative && (
-            <span className="font-mono text-base text-[var(--workspace-muted)]">
+            <span className={`font-mono ${CLASSES.b}`}>
               {backupStatus.lastExportRelative}
             </span>
           )}
         </div>
         <p className={HUB_MUTED_TEXT_CLASS}>{backupStatus.detailOnHub}</p>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-base font-mono text-[var(--workspace-muted)] pt-0.5">
+        <div className={`flex flex-wrap items-center gap-x-4 gap-y-1 text-base ${CLASSES.I} pt-0.5`}>
           <span>Last backup: {backupStatus.lastExportLabel}</span>
           <span>Latest change: {backupStatus.latestChangeLabel}</span>
         </div>
@@ -255,7 +256,7 @@ export function HubBackupPanel({
       <div
         ref={backupErrorRef}
         role="alert"
-        className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-base text-[var(--workspace-ink)] font-medium"
+        className={`p-3 rounded-xl ${CLASSES.c} ${CLASSES.x} font-medium`}
       >
         {backupError}
       </div>
@@ -265,18 +266,18 @@ export function HubBackupPanel({
 
     {/* Optional Backup Encryption Toggle & Passphrase */}
     {cryptoSupported && (
-      <div className="p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2 text-base">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className={`p-3.5 ${CLASSES.m} ${CLASSES.a} space-y-2 text-base`}>
+        <div className={CLASSES.s}>
           <label
             htmlFor={`${baseId}-backup-encrypt-toggle`}
-            className="flex items-center gap-2 font-medium text-[var(--workspace-ink)] cursor-pointer"
+            className={`flex items-center gap-2 ${CLASSES.R} cursor-pointer`}
           >
             <input
               id={`${baseId}-backup-encrypt-toggle`}
               type="checkbox"
               checked={encryptBackupExport}
               onChange={(e) => setEncryptBackupExport(e.target.checked)}
-              className="shrink-0 rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
+              className={`shrink-0 ${CLASSES.t}`}
             />
             <Lock className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
             <span>Protect exported backups with a passphrase</span>
@@ -284,7 +285,7 @@ export function HubBackupPanel({
               Not needed for most keepers
             </span>
           </label>
-          <span className="text-base text-[var(--workspace-muted)]">
+          <span className={CLASSES.b}>
             Uses a passphrase only you know
           </span>
         </div>
@@ -301,7 +302,7 @@ export function HubBackupPanel({
                 onChange={(e) => setBackupExportPassphrase(e.target.value)}
                 placeholder="Passphrase (min 8 chars)"
                 autoComplete="new-password"
-                className="flex-1 min-w-0 min-h-[44px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-base"
+                className={`flex-1 min-w-0 min-h-[44px] px-3 py-1.5 ${CLASSES.A} border ${CLASSES.f}`}
               />
               <button
                 type="button"
@@ -311,7 +312,7 @@ export function HubBackupPanel({
                     ? 'Hide backup passphrase'
                     : 'Show backup passphrase'
                 }
-                className="min-h-[44px] min-w-[44px] px-2.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-center"
+                className={`min-h-[44px] min-w-[44px] px-2.5 rounded-lg border ${CLASSES.d} ${CLASSES.y} justify-center`}
               >
                 {showBackupExportPassphrase ? (
                   <EyeOff className="w-3.5 h-3.5" aria-hidden="true" />
@@ -334,7 +335,7 @@ export function HubBackupPanel({
     {/* Downloadable Redundant Full-System Backups */}
     <div className="space-y-3">
       <div className="space-y-1">
-        <div className="text-base font-semibold text-[var(--workspace-muted)]">
+        <div className={`${CLASSES.o} text-[var(--workspace-muted)]`}>
           Downloadable Backups
         </div>
         <p
@@ -346,14 +347,14 @@ export function HubBackupPanel({
         </p>
         <label
           htmlFor={`${baseId}-backup-exclude-sample`}
-          className="flex items-start gap-2 pt-1 text-base font-medium text-[var(--workspace-ink)] cursor-pointer"
+          className={`flex items-start gap-2 pt-1 text-base ${CLASSES.R} cursor-pointer`}
         >
           <input
             id={`${baseId}-backup-exclude-sample`}
             type="checkbox"
             checked={excludeSampleDataFromBackups}
             onChange={(e) => setExcludeSampleDataFromBackups(e.target.checked)}
-            className="mt-0.5 shrink-0 rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
+            className={`mt-0.5 shrink-0 ${CLASSES.t}`}
           />
           <span>
             Leave sample animals and sample data out of backups
@@ -376,7 +377,7 @@ export function HubBackupPanel({
               ? 'Database JSON, records CSV, animal photos, and Binder .HTM per species'
               : 'Database JSON, records CSV, and animal photos'
           }
-          className="min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-base font-semibold disabled:opacity-60 inline-flex items-center justify-center gap-1.5"
+          className={`${CLASSES.H} ${CLASSES.r} text-base ${CLASSES.S} ${CLASSES.p} gap-1.5`}
         >
           <Archive className={HUB_SHRINK_ICON_CLASS} aria-hidden="true" />
           <span>
@@ -393,7 +394,7 @@ export function HubBackupPanel({
           disabled={zipExportBusy !== null || archiveExportLock.isSubmitting}
           aria-busy={zipExportBusy === 'json'}
           onClick={() => void handleDownloadTimestampedFullBackup()}
-          className="min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-base font-semibold hover:bg-[var(--workspace-subtle)] disabled:opacity-60 inline-flex items-center justify-center gap-1.5"
+          className={`${CLASSES.H} border ${CLASSES.g} ${CLASSES.o} ${CLASSES.Q} ${CLASSES.p} gap-1.5`}
         >
           <Download className={HUB_SAGE_ICON_CLASS} aria-hidden="true" />
           <span>
@@ -449,7 +450,7 @@ export function HubBackupPanel({
               ? 'Add photos to any animal first to download a photos folder backup'
               : 'Download all animal images, including offloaded photos, organized into species & animal folders (.ZIP)'
           }
-          className="min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-base font-medium hover:bg-[var(--workspace-subtle)] disabled:opacity-45 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1.5"
+          className={`${CLASSES.H} border ${CLASSES.g} text-base ${CLASSES.B} disabled:opacity-45 disabled:cursor-not-allowed ${CLASSES.p} gap-1.5`}
         >
           <Images className={HUB_SAGE_ICON_CLASS} aria-hidden="true" />
           <span>
@@ -465,7 +466,7 @@ export function HubBackupPanel({
           aria-busy={sqliteExportLock.isSubmitting}
           aria-describedby={isSqliteUnavailable ? `${baseId}-sqlite-reason` : undefined}
           onClick={() => void handleDownloadSqlite()}
-          className={`min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[var(--workspace-border)] text-base font-medium inline-flex items-center justify-center gap-1.5 ${
+          className={`${CLASSES.H} border ${CLASSES.f} font-medium ${CLASSES.p} gap-1.5 ${
             isSqliteUnavailable
               ? 'bg-[var(--workspace-canvas)] text-[var(--workspace-muted)] opacity-55 cursor-not-allowed'
               : 'bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] disabled:opacity-60'
@@ -503,7 +504,7 @@ export function HubBackupPanel({
                 }
               })
             }
-            className="min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-base font-medium inline-flex items-center justify-center gap-1.5 disabled:opacity-60"
+            className={`${CLASSES.H} border ${CLASSES.g} hover:bg-[var(--workspace-subtle)] ${CLASSES.v} ${CLASSES.p} gap-1.5 disabled:opacity-60`}
           >
             <ShieldCheck className={HUB_SAGE_ICON_CLASS} aria-hidden="true" />
             <span>
@@ -520,7 +521,7 @@ export function HubBackupPanel({
           ref={backupFeedbackRef}
           role="status"
           aria-live="polite"
-          className="p-3 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] text-base"
+          className={`p-3 rounded-xl ${CLASSES.k} text-base`}
         >
           {backupFeedback}
         </div>
@@ -547,7 +548,7 @@ export function HubBackupPanel({
       {preUpgradeFeedback && (
         <p
           role="status"
-          className="text-base text-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] rounded-xl px-3 py-2 font-medium"
+          className={`text-base text-[var(--workspace-sage)] ${CLASSES.k} rounded-xl px-3 py-2 font-medium`}
         >
           {preUpgradeFeedback}
         </p>
@@ -556,13 +557,13 @@ export function HubBackupPanel({
       {pendingHeavyZipExport && (
         <div
           role="alert"
-          className="p-3.5 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-base space-y-2"
+          className={`p-3.5 rounded-xl ${CLASSES.c} text-base space-y-2`}
         >
-          <div className="font-semibold text-[var(--workspace-ink)]">{heavyZipGate.title}</div>
-          <p className="text-base text-[var(--workspace-ink)] leading-relaxed">
+          <div className={CLASSES.h}>{heavyZipGate.title}</div>
+          <p className={`${CLASSES.x} leading-relaxed`}>
             {heavyZipGate.body}
           </p>
-          <p className="text-base text-[var(--workspace-muted)] leading-relaxed">
+          <p className={`text-base ${CLASSES.N}`}>
             {heavyZipGate.advice}
           </p>
           <div className="flex flex-wrap items-center gap-2 pt-0.5">
@@ -578,7 +579,7 @@ export function HubBackupPanel({
                   void handleDownloadPhotosOnlyZip(true);
                 }
               }}
-              className="min-h-[44px] px-3 py-1.5 rounded-lg bg-[var(--workspace-terracotta-button)] text-white text-base font-semibold disabled:opacity-60"
+              className={`${CLASSES.J} bg-[var(--workspace-terracotta-button)] text-white text-base ${CLASSES.S}`}
             >
               Try .ZIP Export Anyway
             </button>
@@ -589,7 +590,7 @@ export function HubBackupPanel({
                 setPendingHeavyZipExport(null);
                 void handleDownloadDatabaseOnlyBackup();
               }}
-              className="min-h-[44px] px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-base font-semibold disabled:opacity-60"
+              className={`${CLASSES.J} ${CLASSES.r} text-base ${CLASSES.S}`}
             >
               Database Only (.JSON, Skip Photos)
             </button>
@@ -600,14 +601,14 @@ export function HubBackupPanel({
                 setPendingHeavyZipExport(null);
                 void handleDownloadTimestampedFullBackup();
               }}
-              className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-base font-semibold disabled:opacity-60"
+              className={`${CLASSES.J} border ${CLASSES.d} text-base ${CLASSES.S}`}
             >
               Full .JSON Backup (With Photos)
             </button>
             <button
               type="button"
               onClick={() => setPendingHeavyZipExport(null)}
-              className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-base"
+              className={`${CLASSES.J} border ${CLASSES.d} text-base`}
             >
               Cancel
             </button>

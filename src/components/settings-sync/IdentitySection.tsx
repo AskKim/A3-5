@@ -6,6 +6,7 @@
  * PART 2 — FOR AI / DEVELOPERS: IMP-597; the bindings slice this panel reads is its props type.
  */
 
+import { CLASSES } from './settingsClasses';
 import {
   ChevronDown,
   ChevronUp,
@@ -56,12 +57,12 @@ export type IdentitySectionProps = Pick<
 > & { logoClearing?: boolean };
 
 const IDENTITY_INPUT_CLASS =
-  'w-full min-h-[44px] px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs';
+  `w-full ${CLASSES.I} ${CLASSES.t} ${CLASSES.z}`;
 const IDENTITY_LABEL_CLASS =
   'block text-[11px] font-medium text-[var(--workspace-muted)] mb-1';
-const IDENTITY_TOP_LABEL_CLASS = 'block text-xs font-semibold text-[var(--workspace-ink)] mb-1';
+const IDENTITY_TOP_LABEL_CLASS = `block text-xs ${CLASSES.c} mb-1`;
 const IDENTITY_TOP_INPUT_CLASS =
-  'w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm focus:border-[var(--workspace-sage)] transition-colors';
+  `w-full min-h-[44px] px-3.5 py-2 ${CLASSES.n} ${CLASSES.a} text-sm focus:border-[var(--workspace-sage)] transition-colors`;
 
 function IdentityField({
   baseId,
@@ -105,7 +106,7 @@ function IdentityField({
         onBlur={onBlur}
         className={inputClass}
       />
-      {help && <p className="text-[11px] text-[var(--workspace-muted)] mt-1">{help}</p>}
+      {help && <p className={`${CLASSES.b} mt-1`}>{help}</p>}
     </div>
   );
 }
@@ -118,35 +119,35 @@ export function IdentitySection(props: IdentitySectionProps) {
             <section
               id={`${baseId}-section-identity`}
               aria-labelledby={`${baseId}-heading-identity`}
-              className="scroll-mt-4 bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-3xl p-5 sm:p-6 space-y-5 shadow-xs"
+              className={`scroll-mt-4 ${CLASSES.t} ${CLASSES.D}`}
             >
               <button
                 type="button"
                 aria-expanded={subunitOpen.identity}
                 aria-controls={`${baseId}-panel-identity`}
                 onClick={() => toggleSubunit('identity')}
-                className="w-full text-left flex items-start justify-between gap-3 group"
+                className={CLASSES.O}
               >
                 <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className={`flex ${CLASSES.C}`}>
                     <h2
                       id={`${baseId}-heading-identity`}
-                      className="font-display text-lg font-bold text-[var(--workspace-ink)] flex items-center gap-2"
+                      className={CLASSES.y}
                     >
-                      <Sliders className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+                      <Sliders className={`w-4 h-4 ${CLASSES.q}`} aria-hidden="true" />
                       <span>Farm &amp; Breeder Identity</span>
                     </h2>
-                    <span className="font-mono text-[11px] text-[var(--workspace-muted)] truncate">
+                    <span className={`font-mono ${CLASSES.b} truncate`}>
                       {workspaceName || 'e.g. Willow Creek Rabbitry'}
                       {breederName ? ` · ${breederName}` : ''}
                       {breederLogoDataUrl ? ' · Logo set' : ''}
                     </span>
                   </div>
-                  <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
+                  <p className={`${CLASSES.E} mt-0.5`}>
                     Farm name, breeder identity, printed pedigree logo, and local contact details
                   </p>
                 </div>
-                <span className="inline-flex items-center shrink-0 text-[var(--workspace-muted)] group-hover:text-[var(--workspace-ink)] pt-1">
+                <span className={`inline-flex ${CLASSES.u}`}>
                   {subunitOpen.identity ? (
                     <ChevronUp className="w-4 h-4" aria-hidden="true" />
                   ) : (
@@ -158,7 +159,7 @@ export function IdentitySection(props: IdentitySectionProps) {
               {subunitOpen.identity && (
                 <div
                   id={`${baseId}-panel-identity`}
-                  className="space-y-5 pt-4 border-t border-[var(--workspace-border)]"
+                  className={`space-y-5 pt-4 ${CLASSES.f}`}
                 >
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <IdentityField
@@ -187,25 +188,25 @@ export function IdentitySection(props: IdentitySectionProps) {
                   </div>
 
                   {/* Workspace / Rabbitry Logo */}
-                  <div className="p-3.5 rounded-2xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2.5">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className={`p-3.5 ${CLASSES.j} border ${CLASSES.J}`}>
+                    <div className={`flex flex-wrap ${CLASSES.m} gap-3`}>
                       <div className="flex items-center gap-3 min-w-0">
                         {safeBreederLogoDataUrl ? (
                           <img
                             src={safeBreederLogoDataUrl}
                             alt={`${workspaceName || 'Farm'} logo`}
-                            className="h-12 max-w-[120px] w-auto object-contain rounded-xl border border-[var(--workspace-border)] bg-white p-1 shrink-0"
+                            className={`h-12 max-w-[120px] w-auto object-contain rounded-xl ${CLASSES.a} bg-white p-1 shrink-0`}
                           />
                         ) : (
-                          <div className="h-12 w-12 rounded-xl border border-dashed border-[var(--workspace-border)] bg-[var(--workspace-surface)] flex items-center justify-center shrink-0 text-[var(--workspace-muted)]">
+                          <div className={`h-12 w-12 rounded-xl border border-dashed ${CLASSES.k} flex items-center justify-center shrink-0 text-[var(--workspace-muted)]`}>
                             <ImageIcon className="w-5 h-5" aria-hidden="true" />
                           </div>
                         )}
                         <div className="min-w-0">
-                          <div className="text-xs font-semibold text-[var(--workspace-ink)]">
+                          <div className={`text-xs ${CLASSES.c}`}>
                             Farm Logo (Printed Pedigree Header)
                           </div>
-                          <p className="text-[11px] text-[var(--workspace-muted)]">
+                          <p className={CLASSES.b}>
                             Optional raster image (PNG/JPG/WebP) printed next to your farm name on formal pedigrees &amp; PDFs.
                           </p>
                         </div>
@@ -224,7 +225,7 @@ export function IdentitySection(props: IdentitySectionProps) {
                           type="button"
                           disabled={logoUploading}
                           onClick={() => logoInputRef.current?.click()}
-                          className="min-h-[44px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5 transition-colors"
+                          className={`${CLASSES.I} border ${CLASSES.k} ${CLASSES.x} font-medium ${CLASSES.g} gap-1.5 transition-colors`}
                         >
                           <Upload className="w-3.5 h-3.5" aria-hidden="true" />
                           {logoUploading ? 'Optimizing...' : breederLogoDataUrl ? 'Change Logo' : 'Upload Logo'}
@@ -236,7 +237,7 @@ export function IdentitySection(props: IdentitySectionProps) {
                             aria-busy={logoClearing}
                             onClick={handleClearBreederLogo}
                             aria-label="Remove farm logo"
-                            className="min-h-[44px] px-2.5 py-1.5 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-danger)]/10 text-xs font-medium text-[var(--workspace-danger)] inline-flex items-center gap-1 transition-colors disabled:opacity-55"
+                            className={`min-h-[44px] px-2.5 py-1.5 rounded-xl ${CLASSES.a} hover:bg-[var(--workspace-danger)]/10 text-xs font-medium text-[var(--workspace-danger)] ${CLASSES.g} gap-1 transition-colors disabled:opacity-55`}
                           >
                             <X className="w-3.5 h-3.5" aria-hidden="true" />
                             Remove
@@ -252,12 +253,12 @@ export function IdentitySection(props: IdentitySectionProps) {
                   </div>
 
                   {/* Optional Contact, Address & Local Privacy */}
-                  <div className="p-4 rounded-2xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-3.5">
+                  <div className={`p-4 ${CLASSES.j} ${CLASSES.a} space-y-3.5`}>
                     <div>
-                      <div className="text-xs font-semibold text-[var(--workspace-ink)]">
+                      <div className={`text-xs ${CLASSES.c}`}>
                         Contact &amp; Address Info (Optional)
                       </div>
-                      <p className="text-[11px] text-[var(--workspace-muted)] mt-0.5 leading-relaxed">
+                      <p className={`${CLASSES.b} mt-0.5 leading-relaxed`}>
                         Used to populate printed pedigree headers and footers, including exported PDF
                         pedigrees.
                       </p>
@@ -265,7 +266,7 @@ export function IdentitySection(props: IdentitySectionProps) {
 
                     <div className="p-2.5 rounded-xl border border-[var(--workspace-sage)]/50 bg-[var(--workspace-sage-tint)]/45 flex items-start gap-2.5 text-[11px] text-[var(--workspace-ink)]">
                       <ShieldCheck
-                        className="w-4 h-4 text-[var(--workspace-sage)] shrink-0 mt-0.5"
+                        className={`w-4 h-4 ${CLASSES.q} mt-0.5`}
                         aria-hidden="true"
                       />
                       <span>

@@ -7,6 +7,7 @@
  * PART 2 — FOR AI / DEVELOPERS: Renders only inside the Tauri desktop shell (`isDesktopTauriShell()`).
  */
 
+import { CLASSES } from './settingsClasses';
 import { Plus, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
@@ -147,13 +148,13 @@ export function DesktopSandboxSection() {
   const sandboxes = state?.sandboxes ?? [];
 
   return (
-    <div className="pt-4 border-t border-[var(--workspace-border)] space-y-3 text-xs">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--workspace-muted)] flex items-center gap-1.5">
+    <div className={`pt-4 border-t ${CLASSES.S} text-xs`}>
+      <div className={`flex flex-wrap ${CLASSES.m} gap-2`}>
+        <h3 className={`text-xs ${CLASSES.l} flex ${CLASSES.v}`}>
           <span>Desktop Sandboxes</span>
         </h3>
         {state && (
-          <span className="text-[11px] text-[var(--workspace-muted)]">
+          <span className={CLASSES.b}>
             {state.isPortable ? 'Portable (beside exe)' : 'Installed'}
             {state.isAdminTest ? ' · Admin Test (isolated)' : ''}
           </span>
@@ -161,7 +162,7 @@ export function DesktopSandboxSection() {
       </div>
 
       {state && (
-        <p className="text-[11px] text-[var(--workspace-muted)] break-all">
+        <p className={`${CLASSES.b} break-all`}>
           Records folder: <code className="font-mono">{state.recordsFolderLabel}</code>
         </p>
       )}
@@ -185,7 +186,7 @@ export function DesktopSandboxSection() {
           aria-label={`Warning: confirm delete ${pendingDelete.name}`}
           className="p-3 rounded-xl border border-red-300 bg-red-50 dark:bg-red-950/40 dark:border-red-900 space-y-2"
         >
-          <div className="flex items-center gap-1.5 font-semibold text-red-800 dark:text-red-200">
+          <div className={`flex ${CLASSES.v} font-semibold text-red-800 dark:text-red-200`}>
             <Trash2 className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>Warning: delete sandbox &ldquo;{pendingDelete.name}&rdquo;?</span>
           </div>
@@ -198,7 +199,7 @@ export function DesktopSandboxSection() {
               type="button"
               disabled={busy}
               onClick={() => void handleBackup(pendingDelete.id)}
-              className="min-h-[34px] px-3 py-1 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] font-semibold text-[11px]"
+              className={`min-h-[34px] px-3 py-1 rounded-xl border ${CLASSES.k} font-semibold text-[11px]`}
             >
               Back up first (.zip)
             </button>
@@ -215,7 +216,7 @@ export function DesktopSandboxSection() {
               type="button"
               disabled={busy}
               onClick={() => setPendingDelete(null)}
-              className="min-h-[34px] px-3 py-1 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px]"
+              className={`min-h-[34px] px-3 py-1 rounded-xl border ${CLASSES.k} text-[11px]`}
             >
               Cancel
             </button>
@@ -225,7 +226,7 @@ export function DesktopSandboxSection() {
 
       <div className="space-y-2">
         {state && sandboxes.length === 0 && (
-          <p className="text-[11px] text-[var(--workspace-muted)]">
+          <p className={CLASSES.b}>
             No desktop sandboxes yet. Create one below to start.
           </p>
         )}
@@ -235,7 +236,7 @@ export function DesktopSandboxSection() {
           return (
             <div
               key={entry.id}
-              className={`p-2.5 rounded-xl border flex flex-wrap items-center justify-between gap-2 ${
+              className={`p-2.5 rounded-xl border flex flex-wrap ${CLASSES.m} gap-2 ${
                 isActive
                   ? 'border-[var(--workspace-sage)] bg-[var(--workspace-surface)]'
                   : 'border-[var(--workspace-border)] bg-[var(--workspace-canvas)]'
@@ -243,14 +244,14 @@ export function DesktopSandboxSection() {
             >
               <div className="min-w-[140px] flex-1">
                 {isEditing ? (
-                  <div className="flex flex-wrap items-center gap-1.5">
+                  <div className={`${CLASSES.i} gap-1.5`}>
                     <input
                       type="text"
                       value={editingName}
                       onChange={(e) => setEditingName(e.target.value)}
                       maxLength={60}
                       aria-label={`Rename ${entry.name}`}
-                      className="px-2 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs"
+                      className={`px-2 py-1 rounded-lg border ${CLASSES.k} text-xs`}
                     />
                     <button
                       type="button"
@@ -263,14 +264,14 @@ export function DesktopSandboxSection() {
                     <button
                       type="button"
                       onClick={() => setEditingId(null)}
-                      className="px-2 py-1 rounded-lg border border-[var(--workspace-border)] text-[11px]"
+                      className={`px-2 py-1 rounded-lg border ${CLASSES.o}`}
                     >
                       Cancel
                     </button>
                   </div>
                 ) : (
                   <>
-                    <div className="font-semibold text-[var(--workspace-ink)]">
+                    <div className={CLASSES.c}>
                       {entry.name} {isActive && <span className="text-[10px]">(Active)</span>}
                     </div>
                     <div className="text-[10px] text-[var(--workspace-muted)]">
@@ -280,7 +281,7 @@ export function DesktopSandboxSection() {
                 )}
               </div>
               {!isEditing && (
-                <div className="flex flex-wrap items-center gap-1.5">
+                <div className={`${CLASSES.i} gap-1.5`}>
                   {!isActive && (
                     <button
                       type="button"
@@ -298,7 +299,7 @@ export function DesktopSandboxSection() {
                       setEditingId(entry.id);
                       setEditingName(entry.name);
                     }}
-                    className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] text-[11px]"
+                    className={`min-h-[32px] px-2.5 py-1 rounded-lg border ${CLASSES.o}`}
                   >
                     Rename
                   </button>
@@ -311,7 +312,7 @@ export function DesktopSandboxSection() {
                         : 'Delete sandbox'
                     }`}
                     onClick={() => setPendingDelete(entry)}
-                    className="min-h-[32px] px-2.5 py-1 rounded-lg border border-red-200 text-red-700 dark:text-red-300 text-[11px] inline-flex items-center gap-1 disabled:opacity-40"
+                    className={`min-h-[32px] px-2.5 py-1 rounded-lg border border-red-200 text-red-700 dark:text-red-300 text-[11px] ${CLASSES.g} gap-1 disabled:opacity-40`}
                   >
                     <Trash2 className="w-3 h-3" aria-hidden="true" />
                     <span>Delete</span>
@@ -323,7 +324,7 @@ export function DesktopSandboxSection() {
         })}
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
+      <div className={`flex ${CLASSES.C}`}>
         <input
           type="text"
           value={newName}
@@ -331,13 +332,13 @@ export function DesktopSandboxSection() {
           placeholder="New sandbox name (e.g. Kim)"
           maxLength={60}
           aria-label="New sandbox name"
-          className="flex-1 min-w-[160px] px-2.5 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs"
+          className={`flex-1 min-w-[160px] px-2.5 ${CLASSES.G} ${CLASSES.k} text-xs`}
         />
         <button
           type="button"
           disabled={busy || !newName.trim()}
           onClick={() => void handleCreate(false)}
-          className="min-h-[34px] px-3 py-1 rounded-xl border border-[var(--workspace-border)] font-semibold text-[11px] inline-flex items-center gap-1 disabled:opacity-50"
+          className={`min-h-[34px] px-3 py-1 rounded-xl ${CLASSES.a} font-semibold text-[11px] ${CLASSES.g} gap-1 disabled:opacity-50`}
         >
           <Plus className="w-3.5 h-3.5" aria-hidden="true" />
           <span>Create</span>
@@ -352,7 +353,7 @@ export function DesktopSandboxSection() {
         </button>
       </div>
 
-      <label className="flex items-center gap-2 text-[11px] text-[var(--workspace-ink)] cursor-pointer">
+      <label className={CLASSES.A}>
         <input
           type="checkbox"
           checked={Boolean(state?.askOnLaunch)}
@@ -362,7 +363,7 @@ export function DesktopSandboxSection() {
         <span>Ask which sandbox to open on launch</span>
       </label>
 
-      <label className="flex items-center gap-2 text-[11px] text-[var(--workspace-ink)] cursor-pointer">
+      <label className={CLASSES.A}>
         <input
           type="checkbox"
           checked={Boolean(state?.startMinimized)}
@@ -372,7 +373,7 @@ export function DesktopSandboxSection() {
         <span>Start minimized</span>
       </label>
 
-      <label className="flex items-center gap-2 text-[11px] text-[var(--workspace-ink)] cursor-pointer">
+      <label className={CLASSES.A}>
         <input
           type="checkbox"
           checked={Boolean(state?.backupOnExit)}
@@ -382,7 +383,7 @@ export function DesktopSandboxSection() {
         <span>Back up on exit</span>
       </label>
 
-      <label className="flex items-center gap-2 text-[11px] text-[var(--workspace-ink)] cursor-pointer">
+      <label className={CLASSES.A}>
         <input
           type="checkbox"
           checked={state?.backupSchedule === 'daily'}
@@ -392,7 +393,7 @@ export function DesktopSandboxSection() {
         <span>Daily backup</span>
       </label>
 
-      <div className="flex flex-wrap items-center gap-2">
+      <div className={`flex ${CLASSES.C}`}>
         {(['backups', 'logs'] as const).map((kind) => (
           <button
             key={kind}

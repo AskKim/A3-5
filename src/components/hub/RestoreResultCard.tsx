@@ -1,3 +1,4 @@
+import { CLASSES } from './hubClasses';
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
@@ -27,7 +28,7 @@ export function RestoreResultCard({ lines }: RestoreResultCardProps) {
       role="status"
       aria-live="polite"
       aria-label="Restore result"
-      className="p-3 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] text-base whitespace-pre-line"
+      className={`p-3 rounded-xl ${CLASSES.k} text-base whitespace-pre-line`}
     >
       {lines.join('\n')}
     </div>
