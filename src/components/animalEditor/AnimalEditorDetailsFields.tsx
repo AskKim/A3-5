@@ -40,19 +40,7 @@ type Rules = ReturnType<typeof useAnimalEditorRules>;
 type ModalState = ReturnType<typeof useAnimalEditorModalState>['state'];
 
 export function AnimalEditorOptionalDetailsFields({ f: form, s: state }: { f: Form; s: ModalState }) {
-const {
-    status, ownershipType, setOwnershipType,
-    purchaseCostInput, setPurchaseCostInput, soldDateIso,
-    setSoldDateIso, salePriceInput, setSalePriceInput,
-    buyerName, setBuyerName, deceasedDateIso,
-    setDeceasedDateIso, deathCause, setDeathCause,
-    archived, setArchived, setForSale,
-    needsAttention, setNeedsAttention, forSale,
-    askingPriceInput, setAskingPriceInput, saleNotes,
-    setSaleNotes, culled, setCulled,
-    cullKind, setCullKind, cullDateIso,
-    setCullDateIso, cullReason, setCullReason
-  } = form;
+const { status, archived, ownershipType } = form;
 const {
     m1: baseId, D: resolvedCurrency, g: setPendingCapacityWarning,
     C: idLabels, m: activeWithdrawal, e: setPendingWithdrawalWarning
@@ -66,44 +54,29 @@ const {
       </summary>
       <div className={DETAILS_BODY_CLASS}>
 <AnimalEditorOwnershipFields
+  {...form}
   baseId={baseId}
-  ownershipType={ownershipType}
-  setOwnershipType={setOwnershipType}
-  purchaseCostInput={purchaseCostInput}
-  setPurchaseCostInput={setPurchaseCostInput}
   resolvedCurrency={resolvedCurrency}
 />
 
 {status === 'Sold' && (
 <AnimalEditorSaleDetails
+  {...form}
   baseId={baseId}
-  soldDateIso={soldDateIso}
-  setSoldDateIso={setSoldDateIso}
   resolvedCurrency={resolvedCurrency}
-  salePriceInput={salePriceInput}
-  setSalePriceInput={setSalePriceInput}
-  buyerName={buyerName}
-  setBuyerName={setBuyerName}
 />
 )}
 
 {status === 'Deceased' && (
 <AnimalEditorLossDetails
+  {...form}
   baseId={baseId}
-  deceasedDateIso={deceasedDateIso}
-  setDeceasedDateIso={setDeceasedDateIso}
-  deathCause={deathCause}
-  setDeathCause={setDeathCause}
 />
 )}
 
 <AnimalEditorVisibilityToggles
-  archived={archived}
-  setArchived={setArchived}
-  setForSale={setForSale}
+  {...form}
   setPendingCapacityWarning={setPendingCapacityWarning}
-  needsAttention={needsAttention}
-  setNeedsAttention={setNeedsAttention}
   idLabels={idLabels}
 />
 
@@ -114,29 +87,17 @@ const {
   !archived &&
   ownershipType !== 'Reference' && (
 <AnimalEditorShowcasePanel
-  forSale={forSale}
-  setForSale={setForSale}
-  activeWithdrawal={activeWithdrawal}
+  {...form}
   baseId={baseId}
   resolvedCurrency={resolvedCurrency}
-  askingPriceInput={askingPriceInput}
-  setAskingPriceInput={setAskingPriceInput}
-  saleNotes={saleNotes}
-  setSaleNotes={setSaleNotes}
+  activeWithdrawal={activeWithdrawal}
 />
   )}
 
 <AnimalEditorCullPanel
+  {...form}
   baseId={baseId}
-  culled={culled}
-  setCulled={setCulled}
-  cullKind={cullKind}
-  setCullKind={setCullKind}
   setPendingWithdrawalWarning={setPendingWithdrawalWarning}
-  cullDateIso={cullDateIso}
-  setCullDateIso={setCullDateIso}
-  cullReason={cullReason}
-  setCullReason={setCullReason}
 />
       </div>
     </details>
@@ -157,15 +118,8 @@ export function AnimalEditorDetailsFields({
   n: string;
 }) {
 const {
-    sex, genotypeRaw, setGenotypeRaw,
-    showLocusBuilder, setShowLocusBuilder, rufusLevel,
-    setRufusLevel, stagedPreset, setStagedPreset,
-    stagedPresetChecks, setStagedPresetChecks, suspectedCarrierOf,
-    setSuspectedCarrierOf, confirmedCarrierOf, setConfirmedCarrierOf,
-    clearedCarrierOf, setClearedCarrierOf, registrationNumber,
-    setRegistrationNumber, grandChampionNumber, setGrandChampionNumber,
-    breederName, setBreederName, ownerName,
-    setOwnerName, notes, setNotes
+    registrationNumber, setRegistrationNumber, grandChampionNumber, setGrandChampionNumber,
+    breederName, setBreederName, ownerName, setOwnerName, notes, setNotes
   } = form;
 const {
     m1: baseId, B: showsEnabled, Q: grandChampionFieldError,
@@ -184,31 +138,15 @@ const {
       <div className={DETAILS_BODY_CLASS}>
     <ModuleOwned moduleId="genetics" label="Animal Genetics & Carrier Records">
       <AnimalEditorGeneticsSection
+        {...form}
         speciesProfile={speciesProfile}
         baseId={baseId}
-        sex={sex}
         speciesGeneticsSpec={speciesGeneticsSpec}
         speciesVarietyPresets={speciesVarietyPresets}
         parsedLocusPairsByCode={parsedLocusPairsByCode}
-        genotypeRaw={genotypeRaw}
-        setGenotypeRaw={setGenotypeRaw}
-        showLocusBuilder={showLocusBuilder}
-        setShowLocusBuilder={setShowLocusBuilder}
-        rufusLevel={rufusLevel}
-        setRufusLevel={setRufusLevel}
-        stagedPreset={stagedPreset}
-        setStagedPreset={setStagedPreset}
-        stagedPresetChecks={stagedPresetChecks}
-        setStagedPresetChecks={setStagedPresetChecks}
         handleSelectVarietyPreset={handleSelectVarietyPreset}
         applyAnimalEditorPreset={applyAnimalEditorPreset}
         carrierTraitSuggestions={carrierTraitSuggestions}
-        suspectedCarrierOf={suspectedCarrierOf}
-        setSuspectedCarrierOf={setSuspectedCarrierOf}
-        confirmedCarrierOf={confirmedCarrierOf}
-        setConfirmedCarrierOf={setConfirmedCarrierOf}
-        clearedCarrierOf={clearedCarrierOf}
-        setClearedCarrierOf={setClearedCarrierOf}
         handleClearedTraitsChange={handleClearedTraitsChange}
         updateClearedProof={updateClearedProof}
         liveHomozygousClearances={liveHomozygousClearances}

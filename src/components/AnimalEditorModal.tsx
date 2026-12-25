@@ -685,24 +685,15 @@ export function AnimalEditorModal({
           )}
 
 <AnimalEditorSexAndStatusFields
+              {...form}
               baseId={baseId}
               breedingStatusesLocked={Boolean(archived) && cullKind === 'Hard'}
-              sex={sex}
-              setSex={setSex}
               forcedSex={forcedSex}
               speciesProfile={speciesProfile}
               sexChangeMismatchError={sexChangeMismatchError}
               setSubmitGuardError={setSubmitGuardError}
-              status={status}
-              setStatus={setStatus}
-              setArchived={setArchived}
-              setForSale={setForSale}
               setPendingWithdrawalWarning={setPendingWithdrawalWarning}
               setPendingCapacityWarning={setPendingCapacityWarning}
-              soldDateIso={soldDateIso}
-              setSoldDateIso={setSoldDateIso}
-              deceasedDateIso={deceasedDateIso}
-              setDeceasedDateIso={setDeceasedDateIso}
             />
 
           {/* The basics come first; paperwork a keeper may never need is folded away and labeled
@@ -710,20 +701,15 @@ export function AnimalEditorModal({
           <AnimalEditorOptionalDetailsFields f={form} s={state} />
 
           <AnimalEditorSpeciesFields
+            {...form}
             speciesProfile={speciesProfile}
             speciesCages={speciesCages}
             cagesOccupancySummary={cagesOccupancySummary}
             matchedCageEval={matchedCageEval}
             liveCageCapacityWarning={liveCageCapacityWarning}
             baseId={baseId}
-            breed={breed}
-            setBreed={setBreed}
-            variety={variety}
-            setVariety={setVariety}
             sireVariety={currentSireObj?.variety}
             damVariety={currentDamObj?.variety}
-            cageLocation={cageLocation}
-            setCageLocation={setCageLocation}
             breedSpellingSuggestion={breedSpellingSuggestion}
             setPendingCapacityWarning={setPendingCapacityWarning}
           />

@@ -199,10 +199,6 @@ export function AnimalEditorParentsFields({
   p: SpeciesProfile;
 }) {
 const {
-    includeArchivedParents, setIncludeArchivedParents, sireId,
-    setSireId, damId, setDamId
-  } = form;
-const {
     m1: baseId, d1: sampleManagedIds
   } = state;
 const {
@@ -222,21 +218,16 @@ const {
       <section className={`${DETAILS_CLASS} px-4 pb-4 pt-3 space-y-1`}>
         <h3 className={INK_XS_SEMIBOLD_CLASS}>Parents</h3>
         <AnimalEditorLineageParents
+          {...form}
           baseId={baseId}
           editingSampleAnimal={Boolean(initialAnimal && isSampleTestingId(initialAnimal.id))}
           sampleManagedIds={sampleManagedIds}
           speciesProfile={speciesProfile}
           archivedParentCount={archivedParentCount}
-          includeArchivedParents={includeArchivedParents}
-          setIncludeArchivedParents={setIncludeArchivedParents}
           projectedCoi={projectedCoi}
-          sireId={sireId}
-          setSireId={setSireId}
           sireCandidates={sireCandidates}
           currentSireObj={currentSireObj}
           hasMismatchedCurrentSire={hasMismatchedCurrentSire}
-          damId={damId}
-          setDamId={setDamId}
           damCandidates={damCandidates}
           currentDamObj={currentDamObj}
           hasMismatchedCurrentDam={hasMismatchedCurrentDam}
