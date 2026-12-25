@@ -85,6 +85,7 @@ export function JudgeAssignmentModal({
 
       {assignmentError && (
         <div
+          id={`${baseId}-assign-error`}
           role="alert"
           className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs font-medium"
         >
@@ -106,6 +107,8 @@ export function JudgeAssignmentModal({
               setAssignmentForm((prev) => ({ ...prev, showName: e.target.value }))
             }
             placeholder="e.g., Tri-County Spring Double Open"
+            aria-invalid={Boolean(assignmentError)}
+            aria-describedby={assignmentError ? `${baseId}-assign-error` : undefined}
             className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
           />
         </div>
@@ -200,6 +203,8 @@ export function JudgeAssignmentModal({
             onChange={(e) =>
               setAssignmentForm((prev) => ({ ...prev, showDateIso: e.target.value }))
             }
+            aria-invalid={Boolean(assignmentError)}
+            aria-describedby={assignmentError ? `${baseId}-assign-error` : undefined}
             className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono"
           />
         </div>
@@ -215,6 +220,8 @@ export function JudgeAssignmentModal({
             onChange={(e) =>
               setAssignmentForm((prev) => ({ ...prev, endDateIso: e.target.value }))
             }
+            aria-invalid={Boolean(assignmentError)}
+            aria-describedby={assignmentError ? `${baseId}-assign-error` : undefined}
             className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono"
           />
         </div>

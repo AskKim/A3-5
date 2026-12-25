@@ -77,7 +77,7 @@ export interface BinderOptions {
 
 export interface ResolvedBinderPalette {
   mode: BinderColorMode;
-  paperBg: '#FFFFFF';
+  paperBg: string;
   ink: string;
   mutedInk: string;
   primary: string;

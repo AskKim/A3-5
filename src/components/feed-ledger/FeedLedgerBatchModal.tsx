@@ -352,11 +352,14 @@ export function FeedLedgerBatchModal({
                   </span>
                   <input
                     ref={batchBrandInputRef}
+                    id="feed-batch-brand"
                     type="text"
                     list="feed-brand-directory-list"
                     value={batchDraft.brand}
                     onChange={(e) => setBatchDraft({ ...batchDraft, brand: e.target.value })}
                     placeholder="e.g. Purina, Nutrena, Kalmbach, Kent"
+                    aria-invalid={Boolean(modalError)}
+                    aria-describedby={modalError ? 'feed-batch-error' : undefined}
                     className="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs sm:text-sm"
                   />
                   <datalist id="feed-brand-directory-list">
@@ -566,6 +569,7 @@ export function FeedLedgerBatchModal({
 
               {modalError && (
                 <div
+                  id="feed-batch-error"
                   role="alert"
                   className="rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-danger)] px-3 py-2 text-xs text-[var(--workspace-ink)]"
                 >
