@@ -36,8 +36,8 @@ larger than every source file in the project:
 | --- | --- | --- |
 | `EXTRACTION_INVENTORY.md` | 77,243 | grep the file path you care about |
 | `MODULES.md` | 96,115 | `npm run list:modules` |
-| `KNOWLEDGE_BASE.md` | 153,288 | `rg` it for one answer — never read the whole render; the prose lives in `docs/knowledge/01-system-overview.md` onward |
-| `docs/decisions/decisions.json` | 141,948 | grep the decision id you need; `docs/decisions/INDEX.md` lists the ids — measure it, never open the whole file |
+| `KNOWLEDGE_BASE.md` | 153,244 | `rg` it for one answer — never read the whole render; the prose lives in `docs/knowledge/01-system-overview.md` onward |
+| `docs/decisions/decisions.json` | 145,193 | grep the decision id you need; `docs/decisions/INDEX.md` lists the ids — measure it, never open the whole file |
 
 Also skip unless the task names them: `import/` and `old/` (never imported, never built), `export/`,
 `docs/archive/`, `android-wrapper/` on an import-only boot, and `dist/` — read the source, not the
