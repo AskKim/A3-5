@@ -164,7 +164,7 @@ export function GrowthAnimalPicker(props: GrowthAnimalPickerProps): ReactElement
                 Include Archived / Sold / Past Stock
               </label>
 
-              <div className="max-h-64 overflow-y-auto divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-xl bg-[var(--workspace-canvas)] scrollbar-themed">
+              <div className="max-h-64 overflow-y-auto overflow-x-hidden divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-xl bg-[var(--workspace-canvas)] scrollbar-themed">
                 {candidateAnimals.length === 0 ? (
                   <div className="p-4 text-xs text-[var(--workspace-muted)] text-center">
                     {animals.length === 0
@@ -192,7 +192,7 @@ export function GrowthAnimalPicker(props: GrowthAnimalPickerProps): ReactElement
                             : 'hover:bg-[var(--workspace-subtle)]/40'
                         }`}
                       >
-                        <div className="flex items-center gap-2 min-w-0">
+                        <div className="flex flex-1 items-center gap-2 min-w-0">
                           <input
                             type="checkbox"
                             checked={isSelected}
@@ -207,7 +207,7 @@ export function GrowthAnimalPicker(props: GrowthAnimalPickerProps): ReactElement
                             />
                           )}
                           <div className="min-w-0">
-                            <div className="font-medium truncate">{a.name}</div>
+                            <div className="font-medium break-words">{a.name}</div>
                             <div className="text-[10.5px] text-[var(--workspace-muted)] truncate">
                               {a.tattoo ? `${a.tattoo} · ` : ''}
                               {formatSexForSpecies(a.sex, speciesProfile)}
