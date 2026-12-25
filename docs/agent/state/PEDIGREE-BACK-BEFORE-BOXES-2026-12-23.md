@@ -55,7 +55,7 @@ Restored the pre-cutover chart at every width by removing the stacked path:
 
 ### Before and after in the built app
 
-Walked the built app (`npm run build`, keeper base `/`) with Playwright 1.65.2 Chromium 159 at 1280 × 900 and 390 × 844, fresh context per width, sample Rabbit herd, 4 Gen (`Cinnamon Hollow Ember`), 15 cards, 0 page errors. The chart card was scrolled to the top for the screenshot. Screenshots: [`before-1280x900.png`](./pedigree-back-before-boxes-2026-12-23/before-1280x900.png), [`after-1280x900.png`](./pedigree-back-before-boxes-2026-12-23/after-1280x900.png), [`before-390x844.png`](./pedigree-back-before-boxes-2026-12-23/before-390x844.png), [`after-390x844.png`](./pedigree-back-before-boxes-2026-12-23/after-390x844.png).
+Walked the built app (`npm run build`, keeper base `/`) with Playwright 1.65.2 Chromium 159 at 1280 × 900 and 390 × 844, fresh context per width, sample Rabbit herd, 4 Gen (`Cinnamon Hollow Ember`), 15 cards, 0 page errors. The chart card was scrolled to the top for the screenshot. Screenshots: `before-1280x900.png`, `after-1280x900.png`, `before-390x844.png`, `after-390x844.png`.
 
 | Width | Before (main `e58c843ea`) | After (branch, landed `2095cb5ac`) |
 | --- | --- | --- |

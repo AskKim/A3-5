@@ -28,8 +28,6 @@ The typed judge or certificate number stays on the leg entry the screen already 
 | 390 × 844 touch | `Copper Creek Ruby Rose` | `E-48219 Judge Rivera` | `Judges: none yet` / `Certificates: none yet` | `Judges: Judge Rivera` / `Certificates: #E-48219` |
 | 1280 × 900 | `Autumn Briar Scarlet` | `LC-9001 Judge Okafor` | `Judges: none yet` / `Certificates: none yet` | `Judges: Judge Okafor` / `Certificates: #LC-9001` |
 
-![390 after Save leg: Judges Judge Rivera and Certificates #E-48219](./legs-cert-row-1-2026-12-23/390-after-save.png)
-![1280 after Save leg: Judges Judge Okafor and Certificates #LC-9001](./legs-cert-row-1-2026-12-23/1280-after-save.png)
 
 Both widths: the typed text was visible on the row straight after `Save leg`; no sideways page scroll (`scrollWidth` 380 at 390, 1280 at 1280); the field label, field position and row look did not change. Reloading the audit build on `/e-legs/` shows the known static hidden-route page; entering E-Legs again through the Herd `E-Legs` door kept the saved values on the rows.
 

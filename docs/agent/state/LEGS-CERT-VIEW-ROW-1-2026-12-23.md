@@ -31,8 +31,6 @@ Pressing `Add certificate` now brings its panel into view and puts focus in the 
 
 Before the fix, the walk measured the panel 66,713 px below at 390 and 44,279 px below at 1280 with focus left on the `Add certificate` button, and a save left the page at the bottom (`scrollY` 66,695 / 43,522). After the fix both widths show the panel with the focus ring on `Show`, and after a save the keeper is back at the animal's own row with focus on its `Add certificate` button.
 
-![390 after pressing Add certificate: panel in view with focus on Show](./legs-cert-view-row-1-2026-12-23/390-after-press.png)
-![1280 after pressing Add certificate: panel in view with focus on Show](./legs-cert-view-row-1-2026-12-23/1280-after-press.png)
 
 **Console:** the preview host gives a `403` on `/manifest.webmanifest` and the Cloudflare beacon is blocked by the app CSP (both preview-host facts seen on the walk page); one `401` came from opening the direct unsigned hostname before the signed preview tab. No app-origin console error and no page error.
 

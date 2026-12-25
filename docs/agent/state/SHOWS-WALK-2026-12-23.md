@@ -24,9 +24,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 | Keeper build, 390 | Keeper build, 390 | Keeper build, 1280 |
 | --- | --- | --- |
-| ![390 keeper Home has no Shows door](./shows-walk-1-2026-12-23/390-keeper-home.png) | ![390 keeper /shows/ says Shows is not switched on](./shows-walk-1-2026-12-23/390-keeper-shows-hidden.png) | ![1280 keeper Home has no Shows door](./shows-walk-1-2026-12-23/1280-keeper-home.png) |
-| ![390 keeper Rabbit Hub has no Shows & Events card](./shows-walk-1-2026-12-23/390-keeper-hub.png) | ![1280 keeper Rabbit Hub has no Shows & Events card](./shows-walk-1-2026-12-23/1280-keeper-hub.png) | ![Admin opens on the audit build](./shows-walk-1-2026-12-23/1280-audit-admin.png) |
-| ![Hide Module Helper before Test Show](./shows-walk-1-2026-12-23/1280-hider-before.png) | ![Hide Module Helper after Test Show: shows Active sandbox](./shows-walk-1-2026-12-23/1280-hider-after.png) | |
+|  |  |  |
+|  |  |  |
+|  |  | |
 
 ### Findings — numbered
 
@@ -58,50 +58,27 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 **Keeper hidden state**
 
-![390 keeper Home has no Shows door](./shows-walk-1-2026-12-23/390-keeper-home.png)
-![390 keeper /shows/ says Shows is not switched on](./shows-walk-1-2026-12-23/390-keeper-shows-hidden.png)
-![1280 keeper Home has no Shows door](./shows-walk-1-2026-12-23/1280-keeper-home.png)
-![390 keeper Rabbit Hub has no Shows & Events card](./shows-walk-1-2026-12-23/390-keeper-hub.png)
-![1280 keeper Rabbit Hub has no Shows & Events card](./shows-walk-1-2026-12-23/1280-keeper-hub.png)
 
 **Enabling Shows on the audit build**
 
-![Admin opens on the audit build](./shows-walk-1-2026-12-23/1280-audit-admin.png)
-![Hide Module Helper before Test Show](./shows-walk-1-2026-12-23/1280-hider-before.png)
-![Hide Module Helper after Test Show: shows Active sandbox](./shows-walk-1-2026-12-23/1280-hider-after.png)
 
 **Shows screen**
 
-![390 Shows & Events main screen with the long-name row](./shows-walk-1-2026-12-23/390-shows-main.png)
-![1280 Shows & Events main screen with the long-name row](./shows-walk-1-2026-12-23/1280-shows-main.png)
 
 **Add Show and result at 390**
 
-![390 Add Show modal at 390 touch](./shows-walk-1-2026-12-23/390-add-show-modal.png)
-![390 Add Show modal filled with the long show name](./shows-walk-1-2026-12-23/390-add-show-filled.png)
-![390 Add Show result fields filled](./shows-walk-1-2026-12-23/390-add-show-results-filled.png)
-![390 after Save Show: saved notice and new show row](./shows-walk-1-2026-12-23/390-after-save.png)
 
 **Long show name**
 
-![390 Entry Form preview with the full long show name](./shows-walk-1-2026-12-23/390-long-name-entry-preview.png)
-![390 Remove alert with the full long show name](./shows-walk-1-2026-12-23/390-long-name-remove-alert.png)
 
 **Certificate photo**
 
-![390 certificate pending in the show editor](./shows-walk-1-2026-12-23/390-cert-pending.png)
-![390 certificate lightbox with the long show name](./shows-walk-1-2026-12-23/390-cert-lightbox.png)
 
 **Back destination**
 
-![390 Back to Rabbit Hub lands on Species Hub](./shows-walk-1-2026-12-23/390-back-destination.png)
 
 **Empty workspace and empty Shows**
 
-![390 empty workspace Home](./shows-walk-1-2026-12-23/390-empty-home.png)
-![390 empty workspace Rabbit Hub has no Shows door](./shows-walk-1-2026-12-23/390-empty-hub.png)
-![390 empty Shows screen with Add Show next step](./shows-walk-1-2026-12-23/390-empty-shows.png)
-![390 empty Shows Add Show modal with one animal](./shows-walk-1-2026-12-23/390-empty-add-show.png)
 
 ### Not seen
 

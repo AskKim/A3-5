@@ -55,17 +55,11 @@ All files are in `docs/agent/state/SHAPE-33-DOUBLE-SAVE-2026-12-22/`.
 | `05-import-390.webp`, `05-import-1280.webp` | After double tap on Merge 1 Animal Into This App: import complete status, `All Records 5 animals · 1 breeding`. |
 | `06-delete-390.webp`, `06-delete-1280.webp` | After double tap on confirm Delete its details: `Delete Me moved to Deleted...` notice. |
 
-![390 × 844: after double tap on Save Rabbit, one Quick Tap Rabbit row and Active (4)](./SHAPE-33-DOUBLE-SAVE-2026-12-22/02-add-animal-390.webp)
 
-![1280 × 900: after double tap on Save Rabbit, four animals with one QT-1 row](./SHAPE-33-DOUBLE-SAVE-2026-12-22/02-add-animal-1280.webp)
 
-![390 × 844: after double tap on Log Rabbit Breeding, one breeding row](./SHAPE-33-DOUBLE-SAVE-2026-12-22/03-breeding-390.webp)
 
-![1280 × 900: after double tap on Save Entry, one weight row](./SHAPE-33-DOUBLE-SAVE-2026-12-22/04-weight-1280.webp)
 
-![390 × 844: after double tap on import confirm, one import completion and 5 animals](./SHAPE-33-DOUBLE-SAVE-2026-12-22/05-import-390.webp)
 
-![1280 × 900: after double tap on delete confirm, the deleted notice](./SHAPE-33-DOUBLE-SAVE-2026-12-22/06-delete-1280.webp)
 
 ### Not checked
 

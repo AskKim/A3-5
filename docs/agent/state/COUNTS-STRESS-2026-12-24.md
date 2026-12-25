@@ -96,15 +96,6 @@ Clear pressed: **Tasks — Rabbit → `Clear outdated and overdue tasks`** (one 
 
 All 61 PNGs are in `docs/agent/state/counts-stress-2026-12-24/`, named `<width>-<stage>-<screen>.png`: 31 at `1280x900-...` and 30 at `390x844-...`. Stages: `before`, `after`, plus `mid-import-export`, `tasks-clear-confirm`, `after-tasks-clear`, `before/after-breeding-certificate` (Weaned b1 certificate at 1280; first Bred row at 390), `before/after-print-preview` (1280). Every screen a count was read from has a screenshot at each width (`390x844` print preview has a page screenshot; its iframe body was read at 1280 only).
 
-![Home before Clear at 1280 with 3 Does Due Soon naming two](counts-stress-2026-12-24/1280x900-before-home.png)
-![Home before Clear at 390 with 3 Does Due Soon naming two](counts-stress-2026-12-24/390x844-before-home.png)
-![Herd Active before Clear at 1280](counts-stress-2026-12-24/1280x900-before-herd-active.png)
-![Rabbit Hub before Clear at 1280](counts-stress-2026-12-24/1280x900-before-hub.png)
-![Breeding Record before Clear at 1280](counts-stress-2026-12-24/1280x900-before-breeding.png)
-![Breeding Certificate for Weaned Stress Doe × Stress Buck before Clear at 1280](counts-stress-2026-12-24/1280x900-before-breeding-certificate.png)
-![Tasks Clear confirm for 5 overdue tasks at 1280](counts-stress-2026-12-24/1280x900-tasks-clear-confirm.png)
-![Import/Export before Clear at 1280](counts-stress-2026-12-24/1280x900-before-import-export.png)
-![Import/Export after Clear at 1280](counts-stress-2026-12-24/1280x900-after-import-export.png)
 
 ### Verdict
 

@@ -21,20 +21,15 @@ For each of the 53 plans, every commit id the plan names was tested with
 `git merge-base --is-ancestor <sha> origin/main` against fresh `AskKim/A3-5` `origin/main` `2286c435b`.
 All A3-5 commits named in the 53 plans are on `main`.
 
-**Plans that say they landed but whose commit is not on `main`: 0 of 53.**
+**Summary: 56 of 60 present, 0 not on main, 2 cannot tell, 7 with no commit named, 71 older plans not read.**
 
-Three plans also name commits in another repository. No other repository was fetched for the A3-5 check,
-so those commits are **cannot tell**:
-
-- `handoff-v4-engine-extraction.yaml`: "`C2` (`AskKim/offline-pwa-engine` at `84b4146`)" and C5 starter repo `5d569e1`; the charter move line names `AskKim/buffy` `0fb50a2`.
-- `workorder-state-build-lines.yaml`: "# (AskKim/buffy c933373). Nothing merges until she signs off; a work chat does the merge."
-- `workorder-whole-plan-claims.yaml`: "# Facts checked on AskKim/A3-5 main at f781753c5 and staging main at 31fa6af, 2026-12-22." (`31fa6af` exists on `AskKim/staging` `main` in the read-only clone; it is not an A3-5 landing claim.)
+Two commits named in the plans remain **cannot tell**: engine `5d569e1` (C5 starter) and buffy `0fb50a2` (charter move). They were not found in any clone; the clones are shallow, so absence is not proof they do not exist.
 
 ### Plans checked (53)
 
 | Plan file | Commit or merge it names | Present on `main` | Where checked |
 | --- | --- | --- | --- |
-| `handoff-v4-engine-extraction.yaml` | `86121ae3`, `11869808`, `88ac35b9`, `80db5194`, `d0986b154`, `6c7e3c739`, `e9e45b0e8`, `9a44bd1901`, `fff96e2969`, `df565b21e`; other repo: `0fb50a2 (AskKim/buffy)`, `84b4146 (AskKim/offline-pwa-engine)`, `5d569e1 (AskKim/offline-pwa-starter)` | yes for A3-5 commits; cannot tell for other-repo commits | `origin/main` `2286c435b`, `git merge-base --is-ancestor`; other-repo commits not checked |
+| `handoff-v4-engine-extraction.yaml` | `86121ae3`, `11869808`, `88ac35b9`, `80db5194`, `d0986b154`, `6c7e3c739`, `e9e45b0e8`, `9a44bd1901`, `fff96e2969`, `df565b21e`; other repo: `0fb50a2 (AskKim/buffy)`, `84b4146 (AskKim/offline-pwa-engine)`, `5d569e1 (AskKim/offline-pwa-starter)` | yes; cannot tell for `5d569e1`, `0fb50a2` | `origin/main` `2286c435b`, `git merge-base --is-ancestor`; `84b4146` clone check by Nora at 2026-12-25 11:22 CST against `AskKim/offline-pwa-engine` `main` — "feat: populate standalone offline-pwa-engine (M5 C2/C3)"; `5d569e1` and `0fb50a2` cannot tell (shallow clones, not found) |
 | `workorder-storage-full-banner-stale-1.yaml` | `c83531eb2`, `a61179bc1`, `887f4d4ac`, `8565af04` | yes | `origin/main` `2286c435b`, `git merge-base --is-ancestor` |
 | `workorder-spaghetti-dups-1.yml` | `16b804a3c`, `4cc7aaa4d`, `e3c35c509` | yes | `origin/main` `2286c435b`, `git merge-base --is-ancestor` |
 | `workorder-shape43-offline-fixes.yml` | `aca7105cd`, `048218f6d`, `e3c35c509`, `a74a3747a` | yes | `origin/main` `2286c435b`, `git merge-base --is-ancestor` |
@@ -62,7 +57,7 @@ so those commits are **cannot tell**:
 | `workorder-migration-preupgrade-once.yaml` | `e5191ede3`, `bb2774709`, `8bd324ac4`, `69e367108` | yes | `origin/main` `2286c435b`, `git merge-base --is-ancestor` |
 | `workorder-update-mid-backup-write.yaml` | `1b8ccb565`, `6322e483c`, `705b3d570` | yes | `origin/main` `2286c435b`, `git merge-base --is-ancestor` |
 | `workorder-offline-build-coverage.yaml` | `6328c9abfd0bb3053b7c7448211251b38f5ef97e` | yes | `origin/main` `2286c435b`, `git merge-base --is-ancestor` |
-| `workorder-whole-plan-claims.yaml` | `f781753c5`; other repo: `31fa6af (AskKim/staging)` | yes for A3-5 commit; cannot tell for other-repo commit | `origin/main` `2286c435b`, `git merge-base --is-ancestor`; staging commit checked in staging clone only |
+| `workorder-whole-plan-claims.yaml` | `f781753c5`; other repo: `31fa6af (AskKim/staging)` | yes | `origin/main` `2286c435b`, `git merge-base --is-ancestor`; `31fa6af` clone check by Nora at 2026-12-25 11:22 CST against `AskKim/staging` `main` — "Release claim FLAKY-RESTORE-DROP-LIST-1" |
 | `workorder-sec-fix-restore-caps.yaml` | `889e0150b` | yes | `origin/main` `2286c435b`, `git merge-base --is-ancestor` |
 | `workorder-sec-audit-page-sync.yaml` | `626699ea8` | yes | `origin/main` `2286c435b`, `git merge-base --is-ancestor` |
 | `workorder-sec-fix-sqlite-ident.yaml` | `889e0150b` | yes | `origin/main` `2286c435b`, `git merge-base --is-ancestor` |
@@ -71,7 +66,7 @@ so those commits are **cannot tell**:
 | `workorder-sec-fix-photo-ics.yaml` | `d35f060b2`, `c1337ac26`, `6a8e7ec78`, `7ff41ffab` | yes | `origin/main` `2286c435b`, `git merge-base --is-ancestor` |
 | `workorder-manual-offline-clicks.yaml` | `f781753c5` | yes | `origin/main` `2286c435b`, `git merge-base --is-ancestor` |
 | `workorder-photo-persist-once.yaml` | `fad90eea4`, `9cd434d88`, `c8228ca9f` | yes | `origin/main` `2286c435b`, `git merge-base --is-ancestor` |
-| `workorder-state-build-lines.yaml` | `25cdafe42`, `959983416`, `1c05cc5cd`, `58dc51172`, `275da9d96`, `d323d2865`; other repo: `c933373 (AskKim/buffy)` | yes for A3-5 commits; cannot tell for other-repo commit | `origin/main` `2286c435b`, `git merge-base --is-ancestor`; other-repo commit not checked |
+| `workorder-state-build-lines.yaml` | `25cdafe42`, `959983416`, `1c05cc5cd`, `58dc51172`, `275da9d96`, `d323d2865`; other repo: `c933373 (AskKim/buffy)` | yes | `origin/main` `2286c435b`, `git merge-base --is-ancestor`; `c933373` clone check by Nora at 2026-12-25 11:22 CST against `AskKim/buffy` `main` — "box: Dana answers Nora's step one YES and starts WEIGHT-ENTR…" |
 | `workorder-weight-entry-show.yaml` | `3b4ebf5e6`, `7a137d522`, `8fdb450ac` | yes | `origin/main` `2286c435b`, `git merge-base --is-ancestor` |
 | `workorder-main-red-startup-probe.yaml` | `25cdafe42`, `729dc05ba` | yes | `origin/main` `2286c435b`, `git merge-base --is-ancestor` |
 | `workorder-tasks-saved-banner-in-view.yaml` | `58dc51172`, `159e45738`, `4429af76b`, `e2862949f`, `45ab1f093` | yes | `origin/main` `2286c435b`, `git merge-base --is-ancestor` |
@@ -93,6 +88,6 @@ so those commits are **cannot tell**:
 - **What was read:** `AskKim/staging` `plans/completed/` in a read-only clone at staging `main` `a66a2bcd`. 132 entries = 131 plan files + `README.md`. Sorted by last commit date (`git log -1 --format=%ct -- plans/completed/<file>`); the 60 most recent were used and 71 older plan files were not read.
 - **In scope:** 53 files matched `^\s*(?:-\s*)?landed\s*:` or a 7–40 hex commit id in the body. The 7 files with neither: `workorder-shape22-sire-search.yml`, `workorder-backup-copy-restore-1.yaml`, `workorder-security-pass-db-input.yaml`, `workorder-decision-index.yaml`, `workorder-bundle-room.yaml`, `workorder-engine-stranger-route.yaml`, `workorder-knowledge-summary.yaml`.
 - **Check:** `git fetch origin main` gave `2286c435b`; `git cat-file -t` separated commits from chat ids, CI run ids and queue timestamps; every commit was tested with `git merge-base --is-ancestor <sha> origin/main`. Non-commit tokens were ignored.
-- **Other repos, not fetched:** `84b4146` (`AskKim/offline-pwa-engine`), `5d569e1` (`AskKim/offline-pwa-starter`), `0fb50a2` (`AskKim/buffy`), `c933373` (`AskKim/buffy`) are cannot tell on `AskKim/A3-5`. `31fa6af` (`AskKim/staging`) was checked only in the staging clone, where it is on staging `main`.
+- **Other repos, not fetched for the A3-5 check:** Nora's clone checks at 2026-12-25 11:22 CST found `84b4146` on `AskKim/offline-pwa-engine` `main`, `c933373` on `AskKim/buffy` `main`, and `31fa6af` on `AskKim/staging` `main`. `5d569e1` (`AskKim/offline-pwa-starter`) and `0fb50a2` (`AskKim/buffy`) are cannot tell: not found in any clone, and the clones are shallow.
 - **Not done:** no plan edited; no app code, test, gate, prompt, workflow or `AGENTS.md` change; no deploy workflow read; no other repo fetched; no fixes.
 - **Index rows:** `docs/README.md`, `docs/agent/README.md`, `docs/agent/LIVE_DOCS.txt`.

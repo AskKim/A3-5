@@ -3,10 +3,10 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * PART 1 — FOR HUMANS: Tests the doc index check against throwaway folders: a clean tree reports a
- * clean rolling-issue body; a state or findings page without its table row is named; a docs/README
- * gap reported by `audit:docs` is named; a stale row in either README is named with its line and
- * path; and a page named by a rule that does not exist is named, while fenced examples, wildcards
- * and existing pages stay quiet.
+ * clean rolling-issue body; a state page without its table row is named; a docs/README gap reported
+ * by `audit:docs` is named; a stale row in either README is named with its line and path; and a
+ * page named by a rule that does not exist is named, while fenced examples, wildcards and existing
+ * pages stay quiet.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Drives `runCheck()`, `parseAuditDocsGaps()`, `checkRuleNamedPages()` and `formatIssueBody()` from
@@ -42,14 +42,13 @@ function setupFixture(): string {
   const root = mkdtempSync(path.join(tmpdir(), 'doc-index-check-'));
   write(root, 'docs/agent/state/page-one.md', '# One\n');
   write(root, 'docs/agent/state/page-two.md', '# Two\n');
-  write(root, 'docs/agent/findings/finding-one.md', '# Finding\n');
   write(
     root,
     'docs/agent/rules/SAMPLE.md',
     [
       '# Sample rule',
       '',
-      'Read [page one](../state/page-one.md) and `docs/agent/findings/finding-one.md`.',
+      'Read [page one](../state/page-one.md) and `docs/agent/state/page-one.md`.',
       'Wildcard stays quiet: `docs/agent/state/*.md`.',
       'Placeholder stays quiet: `docs/agent/platforms/<name>.md`.',
       '```text',
@@ -69,12 +68,6 @@ function setupFixture(): string {
       '| [`page-one.md`](./state/page-one.md) | One. |',
       '| [`page-two.md`](./state/page-two.md) | Two. |',
       '',
-      '### findings/ — one page per area, proved and kept',
-      '',
-      '| Page | What it holds |',
-      '| --- | --- |',
-      '| [`finding-one.md`](./findings/finding-one.md) | Finding. |',
-      '',
     ].join('\n')
   );
   write(
@@ -85,7 +78,6 @@ function setupFixture(): string {
       '| --- | --- |',
       '| [`agent/state/page-one.md`](./agent/state/page-one.md) | One. |',
       '| [`agent/state/page-two.md`](./agent/state/page-two.md) | Two. |',
-      '| [`agent/findings/finding-one.md`](./agent/findings/finding-one.md) | Finding. |',
       '',
     ].join('\n')
   );
@@ -119,7 +111,6 @@ describe('doc index check', () => {
     });
     expect(report.findings).toEqual([]);
     expect(report.statePages).toEqual(['docs/agent/state/page-one.md', 'docs/agent/state/page-two.md']);
-    expect(report.findingsPages).toEqual(['docs/agent/findings/finding-one.md']);
 
     const body = formatIssueBody(report);
     expect(body.startsWith(`${ISSUE_MARKER}\n# Doc index check — 2026-12-17`)).toBe(true);
@@ -133,28 +124,9 @@ describe('doc index check', () => {
   it('names a missing docs/agent/README.md row and a docs/README.md gap from audit:docs', () => {
     const root = setupFixture();
     write(root, 'docs/agent/state/page-three.md', '# Three\n');
-    write(root, 'docs/agent/findings/finding-two.md', '# Two\n');
-    write(
-      root,
-      'docs/agent/README.md',
-      [
-        '### state/ — what is true at the start of a run',
-        '',
-        '| Page | What it holds |',
-        '| --- | --- |',
-        '| [`page-one.md`](./state/page-one.md) | One. |',
-        '| [`page-two.md`](./state/page-two.md) | Two. |',
-        '',
-        '### findings/ — one page per area, proved and kept',
-        '',
-        '| Page | What it holds |',
-        '| --- | --- |',
-        '| [`finding-one.md`](./findings/finding-one.md) | Finding. |',
-      ].join('\n')
-    );
     const audit = [
-      '[audit:docs] 2 — index gaps:',
-      '  - docs/agent/findings/finding-two.md missing from docs/README.md',
+      '[audit:docs] 1 — index gaps:',
+      '  - docs/agent/state/page-three.md missing from docs/README.md',
       '  - docs/WIRING_GUIDE.md missing from docs/README.md',
       '[audit:docs] 10 files scanned, 2 README(s), 2 finding(s).',
     ].join('\n');
@@ -162,46 +134,17 @@ describe('doc index check', () => {
 
     expect(report.findings.map((finding) => finding.kind)).toEqual([
       'missing-agent-row',
-      'missing-agent-row',
       'missing-docs-row',
     ]);
     const messages = report.findings.map((finding) => finding.message).join('\n');
     expect(messages).toContain('`docs/agent/state/page-three.md`');
-    expect(messages).toContain('`docs/agent/findings/finding-two.md`');
     expect(messages).toContain('reported by `npm run audit:docs`');
     expect(messages).not.toContain('docs/WIRING_GUIDE.md');
 
     const body = formatIssueBody(report);
-    expect(body).toContain('Needs a look: 3 missing or stale row(s).');
-    expect(body).toContain('## Missing `docs/agent/README.md` rows (2)');
+    expect(body).toContain('Needs a look: 2 missing or stale row(s).');
+    expect(body).toContain('## Missing `docs/agent/README.md` rows (1)');
     expect(body).toContain('## Missing `docs/README.md` rows (1)');
-  });
-
-  it('requires a state page row in the state table, not the findings table', () => {
-    const root = setupFixture();
-    write(
-      root,
-      'docs/agent/README.md',
-      [
-        '### state/ — what is true at the start of a run',
-        '',
-        '| Page | What it holds |',
-        '| --- | --- |',
-        '| [`page-one.md`](./state/page-one.md) | One. |',
-        '',
-        '### findings/ — one page per area, proved and kept',
-        '',
-        '| Page | What it holds |',
-        '| --- | --- |',
-        '| [`finding-one.md`](./findings/finding-one.md) | Finding. |',
-        '| [`page-two.md`](./state/page-two.md) | Wrong table. |',
-        '',
-      ].join('\n')
-    );
-    const report = runCheck({ root, auditOutput: AUDIT_CLEAN, auditStatus: 0 });
-    expect(report.findings.map((finding) => `${finding.kind}:${finding.path}`)).toEqual([
-      'missing-agent-row:docs/agent/state/page-two.md',
-    ]);
   });
 
   it('names stale rows in both READMEs with their line and dead path', () => {
@@ -218,12 +161,6 @@ describe('doc index check', () => {
         '| [`page-two.md`](./state/page-two.md) | Two. |',
         '| [`gone.md`](./state/gone.md) | Gone. |',
         '',
-        '### findings/ — one page per area, proved and kept',
-        '',
-        '| Page | What it holds |',
-        '| --- | --- |',
-        '| [`finding-one.md`](./findings/finding-one.md) | Finding. |',
-        '',
       ].join('\n')
     );
     write(
@@ -234,8 +171,7 @@ describe('doc index check', () => {
         '| --- | --- |',
         '| [`agent/state/page-one.md`](./agent/state/page-one.md) | One. |',
         '| [`agent/state/page-two.md`](./agent/state/page-two.md) | Two. |',
-        '| [`agent/findings/finding-one.md`](./agent/findings/finding-one.md) | Finding. |',
-        '- [`old.md`](./agent/findings/old.md) — Old.',
+        '- [`old.md`](./agent/state/old.md) — Old.',
         '',
       ].join('\n')
     );
@@ -245,8 +181,8 @@ describe('doc index check', () => {
     const messages = stale.map((finding) => finding.message).join('\n');
     expect(messages).toContain('`docs/agent/README.md:7`');
     expect(messages).toContain('`docs/agent/state/gone.md`');
-    expect(messages).toContain('`docs/README.md:6`');
-    expect(messages).toContain('`docs/agent/findings/old.md`');
+    expect(messages).toContain('`docs/README.md:5`');
+    expect(messages).toContain('`docs/agent/state/old.md`');
   });
 
   it('names a page a rule names that does not exist and ignores fenced or wildcard examples', () => {
@@ -257,7 +193,7 @@ describe('doc index check', () => {
       [
         '# Sample rule',
         '',
-        'Read [page one](../state/page-one.md) and `docs/agent/findings/finding-one.md`.',
+        'Read [page one](../state/page-one.md) and `docs/agent/state/page-one.md`.',
         'Wildcard stays quiet: `docs/agent/state/*.md`.',
         'Placeholder stays quiet: `docs/agent/platforms/<name>.md`.',
         'Broken link [missing](../state/gone.md).',
@@ -280,7 +216,7 @@ describe('doc index check', () => {
     expect(messages).not.toContain('ignored.md');
   });
 
-  it('reads only state/findings gaps from audit:docs and reports a missing summary as a failed check', () => {
+  it('reads only state gaps from audit:docs and reports a missing summary as a failed check', () => {
     const parsed = parseAuditDocsGaps(
       [
         '[audit:docs] 2 — index gaps:',

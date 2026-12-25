@@ -59,13 +59,9 @@ Counts per width: 1 conflict alert, 1 `Overwrite With My Edits` press, 0 console
 | `run-b-1280-after-overwrite.png` | 1280 × 900 | Run two profile after overwrite: `Maple Seed Two`, Soft cull, Weight `Unweighed` |
 | `run-b-1280-stored.png` | 1280 × 900 | Run two stored profile after reload: `Maple Seed Two`, Soft cull, Weight `Unweighed` |
 
-![390 × 844: run one conflict alert names Name, Weight and Cull Kind](TWO-TAB-OVERWRITE-FIELDS-2-2026-12-23/run-a-390-conflict-alert.png)
 
-![1280 × 900: run one conflict alert names Name, Weight and Cull Kind](TWO-TAB-OVERWRITE-FIELDS-2-2026-12-23/run-a-1280-conflict-alert.png)
 
-![390 × 844: run two conflict alert names Name only](TWO-TAB-OVERWRITE-FIELDS-2-2026-12-23/run-b-390-conflict-alert.png)
 
-![1280 × 900: run two conflict alert names Name only](TWO-TAB-OVERWRITE-FIELDS-2-2026-12-23/run-b-1280-conflict-alert.png)
 
 ## PART 2 — FOR AI / DEVELOPERS
 

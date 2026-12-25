@@ -87,15 +87,6 @@ Fixed in `d7223b7b3`, merged to `origin/main` in `f7074c957` (Merge Train wait 6
 
 All 17 PNGs are in `docs/agent/state/shape-72-network-flaps-2026-12-23/`.
 
-![Drop mid-save at 1280](shape-72-network-flaps-2026-12-23/01-1280-drop-mid-save.png)
-![Return after first drop](shape-72-network-flaps-2026-12-23/02-1280-return.png)
-![Offline queue at 390](shape-72-network-flaps-2026-12-23/05-390-offline-queue.png)
-![Hiccup leaves No Internet at 1280](shape-72-network-flaps-2026-12-23/09-1280-hiccup-no-internet.png)
-![Hiccup leaves captive-Wi-Fi banner at 390](shape-72-network-flaps-2026-12-23/09-390-hiccup-no-internet.png)
-![Update check skipped while stuck offline](shape-72-network-flaps-2026-12-23/11-1280-hiccup-check-skipped.png)
-![Probe restores online status](shape-72-network-flaps-2026-12-23/12-1280-hiccup-after-probe.png)
-![Post-fix hiccup recovered at 1280](shape-72-network-flaps-2026-12-23/13-1280-hiccup-recovered.png)
-![Post-fix hiccup recovered at 390](shape-72-network-flaps-2026-12-23/13-390-hiccup-recovered.png)
 
 | File | Shows |
 | --- | --- |

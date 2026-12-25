@@ -48,9 +48,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 7. At 1280 the same controls are stacked in the right column and the connect button is disabled in the same way; page `scrollWidth` was 1280.
 
 Key screenshots (all 47 captures are listed at the end of PART 1):
-![Settings → Calendar Integration & Task Alarms at 390: warning and default Offline .ICS mode](./personal-barn-baseline-2026-12-22-01-calendar-section-390.webp)
-![Google connect block at 390: manual OAuth field and disabled Connect button](./personal-barn-baseline-2026-12-22-01-google-connect-390.webp)
-![Google connect block at 1280: same disabled state](./personal-barn-baseline-2026-12-22-01-google-connect-1280.webp)
 
 ### Workflow 2 — Breeding and nest-box tasks (B4; 2 gaps)
 
@@ -64,10 +61,6 @@ Key screenshots (all 47 captures are listed at the end of PART 1):
 6. At 1280 the same flow passed: new `Place Nestbox: Copper Creek Crimson Clover (× Copper Creek Firestorm)` due Jan 19, 2027; completing it changed 17 open · 3 done → 16 open · 4 done; reload + `Done` still showed the completed row with `Undo` (and the older completed row due Dec 21, 2026).
 
 Key screenshots:
-![Breeding preview at 390: six tasks, Place Nestbox Jan 19 vs Expected Kindling Jan 22](./personal-barn-baseline-2026-12-22-02-breeding-preview-390.webp)
-![Tasks list at 390: open Place Nestbox due Jan 19, 2027](./personal-barn-baseline-2026-12-22-02-tasks-nestbox-390.webp)
-![Tasks Done filter at 390 after reload: completed row with Undo](./personal-barn-baseline-2026-12-22-02-tasks-done-390.webp)
-![Breeding preview at 1280: same six-task schedule](./personal-barn-baseline-2026-12-22-02-breeding-preview-1280.webp)
 
 ### Workflow 3 — Add an animal with Name + Ear Number (B5; 3 gaps)
 
@@ -81,10 +74,6 @@ Key screenshots:
 6. At 1280 repeat with `Desktop Kit` / `B2-002`; same labels, same warning, same `Save Anyway`, then toast “Desktop Kit (B2-002) saved.” Herd search finds `Desktop Kit | B2-002 | Doe · Active | Unweighed | COI 0.0% · 0/14`.
 
 Key screenshots:
-![Add Rabbit form at 390: Animal Name, ID, Sex buttons all visually alike](./personal-barn-baseline-2026-12-22-03-add-animal-form-390.webp)
-![Blank-breed warning at 1280: Go Back and Save Anyway](./personal-barn-baseline-2026-12-22-03-add-animal-warning-1280.webp)
-![Herd search at 390 finds Baseline Kit B2-001 saved as Doe · Active](./personal-barn-baseline-2026-12-22-03-animal-found-herd-390.webp)
-![Herd search at 1280 finds Desktop Kit B2-002](./personal-barn-baseline-2026-12-22-03-animal-found-herd-1280.webp)
 
 ### Workflow 4 — Full backup, restore and CSV export (B6; 3 gaps)
 
@@ -98,25 +87,20 @@ Key screenshots:
 6. At 1280 the workspace now had 295 animals, 5 breedings, 20 tasks. Downloading `pedigree-full-backup-2026-12-22-064436.json` gave 606,239 bytes with 295 animals / 5 breedings / 20 tasks; `pedigree-export-2026-12-22.csv` gave 106,717 bytes and 295 data rows including `Desktop Kit` / `B2-002`. The saved-backup banner at 1280 is visible and says “Saved … (295 animals, 1 embedded photos).” (gap W4-3). Restore check showed 295 animals (13 active / 282 archived), 5 / 20 breedings/tasks; confirm gave “Restored 295 animals (13 active, 282 archived) & 1 photo from JSON backup.” and Herd search after restore still finds `Desktop Kit | B2-002 | Doe · Active`. Backup/restore/CSV data integrity passed at both widths.
 
 Key screenshots:
-![Import / Export top at 390: sample-data notice and Downloadable Backups](./personal-barn-baseline-2026-12-22-04-import-export-top-390.webp)
-![Backup downloaded at 1280: visible Saved status saying 1 embedded photos](./personal-barn-baseline-2026-12-22-04-backup-downloaded-1280.webp)
-![Restore backup check at 1280: counts and Confirm & Replace App Data](./personal-barn-baseline-2026-12-22-04-restore-confirm-1280.webp)
-![Restore done at 390: screen shows import area, result text is above viewport](./personal-barn-baseline-2026-12-22-04-restore-done-390.webp)
-![Herd search after restore at 1280 finds Desktop Kit B2-002](./personal-barn-baseline-2026-12-22-04-herd-after-restore-1280.webp)
 
 ### Screenshots taken (all 47)
 
 All files below sit in `docs/agent/state/` with the prefix `personal-barn-baseline-2026-12-22-`. The list is grouped by workflow and width.
 
-- **Onboarding / build setup (390 × 844):** [step 1](./personal-barn-baseline-2026-12-22-00-onboarding-step1-390.webp), [step 3](./personal-barn-baseline-2026-12-22-00-onboarding-step3-390.webp), [home after sample-herd setup](./personal-barn-baseline-2026-12-22-00-after-setup-home-390.webp).
-- **Workflow 1 — Google Calendar import, 390:** [settings top](./personal-barn-baseline-2026-12-22-01-settings-top-390.webp), [calendar section warning + default mode](./personal-barn-baseline-2026-12-22-01-calendar-section-390.webp), [calendar top](./personal-barn-baseline-2026-12-22-01-calendar-top-390.webp), [incoming import card](./personal-barn-baseline-2026-12-22-01-calendar-import-390.webp), [Google connect disabled](./personal-barn-baseline-2026-12-22-01-google-connect-390.webp), [Google connect alt 1](./personal-barn-baseline-2026-12-22-01-calendar-google-connect-390.webp), [Google connect alt 2](./personal-barn-baseline-2026-12-22-01-calendar-google-connect2-390.webp).
-- **Workflow 1 — Google Calendar import, 1280:** [calendar top](./personal-barn-baseline-2026-12-22-01-calendar-top-1280.webp), [Google connect disabled](./personal-barn-baseline-2026-12-22-01-google-connect-1280.webp).
-- **Workflow 2 — Breeding / tasks, 390:** [breeding top](./personal-barn-baseline-2026-12-22-02-breeding-top-390.webp), [breeding filled](./personal-barn-baseline-2026-12-22-02-breeding-filled-390.webp), [preview six tasks](./personal-barn-baseline-2026-12-22-02-breeding-preview-390.webp), [logged toast](./personal-barn-baseline-2026-12-22-02-breeding-logged-390.webp), [tasks list](./personal-barn-baseline-2026-12-22-02-tasks-list-390.webp), [tasks screen](./personal-barn-baseline-2026-12-22-02-tasks-screen-390.webp), [Place Nestbox open](./personal-barn-baseline-2026-12-22-02-tasks-nestbox-390.webp), [Place Nestbox completed](./personal-barn-baseline-2026-12-22-02-tasks-nestbox-completed-390.webp), [Done filter after reload](./personal-barn-baseline-2026-12-22-02-tasks-done-390.webp).
-- **Workflow 2 — Breeding / tasks, 1280:** [preview six tasks](./personal-barn-baseline-2026-12-22-02-breeding-preview-1280.webp), [logged toast](./personal-barn-baseline-2026-12-22-02-breeding-logged-1280.webp), [Place Nestbox open](./personal-barn-baseline-2026-12-22-02-tasks-screen-1280.webp), [task completed](./personal-barn-baseline-2026-12-22-02-tasks-completed-1280.webp), [Done filter after reload](./personal-barn-baseline-2026-12-22-02-tasks-done-1280.webp).
-- **Workflow 3 — Name + Ear Number animal, 390:** [empty form](./personal-barn-baseline-2026-12-22-03-add-animal-form-390.webp), [filled form](./personal-barn-baseline-2026-12-22-03-add-animal-filled-390.webp), [saved toast in herd](./personal-barn-baseline-2026-12-22-03-add-animal-saved-herd-390.webp), [animal found in herd](./personal-barn-baseline-2026-12-22-03-animal-found-herd-390.webp).
-- **Workflow 3 — Name + Ear Number animal, 1280:** [filled form](./personal-barn-baseline-2026-12-22-03-add-animal-filled-1280.webp), [blank-breed warning](./personal-barn-baseline-2026-12-22-03-add-animal-warning-1280.webp), [saved toast in herd](./personal-barn-baseline-2026-12-22-03-add-animal-saved-1280.webp), [animal found in herd](./personal-barn-baseline-2026-12-22-03-animal-found-herd-1280.webp).
-- **Workflow 4 — Backup / restore / CSV, 390:** [import-export top](./personal-barn-baseline-2026-12-22-04-import-export-top-390.webp), [backup downloaded](./personal-barn-baseline-2026-12-22-04-backup-downloaded-390.webp), [CSV export done](./personal-barn-baseline-2026-12-22-04-export-done-390.webp), [restore file chooser](./personal-barn-baseline-2026-12-22-04-restore-upload-390.webp), [restore confirm card](./personal-barn-baseline-2026-12-22-04-restore-confirm-390.webp), [restore done screen](./personal-barn-baseline-2026-12-22-04-restore-done-390.webp), [herd after restore](./personal-barn-baseline-2026-12-22-04-herd-after-restore-390.webp).
-- **Workflow 4 — Backup / restore / CSV, 1280:** [import-export top](./personal-barn-baseline-2026-12-22-04-import-export-top-1280.webp), [backup downloaded](./personal-barn-baseline-2026-12-22-04-backup-downloaded-1280.webp), [CSV export done](./personal-barn-baseline-2026-12-22-04-export-done-1280.webp), [restore confirm card](./personal-barn-baseline-2026-12-22-04-restore-confirm-1280.webp), [restore done screen](./personal-barn-baseline-2026-12-22-04-restore-done-1280.webp), [herd after restore](./personal-barn-baseline-2026-12-22-04-herd-after-restore-1280.webp).
+- **Onboarding / build setup (390 × 844):** step 1, step 3, home after sample-herd setup.
+- **Workflow 1 — Google Calendar import, 390:** settings top, calendar section warning + default mode, calendar top, incoming import card, Google connect disabled, Google connect alt 1, Google connect alt 2.
+- **Workflow 1 — Google Calendar import, 1280:** calendar top, Google connect disabled.
+- **Workflow 2 — Breeding / tasks, 390:** breeding top, breeding filled, preview six tasks, logged toast, tasks list, tasks screen, Place Nestbox open, Place Nestbox completed, Done filter after reload.
+- **Workflow 2 — Breeding / tasks, 1280:** preview six tasks, logged toast, Place Nestbox open, task completed, Done filter after reload.
+- **Workflow 3 — Name + Ear Number animal, 390:** empty form, filled form, saved toast in herd, animal found in herd.
+- **Workflow 3 — Name + Ear Number animal, 1280:** filled form, blank-breed warning, saved toast in herd, animal found in herd.
+- **Workflow 4 — Backup / restore / CSV, 390:** import-export top, backup downloaded, CSV export done, restore file chooser, restore confirm card, restore done screen, herd after restore.
+- **Workflow 4 — Backup / restore / CSV, 1280:** import-export top, backup downloaded, CSV export done, restore confirm card, restore done screen, herd after restore.
 
 ## PART 2 — FOR AI / DEVELOPERS
 

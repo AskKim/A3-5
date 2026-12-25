@@ -44,19 +44,12 @@ Measured in the before build at 320 × 568: all 15 `.ped-card` boxes are **198 �
 
 Before at 320 × 568: the subject card's bottom row sits below the border; at right scroll the Gen-3 names are cut on the left.
 
-![Before: subject card bottom row below border](./PEDIGREE-CARD-FIT-1-2026-12-24/before-02-card-320.png)
-![Before: right scroll cuts Gen-3 names mid-word](./PEDIGREE-CARD-FIT-1-2026-12-24/before-03-right-320.png)
 
 After at 320 × 568: the whole card and bottom row are inside the border; at right scroll the Gen-3 cards are whole.
 
-![After: subject card bottom row inside border](./PEDIGREE-CARD-FIT-1-2026-12-24/after-02-card-320.png)
-![After: right scroll shows whole Gen-3 cards](./PEDIGREE-CARD-FIT-1-2026-12-24/after-03-right-320.png)
 
 After: 390 px tree (byte-identical to before), 1280 px tree (byte-identical to before), and 320 px print preview (28%).
 
-![After: 390 px tree](./PEDIGREE-CARD-FIT-1-2026-12-24/after-04-tree-390.png)
-![After: 1280 px tree](./PEDIGREE-CARD-FIT-1-2026-12-24/after-05-tree-1280.png)
-![After: 320 px print preview](./PEDIGREE-CARD-FIT-1-2026-12-24/after-06-print-preview-320.png)
 
 All 9 files: `before-01-top-320.png`, `before-02-card-320.png`, `before-03-right-320.png`, `after-01-top-320.png`, `after-02-card-320.png`, `after-03-right-320.png`, `after-04-tree-390.png`, `after-05-tree-1280.png`, `after-06-print-preview-320.png`.
 

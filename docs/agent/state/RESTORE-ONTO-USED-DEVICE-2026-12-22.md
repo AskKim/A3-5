@@ -60,43 +60,24 @@ No silent merge. The backup merge path matches records by **id**, not by name or
 
 ### Screenshots
 
-![390 × 844: used device, ZIP replace preview names Hazel and Juniper as not in the backup](./shape35-2026-12-22-01-used-390-zip-preview.webp)
 
-![390 × 844: used device after ZIP replace, restores Willow Bend over Maple Hill](./shape35-2026-12-22-02-used-390-zip-after.webp)
 
-![390 × 844: used device, JSON replace preview with the same replace words](./shape35-2026-12-22-03-used-390-json-preview.webp)
 
-![390 × 844: used device after JSON replace result card](./shape35-2026-12-22-04-used-390-json-after.webp)
 
-![390 × 844: used device, SQLITE replace preview](./shape35-2026-12-22-05-used-390-sqlite-preview.webp)
 
-![390 × 844: used device after SQLITE replace result card](./shape35-2026-12-22-06-used-390-sqlite-after.webp)
 
-![390 × 844: empty device, ZIP replace preview says 0 animals to 2 animals](./shape35-2026-12-22-07-empty-390-zip-preview.webp)
 
-![390 × 844: empty device, JSON replace preview](./shape35-2026-12-22-08-empty-390-json-preview.webp)
 
-![390 × 844: empty device after JSON replace result card](./shape35-2026-12-22-09-empty-390-json-after.webp)
 
-![390 × 844: empty device, SQLITE replace preview](./shape35-2026-12-22-10-empty-390-sqlite-preview.webp)
 
-![1280 × 900: used device, ZIP replace preview names Hazel and Juniper](./shape35-2026-12-22-11-used-1280-zip-preview.webp)
 
-![1280 × 900: used device after ZIP replace result card](./shape35-2026-12-22-12-used-1280-zip-after.webp)
 
-![1280 × 900: used device, JSON replace preview](./shape35-2026-12-22-13-used-1280-json-preview.webp)
 
-![1280 × 900: used device after JSON replace result card](./shape35-2026-12-22-14-used-1280-json-after.webp)
 
-![1280 × 900: used device, SQLITE replace preview](./shape35-2026-12-22-15-used-1280-sqlite-preview.webp)
 
-![1280 × 900: used device after SQLITE replace result card](./shape35-2026-12-22-16-used-1280-sqlite-after.webp)
 
-![390 × 844: Merge door with local Clover WB-1 already present says add 2 new animals and match 0](./shape35-2026-12-22-17-used-390-merge-samename-preview.webp)
 
-![390 × 844: after merge, the card reports one duplicate tattoo imported and flagged](./shape35-2026-12-22-18-used-390-merge-samename-after.webp)
 
-![390 × 844: Herd list after merge shows two Clover WB-1 rows, both flagged Conflict Alert](./shape35-2026-12-22-19-used-390-merge-samename-herd.webp)
 
 ### Not checked
 

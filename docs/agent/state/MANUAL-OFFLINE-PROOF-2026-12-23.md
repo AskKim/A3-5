@@ -28,13 +28,9 @@ The 207 precache count was sampled during install at 390; at 1280 the samples re
 
 ### Screenshots
 
-![390 × 844: Manual Offline Mode off, Developer screen on build A after the 30 s watch](./manual-offline-proof-2026-12-23/offwatch-390.png)
 
-![390 × 844: Settings on build B after one reload](./manual-offline-proof-2026-12-23/afterreload-390.png)
 
-![1280 × 900: Manual Offline Mode off, Developer screen on build A after the 30 s watch](./manual-offline-proof-2026-12-23/offwatch-1280.png)
 
-![1280 × 900: Settings on build B after one reload](./manual-offline-proof-2026-12-23/afterreload-1280.png)
 
 ### Doc sweep — old words and the old file-count claim
 

@@ -45,10 +45,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 All four files are in `docs/agent/state/import-row-fold-conflict-words-2026-12-23/`.
 
-![Fold-case conflict card, 390](./import-row-fold-conflict-words-2026-12-23/fold-conflict-390.png)
-![Fold-case conflict card, 1280](./import-row-fold-conflict-words-2026-12-23/fold-conflict-1280.png)
-![Saved-animal clash card, 390](./import-row-fold-conflict-words-2026-12-23/saved-clash-390.png)
-![Saved-animal clash card, 1280](./import-row-fold-conflict-words-2026-12-23/saved-clash-1280.png)
 
 ## PART 2 — FOR AI / DEVELOPERS
 

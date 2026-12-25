@@ -49,13 +49,9 @@ All files are in `docs/agent/state/SHAPE-37-CORRUPT-BACKUP-2026-12-22/`; each br
 | `json-mid-byte-390.webp`, `json-mid-byte-1280.webp` | Refusal for `broken-json-mid-byte.json`. |
 | `json-tail-390.webp`, `json-tail-1280.webp` | Refusal for `broken-json-tail.json`. |
 
-![390 × 844: refused ZIP with one middle byte cut](./SHAPE-37-CORRUPT-BACKUP-2026-12-22/zip-mid-byte-390.webp)
 
-![1280 × 900: refused ZIP with the tail cut](./SHAPE-37-CORRUPT-BACKUP-2026-12-22/zip-tail-1280.webp)
 
-![390 × 844: refused JSON with one middle byte cut](./SHAPE-37-CORRUPT-BACKUP-2026-12-22/json-mid-byte-390.webp)
 
-![1280 × 900: refused JSON with the tail cut](./SHAPE-37-CORRUPT-BACKUP-2026-12-22/json-tail-1280.webp)
 
 ### Plain words for the owner
 
