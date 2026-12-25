@@ -74,7 +74,9 @@
   --workspace-surface: #faf5eb;
   --workspace-subtle: #e6dac6;
   --workspace-border: #cfc0a8;
-  --workspace-control-border: #cfc0a8;
+  /* Decision 2026-12-24-add-accessible-high-contrast-palette: control boundary clears 3:1
+     on canvas, surface and subtle; the soft --workspace-border stays for panels. */
+  --workspace-control-border: #81796f;
   --workspace-ink: #241e18;
   --workspace-muted: #63584a;
   --workspace-sage: #2d5e3f;
@@ -117,7 +119,8 @@
   --workspace-surface: #172219;
   --workspace-subtle: #212f24;
   --workspace-border: #2e4032;
-  --workspace-control-border: #2e4032;
+  /* Matches the dark runtime control border so the static gate measures what paints. */
+  --workspace-control-border: #8c8f87;
   --workspace-ink: #efece4;
   --workspace-muted: #a7b4a6;
   --workspace-sage: #8dd6a3;
@@ -297,8 +300,8 @@ select[class*='workspace-border']:not(:hover),
 select[class*='border-(--workspace-border)']:not(:hover),
 textarea[class*='workspace-border']:not(:hover),
 [role='button'][class*='workspace-border']:not(:hover),
-input[class*='workspace-border']:not(:focus-visible),
-input[class*='border-(--workspace-border)']:not(:focus-visible) {
+input[class*='workspace-border'],
+input[class*='border-(--workspace-border)'] {
   border-color: var(--workspace-control-border);
 }
 
