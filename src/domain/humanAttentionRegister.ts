@@ -2480,6 +2480,18 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
           },
         ],
       },
+      {
+        id: 'hold-agents-md-trim',
+        title: 'Decide the AGENTS.md trim',
+        summary:
+          '`AGENTS.md` repeats rule wording the preflight sweep found can be trimmed. It sits under its 24,000 B budget, but the trim changes the canonical rule file every platform loads, so Bo held it for the owner.',
+        action:
+          'Answer yes to trim the repeated wording in `AGENTS.md`, or keep the file as it is.',
+        doneWhen: '`AGENTS.md` is trimmed with every gate still green, or you have accepted it as it is.',
+        tier: 'soft',
+        note: 'PREFLIGHT-WARTS-2026-12-25 R4; Bo held the AGENTS.md trim on 2026-12-25.',
+        evidence: [{ path: 'AGENTS.md', contains: 'PLANS: mine=' }],
+      },
 ]);
 
 const REGISTER_SECTION_DEFS: readonly {
@@ -2625,6 +2637,7 @@ const REGISTER_SECTION_DEFS: readonly {
       'decision-backup-branches-and-screenshot-rule',
       'decision-pedigree-branch-listing-workflow',
       'hold-release-yml-npm-ci-fallback',
+      'hold-agents-md-trim',
     ],
   },
   {

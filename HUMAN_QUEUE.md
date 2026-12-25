@@ -654,6 +654,17 @@ Choices about repo gates, branches, prompts and old folders and branches that wa
 - **evidence:**
   - `.github/workflows/release.yml` :: npm ci || npm install --legacy-peer-deps
 
+### Decide the AGENTS.md trim
+
+- **id:** `hold-agents-md-trim`
+- **tier:** `soft`
+- **summary:** `AGENTS.md` repeats rule wording the preflight sweep found can be trimmed. It sits under its 24,000 B budget, but the trim changes the canonical rule file every platform loads, so Bo held it for the owner.
+- **action:** Answer yes to trim the repeated wording in `AGENTS.md`, or keep the file as it is.
+- **done when:** `AGENTS.md` is trimmed with every gate still green, or you have accepted it as it is.
+- **note:** PREFLIGHT-WARTS-2026-12-25 R4; Bo held the AGENTS.md trim on 2026-12-25.
+- **evidence:**
+  - `AGENTS.md` :: PLANS: mine=
+
 ## Accounts and secrets
 
 <!-- human-queue-section: accounts -->
