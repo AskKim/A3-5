@@ -643,21 +643,21 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
       startedAtIso: base.startedAtIso,
       heartbeatAtIso: nowIso,
       rowsWritten: rowsWrittenRef.current,
-      elapsedMs: Math.max(0, Date.now() - startedAtRef.current),
+      elapsedMs: Math.max(0, performance.now() - startedAtRef.current),
       endedAtIso: endedAs === null ? null : nowIso,
       endedAs,
     });
   }, []);
 
   const startTimer = useCallback(() => {
-    startedAtRef.current = Date.now();
+    startedAtRef.current = performance.now();
     lastHeartbeatRef.current = startedAtRef.current;
     lastProgressAtRef.current = startedAtRef.current;
     setElapsedMs(0);
     if (timerRef.current !== null) clearInterval(timerRef.current);
     timerRef.current = setInterval(() => {
       if (!mountedRef.current) return;
-      const now = Date.now();
+      const now = performance.now();
       setElapsedMs(now - startedAtRef.current);
       if (now - lastHeartbeatRef.current >= HEARTBEAT_MS) {
         lastHeartbeatRef.current = now;
@@ -795,7 +795,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
         written = await writeStressRun(adapter, dataset, (done) => {
           lastProgress = done;
           rowsWrittenRef.current = done;
-          lastProgressAtRef.current = Date.now();
+          lastProgressAtRef.current = performance.now();
           if (mountedRef.current) setRowsWritten(done);
         });
         lastDatasetRef.current = dataset;
@@ -803,7 +803,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
         setPhase('estimate');
         const bytesOnDisk = await readStorageEstimate();
         const bytesWritten = STORAGE_STRESS_STORAGE_PORT.readRunBytesWritten();
-        const elapsed = Date.now() - startedAtRef.current;
+        const elapsed = performance.now() - startedAtRef.current;
         persistRun('finished');
         if (!mountedRef.current) return;
         stopTimer(elapsed);
@@ -820,7 +820,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
       } catch (error) {
         // Not silent: the failure is named on screen and closed in the run record.
         const named = classifyStorageStressFailure(error);
-        const elapsed = Date.now() - startedAtRef.current;
+        const elapsed = performance.now() - startedAtRef.current;
         persistRun('failed');
         if (!mountedRef.current) return;
         // The phase always settles. A failure that returned early left the page busy for ever:
@@ -959,13 +959,13 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
           const rowsThisBatch = await writeStressRun(adapter, dataset, (done) => {
             batchDone = done;
             rowsWrittenRef.current = written + done;
-            lastProgressAtRef.current = Date.now();
+            lastProgressAtRef.current = performance.now();
             if (mountedRef.current) setRowsWritten(written + done);
           });
           edgeDatasetsRef.current = [...edgeDatasetsRef.current, dataset];
           written += rowsThisBatch;
           batchesDone += 1;
-          lastProgressAtRef.current = Date.now();
+          lastProgressAtRef.current = performance.now();
         } catch (error) {
           // The refusal is the answer: keep the tables this batch already saved and stop growing.
           // The tables it did not save are never marked, counted or named by Clear.
@@ -989,7 +989,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
       setPhase('estimate');
       const bytesOnDisk = await readStorageEstimate();
       const bytesWritten = STORAGE_STRESS_STORAGE_PORT.readRunBytesWritten();
-      const elapsed = Date.now() - startedAtRef.current;
+      const elapsed = performance.now() - startedAtRef.current;
       // A cap stop is a normal end, not a failure; only a real refusal is recorded as failed.
       persistRun(refused ? 'failed' : 'finished');
       if (!mountedRef.current) return;
@@ -1010,7 +1010,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
     } catch (error) {
       // A refusal before the loop (no backup store, no adapter) is named like any other failure.
       const named = classifyStorageStressFailure(error);
-      const elapsed = Date.now() - startedAtRef.current;
+      const elapsed = performance.now() - startedAtRef.current;
       persistRun('failed');
       if (!mountedRef.current) return;
       stopTimer(elapsed);
@@ -1079,7 +1079,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
         },
         (done) => {
           removedSoFar = done;
-          lastProgressAtRef.current = Date.now();
+          lastProgressAtRef.current = performance.now();
           if (mountedRef.current) setClearDone(done);
         }
       );
@@ -1094,7 +1094,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
       // because the SQLite image keeps its size until later writes reuse the freed pages.
       const estimateChangeBytes =
         usageBefore !== null && usageAfter !== null ? usageAfter - usageBefore : null;
-      const elapsed = Date.now() - startedAtRef.current;
+      const elapsed = performance.now() - startedAtRef.current;
       stopTimer(elapsed);
       setRowsWritten(0);
       setClearDone(totalRows);
@@ -1103,7 +1103,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
     } catch (error) {
       // Not silent: Clear reports the refused delete on screen like a refused write.
       const named = classifyStorageStressFailure(error);
-      const elapsed = Date.now() - startedAtRef.current;
+      const elapsed = performance.now() - startedAtRef.current;
       stopTimer(elapsed);
       setFailure({
         kind: named.kind,

@@ -1,12 +1,12 @@
-# Backup Check — 2026-12-25T06:56:00Z — freebuff — scorecard-release-check-3-2026-12-25 @ 10e732051
+# Backup Check — 2026-12-25T08:55:00Z — freebuff — scorecard-job4-sweep-2026-12-25 @ 8565af041
 
 **Base:** `1a9685afeccdaea0c57e81dd1ee94727483b6abf` (fresh `origin/main`, 2026-12-24T06:34:29Z).
 **Fix tip:** `0ac2a1c550eee46141bcf338fc58b0c30682990c` (fresh `origin/main`, 2026-12-24T08:48Z; four fix landings below).
-**Re-verification tip:** `10e732051` (current `origin/main`, 2026-12-25; alpha.4 sweep on main).
+**Re-verification tip:** `8565af041` (current `origin/main`, 2026-12-25; scorecard job 4 alpha.4 sweep on main).
 **Engine pin:** submodule `packages/engine` at `c169fd134e9545969fc58eef957d659212bfaf93` (`v0.1.0-alpha.5`); npm dependency `@askkim/offline-pwa-engine` `0.1.0-alpha.5`.
 **Mode:** full sweep step `backup-check`, re-verified on the current main tip by focused tests only (no browser/build in this sweep step). No ceiling or budget raised, no test skipped or narrowed, nothing under `prompts/` changed except this report, no manifest edit, no `AGENTS.md`, master prompt, deploy file or live-repo change.
 
-**Current sweep run (2026-12-25T06:56Z, `10e732051`):** `npx vitest run src/domain/__tests__/backupVault.test.ts src/domain/__tests__/backupArchive.test.ts src/domain/__tests__/backupArchiveGuards.test.ts src/storage/__tests__/durabilityKillPoints.test.ts src/hooks/__tests__/restoreOrchestrator.test.ts src/hooks/__tests__/backupImportController.test.ts src/hooks/__tests__/backupFileTransfers.test.ts src/hooks/__tests__/backupCopyRestore.test.ts src/storage/__tests__/snapshotRestoreRoundTrip.test.ts src/storage/__tests__/opfsVaultCorruption.test.ts src/storage/__tests__/opfsStorageSalvage.test.ts src/storage/__tests__/passphraseAndClockSkew.test.ts` exit 0 → 12 files, 151 tests passed. No fresh backup archive snapshot or browser round trip was run in this sweep step; the three browser/device rows below stay `UNVERIFIED` under `HUM-3`.
+**Current sweep run (2026-12-25T08:55Z, `8565af041`):** `npx vitest run src/domain/__tests__/backupVault.test.ts src/domain/__tests__/backupArchive.test.ts src/domain/__tests__/backupArchiveGuards.test.ts src/storage/__tests__/durabilityKillPoints.test.ts src/hooks/__tests__/restoreOrchestrator.test.ts src/hooks/__tests__/backupImportController.test.ts src/hooks/__tests__/backupFileTransfers.test.ts src/hooks/__tests__/backupCopyRestore.test.ts src/storage/__tests__/snapshotRestoreRoundTrip.test.ts src/storage/__tests__/opfsVaultCorruption.test.ts src/storage/__tests__/opfsStorageSalvage.test.ts src/storage/__tests__/passphraseAndClockSkew.test.ts src/components/__tests__/importRestorePlainSentences.test.tsx` exit 0 → 13 files, 169 tests passed. Since `10e732051`, 46 Phase-A scope files changed; `src/components/hub/backupSentences.ts` adds a storage-full restore refusal sentence using the existing engine `isStorageFullError` check, and no backup/vault/restore suite or cap/rollback path changed. No fresh backup archive snapshot or browser round trip was run in this sweep step; the three browser/device rows below stay `UNVERIFIED` under `HUM-3`.
 
 ## Verdict
 
@@ -36,7 +36,8 @@ Score rule: start at 100, minus 6 per open MED finding, minus 8 while the three 
 | Re-verify @ `6344e6f86`: `npx vitest run src/domain/__tests__/backupVault.test.ts src/domain/__tests__/backupArchive.test.ts src/domain/__tests__/backupArchiveGuards.test.ts src/storage/__tests__/durabilityKillPoints.test.ts src/hooks/__tests__/restoreOrchestrator.test.ts src/hooks/__tests__/backupImportController.test.ts src/hooks/__tests__/backupFileTransfers.test.ts src/hooks/__tests__/backupCopyRestore.test.ts src/storage/__tests__/snapshotRestoreRoundTrip.test.ts` | 0 | 9 files, 113 tests passed |
 | Re-verify @ `6344e6f86`: `npx vitest run src/storage/__tests__/opfsVaultCorruption.test.ts src/storage/__tests__/opfsStorageSalvage.test.ts src/storage/__tests__/passphraseAndClockSkew.test.ts src/hooks/__tests__/safetyBackupGating.test.ts src/hooks/__tests__/backupExports.test.ts src/hooks/__tests__/backupExportsResiduals.test.ts src/domain/__tests__/backupVault.test.ts src/domain/__tests__/backupArchiveGuards.test.ts` | 0 | 8 files, 86 tests passed |
 | Re-verify @ `6344e6f86`: `npx tsc --noEmit` | 0 | PASS |
-| Current sweep @ `10e732051`: the 12 backup/vault/restore suites listed in the current-run note above | 0 | 12 files, 151 tests passed |
+| Current sweep @ `10e732051`: the 12 backup/vault/restore suites listed in the 10e732051 note | 0 | 12 files, 151 tests passed |
+| Current sweep @ `8565af041`: the 13 backup/vault/restore suites listed in the current-run note above | 0 | 13 files, 169 tests passed |
 
 ### What was checked, with evidence
 
@@ -101,6 +102,7 @@ Final tip after the four landings: `0ac2a1c550eee46141bcf338fc58b0c30682990c`. `
 - Tests: `src/components/__tests__/adminRescueRestore.render.test.tsx`, `src/components/__tests__/componentsModalBacklogResiduals.test.tsx`, `src/components/__tests__/importRestorePlainSentences.test.tsx`, `src/hooks/__tests__/backupCopyRestore.test.ts`, `src/hooks/__tests__/backupFileTransfers.test.ts`, `src/hooks/__tests__/backupImportController.test.ts`, `src/hooks/__tests__/restoreOrchestrator.test.ts`.
 - `KNOWLEDGE_BASE.md` regenerated in each fix commit; `prompts/preflight/uni/reports/backup-check.md` updated for the fixed status, landings and final score. No ceiling or budget raised, no test skipped or narrowed, no manifest edit, no `AGENTS.md`, master prompt, deploy file or live-repo change.
 - Current sweep 2026-12-25 (`10e732051`): `prompts/preflight/uni/reports/backup-check.md` updated only; no source, test, gate or configuration change. No backup/vault/restore test files changed between `9bf8663c7` and `10e732051`.
+- Current sweep 2026-12-25 (`8565af041`): `prompts/preflight/uni/reports/backup-check.md` updated only; no source, test, gate or configuration change. `backupSentences.ts` is the only backup-related source file changed since `10e732051`; the storage-full copy is covered by the 13-file run above.
 
 SEVERITY: crit=0 high=0 med=0 low=0 info=0
 
