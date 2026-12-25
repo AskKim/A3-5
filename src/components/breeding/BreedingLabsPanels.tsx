@@ -16,12 +16,14 @@ import { PairingComparisonMatrix } from '../PairingComparisonMatrix';
 import { lazyNamedRoute, RouteErrorBoundary, RouteLoadingFallback } from '@utils/lazyRoute';
 import type { BreedingBindings } from './useBreedingBindings';
 
+const HERITABILITY_TITLE = 'Heritability & Founder Analytics';
+
 const FounderAndHeritabilityPanel = lazyNamedRoute<
   ComponentProps<typeof import('../FounderAndHeritabilityPanel')['FounderAndHeritabilityPanel']>
 >(
   () => import('../FounderAndHeritabilityPanel'),
   'FounderAndHeritabilityPanel',
-  'Heritability & Founder Analytics'
+  HERITABILITY_TITLE
 );
 
 type BreedingLabsPanelsProps = Pick<
@@ -80,12 +82,12 @@ export function BreedingLabsPanels(props: BreedingLabsPanelsProps) {
     </ModuleOwned>
 
     {/* Heritability (h²) Trends & Founder-Loss Analytics */}
-    <ModuleOwned moduleId="genetics" label="Heritability & Founder Analytics">
+    <ModuleOwned moduleId="genetics" label={HERITABILITY_TITLE}>
       <RouteErrorBoundary
         routeKey={`breeding-founder:${speciesProfile.name}`}
-        routeLabel="Heritability & Founder Analytics"
+        routeLabel={HERITABILITY_TITLE}
       >
-        <Suspense fallback={<RouteLoadingFallback label="Heritability & Founder Analytics" />}>
+        <Suspense fallback={<RouteLoadingFallback label={HERITABILITY_TITLE} />}>
           <FounderAndHeritabilityPanel
             mode="breeding"
             speciesProfile={speciesProfile}

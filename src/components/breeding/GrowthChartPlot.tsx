@@ -18,6 +18,9 @@ import {
 import { formatReadableDate, formatWeight, type SpeciesProfile, type WeightUnit } from '../../domain/models';
 import { nearestChartHit } from './growthChartHits';
 
+const MUTED_VAR = 'var(--workspace-muted)';
+const BORDER_VAR = 'var(--workspace-border)';
+
 export type ChartMetricMode = 'weight' | 'adg';
 
 export interface InspectedChartPoint {
@@ -128,7 +131,7 @@ export function GrowthChartPlot(props: GrowthChartPlotProps): ReactElement {
                           y1={y}
                           x2={chartGeom.width - chartGeom.padR}
                           y2={y}
-                          stroke="var(--workspace-border)"
+                          stroke={BORDER_VAR}
                           strokeWidth="1"
                           opacity="0.7"
                         />
@@ -138,7 +141,7 @@ export function GrowthChartPlot(props: GrowthChartPlotProps): ReactElement {
                           textAnchor="end"
                           fontSize="10"
                           fontFamily="monospace"
-                          fill="var(--workspace-muted)"
+                          fill={MUTED_VAR}
                         >
                           {tickText}
                         </text>
@@ -153,7 +156,7 @@ export function GrowthChartPlot(props: GrowthChartPlotProps): ReactElement {
                       y1={chartGeom.yOfVal(0)}
                       x2={chartGeom.width - chartGeom.padR}
                       y2={chartGeom.yOfVal(0)}
-                      stroke="var(--workspace-muted)"
+                      stroke={MUTED_VAR}
                       strokeWidth="1"
                       strokeDasharray="3 3"
                     />
@@ -169,7 +172,7 @@ export function GrowthChartPlot(props: GrowthChartPlotProps): ReactElement {
                           y1={chartGeom.padT}
                           x2={x}
                           y2={chartGeom.height - chartGeom.padB}
-                          stroke="var(--workspace-border)"
+                          stroke={BORDER_VAR}
                           strokeWidth="1"
                           opacity="0.45"
                         />
@@ -179,7 +182,7 @@ export function GrowthChartPlot(props: GrowthChartPlotProps): ReactElement {
                           textAnchor="middle"
                           fontSize="10"
                           fontFamily="monospace"
-                          fill="var(--workspace-muted)"
+                          fill={MUTED_VAR}
                         >
                           {age}d
                         </text>
@@ -193,7 +196,7 @@ export function GrowthChartPlot(props: GrowthChartPlotProps): ReactElement {
                     y={chartGeom.height - 6}
                     textAnchor="middle"
                     fontSize="10.5"
-                    fill="var(--workspace-muted)"
+                    fill={MUTED_VAR}
                   >
                     Age (Days from Birth)
                   </text>
@@ -206,7 +209,7 @@ export function GrowthChartPlot(props: GrowthChartPlotProps): ReactElement {
                         {chartModel.cohortCurve.length >= 2 && (
                           <polyline
                             fill="none"
-                            stroke="var(--workspace-muted)"
+                            stroke={MUTED_VAR}
                             strokeWidth="2"
                             strokeDasharray="2 4"
                             opacity="0.85"
@@ -225,7 +228,7 @@ export function GrowthChartPlot(props: GrowthChartPlotProps): ReactElement {
                             cx={chartGeom.xOfAge(chartModel.cohortCurve[0].ageDays)}
                             cy={chartGeom.yOfVal(chartModel.cohortCurve[0].meanWeightGrams)}
                             r="3.5"
-                            fill="var(--workspace-muted)"
+                            fill={MUTED_VAR}
                           />
                         )}
                       </g>
