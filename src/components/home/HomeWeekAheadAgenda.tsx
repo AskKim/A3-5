@@ -112,7 +112,7 @@ export function HomeWeekAheadAgenda({ v }: { v: HomeWeekAheadAgendaProps }): Rea
                 <span className="text-xs sm:text-sm font-semibold text-[var(--workspace-ink)] whitespace-nowrap">
                   Week Ahead<span className="hidden sm:inline"> &mdash; Next {agendaHorizonDays} Days</span>
                 </span>
-                <span className="text-[11px] font-mono tabular-nums text-[var(--workspace-ink)] whitespace-nowrap">
+                <span className="text-[11px] font-mono tabular-nums text-[var(--workspace-ink)]">
                   {agenda.items.length === 0
                     ? 'Clear'
                     : `${agenda.overdueCount > 0 ? `${agenda.overdueCount} overdue · ` : ''}${agenda.todayCount} today · ${agenda.upcomingCount} upcoming`}
