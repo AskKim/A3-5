@@ -66,7 +66,7 @@ export function WeightField({
         ref={inputRef}
         id={id}
         type="text"
-        inputMode="text"
+        inputMode={unit === 'lbs_oz_hash' ? 'text' : 'decimal'}
         aria-label={ariaLabel}
         aria-invalid={ariaInvalid ? true : undefined}
         aria-describedby={ariaDescribedBy}

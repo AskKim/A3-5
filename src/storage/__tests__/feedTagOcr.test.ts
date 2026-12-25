@@ -28,6 +28,7 @@ const createWorker = vi.fn();
 
 vi.mock('../webImageOptimizer', () => ({
   optimizeImageBlob: (...args: unknown[]) => optimizeImageBlob(...args),
+  validateImageUploadBeforeDecode: async () => undefined,
 }));
 
 vi.mock('@utils/canvasUtils', () => ({

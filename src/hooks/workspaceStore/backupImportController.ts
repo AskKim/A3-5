@@ -160,15 +160,19 @@ export async function installImportedSnapshot(
     });
     await ports.replaceSnapshot(nextSnapshot);
     try {
+      await ports.reloadFromAdapter();
       await ports.clearLocalSyncAndBackupReminderState();
       ports.clearWipedRecoveryContext();
-      await ports.reloadFromAdapter();
       const replaceNotes = joinNotes(flagRes.alertMessage, skippedNote, warningNote);
       surfaceConflictAlert(flagRes, joinNotes(skippedNote, warningNote));
       return { snapshot: nextSnapshot, alertMessage: replaceNotes };
     } catch (err) {
-      await ports.replaceSnapshot(currentSnapshot);
-      await ports.reloadFromAdapter();
+      try {
+        await ports.replaceSnapshot(currentSnapshot);
+        await ports.reloadFromAdapter();
+      } catch {
+        throw err;
+      }
       throw new Error(`${err};put back`);
     }
   }
@@ -187,7 +191,17 @@ export async function installImportedSnapshot(
   const flagRes = applyImportConflictAttentionFlags(merged.snapshot.animals, importedIds);
   const nextSnapshot: WorkspaceSnapshot = withSpeciesHubs({ ...merged.snapshot, animals: flagRes.animals });
   await ports.replaceSnapshot(nextSnapshot);
-  await ports.reloadFromAdapter();
+  try {
+    await ports.reloadFromAdapter();
+  } catch (err) {
+    try {
+      await ports.replaceSnapshot(currentSnapshot);
+      await ports.reloadFromAdapter();
+    } catch {
+      throw err;
+    }
+    throw new Error(`${err};put back`);
+  }
   const skippedMessage = describeSkippedImportedAnimals(skipped.length);
   const notes = joinNotes(skippedMessage, warningNote);
   surfaceConflictAlert(flagRes, notes, skipped.length);

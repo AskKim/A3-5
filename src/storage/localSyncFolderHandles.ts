@@ -40,6 +40,7 @@ import {
   getSafeIndexedDb,
   getSafeLocalStorage,
   trackActiveIdbConnection,
+  isVersionError,
   triggerIndexedDbOpfsDump,
 } from './storageProbes';
 import { getAdjustedNowIsoUtc } from './storageProtection';
@@ -247,7 +248,7 @@ async function openSyncIdb(): Promise<IDBDatabase> {
       };
       req.onerror = () => {
         const err = req.error;
-        if (err && (err.name === 'VersionError' || /version/i.test(String(err.message || '')))) {
+        if (isVersionError(err)) {
           triggerIndexedDbOpfsDump(dbName, 'Sync outbox IndexedDB VersionError');
         }
         rejectSyncFolderDb(err);

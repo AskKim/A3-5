@@ -20,7 +20,7 @@ import type { AnimalWithdrawalEvaluation } from '../../domain/alerts';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 import type { HerdFilterTab, HerdStatusFilter, HerdSortOption } from './useHerdFilterState';
 import { getConflictSortPriority } from '../../domain/animalConflicts';
-import { createSpeciesCoiEvaluator } from '../../domain/pedigreeCalculator';
+import { getSpeciesCoiEvaluator } from '../../domain/pedigreeCalculator';
 import {
   doesAnimalNeedAttention,
   isAnimalActive,
@@ -269,26 +269,49 @@ interface HerdVisibleFacetCounts {
 export function countHerdVisibleFacets(
   inputs: HerdFilterAndSortInputs
 ): HerdVisibleFacetCounts {
-  const base: HerdFilterAndSortInputs = { ...inputs, sortBy: 'default' };
-  const countFor = (overrides: Partial<HerdFilterAndSortInputs>): number =>
-    filterAndSortHerdAnimals({ ...base, ...overrides }).length;
-  return {
-    activeCount: countFor({ statusFilter: 'Active' }),
-    cullCount: countFor({ statusFilter: 'Cull' }),
-    archivedCount: countFor({ statusFilter: 'Archived' }),
-    maleCount: countFor({ sexFilter: 'Male' }),
-    femaleCount: countFor({ sexFilter: 'Female' }),
-    allAgesCount: countFor({ ageFilter: 'all' }),
-    kitCount: countFor({ ageFilter: 'Kit' }),
-    juniorCount: countFor({ ageFilter: 'Junior' }),
-    adultCount: countFor({ ageFilter: 'Adult' }),
-    forSaleCount: countFor({ filterKey: 'ForSale' }),
-    sampleCount: countFor({ filterKey: 'Sample' }),
-    withdrawalCount: countFor({ filterKey: 'Withdrawal' }),
-    needsAttentionCount: countFor({ filterKey: 'NeedsAttention' }),
-    needsFixCount: countFor({ filterKey: 'NeedsFix' }),
-    conflictsCount: countFor({ filterKey: 'Conflicts' }),
+  // One pass (batch 11): this used to re-run the whole filter fifteen times
+  // per keystroke, lowercasing seven fields per animal each time. Each animal
+  // is now judged once, dimension by dimension, and every count is the same
+  // conjunction the per-choice filter ran — only the named dimension swapped.
+  const ctx = prepareHerdFilter(inputs);
+  const counts: HerdVisibleFacetCounts = {
+    activeCount: 0, cullCount: 0, archivedCount: 0, maleCount: 0, femaleCount: 0,
+    allAgesCount: 0, kitCount: 0, juniorCount: 0, adultCount: 0, forSaleCount: 0,
+    sampleCount: 0, withdrawalCount: 0, needsAttentionCount: 0, needsFixCount: 0,
+    conflictsCount: 0,
   };
+  for (const a of inputs.animals) {
+    const parts = herdFilterParts(ctx, a);
+    if (!parts.common) continue;
+    const scope = parts.scope[inputs.statusFilter];
+    const sex = ctx.sexFilter === 'all' || a.sex === ctx.sexFilter;
+    const age = !ctx.ageFilter || ctx.ageFilter === 'all' || parts.ageGroup() === ctx.ageFilter;
+    const chip = parts.chip(inputs.filterKey);
+    if (sex && age && chip) {
+      if (parts.scope.Active) counts.activeCount += 1;
+      if (parts.scope.Cull) counts.cullCount += 1;
+      if (parts.scope.Archived) counts.archivedCount += 1;
+    }
+    if (scope && age && chip) {
+      if (a.sex === 'Male') counts.maleCount += 1;
+      if (a.sex === 'Female') counts.femaleCount += 1;
+    }
+    if (scope && sex && chip) {
+      counts.allAgesCount += 1;
+      if (parts.ageGroup() === 'Kit') counts.kitCount += 1;
+      else if (parts.ageGroup() === 'Junior') counts.juniorCount += 1;
+      else counts.adultCount += 1;
+    }
+    if (scope && sex && age) {
+      if (parts.chip('ForSale')) counts.forSaleCount += 1;
+      if (parts.chip('Sample')) counts.sampleCount += 1;
+      if (parts.chip('Withdrawal')) counts.withdrawalCount += 1;
+      if (parts.chip('NeedsAttention')) counts.needsAttentionCount += 1;
+      if (parts.chip('NeedsFix')) counts.needsFixCount += 1;
+      if (parts.chip('Conflicts')) counts.conflictsCount += 1;
+    }
+  }
+  return counts;
 }
 
 export function buildFullCarrierAnalysisById(
@@ -328,84 +351,145 @@ export interface HerdFilterAndSortInputs {
   sampleManagedIds?: ReadonlySet<string>;
 }
 
-export function filterAndSortHerdAnimals(inputs: HerdFilterAndSortInputs): Animal[] {
-  const {
-    animals,
-    sampleManagedIds = collectSampleManagedAnimalIds(animals),
-    query,
-    statusFilter,
-    filterKey,
-    sortBy,
-    breedFilter = '',
-    sexFilter = 'all',
-    ageFilter,
-    speciesProfile = null,
-    todayIso = todayDateIso(),
-    hasCarrierFilter,
-    carrierFilterMode,
-    carrierTraitQuery,
-    fullCarrierAnalysisById,
-    conflictsByAnimalId,
-    withdrawalByAnimalId,
-  } = inputs;
-  const q = query.trim().toLowerCase();
-  const rawBreedFilter = breedFilter.trim();
+/** The filter inputs resolved once per pass, shared by the list and the facet counts. */
+interface HerdFilterContext {
+  inputs: HerdFilterAndSortInputs;
+  sampleManagedIds: ReadonlySet<string>;
+  query: string;
+  noBreedFilter: boolean;
+  breedKey: string;
+  sexFilter: 'all' | 'Male' | 'Female';
+  ageFilter?: HerdAgeFilter;
+  todayIso: string;
+}
+
+const sampleManagedCache = new WeakMap<Animal[], ReadonlySet<string>>();
+
+function prepareHerdFilter(inputs: HerdFilterAndSortInputs): HerdFilterContext {
+  const rawBreedFilter = (inputs.breedFilter ?? '').trim();
   const noBreedFilter = rawBreedFilter === HERD_NO_BREED_FILTER;
-  const breedKey = noBreedFilter ? '' : normalizeHerdBreedLabel(rawBreedFilter).toLowerCase();
+  return {
+    inputs,
+    sampleManagedIds:
+      inputs.sampleManagedIds ??
+      (() => {
+        let cached = sampleManagedCache.get(inputs.animals);
+        if (!cached) {
+          cached = collectSampleManagedAnimalIds(inputs.animals);
+          sampleManagedCache.set(inputs.animals, cached);
+        }
+        return cached;
+      })(),
+    query: inputs.query.trim().toLowerCase(),
+    noBreedFilter,
+    breedKey: noBreedFilter ? '' : normalizeHerdBreedLabel(rawBreedFilter).toLowerCase(),
+    sexFilter: inputs.sexFilter ?? 'all',
+    ageFilter: inputs.ageFilter,
+    todayIso: inputs.todayIso ?? todayDateIso(),
+  };
+}
+
+/**
+ * Lowercased search fields per unchanged animal (batch 11): typing used to
+ * lowercase seven fields per animal per keystroke, times fifteen facet
+ * passes. Animals are immutable snapshots, so identity is a sound key; the
+ * cage field joins only while the Cages module is on, as before.
+ */
+const searchFieldsCache = new WeakMap<Animal, { cages: boolean; fields: string[] }>();
+
+function herdSearchFields(a: Animal): string[] {
+  const cages = isAppRouteEnabled('cages');
+  const cached = searchFieldsCache.get(a);
+  if (cached && cached.cages === cages) return cached.fields;
+  const fields = [
+    a.name, a.tattoo, a.registrationNumber, a.grandChampionNumber,
+    a.breed, a.variety, a.notes || '',
+    ...(cages ? [a.cageLocation] : []),
+  ].map((field) => (field || '').toLowerCase());
+  searchFieldsCache.set(a, { cages, fields });
+  return fields;
+}
+
+interface HerdFilterParts {
+  /** Breed, carrier and search: the dimensions no facet count swaps out. */
+  common: boolean;
+  scope: Record<HerdStatusFilter, boolean>;
+  ageGroup: () => HerdAgeGroup;
+  chip: (key: HerdFilterTab) => boolean;
+}
+
+/** Judges one animal dimension by dimension; the list and every facet count read these. */
+function herdFilterParts(ctx: HerdFilterContext, a: Animal): HerdFilterParts {
+  const { inputs } = ctx;
+  const breedOk = ctx.noBreedFilter
+    ? (a.breed || '').trim() === ''
+    : !ctx.breedKey || normalizeHerdBreedLabel(a.breed || '').toLowerCase() === ctx.breedKey;
+  const carrierOk =
+    !inputs.hasCarrierFilter ||
+    (() => {
+      const analysis = inputs.fullCarrierAnalysisById.get(a.id);
+      return !!analysis && doesAnimalMatchCarrierFilter(analysis, inputs.carrierFilterMode, inputs.carrierTraitQuery);
+    })();
+  const queryOk = !ctx.query || herdSearchFields(a).some((field) => field.includes(ctx.query));
+  const common = breedOk && carrierOk && queryOk;
+  // Scope, age and chips are only read when the common dimensions pass, so
+  // they resolve lazily and memoize: a search that excludes most of the herd
+  // pays for the search alone.
+  let ageGroupCache: HerdAgeGroup | null = null;
+  const ageGroup = (): HerdAgeGroup => {
+    ageGroupCache ??= resolveHerdAgeGroup(a, inputs.speciesProfile ?? null, ctx.todayIso);
+    return ageGroupCache;
+  };
+  const chipCache = new Map<HerdFilterTab, boolean>();
+  const chip = (key: HerdFilterTab): boolean => {
+    const cached = chipCache.get(key);
+    if (cached !== undefined) return cached;
+    let result: boolean;
+    switch (key) {
+      case 'Male': result = a.sex === 'Male'; break;
+      case 'Female': result = a.sex === 'Female'; break;
+      // The three age chips share one rule with their counts, so no two chips
+      // hold one animal and no scoped animal sits outside them.
+      case 'Kit':
+      case 'Junior':
+      case 'Adult': result = ageGroup() === key; break;
+      case 'ForSale': result = isAnimalAvailableForSale(a); break;
+      case 'Withdrawal': result = !!inputs.withdrawalByAnimalId.get(a.id)?.isActive; break;
+      case 'NeedsAttention': result = doesAnimalNeedAttention(a); break;
+      case 'NeedsFix': result = !!a.needsFixLater; break;
+      // The filter matches the chip: built-in sample rows plus sample-managed animals.
+      case 'Sample': result = ctx.sampleManagedIds.has(a.id); break;
+      case 'Conflicts': result = !!inputs.conflictsByAnimalId.get(a.id)?.hasAnyConflict; break;
+      default: result = true;
+    }
+    chipCache.set(key, result);
+    return result;
+  };
+  return {
+    common,
+    scope: common
+      ? {
+          Active: isAnimalActive(a),
+          Cull: isAnimalCullPending(a),
+          Archived: isAnimalArchived(a),
+        }
+      : { Active: false, Cull: false, Archived: false },
+    ageGroup,
+    chip,
+  };
+}
+
+export function filterAndSortHerdAnimals(inputs: HerdFilterAndSortInputs): Animal[] {
+  const { animals, statusFilter, filterKey, sortBy, conflictsByAnimalId, withdrawalByAnimalId } = inputs;
+  const ctx = prepareHerdFilter(inputs);
   const filtered = animals.filter((a) => {
-    if (!animalInHerdScope(a, statusFilter)) return false;
-    if (noBreedFilter) {
-      if ((a.breed || '').trim() !== '') return false;
-    } else if (breedKey && normalizeHerdBreedLabel(a.breed || '').toLowerCase() !== breedKey) {
-      return false;
-    }
-    if (sexFilter !== 'all' && a.sex !== sexFilter) return false;
-    if (
-      ageFilter &&
-      ageFilter !== 'all' &&
-      resolveHerdAgeGroup(a, speciesProfile, todayIso) !== ageFilter
-    ) {
-      return false;
-    }
-    if (filterKey === 'Male' && a.sex !== 'Male') return false;
-    if (filterKey === 'Female' && a.sex !== 'Female') return false;
-    // The three age chips share one rule with their counts, so no two chips hold one animal and
-    // no scoped animal sits outside them.
-    if (
-      (filterKey === 'Kit' || filterKey === 'Junior' || filterKey === 'Adult') &&
-      resolveHerdAgeGroup(a, speciesProfile, todayIso) !== filterKey
-    ) {
-      return false;
-    }
-    if (filterKey === 'ForSale' && !isAnimalAvailableForSale(a)) return false;
-    if (filterKey === 'Withdrawal' && !withdrawalByAnimalId.get(a.id)?.isActive) return false;
-    if (filterKey === 'NeedsAttention' && !doesAnimalNeedAttention(a)) return false;
-    if (filterKey === 'NeedsFix' && !a.needsFixLater) return false;
-    // The filter matches the chip: built-in sample rows plus sample-managed animals.
-    if (filterKey === 'Sample' && !sampleManagedIds.has(a.id)) {
-      return false;
-    }
-    if (filterKey === 'Conflicts' && !conflictsByAnimalId.get(a.id)?.hasAnyConflict) {
-      return false;
-    }
-
-    if (hasCarrierFilter) {
-      const analysis = fullCarrierAnalysisById.get(a.id);
-      if (!analysis || !doesAnimalMatchCarrierFilter(analysis, carrierFilterMode, carrierTraitQuery)) {
-        return false;
-      }
-    }
-
-    if (!q) return true;
+    const parts = herdFilterParts(ctx, a);
     return (
-      a.name.toLowerCase().includes(q) ||
-      a.tattoo.toLowerCase().includes(q) ||
-      a.registrationNumber.toLowerCase().includes(q) ||
-      a.grandChampionNumber.toLowerCase().includes(q) ||
-      a.breed.toLowerCase().includes(q) ||
-      a.variety.toLowerCase().includes(q) ||
-      (a.notes || '').toLowerCase().includes(q) ||
-      (isAppRouteEnabled('cages') && a.cageLocation.toLowerCase().includes(q))
+      parts.common &&
+      parts.scope[statusFilter] &&
+      (ctx.sexFilter === 'all' || a.sex === ctx.sexFilter) &&
+      (!ctx.ageFilter || ctx.ageFilter === 'all' || parts.ageGroup() === ctx.ageFilter) &&
+      parts.chip(filterKey)
     );
   });
 
@@ -488,7 +572,7 @@ export function buildVisibleCoiByAnimalId(
       (activeAnimal && !coiByAnimalId.has(activeAnimal.id)) ||
       visibleAnimals.some((a) => !coiByAnimalId.has(a.id));
     if (!needCompute) return coiByAnimalId;
-    const evaluator = createSpeciesCoiEvaluator(herdById);
+    const evaluator = getSpeciesCoiEvaluator(herdById);
     const map = new Map(coiByAnimalId);
     if (activeAnimal && !map.has(activeAnimal.id)) {
       map.set(activeAnimal.id, evaluator.calculateAnimalCoi(activeAnimal));

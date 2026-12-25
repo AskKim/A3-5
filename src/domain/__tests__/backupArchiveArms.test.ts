@@ -401,10 +401,10 @@ describe('backupArchive — restore parsing arms', () => {
     if (parsed.kind !== 'photos_only') return;
     expect(parsed.photos).toHaveLength(2);
     expect(parsed.photos[0].species).toBe('Rabbit');
-    expect(parsed.photos[0].mimeType).toBe('image/webp');
+    expect(parsed.photos[0].mimeType).toBe('image/png'); // magic bytes win over the manifest claim
     expect(parsed.photos[0].createdAt).not.toBe('');
     expect(parsed.photos[0].updatedAt).not.toBe('');
-    expect(parsed.photos[1].mimeType).toBe('image/webp');
+    expect(parsed.photos[1].mimeType).toBe('image/png');
   });
 
   it('skips a photo whose data URL grows past the safe raster limit', () => {

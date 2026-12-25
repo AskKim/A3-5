@@ -111,7 +111,8 @@ describe('noise and memory classification', () => {
     expect(isMemoryLikeError(new Error('QuotaExceededError: storage full'))).toBe(true);
     expect(isMemoryLikeError('Array buffer allocation failed')).toBe(true);
     // Only strings and Errors carry text; a plain object stringifies to "[object Object]" and is not classified.
-    expect(isMemoryLikeError(new RangeError('Maximum call stack size exceeded'))).toBe(true);
+    // Narrowed (10.6): recursion/RangeError alone is not a memory fault.
+    expect(isMemoryLikeError(new RangeError('Maximum call stack size exceeded'))).toBe(false);
     expect(isMemoryLikeError({ name: 'RangeError' })).toBe(false);
     expect(isMemoryLikeError('Animal saved')).toBe(false);
   });

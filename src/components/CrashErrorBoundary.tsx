@@ -126,14 +126,28 @@ export async function loadBestAvailableSnapshotForSupport(
     const adapter = createPedigreeDomainStorageAdapter();
     const initPromise = adapter.initialize({ lightweightPhotos: !includePhotos });
     let initTimeoutId: ReturnType<typeof setTimeout> | undefined;
+    let timedOut = false;
     const timeoutPromise = new Promise<never>((_, reject) => {
-      initTimeoutId = setTimeout(
-        () => reject(new Error('Support snapshot adapter init timeout')),
-        8000
-      );
+      initTimeoutId = setTimeout(() => {
+        timedOut = true;
+        reject(new Error('Support snapshot adapter init timeout'));
+      }, 8000);
     });
+    // Late settlement after a timeout: swallow the rejection (no sticky toast on the
+    // crash screen) and close the handle the late init opened.
+    void initPromise.then(
+      () => {
+        if (timedOut) adapter.close?.();
+      },
+      () => undefined
+    );
     try {
-      return { snapshot: await Promise.race([initPromise, timeoutPromise]), omissionReason: null };
+      const snapshot = await Promise.race([initPromise, timeoutPromise]);
+      adapter.close?.();
+      return { snapshot, omissionReason: null };
+    } catch (err) {
+      if (!timedOut) adapter.close?.();
+      throw err;
     } finally {
       if (initTimeoutId !== undefined) clearTimeout(initTimeoutId);
     }

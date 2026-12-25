@@ -25,6 +25,7 @@ import {
   MAX_ZIP_ARCHIVE_BYTES,
   safeUnzipArchiveStrict,
   sanitizeSingleLineText,
+  utf8ByteLengthOverCap,
   validateUploadFileSize,
 } from './inputSanitization';
 import {
@@ -394,6 +395,9 @@ export function extractVaultJsonTextFromPayload(
   fileName = 'vault-backup'
 ): string {
   if (typeof payload === 'string') {
+    if (utf8ByteLengthOverCap(payload, MAX_JSON_BACKUP_BYTES) > MAX_JSON_BACKUP_BYTES) {
+      throw new Error('Vault backup JSON exceeds the maximum safe JSON size limit.');
+    }
     return payload;
   }
   if (isZipMagicBytes(payload) || fileName.toLowerCase().endsWith('.zip')) {
@@ -417,7 +421,13 @@ export function extractVaultJsonTextFromPayload(
     if (!inner || inner.byteLength === 0) {
       throw new Error('Compressed vault backup archive does not contain vault-backup.json.');
     }
+    if (inner.byteLength > MAX_JSON_BACKUP_BYTES) {
+      throw new Error('Vault backup JSON inside the archive exceeds the maximum safe JSON size limit.');
+    }
     return strFromU8(inner);
+  }
+  if (payload.byteLength > MAX_JSON_BACKUP_BYTES) {
+    throw new Error('Vault backup JSON exceeds the maximum safe JSON size limit.');
   }
   return strFromU8(payload);
 }
@@ -467,7 +477,7 @@ export function verifyDownloadedVaultBackupZip(
   const jsonText = strFromU8(inner);
   const textCheck = validateUploadFileSize(
     'vault-backup.json',
-    jsonText.length,
+    inner.byteLength,
     MAX_JSON_BACKUP_BYTES,
     'a JSON backup file'
   );
@@ -535,7 +545,7 @@ export function migrateAndValidateBackupEnvelope(
   if (typeof rawInput === 'string') {
     const sizeCheck = validateUploadFileSize(
       'vault-backup.json',
-      rawInput.length,
+      utf8ByteLengthOverCap(rawInput, MAX_JSON_BACKUP_BYTES),
       MAX_JSON_BACKUP_BYTES,
       'a JSON backup file'
     );

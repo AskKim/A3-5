@@ -342,7 +342,7 @@ button[aria-label='Settings'][aria-keyshortcuts='s']::after,
 }
 
 /*
- * On a touch screen every control and checkbox label meets a 44 px floor on both sides. Unlayered
+ * On a touch screen every control and checkbox label meets a 48 px glove floor on both sides. Unlayered
  * on purpose: it must beat the layered utilities that state smaller `min-h-[34px]` sizes and the
  * flex-wrap containment guard that resets `min-width: 0` inside wrapping rows. The 24px desktop
  * checkbox-label rule above stays unchanged.
@@ -367,8 +367,8 @@ button[aria-label='Settings'][aria-keyshortcuts='s']::after,
   input:not([type='checkbox']):not([type='radio']):not([type='range']),
   select,
   textarea {
-    min-height: 44px;
-    min-width: 44px;
+    min-height: 48px;
+    min-width: 48px;
   }
 }
 

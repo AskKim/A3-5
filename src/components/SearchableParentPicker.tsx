@@ -14,7 +14,12 @@
 
 import { Check, Search, X } from 'lucide-react';
 import { useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { Animal, doesAnimalNeedAttention, isAnimalArchived } from '../domain/models';
+import {
+  Animal,
+  collectSampleManagedAnimalIds,
+  doesAnimalNeedAttention,
+  isAnimalArchived,
+} from '../domain/models';
 import { clampComboboxIndex, stepEnabledComboboxIndex } from '@utils/comboboxNav';
 import { useVirtualWindow } from '@utils/useVirtualWindow';
 
@@ -157,6 +162,10 @@ export function SearchableParentPicker({
     Boolean(value) && !selectedAnimal && !showSexMismatch && Boolean(missingIdLabel);
   const clearOptionLabel = unknownLabel ?? blankOptionLabel;
 
+  const sampleManagedIds = useMemo(
+    () => collectSampleManagedAnimalIds(groups ? groups.flatMap((g) => g.candidates) : candidates),
+    [candidates, groups]
+  );
   const filteredCandidates = useMemo(() => {
     const q = deferredQuery.trim().toLowerCase();
     const filterList = (list: Animal[]) =>
@@ -399,6 +408,11 @@ export function SearchableParentPicker({
         )}
       </div>
 
+      <span className="sr-only" aria-live="polite">
+        {isOpen
+          ? `${filteredCandidates.length} ${label} match${filteredCandidates.length === 1 ? '' : 'es'}`
+          : ''}
+      </span>
       {/* Searchable Results Dropdown List */}
       {isOpen && (
         <div
@@ -494,6 +508,11 @@ export function SearchableParentPicker({
                   )}
                 </span>
                 <span className="inline-flex items-center gap-1 shrink-0">
+                  {sampleManagedIds.has(cand.id) && (
+                    <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[var(--workspace-sage-tint)] text-[var(--workspace-sage)]">
+                      Sample
+                    </span>
+                  )}
                   {archived && (
                     <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[var(--workspace-subtle)] text-[var(--workspace-muted)]">
                       Archived

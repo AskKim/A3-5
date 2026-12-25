@@ -48,6 +48,7 @@ import { HerdBatchPrintPreview } from './HerdBatchPrintPreview';
 import type { HerdScreenStore } from '../herdScreenStoreProps';
 import { HerdLegLightbox } from './HerdLegLightbox';
 import { HerdModalSuspenseBoundary } from './HerdModalSuspenseBoundary';
+import { useRef } from 'react';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 
 const AnimalEditorModal = lazyNamedRoute<ComponentProps<typeof import('../AnimalEditorModal')['AnimalEditorModal']>>(() => import('../AnimalEditorModal'), 'AnimalEditorModal', 'Animal Editor');
@@ -220,9 +221,12 @@ export function HerdOverlays({
   // The sample question is a real dialog, so it takes the same trap, `inert` background, scroll lock
   // and focus restore as the Add Rabbit editor behind it. Escape closes the question and returns
   // focus to Add Rabbit, leaving the sample records in place. The hook returns early while closed.
+  // Safe first focus: a stray Enter must keep both, never remove the sample herd.
+  const keepBothRef = useRef<HTMLButtonElement | null>(null);
   const sampleBeforeAddDialogRef = useAccessibleDialog({
     isOpen: showSampleBeforeAdd,
     onClose: onDismissSampleBeforeAdd,
+    initialFocusRef: keepBothRef,
   });
   return (
     <>
@@ -253,6 +257,7 @@ export function HerdOverlays({
           {speciesSampleRecordCount === 1 ? 'record' : 'records'}, then add
         </button>
         <button
+          ref={keepBothRef}
           type="button"
           onClick={() => void finishSampleAsk(false)}
           className="min-h-[44px] rounded-xl border border-[var(--workspace-border)] text-xs font-medium"

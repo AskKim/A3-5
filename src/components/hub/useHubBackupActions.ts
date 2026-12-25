@@ -409,6 +409,7 @@ export function useHubBackupActions({
                 skippedPhotoNote(archive.skippedPhotoCount) +
                 unreadableColdStoreNote(unreadableColdCount),
               encrypted: true,
+              oversizeWarning: archive.oversizeWarning,
             })
           );
         } else {
@@ -430,6 +431,7 @@ export function useHubBackupActions({
               skippedPhotoNote:
                 skippedPhotoNote(archive.skippedPhotoCount) +
                 unreadableColdStoreNote(unreadableColdCount),
+              oversizeWarning: archive.oversizeWarning,
             })
           );
         }

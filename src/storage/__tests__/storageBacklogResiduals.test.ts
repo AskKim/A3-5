@@ -501,7 +501,7 @@ describe('the crash-log store reports its own failures', () => {
   it('classifies memory-like errors', () => {
     expect(isMemoryLikeError(new Error('Out of memory'))).toBe(true);
     expect(isMemoryLikeError('QuotaExceededError: no space')).toBe(true);
-    expect(isMemoryLikeError('RangeError: maximum call stack')).toBe(true);
+    expect(isMemoryLikeError('RangeError: maximum call stack')).toBe(false);
     expect(isMemoryLikeError('all good')).toBe(false);
   });
 
