@@ -233,9 +233,9 @@ Shape 52 counted engine `b0d65fc8`; current engine `main` is `c169fd13`. The cur
 | `primitives/deviceCapabilityProfile.ts` | Your device or browser may have limited memory for building large compressed .ZIP files. | This device may not have enough memory to make a large backup file. Save a smaller backup file instead. |
 | `primitives/deviceCapabilityProfile.ts` | You can still try creating the .ZIP archive below. | You can still try making the backup file below. If it fails or reloads the page, use the smaller backup option. |
 
-#### First run — first 230 plain rewrites (2026-12-25)
+#### First run — first 290 plain rewrites (2026-12-25)
 
-First 171 rows of the First run list and the first 59 rows of the Save list above, in table order. The old lines stay unchanged above. Each rewrite uses common words, active voice and one action per sentence, and keeps the same meaning as the old line.
+First 171 rows of the First run list, all 68 rows of the Save list, all 14 rows of the Backup list and the first 37 rows of the Restore list above, in table order. The old lines stay unchanged above. Each rewrite uses common words, active voice and one action per sentence, and keeps the same meaning as the old line.
 
 | Engine file | Original sentence | Plain rewrite (2026-12-25) |
 | --- | --- | --- |
@@ -469,8 +469,68 @@ First 171 rows of the First run list and the first 59 rows of the Save list abov
 | `storage/nativeBridgeStorageAdapter.ts` | Native storage bridge delete failed | The app could not delete the saved item. Reload the app and try again. |
 | `bridge/platformBridge.ts` | Rejected malformed external URL | The app blocked a bad web address. Check the link and try again. |
 | `bridge/platformBridge.ts` | Blocked external URL with disallowed protocol: … | The app blocked a link with an unsafe address type. Check the link and try again. |
+| `bridge/platformBridge.ts` | Desktop host threw while opening an external URL | The desktop app could not open the link. Copy the link and open it in your browser. |
+| `bridge/platformBridge.ts` | Android host threw while posting an external-URL envelope | The Android app could not open the link. Copy the link and open it in your browser. |
+| `bridge/platformBridge.ts` | Back handler threw an error | The app could not handle the Back button. Close this screen and try again. |
+| `bridge/platformBridge.ts` | Storage bridge handler failed | The app could not reach its saved data. Reload the app and try again. |
+| `bridge/platformBridge.ts` | Desktop storage bridge failed | The desktop app could not reach its saved data. Reload the app and try again. |
+| `bridge/platformBridge.ts` | iOS native storage operation "…" timed out after …ms | The app took too long to reach its saved data. Reload the app and try again. |
+| `bridge/platformBridge.ts` | iOS native storage bridge timed out after …ms | The app took too long to reach its saved data. Reload the app and try again. |
+| `bridge/platformBridge.ts` | iOS storage bridge postMessage failed | The app could not send your data to be saved. Reload the app and try again. |
+| `bridge/platformBridge.ts` | Native storage bridge is not configured in this environment | The installed app's saving is not set up in this browser. Open the installed app instead. |
+| `primitives/crypto.ts` | SHA-256 stream already finalized | The app could not finish the backup file. Try making the backup again. |
+| `primitives/crypto.ts` | Passphrase encryption (Web Crypto AES-GCM) is unavailable in this browser context. | This browser cannot make a password-protected backup. Use another browser or save an unprotected backup file. |
+| `bridge/platformBridge.ts` | Native binary export failed | The installed app could not save the file. Check free space and try again. |
+| `bridge/platformBridge.ts` | Desktop binary export failed | The desktop app could not save the file. Check the save location and try again. |
+| `bridge/platformBridge.ts` | Android binary export failed | The Android app could not save the file. Check free space and try again. |
+| `bridge/platformBridge.ts` | Share canceled by user | You canceled sharing. Try again when you are ready. |
+| `bridge/platformBridge.ts` | Blob download failed | The browser could not download the file. Check your connection and try again. |
+| `bridge/platformBridge.ts` | Export APIs unavailable in current runtime | This browser cannot save or share files here. Use a supported browser or the installed app. |
+| `bridge/platformBridge.ts` | Native print handler failed | The installed app could not print. Check the printer and try again. |
+| `bridge/platformBridge.ts` | Desktop print handler failed | The desktop app could not print. Check the printer and try again. |
+| `bridge/platformBridge.ts` | Android print postMessage failed | The Android app could not send the print request. Try printing again. |
+| `bridge/desktopBridgeAdapter.ts` | Electron export returned false | The desktop app did not save the file. Check the save location and try again. |
+| `bridge/desktopBridgeAdapter.ts` | Tauri export returned false | The desktop app did not save the file. Check the save location and try again. |
+| `primitives/qrCodec.ts` | QR payload of … bytes exceeds maximum supported Version 14 capacity. | This code has too much data to fit. Use a shorter code or split the data. |
+| `primitives/crypto.ts` | Encrypted payload header is damaged or incomplete. | This backup file is damaged and cannot be opened. Make a new backup file. |
+| `primitives/crypto.ts` | Encrypted file asks for only … key-derivation rounds, below the … minimum this app accepts — the header is damaged or the file was not written by this app. | This backup file has damaged security settings. Make a new backup file and do not trust this one. |
+| `primitives/crypto.ts` | Encrypted file asks for … key-derivation rounds; this app refuses anything above …. | This backup file uses security settings this app cannot read. Update the app or make a new backup file. |
+| `primitives/crypto.ts` | Passphrase required to unlock encrypted file. | This backup file needs a password. Enter the password to open it. |
+| `primitives/crypto.ts` | Incorrect passphrase or corrupted encrypted archive. Verify the passphrase and try again. | The password is wrong or the file is damaged. Check the password and try again. |
+| `codecs/archiveAndCsvUtils.ts` | Import archives contain more than … files and were rejected to protect memory. | This folder or archive has too many files to import. Unpack it and import fewer files at a time. |
+| `codecs/archiveAndCsvUtils.ts` | Total extracted import data exceeded the rational … MB limit. | The files unpack to more than … MB. Import fewer files at a time. |
+| `codecs/archiveAndCsvUtils.ts` | CSV payload exceeds maximum byte limit (…) | This spreadsheet file is larger than … bytes. Split it into smaller files and try again. |
+| `codecs/archiveAndCsvUtils.ts` | Text table is over the … MB limit and cannot be imported. | This spreadsheet file is over … MB. Save a smaller file and import it. |
+| `codecs/archiveAndCsvUtils.ts` | Spreadsheet table exceeds the …-row safety limit. | This file has more than … rows. Split it into smaller files and import them one at a time. |
+| `codecs/archiveAndCsvUtils.ts` | Spreadsheet table ends inside a quoted field opened on row …: add the closing quote or remove it. | A quoted value starting on row … is not closed. Add the missing quote in the file and try again. |
+| `codecs/archiveAndCsvUtils.ts` | row … has … cells but the header has …, so the row was not imported — check for a comma that is not inside quotes | Row … has a different number of columns than the first row. Check that row for extra or missing commas and try again. |
+| `features/csv-importer/csvImporter.ts` | Field "…" expects a valid number | The value in column … is not a number. Fix that column and try importing again. |
+| `features/csv-importer/csvImporter.ts` | Field "…" expects an integer | Column … needs a whole number. Fix that column and try again. |
+| `features/csv-importer/csvImporter.ts` | Field "…" expects a boolean value | Column … needs a yes or no value. Fix that column and try again. |
+| `features/csv-importer/csvImporter.ts` | Field "…" has an unrecognized date format | Column … has a date the app cannot read. Use a date like YYYY-MM-DD and try again. |
+| `features/csv-importer/csvImporter.ts` | Field "…" must be one of: … | Column … has a value the app does not allow. Use one of the listed values and try again. |
+| `features/csv-importer/csvImporter.ts` | Required field "…" is missing | Column … is required but empty. Fill in that column and try again. |
+| `features/csv-importer/csvParser.ts` | CSV payload exceeds maximum byte limit (…) | This spreadsheet file is larger than … bytes. Split it into smaller files and try again. |
+| `features/csv-importer/csvParser.ts` | CSV text exceeds maximum byte limit (…) | This spreadsheet file is larger than … bytes. Split it into smaller files and try again. |
+| `features/csv-importer/csvParser.ts` | CSV table exceeds maximum row limit (…) | This spreadsheet file has more than … rows. Split it into smaller files and try again. |
+| `features/csv-importer/csvParser.ts` | CSV ends inside a quoted field opened on row …: add the closing quote or remove it. | A quoted value starting on row … is not closed. Add the missing quote in the file and try again. |
+| `features/backup-vault/portableVault.ts` | Missing vault-backup.json inside compressed vault archive | This backup file is not a complete app backup. Make a new backup file and try again. |
+| `features/backup-vault/portableVault.ts` | Invalid portable vault envelope | This backup file is not valid. Check that you chose the right file and try again. |
+| `features/backup-vault/portableVault.ts` | Unsupported portable vault format | This backup file was made by a version this app cannot read. Update the app or make a new backup. |
+| `features/backup-vault/portableVault.ts` | Vault app format mismatch (expected …) | This backup file belongs to a different app. Open it in the app that made it. |
+| `features/backup-vault/portableVault.ts` | Portable vault SHA-256 verification failed | This backup file is damaged or was changed after it was made. Make a new backup file and do not use this one. |
+| `features/qr-scanner/qrScanner.ts` | Camera permission was denied. | The app cannot use the camera because permission was denied. Allow camera access in the browser and try again. |
+| `features/qr-scanner/qrScanner.ts` | Camera is not available. | The app could not find a camera. Check that a camera is connected and not in use, then try again. |
+| `features/qr-scanner/qrScanner.ts` | No QR code was found. | The app could not find the code. Hold the code steady in view and try again. |
+| `features/qr-scanner/qrScanner.ts` | Frame data is not a valid RGBA image. | The camera image could not be read. Try again or choose a different code. |
+| `features/qr-scanner/qrScanner.ts` | QR decoding failed. | The app could not read the code. Wipe the lens and try again. |
+| `features/qr-scanner/qrScanner.ts` | The scan session is not active. | The scan has stopped. Start the scan again. |
+| `features/qr-scanner/qrScanner.ts` | The frame source failed. | The camera stopped sending images. Close the scanner and open it again. |
+| `features/qr-scanner/qrScanner.ts` | No QR code was found in … consecutive frames. | The app could not find the code. Hold it still and try again. |
+| `features/qr-scanner/qrScannerBrowser.ts` | Camera permission was denied. | The app cannot use the camera because permission was denied. Allow camera access in the browser and try again. |
+| `features/qr-scanner/qrScannerBrowser.ts` | Camera is not available. | The app could not find a camera. Check that a camera is connected and not in use, then try again. |
 
-Count: 230 of 372 entries on this page are rewritten. 142 still need plain words.
+Count: 290 of 372 entries on this page are rewritten. 82 still need plain words.
 
 #### Save (68 of 372)
 
