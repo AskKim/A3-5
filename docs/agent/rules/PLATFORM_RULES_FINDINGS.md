@@ -32,8 +32,8 @@ learned, so the next reader does not have to research it again.
    applicability unverified) is tighter still, and `AGENTS.md` already exceeds it at 22,867 characters.
    Since the 2026-12-04 restructure `AGENTS.md` is **21,212 bytes** — under both measured caps for the first time,
    with 2,788 bytes of headroom on the tighter one. The two caps are 24,000 B and 32 KiB.
-3. The repo pins **two bullets** word-for-word across the full-rule primers and the master prompt
-   (`claim`, `injection`); the three delta primers carry only their platform delta, and the
+3. The repo pins **one bullet** word-for-word across the full-rule primers and the master prompt
+   (`injection`); the three delta primers carry only their platform delta, and the
    restructure also added a check on the startup-check sentence's order in `AGENTS.md` and the digest.
    That sentence is the one a session once lost, which is why the drift was invisible at the time.
 4. Generation replaced stubbing. A primer for an unused platform is now one small page under
