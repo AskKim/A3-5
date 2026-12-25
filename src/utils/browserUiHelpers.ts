@@ -7,8 +7,7 @@
  */
 
 /** One paint before a heavy write, so a phone shows the busy note instead of a frozen screen. */
-export const afterPaint = () =>
-  new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+export const afterPaint = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
 
 /** Ask the browser to confirm before leaving while there are unsaved typed fields. */
 export const onBeforeUnload = (event: BeforeUnloadEvent) => {
@@ -21,5 +20,6 @@ export const resolveStateUpdate = <T,>(prev: T, value: T | ((p: T) => T)): T =>
   typeof value === 'function' ? (value as (p: T) => T)(prev) : value;
 
 /** Aborts the timeout controller when the parent signal aborts. */
-export const createAbortOnParent = (timeoutController: AbortController | null) => () =>
+export const createAbortOnParent = (timeoutController: AbortController | null) => () => {
   timeoutController?.abort();
+};
