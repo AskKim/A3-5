@@ -302,14 +302,14 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         id: 'decision-install-budget-room',
         title: 'Say what room a new feature gets in the install budget',
         summary:
-          'Kim ruled on 2026-12-17 that Admin and Developer must stay reachable offline and after an update, so their six rescue chunks are now precached under measured raised ceilings (keeper 4,639 KiB / 133 entries, dev preview 4,935 KiB / 137 entries; the keeper precache ceiling was later raised to 4,643 KiB on 2026-12-22 for V4 B6, and to 4,655 KiB on 2026-12-22, then 4,661 KiB on 2026-12-25 for the engine 0.1.0-alpha.5 pin). The wider question stays: the install budget had no slack and the import summary queued as W3 needs 2,947 B for its own chunk, so say what room a new feature gets.',
+          'Kim ruled on 2026-12-17 that Admin and Developer must stay reachable offline and after an update, so their six rescue chunks are now precached under measured raised ceilings (keeper 4,639 KiB / 133 entries, dev preview 4,935 KiB / 137 entries; the keeper precache ceiling was later raised to 4,643 KiB on 2026-12-22 for V4 B6, and to 4,655 KiB on 2026-12-22, then 4,661 KiB on 2026-12-25 for the engine 0.1.0-alpha.5 pin, then 4,664 KiB for batch 1). The wider question stays: the install budget had no slack and the import summary queued as W3 needs 2,947 B for its own chunk, so say what room a new feature gets.',
         action:
           'Say what the rule should be: a cut somewhere else before a feature lands, a lower ceiling that every feature must fit inside, or a stated size of room a feature may take. No agent can pick this, because each answer changes what the app promises offline.',
         doneWhen:
           'The rule is written down beside the budget note, and the next feature is measured against it instead of against a ceiling that is already full.',
         tier: 'hard',
         evidence: [
-          { path: 'scripts/chunk-budget.json', contains: '"precacheKiB": 4661' },
+          { path: 'scripts/chunk-budget.json', contains: '"precacheKiB": 4664' },
           { path: 'docs/app/admin/IPHONE_UPDATE_PAGE_NOT_FOUND_2026-12-17.md', contains: 'Kim ruled on 2026-12-17' },
         ],
       },
@@ -400,6 +400,24 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
       
       
       
+      {
+        id: 'decision-legacy-checksumless-backups',
+        title: 'Remedy for old checksum-less vault backups',
+        summary: 'Checksum-less vault/cold files are refused at any stamp; a genuine pre-checksum backup is refused too.',
+        action: 'Choose: keeper-confirmed legacy door, re-seal tool, or keep refusing.',
+        doneWhen: 'A tested way back in, or a recorded decision there is none.',
+        tier: 'soft',
+        evidence: [{ path: 'src/domain/backupVault.ts', contains: 'missing its SHA-256 checksum' }],
+      },
+      {
+        id: 'decision-row-cap-25000',
+        title: 'What happens past 25,000 rows in one collection',
+        summary: 'Over the cap refuses read-only naming collection, count, remedy; the herd still cannot open here.',
+        action: 'Choose: raise cap after phone proof, paginate, or split-herd export.',
+        doneWhen: 'A herd past the cap opens or splits without losing records.',
+        tier: 'soft',
+        evidence: [{ path: 'src/storage/sqliteSnapshotReaders.ts', contains: 'MAX_SNAPSHOT_TABLE_ROWS' }],
+      },
       {
         id: 'decision-herd-search-copy',
         title: 'Settle the Herd search hint, field list and no-match sentence',

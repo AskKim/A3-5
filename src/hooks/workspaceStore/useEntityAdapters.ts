@@ -35,11 +35,7 @@ import {
   generateUuid,
   normalizeIgnoredConflicts,
 } from '../../domain/models';
-import {
-  buildDiffEnvelope,
-  diffEntityFieldsToOperations,
-  STALE_RECORD_SAVE_NOTICE,
-} from '../../domain/syncOutbox';
+import { buildDiffEnvelope, diffEntityFieldsToOperations } from '../../domain/syncOutbox';
 import { localSaveNotice } from '../../app/localSaveNotice';
 import {
   deleteEntityRecord,
@@ -68,6 +64,8 @@ export interface EntityAdaptersStoragePort {
   saveAnimalsBatch(animals: Animal[]): Promise<void>;
   saveBreeding(breeding: BreedingRecord): Promise<void>;
   deleteAnimalsBatch(ids: string[]): Promise<void>;
+  replaceAnimalsWithStubsBatch(stubs: Animal[]): Promise<void>;
+  deleteAnimalPhotosBatch?(ids: string[]): Promise<void>;
   syncFromPersistedStorageIfStale?: () => Promise<boolean>;
   saveAnimalPhoto(photo: AnimalPhoto): Promise<void>;
   deleteAnimalPhoto(photoId: string): Promise<void>;
@@ -245,8 +243,7 @@ interface EntityAdapters extends AnimalsCrud, PhotoMutations, AnimalConflictActi
   entityCrudPorts: EntityCrudPorts;
   /** The cage collection: one save and one delete through the shared CRUD controller. */
   saveCage: (
-    cageDraft: Omit<CageLocation, 'id' | 'createdAt' | 'updatedAt'> & { id?: string },
-    baseRev?: number
+    cageDraft: Omit<CageLocation, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
   ) => Promise<boolean>;
   deleteCage: (id: string) => Promise<void>;
   assignAnimalToCage: (animalId: string, nextCageLabel: string) => Promise<boolean>;
@@ -325,6 +322,10 @@ export function useEntityAdapters(deps: EntityAdaptersDeps): EntityAdapters {
       saveAnimalsBatch: (animals) => requireAdapter(adapterRef).saveAnimalsBatch(animals),
       saveBreeding: (breeding) => requireAdapter(adapterRef).saveBreeding(breeding),
       deleteAnimalsBatch: (ids) => requireAdapter(adapterRef).deleteAnimalsBatch(ids),
+      replaceAnimalsWithStubsBatch: (stubs) =>
+        requireAdapter(adapterRef).replaceAnimalsWithStubsBatch(stubs),
+      deleteAnimalPhotosBatch: (ids) =>
+        requireAdapter(adapterRef).deleteAnimalPhotosBatch?.(ids) ?? Promise.resolve(),
       syncFromPersistedStorageIfStale: () =>
         adapterRef.current?.syncFromPersistedStorageIfStale?.() ?? Promise.resolve(false),
     }),
@@ -379,21 +380,14 @@ export function useEntityAdapters(deps: EntityAdaptersDeps): EntityAdapters {
 
   const saveCage = useCallback(
     async (
-      cageDraft: Omit<CageLocation, 'id' | 'createdAt' | 'updatedAt'> & { id?: string },
-      baseRev?: number
+      cageDraft: Omit<CageLocation, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
     ): Promise<boolean> => {
       const saved = await saveEntityRecord(
         entityCrudPorts,
         {
           entityType: 'cage',
           readRows: (snap) => snap?.cages,
-          build: (draft, base, _snapshot, prev) => {
-            if (baseRev != null && prev?._rev !== baseRev) {
-              entityCrudPorts.notify(STALE_RECORD_SAVE_NOTICE);
-              return null;
-            }
-            return { ...draft, ...base, label: draft.label.trim() };
-          },
+          build: (draft, base) => ({ ...draft, ...base, label: draft.label.trim() }),
           persist: (cage) => requireAdapter(adapterRef).saveCage(cage),
           describe: (cage) => `Location ${cage.label} saved.`,
           failureLabel: (cage) => `save location ${cage.label}`,

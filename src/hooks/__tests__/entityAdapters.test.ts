@@ -37,6 +37,7 @@ function createDeps(snapshot: WorkspaceSnapshot | null) {
     saveAnimalsBatch: async () => {},
     saveBreeding: async () => {},
     deleteAnimalsBatch: async () => {},
+    replaceAnimalsWithStubsBatch: async () => {},
     saveAnimalPhoto: async () => {},
     deleteAnimalPhoto: async () => {},
     saveCage: async () => {},

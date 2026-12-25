@@ -155,10 +155,39 @@ interface SyncMergeReport {
  * Merges an incoming `WorkspaceSnapshot` (from a shared cloud folder or peer device)
  * into the local snapshot using deterministic UUID + ISO-8601 `updatedAt` resolution.
  */
+/**
+ * Clamps every incoming `updatedAt`/`memoUpdatedAt` stamp to now. A future-dated stamp
+ * (year 9999, a wrong device clock, a crafted file) would otherwise win this merge and
+ * every later one, silently discarding every real local edit forever. Clamped to the
+ * merge instant, the row can still win once, and the next real edit beats it.
+ */
+function clampFutureStamps(incoming: WorkspaceSnapshot): WorkspaceSnapshot {
+  const nowIso = new Date().toISOString();
+  const fix = (record: Record<string, unknown>) => {
+    for (const key of ['updatedAt', 'memoUpdatedAt']) {
+      if (typeof record[key] === 'string' && (record[key] as string) > nowIso) {
+        record = { ...record, [key]: nowIso };
+      }
+    }
+    return record;
+  };
+  return Object.fromEntries(
+    Object.entries(incoming).map(([key, value]) => [
+      key,
+      Array.isArray(value)
+        ? value.map((item) => (item && typeof item === 'object' ? fix(item) : item))
+        : value && typeof value === 'object'
+          ? fix(value as Record<string, unknown>)
+          : value,
+    ])
+  ) as WorkspaceSnapshot;
+}
+
 export function mergeWorkspaceSnapshots(
   local: WorkspaceSnapshot,
-  incoming: WorkspaceSnapshot
+  incomingRaw: WorkspaceSnapshot
 ): SyncMergeReport {
+  const incoming = clampFutureStamps(incomingRaw);
   const settings =
     (incoming.settings?.updatedAt || '') > (local.settings?.updatedAt || '')
       ? incoming.settings

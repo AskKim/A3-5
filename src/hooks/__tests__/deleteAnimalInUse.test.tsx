@@ -177,6 +177,12 @@ function harness(snapshot: WorkspaceSnapshot) {
       state.animalPhotos = state.animalPhotos.filter((p) => !gone.has(p.animalId));
       state.careLogs = state.careLogs.filter((l) => !gone.has(l.animalId));
     }),
+    replaceAnimalsWithStubsBatch: vi.fn(async (stubs: Animal[]) => {
+      const gone = new Set(stubs.map((a) => a.id));
+      state.animals = [...state.animals.filter((a) => !gone.has(a.id)), ...stubs];
+      state.animalPhotos = state.animalPhotos.filter((p) => !gone.has(p.animalId));
+      state.careLogs = state.careLogs.filter((l) => !gone.has(l.animalId));
+    }),
   };
   const deps: AnimalsCrudDeps = {
     enqueueStoreMutation: (async <T,>(task: () => Promise<T>) => task()) as <T>(
@@ -250,7 +256,7 @@ describe('DEF-DEL-INUSE check: delete-animal-backup', () => {
     expect(backup).toHaveBeenCalledTimes(1);
     const copied = backup.mock.calls[0][0] as WorkspaceSnapshot;
     expect(copied.animals.some((a) => a.id === 's1')).toBe(true);
-    const deleteCall = (deps.adapter.deleteAnimalsBatch as unknown as ReturnType<typeof vi.fn>)
+    const deleteCall = (deps.adapter.replaceAnimalsWithStubsBatch as unknown as ReturnType<typeof vi.fn>)
       .mock.invocationCallOrder[0];
     expect(backup.mock.invocationCallOrder[0]).toBeLessThan(deleteCall);
   });
@@ -266,7 +272,7 @@ describe('DEF-DEL-INUSE check: delete-animal-backup', () => {
     await deleteAnimalsBatchAction(deps, ['s1']);
 
     expect(state.animals.some((a) => a.id === 's1')).toBe(true);
-    expect(deps.adapter.deleteAnimalsBatch).not.toHaveBeenCalled();
+    expect(deps.adapter.replaceAnimalsWithStubsBatch).not.toHaveBeenCalled();
     expect(deps.notify).toHaveBeenCalledWith('The Backup Copy failed, so nothing was deleted. Export a backup first.');
   });
 });

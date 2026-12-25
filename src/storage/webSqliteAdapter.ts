@@ -499,6 +499,7 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
         this.newerSchemaNotice = null;
     this.ephemeralMode = false;
     let hadPrimarySqliteBytes = false;
+    let primaryHeaderValid = false;
     let primarySqliteCorruptedError: string | null = null;
     const finalizeSnapshot = (snap: WorkspaceSnapshot): WorkspaceSnapshot =>
       options?.lightweightPhotos
@@ -580,6 +581,12 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
       this.SQL = sqlRuntime;
       if (savedBytes && savedBytes.byteLength > 0) {
         hadPrimarySqliteBytes = true;
+        // Magic-valid but torn/migration-failing primaries may hold the newest herd and are
+        // preserved by recovery below; only magic-invalid junk may be rebuilt over. The
+        // header check itself refuses torn files, so this is read before it throws.
+        primaryHeaderValid =
+          savedBytes.byteLength >= 16 &&
+          new TextDecoder().decode(savedBytes.slice(0, 15)) === 'SQLite format 3';
         const headerCheck = validateSqliteFileHeader(savedBytes, IDB_PRIMARY_KEY);
         if (!headerCheck.ok) {
           primarySqliteCorruptedError = headerCheck.error;
@@ -738,18 +745,37 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
 
       const recovered = await this.findRecoveredBackupSnapshot();
       if (recovered) {
-        const rebuiltSqlite = await this.tryRestoreIntoFreshSqliteDbLocked(recovered.snapshot);
-        if (!rebuiltSqlite) {
+        // A valid-header primary that failed migration/read may still hold the newest herd:
+        // rebuilding over it from an older mirror would destroy that copy. Serve the mirror
+        // from memory and leave the primary file untouched for a later repair or restore.
+        // Only a header-invalid (unreadable junk) primary is rebuilt over.
+        const preservePrimary = hadPrimarySqliteBytes && primaryHeaderValid;
+        let rebuiltSqlite = false;
+        if (preservePrimary) {
+          try {
+            this.db?.close();
+          } catch {
+            // The unopened primary handle is being dropped either way.
+          }
+          this.db = null;
           this.fallbackSnapshot = recovered.snapshot;
           this.loadedEpoch = (await this.readPersistedWriteEpoch()).epoch;
+        } else {
+          rebuiltSqlite = await this.tryRestoreIntoFreshSqliteDbLocked(recovered.snapshot);
+          if (!rebuiltSqlite) {
+            this.fallbackSnapshot = recovered.snapshot;
+            this.loadedEpoch = (await this.readPersistedWriteEpoch()).epoch;
+          }
         }
         if (primarySqliteCorruptedError) {
-          this.corruptionRecoveryNotice = `The main database could not be read, so the app used a saved copy. Review edits and download a backup.`;
+          this.corruptionRecoveryNotice = preservePrimary
+            ? `The main database could not be read, so the app used a saved copy and left it untouched. Download a backup.`
+            : `The main database could not be read, so the app used a saved copy. Review edits and download a backup.`;
         }
         logDiagnosticEvent({
           level: 'warn',
           category: 'storage',
-          message: `Auto-recovered ${recovered.snapshot.animals.length} animals from ${recovered.source}${rebuiltSqlite ? ' (rebuilt DB)' : ''}`,
+          message: `Auto-recovered ${recovered.snapshot.animals.length} animals from ${recovered.source}`,
         });
         return finalizeSnapshot(recovered.snapshot);
       }
@@ -843,29 +869,20 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
 
     try {
       if (this.backingStore) {
-        const store = this.backingStore;
-        if (this.db || this.fallbackSnapshot) {
-          let data: string | Uint8Array;
-          let key: string;
-          if (this.db) {
-            data = this.db.export();
-            key = IDB_PRIMARY_KEY;
-            recordDatabaseBytesWritten(data.byteLength);
-          } else {
-            data = JSON.stringify(this.fallbackSnapshot);
-            key = IDB_FALLBACK_SNAPSHOT_KEY;
-          }
-          const prior = await store.getItem(key);
-          try {
-            await store.setItem(key, data);
-            await store.setItem(IDB_WRITE_EPOCH_KEY, JSON.stringify(epochMeta));
-          } catch (error) {
-            await (prior === null ? store.removeItem(key) : store.setItem(key, prior)).catch(() => undefined);
-            throw error;
-          }
+        if (this.db) {
+          const bytes = this.db.export();
+          recordDatabaseBytesWritten(bytes.byteLength);
+          await this.backingStore.setItem(IDB_PRIMARY_KEY, bytes);
+          await this.backingStore.setItem(IDB_WRITE_EPOCH_KEY, JSON.stringify(epochMeta));
+        } else if (this.fallbackSnapshot) {
+          await this.backingStore.setItem(
+            IDB_FALLBACK_SNAPSHOT_KEY,
+            JSON.stringify(this.fallbackSnapshot)
+          );
+          await this.backingStore.setItem(IDB_WRITE_EPOCH_KEY, JSON.stringify(epochMeta));
         }
-        if (hasStorageOperation(store, 'flush')) {
-          await store.flush?.();
+        if (hasStorageOperation(this.backingStore, 'flush')) {
+          await this.backingStore.flush?.();
         }
       } else if (this.db) {
         const bytes = this.db.export();
@@ -973,9 +990,26 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
    */
   private async *streamSalvageStoreBatches(): AsyncGenerator<RawStoreBatch, void, void> {
     if (!this.db) return;
-    for (const tableName of SALVAGE_TABLE_NAMES) {
-      for (const rows of queryObjectBatchesFromDb(this.db, `SELECT * FROM "${tableName}"`)) {
-        yield { storeName: tableName, rows };
+    // Every app table, not just animals/species, or the rescue is a partial herd.
+    let tableNames: string[] = [...SALVAGE_TABLE_NAMES];
+    try {
+      const found = this.queryObjects(
+        "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'"
+      ).map((row) => String(row.name || '')).filter(Boolean);
+      if (found.length) tableNames = found;
+    } catch {
+      // Fallback tables above are still salvaged.
+    }
+    for (const tableName of tableNames) {
+      try {
+        for (const rows of queryObjectBatchesFromDb(
+          this.db,
+          `SELECT * FROM "${tableName.replace(/"/g, '""')}"`
+        )) {
+          yield { storeName: tableName, rows };
+        }
+      } catch {
+        // One unreadable table must not stop the rescue of the rest.
       }
     }
   }
