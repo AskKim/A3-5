@@ -297,12 +297,14 @@ input[type='date']:focus-within:not(:focus-visible) {
 .header-admin-button:not(:hover),
 .header-icon-button:not(:hover),
 button[class*='var(--workspace-border)']:not(:hover),
-button[class*='workspace-border']:not(:hover),
+button[class*='border-(--workspace-border)']:not(:hover),
 a[class*='workspace-border']:not(:hover),
 select[class*='workspace-border']:not(:hover),
+select[class*='border-(--workspace-border)']:not(:hover),
 textarea[class*='workspace-border']:not(:hover),
 [role='button'][class*='workspace-border']:not(:hover),
-input[class*='workspace-border']:not(:focus-visible) {
+input[class*='workspace-border']:not(:focus-visible),
+input[class*='border-(--workspace-border)']:not(:focus-visible) {
   border-color: var(--workspace-control-border);
 }
 
@@ -1701,14 +1703,10 @@ html.pedigree-low-power [class*='backdrop-blur'] {
     border: 0;
   }
 
-  .hider-maint-table tbody,
-  .hider-ref-table tbody,
-  .hider-maint-table tr,
-  .hider-ref-table tr,
-  .hider-maint-table th,
-  .hider-maint-table td,
-  .hider-ref-table th,
-  .hider-ref-table td {
+  table[class*='hider-'] tbody,
+  table[class*='hider-'] tr,
+  table[class*='hider-'] th,
+  table[class*='hider-'] td {
     display: block;
     width: 100%;
   }
@@ -1717,10 +1715,8 @@ html.pedigree-low-power [class*='backdrop-blur'] {
     padding: 0.65rem 0.75rem;
   }
 
-  .hider-maint-table th,
-  .hider-maint-table td,
-  .hider-ref-table th,
-  .hider-ref-table td {
+  table[class*='hider-'] th,
+  table[class*='hider-'] td {
     padding: 0.2rem 0;
     text-align: left;
   }
@@ -1729,10 +1725,8 @@ html.pedigree-low-power [class*='backdrop-blur'] {
     padding-bottom: 0.35rem;
   }
 
-  .hider-maint-table th[scope="row"]::before,
-  .hider-ref-table th[scope="row"]::before,
-  .hider-maint-table td[data-label]::before,
-  .hider-ref-table td[data-label]::before {
+  table[class*='hider-'] th[scope="row"]::before,
+  table[class*='hider-'] td[data-label]::before {
     content: attr(data-label);
     display: block;
     margin-bottom: 0.1rem;
