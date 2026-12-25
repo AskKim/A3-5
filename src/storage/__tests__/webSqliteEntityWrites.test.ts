@@ -152,6 +152,24 @@ describe('webSqliteEntityWrites', () => {
     expect(host.reasons).toContain('deleteAnimalsBatch');
   });
 
+  it('9.3: replaceAnimalsWithStubsBatch keeps the stub and cascades dependents in one write', async () => {
+    const host = hostDb();
+    await host.saveAnimalsBatch([makeAnimal('a1'), makeAnimal('a2')]);
+    await host.replaceAnimalsWithStubsBatch([
+      makeAnimal('a1', { archived: true, status: 'Archived', deletedAtIso: '2026-02-01T00:00:00.000Z' }),
+    ]);
+    expect(count(host, 'animals')).toBe(2);
+    expect(host.reasons.at(-1)).toBe('replaceAnimalsWithStubsBatch');
+    const fb = hostFallback();
+    await fb.saveAnimalsBatch([makeAnimal('a1'), makeAnimal('a2')]);
+    fb.fallbackSnapshot!.careLogs = [{ id: 'c1', animalId: 'a1' } as never];
+    await fb.replaceAnimalsWithStubsBatch([makeAnimal('a1', { archived: true })]);
+    expect(fb.fallbackSnapshot!.animals.map((a) => a.id).sort()).toEqual(['a1', 'a2']);
+    expect(fb.fallbackSnapshot!.animals.find((a) => a.id === 'a1')!.archived).toBe(true);
+    expect(fb.fallbackSnapshot!.careLogs).toHaveLength(0);
+    await fb.replaceAnimalsWithStubsBatch([]);
+  });
+
   it('deletes a species profile from the fallback list', async () => {
     const host = hostFallback();
     const target = host.fallbackSnapshot!.speciesProfiles[0];

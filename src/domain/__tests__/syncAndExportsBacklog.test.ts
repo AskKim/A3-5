@@ -586,9 +586,11 @@ describe('syncAndExports — backlog coverage arms', () => {
     const report = mergeWorkspaceSnapshots(local, incoming);
     const merged = new Map(report.snapshot.animalPhotos.map((photo) => [photo.id, photo]));
 
-    expect(report.animalsKeptNewer).toBe(1);
-    expect(report.snapshot.animals[0].name).toBe('Local');
-    expect(report.photosMerged).toBe(5);
+    // Identical (missing) stamps: the deterministic content tie-break picks the
+    // same winner on both devices instead of each keeping its own copy.
+    expect(report.animalsKeptNewer).toBe(0);
+    expect(report.snapshot.animals[0].name).toBe('Remote');
+    expect(report.photosMerged).toBe(6);
     expect(report.snapshot.animalPhotos).toHaveLength(6);
 
     expect(merged.get('p-new')?.id).toBe('p-new');
@@ -614,10 +616,10 @@ describe('syncAndExports — backlog coverage arms', () => {
     expect(bothBlobs?.dataUrl).toBe('new-data');
     expect(bothBlobs?.thumbnailDataUrl).toBe('new-thumb');
 
-    expect(merged.get('p-no-blob')?.mimeType).toBe('image/gif');
+    expect(merged.get('p-no-blob')?.mimeType).toBe('image/png');
   });
 
-  it('merges sparse snapshots with fallback settings and keeps the non-empty local species curve', () => {
+  it('merges sparse snapshots with fallback settings and converges the species curve deterministically', () => {
     const localProfile = {
       ...makeSpeciesProfile('Rabbit'),
       updatedAt: '',
@@ -653,7 +655,7 @@ describe('syncAndExports — backlog coverage arms', () => {
     expect(report.snapshot.settings.workspaceName).toBe('Local WS');
     expect(mergedRabbit?.memoText).toBe('Incoming memo');
     expect(mergedRabbit?.targetWeightCurve).toEqual([
-      { ageDays: 21, weightGrams: 500, label: 'Local goal' },
+      { ageDays: 56, weightGrams: 2000, label: 'Incoming goal' },
     ]);
     expect(report.snapshot.animalPhotos).toEqual([]);
     expect(report.snapshot.feedBatches).toEqual([]);

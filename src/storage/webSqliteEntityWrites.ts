@@ -324,6 +324,33 @@ export abstract class WebSqliteEntityWrites {
     });
   }
 
+  async replaceAnimalsWithStubsBatch(stubs: Animal[]): Promise<void> {
+    if (stubs.length === 0) return;
+    const ids = stubs.map((a) => a.id);
+    const idSet = new Set(ids);
+    await this.withLockedWriteAndRollback('replaceAnimalsWithStubsBatch', () => {
+      if (this.db) {
+        // One locked write persists both halves together; no delete-then-stub gap reaches disk.
+        writeRowsInTransaction(this.db, stubs, upsertAnimalRow);
+        deleteRowsForIds(this.db, ids, () => [
+          'DELETE FROM animal_photos WHERE animal_id = ?',
+          'DELETE FROM care_logs WHERE animal_id = ?',
+          'DELETE FROM wool_harvests WHERE animal_id = ?',
+          'DELETE FROM animal_reservations WHERE animal_id = ?',
+        ]);
+      } else if (this.fallbackSnapshot) {
+        const snap = this.fallbackSnapshot;
+        const drop = <T extends { animalId?: string }>(list: T[] | undefined) =>
+          (list || []).filter((x) => !x.animalId || !idSet.has(x.animalId));
+        snap.animals = this.upsertFallbackList(snap.animals, stubs);
+        snap.animalPhotos = drop(snap.animalPhotos);
+        snap.careLogs = drop(snap.careLogs);
+        snap.woolHarvests = drop(snap.woolHarvests);
+        snap.animalReservations = drop(snap.animalReservations);
+      }
+    });
+  }
+
   private mergeFallbackPhoto(photo: AnimalPhoto, existing?: AnimalPhoto): AnimalPhoto {
     if (!existing) return photo;
     const dataUrl = photo.dataUrl || existing.dataUrl;

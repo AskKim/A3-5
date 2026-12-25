@@ -29,6 +29,7 @@ interface ImportReadCounts {
   guessedDates: number;
   dotWeights: number;
   dotExample: string;
+  badLegs: number;
 }
 
 export function createImportReadCounts(): ImportReadCounts {
@@ -39,6 +40,7 @@ export function createImportReadCounts(): ImportReadCounts {
     guessedDates: 0,
     dotWeights: 0,
     dotExample: '',
+    badLegs: 0,
   };
 }
 
@@ -65,6 +67,7 @@ export function readImportWeight(
 ): number {
   const text = rawValue == null ? '' : String(rawValue).trim();
   if (!text) return 0;
+  if (text.length > 128) { counts.badWeights += 1; return 0; }
   const ambiguous = ambiguousDotWeight(text, rawUnit);
   if (ambiguous) {
     counts.dotWeights += 1;
@@ -77,7 +80,14 @@ export function readImportWeight(
     counts.badWeights += 1;
     return 0;
   }
-  return parseFlexibleWeightToGrams(text, rawUnit);
+  const grams = parseFlexibleWeightToGrams(text, rawUnit);
+  // A readable but impossible weight (capped by the engine) is counted too,
+  // never silently zeroed.
+  if ((grams === 0 && /[1-9]/.test(text)) || grams > 5_000_000) {
+    counts.badWeights += 1;
+    return 0;
+  }
+  return grams;
 }
 
 /**
@@ -120,12 +130,28 @@ export function importDuplicateRowWarning(tag: string): string {
   return `1 duplicate row was dropped for ear tag ${tag}.`;
 }
 
+/** Legs are a small whole count; Infinity, fractions and absurd values read as 0 and are counted. */
+export function readImportLegs(rawValue: unknown, counts: ImportReadCounts): number {
+  const text = rawValue == null ? '' : String(rawValue).trim();
+  if (!text) return 0;
+  if (text.length > 128) { counts.badWeights += 1; return 0; }
+  const value = Number(text);
+  if (!Number.isInteger(value) || value < 0 || value > 999) {
+    counts.badLegs += 1;
+    return 0;
+  }
+  return value;
+}
+
 /** Adds the shared weight and name warnings once each when their counts are above zero. */
 export function appendImportReadWarnings(warnings: string[], counts: ImportReadCounts): void {
   const { badWeights, dotWeights, dotExample, namelessAnimals } = counts;
   if (badWeights) warnings.push(`${badWeights} weight value(s) were not numbers and were set to 0.`);
   if (dotWeights) {
     warnings.push(`${dotWeights} weights look like pounds.ounces (${dotExample}); read as decimal lb. Use #.`);
+  }
+  if (counts.badLegs) {
+    warnings.push(`${counts.badLegs} legs value(s) were not a small whole number and were set to 0.`);
   }
   if (namelessAnimals) {
     warnings.push(`The file had no name for ${namelessAnimals} animal(s), so the ear tag was used.`);

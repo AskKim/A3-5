@@ -219,6 +219,8 @@ describe('Stage B pure domain features (IMP-023)', () => {
       expect(inspection.mergeImpact).toEqual({
         newAnimalsToAdd: 2,
         existingAnimalsMatched: 1,
+        matchedAnimalsKept: 1,
+        matchedAnimalsToReplace: 0,
         newPhotosToAdd: 0,
         existingPhotosMatched: 0,
         matchedPhotoNames: [],

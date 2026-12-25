@@ -278,15 +278,15 @@ describe('cloudAppFolderSync residual arms', () => {
   });
 
   it('trims, dedupes and caps the persisted uploaded op ids', () => {
-    const ids = Array.from({ length: 2502 }, (_, index) => ` op-${index} `);
+    const ids = Array.from({ length: 10002 }, (_, index) => ` op-${index} `);
     const mixed = JSON.parse(JSON.stringify([...ids, ' op-1 ', 7])) as string[];
     const out = normalizeCloudSyncPersistedState({
       uploadedOpIdsByProvider: { google_drive: mixed },
     });
     const kept = out.uploadedOpIdsByProvider.google_drive;
-    expect(kept).toHaveLength(2500);
+    expect(kept).toHaveLength(10000);
     expect(kept[0]).toBe('op-2');
-    expect(kept[kept.length - 1]).toBe('op-2501');
+    expect(kept[kept.length - 1]).toBe('op-10001');
   });
 
   it('classifies the HTTP answers the cloud drives return', () => {
@@ -298,7 +298,7 @@ describe('cloudAppFolderSync residual arms', () => {
     ).toBe('quota_exceeded_403');
     expect(
       classifyCloudHttpResponse({ status: 403, isWriteOperation: true }).kind
-    ).toBe('quota_exceeded_403');
+    ).toBe('forbidden_403_other');
     expect(
       classifyCloudHttpResponse({ status: 403, bodyText: 'insufficientPermissions' }).kind
     ).toBe('forbidden_403_other');

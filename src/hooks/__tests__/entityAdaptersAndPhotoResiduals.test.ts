@@ -435,6 +435,7 @@ function entityStorage() {
     saveAnimalsBatch: vi.fn<(animals: Animal[]) => Promise<void>>().mockResolvedValue(undefined),
     saveBreeding: vi.fn().mockResolvedValue(undefined),
     deleteAnimalsBatch: vi.fn<(ids: string[]) => Promise<void>>().mockResolvedValue(undefined),
+    replaceAnimalsWithStubsBatch: vi.fn(async () => {}),
     saveAnimalPhoto: vi.fn<(photo: AnimalPhoto) => Promise<void>>().mockResolvedValue(undefined),
     deleteAnimalPhoto: vi.fn<(photoId: string) => Promise<void>>().mockResolvedValue(undefined),
     saveCage: vi.fn<(cage: unknown) => Promise<void>>().mockResolvedValue(undefined),
@@ -635,6 +636,8 @@ describe('entity adapters', () => {
       await first.saveAnimalPhotosBatch([]);
       await first.saveAnimalsBatch([]);
       await first.deleteAnimalsBatch(['a1']);
+      await first.replaceAnimalsWithStubsBatch([]);
+      await first.deleteAnimalPhotosBatch?.(['p1']);
       await expect(first.syncFromPersistedStorageIfStale?.()).resolves.toBe(false);
 
       await result.current.photoMutationAdapter.saveAnimalPhotosBatch([]);

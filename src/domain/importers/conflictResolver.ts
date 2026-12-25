@@ -159,9 +159,25 @@ export function findPreexistingAnimalMatch(
     }
   }
 
+  // A shared registration/tag is not identity: when two herd animals carry
+  // it, only a name (and birth date, when given) that singles one out may
+  // match; otherwise the row imports as its own animal for the keeper to sort.
+  const pickUnambiguous = (hits: Animal[]): Animal | null => {
+    if (hits.length === 1) return hits[0];
+    if (hits.length === 0 || !nameNorm) return null;
+    const narrowed = hits.filter(
+      (ex) =>
+        normStr(ex.name) === nameNorm &&
+        (!dobNorm || !normStr(ex.birthDateIso) || normStr(ex.birthDateIso) === dobNorm)
+    );
+    return narrowed.length === 1 ? narrowed[0] : null;
+  };
+
   // 2. Non-empty Registration Number match within the same species
   if (regNorm) {
-    const byReg = candidates.find((ex) => normStr(ex.registrationNumber) === regNorm);
+    const byReg = pickUnambiguous(
+      candidates.filter((ex) => normStr(ex.registrationNumber) === regNorm)
+    );
     if (byReg) {
       return { animal: byReg, matchedBy: 'Registration #' };
     }
@@ -169,7 +185,7 @@ export function findPreexistingAnimalMatch(
 
   // 3. Non-empty Tag / Tattoo match within the same species
   if (tattooNorm) {
-    const byTag = candidates.find((ex) => normStr(ex.tattoo) === tattooNorm);
+    const byTag = pickUnambiguous(candidates.filter((ex) => normStr(ex.tattoo) === tattooNorm));
     if (byTag) {
       return { animal: byTag, matchedBy: 'Tag / Tattoo' };
     }
@@ -177,13 +193,13 @@ export function findPreexistingAnimalMatch(
 
   // 4. Exact Name + Birth Date match (when tags don't explicitly contradict two distinct tagged animals)
   if (nameNorm && dobNorm) {
-    const byNameDob = candidates.find((ex) => {
+    const byNameDob = pickUnambiguous(candidates.filter((ex) => {
       if (isSampleTestingId(ex.id)) return false;
       if (normStr(ex.name) !== nameNorm || normStr(ex.birthDateIso) !== dobNorm) return false;
       // If both records carry non-empty, different tags, treat them as distinct littermates/animals
       if (tattooNorm && normStr(ex.tattoo) && normStr(ex.tattoo) !== tattooNorm) return false;
       return true;
-    });
+    }));
     if (byNameDob) {
       return { animal: byNameDob, matchedBy: 'Name & Birth Date' };
     }
@@ -505,7 +521,11 @@ export function resolveAnimalsWithConflictChoices(
     const resolvedGenotypeRaw = text('genotypeRaw');
     const resolvedSireId = pick('sireId', ex.sireId, inc.sireId, (v) => !v);
     const resolvedDamId = pick('damId', ex.damId, inc.damId, (v) => !v);
-    const archivedChoice = selections[makeConflictSelectionKey(ex.id, 'archived')] || 'incoming';
+    // No explicit choice keeps the preview's own default: an archived herd
+    // animal stays archived unless the file also archives it.
+    const archivedChoice =
+      selections[makeConflictSelectionKey(ex.id, 'archived')] ||
+      (inc.archived ? 'incoming' : 'existing');
     const resolvedArchived =
       Boolean(ex.archived) === Boolean(inc.archived)
         ? Boolean(ex.archived)
@@ -556,7 +576,10 @@ export function resolveAnimalsWithConflictChoices(
       purchaseCostCents: positiveCents(ex.purchaseCostCents, inc.purchaseCostCents),
       buyerName: ex.buyerName || inc.buyerName || '',
       sireId: resolvedSireId === ex.id ? '' : resolvedSireId,
-      damId: resolvedDamId === ex.id ? '' : resolvedDamId,
+      damId:
+        resolvedDamId === ex.id || (resolvedDamId && resolvedDamId === resolvedSireId)
+          ? ''
+          : resolvedDamId,
       notes: text('notes'),
       createdAt: ex.createdAt || inc.createdAt || ts,
       updatedAt: ts,
@@ -852,4 +875,84 @@ export function mergeSampleParentImpacts(
     existingDescendantNames: [...new Set(present.flatMap((i) => i.existingDescendantNames))],
     warning: [...new Set(present.map((i) => i.warning))].join(' '),
   };
+}
+
+/**
+ * Pedigree sanity for an import preview: impossible links are cleared here,
+ * where the keeper can read why, instead of silently at apply time. Sex,
+ * age and future-birth disagreements are warnings only — the file may hold a
+ * typo the keeper can fix, and the record itself is not refused.
+ */
+export function sanitizeImportedPedigreeLinks(
+  animals: Animal[],
+  knownAnimals: readonly Animal[] = []
+): string[] {
+  const warnings: string[] = [];
+  const byId = new Map<string, Animal>();
+  for (const a of knownAnimals) byId.set(a.id, a);
+  for (const a of animals) byId.set(a.id, a);
+  const label = (a: Animal) => a.name || a.tattoo || a.id;
+  const reaches = (fromId: string, targetId: string): boolean => {
+    const seen = new Set<string>();
+    const stack = [fromId];
+    while (stack.length > 0) {
+      const id = stack.pop() as string;
+      if (id === targetId) return true;
+      if (seen.has(id)) continue;
+      seen.add(id);
+      const node = byId.get(id);
+      if (node?.sireId) stack.push(node.sireId);
+      if (node?.damId) stack.push(node.damId);
+    }
+    return false;
+  };
+  const today = nowIsoUtc().slice(0, 10);
+  for (const animal of animals) {
+    if (animal.sireId && animal.sireId === animal.damId) {
+      warnings.push(
+        `${label(animal)}: same animal as sire and dam; dam link left blank.`
+      );
+      animal.damId = '';
+    }
+    for (const role of ['sireId', 'damId'] as const) {
+      const parentId = animal[role];
+      if (!parentId) continue;
+      if (parentId === animal.id) {
+        warnings.push(`${label(animal)}: names itself as a parent; link left blank.`);
+        animal[role] = '';
+        continue;
+      }
+      if (reaches(parentId, animal.id)) {
+        warnings.push(
+          `${label(animal)}: pedigree cycle; ${role === 'sireId' ? 'sire' : 'dam'} link left blank.`
+        );
+        animal[role] = '';
+        continue;
+      }
+      const parent = byId.get(parentId);
+      if (!parent) continue;
+      const wantSex = role === 'sireId' ? 'Male' : 'Female';
+      if (parent.sex !== 'Unknown' && parent.sex !== wantSex) {
+        warnings.push(
+          `${label(parent)} is ${parent.sex} but named ${role === 'sireId' ? 'sire' : 'dam'} of ${label(animal)}.`
+        );
+      }
+      if (animal.birthDateIso && parent.birthDateIso && parent.birthDateIso >= animal.birthDateIso) {
+        warnings.push(
+          `"${label(animal)}" (born ${animal.birthDateIso}) is born before its ${role === 'sireId' ? 'sire' : 'dam'} "${label(parent)}" (born ${parent.birthDateIso}). One of the two birth dates is wrong.`
+        );
+      }
+    }
+    if (animal.birthDateIso && animal.birthDateIso > today) {
+      warnings.push(`${label(animal)}: future birth date ${animal.birthDateIso}.`);
+    }
+    if (!Number.isFinite(animal.weightGrams) || animal.weightGrams > 5_000_000) {
+      warnings.push(`${label(animal)}: impossible weight left at 0.`);
+      animal.weightGrams = 0;
+    }
+    if (!Number.isFinite(animal.legsCount) || animal.legsCount < 0 || animal.legsCount > 999) {
+      animal.legsCount = 0;
+    }
+  }
+  return warnings;
 }

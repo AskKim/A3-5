@@ -54,6 +54,7 @@ import {
   BackupSyncStatus,
   clearAllSyncStateInIdb,
   getOrCreateLocalDeviceId,
+  appendSyncConflictsToIdb,
   saveSyncConflictInIdb,
 } from '../storage/localSyncChannels';
 import {
@@ -332,7 +333,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     nextEntityRev,
     clearMaxRevIndex,
     syncOperationsHydratedRef,
-  } = useSyncOutbox({ syncOperationsRef, setSyncOperations });
+  } = useSyncOutbox({ syncOperationsRef, setSyncOperations, deviceId });
 
   const enqueueStoreMutation = useCallback(<T,>(task: () => Promise<T>): Promise<T> => {
     const runQueuedWrite = async () =>
@@ -1179,6 +1180,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     replaceSyncOperations: replaceSyncOperationsWithRetention,
     rebuildMaxRevIndex,
     saveConflict: saveSyncConflictInIdb,
+    saveConflicts: appendSyncConflictsToIdb,
   });
 
   const { dismissSyncConflict } = useSyncConflictDismissal({

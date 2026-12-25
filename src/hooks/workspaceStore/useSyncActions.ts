@@ -32,6 +32,8 @@ import {
 import {
   appendSyncConflictsToIdb,
   buildDeltaFilePayload,
+  recordExportedSyncOperations,
+  safeDeltaDeviceSegment,
   configureBackupSyncFolder,
   disconnectBackupSyncFolder,
   reauthorizeBackupSyncFolder,
@@ -96,7 +98,7 @@ export interface SyncActionsDeps extends SliceCorePorts {
   ) => Promise<boolean>;
   clearLocalSyncAndBackupReminderState: () => Promise<void>;
   loadSyncOperationsFromIdbAndIndex: () => Promise<SyncOperation[]>;
-  replaceSyncOperationsWithRetention: (operations: SyncOperation[]) => Promise<void>;
+  replaceSyncOperationsWithRetention: (operations: SyncOperation[]) => Promise<SyncOperation[] | void>;
   rebuildMaxRevIndex: (operations: SyncOperation[]) => void;
   refreshStorageStatus: () => Promise<unknown>;
   refreshVaultAndColdStore: () => Promise<void>;
@@ -192,16 +194,21 @@ export function useSyncActions(deps: SyncActionsDeps) {
             incomingOps,
             deviceId
           );
-          if (result.appliedOpCount === 0) {
+          if (
+            result.appliedOpCount === 0 &&
+            result.newConflicts.length === 0 &&
+            result.mergedOperations.length <= baseOps.length
+          ) {
             notify('Delta sync checked — no new remote operations needed applying.');
             return;
           }
           await requireAdapter(adapterRef).replaceSnapshot(result.nextSnapshot);
-          await replaceSyncOperationsWithRetention(result.mergedOperations);
-          rebuildMaxRevIndex(result.mergedOperations);
+          const retainedRaw = await replaceSyncOperationsWithRetention(result.mergedOperations);
+          const retainedOps = Array.isArray(retainedRaw) ? retainedRaw : result.mergedOperations;
+          rebuildMaxRevIndex(retainedOps);
           if (syncOperationsHydratedRef.current) {
-            syncOperationsRef.current = result.mergedOperations;
-            setSyncOperations(result.mergedOperations);
+            syncOperationsRef.current = retainedOps;
+            setSyncOperations(retainedOps);
           }
           if (result.newConflicts.length > 0) {
             await appendSyncConflictsToIdb(result.newConflicts);
@@ -248,15 +255,16 @@ export function useSyncActions(deps: SyncActionsDeps) {
             incomingOps,
             deviceId
           );
-          if (result.appliedOpCount > 0 || result.newConflicts.length > 0) {
+          if (result.appliedOpCount > 0 || result.newConflicts.length > 0 || result.mergedOperations.length > baseOps.length) {
             if (result.appliedOpCount > 0) {
               await requireAdapter(adapterRef).replaceSnapshot(result.nextSnapshot);
             }
-            await replaceSyncOperationsWithRetention(result.mergedOperations);
-            rebuildMaxRevIndex(result.mergedOperations);
+            const retainedRaw = await replaceSyncOperationsWithRetention(result.mergedOperations);
+            const retainedOps = Array.isArray(retainedRaw) ? retainedRaw : result.mergedOperations;
+            rebuildMaxRevIndex(retainedOps);
             if (syncOperationsHydratedRef.current) {
-              syncOperationsRef.current = result.mergedOperations;
-              setSyncOperations(result.mergedOperations);
+              syncOperationsRef.current = retainedOps;
+              setSyncOperations(retainedOps);
             }
             if (result.newConflicts.length > 0) {
               await appendSyncConflictsToIdb(result.newConflicts);
@@ -286,10 +294,13 @@ export function useSyncActions(deps: SyncActionsDeps) {
     },
     deltaSyncDeps
   );
-  const buildLocalDeltaJsonPayload = useCallback(() => {
+  const buildLocalDeltaJsonPayload = useCallback((): { filename: string; content: string; markExported?: () => void } => {
+    const payload = buildDeltaFilePayload(deviceId, syncOperations);
     return {
-      filename: `delta_${deviceId}.json`,
-      content: JSON.stringify(buildDeltaFilePayload(deviceId, syncOperations), null, 2),
+      filename: `delta_${safeDeltaDeviceSegment(deviceId)}.json`,
+      content: JSON.stringify(payload, null, 2),
+      // Call only after the share/download actually succeeds (Helium 6.7).
+      markExported: () => recordExportedSyncOperations(payload.operations),
     };
   }, [deviceId, syncOperations]);
   const executeCloudAppFolderSync = useCallback(

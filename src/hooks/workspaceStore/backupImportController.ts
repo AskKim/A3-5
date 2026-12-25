@@ -77,7 +77,9 @@ interface ImportedSnapshotResult {
  * Installs `incoming` into the live workspace.
  *
  * `replace` is destructive: it takes a safety snapshot first, resets sync bookkeeping and the
- * wiped-recovery context. `merge` folds the file into the current snapshot and leaves both alone.
+ * wiped-recovery context. `merge` folds the file into the current snapshot and leaves both
+ * alone, but still takes the safety snapshot first: a merge can overwrite local rows, so a
+ * failed safety copy stops it before anything moves, exactly as on the replace door.
  * Returns `null` when the store has no snapshot loaded yet.
  */
 export async function installImportedSnapshot(
@@ -171,6 +173,9 @@ export async function installImportedSnapshot(
     }
   }
 
+  if (hasWorkspaceDataToProtect(currentSnapshot)) {
+    await ports.saveSafetyRollingBackup(currentSnapshot, params.safetyNote);
+  }
   const { mergeWorkspaceSnapshots } = await loadSyncAndExports();
   const { kept: identifiableAnimals, skipped } = partitionIdentifiableImportedAnimals(
     restoredIncoming.animals

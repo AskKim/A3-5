@@ -172,10 +172,19 @@ export function decodeP2pSignalToken(rawToken: string): P2pSignalEnvelope {
  * the description carries no usable SHA-256 fingerprint.
  */
 export function extractSdpDtlsFingerprint(sdp: string): string | null {
-  const match = /^a=fingerprint:sha-256\s+([0-9a-f:]{32,})$/im.exec(sdp);
-  if (!match) return null;
-  const hex = match[1].replace(/:/g, '').toLowerCase();
-  return /^[0-9a-f]{64}$/.test(hex) ? hex : null;
+  // Every fingerprint line must agree: a second distinct value (or a non-sha-256
+  // line WebRTC might negotiate instead) makes the SAS check meaningless.
+  const lines = [...sdp.matchAll(/^a=fingerprint:(\S+)\s+(\S+)\s*$/gim)];
+  if (lines.length === 0) return null;
+  let hex: string | null = null;
+  for (const line of lines) {
+    if (line[1].toLowerCase() !== 'sha-256') return null;
+    const candidate = line[2].replace(/:/g, '').toLowerCase();
+    if (!/^[0-9a-f]{64}$/.test(candidate)) return null;
+    if (hex !== null && hex !== candidate) return null;
+    hex = candidate;
+  }
+  return hex;
 }
 
 /**

@@ -487,8 +487,8 @@ export function buildColdStoreBundle(
 
 /**
  * Validates one `cold-store-bundle.json` root: the forward-schema refusal comes first, then the checksum
- * every bundle this build writes carries. A bundle that claims the current schema without a checksum
- * was edited or rebuilt by something else, so it is refused rather than accepted as "nothing to
+ * every bundle this build writes carries. A bundle without a checksum
+ * was edited, rebuilt by something else, or relabelled to an older stamp, so it is refused rather than accepted as "nothing to
  * verify" — the silent path that used to let an unverifiable archive restore clean.
  */
 function validateArchiveBundleRoot(parsed: Record<string, unknown>): {
@@ -500,9 +500,9 @@ function validateArchiveBundleRoot(parsed: Record<string, unknown>): {
 
   const declaredChecksum =
     typeof parsed.checksumSha256 === 'string' ? parsed.checksumSha256.trim().toLowerCase() : '';
-  const declaresCurrentSchema =
-    declaredSchemaVersion !== null && declaredSchemaVersion >= CURRENT_BACKUP_SCHEMA_VERSION;
-  if (!declaredChecksum && declaresCurrentSchema) {
+  // No checksum, no restore — whatever schema stamp the bundle claims. Relabelling a tampered
+  // bundle to v3-v5, or stripping its stamp, must not dodge verification.
+  if (!declaredChecksum) {
     throw new Error(
       'Cold-store bundle is missing its SHA-256 checksum, so it cannot be verified. It was not restored — re-export it from the app instead.'
     );
