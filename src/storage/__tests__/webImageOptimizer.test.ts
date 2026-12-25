@@ -5,7 +5,7 @@
  *
  * Browser image optimizer suite. Every browser seam is mocked at the module boundary — the blob
  * decoder, the input sanitizers, the device tier probe and the crash logger — so each arm of
- * `webImageOptimizer` (size/SVG guards, pixel ceiling, never-inflate passthrough, low-memory
+ * `webImageOptimizer` (size/SVG guards, pixel ceiling, canvas re-encode, low-memory
  * fallback to Compact, the staged batch loop and the re-encode path) runs without a real canvas.
  */
 
@@ -275,16 +275,15 @@ describe('optimizeImageBlob encoding', () => {
     expect(result.savingsPercent).toBeGreaterThan(90);
   });
 
-  it('keeps a smaller already-web-safe original instead of inflating it', async () => {
+  it('re-encodes an already-compact JPEG through the canvas so camera metadata is dropped', async () => {
     decodedAs(800, 600);
     const original = new Blob([new Uint8Array(50)], { type: 'image/jpeg' });
     const result = await optimizeImageBlob(original, 'already.jpg');
     expect(result.width).toBe(800);
     expect(result.height).toBe(600);
-    expect(result.mimeType).toBe('image/jpeg');
-    expect(result.dataUrl.startsWith('data:image/jpeg;base64,')).toBe(true);
-    expect(result.storedBytes).toBe(50);
-    expect(result.savingsPercent).toBe(0);
+    expect(result.mimeType).toBe('image/webp');
+    expect(result.dataUrl).toBe(WEBP_FULL);
+    expect(result.storedBytes).toBeGreaterThan(0);
   });
 
   it('falls back to the JPEG path when the browser cannot encode webp', async () => {
@@ -319,11 +318,25 @@ describe('optimizeImageBlob encoding', () => {
     ).rejects.toThrow('canvas encode failed');
   });
 
-  it('reads the passthrough bytes through FileReader when the browser supports it', async () => {
+  it('reads OffscreenCanvas encode bytes through FileReader when the browser supports it', async () => {
     mocks.fileReader.mockReturnValue(true);
-    decodedAs(800, 600);
-    const result = await optimizeImageBlob(new Blob([new Uint8Array(50)], { type: 'image/jpeg' }), 'already.jpg');
-    expect(result.dataUrl.startsWith('data:image/jpeg;base64,')).toBe(true);
+    class FakeOffscreen {
+      width: number;
+      height: number;
+      constructor(width: number, height: number) {
+        this.width = width;
+        this.height = height;
+      }
+      getContext = () => ({ drawImage: vi.fn(), fillRect: vi.fn(), fillStyle: '' });
+      convertToBlob = ({ type }: { type: string }) =>
+        Promise.resolve(new Blob([new Uint8Array(8)], { type }));
+    }
+    vi.stubGlobal('OffscreenCanvas', FakeOffscreen);
+    vi.stubGlobal('document', undefined);
+    decodedAs(2000, 1500);
+    const result = await optimizeImageBlob(new Blob([new Uint8Array(900_000)], { type: 'image/png' }), 'worker.png');
+    expect(result.mimeType).toBe('image/webp');
+    expect(result.dataUrl.startsWith('data:image/webp;base64,')).toBe(true);
   });
 
   it('encodes through OffscreenCanvas when there is no document, preferring webp', async () => {
