@@ -35,7 +35,7 @@ import {
   SkipForward,
   Sparkles,
 } from 'lucide-react';
-import { useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { BackControl } from './BackControl';
 import { isAppRouteEnabled } from '@app/ModuleHider';
 import {
@@ -152,7 +152,6 @@ export function BenchScreen({
   const [sectionFilter, setSectionFilter] = useState<string>(BENCH_SECTION_ALL);
   const [statusFilter, setStatusFilter] = useState<BenchStatusFilter>('housing');
   const [searchQuery, setSearchQuery] = useState<string>('');
-  const deferredSearchQuery = useDeferredValue(searchQuery);
   // The species' own breed cut, the same saved choice the Herd Registry uses. View only: it
   // narrows the walkthrough queue and never touches an animal record or the herd boundary.
   const herdViewMode = resolveSpeciesHerdView(settings, speciesProfile.name);
@@ -234,7 +233,7 @@ export function BenchScreen({
           speciesName: speciesProfile.name,
           sectionFilter,
           statusFilter,
-          searchQuery: deferredSearchQuery,
+          searchQuery,
           ignoreCages: !cagesEnabled,
         },
       }),
@@ -245,7 +244,7 @@ export function BenchScreen({
       speciesProfile.name,
       sectionFilter,
       statusFilter,
-      deferredSearchQuery,
+      searchQuery,
       cagesEnabled,
     ]
   );
