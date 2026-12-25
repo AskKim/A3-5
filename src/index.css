@@ -838,6 +838,15 @@ body:has([data-g]) [aria-label='Settings'] {
   }
 }
 
+/* Species hub task rows at 200% zoom (195 px page): shrink the row text so long task titles take
+   fewer lines and the Tasks card is shorter. */
+@media (max-width: 24rem) {
+  .hub-task-row * {
+    font-size: 10px;
+    line-height: 1.3;
+  }
+}
+
 /* Pedigree stacked tree at high zoom (browser zoom shrinks a 390 px phone to 195 px and 98 px).
    One readable column per generation; ancestor names and IDs wrap instead of being clipped, and
    every card button keeps a 44 x 44 px target. The 390 px 100% tree keeps its two-column grid.
