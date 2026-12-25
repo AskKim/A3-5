@@ -236,7 +236,7 @@ describe('GettingStartedScreen residuals', () => {
   }
 
   function renderScreen(overrides: { deviceCapability?: DeviceCapabilityController } = {}) {
-    const onComplete = vi.fn(async () => undefined);
+    const onComplete = vi.fn(async () => 'saved' as const);
     render(
       <GettingStartedScreen
         snapshot={twoSpecies}
