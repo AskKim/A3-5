@@ -54,7 +54,9 @@ import type { ShowEvent, WorkspaceSnapshot } from '../domain/models';
 import { ModuleOwned } from './ModuleOwned';
 import { AdminQuickAddPanel } from './AdminQuickAddPanel';
 import {
+  deceasedBeforeBirthDateMessage,
   duplicateTattooMessage,
+  futureBirthDateMessage,
   parentBirthOrderMessage,
   grandChampionEntryMessage,
   missingIdentityMessage,
@@ -519,10 +521,18 @@ export function AnimalEditorModal({
       nameInputRef.current?.focus();
       return;
     }
-    if (birthDateError) {
-      setSubmitGuardError(null);
+    const futureBirthError = futureBirthDateMessage(birthDateIso, todayDateIso());
+    if (futureBirthError || birthDateError) {
+      setSubmitGuardError(futureBirthError);
       birthMonthInputRef.current?.focus();
-      birthMonthInputRef.current?.scrollIntoView?.({ block: 'center', inline: 'nearest' });
+      return;
+    }
+    const deceasedBeforeBirthError =
+      status === 'Deceased'
+        ? deceasedBeforeBirthDateMessage(birthDateIso, deceasedDateIso)
+        : null;
+    if (deceasedBeforeBirthError) {
+      setSubmitGuardError(deceasedBeforeBirthError);
       return;
     }
     if (weightError) {
