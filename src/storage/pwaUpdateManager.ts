@@ -137,7 +137,6 @@ let autoApplyNowTimer: ReturnType<typeof setTimeout> | null = null;
 let autoApplyRetryTimer: ReturnType<typeof setTimeout> | null = null;
 let applyTimeoutTimer: ReturnType<typeof setTimeout> | null = null;
 let teardownIdleWatchers: (() => void) | null = null;
-let autoUpdateReloadPending = false;
 let deferredReloadFn: (() => void) | null = null;
 let offlineHelperMarkerTimer: ReturnType<typeof setTimeout> | null = null;
 let networkRecoveryTimer: ReturnType<typeof setTimeout> | null = null;
@@ -260,7 +259,6 @@ export function resetPwaUpdateManagerForTests(): void {
   controllerChangeAttached = false;
   refreshing = false;
   initialized = false;
-  autoUpdateReloadPending = false;
   deferredReloadFn = null;
   resetDatabaseWriteStateForTests();
   listeners.clear();
@@ -396,7 +394,10 @@ export function attachControllerChangeReloadGuard(
       return;
     }
     if (refreshing) return;
-    if (autoUpdateReloadPending && !isAutoUpdateIdle()) {
+    // A new worker can take over from another tab or the automatic path, so this tab's own
+    // apply flag may be false. Defer the reload in every tab while a write, dialog or editor is
+    // open; otherwise an old tab reloads mid-edit and drops the keeper's unsaved typing.
+    if (!isAutoUpdateIdle()) {
       deferredReloadFn = reloadFn;
       scheduleAutoApplyRetry();
       return;
@@ -895,7 +896,6 @@ export async function applyPwaUpdateNow(options?: ApplyPwaUpdateOptions): Promis
   applyTimeoutTimer = setTimeout(() => {
     timedOut = true;
     applyTimeoutTimer = null;
-    autoUpdateReloadPending = false;
     setState({ applying: false, applyError: APPLY_UPDATE_FAILED_MESSAGE });
   }, APPLY_UPDATE_TIMEOUT_MS);
   setState({ applying: true, applyError: null });
@@ -903,7 +903,6 @@ export async function applyPwaUpdateNow(options?: ApplyPwaUpdateOptions): Promis
   const stop = (patch: Partial<PwaUpdateState> = {}): false => {
     if (!timedOut) {
       clearApplyTimeout();
-      autoUpdateReloadPending = false;
       setState({ applying: false, ...patch });
     }
     return false;
@@ -939,12 +938,10 @@ export async function applyPwaUpdateNow(options?: ApplyPwaUpdateOptions): Promis
     // IMP-618 / UPDATE-PRECACHE-EMPTY-1: a waiting worker already installed its precache for the
     // new build. Purging here deleted that fresh copy, leaving the reload online-only. Keep it.
     if (waiting) {
-      autoUpdateReloadPending = requireIdle;
       waiting.postMessage({ type: 'SKIP_WAITING' });
       return finishSwap();
     }
     if (triggerSwUpdate) {
-      autoUpdateReloadPending = requireIdle;
       await triggerSwUpdate(true);
       return finishSwap();
     }
@@ -960,7 +957,6 @@ export async function applyPwaUpdateNow(options?: ApplyPwaUpdateOptions): Promis
         return stop({ applyError: APPLY_UPDATE_OFFLINE_MESSAGE });
       }
       if (timedOut) return false;
-      autoUpdateReloadPending = false;
       clearApplyTimeout();
       const reloaded = await reloadOntoFreshShell(options);
       setState({
