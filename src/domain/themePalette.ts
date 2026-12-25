@@ -333,7 +333,8 @@ export function resolveThemeCssVariables(
     vars['--workspace-muted'] = mixHexColor(ink, surface, 0.3);
     vars['--workspace-subtle'] = mixHexColor(canvas, ink, 0.07);
     vars['--workspace-border'] = mixHexColor(canvas, ink, 0.18);
-    vars['--workspace-control-border'] = vars['--workspace-border'];
+    // Light control boundary clears 3:1 on canvas, surface, subtle and sage-tint; border stays soft.
+    vars['--workspace-control-border'] = mixHexColor(canvas, ink, 0.55);
     vars['--workspace-terracotta'] = terracottaText;
     vars['--workspace-sage-tint'] = mixHexColor(surface, primary, 0.16);
     vars['--workspace-terracotta-tint'] = mixHexColor(surface, accentFill, 0.16);
