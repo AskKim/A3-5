@@ -401,6 +401,38 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
       
       
       {
+        id: 'decision-legacy-checksumless-backups',
+        title: 'Choose the remedy for genuinely old checksum-less vault backups',
+        summary:
+          'A vault envelope or cold-store bundle with no SHA-256 checksum is now refused whatever schema stamp it claims, because relabelling a tampered file to v3-v5 used to skip verification entirely. That also refuses a genuinely old backup written before checksums, if any keeper still holds one.',
+        action:
+          'Choose the legacy remedy: an explicit keeper-confirmed import door for checksum-less old files (with a safety copy first and a plain warning), a one-time re-seal tool, or keep refusing and tell keepers to re-export from the old app.',
+        doneWhen:
+          'A keeper holding a genuine checksum-less old backup has a named, tested way back in, or a recorded decision that there is none.',
+        tier: 'soft',
+        note: 'Raised by the 2026-12-24 fix program batch 1 (Helium 4.1 checksum downgrade).',
+        evidence: [
+          { path: 'src/domain/backupVault.ts', contains: 'missing its SHA-256 checksum' },
+          { path: 'src/domain/backupVaultMerge.ts', contains: 'missing its SHA-256 checksum' },
+        ],
+      },
+      {
+        id: 'decision-row-cap-25000',
+        title: 'Choose what happens past 25,000 rows in one collection',
+        summary:
+          'One collection over 25,000 rows (animals, care logs, photos) now refuses read-only with the collection, its count, and the split-or-trim remedy named, and nothing is changed. A real herd that grows past the cap still cannot open here until the cap itself moves.',
+        action:
+          'Choose the long-term answer: raise the cap after phone memory proof, paginate collection reads so no cap is needed, or build a split-herd export tool and keep the cap.',
+        doneWhen:
+          'A herd past 25,000 rows in one collection opens, or has a tested split path that loses no records.',
+        tier: 'soft',
+        note: 'Raised by the 2026-12-24 fix program batch 1 (25k row cap).',
+        evidence: [
+          { path: 'src/storage/sqliteSnapshotReaders.ts', contains: 'MAX_SNAPSHOT_TABLE_ROWS' },
+          { path: 'src/domain/workspaceBackupParsing.ts', contains: '25,000-entry limit' },
+        ],
+      },
+      {
         id: 'decision-herd-search-copy',
         title: 'Settle the Herd search hint, field list and no-match sentence',
         summary:

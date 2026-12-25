@@ -200,10 +200,12 @@ export function parseWorkspaceBackupHeader(jsonText: string): ParsedWorkspaceBac
     );
   }
 
-  if (Object.values(raw).some((v) => ((v as { length?: number } | null)?.length ?? 0) > 25_000)) {
-    throw new Error(
-      'File "backup.json" is too large: over 25,000 entries. Check it.'
-    );
+  for (const [collection, value] of Object.entries(raw)) {
+    if (Array.isArray(value) && value.length > 25_000) {
+      throw new Error(
+        `File "backup.json" holds ${value.length.toLocaleString('en-US')} ${collection} entries, over the 25,000-entry limit per collection, so it was not imported and nothing was changed. Split the herd or remove old ${collection} records in the app that made the file, then export it again.`
+      );
+    }
   }
   return { raw, declaredSchemaVersion };
 }
