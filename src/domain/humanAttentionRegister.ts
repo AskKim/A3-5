@@ -2444,6 +2444,42 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
           { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| E5 |' },
         ],
       },
+      {
+        id: 'hold-release-yml-npm-ci-fallback',
+        title: 'Decide whether the release workflow keeps its npm fallback',
+        summary:
+          'The release workflow runs `npm ci || npm install --legacy-peer-deps`, so a lockfile failure can fall back to a peer-dependency-forcing install. The preflight security check flags this fallback as a medium finding; removing it changes a workflow, so it needs your yes.',
+        action:
+          'Answer yes to drop the fallback so a failed `npm ci` fails the release job, or keep the fallback.',
+        doneWhen:
+          '`.github/workflows/release.yml` installs with `npm ci` alone, or you have accepted the fallback.',
+        tier: 'soft',
+        note: 'PREFLIGHT-WARTS-2026-12-25 R8; Bo held the workflow edit on 2026-12-25.',
+        evidence: [
+          {
+            path: '.github/workflows/release.yml',
+            contains: 'npm ci || npm install --legacy-peer-deps',
+          },
+        ],
+      },
+      {
+        id: 'hold-native-backup-vault-plaintext',
+        title: 'Decide the Android backup vault plaintext risk',
+        summary:
+          '`NativeBackupVault.kt` mirrors backup files into the app-private sandbox as plaintext files, so a rooted or compromised device can read them.',
+        action:
+          'Choose whether the Android vault encrypts its copies at rest, or record the accepted risk and the in-app warning in `docs/THREAT_MODEL.md` §10.',
+        doneWhen:
+          'The vault encrypts its copies at rest, or the accepted risk is written down and the warning is shown.',
+        tier: 'soft',
+        note: 'PREFLIGHT-WARTS-2026-12-25 R8; owner row per Bo’s 2026-12-25 decisions.',
+        evidence: [
+          {
+            path: 'android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/NativeBackupVault.kt',
+            contains: 'SECURITY NOTE: snapshots are stored as plaintext files',
+          },
+        ],
+      },
 ]);
 
 const REGISTER_SECTION_DEFS: readonly {
@@ -2588,6 +2624,7 @@ const REGISTER_SECTION_DEFS: readonly {
       'decision-personal-branch',
       'decision-backup-branches-and-screenshot-rule',
       'decision-pedigree-branch-listing-workflow',
+      'hold-release-yml-npm-ci-fallback',
     ],
   },
   {
@@ -2631,6 +2668,7 @@ const REGISTER_SECTION_DEFS: readonly {
       'device-webkit-select-keyboard-recheck',
       'device-share-sheet',
       'device-calendar-final-check',
+      'hold-native-backup-vault-plaintext',
     ],
   },
   {

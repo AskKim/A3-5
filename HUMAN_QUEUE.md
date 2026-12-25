@@ -643,6 +643,17 @@ Choices about repo gates, branches, prompts and old folders and branches that wa
 - **evidence:**
   - `docs/agent/team/wire/bo.md` :: Moved two owner calls from Bo's task list into the human queue
 
+### Decide whether the release workflow keeps its npm fallback
+
+- **id:** `hold-release-yml-npm-ci-fallback`
+- **tier:** `soft`
+- **summary:** The release workflow runs `npm ci || npm install --legacy-peer-deps`, so a lockfile failure can fall back to a peer-dependency-forcing install. The preflight security check flags this fallback as a medium finding; removing it changes a workflow, so it needs your yes.
+- **action:** Answer yes to drop the fallback so a failed `npm ci` fails the release job, or keep the fallback.
+- **done when:** `.github/workflows/release.yml` installs with `npm ci` alone, or you have accepted the fallback.
+- **note:** PREFLIGHT-WARTS-2026-12-25 R8; Bo held the workflow edit on 2026-12-25.
+- **evidence:**
+  - `.github/workflows/release.yml` :: npm ci || npm install --legacy-peer-deps
+
 ## Accounts and secrets
 
 <!-- human-queue-section: accounts -->
@@ -876,6 +887,17 @@ These cannot be proven in a preview: they need an installed build, a real phone,
 - **evidence:**
   - `docs/app/admin/calendar-import-bred-due-2026-12-17.md` :: My calendar titles have no species code
   - `docs/app/admin/CALENDAR_BRED_DUE_2026-12-17.md` :: a Kim-side import of the full `.ics` is the final check
+
+### Decide the Android backup vault plaintext risk
+
+- **id:** `hold-native-backup-vault-plaintext`
+- **tier:** `soft`
+- **summary:** `NativeBackupVault.kt` mirrors backup files into the app-private sandbox as plaintext files, so a rooted or compromised device can read them.
+- **action:** Choose whether the Android vault encrypts its copies at rest, or record the accepted risk and the in-app warning in `docs/THREAT_MODEL.md` §10.
+- **done when:** The vault encrypts its copies at rest, or the accepted risk is written down and the warning is shown.
+- **note:** PREFLIGHT-WARTS-2026-12-25 R8; owner row per Bo’s 2026-12-25 decisions.
+- **evidence:**
+  - `android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/NativeBackupVault.kt` :: SECURITY NOTE: snapshots are stored as plaintext files
 
 ## Navigation, home and Settings doors
 
