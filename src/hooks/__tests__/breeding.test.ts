@@ -1235,7 +1235,8 @@ describe('useBreeding — saveImportedBreedings', () => {
 describe('kindling CSV import', () => {
   const HEADER =
     'Species,Sire,Dam,Bred_Date,Due_Date,Kindled_Date,Status,Live_Born,Stillborn,Fostered,Weaned,Notes';
-  const stamp = { nowIso: '2026-12-12T00:00:00.000Z', newId: () => `rec-${Math.random().toString(36).slice(2)}` };
+  let nextId = 0;
+  const stamp = { nowIso: '2026-12-12T00:00:00.000Z', newId: () => `rec-${(nextId += 1)}` };
 
   it('imports a two-row file once, and says the same rows are already here the second time', async () => {
     const deps = makeDeps();

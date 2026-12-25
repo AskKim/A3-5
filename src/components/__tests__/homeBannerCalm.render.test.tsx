@@ -93,7 +93,7 @@ type HomeProps = ComponentProps<typeof HomeSpeciesScreen>;
 
 function renderHome(overrides: Partial<HomeProps> = {}) {
   const snapshot = laterLoadSnapshot();
-  const rawBackup = evaluateBackupStatus(snapshot, null, Date.now(), 0);
+  const rawBackup = evaluateBackupStatus(snapshot, null, Date.parse('2026-12-01T12:00:00.000Z'), 0);
   const handlers = {
     onOpenSpecies: vi.fn(),
     onMoveSpeciesCard: vi.fn(),

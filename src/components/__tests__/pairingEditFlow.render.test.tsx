@@ -49,9 +49,7 @@ afterEach(async () => {
   // settle while the jsdom environment is still alive; a late setState after teardown throws
   // `ReferenceError: window is not defined` and fails the file even when every test passed.
   for (let tick = 0; tick < 4; tick += 1) {
-    await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 0));
-    });
+    await act(async () => {});
   }
   cleanup();
   setOpfsRootResolverForTest(null);
