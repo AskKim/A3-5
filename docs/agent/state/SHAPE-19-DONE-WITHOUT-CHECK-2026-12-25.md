@@ -120,13 +120,13 @@ Proof type: **walk** = state page walk with screen and words; **test** = named t
 ### The three rows most likely to hurt a keeper
 
 1. **`STORAGE-FULL-FIRST-RUN-STALL-1`** (#32) — marked fixed with a component test, but its own browser walk on the landed build fails items 3a, 3c and 4. A keeper with full storage taps `Finish setup` and gets no new alert; `Open Recovery & Backups` changes the URL but stays on Getting Started step 3. Next job: new work order for the `App.tsx` outcome wire and the first-run route hold, then repeat the walk.
-2. **`SHAPE7-ACCEPT-DEFAULT-1`** (#25) — the record says fixed after in `SHAPE7-FIRST-RUN-DEFECTS-1`; only commit `196c84ca2` and updated tests exist, with no walk after. If the header shortcut is still present after the keeper chooses `Add your first animal`, one tap loads the 327-record sample herd. Next job: a 390 and 1280 walk of step 3 plus a named red-first test.
-3. **A11Y `F3` Add Task blank submit** (#41) — marked fixed in merge `c5296ad0b` by source read only, with no named test or walk. A screen-reader keeper who submits a blank task title may get no announced error. Next job: a rendered test that asserts `aria-invalid` and the `Task title is required.` alert.
+2. **A11Y `F3` Add Task blank submit** (#41) — marked fixed in merge `c5296ad0b` by source read only, with no named test or walk. A screen-reader keeper who submits a blank task title may get no announced error. Next job: a rendered test that asserts `aria-invalid` and the `Task title is required.` alert.
+3. **`TAB-CLOSE-SAVE-A-BACKUP-NO-NOTICE-1`** (#36) — its fix has a named test but no browser re-walk on a landed build. If it fails, a keeper who closes the tab while `Save a backup` holds its close gets no notice that the backup did not finish, so they may trust a backup that does not exist. Next job: browser re-walk of the `Save a backup` tab close on a landed build.
 
 ### Next jobs named by this sweep (not done here)
 
 - `STORAGE-FULL-FIRST-RUN-STALL-1`: new work order for the `App.tsx` outcome wrapper and `workspaceRoutes.ts` first-run hold; the existing work order is not enough.
-- `SHAPE7-FIRST-RUN-DEFECTS-1`: add a 390 and 1280 walk (or a rendered test pinned to the full screen) for `SHAPE7-ACCEPT-DEFAULT-1` and `SHAPE7-BREED-TOAST-1`.
+- `SHAPE7-FIRST-RUN-DEFECTS-1`: add a named red-first test for `SHAPE7-ACCEPT-DEFAULT-1`, and a 1280 look at step 3 for that row (its walk was at 390 only). Both post-fix walks are now done: row 25 at 390 and row 26 at 390 and 1280.
 - A11Y `F2`, `F3`, `F4`: add rendered tests for the footer landmark, the Add Task error alert and the four hidden input names.
 - `K3-POLISH-1`: add after-fix measurements of the review choice targets and the calendar summary sentence.
 - `TAB-CLOSE-SAVE-A-BACKUP-NO-NOTICE-1` and `-0B-LEFTOVER-1`: browser re-walk of the `Save a backup` tab close on a landed build.
