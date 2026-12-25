@@ -11,7 +11,7 @@ What ships in V3: `AskKim/buffy` `V3_SHIPPABLE_SURFACE.md`.
 
 What still needs a person before V3: [FRIEND_READY_FLOOR.md](https://github.com/AskKim/buffy/blob/main/agent/FRIEND_READY_FLOOR.md).
 
-What only you can decide: [the owner queue](../src/domain/humanAttentionRegister.ts).
+What only you can decide: [the human queue](../HUMAN_QUEUE.md).
 
 The rules every assistant follows: [the rules pages](./agent/rules/).
 
@@ -200,8 +200,10 @@ assistant embeds. Edit the page, never the primer.
 
 - [`THREAT_MODEL.md`](./THREAT_MODEL.md) — the durable asset, adversary, trust-boundary and
   hardening baseline; the sweep's `hardening-check` re-verifies it.
-- The owner queue lives in code: [`src/domain/humanAttentionRegister.ts`](../src/domain/humanAttentionRegister.ts),
-  with an explicit `hard`/`soft` tier and its sign-offs on each row.
+- The owner queue lives in one markdown file: [`HUMAN_QUEUE.md`](../HUMAN_QUEUE.md), with an
+  explicit `hard`/`soft` tier on each row. `src/domain/humanAttentionRegister.ts` mirrors it for
+  the Admin page, `npm run owner:queue` and the daily digest, and `npm run verify:human-register`
+  fails when the markdown and the code list disagree.
 
 ### Decisions (ADRs)
 
