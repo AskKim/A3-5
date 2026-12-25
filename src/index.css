@@ -1383,6 +1383,11 @@ body:has([data-g]) [aria-label='Settings'] {
     overflow-wrap: break-word;
   }
 
+  .aad-p .aad-t {
+    flex: 1 1 100% !important;
+  }
+
+  .aad-p .aad-t h2,
   .hd h2,
   .photo-dropzone .text-xs {
     font-size: 10px;
