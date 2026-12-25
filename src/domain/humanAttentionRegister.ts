@@ -1278,7 +1278,7 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
             contains: 'resets to Open and scroll returns to top',
           },
           {
-            path: 'src/components/SpeciesDashboardScreen.tsx',
+            path: 'src/components/speciesDashboard/useSpeciesDashboardFormState.ts',
             contains: "useState<'open' | 'completed'>('open')",
           },
         ],
