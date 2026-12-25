@@ -1667,6 +1667,11 @@ body:has([data-g]) [aria-label='Settings'] {
     padding-left: 2rem;
     padding-right: 0;
   }
+
+  #herd-status-select {
+    min-width: 108px;
+    max-width: 100%;
+  }
 }
 
 /* Import/Export hub at 390 px and 200% zoom (195 px page): trim inner card padding and shrink
