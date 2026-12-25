@@ -392,18 +392,7 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `breeding/LitterOutcomeModal.tsx` | The litter and birth outcome dialog: counts, ultrasound, milestones, offspring drafts, the tattoo-conflict override and chore shifting. |
 | `breeding/KindlingCsvImportCard.tsx` | The kindling import door: a file picker over the kindling CSV reader that says on screen how many rows came in, how many were already here, and each refused row with its line and reason. |
 | `breeding/BreedingTickSheetPrintButton.tsx` | The Tasks screen's Breeding Tick Sheet button and its 35 / 60 day choice, which opens the print preview of the breedings made in that window. |
-| `breeding/useBreedingBindings.tsx` | Every hook, handler, lock and gate behind the breeding screen, composed from the job modules below and returned as typed bindings the panels take a slice of. |
-| `breeding/breedingBindingTypes.ts` | Prop and draft types shared by the breeding bindings modules. |
-| `breeding/litterOutcomeHelpers.ts` | Pure helpers for the litter outcome dialog: the inheritance sentence and the kit draft-row builder. |
-| `breeding/useBreedingLedgerState.ts` | The breeding ledger's filters, virtual window, certificate preview and delete confirm state. |
-| `breeding/useBreedingPairingForm.ts` | The pairing logger's parent pickers and form state. |
-| `breeding/useBreedingPairingEdit.ts` | Loading a saved pairing into the logger, cancelling an edit, and the deep-link edit effect. |
-| `breeding/useBreedingPairingSubmit.ts` | The pairing logger's submit lock and submit handler. |
-| `breeding/useBreedingPreview.ts` | The pairing preview, COI, genetics, provenance and scheduled chores shown while a pairing is picked. |
-| `breeding/useLitterOutcomeForm.ts` | The litter outcome dialog's fields, kit draft rows, open handler and draft-count sync. |
-| `breeding/useLitterOutcomeDerived.ts` | The litter outcome's inheritance sentence, tattoo clash check and stale-chore count. |
-| `breeding/useLitterOutcomeSave.ts` | The litter outcome save handler with its validation, payload and error text. |
-| `breeding/useWeanedKitsAction.ts` | The add-weaned-kits-to-herd action and its busy and result state. |
+| `breeding/useBreedingBindings.tsx` | Every hook, handler, lock and gate behind the breeding screen, returned as typed bindings the panels take a slice of. |
 | `external-importer/ExternalImporterHeader.tsx` | The importer header: title, platform badge and summary line. |
 | `external-importer/PlatformSpeciesSelector.tsx` | Source-platform picker plus the instant-open default-species combobox, its listbox and its hint line. |
 | `external-importer/ArchiveStagingSection.tsx` | The multi-ZIP/CSV/JSON staging controls, the staged-file tray, the starter template download and the parse notices. |
