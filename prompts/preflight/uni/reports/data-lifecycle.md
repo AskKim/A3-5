@@ -1,10 +1,10 @@
 <!-- SPDX-FileCopyrightText: 2024-2026 AskKim -->
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
-# Data Lifecycle | 2026-12-24T20:31:24Z | Buffy (Freebuff) | preflight-alpha4-sweep-2026-12-24@6344e6f86
-SCORE: 100
-WIPE: rows=8 removed=7 left=0 (1 UNVERIFIED: native backup vault, HUM-3)
-QUOTA: recoverable | retry=ok | export=ok
-PARITY: fields=6 mismatches=0
+# Data Lifecycle | 2026-12-25T06:03:00Z | freebuff | sweep-alpha4-main-2026-12-25@9bf8663c7
+SCORE: 100 (machine and retention checks re-run; browser rows carried)
+WIPE: rows=8 removed=7 left=0 (1 UNVERIFIED: native backup vault, HUM-3) — browser wipe carried from 2026-12-24T20:31Z, 6344e6f86; not re-driven at 9bf8663c7
+QUOTA: recoverable (carried 2026-12-24T20:31Z, 6344e6f86; not re-driven at 9bf8663c7) | retry=ok | export=ok
+PARITY: fields=6 mismatches=0 (carried 2026-12-24T20:31Z, 6344e6f86; not re-driven at 9bf8663c7)
 RETENTION: ok | crash-logs=7 days / 500 entries | ideas-cap=500
 SCOPE: 8 surfaces inspected, 1 owner row (HUM-3) UNVERIFIED
 
@@ -13,6 +13,8 @@ SCOPE: 8 surfaces inspected, 1 owner row (HUM-3) UNVERIFIED
 `SCORE: 100` — PASS (flagged=0 unresolved=0). The three opens were driven in fresh headless Chromium profiles on the keeper build at `6344e6f86` (entry `assets/index-gEZ8u-9-.js`, built 2026-12-24T19:49Z; engine 0.1.0-alpha.4). The Settings erase really removes every tested browser store; the two storage lanes give the same answers; retention caps hold. The 04:03Z HIGH is fixed: after a quota refusal and a single `Save Rabbit` press once space is free, the animal is saved once, not twice. The only open row is the owner device check (native backup vault, `HUM-3`), marked `UNVERIFIED`.
 
 ## Inventory
+
+**This run at `9bf8663c7`:** focused storage suites re-run: `quotaRecoveryAndIdbAdapters`, `schemaMigrations`, `webSqliteAdapterCollections`, `sqliteSnapshotReaders`, `factoryWipe` — 5 files, 72 tests, exit 0; retention/ideas suites `crashLoggerRetention`, `crashLoggerWritePruning`, `capturedIdeasStore` — 3 files, 23 tests, exit 0. Retention constants re-read: `CRASH_LOG_DEFAULT_CONFIG.retentionDays = 7`, `MAX_IDB_ENTRIES = 500`, `MAX_CAPTURED_IDEAS_COUNT = 500`. Browser wipe/quota/parity rows below were driven on the previous 6344e6f86 build and are carried, not re-driven in this agent.
 
 **Wipe route.** Settings → `Start over: erase everything in this browser` → `Erase everything in this browser` → typed `erase everything` → `Erase everything, permanently`. The app showed `The app is reset. This browser now holds no data from this app. It is opening the first-run screen.` and reopened to Getting Started. No developer-console step was needed.
 **Before:** 1 animal (`Erase Probe`); IDB `pedigree_diagnostics_v1` 6 logs, `pedigree_local_db.sqlite_files` 3, `pedigree_rolling_backups.snapshots` 1, `pedigree_sync_v1` outbox 1; OPFS `/db/pedigree_master.sqlite` + `/db/lane-epoch.json`, `/backups/vault-index.json` + one monthly `.vault.zip`; 10 localStorage keys; 0 sessionStorage keys; 2 caches; 1 service worker; 0 `blob:` images.
