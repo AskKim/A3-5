@@ -77,7 +77,7 @@ export function probeOffscreenCanvas2dSupport(): boolean {
 }
 
 /** The detected device tier, so the photo surfaces can apply the photo-off policy. */
-export function detectCurrentDeviceTier(): ReturnType<typeof detectCurrentDeviceCapability>['tier'] {
+export function detectCurrentDeviceCapabilityTier(): ReturnType<typeof detectCurrentDeviceCapability>['tier'] {
   return detectCurrentDeviceCapability().tier;
 }
 

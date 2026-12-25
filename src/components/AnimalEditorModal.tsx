@@ -118,7 +118,7 @@ import {
 } from '../domain/inputSanitization';
 import { isAppRouteEnabled } from '../app/ModuleHider';
 import {
-  detectCurrentDeviceTier,
+  detectCurrentDeviceTierForPhotos,
   getImageOptimizerPort,
   photoOffNoticeForAssessment,
 } from '../app/ports/imageOptimizer';
@@ -485,7 +485,7 @@ export function AnimalEditorModal({
   };
 
   const [stagedPhotos, setStagedPhotos] = useState<OptimizedImagePayload[]>([]);
-  const photosOffNotice = photoOffNoticeForAssessment({ tier: detectCurrentDeviceTier() });
+  const photosOffNotice = photoOffNoticeForAssessment({ tier: detectCurrentDeviceTierForPhotos() });
   const [isOptimizingPhotos, setIsOptimizingPhotos] = useState(false);
   const [photoError, setPhotoError] = useState<string | null>(null);
   const photoInputRef = useRef<HTMLInputElement | null>(null);
