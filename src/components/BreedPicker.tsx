@@ -23,6 +23,7 @@ import {
   useCallback,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type Dispatch,
@@ -136,9 +137,13 @@ export function BreedPicker({
   const inputId = `${baseId}-${idSuffix}`;
   const listboxId = `${baseId}-${idSuffix}-listbox`;
   const query = value.trim().toLowerCase();
-  const filtered = query
-    ? suggestions.filter((breed) => breed.toLowerCase().includes(query))
-    : suggestions;
+  const filtered = useMemo(
+    () =>
+      query
+        ? suggestions.filter((breed) => breed.toLowerCase().includes(query))
+        : suggestions,
+    [suggestions, query]
+  );
 
   const closeList = useCallback(() => {
     setListOpen(false);

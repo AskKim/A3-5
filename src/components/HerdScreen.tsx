@@ -771,11 +771,13 @@ export function HerdScreen({
     [animals, herdById, hasCarrierFilter]
   );
 
+  const deferredQuery = React.useDeferredValue(query);
+
   const filteredAnimals = useMemo(
     () =>
       filterAndSortHerdAnimals({
         animals,
-        query,
+        query: deferredQuery,
         statusFilter,
         filterKey,
         sortBy,
@@ -795,7 +797,7 @@ export function HerdScreen({
     [
       animals,
       sampleManagedIds,
-      query,
+      deferredQuery,
       statusFilter,
       filterKey,
       sortBy,
@@ -819,7 +821,7 @@ export function HerdScreen({
     () => ({
       animals,
       sampleManagedIds,
-      query,
+      query: deferredQuery,
       statusFilter,
       filterKey,
       sortBy: 'default' as const,
@@ -838,7 +840,7 @@ export function HerdScreen({
     [
       animals,
       sampleManagedIds,
-      query,
+      deferredQuery,
       statusFilter,
       filterKey,
       breedFilter,
