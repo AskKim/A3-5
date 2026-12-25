@@ -1702,6 +1702,10 @@ body:has([data-g]) [aria-label='Settings'] {
     padding: 0.2rem;
   }
 
+  .import-export-screen .hub-telemetry > .p-3 {
+    padding: 0.2rem;
+  }
+
   .import-export-screen select {
     padding-inline: 0.15rem;
     font-size: 3.4px !important;
