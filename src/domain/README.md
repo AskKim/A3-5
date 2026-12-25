@@ -154,7 +154,6 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `themePalette.ts` | The colour palette and custom-colour maths. |
 | `themePaletteBinder.ts` | Fixed binder print colours. |
 | `themePaletteGoogle.ts` | Google sign-in mark colours. |
-| `themePalettePreview.ts` | Print preview paper colour. |
 | `themePalettePrint.ts` | Fixed pedigree print preset colours. |
 | `styleTokens.ts` | Shared pixel breakpoints and media-query strings for the app and generated pages (audit 93). |
 | `upgradeGate.ts` | Evaluating the published version/status manifests before an update installs. |
