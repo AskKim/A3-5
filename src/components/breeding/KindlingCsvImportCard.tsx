@@ -25,22 +25,22 @@ interface KindlingImportResult {
   error?: string;
 }
 
-const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
+const formatKindlingCount = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
 
 /** The one short line a breeder reads after an import. Never empty. */
 export function describeKindlingImport(result: KindlingImportResult): string {
   const { imported, existing } = result;
   const sampleNote =
     result.sampleParentRecords && result.sampleParentRecords > 0
-      ? ` ${plural(result.sampleParentRecords, 'imported litter')} had a sample parent — offspring will be sample data too.`
+      ? ` ${formatKindlingCount(result.sampleParentRecords, 'imported litter')} had a sample parent — offspring will be sample data too.`
       : '';
   if (imported > 0 && existing > 0) {
-    return `Imported ${plural(imported, 'row')}. ${existing} already here.${sampleNote}`;
+    return `Imported ${formatKindlingCount(imported, 'row')}. ${existing} already here.${sampleNote}`;
   }
-  if (imported > 0) return `Imported ${plural(imported, 'row')}.${sampleNote}`;
+  if (imported > 0) return `Imported ${formatKindlingCount(imported, 'row')}.${sampleNote}`;
   if (existing > 0) return `No new rows - these ${existing} are already here.`;
   if (result.skipped.length > 0) {
-    return `No rows imported. ${plural(result.skipped.length, 'row')} skipped. Check the listed rows, then try again.`;
+    return `No rows imported. ${formatKindlingCount(result.skipped.length, 'row')} skipped. Check the listed rows, then try again.`;
   }
   return 'No rows in that file. Pick a file with birth records.';
 }

@@ -637,7 +637,7 @@ const sampleBreedingsOf = (managed: ReadonlySet<string>, breedings: readonly Bre
   breedings.filter((b) => managed.has(b.sireId) || managed.has(b.damId));
 const nameList = (names: string[]) =>
   names.slice(0, 5).join(', ') + (names.length > 5 ? ` and ${names.length - 5} more` : '');
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+const formatCountNoun = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const displayName = (a: Animal) => a.name || a.tattoo || a.id;
 
 export function collectSampleParentImportImpact(params: {
@@ -695,7 +695,7 @@ export function collectSampleParentImportImpact(params: {
   const parts: string[] = [];
   if (animals.length) {
     parts.push(
-      `${plural(animals.length, 'imported animal')} (${nameList(
+      `${formatCountNoun(animals.length, 'imported animal')} (${nameList(
         animals.map(
           (a) =>
             `${a.name} — ${a.matchedSampleItself ? 'matched a sample animal' : a.sampleParentNames.length ? `sample parent ${a.sampleParentNames.join(', ')}` : 'shares a sample name'}`
@@ -705,12 +705,12 @@ export function collectSampleParentImportImpact(params: {
   }
   if (breedingCount) {
     parts.push(
-      `${plural(breedingCount, 'imported breeding')}, sample parent — offspring sample data`
+      `${formatCountNoun(breedingCount, 'imported breeding')}, sample parent — offspring sample data`
     );
   }
   if (existingDescendantNames.length) {
     parts.push(
-      `${plural(existingDescendantNames.length, 'animal')} already here (${nameList(existingDescendantNames)}) sample parent — stay yours, link cleared`
+      `${formatCountNoun(existingDescendantNames.length, 'animal')} already here (${nameList(existingDescendantNames)}) sample parent — stay yours, link cleared`
     );
   }
   return {
