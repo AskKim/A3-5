@@ -38,7 +38,7 @@ import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { breedSuggestionsForSpecies } from '../../domain/arbaBreeds';
 import { BreedPicker } from '../BreedPicker';
-import { SampleParentWarning } from '../SampleParentWarning';
+import { SampleParentWarning, isSampleParentId } from '../SampleParentWarning';
 
 const FIELD_LABEL_CLASS = 'block text-xs font-medium text-[var(--workspace-muted)] mb-1';
 const FIELD_INPUT_CLASS = 'w-full min-h-[48px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm';
@@ -166,8 +166,8 @@ export function BenchQuickAddModal({
     () => collectSampleManagedAnimalIds(animals),
     [animals]
   );
-  const isSampleParent = (id: string) => Boolean(id) && sampleManagedIds.has(id);
-  const sampleParentSelected = isSampleParent(damId) || isSampleParent(sireId);
+  const sampleParentSelected =
+    isSampleParentId(damId, sampleManagedIds) || isSampleParentId(sireId, sampleManagedIds);
 
   const recentDamLitters = useMemo(() => {
     if (!damId) return [];

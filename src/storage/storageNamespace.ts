@@ -51,7 +51,7 @@ export async function clearDeploymentWorkerAndCaches(
   let serviceWorkersUnregistered = 0;
   const scope = getDeploymentScopeUrl();
   const siblingScopes: string[] = [];
-  const fail = (what: string, error: unknown) =>
+  const recordNamespaceFailure = (what: string, error: unknown) =>
     failures.push(`${what} (${error instanceof Error ? error.message : String(error)}).`);
 
   if (scope && typeof navigator !== 'undefined' && navigator.serviceWorker) {
@@ -67,12 +67,12 @@ export async function clearDeploymentWorkerAndCaches(
           if (await registration.unregister()) serviceWorkersUnregistered += 1;
         } catch (error) {
           // Recorded in failures for the caller to report.
-          fail('Worker stuck', error);
+          recordNamespaceFailure('Worker stuck', error);
         }
       }
     } catch (error) {
       // Recorded in failures for the caller to report.
-      fail('Workers unreadable', error);
+      recordNamespaceFailure('Workers unreadable', error);
     }
   }
 
@@ -100,12 +100,12 @@ export async function clearDeploymentWorkerAndCaches(
           }
         } catch (error) {
           // Recorded in failures for the caller to report.
-          fail(`Cache "${name}" would not delete`, error);
+          recordNamespaceFailure(`Cache "${name}" would not delete`, error);
         }
       }
     } catch (error) {
       // Recorded in failures for the caller to report.
-      fail('Caches unreadable', error);
+      recordNamespaceFailure('Caches unreadable', error);
     }
   }
 

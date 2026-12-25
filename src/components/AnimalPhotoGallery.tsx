@@ -40,7 +40,7 @@ import { Animal, AnimalPhoto } from '../domain/models';
 import { getDiagnosticsPort } from '../app/ports/diagnostics';
 import { revokeBlobUrlIfNeeded } from '../app/ports/photoHydration';
 import {
-  detectCurrentDeviceTier,
+  detectCurrentDeviceTierForPhotos,
   getImageOptimizerPort,
   PHOTO_OFF_DEVICE_SENTENCE,
   photoOffNoticeForAssessment,
@@ -128,7 +128,7 @@ export function AnimalPhotoGallery({
   const preset = resolveImageOptimizationPreset(optimizationPresetId);
   const photoOffNotice =
     photosOff === undefined
-      ? photoOffNoticeForAssessment({ tier: detectCurrentDeviceTier() })
+      ? photoOffNoticeForAssessment({ tier: detectCurrentDeviceTierForPhotos() })
       : photosOff
         ? PHOTO_OFF_DEVICE_SENTENCE
         : null;

@@ -25,22 +25,23 @@ interface KindlingImportResult {
   error?: string;
 }
 
-const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
+const formatKindlingCount = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
 
 /** The one short line a breeder reads after an import. Never empty. */
 export function describeKindlingImport(result: KindlingImportResult): string {
   const { imported, existing } = result;
+  const sampleParents = result.sampleParentRecords ?? 0;
   const sampleNote =
-    result.sampleParentRecords && result.sampleParentRecords > 0
-      ? ` ${plural(result.sampleParentRecords, 'imported litter')} had a sample parent — offspring will be sample data too.`
+    sampleParents > 0
+      ? ` ${formatKindlingCount(sampleParents, 'imported litter')} had a sample parent — offspring will be sample data too.`
       : '';
   if (imported > 0 && existing > 0) {
-    return `Imported ${plural(imported, 'row')}. ${existing} already here.${sampleNote}`;
+    return `Imported ${formatKindlingCount(imported, 'row')}. ${existing} already here.${sampleNote}`;
   }
-  if (imported > 0) return `Imported ${plural(imported, 'row')}.${sampleNote}`;
+  if (imported > 0) return `Imported ${formatKindlingCount(imported, 'row')}.${sampleNote}`;
   if (existing > 0) return `No new rows - these ${existing} are already here.`;
   if (result.skipped.length > 0) {
-    return `No rows imported. ${plural(result.skipped.length, 'row')} skipped. Check the listed rows, then try again.`;
+    return `No rows imported. ${formatKindlingCount(result.skipped.length, 'row')} skipped. Check the listed rows, then try again.`;
   }
   return 'No rows in that file. Pick a file with birth records.';
 }
@@ -63,12 +64,12 @@ export function KindlingCsvImportCard({
   );
 
   // The failure is shown to the keeper below; nothing else is logged here.
-  const fail = (err: unknown) => {
+  const failKindlingImport = (err: unknown) => {
     setResult({
       imported: 0,
       existing: 0,
       skipped: [],
-      error: err instanceof Error && err.message ? err.message : 'Could not save kindling CSV.',
+      error: (err instanceof Error && err.message) || 'Could not save kindling CSV.',
     });
     setPendingPlan(null);
   };
@@ -84,8 +85,8 @@ export function KindlingCsvImportCard({
     try {
       await onSave(records);
     } catch (err) {
-      // Shown to the keeper by fail(); nothing else is logged here.
-      fail(err);
+      // Shown to the keeper by failKindlingImport(); nothing else is logged here.
+      failKindlingImport(err);
       return;
     }
     setResult({
@@ -116,8 +117,8 @@ export function KindlingCsvImportCard({
       }
       await savePlan(plan, false);
     } catch (err) {
-      // Shown to the keeper by fail(); nothing else is logged here.
-      fail(err);
+      // Shown to the keeper by failKindlingImport(); nothing else is logged here.
+      failKindlingImport(err);
     } finally {
       setBusy(false);
       if (inputRef.current) inputRef.current.value = '';

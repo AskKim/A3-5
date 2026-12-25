@@ -36,7 +36,7 @@ import {
 import type { calculatePairingCoi } from '../../domain/pedigreeCalculator';
 import { getPedigreeCompletenessSummary } from '../../domain/pedigreeCalculator';
 import { ParentPicker } from '../SearchableParentPicker';
-import { SampleParentWarning } from '../SampleParentWarning';
+import { SampleParentWarning, isSampleParentId } from '../SampleParentWarning';
 import { ModuleOwned } from '../ModuleOwned';
 import { RecordField } from '../RecordField';
 import { BASIC_GRID_CLASS, CARD_BODY_CLASS, CHECKBOX_CLASS, FIELD_ERROR_CLASS, FIELD_HINT_BLOCK_CLASS, FIELD_INPUT_CLASS, FIELD_INPUT_MONO_CLASS, FIELD_LABEL_CLASS, INK_XS_SEMIBOLD_CLASS, MUTED_TEXT_XS_MEDIUM_CLASS, ROW_BETWEEN_CLASS, SECTION_DIVIDER_CLASS, TEXT_INK_CLASS, WARNING_BOX_CLASS } from '../animalEditor/animalEditorClasses';
@@ -898,9 +898,8 @@ export function AnimalEditorLineageParents({
   sampleManagedIds: ReadonlySet<string>;
 }) {
   const parentLabels = getSpeciesParentLabels(speciesProfile);
-  const isSampleParent = (id: string) => Boolean(id) && sampleManagedIds.has(id);
-  const sampleSireSelected = isSampleParent(sireId);
-  const sampleDamSelected = isSampleParent(damId);
+  const sampleSireSelected = isSampleParentId(sireId, sampleManagedIds);
+  const sampleDamSelected = isSampleParentId(damId, sampleManagedIds);
   const showSampleParentWarning = !editingSampleAnimal && (sampleSireSelected || sampleDamSelected);
   return (
           <div className={SECTION_DIVIDER_CLASS}>

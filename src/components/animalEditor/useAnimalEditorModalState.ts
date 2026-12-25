@@ -53,10 +53,11 @@ import {
 } from '../../domain/inputSanitization';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 import {
-  detectCurrentDeviceTier,
+  detectCurrentDeviceTierForPhotos,
   getImageOptimizerPort,
   photoOffNoticeForAssessment,
 } from '../../app/ports/imageOptimizer';
+import { onBeforeUnload } from '@utils/browserUiHelpers';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { useAnimalEditorForm } from './useAnimalEditorForm';
@@ -331,7 +332,7 @@ export function useAnimalEditorModalState({
   };
 
   const [stagedPhotos, setStagedPhotos] = useState<OptimizedImagePayload[]>([]);
-  const photosOffNotice = photoOffNoticeForAssessment({ tier: detectCurrentDeviceTier() });
+  const photosOffNotice = photoOffNoticeForAssessment({ tier: detectCurrentDeviceTierForPhotos() });
   const [isOptimizingPhotos, setIsOptimizingPhotos] = useState(false);
   const [photoError, setPhotoError] = useState<string | null>(null);
   const photoInputRef = useRef<HTMLInputElement | null>(null);
@@ -349,10 +350,6 @@ export function useAnimalEditorModalState({
   const hasUnsavedTypedFields = typedSnapshot !== openedSnapshotRef.current;
   useEffect(() => {
     if (!hasUnsavedTypedFields) return;
-    const onBeforeUnload = (event: BeforeUnloadEvent) => {
-      event.preventDefault();
-      event.returnValue = '';
-    };
     window.addEventListener('beforeunload', onBeforeUnload);
     return () => window.removeEventListener('beforeunload', onBeforeUnload);
   }, [hasUnsavedTypedFields]);

@@ -30,6 +30,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import React, { useEffect, useRef, useState } from 'react';
+import { onBeforeUnload } from '@utils/browserUiHelpers';
 import { BackControl } from './BackControl';
 import { formatReadableDate, SpeciesProfile, todayDateIso } from '../domain/models';
 import {
@@ -265,10 +266,6 @@ export function SpeciesMemoScreen({
   const hasUnsavedChanges = draft !== lastSavedRef.current;
   useEffect(() => {
     if (!hasUnsavedChanges) return;
-    const onBeforeUnload = (event: BeforeUnloadEvent) => {
-      event.preventDefault();
-      event.returnValue = '';
-    };
     window.addEventListener('beforeunload', onBeforeUnload);
     return () => window.removeEventListener('beforeunload', onBeforeUnload);
   }, [hasUnsavedChanges]);

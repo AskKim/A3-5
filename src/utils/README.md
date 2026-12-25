@@ -8,6 +8,7 @@ into storage or the domain to get its work done.
 
 | File | Owns |
 | --- | --- |
+| `browserUiHelpers.ts` | Small browser UI helpers shared across screens: one-paint wait, the beforeunload guard, plain-or-updater state resolution, and parent-signal abort wiring. |
 | `canvasUtils.ts` | Offscreen `<canvas>` / `OffscreenCanvas` teardown and safe area clamping, so image work cannot leak GPU/RAM on Safari or a low-memory tier. |
 | `comboboxListPlacement.ts` | Pure dropdown-list placement geometry: five-row height cap, below/above choice, and clamping to the visible band above a dialog footer. |
 | `comboboxNav.ts` | Pure WAI-ARIA combobox/listbox index math: arrow/Home/End movement, enabled-option skipping, index clamping. |

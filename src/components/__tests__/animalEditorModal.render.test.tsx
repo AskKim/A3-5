@@ -29,7 +29,7 @@ vi.mock('../../app/ports/imageOptimizer', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../app/ports/imageOptimizer')>();
   return {
     ...actual,
-    detectCurrentDeviceTier: () => 5,
+    detectCurrentDeviceTierForPhotos: () => 5,
     getImageOptimizerPort: () => ({ optimizeImageFile: optimizer.optimizeImageFile }),
   };
 });

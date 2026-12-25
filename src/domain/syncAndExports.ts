@@ -1073,9 +1073,11 @@ export type {
   BlankPedigreeTemplateOptions,
 } from './syncExportBuilders';
 
+/** One two-digit number field, zero-padded for dates and times. */
+export const padTwoDigits = (n: number): string => `${n}`.padStart(2, '0');
+
 export function formatTimestampedBackupSlug(date: Date = new Date(nowEpochMs())): string {
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}-${pad(date.getHours())}${pad(date.getMinutes())}${pad(date.getSeconds())}`;
+  return `${date.getFullYear()}-${padTwoDigits(date.getMonth() + 1)}-${padTwoDigits(date.getDate())}-${padTwoDigits(date.getHours())}${padTwoDigits(date.getMinutes())}${padTwoDigits(date.getSeconds())}`;
 }
 
 /**

@@ -20,12 +20,12 @@ import { createCrossTabCommitBus, CrossTabCommitEvent } from '@engine/storage/cr
 import { generateUuid } from '../domain/models';
 import { SyncConflictEntry, SyncOperation } from '../domain/syncOutbox';
 import { registerFreezeLifecycleListener } from './backgroundFreezeCoordinator';
-import { logDiagnosticEvent } from './crashLogger';
 import { getSafeIndexedDb, getSafeLocalStorage } from './storageProbes';
 import { scopeStorageKey } from './storageNamespace';
 import { getAdjustedNowIsoUtc } from './storageProtection';
 
 import {
+  createReadFailureReporter,
   LOGICAL_COUNTER_LS_KEY,
   STORE_CHECKPOINTS,
   STORE_CONFLICTS,
@@ -238,12 +238,7 @@ export async function loadSyncCheckpointFromIdb(
   if (!getSafeIndexedDb()) return null;
   // A failed read is not "no checkpoint": re-sending or skipping a delta silently is the loss this
   // reports. `req.onerror` and `tx.onabort` can both fire for one read, so say it once.
-  let reportedFailure = false;
-  const reportReadFailure = (message: string, error?: unknown) => {
-    if (reportedFailure) return;
-    reportedFailure = true;
-    logDiagnosticEvent({ level: 'warn', category: 'storage', message, error });
-  };
+  const reportReadFailure = createReadFailureReporter();
   try {
     return await withSyncIdb(
       (db) =>

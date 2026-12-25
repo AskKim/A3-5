@@ -13,16 +13,15 @@
  * fake optimizer without a canvas.
  */
 import {
-  detectCurrentDeviceTier as detectDeviceTier,
+  detectCurrentDeviceCapabilityTier as detectDeviceCapabilityTier,
   optimizeImageFile,
   optimizeStagedImporterPhotos,
   type BatchImportPhotoProgress,
 } from '../../storage/webImageOptimizer';
 
 /** Kept as a local wrapper, not a re-export, so consumers do not add a direct edge to the storage chunk. */
-export function detectCurrentDeviceTier(): ReturnType<typeof detectDeviceTier> {
-  return detectDeviceTier();
-}
+export const detectCurrentDeviceTierForPhotos = (): ReturnType<typeof detectDeviceCapabilityTier> =>
+  detectDeviceCapabilityTier();
 
 export type { BatchImportPhotoProgress };
 
@@ -60,21 +59,21 @@ export const PHOTO_OFF_DEVICE_SENTENCE =
 
 /** True only on Tier 1, the very small phone. Tiers 2 to 5 keep photos. */
 function photosAreOffForTier(
-  tier: ReturnType<typeof detectCurrentDeviceTier>
+  tier: ReturnType<typeof detectCurrentDeviceTierForPhotos>
 ): boolean {
   return tier === 1;
 }
 
 /** True when the assessed device is the low tier that keeps no photos. */
 function photosAreOffForAssessment(assessment: {
-  tier: ReturnType<typeof detectCurrentDeviceTier>;
+  tier: ReturnType<typeof detectCurrentDeviceTierForPhotos>;
 }): boolean {
   return photosAreOffForTier(assessment.tier);
 }
 
 /** The one photo-free sentence for a low-tier assessment, or null on the other tiers. */
 export function photoOffNoticeForAssessment(assessment: {
-  tier: ReturnType<typeof detectCurrentDeviceTier>;
+  tier: ReturnType<typeof detectCurrentDeviceTierForPhotos>;
 }): string | null {
   return photosAreOffForAssessment(assessment) ? PHOTO_OFF_DEVICE_SENTENCE : null;
 }

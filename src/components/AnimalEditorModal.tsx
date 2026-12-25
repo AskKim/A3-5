@@ -142,7 +142,6 @@ import {
 } from '../domain/inputSanitization';
 import { isAppRouteEnabled } from '../app/ModuleHider';
 import {
-  detectCurrentDeviceTier,
   getImageOptimizerPort,
   photoOffNoticeForAssessment,
 } from '../app/ports/imageOptimizer';

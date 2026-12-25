@@ -637,7 +637,7 @@ const sampleBreedingsOf = (managed: ReadonlySet<string>, breedings: readonly Bre
   breedings.filter((b) => managed.has(b.sireId) || managed.has(b.damId));
 const nameList = (names: string[]) =>
   names.slice(0, 5).join(', ') + (names.length > 5 ? ` and ${names.length - 5} more` : '');
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+const formatCountNoun = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const displayName = (a: Animal) => a.name || a.tattoo || a.id;
 
 export function collectSampleParentImportImpact(params: {
@@ -695,7 +695,7 @@ export function collectSampleParentImportImpact(params: {
   const parts: string[] = [];
   if (animals.length) {
     parts.push(
-      `${plural(animals.length, 'imported animal')} (${nameList(
+      `${formatCountNoun(animals.length, 'imported animal')} (${nameList(
         animals.map(
           (a) =>
             `${a.name} — ${a.matchedSampleItself ? 'matched a sample animal' : a.sampleParentNames.length ? `sample parent ${a.sampleParentNames.join(', ')}` : 'shares a sample name'}`
@@ -705,12 +705,12 @@ export function collectSampleParentImportImpact(params: {
   }
   if (breedingCount) {
     parts.push(
-      `${plural(breedingCount, 'imported breeding')}, sample parent — offspring sample data`
+      `${formatCountNoun(breedingCount, 'imported breeding')}, sample parent — offspring sample data`
     );
   }
   if (existingDescendantNames.length) {
     parts.push(
-      `${plural(existingDescendantNames.length, 'animal')} already here (${nameList(existingDescendantNames)}) sample parent — stay yours, link cleared`
+      `${formatCountNoun(existingDescendantNames.length, 'animal')} already here (${nameList(existingDescendantNames)}) sample parent — stay yours, link cleared`
     );
   }
   return {
@@ -766,14 +766,14 @@ export function applySampleParentImportChoice(params: {
   if (choice === 'keep-as-sample') {
     // Sample parents (and their sample ancestors) must survive the purge or the choice is undone.
     const keep = base.keepSampleAnimalIds;
-    const walk = (id: string) => {
+    const keepSampleParentChain = (id: string) => {
       if (!id || keep.has(id) || !managed.has(id)) return;
       keep.add(id);
       const a = byId.get(id);
-      if (a) parentIds(a).forEach(walk);
+      if (a) parentIds(a).forEach(keepSampleParentChain);
     };
-    for (const a of animals) if (flagged.has(a.id)) [...parentIds(a), a.id].forEach(walk);
-    for (const b of breedings) if (sampleBreedingIds.has(b.id)) parentIds(b).forEach(walk);
+    for (const a of animals) if (flagged.has(a.id)) [...parentIds(a), a.id].forEach(keepSampleParentChain);
+    for (const b of breedings) if (sampleBreedingIds.has(b.id)) parentIds(b).forEach(keepSampleParentChain);
     return base;
   }
   if (choice === 'skip') {
