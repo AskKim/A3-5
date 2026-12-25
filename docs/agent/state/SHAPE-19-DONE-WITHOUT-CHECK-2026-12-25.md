@@ -6,6 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Last-Edited Timestamp:** 2026-12-25
 **Job:** idle shape 19 from `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`: "The defect list swept for anything marked done without a check. Done when each one says whether a keeper could still hit it." Docs only: no app code, no test, no gate, no prompt, no `AGENTS.md`, no fix.
 **Base:** `AskKim/A3-5` `origin/main` `ee1f62ff8`.
+**Update 2026-12-25:** two of the walk-needed rows (#25 `SHAPE7-ACCEPT-DEFAULT-1` and #26 `SHAPE7-BREED-TOAST-1`) have since been walked on `origin/main` `f652dd9c7`; both pass.
 
 ## Counts at the top
 
@@ -14,8 +15,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | Rows found | **71** |
 | Rows with proof | **66** |
 | Rows with none (only the word done) | **5** |
-| Rows with proof that is a commit or a source read only (no named test, gate or walk) | **12** |
-| Rows with a named test, gate/command or recorded browser walk | **54** |
+| Rows with proof that is a commit or a source read only (no named test, gate or walk) | **10** |
+| Rows with a named test, gate/command or recorded browser walk | **56** |
 
 Some rows are register blocks and cover more than one defect. Covered defects: 14 edge-case rows, 15 term pairs, 21 clipped Settings controls, 35 rewritten error-message families, 3 closed B3 gaps, 3 closed B5 gaps, 2 closed B4 gaps and 3 closed backup/CSV gaps. The 5 rows with no proof are `S1`, `S2`, `S4`, `B1` and `B2`.
 
@@ -41,8 +42,8 @@ These rows have proof under the bar, but the proof is weak. The "Keeper could st
 
 | # | Defect | Proof (quoted) | Could a keeper still hit it? |
 | --- | --- | --- | --- |
-| 25 | `SHAPE7-ACCEPT-DEFAULT-1` step 3 header loads the sample herd after `Add your first animal` | `SHAPE-7-FIRST-TEN-MINUTES-2026-12-23.md` says fixed after in `SHAPE7-FIRST-RUN-DEFECTS-1`. Commit `196c84ca2` "fix(first-run): hide sample shortcut after own-animal door and name new sire in toast" (merge `744b6ee4b`), editing `gettingStarted.render.test.tsx`. No red-first test and no post-fix walk is named. | Cannot tell without a walk. Walk: Getting Started step 3, choose `Add your first animal`, check the header has no `Finish with sample herd` and the page stays on step 3. |
-| 26 | `SHAPE7-BREED-TOAST-1` breeding toast does not name a typed new Sire | Same commit `196c84ca2` / merge `744b6ee4b`, editing `breedingScreen.deep.render.test.tsx`; new words `Added <name> to the Herd. Check its details.` No post-fix walk is named. | Cannot tell without a walk. Walk: log a breeding with a typed new Sire at 390 and 1280 and read the toast. |
+| 25 | `SHAPE7-ACCEPT-DEFAULT-1` step 3 header loads the sample herd after `Add your first animal` | `SHAPE-7-FIRST-TEN-MINUTES-2026-12-23.md` says fixed after in `SHAPE7-FIRST-RUN-DEFECTS-1`. Commit `196c84ca2` "fix(first-run): hide sample shortcut after own-animal door and name new sire in toast" (merge `744b6ee4b`), editing `gettingStarted.render.test.tsx`. The original record named no red-first test and no post-fix walk. **Walk after the fix:** `origin/main` `f652dd9c7` (entry `assets/index-BsNmwYKy.js`, `builtAt` `2026-12-25T10:02:33.064Z`, 390 × 844; 0 console errors, 0 page errors, 0 failed requests): **PASS**. Before the choice the step 3 header shows `Finish with sample herd`. After choosing `Add your first animal` the shortcut is gone (0 buttons of that name) and the page stays on step 3 with `GETTING STARTED · STEP 3 OF 3`. | No hit seen. The shortcut is gone after the choice and the page stays on step 3. |
+| 26 | `SHAPE7-BREED-TOAST-1` breeding toast does not name a typed new Sire | Same commit `196c84ca2` / merge `744b6ee4b`, editing `breedingScreen.deep.render.test.tsx`; new words `Added <name> to the Herd. Check its details.` The original record named no post-fix walk. **Walk after the fix:** `origin/main` `f652dd9c7` (entry `assets/index-BsNmwYKy.js`, `builtAt` `2026-12-25T10:02:33.064Z`, 390 × 844 and 1280 × 900; 0 console errors, 0 page errors, 0 failed requests): **PASS**. Toast words: `Logged Walk Doe × Walk Buck and scheduled 6 tasks. Added Walk Buck to the Herd. Check its details.` Shown in 199 ms at 390 and 202 ms at 1280. | No hit seen. |
 | 40 | A11Y `F2` no `contentinfo` landmark | `A11Y-PREFLIGHT-2026-12-23.md`: "FIXED in merge `c5296ad0b` ... Footer moved after `</main>` in `App.tsx`". No test named. | Cannot tell without a walk. Walk: desktop screen, footer landmark is `contentinfo`. |
 | 41 | A11Y `F3` Add Task blank submit has no ARIA error | Same page: "FIXED in merge `c5296ad0b` ... `TasksScreen`/`NewTaskForm` now wire `aria-invalid`, `aria-describedby` and `<p id="err" role="alert">Task title is required.</p>`". No test named. | Cannot tell without a walk. Walk: Tasks → Add Task, blank title, submit; screen reader reads the alert. |
 | 42 | A11Y `F4` hidden file inputs unnamed | Same page: "FIXED in merge `c5296ad0b` ... `aria-label` on all four hidden file inputs". No test named. | Cannot tell without a walk. Walk: Import/Export file buttons at 390 have names. |
