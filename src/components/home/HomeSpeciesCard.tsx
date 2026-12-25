@@ -15,7 +15,6 @@ import type { HomeSpeciesScreenProps } from './homeScreenProps';
 import { HomeSpeciesCardAlerts, type HomeSpeciesAlertRow } from './HomeSpeciesCardAlerts';
 
 const ALERT_BTN = 'min-h-[32px] min-w-[28px] rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition-colors';
-
 export type { HomeSpeciesAlertRow } from './HomeSpeciesCardAlerts';
 
 export function HomeSpeciesCard(
