@@ -1058,17 +1058,19 @@ export function usePedigreeScreenBindings({
         : drawnGenerations === 4
         ? {
             // 320 px card column pitch: one full card plus the + Gen 4+ toggle, snapped whole.
+            // Card height leaves room for the detail line to wrap onto a second line.
             colWidth: Math.abs(innerWidth - 320) < 65 ? 295 : 235,
             cardWidth: 198,
-            cardHeight: isArbaFlagOverlayActive ? 88 : 78,
-            rowPitch: isArbaFlagOverlayActive ? 98 : 88,
+            cardHeight: isArbaFlagOverlayActive ? 104 : 94,
+            rowPitch: isArbaFlagOverlayActive ? 116 : 106,
             compact: false,
           }
         : {
+            // Card height leaves room for the detail line to wrap onto a second line.
             colWidth: 265,
             cardWidth: 222,
-            cardHeight: isArbaFlagOverlayActive ? 104 : 90,
-            rowPitch: isArbaFlagOverlayActive ? 118 : 108,
+            cardHeight: isArbaFlagOverlayActive ? 120 : 106,
+            rowPitch: isArbaFlagOverlayActive ? 134 : 124,
             compact: false,
           },
     [drawnGenerations, isArbaFlagOverlayActive]
