@@ -18,6 +18,18 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-24 23:34 CST — dana
+
+- Did: Security closeout on the alpha.5 pin. Part one closed report rows F1 (PDF Flate) and F7 (ZIP header), landed as merge 3ce5ea2dd29afdcd0ed8fbb9fe3fc6f351763f80, and marked the two staging work orders fixed. Part two re-ran the security scorecard at release depth on main and appended a dated entry to prompts/preflight/uni/reports/security-check.md plus a triage line, landed as merge e3200ed4491b80adeabdbf35f33580a479fc97a5. Score: PASS, 0 critical, 0 high, flagged 0, unresolved 2 (F8 owner decision on action SHA pinning, F9 information).
+- Ref: docs/agent/state/SECURITY-AUDIT-2026-12-23.md
+- Do not repeat: do not re-close F1 or F7; both are done and shipping in alpha.5.
+
+### 2026-12-24 22:30 CST — dana
+
+- Did: A3-5 engine pin bumped to @askkim/offline-pwa-engine@0.1.0-alpha.5, landed as merge 96b449df69799f5dcde2bb4b3d0a3273806440c0; submodule at c169fd13.
+- Ref: AskKim/A3-5 merge 96b449df69799f5dcde2bb4b3d0a3273806440c0; submodule c169fd13.
+- Do not repeat: nothing.
+
 ### 2026-12-24 18:01 CST — dana
 
 - Did: Closed CLICK-THROUGH-ROUND2-1: gate fix landed 4d4797355 (merge 0af75d6df); scripts/click-through-browser.ts journey 1 now waits for All Species (Home title). Report prompts/preflight/uni/reports/click-through.md is SCORE 100 (3 of 3), journeys first-run/add-record/edit-record PASS; triage line CLICK-THROUGH: PASS (high=0, med=0, score 100). Refreshed click-through walk prompt prompts/preflight/uni/run/click-through.md and its readme: journey 1 says setup ends on Home (All Species), plus a rule: when a gate disagrees with a deliberate app change, the report must quote the gate line, name the commit, and say which side is out of date; never call the app broken for a planned change and never edit the gate from inside the walk. Landed as merge d5467d4e3 from commit 4e7aa2713. Closed ENGINE-HYGIENE-ROUND2-1/-2/-3 in the app tree: no vendor mailbox in src/app/adminDocs/team/STATE_OF_PLAY.md, desktop-wrapper/src-tauri/src/shell_naming.rs:118 reads C:\Users\tester\exports\pedigree.htm, fixtures use Sample City, ST. Report prompts/preflight/uni/reports/engine-hygiene.md now PASS with severity all zero; triage line added; docs/preflight-state.json newest engine-hygiene severity set to zeros. Landing commit 7cff0c4cb. Staging updated: AskKim/staging work order plans/reports/workorder-round2-orphans-2026-12-24.md rows ticked, backlog row removed (6 Remaining), commit 9bf77c3.
