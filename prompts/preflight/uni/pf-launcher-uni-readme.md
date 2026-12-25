@@ -29,13 +29,13 @@ The sweep now finishes on its own, every time. The release-only jobs - the versi
 
 ### 3. Before You Copy This To Another Repo Or Branch
 
-Finishing a job writes a "done" record into `docs/preflight-state.json`, never into the launcher. The launcher itself stays fully armed: it never rewrites itself. The state file, though, travels with the file, so a copy taken to a new repository - or pushed from dev to `main` or `release` - arrives with this machine's done records, and the new environment silently skips the setup it never did.
+Finishing a job writes a "done" record into `docs/preflight-state.json` and its reports into `prompts/preflight/uni/reports/`, never into the launcher. The launcher itself stays fully armed: it never rewrites itself. Those outputs travel with the tree, so a copy taken to a new repository - or pushed from dev to `main` or `release` - arrives with this machine's done records and reports, and the new environment silently skips the setup it never did.
 
 So before any copy, ask the AI to **reset to stock**, or run:
 
 ```bash
 node prompts/preflight/uni/scripts/gen-preflight.mjs --write   # refresh the clean copy first
-node prompts/preflight/uni/scripts/preflight-reset.mjs --full  # then restore the launcher and remove the state
+node prompts/preflight/uni/scripts/preflight-reset.mjs --full  # then restore the launcher and clear the state and reports
 ```
 
 The launcher prints the same reminder as its very last line after `COMPLETE`, so it is hard to miss.
@@ -93,14 +93,14 @@ A `human_signoff` step in the sweep is a manifest validation error, not a style 
 
 | What the human asked for | Command | Launcher flags | `docs/preflight-state.json` |
 |---|---|---|---|
-| "start fresh", "new repo", "reset everything" | `preflight-reset.mjs --full` | all re-armed | **file deleted**, copied to `/tmp/pf-preflight-state.<ts>.json` first |
-| "let me run `<step_id>` again", "rearm a step" | `preflight-reset.mjs --rearm <step_id>` | untouched (every line is always armed) | that step's completed entries for this branch and version removed |
+| "start fresh", "new repo", "reset everything" | `preflight-reset.mjs --full` | all re-armed | **file deleted, and every file under `prompts/preflight/uni/reports/`**; no backup is kept |
+| "let me run `<step_id>` again", "rearm a step" | `preflight-reset.mjs --rearm <step_id>` | untouched (every line is always armed) | that step's completed entries for this branch and version removed, plus its unshared report and its triage lines when no other completed owner remains |
 | "reopen Phase A / B so it runs again" | `preflight-reset.mjs --reopen-phase A` (or `B`) | untouched | that phase's status and timestamps, keeps `history[]` |
 | "clear the last error" | `preflight-reset.mjs --clear-error` | untouched | `last_error` only |
 | "this is a different branch or version now" | `preflight-reset.mjs --branch <b> --version <v>` | untouched | active fields; `history[]` kept |
 | "there is no state file yet" | `preflight-reset.mjs --init --branch <b> --version <v>` | untouched | creates it |
 
-Two traps: `--branch`/`--version` is a **no-op when the values already match** (it prints `changed: false`), so use the reopen-phase row instead. And `--full` is the only operation that discards the working state, by deleting the file - it copies the state and the launcher to `/tmp` first and reports both paths as `state_backup` and `launcher_backup`, so quote them rather than assuming nothing was kept.
+Two traps: `--branch`/`--version` is a **no-op when the values already match** (it prints `changed: false`), so use the reopen-phase row instead. And `--full` is the only operation that discards the working state: it deletes `docs/preflight-state.json` and everything under `prompts/preflight/uni/reports/` (the step reports, `final-report.md` and `_triage.md`), so the tree looks never run. It keeps no backup.
 
 **Step 3 - read the current lines and the ledger, do not guess them.**
 Every step line is an active line: `` - [ ] `[REUSABLE]` `[ai-studio | freebuff]` `step_id: <id>` - `prompts/preflight/uni/run/...md` ``. The launcher never rewrites itself, so there is no retired form. Audit with `grep -c '^- \[ \]' prompts/preflight/uni/pf-launcher-uni.md` (must equal the sweep step count) and confirm `grep -c 'SINGLE-USE-COMPLETED' prompts/preflight/uni/pf-launcher-uni.md` is `0`; what is done lives only in `docs/preflight-state.json` `history[]`.
@@ -110,9 +110,9 @@ Every step line is an active line: `` - [ ] `[REUSABLE]` `[ai-studio | freebuff]
 - `node prompts/preflight/uni/scripts/preflight-lint.mjs` → `PREFLIGHT_LINT_OK`
 - `node prompts/preflight/uni/scripts/preflight-run-context.mjs --branch <b> --version <v> --dry-run` → `resume_step_id` is where the next run starts. If `ai_studio_status` reads `completed` while Phase A steps are still uncompleted in `history[]`, the next run will skip them: report that instead of calling the reset clean.
 
-**Step 5 - quote what the command actually printed.** `--full` returns `mode`, `launcher_restored_from`, `launcher_backup`, `state_removed`, `dry_run`; `--rearm` returns `mode`, `step_id`, `changed` (`false` means the step had no completed entry for this branch and version), `cleared_entries`, `history_entries_kept`; `--init`, `--clear-error` and the branch reset return `mode` plus the fields they changed. Use `--dry-run` wherever the script documents it, especially when the human has not clearly authorised a destructive step.
+**Step 5 - quote what the command actually printed.** `--full` returns `mode`, `launcher_restored_from`, `state_removed`, `reports_removed`, `reports_dir`, `dry_run`; `--rearm` returns `mode`, `step_id`, `changed` (`false` means the step had no completed entry for this branch and version and nothing to clear), `cleared_entries`, `history_entries_kept`, `reports_removed`, `triage_lines_removed`, `dry_run`; `--init`, `--clear-error` and the branch reset return `mode` plus the fields they changed. Use `--dry-run` wherever the script documents it, especially when the human has not clearly authorised a destructive step.
 
-**Manual fallback (no scripts available).** `--full` is exactly "copy the pristine template over the launcher, then remove `docs/preflight-state.json`", so the older by-hand instructions still hold:
+**Manual fallback (no scripts available).** `--full` is exactly "copy the pristine template over the launcher, remove `docs/preflight-state.json`, and delete everything under `prompts/preflight/uni/reports/`", so the older by-hand instructions still hold:
 
 **Full Reset (Copying To A Different Website Or Repository):**
 
@@ -121,7 +121,7 @@ Every step line is an active line: `` - [ ] `[REUSABLE]` `[ai-studio | freebuff]
 1. **1-Command Helper:** Run `node prompts/preflight/uni/scripts/preflight-reset.mjs --full` (or with `--init`, `--clear-error`, or `--rearm <step_id>`) to perform a full reset from the pristine template.  
 2. **Manual Fallback:** Start from the pristine template in `prompts/preflight/uni/templates/pf-launcher-uni-clean.md`. The launcher is never edited by a run, so there is nothing to revert in it.  
 3. Replace `<repo-url>`, `<live-url>`, `<subpath>`, `<dev-branch>`, `<release-branch>`, `<branch-name>`, and `<version-tag>` with the new site's values (or update `prompts/preflight/uni/preflight.config.json`).  
-4. Delete or omit any prior `docs/preflight-state.json` so the first Phase A (AI Studio) run auto-seeds a clean state log.
+4. Delete or omit any prior `docs/preflight-state.json` and every file under `prompts/preflight/uni/reports/` so the first Phase A (AI Studio) run auto-seeds a clean state log and writes fresh reports.
 
 **Branch-Local Reset (Copying Or Working Inside An Editable Branch):**
 
