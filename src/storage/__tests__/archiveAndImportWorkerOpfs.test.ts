@@ -42,9 +42,10 @@ const opfs = vi.hoisted(() => ({
   ),
 }));
 
-vi.mock('@engine/storage/opfsStream', () => ({
-  isOpfsSupported: opfs.isOpfsSupported,
-}));
+vi.mock('@engine/storage/opfsStream', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@engine/storage/opfsStream')>();
+  return { ...actual, isOpfsSupported: opfs.isOpfsSupported };
+});
 
 vi.mock('../opfsTempStream', () => ({
   writeTempOpfsFileStreamed: opfs.writeTempOpfsFileStreamed,

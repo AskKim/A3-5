@@ -12,16 +12,16 @@
  * baseline presets (`New Zealand Red -> A_ B_ C_ D_ ee ww`, etc.) when editing Rabbits.
  */
 
-import { AlertCircle, AlertTriangle, CalendarDays, Loader2, ShieldAlert, X, type LucideIcon } from 'lucide-react';
-import React, { useEffect, useId, useMemo, useRef, useState, type RefObject } from 'react';
+import { CalendarDays, X } from 'lucide-react';
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useAnimalEditorForm } from './animalEditor/useAnimalEditorForm';
 import { EarNumberCollisionDialog } from './animalEditor/EarNumberCollisionDialog';
 import { AnimalEditorOffloadPrompt } from './animalEditor/AnimalEditorOffloadPrompt';
 import { AnimalEditorPhotoSection } from './animalEditor/AnimalEditorPhotoSection';
 import { AnimalEditorGeneticsSection } from './animalEditor/AnimalEditorGeneticsSection';
 import { AnimalEditorSpeciesFields } from './animalEditor/AnimalEditorSpeciesFields';
-import { DeleteAnimalDialog } from './animalEditor/DeleteAnimalDialog';
-import { countAnimalUsage, type AnimalUsage } from '../domain/animalUsage';
+import { AnimalEditorFooter } from './animalEditor/AnimalEditorFooter';
+import { AnimalEditorSaveFeedback } from './animalEditor/AnimalEditorSaveFeedback';
 import {
   resolveHerdBreedSpelling,
   suggestHerdBreedForTypedVariety,
@@ -86,7 +86,6 @@ import {
   CareLog,
   ClearedCarrierRecord,
   doesAnimalNeedAttention,
-  formatReadableDate,
   getSpeciesIdentifierLabels,
   getSpeciesParentLabels,
   isAnimalArchived,
@@ -172,91 +171,7 @@ function joinIsoDateParts(parts: { month: string; day: string; year: string }): 
   return `${year}-${mm}-${dd}`;
 }
 
-/** H4: the one line a keeper reads after a delete. Short, exact, and never a rollback claim. */
-function describeDeletedAnimal(name: string, usage: AnimalUsage | null, weightGrams: number): string {
-  const cleared: string[] = [];
-  const linked: string[] = [];
-  const addUsageCount = (target: string[], count: number, one: string, many: string) => {
-    if (count > 0) target.push(`${count} ${count === 1 ? one : many}`);
-  };
-  addUsageCount(cleared, usage?.photos ?? 0, 'photo', 'photos');
-  addUsageCount(cleared, usage?.careRecords ?? 0, 'care log', 'care logs');
-  addUsageCount(cleared, weightGrams > 0 ? 1 : 0, 'weight', 'weights');
-  addUsageCount(linked, usage?.breedingRecords ?? 0, 'breeding record', 'breeding records');
-  addUsageCount(linked, usage?.ledgerEntries ?? 0, 'expense record', 'expense records');
-  const descendants = (usage?.activePedigrees ?? 0) + (usage?.archivedPedigrees ?? 0);
-  const below =
-    descendants > 0
-      ? ` ${descendants} animal${descendants === 1 ? '' : 's'} below it keep${descendants === 1 ? 's' : ''} a parent marker.`
-      : '';
-  return `${name} moved to Deleted. Cleared with it: ${cleared.join(', ') || 'none'}. Still linked to its marker: ${linked.join(', ') || 'none'}. Restore to Active brings the row back, but cleared details stay cleared.${below} Backups: Hub → System Backup.`;
-}
 
-interface EditorWarningAction {
-  label: string;
-  onClick: () => void;
-  primary?: boolean;
-  buttonRef?: RefObject<HTMLButtonElement | null>;
-}
-
-/** One shared warning box for the editor's save-time alerts. */
-function EditorWarning({
-  icon: Icon,
-  tone,
-  headline,
-  detail,
-  actions,
-  disabled,
-  className = '',
-  style,
-}: {
-  icon: LucideIcon;
-  tone?: 'danger';
-  headline: string;
-  detail: string;
-  actions: EditorWarningAction[];
-  disabled?: boolean;
-  className?: string;
-  style?: React.CSSProperties;
-}) {
-  const danger = tone === 'danger';
-  return (
-    <div
-      role="alert"
-      style={style}
-      className={`${className} p-4 rounded-xl bg-[var(--workspace-terracotta-tint)] border ${danger ? 'border-[var(--workspace-danger)]' : 'border-[var(--workspace-terracotta)]'} space-y-3 text-xs`}
-    >
-      <div className="flex items-start gap-2.5">
-        <Icon
-          className={`w-5 h-5 mt-0.5 shrink-0 ${danger ? 'text-[var(--workspace-danger)]' : 'text-[var(--workspace-terracotta)]'}`}
-          aria-hidden="true"
-        />
-        <div className="space-y-1">
-          <div className="font-semibold text-[var(--workspace-ink)]">{headline}</div>
-          <p className="text-[var(--workspace-ink)] leading-relaxed">{detail}</p>
-        </div>
-      </div>
-      <div className="flex flex-wrap items-center justify-end gap-2">
-        {actions.map((action) => (
-          <button
-            key={`${action.label}-${action.primary ? 'primary' : 'secondary'}`}
-            ref={action.buttonRef}
-            type="button"
-            disabled={disabled}
-            onClick={action.onClick}
-            className={
-              action.primary
-                ? 'min-h-[36px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] text-xs font-semibold hover:opacity-95 disabled:opacity-55'
-                : 'min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)] disabled:opacity-55'
-            }
-          >
-            {action.label}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
 
 interface AnimalEditorModalProps {
   initialAnimal: Animal | null;
@@ -1210,6 +1125,23 @@ export function AnimalEditorModal({
     await submitAnimalForm();
   };
 
+  const reloadConflictAnimal = () => {
+    if (!concurrentConflict) return;
+    if (concurrentConflict.reloadOnly) {
+      const live =
+        concurrentConflict.remoteAnimal ??
+        (initialAnimal
+          ? speciesAnimals.find((a) => a.id === initialAnimal.id) ?? null
+          : null);
+      if (live) applyLatestRemoteAnimalToForm(live);
+      else onClose();
+      return;
+    }
+    if (concurrentConflict.remoteAnimal) {
+      applyLatestRemoteAnimalToForm(concurrentConflict.remoteAnimal);
+    }
+  };
+
   return (
     <>
     <DialogShell
@@ -1785,311 +1717,49 @@ export function AnimalEditorModal({
             photosOff={Boolean(photosOffNotice)}
           />
 
-          {activeWithdrawal?.isActive &&
-            !pendingWithdrawalWarning &&
-            ((status === 'Sold' && initialAnimal?.status !== 'Sold') ||
-              (culled && !initialAnimal?.culled)) && (
-              <div
-                role="status"
-                className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)]/75 border border-[var(--workspace-terracotta)]/70 flex items-start gap-2.5 text-xs"
-              >
-                <ShieldAlert
-                  className="w-4 h-4 text-[var(--workspace-terracotta)] mt-0.5 shrink-0"
-                  aria-hidden="true"
-                />
-                <div className="space-y-0.5">
-                  <div className="font-semibold text-[var(--workspace-ink)] font-mono tabular-nums">
-                    Active Medication Withdrawal ({activeWithdrawal.countdownLabel} · clears{' '}
-                    {formatReadableDate(activeWithdrawal.clearDateIso)})
-                  </div>
-                  <p className="text-[var(--workspace-muted)]">
-                    Medications: <strong className="text-[var(--workspace-ink)]">{activeWithdrawal.medicationSummary}</strong>.
-                    You will be asked to confirm before saving this change.
-                  </p>
-                </div>
-              </div>
-            )}
-
-          {pendingWithdrawalWarning && (
-            <EditorWarning
-              icon={ShieldAlert}
-              headline={pendingWithdrawalWarning.headline}
-              detail={pendingWithdrawalWarning.detail}
-              disabled={submitLock.isSubmitting}
-              actions={[
-                {
-                  label: 'Keep Editing',
-                  onClick: () => setPendingWithdrawalWarning(null),
-                },
-                {
-                  label: submitLock.isSubmitting
-                    ? 'Saving...'
-                    : 'Confirm Withdrawal Hold & Save',
-                  onClick: () => void checkCapacityThenSave(),
-                  primary: true,
-                },
-              ]}
-            />
-          )}
-
-          {cagesEnabled && pendingCapacityWarning && (
-            <EditorWarning
-              icon={AlertTriangle}
-              tone="danger"
-              headline={pendingCapacityWarning.headline}
-              detail={pendingCapacityWarning.detail}
-              disabled={submitLock.isSubmitting}
-              actions={[
-                {
-                  label: 'Keep Editing',
-                  onClick: () => setPendingCapacityWarning(null),
-                },
-                {
-                  label: submitLock.isSubmitting
-                    ? 'Saving...'
-                    : 'Confirm Over-Capacity & Save',
-                  onClick: () => void executeSave(),
-                  primary: true,
-                },
-              ]}
-            />
-          )}
-
-          {concurrentConflict && (
-            <div
-              role="alert"
-              className="p-4 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-danger)] space-y-3 text-xs"
-            >
-              {concurrentConflict.reloadOnly ? (
-                <>
-                  <div className="flex items-start gap-2.5">
-                    <AlertCircle
-                      className="w-5 h-5 text-[var(--workspace-danger)] mt-0.5 shrink-0"
-                      aria-hidden="true"
-                    />
-                    <p className="text-[var(--workspace-ink)] leading-relaxed font-semibold">
-                      {concurrentConflict.message}
-                    </p>
-                  </div>
-                  <div className="flex flex-wrap items-center justify-end gap-2">
-                    <button
-                      type="button"
-                      disabled={submitLock.isSubmitting}
-                      onClick={() => {
-                        const live =
-                          concurrentConflict.remoteAnimal ??
-                          (initialAnimal
-                            ? speciesAnimals.find((a) => a.id === initialAnimal.id) ?? null
-                            : null);
-                        if (live) applyLatestRemoteAnimalToForm(live);
-                        else onClose();
-                      }}
-                      className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)] disabled:opacity-55"
-                    >
-                      Reload This Animal
-                    </button>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <div className="flex items-start gap-2.5">
-                    <AlertCircle
-                      className="w-5 h-5 text-[var(--workspace-danger)] mt-0.5 shrink-0"
-                      aria-hidden="true"
-                    />
-                    <div className="space-y-1">
-                      <div className="font-semibold text-[var(--workspace-ink)]">
-                        This animal changed in another tab.
-                      </div>
-                      <p className="text-[var(--workspace-ink)] leading-relaxed">
-                        Reload This Animal throws away what you typed and loads the saved copy.
-                      </p>
-                      <p className="text-[var(--workspace-ink)] leading-relaxed">
-                        Overwrite With My Edits saves what you typed. Your typed entries are kept.
-                      </p>
-                      <p className="text-[var(--workspace-muted)] leading-relaxed">
-                        Changed here too:{' '}
-                        <strong>
-                          {concurrentConflict.overwriteFields.map((f) => f.label).join(', ')}
-                        </strong>
-                        .
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex flex-wrap items-center justify-end gap-2">
-                    <button
-                      type="button"
-                      disabled={submitLock.isSubmitting}
-                      onClick={() => {
-                        if (concurrentConflict.remoteAnimal) {
-                          applyLatestRemoteAnimalToForm(concurrentConflict.remoteAnimal);
-                        }
-                      }}
-                      className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)] disabled:opacity-55"
-                    >
-                      Reload This Animal
-                    </button>
-                    <button
-                      type="button"
-                      disabled={submitLock.isSubmitting}
-                      onClick={() => void executeSave(true)}
-                      className="min-h-[36px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-danger)] text-[var(--workspace-on-danger)] text-xs font-semibold hover:opacity-95 disabled:opacity-55"
-                    >
-                      {submitLock.isSubmitting ? 'Saving...' : 'Overwrite With My Edits'}
-                    </button>
-                  </div>
-                </>
-              )}
-            </div>
-          )}
-
-          {submitGuardError && (
-            <div ref={saveFailureAlertRef} className="space-y-2">
-              <div
-                role="alert"
-                className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs font-medium text-[var(--workspace-ink)]"
-              >
-                {submitGuardError}
-              </div>
-              {onOpenRecoveryBackups &&
-                submitGuardError.includes('Open Recovery & Backups') && (
-                  <button
-                    type="button"
-                    onClick={onOpenRecoveryBackups}
-                    className="min-h-[40px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95"
-                  >
-                    Open Recovery &amp; Backups
-                  </button>
-                )}
-            </div>
-          )}
+          <AnimalEditorSaveFeedback
+            aw={activeWithdrawal}
+            st={status}
+            ia={initialAnimal}
+            cu={culled}
+            pww={pendingWithdrawalWarning}
+            pcw={pendingCapacityWarning}
+            ce={cagesEnabled}
+            is={submitLock.isSubmitting}
+            cc={concurrentConflict}
+            sge={submitGuardError}
+            sfar={saveFailureAlertRef}
+            ocww={() => setPendingWithdrawalWarning(null)}
+            ocws={() => void checkCapacityThenSave()}
+            occw={() => setPendingCapacityWarning(null)}
+            occsv={() => void executeSave()}
+            orca={reloadConflictAnimal}
+            ooca={() => void executeSave(true)}
+            oorb={onOpenRecoveryBackups}
+          />
 
           </DialogScrollBody>
 
-          <div
-            data-dialog-footer=""
-            className="aad-foot shrink-0 border-t border-[var(--workspace-border)] bg-[var(--workspace-surface)] px-6 py-4 flex flex-col"
-          >
-            {ageWarning && (
-              <p
-                role="status"
-                style={{ order: 1 }}
-                className="mb-3 text-xs text-[var(--workspace-terracotta)]"
-              >
-                {ageWarning}
-              </p>
-            )}
-            <div
-              style={{ order: 3 }}
-              className="flex flex-wrap items-center justify-between gap-3"
-            >
-            {isEditing && onDelete ? (
-              confirmDelete && initialAnimal ? (
-                <DeleteAnimalDialog
-                  animalName={initialAnimal.name || 'this animal'}
-                  animalId={initialAnimal.id}
-                  snapshot={deleteSnapshot?.()}
-                  busy={submitLock.isSubmitting}
-                  onKeep={() => setConfirmDelete(false)}
-                  onArchive={
-                    onArchive
-                      ? () => {
-                          void submitLock.runLocked(async () => {
-                            await onArchive(initialAnimal);
-                            onClose();
-                          });
-                        }
-                      : undefined
-                  }
-                  onDeleteAnyway={() => {
-                    void submitLock.runLocked(async () => {
-                      const liveSnapshot = deleteSnapshot?.();
-                      const usage = liveSnapshot
-                        ? countAnimalUsage(liveSnapshot, initialAnimal.id)
-                        : null;
-                      const finished = (await onDelete(initialAnimal)) !== false;
-                      const label = initialAnimal.name || 'That animal';
-                      setDeletedNotice(
-                        finished
-                          ? describeDeletedAnimal(label, usage, initialAnimal.weightGrams ?? 0)
-                          : `The delete did not finish. ${label} may still be in the herd. Check the herd list and try again.`
-                      );
-                    });
-                  }}
-                />
-              ) : (
-                <button
-                  type="button"
-                  disabled={submitLock.isSubmitting}
-                  onClick={() => setConfirmDelete(true)}
-                  className="min-h-[42px] px-4 py-2 rounded-lg border border-[var(--workspace-border)] text-xs font-medium text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] disabled:opacity-55"
-                >
-                  Delete Animal
-                </button>
-              )
-            ) : (
-              <div />
-            )}
-
-            {confirmDiscard && (
-              // The same ask row the list screens use (ConfirmDeletePrompt), drawn here so the editor
-              // chunk graph gains no chunk of its own.
-              <div
-                ref={confirmDiscardRowRef}
-                tabIndex={-1}
-                className="basis-full flex flex-wrap items-center gap-2 rounded-lg border border-[var(--workspace-danger)]/60 bg-[var(--workspace-terracotta-tint)]/40 p-2 outline-none"
-              >
-                <span
-                  role="alert"
-                  className="flex-1 min-w-[180px] text-[11px] font-medium text-[var(--workspace-danger)]"
-                >
-                  {`Close without saving? The changes to "${name.trim() || initialAnimal?.name || `this ${speciesProfile.name}`}" will be lost.`}
-                </span>
-                <button
-                  type="button"
-                  onClick={onClose}
-                  className="min-h-[32px] px-2.5 py-1 rounded-lg bg-[var(--workspace-danger)] text-[var(--workspace-on-danger)] text-[11px] font-semibold"
-                >
-                  Discard changes
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setConfirmDiscard(false);
-                    returnToEditedField();
-                  }}
-                  className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] text-[11px]"
-                >
-                  Keep editing
-                </button>
-              </div>
-            )}
-            <div className="aad-act flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                disabled={submitLock.isSubmitting}
-                onClick={requestClose}
-                className="min-h-[48px] px-4 py-2 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] disabled:opacity-55"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={submitLock.isSubmitting}
-                aria-busy={submitLock.isSubmitting}
-                aria-label={`Save ${speciesProfile.name}`}
-                className="min-h-[48px] px-5 py-2 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 disabled:opacity-60 inline-flex items-center justify-center gap-1.5"
-              >
-                {submitLock.isSubmitting && (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
-                )}
-                {submitLock.isSubmitting
-                  ? `Saving ${speciesProfile.name}...`
-                  : `Save ${speciesProfile.name}`}
-              </button>
-            </div>
-            </div>
-          </div>
+          <AnimalEditorFooter
+            aw={ageWarning}
+            sn={speciesProfile.name}
+            nm={name}
+            ie={isEditing}
+            ia={initialAnimal}
+            cd={confirmDelete}
+            scd={setConfirmDelete}
+            cds={confirmDiscard}
+            scds={setConfirmDiscard}
+            cdrr={confirmDiscardRowRef}
+            rtef={returnToEditedField}
+            rc={requestClose}
+            oc={onClose}
+            sl={submitLock}
+            od={onDelete}
+            ds={deleteSnapshot}
+            oa={onArchive}
+            sdn={setDeletedNotice}
+          />
         </form>
         )}
       </div>

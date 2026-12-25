@@ -795,3 +795,39 @@ describe('CalendarImportModal', () => {
     );
   });
 });
+
+describe('CalendarImportModal sample-parent rows', () => {
+  it('flags a pairing matched to a sample animal before anything is written', () => {
+    const sampleAnimals = [
+      createEmptyAnimal({
+        id: 'seed-rabbit-sire',
+        name: 'Sample Sire',
+        species: 'Rabbit',
+        sex: 'Male',
+      }),
+      createEmptyAnimal({ id: 'a-doe', name: 'Daisy', species: 'Rabbit', sex: 'Female' }),
+    ];
+    const ics = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'BEGIN:VEVENT',
+      'UID:e-sample',
+      'SUMMARY:RAB - bred Sample Sire x Daisy',
+      'DTSTART;VALUE=DATE:20261203',
+      'END:VEVENT',
+      'END:VCALENDAR',
+    ].join('\r\n');
+    render(
+      <CalendarImportModal
+        open
+        onClose={vi.fn()}
+        speciesProfiles={profiles}
+        animals={sampleAnimals}
+        settings={settings}
+        initialIcsText={ics}
+      />
+    );
+    expect(screen.getByText(/Sample parent warning: Sample Sire is a sample animal/)).toBeTruthy();
+    expect(screen.getByText(/offspring will be sample data too/)).toBeTruthy();
+  });
+});

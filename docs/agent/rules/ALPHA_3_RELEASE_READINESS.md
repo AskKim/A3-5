@@ -67,8 +67,9 @@ the write in `upsertSpeciesRow` (`src/storage/sqliteRowWriters.ts`), the read in
 1. **Tag and release — done 2026-12-21.** The tag `v0.1.0-alpha.3` is cut and published on
    `AskKim/Pedigree` `release` at `baadeb2`; rows that waited for it can start. Publishing remains
    the owner's call (`release-dispatch`, `release-final-go-no-go`).
-2. **First-run landing** — choose whether fresh setup lands on All Species or the Dashboard
-   (`click-through`): the product and the journey disagree, so no code edit closes it.
+2. **First-run landing — decided 2026-12-24: Home (All Species).** Kim's call: "Home is home lol."
+   Fresh setup now lands on Home (`38eace21d`), and the click-through gate expects Home (All Species)
+   again (the product and the journey agree).
 3. **Search Console plus sitemap** — add the Google and Bing verification secrets, verify the property in Google Search Console and Bing Webmaster Tools, and submit the sitemap (`account-verification-strings`).
 4. **`lightningcss` licence** — 12 MPL-2.0 build-time packages: accept on the record or replace it.
 5. **Installed-client upgrade** — needs a tagged build or a device holding the last build
@@ -108,7 +109,7 @@ the named files are now 25–897 lines, leaving one file over the line
 
 ### Her order
 
-1. Decide the first-run landing (All Species or Dashboard) and accept or reject `lightningcss`. The
+1. Accept or reject `lightningcss`. The first-run landing is decided: Home (All Species). The
    release dispatch is done for `v0.1.0-alpha.3`: the tag is cut and published on 2026-12-21, on
    `AskKim/Pedigree` `release` at `baadeb2`. Promote the release branch and press Deploy Pages in
    `AskKim/Pedigree` if the live site should move. Rows that waited for the tag can start, including

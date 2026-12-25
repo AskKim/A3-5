@@ -22,6 +22,7 @@ import { litterKitCountMessage } from '../../domain/litterKitCount';
 import { formatPairingLabel } from '../../domain/pairingLabel';
 import {
   BiologicalSex,
+  collectSampleManagedAnimalIds,
   BREEDING_STATUSES,
   BreedingStatus,
   formatBreedingStatusForSpecies,
@@ -40,6 +41,7 @@ import { isAppRouteEnabled } from '../../app/ModuleHider';
 import { DialogScrollBody, DialogShell } from '../DialogShell';
 import { WeightField } from '../WeightUnitSelect';
 import { ModuleOwned } from '../ModuleOwned';
+import { SampleParentWarning } from '../SampleParentWarning';
 
 import type { BreedingBindings } from './useBreedingBindings';
 import { juniorAgeMonthsForSpecies, nowEpochMs } from '../../domain/models/helpers';
@@ -62,6 +64,7 @@ const mutedSmall = 'text-[11px] text-[var(--workspace-muted)]';
 
 type LitterOutcomeModalProps = Pick<
   BreedingBindings,
+  | 'animals'
   | 'baseId'
   | 'closeOutcomeModal'
   | 'editingRecord'
@@ -347,7 +350,12 @@ function LitterMilestonesPanel({
 }
 
 export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
-  const { onGoToHerd, outAddKitsToHerd, setAddKitsToHerd, baseId, closeOutcomeModal, editingRecord, effectiveWeightUnit, hasLitterTattooConflict, idLabels, litterTattooConflicts, notes, outBirthIso, outConflictError, outExistingLitterKitCount, outFostered, outKitCount, outKitInheritance, outLive, outMilestones, outNotes, outOffspringDrafts, outOverrideInput, outRegisterCount, outShiftPostBirthTasks, outStatus, outStillborn, outUltrasoundDateIso, outUltrasoundFetalCount, outUltrasoundProjectedDueIso, outUltrasoundResult, outWeaned, outWeanedDateIso, outcomeDialogRef, outcomeMissedCleanupCount, outcomeStalePostBirth, outcomeSubmitLock, setBreedingCertPreview, setOutBirthIso, setOutConflictError, setOutFostered, setOutLive, setOutMilestones, setOutNotes, setOutOffspringDrafts, setOutOverrideInput, setOutShiftPostBirthTasks, setOutStatus, setOutStillborn, setOutUltrasoundDateIso, setOutUltrasoundFetalCount, setOutUltrasoundProjectedDueIso, setOutUltrasoundResult, setOutWeaned, setOutWeanedDateIso, speciesProfile, status, submitOutcome, syncOffspringDraftCount, weightInputMeta } = props;
+  const { animals, onGoToHerd, outAddKitsToHerd, setAddKitsToHerd, baseId, closeOutcomeModal, editingRecord, effectiveWeightUnit, hasLitterTattooConflict, idLabels, litterTattooConflicts, notes, outBirthIso, outConflictError, outExistingLitterKitCount, outFostered, outKitCount, outKitInheritance, outLive, outMilestones, outNotes, outOffspringDrafts, outOverrideInput, outRegisterCount, outShiftPostBirthTasks, outStatus, outStillborn, outUltrasoundDateIso, outUltrasoundFetalCount, outUltrasoundProjectedDueIso, outUltrasoundResult, outWeaned, outWeanedDateIso, outcomeDialogRef, outcomeMissedCleanupCount, outcomeStalePostBirth, outcomeSubmitLock, setBreedingCertPreview, setOutBirthIso, setOutConflictError, setOutFostered, setOutLive, setOutMilestones, setOutNotes, setOutOffspringDrafts, setOutOverrideInput, setOutShiftPostBirthTasks, setOutStatus, setOutStillborn, setOutUltrasoundDateIso, setOutUltrasoundFetalCount, setOutUltrasoundProjectedDueIso, setOutUltrasoundResult, setOutWeaned, setOutWeanedDateIso, speciesProfile, status, submitOutcome, syncOffspringDraftCount, weightInputMeta } = props;
+  const sampleManagedIds = collectSampleManagedAnimalIds(animals);
+  const sampleParentLitter = Boolean(
+    editingRecord &&
+      (sampleManagedIds.has(editingRecord.sireId) || sampleManagedIds.has(editingRecord.damId))
+  );
   // The counts are animals, not grams: each label names the species' own word for its young
   // (Kit for a rabbit), so no field can be read as a weight.
   const young = pluralizeSpeciesLabel(speciesProfile.offspringLabel).toLowerCase();
@@ -824,6 +832,8 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                 </p>
               )}
             </div>
+
+            {outAddKitsToHerd && sampleParentLitter && <SampleParentWarning subject="kits" />}
 
             {outOffspringDrafts.length > 0 && (
               <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2.5">
