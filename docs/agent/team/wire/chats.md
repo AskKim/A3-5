@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-25 03:51 CST — chats (chat: chat id freebuff/ddd1f9de86a4b646068f0abc)
+
+- Did: Shape 19 done-without-check sweep on AskKim/A3-5 origin/main ee1f62ff8: read REMAINING_WORK.md, both earlier shape 19 sweeps, WALK_FINDINGS.md, FRESH_EYES_EDGE_CASES.yaml, MODULE_KEEP_OFF.md, the closed-defect registers in state and findings pages, and known-red-tests.json. 71 rows found, 66 with proof, 5 with none (S1, S2, S4, B1, B2); 12 proofs are commit or source read only. STORAGE-FULL-FIRST-RUN-STALL-1 is marked fixed with a component test but its own browser walk on 8565af04 fails items 3a, 3c and 4; also weak: SHAPE7-ACCEPT-DEFAULT-1 and A11Y F3. Next job for each row named on the page; nothing fixed here.
+- Ref: State page docs/agent/state/SHAPE-19-DONE-WITHOUT-CHECK-2026-12-25.md; docs index rows in docs/README.md and docs/agent/README.md and LIVE_DOCS line; docs only, no app, test, gate, prompt or AGENTS.md change. Landing via Merge Train to follow.
+- Do not repeat: No fix built; the top row needs a new work order for App.tsx outcome wire and first-run route hold.
+- Chat: chat id freebuff/ddd1f9de86a4b646068f0abc
+
 ### 2026-12-25 03:18 CST — chats (chat: chat id freebuff/ddd1f9de86a4b646068f0abc)
 
 - Did: Shape 44 follow-up on AskKim/A3-5 origin/main 3c2d7bcc1: toggle Manual Offline Mode on to off in the same open tab after build B deferred. Built A (keeper build base /; entry assets/index-CIAxpr7l.js, 377,666 B, commit 3c2d7bcc, builtAt 2026-12-25T09:06:47.929Z) and scratch marker B (keeper build base /; entry assets/index-CUr9fR_l.js, 377,696 B, commit a0056c62, builtAt 2026-12-25T09:07:12.232Z; header wordmark, Getting Started heading and Home document title gain '(second build)'); one Node server on 127.0.0.1:44369 switched A to B, Playwright 1.65.2 headless Chromium 159.0.8154.6 at 390x844, fresh profile, one tab. Switch enabled 09:10:13.861Z; B deployed 09:10:15.690Z; 90,034 ms watch with 18 focus/visibility pings, 0 navigations, 0 B assets, entry stayed A, 1 GET /sw.js and 'A newer offline helper was downloaded.'; same tab switched Manual Offline Mode off at 09:11:49.254Z; update seen at 2,034 ms, one self-reload to /settings/?fresh=1798189910031.9001, 1 distinct fresh URL, entry A to B, header 'The Free Pedigree Project (second build)'; next 60,115 ms no second update, 0 console errors, 0 page errors, 0 failed requests. All five numbered steps MET. Next job: none named.
