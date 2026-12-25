@@ -41,6 +41,19 @@ interface ThemePresetOption {
   colors: CustomThemeColors;
 }
 
+/**
+ * Fixed colour literals used outside CSS theme variables (audit 141). Values match the former
+ * inline literals: print papers and presets, chart series, brand logo paths and canvas fallbacks.
+ */
+export const P_GROWTH_SAGE = '#2d5a3d';
+export const P_GROWTH_TERRA = '#b85d3b';
+export const P_GROWTH_SLATE = '#2e5c78';
+export const P_GROWTH_CHESTNUT = '#8c6239';
+export const P_GROWTH_PLUM = '#6a4c93';
+export const P_GROWTH_TEAL = '#198276';
+export const P_GROWTH_CRIMSON = '#a63d40';
+export const P_GROWTH_OLIVE = '#526a40';
+
 export const DEFAULT_WARM_THEME_COLORS: Required<CustomThemeColors> = {
   // Warm Parchment & Copper (Light)
   lightPrimary: '#2D5E3F',
@@ -213,6 +226,7 @@ function isAccessibleHighContrastColors(custom?: CustomThemeColors): boolean {
     (key) => custom[key]?.toUpperCase() === preset[key].toUpperCase()
   );
 }
+
 
 /**
  * Resolves the complete CSS variable map for the active `themeMode` and `customColors`.

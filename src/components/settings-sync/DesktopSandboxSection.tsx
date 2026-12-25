@@ -168,7 +168,7 @@ export function DesktopSandboxSection() {
 
       {notice && (
         <div
-          role="status"
+          role={notice.isError ? 'alert' : 'status'}
           className={`p-2.5 rounded-xl border text-[11px] ${
             notice.isError
               ? 'bg-red-50 border-red-200 text-red-800 dark:bg-red-950/40 dark:border-red-900 dark:text-red-200'
@@ -182,12 +182,12 @@ export function DesktopSandboxSection() {
       {pendingDelete && (
         <div
           role="alertdialog"
-          aria-label={`Confirm delete ${pendingDelete.name}`}
+          aria-label={`Warning: confirm delete ${pendingDelete.name}`}
           className="p-3 rounded-xl border border-red-300 bg-red-50 dark:bg-red-950/40 dark:border-red-900 space-y-2"
         >
           <div className="flex items-center gap-1.5 font-semibold text-red-800 dark:text-red-200">
             <Trash2 className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span>Delete sandbox &ldquo;{pendingDelete.name}&rdquo;?</span>
+            <span>Warning: delete sandbox &ldquo;{pendingDelete.name}&rdquo;?</span>
           </div>
           <p className="text-[11px] text-red-700 dark:text-red-300">
             This permanently deletes its local folder ({pendingDelete.id}). Back up first if you
@@ -206,6 +206,7 @@ export function DesktopSandboxSection() {
               type="button"
               disabled={busy}
               onClick={() => void handleConfirmDelete()}
+              title="Warning"
               className="min-h-[34px] px-3 py-1 rounded-xl bg-red-700 text-white font-semibold text-[11px]"
             >
               Delete permanently
@@ -306,8 +307,8 @@ export function DesktopSandboxSection() {
                     disabled={busy || sandboxes.length <= 1 || isActive}
                     title={
                       isActive
-                        ? 'Switch to another sandbox first before deleting the active sandbox'
-                        : 'Delete sandbox'
+                        ? 'Warning: switch to another sandbox first before deleting the active sandbox'
+                        : 'Warning: delete sandbox'
                     }
                     onClick={() => setPendingDelete(entry)}
                     className="min-h-[32px] px-2.5 py-1 rounded-lg border border-red-200 text-red-700 dark:text-red-300 text-[11px] inline-flex items-center gap-1 disabled:opacity-40"

@@ -7,13 +7,13 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 840
-- **Reusable Framework (non-content-specific):** 109 (13.0%)
+- **Total Non-Test Source Modules:** 844
+- **Reusable Framework (non-content-specific):** 109 (12.9%)
   - Engine Foundation (`src/engine/`): 61
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 18
-- **Content-Specific Modules:** 731 (87.0%)
-  - Domain Engines (`src/domain/`): 188
+- **Content-Specific Modules:** 735 (87.1%)
+  - Domain Engines (`src/domain/`): 192
   - App Composition & Configs (`src/app/`): 61
   - Storage Adapters & Workers (`src/storage/`): 48
   - Native Bridge (`src/native/`): 1
@@ -162,9 +162,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (731)
+## 2. Content-Specific Modules (735)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (188)
+### Domain Engines & Compatibility Facades (`src/domain/`) (192)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -352,6 +352,10 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/taskMaster.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/tasksScreenPrint.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/themePalette.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/themePaletteBinder.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/themePaletteGoogle.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/themePalettePreview.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/themePalettePrint.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/upgradeGate.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/woolFiber.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/workspaceBackupParsing.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |

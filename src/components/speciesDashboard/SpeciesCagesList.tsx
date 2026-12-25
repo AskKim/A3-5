@@ -257,6 +257,11 @@ export function SpeciesCagesList({
                                         void handleQuickAssignSelect(c, picked);
                                       }
                                     }}
+                                    aria-describedby={
+                                      pendingConfirmForCage
+                                        ? `${c.id}-cage-confirm-warning`
+                                        : undefined
+                                    }
                                     className="w-full min-h-[36px] pl-8 pr-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs text-[var(--workspace-ink)] disabled:opacity-55"
                                   >
                                     <option value="">
@@ -293,6 +298,7 @@ export function SpeciesCagesList({
 
                             {pendingConfirmForCage && (
                               <div
+                                id={`${c.id}-cage-confirm-warning`}
                                 role="alert"
                                 className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-danger)] space-y-2 text-xs"
                               >

@@ -153,7 +153,7 @@ function renderToMainThreadCanvasDataUrl(
     if (!jCtx) {
       throw new Error('2D Canvas JPEG fallback context unavailable.');
     }
-    jCtx.fillStyle = '#F7F2E7';
+    jCtx.fillStyle = 'rgb(247, 242, 231)';
     jCtx.fillRect(0, 0, safeDims.width, safeDims.height);
     jCtx.drawImage(canvas, 0, 0);
     const jpegUrl = jpegCanvas.toDataURL('image/jpeg', quality);
@@ -198,7 +198,7 @@ async function renderToOffscreenWorkerDataUrl(
       if (!jCtx) {
         throw new Error('OffscreenCanvas 2D JPEG fallback context unavailable.');
       }
-      jCtx.fillStyle = '#F7F2E7';
+      jCtx.fillStyle = 'rgb(247, 242, 231)';
       jCtx.fillRect(0, 0, safeDims.width, safeDims.height);
       jCtx.drawImage(canvas, 0, 0);
       const jpegBlob = await jpegCanvas.convertToBlob({ type: 'image/jpeg', quality });

@@ -43,6 +43,17 @@ import { formatLegCount, mergeEnteredAnimalIdsWithResults } from './showResults'
 
 import { slugifySegment } from './inputSanitization';
 import { CustomThemeColors, DEFAULT_WARM_THEME_COLORS } from './themePalette';
+import {
+  P_BLACK,
+  P_HAIRLINE,
+  P_INK_GREEN,
+  P_MUTED_GREEN,
+  P_PAPER,
+  P_ZINC300,
+  P_ZINC700,
+  P_ZINC800,
+  P_ZINC900,
+} from './themePaletteBinder';
 import { ensurePrintInkHex } from './pedigreePrintStyles';
 import { defaultHtmlMetaTags, renderHtmlDocument } from '@engine/render/htmlDocument';
 import {
@@ -82,15 +93,15 @@ export function resolveBinderPalette(
   if (colorMode === 'ink_saver') {
     return {
       mode: 'ink_saver',
-      paperBg: '#FFFFFF',
-      ink: '#000000',
-      mutedInk: '#3F3F46',
-      primary: '#000000',
-      accent: '#18181B',
-      male: '#18181B',
-      female: '#3F3F46',
-      border: '#27272A',
-      hairline: '#D4D4D8',
+      paperBg: P_PAPER,
+      ink: P_BLACK,
+      mutedInk: P_ZINC700,
+      primary: P_BLACK,
+      accent: P_ZINC900,
+      male: P_ZINC900,
+      female: P_ZINC700,
+      border: P_ZINC800,
+      hairline: P_ZINC300,
     };
   }
 
@@ -109,15 +120,15 @@ export function resolveBinderPalette(
 
   return {
     mode: 'color',
-    paperBg: '#FFFFFF',
-    ink: '#171C17',
-    mutedInk: '#4A524A',
+    paperBg: P_PAPER,
+    ink: P_INK_GREEN,
+    mutedInk: P_MUTED_GREEN,
     primary,
     accent,
     male,
     female: accent,
     border: primary,
-    hairline: '#D1D5D1',
+    hairline: P_HAIRLINE,
   };
 }
 

@@ -31,6 +31,16 @@ import {
   WeightUnit,
   YMD_DATE,
 } from './models';
+import {
+  P_GROWTH_CHESTNUT,
+  P_GROWTH_CRIMSON,
+  P_GROWTH_OLIVE,
+  P_GROWTH_PLUM,
+  P_GROWTH_SAGE,
+  P_GROWTH_SLATE,
+  P_GROWTH_TEAL,
+  P_GROWTH_TERRA,
+} from './themePalette';
 
 interface SeasonBucket {
   seasonKey: string;
@@ -182,14 +192,14 @@ interface ComparativeGrowthChartModel {
 }
 
 export const GROWTH_CHART_COLORS: ReadonlyArray<string> = [
-  '#2d5a3d', // Workspace sage
-  '#b85d3b', // Terracotta
-  '#2e5c78', // Slate blue
-  '#8c6239', // Warm chestnut
-  '#6a4c93', // Plum
-  '#198276', // Deep teal
-  '#a63d40', // Crimson
-  '#526a40', // Olive
+  P_GROWTH_SAGE, // Workspace sage
+  P_GROWTH_TERRA, // Terracotta
+  P_GROWTH_SLATE, // Slate blue
+  P_GROWTH_CHESTNUT, // Warm chestnut
+  P_GROWTH_PLUM, // Plum
+  P_GROWTH_TEAL, // Deep teal
+  P_GROWTH_CRIMSON, // Crimson
+  P_GROWTH_OLIVE, // Olive
 ];
 
 /**

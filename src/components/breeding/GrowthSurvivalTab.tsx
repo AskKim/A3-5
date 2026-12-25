@@ -24,6 +24,7 @@ import {
   type SpeciesProfile,
   type WeightUnit,
 } from '../../domain/models';
+import { P_GROWTH_SAGE, P_GROWTH_TERRA } from '../../domain/themePalette';
 import { SurvivalParentPerformancePanel } from './GrowthSurvivalPanels';
 import { nearestChartHit, useSpreadChartHits } from './growthChartHits';
 
@@ -331,11 +332,11 @@ export function GrowthSurvivalTab(props: GrowthSurvivalTabProps): ReactElement {
               </h3>
               <div className="flex items-center gap-4 text-[11px] text-[var(--workspace-muted)]">
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="w-3.5 h-0.5 bg-[#2d5a3d]" />
+                  <span className="w-3.5 h-0.5" style={{ backgroundColor: P_GROWTH_SAGE }} />
                   Live Birth %
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="w-3.5 h-0.5 bg-[#b85d3b]" />
+                  <span className="w-3.5 h-0.5" style={{ backgroundColor: P_GROWTH_TERRA }} />
                   Weaning Survival %
                 </span>
               </div>
@@ -385,7 +386,7 @@ export function GrowthSurvivalTab(props: GrowthSurvivalTabProps): ReactElement {
                 {seasonChartGeom.seasons.filter((s) => s.liveBirthRatePct !== null).length >= 2 && (
                   <polyline
                     fill="none"
-                    stroke="#2d5a3d"
+                    stroke={P_GROWTH_SAGE}
                     strokeWidth="2.5"
                     points={seasonChartGeom.seasons
                       .map((s, idx) =>
@@ -405,7 +406,7 @@ export function GrowthSurvivalTab(props: GrowthSurvivalTabProps): ReactElement {
                   2 && (
                   <polyline
                     fill="none"
-                    stroke="#b85d3b"
+                    stroke={P_GROWTH_TERRA}
                     strokeWidth="2.5"
                     points={seasonChartGeom.seasons
                       .map((s, idx) =>
@@ -439,7 +440,7 @@ export function GrowthSurvivalTab(props: GrowthSurvivalTabProps): ReactElement {
                           cx={x}
                           cy={seasonChartGeom.yPct(s.liveBirthRatePct)}
                           r="4.5"
-                          fill="#2d5a3d"
+                          fill={P_GROWTH_SAGE}
                           stroke="var(--workspace-surface)"
                           strokeWidth="1.5"
                           aria-hidden="true"
@@ -451,7 +452,7 @@ export function GrowthSurvivalTab(props: GrowthSurvivalTabProps): ReactElement {
                           cx={x}
                           cy={seasonChartGeom.yPct(s.weaningSurvivalRatePct)}
                           r="4.5"
-                          fill="#b85d3b"
+                          fill={P_GROWTH_TERRA}
                           stroke="var(--workspace-surface)"
                           strokeWidth="1.5"
                           aria-hidden="true"

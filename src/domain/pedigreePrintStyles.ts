@@ -19,6 +19,32 @@ import {
   mixHex,
   relativeLuminance,
 } from './themePalette';
+import {
+  P_BLACK,
+  P_INK_GREEN,
+  P_PAPER,
+  P_PRINT_BURG_ACCENT,
+  P_PRINT_BURG_CELL,
+  P_PRINT_BURG_DAM,
+  P_PRINT_BURG_PRIMARY,
+  P_PRINT_BURG_SIRE,
+  P_PRINT_CELL,
+  P_PRINT_CLASSIC_ACCENT,
+  P_PRINT_CLASSIC_DAM,
+  P_PRINT_CLASSIC_PRIMARY,
+  P_PRINT_CLASSIC_SIRE,
+  P_PRINT_INK,
+  P_PRINT_INK_CELL,
+  P_PRINT_INK_MIX,
+  P_PRINT_MUTED_GREEN,
+  P_PRINT_NAVY_ACCENT,
+  P_PRINT_NAVY_CELL,
+  P_PRINT_NAVY_DAM,
+  P_PRINT_NAVY_PRIMARY,
+  P_PRINT_NAVY_SIRE,
+  P_ZINC700,
+  P_ZINC900,
+} from './themePalettePrint';
 
 export type PedigreeColorPresetId =
   | 'classic_sage'
@@ -77,7 +103,7 @@ interface ResolvedPedigreePrintTheme {
   colorPreset: PedigreeColorPresetId;
   borderStyle: PedigreeBorderStyleId;
   layoutPreset: PedigreeLayoutPresetId;
-  paperBg: '#FFFFFF';
+  paperBg: typeof P_PAPER;
   inkHex: string;
   mutedInkHex: string;
   primaryHex: string;
@@ -94,34 +120,34 @@ export const PEDIGREE_COLOR_PRESETS: readonly PedigreeColorPresetSpec[] = [
     id: 'classic_sage',
     label: 'Classic Sage',
     description: 'Traditional forest green header with slate sire & terracotta dam accents.',
-    primaryHex: '#1E3F2A',
-    accentHex: '#2D5A3D',
-    sireHex: '#366685',
-    damHex: '#8C3F20',
-    borderHex: '#2D5A3D',
-    cellBorderHex: '#B8B3A8',
+    primaryHex: P_PRINT_CLASSIC_PRIMARY,
+    accentHex: P_PRINT_CLASSIC_ACCENT,
+    sireHex: P_PRINT_CLASSIC_SIRE,
+    damHex: P_PRINT_CLASSIC_DAM,
+    borderHex: P_PRINT_CLASSIC_ACCENT,
+    cellBorderHex: P_PRINT_CELL,
   },
   {
     id: 'royal_navy',
     label: 'Registry Navy & Gold',
     description: 'Deep navy headers with muted brass borders and cobalt/burgundy parent bars.',
-    primaryHex: '#1B365D',
-    accentHex: '#7A5C18',
-    sireHex: '#2B547E',
-    damHex: '#7C2D3B',
-    borderHex: '#1B365D',
-    cellBorderHex: '#AEBAC9',
+    primaryHex: P_PRINT_NAVY_PRIMARY,
+    accentHex: P_PRINT_NAVY_ACCENT,
+    sireHex: P_PRINT_NAVY_SIRE,
+    damHex: P_PRINT_NAVY_DAM,
+    borderHex: P_PRINT_NAVY_PRIMARY,
+    cellBorderHex: P_PRINT_NAVY_CELL,
   },
   {
     id: 'heritage_burgundy',
     label: 'Heritage Burgundy',
     description: 'Warm burgundy headings with espresso rules.',
-    primaryHex: '#5C1D28',
-    accentHex: '#4A3728',
-    sireHex: '#345978',
-    damHex: '#8C3340',
-    borderHex: '#5C1D28',
-    cellBorderHex: '#C4B6B2',
+    primaryHex: P_PRINT_BURG_PRIMARY,
+    accentHex: P_PRINT_BURG_ACCENT,
+    sireHex: P_PRINT_BURG_SIRE,
+    damHex: P_PRINT_BURG_DAM,
+    borderHex: P_PRINT_BURG_PRIMARY,
+    cellBorderHex: P_PRINT_BURG_CELL,
   },
   {
     id: 'workspace_palette',
@@ -132,18 +158,18 @@ export const PEDIGREE_COLOR_PRESETS: readonly PedigreeColorPresetSpec[] = [
     sireHex: DEFAULT_WARM_THEME_COLORS.lightMale,
     damHex: DEFAULT_WARM_THEME_COLORS.lightAccent,
     borderHex: DEFAULT_WARM_THEME_COLORS.lightPrimary,
-    cellBorderHex: '#B8B3A8',
+    cellBorderHex: P_PRINT_CELL,
   },
   {
     id: 'monochrome_ink',
     label: 'Ink Saver (B&W)',
     description: 'Pure black & charcoal lines optimized for monochrome laser or thermal print.',
-    primaryHex: '#000000',
-    accentHex: '#18181B',
-    sireHex: '#18181B',
-    damHex: '#3F3F46',
-    borderHex: '#000000',
-    cellBorderHex: '#9CA3AF',
+    primaryHex: P_BLACK,
+    accentHex: P_ZINC900,
+    sireHex: P_ZINC900,
+    damHex: P_ZINC700,
+    borderHex: P_BLACK,
+    cellBorderHex: P_PRINT_INK_CELL,
   },
 ];
 
@@ -256,10 +282,10 @@ export function ensurePrintInkHex(rawHex: string | undefined, fallbackHex: strin
     : fallbackHex.toUpperCase();
   const lum = relativeLuminance(valid);
   if (lum > 0.34) {
-    return mixHex(valid, '#141B15', 0.56);
+    return mixHex(valid, P_PRINT_INK_MIX, 0.56);
   }
   if (lum > 0.22) {
-    return mixHex(valid, '#141B15', 0.3);
+    return mixHex(valid, P_PRINT_INK_MIX, 0.3);
   }
   return valid;
 }
@@ -363,15 +389,15 @@ export function resolvePedigreePrintTheme(
       colorPreset,
       borderStyle,
       layoutPreset,
-      paperBg: '#FFFFFF',
-      inkHex: '#000000',
-      mutedInkHex: '#3F3F46',
-      primaryHex: '#000000',
-      accentHex: '#18181B',
-      sireHex: '#18181B',
-      damHex: '#3F3F46',
-      borderHex: '#000000',
-      cellBorderHex: '#9CA3AF',
+      paperBg: P_PAPER,
+      inkHex: P_BLACK,
+      mutedInkHex: P_ZINC700,
+      primaryHex: P_BLACK,
+      accentHex: P_ZINC900,
+      sireHex: P_ZINC900,
+      damHex: P_ZINC700,
+      borderHex: P_BLACK,
+      cellBorderHex: P_PRINT_INK_CELL,
       isMonochrome: true,
     };
   }
@@ -393,15 +419,15 @@ export function resolvePedigreePrintTheme(
       colorPreset,
       borderStyle,
       layoutPreset,
-      paperBg: '#FFFFFF',
-      inkHex: '#171C17',
-      mutedInkHex: '#434D42',
+      paperBg: P_PAPER,
+      inkHex: P_INK_GREEN,
+      mutedInkHex: P_PRINT_MUTED_GREEN,
       primaryHex: primary,
       accentHex: accent,
       sireHex: sire,
       damHex: accent,
       borderHex: primary,
-      cellBorderHex: '#B8B3A8',
+      cellBorderHex: P_PRINT_CELL,
       isMonochrome: false,
     };
   }
@@ -413,9 +439,9 @@ export function resolvePedigreePrintTheme(
     colorPreset,
     borderStyle,
     layoutPreset,
-    paperBg: '#FFFFFF',
-    inkHex: '#1E241E',
-    mutedInkHex: '#434D42',
+    paperBg: P_PAPER,
+    inkHex: P_PRINT_INK,
+    mutedInkHex: P_PRINT_MUTED_GREEN,
     primaryHex: spec.primaryHex,
     accentHex: spec.accentHex,
     sireHex: spec.sireHex,
