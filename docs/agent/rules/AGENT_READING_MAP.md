@@ -40,7 +40,8 @@ larger than every source file in the project:
 | `docs/decisions/decisions.json` | 147,949 | grep the decision id you need; `docs/decisions/INDEX.md` lists the ids — measure it, never open the whole file |
 
 Also skip unless the task names them: `import/` and `old/` (never imported, never built), `export/`,
-`android-wrapper/` on an import-only boot, and `dist/` — read the source, not the bundle.
+`docs/archive/`, `android-wrapper/` on an import-only boot, and `dist/` — read the source, not the
+bundle.
 
 ## 3. Where each rule actually lives
 
