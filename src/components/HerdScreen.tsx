@@ -61,7 +61,7 @@ import { HerdBulkActionBar } from './herd/HerdBulkActionBar';
 import { isModulePanelOn } from '../app/moduleHiderIds';
 import { ModuleOwned } from './ModuleOwned';
 import { HerdCarrierFilter } from './herd/HerdCarrierFilter';
-import { HerdListCard } from './herd/HerdListCard';
+import { HerdListCard, herdListScrollMemory } from './herd/HerdListCard';
 import { SaveFailureNotice } from './SaveFailureNotice';
 import { HerdOverlays } from './herd/HerdOverlays';
 
@@ -1098,10 +1098,18 @@ export function HerdScreen({
 
   // Opening a record or tapping a parent/offspring swaps the animal on the same /herd/ route,
   // so the window would keep the herd list's scroll offset and show the record mid-page.
-  // Start every animal record at the top so the ear tattoo, name and actions are on screen.
+  // Start every animal record at the top so the ear tattoo, name and actions are on screen;
+  // clearing the record puts the herd list back at the row it was opened from.
   useEffect(() => {
-    if (!selectedAnimalId) return;
-    scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    if (selectedAnimalId) {
+      scrollTo({ top: 0, left: 0, behavior: 'auto' });
+      return;
+    }
+    const savedTop = herdListScrollMemory.top;
+    if (savedTop > 0) {
+      herdListScrollMemory.top = 0;
+      scrollTo({ top: savedTop, left: 0, behavior: 'auto' });
+    }
   }, [selectedAnimalId]);
 
   useEffect(() => {
