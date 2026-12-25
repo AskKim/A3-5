@@ -1,6 +1,6 @@
 # One-Time Preflight Script Verification
 
-**Last Updated:** November 28, 2026, 2:30 AM CST **Execution & Standalone Mode:** Phase B (Anti-Gravity / local CLI) \[FIRST-TIME-SINGLE-USE\] in pf-launcher-uni.md; can also be read and run standalone.
+**Last Updated:** November 28, 2026, 2:30 AM CST **Execution & Standalone Mode:** Phase B (Anti-Gravity / local CLI) \[FIRST-TIME-SINGLE-USE\] in pf-launcher.md; can also be read and run standalone.
 
 - **Step ID:** scripts-lint-setup
 - **Phase & Lifecycle:** Phase B (antigravity) \[FIRST-TIME-SINGLE-USE\]
@@ -29,7 +29,7 @@
 # 2\. Step Inventory
 
 - For every entry in `prompts/preflight/uni/manifest/preflight.manifest.json`, the referenced prompt file must exist under `prompts/preflight/uni/run/` and have its `*-readme.md` mate in `prompts/preflight/uni/run/read/`.
-- Run `npm run -s preflight:lint` (and `-- --check-prefix`) and require `PREFLIGHT_LINT_OK`. A silent skip is a failure: if `run/read/` or `templates/pf-launcher-uni-clean.md` is missing, the linter checks nothing while still printing OK - report that as `STEP_BLOCKED`.
+- Run `npm run -s preflight:lint` (and `-- --check-prefix`) and require `PREFLIGHT_LINT_OK`. A silent skip is a failure: if `run/read/` or `templates/pf-launcher-clean.md` is missing, the linter checks nothing while still printing OK - report that as `STEP_BLOCKED`.
 
 # 3\. Config Sanity
 

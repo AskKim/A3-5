@@ -11,7 +11,7 @@
 //   node prompts/preflight/uni/scripts/preflight-state.mjs --write-hash
 //   node prompts/preflight/uni/scripts/preflight-state.mjs --require-sweep
 //
-// `--require-sweep` is what the release runner tells a person to run: it exits 1 with
+// `--require-sweep` is what the release track tells a person to run: it exits 1 with
 // `sweep_incomplete` when any sweep step has no `completed` entry for this branch and version,
 // using the same rule as the writer's RELEASE_BLOCKED guard.
 //
@@ -216,8 +216,8 @@ const completedForRun = new Set(
 );
 
 // Resume belongs to the sweep, and only to the sweep. Scanning every manifest step handed a runner
-// `release-check-p1` as "next" the moment the sweep finished, which points it straight at work that
-// is opened deliberately from `pf-release-uni.md` and ends in a human gate. The HEAD-pinned
+// `release-check-p1` as "next" the moment the sweep finished, which points it straight at release
+// work that is opened deliberately when cutting a release. The HEAD-pinned
 // freshness rule above is unchanged; only the step set is scoped here.
 const sweepSteps = manifestSteps.filter((step) => trackOf(step) === 'preflight');
 const nextStep = sweepSteps.find((step) => !completedForRun.has(step.id));
@@ -247,11 +247,11 @@ const summary = {
   blocked_reasons: reasons,
   next_action:
     requireSweep && sweep.missing.length > 0
-      ? `Sweep incomplete for ${state.active_branch} @ ${state.target_version}; run pf-launcher-uni.md to the end. Missing: ${sweep.missing.join(', ')}.`
+      ? `Sweep incomplete for ${state.active_branch} @ ${state.target_version}; run the sweep steps of pf-launcher.md to the end. Missing: ${sweep.missing.join(', ')}.`
       : nextStep
         ? `Run step ${nextStep.id} (${nextStep.file}).`
         : reasons.length === 0
-          ? 'Sweep complete for this branch, version and HEAD. The release tail is a separate runner: `prompts/preflight/uni/pf-release-uni.md`, gated by this file with --require-sweep.'
+          ? 'Sweep complete for this branch, version and HEAD. The release-track steps are in `prompts/preflight/uni/pf-launcher.md` and stay gated by this file with --require-sweep.'
           : 'Resolve blocked_reasons, run --write-hash after copying sandbox edits, then resume.',
 };
 

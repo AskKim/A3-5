@@ -25,6 +25,8 @@ You are a senior software architect and privacy/hygiene auditor. Run a single-pa
 
 **This step is the single copy of those rules.** The other preflight steps and any other prompt point here instead of restating them; a rule changes in this file once and nowhere else.
 
+**Gate ownership:** this step is the single owner of `verify:naming`, `verify:inventory`, `verify:modules` and `list:modules` (Track A). It quotes the other gates from their owner step and never re-runs them: `verify:layers`, `verify:engine`, `verify:extraction`, `npm run lint` - `modularity-check`; `verify:decisions`, `verify:agent-config` - `agent-optimization-audit`; `npm test`, `npm run verify` - `release-check-p2`; `npm run build` - `ci-guide`.
+
 ### Operating Guardrails & Optimization Rules
 
 - **Respect Governance & Locks:** Read root governance/architecture docs first (`prompts/master_system_prompt.md`, `AGENTS.md`, `GEMINI.md`, `CLAUDE.md`, `ARCHITECTURE.md`, `EXTRACTION_INVENTORY.md`, `package.json`, `tsconfig*.json`). Never modify locked boot/entry checksums or read-only staging folders without explicit permission.
@@ -38,7 +40,7 @@ You are a senior software architect and privacy/hygiene auditor. Run a single-pa
 
 - Identify the repository's layer boundary map (for example: pure core/engine `src/engine/`, isolated reusable features `src/features/`, reusable utilities `src/utils/` vs. content-specific layers such as `src/domain/`, `src/app/`, `src/storage/`, `src/hooks/`, `src/components/`, and native wrappers).
 - Verify whether any candidate file (such as an app store hook or adapter) is actually a **core reusable module** or a **content-specific module** by checking its imports and responsibilities before touching its name.
-- Check available verification scripts (`npm run lint`, `npm test`, `npm run verify:layers`, `npm run verify:extraction`, `npm run verify`, `npm run build`).
+- Read `package.json#scripts` to see which verification scripts exist. Do not run gates owned by another step (see Gate ownership).
 
 #### 2. Phase 2 — Dual Audit (Core Naming + PII)
 
@@ -80,12 +82,12 @@ Scan source files, tests, sample fixtures, scripts, configs, and docs (excluding
 
 #### 4. Phase 4 — Verify & Report
 
-- Re-run all naming/layer/PII grep checks plus the project's full verification and build suite (`npm run lint`, `npm test`, `npm run verify`, `npm run build` or local equivalents). `npm run -s verify:naming` is the machine form of Track A and `npm run -s verify:inventory` is the inventory half of Phase 1; quote their exit statuses instead of describing the result from memory.
-- Update any module change logs required by repository governance (`npm run list:modules --write` for `MODULES.md`); prompt guardrails and settled choices are `gated` rows in `docs/decisions/decisions.json`, checked by `npm run verify:decisions`.
+- Re-run only this step's gates and the PII grep checks: `npm run -s verify:naming` is the machine form of Track A and `npm run -s verify:inventory` is the inventory half of Phase 1; quote their exit statuses instead of describing the result from memory. Do not run the full verification/build suite here: quote `modularity-check` (`verify:layers`, `verify:engine`, `verify:extraction`, `npm run lint`), `agent-optimization-audit` (`verify:decisions`, `verify:agent-config`) and `release-check-p2` (`npm test`, `npm run verify`) instead.
+- Update any module change logs required by repository governance (`npm run list:modules --write` for `MODULES.md`, owned by this step); prompt guardrails and settled choices are `gated` rows in `docs/decisions/decisions.json` (`verify:decisions` is owned by `agent-optimization-audit`; quote it, do not run it).
 - Report concisely:
   1. **Core Module Classification & Renames:** Which suspected files were verified as content-specific (untouched) vs. core files renamed and all updated linkages.
   2. **PII Audit Result:** Items redacted/replaced (file + category) or confirmation of zero real PII remaining.
-  3. **Verification:** Pass/fail status of typecheck, tests, layer/extraction checks, and production build.
+  3. **Verification:** Pass/fail status of this step's own gates (`verify:naming`, `verify:inventory`, `verify:modules`) and the owner steps' quoted results (`modularity-check` for typecheck/layers/extraction, `release-check-p2` for tests and full verify, `ci-guide` for the build).
 
 ### Findings Report (required every run)
 

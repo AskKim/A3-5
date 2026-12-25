@@ -121,7 +121,7 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         tier: 'soft',
         evidence: [
           {
-            path: 'prompts/preflight/uni/run/release-check.md',
+            path: 'prompts/preflight/uni/run/release-check-p2.md',
             contains: 'Post-merge smoke (human-assisted)',
           },
         ],
@@ -137,7 +137,7 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         tier: 'soft',
         evidence: [
           {
-            path: 'prompts/preflight/uni/run/release-check.md',
+            path: 'prompts/preflight/uni/run/release-check-p2.md',
             contains: 'offline reload after airplane mode',
           },
         ],

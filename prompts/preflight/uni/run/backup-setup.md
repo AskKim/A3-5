@@ -1,6 +1,6 @@
 # One-Time Preflight Backup Setup
 
-**Last Updated:** November 28, 2026, 2:30 AM CST **Execution & Standalone Mode:** Phase B (Anti-Gravity / local CLI) \[FIRST-TIME-SINGLE-USE\] in pf-launcher-uni.md; can also be read and run standalone.
+**Last Updated:** November 28, 2026, 2:30 AM CST **Execution & Standalone Mode:** Phase B (Anti-Gravity / local CLI) \[FIRST-TIME-SINGLE-USE\] in pf-launcher.md; can also be read and run standalone.
 
 - **Step ID:** backup-setup
 - **Phase & Lifecycle:** Phase B (antigravity) \[FIRST-TIME-SINGLE-USE\]

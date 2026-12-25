@@ -1,6 +1,6 @@
 # One-Time CI Pipeline Setup
 
-**Last Updated:** November 28, 2026, 2:30 AM CST **Execution & Standalone Mode:** Phase A (AI Studio) \[FIRST-TIME-SINGLE-USE\] in pf-launcher-uni.md; can also be read and run standalone.
+**Last Updated:** November 28, 2026, 2:30 AM CST **Execution & Standalone Mode:** Phase A (AI Studio) \[FIRST-TIME-SINGLE-USE\] in pf-launcher.md; can also be read and run standalone.
 
 - **Step ID:** ci-setup
 - **Phase & Lifecycle:** Phase A (ai-studio / freebuff) \[FIRST-TIME-SINGLE-USE\]; reads workflow YAML and `package.json` only, never runs a workflow
@@ -31,7 +31,7 @@
 - Compare CI against `npm run verify`. Gates CI currently does not run: `verify:modules`, `verify:android`, `verify:contract`, `verify:coverage`. Decide per gate: wire it into `ci.yml`, or state in the step report why it is safe to leave out. Do not silently drop one.
 - `verify:chunks` needs a preceding `npm run build`; keep that order.
 - Explain any workflow that cannot succeed in the target repository (for example `deploy-pages.yml` when that repository has no Pages site configured) as a hosting setting, not a code defect, and do not "fix" it by deleting the workflow.
-- **Gates CI runs outside `npm run verify`:** `verify:indexability` (after a build), the subpath `verify:site-identity -- --base="/<repo-name>/"` and `verify:reflow-browser` (`ci.yml`, `deploy-pages.yml`) are *not* in the chain, so a parity check framed on `verify` alone cannot see them. Name each gate, the local owner that duplicates it (`crawl-guide` for the crawl pair, `ci-guide` for reflow) and whether it fails or only advises. `verify:hidden-builds` is deliberately outside both by design (`scripts/README.md`) — that is a recorded decision, not drift.
+- **Gates CI runs outside `npm run verify`:** `verify:indexability` (after a build), the subpath `verify:site-identity -- --base="/<repo-name>/"` and `verify:reflow-browser` (`ci.yml`, `deploy-pages.yml`) are *not* in the chain, so a parity check framed on `verify` alone cannot see them. Name each gate, its local single owner (`crawl-guide` for the crawl pair, `a11y-check` for reflow, `ci-guide` for `verify:chunks` and `verify:hidden-omission`) and whether it fails or only advises. `verify:hidden-builds` is deliberately outside both by design (`scripts/README.md`) — that is a recorded decision, not drift.
 - **The hardening workflows are outside the parity net.** `security-audit.yml`, `repo-ops.yml` (which calls `reusable-security-data.yml`) and `ci-reusable.yml` (which calls `reusable-pwa-audit.yml`, `reusable-schema-guard.yml` and `reusable-roundtrip-test.yml`) are not part of `npm run verify`, so `verify:sweep-parity` never compares them. Name each one, say which gate it duplicates locally (`hardening-check` for PWA egress, `attribution-audit` for licences, `backup-check` for round trips) and whether it fails or only advises. A workflow that only advises is not enforcement: say so plainly.
 
 # 3\. Secrets And Permissions

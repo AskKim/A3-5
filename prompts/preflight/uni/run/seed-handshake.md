@@ -1,6 +1,6 @@
 # Seed Preflight State And Baseline Repo Files
 
-**Last Updated:** November 28, 2026, 2:30 AM CST **Execution & Standalone Mode:** Phase A (AI Studio) \[FIRST-TIME-SINGLE-USE\] in pf-launcher-uni.md; can also be read and run standalone.
+**Last Updated:** November 28, 2026, 2:30 AM CST **Execution & Standalone Mode:** Phase A (AI Studio) \[FIRST-TIME-SINGLE-USE\] in pf-launcher.md; can also be read and run standalone.
 
 - **Step ID:** seed-handshake
 - **Phase & Lifecycle:** Phase A (ai-studio) \[FIRST-TIME-SINGLE-USE\]

@@ -77,14 +77,15 @@ jobs:
         # Reads the severity each step logged in docs/preflight-state.json, plus whether the report
         # that step declared is actually on disk. A step with no counts, a missing report, or no
         # entry for this branch and version is unknown, and unknown is not zero — so this fails
-        # instead of letting the tag pass quietly. allow_warts is the deliberate, logged override.
+        # instead of letting the tag pass quietly. `--release` also holds on an unrun release-track
+        # step, which a plain sweep does not need. allow_warts is the deliberate, logged override.
         env:
           ALLOW_WARTS: ${{ inputs.allow_warts }}
         run: |
           if [ "$ALLOW_WARTS" = "true" ]; then
-            node prompts/preflight/uni/scripts/preflight-final-report.mjs --gate || echo "WART_GATE: overridden — allow_warts=true on this dispatch"
+            node prompts/preflight/uni/scripts/preflight-final-report.mjs --gate --release || echo "WART_GATE: overridden — allow_warts=true on this dispatch"
           else
-            node prompts/preflight/uni/scripts/preflight-final-report.mjs --gate
+            node prompts/preflight/uni/scripts/preflight-final-report.mjs --gate --release
           fi
 
       - name: Verify cross-file version alignment

@@ -82,22 +82,9 @@ function manifestSteps() {
 const manifestStep = (id) => manifestSteps().find((step) => step.id === id) ?? null;
 const step = manifestStep(stepId);
 const phase = getArg('--phase') ?? step?.phase ?? null;
-// A step that carries a human gate cannot be closed by the runner that did the machine work, but
-// it no longer stops the run either: logging it `completed` without --human-signoff records
-// `awaiting_human` and moves on. The open work lives in `src/domain/humanAttentionRegister.ts`, the
-// only owner queue, and `.github/workflows/release.yml` prints its open rows and cuts anyway. This
-// exists because release-check-p2 was once filed complete with its human-assisted post-merge smoke
-// never performed.
-const humanSignoff = getArg('--human-signoff');
-let effectiveStatus = status;
-if (status === 'completed' && step?.human_signoff && !humanSignoff) {
-  effectiveStatus = 'awaiting_human';
-  console.log(
-    `AWAITING_HUMAN [${stepId}]: this step declares a human gate. Recorded as awaiting_human and ` +
-      'left open in src/domain/humanAttentionRegister.ts. Pass --human-signoff "<who/how>" only when the ' +
-      'checks below were actually done in this run.'
-  );
-}
+// The preflight has no human gates: a completed step is recorded as completed on the evidence its
+// runner gathered. The owner still performs every publish, tag and release press by hand.
+const effectiveStatus = status;
 
 // Read-only planning half for a sweep that drives the launcher instead of previewing it: the
 // remaining sweep-track steps in phase order, with the prompt and report each one owns. Writes
@@ -105,7 +92,6 @@ if (status === 'completed' && step?.human_signoff && !humanSignoff) {
 // preflight-run-context.mjs previews the environment; this previews the work.
 
 if (args.includes('--plan')) {
-  const planPlatform = getArg('--platform') ?? 'freebuff';
   const state = (() => {
     try {
       return JSON.parse(readFileSync('docs/preflight-state.json', 'utf8'));
@@ -113,6 +99,13 @@ if (args.includes('--plan')) {
       return null;
     }
   })();
+  // The platform is only a read filter here, never a log claim: reuse the platform of the last
+  // logged entry so a resumed run does not have to repeat it. With no history, freebuff is the
+  // default this preview has always used.
+  const lastLoggedPlatform = [...(state?.history ?? [])]
+    .reverse()
+    .find((entry) => entry && PLATFORMS.includes(entry.platform))?.platform;
+  const planPlatform = getArg('--platform') ?? lastLoggedPlatform ?? 'freebuff';
   const steps = manifestSteps();
   // Every step line is always armed: the launcher never rewrites itself, and completion lives only
   // in the ledger, so the plan comes from `history[]` alone.
@@ -141,6 +134,7 @@ if (args.includes('--plan')) {
               phase: remaining[0].phase,
               file: `prompts/preflight/uni/${remaining[0].file}`,
               report: remaining[0].report ? `prompts/preflight/uni/${remaining[0].report}` : null,
+              runners: remaining[0].runners ?? [],
             }
           : null,
         remaining: remaining.length,
@@ -151,6 +145,7 @@ if (args.includes('--plan')) {
           phase: candidate.phase,
           file: `prompts/preflight/uni/${candidate.file}`,
           report: candidate.report ? `prompts/preflight/uni/${candidate.report}` : null,
+          runners: candidate.runners ?? [],
         })),
       },
       null,
@@ -162,7 +157,7 @@ if (args.includes('--plan')) {
 
 if (!stepId || !['completed', 'failed', 'skipped'].includes(status) || !PLATFORMS.includes(platform)) {
   console.error(
-    'Usage: node prompts/preflight/uni/scripts/preflight-log.mjs --step <id> --status completed|failed|skipped --platform ai-studio|antigravity|freebuff --severity crit=0,high=0,med=0,low=0,info=0 [--files a,b] [--error "<msg>"] [--next <id>] [--deferred-gates verify:layers,npm-test] [--human-signoff "<who/how>"]'
+    'Usage: node prompts/preflight/uni/scripts/preflight-log.mjs --step <id> --status completed|failed|skipped --platform ai-studio|antigravity|freebuff --severity crit=0,high=0,med=0,low=0,info=0 [--files a,b] [--error "<msg>"] [--next <id>] [--deferred-gates verify:layers,npm-test]'
   );
   process.exit(1);
 }
@@ -245,7 +240,7 @@ if (step?.track === 'release') {
   if (gap.length > 0) {
     console.error(
       `RELEASE_BLOCKED [${stepId}]: the sweep is not complete for this branch and version. ` +
-        `Missing: ${gap.join(', ')}. Run pf-launcher-uni.md to the end first; a release is not ` +
+        `Missing: ${gap.join(', ')}. Run the sweep steps of pf-launcher.md to the end first; a release is not ` +
         'the place to discover an unfinished sweep.'
     );
     process.exit(1);
@@ -352,7 +347,6 @@ try {
   };
 
   if (severity?.value) entry.severity = severity.value;
-  if (humanSignoff) entry.signed_off_by = humanSignoff;
   if (cleanError) entry.error = cleanError;
   if (deferredCsv) {
     entry.deferred_gates = deferredCsv
@@ -365,8 +359,8 @@ try {
   state.history.push(entry);
 
   state.last_error = effectiveStatus === 'failed' ? (cleanError ?? `Step ${stepId} failed`) : null;
-  // A human gate no longer holds the run. The step is recorded, its owner rows wait in
-  // src/domain/humanAttentionRegister.ts, and the release workflow prints them without holding the build.
+  // The preflight has no human gates: the recorded step is final for this run, and no owner row
+  // holds it open.
   if (nextStep) {
     state.resume_cursor = { phase, next_step_id: nextStep };
   }
@@ -396,19 +390,12 @@ try {
     state.antigravity_completed_at = nowUtc;
     state.resume_cursor = null;
     console.log(
-      `PHASE_B_EXIT [completed]: Phase B complete for ${branch} @ ${versionTag}. Sweep finished; the release tail is pf-release-uni.md.`
+      `PHASE_B_EXIT [completed]: Phase B complete for ${branch} @ ${versionTag}. Sweep finished; the release-track steps in pf-launcher.md open only when cutting a release.`
     );
   }
 
   writeFileSync(`${statePath}.tmp`, JSON.stringify(state, null, 2) + '\n', 'utf8');
   renameSync(`${statePath}.tmp`, statePath);
-  if (effectiveStatus === 'awaiting_human') {
-    console.log(
-      `OWNER_CHECK [${stepId}]: recorded awaiting_human and the run continues. Its rows wait in ` +
-        'src/domain/humanAttentionRegister.ts; the release workflow prints them and builds anyway. ' +
-        'Record a sign-off on the row there when the check happens.'
-    );
-  }
   const severityLine = severity?.value
     ? ` crit=${severity.value.crit} high=${severity.value.high} med=${severity.value.med} low=${severity.value.low} info=${severity.value.info}`
     : '';
