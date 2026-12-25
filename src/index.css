@@ -1411,6 +1411,8 @@ body:has([data-g]) [aria-label='Settings'] {
 
   .hn {
     order: -2;
+    overflow: visible;
+    line-clamp: none;
     -webkit-line-clamp: unset;
   }
 
