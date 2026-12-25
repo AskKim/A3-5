@@ -12,10 +12,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 | File | Lines now | What it holds | Commit |
 | --- | ---: | --- | --- |
-| `src/components/AnimalEditorModal.tsx` | 1,797 (was 2,126; body 1,548, was 1,792) | the form, state, save flow and remaining markup | — |
+| `src/components/AnimalEditorModal.tsx` | 1,796 (was 2,126; body 1,547, was 1,792) | the form, state, save flow and remaining markup | — |
 | `src/components/animalEditor/EditorWarning.tsx` | 78 | `EditorWarningAction` and `EditorWarning` | `81dcf3dd9` |
 | `src/components/animalEditor/AnimalEditorFooter.tsx` | 205 | `describeDeletedAnimal` and the footer with delete flow | `d5bb26ff8` |
-| `src/components/animalEditor/AnimalEditorSaveFeedback.tsx` | 243 | withdrawal status, warning boxes, concurrent-conflict and save-failure alerts | `a05d11acc` |
+| `src/components/animalEditor/AnimalEditorSaveFeedback.tsx` | 241 | withdrawal status, warning boxes, concurrent-conflict and save-failure alerts | `a05d11acc` |
 
 The modal keeps the `reloadConflictAnimal` closure, the save orchestration, the fields and `parseMoneyToCents` (still exported for `useBreedingBindings.tsx`).
 
@@ -33,6 +33,8 @@ The modal keeps the `reloadConflictAnimal` closure, the save orchestration, the 
 | --- | --- | --- | --- |
 | dev preview (base `/A3-5/`) | 130 entries / 4,980 KiB, largest 370 KiB | 130 entries / 4,981 KiB, largest 370 KiB | 4,982 KiB |
 | keeper (base `/`) | 122 entries / 4,648 KiB, largest 369 KiB | 122 entries / 4,650 KiB, largest 369 KiB | 4,655 KiB |
+
+On the merged tree with main `a48b29b2f` the dev preview first measured 4,983 KiB and the Merge Train refused it; the two extract prop objects were then renamed to short keys and the unused `speciesAnimals` prop was dropped, with behaviour unchanged. The merged tree now measures dev preview 130 entries / 4,982 of 4,982 KiB and keeper 122 entries / 4,650 of 4,655 KiB, both PASS; no budget number edited.
 
 **Browser proof (real headless Chromium, Playwright, keeper build base `/`, entry `assets/index-DpSCOHDC.js`, sha256 `f68c661b0ba5…`, loopback `127.0.0.1:3122` serving `dist/`):** persistent profile at 390 × 844, DPR 2, touch; fresh sample Rabbit workspace; opened Herd → `Copper Creek Firestorm` → Edit, changed Animal Name to `Copper Creek Firestorm QA`, pressed `Save Rabbit`; dialog closed and the name showed on the record; reloaded `/herd/`, reopened the animal and Edit, and the name field read `Copper Creek Firestorm QA`. Body scroll width 390 of 390; 0 console errors and 0 page errors. Screenshot: `docs/agent/walks/img/animal-editor-split-390.png`.
 

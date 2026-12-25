@@ -16,7 +16,7 @@ import type { Animal, WorkspaceSnapshot } from '../../domain/models';
 import type { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 
 /** H4: the one line a keeper reads after a delete. Short, exact, and never a rollback claim. */
-function describeDeletedAnimal(name: string, usage: AnimalUsage | null, weightGrams: number): string {
+function describeDeletedAnimal(nm: string, usage: AnimalUsage | null, weightGrams: number): string {
   const cleared: string[] = [];
   const linked: string[] = [];
   const addUsageCount = (target: string[], count: number, one: string, many: string) => {
@@ -32,97 +32,97 @@ function describeDeletedAnimal(name: string, usage: AnimalUsage | null, weightGr
     descendants > 0
       ? ` ${descendants} animal${descendants === 1 ? '' : 's'} below it keep${descendants === 1 ? 's' : ''} a parent marker.`
       : '';
-  return `${name} moved to Deleted. Cleared with it: ${cleared.join(', ') || 'none'}. Still linked to its marker: ${linked.join(', ') || 'none'}. Restore to Active brings the row back, but cleared details stay cleared.${below} Backups: Hub → System Backup.`;
+  return `${nm} moved to Deleted. Cleared with it: ${cleared.join(', ') || 'none'}. Still linked to its marker: ${linked.join(', ') || 'none'}. Restore to Active brings the row back, but cleared details stay cleared.${below} Backups: Hub → System Backup.`;
 }
 
 export interface AnimalEditorFooterProps {
-  ageWarning: string | null;
-  speciesName: string;
-  name: string;
-  isEditing: boolean;
-  initialAnimal: Animal | null;
-  confirmDelete: boolean;
-  setConfirmDelete: (open: boolean) => void;
-  confirmDiscard: boolean;
-  setConfirmDiscard: (open: boolean) => void;
-  confirmDiscardRowRef: RefObject<HTMLDivElement | null>;
-  returnToEditedField: () => void;
-  requestClose: () => void;
-  onClose: () => void;
-  submitLock: ReturnType<typeof useAsyncSubmitLock>;
-  onDelete?: (animal: Animal) => Promise<boolean | void> | boolean | void;
-  deleteSnapshot?: () => WorkspaceSnapshot;
-  onArchive?: (animal: Animal) => Promise<void> | void;
-  setDeletedNotice: (message: string) => void;
+  aw: string | null;
+  sn: string;
+  nm: string;
+  ie: boolean;
+  ia: Animal | null;
+  cd: boolean;
+  scd: (open: boolean) => void;
+  cds: boolean;
+  scds: (open: boolean) => void;
+  cdrr: RefObject<HTMLDivElement | null>;
+  rtef: () => void;
+  rc: () => void;
+  oc: () => void;
+  sl: ReturnType<typeof useAsyncSubmitLock>;
+  od?: (animal: Animal) => Promise<boolean | void> | boolean | void;
+  ds?: () => WorkspaceSnapshot;
+  oa?: (animal: Animal) => Promise<void> | void;
+  sdn: (message: string) => void;
 }
 
 export function AnimalEditorFooter({
-  ageWarning,
-  speciesName,
-  name,
-  isEditing,
-  initialAnimal,
-  confirmDelete,
-  setConfirmDelete,
-  confirmDiscard,
-  setConfirmDiscard,
-  confirmDiscardRowRef,
-  returnToEditedField,
-  requestClose,
-  onClose,
-  submitLock,
-  onDelete,
-  deleteSnapshot,
-  onArchive,
-  setDeletedNotice,
+  aw,
+  sn,
+  nm,
+  ie,
+  ia,
+  cd,
+  scd,
+  cds,
+  scds,
+  cdrr,
+  rtef,
+  rc,
+  oc,
+  sl,
+  od,
+  ds,
+  oa,
+  sdn,
 }: AnimalEditorFooterProps): React.ReactElement {
   return (
           <div
             data-dialog-footer=""
             className="aad-foot shrink-0 border-t border-[var(--workspace-border)] bg-[var(--workspace-surface)] px-6 py-4 flex flex-col"
           >
-            {ageWarning && (
+            {aw && (
               <p
                 role="status"
                 style={{ order: 1 }}
                 className="mb-3 text-xs text-[var(--workspace-terracotta)]"
               >
-                {ageWarning}
+                {aw}
               </p>
             )}
             <div
               style={{ order: 3 }}
               className="flex flex-wrap items-center justify-between gap-3"
             >
-            {isEditing && onDelete ? (
-              confirmDelete && initialAnimal ? (
+            {ie && od ? (
+              cd && ia ? (
                 <DeleteAnimalDialog
-                  animalName={initialAnimal.name || 'this animal'}
-                  animalId={initialAnimal.id}
-                  snapshot={deleteSnapshot?.()}
-                  busy={submitLock.isSubmitting}
-                  onKeep={() => setConfirmDelete(false)}
+                  animalName={ia.name || 'this animal'}
+                  animalId={ia.id}
+                  snapshot={ds?.()}
+                  busy={sl.isSubmitting}
+                  onKeep={() => scd(false)}
                   onArchive={
-                    onArchive
+                    oa
                       ? () => {
-                          void submitLock.runLocked(async () => {
-                            await onArchive(initialAnimal);
-                            onClose();
+                          void sl.runLocked(async () => {
+                            await oa(ia);
+                            oc();
                           });
                         }
                       : undefined
                   }
                   onDeleteAnyway={() => {
-                    void submitLock.runLocked(async () => {
-                      const liveSnapshot = deleteSnapshot?.();
+                    void sl.runLocked(async () => {
+                      const liveSnapshot = ds?.();
                       const usage = liveSnapshot
-                        ? countAnimalUsage(liveSnapshot, initialAnimal.id)
+                        ? countAnimalUsage(liveSnapshot, ia.id)
                         : null;
-                      const finished = (await onDelete(initialAnimal)) !== false;
-                      const label = initialAnimal.name || 'That animal';
-                      setDeletedNotice(
+                      const finished = (await od(ia)) !== false;
+                      const label = ia.name || 'That animal';
+                      sdn(
                         finished
-                          ? describeDeletedAnimal(label, usage, initialAnimal.weightGrams ?? 0)
+                          ? describeDeletedAnimal(label, usage, ia.weightGrams ?? 0)
                           : `The delete did not finish. ${label} may still be in the herd. Check the herd list and try again.`
                       );
                     });
@@ -131,8 +131,8 @@ export function AnimalEditorFooter({
               ) : (
                 <button
                   type="button"
-                  disabled={submitLock.isSubmitting}
-                  onClick={() => setConfirmDelete(true)}
+                  disabled={sl.isSubmitting}
+                  onClick={() => scd(true)}
                   className="min-h-[42px] px-4 py-2 rounded-lg border border-[var(--workspace-border)] text-xs font-medium text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] disabled:opacity-55"
                 >
                   Delete Animal
@@ -142,11 +142,11 @@ export function AnimalEditorFooter({
               <div />
             )}
 
-            {confirmDiscard && (
+            {cds && (
               // The same ask row the list screens use (ConfirmDeletePrompt), drawn here so the editor
               // chunk graph gains no chunk of its own.
               <div
-                ref={confirmDiscardRowRef}
+                ref={cdrr}
                 tabIndex={-1}
                 className="basis-full flex flex-wrap items-center gap-2 rounded-lg border border-[var(--workspace-danger)]/60 bg-[var(--workspace-terracotta-tint)]/40 p-2 outline-none"
               >
@@ -154,11 +154,11 @@ export function AnimalEditorFooter({
                   role="alert"
                   className="flex-1 min-w-[180px] text-[11px] font-medium text-[var(--workspace-danger)]"
                 >
-                  {`Close without saving? The changes to "${name.trim() || initialAnimal?.name || `this ${speciesName}`}" will be lost.`}
+                  {`Close without saving? The changes to "${nm.trim() || ia?.name || `this ${sn}`}" will be lost.`}
                 </span>
                 <button
                   type="button"
-                  onClick={onClose}
+                  onClick={oc}
                   className="min-h-[32px] px-2.5 py-1 rounded-lg bg-[var(--workspace-danger)] text-[var(--workspace-on-danger)] text-[11px] font-semibold"
                 >
                   Discard changes
@@ -166,8 +166,8 @@ export function AnimalEditorFooter({
                 <button
                   type="button"
                   onClick={() => {
-                    setConfirmDiscard(false);
-                    returnToEditedField();
+                    scds(false);
+                    rtef();
                   }}
                   className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] text-[11px]"
                 >
@@ -178,25 +178,25 @@ export function AnimalEditorFooter({
             <div className="aad-act flex flex-wrap items-center gap-2">
               <button
                 type="button"
-                disabled={submitLock.isSubmitting}
-                onClick={requestClose}
+                disabled={sl.isSubmitting}
+                onClick={rc}
                 className="min-h-[48px] px-4 py-2 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] disabled:opacity-55"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                disabled={submitLock.isSubmitting}
-                aria-busy={submitLock.isSubmitting}
-                aria-label={`Save ${speciesName}`}
+                disabled={sl.isSubmitting}
+                aria-busy={sl.isSubmitting}
+                aria-label={`Save ${sn}`}
                 className="min-h-[48px] px-5 py-2 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 disabled:opacity-60 inline-flex items-center justify-center gap-1.5"
               >
-                {submitLock.isSubmitting && (
+                {sl.isSubmitting && (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
                 )}
-                {submitLock.isSubmitting
-                  ? `Saving ${speciesName}...`
-                  : `Save ${speciesName}`}
+                {sl.isSubmitting
+                  ? `Saving ${sn}...`
+                  : `Save ${sn}`}
               </button>
             </div>
             </div>

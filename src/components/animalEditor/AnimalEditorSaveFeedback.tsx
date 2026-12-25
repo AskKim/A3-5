@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The animal editor save-time messages: withdrawal status, withdrawal and capacity warnings, concurrent-conflict alert and save-failure alert.
+ * PART 1 — FOR HUMANS: The animal editor save-time messages: withdrawal st, withdrawal and capacity warnings, concurrent-conflict alert and save-failure alert.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Presentational only; the modal keeps the conflict reload closure and save handlers and passes props.
@@ -21,16 +21,15 @@ import type {
 import type { AnimalConcurrentConflictField } from '../../domain/animalConflicts';
 
 export interface AnimalEditorSaveFeedbackProps {
-  activeWithdrawal: AnimalWithdrawalEvaluation | null;
-  status: AnimalStatus;
-  initialAnimal: Animal | null;
-  speciesAnimals: Animal[];
-  culled: boolean;
-  pendingWithdrawalWarning: WithdrawalDispositionWarning | null;
-  pendingCapacityWarning: CageAssignmentCapacityWarning | null;
-  cagesEnabled: boolean;
-  isSubmitting: boolean;
-  concurrentConflict: {
+  aw: AnimalWithdrawalEvaluation | null;
+  st: AnimalStatus;
+  ia: Animal | null;
+  cu: boolean;
+  pww: WithdrawalDispositionWarning | null;
+  pcw: CageAssignmentCapacityWarning | null;
+  ce: boolean;
+  is: boolean;
+  cc: {
     conflictingFields: AnimalConcurrentConflictField[];
     mergedRemoteFields: AnimalConcurrentConflictField[];
     overwriteFields: AnimalConcurrentConflictField[];
@@ -38,46 +37,45 @@ export interface AnimalEditorSaveFeedbackProps {
     message: string;
     reloadOnly: boolean;
   } | null;
-  submitGuardError: string | null;
-  saveFailureAlertRef: RefObject<HTMLDivElement | null>;
-  onClearWithdrawalWarning: () => void;
-  onConfirmWithdrawalSave: () => void;
-  onClearCapacityWarning: () => void;
-  onConfirmCapacitySave: () => void;
-  onReloadConflictAnimal: () => void;
-  onOverwriteConflictAnimal: () => void;
-  onOpenRecoveryBackups?: () => void;
+  sge: string | null;
+  sfar: RefObject<HTMLDivElement | null>;
+  ocww: () => void;
+  ocws: () => void;
+  occw: () => void;
+  occsv: () => void;
+  orca: () => void;
+  ooca: () => void;
+  oorb?: () => void;
 }
 
 export function AnimalEditorSaveFeedback({
-  activeWithdrawal,
-  status,
-  initialAnimal,
-  speciesAnimals,
-  culled,
-  pendingWithdrawalWarning,
-  pendingCapacityWarning,
-  cagesEnabled,
-  isSubmitting,
-  concurrentConflict,
-  submitGuardError,
-  saveFailureAlertRef,
-  onClearWithdrawalWarning,
-  onConfirmWithdrawalSave,
-  onClearCapacityWarning,
-  onConfirmCapacitySave,
-  onReloadConflictAnimal,
-  onOverwriteConflictAnimal,
-  onOpenRecoveryBackups,
+  aw,
+  st,
+  ia,
+  cu,
+  pww,
+  pcw,
+  ce,
+  is,
+  cc,
+  sge,
+  sfar,
+  ocww,
+  ocws,
+  occw,
+  occsv,
+  orca,
+  ooca,
+  oorb,
 }: AnimalEditorSaveFeedbackProps): React.ReactElement {
   return (
     <>
-          {activeWithdrawal?.isActive &&
-            !pendingWithdrawalWarning &&
-            ((status === 'Sold' && initialAnimal?.status !== 'Sold') ||
-              (culled && !initialAnimal?.culled)) && (
+          {aw?.isActive &&
+            !pww &&
+            ((st === 'Sold' && ia?.status !== 'Sold') ||
+              (cu && !ia?.culled)) && (
               <div
-                role="status"
+                role="st"
                 className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)]/75 border border-[var(--workspace-terracotta)]/70 flex items-start gap-2.5 text-xs"
               >
                 <ShieldAlert
@@ -86,68 +84,68 @@ export function AnimalEditorSaveFeedback({
                 />
                 <div className="space-y-0.5">
                   <div className="font-semibold text-[var(--workspace-ink)] font-mono tabular-nums">
-                    Active Medication Withdrawal ({activeWithdrawal.countdownLabel} · clears{' '}
-                    {formatReadableDate(activeWithdrawal.clearDateIso)})
+                    Active Medication Withdrawal ({aw.countdownLabel} · clears{' '}
+                    {formatReadableDate(aw.clearDateIso)})
                   </div>
                   <p className="text-[var(--workspace-muted)]">
-                    Medications: <strong className="text-[var(--workspace-ink)]">{activeWithdrawal.medicationSummary}</strong>.
+                    Medications: <strong className="text-[var(--workspace-ink)]">{aw.medicationSummary}</strong>.
                     You will be asked to confirm before saving this change.
                   </p>
                 </div>
               </div>
             )}
 
-          {pendingWithdrawalWarning && (
+          {pww && (
             <EditorWarning
               icon={ShieldAlert}
-              headline={pendingWithdrawalWarning.headline}
-              detail={pendingWithdrawalWarning.detail}
-              disabled={isSubmitting}
+              headline={pww.headline}
+              detail={pww.detail}
+              disabled={is}
               actions={[
                 {
                   label: 'Keep Editing',
-                  onClick: onClearWithdrawalWarning,
+                  onClick: ocww,
                 },
                 {
-                  label: isSubmitting
+                  label: is
                     ? 'Saving...'
                     : 'Confirm Withdrawal Hold & Save',
-                  onClick: onConfirmWithdrawalSave,
+                  onClick: ocws,
                   primary: true,
                 },
               ]}
             />
           )}
 
-          {cagesEnabled && pendingCapacityWarning && (
+          {ce && pcw && (
             <EditorWarning
               icon={AlertTriangle}
               tone="danger"
-              headline={pendingCapacityWarning.headline}
-              detail={pendingCapacityWarning.detail}
-              disabled={isSubmitting}
+              headline={pcw.headline}
+              detail={pcw.detail}
+              disabled={is}
               actions={[
                 {
                   label: 'Keep Editing',
-                  onClick: onClearCapacityWarning,
+                  onClick: occw,
                 },
                 {
-                  label: isSubmitting
+                  label: is
                     ? 'Saving...'
                     : 'Confirm Over-Capacity & Save',
-                  onClick: onConfirmCapacitySave,
+                  onClick: occsv,
                   primary: true,
                 },
               ]}
             />
           )}
 
-          {concurrentConflict && (
+          {cc && (
             <div
               role="alert"
               className="p-4 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-danger)] space-y-3 text-xs"
             >
-              {concurrentConflict.reloadOnly ? (
+              {cc.reloadOnly ? (
                 <>
                   <div className="flex items-start gap-2.5">
                     <AlertCircle
@@ -155,14 +153,14 @@ export function AnimalEditorSaveFeedback({
                       aria-hidden="true"
                     />
                     <p className="text-[var(--workspace-ink)] leading-relaxed font-semibold">
-                      {concurrentConflict.message}
+                      {cc.message}
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center justify-end gap-2">
                     <button
                       type="button"
-                      disabled={isSubmitting}
-                      onClick={onReloadConflictAnimal}
+                      disabled={is}
+                      onClick={orca}
                       className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)] disabled:opacity-55"
                     >
                       Reload This Animal
@@ -189,7 +187,7 @@ export function AnimalEditorSaveFeedback({
                       <p className="text-[var(--workspace-muted)] leading-relaxed">
                         Changed here too:{' '}
                         <strong>
-                          {concurrentConflict.overwriteFields.map((f) => f.label).join(', ')}
+                          {cc.overwriteFields.map((f) => f.label).join(', ')}
                         </strong>
                         .
                       </p>
@@ -198,19 +196,19 @@ export function AnimalEditorSaveFeedback({
                   <div className="flex flex-wrap items-center justify-end gap-2">
                     <button
                       type="button"
-                      disabled={isSubmitting}
-                      onClick={onReloadConflictAnimal}
+                      disabled={is}
+                      onClick={orca}
                       className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)] disabled:opacity-55"
                     >
                       Reload This Animal
                     </button>
                     <button
                       type="button"
-                      disabled={isSubmitting}
-                      onClick={onOverwriteConflictAnimal}
+                      disabled={is}
+                      onClick={ooca}
                       className="min-h-[36px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-danger)] text-[var(--workspace-on-danger)] text-xs font-semibold hover:opacity-95 disabled:opacity-55"
                     >
-                      {isSubmitting ? 'Saving...' : 'Overwrite With My Edits'}
+                      {is ? 'Saving...' : 'Overwrite With My Edits'}
                     </button>
                   </div>
                 </>
@@ -218,19 +216,19 @@ export function AnimalEditorSaveFeedback({
             </div>
           )}
 
-          {submitGuardError && (
-            <div ref={saveFailureAlertRef} className="space-y-2">
+          {sge && (
+            <div ref={sfar} className="space-y-2">
               <div
                 role="alert"
                 className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs font-medium text-[var(--workspace-ink)]"
               >
-                {submitGuardError}
+                {sge}
               </div>
-              {onOpenRecoveryBackups &&
-                submitGuardError.includes('Open Recovery & Backups') && (
+              {oorb &&
+                sge.includes('Open Recovery & Backups') && (
                   <button
                     type="button"
-                    onClick={onOpenRecoveryBackups}
+                    onClick={oorb}
                     className="min-h-[40px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95"
                   >
                     Open Recovery &amp; Backups

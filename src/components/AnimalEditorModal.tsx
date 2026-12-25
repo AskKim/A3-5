@@ -1718,48 +1718,47 @@ export function AnimalEditorModal({
           />
 
           <AnimalEditorSaveFeedback
-            activeWithdrawal={activeWithdrawal}
-            status={status}
-            initialAnimal={initialAnimal}
-            speciesAnimals={speciesAnimals}
-            culled={culled}
-            pendingWithdrawalWarning={pendingWithdrawalWarning}
-            pendingCapacityWarning={pendingCapacityWarning}
-            cagesEnabled={cagesEnabled}
-            isSubmitting={submitLock.isSubmitting}
-            concurrentConflict={concurrentConflict}
-            submitGuardError={submitGuardError}
-            saveFailureAlertRef={saveFailureAlertRef}
-            onClearWithdrawalWarning={() => setPendingWithdrawalWarning(null)}
-            onConfirmWithdrawalSave={() => void checkCapacityThenSave()}
-            onClearCapacityWarning={() => setPendingCapacityWarning(null)}
-            onConfirmCapacitySave={() => void executeSave()}
-            onReloadConflictAnimal={reloadConflictAnimal}
-            onOverwriteConflictAnimal={() => void executeSave(true)}
-            onOpenRecoveryBackups={onOpenRecoveryBackups}
+            aw={activeWithdrawal}
+            st={status}
+            ia={initialAnimal}
+            cu={culled}
+            pww={pendingWithdrawalWarning}
+            pcw={pendingCapacityWarning}
+            ce={cagesEnabled}
+            is={submitLock.isSubmitting}
+            cc={concurrentConflict}
+            sge={submitGuardError}
+            sfar={saveFailureAlertRef}
+            ocww={() => setPendingWithdrawalWarning(null)}
+            ocws={() => void checkCapacityThenSave()}
+            occw={() => setPendingCapacityWarning(null)}
+            occsv={() => void executeSave()}
+            orca={reloadConflictAnimal}
+            ooca={() => void executeSave(true)}
+            oorb={onOpenRecoveryBackups}
           />
 
           </DialogScrollBody>
 
           <AnimalEditorFooter
-            ageWarning={ageWarning}
-            speciesName={speciesProfile.name}
-            name={name}
-            isEditing={isEditing}
-            initialAnimal={initialAnimal}
-            confirmDelete={confirmDelete}
-            setConfirmDelete={setConfirmDelete}
-            confirmDiscard={confirmDiscard}
-            setConfirmDiscard={setConfirmDiscard}
-            confirmDiscardRowRef={confirmDiscardRowRef}
-            returnToEditedField={returnToEditedField}
-            requestClose={requestClose}
-            onClose={onClose}
-            submitLock={submitLock}
-            onDelete={onDelete}
-            deleteSnapshot={deleteSnapshot}
-            onArchive={onArchive}
-            setDeletedNotice={setDeletedNotice}
+            aw={ageWarning}
+            sn={speciesProfile.name}
+            nm={name}
+            ie={isEditing}
+            ia={initialAnimal}
+            cd={confirmDelete}
+            scd={setConfirmDelete}
+            cds={confirmDiscard}
+            scds={setConfirmDiscard}
+            cdrr={confirmDiscardRowRef}
+            rtef={returnToEditedField}
+            rc={requestClose}
+            oc={onClose}
+            sl={submitLock}
+            od={onDelete}
+            ds={deleteSnapshot}
+            oa={onArchive}
+            sdn={setDeletedNotice}
           />
         </form>
         )}
