@@ -26,7 +26,7 @@ import {
   TrendingUp,
   X,
 } from 'lucide-react';
-import { useEffect, useId, useMemo, useRef, useState, type RefObject } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   buildComparativeGrowthChartModel,
   buildWorkspaceCohortBenchmarkCurve,
@@ -69,6 +69,7 @@ import {
   SurvivalParentPerformancePanel,
   type GrowthSort,
 } from './breeding/GrowthSurvivalPanels';
+import { nearestChartHit, useSpreadChartHits } from './breeding/growthChartHits';
 
 interface GrowthAndSurvivalLabProps {
   activeData: ActiveSpeciesData;
@@ -107,150 +108,6 @@ interface InspectedSeasonPoint {
   avg3WeekGrams: number | null;
   avg6WeekGrams: number | null;
   avg8WeekGrams: number | null;
-}
-
-/** Resolve a pointer tap inside overlapping 44 px chart targets to the nearest point. */
-function nearestChartHit<T extends { leftPct: number; topPct: number }>(
-  clientX: number,
-  clientY: number,
-  rect: DOMRect,
-  hits: readonly T[]
-): T | null {
-  if (rect.width === 0 || rect.height === 0) return null;
-  let best: T | null = null;
-  let bestDistance = 22 * 22;
-  const x = clientX - rect.left;
-  const y = clientY - rect.top;
-  for (const hit of hits) {
-    const dx = (hit.leftPct / 100) * rect.width - x;
-    const dy = (hit.topPct / 100) * rect.height - y;
-    const distance = dx * dx + dy * dy;
-    if (distance <= bestDistance) {
-      best = hit;
-      bestDistance = distance;
-    }
-  }
-  return best;
-}
-
-const CHART_HIT_MIN_SIZE_PX = 44;
-const CHART_HIT_GAP_PX = 2;
-
-/**
- * Spread chart point buttons that would overlap in the rendered layout so each keeps its own
- * 44 x 44 px box. Points in the same vertical band are separated along the x axis by the minimum
- * amount and centred on their original mean; the whole set is then kept inside the viewport when
- * it fits. The drawn SVG dots are not moved.
- */
-function spreadChartHitPoints<T extends { leftPct: number; topPct: number }>(
-  hits: readonly T[],
-  box: { left: number; top: number; width: number; height: number },
-  viewportWidth: number
-): T[] {
-  if (hits.length <= 1 || box.width <= 0 || box.height <= 0) return [...hits];
-  const minGap = CHART_HIT_MIN_SIZE_PX + CHART_HIT_GAP_PX;
-  const half = CHART_HIT_MIN_SIZE_PX / 2;
-  const points = hits.map((hit, index) => ({
-    index,
-    x: box.left + (hit.leftPct / 100) * box.width,
-    y: box.top + (hit.topPct / 100) * box.height,
-  }));
-  const parent = points.map((_, index) => index);
-  const find = (index: number): number =>
-    parent[index] === index ? index : (parent[index] = find(parent[index]));
-  const union = (a: number, b: number) => {
-    const ra = find(a);
-    const rb = find(b);
-    if (ra !== rb) parent[rb] = ra;
-  };
-  for (let i = 0; i < points.length; i += 1) {
-    for (let j = i + 1; j < points.length; j += 1) {
-      if (Math.abs(points[i].y - points[j].y) < minGap) union(i, j);
-    }
-  }
-  const groups = new Map<number, typeof points>();
-  for (const point of points) {
-    const root = find(point.index);
-    const group = groups.get(root);
-    if (group) group.push(point);
-    else groups.set(root, [point]);
-  }
-  const placedX = new Map<number, number>();
-  for (const group of groups.values()) {
-    const ordered = [...group].sort((a, b) => a.x - b.x || a.y - b.y);
-    const xs = ordered.map((point) => point.x);
-    for (let i = 1; i < xs.length; i += 1) {
-      xs[i] = Math.max(xs[i], xs[i - 1] + minGap);
-    }
-    const desiredMean = ordered.reduce((sum, point) => sum + point.x, 0) / ordered.length;
-    const currentMean = xs.reduce((sum, x) => sum + x, 0) / xs.length;
-    const shift = desiredMean - currentMean;
-    ordered.forEach((point, i) => placedX.set(point.index, xs[i] + shift));
-  }
-  const xs = [...placedX.values()];
-  const leftEdge = Math.min(...xs) - half;
-  const rightEdge = Math.max(...xs) + half;
-  const span = rightEdge - leftEdge;
-  let clampShift = 0;
-  if (viewportWidth >= span) {
-    if (leftEdge < 0) clampShift = -leftEdge;
-    else if (rightEdge > viewportWidth) clampShift = viewportWidth - rightEdge;
-  }
-  return hits.map((hit, index) => {
-    const placed = placedX.get(index);
-    if (placed === undefined) return hit;
-    return {
-      ...hit,
-      leftPct: ((placed + clampShift - box.left) / box.width) * 100,
-    };
-  });
-}
-
-/** Track a chart wrapper's rendered box and spread its point buttons so none overlap. */
-function useSpreadChartHits<T extends { leftPct: number; topPct: number }>(hits: readonly T[]): {
-  wrapperRef: RefObject<HTMLDivElement | null>;
-  positionedHits: T[];
-} {
-  const wrapperRef = useRef<HTMLDivElement | null>(null);
-  const [box, setBox] = useState({ left: 0, top: 0, width: 0, height: 0, viewportWidth: 0 });
-  useEffect(() => {
-    const element = wrapperRef.current;
-    if (!element) return;
-    const update = () => {
-      const rect = element.getBoundingClientRect();
-      setBox((previous) =>
-        previous.left === rect.left &&
-        previous.top === rect.top &&
-        previous.width === rect.width &&
-        previous.height === rect.height &&
-        previous.viewportWidth === window.innerWidth
-          ? previous
-          : {
-              left: rect.left,
-              top: rect.top,
-              width: rect.width,
-              height: rect.height,
-              viewportWidth: window.innerWidth,
-            }
-      );
-    };
-    update();
-    window.addEventListener('resize', update);
-    if (typeof ResizeObserver === 'undefined') {
-      return () => window.removeEventListener('resize', update);
-    }
-    const observer = new ResizeObserver(update);
-    observer.observe(element);
-    return () => {
-      observer.disconnect();
-      window.removeEventListener('resize', update);
-    };
-  }, []);
-  const positionedHits = useMemo(
-    () => spreadChartHitPoints(hits, box, box.viewportWidth),
-    [hits, box]
-  );
-  return { wrapperRef, positionedHits };
 }
 
 export function GrowthAndSurvivalLab({
