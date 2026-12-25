@@ -453,11 +453,15 @@ describe('HomeSpeciesScreen — agenda', () => {
     renderHome();
     const toggle = screen.getByRole('button', { name: /Week Ahead/ });
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(toggle.querySelector('.font-mono')?.className).toContain('text-[var(--workspace-ink)]');
+    expect(screen.queryByRole('button', { name: 'Export calendar (.ICS)' })).toBeNull();
     fireEvent.click(toggle);
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    const ics = screen.getByRole('button', { name: 'Export calendar (.ICS)' });
+    expect(ics.textContent).toContain('Export .ICS (2)');
 
     fireEvent.click(screen.getByRole('button', { name: 'Next 14 Days' }));
-    expect(screen.getByText(/Week Ahead — Next 14 Days/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Week Ahead — Next 14 Days' })).toBeTruthy();
 
     fireEvent.change(screen.getByLabelText('Filter agenda by added species'), {
       target: { value: 'Sheep' },
@@ -539,7 +543,10 @@ describe('HomeSpeciesScreen — Week Ahead calendar buttons', () => {
     renderHome({
       store: { setPendingCalendarSync } as unknown as NonNullable<HomeProps['store']>,
     });
+    expect(screen.queryByRole('button', { name: 'Google Calendar (2)' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Week Ahead/ }));
     const google = screen.getByRole('button', { name: 'Google Calendar (2)' });
+    expect(google.parentElement?.textContent).toContain('Export .ICS (2)');
     fireEvent.click(google);
     expect(setPendingCalendarSync).toHaveBeenCalledWith({
       tasks: expect.any(Array),
@@ -554,6 +561,7 @@ describe('HomeSpeciesScreen — Week Ahead calendar buttons', () => {
       snapshot: baseSnapshot({ tasks: [] }),
       store: { setPendingCalendarSync } as unknown as NonNullable<HomeProps['store']>,
     });
+    fireEvent.click(screen.getByRole('button', { name: /Week Ahead/ }));
     const google = screen.getByRole('button', { name: 'Google Calendar (0)' });
     expect(google).toHaveProperty('disabled', true);
     fireEvent.click(google);
@@ -733,7 +741,9 @@ describe('HomeSpeciesScreen — card alerts', () => {
     const agendaRow = screen
       .getByRole('button', { name: 'Complete task Clover health check' })
       .closest('li') as HTMLElement;
-    expect(within(agendaRow).getByText(/Sold/)).toBeTruthy();
+    const sold = within(agendaRow).getByText(/Sold/);
+    expect(sold).toBeTruthy();
+    expect(sold.className).toContain('text-[var(--workspace-ink)]');
   });
 
   it('says how many due chores the card alert leaves out', () => {
