@@ -1674,6 +1674,26 @@ body:has([data-g]) [aria-label='Settings'] {
   }
 }
 
+/* Settings theme preset cards at 390 px and 200% zoom (195 px page): put the colour swatches
+   under the name so each word has the full card width and never splits mid-word. */
+@media (min-width: 8.01rem) and (max-width: 15rem) {
+  .settings-screen .settings-theme-preset > div:first-child {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+  }
+
+  .settings-screen .settings-theme-preset > div:first-child > span:first-child {
+    width: 100%;
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+
+  .settings-screen .settings-theme-preset > div:first-child > span:last-child {
+    flex-wrap: wrap;
+  }
+}
+
 /* Import/Export hub at 390 px and 200% zoom (195 px page): trim inner card padding and shrink
    the note hint and select option text so the backup note, platform, scope, depth and animal
    selects fit inside their fields. */
