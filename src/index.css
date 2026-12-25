@@ -1364,9 +1364,17 @@ body:has([data-g]) [aria-label='Settings'] {
     align-items: flex-start;
   }
 
+  .photo-dropzone {
+    box-sizing: border-box;
+    max-width: 100%;
+    min-width: 0;
+  }
+
   .photo-dropzone > div,
   .photo-dropzone > div > div:last-child {
     width: 100%;
+    max-width: 100%;
+    min-width: 0;
   }
 
   .photo-dropzone,
