@@ -4,7 +4,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # State — DEAD-EXPORTS third sweep (engine only), 2026-12-25
 
 **Last-Edited Timestamp:** 2026-12-25
-**Job:** third dead-export sweep, `packages/engine` only, on fresh `origin/main` `934d129af`; `packages/engine` initialized at `c169fd134` (`@askkim/offline-pwa-engine` `0.1.0-alpha.5`). Branch `spaghetti/dead-exports-third-2026-12-25`.
+**Job:** third dead-export sweep, `packages/engine` only, on fresh `origin/main` `934d129af` (merged `origin/main` `639c1e37d` for landing); `packages/engine` initialized at `c169fd134` (`@askkim/offline-pwa-engine` `0.1.0-alpha.5`). Branch `spaghetti/dead-exports-third-2026-12-25`.
 **Result:** 0 value exports removed. One runtime value export with no importer was found and kept: `NATIVE_OAUTH_REDIRECT_URI` in `packages/engine/src/engine/bridge/nativeOAuth.ts`.
 
 ## PART 1 — FOR HUMANS
@@ -29,7 +29,7 @@ Type-only exports (`interface`, `type`, `export type { ... }`) were left alone a
 - `npm run verify:engine` (`tsc -p tsconfig.engine.json --noEmit`): pass.
 - Engine tests (`cd packages/engine && npm test`): 80 files / 971 tests pass.
 - `npm run verify:gates`: pass.
-- `npm run verify:bundle-budget -- --build`: pass both directions — dev preview 131 entries / 4,992 of 5,017 KiB, boot 18 chunks / 1,209 KiB; keeper 123 entries / 4,660 of 4,661 KiB, boot 18 chunks / 1,206 KiB.
+- `npm run verify:bundle-budget -- --build`: pass both directions — base dev preview 131 entries / 4,992 of 5,017 KiB, keeper 123 entries / 4,660 of 4,661 KiB; after merging `origin/main` `639c1e37d` dev preview 131 entries / 4,989 of 5,017 KiB, boot 18 chunks / 1,209 KiB and keeper 123 entries / 4,657 of 4,661 KiB, boot 18 chunks / 1,206 KiB.
 - No budget number edited: `scripts/chunk-budget.json` ceilings read as dev preview `5017` KiB, keeper `4661` KiB, boot `1213` KiB, matching the brief.
 - No guarded schema file, `prompts/master_system_prompt.md`, `AGENTS.md`, GitHub deploy file, `AskKim/Pedigree`, `AskKim/A3-6`, or app source was touched.
 
