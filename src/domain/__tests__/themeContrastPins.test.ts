@@ -101,29 +101,22 @@ describe('theme contrast pins', () => {
     expect(override).toContain("input[class*='border-(--workspace-border)']");
   });
 
-  // Decision 2026-12-24-restore-alpha-1-warm-palette-and-picker: DARK-BORDER-1 is retired by the
-  // alpha-1 restore (soft dark control border, no separate raised value); the palette wins.
-  // it('DARK-BORDER-1 keeps the dark Details control boundary at 3:1 on the sage tint and leaves light unchanged', () => {
-  //   const light = resolveThemeCssVariables('light');
-  //   const dark = resolveThemeCssVariables('dark');
-  //   expect(light['--workspace-control-border']).toBe('#81796F');
-  //   expect(light['--workspace-sage-tint']).toBe('#D9DDCF');
-  //   expect(dark['--workspace-control-border']).toBe('#8C8F87');
-  //   expect(contrastRatio(dark['--workspace-control-border'], dark['--workspace-sage-tint'])).toBeGreaterThanOrEqual(3);
-  //   for (const bg of [
-  //     '--workspace-canvas',
-  //     '--workspace-surface',
-  //     '--workspace-subtle',
-  //     '--workspace-sage-tint',
-  //     '--workspace-terracotta-tint',
-  //     '--workspace-slate-tint',
-  //   ]) {
-  //     expect(contrastRatio(dark['--workspace-control-border'], dark[bg])).toBeGreaterThanOrEqual(3);
-  //   }
-  //   const css = fs.readFileSync(path.resolve('src/index.css'), 'utf8');
-  //   const darkBlock = css.slice(css.indexOf('.dark {'), css.indexOf('}', css.indexOf('.dark {')));
-  //   expect(darkBlock).toContain('--workspace-control-border: #8c8f87;');
-  // });
+  it('row 7 keeps the dark control border at 3:1 on every dark panel and leaves light unchanged', () => {
+    const light = resolveThemeCssVariables('light');
+    const dark = resolveThemeCssVariables('dark');
+    expect(light['--workspace-control-border']).toBe(light['--workspace-border']);
+    expect(dark['--workspace-control-border']).toBe('#8C8F87');
+    for (const bg of [
+      '--workspace-canvas',
+      '--workspace-surface',
+      '--workspace-subtle',
+      '--workspace-sage-tint',
+      '--workspace-terracotta-tint',
+      '--workspace-slate-tint',
+    ]) {
+      expect(contrastRatio(dark['--workspace-control-border'], dark[bg])).toBeGreaterThanOrEqual(3);
+    }
+  });
 
   // Decision 2026-12-24-restore-alpha-1-warm-palette-and-picker: TASKS-CONTRAST-1 is retired by the
   // alpha-1 restore (soft card and chip border at 1.29-1.64:1); the palette wins.

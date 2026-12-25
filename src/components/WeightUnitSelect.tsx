@@ -84,7 +84,7 @@ export function WeightField({
           onValueChange(convertWeightInputUnit(value, unit, nextUnit));
           onUnitChange(nextUnit);
         }}
-        className="weight-chevron basis-full min-h-[48px] min-w-[44px] shrink-0 appearance-none pl-1 pr-3.5 sm:pl-2 sm:pr-5 py-2 rounded-xl border border-[var(--workspace-border)] text-[11px] sm:text-sm font-medium"
+        className="basis-full min-h-[48px] min-w-[44px] shrink-0 pl-1 pr-3.5 sm:pl-2 sm:pr-5 py-2 rounded-xl border border-[var(--workspace-border)] text-[11px] sm:text-sm font-medium"
       >
         {WEIGHT_UNIT_OPTIONS.map((option) => (
           <option key={option.value} value={option.value} aria-label={option.label}>

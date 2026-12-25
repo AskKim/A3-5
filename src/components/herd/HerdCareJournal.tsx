@@ -639,9 +639,9 @@ export function HerdCareJournal({
             return (
               <div
                 key={log.id}
-                className="flex items-center justify-between gap-2 py-2.5 text-xs"
+                className="clr flex items-center justify-between gap-2 py-2.5 text-xs"
               >
-                <div>
+                <div className="min-w-0 break-words">
                   <div className="font-medium">
                     {displayLogTitle}
                     {log.weightGrams > 0 && (
@@ -690,7 +690,7 @@ export function HerdCareJournal({
                     </button>
                   </div>
                 ) : (
-                  <div className="flex items-center gap-0.5 shrink-0">
+                  <div className="cla flex items-center gap-0.5 shrink-0">
                     {onEditCareLog && (
                       <button
                         type="button"
