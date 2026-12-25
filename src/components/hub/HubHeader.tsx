@@ -126,7 +126,7 @@ export function HubHeader({
         id="page-title"
         className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-balance"
       >
-        Import/Export
+        Import/<wbr />Export
       </h1>
       <p className="text-base sm:text-base text-[var(--workspace-muted)] leading-relaxed">
         Collaborate across multiple devices with zero-cloud sync, safeguard your records with
