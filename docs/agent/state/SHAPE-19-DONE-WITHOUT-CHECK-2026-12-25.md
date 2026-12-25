@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Last-Edited Timestamp:** 2026-12-25
 **Job:** idle shape 19 from `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`: "The defect list swept for anything marked done without a check. Done when each one says whether a keeper could still hit it." Docs only: no app code, no test, no gate, no prompt, no `AGENTS.md`, no fix.
 **Base:** `AskKim/A3-5` `origin/main` `ee1f62ff8`.
-**Update 2026-12-25:** six of the walk-needed rows have since been walked: #25 `SHAPE7-ACCEPT-DEFAULT-1` and #26 `SHAPE7-BREED-TOAST-1` on `origin/main` `f652dd9c7`; #40, #41, #42 and #61 on `origin/main` `f034e48b`; all pass.
+**Update 2026-12-25:** seven of the walk-needed rows have since been walked: #25 `SHAPE7-ACCEPT-DEFAULT-1` and #26 `SHAPE7-BREED-TOAST-1` on `origin/main` `f652dd9c7`; #40, #41, #42 and #61 on `origin/main` `f034e48b`; #36 `TAB-CLOSE-SAVE-A-BACKUP-NO-NOTICE-1` on `origin/main` `5492d014`; all pass.
 
 ## Counts at the top
 
@@ -18,7 +18,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | Rows with proof that is a commit or a source read only (no named test, gate or walk) | **6** |
 | Rows with a named test, gate/command or recorded browser walk | **60** |
 
-Some rows are register blocks and cover more than one defect. Covered defects: 14 edge-case rows, 15 term pairs, 21 clipped Settings controls, 35 rewritten error-message families, 3 closed B3 gaps, 3 closed B5 gaps, 2 closed B4 gaps and 3 closed backup/CSV gaps. The 5 rows with no proof are `S1`, `S2`, `S4`, `B1` and `B2`.
+Some rows are register blocks and cover more than one defect. Covered defects: 14 edge-case rows, 15 term pairs, 21 clipped Settings controls, 35 rewritten error-message families, 3 closed B3 gaps, 3 closed B5 gaps, 2 closed B4 gaps and 3 closed backup/CSV gaps. The 5 rows with no proof are `S1`, `S2`, `S4`, `B1` and `B2`. No top count moved when row 36 gained its walk: it already had a named test, so it stays in the named test, gate or walk count. A new open test-gap row (#72) sits outside the closed rows below and is not counted in this table.
 
 **Proof bar used (from the job):** a named test, a recorded state page walk with the screen and the words, or a commit that carries the fix. "None" means the page only says fixed, done, landed or closed.
 
@@ -55,6 +55,12 @@ These rows have proof under the bar, but the proof is weak. The "Keeper could st
 | 70 | `AGENTS.md` five factual breaks | `AGENTS_MD_FRESH_EYES_2026-12-22.md`: "The five factual breaks now fixed"; "Both paths were checked with `git ls-tree` against the submodule commit pinned on main". | No keeper screen; agent instructions only. |
 | 71 | `LANDING.md` five BREAKs | `LANDING_FRESH_EYES_2026-12-22.md`: "Fix round on 2026-12-22 ... fixed all five BREAKs in `LANDING.md`"; each break is re-read against the tree. | No keeper screen; landing rules only. |
 
+### New open row — test gap (not a closed row)
+
+| # | Defect | Why it is a gap | Next job | Could a keeper hit it today? |
+| --- | --- | --- | --- | --- |
+| 72 | `TAB-CLOSE-SAVE-TEST-GAP-1` backup tab-close test gap | Found in the row 36 walk. The named test at `src/hooks/__tests__/opfsVaultActions.test.ts:206` mocks the backup rejection and checks the marker and the notice text; it never cuts a real OPFS write, never closes and reopens a tab, and never renders the notice. `src/hooks/__tests__/interruptedActionStartup.test.tsx` covers only `save` marks, not a `backup` mark. | Add a named test that cuts a real OPFS write, closes and reopens the tab, and renders the notice; add a backup mark case to `interruptedActionStartup.test.tsx`. | **No. A keeper cannot hit it today.** The row 36 walk on `origin/main` `5492d014` shows the notice after reopening with no console or page errors. This row is a test gap only; no keeper screen is broken. |
+
 ### All rows found
 
 Proof type: **walk** = state page walk with screen and words; **test** = named test; **gate** = named command or check; **commit** = commit or merge only; **none** = only the word done.
@@ -90,7 +96,7 @@ Proof type: **walk** = state page walk with screen and words; **test** = named t
 | 33 | `UPDATE-MID-BACKUP-WRITE-1` | `UPDATE-DURING-SAVE-2026-12-23.md` | test + walk | "Fixed in `UPDATE-MID-BACKUP-WRITE-1` (commit `705b3d570`, merge `6322e483c`)"; test "`waits for a backup write to finish, then applies the waiting update` ... failed before the fix ... passes after it"; "The repeat walk on `4b2a2d0b9` confirms the fix in Run 1 and Run 2." | No hit seen. |
 | 34 | Update card enabled while a write is pending (related gap, no ID) | Same page | walk | "The button is now disabled by `disabled={hasOpenModal || databaseWritePending || pwaUpdate.applying}` at `src/App.tsx:1130`; `Later` still works (click hid the card in both repeat runs)". | No hit seen. |
 | 35 | `BACKUP-PARTIAL-FILE-1` | `UPDATE-DURING-SAVE-2026-12-23.md`; `SHAPE-30-TAB-CLOSE-MID-WRITE-2026-12-23.md` | test | "Landed in merge `c47abe170` (commit `17f3c8b81`)"; later `backupPartialFile.test.ts` "(a 0-byte leftover is gone on the next open and a file with bytes is kept)". | No hit seen in the test; no browser walk. |
-| 36 | `TAB-CLOSE-SAVE-A-BACKUP-NO-NOTICE-1` | `SHAPE-30-TAB-CLOSE-MID-WRITE-2026-12-23.md` Settled | test | "fixed ... in merge `bbbdd853` (code commit `8ae44ecc4`)"; "`src/hooks/__tests__/opfsVaultActions.test.ts` (a cut or refused `Save a backup` leaves the marker, the next open shows the line, and a successful save clears it)". The page says "No browser re-walk was run for this fix". | Cannot tell without a walk. Walk: close the tab while `Save a backup` holds its close, reopen; Herd banner shows `Your last backup did not finish. Nothing was changed. Open Recovery & Backups and save again.` |
+| 36 | `TAB-CLOSE-SAVE-A-BACKUP-NO-NOTICE-1` | `SHAPE-30-TAB-CLOSE-MID-WRITE-2026-12-23.md` Settled | test + walk | "fixed ... in merge `bbbdd853` (code commit `8ae44ecc4`)"; "`src/hooks/__tests__/opfsVaultActions.test.ts` (a cut or refused `Save a backup` leaves the marker, the next open shows the line, and a successful save clears it)". The page says "No browser re-walk was run for this fix". **Walk after the fix:** `origin/main` `5492d014` (entry `assets/index-Cc_-A5jM.js`, `builtAt` `2026-12-25T10:17:42.764Z`, 390 × 844; 0 console errors, 0 page errors, 0 failed requests): **PASS**. While `Save a backup` held its close the button read `Saving...` and the banner read `No copy saved off this device yet`; the tab closed 176 ms after `close()` started; after reopening, the Herd banner showed `Your last backup did not finish. Nothing was changed. Open Recovery & Backups and save again.` | No hit seen. |
 | 37 | `TAB-CLOSE-SAVE-A-BACKUP-0B-LEFTOVER-1` | Same page | test | "`src/storage/__tests__/backupPartialFile.test.ts` (a 0-byte leftover is gone on the next open and a file with bytes is kept)"; "fixed" in merge `bbbdd853` (commit `8ae44ecc4`). No browser re-walk. | Cannot tell without a walk. Walk: close the tab while `Save a backup` holds its close, reopen; `/backups` holds no unindexed 0-byte `manual-vault-*.vault.zip`. |
 | 38 | `COUNT-S12-01` Home card `3 Does Due Soon` named 2 does | `COUNT-S12-01-2026-12-24.md` | walk | "on the keeper build the card reads `3 Does Due Soon` and accounts for all 3 (`+1 more`), and with 8 due does reads `8 Does Due Soon` and accounts for all 8 (`+6 more`) ... at 390 px and 1280 px"; "No new test (manual check only ...)". | No hit seen in the walk. No test pins the `+N more` line; it could regress unseen. |
 | 39 | A11Y `F1` controls under 24 px | `A11Y-PREFLIGHT-2026-12-23.md` | test | "FIXED in merge `ad5241fd8` ... `desktopTargetSizes.test.ts` covers both rules." | No hit seen. |
@@ -119,9 +125,9 @@ Proof type: **walk** = state page walk with screen and words; **test** = named t
 
 ### The three rows most likely to hurt a keeper
 
-1. **`STORAGE-FULL-FIRST-RUN-STALL-1`** (#32) — marked fixed with a component test, but its own browser walk on the landed build fails items 3a, 3c and 4. A keeper with full storage taps `Finish setup` and gets no new alert; `Open Recovery & Backups` changes the URL but stays on Getting Started step 3. Next job: new work order for the `App.tsx` outcome wire and the first-run route hold, then repeat the walk.
-2. **A11Y `F3` Add Task blank submit** (#41) — the post-fix walk on `origin/main` `f034e48b` passed at 390 × 844 and 1280 × 900: the alert reads `Task title is required.`, the title input has `aria-invalid="true"` and `aria-describedby="err"`; no hit seen. It stays a watch row because no named test pins the alert and the two attributes. Next job: that rendered test.
-3. **`TAB-CLOSE-SAVE-A-BACKUP-NO-NOTICE-1`** (#36) — its fix has a named test but no browser re-walk on a landed build. If it fails, a keeper who closes the tab while `Save a backup` holds its close gets no notice that the backup did not finish, so they may trust a backup that does not exist. Next job: browser re-walk of the `Save a backup` tab close on a landed build.
+1. **`STORAGE-FULL-FIRST-RUN-STALL-1`** (#32) — stays because it is the only row where a keeper can still hit the defect today: marked fixed with a component test, but its own browser walk on the landed build fails items 3a, 3c and 4. A keeper with full storage taps `Finish setup` and gets no new alert; `Open Recovery & Backups` changes the URL but stays on Getting Started step 3. Next job: new work order for the `App.tsx` outcome wire and the first-run route hold, then repeat the walk.
+2. **A11Y `F3` Add Task blank submit** (#41) — stays because its walk passed at 390 × 844 and 1280 × 900 (`Task title is required.`, `aria-invalid="true"`, `aria-describedby="err"`; no hit seen) but no named test pins the alert and the two attributes, so it could regress unseen. Next job: that rendered test.
+3. **`TAB-CLOSE-SAVE-A-BACKUP-0B-LEFTOVER-1`** (#37) — stays because its only proof is the named test in `backupPartialFile.test.ts`, with no browser re-walk on a landed build. If it fails, a keeper who closes the tab while `Save a backup` holds its close is left with an unindexed 0-byte `manual-vault-*.vault.zip` in `/backups`. Next job: browser re-walk of the `Save a backup` tab close on a landed build; `/backups` holds no unindexed 0-byte `manual-vault-*.vault.zip`. Row 36 dropped off this list after its walk passed with no hit seen.
 
 ### Next jobs named by this sweep (not done here)
 
@@ -129,7 +135,8 @@ Proof type: **walk** = state page walk with screen and words; **test** = named t
 - `SHAPE7-FIRST-RUN-DEFECTS-1`: add a named red-first test for `SHAPE7-ACCEPT-DEFAULT-1`, and a 1280 look at step 3 for that row (its walk was at 390 only). Both post-fix walks are now done: row 25 at 390 and row 26 at 390 and 1280.
 - A11Y `F2`, `F3`, `F4`: add rendered tests for the footer landmark, the Add Task error alert and the four hidden input names.
 - `K3-POLISH-1`: add after-fix measurements of the review choice targets and the calendar summary sentence.
-- `TAB-CLOSE-SAVE-A-BACKUP-NO-NOTICE-1` and `-0B-LEFTOVER-1`: browser re-walk of the `Save a backup` tab close on a landed build.
+- `TAB-CLOSE-SAVE-A-BACKUP-0B-LEFTOVER-1`: browser re-walk of the `Save a backup` tab close on a landed build (row 36 `TAB-CLOSE-SAVE-A-BACKUP-NO-NOTICE-1` is now walked and passed).
+- `TAB-CLOSE-SAVE-TEST-GAP-1`: add a named test that cuts a real OPFS write, closes and reopens the tab, and renders the notice; add a backup mark case to `interruptedActionStartup.test.tsx`.
 - `TEN_MINUTES R4` and `COUNT-S12-01`: add a test that pins the absent Economics sentence and the `+N more` line.
 
 ## PART 2 — FOR AI / DEVELOPERS
