@@ -59,14 +59,11 @@ export function DesktopSandboxSection() {
     setNotice(okMessage ? { text: okMessage, isError: false } : null);
   };
 
-  const handleCreate = async (switchTo: boolean) => {
-    const trimmed = newName.trim();
-    if (!trimmed || busy) return;
+  const runBusy = async (action: () => Promise<void>) => {
+    if (busy) return;
     setBusy(true);
     try {
-      const res = await client.create(trimmed, switchTo);
-      if (res.ok) setNewName('');
-      applyResponse(res, switchTo ? 'Switching to new sandbox…' : 'Sandbox created.');
+      await action();
     } catch (err: unknown) {
       // Surfaced in the sandbox notice banner for the user.
       showError(err);
@@ -75,43 +72,34 @@ export function DesktopSandboxSection() {
     }
   };
 
-  const handleSwitch = async (id: string) => {
-    if (busy) return;
-    setBusy(true);
-    try {
-      const res = await client.switchTo(id);
-      applyResponse(res, 'Switching sandbox…');
-    } catch (err: unknown) {
-      // Surfaced in the sandbox notice banner for the user.
-      showError(err);
-    } finally {
-      setBusy(false);
-    }
+  const handleCreate = async (switchTo: boolean) => {
+    const trimmed = newName.trim();
+    if (!trimmed || busy) return;
+    await runBusy(async () => {
+      const res = await client.create(trimmed, switchTo);
+      if (res.ok) setNewName('');
+      applyResponse(res, switchTo ? 'Switching to new sandbox…' : 'Sandbox created.');
+    });
   };
+
+  const handleSwitch = (id: string) =>
+    runBusy(async () => applyResponse(await client.switchTo(id), 'Switching sandbox…'));
 
   const handleRenameSubmit = async (id: string) => {
     const trimmed = editingName.trim();
     if (!trimmed || busy) return;
-    setBusy(true);
-    try {
+    await runBusy(async () => {
       const res = await client.rename(id, trimmed);
       if (res.ok) {
         setEditingId(null);
         setEditingName('');
       }
       applyResponse(res, 'Sandbox renamed.');
-    } catch (err: unknown) {
-      // Surfaced in the sandbox notice banner for the user.
-      showError(err);
-    } finally {
-      setBusy(false);
-    }
+    });
   };
 
-  const handleBackup = async (id: string) => {
-    if (busy) return;
-    setBusy(true);
-    try {
+  const handleBackup = (id: string) =>
+    runBusy(async () => {
       const res = await client.backup(id);
       if (res.status === 'saved') {
         setNotice({
@@ -121,41 +109,19 @@ export function DesktopSandboxSection() {
       } else if (res.status === 'failed') {
         setNotice({ text: res.error ?? 'Backup failed.', isError: true });
       }
-    } catch (err: unknown) {
-      // Surfaced in the sandbox notice banner for the user.
-      showError(err);
-    } finally {
-      setBusy(false);
-    }
-  };
+    });
 
   const handleConfirmDelete = async () => {
     if (!pendingDelete || busy) return;
-    setBusy(true);
-    try {
+    await runBusy(async () => {
       const res = await client.remove(pendingDelete.id);
       setPendingDelete(null);
       applyResponse(res, 'Sandbox deleted.');
-    } catch (err: unknown) {
-      // Surfaced in the sandbox notice banner for the user.
-      showError(err);
-    } finally {
-      setBusy(false);
-    }
+    });
   };
 
-  const runSettingToggle = async (apply: () => Promise<DesktopSandboxState>) => {
-    if (busy) return;
-    setBusy(true);
-    try {
-      applyResponse(await apply());
-    } catch (err: unknown) {
-      // Surfaced in the sandbox notice banner for the user.
-      showError(err);
-    } finally {
-      setBusy(false);
-    }
-  };
+  const runSettingToggle = (apply: () => Promise<DesktopSandboxState>) =>
+    runBusy(async () => applyResponse(await apply()));
 
   const handleToggleAskOnLaunch = (checked: boolean) =>
     runSettingToggle(() => client.setAskOnLaunch(checked));
@@ -163,36 +129,20 @@ export function DesktopSandboxSection() {
   const handleToggleStartMinimized = (checked: boolean) =>
     runSettingToggle(() => client.setStartMinimized(checked));
 
-  const handleBackupSetting = async (setting: 'onExit' | 'schedule', checked: boolean) => {
-    if (busy) return;
-    setBusy(true);
-    try {
+  const handleBackupSetting = (setting: 'onExit' | 'schedule', checked: boolean) =>
+    runBusy(async () => {
       applyResponse(
         setting === 'onExit'
           ? await client.setBackupOnExit(checked)
           : await client.setBackupSchedule(checked ? 'daily' : 'off')
       );
-    } catch (err: unknown) {
-      // Surfaced in the sandbox notice banner for the user.
-      showError(err);
-    } finally {
-      setBusy(false);
-    }
-  };
+    });
 
-  const handleOpenFolder = async (kind: 'backups' | 'logs') => {
-    if (busy) return;
-    setBusy(true);
-    try {
+  const handleOpenFolder = (kind: 'backups' | 'logs') =>
+    runBusy(async () => {
       const res = await client.openFolder(kind);
       if (!res.ok) setNotice({ text: res.error ?? 'Could not open folder.', isError: true });
-    } catch (err: unknown) {
-      // Surfaced in the sandbox notice banner for the user.
-      showError(err);
-    } finally {
-      setBusy(false);
-    }
-  };
+    });
 
   const sandboxes = state?.sandboxes ?? [];
 
