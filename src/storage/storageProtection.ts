@@ -36,6 +36,7 @@ import {
   getSafeLocalStorage,
   getSafeStorageManager,
   trackActiveIdbConnection,
+  isVersionError,
   triggerIndexedDbOpfsDump,
 } from './storageProbes';
 import { scopeStorageKey } from './storageNamespace';
@@ -310,7 +311,7 @@ function openRollingIdbNamed(dbName: string): Promise<IDBDatabase> {
       };
       req.onerror = () => {
         const err = req.error;
-        if (err && (err.name === 'VersionError' || /version/i.test(String(err.message || '')))) {
+        if (isVersionError(err)) {
           triggerIndexedDbOpfsDump(
             ROLLING_IDB_NAME,
             'Rolling backup IndexedDB VersionError'

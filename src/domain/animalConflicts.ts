@@ -254,7 +254,8 @@ export function listBreedingLitterKits(
   breeding: Pick<
     BreedingRecord,
     'sireId' | 'damId' | 'sireName' | 'damName' | 'actualBirthDateIso' | 'offspringCreated'
-  >,
+  > &
+    Partial<Pick<BreedingRecord, 'species'>>,
   animals: Animal[],
   birthDateOverride?: string
 ): Animal[] {
@@ -262,6 +263,7 @@ export function listBreedingLitterKits(
   const stillbornMarker = buildStillbornLitterNotes(breeding.sireName, breeding.damName);
   const pairKits = animals.filter(
     (a) =>
+      (!breeding.species || isSameSpecies(a.species, breeding.species)) &&
       a.id !== breeding.sireId &&
       a.id !== breeding.damId &&
       a.sireId === breeding.sireId &&
@@ -285,13 +287,15 @@ export function listBreedingStillbornRecords(
   breeding: Pick<
     BreedingRecord,
     'sireId' | 'damId' | 'sireName' | 'damName' | 'actualBirthDateIso' | 'offspringCreated'
-  >,
+  > &
+    Partial<Pick<BreedingRecord, 'species'>>,
   animals: Animal[],
   birthDateOverride?: string
 ): Animal[] {
   const marker = buildStillbornLitterNotes(breeding.sireName, breeding.damName);
   const candidates = animals.filter(
     (a) =>
+      (!breeding.species || isSameSpecies(a.species, breeding.species)) &&
       a.id !== breeding.sireId &&
       a.id !== breeding.damId &&
       a.sireId === breeding.sireId &&
@@ -527,41 +531,41 @@ export function planLitterKitRecords(params: {
 export function findLitterOffspringTattooConflicts(
   drafts: LitterOffspringDraft[],
   species: string,
-  existingAnimals: Animal[]
+  existingAnimals: Animal[],
+  options?: { level?: EarNumberUniquenessLevel; breed?: string; variety?: string }
 ): LitterTattooConflictDetail[] {
+  const level = normalizeEarNumberUniqueness(options?.level);
+  if (level === 'Always Allowed') return [];
   const results: LitterTattooConflictDetail[] = [];
   const draftKeys = drafts.map((d) => normalizeTattooKey(d.tattoo));
-
-  // Index existing animals and batch drafts once by tattoo + sex, so a large litter or
-  // herd is one pass instead of a scan per draft.
-  const existingByKey = new Map<string, Animal[]>();
-  for (const a of existingAnimals) {
-    if (!isSameSpecies(a.species, species)) continue;
-    const key = normalizeTattooKey(a.tattoo);
-    if (!key) continue;
-    const groupKey = `${key}\u0000${a.sex}`;
-    const list = existingByKey.get(groupKey);
-    if (list) list.push(a);
-    else existingByKey.set(groupKey, [a]);
-  }
-  const batchPeersByKey = new Map<string, number[]>();
-  for (let j = 0; j < drafts.length; j++) {
-    const key = draftKeys[j];
-    if (!key) continue;
-    const groupKey = `${key}\u0000${drafts[j].sex}`;
-    const list = batchPeersByKey.get(groupKey);
-    if (list) list.push(j);
-    else batchPeersByKey.set(groupKey, [j]);
-  }
 
   for (let i = 0; i < drafts.length; i++) {
     const draft = drafts[i];
     const tatKey = draftKeys[i];
     if (!tatKey) continue;
 
-    const groupKey = `${tatKey}\u0000${draft.sex}`;
-    const existingMatches = (existingByKey.get(groupKey) ?? []).slice();
-    const batchPeerIndices = (batchPeersByKey.get(groupKey) ?? []).filter((j) => j !== i);
+    const existingMatches = findEarNumberCollisions({
+      tattoo: draft.tattoo,
+      sex: draft.sex,
+      species,
+      breed: options?.breed,
+      variety: options?.variety,
+      level,
+      animals: existingAnimals,
+    });
+
+    const batchPeerIndices: number[] = [];
+    for (let j = 0; j < drafts.length; j++) {
+      if (i === j) continue;
+      const other = drafts[j];
+      // Same litter shares breed/variety, so only the Sex level separates batch peers by sex.
+      if (
+        normalizeTattooKey(other.tattoo) === tatKey &&
+        (level !== 'Sex' || other.sex === draft.sex)
+      ) {
+        batchPeerIndices.push(j);
+      }
+    }
 
     if (existingMatches.length > 0 || batchPeerIndices.length > 0) {
       results.push({
@@ -608,7 +612,11 @@ export function analyzeWorkspaceAnimalConflicts(
 
   const bySpecies = new Map<string, Animal[]>();
   for (const a of animals) {
-    const spKey = (a.species || '').trim().toLowerCase();
+    const spKey = (a.species || '')
+      .trim()
+      .toLowerCase()
+      .replace(/\s*\/\s*/g, '/')
+      .replace(/\s+/g, ' ');
     const list = bySpecies.get(spKey) || [];
     list.push(a);
     bySpecies.set(spKey, list);
@@ -775,7 +783,8 @@ export function applyImportConflictAttentionFlags(
     return {
       ...animal,
       needsAttention: true,
-      updatedAt: animal.updatedAt || ts,
+      _rev: (Number.isFinite(animal._rev) ? Math.floor(animal._rev as number) : 0) + 1,
+      updatedAt: animal.updatedAt && animal.updatedAt > ts ? animal.updatedAt : ts,
     };
   });
 

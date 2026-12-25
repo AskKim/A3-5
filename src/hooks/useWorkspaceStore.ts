@@ -260,6 +260,9 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
   const activeSpeciesNameRef = useRef<string>(activeSpeciesName);
   activeSpeciesNameRef.current = activeSpeciesName;
   const [selectedAnimalId, setSelectedAnimalId] = useState<string | null>(null);
+  /** Animal whose detail owns the current history entry, so Back returns to the herd list. */
+  const detailHistoryRef = useRef<string | null>(null);
+  const detailPopRef = useRef(false);
   const [pedigreeAnimalId, setPedigreeAnimalId] = useState<string | null>(null);
   const [pedigreeGenerations, setPedigreeGenerations] = useState<PedigreeGenerationDepth>(
     PEDIGREE_PREVIEW_DEFAULT_GENERATIONS
@@ -361,7 +364,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
   // Persistence primitives: revision index, mutation queue, toasts and failure reporting
   // =============================================================================================
 
-  const reportPersistenceFailure = useCallback((actionLabel: string, err: unknown) => {
+  const reportPersistenceFailure = useCallback((actionLabel: string, err: unknown, options?: { partial?: boolean }) => {
     if (err instanceof BackgroundPausedError || (err as { name?: string })?.name === 'BackgroundPausedError') {
       const paused = err as BackgroundPausedError;
       const isSeverity = Boolean(paused.severityIssue);
@@ -401,6 +404,13 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
       // The typed safety-backup refusal carries its own keeper sentence: nothing changed, and
       // the two ways out (free space, or download a backup file first).
       setErrorMessage(err.message);
+    } else if (options?.partial) {
+      // The main record is on disk; only a finishing step failed. Never claim nothing was saved.
+      if (quotaHit) writeStorageFullKnown();
+      setErrorMessage(
+        `Partly saved: the main record for ${actionLabel} is saved here, but a finishing step failed. ` +
+          'Check the record before trying again so nothing is entered twice.'
+      );
     } else if (quotaHit) {
       // The settled sentence for a full browser store: what happened, then the way out.
       writeStorageFullKnown();
@@ -592,6 +602,47 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     }
   }, [activeBridge, route, isLoading, addressBarHrefFor]);
 
+  // Opening an animal pushes one history entry; Back pops it and lands on the herd list the
+  // keeper came from instead of skipping to Home. Switching animals replaces the entry, and
+  // closing the detail in-app steps back over it so no dead entry is left behind.
+  useEffect(() => {
+    if (isLoading || typeof window === 'undefined') return;
+    if (activeBridge.getCapabilities().hasNativeBridge) return;
+    try {
+      if (selectedAnimalId && route === 'herd') {
+        if (detailHistoryRef.current === selectedAnimalId) return;
+        const state = { pedigreeRoute: 'herd' as WorkspaceRoute, pedigreeAnimalDetail: selectedAnimalId };
+        if (detailHistoryRef.current) {
+          window.history.replaceState(state, '', addressBarHrefFor('herd'));
+        } else {
+          window.history.pushState(state, '', addressBarHrefFor('herd'));
+        }
+        detailHistoryRef.current = selectedAnimalId;
+      } else if (!selectedAnimalId && detailHistoryRef.current) {
+        const was = detailHistoryRef.current;
+        detailHistoryRef.current = null;
+        const current = window.history.state as { pedigreeAnimalDetail?: string } | null;
+        if (route === 'herd' && current?.pedigreeAnimalDetail === was && !detailPopRef.current) {
+          window.history.back();
+        }
+        detailPopRef.current = false;
+      } else if (selectedAnimalId && route !== 'herd') {
+        detailHistoryRef.current = null;
+      }
+    } catch {
+      // Ignore history restriction
+    }
+  }, [activeBridge, selectedAnimalId, route, isLoading, addressBarHrefFor]);
+
+  // Android/native Back closes the animal detail before it steps routes.
+  useEffect(() => {
+    if (!selectedAnimalId || route !== 'herd') return undefined;
+    return activeBridge.registerBackHandler(() => {
+      setSelectedAnimalId(null);
+      return true;
+    }, 5);
+  }, [activeBridge, selectedAnimalId, route]);
+
   useEffect(() => {
     if (typeof window === 'undefined' || activeBridge.getCapabilities().hasNativeBridge) return;
     const onPopState = (event: PopStateEvent) => {
@@ -599,9 +650,38 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
       // A fragment-only move (a `#id` link, or a typed hash) is not a route step: the screen stays
       // put and reads the hash itself. Without this, every in-page anchor bounced the keeper back.
       if (!event.state && window.location.hash) return;
-      const state = event.state as { pedigreeRoute?: WorkspaceRoute; pedigreeModal?: boolean } | null;
+      const state = event.state as {
+        pedigreeRoute?: WorkspaceRoute;
+        pedigreeModal?: boolean;
+        pedigreeAnimalDetail?: string;
+      } | null;
       if (state && state.pedigreeModal) {
         return;
+      }
+      const stackTop = routeHistoryRef.current[routeHistoryRef.current.length - 1];
+      if (state?.pedigreeAnimalDetail && state.pedigreeRoute === 'herd') {
+        // Forward back into an animal detail.
+        detailHistoryRef.current = state.pedigreeAnimalDetail;
+        detailPopRef.current = true;
+        setSelectedAnimalId(state.pedigreeAnimalDetail);
+        if (stackTop !== 'herd') {
+          skippedHistoryRouteRef.current = 'herd';
+          setRoute('herd');
+        }
+        return;
+      }
+      if (detailHistoryRef.current && !state?.pedigreeAnimalDetail) {
+        // Back out of the detail: stay on the herd list.
+        detailHistoryRef.current = null;
+        detailPopRef.current = true;
+        setSelectedAnimalId(null);
+        if (!state?.pedigreeRoute || state.pedigreeRoute === 'herd' || stackTop === 'herd') {
+          if (state?.pedigreeRoute === 'herd' && stackTop !== 'herd') {
+            skippedHistoryRouteRef.current = 'herd';
+            setRoute('herd');
+          }
+          return;
+        }
       }
       const stack = routeHistoryRef.current;
       // If a modal history entry popped back to the already-active route, keep route stack intact
@@ -717,6 +797,8 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
       setSelectedAnimalId(null);
       setPedigreeAnimalId(null);
       setHighlightedTaskId(null);
+      setHighlightedCageId(null);
+      setPreselectedGrowthAnimalIds(null);
       setMemoScope('species');
       setRoute(targetRoute);
       if (typeof window !== 'undefined') {
@@ -1414,8 +1496,9 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
         clearSelectedAnimal: () => setSelectedAnimalId(null),
         requestHerdConflictView: () => setRequestedHerdConflictNonce((n) => n + 1),
         navigateToHerd: () => setRoute('herd'),
+        selectSpeciesWorkspace,
       }),
-    [setActiveSpeciesName, setRequestedHerdConflictNonce, setRoute]
+    [setActiveSpeciesName, setRequestedHerdConflictNonce, setRoute, selectSpeciesWorkspace]
   );
 
   return {

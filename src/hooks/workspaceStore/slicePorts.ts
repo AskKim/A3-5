@@ -48,7 +48,7 @@ export interface SliceCorePorts {
   recordOutboxOps: (operations: SyncOperation[]) => Promise<void>;
   reloadFromAdapter: (patch?: SnapshotWritePatch) => Promise<void>;
   notify: (message: string) => void;
-  reportPersistenceFailure: (action: string, error: unknown) => void;
+  reportPersistenceFailure: (action: string, error: unknown, options?: { partial?: boolean }) => void;
 }
 
 /** The keys `createSliceCorePorts` owns; a slice must not be asked to supply one itself. */

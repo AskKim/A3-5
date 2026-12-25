@@ -33,7 +33,10 @@ export { NEWER_DATABASE_RELOAD_SENTENCE };
 /** The live SQLite `user_version` the update gate compares with the schema this copy understands. */
 let observedSchema: { readonly userVersion: number; readonly supportedVersion: number } | null = null;
 let reloadRequired = false;
-let reloadListener: ((required: boolean) => void) | null = null;
+const reloadListeners = new Set<(required: boolean) => void>();
+function notifyReload(required: boolean): void {
+  for (const l of reloadListeners) { try { l(required); } catch { /* one listener must not hide another */ } }
+}
 
 /** Records the SQLite version just read; the update gate compares it with what code supports. */
 export function reportObservedDatabaseUserVersion(
@@ -41,7 +44,10 @@ export function reportObservedDatabaseUserVersion(
   supportedVersion: number
 ): void {
   observedSchema = { userVersion, supportedVersion };
-  if (userVersion <= supportedVersion) reloadRequired = false;
+  if (userVersion <= supportedVersion && reloadRequired) {
+    reloadRequired = false;
+    notifyReload(false);
+  }
 }
 
 /** Raises the reload notice when an already-open tab meets a database a newer build wrote. */
@@ -52,7 +58,7 @@ export function reportNewerDatabaseInOpenTab(
   observedSchema = { userVersion, supportedVersion };
   if (userVersion <= supportedVersion || reloadRequired) return;
   reloadRequired = true;
-  reloadListener?.(true);
+  notifyReload(true);
 }
 
 export function getObservedDatabaseSchema(): {
@@ -69,10 +75,8 @@ export function isDatabaseReloadRequired(): boolean {
 export function subscribeDatabaseReloadRequired(
   listener: (required: boolean) => void
 ): () => void {
-  reloadListener = listener;
-  return () => {
-    if (reloadListener === listener) reloadListener = null;
-  };
+  reloadListeners.add(listener);
+  return () => { reloadListeners.delete(listener); };
 }
 
 const listeners = new Set<(event: DatabaseChangeEvent) => void>();
@@ -153,7 +157,7 @@ export function resetDatabaseChangeForTests(): void {
   listeners.clear();
   observedSchema = null;
   reloadRequired = false;
-  reloadListener = null;
+  reloadListeners.clear();
 }
 
 /** Clears pending-write state and its listeners. Test seam, so one test cannot leak into the next. */

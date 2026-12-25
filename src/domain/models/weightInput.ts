@@ -77,12 +77,18 @@ export function getWeightInputMeta(unit: WeightUnit): {
 
 /** Returns the plain inline message for ounces 16 or more, or `null` when readable. The unit no longer matters: a dot is decimal in every unit, so only `#` and compound ounces can overflow. */
 export function getWeightInputError(input: string, unit: WeightUnit): string | null {
-  void unit;
+  const clean = input.trim();
+  if (!clean) return null;
   const match =
     /^(\d+(?:\.\d+)?)\s*(#|(?:lbs?|pounds?)\b)\s*(\d+(?:\.\d+)?)\s*(?:oz|ounces?)?$/i.exec(
       input.trim()
     );
-  if (!match || num(match[3]) < 16) return null;
+  if (!match || num(match[3]) < 16) {
+    // Typed text that reads as no weight at all is named, never saved as "unweighed".
+    return parseWeightInputToGrams(clean, unit) > 0
+      ? null
+      : 'That weight could not be read. Type it like 9.5, 9#5, or 9 lb 5 oz — or clear the box for no weight.';
+  }
   const totalOunces = num(match[1]) * 16 + num(match[3]);
   if (!finite(totalOunces)) return null;
   const lbs = Math.floor(totalOunces / 16);

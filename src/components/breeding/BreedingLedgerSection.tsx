@@ -259,7 +259,7 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
                         </div>
                       )}
                       {litterCount.needsAnswer && (
-                        <p role="alert" className="text-xs font-semibold text-[var(--workspace-terracotta)]">
+                        <p role="status" className="text-xs font-semibold text-[var(--workspace-terracotta)]">
                           {litterKitCountMessage(litterCount, speciesProfile.offspringLabel.toLowerCase() || 'kit')}
                         </p>
                       )}
@@ -312,7 +312,7 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
                       )}
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-2 max-w-full">
+                    <div className="flex flex-wrap items-center gap-3 max-w-full">
                       {onRecalculatePostBirthTasks &&
                         (stalePostBirthByBreedingId.get(b.id) ?? 0) > 0 && (
                           <button
@@ -336,6 +336,7 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
                         )}
                       <button
                         type="button"
+                        aria-label={`Record births / counts for ${b.damName} and ${b.sireName}, bred ${formatReadableDate(b.bredDateIso)}`}
                         onClick={() => openOutcomeModal(b)}
                         className="min-h-[44px] px-3.5 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] whitespace-nowrap"
                       >
@@ -376,7 +377,7 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
                             }
                           }}
                           onClick={() => setPendingDeleteBreedingId(b.id)}
-                          aria-label="Delete breeding record"
+                          aria-label={`Delete breeding record for ${b.damName} and ${b.sireName}, bred ${formatReadableDate(b.bredDateIso)}`}
                           title="Delete breeding record"
                           className="min-h-[44px] min-w-[44px] px-2 rounded-lg flex items-center justify-center text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)]"
                         >

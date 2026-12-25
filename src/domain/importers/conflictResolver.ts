@@ -123,6 +123,74 @@ const positiveCents = (ex: number | undefined, inc: number | undefined) =>
   ex && ex > 0 ? ex : inc && inc > 0 ? inc : 0;
 
 /**
+ * Matching index over one existing herd, by species then by each identity key.
+ *
+ * The rescan this replaces walked the whole herd up to five times per incoming
+ * row — quadratic, 6.3 s to match 5,000 rows against a 5,000 herd (batch 11).
+ * Lists keep herd order, so ambiguity answers are identical. Cached on the
+ * herd array's identity and rebuilt if its length changes; animal records are
+ * immutable snapshots, so a same-length array holds the same records.
+ */
+interface PreexistingMatchIndex {
+  byId: Map<string, Animal[]>;
+  byRegistration: Map<string, Animal[]>;
+  byTag: Map<string, Animal[]>;
+  byName: Map<string, Animal[]>;
+}
+
+const matchIndexCache = new WeakMap<
+  Animal[],
+  { length: number; bySpecies: Map<string, PreexistingMatchIndex>; position: Map<Animal, number> }
+>();
+
+function pushIndexed(map: Map<string, Animal[]>, key: string, animal: Animal): void {
+  if (!key) return;
+  const list = map.get(key);
+  if (list) list.push(animal);
+  else map.set(key, [animal]);
+}
+
+function preexistingMatchIndex(
+  existingAnimals: Animal[],
+  species: string
+): { index: PreexistingMatchIndex; position: Map<Animal, number> } | null {
+  let cached = matchIndexCache.get(existingAnimals);
+  if (!cached || cached.length !== existingAnimals.length) {
+    const bySpecies = new Map<string, PreexistingMatchIndex>();
+    const position = new Map<Animal, number>();
+    existingAnimals.forEach((animal, i) => position.set(animal, i));
+    for (const animal of existingAnimals) {
+      const speciesKey = normStr(animal.species);
+      let index = bySpecies.get(speciesKey);
+      if (!index) {
+        index = { byId: new Map(), byRegistration: new Map(), byTag: new Map(), byName: new Map() };
+        bySpecies.set(speciesKey, index);
+      }
+      pushIndexed(index.byId, normStr(animal.id), animal);
+      pushIndexed(index.byRegistration, normStr(animal.registrationNumber), animal);
+      pushIndexed(index.byTag, normStr(animal.tattoo), animal);
+      pushIndexed(index.byName, normStr(animal.name), animal);
+    }
+    cached = { length: existingAnimals.length, bySpecies, position };
+    matchIndexCache.set(existingAnimals, cached);
+  }
+  const index = cached.bySpecies.get(normStr(species));
+  return index ? { index, position: cached.position } : null;
+}
+
+/** Same-species, same-name herd animals in herd order, sample rows excluded. */
+export function findSameNameHerdAnimals(
+  existingAnimals: Animal[],
+  species: string,
+  name: string | undefined
+): Animal[] {
+  const nameNorm = normStr(name);
+  if (!nameNorm) return [];
+  const index = preexistingMatchIndex(existingAnimals, species);
+  return (index?.index.byName.get(nameNorm) ?? []).filter((a) => !isSampleTestingId(a.id));
+}
+
+/**
  * Finds a preexisting animal in `existingAnimals` within `speciesName` that represents
  * the same real-world animal as the incoming row.
  *
@@ -141,8 +209,9 @@ export function findPreexistingAnimalMatch(
     birthDateIso?: string;
   }
 ): PreexistingAnimalMatch | null {
-  const candidates = existingAnimals.filter((a) => isSameSpecies(a.species, params.species));
-  if (candidates.length === 0) return null;
+  const found = preexistingMatchIndex(existingAnimals, params.species);
+  if (!found) return null;
+  const { index, position } = found;
 
   const extIdNorm = normStr(params.externalId);
   const candDetNorm = normStr(params.candidateDeterministicId);
@@ -151,12 +220,17 @@ export function findPreexistingAnimalMatch(
   const nameNorm = normStr(params.name);
   const dobNorm = normStr(params.birthDateIso);
 
-  // 1. Exact ID match (e.g. re-importing an updated HerdBoss export or matching UUID)
-  for (const ex of candidates) {
-    const exId = normStr(ex.id);
-    if (exId === candDetNorm || (extIdNorm && exId === extIdNorm)) {
-      return { animal: ex, matchedBy: 'ID' };
-    }
+  // 1. Exact ID match (e.g. re-importing an updated HerdBoss export or matching UUID).
+  // Herd order decides when both ids hit different animals, as the rescan did.
+  const idHits = [
+    ...(index.byId.get(candDetNorm) ?? []),
+    ...(extIdNorm && extIdNorm !== candDetNorm ? (index.byId.get(extIdNorm) ?? []) : []),
+  ];
+  if (idHits.length > 0) {
+    const first = idHits.reduce((a, b) =>
+      (position.get(a) ?? 0) <= (position.get(b) ?? 0) ? a : b
+    );
+    return { animal: first, matchedBy: 'ID' };
   }
 
   // A shared registration/tag is not identity: when two herd animals carry
@@ -175,9 +249,7 @@ export function findPreexistingAnimalMatch(
 
   // 2. Non-empty Registration Number match within the same species
   if (regNorm) {
-    const byReg = pickUnambiguous(
-      candidates.filter((ex) => normStr(ex.registrationNumber) === regNorm)
-    );
+    const byReg = pickUnambiguous(index.byRegistration.get(regNorm) ?? []);
     if (byReg) {
       return { animal: byReg, matchedBy: 'Registration #' };
     }
@@ -185,17 +257,19 @@ export function findPreexistingAnimalMatch(
 
   // 3. Non-empty Tag / Tattoo match within the same species
   if (tattooNorm) {
-    const byTag = pickUnambiguous(candidates.filter((ex) => normStr(ex.tattoo) === tattooNorm));
+    const byTag = pickUnambiguous(index.byTag.get(tattooNorm) ?? []);
     if (byTag) {
       return { animal: byTag, matchedBy: 'Tag / Tattoo' };
     }
   }
 
+  const sameName = nameNorm ? (index.byName.get(nameNorm) ?? []) : [];
+
   // 4. Exact Name + Birth Date match (when tags don't explicitly contradict two distinct tagged animals)
   if (nameNorm && dobNorm) {
-    const byNameDob = pickUnambiguous(candidates.filter((ex) => {
+    const byNameDob = pickUnambiguous(sameName.filter((ex) => {
       if (isSampleTestingId(ex.id)) return false;
-      if (normStr(ex.name) !== nameNorm || normStr(ex.birthDateIso) !== dobNorm) return false;
+      if (normStr(ex.birthDateIso) !== dobNorm) return false;
       // If both records carry non-empty, different tags, treat them as distinct littermates/animals
       if (tattooNorm && normStr(ex.tattoo) && normStr(ex.tattoo) !== tattooNorm) return false;
       return true;
@@ -207,9 +281,8 @@ export function findPreexistingAnimalMatch(
 
   // 5. Unique Name match when at least one side has no tag and birth dates don't conflict
   if (nameNorm && !/^animal #\d+$/i.test(nameNorm)) {
-    const nameMatches = candidates.filter((ex) => {
+    const nameMatches = sameName.filter((ex) => {
       if (isSampleTestingId(ex.id)) return false;
-      if (normStr(ex.name) !== nameNorm) return false;
       if (tattooNorm && normStr(ex.tattoo) && normStr(ex.tattoo) !== tattooNorm) return false;
       if (dobNorm && normStr(ex.birthDateIso) && normStr(ex.birthDateIso) !== dobNorm) {
         return false;
@@ -484,11 +557,19 @@ export function resolveAnimalsWithConflictChoices(
     return choice === 'incoming' ? incClean : exClean;
   };
 
+  // First row-fold per animal, indexed once: a find per imported animal was
+  // the second quadratic in the apply path (batch 11).
+  const rowFoldByAnimalId = new Map<string, (typeof previewConflicts)[number]>();
+  for (const conflict of previewConflicts) {
+    if (conflict.rowFold && !rowFoldByAnimalId.has(conflict.animalId)) {
+      rowFoldByAnimalId.set(conflict.animalId, conflict);
+    }
+  }
   const resolvedList: Animal[] = importedAnimals.map((input) => {
     let inc = input;
     // A conflicting second row of the same import waits for the keeper's choice too. The survivor
     // already holds the first row's values; an Incoming choice copies the second row's value in.
-    const rowFold = previewConflicts.find((c) => c.rowFold && c.animalId === input.id);
+    const rowFold = rowFoldByAnimalId.get(input.id);
     if (rowFold) {
       inc = { ...input };
       for (const item of rowFold.contradictions) {
