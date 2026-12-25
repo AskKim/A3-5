@@ -23,7 +23,6 @@ On the E-Legs screen the `Back to Home` button now lands on Home, the All Specie
 | Before pressing `Back to Home` | `/e-legs/` | `E-Legs — The Free Pedigree Project` | `E-Legs — Rabbit` |
 | After pressing `Back to Home` at 390 | `/` | `All Species — The Free Pedigree Project` | `My Workspace — All Species` |
 
-![390 after Back to Home: All Species Home at /](./legs-home-row-1-2026-12-23/390-elegs-back-to-home.png)
 
 Before the fix the same press went to `/dashboard/`, `Species Hub — The Free Pedigree Project`, heading `Species Hub` (finding 3 of `LEGS-WALK-2026-12-23.md`).
 

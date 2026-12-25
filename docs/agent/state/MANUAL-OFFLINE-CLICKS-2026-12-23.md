@@ -41,17 +41,11 @@ A first walk with only the named guard fixes showed `Could not open external lin
 
 ### Screenshots
 
-![390 × 844: About releases with Manual Offline Mode on, no alert](./manual-offline-clicks-2026-12-23/releases-manual-on-390.png)
 
-![390 × 844: About releases with the browser offline, old sentence shown](./manual-offline-clicks-2026-12-23/releases-offline-390.png)
 
-![390 × 844: Health Library with Manual Offline Mode on, guide opens](./manual-offline-clicks-2026-12-23/health-wiki-manual-on-390.png)
 
-![1280 × 900: Health Library with Manual Offline Mode on, links ready](./manual-offline-clicks-2026-12-23/health-wiki-manual-on-1280.png)
 
-![390 × 844: Health Library with the browser offline, old sentence shown](./manual-offline-clicks-2026-12-23/health-wiki-offline-390.png)
 
-![1280 × 900: About releases with the browser offline, old sentence shown](./manual-offline-clicks-2026-12-23/releases-offline-1280.png)
 
 ## PART 2 — FOR AI / DEVELOPERS
 

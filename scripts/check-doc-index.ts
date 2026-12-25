@@ -3,8 +3,8 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Checks that every page under `docs/agent/state/` and `docs/agent/findings/`
- * has its row in the `docs/agent/README.md` tables and its entry in `docs/README.md`, that neither
+ * PART 1 — FOR HUMANS: Checks that every page under `docs/agent/state/`
+ * has its row in the `docs/agent/README.md` table and its entry in `docs/README.md`, that neither
  * README has a stale row pointing at a page that is gone, and that every page named by a rule in
  * `docs/agent/rules/` exists. It runs from `.github/workflows/doc-index-check.yml` on a daily
  * schedule and by manual dispatch. It never edits a repository file: it updates ONE rolling GitHub
@@ -16,15 +16,15 @@
  *
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Read-only index checker for the state and findings pages of `docs/agent/`.
+ * Read-only index checker for the state pages of `docs/agent/`.
  *
  * What it reuses and what it adds:
  *   - `npm run audit:docs` owns the general "every `docs/**` page is listed in `docs/README.md`"
  *     check. This script runs it, keeps its `index gaps` lines for `docs/agent/state/` and
- *     `docs/agent/findings/`, and reports a page missing from `docs/README.md` from that output
+ *     `docs/agent/state/`, and reports a page missing from `docs/README.md` from that output
  *     instead of re-implementing the check.
- *   - Nothing else checks that `docs/agent/README.md`'s `state/` and `findings/` tables name every
- *     page in those folders, or that a table row points at a page that no longer exists. Those two
+ *   - Nothing else checks that `docs/agent/README.md`'s `state/` table names every
+ *     page in that folder, or that a table row points at a page that no longer exists. Those two
  *     checks live here (`checkAgentReadmeRows`, `checkDocsReadmeStaleRows`).
  *   - `verify:agent-index` runs this script with `--gate` from `scripts/gates.json`: it prints the
  *     findings and exits 1 when there are any, so a new state or findings page with no README row
@@ -69,7 +69,6 @@ interface DocIndexReport {
   checkedAt: string;
   baseTip: string;
   statePages: string[];
-  findingsPages: string[];
   ruleFiles: number;
   findings: DocIndexFinding[];
 }
@@ -91,7 +90,7 @@ interface StaleRow {
 }
 
 interface AgentReadmeCheck {
-  missing: { folder: 'state' | 'findings'; page: string }[];
+  missing: { folder: 'state'; page: string }[];
   stale: StaleRow[];
 }
 
@@ -102,7 +101,7 @@ interface RulePageCheck {
 
 const AGENT_README = 'docs/agent/README.md';
 const DOCS_README = 'docs/README.md';
-const FOLDER_KINDS = ['state', 'findings'] as const;
+const FOLDER_KINDS = ['state'] as const;
 
 /** Markdown pages directly inside one repo-relative folder, sorted, as repo-relative posix paths. */
 function listPages(root: string, folder: string): string[] {
@@ -153,16 +152,12 @@ function resolveLink(fromFile: string, raw: string): { raw: string; resolved: st
 }
 
 /**
- * `docs/agent/README.md`: every state page must have a row in the `### state/` table and every
- * findings page a row in the `### findings/` table. Rows in either table that link a page which
- * does not exist are stale. Blank lines inside a table are tolerated; any table row in the section
- * counts.
+ * `docs/agent/README.md`: every state page must have a row in the `### state/` table. Rows in the
+ * table that link a page which does not exist are stale. Blank lines inside a table are tolerated;
+ * any table row in the section counts.
  */
-function checkAgentReadmeRows(
-  root: string,
-  pages: { state: string[]; findings: string[] }
-): AgentReadmeCheck {
-  const missing: { folder: 'state' | 'findings'; page: string }[] = [];
+function checkAgentReadmeRows(root: string, pages: { state: string[] }): AgentReadmeCheck {
+  const missing: { folder: 'state'; page: string }[] = [];
   const stale: StaleRow[] = [];
   const file = path.join(root, AGENT_README);
   const lines = fs.existsSync(file) ? fs.readFileSync(file, 'utf8').split(/\r?\n/) : [];
@@ -197,8 +192,8 @@ function checkAgentReadmeRows(
 
 /**
  * `docs/README.md`: stale index rows. The missing-entry half stays with `audit:docs`; this leg only
- * names an entry line (table row or bullet) that links a state or findings page which does not
- * exist, so the rolling issue can point at the README line and the dead path.
+ * names an entry line (table row or bullet) that links a state page which does not exist, so the
+ * rolling issue can point at the README line and the dead path.
  */
 function checkDocsReadmeStaleRows(root: string): StaleRow[] {
   const stale: StaleRow[] = [];
@@ -211,11 +206,7 @@ function checkDocsReadmeStaleRows(root: string): StaleRow[] {
     if (!isEntry) continue;
     for (const raw of linkDestinations(line)) {
       const link = resolveLink(DOCS_README, raw);
-      if (
-        link === null ||
-        !link.resolved.endsWith('.md') ||
-        !(link.resolved.startsWith('docs/agent/state/') || link.resolved.startsWith('docs/agent/findings/'))
-      ) {
+      if (link === null || !link.resolved.endsWith('.md') || !link.resolved.startsWith('docs/agent/state/')) {
         continue;
       }
       if (!fs.existsSync(path.join(root, link.resolved))) {
@@ -226,7 +217,7 @@ function checkDocsReadmeStaleRows(root: string): StaleRow[] {
   return stale;
 }
 
-/** The `docs/README.md` index gaps for state/findings pages printed by `npm run audit:docs`. */
+/** The `docs/README.md` index gaps for state pages printed by `npm run audit:docs`. */
 export function parseAuditDocsGaps(output: string): {
   gaps: string[];
   hasSummary: boolean;
@@ -236,7 +227,7 @@ export function parseAuditDocsGaps(output: string): {
   for (const rawLine of output.split(/\r?\n/)) {
     const line = rawLine.trim();
     if (/^\[audit:docs\]\s+\d+ files scanned,.*\d+ finding\(s\)\.$/.test(line)) hasSummary = true;
-    const gap = /^-\s+(docs\/agent\/(?:state|findings)\/[^\s]+\.md)\s+missing from docs\/README\.md$/.exec(line);
+    const gap = /^-\s+(docs\/agent\/state\/[^\s]+\.md)\s+missing from docs\/README\.md$/.exec(line);
     if (gap !== null) gaps.push(gap[1]);
   }
   return { gaps: [...new Set(gaps)].sort((left, right) => left.localeCompare(right)), hasSummary };
@@ -303,10 +294,9 @@ const KIND_ORDER: FindingKind[] = [
 export function runCheck(options: RunCheckOptions): DocIndexReport {
   const root = path.resolve(options.root);
   const statePages = listPages(root, 'docs/agent/state');
-  const findingsPages = listPages(root, 'docs/agent/findings');
   const findings: DocIndexFinding[] = [];
 
-  const agentReadme = checkAgentReadmeRows(root, { state: statePages, findings: findingsPages });
+  const agentReadme = checkAgentReadmeRows(root, { state: statePages });
   for (const { folder, page } of agentReadme.missing) {
     findings.push({
       kind: 'missing-agent-row',
@@ -373,7 +363,6 @@ export function runCheck(options: RunCheckOptions): DocIndexReport {
     checkedAt: options.checkedAt ?? new Date().toISOString().slice(0, 10),
     baseTip: options.baseTip ?? '',
     statePages,
-    findingsPages,
     ruleFiles: rules.ruleFiles,
     findings: sorted,
   };
@@ -412,7 +401,7 @@ export function formatIssueBody(report: DocIndexReport): string {
 
   if (clean) {
     lines.push(
-      'Clean run: every state and findings page has its index row, no row is stale, and every page a rule names exists.',
+      'Clean run: every state page has its index row, no row is stale, and every page a rule names exists.',
       ''
     );
   } else {
@@ -428,7 +417,6 @@ export function formatIssueBody(report: DocIndexReport): string {
     '## Counts',
     '',
     `- State pages checked: ${report.statePages.length}`,
-    `- Findings pages checked: ${report.findingsPages.length}`,
     `- Rule files checked: ${report.ruleFiles}`,
     `- Missing \`${AGENT_README}\` rows: ${missingAgent.length}`,
     `- Missing \`${DOCS_README}\` rows: ${missingDocs.length}`,
@@ -447,9 +435,9 @@ export function formatIssueBody(report: DocIndexReport): string {
   lines.push(
     '## What the job checked',
     '',
-    `- Fresh \`origin/main\`${report.baseTip !== '' ? ` \`${report.baseTip}\`` : ''}: all \`docs/agent/state/*.md\` and \`docs/agent/findings/*.md\` pages.`,
-    `- \`${AGENT_README}\` \`state/\` and \`findings/\` tables: one row per page, no stale row.`,
-    `- \`${DOCS_README}\`: page entries for state and findings pages via \`npm run audit:docs\`, and no stale state/findings entry.`,
+    `- Fresh \`origin/main\`${report.baseTip !== '' ? ` \`${report.baseTip}\`` : ''}: all \`docs/agent/state/*.md\` pages.`,
+    `- \`${AGENT_README}\` \`state/\` table: one row per page, no stale row.`,
+    `- \`${DOCS_README}\`: page entries for state pages via \`npm run audit:docs\`, and no stale state entry.`,
     `- Rule pages in \`docs/agent/rules/\` (${report.ruleFiles} file(s)): every page they name exists.`,
     '',
     'Fix any finding on a branch and land through the Merge Train. This issue stays one rolling issue: the next run edits it in place.'
@@ -582,7 +570,7 @@ function main(): void {
 
   console.log(
     `[doc-index-check] ${checkedAt} on fresh main${baseTip !== '' ? ` \`${baseTip}\`` : ''}: ` +
-      `${report.statePages.length} state page(s), ${report.findingsPages.length} findings page(s), ` +
+      `${report.statePages.length} state page(s), ` +
       `${report.ruleFiles} rule file(s), ${report.findings.length} finding(s).`
   );
   for (const finding of report.findings) console.log(`[doc-index-check] ${finding.kind}: ${finding.message}`);
@@ -596,7 +584,7 @@ function main(): void {
       process.exitCode = 1;
     } else {
       console.log(
-        '[doc-index-check] PASS — every state and findings page has its index row, no row is stale, and every rule-named page exists.'
+        '[doc-index-check] PASS — every state page has its index row, no row is stale, and every rule-named page exists.'
       );
     }
     return;

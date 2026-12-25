@@ -107,12 +107,26 @@ const configResult = readJsonSafe(CONFIG_PATH);
 const manifestResult = readJsonSafe(MANIFEST_PATH);
 
 if (!stateResult.ok) {
+  // A missing state file is a freshly rearmed launcher (preflight-reset --full deletes it): every
+  // sweep step is owed and nothing is recorded. Print the same summary shape as any other read, so
+  // a caller that reads `sweep` and `blocked_reasons` (the release freshness check) sees the whole
+  // list missing rather than a different object.
+  const stepsForSweep = Array.isArray(manifestResult.data?.steps) ? manifestResult.data.steps : [];
+  const sweep = sweepStatus({ active_branch: null, target_version: null, history: [] }, stepsForSweep);
+  const firstSweepStep = stepsForSweep.find((step) => trackOf(step) === 'preflight') ?? null;
+  const stateMissing = !existsSync(STATE_PATH);
   console.log(
     JSON.stringify(
       {
         ok: false,
-        state_present: existsSync(STATE_PATH),
+        state_present: !stateMissing,
         error: `${STATE_PATH}: ${stateResult.error}`,
+        sweep,
+        blocked_reasons: stateMissing ? ['state_missing', 'phase_a_incomplete'] : ['state_invalid'],
+        resume_cursor: null,
+        resume_step_id: firstSweepStep?.id ?? null,
+        resume_phase: firstSweepStep?.phase ?? null,
+        validation_errors: [stateResult.error],
         next_action: 'Run the seed-handshake step to create the Schema v2 state file.',
       },
       null,

@@ -79,59 +79,33 @@ Before the fix, shape 41 saw `Offloaded animals (1 · 1 animal)` become `Offload
 
 ### Screenshots — 390 × 844
 
-![390: seeded Herd — Active (1), Archived (1), Active hides 1 archived](./RESTORE-KEEPS-OFFLOADED-2026-12-22-01-seeded-herd-390.webp)
 
-![390: seeded Hub — Offloaded animals (1 · 1 animal)](./RESTORE-KEEPS-OFFLOADED-2026-12-22-02-seeded-hub-390.webp)
 
-![390: seeded Offloaded animals modal with Restore Drill Retired (RB-003), 1 photo and 1 care log](./RESTORE-KEEPS-OFFLOADED-2026-12-22-03-seeded-offloaded-modal-390.webp)
 
-![390: ZIP warm restore result — 3 animals (1 active, 1 archived, 1 offloaded) and 3 photos](./RESTORE-KEEPS-OFFLOADED-2026-12-22-04-zip-warm-result-390.webp)
 
-![390: Herd after ZIP warm restore — Active (1), Archived (1)](./RESTORE-KEEPS-OFFLOADED-2026-12-22-05-zip-warm-herd-390.webp)
 
-![390: Hub after ZIP warm restore — Offloaded animals (1 · 1 animal)](./RESTORE-KEEPS-OFFLOADED-2026-12-22-06-zip-warm-hub-390.webp)
 
-![390: Offloaded animals modal after ZIP warm restore — same animal, photo and care log](./RESTORE-KEEPS-OFFLOADED-2026-12-22-07-zip-warm-offloaded-modal-390.webp)
 
-![390: JSON warm restore result](./RESTORE-KEEPS-OFFLOADED-2026-12-22-08-json-warm-result-390.webp)
 
-![390: Offloaded animals modal after JSON warm restore](./RESTORE-KEEPS-OFFLOADED-2026-12-22-09-json-warm-offloaded-modal-390.webp)
 
-![390: ZIP cold restore result](./RESTORE-KEEPS-OFFLOADED-2026-12-22-10-zip-cold-result-390.webp)
 
-![390: Offloaded animals modal after ZIP cold restore](./RESTORE-KEEPS-OFFLOADED-2026-12-22-11-zip-cold-offloaded-modal-390.webp)
 
-![390: JSON cold restore result](./RESTORE-KEEPS-OFFLOADED-2026-12-22-12-json-cold-result-390.webp)
 
-![390: Offloaded animals modal after JSON cold restore](./RESTORE-KEEPS-OFFLOADED-2026-12-22-13-json-cold-offloaded-modal-390.webp)
 
 ### Screenshots — 1280 × 900
 
-![1280: seeded Herd — Active (1), Archived (1)](./RESTORE-KEEPS-OFFLOADED-2026-12-22-01-seeded-herd-1280.webp)
 
-![1280: seeded Hub — Offloaded animals (1 · 1 animal)](./RESTORE-KEEPS-OFFLOADED-2026-12-22-02-seeded-hub-1280.webp)
 
-![1280: seeded Offloaded animals modal with Restore Drill Retired (RB-003)](./RESTORE-KEEPS-OFFLOADED-2026-12-22-03-seeded-offloaded-modal-1280.webp)
 
-![1280: ZIP warm restore result — 3 animals (1 active, 1 archived, 1 offloaded) and 3 photos](./RESTORE-KEEPS-OFFLOADED-2026-12-22-04-zip-warm-result-1280.webp)
 
-![1280: Herd after ZIP warm restore — Active (1), Archived (1)](./RESTORE-KEEPS-OFFLOADED-2026-12-22-05-zip-warm-herd-1280.webp)
 
-![1280: Hub after ZIP warm restore — Offloaded animals (1 · 1 animal)](./RESTORE-KEEPS-OFFLOADED-2026-12-22-06-zip-warm-hub-1280.webp)
 
-![1280: Offloaded animals modal after ZIP warm restore](./RESTORE-KEEPS-OFFLOADED-2026-12-22-07-zip-warm-offloaded-modal-1280.webp)
 
-![1280: JSON warm restore result](./RESTORE-KEEPS-OFFLOADED-2026-12-22-08-json-warm-result-1280.webp)
 
-![1280: Offloaded animals modal after JSON warm restore](./RESTORE-KEEPS-OFFLOADED-2026-12-22-09-json-warm-offloaded-modal-1280.webp)
 
-![1280: ZIP cold restore result](./RESTORE-KEEPS-OFFLOADED-2026-12-22-10-zip-cold-result-1280.webp)
 
-![1280: Offloaded animals modal after ZIP cold restore](./RESTORE-KEEPS-OFFLOADED-2026-12-22-11-zip-cold-offloaded-modal-1280.webp)
 
-![1280: JSON cold restore result](./RESTORE-KEEPS-OFFLOADED-2026-12-22-12-json-cold-result-1280.webp)
 
-![1280: Offloaded animals modal after JSON cold restore](./RESTORE-KEEPS-OFFLOADED-2026-12-22-13-json-cold-offloaded-modal-1280.webp)
 
 ## PART 2 — FOR AI / DEVELOPERS
 

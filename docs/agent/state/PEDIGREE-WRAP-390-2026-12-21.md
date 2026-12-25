@@ -21,9 +21,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 **No horizontal scroll:** the page viewport is 390 px with a 10 px scrollbar area, so `document.documentElement.clientWidth` and `scrollWidth` are both **380 px**. The chart viewport is 330 px wide inside the card wrapper, and every card stays inside it.
 
-![Before: stacked Pedigree chart at 390 × 844, fresh main 3454f19bf](./pedigree-wrap-390-before-2026-12-21.webp)
 
-![After: stacked Pedigree chart at 390 × 844, this row](./pedigree-wrap-390-after-2026-12-21.webp)
 
 ## PART 2 — FOR AI / DEVELOPERS
 

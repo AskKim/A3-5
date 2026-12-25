@@ -102,13 +102,9 @@ All files are in `docs/agent/state/SHAPE-34-DATE-TIME-ZONE-2026-12-24/`, 390 × 
 | `30b-behind-local-backup-rows-390.png` | Behind Local Backups first row: `Manual Backup Copy · 12/31/2026, 10:00:24 PM`, `Local backup · v6 · 200 animals · 5 photos · 45.2 KB · Manual Backup Copy saved`. |
 | `31-behind-hub-after-export-390.png` | Behind export notice: `Saved pedigree-full-backup-2026-12-31-220027.json to your browser's Downloads folder (200 animals, 5 embedded photos).` |
 
-![390 × 844: behind certificate preview shows Issued Jan 1, 2027 while local day is Dec 31, 2026](./SHAPE-34-DATE-TIME-ZONE-2026-12-24/25-behind-certificate-preview-390.png)
 
-![390 × 844: behind pedigree preview shows Generated Jan 1, 2027 while local day is Dec 31, 2026](./SHAPE-34-DATE-TIME-ZONE-2026-12-24/29-behind-pedigree-preview-390.png)
 
-![390 × 844: forward new task Shape 34 Date Check reads Today: Jan 1, 2027](./SHAPE-34-DATE-TIME-ZONE-2026-12-24/11-forward-tasks-new-record-390.png)
 
-![390 × 844: behind new task reads Due Jan 1, 2027 while local date is Dec 31, 2026](./SHAPE-34-DATE-TIME-ZONE-2026-12-24/22-behind-tasks-new-record-390.png)
 
 **Replay footnote:** screenshots `11`, `22` and `30b` were reframed in a byte-copy of the walked profile (same records and backups, no new saves) because the Tasks list is virtualized and the Local Backups rows sit below the fold; all readings, exports and other screenshots come from the walked profile. Browser clock advances in real time between capture actions, so backup seconds are a few seconds after the stated simulated minute.
 

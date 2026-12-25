@@ -35,11 +35,8 @@ The 390 px screenshot shows the row as before (including the existing placeholde
 
 ### Screenshots
 
-![320 × 568: Certificate Note row stacked, input full width, full placeholder visible](./shape3-cert-note-1-2026-12-24/320-note-row.png)
 
-![390 × 844: same preview, Certificate Note row still horizontal and unchanged](./shape3-cert-note-1-2026-12-24/390-preview.png)
 
-![1280 × 900: same preview, Certificate Note row still horizontal and unchanged](./shape3-cert-note-1-2026-12-24/1280-preview.png)
 
 ### Browser notes
 

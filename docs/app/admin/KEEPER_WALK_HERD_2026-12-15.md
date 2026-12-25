@@ -201,47 +201,47 @@ Under `docs/agent/state/herd-walk-2026-12-15/`:
 
 390 × 844:
 
-- [Empty Herd](../../agent/state/herd-walk-2026-12-15/390-01-herd-empty.webp)
-- [Empty Archived, before the copy fix](../../agent/state/herd-walk-2026-12-15/390-02-herd-empty-archived.webp)
-- [Sold offload prompt after saving Pepper](../../agent/state/herd-walk-2026-12-15/390-02-sold-offload-prompt.webp)
-- [One animal: Juniper](../../agent/state/herd-walk-2026-12-15/390-03-herd-one-animal.webp)
-- [10 Active records with chips, hint and backup alert](../../agent/state/herd-walk-2026-12-15/390-04-herd-active-list.webp)
-- [Search with no match: No rabbit records match this filter.](../../agent/state/herd-walk-2026-12-15/390-05-herd-search-no-match.webp)
-- [Does filter followed by Kits: one chip at a time](../../agent/state/herd-walk-2026-12-15/390-06-herd-filter-does-kits.webp)
-- [Herd view: One breed at a time, with Breed chips](../../agent/state/herd-walk-2026-12-15/390-07-herd-by-breed.webp)
-- [Archived scope: Moss, Old Ivy, Pepper, Wren](../../agent/state/herd-walk-2026-12-15/390-08-herd-archived.webp)
-- [Bulk bar with one rabbit selected: Tick Sheet (12) before fix](../../agent/state/herd-walk-2026-12-15/390-09-herd-bulk-one-selected.webp)
-- [Restore to Active on an Active rabbit: toast says restored](../../agent/state/herd-walk-2026-12-15/390-10-herd-restore-active-noop.webp)
-- [Archived scope bulk bar with Zoe selected](../../agent/state/herd-walk-2026-12-15/390-11-herd-bulk-archived-restore.webp)
-- [Delete confirm step: Confirm Delete (1) / Cancel, no warning](../../agent/state/herd-walk-2026-12-15/390-12-herd-delete-confirm.webp)
-- [Delete toast: Zed is gone for good. … Kits keep a marker.](../../agent/state/herd-walk-2026-12-15/390-13-herd-delete-toast.webp)
-- [Zed listed in Archived after the delete, with the toast above](../../agent/state/herd-walk-2026-12-15/390-14-herd-deleted-stub-archived.webp)
-- [55 Active records, top: Viewing 1–17 of 55](../../agent/state/herd-walk-2026-12-15/390-15-herd-many-top.webp)
-- [55 Active records, bottom: Viewing 37–55 of 55 and Back to Top](../../agent/state/herd-walk-2026-12-15/390-16-herd-many-bottom.webp)
-- [Fixed Archived empty sentence](../../agent/state/herd-walk-2026-12-15/390-20-fixed-archived-empty.webp)
-- [Fixed Active hides hint and Tick Sheet (up to 12)](../../agent/state/herd-walk-2026-12-15/390-21-fixed-active-hint-and-bulk.webp)
+- Empty Herd
+- Empty Archived, before the copy fix
+- Sold offload prompt after saving Pepper
+- One animal: Juniper
+- 10 Active records with chips, hint and backup alert
+- Search with no match: No rabbit records match this filter.
+- Does filter followed by Kits: one chip at a time
+- Herd view: One breed at a time, with Breed chips
+- Archived scope: Moss, Old Ivy, Pepper, Wren
+- Bulk bar with one rabbit selected: Tick Sheet (12) before fix
+- Restore to Active on an Active rabbit: toast says restored
+- Archived scope bulk bar with Zoe selected
+- Delete confirm step: Confirm Delete (1) / Cancel, no warning
+- Delete toast: Zed is gone for good. … Kits keep a marker.
+- Zed listed in Archived after the delete, with the toast above
+- 55 Active records, top: Viewing 1–17 of 55
+- 55 Active records, bottom: Viewing 37–55 of 55 and Back to Top
+- Fixed Archived empty sentence
+- Fixed Active hides hint and Tick Sheet (up to 12)
 
 1280 × 900:
 
-- [Empty Herd](../../agent/state/herd-walk-2026-12-15/1280-01-herd-empty.webp)
-- [Empty Archived, before the copy fix](../../agent/state/herd-walk-2026-12-15/1280-02-herd-empty-archived.webp)
-- [Sold offload prompt after saving Pepper](../../agent/state/herd-walk-2026-12-15/1280-02-sold-offload-prompt.webp)
-- [One animal: Juniper](../../agent/state/herd-walk-2026-12-15/1280-03-herd-one-animal.webp)
-- [10 Active records with chips and hint](../../agent/state/herd-walk-2026-12-15/1280-04-herd-active-list.webp)
-- [Search with no match](../../agent/state/herd-walk-2026-12-15/1280-05-herd-search-no-match.webp)
-- [Does filter followed by Kits](../../agent/state/herd-walk-2026-12-15/1280-06-herd-filter-does-kits.webp)
-- [Herd view: One breed at a time, with Breed chips](../../agent/state/herd-walk-2026-12-15/1280-07-herd-by-breed.webp)
-- [Archived scope: Moss, Old Ivy, Pepper, Wren](../../agent/state/herd-walk-2026-12-15/1280-08-herd-archived.webp)
-- [Bulk bar with one rabbit selected: Tick Sheet (12) before fix](../../agent/state/herd-walk-2026-12-15/1280-09-herd-bulk-one-selected.webp)
-- [Restore to Active on an Active rabbit: toast says restored](../../agent/state/herd-walk-2026-12-15/1280-10-herd-restore-active-noop.webp)
-- [Archived scope bulk bar with Zoe selected](../../agent/state/herd-walk-2026-12-15/1280-11-herd-bulk-archived-restore.webp)
-- [Delete confirm step: Confirm Delete (1) / Cancel, no warning](../../agent/state/herd-walk-2026-12-15/1280-12-herd-delete-confirm.webp)
-- [Delete toast: Zed is gone for good. … Kits keep a marker.](../../agent/state/herd-walk-2026-12-15/1280-13-herd-delete-toast.webp)
-- [Zed listed in Archived after the delete, with the toast above](../../agent/state/herd-walk-2026-12-15/1280-14-herd-deleted-stub-archived.webp)
-- [55 Active records, top: Viewing 1–18 of 55](../../agent/state/herd-walk-2026-12-15/1280-15-herd-many-top.webp)
-- [55 Active records, bottom: Viewing 38–55 of 55 and Back to Top](../../agent/state/herd-walk-2026-12-15/1280-16-herd-many-bottom.webp)
-- [Fixed Archived empty sentence](../../agent/state/herd-walk-2026-12-15/1280-20-fixed-archived-empty.webp)
-- [Fixed Active hides hint and Tick Sheet (up to 12)](../../agent/state/herd-walk-2026-12-15/1280-21-fixed-active-hint-and-bulk.webp)
+- Empty Herd
+- Empty Archived, before the copy fix
+- Sold offload prompt after saving Pepper
+- One animal: Juniper
+- 10 Active records with chips and hint
+- Search with no match
+- Does filter followed by Kits
+- Herd view: One breed at a time, with Breed chips
+- Archived scope: Moss, Old Ivy, Pepper, Wren
+- Bulk bar with one rabbit selected: Tick Sheet (12) before fix
+- Restore to Active on an Active rabbit: toast says restored
+- Archived scope bulk bar with Zoe selected
+- Delete confirm step: Confirm Delete (1) / Cancel, no warning
+- Delete toast: Zed is gone for good. … Kits keep a marker.
+- Zed listed in Archived after the delete, with the toast above
+- 55 Active records, top: Viewing 1–18 of 55
+- 55 Active records, bottom: Viewing 38–55 of 55 and Back to Top
+- Fixed Archived empty sentence
+- Fixed Active hides hint and Tick Sheet (up to 12)
 
 ## PART 2 — FOR AI / DEVELOPERS
 

@@ -37,14 +37,6 @@ All files below are in `docs/agent/state/` and were captured from the keeper bui
 
 Key pictures:
 
-![390: Google Calendar mode checked first and the Google connect card at the top of the calendar section](./personal-barn-b3-2026-12-22-google-first-390.webp)
-![390: short client-ID notice inside the Google connect card with manual field and disabled Connect button](./personal-barn-b3-2026-12-22-notice-and-disabled-connect-390.webp)
-![390: Google connect card ends before Calendar import — incoming begins](./personal-barn-b3-2026-12-22-google-then-incoming-390.webp)
-![390: manual .ics upload and sample calendar sit after the Google path](./personal-barn-b3-2026-12-22-manual-after-google-390.webp)
-![1280: Google Calendar mode checked first and the Google connect card at the top of the calendar section](./personal-barn-b3-2026-12-22-google-first-1280.webp)
-![1280: short client-ID notice inside the Google connect card with manual field and disabled Connect button](./personal-barn-b3-2026-12-22-notice-and-disabled-connect-1280.webp)
-![1280: Google connect card ends before Calendar import — incoming begins](./personal-barn-b3-2026-12-22-google-then-incoming-1280.webp)
-![1280: manual .ics upload and sample calendar sit after the Google path](./personal-barn-b3-2026-12-22-manual-after-google-1280.webp)
 
 ### Still blocked (W1-3)
 

@@ -225,11 +225,6 @@ All 32 WebP files are in `docs/agent/state/import-hub-look-2026-12-23/` beside t
 - 390: `390-hub-full.webp`, `390-hub-top.webp`, `390-section-backup.webp`, `390-section-imports.webp`, `390-section-exporters.webp`, `390-tidy-open.webp`, `390-offloaded-modal.webp`, `390-calendar-modal.webp`, `390-local-backup-restore-confirm.webp`, `390-local-backup-delete-confirm.webp`, `390-encrypt-open.webp`, `390-species-list-open.webp`, `390-merge-broken-failure.webp`, `390-inspecting-backup.webp`, `390-merge-preview.webp`, `390-starter-template-notice.webp`
 - 1280: `1280-hub-full.webp`, `1280-hub-top.webp`, `1280-section-backup.webp`, `1280-section-imports.webp`, `1280-section-exporters.webp`, `1280-tidy-open.webp`, `1280-offloaded-modal.webp`, `1280-calendar-modal.webp`, `1280-local-backup-restore-confirm.webp`, `1280-local-backup-delete-confirm.webp`, `1280-encrypt-open.webp`, `1280-species-list-open.webp`, `1280-merge-broken-failure.webp`, `1280-inspecting-backup.webp`, `1280-merge-preview.webp`, `1280-starter-template-notice.webp`
 
-![Hub at 390 full page](./import-hub-look-2026-12-23/390-hub-full.webp)
-![Hub at 1280 full page](./import-hub-look-2026-12-23/1280-hub-full.webp)
-![Broken backup failure at 390](./import-hub-look-2026-12-23/390-merge-broken-failure.webp)
-![Backup preview at 390](./import-hub-look-2026-12-23/390-merge-preview.webp)
-![Local backup restore notice at 390](./import-hub-look-2026-12-23/390-local-backup-restore-confirm.webp)
 
 ## PART 2 — FOR AI / DEVELOPERS
 
