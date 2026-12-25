@@ -1028,7 +1028,7 @@ body:has([data-g]) [aria-label='Settings'] {
   h4,
   .rpt-p p {
     white-space: normal;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
   /* 200% and 400% zoom: one-column form grids keep each value readable. Match only the
      grid column utilities the form screens use, never `flex-col` or the calendar's `grid-cols-7`
