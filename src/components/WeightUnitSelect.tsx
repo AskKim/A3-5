@@ -24,7 +24,7 @@ function weightFieldGroupLabel(input: string, unit: WeightUnit): string {
 }
 
 const UNIT_CHOICE_LABEL: Record<WeightUnit, string> = {
-  lbs_oz: 'lb + oz (10.5)',
+  lbs_oz: 'lb + oz',
   lbs_oz_hash: 'lb + oz (7#6)',
   lbs: 'lb',
   kg: 'kg',

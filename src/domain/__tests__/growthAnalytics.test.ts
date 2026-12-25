@@ -432,6 +432,6 @@ describe('growthAnalytics — date, season, litter survival, milestones & compar
     expect(formatCompactWeightAxisTick(1500, 'grams')).toBe('1500g');
     expect(formatCompactWeightAxisTick(1500, 'kg')).toBe('1.5kg');
     expect(formatCompactWeightAxisTick(2268, 'lbs')).toBe('5.0lb');
-    expect(formatCompactWeightAxisTick(2268, 'lbs_oz')).toContain('.');
+    expect(formatCompactWeightAxisTick(2268, 'lbs_oz')).toBe('5#0');
   });
 });

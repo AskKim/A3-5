@@ -1041,8 +1041,11 @@ export function gramsToAxisNumeric(grams: number, unit: WeightUnit): number {
  */
 export function formatCompactWeightAxisTick(grams: number, unit: WeightUnit): string {
   if (grams <= 0) return '0';
-  if (unit === 'grams') return `${Math.round(grams)}g`;
-  if (unit === 'kg') return `${(grams / 1000).toFixed(1)}kg`;
-  if (unit === 'lbs') return `${poundsFromGrams(grams).toFixed(1)}lb`;
-  return formatWeight(grams, 'lbs_oz').replace(' lb ', '.').replace(' oz', '');
+  return unit === 'grams'
+    ? `${Math.round(grams)}g`
+    : unit === 'kg'
+      ? `${(grams / 1000).toFixed(1)}kg`
+      : unit === 'lbs'
+        ? `${poundsFromGrams(grams).toFixed(1)}lb`
+        : formatWeight(grams, 'lbs_oz_hash');
 }

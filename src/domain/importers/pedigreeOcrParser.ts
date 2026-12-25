@@ -302,21 +302,12 @@ export function parseOcrWeightSegment(
   if (lbOzBare) {
     const lbs = Number(lbOzBare[1]);
     const oz = Number(lbOzBare[2]);
-    if (Number.isFinite(lbs) && Number.isFinite(oz) && lbs >= 0 && oz >= 0 && oz < 16) {
+    if (Number.isFinite(lbs) && oz >= 0 && oz < 16) {
       const grams = gramsFromPoundsOunces(lbs, oz);
       return { weightGrams: grams, weightText: formatWeight(grams, preferredUnit) };
     }
-  }
-
-  // Handle ARBA dot/dash notation like "4.08#" or "4-8#"
-  const dotPound = clean.match(/^(\d{1,2})[-.](\d{1,2})\s*(?:#|lbs?\.?)$/i);
-  if (dotPound) {
-    const lbs = Number(dotPound[1]);
-    const oz = Number(dotPound[2]);
-    if (Number.isFinite(lbs) && Number.isFinite(oz) && oz >= 0 && oz < 16) {
-      const grams = gramsFromPoundsOunces(lbs, oz);
-      return { weightGrams: grams, weightText: formatWeight(grams, preferredUnit) };
-    }
+    // Ounces of 16 or more are rejected, not normalized; the scanned text stays for correction.
+    if (oz >= 16) return { weightGrams: 0, weightText: clean };
   }
 
   const grams = parseFlexibleWeightToGrams(clean);
@@ -545,7 +536,7 @@ export function parsePedigreeSlotLines(
       const wtMatch = tok.match(/^(?:wt\.?|weight)(?:\s*[:=\-]+\s*|\s+)(.+)$/i);
       if (wtMatch && weightGrams === 0) {
         const parsedWt = parseOcrWeightSegment(wtMatch[1], preferredUnit);
-        if (parsedWt.weightGrams > 0) {
+        if (parsedWt.weightGrams > 0 || parsedWt.weightText) {
           weightGrams = parsedWt.weightGrams;
           weightText = parsedWt.weightText;
           continue;
@@ -558,7 +549,7 @@ export function parsePedigreeSlotLines(
         /^\d+(?:\.\d+)?\s*(?:#|lbs?\.?|pounds?|oz\.?|ounces?|kg|grams?|gm?)\b/i.test(tok)
       ) {
         const parsedWt = parseOcrWeightSegment(tok, preferredUnit);
-        if (parsedWt.weightGrams > 0) {
+        if (parsedWt.weightGrams > 0 || parsedWt.weightText) {
           weightGrams = parsedWt.weightGrams;
           weightText = parsedWt.weightText;
           continue;
