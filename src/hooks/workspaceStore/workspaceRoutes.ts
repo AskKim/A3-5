@@ -107,17 +107,20 @@ export const SHELL_HEADING_ROUTES: ReadonlySet<WorkspaceRoute> = new Set<Workspa
  * First run holds every screen. Until setup is finished, the shell lands on Home and mounts
  * `GettingStartedScreen`, whatever route was open — including a reload straight onto `/breeding/`,
  * `/herd/` or `/pedigree/`. One rule decides this; screens do not add their own first-run checks.
+ * The one exception is the Import / Export hub (Recovery & Backups) after the storage-full alert
+ * button on Getting Started opens it: `recoveryOpen` lets that hub show while setup is unsaved.
  * Kept beside the route vocabulary — not in a module of its own — so the workspaceStore module
  * count stays where the knowledge base says it is.
  */
 export const FIRST_RUN_WIZARD_ROUTE: WorkspaceRoute = 'home';
 
-/** True on every route while the workspace still needs its first run. */
+/** True on every route while the workspace still needs its first run, except the open recovery hub. */
 export function shouldShowFirstRunWizard(
-  _route: WorkspaceRoute,
-  needsGettingStarted: boolean
+  route: WorkspaceRoute,
+  needsGettingStarted: boolean,
+  recoveryOpen = false
 ): boolean {
-  return needsGettingStarted;
+  return needsGettingStarted && !(recoveryOpen && route === 'importExport');
 }
 
 /**

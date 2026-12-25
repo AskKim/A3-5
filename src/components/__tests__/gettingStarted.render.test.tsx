@@ -23,7 +23,7 @@ import type { GettingStartedSaveOutcome } from '../../domain/onboarding';
 
 type CompleteFn = (
   choice: GettingStartedChoice
-) => GettingStartedSaveOutcome | void | Promise<GettingStartedSaveOutcome | void>;
+) => GettingStartedSaveOutcome | Promise<GettingStartedSaveOutcome>;
 
 const STEP_ONE_EXPLANATION =
   'Name your farm so it appears on your dashboard and printed pedigrees, and you can change it any time in Settings.';
@@ -37,7 +37,7 @@ function renderScreen(
   } = {}
 ) {
   const onComplete: CompleteFn & ReturnType<typeof vi.fn> =
-    overrides.onComplete ?? vi.fn(async () => undefined);
+    overrides.onComplete ?? vi.fn(async () => 'saved' as const);
   const onOpenImport = overrides.onOpenImport ?? vi.fn();
   render(
     <GettingStartedScreen
@@ -317,8 +317,8 @@ describe('GettingStartedScreen', () => {
     let release: () => void = () => undefined;
     const onComplete = vi.fn(
       () =>
-        new Promise<void>((resolve) => {
-          release = resolve;
+        new Promise<GettingStartedSaveOutcome>((resolve) => {
+          release = () => resolve('saved');
         })
     );
     renderScreen({ onComplete });
