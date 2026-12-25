@@ -36,7 +36,7 @@ The one row here that only you can do is the press itself. The rest are proofs a
 - **action:** Open the live URL in a fresh incognito window and confirm the version string and zero console errors. Absorbs HUM-1.
 - **done when:** The page loads clean in a fresh window on the version you meant to ship.
 - **evidence:**
-  - `prompts/preflight/uni/run/release-check.md` :: Post-merge smoke (human-assisted)
+  - `prompts/preflight/uni/run/release-check-p2.md` :: Post-merge smoke (human-assisted)
 
 ### Reload the deployed app in airplane mode
 
@@ -46,7 +46,7 @@ The one row here that only you can do is the press itself. The rest are proofs a
 - **action:** Load the deployed app once online, switch the device to airplane mode, and reload.
 - **done when:** The app opens from the cache with the network off.
 - **evidence:**
-  - `prompts/preflight/uni/run/release-check.md` :: offline reload after airplane mode
+  - `prompts/preflight/uni/run/release-check-p2.md` :: offline reload after airplane mode
 
 ### Accept the recovery route
 

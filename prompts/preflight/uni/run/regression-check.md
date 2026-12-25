@@ -3,7 +3,7 @@
 
 **Last-Edited Timestamp:** 2026-12-01
 **Prompt Reusability:** Tuned to this repository (domain families, fixture owners, schema facts); reuse elsewhere by replacing §3's family table with the target tree's own
-**Preflight Lifecycle:** `[REUSABLE]` — scheduled on every sweep in Phase A of `prompts/preflight/uni/pf-launcher-uni.md`; recorded in `docs/preflight-state.json`
+**Preflight Lifecycle:** `[REUSABLE]` — scheduled on every sweep in Phase A of `prompts/preflight/uni/pf-launcher.md`; recorded in `docs/preflight-state.json`
 
 - **Step ID:** regression-check
 - **Phase & Lifecycle:** Phase A (ai-studio / freebuff) \[REUSABLE\]; read-only, needs no browser or dev server — a shell is used for one `git fetch` and one `git diff`, nothing else. The upgrade rehearsal needs a previous build, so it is recorded as `deferred_gates` for `backup-check` when that build is absent.
@@ -34,7 +34,7 @@ Do not restate or re-derive rules another step owns. Point at them and move on:
 
 - PII, identity exemption, real addresses, local paths — `prompts/preflight/uni/run/engine-hygiene.md` Track B.
 - Secrets, advisories, egress, CSP, injection sinks — `prompts/preflight/uni/run/security-check.md` and `hardening-check.md`.
-- Allocation shape and leaks — `memory-audit.md`. Licence attribution — `audit.md`. Version strings agreeing — `ver-update.md` and `verify:versions`. A backup surviving *within one build* — `backup-check.md`.
+- Allocation shape and leaks — `memory-audit.md`. Licence attribution — `audit.md`. Version strings agreeing — `ver-update.md`, the owner of `verify:versions`; quote its recorded result. A backup surviving *within one build* — `backup-check.md`.
 - A check you did not run is `UNVERIFIED`, never `PASS` (guardrails §4).
 
 This step owns exactly one question: **did a user-visible result, or an existing user's data, change without the diff saying so?**

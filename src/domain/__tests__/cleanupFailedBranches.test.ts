@@ -23,6 +23,8 @@ import {
   type CleanupSummary,
   PROTECTED_FAILED_BRANCHES,
   cleanupFailedBranches,
+  extractFailedGate,
+  formatAge,
   formatCleanupReport,
   summariseCleanup,
 } from '../../../scripts/cleanup-failed-branches';
@@ -284,5 +286,118 @@ describe('cleanup-failed-branches', () => {
 
     expect(summary.deleted).toBe(0);
     expect(branchExists(fx, 'failed-8000-merged')).toBe(true);
+  });
+
+  it('rescues a clean unmerged failed-* branch onto a queue-* branch and skips re-queuing on rerun', async () => {
+    const fx = setupFixture();
+    git(fx.dev, ['checkout', '-q', '-b', 'rescue-work', fx.baseSha]);
+    writeFile(fx.dev, 'src/rescued.ts', 'export const rescued = 1;\n');
+    git(fx.dev, ['add', '-A']);
+    git(fx.dev, ['commit', '-q', '-m', 'rescued feature']);
+    const rescueSha = git(fx.dev, ['rev-parse', 'HEAD']);
+    pushFailedBranch(fx, 'failed-9000-rescue', rescueSha);
+    advanceMain(fx, 'src/other.ts', 'export const other = 1;\n', 'main moves ahead');
+
+    const { summary } = await runCleanup(fx, {
+      rescue: true,
+      now: Math.floor(Date.now() / 1000) + 3600,
+      runRescueChecks: () => ({ ok: true, detail: 'ok' }),
+    });
+
+    expect(summary.rescued).toBe(1);
+    expect(summary.unmerged).toHaveLength(0);
+    const rescuedItem = summary.processed.find((item) => item.branch === 'failed-9000-rescue');
+    expect(rescuedItem?.outcome).toBe('rescued');
+    expect(rescuedItem?.queuedBranch).toMatch(/^queue-\d+-[0-9a-f]{7}$/);
+    expect(branchExists(fx, rescuedItem!.queuedBranch!)).toBe(true);
+    expect(formatCleanupReport(summary)).toContain('Rescued and queued');
+
+    // Second run sees the existing queue-* branch with Rescued-From and does not push a duplicate.
+    const { summary: rerun } = await runCleanup(fx, {
+      rescue: true,
+      now: Math.floor(Date.now() / 1000) + 7200,
+      runRescueChecks: () => ({ ok: true, detail: 'ok' }),
+    });
+    expect(rerun.rescued).toBe(0);
+    expect(rerun.unmerged[0]?.reason).toContain('rescue already queued');
+  });
+
+  it('deletes an unresolvable unmerged branch older than maxAgeHours while keeping protected branches', async () => {
+    const fx = setupFixture();
+    git(fx.dev, ['checkout', '-q', '-b', 'conflict-branch', fx.baseSha]);
+    writeFile(fx.dev, 'src/base.ts', 'export const base = 99;\n');
+    git(fx.dev, ['add', '-A']);
+    git(fx.dev, ['commit', '-q', '-m', 'conflicting edit']);
+    const conflictSha = git(fx.dev, ['rev-parse', 'HEAD']);
+    pushFailedBranch(fx, 'failed-9100-conflict', conflictSha);
+    pushFailedBranch(fx, PROTECTED_FAILED_BRANCHES[0], conflictSha);
+    advanceMain(fx, 'src/base.ts', 'export const base = 2;\n', 'conflicting main edit');
+
+    const tipTime = Number(git(fx.dev, ['show', '-s', '--format=%ct', conflictSha]));
+    const { summary } = await runCleanup(fx, {
+      rescue: true,
+      maxAgeHours: 72,
+      now: tipTime + 73 * 3600,
+      runRescueChecks: () => ({ ok: true, detail: 'ok' }),
+    });
+
+    expect(summary.deletedStale).toBe(1);
+    expect(branchExists(fx, 'failed-9100-conflict')).toBe(false);
+    expect(branchExists(fx, PROTECTED_FAILED_BRANCHES[0])).toBe(true);
+    expect(formatCleanupReport(summary)).toContain('Deleted (stale unresolvable)');
+  });
+
+  it('does not let merge conflicts starve maxRescuePerRun or stale-delete skipped branches', async () => {
+    const fx = setupFixture();
+    git(fx.dev, ['checkout', '-q', '-b', 'conflict-first', fx.baseSha]);
+    writeFile(fx.dev, 'src/base.ts', 'export const base = 42;\n');
+    git(fx.dev, ['add', '-A']);
+    git(fx.dev, ['commit', '-q', '-m', 'conflicting edit']);
+    const conflictSha = git(fx.dev, ['rev-parse', 'HEAD']);
+    pushFailedBranch(fx, 'failed-9200-a-conflict', conflictSha);
+
+    git(fx.dev, ['checkout', '-q', '-b', 'clean-after', fx.baseSha]);
+    writeFile(fx.dev, 'src/after.ts', 'export const after = 1;\n');
+    git(fx.dev, ['add', '-A']);
+    git(fx.dev, ['commit', '-q', '-m', 'clean edit after conflict']);
+    const cleanSha = git(fx.dev, ['rev-parse', 'HEAD']);
+    pushFailedBranch(fx, 'failed-9200-b-clean', cleanSha);
+
+    advanceMain(fx, 'src/base.ts', 'export const base = 7;\n', 'main conflict edit');
+    const tipTime = Number(git(fx.dev, ['show', '-s', '--format=%ct', cleanSha]));
+
+    // With maxRescuePerRun=0, nothing is attempted and nothing is stale-deleted.
+    const { summary: skipped } = await runCleanup(fx, {
+      rescue: true,
+      maxRescuePerRun: 0,
+      maxAgeHours: 72,
+      now: tipTime + 100 * 3600,
+      runRescueChecks: () => ({ ok: true, detail: 'ok' }),
+    });
+    expect(skipped.rescued).toBe(0);
+    expect(skipped.deletedStale).toBe(0);
+    expect(branchExists(fx, 'failed-9200-a-conflict')).toBe(true);
+    expect(branchExists(fx, 'failed-9200-b-clean')).toBe(true);
+
+    // With maxRescuePerRun=1, the instant conflict does NOT consume the slot, so the clean branch IS rescued.
+    const { summary: rescued } = await runCleanup(fx, {
+      rescue: true,
+      maxRescuePerRun: 1,
+      maxAgeHours: 72,
+      now: tipTime + 100 * 3600,
+      runRescueChecks: () => ({ ok: true, detail: 'ok' }),
+    });
+    expect(rescued.rescued).toBe(1);
+    expect(rescued.deletedStale).toBe(1);
+    expect(branchExists(fx, 'failed-9200-a-conflict')).toBe(false);
+    expect(branchExists(fx, 'failed-9200-b-clean')).toBe(true);
+  });
+
+  it('extracts failed gate names and formats ages', () => {
+    expect(extractFailedGate('failed-1-abc: verify:gates: [verify:gates] FAIL verify:wire')).toBe('verify:wire');
+    expect(extractFailedGate('failed-1-abc: dev precache: 10 > 5')).toBe('verify:bundle-budget');
+    expect(extractFailedGate('conflict in src/app.ts')).toBe('merge conflict');
+    expect(formatAge(5)).toBe('5h');
+    expect(formatAge(50)).toBe('2d 2h');
   });
 });

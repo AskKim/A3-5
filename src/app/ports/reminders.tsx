@@ -41,12 +41,6 @@ export type {
   ReminderDeliveryResult,
   ReminderPersistedState,
   ReminderPermissionState,
-  ReminderMilestoneInput,
-  ReminderPriority,
-  ReminderScheduleSettings,
-  ReminderSnooze,
-  ReminderTaskInput,
-  ScheduledReminder,
 };
 
 interface RunDueRemindersParams {
@@ -57,7 +51,7 @@ interface RunDueRemindersParams {
   snoozes?: readonly ReminderSnooze[];
 }
 
-export interface ReminderRunResult extends ReminderDeliveryResult {
+interface ReminderRunResult extends ReminderDeliveryResult {
   /** The full schedule that was considered, due or not — useful for a diagnostics view. */
   scheduled: ScheduledReminder[];
 }

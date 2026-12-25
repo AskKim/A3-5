@@ -35,7 +35,7 @@ function describeDeletedAnimal(nm: string, usage: AnimalUsage | null, weightGram
   return `${nm} moved to Deleted. Cleared with it: ${cleared.join(', ') || 'none'}. Still linked to its marker: ${linked.join(', ') || 'none'}. Restore to Active brings the row back, but cleared details stay cleared.${below} Backups: Hub → System Backup.`;
 }
 
-export interface AnimalEditorFooterProps {
+interface AnimalEditorFooterProps {
   aw: string | null;
   sn: string;
   nm: string;

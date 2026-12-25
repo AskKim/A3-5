@@ -14,8 +14,8 @@ import { RETIRED_MARKER, renderAll } from './gen-preflight.mjs';
 const root = 'prompts/preflight/uni';
 const runDir = join(root, 'run');
 const readDir = join(runDir, 'read');
-const cleanTemplate = join(root, 'templates', 'pf-launcher-uni-clean.md');
-const launcher = join(root, 'pf-launcher-uni.md');
+const cleanTemplate = join(root, 'templates', 'pf-launcher-clean.md');
+const launcher = join(root, 'pf-launcher.md');
 const checkPrefix = process.argv.includes('--check-prefix');
 const MAX_FILE_SIZE = 262144; // 256 KB
 const errors = [];
@@ -134,19 +134,6 @@ if (existsSync(runDir) && existsSync(readDir)) {
   }
 }
 
-const rcPath = join(runDir, 'release-check.md');
-if (existsSync(rcPath) && statSync(rcPath).size <= MAX_FILE_SIZE) {
-  const rc = readFileSync(rcPath, 'utf8');
-  for (const tag of [
-    '<!-- RELEASE_CHECK_1_START -->',
-    '<!-- RELEASE_CHECK_1_END -->',
-    '<!-- RELEASE_CHECK_2_START -->',
-    '<!-- RELEASE_CHECK_2_END -->',
-  ]) {
-    if (!rc.includes(tag)) errors.push(`Missing anchor ${tag} in release-check.md`);
-  }
-}
-
 if (existsSync(cleanTemplate) && statSync(cleanTemplate).size <= MAX_FILE_SIZE) {
   const ct = readFileSync(cleanTemplate, 'utf8');
   // The launcher no longer rewrites itself. A step line carrying the removed retirement marker is
@@ -173,7 +160,7 @@ if (checkPrefix && existsSync(launcher) && existsSync(cleanTemplate)) {
   };
   if (getPrefix(launcher) !== getPrefix(cleanTemplate)) {
     errors.push(
-      'Prompt-cache prefix mismatch between pf-launcher-uni.md and templates/pf-launcher-uni-clean.md'
+      'Prompt-cache prefix mismatch between pf-launcher.md and templates/pf-launcher-clean.md'
     );
   }
 }
@@ -243,7 +230,7 @@ if (!existsSync(manifestPath)) {
         const state = JSON.parse(readFileSync(statePath, 'utf8'));
         completed = new Set(
           (Array.isArray(state.history) ? state.history : [])
-            .filter((h) => h && (h.status === 'completed' || h.status === 'awaiting_human'))
+            .filter((h) => h && h.status === 'completed')
             .map((h) => h.step_id)
         );
       } catch {
@@ -337,8 +324,8 @@ if (existsSync(triagePath) && statSync(triagePath).size <= MAX_FILE_SIZE) {
 // retired step promised was never written, and a whole track can drop out without breaking a
 // structural check. The manifest's `coverage` block is the register these rules read.
 const runPromptNames = existsSync(runDir) ? readdirSync(runDir).filter((f) => f.endsWith('.md')) : [];
-const releasePrompt = join(root, 'pf-release-uni.md');
-const promptText = [...runPromptNames.map((f) => join(runDir, f)), releasePrompt]
+const promptText = runPromptNames
+  .map((f) => join(runDir, f))
   .filter((f) => existsSync(f) && statSync(f).size <= MAX_FILE_SIZE)
   .map((f) => readFileSync(f, 'utf8'))
   .join('\n');
@@ -372,7 +359,7 @@ if (existsSync(statePath) && statSync(statePath).size <= MAX_FILE_SIZE) {
   try {
     const state = JSON.parse(readFileSync(statePath, 'utf8'));
     for (const entry of Array.isArray(state.history) ? state.history : []) {
-      if (entry && (entry.status === 'completed' || entry.status === 'awaiting_human')) {
+      if (entry && entry.status === 'completed') {
         if (typeof entry.step_id === 'string') completedStepIds.add(entry.step_id);
       }
     }

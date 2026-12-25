@@ -75,7 +75,7 @@ export function buildSpeciesDashboardHubBlockDeps(
   };
 }
 
-export interface SpeciesDashboardHubViewProps {
+interface SpeciesDashboardHubViewProps {
   state: SpeciesDashboardState;
   form: SpeciesDashboardFormState;
   onNavigate: SpeciesDashboardStoreProps['onNavigate'];

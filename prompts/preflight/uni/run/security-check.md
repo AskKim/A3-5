@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 # Security Regression & Vulnerability Check (Reusable)
 
-**Last Updated:** December 1, 2026 **Execution & Standalone Mode:** Phase B (git / shell) \[REUSABLE\] in pf-launcher-uni.md; runnable standalone.
+**Last Updated:** December 1, 2026 **Execution & Standalone Mode:** Phase B (git / shell) \[REUSABLE\] in pf-launcher.md; runnable standalone.
 
 - **Step ID:** security-check
 - **Phase & Lifecycle:** Phase B (antigravity | freebuff) \[REUSABLE\] — it never retires. Run it **intermittently** (any sweep, scoped to the change) and **again before tagging a release** (full depth, §7). The release runner already refuses to start until every sweep step is recorded, so a tag cannot skip it.
@@ -26,7 +26,7 @@ You are a security reviewer doing a **regression check**: the change, not the wh
 - **A gate that could not run is not a pass.** No shell, no network, no full history → `BLOCKED`, named exactly.
 - **No new dependencies, no new gate, no "quick fix".** This step never adds a scanner. If a check needs a tool that is not installed, say so and fall back to the regex/grep equivalent, calling it the weaker substitute.
 - **Report, do not refactor.** The only permitted write to source is deleting a confirmed live secret. A hardening change is a finding with a proposed patch, for the owner.
-- **Single-copy rules:** PII/identity/address/local-path belongs to `engine-hygiene.md` Track B; licence attribution belongs to `audit.md`; hidden-module precache belongs to `verify:hidden-omission`; the Android dependency blocklist belongs to `security-audit.yml` and `verify:android`. Cite them, never restate them.
+- **Single-copy rules:** PII/identity/address/local-path belongs to `engine-hygiene.md` Track B; licence attribution belongs to `audit.md`; hidden-module precache belongs to `ci-guide` (`verify:hidden-omission`); the Android dependency blocklist belongs to `security-audit.yml` and `verify:android`. Cite them, never restate them.
 - **A label is a claim.** Any panel, tooltip or doc line saying "local", "offline", "on-device" or "encrypted" is checked against the code path behind it. A label naming a behaviour the code does not have is a finding in its own right, not documentation.
 
 ### 1. Track — Change Surface
@@ -68,7 +68,7 @@ You are a security reviewer doing a **regression check**: the change, not the wh
 - **Navigation:** new `target="_blank"` without `rel="noopener noreferrer"`, new `window.open`/`location` assignment from a user-supplied URL without a scheme allow-list, or a new `javascript:` href is a `FINDING`.
 - **CSP and the shell:** confirm the `<meta http-equiv="Content-Security-Policy">` in `index.html` is unchanged and still consistent with the origins in use. `index.html` is boot-entry locked: an added origin the CSP forbids, or a removed directive, is reported for the owner — never patched here.
 - **Embedded documents:** any `<iframe>`/`srcDoc` that renders generated or imported markup declares `sandbox` (and `allow-same-origin` only when the parent must read `contentDocument`). Removing a sandbox, or adding a frame around imported content, is `HIGH`: the document then runs with app-origin access to IndexedDB. A frame that only hands a browser-rendered binary to the viewer (a `blob:` PDF or image) is not this case — Chrome renders a `blob:` PDF only without `sandbox`, so the missing attribute is expected there and is recorded as `N/A (binary payload)`, not as a finding.
-- **Service worker:** no change to `public/sw`/`src/sw.ts` may cache a token-bearing URL, widen scope outside the app subpath, or hand-maintain the precache list. Release depth runs `npm run verify:hidden-omission` on a fresh build and reports its status; it is a gate, not a substitute for reading the diff.
+- **Service worker:** no change to `public/sw`/`src/sw.ts` may cache a token-bearing URL, widen scope outside the app subpath, or hand-maintain the precache list. Release depth quotes the `verify:hidden-omission` result from `ci-guide`'s report (`ci-guide` owns that gate); do not re-run it here. It is a gate, not a substitute for reading the diff.
 - **Shared-input caps:** a `share_target`/POST handler, message listener or Cache-API inbox bounds the body it accepts (per file and total) before buffering it, and bounds how many entries it can hold. Unbounded `request.formData()`/`arrayBuffer()` on that path is `MED` storage exhaustion.
 
 ### 6. Track — Data, Crypto And Import Trust

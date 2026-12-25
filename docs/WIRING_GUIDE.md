@@ -139,7 +139,7 @@ that describes each page is `src/domain/promptsCatalog.ts`. Rendered copy must n
 push or tag the release — `src/domain/releaseCopyAudit.ts` is the rule and `audit:docs` runs it over
 `prompts/**` and `src/app/adminDocs/*.md`. Adding a prompt is a page under `prompts/` plus its catalogue
 row, then `npm run verify:agent-config`. The launcher's own generated wiring page,
-[`prompts/preflight/uni/pf-launcher-uni-wiring.md`](../prompts/preflight/uni/pf-launcher-uni-wiring.md),
+[`prompts/preflight/uni/pf-launcher-wiring.md`](../prompts/preflight/uni/pf-launcher-wiring.md),
 covers the preflight launcher only and is regenerated with `node prompts/preflight/uni/scripts/gen-preflight.mjs --write`.
 
 ### 8. Importer and exporter registry

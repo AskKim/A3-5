@@ -1,4 +1,4 @@
-# pf-launcher-uni.md In Plain Words
+# pf-launcher.md In Plain Words
 
 **Last Updated:** December 3, 2026
 
@@ -13,7 +13,7 @@ files will read slowly and clearly.
 
 ### There are two different things: the sweep and the launcher
 
-- The **launcher** is a checklist. It is a list of about thirty checks, each one written as a
+- The **launcher** is a checklist. It is a list of checks, each one written as a
   short instruction in its own file. You do them in order. When you finish one, you record it.
 - The **full sweep** is the bigger job: check the code, the repository and the machine, then
   write one report. Running the launcher is *part of* the sweep, not a preview of it.
@@ -59,8 +59,10 @@ the report.
 ### Which steps are left? Ask the plan
 
 `node prompts/preflight/uni/scripts/preflight-log.mjs --plan --platform <runner>` answers
-"what do I still owe?" It prints the steps in phase order with the file to read. It writes
-nothing and changes nothing, so you can ask as often as you like.
+"what do I still owe?" It prints the steps in phase order with the file to read, the report to
+write and the runners allowed to do it. If you leave off `--platform`, it uses the platform of
+the last logged step. It writes nothing and changes nothing, so you can ask as often as you like.
+The launcher's Run Card gives the whole five-command loop for a shell-capable runner.
 
 ### The one dangerous moment: another branch's ledger
 
@@ -81,8 +83,8 @@ ledger is a run that cannot be reported.
 ### There is no Phase C
 
 If you have seen a Phase C mentioned somewhere, it does not exist. Two phases, then the report.
-The release steps are a separate tail that a release runner owns; they are not sweep steps and
-never appear in the plan.
+The release steps are a separate tail in the same launcher, at the end of each phase block; they
+are not sweep steps and never appear in the plan.
 
 ---
 
@@ -91,8 +93,10 @@ never appear in the plan.
 - **Manifest is the only list.** `manifest/preflight.manifest.json` holds every step with
   `phase`, `runners`, `track` and `report`. `gen-preflight.mjs` renders the step lines; run it
   **without `--write`** to validate, `--write` only when you intend to rewrite tracked docs.
-- **`track` splits the tails.** `preflight` steps are the sweep; `release` steps belong to
-  `pf-release-uni.md` and are invisible to `--plan` and to the sweep's completeness check.
+- **`track` splits the tails.** `preflight` steps are the sweep; `release` steps sit in the
+  Release track of each phase block in `pf-launcher.md`, carry a `[RELEASE-ONLY]` tag so a sweep
+  skips them, and are invisible to `--plan`, to the sweep's completeness check, and to the plain
+  `preflight:report --gate` (only `--gate --release` holds on an unrun release step).
 - **One filter, one source of truth.** `sweep-status.mjs` exports `completedStepIds` (branch +
   version, never HEAD) and `planSteps` (phase order, bracket). `--plan` and
   `preflight-state.mjs --require-sweep` both go through them, so they cannot disagree.

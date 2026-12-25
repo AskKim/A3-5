@@ -33,7 +33,7 @@ import { optimizeImageBlob, validateImageUploadBeforeDecode } from './webImageOp
 import { OCR_ENGINE_PATHS, OCR_WORKER_TIMEOUT_MS } from './ocrEngineAssets';
 import { getEffectiveOnlineStatus, MANUAL_OFFLINE_OCR_MESSAGE } from './storageProtection';
 
-export type FeedTagOcrStatus =
+type FeedTagOcrStatus =
   | 'detected'
   | 'no_lot_found'
   | 'offline_manual'

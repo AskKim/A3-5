@@ -64,26 +64,12 @@ export { getSnapshotThumbnailBudgetCharsForTier };
 
 /** Capability types re-exported from the engine layer. */
 export type {
-  BrowserBrandId,
   BrowserCompatibilityAssessment,
-  BrowserIdentity,
-  BrowserInstallPathKind,
-  BrowserNextAction,
-  BrowserPlatformId,
-  BrowserRuntimeReport,
-  BrowserRuntimeSignals,
-  BrowserRuntimeSurfaceId,
-  BrowserRuntimeSurfaceProfile,
-  BrowserSupportLevel,
   BrowserFeatureSignals,
   DeviceCapabilityTierNumber,
-  DeviceFormFactor,
   DeviceHardwareSignals,
-  DeviceTierSeverity,
   HeavyZipExportGate,
-  OptionalBrowserFeatureKey,
   TierStoragePolicy,
-  UnavailableBrowserFeature,
 };
 
 /** Hardware tier description and its limits. */

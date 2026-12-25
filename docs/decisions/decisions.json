@@ -460,32 +460,26 @@
     {
       "id": "2026-12-04-preflight-launcher-and-release-wart-gate",
       "decidedOn": "2026-12-04",
-      "decision": "The PreFlight launcher keeps its phase markers and manifest coverage, and the release runner refuses a release while a PreFlight wart is still open.",
-      "why": "The launcher steps and the wart gate are generated around exact markers, so an edit that drops one silently removes a phase or lets a release past an open wart.",
+      "decision": "The PreFlight launcher keeps its phase markers and manifest coverage, holds the release track in the same file under each phase block, and refuses a release while a PreFlight wart is still open.",
+      "why": "The launcher steps, the release-track blocks and the wart gate are generated around exact markers, so an edit that drops one silently removes a phase, a release step or the gate that lets a release past an open wart.",
       "level": "gated",
       "status": "active",
-      "where": "prompts/preflight/uni/pf-launcher-uni.md",
+      "where": "prompts/preflight/uni/pf-launcher.md",
       "gate": "verify:decisions",
       "invariants": [
         {
-          "filePath": "prompts/preflight/uni/pf-launcher-uni.md",
+          "filePath": "prompts/preflight/uni/pf-launcher.md",
           "requiredSubstrings": [
             "<!-- PHASE_B_STEPS_END -->",
             "=== CONSTRAINTS ===",
             "<!-- PHASE_A_STEPS_START -->",
             "<!-- PHASE_B_STEPS_START -->",
+            "<!-- PHASE_A_RELEASE_STEPS_START -->",
+            "<!-- PHASE_B_RELEASE_STEPS_END -->",
+            "## Release Track (Only When Cutting A Release)",
+            "RELEASE_BLOCKED",
             "prompts/preflight/uni/manifest/preflight.manifest.json",
             "Every step writes the report its manifest `report` names"
-          ]
-        },
-        {
-          "filePath": "prompts/preflight/uni/pf-release-uni.md",
-          "requiredSubstrings": [
-            "# PreFlight Release Runner",
-            "## Precondition: A Finished Sweep",
-            "RELEASE_BLOCKED",
-            "HUMAN GATE",
-            "--human-signoff"
           ]
         },
         {
