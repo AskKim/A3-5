@@ -63,7 +63,7 @@ export function KindlingCsvImportCard({
   );
 
   // The failure is shown to the keeper below; nothing else is logged here.
-  const fail = (err: unknown) => {
+  const failKindlingImport = (err: unknown) => {
     setResult({
       imported: 0,
       existing: 0,
@@ -84,8 +84,8 @@ export function KindlingCsvImportCard({
     try {
       await onSave(records);
     } catch (err) {
-      // Shown to the keeper by fail(); nothing else is logged here.
-      fail(err);
+      // Shown to the keeper by failKindlingImport(); nothing else is logged here.
+      failKindlingImport(err);
       return;
     }
     setResult({
@@ -116,8 +116,8 @@ export function KindlingCsvImportCard({
       }
       await savePlan(plan, false);
     } catch (err) {
-      // Shown to the keeper by fail(); nothing else is logged here.
-      fail(err);
+      // Shown to the keeper by failKindlingImport(); nothing else is logged here.
+      failKindlingImport(err);
     } finally {
       setBusy(false);
       if (inputRef.current) inputRef.current.value = '';
