@@ -15,3 +15,8 @@ export const onBeforeUnload = (event: BeforeUnloadEvent) => {
   event.preventDefault();
   event.returnValue = '';
 };
+
+/** The next reducer value when a setter receives either a plain value or an updater. */
+export function resolveStateUpdate<T>(prev: T, value: T | ((p: T) => T)): T {
+  return typeof value === 'function' ? (value as (p: T) => T)(prev) : value;
+}

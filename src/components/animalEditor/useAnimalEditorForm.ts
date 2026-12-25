@@ -12,6 +12,7 @@
  */
 
 import { useMemo, useReducer } from 'react';
+import { resolveStateUpdate as resolve } from '@utils/browserUiHelpers';
 import { getAnimalCarrierDisclosures } from '../../domain/carrierGenetics';
 import { VarietyPresetDefinition } from '../../domain/geneticsEngine';
 import {
@@ -212,10 +213,6 @@ type AnimalEditorFormAction = {
     value: AnimalEditorFormState[K] | ((prev: AnimalEditorFormState[K]) => AnimalEditorFormState[K]);
   };
 }[keyof AnimalEditorFormState];
-
-function resolve<T>(prev: T, value: T | ((p: T) => T)): T {
-  return typeof value === 'function' ? (value as (p: T) => T)(prev) : value;
-}
 
 function animalEditorFormReducer(
   state: AnimalEditorFormState,
