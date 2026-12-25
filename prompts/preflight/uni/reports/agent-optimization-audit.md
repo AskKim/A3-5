@@ -1,6 +1,6 @@
-# Agent Optimization Audit | 2026-12-24T20:19:00Z | freebuff | prompt v7 | preflight-alpha4-sweep-2026-12-24 @ 6344e6f86
+# Agent Optimization Audit | 2026-12-25T06:02:00Z | freebuff | prompt v7 | sweep-alpha4-main-2026-12-25 @ 9bf8663c7
 
-DELTA: was 93 → now 97 | resolved: reading map and four scoped header stamps, decisions.json skip row, audit prompt/readme tree refresh, engine scoped globs, survey page "understates by 83", survey page pinned-bullet count, audit prompt/readme decisions byte figure | new: `AGENTS.md` stamp 2026-12-22 vs last commit 2026-12-24 | still open: `AGENTS.md` at 88.4% of budget
+DELTA: was 97 → now 97 | resolved: none | new: none | still open: `AGENTS.md` at 88.4% of budget; `AGENTS.md` stamp 2026-12-22 vs last commit 2026-12-24
 
 ## Verdict
 SCORE 97/100 | FLAG (flagged=2 unresolved=2)
@@ -21,7 +21,7 @@ No HIGH finding: no gate is bypassed and the four permitted commands pass (`rule
 | Site agent surface | 6 | 6 | `llms.txt`, robots AI-crawler policy + Sitemap, canonical/sitemap, JSON-LD and one runtime `h1` unchanged from run 12, gate exit 0 |
 | Evidence discipline | 6 | 6 | every figure below is a `wc -c`, `git log`, or gate line from this run; the one absence quotes its search |
 
-**TOTAL 97/100** (run 13 97, run 12 97, run 11 86, run 10 88, run 9 91, run 8 100, run 7 93, run 6 89).
+**TOTAL 97/100** (run 14 97, run 13 97, run 12 97, run 11 86, run 10 88, run 9 91, run 8 100, run 7 93, run 6 89).
 
 ## Coverage Matrix
 
@@ -47,7 +47,7 @@ No HIGH finding: no gate is bypassed and the four permitted commands pass (`rule
 
 ## Inventory
 
-Surface, `wc -c` this run: `AGENTS.md` 21,212 · `prompts/master_system_prompt.md` 12,938 · `FREEBUFF.md` 8,657 · `GEMINI.md` 3,891 · `.github/copilot-instructions.md` 2,745 · `CLAUDE.md` 2,510 · `.roorules` and `.roo/rules/project.md` 2,429 each · `.windsurfrules` 2,391 · `.clinerules` 2,304 · `.cursor/rules/engine-and-features.mdc` 1,746 · `.github/instructions/engine-and-features.instructions.md` 1,608 · `.cursor/rules/android-wrapper.mdc` 1,434 · `.github/instructions/android-wrapper.instructions.md` 1,246 · `.cursor/rules/project.mdc` 932 · `.aider.conf.yml` 109. Sources and route pages: `docs/agent/rules/ENGINE_DIGEST.md` 1,774 · `docs/agent/rules/AGENT_READING_MAP.md` 4,028 · `docs/agent/rules/PLATFORM_RULES_FINDINGS.md` 29,732 · `docs/agent/README.md` 220,734 · `docs/FULL_SWEEP_SKILL.md` 10,541 · `.github/structure.txt` 12,048. User-terms: `USER_TERMS.md` 663 · `HOUSEKEEPING.md` 6,042 · `WORK_ORDER_PROTOCOL.md` 17,207 · `LANDING.md` 37,849 · `FULL_SWEEP_RUNBOOK.md` 14,800. Audit prompt/readme: `agent-optimization-audit.md` 32,853 · `agent-optimization-audit-readme.md` 6,808. Measured, not opened: `docs/decisions/decisions.json` (size per the reading-map skip table) · `MODULES.md`, `EXTRACTION_INVENTORY.md`, `KNOWLEDGE_BASE.md` (skip-table rows measured by the gate).
+Surface, `wc -c` this run: `AGENTS.md` 21,212 · `prompts/master_system_prompt.md` 12,938 · `FREEBUFF.md` 8,657 · `GEMINI.md` 3,891 · `.github/copilot-instructions.md` 2,745 · `CLAUDE.md` 2,510 · `.roorules` and `.roo/rules/project.md` 2,429 each · `.windsurfrules` 2,391 · `.clinerules` 2,304 · `.cursor/rules/engine-and-features.mdc` 1,746 · `.github/instructions/engine-and-features.instructions.md` 1,608 · `.cursor/rules/android-wrapper.mdc` 1,434 · `.github/instructions/android-wrapper.instructions.md` 1,246 · `.cursor/rules/project.mdc` 932 · `.aider.conf.yml` 109. Sources and route pages: `docs/agent/rules/ENGINE_DIGEST.md` 1,774 · `docs/agent/rules/AGENT_READING_MAP.md` 4,028 · `docs/agent/rules/PLATFORM_RULES_FINDINGS.md` 29,732 · `docs/agent/README.md` 246,797 · `docs/FULL_SWEEP_SKILL.md` 10,541 · `.github/structure.txt` 12,048. User-terms: `USER_TERMS.md` 663 · `HOUSEKEEPING.md` 6,042 · `WORK_ORDER_PROTOCOL.md` 17,207 · `LANDING.md` 37,849 · `FULL_SWEEP_RUNBOOK.md` 14,800. Audit prompt/readme: `agent-optimization-audit.md` 32,853 · `agent-optimization-audit-readme.md` 6,808. Measured, not opened: `docs/decisions/decisions.json` (size per the reading-map skip table) · `MODULES.md`, `EXTRACTION_INVENTORY.md`, `KNOWLEDGE_BASE.md` (skip-table rows measured by the gate).
 
 | Surface | Bytes | Per-request load | Platform | Role |
 | --- | --- | --- | --- | --- |
@@ -66,7 +66,7 @@ Surface, `wc -c` this run: `AGENTS.md` 21,212 · `prompts/master_system_prompt.m
 
 Ceilings from `scripts/regen-agent-config.ts` / `scripts/verify-agent-config.ts`: `AGENTS_BUDGET_BYTES` 24,000, `AGENTS_HEADROOM_BYTES` 1,000, aggregate demotion floor 54,925 B, `DIGEST_CAP_BYTES` 2,500 with 200 B reserve. Gate says 11 generated files match (9 primers + reading map + survey page). `npm run rules:load`, `verify:agent-config`, `regen:agent-config -- --check` and `gen-preflight --check` all exit 0; `verify:agent-config` now reports AGENTS.md 21,212 B (2,788 B headroom), reading map 4 skip rows match their files, 18 cited scripts and 0 cited script paths.
 
-Fixed since the 03:55Z run: reading-map and four scoped header stamps set to 2026-12-24; the reading map skip table now carries `decisions.json` 139,647 B with "measure it, never open the whole file"; the audit prompt/readme paths, counts and read lists were refreshed (commit `791b45545`); the engine scoped globs now name `packages/engine/src/engine/**`, `packages/engine/src/features/**` and `src/utils/**` (commit `2ee1def64`); the survey page's "understates" sentence now says 83.
+Re-checked 2026-12-25 at `9bf8663c7`: `rules:load`, `verify:agent-config`, `regen:agent-config -- --check` and `gen-preflight --check` all exit 0; `AGENTS.md` remains 21,212 B with stamp 2026-12-22; `decisions.json` is 146,341 B and the reading map skip row matches it; the two WARNs below are unchanged. Fixed since the 03:55Z run: reading-map and four scoped header stamps set to 2026-12-24; the reading map skip table now carries `decisions.json` 146,341 B (re-measured 2026-12-25) with "measure it, never open the whole file"; the audit prompt/readme paths, counts and read lists were refreshed (commit `791b45545`); the engine scoped globs now name `packages/engine/src/engine/**`, `packages/engine/src/features/**` and `src/utils/**` (commit `2ee1def64`); the survey page's "understates" sentence now says 83.
 
 Findings, ordered by severity:
 
@@ -75,7 +75,7 @@ HIGH: none.
 [WARN] `AGENTS.md` — 21,212 B is 88.4% of the 24,000 B budget (above the 85% line, 2,788 B headroom; the 2026-12-24 reports-not-screenshots paragraph spent 488 B) → trim at least 812 B behind a pointer to return under 85% · gate: none (gate fails only over 23,000 B)
 [WARN] `AGENTS.md` — header says `Last-Edited Timestamp: 2026-12-22` but `git log -1 --format=%cs` is 2026-12-24 (`af7e625be` added the reports-not-screenshots rule) → set the stamp to 2026-12-24 · gate: none (rule 31 unread)
 
-[INFO] `docs/agent/README.md` — 199,619 B route index (338 table rows) grown by state pages; not auto-loaded, but opening it whole is a 50k-token read, so read it by section
+[INFO] `docs/agent/README.md` — 246,797 B route index (404 table rows) grown by state pages; not auto-loaded, but opening it whole is a 60k-token read, so read it by section
 [INFO] `.cursor/rules/project.mdc`, `GEMINI.md`, `FREEBUFF.md` — "." cells are delta-only by owner decision; the gate enforces pointer + `rules:load` (`DELTA_ONLY_INVARIANTS`); `GEMINI.md` C/S are `Y` through its `WORK_ORDER_PROTOCOL.md` pointer
 [INFO] four scoped files — remaining "." cells are out of glob, not omissions: `android-wrapper/**` and `src/utils/**` cannot reach deploy workflows, boot-locked entries or a live release; each cites `AGENTS.md` §5.3/§7/§8 for the verify command and close-out
 [INFO] `.aider.conf.yml` — 109 B carries `read: AGENTS.md, GEMINI.md`, `auto-lint: true`, `auto-test: false`; measured cost stays `npm run lint` (`tsc --noEmit`) per edit, not the test suite

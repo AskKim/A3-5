@@ -1,19 +1,19 @@
 {
   "schema_version": 2,
-  "active_branch": "preflight-alpha4-sweep-2026-12-24",
+  "active_branch": "main",
   "target_version": "0.1.0-alpha.4",
   "resume_cursor": null,
-  "phase_a_scope_hash": "b7d94306fdfb9075e2e234114b07f8d44c219aca3317aa8315e01fd430d162bc",
+  "phase_a_scope_hash": "ca9e9af2deb76b424d037e6d8be5d5577c4a8832babf21eda031cbaf762a75e1",
   "ai_studio_status": "completed",
-  "ai_studio_completed_at": "2026-12-24T20:49:53Z",
-  "ai_studio_commit_sha": "84e2d5c051438af3431432545c6fb66317b0cbd4",
+  "ai_studio_completed_at": "2026-12-25T06:05:05Z",
+  "ai_studio_commit_sha": "9bf8663c723101c854c9bbd76aeba6b88ec8ea8a",
   "improvement_log_anchor": {
     "file": "CHANGELOG.md",
     "top_heading": "# Changelog",
     "line_count": 121
   },
   "antigravity_status": "completed",
-  "antigravity_completed_at": "2026-12-24T20:49:53Z",
+  "antigravity_completed_at": "2026-12-25T06:05:06Z",
   "history": [
     {
       "step_id": "a11y-check",
@@ -3054,6 +3054,343 @@
       "platform": "freebuff",
       "status": "completed",
       "completed_at": "2026-12-24T20:49:54Z",
+      "touched_files": [
+        "prompts/preflight/uni/reports/click-through.md",
+        "prompts/preflight/uni/reports/_triage.md"
+      ],
+      "severity": {
+        "crit": 0,
+        "high": 0,
+        "med": 0,
+        "low": 0,
+        "info": 0
+      }
+    },
+    {
+      "step_id": "a11y-check",
+      "branch": "main",
+      "version": "0.1.0-alpha.4",
+      "head_sha": "9bf8663c723101c854c9bbd76aeba6b88ec8ea8a",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-25T06:05:04Z",
+      "touched_files": [
+        "prompts/preflight/uni/reports/a11y-check.md",
+        "prompts/preflight/uni/reports/_triage.md"
+      ],
+      "severity": {
+        "crit": 0,
+        "high": 0,
+        "med": 1,
+        "low": 0,
+        "info": 0
+      }
+    },
+    {
+      "step_id": "modularity-check",
+      "branch": "main",
+      "version": "0.1.0-alpha.4",
+      "head_sha": "9bf8663c723101c854c9bbd76aeba6b88ec8ea8a",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-25T06:05:04Z",
+      "touched_files": [
+        "prompts/preflight/uni/reports/modularity-audit.md"
+      ],
+      "severity": {
+        "crit": 0,
+        "high": 0,
+        "med": 0,
+        "low": 0,
+        "info": 0
+      }
+    },
+    {
+      "step_id": "spaghetti-audit",
+      "branch": "main",
+      "version": "0.1.0-alpha.4",
+      "head_sha": "9bf8663c723101c854c9bbd76aeba6b88ec8ea8a",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-25T06:05:04Z",
+      "touched_files": [
+        "prompts/preflight/uni/reports/spaghetti-audit.md",
+        "prompts/preflight/uni/reports/_triage.md"
+      ],
+      "severity": {
+        "crit": 0,
+        "high": 3,
+        "med": 2,
+        "low": 1,
+        "info": 0
+      }
+    },
+    {
+      "step_id": "memory-audit",
+      "branch": "main",
+      "version": "0.1.0-alpha.4",
+      "head_sha": "9bf8663c723101c854c9bbd76aeba6b88ec8ea8a",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-25T06:05:04Z",
+      "touched_files": [
+        "prompts/preflight/uni/reports/memory-audit.md",
+        "prompts/preflight/uni/reports/_triage.md"
+      ],
+      "severity": {
+        "crit": 0,
+        "high": 0,
+        "med": 0,
+        "low": 0,
+        "info": 8
+      }
+    },
+    {
+      "step_id": "agent-optimization-audit",
+      "branch": "main",
+      "version": "0.1.0-alpha.4",
+      "head_sha": "9bf8663c723101c854c9bbd76aeba6b88ec8ea8a",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-25T06:05:04Z",
+      "touched_files": [
+        "prompts/preflight/uni/reports/agent-optimization-audit.md",
+        "prompts/preflight/uni/reports/_triage.md"
+      ],
+      "severity": {
+        "crit": 0,
+        "high": 0,
+        "med": 2,
+        "low": 0,
+        "info": 5
+      }
+    },
+    {
+      "step_id": "reusability-check",
+      "branch": "main",
+      "version": "0.1.0-alpha.4",
+      "head_sha": "9bf8663c723101c854c9bbd76aeba6b88ec8ea8a",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-25T06:05:04Z",
+      "touched_files": [
+        "prompts/preflight/uni/reports/reusability-audit.md"
+      ],
+      "severity": {
+        "crit": 0,
+        "high": 0,
+        "med": 0,
+        "low": 0,
+        "info": 0
+      }
+    },
+    {
+      "step_id": "engine-hygiene",
+      "branch": "main",
+      "version": "0.1.0-alpha.4",
+      "head_sha": "9bf8663c723101c854c9bbd76aeba6b88ec8ea8a",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-25T06:05:05Z",
+      "touched_files": [
+        "prompts/preflight/uni/reports/engine-hygiene.md",
+        "prompts/preflight/uni/reports/_triage.md"
+      ],
+      "severity": {
+        "crit": 0,
+        "high": 0,
+        "med": 0,
+        "low": 0,
+        "info": 0
+      }
+    },
+    {
+      "step_id": "hardening-check",
+      "branch": "main",
+      "version": "0.1.0-alpha.4",
+      "head_sha": "9bf8663c723101c854c9bbd76aeba6b88ec8ea8a",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-25T06:05:05Z",
+      "touched_files": [
+        "prompts/preflight/uni/reports/hardening-audit.md",
+        "prompts/preflight/uni/reports/_triage.md"
+      ],
+      "severity": {
+        "crit": 0,
+        "high": 0,
+        "med": 0,
+        "low": 0,
+        "info": 0
+      }
+    },
+    {
+      "step_id": "regression-check",
+      "branch": "main",
+      "version": "0.1.0-alpha.4",
+      "head_sha": "9bf8663c723101c854c9bbd76aeba6b88ec8ea8a",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-25T06:05:05Z",
+      "touched_files": [
+        "prompts/preflight/uni/reports/regression-audit.md",
+        "prompts/preflight/uni/reports/_triage.md"
+      ],
+      "severity": {
+        "crit": 0,
+        "high": 0,
+        "med": 0,
+        "low": 0,
+        "info": 0
+      }
+    },
+    {
+      "step_id": "attribution-audit",
+      "branch": "main",
+      "version": "0.1.0-alpha.4",
+      "head_sha": "9bf8663c723101c854c9bbd76aeba6b88ec8ea8a",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-25T06:05:05Z",
+      "touched_files": [
+        "prompts/preflight/uni/reports/attribution-audit.md",
+        "prompts/preflight/uni/reports/_triage.md"
+      ],
+      "severity": {
+        "crit": 0,
+        "high": 0,
+        "med": 0,
+        "low": 0,
+        "info": 0
+      }
+    },
+    {
+      "step_id": "platform-check",
+      "branch": "main",
+      "version": "0.1.0-alpha.4",
+      "head_sha": "9bf8663c723101c854c9bbd76aeba6b88ec8ea8a",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-25T06:05:05Z",
+      "touched_files": [
+        "prompts/preflight/uni/reports/platform-audit.md",
+        "prompts/preflight/uni/reports/_triage.md"
+      ],
+      "severity": {
+        "crit": 0,
+        "high": 2,
+        "med": 0,
+        "low": 0,
+        "info": 3
+      }
+    },
+    {
+      "step_id": "data-lifecycle",
+      "branch": "main",
+      "version": "0.1.0-alpha.4",
+      "head_sha": "9bf8663c723101c854c9bbd76aeba6b88ec8ea8a",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-25T06:05:05Z",
+      "touched_files": [
+        "prompts/preflight/uni/reports/data-lifecycle.md",
+        "prompts/preflight/uni/reports/_triage.md"
+      ],
+      "severity": {
+        "crit": 0,
+        "high": 0,
+        "med": 0,
+        "low": 0,
+        "info": 0
+      }
+    },
+    {
+      "step_id": "crawl-guide",
+      "branch": "main",
+      "version": "0.1.0-alpha.4",
+      "head_sha": "9bf8663c723101c854c9bbd76aeba6b88ec8ea8a",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-25T06:05:05Z",
+      "touched_files": [
+        "prompts/preflight/uni/reports/crawl-audit.md",
+        "prompts/preflight/uni/reports/_triage.md"
+      ],
+      "severity": {
+        "crit": 0,
+        "high": 1,
+        "med": 0,
+        "low": 0,
+        "info": 0
+      }
+    },
+    {
+      "step_id": "backup-check",
+      "branch": "main",
+      "version": "0.1.0-alpha.4",
+      "head_sha": "9bf8663c723101c854c9bbd76aeba6b88ec8ea8a",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-25T06:05:05Z",
+      "touched_files": [
+        "prompts/preflight/uni/reports/backup-check.md"
+      ],
+      "severity": {
+        "crit": 0,
+        "high": 0,
+        "med": 0,
+        "low": 0,
+        "info": 0
+      }
+    },
+    {
+      "step_id": "security-check",
+      "branch": "main",
+      "version": "0.1.0-alpha.4",
+      "head_sha": "9bf8663c723101c854c9bbd76aeba6b88ec8ea8a",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-25T06:05:05Z",
+      "touched_files": [
+        "prompts/preflight/uni/reports/security-check.md",
+        "prompts/preflight/uni/reports/_triage.md"
+      ],
+      "severity": {
+        "crit": 0,
+        "high": 0,
+        "med": 0,
+        "low": 1,
+        "info": 1
+      }
+    },
+    {
+      "step_id": "ci-guide",
+      "branch": "main",
+      "version": "0.1.0-alpha.4",
+      "head_sha": "9bf8663c723101c854c9bbd76aeba6b88ec8ea8a",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-25T06:05:06Z",
+      "touched_files": [
+        "prompts/preflight/uni/reports/ci-health.md",
+        "prompts/preflight/uni/reports/_triage.md"
+      ],
+      "severity": {
+        "crit": 0,
+        "high": 0,
+        "med": 0,
+        "low": 0,
+        "info": 0
+      }
+    },
+    {
+      "step_id": "click-through",
+      "branch": "main",
+      "version": "0.1.0-alpha.4",
+      "head_sha": "9bf8663c723101c854c9bbd76aeba6b88ec8ea8a",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-25T06:05:06Z",
       "touched_files": [
         "prompts/preflight/uni/reports/click-through.md",
         "prompts/preflight/uni/reports/_triage.md"
