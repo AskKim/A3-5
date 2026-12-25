@@ -524,7 +524,6 @@ function buildSettings(config: HerdConfig): WorkspaceSettings {
     pedigreePreviewGenerations: 4,
     themeMode: config.themeMode,
     imageOptimizationPreset: 'balanced',
-    showHomeSummaryGrid: true,
     workspaceNameOnboarded: true,
     setupCompletedAt: FIXED_TS,
     initialWorkspaceMode: 'import',

@@ -76,8 +76,6 @@ function settingsAsStorageReadsThem(settings: WorkspaceSettings): WorkspaceSetti
       s.imageOptimizationPreset === 'compact' || s.imageOptimizationPreset === 'high_detail'
         ? s.imageOptimizationPreset
         : 'balanced',
-    showHomeSummaryGrid:
-      typeof s.showHomeSummaryGrid === 'boolean' ? s.showHomeSummaryGrid : true,
     workspaceNameOnboarded: Boolean(s.workspaceNameOnboarded),
     ignoredTaskIds: s.ignoredTaskIds ?? [],
     dismissedTaskGroupKeys: s.dismissedTaskGroupKeys ?? {},

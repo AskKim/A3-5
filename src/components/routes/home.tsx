@@ -56,9 +56,6 @@ export const homeRoute = {
           { silent: false }
         )
       }
-      onHideSummaryGrid={() => {
-        void store.updateSettings({ showHomeSummaryGrid: false }, { silent: true });
-      }}
       onIgnoreTaskAlerts={(taskIds) => {
         void store.ignoreTaskAlertsPermanently(taskIds);
       }}

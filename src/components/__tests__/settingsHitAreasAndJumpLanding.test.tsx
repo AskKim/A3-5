@@ -105,7 +105,7 @@ describe('SETTINGS-WALK-44-1 Settings targets and jump links', () => {
       document.querySelectorAll<HTMLInputElement>('.settings-screen input[type="checkbox"], .settings-screen input[type="radio"]')
     );
     expect(inputs.length).toBeGreaterThan(0);
-    expect(inputs).toHaveLength(21);
+    expect(inputs).toHaveLength(20);
   });
 
   it('labels every jump link with the exact heading of the section it opens', () => {

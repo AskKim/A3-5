@@ -1284,25 +1284,6 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         ],
       },
       {
-        id: 'decision-dashboard-hide-strip-restore',
-        title: 'Decide whether Hide strip gets a visible restore control',
-        summary:
-          'One tap hides the summary strip, and the strip comes back only through `Settings → Appearance & Custom Color Studio → Show condensed 4-square summary strip on Home and Species pages`. There is no on-Dashboard undo.',
-        action:
-          'Choose whether the Dashboard shows a visible `Show strip` control after Hide strip, or the Settings switch stays the only way back.',
-        doneWhen:
-          'The Dashboard shows the restore control you chose, or the findings page records that Settings is enough.',
-        tier: 'soft',
-        note: 'Raised by the 2026-12-22 Dashboard hub keeper walk (WALK-DASHBOARD-1).',
-        evidence: [
-          {
-            path: 'docs/agent/findings/WALK-DASHBOARD-1-2026-12-22.md',
-            contains: 'No restore button for `Hide strip`',
-          },
-          { path: 'src/components/speciesDashboard/SpeciesPulseStrip.tsx', contains: 'Hide strip' },
-        ],
-      },
-      {
         id: 'decision-dashboard-pedigree-calendar-doors',
         title: 'Decide whether the Dashboard carries Pedigree or Calendar doors',
         summary:
@@ -2359,7 +2340,6 @@ const REGISTER_SECTION_DEFS: readonly {
     itemIds: [
       'decision-dashboard-kindlings-active-count',
       'decision-dashboard-task-filter-remember',
-      'decision-dashboard-hide-strip-restore',
       'decision-dashboard-pedigree-calendar-doors',
     ],
   },
