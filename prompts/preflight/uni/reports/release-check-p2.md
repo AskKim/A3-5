@@ -3,10 +3,10 @@
 # Release Check, half 2 | 2026-12-25T03:48:00Z | nora | 0.1.0-alpha.4@2826c9cc1
 
 ## Verdict
-FLAG (flagged=3 unresolved=3) — the gates, build, chunk graph, hidden-omission check, subpath build and machine version check are green at `2826c9cc1`; CI run `51737720178` on `main` `ff9003e37` closes coverage and browser reflow for that commit, the alpha.4 sweep on `main` `10e732051` closes gap 1, and Kim's three human rows remain open.
+FLAG (flagged=4 unresolved=4) — the gates, build, chunk graph, hidden-omission check, subpath build and machine version check are green at `2826c9cc1`; CI run `51737720178` on `main` `ff9003e37` closes coverage and browser reflow for that commit; gap 1 remains open because main moved after the sweep stamp, and Kim's three human rows remain open.
 
 ## Inventory
-- Sweep freshness: the alpha.4 sweep reports 17/17 completed with `missing: []`, and `docs/preflight-state.json` now names `active_branch: main` (gap 1 closed at `10e732051`, 2026-12-25; `preflight-state.mjs --require-sweep --branch main --version 0.1.0-alpha.4` exited 0 on that branch before landing). Earlier read-back on `e3200ed44` had exited 1 with `branch_mismatch` and `phase_a_scope_delta`.
+- Sweep freshness: the alpha.4 sweep reports 17/17 completed with `missing: []`, and `docs/preflight-state.json` names `active_branch: main` with 17 completed entries at `10e732051` (2026-12-25; `preflight-state.mjs --require-sweep --branch main --version 0.1.0-alpha.4` exited 0 on that branch before landing and landed as merge `25b8602df`). Read-back on `origin/main` `25b8602df` exits 1 with `phase_a_scope_delta`: 29 Phase-A scope files changed after `10e732051` while the train waited, so gap 1 remains open (see `docs/agent/state/ALPHA4-SWEEP-MAIN-2026-12-25.md`).
 - Full gate: `verify:gates` PASS, 53 of 53. `verify:coverage` NOT RUN on this machine — it did not finish inside the 5-minute command limit on this machine. `verify:test-baseline` NOT RUN on this machine — the full `npm run verify` chain did not reach it after coverage stopped. CI run `51737720178` on `main` `ff9003e37` (2026-12-25, workflow `CI`, conclusion `success`, started 06:13Z, finished 06:21Z) passed all four jobs: `Classify changed paths`, `schema-guard / check-migration`, `Build & Size Checks`, and `Test, Typecheck & Build` (which runs `verify:coverage` and `verify:test-baseline`). This CI result covers commit `ff9003e37` only; later commits are not covered by that run.
 - Browser reflow: `verify:reflow-browser` BLOCKED on this machine — Chromium is installed, but the system library `libnspr4` is missing and `scripts/setup-browser-libs.sh` failed on apt signing keys. CI run `51737720178` on `main` `ff9003e37` (2026-12-25, workflow `CI`, job `Test, Typecheck & Build`) PASS — it installs the headless browser and verifies every screen at 400% and 200% zoom. This CI result covers commit `ff9003e37` only; later commits are not covered by that run.
 - Build and build stamp: `npm run build` PASS at `2826c9cc` — 186 dist files, 8,201,798 B, precache 123 entries / 4639.80 KiB.
@@ -20,6 +20,7 @@ FLAG (flagged=3 unresolved=3) — the gates, build, chunk graph, hidden-omission
 ## Unresolved
 | Finding | Why | Owner action |
 | --- | --- | --- |
+| Gap 1: alpha.4 sweep freshness on current `main` | Sweep was clean at `10e732051` before landing, but read-back on `origin/main` `25b8602df` exits 1 with `phase_a_scope_delta` after 29 Phase-A scope files changed while the train waited | Next sweep run: start at `a11y-check` on newest main, rerun 17/17, stamp and land only when `preflight-state --require-sweep --branch main` exits 0 on main after merge |
 | `release-post-merge-smoke` is open (`src/domain/humanAttentionRegister.ts:111`) | Human-only row: needs a person on a fresh incognito window of the live URL | Kim: load the live URL fresh, confirm the version string and zero console errors, then close the row in the register |
 | `release-offline-reload` is open (`src/domain/humanAttentionRegister.ts:127`) | Human-only row: needs a device in airplane mode | Kim: load online, switch to airplane mode, reload and confirm it opens from cache, then close the row |
 | `account-verification-strings` (absorbs `account-search-console` and `account-bing`) is open and hard (`src/domain/humanAttentionRegister.ts:695-712`, note line 704) | Owner-only secrets and search-console work; cannot be done in this chat | Kim: add `GOOGLE_SITE_VERIFICATION`, `BING_SITE_VERIFICATION`, `INDEXNOW_KEY` under repository Actions secrets, verify both properties and submit the sitemap, then close the row |
@@ -27,4 +28,4 @@ FLAG (flagged=3 unresolved=3) — the gates, build, chunk graph, hidden-omission
 ## Files Changed
 - `prompts/preflight/uni/reports/release-check-p2.md`
 
-SEVERITY: crit=0 high=0 med=0 low=3 info=0
+SEVERITY: crit=0 high=1 med=0 low=3 info=0
