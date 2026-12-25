@@ -1494,17 +1494,10 @@ export function AnimalEditorModal({
                 unit={weightUnit}
                 onValueChange={setWeightInput}
                 onUnitChange={setWeightUnit}
-                placeholder={weightUnit === 'lbs_oz' ? 'e.g. 10.5 or 10#5' : weightMeta.placeholder}
+                placeholder={weightMeta.placeholder}
                 ariaInvalid={Boolean(weightError)}
-                ariaDescribedBy={
-                  weightError
-                    ? `${baseId}-weight-hint ${baseId}-weight-error`
-                    : `${baseId}-weight-hint`
-                }
+                ariaDescribedBy={weightError ? `${baseId}-weight-error` : undefined}
               />
-              <p id={`${baseId}-weight-hint`} className="mt-1 text-[11px] text-[var(--workspace-muted)]">
-                Enter weight like 10.5 or 10#5 (10 lb 5 oz).
-              </p>
               {weightError && (
                 <p
                   id={`${baseId}-weight-error`}

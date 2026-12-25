@@ -162,6 +162,28 @@ export function normalizeWeightUnit(raw: unknown, fallback: WeightUnit = 'lbs_oz
   return fallback;
 }
 
+/**
+ * A weight that looks like the old pounds.ounces dot notation (`10.15`, `10.05`, `4.08#`, `4-8#`):
+ * returns `[hashtag form it may have meant, isDashForm]`, or `null` for a plain decimal, metric or hashtag
+ * value. A dot is always a decimal point now, so importers read these as decimal pounds and flag
+ * them for the keeper instead of silently reinterpreting them as ounces. Lives here, beside the
+ * unit list, so every import door shares one copy.
+ */
+export function ambiguousDotWeight(
+  text: string,
+  rawUnit?: string
+): [string, boolean] | null {
+  const unit = (rawUnit || '').toLowerCase();
+  if (!/lb|pound/.test(unit) && /kg|gram|^g$|oz|ounce/.test(unit)) return null;
+  const match = /^(\d+)([-.])(\d{1,2})\s*(#|lbs?|pounds?)?$/i.exec(text.trim());
+  if (!match) return null;
+  const dashForm = match[2] === '-';
+  const ounces = Number(match[3]);
+  return ounces < 16 && (dashForm ? match[4] === '#' : match[3].length > 1 && ounces > 0)
+    ? [`${match[1]}#${ounces}`, dashForm]
+    : null;
+}
+
 /** Kinds of per-animal care log entry. */
 export type CareLogType =
   | 'Weight Check'

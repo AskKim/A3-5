@@ -243,13 +243,13 @@ describe('models helpers — status and weight', () => {
     expect(parseWeightInputToGrams('7 oz', 'lbs')).toBe(198);
     expect(parseWeightInputToGrams('7#6', 'lbs')).toBe(3345);
     expect(parseWeightInputToGrams('10#15', 'lbs_oz_hash')).toBe(4961);
-    expect(parseWeightInputToGrams('10.5', 'lbs_oz_hash')).toBe(4678);
+    expect(parseWeightInputToGrams('10.5', 'lbs_oz_hash')).toBe(4763);
     expect(parseWeightInputToGrams('18.5', 'kg')).toBe(18500);
     expect(parseWeightInputToGrams('Infinity', 'grams')).toBe(0);
     expect(getWeightInputMeta('kg').placeholder).toBe('e.g. 1.2 or 1.2 kg');
     expect(getWeightInputMeta('lbs_oz_hash').shortUnit).toBe('pounds and ounces');
-    expect(getWeightInputMeta('lbs_oz').placeholder).toBe('e.g. 10.5 or 10#5 (10 lb 5 oz)');
-    expect(getWeightInputMeta('lbs_oz_hash').placeholder).toBe('e.g. 10#5 or 10.5 (10 lb 5 oz)');
+    expect(getWeightInputMeta('lbs_oz').placeholder).toBe('e.g. 10#5 or 10.5 lb');
+    expect(getWeightInputMeta('lbs_oz_hash').placeholder).toBe('e.g. 10#5 or 10.5 lb');
     for (const unit of ['lbs_oz', 'lbs_oz_hash', 'lbs', 'kg', 'grams'] as const) {
       expect(getWeightInputMeta(unit).placeholder).not.toContain('/');
       expect(getWeightInputMeta(unit).shortUnit).not.toContain('/');
@@ -272,16 +272,18 @@ describe('models helpers — status and weight', () => {
       parseWeightInputToGrams('4#8', 'lbs_oz')
     );
     expect(parseWeightInputToGrams('4 lb 8 oz', 'lbs_oz')).toBe(
-      parseWeightInputToGrams('4.8', 'lbs_oz')
+      parseWeightInputToGrams('4#8', 'lbs_oz')
     );
+    // A dot is decimal: 4.8 lb is not 4 lb 8 oz.
+    expect(parseWeightInputToGrams('4.8', 'lbs_oz')).not.toBe(2041);
   });
 
-  it('WEIGHT-UNITS-ENTRY-1: reads dot input as pounds.ounces in pound-ounce units', () => {
+  it('reads dot input as decimal pounds in pound-ounce units', () => {
     for (const unit of ['lbs_oz', 'lbs_oz_hash'] as const) {
-      expect(parseWeightInputToGrams('10.5', unit)).toBe(4678);
-      expect(parseWeightInputToGrams('10.05', unit)).toBe(4678);
-      expect(parseWeightInputToGrams('10.15', unit)).toBe(4961);
-      expect(parseWeightInputToGrams('10.2', unit)).toBe(4593);
+      expect(parseWeightInputToGrams('10.5', unit)).toBe(4763);
+      expect(parseWeightInputToGrams('10.05', unit)).toBe(4559);
+      expect(parseWeightInputToGrams('10.15', unit)).toBe(4604);
+      expect(parseWeightInputToGrams('10.2', unit)).toBe(4627);
     }
   });
 
@@ -308,16 +310,15 @@ describe('models helpers — status and weight', () => {
   });
 
   it('WEIGHT-UNITS-ENTRY-1: refuses ounces 16 or more with a plain message', () => {
-    expect(parseWeightInputToGrams('10.16', 'lbs_oz')).toBe(0);
-    expect(parseWeightInputToGrams('10.20', 'lbs_oz_hash')).toBe(0);
+    expect(parseWeightInputToGrams('10.16', 'lbs_oz')).toBe(4608);
+    expect(parseWeightInputToGrams('10.20', 'lbs_oz_hash')).toBe(4627);
     expect(parseWeightInputToGrams('10#16', 'lbs')).toBe(0);
     expect(parseWeightInputToGrams('4 lb 16 oz', 'lbs_oz')).toBe(0);
     expect(getWeightInputError('4 lb 16 oz', 'lbs_oz')).toBe(
       'Ounces must be 15 or less. Use 5 lb 0 oz.'
     );
     expect(getWeightInputError('4 lb 8 oz', 'lbs_oz')).toBeNull();
-    expect(getWeightInputError('10.20', 'lbs_oz_hash')).toMatch(/15 or less/i);
-    expect(getWeightInputError('10.20', 'lbs_oz_hash')).toContain('11.0');
+    expect(getWeightInputError('10.20', 'lbs_oz_hash')).toBeNull();
     expect(getWeightInputError('10#16', 'lbs')).toMatch(/15 or less/i);
     expect(getWeightInputError('10.15', 'lbs_oz')).toBeNull();
     expect(getWeightInputError('10.20', 'lbs')).toBeNull();

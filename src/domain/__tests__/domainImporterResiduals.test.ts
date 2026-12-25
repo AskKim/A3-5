@@ -601,10 +601,10 @@ describe('pedigree OCR parser — slots, weights and lines', () => {
     expect(slots.every((slot) => slot.breed === 'New Zealand')).toBe(true);
   });
 
-  it('parses pounds and ounces, dot notation and a plain weight, and rejects junk', () => {
+  it('parses pounds and ounces and a plain weight, flags dot notation, and rejects junk', () => {
     expect(parseOcrWeightSegment('')).toEqual({ weightGrams: 0, weightText: '' });
     expect(parseOcrWeightSegment('4# 8oz').weightGrams).toBeGreaterThan(0);
-    expect(parseOcrWeightSegment('4-8#').weightGrams).toBeGreaterThan(0);
+    expect(parseOcrWeightSegment('4-8#').weightGrams).toBe(1814);
     expect(parseOcrWeightSegment('1800 g').weightGrams).toBeGreaterThan(0);
     expect(parseOcrWeightSegment('heavy').weightGrams).toBe(0);
   });
