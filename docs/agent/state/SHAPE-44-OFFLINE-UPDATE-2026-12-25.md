@@ -88,7 +88,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ### Code paths behind the observations (read only; nothing changed)
 
-- `src/storage/pwaUpdateManager.ts:671` — `initPwaUpdater`; on focus/visibility `:695` it returns when the app is effectively offline, before `checkForPwaUpdateNow` (`:578`). On boot with the switch on, `:703-706` stores `deferredRegisterSW` instead of registering a new worker and calls `watchOfflineHelperDownload` (`:733-743`), which reads the offline helper marker and sets `offlineHelperDownloaded`.
+- `src/storage/pwaUpdateManager.ts:671` — `initPwaUpdater`; on focus/visibility `:692` it returns when the app is effectively offline; the update call is at `:693` (`checkForPwaUpdateNow`, defined at `:578`). On boot with the switch on, `:703-708` stores `deferredRegisterSW` instead of registering a new worker and calls `watchOfflineHelperDownload` at `:707` (`:733-743`), which reads the offline helper marker and sets `offlineHelperDownloaded`.
 - `src/sw.ts:320-328` — the `install` listener checks `isManualOffline()`; while the switch is on it writes the helper marker (`cacheOfflineHelperMarker`, `:282-325`) and throws `Manual Offline Mode: precache install deferred` (`:326`) before fetching precache files. A normal install clears the marker (`clearOfflineHelperDownloaded`, `:294-328`). The old worker keeps serving build A.
 - `src/storage/storageProtection.ts:585` — `pedigree_manual_offline_v1`; `setManualOfflineMode` at `:822` writes the key and notifies the worker. The app banner uses `Manual Offline — network held, work saved here.`.
 - `src/App.tsx:997` — the status sentence `A newer offline helper was downloaded.`; `src/App.tsx:809` — the header wordmark changed in build B only.
@@ -100,6 +100,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - Build B is a scratch marker build, not a release. Its visible changes are the header wordmark, Getting Started heading and Home document title; the Home `h1` (`My Workspace — All Species`) is unchanged.
 - The switch-on case had two separate observations in one profile: 90.3 s with no reload, then one manual reload plus 21.1 s. The switch-off case used a separate fresh profile. Toggling the same tab from on to off after a deferred build was not run; that is the next job line above.
 - The `App Update Ready Offline` card was not sampled in the final switch-off run because the update finished in 1.75 s; the self-reload, entry change and header/title change were observed. The card was seen in an earlier pass of the walk.
+- The build and timing numbers on this page come from a local build and local browser walk; no committed evidence folder backs them.
 - No screenshots or JSON logs are committed for this look job; scratch files lived under `/tmp/shape44/` and were removed after landing.
 
 ### Checks and landing
