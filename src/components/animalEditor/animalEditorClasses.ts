@@ -42,6 +42,17 @@ const CLASSES = {
   x: 'text-xs text-[var(--workspace-muted)]',
   z: 'flex flex-wrap items-center gap-2',
   A: 'border-t border-[var(--workspace-border)] pt-4 space-y-3',
+  B: 'w-5 h-5 text-[var(--workspace-danger)] mt-0.5 shrink-0',
+  C: 'flex items-start gap-2.5',
+  D: 'text-[var(--workspace-muted)] leading-relaxed',
+  E: 'grid grid-cols-1 sm:grid-cols-3 gap-4',
+  F: 'px-0.5 text-[var(--workspace-muted)]',
+  G: 'w-3.5 h-3.5 shrink-0 mt-0.5',
+  H: 'flex-1 min-w-0 space-y-2',
+  I: 'text-[var(--workspace-ink)]',
+  J: 'px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)] disabled:opacity-55',
+  K: 'rounded-lg border border-[var(--workspace-border)] px-3 text-sm hover:bg-[var(--workspace-subtle)] whitespace-nowrap',
+  L: 'min-w-[40px] rounded-lg hover:bg-[var(--workspace-subtle)] flex items-center justify-center',
 };
 
 CLASSES.c = `${CLASSES.b} font-mono`;
@@ -69,3 +80,14 @@ export const INK_BODY_CLASS = CLASSES.w;
 export const MUTED_TEXT_XS_CLASS = CLASSES.x;
 export const ROW_CLASS = CLASSES.z;
 export const SECTION_DIVIDER_CLASS = CLASSES.A;
+export const DANGER_ICON_CLASS = CLASSES.B;
+export const ALERT_HEADER_ROW_CLASS = CLASSES.C;
+export const MUTED_BODY_CLASS = CLASSES.D;
+export const BASIC_GRID_CLASS = CLASSES.E;
+export const DATE_SEPARATOR_CLASS = CLASSES.F;
+export const SMALL_ICON_CLASS = CLASSES.G;
+export const STACK_FLEX_CLASS = CLASSES.H;
+export const TEXT_INK_CLASS = CLASSES.I;
+export const SECONDARY_BUTTON_REST = CLASSES.J;
+export const SECONDARY_ACTION_REST = CLASSES.K;
+export const ICON_ACTION_REST = CLASSES.L;

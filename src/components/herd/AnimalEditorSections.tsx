@@ -39,7 +39,7 @@ import { ParentPicker } from '../SearchableParentPicker';
 import { SampleParentWarning } from '../SampleParentWarning';
 import { ModuleOwned } from '../ModuleOwned';
 import { RecordField } from '../RecordField';
-import { CARD_BODY_CLASS, CHECKBOX_CLASS, FIELD_ERROR_CLASS, FIELD_HINT_BLOCK_CLASS, FIELD_INPUT_CLASS, FIELD_INPUT_MONO_CLASS, FIELD_LABEL_CLASS, INK_XS_SEMIBOLD_CLASS, MUTED_TEXT_XS_MEDIUM_CLASS, ROW_BETWEEN_CLASS, SECTION_DIVIDER_CLASS, WARNING_BOX_CLASS } from '../animalEditor/animalEditorClasses';
+import { BASIC_GRID_CLASS, CARD_BODY_CLASS, CHECKBOX_CLASS, FIELD_ERROR_CLASS, FIELD_HINT_BLOCK_CLASS, FIELD_INPUT_CLASS, FIELD_INPUT_MONO_CLASS, FIELD_LABEL_CLASS, INK_XS_SEMIBOLD_CLASS, MUTED_TEXT_XS_MEDIUM_CLASS, ROW_BETWEEN_CLASS, SECTION_DIVIDER_CLASS, TEXT_INK_CLASS, WARNING_BOX_CLASS } from '../animalEditor/animalEditorClasses';
 
 type IdLabels = ReturnType<typeof getSpeciesIdentifierLabels>;
 type OwnershipType = ReturnType<typeof normalizeOwnershipType>;
@@ -122,7 +122,7 @@ export function AnimalEditorIdentityFields({
   onTattooChange?: () => void;
 }) {
   return (
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className={BASIC_GRID_CLASS}>
             <RecordField
               className="sm:col-span-2"
               htmlFor={`${baseId}-name`}
@@ -585,7 +585,7 @@ export function AnimalEditorVisibilityToggles({
                 className={EDITOR_CHECK_SAGE_CLASS}
               />
               <span>
-                <strong className="text-[var(--workspace-ink)]">
+                <strong className={TEXT_INK_CLASS}>
                   Archived (storage box for records)
                 </strong>
                 <span className={EDITOR_MUTED_HINT_CLASS}>
@@ -661,7 +661,7 @@ export function AnimalEditorShowcasePanel({
                     className={EDITOR_CHECK_SAGE_CLASS}
                   />
                   <span>
-                    <strong className="text-[var(--workspace-ink)]">
+                    <strong className={TEXT_INK_CLASS}>
                       Mark Available For Sale (Include in Breeder Showcase Catalog)
                     </strong>
                     <span className={EDITOR_MUTED_HINT_CLASS}>
@@ -768,7 +768,7 @@ export function AnimalEditorCullPanel({
                 className={EDITOR_CHECK_ACCENT_CLASS}
               />
               <span>
-                <strong className="text-[var(--workspace-ink)]">
+                <strong className={TEXT_INK_CLASS}>
                   Cull flag — remove from breeding
                 </strong>
                 <span className={EDITOR_MUTED_HINT_CLASS}>
@@ -802,7 +802,7 @@ export function AnimalEditorCullPanel({
                       className="mt-0.5 accent-[var(--workspace-terracotta)]"
                     />
                     <span>
-                      <span className="text-[var(--workspace-ink)]">{label}</span>
+                      <span className={TEXT_INK_CLASS}>{label}</span>
                       <span className={EDITOR_MUTED_HINT_CLASS}>
                         {kind === 'Soft'
                           ? 'Waits in the Cull list until it is sold. Nothing is archived yet.'

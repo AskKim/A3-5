@@ -15,7 +15,7 @@
 import React from 'react';
 import { EMPTY_ANIMAL_USAGE, countAnimalUsage, type AnimalUsage } from '../../domain/animalUsage';
 import type { WorkspaceSnapshot } from '../../domain/models';
-import { INK_XS_SEMIBOLD_CLASS, MUTED_TEXT_11_CLASS, ROW_CLASS } from './animalEditorClasses';
+import { INK_XS_SEMIBOLD_CLASS, MUTED_TEXT_11_CLASS, ROW_CLASS, STACK_FLEX_CLASS } from './animalEditorClasses';
 
 interface DeleteAnimalDialogProps {
   animalName: string;
@@ -62,7 +62,7 @@ export const DeleteAnimalDialog: React.FC<DeleteAnimalDialogProps> = ({
 
   if (confirming) {
     return (
-      <div className="flex-1 min-w-0 space-y-2">
+      <div className={STACK_FLEX_CLASS}>
         <p role="alert" className="text-xs text-[var(--workspace-danger)] font-medium leading-relaxed">
           Delete {animalName}? Take your own backup now if you want the whole record back, from
           Hub → System Backup. Delete clears {animalName}'s details: its photos, care logs and wool
@@ -96,7 +96,7 @@ export const DeleteAnimalDialog: React.FC<DeleteAnimalDialogProps> = ({
   }
 
   return (
-    <div className="flex-1 min-w-0 space-y-2">
+    <div className={STACK_FLEX_CLASS}>
       <p className={INK_XS_SEMIBOLD_CLASS}>Delete {animalName}?</p>
       <p className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
         {animalName} is used in these records:

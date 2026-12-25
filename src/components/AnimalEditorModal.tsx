@@ -20,15 +20,16 @@ import {
 } from './animalEditor/useAnimalEditorModalState';
 import { useAnimalEditorRules } from './animalEditor/useAnimalEditorRules';
 import {
-  FIELD_LABEL_CLASS,
-  FIELD_INPUT_CLASS,
-  FIELD_INPUT_MONO_CLASS,
-  FIELD_ERROR_CLASS,
+  DETAILS_BODY_CLASS,
   DETAILS_CLASS,
   DETAILS_SUMMARY_CLASS,
-  DETAILS_BODY_CLASS,
-  NOTES_INPUT_CLASS,
+  FIELD_ERROR_CLASS,
+  FIELD_INPUT_CLASS,
+  FIELD_INPUT_MONO_CLASS,
+  FIELD_LABEL_CLASS,
+  ICON_ACTION_REST,
   MUTED_TEXT_XS_CLASS,
+  NOTES_INPUT_CLASS,
 } from './animalEditor/animalEditorClasses';
 import { EarNumberCollisionDialog } from './animalEditor/EarNumberCollisionDialog';
 import { AnimalEditorOffloadPrompt } from './animalEditor/AnimalEditorOffloadPrompt';
@@ -582,7 +583,7 @@ export function AnimalEditorModal({
             type="button"
             onClick={requestClose}
             aria-label="Close modal"
-            className="min-h-[40px] min-w-[40px] rounded-lg hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
+            className={`min-h-[40px] ${ICON_ACTION_REST}`}
           >
             <X className="w-5 h-5" />
           </button>
@@ -706,7 +707,7 @@ export function AnimalEditorModal({
 
           {/* The basics come first; paperwork a keeper may never need is folded away and labeled
               optional, so nothing is required that was not required before. */}
-          <AnimalEditorOptionalDetailsFields form={form} state={state} />
+          <AnimalEditorOptionalDetailsFields f={form} s={state} />
 
           <AnimalEditorSpeciesFields
             speciesProfile={speciesProfile}
@@ -727,22 +728,22 @@ export function AnimalEditorModal({
             setPendingCapacityWarning={setPendingCapacityWarning}
           />
 
-          <AnimalEditorBasicsFields form={form} state={state} />
+          <AnimalEditorBasicsFields f={form} s={state} />
 
           <AnimalEditorParentsFields
-            form={form}
-            rules={rules}
-            state={state}
-            initialAnimal={initialAnimal}
-            speciesProfile={speciesProfile}
+            f={form}
+            r={rules}
+            s={state}
+            i={initialAnimal}
+            p={speciesProfile}
           />
 
           <AnimalEditorDetailsFields
-            form={form}
-            rules={rules}
-            state={state}
-            speciesProfile={speciesProfile}
-            notesLabel="Rabbit Note"
+            f={form}
+            r={rules}
+            s={state}
+            p={speciesProfile}
+            n="Rabbit Note"
           />
 
           <AnimalEditorPhotoSection

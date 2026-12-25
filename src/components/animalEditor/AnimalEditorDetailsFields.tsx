@@ -39,7 +39,7 @@ type Form = ReturnType<typeof useAnimalEditorForm>;
 type Rules = ReturnType<typeof useAnimalEditorRules>;
 type ModalState = ReturnType<typeof useAnimalEditorModalState>['state'];
 
-export function AnimalEditorOptionalDetailsFields({ form, state }: { form: Form; state: ModalState }) {
+export function AnimalEditorOptionalDetailsFields({ f: form, s: state }: { f: Form; s: ModalState }) {
 const {
     status, ownershipType, setOwnershipType,
     purchaseCostInput, setPurchaseCostInput, soldDateIso,
@@ -144,17 +144,17 @@ const {
 }
 
 export function AnimalEditorDetailsFields({
-  form,
-  rules,
-  state,
-  speciesProfile,
-  notesLabel,
+  f: form,
+  r: rules,
+  s: state,
+  p: speciesProfile,
+  n: notesLabel,
 }: {
-  form: Form;
-  rules: Rules;
-  state: ModalState;
-  speciesProfile: SpeciesProfile;
-  notesLabel: string;
+  f: Form;
+  r: Rules;
+  s: ModalState;
+  p: SpeciesProfile;
+  n: string;
 }) {
 const {
     sex, genotypeRaw, setGenotypeRaw,

@@ -14,6 +14,8 @@ import type { useAnimalEditorRules } from './useAnimalEditorRules';
 import type { useAnimalEditorModalState } from './useAnimalEditorModalState';
 import { splitIsoDateParts } from './useAnimalEditorModalState';
 import {
+  BASIC_GRID_CLASS,
+  DATE_SEPARATOR_CLASS,
   DETAILS_CLASS,
   FIELD_ERROR_CLASS,
   FIELD_LABEL_CLASS,
@@ -29,7 +31,7 @@ type Form = ReturnType<typeof useAnimalEditorForm>;
 type Rules = ReturnType<typeof useAnimalEditorRules>;
 type ModalState = ReturnType<typeof useAnimalEditorModalState>['state'];
 
-export function AnimalEditorBasicsFields({ form, state }: { form: Form; state: ModalState }) {
+export function AnimalEditorBasicsFields({ f: form, s: state }: { f: Form; s: ModalState }) {
 const {
     birthDateIso, setBirthDateIso, weightInput,
     setWeightInput, legsCount, setLegsCount
@@ -43,7 +45,7 @@ const {
     B: showsEnabled, S: legsFieldError, T: setLegsFieldError
   } = state;
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <div className={BASIC_GRID_CLASS}>
       <div>
         <div role="group" aria-labelledby={`${baseId}-birth-date-label`}>
           <label
@@ -67,7 +69,7 @@ const {
               onChange={(e) => handleBirthDatePartChange('month', e.target.value)}
               className="w-[2.5ch] min-h-6 min-w-6 bg-transparent text-center outline-none"
             />
-            <span aria-hidden="true" className="px-0.5 text-[var(--workspace-muted)]">
+            <span aria-hidden="true" className={DATE_SEPARATOR_CLASS}>
               /
             </span>
             <input
@@ -82,7 +84,7 @@ const {
               onChange={(e) => handleBirthDatePartChange('day', e.target.value)}
               className="w-[2.5ch] min-h-6 min-w-6 bg-transparent text-center outline-none"
             />
-            <span aria-hidden="true" className="px-0.5 text-[var(--workspace-muted)]">
+            <span aria-hidden="true" className={DATE_SEPARATOR_CLASS}>
               /
             </span>
             <input
@@ -184,17 +186,17 @@ const {
 }
 
 export function AnimalEditorParentsFields({
-  form,
-  rules,
-  state,
-  initialAnimal,
-  speciesProfile,
+  f: form,
+  r: rules,
+  s: state,
+  i: initialAnimal,
+  p: speciesProfile,
 }: {
-  form: Form;
-  rules: Rules;
-  state: ModalState;
-  initialAnimal: Animal | null;
-  speciesProfile: SpeciesProfile;
+  f: Form;
+  r: Rules;
+  s: ModalState;
+  i: Animal | null;
+  p: SpeciesProfile;
 }) {
 const {
     includeArchivedParents, setIncludeArchivedParents, sireId,

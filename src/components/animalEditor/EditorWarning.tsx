@@ -10,7 +10,7 @@
 
 import React, { type RefObject } from 'react';
 import type { LucideIcon } from 'lucide-react';
-import { INK_BODY_CLASS, INK_SEMIBOLD_CLASS, ROW_END_CLASS } from './animalEditorClasses';
+import { ALERT_HEADER_ROW_CLASS, INK_BODY_CLASS, INK_SEMIBOLD_CLASS, ROW_END_CLASS, SECONDARY_BUTTON_REST } from './animalEditorClasses';
 
 export interface EditorWarningAction {
   label: string;
@@ -46,7 +46,7 @@ export function EditorWarning({
       style={style}
       className={`${className} p-4 rounded-xl bg-[var(--workspace-terracotta-tint)] border ${danger ? 'border-[var(--workspace-danger)]' : 'border-[var(--workspace-terracotta)]'} space-y-3 text-xs`}
     >
-      <div className="flex items-start gap-2.5">
+      <div className={ALERT_HEADER_ROW_CLASS}>
         <Icon
           className={`w-5 h-5 mt-0.5 shrink-0 ${danger ? 'text-[var(--workspace-danger)]' : 'text-[var(--workspace-terracotta)]'}`}
           aria-hidden="true"
@@ -67,7 +67,7 @@ export function EditorWarning({
             className={
               action.primary
                 ? 'min-h-[36px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] text-xs font-semibold hover:opacity-95 disabled:opacity-55'
-                : 'min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)] disabled:opacity-55'
+                : `min-h-[36px] ${SECONDARY_BUTTON_REST}`
             }
           >
             {action.label}

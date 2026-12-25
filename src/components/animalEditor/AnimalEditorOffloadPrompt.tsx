@@ -11,7 +11,7 @@
  */
 
 import React from 'react';
-import { CHECKBOX_CLASS, FIELD_HINT_BLOCK_CLASS, WARNING_BOX_CLASS } from './animalEditorClasses';
+import { CHECKBOX_CLASS, FIELD_HINT_BLOCK_CLASS, MUTED_BODY_CLASS, TEXT_INK_CLASS, WARNING_BOX_CLASS } from './animalEditorClasses';
 
 interface AnimalEditorOffloadPromptProps {
   prompt: { animalId: string; animalName: string; status: string };
@@ -39,7 +39,7 @@ export const AnimalEditorOffloadPrompt: React.FC<AnimalEditorOffloadPromptProps>
               <div className="font-semibold text-sm text-[var(--workspace-ink)]">
                 Offload full photos and care logs?
               </div>
-              <p className="text-[var(--workspace-muted)] leading-relaxed">
+              <p className={MUTED_BODY_CLASS}>
                 <strong>{prompt.animalName}</strong> was saved as{' '}
                 <strong>{prompt.status}</strong>. You can keep its record in the local
                 Archived tab, or offload its full-resolution photos and care logs. Offloaded
@@ -56,7 +56,7 @@ export const AnimalEditorOffloadPrompt: React.FC<AnimalEditorOffloadPromptProps>
                 className={CHECKBOX_CLASS}
               />
               <span>
-                <strong className="text-[var(--workspace-ink)]">
+                <strong className={TEXT_INK_CLASS}>
                   Always auto-offload Sold/Deceased records
                 </strong>
                 <span className={FIELD_HINT_BLOCK_CLASS}>

@@ -35,7 +35,7 @@ import {
 } from '../../domain/models';
 import { CarrierTraitCombobox } from '../CarrierTraitCombobox';
 import { ColorGeneticsNotice } from '../ColorGeneticsNotice';
-import { CARD_BODY_CLASS, CHECKBOX_CLASS, FIELD_HINT_BLOCK_CLASS, FIELD_INPUT_CLASS, FIELD_LABEL_CLASS, INK_SEMIBOLD_CLASS, MONO_INPUT_SMALL_CLASS, MUTED_TEXT_11_CLASS, MUTED_TEXT_XS_MEDIUM_CLASS, ROW_BETWEEN_CLASS, ROW_CLASS, SECTION_DIVIDER_CLASS } from './animalEditorClasses';
+import { CARD_BODY_CLASS, CHECKBOX_CLASS, FIELD_HINT_BLOCK_CLASS, FIELD_INPUT_CLASS, FIELD_LABEL_CLASS, INK_SEMIBOLD_CLASS, MONO_INPUT_SMALL_CLASS, MUTED_TEXT_11_CLASS, MUTED_TEXT_XS_MEDIUM_CLASS, ROW_BETWEEN_CLASS, ROW_CLASS, SECTION_DIVIDER_CLASS, TEXT_INK_CLASS } from './animalEditorClasses';
 
 export interface AnimalEditorGeneticsSectionProps {
   speciesProfile: SpeciesProfile;
@@ -171,7 +171,7 @@ export const AnimalEditorGeneticsSection: React.FC<AnimalEditorGeneticsSectionPr
             className={CHECKBOX_CLASS}
           />
           <span>
-            <strong className="text-[var(--workspace-ink)]">{opt.label}</strong>
+            <strong className={TEXT_INK_CLASS}>{opt.label}</strong>
             <span className={FIELD_HINT_BLOCK_CLASS}>
               {opt.explanation}
             </span>
