@@ -47,6 +47,7 @@
 import { AlertTriangle, RefreshCw, ShieldCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { isAppRouteEnabled, PEDIGREE_APP_CONFIG } from '../app/ModuleHider';
+import { padTwoDigits } from '../domain/models/helpers';
 import { isDesktopTauriShell } from '@engine/bridge/desktopBridgeAdapter';
 import {
   CLOCK_DRIFT_WARNING_THRESHOLD_MS,
@@ -143,10 +144,9 @@ function formatBuiltAt(value: unknown): string | null {
   if (typeof value !== 'string') return null;
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return null;
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(
+  return `${date.getFullYear()}-${padTwoDigits(date.getMonth() + 1)}-${padTwoDigits(date.getDate())} ${padTwoDigits(
     date.getHours()
-  )}:${pad(date.getMinutes())}`;
+  )}:${padTwoDigits(date.getMinutes())}`;
 }
 
 /**

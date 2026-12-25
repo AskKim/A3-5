@@ -34,7 +34,7 @@ import {
   todayDateIso,
 } from './models';
 
-import { collectPreBirthDateWarnings } from './models/helpers';
+import { collectPreBirthDateWarnings, padTwoDigits } from './models/helpers';
 import { sanitizeSpeciesMemo } from './speciesMemo';
 import {
   slugifySegment,
@@ -1074,8 +1074,7 @@ export type {
 } from './syncExportBuilders';
 
 export function formatTimestampedBackupSlug(date: Date = new Date(nowEpochMs())): string {
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}-${pad(date.getHours())}${pad(date.getMinutes())}${pad(date.getSeconds())}`;
+  return `${date.getFullYear()}-${padTwoDigits(date.getMonth() + 1)}-${padTwoDigits(date.getDate())}-${padTwoDigits(date.getHours())}${padTwoDigits(date.getMinutes())}${padTwoDigits(date.getSeconds())}`;
 }
 
 /**

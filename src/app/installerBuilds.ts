@@ -29,6 +29,7 @@
  * from this browser and never guesses that the internet connection is down.
  */
 
+import { padTwoDigits } from '../domain/models/helpers';
 import { isOfflineNow } from './ports/storageProtection';
 
 const INSTALLER_REPO_OWNER = 'AskKim';
@@ -233,10 +234,9 @@ export function formatUtc(iso: string | null): string | null {
   const ms = Date.parse(iso);
   if (Number.isNaN(ms)) return null;
   const date = new Date(ms);
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${date.getUTCFullYear()}-${pad(date.getUTCMonth() + 1)}-${pad(date.getUTCDate())} ${pad(
+  return `${date.getUTCFullYear()}-${padTwoDigits(date.getUTCMonth() + 1)}-${padTwoDigits(date.getUTCDate())} ${padTwoDigits(
     date.getUTCHours()
-  )}:${pad(date.getUTCMinutes())} UTC`;
+  )}:${padTwoDigits(date.getUTCMinutes())} UTC`;
 }
 
 /** Whole days from `nowMs` until an ISO date (rounded up), or null when unreadable. */

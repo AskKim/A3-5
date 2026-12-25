@@ -37,6 +37,11 @@ import { PREDEFINED_SPECIES_PRESETS } from './speciesPresets';
 
 export const ADAPTER_NOT_READY_MESSAGE = 'Workspace storage adapter is not ready.';
 
+/** One two-digit number field, zero-padded for dates and times. */
+export function padTwoDigits(n: number): string {
+  return String(n).padStart(2, '0');
+}
+
 /** Builds a quick-added parent animal created during breeding entry. */
 export function buildQuickParentAnimal(
   rawName: string,
