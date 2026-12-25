@@ -59,9 +59,16 @@ function sectionNames(): string[] {
       );
       continue;
     }
-    const h2 = /<h2\b[\s\S]*?<\/h2>/.exec(read(path.join(SETTINGS_DIR, file)));
+    const source = read(path.join(SETTINGS_DIR, file));
+    const h2 = /<h2\b[\s\S]*?<\/h2>/.exec(source);
     const span = h2 ? /<span>([^<]+)<\/span>/.exec(h2[0]) : null;
-    if (span?.[1]) names.push(decodeHtml(span[1]));
+    if (span?.[1]) {
+      names.push(decodeHtml(span[1]));
+      continue;
+    }
+    // Sections that render through the shared SettingsSectionFrame pass their heading as a title prop.
+    const frameTitle = /<SettingsSectionFrame[\s\S]*?\btitle="([^"]+)"/.exec(source);
+    if (frameTitle?.[1]) names.push(decodeHtml(frameTitle[1]));
   }
   return names;
 }

@@ -133,36 +133,35 @@ export function useSettingsViewDerived(input: {
     hasShortcuts: true,
     hasHealth: isAppRouteEnabled('healthReference') && Boolean(onOpenHealthReference),
   }).heading;
+  const jumpIcon = (Icon: typeof CalendarPlus) => (
+    <Icon className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+  );
   const sectionJumpItems = ([
-    {
-      id: 'identity',
-      label: 'Farm & Breeder Identity',
-      icon: <Sliders className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />,
-    },
+    { id: 'identity', label: 'Farm & Breeder Identity', icon: jumpIcon(Sliders) },
     {
       id: 'species_standards',
       label: 'Species & Pedigree Standards',
-      icon: <Sparkles className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />,
+      icon: jumpIcon(Sparkles),
     },
     {
       id: 'appearance',
       label: 'Appearance & Custom Color Studio',
-      icon: <Palette className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />,
+      icon: jumpIcon(Palette),
     },
     {
       id: 'calendar',
       label: 'Calendar Integration & Task Alarms',
-      icon: <CalendarPlus className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />,
+      icon: jumpIcon(CalendarPlus),
     },
     {
       id: 'storage_memory',
       label: 'Device Storage, Photos & Memory',
-      icon: <HardDrive className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />,
+      icon: jumpIcon(HardDrive),
     },
     {
       id: 'backup_install_shortcuts',
       label: backupSectionHeading,
-      icon: <FolderSync className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />,
+      icon: jumpIcon(FolderSync),
     },
   ] as Array<{ id: SettingsSectionId; label: string; icon: React.ReactNode }>).filter(
     (item) => item.id !== 'calendar' || calendarModuleEnabled
