@@ -202,7 +202,7 @@ export function inspectPreviousSessionUncleanExit(): DiagnosticLogEntry | null {
     if (!raw) return null;
     const prev = JSON.parse(raw) as Partial<SessionHeartbeat>;
     if (prev.active && prev.sessionId && prev.sessionId !== SESSION_ID) {
-      const gapMs = prev.lastAliveMs ? Date.now() - prev.lastAliveMs : 0;
+      const gapMs = prev.lastAliveMs ? Math.max(0, Date.now() - prev.lastAliveMs) : 0;
       const highHeap = (prev.lastHeapPercent ?? 0) >= 70;
       const lastAliveIso = prev.lastAliveMs
         ? new Date(prev.lastAliveMs).toISOString()
