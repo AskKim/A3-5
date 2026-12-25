@@ -209,17 +209,20 @@ describe('update apply recovery (Galaxy A16 Chrome, 2026-12-17)', () => {
     expect(document.activeElement).toBe(input);
     vi.stubGlobal('fetch', allowGateFetch());
 
-    const { postMessage } = setupWaitingUpdater({ auto: true });
+    vi.useFakeTimers();
+    try {
+      const { postMessage } = setupWaitingUpdater({ auto: true });
 
-    await new Promise((resolve) => setTimeout(resolve, 60));
-    expect(postMessage).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(300);
+      expect(postMessage).not.toHaveBeenCalled();
 
-    input.blur();
-    input.remove();
-    await vi.waitFor(
-      () => expect(postMessage).toHaveBeenCalledWith({ type: 'SKIP_WAITING' }),
-      { timeout: 1_500 }
-    );
+      input.blur();
+      input.remove();
+      await vi.advanceTimersByTimeAsync(300);
+      expect(postMessage).toHaveBeenCalledWith({ type: 'SKIP_WAITING' });
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('reloads on controllerchange with a fresh address instead of a plain reload', () => {

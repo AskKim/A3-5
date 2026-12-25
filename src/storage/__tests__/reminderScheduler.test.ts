@@ -219,6 +219,29 @@ describe('reminder delivery', () => {
     expect(showNotification).toHaveBeenCalledTimes(3);
   });
 
+  it('shows a due reminder once when two deliveries run at the same time', async () => {
+    stubNotification('granted');
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const showNotification = vi.fn(async () => {
+      await gate;
+    });
+    stubServiceWorker(showNotification);
+    setRemindersEnabled(true);
+
+    const first = deliverDueReminders([entry('once')], NOW);
+    const second = deliverDueReminders([entry('once')], NOW);
+    release();
+    const [a, b] = await Promise.all([first, second]);
+
+    expect(showNotification).toHaveBeenCalledTimes(1);
+    expect(a.delivered).toEqual(['once']);
+    expect(b.delivered).toEqual([]);
+    expect(loadReminderState().deliveredKeys).toEqual(['once']);
+  });
+
   it('keeps going when one notification fails', async () => {
     stubNotification('granted');
     const showNotification = vi

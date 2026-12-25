@@ -518,7 +518,7 @@ describe('AnimalPhotoGallery — hydration edges', () => {
     unmount();
     await act(async () => {
       answers.get('p1')!.resolve('blob:late-p1');
-      await new Promise((resolve) => setTimeout(resolve, 0));
+      await Promise.resolve();
     });
 
     expect(revoke).toHaveBeenCalledWith('blob:late-p1');
@@ -537,7 +537,7 @@ describe('AnimalPhotoGallery — hydration edges', () => {
     unmount();
     await act(async () => {
       answer.reject(new Error('late failure'));
-      await new Promise((resolve) => setTimeout(resolve, 0));
+      await Promise.resolve();
     });
 
     expect(screen.queryByRole('alert')).toBeNull();

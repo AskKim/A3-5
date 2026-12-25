@@ -144,6 +144,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
 
   const [showHerdSpeciesPicker, setShowHerdSpeciesPicker] = useState(false);
   const [showShortcutsHelp, setShowShortcutsHelp] = useState(false);
+  const [firstRunRecoveryOpen, setFirstRunRecoveryOpen] = useState(false);
   // Publishes the on-screen keyboard's covered height as `--kb-inset`; the sheet utilities in
   // `src/index.css` subtract it, because Safari ignores `interactive-widget=resizes-content`.
   useKeyboardInset();
@@ -654,9 +655,10 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
   const showGettingStarted = shouldShowFirstRunWizard(
     route,
     setupState.needsGettingStarted,
+    firstRunRecoveryOpen,
   );
   const showEmptyWorkspaceNotice =
-    setupState.needsGettingStarted && !showGettingStarted;
+    setupState.needsGettingStarted && !showGettingStarted && !firstRunRecoveryOpen;
   // Modules with no route of their own are gated at their opener: `undefined` here removes every
   // launcher at once (species hub, animal page, Settings, reminder banner) and keeps the lazy modal
   // unmounted, so a screen never has to re-ask whether the library is available.
@@ -937,10 +939,11 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                 snapshot={snapshot}
                 errorMessage={store.errorMessage}
                 deviceCapability={deviceCapability}
-                onComplete={async (choice) => {
-                  await store.completeGettingStarted(choice);
+                onComplete={(choice) => store.completeGettingStarted(choice)}
+                onOpenImport={() => {
+                  setFirstRunRecoveryOpen(true);
+                  openImportExportHub("imports");
                 }}
-                onOpenImport={() => openImportExportHub("imports")}
                 onApplyLowMemorySettings={(patch) => {
                   void store.updateSettings(patch, { silent: true });
                 }}

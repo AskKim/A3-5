@@ -124,7 +124,8 @@ describe('archiveAndImport worker message kinds', () => {
     dispatch(null);
     dispatch({});
     dispatch({ id: '' });
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await Promise.resolve();
+    await Promise.resolve();
     expect(posted).toHaveLength(0);
   });
 

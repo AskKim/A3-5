@@ -18,7 +18,7 @@
  */
 
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { makeAnimal, makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
 import type { AppDeepLinkTarget } from '../../domain/qrCode';
 import type { StorageAdapter } from '../../storage/storageAdapter';
@@ -240,7 +240,7 @@ describe('useStartupHydration — the deferred tidy-up after first paint', () =>
     const view = renderHook(() => useStartupHydration(deps as never));
     view.unmount();
 
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    await act(async () => {});
     expect(setters.setSyncConflicts).not.toHaveBeenCalled();
   });
 

@@ -11,7 +11,7 @@
  * adjustment, maintenance logging and delete).
  */
 
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { useMemo, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildFacilityBoardModel } from '../../domain/facilityBoard';
@@ -382,7 +382,7 @@ describe('FacilityPenBoard — maintenance scheduling', () => {
     });
     fireEvent.click(within(dialog).getByRole('button', { name: /Log Done/ }));
     await waitFor(() => expect(onSaveCageSpy).toHaveBeenCalledTimes(2));
-    await new Promise((resolve) => setTimeout(resolve, 25));
+    await act(async () => {});
 
     expect(onSaveTaskSpy).toHaveBeenCalledTimes(1);
     expect(screen.queryByText(/2 open tasks:/)).toBeNull();

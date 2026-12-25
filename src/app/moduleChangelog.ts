@@ -27,6 +27,12 @@
 
 import type { AppModuleId } from './moduleHiderIds';
 
+/** Caps text by whole characters so an emoji or accented pair is never cut in half. */
+function capTextByCodePoints(text: string, maxChars: number): string {
+  if (text.length <= maxChars) return text;
+  return Array.from(text).slice(0, maxChars).join('');
+}
+
 /** The words a release note uses for one module, plus the feature name a fixer writes back. */
 interface ModuleChangelogCopy {
   /** The feature as a breeder would read it, e.g. `OCR document scanning`. */
@@ -335,7 +341,7 @@ export function analyzeChangelog(
         advertised.push({
           moduleId: entry.id,
           lineNumber: index + 1,
-          line: line.trim().slice(0, 120),
+          line: capTextByCodePoints(line.trim(), 120),
         });
       }
     }
@@ -397,7 +403,7 @@ export function applyChangelogFixes(
   for (let index = 0; index < lines.length; index += 1) {
     if (remove.has(index)) {
       const line = lines[index].trim();
-      if (line !== '') removedBullets.push(line.slice(0, 120));
+      if (line !== '') removedBullets.push(capTextByCodePoints(line, 120));
       continue;
     }
     stripped.push(lines[index]);

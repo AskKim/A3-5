@@ -10,7 +10,7 @@
  */
 
 import 'fake-indexeddb/auto';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DiagnosticLogEntry } from '../../domain/supportBundle';
 import {
   captureMemorySample,
@@ -38,7 +38,7 @@ function entry(overrides: Partial<DiagnosticLogEntry> = {}): DiagnosticLogEntry 
   return {
     id: 'trace-1',
     timestampIso: '2026-11-28T10:00:00.000Z',
-    timestampMs: Date.now() - 1_000,
+    timestampMs: Date.parse('2026-11-28T10:00:00.000Z') - 1_000,
     sessionId: 'session-test',
     level: 'error',
     category: 'runtime',
@@ -49,6 +49,7 @@ function entry(overrides: Partial<DiagnosticLogEntry> = {}): DiagnosticLogEntry 
 }
 
 beforeEach(async () => {
+  vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-11-28T10:00:00.000Z'));
   window.localStorage.clear();
   window.sessionStorage.clear();
   resetAsyncErrorToastsForTests();
@@ -60,6 +61,7 @@ afterEach(async () => {
   await clearAllDiagnosticLogs();
   window.localStorage.clear();
   window.sessionStorage.clear();
+  vi.restoreAllMocks();
 });
 
 describe('diagnostic config', () => {
@@ -199,8 +201,8 @@ describe('logging, retention and summary', () => {
   });
 
   it('lists stored entries newest first and summarises them', async () => {
-    const older = entry({ id: 'older', timestampMs: Date.now() - 5_000, timestampIso: '2026-11-28T09:00:00.000Z' });
-    const newer = entry({ id: 'newer', timestampMs: Date.now() - 1_000, timestampIso: '2026-11-28T10:00:00.000Z', level: 'fatal' });
+    const older = entry({ id: 'older', timestampMs: Date.parse('2026-11-28T09:00:00.000Z'), timestampIso: '2026-11-28T09:00:00.000Z' });
+    const newer = entry({ id: 'newer', timestampMs: Date.parse('2026-11-28T10:00:00.000Z'), timestampIso: '2026-11-28T10:00:00.000Z', level: 'fatal' });
 
     expect(writeEmergencySessionTraceSync(older)).toBe(true);
     expect(writeEmergencySessionTraceSync(newer)).toBe(true);

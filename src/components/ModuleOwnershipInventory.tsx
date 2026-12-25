@@ -100,7 +100,9 @@ function readSectionLabel(el: Element, ownerId: string): string {
   const explicit = el.getAttribute('data-module-label')?.trim();
   if (explicit) return explicit;
   const heading = el.querySelector('h1, h2, h3, h4')?.textContent?.trim();
-  if (heading) return heading.length > 44 ? `${heading.slice(0, 43)}…` : heading;
+  if (heading) {
+    return heading.length > 44 ? `${Array.from(heading).slice(0, 43).join('')}…` : heading;
+  }
   return ownerId;
 }
 

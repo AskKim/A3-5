@@ -9,7 +9,7 @@
  * breeder would see; the modules are real, only the ports and handlers are spies.
  */
 
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AnimalEditorModal } from '../AnimalEditorModal';
 import {
@@ -454,7 +454,7 @@ describe('HealthReferencePanel residual arms', () => {
     healthMocks.state.connectError = abort;
     renderHealthPanel();
     fireEvent.click(screen.getByRole('button', { name: /Connect Vet PDF Folder/ }));
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await act(async () => {});
     expect(screen.queryByRole('alert')).toBeNull();
     healthMocks.state.connectError = null;
   });

@@ -60,9 +60,7 @@ afterEach(async () => {
   // file's teardown and fails with `ReferenceError: window is not defined` in CI (the suite still
   // reports every test passed, but vitest exits 1 on the unhandled error).
   for (let tick = 0; tick < 4; tick += 1) {
-    await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 0));
-    });
+    await act(async () => {});
   }
   await act(async () => {
     for (const view of mountedViews.splice(0)) view.unmount();
@@ -77,8 +75,10 @@ async function bootStore(snapshot: WorkspaceSnapshot = makeEmptySnapshot()) {
   await waitFor(() => expect(view.result.current.snapshot).not.toBeNull(), { timeout: 10_000 });
   // Let the deferred startup probes (health auto-repair included) run and settle before a test
   // deliberately damages the snapshot.
+  await waitFor(() => expect(view.result.current.storageStatus).not.toBeNull(), { timeout: 10_000 });
   await act(async () => {
-    await new Promise((resolve) => setTimeout(resolve, 10));
+    await Promise.resolve();
+    await Promise.resolve();
   });
   return { view, adapter };
 }

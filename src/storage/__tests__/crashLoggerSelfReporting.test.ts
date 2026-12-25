@@ -86,8 +86,7 @@ function fallbackLines(spy: { mock: { calls: unknown[][] } }): string[] {
 }
 
 async function settle(): Promise<void> {
-  await new Promise((resolve) => setTimeout(resolve, 0));
-  await new Promise((resolve) => setTimeout(resolve, 0));
+  for (let tick = 0; tick < 20; tick += 1) await Promise.resolve();
 }
 
 beforeEach(() => {
