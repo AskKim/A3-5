@@ -146,7 +146,7 @@ export function buildTasksScreenPrintHtml(input: TasksScreenPrintInput): TasksSc
   const printedLabel = formatReadableDate(printedOnIso);
   const countLabel = `${rows.length} task${rows.length === 1 ? '' : 's'}`;
   const pageBox = computePrintPageBox('portrait', TASKS_SCREEN_PRINT_MARGIN_MM);
-  const subject = `${speciesName} &mdash; Tasks${filterLabel ? ` (${escapeSafeHtml(filterLabel)})` : ''}`;
+  const subject = `${escapeSafeHtml(speciesName)} &mdash; Tasks${filterLabel ? ` (${escapeSafeHtml(filterLabel)})` : ''}`;
 
   const rowsHtml =
     rows.length > 0
@@ -154,7 +154,7 @@ export function buildTasksScreenPrintHtml(input: TasksScreenPrintInput): TasksSc
       : `<tr><td colspan="6" class="empty-note">No tasks to print.</td></tr>`;
 
   const html = renderHtmlDocument({
-    title: `${speciesName} Tasks - ${workspaceName}`,
+    title: escapeSafeHtml(`${speciesName} Tasks - ${workspaceName}`),
     styles: `@page{size: letter portrait;margin: ${TASKS_SCREEN_PRINT_MARGIN_MM}mm}
 :root,html,body{color-scheme:light only;background:#ffffff;color:#000000}
 body{margin:0;font-family:Helvetica,Arial,sans-serif}

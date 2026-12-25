@@ -9,7 +9,7 @@
  */
 
 import { Animal, GenotypeAllelePair } from '../models';
-import { getGeneticsSpecForSpecies } from './speciesSpecs';
+import { getGeneticsSpecForSpecies, type LocusDefinition } from './speciesSpecs';
 import { formatGenotypeArray, type InferredGenotypeNote, normalizePairWithSpec, parseGenotypeString } from './genotypeParsing';
 
 interface GenotypeInferenceResult {
@@ -26,6 +26,58 @@ export function getAnimalPairsForSpecies(animal: Animal, speciesName: string): G
   const parsedFromRaw = parseGenotypeString(animal.genotypeRaw, speciesName);
   if (parsedFromRaw.length > 0) return parsedFromRaw;
   return animal.genotype ?? [];
+}
+
+/** A recorded pair read through the spec, so `_a`/`Y O` shapes cannot mislead inference. */
+function locusPairOf(animal: Animal, species: string, locusDef: LocusDefinition): GenotypeAllelePair | undefined {
+  const pair = getAnimalPairsForSpecies(animal, species).find((x) => x.locus === locusDef.locus);
+  return pair ? { locus: pair.locus, ...normalizePairWithSpec(locusDef, pair.allele1, pair.allele2) } : undefined;
+}
+
+/**
+ * Fills exactly ONE unknown slot with a proven allele. One proof (a homozygous
+ * parent, a homozygous kit, a sire's X) proves one copy; filling both slots of
+ * a `__` pair fabricated homozygosity (`B_` evidence became `BB`).
+ */
+function fillOneSlot(current: GenotypeAllelePair, locusDef: LocusDefinition, allele: string): void {
+  const bothUnknown = current.allele1 === '_' && current.allele2 === '_';
+  const filled = normalizePairWithSpec(
+    locusDef,
+    current.allele1 === '_' ? allele : current.allele1,
+    bothUnknown ? '_' : current.allele2 === '_' ? allele : current.allele2
+  );
+  current.allele1 = filled.allele1;
+  current.allele2 = filled.allele2;
+}
+
+/** Could this parent pair have supplied `allele`? An unknown slot could be anything. */
+const canSupply = (pair: GenotypeAllelePair, allele: string): boolean =>
+  allele === '_' || [pair.allele1, pair.allele2].includes(allele) || pair.allele1 === '_' || pair.allele2 === '_';
+
+/**
+ * Full parentage-exclusion check for one autosomal locus: every known allele of
+ * the child must be suppliable, one by each parent (or, with one parent known,
+ * at least one known allele by that parent — the other may come from the
+ * unrecorded parent). Returns true when the recorded parentage is impossible.
+ */
+function isImpossibleChild(
+  child: GenotypeAllelePair,
+  parentA: GenotypeAllelePair | undefined,
+  parentB: GenotypeAllelePair | undefined
+): boolean {
+  const known = [child.allele1, child.allele2].filter((a) => a !== '_');
+  if (known.length === 0) return false;
+  if (parentA && parentB) {
+    const [a1, a2] = [child.allele1, child.allele2];
+    const possible =
+      (canSupply(parentA, a1) && canSupply(parentB, a2)) ||
+      (canSupply(parentA, a2) && canSupply(parentB, a1));
+    return !possible;
+  }
+  const only = parentA ?? parentB;
+  if (!only) return false;
+  if (child.allele1 === '_' || child.allele2 === '_') return false;
+  return !known.some((a) => canSupply(only, a));
 }
 
 /**
@@ -60,7 +112,7 @@ export function inferHiddenAlleles(
   const sire = subject.sireId ? herdById.get(subject.sireId) : undefined;
   const dam = subject.damId ? herdById.get(subject.damId) : undefined;
   const offspring = allSpeciesAnimals.filter(
-    (a) => a.sireId === subject.id || a.damId === subject.id
+    (a) => a.id !== subject.id && (a.sireId === subject.id || a.damId === subject.id)
   );
 
   const notes: InferredGenotypeNote[] = [];
@@ -79,8 +131,7 @@ export function inferHiddenAlleles(
       // X-linked inference:
       // 1) Male XY gets his single X allele from Dam; Female XX gets Sire's single X allele
       if (subject.sex === 'Male' && dam) {
-        const damPairs = getAnimalPairsForSpecies(dam, effectiveSpecies);
-        const damLocus = damPairs.find((x) => x.locus === locusDef.locus);
+        const damLocus = locusPairOf(dam, effectiveSpecies, locusDef);
         if (damLocus && damLocus.allele1 !== '_' && damLocus.allele1 === damLocus.allele2) {
           const dAllele = damLocus.allele1;
           if (current.allele1 === '_') {
@@ -99,20 +150,13 @@ export function inferHiddenAlleles(
           }
         }
       } else if (subject.sex === 'Female' && sire) {
-        const sirePairs = getAnimalPairsForSpecies(sire, effectiveSpecies);
-        const sireLocus = sirePairs.find((x) => x.locus === locusDef.locus);
+        const sireLocus = locusPairOf(sire, effectiveSpecies, locusDef);
         if (sireLocus && sireLocus.allele1 !== '_') {
           const sAllele = sireLocus.allele1;
           const hasAllele = current.allele1 === sAllele || current.allele2 === sAllele;
           if ((current.allele1 === '_' || current.allele2 === '_') && !hasAllele) {
             const before = `${current.allele1}${current.allele2}`;
-            const filled = normalizePairWithSpec(
-              locusDef,
-              current.allele1 === '_' ? sAllele : current.allele1,
-              current.allele2 === '_' ? sAllele : current.allele2
-            );
-            current.allele1 = filled.allele1;
-            current.allele2 = filled.allele2;
+            fillOneSlot(current, locusDef, sAllele);
             notes.push({
               locus: locusDef.locus,
               before,
@@ -131,21 +175,13 @@ export function inferHiddenAlleles(
       if (subject.sex === 'Female') {
         for (const kit of offspring) {
           if (kit.sex !== 'Male') continue;
-          const kLocus = getAnimalPairsForSpecies(kit, effectiveSpecies).find(
-            (x) => x.locus === locusDef.locus
-          );
+          const kLocus = locusPairOf(kit, effectiveSpecies, locusDef);
           if (!kLocus || kLocus.allele1 === '_') continue;
           const sonAllele = kLocus.allele1;
           const hasAllele = current.allele1 === sonAllele || current.allele2 === sonAllele;
           if ((current.allele1 === '_' || current.allele2 === '_') && !hasAllele) {
             const before = `${current.allele1}${current.allele2}`;
-            const filled = normalizePairWithSpec(
-              locusDef,
-              current.allele1 === '_' ? sonAllele : current.allele1,
-              current.allele2 === '_' ? sonAllele : current.allele2
-            );
-            current.allele1 = filled.allele1;
-            current.allele2 = filled.allele2;
+            fillOneSlot(current, locusDef, sonAllele);
             notes.push({
               locus: locusDef.locus,
               before,
@@ -162,12 +198,8 @@ export function inferHiddenAlleles(
       continue;
     }
 
-    const sireLocus = sire
-      ? getAnimalPairsForSpecies(sire, effectiveSpecies).find((x) => x.locus === locusDef.locus)
-      : undefined;
-    const damLocus = dam
-      ? getAnimalPairsForSpecies(dam, effectiveSpecies).find((x) => x.locus === locusDef.locus)
-      : undefined;
+    const sireLocus = sire ? locusPairOf(sire, effectiveSpecies, locusDef) : undefined;
+    const damLocus = dam ? locusPairOf(dam, effectiveSpecies, locusDef) : undefined;
 
     // 1A. Dual homozygous parent guarantee (e.g., AA × AA on subject A_ -> AA)
     if (
@@ -214,13 +246,7 @@ export function inferHiddenAlleles(
 
       if ((current.allele1 === '_' || current.allele2 === '_') && !hasAlleleAlready) {
         const before = `${current.allele1}${current.allele2}`;
-        const filled = normalizePairWithSpec(
-          locusDef,
-          current.allele1 === '_' ? passedAllele : current.allele1,
-          current.allele2 === '_' ? passedAllele : current.allele2
-        );
-        current.allele1 = filled.allele1;
-        current.allele2 = filled.allele2;
+        fillOneSlot(current, locusDef, passedAllele);
         notes.push({
           locus: locusDef.locus,
           before,
@@ -242,9 +268,7 @@ export function inferHiddenAlleles(
     // proves BOTH parents carry at least one copy of `k`.
     const topDominant = locusDef.alleles[0];
     for (const kit of offspring) {
-      const kLocus = getAnimalPairsForSpecies(kit, effectiveSpecies).find(
-        (x) => x.locus === locusDef.locus
-      );
+      const kLocus = locusPairOf(kit, effectiveSpecies, locusDef);
       if (!kLocus) continue;
 
       if (
@@ -257,13 +281,7 @@ export function inferHiddenAlleles(
 
         if ((current.allele1 === '_' || current.allele2 === '_') && !subjectHasAllele) {
           const before = `${current.allele1}${current.allele2}`;
-          const filled = normalizePairWithSpec(
-            locusDef,
-            current.allele1 === '_' ? homAllele : current.allele1,
-            current.allele2 === '_' ? homAllele : current.allele2
-          );
-          current.allele1 = filled.allele1;
-          current.allele2 = filled.allele2;
+          fillOneSlot(current, locusDef, homAllele);
           notes.push({
             locus: locusDef.locus,
             before,
@@ -279,6 +297,30 @@ export function inferHiddenAlleles(
             `${locusDef.name} (${locusDef.locus}): Offspring ${kit.name} is ${homAllele}${homAllele}, impossible if ${subject.name} is ${current.allele1}${current.allele2}.`
           );
         }
+      }
+    }
+
+    // 3. Full parentage exclusion: subject against its parents, and each kit
+    // against the subject (plus the kit's other parent when recorded).
+    const locusConflicted = () => conflicts.some((c) => c.includes(`(${locusDef.locus}):`));
+    if (!locusConflicted() && isImpossibleChild(current, sireLocus, damLocus)) {
+      conflicts.push(
+        `${locusDef.name} (${locusDef.locus}): ${subject.name} ${current.allele1}${current.allele2} cannot come from the recorded parents — check parentage.`
+      );
+    }
+    for (const kit of offspring) {
+      const kLocus = locusPairOf(kit, effectiveSpecies, locusDef);
+      if (!kLocus) continue;
+      const mateId = kit.sireId === subject.id ? kit.damId : kit.sireId;
+      const mate = mateId && mateId !== subject.id ? herdById.get(mateId) : undefined;
+      const mateLocus = mate ? locusPairOf(mate, effectiveSpecies, locusDef) : undefined;
+      const alreadyReported = conflicts.some(
+        (c) => c.includes(`(${locusDef.locus}):`) && c.includes(kit.name)
+      );
+      if (!alreadyReported && isImpossibleChild(kLocus, current, mateLocus)) {
+        conflicts.push(
+          `${locusDef.name} (${locusDef.locus}): Offspring ${kit.name} ${kLocus.allele1}${kLocus.allele2} is impossible from ${subject.name} (${current.allele1}${current.allele2}) — check parentage.`
+        );
       }
     }
   }
@@ -410,26 +452,21 @@ export function analyzeAlleleProvenance(
   const sireByLocus = new Map<string, GenotypeAllelePair>();
   const damByLocus = new Map<string, GenotypeAllelePair>();
 
-  if (sire) {
-    for (const p of getAnimalPairsForSpecies(sire, effectiveSpecies)) {
-      sireByLocus.set(p.locus, p);
+  const normalizedMap = (animal: Animal) => {
+    const map = new Map<string, GenotypeAllelePair>();
+    for (const p of getAnimalPairsForSpecies(animal, effectiveSpecies)) {
+      const def = spec.loci.find((l) => l.locus === p.locus);
+      map.set(p.locus, def ? { locus: p.locus, ...normalizePairWithSpec(def, p.allele1, p.allele2) } : p);
     }
-  }
-  if (dam) {
-    for (const p of getAnimalPairsForSpecies(dam, effectiveSpecies)) {
-      damByLocus.set(p.locus, p);
-    }
-  }
+    return map;
+  };
+  if (sire) for (const [k, v] of normalizedMap(sire)) sireByLocus.set(k, v);
+  if (dam) for (const [k, v] of normalizedMap(dam)) damByLocus.set(k, v);
 
   const offspring = allSpeciesAnimals.filter(
     (a) => a.id !== subject.id && (a.sireId === subject.id || a.damId === subject.id)
   );
-  const offspringPairsList = offspring.map((kid) => ({
-    kid,
-    byLocus: new Map(
-      getAnimalPairsForSpecies(kid, effectiveSpecies).map((p) => [p.locus, p] as const)
-    ),
-  }));
+  const offspringPairsList = offspring.map((kid) => ({ kid, byLocus: normalizedMap(kid) }));
 
   const loci: AnnotatedLocusPair[] = [];
   const counts: Record<AlleleProvenanceSource, number> = { ...emptyCounts };

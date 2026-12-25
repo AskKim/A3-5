@@ -40,9 +40,9 @@ describe('classifyCloudHttpResponse: 403 quota hints', () => {
     }
   });
 
-  it('keeps the deliberate write fallback and the scope-deny outcome unchanged', () => {
+  it('a bare write 403 no longer trips the breaker; scope-deny outcome unchanged (Helium 6.2)', () => {
     const writeFallback = classifyCloudHttpResponse({ status: 403, bodyText: '', isWriteOperation: true });
-    expect(writeFallback.isQuotaBreakerTrigger).toBe(true);
+    expect(writeFallback.isQuotaBreakerTrigger).toBe(false);
 
     const scopeDeny = classifyCloudHttpResponse({
       status: 403,

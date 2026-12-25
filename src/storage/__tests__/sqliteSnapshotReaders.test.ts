@@ -169,7 +169,7 @@ describe('sqliteSnapshotReaders', () => {
     }
     try {
       expect(() => readSnapshotFromDatabase(overDb, undefined, deps)).toThrow(
-        /is too large: over 25,000 rows\. Check it\./
+        /25,001 cages.*25,000/s
       );
     } finally {
       overDb.close();
@@ -197,13 +197,10 @@ describe('sqliteSnapshotReaders', () => {
       );
     }
     try {
-      const liveSentence =
-        'This herd holds more records than this version can open at once. Nothing in your records were changed.';
-      expect(() => queryObjectsFromDb(overDb, 'SELECT id FROM cages', 'live')).toThrow(liveSentence);
-      expect(() => readSnapshotFromDatabase(overDb, undefined, deps, 'live')).toThrow(liveSentence);
-      expect(() => readSnapshotFromDatabase(overDb, undefined, deps)).toThrow(
-        'File "database.sqlite" is too large: over 25,000 rows. Check it.'
-      );
+      expect(() => queryObjectsFromDb(overDb, 'SELECT id FROM cages', 'live')).toThrow(/cages.*25,001/s);
+      expect(() => queryObjectsFromDb(overDb, 'SELECT id FROM cages', 'live')).toThrow(/was changed/i);
+      expect(() => readSnapshotFromDatabase(overDb, undefined, deps, 'live')).toThrow(/cages.*25,001/s);
+      expect(() => readSnapshotFromDatabase(overDb, undefined, deps)).toThrow(/25,001 cages/s);
     } finally {
       overDb.close();
     }

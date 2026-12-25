@@ -67,7 +67,7 @@ export function GeneticsBreakdownSection(props: GeneticsBreakdownSectionProps) {
                     Projected Offspring Inbreeding Coefficient
                   </div>
                   <div className="font-mono text-3xl font-semibold tabular-nums mt-0.5">
-                    {coiAnalysis.coiPercent.toFixed(2)}%
+                    {coiAnalysis.hasPedigreeCycle ? '—' : `${coiAnalysis.coiPercent.toFixed(2)}%`}
                   </div>
                   <div
                     role={coiAnalysis.hasPedigreeCycle ? 'alert' : undefined}
@@ -103,7 +103,9 @@ export function GeneticsBreakdownSection(props: GeneticsBreakdownSectionProps) {
                     Shared Ancestor Path Contributions
                   </h3>
                   <span className="text-[11px] text-[var(--workspace-muted)]">
-                    Evaluated to depth of 8 generations
+{coiAnalysis.breakdownTruncated
+                      ? 'Evaluated to depth of 8 generations — deeper shared ancestors may be missing from this breakdown'
+                      : 'Evaluated to depth of 8 generations'}
                   </span>
                 </div>
                 <div className="divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-xl text-xs">

@@ -445,8 +445,11 @@ export function resolveCsvColumnAssignments(
     const autoMatchedField = autoMatchCsvHeader(header);
 
     const scopedKey = entryPath ? makeCsvColumnOverrideKey(entryPath, header) : '';
-    const override =
-      (scopedKey && customMapping?.[scopedKey]) || customMapping?.[header] || undefined;
+    const ownOverride = (key: string) =>
+      customMapping && Object.prototype.hasOwnProperty.call(customMapping, key)
+        ? customMapping[key]
+        : undefined;
+    const override = (scopedKey && ownOverride(scopedKey)) || ownOverride(header) || undefined;
 
     let assignedField: CsvTargetFieldKey | '' = autoMatchedField;
     let isUserOverride = false;
@@ -461,7 +464,10 @@ export function resolveCsvColumnAssignments(
     const sampleValues: string[] = [];
     if (isSafeRecordKey(header)) {
       for (let i = 0; i < rows.length && sampleValues.length < 3; i++) {
-        const sampleText = (rows[i]?.[header] || '').trim();
+        const cell = rows[i] && Object.prototype.hasOwnProperty.call(rows[i], header)
+          ? rows[i][header]
+          : '';
+        const sampleText = (typeof cell === 'string' ? cell : '').trim();
         if (!sampleText) continue;
         const cleanSample = sanitizeSingleLineText(sampleText, 48);
         if (cleanSample && !sampleValues.includes(cleanSample)) {
@@ -481,7 +487,9 @@ export function resolveCsvColumnAssignments(
     }
     const rebuiltReason =
       !assignedField && override !== '__ignore__'
-        ? CSV_REBUILT_COLUMN_REASONS[normalizedKey]
+        ? (Object.prototype.hasOwnProperty.call(CSV_REBUILT_COLUMN_REASONS, normalizedKey)
+            ? CSV_REBUILT_COLUMN_REASONS[normalizedKey]
+            : undefined)
         : undefined;
 
     columns.push({

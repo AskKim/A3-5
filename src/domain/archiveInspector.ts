@@ -21,7 +21,6 @@ import {
   WorkspaceSnapshot,
   CURRENT_BACKUP_SCHEMA_VERSION,
   isAnimalArchived,
-  isSameSpecies,
 } from './models';
 import { computeCollectionSetImpact } from '@engine/primitives/genericSync';
 
@@ -88,6 +87,10 @@ export interface PreRestoreArchiveInspection {
   mergeImpact: {
     newAnimalsToAdd: number;
     existingAnimalsMatched: number;
+    /** Matched animals whose file copy wins the merge and replaces the copy here. */
+    matchedAnimalsToReplace?: number;
+    /** Matched animals whose copy here wins; the file copy is dropped. */
+    matchedAnimalsKept?: number;
     newPhotosToAdd: number;
     existingPhotosMatched: number;
     /** File names of the incoming photos that already exist in the current workspace. */
@@ -125,6 +128,24 @@ export function inspectSnapshotBeforeRestorePure(
 ): PreRestoreArchiveInspection {
   const photos = incoming.animalPhotos ?? [];
   const photoBytes = computePhotoPayloadBytes(photos);
+  // The count the keeper reads is animals that can actually land: duplicate
+  // ids collapse to one record and a record with no name/tattoo is skipped.
+  const identifiable = partitionIdentifiableImportedAnimals(incoming.animals);
+  const uniqueInstallable = Array.from(
+    new Map(identifiable.kept.map((a) => [a.id, a])).values()
+  );
+  const duplicateIdCount = identifiable.kept.length - uniqueInstallable.length;
+  const honestyWarnings: string[] = [];
+  if (duplicateIdCount > 0) {
+    honestyWarnings.push(
+      `${duplicateIdCount} duplicate animal record(s) in the file share an id with another record; only one copy of each can land.`
+    );
+  }
+  if (identifiable.skipped.length > 0) {
+    honestyWarnings.push(
+      `${identifiable.skipped.length} animal record(s) in the file have no name or a tattoo and will be skipped.`
+    );
+  }
 
   const speciesMap = new Map<string, ArchiveSpeciesSummaryItem>();
   const touchSpecies = (rawName: string | undefined): ArchiveSpeciesSummaryItem => {
@@ -147,7 +168,7 @@ export function inspectSnapshotBeforeRestorePure(
   }
   let archivedAnimalCount = 0;
   let offloadedAnimalCount = 0;
-  for (const animal of incoming.animals) {
+  for (const animal of uniqueInstallable) {
     const bucket = touchSpecies(animal.species);
     bucket.animalCount += 1;
     if (animal.offloadedColdKey) offloadedAnimalCount += 1;
@@ -192,7 +213,7 @@ export function inspectSnapshotBeforeRestorePure(
   if (current) {
     // The preview must promise what the importer will actually install: the merge path skips a
     // record with no name and no tattoo, so those ids are not "new animals to add".
-    const installableIncomingAnimals = partitionIdentifiableImportedAnimals(incoming.animals).kept;
+    const installableIncomingAnimals = uniqueInstallable;
     const animalImpact = computeCollectionSetImpact(
       installableIncomingAnimals.map((a) => a.id),
       current.animals.map((a) => a.id)
@@ -226,7 +247,7 @@ export function inspectSnapshotBeforeRestorePure(
       currentActiveAnimalCount: current.animals.length - currentArchivedAnimalCount,
       currentArchivedAnimalCount,
       currentPhotoCount: (current.animalPhotos ?? []).length,
-      netAnimalDelta: incoming.animals.length - current.animals.length,
+      netAnimalDelta: uniqueInstallable.length - current.animals.length,
       currentAnimalsNotInIncoming: animalImpact.currentOnlyCount,
       droppedAnimals,
     };
@@ -236,9 +257,24 @@ export function inspectSnapshotBeforeRestorePure(
       .filter((p) => currentPhotoIdSet.has(p.id))
       .map((p) => p.originalFileName || p.id);
 
+    const currentById = new Map(current.animals.map((a) => [a.id, a]));
+    let matchedAnimalsToReplace = 0;
+    let matchedAnimalsKept = 0;
+    for (const inc of installableIncomingAnimals) {
+      const cur = currentById.get(inc.id);
+      if (!cur) continue;
+      const revInc = typeof inc._rev === 'number' && Number.isFinite(inc._rev) ? inc._rev : 0;
+      const revCur = typeof cur._rev === 'number' && Number.isFinite(cur._rev) ? cur._rev : 0;
+      const fileWins =
+        revInc !== revCur ? revInc > revCur : (inc.updatedAt || '') > (cur.updatedAt || '');
+      if (fileWins) matchedAnimalsToReplace++;
+      else matchedAnimalsKept++;
+    }
     mergeImpact = {
       newAnimalsToAdd: animalImpact.newIncomingCount,
       existingAnimalsMatched: animalImpact.matchedExistingCount,
+      matchedAnimalsToReplace,
+      matchedAnimalsKept,
       newPhotosToAdd: photoImpact.newIncomingCount,
       existingPhotosMatched: photoImpact.matchedExistingCount,
       matchedPhotoNames,
@@ -253,8 +289,8 @@ export function inspectSnapshotBeforeRestorePure(
     schemaVersion: options?.schemaVersion ?? CURRENT_BACKUP_SCHEMA_VERSION,
     workspaceName: incoming.settings.workspaceName || options?.defaultWorkspaceName || 'The Free Pedigree Project',
     updatedAtIso: incoming.settings.updatedAt || '',
-    animalCount: incoming.animals.length,
-    activeAnimalCount: Math.max(0, incoming.animals.length - archivedAnimalCount),
+    animalCount: uniqueInstallable.length,
+    activeAnimalCount: Math.max(0, uniqueInstallable.length - archivedAnimalCount),
     archivedAnimalCount,
     offloadedAnimalCount,
     breedingCount: incoming.breedings.length,
@@ -278,7 +314,7 @@ export function inspectSnapshotBeforeRestorePure(
       .sort((a, b) => b.count - a.count)
       .map((issue) => issue.title),
     preBirthDateWarnings,
-    fileWarnings: options?.fileWarnings ?? [],
+    fileWarnings: [...(options?.fileWarnings ?? []), ...honestyWarnings],
     transferShape: options?.transferShape ?? null,
     replaceImpact,
     mergeImpact,
@@ -335,18 +371,20 @@ export function inspectParsedArchiveBeforeRestorePure(
     photos.map((p) => p.id),
     (current?.animalPhotos ?? []).map((p) => p.id)
   );
-  let matchedByAnimal = 0;
+  const matchedAnimalIds = new Set<string>();
+  let unmatchedPhotos = 0;
   for (const photo of photos) {
-    if (
-      current?.animals.some(
-        (a) =>
-          a.id === photo.animalId ||
-          isSameSpecies(a.species, photo.species)
-      )
-    ) {
-      matchedByAnimal += 1;
-    }
+    if (current?.animals.some((a) => a.id === photo.animalId)) {
+      matchedAnimalIds.add(photo.animalId);
+    } else unmatchedPhotos++;
   }
+  const matchedByAnimal = matchedAnimalIds.size;
+  const currentPhotoIds = new Set((current?.animalPhotos ?? []).map((p) => p.id));
+  const landableNewPhotos = photos.filter(
+    (photo) =>
+      !currentPhotoIds.has(photo.id) &&
+      current?.animals.some((a) => a.id === photo.animalId)
+  ).length;
 
   const currentPhotoIdSet = new Set((current?.animalPhotos ?? []).map((p) => p.id));
   const matchedPhotoNames = photos
@@ -383,13 +421,16 @@ export function inspectParsedArchiveBeforeRestorePure(
     parentSexMismatchCount: 0,
     healthIssueCount: 0,
     preBirthDateWarnings: [],
-    fileWarnings: [],
+    fileWarnings:
+      unmatchedPhotos > 0
+        ? [`${unmatchedPhotos} photo(s) in the file match no animal here and will be left out.`]
+        : [],
     replaceImpact: null,
     mergeImpact: current
       ? {
           newAnimalsToAdd: 0,
           existingAnimalsMatched: 0,
-          newPhotosToAdd: photoImpact.newIncomingCount,
+          newPhotosToAdd: landableNewPhotos,
           existingPhotosMatched: photoImpact.matchedExistingCount,
           matchedPhotoNames,
         }

@@ -26,9 +26,15 @@ import {
   FeedPurgeWindowDays,
   formatCurrencyCents,
   isSameSpecies,
+  localDateOfTimestamp,
   nowIsoUtc,
   todayDateIso,
 } from './models';
+
+function safeNonNeg(value: unknown): number {
+  const n = typeof value === 'number' ? value : Number(value);
+  return Number.isFinite(n) ? Math.max(0, n) : 0;
+}
 
 export interface FeedTagOcrParseResult {
   lotCandidates: string[];
@@ -92,24 +98,20 @@ function isPlausibleLotCode(token: string): boolean {
 
 function parseTagDateToIso(rawDate: string): string {
   const clean = rawDate.trim();
+  const real = (y: number, m: number, d: number): string => {
+    if (y < 2000 || y > 2099) return '';
+    const dt = new Date(Date.UTC(y, m - 1, d));
+    // OCR misreads like 2026-02-31 / 04/31/2026 are not dates.
+    if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) return '';
+    return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  };
   const ymd = /^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/.exec(clean);
-  if (ymd) {
-    const y = Number(ymd[1]);
-    const m = Number(ymd[2]);
-    const d = Number(ymd[3]);
-    if (y >= 2000 && y <= 2099 && m >= 1 && m <= 12 && d >= 1 && d <= 31) {
-      return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-    }
-  }
+  if (ymd) return real(Number(ymd[1]), Number(ymd[2]), Number(ymd[3]));
   const mdy = /^(\d{1,2})[-/](\d{1,2})[-/](\d{2,4})$/.exec(clean);
   if (mdy) {
-    const m = Number(mdy[1]);
-    const d = Number(mdy[2]);
     let y = Number(mdy[3]);
     if (y < 100) y += 2000;
-    if (y >= 2000 && y <= 2099 && m >= 1 && m <= 12 && d >= 1 && d <= 31) {
-      return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-    }
+    return real(y, Number(mdy[1]), Number(mdy[2]));
   }
   return '';
 }
@@ -266,7 +268,7 @@ export function findPurgeEligibleFeedTagPhotos(
     const capturedDateIso =
       batch.tagPhotoCapturedDateIso ||
       batch.purchaseDateIso ||
-      (batch.createdAt ? batch.createdAt.slice(0, 10) : '');
+      localDateOfTimestamp(batch.createdAt);
     if (!capturedDateIso) continue;
     const ageDays = diffCalendarDaysIso(capturedDateIso, todayIso);
     if (ageDays === null || ageDays < purgeWindowDays) continue;
@@ -404,6 +406,7 @@ interface FeedLotTraceSummary {
   linkedBreedings: BreedingRecord[];
   linkedAnimals: Animal[];
   totalAllocated: number;
+  allocatedByUnit: { unit: string; quantity: number }[];
   hasRecallFlag: boolean;
 }
 
@@ -425,8 +428,8 @@ interface FeedInventorySummary {
 }
 
 export function isFeedBatchLowStock(batch: FeedBatch): boolean {
-  const threshold = Number(batch.lowStockThreshold) || 0;
-  const remaining = Math.max(0, Number(batch.remainingQuantity) || 0);
+  const threshold = safeNonNeg(batch.lowStockThreshold);
+  const remaining = safeNonNeg(batch.remainingQuantity);
   if (remaining <= 0) return true;
   return threshold > 0 && remaining <= threshold;
 }
@@ -462,14 +465,14 @@ export function evaluateFeedInventorySummary(params: {
   let totalSpendCents = 0;
 
   for (const batch of speciesBatches) {
-    const rem = Math.max(0, Number(batch.remainingQuantity) || 0);
-    const tot = Math.max(0, Number(batch.totalQuantity) || 0);
+    const rem = safeNonNeg(batch.remainingQuantity);
+    const tot = safeNonNeg(batch.totalQuantity);
     const unit = (batch.bagWeightUnit || 'lbs').trim() || 'lbs';
 
     if (rem > 0) activeBatches += 1;
     else depletedBatches += 1;
 
-    if (rem > 0 && batch.lowStockThreshold > 0 && rem <= batch.lowStockThreshold) {
+    if (rem > 0 && Number.isFinite(batch.lowStockThreshold) && batch.lowStockThreshold > 0 && rem <= batch.lowStockThreshold) {
       lowStockBatches.push(batch);
     }
     if (batch.recallFlagged) {
@@ -481,14 +484,12 @@ export function evaluateFeedInventorySummary(params: {
     if (batch.tagPhotoDataUrl || batch.tagPhotoThumbnailDataUrl) {
       retainedTagPhotosCount += 1;
       retainedTagPhotoBytes +=
-        batch.tagPhotoBytes ||
+        safeNonNeg(batch.tagPhotoBytes) ||
         (batch.tagPhotoDataUrl?.length || 0) + (batch.tagPhotoThumbnailDataUrl?.length || 0);
     } else if (batch.tagPhotoPurgedAtIso) {
       purgedTagPhotosCount += 1;
     }
-    if (typeof batch.totalCostCents === 'number' && batch.totalCostCents > 0) {
-      totalSpendCents += Math.round(batch.totalCostCents);
-    }
+    totalSpendCents += Math.round(safeNonNeg(batch.totalCostCents));
 
     const uKey = unit.toLowerCase();
     const prev = unitTotalsMap.get(uKey);
@@ -575,9 +576,12 @@ export function traceFeedLotToCagesAndLitters(params: {
     const linkedAnimals: Animal[] = [];
     const seenAnimals = new Set<string>();
     let totalAllocated = 0;
+    const byUnit = new Map<string, number>();
 
     for (const alloc of lotAllocs) {
-      totalAllocated = Math.round((totalAllocated + (Number(alloc.quantity) || 0)) * 100) / 100;
+      const qty = safeNonNeg(alloc.quantity);
+      const unit = (alloc.unit || '').trim() || 'units';
+      byUnit.set(unit, Math.round(((byUnit.get(unit) ?? 0) + qty) * 100) / 100);
       if (alloc.targetType === 'cage' && alloc.targetId && !seenCages.has(alloc.targetId)) {
         const cage = cageById.get(alloc.targetId);
         if (cage) {
@@ -607,15 +611,25 @@ export function traceFeedLotToCagesAndLitters(params: {
       }
     }
 
-    // Also match cages linked via CageLocation.feedLotName mentioning the lotNumber
+    // Also match cages linked via CageLocation.feedLotName mentioning the
+    // lotNumber as a whole token (lot A12 must not match cage lot A123).
+    const lotToken = new RegExp(
+      `(^|[^A-Z0-9])${lotKey.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^A-Z0-9]|$)`
+    );
     for (const cage of params.cages) {
       if (seenCages.has(cage.id)) continue;
       const lotName = (cage.feedLotName || '').trim().toUpperCase();
-      if (lotName && lotName.includes(lotKey)) {
+      if (lotName && lotToken.test(lotName)) {
         seenCages.add(cage.id);
         linkedCages.push(cage);
       }
     }
+    const allocatedByUnit = Array.from(byUnit.entries()).map(([unit, quantity]) => ({
+      unit,
+      quantity,
+    }));
+    // A single total only means something when every allocation shares a unit.
+    totalAllocated = allocatedByUnit.length === 1 ? allocatedByUnit[0].quantity : 0;
 
     out.push({
       lotKey,
@@ -626,6 +640,7 @@ export function traceFeedLotToCagesAndLitters(params: {
       linkedBreedings,
       linkedAnimals,
       totalAllocated,
+      allocatedByUnit,
       hasRecallFlag: batchList.some((b) => Boolean(b.recallFlagged)),
     });
   }

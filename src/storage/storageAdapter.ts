@@ -111,6 +111,8 @@ export interface StorageAdapter {
   saveAnimalsBatch(animals: Animal[]): Promise<void>;
   deleteAnimal(id: string): Promise<void>;
   deleteAnimalsBatch(ids: string[]): Promise<void>;
+  /** One write: pedigree stubs replace the rows; their photos/care/wool/reservations are removed. */
+  replaceAnimalsWithStubsBatch(stubs: Animal[]): Promise<void>;
 
   /** Upserts or deletes optimized AnimalPhoto records (single or batch). */
   saveAnimalPhoto(photo: AnimalPhoto): Promise<void>;

@@ -185,6 +185,8 @@ describe('the device id and the delta payload', () => {
     expect(payload.format).toBe('pedigree-delta-v1');
     expect(payload.device_id).toBe('dev-local');
     expect(payload.operations.map((op) => op.op_id)).toEqual(['dev-local-1', 'dev-local-3']);
+    expect(getExportedSyncCounter('dev-local')).toBe(0);
+    recordExportedSyncOperations(payload.operations);
     expect(getExportedSyncCounter('dev-local')).toBe(3);
   });
 

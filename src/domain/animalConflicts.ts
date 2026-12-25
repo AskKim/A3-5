@@ -892,113 +892,79 @@ export class ConcurrentEditConflictError extends Error {
   }
 }
 
-const MERGEABLE_ANIMAL_FIELDS: Array<{ field: keyof Animal; label: string }> = [
-  { field: 'name', label: 'Name' },
-  { field: 'tattoo', label: 'ID' },
-  { field: 'breed', label: 'Breed' },
-  { field: 'variety', label: 'Variety / Color' },
-  { field: 'sex', label: 'Sex' },
-  { field: 'status', label: 'Status' },
-  { field: 'archived', label: 'Archived' },
-  { field: 'needsAttention', label: 'Needs Attention' },
-  { field: 'ignoredConflicts', label: 'Ignored Conflicts' },
-  { field: 'birthDateIso', label: 'Birth Date' },
-  { field: 'weightGrams', label: 'Weight' },
-  { field: 'genotypeRaw', label: 'Genotype' },
-  { field: 'genotype', label: 'Parsed Genotype' },
-  { field: 'rufusLevel', label: 'Rufus Modifier' },
-  { field: 'suspectedCarrierOf', label: 'Suspected Carriers' },
-  { field: 'confirmedCarrierOf', label: 'Confirmed Carriers' },
-  { field: 'clearedCarrierOf', label: 'Cleared Carriers' },
-  { field: 'registrationNumber', label: 'Registration #' },
-  { field: 'grandChampionNumber', label: 'Grand Champion #' },
-  { field: 'legsCount', label: 'Legs Count' },
-  { field: 'cageLocation', label: 'Cage / Pen' },
-  { field: 'breederName', label: 'Breeder' },
-  { field: 'ownerName', label: 'Owner' },
-  { field: 'ownershipType', label: 'Ownership Type' },
-  { field: 'culled', label: 'Culled' },
-  { field: 'cullDateIso', label: 'Cull Date' },
-  { field: 'cullReason', label: 'Cull Reason' },
-  { field: 'deceasedDateIso', label: 'Deceased Date' },
-  { field: 'deathCause', label: 'Cause of Death' },
-  { field: 'soldDateIso', label: 'Sold Date' },
-  { field: 'salePriceCents', label: 'Sale Price' },
-  { field: 'purchaseCostCents', label: 'Purchase Cost' },
-  { field: 'buyerName', label: 'Buyer' },
-  { field: 'forSale', label: 'For Sale' },
-  { field: 'askingPriceCents', label: 'Asking Price' },
-  { field: 'saleNotes', label: 'Sale Notes' },
-  { field: 'sireId', label: 'Sire' },
-  { field: 'damId', label: 'Dam' },
-  { field: 'notes', label: 'Notes' },
-];
-
 function isFieldEqual(a: unknown, b: unknown): boolean {
   if (Object.is(a, b)) return true;
   if ((a === undefined || a === null || a === '') && (b === undefined || b === null || b === '')) {
     return true;
   }
   if (typeof a !== typeof b) return false;
-  if (Array.isArray(a) && Array.isArray(b)) {
-    if (a.length !== b.length) return false;
-    return JSON.stringify(a) === JSON.stringify(b);
-  }
   if (typeof a === 'object' && a !== null && b !== null) {
-    return JSON.stringify(a) === JSON.stringify(b);
+    // Key-order independent: compare by key, not by JSON text.
+    const left = a as Record<string, unknown>;
+    const right = b as Record<string, unknown>;
+    const keys = Object.keys(left).filter((k) => left[k] !== undefined);
+    return (
+      keys.length === Object.keys(right).filter((k) => right[k] !== undefined).length &&
+      keys.every((k) => isFieldEqual(left[k], right[k]))
+    );
   }
   return false;
 }
 
 /** Every data field `upsertAnimalRow` writes, except the row's bookkeeping fields. */
-const ANIMAL_OVERWRITE_FIELDS: ReadonlyArray<AnimalConcurrentConflictField> = [
-  { field: 'tattoo', label: 'ID' },
-  { field: 'name', label: 'Name' },
-  { field: 'species', label: 'Species' },
-  { field: 'breed', label: 'Breed' },
-  { field: 'variety', label: 'Variety / Color' },
-  { field: 'sex', label: 'Sex' },
-  { field: 'status', label: 'Status' },
-  { field: 'archived', label: 'Archived' },
-  { field: 'deletedAtIso', label: 'Deleted At' },
-  { field: 'needsAttention', label: 'Needs Attention' },
-  { field: 'ignoredConflicts', label: 'Ignored Conflicts' },
-  { field: 'needsFixLater', label: 'Needs Fix Later' },
-  { field: 'birthDateIso', label: 'Birth Date' },
-  { field: 'weanedDateIso', label: 'Weaned Date' },
-  { field: 'weightGrams', label: 'Weight' },
-  { field: 'genotypeRaw', label: 'Genotype' },
-  { field: 'genotype', label: 'Parsed Genotype' },
-  { field: 'rufusLevel', label: 'Rufus Modifier' },
-  { field: 'suspectedCarrierOf', label: 'Suspected Carriers' },
-  { field: 'confirmedCarrierOf', label: 'Confirmed Carriers' },
-  { field: 'clearedCarrierOf', label: 'Cleared Carriers' },
-  { field: 'registrationNumber', label: 'Registration #' },
-  { field: 'grandChampionNumber', label: 'Grand Champion #' },
-  { field: 'legsCount', label: 'Legs Count' },
-  { field: 'cageLocation', label: 'Cage / Pen' },
-  { field: 'breederName', label: 'Breeder' },
-  { field: 'ownerName', label: 'Owner' },
-  { field: 'ownershipType', label: 'Ownership Type' },
-  { field: 'culled', label: 'Culled' },
-  { field: 'cullKind', label: 'Cull Kind' },
-  { field: 'cullDateIso', label: 'Cull Date' },
-  { field: 'cullReason', label: 'Cull Reason' },
-  { field: 'deceasedDateIso', label: 'Deceased Date' },
-  { field: 'deathCause', label: 'Cause of Death' },
-  { field: 'soldDateIso', label: 'Sold Date' },
-  { field: 'salePriceCents', label: 'Sale Price' },
-  { field: 'purchaseCostCents', label: 'Purchase Cost' },
-  { field: 'buyerName', label: 'Buyer' },
-  { field: 'forSale', label: 'For Sale' },
-  { field: 'askingPriceCents', label: 'Asking Price' },
-  { field: 'saleNotes', label: 'Sale Notes' },
-  { field: 'sireId', label: 'Sire' },
-  { field: 'damId', label: 'Dam' },
-  { field: 'notes', label: 'Notes' },
-  { field: 'offloadedColdKey', label: 'Offloaded Cold Key' },
-  { field: 'offloadedAtIso', label: 'Offloaded At' },
-];
+const ANIMAL_OVERWRITE_FIELDS: ReadonlyArray<AnimalConcurrentConflictField> = (
+  [
+  ['tattoo', 'ID'],
+  ['name', 'Name'],
+  ['species', 'Species'],
+  ['breed', 'Breed'],
+  ['variety', 'Variety / Color'],
+  ['sex', 'Sex'],
+  ['status', 'Status'],
+  ['archived', 'Archived'],
+  ['deletedAtIso', 'Deleted At'],
+  ['needsAttention', 'Needs Attention'],
+  ['ignoredConflicts', 'Ignored Conflicts'],
+  ['needsFixLater', 'Needs Fix Later'],
+  ['birthDateIso', 'Birth Date'],
+  ['weanedDateIso', 'Weaned Date'],
+  ['weightGrams', 'Weight'],
+  ['genotypeRaw', 'Genotype'],
+  ['genotype', 'Parsed Genotype'],
+  ['rufusLevel', 'Rufus Modifier'],
+  ['suspectedCarrierOf', 'Suspected Carriers'],
+  ['confirmedCarrierOf', 'Confirmed Carriers'],
+  ['clearedCarrierOf', 'Cleared Carriers'],
+  ['registrationNumber', 'Registration #'],
+  ['grandChampionNumber', 'Grand Champion #'],
+  ['legsCount', 'Legs Count'],
+  ['cageLocation', 'Cage / Pen'],
+  ['breederName', 'Breeder'],
+  ['ownerName', 'Owner'],
+  ['ownershipType', 'Ownership Type'],
+  ['culled', 'Culled'],
+  ['cullKind', 'Cull Kind'],
+  ['cullDateIso', 'Cull Date'],
+  ['cullReason', 'Cull Reason'],
+  ['deceasedDateIso', 'Deceased Date'],
+  ['deathCause', 'Cause of Death'],
+  ['soldDateIso', 'Sold Date'],
+  ['salePriceCents', 'Sale Price'],
+  ['purchaseCostCents', 'Purchase Cost'],
+  ['buyerName', 'Buyer'],
+  ['forSale', 'For Sale'],
+  ['askingPriceCents', 'Asking Price'],
+  ['saleNotes', 'Sale Notes'],
+  ['sireId', 'Sire'],
+  ['damId', 'Dam'],
+  ['notes', 'Notes'],
+  ['offloadedColdKey', 'Offloaded Cold Key'],
+  ['offloadedAtIso', 'Offloaded At'],
+  ] as Array<[keyof Animal, string]>
+).map(([field, label]) => ({ field, label }));
+
+/** Every overwrite field except species identity merges 3-way, so no field is silently dropped. */
+const MERGEABLE_ANIMAL_FIELDS = ANIMAL_OVERWRITE_FIELDS.filter((e) => e.field !== 'species');
 
 /** Fields the forced overwrite changes between the stored copy and the local candidate. */
 export function getAnimalOverwriteChangedFields(
@@ -1030,7 +996,7 @@ export function mergeConcurrentAnimalEdit(params: {
   const { base, remote, local } = params;
   const hasRemoteRevisionChange =
     remote.updatedAt !== base.updatedAt ||
-    (typeof base._rev === 'number' && typeof remote._rev === 'number' && remote._rev !== base._rev);
+    (typeof remote._rev === 'number' && remote._rev !== base._rev);
 
   if (!hasRemoteRevisionChange) {
     return {
@@ -1072,8 +1038,6 @@ export function mergeConcurrentAnimalEdit(params: {
   merged.createdAt = local.createdAt;
   merged.updatedAt = local.updatedAt;
   merged._rev = local._rev;
-  merged.offloadedColdKey = remote.offloadedColdKey || local.offloadedColdKey;
-  merged.offloadedAtIso = remote.offloadedAtIso || local.offloadedAtIso;
 
   return {
     status: conflictingFields.length > 0 ? 'conflict' : 'merged',

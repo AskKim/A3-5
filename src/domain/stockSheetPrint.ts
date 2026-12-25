@@ -181,7 +181,7 @@ export function buildStockSheetPrintHtml(input: StockSheetPrintInput): StockShee
       : `<tr><td colspan="6" class="empty-note">No animals selected. Tick animals in the herd, then print this sheet.</td></tr>`;
 
   const html = renderHtmlDocument({
-    title: `${speciesName} Tick Sheet - ${workspaceName}`,
+    title: escapeSafeHtml(`${speciesName} Tick Sheet - ${workspaceName}`),
     styles: `
   @page { size: letter portrait; margin: ${STOCK_SHEET_MARGIN_MM}mm; }
   :root, html, body { color-scheme: light only; background: #ffffff; color: #000000; }
