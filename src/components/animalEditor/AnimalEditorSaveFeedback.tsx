@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The animal editor save-time messages: withdrawal status, withdrawal and capacity warnings, concurrent-conflict alert and save-failure alert.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Presentational only; the modal keeps the conflict reload closure and save handlers and passes props.
  */
 
 import React, { type RefObject } from 'react';

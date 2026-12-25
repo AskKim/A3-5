@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: One shared warning box for the animal editor's save-time alerts.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Presentational only: takes an icon, tone, headline, detail and action buttons; the modal owns every state and handler.
  */
 
 import React, { type RefObject } from 'react';

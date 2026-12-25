@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The animal editor footer: age warning, Delete Animal flow, unsaved-changes ask row and Cancel/Save buttons.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Moved verbatim out of `AnimalEditorModal`; the modal keeps the state and save lock and passes props.
  */
 
 import React, { type RefObject } from 'react';

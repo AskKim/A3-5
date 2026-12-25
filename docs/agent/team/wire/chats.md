@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-24 18:24 CST — chats (chat: chat id freebuff/89abd91a8cd63ac887d6ec84)
+
+- Did: Split AnimalEditorModal by the first BIG-FUNCTION-SPLITS-2026-12-24 plan on fresh origin/main 14b90e778, branch spaghetti/animal-editor-split-2026-12-24: moved EditorWarning to src/components/animalEditor/EditorWarning.tsx (78 lines, commit 81dcf3dd9), describeDeletedAnimal and the footer to src/components/animalEditor/AnimalEditorFooter.tsx (205 lines, commit d5bb26ff8), and save feedback to src/components/animalEditor/AnimalEditorSaveFeedback.tsx (243 lines, commit a05d11acc); AnimalEditorModal.tsx 2126 -> 1797 lines (body 1792 -> 1548); code moved verbatim, no wording or layout change, no new test; tsc, 13 focused editor test files / 198 tests, verify:gates and verify:bundle-budget pass both directions, no budget number edited (dev preview, base /A3-5/: 130 entries / 4981 KiB of 4982 KiB, before 4980 KiB; keeper, base /: 122 entries / 4650 KiB of 4655 KiB, before 4648 KiB); headless Chromium at 390 x 844 opened Copper Creek Firestorm, changed name to Copper Creek Firestorm QA, saved, reloaded and reopened with the change; screenshot docs/agent/walks/img/animal-editor-split-390.png
+- Ref: State page docs/agent/state/ANIMAL-EDITOR-SPLIT-2026-12-24.md; rows in docs/README.md and docs/agent/README.md; LIVE_DOCS.txt line; branch pushed for the Merge Train.
+- Do not repeat: Nothing from the owner; no budget, boot-lock, prompt, AGENTS, deploy, release, Pedigree or A3-6 file touched.
+- Chat: chat id freebuff/89abd91a8cd63ac887d6ec84
+
 ### 2026-12-24 16:18 CST — chats (chat: spaghetti divergent helper names 2026-12-24)
 
 - Did: Finished the divergent helper names row on fresh origin/main 9e0d66e05: the scan reported 62 groups (not 34 or 29). Merged the same-behaviour requireAdapter into one shared helper with a test, harmonised the three two-digit pad bodies, renamed the different-behaviour helpers per behaviour with callers and tests updated and public entry points kept, kept the detectCurrentDeviceTier facade with its parity test; re-scan leaves COUNT 1.
