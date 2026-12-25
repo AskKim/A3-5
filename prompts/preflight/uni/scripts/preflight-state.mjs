@@ -107,8 +107,8 @@ const configResult = readJsonSafe(CONFIG_PATH);
 const manifestResult = readJsonSafe(MANIFEST_PATH);
 
 if (!stateResult.ok) {
-  // A missing state file is a freshly rearmed launcher (preflight-reset --full deletes it): every
-  // sweep step is owed and nothing is recorded. Print the same summary shape as any other read, so
+  // A missing state file is a freshly rearmed launcher (preflight-reset --full deletes it and the
+  // run reports): every sweep step is owed and nothing is recorded. Print the same summary shape as any other read, so
   // a caller that reads `sweep` and `blocked_reasons` (the release freshness check) sees the whole
   // list missing rather than a different object.
   const stepsForSweep = Array.isArray(manifestResult.data?.steps) ? manifestResult.data.steps : [];

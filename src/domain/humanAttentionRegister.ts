@@ -955,10 +955,7 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
           'A build with the secrets present carries both meta tags and the Bing auth file, both search tools show the property verified and the sitemap accepted, and `npm run verify:indexability` stays green.',
         tier: 'hard',
         note: 'Absorbs `account-search-console` and `account-bing` (2026-12-21 H2 merge); `account-search-console` absorbed HUM-11.',
-        evidence: [
-          { path: 'scripts/verify-indexability.ts', contains: 'GOOGLE_SITE_VERIFICATION' },
-          { path: 'prompts/preflight/uni/reports/crawl-audit.md', contains: 'account-search-console' },
-        ],
+        evidence: [{ path: 'scripts/verify-indexability.ts', contains: 'GOOGLE_SITE_VERIFICATION' }],
       },
       {
         id: 'account-oauth-two-device-proofs',

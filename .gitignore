@@ -38,6 +38,12 @@ node_modules
 
 # Local preview restart (scripts/preview-restart.ts): per-sandbox host allowlist and its log
 /.preview-hosts
+
+# Preflight launcher run outputs (written by a run, never source)
+docs/preflight-state.json
+docs/preflight-state.json.tmp
+docs/.preflight-state.lock
+prompts/preflight/uni/reports/
 /.preview-*.log
 
 # Scratch screenshots taken while looking at the app in a browser; never part of a commit.

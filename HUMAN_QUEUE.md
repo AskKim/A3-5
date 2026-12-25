@@ -669,7 +669,6 @@ One-time setup that no agent can complete: it needs your accounts, and the value
 - **note:** Absorbs `account-search-console` and `account-bing` (2026-12-21 H2 merge); `account-search-console` absorbed HUM-11.
 - **evidence:**
   - `scripts/verify-indexability.ts` :: GOOGLE_SITE_VERIFICATION
-  - `prompts/preflight/uni/reports/crawl-audit.md` :: account-search-console
 
 ### Prove the two cloud folder-sync transports
 

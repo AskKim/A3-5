@@ -681,21 +681,6 @@
             "Flag signal:",
             "A `FLAG` is not a pass."
           ]
-        },
-        {
-          "filePath": "prompts/preflight/uni/reports/attribution-audit.md",
-          "requiredSubstrings": [
-            "## Verdict",
-            "## Unresolved",
-            "SEVERITY: crit=0"
-          ]
-        },
-        {
-          "filePath": "prompts/preflight/uni/reports/ci-health.md",
-          "requiredSubstrings": [
-            "REFLOW-BROWSER:",
-            "CHUNKS:"
-          ]
         }
       ]
     },

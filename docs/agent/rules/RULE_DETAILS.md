@@ -69,5 +69,5 @@ Moved verbatim from `AGENTS.md`. Where this page and `AGENTS.md` disagree, `AGEN
 
 ### Preflight launcher flags (from §1)
 
-Launcher step lines are generated from `prompts/preflight/uni/manifest/preflight.manifest.json` (regenerate with `node prompts/preflight/uni/scripts/gen-preflight.mjs --write`); `preflight-reset.mjs --full` deletes `docs/preflight-state.json` after copying it to `/tmp/pf-preflight-state.<ts>.json`; use `--reopen-phase A|B` to arm one phase again without discarding `history[]`.
+Launcher step lines are generated from `prompts/preflight/uni/manifest/preflight.manifest.json` (regenerate with `node prompts/preflight/uni/scripts/gen-preflight.mjs --write`); `preflight-reset.mjs --full` restores the launcher, deletes `docs/preflight-state.json` and clears everything under `prompts/preflight/uni/reports/` with no backup kept; use `--reopen-phase A|B` to arm one phase again without discarding `history[]`.
 
