@@ -100,8 +100,10 @@ export interface CleanupOptions {
   maxAgeHours?: number;
   /** When true, attempt to merge/re-verify unmerged branches onto baseBranch and push queue-*. */
   rescue?: boolean;
-  /** Maximum number of branches to rescue/re-queue in a single run (default 10). */
+  /** Maximum number of branches where heavy rescue checks run in a single pass (default 10). */
   maxRescuePerRun?: number;
+  /** Soft time budget (ms) before stopping new rescue attempts so reporting always finishes. */
+  maxRescueMs?: number;
   baseBranch?: string;
   /** Override the clock (epoch seconds) for deterministic tests. */
   now?: number;
@@ -593,19 +595,23 @@ function listAlreadyQueuedRescues(cwd: string): Set<string> {
   return queued;
 }
 
+type RescueResult =
+  | { ok: true; queuedBranch: string; ranChecks: true }
+  | { ok: false; kind: 'conflict' | 'checks' | 'error'; reason: string };
+
 function rescueBranch(
   cwd: string,
   branch: string,
   baseBranch: string,
   now: number,
   runChecks: (worktreeDir: string) => { ok: boolean; detail: string }
-): { ok: true; queuedBranch: string } | { ok: false; reason: string } {
+): RescueResult {
   const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'rescue-failed-'));
   const worktreeDir = path.join(tempRoot, 'wt');
   const addRes = git(cwd, ['worktree', 'add', '--detach', worktreeDir, `origin/${baseBranch}`]);
   if (addRes.status !== 0) {
     fs.rmSync(tempRoot, { recursive: true, force: true });
-    return { ok: false, reason: `worktree add failed: ${(addRes.stderr || addRes.stdout).trim()}` };
+    return { ok: false, kind: 'error', reason: `worktree add failed: ${(addRes.stderr || addRes.stdout).trim()}` };
   }
 
   const realNodeModules = path.join(cwd, 'node_modules');
@@ -625,7 +631,7 @@ function rescueBranch(
 
     if (mergeRes.status !== 0 && unmergedFiles.length === 0) {
       git(worktreeDir, ['merge', '--abort']);
-      return { ok: false, reason: `merge failed: ${(mergeRes.stderr || mergeRes.stdout).trim().slice(0, 120)}` };
+      return { ok: false, kind: 'conflict', reason: `merge failed: ${(mergeRes.stderr || mergeRes.stdout).trim().slice(0, 120)}` };
     }
 
     if (unmergedFiles.length > 0) {
@@ -633,7 +639,7 @@ function rescueBranch(
       const realConflicts = unmergedFiles.filter((file) => !regenPatterns.some((re) => re.test(file)));
       if (realConflicts.length > 0) {
         git(worktreeDir, ['merge', '--abort']);
-        return { ok: false, reason: `conflict in ${realConflicts.slice(0, 4).join(', ')}` };
+        return { ok: false, kind: 'conflict', reason: `conflict in ${realConflicts.slice(0, 4).join(', ')}` };
       }
       for (const relPath of unmergedFiles) {
         if (git(worktreeDir, ['cat-file', '-e', `HEAD:${relPath}`]).status === 0) {
@@ -655,7 +661,7 @@ function rescueBranch(
     ]);
     if (commitRes.status !== 0) {
       git(worktreeDir, ['merge', '--abort']);
-      return { ok: false, reason: `commit failed: ${(commitRes.stderr || commitRes.stdout).trim().slice(0, 120)}` };
+      return { ok: false, kind: 'error', reason: `commit failed: ${(commitRes.stderr || commitRes.stdout).trim().slice(0, 120)}` };
     }
 
     if (fs.existsSync(realNodeModules) && !fs.existsSync(wtNodeModules)) {
@@ -663,10 +669,17 @@ function rescueBranch(
       linkedNodeModules = true;
     }
 
+    if (linkedNodeModules && fs.existsSync(path.join(worktreeDir, '.gitmodules'))) {
+      const subRes = git(worktreeDir, ['submodule', 'update', '--init', '--recursive']);
+      if (subRes.status !== 0) {
+        return { ok: false, kind: 'error', reason: `submodule update failed: ${(subRes.stderr || subRes.stdout).trim().slice(0, 120)}` };
+      }
+    }
+
     if (linkedNodeModules && fs.existsSync(path.join(worktreeDir, 'scripts', 'post-git-merge.sh'))) {
       const postRes = runCmd('sh', ['scripts/post-git-merge.sh'], worktreeDir);
       if (postRes.status !== 0) {
-        return { ok: false, reason: `post-git-merge.sh failed: ${(postRes.stderr || postRes.stdout).trim().slice(0, 120)}` };
+        return { ok: false, kind: 'checks', reason: `post-git-merge.sh failed: ${(postRes.stderr || postRes.stdout).trim().slice(0, 120)}` };
       }
     }
     if (linkedNodeModules && fs.existsSync(path.join(worktreeDir, 'prompts', 'preflight', 'uni', 'scripts', 'gen-preflight.mjs'))) {
@@ -684,22 +697,22 @@ function rescueBranch(
         `Rescued-From: ${branch}`,
       ]);
       if (regenCommit.status !== 0) {
-        return { ok: false, reason: `render commit failed: ${(regenCommit.stderr || regenCommit.stdout).trim().slice(0, 120)}` };
+        return { ok: false, kind: 'error', reason: `render commit failed: ${(regenCommit.stderr || regenCommit.stdout).trim().slice(0, 120)}` };
       }
     }
 
     const checkRes = runChecks(worktreeDir);
     if (!checkRes.ok) {
-      return { ok: false, reason: checkRes.detail };
+      return { ok: false, kind: 'checks', reason: checkRes.detail };
     }
 
     const headSha = gitOrThrow(worktreeDir, ['rev-parse', 'HEAD']);
     const queueBranch = buildQueueBranchName(headSha, now * 1000);
     const pushRes = git(worktreeDir, ['push', '--quiet', 'origin', `HEAD:refs/heads/${queueBranch}`]);
     if (pushRes.status !== 0) {
-      return { ok: false, reason: `push ${queueBranch} failed: ${(pushRes.stderr || pushRes.stdout).trim().slice(0, 120)}` };
+      return { ok: false, kind: 'error', reason: `push ${queueBranch} failed: ${(pushRes.stderr || pushRes.stdout).trim().slice(0, 120)}` };
     }
-    return { ok: true, queuedBranch: queueBranch };
+    return { ok: true, queuedBranch: queueBranch, ranChecks: true };
   } finally {
     if (linkedNodeModules && fs.existsSync(wtNodeModules)) {
       fs.unlinkSync(wtNodeModules);
@@ -723,6 +736,8 @@ export async function cleanupFailedBranches(options: CleanupOptions): Promise<Cl
   const maxAgeHours = options.maxAgeHours;
   const rescue = options.rescue ?? false;
   const maxRescuePerRun = options.maxRescuePerRun ?? 10;
+  const maxRescueMs = options.maxRescueMs ?? 9 * 60_000;
+  const startedAtMs = Date.now();
   const baseBranch = options.baseBranch ?? 'main';
   const now = options.now ?? Math.floor(Date.now() / 1000);
   const processed: CleanupItemResult[] = [];
@@ -735,7 +750,7 @@ export async function cleanupFailedBranches(options: CleanupOptions): Promise<Cl
       repo && token ? fetchFailedGate(repo, tip, token, fetchImpl) : undefined);
   const runChecks = options.runRescueChecks ?? defaultRunRescueChecks;
 
-  const initialMain = git(cwd, ['rev-parse', '--verify', 'origin/main']);
+  const initialMain = git(cwd, ['rev-parse', '--verify', `origin/${baseBranch}`]);
   const baseTip = initialMain.status === 0 ? initialMain.stdout.trim() : '';
 
   let branches: string[] = [];
@@ -751,7 +766,8 @@ export async function cleanupFailedBranches(options: CleanupOptions): Promise<Cl
   }
 
   let alreadyQueued: Set<string> | null = null;
-  let rescueAttempts = 0;
+  let rescueCheckRuns = 0;
+  let rescueSequence = 0;
 
   for (const branch of branches) {
     const inspected = inspectBranch(cwd, branch, baseBranch, minAgeHours, now, dryRun);
@@ -782,19 +798,26 @@ export async function cleanupFailedBranches(options: CleanupOptions): Promise<Cl
       const failedGate = await lookupFailedGate(inspected.branch, inspected.tip);
       if (failedGate) inspected.failedGate = failedGate;
 
+      let rescueAttempted = false;
+      let queuedAlready = false;
+
       if (rescue && !dryRun) {
         if (alreadyQueued === null) alreadyQueued = listAlreadyQueuedRescues(cwd);
         if (alreadyQueued.has(inspected.branch)) {
+          queuedAlready = true;
           processed.push({
             ...inspected,
             reason: `${inspected.reason}; rescue already queued`,
           });
           continue;
         }
-        if (rescueAttempts < maxRescuePerRun) {
-          rescueAttempts++;
-          const res = rescueBranch(cwd, inspected.branch, baseBranch, now + rescueAttempts, runChecks);
+        const withinBudget = Date.now() - startedAtMs < maxRescueMs;
+        if (rescueCheckRuns < maxRescuePerRun && withinBudget) {
+          rescueAttempted = true;
+          rescueSequence++;
+          const res = rescueBranch(cwd, inspected.branch, baseBranch, now + rescueSequence, runChecks);
           if (res.ok) {
+            rescueCheckRuns++;
             console.log(
               `[cleanup-failed-branches] RESCUED ${inspected.branch} (${inspected.tip.slice(0, 7)}) -> ${res.queuedBranch}`
             );
@@ -806,11 +829,17 @@ export async function cleanupFailedBranches(options: CleanupOptions): Promise<Cl
             });
             continue;
           }
+          // Instant merge conflicts do not consume the heavy-check budget so later clean branches still get tried.
+          if (res.kind !== 'conflict') rescueCheckRuns++;
           inspected.reason = `unresolvable (${res.reason})`;
+        } else if (!withinBudget) {
+          inspected.reason = `${inspected.reason}; skipped rescue (time budget reached)`;
         }
       }
 
-      if (maxAgeHours !== undefined && inspected.ageHours >= maxAgeHours && !dryRun) {
+      // Only delete as stale when rescue is disabled OR rescue was actually tried on this branch and failed.
+      const mayDeleteStale = !queuedAlready && (!rescue || rescueAttempted);
+      if (mayDeleteStale && maxAgeHours !== undefined && inspected.ageHours >= maxAgeHours && !dryRun) {
         const del = git(cwd, [
           'push',
           '--quiet',
