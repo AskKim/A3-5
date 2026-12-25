@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-24 20:38 CST — chats (chat: freebuff/8aef60a9779074cde4a31df3)
+
+- Did: Walked Settings and Import/Export at 390 x 844, 200% text and print on the keeper build from origin/main 5e8d3000d (entry assets/index-DUPXbBRJ.js, builtAt 2026-12-25T02:22:23.865Z, commit 5e8d3000, dev false; engine b0d65fc8; Playwright headless Chromium 159, fresh Rabbit sample, Warm Parchment Light, 0 console/page errors): 13 states x 3 views; all document widths 390/390, 195/195, 390/390 print; 0 controls off screen; 0 cut button labels; 0 cut input values; 8 findings recorded, none fixed: Google OAuth placeholder cut 56 px (324/268, sw/cw 268/268) at 390/print, Pinned Startup select cut 36 px (318/282, sw/cw 322/322), Image Optimization select cut 59 px (337/278, sw/cw 322/322), two Exporters Subject Animal selects cut 79 px (331/252, sw/cw 288/288) at 390/print; 200% heading splits Appearance 128/128 (Appearanc/e), Import/Export 129/129 (Import/Ex/port), Import from a file 44/44 (Imp/ort/fro/m a/file), 8 exporter card headings 15/15 (Animal Transfer File 15/8 clipped); 39 PNG screenshots.
+- Ref: Walk page docs/agent/walks/SETTINGS-BACKUP-390-2026-12-24.md; index rows in docs/README.md and docs/agent/LIVE_DOCS.txt; wire INDEX.md rebuilt; older ZOOM-SETTINGS-1 and SHAPE-2 confirmed at 200% and corrected for 390 normal and heading splits; docs only, no app code changed and no fix made.
+- Do not repeat: Nothing; findings await a separate fix work order.
+- Chat: freebuff/8aef60a9779074cde4a31df3
+
 ### 2026-12-24 19:40 CST — chats (chat: fix-cut-placeholders-390-2026-12-24)
 
 - Did: Fixed the four cut placeholder findings in docs/agent/walks/ANIMAL-BREEDING-390-2026-12-24.md on fresh origin/main 14b90e778 (also brought the unlanded walk page commit 158da9c6a onto the branch): shortened parent picker placeholders in AnimalEditorSections.tsx:949,975 and PairingLoggerSection.tsx:326,381 to Search Bucks... / Search Does..., ledger filter in BreedingLedgerSection.tsx:98 to Search..., and notes in PairingLoggerSection.tsx:483 to Breeding notes (e.g. 7 AM); labels, layout and saved values unchanged. Fixed in commit 7984a2fb7. Headless Chromium 159 at 390x844, 200% (195x422) and print on a fresh Rabbit sample: all 6 fields show the placeholder full with 0 px cut and scrollWidth/clientWidth equal; 18 PNG screenshots under docs/agent/walks/img/cut-fix-*.png; 0 console errors and 0 page errors. tsc, 8 focused editor and breeding test files (117 tests), and verify:gates pass.
