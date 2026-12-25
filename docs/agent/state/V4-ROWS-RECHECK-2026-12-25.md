@@ -4,6 +4,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # V4 rows re-check — M1, M2 and M4 `P3` (2026-12-25)
 
 **Last-Edited Timestamp:** 2026-12-25
+**Cleanup:** root `vitest.engine.config.ts` was removed by the cleanup commit that added this line; no package script, gate, config or test on A3-5 `main` used it.
 **Job:** read-only re-check of the three rows that still read `[TODO]` in `AskKim/staging` `plans/completed/handoff-v4-engine-extraction.yaml` against fresh `AskKim/A3-5` `main`. No file moved, no import or alias changed, no `tsconfig`, app code, test, prompt, workflow or `AGENTS.md` edited.
 **Base:** `AskKim/A3-5` `main` `740618ff5e3f39f68046ebded8133be7100dbdca`; `packages/engine` submodule pinned at `c169fd134e9545969fc58eef957d659212bfaf93` (`@askkim/offline-pwa-engine` `0.1.0-alpha.5`). Staging read at `AskKim/staging` `main` `e8d0e3134a6b7de9dce0e8c02f053ac2fd1b184e`.
 **Build stamp:** keeper build (`base /`) from `740618ff5`: `dist/build.json` entry `assets/index-8EOaUOEX.js`, `commit: 740618ff`, `builtAt: 2026-12-25T15:45:38.844Z`, `appVersion: 0.1.0-alpha.4`, `dev: false`; PWA precache 123 entries / 4627.37 KiB. `npm run build` PASS.
