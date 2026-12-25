@@ -1389,6 +1389,19 @@ body:has([data-g]) [aria-label='Settings'] {
     line-height: 1.3;
   }
 
+  .clr {
+    flex-wrap: wrap;
+  }
+
+  .clr > :first-child {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .cla {
+    margin-left: auto;
+  }
+
   .care-journal-head {
     flex-wrap: wrap;
   }
