@@ -59,7 +59,12 @@ export function AdminWorkflowsScreen({ onBackToAdmin }: AdminWorkflowsScreenProp
   const [openFile, setOpenFile] = useState<string | null>(null);
   const [hashId, setHashId] = useState(readWorkflowHash);
   useEffect(() => {
-    const onHashChange = () => setHashId(readWorkflowHash());
+    // The address hash owns the open summary: browser Back/Forward that moves the hash must close
+    // or swap the panel, even when the panel was opened by pressing an info button on a row.
+    const onHashChange = () => {
+      setOpenFile(null);
+      setHashId(readWorkflowHash());
+    };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
@@ -147,9 +152,15 @@ export function AdminWorkflowsScreen({ onBackToAdmin }: AdminWorkflowsScreenProp
                 <button
                   type="button"
                   onClick={() => {
+                    const nextHash = entry.file.split('/').pop() ?? '';
                     setOpenFile(entry.file);
-                    window.history.replaceState(null, '', `#${entry.file.split('/').pop()}`);
-                    setHashId(entry.file.split('/').pop() ?? '');
+                    // A push, not a replace: Back then returns to the list and closes the panel.
+                    const currentState =
+                      window.history.state && typeof window.history.state === 'object'
+                        ? window.history.state
+                        : null;
+                    window.history.pushState(currentState, '', `#${nextHash}`);
+                    setHashId(nextHash);
                   }}
                   aria-label={`Read the human summary for ${entry.name}`}
                   className="min-h-[32px] min-w-[32px] shrink-0 inline-flex items-center justify-center rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)]"

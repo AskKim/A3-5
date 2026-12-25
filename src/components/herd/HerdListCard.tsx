@@ -10,6 +10,9 @@
  * windowing, the ticked-id set and the row handlers; this module renders the same element tree and
  * keeps the same guards and formatting.
  */
+/** List scroll offset saved when a herd row opens its animal record, restored on Back. */
+export const herdListScrollMemory = { top: 0 };
+
 import type React from 'react';
 import { AlertTriangle, ShieldAlert, Tag } from 'lucide-react';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
@@ -234,7 +237,10 @@ export function HerdListCard({
 
                   <button
                     type="button"
-                    onClick={() => store.setSelectedAnimalId(a.id)}
+                    onClick={() => {
+                      herdListScrollMemory.top = window.scrollY;
+                      store.setSelectedAnimalId(a.id);
+                    }}
                     aria-label={`Open ${a.name}`}
                     // `flex-wrap`: at 320px the weight column would leave the name about five
                     // characters wide, so it drops to its own line there. The row, the tap target
