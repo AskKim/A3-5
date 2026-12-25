@@ -6,6 +6,7 @@
  * PART 2 — FOR AI / DEVELOPERS: Sub-hook of `useSettingsSyncBindings` (derived view values).
  */
 
+import { CLASSES } from './settingsClasses';
 import React, { useMemo, useState } from 'react';
 import {
   CalendarPlus,
@@ -134,7 +135,7 @@ export function useSettingsViewDerived(input: {
     hasHealth: isAppRouteEnabled('healthReference') && Boolean(onOpenHealthReference),
   }).heading;
   const jumpIcon = (Icon: typeof CalendarPlus) => (
-    <Icon className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+    <Icon className={`${CLASSES.p} shrink-0`} aria-hidden="true" />
   );
   const sectionJumpItems = ([
     { id: 'identity', label: 'Farm & Breeder Identity', icon: jumpIcon(Sliders) },

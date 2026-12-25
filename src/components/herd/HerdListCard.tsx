@@ -36,6 +36,9 @@ import type { AnimalWithdrawalEvaluation } from '../../domain/alerts';
 import type { HerdScreenStore } from '../herdScreenStoreProps';
 import type { HerdStatusFilter } from './useHerdFilterState';
 
+// A single very long word cannot fit a 195 px row without shrinking, so it gets its own class.
+const hasVeryLongWord = (value: string) => /\S{16,}/.test(value);
+
 interface HerdListCardProps {
   allShownChecked: boolean;
   animals: Animal[];
@@ -279,7 +282,7 @@ export function HerdListCard({
                             // `basis-full` gives the name its own line on a phone, so the status
                             // badges cannot squeeze it into a two-character column; from `sm` up the
                             // row is wide enough to keep the one-line layout it had.
-                            className="hn font-medium text-sm break-words line-clamp-3 basis-full sm:basis-auto sm:line-clamp-1"
+                            className={`hn font-medium text-sm break-words line-clamp-3 basis-full sm:basis-auto sm:line-clamp-1${hasVeryLongWord(a.name) ? ' hlong' : ''}`}
                           >
                             {a.name}
                           </span>

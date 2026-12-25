@@ -6,6 +6,7 @@
  * PART 2 — FOR AI / DEVELOPERS: IMP-597; the bindings slice this panel reads is its props type.
  */
 
+import { CLASSES } from './settingsClasses';
 import {
   Moon,
   Palette,
@@ -63,15 +64,15 @@ export function AppearanceSection(props: AppearanceSectionProps) {
             >
     {/* Theme Mode Toggle */}
     <div>
-      <span className="block text-xs font-semibold text-[var(--workspace-ink)] mb-1.5">
+      <span className={`block text-xs ${CLASSES.c} mb-1.5`}>
         Display Mode
       </span>
-      <div className="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+      <div className={`grid grid-cols-2 gap-2 p-1 ${CLASSES.j} ${CLASSES.a}`}>
         <button
           type="button"
           aria-pressed={!isDark}
           onClick={() => onUpdateSettings({ themeMode: 'light' })}
-          className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors inline-flex items-center justify-center gap-2 ${
+          className={`min-h-[44px] px-3.5 py-2 rounded-xl ${CLASSES.h} transition-colors ${CLASSES.g} justify-center gap-2 ${
             !isDark
               ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] shadow-2xs'
               : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
@@ -85,7 +86,7 @@ export function AppearanceSection(props: AppearanceSectionProps) {
           type="button"
           aria-pressed={isDark}
           onClick={() => onUpdateSettings({ themeMode: 'dark' })}
-          className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors inline-flex items-center justify-center gap-2 ${
+          className={`min-h-[44px] px-3.5 py-2 rounded-xl ${CLASSES.h} transition-colors ${CLASSES.g} justify-center gap-2 ${
             isDark
               ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] shadow-2xs'
               : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
@@ -99,8 +100,8 @@ export function AppearanceSection(props: AppearanceSectionProps) {
 
     {/* Palette Presets */}
     <div className="space-y-2">
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-semibold text-[var(--workspace-ink)]">
+      <div className={`flex ${CLASSES.m} gap-2`}>
+        <span className={`text-xs ${CLASSES.c}`}>
           Theme Palette Presets
         </span>
         <button
@@ -108,7 +109,7 @@ export function AppearanceSection(props: AppearanceSectionProps) {
           disabled={blockedThemeKey === 'reset'}
           aria-busy={blockedThemeKey === 'reset'}
           onClick={() => runThemeAction('reset', handleResetColors)}
-          className="min-h-[44px] text-xs text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] inline-flex items-center gap-1 transition-colors disabled:opacity-55"
+          className={`min-h-[44px] ${CLASSES.E} hover:text-[var(--workspace-ink)] ${CLASSES.g} gap-1 transition-colors disabled:opacity-55`}
         >
           <RotateCcw className="w-3 h-3" aria-hidden="true" />
           <span>Reset Default</span>
@@ -131,10 +132,10 @@ export function AppearanceSection(props: AppearanceSectionProps) {
               onClick={() =>
                 runThemeAction(`preset:${preset.id}`, () => handleApplyPreset(preset.colors))
               }
-              className="settings-theme-preset text-left p-3.5 rounded-2xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] transition-colors space-y-1.5 disabled:opacity-55"
+              className={`settings-theme-preset text-left p-3.5 ${CLASSES.j} ${CLASSES.a} hover:border-[var(--workspace-sage)] transition-colors space-y-1.5 disabled:opacity-55`}
             >
-              <div className="flex items-start justify-between gap-2">
-                <span className="text-xs font-semibold min-w-0 break-words">{preset.name}</span>
+              <div className={`flex items-start ${CLASSES.H}`}>
+                <span className={`${CLASSES.h} min-w-0 break-words`}>{preset.name}</span>
                 <span className="flex items-center gap-1 shrink-0" aria-hidden="true">
                   {[pBg, pPrimary, pAccent, pMale].map((hex, i) => (
                     <span
@@ -145,7 +146,7 @@ export function AppearanceSection(props: AppearanceSectionProps) {
                   ))}
                 </span>
               </div>
-              <p className="text-[11px] text-[var(--workspace-muted)]">
+              <p className={CLASSES.b}>
                 {preset.description}
               </p>
             </button>
@@ -155,8 +156,8 @@ export function AppearanceSection(props: AppearanceSectionProps) {
     </div>
 
     {/* Display Options */}
-    <div className="border-t border-[var(--workspace-border)] pt-4 space-y-2.5 text-xs">
-      <div className="text-xs font-semibold text-[var(--workspace-ink)]">
+    <div className={`${CLASSES.f} pt-4 space-y-2.5 text-xs`}>
+      <div className={`text-xs ${CLASSES.c}`}>
         Display Options
       </div>
       <label className="flex items-center gap-2.5 cursor-pointer">
@@ -169,15 +170,15 @@ export function AppearanceSection(props: AppearanceSectionProps) {
           Show show-breeder terms (ARBA)
         </span>
       </label>
-      <p className="text-[11px] text-[var(--workspace-muted)]">
+      <p className={CLASSES.b}>
         Off hides the inbreeding percentage, its band and the registration-blocker banner.
         The animal page still explains inbreeding in plain words.
       </p>
     </div>
 
     {/* Fine-Grained Custom Colors */}
-    <div className="border-t border-[var(--workspace-border)] pt-4 space-y-3">
-      <div className="text-xs font-semibold text-[var(--workspace-ink)]">
+    <div className={`${CLASSES.f} pt-4 space-y-3`}>
+      <div className={`text-xs ${CLASSES.c}`}>
         Fine-Grained Color Controls ({isDark ? 'Dark Mode' : 'Light Mode'})
       </div>
 
@@ -187,7 +188,7 @@ export function AppearanceSection(props: AppearanceSectionProps) {
           return (
             <label
               key={key}
-              className="flex items-center gap-3 p-3 rounded-2xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] cursor-pointer hover:border-[var(--workspace-sage)] transition-colors"
+              className={`flex items-center gap-3 p-3 ${CLASSES.j} ${CLASSES.a} cursor-pointer hover:border-[var(--workspace-sage)] transition-colors`}
             >
               <input
                 type="color"
@@ -195,10 +196,10 @@ export function AppearanceSection(props: AppearanceSectionProps) {
                 onChange={(e) => handleColorPick(key, e.target.value)}
                 aria-label={label}
                 style={{ colorScheme: isDark ? 'dark' : 'light' }}
-                className={`w-11 h-11 rounded-xl border border-[var(--workspace-border)] bg-transparent cursor-pointer shrink-0 p-0.5 ${isDark ? 'ring-2 ring-[var(--workspace-muted)] ring-offset-2 ring-offset-[var(--workspace-canvas)]' : ''}`}
+                className={`w-11 h-11 rounded-xl ${CLASSES.a} bg-transparent cursor-pointer shrink-0 p-0.5 ${isDark ? 'ring-2 ring-[var(--workspace-muted)] ring-offset-2 ring-offset-[var(--workspace-canvas)]' : ''}`}
               />
               <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center justify-between gap-x-1 gap-y-0.5">
+                <div className={`flex flex-wrap ${CLASSES.m} gap-x-1 gap-y-0.5`}>
                   <span className="text-xs font-medium truncate min-w-0">{label}</span>
                   <span className="text-[11px] font-mono text-[var(--workspace-muted)] shrink-0">
                     {val}

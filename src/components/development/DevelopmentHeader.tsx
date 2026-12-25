@@ -10,6 +10,7 @@
  * connectivity and the live handles passed in.
  */
 
+import { CLASSES } from './developmentClasses';
 import type { DevelopmentScreenProps, LiveResourceSnapshot } from './developmentTypes';
 import { useConnectivityStatus } from '../../app/ports/storageProtection';
 import { CURRENT_BACKUP_SCHEMA_VERSION } from '../../domain/backupVault';
@@ -26,12 +27,12 @@ interface DevelopmentHeaderProps extends Pick<DevelopmentScreenProps, 'engineNam
 
 export function DevelopmentHeader({ engineName, onBackToSettings, onOpenImportExportHub, onOpenPromptsDirectory, onOpenSuggestionsBacklog, connectivity, isEverythingOpen, handleToggleAllPanels, liveResourceSnapshot }: DevelopmentHeaderProps) {
   return (
-      <header className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-5 space-y-4">
+      <header className={`${CLASSES.n} ${CLASSES.v} p-5 space-y-4`}>
         <BackControl place="Settings" onBack={onBackToSettings} />
-        <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className={`flex flex-wrap ${CLASSES.r} gap-4`}>
         <div className="space-y-1 min-w-0 flex-1 basis-full lg:basis-72">
-          <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono text-[var(--workspace-muted)]">
-            <Terminal className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+          <div className={`flex ${CLASSES.E} text-[11px] font-mono text-[var(--workspace-muted)]`}>
+            <Terminal className={`${CLASSES.B} shrink-0`} aria-hidden="true" />
             <span>Developer &amp; Troubleshooting Console</span>
             <span aria-hidden="true">·</span>
             <span className="tabular-nums">
@@ -39,8 +40,8 @@ export function DevelopmentHeader({ engineName, onBackToSettings, onOpenImportEx
               {engineName} · Tab {liveResourceSnapshot.tabId.slice(0, 12)}
             </span>
           </div>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <h1 id="page-title" className="font-display text-2xl font-bold text-[var(--workspace-ink)]">
+          <div className={`${CLASSES.k} gap-2.5`}>
+            <h1 id="page-title" className={`font-display text-2xl ${CLASSES.z}`}>
               Development
             </h1>
             <button
@@ -66,20 +67,20 @@ export function DevelopmentHeader({ engineName, onBackToSettings, onOpenImportEx
               )}
             </button>
           </div>
-          <p className="text-xs text-[var(--workspace-muted)] leading-relaxed max-w-3xl">
+          <p className={`${CLASSES.A} leading-relaxed max-w-3xl`}>
             Isolated operational diagnostics, OPFS namespace &amp; quota telemetry, connectivity/clock
             governors, browser capability matrix, sync outbox inspection, and phrase-gated resets.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
+        <div className={`flex ${CLASSES.E} shrink-0`}>
           {onOpenPromptsDirectory && (
             <button
               type="button"
               onClick={onOpenPromptsDirectory}
-              className="min-h-[44px] sm:min-h-[38px] px-3 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
+              className={`min-h-[44px] sm:min-h-[38px] px-3 py-2 rounded-xl border ${CLASSES.b} inline-flex items-center gap-1.5 whitespace-nowrap`}
             >
-              <BookOpen className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+              <BookOpen className={`w-4 h-4 ${CLASSES.m}`} aria-hidden="true" />
               <span>Prompts</span>
             </button>
           )}
@@ -88,7 +89,7 @@ export function DevelopmentHeader({ engineName, onBackToSettings, onOpenImportEx
             <button
               type="button"
               onClick={onOpenSuggestionsBacklog}
-              className="min-h-[44px] sm:min-h-[38px] px-3 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
+              className={`min-h-[44px] sm:min-h-[38px] px-3 py-2 rounded-xl border ${CLASSES.b} inline-flex items-center gap-1.5 whitespace-nowrap`}
             >
               <Lightbulb className="w-4 h-4 text-[var(--workspace-terracotta)] shrink-0" aria-hidden="true" />
               <span>Backlog</span>
@@ -99,7 +100,7 @@ export function DevelopmentHeader({ engineName, onBackToSettings, onOpenImportEx
             <button
               type="button"
               onClick={() => onOpenImportExportHub('backup')}
-              className="min-h-[44px] sm:min-h-[38px] px-3.5 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 hover:opacity-95 whitespace-nowrap"
+              className={`min-h-[44px] sm:min-h-[38px] px-3.5 py-2 rounded-xl ${CLASSES.L} whitespace-nowrap`}
             >
               <ArrowLeftRight className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Import/Export</span>

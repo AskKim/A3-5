@@ -5,6 +5,7 @@
  * PART 1 — FOR HUMANS: choose the archive, CSV or JSON files to stage, and try the starter template.
  * PART 2 — FOR AI / DEVELOPERS: the staging controls, the staged-file tray and the parse notices.
  */
+import { CLASSES } from '../hub/hubClasses';
 import {
   Download,
   FileArchive,
@@ -35,10 +36,10 @@ function StarterCsvTemplateButton({ onDownload, className }: StarterCsvTemplateB
       onClick={onDownload}
       className={
         className ??
-        'min-h-[44px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-base font-semibold text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap'
+        `min-h-[44px] px-3.5 py-2 rounded-xl border ${CLASSES.g} text-base ${CLASSES.h} ${CLASSES.y} gap-1.5 whitespace-nowrap`
       }
     >
-      <Download className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+      <Download className={`w-4 h-4 ${CLASSES.n}`} aria-hidden="true" />
       <span>Download Starter CSV Template</span>
     </button>
   );
@@ -99,9 +100,9 @@ export function ArchiveStagingSection(props: ArchiveStagingSectionProps) {
     <>
       {/* CSV Date Window: the reader keeps only rows dated inside the chosen past-to-future range. */}
       {importer.id === 'universal-pedigree' && (
-        <div className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-3 space-y-2.5">
+        <div className={`rounded-xl border ${CLASSES.g} p-3 space-y-2.5`}>
           <div>
-            <h3 className="text-base font-semibold text-[var(--workspace-ink)]">Date window</h3>
+            <h3 className={`text-base ${CLASSES.h}`}>Date window</h3>
             <p className="text-base leading-relaxed text-[var(--workspace-muted)]">
               {csvDateWindow
                 ? `Only rows with a birth date from ${csvDateWindow.fromIso || 'the first date'} to ${
@@ -118,7 +119,7 @@ export function ArchiveStagingSection(props: ArchiveStagingSectionProps) {
                 event.target.value as 'all' | 'recent' | 'wider' | 'custom'
               )
             }
-            className="w-full min-h-[44px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-base text-[var(--workspace-ink)]"
+            className={`w-full min-h-[44px] px-2 rounded-lg border ${CLASSES.d} ${CLASSES.x}`}
           >
             <option value="all">All dates (no limit)</option>
             <option value="recent">Recent: 4 months back, 3 months ahead</option>
@@ -127,33 +128,33 @@ export function ArchiveStagingSection(props: ArchiveStagingSectionProps) {
           </select>
           {csvDateWindowPreset === 'custom' && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <label className="text-base font-semibold text-[var(--workspace-muted)]">
+              <label className={`${CLASSES.o} text-[var(--workspace-muted)]`}>
                 From date
                 <input
                   type="date"
                   value={csvDateWindowFromIso}
                   onChange={(event) => setCsvDateWindowFromIso(event.target.value)}
-                  className="mt-1 w-full min-h-[44px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-base text-[var(--workspace-ink)]"
+                  className={`mt-1 w-full min-h-[44px] px-2 rounded-lg border ${CLASSES.d} ${CLASSES.x}`}
                 />
               </label>
-              <label className="text-base font-semibold text-[var(--workspace-muted)]">
+              <label className={`${CLASSES.o} text-[var(--workspace-muted)]`}>
                 To date
                 <input
                   type="date"
                   value={csvDateWindowToIso}
                   onChange={(event) => setCsvDateWindowToIso(event.target.value)}
-                  className="mt-1 w-full min-h-[44px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-base text-[var(--workspace-ink)]"
+                  className={`mt-1 w-full min-h-[44px] px-2 rounded-lg border ${CLASSES.d} ${CLASSES.x}`}
                 />
               </label>
             </div>
           )}
           {preview && (preview.csvTables?.length ?? 0) > 0 && (
-            <p className="text-base font-semibold text-[var(--workspace-ink)]">
+            <p className={`text-base ${CLASSES.h}`}>
               {dateWindowLeftOutMessage}
             </p>
           )}
           {csvDateWindow && preview && preview.animals.length === 0 && dateWindowLeftOutCount > 0 && (
-            <p className="text-base font-semibold text-[var(--workspace-ink)]">
+            <p className={`text-base ${CLASSES.h}`}>
               No rows in this file are inside the date window. Widen the dates to review them.
             </p>
           )}
@@ -178,7 +179,7 @@ export function ArchiveStagingSection(props: ArchiveStagingSectionProps) {
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="min-h-[44px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-base font-semibold hover:opacity-95 inline-flex items-center gap-1.5 whitespace-nowrap"
+            className={`min-h-[44px] px-4 py-2 rounded-xl ${CLASSES.r} ${CLASSES.o} hover:opacity-95 inline-flex items-center gap-1.5 whitespace-nowrap`}
           >
             <Plus className="w-4 h-4" aria-hidden="true" />
             {fileButtonLabel}
@@ -200,7 +201,7 @@ export function ArchiveStagingSection(props: ArchiveStagingSectionProps) {
                 setParseError(null);
                 onClearExternalOcrPreview?.();
               }}
-              className="min-h-[44px] px-3 py-2 rounded-xl border border-[var(--workspace-border)] text-base font-medium text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)]"
+              className={`min-h-[44px] px-3 py-2 rounded-xl border ${CLASSES.f} ${CLASSES.M} hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)]`}
             >
               {stagedArchives.length > 0 ? 'Remove all files' : 'Clear Staged OCR Scan'}
             </button>
@@ -208,12 +209,12 @@ export function ArchiveStagingSection(props: ArchiveStagingSectionProps) {
         </div>
 
         {stagedArchives.length === 0 && externalOcrPreview && (
-          <div className="p-3 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] text-base flex flex-wrap items-center justify-between gap-2">
+          <div className={`p-3 rounded-xl ${CLASSES.k} text-base ${CLASSES.s}`}>
             <div>
               <strong className="text-[var(--workspace-ink)]">Staged from Paper / PDF OCR Scanner:</strong>{' '}
               <span className="font-mono">{externalOcrPreview.preview.archiveNames.join(', ')}</span>
             </div>
-            <span className="font-mono text-base text-[var(--workspace-muted)]">
+            <span className={`font-mono ${CLASSES.b}`}>
               {externalOcrPreview.preview.animals.length} animal(s) ready in review queue below
             </span>
           </div>
@@ -223,7 +224,7 @@ export function ArchiveStagingSection(props: ArchiveStagingSectionProps) {
           <div
             role="status"
             aria-live="polite"
-            className="p-3 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/60 text-base flex flex-wrap items-center justify-between gap-2"
+            className={`p-3 ${CLASSES.u} border-[var(--workspace-sage)]/60 text-base ${CLASSES.s}`}
           >
             <span className="text-[var(--workspace-ink)]">{templateNotice}</span>
             {activePlatformId !== 'universal-pedigree' &&
@@ -234,7 +235,7 @@ export function ArchiveStagingSection(props: ArchiveStagingSectionProps) {
                   setSelectedPlatformId('universal-pedigree');
                   setCsvColumnMapping({});
                 }}
-                className="min-h-[44px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-base font-semibold hover:bg-[var(--workspace-subtle)] shrink-0"
+                className={`min-h-[44px] px-2.5 py-1 ${CLASSES.A} border ${CLASSES.f} ${CLASSES.P} shrink-0`}
               >
                 Switch to Spreadsheet Importer
               </button>
@@ -245,10 +246,10 @@ export function ArchiveStagingSection(props: ArchiveStagingSectionProps) {
         {/* Staged ZIP Tray */}
         {stagedArchives.length > 0 && (
           <div className="space-y-1.5">
-            <div className="text-base font-medium text-[var(--workspace-muted)]">
+            <div className={`text-base ${CLASSES.M}`}>
               {importer.id === 'herdboss' ? 'Staged Export Archives' : 'Files to import'} ({stagedArchives.length}):
             </div>
-            <div className="divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-xl bg-[var(--workspace-canvas)]">
+            <div className={`divide-y divide-[var(--workspace-border)] ${CLASSES.a} ${CLASSES.m}`}>
               {stagedArchives.map((arch, idx) => (
                 <div
                   key={arch.fileName}
@@ -256,16 +257,16 @@ export function ArchiveStagingSection(props: ArchiveStagingSectionProps) {
                 >
                   <div className="flex items-center gap-2 min-w-0">
                     <FileArchive
-                      className="w-4 h-4 text-[var(--workspace-sage)] shrink-0"
+                      className={`w-4 h-4 ${CLASSES.n}`}
                       aria-hidden="true"
                     />
-                    <span className="font-mono text-[var(--workspace-muted)] shrink-0">
+                    <span className={`${CLASSES.I} shrink-0`}>
                       {importer.id === 'herdboss' ? 'ZIP' : 'File'} #{idx + 1}:
                     </span>
                     <span className="font-medium min-w-0 break-words" title={arch.fileName}>
                       {arch.fileName}
                     </span>
-                    <span className="font-mono text-base text-[var(--workspace-muted)] shrink-0">
+                    <span className={`font-mono ${CLASSES.b} shrink-0`}>
                       ({formatByteSizePure(arch.bytes.byteLength)})
                     </span>
                   </div>
@@ -292,7 +293,7 @@ export function ArchiveStagingSection(props: ArchiveStagingSectionProps) {
         <div
           role="status"
           aria-live="polite"
-          className="p-3 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/60 text-base font-medium text-[var(--workspace-ink)]"
+          className={`p-3 ${CLASSES.u} border-[var(--workspace-sage)]/60 text-base ${CLASSES.R}`}
         >
           {emptyFilesNotice}
         </div>
@@ -301,7 +302,7 @@ export function ArchiveStagingSection(props: ArchiveStagingSectionProps) {
       {isParsingArchive && (
         <div
           role="status"
-          className="p-3 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] text-base font-medium"
+          className={`p-3 rounded-xl ${CLASSES.k} ${CLASSES.v}`}
         >
           Unpacking and scanning archive in background worker...
         </div>
@@ -310,7 +311,7 @@ export function ArchiveStagingSection(props: ArchiveStagingSectionProps) {
       {effectiveParseError && (
         <div
           role="alert"
-          className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-base font-medium"
+          className={`p-3 rounded-xl ${CLASSES.c} ${CLASSES.v}`}
         >
           {effectiveParseError}
         </div>
