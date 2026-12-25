@@ -456,7 +456,6 @@ export async function exportPedigreePortableVault(
   const { exportPortableVault } = await import('@features/backup-vault');
   return exportPortableVault(storage, {
     appFormatTag: PEDIGREE_VAULT_FORMAT_TAG,
-    schemaVersion: 6,
     keyPrefix: 'pedigree:',
     compressZip: options.compressZip,
   });
@@ -471,6 +470,9 @@ export async function restorePedigreePortableVault(
   const res = await restorePortableVault(storage, input, {
     expectedAppFormatTag: PEDIGREE_VAULT_FORMAT_TAG,
     clearExisting: options.clearExisting,
+    // Vaults written before the engine sealed the envelope labels keep restoring, as they did
+    // before the engine bump; their bundle checksum is still verified.
+    allowLegacyChecksum: true,
   });
   return { restoredCount: res.restoredCount };
 }

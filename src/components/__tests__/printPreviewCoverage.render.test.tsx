@@ -12,7 +12,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { ComponentProps } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { IPlatformBridge, PlatformCapabilities, PlatformShellType } from '@engine/bridge';
+import type { IPlatformBridge, PlatformCapabilities, PlatformShellType } from '@engine/bridge/index';
 import {
   browserDiagnosticsPort,
   resetDiagnosticsPort,

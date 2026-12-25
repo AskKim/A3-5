@@ -15,7 +15,7 @@
 
 import { renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { IPlatformBridge } from '@engine/bridge';
+import type { IPlatformBridge } from '@engine/bridge/index';
 import type { WorkspaceSnapshot } from '../../domain/models';
 import type { AnimalPhoto, FeedBatch, LedgerEntry } from '../../domain/models';
 import { makeAnimal, makeEmptySnapshot } from '../../domain/__tests__/testFixtures';

@@ -12,7 +12,7 @@
 
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { IPlatformBridge } from '@engine/bridge';
+import type { IPlatformBridge } from '@engine/bridge/index';
 import type { AnimalPhoto, WorkspaceSnapshot } from '../../domain/models';
 import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 import type { HealthReport } from '../../domain/dataHealthCheck';

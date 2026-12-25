@@ -41,7 +41,7 @@ import { buildBrowserMatrixEntries } from './development/runtimeBrowserMatrix';
 import { StorageWorkspace } from './development/StorageWorkspace';
 import type { DevelopmentScreenProps } from './development/developmentTypes';
 import { usePlatformBridge } from '@app/PlatformBridgeContext';
-import type { PlatformDiagnosticEvent } from '@engine/bridge';
+import type { PlatformDiagnosticEvent } from '@engine/bridge/index';
 import { getPausedBackgroundJobs, PausedBackgroundJob, subscribePausedBackgroundJobs } from '../app/ports/backgroundFreezeCoordinator';
 import { getDiagnosticsPort } from '../app/ports/diagnostics';
 import { detectCurrentBrowserCompatibility } from '../app/ports/deviceCapabilityDetector';

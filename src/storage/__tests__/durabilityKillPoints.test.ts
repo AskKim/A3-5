@@ -48,7 +48,7 @@ import {
   writeDatabaseBytes,
 } from '../databaseStore';
 import { IDB_PRIMARY_KEY } from '../sqliteIdbPersistence';
-import { setOpfsRootResolverForTest } from '@engine/storage';
+import { setOpfsRootResolverForTest } from '@engine/storage/index';
 import { WebSqliteAdapter } from '../webSqliteAdapter';
 import { createSqlJsStatic } from '../webSqliteRuntime';
 
@@ -631,6 +631,7 @@ function fakeRoot() {
                 : new Uint8Array(buffer.buffer, buffer.byteOffset, buffer.byteLength);
           const at = options?.at ?? 0;
           let take = source.byteLength;
+          let reported = take;
           let killed = false;
           if (killSwitch && killSwitch.file === file.name) {
             const allowed = killSwitch.afterBytes - killSwitch.written;
@@ -638,11 +639,14 @@ function fakeRoot() {
             take = Math.min(take, allowed);
             killSwitch.written += take;
             killed = take < source.byteLength;
+            reported = take;
           }
           if (shortWrite === file.name) {
             shortWrite = null;
             shortWriteUsed = true;
             take = Math.min(take, Math.floor(source.byteLength / 2));
+            // Reports the full write while storing only half, so the file lands short silently.
+            reported = source.byteLength;
           }
           const head = file.bytes.slice(0, at);
           const next = new Uint8Array(head.byteLength + take);
@@ -651,7 +655,7 @@ function fakeRoot() {
           file.bytes = next;
           file.written = true;
           if (killed) throw new Error('durability harness: writer killed mid-write');
-          return take;
+          return reported;
         },
         flush() {},
         getSize: () => file.bytes.byteLength,
@@ -678,7 +682,11 @@ function fakeRoot() {
       const dir = dirFor(namespace);
       let file = dir.get(name);
       if (!file) {
-        if (!options?.create) throw new Error(`missing file ${name}`);
+        if (!options?.create) {
+          const err = new Error(`missing file ${name}`);
+          err.name = 'NotFoundError';
+          throw err;
+        }
         file = { name, bytes: new Uint8Array(0), written: false };
         dir.set(name, file);
       }

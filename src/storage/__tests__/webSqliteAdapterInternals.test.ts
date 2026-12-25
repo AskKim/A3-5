@@ -173,7 +173,7 @@ import {
   IDB_PRIMARY_KEY,
   IDB_WRITE_EPOCH_KEY,
 } from '../sqliteIdbPersistence';
-import type { IStorageAdapter } from '@engine/storage';
+import type { IStorageAdapter } from '@engine/storage/index';
 import { createSqlJsStatic } from '../webSqliteRuntime';
 import { SQLITE_SCHEMA_VERSION } from '../webSqliteSchema';
 import { NEWER_DATABASE_RELOAD_SENTENCE } from '../databaseChange';

@@ -12,7 +12,7 @@ under its own licence; nothing here relicenses it.
 Third-Party Components
 
 Package	Version	Licence
-@askkim/offline-pwa-engine	0.1.0-alpha.4	AGPL-3.0-or-later
+@askkim/offline-pwa-engine	0.1.0-alpha.5	AGPL-3.0-or-later
 @sqlite.org/sqlite-wasm	3.55.0-build1	Apache-2.0
 bmp-js	0.1.0	MIT
 fflate	0.8.4	MIT
