@@ -347,6 +347,52 @@ describe('cleanup-failed-branches', () => {
     expect(formatCleanupReport(summary)).toContain('Deleted (stale unresolvable)');
   });
 
+  it('does not let merge conflicts starve maxRescuePerRun or stale-delete skipped branches', async () => {
+    const fx = setupFixture();
+    git(fx.dev, ['checkout', '-q', '-b', 'conflict-first', fx.baseSha]);
+    writeFile(fx.dev, 'src/base.ts', 'export const base = 42;\n');
+    git(fx.dev, ['add', '-A']);
+    git(fx.dev, ['commit', '-q', '-m', 'conflicting edit']);
+    const conflictSha = git(fx.dev, ['rev-parse', 'HEAD']);
+    pushFailedBranch(fx, 'failed-9200-a-conflict', conflictSha);
+
+    git(fx.dev, ['checkout', '-q', '-b', 'clean-after', fx.baseSha]);
+    writeFile(fx.dev, 'src/after.ts', 'export const after = 1;\n');
+    git(fx.dev, ['add', '-A']);
+    git(fx.dev, ['commit', '-q', '-m', 'clean edit after conflict']);
+    const cleanSha = git(fx.dev, ['rev-parse', 'HEAD']);
+    pushFailedBranch(fx, 'failed-9200-b-clean', cleanSha);
+
+    advanceMain(fx, 'src/base.ts', 'export const base = 7;\n', 'main conflict edit');
+    const tipTime = Number(git(fx.dev, ['show', '-s', '--format=%ct', cleanSha]));
+
+    // With maxRescuePerRun=0, nothing is attempted and nothing is stale-deleted.
+    const { summary: skipped } = await runCleanup(fx, {
+      rescue: true,
+      maxRescuePerRun: 0,
+      maxAgeHours: 72,
+      now: tipTime + 100 * 3600,
+      runRescueChecks: () => ({ ok: true, detail: 'ok' }),
+    });
+    expect(skipped.rescued).toBe(0);
+    expect(skipped.deletedStale).toBe(0);
+    expect(branchExists(fx, 'failed-9200-a-conflict')).toBe(true);
+    expect(branchExists(fx, 'failed-9200-b-clean')).toBe(true);
+
+    // With maxRescuePerRun=1, the instant conflict does NOT consume the slot, so the clean branch IS rescued.
+    const { summary: rescued } = await runCleanup(fx, {
+      rescue: true,
+      maxRescuePerRun: 1,
+      maxAgeHours: 72,
+      now: tipTime + 100 * 3600,
+      runRescueChecks: () => ({ ok: true, detail: 'ok' }),
+    });
+    expect(rescued.rescued).toBe(1);
+    expect(rescued.deletedStale).toBe(1);
+    expect(branchExists(fx, 'failed-9200-a-conflict')).toBe(false);
+    expect(branchExists(fx, 'failed-9200-b-clean')).toBe(true);
+  });
+
   it('extracts failed gate names and formats ages', () => {
     expect(extractFailedGate('failed-1-abc: verify:gates: [verify:gates] FAIL verify:wire')).toBe('verify:wire');
     expect(extractFailedGate('failed-1-abc: dev precache: 10 > 5')).toBe('verify:bundle-budget');
