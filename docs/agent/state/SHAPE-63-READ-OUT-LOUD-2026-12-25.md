@@ -233,6 +233,38 @@ Shape 52 counted engine `b0d65fc8`; current engine `main` is `c169fd13`. The cur
 | `primitives/deviceCapabilityProfile.ts` | Your device or browser may have limited memory for building large compressed .ZIP files. | This device may not have enough memory to make a large backup file. Save a smaller backup file instead. |
 | `primitives/deviceCapabilityProfile.ts` | You can still try creating the .ZIP archive below. | You can still try making the backup file below. If it fails or reloads the page, use the smaller backup option. |
 
+#### First run — first 25 plain rewrites (2026-12-25)
+
+First 25 rows of the First run list above, in table order. The old lines stay unchanged above. Each rewrite uses common words, active voice and one action per sentence, and keeps the same meaning as the old line.
+
+| Engine file | Original sentence | Plain rewrite (2026-12-25) |
+| --- | --- | --- |
+| `primitives/browserRuntimeSurfaces.ts` | Launch it from the taskbar, Dock or applications list; it opens in a standalone app frame. | Open the app from the taskbar, Dock or app list. It opens in its own window. |
+| `primitives/browserRuntimeSurfaces.ts` | Installed Chromium apps get durable origin storage and can hold persistent storage. | An installed app keeps its saved records on this device. Allow the browser to keep site data when it asks. |
+| `primitives/browserRuntimeSurfaces.ts` | Install prompt and a standalone app frame | An Install button and its own app window. Tap Install to open the app in its own window. |
+| `primitives/browserRuntimeSurfaces.ts` | Direct folder access for backup sync | A folder you pick for automatic backup copies. Pick a folder to keep backup copies up to date. |
+| `primitives/browserRuntimeSurfaces.ts` | Full speed: WebAssembly SQLite, OPFS vault, folder backups, share and download exports. | Full speed with fast local saving, backup copies in a folder, sharing and backup files. Use Chrome or Edge for this setup. |
+| `primitives/browserRuntimeSurfaces.ts` | Launch it from the Dock; it keeps its own frame and storage. | Open it from the Dock. It keeps its own window and its own saved data. |
+| `primitives/browserRuntimeSurfaces.ts` | Safari has no direct folder picker, so backups download or save through the system dialog. | Safari cannot pick a backup folder. Backups download or save through the system dialog. |
+| `primitives/browserRuntimeSurfaces.ts` | Safari can evict site data under disk pressure; a Dock install plus a recent export is the safety net. | Safari can clear site data when disk space is low. Install the app to the Dock and keep a recent backup copy. |
+| `primitives/browserRuntimeSurfaces.ts` | OPFS vault and WebAssembly SQLite (Safari 16.4+) | Fast local saving and backup copies in Safari 16.4 or later. Use Safari 16.4 or later for this setup. |
+| `primitives/browserRuntimeSurfaces.ts` | Add to Dock gives a standalone frame | Add to Dock opens the app in its own window. Use Add to Dock to get a separate window. |
+| `primitives/browserRuntimeSurfaces.ts` | No direct folder picker, so no live Backup Sync Folder | Safari cannot pick a backup folder, so a live Backup Sync Folder is not available. Save backup files instead. |
+| `primitives/browserRuntimeSurfaces.ts` | Eviction risk without a Dock install | Safari may clear saved data if you do not add the app to the Dock. Add it to the Dock before you rely on it. |
+| `primitives/browserRuntimeSurfaces.ts` | Full SQLite and vault support; backups move through files rather than a synced folder. | Fast local saving and backup copies work in Safari. Move backups through files instead of a synced folder. |
+| `primitives/browserRuntimeSurfaces.ts` | No in-page install on Firefox | Firefox cannot install the app from the page. Use it in a tab, or open it in Chrome, Edge or Safari on a Mac. |
+| `primitives/browserRuntimeSurfaces.ts` | Firefox does not fire an install prompt and has no manifest install on macOS or Linux. | Firefox does not show an Install button on macOS or Linux. Open the app in Chrome, Edge or Safari on a Mac to install it. |
+| `primitives/browserRuntimeSurfaces.ts` | Use Timestamped Backup (.JSON) or a .ZIP export; Firefox has no folder picker for a sync folder. | Save a dated backup file or a .ZIP export in Firefox; it cannot pick a sync folder. Keep that file off this device. |
+| `primitives/browserRuntimeSurfaces.ts` | Firefox storage is durable but is cleared with site data, and there is no installed copy to keep it separate. | Firefox keeps data until you clear its site data, and it has no installed app to keep data separate. Keep a backup file off this device. |
+| `primitives/browserRuntimeSurfaces.ts` | Full WebAssembly SQLite and OPFS support | Fast local saving and file saving work fully. Use Firefox for this setup. |
+| `primitives/browserRuntimeSurfaces.ts` | No install prompt and no standalone frame (except Windows taskbar pinning) | Firefox does not show an Install button or open in its own window, except when you pin it on Windows. Pin it on Windows, or use another browser to install. |
+| `primitives/browserRuntimeSurfaces.ts` | No File System Access folder picker | Firefox cannot pick a backup folder. Save backup files instead. |
+| `primitives/browserRuntimeSurfaces.ts` | No Web Share on desktop | Desktop Firefox cannot share files directly. Download the file and share it yourself. |
+| `primitives/browserRuntimeSurfaces.ts` | Works fully in a tab; no installed app and no live backup folder. | Firefox runs the app fully in a tab, with no installed app and no live backup folder. Save backup files instead. |
+| `primitives/browserRuntimeSurfaces.ts` | Tap the install prompt, or menu → Add to Home screen → Install. | Tap Install. Or open the menu, choose Add to Home screen, then choose Install. |
+| `primitives/browserRuntimeSurfaces.ts` | Launch it from the Home Screen or app drawer; Chrome installs a real Web App (WebAPK), not a bookmark. | Open the app from the Home Screen or app list. Chrome installs an app, not just a bookmark. |
+| `primitives/browserRuntimeSurfaces.ts` | Android clears site data under storage pressure; an installed Web App is far less likely to lose it. | Android can clear saved data when space is low. Install the app to make data loss less likely. |
+
 #### Save (68 of 372)
 
 | Engine file | Original sentence | Plain replacement |
