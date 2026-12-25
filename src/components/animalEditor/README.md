@@ -5,6 +5,7 @@ export names; callers do not change. Behaviour, wording, ids and test selectors 
 
 | File | Owns |
 | --- | --- |
+| `useAnimalEditorModalState.ts` | The modal-level state hook — warnings, photo picker, unsaved-changes guard, remote update sync, birth date parts and the form state it wraps. |
 | `useAnimalEditorForm.ts` | The animal editor's form state as one action-typed reducer — the 41 edited fields, their initial values from the animal and species defaults, and memoised setters that still accept a value or an updater. |
 | `AnimalEditorCageField.tsx` | The Cages module's cage/pen assignment field in the animal editor — label, cage suggestion list and live occupancy/capacity reading. |
 | `AnimalEditorFooter.tsx` | The animal editor footer: age warning, Delete Animal flow, unsaved-changes ask row and Cancel/Save buttons. |
