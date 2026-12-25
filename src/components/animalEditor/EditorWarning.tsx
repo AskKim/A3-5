@@ -12,7 +12,7 @@ import React, { type RefObject } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import { ALERT_HEADER_ROW_CLASS, INK_BODY_CLASS, INK_SEMIBOLD_CLASS, ROW_END_CLASS, SECONDARY_BUTTON_REST } from './animalEditorClasses';
 
-export interface EditorWarningAction {
+interface EditorWarningAction {
   label: string;
   onClick: () => void;
   primary?: boolean;

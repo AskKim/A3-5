@@ -698,7 +698,7 @@ export function resolveAnimalsWithConflictChoices(
 export type SampleParentImportChoice = 'keep-mine' | 'keep-as-sample' | 'skip';
 
 /** One imported animal the preview flags because a sample animal is its parent or its match. */
-export interface SampleParentImportAnimal {
+interface SampleParentImportAnimal {
   animalId: string;
   name: string;
   tattoo: string;
@@ -744,7 +744,7 @@ const nameList = (names: string[]) =>
   names.slice(0, 5).join(', ') + (names.length > 5 ? ` and ${names.length - 5} more` : '');
 const displayName = (a: Animal) => a.name || a.tattoo || a.id;
 
-export function collectSampleParentImportImpact(params: {
+function collectSampleParentImportImpact(params: {
   existingAnimals: readonly Animal[];
   incomingAnimals: readonly Animal[];
   incomingBreedings?: readonly BreedingRecord[];
@@ -827,7 +827,7 @@ export function collectSampleParentImportImpact(params: {
   };
 }
 
-export interface SampleParentImportChoiceResult {
+interface SampleParentImportChoiceResult {
   animals: Animal[];
   breedings: BreedingRecord[];
   idRemap: Map<string, string>;

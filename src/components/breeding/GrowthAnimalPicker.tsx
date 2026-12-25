@@ -23,7 +23,7 @@ import {
 const FILTER_CONTROL = 'min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)] whitespace-nowrap';
 const FILTER_HELP_ID = 'growth-filter-help';
 
-export interface GrowthAnimalPickerProps {
+interface GrowthAnimalPickerProps {
   speciesProfile: SpeciesProfile;
   selectedAnimalIds: string[];
   selectedIdSet: Set<string>;

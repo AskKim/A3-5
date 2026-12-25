@@ -85,7 +85,6 @@ export const LOGICAL_COUNTER_LOCK_NAME = scopeStorageKey('pedigree_logical_count
 import { runTrackedTx } from '@engine/storage/trackedTransaction';
 
 export { runTrackedTx };
-export type { RunTrackedTxOptions } from '@engine/storage/trackedTransaction';
 
 // Deployment-scoped: preview and live share one origin, and a commit (or wipe) in one must
 // never reload a tab of the other (audit #1 findings 5 and 6).

@@ -79,7 +79,7 @@ const MAX_IDB_ENTRIES = 500;
  * Verbose memory samples are kept in memory only. They are the highest-volume writer and the least
  * useful thing to keep: persisting them was evicting real errors from the 500-entry window.
  */
-export const MAX_IN_MEMORY_DEBUG_ENTRIES = 30;
+const MAX_IN_MEMORY_DEBUG_ENTRIES = 30;
 /** One pressure log per condition per cooldown; a sustained 75% heap must not log every tick. */
 const PRESSURE_LOG_COOLDOWN_MS = 10 * 60_000;
 /** Writes between in-session retention prunes; see `scheduleRetentionPrune`. */
@@ -191,11 +191,6 @@ export function appendInMemoryDebugEntry(entry: DiagnosticLogEntry): void {
   while (inMemoryDebugEntries.length > MAX_IN_MEMORY_DEBUG_ENTRIES) {
     inMemoryDebugEntries.shift();
   }
-}
-
-/** A copy of the in-memory debug entries, so callers cannot mutate the shared ring. */
-export function getInMemoryDebugEntries(): DiagnosticLogEntry[] {
-  return [...inMemoryDebugEntries];
 }
 
 const subscribers = new Set<() => void>();

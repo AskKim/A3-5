@@ -21,7 +21,7 @@ import type {
 import type { AnimalConcurrentConflictField } from '../../domain/animalConflicts';
 import { ALERT_HEADER_ROW_CLASS, DANGER_ICON_CLASS, INK_BODY_CLASS, INK_SEMIBOLD_CLASS, MUTED_BODY_CLASS, ROW_END_CLASS, SECONDARY_BUTTON_REST, TEXT_INK_CLASS } from './animalEditorClasses';
 
-export interface AnimalEditorSaveFeedbackProps {
+interface AnimalEditorSaveFeedbackProps {
   aw: AnimalWithdrawalEvaluation | null;
   st: AnimalStatus;
   ia: Animal | null;

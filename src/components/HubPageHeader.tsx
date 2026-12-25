@@ -13,7 +13,7 @@
 import { ArrowLeft, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 
-export interface HubPageHeaderProps {
+interface HubPageHeaderProps {
   /** Icon shown inline before the title. */
   icon: LucideIcon;
   /** The screen title, usually `<Name> — <species>`. */
