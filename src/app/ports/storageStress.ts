@@ -31,7 +31,7 @@ import { purgeOpfsTmp } from '../../storage/opfsTempStream';
 import { readDatabaseBytesWritten, resetDatabaseBytesWritten } from '../../storage/writeAccounting';
 
 /** The storage facts the Storage Stress page is allowed to ask for. */
-export interface StorageStressStoragePort {
+interface StorageStressStoragePort {
   /** True when this browser has the local backup store the pre-run backup needs. */
   hasLocalBackupStore(): boolean;
   /** Writes one rolling backup through the app's own vault path. */

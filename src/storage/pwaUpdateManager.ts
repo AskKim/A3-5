@@ -69,7 +69,7 @@ const UPDATE_CHECK_TIMEOUT_MS = 8_000;
 const APPLY_UPDATE_FAILED_MESSAGE = 'Update did not finish. Try again.';
 const APPLY_UPDATE_OFFLINE_MESSAGE = 'Go online, then try again.';
 
-export interface PwaUpdateState {
+interface PwaUpdateState {
   updateAvailable: boolean;
   offlineReady: boolean;
   /** Browser downloaded a newer helper while Manual Offline Mode held the app's own checks. */
@@ -850,7 +850,7 @@ export function hasBlockingModalOpen(): boolean {
   return Boolean(document.querySelector('[role="dialog"]'));
 }
 
-export interface ApplyPwaUpdateOptions {
+interface ApplyPwaUpdateOptions {
   fetchImpl?: typeof fetch;
   /** Seam for tests: the precache purge. Defaults to `purgePrecacheCaches`. */
   purgeImpl?: () => Promise<number>;

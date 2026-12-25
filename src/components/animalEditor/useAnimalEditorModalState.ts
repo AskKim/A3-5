@@ -63,7 +63,7 @@ import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { useAnimalEditorForm } from './useAnimalEditorForm';
 
 // Short option keys keep the bundle budget; the hook destructures them back to the full names.
-export interface AnimalEditorModalStateOptions {
+interface AnimalEditorModalStateOptions {
   a: Animal | null;
   b?: string;
   c: SpeciesProfile;
@@ -84,7 +84,7 @@ export function splitIsoDateParts(value: string): { month: string; day: string; 
   return { year: match[1], month: match[2], day: match[3] };
 }
 
-export function joinIsoDateParts(parts: { month: string; day: string; year: string }): string {
+function joinIsoDateParts(parts: { month: string; day: string; year: string }): string {
   const month = parts.month.trim();
   const day = parts.day.trim();
   const year = parts.year.trim();

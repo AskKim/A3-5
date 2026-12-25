@@ -94,10 +94,7 @@ export type {
   GoogleCalendarDataSnapshot,
   GoogleCalendarEventRecord,
   GoogleCalendarEventSummary,
-  GoogleCalendarOAuthCallbackResult,
-  GoogleCalendarOAuthOptions,
   GoogleCalendarOption,
-  GoogleCalendarPushResult,
   GoogleCalendarUser,
 };
 

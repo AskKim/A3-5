@@ -588,7 +588,7 @@ const MANUAL_OFFLINE_STORAGE_KEY = scopeStorageKey('pedigree_manual_offline_v1')
 export const CLOCK_DRIFT_WARNING_THRESHOLD_MS = 5 * 60_000; // 5 minutes
 
 /** Why the app considers itself online or offline. */
-export type ConnectivityReason =
+type ConnectivityReason =
   | 'online'
   | 'manual_offline'
   | 'navigator_offline'

@@ -34,8 +34,8 @@ export function nearestChartHit<T extends { leftPct: number; topPct: number }>(
   return best;
 }
 
-export const CHART_HIT_MIN_SIZE_PX = 44;
-export const CHART_HIT_GAP_PX = 2;
+const CHART_HIT_MIN_SIZE_PX = 44;
+const CHART_HIT_GAP_PX = 2;
 
 /**
  * Spread chart point buttons that would overlap in the rendered layout so each keeps its own
@@ -43,7 +43,7 @@ export const CHART_HIT_GAP_PX = 2;
  * amount and centred on their original mean; the whole set is then kept inside the viewport when
  * it fits. The drawn SVG dots are not moved.
  */
-export function spreadChartHitPoints<T extends { leftPct: number; topPct: number }>(
+function spreadChartHitPoints<T extends { leftPct: number; topPct: number }>(
   hits: readonly T[],
   box: { left: number; top: number; width: number; height: number },
   viewportWidth: number,

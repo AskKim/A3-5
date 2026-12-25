@@ -49,7 +49,7 @@ import {
   releaseCanvas,
 } from '@utils/canvasUtils';
 
-export type PedigreeScanStatus =
+type PedigreeScanStatus =
   | 'detected'
   | 'partial'
   | 'no_text_found'
@@ -57,7 +57,7 @@ export type PedigreeScanStatus =
   | 'pdf_unsupported'
   | 'invalid_file';
 
-export type PedigreeScanEngine =
+type PedigreeScanEngine =
   | 'pdf-vector-text'
   | 'native-text-detector'
   | 'tesseract-js'

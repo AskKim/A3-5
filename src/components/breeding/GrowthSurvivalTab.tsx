@@ -48,7 +48,7 @@ export interface InspectedSeasonPoint {
 }
 
 
-export interface GrowthSurvivalTabProps {
+interface GrowthSurvivalTabProps {
   baseId: string;
   speciesProfile: SpeciesProfile;
   animals: Animal[];

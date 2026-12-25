@@ -17,7 +17,7 @@ import { WeightField } from '../WeightUnitSelect';
 
 const MUTED_11 = 'text-[11px] text-[var(--workspace-muted)]';
 
-export interface GrowthTargetCurveEditorProps {
+interface GrowthTargetCurveEditorProps {
   baseId: string;
   speciesProfile: SpeciesProfile;
   unit: WeightUnit;

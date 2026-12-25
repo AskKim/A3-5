@@ -1,7 +1,7 @@
 // Test-only image loader stand-in: one class with a fail flag for the load and error paths.
 import { vi } from 'vitest';
 
-export interface ControlledImageOptions {
+interface ControlledImageOptions {
   naturalWidth?: number;
   naturalHeight?: number;
   width?: number;
@@ -9,7 +9,7 @@ export interface ControlledImageOptions {
   fail?: boolean;
 }
 
-export class ControlledImage {
+class ControlledImage {
   decoding = '';
   naturalWidth = 0;
   naturalHeight = 0;
