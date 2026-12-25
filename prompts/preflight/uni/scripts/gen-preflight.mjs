@@ -265,7 +265,7 @@ export function renderAll() {
 
 function main() {
   const args = process.argv.slice(2);
-  const write = args.includes('--write') || args.includes('--write-wiring');
+  const write = args.includes('--write');
   const check = args.includes('--check');
 
   let rendered;

@@ -351,8 +351,8 @@ try {
   state.history.push(entry);
 
   state.last_error = effectiveStatus === 'failed' ? (cleanError ?? `Step ${stepId} failed`) : null;
-  // A human gate no longer holds the run. The step is recorded, its owner rows wait in
-  // src/domain/humanAttentionRegister.ts, and the release workflow prints them without holding the build.
+  // The preflight has no human gates: the recorded step is final for this run, and no owner row
+  // holds it open.
   if (nextStep) {
     state.resume_cursor = { phase, next_step_id: nextStep };
   }

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * Release-track guard tests: a release step may not be logged unless the sweep is finished for the
- * same branch and version, and the self-check the release runner points at must answer that same
+ * same branch and version, and the self-check the launcher's Release track points at must answer that same
  * question. Both drive the real scripts against a temporary state file, because the guard's whole
  * value is that it runs in the CLI a person actually calls.
  */
@@ -238,7 +238,7 @@ describe('no human gates in the preflight', () => {
 });
 
 describe('preflight-state --require-sweep self-check', () => {
-  it('never resumes a finished sweep into the release tail', () => {
+  it('never resumes a finished sweep into the release track', () => {
     const dir = fixture();
     const res = run(dir, STATE, ['--require-sweep']);
 
