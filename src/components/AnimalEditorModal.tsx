@@ -15,6 +15,16 @@
 import { CalendarDays, X } from 'lucide-react';
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useAnimalEditorForm } from './animalEditor/useAnimalEditorForm';
+import {
+  FIELD_LABEL_CLASS,
+  FIELD_INPUT_CLASS,
+  FIELD_INPUT_MONO_CLASS,
+  FIELD_ERROR_CLASS,
+  DETAILS_CLASS,
+  DETAILS_SUMMARY_CLASS,
+  DETAILS_BODY_CLASS,
+  NOTES_INPUT_CLASS,
+} from './animalEditor/animalEditorClasses';
 import { EarNumberCollisionDialog } from './animalEditor/EarNumberCollisionDialog';
 import { AnimalEditorOffloadPrompt } from './animalEditor/AnimalEditorOffloadPrompt';
 import { AnimalEditorPhotoSection } from './animalEditor/AnimalEditorPhotoSection';
@@ -216,8 +226,6 @@ interface AnimalEditorModalProps {
   onOpenRecoveryBackups?: () => void;
   onClose: () => void;
 }
-
-const FIELD_LABEL_CLASS = 'block text-xs font-medium text-[var(--workspace-muted)] mb-1';
 
 export function AnimalEditorModal({
   initialAnimal,
@@ -1312,13 +1320,13 @@ export function AnimalEditorModal({
 
           {/* The basics come first; paperwork a keeper may never need is folded away and labeled
               optional, so nothing is required that was not required before. */}
-          <details className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/40">
-            <summary className="cursor-pointer select-none px-4 py-3 text-xs font-semibold text-[var(--workspace-ink)]">
+          <details className={DETAILS_CLASS}>
+            <summary className={DETAILS_SUMMARY_CLASS}>
               {isAppRouteEnabled('pedigree-cards')
                 ? 'More details (optional) — owner, cost, sale and removal from breeding'
                 : 'More details (optional) — owner, cost and sale'}
             </summary>
-            <div className="px-4 pb-4 pt-1 space-y-5">
+            <div className={DETAILS_BODY_CLASS}>
 <AnimalEditorOwnershipFields
               baseId={baseId}
               ownershipType={ownershipType}
@@ -1512,7 +1520,7 @@ export function AnimalEditorModal({
                 <p
                   id={`${baseId}-weight-error`}
                   role="alert"
-                  className="mt-1 text-[11px] font-medium text-[var(--workspace-terracotta)]"
+                  className={FIELD_ERROR_CLASS}
                 >
                   {weightError}
                 </p>
@@ -1543,7 +1551,7 @@ export function AnimalEditorModal({
                   <p
                     id={`${baseId}-legs-error`}
                     role="alert"
-                    className="mt-1 text-[11px] font-medium text-[var(--workspace-terracotta)]"
+                    className={FIELD_ERROR_CLASS}
                   >
                     {legsFieldError}
                   </p>
@@ -1559,7 +1567,7 @@ export function AnimalEditorModal({
             where a parent goes. The rest of that group (genetics, registry numbers and notes) stays
             folded.
           */}
-          <section className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/40 px-4 pb-4 pt-3 space-y-1">
+          <section className={`${DETAILS_CLASS} px-4 pb-4 pt-3 space-y-1`}>
             <h3 className="text-xs font-semibold text-[var(--workspace-ink)]">Parents</h3>
             <AnimalEditorLineageParents
               baseId={baseId}
@@ -1583,11 +1591,11 @@ export function AnimalEditorModal({
             />
           </section>
 
-          <details className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/40">
-            <summary className="cursor-pointer select-none px-4 py-3 text-xs font-semibold text-[var(--workspace-ink)]">
+          <details className={DETAILS_CLASS}>
+            <summary className={DETAILS_SUMMARY_CLASS}>
               More details (optional) — genetics, registry numbers and notes
             </summary>
-            <div className="px-4 pb-4 pt-1 space-y-5">
+            <div className={DETAILS_BODY_CLASS}>
           <ModuleOwned moduleId="genetics" label="Animal Genetics & Carrier Records">
             <AnimalEditorGeneticsSection
               speciesProfile={speciesProfile}
@@ -1632,7 +1640,7 @@ export function AnimalEditorModal({
                 type="text"
                 value={registrationNumber}
                 onChange={(e) => setRegistrationNumber(e.target.value)}
-                className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono"
+                className={FIELD_INPUT_MONO_CLASS}
               />
             </RecordField>
             {showsEnabled && (
@@ -1651,13 +1659,13 @@ export function AnimalEditorModal({
                 }}
                 aria-invalid={grandChampionFieldError ? true : undefined}
                 aria-describedby={grandChampionFieldError ? `${baseId}-gc-error` : undefined}
-                className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono"
+                className={FIELD_INPUT_MONO_CLASS}
               />
               {grandChampionFieldError && (
                 <p
                   id={`${baseId}-gc-error`}
                   role="alert"
-                  className="mt-1 text-[11px] font-medium text-[var(--workspace-terracotta)]"
+                  className={FIELD_ERROR_CLASS}
                 >
                   {grandChampionFieldError}
                 </p>
@@ -1674,7 +1682,7 @@ export function AnimalEditorModal({
                 type="text"
                 value={breederName}
                 onChange={(e) => setBreederName(e.target.value)}
-                className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
+                className={FIELD_INPUT_CLASS}
               />
             </RecordField>
             <RecordField
@@ -1687,7 +1695,7 @@ export function AnimalEditorModal({
                 type="text"
                 value={ownerName}
                 onChange={(e) => setOwnerName(e.target.value)}
-                className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
+                className={FIELD_INPUT_CLASS}
               />
             </RecordField>
           </div>
@@ -1702,7 +1710,7 @@ export function AnimalEditorModal({
               rows={2}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              className="w-full px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
+              className={NOTES_INPUT_CLASS}
             />
           </RecordField>
 

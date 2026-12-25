@@ -1,0 +1,19 @@
+# `src/components/animalEditor/` — Animal Editor Modal Parts
+
+The parts split out of `src/components/AnimalEditorModal.tsx`. The modal keeps its public props and
+export names; callers do not change. Behaviour, wording, ids and test selectors stay the same.
+
+| File | Owns |
+| --- | --- |
+| `useAnimalEditorForm.ts` | The animal editor's form state as one action-typed reducer — the 41 edited fields, their initial values from the animal and species defaults, and memoised setters that still accept a value or an updater. |
+| `AnimalEditorCageField.tsx` | The Cages module's cage/pen assignment field in the animal editor — label, cage suggestion list and live occupancy/capacity reading. |
+| `AnimalEditorFooter.tsx` | The animal editor footer: age warning, Delete Animal flow, unsaved-changes ask row and Cancel/Save buttons. |
+| `AnimalEditorGeneticsSection.tsx` | The animal editor's genetics body — species genotype field, locus builder and variety-preset staging, rufus intensity, and the hidden-trait carrier disclosures with clearance proofs. |
+| `AnimalEditorOffloadPrompt.tsx` | The OPFS `/cold` offload prompt shown after a Sold/Deceased save. |
+| `AnimalEditorPhotoSection.tsx` | The animal editor's photo strip — the file input, staged count, error banner and removable staged thumbnails. |
+| `AnimalEditorSaveFeedback.tsx` | Save-time messages inside the animal editor: active withdrawal status, warning boxes, concurrent-conflict alert and save-failure alert. |
+| `AnimalEditorSpeciesFields.tsx` | The animal editor's species identity fields — the shared Breed picker and variety, plus the cage/pen field while `cages` is on. |
+| `DeleteAnimalDialog.tsx` | The screen before a delete: exact use counts, Keep it, Archive it and Delete anyway. |
+| `EarNumberCollisionDialog.tsx` | The dialog that replaces a silent duplicate-ear-number save with Edit, species settings and Add anyway. |
+| `EditorWarning.tsx` | The shared warning box for the editor's save-time alerts, with headline, detail and action buttons. |
+| `animalEditorClasses.ts` | The shared Tailwind class strings used by the split parts. |
