@@ -233,9 +233,9 @@ Shape 52 counted engine `b0d65fc8`; current engine `main` is `c169fd13`. The cur
 | `primitives/deviceCapabilityProfile.ts` | Your device or browser may have limited memory for building large compressed .ZIP files. | This device may not have enough memory to make a large backup file. Save a smaller backup file instead. |
 | `primitives/deviceCapabilityProfile.ts` | You can still try creating the .ZIP archive below. | You can still try making the backup file below. If it fails or reloads the page, use the smaller backup option. |
 
-#### First run — first 170 plain rewrites (2026-12-25)
+#### First run — first 230 plain rewrites (2026-12-25)
 
-First 170 rows of the First run list above, in table order. The old lines stay unchanged above. Each rewrite uses common words, active voice and one action per sentence, and keeps the same meaning as the old line.
+First 171 rows of the First run list and the first 59 rows of the Save list above, in table order. The old lines stay unchanged above. Each rewrite uses common words, active voice and one action per sentence, and keeps the same meaning as the old line.
 
 | Engine file | Original sentence | Plain rewrite (2026-12-25) |
 | --- | --- | --- |
@@ -409,8 +409,68 @@ First 170 rows of the First run list above, in table order. The old lines stay u
 | `primitives/deviceCapabilityProfile.ts` | Background archive Workers are unavailable in this browser, so .ZIP compression runs inside the main page tab and may struggle on large photo sets. | This browser cannot process files in the background. The app builds backup files in this tab and may not finish large photo sets. Save backups in smaller groups. |
 | `primitives/deviceCapabilityProfile.ts` | Timestamped Backup (.JSON) | Dated backup file. Save one regularly. |
 | `primitives/deviceCapabilityProfile.ts` | Your device or browser may have limited memory for building large compressed .ZIP files. | This device or browser may not have enough memory to make a large backup file. Save a smaller backup file instead. |
+| `primitives/deviceCapabilityProfile.ts` | You can still try creating the .ZIP archive below. | You can still try making the backup file below. If it fails or reloads the page, use the smaller backup option. |
+| `storage/storageWatch.ts` | The device is full, so the last save did not reach storage. | The device is full, so the app could not save your last change. Save a backup file now. |
+| `storage/storageWatch.ts` | Export a backup now. | Save a backup file now. Choose a folder or drive with free space. |
+| `storage/storageWatch.ts` | The saved database could not be read. | The app could not read your saved records. Save a backup file now. |
+| `storage/storageWatch.ts` | A copy is kept here. | The app kept a copy of the unreadable records in this browser. Save a backup file now. |
+| `storage/storageWatch.ts` | Export a backup now. | Save a backup file now. Keep it somewhere safe. |
+| `storage/storageWatch.ts` | The database driver did not load, so this store holds none of your records. | The app's saving did not start, so this store holds no records. Save or restore a backup file now. |
+| `storage/storageWatch.ts` | Export a backup now. | Save a backup file now. Restore it after you reload the app. |
+| `storage/storageWatch.ts` | Another tab is saving. | Another browser tab is saving right now. Wait for it to finish, then try again. |
+| `storage/storageWatch.ts` | This tab is read-only. | This tab cannot save until the other tab finishes. Wait a moment and try again. |
+| `storage/crossTabSync.ts` | Another tab is saving. | Another browser tab is saving right now. Wait for it to finish, then try again. |
+| `storage/crossTabSync.ts` | This tab is read-only for now. | This tab cannot save for now. Wait for the other tab to finish and try again. |
+| `storage/browserStorageAdapters.ts` | IndexedDB is unavailable in this environment | This browser cannot keep app records for you. Use a browser that allows saved site data, or open the installed app. |
+| `storage/browserStorageAdapters.ts` | Failed to open IndexedDB database | The app could not open its saved records. Close other tabs and try again. |
+| `storage/browserStorageAdapters.ts` | IndexedDB failed to initialize | The app could not start saving records. Reload the page and try again. |
+| `storage/browserStorageAdapters.ts` | IndexedDB read failed | The app could not read your saved data. Reload the page and try again. |
+| `storage/browserStorageAdapters.ts` | IndexedDB clear failed | The app could not clear saved data. Reload the page and try again. |
+| `storage/browserStorageAdapters.ts` | IndexedDB clear transaction failed | The app could not finish clearing saved data. Reload the page and try again. |
+| `storage/browserStorageAdapters.ts` | IndexedDB keys query failed | The app could not list saved records. Reload the page and try again. |
+| `storage/browserStorageAdapters.ts` | IndexedDB count failed | The app could not count saved records. Reload the page and try again. |
+| `storage/browserStorageAdapters.ts` | IndexedDB batch transaction aborted | The app stopped a group of saves before they finished. Check free space and try again. |
+| `storage/browserStorageAdapters.ts` | IndexedDB batch transaction failed | The app could not finish saving a group of changes. Try again. |
+| `storage/browserStorageAdapters.ts` | OPFS is not supported in this runtime | This browser cannot open file saving for app data. Use a supported browser or the installed app. |
+| `storage/browserStorageAdapters.ts` | OPFS root directory unavailable | The app could not open its file saving folder. Reload the page and try again. |
+| `storage/resilientStorageAdapter.ts` | Failed to initialize iOS native storage bridge | The installed app could not start saving records. Reload the app and try again. |
+| `storage/resilientStorageAdapter.ts` | iOS WKWebView requires native SQLite storage bridge to avoid 7-day WebKit eviction | The in-app browser cannot keep data safely for seven days without the app's built-in saving. Open the installed app instead. |
+| `storage/resilientStorageAdapter.ts` | iOS WKWebView requires a working native SQLite storage bridge; refusing evictable browser storage fallback | The app needs its built-in saving feature to keep records safe, and that feature did not start. Open the installed app and reload it. |
+| `storage/resilientStorageAdapter.ts` | Pre-pool snapshot verification failed | The app could not check its first backup copy before starting. Reload the app and try again. |
+| `storage/resilientStorageAdapter.ts` | OPFS SAH-pool init timed out after …ms | The app's file saving took too long to start. Reload the app and try again. |
+| `storage/resilientStorageAdapter.ts` | init failed | The app's saving setup failed. Reload the app and try again. |
+| `storage/resilientStorageAdapter.ts` | Falling back from the OPFS SAH-pool VFS: … | The app could not start its fast file saving, so it is using a slower option. Check free space and reload the app. |
+| `storage/resilientStorageAdapter.ts` | The saved database could not be read; a copy is kept at … | The app could not read the saved records, so it kept a copy for safety. Save or restore a backup file now. |
+| `storage/resilientStorageAdapter.ts` | Falling back from …: … | The app could not use one saving option, so it is using another. Reload the app if saving fails. |
+| `storage/resilientStorageAdapter.ts` | No persistent storage adapter is available in the current environment | The app found no place to keep records on this device. Free some space and reload the app. |
+| `storage/sqliteWasmStorageAdapter.ts` | SQLite WASM database failed to initialize | The app's fast local saving did not start. Reload the app and try again. |
+| `storage/sqliteWasmStorageAdapter.ts` | Invalid SQLite 3 binary file header | The saved records file is damaged or is not an app file. Restore a backup file instead. |
+| `storage/sqliteOpfsVfsAdapter.ts` | OPFS SAH-pool VFS is not supported in this runtime | This browser cannot save files on this device. Use a supported browser or the installed app. |
+| `storage/sqliteOpfsVfsAdapter.ts` | OPFS SAH-pool database failed PRAGMA integrity_check | The fast local saving failed its health check. Restore a backup file before you add records. |
+| `storage/sqliteOpfsVfsAdapter.ts` | Refusing to open pool with newer format version … (supported …) | This data was saved by a newer app version this app cannot open. Update the app or use a backup file. |
+| `storage/sqliteOpfsVfsAdapter.ts` | Refusing to import snapshot with newer format version … | This backup file was made by a newer app version this app cannot read. Update the app before you restore it. |
+| `storage/sqliteOpfsVfsAdapter.ts` | OPFS SAH-pool VFS adapter is not initialized | The app's file saving is not ready. Reload the app and try again. |
+| `storage/opfsStream.ts` | FileReader did not return an ArrayBuffer. | The browser could not read the file. Reload the page and try again. |
+| `storage/opfsStream.ts` | Failed to read binary blob. | The app could not read the saved file. Reload the page and try again. |
+| `storage/opfsStream.ts` | Binary blob read aborted. | The app stopped reading the saved file. Try the action again. |
+| `storage/opfsStream.ts` | Blob binary reader is unavailable in this browser. | This browser cannot read saved files for the app. Use a supported browser or the installed app. |
+| `storage/opfsStream.ts` | Failed to read text blob. | The app could not read the saved text. Reload the page and try again. |
+| `storage/opfsStream.ts` | Text blob read aborted. | The app stopped reading the saved text. Try the action again. |
+| `storage/opfsStream.ts` | navigator.storage.getDirectory is unavailable | This browser cannot open its file saving folder. Use a supported browser or the installed app. |
+| `storage/opfsStream.ts` | OPFS root directory returned null | The browser did not return a file saving folder. Reload the page and try again. |
+| `storage/opfsStream.ts` | OPFS root resolver rejected — using fallback storage | The app could not open its saved-file folder and is using a backup method. Reload the page, then save a backup file. |
+| `storage/opfsStream.ts` | Could not open Origin Private File System root directory — using fallback storage | The app could not open its saved-file folder and is using a backup method. Reload the page, then save a backup file. |
+| `storage/opfsStream.ts` | Failed to create OPFS writable stream — falling back to sync handle | The app could not start a file write and is using another method. Reload the page if saving fails. |
+| `storage/opfsStream.ts` | OPFS file handle supports neither createWritable nor createSyncAccessHandle. | This browser cannot write the file the way the app needs. Use a supported browser or the installed app. |
+| `storage/opfsStream.ts` | OPFS chunk writer is already closed. | The app tried to write to a file that was already closed. Reload the page and try again. |
+| `storage/nativeBridgeStorageAdapter.ts` | Native storage bridge is unavailable | The installed app's saving is not available. Reload the app and try again. |
+| `storage/nativeBridgeStorageAdapter.ts` | Native storage bridge is not configured in this environment | The installed app's saving is not set up in this browser. Open the installed app instead. |
+| `storage/nativeBridgeStorageAdapter.ts` | Native storage bridge write failed | The app could not save your change in its storage. Free some space and try again. |
+| `storage/nativeBridgeStorageAdapter.ts` | Native storage bridge delete failed | The app could not delete the saved item. Reload the app and try again. |
+| `bridge/platformBridge.ts` | Rejected malformed external URL | The app blocked a bad web address. Check the link and try again. |
+| `bridge/platformBridge.ts` | Blocked external URL with disallowed protocol: … | The app blocked a link with an unsafe address type. Check the link and try again. |
 
-Count: 170 of 372 entries on this page are rewritten. 202 still need plain words.
+Count: 230 of 372 entries on this page are rewritten. 142 still need plain words.
 
 #### Save (68 of 372)
 
