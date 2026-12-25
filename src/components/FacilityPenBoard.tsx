@@ -52,7 +52,8 @@ interface FacilityPenBoardProps {
   onClearHighlightedCage?: () => void;
   onOpenAnimal: (animalId: string) => void;
   onSaveCage: (
-    draft: Omit<CageLocation, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
+    draft: Omit<CageLocation, 'id' | 'createdAt' | 'updatedAt'> & { id?: string },
+    baseRev?: number
   ) => Promise<boolean | void> | void;
   onDeleteCage: (id: string) => void;
   onAssignAnimalToCage?: (animalId: string, nextCageLabel: string) => Promise<boolean | void> | void;
@@ -167,7 +168,7 @@ export function FacilityPenBoard({
       const feedStockRemaining = parseOptionalPosNum(editDraft.feedStockRemaining);
       const feedLowThreshold = parseOptionalPosNum(editDraft.feedLowThreshold);
       const maintenanceIntervalDays = parseOptionalPosInt(editDraft.maintenanceIntervalDays);
-      const saved = await onSaveCage({
+      const draft = {
         id: cage.id,
         species: cage.species,
         label: editDraft.label.trim(),
@@ -185,7 +186,11 @@ export function FacilityPenBoard({
         maintenanceIntervalDays,
         maintenanceTaskLabel: editDraft.maintenanceTaskLabel.trim() || undefined,
         lastMaintenanceDateIso: editDraft.lastMaintenanceDateIso.trim() || undefined,
-      });
+      };
+      const saved =
+        editDraft._baseRev == null
+          ? await onSaveCage(draft)
+          : await onSaveCage(draft, editDraft._baseRev);
       if (saved !== false) {
         setEditingCageId(null);
         setEditDraft(null);

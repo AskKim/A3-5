@@ -156,7 +156,7 @@ export function initializePedigreeRuntimeDefaults(bridge?: IPlatformBridge): IPl
   configureLazyRouteDefaults({
     reloadSessionKey: 'pedigree_chunk_reload_ts',
     pendingBootSessionKey: 'pedigree_pending_boot_ts',
-    freshReloadStorageKey: FRESH_RELOAD_STORAGE_KEY,
+    freshReloadStorageKey: scopeStorageKey(FRESH_RELOAD_STORAGE_KEY),
     onDiagnosticEvent: (entry) => logDiagnosticEvent(entry),
     onCleanSessionExit: () => markCleanSessionExit(),
     onReactCrash: (error, stack) => recordReactCrash(error, stack),

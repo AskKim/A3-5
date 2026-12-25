@@ -50,13 +50,14 @@ import {
   SyncFileHandleLike,
 } from './localSyncChannels';
 import { getSafeLocalStorage } from './storageProbes';
+import { scopeStorageKey } from './storageNamespace';
 import { getAdjustedNowIsoUtc } from './storageProtection';
 
 const VET_DOCS_HANDLE_KEY = 'vet_docs_folder';
-const VET_DOCS_META_LS_KEY = 'pedigree.vetDocsMeta.v1';
-const RESTRICTED_WIKI_SOURCES_LS_KEY = 'pedigree.restrictedWikiSources.v1';
-export const PREFERRED_WIKI_SOURCES_LS_KEY = 'pedigree.preferredWikiSources.v1';
-const ALLOWED_WIKI_LANGUAGES_LS_KEY = 'pedigree.allowedWikiLanguages.v1';
+const VET_DOCS_META_LS_KEY = scopeStorageKey('pedigree.vetDocsMeta.v1');
+const RESTRICTED_WIKI_SOURCES_LS_KEY = scopeStorageKey('pedigree.restrictedWikiSources.v1');
+export const PREFERRED_WIKI_SOURCES_LS_KEY = scopeStorageKey('pedigree.preferredWikiSources.v1');
+const ALLOWED_WIKI_LANGUAGES_LS_KEY = scopeStorageKey('pedigree.allowedWikiLanguages.v1');
 
 type VetDocPermissionState = 'granted' | 'prompt' | 'denied' | 'unsupported';
 
