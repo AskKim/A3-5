@@ -24,8 +24,9 @@ The job is report-only. It never edits the register, never pushes to `main` and 
 request. Closing or rewriting a row is Kim's or Bo's call.
 
 When the issue shows a moved anchor or a closed plan, read the row, update or remove it on a
-branch, and land the change through the Merge Train. The register itself is
-`src/domain/humanAttentionRegister.ts`.
+branch, and land the change through the Merge Train. The health of the queue is checked against
+[`HUMAN_QUEUE.md`](../../../HUMAN_QUEUE.md) at the repo root, the one source of truth for the queue;
+`src/domain/humanAttentionRegister.ts` mirrors it for the Admin page and these checks.
 
 **How to run it by hand:** GitHub → Actions → **Owner Register Digest** → **Run workflow** on
 `main`. Locally, `npx tsx scripts/owner-register-digest.ts --dry-run` prints the issue body and
@@ -59,6 +60,6 @@ State page: `AskKim/buffy` `agent/archive/state/owner-register-digest-2026-12-17
 - **Tests:** `src/domain/__tests__/ownerRegisterDigest.test.ts` covers the clean report, a simulated
   moved evidence anchor, a simulated closed tracked plan, both output parsers, the one-line ask,
   the dry run and a tool error. Tests never touch GitHub or edit the register.
-- **Never touches:** the register itself, prompts, the scorecard, `AskKim/Pedigree`, deploy files,
+- **Never touches:** `HUMAN_QUEUE.md`, the register mirror, prompts, the scorecard, `AskKim/Pedigree`, deploy files,
   budgets, ceilings, `npm run verify:*` thresholds, other workflows, or `export/`, `import/`,
   `upload/`, `old/`.
