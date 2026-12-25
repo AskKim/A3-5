@@ -443,6 +443,12 @@ export function FeedLedgerBiosecurityTab({
               </div>
             </div>
 
+            {directoryMatches.length === 0 && (
+              <p className="text-xs text-[var(--workspace-muted)]">
+                No feed manufacturer or recall source matches this filter, so clear the search or
+                choose All Categories.
+              </p>
+            )}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {directoryMatches.map((entry) => {
                 const telHref = `tel:${entry.hotlinePhone.replace(/[^0-9+]/g, '')}`;
