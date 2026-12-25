@@ -293,6 +293,7 @@ export function resolveThemeCssVariables(
     vars['--workspace-muted'] = mixHexColor(ink, surface, 0.38);
     vars['--workspace-subtle'] = mixHexColor(surface, ink, 0.08);
     vars['--workspace-border'] = mixHexColor(surface, ink, 0.16);
+    vars['--workspace-control-border'] = mixHexColor(surface, ink, 0.54);
     vars['--workspace-terracotta'] = terracottaText;
     vars['--workspace-sage-tint'] = mixHexColor(surface, primary, 0.2);
     vars['--workspace-terracotta-tint'] = mixHexColor(surface, accentFill, 0.35);
@@ -305,13 +306,12 @@ export function resolveThemeCssVariables(
     vars['--workspace-muted'] = mixHexColor(ink, surface, 0.42);
     vars['--workspace-subtle'] = mixHexColor(canvas, ink, 0.07);
     vars['--workspace-border'] = mixHexColor(canvas, ink, 0.18);
+    vars['--workspace-control-border'] = vars['--workspace-border'];
     vars['--workspace-terracotta'] = terracottaText;
     vars['--workspace-sage-tint'] = mixHexColor(surface, primary, 0.16);
     vars['--workspace-terracotta-tint'] = mixHexColor(surface, accentFill, 0.16);
     vars['--workspace-slate-tint'] = mixHexColor(surface, secondary, 0.15);
   }
-  // Alpha-1 had no separate control border; interactive controls use the soft border colour.
-  vars['--workspace-control-border'] = vars['--workspace-border'];
   // Filled accent buttons use the accent fill itself.
   vars['--workspace-terracotta-button'] = accentFill;
   return vars;
