@@ -30,7 +30,7 @@
 
 The gate drives these against `dist/` in headless Chromium; each journey gets its own browser context, so no storage or setup state leaks between them.
 
-1. **first-run** — a fresh profile shows Getting Started, the journey finishes it (blank name, the species it preselects, and the empty workspace the journey chooses on purpose, because the screen recommends the starter herd and this journey measures an empty one), and the app lands on the Dashboard with rendered text.
+1. **first-run** — a fresh profile shows Getting Started, the journey finishes it (blank name, the species it preselects, and the empty workspace the journey chooses on purpose, because the screen recommends the starter herd and this journey measures an empty one), and the app lands on Home (All Species) with rendered text.
 2. **add-record** — `?route=herd` → `Add Rabbit` → an animal name → `Save Rabbit` → the row is visible → reload → the row is still visible. A save that only lives in memory fails here.
 3. **edit-record** — a fresh profile adds a seed rabbit, opens its row, presses `Edit Details`, renames it, saves, reloads, and the edited name is still on the page.
 
