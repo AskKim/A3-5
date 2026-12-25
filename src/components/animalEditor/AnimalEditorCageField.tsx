@@ -18,6 +18,7 @@ import type {
   CageOccupancyEvaluation,
 } from '../../domain/alerts';
 import type { CageLocation } from '../../domain/models';
+import { FIELD_INPUT_MONO_CLASS, FIELD_LABEL_CLASS } from './animalEditorClasses';
 
 interface AnimalEditorCageFieldProps {
   baseId: string;
@@ -46,7 +47,7 @@ export function AnimalEditorCageField({
     <div>
       <label
         htmlFor={`${baseId}-cage`}
-        className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
+        className={FIELD_LABEL_CLASS}
       >
         Cage / Pen Location
       </label>
@@ -60,7 +61,7 @@ export function AnimalEditorCageField({
           setCageLocation(e.target.value);
           setPendingCapacityWarning(null);
         }}
-        className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono"
+        className={FIELD_INPUT_MONO_CLASS}
       />
       <datalist id="cage-suggestions">
         {speciesCages.map((c) => {

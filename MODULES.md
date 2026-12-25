@@ -7,18 +7,18 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 835
-- **Reusable Framework (non-content-specific):** 109 (13.1%)
+- **Total Non-Test Source Modules:** 840
+- **Reusable Framework (non-content-specific):** 109 (13.0%)
   - Engine Foundation (`src/engine/`): 61
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 18
-- **Content-Specific Modules:** 726 (86.9%)
+- **Content-Specific Modules:** 731 (87.0%)
   - Domain Engines (`src/domain/`): 188
   - App Composition & Configs (`src/app/`): 61
   - Storage Adapters & Workers (`src/storage/`): 48
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 75
-  - UI Screens & Modals (`src/components/`): 348
+  - UI Screens & Modals (`src/components/`): 353
   - Root Entry & Styles (`src/`): 5
 
 ```bash
@@ -162,7 +162,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (726)
+## 2. Content-Specific Modules (731)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (188)
 
@@ -562,7 +562,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/vaultSlice.tsx` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceRoutes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (348)
+### Content-Specific UI Screens & Modals (`src/components/`) (353)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -575,7 +575,10 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/AdminQuickAddPanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/AdminScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/AdminWorkflowsScreen.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/animalEditor/AnimalEditorBasicFields.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/animalEditor/AnimalEditorCageField.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/animalEditor/animalEditorClasses.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/animalEditor/AnimalEditorDetailsFields.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/animalEditor/AnimalEditorFooter.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/animalEditor/AnimalEditorGeneticsSection.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/animalEditor/AnimalEditorOffloadPrompt.tsx` | Content-specific React screen, panel, or modal component. |
@@ -586,6 +589,8 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/animalEditor/EarNumberCollisionDialog.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/animalEditor/EditorWarning.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/animalEditor/useAnimalEditorForm.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/animalEditor/useAnimalEditorModalState.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/animalEditor/useAnimalEditorRules.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/AnimalEditorModal.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/AnimalPhotoGallery.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/AsyncErrorToastHost.tsx` | Content-specific React screen, panel, or modal component. |
