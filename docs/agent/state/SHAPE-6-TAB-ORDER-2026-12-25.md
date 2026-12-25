@@ -15,6 +15,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 **The longest keeper form on this build stamp is Add Rabbit (`AnimalEditorModal`): 23 Tab stops with both optional sections folded, 33 with both open, on `assets/index-AET9N7YE.js` (`builtAt` `2026-12-25T22:18:44.779Z`). One stop breaks: at 1280 × 900, forward Tab stop 17 of 23, `Search Sire (Buck)`, is partly cut off and covered by the `More below` scroll cue.**
 
+**Fix (2026-12-25):** fixed in this commit — `DialogScrollBody` now keeps 2 rem of scroll padding top and bottom, so the focused field scrolls fully into view clear of the cue; the rebuilt keeper build `assets/index-DYnriT81.js` (`builtAt` `2026-12-25T22:35:47.964Z`, `dev: false`) walks clean at 1280 × 900 and 390 × 844 in both directions.
+
 No stop is out of order. Tab order matches the visual reading order at both widths, and Shift+Tab walks the same 23 stops in exact reverse. No stop sits inside a closed panel, a closed dialog, or off-screen at either width, with the optional sections closed or open. Every stop draws a visible 2 px outline focus ring.
 
 The one breaking stop, worst first:
