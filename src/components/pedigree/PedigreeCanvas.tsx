@@ -203,7 +203,7 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
                       inline: 'nearest',
                     })
                   }
-                  className={`ped-name font-semibold text-left truncate hover:underline rounded inline-flex items-center min-h-[24px] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--workspace-sage)] ${
+                  className={`ped-name font-semibold text-left hover:underline rounded inline-flex items-center min-w-0 flex-1 min-h-[24px] leading-tight focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--workspace-sage)] ${
                     compact ? 'text-[10.5px] leading-tight' : 'text-xs'
                   }`}
                   title={
