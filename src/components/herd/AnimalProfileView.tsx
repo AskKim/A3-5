@@ -608,7 +608,7 @@ export function AnimalProfileView({
     </div>
   )}
 
-  <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 pt-3 sm:p-6 space-y-4 sm:space-y-6">
+  <div className="hd bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 pt-3 sm:p-6 space-y-4 sm:space-y-6">
     {/* Identity, core facts, and cage-side print/tree actions.
         On a phone the facts come before the action buttons, so Weight, COI, registration and show
         legs clear the bottom bar; md: restores the side-by-side header and full row of facts. */}
