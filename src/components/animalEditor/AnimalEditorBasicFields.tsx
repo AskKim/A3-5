@@ -5,87 +5,43 @@
  * PART 1 — FOR HUMANS: The animal editor's basic field group — birth date, weight and show legs — and the open parents block.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Moved verbatim out of `AnimalEditorModal`; each component receives the same values, setters, ids and refs the modal held, so the rendered DOM is unchanged.
+ * Moved verbatim out of `AnimalEditorModal`; each component receives the shared form, rules and state objects, so the rendered DOM is unchanged.
  */
 
-import type { Dispatch, FocusEvent, MutableRefObject, RefObject, SetStateAction } from 'react';
 import { CalendarDays } from 'lucide-react';
 import type { useAnimalEditorForm } from './useAnimalEditorForm';
 import type { useAnimalEditorRules } from './useAnimalEditorRules';
+import type { useAnimalEditorModalState } from './useAnimalEditorModalState';
 import { splitIsoDateParts } from './useAnimalEditorModalState';
 import {
-  FIELD_LABEL_CLASS,
-  FIELD_ERROR_CLASS,
   DETAILS_CLASS,
+  FIELD_ERROR_CLASS,
+  FIELD_LABEL_CLASS,
+  INK_XS_SEMIBOLD_CLASS,
 } from './animalEditorClasses';
 import { AnimalEditorLineageParents } from '../herd/AnimalEditorSections';
 import { RecordField } from '../RecordField';
 import { WeightField } from '../WeightUnitSelect';
-import {
-  Animal,
-  SpeciesProfile,
-  WeightUnit,
-} from '../../domain/models';
-import { getWeightInputMeta } from '../../domain/models/weightInput';
+import { Animal, SpeciesProfile } from '../../domain/models';
 import { isSampleTestingId } from '../../domain/models/helpers';
 
 type Form = ReturnType<typeof useAnimalEditorForm>;
 type Rules = ReturnType<typeof useAnimalEditorRules>;
-type WeightMeta = ReturnType<typeof getWeightInputMeta>;
+type ModalState = ReturnType<typeof useAnimalEditorModalState>['state'];
 
-export interface AnimalEditorBasicsFieldsProps {
-  baseId: string;
-  birthDateParts: { month: string; day: string; year: string };
-  setBirthDateParts: Dispatch<SetStateAction<{ month: string; day: string; year: string }>>;
-  lastEmittedBirthDateIsoRef: MutableRefObject<string>;
-  birthPickerInputRef: RefObject<HTMLInputElement | null>;
-  birthMonthInputRef: RefObject<HTMLInputElement | null>;
-  birthDayInputRef: RefObject<HTMLInputElement | null>;
-  birthYearInputRef: RefObject<HTMLInputElement | null>;
-  selectBirthDatePart: (event: FocusEvent<HTMLInputElement>) => void;
-  handleBirthDatePartChange: (part: 'month' | 'day' | 'year', value: string) => void;
-  openBirthDatePicker: () => void;
-  birthDateIso: Form['birthDateIso'];
-  setBirthDateIso: Form['setBirthDateIso'];
-  weightInput: Form['weightInput'];
-  setWeightInput: Form['setWeightInput'];
-  weightUnit: WeightUnit;
-  setWeightUnit: Dispatch<SetStateAction<WeightUnit>>;
-  weightMeta: WeightMeta;
-  weightError: string | null;
-  showsEnabled: boolean;
-  legsCount: Form['legsCount'];
-  setLegsCount: Form['setLegsCount'];
-  legsFieldError: string | null;
-  setLegsFieldError: Dispatch<SetStateAction<string | null>>;
-}
-
-export function AnimalEditorBasicsFields({
-  baseId,
-  birthDateParts,
-  setBirthDateParts,
-  lastEmittedBirthDateIsoRef,
-  birthPickerInputRef,
-  birthMonthInputRef,
-  birthDayInputRef,
-  birthYearInputRef,
-  selectBirthDatePart,
-  handleBirthDatePartChange,
-  openBirthDatePicker,
-  birthDateIso,
-  setBirthDateIso,
-  weightInput,
-  setWeightInput,
-  weightUnit,
-  setWeightUnit,
-  weightMeta,
-  weightError,
-  showsEnabled,
-  legsCount,
-  setLegsCount,
-  legsFieldError,
-  setLegsFieldError,
-}: AnimalEditorBasicsFieldsProps) {
+export function AnimalEditorBasicsFields({ form, state }: { form: Form; state: ModalState }) {
+const {
+    birthDateIso, setBirthDateIso, weightInput,
+    setWeightInput, legsCount, setLegsCount
+  } = form;
+const {
+    m1: baseId, r: birthDateParts, s: setBirthDateParts,
+    t: lastEmittedBirthDateIsoRef, u: birthPickerInputRef, v: birthMonthInputRef,
+    w: birthDayInputRef, x: birthYearInputRef, y: selectBirthDatePart,
+    z: handleBirthDatePartChange, A: openBirthDatePicker, n: weightUnit,
+    o: setWeightUnit, p: weightMeta, q: weightError,
+    B: showsEnabled, S: legsFieldError, T: setLegsFieldError
+  } = state;
   return (
     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
       <div>
@@ -227,47 +183,31 @@ export function AnimalEditorBasicsFields({
   );
 }
 
-export interface AnimalEditorParentsFieldsProps {
-  baseId: string;
-  initialAnimal: Animal | null;
-  sampleManagedIds: ReadonlySet<string>;
-  speciesProfile: SpeciesProfile;
-  archivedParentCount: Rules['archivedParentCount'];
-  includeArchivedParents: Form['includeArchivedParents'];
-  setIncludeArchivedParents: Form['setIncludeArchivedParents'];
-  projectedCoi: Rules['projectedCoi'];
-  sireId: Form['sireId'];
-  setSireId: Form['setSireId'];
-  sireCandidates: Rules['sireCandidates'];
-  currentSireObj: Rules['currentSireObj'];
-  hasMismatchedCurrentSire: Rules['hasMismatchedCurrentSire'];
-  damId: Form['damId'];
-  setDamId: Form['setDamId'];
-  damCandidates: Rules['damCandidates'];
-  currentDamObj: Rules['currentDamObj'];
-  hasMismatchedCurrentDam: Rules['hasMismatchedCurrentDam'];
-}
-
 export function AnimalEditorParentsFields({
-  baseId,
+  form,
+  rules,
+  state,
   initialAnimal,
-  sampleManagedIds,
   speciesProfile,
-  archivedParentCount,
-  includeArchivedParents,
-  setIncludeArchivedParents,
-  projectedCoi,
-  sireId,
-  setSireId,
-  sireCandidates,
-  currentSireObj,
-  hasMismatchedCurrentSire,
-  damId,
-  setDamId,
-  damCandidates,
-  currentDamObj,
-  hasMismatchedCurrentDam,
-}: AnimalEditorParentsFieldsProps) {
+}: {
+  form: Form;
+  rules: Rules;
+  state: ModalState;
+  initialAnimal: Animal | null;
+  speciesProfile: SpeciesProfile;
+}) {
+const {
+    includeArchivedParents, setIncludeArchivedParents, sireId,
+    setSireId, damId, setDamId
+  } = form;
+const {
+    m1: baseId, d1: sampleManagedIds
+  } = state;
+const {
+    h: archivedParentCount, v: projectedCoi, i: sireCandidates,
+    j: damCandidates, k: currentSireObj, l: currentDamObj,
+    m: hasMismatchedCurrentSire, n: hasMismatchedCurrentDam
+  } = rules;
   return (
     <>
       {/*
@@ -278,7 +218,7 @@ export function AnimalEditorParentsFields({
         folded.
       */}
       <section className={`${DETAILS_CLASS} px-4 pb-4 pt-3 space-y-1`}>
-        <h3 className="text-xs font-semibold text-[var(--workspace-ink)]">Parents</h3>
+        <h3 className={INK_XS_SEMIBOLD_CLASS}>Parents</h3>
         <AnimalEditorLineageParents
           baseId={baseId}
           editingSampleAnimal={Boolean(initialAnimal && isSampleTestingId(initialAnimal.id))}

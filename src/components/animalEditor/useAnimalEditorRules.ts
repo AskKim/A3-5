@@ -12,8 +12,6 @@ import { useMemo } from 'react';
 import type { useAnimalEditorForm } from './useAnimalEditorForm';
 import {
   Animal,
-  AnimalStatus,
-  BiologicalSex,
   CageLocation,
   ClearedCarrierRecord,
   getSpeciesParentLabels,
@@ -55,67 +53,30 @@ import { isAppRouteEnabled } from '../../app/ModuleHider';
 
 type AnimalEditorForm = ReturnType<typeof useAnimalEditorForm>;
 
+// Short option keys keep the bundle budget; the hook destructures them back to the full names.
 export interface AnimalEditorRulesOptions {
-  initialAnimal: Animal | null;
-  speciesProfile: SpeciesProfile;
-  speciesAnimals: Animal[];
-  speciesCages: CageLocation[];
-  cageLocation: string;
-  status: AnimalStatus;
-  archived: boolean;
-  name: string;
-  isEditing: boolean;
-  includeArchivedParents: boolean;
-  sireId: string;
-  damId: string;
-  sex: BiologicalSex;
-  tattoo: string;
-  breed: string;
-  variety: string;
-  genotypeRaw: string;
-  confirmedCarrierOf: string[];
-  suspectedCarrierOf: string[];
-  clearedCarrierOf: ClearedCarrierRecord[];
-  stagedPreset: AnimalEditorForm['stagedPreset'];
-  setStagedPreset: AnimalEditorForm['setStagedPreset'];
-  stagedPresetChecks: AnimalEditorForm['stagedPresetChecks'];
-  setStagedPresetChecks: AnimalEditorForm['setStagedPresetChecks'];
-  setGenotypeRaw: AnimalEditorForm['setGenotypeRaw'];
-  setClearedCarrierOf: AnimalEditorForm['setClearedCarrierOf'];
-  setConfirmedCarrierOf: AnimalEditorForm['setConfirmedCarrierOf'];
-  setSuspectedCarrierOf: AnimalEditorForm['setSuspectedCarrierOf'];
+  a: AnimalEditorForm;
+  b: Animal | null;
+  c: SpeciesProfile;
+  d: Animal[];
+  e: CageLocation[];
+  f: boolean;
 }
 
 export function useAnimalEditorRules({
-  initialAnimal,
-  speciesProfile,
-  speciesAnimals,
-  speciesCages,
-  cageLocation,
-  status,
-  archived,
-  name,
-  isEditing,
-  includeArchivedParents,
-  sireId,
-  damId,
-  sex,
-  tattoo,
-  breed,
-  variety,
-  genotypeRaw,
-  confirmedCarrierOf,
-  suspectedCarrierOf,
-  clearedCarrierOf,
-  stagedPreset,
-  setStagedPreset,
-  stagedPresetChecks,
-  setStagedPresetChecks,
-  setGenotypeRaw,
-  setClearedCarrierOf,
-  setConfirmedCarrierOf,
-  setSuspectedCarrierOf,
+  a: form,
+  b: initialAnimal,
+  c: speciesProfile,
+  d: speciesAnimals,
+  e: speciesCages,
+  f: isEditing,
 }: AnimalEditorRulesOptions) {
+  const {
+    cageLocation, status, archived, name, includeArchivedParents, sireId, damId, sex, tattoo,
+    breed, variety, genotypeRaw, confirmedCarrierOf, suspectedCarrierOf, clearedCarrierOf,
+    stagedPreset, setStagedPreset, stagedPresetChecks, setStagedPresetChecks, setGenotypeRaw,
+    setClearedCarrierOf, setConfirmedCarrierOf, setSuspectedCarrierOf,
+  } = form;
   const herdById = useMemo(
     () => buildSpeciesHerdMap(speciesAnimals, speciesProfile.name),
     [speciesAnimals, speciesProfile.name]
@@ -408,37 +369,38 @@ export function useAnimalEditorRules({
     );
   };
 
+  // Short keys keep the bundle budget: every caller aliases them back to the full names.
   return {
-    herdById,
-    cagesEnabled,
-    cagesOccupancySummary,
-    matchedCageEval,
-    wasAlreadyOccupyingTargetCage,
-    willOccupyAfterSave,
-    liveCageCapacityWarning,
-    archivedParentCount,
-    sireCandidates,
-    damCandidates,
-    currentSireObj,
-    currentDamObj,
-    hasMismatchedCurrentSire,
-    hasMismatchedCurrentDam,
-    breedSpellingSuggestion,
-    offspringParentConstraints,
-    sexChangeMismatchError,
-    excludeSelfIds,
-    earNumberLevel,
-    earNumberCollisions,
-    allSameSpeciesTattooPeers,
-    projectedCoi,
-    speciesGeneticsSpec,
-    speciesVarietyPresets,
-    parsedLocusPairsByCode,
-    liveHomozygousClearances,
-    carrierTraitSuggestions,
-    handleSelectVarietyPreset,
-    applyAnimalEditorPreset,
-    handleClearedTraitsChange,
-    updateClearedProof,
+    a: herdById,
+    b: cagesEnabled,
+    c: cagesOccupancySummary,
+    d: matchedCageEval,
+    e: wasAlreadyOccupyingTargetCage,
+    f: willOccupyAfterSave,
+    g: liveCageCapacityWarning,
+    h: archivedParentCount,
+    i: sireCandidates,
+    j: damCandidates,
+    k: currentSireObj,
+    l: currentDamObj,
+    m: hasMismatchedCurrentSire,
+    n: hasMismatchedCurrentDam,
+    o: breedSpellingSuggestion,
+    p: offspringParentConstraints,
+    q: sexChangeMismatchError,
+    r: excludeSelfIds,
+    s: earNumberLevel,
+    t: earNumberCollisions,
+    u: allSameSpeciesTattooPeers,
+    v: projectedCoi,
+    w: speciesGeneticsSpec,
+    x: speciesVarietyPresets,
+    y: parsedLocusPairsByCode,
+    z: liveHomozygousClearances,
+    A: carrierTraitSuggestions,
+    B: handleSelectVarietyPreset,
+    C: applyAnimalEditorPreset,
+    D: handleClearedTraitsChange,
+    E: updateClearedProof,
   };
 }

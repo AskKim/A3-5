@@ -5,12 +5,12 @@
  * PART 1 — FOR HUMANS: The animal editor's folded field groups — ownership, sale, loss, visibility and cull on one side; genetics, registry numbers and notes on the other.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Moved verbatim out of `AnimalEditorModal`; each component receives the same values, setters, ids and refs the modal held, so the rendered DOM is unchanged.
+ * Moved verbatim out of `AnimalEditorModal`; each component receives the shared form, rules and state objects, so the rendered DOM is unchanged.
  */
 
-import type { Dispatch, ReactNode, SetStateAction } from 'react';
 import type { useAnimalEditorForm } from './useAnimalEditorForm';
 import type { useAnimalEditorRules } from './useAnimalEditorRules';
+import type { useAnimalEditorModalState } from './useAnimalEditorModalState';
 import {
   FIELD_LABEL_CLASS,
   FIELD_INPUT_CLASS,
@@ -33,104 +33,30 @@ import {
   AnimalEditorCullPanel,
 } from '../herd/AnimalEditorSections';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
-import {
-  CageAssignmentCapacityWarning,
-  WithdrawalDispositionWarning,
-  evaluateAnimalActiveWithdrawal,
-} from '../../domain/alerts';
-import {
-  SpeciesProfile,
-  getSpeciesIdentifierLabels,
-} from '../../domain/models';
+import { SpeciesProfile } from '../../domain/models';
 
 type Form = ReturnType<typeof useAnimalEditorForm>;
 type Rules = ReturnType<typeof useAnimalEditorRules>;
-type IdLabels = ReturnType<typeof getSpeciesIdentifierLabels>;
-type ActiveWithdrawal = ReturnType<typeof evaluateAnimalActiveWithdrawal> | null;
+type ModalState = ReturnType<typeof useAnimalEditorModalState>['state'];
 
-export interface AnimalEditorOptionalDetailsFieldsProps {
-  baseId: string;
-  status: Form['status'];
-  ownershipType: Form['ownershipType'];
-  setOwnershipType: Form['setOwnershipType'];
-  purchaseCostInput: Form['purchaseCostInput'];
-  setPurchaseCostInput: Form['setPurchaseCostInput'];
-  resolvedCurrency: string;
-  soldDateIso: Form['soldDateIso'];
-  setSoldDateIso: Form['setSoldDateIso'];
-  salePriceInput: Form['salePriceInput'];
-  setSalePriceInput: Form['setSalePriceInput'];
-  buyerName: Form['buyerName'];
-  setBuyerName: Form['setBuyerName'];
-  deceasedDateIso: Form['deceasedDateIso'];
-  setDeceasedDateIso: Form['setDeceasedDateIso'];
-  deathCause: Form['deathCause'];
-  setDeathCause: Form['setDeathCause'];
-  archived: Form['archived'];
-  setArchived: Form['setArchived'];
-  setForSale: Form['setForSale'];
-  setPendingCapacityWarning: Dispatch<SetStateAction<CageAssignmentCapacityWarning | null>>;
-  needsAttention: Form['needsAttention'];
-  setNeedsAttention: Form['setNeedsAttention'];
-  idLabels: IdLabels;
-  forSale: Form['forSale'];
-  activeWithdrawal: ActiveWithdrawal;
-  askingPriceInput: Form['askingPriceInput'];
-  setAskingPriceInput: Form['setAskingPriceInput'];
-  saleNotes: Form['saleNotes'];
-  setSaleNotes: Form['setSaleNotes'];
-  culled: Form['culled'];
-  setCulled: Form['setCulled'];
-  cullKind: Form['cullKind'];
-  setCullKind: Form['setCullKind'];
-  setPendingWithdrawalWarning: Dispatch<SetStateAction<WithdrawalDispositionWarning | null>>;
-  cullDateIso: Form['cullDateIso'];
-  setCullDateIso: Form['setCullDateIso'];
-  cullReason: Form['cullReason'];
-  setCullReason: Form['setCullReason'];
-}
-
-export function AnimalEditorOptionalDetailsFields({
-  baseId,
-  status,
-  ownershipType,
-  setOwnershipType,
-  purchaseCostInput,
-  setPurchaseCostInput,
-  resolvedCurrency,
-  soldDateIso,
-  setSoldDateIso,
-  salePriceInput,
-  setSalePriceInput,
-  buyerName,
-  setBuyerName,
-  deceasedDateIso,
-  setDeceasedDateIso,
-  deathCause,
-  setDeathCause,
-  archived,
-  setArchived,
-  setForSale,
-  setPendingCapacityWarning,
-  needsAttention,
-  setNeedsAttention,
-  idLabels,
-  forSale,
-  activeWithdrawal,
-  askingPriceInput,
-  setAskingPriceInput,
-  saleNotes,
-  setSaleNotes,
-  culled,
-  setCulled,
-  cullKind,
-  setCullKind,
-  setPendingWithdrawalWarning,
-  cullDateIso,
-  setCullDateIso,
-  cullReason,
-  setCullReason,
-}: AnimalEditorOptionalDetailsFieldsProps) {
+export function AnimalEditorOptionalDetailsFields({ form, state }: { form: Form; state: ModalState }) {
+const {
+    status, ownershipType, setOwnershipType,
+    purchaseCostInput, setPurchaseCostInput, soldDateIso,
+    setSoldDateIso, salePriceInput, setSalePriceInput,
+    buyerName, setBuyerName, deceasedDateIso,
+    setDeceasedDateIso, deathCause, setDeathCause,
+    archived, setArchived, setForSale,
+    needsAttention, setNeedsAttention, forSale,
+    askingPriceInput, setAskingPriceInput, saleNotes,
+    setSaleNotes, culled, setCulled,
+    cullKind, setCullKind, cullDateIso,
+    setCullDateIso, cullReason, setCullReason
+  } = form;
+const {
+    m1: baseId, D: resolvedCurrency, g: setPendingCapacityWarning,
+    C: idLabels, m: activeWithdrawal, e: setPendingWithdrawalWarning
+  } = state;
   return (
     <details className={DETAILS_CLASS}>
       <summary className={DETAILS_SUMMARY_CLASS}>
@@ -217,95 +143,39 @@ export function AnimalEditorOptionalDetailsFields({
   );
 }
 
-export interface AnimalEditorDetailsFieldsProps {
-  baseId: string;
-  speciesProfile: SpeciesProfile;
-  sex: Form['sex'];
-  speciesGeneticsSpec: Rules['speciesGeneticsSpec'];
-  speciesVarietyPresets: Rules['speciesVarietyPresets'];
-  parsedLocusPairsByCode: Rules['parsedLocusPairsByCode'];
-  genotypeRaw: Form['genotypeRaw'];
-  setGenotypeRaw: Form['setGenotypeRaw'];
-  showLocusBuilder: Form['showLocusBuilder'];
-  setShowLocusBuilder: Form['setShowLocusBuilder'];
-  rufusLevel: Form['rufusLevel'];
-  setRufusLevel: Form['setRufusLevel'];
-  stagedPreset: Form['stagedPreset'];
-  setStagedPreset: Form['setStagedPreset'];
-  stagedPresetChecks: Form['stagedPresetChecks'];
-  setStagedPresetChecks: Form['setStagedPresetChecks'];
-  handleSelectVarietyPreset: Rules['handleSelectVarietyPreset'];
-  applyAnimalEditorPreset: Rules['applyAnimalEditorPreset'];
-  carrierTraitSuggestions: Rules['carrierTraitSuggestions'];
-  suspectedCarrierOf: Form['suspectedCarrierOf'];
-  setSuspectedCarrierOf: Form['setSuspectedCarrierOf'];
-  confirmedCarrierOf: Form['confirmedCarrierOf'];
-  setConfirmedCarrierOf: Form['setConfirmedCarrierOf'];
-  clearedCarrierOf: Form['clearedCarrierOf'];
-  setClearedCarrierOf: Form['setClearedCarrierOf'];
-  handleClearedTraitsChange: Rules['handleClearedTraitsChange'];
-  updateClearedProof: Rules['updateClearedProof'];
-  liveHomozygousClearances: Rules['liveHomozygousClearances'];
-  registrationNumber: Form['registrationNumber'];
-  setRegistrationNumber: Form['setRegistrationNumber'];
-  showsEnabled: boolean;
-  grandChampionNumber: Form['grandChampionNumber'];
-  setGrandChampionNumber: Form['setGrandChampionNumber'];
-  grandChampionFieldError: string | null;
-  setGrandChampionFieldError: Dispatch<SetStateAction<string | null>>;
-  breederName: Form['breederName'];
-  setBreederName: Form['setBreederName'];
-  ownerName: Form['ownerName'];
-  setOwnerName: Form['setOwnerName'];
-  notes: Form['notes'];
-  setNotes: Form['setNotes'];
-  notesLabel: ReactNode;
-}
-
 export function AnimalEditorDetailsFields({
-  baseId,
+  form,
+  rules,
+  state,
   speciesProfile,
-  sex,
-  speciesGeneticsSpec,
-  speciesVarietyPresets,
-  parsedLocusPairsByCode,
-  genotypeRaw,
-  setGenotypeRaw,
-  showLocusBuilder,
-  setShowLocusBuilder,
-  rufusLevel,
-  setRufusLevel,
-  stagedPreset,
-  setStagedPreset,
-  stagedPresetChecks,
-  setStagedPresetChecks,
-  handleSelectVarietyPreset,
-  applyAnimalEditorPreset,
-  carrierTraitSuggestions,
-  suspectedCarrierOf,
-  setSuspectedCarrierOf,
-  confirmedCarrierOf,
-  setConfirmedCarrierOf,
-  clearedCarrierOf,
-  setClearedCarrierOf,
-  handleClearedTraitsChange,
-  updateClearedProof,
-  liveHomozygousClearances,
-  registrationNumber,
-  setRegistrationNumber,
-  showsEnabled,
-  grandChampionNumber,
-  setGrandChampionNumber,
-  grandChampionFieldError,
-  setGrandChampionFieldError,
-  breederName,
-  setBreederName,
-  ownerName,
-  setOwnerName,
-  notes,
-  setNotes,
   notesLabel,
-}: AnimalEditorDetailsFieldsProps) {
+}: {
+  form: Form;
+  rules: Rules;
+  state: ModalState;
+  speciesProfile: SpeciesProfile;
+  notesLabel: string;
+}) {
+const {
+    sex, genotypeRaw, setGenotypeRaw,
+    showLocusBuilder, setShowLocusBuilder, rufusLevel,
+    setRufusLevel, stagedPreset, setStagedPreset,
+    stagedPresetChecks, setStagedPresetChecks, suspectedCarrierOf,
+    setSuspectedCarrierOf, confirmedCarrierOf, setConfirmedCarrierOf,
+    clearedCarrierOf, setClearedCarrierOf, registrationNumber,
+    setRegistrationNumber, grandChampionNumber, setGrandChampionNumber,
+    breederName, setBreederName, ownerName,
+    setOwnerName, notes, setNotes
+  } = form;
+const {
+    m1: baseId, B: showsEnabled, Q: grandChampionFieldError,
+    R: setGrandChampionFieldError
+  } = state;
+const {
+    w: speciesGeneticsSpec, x: speciesVarietyPresets, y: parsedLocusPairsByCode,
+    B: handleSelectVarietyPreset, C: applyAnimalEditorPreset, A: carrierTraitSuggestions,
+    D: handleClearedTraitsChange, E: updateClearedProof, z: liveHomozygousClearances
+  } = rules;
   return (
     <details className={DETAILS_CLASS}>
       <summary className={DETAILS_SUMMARY_CLASS}>

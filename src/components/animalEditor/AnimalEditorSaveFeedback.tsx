@@ -19,6 +19,7 @@ import type {
   WithdrawalDispositionWarning,
 } from '../../domain/alerts';
 import type { AnimalConcurrentConflictField } from '../../domain/animalConflicts';
+import { INK_BODY_CLASS, INK_SEMIBOLD_CLASS, ROW_END_CLASS } from './animalEditorClasses';
 
 export interface AnimalEditorSaveFeedbackProps {
   aw: AnimalWithdrawalEvaluation | null;
@@ -156,7 +157,7 @@ export function AnimalEditorSaveFeedback({
                       {cc.message}
                     </p>
                   </div>
-                  <div className="flex flex-wrap items-center justify-end gap-2">
+                  <div className={ROW_END_CLASS}>
                     <button
                       type="button"
                       disabled={is}
@@ -175,13 +176,13 @@ export function AnimalEditorSaveFeedback({
                       aria-hidden="true"
                     />
                     <div className="space-y-1">
-                      <div className="font-semibold text-[var(--workspace-ink)]">
+                      <div className={INK_SEMIBOLD_CLASS}>
                         This animal changed in another tab.
                       </div>
-                      <p className="text-[var(--workspace-ink)] leading-relaxed">
+                      <p className={INK_BODY_CLASS}>
                         Reload This Animal throws away what you typed and loads the saved copy.
                       </p>
-                      <p className="text-[var(--workspace-ink)] leading-relaxed">
+                      <p className={INK_BODY_CLASS}>
                         Overwrite With My Edits saves what you typed. Your typed entries are kept.
                       </p>
                       <p className="text-[var(--workspace-muted)] leading-relaxed">
@@ -193,7 +194,7 @@ export function AnimalEditorSaveFeedback({
                       </p>
                     </div>
                   </div>
-                  <div className="flex flex-wrap items-center justify-end gap-2">
+                  <div className={ROW_END_CLASS}>
                     <button
                       type="button"
                       disabled={is}

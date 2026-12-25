@@ -11,6 +11,7 @@
  */
 
 import React from 'react';
+import { CHECKBOX_CLASS, FIELD_HINT_BLOCK_CLASS, WARNING_BOX_CLASS } from './animalEditorClasses';
 
 interface AnimalEditorOffloadPromptProps {
   prompt: { animalId: string; animalName: string; status: string };
@@ -47,18 +48,18 @@ export const AnimalEditorOffloadPrompt: React.FC<AnimalEditorOffloadPromptProps>
               </p>
             </div>
 
-            <label className="flex items-start gap-2.5 p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs cursor-pointer">
+            <label className={WARNING_BOX_CLASS}>
               <input
                 type="checkbox"
                 checked={rememberAutoOffload}
                 onChange={(e) => onRememberAutoOffloadChange(e.target.checked)}
-                className="mt-0.5 rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
+                className={CHECKBOX_CLASS}
               />
               <span>
                 <strong className="text-[var(--workspace-ink)]">
                   Always auto-offload Sold/Deceased records
                 </strong>
-                <span className="block text-[11px] text-[var(--workspace-muted)] mt-0.5">
+                <span className={FIELD_HINT_BLOCK_CLASS}>
                   Automatically offloads future Sold or Deceased animals without asking (can be
                   changed later in Settings).
                 </span>

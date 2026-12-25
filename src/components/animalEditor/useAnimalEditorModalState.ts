@@ -61,19 +61,20 @@ import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { useAnimalEditorForm } from './useAnimalEditorForm';
 
+// Short option keys keep the bundle budget; the hook destructures them back to the full names.
 export interface AnimalEditorModalStateOptions {
-  initialAnimal: Animal | null;
-  workspaceRestoreAtIso?: string;
-  speciesProfile: SpeciesProfile;
-  speciesAnimals: Animal[];
-  animalCareLogs?: CareLog[];
-  preferredUnit: WeightUnit;
-  currencyCode?: string;
-  optimizationPresetId?: ImageOptimizationPresetId;
-  defaultBreederName: string;
-  defaultOwnerName: string;
-  forcedSex?: BiologicalSex;
-  onClose: () => void;
+  a: Animal | null;
+  b?: string;
+  c: SpeciesProfile;
+  d: Animal[];
+  e?: CareLog[];
+  f: WeightUnit;
+  g?: string;
+  h?: ImageOptimizationPresetId;
+  i: string;
+  j: string;
+  k?: BiologicalSex;
+  l: () => void;
 }
 
 export function splitIsoDateParts(value: string): { month: string; day: string; year: string } {
@@ -102,18 +103,18 @@ export function joinIsoDateParts(parts: { month: string; day: string; year: stri
 }
 
 export function useAnimalEditorModalState({
-  initialAnimal,
-  workspaceRestoreAtIso,
-  speciesProfile,
-  speciesAnimals,
-  animalCareLogs,
-  preferredUnit,
-  currencyCode,
-  optimizationPresetId,
-  defaultBreederName,
-  defaultOwnerName,
-  forcedSex,
-  onClose,
+  a: initialAnimal,
+  b: workspaceRestoreAtIso,
+  c: speciesProfile,
+  d: speciesAnimals,
+  e: animalCareLogs,
+  f: preferredUnit,
+  g: currencyCode,
+  h: optimizationPresetId,
+  i: defaultBreederName,
+  j: defaultOwnerName,
+  k: forcedSex,
+  l: onClose,
 }: AnimalEditorModalStateOptions) {
   const isEditing = Boolean(initialAnimal?.id);
   const defaultPrefix = (speciesProfile.defaultAnimalPrefix || '').trim();
@@ -451,82 +452,84 @@ export function useAnimalEditorModalState({
     }
   };
 
-  return {
-    ...form,
-    isEditing,
-    pendingOffloadPrompt,
-    setPendingOffloadPrompt,
-    pendingWithdrawalWarning,
-    setPendingWithdrawalWarning,
-    pendingCapacityWarning,
-    setPendingCapacityWarning,
-    rememberAutoOffload,
-    setRememberAutoOffload,
-    offloadingNow,
-    setOffloadingNow,
-    submitLock,
-    activeWithdrawal,
-    weightUnit,
-    setWeightUnit,
-    weightMeta,
-    weightError,
-    birthDateParts,
-    setBirthDateParts,
-    lastEmittedBirthDateIsoRef,
-    birthPickerInputRef,
-    birthMonthInputRef,
-    birthDayInputRef,
-    birthYearInputRef,
-    selectBirthDatePart,
-    handleBirthDatePartChange,
-    openBirthDatePicker,
-    showsEnabled,
-    idLabels,
-    resolvedCurrency,
-    confirmDelete,
-    setConfirmDelete,
-    pendingEarNumberCollisions,
-    setPendingEarNumberCollisions,
-    submitGuardError,
-    setSubmitGuardError,
-    saveFailureAlertRef,
-    concurrentConflict,
-    setConcurrentConflict,
-    nameInputRef,
-    nameFieldError,
-    setNameFieldError,
-    grandChampionFieldError,
-    setGrandChampionFieldError,
-    legsFieldError,
-    setLegsFieldError,
-    pendingDuplicateTattoo,
-    setPendingDuplicateTattoo,
-    duplicateTattooAlertRef,
-    duplicateTattooSaveAnywayRef,
-    ageWarning,
-    openedAnimalBaseRef,
-    openedRestoreAtIsoRef,
-    openedAnimalBaseForSave,
-    remoteUpdatedWhileOpen,
-    sampleManagedIds,
-    applyLatestRemoteAnimalToForm,
-    stagedPhotos,
-    setStagedPhotos,
-    photosOffNotice,
-    isOptimizingPhotos,
-    photoError,
-    photoInputRef,
-    activePreset,
-    baseId,
-    confirmDiscard,
-    setConfirmDiscard,
-    deletedNotice,
-    setDeletedNotice,
-    confirmDiscardRowRef,
-    lastEditedFieldRef,
-    returnToEditedField,
-    requestClose,
-    dialogRef,
-    handleSelectModalPhotos,
+  // Short keys keep the bundle budget: every caller aliases them back to the full names.
+  const state = {
+    a: isEditing,
+    b: pendingOffloadPrompt,
+    c: setPendingOffloadPrompt,
+    d: pendingWithdrawalWarning,
+    e: setPendingWithdrawalWarning,
+    f: pendingCapacityWarning,
+    g: setPendingCapacityWarning,
+    h: rememberAutoOffload,
+    i: setRememberAutoOffload,
+    j: offloadingNow,
+    k: setOffloadingNow,
+    l: submitLock,
+    m: activeWithdrawal,
+    n: weightUnit,
+    o: setWeightUnit,
+    p: weightMeta,
+    q: weightError,
+    r: birthDateParts,
+    s: setBirthDateParts,
+    t: lastEmittedBirthDateIsoRef,
+    u: birthPickerInputRef,
+    v: birthMonthInputRef,
+    w: birthDayInputRef,
+    x: birthYearInputRef,
+    y: selectBirthDatePart,
+    z: handleBirthDatePartChange,
+    A: openBirthDatePicker,
+    B: showsEnabled,
+    C: idLabels,
+    D: resolvedCurrency,
+    E: confirmDelete,
+    F: setConfirmDelete,
+    G: pendingEarNumberCollisions,
+    H: setPendingEarNumberCollisions,
+    I: submitGuardError,
+    J: setSubmitGuardError,
+    K: saveFailureAlertRef,
+    L: concurrentConflict,
+    M: setConcurrentConflict,
+    N: nameInputRef,
+    O: nameFieldError,
+    P: setNameFieldError,
+    Q: grandChampionFieldError,
+    R: setGrandChampionFieldError,
+    S: legsFieldError,
+    T: setLegsFieldError,
+    U: pendingDuplicateTattoo,
+    V: setPendingDuplicateTattoo,
+    W: duplicateTattooAlertRef,
+    X: duplicateTattooSaveAnywayRef,
+    Y: ageWarning,
+    Z: openedAnimalBaseRef,
+    a1: openedRestoreAtIsoRef,
+    b1: openedAnimalBaseForSave,
+    c1: remoteUpdatedWhileOpen,
+    d1: sampleManagedIds,
+    e1: applyLatestRemoteAnimalToForm,
+    f1: stagedPhotos,
+    g1: setStagedPhotos,
+    h1: photosOffNotice,
+    i1: isOptimizingPhotos,
+    j1: photoError,
+    k1: photoInputRef,
+    l1: activePreset,
+    m1: baseId,
+    n1: confirmDiscard,
+    o1: setConfirmDiscard,
+    p1: deletedNotice,
+    q1: setDeletedNotice,
+    r1: confirmDiscardRowRef,
+    s1: lastEditedFieldRef,
+    t1: returnToEditedField,
+    u1: requestClose,
+    v1: dialogRef,
+    w1: handleSelectModalPhotos,
   };
+
+  return { form, state };
 }

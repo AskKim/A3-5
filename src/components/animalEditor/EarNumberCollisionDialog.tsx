@@ -18,6 +18,7 @@ import type { Animal, EarNumberUniquenessLevel } from '../../domain/models';
 import { EAR_NUMBER_UNIQUENESS_EXAMPLES } from '../../domain/models';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { DialogScrollBody, DialogShell } from '../DialogShell';
+import { MUTED_TEXT_XS_CLASS } from './animalEditorClasses';
 
 interface EarNumberCollisionDialogProps {
   tattoo: string;
@@ -73,7 +74,7 @@ export function EarNumberCollisionDialog({
               <h2 id={headingId} className="font-display text-lg font-semibold">
                 {idLabel} already used
               </h2>
-              <p className="text-xs text-[var(--workspace-muted)]">
+              <p className={MUTED_TEXT_XS_CLASS}>
                 {idLabel} “{tattoo.trim()}” in {speciesName}
               </p>
             </div>
@@ -106,7 +107,7 @@ export function EarNumberCollisionDialog({
             ))}
           </ul>
           {hiddenCount > 0 && (
-            <p className="text-xs text-[var(--workspace-muted)]">+{hiddenCount} more</p>
+            <p className={MUTED_TEXT_XS_CLASS}>+{hiddenCount} more</p>
           )}
         </DialogScrollBody>
 

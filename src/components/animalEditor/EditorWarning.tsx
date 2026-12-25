@@ -10,6 +10,7 @@
 
 import React, { type RefObject } from 'react';
 import type { LucideIcon } from 'lucide-react';
+import { INK_BODY_CLASS, INK_SEMIBOLD_CLASS, ROW_END_CLASS } from './animalEditorClasses';
 
 export interface EditorWarningAction {
   label: string;
@@ -51,11 +52,11 @@ export function EditorWarning({
           aria-hidden="true"
         />
         <div className="space-y-1">
-          <div className="font-semibold text-[var(--workspace-ink)]">{headline}</div>
-          <p className="text-[var(--workspace-ink)] leading-relaxed">{detail}</p>
+          <div className={INK_SEMIBOLD_CLASS}>{headline}</div>
+          <p className={INK_BODY_CLASS}>{detail}</p>
         </div>
       </div>
-      <div className="flex flex-wrap items-center justify-end gap-2">
+      <div className={ROW_END_CLASS}>
         {actions.map((action) => (
           <button
             key={`${action.label}-${action.primary ? 'primary' : 'secondary'}`}

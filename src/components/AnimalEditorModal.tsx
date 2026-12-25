@@ -28,6 +28,7 @@ import {
   DETAILS_SUMMARY_CLASS,
   DETAILS_BODY_CLASS,
   NOTES_INPUT_CLASS,
+  MUTED_TEXT_XS_CLASS,
 } from './animalEditor/animalEditorClasses';
 import { EarNumberCollisionDialog } from './animalEditor/EarNumberCollisionDialog';
 import { AnimalEditorOffloadPrompt } from './animalEditor/AnimalEditorOffloadPrompt';
@@ -241,8 +242,22 @@ export function AnimalEditorModal({
   onOpenRecoveryBackups,
   onClose,
 }: AnimalEditorModalProps) {
+  const modalState = useAnimalEditorModalState({
+    a: initialAnimal,
+    b: workspaceRestoreAtIso,
+    c: speciesProfile,
+    d: speciesAnimals,
+    e: animalCareLogs,
+    f: preferredUnit,
+    g: currencyCode,
+    h: optimizationPresetId,
+    i: defaultBreederName,
+    j: defaultOwnerName,
+    k: forcedSex,
+    l: onClose,
+  });
+  const { form, state } = modalState;
   const {
-    isEditing, pendingOffloadPrompt, setPendingOffloadPrompt, pendingWithdrawalWarning, setPendingWithdrawalWarning, pendingCapacityWarning, setPendingCapacityWarning, rememberAutoOffload, setRememberAutoOffload, offloadingNow, setOffloadingNow, submitLock, activeWithdrawal,
     tattoo, setTattoo, name, setName, breed, setBreed, variety, setVariety, sex, setSex, status, setStatus,
     archived, setArchived, needsAttention, setNeedsAttention, includeArchivedParents, setIncludeArchivedParents, birthDateIso, setBirthDateIso, weightInput, setWeightInput, genotypeRaw, setGenotypeRaw,
     showLocusBuilder, setShowLocusBuilder, rufusLevel, setRufusLevel, stagedPreset, setStagedPreset, stagedPresetChecks, setStagedPresetChecks, suspectedCarrierOf, setSuspectedCarrierOf, confirmedCarrierOf, setConfirmedCarrierOf,
@@ -250,62 +265,31 @@ export function AnimalEditorModal({
     ownerName, setOwnerName, ownershipType, setOwnershipType, culled, setCulled, cullKind, setCullKind, cullDateIso, setCullDateIso, cullReason, setCullReason, deceasedDateIso, setDeceasedDateIso,
     deathCause, setDeathCause, soldDateIso, setSoldDateIso, salePriceInput, setSalePriceInput, purchaseCostInput, setPurchaseCostInput, buyerName, setBuyerName, forSale, setForSale,
     askingPriceInput, setAskingPriceInput, saleNotes, setSaleNotes, sireId, setSireId, damId, setDamId, notes, setNotes,
-    weightUnit, setWeightUnit, weightMeta, weightError, birthDateParts, setBirthDateParts, lastEmittedBirthDateIsoRef, birthPickerInputRef, birthMonthInputRef, birthDayInputRef, birthYearInputRef, selectBirthDatePart, handleBirthDatePartChange, openBirthDatePicker,
-    showsEnabled, idLabels, resolvedCurrency, confirmDelete, setConfirmDelete, pendingEarNumberCollisions, setPendingEarNumberCollisions, submitGuardError, setSubmitGuardError, saveFailureAlertRef, concurrentConflict, setConcurrentConflict, nameInputRef, nameFieldError, setNameFieldError, grandChampionFieldError, setGrandChampionFieldError, legsFieldError, setLegsFieldError, pendingDuplicateTattoo, setPendingDuplicateTattoo, duplicateTattooAlertRef, duplicateTattooSaveAnywayRef, ageWarning,
-    openedAnimalBaseRef, openedRestoreAtIsoRef, openedAnimalBaseForSave, remoteUpdatedWhileOpen, sampleManagedIds, applyLatestRemoteAnimalToForm,
-    stagedPhotos, setStagedPhotos, photosOffNotice, isOptimizingPhotos, photoError, photoInputRef, activePreset, baseId,
-    confirmDiscard, setConfirmDiscard, deletedNotice, setDeletedNotice, confirmDiscardRowRef, lastEditedFieldRef, returnToEditedField, requestClose, dialogRef, handleSelectModalPhotos,
-  } = useAnimalEditorModalState({
-    initialAnimal,
-    workspaceRestoreAtIso,
-    speciesProfile,
-    speciesAnimals,
-    animalCareLogs,
-    preferredUnit,
-    currencyCode,
-    optimizationPresetId,
-    defaultBreederName,
-    defaultOwnerName,
-    forcedSex,
-    onClose,
-  });
-
+  } = form;
   const {
-    herdById, cagesEnabled, cagesOccupancySummary, matchedCageEval, wasAlreadyOccupyingTargetCage, willOccupyAfterSave, liveCageCapacityWarning,
-    archivedParentCount, sireCandidates, damCandidates, currentSireObj, currentDamObj, hasMismatchedCurrentSire, hasMismatchedCurrentDam,
-    breedSpellingSuggestion, offspringParentConstraints, sexChangeMismatchError, excludeSelfIds, earNumberLevel, earNumberCollisions, allSameSpeciesTattooPeers, projectedCoi,
-    speciesGeneticsSpec, speciesVarietyPresets, parsedLocusPairsByCode, liveHomozygousClearances, carrierTraitSuggestions,
-    handleSelectVarietyPreset, applyAnimalEditorPreset, handleClearedTraitsChange, updateClearedProof,
-  } = useAnimalEditorRules({
-    initialAnimal,
-    speciesProfile,
-    speciesAnimals,
-    speciesCages,
-    cageLocation,
-    status,
-    archived,
-    name,
-    isEditing,
-    includeArchivedParents,
-    sireId,
-    damId,
-    sex,
-    tattoo,
-    breed,
-    variety,
-    genotypeRaw,
-    confirmedCarrierOf,
-    suspectedCarrierOf,
-    clearedCarrierOf,
-    stagedPreset,
-    setStagedPreset,
-    stagedPresetChecks,
-    setStagedPresetChecks,
-    setGenotypeRaw,
-    setClearedCarrierOf,
-    setConfirmedCarrierOf,
-    setSuspectedCarrierOf,
+    a: isEditing, b: pendingOffloadPrompt, c: setPendingOffloadPrompt, d: pendingWithdrawalWarning, e: setPendingWithdrawalWarning, f: pendingCapacityWarning, g: setPendingCapacityWarning, h: rememberAutoOffload, i: setRememberAutoOffload, j: offloadingNow, k: setOffloadingNow, l: submitLock, m: activeWithdrawal,
+    n: weightUnit, o: setWeightUnit, p: weightMeta, q: weightError, r: birthDateParts, s: setBirthDateParts, t: lastEmittedBirthDateIsoRef, u: birthPickerInputRef, v: birthMonthInputRef, w: birthDayInputRef, x: birthYearInputRef, y: selectBirthDatePart, z: handleBirthDatePartChange, A: openBirthDatePicker,
+    B: showsEnabled, C: idLabels, D: resolvedCurrency, E: confirmDelete, F: setConfirmDelete, G: pendingEarNumberCollisions, H: setPendingEarNumberCollisions, I: submitGuardError, J: setSubmitGuardError, K: saveFailureAlertRef, L: concurrentConflict, M: setConcurrentConflict, N: nameInputRef, O: nameFieldError, P: setNameFieldError, Q: grandChampionFieldError, R: setGrandChampionFieldError, S: legsFieldError, T: setLegsFieldError, U: pendingDuplicateTattoo, V: setPendingDuplicateTattoo, W: duplicateTattooAlertRef, X: duplicateTattooSaveAnywayRef, Y: ageWarning,
+    Z: openedAnimalBaseRef, a1: openedRestoreAtIsoRef, b1: openedAnimalBaseForSave, c1: remoteUpdatedWhileOpen, d1: sampleManagedIds, e1: applyLatestRemoteAnimalToForm,
+    f1: stagedPhotos, g1: setStagedPhotos, h1: photosOffNotice, i1: isOptimizingPhotos, j1: photoError, k1: photoInputRef, l1: activePreset, m1: baseId,
+    n1: confirmDiscard, o1: setConfirmDiscard, p1: deletedNotice, q1: setDeletedNotice, r1: confirmDiscardRowRef, s1: lastEditedFieldRef, t1: returnToEditedField, u1: requestClose, v1: dialogRef, w1: handleSelectModalPhotos,
+  } = state;
+
+  const rules = useAnimalEditorRules({
+    a: form,
+    b: initialAnimal,
+    c: speciesProfile,
+    d: speciesAnimals,
+    e: speciesCages,
+    f: isEditing,
   });
+  const {
+    a: herdById, b: cagesEnabled, c: cagesOccupancySummary, d: matchedCageEval, e: wasAlreadyOccupyingTargetCage, f: willOccupyAfterSave, g: liveCageCapacityWarning,
+    h: archivedParentCount, i: sireCandidates, j: damCandidates, k: currentSireObj, l: currentDamObj, m: hasMismatchedCurrentSire, n: hasMismatchedCurrentDam,
+    o: breedSpellingSuggestion, p: offspringParentConstraints, q: sexChangeMismatchError, r: excludeSelfIds, s: earNumberLevel, t: earNumberCollisions, u: allSameSpeciesTattooPeers, v: projectedCoi,
+    w: speciesGeneticsSpec, x: speciesVarietyPresets, y: parsedLocusPairsByCode, z: liveHomozygousClearances, A: carrierTraitSuggestions,
+    B: handleSelectVarietyPreset, C: applyAnimalEditorPreset, D: handleClearedTraitsChange, E: updateClearedProof,
+  } = rules;
 
   const executeSave = async (forceConcurrentOverwrite = false, markNeedsFixLater = false) => {
     if (!markNeedsFixLater && earNumberCollisions.length > 0) {
@@ -581,7 +565,7 @@ export function AnimalEditorModal({
                 ? `Edit ${initialAnimal?.name}`
                 : `Add ${speciesProfile.name}`}
             </h2>
-            <p className="text-xs text-[var(--workspace-muted)]">
+            <p className={MUTED_TEXT_XS_CLASS}>
               Species: {speciesProfile.name} · Parents can only be {speciesProfile.name}s in this herd
             </p>
           </div>
@@ -722,47 +706,7 @@ export function AnimalEditorModal({
 
           {/* The basics come first; paperwork a keeper may never need is folded away and labeled
               optional, so nothing is required that was not required before. */}
-          <AnimalEditorOptionalDetailsFields
-            baseId={baseId}
-            status={status}
-            ownershipType={ownershipType}
-            setOwnershipType={setOwnershipType}
-            purchaseCostInput={purchaseCostInput}
-            setPurchaseCostInput={setPurchaseCostInput}
-            resolvedCurrency={resolvedCurrency}
-            soldDateIso={soldDateIso}
-            setSoldDateIso={setSoldDateIso}
-            salePriceInput={salePriceInput}
-            setSalePriceInput={setSalePriceInput}
-            buyerName={buyerName}
-            setBuyerName={setBuyerName}
-            deceasedDateIso={deceasedDateIso}
-            setDeceasedDateIso={setDeceasedDateIso}
-            deathCause={deathCause}
-            setDeathCause={setDeathCause}
-            archived={archived}
-            setArchived={setArchived}
-            setForSale={setForSale}
-            setPendingCapacityWarning={setPendingCapacityWarning}
-            needsAttention={needsAttention}
-            setNeedsAttention={setNeedsAttention}
-            idLabels={idLabels}
-            forSale={forSale}
-            activeWithdrawal={activeWithdrawal}
-            askingPriceInput={askingPriceInput}
-            setAskingPriceInput={setAskingPriceInput}
-            saleNotes={saleNotes}
-            setSaleNotes={setSaleNotes}
-            culled={culled}
-            setCulled={setCulled}
-            cullKind={cullKind}
-            setCullKind={setCullKind}
-            setPendingWithdrawalWarning={setPendingWithdrawalWarning}
-            cullDateIso={cullDateIso}
-            setCullDateIso={setCullDateIso}
-            cullReason={cullReason}
-            setCullReason={setCullReason}
-          />
+          <AnimalEditorOptionalDetailsFields form={form} state={state} />
 
           <AnimalEditorSpeciesFields
             speciesProfile={speciesProfile}
@@ -783,96 +727,21 @@ export function AnimalEditorModal({
             setPendingCapacityWarning={setPendingCapacityWarning}
           />
 
-          <AnimalEditorBasicsFields
-            baseId={baseId}
-            birthDateParts={birthDateParts}
-            setBirthDateParts={setBirthDateParts}
-            lastEmittedBirthDateIsoRef={lastEmittedBirthDateIsoRef}
-            birthPickerInputRef={birthPickerInputRef}
-            birthMonthInputRef={birthMonthInputRef}
-            birthDayInputRef={birthDayInputRef}
-            birthYearInputRef={birthYearInputRef}
-            selectBirthDatePart={selectBirthDatePart}
-            handleBirthDatePartChange={handleBirthDatePartChange}
-            openBirthDatePicker={openBirthDatePicker}
-            birthDateIso={birthDateIso}
-            setBirthDateIso={setBirthDateIso}
-            weightInput={weightInput}
-            setWeightInput={setWeightInput}
-            weightUnit={weightUnit}
-            setWeightUnit={setWeightUnit}
-            weightMeta={weightMeta}
-            weightError={weightError}
-            showsEnabled={showsEnabled}
-            legsCount={legsCount}
-            setLegsCount={setLegsCount}
-            legsFieldError={legsFieldError}
-            setLegsFieldError={setLegsFieldError}
-          />
+          <AnimalEditorBasicsFields form={form} state={state} />
 
           <AnimalEditorParentsFields
-            baseId={baseId}
+            form={form}
+            rules={rules}
+            state={state}
             initialAnimal={initialAnimal}
-            sampleManagedIds={sampleManagedIds}
             speciesProfile={speciesProfile}
-            archivedParentCount={archivedParentCount}
-            includeArchivedParents={includeArchivedParents}
-            setIncludeArchivedParents={setIncludeArchivedParents}
-            projectedCoi={projectedCoi}
-            sireId={sireId}
-            setSireId={setSireId}
-            sireCandidates={sireCandidates}
-            currentSireObj={currentSireObj}
-            hasMismatchedCurrentSire={hasMismatchedCurrentSire}
-            damId={damId}
-            setDamId={setDamId}
-            damCandidates={damCandidates}
-            currentDamObj={currentDamObj}
-            hasMismatchedCurrentDam={hasMismatchedCurrentDam}
           />
 
           <AnimalEditorDetailsFields
-            baseId={baseId}
+            form={form}
+            rules={rules}
+            state={state}
             speciesProfile={speciesProfile}
-            sex={sex}
-            speciesGeneticsSpec={speciesGeneticsSpec}
-            speciesVarietyPresets={speciesVarietyPresets}
-            parsedLocusPairsByCode={parsedLocusPairsByCode}
-            genotypeRaw={genotypeRaw}
-            setGenotypeRaw={setGenotypeRaw}
-            showLocusBuilder={showLocusBuilder}
-            setShowLocusBuilder={setShowLocusBuilder}
-            rufusLevel={rufusLevel}
-            setRufusLevel={setRufusLevel}
-            stagedPreset={stagedPreset}
-            setStagedPreset={setStagedPreset}
-            stagedPresetChecks={stagedPresetChecks}
-            setStagedPresetChecks={setStagedPresetChecks}
-            handleSelectVarietyPreset={handleSelectVarietyPreset}
-            applyAnimalEditorPreset={applyAnimalEditorPreset}
-            carrierTraitSuggestions={carrierTraitSuggestions}
-            suspectedCarrierOf={suspectedCarrierOf}
-            setSuspectedCarrierOf={setSuspectedCarrierOf}
-            confirmedCarrierOf={confirmedCarrierOf}
-            setConfirmedCarrierOf={setConfirmedCarrierOf}
-            clearedCarrierOf={clearedCarrierOf}
-            setClearedCarrierOf={setClearedCarrierOf}
-            handleClearedTraitsChange={handleClearedTraitsChange}
-            updateClearedProof={updateClearedProof}
-            liveHomozygousClearances={liveHomozygousClearances}
-            registrationNumber={registrationNumber}
-            setRegistrationNumber={setRegistrationNumber}
-            showsEnabled={showsEnabled}
-            grandChampionNumber={grandChampionNumber}
-            setGrandChampionNumber={setGrandChampionNumber}
-            grandChampionFieldError={grandChampionFieldError}
-            setGrandChampionFieldError={setGrandChampionFieldError}
-            breederName={breederName}
-            setBreederName={setBreederName}
-            ownerName={ownerName}
-            setOwnerName={setOwnerName}
-            notes={notes}
-            setNotes={setNotes}
             notesLabel="Rabbit Note"
           />
 

@@ -20,4 +20,4 @@ export names; callers do not change. Behaviour, wording, ids and test selectors 
 | `useAnimalEditorRules.ts` | The derived rules block — cage occupancy and capacity warnings, parent candidates and cycle checks, sex-change and ear-number collisions, genetics specs, carrier lists and their handlers. |
 | `AnimalEditorDetailsFields.tsx` | The folded optional details group (owner, cost, sale, loss, visibility, showcase, cull) and the genetics, registry and notes group. |
 | `AnimalEditorBasicFields.tsx` | The basic field group — birth date parts, weight and show legs — and the open Parents block. |
-| `animalEditorClasses.ts` | The shared Tailwind class strings used by the split parts. |
+| `animalEditorClasses.ts` | The shared Tailwind class strings used across the animal editor files. |
