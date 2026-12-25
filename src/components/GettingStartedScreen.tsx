@@ -59,7 +59,7 @@ export interface GettingStartedScreenProps {
   deviceCapability?: DeviceCapabilityController;
   onComplete: (
     choice: GettingStartedChoice
-  ) => GettingStartedSaveOutcome | void | Promise<GettingStartedSaveOutcome | void>;
+  ) => GettingStartedSaveOutcome | Promise<GettingStartedSaveOutcome>;
   onOpenImport: () => void;
   onApplyLowMemorySettings?: (patch: Partial<WorkspaceSettings>) => void;
   onOpenSettings?: () => void;

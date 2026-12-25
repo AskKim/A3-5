@@ -31,7 +31,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `src/components/hub/backupSentences.ts` | `17`, `194-207` | `describeFailedRestore` checks `isStorageFullError(cause)` first and returns the fixed import sentence; `isStorageFullRestoreSentence` identifies that sentence for the button. Bad files keep the old fallback. |
 | `src/components/hub/HubImportsPanel.tsx` | `27`, `127`, `164`, `288-313` | Renders the `Open Recovery & Backups` button under the import alert only for the storage-full sentence; calls `onOpenBackupSection`. |
 | `src/components/ImportExportHubScreen.tsx` | `842-846` | Passes `onOpenBackupSection` that switches the hub to the `backup` section and scrolls it into view. |
-| `src/components/__tests__/gettingStarted.render.test.tsx` | `13-27`, `34-54`, `348-370` | New failing-first test and test helper wiring for the setup outcome type. |
+| `src/components/__tests__/gettingStarted.render.test.tsx` | `13-27`, `34-54`, `348-368` | New failing-first test and test helper wiring for the setup outcome type. |
 | `KNOWLEDGE_BASE.md` | generated footprint block | Regenerated with `npm run knowledge:write` after `verify:gates` flagged the generated inventory as out of date. |
 
 ### Checks and landing
