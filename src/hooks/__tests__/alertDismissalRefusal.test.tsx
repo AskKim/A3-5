@@ -75,7 +75,6 @@ describe('a refused save on a task alert action', () => {
         onMoveSpeciesCard={() => {}}
         onReorderSpeciesCards={() => {}}
         onSaveWorkspaceName={() => {}}
-        onHideSummaryGrid={() => {}}
         onIgnoreTaskAlerts={(taskIds) => {
           void view.result.current.ignoreTaskAlertsPermanently(taskIds);
         }}
@@ -109,7 +108,6 @@ describe('a refused save on a task alert action', () => {
         onMoveSpeciesCard={() => {}}
         onReorderSpeciesCards={() => {}}
         onSaveWorkspaceName={() => {}}
-        onHideSummaryGrid={() => {}}
         onIgnoreTaskAlerts={(taskIds) => {
           void view.result.current.ignoreTaskAlertsPermanently(taskIds);
         }}

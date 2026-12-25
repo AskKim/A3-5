@@ -383,9 +383,28 @@ describe('the hook-only whole-workspace resets', () => {
     });
 
     expect(recorded.replaced).toHaveLength(1);
+    expect(recorded.routes).toEqual(['home']);
     expect(recorded.notifications).toEqual([
       'Workspace ready. Register your first animal when you are.',
     ]);
+  });
+
+  it('opens the deep-linked Herd screen once setup closes', async () => {
+    const recorded = emptyRecorded();
+    const deps = makeDeps(makeEmptySnapshot(), recorded);
+    window.history.replaceState({ pendingSetupRoute: 'herd' }, '', '/');
+    try {
+      await completeGettingStartedAction(deps, {
+        workspaceName: 'Night Farm',
+        speciesNames: ['Rabbit'],
+        mode: 'empty',
+      });
+      expect(window.history.state?.pendingSetupRoute).toBeNull();
+    } finally {
+      window.history.replaceState({}, '', '/');
+    }
+
+    expect(recorded.routes).toEqual(['herd']);
   });
 });
 
@@ -467,7 +486,7 @@ describe('purges that clear sample links', () => {
     expect(next.tasks).toHaveLength(2);
     expect(next.tasks.every((task) => task.linkedAnimalId === '')).toBe(true);
     expect(recorded.notifications[0]).toContain(
-      '2 records you had attached to sample animals were kept, with the link cleared.'
+      '2 attached records were kept, link cleared.'
     );
   });
 

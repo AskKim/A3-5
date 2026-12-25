@@ -269,11 +269,11 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
     compatibilityNote: 'Embeds optional photo and Breeder Certification signature block.',
     schemaFields: ['Ancestor Matrix', 'Wright COI %'],
     exportPayload(context: ExporterExecutionContext): ExportedArtifactPayload {
-      const { snapshot, animalId, generations } = context;
+      const { snapshot, animalId, generations, speciesName } = context;
       const subject =
         snapshot.animals.find((a) => a.id === animalId) ||
-        (context.speciesName
-          ? snapshot.animals.find((a) => isSameSpecies(a.species, context.speciesName!))
+        (speciesName
+          ? snapshot.animals.find((a) => isSameSpecies(a.species, speciesName))
           : snapshot.animals[0]);
 
       if (!subject) {
@@ -332,11 +332,11 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
       'Zero external scripts; embeds optional portrait and logo. This .HTML file carries the pedigree.',
     schemaFields: ['Optional App Link QR (no pedigree)'],
     exportPayload(context: ExporterExecutionContext): ExportedArtifactPayload {
-      const { snapshot, animalId, generations, appBaseUrl } = context;
+      const { snapshot, animalId, generations, appBaseUrl, speciesName } = context;
       const subject =
         snapshot.animals.find((a) => a.id === animalId) ||
-        (context.speciesName
-          ? snapshot.animals.find((a) => isSameSpecies(a.species, context.speciesName!))
+        (speciesName
+          ? snapshot.animals.find((a) => isSameSpecies(a.species, speciesName))
           : snapshot.animals[0]);
 
       if (!subject) {

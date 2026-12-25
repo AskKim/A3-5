@@ -60,24 +60,42 @@ describe('an open request that fails without an error object', () => {
 });
 
 describe('the stale app-file purge', () => {
-  it('counts the caches it clears and the workers it unregisters', async () => {
+  it('clears only this deployment cache and worker, leaving a sibling deployment alone', async () => {
+    // Audit #1 finding 5: preview and live share one origin, so the purge must not unregister
+    // the sibling worker or delete its precache.
     vi.stubGlobal('indexedDB', undefined);
+    vi.stubGlobal('location', { origin: 'https://askkim.github.io' });
+    const deleted: string[] = [];
+    const unregistered: string[] = [];
     vi.stubGlobal('caches', {
-      keys: async () => ['old-build', 'older-build'],
-      delete: async (name: string) => name === 'old-build',
+      keys: async () => [
+        'workbox-precache-v2-https://askkim.github.io/',
+        'workbox-precache-v2-https://askkim.github.io/A3-5/',
+      ],
+      delete: async (name: string) => {
+        deleted.push(name);
+        return true;
+      },
+      open: async () => ({ keys: async () => [], delete: async () => false }),
     });
     vi.stubGlobal('navigator', {
       serviceWorker: {
-        getRegistrations: async () => [
-          { unregister: async () => true },
-          { unregister: async () => false },
-        ],
+        getRegistrations: async () =>
+          ['https://askkim.github.io/', 'https://askkim.github.io/A3-5/'].map((scope) => ({
+            scope,
+            unregister: async () => {
+              unregistered.push(scope);
+              return true;
+            },
+          })),
       },
     });
 
     const result = await purgeStaleBrowserCaches();
 
     expect(result).toEqual({ cachesCleared: 1, serviceWorkersUnregistered: 1 });
+    expect(deleted).toEqual(['workbox-precache-v2-https://askkim.github.io/']);
+    expect(unregistered).toEqual(['https://askkim.github.io/']);
   });
 
   it('still answers when the browser has neither caches nor a service worker', async () => {

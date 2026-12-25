@@ -14,7 +14,7 @@ import type {
   BreedingRecord,
   WorkspaceTask,
 } from '../../domain/models';
-import { YMD_DATE } from '../../domain/models';
+import { buildQuickParentAnimal, YMD_DATE } from '../../domain/models';
 import type { SnapshotWritePatch } from './snapshotWritePatch';
 import { applySnapshotWritePatch } from './snapshotWritePatch';
 import type { SyncOperation } from '../../domain/syncOutbox';
@@ -28,7 +28,7 @@ import {
 } from './slicePorts';
 import type { BreedingDeps, LogBreedingParams } from './breedingTypes';
 
-export async function logBreedingAction(
+export async function lazyBreeding(
   deps: BreedingDeps,
   params: LogBreedingParams
 ): Promise<boolean> {
@@ -36,7 +36,6 @@ export async function logBreedingAction(
     addDaysIso,
     buildSpeciesHerdMap,
     calculatePairingCoi,
-    createEmptyAnimal,
     downloadTextFile,
     findCoveringTask,
     generateCascadedTasksForBreeding,
@@ -62,29 +61,15 @@ export async function logBreedingAction(
     const sp = resolveSpeciesProfile(targetSpeciesName, currentSnapshot.speciesProfiles);
     const ts = deps.nowIsoUtc();
 
-    const buildQuickParent = (rawName: string, sex: 'Male' | 'Female'): Animal => ({
-      ...createEmptyAnimal({
-        id: generateUuid(),
-        name: rawName.trim(),
-        species: sp.name,
-        sex,
-        needsAttention: true,
-        notes: 'Quick-added during breeding entry — review and complete record details.',
-        _rev: 1,
-        createdAt: ts,
-        updatedAt: ts,
-      }),
-    });
-
     const newlyCreatedParents: Animal[] = [];
     let resolvedSire = params.sire;
     if (!resolvedSire && params.quickSireName?.trim()) {
-      resolvedSire = buildQuickParent(params.quickSireName, 'Male');
+      resolvedSire = buildQuickParentAnimal(params.quickSireName, 'Male', sp.name, ts);
       newlyCreatedParents.push(resolvedSire);
     }
     let resolvedDam = params.dam;
     if (!resolvedDam && params.quickDamName?.trim()) {
-      resolvedDam = buildQuickParent(params.quickDamName, 'Female');
+      resolvedDam = buildQuickParentAnimal(params.quickDamName, 'Female', sp.name, ts);
       newlyCreatedParents.push(resolvedDam);
     }
 

@@ -34,7 +34,7 @@ describe('convertWeightInputUnit', () => {
   });
 
   it('re-displays a pound-ounce value in decimal pounds and back in words', () => {
-    const original = '10.05';
+    const original = '10#5';
     const grams = parseWeightInputToGrams(original, 'lbs_oz');
     const inPounds = convertWeightInputUnit(original, 'lbs_oz', 'lbs');
     expect(inPounds).not.toBe(original);

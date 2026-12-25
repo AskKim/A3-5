@@ -60,6 +60,12 @@ function pickParent(label: RegExp, candidate: Animal) {
   fireEvent.click(screen.getByRole('option', { name: new RegExp(candidate.name) }));
 }
 
+function clearParent(label: RegExp) {
+  const input = screen.getByLabelText(label);
+  fireEvent.focus(input);
+  fireEvent.click(screen.getByRole('option', { name: /Unknown or outside herd/ }));
+}
+
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
@@ -68,6 +74,7 @@ afterEach(() => {
 describe('sample parent reminder in Add/Edit Rabbit', () => {
   it('warns immediately for a sample Sire and clears for a keeper Sire or Unknown', () => {
     renderEditor();
+    expect(screen.getByLabelText(/^Sire/)).toBeTruthy();
     expect(warning()).toBeNull();
 
     pickParent(/^Sire/, seedSire);
@@ -81,7 +88,7 @@ describe('sample parent reminder in Add/Edit Rabbit', () => {
 
     pickParent(/^Sire/, seedSire);
     expect(warning()).not.toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    clearParent(/^Sire/);
     expect(warning()).toBeNull();
   });
 
@@ -104,7 +111,7 @@ describe('sample parent reminder in Add/Edit Rabbit', () => {
     expect(warning()?.textContent).toMatch(/remove the sample parent/i);
   });
 
-  it('does not warn for a built-in sample animal the keeper already edited', () => {
+  it('still warns for a built-in sample animal the keeper already edited', () => {
     const editedSeedSire = makeAnimal('seed-edited-sire', {
       name: 'Edited Sample Buck',
       sex: 'Male',
@@ -128,7 +135,8 @@ describe('sample parent reminder in Add/Edit Rabbit', () => {
       />
     );
     pickParent(/^Sire/, editedSeedSire);
-    expect(warning()).toBeNull();
+    // Sample animals are always sample animals; editing the parent does not unflag offspring.
+    expect(warning()?.textContent).toMatch(/sample data too/i);
   });
 });
 

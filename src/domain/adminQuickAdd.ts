@@ -119,7 +119,8 @@ export function selectAdminQuickAddIds(snapshot: WorkspaceSnapshot | null): Admi
 }
 
 function pick<T>(list: readonly T[], random: () => number): T {
-  return list[Math.min(list.length - 1, Math.floor(random() * list.length))]!;
+  if (list.length === 0) throw new Error('pick requires a non-empty list');
+  return list[Math.min(list.length - 1, Math.floor(random() * list.length))];
 }
 
 function uniqueBreeds(exampleBreeds?: readonly string[]): string[] {
@@ -169,7 +170,8 @@ export function buildAdminQuickAddBatch(options: BuildAdminQuickAddOptions): Adm
             ? `${first} ${last}`
             : `${first} ${last} of ${pick(['Meadow', 'Pine', 'Creek', 'Barn'], random)}`;
     const tattooRoll = random();
-    const duplicateTattoo = index > 0 && tattooRoll < 0.08 ? animals[index - 1]!.tattoo : '';
+    const duplicateTattoo =
+      index > 0 && tattooRoll < 0.08 ? animals[index - 1]?.tattoo || '' : '';
     const tattoo =
       duplicateTattoo ||
       (tattooRoll > 0.94

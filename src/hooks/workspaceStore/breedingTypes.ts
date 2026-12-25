@@ -39,6 +39,8 @@ export interface LogBreedingParams {
 export interface BreedingAdapter {
   saveAnimalsBatch(animals: Animal[]): Promise<void>;
   saveBreeding(breeding: BreedingRecord): Promise<void>;
+  /** Optional: one batch write for the kindling CSV import so a failure cannot leave half the rows. */
+  saveBreedingsBatch?(breedings: BreedingRecord[]): Promise<void>;
   /** Optional: one verified write for the pairing, its new quick parents and its cascaded chores. */
   saveBreedingWithTasks?(
     breeding: BreedingRecord,

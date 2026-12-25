@@ -108,6 +108,10 @@ function isPlainObject(v: unknown): v is Record<string, unknown> {
   return Boolean(v) && typeof v === 'object' && !Array.isArray(v);
 }
 
+function asArray<T>(value: T[] | null | undefined): T[] {
+  return Array.isArray(value) ? value : [];
+}
+
 function safeStr(v: unknown, fallback = ''): string {
   return typeof v === 'string' ? v : v === null || v === undefined ? fallback : String(v);
 }
@@ -139,7 +143,7 @@ const SPECIES_BEARING_COLLECTIONS = [
 
 function collectUsedSpeciesNames(snapshot: WorkspaceSnapshot): string[] {
   const seen = new Map<string, string>();
-  const add = (raw?: unknown) => {
+  const addUsedSpeciesName = (raw?: unknown) => {
     const clean = safeStr(raw).trim();
     if (!clean) return;
     const key = clean.toLowerCase();
@@ -151,26 +155,19 @@ function collectUsedSpeciesNames(snapshot: WorkspaceSnapshot): string[] {
     const rows = collections[name];
     if (!Array.isArray(rows)) continue;
     for (const row of rows) {
-      if (isPlainObject(row)) add(row.species);
+      if (isPlainObject(row)) addUsedSpeciesName(row.species);
     }
   }
 
   return Array.from(seen.values());
 }
 
-/**
- * Scans the entire local database snapshot for hidden structural jams that could hide records
- * or break pedigree/COI rendering.
- */
-export function analyzeWorkspaceDataHealth(snapshot: WorkspaceSnapshot): HealthReport {
-  const issues: HealthIssue[] = [];
-  const rawSpeciesProfiles = (Array.isArray(snapshot.speciesProfiles) ? snapshot.speciesProfiles : []).filter(
-    (sp): sp is SpeciesProfile => isPlainObject(sp)
-  );
-  const rawAnimals = (Array.isArray(snapshot.animals) ? snapshot.animals : []).filter(
-    (a): a is Animal => isPlainObject(a) && typeof a.id === 'string' && a.id.trim().length > 0
-  );
-
+function collectAnimalStructureIssues(
+  snapshot: WorkspaceSnapshot,
+  rawSpeciesProfiles: SpeciesProfile[],
+  rawAnimals: Animal[],
+  issues: HealthIssue[]
+): { configuredKeys: Set<string>; missingSpecies: string[]; allById: Map<string, Animal> } {
   // 1. Duplicate species profiles (case-insensitive)
   const seenSpeciesKeys = new Map<string, SpeciesProfile[]>();
   for (const sp of rawSpeciesProfiles) {
@@ -379,19 +376,28 @@ export function analyzeWorkspaceDataHealth(snapshot: WorkspaceSnapshot): HealthR
     });
   }
 
-  // 3c. A pairing with no parent, an open pairing whose parent was archived, a kindling before its
-  // dam was born, and a care log dated before its animal was born. Reported only: rows stay as written.
+  return { configuredKeys, missingSpecies, allById };
+}
+
+function collectRecordIntegrityIssues(
+  snapshot: WorkspaceSnapshot,
+  rawAnimals: Animal[],
+  allById: Map<string, Animal>,
+  issues: HealthIssue[]
+): void {
   const bornOn = (value: unknown): string => {
     const text = safeStr(value).trim();
     return /^\d{4}-\d{2}-\d{2}/.test(text) && text >= '1800-01-01' ? text.slice(0, 10) : '';
   };
   const animalLabel = (animal: Animal | undefined, fallback: string): string =>
     safeStr(animal && animal.name).trim() || safeStr(animal && animal.tattoo).trim() || fallback;
+  // 3c. A pairing with no parent, an open pairing whose parent was archived, a kindling before its
+  // dam was born, and a care log dated before its animal was born. Reported only: rows stay as written.
   let noParent = 0;
   let archivedParent = 0;
   let kindlingBeforeDam = 0;
   const kindlingBeforeDamExamples: string[] = [];
-  for (const b of Array.isArray(snapshot.breedings) ? snapshot.breedings : []) {
+  for (const b of asArray(snapshot.breedings)) {
     if (!isPlainObject(b)) continue;
     const sire = allById.get(safeStr(b.sireId));
     const dam = allById.get(safeStr(b.damId));
@@ -413,7 +419,7 @@ export function analyzeWorkspaceDataHealth(snapshot: WorkspaceSnapshot): HealthR
   }
   let earlyLog = 0;
   const earlyLogExamples: string[] = [];
-  for (const l of Array.isArray(snapshot.careLogs) ? snapshot.careLogs : []) {
+  for (const l of asArray(snapshot.careLogs)) {
     if (!isPlainObject(l)) continue;
     const animal = allById.get(safeStr(l.animalId));
     const born = bornOn(animal && animal.birthDateIso);
@@ -470,7 +476,7 @@ export function analyzeWorkspaceDataHealth(snapshot: WorkspaceSnapshot): HealthR
   // 4. Photos primary flag & orphaned photos
   const photosByAnimal = new Map<string, AnimalPhoto[]>();
   let orphanedPhotoCount = 0;
-  for (const photo of Array.isArray(snapshot.animalPhotos) ? snapshot.animalPhotos : []) {
+  for (const photo of asArray(snapshot.animalPhotos)) {
     if (!isPlainObject(photo)) continue;
     if (!allById.has(photo.animalId)) {
       orphanedPhotoCount++;
@@ -511,12 +517,12 @@ export function analyzeWorkspaceDataHealth(snapshot: WorkspaceSnapshot): HealthR
 
   // 4b. Rows the keeper wrote on a sample animal: the sample row is gone, the keeper's record is not.
   let orphanedCareLogs = 0;
-  for (const l of Array.isArray(snapshot.careLogs) ? snapshot.careLogs : []) {
+  for (const l of asArray(snapshot.careLogs)) {
     if (!isPlainObject(l)) continue;
     if (!allById.has(safeStr(l.animalId))) orphanedCareLogs++;
   }
   let orphanedWoolHarvests = 0;
-  for (const wh of Array.isArray(snapshot.woolHarvests) ? snapshot.woolHarvests : []) {
+  for (const wh of asArray(snapshot.woolHarvests)) {
     if (!isPlainObject(wh)) continue;
     if (!allById.has(safeStr(wh.animalId))) orphanedWoolHarvests++;
   }
@@ -575,7 +581,28 @@ export function analyzeWorkspaceDataHealth(snapshot: WorkspaceSnapshot): HealthR
       detail: 'Kept untouched to guarantee zero data loss. The sample animal\u2019s name is in the note.',
     });
   }
+}
 
+/**
+ * Scans the entire local database snapshot for hidden structural jams that could hide records
+ * or break pedigree/COI rendering.
+ */
+export function analyzeWorkspaceDataHealth(snapshot: WorkspaceSnapshot): HealthReport {
+  const issues: HealthIssue[] = [];
+  const rawSpeciesProfiles = (asArray(snapshot.speciesProfiles)).filter(
+    (sp): sp is SpeciesProfile => isPlainObject(sp)
+  );
+  const rawAnimals = (asArray(snapshot.animals)).filter(
+    (a): a is Animal => isPlainObject(a) && typeof a.id === 'string' && a.id.trim().length > 0
+  );
+
+  const { configuredKeys, missingSpecies, allById } = collectAnimalStructureIssues(
+    snapshot,
+    rawSpeciesProfiles,
+    rawAnimals,
+    issues
+  );
+  collectRecordIntegrityIssues(snapshot, rawAnimals, allById, issues);
   // 5. Settings species validity
   const effectiveConfigured = new Set([
     ...configuredKeys,

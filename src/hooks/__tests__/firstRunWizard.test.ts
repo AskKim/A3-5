@@ -36,4 +36,5 @@ describe('first-run wizard routing', () => {
     expect(shouldShowFirstRunWizard('importExport', false)).toBe(false);
     expect(shouldShowFirstRunWizard('home', false)).toBe(false);
   });
+
 });

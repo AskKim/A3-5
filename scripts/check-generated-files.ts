@@ -127,7 +127,7 @@ export const GENERATED_CHECKS: readonly GeneratedCheckSpec[] = [
 
 export const ISSUE_MARKER = '<!-- generated-files-check -->';
 export const ISSUE_LABEL = 'generated-files-check';
-export const ISSUE_TITLE = 'Generated files check';
+const ISSUE_TITLE = 'Generated files check';
 
 /** Most finding lines shown per check in the issue body before a pointer to run the command. */
 const MAX_LISTED = 20;

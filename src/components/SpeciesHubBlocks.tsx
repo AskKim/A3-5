@@ -29,7 +29,8 @@ import { BirthCheckoffTray as BirthCheckoffTray, TaskQuickCheckoff as TaskQuickC
 import { TaskRowActions as TaskRowActions, TaskRowHeader as TaskRowHeader } from './speciesDashboard/TaskRowChrome';
 import { bindSpeciesDashboardActions as bindSpeciesDashboardActions, type SpeciesDashboardStoreProps as SpeciesDashboardStoreProps } from './speciesDashboardStoreProps';
 import { isAppRouteEnabled as isAppRouteEnabled } from '@app/ModuleHider';
-import { ArrowDown as ArrowDown, ArrowUp as ArrowUp, ArrowUpToLine as ArrowUpToLine, GanttChart as GanttChart, GripVertical as GripVertical, List as List, Plus as Plus } from 'lucide-react';
+import { ArrowDown as ArrowDown, ArrowUp as ArrowUp, ArrowUpToLine as ArrowUpToLine, GanttChart as GanttChart, List as List, Plus as Plus } from 'lucide-react';
+import { HubCardHeader as HubCardHeader } from './HubCardHeader';
 import React, { Suspense as Suspense, useEffect as useEffect, useMemo as useMemo, useRef as useRef, useState as useState } from 'react';
 import type { SyncConflictEntry } from '../domain/syncOutbox';
 
@@ -94,7 +95,7 @@ export interface SpeciesHubBlockDeps {
   facilityBoardModel: ReturnType<typeof buildFacilityBoardModel>;
   feedBatches: SpeciesDashboardStoreProps['activeData']['feedBatches'];
   feedSummary: ReturnType<typeof evaluateFeedInventorySummary>;
-  handleConfirmOverCapacityAssign: () => Promise<void>;
+  confirmDashboardCageAssign: () => Promise<void>;
   handleDropOnBlock: (targetId: SpeciesHubBlockId) => void;
   handlePrintCageCardsForAnimals: (
     targetAnimals: Animal[],
@@ -102,7 +103,7 @@ export interface SpeciesHubBlockDeps {
     options?: { qr?: boolean }
   ) => void;
   handleQuickAssignSelect: (cage: CageLocation, animalId: string) => Promise<void>;
-  handleSaveEditedCage: (cage: CageLocation) => Promise<void>;
+  saveDashboardEditedCage: (cage: CageLocation) => Promise<void>;
   handleUnassignFromCage: (cageId: string, animalId: string) => Promise<void>;
   herdById: SpeciesDashboardStoreProps['activeData']['herdById'];
   highlightedCageId: SpeciesDashboardStoreProps['store']['highlightedCageId'];
@@ -203,7 +204,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
   const [clearOutdatedMessage, setClearOutdatedMessage] = useState('');
   const outdatedTasks = useMemo(() => selectOutdatedTasks(tasks, today), [tasks, today]);
   const outdatedLabel = `${outdatedTasks.length} outdated ${outdatedTasks.length === 1 ? 'task' : 'tasks'}`;
-  const clearOutdatedTasks = async () => {
+  const clearHubOutdatedTasks = async () => {
     if (outdatedTasks.length === 0 || clearOutdatedBusy) return;
     setClearOutdatedBusy(true);
     setClearOutdatedMessage('');
@@ -299,11 +300,11 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
       facilityBoardModel,
       feedBatches,
       feedSummary,
-      handleConfirmOverCapacityAssign,
+      confirmDashboardCageAssign,
       handleDropOnBlock,
       handlePrintCageCardsForAnimals,
       handleQuickAssignSelect,
-      handleSaveEditedCage,
+      saveDashboardEditedCage,
       handleUnassignFromCage,
       herdById,
       highlightedCageId,
@@ -477,121 +478,112 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
             if (blockId === 'tasks') {
               return (
                 <section key={blockId} {...dragProps} className={`${cardClass} hub-tasks-card`}>
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div className="flex items-start gap-1.5 min-w-0">
-                      <span
-                        title="Drag block to reorder"
-                        className="text-[var(--workspace-muted)] cursor-grab active:cursor-grabbing hidden sm:inline-flex mt-1 shrink-0"
-                        aria-hidden="true"
-                      >
-                        <GripVertical className="w-4 h-4" />
+                  <HubCardHeader
+                    actions={
+                      <>
+                        {renderReorderControls()}
+                        <div
+                          role="group"
+                          aria-label="Task view mode"
+                          className="inline-flex gap-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-0.5"
+                        >
+                          <button
+                            type="button"
+                            onClick={() => setTaskViewMode('list')}
+                            aria-pressed={taskViewMode === 'list'}
+                            title="Compact Task Checklist"
+                            className={`min-h-[44px] px-2 py-0.5 rounded-md text-[11px] font-medium inline-flex items-center gap-1 whitespace-nowrap ${
+                              taskViewMode === 'list'
+                                ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] font-semibold'
+                                : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
+                            }`}
+                          >
+                            <List className="w-3.5 h-3.5" aria-hidden="true" />
+                            <span>List</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setTaskViewMode('gantt')}
+                            aria-pressed={taskViewMode === 'gantt'}
+                            title="Interactive Scheduler Gantt & LAN P2P Sync"
+                            className={`min-h-[44px] px-2 py-0.5 rounded-md text-[11px] font-medium inline-flex items-center gap-1 whitespace-nowrap ${
+                              taskViewMode === 'gantt'
+                                ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] font-semibold'
+                                : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
+                            }`}
+                          >
+                            <GanttChart className="w-3.5 h-3.5" aria-hidden="true" />
+                            <span>Gantt</span>
+                          </button>
+                        </div>
+                        <SpeciesTaskListPrintButton
+                          tasks={tasks}
+                          speciesProfile={speciesProfile}
+                          settings={settings}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setClearOutdatedConfirmOpen(true)}
+                          disabled={outdatedTasks.length === 0 || clearOutdatedBusy}
+                          className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-semibold text-[var(--workspace-ink)] whitespace-nowrap disabled:opacity-50"
+                        >
+                          Clear outdated and overdue tasks
+                        </button>
+                        {taskViewMode === 'list' && (
+                          <div className="flex items-center gap-2 p-0.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+                            <button
+                              type="button"
+                              aria-pressed={taskFilter === 'open'}
+                              onClick={() => setTaskFilter('open')}
+                              className={`min-h-[44px] px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                                taskFilter === 'open'
+                                  ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
+                                  : 'text-[var(--workspace-muted)]'
+                              }`}
+                            >
+                              Open ({openTasksCount})
+                            </button>
+                            <button
+                              type="button"
+                              aria-pressed={taskFilter === 'completed'}
+                              onClick={() => setTaskFilter('completed')}
+                              className={`min-h-[44px] px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                                taskFilter === 'completed'
+                                  ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
+                                  : 'text-[var(--workspace-muted)]'
+                              }`}
+                            >
+                              Done ({tasks.length - openTasksCount})
+                            </button>
+                          </div>
+                        )}
+
+                        <button
+                          type="button"
+                          aria-expanded={showNewTaskForm}
+                          onClick={() => setShowNewTaskForm((v) => !v)}
+                          className="min-h-[44px] px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap"
+                        >
+                          <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                          Add Task
+                        </button>
+                      </>
+                    }
+                  >
+                    <div className="flex items-center gap-1.5">
+                      <h2 className="font-display text-lg font-semibold truncate">
+                        Tasks — {speciesProfile.name}
+                      </h2>
+                      <span className="text-[11px] font-mono text-[var(--workspace-muted)] tabular-nums shrink-0">
+                        #{index + 1}
                       </span>
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5">
-                          <h2 className="font-display text-lg font-semibold truncate">
-                            Tasks — {speciesProfile.name}
-                          </h2>
-                          <span className="text-[11px] font-mono text-[var(--workspace-muted)] tabular-nums shrink-0">
-                            #{index + 1}
-                          </span>
-                        </div>
-                        <p className="text-xs text-[var(--workspace-muted)]">
-                          {isAppRouteEnabled('cages')
-                            ? 'Tap any checkbox cage-side to mark completed'
-                            : 'Tap any checkbox to mark completed'}
-                        </p>
-                      </div>
                     </div>
-
-                    <div className="flex flex-wrap items-center gap-2 max-w-full">
-                      {renderReorderControls()}
-                      <div
-                        role="group"
-                        aria-label="Task view mode"
-                        className="inline-flex gap-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-0.5"
-                      >
-                        <button
-                          type="button"
-                          onClick={() => setTaskViewMode('list')}
-                          aria-pressed={taskViewMode === 'list'}
-                          title="Compact Task Checklist"
-                          className={`min-h-[44px] px-2 py-0.5 rounded-md text-[11px] font-medium inline-flex items-center gap-1 whitespace-nowrap ${
-                            taskViewMode === 'list'
-                              ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] font-semibold'
-                              : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
-                          }`}
-                        >
-                          <List className="w-3.5 h-3.5" aria-hidden="true" />
-                          <span>List</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setTaskViewMode('gantt')}
-                          aria-pressed={taskViewMode === 'gantt'}
-                          title="Interactive Scheduler Gantt & LAN P2P Sync"
-                          className={`min-h-[44px] px-2 py-0.5 rounded-md text-[11px] font-medium inline-flex items-center gap-1 whitespace-nowrap ${
-                            taskViewMode === 'gantt'
-                              ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] font-semibold'
-                              : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
-                          }`}
-                        >
-                          <GanttChart className="w-3.5 h-3.5" aria-hidden="true" />
-                          <span>Gantt</span>
-                        </button>
-                      </div>
-                      <SpeciesTaskListPrintButton
-                        tasks={tasks}
-                        speciesProfile={speciesProfile}
-                        settings={settings}
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setClearOutdatedConfirmOpen(true)}
-                        disabled={outdatedTasks.length === 0 || clearOutdatedBusy}
-                        className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-semibold text-[var(--workspace-ink)] whitespace-nowrap disabled:opacity-50"
-                      >
-                        Clear outdated and overdue tasks
-                      </button>
-                      {taskViewMode === 'list' && (
-                        <div className="flex items-center gap-2 p-0.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
-                          <button
-                            type="button"
-                            aria-pressed={taskFilter === 'open'}
-                            onClick={() => setTaskFilter('open')}
-                            className={`min-h-[44px] px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-                              taskFilter === 'open'
-                                ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
-                                : 'text-[var(--workspace-muted)]'
-                            }`}
-                          >
-                            Open ({openTasksCount})
-                          </button>
-                          <button
-                            type="button"
-                            aria-pressed={taskFilter === 'completed'}
-                            onClick={() => setTaskFilter('completed')}
-                            className={`min-h-[44px] px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-                              taskFilter === 'completed'
-                                ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
-                                : 'text-[var(--workspace-muted)]'
-                            }`}
-                          >
-                            Done ({tasks.length - openTasksCount})
-                          </button>
-                        </div>
-                      )}
-
-                      <button
-                        type="button"
-                        aria-expanded={showNewTaskForm}
-                        onClick={() => setShowNewTaskForm((v) => !v)}
-                        className="min-h-[44px] px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap"
-                      >
-                        <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-                        Add Task
-                      </button>
-                    </div>
-                  </div>
+                    <p className="text-xs text-[var(--workspace-muted)]">
+                      {isAppRouteEnabled('cages')
+                        ? 'Tap any checkbox cage-side to mark completed'
+                        : 'Tap any checkbox to mark completed'}
+                    </p>
+                  </HubCardHeader>
 
                   {clearOutdatedConfirmOpen && (
                     <div
@@ -605,7 +597,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                       <div className="flex flex-wrap gap-2">
                         <button
                           type="button"
-                          onClick={() => void clearOutdatedTasks()}
+                          onClick={() => void clearHubOutdatedTasks()}
                           disabled={clearOutdatedBusy}
                           className="min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--workspace-terracotta-button)] text-white text-xs font-semibold disabled:opacity-60"
                         >
@@ -1173,9 +1165,9 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                       pendingCageAssignConfirm={pendingCageAssignConfirm}
                       setPendingCageAssignConfirm={setPendingCageAssignConfirm}
                       cageAssignLock={cageAssignLock}
-                      handleSaveEditedCage={handleSaveEditedCage}
+                      saveDashboardEditedCage={saveDashboardEditedCage}
                       handleQuickAssignSelect={handleQuickAssignSelect}
-                      handleConfirmOverCapacityAssign={handleConfirmOverCapacityAssign}
+                      confirmDashboardCageAssign={confirmDashboardCageAssign}
                       handleUnassignFromCage={handleUnassignFromCage}
                       onOpenAnimal={onOpenAnimal}
                       store={store}

@@ -14,7 +14,7 @@
 import type { ProcessCommand } from './processCommand';
 import { buildNodeCliCommand } from './processCommand';
 
-export const AUDIT_BUILD_FLAG = 'PEDIGREE_HIDDEN_AUDIT';
+const AUDIT_BUILD_FLAG = 'PEDIGREE_HIDDEN_AUDIT';
 
 export function buildAuditEnv(base: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
   return { ...base, [AUDIT_BUILD_FLAG]: '1' };

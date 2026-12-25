@@ -13,7 +13,7 @@
  */
 
 import { dataUrlToBinary } from '@engine/binaryEncoding';
-import { sanitizeSafeRasterImageDataUrl } from '@engine/primitives';
+import { sanitizeSafeRasterImageDataUrl } from '@engine/primitives/index';
 import { clampCanvasDimensions, releaseCanvas } from '@utils/canvasUtils';
 import { downloadBinaryFile } from './webFileActions';
 

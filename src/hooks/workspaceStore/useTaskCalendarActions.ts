@@ -18,6 +18,8 @@
  * `useBreedingAndTasks.ts`: the calendar routes and the task lists share it, so the offline message,
  * the share-sheet fallback and the alarm note cannot drift apart between them.
  */
+
+import { requireAdapter } from '../../domain/models/helpers';
 import { useCallback, useMemo, type MutableRefObject } from 'react';
 import {
   normalizeCalendarSyncSettings,
@@ -329,7 +331,7 @@ async function toggleTaskCompletedAction(
       updatedAt: ts,
     };
     try {
-      await deps.adapterRef.current!.saveTask(updated);
+      await requireAdapter(deps.adapterRef).saveTask(updated);
       await deps.recordOutboxOps(
         diffEntityFieldsToOperations(
           buildDiffEnvelope(deps, 'task', task, updated, ts, rev)
@@ -361,7 +363,7 @@ async function rescheduleTaskAction(
       updatedAt: ts,
     };
     try {
-      await deps.adapterRef.current!.saveTask(updated);
+      await requireAdapter(deps.adapterRef).saveTask(updated);
       await deps.recordOutboxOps(
         diffEntityFieldsToOperations(
           buildDiffEnvelope(deps, 'task', task, updated, ts, rev)
@@ -405,7 +407,7 @@ async function applySmartTaskEscalationsAction(
     }
 
     try {
-      await deps.adapterRef.current!.saveTasksBatch(revAligned);
+      await requireAdapter(deps.adapterRef).saveTasksBatch(revAligned);
       await deps.recordOutboxOps(ops);
       await deps.reloadFromAdapter();
       deps.notify(
@@ -428,7 +430,7 @@ async function deleteTaskAction(
     {
       entityType: 'task',
       readRows: (snap) => snap?.tasks,
-      remove: (taskId) => deps.adapterRef.current!.deleteTask(taskId),
+      remove: (taskId) => requireAdapter(deps.adapterRef).deleteTask(taskId),
       failureLabel: 'delete task',
     },
     id
@@ -450,7 +452,7 @@ async function deleteTasksAction(
     const ts = ports.nowIsoUtc();
     const rows = ports.snapshotRef.current?.tasks ?? [];
     try {
-      await deps.adapterRef.current!.deleteTasksBatch(uniqueIds);
+      await requireAdapter(deps.adapterRef).deleteTasksBatch(uniqueIds);
       const ops = uniqueIds.map((id) => {
         const target = rows.find((row) => row.id === id);
         return createOutboxOperation({
@@ -579,3 +581,4 @@ export function useTaskCalendarActions(deps: TaskCalendarActionsDeps): TaskCalen
     deleteTasks,
   };
 }
+

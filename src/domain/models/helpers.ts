@@ -35,6 +35,48 @@ import type { Animal, CareLog, WorkspaceTask } from './herdRecords';
 import type { WorkspaceSnapshot } from './ledgerAndModules';
 import { PREDEFINED_SPECIES_PRESETS } from './speciesPresets';
 
+export const ADAPTER_NOT_READY_MESSAGE = 'Workspace storage adapter is not ready.';
+
+/** Builds a quick-added parent animal created during breeding entry. */
+export function buildQuickParentAnimal(
+  rawName: string,
+  sex: 'Male' | 'Female',
+  speciesName: string,
+  ts: string
+): Animal {
+  return {
+    ...createEmptyAnimal({
+      id: generateUuid(),
+      name: rawName.trim(),
+      species: speciesName,
+      sex,
+      needsAttention: true,
+      notes: 'Quick-added during breeding entry — review and complete record details.',
+      _rev: 1,
+      createdAt: ts,
+      updatedAt: ts,
+    }),
+  };
+}
+
+/** The recent default (4 back, 3 ahead) and wider preset (12 back, 3 ahead). */
+export function calendarDateWindowPreset(
+  preset: 'recent' | 'wider',
+  referenceIso: string = todayDateIso()
+): { fromIso: string; toIso: string } {
+  const monthsBack = preset === 'wider' ? 12 : 4;
+  return {
+    fromIso: shiftIsoDateByMonths(referenceIso, -monthsBack),
+    toIso: shiftIsoDateByMonths(referenceIso, 3),
+  };
+}
+
+/** Formats an ancestor for a printed pedigree sheet label. */
+export function formatAncestorLabel(animal: Animal | null | undefined, roleFallback: string): string {
+  if (!animal) return `${roleFallback} (Unknown)`;
+  return animal.tattoo ? `${animal.name} (${animal.tattoo})` : animal.name;
+}
+
 export const ANIMAL_STATUSES: AnimalStatus[] = [
   'Kit',
   'Active',
@@ -201,7 +243,8 @@ export function recordDateRefusalMessage(
     ? localDateIsoFromDate(new Date(coreLastKnownGoodMs))
     : '';
   const boundTodayIso = goodDay && todayIso > goodDay ? goodDay : todayIso;
-  const record = YMD_DATE.test(recordDateIso!) ? recordDateIso! : boundTodayIso;
+  const safeRecordDateIso = recordDateIso ?? '';
+  const record = YMD_DATE.test(safeRecordDateIso) ? safeRecordDateIso : boundTodayIso;
   if (YMD_DATE.test(birthDateIso) && record < birthDateIso) {
     return `That date is before this animal's birth date of ${birthDateIso}. Pick a later date.`;
   }
@@ -219,15 +262,15 @@ export function collectPreBirthDateWarnings(
   const out: string[] = [];
   const animals = snapshot.animals || [];
   const birth = (id?: string) => animals.find((a) => a.id === id)?.birthDateIso;
-  const add = (label: string, early?: string, late?: string) => {
+  const addDateOrderIssue = (label: string, early?: string, late?: string) => {
     if (early && late && early < late) out.push(`${label}${early} before birth ${late}.`);
   };
-  for (const l of snapshot.careLogs || []) add('', l.dateIso, birth(l.animalId));
+  for (const l of snapshot.careLogs || []) addDateOrderIssue('', l.dateIso, birth(l.animalId));
   for (const b of snapshot.breedings || [])
-    for (const id of [b.damId, b.sireId]) add('Kindling ', b.actualBirthDateIso, birth(id));
+    for (const id of [b.damId, b.sireId]) addDateOrderIssue('Kindling ', b.actualBirthDateIso, birth(id));
   for (const a of animals)
     for (const id of [a.damId, a.sireId])
-      add(`${a.name || a.id} `, a.birthDateIso, birth(id));
+      addDateOrderIssue(`${a.name || a.id} `, a.birthDateIso, birth(id));
   return out;
 }
 
@@ -504,7 +547,7 @@ export function countSpeciesTestingRecords(
 }
 
 /**
- * Counts the unedited sample animals for `speciesName` — the animal part of
+ * Counts the sample animals for `speciesName` (edited ones included) — the animal part of
  * `countSpeciesTestingRecords`, so a sentence can say how many records are animals.
  */
 export function countSpeciesTestingAnimals(
@@ -1315,7 +1358,6 @@ export function buildEmptyFallbackSettings(): WorkspaceSettings {
     defaultGenerations: 5,
     themeMode: 'dark',
     imageOptimizationPreset: 'balanced',
-    showHomeSummaryGrid: true,
     workspaceNameOnboarded: false,
     ignoredTaskIds: [],
     dismissedTaskGroupKeys: {},
@@ -1412,11 +1454,11 @@ export function isSampleTestingId(id: string | undefined | null): boolean {
 }
 
 /**
- * True while a row is a built-in sample record the keeper has not edited.
+ * True while a built-in sample animal is still exactly as seeded (not yet edited).
  *
- * Sample rows are seeded with `createdAt === updatedAt`. Every owner write of an animal moves
- * `updatedAt` in `saveAnimalAction`, so the first edit ends the claim by itself: there is no second
- * marker to keep in step, and a record the keeper has made their own stops being called a demo.
+ * Sample rows are seeded with `createdAt === updatedAt`; every owner write moves `updatedAt`.
+ * This only detects that an edit happened (for counts and warnings) — it never ends the sample
+ * claim: sample animals are always sample animals, edited or not.
  */
 export function isSampleRecordAnimal(animal: {
   id: string;
@@ -1430,34 +1472,28 @@ export function isSampleRecordAnimal(animal: {
 }
 
 /**
- * Ids of sample-managed animals that sample cleanup removes and sample counts include: built-in
- * sample animals the keeper has not edited plus every animal with a sample parent. An edited
- * built-in sample animal stays the keeper's own record, as before.
+ * Ids of sample-managed animals that sample cleanup removes and sample counts include: every
+ * built-in sample animal — edited or not, because editing does not convert a sample animal into
+ * the keeper's — plus every descendant of one, at any depth. No animal with a sample parent is
+ * left unflagged, and editing a sample parent never unflags its descendants.
  */
 export function collectSampleManagedAnimalIds(
   animals: readonly Pick<Animal, 'id' | 'sireId' | 'damId' | 'createdAt' | 'updatedAt'>[]
 ): Set<string> {
-  const ids = new Set(animals.filter(isSampleRecordAnimal).map((a) => a.id));
-  let changed = true;
-  while (changed) {
-    changed = false;
+  const ids = new Set(animals.filter((a) => isSampleTestingId(a.id)).map((a) => a.id));
+  let size = 0;
+  while (ids.size !== size) {
+    size = ids.size;
     for (const a of animals) {
-      if (ids.has(a.id)) continue;
-      if (
-        (isSampleRecordAnimal(a) || !isSampleTestingId(a.id)) &&
-        (ids.has(a.sireId) || ids.has(a.damId))
-      ) {
-        ids.add(a.id);
-        changed = true;
-      }
+      if (ids.has(a.sireId) || ids.has(a.damId)) ids.add(a.id);
     }
   }
   return ids;
 }
 
 /**
- * How many sample animals of `speciesName` the keeper has saved, so a removal prompt can say how
- * many it keeps. Same rule as the Sample chip and the purge: `createdAt` no longer equals `updatedAt`.
+ * How many sample animals of `speciesName` the keeper has edited, so a removal prompt can warn
+ * that edited sample animals are removed too: `createdAt` no longer equals `updatedAt`.
  */
 /**
  * The literal name onboarding stores when the owner leaves the workspace name blank. It is a prompt,
@@ -1471,12 +1507,22 @@ export function cleanWorkspacePersonName(value?: string | null): string {
   return trimmed.toLowerCase() === PLACEHOLDER_WORKSPACE_NAME ? '' : trimmed;
 }
 
+/** The one sentence removal prompts use for edited sample animals going with the sample set. */
+export function editedSampleAnimalsSentence(count: number): string {
+  return count > 0
+    ? ` Including ${count} edited sample animal${count === 1 ? '' : 's'} — editing doesn't make a sample animal yours.`
+    : '';
+}
+
 export function countEditedSampleAnimals(
   snapshot: WorkspaceSnapshot,
-  speciesName: string
+  speciesName?: string
 ): number {
   return snapshot.animals.filter(
-    (a) => isSameSpecies(a.species, speciesName) && isSampleTestingId(a.id) && !isSampleRecordAnimal(a)
+    (a) =>
+      (!speciesName || isSameSpecies(a.species, speciesName)) &&
+      isSampleTestingId(a.id) &&
+      !isSampleRecordAnimal(a)
   ).length;
 }
 
@@ -1688,3 +1734,16 @@ export function safeNonNegNumber(
 export function chartXAt(count: number, idx: number, padLeft: number, plotWidth: number): number {
   return count === 1 ? padLeft + plotWidth / 2 : padLeft + (idx / (count - 1)) * plotWidth;
 }
+
+/** Compare key for breed, variety and tattoo text: trimmed, lowercase. */
+/** Return the value in `ref`, or throw the friendly "adapter not ready" error. */
+export function requireAdapter<T>(ref: { current: T | null }): T {
+  const adapter = ref.current;
+  if (!adapter) throw new Error(ADAPTER_NOT_READY_MESSAGE);
+  return adapter;
+}
+
+export function normalizeBreedKey(value: string | undefined | null): string {
+  return (value || '').trim().toLowerCase();
+}
+

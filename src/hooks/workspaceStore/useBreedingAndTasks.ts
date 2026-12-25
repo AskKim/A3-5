@@ -20,6 +20,8 @@
  * this slice receives them as ports. The two functions with logic of their own are plain functions,
  * so they run without a React renderer.
  */
+
+import { requireAdapter } from '../../domain/models/helpers';
 import { useCallback, useMemo, type MutableRefObject } from 'react';
 import {
   type WorkspaceSnapshot,
@@ -91,7 +93,7 @@ export async function saveTaskAction(
       entityType: 'task',
       readRows: (snap) => snap?.tasks,
       build: (task, base) => ({ ...task, ...base, title: task.title.trim() }),
-      persist: (task) => deps.adapterRef.current!.saveTask(task),
+      persist: (task) => requireAdapter(deps.adapterRef).saveTask(task),
       describe: (task) =>
         `Task ${task.title} saved.${
           task.dueDateIso && YMD_DATE.test(task.dueDateIso)
@@ -284,21 +286,24 @@ export function useBreedingAndTasks(deps: BreedingAndTasksDeps): BreedingAndTask
   const breedingAdapter = useMemo<BreedingAdapter>(() => {
     const current = adapterRef.current;
     return {
-      saveAnimalsBatch: (animals) => adapterRef.current!.saveAnimalsBatch(animals),
-      saveBreeding: (breeding) => adapterRef.current!.saveBreeding(breeding),
+      saveAnimalsBatch: (animals) => requireAdapter(adapterRef).saveAnimalsBatch(animals),
+      saveBreeding: (breeding) => requireAdapter(adapterRef).saveBreeding(breeding),
       saveBreedingWithTasks: current?.saveBreedingWithTasks
-        ? (breeding, animals, tasks, mirrorSnapshot) =>
-            adapterRef.current!.saveBreedingWithTasks!(
-              breeding,
-              animals,
-              tasks,
-              mirrorSnapshot
-            )
+        ? (breeding, animals, tasks, mirrorSnapshot) => {
+            const adapter = requireAdapter(adapterRef);
+            const saveWithTasks = adapter.saveBreedingWithTasks;
+            if (!saveWithTasks) {
+              return Promise.reject(
+                new Error('Workspace storage adapter cannot save a breeding with tasks.')
+              );
+            }
+            return saveWithTasks.call(adapter, breeding, animals, tasks, mirrorSnapshot);
+          }
         : undefined,
-      saveTasksBatch: (tasks) => adapterRef.current!.saveTasksBatch(tasks),
-      saveTask: (task) => adapterRef.current!.saveTask(task),
-      deleteTasksBatch: (taskIds) => adapterRef.current!.deleteTasksBatch(taskIds),
-      deleteBreeding: (breedingId) => adapterRef.current!.deleteBreeding(breedingId),
+      saveTasksBatch: (tasks) => requireAdapter(adapterRef).saveTasksBatch(tasks),
+      saveTask: (task) => requireAdapter(adapterRef).saveTask(task),
+      deleteTasksBatch: (taskIds) => requireAdapter(adapterRef).deleteTasksBatch(taskIds),
+      deleteBreeding: (breedingId) => requireAdapter(adapterRef).deleteBreeding(breedingId),
     };
   }, [adapterRef]);
 
@@ -337,3 +342,4 @@ export function useBreedingAndTasks(deps: BreedingAndTasksDeps): BreedingAndTask
     downloadOfflineIcsForTasks,
   };
 }
+

@@ -575,6 +575,12 @@ export function AnimalPhotoGallery({
         </div>
       )}
 
+      {photos.length === 0 && !photoOffNotice && (
+        <p className="text-xs text-[var(--workspace-muted)]">
+          No photos yet. Use the button below to add photos of this rabbit.
+        </p>
+      )}
+
       {/* Empty State Dropzone */}
       {photos.length === 0 ? (
         photoOffNotice ? (

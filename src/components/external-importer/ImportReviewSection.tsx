@@ -63,6 +63,9 @@ type ImportReviewSectionProps = Pick<
   | 'setAllChoicesForAnimal'
   | 'setAllChoicesBulk'
 > & { replacingSampleData?: boolean };
+const LABEL_CLASS = 'block text-base text-[var(--workspace-muted)] mb-0.5';
+const SEMIBOLD_INK = 'font-semibold text-[var(--workspace-ink)]';
+
 export function ImportReviewSection(props: ImportReviewSectionProps) {
   const { baseId, conflictSelections, likelyMatchChoices, setLikelyMatchChoice, expandedConflictIds, setExpandedConflictIds, archiveOverrides, setArchiveOverrides, showImportLifecycleList, setShowImportLifecycleList, importAndOptimizePhotos, setImportAndOptimizePhotos, importPreset, setImportPreset, photoProgress, notePhotoFilenames, setNotePhotoFilenames, preview, rawStagedPhotoBytes, totalContradictingFieldsCount, updateCustomSpeciesField, setFieldChoice, setAllChoicesForAnimal, setAllChoicesBulk, replacingSampleData = false } = props;
 
@@ -84,7 +87,7 @@ export function ImportReviewSection(props: ImportReviewSectionProps) {
               <div className="p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2.5 text-base">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <div className="font-semibold text-[var(--workspace-ink)]">
+                    <div className={SEMIBOLD_INK}>
                       {`Active and archived animals: ${preview.animals.length} animal${
                         preview.animals.length === 1 ? '' : 's'
                       } · ${effectiveActiveCount} active · ${effectiveArchived.length} archived`}
@@ -168,7 +171,7 @@ export function ImportReviewSection(props: ImportReviewSectionProps) {
                   aria-hidden="true"
                 />
                 <div className="space-y-0.5">
-                  <div className="font-semibold text-[var(--workspace-ink)]">
+                  <div className={SEMIBOLD_INK}>
                     New Custom Livestock Species Detected ({preview.newSpeciesProfiles.length})
                   </div>
                   <p className="text-[var(--workspace-muted)]">
@@ -198,7 +201,7 @@ export function ImportReviewSection(props: ImportReviewSectionProps) {
                       <div>
                         <label
                           htmlFor={`${baseId}-sp-${spIdx}-gestation`}
-                          className="block text-base text-[var(--workspace-muted)] mb-0.5"
+                          className={LABEL_CLASS}
                         >
                           Gestation (days)
                         </label>
@@ -219,7 +222,7 @@ export function ImportReviewSection(props: ImportReviewSectionProps) {
                       <div>
                         <label
                           htmlFor={`${baseId}-sp-${spIdx}-wean`}
-                          className="block text-base text-[var(--workspace-muted)] mb-0.5"
+                          className={LABEL_CLASS}
                         >
                           Wean (+days)
                         </label>
@@ -240,7 +243,7 @@ export function ImportReviewSection(props: ImportReviewSectionProps) {
                       <div>
                         <label
                           htmlFor={`${baseId}-sp-${spIdx}-rebreed`}
-                          className="block text-base text-[var(--workspace-muted)] mb-0.5"
+                          className={LABEL_CLASS}
                         >
                           Rebreed (+days)
                         </label>
@@ -264,7 +267,7 @@ export function ImportReviewSection(props: ImportReviewSectionProps) {
                       <div>
                         <label
                           htmlFor={`${baseId}-sp-${spIdx}-male`}
-                          className="block text-base text-[var(--workspace-muted)] mb-0.5"
+                          className={LABEL_CLASS}
                         >
                           Male Term
                         </label>
@@ -281,7 +284,7 @@ export function ImportReviewSection(props: ImportReviewSectionProps) {
                       <div>
                         <label
                           htmlFor={`${baseId}-sp-${spIdx}-female`}
-                          className="block text-base text-[var(--workspace-muted)] mb-0.5"
+                          className={LABEL_CLASS}
                         >
                           Female Term
                         </label>
@@ -298,7 +301,7 @@ export function ImportReviewSection(props: ImportReviewSectionProps) {
                       <div>
                         <label
                           htmlFor={`${baseId}-sp-${spIdx}-offspring`}
-                          className="block text-base text-[var(--workspace-muted)] mb-0.5"
+                          className={LABEL_CLASS}
                         >
                           Offspring Term
                         </label>
@@ -315,7 +318,7 @@ export function ImportReviewSection(props: ImportReviewSectionProps) {
                       <div>
                         <label
                           htmlFor={`${baseId}-sp-${spIdx}-birth`}
-                          className="block text-base text-[var(--workspace-muted)] mb-0.5"
+                          className={LABEL_CLASS}
                         >
                           Birth Event
                         </label>
@@ -411,7 +414,7 @@ export function ImportReviewSection(props: ImportReviewSectionProps) {
                     aria-hidden="true"
                   />
                   <div className="space-y-0.5">
-                    <div className="font-semibold text-[var(--workspace-ink)]">
+                    <div className={SEMIBOLD_INK}>
                       {allConflictsAreRowFolds
                         ? `Two Rows in This File Disagree (${rowFoldPairCount} row pair${
                             rowFoldPairCount === 1 ? '' : 's'
@@ -480,7 +483,7 @@ export function ImportReviewSection(props: ImportReviewSectionProps) {
                             <ChevronDown className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" />
                           )}
                           <div className="min-w-0">
-                            <span className="font-semibold text-[var(--workspace-ink)]">
+                            <span className={SEMIBOLD_INK}>
                               {conflict.displayName}
                             </span>
                             {conflict.displayTag && (
@@ -623,7 +626,7 @@ export function ImportReviewSection(props: ImportReviewSectionProps) {
                   aria-hidden="true"
                 />
                 <div className="space-y-1 min-w-0 flex-1">
-                  <div className="font-semibold text-[var(--workspace-ink)]">
+                  <div className={SEMIBOLD_INK}>
                     Incoming Animal Photos Ready to Optimize ({preview.stagedPhotos.length})
                   </div>
                   <p className="text-[var(--workspace-muted)] leading-relaxed">

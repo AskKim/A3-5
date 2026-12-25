@@ -30,7 +30,7 @@ import {
 const CONTENT_IDS: ReadonlySet<string> = new Set(CONTENT_MODULE_IDS);
 
 /** Directory holding one module per route; the file name (`<routeId>.tsx`) is the route id. */
-export const ROUTE_DIRECTORY = 'src/components/routes';
+const ROUTE_DIRECTORY = 'src/components/routes';
 
 /** One route module as read from disk: its id, its path and its source. */
 interface RouteSourceFile {

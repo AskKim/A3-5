@@ -86,7 +86,9 @@ export function getStorageStressAdapter(): StorageStressAdapterPort | null {
 
 export const STORAGE_STRESS_STORAGE_PORT: StorageStressStoragePort = {
   hasLocalBackupStore: () => Boolean(getSafeIndexedDb()),
-  saveRollingBackup: (snapshot) => saveRollingSnapshotBackup(snapshot, { maxRollingBackups: 1 }),
+  saveRollingBackup: async (snapshot) => {
+    await saveRollingSnapshotBackup(snapshot, { maxRollingBackups: 1 });
+  },
   readUsageBytes: async () => {
     try {
       const storage =

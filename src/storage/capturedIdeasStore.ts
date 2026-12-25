@@ -132,7 +132,7 @@ async function openIdeasIndexedDb(): Promise<IDBDatabase | null> {
   try {
     return await new Promise<IDBDatabase | null>((resolve) => {
       let settled = false;
-      const finish = (db: IDBDatabase | null) => {
+      const resolveCapturedIdeasDb = (db: IDBDatabase | null) => {
         if (!settled) {
           settled = true;
           resolve(db);
@@ -150,12 +150,12 @@ async function openIdeasIndexedDb(): Promise<IDBDatabase | null> {
             // Handled cleanly by onerror/fallback
           }
         };
-        req.onsuccess = () => finish(req.result);
-        req.onerror = () => finish(null);
-        req.onblocked = () => finish(null);
+        req.onsuccess = () => resolveCapturedIdeasDb(req.result);
+        req.onerror = () => resolveCapturedIdeasDb(null);
+        req.onblocked = () => resolveCapturedIdeasDb(null);
       } catch {
         // Capability probe: IDB open failure resolves null so fallback store runs.
-        finish(null);
+        resolveCapturedIdeasDb(null);
       }
     });
   } catch {
@@ -215,7 +215,7 @@ async function putEntryInIdb(entry: CapturedIdeaEntry): Promise<boolean> {
   }
 }
 
-async function deleteEntryInIdb(id: string): Promise<boolean> {
+async function writeIdeasStore(mutate: (store: IDBObjectStore) => void, action: string): Promise<boolean> {
   const db = await openIdeasIndexedDb();
   if (!db) return false;
   trackActiveIdbConnection(db);
@@ -225,10 +225,10 @@ async function deleteEntryInIdb(id: string): Promise<boolean> {
       IDEAS_STORE_NAME,
       'readwrite',
       (tx) => {
-        tx.objectStore(IDEAS_STORE_NAME).delete(id);
+        mutate(tx.objectStore(IDEAS_STORE_NAME));
       },
-      'IndexedDB delete aborted.',
-      { errorMessage: 'IndexedDB delete failed.' }
+      `IndexedDB ${action} aborted.`,
+      { errorMessage: `IndexedDB ${action} failed.` }
     );
     return true;
   } finally {
@@ -236,25 +236,12 @@ async function deleteEntryInIdb(id: string): Promise<boolean> {
   }
 }
 
+async function deleteEntryInIdb(id: string): Promise<boolean> {
+  return writeIdeasStore((store) => store.delete(id), 'delete');
+}
+
 async function clearAllInIdb(): Promise<boolean> {
-  const db = await openIdeasIndexedDb();
-  if (!db) return false;
-  trackActiveIdbConnection(db);
-  try {
-    await runTrackedTx<void>(
-      db,
-      IDEAS_STORE_NAME,
-      'readwrite',
-      (tx) => {
-        tx.objectStore(IDEAS_STORE_NAME).clear();
-      },
-      'IndexedDB clear aborted.',
-      { errorMessage: 'IndexedDB clear failed.' }
-    );
-    return true;
-  } finally {
-    closeTrackedDb(db);
-  }
+  return writeIdeasStore((store) => store.clear(), 'clear');
 }
 
 async function writeIdeasToOpfs(ideas: readonly CapturedIdeaEntry[]): Promise<boolean> {

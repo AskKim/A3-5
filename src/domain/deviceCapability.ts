@@ -26,8 +26,6 @@ import {
   assessGenericBrowserCompatibility,
   buildBrowserRuntimeReport,
   classifyGenericDeviceCapability,
-  detectBrowserIdentity,
-  getBrowserPlatformOptions,
   evaluateGenericWorkloadForTier,
   GENERIC_TIER_STORAGE_POLICIES,
   getGenericHeavyZipExportGate,

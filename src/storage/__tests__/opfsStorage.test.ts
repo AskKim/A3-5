@@ -109,18 +109,21 @@ function makeCompactSnapshot(): WorkspaceSnapshot {
 }
 
 describe('opfsStorage handles, QuotaExceededError recovery & /tmp sweeps', () => {
-  it('always closes writable handle in try/finally even if write throws, and purges /tmp on QuotaExceededError', async () => {
+  it('settles every writable handle (close on success, abort on failure) and purges /tmp on QuotaExceededError', async () => {
     installLocalStorageShim();
     const closeSpies: Array<ReturnType<typeof vi.fn<() => void>>> = [];
+    const abortSpies: Array<ReturnType<typeof vi.fn<() => void>>> = [];
     const mock = createInMemoryOpfsMock({
       onCreateWritable: (fileName, callIndex) => {
         const spyClose = vi.fn<() => void>();
+        const spyAbort = vi.fn<() => void>();
         closeSpies.push(spyClose);
+        abortSpies.push(spyAbort);
         // Simulate QuotaExceededError on first attempt writing target vault file
         if (fileName.startsWith('manual-vault-') && callIndex === 2) {
-          return { failOnceWithQuotaExceeded: true, spyClose };
+          return { failOnceWithQuotaExceeded: true, spyClose, spyAbort };
         }
-        return { spyClose };
+        return { spyClose, spyAbort };
       },
     });
     setOpfsRootResolverForTest(async () => mock.rootHandle);
@@ -136,21 +139,28 @@ describe('opfsStorage handles, QuotaExceededError recovery & /tmp sweeps', () =>
     const meta = await saveOpfsVaultBackup(snap, { kind: 'manual', note: 'Retry check' });
     expect(meta).not.toBeNull();
     expect(mock.rootNode.dirs.get('tmp')?.files.size).toBe(0);
-    // Every writable opened (tmp write, failed vault write, retry vault write, index write) closed cleanly
+    // Every writable opened (tmp write, failed vault write, retry vault write, index write) was
+    // settled exactly once: closed on success, aborted on the failed attempt (never close-committed).
     expect(closeSpies.length).toBeGreaterThanOrEqual(4);
-    for (const spy of closeSpies) {
-      expect(spy).toHaveBeenCalledTimes(1);
+    for (let i = 0; i < closeSpies.length; i += 1) {
+      expect(closeSpies[i].mock.calls.length + abortSpies[i].mock.calls.length).toBe(1);
     }
+    expect(abortSpies.filter((spy) => spy.mock.calls.length > 0)).toHaveLength(1);
   });
 
-  it('closes writable handle even on non-quota hard write error and sweeps leftover /tmp on boot', async () => {
+  it('aborts writable handle on non-quota hard write error (never close-commits) and sweeps leftover /tmp on boot', async () => {
     const closeSpy = vi.fn<() => void>();
+    const abortSpy = vi.fn<() => void>();
     const mock = createInMemoryOpfsMock({
       onCreateWritable: (_fileName, callIndex) => {
         if (callIndex === 2) {
-          return { throwOnWrite: new Error('Disk hardware error'), spyClose: closeSpy };
+          return {
+            throwOnWrite: new Error('Disk hardware error'),
+            spyClose: closeSpy,
+            spyAbort: abortSpy,
+          };
         }
-        return { spyClose: vi.fn<() => void>() };
+        return { spyClose: vi.fn<() => void>(), spyAbort: vi.fn<() => void>() };
       },
     });
     setOpfsRootResolverForTest(async () => mock.rootHandle);
@@ -159,7 +169,8 @@ describe('opfsStorage handles, QuotaExceededError recovery & /tmp sweeps', () =>
     await expect(writeTempOpfsFile('pedigree', 'should-fail', 'htm')).rejects.toThrow(
       /Disk hardware error/
     );
-    expect(closeSpy).toHaveBeenCalledTimes(1);
+    expect(abortSpy).toHaveBeenCalledTimes(1);
+    expect(closeSpy).not.toHaveBeenCalled();
 
     const swept = await sweepOrphanedOpfsTmpOnBoot();
     expect(swept.filesRemoved).toBeGreaterThanOrEqual(1);
@@ -168,16 +179,19 @@ describe('opfsStorage handles, QuotaExceededError recovery & /tmp sweeps', () =>
 
   it('streams multi-chunk payloads via writeTempOpfsFileStreamed, recovers from QuotaExceededError, and cleans up partial files on failure', async () => {
     const closeSpies: Array<ReturnType<typeof vi.fn<() => void>>> = [];
+    const abortSpies: Array<ReturnType<typeof vi.fn<() => void>>> = [];
     let quotaHit = false;
     const mock = createInMemoryOpfsMock({
       onCreateWritable: (fileName) => {
         const spyClose = vi.fn<() => void>();
+        const spyAbort = vi.fn<() => void>();
         closeSpies.push(spyClose);
+        abortSpies.push(spyAbort);
         if (!quotaHit && fileName.startsWith('streamed-') && closeSpies.length === 2) {
           quotaHit = true;
-          return { failOnceWithQuotaExceeded: true, spyClose };
+          return { failOnceWithQuotaExceeded: true, spyClose, spyAbort };
         }
-        return { spyClose };
+        return { spyClose, spyAbort };
       },
     });
     setOpfsRootResolverForTest(async () => mock.rootHandle);
@@ -224,9 +238,11 @@ describe('opfsStorage handles, QuotaExceededError recovery & /tmp sweeps', () =>
 
     const remainingNames = Array.from(mock.rootNode.dirs.get('tmp')?.files.keys() ?? []);
     expect(remainingNames.some((n) => n.startsWith('abort-'))).toBe(false);
-    for (const spy of closeSpies) {
-      expect(spy).toHaveBeenCalledTimes(1);
+    for (let i = 0; i < closeSpies.length; i += 1) {
+      expect(closeSpies[i].mock.calls.length + abortSpies[i].mock.calls.length).toBe(1);
     }
+    // Quota-failed attempt and mid-stream failure both aborted; the rest closed.
+    expect(abortSpies.filter((spy) => spy.mock.calls.length > 0)).toHaveLength(2);
   });
 });
 

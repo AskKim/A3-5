@@ -40,10 +40,10 @@ import {
 } from '../src/domain/humanAttentionRegister.ts';
 
 /** The module id the Prompts Directory imports. */
-export const PROMPTS_PROSE_MODULE_ID = 'virtual:prompts-prose';
+const PROMPTS_PROSE_MODULE_ID = 'virtual:prompts-prose';
 
 /** The module id the Admin rescue screens import for their gzipped data payload. */
-export const ADMIN_DATA_MODULE_ID = 'virtual:admin-data';
+const ADMIN_DATA_MODULE_ID = 'virtual:admin-data';
 
 /** What Vite hands the `load` hook; the leading NUL keeps it out of other plugins' paths. */
 const RESOLVED_PROMPTS_PROSE_MODULE_ID = `\0${PROMPTS_PROSE_MODULE_ID}`;

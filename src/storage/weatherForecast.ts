@@ -266,12 +266,12 @@ export async function fetchWeeklyWeatherForecast(params: {
     };
 
     const daily = json.daily;
-    const times = Array.isArray(daily?.time) ? daily!.time : [];
-    const codes = Array.isArray(daily?.weather_code) ? daily!.weather_code : [];
-    const maxTemps = Array.isArray(daily?.temperature_2m_max) ? daily!.temperature_2m_max : [];
-    const minTemps = Array.isArray(daily?.temperature_2m_min) ? daily!.temperature_2m_min : [];
-    const precips = Array.isArray(daily?.precipitation_probability_max)
-      ? daily!.precipitation_probability_max
+    const times = daily && Array.isArray(daily.time) ? daily.time : [];
+    const codes = daily && Array.isArray(daily.weather_code) ? daily.weather_code : [];
+    const maxTemps = daily && Array.isArray(daily.temperature_2m_max) ? daily.temperature_2m_max : [];
+    const minTemps = daily && Array.isArray(daily.temperature_2m_min) ? daily.temperature_2m_min : [];
+    const precips = daily && Array.isArray(daily.precipitation_probability_max)
+      ? daily.precipitation_probability_max
       : [];
 
     const days: WeatherForecastDay[] = [];

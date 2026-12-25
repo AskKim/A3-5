@@ -171,7 +171,7 @@ export function extractFailedGate(description: string): string | undefined {
 }
 
 /** Read the `merge-train` failed gate for a branch tip from the GitHub commit-status API. */
-export async function fetchFailedGate(
+async function fetchFailedGate(
   repo: string,
   tip: string,
   token: string,
@@ -285,7 +285,7 @@ export function formatUnmergedReport(report: UnmergedReport): string {
   return lines.join('\n');
 }
 
-export function summariseUnmergedReport(report: UnmergedReport): string[] {
+function summariseUnmergedReport(report: UnmergedReport): string[] {
   if (report.unmerged.length === 0) {
     return [
       `[report-failed-branches] No unmerged failed-* branches on origin/${report.baseBranch} at ${report.baseTip.slice(0, 7)}.`,

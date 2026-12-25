@@ -91,7 +91,7 @@ export function buildBlankPedigreePdfBytes(params: BlankPedigreePdfExportParams)
     : '';
 
   const ops: string[] = [];
-  const drawText = (
+  const blankPdfDrawText = (
     x: number,
     yTop: number,
     text: string,
@@ -105,7 +105,7 @@ export function buildBlankPedigreePdfBytes(params: BlankPedigreePdfExportParams)
       `BT /${font} ${fmtPt(size)} Tf ${rgb.map((v) => v.toFixed(3)).join(' ')} rg 1 0 0 1 ${fmtPt(x)} ${fmtPt(pageHeight - yTop)} Tm (${clean}) Tj ET`
     );
   };
-  const drawRect = (
+  const blankPdfDrawRect = (
     x: number,
     yTop: number,
     w: number,
@@ -117,7 +117,7 @@ export function buildBlankPedigreePdfBytes(params: BlankPedigreePdfExportParams)
     if (opts?.strokeRgb) ops.push(`${opts.strokeRgb.map((v) => v.toFixed(3)).join(' ')} RG`);
     ops.push(`${fmtPt(x)} ${fmtPt(pageHeight - (yTop + h))} ${fmtPt(w)} ${fmtPt(h)} re S Q`);
   };
-  const drawLine = (
+  const blankPdfDrawLine = (
     x1: number,
     yTop1: number,
     x2: number,
@@ -131,16 +131,16 @@ export function buildBlankPedigreePdfBytes(params: BlankPedigreePdfExportParams)
   };
 
   if (theme.borderStyle === 'double_frame') {
-    drawRect(margin, margin, pageWidth - margin * 2, pageHeight - margin * 2, {
+    blankPdfDrawRect(margin, margin, pageWidth - margin * 2, pageHeight - margin * 2, {
       strokeRgb: borderRgb,
       lineWidth: 1.5,
     });
-    drawRect(margin + 3.5, margin + 3.5, pageWidth - (margin + 3.5) * 2, pageHeight - (margin + 3.5) * 2, {
+    blankPdfDrawRect(margin + 3.5, margin + 3.5, pageWidth - (margin + 3.5) * 2, pageHeight - (margin + 3.5) * 2, {
       strokeRgb: borderRgb,
       lineWidth: 0.75,
     });
   } else if (theme.borderStyle === 'modern_rounded') {
-    drawRect(margin, margin, pageWidth - margin * 2, pageHeight - margin * 2, {
+    blankPdfDrawRect(margin, margin, pageWidth - margin * 2, pageHeight - margin * 2, {
       strokeRgb: borderRgb,
       lineWidth: 1.1,
     });
@@ -166,23 +166,23 @@ export function buildBlankPedigreePdfBytes(params: BlankPedigreePdfExportParams)
       : `${speciesLabel ? `${speciesLabel} ` : ''}Registry Template | Farm / Breeder: ____________________________`
   }${documentDepth.stopMark ? ` | ${documentDepth.stopMark}` : ''}`;
 
-  drawText(textStartX, cursorY + 14, headerTitle, 'F2', 15, primaryRgb);
-  drawText(textStartX, cursorY + 27, headerSub, 'F1', 8.5, mutedInkRgb);
-  drawText(textStartX, cursorY + 38, describeDocumentDepth(documentDepth), 'F1', 8, mutedInkRgb);
+  blankPdfDrawText(textStartX, cursorY + 14, headerTitle, 'F2', 15, primaryRgb);
+  blankPdfDrawText(textStartX, cursorY + 27, headerSub, 'F1', 8.5, mutedInkRgb);
+  blankPdfDrawText(textStartX, cursorY + 38, describeDocumentDepth(documentDepth), 'F1', 8, mutedInkRgb);
   if (contactLine) {
-    drawText(textStartX, cursorY + 49, contactLine, 'F1', 8, primaryRgb);
+    blankPdfDrawText(textStartX, cursorY + 49, contactLine, 'F1', 8, primaryRgb);
   }
   const dateText = 'Date: ______________   COI: ______%';
   const dateW = estimateTextWidthPt(dateText, 8.5, false);
-  drawText(innerLeft + innerWidth - dateW, cursorY + 27, dateText, 'F1', 8.5, mutedInkRgb);
+  blankPdfDrawText(innerLeft + innerWidth - dateW, cursorY + 27, dateText, 'F1', 8.5, mutedInkRgb);
 
   cursorY += contactLine ? 55 : 47;
-  drawLine(innerLeft, cursorY, innerLeft + innerWidth, cursorY, borderRgb, 1.3);
+  blankPdfDrawLine(innerLeft, cursorY, innerLeft + innerWidth, cursorY, borderRgb, 1.3);
   cursorY += 8;
 
   // Subject write-in box
   const subjBoxH = 54;
-  drawRect(innerLeft, cursorY, innerWidth, subjBoxH, { strokeRgb: borderRgb, lineWidth: 0.9 });
+  blankPdfDrawRect(innerLeft, cursorY, innerWidth, subjBoxH, { strokeRgb: borderRgb, lineWidth: 0.9 });
   const subjLabels = [
     'Name:',
     'ID:',
@@ -200,9 +200,9 @@ export function buildBlankPedigreePdfBytes(params: BlankPedigreePdfExportParams)
     const col = idx % 3;
     const fx = innerLeft + col * colW + 8;
     const fy = cursorY + 14 + row * 16;
-    drawText(fx, fy, lbl, 'F2', 8, primaryRgb);
+    blankPdfDrawText(fx, fy, lbl, 'F2', 8, primaryRgb);
     const lblW = estimateTextWidthPt(lbl, 8, true);
-    drawLine(fx + lblW + 4, fy + 2, innerLeft + (col + 1) * colW - 10, fy + 2, cellBorderRgb, 0.6);
+    blankPdfDrawLine(fx + lblW + 4, fy + 2, innerLeft + (col + 1) * colW - 10, fy + 2, cellBorderRgb, 0.6);
   });
   cursorY += subjBoxH + 8;
 
@@ -215,27 +215,27 @@ export function buildBlankPedigreePdfBytes(params: BlankPedigreePdfExportParams)
 
   for (let g = 1; g <= depth; g++) {
     const colX = innerLeft + (g - 1) * genColW;
-    drawRect(colX, cursorY, genColW, headerRowH, { strokeRgb: cellBorderRgb, lineWidth: 0.7 });
-    drawText(colX + 4, cursorY + 11, GEN_COLUMN_TITLES[g - 1] || `Gen ${g}`, 'F2', depth >= 5 ? 7.5 : 8.5, primaryRgb);
+    blankPdfDrawRect(colX, cursorY, genColW, headerRowH, { strokeRgb: cellBorderRgb, lineWidth: 0.7 });
+    blankPdfDrawText(colX + 4, cursorY + 11, GEN_COLUMN_TITLES[g - 1] || `Gen ${g}`, 'F2', depth >= 5 ? 7.5 : 8.5, primaryRgb);
 
     const cellCount = 1 << g;
     const cellH = gridHeight / cellCount;
     for (let idx = 0; idx < cellCount; idx++) {
       const cy = gridTop + idx * cellH;
       const isSire = idx % 2 === 0;
-      drawRect(colX, cy, genColW, cellH, { strokeRgb: cellBorderRgb, lineWidth: 0.6 });
-      drawLine(colX + 1.5, cy + 1, colX + 1.5, cy + cellH - 1, isSire ? sireRgb : damRgb, 2.2);
+      blankPdfDrawRect(colX, cy, genColW, cellH, { strokeRgb: cellBorderRgb, lineWidth: 0.6 });
+      blankPdfDrawLine(colX + 1.5, cy + 1, colX + 1.5, cy + cellH - 1, isSire ? sireRgb : damRgb, 2.2);
 
       const roleText = `${isSire ? maleLabel : femaleLabel}:`;
       const fontSize = depth >= 6 ? 6.2 : depth === 5 ? 6.8 : 8;
       const lineY1 = cy + Math.min(cellH * 0.45, fontSize + 5);
-      drawText(colX + 5, lineY1, roleText, 'F2', fontSize, inkRgb);
+      blankPdfDrawText(colX + 5, lineY1, roleText, 'F2', fontSize, inkRgb);
       const roleW = estimateTextWidthPt(roleText, fontSize, true);
-      drawLine(colX + 7 + roleW, lineY1 + 1.5, colX + genColW - 5, lineY1 + 1.5, cellBorderRgb, 0.45);
+      blankPdfDrawLine(colX + 7 + roleW, lineY1 + 1.5, colX + genColW - 5, lineY1 + 1.5, cellBorderRgb, 0.45);
       if (cellH >= 24 && depth <= 5) {
         const lineY2 = lineY1 + Math.min(cellH * 0.35, 11);
-        drawText(colX + 5, lineY2, 'ID/Reg:', 'F1', fontSize - 0.5, mutedInkRgb);
-        drawLine(colX + 28, lineY2 + 1.5, colX + genColW - 5, lineY2 + 1.5, cellBorderRgb, 0.45);
+        blankPdfDrawText(colX + 5, lineY2, 'ID/Reg:', 'F1', fontSize - 0.5, mutedInkRgb);
+        blankPdfDrawLine(colX + 28, lineY2 + 1.5, colX + genColW - 5, lineY2 + 1.5, cellBorderRgb, 0.45);
       }
     }
   }
@@ -258,12 +258,12 @@ export function buildBlankPedigreePdfBytes(params: BlankPedigreePdfExportParams)
   const ruleY = tableBottom + 8;
   const lift = Math.max(0, ruleY + signatureOffset - (innerBottom - 4));
   const footerTop = ruleY - lift;
-  drawLine(innerLeft, footerTop, innerLeft + innerWidth, footerTop, cellBorderRgb, 0.6);
+  blankPdfDrawLine(innerLeft, footerTop, innerLeft + innerWidth, footerTop, cellBorderRgb, 0.6);
   if (contactLine) {
-    drawText(innerLeft, footerTop + contactOffset, contactLine, 'F2', 8, primaryRgb);
+    blankPdfDrawText(innerLeft, footerTop + contactOffset, contactLine, 'F2', 8, primaryRgb);
   }
-  drawText(innerLeft, footerTop + clauseOffset, clauseText, 'F1', 8, inkRgb);
-  drawText(
+  blankPdfDrawText(innerLeft, footerTop + clauseOffset, clauseText, 'F1', 8, inkRgb);
+  blankPdfDrawText(
     sigClearsClause ? sigSideX : innerLeft,
     footerTop + signatureOffset,
     sigText,

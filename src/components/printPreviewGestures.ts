@@ -67,7 +67,7 @@ export function attachPreviewPinchAndWheelListeners(
         };
       };
 
-      const flushPinchFrame = () => {
+      const flushPreviewPinchFrame = () => {
         pendingPinchFrame = null;
         const viewport = deps.viewportRef.current;
         if (!viewport || !isPinching || !latestTouchMetrics || pinchStartDist <= 0) return;
@@ -93,7 +93,7 @@ export function attachPreviewPinchAndWheelListeners(
         deps.applyVisualZoomFrame(nextZoom, scrollLeft, scrollTop);
       };
 
-      const onTouchStart = (e: TouchEvent) => {
+      const onPreviewTouchStart = (e: TouchEvent) => {
         const viewport = deps.viewportRef.current;
         if (!viewport) return;
         if (e.touches.length === 2) {
@@ -124,20 +124,20 @@ export function attachPreviewPinchAndWheelListeners(
         }
       };
 
-      const onTouchMove = (e: TouchEvent) => {
+      const onPreviewTouchMove = (e: TouchEvent) => {
         if (!isPinching || e.touches.length !== 2) return;
         if (e.cancelable) e.preventDefault();
         latestTouchMetrics = getViewportTouchMetrics(e.touches);
         if (pendingPinchFrame === null) {
-          pendingPinchFrame = window.requestAnimationFrame(flushPinchFrame);
+          pendingPinchFrame = window.requestAnimationFrame(flushPreviewPinchFrame);
         }
       };
 
-      const finishPinch = (e: TouchEvent) => {
+      const finishPreviewPinch = (e: TouchEvent) => {
         if (e.touches.length < 2 && isPinching) {
           if (pendingPinchFrame !== null) {
             window.cancelAnimationFrame(pendingPinchFrame);
-            flushPinchFrame();
+            flushPreviewPinchFrame();
           }
           isPinching = false;
           latestTouchMetrics = null;
@@ -148,7 +148,7 @@ export function attachPreviewPinchAndWheelListeners(
         }
       };
 
-      const onWheel = (e: WheelEvent) => {
+      const onPreviewWheel = (e: WheelEvent) => {
         if (!e.ctrlKey && !e.metaKey) {
           if (isInsideIframe) {
             const viewport = deps.viewportRef.current;
@@ -167,20 +167,20 @@ export function attachPreviewPinchAndWheelListeners(
         deps.applyZoomCentered(deps.zoomRef.current * scaleFactor, pt.x, pt.y, true);
       };
 
-      target.addEventListener('touchstart', onTouchStart as EventListener, { passive: false });
-      target.addEventListener('touchmove', onTouchMove as EventListener, { passive: false });
-      target.addEventListener('touchend', finishPinch as EventListener, { passive: true });
-      target.addEventListener('touchcancel', finishPinch as EventListener, { passive: true });
-      target.addEventListener('wheel', onWheel as EventListener, { passive: false });
+      target.addEventListener('touchstart', onPreviewTouchStart as EventListener, { passive: false });
+      target.addEventListener('touchmove', onPreviewTouchMove as EventListener, { passive: false });
+      target.addEventListener('touchend', finishPreviewPinch as EventListener, { passive: true });
+      target.addEventListener('touchcancel', finishPreviewPinch as EventListener, { passive: true });
+      target.addEventListener('wheel', onPreviewWheel as EventListener, { passive: false });
 
       return () => {
         if (pendingPinchFrame !== null) {
           window.cancelAnimationFrame(pendingPinchFrame);
         }
-        target.removeEventListener('touchstart', onTouchStart as EventListener);
-        target.removeEventListener('touchmove', onTouchMove as EventListener);
-        target.removeEventListener('touchend', finishPinch as EventListener);
-        target.removeEventListener('touchcancel', finishPinch as EventListener);
-        target.removeEventListener('wheel', onWheel as EventListener);
+        target.removeEventListener('touchstart', onPreviewTouchStart as EventListener);
+        target.removeEventListener('touchmove', onPreviewTouchMove as EventListener);
+        target.removeEventListener('touchend', finishPreviewPinch as EventListener);
+        target.removeEventListener('touchcancel', finishPreviewPinch as EventListener);
+        target.removeEventListener('wheel', onPreviewWheel as EventListener);
       };
 }

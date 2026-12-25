@@ -884,7 +884,7 @@ describe('SuggestionsBacklogScreen residuals', () => {
     await waitFor(() => expect(document.body.textContent).toContain('Remove refused'));
 
     fireEvent.click(screen.getByRole('button', { name: /Clear All/i }));
-    fireEvent.click(screen.getByRole('button', { name: /Confirm Clear All/i }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Confirm Clear All' }));
     await waitFor(() => expect(clear).toHaveBeenCalledTimes(1));
     const clearPortAnswer = clear.mock.results[0]?.value;
     expect(clearPortAnswer).toBe(clearAnswer.promise);

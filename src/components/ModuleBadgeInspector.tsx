@@ -273,7 +273,7 @@ export function ModuleOwnershipPointerPill({ fallbackRouteId }: ModuleOwnershipP
       });
     };
 
-    const handlePointerMove = (event: PointerEvent) => {
+    const handleBadgePointerMove = (event: PointerEvent) => {
       if (pressOriginRef.current) {
         const dx = event.clientX - pressOriginRef.current.x;
         const dy = event.clientY - pressOriginRef.current.y;
@@ -283,7 +283,7 @@ export function ModuleOwnershipPointerPill({ fallbackRouteId }: ModuleOwnershipP
       inspectAt(event.clientX, event.clientY, event.target, false);
     };
 
-    const handlePointerDown = (event: PointerEvent) => {
+    const handleBadgePointerDown = (event: PointerEvent) => {
       if (pinnedRef.current) {
         pinnedRef.current = false;
         inspectAt(event.clientX, event.clientY, event.target, false);
@@ -315,16 +315,16 @@ export function ModuleOwnershipPointerPill({ fallbackRouteId }: ModuleOwnershipP
       inspectAt(event.clientX, event.clientY, event.target, true);
     };
 
-    document.addEventListener('pointermove', handlePointerMove, { passive: true });
-    document.addEventListener('pointerdown', handlePointerDown, { passive: true });
+    document.addEventListener('pointermove', handleBadgePointerMove, { passive: true });
+    document.addEventListener('pointerdown', handleBadgePointerDown, { passive: true });
     document.addEventListener('pointerup', handlePointerUp, { passive: true });
     document.addEventListener('pointercancel', handlePointerUp, { passive: true });
     document.addEventListener('click', handleClick, { passive: true });
 
     return () => {
       clearTimer();
-      document.removeEventListener('pointermove', handlePointerMove);
-      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('pointermove', handleBadgePointerMove);
+      document.removeEventListener('pointerdown', handleBadgePointerDown);
       document.removeEventListener('pointerup', handlePointerUp);
       document.removeEventListener('pointercancel', handlePointerUp);
       document.removeEventListener('click', handleClick);

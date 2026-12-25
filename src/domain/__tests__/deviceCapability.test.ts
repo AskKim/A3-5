@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   createDesktopBridgeDelegates,
   createPlatformBridge,
-} from '@engine/bridge';
+} from '@engine/bridge/index';
 import {
   assessBrowserCompatibility,
   BrowserFeatureSignals,

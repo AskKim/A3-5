@@ -9,10 +9,9 @@
  * Pure weight input helpers kept out of the boot-loaded `helpers.ts` chunk: only screens that show
  * a weight input import this module. Parsing rules (WEIGHT-UNITS-ENTRY-1):
  * - A named unit is read as written and always wins: `450 g`, `1.2 kg`, `7 oz`, `7 lb`, `7 lbs`.
- * - `10#8` is 10 lb 8 oz in any pound unit.
+ * - `10#8` is 10 lb 8 oz in any pound unit; the hashtag is the only pounds-and-ounces shorthand.
  * - Compound `4 lb 8 oz` (and `4 lbs 8 oz`, `4 pounds 8 ounces`) is 4 lb 8 oz in any unit.
- * - In `lbs_oz` and `lbs_oz_hash`, a dot is pounds.ounces (`10.5` is 10 lb 5 oz).
- * - In `lbs`, a dot stays decimal pounds.
+ * - A dot is always a decimal point: `9.5` is 9.5 lb in every pound unit and 9.5 kg in kg.
  * - A bare number is read in the active unit (grams, kg, or decimal pounds).
  * - Ounces 16 or more, unreadable input and zero all become unweighed (0), never NaN or Infinity.
  */
@@ -31,24 +30,26 @@ const num = Number;
 const finite = num.isFinite;
 const round = Math.round;
 const POUNDS_OUNCES = 'pounds and ounces';
+const LB_OZ_META: [string, string, string] = [POUNDS_OUNCES, POUNDS_OUNCES, 'e.g. 10#5 or 10.5 lb'];
 const META: Record<WeightUnit, [string, string, string]> = {
   grams: ['grams', 'g', 'e.g. 450 or 450 g'],
   kg: ['kg', 'kg', 'e.g. 1.2 or 1.2 kg'],
-  lbs_oz_hash: [POUNDS_OUNCES, POUNDS_OUNCES, 'e.g. 10#5 or 10.5 (10 lb 5 oz)'],
-  lbs_oz: [POUNDS_OUNCES, POUNDS_OUNCES, 'e.g. 10.5 or 10#5 (10 lb 5 oz)'],
+  lbs_oz_hash: LB_OZ_META,
+  lbs_oz: LB_OZ_META,
   lbs: ['decimal pounds', 'pounds', 'e.g. 10.5 or 7#6'],
 };
 
 /** Formats integer grams for numeric text input in the active weight unit. */
 export function formatWeightInputValue(weightGrams: number, unit: WeightUnit): string {
   if (!weightGrams || weightGrams <= 0) return '';
-  if (unit === 'grams') return String(round(weightGrams));
-  if (unit === 'kg') return (weightGrams / 1000).toFixed(2);
-  if (unit === 'lbs_oz' || unit === 'lbs_oz_hash') {
-    // Same words the rest of the app shows; the parser still reads dot, hash and words.
-    return formatWeight(weightGrams, unit);
-  }
-  return poundsFromGrams(weightGrams).toFixed(2);
+  // Pound-ounce units show the same words as the rest of the app.
+  return unit === 'grams'
+    ? String(round(weightGrams))
+    : unit === 'kg'
+      ? (weightGrams / 1000).toFixed(2)
+      : unit === 'lbs'
+        ? poundsFromGrams(weightGrams).toFixed(2)
+        : formatWeight(weightGrams, unit);
 }
 
 /**
@@ -60,10 +61,8 @@ export function convertWeightInputUnit(
   fromUnit: WeightUnit,
   toUnit: WeightUnit
 ): string {
-  if (fromUnit === toUnit) return input;
-  const grams = parseWeightInputToGrams(input, fromUnit);
-  if (!grams || grams <= 0) return input;
-  return formatWeightInputValue(grams, toUnit);
+  const grams = fromUnit === toUnit ? 0 : parseWeightInputToGrams(input, fromUnit);
+  return grams > 0 ? formatWeightInputValue(grams, toUnit) : input;
 }
 
 /** Returns input labels and example placeholders for a given weight unit. */
@@ -76,21 +75,14 @@ export function getWeightInputMeta(unit: WeightUnit): {
   return { unitLabel, shortUnit, placeholder };
 }
 
-/** Returns the plain inline message for ounces 16 or more, or `null` when readable. */
+/** Returns the plain inline message for ounces 16 or more, or `null` when readable. The unit no longer matters: a dot is decimal in every unit, so only `#` and compound ounces can overflow. */
 export function getWeightInputError(input: string, unit: WeightUnit): string | null {
-  const compound = /^(\d+)\s*(?:lbs?|pounds?)\s*(\d+)\s*(?:oz|ounces?)$/i.exec(input.trim());
-  if (compound) {
-    const lbs = num(compound[1]);
-    const oz = num(compound[2]);
-    if (oz < 16) return null;
-    const totalOunces = lbs * 16 + oz;
-    return `Ounces must be 15 or less. Use ${Math.floor(totalOunces / 16)} lb ${totalOunces % 16} oz.`;
-  }
-  const match = /^(\d+)(?:#(\d+)|\.(\d{1,2}))$/.exec(input.trim());
-  if (!match || (match[3] && !/lbs_oz/.test(unit))) return null;
-  const lbs = num(match[1]);
-  const oz = num(match[2] ?? match[3]);
-  return oz >= 16 ? `Ounces must be 15 or less. Use ${lbs + 1}${match[2] ? '#' : '.'}0.` : null;
+  const match = /^(\d+)\s*(#|(?:lbs?|pounds?)\s+)(\d+)\s*(?:oz|ounces?)?$/i.exec(input.trim());
+  if (!match || num(match[3]) < 16) return null;
+  const totalOunces = num(match[1]) * 16 + num(match[3]);
+  const lbs = Math.floor(totalOunces / 16);
+  const oz = totalOunces % 16;
+  return `Ounces must be 15 or less. Use ${match[2] === '#' ? `${lbs}#${oz}` : `${lbs} lb ${oz} oz`}.`;
 }
 
 /** Parses a weight input string in the user's preferred unit back into integer grams. */
@@ -113,35 +105,22 @@ export function parseWeightInputToGrams(input: string, unit: WeightUnit): number
   if (unitMatch) {
     const amount = num(unitMatch[1]);
     if (!finite(amount) || amount <= 0) return 0;
-    const word = unitMatch[2].toLowerCase();
-    return /^k/.test(word)
+    const word = unitMatch[2][0].toLowerCase();
+    return word === 'k'
       ? gramsFromKilograms(amount)
-      : /^g/.test(word)
+      : word === 'g'
         ? round(amount)
-        : /^o/.test(word)
+        : word === 'o'
           ? gramsFromOunces(amount)
           : gramsFromPounds(amount);
   }
 
   // Rabbitry shorthand: "7#6" -> 7 lb 6 oz, "10#15" -> 10 lb 15 oz.
-  const lbOzMatch = /^(\d+(?:\.\d+)?)\s*#\s*(\d+)$/.exec(clean);
+  const lbOzMatch = /^(\d+)\s*#\s*(\d+)$/.exec(clean);
   if (lbOzMatch) {
     const lbs = num(lbOzMatch[1]);
     const oz = num(lbOzMatch[2]);
     return finite(lbs) && oz < 16 && (lbs > 0 || oz > 0) ? gramsFromPoundsOunces(lbs, oz) : 0;
-  }
-
-  // In the pound-ounce units the ARBA dot is pounds.ounces: "10.5" and "10.05" are 10 lb 5 oz.
-  if (unit === 'lbs_oz' || unit === 'lbs_oz_hash') {
-    const dotMatch = /^(\d+)(?:\.(\d+))?$/.exec(clean);
-    if (dotMatch) {
-      const lbs = num(dotMatch[1]);
-      const frac = dotMatch[2] ?? '';
-      const oz = frac === '' ? 0 : frac.length <= 2 ? num(frac) : num.NaN;
-      return finite(lbs) && oz < 16 && (lbs > 0 || oz > 0)
-        ? gramsFromPoundsOunces(lbs, oz)
-        : 0;
-    }
   }
 
   const numeric = num(clean);

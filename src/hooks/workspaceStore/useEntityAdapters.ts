@@ -21,6 +21,8 @@
  * Ownership split: the store keeps the snapshot ref, the adapter instance, the mutation queue, the
  * selection state and the photo cache; this slice receives them as ports and returns the callbacks.
  */
+
+import { requireAdapter } from '../../domain/models/helpers';
 import { useCallback, useMemo, type MutableRefObject } from 'react';
 import { analyzeWorkspaceAnimalConflicts } from '../../domain/animalConflicts';
 import {
@@ -313,11 +315,11 @@ export function useEntityAdapters(deps: EntityAdaptersDeps): EntityAdapters {
   // Stable adapter façades so the CRUD callbacks keep their identity across renders.
   const animalsCrudAdapter = useMemo<AnimalsCrudAdapter>(
     () => ({
-      saveAnimal: (animal) => adapterRef.current!.saveAnimal(animal),
-      saveAnimalPhotosBatch: (photos) => adapterRef.current!.saveAnimalPhotosBatch(photos),
-      saveAnimalsBatch: (animals) => adapterRef.current!.saveAnimalsBatch(animals),
-      saveBreeding: (breeding) => adapterRef.current!.saveBreeding(breeding),
-      deleteAnimalsBatch: (ids) => adapterRef.current!.deleteAnimalsBatch(ids),
+      saveAnimal: (animal) => requireAdapter(adapterRef).saveAnimal(animal),
+      saveAnimalPhotosBatch: (photos) => requireAdapter(adapterRef).saveAnimalPhotosBatch(photos),
+      saveAnimalsBatch: (animals) => requireAdapter(adapterRef).saveAnimalsBatch(animals),
+      saveBreeding: (breeding) => requireAdapter(adapterRef).saveBreeding(breeding),
+      deleteAnimalsBatch: (ids) => requireAdapter(adapterRef).deleteAnimalsBatch(ids),
       syncFromPersistedStorageIfStale: () =>
         adapterRef.current?.syncFromPersistedStorageIfStale?.() ?? Promise.resolve(false),
     }),
@@ -326,9 +328,9 @@ export function useEntityAdapters(deps: EntityAdaptersDeps): EntityAdapters {
 
   const photoMutationAdapter = useMemo<PhotoMutationAdapter>(
     () => ({
-      saveAnimalPhotosBatch: (photos) => adapterRef.current!.saveAnimalPhotosBatch(photos),
-      saveAnimalPhoto: (photo) => adapterRef.current!.saveAnimalPhoto(photo),
-      deleteAnimalPhoto: (photoId) => adapterRef.current!.deleteAnimalPhoto(photoId),
+      saveAnimalPhotosBatch: (photos) => requireAdapter(adapterRef).saveAnimalPhotosBatch(photos),
+      saveAnimalPhoto: (photo) => requireAdapter(adapterRef).saveAnimalPhoto(photo),
+      deleteAnimalPhoto: (photoId) => requireAdapter(adapterRef).deleteAnimalPhoto(photoId),
     }),
     [adapterRef]
   );
@@ -380,7 +382,7 @@ export function useEntityAdapters(deps: EntityAdaptersDeps): EntityAdapters {
           entityType: 'cage',
           readRows: (snap) => snap?.cages,
           build: (draft, base) => ({ ...draft, ...base, label: draft.label.trim() }),
-          persist: (cage) => adapterRef.current!.saveCage(cage),
+          persist: (cage) => requireAdapter(adapterRef).saveCage(cage),
           describe: (cage) => `Location ${cage.label} saved.`,
           failureLabel: (cage) => `save location ${cage.label}`,
         },
@@ -398,7 +400,7 @@ export function useEntityAdapters(deps: EntityAdaptersDeps): EntityAdapters {
         {
           entityType: 'cage',
           readRows: (snap) => snap?.cages,
-          remove: (cageId) => adapterRef.current!.deleteCage(cageId),
+          remove: (cageId) => requireAdapter(adapterRef).deleteCage(cageId),
           message: 'Cage/location removed.',
           failureLabel: 'delete cage location',
         },
@@ -444,3 +446,4 @@ export function useEntityAdapters(deps: EntityAdaptersDeps): EntityAdapters {
     restoreAnimalConflictAlert,
   };
 }
+

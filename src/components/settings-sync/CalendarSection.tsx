@@ -240,7 +240,8 @@ export function CalendarSection(props: CalendarSectionProps) {
                                   onChange={(e) =>
                                     updateCalendarSync({ googleCalendarOAuthClientId: e.target.value })
                                   }
-                                  placeholder="1234-abcd.apps.googleusercontent.com"
+                                  placeholder="apps.googleusercontent.com"
+                                  title="1234-abcd.apps.googleusercontent.com"
                                   className="w-full min-h-[44px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs"
                                 />
                                 <p className="text-[11px] text-[var(--workspace-muted)]">

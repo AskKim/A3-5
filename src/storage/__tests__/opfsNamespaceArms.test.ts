@@ -24,7 +24,7 @@ import {
   readOpfsPruneSyncWarning,
   shouldRunExportCanary,
 } from '../opfsNamespaceAndCanary';
-import { resetOpfsProbesForTests, setOpfsRootResolverForTest } from '../opfsStorage';
+import { resetPedigreeOpfsProbesForTests, setOpfsRootResolverForTest } from '../opfsStorage';
 import { createInMemoryOpfsMock } from './support/inMemoryOpfs';
 
 type RootHandle = ReturnType<typeof createInMemoryOpfsMock>['rootHandle'];
@@ -49,7 +49,7 @@ function unlistable(root: RootHandle, ns: string): RootHandle {
 
 afterEach(() => {
   setOpfsRootResolverForTest(null);
-  resetOpfsProbesForTests();
+  resetPedigreeOpfsProbesForTests();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });

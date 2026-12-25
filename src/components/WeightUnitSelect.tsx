@@ -24,7 +24,7 @@ function weightFieldGroupLabel(input: string, unit: WeightUnit): string {
 }
 
 const UNIT_CHOICE_LABEL: Record<WeightUnit, string> = {
-  lbs_oz: 'lb + oz (10.5)',
+  lbs_oz: 'lb + oz',
   lbs_oz_hash: 'lb + oz (7#6)',
   lbs: 'lb',
   kg: 'kg',
@@ -84,7 +84,7 @@ export function WeightField({
           onValueChange(convertWeightInputUnit(value, unit, nextUnit));
           onUnitChange(nextUnit);
         }}
-        className="weight-unit-chevron basis-full min-h-[48px] min-w-[44px] shrink-0 appearance-none pl-1 pr-3.5 sm:pl-2 sm:pr-5 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[11px] sm:text-sm font-medium"
+        className="weight-chevron basis-full min-h-[48px] min-w-[44px] shrink-0 appearance-none pl-1 pr-3.5 sm:pl-2 sm:pr-5 py-2 rounded-xl border border-[var(--workspace-border)] text-[11px] sm:text-sm font-medium"
       >
         {WEIGHT_UNIT_OPTIONS.map((option) => (
           <option key={option.value} value={option.value} aria-label={option.label}>

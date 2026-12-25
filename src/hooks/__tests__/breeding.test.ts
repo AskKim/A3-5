@@ -80,6 +80,7 @@ function makeDeps(over: Partial<WorkspaceSnapshot> = {}) {
     ) => Promise<T>,
     adapter: {
       saveAnimalsBatch: vi.fn(async () => undefined),
+      saveBreedingsBatch: vi.fn(async () => undefined),
       saveBreeding: vi.fn(async () => undefined),
       saveTasksBatch: vi.fn(async () => undefined),
       saveTask: vi.fn(async () => undefined),
@@ -1203,8 +1204,24 @@ describe('useBreeding — saveImportedBreedings', () => {
     expect(deps.reloadFromAdapter).not.toHaveBeenCalled();
   });
 
-  it('saves each imported breeding and reloads the adapter once', async () => {
+  it('saves imported breedings in one batch write and reloads once', async () => {
     const deps = makeDeps();
+    const { result } = renderHook(() => useBreeding(deps));
+    await result.current.saveImportedBreedings([
+      breeding({ id: 'b1' }),
+      breeding({ id: 'b2' }),
+    ]);
+    expect(deps.adapter.saveBreedingsBatch).toHaveBeenCalledWith([
+      expect.objectContaining({ id: 'b1' }),
+      expect.objectContaining({ id: 'b2' }),
+    ]);
+    expect(deps.adapter.saveBreeding).not.toHaveBeenCalled();
+    expect(deps.reloadFromAdapter).toHaveBeenCalledTimes(1);
+  });
+
+  it('falls back to single saves only when the adapter has no batch write', async () => {
+    const deps = makeDeps();
+    deps.adapter.saveBreedingsBatch = undefined;
     const { result } = renderHook(() => useBreeding(deps));
     await result.current.saveImportedBreedings([
       breeding({ id: 'b1' }),
@@ -1242,6 +1259,15 @@ describe('kindling CSV import', () => {
     expect(again.records).toHaveLength(0);
     expect(again.existing).toBe(2);
     expect(deps.adapter.saveBreeding).toHaveBeenCalledTimes(2);
+  });
+
+  it('refuses a kindling CSV with more rows than the shared CSV limit', () => {
+    const deps = makeDeps();
+    const snap = deps.snapshotRef.current!;
+    const raw = `${HEADER}\n${'x\n'.repeat(200_001)}`;
+    expect(() => planKindlingImport(raw, snap.animals, snap.breedings, stamp)).toThrow(
+      /more than 200,000 rows/
+    );
   });
 
   it('refuses a row whose sire is not in the herd and names the parent and the row', async () => {

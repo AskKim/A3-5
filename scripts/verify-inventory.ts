@@ -5,8 +5,10 @@
  * PART 1 — FOR HUMANS: `EXTRACTION_INVENTORY.md` states how many files each section covers, and
  * those numbers were typed by hand — the header said 32 engine / 89 domain while the tree held 34
  * and 106, and one section listed a file that had been deleted. `npm run verify:inventory` compares
- * every count with the live module catalog and fails with the number that changed.
- * `npx tsx scripts/verify-inventory.ts --write` rewrites the counts after the file lists are right.
+ * every count with the live module catalog and fails with the number that changed. It also checks
+ * the **Status:** sentence's framework, content and total counts and its `packages/engine` submodule
+ * pin against the live catalog and git.
+ * `npx tsx scripts/verify-inventory.ts --write` rewrites the counts and pin after the file lists are right.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Inventory count gate. `MODULES.md` is generated from `src/domain/moduleCatalog.ts`, but
@@ -15,23 +17,33 @@
  * to be named somewhere; it never noticed that §3 listed 33 files for 32 or that two §1.3 bullets
  * pointed at deleted entry modules.
  *
- * The gate has two halves:
+ * The gate has three halves:
  *   1. counts — each heading's number must equal the catalog's count for that directory, except the
  *      §1.2/§1.3 split, which is a curated grouping and must instead sum to the `src/domain/` total;
  *   2. lists — a bullet naming a file that no longer exists fails, because it is what made the
- *      counts disagree in the first place.
+ *      counts disagree in the first place;
+ *   3. status — the **Status:** sentence's framework, content and total counts must match the full
+ *      catalog and its engine pin must match the `packages/engine` submodule commit git records.
  *
- * `--write` rewrites the leading numbers only; it never touches a bullet or the narrative prose.
+ * `--write` rewrites the leading numbers and the Status counts and pin only; it never touches a
+ * bullet or the narrative prose. `--root <dir>` reads another tree and `--doc <path>` checks a
+ * scratch copy without touching the repository's own document.
  */
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { buildModuleCatalog } from '../src/domain/moduleCatalog';
 import { ENGINE_DIR, FEATURES_DIR, frameworkRoot, UTILS_DIR } from './lib/framework-paths';
 
-const ROOT = path.resolve(import.meta.dirname, '..');
+const argv = process.argv.slice(2);
+const argValue = (flag: string): string | null => {
+  const index = argv.indexOf(flag);
+  return index >= 0 && index + 1 < argv.length ? argv[index + 1] : null;
+};
+const ROOT = path.resolve(argValue('--root') ?? path.join(import.meta.dirname, '..'));
 const FRAMEWORK_BASE = frameworkRoot();
-const DOC_PATH = path.join(ROOT, 'EXTRACTION_INVENTORY.md');
-const WRITE = process.argv.includes('--write');
+const DOC_PATH = path.resolve(argValue('--doc') ?? path.join(ROOT, 'EXTRACTION_INVENTORY.md'));
+const WRITE = argv.includes('--write');
 const TRACKED_DIRS = [
   ENGINE_DIR,
   'src/domain',
@@ -68,6 +80,11 @@ function walk(dir: string, out: string[] = []): string[] {
 
 const modulePaths = [...new Set(TRACKED_DIRS.flatMap((dir) => walk(path.join(ROOT, dir))))];
 const knownPaths = new Set(modulePaths);
+const FRAMEWORK_DIRS = [ENGINE_DIR, FEATURES_DIR, UTILS_DIR];
+const catalogPaths = [
+  ...new Set([...walk(path.join(ROOT, 'src')), ...FRAMEWORK_DIRS.flatMap((dir) => walk(path.join(ROOT, dir)))]),
+];
+const catalog = buildModuleCatalog(catalogPaths);
 
 /**
  * Rewrites the file lists so the document is a pure function of the tree.
@@ -135,8 +152,6 @@ function syncInventoryText(source: string): string {
   }
   return out.join('\n');
 }
-
-buildModuleCatalog(modulePaths);
 
 const countIn = (dir: string): number =>
   modulePaths.filter((modulePath) => modulePath.startsWith(`${dir}/`)).length;
@@ -400,7 +415,90 @@ function collectCountProblems(sourceLines: string[]): string[] {
   return found;
 }
 
+const statusIndex = lines.findIndex((line) => line.startsWith('**Status:**'));
+const PIN_PATTERN = /at `([0-9a-f]{7,40})`/;
+
+function readEnginePin(): { full: string; short: string } | { problem: string } {
+  const submodulePath = FRAMEWORK_BASE.replace(/\/+$/, '');
+  try {
+    const out = execFileSync('git', ['-C', ROOT, 'ls-files', '--stage', '--', submodulePath], {
+      encoding: 'utf8',
+    }).trim();
+    const match = /^160000 ([0-9a-f]{40}) /.exec(out);
+    if (!match) {
+      return { problem: `git ls-files --stage -- ${submodulePath} lists no submodule commit` };
+    }
+    return { full: match[1], short: match[1].slice(0, 7) };
+  } catch (error) {
+    // Reported as a gate problem below; the catch never hides the failure.
+    const message = error instanceof Error ? error.message.split('\n')[0] : String(error);
+    return { problem: `git could not read the submodule commit (${message})` };
+  }
+}
+
+const livePin = readEnginePin();
+
+interface StatusCountSlot {
+  label: string;
+  pattern: RegExp;
+  expected: number;
+  render: (value: number) => string;
+}
+
+const statusCountSlots: StatusCountSlot[] = [
+  {
+    label: 'Status framework',
+    pattern: /(\d+) framework\/non-content modules/,
+    expected: catalog.nonContentCount,
+    render: (value) => `${value} framework/non-content modules`,
+  },
+  {
+    label: 'Status content',
+    pattern: /(\d+) content-specific ones/,
+    expected: catalog.contentSpecificCount,
+    render: (value) => `${value} content-specific ones`,
+  },
+  {
+    label: 'Status total',
+    pattern: /\((\d+) total\)/,
+    expected: catalog.totalModules,
+    render: (value) => `(${value} total)`,
+  },
+];
+
+function collectStatusProblems(sourceLines: string[]): string[] {
+  if (statusIndex < 0) return ['EXTRACTION_INVENTORY.md has no **Status:** line any more'];
+  const found: string[] = [];
+  const line = sourceLines[statusIndex];
+  for (const slot of statusCountSlots) {
+    const match = slot.pattern.exec(line);
+    const actual = match ? Number(match[1]) : Number.NaN;
+    if (actual === slot.expected) continue;
+    found.push(
+      `EXTRACTION_INVENTORY.md:${statusIndex + 1} ${slot.label} says ${match ? actual : 'nothing'} but the catalog says ${slot.expected}`
+    );
+  }
+  if ('problem' in livePin) {
+    found.push(
+      `EXTRACTION_INVENTORY.md:${statusIndex + 1} Status engine pin cannot be checked — ${livePin.problem}`
+    );
+  } else {
+    const match = PIN_PATTERN.exec(line);
+    if (!match) {
+      found.push(
+        `EXTRACTION_INVENTORY.md:${statusIndex + 1} Status names no engine pin; the packages/engine submodule is at \`${livePin.short}\``
+      );
+    } else if (match[1].length < 7 || !livePin.full.startsWith(match[1])) {
+      found.push(
+        `EXTRACTION_INVENTORY.md:${statusIndex + 1} Status engine pin is ${match[1]} but the packages/engine submodule is at ${livePin.short}`
+      );
+    }
+  }
+  return found;
+}
+
 let countProblems = collectCountProblems(lines);
+let statusProblems = collectStatusProblems(lines);
 
 if (WRITE) {
   const rewritten = [...lines];
@@ -409,22 +507,34 @@ if (WRITE) {
     const index = slot.section.headingIndex;
     rewritten[index] = rewritten[index].replace(slot.pattern, slot.render(slot.expected));
   }
+  if (statusIndex >= 0) {
+    let line = rewritten[statusIndex];
+    for (const slot of statusCountSlots) {
+      line = line.replace(slot.pattern, slot.render(slot.expected));
+    }
+    if ('short' in livePin) {
+      line = line.replace(PIN_PATTERN, (whole, pin: string) => whole.replace(pin, livePin.short));
+    }
+    rewritten[statusIndex] = line;
+  }
   const changed = rewritten.filter((line, index) => line !== lines[index]).length;
   fs.writeFileSync(DOC_PATH, rewritten.join('\n'), 'utf8');
-  console.log(`[verify:inventory] Wrote ${changed} heading count line(s).`);
-  countProblems = collectCountProblems(fs.readFileSync(DOC_PATH, 'utf8').split('\n'));
+  console.log(`[verify:inventory] Wrote ${changed} count line(s).`);
+  const reread = fs.readFileSync(DOC_PATH, 'utf8').split('\n');
+  countProblems = collectCountProblems(reread);
+  statusProblems = collectStatusProblems(reread);
 }
 
-const allProblems: string[] = [...new Set([...problems, ...countProblems])];
+const allProblems: string[] = [...new Set([...problems, ...countProblems, ...statusProblems])];
 if (allProblems.length > 0) {
   console.error(`[verify:inventory] FAIL — ${allProblems.length} inventory problem(s):`);
   for (const problem of allProblems) console.error(`  - ${problem}`);
-  if (!WRITE && countProblems.length > 0) {
-    console.error('[verify:inventory] Fix the counts with `npx tsx scripts/verify-inventory.ts --write`.');
+  if (!WRITE && (countProblems.length > 0 || statusProblems.length > 0)) {
+    console.error('[verify:inventory] Fix the counts and Status sentence with `npx tsx scripts/verify-inventory.ts --write`.');
   }
   process.exit(1);
 }
 
 console.log(
-  `[verify:inventory] PASS — ${counts.engine + counts.domain + counts.features + counts.app + counts.storage + counts.utils} listed files match the catalog (${counts.engine} engine, ${counts.domain} domain, ${counts.features} features, ${counts.app} app, ${counts.storage} storage, ${counts.utils} utils).`
+  `[verify:inventory] PASS — ${counts.engine + counts.domain + counts.features + counts.app + counts.storage + counts.utils} listed files match the catalog (${counts.engine} engine, ${counts.domain} domain, ${counts.features} features, ${counts.app} app, ${counts.storage} storage, ${counts.utils} utils); Status sentence matches (${catalog.nonContentCount} framework, ${catalog.contentSpecificCount} content, ${catalog.totalModules} total, engine pin ${'short' in livePin ? livePin.short : 'unknown'}).`
 );
