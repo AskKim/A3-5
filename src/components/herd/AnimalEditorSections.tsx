@@ -36,7 +36,7 @@ import {
 import type { calculatePairingCoi } from '../../domain/pedigreeCalculator';
 import { getPedigreeCompletenessSummary } from '../../domain/pedigreeCalculator';
 import { ParentPicker } from '../SearchableParentPicker';
-import { SampleParentWarning } from '../SampleParentWarning';
+import { SampleParentWarning, isSampleParentId } from '../SampleParentWarning';
 import { ModuleOwned } from '../ModuleOwned';
 import { RecordField } from '../RecordField';
 
@@ -899,9 +899,8 @@ export function AnimalEditorLineageParents({
   sampleManagedIds: ReadonlySet<string>;
 }) {
   const parentLabels = getSpeciesParentLabels(speciesProfile);
-  const isSampleParent = (id: string) => Boolean(id) && sampleManagedIds.has(id);
-  const sampleSireSelected = isSampleParent(sireId);
-  const sampleDamSelected = isSampleParent(damId);
+  const sampleSireSelected = isSampleParentId(sireId, sampleManagedIds);
+  const sampleDamSelected = isSampleParentId(damId, sampleManagedIds);
   const showSampleParentWarning = !editingSampleAnimal && (sampleSireSelected || sampleDamSelected);
   return (
           <div className="border-t border-[var(--workspace-border)] pt-4 space-y-3">

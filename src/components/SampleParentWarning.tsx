@@ -10,6 +10,11 @@
 
 import { AlertTriangle } from 'lucide-react';
 
+/** True when the id names an animal that belongs to the sample data set. */
+export function isSampleParentId(id: string, sampleManagedIds: ReadonlySet<string>): boolean {
+  return Boolean(id) && sampleManagedIds.has(id);
+}
+
 const WHO = { animal: 'this animal', offspring: 'the offspring', kits: 'these kits' } as const;
 const KEEP = { animal: 'save it', offspring: 'keep them', kits: 'save them' } as const;
 
