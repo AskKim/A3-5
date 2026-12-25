@@ -184,6 +184,7 @@ export function EconomicsModals({
 
       {ledgerError && (
         <div
+          id="ledger-error"
           role="alert"
           className="rounded-xl border border-[var(--workspace-terracotta)] bg-[var(--workspace-terracotta-tint)] px-3 py-2 text-xs"
         >
@@ -241,6 +242,8 @@ export function EconomicsModals({
             onChange={(e) =>
               setLedgerDraft((prev) => ({ ...prev, title: e.target.value }))
             }
+            aria-describedby={ledgerError ? 'ledger-error' : undefined}
+            aria-invalid={Boolean(ledgerError)}
             placeholder="e.g. Pine shavings & nest box hay, or Buck stud service fee"
             className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
           />
@@ -257,6 +260,8 @@ export function EconomicsModals({
             onChange={(e) =>
               setLedgerDraft((prev) => ({ ...prev, amount: e.target.value }))
             }
+            aria-describedby={ledgerError ? 'ledger-error' : undefined}
+            aria-invalid={Boolean(ledgerError)}
             placeholder="0.00"
             className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono"
           />
@@ -528,6 +533,7 @@ export function EconomicsModals({
 
       {procError && (
         <div
+          id="proc-error"
           role="alert"
           className="rounded-xl border border-[var(--workspace-terracotta)] bg-[var(--workspace-terracotta-tint)] px-3 py-2 text-xs"
         >
@@ -543,6 +549,8 @@ export function EconomicsModals({
             required
             value={procDraft.title}
             onChange={(e) => setProcDraft((prev) => ({ ...prev, title: e.target.value }))}
+            aria-describedby={procError ? 'proc-error' : undefined}
+            aria-invalid={Boolean(procError)}
             placeholder="e.g. October Grow-Out Fryer Pen #4"
             className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
           />
@@ -587,6 +595,8 @@ export function EconomicsModals({
             onChange={(e) =>
               setProcDraft((prev) => ({ ...prev, scheduledDateIso: e.target.value }))
             }
+            aria-describedby={procError ? 'proc-error' : undefined}
+            aria-invalid={Boolean(procError)}
             className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
           />
         </label>
@@ -613,6 +623,8 @@ export function EconomicsModals({
             unit={liveWeightUnit}
             placeholder={liveWeightMeta.placeholder}
             ariaLabel={`Live Weight (${liveWeightMeta.shortUnit})`}
+            ariaInvalid={Boolean(liveWeightError)}
+            ariaDescribedBy={liveWeightError ? 'proc-live-weight-error' : undefined}
             onValueChange={(value) =>
               setProcDraft((prev) => ({ ...prev, liveWeightInput: value }))
             }
@@ -621,7 +633,11 @@ export function EconomicsModals({
             }
           />
           {liveWeightError && (
-            <span role="alert" className="block text-xs text-[var(--workspace-terracotta)]">
+            <span
+              id="proc-live-weight-error"
+              role="alert"
+              className="block text-xs text-[var(--workspace-terracotta)]"
+            >
               {liveWeightError}
             </span>
           )}
@@ -642,6 +658,8 @@ export function EconomicsModals({
             unit={dressedWeightUnit}
             placeholder={dressedWeightMeta.placeholder}
             ariaLabel={`Dressed Carcass Weight (${dressedWeightMeta.shortUnit})`}
+            ariaInvalid={Boolean(dressedWeightError)}
+            ariaDescribedBy={dressedWeightError ? 'proc-dressed-weight-error' : undefined}
             onValueChange={(value) =>
               setProcDraft((prev) => ({ ...prev, dressedWeightInput: value }))
             }
@@ -650,7 +668,11 @@ export function EconomicsModals({
             }
           />
           {dressedWeightError && (
-            <span role="alert" className="block text-xs text-[var(--workspace-terracotta)]">
+            <span
+              id="proc-dressed-weight-error"
+              role="alert"
+              className="block text-xs text-[var(--workspace-terracotta)]"
+            >
               {dressedWeightError}
             </span>
           )}
@@ -842,6 +864,7 @@ export function EconomicsModals({
 
       {projectError && (
         <div
+          id="project-error"
           role="alert"
           className="rounded-xl border border-[var(--workspace-terracotta)] bg-[var(--workspace-terracotta-tint)] px-3 py-2 text-xs"
         >
@@ -910,6 +933,8 @@ export function EconomicsModals({
             onChange={(e) =>
               setProjectDraft((prev) => ({ ...prev, projectTitle: e.target.value }))
             }
+            aria-describedby={projectError ? 'project-error' : undefined}
+            aria-invalid={Boolean(projectError)}
             placeholder={`e.g. ${speciesProfile.name} Market & Breeding SAE Project`}
             className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
           />

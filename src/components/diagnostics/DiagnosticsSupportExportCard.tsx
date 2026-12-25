@@ -169,11 +169,12 @@ export function DiagnosticsSupportExportCard(props: DiagnosticsSupportExportCard
               onChange={(e) => handleSupportEmailChange(e.target.value)}
               placeholder="Leave blank to add it in your mail app"
               aria-invalid={Boolean(recipientEmailError)}
+              aria-describedby={recipientEmailError ? 'sr-err' : undefined}
               className="flex-1 min-w-0 min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono text-xs"
             />
           </div>
           {recipientEmailError && (
-            <p role="alert" className="text-[11px] text-[var(--workspace-danger)] font-medium">
+            <p id="sr-err" role="alert" className="text-[11px] text-[var(--workspace-danger)] font-medium">
               {recipientEmailError}
             </p>
           )}

@@ -152,6 +152,8 @@ export function FeedLedgerAllocationsTab({
                       const matched = batchById.get(nextId);
                       if (matched) setAllocUnit(matched.bagWeightUnit || 'lbs');
                     }}
+                    aria-describedby={allocFeedback ? 'feed-alloc-error' : undefined}
+                    aria-invalid={Boolean(allocFeedback)}
                     className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs sm:text-sm"
                   >
                     {feedBatches.map((b) => (
@@ -172,6 +174,8 @@ export function FeedLedgerAllocationsTab({
                       onChange={(e) =>
                         setAllocTargetType(e.target.value as FeedAllocationTargetType)
                       }
+                      aria-describedby={allocFeedback ? 'feed-alloc-error' : undefined}
+                      aria-invalid={Boolean(allocFeedback)}
                       className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs sm:text-sm"
                     >
                       <option value="cage">Cage / Pen ({cages.length})</option>
@@ -201,6 +205,8 @@ export function FeedLedgerAllocationsTab({
                       <select
                         value={allocTargetId}
                         onChange={(e) => setAllocTargetId(e.target.value)}
+                        aria-describedby={allocFeedback ? 'feed-alloc-error' : undefined}
+                        aria-invalid={Boolean(allocFeedback)}
                         className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs sm:text-sm"
                       >
                         {cages.length === 0 ? (
@@ -237,6 +243,8 @@ export function FeedLedgerAllocationsTab({
                     <select
                       value={allocTargetId}
                       onChange={(e) => setAllocTargetId(e.target.value)}
+                      aria-describedby={allocFeedback ? 'feed-alloc-error' : undefined}
+                      aria-invalid={Boolean(allocFeedback)}
                       className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs sm:text-sm"
                     >
                       {breedings.length === 0 ? (
@@ -268,6 +276,8 @@ export function FeedLedgerAllocationsTab({
                     <select
                       value={allocTargetId}
                       onChange={(e) => setAllocTargetId(e.target.value)}
+                      aria-describedby={allocFeedback ? 'feed-alloc-error' : undefined}
+                      aria-invalid={Boolean(allocFeedback)}
                       className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs sm:text-sm"
                     >
                       {activeAnimals.length === 0 ? (
@@ -310,6 +320,8 @@ export function FeedLedgerAllocationsTab({
                       value={allocQty}
                       onChange={(e) => setAllocQty(e.target.value)}
                       placeholder="e.g. 25"
+                      aria-describedby={allocFeedback ? 'feed-alloc-error' : undefined}
+                      aria-invalid={Boolean(allocFeedback)}
                       className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs sm:text-sm font-mono tabular-nums"
                     />
                   </label>
@@ -338,6 +350,7 @@ export function FeedLedgerAllocationsTab({
 
                 {allocFeedback && (
                   <div
+                    id="feed-alloc-error"
                     role="alert"
                     className="rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] px-3 py-2 text-xs text-[var(--workspace-ink)]"
                   >
