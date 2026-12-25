@@ -1664,7 +1664,33 @@ body:has([data-g]) [aria-label='Settings'] {
   }
 
   .herd-search input {
-    padding-right: 0.25rem;
+    padding-left: 2rem;
+    padding-right: 0;
+  }
+
+  #herd-status-select {
+    min-width: 108px;
+    max-width: 100%;
+  }
+}
+
+/* Settings theme preset cards at 390 px and 200% zoom (195 px page): put the colour swatches
+   under the name so each word has the full card width and never splits mid-word. */
+@media (min-width: 8.01rem) and (max-width: 15rem) {
+  .settings-screen .settings-theme-preset > div:first-child {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+  }
+
+  .settings-screen .settings-theme-preset > div:first-child > span:first-child {
+    width: 100%;
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+
+  .settings-screen .settings-theme-preset > div:first-child > span:last-child {
+    flex-wrap: wrap;
   }
 }
 
@@ -1674,6 +1700,14 @@ body:has([data-g]) [aria-label='Settings'] {
 @media (max-width: 15rem) {
   .import-export-screen .p-3\.5 {
     padding: 0.2rem;
+  }
+
+  .import-export-screen .hub-telemetry > .p-3 {
+    padding: 0.2rem;
+  }
+
+  #hub-section-exporters article button {
+    padding-inline: 0.25rem;
   }
 
   .import-export-screen select {
