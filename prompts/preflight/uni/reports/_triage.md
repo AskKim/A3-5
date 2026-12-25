@@ -91,3 +91,4 @@ PLATFORM: FLAG (high=2, med=0, score 80) — 2026-12-24 -> prompts/preflight/uni
 SECURITY: PASS (0 CRIT, 0 HIGH) — 2026-12-24 -> prompts/preflight/uni/reports/security-check.md
 DATA: PASS (crit=0, high=0, score 100) — 2026-12-24 -> prompts/preflight/uni/reports/data-lifecycle.md
 engine-hygiene: PASS (flagged=0 unresolved=0; crit=0 high=0 med=0 low=0 info=0) — 2026-12-24 -> prompts/preflight/uni/reports/engine-hygiene.md
+SECURITY: PASS (0 CRIT, 0 HIGH) — 2026-12-25 -> prompts/preflight/uni/reports/security-check.md
