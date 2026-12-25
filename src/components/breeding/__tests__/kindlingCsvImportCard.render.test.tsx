@@ -129,3 +129,33 @@ describe('KindlingCsvImportCard', () => {
     );
   });
 });
+
+describe('KindlingCsvImportCard sample-parent rows', () => {
+  it('saves nothing on file pick and lets the keeper skip just the sample-parent rows', async () => {
+    const animals = [
+      makeAnimal('seed-rabbit-sire', { species: 'Rabbit', name: 'Sample Sire', sex: 'Male' }),
+      makeAnimal('buck', { species: 'Rabbit', name: 'Buck', sex: 'Male' }),
+      makeAnimal('doe', { species: 'Rabbit', name: 'Doe', sex: 'Female' }),
+    ];
+    const onSave = vi.fn(async (_records: BreedingRecord[]) => {});
+    const csv = [
+      HEADER,
+      'Rabbit,Sample Sire,Doe,2025-08-01,2025-09-01,2025-09-03,Born,5,1,0,4,',
+      'Rabbit,Buck,Doe,2025-10-01,2025-11-01,2025-11-03,Born,4,0,0,4,',
+    ].join('\r\n');
+
+    render(<KindlingCsvImportCard animals={animals} breedings={[]} onSave={onSave} />);
+    fireEvent.change(screen.getByLabelText(/Choose Litter Records Spreadsheet/), {
+      target: { files: [fileWithText(csv)] },
+    });
+
+    await waitFor(() =>
+      expect(screen.getByText(/Sample parent warning/)).toBeTruthy()
+    );
+    expect(onSave).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: /Skip the sample-parent rows/ }));
+    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+    expect(onSave.mock.calls[0][0]).toHaveLength(1);
+    expect(onSave.mock.calls[0][0][0].sireId).toBe('buck');
+  });
+});

@@ -1289,7 +1289,7 @@ describe('HerdScreen sample data', () => {
     expect(ownership.getAttribute('aria-labelledby')).toBeTruthy();
   });
 
-  it('stops calling an animal a sample once the keeper edits it', () => {
+  it('keeps calling an animal a sample once the keeper edits it', () => {
     const editedSeed = makeAnimal('seed-rabbit-3', {
       name: 'Sample Bramble',
       sex: 'Female',
@@ -1299,9 +1299,9 @@ describe('HerdScreen sample data', () => {
       updatedAt: '2024-06-01T00:00:00.000Z',
     });
     renderHerd({ logs: [], roster: [editedSeed] });
-    expect(screen.queryByTitle('This animal belongs to the built-in sample herd')).toBeNull();
-    // No untouched sample animal is left, so the Sample rabbits filter has nothing to offer and is not shown.
-    expect(screen.queryByRole('button', { name: /^Sample only \(\d+\)$/ })).toBeNull();
+    // Sample animals are always sample animals: editing one does not make it the keeper's.
+    expect(screen.queryByTitle('This animal belongs to the built-in sample herd')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /^Sample only \(\d+\)$/ })).toBeTruthy();
   });
 
   it('opens the archived ancestors only after the active herd in a sample-only workspace', () => {
