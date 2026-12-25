@@ -25,7 +25,7 @@ import { describe, expect, it } from 'vitest';
 import { findModuleCycles } from '../../../scripts/lib/module-cycles';
 import { walkNonTestTsFiles } from '../../../scripts/lib/architecture-scan';
 import { BUILD_SYNTAX_TARGETS } from '../../../scripts/buildTargets';
-import type { IPlatformBridge, PlatformCapabilities } from '@engine/bridge';
+import type { IPlatformBridge, PlatformCapabilities } from '@engine/bridge/index';
 import {
   assessGenericBrowserCompatibility,
   buildPrefixedTokenNames,
@@ -42,7 +42,7 @@ import {
   resolveSemanticThemeCssVariables,
   tryExtractGenericEncryptedEnvelopeFromZip,
   wrapGenericEncryptedZip,
-} from '@engine/primitives';
+} from '@engine/primitives/index';
 import {
   buildQueryDeepLink,
   encodeQrMatrix,

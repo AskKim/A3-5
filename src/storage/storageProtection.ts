@@ -23,7 +23,7 @@ import type {
   DiagnosticQuotaOperationKind,
   StorageQuotaEvaluationResult,
 } from '../domain/developmentGuardrails';
-import type { IPlatformBridge, PlatformContainerInfo } from '@engine/bridge';
+import type { IPlatformBridge, PlatformContainerInfo } from '@engine/bridge/index';
 import type { IStorageAdapter } from '@engine/storage/storageAdapter.interface';
 import { isQuotaExceededError } from '@engine/storage/browserProbes';
 import { runTrackedTx } from '@engine/storage/trackedTransaction';

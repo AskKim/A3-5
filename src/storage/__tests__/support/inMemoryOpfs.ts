@@ -25,6 +25,7 @@ export function createInMemoryOpfsMock(options?: {
     failOnceWithQuotaExceeded?: boolean;
     throwOnWrite?: Error;
     spyClose: ReturnType<typeof vi.fn<() => void>>;
+    spyAbort?: ReturnType<typeof vi.fn<() => void>>;
   };
 }) {
   const rootNode: MockDirNode = {
@@ -67,8 +68,10 @@ export function createInMemoryOpfsMock(options?: {
       writeCallCounter += 1;
       const hook = options?.onCreateWritable?.(entry.name, writeCallCounter);
       const stagedChunks: Uint8Array[] = [];
+      let aborted = false;
       return {
         async write(data) {
+          if (aborted) throw new Error('Writable stream was aborted');
           if (hook?.throwOnWrite) {
             throw hook.throwOnWrite;
           }
@@ -80,6 +83,7 @@ export function createInMemoryOpfsMock(options?: {
           stagedChunks.push(await toUint8(data));
         },
         async close() {
+          if (aborted) throw new Error('Writable stream was aborted');
           hook?.spyClose();
           if (stagedChunks.length > 0) {
             const total = stagedChunks.reduce((sum, c) => sum + c.byteLength, 0);
@@ -92,6 +96,11 @@ export function createInMemoryOpfsMock(options?: {
             entry.bytes = merged;
           }
         },
+        async abort() {
+          aborted = true;
+          stagedChunks.length = 0;
+          hook?.spyAbort?.();
+        },
       };
     },
   });
@@ -103,7 +112,9 @@ export function createInMemoryOpfsMock(options?: {
       let child = node.dirs.get(name);
       if (!child) {
         if (!opts?.create) {
-          throw new Error(`Directory "${name}" not found`);
+          const err = new Error(`Directory "${name}" not found`);
+          err.name = 'NotFoundError';
+          throw err;
         }
         child = {
           kind: 'directory',
@@ -119,7 +130,9 @@ export function createInMemoryOpfsMock(options?: {
       let file = node.files.get(name);
       if (!file) {
         if (!opts?.create) {
-          throw new Error(`File "${name}" not found`);
+          const err = new Error(`File "${name}" not found`);
+          err.name = 'NotFoundError';
+          throw err;
         }
         file = { kind: 'file', name, bytes: new Uint8Array(0) };
         node.files.set(name, file);

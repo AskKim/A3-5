@@ -21,7 +21,7 @@ import { DeveloperConsoleSubunitId } from '../../domain/developmentGuardrails';
 import { CURRENT_APP_VERSION } from '../../domain/upgradeGate';
 import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { usePlatformBridge } from '@app/PlatformBridgeContext';
-import type { PlatformDiagnosticEvent } from '@engine/bridge';
+import type { PlatformDiagnosticEvent } from '@engine/bridge/index';
 import { Activity, ChevronDown, ChevronUp, Clock, Cpu, Radio, RefreshCw, Wifi, WifiOff } from 'lucide-react';
 
 const CLS_0 = "p-2.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]";

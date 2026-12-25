@@ -92,7 +92,7 @@ import {
   getDefaultPedigreeBridge,
 } from '../app/pedigreeAppWiring';
 import { setActiveWorkspaceAdapter } from '../storage/activeWorkspaceAdapter';
-import type { IPlatformBridge } from '@engine/bridge';
+import type { IPlatformBridge } from '@engine/bridge/index';
 import type { PendingGoogleCalendarSync } from '../domain/calendarExport';
 import {
   clearPhotoCache,

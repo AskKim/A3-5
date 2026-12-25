@@ -15,7 +15,7 @@
  * shrunk.
  */
 
-import { escapeSafeHtml, slugifySegment } from '@engine/primitives';
+import { escapeSafeHtml, slugifySegment } from '@engine/primitives/index';
 import { defaultHtmlMetaTags, renderHtmlDocument } from '@engine/render/htmlDocument';
 import {
   formatReadableDate,
