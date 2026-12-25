@@ -68,12 +68,12 @@ interface SyncConflictDismissal {
 export function useSyncConflictDismissal(
   deps: SyncConflictDismissalDeps
 ): SyncConflictDismissal {
-  const { syncConflicts, setSyncConflicts, saveConflict } = deps;
+  const { syncConflicts, setSyncConflicts, saveConflict, nowIsoUtc } = deps;
 
   const dismissSyncConflict = useCallback(
     (conflictId: string) =>
-      dismissSyncConflictAction({ syncConflicts, setSyncConflicts, saveConflict }, conflictId),
-    [syncConflicts, setSyncConflicts, saveConflict]
+      dismissSyncConflictAction({ syncConflicts, setSyncConflicts, saveConflict, nowIsoUtc }, conflictId),
+    [syncConflicts, setSyncConflicts, saveConflict, nowIsoUtc]
   );
 
   return { dismissSyncConflict };

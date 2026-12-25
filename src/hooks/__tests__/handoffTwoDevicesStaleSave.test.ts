@@ -118,6 +118,7 @@ function makeTab(device: Device, nowIsoUtc: () => string) {
       saveAnimalsBatch: async () => undefined,
       saveBreeding: async () => undefined,
       deleteAnimalsBatch: async () => undefined,
+      replaceAnimalsWithStubsBatch: vi.fn(async () => {}),
       syncFromPersistedStorageIfStale: syncFromDevice,
     },
     deviceId: 'device-1',

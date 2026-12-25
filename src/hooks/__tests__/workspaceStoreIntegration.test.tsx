@@ -148,7 +148,9 @@ describe('workspace store render loop', () => {
       entity_type: 'animal',
       entity_uuid: target.id,
       device_id: 'peer-device',
-      timestamp: '2999-01-01T00:00:00.000Z',
+      // Concurrent with the local edit (inside the 7-day collision window, Helium 6.8);
+      // a far-future stamp would read as a sequential superseding edit, not a collision.
+      timestamp: new Date().toISOString(),
       logical_counter: 500,
       record_rev: 500,
       field_name: 'name',

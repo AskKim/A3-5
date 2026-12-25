@@ -280,6 +280,6 @@ export async function purgeStaleBrowserCaches(): Promise<{
     // Ignore IDB fallback delete failure
   }
 
-  const [cachesCleared, serviceWorkersUnregistered] = await clearDeploymentWorkerAndCaches();
+  const [cachesCleared, serviceWorkersUnregistered] = await clearDeploymentWorkerAndCaches(true, true);
   return { cachesCleared, serviceWorkersUnregistered };
 }

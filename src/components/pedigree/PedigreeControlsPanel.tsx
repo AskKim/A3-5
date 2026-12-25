@@ -161,7 +161,7 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
                     <div className="text-xs font-mono tabular-nums text-[var(--workspace-muted)]">
                       Inbreeding (COI):{' '}
                       <strong className="text-[var(--workspace-ink)]">
-                        {(coi?.coiPercent ?? 0).toFixed(2)}%
+{coi?.hasPedigreeCycle ? '—' : `${(coi?.coiPercent ?? 0).toFixed(2)}%`}
                       </strong>{' '}
                       <span className={coi?.hasPedigreeCycle ? 'text-[var(--workspace-danger)] font-semibold' : ''}>
                         ({coi?.risk.label || 'Outcross'})

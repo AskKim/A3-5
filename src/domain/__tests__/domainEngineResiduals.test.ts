@@ -782,6 +782,19 @@ describe('syncAndExports — residual merge and export arms', () => {
     expect(merged.snapshot.animalPhotos[0].dataUrl).toBe(PNG_DATA_URL);
   });
 
+  it('clamps a future-dated incoming stamp so it cannot win every later merge', () => {
+    const local = makeEmptySnapshot({ animals: [makeAnimal('a1', { name: 'Local', updatedAt: '2026-01-01T00:00:00.000Z' })] });
+    const incoming = makeEmptySnapshot({ animals: [makeAnimal('a1', { name: 'Future', updatedAt: '9999-01-01T00:00:00.000Z' }), makeAnimal('a2', { updatedAt: '9999-01-01T00:00:00.000Z' })] });
+    const merged = mergeWorkspaceSnapshots(local, incoming);
+    for (const a of merged.snapshot.animals) {
+      expect(a.updatedAt <= new Date().toISOString()).toBe(true);
+    }
+    // A real local edit after the merge beats the clamped copy.
+    const edited = { ...merged.snapshot, animals: merged.snapshot.animals.map((a) => a.id === 'a1' ? { ...a, name: 'Edited later', updatedAt: new Date(Date.now() + 1000).toISOString() } : a) };
+    const again = mergeWorkspaceSnapshots(edited, incoming);
+    expect(again.snapshot.animals.find((a) => a.id === 'a1')?.name).toBe('Edited later');
+  });
+
   it('flushes a chunk in the middle of a long record list', () => {
     const longNotes = 'x'.repeat(6000);
     const snapshot = makeEmptySnapshot({
@@ -940,7 +953,7 @@ describe('workspaceBackupParsing — residual sanitiser arms', () => {
         [collection]: Array.from({ length: 25_001 }, () => ({})),
       };
       expect(() => parseWorkspaceBackupJson(JSON.stringify(body), makeSettings())).toThrow(
-        /File "backup.json" is too large: over 25,000 entries\. Check it\./
+        new RegExp(`25,001 ${collection}`, 's')
       );
     }
 

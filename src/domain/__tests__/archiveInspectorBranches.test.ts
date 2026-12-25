@@ -93,15 +93,17 @@ describe('archiveInspector — the photos-only archive', () => {
     });
     expect(inspection.speciesBreakdown[2]).toMatchObject({ photoCount: 1, photoBytes: 0 });
 
-    // The known photo is matched by id, the goat photo by species, the nameless one by neither.
-    expect(inspection.animalCount).toBe(2);
+    // No photo names an animal in the herd, so none counts as an animal or
+    // as a photo that will land; sharing a species is not a match.
+    expect(inspection.animalCount).toBe(0);
     expect(inspection.mergeImpact).toEqual({
       newAnimalsToAdd: 0,
       existingAnimalsMatched: 0,
-      newPhotosToAdd: 2,
+      newPhotosToAdd: 0,
       existingPhotosMatched: 1,
       matchedPhotoNames: ['a.jpg'],
     });
+    expect(inspection.fileWarnings?.join(' ')).toMatch(/match no animal/);
     expect(inspection.healthIssueCount).toBe(0);
   });
 
@@ -180,6 +182,8 @@ describe('archiveInspector — the full snapshot', () => {
     expect(inspection.mergeImpact).toEqual({
       newAnimalsToAdd: 2,
       existingAnimalsMatched: 1,
+      matchedAnimalsToReplace: 0,
+      matchedAnimalsKept: 1,
       newPhotosToAdd: 1,
       existingPhotosMatched: 1,
       matchedPhotoNames: ['a.jpg'],

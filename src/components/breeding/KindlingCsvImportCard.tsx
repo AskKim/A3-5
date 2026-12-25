@@ -109,9 +109,9 @@ export function KindlingCsvImportCard({
         nowIso: new Date().toISOString(),
         newId: () => generateUuid(),
       });
-      if (plan.sampleParentRecords > 0) {
-        // Flagged before anything is written: the keeper chooses, instead of the file pick
-        // silently landing litters whose offspring will be sample data.
+      if (plan.records.length > 0) {
+        // Preview before anything is written: choosing the file is not the
+        // commit. The keeper sees counts and refusals, then confirms.
         setPendingPlan(plan);
         return;
       }
@@ -149,19 +149,42 @@ export function KindlingCsvImportCard({
       {pendingPlan && (
         <div
           role="group"
-          aria-label="Sample parent choice"
+          aria-label="Kindling import preview"
           className="space-y-2 pt-2 text-xs"
         >
           <p>
-            <strong>Sample parent warning:</strong> {pendingPlan.sampleParentRecords} imported{' '}
-            {pendingPlan.sampleParentRecords === 1 ? 'litter has' : 'litters have'} a sample
-            parent — offspring will be sample data too. Nothing saved yet — choose:
+            <strong>Preview:</strong> {formatKindlingCount(pendingPlan.records.length, 'new litter row')}
+            {pendingPlan.existing > 0 ? `, ${pendingPlan.existing} already here` : ''}
+            {pendingPlan.skipped.length > 0
+              ? `, ${formatKindlingCount(pendingPlan.skipped.length, 'row')} refused`
+              : ''}
+            . Nothing saved yet — choose:
           </p>
+          {pendingPlan.skipped.length > 0 && (
+            <ul className="list-disc pl-4 text-[11px] text-[var(--workspace-muted)]">
+              {pendingPlan.skipped.map((skip) => (
+                <li key={`${skip.line}-${skip.reason}`}>
+                  Row {skip.line}: {skip.reason}.
+                </li>
+              ))}
+            </ul>
+          )}
+          {pendingPlan.sampleParentRecords > 0 && (
+            <p>
+              <strong>Sample parent warning:</strong> {pendingPlan.sampleParentRecords} imported{' '}
+              {pendingPlan.sampleParentRecords === 1 ? 'litter has' : 'litters have'} a sample
+              parent — offspring will be sample data too.
+            </p>
+          )}
           <div className="flex flex-wrap gap-2">
             {(
               [
-                ['Skip the sample-parent rows', () => void savePlan(pendingPlan, true)],
-                ['Import them as sample data', () => void savePlan(pendingPlan, false)],
+                ...(pendingPlan.sampleParentRecords > 0
+                  ? ([
+                      ['Skip the sample-parent rows', () => void savePlan(pendingPlan, true)],
+                      ['Import them as sample data', () => void savePlan(pendingPlan, false)],
+                    ] as const)
+                  : ([['Import these rows', () => void savePlan(pendingPlan, false)]] as const)),
                 ['Cancel — save nothing', () => setPendingPlan(null)],
               ] as const
             ).map(([label, onClick]) => (
