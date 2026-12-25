@@ -788,7 +788,12 @@ body:has([data-g]) [aria-label='Settings'] {
     flex: none;
     overflow-y: visible;
   }
+}
 
+/* Calendar export task rows on phones (390 px wide and up to 512 px): stack each row so a
+   long task title cannot squeeze the web-calendar link under its longest word. The dialog
+   keeps its own list and overlay scroll. */
+@media (max-width: 32rem), (max-height: 34rem) {
   .cal-sync-row {
     flex-wrap: wrap;
     align-items: flex-start;
