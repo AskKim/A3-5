@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-25 01:04 CST — chats (chat: chat id freebuff/ddd1f9de86a4b646068f0abc)
+
+- Did: Shape 69 follow-up fix on AskKim/A3-5: changed evidence from tested to untested for the three chart rows named in docs/agent/state/SHAPE-69-SUITE-DRIVE-2026-12-25.md (prompts, csv-importer, youth-ffa-books) in src/app/adminModuleReference.ts; no other row changed; the chart already renders the word Untested from MODULE_EVIDENCE_LABELS.untested and gives non-tested rows the warning badge tone, so no new words were added; no new test suite; state page next-job line now records the follow-up.
+- Ref: Ref: docs/agent/state/SHAPE-69-SUITE-DRIVE-2026-12-25.md; src/app/adminModuleReference.ts lines for prompts, csv-importer and youth-ffa-books; focused chart and screen tests 3 files / 26 tests pass; npm run verify:gates -- --skip-build pass.
+- Do not repeat: No app behaviour, test, gate, cap, ceiling, prompt, AGENTS.md or deploy file changed; do not mark those rows tested without a suite that drives them.
+- Chat: chat id freebuff/ddd1f9de86a4b646068f0abc
+
 ### 2026-12-25 00:52 CST — chats (chat: chat id freebuff/ddd1f9de86a4b646068f0abc)
 
 - Did: Idle shape 69 suite-drive look job on AskKim/A3-5 origin/main e936c9268 (appVersion 0.1.0-alpha.4, engine submodule c169fd134): Admin module chart ADMIN_MODULE_REFERENCE 48 rows all evidence tested, 41 unique suites; ran each named suite once on clean e936c9268, 41/41 suites pass, 624/624 tests pass; judged drive by imports, mocks, render calls and test names; 45 of 48 rows driven; 3 not driven: prompts (chart suite verifyDecisions.test.ts imports scripts/verify-decisions only and tests the decision ledger), csv-importer (chart suite herdBossImporter.test.ts drives HerdBoss only, no CSV importer code), youth-ffa-books (economicsLedger.render.test.tsx forces both youth switches on but uses only a 4-H fixture and 4-H actions); worst row prompts; next job: give prompts, csv-importer and youth-ffa-books a driving suite or mark them untested; no app code changed.
