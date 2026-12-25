@@ -16,7 +16,7 @@
  * - Proportional downscale to preset ceiling (`960px` / `1280px` / `1600px`) with high-quality bicubic smoothing; never upscales small photos.
  * - Encodes to modern `image/webp` (typically 93%–97% smaller than raw 12MP phone JPEGs while retaining crisp coat/tattoo detail), with automatic `image/jpeg` fallback.
  * - Generates a dedicated ~256px `thumbnailDataUrl` (~8–14 KB) so herd lists and multi-photo strips scroll at 60fps.
- * - Never-Inflate Guard: if an imported photo is already web-safe (`jpeg`/`webp`), fits within target bounds, and is smaller than the re-encoded output, keeps the smaller original payload.
+ * - Every stored photo is a canvas re-encode, so camera EXIF/GPS metadata never reaches storage.
  *
  * On React Native / Expo, swap in `expo-image-manipulator` implementing the same `OptimizedImagePayload` output.
  */
@@ -492,22 +492,7 @@ export async function optimizeImageBlob(
         throw renderErr;
       }
     }
-    let storedBytes = estimateDataUrlByteLength(mainEncoded.dataUrl);
-
-    // Never-Inflate Guard: if input was already a compact JPEG/WebP within target dimensions
-    // and smaller than re-encoded output, keep the smaller original bytes!
-    const isAlreadyCompactWebFormat =
-      blob.type === 'image/jpeg' || blob.type === 'image/webp';
-    if (
-      !mainDims.wasResized &&
-      isAlreadyCompactWebFormat &&
-      originalBytes > 0 &&
-      originalBytes < storedBytes
-    ) {
-      const passthroughUrl = await blobToDataUrl(blob);
-      mainEncoded = { dataUrl: passthroughUrl, mimeType: blob.type };
-      storedBytes = originalBytes;
-    }
+    const storedBytes = estimateDataUrlByteLength(mainEncoded.dataUrl);
 
     const thumbDims = computeScaledDimensions(
       decoded.width,
@@ -687,7 +672,6 @@ export async function optimizeStagedImporterPhotos(
 
 /**
  * Re-optimizes an existing stored `AnimalPhoto` record down to `targetPresetId`.
- * Honors Never-Inflate protection so photos that are already compact remain untouched.
  */
 export async function reoptimizeAnimalPhotoRecord(
   photo: AnimalPhoto,
