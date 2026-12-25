@@ -180,6 +180,6 @@ export function renderStartHere(state: StartHereState): string {
   );
   out.push(line('built dist', state.install.build === 'present' ? 'present' : 'missing — run `npm run build` to measure it'));
   out.push('');
-  out.push('Next: `docs/agent/rules/START_HERE.md` says what this report means and where to go after it.');
+  out.push('Next: `docs/agent/rules/AGENT_READING_MAP.md` §1 says what to read and where to go after it.');
   return out.join('\n');
 }

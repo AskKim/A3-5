@@ -329,17 +329,48 @@ export function computeLitterProfitMargins(params: {
   const batchById = new Map(feedBatches.map((b) => [b.id, b]));
   const rows: LitterProfitMarginRow[] = [];
 
+  // Index once by breeding so each litter reads only its own rows, not the whole herd,
+  // ledger, feed allocation list and processing list.
+  const offspringByKey = new Map<string, Animal[]>();
+  for (const a of animals) {
+    const birth = (a.birthDateIso || '').trim();
+    if (!birth) continue;
+    const key = `${a.sireId}\u0000${a.damId}\u0000${birth}`;
+    const list = offspringByKey.get(key);
+    if (list) list.push(a);
+    else offspringByKey.set(key, [a]);
+  }
+  const ledgerByBreeding = new Map<string, LedgerEntry[]>();
+  for (const entry of ledgerEntries) {
+    const key = entry.linkedBreedingId;
+    if (typeof key !== 'string') continue;
+    const list = ledgerByBreeding.get(key);
+    if (list) list.push(entry);
+    else ledgerByBreeding.set(key, [entry]);
+  }
+  const feedAllocsByBreeding = new Map<string, FeedAllocation[]>();
+  for (const alloc of feedAllocations) {
+    if (alloc.targetType !== 'litter' || typeof alloc.targetId !== 'string') continue;
+    const list = feedAllocsByBreeding.get(alloc.targetId);
+    if (list) list.push(alloc);
+    else feedAllocsByBreeding.set(alloc.targetId, [alloc]);
+  }
+  const processingByBreeding = new Map<string, ProcessingLog[]>();
+  for (const log of processingLogs) {
+    if (log.status === 'Cancelled') continue;
+    const key = log.linkedBreedingId;
+    if (typeof key !== 'string') continue;
+    const list = processingByBreeding.get(key);
+    if (list) list.push(log);
+    else processingByBreeding.set(key, [log]);
+  }
+
   for (const b of breedings) {
     const birthDate = (b.actualBirthDateIso || '').trim();
     if (!inRange(birthDate || b.bredDateIso)) continue;
 
     const matchedOffspring = birthDate
-      ? animals.filter(
-          (a) =>
-            a.sireId === b.sireId &&
-            a.damId === b.damId &&
-            (a.birthDateIso || '').trim() === birthDate
-        )
+      ? offspringByKey.get(`${b.sireId}\u0000${b.damId}\u0000${birthDate}`) ?? []
       : [];
 
     const offspringSalesCents = matchedOffspring.reduce((sum, child) => {
@@ -353,8 +384,7 @@ export function computeLitterProfitMargins(params: {
 
     let ledgerIncomeCents = 0;
     let ledgerExpenseCents = 0;
-    for (const entry of ledgerEntries) {
-      if (entry.linkedBreedingId !== b.id) continue;
+    for (const entry of ledgerByBreeding.get(b.id) ?? []) {
       const amt = Math.max(0, Math.round(entry.amountCents || 0));
       if (entry.entryType === 'income') {
         ledgerIncomeCents += amt;
@@ -364,15 +394,13 @@ export function computeLitterProfitMargins(params: {
     }
 
     let allocatedFeedCostCents = 0;
-    for (const alloc of feedAllocations) {
-      if (alloc.targetType !== 'litter' || alloc.targetId !== b.id) continue;
+    for (const alloc of feedAllocsByBreeding.get(b.id) ?? []) {
       allocatedFeedCostCents += computeFeedAllocationCostCents(alloc, batchById);
     }
 
     let processingRevenueCents = 0;
     let processingCostCents = 0;
-    for (const log of processingLogs) {
-      if (log.linkedBreedingId !== b.id || log.status === 'Cancelled') continue;
+    for (const log of processingByBreeding.get(b.id) ?? []) {
       processingCostCents += Math.max(0, Math.round(log.processingCostCents || 0));
       if (log.status === 'Processed') {
         processingRevenueCents +=
