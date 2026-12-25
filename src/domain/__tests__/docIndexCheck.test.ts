@@ -3,10 +3,9 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * PART 1 — FOR HUMANS: Tests the doc index check against throwaway folders: a clean tree reports a
- * clean rolling-issue body; a state page without its table row is named; a docs/README gap reported
- * by `audit:docs` is named; a stale row in either README is named with its line and path; and a
- * page named by a rule that does not exist is named, while fenced examples, wildcards and existing
- * pages stay quiet.
+ * clean rolling-issue body; a docs/README gap reported by `audit:docs` is named; a stale row in
+ * docs/README.md is named with its line and path; and a page named by a rule that does not exist
+ * is named, while fenced examples, wildcards and existing pages stay quiet.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Drives `runCheck()`, `parseAuditDocsGaps()`, `checkRuleNamedPages()` and `formatIssueBody()` from
@@ -59,19 +58,6 @@ function setupFixture(): string {
   );
   write(
     root,
-    'docs/agent/README.md',
-    [
-      '### state/ — what is true at the start of a run',
-      '',
-      '| Page | What it holds |',
-      '| --- | --- |',
-      '| [`page-one.md`](./state/page-one.md) | One. |',
-      '| [`page-two.md`](./state/page-two.md) | Two. |',
-      '',
-    ].join('\n')
-  );
-  write(
-    root,
     'docs/README.md',
     [
       '| Document | What it answers |',
@@ -116,12 +102,11 @@ describe('doc index check', () => {
     expect(body.startsWith(`${ISSUE_MARKER}\n# Doc index check — 2026-12-17`)).toBe(true);
     expect(body).toContain('Clean run:');
     expect(body).toContain('- State pages checked: 2');
-    expect(body).toContain('- Missing `docs/agent/README.md` rows: 0');
     expect(body).toContain('- Missing `docs/README.md` rows: 0');
     expect(body).not.toContain('Needs a look');
   });
 
-  it('names a missing docs/agent/README.md row and a docs/README.md gap from audit:docs', () => {
+  it('names a docs/README.md gap from audit:docs', () => {
     const root = setupFixture();
     write(root, 'docs/agent/state/page-three.md', '# Three\n');
     const audit = [
@@ -132,37 +117,19 @@ describe('doc index check', () => {
     ].join('\n');
     const report = runCheck({ root, checkedAt: '2026-12-17', baseTip: 'abcdef123', auditOutput: audit, auditStatus: 0 });
 
-    expect(report.findings.map((finding) => finding.kind)).toEqual([
-      'missing-agent-row',
-      'missing-docs-row',
-    ]);
+    expect(report.findings.map((finding) => finding.kind)).toEqual(['missing-docs-row']);
     const messages = report.findings.map((finding) => finding.message).join('\n');
     expect(messages).toContain('`docs/agent/state/page-three.md`');
     expect(messages).toContain('reported by `npm run audit:docs`');
     expect(messages).not.toContain('docs/WIRING_GUIDE.md');
 
     const body = formatIssueBody(report);
-    expect(body).toContain('Needs a look: 2 missing or stale row(s).');
-    expect(body).toContain('## Missing `docs/agent/README.md` rows (1)');
+    expect(body).toContain('Needs a look: 1 missing or stale row(s).');
     expect(body).toContain('## Missing `docs/README.md` rows (1)');
   });
 
-  it('names stale rows in both READMEs with their line and dead path', () => {
+  it('names stale rows in docs/README.md with their line and dead path', () => {
     const root = setupFixture();
-    write(
-      root,
-      'docs/agent/README.md',
-      [
-        '### state/ — what is true at the start of a run',
-        '',
-        '| Page | What it holds |',
-        '| --- | --- |',
-        '| [`page-one.md`](./state/page-one.md) | One. |',
-        '| [`page-two.md`](./state/page-two.md) | Two. |',
-        '| [`gone.md`](./state/gone.md) | Gone. |',
-        '',
-      ].join('\n')
-    );
     write(
       root,
       'docs/README.md',
@@ -177,10 +144,8 @@ describe('doc index check', () => {
     );
     const report = runCheck({ root, checkedAt: '2026-12-17', auditOutput: AUDIT_CLEAN, auditStatus: 0 });
     const stale = report.findings.filter((finding) => finding.kind === 'stale-row');
-    expect(stale).toHaveLength(2);
+    expect(stale).toHaveLength(1);
     const messages = stale.map((finding) => finding.message).join('\n');
-    expect(messages).toContain('`docs/agent/README.md:7`');
-    expect(messages).toContain('`docs/agent/state/gone.md`');
     expect(messages).toContain('`docs/README.md:5`');
     expect(messages).toContain('`docs/agent/state/old.md`');
   });

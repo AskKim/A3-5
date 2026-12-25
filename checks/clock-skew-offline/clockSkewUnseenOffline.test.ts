@@ -11,8 +11,8 @@
  *
  * PART 2 — FOR AI / DEVELOPERS:
  * STATUS: PENDING FIX — defect CLOCK-SKEW-UNSEEN-OFFLINE-1 (see
- * docs/agent/findings/CLOCK-SKEW-UNSEEN-OFFLINE-1-2026-12-23.md). Evidence: the shape 34 offline
- * walk, docs/agent/state/SHAPE-34-TIMEZONE-OFFLINE-2026-12-23.md, keeper build base `/`, commit
+ * an archived findings page). Evidence: the shape 34 offline
+ * walk, keeper build base `/`, commit
  * 452db35e. Deterministic and headless: a real loopback HTTP server sends no `Date` header, the
  * device clock is faked one day ahead of the true time in America/Chicago, and the real app
  * functions run: recordAcceptedResponseDateSkew -> getConnectivitySnapshot (the flag App.tsx:1366

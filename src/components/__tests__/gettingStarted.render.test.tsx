@@ -397,8 +397,8 @@ describe('GettingStartedScreen', () => {
     expect(onOpenImport).toHaveBeenCalledTimes(1);
   });
 
-  // The measured browser proof for these controls being above the fold at 390 × 844 is in
-  // `docs/agent/state/getting-started-defaults-2026-12-15.md`. jsdom has no layout, so here the
+  // The measured browser proof for these controls being above the fold at 390 × 844 is archived.
+  // jsdom has no layout, so here the
   // control must sit in the card's heading row and before every optional input.
   it('puts an accept-default control at the top of each card at 390 × 844 before the optional choices', async () => {
     Object.defineProperty(window, 'innerWidth', { configurable: true, value: 390 });
