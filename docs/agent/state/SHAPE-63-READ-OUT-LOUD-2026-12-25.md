@@ -233,9 +233,9 @@ Shape 52 counted engine `b0d65fc8`; current engine `main` is `c169fd13`. The cur
 | `primitives/deviceCapabilityProfile.ts` | Your device or browser may have limited memory for building large compressed .ZIP files. | This device may not have enough memory to make a large backup file. Save a smaller backup file instead. |
 | `primitives/deviceCapabilityProfile.ts` | You can still try creating the .ZIP archive below. | You can still try making the backup file below. If it fails or reloads the page, use the smaller backup option. |
 
-#### First run — first 50 plain rewrites (2026-12-25)
+#### First run — first 110 plain rewrites (2026-12-25)
 
-First 50 rows of the First run list above, in table order. The old lines stay unchanged above. Each rewrite uses common words, active voice and one action per sentence, and keeps the same meaning as the old line.
+First 110 rows of the First run list above, in table order. The old lines stay unchanged above. Each rewrite uses common words, active voice and one action per sentence, and keeps the same meaning as the old line.
 
 | Engine file | Original sentence | Plain rewrite (2026-12-25) |
 | --- | --- | --- |
@@ -289,8 +289,68 @@ First 50 rows of the First run list above, in table order. The old lines stay un
 | `primitives/browserRuntimeSurfaces.ts` | The icon opens the site in Firefox; the app’s own Install button cannot appear because Firefox never fires an install prompt. | The icon opens the site in Firefox, so the app cannot show its own Install button. Open the app in Chrome to install it. |
 | `primitives/browserRuntimeSurfaces.ts` | Chrome on Android installs a WebAPK with its own launcher entry and settings row. | Chrome installs an app with its own icon and settings entry. Use Chrome to install it. |
 | `primitives/browserRuntimeSurfaces.ts` | OPFS and WebAssembly SQLite run in Gecko | Fast local saving and file saving work in Firefox. Use Firefox for this setup. |
+| `primitives/browserRuntimeSurfaces.ts` | Safari clears site data for sites it has not seen for about seven days; the installed copy is exempt. | Safari clears data for sites you have not opened for about seven days. The Home Screen app is exempt, so add it to the Home Screen. |
+| `primitives/browserRuntimeSurfaces.ts` | iOS storage is lost if the Home Screen app is deleted or the device is reset. | Deleting the Home Screen app or resetting the device deletes your records. Keep a backup file off this device. |
+| `primitives/browserRuntimeSurfaces.ts` | The installed web app has its own storage; a Safari tab does not, and is subject to the seven-day rule. | The Home Screen app keeps its own saved data. A Safari tab does not, and Safari can clear a tab after seven days. Use the Home Screen app for records. |
+| `primitives/browserRuntimeSurfaces.ts` | Installed storage survives the seven-day rule | Installed app data stays after seven days. Add the app to the Home Screen to keep it. |
+| `primitives/browserRuntimeSurfaces.ts` | OPFS needs iOS 16.4 or later | Saving files on this device needs iOS 16.4 or later. Update iOS or use a newer device. |
+| `primitives/browserRuntimeSurfaces.ts` | The best iPhone and iPad path: installed, offline, full SQLite. | The Home Screen app is the best choice on iPhone and iPad. Install it to use the app offline. |
+| `primitives/browserRuntimeSurfaces.ts` | Every iOS browser uses Apple’s WebKit, so switching costs no engine support and gains installability. | You can switch browsers without losing support, and you can install the app. Switch to Safari to install it. |
+| `primitives/browserRuntimeSurfaces.ts` | Storage belongs to that browser’s site data and is subject to the seven-day rule. | Your records belong to that browser's site data and can be cleared after seven days. Use Safari and add the app to the Home Screen. |
+| `primitives/browserRuntimeSurfaces.ts` | Same WebKit engine and database support as Safari | It uses the same browser engine and record keeping as Safari. Use Safari to install the app. |
+| `primitives/browserRuntimeSurfaces.ts` | Storage is cleared with that browser’s data and the seven-day rule applies | Clearing that browser's data deletes your records, and the browser clears old data after seven days. Use Safari to install the app. |
+| `primitives/browserRuntimeSurfaces.ts` | A WebView has no install and its storage belongs to the host app. | This built-in view cannot install the app, and its saved data belongs to the other app. Open the app in Chrome instead. |
+| `primitives/browserRuntimeSurfaces.ts` | The host app can clear this storage at any time. | The other app can clear your saved data at any time. Open the app in Chrome before you add records. |
+| `primitives/browserRuntimeSurfaces.ts` | Runs the app while the host app keeps the page open | The app runs only while the other app keeps this page open. Open the app in Chrome for daily use. |
+| `primitives/browserRuntimeSurfaces.ts` | The embedding app can clear this storage at any time | The app that opened this view can clear your saved data at any time. Open the app in Chrome instead. |
+| `primitives/browserRuntimeSurfaces.ts` | File pickers and OPFS may be disabled by the host app | The other app may block file selection and file saving. Open the app in Chrome instead. |
+| `primitives/browserRuntimeSurfaces.ts` | A preview at best; not a place for records you need to keep. | Use this only to look around. Open the app in Chrome before you add records you need to keep. |
+| `primitives/browserRuntimeSurfaces.ts` | The host app can wipe its browser data, taking the stored records with it. | The other app can clear its browser data and delete your saved records. Open the app in Chrome instead. |
+| `primitives/browserRuntimeSurfaces.ts` | Storage is wiped when the host app clears its cache | Your records are deleted when the other app clears its temporary files. Open the app in Chrome instead. |
+| `primitives/browserRuntimeSurfaces.ts` | File downloads and share sheets are often blocked | File downloads and sharing often fail here. Open the app in Chrome to save backup files. |
+| `primitives/browserRuntimeSurfaces.ts` | A preview at best: no install, and the host app can erase the data. | Use this only to look around. You cannot install here, and the other app can erase your data. Open the app in Chrome instead. |
+| `primitives/browserRuntimeSurfaces.ts` | The native Android app (APK) | The Android app you install from a file. Install it from the release page. |
+| `primitives/browserRuntimeSurfaces.ts` | Download the APK from the release page. | Download the Android app file from the release page. Open it when the download finishes. |
+| `primitives/browserRuntimeSurfaces.ts` | Allow installing from this source when Android asks. | Allow this source when Android asks. Then open the installed app. |
+| `primitives/browserRuntimeSurfaces.ts` | Open the app; it uses native storage and printing, with no browser storage limits. | Open the app. It keeps records on the device and prints, with no browser storage limits. Use it for regular work. |
+| `primitives/browserRuntimeSurfaces.ts` | The app mirrors encrypted backups to its own storage, outside any browser. | The app keeps locked backup copies in its own space, outside the browser. Use it to keep copies safe from browser clearing. |
+| `primitives/browserRuntimeSurfaces.ts` | Native app storage is not subject to browser eviction or seven-day rules. | The installed Android app is not affected by browser clearing or seven-day limits. Use the installed app for records. |
+| `primitives/browserRuntimeSurfaces.ts` | Native app storage instead of browser storage | The app keeps records itself instead of using browser storage. Use the installed Android app. |
+| `primitives/browserRuntimeSurfaces.ts` | Native printing and backup vault | Printing and a built-in backup folder inside the app. Use the installed app for both. |
+| `primitives/browserRuntimeSurfaces.ts` | Installing from outside the store requires allowing unknown sources | Android must allow installs from outside the store. Allow this source when Android asks. |
+| `primitives/browserRuntimeSurfaces.ts` | The most durable Android option: the same React app inside a thin native shell. | The most reliable Android option: the same app inside a small Android wrapper. Install the Android app. |
+| `primitives/browserRuntimeSurfaces.ts` | Use the native backup vault | Use the app's built-in backup copies. Save a backup file there regularly. |
+| `primitives/browserRuntimeSurfaces.ts` | Native backups are stored outside browser storage and survive a browser data wipe. | Backups made in the Android app stay outside the browser and survive browser data clearing. Use the Android app for backups. |
+| `primitives/browserRuntimeSurfaces.ts` | Persistence is routed through the native shell, not web storage. | The Android app saves records itself instead of using browser storage. Use the installed app. |
+| `primitives/browserRuntimeSurfaces.ts` | Native storage, printing and hardware back button | The app saves records, prints and supports the phone's Back button. Use the installed Android app. |
+| `primitives/browserRuntimeSurfaces.ts` | The packaged app; no browser storage rules apply. | The installed Android app does not follow browser storage rules. Use it for regular work. |
+| `primitives/browserRuntimeSurfaces.ts` | Keep a Timestamped Backup (.JSON) | Keep a dated backup file off this device. Save a new backup file after important changes. |
+| `primitives/browserRuntimeSurfaces.ts` | If a feature misbehaves, the JSON backup restores the whole dataset. | If something goes wrong, a full backup file restores all your records. Save one regularly. |
+| `primitives/browserRuntimeSurfaces.ts` | Storage behaviour could not be confirmed for this browser. | The app could not check how this browser keeps data. Open the app in Chrome, Edge, Safari or Firefox. |
+| `primitives/browserRuntimeSurfaces.ts` | The browser and platform could not be read from its user agent | The app could not tell which browser or device this is. Open the app in a mainstream browser and check again. |
+| `primitives/browserRuntimeSurfaces.ts` | Some features may be unavailable without warning | Some features may not work and may give no warning. Open the app in a mainstream browser. |
+| `primitives/browserRuntimeSurfaces.ts` | Every browser on iPhone runs Apple’s WebKit engine, so the engine and its storage rules are the same everywhere; only Safari can add the app to the Home Screen. | Every browser on iPhone uses Apple's engine, so the same data rules apply everywhere. Only Safari can add the app to the Home Screen. |
+| `primitives/browserRuntimeSurfaces.ts` | Every browser on iPad runs Apple’s WebKit engine, so the engine and its storage rules are the same everywhere; only Safari can add the app to the Home Screen. | Every browser on iPad uses Apple's engine, so the same data rules apply everywhere. Only Safari can add the app to the Home Screen. |
+| `primitives/browserRuntimeSurfaces.ts` | On a Mac, Chrome and Edge install an app, and Safari 17 or later adds it to the Dock; only the Chromium browsers offer a direct folder picker. | On a Mac, Chrome and Edge install an app, and Safari 17 or later adds it to the Dock. Only Chrome and Edge can pick a backup folder. |
+| `primitives/browserRuntimeSurfaces.ts` | On Linux, the Chromium browsers install a standalone app; Firefox runs it in a tab with no install flow. | On Linux, Chrome and Edge install an app in its own window. Firefox runs it in a tab with no install option. Use Chrome or Edge to install it. |
+| `primitives/browserRuntimeSurfaces.ts` | On ChromeOS, the installed Chrome app is the strongest path and gets a standalone frame. | On ChromeOS, the installed Chrome app is the best choice and opens in its own window. Install it from Chrome. |
+| `primitives/browserRuntimeSurfaces.ts` | IndexedDB JSON storage (WebAssembly SQLite unavailable) | Saved records stay in the browser, and the faster saving mode is unavailable. Use Chrome or Edge for full speed. |
+| `primitives/browserRuntimeSurfaces.ts` | SQLite database in WebAssembly | Fast local saving is on. Keep the app installed and allow the browser to keep site data. |
+| `primitives/browserRuntimeSurfaces.ts` | Rolling Backup Copies inside IndexedDB | Automatic backup copies stay in the browser. Save backup files off this device too. |
+| `primitives/browserRuntimeSurfaces.ts` | OPFS on-device Backup Copies | Automatic backup copies stay in the app's file saving on this device. Save backup files off this device too. |
+| `primitives/deviceCapabilityTiers.ts` | 1 GB of memory (RAM) or less · older or very small phones and tablets (for example, Fire 7, or an older Android or iPad with 1 GB). | This covers devices with 1 GB of memory or less, such as Fire 7 or an older Android or iPad. Keep under about 1,000 records and save backup files often. |
+| `primitives/deviceCapabilityTiers.ts` | The browser gives the app about 50–100 MB of working memory. | The browser has about 50–100 MB of memory for the app. Keep records under about 1,000. |
+| `primitives/deviceCapabilityTiers.ts` | This device is below the minimum memory the app expects. | This device has less memory than the app needs. Keep records under about 1,000 and save backup files often. |
+| `primitives/deviceCapabilityTiers.ts` | Connect a Backup Sync Folder or export a backup file before large imports. | Connect a Backup Sync Folder or save a backup file before you import many records. |
+| `primitives/deviceCapabilityTiers.ts` | 2–3 GB of memory (RAM) · lower-cost or older phones and tablets (for example, Galaxy S7/J-series, iPhone 6, Fire HD 8/10, Galaxy Tab A7 Lite, iPad 6th Gen). | This covers devices with 2–3 GB of memory, such as Galaxy S7, iPhone 6 or iPad 6th Gen. Keep records under about 3,000. |
+| `primitives/deviceCapabilityTiers.ts` | The browser gives the app about 150–250 MB of working memory. | The browser has about 150–250 MB of memory for the app. Keep records under about 3,000. |
+| `primitives/deviceCapabilityTiers.ts` | This phone has less working memory. | This phone has less memory for the app. Keep records under about 3,000 and choose Compact photos. |
+| `primitives/deviceCapabilityTiers.ts` | Keep local records under about 3,000, choose Compact photos, and keep a Backup Sync Folder or a backup file saved away from this phone up to date. | Keep records on this phone under about 3,000 and choose Compact photos. Keep a Backup Sync Folder or a backup file off this phone up to date. |
+| `primitives/deviceCapabilityTiers.ts` | 4 GB of memory (RAM) · everyday phones and mid-range tablets (for example, Galaxy A10–A20, iPhone 7/8/SE 2, Galaxy Tab A8/A9, iPad 9th Gen). | This covers devices with 4 GB of memory, such as Galaxy A10–A20 or iPhone 7/8/SE 2. Keep records under about 10,000. |
+| `primitives/deviceCapabilityTiers.ts` | Tier 4 · Newer phone or tablet | Newer phone or tablet. Keep records under about 25,000. |
+| `primitives/deviceCapabilityTiers.ts` | 6–8 GB or more memory (RAM) · newer phones and high-end tablets (for example, Galaxy S20+/A15+, iPhone 11+, Galaxy Tab S8/S9, iPad Air/Pro M-series). | This covers newer phones and high-end tablets with 6–8 GB or more memory, such as iPhone 11+ or Galaxy Tab S8. Keep records under about 25,000. |
 
-Count: 50 of 372 entries on this page are rewritten. 322 still need plain words.
+Count: 110 of 372 entries on this page are rewritten. 262 still need plain words.
 
 #### Save (68 of 372)
 
