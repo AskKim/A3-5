@@ -6,6 +6,7 @@
  * PART 2 — FOR AI / DEVELOPERS: Shared markup for the Settings accordion sections; each section passes its own panel body as children.
  */
 
+import { CLASSES } from './settingsClasses';
 import { ChevronDown, ChevronUp, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { SettingsSectionId } from './settingsSyncTypes';
@@ -39,38 +40,38 @@ export function SettingsSectionFrame({
     <section
       id={`${baseId}-section-${id}`}
       aria-labelledby={`${baseId}-heading-${id}`}
-      className="scroll-mt-4 bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-3xl p-5 sm:p-6 space-y-5 shadow-xs"
+      className={`scroll-mt-4 ${CLASSES.t} ${CLASSES.D}`}
     >
       <button
         type="button"
         aria-expanded={open}
         aria-controls={`${baseId}-panel-${id}`}
         onClick={onToggle}
-        className="w-full text-left flex items-start justify-between gap-3 group"
+        className={CLASSES.O}
       >
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
+          <div className={`flex ${CLASSES.C}`}>
             <h2
               id={`${baseId}-heading-${id}`}
-              className="font-display text-lg font-bold text-[var(--workspace-ink)] flex items-center gap-2"
+              className={CLASSES.y}
             >
-              <Icon className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+              <Icon className={`w-4 h-4 ${CLASSES.q}`} aria-hidden="true" />
               <span>{title}</span>
             </h2>
             {meta !== undefined && (
               <span
-                className={`font-mono text-[11px] text-[var(--workspace-muted)]${metaClass ? ` ${metaClass}` : ''}`}
+                className={`font-mono ${CLASSES.b}${metaClass ? ` ${metaClass}` : ''}`}
               >
                 {meta}
               </span>
             )}
           </div>
           {note !== undefined && (
-            <p className="text-[11px] text-[var(--workspace-muted)] mt-0.5">{note}</p>
+            <p className={`${CLASSES.b} mt-0.5`}>{note}</p>
           )}
-          <p className="text-xs text-[var(--workspace-muted)] mt-0.5">{description}</p>
+          <p className={`${CLASSES.E} mt-0.5`}>{description}</p>
         </div>
-        <span className="inline-flex items-center shrink-0 text-[var(--workspace-muted)] group-hover:text-[var(--workspace-ink)] pt-1">
+        <span className={`inline-flex ${CLASSES.u}`}>
           {open ? (
             <ChevronUp className="w-4 h-4" aria-hidden="true" />
           ) : (
@@ -82,7 +83,7 @@ export function SettingsSectionFrame({
       {open && (
         <div
           id={`${baseId}-panel-${id}`}
-          className="space-y-5 pt-4 border-t border-[var(--workspace-border)]"
+          className={`space-y-5 pt-4 ${CLASSES.f}`}
         >
           {children}
         </div>

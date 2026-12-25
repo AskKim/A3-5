@@ -6,6 +6,7 @@
  * PART 2 — FOR AI / DEVELOPERS: IMP-597; the bindings slice this panel reads is its props type.
  */
 
+import { CLASSES } from './settingsClasses';
 import {
   ArrowLeftRight,
   ChevronDown,
@@ -84,22 +85,22 @@ export function BackupInstallShortcutsSection(props: BackupInstallShortcutsSecti
             <section
               id={`${baseId}-section-backup_install_shortcuts`}
               aria-labelledby={`${baseId}-heading-backup_install_shortcuts`}
-              className="scroll-mt-4 bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-3xl p-5 sm:p-6 space-y-5 shadow-xs"
+              className={`scroll-mt-4 ${CLASSES.t} ${CLASSES.D}`}
             >
               <button
                 type="button"
                 aria-expanded={subunitOpen.backup_install_shortcuts}
                 aria-controls={`${baseId}-panel-backup_install_shortcuts`}
                 onClick={() => toggleSubunit('backup_install_shortcuts')}
-                className="w-full text-left flex items-start justify-between gap-3 group"
+                className={CLASSES.O}
               >
                 <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className={`flex ${CLASSES.C}`}>
                     <h2
                       id={`${baseId}-heading-backup_install_shortcuts`}
-                      className="font-display text-lg font-bold text-[var(--workspace-ink)] flex items-center gap-2"
+                      className={CLASSES.y}
                     >
-                      <FolderSync className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+                      <FolderSync className={`w-4 h-4 ${CLASSES.q}`} aria-hidden="true" />
                       <span>{sectionLabels.heading}</span>
                     </h2>
                     <span className="font-mono text-[11px] tabular-nums text-[var(--workspace-muted)]">
@@ -107,11 +108,11 @@ export function BackupInstallShortcutsSection(props: BackupInstallShortcutsSecti
                       {hasInstall ? ' · Install available' : ''} · {visibleShortcutEntries.length} shortcuts
                     </span>
                   </div>
-                  <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
+                  <p className={`${CLASSES.E} mt-0.5`}>
                     {sectionLabels.subtitle}
                   </p>
                 </div>
-                <span className="inline-flex items-center shrink-0 text-[var(--workspace-muted)] group-hover:text-[var(--workspace-ink)] pt-1">
+                <span className={`inline-flex ${CLASSES.u}`}>
                   {subunitOpen.backup_install_shortcuts ? (
                     <ChevronUp className="w-4 h-4" aria-hidden="true" />
                   ) : (
@@ -123,16 +124,16 @@ export function BackupInstallShortcutsSection(props: BackupInstallShortcutsSecti
               {subunitOpen.backup_install_shortcuts && (
                 <div
                   id={`${baseId}-panel-backup_install_shortcuts`}
-                  className="space-y-5 pt-4 border-t border-[var(--workspace-border)]"
+                  className={`space-y-5 pt-4 ${CLASSES.f}`}
                 >
                   {/* Subsection A: Backup / Sync / Health library, named only for present modules */}
                   {sectionLabels.libraryHeading && (
                   <div className="space-y-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--workspace-muted)]">
+                    <div className={`flex flex-wrap ${CLASSES.m} gap-2`}>
+                      <h3 className={`text-xs ${CLASSES.l}`}>
                         {sectionLabels.libraryHeading}
                       </h3>
-                      <span className="font-mono text-[11px] text-[var(--workspace-muted)]">
+                      <span className={`font-mono ${CLASSES.b}`}>
                         {totalVaultCount} local Backup {totalVaultCount === 1 ? 'Copy' : 'Copies'}
                       </span>
                     </div>
@@ -140,8 +141,8 @@ export function BackupInstallShortcutsSection(props: BackupInstallShortcutsSecti
                     {/* Multi-Device Sync Preview Notice */}
                     {(peerSyncModuleEnabled || cloudFoldersEnabled) && (
                     <div className="p-3.5 rounded-2xl border border-[var(--workspace-terracotta)]/40 bg-[var(--workspace-terracotta-tint)]/40 space-y-1.5 text-xs">
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="font-semibold text-[var(--workspace-ink)] flex items-center gap-1.5">
+                      <div className={`flex ${CLASSES.m} gap-2`}>
+                        <div className={`${CLASSES.c} flex ${CLASSES.v}`}>
                           <FolderSync className="w-3.5 h-3.5 text-[var(--workspace-terracotta)]" aria-hidden="true" />
                           <span>Peer Sync &amp; Cloud Folders (Preview)</span>
                         </div>
@@ -149,7 +150,7 @@ export function BackupInstallShortcutsSection(props: BackupInstallShortcutsSecti
                           Experimental
                         </span>
                       </div>
-                      <p className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
+                      <p className={`text-[11px] ${CLASSES.r}`}>
                         Direct peer delta syncing and cloud folder previews are experimental. For reliable cross-device transfers today, export a full <strong>.ZIP</strong> or <strong>.JSON</strong> backup in the Hub.
                       </p>
                     </div>
@@ -160,7 +161,7 @@ export function BackupInstallShortcutsSection(props: BackupInstallShortcutsSecti
                         <button
                           type="button"
                           onClick={() => onOpenImportExportHub('backup')}
-                          className="min-h-[44px] px-3.5 py-1.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 hover:opacity-95"
+                          className={`min-h-[44px] px-3.5 py-1.5 ${CLASSES.s} ${CLASSES.h} ${CLASSES.g} gap-1.5 hover:opacity-95`}
                         >
                           <ArrowLeftRight className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>Open Import/Export</span>
@@ -170,9 +171,9 @@ export function BackupInstallShortcutsSection(props: BackupInstallShortcutsSecti
                         <button
                           type="button"
                           onClick={() => onOpenHealthReference('all')}
-                          className="min-h-[44px] px-3.5 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5"
+                          className={`${CLASSES.L} ${CLASSES.a} ${CLASSES.M} text-xs ${CLASSES.c} ${CLASSES.g} gap-1.5`}
                         >
-                          <HeartPulse className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
+                          <HeartPulse className={CLASSES.p} aria-hidden="true" />
                           <span>Health Wikis &amp; Vet PDFs</span>
                         </button>
                       )}
@@ -182,15 +183,15 @@ export function BackupInstallShortcutsSection(props: BackupInstallShortcutsSecti
 
                   {/* Subsection B: Smart Home Screen Install Card */}
                   {hasInstall && (
-                    <div className="pt-4 border-t border-[var(--workspace-border)] space-y-3 text-xs">
-                      <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--workspace-muted)]">
+                    <div className={`pt-4 border-t ${CLASSES.S} text-xs`}>
+                      <h3 className={`text-xs ${CLASSES.l}`}>
                         Install app
                       </h3>
 
-                      <div className="p-4 rounded-2xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-3">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <div className="flex items-center gap-2 font-semibold text-[var(--workspace-ink)]">
-                            <Smartphone className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+                      <div className={`p-4 ${CLASSES.j} border ${CLASSES.S}`}>
+                        <div className={`flex flex-wrap ${CLASSES.m} gap-2`}>
+                          <div className={`flex items-center gap-2 ${CLASSES.c}`}>
+                            <Smartphone className={`w-4 h-4 ${CLASSES.q}`} aria-hidden="true" />
                             <span>Install app to Home Screen</span>
                           </div>
                           {smartInstallEnv.kind === 'chromium' && canPromptInstall && (
@@ -200,7 +201,7 @@ export function BackupInstallShortcutsSection(props: BackupInstallShortcutsSecti
                                 setTapLine(ANDROID_INSTALL_PROMPT_LINE);
                                 void promptInstall();
                               }}
-                              className="min-h-[44px] px-3.5 py-1.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold whitespace-nowrap hover:opacity-95 shadow-2xs"
+                              className={`min-h-[44px] px-3.5 py-1.5 ${CLASSES.s} ${CLASSES.w} whitespace-nowrap hover:opacity-95 shadow-2xs`}
                             >
                               Install app
                             </button>
@@ -208,7 +209,7 @@ export function BackupInstallShortcutsSection(props: BackupInstallShortcutsSecti
                         </div>
 
                         {smartInstallEnv.kind === 'chromium' && (
-                          <p className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
+                          <p className={`text-[11px] ${CLASSES.r}`}>
                             {canPromptInstall
                               ? ANDROID_INSTALL_PROMPT_LINE
                               : ANDROID_INSTALL_MENU_LINE}
@@ -216,8 +217,8 @@ export function BackupInstallShortcutsSection(props: BackupInstallShortcutsSecti
                         )}
 
                         {smartInstallEnv.kind === 'safari' && (
-                          <div className="p-3 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] space-y-1.5 text-[11px] text-[var(--workspace-muted)]">
-                            <div className="font-semibold text-[var(--workspace-ink)]">
+                          <div className={`p-3 rounded-xl bg-[var(--workspace-surface)] ${CLASSES.a} space-y-1.5 ${CLASSES.b}`}>
+                            <div className={CLASSES.c}>
                               {smartInstallEnv.isIos ? 'Safari on iPhone / iPad:' : 'Safari on macOS:'}
                             </div>
                             {smartInstallEnv.isIos ? (
@@ -236,8 +237,8 @@ export function BackupInstallShortcutsSection(props: BackupInstallShortcutsSecti
                         )}
 
                         {smartInstallEnv.kind === 'unsupported' && (
-                          <div className="p-3 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] space-y-1 text-[11px] text-[var(--workspace-muted)]">
-                            <div className="font-semibold text-[var(--workspace-ink)]">{smartInstallEnv.reason}</div>
+                          <div className={`p-3 rounded-xl bg-[var(--workspace-surface)] ${CLASSES.a} space-y-1 ${CLASSES.b}`}>
+                            <div className={CLASSES.c}>{smartInstallEnv.reason}</div>
                             <p>{smartInstallEnv.suggestion}</p>
                           </div>
                         )}
@@ -247,16 +248,16 @@ export function BackupInstallShortcutsSection(props: BackupInstallShortcutsSecti
                         )}
 
                         {smartInstallEnv.isAndroid && (
-                          <div className="pt-2 border-t border-[var(--workspace-border)] flex flex-wrap items-center justify-between gap-2">
-                            <span className="text-[11px] text-[var(--workspace-muted)]">
+                          <div className={`pt-2 ${CLASSES.f} flex flex-wrap ${CLASSES.m} gap-2`}>
+                            <span className={CLASSES.b}>
                               Prefer native Android? No APK ships with this build — install the web
                               app above, or build one from the workflow.
                             </span>
-                            <div className="flex flex-wrap items-center gap-2">
+                            <div className={`flex ${CLASSES.C}`}>
                               <button
                                 type="button"
                                 disabled
-                                className="min-h-[44px] px-3 py-1 rounded-xl border border-[var(--workspace-border)] text-[11px] font-semibold inline-flex items-center gap-1.5 opacity-60 cursor-not-allowed"
+                                className={`min-h-[44px] px-3 py-1 rounded-xl border ${CLASSES.o} font-semibold ${CLASSES.g} gap-1.5 opacity-60 cursor-not-allowed`}
                               >
                                 <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
                                 <span>Android APK — not ready</span>
@@ -283,13 +284,13 @@ export function BackupInstallShortcutsSection(props: BackupInstallShortcutsSecti
                   {desktopTauriShell && <DesktopSandboxSection />}
 
                   {/* Subsection C: Keyboard Navigation Shortcuts */}
-                  <div className="pt-4 border-t border-[var(--workspace-border)] space-y-2.5 text-xs">
-                    <div className="flex items-center justify-between gap-2">
-                      <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--workspace-muted)] flex items-center gap-1.5">
-                        <HelpCircle className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
+                  <div className={`pt-4 border-t ${CLASSES.J} text-xs`}>
+                    <div className={`flex ${CLASSES.m} gap-2`}>
+                      <h3 className={`text-xs ${CLASSES.l} flex ${CLASSES.v}`}>
+                        <HelpCircle className={CLASSES.p} aria-hidden="true" />
                         <span>Keyboard Navigation Shortcuts</span>
                       </h3>
-                      <span className="text-[11px] text-[var(--workspace-muted)]">
+                      <span className={CLASSES.b}>
                         Active when not editing fields
                       </span>
                     </div>
@@ -297,12 +298,12 @@ export function BackupInstallShortcutsSection(props: BackupInstallShortcutsSecti
                       {visibleShortcutEntries.map((item) => (
                         <div
                           key={item.key}
-                          className="flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
+                          className={`flex ${CLASSES.m} gap-1.5 px-2.5 py-1.5 ${CLASSES.n} ${CLASSES.a}`}
                         >
                           <span className="text-[11px] text-[var(--workspace-ink)] font-medium truncate">
                             {item.label}
                           </span>
-                          <kbd className="px-1.5 py-0.5 rounded bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono text-[10px] font-semibold shrink-0">
+                          <kbd className={`px-1.5 py-0.5 rounded bg-[var(--workspace-surface)] ${CLASSES.a} font-mono text-[10px] font-semibold shrink-0`}>
                             {item.key}
                           </kbd>
                         </div>
