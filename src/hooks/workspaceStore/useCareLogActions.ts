@@ -29,6 +29,7 @@ import {
 import {
   createOutboxOperation,
   diffEntityFieldsToOperations,
+  STALE_RECORD_SAVE_NOTICE,
   type SyncOperation,
 } from '../../domain/syncOutbox';
 import { getAdjustedNowIsoUtc } from '../../storage/storageProtection';
@@ -170,13 +171,18 @@ export async function addCareLogAction(
 
 export async function updateCareLogAction(
   deps: CareLogActionDeps,
-  draft: Omit<CareLog, 'createdAt' | 'updatedAt'>
+  draft: Omit<CareLog, 'createdAt' | 'updatedAt'>,
+  baseRev?: number
 ): Promise<boolean> {
   return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current ?? deps.snapshot;
     const adapter = deps.adapterRef.current;
     if (!currentSnapshot || !adapter) return false;
     const prev = currentSnapshot.careLogs.find((l) => l.id === draft.id);
+    if (baseRev != null && prev?._rev !== baseRev) {
+      deps.notify(STALE_RECORD_SAVE_NOTICE);
+      return false;
+    }
     if (!prev) return false;
     const animal = currentSnapshot.animals.find((a) => a.id === draft.animalId);
     if (animal && recordDateRefusalMessage(draft.dateIso, animal.birthDateIso)) {
@@ -390,7 +396,10 @@ export async function deleteCareLogAction(deps: CareLogActionDeps, id: string): 
 
 interface CareLogActions {
   addCareLog: (draft: Omit<CareLog, 'id' | 'createdAt' | 'updatedAt'>) => Promise<boolean>;
-  updateCareLog: (draft: Omit<CareLog, 'createdAt' | 'updatedAt'>) => Promise<boolean>;
+  updateCareLog: (
+    draft: Omit<CareLog, 'createdAt' | 'updatedAt'>,
+    baseRev?: number
+  ) => Promise<boolean>;
   commitBenchEntry: (
     draft: BenchBatchEntryDraft,
     options?: { suppressStatusMessage?: boolean }
@@ -440,7 +449,8 @@ export function useCareLogActions(deps: CareLogActionDeps): CareLogActions {
   );
 
   const updateCareLog = useCallback(
-    (draft: Omit<CareLog, 'createdAt' | 'updatedAt'>) => updateCareLogAction(ports, draft),
+    (draft: Omit<CareLog, 'createdAt' | 'updatedAt'>, baseRev?: number) =>
+      updateCareLogAction(ports, draft, baseRev),
     [ports]
   );
 
