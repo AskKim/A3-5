@@ -16,6 +16,7 @@
 
 import { utf8StringToBytes } from '@engine/binaryEncoding';
 import { escapeIcsText, foldIcsContentLines, formatIcsAlarmTrigger } from '@engine/codecs/textFormats';
+import { formatUtcStamp } from '@engine/codecs/icsStamp';
 import { sha256HexPure } from '@engine/primitives/crypto';
 import {
   escapeRegExp,
@@ -41,17 +42,6 @@ import {
   YMD_DATE,
 } from './models';
 
-/** Formats an RFC 5545 UTC timestamp from an ISO instant; a zone-less value stays literal. */
-function formatUtcStamp(isoUtc?: string): string {
-  const source = isoUtc || new Date().toISOString();
-  // A value carrying an offset (`…+02:00`) or a zone is a real instant: convert it to UTC before
-  // stripping separators, otherwise the stamp claims UTC while keeping the caller's local hour.
-  const parsed = new Date(source);
-  const stamped =
-    /(?:[+-]\d{2}:\d{2}|Z)$/.test(source) && !isNaN(+parsed) ? parsed.toISOString() : source;
-  const clean = stamped.replace(/[-:]/g, '').replace(/\.\d+/, '');
-  return clean.endsWith('Z') ? clean : `${clean}Z`;
-}
 
 export const CALENDAR_ALARM_LEAD_OPTIONS: Array<{ minutes: number; label: string }> = [
   { minutes: 0, label: 'At scheduled task time' },
