@@ -28,23 +28,10 @@ import {
   bytesToBase64Pure,
   dataUrlToBinary,
 } from '@engine/binaryEncoding';
+import { sliceUtf16Safe } from '@engine/storage/opfsStream';
 
 export { base64ToBytesPure, binaryToDataUrl, bytesToBase64Pure, dataUrlToBinary };
 
-function sliceUtf16Safe(
-  text: string,
-  start: number,
-  maxChars: number
-): { slice: string; nextOffset: number } {
-  let end = Math.min(text.length, start + maxChars);
-  if (end < text.length && end > start) {
-    const lastCode = text.charCodeAt(end - 1);
-    if (lastCode >= 0xd800 && lastCode <= 0xdbff) {
-      end = Math.min(text.length, end + 1);
-    }
-  }
-  return { slice: text.slice(start, end), nextOffset: end };
-}
 import {
   isSvgImageInput,
   isZipMagicBytes,
