@@ -131,12 +131,12 @@ claim to be current.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 343 | 114,593 |
+| `src/components/` | 343 | 114,587 |
 | `src/domain/` | 188 | 80,179 |
 | `src/storage/` | 48 | 23,763 |
 | `src/hooks/` | 75 | 19,673 |
 | `src/app/` | 61 | 8,684 |
-| `src/utils/` | 12 | 2,463 |
+| `src/utils/` | 12 | 2,469 |
 | `src/index.css/` | 1 | 1,970 |
 | `src/App.tsx/` | 1 | 1,638 |
 | `src/native/` | 1 | 1,399 |

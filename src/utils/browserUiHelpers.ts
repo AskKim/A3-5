@@ -9,3 +9,9 @@
 /** One paint before a heavy write, so a phone shows the busy note instead of a frozen screen. */
 export const afterPaint = () =>
   new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+
+/** Ask the browser to confirm before leaving while there are unsaved typed fields. */
+export const onBeforeUnload = (event: BeforeUnloadEvent) => {
+  event.preventDefault();
+  event.returnValue = '';
+};
