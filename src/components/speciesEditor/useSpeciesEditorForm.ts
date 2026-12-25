@@ -10,7 +10,8 @@
  * Portable UI Note: Maps cleanly to React Native `Modal` + `ScrollView` + `TextInput` + `Pressable`.
  */
 
-import React, { useId, useMemo, useRef, useState } from 'react';
+import { useId, useMemo, useRef, useState } from 'react';
+import type { FormEvent } from 'react';
 import {
   Animal,
   BreedMilestoneOffsetOverride,
@@ -18,7 +19,6 @@ import {
   EarNumberUniquenessLevel,
   generateUuid,
   isSameSpecies,
-  MilestoneRelativeTo,
   normalizeBreedScheduleOverrides,
   normalizeCrossbreedSettings,
   normalizeEarNumberUniqueness,
@@ -27,8 +27,6 @@ import {
   PREDEFINED_SPECIES_PRESETS,
   SpeciesMilestoneTemplate,
   SpeciesProfile,
-  TaskCategory,
-  TaskPriority,
   WeightUnit,
 } from '../../domain/models';
 import { SLUG_NON_ALNUM_PATTERN } from '../../domain/inputSanitization';
@@ -93,7 +91,6 @@ export function useSpeciesEditorForm({
   const [preferredUnit, setPreferredUnit] = useState<WeightUnit | ''>(
     initialProfile?.preferredUnit || ''
   );
-  const [confirmRemoveSpecies, setConfirmRemoveSpecies] = useState(false);
   const [gestationDays, setGestationDays] = useState(
     String(initialProfile?.gestationDays ?? 114)
   );
@@ -155,13 +152,6 @@ export function useSpeciesEditorForm({
     showCalendarCode && cleanedCalendarCode.length >= 2
       ? calendarCodeOwner?.(cleanedCalendarCode, initialProfile?.name ?? name) ?? null
       : null;
-
-  // Draft milestone rule inputs
-  const [ruleLabel, setRuleLabel] = useState('');
-  const [ruleRelativeTo, setRuleRelativeTo] = useState<MilestoneRelativeTo>('BEFORE_BIRTH');
-  const [ruleDays, setRuleDays] = useState('3');
-  const [ruleCategory, setRuleCategory] = useState<TaskCategory>('Care');
-  const [rulePriority, setRulePriority] = useState<TaskPriority>('High');
 
   // Draft per-breed override inputs
   const [overrideBreed, setOverrideBreed] = useState('');
@@ -230,22 +220,6 @@ export function useSpeciesEditorForm({
     setMilestones(preset.milestones.map((m) => ({ ...m })));
     setBreedOverrides(normalizeBreedScheduleOverrides(preset.breedOverrides));
     clearBreedOverrideDraft();
-  };
-
-  const handleAddMilestone = () => {
-    if (!ruleLabel.trim()) return;
-    if (milestones.length >= 15) return;
-    setMilestones((prev) => [
-      ...prev,
-      {
-        label: ruleLabel.trim(),
-        relativeTo: ruleRelativeTo,
-        daysOffset: Math.max(0, Number(ruleDays) || 0),
-        category: ruleCategory,
-        priority: rulePriority,
-      },
-    ]);
-    setRuleLabel('');
   };
 
   const loadBreedOverrideIntoDraft = (ov: BreedScheduleOverride) => {
@@ -338,7 +312,7 @@ export function useSpeciesEditorForm({
     .map((b) => b.trim())
     .filter(Boolean);
 
-  const submitSpeciesEditor = async (e: React.FormEvent) => {
+  const submitSpeciesEditor = async (e: FormEvent) => {
     e.preventDefault();
     const cleanName = name.trim();
     if (!cleanName) {
@@ -420,7 +394,7 @@ export function useSpeciesEditorForm({
     baseId, submitLock, isEditing,
     creationMode, setCreationMode,
     name, setName, defaultAnimalPrefix, setDefaultAnimalPrefix,
-    preferredUnit, setPreferredUnit, confirmRemoveSpecies, setConfirmRemoveSpecies,
+    preferredUnit, setPreferredUnit,
     gestationDays, setGestationDays, weanDays, setWeanDays,
     rebreedDays, setRebreedDays, maturityDays, setMaturityDays,
     juniorAgeMonths, setJuniorAgeMonths, birthEventLabel, setBirthEventLabel,
@@ -430,15 +404,13 @@ export function useSpeciesEditorForm({
     calendarCode, setCalendarCode, earNumberUniqueness, setEarNumberUniqueness,
     recordStillbornOffspring, setRecordStillbornOffspring, earNumberClashes,
     showCalendarCode, heldCodeOwner, errorMsg, setErrorMsg,
-    ruleLabel, setRuleLabel, ruleRelativeTo, setRuleRelativeTo,
-    ruleDays, setRuleDays, ruleCategory, setRuleCategory,
-    rulePriority, setRulePriority, overrideBreed, setOverrideBreed,
+    overrideBreed, setOverrideBreed,
     overrideGestation, setOverrideGestation, overrideWean, setOverrideWean,
     overrideRebreed, setOverrideRebreed, overrideMaturity, setOverrideMaturity,
     overrideMilestoneOffsets, setOverrideMilestoneOffsets, overrideError, setOverrideError,
     blockedBreedOverrideKey, breedOverrideKey, breedSuggestions,
     clearBreedOverrideDraft, resetToCustomBlank, applyPreset,
-    handleAddMilestone, loadBreedOverrideIntoDraft, handleSaveBreedOverride,
+    loadBreedOverrideIntoDraft, handleSaveBreedOverride,
     submitSpeciesEditor,
   };
 }

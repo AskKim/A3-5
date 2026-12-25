@@ -10,7 +10,7 @@
  * Portable UI Note: Maps cleanly to React Native `Modal` + `ScrollView` + `TextInput` + `Pressable`.
  */
 
-import React from 'react';
+import type { InputHTMLAttributes, ReactNode } from 'react';
 import { Sparkles } from 'lucide-react';
 import {
   isSameSpecies,
@@ -20,9 +20,13 @@ import {
   WeightUnit,
 } from '../../domain/models';
 import {
+  BORDER_CLASS,
+  CANVAS_BG_CLASS,
   FIELD_LABEL_CLASS,
+  HOVER_SUBTLE_CLASS,
   INPUT_BASE_CLASS,
   INPUT_CODE_CLASS,
+  MUTED_TEXT_CLASS,
 } from './speciesEditorClasses';
 import type { SpeciesEditorFormState } from './useSpeciesEditorForm';
 
@@ -32,11 +36,28 @@ interface SpeciesEditorFormFieldsProps {
   initialProfile: SpeciesProfile | null;
 }
 
+type FieldInputProps = {
+  id: string;
+  label: ReactNode;
+  labelClassName?: string;
+} & Omit<InputHTMLAttributes<HTMLInputElement>, 'id'>;
+
+function FieldInput({ id, label, labelClassName = FIELD_LABEL_CLASS, ...input }: FieldInputProps) {
+  return (
+    <div>
+      <label htmlFor={id} className={labelClassName}>
+        {label}
+      </label>
+      <input id={id} {...input} />
+    </div>
+  );
+}
+
 export function SpeciesEditorFormFields({
   form,
   isEditing,
   initialProfile,
-}: SpeciesEditorFormFieldsProps): React.ReactElement {
+}: SpeciesEditorFormFieldsProps) {
   const {
     baseId, creationMode, setCreationMode, resetToCustomBlank, applyPreset,
     name, setName, errorMsg, setErrorMsg, birthEventLabel, setBirthEventLabel,
@@ -52,7 +73,7 @@ export function SpeciesEditorFormFields({
     <>
           {!isEditing && (
             <div className="space-y-3">
-              <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+              <div className={`grid grid-cols-2 gap-1.5 p-1 rounded-xl ${CANVAS_BG_CLASS} border ${BORDER_CLASS}`}>
                 <button
                   type="button"
                   aria-pressed={creationMode === 'custom'}
@@ -60,7 +81,7 @@ export function SpeciesEditorFormFields({
                   className={`min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors inline-flex items-center justify-center gap-1.5 ${
                     creationMode === 'custom'
                       ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
-                      : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
+                      : `${MUTED_TEXT_CLASS} hover:text-[var(--workspace-ink)]`
                   }`}
                 >
                   <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
@@ -73,7 +94,7 @@ export function SpeciesEditorFormFields({
                   className={`min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
                     creationMode === 'preset'
                       ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
-                      : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
+                      : `${MUTED_TEXT_CLASS} hover:text-[var(--workspace-ink)]`
                   }`}
                 >
                   Start From Preset Template
@@ -81,8 +102,8 @@ export function SpeciesEditorFormFields({
               </div>
 
               {creationMode === 'preset' && (
-                <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2">
-                  <div className="text-xs text-[var(--workspace-muted)]">
+                <div className={`p-3 rounded-xl ${CANVAS_BG_CLASS} border ${BORDER_CLASS} space-y-2`}>
+                  <div className={`text-xs ${MUTED_TEXT_CLASS}`}>
                     Tap any preset to pre-fill its gestation dates &amp; tasks, then customize the
                     name or dates below:
                   </div>
@@ -95,7 +116,7 @@ export function SpeciesEditorFormFields({
                         className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap ${
                           name.toLowerCase().startsWith(preset.name.toLowerCase())
                             ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] border-transparent'
-                            : 'border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)]'
+                            : `${BORDER_CLASS} ${HOVER_SUBTLE_CLASS}`
                         }`}
                       >
                         {preset.name} ({preset.gestationDays}d)
@@ -117,56 +138,38 @@ export function SpeciesEditorFormFields({
           )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label
-                htmlFor={`${baseId}-name`}
-                className={FIELD_LABEL_CLASS}
-              >
-                Livestock / Species Name *
-              </label>
-              <input
-                id={`${baseId}-name`}
-                type="text"
-                placeholder="e.g. Horse, Quail, Mini Donkey, Yak, Poultry..."
-                value={name}
-                disabled={isEditing && isSameSpecies(initialProfile?.name, 'Rabbit')}
-                onChange={(e) => {
-                  setName(e.target.value);
-                  if (errorMsg) setErrorMsg('');
-                }}
-                className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm disabled:opacity-60"
-                required
-              />
-            </div>
+            <FieldInput
+              id={`${baseId}-name`}
+              label="Livestock / Species Name *"
+              type="text"
+              placeholder="e.g. Horse, Quail, Mini Donkey, Yak, Poultry..."
+              value={name}
+              disabled={isEditing && isSameSpecies(initialProfile?.name, 'Rabbit')}
+              onChange={(e) => {
+                setName(e.target.value);
+                if (errorMsg) setErrorMsg('');
+              }}
+              className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm disabled:opacity-60"
+              required
+            />
 
-            <div>
-              <label
-                htmlFor={`${baseId}-birth-event`}
-                className={FIELD_LABEL_CLASS}
-              >
-                Birth / Hatch Event Term
-              </label>
-              <input
-                id={`${baseId}-birth-event`}
-                type="text"
-                placeholder="e.g. Foaling, Hatching, Calving, Kindling"
-                value={birthEventLabel}
-                onChange={(e) => setBirthEventLabel(e.target.value)}
-                className={INPUT_BASE_CLASS}
-              />
-            </div>
+            <FieldInput
+              id={`${baseId}-birth-event`}
+              label="Birth / Hatch Event Term"
+              type="text"
+              placeholder="e.g. Foaling, Hatching, Calving, Kindling"
+              value={birthEventLabel}
+              onChange={(e) => setBirthEventLabel(e.target.value)}
+              className={INPUT_BASE_CLASS}
+            />
           </div>
 
           {showCalendarCode && (
-            <div className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-3 space-y-1.5">
-              <label
-                htmlFor={`${baseId}-calendar-code`}
-                className="block text-xs font-medium text-[var(--workspace-muted)]"
-              >
-                Calendar code (2–3 letters or numbers)
-              </label>
-              <input
+            <div className={`rounded-xl border ${BORDER_CLASS} ${CANVAS_BG_CLASS} p-3 space-y-1.5`}>
+              <FieldInput
                 id={`${baseId}-calendar-code`}
+                label="Calendar code (2–3 letters or numbers)"
+                labelClassName={`block text-xs font-medium ${MUTED_TEXT_CLASS}`}
                 type="text"
                 maxLength={3}
                 value={calendarCode}
@@ -174,7 +177,7 @@ export function SpeciesEditorFormFields({
                 placeholder="RAB"
                 className="w-24 min-h-[38px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-sm font-mono uppercase"
               />
-              <p className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
+              <p className={`text-[11px] ${MUTED_TEXT_CLASS} leading-relaxed`}>
                 An entry like <code>RAB - bred Buck x Dam</code> uses this to know the species. It is
                 saved with the species, case never matters, and one code belongs to one species.
               </p>
@@ -187,189 +190,118 @@ export function SpeciesEditorFormFields({
           )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            <div>
-              <label
-                htmlFor={`${baseId}-gestation`}
-                className={FIELD_LABEL_CLASS}
-              >
-                Gestation / Incubation (Days)
-              </label>
-              <input
-                id={`${baseId}-gestation`}
-                type="number"
-                min={1}
-                max={750}
-                value={gestationDays}
-                onChange={(e) => setGestationDays(e.target.value)}
-                className={INPUT_CODE_CLASS}
-              />
-            </div>
-            <div>
-              <label
-                htmlFor={`${baseId}-wean`}
-                className={FIELD_LABEL_CLASS}
-              >
-                Wean / Separate (+Days)
-              </label>
-              <input
-                id={`${baseId}-wean`}
-                type="number"
-                min={1}
-                max={600}
-                value={weanDays}
-                onChange={(e) => setWeanDays(e.target.value)}
-                className={INPUT_CODE_CLASS}
-              />
-            </div>
-            <div>
-              <label
-                htmlFor={`${baseId}-rebreed`}
-                className={FIELD_LABEL_CLASS}
-              >
-                Rebreed Check (+Days)
-              </label>
-              <input
-                id={`${baseId}-rebreed`}
-                type="number"
-                min={0}
-                max={600}
-                value={rebreedDays}
-                onChange={(e) => setRebreedDays(e.target.value)}
-                className={INPUT_CODE_CLASS}
-              />
-            </div>
-            <div>
-              <label
-                htmlFor={`${baseId}-maturity`}
-                className={FIELD_LABEL_CLASS}
-              >
-                Maturity Cutoff (Days, opt.)
-              </label>
-              <input
-                id={`${baseId}-maturity`}
-                type="number"
-                min={14}
-                max={1500}
-                placeholder={`Auto (${Math.max(28, (Number(weanDays) || 42) * 2)}d)`}
-                value={maturityDays}
-                onChange={(e) => setMaturityDays(e.target.value)}
-                className={INPUT_CODE_CLASS}
-              />
-            </div>
+            <FieldInput
+              id={`${baseId}-gestation`}
+              label="Gestation / Incubation (Days)"
+              type="number"
+              min={1}
+              max={750}
+              value={gestationDays}
+              onChange={(e) => setGestationDays(e.target.value)}
+              className={INPUT_CODE_CLASS}
+            />
+            <FieldInput
+              id={`${baseId}-wean`}
+              label="Wean / Separate (+Days)"
+              type="number"
+              min={1}
+              max={600}
+              value={weanDays}
+              onChange={(e) => setWeanDays(e.target.value)}
+              className={INPUT_CODE_CLASS}
+            />
+            <FieldInput
+              id={`${baseId}-rebreed`}
+              label="Rebreed Check (+Days)"
+              type="number"
+              min={0}
+              max={600}
+              value={rebreedDays}
+              onChange={(e) => setRebreedDays(e.target.value)}
+              className={INPUT_CODE_CLASS}
+            />
+            <FieldInput
+              id={`${baseId}-maturity`}
+              label="Maturity Cutoff (Days, opt.)"
+              type="number"
+              min={14}
+              max={1500}
+              placeholder={`Auto (${Math.max(28, (Number(weanDays) || 42) * 2)}d)`}
+              value={maturityDays}
+              onChange={(e) => setMaturityDays(e.target.value)}
+              className={INPUT_CODE_CLASS}
+            />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-            <div>
-              <label
-                htmlFor={`${baseId}-junior-age`}
-                className={FIELD_LABEL_CLASS}
-              >
-                Junior Age (Months, opt.)
-              </label>
-              <input
-                id={`${baseId}-junior-age`}
-                type="number"
-                min={1}
-                max={24}
-                placeholder="Auto (rabbit 6, cavy 4)"
-                value={juniorAgeMonths}
-                onChange={(e) => setJuniorAgeMonths(e.target.value)}
-                className={INPUT_CODE_CLASS}
-              />
-            </div>
-            <div>
-              <label
-                htmlFor={`${baseId}-male`}
-                className={FIELD_LABEL_CLASS}
-              >
-                Male Term
-              </label>
-              <input
-                id={`${baseId}-male`}
-                type="text"
-                placeholder="e.g. Stallion, Cock, Buck, Bull"
-                value={maleLabel}
-                onChange={(e) => setMaleLabel(e.target.value)}
-                className={INPUT_BASE_CLASS}
-              />
-            </div>
-            <div>
-              <label
-                htmlFor={`${baseId}-female`}
-                className={FIELD_LABEL_CLASS}
-              >
-                Female Term
-              </label>
-              <input
-                id={`${baseId}-female`}
-                type="text"
-                placeholder="e.g. Mare, Hen, Doe, Cow"
-                value={femaleLabel}
-                onChange={(e) => setFemaleLabel(e.target.value)}
-                className={INPUT_BASE_CLASS}
-              />
-            </div>
-            <div>
-              <label
-                htmlFor={`${baseId}-offspring`}
-                className={FIELD_LABEL_CLASS}
-              >
-                Offspring Term
-              </label>
-              <input
-                id={`${baseId}-offspring`}
-                type="text"
-                placeholder="e.g. Foal, Chick, Kid, Calf"
-                value={offspringLabel}
-                onChange={(e) => setOffspringLabel(e.target.value)}
-                className={INPUT_BASE_CLASS}
-              />
-            </div>
+            <FieldInput
+              id={`${baseId}-junior-age`}
+              label="Junior Age (Months, opt.)"
+              type="number"
+              min={1}
+              max={24}
+              placeholder="Auto (rabbit 6, cavy 4)"
+              value={juniorAgeMonths}
+              onChange={(e) => setJuniorAgeMonths(e.target.value)}
+              className={INPUT_CODE_CLASS}
+            />
+            <FieldInput
+              id={`${baseId}-male`}
+              label="Male Term"
+              type="text"
+              placeholder="e.g. Stallion, Cock, Buck, Bull"
+              value={maleLabel}
+              onChange={(e) => setMaleLabel(e.target.value)}
+              className={INPUT_BASE_CLASS}
+            />
+            <FieldInput
+              id={`${baseId}-female`}
+              label="Female Term"
+              type="text"
+              placeholder="e.g. Mare, Hen, Doe, Cow"
+              value={femaleLabel}
+              onChange={(e) => setFemaleLabel(e.target.value)}
+              className={INPUT_BASE_CLASS}
+            />
+            <FieldInput
+              id={`${baseId}-offspring`}
+              label="Offspring Term"
+              type="text"
+              placeholder="e.g. Foal, Chick, Kid, Calf"
+              value={offspringLabel}
+              onChange={(e) => setOffspringLabel(e.target.value)}
+              className={INPUT_BASE_CLASS}
+            />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label
-                htmlFor={`${baseId}-breeds`}
-                className={FIELD_LABEL_CLASS}
-              >
-                Common Breeds / Varieties (comma-separated, optional)
-              </label>
-              <input
-                id={`${baseId}-breeds`}
-                type="text"
-                placeholder="e.g. Quarter Horse, Morgan, Arabian"
-                value={breedsCsv}
-                onChange={(e) => setBreedsCsv(e.target.value)}
-                className={INPUT_BASE_CLASS}
-              />
-            </div>
+            <FieldInput
+              id={`${baseId}-breeds`}
+              label="Common Breeds / Varieties (comma-separated, optional)"
+              type="text"
+              placeholder="e.g. Quarter Horse, Morgan, Arabian"
+              value={breedsCsv}
+              onChange={(e) => setBreedsCsv(e.target.value)}
+              className={INPUT_BASE_CLASS}
+            />
 
             <div>
-              <label
-                htmlFor={`${baseId}-prefix`}
-                className={FIELD_LABEL_CLASS}
-              >
-                Optional Default Animal Name Prefix
-              </label>
-              <input
+              <FieldInput
                 id={`${baseId}-prefix`}
+                label="Optional Default Animal Name Prefix"
                 type="text"
                 placeholder="e.g. Copper Creek or Farm Prefix (editable per animal)"
                 value={defaultAnimalPrefix}
                 onChange={(e) => setDefaultAnimalPrefix(e.target.value)}
                 className={INPUT_BASE_CLASS}
               />
-              <p className="text-[11px] text-[var(--workspace-muted)] mt-1">
+              <p className={`text-[11px] ${MUTED_TEXT_CLASS} mt-1`}>
                 Pre-fills new animal names if omitted; breeders can clear or override it anytime.
               </p>
             </div>
 
             <div className="sm:col-span-2">
-              <label
-                htmlFor={`${baseId}-unit`}
-                className={FIELD_LABEL_CLASS}
-              >
+              <label htmlFor={`${baseId}-unit`} className={FIELD_LABEL_CLASS}>
                 Species Weight Unit Override
               </label>
               <select

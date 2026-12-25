@@ -10,41 +10,28 @@
  * Portable UI Note: Maps cleanly to React Native `Modal` + `ScrollView` + `TextInput` + `Pressable`.
  */
 
-import { Download, Loader2, Plus, Sparkles, Trash2, X } from 'lucide-react';
-import React, { useId, useMemo, useRef, useState } from 'react';
+import { X } from 'lucide-react';
 import {
   Animal,
-  BreedMilestoneOffsetOverride,
-  BreedScheduleOverride,
   DEFAULT_EAR_NUMBER_UNIQUENESS,
   EAR_NUMBER_UNIQUENESS_EXAMPLES,
   EAR_NUMBER_UNIQUENESS_LEVELS,
-  EarNumberUniquenessLevel,
-  generateUuid,
-  isSameSpecies,
-  MilestoneRelativeTo,
-  normalizeBreedScheduleOverrides,
-  normalizeCrossbreedSettings,
-  normalizeEarNumberUniqueness,
-  normalizeRecordStillbornOffspring,
-  nowIsoUtc,
-  PREDEFINED_SPECIES_PRESETS,
-  SpeciesMilestoneTemplate,
   SpeciesProfile,
-  TASK_CATEGORIES,
-  TASK_PRIORITIES,
-  TaskCategory,
-  TaskPriority,
-  WEIGHT_UNIT_OPTIONS,
-  WeightUnit,
 } from '../domain/models';
-import { SLUG_NON_ALNUM_PATTERN } from '../domain/inputSanitization';
-import { describeMilestoneOffset } from '../domain/taskMaster';
-import { listEarNumberClashGroups } from '../domain/animalConflicts';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { DialogScrollBody, DialogShell } from './DialogShell';
-import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
-import { LIST_GROUP_CLASS } from './speciesEditor/speciesEditorClasses';
+import {
+  BORDER_CLASS,
+  CHECK_ROW_CLASS,
+  DIVIDER_SECTION_CLASS,
+  HOVER_SUBTLE_CLASS,
+  INK_TEXT_CLASS,
+  LIST_GROUP_CLASS,
+  MUTED_11_CLASS,
+  MUTED_TEXT_CLASS,
+  MUTED_XS_CLASS,
+  SURFACE_BG_CLASS,
+} from './speciesEditor/speciesEditorClasses';
 import { useSpeciesEditorForm } from './speciesEditor/useSpeciesEditorForm';
 import { SpeciesEditorFormFields } from './speciesEditor/SpeciesEditorFormFields';
 import { SpeciesEditorRulesSection } from './speciesEditor/SpeciesEditorRulesSection';
@@ -116,15 +103,15 @@ export function SpeciesEditorModal({
       ariaLabel={isEditing ? `Configure ${initialProfile?.name}` : 'Add Livestock Species'}
       className="fixed inset-0 kb-overlay z-(--z-modal) bg-black/60 backdrop-blur-xs flex items-center justify-center"
     >
-      <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-2xl kb-sheet-90vh flex flex-col overflow-hidden">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--workspace-border)]">
+      <div className={`${SURFACE_BG_CLASS} border ${BORDER_CLASS} rounded-2xl w-full max-w-2xl kb-sheet-90vh flex flex-col overflow-hidden`}>
+        <div className={`flex items-center justify-between px-6 py-4 border-b ${BORDER_CLASS}`}>
           <div>
             <h2 className="font-display text-lg font-semibold">
               {isEditing
                 ? `Edit ${initialProfile?.name} Livestock Schedule`
                 : 'Add Livestock Species'}
             </h2>
-            <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
+            <p className={`${MUTED_XS_CLASS} mt-0.5`}>
               Start from a preset template, or define a custom species: name, prefix, gestation/weaning dates, sex terms, breeds, and Master Task List rules
             </p>
           </div>
@@ -132,7 +119,7 @@ export function SpeciesEditorModal({
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="min-h-[40px] min-w-[40px] rounded-lg hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
+            className={`min-h-[40px] min-w-[40px] rounded-lg ${HOVER_SUBTLE_CLASS} flex items-center justify-center`}
           >
             <X className="w-5 h-5" />
           </button>
@@ -146,9 +133,9 @@ export function SpeciesEditorModal({
               initialProfile={initialProfile}
             />
 
-          <fieldset className="border-t border-[var(--workspace-border)] pt-4 space-y-3">
+          <fieldset className={`${DIVIDER_SECTION_CLASS}`}>
             <legend className="text-sm font-semibold">Ear number uniqueness</legend>
-            <p className="text-xs text-[var(--workspace-muted)]">
+            <p className={`${MUTED_XS_CLASS}`}>
               How strictly an ear number must be unique in this species.
             </p>
             <div className="space-y-1.5">
@@ -158,7 +145,7 @@ export function SpeciesEditorModal({
                   <label
                     key={level}
                     htmlFor={`${baseId}-ear-unique-${level.replace(/\s+/g, '-').toLowerCase()}`}
-                    className="flex items-start gap-2.5 min-h-[44px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] cursor-pointer"
+                    className={`${CHECK_ROW_CLASS}`}
                   >
                     <input
                       id={`${baseId}-ear-unique-${level.replace(/\s+/g, '-').toLowerCase()}`}
@@ -170,15 +157,15 @@ export function SpeciesEditorModal({
                       onChange={() => setEarNumberUniqueness(level)}
                     />
                     <span className="min-w-0">
-                      <span className="block text-xs font-semibold text-[var(--workspace-ink)]">
+                      <span className={`block text-xs font-semibold ${INK_TEXT_CLASS}`}>
                         {level}
                         {isDefault && (
-                          <span className="ml-1 font-normal text-[var(--workspace-muted)]">
+                          <span className={`ml-1 font-normal ${MUTED_TEXT_CLASS}`}>
                             (default)
                           </span>
                         )}
                       </span>
-                      <span className="block text-[11px] text-[var(--workspace-muted)] leading-relaxed">
+                      <span className={`block ${MUTED_11_CLASS} leading-relaxed`}>
                         {EAR_NUMBER_UNIQUENESS_EXAMPLES[level]}
                       </span>
                     </span>
@@ -188,11 +175,11 @@ export function SpeciesEditorModal({
             </div>
             {speciesAnimals && speciesAnimals.length > 0 && (
               <div className="space-y-1.5">
-                <div className="text-xs font-medium text-[var(--workspace-muted)]">
+                <div className={`text-xs font-medium ${MUTED_TEXT_CLASS}`}>
                   Current clashes at this level
                 </div>
                 {earNumberClashes.length === 0 ? (
-                  <p className="text-[11px] text-[var(--workspace-muted)]">
+                  <p className={`${MUTED_11_CLASS}`}>
                     No current clashes at this level.
                   </p>
                 ) : (
@@ -203,7 +190,7 @@ export function SpeciesEditorModal({
                         className="px-3.5 py-2.5 text-xs flex flex-wrap items-baseline gap-x-2 gap-y-0.5"
                       >
                         <span className="font-mono font-semibold">{clash.tattoo}</span>
-                        <span className="text-[var(--workspace-muted)]">
+                        <span className={`${MUTED_TEXT_CLASS}`}>
                           {clash.animalIds
                             .map((id) => {
                               const match = speciesAnimals.find((a) => a.id === id);
@@ -219,9 +206,9 @@ export function SpeciesEditorModal({
             )}
           </fieldset>
 
-          <fieldset className="border-t border-[var(--workspace-border)] pt-4 space-y-3">
+          <fieldset className={`${DIVIDER_SECTION_CLASS}`}>
             <legend className="text-sm font-semibold">Stillborn records</legend>
-            <label className="flex items-start gap-2.5 min-h-[44px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] cursor-pointer">
+            <label className={`${CHECK_ROW_CLASS}`}>
               <input
                 type="checkbox"
                 className="mt-0.5 h-4 w-4 accent-[var(--workspace-sage)]"
@@ -229,10 +216,10 @@ export function SpeciesEditorModal({
                 onChange={(e) => setRecordStillbornOffspring(e.target.checked)}
               />
               <span className="min-w-0">
-                <span className="block text-xs font-semibold text-[var(--workspace-ink)]">
+                <span className={`block text-xs font-semibold ${INK_TEXT_CLASS}`}>
                   Create a record for each stillborn {(offspringLabel.trim() || 'offspring').toLowerCase()}
                 </span>
-                <span className="block text-[11px] text-[var(--workspace-muted)] leading-relaxed">
+                <span className={`block ${MUTED_11_CLASS} leading-relaxed`}>
                   Off by default. When on, each stillborn {(offspringLabel.trim() || 'offspring').toLowerCase()} is
                   saved as an animal marked Deceased with the birth date. When off, stillbirths stay as a
                   count on the {(birthEventLabel.trim() || 'birth').toLowerCase()} event only.

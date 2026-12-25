@@ -10,12 +10,10 @@
  * Portable UI Note: Maps cleanly to React Native `Modal` + `ScrollView` + `TextInput` + `Pressable`.
  */
 
-import React from 'react';
+import { useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import {
-  BreedScheduleOverride,
   MilestoneRelativeTo,
-  SpeciesMilestoneTemplate,
   TASK_CATEGORIES,
   TASK_PRIORITIES,
   TaskCategory,
@@ -23,9 +21,19 @@ import {
 } from '../../domain/models';
 import { describeMilestoneOffset } from '../../domain/taskMaster';
 import {
+  BORDER_CLASS,
+  CANVAS_BORDER_CLASS,
+  DIVIDER_SECTION_CLASS,
   FIELD_LABEL_SM_CLASS,
+  HOVER_SUBTLE_CLASS,
+  INK_TEXT_CLASS,
   LIST_GROUP_CLASS,
+  LIST_ROW_CLASS,
+  MUTED_11_CLASS,
+  MUTED_TEXT_CLASS,
+  MUTED_XS_CLASS,
   SMALL_INPUT_CODE_CLASS,
+  SURFACE_BG_CLASS,
 } from './speciesEditorClasses';
 import type { SpeciesEditorFormState } from './useSpeciesEditorForm';
 
@@ -48,12 +56,9 @@ interface SpeciesEditorRulesSectionProps {
   form: SpeciesEditorFormState;
 }
 
-export function SpeciesEditorRulesSection({ form }: SpeciesEditorRulesSectionProps): React.ReactElement {
+export function SpeciesEditorRulesSection({ form }: SpeciesEditorRulesSectionProps) {
   const {
     baseId, milestones, setMilestones, birthEventLabel,
-    ruleLabel, setRuleLabel, ruleRelativeTo, setRuleRelativeTo,
-    ruleDays, setRuleDays, ruleCategory, setRuleCategory,
-    rulePriority, setRulePriority, handleAddMilestone,
     breedOverrides, setBreedOverrides, gestationDays, weanDays,
     rebreedDays, maturityDays, breedSuggestions,
     overrideBreed, setOverrideBreed, overrideGestation, setOverrideGestation,
@@ -63,14 +68,34 @@ export function SpeciesEditorRulesSection({ form }: SpeciesEditorRulesSectionPro
     clearBreedOverrideDraft, loadBreedOverrideIntoDraft, handleSaveBreedOverride,
     blockedBreedOverrideKey, breedOverrideKey,
   } = form;
+  const [ruleLabel, setRuleLabel] = useState('');
+  const [ruleRelativeTo, setRuleRelativeTo] = useState<MilestoneRelativeTo>('BEFORE_BIRTH');
+  const [ruleDays, setRuleDays] = useState('3');
+  const [ruleCategory, setRuleCategory] = useState<TaskCategory>('Care');
+  const [rulePriority, setRulePriority] = useState<TaskPriority>('High');
+  const handleAddMilestone = () => {
+    if (!ruleLabel.trim()) return;
+    if (milestones.length >= 15) return;
+    setMilestones((prev) => [
+      ...prev,
+      {
+        label: ruleLabel.trim(),
+        relativeTo: ruleRelativeTo,
+        daysOffset: Math.max(0, Number(ruleDays) || 0),
+        category: ruleCategory,
+        priority: rulePriority,
+      },
+    ]);
+    setRuleLabel('');
+  };
   return (
     <>
-          <div className="border-t border-[var(--workspace-border)] pt-4 space-y-3">
+          <div className={`${DIVIDER_SECTION_CLASS}`}>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-sm font-semibold">
                 Custom Master Task List Milestone Dates ({milestones.length})
               </h3>
-              <span className="text-xs text-[var(--workspace-muted)]">
+              <span className={`${MUTED_XS_CLASS}`}>
                 Auto-scheduled whenever a breeding is logged
               </span>
             </div>
@@ -80,11 +105,11 @@ export function SpeciesEditorRulesSection({ form }: SpeciesEditorRulesSectionPro
                 {milestones.map((m, idx) => (
                   <div
                     key={`${m.label}-${idx}`}
-                    className="flex items-center justify-between gap-3 px-3.5 py-2.5 text-sm"
+                    className={`${LIST_ROW_CLASS}`}
                   >
                     <div className="min-w-0">
                       <div className="font-medium">{m.label}</div>
-                      <div className="text-xs text-[var(--workspace-muted)]">
+                      <div className={`${MUTED_XS_CLASS}`}>
                         {describeMilestoneOffset(
                           m.relativeTo,
                           m.daysOffset,
@@ -108,7 +133,7 @@ export function SpeciesEditorRulesSection({ form }: SpeciesEditorRulesSectionPro
                               )
                             )
                           }
-                          className="min-h-[34px] px-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
+                          className={`min-h-[34px] px-1.5 rounded-lg ${CANVAS_BORDER_CLASS} text-xs`}
                         >
                           <option value="AFTER_BRED">After breeding</option>
                           <option value="BEFORE_BIRTH">Before birth</option>
@@ -127,9 +152,9 @@ export function SpeciesEditorRulesSection({ form }: SpeciesEditorRulesSectionPro
                               )
                             );
                           }}
-                          className="w-16 min-h-[34px] px-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
+                          className={`w-16 min-h-[34px] px-1.5 rounded-lg ${CANVAS_BORDER_CLASS} text-xs`}
                         />
-                        <span className="text-[11px] text-[var(--workspace-muted)]">days</span>
+                        <span className={`${MUTED_11_CLASS}`}>days</span>
                       </div>
                     </div>
                     <button
@@ -138,7 +163,7 @@ export function SpeciesEditorRulesSection({ form }: SpeciesEditorRulesSectionPro
                         setMilestones((prev) => prev.filter((_, itemIdx) => itemIdx !== idx))
                       }
                       aria-label={milestoneRemoveLabel(m.label)}
-                      className="min-h-[38px] min-w-[38px] rounded-lg hover:bg-[var(--workspace-subtle)] text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] flex items-center justify-center"
+                      className={`min-h-[38px] min-w-[38px] rounded-lg ${HOVER_SUBTLE_CLASS} ${MUTED_TEXT_CLASS} hover:text-[var(--workspace-danger)] flex items-center justify-center`}
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -154,7 +179,7 @@ export function SpeciesEditorRulesSection({ form }: SpeciesEditorRulesSectionPro
                 placeholder="New milestone (e.g. Candling Eggs / Ultrasound)"
                 value={ruleLabel}
                 onChange={(e) => setRuleLabel(e.target.value)}
-                className="flex-1 min-w-0 basis-[220px] min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
+                className={`flex-1 min-w-0 basis-[220px] min-h-[40px] px-3 py-1.5 rounded-lg ${CANVAS_BORDER_CLASS} text-xs`}
               />
               <input
                 type="number"
@@ -163,13 +188,13 @@ export function SpeciesEditorRulesSection({ form }: SpeciesEditorRulesSectionPro
                 max={700}
                 value={ruleDays}
                 onChange={(e) => setRuleDays(e.target.value)}
-                className="w-20 min-h-[40px] px-2.5 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-mono tabular-nums"
+                className={`w-20 min-h-[40px] px-2.5 py-1.5 rounded-lg ${CANVAS_BORDER_CLASS} text-xs font-mono tabular-nums`}
               />
               <select
                 aria-label="Milestone timing relative to event"
                 value={ruleRelativeTo}
                 onChange={(e) => setRuleRelativeTo(e.target.value as MilestoneRelativeTo)}
-                className="flex-1 min-w-0 basis-[200px] min-h-[40px] px-2.5 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
+                className={`flex-1 min-w-0 basis-[200px] min-h-[40px] px-2.5 py-1.5 rounded-lg ${CANVAS_BORDER_CLASS} text-xs`}
               >
                 <option value="AFTER_BRED">Days After Bred</option>
                 <option value="BEFORE_BIRTH">Days Before {birthEventLabel || 'Birth'}</option>
@@ -179,7 +204,7 @@ export function SpeciesEditorRulesSection({ form }: SpeciesEditorRulesSectionPro
                 aria-label="Rule category"
                 value={ruleCategory}
                 onChange={(e) => setRuleCategory(e.target.value as TaskCategory)}
-                className="flex-1 min-w-0 basis-[120px] min-h-[40px] px-2 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
+                className={`flex-1 min-w-0 basis-[120px] min-h-[40px] px-2 py-1.5 rounded-lg ${CANVAS_BORDER_CLASS} text-xs`}
               >
                 {TASK_CATEGORIES.map((c) => (
                   <option key={c} value={c}>
@@ -191,7 +216,7 @@ export function SpeciesEditorRulesSection({ form }: SpeciesEditorRulesSectionPro
                 value={rulePriority}
                 onChange={(e) => setRulePriority(e.target.value as TaskPriority)}
                 aria-label="Rule priority"
-                className="flex-1 min-w-0 basis-[90px] min-h-[40px] px-2 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
+                className={`flex-1 min-w-0 basis-[90px] min-h-[40px] px-2 py-1.5 rounded-lg ${CANVAS_BORDER_CLASS} text-xs`}
               >
                 {TASK_PRIORITIES.map((p) => (
                   <option key={p} value={p}>
@@ -202,7 +227,7 @@ export function SpeciesEditorRulesSection({ form }: SpeciesEditorRulesSectionPro
               <button
                 type="button"
                 onClick={handleAddMilestone}
-                className="min-h-[40px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5"
+                className={`min-h-[40px] px-3 py-1.5 rounded-lg border ${BORDER_CLASS} text-xs font-medium ${HOVER_SUBTLE_CLASS} inline-flex items-center gap-1.5`}
               >
                 <Plus className="w-3.5 h-3.5" />
                 Add Custom Date Rule
@@ -210,12 +235,12 @@ export function SpeciesEditorRulesSection({ form }: SpeciesEditorRulesSectionPro
             </div>
           </div>
 
-          <div className="border-t border-[var(--workspace-border)] pt-4 space-y-3">
+          <div className={`${DIVIDER_SECTION_CLASS}`}>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-sm font-semibold">
                 Per-Breed Schedule Overrides ({breedOverrides.length})
               </h3>
-              <span className="text-xs text-[var(--workspace-muted)]">
+              <span className={`${MUTED_XS_CLASS}`}>
                 Optional day offsets by breed (e.g. dwarf vs. giant lines) — blank inherits species default
               </span>
             </div>
@@ -234,11 +259,11 @@ export function SpeciesEditorRulesSection({ form }: SpeciesEditorRulesSectionPro
                   return (
                     <div
                       key={ov.breed}
-                      className="flex items-center justify-between gap-3 px-3.5 py-2.5 text-sm"
+                      className={`${LIST_ROW_CLASS}`}
                     >
                       <div className="min-w-0">
                         <div className="font-medium truncate">{ov.breed}</div>
-                        <div className="text-xs text-[var(--workspace-muted)] font-mono tabular-nums">
+                        <div className={`${MUTED_XS_CLASS} font-mono tabular-nums`}>
                           {summaryParts.join(' · ')}
                         </div>
                       </div>
@@ -246,7 +271,7 @@ export function SpeciesEditorRulesSection({ form }: SpeciesEditorRulesSectionPro
                         <button
                           type="button"
                           onClick={() => loadBreedOverrideIntoDraft(ov)}
-                          className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)]"
+                          className={`min-h-[34px] px-2.5 py-1 rounded-lg border ${BORDER_CLASS} text-xs font-medium ${HOVER_SUBTLE_CLASS}`}
                         >
                           Edit
                         </button>
@@ -261,7 +286,7 @@ export function SpeciesEditorRulesSection({ form }: SpeciesEditorRulesSectionPro
                             )
                           }
                           aria-label={`Remove ${ov.breed} override`}
-                          className="min-h-[34px] min-w-[34px] rounded-lg hover:bg-[var(--workspace-subtle)] text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] flex items-center justify-center"
+                          className={`min-h-[34px] min-w-[34px] rounded-lg ${HOVER_SUBTLE_CLASS} ${MUTED_TEXT_CLASS} hover:text-[var(--workspace-danger)] flex items-center justify-center`}
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -272,7 +297,7 @@ export function SpeciesEditorRulesSection({ form }: SpeciesEditorRulesSectionPro
               </div>
             )}
 
-            <div className="p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-3">
+            <div className={`p-3.5 rounded-xl ${CANVAS_BORDER_CLASS} space-y-3`}>
               {overrideError && (
                 <div
                   role="alert"
@@ -300,7 +325,7 @@ export function SpeciesEditorRulesSection({ form }: SpeciesEditorRulesSectionPro
                       setOverrideBreed(e.target.value);
                       if (overrideError) setOverrideError('');
                     }}
-                    className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
+                    className={`w-full min-h-[38px] px-2.5 py-1 rounded-lg ${SURFACE_BG_CLASS} border ${BORDER_CLASS} text-xs`}
                   />
                   {breedSuggestions.length > 0 && (
                     <datalist id={`${baseId}-breed-suggestions`}>
@@ -385,14 +410,14 @@ export function SpeciesEditorRulesSection({ form }: SpeciesEditorRulesSectionPro
                     placeholder={maturityDays ? `${maturityDays}d` : 'Inherit'}
                     value={overrideMaturity}
                     onChange={(e) => setOverrideMaturity(e.target.value)}
-                    className="w-full min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-mono tabular-nums"
+                    className={`w-full min-h-[36px] px-2.5 py-1 rounded-lg ${SURFACE_BG_CLASS} border ${BORDER_CLASS} text-xs font-mono tabular-nums`}
                   />
                 </div>
               </div>
 
               {milestones.length > 0 && (
-                <div className="space-y-1.5 pt-1 border-t border-[var(--workspace-border)]/70">
-                  <div className="text-[11px] font-medium text-[var(--workspace-muted)]">
+                <div className={`space-y-1.5 pt-1 border-t ${BORDER_CLASS}/70`}>
+                  <div className={`text-[11px] font-medium ${MUTED_TEXT_CLASS}`}>
                     Milestone Day Offsets (leave blank to inherit species default)
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -400,7 +425,7 @@ export function SpeciesEditorRulesSection({ form }: SpeciesEditorRulesSectionPro
                       <div key={`${rule.label}-${mIdx}`} className="flex items-center justify-between gap-2">
                         <label
                           htmlFor={`${baseId}-override-ms-${mIdx}`}
-                          className="min-w-0 text-xs text-[var(--workspace-ink)] leading-snug"
+                          className={`min-w-0 text-xs ${INK_TEXT_CLASS} leading-snug`}
                           title={`${rule.label} (${describeMilestoneOffset(rule.relativeTo, rule.daysOffset, birthEventLabel || 'Birth')})`}
                         >
                           {rule.label}
@@ -418,7 +443,7 @@ export function SpeciesEditorRulesSection({ form }: SpeciesEditorRulesSectionPro
                               [rule.label]: e.target.value,
                             }))
                           }
-                          className="w-20 shrink-0 min-h-[34px] px-2 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-mono tabular-nums text-right"
+                          className={`w-20 shrink-0 min-h-[34px] px-2 py-1 rounded-lg ${SURFACE_BG_CLASS} border ${BORDER_CLASS} text-xs font-mono tabular-nums text-right`}
                         />
                       </div>
                     ))}
@@ -432,7 +457,7 @@ export function SpeciesEditorRulesSection({ form }: SpeciesEditorRulesSectionPro
                   disabled={blockedBreedOverrideKey === breedOverrideKey}
                   aria-busy={blockedBreedOverrideKey === breedOverrideKey}
                   onClick={handleSaveBreedOverride}
-                  className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 disabled:opacity-60"
+                  className={`min-h-[36px] px-3 py-1.5 rounded-lg border ${BORDER_CLASS} ${SURFACE_BG_CLASS} text-xs font-medium ${HOVER_SUBTLE_CLASS} inline-flex items-center gap-1.5 disabled:opacity-60`}
                 >
                   <Plus className="w-3.5 h-3.5" />
                   Save Breed Override
@@ -446,7 +471,7 @@ export function SpeciesEditorRulesSection({ form }: SpeciesEditorRulesSectionPro
                   <button
                     type="button"
                     onClick={clearBreedOverrideDraft}
-                    className="min-h-[36px] px-2.5 py-1 text-xs text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]"
+                    className={`min-h-[36px] px-2.5 py-1 ${MUTED_XS_CLASS} hover:${INK_TEXT_CLASS}`}
                   >
                     Clear Draft
                   </button>
