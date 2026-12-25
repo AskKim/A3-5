@@ -16,7 +16,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 | Row | Verdict | Proof or what still stands |
 | --- | --- | --- |
-| `NEW-KEEPER-WALK-12-17-1` | **Proof now present.** | Walked the changed copy at 390 × 844 and 1280 × 900 on the keeper build: Add Animal, Edit Animal, the Herd care journal, the breeding form, the kindling form, and the Import / Export hub. No clipped or cut label was found; no old importer name or `Turn on the Economics module` sentence was found. Screenshots: [390](../../screenshots/new-keeper-copy-walk-390.png) and [1280](../../screenshots/new-keeper-copy-walk-1280.png). Two cosmetic wraps at 390 are recorded below; no copy was shortened. |
+| `NEW-KEEPER-WALK-12-17-1` | **Proof now present.** | Walked the changed copy at 390 × 844 and 1280 × 900 on the keeper build: Add Animal, Edit Animal, the Herd care journal, the breeding form, the kindling form, and the Import / Export hub. No clipped or cut label was found; no old importer name or `Turn on the Economics module` sentence was found. Screenshots: 390 and 1280. Two cosmetic wraps at 390 are recorded below; no copy was shortened. |
 | `MAIN-RED-AFTER-HUB-1` item 4 | **Proof now present.** | One test in `src/domain/__tests__/keeperSettingsSectionNames.test.ts` pins all six restore hints to the exact words `Settings -> Backup, Install & Shortcuts`: `pins all six restore hints to the exact words Settings -> Backup, Install & Shortcuts`. It failed on the old copy (`Backup, Sync, Install & Shortcuts`) and passes on this base. The six places are still `src/app/pedigreeAppWiring.ts` (1), `src/domain/backupArchive.ts` (4), `src/domain/encryptedExport.ts` (1). |
 | `TEN_MINUTES R4` / `KEEPER 7` | **Fixed, marked one way only.** | The sentence `Turn on the Economics module to record a stud / service fee.` is absent from `src/` on this base and from the breeding form at both widths. The fix commit is `5467b1eb8` (`fix(breeding): drop the Economics sentence a keeper cannot act on`). Economics stays hidden in this build. No test pins its absence; that limit is stated in `WALK_FINDINGS.md`. The open `KEEPER 7` row is removed from the open-findings table, so the defect is listed fixed only. |
 
@@ -33,8 +33,8 @@ One fresh context per width; sample Rabbit workspace loaded from Getting Started
 
 ### Screenshots
 
-- 390 × 844: [new-keeper-copy-walk-390.png](../../screenshots/new-keeper-copy-walk-390.png)
-- 1280 × 900: [new-keeper-copy-walk-1280.png](../../screenshots/new-keeper-copy-walk-1280.png)
+- 390 × 844: new-keeper-copy-walk-390.png
+- 1280 × 900: new-keeper-copy-walk-1280.png
 
 ## PART 2 — FOR AI / DEVELOPERS
 

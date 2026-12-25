@@ -45,11 +45,6 @@ All 14 PNG files are in `docs/agent/state/starter-template-2a-2026-12-22/` besid
 - `390-2a-no-template-button.webp`, `390-2a-refuses-template.webp`, `390-2b-template-button.webp`, `390-2b-template-notice.webp`, `390-2b-template-review.webp`, `390-2b-template-imported.webp`, `390-herd-after-2b-import.webp`
 - `1280-2a-no-template-button.webp`, `1280-2a-refuses-template.webp`, `1280-2b-template-button.webp`, `1280-2b-template-notice.webp`, `1280-2b-template-review.webp`, `1280-2b-template-imported.webp`, `1280-herd-after-2b-import.webp`
 
-![2A at 390 with no Download button](./starter-template-2a-2026-12-22/390-2a-no-template-button.webp)
-![2A at 1280 with the new sentence](./starter-template-2a-2026-12-22/1280-2a-no-template-button.webp)
-![The one Download button in 2B at 390](./starter-template-2a-2026-12-22/390-2b-template-button.webp)
-![2B import receipt at 1280](./starter-template-2a-2026-12-22/1280-2b-template-imported.webp)
-![2A refuses the 15-column template at 390](./starter-template-2a-2026-12-22/390-2a-refuses-template.webp)
 
 ### Checks (work order done_when)
 

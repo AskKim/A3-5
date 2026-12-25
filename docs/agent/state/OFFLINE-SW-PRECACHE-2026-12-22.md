@@ -142,10 +142,6 @@ All run on the final tree (`a10c3c0c6` before merge `95c6f2435`, on base `2fca94
 
 ### Screenshots
 
-![390 × 844: Herd open offline with the switch on](./offline-sw-precache-2026-12-22/offline-herd-390.png)
 
-![1280 × 900: Herd open offline with the switch on](./offline-sw-precache-2026-12-22/offline-herd-1280.png)
 
-![390 × 844: Species Hub open offline with the switch on](./offline-sw-precache-2026-12-22/offline-dashboard-390.png)
 
-![1280 × 900: Species Hub open offline with the switch on](./offline-sw-precache-2026-12-22/offline-dashboard-1280.png)

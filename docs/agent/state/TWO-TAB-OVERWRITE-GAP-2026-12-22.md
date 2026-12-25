@@ -57,13 +57,9 @@ Counts per width: 0 conflict alerts, 0 `Overwrite With My Edits` buttons, 0 cons
 | `run-b-1280-after-save.png` | 1280 × 900 | Run B merge toast `Merged concurrent updates (Weight).` and Weight `7 lb 4 oz` |
 | `run-b-1280-stored.png` | 1280 × 900 | Run B stored profile after reload: `Maple Seed Renamed`, Weight `7 lb 4 oz` |
 
-![390 × 844: run A conflict alert names Name and Weight](TWO-TAB-OVERWRITE-GAP-2026-12-22/run-a-390-conflict-alert.png)
 
-![1280 × 900: run A conflict alert names Name and Weight](TWO-TAB-OVERWRITE-GAP-2026-12-22/run-a-1280-conflict-alert.png)
 
-![390 × 844: run B merge toast keeps both changes with no warning](TWO-TAB-OVERWRITE-GAP-2026-12-22/run-b-390-after-save.png)
 
-![1280 × 900: run B merge toast keeps both changes with no warning](TWO-TAB-OVERWRITE-GAP-2026-12-22/run-b-1280-after-save.png)
 
 ## PART 2 — FOR AI / DEVELOPERS
 

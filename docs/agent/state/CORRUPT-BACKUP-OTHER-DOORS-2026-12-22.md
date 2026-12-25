@@ -105,10 +105,6 @@ Base modal screenshots: `recovery-1280-base-modal.webp`, `recovery-390-base-moda
 
 All 30 PNG files are in `docs/agent/state/corrupt-backup-other-doors-2026-12-22/` beside this page. Examples:
 
-![Merge refusal, corrupt-onebyte.json, 1280](./corrupt-backup-other-doors-2026-12-22/merge-empty-1280-corrupt-onebyte.json-refusal.webp)
-![Merge preview, corrupt-string.json, 1280](./corrupt-backup-other-doors-2026-12-22/merge-empty-1280-corrupt-string-preview.webp)
-![Recovery refusal, corrupt-onebyte.json, 390](./corrupt-backup-other-doors-2026-12-22/recovery-390-corrupt-onebyte.json-refusal.webp)
-![Recovery accepted, corrupt-string.json, profile showing the altered name, 1280](./corrupt-backup-other-doors-2026-12-22/recovery-1280-corrupt-string-profile.webp)
 
 ### Checks (work order done_when)
 

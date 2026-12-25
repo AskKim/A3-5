@@ -41,9 +41,6 @@ No sideways scroll at either width (`scrollWidth 390 / innerWidth 390`; `1280 / 
 - `tasks-saved-1280.png`: 1280 desktop sample workspace, unchanged layout after save.
 - `tasks-saved-empty-390.png`: 390 empty workspace, same flow; the page is shorter so the scroll clamps at 251 and the whole banner and row are visible.
 
-![Tasks saved banner and new row, 390](./tasks-saved-banner-in-view-2026-12-23/tasks-saved-390.png)
-![Tasks saved banner and new row, 1280](./tasks-saved-banner-in-view-2026-12-23/tasks-saved-1280.png)
-![Tasks saved banner and new row, 390 empty workspace](./tasks-saved-banner-in-view-2026-12-23/tasks-saved-empty-390.png)
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -64,4 +61,3 @@ A later chat on fresh `origin/main` `ad5241fd8` (it already contains `e2862949f`
 - **Screenshot:** `tasks-saved-390-main-ad5241f.png` (390 × 844, after `Save Task` on `origin/main` `ad5241fd8`).
 - **Size:** test and docs only; no app source, budget, ceiling or record number changed. `verify:chunks` PASS with largest code chunk 370 KiB (`index-BPuCkb8P.js`) and precache 126 entries / 4656 KiB.
 
-![Tasks saved banner and new row, 390, main ad5241f](./tasks-saved-banner-in-view-2026-12-23/tasks-saved-390-main-ad5241f.png)

@@ -32,9 +32,7 @@ The server log held exactly one request in both runs: `GET /sw.js`. No other req
 
 ### Screenshots
 
-![390 × 844: the sentence under the Manual Offline bar after build B was published and the page reloaded](./offline-sw-browser-update-2026-12-23/after-390.png)
 
-![1280 × 900: the sentence under the header after build B was published and the page reloaded](./offline-sw-browser-update-2026-12-23/after-1280.png)
 
 ### What changed in the note
 

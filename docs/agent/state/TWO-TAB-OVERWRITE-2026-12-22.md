@@ -61,13 +61,9 @@ All files are in `docs/agent/state/TWO-TAB-OVERWRITE-2026-12-22/`; each shot has
 | `run-b-06-tab1-after-tab2-save` | Tab one after tab two saved: toast `Another tab changed the data.`, profile title `Maple Seed Renamed`, weight `7 lb 4 oz`. |
 | `run-b-07-truth-tab1-reloaded`, `run-b-08-truth-tab2-reloaded` | Both tabs after reload: stored name `Maple Seed Renamed`, weight `7 lb 4 oz`. |
 
-![390 × 844: tab two conflict alert with both buttons](./TWO-TAB-OVERWRITE-2026-12-22/run-a-390-05-tab2-conflict-alert.webp)
 
-![1280 × 900: tab two conflict alert with both buttons](./TWO-TAB-OVERWRITE-2026-12-22/run-a-1280-05-tab2-conflict-alert.webp)
 
-![390 × 844: tab two merge toast naming the merged Name field](./TWO-TAB-OVERWRITE-2026-12-22/run-b-390-05-tab2-after-save.webp)
 
-![1280 × 900: tab two merge toast naming the merged Name field](./TWO-TAB-OVERWRITE-2026-12-22/run-b-1280-05-tab2-after-save.webp)
 
 ### Not checked
 

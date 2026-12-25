@@ -54,12 +54,6 @@ The failing duplicate-row card is worst. The other two are the closest calls amo
 
 All six files are in `docs/agent/state/error-messages-2026-12-23/`.
 
-![Duplicate-row conflict card, 390](./error-messages-2026-12-23/duplicate-row-conflict-390.png)
-![Duplicate-row conflict card, 1280](./error-messages-2026-12-23/duplicate-row-conflict-1280.png)
-![Unsealed warning preview, 390](./error-messages-2026-12-23/unsealed-warning-390.png)
-![Unsealed warning preview, 1280](./error-messages-2026-12-23/unsealed-warning-1280.png)
-![Storage-full refusal, 390](./error-messages-2026-12-23/storage-full-390.png)
-![Storage-full refusal, 1280](./error-messages-2026-12-23/storage-full-1280.png)
 
 ## PART 2 — FOR AI / DEVELOPERS
 
