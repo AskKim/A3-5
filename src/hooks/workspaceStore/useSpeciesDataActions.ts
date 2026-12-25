@@ -37,6 +37,7 @@ import type { SpeciesBackupReason } from '../../domain/syncAndExports';
 import type { SpeciesMigrationOptions, SpeciesMigrationResult } from '../../domain/speciesMigration';
 import { UI_YIELD_MS } from '@utils/timingConstants';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
+import { localSaveNotice } from '../../app/localSaveNotice';
 import type { BackupExportFormat } from './useBackupReminderActions';
 import type { GettingStartedSaveOutcome } from '../../domain/onboarding';
 import { isStorageFullError } from '@engine/storage/storageWatch';
@@ -120,7 +121,7 @@ async function writePurgedSnapshot(
     forgetRemovedPhotos(deps, current, result.nextSnapshot);
     clearSelectionForRemovedAnimals(deps, result.removedAnimalIds);
     await deps.reloadFromAdapter();
-    deps.notify(message);
+    deps.notify(localSaveNotice(message));
   } catch (err) {
     deps.reportPersistenceFailure(failLabel, err);
   }
@@ -240,7 +241,7 @@ async function writeSampleLoad(
     const next = await mergeSampleBundles({ ...current, settings }, bundles, includeFeed);
     await requireAdapter(deps.adapterRef).replaceSnapshot(next);
     await deps.reloadFromAdapter();
-    deps.notify(message);
+    deps.notify(localSaveNotice(message));
   } catch (err) {
     deps.reportPersistenceFailure(failLabel, err);
   }
@@ -602,14 +603,16 @@ export async function completeGettingStartedAction(
       deps.setRoute(pending ?? 'home');
       if (pending) window.history.state.pendingSetupRoute = null;
       deps.notify(
-        choice.mode === 'sample'
-          ? `Workspace ready — sample herds loaded for ${nextSnapshot.speciesProfiles
-              .filter((sp) => speciesProfiles.some((p) => p.id === sp.id))
-              .map((sp) => sp.name)
-              .join(', ')}.`
-          : choice.mode === 'import'
-            ? 'Workspace ready. Choose a file or platform to import your records.'
-            : 'Workspace ready. Register your first animal when you are.'
+        localSaveNotice(
+          choice.mode === 'sample'
+            ? `Workspace ready — sample herds loaded for ${nextSnapshot.speciesProfiles
+                .filter((sp) => speciesProfiles.some((p) => p.id === sp.id))
+                .map((sp) => sp.name)
+                .join(', ')}.`
+            : choice.mode === 'import'
+              ? 'Workspace ready. Choose a file or platform to import your records.'
+              : 'Workspace ready. Register your first animal when you are.'
+        )
       );
       return 'saved';
     } catch (err) {
