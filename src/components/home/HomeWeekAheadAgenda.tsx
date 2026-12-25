@@ -15,43 +15,44 @@ import { buildMultiSpeciesAgenda } from '../../domain/calendarExport';
 import type { WorkspaceSnapshot } from '../../domain/models';
 import type { WorkspaceStore } from '../../hooks/workspaceStore/storeFacades';
 import type { HomeSpeciesScreenProps } from './homeScreenProps';
+import { AGENDA_SAGE, AGENDA_SURFACE, ICON_MUTED, ICON_SAGE, ROW_GAP } from './homeClasses';
 
 const AGENDA_EXPORT_BUTTON_CLASS =
   'min-h-[32px] px-2 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-[11px] font-semibold inline-flex items-center gap-1.5 disabled:opacity-45 whitespace-nowrap';
 
-export interface HomeWeekAheadAgendaProps {
-  snapshot: WorkspaceSnapshot;
-  store?: WorkspaceStore;
-  breedingEnabled: boolean;
-  dashboardEnabled: boolean;
-  today: string;
-  agendaOpen: boolean;
-  setAgendaOpen: React.Dispatch<React.SetStateAction<boolean>>;
-  agendaHorizonDays: 7 | 14;
-  setAgendaHorizonDays: React.Dispatch<React.SetStateAction<7 | 14>>;
-  agendaSpeciesFilter: string;
-  setAgendaSpeciesFilter: React.Dispatch<React.SetStateAction<string>>;
-  onOpenSpecies: HomeSpeciesScreenProps['onOpenSpecies'];
-  onToggleTaskCompleted?: HomeSpeciesScreenProps['onToggleTaskCompleted'];
-  onExportTasksToCalendar?: HomeSpeciesScreenProps['onExportTasksToCalendar'];
-}
+export type HomeWeekAheadAgendaProps = readonly [
+  snapshot: WorkspaceSnapshot,
+  store: WorkspaceStore | undefined,
+  breedingEnabled: boolean,
+  dashboardEnabled: boolean,
+  today: string,
+  agendaOpen: boolean,
+  setAgendaOpen: React.Dispatch<React.SetStateAction<boolean>>,
+  agendaHorizonDays: 7 | 14,
+  setAgendaHorizonDays: React.Dispatch<React.SetStateAction<7 | 14>>,
+  agendaSpeciesFilter: string,
+  setAgendaSpeciesFilter: React.Dispatch<React.SetStateAction<string>>,
+  onOpenSpecies: HomeSpeciesScreenProps['onOpenSpecies'],
+  onToggleTaskCompleted: HomeSpeciesScreenProps['onToggleTaskCompleted'] | undefined,
+  onExportTasksToCalendar: HomeSpeciesScreenProps['onExportTasksToCalendar'] | undefined,
+];
 
-export function HomeWeekAheadAgenda({
-  snapshot,
-  store,
-  breedingEnabled,
-  dashboardEnabled,
-  today,
-  agendaOpen,
-  setAgendaOpen,
-  agendaHorizonDays,
-  setAgendaHorizonDays,
-  agendaSpeciesFilter,
-  setAgendaSpeciesFilter,
-  onOpenSpecies,
-  onToggleTaskCompleted,
-  onExportTasksToCalendar,
-}: HomeWeekAheadAgendaProps): React.ReactElement {
+export function HomeWeekAheadAgenda({ v }: { v: HomeWeekAheadAgendaProps }): React.ReactElement {
+  const [
+    snapshot,
+    store,
+    breedingEnabled,
+    dashboardEnabled,
+    today,
+    agendaOpen,
+    setAgendaOpen,
+    agendaHorizonDays,
+    setAgendaHorizonDays,
+    agendaSpeciesFilter,
+    setAgendaSpeciesFilter,
+    onOpenSpecies,
+    onToggleTaskCompleted, onExportTasksToCalendar,
+  ] = v;
   const agendaTasks = useMemo(
     () =>
       breedingEnabled
@@ -106,7 +107,7 @@ export function HomeWeekAheadAgenda({
               aria-label={`Week Ahead — Next ${agendaHorizonDays} Days`}
               className="w-full flex items-start gap-2 text-left min-w-0 min-h-6"
             >
-              <CalendarDays className="w-4 h-4 mt-0.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+              <CalendarDays className={ICON_SAGE} aria-hidden="true" />
               <span className="flex flex-1 min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
                 <span className="text-xs sm:text-sm font-semibold text-[var(--workspace-ink)] whitespace-nowrap">
                   Week Ahead<span className="hidden sm:inline"> &mdash; Next {agendaHorizonDays} Days</span>
@@ -118,9 +119,9 @@ export function HomeWeekAheadAgenda({
                 </span>
               </span>
               {agendaOpen ? (
-                <ChevronUp className="w-4 h-4 mt-0.5 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
+                <ChevronUp className={ICON_MUTED} aria-hidden="true" />
               ) : (
-                <ChevronDown className="w-4 h-4 mt-0.5 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
+                <ChevronDown className={ICON_MUTED} aria-hidden="true" />
               )}
             </button>
           </div>
@@ -157,7 +158,7 @@ export function HomeWeekAheadAgenda({
                   )}
                 </div>
               )}
-              <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className={ROW_GAP}>
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
@@ -165,8 +166,8 @@ export function HomeWeekAheadAgenda({
                     aria-pressed={agendaHorizonDays === 7}
                     className={`min-h-[30px] px-2.5 py-1 rounded-lg text-[11px] font-medium border ${
                       agendaHorizonDays === 7
-                        ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] border-[var(--workspace-sage)]'
-                        : 'bg-[var(--workspace-surface)] text-[var(--workspace-ink)] border-[var(--workspace-border)]'
+                        ? AGENDA_SAGE
+                        : AGENDA_SURFACE
                     }`}
                   >
                     Next 7 Days
@@ -177,8 +178,8 @@ export function HomeWeekAheadAgenda({
                     aria-pressed={agendaHorizonDays === 14}
                     className={`min-h-[30px] px-2.5 py-1 rounded-lg text-[11px] font-medium border ${
                       agendaHorizonDays === 14
-                        ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] border-[var(--workspace-sage)]'
-                        : 'bg-[var(--workspace-surface)] text-[var(--workspace-ink)] border-[var(--workspace-border)]'
+                        ? AGENDA_SAGE
+                        : AGENDA_SURFACE
                     }`}
                   >
                     Next 14 Days
@@ -228,7 +229,7 @@ export function HomeWeekAheadAgenda({
                           />
                         ) : (
                           <Baby
-                            className="w-4 h-4 mt-0.5 text-[var(--workspace-sage)] shrink-0"
+                            className={ICON_SAGE}
                             aria-hidden="true"
                           />
                         )}

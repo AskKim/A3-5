@@ -39,6 +39,7 @@ import { SampleDataNudges } from './SampleDataNudges';
 import { HomeSummaryStrip } from './home/HomeSummaryStrip';
 import { HomeWeekAheadAgenda } from './home/HomeWeekAheadAgenda';
 import { HomeSpeciesCard } from './home/HomeSpeciesCard';
+import { ALERT_ICON, ALERT_ROW, HEADING, MUTED_XS, ROW_GAP, SAGE_ICON } from './home/homeClasses';
 import { DeviceCapabilityCard } from './DeviceCapabilityCard';
 import type { HomeSpeciesScreenProps } from './home/homeScreenProps';
 
@@ -308,10 +309,10 @@ export function HomeSpeciesScreen({
       <section className="space-y-3.5">
         <div className="space-y-1.5 max-w-2xl">
           <div className="space-y-0.5">
-            <p className="text-xs text-[var(--workspace-muted)]">
+            <p className={MUTED_XS}>
               The Free Pedigree Project &mdash; Multi-Species Management System
             </p>
-            <p className="text-xs text-[var(--workspace-muted)]">
+            <p className={MUTED_XS}>
               100% local app ownership — offline-first with zero cloud lock-in.
             </p>
           </div>
@@ -332,35 +333,36 @@ export function HomeSpeciesScreen({
         </div>
 
         <HomeSummaryStrip
-          snapshot={snapshot}
-          breedingEnabled={breedingEnabled}
-          tasksEnabled={tasksEnabled}
-          summaryPicker={summaryPicker}
-          setSummaryPicker={setSummaryPicker}
-          onOpenSpecies={onOpenSpecies}
-          onOpenSettings={onOpenSettings}
-          onFocusSpeciesHeading={() => speciesHeadingRef.current?.focus()}
-        />
+          v={[
+            snapshot,
+            breedingEnabled,
+            tasksEnabled,
+            summaryPicker,
+            setSummaryPicker,
+            onOpenSpecies,
+            onOpenSettings,
+            () => speciesHeadingRef.current?.focus(),
+          ]} />
       </section>
 
       {/* Multi-Species Week-Ahead Workspace Agenda (All Added Species) */}
       {tasksEnabled && snapshot.speciesProfiles.length > 0 && (
         <HomeWeekAheadAgenda
-          snapshot={snapshot}
-          store={store}
-          breedingEnabled={breedingEnabled}
-          dashboardEnabled={dashboardEnabled}
-          today={today}
-          agendaOpen={agendaOpen}
-          setAgendaOpen={setAgendaOpen}
-          agendaHorizonDays={agendaHorizonDays}
-          setAgendaHorizonDays={setAgendaHorizonDays}
-          agendaSpeciesFilter={agendaSpeciesFilter}
-          setAgendaSpeciesFilter={setAgendaSpeciesFilter}
-          onOpenSpecies={onOpenSpecies}
-          onToggleTaskCompleted={onToggleTaskCompleted}
-          onExportTasksToCalendar={onExportTasksToCalendar}
-        />
+          v={[
+            snapshot,
+            store,
+            breedingEnabled,
+            dashboardEnabled,
+            today,
+            agendaOpen,
+            setAgendaOpen,
+            agendaHorizonDays,
+            setAgendaHorizonDays,
+            agendaSpeciesFilter,
+            setAgendaSpeciesFilter,
+            onOpenSpecies,
+            onToggleTaskCompleted, onExportTasksToCalendar,
+          ]} />
       )}
 
       {/*
@@ -374,7 +376,7 @@ export function HomeSpeciesScreen({
         <section
           className="bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] rounded-2xl p-3 sm:p-4 space-y-2"
         >
-          <h2 className="font-display text-lg font-semibold">Start your herd</h2>
+          <h2 className={HEADING}>Start your herd</h2>
           <button
             type="button"
             onClick={() => {
@@ -400,9 +402,9 @@ export function HomeSpeciesScreen({
             aria-label="Backup reminder"
             className="rounded-xl border border-[var(--workspace-terracotta)] bg-[var(--workspace-terracotta-tint)] px-3 py-2 text-xs flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between"
           >
-            <div className="flex items-start gap-2 min-w-0">
+            <div className={ALERT_ROW}>
               <ShieldAlert
-                className="w-4 h-4 text-[var(--workspace-terracotta)] mt-0.5 shrink-0"
+                className={ALERT_ICON}
                 aria-hidden="true"
               />
               <p
@@ -486,10 +488,10 @@ export function HomeSpeciesScreen({
           className="bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] rounded-2xl p-4 sm:p-5 space-y-3"
         >
           <div className="space-y-1">
-            <h2 className="font-display text-lg font-semibold">
+            <h2 className={HEADING}>
               Welcome — Name Your Farm
             </h2>
-            <p className="text-xs text-[var(--workspace-muted)]">
+            <p className={MUTED_XS}>
               This name appears on your dashboard and printed pedigrees. You can change it
               anytime in Settings.
             </p>
@@ -533,7 +535,7 @@ export function HomeSpeciesScreen({
           every width (ALLSPECIES-HEADER-ORDER-1). DOM order matches the visual order so keyboard
           focus does not jump around the page. */}
       <section className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className={ROW_GAP}>
           <h2
             ref={speciesHeadingRef}
             tabIndex={-1}
@@ -541,42 +543,40 @@ export function HomeSpeciesScreen({
           >
             Species ({snapshot.speciesProfiles.length})
           </h2>
-          <span className="text-xs text-[var(--workspace-muted)]">
+          <span className={MUTED_XS}>
             Use ↑ ↓ arrows (or drag a card) to sort
           </span>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-          {speciesAlertRows.map((row, index) => (
-            <HomeSpeciesCard
-              key={row.sp.id}
-              row={row}
-              index={index}
-              totalSpecies={snapshot.speciesProfiles.length}
-              sampleCount={sampleCountBySpecies[row.sp.name.trim().toLowerCase()] ?? 0}
-              draggedSpeciesId={draggedSpeciesId}
-              dragOverSpeciesId={dragOverSpeciesId}
-              onDragStartCard={() => setDraggedSpeciesId(row.sp.id)}
-              onDragOverCard={() => setDragOverSpeciesId(row.sp.id)}
-              onDragLeaveCard={() => setDragOverSpeciesId(null)}
-              onDropCard={() => handleDropOnCard(row.sp.id)}
-              onDragEndCard={() => {
+          {speciesAlertRows.map((row, index) =>
+            HomeSpeciesCard(
+              row,
+              index,
+              snapshot.speciesProfiles.length,
+              sampleCountBySpecies[row.sp.name.trim().toLowerCase()] ?? 0,
+              draggedSpeciesId,
+              dragOverSpeciesId,
+              () => setDraggedSpeciesId(row.sp.id),
+              () => setDragOverSpeciesId(row.sp.id),
+              () => setDragOverSpeciesId(null),
+              () => handleDropOnCard(row.sp.id),
+              () => {
                 setDraggedSpeciesId(null);
                 setDragOverSpeciesId(null);
-              }}
-              dashboardEnabled={dashboardEnabled}
-              breedingEnabled={breedingEnabled}
-              herdEnabled={herdEnabled}
-              snapshot={snapshot}
-              onOpenSpecies={onOpenSpecies}
-              onMoveSpeciesCard={onMoveSpeciesCard}
-              onClearTaskAlertGroup={onClearTaskAlertGroup}
-              onIgnoreTaskAlerts={onIgnoreTaskAlerts}
-              onOpenWithdrawalHerd={onOpenWithdrawalHerd}
-              onDismissWithdrawalAlert={onDismissWithdrawalAlert}
-              onDismissMemoAlert={onDismissMemoAlert}
-            />
-          ))}
+              },
+              dashboardEnabled,
+              breedingEnabled,
+              herdEnabled,
+              snapshot,
+              onOpenSpecies,
+              onMoveSpeciesCard,
+              onClearTaskAlertGroup,
+              onIgnoreTaskAlerts,
+              onOpenWithdrawalHerd, onDismissWithdrawalAlert,
+              onDismissMemoAlert,
+            )
+          )}
         </div>
 
         {/* Add Species & Import/Export Hub CTAs below all species cards */}
@@ -586,7 +586,7 @@ export function HomeSpeciesScreen({
             onClick={onNavigateToAddSpecies}
             className="w-full min-h-[48px] px-5 py-3 rounded-2xl border border-dashed border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)]/50 text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center justify-center gap-2 transition-colors"
           >
-            <Plus className="w-4 h-4 text-[var(--workspace-sage)]" aria-hidden="true" />
+            <Plus className={SAGE_ICON} aria-hidden="true" />
             Add Species (Configure Livestock &amp; Prefix in Settings)
           </button>
 
@@ -596,7 +596,7 @@ export function HomeSpeciesScreen({
               onClick={() => onOpenImportExportHub('all')}
               className="w-full min-h-[48px] px-5 py-3 rounded-2xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)]/50 text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center justify-center gap-2 transition-colors"
             >
-              <ArrowLeftRight className="w-4 h-4 text-[var(--workspace-sage)]" aria-hidden="true" />
+              <ArrowLeftRight className={SAGE_ICON} aria-hidden="true" />
               Open Import / Export
             </button>
           )}

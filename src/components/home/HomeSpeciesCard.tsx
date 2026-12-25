@@ -12,59 +12,35 @@ import { ArrowDown, ArrowRight, ArrowUp, ArrowUpToLine, GripVertical } from 'luc
 import React from 'react';
 import type { WorkspaceSnapshot } from '../../domain/models';
 import type { HomeSpeciesScreenProps } from './homeScreenProps';
+import { ALERT_BTN } from './homeClasses';
 import { HomeSpeciesCardAlerts, type HomeSpeciesAlertRow } from './HomeSpeciesCardAlerts';
 
 export type { HomeSpeciesAlertRow } from './HomeSpeciesCardAlerts';
 
-export interface HomeSpeciesCardProps {
-  row: HomeSpeciesAlertRow;
-  index: number;
-  totalSpecies: number;
-  sampleCount: number;
-  draggedSpeciesId: string | null;
-  dragOverSpeciesId: string | null;
-  onDragStartCard: () => void;
-  onDragOverCard: () => void;
-  onDragLeaveCard: () => void;
-  onDropCard: () => void;
-  onDragEndCard: () => void;
-  dashboardEnabled: boolean;
-  breedingEnabled: boolean;
-  herdEnabled: boolean;
-  snapshot: WorkspaceSnapshot;
-  onOpenSpecies: HomeSpeciesScreenProps['onOpenSpecies'];
-  onMoveSpeciesCard: HomeSpeciesScreenProps['onMoveSpeciesCard'];
-  onClearTaskAlertGroup: HomeSpeciesScreenProps['onClearTaskAlertGroup'];
-  onIgnoreTaskAlerts: HomeSpeciesScreenProps['onIgnoreTaskAlerts'];
-  onOpenWithdrawalHerd?: HomeSpeciesScreenProps['onOpenWithdrawalHerd'];
-  onDismissWithdrawalAlert?: HomeSpeciesScreenProps['onDismissWithdrawalAlert'];
-  onDismissMemoAlert?: HomeSpeciesScreenProps['onDismissMemoAlert'];
-}
-
-export function HomeSpeciesCard({
-  row,
-  index,
-  totalSpecies,
-  sampleCount,
-  draggedSpeciesId,
-  dragOverSpeciesId,
-  onDragStartCard,
-  onDragOverCard,
-  onDragLeaveCard,
-  onDropCard,
-  onDragEndCard,
-  dashboardEnabled,
-  breedingEnabled,
-  herdEnabled,
-  snapshot,
-  onOpenSpecies,
-  onMoveSpeciesCard,
-  onClearTaskAlertGroup,
-  onIgnoreTaskAlerts,
-  onOpenWithdrawalHerd,
-  onDismissWithdrawalAlert,
-  onDismissMemoAlert,
-}: HomeSpeciesCardProps): React.ReactElement {
+export function HomeSpeciesCard(
+  row: HomeSpeciesAlertRow,
+  index: number,
+  totalSpecies: number,
+  sampleCount: number,
+  draggedSpeciesId: string | null,
+  dragOverSpeciesId: string | null,
+  onDragStartCard: () => void,
+  onDragOverCard: () => void,
+  onDragLeaveCard: () => void,
+  onDropCard: () => void,
+  onDragEndCard: () => void,
+  dashboardEnabled: boolean,
+  breedingEnabled: boolean,
+  herdEnabled: boolean,
+  snapshot: WorkspaceSnapshot,
+  onOpenSpecies: HomeSpeciesScreenProps['onOpenSpecies'],
+  onMoveSpeciesCard: HomeSpeciesScreenProps['onMoveSpeciesCard'],
+  onClearTaskAlertGroup: HomeSpeciesScreenProps['onClearTaskAlertGroup'],
+  onIgnoreTaskAlerts: HomeSpeciesScreenProps['onIgnoreTaskAlerts'],
+  onOpenWithdrawalHerd: HomeSpeciesScreenProps['onOpenWithdrawalHerd'] | undefined,
+  onDismissWithdrawalAlert: HomeSpeciesScreenProps['onDismissWithdrawalAlert'] | undefined,
+  onDismissMemoAlert: HomeSpeciesScreenProps['onDismissMemoAlert'] | undefined,
+): React.ReactElement {
   const { sp } = row;
   const isFirst = index === 0;
   const isLast = index === totalSpecies - 1;
@@ -76,6 +52,7 @@ export function HomeSpeciesCard({
 
   return (
               <article
+                key={row.sp.id}
                 draggable
                 onDragStart={(e: React.DragEvent<HTMLElement>) => {
                   onDragStartCard();
@@ -180,7 +157,7 @@ export function HomeSpeciesCard({
                           disabled={isFirst}
                           onClick={() => onMoveSpeciesCard(sp.id, 'up')}
                           aria-label={`Move ${sp.name} up`}
-                          className="min-h-[32px] min-w-[28px] rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition-colors"
+                          className={ALERT_BTN}
                         >
                           <ArrowUp className="w-3.5 h-3.5" />
                         </button>
@@ -189,27 +166,27 @@ export function HomeSpeciesCard({
                           disabled={isLast}
                           onClick={() => onMoveSpeciesCard(sp.id, 'down')}
                           aria-label={`Move ${sp.name} down`}
-                          className="min-h-[32px] min-w-[28px] rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition-colors"
+                          className={ALERT_BTN}
                         >
                           <ArrowDown className="w-3.5 h-3.5" />
                         </button>
                       </div>
                     </div>
                   </div>
-        <HomeSpeciesCardAlerts
-          row={row}
-          damWord={damWord}
-          snapshot={snapshot}
-          dashboardEnabled={dashboardEnabled}
-          breedingEnabled={breedingEnabled}
-          herdEnabled={herdEnabled}
-          onOpenSpecies={onOpenSpecies}
-          onClearTaskAlertGroup={onClearTaskAlertGroup}
-          onIgnoreTaskAlerts={onIgnoreTaskAlerts}
-          onOpenWithdrawalHerd={onOpenWithdrawalHerd}
-          onDismissWithdrawalAlert={onDismissWithdrawalAlert}
-          onDismissMemoAlert={onDismissMemoAlert}
-        />
+        {HomeSpeciesCardAlerts(
+          row,
+          damWord,
+          snapshot,
+          dashboardEnabled,
+          breedingEnabled,
+          herdEnabled,
+          onOpenSpecies,
+          onClearTaskAlertGroup,
+          onIgnoreTaskAlerts,
+          onOpenWithdrawalHerd,
+          onDismissWithdrawalAlert,
+          onDismissMemoAlert,
+        )}
                 </div>
               </article>
   );

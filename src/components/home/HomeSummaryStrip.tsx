@@ -15,27 +15,27 @@ import type { HomeSpeciesScreenProps } from './homeScreenProps';
 const HOME_SUMMARY_CELL_CLASS =
   'grow min-h-[28px] px-1 sm:px-2.5 py-1 rounded-lg flex items-center justify-between gap-0.5 sm:gap-1.5 text-left hover:bg-[var(--workspace-subtle)] focus-visible:outline-2 focus-visible:outline-[var(--workspace-sage)]';
 
-export interface HomeSummaryStripProps {
-  snapshot: WorkspaceSnapshot;
-  breedingEnabled: boolean;
-  tasksEnabled: boolean;
-  summaryPicker: 'gestations' | 'tasks' | null;
-  setSummaryPicker: React.Dispatch<React.SetStateAction<'gestations' | 'tasks' | null>>;
-  onOpenSpecies: HomeSpeciesScreenProps['onOpenSpecies'];
-  onOpenSettings?: HomeSpeciesScreenProps['onOpenSettings'];
-  onFocusSpeciesHeading: () => void;
-}
+export type HomeSummaryStripProps = readonly [
+  snapshot: WorkspaceSnapshot,
+  breedingEnabled: boolean,
+  tasksEnabled: boolean,
+  summaryPicker: 'gestations' | 'tasks' | null,
+  setSummaryPicker: React.Dispatch<React.SetStateAction<'gestations' | 'tasks' | null>>,
+  onOpenSpecies: HomeSpeciesScreenProps['onOpenSpecies'],
+  onOpenSettings: HomeSpeciesScreenProps['onOpenSettings'] | undefined,
+  onFocusSpeciesHeading: () => void,
+];
 
-export function HomeSummaryStrip({
-  snapshot,
-  breedingEnabled,
-  tasksEnabled,
-  summaryPicker,
-  setSummaryPicker,
-  onOpenSpecies,
-  onOpenSettings,
-  onFocusSpeciesHeading,
-}: HomeSummaryStripProps): React.ReactElement {
+export function HomeSummaryStrip({ v }: { v: HomeSummaryStripProps }): React.ReactElement {
+  const [
+    snapshot,
+    breedingEnabled,
+    tasksEnabled,
+    summaryPicker,
+    setSummaryPicker,
+    onOpenSpecies,
+    onOpenSettings, onFocusSpeciesHeading,
+  ] = v;
   const pinnedName = snapshot.settings.pinnedLandingSpecies;
   // A chore stays on Home after its animal is sold, archived or deleted; the row marks the animal.
   const activeTasks = snapshot.tasks;

@@ -15,6 +15,7 @@ import { formatSystemTaskTitle } from '../../domain/calendarExport';
 import { formatReadableDate, linkedAnimalStatusLabel, pluralizeSpeciesLabel, type SpeciesProfile, type WorkspaceSnapshot, type WorkspaceTask } from '../../domain/models';
 import { evaluateSpeciesArrivingBabiesAlert, evaluateSpeciesActiveWithdrawalsAlert, evaluateSpeciesCagesOccupancy, evaluateSpeciesDueTasksAlert, evaluateSpeciesMemoReminderAlert, evaluateSpeciesNeedsAttentionAlert } from '../../domain/alerts';
 import type { HomeSpeciesScreenProps } from './homeScreenProps';
+import { ALERT_BOX, ALERT_HEAD, ALERT_ICON, ALERT_NAME, ALERT_ROW, ALERT_TEXT, ALERT_TITLE } from './homeClasses';
 
 export interface HomeSpeciesAlertRow {
   sp: SpeciesProfile;
@@ -28,22 +29,20 @@ export interface HomeSpeciesAlertRow {
   memoAlert: ReturnType<typeof evaluateSpeciesMemoReminderAlert>;
   cagesOccupancy: ReturnType<typeof evaluateSpeciesCagesOccupancy>;
 }
-export interface HomeSpeciesCardAlertsProps {
-  row: HomeSpeciesAlertRow;
-  damWord: string;
-  snapshot: WorkspaceSnapshot;
-  dashboardEnabled: boolean;
-  breedingEnabled: boolean;
-  herdEnabled: boolean;
-  onOpenSpecies: HomeSpeciesScreenProps['onOpenSpecies'];
-  onClearTaskAlertGroup: HomeSpeciesScreenProps['onClearTaskAlertGroup'];
-  onIgnoreTaskAlerts: HomeSpeciesScreenProps['onIgnoreTaskAlerts'];
-  onOpenWithdrawalHerd?: HomeSpeciesScreenProps['onOpenWithdrawalHerd'];
-  onDismissWithdrawalAlert?: HomeSpeciesScreenProps['onDismissWithdrawalAlert'];
-  onDismissMemoAlert?: HomeSpeciesScreenProps['onDismissMemoAlert'];
-}
-
-export function HomeSpeciesCardAlerts({ row, damWord, snapshot, dashboardEnabled, breedingEnabled, herdEnabled, onOpenSpecies, onClearTaskAlertGroup, onIgnoreTaskAlerts, onOpenWithdrawalHerd, onDismissWithdrawalAlert, onDismissMemoAlert }: HomeSpeciesCardAlertsProps): React.ReactElement {
+export function HomeSpeciesCardAlerts(
+  row: HomeSpeciesAlertRow,
+  damWord: string,
+  snapshot: WorkspaceSnapshot,
+  dashboardEnabled: boolean,
+  breedingEnabled: boolean,
+  herdEnabled: boolean,
+  onOpenSpecies: HomeSpeciesScreenProps['onOpenSpecies'],
+  onClearTaskAlertGroup: HomeSpeciesScreenProps['onClearTaskAlertGroup'],
+  onIgnoreTaskAlerts: HomeSpeciesScreenProps['onIgnoreTaskAlerts'],
+  onOpenWithdrawalHerd: HomeSpeciesScreenProps['onOpenWithdrawalHerd'] | undefined,
+  onDismissWithdrawalAlert: HomeSpeciesScreenProps['onDismissWithdrawalAlert'] | undefined,
+  onDismissMemoAlert: HomeSpeciesScreenProps['onDismissMemoAlert'] | undefined,
+): React.ReactElement {
   const {
     sp,
     dueAlert,
@@ -62,20 +61,20 @@ export function HomeSpeciesCardAlerts({ row, damWord, snapshot, dashboardEnabled
                   {withdrawalAlert.shouldShow && (
                     <div
                       role="status"
-                      className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] space-y-2 text-xs"
+                      className={ALERT_BOX}
                     >
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="flex items-start gap-2 min-w-0">
+                      <div className={ALERT_HEAD}>
+                        <div className={ALERT_ROW}>
                           <ShieldAlert
-                            className="w-4 h-4 text-[var(--workspace-terracotta)] mt-0.5 shrink-0"
+                            className={ALERT_ICON}
                             aria-hidden="true"
                           />
                           <div className="min-w-0">
-                            <div className="font-semibold text-[var(--workspace-ink)] font-mono tabular-nums">
+                            <div className={ALERT_TITLE}>
                               {withdrawalAlert.items.length} Medication Withdrawal Hold
                               {withdrawalAlert.items.length === 1 ? '' : 's'}
                             </div>
-                            <div className="text-[11px] text-[var(--workspace-muted)] break-words whitespace-normal">
+                            <div className={ALERT_TEXT}>
                               {withdrawalAlert.items
                                 .slice(0, 2)
                                 .map(
@@ -123,20 +122,20 @@ export function HomeSpeciesCardAlerts({ row, damWord, snapshot, dashboardEnabled
                   {breedingEnabled && arrivingAlert.shouldShow && (
                     <div className="hs-box p-3 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] space-y-2 text-xs">
                       <div className="hs-alert flex items-start justify-between gap-2">
-                        <div className="flex items-start gap-2 min-w-0">
+                        <div className={ALERT_ROW}>
                           <Baby
                             className="w-4 h-4 text-[var(--workspace-sage)] mt-0.5 shrink-0"
                             aria-hidden="true"
                           />
                           <div className="min-w-0">
-                            <div className="font-semibold text-[var(--workspace-ink)]">
+                            <div className={ALERT_NAME}>
                               {arrivingAlert.items.length}{' '}
                               {arrivingAlert.items.length === 1
                                 ? damWord
                                 : pluralizeSpeciesLabel(damWord)}{' '}
                               Due Soon
                             </div>
-                            <div className="text-[11px] text-[var(--workspace-muted)] break-words whitespace-normal">
+                            <div className={ALERT_TEXT}>
                               {arrivingAlert.items
                                 .slice(0, 2)
                                 .map((item) => `${item.breeding.damName} (${item.timingLabel})`)
@@ -161,19 +160,19 @@ export function HomeSpeciesCardAlerts({ row, damWord, snapshot, dashboardEnabled
                   {/* Needs Attention Animals Notice (e.g., quick-added unlisted parents) */}
                   {attentionAlert.shouldShow && (
                     <div className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)]/80 space-y-2 text-xs">
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="flex items-start gap-2 min-w-0">
+                      <div className={ALERT_HEAD}>
+                        <div className={ALERT_ROW}>
                           <AlertCircle
-                            className="w-4 h-4 text-[var(--workspace-terracotta)] mt-0.5 shrink-0"
+                            className={ALERT_ICON}
                             aria-hidden="true"
                           />
                           <div className="min-w-0">
-                            <div className="font-semibold text-[var(--workspace-ink)]">
+                            <div className={ALERT_NAME}>
                               {attentionAlert.animals.length}{' '}
                               {attentionAlert.animals.length === 1 ? 'Record' : 'Records'} Need
                               Attention
                             </div>
-                            <div className="text-[11px] text-[var(--workspace-muted)] break-words whitespace-normal">
+                            <div className={ALERT_TEXT}>
                               {attentionAlert.animals
                                 .slice(0, 2)
                                 .map((a) => a.name)
@@ -204,14 +203,14 @@ export function HomeSpeciesCardAlerts({ row, damWord, snapshot, dashboardEnabled
                       role="status"
                       className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-danger)] space-y-2 text-xs"
                     >
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="flex items-start gap-2 min-w-0">
+                      <div className={ALERT_HEAD}>
+                        <div className={ALERT_ROW}>
                           <AlertTriangle
                             className="w-4 h-4 text-[var(--workspace-danger)] mt-0.5 shrink-0"
                             aria-hidden="true"
                           />
                           <div className="min-w-0">
-                            <div className="font-semibold text-[var(--workspace-ink)] font-mono tabular-nums">
+                            <div className={ALERT_TITLE}>
                               {cagesOccupancy.totalOverCapacityCount}{' '}
                               {cagesOccupancy.totalOverCapacityCount === 1
                                 ? 'Cage Over Capacity'
@@ -243,18 +242,18 @@ export function HomeSpeciesCardAlerts({ row, damWord, snapshot, dashboardEnabled
 
                   {/* Due / Overdue Tasks Alert (only shown when non-ignored tasks are due/overdue) */}
                   {showDueTaskAlert && (
-                    <div className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] space-y-2 text-xs">
+                    <div className={ALERT_BOX}>
                       <div className="flex items-start gap-2">
                         <AlertTriangle
-                          className="w-4 h-4 text-[var(--workspace-terracotta)] mt-0.5 shrink-0"
+                          className={ALERT_ICON}
                           aria-hidden="true"
                         />
                         <div className="min-w-0">
-                          <div className="font-semibold text-[var(--workspace-ink)] font-mono tabular-nums">
+                          <div className={ALERT_TITLE}>
                             {dueTasks.length} Due / Overdue Task
                             {dueTasks.length === 1 ? '' : 's'}
                           </div>
-                          <div className="text-[11px] text-[var(--workspace-muted)] break-words whitespace-normal">
+                          <div className={ALERT_TEXT}>
                             {dueTasks
                               .slice(0, 2)
                               .map((t) => {
@@ -310,7 +309,7 @@ export function HomeSpeciesCardAlerts({ row, damWord, snapshot, dashboardEnabled
                   {memoAlert.shouldShow && (
                     <div className="hs-box p-2.5 rounded-xl bg-[var(--workspace-canvas)]/70 border border-[var(--workspace-border)] text-xs">
                       <div className="hs-memo flex items-start justify-between gap-2">
-                        <div className="flex items-start gap-2 min-w-0">
+                        <div className={ALERT_ROW}>
                           <StickyNote
                             className="w-3.5 h-3.5 text-[var(--workspace-muted)] mt-0.5 shrink-0"
                             aria-hidden="true"
@@ -319,7 +318,7 @@ export function HomeSpeciesCardAlerts({ row, damWord, snapshot, dashboardEnabled
                             <div className="font-medium text-[var(--workspace-ink)]">
                               Memo Pad
                             </div>
-                            <div className="text-[11px] text-[var(--workspace-muted)] break-words whitespace-normal">
+                            <div className={ALERT_TEXT}>
                               {memoAlert.previewText}
                             </div>
                           </div>
