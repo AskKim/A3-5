@@ -1430,6 +1430,13 @@ body:has([data-g]) [aria-label='Settings'] {
     min-width: 0;
     white-space: normal;
     overflow-wrap: break-word;
+    word-break: normal;
+    hyphens: none;
+  }
+
+  .hn.hlong {
+    font-size: 7px;
+    line-height: 1.1;
   }
 
   .hg {
