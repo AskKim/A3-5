@@ -5,6 +5,7 @@
 - **Step ID:** crawl-guide
 - **Phase & Lifecycle:** Phase B (antigravity / freebuff) \[REUSABLE\]; moved out of Phase A because it runs the subpath build and inspects `dist/`
 - **Allowed Diff Scope:** None by default; fixes limited to `public/robots.txt`, `public/sitemap.xml`, `public/404.html` when a release would otherwise ship a broken pointer; plus its own report files `prompts/preflight/uni/reports/crawl-audit.md` and `prompts/preflight/uni/reports/_triage.md`
+- **Gate ownership:** this step is the single owner of the build-dependent crawl tests: `npm run build -- --base=...`, `verify:site-identity`, `verify:indexability`, the crawler view, crawl traps, structured data, metadata agreement, the built link graph and the live crawl. `crawl-setup` and `release-check` quote this step's results and never run those tests again.
 - **Companion Readme:** `prompts/preflight/uni/run/read/crawl-guide-readme.md`
 - **Log Entry:** `{ "step_id": "crawl-guide", "branch": "<branch-name>", "version": "<version-tag>", "head_sha": "<HEAD|sandbox-uncommitted>", "platform": "antigravity", "status": "completed", "completed_at": "<YYYY-MM-DDTHH:MM:SSZ>", "touched_files": [] }`
 
@@ -73,7 +74,7 @@ node -e "const fs=require('fs');const h=fs.readFileSync('dist/index.html','utf8'
 # 7\. Evidence, Human Gate And Score Delta
 
 - Quote the commands and counts you actually ran, never a summary of intent.
-- Search Console / Bing verification and sitemap submission are human steps. Report them as `UNRESOLVED` (counted HIGH) unless evidence exists — a verification meta value in `index.html`, a `BingSiteAuth.xml`, or a dated note under `docs/`.
+- Search Console / Bing verification and sitemap submission are human steps owned by `crawl-setup`. Quote its open row and severity count from `prompts/preflight/uni/reports/crawl-audit.md`; do not file or count a second HIGH here. Only when `crawl-setup` has no open row and no evidence exists (a verification meta value in `index.html`, a `BingSiteAuth.xml`, or a dated note under `docs/`) record it `UNRESOLVED` (counted HIGH) here.
 - Read the previous `SCORE:` line and print `SCORE: <before> -> <after> (<delta>)`, then list any issue that disappeared or reappeared compared with that report.
 
 # 8\. Report And Issue Ledger (Required)

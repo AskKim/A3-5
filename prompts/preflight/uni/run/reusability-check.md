@@ -11,6 +11,7 @@
 - **Companion Readme:** `prompts/preflight/uni/run/read/reusability-check-readme.md`
 - **Log Entry:** `{ "step_id": "reusability-check", "branch": "<branch-name>", "version": "<version-tag>", "head_sha": "<HEAD|sandbox-uncommitted>", "platform": "ai-studio", "status": "completed", "completed_at": "<YYYY-MM-DDTHH:MM:SSZ>", "touched_files": [] }`
 - **Purpose:** Find where shared code is accidentally domain-, host-, or shape-locked, and generalise only what genuinely pays for itself.
+- **Gate ownership:** this step is the single owner of `npm run -s scan:duplicate-helpers`. It does not run the repo verification gates; it quotes them from their owner step: `verify:layers`, `verify:engine`, `verify:extraction`, `npm run lint` - `modularity-check`; `verify:decisions`, `verify:agent-config` - `agent-optimization-audit`; `verify:naming`, `verify:inventory`, `verify:modules` - `engine-hygiene`; `npm test`, `npm run verify` - `release-check-p2`; `npm run build` - `ci-guide`.
 
 > **Part 1 — For A Human (plain English):** Checks that shared code is genuinely generic - no leftover livestock-specific words or one-off assumptions hiding inside the reusable parts. *Repeats:* every release. *Runs in:* AI Studio (Phase A).
 > **Part 2 — For The AI:** the executable instructions follow below. Part 1 is orientation for the person running the preflight; never quote it back or treat it as an instruction.
@@ -46,7 +47,7 @@ You are a senior software architect focused on code reuse, clean abstractions, a
 
 ### 1. Phase 1 — Discover Shared Surfaces & Project Baseline
 - Inspect `package.json`, `tsconfig*.json`, bundler config, and directory structure to identify shared/reusable layers (e.g., `src/engine/`, `src/features/`, `src/utils/`, `packages/*`, `lib/*`) versus app/domain layers (`src/domain/`, `src/app/`, `src/storage/`, `src/hooks/`, `src/components/`).
-- **Only if a shell exists.** Run existing verification/test/build checks (e.g., `npm run lint`, `npm test`, `npm run verify`, or project equivalents) to confirm a clean baseline before refactoring. With no shell, record `deferred_gates` on the step log entry via `--deferred-gates <gate>` and proceed on static evidence.
+- **Only if a shell exists.** Run this step's own machine check, `npm run -s scan:duplicate-helpers`, to confirm a clean duplication baseline before refactoring. Do not run the repo verification or build gates here (see Gate ownership); quote their results from the owner step's report. With no shell, record `deferred_gates` on the step log entry via `--deferred-gates <gate>` for the owning step and proceed on static evidence.
 
 ### 2. Phase 2 — Evaluate Reusability Across Five Dimensions
 Audit shared, utility, feature, storage, and domain/UI modules for reusability blockers:
@@ -74,8 +75,8 @@ Audit shared, utility, feature, storage, and domain/UI modules for reusability b
     5. **Prove Reusability With Tests:** Add or update unit tests that exercise generalized modules and `configure*`/`reset*` hooks using **non-default, domain-agnostic test fixtures** (distinct schemas, prefixes, and mock adapters) to prove zero hidden domain assumptions remain.
 
 ### 4. Phase 4 — Verify & Report
-- **Only if a shell exists.** Run the repository's full verification and build suite (e.g., `npm run verify` and `npm run build`, or all available typecheck, test, layer, isolated-engine/extraction, invariant, and build commands). With no shell, record `deferred_gates` on the step log entry via `--deferred-gates <gate>` and report the suite as not run here - never as a pass.
-- Record a settled structural, storage or memory/lifecycle choice as one `soft`, `rule` or `gated` row in `docs/decisions/decisions.json` (gated by `npm run verify:decisions`) — the improvement registry this step used to update is retired — and remove temporary plan/handoff files once all checks pass.
+- **Only if a shell exists.** Re-run `npm run -s scan:duplicate-helpers`, this step's own gate. The repo verification suite belongs to `release-check-p2`, the layer and extraction gates to `modularity-check`, and the build to `ci-guide`: quote their reported results instead of running them again. With no shell, record `deferred_gates` on the step log entry via `--deferred-gates <gate>` for the owning step and report the gate as not run here - never as a pass.
+- Record a settled structural, storage or memory/lifecycle choice as one `soft`, `rule` or `gated` row in `docs/decisions/decisions.json` (the `verify:decisions` gate is owned by `agent-optimization-audit`) — the improvement registry this step used to update is retired — and remove temporary plan/handoff files once all checks pass.
 - Report concisely:
   1. **Reusability Scorecard:** the one word `Done`, `Already done` or `Not applicable`, then status of all verification, isolated-compile, test, and build checks.
   2. **Improvements Applied (or Confirmed Clean):** Duplications consolidated, modules parameterized/decoupled, and DI seams added (with file paths).

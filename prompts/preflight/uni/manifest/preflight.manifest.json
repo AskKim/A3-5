@@ -66,7 +66,7 @@
       "type": "REUSABLE",
       "phase": "A",
       "runners": ["ai-studio", "freebuff"],
-      "instruction": "static layer/cycle/boundary audit; run the gates only if a shell exists, otherwise record `deferred_gates` (via `--deferred-gates`) for `ci-guide` to run",
+      "instruction": "static layer/cycle/boundary audit; the single owner of `verify:layers`, `verify:engine`, `verify:extraction` and `npm run lint`; run those gates only if a shell exists, otherwise record `deferred_gates` (via `--deferred-gates`) for the owning step or `ci-guide` (fallback) to run",
       "description": "Layer, cycle and boundary audit.",
       "report": "reports/modularity-audit.md"
     },
@@ -106,7 +106,7 @@
       "type": "REUSABLE",
       "phase": "A",
       "runners": ["ai-studio", "freebuff"],
-      "instruction": "static duplication/parameterisation/portability audit; run the gates only if a shell exists, otherwise record `deferred_gates` (via `--deferred-gates`) for `ci-guide` to run",
+      "instruction": "static duplication/parameterisation/portability audit; the single owner of `scan:duplicate-helpers`; run that gate only if a shell exists, otherwise record `deferred_gates` (via `--deferred-gates`) for the owning step or `ci-guide` (fallback) to run",
       "description": "Duplication, parameterisation and portability audit.",
       "report": "reports/reusability-audit.md"
     },
@@ -198,7 +198,7 @@
       "type": "FIRST_TIME",
       "phase": "B",
       "runners": ["antigravity", "freebuff"],
-      "instruction": "record the local environment baseline once: git, node, npm, `npm ci`, `tsc`, dev-server isolation",
+      "instruction": "record the local environment baseline once: git, node, npm, `npm ci`, dev-server isolation, and quote `modularity-check`'s typecheck result",
       "description": "Baseline environment checks.",
       "report": "reports/ai-baseline.md"
     },

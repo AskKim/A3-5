@@ -28,8 +28,8 @@
 # 2\. Baseline Checks (read-only)
 
 - `npm --version` and `node --version` answer; if `node_modules/` is missing, run `npm ci` and note the exit status.
-- `npm run -s preflight:lint` prints `PREFLIGHT_LINT_OK`.
-- `npm run -s lint` (`tsc --noEmit`) exits 0 in the current tree; record failures instead of fixing them in this step.
+- `npm run -s preflight:lint` prints `PREFLIGHT_LINT_OK`. The linter is owned by `scripts-lint-setup`; this baseline only records the output it observes here, and later steps quote that step's result.
+- Do not run `npm run -s lint` (`tsc --noEmit`) here: `modularity-check` owns that gate. Quote its reported exit status; when it has not run for this branch and version, record the typecheck as `NOT RUN` rather than running it again.
 - Confirm `.env.example` exists and still says no required environment variables; there is no backend and no required secret.
 - Confirm `/import/` and `/old/` are unreachable: the dev server returns 403 for both paths, and no `src/` file imports them.
 

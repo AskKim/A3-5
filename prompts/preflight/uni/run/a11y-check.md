@@ -6,7 +6,8 @@
 - **Phase & Lifecycle:** Phase A (ai-studio) \[REUSABLE\]  
 - **Allowed Diff Scope:** Changed UI/ARIA/CSS/HTML diff files (deep read) plus a route sweep of the cheap invariants below (bounded-read \<= 256 KB/file; never scan full trees); plus its own report `prompts/preflight/uni/reports/a11y-check.md` and one line in `prompts/preflight/uni/reports/_triage.md`  
 - **Companion Readme:** `prompts/preflight/uni/run/read/a11y-check-readme.md`  
-- **Baseline Artifact:** `prompts/preflight/uni/reports/a11y-baseline.md` (missing -> report it, do not silently re-baseline)  
+- **Baseline Artifact:** `prompts/preflight/uni/reports/a11y-baseline.md` (missing -> report it, do not silently re-baseline)
+- **Gate ownership:** this step is the single owner of `verify:a11y-targets`, `verify:a11y-keyboard`, `verify:reflow`, `verify:contrast`, `verify:browser-floor` and `verify:reflow-browser`. Other steps quote this report instead of running those gates; `a11y-setup` writes the baseline by hand and does not run them.  
 - **Log Entry:** `{ "step_id": "a11y-check", "branch": "<branch-name>", "version": "<version-tag>", "head_sha": "<HEAD|sandbox-uncommitted>", "platform": "ai-studio", "status": "completed", "completed_at": "<YYYY-MM-DDTHH:MM:SSZ>", "touched_files": [] }`
 
 > **Part 1 — For A Human (plain English):** Re-runs the accessibility audit before a release and fixes only what genuinely regressed, so the app stays usable by keyboard and screen reader. *Repeats:* every release. *Runs in:* AI Studio (Phase A).
