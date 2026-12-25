@@ -335,14 +335,25 @@ jobs:
             esac
           }
 
+          is_io_path() {
+            case "$1" in
+              aistudio-io/*) return 0 ;;
+              *) return 1 ;;
+            esac
+          }
+
+          is_syncable_path() {
+            is_runtime_path "$1" || is_io_path "$1"
+          }
+
           APPLIED=0
           while IFS=$'\t' read -r status path new_path; do
             if [[ "$status" == R* ]]; then
-              if ! is_excluded "$path" && is_runtime_path "$path"; then
+              if ! is_excluded "$path" && is_syncable_path "$path"; then
                 git rm -f --ignore-unmatch "$path" || true
                 APPLIED=$((APPLIED + 1))
               fi
-              if [ -n "${new_path:-}" ] && ! is_excluded "$new_path" && is_runtime_path "$new_path"; then
+              if [ -n "${new_path:-}" ] && ! is_excluded "$new_path" && is_syncable_path "$new_path"; then
                 mkdir -p "$(dirname "$new_path")"
                 cp "$DEV_DIR/$new_path" "$new_path"
                 git add "$new_path"
@@ -356,7 +367,7 @@ jobs:
               echo "::warning::Skipping dev-repo change to '${target_path}' — packages/engine is a submodule in this repo; port engine edits to AskKim/offline-pwa-engine instead."
               continue
             fi
-            if is_excluded "$target_path" || ! is_runtime_path "$target_path"; then
+            if is_excluded "$target_path" || ! is_syncable_path "$target_path"; then
               continue
             fi
 
@@ -373,7 +384,7 @@ jobs:
 
           if git diff --cached --quiet; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
-            echo "No runtime file changes to sync back."
+            echo "No runtime or aistudio-io/ file changes to sync back."
             exit 0
           fi
 
@@ -411,7 +422,7 @@ jobs:
           esac
 
           PR_BODY=$(cat <<EOF
-          Automated runtime-only sync of **${APPLIED}** changed path operation(s) from \`${DEV_REPO}@${DEV_BRANCH}\`.
+          Automated sync of **${APPLIED}** changed path operation(s) (runtime and \`aistudio-io/\`) from \`${DEV_REPO}@${DEV_BRANCH}\`.
 
           ${ANCHOR_NOTE}
 
