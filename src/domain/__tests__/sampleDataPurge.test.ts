@@ -519,7 +519,7 @@ describe('sample data purges', () => {
     expect(again.removedTotalRecords).toBe(0);
   });
 
-  it('keeps a sample animal the keeper has saved, and says how many it keeps', () => {
+  it('removes a sample animal the keeper has edited, and says how many edited went', () => {
     const base = populate(buildFullPredefinedSampleSnapshot());
     const seedRabbit = base.animals.find(
       (a) => a.species === 'Rabbit' && isSampleTestingId(a.id)
@@ -528,26 +528,26 @@ describe('sample data purges', () => {
     const before: WorkspaceSnapshot = {
       ...base,
       animals: base.animals.map((a) =>
-        a.id === seedRabbit.id ? { ...a, name: 'My Kept Rabbit', updatedAt: '2026-02-02T00:00:00.000Z' } : a
+        a.id === seedRabbit.id ? { ...a, name: 'My Edited Rabbit', updatedAt: '2026-02-02T00:00:00.000Z' } : a
       ),
     };
+    // Editing does not convert a sample animal: it still counts as sample data.
     expect(countSpeciesTestingRecords(before, 'Rabbit')).toBe(
-      countSpeciesTestingRecords(base, 'Rabbit') - 1
+      countSpeciesTestingRecords(base, 'Rabbit')
     );
     expect(countEditedSampleAnimals(before, 'Rabbit')).toBe(1);
 
     const result = purgeSpeciesTestingDataPure(before, 'Rabbit');
     const after = result.nextSnapshot;
 
-    expect(result.keptEditedAnimals).toBe(1);
-    expect(after.animals.find((a) => a.id === seedRabbit.id)?.name).toBe('My Kept Rabbit');
+    expect(result.removedEditedAnimals).toBe(1);
+    expect(after.animals.find((a) => a.id === seedRabbit.id)).toBeUndefined();
     expect(result.removedAnimals).toBe(
       before.animals.filter(
-        (a) => a.species === 'Rabbit' && isSampleTestingId(a.id) && a.id !== seedRabbit.id
+        (a) => a.species === 'Rabbit' && isSampleTestingId(a.id)
       ).length
     );
-    // Nothing is left to remove for that animal, so a second run keeps it too.
-    expect(purgeSpeciesTestingDataPure(after, 'Rabbit').keptEditedAnimals).toBe(1);
+    expect(purgeSpeciesTestingDataPure(after, 'Rabbit').removedEditedAnimals).toBe(0);
   });
 
   it('deletes only live Rabbit rows across every collection, keeping the sample herd and Goat rows', () => {

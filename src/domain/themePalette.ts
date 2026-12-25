@@ -56,6 +56,41 @@ export const DEFAULT_WARM_THEME_COLORS: Required<CustomThemeColors> = {
   darkSurface: '#172219',
 };
 
+const ACCESSIBLE_HIGH_CONTRAST_COLORS: Required<CustomThemeColors> = {
+  // Warm High Contrast (Light)
+  lightPrimary: '#1E5A34',
+  lightAccent: '#8A2F12',
+  lightMale: '#1C4D6B',
+  lightCanvas: '#F7F1E5',
+  lightSurface: '#FFFBF4',
+  // High Contrast Woodland (Dark)
+  darkPrimary: '#B4F0C6',
+  darkAccent: '#8F3618',
+  darkMale: '#A9D8F5',
+  darkCanvas: '#0A110D',
+  darkSurface: '#121B15',
+};
+
+// Derived tones for Accessible High Contrast: ink, muted, subtle, border, terracotta text,
+// sage/terracotta/slate tints, placeholder and danger, in the order of the token list below.
+const ACCESSIBLE_HIGH_CONTRAST_DERIVED: Record<'light' | 'dark', readonly string[]> = {
+  light: ['#241E18', '#65605A', '#E8E2D7', '#807A74', '#8A2F12', '#DBE1D5', '#EFDED4', '#DFE3E1', '#716B65', '#B1372A'],
+  dark: ['#EFECE4', '#A4A69E', '#242C26', '#84877F', '#C28066', '#2C3D31', '#352316', '#2A3939', '#82857D', '#F28B82'],
+};
+
+const ACCESSIBLE_HIGH_CONTRAST_TOKENS = [
+  'ink',
+  'muted',
+  'subtle',
+  'border',
+  'terracotta',
+  'sage-tint',
+  'terracotta-tint',
+  'slate-tint',
+  'placeholder',
+  'danger',
+];
+
 const WORKSPACE_CSS_TOKEN_NAMES: SemanticCssVariableTokenNames = {
   canvas: '--workspace-canvas',
   surface: '--workspace-surface',
@@ -137,6 +172,12 @@ export const WARM_THEME_PRESETS: ThemePresetOption[] = [
       darkSurface: '#211D18',
     },
   },
+  {
+    id: 'accessible-high-contrast',
+    name: 'Accessible High Contrast',
+    description: 'Light and dark colours tuned so every text pair reaches WCAG AA and control borders reach 3:1.',
+    colors: { ...ACCESSIBLE_HIGH_CONTRAST_COLORS },
+  },
 ];
 
 /**
@@ -158,6 +199,19 @@ export function relativeLuminance(hex: string): number {
  */
 function pickContrastInk(bgHex: string): string {
   return pickReadableContrastInk(bgHex, '#0D2616', '#FFF8F0');
+}
+
+/**
+ * True only when the stored colours match the Accessible High Contrast preset exactly (all ten hex
+ * values, case-insensitive). No settings field marks the preset: hand-editing any colour leaves it
+ * and falls back to the normal alpha-1 formulas.
+ */
+function isAccessibleHighContrastColors(custom?: CustomThemeColors): boolean {
+  if (!custom) return false;
+  const preset = ACCESSIBLE_HIGH_CONTRAST_COLORS;
+  return (Object.keys(preset) as (keyof CustomThemeColors)[]).every(
+    (key) => custom[key]?.toUpperCase() === preset[key].toUpperCase()
+  );
 }
 
 /**
@@ -199,6 +253,17 @@ export function resolveThemeCssVariables(
       tokenNames: WORKSPACE_CSS_TOKEN_NAMES,
     }
   );
+  // Decision 2026-12-24-add-accessible-high-contrast-palette: the Accessible High Contrast preset
+  // overrides its derived tones so every text pair clears 4.6:1 and every border clears 3.1:1 in
+  // both modes. Every other palette keeps the alpha-1 branch below unchanged.
+  if (isAccessibleHighContrastColors(custom)) {
+    ACCESSIBLE_HIGH_CONTRAST_TOKENS.forEach((name, index) => {
+      vars[`--workspace-${name}`] = ACCESSIBLE_HIGH_CONTRAST_DERIVED[themeMode][index];
+    });
+    vars['--workspace-control-border'] = vars['--workspace-border'];
+    vars['--workspace-terracotta-button'] = vars['--workspace-accent-fill'];
+    return vars;
+  }
   // Decision 2026-12-24-restore-alpha-1-warm-palette-and-picker: restore the v0.1.0-alpha.1
   // derived tones (soft warm borders, muted text and terracotta text) in both themes.
   const canvas = vars['--workspace-canvas'];

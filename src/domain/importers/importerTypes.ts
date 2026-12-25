@@ -23,7 +23,14 @@ import {
   ShowEvent,
   SpeciesProfile,
 } from '../models';
-import type { AnimalImportConflict, AnimalImportLikelyMatch } from './conflictResolver';
+import type {
+  AnimalImportConflict,
+  AnimalImportLikelyMatch,
+  SampleParentImportChoice,
+  SampleParentImportImpact,
+} from './conflictResolver';
+
+export type { SampleParentImportChoice, SampleParentImportImpact };
 import type { CsvDateWindow } from './csvDateWindow';
 import type {
   GenericPlatformImporter,
@@ -278,6 +285,13 @@ export interface PlatformImportPreview {
    * that did not match any animal row in the spreadsheet or preexisting workspace herd.
    */
   unresolvedParentLinks?: UnresolvedParentLink[];
+  /**
+   * Imported animals a sample parent (or a match with a sample animal itself) would make sample
+   * data, flagged for the keeper's choice in the review. Absent when none.
+   */
+  sampleParentImpact?: SampleParentImportImpact | null;
+  /** The keeper's choice for `sampleParentImpact`, set at commit; absent means `keep-mine`. */
+  sampleParentChoice?: SampleParentImportChoice;
   /**
    * Privacy-safe manifest of filenames, row counts, and column headers (zero breeder PII)
    * so users can inspect or share exact export structure for QA tuning.

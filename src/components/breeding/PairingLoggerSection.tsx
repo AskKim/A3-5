@@ -19,9 +19,11 @@ import {
   BreedingStatus,
   formatBreedingStatusForSpecies,
   formatReadableDate,
+  collectSampleManagedAnimalIds,
   getSpeciesParentLabels,
   ServiceFeeDirection,
 } from '../../domain/models';
+import { SampleParentWarning } from '../SampleParentWarning';
 import { formatPairingLabel } from '../../domain/pairingLabel';
 
 import { ParentPicker } from '../SearchableParentPicker';
@@ -34,8 +36,11 @@ import {
 import type { BreedingBindings } from './useBreedingBindings';
 import { RecordField } from '../RecordField';
 
+const INPUT_CLASS = 'w-full min-h-[44px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm';
+
 type PairingLoggerSectionProps = Pick<
   BreedingBindings,
+  | 'animals'
   | 'archivedCount'
   | 'archivedDamSelection'
   | 'archivedSireSelection'
@@ -129,7 +134,7 @@ function buildChorePreviewHint(args: {
 }
 
 export function PairingLoggerSection(props: PairingLoggerSectionProps) {
-  const { archivedCount, archivedDamSelection, archivedSireSelection, autoCascade, baseId, bredDateIso, breedingSubmitLock, canSubmitBreeding, cancelEditPairing, damId, editingPairing, females, geneticsPanelOn, handleLogSubmit, includeArchivedParents, loggerSectionRef, males, notes, previewTasks, quickDamName, quickSireName, resolvedCurrency, resolvedSchedule, serviceFeeDirection, serviceFeeInput, setAutoCascade, setBredDateIso, setDamId, setIncludeArchivedParents, setNotes, setQuickAddDam, setQuickAddSire, setQuickDamName, setQuickSireName, setServiceFeeDirection, setServiceFeeInput, setSireId, setStatus, sireId, speciesProfile, status, tasks, usingQuickDam, usingQuickSire } = props;
+  const { animals, archivedCount, archivedDamSelection, archivedSireSelection, autoCascade, baseId, bredDateIso, breedingSubmitLock, canSubmitBreeding, cancelEditPairing, damId, editingPairing, females, geneticsPanelOn, handleLogSubmit, includeArchivedParents, loggerSectionRef, males, notes, previewTasks, quickDamName, quickSireName, resolvedCurrency, resolvedSchedule, serviceFeeDirection, serviceFeeInput, setAutoCascade, setBredDateIso, setDamId, setIncludeArchivedParents, setNotes, setQuickAddDam, setQuickAddSire, setQuickDamName, setQuickSireName, setServiceFeeDirection, setServiceFeeInput, setSireId, setStatus, sireId, speciesProfile, status, tasks, usingQuickDam, usingQuickSire } = props;
   // A browser sandbox override must re-gate the genetics panel live; one subscription here covers
   // the check below, the same way `ModuleOwned` does it.
   useSyncExternalStore(
@@ -199,6 +204,10 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
     editingPairing && !loggerStatuses.includes(editingPairing.status)
       ? [...loggerStatuses, editingPairing.status]
       : loggerStatuses;
+  const sampleManagedIds = collectSampleManagedAnimalIds(animals);
+  const sampleParentSelected =
+    (!usingQuickSire && sampleManagedIds.has(sireId)) ||
+    (!usingQuickDam && sampleManagedIds.has(damId));
   const choreHint = buildChorePreviewHint({
     hasSire,
     hasDam,
@@ -416,7 +425,7 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
                 id={`${baseId}-status`}
                 value={status}
                 onChange={(e) => setStatus(e.target.value as BreedingStatus)}
-                className="w-full min-h-[44px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
+                className={INPUT_CLASS}
               >
                 {statusChoices.map((st) => (
                   <option key={st} value={st}>
@@ -445,7 +454,7 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
                   aria-label="Stud or service fee direction"
                   value={serviceFeeDirection}
                   onChange={(e) => setServiceFeeDirection(e.target.value as ServiceFeeDirection)}
-                  className="w-full min-h-[44px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
+                  className={INPUT_CLASS}
                 >
                   <option value="none">No Stud / Service Fee</option>
                   <option value="earned">Stud Fee Earned (My {speciesProfile.maleLabel})</option>
@@ -483,7 +492,7 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
             placeholder="Breeding notes (e.g. 7 AM)"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            className="w-full min-h-[44px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
+            className={INPUT_CLASS}
           />
 
           <label
@@ -545,6 +554,8 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
               ))}
             </div>
           )}
+
+          {sampleParentSelected && <SampleParentWarning subject="offspring" />}
 
           <button
             type="submit"

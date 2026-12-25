@@ -17,7 +17,6 @@
  */
 import { useCallback } from 'react';
 import type {
-  Animal,
   WorkspaceSnapshot,
   WorkspaceTask,
   BreedingRecord,

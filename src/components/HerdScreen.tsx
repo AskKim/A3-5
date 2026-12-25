@@ -96,8 +96,6 @@ import {
   CareLogType,
   getSpeciesIdentifierLabels,
   countSpeciesTestingRecords,
-  isSampleRecordAnimal,
-  isSampleTestingId,
   collectSampleManagedAnimalIds,
   isAnimalAvailableForSale,
   resolveSpeciesHerdView,
@@ -254,14 +252,13 @@ export function HerdScreen({
     () => countSpeciesTestingRecords(snapshot, speciesProfile.name),
     [snapshot, speciesProfile.name]
   );
-  // A Sample chip is a claim about provenance, so it lasts only while the record is untouched: the
-  // first owner edit moves `updatedAt` past `createdAt` and the chip stops.
+  // Sample animals are always sample animals: the chip stays after an edit, and descendants of a
+  // sample parent carry it too.
   const sampleManagedIds = useMemo(
     () => collectSampleManagedAnimalIds(snapshot.animals),
     [snapshot.animals]
   );
-  const isSampleAnimal = (animal: { id: string; createdAt?: string; updatedAt?: string }) =>
-    isSampleTestingId(animal.id) ? isSampleRecordAnimal(animal) : sampleManagedIds.has(animal.id);
+  const isSampleAnimal = (animal: { id: string }) => sampleManagedIds.has(animal.id);
   const {
     query,
     setQuery,

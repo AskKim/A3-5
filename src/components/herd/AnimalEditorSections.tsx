@@ -36,6 +36,7 @@ import {
 import type { calculatePairingCoi } from '../../domain/pedigreeCalculator';
 import { getPedigreeCompletenessSummary } from '../../domain/pedigreeCalculator';
 import { ParentPicker } from '../SearchableParentPicker';
+import { SampleParentWarning } from '../SampleParentWarning';
 import { ModuleOwned } from '../ModuleOwned';
 import { RecordField } from '../RecordField';
 
@@ -987,27 +988,7 @@ export function AnimalEditorLineageParents({
               </RecordField>
             </div>
 
-            {showSampleParentWarning && (
-              <div
-                role="alert"
-                data-testid="sample-parent-warning"
-                className="mt-3 p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border-2 border-[var(--workspace-terracotta)] text-xs text-[var(--workspace-ink)] flex items-start gap-2.5"
-              >
-                <AlertTriangle
-                  className={EDITOR_ALERT_ICON_CLASS}
-                  aria-hidden="true"
-                />
-                <div className="min-w-0 space-y-1">
-                  <p className="font-semibold text-[var(--workspace-terracotta)]">
-                    Sample parent selected — this animal will be sample data too
-                  </p>
-                  <p className="leading-relaxed">
-                    This animal has a sample parent, so saving makes it sample data too. Remove the sample
-                    parent to save it as your own.
-                  </p>
-                </div>
-              </div>
-            )}
+            {showSampleParentWarning && <SampleParentWarning />}
 
           </div>
   );
