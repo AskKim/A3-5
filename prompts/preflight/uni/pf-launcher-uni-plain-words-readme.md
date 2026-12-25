@@ -94,7 +94,7 @@ never appear in the plan.
 - **`track` splits the tails.** `preflight` steps are the sweep; `release` steps belong to
   `pf-release-uni.md` and are invisible to `--plan` and to the sweep's completeness check.
 - **One filter, one source of truth.** `sweep-status.mjs` exports `completedStepIds` (branch +
-  version, never HEAD) and `planSteps` (phase order, bracket, retired set). `--plan` and
+  version, never HEAD) and `planSteps` (phase order, bracket). `--plan` and
   `preflight-state.mjs --require-sweep` both go through them, so they cannot disagree.
 - **The bracket is enforced, not documented.** `preflight-log.mjs` refuses a step whose
   `runners` do not include the logging platform (`PLATFORM_NOT_ALLOWED`), for every status:
@@ -102,5 +102,6 @@ never appear in the plan.
 - **Adoption is explicit.** A ledger stamped for another branch refuses to record without
   `--adopt` (`STATE_BRANCH_MISMATCH`); `--plan` reports `branch_mismatch` and `adopt_hint`
   instead of refusing, because reading is always safe. Tests: `preflightPlan.test.ts`.
-- **The ledger is output, not source.** Writing the state file, the step reports and the
-  single-use step lines is what a run does; a sweep never edits anything under `src/`.
+- **The ledger is output, not source.** Writing the state file and the step reports is what a run
+  does; a sweep never edits anything under `src/`. The launcher is never edited by a run: every
+  step line stays armed, so there is no retired-line marker.

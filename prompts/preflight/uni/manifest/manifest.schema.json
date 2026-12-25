@@ -53,7 +53,7 @@
           "file": { "type": "string", "pattern": "^run/[a-z0-9-]+\\.md$" },
           "type": {
             "enum": ["FIRST_TIME", "REUSABLE"],
-            "description": "Exactly two types. FIRST_TIME retires after its first clean run; REUSABLE never retires, and once-per-release work is handled by the duplicate guard in docs/preflight-state.json."
+            "description": "Exactly two types. FIRST_TIME is setup work, recorded once per branch and version in docs/preflight-state.json; REUSABLE runs again on every sweep that reaches it. Nothing retires in the launcher: the duplicate guard in docs/preflight-state.json skips any step already completed for the same branch, version and HEAD."
           },
           "phase": {
             "enum": ["A", "B"],

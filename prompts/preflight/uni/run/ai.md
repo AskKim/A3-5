@@ -3,7 +3,7 @@
 **Last Updated:** November 28, 2026, 2:30 AM CST **Execution & Standalone Mode:** Phase B (Anti-Gravity / local CLI) \[FIRST-TIME-SINGLE-USE\] in pf-launcher-uni.md; can also be read and run standalone.
 
 - **Step ID:** ai-baseline
-- **Phase & Lifecycle:** Phase B (antigravity / freebuff) \[FIRST-TIME-SINGLE-USE\] (retires via AGENT\_SKIP\_LINE); moved out of Phase A because it runs `npm ci`, `tsc`, and a dev-server probe
+- **Phase & Lifecycle:** Phase B (antigravity / freebuff) \[FIRST-TIME-SINGLE-USE\]; moved out of Phase A because it runs `npm ci`, `tsc`, and a dev-server probe
 - **Allowed Diff Scope:** none - environment verification, `docs/preflight-state.json` logging only
 - **Companion Readme:** `prompts/preflight/uni/run/read/ai-readme.md`
 - **Log Entry:** `{ "step_id": "ai-baseline", "branch": "<branch-name>", "version": "<version-tag>", "head_sha": "<HEAD|sandbox-uncommitted>", "platform": "antigravity", "status": "completed", "completed_at": "<YYYY-MM-DDTHH:MM:SSZ>", "touched_files": [] }`

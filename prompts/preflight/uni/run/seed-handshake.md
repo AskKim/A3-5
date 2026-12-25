@@ -3,7 +3,7 @@
 **Last Updated:** November 28, 2026, 2:30 AM CST **Execution & Standalone Mode:** Phase A (AI Studio) \[FIRST-TIME-SINGLE-USE\] in pf-launcher-uni.md; can also be read and run standalone.
 
 - **Step ID:** seed-handshake
-- **Phase & Lifecycle:** Phase A (ai-studio) \[FIRST-TIME-SINGLE-USE\] (retires via AGENT\_SKIP\_LINE)
+- **Phase & Lifecycle:** Phase A (ai-studio) \[FIRST-TIME-SINGLE-USE\]
 - **Allowed Diff Scope:** `docs/preflight-state.json` (create), `.nojekyll` (create), `THIRD_PARTY_NOTICES.md` (create only when absent), `LICENSE` (read-only)
 - **Companion Readme:** `prompts/preflight/uni/run/read/seed-handshake-readme.md`
 - **Log Entry:** `{ "step_id": "seed-handshake", "branch": "<branch-name>", "version": "<version-tag>", "head_sha": "<HEAD|sandbox-uncommitted>", "platform": "ai-studio", "status": "completed", "completed_at": "<YYYY-MM-DDTHH:MM:SSZ>", "touched_files": [] }`

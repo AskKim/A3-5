@@ -470,7 +470,7 @@
         {
           "filePath": "prompts/preflight/uni/pf-launcher-uni.md",
           "requiredSubstrings": [
-            "AGENT_SKIP_LINE",
+            "<!-- PHASE_B_STEPS_END -->",
             "=== CONSTRAINTS ===",
             "<!-- PHASE_A_STEPS_START -->",
             "<!-- PHASE_B_STEPS_START -->",
