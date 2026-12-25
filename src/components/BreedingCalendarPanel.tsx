@@ -120,7 +120,6 @@ export function BreedingCalendarPanel({
   const [weatherFailed, setWeatherFailed] = useState(false);
   const [locationQuery, setLocationQuery] = useState<string>('');
   const [locationResults, setLocationResults] = useState<WeatherLocationSearchResult[]>([]);
-  const [locationSearched, setLocationSearched] = useState(false);
   const [locationError, setLocationError] = useState<string | null>(null);
   const [manualLat, setManualLat] = useState<string>(() =>
     weatherConfig.latitude !== null ? String(weatherConfig.latitude) : ''
@@ -276,19 +275,20 @@ export function BreedingCalendarPanel({
   const handleLocationSearch = async (e: FormEvent) => {
     e.preventDefault();
     setLocationError(null);
-    setLocationSearched(false);
+    setWeatherMessage(null);
     const res = await locationSearchLock.runLocked(() => searchWeatherLocations(locationQuery));
     if (res.skipped || !res.value || !mountedRef.current) return;
     if (res.value.error) {
       setLocationError(res.value.error);
     }
     setLocationResults(res.value.results);
-    setLocationSearched(!res.value.error && res.value.results.length === 0);
+    if (!res.value.error && res.value.results.length === 0) {
+      setWeatherMessage('No place matched, so check spelling or coordinates.');
+    }
   };
 
   const handleSelectLocation = async (item: WeatherLocationSearchResult) => {
     setLocationResults([]);
-    setLocationSearched(false);
     setLocationError(null);
     setWeatherMessage(null);
     setWeatherFailed(false);
@@ -659,11 +659,6 @@ export function BreedingCalendarPanel({
                     </button>
                   ))}
                 </div>
-              )}
-              {locationSearched && !locationError && (
-                <p className="text-[11px] text-[var(--workspace-muted)]">
-                  No place matched that search, so check the spelling or enter the coordinates manually.
-                </p>
               )}
             </form>
 

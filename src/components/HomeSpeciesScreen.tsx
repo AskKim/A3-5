@@ -548,11 +548,9 @@ export function HomeSpeciesScreen({
           </span>
         </div>
 
-        {speciesAlertRows.length === 0 ? (
-          <p className="text-xs text-[var(--workspace-muted)]">
-            No species added yet, so use Add Species below to add your first one.
-          </p>
-        ) : (
+        {speciesAlertRows.length === 0 && (
+          <p className={MUTED_XS}>No species yet, so use Add Species.</p>
+        )}
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {speciesAlertRows.map((row, index) =>
             HomeSpeciesCard(
@@ -583,7 +581,6 @@ export function HomeSpeciesScreen({
             )
           )}
         </div>
-        )}
 
         {/* Add Species & Import/Export Hub CTAs below all species cards */}
         <div className="pt-2 grid grid-cols-1 sm:grid-cols-2 gap-3">
