@@ -19,6 +19,7 @@ import {
   OptimizedImagePayload,
 } from '../../domain/imageOptimizationSpec';
 import { PHOTO_OFF_DEVICE_SENTENCE } from '../../app/ports/imageOptimizer';
+import { MUTED_TEXT_XS_MEDIUM_CLASS, ROW_BETWEEN_CLASS } from './animalEditorClasses';
 
 interface AnimalEditorPhotoSectionProps {
   inputRef: RefObject<HTMLInputElement | null>;
@@ -63,9 +64,9 @@ export const AnimalEditorPhotoSection: React.FC<AnimalEditorPhotoSectionProps> =
                 e.target.value = '';
               }}
             />
-            <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className={ROW_BETWEEN_CLASS}>
               <div>
-                <span className="text-xs font-medium text-[var(--workspace-muted)]">
+                <span className={MUTED_TEXT_XS_MEDIUM_CLASS}>
                   Add photos (resized to {maxDimension}px for the app)
                 </span>
                 {stagedPhotos.length > 0 && (
