@@ -499,6 +499,16 @@ export function AnimalEditorModal({
     purchaseCostInput, buyerName, forSale, askingPriceInput, saleNotes, sireId, damId, notes,
   ]);
   const openedSnapshotRef = useRef(typedSnapshot);
+  const hasUnsavedTypedFields = typedSnapshot !== openedSnapshotRef.current;
+  useEffect(() => {
+    if (!hasUnsavedTypedFields) return;
+    const onBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = '';
+    };
+    window.addEventListener('beforeunload', onBeforeUnload);
+    return () => window.removeEventListener('beforeunload', onBeforeUnload);
+  }, [hasUnsavedTypedFields]);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [deletedNotice, setDeletedNotice] = useState<string | null>(null);
   const confirmDiscardRowRef = useRef<HTMLDivElement | null>(null);
