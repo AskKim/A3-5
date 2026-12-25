@@ -23,6 +23,10 @@ export type { SyncEntityType, SyncOperation };
 
 export type { SyncConflictEntry } from './syncOutbox/conflictTypes';
 
+/** Keeper notice when a save is refused because sync or another tab changed the row first. */
+export const STALE_RECORD_SAVE_NOTICE =
+  'Not saved: this record changed in another tab. Reload and try again.';
+
 /** Delta file exchanged between devices. */
 export interface DeltaExportFile {
   format: 'pedigree-delta-v1';

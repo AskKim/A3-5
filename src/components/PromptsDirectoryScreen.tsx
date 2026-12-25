@@ -30,7 +30,7 @@ import {
   RefreshCw,
   Search,
 } from 'lucide-react';
-import { useCallback, useId, useMemo, useState } from 'react';
+import { useCallback, useDeferredValue, useId, useMemo, useState } from 'react';
 import { formatByteSizePure } from '../domain/imageOptimizationSpec';
 import {
   buildPromptsCatalogManifest,
@@ -111,6 +111,7 @@ export function PromptsDirectoryScreen({ onBackToAdmin }: PromptsDirectoryScreen
           headers: {
             'Cache-Control': 'no-cache',
           },
+          signal: AbortSignal.timeout?.(8000),
         });
 
         if (!response.ok) {
@@ -170,8 +171,10 @@ export function PromptsDirectoryScreen({ onBackToAdmin }: PromptsDirectoryScreen
     });
   }, [manifest.entries, refreshLock]);
 
+  const deferredSearchQuery = useDeferredValue(searchQuery);
+
   const filteredEntries = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
+    const q = deferredSearchQuery.trim().toLowerCase();
     if (!q) return manifest.entries;
     return manifest.entries.filter(
       (entry) =>
@@ -180,7 +183,7 @@ export function PromptsDirectoryScreen({ onBackToAdmin }: PromptsDirectoryScreen
         entry.summary.toLowerCase().includes(q) ||
         entry.whenToUse.toLowerCase().includes(q)
     );
-  }, [manifest.entries, searchQuery]);
+  }, [manifest.entries, deferredSearchQuery]);
 
   const { active: activePrompts, archived: archivedPrompts } = useMemo(
     () => partitionPromptsByStatus(filteredEntries),

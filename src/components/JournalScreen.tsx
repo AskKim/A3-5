@@ -39,7 +39,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { FormEvent, useCallback, useId, useMemo, useRef, useState } from 'react';
+import { FormEvent, useCallback, useDeferredValue, useId, useMemo, useRef, useState } from 'react';
 import { ConfirmDeletePrompt } from './ConfirmDeletePrompt';
 import {
   createJournalEntryDraft,
@@ -244,11 +244,13 @@ export function JournalScreen({
 
   const stats = useMemo(() => summarizeJournalStats(journalEntries), [journalEntries]);
 
+  const deferredQuery = useDeferredValue(query);
+
   const filteredEntries = useMemo(() => {
     const base = filterAndSearchJournalEntries(
       journalEntries,
       {
-        query,
+        query: deferredQuery,
         colorCategory: categoryFilter,
         minStars: minStarsFilter,
         pinnedOnly,
@@ -257,7 +259,7 @@ export function JournalScreen({
     );
     if (activeMonthFilter === 'all') return base;
     return base.filter((e) => e.entryDateIso.startsWith(activeMonthFilter));
-  }, [journalEntries, query, categoryFilter, minStarsFilter, pinnedOnly, activeMonthFilter, animals]);
+  }, [journalEntries, deferredQuery, categoryFilter, minStarsFilter, pinnedOnly, activeMonthFilter, animals]);
 
   const monthGroups = useMemo(
     () => groupJournalEntriesByMonthAndDate(filteredEntries),

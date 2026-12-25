@@ -137,3 +137,35 @@ FLAG (flagged=1 unresolved=1). Re-run at `origin/main` `6344e6f86` (alpha.4): no
 `prompts/preflight/uni/reports/crawl-audit.md`, `prompts/preflight/uni/reports/_triage.md`. No source, asset, gate, config or deploy file changed.
 
 SEVERITY: crit=0 high=3 med=0 low=0 info=0
+
+## Re-check | 2026-12-25T06:01:30Z | freebuff | sweep-alpha4-main-2026-12-25 @ 0.1.0-alpha.4
+
+SCORE: 92 -> 92 (0)
+ISSUES: 1 (crit=0 high=1 med=0 low=0)
+CRAWLER VIEW: text=763 h1=1
+URL SPACE: sitemap=10 screens=10
+
+## Verdict
+
+FLAG (flagged=1 unresolved=1). Re-run at `origin/main` `9bf8663c7` (alpha.4): nothing regressed since the 20:38Z re-check. Subpath build `npm run build -- --base="/A3-5/"` exit 0 (123 precache entries / 4,641.58 KiB); `verify:site-identity -- --base="/A3-5/"` exit 0 (10 canonicals, 10 sitemap URLs, robots.txt and 404.html agree on `https://askkim.github.io/A3-5/`); `verify:indexability` exit 0 (10 pages, 10 sitemap URLs, 300+ characters and 7+ anchors per page, structured data valid, every non-asset artifact above 50 KB blocked). Only the owner-only Search Console / Bing verification row remains unresolved.
+
+## Inventory
+
+- **Build and manifests:** `dist/robots.txt`, `sitemap.xml`, `404.html`, `manifest.webmanifest` emitted. Manifest keeps `id=./`, `scope=./`, `start_url=./`, description 120 chars. Root build restored after the check (exit 0, 123 entries / 4,640.95 KiB, 186 files, 8,143,712 bytes, entry `assets/index-BKHBEP0Z.js`).
+- **Crawler view:** `CRAWLER_VIEW text=763 h1=1`, same as the 763 baseline.
+- **Trap scan:** `admin-quick-add-pack.json 112602`; blocked in `dist/robots.txt:8,25` in both crawler groups; `assets/prompts-manifest.json`, `build.json` and `hidden-omitted.json` also disallowed in both groups.
+- **Structured data:** 4 blocks, all parse; `TYPES=WebApplication,WebSite,WebPage,BreadcrumbList`; `WebApplication` has all six required keys and no missing app key.
+- **Live A3-5 preview:** cold `curl` gives `/A3-5/` 200, `/A3-5/robots.txt` 200, `/A3-5/no-such-path-xyz` 404; live robots is the dev-preview `Disallow: /` policy.
+- **Human verification evidence:** no `google-site-verification` or `msvalidate.01` meta, no `dist/BingSiteAuth.xml`, no dated Search Console / Bing note under `docs/`. Still the `account-verification-strings` owner row.
+
+## Unresolved
+
+| # | Severity | Item | Owner action | Carried by |
+| --- | --- | --- | --- | --- |
+| 1 | HIGH | Google Search Console / Bing verification and the 10-URL sitemap submission have no evidence in the tree | Set the three verification secrets, verify both properties, submit the sitemap, read back Success, record the date and URL counts in this report | `account-verification-strings` (`src/domain/humanAttentionRegister.ts:695-707`) |
+
+## Files Changed
+
+`prompts/preflight/uni/reports/crawl-audit.md`, `prompts/preflight/uni/reports/_triage.md`. No source, asset, gate, config or deploy file changed.
+
+SEVERITY: crit=0 high=1 med=0 low=0 info=0

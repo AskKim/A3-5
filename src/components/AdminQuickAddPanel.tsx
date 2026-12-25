@@ -12,7 +12,7 @@
  * parent to refresh the snapshot after a direct batch write or clear.
  */
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ADMIN_QUICK_ADD_COUNT_PRESETS,
   ADMIN_QUICK_ADD_CUSTOM_MAX,
@@ -93,13 +93,17 @@ export function AdminQuickAddPanel({
       custom <= ADMIN_QUICK_ADD_CUSTOM_MAX);
   const count = selectedPreset ?? clampAdminQuickAddCount(custom || 1);
   const shownError = customInRange ? error : COUNT_ERROR;
-  const baseIds = selectAdminQuickAddIds(snapshot);
-  const animalIds = [...new Set([...baseIds.animalIds, ...added.a])].filter(
-    (id) => !cleared.a.includes(id)
-  );
-  const photoIds = [...new Set([...baseIds.photoIds, ...added.p])].filter(
-    (id) => !cleared.p.includes(id)
-  );
+  const { animalIds, photoIds } = useMemo(() => {
+    const baseIds = selectAdminQuickAddIds(snapshot);
+    return {
+      animalIds: [...new Set([...baseIds.animalIds, ...added.a])].filter(
+        (id) => !cleared.a.includes(id)
+      ),
+      photoIds: [...new Set([...baseIds.photoIds, ...added.p])].filter(
+        (id) => !cleared.p.includes(id)
+      ),
+    };
+  }, [snapshot, added, cleared]);
   const clearableCount = animalIds.length + photoIds.length;
   const resolveAdapter = (): AdminQuickAddWriteAdapter | null =>
     adapter === undefined ? getStorageStressAdapter() : adapter;

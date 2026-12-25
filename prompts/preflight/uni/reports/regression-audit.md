@@ -1,6 +1,6 @@
 <!-- SPDX-FileCopyrightText: 2024-2026 AskKim -->
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
-# Regression Audit | 2026-12-24T20:13:00Z | Buffy (Codebuff, Freebuff) | run 5 | preflight-alpha4-sweep-2026-12-24 @ 6344e6f86 == origin/main
+# Regression Audit | 2026-12-25T06:03:00Z | Buffy (Freebuff) | run 6 | sweep-alpha4-main-2026-12-25 @ 9bf8663c7 == origin/main
 SCORE: 100
 ISSUES: 0 (crit=0 high=0 med=0 low=0)
 BEHAVIOUR: families=6 verified=6 derived=0 fixtures=9
@@ -8,13 +8,13 @@ UPGRADE: schema 6 -> 6 (sqlite 19) | UNVERIFIED (no previous released build in t
 
 ## Verdict
 
-`SCORE: 100` — PASS (flagged=0 unresolved=0). The previous HIGH is cleared: both Clear All tests pass on this tip (53/53 in `componentsScreenResiduals.test.tsx` and `suggestionsIdeasPort.render.test.tsx`).
+`SCORE: 100` — PASS (flagged=0 unresolved=0). The focused 9-file §3 suite passes 111/111 on this tip; the prior Clear All HIGH stayed fixed in that suite history and is not reopened here. No open regression issue.
 
 ## Inventory
 
-**Track A — expectation integrity.** The branch diff `origin/main...HEAD` is empty (`6344e6f86 == origin/main`), so no test, fixture or snapshot is in this diff. Checked against the previous report's baseline `dbbf42859`: all 9 pinned fixture files of the 6 families are byte-identical (same sha256 and size), while their source modules moved only in `pedigreeCalculator`, `sampleData`, `scheduler`, `speciesMigration` and `models/helpers` since then; the golden tests still pass 116/116. No `.skip`, `.todo`, `xit` or new `as any`/`@ts-ignore`/`@ts-expect-error` is in the §3 test tree. All §3 modules exist; `src/domain/models.ts` is still a re-export barrel and `CURRENT_BACKUP_SCHEMA_VERSION` is now at `src/domain/models/helpers.ts:1276` (recorded below, not chased). No HIGH/MED/LOW issue remains.
+**Track A — expectation integrity.** The branch diff `origin/main...HEAD` is empty (`9bf8663c7 == origin/main`), so no test, fixture or snapshot is in this diff. Checked against the previous report's baseline: all 9 pinned fixture files of the 6 families are byte-identical (same sha256 and size). No `.skip`, `.todo`, `xit` or new `as any`/`@ts-ignore`/`@ts-expect-error` is in the §3 test tree. All §3 modules exist; `src/domain/models.ts` is still a re-export barrel and `CURRENT_BACKUP_SCHEMA_VERSION` is at `src/domain/models/helpers.ts:1276`. No HIGH/MED/LOW issue remains.
 
-**Track B — golden values.** 6 families, 9 pinned files, all expected values are hand-written constants, none regenerated. Focused run on this tip: 10 test files / 116 tests passed.
+**Track B — golden values.** 6 families, 9 pinned files, all expected values are hand-written constants, none regenerated. Focused run on this tip: 9 test files / 111 tests passed.
 
 | Family | Pinned by | sha256[16] / bytes | Pinned pair |
 | --- | --- | --- | --- |

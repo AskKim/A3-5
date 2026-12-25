@@ -20,6 +20,9 @@ import {
   type WeightUnit,
 } from '../../domain/models';
 
+const FILTER_CONTROL = 'min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)] whitespace-nowrap';
+const FILTER_HELP_ID = 'growth-filter-help';
+
 export interface GrowthAnimalPickerProps {
   speciesProfile: SpeciesProfile;
   selectedAnimalIds: string[];
@@ -87,31 +90,31 @@ export function GrowthAnimalPicker(props: GrowthAnimalPickerProps): ReactElement
               <div className="flex flex-wrap gap-1.5">
                 <button
                   type="button"
-                  aria-describedby="growth-filter-help"
+                  aria-describedby={FILTER_HELP_ID}
                   onClick={() => applyPresetSelection('multi')}
-                  className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)] whitespace-nowrap"
+                  className={FILTER_CONTROL}
                 >
                   Multi-Weighed
                 </button>
                 <button
                   type="button"
-                  aria-describedby="growth-filter-help"
+                  aria-describedby={FILTER_HELP_ID}
                   onClick={() => applyPresetSelection('juniors')}
-                  className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)] whitespace-nowrap"
+                  className={FILTER_CONTROL}
                 >
                   Active Juniors
                 </button>
                 <button
                   type="button"
-                  aria-describedby="growth-filter-help"
+                  aria-describedby={FILTER_HELP_ID}
                   onClick={() => applyPresetSelection('littermates')}
-                  className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)] whitespace-nowrap"
+                  className={FILTER_CONTROL}
                 >
                   Largest Litter Cohort
                 </button>
               </div>
               <p
-                id="growth-filter-help"
+                id={FILTER_HELP_ID}
                 className="text-[11px] leading-relaxed text-[var(--workspace-muted)]"
               >
                 Multi-Weighed: up to 6 animals with two or more weight logs. Active Juniors: up to 6
@@ -138,7 +141,7 @@ export function GrowthAnimalPicker(props: GrowthAnimalPickerProps): ReactElement
                 </div>
                 <select
                   aria-label="Filter comparison candidates by sex"
-                  aria-describedby="growth-filter-help"
+                  aria-describedby={FILTER_HELP_ID}
                   value={animalSexFilter}
                   onChange={(e) =>
                     setAnimalSexFilter(e.target.value as 'all' | 'Male' | 'Female')

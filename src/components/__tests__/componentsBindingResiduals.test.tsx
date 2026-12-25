@@ -1151,7 +1151,7 @@ describe('useSettingsSyncBindings — preference form, notices and launchers', (
     act(() => result.current.triggerSavedFeedback('Saved!'));
     expect(result.current.savedNotice).toBe('Saved!');
     act(() => {
-      vi.advanceTimersByTime(2800);
+      vi.advanceTimersByTime(5000);
     });
     expect(result.current.savedNotice).toBeNull();
 

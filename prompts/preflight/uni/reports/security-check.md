@@ -1,3 +1,33 @@
+# Security Check | 2026-12-25T06:02:00Z | freebuff | depth=diff | sweep-alpha4-main-2026-12-25@9bf8663c7
+
+## Verdict
+PASS (flagged=0 unresolved=3) — no credential, advisory, workflow-permission, shipped-origin or import-trust regression in this sweep's change (the branch diff against `origin/main` is empty). Tree-level scans re-run on `9bf8663c7` (engine `0.1.0-alpha.5`) are clean. F1 and F7 are closed via the alpha.5 pin; F8 (LOW, owner decision on SHA pinning), F9 (INFO, documented native vault plaintext) and the 60 s time-boxed full-history secret scan remain open or blocked as recorded below.
+
+## Inventory
+
+- **Change surface:** `git diff --stat origin/main...HEAD -- src public index.html scripts package.json package-lock.json .github/workflows` is empty; HEAD is `9bf8663c7`, the current `origin/main`. No source, manifest, workflow, service worker or shell change in this sweep. Every code track below is therefore checked at tree level, with the diff subject `N/A (unchanged)`.
+- **Secrets and credentials:** tracked-tree regex scan for private-key headers, `AKIA…`, `ghp_…`, `github_pat_`, `sk_live_`, `xox[baprs]-`, `AIza…` and JWT-shaped `eyJ…eyJ` (excluding docs, preflight prompts/reports and vendored OCR payload) → two hits only, both fake test `id_token` values at `src/app/__tests__/googleCalendarOffline.test.ts:125,229`; not credentials. Tracked `.env*`: `.env.example` only; no `*.jks`, `*.keystore`, `*.pem`, `*.p12`, `*.pfx`, `*.key` or `keystore.properties`. Full-history `git log -S` scan: BLOCKED (60 s time-box, not run here).
+- **Dependency and supply chain:** `npm audit --audit-level=high` exit 0 → `found 0 vulnerabilities`. `package-lock.json`: 591 package entries, 585 resolved entries, 0 `http://` or non-HTTPS resolved URLs, 0 `git+`/`file:`/`link:` specifiers, integrity present on all 585 resolved entries. `package.json` pins `@askkim/offline-pwa-engine` `0.1.0-alpha.5`; submodule `packages/engine` at `c169fd134e9545969fc58eef957d659212bfaf93`. No manifest or lockfile change in this sweep.
+- **Workflow and permission drift:** 49 workflow files under `.github/workflows/`: all declare a top-level `permissions:` block, none uses `write-all`, and none has an active `pull_request_target` or `workflow_run` trigger (one commented example at `repo-ops.yml:81`; `deploy-pages.yml:170` only reads `workflow_runs` through the API). No workflow changed in this sweep. Prior release-depth note stays: `oven-sh/setup-bun@v2` and `gradle/actions/setup-gradle@v6` tag pins are F8, an owner policy decision.
+- **Shipped web surface:** fresh `dist/` build stamp `commit 9bf8663c`, `builtAt 2026-12-25T06:01:30.213Z`, `appVersion 0.1.0-alpha.4`; 0 `*.map` and 0 `.env*` files in `dist/`. CSP is present in `dist/index.html` with the same directives and origins as prior runs. Origins found in `dist/` are documented hosts (`askkim.github.io`, Google/Microsoft OAuth and calendar hosts, Open-Meteo, GitHub, `myrabbitry.github.io`, `bit.ly`, framework and licence URLs); no source origin was added in this sweep. No `localhost:3000/dist/tesseract.min.js` or `prompts-prose` bundle string in `dist/`. No new source maps, sink, listener or service-worker change.
+- **Data, crypto and import trust:** sweep diff empty; no new persistence, `crypto.subtle` call, importer/exporter or storage adapter change. Prior release-depth evidence carries: F1 (PDF Flate) and F7 (ZIP forged header) are closed by the alpha.5 engine pin; F2–F5 caps are in place; F6 PBKDF2 floor is 600,000; SVG is rejected before raster decode; OCR assets stay same-origin.
+
+## Unresolved
+
+| Item | Status | Owner / next step |
+| --- | --- | --- |
+| F8 third-party action tags | LOW open, owner decision | Pin `setup-bun`/`setup-gradle` to SHA if the no-SHA-pinning policy changes; currently matches `2026-12-09-no-action-sha-pinning`. Not a code fix. |
+| F9 native vault plaintext | INFO tracked | Existing documented follow-up; no new regression. |
+| Full-history secret scan | BLOCKED (60 s time-box) | Run gitleaks/trufflehog or a longer `git log -S`; partial counts only, not a clean verdict. |
+
+## Files Changed
+
+`prompts/preflight/uni/reports/security-check.md` only (report-only run; no source, gate, config or workflow edit).
+
+SEVERITY: crit=0 high=0 med=0 low=1 info=1
+
+---
+
 # Security Check | 2026-12-24T20:31:24Z | freebuff | depth=diff | preflight-alpha4-sweep-2026-12-24@6344e6f86
 
 ## Verdict
@@ -26,3 +56,38 @@ None.
 `prompts/preflight/uni/reports/security-check.md`; `prompts/preflight/uni/reports/_triage.md` (one line appended). No source, gate, config or workflow edit.
 
 SEVERITY: crit=0 high=0 med=0 low=0 info=0
+
+---
+
+# Security Check | 2026-12-25T05:13Z | freebuff | depth=release | freebuff/sec-scorecard@3ce5ea2dd29afdcd0ed8fbb9fe3fc6f351763f80
+
+## Verdict
+PASS (flagged=0 unresolved=2) — no credential, advisory, workflow-permission, shipped-origin or import-trust regression on current main. Tree-level scans re-run at release depth on `3ce5ea2dd` (engine `0.1.0-alpha.5`). F1 and F7 are closed via the alpha.5 pin; F2–F6 were fixed earlier. Two tracked items remain open but are not code-fixable here: F8 (LOW, owner decision on SHA pinning) and F9 (INFO, documented native vault plaintext). The full-history secret scan stays BLOCKED on a 60 s time-box.
+
+## Inventory
+
+**Track — change surface.** Release depth: every track below ran over the whole tree; no diff subject.
+
+**Track — secrets and credentials.** Tracked-tree scan for private-key headers, `AKIA…`, `ghp_…`, `github_pat_`, `sk_live_`, `xox[baprs]-`, `AIza…` and JWT-shaped `eyJ…eyJ` (excluding docs, preflight prompts/reports and vendored OCR payload) → no hits. Tracked `.env*`: `.env.example` only; no `*.jks`, `*.keystore`, `*.pem`, `*.p12`, `*.pfx`, `*.key`, `keystore.properties`. `git log --all -S` for high-signal literals is BLOCKED on the 60 s time-box (partial counts only, not a clean verdict).
+
+**Track — dependency and supply chain.** `npm audit --audit-level=high` → 0 vulnerabilities. `package-lock.json`: integrity present on all entries; no `http://`, `git+`, `file:` or `link:` specifiers. Engine pinned at `0.1.0-alpha.5`.
+
+**Track — workflow and permission drift.** 49 workflow files under `.github/workflows/`: all declare a top-level `permissions:` block, none uses `write-all`, no active `pull_request_target` (one commented example in `repo-ops.yml:81`). No workflow changed in this run.
+
+**Track — shipped web surface.** CSP injected at build by `scripts/vite-plugin-csp.ts`; no source maps or `.env` in `dist/`. No new origin. Prompts manifest ships titles/summaries only.
+
+**Track — data, crypto and import trust.** F1 (PDF Flate) and F7 (ZIP forged header) are closed by the alpha.5 engine pin. F2–F5 caps in place; F6 PBKDF2 floor at 600,000. No new importer/exporter or storage adapter change in this run. SVG rejected before raster decode; OCR assets same-origin.
+
+## Unresolved
+
+| Item | Status | Owner / next step |
+| --- | --- | --- |
+| F8 third-party action tags | LOW open, owner decision | Pin `setup-bun`/`setup-gradle` to SHA if the no-SHA-pinning policy changes; currently matches `2026-12-09-no-action-sha-pinning`. Not a code fix. |
+| F9 native vault plaintext | INFO tracked | Existing documented follow-up; no new regression. |
+| Full-history secret scan | BLOCKED (60 s time-box) | Run gitleaks/trufflehog or a longer `git log -S`; partial counts only, not a clean verdict. |
+
+## Files Changed
+
+None (report-only run; no source, gate, config or workflow edit).
+
+SEVERITY: crit=0 high=0 med=0 low=1 info=1

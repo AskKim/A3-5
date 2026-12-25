@@ -22,6 +22,7 @@ import { buildSpeciesHerdMap, calculatePairingCoi } from './pedigreeCalculator';
 import {
   createOutboxOperation,
   diffEntityFieldsToOperations,
+  STALE_RECORD_SAVE_NOTICE,
   type SyncOperation,
 } from './syncOutbox';
 
@@ -37,6 +38,7 @@ interface UpdateBreedingPairingParams {
   notes: string;
   autoScheduleChores: boolean;
   suppressStatusMessage?: boolean;
+  editBreedingBaseRev?: number;
 }
 
 interface BreedingPairingEditDeps {
@@ -199,7 +201,15 @@ export default async function updateBreedingPairingAction(
   return deps.enqueueStoreMutation(async () => {
     const currentSnapshot = deps.snapshotRef.current ?? deps.snapshot;
     if (!currentSnapshot) return false;
-    const stored = currentSnapshot.breedings.find((b) => b.id === existing.id) ?? existing;
+    const currentStored = currentSnapshot.breedings.find((b) => b.id === existing.id);
+    const stored = currentStored ?? existing;
+    if (
+      params.editBreedingBaseRev != null &&
+      currentStored?._rev !== params.editBreedingBaseRev
+    ) {
+      deps.notify(STALE_RECORD_SAVE_NOTICE);
+      return false;
+    }
     const targetSpeciesName =
       params.dam?.species || params.sire?.species || stored.species || deps.activeSpeciesName;
     const sp = resolveSpeciesProfile(targetSpeciesName, currentSnapshot.speciesProfiles);
