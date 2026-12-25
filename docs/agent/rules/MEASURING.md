@@ -234,7 +234,7 @@ inventory of every entry in `scripts/gates.json` and where each one gets the fac
 | `verify:wire-index` | Regenerates and compares the wire `INDEX.md` | not a shipped fact | Generated docs index. |
 | `verify:ask` | Reads and parses `docs/agent/team/ask/*.md` | not a shipped fact | Team questions. |
 | `verify:ask-index` | Regenerates and compares the ask `INDEX.md` | not a shipped fact | Generated docs index. |
-| `verify:agent-index` | Reads state/findings pages, README tables and rule pages | not a shipped fact | Documentation index. |
+| `verify:agent-index` | Reads state pages, README tables and rule pages | not a shipped fact | Documentation index. |
 | `verify:workflows-catalog` | Parses workflow YAML comment paragraphs and compares generated `src/app/adminWorkflows.ts` | text-with-a-reason | The workflow YAML comments are the source of the shipped Admin catalog text; there is no build-derived source for the prose. |
 | `verify:wake-cards` | Parses wake card fields | not a shipped fact | Agent process docs. |
 | `verify:field-owners` | Brace-scans `AnimalEditorModal.tsx` save payload and regex-scans component `.tsx` field reads | text-with-a-reason | The shipped screens are the artefact; a destructured, spread or aliased save payload can read as a finding. |

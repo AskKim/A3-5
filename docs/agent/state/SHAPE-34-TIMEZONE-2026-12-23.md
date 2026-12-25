@@ -140,19 +140,12 @@ All files are in `docs/agent/state/shape34-timezone-2026-12-23/`; every name has
 | `28-after-backup-status` | Import/Export after change: `Last backup: Dec 25, 2026, 12:30 AM (.JSON)`, `Latest change: Dec 25, 2026, 12:30 AM`. |
 | `29-back-backup-status` | Import/Export back: `Last backup: Dec 24, 2026, 4:30 AM (.JSON)`, `Latest change: Dec 24, 2026, 4:30 AM`. |
 
-![390 × 844: Amber profile birth date in the baseline](./shape34-timezone-2026-12-23/02-baseline-birth-date-390.webp)
 
-![1280 × 900: Amber profile birth date after the zone and clock change, unchanged](./shape34-timezone-2026-12-23/07-after-birth-date-1280.webp)
 
-![390 × 844: the new Cedar care log saved after the change, Dec 25, 2026](./shape34-timezone-2026-12-23/09-after-new-record-390.webp)
 
-![1280 × 900: Local Backups rows after the change](./shape34-timezone-2026-12-23/13-after-local-backups-1280.webp)
 
-![390 × 844: Local Backups rows after changing back](./shape34-timezone-2026-12-23/19-back-local-backups-390.webp)
 
-![390 × 844: Tasks row moved from Today to Overdue, due date unchanged](./shape34-timezone-2026-12-23/12-after-tasks-390.webp)
 
-![390 × 844: clock-skew banner with the real server date](./shape34-timezone-2026-12-23/22-clock-skew-banner-real-server-390.webp)
 
 ### Limits
 

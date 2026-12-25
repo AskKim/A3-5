@@ -118,31 +118,18 @@ Fix: split the pure text/JSON/mailto/build-stamp half into new `src/domain/suppo
 
 ### Screenshots
 
-![390 x 844: Settings opened offline on the keeper build](./offline-build-coverage-2026-12-23/keeper-390-settings.png)
 
-![390 x 844: Import/Export hub opened offline on the keeper build](./offline-build-coverage-2026-12-23/keeper-390-hub.png)
 
-![390 x 844: Complete Backup (.ZIP) saved offline on the keeper build](./offline-build-coverage-2026-12-23/keeper-390-zip.png)
 
-![390 x 844: Developer Logs & Support tab opened offline on the keeper build](./offline-build-coverage-2026-12-23/keeper-390-developer-logs.png)
 
-![1280 x 900: Developer opened offline on the keeper build](./offline-build-coverage-2026-12-23/keeper-1280-developer.png)
 
-![1280 x 900: Diagnostics ledger opened offline on the keeper build](./offline-build-coverage-2026-12-23/keeper-1280-diagnostics.png)
 
-![1280 x 900: Complete Backup (.ZIP) saved offline on the keeper build](./offline-build-coverage-2026-12-23/keeper-1280-zip.png)
 
-![390 x 844: Admin screen opened offline in the dev-preview build](./offline-build-coverage-2026-12-23/admin-390-admin.png)
 
-![390 x 844: Simulate errors first open offline fails on the missing SimulateErrorsPage chunk](./offline-build-coverage-2026-12-23/admin-390-simulate.png)
 
-![390 x 844: Hide Module Helper opened offline in the dev-preview build](./offline-build-coverage-2026-12-23/admin-390-hider.png)
 
-![1280 x 900: Admin screen opened offline in the dev-preview build](./offline-build-coverage-2026-12-23/admin-1280-admin.png)
 
-![1280 x 900: Simulate errors first open offline fails on the missing SimulateErrorsPage chunk](./offline-build-coverage-2026-12-23/admin-1280-simulate.png)
 
-![1280 x 900: Hide Module Helper opened offline in the dev-preview build](./offline-build-coverage-2026-12-23/admin-1280-hider.png)
 
 ## PART 2 — FOR AI / DEVELOPERS
 

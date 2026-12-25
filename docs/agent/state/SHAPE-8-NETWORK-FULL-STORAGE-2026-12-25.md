@@ -57,9 +57,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 **Screenshots (worst three):**
 
-![First-run stall on Getting Started with full-storage banner and Not saved line](shape-8-network-full-storage-2026-12-25/01-first-run-stall.png)
-![Add Rabbit refusal alert keeping typed entries](shape-8-network-full-storage-2026-12-25/02-add-save-refusal.png)
-![Import refusal alert under full storage](shape-8-network-full-storage-2026-12-25/03-import-refusal.png)
 
 **Done-when verdict (shape 8): MET for the look job.** Each of the three stops under near-full storage is named with its screen, action, wait and exact words; the network-cut walk had 0 stalls. One defect is open (not fixed here, look job only): **`STORAGE-FULL-FIRST-RUN-STALL-1`** — `Finish setup` stays on Getting Started step 3 under full storage with only the generic `Not saved. Open the warning` line and banner. Secondary wording issue: the import refusal says `Try that file again` instead of naming full storage.
 

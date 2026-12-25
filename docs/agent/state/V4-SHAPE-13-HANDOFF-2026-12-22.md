@@ -117,17 +117,11 @@ Every mismatch and stop named above has a screenshot at both widths. All 66 file
 
 Key frames, embedded:
 
-![390 × 844: B ZIP Backup check preview with 4 animals and 1 photo 560 B](handoff-shape13-2026-12-22/10-b-zip-preview-390.webp)
 
-![390 × 844: B ZIP restore result card and hub counts](handoff-shape13-2026-12-22/11-b-zip-result-390.webp)
 
-![390 × 844: B Maple Kit after CSV with Animal Photos (0)](handoff-shape13-2026-12-22/24-b-csv-maple-390.webp)
 
-![390 × 844: B CSV import receipt](handoff-shape13-2026-12-22/21-b-csv-receipt-390.webp)
 
-![390 × 844: B Archived filter after CSV shows Old Birch](handoff-shape13-2026-12-22/23-b-csv-archived-390.webp)
 
-![1280 × 900: B Maple Kit after ZIP restore with 1 photo and both parents](handoff-shape13-2026-12-22/15-b-zip-maple-1280.webp)
 
 ### Next job this walk revealed
 

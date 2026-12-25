@@ -1,7 +1,7 @@
 SPDX-FileCopyrightText: 2024-2026 AskKim
 SPDX-License-Identifier: AGPL-3.0-or-later
 
-# Doc index rows: the daily check that state, findings and rule-named pages are indexed
+# Doc index rows: the daily check that state and rule-named pages are indexed
 
 **Last-Edited Timestamp:** 2026-12-17
 
@@ -13,10 +13,8 @@ by manual dispatch. It checks the newest `main` and never changes a file.
 What it checks:
 
 - every page under `docs/agent/state/` has a row in the `state/` table of `docs/agent/README.md`;
-- every page under `docs/agent/findings/` has a row in the `findings/` table of
-  `docs/agent/README.md`;
-- every state and findings page has its entry in `docs/README.md`, reusing `npm run audit:docs`;
-- no entry in either README points at a state or findings page that is gone;
+- every state page has its entry in `docs/README.md`, reusing `npm run audit:docs`;
+- no entry in either README points at a state page that is gone;
 - every page named by a rule in `docs/agent/rules/` exists.
 
 It reports to ONE rolling GitHub issue labeled `doc-index-check`, titled `Doc index check`. The
@@ -46,13 +44,13 @@ page: `AskKim/buffy` `agent/archive/state/doc-index-check-2026-12-17.md`.
 - **Script:** `scripts/check-doc-index.ts`, npm script `check:doc-index`; `--dry-run` prints the
   issue body without calling `gh`. `--gate` (npm script `verify:agent-index`, in
   `scripts/gates.json` beside `verify:wire-index` and `verify:ask-index`) skips the issue and exits 1
-  on any finding, so a new state or findings page with no row fails the landing.
+  on any finding, so a new state page with no row fails the landing.
 - **Permissions:** top-level `contents: read`; the job grants `contents: read` and `issues: write`
   and uses only the default `GITHUB_TOKEN`. No branch is written and no repository file is edited.
 - **Reuse:** runs `npm run audit:docs` and takes its `index gaps` lines for
-  `docs/agent/state/*.md` and `docs/agent/findings/*.md` as missing `docs/README.md` entries
+  `docs/agent/state/*.md` as missing `docs/README.md` entries
   (audit-docs already owns the general docs index check). It adds the `docs/agent/README.md`
-  `state/` and `findings/` table row check, stale-row detection in both READMEs, and the
+  `state/` table row check, stale-row detection in both READMEs, and the
   rule-named-page existence check. `verify:agent-doc-links` stays the CI gate for dead links.
 - **Rule-named pages:** scans `docs/agent/rules/*.md` outside fenced code for explicit `docs/...md`
   paths and relative Markdown links resolving under `docs/`; skips external URLs, and skips wildcards
@@ -65,7 +63,7 @@ page: `AskKim/buffy` `agent/archive/state/doc-index-check-2026-12-17.md`.
   is 1 when there is any finding, which is what `verify:agent-index` in `scripts/gates.json` uses;
   the scheduled workflow never passes `--gate`.
 - **Tests:** `src/domain/__tests__/docIndexCheck.test.ts` covers the clean report, missing rows in
-  both READMEs, wrong-table placement, stale rows, missing rule-named pages, audit output parsing
+  both READMEs, stale rows, missing rule-named pages, audit output parsing
   and formatter output. `npm run workflows:write` keeps the workflow catalog synced;
   `verify:structure` checks `.github/structure.txt`.
 - **Never touches:** prompts, the scorecard, `AskKim/Pedigree`, deploy files, budgets, ceilings,

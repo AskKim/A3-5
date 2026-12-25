@@ -43,27 +43,19 @@ The active sex and ownership buttons had no `[object Object]` in their class att
 
 | View | What it proves | Screenshot |
 | --- | --- | --- |
-| 390 form, empty | W3-1 label + placeholder; W3-3 `Doe` visible | [add-rabbit-empty](./personal-barn-b5-390-add-rabbit-empty.webp) |
-| 390 form, filled | W3-1 `Ear Number` value; W3-3 `Doe` visible; only Name + Ear Number filled | [add-rabbit-filled](./personal-barn-b5-390-add-rabbit-filled.webp) |
-| 390 details open | W3-3 `Owned` visible; `Doe` still visible | [ownership-selected](./personal-barn-b5-390-ownership-selected.webp) |
-| 390 after Save Rabbit | W3-2 one-press save toast, no warning | [saved-one-press](./personal-barn-b5-390-saved-one-press.webp) |
-| 390 Herd search, empty | W3-1 search placeholder with `Ear Number` | [herd-search-empty](./personal-barn-b5-390-herd-search-empty.webp) |
-| 390 Herd search, found | W3-1 search by `B5-390` finds `B5 Kit 390` | [herd-found](./personal-barn-b5-390-herd-found.webp) |
-| 1280 form, empty | W3-1 label + placeholder; W3-3 `Doe` visible | [add-rabbit-empty](./personal-barn-b5-1280-add-rabbit-empty.webp) |
-| 1280 form, filled | W3-1 `Ear Number` value; W3-3 `Doe` visible; only Name + Ear Number filled | [add-rabbit-filled](./personal-barn-b5-1280-add-rabbit-filled.webp) |
-| 1280 details open | W3-3 `Owned` visible; `Doe` still visible | [ownership-selected](./personal-barn-b5-1280-ownership-selected.webp) |
-| 1280 after Save Rabbit | W3-2 one-press save toast, no warning | [saved-one-press](./personal-barn-b5-1280-saved-one-press.webp) |
-| 1280 Herd search, empty | W3-1 search placeholder with `Ear Number` | [herd-search-empty](./personal-barn-b5-1280-herd-search-empty.webp) |
-| 1280 Herd search, found | W3-1 search by `B5-1280` finds `B5 Kit 1280` | [herd-found](./personal-barn-b5-1280-herd-found.webp) |
+| 390 form, empty | W3-1 label + placeholder; W3-3 `Doe` visible | add-rabbit-empty |
+| 390 form, filled | W3-1 `Ear Number` value; W3-3 `Doe` visible; only Name + Ear Number filled | add-rabbit-filled |
+| 390 details open | W3-3 `Owned` visible; `Doe` still visible | ownership-selected |
+| 390 after Save Rabbit | W3-2 one-press save toast, no warning | saved-one-press |
+| 390 Herd search, empty | W3-1 search placeholder with `Ear Number` | herd-search-empty |
+| 390 Herd search, found | W3-1 search by `B5-390` finds `B5 Kit 390` | herd-found |
+| 1280 form, empty | W3-1 label + placeholder; W3-3 `Doe` visible | add-rabbit-empty |
+| 1280 form, filled | W3-1 `Ear Number` value; W3-3 `Doe` visible; only Name + Ear Number filled | add-rabbit-filled |
+| 1280 details open | W3-3 `Owned` visible; `Doe` still visible | ownership-selected |
+| 1280 after Save Rabbit | W3-2 one-press save toast, no warning | saved-one-press |
+| 1280 Herd search, empty | W3-1 search placeholder with `Ear Number` | herd-search-empty |
+| 1280 Herd search, found | W3-1 search by `B5-1280` finds `B5 Kit 1280` | herd-found |
 
-![Add Rabbit at 390 with Ear Number label, placeholder and visible Doe](./personal-barn-b5-390-add-rabbit-empty.webp)
-![Add Rabbit at 390 filled with only Name and Ear Number](./personal-barn-b5-390-add-rabbit-filled.webp)
-![Add Rabbit at 390 after one Save Rabbit press: saved toast, no warning](./personal-barn-b5-390-saved-one-press.webp)
-![Herd search at 390 with Ear Number placeholder](./personal-barn-b5-390-herd-search-empty.webp)
-![Herd search at 390 finds B5 Kit 390](./personal-barn-b5-390-herd-found.webp)
-![Add Rabbit at 1280 with Ear Number label, placeholder and visible Doe](./personal-barn-b5-1280-add-rabbit-empty.webp)
-![Ownership row at 1280 with Owned visibly selected](./personal-barn-b5-1280-ownership-selected.webp)
-![Herd search at 1280 finds B5 Kit 1280](./personal-barn-b5-1280-herd-found.webp)
 
 ## PART 2 — FOR AI / DEVELOPERS
 

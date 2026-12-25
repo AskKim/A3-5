@@ -32,10 +32,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - Panel box: 366 px wide (12 to 378) at 390; 1232 px wide (24 to 1256) at 1280.
 - Console errors: 0 at both widths.
 
-![390 Add certificate panel: file input fits inside the panel](./legs-targets-2026-12-23/390-addcert.png)
-![390 pending certificate: Remove is 44 by 44 px](./legs-targets-2026-12-23/390-pending.png)
-![1280 Add certificate panel: file input is 306 by 44 px](./legs-targets-2026-12-23/1280-addcert.png)
-![1280 pending certificate: Remove is 44 by 44 px](./legs-targets-2026-12-23/1280-pending.png)
 
 ## PART 2 — FOR AI / DEVELOPERS
 

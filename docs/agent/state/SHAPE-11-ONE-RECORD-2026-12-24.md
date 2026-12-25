@@ -88,10 +88,6 @@ Name `Copper Creek Crimson Clover`, ear `NZR-202`, sex `Doe`, status `Active`, w
 
 ### Images
 
-![Animal record for Copper Creek Crimson Clover at 390](shape-11-one-record-2026-12-24/390x844-04-animal-record.png)
-![Pedigree screen with Clover as subject at 390](shape-11-one-record-2026-12-24/390x844-08-pedigree-clover.png)
-![Breeding Certificate saved .HTM at 390](shape-11-one-record-2026-12-24/390x844-21-breeding-certificate-htm.png)
-![Birth Certificate saved .HTM at 1280](shape-11-one-record-2026-12-24/1280x900-18-birth-certificate-htm.png)
 
 ### Verdict
 

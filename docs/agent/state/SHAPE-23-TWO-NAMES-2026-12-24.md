@@ -124,11 +124,6 @@ All pairs 46–61 come from [`DATA-DICTIONARY-2026-12-23.md`](./DATA-DICTIONARY-
 
 ### Images
 
-![Animal record for Cinnamon Hollow Ember at 390](shape-23-two-names-2026-12-24/390x844-05-animal-record.png)
-![Edit animal with More details open at 390](shape-23-two-names-2026-12-24/390x844-06b-edit-animal-more.png)
-![Import/Export page with System Backup, Local Backups, Imports and Exporters at 390](shape-23-two-names-2026-12-24/390x844-12-import-export.png)
-![Settings Open All showing headings, weight units and shortcut list at 1280](shape-23-two-names-2026-12-24/1280x900-14-settings-open-all.png)
-![Saved Herd .CSV header row at 390](shape-23-two-names-2026-12-24/390x844-csv-herd-header.png)
 
 ### End of the look
 

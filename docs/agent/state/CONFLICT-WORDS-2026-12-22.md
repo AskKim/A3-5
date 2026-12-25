@@ -52,11 +52,8 @@ At 390 wide, the conflict alert measured 322 px scroll width and 322 px client w
 | `after-reload-1280.webp` | 1280 × 900 | Form after `Reload This Animal` at desktop width |
 | `after-overwrite-1280.webp` | 1280 × 900 | Profile after `Overwrite With My Edits` at desktop width |
 
-![390 × 844: conflict alert with a line for each button](CONFLICT-WORDS-2026-12-22/conflict-390.webp)
 
-![1280 × 900: conflict alert with a line for each button](CONFLICT-WORDS-2026-12-22/conflict-1280.webp)
 
-![390 × 844: after Reload This Animal, the field holds the saved copy](CONFLICT-WORDS-2026-12-22/after-reload-390.webp)
 
 ## PART 2 — FOR AI / DEVELOPERS
 

@@ -69,14 +69,6 @@ All words below are exact on both widths unless noted. Sums agree unless marked.
 
 All 104 PNGs are in `docs/agent/state/shape-12-counts-after-stress-2026-12-23/`, named `<width>-<stage>-<screen>.png`: `1280x900-...` (52) and `390x844-...` (52). Stages: `before`, `after-tasks`, `after-qadd`, `after-hub-clear`, `after-stress`, plus `qadd-before-clear`, `qadd-after-clear`, `tasks-before-clear`, `tasks-clear-confirm`, `tasks-after-clear`, `tasks-after-clear-done`, `hub-nontesting-clear-confirm`, `stress-before-clear`, `stress-clear-confirm`, `stress-after-clear`. Every screen a count was read from has a screenshot at each width.
 
-![Herd Rabbit before clears at 1280](shape-12-counts-after-stress-2026-12-23/1280x900-before-herd-rabbit-active.png)
-![Herd Rabbit before clears at 390](shape-12-counts-after-stress-2026-12-23/390x844-before-herd-rabbit-active.png)
-![Import/Export before clears at 1280](shape-12-counts-after-stress-2026-12-23/1280x900-before-import-export.png)
-![Rabbit Hub with Clear Non-Testing Data at 1280](shape-12-counts-after-stress-2026-12-23/1280x900-before-hub.png)
-![Breeding Certificate before clears at 1280](shape-12-counts-after-stress-2026-12-23/1280x900-before-breeding-certificate.png)
-![Admin Quick Add before clear at 390](shape-12-counts-after-stress-2026-12-23/390x844-qadd-before-clear.png)
-![Tasks Clear confirm at 1280](shape-12-counts-after-stress-2026-12-23/1280x900-tasks-clear-confirm.png)
-![Storage Stress after clear at 1280](shape-12-counts-after-stress-2026-12-23/1280x900-stress-after-clear.png)
 
 ### Verdict
 

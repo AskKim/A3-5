@@ -242,10 +242,6 @@ All in `docs/agent/state/shape-43-offline-day-2026-12-23/`. Each number has a `3
 
 Example images:
 
-![390 × 844: offline switch on with banner, status and note](./shape-43-offline-day-2026-12-23/390-08-offline-on.png)
 
-![1280 × 900: offline pill on Home](./shape-43-offline-day-2026-12-23/1280-09-home-offline.png)
 
-![390 × 844: breeding toast with the device-only sentence in the wrong place](./shape-43-offline-day-2026-12-23/390-22-breeding-logged.png)
 
-![390 × 844: Breeding Certificate preview](./shape-43-offline-day-2026-12-23/390-33-certificate-preview.png)

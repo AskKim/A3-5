@@ -72,24 +72,12 @@ SQLite before wipe and after restore were compared row-by-row by primary key acr
 
 **Seeded workspace, Backup Copy and wipe**
 
-![Seeded herd: 4 rabbits, Active (4)](./backup-copy-restore-walk-2026-12-23/01-seeded-herd.png)
-![Seeded tasks: 3 open keeper tasks plus the app Tidy chore](backup-copy-restore-walk-2026-12-23/02-seeded-tasks.png)
-![Local Backups after Save Local Backup Now and download](./backup-copy-restore-walk-2026-12-23/03-local-backups-saved.png)
-![After Start over: empty Getting Started step 1 of 3](./backup-copy-restore-walk-2026-12-23/04-after-wipe-getting-started.png)
-![After wipe Local Backups shows 1 fresh empty Monthly Backup Copy](./backup-copy-restore-walk-2026-12-23/05-after-wipe-local-backups.png)
 
 **Open Backup Copy from Device and restore**
 
-![Open Backup Copy from Device control and hint](./backup-copy-restore-walk-2026-12-23/06-open-control.png)
-![Confirm Restore row for the opened Manual Backup Copy](./backup-copy-restore-walk-2026-12-23/07-confirm-restore.png)
-![After restore: Local Backups (3) with the manual copy and rolling fallback](./backup-copy-restore-walk-2026-12-23/08-restored-local-backups.png)
-![After restore: Herd Active (4) with all 4 names](./backup-copy-restore-walk-2026-12-23/09-restored-herd.png)
-![After restore: Tasks with 4 open tasks including the 3 seeded tasks and Tidy](./backup-copy-restore-walk-2026-12-23/10-restored-tasks.png)
 
 **Refusals**
 
-![One-byte-changed .vault.zip refused in one plain sentence](./backup-copy-restore-walk-2026-12-23/11-bad-file-refusal.png)
-![2A Restore / Replace refusal names Open Backup Copy from Device](./backup-copy-restore-walk-2026-12-23/12-2a-refusal.png)
 
 ### Not seen
 

@@ -1022,10 +1022,6 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         tier: 'soft',
         note: 'Raised by the 2026-12-22 Tasks screen keeper walk (WALK-TASKS-1).',
         evidence: [
-          {
-            path: 'docs/agent/findings/WALK-TASKS-1-2026-12-22.md',
-            contains: 'Home → Week Ahead hides breeding-linked tasks, but Tasks still lists them',
-          },
           { path: 'src/components/home/HomeWeekAheadAgenda.tsx', contains: '!task.linkedBreedingId' },
           {
             path: 'src/components/TasksScreen.tsx',
@@ -1045,11 +1041,6 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         tier: 'soft',
         note: 'Raised by the 2026-12-22 Tasks screen keeper walk (WALK-TASKS-1).',
         evidence: [
-          {
-            path: 'docs/agent/findings/WALK-TASKS-1-2026-12-22.md',
-            contains:
-              'With a mouse at 1280, the row tick / `Edit` / `Delete` controls are 32 × 32 px and the toolbar controls are 36 px high',
-          },
           { path: 'src/index.css', contains: '@media (hover: none)' },
           { path: 'src/components/TasksScreen.tsx', contains: 'min-h-11 min-w-11' },
         ],
@@ -1066,11 +1057,6 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         tier: 'soft',
         note: 'Raised by the 2026-12-22 Tasks screen keeper walk (WALK-TASKS-1).',
         evidence: [
-          {
-            path: 'docs/agent/findings/WALK-TASKS-1-2026-12-22.md',
-            contains:
-              '`No tasks yet — press Add Task above to add one.` even when done tasks exist',
-          },
           {
             path: 'src/components/TasksScreen.tsx',
             contains: "'No tasks yet — press Add Task above to add one.'",
@@ -1089,11 +1075,6 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         tier: 'soft',
         note: 'Raised by the 2026-12-22 Tasks screen keeper walk (WALK-TASKS-1).',
         evidence: [
-          {
-            path: 'docs/agent/findings/WALK-TASKS-1-2026-12-22.md',
-            contains:
-              'after `Yes, delete` the row disappears and the header count drops; there is no `Deleted …` notice',
-          },
           { path: 'src/components/TasksScreen.tsx', contains: 'onDeleteTask(task.id);' },
         ],
       },
@@ -1108,10 +1089,6 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         tier: 'soft',
         note: 'Raised by the 2026-12-22 animal page keeper walk (WALK-ANIMAL-1).',
         evidence: [
-          {
-            path: 'docs/agent/findings/WALK-ANIMAL-1-2026-12-22.md',
-            contains: 'the empty parent card tells the keeper to `use Edit Details or Pedigree`',
-          },
           {
             path: 'src/components/herd/AnimalProfileView.tsx',
             contains: 'One parent is missing — use Edit Details or Pedigree to add or link one.',
@@ -1130,10 +1107,6 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         tier: 'soft',
         note: 'Raised by the 2026-12-22 Breeding screen keeper walk (WALK-BREEDING-1).',
         evidence: [
-          {
-            path: 'docs/agent/findings/WALK-BREEDING-1-2026-12-22.md',
-            contains: 'Born 5, Stillborn 2 shows `5 live / 2 stillborn` but only 3 kits were added',
-          },
           {
             path: 'src/domain/litterKitCount.ts',
             contains: 'countValue(bornCount) - countValue(stillbornCount)',
@@ -1158,11 +1131,6 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         note: 'Raised by the 2026-12-22 breeding and litter read-back walk (LITTER-1).',
         evidence: [
           {
-            path: 'docs/agent/findings/LITTER-1-2026-12-22.md',
-            contains:
-              'Ivy × Firestorm (bred Dec 2, 2026) and Ivy × Regent (bred Dec 22, 2026) both saved as open Bred pairings with no warning',
-          },
-          {
             path: 'src/hooks/workspaceStore/logBreedingActionLazy.ts',
             contains: 'saveBreedingWithTasks',
           },
@@ -1180,11 +1148,6 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         tier: 'soft',
         note: 'Raised by the 2026-12-22 breeding and litter read-back walk (LITTER-1).',
         evidence: [
-          {
-            path: 'docs/agent/findings/LITTER-1-2026-12-22.md',
-            contains:
-              'The delete prompt says Its linked post-birth tasks are removed too and does not mention the 3 kit animal records, which stay in the herd',
-          },
           {
             path: 'src/components/breeding/BreedingLedgerSection.tsx',
             contains: 'Its linked post-birth tasks are removed too.',
@@ -1207,11 +1170,6 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         tier: 'soft',
         note: 'Raised by the 2026-12-22 animal page keeper walk (WALK-ANIMAL-1).',
         evidence: [
-          {
-            path: 'docs/agent/findings/WALK-ANIMAL-1-2026-12-22.md',
-            contains:
-              'the `No copy saved off this device yet` banner above the record pushes the name to y 424 at 390',
-          },
           { path: 'src/App.tsx', contains: '{store.backupStatus.headline}' },
           { path: 'src/domain/backupStatus.ts', contains: 'No copy saved off this device yet' },
         ],
@@ -1228,10 +1186,6 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         tier: 'soft',
         note: 'Raised by the 2026-12-22 animal page keeper walk (WALK-ANIMAL-1).',
         evidence: [
-          {
-            path: 'docs/agent/findings/WALK-ANIMAL-1-2026-12-22.md',
-            contains: 'sr-only route title `Herd`; the animal',
-          },
           { path: 'src/components/RouteHeading.tsx', contains: 'className="sr-only"' },
           {
             path: 'src/components/herd/AnimalProfileView.tsx',
@@ -1252,10 +1206,6 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         note: 'Raised by the 2026-12-22 Dashboard hub keeper walk (WALK-DASHBOARD-1).',
         evidence: [
           {
-            path: 'docs/agent/findings/WALK-DASHBOARD-1-2026-12-22.md',
-            contains: '`Kindlings 2 active`',
-          },
-          {
             path: 'src/components/speciesDashboard/SpeciesPulseStrip.tsx',
             contains: '{activeGestations.length} active',
           },
@@ -1274,10 +1224,6 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         note: 'Raised by the 2026-12-22 Dashboard hub keeper walk (WALK-DASHBOARD-1).',
         evidence: [
           {
-            path: 'docs/agent/findings/WALK-DASHBOARD-1-2026-12-22.md',
-            contains: 'resets to Open and scroll returns to top',
-          },
-          {
             path: 'src/components/speciesDashboard/useSpeciesDashboardFormState.ts',
             contains: "useState<'open' | 'completed'>('open')",
           },
@@ -1294,10 +1240,6 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         tier: 'soft',
         note: 'Raised by the 2026-12-22 Dashboard hub keeper walk (WALK-DASHBOARD-1).',
         evidence: [
-          {
-            path: 'docs/agent/findings/WALK-DASHBOARD-1-2026-12-22.md',
-            contains: 'No Pedigree or Calendar door on the Dashboard',
-          },
           {
             path: 'docs/agent/state/MODULE_KEEP_OFF.md',
             contains: 'It also has no door in the app',

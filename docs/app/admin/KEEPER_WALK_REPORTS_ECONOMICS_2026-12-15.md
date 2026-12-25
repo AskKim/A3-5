@@ -188,45 +188,45 @@ All 70 PNGs are under
 The key frames:
 
 - Empty and setup: [`00`–`13`](../../agent/state/reports-economics-walk-2026-12-15/) (onboarding, Reports
-  off/on, empty Reports and Roster); [`36`](../../agent/state/reports-economics-walk-2026-12-15/36-economics-empty-390.webp),
-  [`37`](../../agent/state/reports-economics-walk-2026-12-15/37-economics-empty-1280.webp) (empty
-  Economics before header fix); [`38`](../../agent/state/reports-economics-walk-2026-12-15/38-ledger-entry-modal-empty-390.webp)
-  (ledger modal hidden 4-H field); [`45`](../../agent/state/reports-economics-walk-2026-12-15/45-processing-empty-390.webp),
-  [`46`](../../agent/state/reports-economics-walk-2026-12-15/46-processing-empty-1280.webp),
-  [`51`](../../agent/state/reports-economics-walk-2026-12-15/51-mileage-empty-390.webp),
-  [`52`](../../agent/state/reports-economics-walk-2026-12-15/52-mileage-empty-1280.webp).
-- Populated Reports: [`28`](../../agent/state/reports-economics-walk-2026-12-15/28-reports-populated-catalog-390.webp),
-  [`29`](../../agent/state/reports-economics-walk-2026-12-15/29-roster-populated-390.webp),
-  [`32`](../../agent/state/reports-economics-walk-2026-12-15/32-roster-populated-1280.webp),
-  [`30`](../../agent/state/reports-economics-walk-2026-12-15/30-roster-search-pebble-390.webp),
-  [`31`](../../agent/state/reports-economics-walk-2026-12-15/31-print-preview-search-390.webp),
-  [`33`](../../agent/state/reports-economics-walk-2026-12-15/33-breeding-history-1280.webp),
-  [`34`](../../agent/state/reports-economics-walk-2026-12-15/34-litter-survival-1280.webp),
-  [`35`](../../agent/state/reports-economics-walk-2026-12-15/35-medicine-report-1280.webp),
-  [`57`](../../agent/state/reports-economics-walk-2026-12-15/57-reports-economics-pnl-1280.webp),
-  [`58`](../../agent/state/reports-economics-walk-2026-12-15/58-reports-meat-pelt-1280.webp),
-  [`59`](../../agent/state/reports-economics-walk-2026-12-15/59-reports-youth-hidden-module-1280.webp).
-- Before fixes: [`43`](../../agent/state/reports-economics-walk-2026-12-15/43-economics-date-filter-receipt-count-bug-390.webp),
-  [`44`](../../agent/state/reports-economics-walk-2026-12-15/44-economics-date-filter-receipt-count-bug-1280.webp)
-  (receipt count 1 in a no-receipt window); [`60`](../../agent/state/reports-economics-walk-2026-12-15/60-reports-download-csv-silent-failure-390.webp)
-  (no error after CSV failure); [`61`](../../agent/state/reports-economics-walk-2026-12-15/61-mileage-export-silent-failure-390.webp)
+  off/on, empty Reports and Roster); `36`,
+  `37` (empty
+  Economics before header fix); `38`
+  (ledger modal hidden 4-H field); `45`,
+  `46`,
+  `51`,
+  `52`.
+- Populated Reports: `28`,
+  `29`,
+  `32`,
+  `30`,
+  `31`,
+  `33`,
+  `34`,
+  `35`,
+  `57`,
+  `58`,
+  `59`.
+- Before fixes: `43`,
+  `44`
+  (receipt count 1 in a no-receipt window); `60`
+  (no error after CSV failure); `61`
   (generic background-task alert).
-- Populated Economics: [`40`](../../agent/state/reports-economics-walk-2026-12-15/40-economics-populated-ledger-390.webp),
-  [`42`](../../agent/state/reports-economics-walk-2026-12-15/42-ledger-edit-receipt-390.webp),
-  [`49`](../../agent/state/reports-economics-walk-2026-12-15/49-processing-populated-390.webp),
-  [`50`](../../agent/state/reports-economics-walk-2026-12-15/50-economics-ledger-with-processing-390.webp),
-  [`55`](../../agent/state/reports-economics-walk-2026-12-15/55-mileage-populated-390.webp),
-  [`56`](../../agent/state/reports-economics-walk-2026-12-15/56-mileage-annual-report-390.webp).
+- Populated Economics: `40`,
+  `42`,
+  `49`,
+  `50`,
+  `55`,
+  `56`.
 - After fixes (390 × 844 then 1280 × 900):
-  [`70`](../../agent/state/reports-economics-walk-2026-12-15/70-reports-unit-search-footer-fixed-390.webp)
-  (unit and search), [`78`](../../agent/state/reports-economics-walk-2026-12-15/78-reports-search-footer-fixed-390.webp)
-  (search footer), [`71`](../../agent/state/reports-economics-walk-2026-12-15/71-reports-csv-error-visible-fixed-390.webp)
-  (CSV error alert), [`72`](../../agent/state/reports-economics-walk-2026-12-15/72-reports-unit-search-footer-fixed-1280.webp),
-  [`73`](../../agent/state/reports-economics-walk-2026-12-15/73-reports-csv-error-visible-fixed-1280.webp),
-  [`74`](../../agent/state/reports-economics-walk-2026-12-15/74-economics-header-fixed-390.webp),
-  [`75`](../../agent/state/reports-economics-walk-2026-12-15/75-economics-date-filter-receipts-fixed-390.webp),
-  [`76`](../../agent/state/reports-economics-walk-2026-12-15/76-economics-header-fixed-1280.webp),
-  [`77`](../../agent/state/reports-economics-walk-2026-12-15/77-economics-date-filter-receipts-fixed-1280.webp).
+  `70`
+  (unit and search), `78`
+  (search footer), `71`
+  (CSV error alert), `72`,
+  `73`,
+  `74`,
+  `75`,
+  `76`,
+  `77`.
 
 ### Owner register rows
 

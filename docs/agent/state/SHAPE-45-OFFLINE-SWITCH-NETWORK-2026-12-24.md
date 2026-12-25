@@ -172,8 +172,5 @@ All files are in `docs/agent/state/SHAPE-45-OFFLINE-SWITCH-NETWORK-2026-12-24/`.
 
 Example evidence:
 
-![390 × 844: switch on, Manual Offline banner says the network is held](./SHAPE-45-OFFLINE-SWITCH-NETWORK-2026-12-24/04-development-switch-on.png)
 
-![390 × 844: after reload, Settings shows the same offline banner and same build entry](./SHAPE-45-OFFLINE-SWITCH-NETWORK-2026-12-24/05-development-after-reload.png)
 
-![390 × 844: Breeding Calendar dialog with the switch on](./SHAPE-45-OFFLINE-SWITCH-NETWORK-2026-12-24/10-breeding-calendar.png)
