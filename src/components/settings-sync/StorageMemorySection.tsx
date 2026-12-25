@@ -189,8 +189,12 @@ export function StorageMemorySection(props: StorageMemorySectionProps) {
                           className="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-medium"
                         >
                           {Object.values(IMAGE_OPTIMIZATION_PRESETS).map((preset) => (
-                            <option key={preset.id} value={preset.id}>
-                              {preset.shortBadge} — {preset.typicalSizeHint}
+                            <option
+                              key={preset.id}
+                              value={preset.id}
+                              title={`${preset.label} — ${preset.typicalSizeHint}`}
+                            >
+                              {preset.shortBadge}
                             </option>
                           ))}
                         </select>

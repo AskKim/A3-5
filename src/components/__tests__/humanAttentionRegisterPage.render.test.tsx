@@ -206,11 +206,10 @@ describe('HumanAttentionRegisterPage', () => {
     }
   });
 
-  it('names the four WALK-DASHBOARD-1 decision rows with their evidence', () => {
+  it('names the three WALK-DASHBOARD-1 decision rows with their evidence', () => {
     const ids = [
       'decision-dashboard-kindlings-active-count',
       'decision-dashboard-task-filter-remember',
-      'decision-dashboard-hide-strip-restore',
       'decision-dashboard-pedigree-calendar-doors',
     ];
     for (const id of ids) {

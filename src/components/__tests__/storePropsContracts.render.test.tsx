@@ -12,9 +12,8 @@
  *
  * Dashboard: `buildSpeciesDashboardScreenProps` narrows the shell's facades to the screen's door,
  * and `bindSpeciesDashboardActions` answers the few calls a panel cannot take straight from the
- * store — the adapters that close over the active species can forward the wrong name, the migration
- * result must not reach its modal, and the settings patch hidden in `onHideSummaryGrid` can lose its
- * `silent` option.
+ * store — the adapters that close over the active species can forward the wrong name, and the
+ * migration result must not reach its modal.
  *
  * Both halves run against a real store mounted on the in-memory adapter, so the facade type stays
  * honest. Merged from `settingsScreenStoreProps.test.tsx` and `speciesDashboardStoreProps.test.tsx`
@@ -156,9 +155,9 @@ describe('buildSettingsScreenProps', () => {
     expect(props.onConsumedOpenAddSpecies()).toBeUndefined();
     expect(setOpenAddSpeciesInSettings).toHaveBeenCalledWith(false);
 
-    expect(props.onUpdateSettings({ showHomeSummaryGrid: false }, { silent: true })).toBeUndefined();
+    expect(props.onUpdateSettings({ enableJudgeNotebook: false }, { silent: true })).toBeUndefined();
     expect(updateSettings).toHaveBeenCalledWith(
-      { showHomeSummaryGrid: false },
+      { enableJudgeNotebook: false },
       { silent: true }
     );
   });
@@ -235,21 +234,13 @@ describe('the dashboard store seam', () => {
     expect(migrateAnimalsSpecies).toHaveBeenCalledWith(['a1'], 'Other', undefined);
   });
 
-  it('keeps the summary-grid patch silent and answers only the calls that are not a rename', async () => {
+  it('answers only the calls that are not a rename', async () => {
     const mounted = await mountDashboard();
-    const updateSettings = vi.fn<SpeciesDashboardStore['updateSettings']>();
 
-    const actions = bindSpeciesDashboardActions(
-      { ...mounted.store, updateSettings },
-      mounted.snapshot
-    );
-
-    expect(actions.onHideSummaryGrid()).toBeUndefined();
-    expect(updateSettings).toHaveBeenCalledWith({ showHomeSummaryGrid: false }, { silent: true });
+    const actions = bindSpeciesDashboardActions(mounted.store, mounted.snapshot);
 
     expect(Object.keys(actions).sort()).toEqual([
       'onExportTaskToCalendar',
-      'onHideSummaryGrid',
       'onLocateConflicts',
       'onMigrateAnimalsSpecies',
       'onMoveHubBlock',

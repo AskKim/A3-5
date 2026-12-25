@@ -150,7 +150,7 @@ describe('upsertSettingsRow', () => {
     expect(row.image_optimization_preset).toBe('balanced');
     expect(row.custom_colors_json).toBe('{}');
     const extra = JSON.parse(String(row.extra_settings_json));
-    expect(extra.showHomeSummaryGrid).toBe(true);
+    expect(extra).not.toHaveProperty('showHomeSummaryGrid');
     expect(extra.workspaceNameOnboarded).toBe(false);
     expect(extra.ignoredTaskIds).toEqual([]);
     expect(extra.dismissedTaskGroupKeys).toEqual({});
@@ -172,7 +172,6 @@ describe('upsertSettingsRow', () => {
       currencyCode: 'CAD',
       customColors: { primary: '#123456' },
       imageOptimizationPreset: 'high',
-      showHomeSummaryGrid: false,
       workspaceNameOnboarded: true,
       setupCompletedAt: TS,
       initialWorkspaceMode: 'show',
@@ -209,7 +208,7 @@ describe('upsertSettingsRow', () => {
     expect(row.custom_colors_json).toBe('{"primary":"#123456"}');
     expect(row.image_optimization_preset).toBe('high');
     const extra = JSON.parse(String(row.extra_settings_json));
-    expect(extra.showHomeSummaryGrid).toBe(false);
+    expect(extra).not.toHaveProperty('showHomeSummaryGrid');
     expect(extra.workspaceNameOnboarded).toBe(true);
     expect(extra.ignoredTaskIds).toEqual(['t1']);
     expect(extra.breederLogoDataUrl).toBe(FULL);

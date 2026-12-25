@@ -52,7 +52,6 @@ function renderHome(overrides: Partial<ComponentProps<typeof HomeSpeciesScreen>>
       onMoveSpeciesCard={vi.fn()}
       onReorderSpeciesCards={vi.fn()}
       onSaveWorkspaceName={onSaveWorkspaceName}
-      onHideSummaryGrid={vi.fn()}
       onIgnoreTaskAlerts={vi.fn()}
       onClearTaskAlertGroup={vi.fn()}
       onNavigateToAddSpecies={vi.fn()}

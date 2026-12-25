@@ -334,7 +334,6 @@ const ALLOWED_SYNC_FIELDS_BY_ENTITY: Record<SyncEntityType, ReadonlySet<string>>
     'themeMode',
     'customColors',
     'imageOptimizationPreset',
-    'showHomeSummaryGrid',
     'ignoredTaskIds',
     'dismissedTaskGroupKeys',
     'dismissedMemoAlertSignatures',

@@ -51,7 +51,6 @@
     "defaultGenerations": 3,
     "themeMode": "light",
     "imageOptimizationPreset": "balanced",
-    "showHomeSummaryGrid": true,
     "workspaceNameOnboarded": true,
     "ignoredTaskIds": [],
     "dismissedTaskGroupKeys": {},

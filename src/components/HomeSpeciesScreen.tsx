@@ -66,7 +66,7 @@ import { DeviceCapabilityCard } from './DeviceCapabilityCard';
 import type { ImportExportHubSection } from './ImportExportHubScreen';
 
 const AGENDA_EXPORT_BUTTON_CLASS =
-  'min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-[11px] font-semibold inline-flex items-center gap-1.5 disabled:opacity-45 whitespace-nowrap';
+  'min-h-[32px] px-2 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-[11px] font-semibold inline-flex items-center gap-1.5 disabled:opacity-45 whitespace-nowrap';
 
 const HOME_SUMMARY_CELL_CLASS =
   'grow min-h-[28px] px-1 sm:px-2.5 py-1 rounded-lg flex items-center justify-between gap-0.5 sm:gap-1.5 text-left hover:bg-[var(--workspace-subtle)] focus-visible:outline-2 focus-visible:outline-[var(--workspace-sage)]';
@@ -77,7 +77,6 @@ interface HomeSpeciesScreenProps {
   onMoveSpeciesCard: (speciesId: string, direction: 'up' | 'down' | 'top') => void;
   onReorderSpeciesCards: (orderedIds: string[]) => void;
   onSaveWorkspaceName: (name: string) => void | Promise<unknown>;
-  onHideSummaryGrid: () => void;
   onIgnoreTaskAlerts: (taskIds: string[]) => void;
   onClearTaskAlertGroup: (speciesName: string, groupSignature: string | string[]) => void;
   onDismissMemoAlert?: (speciesName: string, signature: string) => void;
@@ -112,7 +111,6 @@ export function HomeSpeciesScreen({
   onMoveSpeciesCard,
   onReorderSpeciesCards,
   onSaveWorkspaceName,
-  onHideSummaryGrid,
   onIgnoreTaskAlerts,
   onClearTaskAlertGroup,
   onDismissMemoAlert,
@@ -204,7 +202,6 @@ export function HomeSpeciesScreen({
     }
     return counts;
   }, [snapshot]);
-  const showSummaryGrid = snapshot.settings.showHomeSummaryGrid !== false;
 
   const ignoredTaskIdSet = useMemo(
     () => new Set(snapshot.settings.ignoredTaskIds || []),
@@ -547,12 +544,11 @@ export function HomeSpeciesScreen({
           )}
         </div>
 
-        {/* Ultra-Compact Optional 4-Metric Summary Bar. Each item is a control that opens the
+        {/* Ultra-Compact 4-Metric Summary Bar. Each item is a control that opens the
             screen or section where those records are seen. Flex-wrap, not a grid: the narrow-screen
             reflow rule turns every grid-cols track into one column, which stacked the four items as
             four rows on a 360 px phone. */}
-        {showSummaryGrid && (
-          <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
+        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
             <div className="flex-1 min-w-0 space-y-1.5">
               <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-xl px-0.5 py-1 flex flex-wrap items-stretch gap-0.5 sm:gap-1">
                 {summaryItems.map((item) => (
@@ -604,15 +600,7 @@ export function HomeSpeciesScreen({
                 </div>
               )}
             </div>
-            <button
-              type="button"
-              onClick={onHideSummaryGrid}
-              className="self-end sm:self-center inline-flex items-center justify-center min-h-[32px] min-w-fit px-2.5 py-1 rounded-lg text-[11px] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] underline whitespace-nowrap shrink-0"
-            >
-              Hide strip
-            </button>
-          </div>
-        )}
+        </div>
       </section>
 
       {/* Multi-Species Week-Ahead Workspace Agenda (All Added Species) */}
@@ -621,61 +609,65 @@ export function HomeSpeciesScreen({
           aria-label="Week Ahead — Next 7 Days"
           className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl overflow-hidden"
         >
-          <div className="px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="px-4 py-2.5">
             <button
               type="button"
               onClick={() => setAgendaOpen((prev) => !prev)}
               aria-expanded={agendaOpen}
               aria-label={`Week Ahead — Next ${agendaHorizonDays} Days`}
-              className="flex items-center gap-2 text-left min-w-0 min-h-6"
+              className="w-full flex items-start gap-2 text-left min-w-0 min-h-6"
             >
-              <CalendarDays className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
-              <span className="text-xs sm:text-sm font-semibold text-[var(--workspace-ink)]">
-                Week Ahead &mdash; Next {agendaHorizonDays} Days
-              </span>
-              <span className="text-[11px] font-mono tabular-nums text-[var(--workspace-muted)]">
-                {agenda.items.length === 0
-                  ? 'Clear'
-                  : `${agenda.overdueCount > 0 ? `${agenda.overdueCount} overdue · ` : ''}${agenda.todayCount} today · ${agenda.upcomingCount} upcoming`}
+              <CalendarDays className="w-4 h-4 mt-0.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+              <span className="flex flex-1 min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
+                <span className="text-xs sm:text-sm font-semibold text-[var(--workspace-ink)] whitespace-nowrap">
+                  Week Ahead<span className="hidden sm:inline"> &mdash; Next {agendaHorizonDays} Days</span>
+                </span>
+                <span className="text-[11px] font-mono tabular-nums text-[var(--workspace-ink)] whitespace-nowrap">
+                  {agenda.items.length === 0
+                    ? 'Clear'
+                    : `${agenda.overdueCount > 0 ? `${agenda.overdueCount} overdue · ` : ''}${agenda.todayCount} today · ${agenda.upcomingCount} upcoming`}
+                </span>
               </span>
               {agendaOpen ? (
-                <ChevronUp className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
+                <ChevronUp className="w-4 h-4 mt-0.5 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
               ) : (
-                <ChevronDown className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
+                <ChevronDown className="w-4 h-4 mt-0.5 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
               )}
             </button>
-
-            <div className="flex flex-wrap items-center gap-2">
-              {onExportTasksToCalendar && isAppRouteEnabled('ics-calendar') && (
-                <button
-                  disabled={!exportableCount}
-                  onClick={() => onExportTasksToCalendar(exportableTasks, agendaFilenameHint)}
-                  className={AGENDA_EXPORT_BUTTON_CLASS}
-                >
-                  <Download className="w-3.5 h-3.5" />
-                  Export calendar (.ICS) ({exportableCount})
-                </button>
-              )}
-              {store && isAppRouteEnabled('ics-calendar') && (
-                <button
-                  disabled={!exportableCount}
-                  onClick={() =>
-                    store.setPendingCalendarSync({
-                      tasks: exportableTasks,
-                      filenameHint: agendaFilenameHint,
-                    })
-                  }
-                  className={AGENDA_EXPORT_BUTTON_CLASS}
-                >
-                  <CalendarDays className="w-3.5 h-3.5" />
-                  Google Calendar ({exportableCount})
-                </button>
-              )}
-            </div>
           </div>
 
           {agendaOpen && (
             <div className="px-4 pb-4 pt-2 border-t border-[var(--workspace-border)] space-y-3 bg-[var(--workspace-canvas)]/45">
+              {isAppRouteEnabled('ics-calendar') && (onExportTasksToCalendar || store) && (
+                <div className="flex items-center gap-2">
+                  {onExportTasksToCalendar && (
+                    <button
+                      disabled={!exportableCount}
+                      onClick={() => onExportTasksToCalendar(exportableTasks, agendaFilenameHint)}
+                      aria-label="Export calendar (.ICS)"
+                      className={AGENDA_EXPORT_BUTTON_CLASS}
+                    >
+                      <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                      Export .ICS ({exportableCount})
+                    </button>
+                  )}
+                  {store && (
+                    <button
+                      disabled={!exportableCount}
+                      onClick={() =>
+                        store.setPendingCalendarSync({
+                          tasks: exportableTasks,
+                          filenameHint: agendaFilenameHint,
+                        })
+                      }
+                      className={AGENDA_EXPORT_BUTTON_CLASS}
+                    >
+                      <CalendarDays className="w-3.5 h-3.5" aria-hidden="true" />
+                      Google Calendar ({exportableCount})
+                    </button>
+                  )}
+                </div>
+              )}
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5">
                   <button
@@ -755,7 +747,7 @@ export function HomeSpeciesScreen({
                           <div className="font-semibold text-[var(--workspace-ink)] break-words whitespace-normal">
                             {item.title}
                           </div>
-                          <div className="text-[11px] text-[var(--workspace-muted)]">
+                          <div className="text-[11px] text-[var(--workspace-ink)]">
                             <span
                               className={`font-mono font-medium mr-1.5 ${
                                 item.isOverdue

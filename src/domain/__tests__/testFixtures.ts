@@ -125,7 +125,6 @@ export function makeCompactSampleSnapshot(
     defaultGenerations: 3,
     themeMode: 'dark',
     imageOptimizationPreset: 'balanced',
-    showHomeSummaryGrid: true,
     workspaceNameOnboarded: false,
     ignoredTaskIds: [],
     dismissedTaskGroupKeys: {},

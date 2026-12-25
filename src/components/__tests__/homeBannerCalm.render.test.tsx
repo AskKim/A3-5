@@ -99,7 +99,6 @@ function renderHome(overrides: Partial<HomeProps> = {}) {
     onMoveSpeciesCard: vi.fn(),
     onReorderSpeciesCards: vi.fn(),
     onSaveWorkspaceName: vi.fn(),
-    onHideSummaryGrid: vi.fn(),
     onIgnoreTaskAlerts: vi.fn(),
     onClearTaskAlertGroup: vi.fn(),
     onNavigateToAddSpecies: vi.fn(),
