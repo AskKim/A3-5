@@ -665,6 +665,7 @@ The layer and folder READMEs describe the code inside them:
 - [`../src/app/README.md`](../src/app/README.md) — composition root and wiring.
 - [`../src/app/ports/README.md`](../src/app/ports/README.md) — the capability ports screens are allowed to use.
 - [`../src/components/README.md`](../src/components/README.md) — screens and shared UI pieces.
+- [`../src/components/speciesEditor/README.md`](../src/components/speciesEditor/README.md) — the species editor modal split parts.
 - [`../src/domain/README.md`](../src/domain/README.md) — the livestock and pedigree domain.
 - [`../src/domain/importers/README.md`](../src/domain/importers/README.md) — import formats and their registry.
 - [`../src/domain/importers/evans/README.md`](../src/domain/importers/evans/README.md) — the Evans XML reader: header, animals, links, counts, problems and the sparse import mapping.
