@@ -436,6 +436,7 @@ What the walks found: [WALK_FINDINGS.md](./agent/reports/WALK_FINDINGS.md).
 | [`../ROADMAP.md`](../ROADMAP.md) | Milestones, the current release scope, and the extraction strategy. |
 | [`../EXTRACTION_INVENTORY.md`](../EXTRACTION_INVENTORY.md) | File-by-file classification of what is content-agnostic and what is pedigree domain. |
 | [`../MODULES.md`](../MODULES.md) | Generated module split: every non-test source file, classified. |
+| [`agent/state/STORAGE-FULL-BANNER-STALE-1-2026-12-25.md`](./agent/state/STORAGE-FULL-BANNER-STALE-1-2026-12-25.md) | Fix and both-direction walk of `STORAGE-FULL-BANNER-STALE-1` (code commit `c83531eb2`, code merge `a61179bc1` / `LANDED 58850fb59 on main (421s)`; entry `assets/index-DDlQoO8h.js`, `builtAt` `2026-12-25T10:32:22.027Z`, commit `c83531eb`; 390 × 844, fresh profile, CDP quota `usage + 10,000 B` = 5,889,674 B): flag is the persisted `sf` marker (`sf=1`, top `role=alert` banner from `store.errorMessage`); full-quota `Finish setup` shows the banner in 67 ms and sets `sf=1`; after freeing quota `Finish setup` saves in 166 ms, banner gone with no reload, `sf` null, reload 770 ms stays on Home with no banner; reverse pass: fresh full quota shows the banner in 67 ms, second rejected write keeps it, reload 653 ms keeps it; real-hook test red then green; 0 console/page errors. |
 
 ## Knowledge base
 
