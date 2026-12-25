@@ -99,7 +99,7 @@ export const ADMIN_WORKFLOWS: readonly AdminWorkflowEntry[] = [
     file: '.github/workflows/cleanup-failed-branches.yml',
     name: 'Cleanup Failed Queue Branches',
     group: 'Repository ops & promotion',
-    humans: 'Scheduled and manual cleanup of Merge Train (`failed-*`) quarantine branches. A branch is deleted ONLY when all its changes are already on the current `origin/main` (fresh fetch and `git cherry` shows zero `+` lines: its tip may be an ancestor, a patch-equivalent, or a merge-only branch whose content is on main) and it is older than the grace period. Any branch with a `+` line, any fetch or ref error, the two named protected branches and every other prefix stay. Each run reports a short summary and updates one rolling GitHub issue with the unmerged list.',
+    humans: 'Single automated workflow for Merge Train (`failed-*`) quarantine branches. On every scheduled run (and manual dispatch with `dry_run=false`), it deletes branches whose changes are already on `origin/main`, automatically rescues unmerged branches that can merge cleanly and pass fast gates onto fresh `queue-*` branches for the Merge Train, deletes unresolvable branches older than `max_age_hours` (default 72h), and updates ONE rolling GitHub issue (`failed-branch-cleanup`) with the full summary.',
   },
   {
     file: '.github/workflows/doc-index-check.yml',
@@ -112,12 +112,6 @@ export const ADMIN_WORKFLOWS: readonly AdminWorkflowEntry[] = [
     name: 'Export Codebase to Markdown',
     group: 'Repository ops & promotion',
     humans: 'Packs all readable code & docs into <= 100 KB Markdown parts + flat ZIPs for download from Artifacts (and optionally opens a PR or commits them when requested).',
-  },
-  {
-    file: '.github/workflows/report-failed-branches.yml',
-    name: 'Failed Branch Unmerged Report',
-    group: 'Repository ops & promotion',
-    humans: 'Daily report-only refresh of the `failed-*` Merge Train branches still kept off `main`. It fetches fresh `origin/main` and origin `failed-*` heads, reuses the cleanup workflow\'s own `git cherry` test, lists each unmerged branch with its age and the failed gate it names when known, names branches older than 3 days, and notes the three kept branches that need a call. It comments only on the existing `failed-branch-cleanup` rolling issue and never deletes a branch, pushes to `main`, edits repo files, opens a PR or opens a new issue.',
   },
   {
     file: '.github/workflows/generated-files-check.yml',

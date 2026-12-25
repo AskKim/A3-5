@@ -1,17 +1,16 @@
 # SPDX-FileCopyrightText: 2024-2026 AskKim
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
-# PART 1 — FOR HUMANS: Scheduled and manual cleanup of Merge Train (`failed-*`) quarantine branches.
-#   A branch is deleted ONLY when all its changes are already on the current `origin/main` (fresh
-#   fetch and `git cherry` shows zero `+` lines: its tip may be an ancestor, a patch-equivalent, or a
-#   merge-only branch whose content is on main) and it is older than the grace period. Any branch
-#   with a `+` line, any fetch or ref error, the two named protected branches and every other prefix
-#   stay. Each run reports a short summary and updates one rolling GitHub issue with the unmerged
-#   list.
-# PART 2 — FOR AI / DEVELOPERS: Runs `scripts/cleanup-failed-branches.ts` on a schedule and by
-#   manual dispatch. Scheduled runs perform the cleanup (`dry_run=false`); manual dispatch defaults
-#   to a preview (`dry_run=true`). Needs `contents: write` to delete a proved-landed branch and
-#   `issues: write` to update the one rolling issue. Uses `github.event.repository.default_branch`.
+# PART 1 — FOR HUMANS: Single automated workflow for Merge Train (`failed-*`) quarantine branches.
+#   On every scheduled run (and manual dispatch with `dry_run=false`), it deletes branches whose
+#   changes are already on `origin/main`, automatically rescues unmerged branches that can merge
+#   cleanly and pass fast gates onto fresh `queue-*` branches for the Merge Train, deletes
+#   unresolvable branches older than `max_age_hours` (default 72h), and updates ONE rolling GitHub
+#   issue (`failed-branch-cleanup`) with the full summary.
+# PART 2 — FOR AI / DEVELOPERS: Runs `scripts/cleanup-failed-branches.ts` every 6 hours and by
+#   manual dispatch. Scheduled runs perform rescue and cleanup (`dry_run=false`); manual dispatch
+#   defaults to preview (`dry_run=true`). Needs `contents: write`, `issues: write`, and
+#   `statuses: read` (to read the `merge-train` failed gate).
 
 name: Cleanup Failed Queue Branches
 
@@ -19,15 +18,23 @@ on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: "Preview only (do not delete branches or update the issue)"
+        description: "Preview only (do not delete branches, queue rescues, or update the issue)"
         type: boolean
         default: true
       min_age_hours:
-        description: "Skip branches newer than this many hours"
+        description: "Skip deleting merged branches newer than this many hours"
         type: number
         default: 24
+      max_age_hours:
+        description: "Delete unresolvable unmerged branches older than this many hours (empty to keep)"
+        type: number
+        default: 72
+      rescue:
+        description: "Attempt to merge and re-queue unmerged branches onto main"
+        type: boolean
+        default: true
   schedule:
-    # Every 6 hours, off the hour, so merged failed-* branches do not pile up for a week.
+    # Every 6 hours, off the hour, so merged and stale failed-* branches do not pile up.
     - cron: "17 */6 * * *"
 
 # ==============================================================================
@@ -50,6 +57,7 @@ jobs:
     permissions:
       contents: write
       issues: write
+      statuses: read
     steps:
       - name: Checkout Full History
         uses: actions/checkout@v7
@@ -65,11 +73,13 @@ jobs:
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
 
-      - name: Audit and Clean Failed Branches
+      - name: Audit, Rescue, and Clean Failed Branches
         shell: bash
         env:
           DRY_RUN: ${{ github.event_name == 'schedule' && 'false' || inputs.dry_run }}
           MIN_AGE_HOURS: ${{ github.event_name == 'schedule' && '24' || inputs.min_age_hours }}
+          MAX_AGE_HOURS: ${{ github.event_name == 'schedule' && '72' || inputs.max_age_hours }}
+          RESCUE: ${{ github.event_name == 'schedule' && 'true' || inputs.rescue }}
           BASE_BRANCH: ${{ github.event.repository.default_branch || 'main' }}
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
