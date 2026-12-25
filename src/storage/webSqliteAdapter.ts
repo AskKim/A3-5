@@ -843,20 +843,29 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
 
     try {
       if (this.backingStore) {
-        if (this.db) {
-          const bytes = this.db.export();
-          recordDatabaseBytesWritten(bytes.byteLength);
-          await this.backingStore.setItem(IDB_PRIMARY_KEY, bytes);
-          await this.backingStore.setItem(IDB_WRITE_EPOCH_KEY, JSON.stringify(epochMeta));
-        } else if (this.fallbackSnapshot) {
-          await this.backingStore.setItem(
-            IDB_FALLBACK_SNAPSHOT_KEY,
-            JSON.stringify(this.fallbackSnapshot)
-          );
-          await this.backingStore.setItem(IDB_WRITE_EPOCH_KEY, JSON.stringify(epochMeta));
+        const store = this.backingStore;
+        if (this.db || this.fallbackSnapshot) {
+          let data: string | Uint8Array;
+          let key: string;
+          if (this.db) {
+            data = this.db.export();
+            key = IDB_PRIMARY_KEY;
+            recordDatabaseBytesWritten(data.byteLength);
+          } else {
+            data = JSON.stringify(this.fallbackSnapshot);
+            key = IDB_FALLBACK_SNAPSHOT_KEY;
+          }
+          const prior = await store.getItem(key);
+          try {
+            await store.setItem(key, data);
+            await store.setItem(IDB_WRITE_EPOCH_KEY, JSON.stringify(epochMeta));
+          } catch (error) {
+            await (prior === null ? store.removeItem(key) : store.setItem(key, prior)).catch(() => undefined);
+            throw error;
+          }
         }
-        if (hasStorageOperation(this.backingStore, 'flush')) {
-          await this.backingStore.flush?.();
+        if (hasStorageOperation(store, 'flush')) {
+          await store.flush?.();
         }
       } else if (this.db) {
         const bytes = this.db.export();

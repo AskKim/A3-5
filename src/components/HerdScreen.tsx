@@ -700,6 +700,7 @@ export function HerdScreen({
   // Quick Cage-Side Care/Weight Log state
   const [showLogForm, setShowLogForm] = useState(false);
   const [editingCareLogId, setEditingCareLogId] = useState<string | null>(null);
+  const editingCareLogBaseRevRef = useRef<number | null>(null);
   const [logType, setLogType] = useState<CareLogType>('Weight Check');
   const [logTitle, setLogTitle] = useState('');
   const [logDateIso, setLogDateIso] = useState(todayDateIso());
@@ -1107,6 +1108,7 @@ export function HerdScreen({
 
   const startEditCareLog = (log: CareLog) => {
     setEditingCareLogId(log.id);
+    editingCareLogBaseRevRef.current = typeof log._rev === 'number' ? log._rev : null;
     setLogType(log.type);
     setLogDateIso(log.dateIso);
     setLogTitle(log.title || '');
@@ -1165,8 +1167,11 @@ export function HerdScreen({
         ultrasoundFetalCount: isScan ? safeNonNegNumber(logUltrasoundFetalCount, true, 100) : 0,
         notes: logNotes.trim(),
       };
-      const saved = previousLog
-        ? await store.updateCareLog({ ...draft, id: previousLog.id })
+      const saved = editingCareLogId
+        ? await store.updateCareLog(
+            { ...draft, id: editingCareLogId },
+            editingCareLogBaseRevRef.current ?? undefined
+          )
         : await store.addCareLog(draft);
       if (saved !== false) {
         resetLogFields();

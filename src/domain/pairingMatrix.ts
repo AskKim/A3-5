@@ -156,7 +156,10 @@ export function selectDefaultMatrixCandidateIds(
       if (aSame !== bSame) return aSame - bSame;
     }
 
-    return a.name.localeCompare(b.name) || a.tattoo.localeCompare(b.tattoo);
+    return (
+      a.name.localeCompare(b.name) ||
+      a.tattoo.localeCompare(b.tattoo, undefined, { numeric: true })
+    );
   });
 
   return eligible.slice(0, maxInitial).map((c) => c.id);
@@ -169,7 +172,7 @@ function compareMatrixRows(
 ): number {
   const byName = () =>
     a.candidate.name.localeCompare(b.candidate.name) ||
-    a.candidate.tattoo.localeCompare(b.candidate.tattoo);
+    a.candidate.tattoo.localeCompare(b.candidate.tattoo, undefined, { numeric: true });
 
   if (sortBy === 'name_asc') {
     return byName();

@@ -31,6 +31,8 @@ export interface CageEditDraft {
   maintenanceIntervalDays: string;
   lastMaintenanceDateIso: string;
   notes: string;
+  /** Revision the editor opened on, so a stale save can be refused. */
+  _baseRev?: number;
 }
 
 export function buildEditDraftFromCage(cage: CageLocation): CageEditDraft {
@@ -55,6 +57,7 @@ export function buildEditDraftFromCage(cage: CageLocation): CageEditDraft {
         : '',
     lastMaintenanceDateIso: cage.lastMaintenanceDateIso || '',
     notes: cage.notes || '',
+    _baseRev: cage._rev,
   };
 }
 
