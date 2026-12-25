@@ -20,7 +20,7 @@ import {
 
 export const ANIMAL_PROFILE_SCHEMA_VERSION = 1 as const;
 
-export interface AnimalProfileEnvelope {
+interface AnimalProfileEnvelope {
   format: 'pedigree-animal-profiles';
   schemaVersion: typeof ANIMAL_PROFILE_SCHEMA_VERSION;
   exportedAtIso: string;

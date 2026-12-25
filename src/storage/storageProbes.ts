@@ -24,19 +24,14 @@ import {
 } from '@engine/storage/browserProbes';
 
 export {
-  abortPendingWebLocks,
   acquireForegroundTransferLease,
-  getSafeBroadcastChannelCtor,
   getSafeIndexedDb,
   getSafeStorageManager,
   getSafeWebLocks,
-  hasActiveForegroundTransferLease,
   isIndexedDbBlockedError,
   isQuotaExceededError,
-  registerPendingWebLockAbort,
   releaseOpenBroadcastChannels,
   releaseOpenIdbResources,
-  resetForegroundTransferLeasesForTests,
   closeTrackedDb,
   trackActiveIdbConnection,
   trackActiveIdbTransaction,

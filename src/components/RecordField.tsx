@@ -12,7 +12,7 @@
  * child control unchanged.
  */
 import type { ReactNode } from 'react';
-export interface RecordFieldProps {
+interface RecordFieldProps {
   label: ReactNode;
   htmlFor: string;
   labelClassName?: string;

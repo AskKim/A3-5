@@ -428,7 +428,7 @@ export function SettingsOverviewTopPanel(props: SettingsOverviewPanelProps) {
 
         <div className={`p-2.5 ${CLASSES.n} ${CLASSES.a}`}>
           <span className={`${CLASSES.b} block`}>Active Theme</span>
-          <span className={`${CLASSES.c} truncate block mt-0.5`}>
+          <span className={`${CLASSES.c} break-words block mt-0.5`}>
             {isDark ? 'Dark · Woodland' : 'Light · Warm Parchment'}
           </span>
         </div>

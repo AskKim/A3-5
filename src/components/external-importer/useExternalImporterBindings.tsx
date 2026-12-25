@@ -154,7 +154,7 @@ export function describeExternalImportFailure(
 }
 
 /** What one merge receipt shows, in the order a keeper reads it. */
-export interface ExternalImportReceipt {
+interface ExternalImportReceipt {
   platformName: string;
   fileRows: number;
   rowsRead: number;

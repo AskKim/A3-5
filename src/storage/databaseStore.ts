@@ -134,7 +134,7 @@ interface DatabaseWriteReceipt {
 /** What the migration did this session. */
 type DatabaseMigrationOutcome = 'none' | 'copied' | 'already-migrated' | 'failed';
 
-export interface DatabaseOpenResult {
+interface DatabaseOpenResult {
   readonly lane: DatabaseLane;
   readonly migration: DatabaseMigrationOutcome;
 }

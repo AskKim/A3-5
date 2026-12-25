@@ -15,6 +15,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 **29 empty states were checked at 390 × 844 and 1280 × 900 on build `assets/index-CKdDeYgl.js` (`builtAt` `2026-12-25T21:22:27.170Z`). 3 fail: they do not say why they are empty, or do not say what to do next, or both.**
 
+**Status (2026-12-25):** the three failing empty states below were fixed in this follow-up copy-only commit; the table and notes below record what the walk found before the fix.
+
 The worst one is the **Tasks print preview** with no tasks: it prints only **`No tasks to print.`** It gives no reason and no next step, while the Tasks screen itself says `No tasks yet — press Add Task above to add one.`
 
 The three failing empty states, with the exact words on screen:

@@ -466,7 +466,7 @@ export const KEEPER_HELP_DOCS: readonly KeeperHelpDoc[] = Object.freeze([
       '',
       '## Print for the barn',
       '',
-      'On `Tasks — Rabbit`, pick `Last` `35 days` (the start choice) or `60 days`, then press `Breeding Tick Sheet`. The preview is called `Rabbit Breeding Tick Sheet`. It prints the breedings from that window, newest bred first: one line each with a tick box, sire, dam, bred date and due date. When none fall in the window, it says `No breedings in the last 35 days.` (or `60`). The paper does not come back into the app.',
+      'On `Tasks — Rabbit`, pick `Last` `35 days` (the start choice) or `60 days`, then press `Breeding Tick Sheet`. The preview is called `Rabbit Breeding Tick Sheet`. It prints the breedings from that window, newest bred first: one line each with a tick box, sire, dam, bred date and due date. When none fall in the window, it says `No breedings in the last 35 days. Record a breeding in Breeding, then print the sheet again.` (or `60`). The paper does not come back into the app.',
       '',
       'On the hub `Rabbit Master Task List`, press `Print list`. It opens a print preview of the open tasks, soonest due date first, with a tick box and room to write. Overdue rows say `1 day late` or `N days late`, and a task due today says `Due today`. That paper does not come back into the app either.',
     ].join('\n'),

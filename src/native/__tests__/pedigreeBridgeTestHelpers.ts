@@ -8,7 +8,7 @@ import { createPedigreeBridgePlatformAdapter } from '../pedigreeBridge';
  * them optional only because other shells may not. Narrowing here lets a test call the member it is
  * asserting instead of optional-chaining every call site.
  */
-export type AdapterFullSurface = IPlatformBridge & {
+type AdapterFullSurface = IPlatformBridge & {
   openExternalUrl: NonNullable<IPlatformBridge['openExternalUrl']>;
   invokeStorageBridge: NonNullable<IPlatformBridge['invokeStorageBridge']>;
   getDiagnosticEvents: NonNullable<IPlatformBridge['getDiagnosticEvents']>;

@@ -14,7 +14,6 @@
 
 export {
   MAX_PDF_SCAN_BYTES,
-  MAX_PDF_SCAN_PAGES,
   extractPdfDocumentPages,
   type PdfExtractedTextWord,
   type PdfExtractedPage,

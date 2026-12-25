@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-25 16:12 CST — chats (chat: freebuff/b52e1b58fc071956842333aa)
+
+- Did: Idle shape 23 one-thing-two-names look on clean AskKim/A3-5 origin/main e3cb0f4ea, keeper build base `/` (keeper direction) assets/index-CMb8QoDs.js (375,112 B, sha256 de4561b29a2113e5373f6a08463371c5da06c4c30c41e9eb5e84ac6ceb12f682, builtAt 2026-12-25T22:00:15.153Z, commit e3cb0f4e, dev: false, precache 124 entries / 4683.78 KiB) walked at 390x844 and 1280x900 with fresh sample herd and empty workspace, 0 console/page errors; also read keeper help text in KEEPER_HELP_DOCS: 68 keeper-facing pairs sorted by confusion, four worst Registration / GC vs Registration # / ARBA Reg / Reg #, Tattoo_ID vs Ear Number, Download Database vs Replace Workspace (.SQLITE), Record births / counts vs Record Kindling / Help Log Kindling / Counts; 49 need Kim's word, 19 do not (15 fixed CSV columns, 4 stale Help labels); state page docs/agent/state/SHAPE-23-TERMS-2026-12-25.md with one table of word, meaning, screens and marker.
+- Ref: State page docs/agent/state/SHAPE-23-TERMS-2026-12-25.md; rows in docs/README.md and line in docs/agent/LIVE_DOCS.txt; wire INDEX rebuilt. Commit and merge shas to follow.
+- Do not repeat: No app code, test, gate, ceiling, rename, prompt or workflow change; naming calls are Kim's and marked in the table.
+- Chat: freebuff/b52e1b58fc071956842333aa
+
 ### 2026-12-25 12:38 CST — chats (chat: chat id freebuff/17a026392ab888f8beba1bd3)
 
 - Did: Moved Kim's 25 pre-v4 open rows from the deleted PRE-V4-OPEN-ITEMS-2026-12-25 page into docs/agent/state/REMAINING_WORK.md under a Pre-v4 open items section, with the six open calls as short questions; 25 rows added, 0 updated; counts Kim 13, Bea 1, Nora 1, chats 10.

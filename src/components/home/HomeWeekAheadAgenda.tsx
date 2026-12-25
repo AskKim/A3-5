@@ -20,7 +20,7 @@ import { AGENDA_SAGE, AGENDA_SURFACE, ICON_MUTED, ICON_SAGE, ROW_GAP } from './h
 const AGENDA_EXPORT_BUTTON_CLASS =
   'min-h-[32px] px-2 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-[11px] font-semibold inline-flex items-center gap-1.5 disabled:opacity-45 whitespace-nowrap';
 
-export type HomeWeekAheadAgendaProps = readonly [
+type HomeWeekAheadAgendaProps = readonly [
   snapshot: WorkspaceSnapshot,
   store: WorkspaceStore | undefined,
   breedingEnabled: boolean,
@@ -117,6 +117,11 @@ export function HomeWeekAheadAgenda({ v }: { v: HomeWeekAheadAgendaProps }): Rea
                     ? 'Clear'
                     : `${agenda.overdueCount > 0 ? `${agenda.overdueCount} overdue · ` : ''}${agenda.todayCount} today · ${agenda.upcomingCount} upcoming`}
                 </span>
+                {!agendaOpen && agenda.items.length === 0 && (
+                  <span className="basis-full text-[11px] leading-snug text-[var(--workspace-muted)]">
+                    Nothing in the next 7 days. Expand for Next 14 Days.
+                  </span>
+                )}
               </span>
               {agendaOpen ? (
                 <ChevronUp className={ICON_MUTED} aria-hidden="true" />

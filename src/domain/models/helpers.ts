@@ -1798,7 +1798,7 @@ export function normalizeBreedKey(value: string | undefined | null): string {
  * not throw the entry away. One versioned, stamped localStorage slot per form key; drafts older
  * than seven days, oversized or unreadable are absent, never guessed. Cleared on save/discard.
  */
-export interface FormDraftStorage {
+interface FormDraftStorage {
   getItem(key: string): string | null;
   setItem(key: string, value: string): void;
   removeItem(key: string): void;

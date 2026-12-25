@@ -54,7 +54,7 @@ import { isAppRouteEnabled } from '../../app/ModuleHider';
 type AnimalEditorForm = ReturnType<typeof useAnimalEditorForm>;
 
 // Short option keys keep the bundle budget; the hook destructures them back to the full names.
-export interface AnimalEditorRulesOptions {
+interface AnimalEditorRulesOptions {
   a: AnimalEditorForm;
   b: Animal | null;
   c: SpeciesProfile;
