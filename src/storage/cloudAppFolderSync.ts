@@ -48,7 +48,7 @@ import { toBase64Url } from '@engine/binaryEncoding';
 const NATIVE_OAUTH_REDIRECT_URI = 'org.askkim.wrapper.oauth:/oauth2redirect';
 import type { DeviceCapabilityTierNumber } from '../domain/deviceCapability';
 import { isValidSyncOperation } from '../domain/inputSanitization';
-import { isLoopbackOAuthRedirectUri } from '../utils/loopbackOAuthRedirect';
+import { isLoopbackOAuthRedirectUri, webOAuthRedirectPath } from '../utils/loopbackOAuthRedirect';
 import { WorkspaceSnapshot } from '../domain/models';
 import { nowEpochMs } from '../domain/models/helpers';
 import { SyncOperation } from '../domain/syncOutbox';
@@ -621,15 +621,6 @@ function isAndroidWrapperHost(): boolean {
   if (typeof window === 'undefined') return false;
   const native = (window as unknown as { pedigreeNative?: { postMessage?: unknown } }).pedigreeNative;
   return Boolean(native && typeof native.postMessage === 'function');
-}
-
-/** Vite's deployment base with one leading and trailing slash: `/`, `/subpath/` or `/A3-5/`. */
-function webOAuthRedirectPath(): string {
-  const raw = import.meta.env?.BASE_URL;
-  const trimmed = typeof raw === 'string' ? raw.trim() : '';
-  if (!trimmed || trimmed === '.' || trimmed === './') return '/';
-  const stripped = trimmed.replace(/^\/+/, '').replace(/\/+$/, '');
-  return stripped ? `/${stripped}/` : '/';
 }
 
 /**

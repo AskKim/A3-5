@@ -15,7 +15,7 @@
  */
 
 import { detectDesktopShellType, type DesktopHostLike } from '@engine/bridge/desktopBridgeAdapter';
-import { isLoopbackOAuthRedirectUri } from '../utils/loopbackOAuthRedirect';
+import { isLoopbackOAuthRedirectUri, webOAuthRedirectPath } from '../utils/loopbackOAuthRedirect';
 import {
   createGoogleCalendarTransport,
   GOOGLE_CALENDAR_OAUTH_SCOPES,
@@ -100,15 +100,6 @@ export type {
   GoogleCalendarPushResult,
   GoogleCalendarUser,
 };
-
-/** Vite's deployment base with one leading and trailing slash: `/`, `/subpath/` or `/A3-5/`. */
-function webOAuthRedirectPath(): string {
-  const raw = import.meta.env?.BASE_URL;
-  const trimmed = typeof raw === 'string' ? raw.trim() : '';
-  if (!trimmed || trimmed === '.' || trimmed === './') return '/';
-  const stripped = trimmed.replace(/^\/+/, '').replace(/\/+$/, '');
-  return stripped ? `/${stripped}/` : '/';
-}
 
 /**
  * Resolves the OAuth redirect URI: the Tauri shell's configured loopback URI when the shell
