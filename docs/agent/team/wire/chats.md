@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-24 19:40 CST — chats (chat: fix-cut-placeholders-390-2026-12-24)
+
+- Did: Fixed the four cut placeholder findings in docs/agent/walks/ANIMAL-BREEDING-390-2026-12-24.md on fresh origin/main 14b90e778 (also brought the unlanded walk page commit 158da9c6a onto the branch): shortened parent picker placeholders in AnimalEditorSections.tsx:949,975 and PairingLoggerSection.tsx:326,381 to Search Bucks... / Search Does..., ledger filter in BreedingLedgerSection.tsx:98 to Search..., and notes in PairingLoggerSection.tsx:483 to Breeding notes (e.g. 7 AM); labels, layout and saved values unchanged. Fixed in commit 7984a2fb7. Headless Chromium 159 at 390x844, 200% (195x422) and print on a fresh Rabbit sample: all 6 fields show the placeholder full with 0 px cut and scrollWidth/clientWidth equal; 18 PNG screenshots under docs/agent/walks/img/cut-fix-*.png; 0 console errors and 0 page errors. tsc, 8 focused editor and breeding test files (117 tests), and verify:gates pass.
+- Ref: Branch fix/cut-placeholders-390-2026-12-24; walk page findings rows set FIXED with 7984a2fb7 and fix proof table added; docs and screenshots only beyond the three source placeholder strings.
+- Do not repeat: Nothing waits; no new test, gate, budget, prompt, AGENTS.md, deploy file, AskKim/Pedigree, AskKim/A3-6 or release branch changed.
+- Chat: fix-cut-placeholders-390-2026-12-24
+
 ### 2026-12-24 19:16 CST — chats (chat: freebuff/aaf2b7b0dcc49bde56d21aa3)
 
 - Did: Walked the add-animal form and the breeding log at 390 x 844, 200% text and print on the keeper build from origin/main 934a5a758 (entry assets/index-DOixWGwW.js, builtAt 2026-12-25T01:03:20.697Z, commit 934a5a75, dev false; engine b0d65fc8; Playwright headless Chromium 159, fresh Rabbit sample, Warm Parchment Light, 0 console/page errors): 6 states (Add Rabbit open, Parents, More details expanded, Breeding Record top, logger lower half, Kindling Ledger) x 3 views; all document widths 390/390, 195/195, 390/390 print; 0 controls off screen; 0 cut select values; 0 cut button labels; 0 headings split mid-word at 200%; 4 placeholder-cut findings with scrollWidth/clientWidth: Add Rabbit Sire 232/204 px 28 px cut and Dam 225/204 px 21 px cut at 390/print, Breeding Record Sire 232/230 px 2 px cut at 390/print and 100/71 px 29 px cut plus Dam 97/71 px 26 px cut at 200%, ledger filter 94/39 px 55 px cut at 200%, notes 96/95 px 1 px cut at 200%; 18 PNG screenshots.
