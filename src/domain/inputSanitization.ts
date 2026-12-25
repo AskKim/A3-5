@@ -143,6 +143,34 @@ export function isZipMagicBytes(bytes: Uint8Array): boolean {
   );
 }
 
+/** A cold-store key becomes an OPFS file name, so it may only hold safe segment characters. */
+export function sanitizeColdKey(raw: unknown): string {
+  return String(raw ?? '').trim().replace(/[^A-Za-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 160).replace(/-+$/g, '');
+}
+
+/** The image type the first bytes actually are, or null when they are not a raster image. */
+export function rasterMimeTypeFromBytes(bytes: Uint8Array): string | null {
+  const byteAt = (i: number) => bytes[i] ?? 0;
+  const ascii = (from: number, len: number) => String.fromCharCode(...bytes.slice(from, from + len));
+  if (byteAt(0) === 0x89 && byteAt(1) === 0x50 && byteAt(2) === 0x4e && byteAt(3) === 0x47) return 'image/png';
+  if (byteAt(0) === 0xff && byteAt(1) === 0xd8 && byteAt(2) === 0xff) return 'image/jpeg';
+  if (byteAt(0) === 0x47 && byteAt(1) === 0x49 && byteAt(2) === 0x46 && byteAt(3) === 0x38) return 'image/gif';
+  if (byteAt(0) === 0x42 && byteAt(1) === 0x4d) return 'image/bmp';
+  if (bytes.length >= 12 && ascii(0, 4) === 'RIFF' && ascii(8, 4) === 'WEBP') return 'image/webp';
+  if (bytes.length >= 12 && ascii(4, 4) === 'ftyp') {
+    // Any ftyp container (MP4/MOV/HEIC) is not AVIF: the major brand must say so.
+    const brand = ascii(8, 4);
+    if (brand === 'avif' || brand === 'avis' || brand === 'mif1') return 'image/avif';
+  }
+  return null;
+}
+
+/** UTF-8 byte length; only encodes when the UTF-16 length could possibly exceed `cap`. */
+export function utf8ByteLengthOverCap(text: string, cap: number): number {
+  if (text.length <= cap / 3) return text.length;
+  return new TextEncoder().encode(text).byteLength;
+}
+
 /**
  * Filters a user/imported custom theme palette down to the exact allowed `CustomThemeColors`
  * keys with validated `#RRGGBB` hex colors.

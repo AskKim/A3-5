@@ -1366,7 +1366,13 @@ export function buildEmptyFallbackSettings(): WorkspaceSettings {
     // Five is the default depth for a new workspace; the screen floor is three
     // (`MIN_DRAWN_PEDIGREE_GENERATIONS` in `usePedigreeScreenBindings.tsx`).
     defaultGenerations: 5,
-    themeMode: 'dark',
+    // A new workspace follows the phone's own light/dark setting (dark when it cannot be read,
+    // e.g. in tests): opening dark on a light-mode phone is the worst starting point outdoors.
+    themeMode:
+      typeof globalThis.matchMedia === 'function' &&
+      globalThis.matchMedia('(prefers-color-scheme: light)').matches
+        ? 'light'
+        : 'dark',
     imageOptimizationPreset: 'balanced',
     workspaceNameOnboarded: false,
     ignoredTaskIds: [],
@@ -1757,3 +1763,82 @@ export function normalizeBreedKey(value: string | undefined | null): string {
   return (value || '').trim().toLowerCase();
 }
 
+
+/**
+ * Form drafts: a half-typed form kept on this device so a call, dead battery or refresh does
+ * not throw the entry away. One versioned, stamped localStorage slot per form key; drafts older
+ * than seven days, oversized or unreadable are absent, never guessed. Cleared on save/discard.
+ */
+export interface FormDraftStorage {
+  getItem(key: string): string | null;
+  setItem(key: string, value: string): void;
+  removeItem(key: string): void;
+}
+
+const DRAFT_PREFIX = 'pedigree.formDraft.';
+const DRAFT_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+const DRAFT_MAX_BYTES = 64 * 1024;
+
+function defaultStorage(): FormDraftStorage | null {
+  try {
+    return typeof localStorage === 'undefined' ? null : localStorage;
+  } catch {
+    // Blocked storage means no draft, never a broken form.
+    return null;
+  }
+}
+
+/** Reads a live draft for `key`, or `null` when absent, expired or unreadable. */
+export function readFormDraft<T>(
+  key: string,
+  storage: FormDraftStorage | null = defaultStorage(),
+  nowMs: number = Date.now()
+): T | null {
+  if (!storage) return null;
+  try {
+    const raw = storage.getItem(DRAFT_PREFIX + key);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { v?: unknown; at?: unknown; data?: unknown };
+    if (parsed.v !== 1 || typeof parsed.at !== 'number' || nowMs - parsed.at > DRAFT_MAX_AGE_MS) {
+      storage.removeItem(DRAFT_PREFIX + key);
+      return null;
+    }
+    return (parsed.data ?? null) as T | null;
+  } catch {
+    try {
+      storage.removeItem(DRAFT_PREFIX + key);
+    } catch {
+      // Blocked storage: nothing to clean up.
+    }
+    return null;
+  }
+}
+
+/** Persists `data` as the draft for `key`; oversized or unwritable drafts are skipped. */
+export function writeFormDraft(
+  key: string,
+  data: unknown,
+  storage: FormDraftStorage | null = defaultStorage(),
+  nowMs: number = Date.now()
+): void {
+  if (!storage) return;
+  try {
+    const raw = JSON.stringify({ v: 1, at: nowMs, data });
+    if (raw.length > DRAFT_MAX_BYTES) return;
+    storage.setItem(DRAFT_PREFIX + key, raw);
+  } catch {
+    // A full or blocked store must never break typing in the form.
+  }
+}
+
+/** Drops the draft for `key` (after a save, or when the keeper discards it). */
+export function clearFormDraft(
+  key: string,
+  storage: FormDraftStorage | null = defaultStorage()
+): void {
+  try {
+    storage?.removeItem(DRAFT_PREFIX + key);
+  } catch {
+    // Blocked storage: the draft simply stays unreadable.
+  }
+}

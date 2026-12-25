@@ -205,28 +205,27 @@ if (css === '') {
     }
   }
 
-  // Decision 2026-12-24-add-accessible-high-contrast-palette: resolve the accessibility preset
-  // through the same resolver the app uses and measure it against the full pair list.
-  const accessiblePreset = WARM_THEME_PRESETS.find(
-    (preset) => preset.id === 'accessible-high-contrast'
-  );
-  if (!accessiblePreset) {
-    fail('WARM_THEME_PRESETS has no accessible-high-contrast preset.');
-  } else {
+  // Runtime colours, every preset: the stylesheet tokens above are not what paints — the theme
+  // resolver derives muted/subtle/tints at runtime, and that derivation once shipped light muted
+  // at 3.14-4.02:1 under a green gate. Measure what the keeper actually sees, for every preset
+  // the picker offers, through the same resolver the app uses. The Accessible High Contrast
+  // preset additionally clears the full pair list (borders and terracotta-tint included).
+  for (const preset of WARM_THEME_PRESETS) {
+    const pairs = preset.id === 'accessible-high-contrast' ? ACCESSIBLE_PAIRS : PAIRS;
     for (const mode of ['light', 'dark'] as const) {
-      const vars = resolveThemeCssVariables(mode, accessiblePreset.colors);
-      for (const pair of ACCESSIBLE_PAIRS) {
+      const vars = resolveThemeCssVariables(mode, preset.colors);
+      for (const pair of pairs) {
         const fg = isHex(pair.fg) ? pair.fg : vars[`--workspace-${pair.fg}`];
         const bg = vars[`--workspace-${pair.bg}`];
         if (!fg || !bg) {
           fail(
-            `accessible-high-contrast \`${mode}\` does not define ${!fg ? `\`${isHex(pair.fg) ? pair.fg : `--workspace-${pair.fg}`}\`` : `\`--workspace-${pair.bg}\``} — the pair "${pair.what}" cannot be measured.`
+            `${preset.id} ${mode} does not define ${!fg ? `\`${isHex(pair.fg) ? pair.fg : `--workspace-${pair.fg}`}\`` : `\`--workspace-${pair.bg}\``} — the pair "${pair.what}" cannot be measured.`
           );
           continue;
         }
         const ratio = contrastRatio(fg, bg);
         measured += 1;
-        const label = `${pair.fg} on ${pair.bg} (accessible-high-contrast ${mode})`;
+        const label = `${pair.fg} on ${pair.bg} (${preset.id} ${mode})`;
         if (!lowest || ratio < lowest.ratio) lowest = { ratio, label };
         if (ratio + 1e-9 < pair.min) {
           fail(

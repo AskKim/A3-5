@@ -100,7 +100,7 @@ function countRows(db: Database, sql: string): number | null {
   try {
     const stmt = db.prepare(`SELECT COUNT(*) AS n ${from[0]}`);
     try {
-      return stmt.step() ? Number(stmt.getAsObject().n) : null;
+      return stmt.step() ? Number(stmt.get()[0]) : null;
     } finally {
       stmt.free();
     }
@@ -117,6 +117,10 @@ export function queryObjectsFromDb(
 ): Record<string, unknown>[] {
   const stmt = db.prepare(sql);
   const rows: Record<string, unknown>[] = [];
+  // Array reads with the column names taken once: `getAsObject()` rebuilt the
+  // name map for every row and cost 3-6x the array read at herd scale
+  // (batch 11). Duplicate column names keep the last value, as before.
+  const columns = stmt.getColumnNames();
   try {
     while (stmt.step()) {
       if (rows.length >= MAX_SNAPSHOT_TABLE_ROWS) {
@@ -133,7 +137,10 @@ export function queryObjectsFromDb(
             : `File "database.sqlite" holds ${countText} ${table} rows, over the ${MAX_SNAPSHOT_TABLE_ROWS.toLocaleString('en-US')} limit, so it was not opened and nothing was changed. Split the herd or remove old ${table} records, then export again.`
         );
       }
-      rows.push(stmt.getAsObject());
+      const values = stmt.get();
+      const row: Record<string, unknown> = {};
+      for (let c = 0; c < columns.length; c += 1) row[columns[c]] = values[c];
+      rows.push(row);
     }
     return rows;
   } finally {
@@ -155,10 +162,14 @@ export function* queryObjectBatchesFromDb(
 ): Generator<Record<string, unknown>[]> {
   const limit = Math.max(1, Math.floor(batchSize));
   const stmt = db.prepare(sql);
+  const columns = stmt.getColumnNames();
   try {
     let batch: Record<string, unknown>[] = [];
     while (stmt.step()) {
-      batch.push(stmt.getAsObject());
+      const values = stmt.get();
+      const row: Record<string, unknown> = {};
+      for (let c = 0; c < columns.length; c += 1) row[columns[c]] = values[c];
+      batch.push(row);
       if (batch.length >= limit) {
         yield batch;
         batch = [];

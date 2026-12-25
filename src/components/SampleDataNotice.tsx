@@ -91,8 +91,13 @@ export function SampleDataNotice({
   const loadChooserRef = useRef<HTMLDivElement | null>(null);
   /** The confirmation panel can sit below a long per-species list; bring it into view when it opens. */
   const confirmRef = useRef<HTMLDivElement | null>(null);
+  const confirmCancelRef = useRef<HTMLButtonElement | null>(null);
   useLayoutEffect(() => {
-    if (confirming !== null) confirmRef.current?.scrollIntoView?.({ block: 'nearest' });
+    if (confirming !== null) {
+      confirmRef.current?.scrollIntoView?.({ block: 'nearest' });
+      // Safe first focus: Enter cancels, it never confirms the removal.
+      confirmCancelRef.current?.focus({ preventScroll: true });
+    }
   }, [confirming]);
   /** The menu button and the menu panel: a tap on anything else closes the open menu. */
   const menuButtonRef = useRef<HTMLButtonElement | null>(null);
@@ -294,7 +299,7 @@ export function SampleDataNotice({
               )}
             </div>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-3">
             {onOpenSpecies && setup.sampleSpeciesNames[0] && (
               <button
                 type="button"
@@ -443,6 +448,7 @@ export function SampleDataNotice({
                     : `Remove ${confirming} sample data`}
               </button>
               <button
+                ref={confirmCancelRef}
                 type="button"
                 disabled={busy}
                 onClick={() => setConfirming(null)}

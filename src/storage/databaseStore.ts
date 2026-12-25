@@ -165,17 +165,40 @@ function emit(kind: 'write' | 'clear', bytes: number, reason: string): void {
   publishDatabaseChange({ kind, lane, bytes, epoch, reason, atIso: new Date().toISOString() });
 }
 
-/** Byte-for-byte comparison; the whole test of a save and of the migration. */
+/**
+ * Byte-for-byte comparison; the whole test of a save and of the migration.
+ *
+ * Exact, but word-wise: a per-byte callback over a photo-bearing image cost
+ * ~0.5 s per save at 42 MB (batch 11 measurement), the largest single slice of
+ * an edit. Length first, then 32-bit words over the aligned body, then the
+ * tail bytes. No hash, so no collision can ever call a short write saved.
+ */
 export function areDatabaseBytesEqual(
   left: Uint8Array | null | undefined,
   right: Uint8Array | null | undefined
 ): boolean {
-  return (
-    !!left &&
-    !!right &&
-    left.byteLength === right.byteLength &&
-    left.every((byte, i) => byte === right[i])
-  );
+  if (!left || !right || left.byteLength !== right.byteLength) return false;
+  const length = left.byteLength;
+  // Word views need 4-byte-aligned offsets; unaligned views compare byte-wise
+  // only until both sides reach a word boundary in their own buffers.
+  let i = 0;
+  while (i < length && ((left.byteOffset + i) % 4 !== 0 || (right.byteOffset + i) % 4 !== 0)) {
+    if (left[i] !== right[i]) return false;
+    i += 1;
+  }
+  const wordCount = Math.floor((length - i) / 4);
+  if (wordCount > 0) {
+    const leftWords = new Uint32Array(left.buffer, left.byteOffset + i, wordCount);
+    const rightWords = new Uint32Array(right.buffer, right.byteOffset + i, wordCount);
+    for (let w = 0; w < wordCount; w += 1) {
+      if (leftWords[w] !== rightWords[w]) return false;
+    }
+    i += wordCount * 4;
+  }
+  for (; i < length; i += 1) {
+    if (left[i] !== right[i]) return false;
+  }
+  return true;
 }
 
 /** The IndexedDB lane's read, and the migration's source copy. */

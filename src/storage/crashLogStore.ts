@@ -40,6 +40,7 @@ import {
   getSafeStorageManager,
   isQuotaExceededError,
   trackActiveIdbConnection,
+  isVersionError,
   triggerIndexedDbOpfsDump,
 } from './storageProbes';
 import { runTrackedTx } from '@engine/storage/trackedTransaction';
@@ -116,6 +117,8 @@ const DEFAULT_CONFIG: DiagnosticConfig = {
 export interface SessionHeartbeat {
   sessionId: string;
   active: boolean;
+  /** True when last seen backgrounded: a later kill is still an unclean exit, not a clean one. */
+  backgrounded?: boolean;
   startedAtMs: number;
   lastAliveMs: number;
   lastRoute: string;
@@ -365,7 +368,9 @@ export function resetAsyncErrorToastsForTests(): void {
 /** Records the active route on subsequent diagnostic entries. */
 export function setCurrentDiagnosticRoute(route: string): void {
   currentRoute = route || 'unknown';
-  updateSessionHeartbeat(true);
+  const hidden =
+    typeof document !== 'undefined' && document.visibilityState === 'hidden';
+  updateSessionHeartbeat(true, hidden);
 }
 
 /** Reads the stored diagnostic config, falling back to defaults. */
@@ -508,9 +513,10 @@ export async function captureMemoryAndStorageSample(): Promise<MemorySample> {
 export function isMemoryLikeError(errOrMessage: unknown): boolean {
   const text =
     errOrMessage instanceof Error
-      ? `${errOrMessage.name} ${errOrMessage.message} ${errOrMessage.stack || ''}`
+      ? `${errOrMessage.name} ${errOrMessage.message}`
       : String(errOrMessage ?? '');
-  return /out of memory|oom|allocation failed|array buffer allocation|rangeerror|quotaexceeded|ns_error_dom_quota|datacloneerror|maximum call stack|cannot allocate|memory/i.test(
+  // OOM/allocation-specific only: bare "memory" and every RangeError mislabelled ordinary bugs.
+  return /out of memory|\boom\b|allocation failed|array buffer allocation|cannot allocate|insufficient memory|low memory|memory limit|quotaexceeded|ns_error_dom_quota/i.test(
     text
   );
 }
@@ -777,7 +783,7 @@ function openLogsIdbNamed(dbName: string): Promise<IDBDatabase> {
       };
       req.onerror = () => {
         const err = req.error;
-        if (err && (err.name === 'VersionError' || /version/i.test(String(err.message || '')))) {
+        if (isVersionError(err)) {
           triggerIndexedDbOpfsDump(dbName, 'Diagnostics IndexedDB VersionError');
         }
         if (settled) return;
@@ -1116,7 +1122,7 @@ export function getCurrentDiagnosticRoute(): string {
   return currentRoute;
 }
 
-export function updateSessionHeartbeat(active: boolean): void {
+export function updateSessionHeartbeat(active: boolean, backgrounded = false): void {
   const ls = getSafeLocalStorage();
   if (!ls) return;
   try {
@@ -1124,6 +1130,7 @@ export function updateSessionHeartbeat(active: boolean): void {
     const hb: SessionHeartbeat = {
       sessionId: SESSION_ID,
       active,
+      backgrounded: active && backgrounded,
       startedAtMs: SESSION_STARTED_AT_MS,
       lastAliveMs: Date.now(),
       lastRoute: currentRoute,

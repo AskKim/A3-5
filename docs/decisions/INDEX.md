@@ -153,3 +153,4 @@ This is a hand-kept index of `decisions.json` for reading.
 - 2026-12-24-restore-alpha-1-warm-palette-and-picker : The alpha-1 warm tones and open color pickers win over contrast checks that fail on them, except interactive control borders, which must clear 3:1 and use the contrast-clearing token; decorative borders stay soft.
 - 2026-12-24-add-accessible-high-contrast-palette : A dedicated contrast-safe preset meets all text and border floors; the default palette stays unchanged.
 - 2026-12-24-always-show-summary-strip : The summary strip always shows; Hide strip and the Settings toggle are gone, and old backups ignore the removed setting.
+- 2026-12-25-retired-docs-stay-retired : Retired docs stay retired; reports go back as chat text, and images only on request into staging.

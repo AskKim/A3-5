@@ -52,6 +52,7 @@ export function BreedingScreen(props: BreedingScreenProps) {
     baseId,
     bredDateIso,
     breedingCertPreview,
+    breedingDraftRestored,
     breedingSubmitLock,
     breedingVirtual,
     breedings,
@@ -220,6 +221,7 @@ export function BreedingScreen(props: BreedingScreenProps) {
         autoCascade={autoCascade}
         baseId={baseId}
         bredDateIso={bredDateIso}
+        breedingDraftRestored={breedingDraftRestored}
         breedingSubmitLock={breedingSubmitLock}
         canSubmitBreeding={canSubmitBreeding}
         cancelEditPairing={cancelEditPairing}

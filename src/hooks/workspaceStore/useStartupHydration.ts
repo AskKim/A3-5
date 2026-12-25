@@ -26,9 +26,11 @@ import {
   type WorkspaceSnapshot,
 } from '../../domain/models';
 import { resolveOpeningPreviewGenerations } from '../../domain/pedigreeDepthRules';
-import type { AppDeepLinkTarget } from '../../domain/qrCode';
-import { parseAppDeepLinkParams } from '../../domain/qrCode';
-import { resolveDeepLinkableRouteName } from '../../domain/deepLinkRoutes';
+import {
+  parseAppDeepLinkParams,
+  resolveDeepLinkableRouteName,
+  type AppDeepLinkTarget,
+} from '../../domain/deepLinkRoutes';
 import { explainUnavailableRouteHint, routeHintFromPathname } from './deepLinkRouteNotice';
 import { routeHrefFor, routeNameFromPathname } from '../../domain/routePaths';
 import { readRememberedRoute, shouldRestoreRememberedRoute } from '../useLastRouteMemory';

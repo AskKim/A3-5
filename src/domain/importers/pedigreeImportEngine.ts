@@ -27,7 +27,6 @@ import {
   ClearedCarrierRecord,
   isAnimalArchived,
   isSampleRecordAnimal,
-  isSampleTestingId,
   isSameSpecies,
   nowIsoUtc,
   PREDEFINED_SPECIES_PRESETS,
@@ -45,6 +44,7 @@ import {
   mergeSampleParentImpacts,
   sampleParentImpactFor,
   findPreexistingAnimalMatch,
+  findSameNameHerdAnimals,
   PreexistingAnimalMatch,
   rowFoldConflict,
   sanitizeImportedPedigreeLinks,
@@ -73,12 +73,7 @@ function findLikelyNameMatch(
   if (!nameNorm) return null;
   const tattooNorm = normalizeImportKey(params.tattoo);
   const dobNorm = normalizeImportKey(params.birthDateIso);
-  const sameName = existingAnimals.filter(
-    (a) =>
-      isSameSpecies(a.species, params.species) &&
-      !isSampleTestingId(a.id) &&
-      normalizeImportKey(a.name) === nameNorm
-  );
+  const sameName = findSameNameHerdAnimals(existingAnimals, params.species, params.name);
   if (sameName.length === 0) return null;
   const best =
     sameName.find(
