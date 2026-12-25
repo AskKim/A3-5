@@ -13,7 +13,7 @@ files will read slowly and clearly.
 
 ### There are two different things: the sweep and the launcher
 
-- The **launcher** is a checklist. It is a list of about thirty checks, each one written as a
+- The **launcher** is a checklist. It is a list of checks, each one written as a
   short instruction in its own file. You do them in order. When you finish one, you record it.
 - The **full sweep** is the bigger job: check the code, the repository and the machine, then
   write one report. Running the launcher is *part of* the sweep, not a preview of it.

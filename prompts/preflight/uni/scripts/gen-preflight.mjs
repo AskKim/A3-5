@@ -121,19 +121,12 @@ function renderStep(step) {
   return `${head} (${step.instruction}).`;
 }
 
-function renderModuleSummary(data) {
-  const sweep = data.steps.filter((s) => trackOf(s) === 'preflight');
-  const release = data.steps.filter((s) => trackOf(s) === 'release');
-  const phaseA = sweep.filter((s) => s.phase === 'A').length;
-  const phaseB = sweep.filter((s) => s.phase === 'B').length;
-  const relA = release.filter((s) => s.phase === 'A').length;
-  const relB = release.filter((s) => s.phase === 'B').length;
+function renderModuleSummary(_data) {
   return (
-    `- **All ${sweep.length + release.length + 1} Paired Modules (\`prompts/preflight/uni/run/\` <-> \`prompts/preflight/uni/run/read/*-readme.md\`):** ` +
-    `1 shared guardrail (\`guardrails.md\`) + ${sweep.length} sweep steps (${phaseA} Phase A, ${phaseB} Phase B) + ` +
-    `${release.length} release-track steps (${relA} Phase A, ${relB} Phase B) in this one launcher. ` +
+    '- **Paired Modules (\`prompts/preflight/uni/run/\` <-> \`prompts/preflight/uni/run/read/*-readme.md\`):** ' +
+    'the shared guardrail (\`guardrails.md\`) plus every sweep step and release-track step in this one launcher. ' +
     'Release-track steps open only when cutting a release, after the sweep is complete. ' +
-    'The authoritative table is generated into `prompts/preflight/uni/pf-launcher-wiring.md`; never list steps by hand here.'
+    'The authoritative list is generated into `prompts/preflight/uni/pf-launcher-wiring.md`; never list steps or count them by hand here.'
   );
 }
 

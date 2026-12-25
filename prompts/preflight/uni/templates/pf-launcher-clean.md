@@ -36,7 +36,7 @@ Read `prompts/preflight/uni/run/guardrails.md` completely, enforce every Hard St
 - **Preflight State & Audit Log (`docs/preflight-state.json`, Schema v2):** If absent on first run, create `docs/` (if needed) and write:
   `{ "schema_version": 2, "active_branch": "<branch-name>", "target_version": "<version-tag>", "resume_cursor": null, "phase_a_scope_hash": null, "ai_studio_status": "pending", "ai_studio_completed_at": null, "ai_studio_commit_sha": null, "improvement_log_anchor": null, "antigravity_status": "pending", "antigravity_completed_at": null, "history": [], "last_error": null }`
 <!-- MODULE_SUMMARY_START -->
-- **All 32 Paired Modules (`prompts/preflight/uni/run/` <-> `prompts/preflight/uni/run/read/*-readme.md`):** 1 shared guardrail (`guardrails.md`) + 26 sweep steps (15 Phase A, 11 Phase B) + 5 release-track steps (2 Phase A, 3 Phase B) in this one launcher. Release-track steps open only when cutting a release, after the sweep is complete. The authoritative table is generated into `prompts/preflight/uni/pf-launcher-wiring.md`; never list steps by hand here.
+- **Paired Modules (`prompts/preflight/uni/run/` <-> `prompts/preflight/uni/run/read/*-readme.md`):** the shared guardrail (`guardrails.md`) plus every sweep step and release-track step in this one launcher. Release-track steps open only when cutting a release, after the sweep is complete. The authoritative list is generated into `prompts/preflight/uni/pf-launcher-wiring.md`; never list steps or count them by hand here.
 <!-- MODULE_SUMMARY_END -->
 ## Cascade-Start Freshness And Resume Check (Run First On Both Platforms)
 1. Validate `docs/preflight-state.json` against `prompts/preflight/uni/preflight-state.schema.json` (in any shell-capable runner, run `node prompts/preflight/uni/scripts/preflight-run-context.mjs --branch <branch-name> --version <version-tag>` as a single-command bootstrapper, falling back to `node prompts/preflight/uni/scripts/preflight-state.mjs` to evaluate Schema v2, UTC freshness, Phase A-scope delta, and `resume_step_id` in one compact JSON call).
@@ -46,7 +46,7 @@ Read `prompts/preflight/uni/run/guardrails.md` completely, enforce every Hard St
 
 The Phase A and Phase B blocks below each end with a **Release track** list. Those steps run only for a release (a version bump, a tag, an APK, or a Pages publish), never as part of ordinary work.
 
-- **Skip them outside a release.** Every release-track line carries the `[RELEASE-ONLY]` tag. A sweep skips those lines, and the sweep is complete when its 26 sweep steps are recorded.
+- **Skip them outside a release.** Every release-track line carries the `[RELEASE-ONLY]` tag. A sweep skips those lines, and the sweep is complete when every sweep step is recorded.
 - **After the sweep, never instead of it.** `preflight-log.mjs` refuses any release-track step with `RELEASE_BLOCKED` and the missing step ids until every sweep step has a `completed` entry for the same branch and version.
 - **Check it yourself:** `node prompts/preflight/uni/scripts/preflight-state.mjs --require-sweep` reports `sweep.missing` and exits 1 with `sweep_incomplete` in `blocked_reasons` when a sweep step is missing. Read that list, not just the exit code.
 - **Recovery:** run the sweep steps of `pf-launcher.md` to the end for this branch and version, then run the release-track steps.
