@@ -408,14 +408,19 @@ describe('withCrossTabLock degraded and ordered paths', () => {
   it('serializes same-name tasks in call order', async () => {
     vi.stubGlobal('navigator', {});
     const order: string[] = [];
+    let releaseFirst!: () => void;
+    const firstGate = new Promise<void>((resolve) => {
+      releaseFirst = resolve;
+    });
     const first = withCrossTabLock('fifo-lock', async () => {
-      await new Promise((resolve) => setTimeout(resolve, 10));
+      await firstGate;
       order.push('first');
     });
     const second = withCrossTabLock('fifo-lock', async () => {
       order.push('second');
     });
 
+    releaseFirst();
     await Promise.all([first, second]);
     expect(order).toEqual(['first', 'second']);
   });

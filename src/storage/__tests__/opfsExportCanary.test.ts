@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 import { createInMemoryOpfsMock } from './support/inMemoryOpfs';
 import {
@@ -73,6 +73,12 @@ function corruptCanaryReads(transform: (text: string) => string) {
   return mock;
 }
 
+const FIXED_NOW = Date.parse('2026-12-13T06:00:00.000Z');
+
+beforeEach(() => {
+  vi.spyOn(Date, 'now').mockReturnValue(FIXED_NOW);
+});
+
 afterEach(() => {
   setOpfsRootResolverForTest(null);
   resetPedigreeOpfsProbesForTests();
@@ -126,8 +132,8 @@ describe('runOpfsExportCanary failures', () => {
     expect(res.ok).toBe(false);
     expect(res.reason).toBe('OPFS canary probe could not be read back after writing.');
     expect(mock.rootNode.dirs.get('tmp')?.files.has(CANARY_FILE)).toBe(false);
-    expect(shouldRunExportCanary(Date.now() + 10_000)).toBe(false);
-    expect(shouldRunExportCanary(Date.now() + 65 * 60 * 1000)).toBe(true);
+    expect(shouldRunExportCanary(FIXED_NOW + 10_000)).toBe(false);
+    expect(shouldRunExportCanary(FIXED_NOW + 65 * 60 * 1000)).toBe(true);
   });
 
   it('reports the verifier reason when the round trip comes back as a different format', async () => {
@@ -137,7 +143,7 @@ describe('runOpfsExportCanary failures', () => {
     const res = await runOpfsExportCanary(makeCompactSampleSnapshot());
     expect(res.ok).toBe(false);
     expect(res.reason).toBe('Canary format header mismatch after OPFS read-back.');
-    expect(shouldRunExportCanary(Date.now() + 10_000)).toBe(false);
+    expect(shouldRunExportCanary(FIXED_NOW + 10_000)).toBe(false);
   });
 
   it('reports a quota error from the probe write and leaves no temp file behind', async () => {
@@ -159,21 +165,21 @@ describe('runOpfsExportCanary failures', () => {
     expect(res.ok).toBe(false);
     expect(res.reason).toBe('Simulated OPFS storage quota exceeded');
     expect(mock.rootNode.dirs.get('tmp')?.files.has(CANARY_FILE)).toBe(false);
-    expect(shouldRunExportCanary(Date.now() + 10_000)).toBe(false);
+    expect(shouldRunExportCanary(FIXED_NOW + 10_000)).toBe(false);
   });
 
   it('clears the failure cooldown after a later run succeeds', async () => {
     installLocalStorageShim();
     const failing = corruptCanaryReads(() => '');
     expect((await runOpfsExportCanary(makeCompactSampleSnapshot())).ok).toBe(false);
-    expect(shouldRunExportCanary(Date.now() + 10_000)).toBe(false);
+    expect(shouldRunExportCanary(FIXED_NOW + 10_000)).toBe(false);
 
     const healthy = createInMemoryOpfsMock();
     setOpfsRootResolverForTest(async () => healthy.rootHandle);
     const res = await runOpfsExportCanary(makeCompactSampleSnapshot());
     expect(res.ok).toBe(true);
-    expect(shouldRunExportCanary(Date.now())).toBe(false);
-    expect(shouldRunExportCanary(Date.now() + 13 * 60 * 60 * 1000)).toBe(true);
+    expect(shouldRunExportCanary(FIXED_NOW)).toBe(false);
+    expect(shouldRunExportCanary(FIXED_NOW + 13 * 60 * 60 * 1000)).toBe(true);
     expect(healthy.rootNode.dirs.get('tmp')?.files.has(CANARY_FILE)).toBe(false);
     expect(failing.rootNode.dirs.get('tmp')?.files.has(CANARY_FILE)).toBe(false);
   });
