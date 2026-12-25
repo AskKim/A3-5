@@ -195,7 +195,7 @@ export function HerdCareJournal({
     : CARE_LOG_TYPES.filter((type) => type !== 'Show / Leg');
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between gap-3">
+      <div className="care-journal-head flex items-center justify-between gap-3">
         <div>
           <h3 className="text-sm font-semibold">
             {showsEnabled ? 'Weights, Show Legs & Care Journal' : 'Weights & Care Journal'} (

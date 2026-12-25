@@ -1354,6 +1354,37 @@ body:has([data-g]) [aria-label='Settings'] {
   }
 }
 
+/* Animal Editor Modal at 390 px and 200% zoom (195 px page): stack the photo dropzone icons
+   above the text and keep its labels whole, and let the care journal header wrap so the
+   Log weight or care button gets a full row and wraps at whole words. */
+@media (max-width: 15rem) {
+  .photo-dropzone,
+  .photo-dropzone > div {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .photo-dropzone,
+  .photo-dropzone * {
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+
+  .care-journal-head {
+    flex-wrap: wrap;
+  }
+
+  .care-journal-head > div:last-child {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .care-journal-head button {
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+}
+
 /* Device capability summary row on Home and the Tasks back control and Last filter at 98 px
    (390 px at 400%): wrap the card padding, stack Details and Close under the summary, let the
    shared back label wrap, and give the Last filter its own full-width row so the select and its
