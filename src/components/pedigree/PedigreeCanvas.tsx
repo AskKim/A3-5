@@ -253,7 +253,7 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
 
               {!compact ? (
                 <>
-                  <div className="ped-id text-[11px] text-[var(--workspace-muted)] font-mono truncate">
+                  <div className="ped-id text-[11px] text-[var(--workspace-muted)] font-mono whitespace-normal break-words leading-tight">
                     {a.tattoo || 'No ID'} · {a.variety || a.breed || 'No variety'}
                     {a.weightGrams > 0
                       ? ` · ${formatWeight(a.weightGrams, resolveSpeciesWeightUnit(speciesProfile, settings))}`
