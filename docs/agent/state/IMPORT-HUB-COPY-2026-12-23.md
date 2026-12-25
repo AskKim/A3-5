@@ -41,20 +41,6 @@ Every changed line seen at 390 × 844 and 1280 × 900:
 - Exporters intro (finding 8): `390-exporters-intro.webp`, `1280-exporters-intro.webp`
 - Calendar dialog intro (finding 6): `390-calendar-dialog-intro.webp`, `1280-calendar-dialog-intro.webp`
 
-![390 hub top strip](./import-hub-copy-2026-12-23/390-hub-top-strip.webp)
-![390 System Backup intro](./import-hub-copy-2026-12-23/390-system-backup-intro.webp)
-![390 passphrase panel](./import-hub-copy-2026-12-23/390-passphrase-panel.webp)
-![390 local restore notice](./import-hub-copy-2026-12-23/390-local-restore-notice.webp)
-![390 Tidy card](./import-hub-copy-2026-12-23/390-tidy-card.webp)
-![390 Exporters intro](./import-hub-copy-2026-12-23/390-exporters-intro.webp)
-![390 Calendar dialog intro](./import-hub-copy-2026-12-23/390-calendar-dialog-intro.webp)
-![1280 hub top strip](./import-hub-copy-2026-12-23/1280-hub-top-strip.webp)
-![1280 System Backup intro](./import-hub-copy-2026-12-23/1280-system-backup-intro.webp)
-![1280 passphrase panel](./import-hub-copy-2026-12-23/1280-passphrase-panel.webp)
-![1280 local restore notice](./import-hub-copy-2026-12-23/1280-local-restore-notice.webp)
-![1280 Tidy card](./import-hub-copy-2026-12-23/1280-tidy-card.webp)
-![1280 Exporters intro](./import-hub-copy-2026-12-23/1280-exporters-intro.webp)
-![1280 Calendar dialog intro](./import-hub-copy-2026-12-23/1280-calendar-dialog-intro.webp)
 
 ### What the look showed and fixed
 

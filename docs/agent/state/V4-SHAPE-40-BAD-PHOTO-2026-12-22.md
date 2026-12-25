@@ -54,15 +54,10 @@ No. After all four files, a scan of IndexedDB (4 databases), OPFS (`db/pedigree_
 
 Key frames, embedded:
 
-![390 × 844: notes.jpg refused, count still 1 and good photo shown](bad-photo-shape40-2026-12-22/01-text-jpg-390.webp)
 
-![390 × 844: huge-51mb.png refused, count still 1 and good photo shown](bad-photo-shape40-2026-12-22/03-huge-png-390.webp)
 
-![1280 × 900: photo-no-extension refused, count still 1 and good photo shown](bad-photo-shape40-2026-12-22/04-no-ext-1280.webp)
 
-![390 × 844: record reopened after all four files](bad-photo-shape40-2026-12-22/05-animal-after-390.webp)
 
-![1280 × 900: hub after all four files shows 1 photo · 2.2 KB](bad-photo-shape40-2026-12-22/06-hub-1280.webp)
 
 ### Next job this walk revealed
 

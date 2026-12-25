@@ -77,9 +77,6 @@ Screenshots: `run3-01-form-filled.png`, `run3-02-save-held.png`, `run3-03-update
 
 All 17 PNGs are in `docs/agent/state/shape-39-update-during-save-2026-12-23/`.
 
-![Add Rabbit form with update waiting during held save](shape-39-update-during-save-2026-12-23/run1-02-save-held.png)
-![Herd after automatic update to build B](shape-39-update-during-save-2026-12-23/run1-04-after-reload.png)
-![Failed write error with typed entries kept](shape-39-update-during-save-2026-12-23/run3-04-write-failed-update-waits.png)
 
 | File | Shows |
 | --- | --- |

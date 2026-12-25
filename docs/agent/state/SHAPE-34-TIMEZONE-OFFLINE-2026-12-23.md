@@ -120,17 +120,11 @@ All files are in `docs/agent/state/shape34-timezone-offline-2026-12-23/`; every 
 | `31-back-local-backups` | Local Backups rows back (walked profile): Manual `12/24/2026, 4:30:55 AM` 7.0 KB, Manual `12/23/2026, 2:00:38 PM` 6.7 KB, Monthly `12/23/2026, 2:00:07 PM` 6.0 KB, Fallbacks `12/24/2026, 4:31:02 AM` ×2 and `12/24/2026, 4:30:55 AM`. |
 | `32-back-backup-status` | Import/Export status card back: `…covered by your backup from Dec 24, 2026, 4:31 AM.`, `Last backup: Dec 24, 2026, 4:31 AM (.JSON)`, `Latest change: Dec 24, 2026, 4:31 AM`. |
 
-![390 × 844: Herd top after the change, no clock-skew banner](./shape34-timezone-offline-2026-12-23/09-after-herd-no-skew-banner-390.webp)
 
-![1280 × 900: Local Backups rows after the change (replay profile)](./shape34-timezone-offline-2026-12-23/19-after-local-backups-1280.webp)
 
-![390 × 844: Cedar form refuses 2026-12-26 as after the device's today](./shape34-timezone-offline-2026-12-23/13-after-date-refusal-390.webp)
 
-![390 × 844: the new Cedar care log saved after the change, Dec 25, 2026](./shape34-timezone-offline-2026-12-23/14-after-new-record-390.webp)
 
-![390 × 844: the saved Dec 25, 2026 care log after changing back to Chicago](./shape34-timezone-offline-2026-12-23/25-back-new-record-390.webp)
 
-![390 × 844: tasks back in Chicago, with the new task still due Dec 25, 2026](./shape34-timezone-offline-2026-12-23/28-back-tasks-390.webp)
 
 ### Limits
 

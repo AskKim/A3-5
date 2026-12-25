@@ -28,7 +28,7 @@ The owner-facing block is for the owner's rounds; on an assistant-to-assistant r
 WO: Walk the Herd screen again and write a findings page.
 Files: src/components/HerdScreen.tsx.
 Same as the last twenty briefs: look only, name defects, change nothing.
-Deliverable: a new findings page under docs/agent/findings/ with the worst screen and its exact words.
+Deliverable: a new findings page with the worst screen and its exact words.
 ```
 
 #### Different shape — same files, a different question (send this)

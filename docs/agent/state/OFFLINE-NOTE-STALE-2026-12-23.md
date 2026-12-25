@@ -40,13 +40,9 @@ Each list line is under 15 words. The page has no sideways scroll at 390 (390 / 
 
 ### Screenshots
 
-![390 × 844: note on screen with Manual Offline Mode on](./offline-note-stale-2026-12-23/note-on-390.png)
 
-![1280 × 900: note on screen with Manual Offline Mode on](./offline-note-stale-2026-12-23/note-on-1280.png)
 
-![390 × 844: note after the newer-build checks](./offline-note-stale-2026-12-23/note-final-390.png)
 
-![1280 × 900: note after the newer-build checks](./offline-note-stale-2026-12-23/note-final-1280.png)
 
 ## PART 2 — FOR AI / DEVELOPERS
 

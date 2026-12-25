@@ -43,9 +43,7 @@ Files are in `docs/agent/state/PRINT-DATE-LOCAL-DAY-1-2026-12-24/` (390 × 844 P
 | `cert-honolulu-390.png` | Honolulu certificate preview at local Dec 31, 10:00 PM HST, footer **`Issued Dec 31, 2026`** (was `Jan 1, 2027`). |
 | `pedigree-honolulu-390.png` | Honolulu pedigree preview at local Dec 31, 10:00 PM HST, header **`Generated Dec 31, 2026 · Wright COI: 0.00% (Outcross)`** (was `Jan 1, 2027`). |
 
-![390 × 844: Honolulu certificate preview now reads Issued Dec 31, 2026](./PRINT-DATE-LOCAL-DAY-1-2026-12-24/cert-honolulu-390.png)
 
-![390 × 844: Honolulu pedigree preview now reads Generated Dec 31, 2026](./PRINT-DATE-LOCAL-DAY-1-2026-12-24/pedigree-honolulu-390.png)
 
 ### Limits
 

@@ -11,7 +11,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 **Build stamp:** keeper build `npm run build` on base `/`. Entry `assets/index-60C7JARI.js`, **378,801 B**, sha256 `b51ea0d7651f8412cf98d3c17ffd2c83c791edfea283b630b23ee9c2b2ae4771`; `appVersion 0.1.0-alpha.4`; `dist/build.json` `builtAt 2026-12-24T09:03:25.028Z`, `commit 0ac2a1c5`, `dev false`.
 
-**Browser and server:** chat cloud preview browser (Chromium 158, Windows user agent) through the chat preview host, serving a copy of `dist/` on port 3000; viewports **390 × 844** (phone) and **1280 × 800** (desktop). Every state below was opened for real in the running keeper build, not inferred from source. 62 screenshots are in [`./SHAPE-4-EMPTY-STATES-2026-12-24/`](./SHAPE-4-EMPTY-STATES-2026-12-24/), named `<state>-phone.jpg` and `<state>-desktop.jpg`.
+**Browser and server:** chat cloud preview browser (Chromium 158, Windows user agent) through the chat preview host, serving a copy of `dist/` on port 3000; viewports **390 × 844** (phone) and **1280 × 800** (desktop). Every state below was opened for real in the running keeper build, not inferred from source. 62 screenshots are named `<state>-phone.jpg` and `<state>-desktop.jpg`.
 
 **Workspaces walked:** fresh empty workspace after Getting Started (`Add your first animal`, Rabbit only); the built-in Rabbit sample herd (`293` animals, `11` active, `282` archived, `3` breedings, `5` open tasks, `2` done, `1` memo note); one animal with no breedings/tasks (`Hub Probe`); one animal with no photos, parents, breeding or care log (`Shape4 Probe`); and the wiped-storage recovery dialog with no backups in this browser.
 
@@ -79,11 +79,11 @@ One line each; all say why the screen is empty and what to do next.
 
 These are counters or field values, not separate empty lists, but a keeper sees them with no sentence attached:
 
-- **Breeding Calendar header:** `Month Events: 0`, `Due: 0`, `Kindlings: 0`, `Tasks: 0`, `Wean targets: 0`, `Bred: 0`; the selected-day sentence below passes (`BreedingCalendarPanel.tsx:489-504`; words observed in [`breeding-calendar-empty-phone.jpg`](./SHAPE-4-EMPTY-STATES-2026-12-24/breeding-calendar-empty-phone.jpg)).
-- **Import/Export header:** `Local Backups / 0 Backup Copies / 0 saved locally · 0 rolling`; the Local Backups panel below has the good sentence. ([`import-export-empty-phone.jpg`](./SHAPE-4-EMPTY-STATES-2026-12-24/import-export-empty-phone.jpg), [`backups-local-empty-phone.jpg`](./SHAPE-4-EMPTY-STATES-2026-12-24/backups-local-empty-phone.jpg).)
-- **Animal record header (new animal):** `No ID`, `Birth Date Unset`, `Breeder: Not recorded · Owner: Not recorded`, `Weight Unweighed`, `Registration / GC Unregistered`, `Show Legs / GC 0 legs`, `0/14 3-gen ancestors named (0%) · incomplete pedigree`. ([`animal-profile-empty-top-phone.jpg`](./SHAPE-4-EMPTY-STATES-2026-12-24/animal-profile-empty-top-phone.jpg).)
-- **Rabbit Hub strip (one animal):** `Kindlings 0 active`, `Open Tasks 0`; the blocks below explain both. ([`species-hub-one-animal-phone.jpg`](./SHAPE-4-EMPTY-STATES-2026-12-24/species-hub-one-animal-phone.jpg).)
-- **Exporters scope selects (empty herd):** `All Livestock Species (0)`, `Rabbit (0 animals)`; the Formal Pedigree card has the sentence. ([`exporters-empty-phone.jpg`](./SHAPE-4-EMPTY-STATES-2026-12-24/exporters-empty-phone.jpg).)
+- **Breeding Calendar header:** `Month Events: 0`, `Due: 0`, `Kindlings: 0`, `Tasks: 0`, `Wean targets: 0`, `Bred: 0`; the selected-day sentence below passes (`BreedingCalendarPanel.tsx:489-504`; words observed in `breeding-calendar-empty-phone.jpg`).
+- **Import/Export header:** `Local Backups / 0 Backup Copies / 0 saved locally · 0 rolling`; the Local Backups panel below has the good sentence. (`import-export-empty-phone.jpg`, `backups-local-empty-phone.jpg`.)
+- **Animal record header (new animal):** `No ID`, `Birth Date Unset`, `Breeder: Not recorded · Owner: Not recorded`, `Weight Unweighed`, `Registration / GC Unregistered`, `Show Legs / GC 0 legs`, `0/14 3-gen ancestors named (0%) · incomplete pedigree`. (`animal-profile-empty-top-phone.jpg`.)
+- **Rabbit Hub strip (one animal):** `Kindlings 0 active`, `Open Tasks 0`; the blocks below explain both. (`species-hub-one-animal-phone.jpg`.)
+- **Exporters scope selects (empty herd):** `All Livestock Species (0)`, `Rabbit (0 animals)`; the Formal Pedigree card has the sentence. (`exporters-empty-phone.jpg`.)
 
 ### What the keeper build hides, and what the brief asked for
 
@@ -97,37 +97,37 @@ These are counters or field values, not separate empty lists, but a keeper sees 
 
 | Empty state | Phone | Desktop |
 | --- | --- | --- |
-| Home — empty workspace | [phone](./SHAPE-4-EMPTY-STATES-2026-12-24/home-empty-phone.jpg) | [desktop](./SHAPE-4-EMPTY-STATES-2026-12-24/home-empty-desktop.jpg) |
-| Home → Week Ahead | [phone](./SHAPE-4-EMPTY-STATES-2026-12-24/home-week-ahead-empty-phone.jpg) | [desktop](./SHAPE-4-EMPTY-STATES-2026-12-24/home-week-ahead-empty-desktop.jpg) |
-| Dashboard — empty hub | [phone](./SHAPE-4-EMPTY-STATES-2026-12-24/dashboard-empty-phone.jpg) | [desktop](./SHAPE-4-EMPTY-STATES-2026-12-24/dashboard-empty-desktop.jpg) |
-| Herd — Active empty | [phone](./SHAPE-4-EMPTY-STATES-2026-12-24/herd-empty-active-phone.jpg) | [desktop](./SHAPE-4-EMPTY-STATES-2026-12-24/herd-empty-active-desktop.jpg) |
-| Herd — Archived empty | [phone](./SHAPE-4-EMPTY-STATES-2026-12-24/herd-empty-archived-phone.jpg) | [desktop](./SHAPE-4-EMPTY-STATES-2026-12-24/herd-empty-archived-desktop.jpg) |
-| Herd — search no result | [phone](./SHAPE-4-EMPTY-STATES-2026-12-24/herd-search-no-result-phone.jpg) | [desktop](./SHAPE-4-EMPTY-STATES-2026-12-24/herd-search-no-result-desktop.jpg) |
-| Herd — filter no result | [phone](./SHAPE-4-EMPTY-STATES-2026-12-24/herd-filter-no-result-phone.jpg) | [desktop](./SHAPE-4-EMPTY-STATES-2026-12-24/herd-filter-no-result-desktop.jpg) |
-| Bench — empty | [phone](./SHAPE-4-EMPTY-STATES-2026-12-24/bench-empty-phone.jpg) | [desktop](./SHAPE-4-EMPTY-STATES-2026-12-24/bench-empty-desktop.jpg) |
-| Bench — filter no result | [phone](./SHAPE-4-EMPTY-STATES-2026-12-24/bench-filter-no-result-phone.jpg) | [desktop](./SHAPE-4-EMPTY-STATES-2026-12-24/bench-filter-no-result-desktop.jpg) |
-| Breeding Record — empty workspace | [phone](./SHAPE-4-EMPTY-STATES-2026-12-24/breeding-empty-phone.jpg) | [desktop](./SHAPE-4-EMPTY-STATES-2026-12-24/breeding-empty-desktop.jpg) |
-| Breeding — sire search no result | [phone](./SHAPE-4-EMPTY-STATES-2026-12-24/breeding-sire-search-no-result-phone.jpg) | [desktop](./SHAPE-4-EMPTY-STATES-2026-12-24/breeding-sire-search-no-result-desktop.jpg) |
-| Breeding — dam search no result | [phone](./SHAPE-4-EMPTY-STATES-2026-12-24/breeding-dam-search-no-result-phone.jpg) | [desktop](./SHAPE-4-EMPTY-STATES-2026-12-24/breeding-dam-search-no-result-desktop.jpg) |
-| Breeding — ledger filter no result | [phone](./SHAPE-4-EMPTY-STATES-2026-12-24/breeding-ledger-search-no-result-phone.jpg) | [desktop](./SHAPE-4-EMPTY-STATES-2026-12-24/breeding-ledger-search-no-result-desktop.jpg) |
-| Breeding Calendar — empty month | [phone](./SHAPE-4-EMPTY-STATES-2026-12-24/breeding-calendar-empty-phone.jpg) | [desktop](./SHAPE-4-EMPTY-STATES-2026-12-24/breeding-calendar-empty-desktop.jpg) |
-| Breeding Calendar — empty selected day | [phone](./SHAPE-4-EMPTY-STATES-2026-12-24/breeding-calendar-schedule-empty-phone.jpg) | [desktop](./SHAPE-4-EMPTY-STATES-2026-12-24/breeding-calendar-schedule-empty-desktop.jpg) |
-| Pedigree — no animals | [phone](./SHAPE-4-EMPTY-STATES-2026-12-24/pedigree-empty-phone.jpg) | [desktop](./SHAPE-4-EMPTY-STATES-2026-12-24/pedigree-empty-desktop.jpg) |
-| Pedigree — search no result | [phone](./SHAPE-4-EMPTY-STATES-2026-12-24/pedigree-search-no-result-phone.jpg) | [desktop](./SHAPE-4-EMPTY-STATES-2026-12-24/pedigree-search-no-result-desktop.jpg) |
-| Memo Pad — Write empty | [phone](./SHAPE-4-EMPTY-STATES-2026-12-24/memo-empty-phone.jpg) | [desktop](./SHAPE-4-EMPTY-STATES-2026-12-24/memo-empty-desktop.jpg) |
-| Memo Pad — Formatted View empty | [phone](./SHAPE-4-EMPTY-STATES-2026-12-24/memo-formatted-empty-phone.jpg) | [desktop](./SHAPE-4-EMPTY-STATES-2026-12-24/memo-formatted-empty-desktop.jpg) |
-| Tasks — Open empty | [phone](./SHAPE-4-EMPTY-STATES-2026-12-24/tasks-empty-phone.jpg) | [desktop](./SHAPE-4-EMPTY-STATES-2026-12-24/tasks-empty-desktop.jpg) |
-| Tasks — Done empty | [phone](./SHAPE-4-EMPTY-STATES-2026-12-24/tasks-done-empty-phone.jpg) | [desktop](./SHAPE-4-EMPTY-STATES-2026-12-24/tasks-done-empty-desktop.jpg) |
-| Rabbit Hub with one animal — empty pairings/tasks | [phone](./SHAPE-4-EMPTY-STATES-2026-12-24/species-hub-one-animal-phone.jpg) | [desktop](./SHAPE-4-EMPTY-STATES-2026-12-24/species-hub-one-animal-desktop.jpg) |
-| Import/Export — empty workspace | [phone](./SHAPE-4-EMPTY-STATES-2026-12-24/import-export-empty-phone.jpg) | [desktop](./SHAPE-4-EMPTY-STATES-2026-12-24/import-export-empty-desktop.jpg) |
-| Import/Export — Local Backups empty | [phone](./SHAPE-4-EMPTY-STATES-2026-12-24/backups-local-empty-phone.jpg) | [desktop](./SHAPE-4-EMPTY-STATES-2026-12-24/backups-local-empty-desktop.jpg) |
-| Import/Export — Offloaded animals empty | [phone](./SHAPE-4-EMPTY-STATES-2026-12-24/cold-store-empty-phone.jpg) | [desktop](./SHAPE-4-EMPTY-STATES-2026-12-24/cold-store-empty-desktop.jpg) |
-| Import/Export — Exporters subject empty | [phone](./SHAPE-4-EMPTY-STATES-2026-12-24/exporters-empty-phone.jpg) | [desktop](./SHAPE-4-EMPTY-STATES-2026-12-24/exporters-empty-desktop.jpg) |
-| Settings — empty workspace | [phone](./SHAPE-4-EMPTY-STATES-2026-12-24/settings-empty-phone.jpg) | [desktop](./SHAPE-4-EMPTY-STATES-2026-12-24/settings-empty-desktop.jpg) |
-| Settings — Calendar Integration empty | [phone](./SHAPE-4-EMPTY-STATES-2026-12-24/settings-calendar-empty-phone.jpg) | [desktop](./SHAPE-4-EMPTY-STATES-2026-12-24/settings-calendar-empty-desktop.jpg) |
-| Recovery — no backups | [phone](./SHAPE-4-EMPTY-STATES-2026-12-24/recovery-no-backups-phone.jpg) | [desktop](./SHAPE-4-EMPTY-STATES-2026-12-24/recovery-no-backups-desktop.jpg) |
-| Animal record — empty top (photos/parents) | [phone](./SHAPE-4-EMPTY-STATES-2026-12-24/animal-profile-empty-top-phone.jpg) | [desktop](./SHAPE-4-EMPTY-STATES-2026-12-24/animal-profile-empty-top-desktop.jpg) |
-| Animal record — empty Care Journal | [phone](./SHAPE-4-EMPTY-STATES-2026-12-24/animal-profile-empty-journal-phone.jpg) | [desktop](./SHAPE-4-EMPTY-STATES-2026-12-24/animal-profile-empty-journal-desktop.jpg) |
+| Home — empty workspace | phone | desktop |
+| Home → Week Ahead | phone | desktop |
+| Dashboard — empty hub | phone | desktop |
+| Herd — Active empty | phone | desktop |
+| Herd — Archived empty | phone | desktop |
+| Herd — search no result | phone | desktop |
+| Herd — filter no result | phone | desktop |
+| Bench — empty | phone | desktop |
+| Bench — filter no result | phone | desktop |
+| Breeding Record — empty workspace | phone | desktop |
+| Breeding — sire search no result | phone | desktop |
+| Breeding — dam search no result | phone | desktop |
+| Breeding — ledger filter no result | phone | desktop |
+| Breeding Calendar — empty month | phone | desktop |
+| Breeding Calendar — empty selected day | phone | desktop |
+| Pedigree — no animals | phone | desktop |
+| Pedigree — search no result | phone | desktop |
+| Memo Pad — Write empty | phone | desktop |
+| Memo Pad — Formatted View empty | phone | desktop |
+| Tasks — Open empty | phone | desktop |
+| Tasks — Done empty | phone | desktop |
+| Rabbit Hub with one animal — empty pairings/tasks | phone | desktop |
+| Import/Export — empty workspace | phone | desktop |
+| Import/Export — Local Backups empty | phone | desktop |
+| Import/Export — Offloaded animals empty | phone | desktop |
+| Import/Export — Exporters subject empty | phone | desktop |
+| Settings — empty workspace | phone | desktop |
+| Settings — Calendar Integration empty | phone | desktop |
+| Recovery — no backups | phone | desktop |
+| Animal record — empty top (photos/parents) | phone | desktop |
+| Animal record — empty Care Journal | phone | desktop |
 
 **Next job this revealed:** a small copy-fix order for the 8 weak empty states (Memo Pad Write, the five no-result search/filter messages, Animal Photos, and Animal Breeding), with no behavior or layout change.
 
