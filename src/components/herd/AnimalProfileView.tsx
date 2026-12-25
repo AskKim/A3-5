@@ -78,6 +78,9 @@ import { SaveFailureNotice } from '../SaveFailureNotice';
 
 type WoolHarvestPanelProps = ComponentProps<typeof import('../WoolHarvestPanel')['WoolHarvestPanel']>;
 
+// A single very long word cannot fit the 195 px heading without shrinking, so it gets its own class.
+const hasVeryLongWord = (value: string) => /\S{16,}/.test(value);
+
 export interface AnimalProfileViewProps {
   WoolHarvestPanel: LazyExoticComponent<ComponentType<WoolHarvestPanelProps>>;
   activeAlleleProvenance: AnimalAlleleProvenanceResult | null;
@@ -608,7 +611,7 @@ export function AnimalProfileView({
     </div>
   )}
 
-  <div className="hd bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 pt-3 sm:p-6 space-y-4 sm:space-y-6">
+  <div className={`hd bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 pt-3 sm:p-6 space-y-4 sm:space-y-6${hasVeryLongWord(activeAnimal.name) ? ' hhlong' : ''}`}>
     {/* Identity, core facts, and cage-side print/tree actions.
         On a phone the facts come before the action buttons, so Weight, COI, registration and show
         legs clear the bottom bar; md: restores the side-by-side header and full row of facts. */}

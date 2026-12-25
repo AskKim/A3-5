@@ -1452,6 +1452,11 @@ body:has([data-g]) [aria-label='Settings'] {
   .hd {
     padding: 0.25rem;
   }
+
+  .hd.hhlong h2 {
+    font-size: 10px;
+    line-height: 1.1;
+  }
 }
 
 /* Device capability summary row on Home and the Tasks back control and Last filter at 98 px
