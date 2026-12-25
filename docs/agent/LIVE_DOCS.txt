@@ -199,7 +199,6 @@ docs/agent/rules/READING_CYCLE.md — poll: docs/agent/rules/POLL_LIST.md reads 
 docs/agent/rules/RULE_DETAILS.md — poll: docs/agent/rules/READING_CYCLE.md names it
 docs/agent/rules/SHAPES_AND_WORDS.md — poll: docs/agent/rules/READING_CYCLE.md names it
 docs/agent/rules/SILENT_CATCH_REASONS.md — poll: docs/agent/rules/READING_CYCLE.md names it
-docs/agent/rules/START_HERE.md — poll: docs/agent/rules/READING_CYCLE.md names it
 docs/agent/rules/SWEEP_RULED_OUT_AND_PHASES.md — poll: docs/agent/rules/READING_CYCLE.md names it
 docs/user-terms/USER_TERMS.md — rule: AGENTS.md first work-order pointer and rules:load (owner terms)
 docs/user-terms/HOUSEKEEPING.md — rule: rules:load (housekeeping) and docs/user-terms/USER_TERMS.md row

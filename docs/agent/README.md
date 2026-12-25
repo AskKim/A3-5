@@ -346,7 +346,6 @@ rewritten; a newer report is a new page.
 | [`RULE_DETAILS.md`](./rules/RULE_DETAILS.md) | late-biting rule detail moved out of `AGENTS.md`: coverage timing, baseline builds, budget re-records, skill publishing, landing follow-through. |
 | [`SHAPES_AND_WORDS.md`](./rules/SHAPES_AND_WORDS.md) | The app's shapes and words, for anyone designing a module or the engine: the ten groupings, the two shapes the engine is missing, item versus event, the two kinds of file, and Kim's cull vocabulary. |
 | [`SILENT_CATCH_REASONS.md`](./rules/SILENT_CATCH_REASONS.md) | the durable classification of silent `catch` clauses. |
-| [`START_HERE.md`](./rules/START_HERE.md) | Pointer to `AGENT_READING_MAP.md` §1 and its loaded-files note; run `npm run start:here` for checkout state. |
 | [`SWEEP_RULED_OUT_AND_PHASES.md`](./rules/SWEEP_RULED_OUT_AND_PHASES.md) | the merged sweep page: every landed fix and ruled-out surface with its evidence, plus the Phase 2 repo-inventory and Phase 3 live-environment tables. |
 | [`USER_TERMS.md`](../user-terms/USER_TERMS.md) | The owner's words for how work runs here: Work order, Full sweep, Merge Train and Housekeeping, each with one plain sentence and a link to the page that owns the detail. |
 | [`HOUSEKEEPING.md`](../user-terms/HOUSEKEEPING.md) | What an assistant keeps clean during the work and after it: during-work tree rules, handoff cleanup, quarantined `failed-*` branches and the unmerged report. |
