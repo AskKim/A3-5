@@ -332,7 +332,7 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
                   value={sireId}
                   candidates={males}
                   includeArchivedParents={includeArchivedParents}
-                  placeholder={`Search ${speciesProfile.maleLabel}s (incl. archived)...`}
+                  placeholder={`Search ${speciesProfile.maleLabel}s...`}
                   emptyOptionLabel={`Select a ${speciesProfile.maleLabel}…`}
                   archivedSelection={archivedSireSelection}
                   currentParent={currentSireParent}
@@ -387,7 +387,7 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
                   value={damId}
                   candidates={females}
                   includeArchivedParents={includeArchivedParents}
-                  placeholder={`Search ${speciesProfile.femaleLabel}s (incl. archived)...`}
+                  placeholder={`Search ${speciesProfile.femaleLabel}s...`}
                   emptyOptionLabel={`Select a ${speciesProfile.femaleLabel}…`}
                   archivedSelection={archivedDamSelection}
                   currentParent={currentDamParent}
@@ -489,7 +489,7 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
           <input
             type="text"
             aria-label="Breeding notes"
-            placeholder="Breeding notes (e.g. 7:15 AM)"
+            placeholder="Breeding notes (e.g. 7 AM)"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             className={INPUT_CLASS}
