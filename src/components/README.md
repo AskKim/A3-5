@@ -381,7 +381,7 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `breeding/GrowthSurvivalPanels.tsx` | The growth lab's two results tables — the side-by-side rate-of-gain summary, and the per-parent survival ranking with its litter drilldown and milestone badges; presentational, with the lab's state, guards and handlers passed in. |
 | `breeding/GrowthAnimalPicker.tsx` | The growth lab's multi-select animal picker: search, sex filter, archived toggle, quick presets and the candidate list with weight-log badges, with the lab's state and handlers passed in. |
 | `breeding/GrowthChartPlot.tsx` | The growth lab's interactive plot: SVG curves, 44 px point buttons and the point inspection readout, with the chart model, geometry and hit targets passed in. |
-| `breeding/GrowthSurvivalTab.tsx` | The growth lab's survival tab: parent role switch, season filter, KPI strip, seasonal curve and per-parent ranking drilldown, owning the survival state. |
+| `breeding/GrowthSurvivalTab.tsx` | The growth lab's survival tab: parent role switch, season filter, KPI strip, seasonal curve and per-parent ranking drilldown; the lab keeps the survival state. |
 | `breeding/GrowthTargetCurveEditor.tsx` | The growth lab's overlay controls and inline goal-curve editor: cohort and target switches, checkpoint rows and save, with the goal-curve state and handler passed in. |
 | `breeding/growthChartHits.ts` | Chart hit-target helpers that spread overlapping 44 px point buttons and resolve a pointer tap to the nearest point, shared by the growth and survival charts. |
 | `breeding/PairingLoggerSection.tsx` | The cage-side pairing logger: sire and dam pickers, quick-add, date, status, service fee, notes and the auto-scheduled task preview. |
