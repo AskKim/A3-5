@@ -55,6 +55,12 @@ marker, newest first.
 - Ref: State page docs/agent/state/SHAPE-62-NO-STORAGE-2026-12-25.md with path table, 6 quiet failures, suggested sentences, refusal strings, storage-full comparison, verdict, PART 2 anchors and raw results; rows in docs/README.md and docs/agent/README.md; line in docs/agent/LIVE_DOCS.txt; wire INDEX rebuilt; UTC start 2026-12-25T02:45:59Z and scratch run end 2026-12-25T02:50:08Z; one landing through Merge Train on queue-* branch.
 - Do not repeat: No engine source, engine repo or file copy, app code, AGENTS.md, master prompt, deploy file, live repo, A3-6 or AI Studio changed; no new test or gate added; scratch /tmp/shape62 and logs removed; existing docs checks only. Need from owner: nothing.
 - Chat: chat id freebuff/b817bfa267a888f20c373f7a
+### 2026-12-24 22:01 CST — chats (chat: fix/growth-survival-tab-state-2026-12-24)
+
+- Did: Fixed the Survival tab state reset after the GrowthAndSurvivalLab split on AskKim/A3-5 origin/main fba6f6520, branch fix/growth-survival-tab-state-2026-12-24: lifted survivalRole, seasonFilter, expandedParentKey and inspectedSeason from src/components/breeding/GrowthSurvivalTab.tsx back into src/components/GrowthAndSurvivalLab.tsx and passed each value and setter as props; kept defaults and the species reset; code moved back unchanged otherwise.
+- Ref: Same role and season filter survive a tab switch; tsc, 3 focused growth test files / 46 tests, verify:gates and verify:bundle-budget pass both directions with unchanged numbers (dev preview (base `/A3-5/`) 131 entries / 4,981 KiB of 4,982 KiB, keeper (base `/`) 123 / 4,649 KiB of 4,655 KiB; no ceiling changed); headless Chromium 390 x 844 at 200% (195 x 422 CSS, DPR 2) on an audit build at /growth/ with a fresh Rabbit sample: selected Sire (Buck) Performance and Fall 2026, switched to Comparative Rate of Gain and back, Sire still pressed, Maternal not pressed, season still Fall 2026; 0 console errors and 0 page errors; screenshot docs/agent/walks/img/growth-survival-tab-state-390-200.png.
+- Do not repeat: Nothing from the owner; point-button overlap left alone; no budget, boot-lock, App, prompt, AGENTS, deploy, release, Pedigree or A3-6 file touched.
+- Chat: fix/growth-survival-tab-state-2026-12-24
 
 ### 2026-12-24 20:40 CST — chats (chat: chat id freebuff/b817bfa267a888f20c373f7a)
 
