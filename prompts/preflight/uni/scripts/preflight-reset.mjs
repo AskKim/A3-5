@@ -14,8 +14,11 @@
 //   node prompts/preflight/uni/scripts/preflight-reset.mjs --reopen-phase A|B [--dry-run]
 //   node prompts/preflight/uni/scripts/preflight-reset.mjs --rearm <step_id> [--dry-run]
 //
-// Branch-local resets preserve history[] and never edit the launcher's AGENT_SKIP_LINE markers.
-// --full restores the launcher from the pristine template and deletes the state log.
+// The launcher never rewrites itself: every step line is always armed, and completion lives only in
+// docs/preflight-state.json. --full restores the launcher from the pristine template and deletes
+// the state log, so every step is armed as though the launcher had never run. --rearm <step_id>
+// removes that step's completed history entries for the current branch and version, so it runs
+// again on the next pass. Branch-local resets preserve history[].
 
 import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -150,30 +153,6 @@ if (args.includes('--full')) {
   process.exit(0);
 }
 
-if (rearmId) {
-  if (!existsSync(TEMPLATE)) fail(`${TEMPLATE} is missing; cannot rearm "${rearmId}" from the pristine template.`);
-  if (!existsSync(LAUNCHER)) fail(`${LAUNCHER} is missing.`);
-  const launcherLines = readFileSync(LAUNCHER, 'utf8').split('\n');
-  const templateLines = readFileSync(TEMPLATE, 'utf8').split('\n');
-  const matches = (line) => line.includes(`step_id: ${rearmId}`);
-  const launcherIndex = launcherLines.findIndex(matches);
-  const templateIndex = templateLines.findIndex(matches);
-  if (launcherIndex === -1 || templateIndex === -1) fail(`step "${rearmId}" was not found in both launcher and template.`);
-  // An active step line mentions the marker inside its "-> Rewrite to ..." instruction, so only an
-  // applied marker at the start of the line counts as retired.
-  const appliedRetirement = /^\s*-\s*\[SINGLE-USE-COMPLETED:/.test(launcherLines[launcherIndex]);
-  if (!appliedRetirement) {
-    console.log(JSON.stringify({ ok: true, mode: 'rearm', step_id: rearmId, changed: false, note: 'Step is already active.' }, null, 2));
-    process.exit(0);
-  }
-  launcherLines[launcherIndex] = templateLines[templateIndex];
-  if (!dryRun) writeFileSync(LAUNCHER, `${launcherLines.join('\n')}`, 'utf8');
-  console.log(
-    JSON.stringify({ ok: true, mode: 'rearm', step_id: rearmId, changed: true, restored_line: templateLines[templateIndex].slice(0, 120), dry_run: dryRun }, null, 2)
-  );
-  process.exit(0);
-}
-
 const stateExists = existsSync(STATE_PATH);
 
 if (args.includes('--init')) {
@@ -189,13 +168,57 @@ if (args.includes('--init')) {
   process.exit(0);
 }
 
-if (!stateExists) fail(`${STATE_PATH} is missing; run --init (or the seed-handshake step) first.`);
+if (!stateExists) {
+  if (rearmId) {
+    // No ledger means no step is recorded as done: every step is already armed.
+    console.log(JSON.stringify({ ok: true, mode: 'rearm', step_id: rearmId, changed: false, note: 'No state file: every step is already armed.' }, null, 2));
+    process.exit(0);
+  }
+  fail(`${STATE_PATH} is missing; run --init (or the seed-handshake step) first.`);
+}
 const state = readJson(STATE_PATH);
 state.history = Array.isArray(state.history) ? state.history : [];
 
+// Re-arming a step now means clearing what the ledger says about it. The launcher keeps every
+// step line armed at all times, so there is no line to restore: a step runs again once its
+// completed entry for this branch and version is gone.
+if (rearmId) {
+  const before = state.history.length;
+  const kept = state.history.filter(
+    (entry) =>
+      !(
+        entry &&
+        entry.step_id === rearmId &&
+        entry.status === 'completed' &&
+        entry.branch === state.active_branch &&
+        entry.version === state.target_version
+      )
+  );
+  const cleared = before - kept.length;
+  if (cleared === 0) {
+    console.log(
+      JSON.stringify(
+        { ok: true, mode: 'rearm', step_id: rearmId, changed: false, note: 'Step has no completed entry for this branch and version; it is already armed.' },
+        null,
+        2
+      )
+    );
+    process.exit(0);
+  }
+  if (!dryRun) writeState({ ...state, history: kept });
+  console.log(
+    JSON.stringify(
+      { ok: true, mode: 'rearm', step_id: rearmId, changed: true, cleared_entries: cleared, history_entries_kept: kept.length, dry_run: dryRun },
+      null,
+      2
+    )
+  );
+  process.exit(0);
+}
+
 // Reopen a phase without touching the branch or the launcher. This is the safe alternative to a
 // full reset: history[] is preserved, so the record of what already ran survives, while the phase
-// is armed to run again. Steps already retired in the launcher still tick themselves off.
+// is armed to run again.
 const reopenArg = getArg('--reopen-phase');
 if (reopenArg) {
   const phase = reopenArg.trim().toUpperCase();

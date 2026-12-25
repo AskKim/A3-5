@@ -9,7 +9,7 @@
 import { readdirSync, readFileSync, existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
-import { RETIRED, renderAll } from './gen-preflight.mjs';
+import { RETIRED_MARKER, renderAll } from './gen-preflight.mjs';
 
 const root = 'prompts/preflight/uni';
 const runDir = join(root, 'run');
@@ -149,12 +149,16 @@ if (existsSync(rcPath) && statSync(rcPath).size <= MAX_FILE_SIZE) {
 
 if (existsSync(cleanTemplate) && statSync(cleanTemplate).size <= MAX_FILE_SIZE) {
   const ct = readFileSync(cleanTemplate, 'utf8');
-  // Only an applied marker (a step line already retired) belongs in the check; the marker format
-  // itself appears in every launcher's static AGENT_EXCLUSION_PROTOCOL block, prefix-hashed and
-  // therefore required in the pristine template too. RETIRED requires a real `step_id`, so the
-  // `<step_id>` placeholder in that example never counts as a retirement.
-  if (ct.split('\n').some((line) => RETIRED.test(line))) {
+  // The launcher no longer rewrites itself. A step line carrying the removed retirement marker is
+  // a rollback to the old self-rewrite behaviour, in the template or in the launcher itself.
+  if (ct.split('\n').some((line) => RETIRED_MARKER.test(line))) {
     errors.push('Pristine template contains a retired SINGLE-USE-COMPLETED step line');
+  }
+}
+if (existsSync(launcher) && statSync(launcher).size <= MAX_FILE_SIZE) {
+  const lt = readFileSync(launcher, 'utf8');
+  if (lt.split('\n').some((line) => RETIRED_MARKER.test(line))) {
+    errors.push('Launcher contains a retired SINGLE-USE-COMPLETED step line; the launcher must never rewrite itself');
   }
 }
 
@@ -230,8 +234,11 @@ if (!existsSync(manifestPath)) {
     // have re-run them as though they had never happened. The report path is read from the step's own
     // instruction (`writes `reports/<name>.md``), with an explicit `report` field for a step whose
     // wording names none, so this can never become a second hand-kept list.
+    // No state file means the launcher was rearmed (preflight-reset --full deletes it): every step is
+    // armed and nothing is recorded, so the reports already in the tree prove nothing about this run.
+    const ledgerPresent = existsSync(statePath);
     let completed = new Set();
-    if (existsSync(statePath) && statSync(statePath).size <= MAX_FILE_SIZE) {
+    if (ledgerPresent && statSync(statePath).size <= MAX_FILE_SIZE) {
       try {
         const state = JSON.parse(readFileSync(statePath, 'utf8'));
         completed = new Set(
@@ -251,7 +258,7 @@ if (!existsSync(manifestPath)) {
           : (String(step.instruction ?? '').match(/`(reports\/[a-z0-9-]+\.md)`/) ?? [])[1];
       if (!report) continue;
       const reportPath = join(root, report);
-      if (!existsSync(reportPath) || completed.has(step.id)) continue;
+      if (!ledgerPresent || !existsSync(reportPath) || completed.has(step.id)) continue;
       errors.push(
         `Manifest step "${step.id}" has its report on disk (${reportPath}) but no completed entry in ${statePath}; log the run: node prompts/preflight/uni/scripts/preflight-log.mjs --step ${step.id} --status completed --platform <runner> --files ${reportPath}`
       );
@@ -361,7 +368,10 @@ if (manifestSteps.length > 0 && Object.keys(coverage).length === 0) {
   );
 }
 const completedStepIds = new Set();
-if (existsSync(statePath) && statSync(statePath).size <= MAX_FILE_SIZE) {
+// No state file = a freshly rearmed launcher (preflight-reset --full deletes it): no step is recorded
+// as done, so a report already on disk is history, not a claim that this tree has run the step.
+const stateLedgerPresent = existsSync(statePath);
+if (stateLedgerPresent && statSync(statePath).size <= MAX_FILE_SIZE) {
   try {
     const state = JSON.parse(readFileSync(statePath, 'utf8'));
     for (const entry of Array.isArray(state.history) ? state.history : []) {
@@ -402,7 +412,7 @@ for (const [stepId, reportPaths] of Object.entries(declaredReports)) {
         `Manifest step "${stepId}" is logged completed but its declared artifact ${rel} is missing \u2014 write it, or re-arm the step with \`preflight-reset.mjs --rearm ${stepId}\``
       );
     }
-    if (present && !completedStepIds.has(stepId)) {
+    if (stateLedgerPresent && present && !completedStepIds.has(stepId)) {
       errors.push(
         `Manifest step "${stepId}" has its artifact ${rel} on disk but no completed entry in ${statePath}; log the run with preflight-log.mjs`
       );

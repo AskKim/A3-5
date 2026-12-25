@@ -41,15 +41,16 @@
 | release-recovery | release | `run/release-recovery.md` | REUSABLE | B | antigravity → freebuff |
 | release-plan | release | `run/release-plan.md` | REUSABLE | B | antigravity → freebuff |
 
-## The Two Step Types
+## Step Types
 
-- **FIRST_TIME** runs once. When it completes cleanly the launcher rewrites its own line with
-  an `AGENT_SKIP_LINE` marker, so no model re-reads that prompt on a later run.
-- **REUSABLE** never retires: it runs again every time the launcher reaches it.
+- **FIRST_TIME** is setup work: it is recorded once per branch and version in
+  `docs/preflight-state.json`.
+- **REUSABLE** runs again on every sweep that reaches it.
 
-There is no third class for work that happens once per release. That is a `REUSABLE` step
-whose duplicate guard finds a `completed` entry in `docs/preflight-state.json` for the same
-branch + version + HEAD and skips it with the completion timestamp.
+The launcher never rewrites itself. Every step line stays armed, and the duplicate guard
+reads `docs/preflight-state.json`: a step with a `completed` entry for the same branch +
+version + HEAD is skipped with the completion timestamp. There is no third class for work
+that happens once per release, and no retired-line marker of any kind.
 
 ## The Two Tracks
 

@@ -12,10 +12,10 @@
 // steps exist, which prompt file each one runs, which phase owns it, and whether it runs once or
 // stays reusable. Everything else that lists steps is rendered from it here:
 //
-//   - the launcher's two step blocks (retired once-only lines are preserved verbatim by step_id)
+//   - the launcher's two step blocks (every line is always rendered armed; nothing retires in place)
 //   - the launcher's module summary line
 //   - pf-launcher-uni-wiring.md
-//   - templates/pf-launcher-uni-clean.md (the launcher with every once-only step re-armed)
+//   - templates/pf-launcher-uni-clean.md (a copy of the launcher, every step armed)
 //
 // Nothing else may list steps by hand. `--check` fails when a generated file has drifted, which is
 // what used to happen silently when the launcher and the manifest were edited separately.
@@ -49,8 +49,9 @@ export const TYPES = new Set(['FIRST_TIME', 'REUSABLE']);
 export const TRACKS = new Set(['preflight', 'release']);
 export const trackOf = (step) => step.track ?? 'preflight';
 
-/** An applied retirement marker on a step line, capturing its `step_id`. */
-export const RETIRED = /^\s*-\s*\[SINGLE-USE-COMPLETED:[^\]\n]*\|\s*step_id:\s*([a-z0-9-]+)\s*\|/;
+// A launcher never rewrites itself: there is no retired-line marker any more. This pattern only
+// exists so the lint can refuse a step line that still carries the removed self-rewrite marker.
+export const RETIRED_MARKER = /^\s*-\s*\[SINGLE-USE-COMPLETED:/;
 
 const LABEL = { FIRST_TIME: 'FIRST-TIME-SINGLE-USE', REUSABLE: 'REUSABLE' };
 
@@ -123,9 +124,7 @@ function gateSuffix(step) {
 function renderStep(step) {
   const file = `prompts/preflight/uni/${step.file}`;
   const head = `- [ ] \`[${LABEL[step.type]}]\` \`[${step.runners.join(' | ')}]\` \`step_id: ${step.id}\` — \`${file}\``;
-  if (step.type !== 'FIRST_TIME') return `${head} (${step.instruction}).${gateSuffix(step)}`;
-  const retired = `[SINGLE-USE-COMPLETED: <YYYY-MM-DD> | step_id: ${step.id} | AGENT_SKIP_LINE: DO NOT READ OR CALL THIS PROMPT FILE]`;
-  return `${head} (${step.instruction})${gateSuffix(step)} -> Rewrite to \`${retired}\`.`;
+  return `${head} (${step.instruction}).${gateSuffix(step)}`;
 }
 
 function renderModuleSummary(data) {
@@ -141,15 +140,6 @@ function renderModuleSummary(data) {
   );
 }
 
-function collectRetired(text) {
-  const retired = new Map();
-  for (const line of text.split('\n')) {
-    const match = line.match(RETIRED);
-    if (match) retired.set(match[1], line);
-  }
-  return retired;
-}
-
 function replaceRegion(text, start, end, body) {
   const startIdx = text.indexOf(start);
   if (startIdx === -1) throw new Error(`launcher is missing the ${start} marker`);
@@ -159,14 +149,11 @@ function replaceRegion(text, start, end, body) {
 }
 
 export function renderLauncher(text, data) {
-  const retired = collectRetired(text);
   let out = text;
   for (const phase of PHASES) {
     const body = data.steps
       .filter((step) => trackOf(step) === 'preflight' && step.phase === phase)
-      .map((step) =>
-        step.type === 'FIRST_TIME' && retired.has(step.id) ? retired.get(step.id) : renderStep(step)
-      )
+      .map((step) => renderStep(step))
       .join('\n');
     out = replaceRegion(
       out,
@@ -185,16 +172,9 @@ export function renderLauncher(text, data) {
   );
 }
 
-export function renderTemplate(launcherText, data) {
-  return launcherText
-    .split('\n')
-    .map((line) => {
-      const match = line.match(RETIRED);
-      if (!match) return line;
-      const step = data.steps.find((entry) => entry.id === match[1]);
-      return step && step.type === 'FIRST_TIME' ? renderStep(step) : line;
-    })
-    .join('\n');
+export function renderTemplate(launcherText, _data) {
+  // No step ever retires in place, so the armed launcher IS the pristine template.
+  return launcherText;
 }
 
 export function renderWiring(data) {
@@ -218,15 +198,16 @@ export function renderWiring(data) {
     '|---|---|---|---|---|---|',
     rows,
     '',
-    '## The Two Step Types',
+    '## Step Types',
     '',
-    '- **FIRST_TIME** runs once. When it completes cleanly the launcher rewrites its own line with',
-    '  an `AGENT_SKIP_LINE` marker, so no model re-reads that prompt on a later run.',
-    '- **REUSABLE** never retires: it runs again every time the launcher reaches it.',
+    '- **FIRST_TIME** is setup work: it is recorded once per branch and version in',
+    '  `docs/preflight-state.json`.',
+    '- **REUSABLE** runs again on every sweep that reaches it.',
     '',
-    'There is no third class for work that happens once per release. That is a `REUSABLE` step',
-    'whose duplicate guard finds a `completed` entry in `docs/preflight-state.json` for the same',
-    'branch + version + HEAD and skips it with the completion timestamp.',
+    'The launcher never rewrites itself. Every step line stays armed, and the duplicate guard',
+    'reads `docs/preflight-state.json`: a step with a `completed` entry for the same branch +',
+    'version + HEAD is skipped with the completion timestamp. There is no third class for work',
+    'that happens once per release, and no retired-line marker of any kind.',
     '',
     '## The Two Tracks',
     '',

@@ -3,7 +3,7 @@
 
 **Last-Edited Timestamp:** 2026-12-01
 **Prompt Reusability:** Tuned to this repository (paths, live origins, sink budget, known-intentional list); reuse elsewhere by replacing §4's scope and §6's known-intentional list
-**Preflight Lifecycle:** `[REUSABLE]` — scheduled on every sweep in Phase A of `prompts/preflight/uni/pf-launcher-uni.md`; never retired by `AGENT_SKIP_LINE`
+**Preflight Lifecycle:** `[REUSABLE]` — scheduled on every sweep in Phase A of `prompts/preflight/uni/pf-launcher-uni.md`; recorded in `docs/preflight-state.json`
 
 - **Step ID:** hardening-check
 - **Phase & Lifecycle:** Phase A (ai-studio / freebuff) \[REUSABLE\]; static inspection only, needs no shell, browser or dev server. Its `dist/` half is deferred to `ci-guide` via `deferred_gates`.

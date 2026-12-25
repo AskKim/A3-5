@@ -3,7 +3,7 @@
 **Last Updated:** November 28, 2026, 2:30 AM CST **Execution & Standalone Mode:** Phase B (Anti-Gravity / local CLI) \[FIRST-TIME-SINGLE-USE\] in pf-launcher-uni.md; can also be read and run standalone.
 
 - **Step ID:** scripts-lint-setup
-- **Phase & Lifecycle:** Phase B (antigravity) \[FIRST-TIME-SINGLE-USE\] (retires via AGENT\_SKIP\_LINE)
+- **Phase & Lifecycle:** Phase B (antigravity) \[FIRST-TIME-SINGLE-USE\]
 - **Allowed Diff Scope:** none - verification only
 - **Companion Readme:** `prompts/preflight/uni/run/read/scripts-lint-setup-readme.md`
 - **Log Entry:** `{ "step_id": "scripts-lint-setup", "branch": "<branch-name>", "version": "<version-tag>", "head_sha": "<HEAD|sandbox-uncommitted>", "platform": "antigravity", "status": "completed", "completed_at": "<YYYY-MM-DDTHH:MM:SSZ>", "touched_files": [] }`
