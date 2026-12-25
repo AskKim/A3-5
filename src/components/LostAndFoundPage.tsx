@@ -147,7 +147,11 @@ function StructuredDataDemo() {
         return;
       }
       try {
-        const response = await fetch('.', { cache: 'no-store', headers: { Accept: 'text/html' } });
+        const response = await fetch('.', {
+          cache: 'no-store',
+          headers: { Accept: 'text/html' },
+          signal: AbortSignal.timeout?.(8000),
+        });
         const html = await response.text();
         const parsed = new DOMParser().parseFromString(html, 'text/html');
         const blocks = [...parsed.querySelectorAll('script[type="application/ld+json"]')].map(
