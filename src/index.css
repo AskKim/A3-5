@@ -1030,6 +1030,24 @@ body:has([data-g]) [aria-label='Settings'] {
     white-space: normal;
     overflow-wrap: break-word;
   }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    flex-wrap: wrap;
+  }
+
+  /* Exporters cards at high zoom: let the icon, heading and file-type badge wrap onto their own
+     lines so each heading word gets the full card width instead of a one-letter column. */
+  #hub-section-exporters article > div:first-child > div:first-child,
+  #hub-section-exporters article > div:first-child > div:first-child > div:first-child {
+    flex-wrap: wrap;
+  }
+
+  #hub-section-exporters article {
+    padding-inline: 0.75rem;
+  }
   /* 200% and 400% zoom: one-column form grids keep each value readable. Match only the
      grid column utilities the form screens use, never `flex-col` or the calendar's `grid-cols-7`
      tracks. */
