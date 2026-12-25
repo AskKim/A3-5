@@ -457,6 +457,12 @@ Finding pages older than 24 hours are deleted whole, file and images together; k
 The generated primers (`GEMINI.md`, `FREEBUFF.md`, `CLAUDE.md`, Copilot, Cursor, Windsurf, Cline, Roo)
 are rendered from these pages by `npm run regen:agent-config`; edit the page, never the primer.
 
+### walks/ — dated walk pages
+
+| Page | What it holds |
+| --- | --- |
+| [`CALENDAR-EXPORT-2026-12-25.md`](./walks/CALENDAR-EXPORT-2026-12-25.md) | Calendar export to ICS dialog look-only walk on fresh `origin/main` `17927d7f3` (keeper build entry `assets/index-DfeZHBo9.js`, `builtAt` `2026-12-25T08:16:50.801Z`, commit `17927d7f`, dark and light; Playwright headless Chromium 159, fresh Rabbit sample): 17 rows at 390 × 844 and 195 × 422 covering 58 and 55 open tasks, a 199-character-title task, an undated task, Cancel/X/Escape, the `.ics` download (`open-pedigree-tasks-2026-12-25.ics`, 42,666 B, 58 VEVENTs) and keyboard-open at 195 px; 0 pixels cut everywhere; 1 finding — at 390 a long-title row squeezes the `Google Calendar Web` link to a 44 px box while its longest word is 52 px (8 px outside the box, 4 px before the date, overflow visible); no screenshots, docs only. |
+
 ### The team folder, and the two data files
 
 [`team/`](./team/) holds the wire, the ask line, the ownership and the landed log — the shared system
