@@ -14,7 +14,7 @@ import { isAppRouteEnabled } from '../../app/ModuleHider';
 import { buildMultiSpeciesAgenda } from '../../domain/calendarExport';
 import type { WorkspaceSnapshot } from '../../domain/models';
 import type { WorkspaceStore } from '../../hooks/workspaceStore/storeFacades';
-import type { HomeSpeciesScreenProps } from '../HomeSpeciesScreen';
+import type { HomeSpeciesScreenProps } from './homeScreenProps';
 
 const AGENDA_EXPORT_BUTTON_CLASS =
   'min-h-[32px] px-2 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-[11px] font-semibold inline-flex items-center gap-1.5 disabled:opacity-45 whitespace-nowrap';

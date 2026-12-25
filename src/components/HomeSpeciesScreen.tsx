@@ -14,18 +14,13 @@
 
 import {
   AlertTriangle,
-  ArrowDown,
   ArrowLeftRight,
-  ArrowRight,
-  ArrowUp,
-  ArrowUpToLine,
   Check,
-  GripVertical,
   Plus,
   ShieldAlert,
   StickyNote,
 } from 'lucide-react';
-import React, { useId, useMemo, useRef, useState } from 'react';
+import { useId, useMemo, useRef, useState } from 'react';
 import {
   buildWithdrawalByAnimalMap,
   evaluateSpeciesActiveWithdrawalsAlert,
@@ -38,63 +33,16 @@ import {
 import { isAppRouteEnabled } from '../app/ModuleHider';
 import { FIRST_ANIMAL_DOOR_KEY } from '../domain/models';
 import { getSafeSessionStorage } from '../app/ports/storageProbes';
-import {
-  WorkspaceSnapshot,
-  WorkspaceSettings,
-  WorkspaceTask,
-  countSpeciesTestingRecords,
-  todayDateIso,
-} from '../domain/models';
+import { countSpeciesTestingRecords, todayDateIso } from '../domain/models';
 import { SampleDataNotice } from './SampleDataNotice';
 import { SampleDataNudges } from './SampleDataNudges';
 import { HomeSummaryStrip } from './home/HomeSummaryStrip';
 import { HomeWeekAheadAgenda } from './home/HomeWeekAheadAgenda';
-import { HomeSpeciesCardAlerts } from './home/HomeSpeciesCardAlerts';
-import type { WorkspaceRoute, WorkspaceStore } from '../hooks/workspaceStore/storeFacades';
-import type { DeviceCapabilityController } from '../app/ports/deviceCapabilityDetector';
-import type { BackupStatusEvaluation } from '../domain/backupStatus';
+import { HomeSpeciesCard } from './home/HomeSpeciesCard';
 import { DeviceCapabilityCard } from './DeviceCapabilityCard';
-import type { ImportExportHubSection } from './ImportExportHubScreen';
+import type { HomeSpeciesScreenProps } from './home/homeScreenProps';
 
-const AGENDA_EXPORT_BUTTON_CLASS =
-  'min-h-[32px] px-2 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-[11px] font-semibold inline-flex items-center gap-1.5 disabled:opacity-45 whitespace-nowrap';
-
-const HOME_SUMMARY_CELL_CLASS =
-  'grow min-h-[28px] px-1 sm:px-2.5 py-1 rounded-lg flex items-center justify-between gap-0.5 sm:gap-1.5 text-left hover:bg-[var(--workspace-subtle)] focus-visible:outline-2 focus-visible:outline-[var(--workspace-sage)]';
-
-export interface HomeSpeciesScreenProps {
-  snapshot?: WorkspaceSnapshot;
-  onOpenSpecies: (speciesName: string, route?: WorkspaceRoute) => void;
-  onMoveSpeciesCard: (speciesId: string, direction: 'up' | 'down' | 'top') => void;
-  onReorderSpeciesCards: (orderedIds: string[]) => void;
-  onSaveWorkspaceName: (name: string) => void | Promise<unknown>;
-  onIgnoreTaskAlerts: (taskIds: string[]) => void;
-  onClearTaskAlertGroup: (speciesName: string, groupSignature: string | string[]) => void;
-  onDismissMemoAlert?: (speciesName: string, signature: string) => void;
-  dismissedWithdrawalSpecies?: readonly string[];
-  onDismissWithdrawalAlert?: (speciesName: string) => void;
-  onOpenWithdrawalHerd?: (speciesName: string) => void;
-  onToggleTaskCompleted?: (task: WorkspaceTask) => void;
-  onExportTasksToCalendar?: (tasks: WorkspaceTask[], filenameHint?: string) => void;
-  onNavigateToAddSpecies: () => void;
-  deviceCapability?: DeviceCapabilityController;
-  onApplyLowMemorySettings?: (patch: Partial<WorkspaceSettings>) => void;
-  onOpenSettings?: () => void;
-  onOpenImportExportHub?: (section?: ImportExportHubSection) => void;
-  /** Opens the shared All species memo pad directly from Home. */
-  onOpenAllSpeciesMemo?: () => void;
-  /** Returned so the sample-data strip can hold its busy state for the whole write. */
-  onRemoveAllSampleData?: () => void | Promise<void>;
-  onRemoveSpeciesSampleData?: (speciesName: string) => void | Promise<void>;
-  /** Returned so the sample-data strip can hold its busy state for the whole write. */
-  onLoadSampleData?: (speciesNames: string[]) => void | Promise<void>;
-  /** The backup reminder shown as one compact Home row while the shell banner is off Home. */
-  backupStatus?: BackupStatusEvaluation | null;
-  opfsSupported?: boolean;
-  onSaveVaultBackup?: () => void | Promise<unknown>;
-  onSnoozeBackupReminder?: (hours?: number) => void | Promise<unknown>;
-  store?: WorkspaceStore;
-}
+export type { HomeSpeciesScreenProps };
 
 export function HomeSpeciesScreen({
   snapshot: snapshotProp,
@@ -599,170 +547,36 @@ export function HomeSpeciesScreen({
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-          {speciesAlertRows.map((row, index) => {
-            const {
-              sp,
-              dueAlert,
-              dueTasks,
-              dueTaskIds,
-              showDueTaskAlert,
-              arrivingAlert,
-              attentionAlert,
-              withdrawalAlert,
-              memoAlert,
-              cagesOccupancy,
-            } = row;
-            const isFirst = index === 0;
-            const isLast = index === snapshot.speciesProfiles.length - 1;
-            // The arriving-babies alert holds one row per breeding, so the count is dams due, not
-            // offspring: name the dam with her own species word, singular or plural.
-            const damWord = sp.femaleLabel?.trim() || 'Dam';
-            const isDragTarget =
-              dragOverSpeciesId === sp.id && draggedSpeciesId !== null && draggedSpeciesId !== sp.id;
-
-            return (
-              <article
-                key={sp.id}
-                draggable
-                onDragStart={(e: React.DragEvent<HTMLElement>) => {
-                  setDraggedSpeciesId(sp.id);
-                  e.dataTransfer.effectAllowed = 'move';
-                }}
-                onDragOver={(e: React.DragEvent<HTMLElement>) => {
-                  e.preventDefault();
-                  if (dragOverSpeciesId !== sp.id) {
-                    setDragOverSpeciesId(sp.id);
-                  }
-                }}
-                onDragLeave={() => {
-                  if (dragOverSpeciesId === sp.id) {
-                    setDragOverSpeciesId(null);
-                  }
-                }}
-                onDrop={(e: React.DragEvent<HTMLElement>) => {
-                  e.preventDefault();
-                  handleDropOnCard(sp.id);
-                }}
-                onDragEnd={() => {
-                  setDraggedSpeciesId(null);
-                  setDragOverSpeciesId(null);
-                }}
-                className={`hs-card bg-[var(--workspace-surface)] border rounded-2xl p-5 flex flex-col justify-between gap-4 transition-colors ${
-                  isDragTarget
-                    ? 'border-[var(--workspace-sage)] ring-2 ring-[var(--workspace-sage)]/40'
-                    : 'border-[var(--workspace-border)]'
-                }`}
-              >
-                <div className="space-y-3">
-                  {/* Card Header: Drag Grip + Invisibly Linked Name + Open Hub + Reorder Arrows */}
-                  <div className="hs-head flex items-center justify-between gap-2">
-                    <div className="flex items-start gap-1.5 min-w-0 flex-1">
-                      <span
-                        title="Drag card to reorder"
-                        className="text-[var(--workspace-muted)] cursor-grab active:cursor-grabbing hidden sm:inline-flex shrink-0 mt-1"
-                        aria-hidden="true"
-                      >
-                        <GripVertical className="w-4 h-4" />
-                      </span>
-                      {/* Two rows: the name button, then the sample badge beside the card index. */}
-                      <div className="min-w-0 flex-1 space-y-1">
-                        <h3 className="font-display text-lg font-semibold leading-snug min-w-0">
-                          {dashboardEnabled ? (
-                            <button
-                              type="button"
-                              onClick={() => onOpenSpecies(sp.name, 'dashboard')}
-                              aria-label={`Open ${sp.name} hub`}
-                              className="hs-name rounded text-left text-inherit font-inherit max-w-full min-w-[24px] min-h-[24px] px-1 -mx-1 inline-flex items-center hover:opacity-80 focus-visible:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)] cursor-pointer break-words"
-                            >
-                              {sp.name}
-                            </button>
-                          ) : (
-                            <span className="px-1 -mx-1 inline-block break-words">{sp.name}</span>
-                          )}
-                        </h3>
-                        <div className="flex flex-wrap items-center gap-1.5 min-w-0">
-                          {sampleCountBySpecies[sp.name.trim().toLowerCase()] > 0 && (
-                            <span
-                              title="This species still holds sample records — remove them from the sample-data strip"
-                              className="text-[10px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded-md bg-[var(--workspace-sage-tint)] text-[var(--workspace-sage)] border border-[var(--workspace-sage)]/40 shrink-0 whitespace-nowrap"
-                            >
-                              Sample · {sampleCountBySpecies[sp.name.trim().toLowerCase()].toLocaleString()}
-                            </span>
-                          )}
-                          <span className="text-[11px] font-mono text-[var(--workspace-muted)] tabular-nums shrink-0">
-                            #{index + 1}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="hs-actions flex items-center gap-1.5 shrink-0">
-                      {dashboardEnabled && (
-                        <button
-                          type="button"
-                          onClick={() => onOpenSpecies(sp.name, 'dashboard')}
-                          className="min-h-[32px] px-2.5 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold hover:opacity-95 transition-opacity inline-flex items-center gap-1 whitespace-nowrap shrink-0"
-                        >
-                          Open Hub
-                          <ArrowRight className="w-3 h-3" aria-hidden="true" />
-                        </button>
-                      )}
-
-                      <div
-                        role="group"
-                        aria-label={`Reorder ${sp.name} card`}
-                        className="hs-reorder inline-flex items-center rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-0.5 shrink-0"
-                      >
-                        {index > 1 && (
-                          <button
-                            type="button"
-                            onClick={() => onMoveSpeciesCard(sp.id, 'top')}
-                            aria-label={`Move ${sp.name} to top`}
-                            className="min-h-[32px] min-w-[28px] rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center transition-colors"
-                          >
-                            <ArrowUpToLine className="w-3.5 h-3.5" />
-                          </button>
-                        )}
-                        <button
-                          type="button"
-                          disabled={isFirst}
-                          onClick={() => onMoveSpeciesCard(sp.id, 'up')}
-                          aria-label={`Move ${sp.name} up`}
-                          className="min-h-[32px] min-w-[28px] rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition-colors"
-                        >
-                          <ArrowUp className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          disabled={isLast}
-                          onClick={() => onMoveSpeciesCard(sp.id, 'down')}
-                          aria-label={`Move ${sp.name} down`}
-                          className="min-h-[32px] min-w-[28px] rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition-colors"
-                        >
-                          <ArrowDown className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-
-                  <HomeSpeciesCardAlerts
-                    row={row}
-                    damWord={damWord}
-                    snapshot={snapshot}
-                    dashboardEnabled={dashboardEnabled}
-                    breedingEnabled={breedingEnabled}
-                    herdEnabled={herdEnabled}
-                    onOpenSpecies={onOpenSpecies}
-                    onClearTaskAlertGroup={onClearTaskAlertGroup}
-                    onIgnoreTaskAlerts={onIgnoreTaskAlerts}
-                    onOpenWithdrawalHerd={onOpenWithdrawalHerd}
-                    onDismissWithdrawalAlert={onDismissWithdrawalAlert}
-                    onDismissMemoAlert={onDismissMemoAlert}
-                  />
-                </div>
-              </article>
-            );
-          })}
+          {speciesAlertRows.map((row, index) => (
+            <HomeSpeciesCard
+              key={row.sp.id}
+              row={row}
+              index={index}
+              totalSpecies={snapshot.speciesProfiles.length}
+              sampleCount={sampleCountBySpecies[row.sp.name.trim().toLowerCase()] ?? 0}
+              draggedSpeciesId={draggedSpeciesId}
+              dragOverSpeciesId={dragOverSpeciesId}
+              onDragStartCard={() => setDraggedSpeciesId(row.sp.id)}
+              onDragOverCard={() => setDragOverSpeciesId(row.sp.id)}
+              onDragLeaveCard={() => setDragOverSpeciesId(null)}
+              onDropCard={() => handleDropOnCard(row.sp.id)}
+              onDragEndCard={() => {
+                setDraggedSpeciesId(null);
+                setDragOverSpeciesId(null);
+              }}
+              dashboardEnabled={dashboardEnabled}
+              breedingEnabled={breedingEnabled}
+              herdEnabled={herdEnabled}
+              snapshot={snapshot}
+              onOpenSpecies={onOpenSpecies}
+              onMoveSpeciesCard={onMoveSpeciesCard}
+              onClearTaskAlertGroup={onClearTaskAlertGroup}
+              onIgnoreTaskAlerts={onIgnoreTaskAlerts}
+              onOpenWithdrawalHerd={onOpenWithdrawalHerd}
+              onDismissWithdrawalAlert={onDismissWithdrawalAlert}
+              onDismissMemoAlert={onDismissMemoAlert}
+            />
+          ))}
         </div>
 
         {/* Add Species & Import/Export Hub CTAs below all species cards */}

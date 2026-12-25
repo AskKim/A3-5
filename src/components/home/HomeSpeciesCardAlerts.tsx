@@ -14,7 +14,7 @@ import { isAppRouteEnabled } from '../../app/ModuleHider';
 import { formatSystemTaskTitle } from '../../domain/calendarExport';
 import { formatReadableDate, linkedAnimalStatusLabel, pluralizeSpeciesLabel, type SpeciesProfile, type WorkspaceSnapshot, type WorkspaceTask } from '../../domain/models';
 import { evaluateSpeciesArrivingBabiesAlert, evaluateSpeciesActiveWithdrawalsAlert, evaluateSpeciesCagesOccupancy, evaluateSpeciesDueTasksAlert, evaluateSpeciesMemoReminderAlert, evaluateSpeciesNeedsAttentionAlert } from '../../domain/alerts';
-import type { HomeSpeciesScreenProps } from '../HomeSpeciesScreen';
+import type { HomeSpeciesScreenProps } from './homeScreenProps';
 
 export interface HomeSpeciesAlertRow {
   sp: SpeciesProfile;
