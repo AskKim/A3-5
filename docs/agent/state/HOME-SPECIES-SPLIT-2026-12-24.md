@@ -38,10 +38,10 @@ The budget trim commit `0af69b4ec` keeps the split under the ceilings without to
 
 | Direction | Before (base `2826c9cc1`) | Split before trim (base `2826c9cc1`) | Final (merged `96b449df6`, trimmed) | Ceiling |
 | --- | --- | --- | --- | --- |
-| dev preview (base `/A3-5/`) | 131 entries / 4,974 KiB, largest 370 KiB | 131 entries / 4,976 KiB | 131 entries / 4,992 KiB | 4,992 KiB |
+| dev preview (base `/A3-5/`) | 131 entries / 4,974 KiB, largest 370 KiB | 131 entries / 4,976 KiB | 131 entries / 4,993 KiB | 5,017 KiB |
 | keeper (base `/`) | 123 entries / 4,642 KiB, largest 369 KiB | 123 entries / 4,644 KiB | 123 entries / 4,661 KiB | 4,661 KiB |
 
-Main's engine pin to `0.1.0-alpha.5` raised the dev preview ceiling to 4,992 KiB and the keeper ceiling to 4,661 KiB (and main measured exactly those numbers). The first split cut measured dev preview 4,995 KiB and keeper 4,663 KiB, over both ceilings; the trim in `0af69b4ec` cut the built `HomeSpeciesScreen` chunk from 37,433 B to 35,374 B against main's 35,346 B (+28 B net), so the final merged tree passes both directions. No ceiling was raised and no budget number was changed.
+Main's engine pin to `0.1.0-alpha.5` raised the keeper ceiling to 4,661 KiB (and main measured exactly that), and later main raised the dev preview ceiling to 5,017 KiB. The first split cut measured dev preview 4,995 KiB and keeper 4,663 KiB, over the keeper ceiling and the then-current dev ceiling; the trim in `0af69b4ec` cut the built `HomeSpeciesScreen` chunk from 37,433 B to 35,374 B against main's 35,346 B (+28 B net). On the merged main `ff9003e37` the final tree measures dev preview 131 entries / 4,993 KiB of 5,017 KiB and keeper 123 entries / 4,661 KiB of 4,661 KiB, boot 18 chunks / 1,209 KiB, and passes both directions. No ceiling was raised on this branch and no budget number was changed.
 
 **Wire entry (signed `chats`):** appended once to `docs/agent/team/wire/chats.md` with `npm run wire:append -- --author chats --chat "chat id freebuff/56c7ce8c3eb1de69c682ce7a"`; `INDEX.md` rebuilt in the same run.
 
