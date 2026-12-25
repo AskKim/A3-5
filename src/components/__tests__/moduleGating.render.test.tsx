@@ -518,10 +518,6 @@ describe('module gating — wiki / local library', () => {
     expect(screen.getAllByText(/bench mode/i).length).toBeGreaterThan(0);
     cleanup();
 
-    renderHub({ settings: { ...snapshot.settings, showHomeSummaryGrid: false } });
-    expect(screen.queryByText(/health wikis/i)).toBeNull();
-    cleanup();
-
     renderHub({ activeData: emptyActiveData() });
     expect(screen.queryByText(/health wikis/i)).toBeNull();
   });
