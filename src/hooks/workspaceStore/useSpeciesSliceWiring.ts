@@ -9,6 +9,7 @@
  * profile writes, ordering, backup/migration and species data actions — moved from
  * `useWorkspaceStore.ts` unchanged in the same order.
  */
+import { requireAdapter } from '../../domain/models/helpers';
 import type { SliceCorePorts } from './slicePorts';
 import { useAlertDismissals } from './useAlertDismissals';
 import { useBackupReminderActions } from './useBackupReminderActions';
@@ -77,7 +78,7 @@ export function useSpeciesSliceWiring({
 
   const { saveSpeciesProfile } = useSpeciesProfileActions({
     ...sliceCorePorts,
-    getAdapter: () => adapterRef.current!,
+    getAdapter: () => requireAdapter(adapterRef),
     activeSpeciesName,
     setActiveSpeciesName,
   });

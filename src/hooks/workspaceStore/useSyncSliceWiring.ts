@@ -9,6 +9,7 @@
  * actions, rolling backup, OPFS vault and cold offload — moved from `useWorkspaceStore.ts` unchanged
  * in the same order.
  */
+import { requireAdapter } from '../../domain/models/helpers';
 import { saveSyncConflictInIdb } from '../../storage/localSyncChannels';
 import { getAdjustedNowIsoUtc } from '../../storage/storageProtection';
 import type { SliceCorePorts, SliceRestorePorts } from './slicePorts';
@@ -86,7 +87,7 @@ export function useSyncSliceWiring({
     setSyncOperations,
     nextEntityRev: (entityUuid) => nextEntityRev(entityUuid),
     loadSyncOperations: loadSyncOperationsFromIdbAndIndex,
-    replaceSnapshot: (snap) => adapterRef.current!.replaceSnapshot(snap),
+    replaceSnapshot: (snap) => requireAdapter(adapterRef).replaceSnapshot(snap),
     replaceSyncOperations: replaceSyncOperationsWithRetention,
     rebuildMaxRevIndex,
     saveConflict: saveSyncConflictInIdb,
@@ -117,7 +118,7 @@ export function useSyncSliceWiring({
     ...sliceCorePorts,
     ...restorePorts,
     readCommittedSnapshot: () =>
-      adapterRef.current!.loadSnapshot({ lightweightPhotos: true }),
+      requireAdapter(adapterRef).loadSnapshot({ lightweightPhotos: true }),
   });
 
   const {
@@ -137,7 +138,7 @@ export function useSyncSliceWiring({
     refreshStorageStatus,
     recordBackupExport,
     readCommittedSnapshot: () =>
-      adapterRef.current!.loadSnapshot({ lightweightPhotos: true }),
+      requireAdapter(adapterRef).loadSnapshot({ lightweightPhotos: true }),
   });
 
   const {
@@ -150,7 +151,7 @@ export function useSyncSliceWiring({
         ? adapterRef.current.loadSnapshot({ lightweightPhotos: true })
         : Promise.resolve(snapshotRef.current),
     hydrateSnapshotForExport,
-    replaceSnapshot: (snap) => adapterRef.current!.replaceSnapshot(snap),
+    replaceSnapshot: (snap) => requireAdapter(adapterRef).replaceSnapshot(snap),
     clearPhotoCache: () => clearPhotoCache(photoCacheRef),
     selectedAnimalId,
     pedigreeAnimalId,

@@ -182,6 +182,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     googleCalendars: state.googleCalendars,
     googleSyncBusy: state.googleSyncBusy,
     pendingCalendarSync: state.pendingCalendarSync,
+    setPendingCalendarSync: state.setPendingCalendarSync,
     connectGoogleCalendar: husbandry.connectGoogleCalendar,
     disconnectGoogleCalendar: husbandry.disconnectGoogleCalendar,
     refreshGoogleCalendars: husbandry.refreshGoogleCalendars,

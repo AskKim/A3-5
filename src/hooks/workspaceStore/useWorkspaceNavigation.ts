@@ -11,6 +11,7 @@
  */
 import { useCallback, useMemo } from 'react';
 import { isSameSpecies } from '../../domain/models';
+import { requireAdapter } from '../../domain/models/helpers';
 import { clearPhotoCache } from './usePhotoCache';
 import { createSliceRestorePorts, type SliceRestorePorts } from './slicePorts';
 import { useBackupExports } from './useBackupExports';
@@ -141,7 +142,7 @@ export function useWorkspaceNavigation({
       createSliceRestorePorts({
         wipedRecoveryDetected: Boolean(wipedRecoveryContext?.detected),
         saveSafetyRollingBackup,
-        replaceSnapshot: (snap) => adapterRef.current!.replaceSnapshot(snap),
+        replaceSnapshot: (snap) => requireAdapter(adapterRef).replaceSnapshot(snap),
         clearPhotoCache: () => clearPhotoCache(photoCacheRef),
         clearLocalSyncAndBackupReminderState,
         clearWipedRecoveryContext: () => setWipedRecoveryContext(null),

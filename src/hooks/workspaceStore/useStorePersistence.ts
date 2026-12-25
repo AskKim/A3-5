@@ -11,6 +11,7 @@
 import { useCallback } from 'react';
 import type { SyncOperation } from '../../domain/syncOutbox';
 import { clearSaveFailureNotice, recordSaveFailure } from '../../app/saveFailureNoticeStore';
+import { requireAdapter } from '../../domain/models/helpers';
 import { BackgroundPausedError, clearPausedBackgroundJob } from '../../storage/backgroundFreezeCoordinator';
 import { clearAllCloudSyncState, getCloudSyncClientState } from '../../storage/cloudAppFolderSync';
 import { emitAsyncErrorToast, isMemoryLikeError, logDiagnosticEvent } from '../../storage/crashLogger';
@@ -21,6 +22,7 @@ import {
 } from '../../storage/localSyncChannels';
 import {
   isQuotaExceededError,
+  SafetyBackupFailedError,
   STORAGE_FULL_BANNER_MESSAGE,
   writeStorageFullKnown,
 } from '../../storage/storageProtection';
@@ -61,7 +63,7 @@ export function useStorePersistence(state: StoreState) {
   const enqueueStoreMutation = useCallback(<T,>(task: () => Promise<T>): Promise<T> => {
     const run = async () =>
       runWithLogicalCounterLock(async () => {
-        await syncStaleAndReload(adapterRef.current!, reloadFromAdapterSilentlyRef.current);
+        await syncStaleAndReload(requireAdapter(adapterRef), reloadFromAdapterSilentlyRef.current);
         return task();
       });
     const next = writeQueueRef.current.then(run, run);
@@ -116,7 +118,11 @@ export function useStorePersistence(state: StoreState) {
     // Also put a short line where the save was made: on a long screen the banner above it is off
     // screen, and the keeper walks away thinking the save worked.
     recordSaveFailure(actionLabel);
-    if (quotaHit) {
+    if (err instanceof SafetyBackupFailedError) {
+      // The typed safety-backup refusal carries its own keeper sentence: nothing changed, and
+      // the two ways out (free space, or download a backup file first).
+      setErrorMessage(err.message);
+    } else if (quotaHit) {
       // The settled sentence for a full browser store: what happened, then the way out.
       writeStorageFullKnown();
       setErrorMessage(STORAGE_FULL_BANNER_MESSAGE);
