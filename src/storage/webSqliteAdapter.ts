@@ -32,10 +32,13 @@ import {
 import { isMemoryLikeError, logDiagnosticEvent } from './crashLogger';
 import { detectCurrentDeviceCapability } from './deviceCapabilityDetector';
 import {
+  assertNoFactoryWipeSince,
   getCurrentTabId,
   publishCrossTabDbCommit,
+  readWipeTombstoneId,
   withCrossTabLock,
 } from './localSyncChannels';
+
 import {
   detectReturningUserWipedStorage,
   dumpIndexedDbDatabaseToOpfs,
@@ -54,7 +57,7 @@ import {
   stripPhotoDataUrlsFromSnapshot,
 } from './photoHydration';
 import { hasStorageOperation } from '@engine/storage/storageAdapter.interface';
-import type { IStorageAdapter } from '@engine/storage';
+import type { IStorageAdapter } from '@engine/storage/index';
 import { SnapshotLoadOptions, StorageAdapter } from './storageAdapter';
 // The one database owner. It is in the boot closure on purpose: the first paint reads the saved
 // database through it, so it is declared in `scripts/chunk-budget.json` rather than lazy-loaded.
@@ -129,10 +132,8 @@ import {
 } from './storageProtection';
 
 export {
-  DB_WRITE_LOCK_NAME,
   executeIdbWriteWithQuotaRecovery,
   IDB_WRITE_EPOCH_KEY,
-  PEDIGREE_SQLITE_SCHEMA,
   purgeStaleBrowserCaches,
   type PersistedWriteEpochMeta,
 };
@@ -190,6 +191,8 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
   private newerSchemaNotice: string | null = null;
   private loadedEpoch = 0;
   private ephemeralMode = false;
+  /** Wipe tombstone this tab booted with; a different one at save time means another tab erased. */
+  private readonly wipeTombstoneIdAtBoot = readWipeTombstoneId();
 
   constructor(
     private readonly tabId: string = getCurrentTabId(),
@@ -355,7 +358,7 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
     if (persisted.epoch <= this.loadedEpoch) {
       return false;
     }
-    return withCrossTabLock(DB_WRITE_LOCK_NAME, () => this.syncFromPersistedStorageIfStaleLocked());
+    return this.withDbWriteLock(() => this.syncFromPersistedStorageIfStaleLocked());
   }
 
   private async findRecoveredBackupSnapshot(): Promise<{
@@ -463,7 +466,31 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
   }
 
   async initialize(options?: SnapshotLoadOptions): Promise<WorkspaceSnapshot> {
-    return withCrossTabLock(DB_WRITE_LOCK_NAME, () => this.initializeLocked(options));
+    try {
+      return await this.withDbWriteLock(() => this.initializeLocked(options));
+    } catch (error) {
+      // Restricted browsers (private mode / lockdown) refuse the Web Locks request outright
+      // while storage is blocked too; boot still falls back to an ephemeral session there, as
+      // before the engine bump. A held lock (timeout/abort) stays fail-closed.
+      const lockFailure = error as { name?: unknown; reason?: unknown } | null;
+      if (lockFailure?.name === 'CrossTabLockError' && lockFailure.reason === 'request-failed') {
+        return this.withDbWriteLock(() => this.initializeLocked(options), {
+          allowUnlockedFallback: true,
+        });
+      }
+      throw error;
+    }
+  }
+
+  private withDbWriteLock<T>(
+    task: () => Promise<T>,
+    options?: { allowUnlockedFallback?: boolean }
+  ): Promise<T> {
+    return withCrossTabLock(DB_WRITE_LOCK_NAME, task, {
+      // Ephemeral sessions keep records only in memory, so there is no shared store to guard;
+      // they opt into the unlocked fallback when a restricted browser refuses Web Locks.
+      allowUnlockedFallback: this.ephemeralMode || options?.allowUnlockedFallback === true,
+    });
   }
 
   private async initializeLocked(options?: SnapshotLoadOptions): Promise<WorkspaceSnapshot> {
@@ -793,6 +820,8 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
     reason?: string
   ): Promise<void> {
     if (this.backingStore?.isFollower?.()) return;
+    // Another tab erased this deployment after this tab booted: saving would resurrect it.
+    assertNoFactoryWipeSince(this.wipeTombstoneIdAtBoot);
     if (this.ephemeralMode || (!this.backingStore && !getSafeIndexedDb())) {
       this.ephemeralMode = true;
       this.loadedEpoch = this.loadedEpoch + 1;
@@ -982,7 +1011,7 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
     }
     const persisted = await this.readPersistedWriteEpoch();
     if (persisted.epoch > this.loadedEpoch) {
-      return withCrossTabLock(DB_WRITE_LOCK_NAME, async () => {
+      return this.withDbWriteLock(async () => {
         await this.syncFromPersistedStorageIfStaleLocked();
         return this.loadSnapshotUnlocked(options);
       });
@@ -1190,7 +1219,7 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
   }
 
   async replaceSnapshot(snapshot: WorkspaceSnapshot): Promise<void> {
-    return withCrossTabLock(DB_WRITE_LOCK_NAME, async () => {
+    return this.withDbWriteLock(async () => {
       this.assertDatabaseNotNewerForWrite();
       await this.replaceSnapshotLocked(snapshot, 'replaceSnapshot');
     });
@@ -1201,6 +1230,7 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
     reason = 'replaceSnapshot'
   ): Promise<void> {
     if (!this.db) {
+      const previousFallback = this.fallbackSnapshot;
       const existingById = new Map<string, string>();
       for (const prev of this.fallbackSnapshot?.animalPhotos ?? []) {
         if (prev.dataUrl) existingById.set(prev.id, prev.dataUrl);
@@ -1210,7 +1240,12 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
       );
       const nextSnap: WorkspaceSnapshot = { ...snapshot, animalPhotos: nextPhotos };
       this.fallbackSnapshot = nextSnap;
-      await this.persistToDiskLocked(nextSnap, reason);
+      try {
+        await this.persistToDiskLocked(nextSnap, reason);
+      } catch (err) {
+        this.fallbackSnapshot = previousFallback;
+        throw err;
+      }
       return;
     }
 
@@ -1219,6 +1254,35 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
     const incomingPhotoIds = new Set(photos.map((p) => p.id));
 
     const db = this.db;
+    let nextDb: Database | null = null;
+    try {
+      nextDb = new this.SQL!.Database(db.export());
+      this.replaceSnapshotRows(nextDb, snapshot, photos, incomingPhotoIds);
+      this.db = nextDb;
+      await this.persistToDiskLocked(hasDehydratedPhoto ? undefined : snapshot, reason);
+      try {
+        db.close();
+      } catch {
+        // The old in-memory image is no longer used.
+      }
+    } catch (err) {
+      // Keep the pre-replacement database if the disk write is refused.
+      this.db = db;
+      try {
+        nextDb?.close();
+      } catch {
+        // Ignore close error on the rejected snapshot database.
+      }
+      throw err;
+    }
+  }
+
+  private replaceSnapshotRows(
+    db: Database,
+    snapshot: WorkspaceSnapshot,
+    photos: WorkspaceSnapshot['animalPhotos'],
+    incomingPhotoIds: Set<string>
+  ): void {
     runSqliteTransaction(db, (txDb) => {
       txDb.run('DELETE FROM workspace_settings;');
       txDb.run('DELETE FROM species_profiles;');
@@ -1299,8 +1363,6 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
       for (const ja of snapshot.judgeAssignments ?? []) upsertJudgeAssignmentRow(txDb, ja);
       for (const jx of snapshot.judgeExpenses ?? []) upsertJudgeExpenseRow(txDb, jx);
     });
-
-    await this.persistToDiskLocked(hasDehydratedPhoto ? undefined : snapshot, reason);
   }
 
   private snapshotReaderDeps(): SnapshotReaderDeps {
@@ -1326,7 +1388,7 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
     mutate: () => void,
     mirrorSnapshot?: WorkspaceSnapshot
   ): Promise<void> {
-    return withCrossTabLock(DB_WRITE_LOCK_NAME, async () => {
+    return this.withDbWriteLock(async () => {
       const synced = await this.syncFromPersistedStorageIfStaleLocked();
       this.assertDatabaseNotNewerForWrite();
       mutate();
@@ -1348,7 +1410,7 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
   }
 
   async exportRawSqliteBytes(): Promise<Uint8Array | null> {
-    return withCrossTabLock(DB_WRITE_LOCK_NAME, async () => {
+    return this.withDbWriteLock(async () => {
       await this.syncFromPersistedStorageIfStaleLocked();
       if (!this.db) return null;
       return this.db.export();
@@ -1393,7 +1455,7 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
     bytes: Uint8Array,
     options?: SnapshotLoadOptions
   ): Promise<WorkspaceSnapshot> {
-    return withCrossTabLock(DB_WRITE_LOCK_NAME, async () => {
+    return this.withDbWriteLock(async () => {
       if (!this.SQL) {
         this.SQL = await createSqlJsStatic();
       }
@@ -1451,7 +1513,7 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
   }
 
   async resetConnection(options?: SnapshotLoadOptions): Promise<WorkspaceSnapshot> {
-    return withCrossTabLock(DB_WRITE_LOCK_NAME, async () => {
+    return this.withDbWriteLock(async () => {
       if (this.db) {
         try {
           this.db.close();
@@ -1476,7 +1538,7 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
   }
 
   async rebuildCleanDatabase(options?: SnapshotLoadOptions): Promise<WorkspaceSnapshot> {
-    return withCrossTabLock(DB_WRITE_LOCK_NAME, async () => {
+    return this.withDbWriteLock(async () => {
       if (this.db) {
         try {
           this.db.close();

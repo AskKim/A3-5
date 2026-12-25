@@ -157,7 +157,8 @@ export function PlatformSpeciesSelector(props: PlatformSpeciesSelectorProps) {
                   }
                 }
               }}
-              placeholder="Select or type any species (e.g. Goat, Yak, Duck)..."
+              placeholder="Species..."
+              title="Select or type any species (e.g. Goat, Yak, Duck)..."
               className="w-full min-w-0 min-h-[44px] pl-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-base font-medium"
             />
             <button
@@ -192,7 +193,7 @@ export function PlatformSpeciesSelector(props: PlatformSpeciesSelectorProps) {
               id="importer-species-listbox"
               role="listbox"
               aria-label="Default species options"
-              className="absolute z-30 left-0 right-0 mt-1 max-h-64 overflow-y-auto p-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] shadow-xl divide-y divide-[var(--workspace-border)] scrollbar-themed"
+              className="absolute z-(--z-chrome) left-0 right-0 mt-1 max-h-64 overflow-y-auto p-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] shadow-xl divide-y divide-[var(--workspace-border)] scrollbar-themed"
             >
               {speciesDisplayOptions.map((opt, idx) => {
                 const optionId = `importer-species-opt-${idx}`;

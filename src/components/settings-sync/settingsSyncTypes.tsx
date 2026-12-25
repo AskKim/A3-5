@@ -7,7 +7,7 @@
  *
  * The shared settings types and pure helpers used by `SettingsAndSyncScreen.tsx` and its panels:
  * `ANDROID_APK_RELEASES_URL`, `SettingsSubunitId`, `SettingsSectionId`, `SETTINGS_SECTION_IDS`,
- * `createDefaultSubunitOpenMap`, `BackupInstallShortcutsLabelFlags`,
+ * `createDefaultSettingsSectionOpenMap`, `BackupInstallShortcutsLabelFlags`,
  * `buildBackupInstallShortcutsLabels`, `WEIGHT_UNIT_LABELS`, `detectSmartInstallEnvironment` and
  * `SettingsAndSyncScreenProps`.
  */
@@ -53,12 +53,14 @@ export const SETTINGS_SECTION_IDS: readonly SettingsSectionId[] = [
   'backup_install_shortcuts',
 ];
 
-export function createDefaultSubunitOpenMap(): Record<SettingsSubunitId, boolean> {
+export function createDefaultSettingsSectionOpenMap(): Record<SettingsSubunitId, boolean> {
   return {
     top_overview: true,
     identity: false,
     species_standards: false,
-    appearance: false,
+    // Decision 2026-12-24-restore-alpha-1-warm-palette-and-picker: Appearance open by default
+    // so the five color pickers are visible on Settings without an extra tap.
+    appearance: true,
     calendar: false,
     storage_memory: false,
     backup_install_shortcuts: false,

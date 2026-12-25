@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { VAULT_KIND_LABELS, VaultBackupMetadata } from '../domain/backupVault';
+import { MAX_ZIP_ARCHIVE_BYTES, validateUploadFileSize } from '../domain/inputSanitization';
 import {
   DeviceCapabilityTierNumber,
   getTierStoragePolicy,
@@ -118,7 +119,7 @@ export function UnifiedBackupVaultPanel({
     }
   };
 
-  const handleRestoreOpfs = async (key: string) => {
+  const restoreVaultOpfs = async (key: string) => {
     setVaultError(null);
     setBusyKey(key);
     try {
@@ -144,6 +145,16 @@ export function UnifiedBackupVaultPanel({
   const handleOpenBackupCopyFile = async (file: File | undefined) => {
     if (!file) return;
     setVaultError(null);
+    const sizeCheck = validateUploadFileSize(
+      file.name,
+      file.size,
+      MAX_ZIP_ARCHIVE_BYTES,
+      'a backup'
+    );
+    if (!sizeCheck.ok) {
+      setVaultError(`${sizeCheck.error} Nothing in your records was changed.`);
+      return;
+    }
     setOpeningBackupFile(true);
     try {
       const bytes = new Uint8Array(await file.arrayBuffer());
@@ -163,7 +174,7 @@ export function UnifiedBackupVaultPanel({
     }
   };
 
-  const handleRestoreRolling = async (key: string) => {
+  const restoreVaultRolling = async (key: string) => {
     setVaultError(null);
     setBusyKey(key);
     try {
@@ -484,7 +495,7 @@ export function UnifiedBackupVaultPanel({
                       <button
                         type="button"
                         disabled={isBusy}
-                        onClick={() => void handleRestoreOpfs(item.key)}
+                        onClick={() => void restoreVaultOpfs(item.key)}
                         className="min-h-[44px] px-3 py-1.5 rounded-lg bg-[var(--workspace-terracotta-button)] text-white text-base font-semibold whitespace-nowrap disabled:opacity-50"
                       >
                         {isBusy ? 'Restoring...' : 'Confirm Restore'}
@@ -588,7 +599,7 @@ export function UnifiedBackupVaultPanel({
                       <button
                         type="button"
                         disabled={isBusy}
-                        onClick={() => void handleRestoreRolling(rb.key)}
+                        onClick={() => void restoreVaultRolling(rb.key)}
                         className="min-h-[44px] px-3 py-1.5 rounded-lg bg-[var(--workspace-terracotta-button)] text-white text-base font-semibold whitespace-nowrap disabled:opacity-50"
                       >
                         {isBusy ? 'Restoring...' : 'Confirm Restore'}

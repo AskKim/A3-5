@@ -78,7 +78,7 @@ function baseProps(
     stagedPresetChecks: {},
     setStagedPresetChecks: vi.fn(),
     handleSelectVarietyPreset: vi.fn(),
-    handleApplyStagedPreset: vi.fn(),
+    applyAnimalEditorPreset: vi.fn(),
     carrierTraitSuggestions: ['CVM', 'ELB', 'FGF5'],
     suspectedCarrierOf: [],
     setSuspectedCarrierOf: vi.fn(),

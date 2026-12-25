@@ -21,7 +21,8 @@
  */
 
 import { useMemo, useRef, useState } from 'react';
-import { ArrowLeft, CalendarDays, ChevronLeft, ChevronRight, List } from 'lucide-react';
+import { CalendarDays, ChevronLeft, ChevronRight, List } from 'lucide-react';
+import { HubPageHeader } from './HubPageHeader';
 import { isAppRouteEnabled } from '@app/ModuleHider';
 import {
   BreedingCalendarEvent,
@@ -57,11 +58,11 @@ type CalendarView = 'month' | 'agenda';
 /**
  * After a day tap, bring the chosen day's panel fully into view. On a phone the panel sits below
  * the month grid, so a tap near the fold would leave its bottom off-screen. Stay still when the
- * panel is already whole on screen, so desktop does not move.
+ * panel is already whole on screen, so desktop does not repositionCalendarPanel.
  */
 function bringSelectedDayPanelIntoView(panel: HTMLElement | null): void {
   if (typeof window === 'undefined' || !panel) return;
-  const move = () => {
+  const repositionCalendarPanel = () => {
     const rect = panel.getBoundingClientRect();
     const header = document.querySelector<HTMLElement>('header.sticky');
     const headerRect = header?.getBoundingClientRect();
@@ -78,9 +79,9 @@ function bringSelectedDayPanelIntoView(panel: HTMLElement | null): void {
     window.scrollTo({ top: Math.max(0, window.scrollY + delta), left: 0, behavior: 'auto' });
   };
   if (typeof requestAnimationFrame === 'function') {
-    requestAnimationFrame(() => requestAnimationFrame(move));
+    requestAnimationFrame(() => requestAnimationFrame(repositionCalendarPanel));
   } else {
-    move();
+    repositionCalendarPanel();
   }
 }
 
@@ -165,29 +166,14 @@ export function CalendarScreen({
 
   return (
     <div className="space-y-5">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div className="min-w-0">
-          <h1
-            id="page-title"
-            className="font-display text-2xl font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-2"
-          >
-            <CalendarDays className="w-5 h-5 text-[var(--workspace-sage)]" aria-hidden="true" />
-            Calendar — {speciesProfile.name}
-          </h1>
-          <p className="text-base text-[var(--workspace-muted)]">
-            Shows and entry deadlines, open tasks, and breedings, on one month. Reading only — each
-            record is changed on its own screen.
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={onBackToHub}
-          className="min-h-[40px] px-3.5 py-1.5 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-base font-semibold inline-flex items-center gap-1.5"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
-          Back to Home
-        </button>
-      </header>
+      <HubPageHeader
+        icon={CalendarDays}
+        title={`Calendar — ${speciesProfile.name}`}
+        description="Shows and entry deadlines, open tasks, and breedings, on one month. Reading only — each record is changed on its own screen."
+        onBack={onBackToHub}
+        descriptionClassName="text-base text-[var(--workspace-muted)]"
+        backTextClassName="text-base"
+      />
 
       <div className="flex flex-wrap items-center gap-2">
         <div

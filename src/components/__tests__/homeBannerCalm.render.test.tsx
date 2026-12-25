@@ -99,7 +99,6 @@ function renderHome(overrides: Partial<HomeProps> = {}) {
     onMoveSpeciesCard: vi.fn(),
     onReorderSpeciesCards: vi.fn(),
     onSaveWorkspaceName: vi.fn(),
-    onHideSummaryGrid: vi.fn(),
     onIgnoreTaskAlerts: vi.fn(),
     onClearTaskAlertGroup: vi.fn(),
     onNavigateToAddSpecies: vi.fn(),
@@ -169,15 +168,24 @@ describe('HOME-BANNER-CALM-1 home notices', () => {
     fireEvent.click(within(sample).getByRole('button', { name: 'Open Rabbit herd' }));
     expect(handlers.onOpenSpecies).toHaveBeenCalledWith('Rabbit', 'herd');
 
-    const device = within(notices).getByLabelText('Device Capability & Memory Profile');
-    const details = within(device).getByRole('button', { name: 'Details' });
-    expect(details.getAttribute('aria-expanded')).toBe('false');
-    expect(within(device).queryByRole('button', { name: 'See All 5 Tiers' })).toBeNull();
-    expect(within(device).queryByText(/Large herds and many photos/)).toBeNull();
+    expect(within(notices).queryByLabelText('Device Capability & Memory Profile')).toBeNull();
+  });
 
-    fireEvent.click(details);
-    expect(within(device).getByText(/Large herds and many photos/)).toBeTruthy();
-    expect(within(device).getByRole('button', { name: 'See All 5 Tiers' })).toBeTruthy();
+  it('keeps the Home device notice only while setup is unfinished', () => {
+    const { unmount } = renderHome();
+    const notices = screen.getByRole('region', { name: 'Home notices' });
+    expect(within(notices).queryByLabelText('Device Capability & Memory Profile')).toBeNull();
+    unmount();
+
+    renderHome({
+      snapshot: makeEmptySnapshot({
+        settings: makeSettings({ workspaceNameOnboarded: false, workspaceName: '' }),
+        speciesProfiles: [makeSpeciesProfile('Rabbit')],
+      }),
+    });
+    const setupNotices = screen.getByRole('region', { name: 'Home notices' });
+    const device = within(setupNotices).getByLabelText('Device Capability & Memory Profile');
+    expect(within(device).getByRole('button', { name: 'Details' })).toBeTruthy();
   });
 
   it('never auto-expands the tier card on a fresh Home view; Details opens it on tap', () => {

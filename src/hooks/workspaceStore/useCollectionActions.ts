@@ -16,6 +16,8 @@
  * position of the `useReservationSale` call — the store wires this object straight into its frozen
  * 200-key return, and `collectionActions.test.tsx` pins the shape.
  */
+
+import { requireAdapter } from '../../domain/models/helpers';
 import type { CollectionActionsDeps } from './collectionActionDeps';
 import { useCollectionBackupImportActions } from './collectionBackupImportActions';
 import { useCollectionClientRegisterActions } from './collectionClientRegisterActions';
@@ -54,7 +56,7 @@ export function useCollectionActions(deps: CollectionActionsDeps) {
     enqueueStoreMutation,
     snapshotRef,
     fallbackSnapshot: snapshot,
-    getAdapter: () => adapterRef.current!,
+    getAdapter: () => requireAdapter(adapterRef),
     deviceId,
     nextEntityRev,
     allocateNextLogicalCounter,
@@ -75,3 +77,4 @@ export function useCollectionActions(deps: CollectionActionsDeps) {
     ...backupImports,
   };
 }
+

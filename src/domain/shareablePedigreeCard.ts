@@ -17,6 +17,7 @@
  */
 
 import { buildPedigreeSubjectGenetics } from './carrierGenetics';
+import { PEDIGREE_CARD_BREAKPOINT_PX } from './styleTokens';
 import { SLUG_NON_ALNUM_PATTERN, escapeSafeHtml, sanitizeSafeRasterImageDataUrl } from './inputSanitization';
 import {
   Animal,
@@ -24,7 +25,7 @@ import {
   formatPedigreeWeight,
   formatReadableDate,
   formatSexForSpecies,
-  nowIsoUtc,
+  todayDateIso,
   PedigreeGenerationDepth,
   resolveSpeciesProfile,
   resolveSpeciesWeightUnit,
@@ -191,7 +192,8 @@ export function generateShareablePedigreeCardHtml(
     totalDeepRecorded += genSlots.length;
     const items = genSlots
       .map((sl) => {
-        const a = sl.animal!;
+        const a = sl.animal;
+        if (!a) return '';
         const lineTag = sl.slotIndex < (1 << (g - 1)) ? 'Sire Line' : 'Dam Line';
         const idStr = a.tattoo ? ` (${escapeSafeHtml(a.tattoo)})` : '';
         const varStr = a.variety ? ` &mdash; ${escapeSafeHtml(a.variety)}` : '';
@@ -299,7 +301,7 @@ export function generateShareablePedigreeCardHtml(
   .notice { margin-top: 8px; font-size: 10px; color: ${theme.mutedInkHex}; }
   .footer { margin-top: 12px; padding-top: 8px; border-top: 1px solid ${theme.cellBorderHex}; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; font-size: 10.5px; color: ${theme.mutedInkHex}; }
   .footer strong { color: ${theme.primaryHex}; }
-  @media (max-width: 560px) {
+  @media (max-width: ${PEDIGREE_CARD_BREAKPOINT_PX}px) {
     .tree-grid { grid-template-columns: 1fr; }
   }
   @media print {
@@ -318,7 +320,7 @@ export function generateShareablePedigreeCardHtml(
           <div class="card-sub">Shareable ${depth}-Gen Pedigree Card${settings.breederName ? ` &middot; ${escapeSafeHtml(settings.breederName)}` : ''}</div>
         </div>
       </div>
-      <div class="card-sub">Generated ${escapeSafeHtml(formatReadableDate(nowIsoUtc().slice(0, 10)))}</div>
+      <div class="card-sub">Generated ${escapeSafeHtml(formatReadableDate(todayDateIso()))}</div>
     </header>
 
     <p class="depth-note">${escapeSafeHtml(describeDocumentDepth(resolvedDepth))}</p>

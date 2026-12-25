@@ -22,7 +22,7 @@ let pending: PendingPdfPrintWarning | null = null;
 let pendingResolve: ((proceed: boolean) => void) | null = null;
 const listeners = new Set<() => void>();
 
-function notify(): void {
+function notifyPdfPrintWarningSubscribers(): void {
   for (const listener of listeners) listener();
 }
 
@@ -55,7 +55,7 @@ export function requestPdfPrintConfirmation(issues: PdfPrintIssue[]): Promise<bo
     pendingResolve(false);
   }
   pending = { issues };
-  notify();
+  notifyPdfPrintWarningSubscribers();
   return new Promise<boolean>((resolve) => {
     pendingResolve = resolve;
   });
@@ -65,6 +65,6 @@ export function resolvePdfPrintWarning(proceed: boolean): void {
   const resolve = pendingResolve;
   pending = null;
   pendingResolve = null;
-  notify();
+  notifyPdfPrintWarningSubscribers();
   resolve?.(proceed);
 }

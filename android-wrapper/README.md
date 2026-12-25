@@ -13,7 +13,7 @@
 2. **Android Wrapper (`/android-wrapper/`) — THIN WEBVIEW SHELL ONLY:**
    - Written in Kotlin using AndroidX (`AppCompatActivity`, `WebViewAssetLoader`, `WebViewCompat`, `CustomTabsIntent`, `PrintManager`).
    - Serves the compiled React production bundle (`npm run build -- --base=/` -> `dist/` -> `android-wrapper/app/src/main/assets/www/`) offline at `https://appassets.androidplatform.net/`.
-   - Provides narrow native device bridges (`window.pedigreeNative` <-> `src/native/pedigreeBridge.ts`) for Android back navigation, SAF file picker/share, native printing (`PrintBridge.kt`), external link handoff, and backup vault mirroring. Every method, argument and return envelope is listed in [`BRIDGE_CONTRACT.md`](./BRIDGE_CONTRACT.md).
+   - Provides narrow native device bridges (`window.pedigreeNative` <-> `src/native/pedigreeBridge.ts`) for Android back navigation, SAF file picker/share, native printing (`PrintBridge.kt`), external link handoff, backup vault mirroring, reminder scheduling (`ReminderScheduleBridge.kt`), and incoming-file handoff (`IncomingFileBridge.kt`). Every method, argument and return envelope is listed in [`BRIDGE_CONTRACT.md`](./BRIDGE_CONTRACT.md).
    - Contains **zero** app screens, genetics engines, or SQLite data models.
 
 ## Build Relationship

@@ -32,7 +32,7 @@ import { resetDatabaseChangeForTests } from '../databaseChange';
 import { resetDatabaseStoreForTests } from '../databaseStore';
 import {
   releaseActiveOpfsHandles,
-  resetOpfsProbesForTests,
+  resetPedigreeOpfsProbesForTests,
   setOpfsRootResolverForTest,
 } from '../opfsTempStream';
 import { WebSqliteAdapter } from '../webSqliteAdapter';
@@ -124,7 +124,7 @@ function makeDirectory(dirName: string) {
 beforeEach(() => {
   resetDatabaseStoreForTests();
   resetDatabaseChangeForTests();
-  resetOpfsProbesForTests();
+  resetPedigreeOpfsProbesForTests();
   dbFiles.clear();
   holdNextWrite = false;
   onWriteStarted = null;

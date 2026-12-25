@@ -45,7 +45,7 @@ const REPORTS_ECONOMICS_DECISION_ROWS = [
     id: 'decision-reports-mileage-export-error-presentation',
     title: 'Decide how a failed Mileage tax export tells the keeper',
     summary:
-      'On Economics → Mileage & Tax Log at 390, a failed Export Tax CSV raises the global “Background Task Did Not Finish / Error: … — Open Diagnostics” alert instead of an inline action notice like the ledger and processing exports. `MileageTaxPanel.tsx` does not wrap `handleExportCsv` in a local error handler.',
+      'On Economics → Mileage & Tax Log at 390, a failed Export Tax CSV raises the global “Background Task Did Not Finish / Error: … — Open Diagnostics” alert instead of an inline action notice like the ledger and processing exports. `MileageTaxPanel.tsx` does not wrap `downloadMileageTaxCsv` in a local error handler.',
     action:
       'Decide whether the failed export uses the screen’s inline action notice or the diagnostics alert is the documented behavior, and choose the failure copy.',
     doneWhen:
@@ -206,11 +206,10 @@ describe('HumanAttentionRegisterPage', () => {
     }
   });
 
-  it('names the four WALK-DASHBOARD-1 decision rows with their evidence', () => {
+  it('names the three WALK-DASHBOARD-1 decision rows with their evidence', () => {
     const ids = [
       'decision-dashboard-kindlings-active-count',
       'decision-dashboard-task-filter-remember',
-      'decision-dashboard-hide-strip-restore',
       'decision-dashboard-pedigree-calendar-doors',
     ];
     for (const id of ids) {

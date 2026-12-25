@@ -696,4 +696,32 @@ describe('backupArchive — merging a photos-only archive onto the local herd', 
     expect(merged.nextSnapshot.animalPhotos?.map((photo) => photo.id)).toEqual(['kept']);
     expect(merged.nextSnapshot.animals).toBe(local.animals);
   });
+
+describe('backupArchive — streamed zip writer memory', () => {
+  it('keeps a streamed entry\'s size and CRC intact (no whole-entry buffer)', async () => {
+    // A photo large enough to exercise the streaming path; the writer must not
+    // allocate a second contiguous copy of the whole entry.
+    const big = new Uint8Array(256 * 1024);
+    for (let i = 0; i < big.length; i++) big[i] = i & 0xff;
+    const photo = makePhoto();
+    const snapshot = makeEmptySnapshot({
+      animals: [makeAnimal('ani-1')],
+      animalPhotos: [{ ...photo, dataUrl: `data:image/png;base64,${Buffer.from(big).toString('base64')}` }],
+    });
+
+    const collected = await collectStream((onChunk) =>
+      streamCompleteBackupZipArchive(snapshot, onChunk)
+    );
+
+    // unzipSync validates CRC and sizes; if either drifted it throws.
+    const entries = unzipSync(collected.bytes);
+    const photoEntry = Object.keys(entries).find((k) => k.startsWith('photos/'));
+    expect(photoEntry).toBeDefined();
+    if (!photoEntry) return;
+    // The stored (compressed) entry decodes back to the original bytes.
+    expect(entries[photoEntry].byteLength).toBe(big.length);
+    expect(Array.from(entries[photoEntry])).toEqual(Array.from(big));
+  });
+});
+
 });

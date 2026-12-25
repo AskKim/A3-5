@@ -298,8 +298,8 @@ function photoPayloadFingerprint(id: string, payload: string): string {
 }
 
 /** Canonical JSON: keys sorted, bookkeeping fields dropped, so equal data always reads equal. */
-function canonicalize(value: unknown, key: string): unknown {
-  if (Array.isArray(value)) return value.map((item) => canonicalize(item, key));
+function canonicalizeFingerprintValue(value: unknown, key: string): unknown {
+  if (Array.isArray(value)) return value.map((item) => canonicalizeFingerprintValue(item, key));
   if (value && typeof value === 'object') {
     const record = value as Record<string, unknown>;
     const out: Record<string, unknown> = {};
@@ -311,7 +311,7 @@ function canonicalize(value: unknown, key: string): unknown {
       out[childKey] =
         PHOTO_PAYLOAD_KEYS.has(childKey) && typeof child === 'string'
           ? `sha:${photoPayloadFingerprint(id, child)}`
-          : canonicalize(child, childKey);
+          : canonicalizeFingerprintValue(child, childKey);
     }
     return out;
   }
@@ -353,9 +353,9 @@ function canonicalBackupContent(snapshot: WorkspaceSnapshot): string {
     name,
     [...rows]
       .sort((a, b) => String(a.id ?? '').localeCompare(String(b.id ?? '')))
-      .map((row) => canonicalize(row, name)),
+      .map((row) => canonicalizeFingerprintValue(row, name)),
   ]);
-  return JSON.stringify([ordered, canonicalize(snapshot.settings ?? {}, 'settings')]);
+  return JSON.stringify([ordered, canonicalizeFingerprintValue(snapshot.settings ?? {}, 'settings')]);
 }
 
 /** Hashes `canonicalBackupContent`; see that function for what a fingerprint covers. */
@@ -414,16 +414,15 @@ export function evaluateBackupStatus(
   const hasRealData = hasNonTestingWorkspaceData(snapshot);
 
   const exportMs = lastBackup ? new Date(lastBackup.exportedAtIso).getTime() : NaN;
-  const hasValidLastBackup = Boolean(lastBackup && !Number.isNaN(exportMs));
+  const activeBackup = lastBackup && !Number.isNaN(exportMs) ? lastBackup : null;
   const restoreMeta = snapshot.settings.lastRestoreMeta;
   const restoreMs = restoreMeta ? new Date(restoreMeta.restoredAtIso).getTime() : NaN;
-  const hasValidRestore = Boolean(
-    !hasValidLastBackup && restoreMeta && !Number.isNaN(restoreMs)
-  );
+  const activeRestore =
+    !activeBackup && restoreMeta && !Number.isNaN(restoreMs) ? restoreMeta : null;
   const restoredFromFile = Boolean(
-    hasValidRestore && (restoreMeta!.fileName || restoreMeta!.format)
+    activeRestore && (activeRestore.fileName || activeRestore.format)
   );
-  const referenceMs = hasValidLastBackup ? exportMs : hasValidRestore ? restoreMs : NaN;
+  const referenceMs = activeBackup ? exportMs : activeRestore ? restoreMs : NaN;
 
   const ageDays = Number.isFinite(referenceMs)
     ? Math.max(0, (nowMs - referenceMs) / (1000 * 60 * 60 * 24))
@@ -434,47 +433,47 @@ export function evaluateBackupStatus(
   // carries a content fingerprint, that wins: equal data means no banner, whatever the clock says.
   const hasChangesSinceBackup =
     Boolean(
-      hasValidLastBackup &&
-        (lastBackup!.contentFingerprint
-          ? lastBackup!.contentFingerprint !== computeBackupContentFingerprint(snapshot)
-          : recordIsNewerThanExport(latestRecordUpdatedAt, lastBackup!.exportedAtIso, nowMs))
+      activeBackup &&
+        (activeBackup.contentFingerprint
+          ? activeBackup.contentFingerprint !== computeBackupContentFingerprint(snapshot)
+          : recordIsNewerThanExport(latestRecordUpdatedAt, activeBackup.exportedAtIso, nowMs))
     ) ||
     Boolean(
-      hasValidRestore &&
+      activeRestore &&
         restoredFromFile &&
-        recordIsNewerThanExport(latestRecordUpdatedAt, restoreMeta!.restoredAtIso, nowMs)
+        recordIsNewerThanExport(latestRecordUpdatedAt, activeRestore.restoredAtIso, nowMs)
     );
 
-  const restoreLabel = hasValidRestore
-    ? restoreMeta!.fileName
-      ? `Restored from ${restoreMeta!.fileName}`
-      : restoreMeta!.format
-      ? `Restored ${formatLocalDateTimeReadable(restoreMeta!.restoredAtIso)} (.${restoreMeta!.format.toUpperCase()})`
-      : `Restored from local Backup Copy ${formatLocalDateTimeReadable(restoreMeta!.restoredAtIso)}`
+  const restoreLabel = activeRestore
+    ? activeRestore.fileName
+      ? `Restored from ${activeRestore.fileName}`
+      : activeRestore.format
+      ? `Restored ${formatLocalDateTimeReadable(activeRestore.restoredAtIso)} (.${activeRestore.format.toUpperCase()})`
+      : `Restored from local Backup Copy ${formatLocalDateTimeReadable(activeRestore.restoredAtIso)}`
     : '';
 
-  const lastExportLabel = hasValidLastBackup
-    ? `${formatLocalDateTimeReadable(lastBackup!.exportedAtIso)} (.${lastBackup!.format.toUpperCase()})`
-    : hasValidRestore
+  const lastExportLabel = activeBackup
+    ? `${formatLocalDateTimeReadable(activeBackup.exportedAtIso)} (.${activeBackup.format.toUpperCase()})`
+    : activeRestore
     ? restoreLabel
     : 'No copy saved off this device yet';
-  const lastBackupSavedLabel = hasValidLastBackup
-    ? formatLocalDateTimeReadable(lastBackup!.exportedAtIso)
+  const lastBackupSavedLabel = activeBackup
+    ? formatLocalDateTimeReadable(activeBackup.exportedAtIso)
     : '';
-  const lastExportRelative = hasValidLastBackup
-    ? formatRelativeBackupAge(lastBackup!.exportedAtIso, nowMs)
-    : hasValidRestore
-    ? formatRelativeBackupAge(restoreMeta!.restoredAtIso, nowMs)
+  const lastExportRelative = activeBackup
+    ? formatRelativeBackupAge(activeBackup.exportedAtIso, nowMs)
+    : activeRestore
+    ? formatRelativeBackupAge(activeRestore.restoredAtIso, nowMs)
     : '';
 
   let level: BackupHealthLevel = 'up_to_date';
   let headline = 'Workspace data backed up externally';
-  let detail = hasValidLastBackup
+  let detail = activeBackup
     ? `Your latest workspace edits are covered by your backup from ${lastBackupSavedLabel}.`
     : 'No copy saved off this device yet.';
   let detailOnHub = detail;
 
-  if (hasValidRestore) {
+  if (activeRestore) {
     if (!restoredFromFile) {
       level = 'never_backed_up';
       headline = 'Restored from a local Backup Copy';
@@ -497,9 +496,9 @@ export function evaluateBackupStatus(
     } else {
       level = 'up_to_date';
       headline = 'Backup restored';
-      detail = `Your workspace matches the backup restored ${formatLocalDateTimeReadable(restoreMeta!.restoredAtIso)}.`;
+      detail = `Your workspace matches the backup restored ${formatLocalDateTimeReadable(activeRestore.restoredAtIso)}.`;
     }
-  } else if (!hasValidLastBackup) {
+  } else if (!activeBackup) {
     level = 'never_backed_up';
     headline = 'No copy saved off this device yet';
     detail = backupReminderDownloadDetail('elsewhere');

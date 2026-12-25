@@ -127,7 +127,7 @@ export function CalendarSyncConfirmModal({
     <DialogShell
       dialogRef={dialogRef}
       ariaLabel="Confirm Online Calendar Sync"
-      className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center kb-overlay"
+      className="fixed inset-0 z-(--z-modal) bg-black/60 backdrop-blur-xs flex items-center justify-center kb-overlay"
     >
       <div className="relative bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-lg kb-sheet-88 flex flex-col overflow-hidden">
         <ModuleBadge moduleId="ics-calendar" />
@@ -191,6 +191,19 @@ export function CalendarSyncConfirmModal({
                   <span className="font-medium text-[var(--workspace-ink)] min-w-0 truncate">
                     {title}
                   </span>
+                  {datedTasks.length > 1 && isOnline && (
+                    <a
+                      href={
+                        buildExternalCalendarWebUrls(t, config, workspaceName, context)!
+                          .googleWebUrl
+                      }
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="underline"
+                    >
+                      Google Calendar Web
+                    </a>
+                  )}
                   <span className="font-mono tabular-nums text-[var(--workspace-muted)] shrink-0">
                     {formatReadableDate(t.dueDateIso)}
                   </span>
@@ -206,7 +219,7 @@ export function CalendarSyncConfirmModal({
               </div>
               <p className="text-[var(--workspace-muted)]">
                 Download <strong>Offline .ICS</strong> below for any calendar app, or a browser
-                link for one chore.
+                link per chore.
               </p>
               <SignInWithGoogleButton
                 onClick={() => {

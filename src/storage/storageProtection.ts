@@ -23,7 +23,7 @@ import type {
   DiagnosticQuotaOperationKind,
   StorageQuotaEvaluationResult,
 } from '../domain/developmentGuardrails';
-import type { IPlatformBridge, PlatformContainerInfo } from '@engine/bridge';
+import type { IPlatformBridge, PlatformContainerInfo } from '@engine/bridge/index';
 import type { IStorageAdapter } from '@engine/storage/storageAdapter.interface';
 import { isQuotaExceededError } from '@engine/storage/browserProbes';
 import { runTrackedTx } from '@engine/storage/trackedTransaction';
@@ -41,6 +41,18 @@ import {
 import { scopeStorageKey } from './storageNamespace';
 
 export { isQuotaExceededError };
+
+/**
+ * No safety Backup Copy landed before a destructive action, so the action must stop. The message
+ * is keeper copy: what happened, that nothing changed, and the two ways out.
+ */
+export class SafetyBackupFailedError extends Error {
+  constructor() {
+    super(
+      'No safety copy saved; nothing changed. Free space or download a backup.'
+    );
+  }
+}
 
 /** The banner sentence shown when the app has seen a storage refusal and no save has succeeded since. */
 export const STORAGE_FULL_BANNER_MESSAGE =
@@ -252,7 +264,7 @@ function openRollingIdbNamed(dbName: string): Promise<IDBDatabase> {
       reject(new Error('Rolling backup open timeout'));
     }, ROLLING_IDB_TIMEOUT_MS);
 
-    const finishReject = (err: unknown) => {
+    const rejectRollingBackupDb = (err: unknown) => {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
@@ -273,7 +285,7 @@ function openRollingIdbNamed(dbName: string): Promise<IDBDatabase> {
             dbName,
             'Rolling backup schema upgrade failed'
           );
-          finishReject(upgradeErr);
+          rejectRollingBackupDb(upgradeErr);
         }
       };
       req.onblocked = () => {
@@ -304,16 +316,21 @@ function openRollingIdbNamed(dbName: string): Promise<IDBDatabase> {
             'Rolling backup IndexedDB VersionError'
           );
         }
-        finishReject(err);
+        rejectRollingBackupDb(err);
       };
     } catch (err) {
       // Propagates IDB open failure via finishReject.
-      finishReject(err);
+      rejectRollingBackupDb(err);
     }
   });
 }
 
-/** Writes a rolling backup, optionally dehydrating photos, and prunes old ones. */
+/**
+ * Writes a rolling backup, optionally dehydrating photos, and prunes old ones. Resolves `true`
+ * only when the copy actually landed; `false` when there was nothing to protect, no IndexedDB,
+ * or the write failed (logged, never thrown — the primary save must survive a backup failure,
+ * but a caller gating a destructive action on this copy must read the answer).
+ */
 export async function saveRollingSnapshotBackup(
   snapshot: WorkspaceSnapshot,
   options?: {
@@ -321,10 +338,10 @@ export async function saveRollingSnapshotBackup(
     dehydratePhotos?: boolean;
     allowEmpty?: boolean;
   }
-): Promise<void> {
-  if (!getSafeIndexedDb()) return;
+): Promise<boolean> {
+  if (!getSafeIndexedDb()) return false;
   if (!hasWorkspaceDataToProtect(snapshot) && !options?.allowEmpty) {
-    return;
+    return false;
   }
   try {
     const policy = getTierStoragePolicy(detectCurrentDeviceCapability().tier);
@@ -338,7 +355,7 @@ export async function saveRollingSnapshotBackup(
       : snapshot;
 
     if (!hasWorkspaceDataToProtect(targetSnapshot) && !options?.allowEmpty) {
-      return;
+      return false;
     }
 
     const recent = await listRollingSnapshotBackups();
@@ -398,6 +415,7 @@ export async function saveRollingSnapshotBackup(
     } finally {
       closeDb();
     }
+    return true;
   } catch (err) {
     logDiagnosticEvent({
       level: 'warn',
@@ -405,6 +423,7 @@ export async function saveRollingSnapshotBackup(
       message: 'Skipped rolling snapshot backup write',
       error: err,
     });
+    return false;
   }
 }
 
@@ -627,7 +646,7 @@ const LAST_KNOWN_GOOD_STORAGE_KEY = scopeStorageKey('pedigree_last_known_good_ms
 let lastKnownGoodMsState: number | null = Date.now();
 {
   const raw = readStored(LAST_KNOWN_GOOD_STORAGE_KEY);
-  const ms = +raw!;
+  const ms = Number(raw);
   if (raw && ms > 0 && isFinite(ms)) lastKnownGoodMsState = ms;
   else writeStored(LAST_KNOWN_GOOD_STORAGE_KEY, `${lastKnownGoodMsState}`);
 }
@@ -775,6 +794,11 @@ export function getEffectiveOnlineStatus(): boolean {
   return getConnectivitySnapshot().isEffectivelyOnline;
 }
 
+/** NETWORK-GAIN-LOSS-1-T: honour effective connectivity, including Manual Offline Mode. */
+export function isOfflineNow(): boolean {
+  return !getEffectiveOnlineStatus();
+}
+
 /** True while the browser has a connection, even with Manual Offline Mode on (keeper click paths). */
 export function getBrowserOnlineStatus(): boolean {
   return getConnectivitySnapshot().navigatorOnline;
@@ -918,8 +942,8 @@ export function useConnectivityStatus(): ConnectivityStatusSnapshot & {
   const [snap, setSnap] = useState<ConnectivityStatusSnapshot>(getConnectivitySnapshot);
 
   useEffect(() => {
-    const sync = () => setSnap(getConnectivitySnapshot());
-    connectivityListeners.add(sync);
+    const syncConnectivitySnapshot = () => setSnap(getConnectivitySnapshot());
+    connectivityListeners.add(syncConnectivitySnapshot);
 
     if (!browserConnectivityHooksAttached && typeof window !== 'undefined') {
       browserConnectivityHooksAttached = true;
@@ -944,14 +968,14 @@ export function useConnectivityStatus(): ConnectivityStatusSnapshot & {
       };
     }
 
-    window.addEventListener('online', sync);
-    window.addEventListener('offline', sync);
-    sync();
+    window.addEventListener('online', syncConnectivitySnapshot);
+    window.addEventListener('offline', syncConnectivitySnapshot);
+    syncConnectivitySnapshot();
 
     return () => {
-      connectivityListeners.delete(sync);
-      window.removeEventListener('online', sync);
-      window.removeEventListener('offline', sync);
+      connectivityListeners.delete(syncConnectivitySnapshot);
+      window.removeEventListener('online', syncConnectivitySnapshot);
+      window.removeEventListener('offline', syncConnectivitySnapshot);
     };
   }, []);
 
@@ -1097,13 +1121,18 @@ export function usePWAInstall() {
 
   const promptInstall = useCallback(async (): Promise<'accepted' | 'dismissed' | 'unavailable'> => {
     if (!deferredPrompt) return 'unavailable';
-    await deferredPrompt.prompt();
-    const { outcome } = await deferredPrompt.userChoice;
-    if (outcome === 'accepted') {
-      setDeferredPrompt(null);
-      setIsInstalled(true);
+    try {
+      await deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === 'accepted') {
+        setDeferredPrompt(null);
+        setIsInstalled(true);
+      }
+      return outcome;
+    } catch {
+      // The browser can refuse or withdraw the prompt; callers must get a value, not a stray rejection.
+      return 'unavailable';
     }
-    return outcome;
   }, [deferredPrompt]);
 
   return {

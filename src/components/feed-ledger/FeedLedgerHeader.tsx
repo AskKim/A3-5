@@ -39,7 +39,7 @@ type FeedLedgerHeaderProps = Pick<
   | 'activeTab'
   | 'feedAllocations'
   | 'feedBatches'
-  | 'handleExportCsv'
+  | 'downloadFeedLedgerCsv'
   | 'onBackToHub'
   | 'openNewBatchModal'
   | 'setActiveTab'
@@ -60,7 +60,7 @@ export function FeedLedgerHeader({
   activeTab,
   feedAllocations,
   feedBatches,
-  handleExportCsv,
+  downloadFeedLedgerCsv,
   onBackToHub,
   openNewBatchModal,
   setActiveTab,
@@ -96,7 +96,7 @@ export function FeedLedgerHeader({
           <button
             type="button"
             disabled={feedBatches.length === 0}
-            onClick={() => void handleExportCsv()}
+            onClick={() => void downloadFeedLedgerCsv()}
             className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-45"
           >
             <Download className="w-4 h-4 text-[var(--workspace-sage)]" aria-hidden="true" />

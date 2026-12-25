@@ -18,7 +18,7 @@ import {
   trackActiveIdbConnection,
 } from './storageProbes';
 import { runTrackedTx } from '@engine/storage/trackedTransaction';
-import { scopeStorageKey } from './storageNamespace';
+import { clearDeploymentWorkerAndCaches, scopeStorageKey } from './storageNamespace';
 
 export const IDB_DB_NAME = scopeStorageKey('pedigree_local_db');
 export const IDB_STORE_NAME = 'sqlite_files';
@@ -44,7 +44,7 @@ async function openSqliteIdb(): Promise<IDBDatabase> {
       return;
     }
     let settled = false;
-    const finish = (cb: () => void) => {
+    const resolveLegacyDb = (cb: () => void) => {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
@@ -58,7 +58,7 @@ async function openSqliteIdb(): Promise<IDBDatabase> {
       }
     };
     const timer = setTimeout(() => {
-      finish(() => {
+      resolveLegacyDb(() => {
         logDiagnosticEvent({
           level: 'warn',
           category: 'storage',
@@ -83,7 +83,7 @@ async function openSqliteIdb(): Promise<IDBDatabase> {
             dbName,
             'Primary IndexedDB schema upgrade failed'
           ).catch(() => { /* Best-effort recovery dump: the upgrade error goes to the caller. */ });
-          finish(() => reject(upgradeErr));
+          resolveLegacyDb(() => reject(upgradeErr));
         }
       };
       req.onblocked = () => {
@@ -100,7 +100,7 @@ async function openSqliteIdb(): Promise<IDBDatabase> {
           closeLateConnection(req.result);
           return;
         }
-        finish(() => resolve(req.result));
+        resolveLegacyDb(() => resolve(req.result));
       };
       req.onerror = () => {
         const err = req.error || new Error('IndexedDB open failed.');
@@ -110,11 +110,11 @@ async function openSqliteIdb(): Promise<IDBDatabase> {
             'Primary IndexedDB VersionError on open'
           ).catch(() => { /* Best-effort recovery dump: the open error is rejected to the caller. */ });
         }
-        finish(() => reject(err));
+        resolveLegacyDb(() => reject(err));
       };
     } catch (err) {
-      // Propagates IDB open error via finish(reject).
-      finish(() => reject(err));
+      // Propagates IDB open error via resolveLegacyDb(reject).
+      resolveLegacyDb(() => reject(err));
     }
   });
 }
@@ -183,10 +183,11 @@ async function idbWriteEntriesOnce(
   let db: IDBDatabase | null = null;
   let untrackDb: (() => void) | null = null;
   try {
-    db = await openSqliteIdb();
-    untrackDb = trackActiveIdbConnection(db);
+    const openedDb = await openSqliteIdb();
+    db = openedDb;
+    untrackDb = trackActiveIdbConnection(openedDb);
     await runTrackedTx<void>(
-      db!,
+      openedDb,
       IDB_STORE_NAME,
       'readwrite',
       (tx) => {
@@ -256,8 +257,7 @@ export async function idbDelete(key: string): Promise<void> {
       (tx) => {
         tx.objectStore(IDB_STORE_NAME).delete(key);
       },
-      undefined,
-      { settleOnFailure: () => undefined }
+      'IndexedDB delete transaction aborted.'
     );
   } finally {
     closeTrackedDb(db);
@@ -265,45 +265,21 @@ export async function idbDelete(key: string): Promise<void> {
 }
 
 /**
- * Purges stale PWA CacheStorage assets, Service Worker registrations, and fallback snapshot caches
- * without deleting the user's primary IndexedDB herd database or diagnostic logs.
+ * Purges this deployment's stale PWA CacheStorage assets and service worker, plus the fallback
+ * snapshot cache, without deleting the user's primary IndexedDB herd database or diagnostic
+ * logs. Scoped to this deployment's base path (audit #1 finding 5): a sibling deployment on
+ * the same origin keeps its worker, its precache, and its entries in shared-name caches.
  */
 export async function purgeStaleBrowserCaches(): Promise<{
   cachesCleared: number;
   serviceWorkersUnregistered: number;
 }> {
-  let cachesCleared = 0;
-  let serviceWorkersUnregistered = 0;
-
   try {
     await idbDelete(IDB_FALLBACK_SNAPSHOT_KEY);
   } catch {
     // Ignore IDB fallback delete failure
   }
 
-  if (typeof caches !== 'undefined') {
-    try {
-      const cacheNames = await caches.keys();
-      for (const name of cacheNames) {
-        const deleted = await caches.delete(name);
-        if (deleted) cachesCleared++;
-      }
-    } catch {
-      // Ignore CacheStorage error
-    }
-  }
-
-  if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
-    try {
-      const regs = await navigator.serviceWorker.getRegistrations();
-      for (const reg of regs) {
-        const unregistered = await reg.unregister();
-        if (unregistered) serviceWorkersUnregistered++;
-      }
-    } catch {
-      // Ignore ServiceWorker unregister failure
-    }
-  }
-
+  const [cachesCleared, serviceWorkersUnregistered] = await clearDeploymentWorkerAndCaches();
   return { cachesCleared, serviceWorkersUnregistered };
 }

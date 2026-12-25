@@ -12,7 +12,8 @@
  */
 
 import type { Animal, BreedingRecord } from '../models';
-import { kindlingBeforeParentBirthMessage } from '../models/helpers';
+import { collectSampleManagedAnimalIds, kindlingBeforeParentBirthMessage } from '../models/helpers';
+import { MAX_CSV_ROWS, MAX_CSV_TEXT_BYTES } from '../inputSanitization';
 
 interface KindlingImportRow {
   line: number;
@@ -64,24 +65,38 @@ function splitCells(line: string): string[] {
   return cells;
 }
 
+export const KINDLING_CSV_TOO_LARGE = 'Kindling CSV is too large; split it and try again.';
+
+function tooManyRows(): Error {
+  return new Error(`Kindling CSV has more than ${MAX_CSV_ROWS.toLocaleString('en-US')} rows; split it and try again.`);
+}
+
 /** Reads a whole file: a quoted cell may hold a line break, so rows are joined, not split blindly. */
 function readRows(raw: string): string[] {
+  if (new TextEncoder().encode(raw).byteLength > MAX_CSV_TEXT_BYTES) {
+    throw new Error(KINDLING_CSV_TOO_LARGE);
+  }
   const rows: string[] = [];
+  const pushKindlingRow = (value: string) => {
+    if (!value.trim()) return;
+    rows.push(value.replace(/\r$/, ''));
+    if (rows.length > MAX_CSV_ROWS + 1) throw tooManyRows();
+  };
   let row = '';
   let quoted = false;
   for (const ch of raw.replace(/^\uFEFF/, '')) {
     if (ch === '"') quoted = !quoted;
     if (ch === '\n' && !quoted) {
-      if (row.trim()) rows.push(row.replace(/\r$/, ''));
+      pushKindlingRow(row);
       row = '';
     } else row += ch;
   }
-  if (row.trim()) rows.push(row.replace(/\r$/, ''));
+  pushKindlingRow(row);
   return rows;
 }
 
-const norm = (value: string) => value.trim().toLowerCase();
-const count = (value: string | undefined) => Math.max(0, Math.round(Number(value) || 0));
+const kindlingNorm = (value: string) => value.trim().toLowerCase();
+const kindlingCount = (value: string | undefined) => Math.max(0, Math.round(Number(value) || 0));
 
 /**
  * Parses the kindling CSV. `animalIndex` is the whole herd; dam and sire are matched by name
@@ -93,8 +108,8 @@ function parseKindlingCsv(
 ): { rows: KindlingImportRow[]; skipped: KindlingImportSkip[] } {
   const rows = readRows(raw);
   if (rows.length === 0) return { rows: [], skipped: [] };
-  const header = splitCells(rows[0]).map(norm);
-  const at = (...names: string[]) => {
+  const header = splitCells(rows[0]).map(kindlingNorm);
+  const kindlingHeaderIndex = (...names: string[]) => {
     for (const name of names) {
       const i = header.indexOf(name);
       if (i >= 0) return i;
@@ -102,27 +117,27 @@ function parseKindlingCsv(
     return -1;
   };
   const cols = {
-    species: at('species'),
-    sire: at('sire'),
-    dam: at('dam'),
-    bred: at('bred_date', 'bred'),
-    due: at('due_date', 'due'),
-    kindled: at('kindled_date', 'kindled'),
-    status: at('status'),
-    live: at('live_born', 'live'),
-    stillborn: at('stillborn'),
-    fostered: at('fostered'),
-    weaned: at('weaned'),
-    notes: at('notes'),
+    species: kindlingHeaderIndex('species'),
+    sire: kindlingHeaderIndex('sire'),
+    dam: kindlingHeaderIndex('dam'),
+    bred: kindlingHeaderIndex('bred_date', 'bred'),
+    due: kindlingHeaderIndex('due_date', 'due'),
+    kindled: kindlingHeaderIndex('kindled_date', 'kindled'),
+    status: kindlingHeaderIndex('status'),
+    live: kindlingHeaderIndex('live_born', 'live'),
+    stillborn: kindlingHeaderIndex('stillborn'),
+    fostered: kindlingHeaderIndex('fostered'),
+    weaned: kindlingHeaderIndex('weaned'),
+    notes: kindlingHeaderIndex('notes'),
   };
   const findAnimal = (ref: string, sex: 'Male' | 'Female'): Animal | undefined => {
-    const key = norm(ref);
+    const key = kindlingNorm(ref);
     if (!key) return undefined;
     return (
-      animals.find((a) => norm(a.name) === key && (!a.sex || a.sex === sex)) ||
-      animals.find((a) => norm(a.name) === key) ||
-      animals.find((a) => norm(a.tattoo) === key && (!a.sex || a.sex === sex)) ||
-      animals.find((a) => norm(a.tattoo) === key)
+      animals.find((a) => kindlingNorm(a.name) === key && (!a.sex || a.sex === sex)) ||
+      animals.find((a) => kindlingNorm(a.name) === key) ||
+      animals.find((a) => kindlingNorm(a.tattoo) === key && (!a.sex || a.sex === sex)) ||
+      animals.find((a) => kindlingNorm(a.tattoo) === key)
     );
   };
 
@@ -152,7 +167,7 @@ function parseKindlingCsv(
     }
     const rawStatus = value(cols.status);
     const status =
-      STATUSES.find((known) => norm(known) === norm(rawStatus)) ||
+      STATUSES.find((known) => kindlingNorm(known) === kindlingNorm(rawStatus)) ||
       (value(cols.kindled) ? 'Born' : 'Bred');
     parsed.push({
       line,
@@ -165,10 +180,10 @@ function parseKindlingCsv(
       expectedDueDateIso: value(cols.due),
       actualBirthDateIso: value(cols.kindled),
       status,
-      liveCount: count(value(cols.live)),
-      stillbornCount: count(value(cols.stillborn)),
-      fosteredCount: count(value(cols.fostered)),
-      weanedCount: count(value(cols.weaned)),
+      liveCount: kindlingCount(value(cols.live)),
+      stillbornCount: kindlingCount(value(cols.stillborn)),
+      fosteredCount: kindlingCount(value(cols.fostered)),
+      weanedCount: kindlingCount(value(cols.weaned)),
       notes: value(cols.notes),
     });
   }
@@ -193,7 +208,15 @@ export function planKindlingImport(
   animals: Animal[],
   breedings: Pick<BreedingRecord, 'damId' | 'sireId' | 'bredDateIso'>[],
   stamp: { nowIso: string; newId: () => string }
-): { records: BreedingRecord[]; existing: number; skipped: KindlingImportSkip[] } {
+): {
+  records: BreedingRecord[];
+  existing: number;
+  skipped: KindlingImportSkip[];
+  /** Imported records with a sample parent: their offspring will be sample data too. */
+  sampleParentRecords: number;
+  /** Ids of those records, so the keeper can skip just the sample-parent rows before saving. */
+  sampleParentRecordIds: string[];
+} {
   const { rows, skipped } = parseKindlingCsv(raw, animals);
   const known = [...breedings];
   const records: BreedingRecord[] = [];
@@ -237,5 +260,15 @@ export function planKindlingImport(
     known.push(record);
     records.push(record);
   }
-  return { records, existing, skipped };
+  const sampleManagedIds = collectSampleManagedAnimalIds(animals);
+  const sampleParentRecordIds = records
+    .filter((r) => sampleManagedIds.has(r.sireId) || sampleManagedIds.has(r.damId))
+    .map((r) => r.id);
+  return {
+    records,
+    existing,
+    skipped,
+    sampleParentRecords: sampleParentRecordIds.length,
+    sampleParentRecordIds,
+  };
 }

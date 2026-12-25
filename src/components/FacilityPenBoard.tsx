@@ -161,7 +161,7 @@ export function FacilityPenBoard({
     return out;
   }, [boardModel.sections]);
 
-  const handleSaveEditedCage = async (cage: CageLocation) => {
+  const savePenEditedCage = async (cage: CageLocation) => {
     if (!editDraft || !editDraft.label.trim()) return;
     await actionLock.runKeyLocked(`edit:${cage.id}`, async () => {
       const feedStockRemaining = parseOptionalPosNum(editDraft.feedStockRemaining);
@@ -226,7 +226,7 @@ export function FacilityPenBoard({
     });
   };
 
-  const handleConfirmOverCapacityAssign = async () => {
+  const confirmPenCageAssign = async () => {
     if (!pendingCageAssignConfirm || !onAssignAnimalToCage) return;
     const { cageId, cageLabel: targetLabel, animalId } = pendingCageAssignConfirm;
     await actionLock.runKeyLocked(`assign:${cageId}`, async () => {
@@ -315,8 +315,8 @@ export function FacilityPenBoard({
       handleLogMaintenanceDone={handleLogMaintenanceDone}
       handleAdjustFeedStock={handleAdjustFeedStock}
       handleQuickAssign={handleQuickAssign}
-      handleConfirmOverCapacityAssign={handleConfirmOverCapacityAssign}
-      handleSaveEditedCage={handleSaveEditedCage}
+      confirmPenCageAssign={confirmPenCageAssign}
+      savePenEditedCage={savePenEditedCage}
     />
   );
 
@@ -666,7 +666,7 @@ function FullScreenFacilityBoardShell({
       dialogRef={dialogRef}
       ariaLabel={title}
       onBackdropDismiss={onClose}
-      className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center"
+      className="fixed inset-0 kb-overlay z-(--z-modal) bg-black/60 backdrop-blur-xs flex items-center justify-center"
     >
       <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-6xl kb-h-92 max-h-full flex flex-col overflow-hidden shadow-2xl">
         <div className="px-4 sm:px-6 py-3.5 border-b border-[var(--workspace-border)] flex items-start justify-between gap-3">

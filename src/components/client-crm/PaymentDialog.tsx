@@ -14,6 +14,7 @@
 
 import type { CrmBindings } from './crmTypes';
 import { DialogShell } from '../DialogShell';
+import { DialogFooter } from '../DialogFooter';
 import { X } from 'lucide-react';
 
 export function PaymentDialog({ bindings }: { bindings: Pick<
@@ -42,7 +43,7 @@ export function PaymentDialog({ bindings }: { bindings: Pick<
             onBackdropDismiss={() => {
               if (!paymentSubmitLock.isSubmitting) {setPaymentModalRes(null);};
             }}
-            className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center"
+            className="fixed inset-0 kb-overlay z-(--z-modal) bg-black/60 backdrop-blur-xs flex items-center justify-center"
           >
             <form
               onSubmit={(e) => void handleRecordPaymentSubmit(e)}
@@ -103,22 +104,12 @@ export function PaymentDialog({ bindings }: { bindings: Pick<
                 </label>
               </div>
 
-              <div className="flex justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setPaymentModalRes(null)}
-                  className="min-h-[38px] px-4 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-medium"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={paymentSubmitLock.isSubmitting}
-                  className="min-h-[38px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold disabled:opacity-60"
-                >
-                  {paymentSubmitLock.isSubmitting ? 'Saving...' : 'Apply Payment'}
-                </button>
-              </div>
+              <DialogFooter
+                onCancel={() => setPaymentModalRes(null)}
+                isSubmitting={paymentSubmitLock.isSubmitting}
+                busyLabel="Saving..."
+                submitLabel="Apply Payment"
+              />
             </form>
           </DialogShell>
         )}

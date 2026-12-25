@@ -40,20 +40,20 @@ function showDeleteLossMessage(show: ShowEvent): string | null {
   const pointEntries = results.filter((r) => (r.pointsEarned ?? 0) > 0).length;
   const showNotes = (show.notes || '').trim().length > 0 ? 1 : 0;
   const parts: string[] = [];
-  const push = (count: number, singular: string, plural: string) => {
+  const pushCountPart = (count: number, singular: string, plural: string) => {
     if (count > 0) parts.push(`${count} ${count === 1 ? singular : plural}`);
   };
-  push(placements, 'placement', 'placements');
-  push(awards, 'award', 'awards');
-  push(judges, 'judge', 'judges');
-  push(judgeNotes, 'judge note', 'judge notes');
-  push(legs, 'leg', 'legs');
-  push(certificateNumbers, 'certificate number', 'certificate numbers');
-  push(certificates, 'certificate', 'certificates');
-  push(pointEntries, 'points entry', 'points entries');
-  push(showNotes, 'show note', 'show notes');
+  pushCountPart(placements, 'placement', 'placements');
+  pushCountPart(awards, 'award', 'awards');
+  pushCountPart(judges, 'judge', 'judges');
+  pushCountPart(judgeNotes, 'judge note', 'judge notes');
+  pushCountPart(legs, 'leg', 'legs');
+  pushCountPart(certificateNumbers, 'certificate number', 'certificate numbers');
+  pushCountPart(certificates, 'certificate', 'certificates');
+  pushCountPart(pointEntries, 'points entry', 'points entries');
+  pushCountPart(showNotes, 'show note', 'show notes');
   if (parts.length === 0 && results.length > 0) {
-    push(results.length, 'show result', 'show results');
+    pushCountPart(results.length, 'show result', 'show results');
   }
   if (parts.length === 0) return null;
   const list =
@@ -238,12 +238,12 @@ export function SpeciesShowsList({
                                         ))}
                                         {(res?.legsEarned ?? 0) > 0 && (
                                           <span className="px-1.5 py-0.5 rounded bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-terracotta)] font-mono font-semibold text-base">
-                                            +{formatLegCount(res!.legsEarned)}
+                                            +{formatLegCount(res?.legsEarned ?? 0)}
                                           </span>
                                         )}
                                         {(res?.pointsEarned ?? 0) > 0 && (
                                           <span className="font-mono text-base text-[var(--workspace-muted)]">
-                                            {res!.pointsEarned} pts
+                                            {res?.pointsEarned ?? 0} pts
                                           </span>
                                         )}
                                       </div>
@@ -263,7 +263,7 @@ export function SpeciesShowsList({
                                     )}
                                     {(res?.eLegAttachments?.length ?? 0) > 0 && (
                                       <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                                        {res!.eLegAttachments.map((att) => (
+                                        {res?.eLegAttachments?.map((att) => (
                                           <button
                                             key={att.id}
                                             type="button"

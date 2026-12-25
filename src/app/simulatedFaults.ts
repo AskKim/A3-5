@@ -79,7 +79,7 @@ let snapshot: readonly SimulatedFaultId[] = [];
 const listeners = new Set<() => void>();
 let markerElement: HTMLElement | null = null;
 
-function publish(): void {
+function publishSimulatedFaults(): void {
   snapshot = [...active];
   for (const listener of listeners) listener();
 }
@@ -161,7 +161,7 @@ function syncMarker(): void {
       'left:50%',
       'bottom:12px',
       'transform:translateX(-50%)',
-      'z-index:9999',
+      'z-index:var(--z-fault)',
       'max-width:calc(100vw - 24px)',
       'display:flex',
       'flex-wrap:wrap',
@@ -200,7 +200,7 @@ function syncMarker(): void {
 }
 
 function refresh(): void {
-  publish();
+  publishSimulatedFaults();
   syncMarker();
 }
 

@@ -593,6 +593,32 @@ describe('PedigreeScreen parent assignment dialog', () => {
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Assign Parent' })).toBeNull());
   });
 
+  it('labels a sample candidate and warns assigning it makes the animal sample data', async () => {
+    const sampleCandidate = animalFrom(templates[5], {
+      id: 'seed-sample-buck',
+      name: 'Sample Buck',
+      sex: 'Male',
+    });
+    const withSample = [...herd, sampleCandidate];
+    renderPedigree({
+      activeData: activeDataFrom(
+        makeEmptySnapshot({ speciesProfiles: [speciesProfile], animals: withSample }),
+        speciesProfile.name
+      ),
+      allAnimals: withSample,
+    });
+    const sireSlot = screen
+      .getAllByRole('button', { name: /^Link missing / })
+      .find((button) => (button.getAttribute('aria-label') ?? '').includes('for slot 2-3'));
+    if (!sireSlot) throw new Error('expected the missing sire slot behind the dam');
+    fireEvent.click(sireSlot);
+    const dialog = await screen.findByRole('dialog', { name: 'Assign Parent' });
+    expect(within(dialog).getByText(/Sample Buck \[Sample\]/)).toBeTruthy();
+    expect(within(dialog).getByTestId('sample-parent-warning').textContent).toMatch(
+      /sample data too/i
+    );
+  });
+
   it('closes the dialog on cancel and hands off to the new-parent editor', async () => {
     const handlers = renderPedigree();
 

@@ -25,7 +25,7 @@ export const LAST_ROUTE_STORAGE_KEY = scopeStorageKey('pedigree:lastRoute');
 
 type RouteStorage = Pick<Storage, 'getItem' | 'setItem'>;
 
-function resolveStorage(): RouteStorage | null {
+function resolveRouteStorage(): RouteStorage | null {
   try {
     if (typeof window === 'undefined' || !window.localStorage) return null;
     return window.localStorage;
@@ -99,7 +99,7 @@ function restorableRouteName(value: string | null | undefined): WorkspaceRoute |
 }
 
 /** Reads the remembered route, ignoring anything this build does not ship. */
-export function readRememberedRoute(storage: RouteStorage | null = resolveStorage()): WorkspaceRoute | null {
+export function readRememberedRoute(storage: RouteStorage | null = resolveRouteStorage()): WorkspaceRoute | null {
   if (!storage) return null;
   try {
     return restorableRouteName(storage.getItem(LAST_ROUTE_STORAGE_KEY));
@@ -113,7 +113,7 @@ export function readRememberedRoute(storage: RouteStorage | null = resolveStorag
 /** Records the current route; a storage failure must never surface to the user. */
 export function rememberRoute(
   route: WorkspaceRoute,
-  storage: RouteStorage | null = resolveStorage()
+  storage: RouteStorage | null = resolveRouteStorage()
 ): void {
   if (!storage) return;
   const restorable = restorableRouteName(route);

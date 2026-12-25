@@ -640,3 +640,36 @@ describe('BreedingScreen residual litter outcome paths', () => {
     expect(noteClasses).toContain('overflow-y-auto');
   });
 });
+
+describe('sample parent warnings on breeding doors', () => {
+  const seedSire = makeAnimal('seed-sire', { name: 'Sample Buck', sex: 'Male' });
+
+  it('warns in the pairing logger when a sample parent is picked', () => {
+    renderScreen({ activeData: makeActiveData({ animals: [seedSire, dam], breedings: [] }) });
+    expect(screen.queryByTestId('sample-parent-warning')).toBeNull();
+    pickParent(`Sire (${profile.maleLabel})`, seedSire);
+    expect(screen.getByTestId('sample-parent-warning').textContent).toMatch(
+      /offspring will be sample data too/i
+    );
+  });
+
+  it('warns in litter registration when the litter has a sample parent', () => {
+    const record = makeBreeding({
+      id: 'br-sample',
+      sireId: seedSire.id,
+      sireName: seedSire.name,
+      status: 'Born',
+      actualBirthDateIso: '2026-04-01',
+      liveCount: 2,
+    });
+    renderScreen({
+      activeData: makeActiveData({ animals: [seedSire, dam], breedings: [record] }),
+    });
+    const dialog = openOutcome();
+    const addKits = within(dialog).getByLabelText(/Add these kits to the herd|Keep these kits/);
+    if (!(addKits as HTMLInputElement).checked) fireEvent.click(addKits);
+    expect(within(dialog).getByTestId('sample-parent-warning').textContent).toMatch(
+      /kits will be sample data too/i
+    );
+  });
+});

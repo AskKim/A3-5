@@ -9,7 +9,7 @@
 
 import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
-import type { IPlatformBridge, NativeStorageBridgeOperation, PlatformCapabilities } from '@engine/bridge';
+import type { IPlatformBridge, NativeStorageBridgeOperation, PlatformCapabilities } from '@engine/bridge/index';
 
 vi.mock('sql.js/dist/sql-wasm.wasm?url', () => ({
   default: path.resolve(process.cwd(), 'node_modules/sql.js/dist/sql-wasm.wasm'),

@@ -52,9 +52,9 @@ interface SpeciesCagesListProps {
     } | null
   ) => void;
   cageAssignLock: KeyedLock;
-  handleSaveEditedCage: (cage: CageLocation) => Promise<void>;
+  saveDashboardEditedCage: (cage: CageLocation) => Promise<void>;
   handleQuickAssignSelect: (cage: CageLocation, animalId: string) => Promise<void>;
-  handleConfirmOverCapacityAssign: () => Promise<void>;
+  confirmDashboardCageAssign: () => Promise<void>;
   handleUnassignFromCage: (cageId: string, animalId: string) => Promise<void>;
   onOpenAnimal: (animalId: string) => void;
   store: { deleteCage: (cageId: string) => void };
@@ -75,9 +75,9 @@ export function SpeciesCagesList({
   pendingCageAssignConfirm,
   setPendingCageAssignConfirm,
   cageAssignLock,
-  handleSaveEditedCage,
+  saveDashboardEditedCage,
   handleQuickAssignSelect,
-  handleConfirmOverCapacityAssign,
+  confirmDashboardCageAssign,
   handleUnassignFromCage,
   onOpenAnimal,
   store,
@@ -230,7 +230,7 @@ export function SpeciesCagesList({
                                   <button
                                     type="button"
                                     disabled={isEditBusy || !editingCageLabel.trim()}
-                                    onClick={() => void handleSaveEditedCage(c)}
+                                    onClick={() => void saveDashboardEditedCage(c)}
                                     className="min-h-[32px] px-3 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1 disabled:opacity-55"
                                   >
                                     <Check className="w-3.5 h-3.5" aria-hidden="true" />
@@ -322,7 +322,7 @@ export function SpeciesCagesList({
                                   <button
                                     type="button"
                                     disabled={isAssignBusy}
-                                    onClick={() => void handleConfirmOverCapacityAssign()}
+                                    onClick={() => void confirmDashboardCageAssign()}
                                     className="min-h-[32px] px-3 py-1 rounded-lg bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] text-xs font-semibold hover:opacity-95 disabled:opacity-55"
                                   >
                                     {isAssignBusy ? 'Assigning...' : 'Assign Anyway'}

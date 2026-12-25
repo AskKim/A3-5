@@ -35,7 +35,7 @@ import {
   formatReadableDate,
   getSpeciesParentLabels,
   normalizeCurrencyCode,
-  nowIsoUtc,
+  todayDateIso,
   SpeciesProfile,
 } from '../models';
 import {
@@ -164,7 +164,7 @@ export function buildBreedingCertificatePdfBytes(
   const cardW = (width - cardGap) / 2;
   const cardH = 150;
   const cardTop = 108;
-  const renderCard = (
+  const renderCertificateCard = (
     x: number,
     roleTitle: string,
     animal: Animal | undefined,
@@ -221,8 +221,8 @@ export function buildBreedingCertificatePdfBytes(
       drawText(x + 12, metaTop + idx * 13, wrapped, 'F1', 8, inkRgb);
     });
   };
-  renderCard(left, parentLabels.sire, sire, breeding.sireName, studOwner, sireRgb);
-  renderCard(left + cardW + cardGap, parentLabels.dam, dam, breeding.damName, damOwner, damRgb);
+  renderCertificateCard(left, parentLabels.sire, sire, breeding.sireName, studOwner, sireRgb);
+  renderCertificateCard(left + cardW + cardGap, parentLabels.dam, dam, breeding.damName, damOwner, damRgb);
 
   // --- Nine facts, three across, in the preview's order ---
   const factsTop = cardTop + cardH + 14;
@@ -313,7 +313,7 @@ export function buildBreedingCertificatePdfBytes(
 
   drawLine(left, 726, right, 726, cellBorderRgb, 0.6);
   drawText(left, 738, contactLine || workspaceName, 'F1', 8, mutedInkRgb);
-  const issued = `Issued ${formatReadableDate(nowIsoUtc().slice(0, 10))}`;
+  const issued = `Issued ${formatReadableDate(todayDateIso())}`;
   drawText(right - estimateTextWidthPt(toWinAnsi(issued), 8, false), 738, issued, 'F1', 8, mutedInkRgb);
 
   const stream = encodeAsciiBytes(draw.ops.join('\n'));

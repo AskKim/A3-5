@@ -907,7 +907,6 @@ describe('routes/home — the props the shell hands the home screen', () => {
     call(props, 'onMoveSpeciesCard', 'Rabbit', -1);
     call(props, 'onReorderSpeciesCards', ['Rabbit', 'Guinea Pig']);
     call(props, 'onSaveWorkspaceName', 'Hill Farm');
-    call(props, 'onHideSummaryGrid');
     call(props, 'onIgnoreTaskAlerts', ['t1']);
     call(props, 'onClearTaskAlertGroup', 'Rabbit', ['t1']);
     call(props, 'onDismissMemoAlert', 'Rabbit', 'sig-1');
@@ -929,7 +928,6 @@ describe('routes/home — the props the shell hands the home screen', () => {
       { workspaceName: 'Hill Farm', workspaceNameOnboarded: true },
       { silent: false }
     );
-    expect(store.updateSettings).toHaveBeenCalledWith({ showHomeSummaryGrid: false }, { silent: true });
     expect(store.ignoreTaskAlertsPermanently).toHaveBeenCalledWith(['t1']);
     expect(store.clearTaskAlertGroup).toHaveBeenCalledWith('Rabbit', ['t1']);
     expect(store.dismissSpeciesMemoAlert).toHaveBeenCalledWith('Rabbit', 'sig-1');
@@ -1733,7 +1731,7 @@ describe('useFeedLedgerBindings — batch, allocation and recall writes', () => 
     const { result } = mountFeed();
 
     await act(async () => {
-      await result.current.handleExportCsv();
+      await result.current.downloadFeedLedgerCsv();
     });
 
     const [fileName, , mimeType] = ports.downloadTextFile.mock.calls.at(-1) as unknown as [
@@ -1961,7 +1959,7 @@ describe('useExternalImporterBindings — staging, diagnostics and commit', () =
     });
 
     await act(async () => {
-      await result.current.handleCommit();
+      await result.current.commitImportPreview();
     });
 
     expect(onCommitImport).toHaveBeenCalledWith(importPreview, [], {});

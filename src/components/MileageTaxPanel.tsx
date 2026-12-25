@@ -247,7 +247,7 @@ export function MileageTaxPanel({
     setForm((prev) => ({ ...prev, miles: (end - start).toFixed(1) }));
   };
 
-  const handleSubmit = async (e: FormEvent) => {
+  const submitMileageEntry = async (e: FormEvent) => {
     e.preventDefault();
     const miles = Number.parseFloat(form.miles);
     if (!Number.isFinite(miles) || miles <= 0) {
@@ -323,7 +323,7 @@ export function MileageTaxPanel({
     }
   };
 
-  const handleExportCsv = async () => {
+  const downloadMileageTaxCsv = async () => {
     const csv = exportMileageTaxCsv({
       logs: filteredLogs,
       shows,
@@ -380,7 +380,7 @@ export function MileageTaxPanel({
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            onClick={() => void handleExportCsv()}
+            onClick={() => void downloadMileageTaxCsv()}
             className="min-h-[38px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
           >
             <Download className="w-3.5 h-3.5" aria-hidden="true" />
@@ -671,10 +671,10 @@ export function MileageTaxPanel({
           dialogRef={dialogRef}
           ariaLabelledBy={`${baseId}-modal-title`}
           onBackdropDismiss={closeModal}
-          className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center"
+          className="fixed inset-0 kb-overlay z-(--z-modal) bg-black/60 backdrop-blur-xs flex items-center justify-center"
         >
           <form
-            onSubmit={(e) => void handleSubmit(e)}
+            onSubmit={(e) => void submitMileageEntry(e)}
             className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-2xl kb-sheet-90vh overflow-y-auto p-5 space-y-4 shadow-2xl scrollbar-themed"
           >
             <div className="flex items-start justify-between gap-3">

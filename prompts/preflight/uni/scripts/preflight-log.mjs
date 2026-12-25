@@ -204,6 +204,7 @@ if (status === 'completed' && !severity) {
 const statePath = 'docs/preflight-state.json';
 const lockPath = 'docs/.preflight-state.lock';
 const anchorFile = 'CHANGELOG.md';
+const wrapperPropertiesPath = 'android-wrapper/wrapper.properties';
 
 function currentBranch() {
   try {
@@ -215,7 +216,9 @@ function currentBranch() {
 
 function currentVersion() {
   try {
-    return JSON.parse(readFileSync('package.json', 'utf8')).version ?? null;
+    const properties = readFileSync(wrapperPropertiesPath, 'utf8');
+    const match = properties.match(/^pedigree\.wrapper\.versionName=(.+)$/m);
+    return match ? match[1].trim() || null : null;
   } catch {
     return null;
   }
@@ -232,7 +235,14 @@ function sweepGap() {
     const manifest = JSON.parse(
       readFileSync('prompts/preflight/uni/manifest/preflight.manifest.json', 'utf8')
     );
-    return sweepStatus(current, manifest.steps, retiredStepIds(launcherPath)).missing;
+    // The guard answers for the run happening now: the working tree's branch and the version
+    // anchored in wrapper.properties, not the branch and version last stamped in the ledger.
+    const liveState = {
+      ...current,
+      active_branch: currentBranch() ?? current.active_branch,
+      target_version: currentVersion() ?? current.target_version,
+    };
+    return sweepStatus(liveState, manifest.steps, retiredStepIds(launcherPath)).missing;
   } catch (err) {
     return [`<state unreadable: ${err instanceof Error ? err.message : String(err)}>`];
   }

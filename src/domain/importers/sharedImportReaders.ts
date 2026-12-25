@@ -4,7 +4,9 @@
  *
  * PART 1 — FOR HUMANS: One small reader for weight, name and birth-date values shared by the
  * spreadsheet, own herd CSV, JSON and HerdBoss import doors, with the plain sentences every door
- * prints. A value that is not a plain weight becomes 0 and is counted; a row with no name still
+ * prints. A value that is not a plain weight becomes 0 and is counted; a weight that looks like
+ * the old pounds.ounces dot form (`10.15`) is read as decimal pounds and counted, so the preview
+ * can ask the keeper to correct or confirm it instead of silently guessing ounces; a row with no name still
  * uses the ear tag and is counted; blank and month-first dates are counted the same way; a dropped
  * duplicate row is named once.
  * PART 2 — FOR AI / DEVELOPERS:
@@ -18,16 +20,26 @@ import {
   normalizeFlexibleDateIso,
   parseFlexibleWeightToGrams,
 } from '@engine/codecs/archiveAndCsvUtils';
+import { ambiguousDotWeight } from '../models/primitives';
 
 interface ImportReadCounts {
   badWeights: number;
   namelessAnimals: number;
   blankedDates: number;
   guessedDates: number;
+  dotWeights: number;
+  dotExample: string;
 }
 
 export function createImportReadCounts(): ImportReadCounts {
-  return { badWeights: 0, namelessAnimals: 0, blankedDates: 0, guessedDates: 0 };
+  return {
+    badWeights: 0,
+    namelessAnimals: 0,
+    blankedDates: 0,
+    guessedDates: 0,
+    dotWeights: 0,
+    dotExample: '',
+  };
 }
 
 /** Date-shaped text (`2000-01-01`, `03/04/2023`) is never a weight. */
@@ -53,6 +65,14 @@ export function readImportWeight(
 ): number {
   const text = rawValue == null ? '' : String(rawValue).trim();
   if (!text) return 0;
+  const ambiguous = ambiguousDotWeight(text, rawUnit);
+  if (ambiguous) {
+    counts.dotWeights += 1;
+    counts.dotExample ||= `${text} (${ambiguous[0]}?)`;
+    // The dash form has no decimal reading, so it stays unweighed until the keeper fixes it.
+    if (ambiguous[1]) return 0;
+  }
+
   if (!isReadableWeightText(text.toLowerCase())) {
     counts.badWeights += 1;
     return 0;
@@ -90,10 +110,9 @@ export function readImportBirthDate(
 }
 
 export function importDateWarning(file: string, blanked: number, guessed: number): string {
-  const w = (n: number) => (n === 1 ? 'was' : 'were');
   const d = (n: number) => `${n} birth date${n === 1 ? '' : 's'}`;
-  const blank = `${d(blanked)} could not be read and ${w(blanked)} left blank`;
-  const order = `${blanked > 0 ? `${guessed} more` : d(guessed)} could be day or month first and ${w(guessed)} read month first`;
+  const blank = `${d(blanked)} could not be read and ${blanked === 1 ? 'was' : 'were'} left blank`;
+  const order = `${blanked > 0 ? `${guessed} more` : d(guessed)} could be day or month first and ${guessed === 1 ? 'was' : 'were'} read month first`;
   return `In "${file}", ${blanked > 0 && guessed > 0 ? `${blank}, and ${order}` : blanked > 0 ? blank : order}. Check the birth dates in Edit.`;
 }
 
@@ -103,12 +122,12 @@ export function importDuplicateRowWarning(tag: string): string {
 
 /** Adds the shared weight and name warnings once each when their counts are above zero. */
 export function appendImportReadWarnings(warnings: string[], counts: ImportReadCounts): void {
-  if (counts.badWeights > 0) {
-    warnings.push(`${counts.badWeights} weight value(s) were not numbers and were set to 0.`);
+  const { badWeights, dotWeights, dotExample, namelessAnimals } = counts;
+  if (badWeights) warnings.push(`${badWeights} weight value(s) were not numbers and were set to 0.`);
+  if (dotWeights) {
+    warnings.push(`${dotWeights} weights look like pounds.ounces (${dotExample}); read as decimal lb. Use #.`);
   }
-  if (counts.namelessAnimals > 0) {
-    warnings.push(
-      `The file had no name for ${counts.namelessAnimals} animal(s), so the ear tag was used.`
-    );
+  if (namelessAnimals) {
+    warnings.push(`The file had no name for ${namelessAnimals} animal(s), so the ear tag was used.`);
   }
 }

@@ -39,6 +39,8 @@ interface SearchableParentPickerProps {
   missingIdLabel?: string;
   /** Show the empty parentheses on a candidate with no tattoo (breeding logger format). */
   showBlankTattooParens?: boolean;
+  /** Sentence that follows the no-match line when the search finds nothing. */
+  emptySearchHint?: string;
   placeholder?: string;
   isConstrained?: boolean;
   onChange: (animalId: string) => void;
@@ -73,6 +75,8 @@ interface ParentPickerProps {
   missingIdLabel: string;
   /** Keep the empty parentheses on a candidate with no tattoo (breeding logger format). */
   showBlankTattooParens?: boolean;
+  /** Sentence that follows the no-match line when the search finds nothing. */
+  emptySearchHint?: string;
   onChange: (animalId: string) => void;
 }
 
@@ -93,6 +97,7 @@ export function ParentPicker({
   currentParent,
   missingIdLabel,
   showBlankTattooParens = false,
+  emptySearchHint,
   onChange,
 }: ParentPickerProps) {
   return (
@@ -107,6 +112,7 @@ export function ParentPicker({
       currentParent={currentParent}
       missingIdLabel={missingIdLabel}
       showBlankTattooParens={showBlankTattooParens}
+      emptySearchHint={emptySearchHint}
       placeholder={placeholder}
       onChange={onChange}
     />
@@ -126,6 +132,7 @@ export function SearchableParentPicker({
   currentParent,
   missingIdLabel,
   showBlankTattooParens = false,
+  emptySearchHint,
   placeholder,
   isConstrained = false,
   onChange,
@@ -402,7 +409,7 @@ export function SearchableParentPicker({
           role="listbox"
           tabIndex={-1}
           aria-label={`${label} search results`}
-          className="absolute left-0 right-0 z-30 mt-1 max-h-52 overflow-y-auto rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] shadow-lg scrollbar-themed"
+          className="absolute left-0 right-0 z-(--z-chrome) mt-1 max-h-52 overflow-y-auto rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] shadow-lg scrollbar-themed"
         >
           {virtualWindow.windowRange.paddingTop > 0 && (
             <div style={{ height: virtualWindow.windowRange.paddingTop }} aria-hidden="true" />
@@ -511,6 +518,7 @@ export function SearchableParentPicker({
           {filteredCandidates.length === 0 && (
             <div className="px-3 py-3 text-xs text-[var(--workspace-muted)]">
               No matching {label.toLowerCase()} found for &ldquo;{query.trim()}&rdquo;.
+              {emptySearchHint ? ` ${emptySearchHint}` : ''}
             </div>
           )}
         </div>

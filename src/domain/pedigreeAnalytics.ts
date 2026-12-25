@@ -479,7 +479,7 @@ export function analyzeSpeciesFounderLoss(
         activeContributionSumByFounder.set(f.animal.id, 0);
         activeContributionMaxByFounder.set(f.animal.id, 0);
       }
-      historicalDescendantSetByFounder.get(f.animal.id)!.add(animal.id);
+      historicalDescendantSetByFounder.get(f.animal.id)?.add(animal.id);
     }
   }
 
@@ -491,7 +491,7 @@ export function analyzeSpeciesFounderLoss(
   for (const active of activeAnimals) {
     if (founderIds.has(active.id)) {
       // An active founder carries 100% of its own founding genome in the active pool
-      activeDescendantSetByFounder.get(active.id)!.add(active.id);
+      activeDescendantSetByFounder.get(active.id)?.add(active.id);
       activeContributionSumByFounder.set(
         active.id,
         (activeContributionSumByFounder.get(active.id) ?? 0) + 100
@@ -669,21 +669,25 @@ function resolveAnimalAdgGramsPerDay(
   if (logs.length >= 2) {
     const first = logs[0];
     const last = logs[logs.length - 1];
-    const t0 = parseIsoUtcMs(first.dateIso)!;
-    const t1 = parseIsoUtcMs(last.dateIso)!;
-    const days = Math.round((t1 - t0) / 86_400_000);
-    if (days >= 7) {
-      return (last.weightGrams - first.weightGrams) / days;
+    const t0 = parseIsoUtcMs(first.dateIso);
+    const t1 = parseIsoUtcMs(last.dateIso);
+    if (t0 !== null && t1 !== null) {
+      const days = Math.round((t1 - t0) / 86_400_000);
+      if (days >= 7) {
+        return (last.weightGrams - first.weightGrams) / days;
+      }
     }
   }
 
   const birthMs = parseIsoUtcMs(animal.birthDateIso);
   if (birthMs !== null && logs.length >= 1) {
     const last = logs[logs.length - 1];
-    const t1 = parseIsoUtcMs(last.dateIso)!;
-    const ageDays = Math.round((t1 - birthMs) / 86_400_000);
-    if (ageDays >= 14) {
-      return last.weightGrams / ageDays;
+    const t1 = parseIsoUtcMs(last.dateIso);
+    if (t1 !== null) {
+      const ageDays = Math.round((t1 - birthMs) / 86_400_000);
+      if (ageDays >= 14) {
+        return last.weightGrams / ageDays;
+      }
     }
   }
 
@@ -828,7 +832,7 @@ export function analyzeSpeciesHeritabilityTrends(params: {
 
   const weightCache = new Map<string, number | null>();
   const getWeight = (a: Animal): number | null => {
-    if (weightCache.has(a.id)) return weightCache.get(a.id)!;
+    if (weightCache.has(a.id)) return weightCache.get(a.id) ?? null;
     const val = resolveAnimalLatestWeightGrams(a, careLogsByAnimalId);
     weightCache.set(a.id, val);
     return val;
@@ -836,7 +840,7 @@ export function analyzeSpeciesHeritabilityTrends(params: {
 
   const adgCache = new Map<string, number | null>();
   const getAdg = (a: Animal): number | null => {
-    if (adgCache.has(a.id)) return adgCache.get(a.id)!;
+    if (adgCache.has(a.id)) return adgCache.get(a.id) ?? null;
     const val = resolveAnimalAdgGramsPerDay(a, careLogsByAnimalId);
     adgCache.set(a.id, val);
     return val;
@@ -892,7 +896,7 @@ export function analyzeSpeciesHeritabilityTrends(params: {
   const cohorts: CohortGeneticTrendPoint[] = [];
 
   for (const year of sortedYears) {
-    const cohortAnimals = byYear.get(year)!;
+    const cohortAnimals = byYear.get(year) ?? [];
     cumulativeAnimals.push(...cohortAnimals);
 
     let coiSum = 0;

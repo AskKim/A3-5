@@ -377,7 +377,7 @@ export function JournalScreen({
     await downloadTextFile(`${slug}-journal-${todayDateIso()}.md`, md, 'text/markdown;charset=utf-8');
   };
 
-  const handleExportCsv = async () => {
+  const downloadJournalCsv = async () => {
     const csv = exportJournalCsv(filteredEntries, animals);
     const slug = speciesProfile.name.toLowerCase().replace(SLUG_NON_ALNUM_PATTERN, '-');
     await downloadTextFile(`${slug}-journal-${todayDateIso()}.csv`, csv, 'text/csv;charset=utf-8');
@@ -430,7 +430,7 @@ export function JournalScreen({
           </button>
           <button
             type="button"
-            onClick={() => void handleExportCsv()}
+            onClick={() => void downloadJournalCsv()}
             className="min-h-[38px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
           >
             <Download className="w-3.5 h-3.5" aria-hidden="true" />
@@ -863,7 +863,7 @@ export function JournalScreen({
           dialogRef={dialogRef}
           ariaLabelledBy={`${baseId}-modal-title`}
           onBackdropDismiss={closeEditor}
-          className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center"
+          className="fixed inset-0 kb-overlay z-(--z-modal) bg-black/60 backdrop-blur-xs flex items-center justify-center"
         >
           <form
             onSubmit={(e) => void handleSaveEditor(e)}

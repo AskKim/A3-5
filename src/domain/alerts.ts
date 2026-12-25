@@ -61,7 +61,7 @@ interface ArrivingBabiesAlertEvaluation {
  * Computes signed whole calendar days from `fromIso` to `toIso` (`YYYY-MM-DD`).
  * Positive means `toIso` is in the future; `0` means same day; negative means past.
  */
-export function diffCalendarDaysIso(fromIso: string, toIso: string): number {
+export function calendarDaysBetweenOrNaN(fromIso: string, toIso: string): number {
   return diffCalendarDaysIsoOrNull(fromIso, toIso) ?? Number.NaN;
 }
 
@@ -157,7 +157,7 @@ export function evaluateSpeciesArrivingBabiesAlert(
     if (!ACTIVE_PREBIRTH_STATUSES.has(b.status)) continue;
     if (!b.expectedDueDateIso) continue;
 
-    const daysUntilDue = diffCalendarDaysIso(todayIso, b.expectedDueDateIso);
+    const daysUntilDue = calendarDaysBetweenOrNaN(todayIso, b.expectedDueDateIso);
     if (Number.isNaN(daysUntilDue)) continue;
 
     if (daysUntilDue <= windowDays && daysUntilDue >= -maxPastDueDays) {
@@ -441,7 +441,7 @@ export function buildWithdrawalByAnimalMap(
     const clearDateIso = resolveCareLogWithdrawalClearDateIso(log);
     if (!clearDateIso) continue;
 
-    const daysRemaining = diffCalendarDaysIso(referenceIso, clearDateIso);
+    const daysRemaining = calendarDaysBetweenOrNaN(referenceIso, clearDateIso);
     if (!Number.isFinite(daysRemaining) || daysRemaining <= 0) continue;
 
     let bucket = grouped.get(log.animalId);
@@ -484,7 +484,7 @@ export function evaluateAnimalActiveWithdrawal(
     if (log.animalId !== animalId) continue;
     const clearDateIso = resolveCareLogWithdrawalClearDateIso(log);
     if (!clearDateIso) continue;
-    const daysRemaining = diffCalendarDaysIso(referenceIso, clearDateIso);
+    const daysRemaining = calendarDaysBetweenOrNaN(referenceIso, clearDateIso);
     if (!Number.isFinite(daysRemaining) || daysRemaining <= 0) continue;
     activeItems.push({
       log,

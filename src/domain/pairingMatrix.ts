@@ -30,7 +30,7 @@ import {
   PunnettSimulationSummary,
   simulatePairingGenetics,
 } from './genetics/pairingSimulation';
-import { Animal, isAnimalArchived, isSameSpecies } from './models';
+import { Animal, isAnimalArchived, isSameSpecies, normalizeBreedKey } from './models';
 import {
   AncestorContribution,
   CoiRiskDescriptor,
@@ -121,10 +121,6 @@ interface BuildPairingMatrixParams {
   hideDangerRisks?: boolean;
   maxCoiPercent?: number | null;
   maxCandidates?: number;
-}
-
-function normalizeBreedKey(breed?: string): string {
-  return (breed || '').trim().toLowerCase();
 }
 
 /**

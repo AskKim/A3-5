@@ -46,7 +46,7 @@ function ageWeightText(ageDays: number | null, grams: number | null, unit: Weigh
   return `${ageDays}d · ${formatWeight(grams, unit)}`;
 }
 
-/** One measure of one animal, already formatted: the table cell and the card row share it. */
+/** One measureGrowth of one animal, already formatted: the table cell and the card row share it. */
 interface GrowthMeasure {
   label: string;
   value: string;
@@ -105,7 +105,7 @@ export type GrowthSort = 'chart' | 'name' | 'adg-desc' | 'goal-desc';
 /**
  * One row order for both forms: the table and the phone cards map over this array, so a filter or a
  * sort can never show one animal on a phone and another on a desktop. `chart` keeps the order the
- * lab built; a missing measure sorts last instead of pretending to be zero.
+ * lab built; a missing measureGrowth sorts last instead of pretending to be zero.
  */
 function orderedSeries(series: GrowthSeries[], query: string, sort: GrowthSort): GrowthSeries[] {
   const needle = query.trim().toLowerCase();
@@ -122,11 +122,11 @@ function orderedSeries(series: GrowthSeries[], query: string, sort: GrowthSort):
     rows.sort((a, b) => a.animal.name.localeCompare(b.animal.name));
     return rows;
   }
-  const measure = (s: GrowthSeries) =>
+  const measureGrowth = (s: GrowthSeries) =>
     sort === 'adg-desc' ? s.overallAdgGramsPerDay : s.targetDeltaGrams;
   rows.sort((a, b) => {
-    const left = measure(a);
-    const right = measure(b);
+    const left = measureGrowth(a);
+    const right = measureGrowth(b);
     if (left === null) return right === null ? 0 : 1;
     if (right === null) return -1;
     return right - left;
@@ -224,16 +224,16 @@ export function GrowthAdgSummaryTable({
               </p>
             )}
             <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
-              {growthMeasures(s, unit).map((measure) => (
-                <div key={measure.label} className="min-w-0">
+              {growthMeasures(s, unit).map((measureGrowth) => (
+                <div key={measureGrowth.label} className="min-w-0">
                   <dt className="text-[10px] uppercase tracking-wide text-[var(--workspace-muted)]">
-                    {measure.label}
+                    {measureGrowth.label}
                   </dt>
                   <dd
-                    className={`font-mono tabular-nums break-words ${measure.tone}`}
-                    title={measure.title}
+                    className={`font-mono tabular-nums break-words ${measureGrowth.tone}`}
+                    title={measureGrowth.title}
                   >
-                    {measure.value}
+                    {measureGrowth.value}
                   </dd>
                 </div>
               ))}
@@ -279,13 +279,13 @@ export function GrowthAdgSummaryTable({
                   )}
                 </div>
               </td>
-              {growthMeasures(s, unit).map((measure) => (
+              {growthMeasures(s, unit).map((measureGrowth) => (
                 <td
-                  key={measure.label}
-                  className={`px-3 py-2 text-right font-mono tabular-nums ${measure.tone}`}
-                  title={measure.title}
+                  key={measureGrowth.label}
+                  className={`px-3 py-2 text-right font-mono tabular-nums ${measureGrowth.tone}`}
+                  title={measureGrowth.title}
                 >
-                  <span className="whitespace-nowrap">{measure.value}</span>
+                  <span className="whitespace-nowrap">{measureGrowth.value}</span>
                 </td>
               ))}
             </tr>

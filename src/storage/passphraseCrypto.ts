@@ -61,6 +61,9 @@ export async function decryptBytesWithPassphrase(
 ): Promise<Uint8Array> {
   return decryptBytesWithPassphraseGeneric(envelope, passphrase, {
     missingPassphraseMessage: 'Passphrase required to unlock encrypted Pedigree file.',
+    // Files encrypted by older app versions carry no authenticated header (aadVersion); keep
+    // opening them, as before the engine bump.
+    allowLegacyEnvelopeWithoutAad: true,
   });
 }
 
@@ -94,5 +97,8 @@ export async function decryptTextWithPassphrase(
 ): Promise<string> {
   return decryptTextWithPassphraseGeneric(envelope, passphrase, {
     missingPassphraseMessage: 'Passphrase required to unlock encrypted Pedigree file.',
+    // Files encrypted by older app versions carry no authenticated header (aadVersion); keep
+    // opening them, as before the engine bump.
+    allowLegacyEnvelopeWithoutAad: true,
   });
 }

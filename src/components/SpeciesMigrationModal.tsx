@@ -205,13 +205,13 @@ export function SpeciesMigrationModal({
     <DialogShell
       dialogRef={dialogRef}
       ariaLabel={heading}
-      className="fixed inset-0 kb-overlay z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center"
+      className="fixed inset-0 kb-overlay z-(--z-modal) bg-black/55 backdrop-blur-xs flex items-center justify-center"
     >
       <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-xl kb-sheet-90vh overflow-y-auto scrollbar-themed">
         <div className="sticky top-0 bg-[var(--workspace-surface)] border-b border-[var(--workspace-border)] px-6 py-4 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 min-w-0">
             <ArrowRightLeft className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
-            <h2 className="font-display text-lg font-semibold truncate">
+            <h2 className="font-display text-lg font-semibold truncate bsm-heading">
               {step === 'confirm' ? 'Confirm Cross-Species Migration' : heading}
             </h2>
           </div>
@@ -354,7 +354,7 @@ export function SpeciesMigrationModal({
                   id="migration-target-species-select"
                   value={selectedTarget}
                   onChange={(e) => setSelectedTarget(e.target.value)}
-                  className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-medium"
+                  className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-medium bsm-select"
                 >
                   {targetOptions.map((opt) => (
                     <option key={opt.name} value={opt.name}>

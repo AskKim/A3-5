@@ -42,6 +42,8 @@ import {
   AnimalImportConflict,
   AnimalImportLikelyMatch,
   buildAnimalContradictions,
+  mergeSampleParentImpacts,
+  sampleParentImpactFor,
   findPreexistingAnimalMatch,
   PreexistingAnimalMatch,
   rowFoldConflict,
@@ -65,30 +67,30 @@ function findLikelyNameMatch(
   existingAnimals: Animal[],
   params: { species: string; name?: string; tattoo?: string; birthDateIso?: string }
 ): string | null {
-  const norm = (val: string | undefined | null) => (val || '').trim().toLowerCase();
-  const nameNorm = norm(params.name);
+  const normalizeImportKey = (val: string | undefined | null) => (val || '').trim().toLowerCase();
+  const nameNorm = normalizeImportKey(params.name);
   if (!nameNorm) return null;
-  const tattooNorm = norm(params.tattoo);
-  const dobNorm = norm(params.birthDateIso);
+  const tattooNorm = normalizeImportKey(params.tattoo);
+  const dobNorm = normalizeImportKey(params.birthDateIso);
   const sameName = existingAnimals.filter(
     (a) =>
       isSameSpecies(a.species, params.species) &&
       !isSampleTestingId(a.id) &&
-      norm(a.name) === nameNorm
+      normalizeImportKey(a.name) === nameNorm
   );
   if (sameName.length === 0) return null;
   const best =
     sameName.find(
       (a) =>
-        (tattooNorm && norm(a.tattoo) === tattooNorm) ||
-        (dobNorm && norm(a.birthDateIso) === dobNorm)
+        (tattooNorm && normalizeImportKey(a.tattoo) === tattooNorm) ||
+        (dobNorm && normalizeImportKey(a.birthDateIso) === dobNorm)
     ) ?? sameName[0];
-  const sameTattoo = !!(tattooNorm && norm(best.tattoo) === tattooNorm);
-  const sameBirthDate = !!(dobNorm && norm(best.birthDateIso) === dobNorm);
+  const sameTattoo = !!(tattooNorm && normalizeImportKey(best.tattoo) === tattooNorm);
+  const sameBirthDate = !!(dobNorm && normalizeImportKey(best.birthDateIso) === dobNorm);
   return `${params.name} matches ${best.name}. Same name${sameTattoo ? ' · tattoo agrees' : ''}${sameBirthDate ? ' · birth date agrees' : ''}${sameName.length > 1 ? ` · ${sameName.length} share this name` : ''}.`;
 }
 
-export function deterministicEntityId(prefix: string, species: string, seed: string): string {
+export function pedigreeImportEntityId(prefix: string, species: string, seed: string): string {
   const sSlug = slugifySegment(species, 'item');
   const cleanSeed = seed.trim().toLowerCase();
   return `${prefix}-${sSlug}-${fnv1a32Base36(cleanSeed)}`;
@@ -429,7 +431,7 @@ export function createPedigreeImportState(
     const newSpeciesProfiles: SpeciesProfile[] = [];
     const speciesDetectedSet = new Set<string>();
 
-    const ensureSpecies = (rawSpecies: string | undefined, hintText: string, fileName: string): SpeciesProfile => {
+    const ensurePedigreeImportSpecies = (rawSpecies: string | undefined, hintText: string, fileName: string): SpeciesProfile => {
       const candidate =
         (rawSpecies || '').trim() ||
         detectSpeciesFromText(hintText, fileName, options.fallbackSpeciesName || 'Rabbit');
@@ -688,7 +690,7 @@ export function createPedigreeImportState(
       }
 
       const seedBase = meta.tattoo || meta.registrationNumber || meta.name || seedHint;
-      let detId = deterministicEntityId('univ', species, seedBase);
+      let detId = pedigreeImportEntityId('univ', species, seedBase);
       let preexisting = findPreexistingAnimalMatch(existingSnapshot.animals, {
         species,
         candidateDeterministicId: detId,
@@ -728,7 +730,7 @@ export function createPedigreeImportState(
         (likelyReason && existingSnapshot.animals.some((a) => a.id === detId))
       ) {
         preexisting = null;
-        detId = deterministicEntityId('univ', species, `${seedBase}::${seedHint}${n++ ? `::${n}` : ''}`);
+        detId = pedigreeImportEntityId('univ', species, `${seedBase}::${seedHint}${n++ ? `::${n}` : ''}`);
       }
 
       const finalId = preexisting ? preexisting.animal.id : detId;
@@ -826,7 +828,7 @@ export function createPedigreeImportState(
     workingSpeciesProfiles,
     newSpeciesProfiles,
     speciesDetectedSet,
-    ensureSpecies,
+    ensurePedigreeImportSpecies,
     animalsById,
     existingWorkspaceById,
     matchedExistingByAnimalId,
@@ -876,7 +878,7 @@ function buildImportedShowEvent(
       award.toLowerCase() === opt.label.toLowerCase()
   )?.code;
   return {
-    id: deterministicEntityId('show', animal?.species || 'item', `${animalId}::${hint.showName}`),
+    id: pedigreeImportEntityId('show', animal?.species || 'item', `${animalId}::${hint.showName}`),
     // The importer resolves (and so creates) the species before it reads a row, hence the fallback.
     species: animal?.species || 'Rabbit',
     name: hint.showName,
@@ -918,19 +920,19 @@ export function buildPedigreeImportPreview(
     if (binaryUnsupportedNames.length > 0) {
       const unclassified: string[] = [];
       for (const name of binaryUnsupportedNames) {
-        const skip = (reason: string) => warnings.push(`Skipped "${name}": ${reason}`);
+        const addImportSkipWarning = (reason: string) => warnings.push(`Skipped "${name}": ${reason}`);
         if (/\.xpedx$/i.test(name)) {
-          skip(`Evans .XPEDX pedigree file; pick a CSV or JSON file instead.`);
+          addImportSkipWarning(`Evans .XPEDX pedigree file; pick a CSV or JSON file instead.`);
         } else if (/\.(?:sqlite3?|db)$/i.test(name)) {
-          skip(`it is an app .SQLITE backup; restore it with Replace Workspace (.SQLITE) in section 2A above.`);
+          addImportSkipWarning(`it is an app .SQLITE backup; restore it with Replace Workspace (.SQLITE) in section 2A above.`);
         } else if (/\.pdf$/i.test(name)) {
-          skip(
+          addImportSkipWarning(
             ocrScannerEnabled
               ? `PDF file; use the Paper & PDF Pedigree Scanner in section 2B below.`
               : `PDF file; copy or export the pedigree rows as CSV, then import that CSV here.`
           );
         } else if (/\.xlsx?$/i.test(name)) {
-          skip(`Excel workbook; save it as CSV, then pick it here.`);
+          addImportSkipWarning(`Excel workbook; save it as CSV, then pick it here.`);
         } else {
           unclassified.push(name);
         }
@@ -1017,6 +1019,12 @@ export function buildPedigreeImportPreview(
     // keys its rows by animal id.
     for (const rowConflict of foldConflicts.values()) conflicts.push(rowConflict);
 
+    const sampleParentImpact = sampleParentImpactFor(
+      existingSnapshot.animals,
+      animalsById.values(),
+      speciesDetectedSet
+    );
+
     const reportLines: string[] = [
       `Importer: ${descriptor.name}`,
       `Files (${archiveNames.length}): ${archiveNames.join(', ')}`,
@@ -1043,6 +1051,7 @@ export function buildPedigreeImportPreview(
       duplicateRowsDropped: state.duplicateRowCount,
       warnings: [
         ...warnings,
+        ...(sampleParentImpact ? [sampleParentImpact.warning] : []),
         // A re-import whose animals are all here adds nothing — unless those matches are unedited
         // sample records: those are replaced, so "nothing new" would be false.
         ...(animalsById.size > 0 &&
@@ -1073,6 +1082,7 @@ export function buildPedigreeImportPreview(
       csvTables,
       csvDateWindowLeftOutCount: state.csvDateWindowLeftOutCount,
       unresolvedParentLinks,
+      sampleParentImpact,
       schemaDiagnosticReport: reportLines.join('\n'),
     };
 
@@ -1178,6 +1188,10 @@ export function mergePedigreeImportPreviews(
     }
   }
   const likelyMatches = [...(base.likelyMatches ?? []), ...(extra.likelyMatches ?? [])];
+  const sampleParentImpact = mergeSampleParentImpacts([
+    base.sampleParentImpact,
+    extra.sampleParentImpact,
+  ]);
 
   return {
     platformId: base.platformId,
@@ -1204,6 +1218,7 @@ export function mergePedigreeImportPreviews(
     matchedExistingAnimalsCount:
       base.matchedExistingAnimalsCount + extra.matchedExistingAnimalsCount,
     ...(likelyMatches.length > 0 ? { likelyMatches } : {}),
+    sampleParentImpact,
     conflicts: Array.from(conflictsByAnimal.values()),
     parentLinksResolved: base.parentLinksResolved + extra.parentLinksResolved,
     placeholderAncestorsCreated:

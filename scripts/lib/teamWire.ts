@@ -51,7 +51,7 @@ const LEGACY_AUTHOR_NAMES: Readonly<Record<string, WireAuthor>> = {
 };
 
 /** Where an entry is inserted: after this line, newest first, with the older entries below it. */
-export const ENTRY_MARKER = '<!-- wire:entries -->';
+const ENTRY_MARKER = '<!-- wire:entries -->';
 
 const ENTRY_HEADING = /^###\s+(.+)$/;
 const CLOCK = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}) (CST|CDT)$/;
@@ -105,7 +105,7 @@ export function isWireAuthor(name: string): name is WireAuthor {
 }
 
 /** True when a name is one of the seven people, so a chat label can be refused when it uses one. */
-export function isPersonAuthor(name: string): name is PersonAuthor {
+function isPersonAuthor(name: string): name is PersonAuthor {
   return (PERSON_AUTHORS as readonly string[]).includes(name);
 }
 
@@ -123,7 +123,7 @@ export function resolveAuthor(name: string): WireAuthor | null {
 }
 
 /** `docs/agent/team/wire/bea.md` for `bea`. */
-export function authorFilePath(author: WireAuthor): string {
+function authorFilePath(author: WireAuthor): string {
   return `${WIRE_DIR}/${author}.md`;
 }
 
@@ -275,7 +275,7 @@ export function oneLine(text: string, max = 200): string {
 }
 
 /** One wire entry field, flattened to one line and never shortened: a record loses no words. */
-export function entryLine(text: string): string {
+function entryLine(text: string): string {
   return flattenLine(text);
 }
 
@@ -380,7 +380,7 @@ export function entryProblems(files: AuthorFile[], wireDir: string = WIRE_DIR): 
  * day on, an entry that quotes a size names the build it was measured on and the direction it is.
  * The date is the rule's own date, not a moving window, so the legacy list can only shrink.
  */
-export const SIZE_BASE_RULE_DATE = '2026-12-15';
+const SIZE_BASE_RULE_DATE = '2026-12-15';
 
 /**
  * A size somebody could act on: `382,028 B`, `372 KiB`, `4,439 KiB`, `12 MB`.
@@ -463,7 +463,7 @@ export function newestEntry(files: AuthorFile[]): WireEntry | null {
 }
 
 /** The generated index page: every author file, its newest entry's date and a one-line gist. */
-export function renderIndex(files: AuthorFile[]): string {
+function renderIndex(files: AuthorFile[]): string {
   const rows = WIRE_AUTHORS.map((author) => {
     const file = files.find((candidate) => candidate.author === author);
     const entries = file?.entries ?? [];

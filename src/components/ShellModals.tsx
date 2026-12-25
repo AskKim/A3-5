@@ -17,7 +17,7 @@ import { type ComponentProps } from 'react';
 import { lazyNamedRoute } from '@utils/lazyRoute';
 import { StorageWarningBanner } from './StorageWarningBanner';
 
-export const CalendarSyncConfirmModal = lazyNamedRoute<
+const CalendarSyncConfirmModal = lazyNamedRoute<
   ComponentProps<typeof import('./CalendarIntegrationModals')['CalendarSyncConfirmModal']>
 >(
   () => import('./CalendarIntegrationModals'),
@@ -25,17 +25,17 @@ export const CalendarSyncConfirmModal = lazyNamedRoute<
   'Calendar Sync'
 );
 
-export const WipedStorageRecoveryModal = lazyNamedRoute<
+const WipedStorageRecoveryModal = lazyNamedRoute<
   ComponentProps<typeof import('./WipedStorageRecoveryModal')['WipedStorageRecoveryModal']>
 >(() => import('./WipedStorageRecoveryModal'), 'WipedStorageRecoveryModal', 'Storage Recovery');
 
-export const HealthReferenceModal = lazyNamedRoute<
+const HealthReferenceModal = lazyNamedRoute<
   ComponentProps<typeof import('./HealthReferencePanel')['HealthReferenceModal']>
 >(() => import('./HealthReferencePanel'), 'HealthReferenceModal', 'Health Reference Library');
 
 // Two loaders, one file each: the guides are a hideable module (`documentation`) and a build stub
 // replaces a whole module file, so the shortcuts dialog keeps its own chunk and stays in the release.
-export const HelpDocumentationModal = lazyNamedRoute<
+const HelpDocumentationModal = lazyNamedRoute<
   ComponentProps<typeof import('./HelpDocumentationModal')['HelpDocumentationModal']>
 >(() => import('./HelpDocumentationModal'), 'HelpDocumentationModal', 'Documentation & Species Guides');
 
@@ -55,7 +55,7 @@ import { isAppRouteEnabled } from '@app/ModuleHider';
 import { ArrowRight, X } from 'lucide-react';
 import { Suspense, useEffect } from 'react';
 
-const MODAL_OVERLAY = 'fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center';
+const MODAL_OVERLAY = 'fixed inset-0 kb-overlay z-(--z-modal) bg-black/60 backdrop-blur-xs flex items-center justify-center';
 
 const ShortcutsHelpDialog = lazyNamedRoute<{
   dialogRef: React.RefObject<HTMLDivElement | null>;
@@ -166,7 +166,7 @@ export function AppShellModals({ deps }: { deps: AppShellModalDeps }) {
         >
           <Suspense
             fallback={
-              <div className="fixed inset-0 kb-overlay z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center">
+              <div className="fixed inset-0 kb-overlay z-(--z-modal) bg-black/70 backdrop-blur-xs flex items-center justify-center">
                 <div className="w-full max-w-md">
                   <RouteLoadingFallback label="Storage Recovery" />
                 </div>
@@ -235,11 +235,7 @@ export function AppShellModals({ deps }: { deps: AppShellModalDeps }) {
               </div>
             }
           >
-            <HelpDocumentationModal
-              speciesProfiles={snapshot.speciesProfiles}
-              activeSpeciesName={activeSpeciesName}
-              onClose={() => setShowHelpDocs(false)}
-            />
+            <HelpDocumentationModal onClose={() => setShowHelpDocs(false)} />
           </Suspense>
         </RouteErrorBoundary>
       )}

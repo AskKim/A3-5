@@ -20,7 +20,7 @@ This readme is **dual-audience**: **Part 1** explains the step in plain English 
 - **Prompt:** `prompts/preflight/uni/run/ver-update.md`
 - **Step ID:** ver-update - **Type:** REUSABLE (once per release via the duplicate guard) - **Phase:** A (ai-studio)
 - **Run it when:** once per release, before any tag exists.
-- **Reads:** `package.json`, `public/version.json`, `public/status.json`, `src/domain/upgradeGate.ts`, `android-wrapper/app/build.gradle.kts`, `android-wrapper/gradle.properties`, `fastlane/metadata/android/en-US/changelogs/`.
+- **Reads:** `package.json`, `public/version.json`, `public/status.json`, `src/domain/upgradeGate.ts`, `android-wrapper/app/build.gradle.kts`, `android-wrapper/wrapper.properties`, `fastlane/metadata/android/en-US/changelogs/`.
 - **Writes:** the five version strings, `CHANGELOG.md`, the Fastlane changelog for the new `versionCode`, the `ROADMAP.md` release section, and `reports/ver-update.md` every run (`## Verdict`, `## Inventory`, `## Unresolved`, `## Files Changed`, `SEVERITY:` line).
 - **Pass signal:** `OK [ver-update] files=<count>` with the five recorded values.
 - **Fail signal:** `STEP_BLOCKED [ver-update]: ...`.
@@ -31,8 +31,8 @@ This readme is **dual-audience**: **Part 1** explains the step in plain English 
 `npm run -s verify:versions` is the machine form of every line below; run it instead of eyeballing them.
 
 - [ ] `package.json` `version` — the string every other file follows.
-- [ ] `public/version.json` `appVersion` = `src/domain/upgradeGate.ts` `CURRENT_APP_VERSION` = `android-wrapper/app/build.gradle.kts` `versionName` = `android-wrapper/gradle.properties` `pedigree.wrapper.versionName` = that same string.
-- [ ] `pedigree.wrapper.versionCode` — same integer in `gradle.properties` and the `wrapperProp` fallback in `build.gradle.kts`, strictly larger than the last shipped APK.
+- [ ] `public/version.json` `appVersion` = `src/domain/upgradeGate.ts` `CURRENT_APP_VERSION` = `android-wrapper/app/build.gradle.kts` `versionName` = `android-wrapper/wrapper.properties` `pedigree.wrapper.versionName` = that same string.
+- [ ] `pedigree.wrapper.versionCode` — same integer in `android-wrapper/wrapper.properties` and the `wrapperProp` fallback in `build.gradle.kts`, strictly larger than the last shipped APK.
 - [ ] `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt` — a new file, never overwritten, under 500 characters.
 - [ ] `public/version.json` `schemaVersion` = `CURRENT_BACKUP_SCHEMA_VERSION` in `src/domain/models.ts`, and `minDirectUpgradeSchema` is no greater. Move either only when stored data actually changed shape.
 - [ ] `public/version.json` `releaseNotes` — 20–280 characters describing this release.

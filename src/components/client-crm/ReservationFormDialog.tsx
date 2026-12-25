@@ -16,6 +16,7 @@ import type { CrmBindings } from './crmTypes';
 import { CrmOptionList } from './CrmOptionList';
 import { RESERVATION_STATUSES, ReservationStatus } from '../../domain/models';
 import { DialogShell } from '../DialogShell';
+import { DialogFooter } from '../DialogFooter';
 import { X } from 'lucide-react';
 
 export function ReservationFormDialog({ bindings }: { bindings: Pick<
@@ -43,7 +44,7 @@ export function ReservationFormDialog({ bindings }: { bindings: Pick<
             onBackdropDismiss={() => {
               if (!reservationSubmitLock.isSubmitting) {setReservationDraft(null);};
             }}
-            className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center"
+            className="fixed inset-0 kb-overlay z-(--z-modal) bg-black/60 backdrop-blur-xs flex items-center justify-center"
           >
             <form
               onSubmit={(e) => void handleSaveReservationForm(e)}
@@ -350,22 +351,13 @@ export function ReservationFormDialog({ bindings }: { bindings: Pick<
                 </label>
               </div>
 
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setReservationDraft(null)}
-                  className="min-h-[38px] px-4 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-medium"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={reservationSubmitLock.isSubmitting}
-                  className="min-h-[38px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold disabled:opacity-60"
-                >
-                  {reservationSubmitLock.isSubmitting ? 'Saving...' : 'Save Reservation'}
-                </button>
-              </div>
+              <DialogFooter
+                className="flex justify-end gap-2 pt-2"
+                onCancel={() => setReservationDraft(null)}
+                isSubmitting={reservationSubmitLock.isSubmitting}
+                busyLabel="Saving..."
+                submitLabel="Save Reservation"
+              />
             </form>
           </DialogShell>
         )}

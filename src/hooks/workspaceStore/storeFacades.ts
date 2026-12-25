@@ -228,6 +228,7 @@ export type WorkspaceStoreCalendarFacade = Pick<
   | 'googleCalendars'
   | 'googleSyncBusy'
   | 'pendingCalendarSync'
+  | 'setPendingCalendarSync'
   | 'connectGoogleCalendar'
   | 'disconnectGoogleCalendar'
   | 'refreshGoogleCalendars'

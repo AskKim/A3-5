@@ -112,6 +112,7 @@ type PurgeResult = {
   cachesCleared: number;
   serviceWorkersUnregistered: number;
   backupFilename: string | null;
+  backupFailed: boolean;
 };
 
 /** Records replace-snapshot calls so a test can prove an action wrote nothing. */
@@ -230,16 +231,22 @@ describe('Database connection reset', () => {
     );
   });
 
-  it('reports a failed reset without throwing', async () => {
+  it('reports a failed reset and rejects so the card cannot show success', async () => {
     const { view, adapter } = await bootStore(snapshotWithAnimal());
     adapter.initialize = async () => {
       throw new Error('connection closed');
     };
 
+    let thrown: unknown = null;
     await act(async () => {
-      await view.result.current.resetDatabaseConnection();
+      try {
+        await view.result.current.resetDatabaseConnection();
+      } catch (err) {
+        thrown = err;
+      }
     });
 
+    expect(thrown).toBeInstanceOf(Error);
     expect(view.result.current.errorMessage).toBe(
       'Could not reset database connection. Nothing was saved; try again.'
     );
@@ -266,6 +273,7 @@ describe('Cache purge and recovery', () => {
       cachesCleared: 0,
       serviceWorkersUnregistered: 0,
       backupFilename: null,
+      backupFailed: false,
     });
     expect(worker.buildZip).not.toHaveBeenCalled();
     expect(view.result.current.snapshot?.animals).toHaveLength(1);
@@ -317,9 +325,10 @@ describe('Cache purge and recovery', () => {
 
     expect(results).toHaveLength(1);
     expect(results[0].backupFilename).toBeNull();
+    expect(results[0].backupFailed).toBe(true);
     expect(files.downloadTemp).not.toHaveBeenCalled();
     expect(view.result.current.statusMessage).toBe(
-      'Purged 0 browser cache(s) & 0 service worker(s) and reset DB connection (1 animals intact).'
+      'Purged 0 browser cache(s) & 0 service worker(s) and reset DB connection (1 animals intact). Pre-purge backup failed.'
     );
   });
 });

@@ -575,6 +575,12 @@ export function AnimalPhotoGallery({
         </div>
       )}
 
+      {photos.length === 0 && !photoOffNotice && (
+        <p className="text-xs text-[var(--workspace-muted)]">
+          No photos yet. Use the button below to add photos of this rabbit.
+        </p>
+      )}
+
       {/* Empty State Dropzone */}
       {photos.length === 0 ? (
         photoOffNotice ? (
@@ -879,7 +885,7 @@ export function AnimalPhotoGallery({
           dialogRef={lightboxDialogRef}
           ariaLabel={`${animal.name} photo viewer`}
           onBackdropDismiss={() => setLightboxOpen(false)}
-          className="fixed inset-0 kb-overlay z-50 bg-black/85 backdrop-blur-xs flex flex-col items-center justify-center"
+          className="fixed inset-0 kb-overlay z-(--z-modal) bg-black/85 backdrop-blur-xs flex flex-col items-center justify-center"
         >
           <div
             onClick={(e) => e.stopPropagation()}

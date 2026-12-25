@@ -35,7 +35,7 @@ function getOpenKindlingCheckTasksForBreeding(
   });
 }
 
-export async function run(
+export async function closeKindlingCheckChoresForPairing(
   deps: BreedingDeps,
   snapshot: WorkspaceSnapshot,
   breeding: BreedingRecord,

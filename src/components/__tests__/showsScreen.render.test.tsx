@@ -177,7 +177,7 @@ describe('ShowsScreen high zoom rows', () => {
 
         const css = fs.readFileSync('src/index.css', 'utf8');
         expect(css).toContain('.shw {');
-        expect(css).toContain('.shw-r {');
+        expect(css).toMatch(/\.shw-r[^{]*\{[^}]*flex-wrap:\s*wrap/);
         expect(css).toContain('.shw-a {');
       } finally {
         Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalInnerWidth });

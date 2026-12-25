@@ -26,7 +26,7 @@ import {
   clearOpfsPruneSyncWarning,
   flushOpfsBackupsToSyncFolder,
   readOpfsPruneSyncWarning,
-  resetOpfsProbesForTests,
+  resetPedigreeOpfsProbesForTests,
   saveOpfsVaultBackup,
   setOpfsRootResolverForTest,
 } from '../opfsStorage';
@@ -57,7 +57,7 @@ afterEach(() => {
   installLocalStorageShim();
   clearOpfsPruneSyncWarning();
   setOpfsRootResolverForTest(null);
-  resetOpfsProbesForTests();
+  resetPedigreeOpfsProbesForTests();
 });
 
 describe('opfsStorage prune warning storage', () => {

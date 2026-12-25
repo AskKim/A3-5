@@ -188,20 +188,20 @@ export function BreedPicker({
   // area does not always blur the field.
   useEffect(() => {
     if (!listOpen) return;
-    const handlePointerDown = (event: PointerEvent) => {
+    const handlePickerPointerDown = (event: PointerEvent) => {
       if (!pickerRef.current?.contains(event.target as Node | null)) {
         closeList();
       }
     };
-    document.addEventListener('pointerdown', handlePointerDown);
-    return () => document.removeEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('pointerdown', handlePickerPointerDown);
+    return () => document.removeEventListener('pointerdown', handlePickerPointerDown);
   }, [listOpen, closeList]);
 
   const updatePlacement = useCallback((allowScroll: boolean) => {
     const field = fieldRef.current;
     if (!field) return;
     const picker = pickerRef.current ?? field;
-    const measure = () => {
+    const measurePickerPlacement = () => {
       const fieldRect = field.getBoundingClientRect();
       const band = visibleBandFor(field, picker);
       return {
@@ -216,7 +216,7 @@ export function BreedPicker({
       };
     };
 
-    let measured = measure();
+    let measured = measurePickerPlacement();
     if (allowScroll && measured.chosen.maxHeight < COMBOBOX_LIST_MAX_HEIGHT_PX) {
       const scroller = findScrollParent(field);
       if (scroller) {
@@ -229,7 +229,7 @@ export function BreedPicker({
           const target = Math.min(maxScroll, Math.max(0, scroller.scrollTop + (fieldRect.top - band.top)));
           if (Math.abs(target - scroller.scrollTop) > 0.5) {
             scroller.scrollTop = target;
-            measured = measure();
+            measured = measurePickerPlacement();
           }
           if (measured.chosen.maxHeight < COMBOBOX_LIST_MAX_HEIGHT_PX) {
             const after = measured.fieldRect;
@@ -240,7 +240,7 @@ export function BreedPicker({
               );
               if (Math.abs(back - scroller.scrollTop) > 0.5) {
                 scroller.scrollTop = back;
-                measured = measure();
+                measured = measurePickerPlacement();
               }
             }
           }
@@ -316,7 +316,7 @@ export function BreedPicker({
 
   // Keep the list in view once when it opens rather than the input, and never move the input into
   // view from the arrow tap (BREED-PICKER-IOS-1). Do not scroll the dialog again when a placement
-  // re-measure only changes its height: that scroll shifted the field and list on keyboard close.
+  // re-measurePickerPlacement only changes its height: that scroll shifted the field and list on keyboard close.
   useEffect(() => {
     if (!listOpen) return;
     const list = listRef.current;
@@ -434,7 +434,7 @@ export function BreedPicker({
                 closeList();
               }
             }}
-            className={`absolute left-0 right-0 z-30 ${
+            className={`absolute left-0 right-0 z-(--z-chrome) ${
               placement.placement === 'top' ? 'bottom-full mb-1' : 'top-full mt-1'
             } max-h-[222px] overflow-y-auto overscroll-contain touch-pan-y rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] shadow-lg divide-y divide-[var(--workspace-border)] scrollbar-themed`}
           >

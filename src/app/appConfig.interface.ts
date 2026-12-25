@@ -13,9 +13,9 @@
  * multi-species settings, branding, UI route hierarchies, and runtime wiring.
  */
 
-import type { IPlatformBridge } from '@engine/bridge';
+import type { IPlatformBridge } from '@engine/bridge/index';
 import type { AppMetadataConfig, IAppConfiguration } from '@engine/primitives/appConfig';
-import type { IStorageAdapter } from '@engine/storage';
+import type { IStorageAdapter } from '@engine/storage/index';
 import type { StorageAdapter } from '../storage/storageAdapter';
 
 /**

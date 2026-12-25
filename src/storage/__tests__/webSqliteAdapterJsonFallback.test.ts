@@ -70,6 +70,16 @@ afterEach(() => {
 });
 
 describe('JSON fallback when SQLite cannot load', () => {
+  it('saves through the JSON fallback when structuredClone is unavailable', async () => {
+    const { adapter } = await boot('fallback-no-structured-clone');
+    vi.stubGlobal('structuredClone', undefined);
+
+    await expect(
+      adapter.saveAnimal(makeAnimal('a-noclone', { name: 'No Clone' }))
+    ).resolves.toBeUndefined();
+    expect((await adapter.loadSnapshot()).animals.map((a) => a.id)).toContain('a-noclone');
+  });
+
   it('boots an empty workspace on the in-memory JSON store and says so', async () => {
     const { adapter, snapshot } = await boot('fallback-boot');
 

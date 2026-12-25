@@ -293,7 +293,7 @@ export function PedigreeOcrScannerPanel({
     setOpenGenerations({ 0: true, 1: true, 2: true, 3: false });
   };
 
-  const handleReset = () => {
+  const resetOcrScanner = () => {
     setSession(null);
     setSlotsByPageIdx({});
     setScanError(null);
@@ -430,7 +430,7 @@ export function PedigreeOcrScannerPanel({
           <button
             type="button"
             disabled={scanLock.isSubmitting}
-            onClick={handleReset}
+            onClick={resetOcrScanner}
             className="min-h-[44px] px-3 py-2.5 rounded-xl border border-[var(--workspace-border)] text-xs font-medium text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5"
           >
             <RotateCcw className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />

@@ -18,7 +18,7 @@ const MOBILE_NAV_ITEMS = [
   [ROUTES.home, 'All Species', Home],
   [ROUTES.dashboard, 'Dashboard', CalendarCheck],
   [ROUTES.herd, 'Herd', ListFilter],
-  [ROUTES.breeding, 'Breeding Record', Sparkles],
+  [ROUTES.breeding, 'Breeding', Sparkles],
   [ROUTES.pedigree, 'Pedigree', GitFork],
   [ROUTES.reports, 'Reports', FileBarChart2],
 ] as const;
@@ -40,7 +40,7 @@ export function MobileBottomNav({
       // DEFECT "TWO NAVS": `display: grid` used to be inline here, and an inline style outranks the
       // `md:hidden` utility, so a wide screen showed this bar under the header's Primary Navigation —
       // two navigations on one screen. The grid is a class now, so the breakpoint can hide it.
-      className="md:hidden grid fixed bottom-0 left-0 right-0 z-30 safe-area-nav safe-area-bottom safe-area-edges bg-(--workspace-surface)/95 backdrop-blur-md border-t border-(--workspace-border) items-center"
+      className="md:hidden grid fixed bottom-0 left-0 right-0 z-(--z-chrome) safe-area-nav safe-area-bottom safe-area-edges bg-(--workspace-surface)/95 backdrop-blur-md border-t border-(--workspace-border) items-center"
       // One track per rendered button: the bar always fills its width, whatever is hidden.
       style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}
     >

@@ -48,6 +48,7 @@ import {
   CsvColumnMappingSelection,
   CustomSpeciesImportOverride,
   PlatformImportPreview,
+  SampleParentImportChoice,
   RawArchiveInput,
 } from '../../domain/importers/importerTypes';
 import {
@@ -334,7 +335,7 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
   // Close Default Species dropdown when clicking outside
   useEffect(() => {
     if (!speciesMenuOpen) return;
-    const onPointerDown = (e: PointerEvent) => {
+    const handleSpeciesComboOutsidePointerDown = (e: PointerEvent) => {
       if (
         speciesComboRef.current &&
         e.target instanceof Node &&
@@ -344,8 +345,8 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
         setIsFilteringSpecies(false);
       }
     };
-    document.addEventListener('pointerdown', onPointerDown);
-    return () => document.removeEventListener('pointerdown', onPointerDown);
+    document.addEventListener('pointerdown', handleSpeciesComboOutsidePointerDown);
+    return () => document.removeEventListener('pointerdown', handleSpeciesComboOutsidePointerDown);
   }, [speciesMenuOpen]);
 
   // Build combined list of configured species + any predefined presets not currently in snapshot
@@ -542,6 +543,10 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
   const dismissImportReceipt = () => setImportReceipt(null);
 
   const [archivePreview, setArchivePreview] = useState<PlatformImportPreview | null>(null);
+  // The keeper's choice for imported animals a sample parent would make sample data. The safe
+  // default keeps them as the keeper's; the preview section offers the other two choices.
+  const [sampleParentChoice, setSampleParentChoice] =
+    useState<SampleParentImportChoice>('keep-mine');
   const [previewParseError, setPreviewParseError] = useState<string | null>(null);
   const [isParsingArchive, setIsParsingArchive] = useState(false);
   const parseRequestSeqRef = useRef(0);
@@ -553,6 +558,7 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
       setConflictSelections({});
       setLikelyMatchChoices({});
       setArchiveOverrides({});
+      setSampleParentChoice('keep-mine');
       setParseError(null);
     }
   }, [externalOcrPreview?.key]);
@@ -828,7 +834,7 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
     });
   };
 
-  const handleCommit = async () => {
+  const commitImportPreview = async () => {
     if (!preview || isImporting) return;
     setIsImporting(true);
     setParseError(null);
@@ -856,9 +862,10 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
       const commitPlatformName = ownHerdExport ? OWN_HERD_CSV_PLATFORM_NAME : preview.platformName;
       const hasArchiveOverrides = Object.keys(archiveOverrides).length > 0;
       const previewToCommit: PlatformImportPreview =
-        ownHerdExport || hasArchiveOverrides
+        ownHerdExport || hasArchiveOverrides || preview.sampleParentImpact
           ? {
               ...preview,
+              sampleParentChoice,
               ...(ownHerdExport ? { platformName: OWN_HERD_CSV_PLATFORM_NAME } : {}),
               ...(hasArchiveOverrides
                 ? {
@@ -897,6 +904,7 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
       setConflictSelections({});
       setLikelyMatchChoices({});
       setArchiveOverrides({});
+      setSampleParentChoice('keep-mine');
       setShowImportLifecycleList(false);
       setShowDiagnostics(false);
       onClearExternalOcrPreview?.();
@@ -1010,6 +1018,8 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
     setIsParsingArchive,
     parseRequestSeqRef,
     preview,
+    sampleParentChoice,
+    setSampleParentChoice,
     effectiveParseError,
     rawStagedPhotoBytes,
     totalContradictingFieldsCount,
@@ -1022,7 +1032,7 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
     handleCopyDiagnostic,
     handleDownloadStarterCsvTemplate,
     handleCsvColumnSelectionChange,
-    handleCommit,
+    commitImportPreview,
     hasImportableRecords,
     importReceipt,
     dismissImportReceipt,

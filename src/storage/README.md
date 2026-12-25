@@ -29,7 +29,7 @@ the native store as `backingStore`. That seam, and the iOS eviction reason behin
 | `webSqliteRuntime.ts` | The lazy, memoized `sql.js` + WASM loader the adapter opens on its first storage call (IMP-552). |
 | `webSqlitePhotoReads.ts` | The six photo data-URL readers (animal gallery, feed-bag tag, ledger receipt), taking the database and fallback snapshot as parameters (IMP-552). |
 | `storageAdapter.ts` | The `StorageAdapter` contract the UI consumes. |
-| `factoryWipe.ts` | The raw factory wipe: releases the app's own IndexedDB connections, deletes every database on the origin, unregisters the service worker, deletes every cache, empties `localStorage` and `sessionStorage`, and removes every OPFS entry. It touches no adapter, so a database that will not open cannot refuse the clean-up; a store that survives is named in the report. |
+| `factoryWipe.ts` | The raw factory wipe, scoped to this deployment: leaves a wipe tombstone, holds the database write lock, releases the app's own IndexedDB connections, and deletes only this deployment's databases, service worker, caches, Web Storage keys and OPFS entries — a sibling deployment on the same origin is untouched. It touches no adapter, so a database that will not open cannot refuse the clean-up; a store that survives is named in the report. |
 | `activeWorkspaceAdapter.ts` | The one open adapter handle: a setter the store calls where it builds the adapter and a getter `@app/ports/storageStress` reads for the Admin Storage Stress page. Two importers only, guarded by `npm run verify:active-adapter`. |
 
 `applySchemaMigrations` and `readSqliteUserVersion` live in `webSqliteSchema.ts` and are re-exported

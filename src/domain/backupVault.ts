@@ -16,14 +16,14 @@
 import { gunzipSync, strFromU8, strToU8, zipSync } from 'fflate';
 import { formatTagMatches } from './formatTags';
 
-import { utf8StringToBytes } from '@engine/binaryEncoding';
+import { latin1StringToBytes, utf8StringToBytes } from '@engine/binaryEncoding';
 import { createSha256Stream, sha256HexTextStream } from '@engine/primitives/crypto';
 import { iterateJsonTextChunks } from '@engine/primitives/jsonStream';
 import {
   isZipMagicBytes,
   MAX_JSON_BACKUP_BYTES,
   MAX_ZIP_ARCHIVE_BYTES,
-  safeUnzipArchive,
+  safeUnzipArchiveStrict,
   sanitizeSingleLineText,
   validateUploadFileSize,
 } from './inputSanitization';
@@ -59,9 +59,7 @@ export { isZipMagicBytes };
  */
 export function decodeBase64GzipJson<T>(base64Gzip: string): T {
   try {
-    const binary = atob(base64Gzip);
-    const bytes = new Uint8Array(binary.length);
-    for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
+    const bytes = latin1StringToBytes(atob(base64Gzip));
     return JSON.parse(strFromU8(gunzipSync(bytes))) as T;
   } catch {
     throw new Error('Encoded gzip JSON data could not be read.');
@@ -408,7 +406,7 @@ export function extractVaultJsonTextFromPayload(
     if (!sizeCheck.ok) {
       throw new Error(sizeCheck.error);
     }
-    const unzipped = safeUnzipArchive(payload, {
+    const unzipped = safeUnzipArchiveStrict(payload, {
       archiveName: fileName || 'vault-backup.zip',
       entryFilter: (entryPath) =>
         entryPath === VAULT_ZIP_ENTRY_NAME || entryPath.toLowerCase().endsWith('.json'),
@@ -437,34 +435,35 @@ export function verifyDownloadedVaultBackupZip(
   fallbackSettings: WorkspaceSettings = buildEmptyFallbackSettings()
 ): { meta: VaultBackupMetadata; migrated: MigratedBackupResult } {
   const cleanName = fileName.trim();
-  function refuse(): never {
+  function throwBackupRefusal(reason?: string): never {
+    if (reason) throw new Error(`${reason} Nothing in your records was changed.`);
     const label = cleanName || 'That file';
     throw new Error(
       `"${label}" is not a whole Backup Copy from this app, so it was not opened and nothing in your records were changed.`
     );
   }
-  if (!cleanName || /[\\/]/.test(cleanName)) refuse();
-  if (!isZipMagicBytes(bytes)) refuse();
+  if (!cleanName || /[\\/]/.test(cleanName)) throwBackupRefusal();
+  if (!isZipMagicBytes(bytes)) throwBackupRefusal();
   const sizeCheck = validateUploadFileSize(
     cleanName,
     bytes.byteLength,
     MAX_ZIP_ARCHIVE_BYTES,
     'a compressed vault backup'
   );
-  if (!sizeCheck.ok) refuse();
+  if (!sizeCheck.ok) throwBackupRefusal(sizeCheck.error);
   let unzipped: Record<string, Uint8Array> | null = null;
   try {
-    unzipped = safeUnzipArchive(bytes, {
+    unzipped = safeUnzipArchiveStrict(bytes, {
       archiveName: cleanName,
       entryFilter: (entryPath) => entryPath === VAULT_ZIP_ENTRY_NAME,
     });
   } catch {
     // Any archive read error becomes the one plain refusal sentence.
-    refuse();
+    throwBackupRefusal();
   }
-  if (!unzipped) refuse();
+  if (!unzipped) throwBackupRefusal();
   const inner = unzipped[VAULT_ZIP_ENTRY_NAME];
-  if (!inner || inner.byteLength === 0) refuse();
+  if (!inner || inner.byteLength === 0) throwBackupRefusal();
   const jsonText = strFromU8(inner);
   const textCheck = validateUploadFileSize(
     'vault-backup.json',
@@ -472,32 +471,32 @@ export function verifyDownloadedVaultBackupZip(
     MAX_JSON_BACKUP_BYTES,
     'a JSON backup file'
   );
-  if (!textCheck.ok) refuse();
+  if (!textCheck.ok) throwBackupRefusal(textCheck.error);
   let parsed: unknown;
   try {
     parsed = JSON.parse(jsonText);
   } catch {
     // Unreadable JSON becomes the one plain refusal sentence.
-    refuse();
+    throwBackupRefusal();
   }
-  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) refuse();
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throwBackupRefusal();
   const record = parsed as Record<string, unknown>;
-  if (!formatTagMatches(record.format, 'pedigree-vault-backup')) refuse();
+  if (!formatTagMatches(record.format, 'pedigree-vault-backup')) throwBackupRefusal();
   const rawSnapshot = record.snapshot;
-  if (!rawSnapshot || typeof rawSnapshot !== 'object' || Array.isArray(rawSnapshot)) refuse();
+  if (!rawSnapshot || typeof rawSnapshot !== 'object' || Array.isArray(rawSnapshot)) throwBackupRefusal();
   const declaredChecksum =
     typeof record.checksumSha256 === 'string' ? record.checksumSha256.trim().toLowerCase() : '';
-  if (!/^[0-9a-f]{64}$/.test(declaredChecksum)) refuse();
+  if (!/^[0-9a-f]{64}$/.test(declaredChecksum)) throwBackupRefusal();
   const computed = sha256HexPure(JSON.stringify(rawSnapshot));
-  if (computed !== declaredChecksum) refuse();
+  if (computed !== declaredChecksum) throwBackupRefusal();
   let migrated: MigratedBackupResult | null = null;
   try {
     migrated = migrateAndValidateBackupEnvelope(record, fallbackSettings);
   } catch {
     // Envelope validation errors become the one plain refusal sentence.
-    refuse();
+    throwBackupRefusal();
   }
-  if (!migrated || migrated.checksumValid !== true) refuse();
+  if (!migrated || migrated.checksumValid !== true) throwBackupRefusal();
   const snapshot = migrated.snapshot;
   const rawSchema = Number(record._schemaVersion);
   const meta: VaultBackupMetadata = {

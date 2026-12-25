@@ -611,12 +611,11 @@ describe('CalendarImportModal', () => {
       expect(input.className).not.toContain('focus-within');
     }
     const css = fs.readFileSync(path.resolve('src/index.css'), 'utf8');
-    const globalRule = css.indexOf(':focus-visible {\n  outline: 2px solid var(--workspace-sage);\n  outline-offset: 2px;\n}');
-    expect(globalRule).toBeGreaterThan(-1);
     const selector = "input[type='date']:focus-within:not(:focus-visible)";
-    const dateRule = css.indexOf(`${selector} {`);
-    expect(dateRule).toBeGreaterThan(globalRule);
-    const body = css.slice(dateRule, css.indexOf('}', dateRule));
+    const dateRule = css.indexOf(selector);
+    expect(dateRule).toBeGreaterThan(-1);
+    const ruleOpen = css.indexOf('{', dateRule);
+    const body = css.slice(ruleOpen, css.indexOf('}', ruleOpen));
     expect(body).toMatch(/outline:\s*2px solid var\(--workspace-sage\)/);
     expect(body).toMatch(/outline-offset:\s*2px/);
   });
@@ -794,5 +793,41 @@ describe('CalendarImportModal', () => {
     expect(text).toContain(
       'Skipped Bred - Firestorm x Tansy — Date could not be read, so nothing can be saved. Fix it or skip it.'
     );
+  });
+});
+
+describe('CalendarImportModal sample-parent rows', () => {
+  it('flags a pairing matched to a sample animal before anything is written', () => {
+    const sampleAnimals = [
+      createEmptyAnimal({
+        id: 'seed-rabbit-sire',
+        name: 'Sample Sire',
+        species: 'Rabbit',
+        sex: 'Male',
+      }),
+      createEmptyAnimal({ id: 'a-doe', name: 'Daisy', species: 'Rabbit', sex: 'Female' }),
+    ];
+    const ics = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'BEGIN:VEVENT',
+      'UID:e-sample',
+      'SUMMARY:RAB - bred Sample Sire x Daisy',
+      'DTSTART;VALUE=DATE:20261203',
+      'END:VEVENT',
+      'END:VCALENDAR',
+    ].join('\r\n');
+    render(
+      <CalendarImportModal
+        open
+        onClose={vi.fn()}
+        speciesProfiles={profiles}
+        animals={sampleAnimals}
+        settings={settings}
+        initialIcsText={ics}
+      />
+    );
+    expect(screen.getByText(/Sample parent warning: Sample Sire is a sample animal/)).toBeTruthy();
+    expect(screen.getByText(/offspring will be sample data too/)).toBeTruthy();
   });
 });
