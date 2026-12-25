@@ -502,6 +502,7 @@ export function ReportsScreen({
 
       {csvError && (
         <div
+          id="report-csv-error"
           role="alert"
           className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-base flex flex-wrap items-center justify-between gap-2"
         >
@@ -660,6 +661,7 @@ export function ReportsScreen({
                 <button
                   type="button"
                   onClick={handleDownloadCsv}
+                  aria-describedby={csvError ? 'report-csv-error' : undefined}
                   className="min-h-[44px] max-w-full px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5 transition-colors"
                 >
                   <Download className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -695,6 +697,15 @@ export function ReportsScreen({
                           : 'text-[var(--workspace-ink)]'
                       }`}
                     >
+                      {metric.tone === 'danger' && (
+                        <>
+                          <ShieldAlert
+                            className="inline w-4 h-4 mr-1 align-[-2px]"
+                            aria-hidden="true"
+                          />
+                          <span className="sr-only">Alert: </span>
+                        </>
+                      )}
                       {metric.value}
                     </div>
                   </div>
@@ -827,7 +838,7 @@ export function ReportsScreen({
                             aria-rowindex={rowIndex + 2}
                             className={`${rowBg} transition-colors`}
                           >
-                            {activeReport.columns.map((col) => {
+                            {activeReport.columns.map((col, colIdx) => {
                               const val = row.cells[col.key] ?? '';
                               return (
                                 <td
@@ -838,6 +849,15 @@ export function ReportsScreen({
                                       : 'text-left'
                                   }`}
                                 >
+                                  {colIdx === 0 && row.highlightTone === 'danger' && (
+                                    <>
+                                      <ShieldAlert
+                                        className="inline w-3.5 h-3.5 mr-1 text-red-700 dark:text-red-400 align-[-2px]"
+                                        aria-hidden="true"
+                                      />
+                                      <span className="sr-only">Alert: </span>
+                                    </>
+                                  )}
                                   {String(val)}
                                 </td>
                               );

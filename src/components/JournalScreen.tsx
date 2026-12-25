@@ -892,6 +892,7 @@ export function JournalScreen({
 
             {formError && (
               <div
+                id={`${baseId}-form-error`}
                 role="alert"
                 className="p-2.5 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs font-semibold text-[var(--workspace-danger)]"
               >
@@ -914,6 +915,8 @@ export function JournalScreen({
                   placeholder="e.g. Spring Show Coat Evaluations"
                   value={editor.title}
                   onChange={(e) => setEditor((p) => ({ ...p, title: e.target.value }))}
+                  aria-invalid={Boolean(formError) || undefined}
+                  aria-describedby={formError ? `${baseId}-form-error` : undefined}
                   className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-medium"
                 />
               </div>
@@ -1140,6 +1143,8 @@ export function JournalScreen({
                     placeholder="Write formatted workspace notes using **bold**, *italic*, ## headings, - bullets, or - [ ] checklists..."
                     value={editor.body}
                     onChange={(e) => setEditor((p) => ({ ...p, body: e.target.value }))}
+                    aria-invalid={Boolean(formError) || undefined}
+                    aria-describedby={formError ? `${baseId}-form-error` : undefined}
                     className="w-full p-3 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs sm:text-sm leading-relaxed resize-y"
                   />
                 </div>

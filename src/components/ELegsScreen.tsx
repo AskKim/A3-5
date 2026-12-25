@@ -564,6 +564,8 @@ export function ELegsScreen({
                           type="date"
                           value={legDateIso}
                           onChange={(event) => setLegDateIso(event.target.value)}
+                          aria-invalid={formError === 'Pick the show date first.' || undefined}
+                          aria-describedby={formError ? `${panelId}-error` : undefined}
                           className="min-h-[34px] px-2 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]"
                         />
                       </label>
@@ -573,12 +575,17 @@ export function ELegsScreen({
                           type="text"
                           value={legNote}
                           onChange={(event) => setLegNote(event.target.value)}
+                          aria-describedby={formError ? `${panelId}-error` : undefined}
                           className="min-h-[34px] px-2 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]"
                         />
                       </label>
                     </div>
                     {formError && (
-                      <p role="alert" className="text-[11px] text-[var(--workspace-danger)]">
+                      <p
+                        id={`${panelId}-error`}
+                        role="alert"
+                        className="text-[11px] text-[var(--workspace-danger)]"
+                      >
                         {formError}
                       </p>
                     )}
@@ -648,6 +655,8 @@ export function ELegsScreen({
             accept="image/*"
             multiple
             aria-label="Certificate photos"
+            aria-invalid={Boolean(uploadError) || undefined}
+            aria-describedby={uploadError ? `${baseId}-cert-error` : undefined}
             disabled={uploadBusy || remainingSlots - pendingCertificates.length <= 0}
             onChange={(event) => void handleUploadFiles(event.target.files)}
             className="text-xs block w-full max-w-full min-w-0 sm:w-auto min-h-[44px]"
@@ -682,7 +691,11 @@ export function ELegsScreen({
             </div>
           )}
           {uploadError && (
-            <p role="alert" className="text-[11px] text-[var(--workspace-danger)]">
+            <p
+              id={`${baseId}-cert-error`}
+              role="alert"
+              className="text-[11px] text-[var(--workspace-danger)]"
+            >
               {uploadError}
             </p>
           )}

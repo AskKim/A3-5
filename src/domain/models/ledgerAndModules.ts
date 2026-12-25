@@ -504,12 +504,12 @@ interface JournalCategoryMeta {
 
 /** Journal categories with labels and accent colors. */
 export const JOURNAL_COLOR_CATEGORIES: ReadonlyArray<JournalCategoryMeta> = [
-  { id: 'sage', label: 'Daily Operations', hexAccent: '#4F6D54' },
-  { id: 'terracotta', label: 'Breeding & Litters', hexAccent: '#B85D43' },
-  { id: 'amber', label: 'Shows & Milestones', hexAccent: '#C28127' },
-  { id: 'sky', label: 'Weather & Observations', hexAccent: '#3B7EA1' },
-  { id: 'plum', label: 'Health & Care', hexAccent: '#7B548B' },
-  { id: 'slate', label: 'Personal & Ideas', hexAccent: '#5C6773' },
+  { id: 'sage', label: 'Daily Operations', hexAccent: 'rgb(79, 109, 84)' },
+  { id: 'terracotta', label: 'Breeding & Litters', hexAccent: 'rgb(184, 93, 67)' },
+  { id: 'amber', label: 'Shows & Milestones', hexAccent: 'rgb(194, 129, 39)' },
+  { id: 'sky', label: 'Weather & Observations', hexAccent: 'rgb(59, 126, 161)' },
+  { id: 'plum', label: 'Health & Care', hexAccent: 'rgb(123, 84, 139)' },
+  { id: 'slate', label: 'Personal & Ideas', hexAccent: 'rgb(92, 103, 115)' },
 ];
 
 /** Star rating on a journal entry. */

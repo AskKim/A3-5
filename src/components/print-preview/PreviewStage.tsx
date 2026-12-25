@@ -60,7 +60,7 @@ export function PreviewStage(props: PreviewStageProps) {
                 transform: `scale(${zoom})`,
                 transformOrigin: 'top left',
                 colorScheme: 'light',
-                backgroundColor: '#ffffff',
+                backgroundColor: 'white',
               }}
               className="bg-white rounded-lg border border-neutral-300 shadow-sm block"
             />

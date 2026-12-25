@@ -21,6 +21,7 @@ interface SpeciesShowFieldsGridProps {
   showDateIso: string;
   setShowDateIso: (value: string) => void;
   showDateError?: string | null;
+  showFormError?: string | null;
   showDeadlineIso: string;
   setShowDeadlineIso: (value: string) => void;
   showNotes: string;
@@ -48,6 +49,7 @@ export function SpeciesShowFieldsGrid({
   showDateIso,
   setShowDateIso,
   showDateError,
+  showFormError,
   showDeadlineIso,
   setShowDeadlineIso,
   showNotes,
@@ -63,6 +65,11 @@ export function SpeciesShowFieldsGrid({
   activeAnimals,
   speciesProfile,
 }: SpeciesShowFieldsGridProps) {
+  const formErrorId = showFormError ? `${baseId}-show-form-error` : undefined;
+  const nameError = Boolean(showFormError && /show name/i.test(showFormError));
+  const locationError = Boolean(showFormError && /show location/i.test(showFormError));
+  const animalError = Boolean(showFormError && /show string/i.test(showFormError));
+  const dateFormError = Boolean(showFormError && /show date/i.test(showFormError));
   return (
     <>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -80,6 +87,8 @@ export function SpeciesShowFieldsGrid({
                     placeholder="e.g. Heartland Fall Classic Double Open"
                     value={showName}
                     onChange={(e) => setShowName(e.target.value)}
+                    aria-invalid={nameError ? true : undefined}
+                    aria-describedby={nameError ? formErrorId : undefined}
                     className="w-full min-h-[44px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                   />
                 </div>
@@ -97,6 +106,8 @@ export function SpeciesShowFieldsGrid({
                     placeholder="City, State"
                     value={showLocation}
                     onChange={(e) => setShowLocation(e.target.value)}
+                    aria-invalid={locationError ? true : undefined}
+                    aria-describedby={locationError ? formErrorId : undefined}
                     className="w-full min-h-[44px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                   />
                 </div>
@@ -137,8 +148,14 @@ export function SpeciesShowFieldsGrid({
                       setShowDateIso(e.target.value);
                       setPendingShowWithdrawalWarning(null);
                     }}
-                    aria-invalid={showDateError ? true : undefined}
-                    aria-describedby={showDateError ? `${baseId}-modal-show-date-error` : undefined}
+                    aria-invalid={showDateError || dateFormError ? true : undefined}
+                    aria-describedby={
+                      showDateError
+                        ? `${baseId}-modal-show-date-error`
+                        : dateFormError
+                          ? formErrorId
+                          : undefined
+                    }
                     className="w-full min-h-[44px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono"
                   />
                   {showDateError && (
@@ -220,6 +237,8 @@ export function SpeciesShowFieldsGrid({
                           <input
                             type="checkbox"
                             checked={checked}
+                            aria-invalid={animalError ? true : undefined}
+                            aria-describedby={animalError ? formErrorId : undefined}
                             onChange={() => {
                               setPendingShowWithdrawalWarning(null);
                               setShowAnimalIds((prev) =>
