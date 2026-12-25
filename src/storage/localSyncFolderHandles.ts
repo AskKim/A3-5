@@ -73,6 +73,16 @@ export function withCrossTabLock<T>(
 ): Promise<T> {
   return withCrossTabLockCore(lockName, task, options);
 }
+/** One warning for a failed IndexedDB read, said once even when onerror and onabort both fire. */
+export function createReadFailureReporter(): (message: string, error?: unknown) => void {
+  let reportedFailure = false;
+  return (message, error) => {
+    if (reportedFailure) return;
+    reportedFailure = true;
+    logDiagnosticEvent({ level: 'warn', category: 'storage', message, error });
+  };
+}
+
 export interface SyncCheckpointRecord {
   taskId: string;
   folderName: string;
@@ -782,12 +792,7 @@ export async function loadNamedDirectoryHandleFromIdb(
   if (!getSafeIndexedDb()) return null;
   // A stored handle that cannot be read is not the same as one that was never saved: the user must
   // reconnect the sync folder, and this line is the only record that it happened.
-  let reportedFailure = false;
-  const reportReadFailure = (message: string, error?: unknown) => {
-    if (reportedFailure) return;
-    reportedFailure = true;
-    logDiagnosticEvent({ level: 'warn', category: 'storage', message, error });
-  };
+  const reportReadFailure = createReadFailureReporter();
   try {
     return await withSyncIdb(
       (db) =>
