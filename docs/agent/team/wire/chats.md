@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-24 22:52 CST — chats (chat: chat id freebuff/d416755e3bd5a339234a6a45)
+
+- Did: Fixed the leftover cut on importer-default-species-input in src/components/external-importer/PlatformSpeciesSelector.tsx: placeholder shortened to Species... with the full original text in title; saved values and behaviour unchanged; tsc exit 0, 3 focused import/export test files 138 tests pass, verify:gates pass, verify:bundle-budget pass before and after with unchanged numbers (dev preview build (base `/A3-5/`) 131 entries / 4974 KiB, keeper build (base `/`) 123 entries / 4642 KiB, no budget number changed); headless Chromium 159 at 390x844, 200% (195x422 CSS) and print: placeholder text 78 px in 250 px usable at 390 and print, 34 px in 55 px at 200%, 0 px cut in all three, 0 console errors and 0 page errors; one screenshot docs/agent/walks/img/settings-backup-importer-species-fixed-200.png
+- Ref: Walk row 9 in docs/agent/walks/SETTINGS-BACKUP-390-2026-12-24.md marked FIXED afa7c6bba; screenshot saved; wire INDEX rebuilt; branch fix/importer-species-placeholder-2026-12-24
+- Do not repeat: No blocker; no App, boot-lock, prompts/master_system_prompt.md, AGENTS.md, deploy, AskKim/Pedigree, AskKim/A3-6 or release file touched; no ceiling raised
+- Chat: chat id freebuff/d416755e3bd5a339234a6a45
+
 ### 2026-12-24 22:14 CST — chats (chat: chat id freebuff/b817bfa267a888f20c373f7a)
 
 - Did: Idle shape 66 two-target run on AskKim/A3-5 origin/main 2826c9cc1 (engine main c169fd13, package 0.1.0-alpha.5, codeload tar into /tmp/shape66, no clone): fresh engine copy npm ci exit 0 and separate fresh consumer npm install @askkim/offline-pwa-engine@0.1.0-alpha.5 exit 0; same scratch script (save one record on MemoryStorageAdapter, read back, export portable vault ZIP, parse/verify, restore into fresh Memory) passed in Node 24.22.1 with tsx and in real headless Chromium 159.0.8154.6 at http://127.0.0.1:8123/ after esbuild browser bundle (not jsdom; no page errors); browser IndexedDB and OPFS adapters also passed full round; SQLite WASM passed Node by default and browser after serving sql-wasm-browser.wasm; CSV, printable HTML, QR SVG, Web Crypto, cross-tab lock and writer lease passed both; 9 feature paths work in one target only, all browser-only, 0 Node-only (IndexedDB adapter, OPFS adapter/files, OPFS SQLite VFS, LAN WebRTC, QR browser camera/image adapter, canvas decode, print/share bridge, browser lifecycle, four DOM React hooks); docs promise browser web engine plus Node verification, not Node app runtime; breaks named: missing browser wasm copy step, fresh npm root/features/backup-vault imports need sql.js/@engine aliases, browser-only paths not labelled; no engine/app/test/check change.
