@@ -37,8 +37,6 @@ docs/agent/platforms/freebuff.md — check: verify:agent-config reads it as a pl
 docs/agent/platforms/gemini.md — check: verify:agent-config reads it as a platform delta through scripts/regen-agent-config.ts
 docs/agent/platforms/roo.md — check: verify:agent-config reads it as a platform delta through scripts/regen-agent-config.ts
 docs/agent/platforms/windsurf.md — check: verify:agent-config reads it as a platform delta through scripts/regen-agent-config.ts
-docs/agent/reports/FRONT_END_CRAWL.md — live reader: src/domain/humanAttentionRegister.ts reads it
-docs/agent/reports/WALK_FINDINGS.md — live reader: src/domain/humanAttentionRegister.ts reads it
 docs/agent/rules/AGENT_READING_MAP.md — check: verify:agent-config compares its generated primer; AGENTS.md §1 names it
 docs/agent/rules/AI_STUDIO_FAST_BOOT.md — poll: docs/agent/rules/READING_CYCLE.md names it
 docs/agent/rules/ALPHA_3_RELEASE_READINESS.md — poll: docs/agent/rules/READING_CYCLE.md names it
@@ -115,10 +113,6 @@ docs/agent/team/wire/jamie.md — check: verify:wire reads it (INDEX is checked 
 docs/agent/team/wire/nora.md — check: verify:wire reads it (INDEX is checked by verify:wire-index)
 docs/agent/team/wire/terry.md — check: verify:wire reads it (INDEX is checked by verify:wire-index)
 docs/app/README.md — rule: docs/app/README.md states Kim's 2026-12-19 ruling and is the index of app-read documents
-docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md — poll: docs/agent/rules/READING_CYCLE.md reads it
-docs/archive/agent/PR_REVIEW_27_AND_31.md — live reader: src/domain/humanAttentionRegister.ts reads it
-docs/archive/ai-studio-qa-run-a.md — rule: prompts/preflight/uni/run/agent-optimization-audit.md names it as the run behind the platform facts
-docs/archive/antigravity-qa-run-a.md — rule: prompts/preflight/uni/run/agent-optimization-audit.md names it as the run behind the platform facts
 docs/contracts/store-contract.md — check: verify:contract-changelog reads it
 docs/decisions/0001-destructive-restore.md — live reader: decision record kept in A3-5 by the no-reader-docs plan Tier 2
 docs/decisions/0002-platform-depth-gates.md — live reader: decision record kept in A3-5 by the no-reader-docs plan Tier 2

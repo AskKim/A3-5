@@ -12,9 +12,6 @@ This folder holds what an assistant reads, and what you can read when you want t
 `rules/` is the long explanation behind a one-line rule in `AGENTS.md`. Deleting one of these pages
 deletes a rule's explanation.
 
-`findings/` is one page per area, proved and kept.
-
-`reports/` is dated evidence: the walks, the audits, the crawls. A finding here was true on its date.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -24,8 +21,7 @@ few tool calls; these pages hold the tables, edge cases and mechanics those rule
 map first: [`rules/AGENT_READING_MAP.md`](./rules/AGENT_READING_MAP.md).
 
 A page under `rules/` is not scratch: remove it only together with the pointer to it in the
-always-loaded file. `state/` pages are rewritten as the work moves. `reports/` pages are never
-rewritten; a newer report is a new page.
+always-loaded file. `state/` pages are rewritten as the work moves.
 
 ### state/ — what is true at the start of a run
 
@@ -86,22 +82,6 @@ Only the standing state pages remain, each listed with its reason in [`docs/READ
 | [`WORKER_UPDATE.md`](./rules/WORKER_UPDATE.md) | `npm run check:worker-update`: builds two versions, serves the first, then the second at the same address, and says whether a reload picks the new build up, whether the old one stays in the cache, which build opens the deep links offline, and what a first visit does when the worker cannot install. Not in the gates, and why. |
 | [`WORK_ORDER_PROTOCOL.md`](../user-terms/WORK_ORDER_PROTOCOL.md) | The startup `PLANS:` check, handoff YAML schema, decision-ledger milestone, resume and clear rules. |
 | [`ASSISTANT_ROUND.md`](./rules/ASSISTANT_ROUND.md) | The brief rule that briefs vary what shape of work they ask for, then the `AR:` and `WO:` assistant-round reply shapes: when the owner-facing block is dropped and how a `WO:` round replies. |
-
-### findings/ — one page per area, proved and kept
-
-Finding pages older than 24 hours are deleted whole, file and images together; keep only findings from the last 24 hours.
-
-| Page | What it holds |
-| --- | --- |
-| [`AskKim/staging/agent-archive/findings/KEEPER-ERROR-MESSAGES_2026-12-20.md`](https://github.com/AskKim/staging/blob/main/agent-archive/findings/KEEPER-ERROR-MESSAGES_2026-12-20.md) | Archived from A3-5 in the after-tag tidy. Keeper error and warning walk: 64 message families name a next step, 36 dead ends listed with plain fixes. |
-| [`AskKim/staging/agent-archive/findings/OFFLINE-SWITCH-NETWORK-WALK_2026-12-20.md`](https://github.com/AskKim/staging/blob/main/agent-archive/findings/OFFLINE-SWITCH-NETWORK-WALK_2026-12-20.md) | Archived from A3-5 in the after-tag tidy. Read-only offline-switch network walk: every outbound request and 9 named defects; no app code changed. |
-
-### reports/ — dated, one-off evidence
-
-| Page | What it holds |
-| --- | --- |
-| [`FRONT_END_CRAWL.md`](./reports/FRONT_END_CRAWL.md) | The 2026-12-13 crawl of the built site with Chromium: every page's headings, canonical, title, JSON-LD and no-JS copy, the sitemap, robots and 404 the build really emitted, the offline cold open, and the four breaks it found — three dead allowlisted deep links, a two-heading no-JS document, and a bare redirect stub. |
-| [`WALK_FINDINGS.md`](./reports/WALK_FINDINGS.md) | the merged walk record: six walk pages (first run, first ten minutes, first-time keeper, the keeper walk, heavy use, edge cases) in one page, every finding with its screen, its steps, its severity and its date, the open ones first, and the fixed ones with the check that proved each. |
 
 ### Per-platform deltas (`platforms/`)
 

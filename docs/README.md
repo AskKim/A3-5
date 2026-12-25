@@ -15,7 +15,6 @@ What only you can decide: [the owner queue](../src/domain/humanAttentionRegister
 
 The rules every assistant follows: [the rules pages](./agent/rules/).
 
-What the walks found: [WALK_FINDINGS.md](./agent/reports/WALK_FINDINGS.md).
 ## PART 2 — FOR AI / DEVELOPERS
 
 ## Read this first
@@ -76,7 +75,6 @@ What the walks found: [WALK_FINDINGS.md](./agent/reports/WALK_FINDINGS.md).
 | [`team/ASK.md`](./agent/team/ASK.md) | The ask line's signpost: the questions moved into one append-only file per author under `ask/`, and this page says where to write, with which command, and how an answer names its question. |
 | [`team/ask/INDEX.md`](./agent/team/ask/INDEX.md) | The ask line's generated index: one row per author file, its newest entry, how many of that author's questions are still open, and a gist. Author files: [`bea.md`](./agent/team/ask/bea.md), [`bo.md`](./agent/team/ask/bo.md), [`terry.md`](./agent/team/ask/terry.md), [`jamie.md`](./agent/team/ask/jamie.md), [`frank.md`](./agent/team/ask/frank.md), [`casey.md`](./agent/team/ask/casey.md), [`dana.md`](./agent/team/ask/dana.md), [`nora.md`](./agent/team/ask/nora.md). |
 | [`FRIEND_TEST_KIT.md`](./agent/rules/FRIEND_TEST_KIT.md) | The Alpha 3 keeper test for someone who does not use the repo: one page a friend follows on a phone in about fifteen minutes — two animals, a weight, a breeding, a pedigree, a backup out and that backup back in — what to see at each step, what to write when it fails, five questions in words, no account or telemetry, and the three things it cannot cover. |
-| [`WALK_FINDINGS.md`](./agent/reports/WALK_FINDINGS.md) | Six walk pages in one: the first run, a stranger's first ten minutes, the first-time keeper walk, the full keeper walk (26 findings), the heavy-use walk and the edge-case sweep — every finding with its screen, width, steps to repeat, severity and date, the passes, what was not walked, and the findings since fixed with the commit and the check that proved each. |
 | [`SITE_FIELD_GUIDE.md`](./agent/state/SITE_FIELD_GUIDE.md) | A dated snapshot of the shipped app for a team assistant: every route, what each screen reads and writes, the data layer and domain modules, the module switches, the gates, and the oddities seen in a real click-through. Re-check it against `main` before quoting it. |
 | [`OLD_DEVICE_AND_BROWSER_FLOOR.md`](./agent/rules/OLD_DEVICE_AND_BROWSER_FLOOR.md) | The three browser floors, why they disagree, the five things we overlook for old devices and browsers with a severity for each, and the API-floor gate that keeps the newest one from returning. |
 | [`LANDING.md`](./user-terms/LANDING.md) | How a landing works now and what the train really runs: `npm run land` enqueues a `queue-*` branch, the single-writer Merge Train merges it, runs its four checks and fast-forwards `main`, what a quarantine means, and the merge-integrity drop defect with the five legs of its guard. |
@@ -89,11 +87,8 @@ What the walks found: [WALK_FINDINGS.md](./agent/reports/WALK_FINDINGS.md).
 | [`MODULE_KEEP_OFF.md`](./agent/state/MODULE_KEEP_OFF.md) | The keep-off list: the modules that may not quietly come back, the ruling or unproven claim behind each, and defect KOFF-1 with the check that proves it (`npm run verify:keep-off`, in the normal gates). |
 | [`MODULE_FIELD_HOMES.md`](./agent/rules/MODULE_FIELD_HOMES.md) | The rule that a field or a button belongs to the module that displays it, its three homes, and the audit of what is still floating. |
 | [`NIGHTLY_UPKEEP.md`](./agent/rules/NIGHTLY_UPKEEP.md) | The nightly upkeep rule: the workflow exists, what it does each night, that it reports by a GitHub issue labelled `nightly-upkeep` and wakes Bo, and what to do when one arrives. |
-| [`LESSONS_BUFFY_B_2026-12-13.md`](./archive/agent/LESSONS_BUFFY_B_2026-12-13.md) | Lessons from one seat on 2026-12-13 and 2026-12-16, eleven in all and numbered 1–11, four parts each: what happened, what it cost, the rule, how to notice next time. One of two logs; Bea keeps the other. Lesson 11's poll read list is [`POLL_LIST.md`](./agent/rules/POLL_LIST.md), checked by `npm run verify:poll-list`. |
-| [`PR_REVIEW_27_AND_31.md`](./archive/agent/PR_REVIEW_27_AND_31.md) | Archived review of pull requests #27 (the Admin Storage Stress tool) and #31 (the `AGENTS.md` slim-down): what a keeper or reader would hit worst first, where each PR's claims disagree with the branch tree, and the decisions only Kim could make that are not in the owner register. |
 | [`LIVE_HOSTING_AND_TOPOLOGY.md`](./agent/rules/LIVE_HOSTING_AND_TOPOLOGY.md) | Branch topology, the live-hosting lock and how to report a blocked check. |
 | [`BROWSER_EVIDENCE.md`](./agent/rules/BROWSER_EVIDENCE.md) | Three browser pages in one: the rootless recipe that lets `verify:reflow-browser` run without root, how to drive a real screen in the chat browser and trust the result, and the observed click-through run with its throwaway library prefix and blocked-browser contract. |
-| [`FRONT_END_CRAWL.md`](./agent/reports/FRONT_END_CRAWL.md) | The 2026-12-13 crawl of the built site with Chromium: every page's headings, canonical, title, JSON-LD and no-JS copy, the sitemap, robots and 404 the build really emitted, the offline cold open, and the four breaks it found — three dead allowlisted deep links, a two-heading no-JS document, and a bare redirect stub. |
 | [`app/admin/V4_ENGINE_SHAPE_SURVEY.md`](./app/admin/V4_ENGINE_SHAPE_SURVEY.md) | Where the code already holds the V4 engine shape and where it drifts, measured 2026-12-12; the records the survey work order writes and the stale V4 counts it corrects. |
 | [`../ROADMAP.md`](../ROADMAP.md) | Milestones, the current release scope, and the extraction strategy. |
 | [`../EXTRACTION_INVENTORY.md`](../EXTRACTION_INVENTORY.md) | File-by-file classification of what is content-agnostic and what is pedigree domain. |
@@ -124,10 +119,8 @@ render is stale.
 
 - [`agent/README.md`](./agent/README.md) — the index of the four folders below, and the page to open when you want one page that lists them all.
 
-Four folders under `docs/agent/`, each with one job. `state/` is what is true at the start of a run,
-`rules/` is the detail behind one-line rules, `findings/` is what a walk or a measurement proved and
-kept, and `reports/` is dated one-off evidence. A page under `rules/` is never deleted alone: deleting
-one deletes a rule's explanation.
+`state/` is what is true at the start of a run and `rules/` is the detail behind one-line rules.
+A page under `rules/` is never deleted alone: deleting it deletes a rule's explanation.
 
 #### `state/` — read at the start of a run
 
@@ -182,17 +175,6 @@ one deletes a rule's explanation.
 - [`WORK_ORDER_PROTOCOL.md`](./user-terms/WORK_ORDER_PROTOCOL.md) — The startup `PLANS:` check, handoff YAML schema, decision-ledger milestone, resume and clear rules.
 - [`ASSISTANT_ROUND.md`](./agent/rules/ASSISTANT_ROUND.md) — The brief rule that briefs vary what shape of work they ask for, then the `AR:` and `WO:` assistant-round reply shapes: when the owner-facing block is dropped and how a `WO:` round replies.
 
-#### `findings/` — one page per area, proved and kept
-
-
-- [`KEEPER_WALK_HERD_2026-12-15.md`](./app/admin/KEEPER_WALK_HERD_2026-12-15.md) — The 2026-12-15 Herd screen keeper walk at 390 and 1280 on a local production build: empty, one-animal and 55-animal states, search, chips, sorts, breed view, Archived scope, bulk actions, three fixed copy-truth defects and seven owner register rows.
-
-
-#### `reports/` — dated, one-off evidence
-
-- [`FRONT_END_CRAWL.md`](./agent/reports/FRONT_END_CRAWL.md) — The 2026-12-13 crawl of the built site with Chromium: every page's headings, canonical, title, JSON-LD and no-JS copy, the sitemap, robots and 404 the build really emitted, the offline cold open, and the four breaks it found — three dead allowlisted deep links, a two-heading no-JS document, and a bare redirect stub.
-- [`WALK_FINDINGS.md`](./agent/reports/WALK_FINDINGS.md) — the merged walk record: six walk pages (first run, first ten minutes, first-time keeper, the keeper walk, heavy use, edge cases) in one page, every finding with its screen, its steps, its severity and its date, the open ones first, and the fixed ones with the check that proved each.
-
 ### Per-platform deltas
 
 These pages are not rules of their own: each is the short delta that a generated primer for one
@@ -237,15 +219,6 @@ assistant embeds. Edit the page, never the primer.
   repo-wide boundaries. `gated` rows name the npm gate that fails when the decision is undone, and
   `npm run verify:decisions` checks the whole file (schema, ids, dates, `supersededBy`, paths, gates
   and the on-disk invariants). Build-excluded: only `tsx` reads it.
-
-### Audit records
-
-- [`antigravity-qa-run-a.md`](./archive/antigravity-qa-run-a.md) — Run A empirical Q&A from an Antigravity
-  session on which rule files auto-load, the 24,000-byte truncation boundary, precedence, and
-  unverified `.agents/rules/` behavior.
-- [`ai-studio-qa-run-a.md`](./archive/ai-studio-qa-run-a.md) — Run A empirical Q&A from an AI Studio
-  session on what it auto-loads, its own 24 KB cut and visible marker, platform-over-repo
-  precedence, and the `.agents/` discovery it could not verify from inside a session.
 
 ### Plans and handoffs
 
@@ -350,12 +323,3 @@ The layer and folder READMEs describe the code inside them:
 - [`../ios-wrapper/README.md`](../ios-wrapper/README.md) — the placeholder for future iOS build files.
 - [`../desktop-wrapper/README.md`](../desktop-wrapper/README.md) — the Windows/macOS/Linux desktop blueprint.
 
-## Archive
-
-[`archive/`](./archive/) holds the superseded material that a rule, a check or a poll still reads in
-this repo: Bea's and Buffy's lessons log, the PR review that `verify:human-register` checks, and the
-two Run A platform Q&As. Nothing in the archive is build input.
-
-The archive map and the other 24 archived pages moved to `AskKim/buffy` on 2026-12-17:
-`archive/README.md` there is the map of archived pages, what each one holds and the page that
-replaced it.

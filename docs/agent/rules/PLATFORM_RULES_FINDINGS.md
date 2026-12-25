@@ -54,10 +54,9 @@ re-measures every current file size on this page — the two tables, their total
 quote `AGENTS.md` — while the restructure record and the platform measurements are the dated evidence
 their sections name.
 
-Two runs measured the platforms themselves rather than their docs, and both pages are in the tree:
-[`antigravity-qa-run-a.md`](../../archive/antigravity-qa-run-a.md) — Run A, its same-session follow-up, and
-the fresh-session observations — and [`ai-studio-qa-run-a.md`](../../archive/ai-studio-qa-run-a.md) — Run A and
-its next-turn observation. Where a row below says *measured*, that page is the evidence.
+Two runs measured the platforms themselves rather than their docs: an Antigravity Run A (its
+same-session follow-up and fresh-session observations) and an AI Studio Run A (and its next-turn
+observation). Where a row below says *measured*, those runs are the evidence.
 
 ### The primers, measured
 
