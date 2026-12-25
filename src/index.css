@@ -1383,6 +1383,12 @@ body:has([data-g]) [aria-label='Settings'] {
     overflow-wrap: break-word;
   }
 
+  .hd h2,
+  .photo-dropzone .text-xs {
+    font-size: 10px;
+    line-height: 1.3;
+  }
+
   .care-journal-head {
     flex-wrap: wrap;
   }
