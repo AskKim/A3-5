@@ -19,6 +19,8 @@
  * slice receives them as ports. Reset paths re-render through `setSnapshot`, and a clean rebuild also
  * clears the selected animal via `resetSelections`.
  */
+
+import { requireAdapter } from '../../domain/models/helpers';
 import { useCallback, useMemo, type MutableRefObject } from 'react';
 import type { AnimalPhoto, WorkspaceSnapshot } from '../../domain/models';
 import type { PhotoStorageFootprintReport } from '../../domain/photoMaintenance';
@@ -56,7 +58,7 @@ export interface DiagnosticsMaintenanceDeps extends SliceCorePorts {
   adapterRef: MutableRefObject<DiagnosticsMaintenanceStoragePort | null>;
   photoCacheRef: Parameters<typeof clearPhotoCache>[0];
   hydrateSnapshotForExport: (snapshot: WorkspaceSnapshot) => Promise<WorkspaceSnapshot>;
-  saveSafetyRollingBackup: (snapshot: WorkspaceSnapshot, note?: string) => Promise<void>;
+  saveSafetyRollingBackup: (snapshot: WorkspaceSnapshot, note?: string) => Promise<unknown>;
   refreshStorageStatus: () => void;
   setSnapshot: (snapshot: WorkspaceSnapshot) => void;
   resetSelections: () => void;
@@ -306,6 +308,7 @@ export async function resetDatabaseConnectionAction(
       );
     } catch (err) {
       deps.reportPersistenceFailure('reset database connection', err);
+      throw err;
     }
   });
 }
@@ -314,11 +317,17 @@ export async function resetDatabaseConnectionAction(
 export async function purgeCorruptedCachesAndRecoverAction(
   deps: DiagnosticsMaintenanceDeps,
   options: { downloadBackupFirst: boolean; rebuildLocalDb: boolean }
-): Promise<{ cachesCleared: number; serviceWorkersUnregistered: number; backupFilename: string | null }> {
+): Promise<{
+    cachesCleared: number;
+    serviceWorkersUnregistered: number;
+    backupFilename: string | null;
+    backupFailed: boolean;
+  }> {
   return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current;
     const adapter = requireAdapter(deps.adapterRef);
     let backupFilename: string | null = null;
+    let backupFailed = false;
 
     if (options.downloadBackupFirst && currentSnapshot) {
       try {
@@ -329,6 +338,7 @@ export async function purgeCorruptedCachesAndRecoverAction(
         backupFilename = `pedigree-recovery-backup-${formatTimestampedBackupSlug()}.zip`;
         await downloadTempOpfsExport(backupFilename, zip, 'application/zip');
       } catch (err) {
+        backupFailed = true;
         logDiagnosticEvent({
           level: 'error',
           category: isMemoryLikeError(err) ? 'memory' : 'storage',
@@ -363,13 +373,17 @@ export async function purgeCorruptedCachesAndRecoverAction(
       }")`,
     });
 
-    const backupNote = backupFilename ? ` Retained backup: ${backupFilename}.` : '';
+    const backupNote = backupFailed
+      ? ' Pre-purge backup failed.'
+      : backupFilename
+        ? ` Retained backup: ${backupFilename}.`
+        : '';
     deps.notify(
       options.rebuildLocalDb
         ? `Purged caches (${cachesCleared}) and rebuilt local DB cleanly.${backupNote} You can re-import your backup anytime via Restore (.ZIP).`
         : `Purged ${cachesCleared} browser cache(s) & ${serviceWorkersUnregistered} service worker(s) and reset DB connection (${fresh.animals.length} animals intact).${backupNote}`
     );
-    return { cachesCleared, serviceWorkersUnregistered, backupFilename };
+    return { cachesCleared, serviceWorkersUnregistered, backupFilename, backupFailed };
   });
 }
 
@@ -395,6 +409,7 @@ interface DiagnosticsMaintenance {
     cachesCleared: number;
     serviceWorkersUnregistered: number;
     backupFilename: string | null;
+    backupFailed: boolean;
   }>;
 }
 
@@ -482,8 +497,3 @@ export function useDiagnosticsMaintenance(
   };
 }
 
-function requireAdapter<T>(ref: { current: T | null }): T {
-  const adapter = ref.current;
-  if (!adapter) throw new Error('Workspace storage adapter is not ready.');
-  return adapter;
-}

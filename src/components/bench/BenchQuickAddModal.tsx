@@ -11,7 +11,7 @@
  */
 
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { AlertTriangle, Check, Plus, Sparkles, X } from 'lucide-react';
+import { Check, Plus, Sparkles, X } from 'lucide-react';
 import type { AnimalSaveDraft } from '../../domain/animalConflicts';
 import {
   formatReadableDate,
@@ -38,6 +38,7 @@ import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { breedSuggestionsForSpecies } from '../../domain/arbaBreeds';
 import { BreedPicker } from '../BreedPicker';
+import { SampleParentWarning } from '../SampleParentWarning';
 
 const FIELD_LABEL_CLASS = 'block text-xs font-medium text-[var(--workspace-muted)] mb-1';
 const FIELD_INPUT_CLASS = 'w-full min-h-[48px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm';
@@ -198,7 +199,7 @@ export function BenchQuickAddModal({
     if (litterDate) setBirthDateIso(litterDate);
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const submitBenchQuickAdd = async (e: React.FormEvent) => {
     e.preventDefault();
     const cleanName = name.trim();
     const cleanTattoo = tattoo.trim();
@@ -275,7 +276,7 @@ export function BenchQuickAddModal({
           </button>
         </div>
 
-        <form onSubmit={(e) => void handleSubmit(e)} className="p-4 space-y-3.5 overflow-y-auto scrollbar-themed">
+        <form onSubmit={(e) => void submitBenchQuickAdd(e)} className="p-4 space-y-3.5 overflow-y-auto scrollbar-themed">
           {errorMessage && (
             <div
               role="alert"
@@ -400,27 +401,7 @@ export function BenchQuickAddModal({
             </div>
           </div>
 
-          {sampleParentSelected && (
-            <div
-              role="alert"
-              data-testid="sample-parent-warning"
-              className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border-2 border-[var(--workspace-terracotta)] text-xs text-[var(--workspace-ink)] flex items-start gap-2.5"
-            >
-              <AlertTriangle
-                className="w-4 h-4 text-[var(--workspace-terracotta)] shrink-0 mt-0.5"
-                aria-hidden="true"
-              />
-              <div className="min-w-0 space-y-1">
-                <p className="font-semibold text-[var(--workspace-terracotta)]">
-                  Sample parent selected — this animal will be sample data too
-                </p>
-                <p className="leading-relaxed">
-                  This animal has a sample parent, so saving makes it sample data too. Remove the sample
-                    parent to save it as your own.
-                </p>
-              </div>
-            </div>
-          )}
+          {sampleParentSelected && <SampleParentWarning />}
 
           {damId && recentDamLitters.length > 0 && (
             <div className="bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] rounded-xl p-3 space-y-2">

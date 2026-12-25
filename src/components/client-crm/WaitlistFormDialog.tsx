@@ -16,7 +16,7 @@ import type { CrmBindings } from './crmTypes';
 import { CrmOptionList } from './CrmOptionList';
 import { WAITLIST_INTENTS, WAITLIST_STATUSES, WaitlistIntent, WaitlistStatus } from '../../domain/models';
 import { DialogShell } from '../DialogShell';
-import { ModalFooterActions } from '../ModalFooterActions';
+import { DialogFooter } from '../DialogFooter';
 import { X } from 'lucide-react';
 
 export function WaitlistFormDialog({ bindings }: { bindings: Pick<
@@ -295,10 +295,11 @@ export function WaitlistFormDialog({ bindings }: { bindings: Pick<
                 </label>
               </div>
 
-              <ModalFooterActions
-                topPadding
+              <DialogFooter
+                className="flex justify-end gap-2 pt-2"
                 onCancel={() => setWaitlistDraft(null)}
                 isSubmitting={waitlistSubmitLock.isSubmitting}
+                busyLabel="Saving..."
                 submitLabel="Save Waitlist"
               />
             </form>

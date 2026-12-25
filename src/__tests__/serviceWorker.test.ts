@@ -586,7 +586,7 @@ describe('navigation — a shell for the app, a real 404 for everything else', (
     const response = await respondToNavigation({ request, url: new URL(SCOPE) });
 
     await expect(response.text()).resolves.toBe('deployed shell');
-    expect(fetchMock).toHaveBeenCalledWith(request);
+    expect(fetchMock).toHaveBeenCalledWith(request, expect.objectContaining({ signal: expect.anything() }));
     expect(match).toHaveBeenCalledWith(`${SCOPE}index.html`, { ignoreSearch: true });
   });
 
@@ -875,7 +875,7 @@ describe('navigation — a shell for the app, a real 404 for everything else', (
     });
 
     await expect(response.text()).resolves.toBe('network shell');
-    expect(fetchMock).toHaveBeenCalledWith(request);
+    expect(fetchMock).toHaveBeenCalledWith(request, expect.objectContaining({ signal: expect.anything() }));
   });
 
   it('answers a screen with the precached landing shell when its page is not precached', async () => {
@@ -1023,7 +1023,7 @@ describe('Manual Offline Mode navigation (OFFLINE-NET-1)', () => {
     });
 
     await expect(response.text()).resolves.toBe('network shell');
-    expect(fetchMock).toHaveBeenCalledWith(request);
+    expect(fetchMock).toHaveBeenCalledWith(request, expect.objectContaining({ signal: expect.anything() }));
   });
 
   it('remembers the switch after the worker restarts', async () => {

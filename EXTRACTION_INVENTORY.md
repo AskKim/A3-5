@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-24 — header refreshed to the extracted engine and current catalog counts  
 **Target Architecture:** Alpha 3 Three-Layer Modularity (`@engine/*`, `@features/*`, `@app/*`) — baseline lock  
-**Status:** 100% non-test file classification across `src/domain/`, `src/features/`, `src/app/`, `src/storage/`, and `src/utils/`; boot-entry lock verified; zero domain terms in shared/reusable modules; zero component→storage runtime edges; the engine, features and utils now live in `packages/engine/` (extracted to `AskKim/offline-pwa-engine` at `d211728`, published as npm `0.1.0-alpha.3`), and they name no domain/app/storage/hooks/components code in sources or tests. The tree it classifies is the one `npx tsx scripts/list-modules.ts --check` renders: 106 framework/non-content modules and 693 content-specific ones (799 total), all accounted for here and in `MODULES.md`.
+**Status:** 100% non-test file classification across `src/domain/`, `src/features/`, `src/app/`, `src/storage/`, and `src/utils/`; boot-entry lock verified; zero domain terms in shared/reusable modules; zero component→storage runtime edges; the engine, features and utils now live in `packages/engine/` (extracted to `AskKim/offline-pwa-engine` at `c169fd1`, published as npm `0.1.0-alpha.5`), and they name no domain/app/storage/hooks/components code in sources or tests. The tree it classifies is the one `npx tsx scripts/list-modules.ts --check` renders: 109 framework/non-content modules and 726 content-specific ones (835 total), all accounted for here and in `MODULES.md`.
 
 ---
 
@@ -14,8 +14,8 @@
 ### 0.2 Boot-Entry Lock Baseline (Read-Only Checksums)
 The following startup/entry files are locked during the modularity pass to preserve active boot testing and ES2018 boot stability:
 - `src/main.tsx` — SHA-256: `b77239b90e2ab0ca96469ccd8692531d17fddc73267cc9aab3a3638a49a663dc`
-- `src/App.tsx` — SHA-256: `98e52ce5a2445139bc055cb9181ee7f0fbb5a7d01d7cd17a01df39ad71abfb72`
-- `index.html` — SHA-256: `a05edcb972da94c16bd7fcf19fb46777ed28b37df269d22486e252f771dc351c`
+- `src/App.tsx` — SHA-256: `f5ab88e04491bb25ff0b69b37616f959d83574f4de3a8437b6b55a29617b0a75`
+- `index.html` — SHA-256: `f1315fbddec105706f5aa28cccb939499e606b475bc0e91fdda43d6b79f041c2`
 ### 0.3 Build & Test Configuration Parity Audit (Read-Only Verified)
 - `tsconfig.json`: `"target": "ES2018"`, `"lib": ["ES2018", ...]`, `"exclude": ["dist", "import"]`, path aliases `@engine/*`, `@features/*`, `@app/*` active.
 - `tsconfig.engine.json`: Isolated ES2018 verification profile (`npm run verify:engine`) compiling strictly `extractable-engine`, `extractable-feature`, and `extractable-ui-util` with zero domain/app/storage dependencies.

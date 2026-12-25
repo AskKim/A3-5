@@ -18,6 +18,8 @@
  * Wiring: docs/WIRING_GUIDE.md § 1 — receives the adapter and bridge, hands each slice its ports.
  */
 
+import { requireAdapter } from '../domain/models/helpers';
+
 import {
   useCallback,
   useEffect,
@@ -72,6 +74,7 @@ import {
   isQuotaExceededError,
   readStorageFullKnown,
   RollingBackupMeta,
+  SafetyBackupFailedError,
   STORAGE_FULL_BANNER_MESSAGE,
   StorageProtectionStatus,
   useConnectivityStatus,
@@ -89,7 +92,7 @@ import {
   getDefaultPedigreeBridge,
 } from '../app/pedigreeAppWiring';
 import { setActiveWorkspaceAdapter } from '../storage/activeWorkspaceAdapter';
-import type { IPlatformBridge } from '@engine/bridge';
+import type { IPlatformBridge } from '@engine/bridge/index';
 import type { PendingGoogleCalendarSync } from '../domain/calendarExport';
 import {
   clearPhotoCache,
@@ -332,12 +335,12 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
   } = useSyncOutbox({ syncOperationsRef, setSyncOperations });
 
   const enqueueStoreMutation = useCallback(<T,>(task: () => Promise<T>): Promise<T> => {
-    const run = async () =>
+    const runQueuedWrite = async () =>
       runWithLogicalCounterLock(async () => {
         await syncStaleAndReload(requireAdapter(adapterRef), reloadFromAdapterSilentlyRef.current);
         return task();
       });
-    const next = writeQueueRef.current.then(run, run);
+    const next = writeQueueRef.current.then(runQueuedWrite, runQueuedWrite);
     // Keep queue chain alive even if an individual write rejects
     writeQueueRef.current = next.then(
       () => undefined,
@@ -393,7 +396,11 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     // Also put a short line where the save was made: on a long screen the banner above it is off
     // screen, and the keeper walks away thinking the save worked.
     recordSaveFailure(actionLabel);
-    if (quotaHit) {
+    if (err instanceof SafetyBackupFailedError) {
+      // The typed safety-backup refusal carries its own keeper sentence: nothing changed, and
+      // the two ways out (free space, or download a backup file first).
+      setErrorMessage(err.message);
+    } else if (quotaHit) {
       // The settled sentence for a full browser store: what happened, then the way out.
       writeStorageFullKnown();
       setErrorMessage(STORAGE_FULL_BANNER_MESSAGE);
@@ -1552,6 +1559,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     googleCalendars,
     googleSyncBusy,
     pendingCalendarSync,
+    setPendingCalendarSync,
     connectGoogleCalendar,
     disconnectGoogleCalendar,
     refreshGoogleCalendars,
@@ -1632,8 +1640,3 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
 /** Public shape of the store context value; keeps the decomposition honest at the type level. */
 export type WorkspaceStore = ReturnType<typeof useWorkspaceStore>;
 
-function requireAdapter<T>(ref: { current: T | null }): T {
-  const adapter = ref.current;
-  if (!adapter) throw new Error('Workspace storage adapter is not ready.');
-  return adapter;
-}

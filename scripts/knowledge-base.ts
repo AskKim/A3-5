@@ -544,7 +544,7 @@ function chapterHeading(text: string, relative: string): string {
  * render now rewrites each relative link with the chapter's own depth, so one authored link resolves
  * in both places and neither file has to carry a second copy of the path.
  */
-export function liftChapterLinks(text: string): string {
+function liftChapterLinks(text: string): string {
   return text.replace(/\]\(\.\.\/[^)\s]+\)/g, (match) => match.replace('](../', '](docs/'));
 }
 

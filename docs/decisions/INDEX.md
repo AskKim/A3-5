@@ -150,3 +150,6 @@ This is a hand-kept index of `decisions.json` for reading.
 - 2026-12-23-schema-change-bump-check : Schema-guarded storage changes need a schema version bump; the local check mirrors CI and is not gated yet.
 - 2026-12-23-boot-entry-lock-check : Boot file edits must re-pin the boot-entry lock in the same landing; the local check is not gated yet.
 - 2026-12-23-merge-train-red-main-self-fix-cap-three : On red main the Merge Train tests at most three branches; a real fix lands.
+- 2026-12-24-restore-alpha-1-warm-palette-and-picker : The alpha-1 warm tones and open color pickers win over contrast checks that fail on them.
+- 2026-12-24-add-accessible-high-contrast-palette : A dedicated contrast-safe preset meets all text and border floors; the default palette stays unchanged.
+- 2026-12-24-always-show-summary-strip : The summary strip always shows; Hide strip and the Settings toggle are gone, and old backups ignore the removed setting.

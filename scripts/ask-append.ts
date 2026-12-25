@@ -31,6 +31,7 @@
  * The index is rebuilt through `writeAskIndex`, so a hand-edited `INDEX.md` is fixed by the same command.
  */
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { appendAskEntry, ASK_AUTHORS, ASK_INDEX_PATH, WireRefusal } from './lib/teamAsk';
 
 const USAGE = [
@@ -49,7 +50,7 @@ interface Request {
 }
 
 /** Every flag takes one value; a bare argument is a mistake worth naming. */
-export function parseArgs(argv: string[]): Request {
+function parseArgs(argv: string[]): Request {
   const request: Request = { author: '', extra: [] };
   const flags = new Set(['--author', '--file', '--question', '--answer', '--answered', '--answers']);
   for (let index = 0; index < argv.length; index += 1) {
@@ -114,6 +115,6 @@ function main(): void {
   }
 }
 
-if (process.argv[1] !== undefined && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname)) {
+if (process.argv[1] !== undefined && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url))) {
   main();
 }

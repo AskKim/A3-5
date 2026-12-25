@@ -41,6 +41,7 @@ import {
   subscribeDatabaseWriteState,
 } from './databaseChange';
 import { getSafeLocalStorage } from './storageProbes';
+import { clearDeploymentWorkerAndCaches, scopeStorageKey } from './storageNamespace';
 import {
   getAdjustedNowIsoUtc,
   getConnectivitySnapshot,
@@ -51,7 +52,7 @@ import {
 
 export type PwaUpdatePolicy = 'auto' | 'notify' | 'pinned';
 
-const PWA_UPDATE_POLICY_KEY = 'pedigree_pwa_update_policy_v1';
+const PWA_UPDATE_POLICY_KEY = scopeStorageKey('pedigree_pwa_update_policy_v1');
 
 /**
  * How long a dismissed "update ready" notice stays quiet.
@@ -145,7 +146,7 @@ const OFFLINE_HELPER_MARKER_CACHE = MANUAL_OFFLINE_CACHE_NAME;
 const OFFLINE_HELPER_MARKER_FILE = '__offline-helper-downloaded';
 const OFFLINE_HELPER_MARKER_RECHECK_MS = 2_000;
 
-function notify(): void {
+function notifyPwaUpdateSubscribers(): void {
   for (const listener of listeners) {
     listener();
   }
@@ -153,7 +154,7 @@ function notify(): void {
 
 function setState(patch: Partial<PwaUpdateState>): void {
   currentState = { ...currentState, ...patch };
-  notify();
+  notifyPwaUpdateSubscribers();
 }
 
 export function getPwaUpdateState(): PwaUpdateState {
@@ -429,12 +430,12 @@ export async function refreshPrecacheThroughServiceWorker(timeoutMs = 1_500): Pr
       return;
     }
     let settled = false;
-    const finish = (cleared: number) => {
+    const resolveUpdateCleared = (cleared: number) => {
       if (settled) return;
       settled = true;
       resolve(cleared);
     };
-    const timer = setTimeout(() => finish(-1), timeoutMs);
+    const timer = setTimeout(() => resolveUpdateCleared(-1), timeoutMs);
     try {
       const channel = typeof MessageChannel === 'function' ? new MessageChannel() : null;
       if (!channel) {
@@ -445,13 +446,13 @@ export async function refreshPrecacheThroughServiceWorker(timeoutMs = 1_500): Pr
         const data = event.data as { type?: string; cleared?: number } | undefined;
         if (data?.type !== FRESH_PRECACHE_DONE) return;
         clearTimeout(timer);
-        finish(typeof data.cleared === 'number' ? data.cleared : 0);
+        resolveUpdateCleared(typeof data.cleared === 'number' ? data.cleared : 0);
       };
       controller.postMessage({ type: FRESH_PRECACHE_REQUEST }, [channel.port2]);
     } catch {
       // A worker port that cannot take the message answers the same as no worker: keep the old cache.
       clearTimeout(timer);
-      finish(-1);
+      resolveUpdateCleared(-1);
     }
   });
 
@@ -645,19 +646,17 @@ export async function checkForPwaUpdateNow(options?: {
 }
 
 /**
- * Unregister every service worker for this origin and delete every cache it owns, so the next
- * reload asks the network for the new build. Best-effort: the caller decides how to report a
- * blocked browser.
+ * Unregister this deployment's service worker and delete its precaches, so the next reload asks
+ * the network for the new build. A sibling deployment on the same origin is left alone
+ * (audit #1 finding 5). Best-effort: the caller decides how to report a blocked browser.
  */
 export async function unregisterServiceWorkersAndClearCaches(): Promise<void> {
-  const registrations = (await navigator.serviceWorker?.getRegistrations?.()) ?? [];
-  await Promise.all(registrations.map((registration) => registration.unregister()));
-  const cacheNames = (await globalThis.caches?.keys?.()) ?? [];
-  await Promise.all(cacheNames.map((name) => globalThis.caches.delete(name)));
+  await clearDeploymentWorkerAndCaches();
 }
 
 /**
- * Drop this origin's Workbox precache and runtime caches, returning how many were removed.
+ * Drop this deployment's Workbox precache and runtime-cache entries, returning how many caches
+ * were removed. The worker stays registered; only its build output goes.
  *
  * A chunk that has vanished means the page is running a build the origin replaced. Reloading is not
  * enough on its own when the replacement service worker also failed to install (its precache fetch
@@ -666,16 +665,7 @@ export async function unregisterServiceWorkersAndClearCaches(): Promise<void> {
  * caches hold build output only — keeper data lives in SQLite/IndexedDB — so clearing them is safe.
  */
 export async function purgePrecacheCaches(): Promise<number> {
-  if (typeof caches === 'undefined') return 0;
-  try {
-    const keys = await caches.keys();
-    const targets = keys.filter((key) => /workbox|precache/i.test(key));
-    await Promise.all(targets.map((key) => caches.delete(key)));
-    return targets.length;
-  } catch {
-    // Best-effort cleanup: cache purge failure returns 0.
-    return 0;
-  }
+  return (await clearDeploymentWorkerAndCaches(false))[0];
 }
 
 export function initPwaUpdater(registerSWImpl: RegisterSwFn): void {
@@ -728,7 +718,7 @@ export function initPwaUpdater(registerSWImpl: RegisterSwFn): void {
   if (isDatabaseReloadRequired()) markPreUpgradeBackupVerified(currentState.preUpgradeBackupVerified);
 }
 
-function markOfflineHelperDownloaded(): void {
+function markOfflineHelperStateDownloaded(): void {
   if (getEffectiveOnlineStatus() || currentState.offlineHelperDownloaded) return;
   setState({ offlineHelperDownloaded: true });
 }
@@ -750,7 +740,7 @@ function watchOfflineHelperDownload(): void {
     if (typeof caches === 'undefined' || typeof caches.match !== 'function') return;
     try {
       const hit = await caches.match(markerKey(), { cacheName: OFFLINE_HELPER_MARKER_CACHE });
-      if (hit) markOfflineHelperDownloaded();
+      if (hit) markOfflineHelperStateDownloaded();
     } catch {
       // Cache Storage unavailable: the registration watcher below still covers a live page.
     }
@@ -775,9 +765,9 @@ function watchOfflineHelperDownload(): void {
     .getRegistration()
     .then((registration) => {
       if (!registration) return;
-      if (registration.installing) markOfflineHelperDownloaded();
+      if (registration.installing) markOfflineHelperStateDownloaded();
       registration.addEventListener?.('updatefound', () => {
-        markOfflineHelperDownloaded();
+        markOfflineHelperStateDownloaded();
       });
     })
     .catch(() => undefined);
@@ -874,11 +864,7 @@ export interface ApplyPwaUpdateOptions {
 async function reloadOntoFreshShell(options?: ApplyPwaUpdateOptions): Promise<boolean> {
   const unregister =
     options?.unregisterImpl ??
-    (async (): Promise<number> => {
-      const registrations = (await navigator.serviceWorker?.getRegistrations?.()) ?? [];
-      await Promise.all(registrations.map((registration) => registration.unregister()));
-      return registrations.length;
-    });
+    (async () => (await clearDeploymentWorkerAndCaches())[1]);
   try {
     await unregister();
   } catch {
@@ -1002,11 +988,11 @@ export function usePwaUpdateStatus(): {
   const [state, setLocalState] = useState<PwaUpdateState>(currentState);
 
   useEffect(() => {
-    const sync = () => setLocalState(currentState);
-    listeners.add(sync);
-    sync();
+    const syncUpdateSubscriber = () => setLocalState(currentState);
+    listeners.add(syncUpdateSubscriber);
+    syncUpdateSubscriber();
     return () => {
-      listeners.delete(sync);
+      listeners.delete(syncUpdateSubscriber);
     };
   }, []);
 

@@ -31,7 +31,7 @@ import {
   cleanWorkspacePersonName,
   isDeletedAnimalStub,
   normalizeCurrencyCode,
-  nowIsoUtc,
+  todayDateIso,
   resolveSpeciesProfile,
   resolveSpeciesWeightUnit,
   SpeciesProfile,
@@ -238,7 +238,7 @@ export function generatePetBirthCertificateHtml(
       }
 
       <div class="keepsake">${escapeSafeHtml(keepsakeMessage)}</div>
-      <div class="issued-note">Companion Birth Record Issued ${escapeSafeHtml(formatReadableDate(nowIsoUtc().slice(0, 10)))}</div>
+      <div class="issued-note">Companion Birth Record Issued ${escapeSafeHtml(formatReadableDate(todayDateIso()))}</div>
     </div>
   </div>
 `,
@@ -508,7 +508,7 @@ export function generateBreedingCertificateHtml(
 
     <div class="footer-meta">
       <div>${contactLine ? escapeSafeHtml(contactLine) : escapeSafeHtml(workspaceDisplayName)}</div>
-      <div>Issued ${escapeSafeHtml(formatReadableDate(nowIsoUtc().slice(0, 10)))}</div>
+      <div>Issued ${escapeSafeHtml(formatReadableDate(todayDateIso()))}</div>
     </div>
   </div>
 `,

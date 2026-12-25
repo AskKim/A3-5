@@ -96,8 +96,6 @@ import {
   CareLogType,
   getSpeciesIdentifierLabels,
   countSpeciesTestingRecords,
-  isSampleRecordAnimal,
-  isSampleTestingId,
   collectSampleManagedAnimalIds,
   isAnimalAvailableForSale,
   resolveSpeciesHerdView,
@@ -254,14 +252,13 @@ export function HerdScreen({
     () => countSpeciesTestingRecords(snapshot, speciesProfile.name),
     [snapshot, speciesProfile.name]
   );
-  // A Sample chip is a claim about provenance, so it lasts only while the record is untouched: the
-  // first owner edit moves `updatedAt` past `createdAt` and the chip stops.
+  // Sample animals are always sample animals: the chip stays after an edit, and descendants of a
+  // sample parent carry it too.
   const sampleManagedIds = useMemo(
     () => collectSampleManagedAnimalIds(snapshot.animals),
     [snapshot.animals]
   );
-  const isSampleAnimal = (animal: { id: string; createdAt?: string; updatedAt?: string }) =>
-    isSampleTestingId(animal.id) ? isSampleRecordAnimal(animal) : sampleManagedIds.has(animal.id);
+  const isSampleAnimal = (animal: { id: string }) => sampleManagedIds.has(animal.id);
   const {
     query,
     setQuery,
@@ -327,22 +324,22 @@ export function HerdScreen({
 
   useEffect(() => {
     if (!breedMenuOpen) return;
-    const handleKeyDown = (event: KeyboardEvent) => {
+    const handleHerdKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
       event.preventDefault();
       setBreedMenuOpen(false);
       breedMenuButtonRef.current?.focus();
     };
-    const handlePointerDown = (event: PointerEvent) => {
+    const handleHerdPointerDown = (event: PointerEvent) => {
       if (!breedMenuRef.current?.contains(event.target as Node | null)) {
         setBreedMenuOpen(false);
       }
     };
-    document.addEventListener('keydown', handleKeyDown);
-    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleHerdKeyDown);
+    document.addEventListener('pointerdown', handleHerdPointerDown);
     return () => {
-      document.removeEventListener('keydown', handleKeyDown);
-      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleHerdKeyDown);
+      document.removeEventListener('pointerdown', handleHerdPointerDown);
     };
   }, [breedMenuOpen]);
 
@@ -661,7 +658,7 @@ export function HerdScreen({
     if (missingIds.length === 0) return;
 
     let cancelled = false;
-    const run = async () => {
+    const hydrateShowcasePhotos = async () => {
       try {
         if (store.loadAnimalPhotoDataUrlsBatch) {
           const loaded = await store.loadAnimalPhotoDataUrlsBatch(missingIds);
@@ -683,7 +680,7 @@ export function HerdScreen({
         // Keep thumbnails cleanly if hydration fails
       }
     };
-    void run();
+    void hydrateShowcasePhotos();
     return () => {
       cancelled = true;
     };
@@ -703,6 +700,7 @@ export function HerdScreen({
   // Quick Cage-Side Care/Weight Log state
   const [showLogForm, setShowLogForm] = useState(false);
   const [editingCareLogId, setEditingCareLogId] = useState<string | null>(null);
+  const editingCareLogBaseRevRef = useRef<number | null>(null);
   const [logType, setLogType] = useState<CareLogType>('Weight Check');
   const [logTitle, setLogTitle] = useState('');
   const [logDateIso, setLogDateIso] = useState(todayDateIso());
@@ -773,11 +771,13 @@ export function HerdScreen({
     [animals, herdById, hasCarrierFilter]
   );
 
+  const deferredQuery = React.useDeferredValue(query);
+
   const filteredAnimals = useMemo(
     () =>
       filterAndSortHerdAnimals({
         animals,
-        query,
+        query: deferredQuery,
         statusFilter,
         filterKey,
         sortBy,
@@ -797,7 +797,7 @@ export function HerdScreen({
     [
       animals,
       sampleManagedIds,
-      query,
+      deferredQuery,
       statusFilter,
       filterKey,
       sortBy,
@@ -821,7 +821,7 @@ export function HerdScreen({
     () => ({
       animals,
       sampleManagedIds,
-      query,
+      query: deferredQuery,
       statusFilter,
       filterKey,
       sortBy: 'default' as const,
@@ -840,7 +840,7 @@ export function HerdScreen({
     [
       animals,
       sampleManagedIds,
-      query,
+      deferredQuery,
       statusFilter,
       filterKey,
       breedFilter,
@@ -1110,6 +1110,7 @@ export function HerdScreen({
 
   const startEditCareLog = (log: CareLog) => {
     setEditingCareLogId(log.id);
+    editingCareLogBaseRevRef.current = typeof log._rev === 'number' ? log._rev : null;
     setLogType(log.type);
     setLogDateIso(log.dateIso);
     setLogTitle(log.title || '');
@@ -1168,8 +1169,11 @@ export function HerdScreen({
         ultrasoundFetalCount: isScan ? safeNonNegNumber(logUltrasoundFetalCount, true, 100) : 0,
         notes: logNotes.trim(),
       };
-      const saved = previousLog
-        ? await store.updateCareLog({ ...draft, id: previousLog.id })
+      const saved = editingCareLogId
+        ? await store.updateCareLog(
+            { ...draft, id: editingCareLogId },
+            editingCareLogBaseRevRef.current ?? undefined
+          )
         : await store.addCareLog(draft);
       if (saved !== false) {
         resetLogFields();
@@ -1178,7 +1182,7 @@ export function HerdScreen({
     });
   };
 
-  const recordShowLeg = async (): Promise<ShowLegRecordResult> => {
+  const recordHerdShowLeg = async (): Promise<ShowLegRecordResult> => {
     if (!activeAnimal) {
       return { ok: false, reason: 'No animal is open. The leg was not added.' };
     }
@@ -1334,7 +1338,7 @@ export function HerdScreen({
     typeof window !== 'undefined' ? `${window.location.origin}${window.location.pathname}` : '';
 
   return (
-    <div className={`${activeAnimal ? '' : 'readable-screen '}space-y-0.5 sm:space-y-5 max-sm:-mt-[15px] max-sm:flex max-sm:flex-col max-sm:gap-2 max-sm:space-y-0`}>
+    <div className="space-y-0.5 sm:space-y-5 max-sm:-mt-[15px] max-sm:flex max-sm:flex-col max-sm:gap-2 max-sm:space-y-0">
       {/* Dedicated Single Animal Profile View */}
       {activeAnimal ? (
         <AnimalProfileView
@@ -1366,7 +1370,7 @@ export function HerdScreen({
             logNotes,
             editingCareLogId,
             onEditCareLog: startEditCareLog,
-            onRecordShowLeg: recordShowLeg,
+            onRecordShowLeg: recordHerdShowLeg,
             logTitle,
             logType,
             logUltrasoundFetalCount,

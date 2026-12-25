@@ -40,7 +40,7 @@ import {
   formatPedigreeWeight,
   formatReadableDate,
   formatSexForSpecies,
-  nowIsoUtc,
+  todayDateIso,
   PedigreeGenerationDepth,
   resolveSpeciesProfile,
   resolveSpeciesWeightUnit,
@@ -358,7 +358,7 @@ export function createPedigreePageOps(
   cellBorderRgb: [number, number, number]
 ): PedigreePageOps {
   const ops: string[] = [];
-  const drawText = (
+  const pedigreePdfDrawText = (
     x: number,
     yTop: number,
     text: string,
@@ -374,7 +374,7 @@ export function createPedigreePageOps(
     );
   };
 
-  const drawRect = (
+  const pedigreePdfDrawRect = (
     x: number,
     yTop: number,
     w: number,
@@ -407,7 +407,7 @@ export function createPedigreePageOps(
     ops.push('Q');
   };
 
-  const drawLine = (
+  const pedigreePdfDrawLine = (
     x1: number,
     yTop1: number,
     x2: number,
@@ -433,7 +433,7 @@ export function createPedigreePageOps(
     ops.push(`q ${fmtPt(w)} 0 0 ${fmtPt(h)} ${fmtPt(x)} ${fmtPt(pdfBottom)} cm /${name} Do Q`);
   };
 
-  return { ops, drawText, drawRect, drawLine, drawImage };
+  return { ops, drawText: pedigreePdfDrawText, drawRect: pedigreePdfDrawRect, drawLine: pedigreePdfDrawLine, drawImage };
 }
 
 function renderPedigreePageHeader(
@@ -490,7 +490,7 @@ function renderPedigreePageHeader(
   }${settings.breederName ? ` | Breeder: ${settings.breederName}` : ''}${
     depthStopMark ? ` | ${depthStopMark}` : ''
   }`;
-  const rightMeta = `Generated ${formatReadableDate(nowIsoUtc().slice(0, 10))} | Wright COI: ${coi.coiPercent.toFixed(2)}% (${coi.risk.label})${pageSuffix}`;
+  const rightMeta = `Generated ${formatReadableDate(todayDateIso())} | Wright COI: ${coi.coiPercent.toFixed(2)}% (${coi.risk.label})${pageSuffix}`;
 
   if (isShowCert && !hasLogo) {
     const titleSize = isPortrait ? 15 : 16.5;

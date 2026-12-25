@@ -21,7 +21,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { FormEvent, useCallback, useId, useMemo, useState } from 'react';
+import { FormEvent, useCallback, useDeferredValue, useId, useMemo, useState } from 'react';
 import { ConfirmDeletePrompt } from './ConfirmDeletePrompt';
 import {
   computeMileageLogDeductionCents,
@@ -178,8 +178,10 @@ export function MileageTaxPanel({
     [mileageLogs, yearFilter]
   );
 
+  const deferredSearchQuery = useDeferredValue(searchQuery);
+
   const filteredLogs = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
+    const q = deferredSearchQuery.trim().toLowerCase();
     return mileageLogs.filter((log) => {
       if (yearFilter !== 'all' && !log.dateIso.startsWith(`${yearFilter}-`)) return false;
       if (purposeFilter !== 'all' && log.purpose !== purposeFilter) return false;
@@ -199,7 +201,7 @@ export function MileageTaxPanel({
         log.dateIso.includes(q)
       );
     });
-  }, [mileageLogs, yearFilter, purposeFilter, searchQuery, showById, clientById]);
+  }, [mileageLogs, yearFilter, purposeFilter, deferredSearchQuery, showById, clientById]);
 
   const draftPreviewBreakdown = useMemo(() => {
     const miles = Number.parseFloat(form.miles);
@@ -247,7 +249,7 @@ export function MileageTaxPanel({
     setForm((prev) => ({ ...prev, miles: (end - start).toFixed(1) }));
   };
 
-  const handleSubmit = async (e: FormEvent) => {
+  const submitMileageEntry = async (e: FormEvent) => {
     e.preventDefault();
     const miles = Number.parseFloat(form.miles);
     if (!Number.isFinite(miles) || miles <= 0) {
@@ -323,7 +325,7 @@ export function MileageTaxPanel({
     }
   };
 
-  const handleExportCsv = async () => {
+  const downloadMileageTaxCsv = async () => {
     const csv = exportMileageTaxCsv({
       logs: filteredLogs,
       shows,
@@ -380,7 +382,7 @@ export function MileageTaxPanel({
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            onClick={() => void handleExportCsv()}
+            onClick={() => void downloadMileageTaxCsv()}
             className="min-h-[38px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
           >
             <Download className="w-3.5 h-3.5" aria-hidden="true" />
@@ -674,7 +676,7 @@ export function MileageTaxPanel({
           className="fixed inset-0 kb-overlay z-(--z-modal) bg-black/60 backdrop-blur-xs flex items-center justify-center"
         >
           <form
-            onSubmit={(e) => void handleSubmit(e)}
+            onSubmit={(e) => void submitMileageEntry(e)}
             className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-2xl kb-sheet-90vh overflow-y-auto p-5 space-y-4 shadow-2xl scrollbar-themed"
           >
             <div className="flex items-start justify-between gap-3">

@@ -16,7 +16,7 @@
 
 import { utf8StringToBytes } from '@engine/binaryEncoding';
 import { escapeIcsText, foldIcsContentLines, formatIcsAlarmTrigger } from '@engine/codecs/textFormats';
-import { formatUtcStamp } from '../../packages/engine/src/engine/codecs/icsStamp';
+import { formatUtcStamp } from '@engine/codecs/icsStamp';
 import { sha256HexPure } from '@engine/primitives/crypto';
 import {
   escapeRegExp,
@@ -41,6 +41,7 @@ import {
   linkedAnimalStatusLabel,
   YMD_DATE,
 } from './models';
+
 
 export const CALENDAR_ALARM_LEAD_OPTIONS: Array<{ minutes: number; label: string }> = [
   { minutes: 0, label: 'At scheduled task time' },

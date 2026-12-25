@@ -111,7 +111,7 @@ describe('sample parent reminder in Add/Edit Rabbit', () => {
     expect(warning()?.textContent).toMatch(/remove the sample parent/i);
   });
 
-  it('does not warn for a built-in sample animal the keeper already edited', () => {
+  it('still warns for a built-in sample animal the keeper already edited', () => {
     const editedSeedSire = makeAnimal('seed-edited-sire', {
       name: 'Edited Sample Buck',
       sex: 'Male',
@@ -135,7 +135,8 @@ describe('sample parent reminder in Add/Edit Rabbit', () => {
       />
     );
     pickParent(/^Sire/, editedSeedSire);
-    expect(warning()).toBeNull();
+    // Sample animals are always sample animals; editing the parent does not unflag offspring.
+    expect(warning()?.textContent).toMatch(/sample data too/i);
   });
 });
 

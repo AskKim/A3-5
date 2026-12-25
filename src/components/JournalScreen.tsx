@@ -39,7 +39,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { FormEvent, useCallback, useId, useMemo, useRef, useState } from 'react';
+import { FormEvent, useCallback, useDeferredValue, useId, useMemo, useRef, useState } from 'react';
 import { ConfirmDeletePrompt } from './ConfirmDeletePrompt';
 import {
   createJournalEntryDraft,
@@ -244,11 +244,13 @@ export function JournalScreen({
 
   const stats = useMemo(() => summarizeJournalStats(journalEntries), [journalEntries]);
 
+  const deferredQuery = useDeferredValue(query);
+
   const filteredEntries = useMemo(() => {
     const base = filterAndSearchJournalEntries(
       journalEntries,
       {
-        query,
+        query: deferredQuery,
         colorCategory: categoryFilter,
         minStars: minStarsFilter,
         pinnedOnly,
@@ -257,7 +259,7 @@ export function JournalScreen({
     );
     if (activeMonthFilter === 'all') return base;
     return base.filter((e) => e.entryDateIso.startsWith(activeMonthFilter));
-  }, [journalEntries, query, categoryFilter, minStarsFilter, pinnedOnly, activeMonthFilter, animals]);
+  }, [journalEntries, deferredQuery, categoryFilter, minStarsFilter, pinnedOnly, activeMonthFilter, animals]);
 
   const monthGroups = useMemo(
     () => groupJournalEntriesByMonthAndDate(filteredEntries),
@@ -377,7 +379,7 @@ export function JournalScreen({
     await downloadTextFile(`${slug}-journal-${todayDateIso()}.md`, md, 'text/markdown;charset=utf-8');
   };
 
-  const handleExportCsv = async () => {
+  const downloadJournalCsv = async () => {
     const csv = exportJournalCsv(filteredEntries, animals);
     const slug = speciesProfile.name.toLowerCase().replace(SLUG_NON_ALNUM_PATTERN, '-');
     await downloadTextFile(`${slug}-journal-${todayDateIso()}.csv`, csv, 'text/csv;charset=utf-8');
@@ -430,7 +432,7 @@ export function JournalScreen({
           </button>
           <button
             type="button"
-            onClick={() => void handleExportCsv()}
+            onClick={() => void downloadJournalCsv()}
             className="min-h-[38px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
           >
             <Download className="w-3.5 h-3.5" aria-hidden="true" />

@@ -452,7 +452,6 @@ function buildSettings(spec: TierSpec): WorkspaceSettings {
     pedigreePreviewGenerations: 4,
     themeMode: 'light',
     imageOptimizationPreset: 'balanced',
-    showHomeSummaryGrid: true,
     workspaceNameOnboarded: true,
     setupCompletedAt: FIXED_TS,
     initialWorkspaceMode: 'import',

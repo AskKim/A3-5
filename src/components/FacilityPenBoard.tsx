@@ -52,7 +52,8 @@ interface FacilityPenBoardProps {
   onClearHighlightedCage?: () => void;
   onOpenAnimal: (animalId: string) => void;
   onSaveCage: (
-    draft: Omit<CageLocation, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
+    draft: Omit<CageLocation, 'id' | 'createdAt' | 'updatedAt'> & { id?: string },
+    baseRev?: number
   ) => Promise<boolean | void> | void;
   onDeleteCage: (id: string) => void;
   onAssignAnimalToCage?: (animalId: string, nextCageLabel: string) => Promise<boolean | void> | void;
@@ -161,13 +162,13 @@ export function FacilityPenBoard({
     return out;
   }, [boardModel.sections]);
 
-  const handleSaveEditedCage = async (cage: CageLocation) => {
+  const savePenEditedCage = async (cage: CageLocation) => {
     if (!editDraft || !editDraft.label.trim()) return;
     await actionLock.runKeyLocked(`edit:${cage.id}`, async () => {
       const feedStockRemaining = parseOptionalPosNum(editDraft.feedStockRemaining);
       const feedLowThreshold = parseOptionalPosNum(editDraft.feedLowThreshold);
       const maintenanceIntervalDays = parseOptionalPosInt(editDraft.maintenanceIntervalDays);
-      const saved = await onSaveCage({
+      const draft = {
         id: cage.id,
         species: cage.species,
         label: editDraft.label.trim(),
@@ -185,7 +186,11 @@ export function FacilityPenBoard({
         maintenanceIntervalDays,
         maintenanceTaskLabel: editDraft.maintenanceTaskLabel.trim() || undefined,
         lastMaintenanceDateIso: editDraft.lastMaintenanceDateIso.trim() || undefined,
-      });
+      };
+      const saved =
+        editDraft._baseRev == null
+          ? await onSaveCage(draft)
+          : await onSaveCage(draft, editDraft._baseRev);
       if (saved !== false) {
         setEditingCageId(null);
         setEditDraft(null);
@@ -226,7 +231,7 @@ export function FacilityPenBoard({
     });
   };
 
-  const handleConfirmOverCapacityAssign = async () => {
+  const confirmPenCageAssign = async () => {
     if (!pendingCageAssignConfirm || !onAssignAnimalToCage) return;
     const { cageId, cageLabel: targetLabel, animalId } = pendingCageAssignConfirm;
     await actionLock.runKeyLocked(`assign:${cageId}`, async () => {
@@ -315,8 +320,8 @@ export function FacilityPenBoard({
       handleLogMaintenanceDone={handleLogMaintenanceDone}
       handleAdjustFeedStock={handleAdjustFeedStock}
       handleQuickAssign={handleQuickAssign}
-      handleConfirmOverCapacityAssign={handleConfirmOverCapacityAssign}
-      handleSaveEditedCage={handleSaveEditedCage}
+      confirmPenCageAssign={confirmPenCageAssign}
+      savePenEditedCage={savePenEditedCage}
     />
   );
 

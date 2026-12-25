@@ -20,7 +20,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 export const REHEARSAL_VITEST_CONFIG = 'vitest.rehearsal.config.ts';
-export const REHEARSAL_JSDOM_SETUP_FILE = './vitest.setup.jsdom.ts';
+const REHEARSAL_JSDOM_SETUP_FILE = './vitest.setup.jsdom.ts';
 
 /** Resolve through the OS so Windows expands 8.3 short names to the long spelling. */
 function resolveNativeRealpath(value: string): string {

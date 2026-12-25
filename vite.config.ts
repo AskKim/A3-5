@@ -159,7 +159,7 @@ function minifyBuiltHtmlPlugin(): Plugin {
   };
 }
 
-export function stripDevSourceMapTrailer(text: string): string {
+function stripDevSourceMapTrailer(text: string): string {
   let out = text;
   const inlineJsIdx = out.lastIndexOf('//# sourceMappingURL=data:');
   if (inlineJsIdx !== -1) {
@@ -843,7 +843,7 @@ export default defineConfig(() => {
           // One sentence for every description surface (meta, OG, Twitter, JSON-LD, manifest): five
           // different phrasings split the entity across names nothing matches on.
           description:
-            'Free, open-source, offline-first multi-species livestock registry, pedigree generator, task manager, and Wright COI genetics lab. Works 100% offline with local SQLite.',
+            'Free, open-source, offline-first livestock registry and pedigree generator with Wright COI genetics. Works 100% offline.',
           theme_color: '#141814',
           background_color: '#141814',
           display: 'standalone',
@@ -1168,8 +1168,11 @@ export default defineConfig(() => {
                 // adds no chunk, no precache entry, no static edge from either importer and no boot
                 // byte. A keeper build omits AdminScreen and stubs AdminQuickAddPanel to `() => null`,
                 // so none of these modules are in its graph and its DialogShell chunk is unchanged.
+                // `SampleParentWarning` rides here too: five lazy creation doors import it, and left
+                // alone it is its own chunk and precache entry for under a KiB of warning. Every
+                // door already loads this chunk, so grouping adds no chunk, entry or boot byte.
                 name: 'DialogShell',
-                test: /[\\/]src[\\/]components[\\/]DialogShell\.tsx$|[\\/]src[\\/]app[\\/]ports[\\/]storageStress\.ts$|[\\/]src[\\/]app[\\/]adminQuickAddPack\.ts$|[\\/]src[\\/]domain[\\/]storageStress\.ts$/,
+                test: /[\\/]src[\\/]components[\\/](?:DialogShell|SampleParentWarning)\.tsx$|[\\/]src[\\/]app[\\/]ports[\\/]storageStress\.ts$|[\\/]src[\\/]app[\\/]adminQuickAddPack\.ts$|[\\/]src[\\/]domain[\\/]storageStress\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 13,
               },

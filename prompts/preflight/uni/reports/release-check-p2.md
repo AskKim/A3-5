@@ -1,37 +1,31 @@
 <!-- SPDX-FileCopyrightText: 2024-2026 AskKim -->
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
-# Release Check, half 2 | 2026-12-12T23:35:00Z | freebuff | 0.1.0-alpha.3@aecd8cce
+# Release Check, half 2 | 2026-12-25T03:48:00Z | nora | 0.1.0-alpha.4@2826c9cc1
 
 ## Verdict
-FLAG (flagged=2 unresolved=2) — the export-door bug from the first pass is fixed and proven; the full gate
-is still red on a different bug, and the sweep is still too old to certify.
+FLAG (flagged=4 unresolved=4) — the gates, build, chunk graph, hidden-omission check, subpath build and machine version check are green at `2826c9cc1`; CI run `51737720178` on `main` `ff9003e37` closes coverage and browser reflow for that commit; gap 1 remains open because main moved after the sweep stamp, and Kim's three human rows remain open.
 
 ## Inventory
-- Sweep freshness: **BLOCKED**. `ok: false`, `elapsed_hours` 224 against a 24-hour limit, and
-  `phase_a_scope_delta` still lists the tree. Freshness is stamped only when Phase A transitions to
-  complete, so clearing it means running the 17-step sweep again at this tree, not editing a field.
-- Full gate, pass 1 at `a28ca094`: `npm run verify` exit 1 on
-  `src/components/__tests__/backupExportSurfaces.render.test.tsx`, 2 of 17.
-- Full gate, pass 2 at `aecd8cce` with the fix: the export-door tests now **PASS** (18 tests across that
-  file and the new guard test). `verify:gates` PASSES. The red moved to
-  `src/hooks/__tests__/useBreedingResiduals.test.ts` (1 of 12) and
-  `src/hooks/__tests__/careAndBreedingWritesResiduals.test.ts` (1 of 31):
-  `expected { … } to match object { status: 'Junior', damId: 'dam-1' }` and `expected 'D1-K2' to be ''`.
-  Reproduced on a clean worktree of `aecd8cce` with no local changes, so it is main's red and not this
-  branch's.
-- Build and chunk graph: `npm run build` exit 0, `dist/` 7.2 MB, `verify:chunks` PASS.
-- Precache: 4490 KiB over 146 entries, equal to `scripts/chunk-budget.json`. Not moved here.
-- Version unification: `PASS — 9 checks: 0.1.0-alpha.3 (alpha), schema 6 (min direct 4), Android
-  versionCode 2, changelogs/2.txt 223-char release notes`.
-- Tag mechanics, recovery plan and post-merge rows: unchanged from the first pass of this half.
+- Sweep freshness: the alpha.4 sweep reports 17/17 completed with `missing: []`, and `docs/preflight-state.json` names `active_branch: main` with 17 completed entries at `10e732051` (2026-12-25; `preflight-state.mjs --require-sweep --branch main --version 0.1.0-alpha.4` exited 0 on that branch before landing and landed as merge `25b8602df`). Read-back on `origin/main` `25b8602df` exits 1 with `phase_a_scope_delta`: 29 Phase-A scope files changed after `10e732051` while the train waited, so gap 1 remains open (see `docs/agent/state/ALPHA4-SWEEP-MAIN-2026-12-25.md`).
+- Full gate: `verify:gates` PASS, 53 of 53. `verify:coverage` NOT RUN on this machine — it did not finish inside the 5-minute command limit on this machine. `verify:test-baseline` NOT RUN on this machine — the full `npm run verify` chain did not reach it after coverage stopped. CI run `51737720178` on `main` `ff9003e37` (2026-12-25, workflow `CI`, conclusion `success`, started 06:13Z, finished 06:21Z) passed all four jobs: `Classify changed paths`, `schema-guard / check-migration`, `Build & Size Checks`, and `Test, Typecheck & Build` (which runs `verify:coverage` and `verify:test-baseline`). This CI result covers commit `ff9003e37` only; later commits are not covered by that run.
+- Browser reflow: `verify:reflow-browser` BLOCKED on this machine — Chromium is installed, but the system library `libnspr4` is missing and `scripts/setup-browser-libs.sh` failed on apt signing keys. CI run `51737720178` on `main` `ff9003e37` (2026-12-25, workflow `CI`, job `Test, Typecheck & Build`) PASS — it installs the headless browser and verifies every screen at 400% and 200% zoom. This CI result covers commit `ff9003e37` only; later commits are not covered by that run.
+- Build and build stamp: `npm run build` PASS at `2826c9cc` — 186 dist files, 8,201,798 B, precache 123 entries / 4639.80 KiB.
+- Chunk graph and hidden omission: `verify:chunks` PASS. `verify:hidden-omission` PASS — 16 hidden screens absent, 123/133 precache entries, 4642 KiB of 4655.
+- Subpath and indexability: `npm run build -- --base="/A3-5/"` PASS with `robots.txt`, `sitemap.xml` and `404.html`; `verify:site-identity` PASS. Root rebuild PASS; `verify:indexability` PASS.
+- Bundle sanity: against alpha.3 (from the 2026-12-24 report: 6,246,212 B, 184 files, 127 entries / 4607.72 KiB): raw files +31.3%, precache +32.08 KiB. Kim accepted the 30% growth for `sqlite-wasm`.
+- Tag mechanics: no tags on origin; next tag would be `v0.1.0-alpha.4`; Android `versionCode` 3 against previous 2.
+- Recovery plan: anchors now read `version=0.1.0-alpha.4`, `schema=6`, `apk=3`, `next=v0.1.0-alpha.5`. The stale alpha.4 hotfix line is gone.
+- Human rows open: `release-post-merge-smoke`, `release-offline-reload`, `account-verification-strings`. These are Kim's.
 
 ## Unresolved
-| Finding | Owner action |
-| --- | --- |
-| Two breeding tests fail on `aecd8cce` itself: a registered junior comes back without `status: 'Junior'` and a tattoo/dam link reads `D1-K2` where `''` is expected | A code fix in the breeding hooks. Not a decision. |
-| Sweep is 224 hours old with a full-tree scope delta | Run the 17-step sweep at this tree, then re-run this half |
+| Finding | Why | Owner action |
+| --- | --- | --- |
+| Gap 1: alpha.4 sweep freshness on current `main` | Sweep was clean at `10e732051` before landing, but read-back on `origin/main` `25b8602df` exits 1 with `phase_a_scope_delta` after 29 Phase-A scope files changed while the train waited | Next sweep run: start at `a11y-check` on newest main, rerun 17/17, stamp and land only when `preflight-state --require-sweep --branch main` exits 0 on main after merge |
+| `release-post-merge-smoke` is open (`src/domain/humanAttentionRegister.ts:111`) | Human-only row: needs a person on a fresh incognito window of the live URL | Kim: load the live URL fresh, confirm the version string and zero console errors, then close the row in the register |
+| `release-offline-reload` is open (`src/domain/humanAttentionRegister.ts:127`) | Human-only row: needs a device in airplane mode | Kim: load online, switch to airplane mode, reload and confirm it opens from cache, then close the row |
+| `account-verification-strings` (absorbs `account-search-console` and `account-bing`) is open and hard (`src/domain/humanAttentionRegister.ts:695-712`, note line 704) | Owner-only secrets and search-console work; cannot be done in this chat | Kim: add `GOOGLE_SITE_VERIFICATION`, `BING_SITE_VERIFICATION`, `INDEXNOW_KEY` under repository Actions secrets, verify both properties and submit the sitemap, then close the row |
 
 ## Files Changed
 - `prompts/preflight/uni/reports/release-check-p2.md`
 
-SEVERITY: crit=0 high=2 med=0 low=0 info=1
+SEVERITY: crit=0 high=1 med=0 low=3 info=0

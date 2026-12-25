@@ -30,12 +30,13 @@ import {
 import {
   AnimalImportConflict,
   buildAnimalContradictions,
+  sampleParentImpactFor,
 } from './conflictResolver';
 import {
   PlatformImportPreview,
   StagedImportedPhoto
 } from './importerTypes';
-import { deterministicEntityId, pickCell } from './herdBossNormalization';
+import { herdBossEntityId, pickCell } from './herdBossNormalization';
 import {
   HERDBOSS_PLATFORM_ID,
   HERDBOSS_PLATFORM_NAME,
@@ -118,7 +119,7 @@ function importWeightRows(
           ]);
 
           careLogs.push({
-            id: deterministicEntityId(
+            id: herdBossEntityId(
               'weight',
               matchedAnimal.species,
               `${matchedAnimal.id}-${dateIso}-${grams}-${idx}`
@@ -218,7 +219,7 @@ function importTreatmentRows(
           const logType: CareLogType = isHoofOrShear ? 'Grooming & Hoof' : 'Health / Vet';
 
           careLogs.push({
-            id: deterministicEntityId(
+            id: herdBossEntityId(
               'treat',
               matchedAnimal.species,
               `${matchedAnimal.id}-${dateIso}-${medName || idx}`
@@ -242,7 +243,7 @@ function importBreedingRows(
   table: HerdBossImportRunState['classifiedTables'][number]['table'],
   usedCols: Set<string>
 ): void {
-  const { breedings, ensureSpecies, findAnimalByAnyToken, resolveOrCreateAncestor, ts, workingSpeciesProfiles } = state;
+  const { breedings, ensureHerdBossSpecies, findAnimalByAnyToken, resolveOrCreateAncestor, ts, workingSpeciesProfiles } = state;
         table.rows.forEach((row, idx) => {
           const rawSpecies = pickCell(row, table.normHeaderMap, usedCols, ['species', 'animaltype']);
           const sireToken = pickCell(row, table.normHeaderMap, usedCols, [
@@ -277,7 +278,7 @@ function importBreedingRows(
           const spName =
             matchedDam?.species ||
             matchedSire?.species ||
-            ensureSpecies(rawSpecies, table.baseName).name;
+            ensureHerdBossSpecies(rawSpecies, table.baseName).name;
           const spProfile = resolveSpeciesProfile(spName, workingSpeciesProfiles);
 
           const bredDateIso = normalizeFlexibleDateIso(
@@ -381,7 +382,7 @@ function importBreedingRows(
               : '');
 
           breedings.push({
-            id: deterministicEntityId(
+            id: herdBossEntityId(
               'breeding',
               spName,
               `${sireId || sireToken}-${damId || damToken}-${effectiveBredIso}-${idx}`
@@ -413,7 +414,7 @@ function importNotesTaskRows(
   table: HerdBossImportRunState['classifiedTables'][number]['table'],
   usedCols: Set<string>
 ): void {
-  const { careLogs, ensureSpecies, findAnimalByAnyToken, tasks, ts } = state;
+  const { careLogs, ensureHerdBossSpecies, findAnimalByAnyToken, tasks, ts } = state;
         table.rows.forEach((row, idx) => {
           const rawSpecies = pickCell(row, table.normHeaderMap, usedCols, ['species', 'animaltype']);
           const animalToken = pickCell(row, table.normHeaderMap, usedCols, [
@@ -445,7 +446,7 @@ function importNotesTaskRows(
 
           if (matchedAnimal && (body || title)) {
             careLogs.push({
-              id: deterministicEntityId(
+              id: herdBossEntityId(
                 'note',
                 matchedAnimal.species,
                 `${matchedAnimal.id}-${dateIso}-${idx}`
@@ -462,14 +463,14 @@ function importNotesTaskRows(
               updatedAt: ts,
             });
           } else if (title || body) {
-            const sp = ensureSpecies(rawSpecies, table.baseName);
+            const sp = ensureHerdBossSpecies(rawSpecies, table.baseName);
             const completedRaw = pickCell(row, table.normHeaderMap, usedCols, [
               'completed',
               'done',
               'status',
             ]).toLowerCase();
             tasks.push({
-              id: deterministicEntityId('task', sp.name, `${title || body}-${dateIso}-${idx}`),
+              id: herdBossEntityId('task', sp.name, `${title || body}-${dateIso}-${idx}`),
               species: sp.name,
               title: title || body.slice(0, 80),
               category: 'Other',
@@ -491,10 +492,10 @@ function importShowRows(
   table: HerdBossImportRunState['classifiedTables'][number]['table'],
   usedCols: Set<string>
 ): void {
-  const { ensureSpecies, shows, ts } = state;
+  const { ensureHerdBossSpecies, shows, ts } = state;
         table.rows.forEach((row, idx) => {
           const rawSpecies = pickCell(row, table.normHeaderMap, usedCols, ['species', 'animaltype']);
-          const sp = ensureSpecies(rawSpecies, table.baseName);
+          const sp = ensureHerdBossSpecies(rawSpecies, table.baseName);
           const showName =
             pickCell(row, table.normHeaderMap, usedCols, ['showname', 'name', 'event', 'fair']) ||
             'Imported Show';
@@ -510,7 +511,7 @@ function importShowRows(
             'notes',
           ]);
           shows.push({
-            id: deterministicEntityId('show', sp.name, `${showName}-${eventDateIso}-${idx}`),
+            id: herdBossEntityId('show', sp.name, `${showName}-${eventDateIso}-${idx}`),
             species: sp.name,
             name: showName,
             location,
@@ -702,7 +703,7 @@ for (const [animalId, queuedList] of queuedImagesByAnimal.entries()) {
 
       ordered.forEach((q, idx) => {
         if (!q.entry.imageBytes) return;
-        const photoId = deterministicEntityId(
+        const photoId = herdBossEntityId(
           'photo',
           ownerAnimal.species,
           `${ownerAnimal.id}-${idx}-${q.entry.baseName}`
@@ -816,6 +817,13 @@ if (animalsById.size === 0 && breedings.length === 0 && careLogs.length === 0 &&
         `Detected ${missingPhotoZipRefsCount} animal photo reference(s) in your CSV data, but no image files are staged yet. Add the companion HerdBoss Photos .ZIP above if you'd like to import & optimize those photos automatically.`
       );
     }
+const sampleParentImpact = sampleParentImpactFor(
+      existingSnapshot.animals,
+      animalsById.values(),
+      speciesDetectedSet,
+      breedings
+    );
+    if (sampleParentImpact) warnings.push(sampleParentImpact.warning);
 const reportLines: string[] = [
       `Importer: ${HERDBOSS_PLATFORM_NAME}`,
       `Archives (${archiveNames.length}): ${archiveNames.join(', ')}`,
@@ -858,6 +866,7 @@ return {
       tasks,
       careLogs,
       shows,
+      sampleParentImpact,
       schemaDiagnosticReport: reportLines.join('\n'),
     };
 }

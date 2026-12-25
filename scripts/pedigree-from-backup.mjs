@@ -46,7 +46,6 @@ const FALLBACK_SETTINGS = {
   defaultGenerations: GENERATIONS,
   themeMode: 'light',
   imageOptimizationPreset: 'balanced',
-  showHomeSummaryGrid: true,
   workspaceNameOnboarded: true,
   setupCompletedAt: '',
   initialWorkspaceMode: 'empty',

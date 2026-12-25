@@ -101,7 +101,7 @@ export interface OpfsVaultDeps extends SliceRestorePorts {
   storage?: OpfsVaultStoragePort;
 }
 
-const resolveStorage = (deps: OpfsVaultDeps): OpfsVaultStoragePort =>
+const resolveOpfsVaultStorage = (deps: OpfsVaultDeps): OpfsVaultStoragePort =>
   deps.storage ?? OPFS_VAULT_STORAGE_PORT;
 
 /**
@@ -119,9 +119,9 @@ export async function saveManualOpfsVaultBackupAction(
   try {
     await (await loadPendingKeeperAction()).b('backup', deps.snapshot);
     const hydrated = await deps.hydrateSnapshotForExport(deps.snapshot);
-    const storage = resolveStorage(deps);
+    const storage = resolveOpfsVaultStorage(deps);
     const opfsSupported = storage.isOpfsSupported();
-    const [, opfsRes, nativeRes] = await Promise.allSettled([
+    const [rollingRes, opfsRes, nativeRes] = await Promise.allSettled([
       storage.saveRollingSnapshotBackup(hydrated),
       opfsSupported
         ? storage.saveOpfsVaultBackup(hydrated, {
@@ -132,6 +132,9 @@ export async function saveManualOpfsVaultBackupAction(
       deps.mirrorToNativeVault(hydrated),
     ]);
     const meta = opfsRes.status === 'fulfilled' ? opfsRes.value : null;
+    const noCopyMessage =
+      'No Backup Copy saved; download a backup.';
+    const rollingSaved = rollingRes.status === 'fulfilled' && rollingRes.value;
     const mirroredNative = nativeRes.status === 'fulfilled' && nativeRes.value;
     await deps.refreshVaultAndColdStore();
     if (mirroredNative) {
@@ -144,14 +147,27 @@ export async function saveManualOpfsVaultBackupAction(
       );
       return null;
     }
+    if (!opfsSupported && !rollingSaved && !mirroredNative) {
+      // The rolling write reports failure by resolving false, not by rejecting: without this
+      // check the keeper was told a Backup Copy was saved when nothing landed anywhere.
+      deps.reportPersistenceFailure(
+        action,
+        rollingRes.status === 'rejected'
+          ? rollingRes.reason
+          : new Error(
+              noCopyMessage
+            )
+      );
+      return null;
+    }
     await (await loadPendingKeeperAction()).c();
     clearStorageFullKnown();
     deps.notify(
       meta
         ? `Saved Backup Copy (${meta.animalCount} animal${meta.animalCount === 1 ? '' : 's'}, ${meta.photoCount} photo${meta.photoCount === 1 ? '' : 's'} · ${formatByteSizePure(meta.byteSize)}).`
         : mirroredNative
-          ? 'Saved Backup Copy to rolling browser storage and the Android app backup.'
-          : 'Saved Backup Copy to rolling browser storage (local file storage is unavailable in this browser).'
+          ? 'Saved Backup Copy.'
+          : 'Saved Backup Copy to browser storage (local file storage unavailable here).'
     );
     return meta || null;
   } catch (err) {
@@ -166,7 +182,7 @@ export async function saveManualOpfsVaultBackupAction(
  * Restore without touching the mutation queue. Callers that already hold the queue (the
  * wiped-recovery path) use this so the restore never waits on its own lock.
  */
-export async function restoreOpfsVaultBackupUnqueued(
+async function restoreOpfsVaultBackupUnqueued(
   deps: OpfsVaultDeps,
   key: string
 ): Promise<void> {
@@ -206,7 +222,7 @@ export async function restoreOpfsVaultBackupUnqueued(
       },
     },
     async () => {
-      const loaded = await resolveStorage(deps).loadOpfsVaultBackup(
+      const loaded = await resolveOpfsVaultStorage(deps).loadOpfsVaultBackup(
         key,
         deps.snapshotRef.current?.settings
       );
@@ -228,7 +244,7 @@ export async function downloadOpfsVaultBackupAction(
   deps: OpfsVaultDeps,
   key: string
 ): Promise<void> {
-  const storage = resolveStorage(deps);
+  const storage = resolveOpfsVaultStorage(deps);
   const res = await storage.readOpfsVaultBackupBlob(key);
   if (!res) {
     deps.notify('Could not read that backup file. Reload and try again.');
@@ -245,8 +261,12 @@ export async function deleteOpfsVaultBackupAction(
   deps: OpfsVaultDeps,
   key: string
 ): Promise<void> {
-  await resolveStorage(deps).deleteOpfsVaultBackup(key);
+  const removed = await resolveOpfsVaultStorage(deps).deleteOpfsVaultBackup(key);
   await deps.refreshVaultAndColdStore();
+  if (!removed) {
+    deps.reportPersistenceFailure('delete backup snapshot', 'Delete failed.');
+    return;
+  }
   deps.notify('Removed backup from this browser.');
 }
 

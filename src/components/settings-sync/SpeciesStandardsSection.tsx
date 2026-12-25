@@ -6,11 +6,12 @@
  * PART 2 — FOR AI / DEVELOPERS: IMP-597; the bindings slice this panel reads is its props type.
  */
 
-import { ChevronDown, ChevronUp, Plus, Sparkles } from 'lucide-react';
+import { Plus, Sparkles } from 'lucide-react';
 
 import type { SettingsSyncBindings } from './useSettingsSyncBindings';
 import { WEIGHT_UNIT_LABELS } from './settingsSyncTypes';
 import { WEIGHT_UNIT_OPTIONS } from '../../domain/models';
+import { SettingsSectionFrame } from './SettingsSectionFrame';
 
 type SpeciesStandardsSectionProps = Pick<
   SettingsSyncBindings,
@@ -53,214 +54,181 @@ export function SpeciesStandardsSection(props: SpeciesStandardsSectionProps) {
 
   return (
     <>
-            <section
-              id={`${baseId}-section-species_standards`}
-              aria-labelledby={`${baseId}-heading-species_standards`}
-              className="scroll-mt-4 bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-3xl p-5 sm:p-6 space-y-5 shadow-xs"
+            <SettingsSectionFrame
+              baseId={baseId}
+              id="species_standards"
+              icon={Sparkles}
+              title="Species & Pedigree Standards"
+              meta={`${defaultSpecies} · ${WEIGHT_UNIT_LABELS[preferredUnit]} · ${currencyCode} · ${defaultGenerations} Gen`}
+              description="Primary species, startup landing page, weight units, currency, and pedigree depth"
+              open={subunitOpen.species_standards}
+              onToggle={() => toggleSubunit('species_standards')}
             >
+    {/* Flat species and startup settings */}
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <button
+          type="button"
+          onClick={() => setShowCustomSpeciesModal(true)}
+          className="min-h-[44px] px-3 py-1 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shadow-2xs hover:opacity-95"
+        >
+          <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+          <span>Add Livestock</span>
+        </button>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label
+            htmlFor={`${baseId}-defaultSpecies`}
+            className="block text-xs font-semibold text-[var(--workspace-ink)] mb-1"
+          >
+            Default Primary Species
+          </label>
+          <select
+            id={`${baseId}-defaultSpecies`}
+            value={defaultSpecies}
+            onChange={(e) => setDefaultSpecies(e.target.value)}
+            className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-medium"
+          >
+            {speciesProfiles.map((sp) => (
+              <option key={sp.id} value={sp.name}>
+                {sp.name}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div>
+          <label
+            htmlFor={`${baseId}-pinnedLandingSpecies`}
+            className="block text-xs font-semibold text-[var(--workspace-ink)] mb-1"
+          >
+            Pinned Startup Landing Page
+          </label>
+          <select
+            id={`${baseId}-pinnedLandingSpecies`}
+            value={pinnedLandingSpecies}
+            onChange={(e) => setPinnedLandingSpecies(e.target.value)}
+            className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-medium"
+          >
+            <option value="" title="All-Species Home Page (Summary Cards)">
+              All-Species Home Page
+            </option>
+            {speciesProfiles.map((sp) => (
+              <option key={sp.id} value={sp.name}>
+                Open Directly Inside {sp.name} Hub
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      {/* Configured Species Overview Badges */}
+      <div className="p-3.5 rounded-2xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2">
+        <div className="text-xs font-semibold text-[var(--workspace-ink)]">
+          Configured Species Profiles ({speciesProfiles.length})
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          {speciesProfiles.map((sp) => (
+            <span
+              key={sp.id}
+              className="px-2.5 py-1 rounded-xl text-xs font-medium bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-[var(--workspace-ink)]"
+            >
+              {sp.name}
+            </span>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    {/* Subsection B: Units, Currency & Pedigree Standards */}
+    <div className="pt-4 border-t border-[var(--workspace-border)] space-y-4">
+      <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--workspace-muted)]">
+        Units, Currency &amp; Pedigree Standards
+      </h3>
+
+      {/* Default Weight Unit */}
+      <div className="space-y-2">
+        <span className="block text-xs font-semibold text-[var(--workspace-ink)]">
+          Default Weight Display Unit. A species can set its own unit.
+        </span>
+        <div className="grid grid-cols-3 gap-2">
+          <span className="col-span-3 text-xs font-semibold">Imperial</span>
+          {WEIGHT_UNIT_OPTIONS.slice(0, 3).map(weightButton)}
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          <span className="col-span-2 text-xs font-semibold">Metric</span>
+          {WEIGHT_UNIT_OPTIONS.slice(3).map(weightButton)}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {/* Currency */}
+        <div>
+          <label
+            htmlFor={`${baseId}-currencyCode`}
+            className="block text-xs font-semibold text-[var(--workspace-ink)] mb-1"
+          >
+            Report Currency
+          </label>
+          <select
+            id={`${baseId}-currencyCode`}
+            value={currencyCode}
+            onChange={(e) => setCurrencyCode(e.target.value)}
+            className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono"
+          >
+            <option value="USD">USD ($)</option>
+            <option value="CAD">CAD (CA$)</option>
+            <option value="GBP">GBP (£)</option>
+            <option value="EUR">EUR (€)</option>
+            <option value="AUD">AUD (A$)</option>
+            <option value="NZD">NZD (NZ$)</option>
+          </select>
+        </div>
+
+        {/* Pedigree Depth */}
+        <div>
+          <span className="block text-xs font-semibold text-[var(--workspace-ink)] mb-1">
+            Default Pedigree Depth
+          </span>
+          <div className="grid grid-cols-4 gap-1.5">
+            {([5, 6] as const).map((g) => (
               <button
+                key={g}
                 type="button"
-                aria-expanded={subunitOpen.species_standards}
-                aria-controls={`${baseId}-panel-species_standards`}
-                onClick={() => toggleSubunit('species_standards')}
-                className="w-full text-left flex items-start justify-between gap-3 group"
+                aria-pressed={defaultGenerations === g}
+                onClick={() => setDefaultGenerations(g)}
+                className={`min-h-[44px] px-2 py-2 rounded-xl text-xs font-semibold border transition-colors whitespace-nowrap ${
+                  defaultGenerations === g
+                    ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] border-transparent shadow-2xs'
+                    : 'border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
+                }`}
               >
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h2
-                      id={`${baseId}-heading-species_standards`}
-                      className="font-display text-lg font-bold text-[var(--workspace-ink)] flex items-center gap-2"
-                    >
-                      <Sparkles className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
-                      <span>Species &amp; Pedigree Standards</span>
-                    </h2>
-                    <span className="font-mono text-[11px] text-[var(--workspace-muted)]">
-                      {defaultSpecies} · {WEIGHT_UNIT_LABELS[preferredUnit]} · {currencyCode} ·{' '}
-                      {defaultGenerations} Gen
-                    </span>
-                  </div>
-                  <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
-                    Primary species, startup landing page, weight units, currency, and pedigree depth
-                  </p>
-                </div>
-                <span className="inline-flex items-center shrink-0 text-[var(--workspace-muted)] group-hover:text-[var(--workspace-ink)] pt-1">
-                  {subunitOpen.species_standards ? (
-                    <ChevronUp className="w-4 h-4" aria-hidden="true" />
-                  ) : (
-                    <ChevronDown className="w-4 h-4" aria-hidden="true" />
-                  )}
-                </span>
+                {g} Gen
               </button>
+            ))}
+          </div>
+        </div>
+      </div>
 
-              {subunitOpen.species_standards && (
-                <div
-                  id={`${baseId}-panel-species_standards`}
-                  className="space-y-5 pt-4 border-t border-[var(--workspace-border)]"
-                >
-                  {/* Flat species and startup settings */}
-                  <div className="space-y-4">
-                    <div className="flex flex-wrap items-center justify-end gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setShowCustomSpeciesModal(true)}
-                        className="min-h-[44px] px-3 py-1 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shadow-2xs hover:opacity-95"
-                      >
-                        <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-                        <span>Add Livestock</span>
-                      </button>
-                    </div>
+      {/* Pedigree Print Photo Toggle */}
+      <div className="pt-2 border-t border-[var(--workspace-border)] text-xs">
+        <label className="flex items-center gap-2.5 cursor-pointer flex-wrap">
+          <input
+            type="checkbox"
+            checked={includePhotoOnPedigree}
+            onChange={(e) => setIncludePhotoOnPedigree(e.target.checked)}
+          />
+          <span className="text-[var(--workspace-ink)]">
+            Include animal&apos;s primary photo on printed .HTM / PDF pedigrees
+          </span>
+        </label>
+      </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div>
-                        <label
-                          htmlFor={`${baseId}-defaultSpecies`}
-                          className="block text-xs font-semibold text-[var(--workspace-ink)] mb-1"
-                        >
-                          Default Primary Species
-                        </label>
-                        <select
-                          id={`${baseId}-defaultSpecies`}
-                          value={defaultSpecies}
-                          onChange={(e) => setDefaultSpecies(e.target.value)}
-                          className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-medium"
-                        >
-                          {speciesProfiles.map((sp) => (
-                            <option key={sp.id} value={sp.name}>
-                              {sp.name}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
+    </div>
 
-                      <div>
-                        <label
-                          htmlFor={`${baseId}-pinnedLandingSpecies`}
-                          className="block text-xs font-semibold text-[var(--workspace-ink)] mb-1"
-                        >
-                          Pinned Startup Landing Page
-                        </label>
-                        <select
-                          id={`${baseId}-pinnedLandingSpecies`}
-                          value={pinnedLandingSpecies}
-                          onChange={(e) => setPinnedLandingSpecies(e.target.value)}
-                          className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-medium"
-                        >
-                          <option value="">All-Species Home Page (Summary Cards)</option>
-                          {speciesProfiles.map((sp) => (
-                            <option key={sp.id} value={sp.name}>
-                              Open Directly Inside {sp.name} Hub
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                    </div>
-
-                    {/* Configured Species Overview Badges */}
-                    <div className="p-3.5 rounded-2xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2">
-                      <div className="text-xs font-semibold text-[var(--workspace-ink)]">
-                        Configured Species Profiles ({speciesProfiles.length})
-                      </div>
-                      <div className="flex flex-wrap gap-1.5">
-                        {speciesProfiles.map((sp) => (
-                          <span
-                            key={sp.id}
-                            className="px-2.5 py-1 rounded-xl text-xs font-medium bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-[var(--workspace-ink)]"
-                          >
-                            {sp.name}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Subsection B: Units, Currency & Pedigree Standards */}
-                  <div className="pt-4 border-t border-[var(--workspace-border)] space-y-4">
-                    <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--workspace-muted)]">
-                      Units, Currency &amp; Pedigree Standards
-                    </h3>
-
-                    {/* Default Weight Unit */}
-                    <div className="space-y-2">
-                      <span className="block text-xs font-semibold text-[var(--workspace-ink)]">
-                        Default Weight Display Unit. A species can set its own unit.
-                      </span>
-                      <div className="grid grid-cols-3 gap-2">
-                        <span className="col-span-3 text-xs font-semibold">Imperial</span>
-                        {WEIGHT_UNIT_OPTIONS.slice(0, 3).map(weightButton)}
-                      </div>
-                      <div className="grid grid-cols-2 gap-2">
-                        <span className="col-span-2 text-xs font-semibold">Metric</span>
-                        {WEIGHT_UNIT_OPTIONS.slice(3).map(weightButton)}
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      {/* Currency */}
-                      <div>
-                        <label
-                          htmlFor={`${baseId}-currencyCode`}
-                          className="block text-xs font-semibold text-[var(--workspace-ink)] mb-1"
-                        >
-                          Report Currency
-                        </label>
-                        <select
-                          id={`${baseId}-currencyCode`}
-                          value={currencyCode}
-                          onChange={(e) => setCurrencyCode(e.target.value)}
-                          className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono"
-                        >
-                          <option value="USD">USD ($)</option>
-                          <option value="CAD">CAD (CA$)</option>
-                          <option value="GBP">GBP (£)</option>
-                          <option value="EUR">EUR (€)</option>
-                          <option value="AUD">AUD (A$)</option>
-                          <option value="NZD">NZD (NZ$)</option>
-                        </select>
-                      </div>
-
-                      {/* Pedigree Depth */}
-                      <div>
-                        <span className="block text-xs font-semibold text-[var(--workspace-ink)] mb-1">
-                          Default Pedigree Depth
-                        </span>
-                        <div className="grid grid-cols-4 gap-1.5">
-                          {([5, 6] as const).map((g) => (
-                            <button
-                              key={g}
-                              type="button"
-                              aria-pressed={defaultGenerations === g}
-                              onClick={() => setDefaultGenerations(g)}
-                              className={`min-h-[44px] px-2 py-2 rounded-xl text-xs font-semibold border transition-colors whitespace-nowrap ${
-                                defaultGenerations === g
-                                  ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] border-transparent shadow-2xs'
-                                  : 'border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
-                              }`}
-                            >
-                              {g} Gen
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Pedigree Print Photo Toggle */}
-                    <div className="pt-2 border-t border-[var(--workspace-border)] text-xs">
-                      <label className="flex items-center gap-2.5 cursor-pointer flex-wrap">
-                        <input
-                          type="checkbox"
-                          checked={includePhotoOnPedigree}
-                          onChange={(e) => setIncludePhotoOnPedigree(e.target.checked)}
-                        />
-                        <span className="text-[var(--workspace-ink)]">
-                          Include animal&apos;s primary photo on printed .HTM / PDF pedigrees
-                        </span>
-                      </label>
-                    </div>
-
-                  </div>
-                </div>
-              )}
-            </section>
+            </SettingsSectionFrame>
     </>
   );
 }

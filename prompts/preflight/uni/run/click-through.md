@@ -30,12 +30,13 @@
 
 The gate drives these against `dist/` in headless Chromium; each journey gets its own browser context, so no storage or setup state leaks between them.
 
-1. **first-run** — a fresh profile shows Getting Started, the journey finishes it (blank name, the species it preselects, and the empty workspace the journey chooses on purpose, because the screen recommends the starter herd and this journey measures an empty one), and the app lands on the Dashboard with rendered text.
+1. **first-run** — a fresh profile shows Getting Started, the journey finishes it (blank name, the species it preselects, and the empty workspace the journey chooses on purpose, because the screen recommends the starter herd and this journey measures an empty one), and when setup closes the app stays on Home (`All Species` is its title) with rendered text. A launch that asked for a deep-linked screen opens that screen instead.
 2. **add-record** — `?route=herd` → `Add Rabbit` → an animal name → `Save Rabbit` → the row is visible → reload → the row is still visible. A save that only lives in memory fails here.
 3. **edit-record** — a fresh profile adds a seed rabbit, opens its row, presses `Edit Details`, renames it, saves, reloads, and the edited name is still on the page.
 
 - The journeys are deliberately ordinary: a form, a save, a reload. If one fails, quote the exact `JOURNEY <name> FAIL — <element or error>` line in the report; do not paraphrase it into "some UI issue".
 - A missing button or label is a **HIGH** finding, not a reason to edit the selector: either the screen changed for everyone or the journey is broken. Name the element the gate said never appeared.
+- When a gate expects one screen or title and the app now does something different on purpose, the report must say so: quote the gate's line, name the commit that changed the app, and say which side is out of date. Do not call the app broken for a deliberate change. Never change a selector or an expectation in the gate from inside this step.
 - A page error during a journey is a finding even when the expected element appears; the gate already fails on it.
 
 ## 4. The Blocked Contract (Do Not Silence It)

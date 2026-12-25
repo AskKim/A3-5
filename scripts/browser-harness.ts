@@ -113,7 +113,7 @@ export const firstReadableLine = (error: unknown): string => {
  * Flags that keep a container from killing the browser mid-sweep: no sandbox for an unprivileged
  * runner, /dev/shm-backed memory as a file (a small shm makes the renderer die), and no GPU.
  */
-export const LAUNCH_ARGS = ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu'];
+const LAUNCH_ARGS = ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu'];
 
 /**
  * A container with no `/etc/fonts/fonts.conf` aborts Chromium in Skia's FontConfig interface on any
@@ -130,12 +130,6 @@ export const applyUserFontConfig = (): void => {
   const found = candidates.find((candidate) => fs.existsSync(candidate));
   if (found) process.env.FONTCONFIG_FILE = found;
 };
-
-/** The install, not the symptom, when Chromium died in Skia's font layer. */
-export const fontFailureHint = (reason: string): string =>
-  /SkFontMgr_FontConfigInterface|Skia[^\n]*Not implemented/i.test(reason)
-    ? ' — the container has no usable fontconfig (/etc/fonts/fonts.conf is missing and no font directory was found); install fonts (fonts-dejavu-core) or set FONTCONFIG_FILE to a fonts.conf that points at a font directory, then re-run'
-    : '';
 
 /** The install that fixes a browser which will not start, for a BLOCKED line. */
 export const BROWSER_INSTALL_HINT =

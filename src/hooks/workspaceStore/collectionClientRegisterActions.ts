@@ -11,6 +11,8 @@
  * keeps its identity rules and its dependency array untouched. Add a new action to the family it
  * belongs to here, not to the composer.
  */
+
+import { requireAdapter } from '../../domain/models/helpers';
 import type { CollectionActionsDeps } from './collectionActionDeps';
 
 import {
@@ -348,8 +350,3 @@ export function useCollectionClientRegisterActions(deps: CollectionActionsDeps) 
   };
 }
 
-function requireAdapter<T>(ref: { current: T | null }): T {
-  const adapter = ref.current;
-  if (!adapter) throw new Error('Workspace storage adapter is not ready.');
-  return adapter;
-}

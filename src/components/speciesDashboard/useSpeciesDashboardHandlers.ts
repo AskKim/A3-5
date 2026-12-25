@@ -277,7 +277,7 @@ export function useSpeciesDashboardHandlers(
     });
   };
 
-  const handleSaveEditedCage = async (cage: CageLocation) => {
+  const saveDashboardEditedCage = async (cage: CageLocation) => {
     const cleanLabel = editingCageLabel.trim();
     if (!cleanLabel) return;
     await cageAssignLock.runKeyLocked(`edit:${cage.id}`, async () => {
@@ -337,7 +337,7 @@ export function useSpeciesDashboardHandlers(
     });
   };
 
-  const handleConfirmOverCapacityAssign = async () => {
+  const confirmDashboardCageAssign = async () => {
     if (!pendingCageAssignConfirm) return;
     const { cageId, cageLabel: targetLabel, animalId } = pendingCageAssignConfirm;
     await cageAssignLock.runKeyLocked(cageId, async () => {
@@ -362,9 +362,9 @@ export function useSpeciesDashboardHandlers(
     visibleTasks,
     submitTask,
     submitCage,
-    handleSaveEditedCage,
+    saveDashboardEditedCage,
     handleQuickAssignSelect,
-    handleConfirmOverCapacityAssign,
+    confirmDashboardCageAssign,
     handleUnassignFromCage,
   };
 }

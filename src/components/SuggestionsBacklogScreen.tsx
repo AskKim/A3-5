@@ -25,7 +25,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import React, { memo, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import React, { memo, useCallback, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useIdeasBacklogPort } from '../app/ports/ideasBacklog';
 import {
   STORAGE_FULL_BANNER_MESSAGE,
@@ -127,7 +127,7 @@ const IdeaCaptureComposer = memo(function IdeaCaptureComposer({
     onClose();
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const submitSuggestion = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError(null);
 
@@ -190,7 +190,7 @@ const IdeaCaptureComposer = memo(function IdeaCaptureComposer({
         </button>
       </div>
 
-      <form onSubmit={(e) => void handleSubmit(e)} className="space-y-3">
+      <form onSubmit={(e) => void submitSuggestion(e)} className="space-y-3">
         <div>
           <label htmlFor={inputId} className="sr-only">
             Describe your suggestion or feature idea
@@ -372,6 +372,7 @@ export function SuggestionsBacklogScreen({ onBackToAdmin }: SuggestionsBacklogSc
   const [confirmClear, setConfirmClear] = useState(false);
 
   const [searchQuery, setSearchQuery] = useState('');
+  const deferredSearchQuery = useDeferredValue(searchQuery);
   const [selectedSectionId, setSelectedSectionId] = useState<string>('all');
 
   const parsedBacklog: ParsedSuggestionsBacklog = useMemo(
@@ -498,7 +499,7 @@ export function SuggestionsBacklogScreen({ onBackToAdmin }: SuggestionsBacklogSc
   }, [capturedIdeas, exportLock, showTransientFeedback]);
 
   const filteredSections = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
+    const q = deferredSearchQuery.trim().toLowerCase();
     return parsedBacklog.sections
       .filter((sec) => selectedSectionId === 'all' || sec.id === selectedSectionId)
       .map((sec) => {
@@ -514,7 +515,7 @@ export function SuggestionsBacklogScreen({ onBackToAdmin }: SuggestionsBacklogSc
         return { ...sec, items: matchedItems };
       })
       .filter((sec) => sec.items.length > 0);
-  }, [parsedBacklog.sections, searchQuery, selectedSectionId]);
+  }, [parsedBacklog.sections, deferredSearchQuery, selectedSectionId]);
 
   const visibleItemCount = useMemo(
     () => filteredSections.reduce((sum, sec) => sum + sec.items.length, 0),

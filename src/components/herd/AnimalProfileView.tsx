@@ -11,7 +11,7 @@
  * keeps the same guards, thresholds and formatting.
  */
 import type { useAsyncKeyedLock, useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
-import React, { Suspense, useState } from 'react';
+import React, { Suspense, useMemo, useState } from 'react';
 import type { ComponentProps, ComponentType, Dispatch, FormEvent, LazyExoticComponent, SetStateAction } from 'react';
 import { AlertCircle, AlertTriangle, Archive, ArchiveRestore, ArrowRightLeft, Award, CheckCircle2, Edit3, FileText, GitFork, Maximize2, Plus, Printer, RotateCcw, ShieldAlert, Tag } from 'lucide-react';
 import { BackControl } from '../BackControl';
@@ -275,9 +275,13 @@ export function AnimalProfileView({
   const [inspectPhotoRequest, setInspectPhotoRequest] = useState<{ photoId: string; token: number } | null>(null);
   const profilePhotos = photosByAnimalId.get(activeAnimal.id) || [];
   const photoDoor = primaryPhotoByAnimalId.get(activeAnimal.id) ?? profilePhotos[0] ?? null;
-  const doeBreedings = activeAnimal.sex === 'Female'
-    ? breedings.filter((b) => b.damId === activeAnimal.id)
-    : [];
+  const doeBreedings = useMemo(
+    () =>
+      activeAnimal.sex === 'Female'
+        ? breedings.filter((b) => b.damId === activeAnimal.id)
+        : [],
+    [activeAnimal.sex, activeAnimal.id, breedings]
+  );
   const factsCoi = visibleCoiByAnimalId.get(activeAnimal.id);
   const factsCompleteness = factsCoi ? getPedigreeCompletenessSummary(factsCoi) : null;
   const inbreedingExplanation = factsCompleteness?.isIncompleteZeroOutcross
@@ -289,7 +293,7 @@ export function AnimalProfileView({
     : 'Inbreeding: 0% means the parents are unrelated. A higher number means shared ancestors.';
   return (
     <>
-<div className="readable-screen space-y-2 sm:space-y-4">
+<div className="space-y-2 sm:space-y-4">
   {/* One shared top row: Back top-left, with the two record moves beside it on a phone. */}
   <div className="flex flex-wrap items-center gap-1 sm:gap-2">
     <BackControl onBack={() => store.setSelectedAnimalId(null)} />
@@ -1013,7 +1017,7 @@ export function AnimalProfileView({
           <p className="text-xs text-[var(--workspace-muted)]">
             {offspring.length > 0
               ? `No breeding event for ${activeAnimal.name}; ${offspring.length} linked by parent fields.`
-              : `No breeding recorded for ${activeAnimal.name} yet.`}
+              : `No breeding recorded for ${activeAnimal.name} yet. Use Start a breeding to log a pairing.`}
           </p>
         ) : (
           <div className="space-y-2">

@@ -13,7 +13,7 @@
  */
 
 import { Check, Search, X } from 'lucide-react';
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Animal, doesAnimalNeedAttention, isAnimalArchived } from '../domain/models';
 import { clampComboboxIndex, stepEnabledComboboxIndex } from '@utils/comboboxNav';
 import { useVirtualWindow } from '@utils/useVirtualWindow';
@@ -39,6 +39,8 @@ interface SearchableParentPickerProps {
   missingIdLabel?: string;
   /** Show the empty parentheses on a candidate with no tattoo (breeding logger format). */
   showBlankTattooParens?: boolean;
+  /** Sentence that follows the no-match line when the search finds nothing. */
+  emptySearchHint?: string;
   placeholder?: string;
   isConstrained?: boolean;
   onChange: (animalId: string) => void;
@@ -73,6 +75,8 @@ interface ParentPickerProps {
   missingIdLabel: string;
   /** Keep the empty parentheses on a candidate with no tattoo (breeding logger format). */
   showBlankTattooParens?: boolean;
+  /** Sentence that follows the no-match line when the search finds nothing. */
+  emptySearchHint?: string;
   onChange: (animalId: string) => void;
 }
 
@@ -93,6 +97,7 @@ export function ParentPicker({
   currentParent,
   missingIdLabel,
   showBlankTattooParens = false,
+  emptySearchHint,
   onChange,
 }: ParentPickerProps) {
   return (
@@ -107,6 +112,7 @@ export function ParentPicker({
       currentParent={currentParent}
       missingIdLabel={missingIdLabel}
       showBlankTattooParens={showBlankTattooParens}
+      emptySearchHint={emptySearchHint}
       placeholder={placeholder}
       onChange={onChange}
     />
@@ -126,6 +132,7 @@ export function SearchableParentPicker({
   currentParent,
   missingIdLabel,
   showBlankTattooParens = false,
+  emptySearchHint,
   placeholder,
   isConstrained = false,
   onChange,
@@ -134,6 +141,7 @@ export function SearchableParentPicker({
   const listboxRef = useRef<HTMLDivElement | null>(null);
   const listboxId = useId();
   const [query, setQuery] = useState('');
+  const deferredQuery = useDeferredValue(query);
   const [isOpen, setIsOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
 
@@ -150,16 +158,16 @@ export function SearchableParentPicker({
   const clearOptionLabel = unknownLabel ?? blankOptionLabel;
 
   const filteredCandidates = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = deferredQuery.trim().toLowerCase();
     const filterList = (list: Animal[]) =>
       q ? list.filter((c) => matchesParentCandidateQuery(c, q)) : list;
     if (groups) return groups.flatMap((group) => filterList(group.candidates));
     return filterList(candidates);
-  }, [candidates, groups, query]);
+  }, [candidates, groups, deferredQuery]);
 
   const filteredGroups = useMemo(() => {
     if (!groups) return null;
-    const q = query.trim().toLowerCase();
+    const q = deferredQuery.trim().toLowerCase();
     return groups
       .map((group) => ({
         label: group.label,
@@ -168,7 +176,7 @@ export function SearchableParentPicker({
           : group.candidates,
       }))
       .filter((group) => group.candidates.length > 0);
-  }, [groups, query]);
+  }, [groups, deferredQuery]);
 
   const selectableOptions = useMemo(() => {
     const items: Array<
@@ -176,7 +184,7 @@ export function SearchableParentPicker({
       | { kind: 'unknown'; id: ''; label: string }
       | { kind: 'animal'; id: string; candidate: Animal }
     > = [];
-    if (unknownLabel || (blankOptionLabel && query.trim() === '')) {
+    if (unknownLabel || (blankOptionLabel && deferredQuery.trim() === '')) {
       items.push({ kind: 'unknown', id: '', label: clearOptionLabel ?? '' });
     }
     if (filteredGroups) {
@@ -192,7 +200,7 @@ export function SearchableParentPicker({
       }
     }
     return items;
-  }, [unknownLabel, blankOptionLabel, clearOptionLabel, query, filteredCandidates, filteredGroups]);
+  }, [unknownLabel, blankOptionLabel, clearOptionLabel, deferredQuery, filteredCandidates, filteredGroups]);
   const isGroupRow = (index: number) => selectableOptions[index]?.kind === 'group';
 
   const virtualWindow = useVirtualWindow({
@@ -200,7 +208,7 @@ export function SearchableParentPicker({
     estimateSize: OPTION_ROW_ESTIMATE_PX,
     overscan: isConstrained ? 2 : 4,
     initialFallbackCount: isConstrained ? 10 : 16,
-    resetKey: `${isOpen ? 'open' : 'closed'}::${query}`,
+    resetKey: `${isOpen ? 'open' : 'closed'}::${deferredQuery}`,
   });
 
   useEffect(() => {
@@ -511,6 +519,7 @@ export function SearchableParentPicker({
           {filteredCandidates.length === 0 && (
             <div className="px-3 py-3 text-xs text-[var(--workspace-muted)]">
               No matching {label.toLowerCase()} found for &ldquo;{query.trim()}&rdquo;.
+              {emptySearchHint ? ` ${emptySearchHint}` : ''}
             </div>
           )}
         </div>

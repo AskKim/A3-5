@@ -36,10 +36,10 @@ import { buildNodeCliCommand } from './lib/processCommand.ts';
 export const MAX_SCOPED_FILES = 40;
 
 /** Shared layers whose changes can move coverage in untouched areas, so they keep the full run. */
-export const SHARED_LAYER_PREFIXES = ['packages/engine/', 'src/engine/', 'src/features/'] as const;
+const SHARED_LAYER_PREFIXES = ['packages/engine/', 'src/engine/', 'src/features/'] as const;
 
 /** Files that change how coverage is measured; changing one falls back to the whole-repo run. */
-export const WHOLE_REPO_TRIGGER_PATHS = new Set([
+const WHOLE_REPO_TRIGGER_PATHS = new Set([
   '.github/workflows/ci.yml',
   'package-lock.json',
   'package.json',
@@ -66,7 +66,7 @@ export interface CoverageScopeOptions {
 }
 
 /** Repo-relative path with Windows separators and a leading `./` removed. */
-export function normalizeRepoPath(input: string): string {
+function normalizeRepoPath(input: string): string {
   return input.trim().replace(/\\/g, '/').replace(/^\.\//, '');
 }
 

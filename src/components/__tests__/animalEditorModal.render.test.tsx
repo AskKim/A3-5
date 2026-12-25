@@ -308,15 +308,15 @@ describe('AnimalEditorModal weight unit', () => {
     expect(onSave.mock.calls[0][0].weightGrams).toBe(4763);
   });
 
-  // Hints must stay slash-free: 10.5 or 10#5 means 10 lb 5 oz.
-  it('WEIGHT-UNITS-ENTRY-1: reads 10.5 as 10 lb 5 oz in both pound-ounce units', async () => {
+  // Hints must stay slash-free: a dot is decimal, 10#5 means 10 lb 5 oz.
+  it('reads 10.5 as decimal pounds in both pound-ounce units', async () => {
     const { onSave } = renderEditor({ preferredUnit: 'lbs_oz' });
     fireEvent.change(screen.getByLabelText(/Animal Name/), { target: { value: 'Dot Doe' } });
     fireEvent.change(screen.getByLabelText('Weight'), {
       target: { value: '10.5' },
     });
     await saveSkeleton(onSave);
-    expect(onSave.mock.calls[0][0].weightGrams).toBe(4678);
+    expect(onSave.mock.calls[0][0].weightGrams).toBe(4763);
     cleanup();
 
     const second = renderEditor({ preferredUnit: 'lbs_oz_hash' });
@@ -326,7 +326,7 @@ describe('AnimalEditorModal weight unit', () => {
     fireEvent.change(screen.getByLabelText(/Animal Name/), { target: { value: 'Hash Dot Doe' } });
     fireEvent.change(hashInput, { target: { value: '10.5' } });
     await saveSkeleton(second.onSave);
-    expect(second.onSave.mock.calls[0][0].weightGrams).toBe(4678);
+    expect(second.onSave.mock.calls[0][0].weightGrams).toBe(4763);
   });
 
   it('reads compound 4 lb 8 oz and saves 2,041 g', async () => {
@@ -352,7 +352,7 @@ describe('AnimalEditorModal weight unit', () => {
     const { onSave } = renderEditor({ preferredUnit: 'lbs_oz' });
     fireEvent.change(screen.getByLabelText(/Animal Name/), { target: { value: 'Bad Ounce Doe' } });
     fireEvent.change(screen.getByLabelText('Weight'), {
-      target: { value: '10.20' },
+      target: { value: '10#20' },
     });
     expect(screen.getByText(/15 or less/i)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
@@ -365,21 +365,19 @@ describe('AnimalEditorModal weight unit', () => {
     await waitFor(() => expect(document.activeElement).toBe(name));
     fireEvent.change(screen.getByLabelText(/Animal Name/), { target: { value: 'Bad Ounce Doe' } });
     const weight = screen.getByLabelText('Weight') as HTMLInputElement;
-    fireEvent.change(weight, { target: { value: '10.20' } });
+    fireEvent.change(weight, { target: { value: '10#20' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
 
     await waitFor(() => expect(onSave).not.toHaveBeenCalled());
     expect(document.activeElement).toBe(weight);
     const alerts = screen.getAllByRole('alert');
     expect(alerts).toHaveLength(1);
-    expect(alerts[0].textContent).toBe('Ounces must be 15 or less. Use 11.0.');
+    expect(alerts[0].textContent).toBe('Ounces must be 15 or less. Use 11#4.');
     expect(weight.getAttribute('aria-invalid')).toBe('true');
     expect(alerts[0].id).toBeTruthy();
-    const hint = screen.getByText(/Enter weight like 10\.5 or 10#5/);
-    expect(hint.id).toBeTruthy();
+    expect(weight.placeholder).toContain('10#5');
     const describedBy = (weight.getAttribute('aria-describedby') ?? '').split(/\s+/).filter(Boolean);
     expect(describedBy).toContain(alerts[0].id);
-    expect(describedBy).toContain(hint.id);
   });
 
   it('saves the weight in the unit the keeper picks', async () => {

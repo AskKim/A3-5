@@ -27,6 +27,8 @@ export interface LogBreedingParams {
   notes: string;
   autoScheduleChores: boolean;
   editBreeding?: BreedingRecord;
+  /** Revision the edit form opened on, so a stale save can be refused. */
+  editBreedingBaseRev?: number;
   /**
    * Skip a cascaded chore an existing task already covers (same animal, same day). The calendar
    * import turns this on, so a chore the keeper already has is linked, never doubled.
@@ -39,6 +41,8 @@ export interface LogBreedingParams {
 export interface BreedingAdapter {
   saveAnimalsBatch(animals: Animal[]): Promise<void>;
   saveBreeding(breeding: BreedingRecord): Promise<void>;
+  /** Optional: one batch write for the kindling CSV import so a failure cannot leave half the rows. */
+  saveBreedingsBatch?(breedings: BreedingRecord[]): Promise<void>;
   /** Optional: one verified write for the pairing, its new quick parents and its cascaded chores. */
   saveBreedingWithTasks?(
     breeding: BreedingRecord,

@@ -7,15 +7,7 @@
  * PART 2 — FOR AI / DEVELOPERS: IMP-597, the bindings hook behind `SettingsAndSyncScreen`.
  */
 
-import {
-  CalendarPlus,
-  FolderSync,
-  HardDrive,
-  Palette,
-  Sliders,
-  Sparkles,
-} from 'lucide-react';
-import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 
 import {
   calculateSavingsPercent,
@@ -38,7 +30,6 @@ import { sanitizeSafeRasterImageDataUrl } from '../../domain/inputSanitization';
 import { localSaveNotice } from '../../app/localSaveNotice';
 import { isAppRouteEnabled } from '@app/ModuleHider';
 
-import { usePlatformBridge } from '@app/PlatformBridgeContext';
 
 import {
   buildGoogleCalendarIcsExport,
@@ -57,26 +48,16 @@ import {
   normalizeCalendarImportSettings,
 } from '../../domain/calendarImportSettings';
 import { getImageOptimizerPort } from '../../app/ports/imageOptimizer';
-import {
-  MANUAL_OFFLINE_LINK_MESSAGE,
-  readStorageFullKnown,
-  useConnectivityStatus,
-  usePWAInstall,
-} from '../../app/ports/storageProtection';
 import type { SettingsAndSyncScreenProps, SettingsSectionId, SettingsSubunitId } from './settingsSyncTypes';
 import {
   buildCalendarImportSample,
   calendarImportSampleGuidance,
 } from '../../domain/calendarImportSample';
+import { useSettingsViewDerived } from './useSettingsViewDerived';
 import {
-  ANDROID_APK_RELEASES_URL,
   SETTINGS_SECTION_IDS,
-  STORAGE_FULL_SETTINGS_SUMMARY,
-  buildBackupInstallShortcutsLabels,
-  createDefaultSubunitOpenMap,
-  detectSmartInstallEnvironment,
+  createDefaultSettingsSectionOpenMap,
 } from './settingsSyncTypes';
-import { isDesktopTauriShell } from '@engine/bridge/desktopBridgeAdapter';
 
 function toGoogleEventSummaries(events: GoogleCalendarEventRecord[]): GoogleCalendarEventSummary[] {
   return events.map((event) => ({
@@ -255,7 +236,10 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     await connectGoogleCalendarNow();
   };
 
-  const readUpcomingGoogleEvents = async () => {
+  const runGoogleCalendarAction = async (
+    fallback: string,
+    action: (token: string) => Promise<void>
+  ) => {
     const token = getGoogleCalendarAccessToken();
     if (!token) {
       setGoogleEventsError('Connect Google Calendar first.');
@@ -264,19 +248,24 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     setGoogleEventsBusy(true);
     setGoogleEventsError(null);
     try {
+      await action(token);
+    } catch (err) {
+      // Reported in the panel below the button, which is the only place the owner reads it.
+      setGoogleEventsError(formatGoogleCalendarError(err, fallback));
+    } finally {
+      setGoogleEventsBusy(false);
+    }
+  };
+
+  const readUpcomingGoogleEvents = () =>
+    runGoogleCalendarAction('Could not read Google Calendar.', async (token) => {
       const events = await fetchUpcomingGoogleCalendarEvents({
         accessToken: token,
         calendarId: calendarSync.googleCalendarId,
         days: 14,
       });
       setGoogleEvents(events);
-    } catch (err) {
-      // Reported in the panel below the button, which is the only place the owner reads it.
-      setGoogleEventsError(formatGoogleCalendarError(err, 'Could not read Google Calendar.'));
-    } finally {
-      setGoogleEventsBusy(false);
-    }
-  };
+    });
 
   // Reviewing the fetched entries is click-only and offline: the events already in memory become
   // review rows through the same matcher an `.ics` file uses, and no request is made here.
@@ -297,16 +286,9 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
 
   const reviewGoogleCalendarEvents = () => reviewGoogleCalendarEventsFrom(googleEvents);
 
-  const downloadGoogleCalendarIcs = async () => {
-    const token = getGoogleCalendarAccessToken();
-    if (!token) {
-      setGoogleEventsError('Connect Google Calendar first.');
-      return;
-    }
-    setGoogleEventsBusy(true);
-    setGoogleEventsError(null);
-    setGoogleCalendarNotice(null);
-    try {
+  const downloadGoogleCalendarIcs = () =>
+    runGoogleCalendarAction('Could not download Google Calendar.', async (token) => {
+      setGoogleCalendarNotice(null);
       const data = await fetchAllGoogleCalendarData({ accessToken: token });
       setGoogleEvents(toGoogleEventSummaries(data.events));
       const ics = buildGoogleCalendarIcsExport({ events: data.events });
@@ -323,35 +305,16 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
           data.events.length === 1 ? '' : 's'
         } as an .ics file.`
       );
-    } catch (err) {
-      // Reported in the panel below the button, which is the only place the owner reads it.
-      setGoogleEventsError(formatGoogleCalendarError(err, 'Could not download Google Calendar.'));
-    } finally {
-      setGoogleEventsBusy(false);
-    }
-  };
+    });
 
-  const importGoogleCalendarEvents = async () => {
-    const token = getGoogleCalendarAccessToken();
-    if (!token) {
-      setGoogleEventsError('Connect Google Calendar first.');
-      return;
-    }
-    setGoogleEventsBusy(true);
-    setGoogleEventsError(null);
-    setGoogleCalendarNotice(null);
-    try {
+  const importGoogleCalendarEvents = () =>
+    runGoogleCalendarAction('Could not read Google Calendar.', async (token) => {
+      setGoogleCalendarNotice(null);
       const data = await fetchAllGoogleCalendarData({ accessToken: token });
       const summaries = toGoogleEventSummaries(data.events);
       setGoogleEvents(summaries);
       reviewGoogleCalendarEventsFrom(summaries);
-    } catch (err) {
-      // Reported in the panel below the button, which is the only place the owner reads it.
-      setGoogleEventsError(formatGoogleCalendarError(err, 'Could not read Google Calendar.'));
-    } finally {
-      setGoogleEventsBusy(false);
-    }
-  };
+    });
 
   const openDatedTasks = tasksEnabled
     ? selectOpenTasks(snapshot.tasks, { requireRealDueDate: true })
@@ -359,7 +322,7 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
 
   // Collapsible subunit state: only top_overview is open by default
   const [subunitOpen, setSubunitOpen] = useState<Record<SettingsSubunitId, boolean>>(
-    createDefaultSubunitOpenMap
+    createDefaultSettingsSectionOpenMap
   );
 
   const toggleSubunit = useCallback((id: SettingsSubunitId) => {
@@ -372,7 +335,7 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
 
   const handleToggleOpenAll = useCallback(() => {
     if (isEverythingOpen) {
-      setSubunitOpen(createDefaultSubunitOpenMap());
+      setSubunitOpen(createDefaultSettingsSectionOpenMap());
     } else {
       setSubunitOpen({
         top_overview: true,
@@ -426,9 +389,6 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
   );
   const [imageOptimizationPreset, setImageOptimizationPreset] =
     useState<ImageOptimizationPresetId>(settings.imageOptimizationPreset || 'balanced');
-  const [showHomeSummaryGrid, setShowHomeSummaryGrid] = useState<boolean>(
-    settings.showHomeSummaryGrid !== false
-  );
   const [includePhotoOnPedigree, setIncludePhotoOnPedigree] = useState<boolean>(
     Boolean(settings.includePhotoOnPedigree)
   );
@@ -455,21 +415,24 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
   const [showPromptsModal, setShowPromptsModal] = useState(false);
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
   const [savedError, setSavedError] = useState<string | null>(null);
-  const [externalLinkNotice, setExternalLinkNotice] = useState<string | null>(null);
   const saveNoticeTimerRef = useRef<number | null>(null);
 
-  const platformBridge = usePlatformBridge();
-  const isOnline = useConnectivityStatus().navigatorOnline;
-  const { canPromptInstall, isInstalled, isIos, promptInstall } = usePWAInstall();
-  const smartInstallEnv = useMemo(
-    () =>
-      detectSmartInstallEnvironment(
-        isInstalled,
-        isIos,
-        platformBridge.getCapabilities().hasNativeBridge
-      ),
-    [isInstalled, isIos, platformBridge]
-  );
+  const view = useSettingsViewDerived({
+    snapshot,
+    storageStatus,
+    opfsSupported,
+    opfsVaultBackups,
+    rollingBackups,
+    breederLogoDataUrl,
+    onOpenAbout,
+    onOpenImportExportHub,
+    onOpenHealthReference,
+    calendarModuleEnabled,
+    cloudFoldersEnabled,
+    peerSyncModuleEnabled,
+    setShowInternalAboutModal,
+    setShowPromptsModal,
+  });
 
   useEffect(() => {
     if (openAddSpeciesOnMount) {
@@ -496,7 +459,6 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     setPinnedLandingSpecies(settings.pinnedLandingSpecies);
     setDefaultGenerations(settings.defaultGenerations);
     setImageOptimizationPreset(settings.imageOptimizationPreset || 'balanced');
-    setShowHomeSummaryGrid(settings.showHomeSummaryGrid !== false);
     setIncludePhotoOnPedigree(Boolean(settings.includePhotoOnPedigree));
     setShowShowBreederTerms(settings.showShowBreederTerms !== false);
     setBreederLogoDataUrl(sanitizeSafeRasterImageDataUrl(settings.breederLogoDataUrl));
@@ -514,14 +476,6 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
 
   const isDark = settings.themeMode === 'dark';
   const customColors: CustomThemeColors = settings.customColors || {};
-
-  const allPhotos = snapshot.animalPhotos ?? [];
-  const totalStoredPhotoBytes = allPhotos.reduce((acc, p) => acc + p.storedBytes, 0);
-  const totalOriginalPhotoBytes = allPhotos.reduce((acc, p) => acc + p.originalBytes, 0);
-  const totalPhotoSavingsPct = calculateSavingsPercent(
-    totalOriginalPhotoBytes,
-    totalStoredPhotoBytes
-  );
 
   const activeColorValue = (key: keyof CustomThemeColors): string => {
     const val = customColors[key];
@@ -574,7 +528,7 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     saveNoticeTimerRef.current = window.setTimeout(() => {
       setSavedNotice(null);
       saveNoticeTimerRef.current = null;
-    }, 2800);
+    }, 5000);
   };
 
   /** Reports the host's save result: a promise is awaited, and false never shows the saved notice. */
@@ -614,60 +568,50 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     savePreferencePatch(identityPreferencePatch());
   };
 
-  const savePreferredUnit = (value: WeightUnit) => {
-    setPreferredUnit(value);
-    savePreferencePatch({ preferredUnit: value });
-  };
+  const makeSaver =
+    <T,>(
+      key: keyof WorkspaceSettings,
+      setValue: (value: T) => void,
+      mapValue?: (value: T) => unknown
+    ) =>
+    (value: T) => {
+      setValue(value);
+      savePreferencePatch({ [key]: mapValue ? mapValue(value) : value });
+    };
 
-  const saveCurrencyCode = (value: string) => {
-    setCurrencyCode(value);
-    savePreferencePatch({ currencyCode: normalizeCurrencyCode(value, 'USD') });
-  };
-
-  const saveDefaultSpecies = (value: string) => {
-    setDefaultSpecies(value);
-    savePreferencePatch({ defaultSpecies: value });
-  };
-
-  const savePinnedLandingSpecies = (value: string) => {
-    setPinnedLandingSpecies(value);
-    savePreferencePatch({ pinnedLandingSpecies: value });
-  };
-
-  const saveDefaultGenerations = (value: 3 | 4 | 5 | 6) => {
-    setDefaultGenerations(value);
-    savePreferencePatch({ defaultGenerations: value });
-  };
-
-  const saveImageOptimizationPreset = (value: ImageOptimizationPresetId) => {
-    setImageOptimizationPreset(value);
-    savePreferencePatch({ imageOptimizationPreset: value });
-  };
-
-  const saveShowHomeSummaryGrid = (value: boolean) => {
-    setShowHomeSummaryGrid(value);
-    savePreferencePatch({ showHomeSummaryGrid: value });
-  };
-
-  const saveIncludePhotoOnPedigree = (value: boolean) => {
-    setIncludePhotoOnPedigree(value);
-    savePreferencePatch({ includePhotoOnPedigree: value });
-  };
-
-  const saveShowShowBreederTerms = (value: boolean) => {
-    setShowShowBreederTerms(value);
-    savePreferencePatch({ showShowBreederTerms: value });
-  };
-
-  const saveAutoOffloadRetiredToOpfs = (value: boolean) => {
-    setAutoOffloadRetiredToOpfs(value);
-    savePreferencePatch({ autoOffloadRetiredToOpfs: value });
-  };
-
-  const saveEnableJudgeNotebook = (value: boolean) => {
-    setEnableJudgeNotebook(value);
-    savePreferencePatch({ enableJudgeNotebook: value });
-  };
+  const savePreferredUnit = makeSaver<WeightUnit>('preferredUnit', setPreferredUnit);
+  const saveCurrencyCode = makeSaver<string>('currencyCode', setCurrencyCode, (value) =>
+    normalizeCurrencyCode(value, 'USD')
+  );
+  const saveDefaultSpecies = makeSaver<string>('defaultSpecies', setDefaultSpecies);
+  const savePinnedLandingSpecies = makeSaver<string>(
+    'pinnedLandingSpecies',
+    setPinnedLandingSpecies
+  );
+  const saveDefaultGenerations = makeSaver<3 | 4 | 5 | 6>(
+    'defaultGenerations',
+    setDefaultGenerations
+  );
+  const saveImageOptimizationPreset = makeSaver<ImageOptimizationPresetId>(
+    'imageOptimizationPreset',
+    setImageOptimizationPreset
+  );
+  const saveIncludePhotoOnPedigree = makeSaver<boolean>(
+    'includePhotoOnPedigree',
+    setIncludePhotoOnPedigree
+  );
+  const saveShowShowBreederTerms = makeSaver<boolean>(
+    'showShowBreederTerms',
+    setShowShowBreederTerms
+  );
+  const saveAutoOffloadRetiredToOpfs = makeSaver<boolean>(
+    'autoOffloadRetiredToOpfs',
+    setAutoOffloadRetiredToOpfs
+  );
+  const saveEnableJudgeNotebook = makeSaver<boolean>(
+    'enableJudgeNotebook',
+    setEnableJudgeNotebook
+  );
 
   const handleSavePreferences = (e: React.FormEvent) => {
     e.preventDefault();
@@ -680,7 +624,6 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
         pinnedLandingSpecies,
         defaultGenerations,
         imageOptimizationPreset,
-        showHomeSummaryGrid,
         includePhotoOnPedigree,
         showShowBreederTerms,
         breederLogoDataUrl: breederLogoDataUrl || undefined,
@@ -741,159 +684,54 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     report();
   };
 
+  const colorPickerBase: Array<{
+    suffix: 'Primary' | 'Accent' | 'Male' | 'Canvas' | 'Surface';
+    label: string;
+    hint: string;
+    darkLabel?: string;
+    darkHint?: string;
+  }> = [
+    {
+      suffix: 'Primary',
+      label: 'Primary Action Fill',
+      hint: 'Main buttons & active lineage outlines',
+    },
+    {
+      suffix: 'Accent',
+      label: 'Warm Copper / Dam Chip',
+      hint: 'Selected filter chips, nav tabs & Dam line',
+    },
+    {
+      suffix: 'Male',
+      label: 'Sire / Male Accent',
+      hint: 'Sire pedigree Bezier curves & male tags',
+    },
+    {
+      suffix: 'Canvas',
+      label: 'Parchment Background',
+      hint: 'Warm outer page background',
+      darkLabel: 'Page Background',
+      darkHint: 'Deep outer page background',
+    },
+    {
+      suffix: 'Surface',
+      label: 'Card & Panel Surface',
+      hint: 'Elevated cards, header & modals',
+    },
+  ];
   const colorPickersForMode: Array<{
     key: keyof CustomThemeColors;
     label: string;
     hint: string;
-  }> = isDark
-    ? [
-        {
-          key: 'darkPrimary',
-          label: 'Primary Action Fill',
-          hint: 'Main buttons & active lineage outlines',
-        },
-        {
-          key: 'darkAccent',
-          label: 'Warm Copper / Dam Chip',
-          hint: 'Selected filter chips, nav tabs & Dam line',
-        },
-        {
-          key: 'darkMale',
-          label: 'Sire / Male Accent',
-          hint: 'Sire pedigree Bezier curves & male tags',
-        },
-        {
-          key: 'darkCanvas',
-          label: 'Page Background',
-          hint: 'Deep outer page background',
-        },
-        {
-          key: 'darkSurface',
-          label: 'Card & Panel Surface',
-          hint: 'Elevated cards, header & modals',
-        },
-      ]
-    : [
-        {
-          key: 'lightPrimary',
-          label: 'Primary Action Fill',
-          hint: 'Main buttons & active lineage outlines',
-        },
-        {
-          key: 'lightAccent',
-          label: 'Warm Copper / Dam Chip',
-          hint: 'Selected filter chips, nav tabs & Dam line',
-        },
-        {
-          key: 'lightMale',
-          label: 'Sire / Male Accent',
-          hint: 'Sire pedigree Bezier curves & male tags',
-        },
-        {
-          key: 'lightCanvas',
-          label: 'Parchment Background',
-          hint: 'Warm outer page background',
-        },
-        {
-          key: 'lightSurface',
-          label: 'Card & Panel Surface',
-          hint: 'Elevated cards, header & modals',
-        },
-      ];
-
-  const totalWorkspaceRecords =
-    snapshot.animals.length +
-    allPhotos.length +
-    snapshot.breedings.length +
-    snapshot.cages.length +
-    snapshot.tasks.length +
-    snapshot.careLogs.length +
-    snapshot.shows.length;
-
-  const totalVaultCount = opfsVaultBackups.length + rollingBackups.length;
-
-  const openAndroidReleases = () => {
-    if (!isOnline) {
-      setExternalLinkNotice(MANUAL_OFFLINE_LINK_MESSAGE);
-      return;
-    }
-    setExternalLinkNotice(null);
-    if (!platformBridge.openExternalUrl?.(ANDROID_APK_RELEASES_URL) && typeof window !== 'undefined') {
-      window.open(ANDROID_APK_RELEASES_URL, '_blank', 'noopener,noreferrer');
-    }
-  };
-
-  const handleOpenAboutTrigger = () => {
-    if (onOpenAbout) {
-      onOpenAbout();
-    } else {
-      setShowInternalAboutModal(true);
-    }
-  };
-
-  const handleOpenPromptsTrigger = () => {
-    setShowPromptsModal(true);
-  };
-
-  // Each jump label is the exact heading the link opens. The backup heading is built from the
-  // same module flags its section uses, so the label matches in keeper and dev-preview builds.
-  const backupSectionHeading = buildBackupInstallShortcutsLabels({
-    hasBackupHub: Boolean(onOpenImportExportHub),
-    hasSync: peerSyncModuleEnabled || cloudFoldersEnabled,
-    hasInstall: smartInstallEnv.kind !== 'hidden' && !isDesktopTauriShell(),
-    hasShortcuts: true,
-    hasHealth: isAppRouteEnabled('healthReference') && Boolean(onOpenHealthReference),
-  }).heading;
-  const sectionJumpItems = ([
-    {
-      id: 'identity',
-      label: 'Farm & Breeder Identity',
-      icon: <Sliders className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />,
-    },
-    {
-      id: 'species_standards',
-      label: 'Species & Pedigree Standards',
-      icon: <Sparkles className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />,
-    },
-    {
-      id: 'appearance',
-      label: 'Appearance & Custom Color Studio',
-      icon: <Palette className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />,
-    },
-    {
-      id: 'calendar',
-      label: 'Calendar Integration & Task Alarms',
-      icon: <CalendarPlus className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />,
-    },
-    {
-      id: 'storage_memory',
-      label: 'Device Storage, Photos & Memory',
-      icon: <HardDrive className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />,
-    },
-    {
-      id: 'backup_install_shortcuts',
-      label: backupSectionHeading,
-      icon: <FolderSync className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />,
-    },
-  ] as Array<{ id: SettingsSectionId; label: string; icon: React.ReactNode }>).filter(
-    (item) => item.id !== 'calendar' || calendarModuleEnabled
-  );
-
-  const storageFullKnown = readStorageFullKnown();
-  const storageQuotaSummary = storageFullKnown
-    ? STORAGE_FULL_SETTINGS_SUMMARY
-    : storageStatus && storageStatus.supported && storageStatus.quotaBytes > 0
-      ? `about ${storageStatus.percentUsed}% of the space this browser reports`
-      : opfsSupported
-      ? 'local files'
-      : 'browser storage';
-
-  // The stored logo is sanitised on read and on write; this is the sink's own guarantee, so a future
-  // writer that skips both layers cannot turn the `<img src>` into a non-raster `data:` URL.
-  const safeBreederLogoDataUrl = sanitizeSafeRasterImageDataUrl(breederLogoDataUrl);
+  }> = colorPickerBase.map(({ suffix, label, hint, darkLabel, darkHint }) => ({
+    key: `${isDark ? 'dark' : 'light'}${suffix}`,
+    label: isDark ? darkLabel ?? label : label,
+    hint: isDark ? darkHint ?? hint : hint,
+  }));
 
   return {
     ...props,
+    ...view,
     snapshot,
     activeSpeciesName,
     storageStatus,
@@ -932,10 +770,6 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     onResetAndRetryCloudSync,
     settings,
     speciesProfiles,
-    canPromptInstall,
-    isInstalled,
-    isIos,
-    promptInstall,
     googleTokenDraft,
     setGoogleTokenDraft,
     calendarImportOpen,
@@ -954,7 +788,6 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     setGoogleEventsBusy,
     googleEventsError,
     setGoogleEventsError,
-    externalLinkNotice,
     googleCalendarNotice,
     downloadGoogleCalendarIcs,
     importGoogleCalendarEvents,
@@ -993,8 +826,6 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     setDefaultGenerations: saveDefaultGenerations,
     imageOptimizationPreset,
     setImageOptimizationPreset: saveImageOptimizationPreset,
-    showHomeSummaryGrid,
-    setShowHomeSummaryGrid: saveShowHomeSummaryGrid,
     includePhotoOnPedigree,
     setIncludePhotoOnPedigree: saveIncludePhotoOnPedigree,
     showShowBreederTerms,
@@ -1044,14 +875,8 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     activeJumpSection,
     logoInputRef,
     saveNoticeTimerRef,
-    platformBridge,
-    smartInstallEnv,
     isDark,
     customColors,
-    allPhotos,
-    totalStoredPhotoBytes,
-    totalOriginalPhotoBytes,
-    totalPhotoSavingsPct,
     activeColorValue,
     handleColorPick,
     handleApplyPreset,
@@ -1061,15 +886,6 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     handleUploadBreederLogo,
     handleClearBreederLogo,
     colorPickersForMode,
-    totalWorkspaceRecords,
-    totalVaultCount,
-    openAndroidReleases,
-    handleOpenAboutTrigger,
-    handleOpenPromptsTrigger,
-    sectionJumpItems,
-    storageFullKnown,
-    storageQuotaSummary,
-    safeBreederLogoDataUrl,
   };
 }
 

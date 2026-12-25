@@ -1006,7 +1006,17 @@ describe('csvParser', () => {
   });
 
   it('returns empty tables for blank input and reads a forced separator', () => {
-    expect(parseCsvTable('   ')).toEqual({ headers: [], rows: [] });
+    expect(parseCsvTable('   ')).toEqual({
+      headers: [],
+      rows: [],
+      warnings: [],
+      blankRowCount: 0,
+      truncations: [],
+      truncatedCellCount: 0,
+      truncatedHeaderCount: 0,
+      refusedOverflowRowCount: 0,
+      droppedOverflowCellCount: 0,
+    });
     const table = parseCsvTable('sep=;\na;b\n1;2');
     expect(table.headers).toEqual(['a', 'b']);
     expect(table.rows).toEqual([{ a: '1', b: '2' }]);

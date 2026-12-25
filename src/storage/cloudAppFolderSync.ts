@@ -41,10 +41,8 @@ import {
   shouldRunAutomatedCloudSync,
   tripCloudQuotaCircuitBreaker,
 } from '../domain/cloudAppFolderSync';
-// Deep path on purpose: the `@engine` alias resolves to the pinned npm package, which has no
-// `toBase64Url`; the `packages/engine` submodule does. See docs/agent/findings/ENGINE_ALIAS_SPLIT_2026-12-23.md.
-import { toBase64Url } from '../../packages/engine/src/engine/binaryEncoding';
 import type { NativeOAuthRedirectResult } from '@engine/bridge/nativeOAuth';
+import { toBase64Url } from '@engine/binaryEncoding';
 
 /** Mirrors the Android wrapper's custom scheme; `npm run verify:android` checks all copies agree. */
 const NATIVE_OAUTH_REDIRECT_URI = 'org.askkim.wrapper.oauth:/oauth2redirect';
@@ -59,6 +57,7 @@ import { emitAsyncErrorToast, logDiagnosticEvent } from './crashLogger';
 import { detectCurrentDeviceCapability } from './deviceCapabilityDetector';
 import { withCrossTabLock } from './localSyncChannels';
 import { getSafeLocalStorage, getSafeSessionStorage } from './storageProbes';
+import { scopeStorageKey } from './storageNamespace';
 import {
   checkStorageStatus,
   getAdjustedNowIsoUtc,
@@ -67,8 +66,8 @@ import {
   StorageProtectionStatus,
 } from './storageProtection';
 
-const CLOUD_SYNC_STATE_LS_KEY = 'pedigree.cloudSyncState.v1';
-const CLOUD_PKCE_PENDING_SS_KEY = 'pedigree.cloudPkcePending.v1';
+const CLOUD_SYNC_STATE_LS_KEY = scopeStorageKey('pedigree.cloudSyncState.v1');
+const CLOUD_PKCE_PENDING_SS_KEY = scopeStorageKey('pedigree.cloudPkcePending.v1');
 const CLOUD_OAUTH_STATE_PREFIX = 'cpcloud_';
 const CLOUD_SYNC_CROSS_TAB_LOCK = 'pedigree_cloud_appfolder_sync_v1';
 const CLOUD_REQUEST_TIMEOUT_MS = 20_000;

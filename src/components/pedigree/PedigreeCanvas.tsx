@@ -104,7 +104,7 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
   type VisibleSlot = (typeof branchViewport.visibleSlots)[number];
   type BranchSummary = typeof branchViewport.branchSummaries extends Map<string, infer V> ? V : never;
 
-  const renderCard = (
+  const renderPedigreeCanvasCard = (
     slot: VisibleSlot,
     style: { left: string; top: string; width: string; height: string }
   ) => {
@@ -647,6 +647,7 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
               <svg
                 width={canvasWidth}
                 height={canvasHeight}
+                aria-hidden="true"
                 className="absolute inset-0 pointer-events-none"
               >
                 {connectorPaths.map((cp) => {
@@ -689,7 +690,7 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
                 ))}
 
               {Array.from(nodeCoords.values()).map(({ x, y, slot }) =>
-                renderCard(slot, {
+                renderPedigreeCanvasCard(slot, {
                   left: `${x}px`,
                   top: `${y}px`,
                   width: `${cardWidth}px`,

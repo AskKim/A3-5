@@ -631,7 +631,9 @@ export function traceFeedLotToCagesAndLitters(params: {
   }
 
   return out.sort(
-    (a, b) => Number(b.hasRecallFlag) - Number(a.hasRecallFlag) || a.lotNumber.localeCompare(b.lotNumber)
+    (a, b) =>
+      Number(b.hasRecallFlag) - Number(a.hasRecallFlag) ||
+      a.lotNumber.localeCompare(b.lotNumber, undefined, { numeric: true })
   );
 }
 

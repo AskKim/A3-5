@@ -844,6 +844,16 @@ describe('workspaceBackupParsing — residual sanitiser arms', () => {
     expect(withIgnored.ignoredTaskIds).toEqual(['t1']);
   });
 
+  it('ignores the removed showHomeSummaryGrid key in an old backup', () => {
+    const settings = parseWorkspaceBackupSettings(
+      { settings: { workspaceName: 'Old Backup', showHomeSummaryGrid: false } },
+      makeSettings(),
+      TS
+    );
+    expect(settings.workspaceName).toBe('Old Backup');
+    expect(settings).not.toHaveProperty('showHomeSummaryGrid');
+  });
+
   it('normalises species milestone and breed-override lists', () => {
     const profiles = parseWorkspaceBackupSpeciesProfiles(
       {

@@ -55,6 +55,61 @@ export type IdentitySectionProps = Pick<
   | 'workspaceName'
 > & { logoClearing?: boolean };
 
+const IDENTITY_INPUT_CLASS =
+  'w-full min-h-[44px] px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs';
+const IDENTITY_LABEL_CLASS =
+  'block text-[11px] font-medium text-[var(--workspace-muted)] mb-1';
+const IDENTITY_TOP_LABEL_CLASS = 'block text-xs font-semibold text-[var(--workspace-ink)] mb-1';
+const IDENTITY_TOP_INPUT_CLASS =
+  'w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm focus:border-[var(--workspace-sage)] transition-colors';
+
+function IdentityField({
+  baseId,
+  field,
+  label,
+  value,
+  onChange,
+  onBlur,
+  placeholder,
+  type = 'text',
+  span,
+  labelClass = IDENTITY_LABEL_CLASS,
+  inputClass = IDENTITY_INPUT_CLASS,
+  help,
+}: {
+  baseId: string;
+  field: string;
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  onBlur: () => void;
+  placeholder: string;
+  type?: string;
+  span?: string;
+  labelClass?: string;
+  inputClass?: string;
+  help?: string;
+}) {
+  const id = `${baseId}-${field}`;
+  return (
+    <div className={span}>
+      <label htmlFor={id} className={labelClass}>
+        {label}
+      </label>
+      <input
+        id={id}
+        type={type}
+        placeholder={placeholder}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        onBlur={onBlur}
+        className={inputClass}
+      />
+      {help && <p className="text-[11px] text-[var(--workspace-muted)] mt-1">{help}</p>}
+    </div>
+  );
+}
+
 export function IdentitySection(props: IdentitySectionProps) {
   const { baseId, breederAddress, breederCountry, breederEmail, breederLocation, breederLogoDataUrl, breederName, breederPhone, breederWebsite, breederZip, handleClearBreederLogo, handleUploadBreederLogo, logoClearing = false, logoError, logoInputRef, logoUploading, safeBreederLogoDataUrl, saveIdentityPreferences, setBreederAddress, setBreederCountry, setBreederEmail, setBreederLocation, setBreederName, setBreederPhone, setBreederWebsite, setBreederZip, setShowcaseTagline, setWorkspaceName, showcaseTagline, subunitOpen, toggleSubunit, workspaceName } = props;
 
@@ -106,44 +161,29 @@ export function IdentitySection(props: IdentitySectionProps) {
                   className="space-y-5 pt-4 border-t border-[var(--workspace-border)]"
                 >
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label
-                        htmlFor={`${baseId}-workspaceName`}
-                        className="block text-xs font-semibold text-[var(--workspace-ink)] mb-1"
-                      >
-                        Farm / Rabbitry Name
-                      </label>
-                      <input
-                        id={`${baseId}-workspaceName`}
-                        type="text"
-                        value={workspaceName}
-                        onChange={(e) => setWorkspaceName(e.target.value)}
-                        onBlur={saveIdentityPreferences}
-                        placeholder="e.g. Copper Creek Rabbitry"
-                        className="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm focus:border-[var(--workspace-sage)] transition-colors"
-                      />
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor={`${baseId}-breederName`}
-                        className="block text-xs font-semibold text-[var(--workspace-ink)] mb-1"
-                      >
-                        Breeder Name (for Pedigrees)
-                      </label>
-                      <input
-                        id={`${baseId}-breederName`}
-                        type="text"
-                        value={breederName}
-                        onChange={(e) => setBreederName(e.target.value)}
-                        onBlur={saveIdentityPreferences}
-                        placeholder="e.g. Jane &amp; John Doe"
-                        className="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm focus:border-[var(--workspace-sage)] transition-colors"
-                      />
-                      <p className="text-[11px] text-[var(--workspace-muted)] mt-1">
-                        Your name or kennel name, as it should print on the certificate.
-                      </p>
-                    </div>
+                    <IdentityField
+                      baseId={baseId}
+                      field="workspaceName"
+                      label="Farm / Rabbitry Name"
+                      value={workspaceName}
+                      onChange={setWorkspaceName}
+                      onBlur={saveIdentityPreferences}
+                      placeholder="e.g. Copper Creek Rabbitry"
+                      labelClass={IDENTITY_TOP_LABEL_CLASS}
+                      inputClass={IDENTITY_TOP_INPUT_CLASS}
+                    />
+                    <IdentityField
+                      baseId={baseId}
+                      field="breederName"
+                      label="Breeder Name (for Pedigrees)"
+                      value={breederName}
+                      onChange={setBreederName}
+                      onBlur={saveIdentityPreferences}
+                      placeholder="e.g. Jane &amp; John Doe"
+                      labelClass={IDENTITY_TOP_LABEL_CLASS}
+                      inputClass={IDENTITY_TOP_INPUT_CLASS}
+                      help="Your name or kennel name, as it should print on the certificate."
+                    />
                   </div>
 
                   {/* Workspace / Rabbitry Logo */}
@@ -235,151 +275,86 @@ export function IdentitySection(props: IdentitySectionProps) {
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      <div className="md:col-span-2">
-                        <label
-                          htmlFor={`${baseId}-breederAddress`}
-                          className="block text-[11px] font-medium text-[var(--workspace-muted)] mb-1"
-                        >
-                          Street Address
-                        </label>
-                        <input
-                          id={`${baseId}-breederAddress`}
-                          type="text"
-                          placeholder="e.g. 1420 Meadow Lane"
-                          value={breederAddress}
-                          onChange={(e) => setBreederAddress(e.target.value)}
-                          onBlur={saveIdentityPreferences}
-                          className="w-full min-h-[44px] px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
-                        />
-                      </div>
-
-                      <div>
-                        <label
-                          htmlFor={`${baseId}-breederLocation`}
-                          className="block text-[11px] font-medium text-[var(--workspace-muted)] mb-1"
-                        >
-                          City / State / Region
-                        </label>
-                        <input
-                          id={`${baseId}-breederLocation`}
-                          type="text"
-                          placeholder="e.g. Anytown, ST"
-                          value={breederLocation}
-                          onChange={(e) => setBreederLocation(e.target.value)}
-                          onBlur={saveIdentityPreferences}
-                          className="w-full min-h-[44px] px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
-                        />
-                      </div>
-
+                      <IdentityField
+                        baseId={baseId}
+                        field="breederAddress"
+                        label="Street Address"
+                        value={breederAddress}
+                        onChange={setBreederAddress}
+                        onBlur={saveIdentityPreferences}
+                        placeholder="e.g. 1420 Meadow Lane"
+                        span="md:col-span-2"
+                      />
+                      <IdentityField
+                        baseId={baseId}
+                        field="breederLocation"
+                        label="City / State / Region"
+                        value={breederLocation}
+                        onChange={setBreederLocation}
+                        onBlur={saveIdentityPreferences}
+                        placeholder="e.g. Anytown, ST"
+                      />
                       <div className="grid grid-cols-2 gap-2">
-                        <div>
-                          <label
-                            htmlFor={`${baseId}-breederZip`}
-                            className="block text-[11px] font-medium text-[var(--workspace-muted)] mb-1"
-                          >
-                            ZIP / Postal Code
-                          </label>
-                          <input
-                            id={`${baseId}-breederZip`}
-                            type="text"
-                            placeholder="e.g. 00000"
-                            value={breederZip}
-                            onChange={(e) => setBreederZip(e.target.value)}
+                        <IdentityField
+                          baseId={baseId}
+                          field="breederZip"
+                          label="ZIP / Postal Code"
+                          value={breederZip}
+                          onChange={setBreederZip}
                           onBlur={saveIdentityPreferences}
-                            className="w-full min-h-[44px] px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
-                          />
-                        </div>
-                        <div>
-                          <label
-                            htmlFor={`${baseId}-breederCountry`}
-                            className="block text-[11px] font-medium text-[var(--workspace-muted)] mb-1"
-                          >
-                            Country
-                          </label>
-                          <input
-                            id={`${baseId}-breederCountry`}
-                            type="text"
-                            placeholder="e.g. USA / UK"
-                            value={breederCountry}
-                            onChange={(e) => setBreederCountry(e.target.value)}
+                          placeholder="e.g. 00000"
+                        />
+                        <IdentityField
+                          baseId={baseId}
+                          field="breederCountry"
+                          label="Country"
+                          value={breederCountry}
+                          onChange={setBreederCountry}
                           onBlur={saveIdentityPreferences}
-                            className="w-full min-h-[44px] px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
-                          />
-                        </div>
-                      </div>
-
-                      <div>
-                        <label
-                          htmlFor={`${baseId}-breederPhone`}
-                          className="block text-[11px] font-medium text-[var(--workspace-muted)] mb-1"
-                        >
-                          Phone Number
-                        </label>
-                        <input
-                          id={`${baseId}-breederPhone`}
-                          type="tel"
-                          placeholder="(555) 123-4567"
-                          value={breederPhone}
-                          onChange={(e) => setBreederPhone(e.target.value)}
-                          onBlur={saveIdentityPreferences}
-                          className="w-full min-h-[44px] px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
+                          placeholder="e.g. USA / UK"
                         />
                       </div>
-
-                      <div>
-                        <label
-                          htmlFor={`${baseId}-breederEmail`}
-                          className="block text-[11px] font-medium text-[var(--workspace-muted)] mb-1"
-                        >
-                          Inquiry Email
-                        </label>
-                        <input
-                          id={`${baseId}-breederEmail`}
-                          type="email"
-                          placeholder="breeder@example.com"
-                          value={breederEmail}
-                          onChange={(e) => setBreederEmail(e.target.value)}
-                          onBlur={saveIdentityPreferences}
-                          className="w-full min-h-[44px] px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
-                        />
-                      </div>
-
-                      <div className="md:col-span-2">
-                        <label
-                          htmlFor={`${baseId}-breederWebsite`}
-                          className="block text-[11px] font-medium text-[var(--workspace-muted)] mb-1"
-                        >
-                          Website / Public Link
-                        </label>
-                        <input
-                          id={`${baseId}-breederWebsite`}
-                          type="text"
-                          placeholder="https://myrabbitry.github.io"
-                          value={breederWebsite}
-                          onChange={(e) => setBreederWebsite(e.target.value)}
-                          onBlur={saveIdentityPreferences}
-                          className="w-full min-h-[44px] px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
-                        />
-                      </div>
-
+                      <IdentityField
+                        baseId={baseId}
+                        field="breederPhone"
+                        label="Phone Number"
+                        value={breederPhone}
+                        onChange={setBreederPhone}
+                        onBlur={saveIdentityPreferences}
+                        placeholder="(555) 123-4567"
+                        type="tel"
+                      />
+                      <IdentityField
+                        baseId={baseId}
+                        field="breederEmail"
+                        label="Inquiry Email"
+                        value={breederEmail}
+                        onChange={setBreederEmail}
+                        onBlur={saveIdentityPreferences}
+                        placeholder="breeder@example.com"
+                        type="email"
+                      />
+                      <IdentityField
+                        baseId={baseId}
+                        field="breederWebsite"
+                        label="Website / Public Link"
+                        value={breederWebsite}
+                        onChange={setBreederWebsite}
+                        onBlur={saveIdentityPreferences}
+                        placeholder="https://myrabbitry.github.io"
+                        span="md:col-span-2"
+                      />
                       {isAppRouteEnabled('pedigree-cards') && (
-                      <div className="md:col-span-2">
-                        <label
-                          htmlFor={`${baseId}-showcaseTagline`}
-                          className="block text-[11px] font-medium text-[var(--workspace-muted)] mb-1"
-                        >
-                          Showcase Tagline / Pickup Terms
-                        </label>
-                        <input
-                          id={`${baseId}-showcaseTagline`}
-                          type="text"
-                          placeholder="e.g. Registered breeding stock · Local pickup &amp; show transport available"
+                        <IdentityField
+                          baseId={baseId}
+                          field="showcaseTagline"
+                          label="Showcase Tagline / Pickup Terms"
                           value={showcaseTagline}
-                          onChange={(e) => setShowcaseTagline(e.target.value)}
+                          onChange={setShowcaseTagline}
                           onBlur={saveIdentityPreferences}
-                          className="w-full min-h-[44px] px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
+                          placeholder="e.g. Registered breeding stock · Local pickup &amp; show transport available"
+                          span="md:col-span-2"
                         />
-                      </div>
                       )}
                     </div>
                   </div>

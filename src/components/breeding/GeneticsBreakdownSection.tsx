@@ -16,6 +16,13 @@ import { AlleleProvenanceLegend, ColoredGenotypeDisplay } from '../ColoredGenoty
 
 import type { BreedingBindings } from './useBreedingBindings';
 
+const PANEL_SMALL = 'p-2.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]';
+const CANVAS_BORDER = 'bg-[var(--workspace-canvas)] border-[var(--workspace-border)]';
+const MUTED_TEXT = 'text-[var(--workspace-muted)]';
+const SPREAD_ROW = 'flex justify-between gap-2';
+const MUTED_HEADING = 'text-xs font-semibold text-[var(--workspace-muted)]';
+const SANS_MUTED_11 = 'font-sans text-[11px] text-[var(--workspace-muted)]';
+
 export type GeneticsBreakdownSectionProps = Pick<
   BreedingBindings,
   | 'coiAnalysis'
@@ -67,7 +74,7 @@ export function GeneticsBreakdownSection(props: GeneticsBreakdownSectionProps) {
                     className={`text-xs mt-1 ${
                       coiAnalysis.hasPedigreeCycle
                         ? 'text-[var(--workspace-danger)] font-medium'
-                        : 'text-[var(--workspace-muted)]'
+                        : MUTED_TEXT
                     }`}
                   >
                     {coiAnalysis.risk.label} — {coiAnalysis.risk.guidance}
@@ -92,7 +99,7 @@ export function GeneticsBreakdownSection(props: GeneticsBreakdownSectionProps) {
             {coiAnalysis.sharedAncestors.length > 0 && (
               <div className="space-y-2">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <h3 className="text-xs font-semibold text-[var(--workspace-muted)]">
+                  <h3 className={MUTED_HEADING}>
                     Shared Ancestor Path Contributions
                   </h3>
                   <span className="text-[11px] text-[var(--workspace-muted)]">
@@ -110,7 +117,7 @@ export function GeneticsBreakdownSection(props: GeneticsBreakdownSectionProps) {
                         <span className="font-mono text-[var(--workspace-muted)]">
                           ({sa.ancestor.tattoo})
                         </span>
-                        <div className="text-[var(--workspace-muted)]">
+                        <div className={MUTED_TEXT}>
                           {sa.sireAppearances}× on Sire line · {sa.damAppearances}× on Dam line
                         </div>
                       </div>
@@ -125,7 +132,7 @@ export function GeneticsBreakdownSection(props: GeneticsBreakdownSectionProps) {
 
             {pairingCarrierRisks.length > 0 && (
               <div className="space-y-2 border-t border-[var(--workspace-border)] pt-4">
-                <h3 className="text-xs font-semibold text-[var(--workspace-muted)]">
+                <h3 className={MUTED_HEADING}>
                   Shared Carrier &amp; Lineage Risk Check ({pairingCarrierRisks.length})
                 </h3>
                 <div className="space-y-2 text-xs">
@@ -137,7 +144,7 @@ export function GeneticsBreakdownSection(props: GeneticsBreakdownSectionProps) {
                           ? 'bg-[var(--workspace-danger)]/10 border-[var(--workspace-danger)]/70'
                           : risk.severity === 'warning'
                           ? 'bg-[var(--workspace-terracotta-tint)] border-[var(--workspace-terracotta)]/80'
-                          : 'bg-[var(--workspace-canvas)] border-[var(--workspace-border)]'
+                          : CANVAS_BORDER
                       }`}
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2 font-semibold">
@@ -159,16 +166,16 @@ export function GeneticsBreakdownSection(props: GeneticsBreakdownSectionProps) {
                   <h3 className="text-sm font-semibold">Genotype &amp; DNA Notes</h3>
                   <ColorGeneticsNotice compact />
                 </div>
-                <p className="text-[var(--workspace-muted)]">
+                <p className={MUTED_TEXT}>
                   {speciesProfile.name} uses custom species rules — Rabbit Punnett formulas are not applied.
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 font-mono">
-                  <div className="p-2.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
-                    <div className="font-sans text-[11px] text-[var(--workspace-muted)]">Sire</div>
+                  <div className={PANEL_SMALL}>
+                    <div className={SANS_MUTED_11}>Sire</div>
                     <div className="mt-0.5">{geneticsPreview.sireRaw || 'Not recorded'}</div>
                   </div>
-                  <div className="p-2.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
-                    <div className="font-sans text-[11px] text-[var(--workspace-muted)]">Dam</div>
+                  <div className={PANEL_SMALL}>
+                    <div className={SANS_MUTED_11}>Dam</div>
                     <div className="mt-0.5">{geneticsPreview.damRaw || 'Not recorded'}</div>
                   </div>
                 </div>
@@ -252,7 +259,7 @@ export function GeneticsBreakdownSection(props: GeneticsBreakdownSectionProps) {
                             ? 'bg-[var(--workspace-danger)]/10 border-[var(--workspace-danger)]'
                             : alert.severity === 'warning'
                             ? 'bg-[var(--workspace-terracotta-tint)] border-[var(--workspace-terracotta)]'
-                            : 'bg-[var(--workspace-canvas)] border-[var(--workspace-border)]'
+                            : CANVAS_BORDER
                         }`}
                       >
                         <div className="font-semibold text-[var(--workspace-ink)]">{alert.title}</div>
@@ -350,7 +357,7 @@ export function GeneticsBreakdownSection(props: GeneticsBreakdownSectionProps) {
                               Male (XY):
                             </span>
                             {lb.sexSplitOutcomes.male.map((o) => (
-                              <div key={`m-${o.genotype}`} className="flex justify-between gap-2">
+                              <div key={`m-${o.genotype}`} className={SPREAD_ROW}>
                                 <span className="truncate">{o.displayLabel || o.genotype}</span>
                                 <span>{o.probabilityPercent}%</span>
                               </div>
@@ -361,7 +368,7 @@ export function GeneticsBreakdownSection(props: GeneticsBreakdownSectionProps) {
                               Female (XX):
                             </span>
                             {lb.sexSplitOutcomes.female.map((o) => (
-                              <div key={`f-${o.genotype}`} className="flex justify-between gap-2">
+                              <div key={`f-${o.genotype}`} className={SPREAD_ROW}>
                                 <span className="truncate">{o.displayLabel || o.genotype}</span>
                                 <span>{o.probabilityPercent}%</span>
                               </div>
@@ -371,7 +378,7 @@ export function GeneticsBreakdownSection(props: GeneticsBreakdownSectionProps) {
                       ) : (
                         <div className="font-mono text-[11px] text-[var(--workspace-muted)] space-y-0.5 tabular-nums">
                           {lb.outcomes.map((o) => (
-                            <div key={o.genotype} className="flex justify-between gap-2">
+                            <div key={o.genotype} className={SPREAD_ROW}>
                               <span className="truncate" title={o.displayLabel || o.genotype}>
                                 {o.displayLabel || o.genotype}
                               </span>

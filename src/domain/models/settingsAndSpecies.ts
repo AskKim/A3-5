@@ -299,7 +299,6 @@ export interface WorkspaceSettings {
   themeMode: 'light' | 'dark';
   customColors?: CustomThemeColors;
   imageOptimizationPreset?: ImageOptimizationPresetId;
-  showHomeSummaryGrid?: boolean;
   workspaceNameOnboarded?: boolean;
   /** ISO timestamp stamped when Getting Started finished; absent on older or imported workspaces. */
   setupCompletedAt?: string;

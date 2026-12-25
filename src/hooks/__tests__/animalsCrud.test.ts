@@ -463,7 +463,8 @@ describe('deleteAnimalsBatchAction', () => {
       Record<string, unknown>
     >;
     expect(ops.some((op) => Object.values(op).includes('archived'))).toBe(true);
-    expect(ops.some((op) => Object.values(op).includes('__delete__'))).toBe(false);
+    const animalOps = ops.filter((op) => op.entity_type === 'animal');
+    expect(animalOps.some((op) => Object.values(op).includes('__delete__'))).toBe(false);
   });
 
   it('reports a quota failure and says the delete did not finish', async () => {
@@ -551,6 +552,17 @@ describe('deleteAnimalsBatchAction orphan photos', () => {
     const deps = await runDelete([]);
 
     expect(deps.notify).not.toHaveBeenCalledWith(expect.stringMatching(/unused photo/i));
+  });
+
+  it('records a photo __delete__ outbox op for each freed photo', async () => {
+    const deps = await runDelete([{ id: 'p1', animalId: 'a1' }]);
+    const recorded = (deps.recordOutboxOps as unknown as ReturnType<typeof vi.fn>).mock.calls.flatMap(
+      (call) => call[0] as Array<Record<string, unknown>>
+    );
+
+    expect(recorded).toContainEqual(
+      expect.objectContaining({ entity_type: 'photo', entity_uuid: 'p1', field_name: '__delete__' })
+    );
   });
 });
 

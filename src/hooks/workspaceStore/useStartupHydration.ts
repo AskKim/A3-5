@@ -620,22 +620,30 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
         setStatusMessage(unavailableRouteNotice);
       }
 
+      // First run holds the shell on Home; keep the screen the launch asked for in history state
+      // so finishing setup opens it instead of dropping the link.
+      const pendingSetupRoute =
+        requestedRoute && landing.route !== requestedRoute && !deepTarget.emergencyReset
+          ? requestedRoute
+          : null;
       if (
         typeof window !== 'undefined' &&
         !deepTarget.emergencyReset &&
-        deepTarget.hasDeepLink
+        (deepTarget.hasDeepLink || pendingSetupRoute)
       ) {
         try {
           // An alias link canonicalises to the screen's own path, so `?route=herd` and `herd/` are
           // one indexable URL with one body rather than two. Anything else only loses its query.
           // The path wins when both are present, so the rewrite must name the route that actually
           // rendered — not the alias it outranked — or a refresh lands on a screen never shown.
-          const canonicalHref = pathRouteName
-            ? window.location.pathname
-            : aliasRouteName
-              ? routeHrefFor(aliasRouteName, import.meta.env.BASE_URL)
-              : window.location.pathname;
-          window.history.replaceState({}, '', canonicalHref);
+          const canonicalHref = aliasRouteName
+            ? routeHrefFor(aliasRouteName, import.meta.env.BASE_URL)
+            : window.location.pathname;
+          window.history.replaceState(
+            pendingSetupRoute ? { pendingSetupRoute } : {},
+            '',
+            canonicalHref
+          );
         } catch (historyErr) {
           logDiagnosticEvent({
             level: 'warn',

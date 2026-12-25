@@ -318,7 +318,11 @@ describe('HerdScreen filter tabs and live counts', () => {
     expect(rowNames()).toEqual(['Willow']);
 
     fireEvent.change(search, { target: { value: 'zzz' } });
-    expect(screen.getByText('No rabbit animals match this filter.')).toBeTruthy();
+    expect(
+      screen.getByText(
+        'No rabbit animals match this filter. Change the search, or clear it to see all your rabbits.'
+      )
+    ).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Clear Search “zzz”' }));
     expect(rowNames()).toHaveLength(5);

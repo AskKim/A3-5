@@ -30,7 +30,7 @@ import {
 } from './reflow-browser-sample';
 import { finishGettingStarted, firstReadableLine, launchBrowser } from './browser-harness';
 
-export const SEED_FIXTURE = path.join(process.cwd(), 'scripts/fixtures/reflow-seed.json');
+const SEED_FIXTURE = path.join(process.cwd(), 'scripts/fixtures/reflow-seed.json');
 
 /**
  * A copy of the seed with every animal lifted out, written beside the run and never into the repo.
@@ -39,7 +39,7 @@ export const SEED_FIXTURE = path.join(process.cwd(), 'scripts/fixtures/reflow-se
  * seeds animals can never press them. The records that are not animals stay, so the screen under
  * test still has its species, settings and cages.
  */
-export const emptySpeciesSeed = (): string => {
+const emptySpeciesSeed = (): string => {
   const seed = JSON.parse(fs.readFileSync(SEED_FIXTURE, 'utf8')) as Record<string, unknown>;
   const out = path.join(os.tmpdir(), 'reflow-seed-empty-species.json');
   fs.writeFileSync(
@@ -61,7 +61,7 @@ export const emptySpeciesSeed = (): string => {
  * override (`pedigree.dev.moduleStatusOverrides.v1`) says `active`. The key and the `active` word are
  * the app's, not the gate's: `setSandboxModuleOverride` writes exactly this shape.
  */
-export const AUDIT_MODULE_OVERRIDES: Readonly<Record<string, 'active'>> = Object.freeze({
+const AUDIT_MODULE_OVERRIDES: Readonly<Record<string, 'active'>> = Object.freeze({
   feed: 'active',
   crm: 'active',
   judge: 'active',
@@ -76,7 +76,7 @@ export const AUDIT_MODULE_OVERRIDES: Readonly<Record<string, 'active'>> = Object
   admin: 'active',
 });
 
-export const MODULE_OVERRIDE_STORAGE_KEY = 'pedigree.dev.moduleStatusOverrides.v1';
+const MODULE_OVERRIDE_STORAGE_KEY = 'pedigree.dev.moduleStatusOverrides.v1';
 
 /** One press in a route's door: a key, or a control found by its visible name. */
 export type DoorStep = { key: string } | { text: RegExp };
@@ -146,7 +146,7 @@ export const APP_ROUTE_PLANS: readonly AppRoutePlan[] = [
 ];
 
 /** The same layout measurement the deep-link half takes, in one place so the two halves agree. */
-export const measureLayout = (page: Page): Promise<{
+const measureLayout = (page: Page): Promise<{
   clipped: string[];
   scroll: [number, number];
   viewport: number;
@@ -200,7 +200,7 @@ export const measureLayout = (page: Page): Promise<{
  * A merge reports itself in the hub's own banner (`… sync complete: +N added …`), which is a better
  * signal than a fixed wait: the records exist before the door is pressed.
  */
-export const seedWorkspace = async (page: Page, origin: string, fixture: string = SEED_FIXTURE): Promise<void> => {
+const seedWorkspace = async (page: Page, origin: string, fixture: string = SEED_FIXTURE): Promise<void> => {
   await page.goto(`${origin}/?route=importExport`, { waitUntil: 'load', timeout: 30_000 });
   // The hub may still be mounting; the import input below is the real readiness check.
   await page.waitForSelector('#main-content', { timeout: 15_000 }).catch(() => undefined);
@@ -221,7 +221,7 @@ export const seedWorkspace = async (page: Page, origin: string, fixture: string 
  * Run a route's door from Home. Returns null when the screen under test is showing, or the step that
  * failed so the report names the door rather than a timeout.
  */
-export const openAppRoute = async (page: Page, plan: AppRoutePlan, screen: string, origin: string): Promise<string | null> => {
+const openAppRoute = async (page: Page, plan: AppRoutePlan, screen: string, origin: string): Promise<string | null> => {
   // No dialog is open on arrival, so a failed Escape costs nothing.
   await page.keyboard.press('Escape').catch(() => undefined);
   // The species dashboard is where the doors live: it carries the pulse strip, and a click keeps the

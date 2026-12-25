@@ -24,6 +24,7 @@ interface DevBuildState {
 }
 
 const BUILT_COMMIT = String(import.meta.env.VITE_BUILD_COMMIT ?? 'unknown');
+const DEV_BANNER_CLASS = 'w-full bg-(--workspace-terracotta-tint) text-(--workspace-ink) border-b border-(--workspace-terracotta) px-3 py-1.5 text-[11px] font-medium flex flex-wrap items-center gap-x-2 gap-y-1';
 
 export function DevBuildBanner() {
   const [state, setState] = useState<DevBuildState | null>(null);
@@ -36,7 +37,7 @@ export function DevBuildBanner() {
         live = false;
       };
     }
-    fetch('/build.json', { cache: 'no-store' })
+    fetch('/build.json', { cache: 'no-store', signal: AbortSignal.timeout?.(5000) })
       .then((res) => (res.ok ? res.json() : null))
       .then((body: Partial<DevBuildState> | null) => {
         if (!live || !body || body.dev !== true) return;
@@ -61,7 +62,7 @@ export function DevBuildBanner() {
     return (
       <div
         role="status"
-        className="w-full bg-(--workspace-terracotta-tint) text-(--workspace-ink) border-b border-(--workspace-terracotta) px-3 py-1.5 text-[11px] font-medium flex flex-wrap items-center gap-x-2 gap-y-1"
+        className={DEV_BANNER_CLASS}
       >
         <span className="font-mono font-semibold">dev build</span>
         <span className="text-(--workspace-muted)">
@@ -88,7 +89,7 @@ export function DevBuildBanner() {
   return (
     <div
       role="status"
-      className="w-full bg-(--workspace-terracotta-tint) text-(--workspace-ink) border-b border-(--workspace-terracotta) px-3 py-1.5 text-[11px] font-medium flex flex-wrap items-center gap-x-2 gap-y-1"
+      className={DEV_BANNER_CLASS}
     >
       <span className="font-mono font-semibold">dev build</span>
       <span className="font-mono">uncommitted changes</span>

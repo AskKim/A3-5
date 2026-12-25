@@ -6,7 +6,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { IDBFactory } from 'fake-indexeddb';
 import { resetOpfsProbesForTests, setOpfsRootResolverForTest } from '@engine/storage/opfsStream';
-import type { IStorageAdapter } from '@engine/storage';
+import type { IStorageAdapter } from '@engine/storage/index';
 import {
   clearCapturedIdeas,
   configureCapturedIdeasBackingStore,

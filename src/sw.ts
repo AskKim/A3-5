@@ -173,7 +173,9 @@ self.addEventListener('fetch', (event) => {
     url.origin === self.location.origin &&
     /\/build\.json$/.test(url.pathname)
   ) {
-    fetchEvent.respondWith(fetch(request, { cache: 'no-store' }));
+    fetchEvent.respondWith(
+      fetch(request, { cache: 'no-store', signal: AbortSignal.timeout?.(5000) })
+    );
     return;
   }
   // A non-POST is not a share: the manifest declares `method: POST`, so anything else is somebody
@@ -277,7 +279,7 @@ async function persistManualOffline(on: boolean): Promise<void> {
 /** OFFLINE-SW-BROWSER-UPDATE-1: the page cannot see a deferred install after the fact, so the
  * new helper leaves a marker in its own small cache before it throws. The page reads it and tells the
  * keeper a newer offline helper was downloaded. */
-async function markOfflineHelperDownloaded(): Promise<void> {
+async function cacheOfflineHelperMarker(): Promise<void> {
   try {
     const cache = await caches.open(MANUAL_OFFLINE_CACHE);
     await cache.put(
@@ -320,7 +322,7 @@ self.addEventListener('install', (event) => {
   installEvent.waitUntil(
     (async () => {
       if (await isManualOffline()) {
-        await markOfflineHelperDownloaded();
+        await cacheOfflineHelperMarker();
         throw new Error('Manual Offline Mode: precache install deferred');
       }
       await clearOfflineHelperDownloaded();
@@ -373,7 +375,7 @@ async function respondToNavigation({ request, url }: { request: Request; url: UR
     // Mode is on the origin is not asked at all: the cached shell answers the navigation.
     if (!offline) {
       try {
-        const live = await fetch(request);
+        const live = await fetch(request, { signal: AbortSignal.timeout?.(10000) });
         // Any real answer (including the deploy's own 404 page) is the origin's word, not a failure.
         // A 200 HTML captive-portal page is the exception: fall through to the cached shell (or the
         // cached 404 page's own sentence when no shell is cached) instead of replacing the app.
@@ -438,7 +440,7 @@ function cacheFirst(cacheName: string, refuseWhenOffline = false): RouteHandlerC
     if (refuseWhenOffline && (await isManualOffline())) {
       return new Response('', { status: 503, statusText: 'Service Unavailable' });
     }
-    const response = await fetch(request);
+    const response = await fetch(request, { signal: AbortSignal.timeout?.(10000) });
     // Only a real answer is worth keeping: a 404 must not become the cached copy of an OCR engine
     // file or a diagnostics chunk.
     if (response.ok) {

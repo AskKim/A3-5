@@ -10,6 +10,8 @@
  * sync). The outbox helpers stay in the store because the write queue needs them before any slice
  * exists; these actions consume them through explicit ports so the retry policy has one home.
  */
+
+import { requireAdapter } from '../../domain/models/helpers';
 import {
   P2pReconciliationSummary,
 } from '../../domain/p2pSyncProtocol';
@@ -689,8 +691,3 @@ export function useSyncActions(deps: SyncActionsDeps) {
   };
 }
 
-function requireAdapter<T>(ref: { current: T | null }): T {
-  const adapter = ref.current;
-  if (!adapter) throw new Error('Workspace storage adapter is not ready.');
-  return adapter;
-}

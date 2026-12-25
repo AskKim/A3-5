@@ -302,14 +302,14 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         id: 'decision-install-budget-room',
         title: 'Say what room a new feature gets in the install budget',
         summary:
-          'Kim ruled on 2026-12-17 that Admin and Developer must stay reachable offline and after an update, so their six rescue chunks are now precached under measured raised ceilings (keeper 4,639 KiB / 133 entries, dev preview 4,935 KiB / 137 entries; the keeper precache ceiling was later raised to 4,643 KiB on 2026-12-22 for V4 B6). The wider question stays: the install budget had no slack and the import summary queued as W3 needs 2,947 B for its own chunk, so say what room a new feature gets.',
+          'Kim ruled on 2026-12-17 that Admin and Developer must stay reachable offline and after an update, so their six rescue chunks are now precached under measured raised ceilings (keeper 4,639 KiB / 133 entries, dev preview 4,935 KiB / 137 entries; the keeper precache ceiling was later raised to 4,643 KiB on 2026-12-22 for V4 B6, and to 4,655 KiB on 2026-12-22, then 4,661 KiB on 2026-12-25 for the engine 0.1.0-alpha.5 pin). The wider question stays: the install budget had no slack and the import summary queued as W3 needs 2,947 B for its own chunk, so say what room a new feature gets.',
         action:
           'Say what the rule should be: a cut somewhere else before a feature lands, a lower ceiling that every feature must fit inside, or a stated size of room a feature may take. No agent can pick this, because each answer changes what the app promises offline.',
         doneWhen:
           'The rule is written down beside the budget note, and the next feature is measured against it instead of against a ceiling that is already full.',
         tier: 'hard',
         evidence: [
-          { path: 'scripts/chunk-budget.json', contains: '"precacheKiB": 4655' },
+          { path: 'scripts/chunk-budget.json', contains: '"precacheKiB": 4661' },
           { path: 'docs/app/admin/IPHONE_UPDATE_PAGE_NOT_FOUND_2026-12-17.md', contains: 'Kim ruled on 2026-12-17' },
         ],
       },
@@ -462,7 +462,7 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         id: 'decision-reports-mileage-export-error-presentation',
         title: 'Decide how a failed Mileage tax export tells the keeper',
         summary:
-          'On Economics → Mileage & Tax Log at 390, a failed Export Tax CSV raises the global “Background Task Did Not Finish / Error: … — Open Diagnostics” alert instead of an inline action notice like the ledger and processing exports. `MileageTaxPanel.tsx` does not wrap `handleExportCsv` in a local error handler.',
+          'On Economics → Mileage & Tax Log at 390, a failed Export Tax CSV raises the global “Background Task Did Not Finish / Error: … — Open Diagnostics” alert instead of an inline action notice like the ledger and processing exports. `MileageTaxPanel.tsx` does not wrap `downloadMileageTaxCsv` in a local error handler.',
         action:
           'Decide whether the failed export uses the screen’s inline action notice or the diagnostics alert is the documented behavior, and choose the failure copy.',
         doneWhen:
@@ -472,7 +472,7 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         evidence: [
           {
             path: 'src/components/MileageTaxPanel.tsx',
-            contains: 'const handleExportCsv = async () =>',
+            contains: 'downloadMileageTaxCsv = async () =>',
           },
           {
             path: 'docs/app/admin/KEEPER_WALK_REPORTS_ECONOMICS_2026-12-15.md',
@@ -1026,7 +1026,7 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
             path: 'docs/agent/findings/WALK-TASKS-1-2026-12-22.md',
             contains: 'Home → Week Ahead hides breeding-linked tasks, but Tasks still lists them',
           },
-          { path: 'src/components/HomeSpeciesScreen.tsx', contains: '!task.linkedBreedingId' },
+          { path: 'src/components/home/HomeWeekAheadAgenda.tsx', contains: '!task.linkedBreedingId' },
           {
             path: 'src/components/TasksScreen.tsx',
             contains: 'linkedBreedingId: editingTask.linkedBreedingId',
@@ -1284,25 +1284,6 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         ],
       },
       {
-        id: 'decision-dashboard-hide-strip-restore',
-        title: 'Decide whether Hide strip gets a visible restore control',
-        summary:
-          'One tap hides the summary strip, and the strip comes back only through `Settings → Appearance & Custom Color Studio → Show condensed 4-square summary strip on Home and Species pages`. There is no on-Dashboard undo.',
-        action:
-          'Choose whether the Dashboard shows a visible `Show strip` control after Hide strip, or the Settings switch stays the only way back.',
-        doneWhen:
-          'The Dashboard shows the restore control you chose, or the findings page records that Settings is enough.',
-        tier: 'soft',
-        note: 'Raised by the 2026-12-22 Dashboard hub keeper walk (WALK-DASHBOARD-1).',
-        evidence: [
-          {
-            path: 'docs/agent/findings/WALK-DASHBOARD-1-2026-12-22.md',
-            contains: 'No restore button for `Hide strip`',
-          },
-          { path: 'src/components/speciesDashboard/SpeciesPulseStrip.tsx', contains: 'Hide strip' },
-        ],
-      },
-      {
         id: 'decision-dashboard-pedigree-calendar-doors',
         title: 'Decide whether the Dashboard carries Pedigree or Calendar doors',
         summary:
@@ -1499,7 +1480,7 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         note: 'OWNER-CALLS-2026-12-23 row N12; raised at one-thing-two-names-2026-12-23.md:89; touches src/components/HomeSpeciesScreen.tsx:809; src/components/speciesDashboard/SpeciesBreedingsBlock.tsx:92',
         evidence: [
           { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| N12 |' },
-          { path: 'src/components/HomeSpeciesScreen.tsx', contains: 'View Breeding Record' },
+          { path: 'src/components/home/HomeSpeciesCardAlerts.tsx', contains: 'View Breeding Record' },
         ],
       },
       {
@@ -1514,7 +1495,7 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         note: 'OWNER-CALLS-2026-12-23 row N13; raised at one-thing-two-names-2026-12-23.md:90; touches src/components/HomeSpeciesScreen.tsx:941, :1267; src/components/speciesDashboard/SpeciesPulseStrip.tsx:128',
         evidence: [
           { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| N13 |' },
-          { path: 'src/components/HomeSpeciesScreen.tsx', contains: 'Do Tasks' },
+          { path: 'src/components/home/HomeSpeciesCardAlerts.tsx', contains: 'Do Tasks' },
         ],
       },
       {
@@ -1690,10 +1671,10 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
           'Reply with one word: `Link` or `Heading` (or `Keep`). Then the affected screens follow your answer.',
         doneWhen: 'You have answered S1 with one word, and the affected screens match your answer.',
         tier: 'soft',
-        note: 'OWNER-CALLS-2026-12-23 row S1; raised at one-thing-two-names-2026-12-23.md:39; touches src/components/settings-sync/useSettingsSyncBindings.tsx:841; src/components/settings-sync/SpeciesStandardsSection.tsx:75',
+        note: 'OWNER-CALLS-2026-12-23 row S1; raised at one-thing-two-names-2026-12-23.md:39; touches src/components/settings-sync/useSettingsViewDerived.tsx:841; src/components/settings-sync/SpeciesStandardsSection.tsx:75',
         evidence: [
           { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| S1 |' },
-          { path: 'src/components/settings-sync/useSettingsSyncBindings.tsx', contains: 'Species & Pedigree Standards' },
+          { path: 'src/components/settings-sync/useSettingsViewDerived.tsx', contains: 'Species & Pedigree Standards' },
         ],
       },
       {
@@ -1705,10 +1686,10 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
           'Reply with one word: `Link` or `Heading` (or `Keep`). Then the affected screens follow your answer.',
         doneWhen: 'You have answered S2 with one word, and the affected screens match your answer.',
         tier: 'soft',
-        note: 'OWNER-CALLS-2026-12-23 row S2; raised at one-thing-two-names-2026-12-23.md:40; touches src/components/settings-sync/useSettingsSyncBindings.tsx:846; src/components/settings-sync/AppearanceSection.tsx:64',
+        note: 'OWNER-CALLS-2026-12-23 row S2; raised at one-thing-two-names-2026-12-23.md:40; touches src/components/settings-sync/useSettingsViewDerived.tsx:846; src/components/settings-sync/AppearanceSection.tsx:64',
         evidence: [
           { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| S2 |' },
-          { path: 'src/components/settings-sync/useSettingsSyncBindings.tsx', contains: 'Appearance' },
+          { path: 'src/components/settings-sync/useSettingsViewDerived.tsx', contains: 'Appearance' },
         ],
       },
       {
@@ -1720,10 +1701,10 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
           'Reply with one word: `Link` or `Heading` (or `Keep`). Then the affected screens follow your answer.',
         doneWhen: 'You have answered S3 with one word, and the affected screens match your answer.',
         tier: 'soft',
-        note: 'OWNER-CALLS-2026-12-23 row S3; raised at one-thing-two-names-2026-12-23.md:41; touches src/components/settings-sync/useSettingsSyncBindings.tsx:851; src/components/settings-sync/CalendarSection.tsx:123',
+        note: 'OWNER-CALLS-2026-12-23 row S3; raised at one-thing-two-names-2026-12-23.md:41; touches src/components/settings-sync/useSettingsViewDerived.tsx:851; src/components/settings-sync/CalendarSection.tsx:123',
         evidence: [
           { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| S3 |' },
-          { path: 'src/components/settings-sync/useSettingsSyncBindings.tsx', contains: 'Calendar Integration & Task Alarms' },
+          { path: 'src/components/settings-sync/useSettingsViewDerived.tsx', contains: 'Calendar Integration & Task Alarms' },
         ],
       },
       {
@@ -1735,10 +1716,10 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
           'Reply with one word: `Link` or `Heading` (or `Keep`). Then the affected screens follow your answer.',
         doneWhen: 'You have answered S4 with one word, and the affected screens match your answer.',
         tier: 'soft',
-        note: 'OWNER-CALLS-2026-12-23 row S4; raised at one-thing-two-names-2026-12-23.md:42; touches src/components/settings-sync/useSettingsSyncBindings.tsx:856; src/components/settings-sync/StorageMemorySection.tsx:72',
+        note: 'OWNER-CALLS-2026-12-23 row S4; raised at one-thing-two-names-2026-12-23.md:42; touches src/components/settings-sync/useSettingsViewDerived.tsx:856; src/components/settings-sync/StorageMemorySection.tsx:72',
         evidence: [
           { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| S4 |' },
-          { path: 'src/components/settings-sync/useSettingsSyncBindings.tsx', contains: 'Device Storage, Photos & Memory' },
+          { path: 'src/components/settings-sync/useSettingsViewDerived.tsx', contains: 'Device Storage, Photos & Memory' },
         ],
       },
       {
@@ -1750,17 +1731,17 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
           'Reply with one word: `Link` or `Heading` (or `Keep`). Then the affected screens follow your answer.',
         doneWhen: 'You have answered S5 with one word, and the affected screens match your answer.',
         tier: 'soft',
-        note: 'OWNER-CALLS-2026-12-23 row S5; raised at one-thing-two-names-2026-12-23.md:43; touches src/components/settings-sync/useSettingsSyncBindings.tsx:861; src/components/settings-sync/BackupInstallShortcutsSection.tsx:103; src/components/settings-sync/settingsSyncTypes.tsx:96-117',
+        note: 'OWNER-CALLS-2026-12-23 row S5; raised at one-thing-two-names-2026-12-23.md:43; touches src/components/settings-sync/useSettingsViewDerived.tsx:861; src/components/settings-sync/BackupInstallShortcutsSection.tsx:103; src/components/settings-sync/settingsSyncTypes.tsx:96-117',
         evidence: [
           { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| S5 |' },
-          { path: 'src/components/settings-sync/useSettingsSyncBindings.tsx', contains: 'backupSectionHeading' },
+          { path: 'src/components/settings-sync/useSettingsViewDerived.tsx', contains: 'backupSectionHeading' },
         ],
       },
       {
         id: 'call-s6-pounds-oz',
         title: 'Choose one name for the Pounds & Oz weight unit',
         summary:
-          'The weight unit is `Pounds & Oz` in Settings and `lb + oz (10.5)` in the form — which word?',
+          '`Pounds & Oz` vs `lb + oz` — which word?',
         action:
           'Reply with one word: `Settings` or `Form` (or `Keep`). Then the affected screens follow your answer.',
         doneWhen: 'You have answered S6 with one word, and the affected screens match your answer.',
@@ -2359,7 +2340,6 @@ const REGISTER_SECTION_DEFS: readonly {
     itemIds: [
       'decision-dashboard-kindlings-active-count',
       'decision-dashboard-task-filter-remember',
-      'decision-dashboard-hide-strip-restore',
       'decision-dashboard-pedigree-calendar-doors',
     ],
   },
@@ -2607,11 +2587,6 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
 /** Every row, in display order. */
 export const HUMAN_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze(
   HUMAN_REGISTER_SECTIONS.flatMap((section) => section.items)
-);
-
-/** The ids the checkboxes write, for pruning a stored list written by an older version. */
-export const HUMAN_REGISTER_ITEM_IDS: readonly string[] = Object.freeze(
-  HUMAN_REGISTER_ITEMS.map((item) => item.id)
 );
 
 /** Rows whose next step is yours, with the tier the reader needs first. */

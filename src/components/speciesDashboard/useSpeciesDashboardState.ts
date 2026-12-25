@@ -61,7 +61,6 @@ export function useSpeciesDashboardState(
     onMoveHubBlock,
     onReorderHubBlocks,
     onExportTaskToCalendar,
-    onHideSummaryGrid,
     onLocateConflicts,
   } = bindSpeciesDashboardActions(store, snapshot);
   const settings = snapshot.settings;
@@ -91,7 +90,6 @@ export function useSpeciesDashboardState(
   } = activeData;
   const today = todayDateIso();
   const baseId = useId();
-  const showSummaryGrid = settings.showHomeSummaryGrid !== false;
   const feedSummary = useMemo(
     () =>
       evaluateFeedInventorySummary({
@@ -208,7 +206,6 @@ export function useSpeciesDashboardState(
     onMoveHubBlock,
     reorderBlocks: onReorderHubBlocks,
     onExportTaskToCalendar,
-    hideSummary: onHideSummaryGrid,
     locateConflicts: onLocateConflicts,
     settings,
     calendarImportSettings,
@@ -235,7 +232,6 @@ export function useSpeciesDashboardState(
     totalRecordCount,
     today,
     baseId,
-    showSummary: showSummaryGrid,
     feedSummary,
     crm: crmSummary,
     nonTestingCount,

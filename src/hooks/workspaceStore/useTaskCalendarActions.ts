@@ -18,6 +18,8 @@
  * `useBreedingAndTasks.ts`: the calendar routes and the task lists share it, so the offline message,
  * the share-sheet fallback and the alarm note cannot drift apart between them.
  */
+
+import { requireAdapter } from '../../domain/models/helpers';
 import { useCallback, useMemo, type MutableRefObject } from 'react';
 import {
   normalizeCalendarSyncSettings,
@@ -580,8 +582,3 @@ export function useTaskCalendarActions(deps: TaskCalendarActionsDeps): TaskCalen
   };
 }
 
-function requireAdapter<T>(ref: { current: T | null }): T {
-  const adapter = ref.current;
-  if (!adapter) throw new Error('Workspace storage adapter is not ready.');
-  return adapter;
-}

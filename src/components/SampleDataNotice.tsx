@@ -30,7 +30,7 @@ import { ChevronDown, Database, Sparkles, Trash2 } from 'lucide-react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { countSpeciesTestingRecords, type WorkspaceSnapshot } from '../domain/models';
 import { evaluateSetupState } from '../domain/onboarding';
-import { countEditedSampleAnimals, isSampleRecordAnimal, isSampleTestingId } from '../domain/models';
+import { countEditedSampleAnimals, editedSampleAnimalsSentence } from '../domain/models';
 
 /** Arrow, Home and End step over the enabled menu items, wrapping like the BreedPicker pattern. */
 function stepMenuIndex(
@@ -135,7 +135,7 @@ export function SampleDataNotice({
     );
     if (start >= 0) items[start].focus();
     /** A tap outside the button and the panel closes the menu; a tap inside either one is kept. */
-    const onPointerDown = (event: Event) => {
+    const handleMenuOutsidePointerDown = (event: Event) => {
       const target = event.target as Node | null;
       if (!target) return;
       if (menuRef.current?.contains(target) || menuButtonRef.current?.contains(target)) return;
@@ -147,18 +147,18 @@ export function SampleDataNotice({
       setMenuOpen(false);
       menuButtonRef.current?.focus();
     };
-    document.addEventListener('mousedown', onPointerDown);
-    document.addEventListener('touchstart', onPointerDown);
+    document.addEventListener('mousedown', handleMenuOutsidePointerDown);
+    document.addEventListener('touchstart', handleMenuOutsidePointerDown);
     document.addEventListener('keydown', onKeyDown);
     return () => {
-      document.removeEventListener('mousedown', onPointerDown);
-      document.removeEventListener('touchstart', onPointerDown);
+      document.removeEventListener('mousedown', handleMenuOutsidePointerDown);
+      document.removeEventListener('touchstart', handleMenuOutsidePointerDown);
       document.removeEventListener('keydown', onKeyDown);
     };
   }, [menuOpen]);
   useEffect(() => {
     if (!loadChooserOpen) return;
-    const onPointerDown = (event: Event) => {
+    const handleLoadChooserOutsidePointerDown = (event: Event) => {
       const target = event.target as Node | null;
       if (!target) return;
       if (loadChooserRef.current?.contains(target) || loadChooserButtonRef.current?.contains(target)) return;
@@ -169,12 +169,12 @@ export function SampleDataNotice({
       setLoadChooserOpen(false);
       loadChooserButtonRef.current?.focus();
     };
-    document.addEventListener('mousedown', onPointerDown);
-    document.addEventListener('touchstart', onPointerDown);
+    document.addEventListener('mousedown', handleLoadChooserOutsidePointerDown);
+    document.addEventListener('touchstart', handleLoadChooserOutsidePointerDown);
     document.addEventListener('keydown', onKeyDown);
     return () => {
-      document.removeEventListener('mousedown', onPointerDown);
-      document.removeEventListener('touchstart', onPointerDown);
+      document.removeEventListener('mousedown', handleLoadChooserOutsidePointerDown);
+      document.removeEventListener('touchstart', handleLoadChooserOutsidePointerDown);
       document.removeEventListener('keydown', onKeyDown);
     };
   }, [loadChooserOpen]);
@@ -213,19 +213,13 @@ export function SampleDataNotice({
   };
 
   const canRemove = Boolean(onRemoveAllSampleData || onRemoveSpeciesSampleData);
-  // An animal the keeper has saved is theirs, so the prompt says how many the removal keeps.
-  const editedAnimalsKept = (speciesName?: string) =>
-    speciesName
-      ? countEditedSampleAnimals(snapshot, speciesName)
-      : snapshot.animals.filter((a) => isSampleTestingId(a.id) && !isSampleRecordAnimal(a)).length;
+  // Edited sample animals are removed too, so the prompt warns how many edits go with them.
+  const editedAnimalsRemoved = (speciesName?: string) =>
+    countEditedSampleAnimals(snapshot, speciesName);
   const onlySample = 'Only sample data is removed — your own and imported records are not touched.';
   const reloadHint = ' You can load the sample herd again later if you want it back.';
-  const keptSentence = (count: number) =>
-    count > 0
-      ? ` ${count} edited animal${count === 1 ? '' : 's'} kept.`
-      : '';
 
-  const run = async (action: () => void | Promise<void>, note?: string) => {
+  const runBusyAction = async (action: () => void | Promise<void>, note?: string) => {
     if (busy) return;
     setBusy(true);
     setBusyNote(note ?? null);
@@ -263,7 +257,7 @@ export function SampleDataNotice({
           disabled={busy}
           onClick={() => {
             setLoadChooserOpen(false);
-            void run(() => onLoadSampleData?.([speciesName]), loadNote(1));
+            void runBusyAction(() => onLoadSampleData?.([speciesName]), loadNote(1));
           }}
           className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-subtle)] text-left text-xs font-semibold text-[var(--workspace-ink)] transition-colors hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-sage-tint)] active:translate-y-px active:bg-[var(--workspace-border)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)] disabled:opacity-50"
         >
@@ -420,15 +414,15 @@ export function SampleDataNotice({
           >
             <p className="text-xs text-[var(--workspace-ink)]">
               {confirming === 'all'
-                ? `Remove ${setup.sampleRecordCount.toLocaleString()} sample records (${setup.sampleAnimalCount.toLocaleString()} sample animals) across ${speciesCount} species? ${onlySample}${keptSentence(editedAnimalsKept())}${reloadHint}`
-                : `Remove ${(perSpecies.find((row) => row.name === confirming)?.count ?? 0).toLocaleString()} sample records in ${confirming}? ${onlySample}${keptSentence(editedAnimalsKept(confirming))}${reloadHint}`}
+                ? `Remove ${setup.sampleRecordCount.toLocaleString()} sample records (${setup.sampleAnimalCount.toLocaleString()} sample animals) across ${speciesCount} species? ${onlySample}${editedSampleAnimalsSentence(editedAnimalsRemoved())}${reloadHint}`
+                : `Remove ${(perSpecies.find((row) => row.name === confirming)?.count ?? 0).toLocaleString()} sample records in ${confirming}? ${onlySample}${editedSampleAnimalsSentence(editedAnimalsRemoved(confirming))}${reloadHint}`}
             </p>
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 disabled={busy}
                 onClick={() =>
-                  void run(
+                  void runBusyAction(
                     () =>
                       confirming === 'all'
                         ? onRemoveAllSampleData?.()

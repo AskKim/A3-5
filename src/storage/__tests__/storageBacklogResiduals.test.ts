@@ -1267,6 +1267,8 @@ describe('the local sync outbox renumbers, trims and reports its cap', () => {
       iterations: 210_000,
       saltBase64: 'c2FsdA==',
       ivBase64: 'aXY=',
+      payloadKind: 'delta_log',
+      createdAtIso: '2026-12-24T00:00:00.000Z',
       ciphertextBase64: 'Y2lwaGVy',
     });
     expect(() => parseDeltaFileJson(envelope)).toThrow(EncryptedSyncPassphraseError);

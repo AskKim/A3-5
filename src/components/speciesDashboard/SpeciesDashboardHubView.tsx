@@ -98,8 +98,6 @@ export function SpeciesDashboardHubView({
 }: SpeciesDashboardHubViewProps) {
   const { openBinder } = form;
   const {
-    showSummary: showSummaryGrid,
-    hideSummary: onHideSummaryGrid,
     speciesProfile,
     animals,
     herdCount: activeHerdCount,
@@ -121,9 +119,7 @@ export function SpeciesDashboardHubView({
   return (
     <div className="space-y-6">
       <SpeciesPulseStrip
-        showSummaryGrid={showSummaryGrid}
         onNavigate={onNavigate}
-        onHideSummaryGrid={onHideSummaryGrid}
         onOpenHealthReference={onOpenHealthReference}
         openBinder={openBinder}
         speciesProfile={speciesProfile}

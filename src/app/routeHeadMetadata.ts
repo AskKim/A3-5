@@ -38,7 +38,7 @@ type RouteHeadRoute = string;
 
 /** The landing page's sentence, reused by every screen the build does not emit. */
 const LANDING_DESCRIPTION =
-  'Free, open-source, offline-first multi-species livestock registry, pedigree generator, task manager, and Wright COI genetics lab. Works 100% offline with local SQLite.';
+  'Free, open-source, offline-first livestock registry and pedigree generator with Wright COI genetics. Works 100% offline.';
 
 /** One sentence per prerendered route, identical to `PRERENDERED_PAGE_COPY[route].description`. */
 const ROUTE_DESCRIPTIONS: Readonly<Record<(typeof DEEP_LINKABLE_ROUTE_NAMES)[number], string>> =

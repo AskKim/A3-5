@@ -12,7 +12,7 @@
  * clocks (`new Date()` and `new Date(nowEpochMs())`) and only share the local-getter formatting.
  */
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { localDateIsoFromDate } from '@engine/primitives';
+import { localDateIsoFromDate } from '@engine/primitives/index';
 import { buildDatedCsvFilename } from '@features/csv-exporter';
 import { todayDateIso } from '../models/helpers';
 

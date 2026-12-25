@@ -63,7 +63,7 @@ import {
   releaseActiveOpfsHandles,
   removeOpfsEntrySafe,
   removeTempOpfsFile,
-  resetOpfsProbesForTests,
+  resetPedigreeOpfsProbesForTests,
   safeAwaitOpfsClose,
   safeAwaitOpfsFlush,
   safeAwaitOpfsGetSize,
@@ -132,7 +132,7 @@ export {
   readTempOpfsFileAsBlob,
   releaseActiveOpfsHandles,
   removeTempOpfsFile,
-  resetOpfsProbesForTests,
+  resetPedigreeOpfsProbesForTests,
   safeAwaitOpfsClose,
   safeAwaitOpfsFlush,
   safeAwaitOpfsGetSize,
@@ -348,9 +348,10 @@ export async function deleteOpfsVaultBackup(key: string): Promise<boolean> {
     const items = await readVaultIndex(backupsDir);
     const target = items.find((i) => i.key === key || i.fileName === key);
     const removed = await removeOpfsEntrySafe(backupsDir, target?.fileName || key);
+    if (!removed) return false;
     const remaining = items.filter((i) => i.key !== key && i.fileName !== key);
     await writeVaultIndex(backupsDir, remaining);
-    return removed;
+    return true;
   });
 }
 

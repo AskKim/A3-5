@@ -232,7 +232,7 @@ export function SpeciesMemoScreen({
     setDraft(res.nextText);
   };
 
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+  const handleMemoKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey) {
       const key = e.key.toLowerCase();
       if (key === 'b') {
@@ -263,6 +263,15 @@ export function SpeciesMemoScreen({
   };
 
   const hasUnsavedChanges = draft !== lastSavedRef.current;
+  useEffect(() => {
+    if (!hasUnsavedChanges) return;
+    const onBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = '';
+    };
+    window.addEventListener('beforeunload', onBeforeUnload);
+    return () => window.removeEventListener('beforeunload', onBeforeUnload);
+  }, [hasUnsavedChanges]);
   const blocks = parseMemoBlocks(draft);
   const todayLabel = formatReadableDate(todayDateIso());
 
@@ -558,13 +567,18 @@ export function SpeciesMemoScreen({
               ref={textareaRef}
               value={draft}
               onChange={handleDraftChange}
-              onKeyDown={handleKeyDown}
+              onKeyDown={handleMemoKeyDown}
               onBlur={() => flushSaveNow(true)}
               rows={14}
               maxLength={MAX_SPECIES_MEMO_CHARS}
               placeholder={`Write permanent ${isAllSpecies ? 'notes for all species' : `${speciesProfile.name.toLowerCase()} scratch notes`} here...\n\nTips:\n## Section Heading\n**Bold** or *italic* text\n- Bullet item\n- [ ] Checklist item\nType any emoji from your keyboard or tap the bar above.`}
               className="w-full min-h-[320px] p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] focus:outline-none focus:ring-2 focus:ring-[var(--workspace-sage)] text-sm leading-relaxed resize-y"
             />
+            {draft.length === 0 && (
+              <p className="text-xs text-[var(--workspace-muted)]">
+                Nothing written in {targetName} Memo Pad yet. Start typing to add an entry.
+              </p>
+            )}
           </div>
         ) : (
           <div className="p-4 sm:p-6 min-h-[340px]">

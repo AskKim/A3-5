@@ -70,7 +70,7 @@ describe('nav bars — one track per rendered button', () => {
       within(phone)
         .getAllByRole('button')
         .map((button) => button.textContent?.replace(/\s+/g, ' ').trim())
-    ).toEqual(['All Species', 'Dashboard', 'Herd', 'Breeding Record', 'Pedigree']);
+    ).toEqual(['All Species', 'Dashboard', 'Herd', 'Breeding', 'Pedigree']);
     expect(within(phone).queryByRole('button', { name: /^(Bench|Growth|Memo)$/ })).toBeNull();
   });
 
@@ -194,7 +194,7 @@ describe('nav bars — the active parent', () => {
     const phone = screen.getByRole('navigation', { name: 'Mobile Bottom Navigation' });
     const breedingButton = within(phone)
       .getAllByRole('button')
-      .find((button) => button.textContent === 'Breeding Record');
+      .find((button) => button.textContent === 'Breeding');
     expect(breedingButton?.getAttribute('aria-current')).toBe('page');
   });
 

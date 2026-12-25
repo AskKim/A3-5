@@ -21,6 +21,8 @@
  * Ownership split: the store keeps the snapshot ref, the adapter instance, the mutation queue, the
  * selection state and the photo cache; this slice receives them as ports and returns the callbacks.
  */
+
+import { requireAdapter } from '../../domain/models/helpers';
 import { useCallback, useMemo, type MutableRefObject } from 'react';
 import { analyzeWorkspaceAnimalConflicts } from '../../domain/animalConflicts';
 import {
@@ -33,7 +35,11 @@ import {
   generateUuid,
   normalizeIgnoredConflicts,
 } from '../../domain/models';
-import { buildDiffEnvelope, diffEntityFieldsToOperations } from '../../domain/syncOutbox';
+import {
+  buildDiffEnvelope,
+  diffEntityFieldsToOperations,
+  STALE_RECORD_SAVE_NOTICE,
+} from '../../domain/syncOutbox';
 import { localSaveNotice } from '../../app/localSaveNotice';
 import {
   deleteEntityRecord,
@@ -239,7 +245,8 @@ interface EntityAdapters extends AnimalsCrud, PhotoMutations, AnimalConflictActi
   entityCrudPorts: EntityCrudPorts;
   /** The cage collection: one save and one delete through the shared CRUD controller. */
   saveCage: (
-    cageDraft: Omit<CageLocation, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
+    cageDraft: Omit<CageLocation, 'id' | 'createdAt' | 'updatedAt'> & { id?: string },
+    baseRev?: number
   ) => Promise<boolean>;
   deleteCage: (id: string) => Promise<void>;
   assignAnimalToCage: (animalId: string, nextCageLabel: string) => Promise<boolean>;
@@ -372,14 +379,21 @@ export function useEntityAdapters(deps: EntityAdaptersDeps): EntityAdapters {
 
   const saveCage = useCallback(
     async (
-      cageDraft: Omit<CageLocation, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
+      cageDraft: Omit<CageLocation, 'id' | 'createdAt' | 'updatedAt'> & { id?: string },
+      baseRev?: number
     ): Promise<boolean> => {
       const saved = await saveEntityRecord(
         entityCrudPorts,
         {
           entityType: 'cage',
           readRows: (snap) => snap?.cages,
-          build: (draft, base) => ({ ...draft, ...base, label: draft.label.trim() }),
+          build: (draft, base, _snapshot, prev) => {
+            if (baseRev != null && prev?._rev !== baseRev) {
+              entityCrudPorts.notify(STALE_RECORD_SAVE_NOTICE);
+              return null;
+            }
+            return { ...draft, ...base, label: draft.label.trim() };
+          },
           persist: (cage) => requireAdapter(adapterRef).saveCage(cage),
           describe: (cage) => `Location ${cage.label} saved.`,
           failureLabel: (cage) => `save location ${cage.label}`,
@@ -445,8 +459,3 @@ export function useEntityAdapters(deps: EntityAdaptersDeps): EntityAdapters {
   };
 }
 
-function requireAdapter<T>(ref: { current: T | null }): T {
-  const adapter = ref.current;
-  if (!adapter) throw new Error('Workspace storage adapter is not ready.');
-  return adapter;
-}

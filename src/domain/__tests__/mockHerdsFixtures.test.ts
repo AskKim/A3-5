@@ -52,7 +52,7 @@ const EXPECTED_COUNTS: Record<
     cages: 136,
     shows: 4,
     photos: 5,
-    bytes: 439740,
+    bytes: 439713,
     breeds: 6,
   },
   'willow-bend-rabbitry-200.json': {
@@ -63,7 +63,7 @@ const EXPECTED_COUNTS: Record<
     cages: 190,
     shows: 4,
     photos: 5,
-    bytes: 537473,
+    bytes: 537446,
     breeds: 8,
   },
   'stonebridge-rabbitry-large.json': {
@@ -74,7 +74,7 @@ const EXPECTED_COUNTS: Record<
     cages: 1324,
     shows: 4,
     photos: 4,
-    bytes: 3716397,
+    bytes: 3716370,
     breeds: 12,
   },
 };

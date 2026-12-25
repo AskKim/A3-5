@@ -37,7 +37,7 @@ import {
   OpfsDirectoryHandle,
 } from '../opfsStorage';
 import { withOpfsNamespaceLock } from '../opfsNamespaceAndCanary';
-import { resetOpfsProbesForTests, setOpfsRootResolverForTest } from '../opfsStorage';
+import { resetPedigreeOpfsProbesForTests, setOpfsRootResolverForTest } from '../opfsStorage';
 import { triggerIndexedDbOpfsDump } from '../storageProbes';
 
 type OpfsMock = ReturnType<typeof createInMemoryOpfsMock>;
@@ -242,14 +242,14 @@ let mock: OpfsMock;
 
 beforeEach(() => {
   installLocalStorageShim();
-  resetOpfsProbesForTests();
+  resetPedigreeOpfsProbesForTests();
   mock = createInMemoryOpfsMock();
   setOpfsRootResolverForTest(async () => mock.rootHandle);
 });
 
 afterEach(() => {
   setOpfsRootResolverForTest(null);
-  resetOpfsProbesForTests();
+  resetPedigreeOpfsProbesForTests();
   vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();

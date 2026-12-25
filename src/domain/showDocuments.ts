@@ -112,7 +112,7 @@ export function resolveShowRosterAnimals(show: ShowEvent, speciesAnimals: Animal
     (a, b) =>
       a.breed.localeCompare(b.breed) ||
       a.variety.localeCompare(b.variety) ||
-      (a.tattoo || a.name).localeCompare(b.tattoo || b.name)
+      (a.tattoo || a.name).localeCompare(b.tattoo || b.name, undefined, { numeric: true })
   );
 }
 

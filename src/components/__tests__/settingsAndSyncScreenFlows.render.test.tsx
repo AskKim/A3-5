@@ -282,30 +282,28 @@ describe('SettingsAndSyncScreen preference flows', () => {
     openSection('Species & Pedigree Standards');
     expect(screen.queryByText('Species & Startup Workspace')).toBeNull();
     expect(screen.queryByText(/Show condensed 4-square summary strip/)).toBeNull();
-    expect(screen.queryByText(/Show show-breeder terms/)).toBeNull();
+    const breederTerms = screen.getByText(/Show show-breeder terms/);
+    expect(breederTerms.closest('[id$="-section-appearance"]')).toBeTruthy();
+    expect(breederTerms.closest('[id$="-section-species_standards"]')).toBeNull();
     expect(screen.getByText('Units, Currency & Pedigree Standards')).toBeTruthy();
-
-    openSection('Appearance & Custom Color Studio');
-    expect(screen.getByText(/Show condensed 4-square summary strip/)).toBeTruthy();
-    expect(screen.getByText(/Show show-breeder terms/)).toBeTruthy();
   });
 
   it('opens every section at once and collapses back to the default', () => {
     renderScreen();
 
-    expect(screen.getByRole('button', { name: /Open All \(6 closed\)/ })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: /Open All \(6 closed\)/ }));
+    expect(screen.getByRole('button', { name: /Open All \(5 closed\)/ })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Open All \(5 closed\)/ }));
     expect(screen.getByRole('button', { name: 'Collapse All' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Save App Preferences' })).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: 'Collapse All' }));
-    expect(screen.getByRole('button', { name: /Open All \(6 closed\)/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Open All \(5 closed\)/ })).toBeTruthy();
   });
 
   it('hides the expand-all control when every section is open and the top panel is hidden', () => {
     renderScreen();
 
-    fireEvent.click(screen.getByRole('button', { name: /Open All \(6 closed\)/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Open All \(5 closed\)/ }));
     fireEvent.click(screen.getByRole('button', { name: /Hide Top Panel/ }));
 
     expect(screen.queryByRole('button', { name: /Open All|Collapse All/ })).toBeNull();

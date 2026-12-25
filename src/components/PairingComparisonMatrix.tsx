@@ -23,7 +23,7 @@ import {
   ShieldAlert,
   X,
 } from 'lucide-react';
-import React, { useEffect, useId, useMemo, useState } from 'react';
+import React, { useDeferredValue, useEffect, useId, useMemo, useState } from 'react';
 import { useSpeciesReset } from '../hooks/useSpeciesReset';
 import { Animal, getSpeciesParentLabels, isAnimalArchived, SpeciesProfile } from '../domain/models';
 import {
@@ -125,8 +125,10 @@ export function PairingComparisonMatrix({
 
   const selectedIdSet = useMemo(() => new Set(selectedCandidateIds), [selectedCandidateIds]);
 
+  const deferredCandidateSearch = useDeferredValue(candidateSearch);
+
   const filteredCandidatePickerList = useMemo(() => {
-    const q = candidateSearch.trim().toLowerCase();
+    const q = deferredCandidateSearch.trim().toLowerCase();
     return candidatePool.filter((c) => {
       if (c.id === anchorId) return false;
       if (!q) return true;
@@ -137,7 +139,7 @@ export function PairingComparisonMatrix({
         (c.variety || '').toLowerCase().includes(q)
       );
     });
-  }, [candidatePool, anchorId, candidateSearch]);
+  }, [candidatePool, anchorId, deferredCandidateSearch]);
 
   const selectedCandidates = useMemo(
     () => candidatePool.filter((c) => selectedIdSet.has(c.id)),

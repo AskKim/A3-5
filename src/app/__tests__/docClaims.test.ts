@@ -16,13 +16,13 @@ import {
 /** A tiny tree: one page, one component, one route, two scripts. */
 const world: World = {
   files: new Set([
-    'docs/agent/rules/START_HERE.md',
+    'docs/agent/rules/AGENT_READING_MAP.md',
     'scripts/check-doc-claims.ts',
     'src/components/SettingsScreen.tsx',
     'src/app/adminDocs/AGENT_EXPECTATIONS.md',
   ]),
   baseNames: new Set([
-    'START_HERE.md',
+    'AGENT_READING_MAP.md',
     'check-doc-claims.ts',
     'SettingsScreen.tsx',
     'AGENT_EXPECTATIONS.md',
@@ -33,7 +33,7 @@ const world: World = {
 };
 
 const line = (text: string, context = '', from: World = world): Claim[] =>
-  claimsOnLine(from, 'docs/agent/rules/START_HERE.md', 12, text, context);
+  claimsOnLine(from, 'docs/agent/rules/AGENT_READING_MAP.md', 12, text, context);
 
 describe('doc claims: paths', () => {
   it('flags a file the tree does not have', () => {
@@ -43,9 +43,9 @@ describe('doc claims: paths', () => {
   });
 
   it('passes a real file, however its folder is written', () => {
-    expect(line('Read `docs/agent/rules/START_HERE.md` first.')).toEqual([]);
-    expect(line('Read `START_HERE.md` first.')).toEqual([]);
-    expect(line('Read `./START_HERE.md` first.')).toEqual([]);
+    expect(line('Read `docs/agent/rules/AGENT_READING_MAP.md` first.')).toEqual([]);
+    expect(line('Read `AGENT_READING_MAP.md` first.')).toEqual([]);
+    expect(line('Read `./AGENT_READING_MAP.md` first.')).toEqual([]);
     expect(line('The check is `scripts/check-doc-claims.ts`.')).toEqual([]);
   });
 
@@ -147,7 +147,7 @@ describe('doc claims: the report', () => {
   it('renders one actable line per claim', () => {
     const [claim] = line('The runbook is `docs/agent/RUNBOOK.md`.');
     expect(renderClaim(claim)).toBe(
-      'docs/agent/rules/START_HERE.md:12 — path claim "docs/agent/RUNBOOK.md": no file named `docs/agent/RUNBOOK.md` is in the tree'
+      'docs/agent/rules/AGENT_READING_MAP.md:12 — path claim "docs/agent/RUNBOOK.md": no file named `docs/agent/RUNBOOK.md` is in the tree'
     );
   });
 

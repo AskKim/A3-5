@@ -30,8 +30,9 @@
  *      that a switched-off screen is not in this build, and names every hidden screen's address;
  *      no emitted file stands in for an unknown path; the worker knows every screen and answers
  *      with the 404 document.
- *   7. Crawl budget — the prompt corpus is not in the crawlable static root, and no reachable file
- *      above 100 KB exists outside JS and CSS.
+ *   7. Crawl budget — the prompt corpus is not in the crawlable static root, no reachable file
+ *      above 100 KB exists outside JS and CSS, and every non-asset file above 50 KB is blocked
+ *      in every `robots.txt` crawler group.
  *   8. Verification plumbing — the ownership meta tags, `BingSiteAuth.xml` and the IndexNow key
  *      file are present exactly when their build secrets are set, never as placeholders.
  *   9. Authored copy parity — the landing introduction in `index.html` says exactly what
@@ -62,6 +63,21 @@ const MIN_TEXT_CHARS = 300;
 const MIN_ANCHORS = 7;
 const MAX_REACHABLE_BYTES = 100 * 1024;
 const EXEMPT_EXTENSIONS = new Set(['.js', '.css', '.map']);
+/** Crawl-guide §5: a non-page artifact above 50 KB must be blocked in robots.txt. */
+const MAX_CRAWL_TRAP_BYTES = 50 * 1024;
+const TRAP_EXEMPT_EXTENSIONS = new Set([
+  '.js',
+  '.css',
+  '.map',
+  '.png',
+  '.jpg',
+  '.jpeg',
+  '.webp',
+  '.svg',
+  '.woff',
+  '.woff2',
+  '.wasm',
+]);
 
 /**
  * Utilities only prose can write: no class in `src/**\/*.{ts,tsx}` spells one, so a hit means the
@@ -212,6 +228,44 @@ function walk(dir: string): string[] {
     else if (entry.isFile()) out.push(full);
   }
   return out;
+}
+
+/**
+ * `robots.txt` split into crawler groups. A named group replaces the `*` group instead of extending
+ * it, so each group must carry the same exclusions on its own.
+ */
+function robotsCrawlerGroups(robotsTxt: string): string[][] {
+  const groups: string[][] = [];
+  let current: string[] | null = null;
+  let seenRule = false;
+  for (const raw of robotsTxt.split('\n')) {
+    const line = raw.trim();
+    if (!line || line.startsWith('#')) continue;
+    if (/^user-agent:/i.test(line)) {
+      if (!current || seenRule) {
+        current = [];
+        groups.push(current);
+        seenRule = false;
+      }
+      current.push(line);
+      continue;
+    }
+    if (!current) continue;
+    seenRule = true;
+    current.push(line);
+  }
+  return groups;
+}
+
+/** True when one crawler group has a `Disallow` rule that covers the artifact path. */
+function groupBlocksPath(group: readonly string[], artifactPath: string): boolean {
+  for (const line of group) {
+    const match = /^disallow:\s*(\S+)\s*$/i.exec(line);
+    if (!match) continue;
+    const rule = match[1];
+    if (rule === '/' || artifactPath.startsWith(rule)) return true;
+  }
+  return false;
 }
 
 export interface IndexabilityResult {
@@ -572,6 +626,32 @@ export function verifyIndexability(distDir: string, explicitBase?: string): Inde
       );
     }
   }
+  // 7b. Crawl traps: every non-asset artifact above 50 KB must be blocked in each robots group,
+  // because a named AI-crawler group replaces `*` instead of extending it.
+  let robotsTxtForTraps = '';
+  try {
+    robotsTxtForTraps = readText(path.join(distDir, 'robots.txt'));
+  } catch {
+    // Missing robots.txt is already reported by verify:site-identity; no trap list to judge here.
+  }
+  if (robotsTxtForTraps) {
+    const groups = robotsCrawlerGroups(robotsTxtForTraps);
+    for (const absolute of walk(distDir)) {
+      const relative = path.relative(distDir, absolute).split(path.sep).join('/');
+      const extension = path.extname(relative).toLowerCase();
+      if (TRAP_EXEMPT_EXTENSIONS.has(extension)) continue;
+      const size = statSync(absolute).size;
+      if (size <= MAX_CRAWL_TRAP_BYTES) continue;
+      const artifactPath = `${resolution.base}${relative}`;
+      const blockedEverywhere =
+        groups.length > 0 && groups.every((group) => groupBlocksPath(group, artifactPath));
+      if (!blockedEverywhere) {
+        problems.push(
+          `${relative} is ${Math.round(size / 1024)} KB and not blocked in every robots.txt crawler group; add a Disallow rule for it or take it out of the build.`
+        );
+      }
+    }
+  }
 
   /*
    * The compiled stylesheet is precached on first install, so a rule no element renders is paid for
@@ -731,7 +811,8 @@ function main(): void {
   console.log(
     `[verify:indexability] PASS — ${pageCount} pages, ${sitemapCount} sitemap URLs, ` +
       `${MIN_TEXT_CHARS}+ characters and ${MIN_ANCHORS}+ anchors per page, structured data valid, ` +
-      'no reachable artifact above 100 KB outside JS/CSS, the authored intro matching its generated copy.'
+      'no reachable artifact above 100 KB outside JS/CSS, every non-asset artifact above 50 KB blocked in robots.txt, ' +
+      'the authored intro matching its generated copy.'
   );
 }
 

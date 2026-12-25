@@ -390,11 +390,11 @@ JOURNEY first-run PASS
 JOURNEY add-record PASS
 JOURNEY edit-record PASS
 OK [verify:click-through] journeys=3 failed=0 passed=first-run,add-record,edit-record
-   — a fresh profile finished Getting Started onto the Dashboard, a new rabbit survived a reload,
+   — a fresh profile finished Getting Started onto Home (All Species), a new rabbit survived a reload,
      and an edit survived a reload, in headless Chromium against dist/
 ```
 
-Exit code `0`. The first-run journey walks Getting Started's documented defaults to the Dashboard; the
+Exit code `0`. The first-run journey walks Getting Started's documented defaults to Home (All Species); the
 add-record journey creates a rabbit and reloads to prove the save reached storage; the edit-record
 journey renames that record and reloads to prove the edit did too.
 
