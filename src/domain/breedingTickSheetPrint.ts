@@ -214,7 +214,7 @@ export function buildBreedingTickSheetPrintHtml(
   const rowsHtml =
     rows.length > 0
       ? rows.map(renderBreedingTickSheetRow).join('\n')
-      : `<tr><td colspan="5" class="empty-note">No breedings in the last ${windowDays} days.</td></tr>`;
+      : `<tr><td colspan="5" class="empty-note">No breedings in the last ${windowDays} days. Record a breeding in Breeding, then print the sheet again.</td></tr>`;
 
   const html = renderHtmlDocument({
     title: escapeSafeHtml(`${speciesName} Breeding Tick Sheet - ${workspaceName}`),
