@@ -2,9 +2,10 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * Interactive growth chart plot of `GrowthAndSurvivalLab` — the SVG curves, the 44 px point
- * buttons and the point inspection readout. The lab keeps the chart model, geometry and hit
- * targets; the JSX here is the block cut out of the lab unchanged.
+ * PART 1 — FOR HUMANS: The interactive growth chart plot: the SVG curves, the 44 px point buttons and the point inspection readout.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Presentational plot of `GrowthAndSurvivalLab`. The lab keeps the chart model, geometry and hit targets; the JSX here is the block cut out of the lab unchanged.
  */
 
 import { Scale, X } from 'lucide-react';

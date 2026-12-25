@@ -2,8 +2,10 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * Litter survival and parent performance tab of `GrowthAndSurvivalLab`. The lab keeps the tab
- * switch; this component owns the survival state and the JSX cut out of the lab unchanged.
+ * PART 1 — FOR HUMANS: The litter survival and parent performance tab: parent role switch, season filter, KPI strip, seasonal curve and the per-parent ranking drilldown.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Tab component of `GrowthAndSurvivalLab`. The lab keeps the tab switch; this component owns the survival state and the JSX cut out of the lab unchanged.
  */
 
 import { RotateCcw, X } from 'lucide-react';

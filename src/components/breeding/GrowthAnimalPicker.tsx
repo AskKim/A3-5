@@ -2,8 +2,10 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * Animal multi-select picker of `GrowthAndSurvivalLab`. The lab keeps the selection state,
- * filters, presets and candidate list; the JSX here is the block cut out of the lab unchanged.
+ * PART 1 — FOR HUMANS: The growth lab's multi-select animal picker: search, sex filter, archived toggle, quick presets and the candidate list with weight-log badges.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Presentational picker of `GrowthAndSurvivalLab`. The lab keeps the selection state, filters, presets and candidate list; the JSX here is the block cut out of the lab unchanged.
  */
 
 import { Search } from 'lucide-react';

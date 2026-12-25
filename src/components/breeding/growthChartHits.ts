@@ -2,7 +2,10 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * Chart hit-target helpers shared by the growth and survival charts.
+ * PART 1 — FOR HUMANS: Chart hit-target helpers that spread overlapping 44 px point buttons and resolve a pointer tap to the nearest plotted point.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Pure helpers and the `useSpreadChartHits` hook shared by the growth and survival charts of `GrowthAndSurvivalLab`.
  */
 
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';

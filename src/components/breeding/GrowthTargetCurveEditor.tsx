@@ -2,8 +2,10 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * Overlay controls and inline goal-curve editor of `GrowthAndSurvivalLab`. The lab keeps the
- * goal-curve state and save handler; the JSX here is the block cut out of the lab unchanged.
+ * PART 1 — FOR HUMANS: The growth lab's overlay controls and inline goal-curve editor: cohort benchmark and target-curve switches, age/weight checkpoint rows and save.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Presentational editor of `GrowthAndSurvivalLab`. The lab keeps the goal-curve state and save handler; the JSX here is the block cut out of the lab unchanged.
  */
 
 import { Check, Edit3, Plus, Trash2 } from 'lucide-react';
