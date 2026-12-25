@@ -297,7 +297,7 @@ describe('AnimalEditorModal weight unit', () => {
     const { onSave } = renderEditor();
     const input = screen.getByLabelText('Weight') as HTMLInputElement;
     expect(input.type).toBe('text');
-    expect(input.getAttribute('inputmode')).toBe('text');
+    expect(input.getAttribute('inputmode')).toBe('decimal');
     expect(input.placeholder).toMatch(/10#5/);
     expect(input.placeholder).toMatch(/10\.5/);
     expect(input.placeholder).not.toContain('/');
@@ -340,7 +340,7 @@ describe('AnimalEditorModal weight unit', () => {
   it('WEIGHT-UNITS-ENTRY-1: reads a bare number in grams and shows the grams example', async () => {
     const { onSave } = renderEditor({ preferredUnit: 'grams' });
     const input = screen.getByLabelText('Weight') as HTMLInputElement;
-    expect(input.getAttribute('inputmode')).toBe('text');
+    expect(input.getAttribute('inputmode')).toBe('decimal');
     expect(input.placeholder).toMatch(/450/);
     fireEvent.change(screen.getByLabelText(/Animal Name/), { target: { value: 'Gram Doe' } });
     fireEvent.change(input, { target: { value: '450' } });

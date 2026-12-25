@@ -21,25 +21,34 @@ import {
   buildQueryDeepLink,
   computeReedSolomonRemainder,
   encodeQrMatrix,
-  normalizeAppBaseUrl,
-  parseQueryDeepLinkParams,
-  renderQrSvg,
-  type QrErrorCorrectionLevel,
-  type QrMatrixResult,
+  normalizeAppBaseUrl as normalizeEngineAppBaseUrl,
+  renderQrSvg as renderEngineQrSvg,
   type QrSvgOptions,
 } from '@engine/primitives/qrCodec';
 
-export { computeReedSolomonRemainder, encodeQrMatrix, normalizeAppBaseUrl, renderQrSvg, type QrSvgOptions };
+export { computeReedSolomonRemainder, encodeQrMatrix, type QrSvgOptions };
 
-export interface AppDeepLinkTarget {
-  taskId: string;
-  animalId: string;
-  cageId: string;
-  species: string;
-  route: string;
-  emergencyReset: boolean;
-  hasDeepLink: boolean;
-  isHandoff: boolean;
+/**
+ * App-side guard until the engine codec validates schemes itself (batch 12): only http(s)
+ * or scheme-relative/relative bases may enter a printed QR link.
+ */
+export function normalizeAppBaseUrl(appBaseUrl: string | undefined): string {
+  const base = normalizeEngineAppBaseUrl(appBaseUrl);
+  if (!base) return '';
+  const scheme = /^([a-z][a-z0-9+.-]*):/i.exec(base);
+  if (scheme && !/^https?$/i.test(scheme[1])) return '';
+  return base;
+}
+
+/** Finite, clamped QR geometry: NaN/Infinity from a caller must not reach the SVG. */
+export function renderQrSvg(text: string, options?: QrSvgOptions): string {
+  const quietZone = Number.isFinite(options?.quietZone)
+    ? Math.min(16, Math.max(2, Math.round(options?.quietZone as number)))
+    : 4;
+  const sizePx = Number.isFinite(options?.sizePx)
+    ? Math.min(2048, Math.max(32, Math.round(options?.sizePx as number)))
+    : 96;
+  return renderEngineQrSvg(text, { ...options, quietZone, sizePx });
 }
 
 /**
@@ -51,7 +60,7 @@ export function buildAnimalProfileDeepLink(
 ): string {
   const id = (animal.id || '').trim();
   if (!id) return '';
-  return buildQueryDeepLink(appBaseUrl, [
+  return buildQueryDeepLink(normalizeAppBaseUrl(appBaseUrl), [
     ['route', 'herd'],
     ['species', animal.species],
     ['animalId', id],
@@ -67,33 +76,11 @@ export function buildCageBoardDeepLink(
 ): string {
   const id = (cage.id || '').trim();
   if (!id) return '';
-  return buildQueryDeepLink(appBaseUrl, [
+  return buildQueryDeepLink(normalizeAppBaseUrl(appBaseUrl), [
     ['route', 'dashboard'],
     ['species', cage.species],
     ['cageId', id],
   ]);
 }
 
-/**
- * Pure parser for startup deep-link URL query strings (`?route=herd&species=Rabbit&animalId=...`).
- */
-export function parseAppDeepLinkParams(search: string | undefined | null): AppDeepLinkTarget {
-  const map = parseQueryDeepLinkParams(search);
-  const taskId = map.get('taskId') || '';
-  const animalId = map.get('animalId') || '';
-  const cageId = map.get('cageId') || '';
-  const species = map.get('species') || '';
-  const route = map.get('route') || '';
-  const emergencyReset = map.get('emergency_reset') === 'true';
-
-  return {
-    taskId,
-    animalId,
-    cageId,
-    species,
-    route,
-    emergencyReset,
-    hasDeepLink: Boolean(taskId || animalId || cageId || species || route),
-    isHandoff: Boolean(animalId && route === 'herd'),
-  };
-}
+export { parseAppDeepLinkParams, type AppDeepLinkTarget } from './deepLinkRoutes';

@@ -75,6 +75,7 @@ function capabilityWithBudget(maxRecommendedRecords: number): DeviceCapabilityCo
 }
 
 beforeEach(() => {
+  localStorage.removeItem('pedigree.formDraft.getting-started');
   // jsdom has no layout and no scrollIntoView; the step-change effect calls it, so every test
   // gets a no-op. The scroll test below replaces it with its own spy.
   Object.defineProperty(Element.prototype, 'scrollIntoView', {

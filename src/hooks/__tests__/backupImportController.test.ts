@@ -57,9 +57,9 @@ describe('installImportedSnapshot', () => {
       'safety:Pre-test safety snapshot',
       'cache',
       'replace:2',
+      'reload',
       'syncState',
       'clearWiped',
-      'reload',
     ]);
     expect(result?.snapshot.animals).toHaveLength(2);
     expect(result?.alertMessage).toBeNull();

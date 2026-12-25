@@ -14,7 +14,7 @@
  */
 
 import {
-  deflateSync,
+  Deflate,
   strFromU8,
   strToU8,
   zipSync,
@@ -35,6 +35,7 @@ export { base64ToBytesPure, binaryToDataUrl, bytesToBase64Pure, dataUrlToBinary 
 import {
   isSvgImageInput,
   isZipMagicBytes,
+  rasterMimeTypeFromBytes,
   MAX_JSON_BACKUP_BYTES,
   MAX_ZIP_ARCHIVE_BYTES,
   safeUnzipArchiveStrict,
@@ -94,6 +95,18 @@ export interface BackupPhotoManifestEntry {
   updatedAt: string;
 }
 
+/**
+ * The warning when an archive's contents pass the size this app will accept
+ * back on restore (batch 11): a backup the keeper cannot restore is a trap,
+ * so it is named at export time with the way out, not discovered at restore.
+ */
+export function backupZipOversizeWarning(totalContentBytes: number): string | null {
+  if (totalContentBytes <= MAX_ZIP_ARCHIVE_BYTES) return null;
+  const mb = Math.round(totalContentBytes / (1024 * 1024));
+  const capMb = Math.round(MAX_ZIP_ARCHIVE_BYTES / (1024 * 1024));
+  return `This backup is about ${mb} MB, over the ${capMb} MB this app can restore in one file, so it would be too large to restore as-is. Keep it as an archive, and also save a records-only backup, or back up one species at a time.`;
+}
+
 /** Built archive plus the counts it wrote. */
 export interface BackupArchiveBuildResult {
   bytes: Uint8Array;
@@ -103,6 +116,8 @@ export interface BackupArchiveBuildResult {
   totalImageBinaryBytes: number;
   /** Photos that could not be read even as a thumbnail, so the caller can name them. */
   skippedPhotoCount: number;
+  /** Set when the archive passes the restore size cap; see `backupZipOversizeWarning`. */
+  oversizeWarning: string | null;
 }
 
 /** Summary of a streamed ZIP archive. */
@@ -114,6 +129,8 @@ export interface StreamingZipArchiveSummary {
   totalImageBinaryBytes: number;
   /** Photos that could not be read even as a thumbnail, so the caller can name them. */
   skippedPhotoCount: number;
+  /** Set when the archive passes the restore size cap; see `backupZipOversizeWarning`. */
+  oversizeWarning: string | null;
 }
 
 /** Decoded backup archive: snapshot, photos and format. */
@@ -408,13 +425,15 @@ export function buildPhotosOnlyZipArchive(
     { level: 6 },
   ];
 
+  const bytes = zipSync(zipFiles);
   return {
-    bytes: zipSync(zipFiles),
+    bytes,
     photoCount: manifest.length,
     animalCount,
     binderCount: 0,
     totalImageBinaryBytes,
     skippedPhotoCount,
+    oversizeWarning: backupZipOversizeWarning(bytes.byteLength),
   };
 }
 
@@ -443,6 +462,7 @@ export function buildCompleteBackupZipFiles(
   binderCount: number;
   totalImageBinaryBytes: number;
   skippedPhotoCount: number;
+  oversizeWarning: string | null;
 } {
   const { zipFiles, manifest, totalImageBinaryBytes, skippedPhotoCount } =
     buildArchivePhotoEntries(snapshot, filterSpecies);
@@ -517,6 +537,9 @@ export function buildCompleteBackupZipFiles(
       includeSpeciesOverview: true,
       includeHealthAndLitters: true,
       includeShowsAndKinship: true,
+      // The archive carries every photo as a real file; the binder inside it
+      // embeds thumbnails only (batch 11).
+      preferThumbnails: true,
     });
     zipFiles[binderPath] = [strToU8(binderHtml), { level: 6 }];
     binderCount++;
@@ -566,6 +589,10 @@ export function buildCompleteBackupZipFiles(
     { level: 6 },
   ];
 
+  const totalContentBytes = Object.values(zipFiles).reduce<number>(
+    (sum, entry) => sum + (Array.isArray(entry) ? (entry[0] as Uint8Array).byteLength : 0),
+    0
+  );
   return {
     zipFiles,
     photoCount: manifest.length,
@@ -573,6 +600,7 @@ export function buildCompleteBackupZipFiles(
     binderCount,
     totalImageBinaryBytes,
     skippedPhotoCount,
+    oversizeWarning: backupZipOversizeWarning(totalContentBytes),
   };
 }
 
@@ -587,7 +615,7 @@ export function buildCompleteBackupZipArchive(
     includeBinders?: boolean;
   }
 ): BackupArchiveBuildResult {
-  const { zipFiles, photoCount, animalCount, binderCount, totalImageBinaryBytes, skippedPhotoCount } =
+  const { zipFiles, photoCount, animalCount, binderCount, totalImageBinaryBytes, skippedPhotoCount, oversizeWarning } =
     buildCompleteBackupZipFiles(snapshot, filterSpecies, extraMeta);
 
   return {
@@ -597,6 +625,7 @@ export function buildCompleteBackupZipArchive(
     binderCount,
     totalImageBinaryBytes,
     skippedPhotoCount,
+    oversizeWarning,
   };
 }
 
@@ -719,26 +748,26 @@ class StreamingZipWriter {
     entryPath: string,
     feed: (push: (chunk: Uint8Array, final?: boolean) => void) => Promise<void> | void
   ): Promise<void> {
-    const chunks: Uint8Array[] = [];
+    // Stream through Deflate: only compressed output is retained, never the
+    // whole uncompressed entry (local header needs sizes/CRC before emitting).
+    const compressedChunks: Uint8Array[] = [];
+    let cs = 0;
+    const deflater = new Deflate({ level: 6 }, (chunk) => {
+      if (chunk.byteLength) { compressedChunks.push(chunk); cs += chunk.byteLength; }
+    });
     let crc = 0;
     let uncs = 0;
-    await feed((chunk) => {
-      if (chunk.byteLength === 0) return;
-      crc = crc32Update(crc, chunk);
-      uncs += chunk.byteLength;
-      chunks.push(chunk);
+    let finished = false;
+    await feed((chunk, final) => {
+      if (chunk.byteLength) {
+        crc = crc32Update(crc, chunk);
+        uncs += chunk.byteLength;
+      }
+      if (final) finished = true;
+      deflater.push(chunk, Boolean(final));
     });
-    const raw = new Uint8Array(uncs);
-    let at = 0;
-    for (const chunk of chunks) {
-      raw.set(chunk, at);
-      at += chunk.byteLength;
-    }
-    // Free the buffered chunks before compressing so the entry is no longer held
-    // twice (chunks + raw) at peak; only the contiguous `raw` remains.
-    chunks.length = 0;
-    const compressed = deflateSync(raw, { level: 6 });
-    await this.fe(entryPath, 8, crc, uncs, [compressed], compressed.byteLength);
+    if (!finished) deflater.push(new Uint8Array(0), true);
+    await this.fe(entryPath, 8, crc, uncs, compressedChunks, cs);
   }
 
   async finish(): Promise<void> {
@@ -989,6 +1018,7 @@ export async function streamPhotosOnlyZipArchive(
       binderCount: 0,
       totalImageBinaryBytes,
       skippedPhotoCount,
+      oversizeWarning: backupZipOversizeWarning(getTotalZipBytes()),
     };
   } catch (err) {
     try {
@@ -1095,6 +1125,7 @@ export async function streamCompleteBackupZipArchive(
         includeSpeciesOverview: true,
         includeHealthAndLitters: true,
         includeShowsAndKinship: true,
+        preferThumbnails: true,
       });
       await pushTextToZipDeflate(zip, binderPath, binderHtml);
       binderCount++;
@@ -1138,6 +1169,7 @@ export async function streamCompleteBackupZipArchive(
       binderCount,
       totalImageBinaryBytes,
       skippedPhotoCount,
+      oversizeWarning: backupZipOversizeWarning(getTotalZipBytes()),
     };
   } catch (err) {
     try {
@@ -1239,8 +1271,14 @@ export function parseBackupArchiveInput(
           continue;
         }
 
-        const mimeType = sanitizeSingleLineText(entry.mimeType || 'image/webp', 80) || 'image/webp';
-        if (isSvgImageInput(mimeType, archivePath, imgBytes)) {
+        const declaredMimeType = sanitizeSingleLineText(entry.mimeType || 'image/webp', 80) || 'image/webp';
+        if (isSvgImageInput(declaredMimeType, archivePath, imgBytes)) {
+          continue;
+        }
+        // The manifest claim is not proof: only real raster bytes become a photo.
+        const mimeType = rasterMimeTypeFromBytes(imgBytes);
+        if (!mimeType) {
+          missingPhotoFiles += 1;
           continue;
         }
         const dataUrl = sanitizeSafeRasterImageDataUrl(binaryToDataUrl(mimeType, imgBytes));
@@ -1282,8 +1320,10 @@ export function parseBackupArchiveInput(
         !normalized.includes('__macosx') &&
         entryVal.byteLength <= MAX_JSON_BACKUP_BYTES
       ) {
-        const txt = strFromU8(entryVal);
-        if (txt.includes('"animals"') || txt.includes('"speciesProfiles"')) {
+        // Bounded prefix only: decoding every JSON entry whole to sniff two keys
+        // held up to 150 MB per entry in memory.
+        const txt = strFromU8(entryVal.subarray(0, 262144));
+        if (txt.includes('"animals"') || txt.includes('"speciesProfiles"') || txt.includes('pedigree-backup')) {
           mainBackupBytes = entryVal;
           break;
         }

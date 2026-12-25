@@ -226,6 +226,7 @@ export function inspectPreviousSessionUncleanExit(): DiagnosticLogEntry | null {
             : ''
         }). ${reasonHint}`,
         details: {
+          backgrounded: Boolean(prev.backgrounded),
           previousSessionId: prev.sessionId,
           lastRoute: prev.lastRoute,
           lastHeapPercent: prev.lastHeapPercent,
@@ -534,8 +535,10 @@ export function installGlobalCrashHandlers(): void {
     }
   };
 
-  const handleCleanBackgroundHide = () => {
-    markCleanSessionExit();
+  const handleBackgroundHide = () => {
+    // Backgrounding is not a clean exit: if the OS kills the hidden tab, the next boot
+    // must still see an active (backgrounded) heartbeat and report the kill.
+    updateSessionHeartbeat(true, true);
     notifyBackgroundTransition('hidden');
   };
 
@@ -558,7 +561,7 @@ export function installGlobalCrashHandlers(): void {
 
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') {
-      handleCleanBackgroundHide();
+      handleBackgroundHide();
     } else {
       updateSessionHeartbeat(true);
       void sampleMemoryPressure();

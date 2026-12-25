@@ -591,15 +591,44 @@ export function createSpeciesCoiEvaluator(
     };
   };
 
+  // One analysis per unchanged animal object: a binder asks for the same
+  // animal's COI in its pedigree table, kinship section and index, and the
+  // herd list re-asks as windows scroll. Animals are immutable snapshots, so
+  // identity is a sound key and a changed record is a new object.
+  const animalCoiCache = new WeakMap<Animal, CoiAnalysis>();
   return {
     calculatePairingCoi: evalPairing,
     calculateAnimalCoi: (animal: Animal): CoiAnalysis => {
-      if (!animal.sireId || !animal.damId) {
-        return evalPairing('', '', animal);
-      }
-      return evalPairing(animal.sireId, animal.damId, animal);
+      const cached = animalCoiCache.get(animal);
+      if (cached) return cached;
+      const result =
+        !animal.sireId || !animal.damId
+          ? evalPairing('', '', animal)
+          : evalPairing(animal.sireId, animal.damId, animal);
+      animalCoiCache.set(animal, result);
+      return result;
     },
   };
+}
+
+const sharedEvaluatorByHerd = new WeakMap<Map<string, Animal>, SpeciesCoiEvaluator>();
+
+/**
+ * The shared evaluator for one herd map (batch 11): scrolling the herd list
+ * used to build a fresh evaluator — kinship, path and subtree caches thrown
+ * away — for every visible window. The herd map is rebuilt whenever any
+ * record changes, so identity is the invalidation: a new map, a new
+ * evaluator; the old one is garbage with its map.
+ */
+export function getSpeciesCoiEvaluator(
+  herdById: Map<string, Animal>
+): SpeciesCoiEvaluator {
+  let evaluator = sharedEvaluatorByHerd.get(herdById);
+  if (!evaluator) {
+    evaluator = createSpeciesCoiEvaluator(herdById);
+    sharedEvaluatorByHerd.set(herdById, evaluator);
+  }
+  return evaluator;
 }
 
 /**

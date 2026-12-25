@@ -159,10 +159,25 @@ export function HerdCareJournal({
   const [dateRefusal, setDateRefusal] = useState<string | null>(null);
   const dateInputRef = useRef<HTMLInputElement | null>(null);
   const weightInputRef = useRef<HTMLInputElement | null>(null);
+  const logToggleRef = useRef<HTMLButtonElement | null>(null);
+  const logFormWasOpenRef = useRef(false);
+  // Opening the panel puts focus on its first field; closing by save/cancel returns it to the toggle.
+  useEffect(() => {
+    if (showLogForm && !logFormWasOpenRef.current) weightInputRef.current?.focus({ preventScroll: true });
+    if (!showLogForm && logFormWasOpenRef.current && document.activeElement === document.body) {
+      logToggleRef.current?.focus({ preventScroll: true });
+    }
+    logFormWasOpenRef.current = showLogForm;
+  }, [showLogForm]);
   const [fallbackWeightUnit, setFallbackWeightUnit] = useState<WeightUnit>(effectiveWeightUnit);
   const activeWeightUnit = logWeightUnit ?? fallbackWeightUnit;
   const activeWeightMeta = getWeightInputMeta(activeWeightUnit);
-  const weightInputError = getWeightInputError(logWeightInput, activeWeightUnit);
+  // The care log's own submit refusal names the unit and example, so only the ounces-overflow
+  // message shows live here; unreadable text is refused in those words on Save.
+  const rawWeightInputError = getWeightInputError(logWeightInput, activeWeightUnit);
+  const weightInputError = rawWeightInputError?.startsWith('Ounces must be')
+    ? rawWeightInputError
+    : null;
   const showLegSubmitLock = useAsyncSubmitLock({ postSettleCooldownMs: 250 });
   const showLegNotice = useActionNotice({ paused: showLegSubmitLock.isSubmitting });
   const dismissShowLegNotice = showLegNotice.dismiss;
@@ -225,6 +240,7 @@ export function HerdCareJournal({
             </button>
           )}
           <button
+            ref={logToggleRef}
             type="button"
             aria-expanded={showLogForm}
             onClick={() => {
@@ -248,6 +264,15 @@ export function HerdCareJournal({
       {showLogForm && (
         <form
           noValidate
+          aria-label="Log weight or care"
+          onKeyDown={(event) => {
+            if (event.key === 'Escape') {
+              event.preventDefault();
+              resetLogFields();
+              setShowLogForm(false);
+              logToggleRef.current?.focus();
+            }
+          }}
           onSubmit={(event) => {
             const dateMessage = recordDateRefusalMessage(logDateIso, activeAnimal.birthDateIso);
             if (dateMessage) {
@@ -347,7 +372,7 @@ export function HerdCareJournal({
             // reading of what was typed. The stored value stays in grams either way.
             if (weightInputError) {
               return (
-                <p id="care-log-weight-error">
+                <p id="care-log-weight-error" role="alert" className="text-[11px] text-[var(--workspace-danger)]">
                   {weightInputError}
                 </p>
               );
@@ -570,7 +595,7 @@ export function HerdCareJournal({
             </div>
           )}
 
-          <div className="flex justify-end gap-2">
+          <div className="sticky bottom-20 md:bottom-4 z-(--z-sticky) flex justify-end gap-3 rounded-xl bg-[var(--workspace-canvas)]/95 backdrop-blur-sm p-1 shadow-md">
             <button
               type="button"
               disabled={careLogSubmitLock.isSubmitting}

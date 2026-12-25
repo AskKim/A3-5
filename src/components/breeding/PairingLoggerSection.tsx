@@ -9,7 +9,7 @@
  * stays in the screen's bindings hook, and this panel takes a `Pick<BreedingBindings, …>` slice.
  */
 
-import { useSyncExternalStore } from 'react';
+import { useRef, useSyncExternalStore } from 'react';
 import { Loader2, UserPlus } from 'lucide-react';
 import { ActionNotice } from '../ActionNotice';
 import { useActionNotice } from '@utils/useActionNotice';
@@ -54,6 +54,7 @@ type PairingLoggerSectionProps = Pick<
   | 'autoCascade'
   | 'baseId'
   | 'bredDateIso'
+  | 'breedingDraftRestored'
   | 'breedingSubmitLock'
   | 'canSubmitBreeding'
   | 'cancelEditPairing'
@@ -141,7 +142,7 @@ function buildChorePreviewHint(args: {
 }
 
 export function PairingLoggerSection(props: PairingLoggerSectionProps) {
-  const { animals, archivedCount, archivedDamSelection, archivedSireSelection, autoCascade, baseId, bredDateIso, breedingSubmitLock, canSubmitBreeding, cancelEditPairing, damId, editingPairing, females, geneticsPanelOn, handleLogSubmit, includeArchivedParents, loggerSectionRef, males, notes, previewTasks, quickDamName, quickSireName, resolvedCurrency, resolvedSchedule, serviceFeeDirection, serviceFeeInput, setAutoCascade, setBredDateIso, setDamId, setIncludeArchivedParents, setNotes, setQuickAddDam, setQuickAddSire, setQuickDamName, setQuickSireName, setServiceFeeDirection, setServiceFeeInput, setSireId, setStatus, sireId, speciesProfile, status, usingQuickDam, usingQuickSire } = props;
+  const { animals, archivedCount, archivedDamSelection, archivedSireSelection, autoCascade, baseId, bredDateIso, breedingDraftRestored, breedingSubmitLock, canSubmitBreeding, cancelEditPairing, damId, editingPairing, females, geneticsPanelOn, handleLogSubmit, includeArchivedParents, loggerSectionRef, males, notes, previewTasks, quickDamName, quickSireName, resolvedCurrency, resolvedSchedule, serviceFeeDirection, serviceFeeInput, setAutoCascade, setBredDateIso, setDamId, setIncludeArchivedParents, setNotes, setQuickAddDam, setQuickAddSire, setQuickDamName, setQuickSireName, setServiceFeeDirection, setServiceFeeInput, setSireId, setStatus, sireId, speciesProfile, status, usingQuickDam, usingQuickSire } = props;
   // A browser sandbox override must re-gate the genetics panel live; one subscription here covers
   // the check below, the same way `ModuleOwned` does it.
   useSyncExternalStore(
@@ -173,10 +174,13 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
     females.find((female) => female.id === damId)?.name ??
     (archivedDamSelection?.id === damId ? archivedDamSelection.name : '');
   const actionNotice = useActionNotice({ paused: breedingSubmitLock.isSubmitting });
+  const loggerHeadingRef = useRef<HTMLHeadingElement | null>(null);
   const submitPairing = async (event: React.FormEvent) => {
     const wasEditing = Boolean(editingPairing);
     const result = await handleLogSubmit(event);
     if (result === true) {
+      // The cleared form disables Save, which would drop focus to <body>; land on the heading.
+      loggerHeadingRef.current?.focus({ preventScroll: true });
       const sireName = usingQuickSire ? quickSireName.trim() : selectedSireName;
       const damName = usingQuickDam ? quickDamName.trim() : selectedDamName;
       if (wasEditing) {
@@ -231,7 +235,7 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
       >
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
-            <h2 className="font-display text-xl font-semibold">
+            <h2 ref={loggerHeadingRef} tabIndex={-1} className="font-display text-xl font-semibold focus:outline-none">
               {speciesProfile.name} Breeding Record
             </h2>
             <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
@@ -259,6 +263,11 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
         </div>
 
         <form onSubmit={submitPairing} className="space-y-4">
+          {breedingDraftRestored && (
+            <p role="status" className="p-3 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/50 text-xs font-medium text-[var(--workspace-ink)]">
+              Draft restored — your half-typed pairing is back.
+            </p>
+          )}
           {editingPairing && (
             <div className="flex flex-wrap items-start justify-between gap-2 rounded-xl border border-[var(--workspace-sage)]/50 bg-[var(--workspace-sage-tint)] px-3 py-2 text-xs text-[var(--workspace-ink)]">
               <span>
@@ -564,11 +573,13 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
 
           {sampleParentSelected && <SampleParentWarning subject="offspring" />}
 
+          <div className="sticky bottom-20 md:bottom-4 z-(--z-sticky) rounded-xl bg-[var(--workspace-surface)]/95 backdrop-blur-sm p-1 shadow-md">
           <button
             type="submit"
             disabled={!canSubmitBreeding || breedingSubmitLock.isSubmitting}
             aria-busy={breedingSubmitLock.isSubmitting}
-            className="w-full min-h-[46px] px-5 py-2.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-sm font-semibold hover:opacity-95 disabled:opacity-45 disabled:pointer-events-none transition-opacity inline-flex items-center justify-center gap-2"
+            aria-describedby={!canSubmitBreeding ? 'log-breeding-disabled-reason' : undefined}
+            className="w-full min-h-[48px] px-5 py-2.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-sm font-semibold hover:opacity-95 disabled:opacity-45 disabled:pointer-events-none transition-opacity inline-flex items-center justify-center gap-2"
           >
             {breedingSubmitLock.isSubmitting && (
               <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
@@ -579,6 +590,12 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
                 ? 'Save Pairing Changes'
                 : `Log ${speciesProfile.name} Breeding`}
           </button>
+          </div>
+          {!canSubmitBreeding && (
+            <p id="log-breeding-disabled-reason" className="text-[11px] text-[var(--workspace-muted)]">
+              Pick both parents and the bred date to log this breeding.
+            </p>
+          )}
           <ActionNotice notice={actionNotice.notice} onDismiss={actionNotice.dismiss} />
         </form>
       </section>
