@@ -55,6 +55,7 @@ env:
   PROTECTED_BRANCHES: release,gh-pages,live
   MAX_FILES: "1000"
   KEEP_RULE_PROMPT: prompts/master_system_prompt.md
+  # `aistudio-io/` is intentionally NOT in STRIP_DIRS: it is the two-way handoff folder for AI Studio.
   STRIP_DIRS: ".cursor .githooks .github .roo android-wrapper apple-wrapper artifacts desktop-wrapper docs export fastlane import ios-wrapper old proof scripts sites upload"
   # vite.config.ts imports these from scripts/, so the build cannot run without them. They are
   # copied out before scripts/ is stripped and put back after, which keeps the tree lean.
@@ -236,11 +237,13 @@ jobs:
           find src -type d -name '__tests__' -prune -exec rm -rf {} + 2>/dev/null || true
           find src -type f \( -name '*.test.ts' -o -name '*.test.tsx' -o -name '*.spec.ts' -o -name '*.spec.tsx' -o -name 'README.md' \) -delete 2>/dev/null || true
 
+          IO_FILES=$(find aistudio-io -type f 2>/dev/null | wc -l | tr -d ' ')
           FILE_COUNT=$(find . -maxdepth 10 -not -path './.git/*' -not -path './.git' -not -type d | wc -l | tr -d ' ')
           EXPECTED_SNAPSHOT_COUNT=$((FILE_COUNT + 1))
+          echo "io_files=${IO_FILES}" >> "$GITHUB_OUTPUT"
           echo "lean_tree_files=${FILE_COUNT}" >> "$GITHUB_OUTPUT"
           echo "expected_snapshot_files=${EXPECTED_SNAPSHOT_COUNT}" >> "$GITHUB_OUTPUT"
-          echo "Lean tree file count: ${FILE_COUNT}; expected snapshot file count (with .ai-studio-slim-meta.json): ${EXPECTED_SNAPSHOT_COUNT} (limit < ${MAX_FILES})"
+          echo "Lean tree file count: ${FILE_COUNT} (aistudio-io/: ${IO_FILES}); expected snapshot file count (with .ai-studio-slim-meta.json): ${EXPECTED_SNAPSHOT_COUNT} (limit < ${MAX_FILES})"
           if [ "$EXPECTED_SNAPSHOT_COUNT" -ge "$MAX_FILES" ]; then
             echo "::error::Expected lean snapshot has ${EXPECTED_SNAPSHOT_COUNT} files (must be < ${MAX_FILES} for AI Studio)."
             exit 1
@@ -329,6 +332,7 @@ jobs:
           SOURCE_REF: ${{ github.ref_name }}
           SOURCE_SHA: ${{ github.sha }}
           LEAN_TREE_FILES: ${{ steps.strip.outputs.lean_tree_files }}
+          IO_FILES: ${{ steps.strip.outputs.io_files }}
           EXPECTED_SNAPSHOT_FILES: ${{ steps.strip.outputs.expected_snapshot_files }}
           TRACKED_FILES: ${{ steps.snapshot.outputs.tracked_files }}
           BUILD_OUTCOME: ${{ steps.build.outcome }}
@@ -349,7 +353,7 @@ jobs:
             echo "| Mode | ${MODE_LABEL} |"
             echo "| Source | \`${SOURCE_REPO}@${SOURCE_REF}\` (\`${SOURCE_SHA:0:7}\`) |"
             echo "| Target | \`${TARGET_REPO:-unresolved}@${TARGET_BRANCH}\` |"
-            echo "| Resulting File Count | **${RESULT_COUNT} / ${MAX_FILES}** (lean tree: ${LEAN_TREE_FILES:-unknown}) |"
+            echo "| Resulting File Count | **${RESULT_COUNT} / ${MAX_FILES}** (lean tree: ${LEAN_TREE_FILES:-unknown}, \`aistudio-io/\`: ${IO_FILES:-0}) |"
             echo "| Build Verification (\`verify_build=${VERIFY_BUILD}\`) | ${BUILD_OUTCOME:-skipped} |"
             echo "| Snapshot Step | ${SNAPSHOT_OUTCOME:-skipped} |"
           } >> "$GITHUB_STEP_SUMMARY"
