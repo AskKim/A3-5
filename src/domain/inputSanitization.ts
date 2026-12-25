@@ -295,6 +295,7 @@ const ALLOWED_SYNC_FIELDS_BY_ENTITY: Record<SyncEntityType, ReadonlySet<string>>
     'eventDateIso',
     'entryDeadlineIso',
     'enteredAnimalIds',
+    'results',
     'notes',
     '_rev',
   ]),
@@ -655,4 +656,19 @@ const PEDIGREE_SYNC_SCHEMA: GenericSyncSchema<SyncEntityType> = {
  */
 export function isValidSyncOperation(op: unknown): op is SyncOperation {
   return isValidGenericSyncOperation(op, PEDIGREE_SYNC_SCHEMA);
+}
+
+/** Key-order-insensitive JSON for deterministic merge tie-breaks. */
+export function canonicalJsonValue(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(canonicalJsonValue).join(',')}]`;
+  if (value && typeof value === 'object') {
+    const rec = value as Record<string, unknown>;
+    return `{${Object.keys(rec).sort().map((k) => `${JSON.stringify(k)}:${canonicalJsonValue(rec[k])}`).join(',')}}`;
+  }
+  return JSON.stringify(value) ?? 'null';
+}
+
+/** Whether a peer delta may carry this field for this entity (create-payload filter). */
+export function isAllowedSyncField(entityType: SyncEntityType, fieldName: string): boolean {
+  return ALLOWED_SYNC_FIELDS_BY_ENTITY[entityType]?.has(fieldName) === true;
 }

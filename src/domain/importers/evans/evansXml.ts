@@ -65,7 +65,7 @@ function decodeXmlText(raw: string): string {
           ? String.fromCodePoint(code)
           : whole;
       }
-      return NAMED_ENTITIES[body] ?? whole;
+      return Object.prototype.hasOwnProperty.call(NAMED_ENTITIES, body) ? NAMED_ENTITIES[body] : whole;
     },
   );
 }

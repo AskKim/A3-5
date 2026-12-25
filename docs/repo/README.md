@@ -13,17 +13,17 @@ files. They are load-bearing and do not leave `AskKim/A3-5`.
 The rules folder stays where agents load it from: `docs/agent/rules/`. Do not move it under
 `docs/repo/` or any other folder. This page is a signpost, not a move.
 
-**Where the documents sit.** The tree has 167 Markdown pages under `docs/` (122 under
+**Where the documents sit.** The tree has 127 Markdown pages under `docs/` (80 under
 `docs/agent/` and 14 under `docs/app/`). 33 are app docs: 14 live under `docs/app/`
 (`docs/app/README.md` and the 13 Admin pages under `docs/app/admin/`), and 19 are the app docs the
 old list named (the 10 `docs/knowledge/` chapters, `docs/WIRING_GUIDE.md`, `docs/THREAT_MODEL.md`,
 `docs/contracts/store-contract.md`, `docs/fixtures/import-samples/README.md`,
-`docs/plans/suggestions-backlog.md`, and `docs/decisions/0001`–`0004`). 40 are the rules pages in
+`docs/plans/suggestions-backlog.md`, and `docs/decisions/0001`–`0004`). 37 are the rules pages in
 `docs/agent/rules/`. This README is the repo-admin signpost; the remaining pages are the other
 repo-admin pages named below and agent process pages. These counts are measured from the tree with
-`find docs -name '*.md'`. `docs/agent/state/` now holds only reader-held pages (15 at this writing),
+`find docs -name '*.md'`. `docs/agent/state/` now holds only reader-held pages (9 at this writing),
 and the other state pages moved to `AskKim/buffy` `agent/archive/state/`. `docs/agent/LIVE_DOCS.txt`
-and the instruction files outside `docs/` are listed below but are not in the 167-page count.
+and the instruction files outside `docs/` are listed below but are not in the 127-page count.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -47,8 +47,6 @@ One line per page: its path, its reader, and why it stays.
 | `docs/RECEIPTS_SKILL.md` | `AGENTS.md` *Receipts* | The receipts block spec named by the canonical rules. |
 | `docs/agent/README.md` | `scripts/audit-docs.ts` and `scripts/check-doc-index.ts` | The agent docs index; its state and findings tables are checked by `verify:agent-index`. |
 | `docs/agent/V3_TAG.md` | `docs/agent/rules/ALPHA_3_RELEASE_READINESS.md` | The release-readiness rule points to this tag state page. |
-| `docs/archive/ai-studio-qa-run-a.md` | `prompts/preflight/uni/run/agent-optimization-audit.md` | The protected preflight prompt names it as the run behind the platform facts. |
-| `docs/archive/antigravity-qa-run-a.md` | `prompts/preflight/uni/run/agent-optimization-audit.md` | The protected preflight prompt names it as the run behind the platform facts. |
 | `docs/agent/platforms/claude.md` | `scripts/regen-agent-config.ts` (`verify:agent-config`) | Source delta for `CLAUDE.md`; the check requires the generated primer to match it. |
 | `docs/agent/platforms/cline.md` | `scripts/regen-agent-config.ts` (`verify:agent-config`) | Source delta for `.clinerules`; the check requires the generated primer to match it. |
 | `docs/agent/platforms/copilot.md` | `scripts/regen-agent-config.ts` (`verify:agent-config`) | Source delta for `.github/copilot-instructions.md`; the check requires the generated primer to match it. |

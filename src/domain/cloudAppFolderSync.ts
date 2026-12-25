@@ -40,7 +40,8 @@ const CLOUD_ROLLING_BACKUP_PREFIX = 'cp-rolling-';
 const DEFAULT_CLOUD_STORAGE_TIGHT_THRESHOLD_PERCENT = 75;
 const DEFAULT_CLOUD_ROLLING_RETENTION_COUNT = 3;
 const MAX_CLOUD_ROLLING_RETENTION_COUNT = 10;
-export const MAX_PERSISTED_UPLOADED_OP_IDS = 2500;
+/** At/above the 5,000-op outbox cap so still-local ops are never forgotten and re-uploaded. */
+export const MAX_PERSISTED_UPLOADED_OP_IDS = 10000;
 
 export const NORMAL_DELTA_CHUNK_MAX_OPS = 150;
 const NORMAL_DELTA_CHUNK_MAX_BYTES = 256 * 1024;
@@ -410,19 +411,13 @@ export function classifyCloudHttpResponse(params: {
       bodyLower.includes('insufficient_scope') ||
       bodyLower.includes('invalid_scope');
 
+    // Only explicit storage-full wording trips the breaker: an auth, scope, or rate-limit 403
+    // must never pause sync or prune backups (Helium 6.2).
     const explicitQuotaHint =
-      bodyLower.includes('quota') ||
-      bodyLower.includes('storagequotaexceeded') ||
-      bodyLower.includes('insufficientstorage') ||
-      bodyLower.includes('limitexceeded') ||
-              bodyLower.includes('ratelimitexceeded') ||
-        bodyLower.includes('dailylimitexceeded') ||
-        bodyLower.includes('storage space') ||
-        bodyLower.includes('out of space') ||
-        bodyLower.includes('storage full') ||
-      bodyLower.includes('exceeded');
+      !explicitPermissionDeny &&
+      /storagequotaexceeded|insufficientstorage|quotalimitreached|storage (space|full|quota)|out of space|exceeded their storage/.test(bodyLower);
 
-    if (explicitQuotaHint || (params.isWriteOperation === true && !explicitPermissionDeny)) {
+    if (explicitQuotaHint) {
       return {
         status: 403,
         kind: 'quota_exceeded_403',

@@ -7,7 +7,7 @@
  * open must show save A, the state before save B, and never an older copy.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Regression check for defect `TAB-CLOSE-STALE-FALLBACK-1` (`docs/agent/state/tab-close-mid-write-2026-12-19.md`).
+ * Regression check for defect `TAB-CLOSE-STALE-FALLBACK-1`.
  *
  * The real `WebSqliteAdapter`, real `databaseStore.ts` and real `opfsStream.ts` run against:
  *   - fake-indexeddb for the mirror, write epoch and fallback keys;

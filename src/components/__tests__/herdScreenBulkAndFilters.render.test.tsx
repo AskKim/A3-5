@@ -921,8 +921,7 @@ describe('HerdScreen first screen at phone width (C1)', () => {
       .previousElementSibling as HTMLElement;
 
     // jsdom has no layout: this is the class contract that puts a two-line first row above the
-    // phone's bottom bar at 390 x 844. The measured 390-wide Herd list walk is in
-    // `docs/agent/state/TAP-AND-CONTRAST-2026-12-21.md`.
+    // phone's bottom bar at 390 x 844. The measured 390-wide Herd list walk is archived.
     expect(root.className).toContain('space-y-0.5');
     expect(root.className).toContain('sm:space-y-5');
     expect(root.className).toContain('max-sm:-mt-[15px]');

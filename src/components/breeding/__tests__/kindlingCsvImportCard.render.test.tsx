@@ -3,8 +3,8 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Choosing a kindling CSV reads the file, saves the new records and shows the
- * imported count plus each skipped row with its reason.
+ * PART 1 — FOR HUMANS: Choosing a kindling CSV previews the rows; confirming saves them and shows
+ * the imported count plus each skipped row with its reason.
  * PART 2 — FOR AI / DEVELOPERS: Renders the real `KindlingCsvImportCard` and drives its file input
  * through `planKindlingImport`, including the skipped-row list.
  */
@@ -53,6 +53,9 @@ describe('KindlingCsvImportCard', () => {
       target: { files: [fileWithText(csv)] },
     });
 
+    await waitFor(() => expect(screen.getByText(/Preview:/)).toBeTruthy());
+    expect(onSave).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText('Import these rows'));
     await waitFor(() => expect(screen.getByRole('status').textContent).toContain('Imported 1 row.'));
     expect(onSave).toHaveBeenCalledTimes(1);
     expect(onSave.mock.calls[0][0]).toHaveLength(1);
@@ -77,6 +80,8 @@ describe('KindlingCsvImportCard', () => {
       target: { files: [fileWithText(csv)] },
     });
 
+    await waitFor(() => expect(screen.getByText(/Preview:/)).toBeTruthy());
+    fireEvent.click(screen.getByText('Import these rows'));
     await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('disk full'));
     expect(screen.queryByRole('status')).toBeNull();
   });
@@ -122,6 +127,8 @@ describe('KindlingCsvImportCard', () => {
       target: { files: [fileWithText(csv)] },
     });
 
+    await waitFor(() => expect(screen.getByText(/Preview:/)).toBeTruthy());
+    fireEvent.click(screen.getByText('Import these rows'));
     await waitFor(() => expect(screen.getByRole('status').textContent).toContain('Imported 1 row.'));
     expect(onSave).toHaveBeenCalledTimes(1);
     expect(onSave.mock.calls[0][0][0].id).toMatch(

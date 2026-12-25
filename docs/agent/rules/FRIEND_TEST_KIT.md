@@ -189,7 +189,7 @@ What it deliberately leaves out, and why:
 - **Multi-device.** Sync across devices is not in this build's tested surface.
 
 Where the wording of each step comes from: the 2026-12-12 keeper day
-(`AskKim/buffy` `archive/agent/TEAMMATE_DAY_REPORT.md`), the first-run walk (`docs/agent/reports/WALK_FINDINGS.md`), and the
+(`AskKim/buffy` `archive/agent/TEAMMATE_DAY_REPORT.md`), the first-run walk, and the
 2026-12-13 walk recorded above. The dev copy a friend opens is `askkim.github.io/A3-5/`; it is
 no-index and its data stays in the browser. Keep this page free of screen ids, test ids and console
 steps: if a label here stops matching the app, fix the label in the same change that moves it, or

@@ -15,7 +15,7 @@
  * offline, hidden tab, no token). Plus: an empty token refused, defaults read when `localStorage` is
  * gone, a storage estimate that throws, the breaker-warning acknowledgement, the OAuth redirect and
  * callback with no or a blocked `sessionStorage`, the provider transport reached through the real
- * fetch path (which also records the server clock), the 2,500-op checkpoint cap, a background sync
+ * fetch path (which also records the server clock), the 10,000-op checkpoint cap, a background sync
  * that writes a rolling backup because the folder holds none, and both quota-refresh arms (the
  * refreshed listing prunes; a refresh that also fails pauses with nothing deleted).
  *
@@ -495,8 +495,8 @@ describe('state that cannot be read or stored', () => {
     );
   });
 
-  it('keeps only the newest 2,500 checked-off op ids', async () => {
-    const seeded = Array.from({ length: 2500 }, (_, i) => `old-op-${i}`);
+  it('keeps only the newest 10,000 checked-off op ids', async () => {
+    const seeded = Array.from({ length: 10000 }, (_, i) => `old-op-${i}`);
     patchPersistedState({ uploadedOpIdsByProvider: { onedrive: seeded } });
     const peerOp = localOp(1);
 
@@ -517,7 +517,7 @@ describe('state that cannot be read or stored', () => {
 
     const kept = result.state.uploadedOpIdsByProvider.onedrive ?? [];
     expect(result.ok).toBe(true);
-    expect(kept).toHaveLength(2500);
+    expect(kept).toHaveLength(10000);
     expect(kept).not.toContain('old-op-0');
     expect(kept).toContain(peerOp.op_id);
   });

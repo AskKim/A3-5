@@ -459,9 +459,28 @@ async function writeDatabaseBytesNow(
     dir
       ? writeFileToOpfsDir(dir, DATABASE_FILE_NAME, data, { keepPrevious })
       : idbSet(IDB_PRIMARY_KEY, data);
+  // Unreadable is not absent: a failed pre-read must never be read as "there was no primary",
+  // or the put-back below would delete the keeper's only copy after a failed verify.
+  let previousUnreadable = false;
   const previous = dir
-    ? await readOpfsFileBytes(dir, DATABASE_FILE_NAME).catch(() => null)
-    : await readIndexedDbCopy();
+    ? await readOpfsFileBytes(dir, DATABASE_FILE_NAME, (error) => {
+        if ((error as { name?: string } | null)?.name !== 'NotFoundError') previousUnreadable = true;
+      }).catch(() => {
+        previousUnreadable = true;
+        return null;
+      })
+    : await idbGet<Uint8Array>(IDB_PRIMARY_KEY).then(
+        (stored) => {
+          if (stored === undefined || stored === null) return null;
+          if (stored instanceof Uint8Array) return stored;
+          previousUnreadable = true;
+          return null;
+        },
+        () => {
+          previousUnreadable = true;
+          return null;
+        }
+      );
   try {
     await put(bytes, true);
   } catch (error) {
@@ -483,7 +502,11 @@ async function writeDatabaseBytesNow(
     let stage: DatabaseSaveStage = 'verify';
     try {
       if (previous) await put(previous);
-      else if (dir) await removeOpfsEntrySafe(dir, DATABASE_FILE_NAME);
+      else if (previousUnreadable) {
+        // The old image could not be read before the write, so it cannot be put back — and
+        // deleting the primary would turn "maybe the new records" into "certainly nothing".
+        stage = 'restore';
+      } else if (dir) await removeOpfsEntrySafe(dir, DATABASE_FILE_NAME);
       else await idbDelete(IDB_PRIMARY_KEY);
     } catch {
       // Deliberately silent: the throw below names this step through `stage`, so the keeper

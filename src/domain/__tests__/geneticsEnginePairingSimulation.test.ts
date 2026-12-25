@@ -60,7 +60,7 @@ describe('autosomal pairing probabilities', () => {
     expect(locus(result, 'B').uncertaintyNote).toContain('dashed outcomes');
   });
 
-  it('computes a fully known cross without a warning', () => {
+  it('computes a fully known locus without a locus warning', () => {
     const result = simulate({ genotypeRaw: 'Bb' }, { genotypeRaw: 'Bb' });
 
     const b = locus(result, 'B');
@@ -70,7 +70,10 @@ describe('autosomal pairing probabilities', () => {
       ['bb', 25],
     ]);
     expect(b.uncertaintyNote).toBeUndefined();
-    expect(result.hasUnknownAlleles).toBe(false);
+    // The B locus itself is fully known, but unrecorded core loci keep the
+    // overall variety prediction uncertain.
+    expect(result.hasUnknownAlleles).toBe(true);
+    expect(result.uncertainLociNotes.some((n) => n.includes('not recorded'))).toBe(true);
   });
 
   it('names the parent that has not had the locus entered instead of simulating it', () => {

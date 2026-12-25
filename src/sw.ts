@@ -173,8 +173,12 @@ self.addEventListener('fetch', (event) => {
     url.origin === self.location.origin &&
     /\/build\.json$/.test(url.pathname)
   ) {
+    // Manual Offline Mode means no network at all, update checks included (Helium 7-1).
     fetchEvent.respondWith(
-      fetch(request, { cache: 'no-store', signal: AbortSignal.timeout?.(5000) })
+      (async () =>
+        (await isManualOffline())
+          ? new Response('', { status: 503, statusText: 'Service Unavailable' })
+          : fetch(request, { cache: 'no-store', signal: AbortSignal.timeout?.(5000) }))()
     );
     return;
   }
@@ -305,10 +309,11 @@ async function isManualOffline(): Promise<boolean> {
   try {
     const stored = await caches.match(manualOfflineKey(), { cacheName: MANUAL_OFFLINE_CACHE });
     if (stored) manualOffline = (await stored.text()) === '1';
+    manualOfflineKnown = true;
   } catch {
-    // Cache Storage unavailable: treat the switch as off and keep network-first.
+    // A transient Cache Storage failure must not latch the switch off for the worker's
+    // whole life; the next request reads it again (Helium 7-7).
   }
-  manualOfflineKnown = true;
   return manualOffline;
 }
 
@@ -344,12 +349,15 @@ self.addEventListener('activate', precacheController.activate);
  * the React root (`<div id="root">`); a portal page does not, so it must not replace the app.
  */
 async function isPortalHtml(response: Response): Promise<boolean> {
-  if (response.status !== 200 || !/text\/html/i.test(response.headers.get('content-type') ?? '')) {
-    return false;
-  }
+  if (!/text\/html/i.test(response.headers.get('content-type') ?? '')) return false;
+  // Non-200 portal/proxy splash pages (403/407/503/511) must not replace the shell (Helium 7-3);
+  // a cross-origin redirect landing is likewise not this app.
+  if (response.status !== 200) return /^(403|407|503|511)$/.test(String(response.status));
+  if (response.redirected && response.url && !response.url.startsWith(self.location.origin)) return true;
   try {
-    const body = await response.clone().text();
-    return !/<div\b[^>]*\bid=["']root["']/i.test(body);
+    const body = (await response.clone().text()).slice(0, 262_144);
+    // App-specific marker, not a generic React root any portal page can carry.
+    return !body.includes('pedigree-preflight-guard');
   } catch {
     // Body unreadable: treat it as an ordinary response and leave it to the origin.
     return false;
@@ -425,7 +433,7 @@ type RouteHandlerCallback = NonNullable<Parameters<typeof registerRoute>[1]>;
  * copy under the same cache name, and answers with it. The package still installs (workbox-precaching
  * depends on it) — it is simply no longer imported or bundled here.
  */
-function cacheFirst(cacheName: string, refuseWhenOffline = false): RouteHandlerCallback {
+function cacheFirst(cacheName: string): RouteHandlerCallback {
   return async ({ request }) => {
     let cached: Response | undefined;
     try {
@@ -437,13 +445,14 @@ function cacheFirst(cacheName: string, refuseWhenOffline = false): RouteHandlerC
     if (cached) return cached;
     // Manual Offline Mode holds the fetch for the OCR engine: a cache miss must not reach
     // the network, so a scan started offline stops instead of downloading the engine.
-    if (refuseWhenOffline && (await isManualOffline())) {
+    if (await isManualOffline()) {
       return new Response('', { status: 503, statusText: 'Service Unavailable' });
     }
     const response = await fetch(request, { signal: AbortSignal.timeout?.(10000) });
     // Only a real answer is worth keeping: a 404 must not become the cached copy of an OCR engine
     // file or a diagnostics chunk.
-    if (response.ok) {
+    // Never cache portal HTML under a JS/WASM/data URL.
+    if (response.ok && !/text\/html/i.test(response.headers.get('content-type') ?? '')) {
       try {
         const cache = await caches.open(cacheName);
         await cache.put(request, response.clone());
@@ -501,7 +510,7 @@ registerRoute(
     /\/ocr\/(?:worker\.min\.js|tesseract-core-[\w.-]+\.wasm\.js|eng\.traineddata\.gz)$/.test(
       url.pathname
     ),
-  cacheFirst('ocr-engine', true)
+  cacheFirst('ocr-engine')
 );
 
 // A new worker waits after install until the page sends SKIP_WAITING. The page sends it only once
@@ -530,11 +539,11 @@ self.addEventListener('message', (event) => {
     event as unknown as { ports?: Array<{ postMessage(message: unknown): void }> }
   ).ports?.[0];
   // Offline, the precache is the only app copy the device can open: keep it and tell the page.
-  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-    reply?.postMessage({ type: FRESH_PRECACHE_DONE, cleared: 0, offline: true });
-    return;
-  }
   void (async () => {
+    if ((typeof navigator !== 'undefined' && navigator.onLine === false) || (await isManualOffline())) {
+      reply?.postMessage({ type: FRESH_PRECACHE_DONE, cleared: 0, offline: true });
+      return;
+    }
     let refreshed = false;
     let cleared = 0;
     const registration = workerSelf().registration as ServiceWorkerRegistration & {
@@ -548,9 +557,29 @@ self.addEventListener('message', (event) => {
       // proof that a fresh build exists. A rejected update (online-but-unreachable) leaves the
       // old precache untouched and reports refreshed: false.
       const installing = registration.installing;
-      refreshed =
-        (!hadWaiting && Boolean(registration.waiting || installing)) ||
-        installing?.state === 'installed';
+      if (!hadWaiting && registration.waiting) {
+        refreshed = true;
+      } else if (installing) {
+        // `installing` alone proves nothing: a 404/portal install failure must not report
+        // refreshed. Wait (bounded) for installed vs redundant (Helium 7-6).
+        refreshed = await new Promise<boolean>((resolve) => {
+          const settle = () => {
+            if (installing.state === 'installed' || installing.state === 'activated') {
+              resolve(true);
+            } else if (installing.state === 'redundant') {
+              resolve(false);
+            }
+          };
+          const timer = setTimeout(() => resolve(installing.state === 'installed'), 8_000);
+          installing.addEventListener?.('statechange', () => {
+            settle();
+            if (installing.state === 'installed' || installing.state === 'redundant') {
+              clearTimeout(timer);
+            }
+          });
+          settle();
+        });
+      }
     } catch {
       // Network unreachable or a worker that cannot update: keep the old precache and report false.
       refreshed = false;

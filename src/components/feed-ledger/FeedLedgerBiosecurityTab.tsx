@@ -307,7 +307,12 @@ export function FeedLedgerBiosecurityTab({
                       <div className="font-mono tabular-nums text-[var(--workspace-muted)]">
                         {trace.batches.length} batch{trace.batches.length === 1 ? '' : 'es'} ·{' '}
                         {trace.allocations.length} allocation
-                        {trace.allocations.length === 1 ? '' : 's'} ({trace.totalAllocated} units
+                        {trace.allocations.length === 1 ? '' : 's'} (
+                        {trace.allocatedByUnit.length > 0
+                          ? trace.allocatedByUnit
+                              .map((u) => `${u.quantity} ${u.unit}`)
+                              .join(' + ')
+                          : '0 units'}{' '}
                         fed)
                       </div>
                     </div>

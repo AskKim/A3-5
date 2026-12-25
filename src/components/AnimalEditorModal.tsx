@@ -375,6 +375,8 @@ export function AnimalEditorModal({
             sireId,
             damId,
             notes: notes.trim(),
+            deletedAtIso: initialAnimal?.deletedAtIso,
+            weanedDateIso: initialAnimal?.weanedDateIso,
             offloadedColdKey: initialAnimal?.offloadedColdKey,
             offloadedAtIso: initialAnimal?.offloadedAtIso,
           },

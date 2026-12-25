@@ -5,9 +5,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 1 — FOR HUMANS
 
-Lesson 11 of
-[`LESSONS_BUFFY_B_2026-12-13.md`](../../archive/agent/LESSONS_BUFFY_B_2026-12-13.md) says the pages
-that go stale while a chat sleeps are read at every poll, not once from memory.
+Lesson 11 says the pages that go stale while a chat sleeps are read at every poll, not once from
+memory.
 
 This page is that list. Read it at the start of every polling cycle or wake, before you decide what
 to do. Inside one turn these pages do not change, so once per poll is enough.

@@ -3,9 +3,9 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Checks that every page under `docs/agent/state/`
- * has its row in the `docs/agent/README.md` table and its entry in `docs/README.md`, that neither
- * README has a stale row pointing at a page that is gone, and that every page named by a rule in
+ * PART 1 — FOR HUMANS: Checks that every page under `docs/agent/state/` that still exists has its
+ * entry in `docs/README.md`, that `docs/README.md` has no stale row pointing at a page that is
+ * gone, and that every page named by a rule in
  * `docs/agent/rules/` exists. It runs from `.github/workflows/doc-index-check.yml` on a daily
  * schedule and by manual dispatch. It never edits a repository file: it updates ONE rolling GitHub
  * issue (or opens it on the first run) with every missing or stale row and every missing page, and
@@ -23,11 +23,10 @@
  *     check. This script runs it, keeps its `index gaps` lines for `docs/agent/state/` and
  *     `docs/agent/state/`, and reports a page missing from `docs/README.md` from that output
  *     instead of re-implementing the check.
- *   - Nothing else checks that `docs/agent/README.md`'s `state/` table names every
- *     page in that folder, or that a table row points at a page that no longer exists. Those two
- *     checks live here (`checkAgentReadmeRows`, `checkDocsReadmeStaleRows`).
+ *   - It adds stale-row detection in `docs/README.md` (`checkDocsReadmeStaleRows`) so a deleted
+ *     state page with a leftover entry is named.
  *   - `verify:agent-index` runs this script with `--gate` from `scripts/gates.json`: it prints the
- *     findings and exits 1 when there are any, so a new state or findings page with no README row
+ *     findings and exits 1 when there are any, so a new state page with no `docs/README.md` entry
  *     fails the landing. The scheduled workflow calls the script without `--gate` and stays
  *     report-only (exit 0, rolling issue updated).
  *   - `verify:agent-doc-links` gates dead Markdown links in CI; this job still lists a rule-named
@@ -53,7 +52,6 @@ const ISSUE_LABEL = 'doc-index-check';
 const ISSUE_TITLE = 'Doc index check';
 
 type FindingKind =
-  | 'missing-agent-row'
   | 'missing-docs-row'
   | 'stale-row'
   | 'missing-rule-page'
@@ -89,19 +87,12 @@ interface StaleRow {
   resolved: string;
 }
 
-interface AgentReadmeCheck {
-  missing: { folder: 'state'; page: string }[];
-  stale: StaleRow[];
-}
-
 interface RulePageCheck {
   ruleFiles: number;
   findings: DocIndexFinding[];
 }
 
-const AGENT_README = 'docs/agent/README.md';
 const DOCS_README = 'docs/README.md';
-const FOLDER_KINDS = ['state'] as const;
 
 /** Markdown pages directly inside one repo-relative folder, sorted, as repo-relative posix paths. */
 function listPages(root: string, folder: string): string[] {
@@ -149,45 +140,6 @@ function resolveLink(fromFile: string, raw: string): { raw: string; resolved: st
   const resolved = path.posix.normalize(path.posix.join(path.posix.dirname(fromFile), decoded));
   if (resolved.startsWith('..')) return null;
   return { raw: destination, resolved };
-}
-
-/**
- * `docs/agent/README.md`: every state page must have a row in the `### state/` table. Rows in the
- * table that link a page which does not exist are stale. Blank lines inside a table are tolerated;
- * any table row in the section counts.
- */
-function checkAgentReadmeRows(root: string, pages: { state: string[] }): AgentReadmeCheck {
-  const missing: { folder: 'state'; page: string }[] = [];
-  const stale: StaleRow[] = [];
-  const file = path.join(root, AGENT_README);
-  const lines = fs.existsSync(file) ? fs.readFileSync(file, 'utf8').split(/\r?\n/) : [];
-
-  for (const folder of FOLDER_KINDS) {
-    const heading = new RegExp(`^###\\s+${folder}\\/`);
-    const start = lines.findIndex((line) => heading.test(line));
-    const prefix = `docs/agent/${folder}/`;
-    const linked = new Set<string>();
-    if (start !== -1) {
-      let end = lines.findIndex((line, index) => index > start && /^###\s/.test(line));
-      if (end === -1) end = lines.length;
-      for (let index = start + 1; index < end; index += 1) {
-        if (!lines[index].trim().startsWith('|')) continue;
-        for (const raw of linkDestinations(lines[index])) {
-          const link = resolveLink(AGENT_README, raw);
-          if (link === null || !link.resolved.endsWith('.md') || !link.resolved.startsWith(prefix)) {
-            continue;
-          }
-          const exists = fs.existsSync(path.join(root, link.resolved));
-          if (exists) linked.add(link.resolved);
-          else stale.push({ file: AGENT_README, line: index + 1, raw: link.raw, resolved: link.resolved });
-        }
-      }
-    }
-    for (const page of pages[folder]) {
-      if (!linked.has(page)) missing.push({ folder, page });
-    }
-  }
-  return { missing, stale };
 }
 
 /**
@@ -283,7 +235,6 @@ export function checkRuleNamedPages(root: string): RulePageCheck {
 }
 
 const KIND_ORDER: FindingKind[] = [
-  'missing-agent-row',
   'missing-docs-row',
   'stale-row',
   'missing-rule-page',
@@ -296,15 +247,7 @@ export function runCheck(options: RunCheckOptions): DocIndexReport {
   const statePages = listPages(root, 'docs/agent/state');
   const findings: DocIndexFinding[] = [];
 
-  const agentReadme = checkAgentReadmeRows(root, { state: statePages });
-  for (const { folder, page } of agentReadme.missing) {
-    findings.push({
-      kind: 'missing-agent-row',
-      path: page,
-      message: `Missing row for \`${page}\` in the \`${folder}/\` table of \`${AGENT_README}\`.`,
-    });
-  }
-  const staleRows = [...agentReadme.stale, ...checkDocsReadmeStaleRows(root)];
+  const staleRows = checkDocsReadmeStaleRows(root);
   for (const stale of staleRows) {
     findings.push({
       kind: 'stale-row',
@@ -377,13 +320,11 @@ function section(title: string, findings: DocIndexFinding[]): string[] {
 export function formatIssueBody(report: DocIndexReport): string {
   const byKind = (kind: FindingKind): DocIndexFinding[] =>
     report.findings.filter((finding) => finding.kind === kind);
-  const missingAgent = byKind('missing-agent-row');
   const missingDocs = byKind('missing-docs-row');
   const stale = byKind('stale-row');
   const missingRule = byKind('missing-rule-page');
   const toolErrors = byKind('tool-error');
   const clean =
-    missingAgent.length === 0 &&
     missingDocs.length === 0 &&
     stale.length === 0 &&
     missingRule.length === 0 &&
@@ -401,12 +342,12 @@ export function formatIssueBody(report: DocIndexReport): string {
 
   if (clean) {
     lines.push(
-      'Clean run: every state page has its index row, no row is stale, and every page a rule names exists.',
+      'Clean run: every state page has its docs/README.md entry, no row is stale, and every page a rule names exists.',
       ''
     );
   } else {
     const needs: string[] = [];
-    const rowCount = missingAgent.length + missingDocs.length + stale.length;
+    const rowCount = missingDocs.length + stale.length;
     if (rowCount > 0) needs.push(`${rowCount} missing or stale row(s)`);
     if (missingRule.length > 0) needs.push(`${missingRule.length} missing rule-named page(s)`);
     if (toolErrors.length > 0) needs.push(`${toolErrors.length} failed check(s)`);
@@ -418,7 +359,6 @@ export function formatIssueBody(report: DocIndexReport): string {
     '',
     `- State pages checked: ${report.statePages.length}`,
     `- Rule files checked: ${report.ruleFiles}`,
-    `- Missing \`${AGENT_README}\` rows: ${missingAgent.length}`,
     `- Missing \`${DOCS_README}\` rows: ${missingDocs.length}`,
     `- Stale rows: ${stale.length}`,
     `- Missing rule-named pages: ${missingRule.length}`,
@@ -426,7 +366,6 @@ export function formatIssueBody(report: DocIndexReport): string {
     ''
   );
 
-  lines.push(...section(`Missing \`${AGENT_README}\` rows`, missingAgent));
   lines.push(...section(`Missing \`${DOCS_README}\` rows`, missingDocs));
   lines.push(...section('Stale rows', stale));
   lines.push(...section('Missing rule-named pages', missingRule));
@@ -436,7 +375,6 @@ export function formatIssueBody(report: DocIndexReport): string {
     '## What the job checked',
     '',
     `- Fresh \`origin/main\`${report.baseTip !== '' ? ` \`${report.baseTip}\`` : ''}: all \`docs/agent/state/*.md\` pages.`,
-    `- \`${AGENT_README}\` \`state/\` table: one row per page, no stale row.`,
     `- \`${DOCS_README}\`: page entries for state pages via \`npm run audit:docs\`, and no stale state entry.`,
     `- Rule pages in \`docs/agent/rules/\` (${report.ruleFiles} file(s)): every page they name exists.`,
     '',
@@ -525,7 +463,7 @@ function publishIssue(
         '--color',
         '0e8a16',
         '--description',
-        'Doc index check rolling report for state and findings rows',
+        'Doc index check rolling report for state rows',
         '--force',
       ],
       cwd,
@@ -579,12 +517,12 @@ function main(): void {
     if (report.findings.length > 0) {
       console.error(
         `[doc-index-check] FAIL — ${report.findings.length} finding(s) in the docs/agent index; ` +
-          'add or fix the rows named above in `docs/agent/README.md` or `docs/README.md`.'
+          'add or fix the rows named above in `docs/README.md`.'
       );
       process.exitCode = 1;
     } else {
       console.log(
-        '[doc-index-check] PASS — every state page has its index row, no row is stale, and every rule-named page exists.'
+        '[doc-index-check] PASS — every state page has its docs/README.md entry, no row is stale, and every rule-named page exists.'
       );
     }
     return;

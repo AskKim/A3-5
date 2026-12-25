@@ -665,6 +665,8 @@ describe('the local sync core answers the dark guards', () => {
 
     expect(payload.operations.map((op) => op.device_id)).toEqual(['dev-a']);
     expect(payload.format).toBe('pedigree-delta-v1');
+    expect(getExportedSyncCounter('dev-a')).toBe(0);
+    recordExportedSyncOperations(payload.operations);
     expect(getExportedSyncCounter('dev-a')).toBe(3);
     expect(getExportedSyncCounter('dev-b')).toBe(0);
   });
