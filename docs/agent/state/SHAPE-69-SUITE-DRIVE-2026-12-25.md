@@ -108,7 +108,7 @@ I read every suite's import list, `vi.mock` calls, render calls and test names. 
 
 ### Next job this revealed
 
-**Next job this revealed:** give `prompts`, `csv-importer` and `youth-ffa-books` a chart suite that drives them, or change their chart rows to `evidence: 'untested'`; start with `prompts`, whose named suite is a decision-ledger test with no prompts code.
+**Next job this revealed:** give `prompts`, `csv-importer` and `youth-ffa-books` a chart suite that drives them, or change their chart rows to `evidence: 'untested'`; start with `prompts`, whose named suite is a decision-ledger test with no prompts code. Follow-up (2026-12-25): those three rows are now marked `untested` in `src/app/adminModuleReference.ts`, and no new suite was added.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
