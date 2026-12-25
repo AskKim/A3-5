@@ -12,8 +12,8 @@
  * baseline presets (`New Zealand Red -> A_ B_ C_ D_ ee ww`, etc.) when editing Rabbits.
  */
 
-import { AlertCircle, AlertTriangle, CalendarDays, Loader2, ShieldAlert, X, type LucideIcon } from 'lucide-react';
-import React, { useEffect, useId, useMemo, useRef, useState, type RefObject } from 'react';
+import { AlertCircle, AlertTriangle, CalendarDays, Loader2, ShieldAlert, X } from 'lucide-react';
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useAnimalEditorForm } from './animalEditor/useAnimalEditorForm';
 import { EarNumberCollisionDialog } from './animalEditor/EarNumberCollisionDialog';
 import { AnimalEditorOffloadPrompt } from './animalEditor/AnimalEditorOffloadPrompt';
@@ -21,6 +21,7 @@ import { AnimalEditorPhotoSection } from './animalEditor/AnimalEditorPhotoSectio
 import { AnimalEditorGeneticsSection } from './animalEditor/AnimalEditorGeneticsSection';
 import { AnimalEditorSpeciesFields } from './animalEditor/AnimalEditorSpeciesFields';
 import { DeleteAnimalDialog } from './animalEditor/DeleteAnimalDialog';
+import { EditorWarning } from './animalEditor/EditorWarning';
 import { countAnimalUsage, type AnimalUsage } from '../domain/animalUsage';
 import {
   resolveHerdBreedSpelling,
@@ -192,71 +193,6 @@ function describeDeletedAnimal(name: string, usage: AnimalUsage | null, weightGr
   return `${name} moved to Deleted. Cleared with it: ${cleared.join(', ') || 'none'}. Still linked to its marker: ${linked.join(', ') || 'none'}. Restore to Active brings the row back, but cleared details stay cleared.${below} Backups: Hub → System Backup.`;
 }
 
-interface EditorWarningAction {
-  label: string;
-  onClick: () => void;
-  primary?: boolean;
-  buttonRef?: RefObject<HTMLButtonElement | null>;
-}
-
-/** One shared warning box for the editor's save-time alerts. */
-function EditorWarning({
-  icon: Icon,
-  tone,
-  headline,
-  detail,
-  actions,
-  disabled,
-  className = '',
-  style,
-}: {
-  icon: LucideIcon;
-  tone?: 'danger';
-  headline: string;
-  detail: string;
-  actions: EditorWarningAction[];
-  disabled?: boolean;
-  className?: string;
-  style?: React.CSSProperties;
-}) {
-  const danger = tone === 'danger';
-  return (
-    <div
-      role="alert"
-      style={style}
-      className={`${className} p-4 rounded-xl bg-[var(--workspace-terracotta-tint)] border ${danger ? 'border-[var(--workspace-danger)]' : 'border-[var(--workspace-terracotta)]'} space-y-3 text-xs`}
-    >
-      <div className="flex items-start gap-2.5">
-        <Icon
-          className={`w-5 h-5 mt-0.5 shrink-0 ${danger ? 'text-[var(--workspace-danger)]' : 'text-[var(--workspace-terracotta)]'}`}
-          aria-hidden="true"
-        />
-        <div className="space-y-1">
-          <div className="font-semibold text-[var(--workspace-ink)]">{headline}</div>
-          <p className="text-[var(--workspace-ink)] leading-relaxed">{detail}</p>
-        </div>
-      </div>
-      <div className="flex flex-wrap items-center justify-end gap-2">
-        {actions.map((action) => (
-          <button
-            key={`${action.label}-${action.primary ? 'primary' : 'secondary'}`}
-            ref={action.buttonRef}
-            type="button"
-            disabled={disabled}
-            onClick={action.onClick}
-            className={
-              action.primary
-                ? 'min-h-[36px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] text-xs font-semibold hover:opacity-95 disabled:opacity-55'
-                : 'min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)] disabled:opacity-55'
-            }
-          >
-            {action.label}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
 
 interface AnimalEditorModalProps {
   initialAnimal: Animal | null;
