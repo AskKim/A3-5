@@ -263,10 +263,6 @@ export function parseWorkspaceBackupSettings(
       rawSettings.imageOptimizationPreset === 'high_detail'
         ? rawSettings.imageOptimizationPreset
         : fallbackSettings.imageOptimizationPreset || 'balanced',
-    showHomeSummaryGrid:
-      typeof rawSettings.showHomeSummaryGrid === 'boolean'
-        ? rawSettings.showHomeSummaryGrid
-        : fallbackSettings.showHomeSummaryGrid ?? true,
     workspaceNameOnboarded:
       typeof rawSettings.workspaceNameOnboarded === 'boolean'
         ? rawSettings.workspaceNameOnboarded

@@ -1951,6 +1951,15 @@
       "level": "rule",
       "status": "active",
       "where": "src/domain/themePalette.ts"
+    },
+    {
+      "id": "2026-12-24-always-show-summary-strip",
+      "decidedOn": "2026-12-24",
+      "decision": "The 4-item summary strip on the All Species home screen and the Species page always shows with its links. The Hide strip control on Home and Species is removed. The Settings Display Options checkbox and its state wiring are removed, and the showHomeSummaryGrid field is removed from the settings type, defaults, sanitization, backup parsing, checksum and sqlite mappers and writers. An old backup that carries showHomeSummaryGrid is loaded with that unknown key ignored. No schema or backup container version is bumped and no V3 to V4 migration is added.",
+      "why": "Kim, 2026-12-24: the strip is links now and has utility, so the Hide strip control and the Settings toggle to restore it were removed. The showHomeSummaryGrid setting is removed from settings data; old backups carrying it ignore the key; no V3 to V4 migration is added because V4 is due within about a week and almost nobody has seen V3.",
+      "level": "rule",
+      "status": "active",
+      "where": "src/components/speciesDashboard/SpeciesPulseStrip.tsx"
     }
   ]
 }

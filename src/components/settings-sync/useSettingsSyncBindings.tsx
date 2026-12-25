@@ -408,9 +408,6 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
   );
   const [imageOptimizationPreset, setImageOptimizationPreset] =
     useState<ImageOptimizationPresetId>(settings.imageOptimizationPreset || 'balanced');
-  const [showHomeSummaryGrid, setShowHomeSummaryGrid] = useState<boolean>(
-    settings.showHomeSummaryGrid !== false
-  );
   const [includePhotoOnPedigree, setIncludePhotoOnPedigree] = useState<boolean>(
     Boolean(settings.includePhotoOnPedigree)
   );
@@ -478,7 +475,6 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     setPinnedLandingSpecies(settings.pinnedLandingSpecies);
     setDefaultGenerations(settings.defaultGenerations);
     setImageOptimizationPreset(settings.imageOptimizationPreset || 'balanced');
-    setShowHomeSummaryGrid(settings.showHomeSummaryGrid !== false);
     setIncludePhotoOnPedigree(Boolean(settings.includePhotoOnPedigree));
     setShowShowBreederTerms(settings.showShowBreederTerms !== false);
     setBreederLogoDataUrl(sanitizeSafeRasterImageDataUrl(settings.breederLogoDataUrl));
@@ -622,9 +618,6 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     setImageOptimizationPreset,
     (value) => ({ imageOptimizationPreset: value })
   );
-  const saveShowHomeSummaryGrid = makeSaver<boolean>(setShowHomeSummaryGrid, (value) => ({
-    showHomeSummaryGrid: value,
-  }));
   const saveIncludePhotoOnPedigree = makeSaver<boolean>(setIncludePhotoOnPedigree, (value) => ({
     includePhotoOnPedigree: value,
   }));
@@ -649,7 +642,6 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
         pinnedLandingSpecies,
         defaultGenerations,
         imageOptimizationPreset,
-        showHomeSummaryGrid,
         includePhotoOnPedigree,
         showShowBreederTerms,
         breederLogoDataUrl: breederLogoDataUrl || undefined,
@@ -946,8 +938,6 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     setDefaultGenerations: saveDefaultGenerations,
     imageOptimizationPreset,
     setImageOptimizationPreset: saveImageOptimizationPreset,
-    showHomeSummaryGrid,
-    setShowHomeSummaryGrid: saveShowHomeSummaryGrid,
     includePhotoOnPedigree,
     setIncludePhotoOnPedigree: saveIncludePhotoOnPedigree,
     showShowBreederTerms,

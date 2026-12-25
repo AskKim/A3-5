@@ -124,16 +124,16 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 714 TypeScript/TSX/CSS files, 254,256 lines.
-- **Tests:** 848 test files, 257,142 lines, run by Vitest.
+- **Source files:** 714 TypeScript/TSX/CSS files, 253,943 lines.
+- **Tests:** 848 test files, 257,118 lines, run by Vitest.
 - **Module split:** 714 non-test modules — 11 reusable framework modules (engine, features, reusable utils) and 703 content-specific modules.
 - **npm scripts:** 129 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 325 | 113,954 |
-| `src/domain/` | 188 | 80,137 |
-| `src/storage/` | 48 | 23,749 |
+| `src/components/` | 325 | 113,677 |
+| `src/domain/` | 188 | 80,107 |
+| `src/storage/` | 48 | 23,743 |
 | `src/hooks/` | 75 | 19,633 |
 | `src/app/` | 61 | 8,688 |
 | `src/utils/` | 11 | 2,442 |
@@ -227,7 +227,7 @@ A route that is not deep-linkable is reachable by in-app navigation only: a `?ro
 
 | Route id | Page title | Deep link | Module | Route module | Lines |
 | --- | --- | --- | --- | --- | --- |
-| `home` | All Species | no | shell | `src/components/routes/home.tsx` | 107 |
+| `home` | All Species | no | shell | `src/components/routes/home.tsx` | 104 |
 | `dashboard` | Species Dashboard | yes | active | `src/components/routes/dashboard.tsx` | 50 |
 | `herd` | Herd Registry | yes | active | `src/components/routes/herd.tsx` | 58 |
 | `bench` | Bench | yes | active | `src/components/routes/bench.tsx` | 43 |
@@ -1581,10 +1581,11 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-`docs/decisions/decisions.json` holds 140 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
+`docs/decisions/decisions.json` holds 141 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
 
 | Date | Decision |
 | --- | --- |
+| 2026-12-24 | The 4-item summary strip on the All Species home screen and the Species page always shows with its links. The Hide strip control on Home and Species is removed. The Settings Display Options checkbox and its state wiring are removed, and the showHomeSummaryGrid field is removed from the settings type, defaults, sanitization, backup parsing, checksum and sqlite mappers and writers. An old backup that carries showHomeSummaryGrid is loaded with that unknown key ignored. No schema or backup container version is bumped and no V3 to V4 migration is added. |
 | 2026-12-24 | WARM_THEME_PRESETS gains one Accessible High Contrast preset (id accessible-high-contrast) with light and dark colours designed for accessibility. The preset is detected in resolveThemeCssVariables by matching all ten stored customColors hex values (case-insensitive) and overrides its derived ink, muted, subtle, border, control-border, terracotta text, tints, placeholder, danger and button tones so every text pair clears 4.6:1 and every border clears 3.1:1. Every other palette keeps the alpha-1 formulas unchanged. scripts/verify-contrast.ts resolves the preset for both modes and measures it against the full 36-pair list while the default CSS token measurement stays untouched. |
 | 2026-12-24 | The app keeps the v0.1.0-alpha.1 warm theme look: the alpha-1 derived tones (soft warm borders, muted text and terracotta text in both themes), the Appearance color pickers shown open on Settings, and a readable color picker in dark mode. Where an accessibility or contrast check fails on these alpha-1 tones, the palette wins and that check is commented out with a note naming this row. |
 | 2026-12-23 | While main CI is red, the Merge Train tests queue branches in FIFO order, at most 3 per pass, putting branches it already tested without clearing the red after untested ones so a branch beyond the cap gets its turn on the next pass. A branch that makes `verify:test-baseline` pass on the merged tree lands after its own gates pass; an unrelated branch stays queued with a plain held status. The main CI reader reads the completed CI run for the current main tip, never a stale or cancelled run from an older tip. |
@@ -1596,7 +1597,6 @@ usually a scar.
 | 2026-12-22 | `prompts/master_system_prompt.md` tells a session to read `/AGENTS.md` and to open only the one platform file that `AGENTS.md` §1 names for its platform. It never tells every session to read `/GEMINI.md` at the start. |
 | 2026-12-22 | 1. `AGENTS.md` names no Freebuff file unless a read test proves `FREEBUFF.md` must be named. It names no other platform file either. 2. No call sends a chat back to a file it already holds. `GEMINI.md` may be named where its platform needs it. 3. A work chat's reading list names no page twice, unless the platform requires it or it is shown to be avoidable only by breaking a harder rule. 4. No term or file of the owner's overseer assistant Buffy appears in the reading path a work chat follows (a platform's own delta file may still carry its platform's terms). 5. `AGENTS.md` keeps the 1,000 B reserve clear under its 24,000 B cap (set in `scripts/verify-agent-config.ts` at lines 366 and 374), so a new rule replaces an old one or moves behind a pointer. |
 | 2026-12-22 | The file read pathway a work chat follows carries no Buffy-specific terms and no Buffy-only file calls. Buffy is the owner's overseer assistant, not a work chat; the overseer has extra files and words a work chat does not need. A platform's own delta file, such as `FREEBUFF.md`, still carries its platform's terms. |
-| 2026-12-22 | A work chat's file read list names each file once. A repeat stands only where a platform explicitly requires it, or where it is explicitly proven unavoidable. |
 
 A full list is `docs/decisions/decisions.json`, checked by `npm run verify:decisions`; the prose record behind the four original architecture decisions stays in `docs/decisions/0001…0004-*.md`.
 

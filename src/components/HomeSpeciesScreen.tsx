@@ -77,7 +77,6 @@ interface HomeSpeciesScreenProps {
   onMoveSpeciesCard: (speciesId: string, direction: 'up' | 'down' | 'top') => void;
   onReorderSpeciesCards: (orderedIds: string[]) => void;
   onSaveWorkspaceName: (name: string) => void | Promise<unknown>;
-  onHideSummaryGrid: () => void;
   onIgnoreTaskAlerts: (taskIds: string[]) => void;
   onClearTaskAlertGroup: (speciesName: string, groupSignature: string | string[]) => void;
   onDismissMemoAlert?: (speciesName: string, signature: string) => void;
@@ -112,7 +111,6 @@ export function HomeSpeciesScreen({
   onMoveSpeciesCard,
   onReorderSpeciesCards,
   onSaveWorkspaceName,
-  onHideSummaryGrid,
   onIgnoreTaskAlerts,
   onClearTaskAlertGroup,
   onDismissMemoAlert,
@@ -204,7 +202,6 @@ export function HomeSpeciesScreen({
     }
     return counts;
   }, [snapshot]);
-  const showSummaryGrid = snapshot.settings.showHomeSummaryGrid !== false;
 
   const ignoredTaskIdSet = useMemo(
     () => new Set(snapshot.settings.ignoredTaskIds || []),
@@ -547,12 +544,11 @@ export function HomeSpeciesScreen({
           )}
         </div>
 
-        {/* Ultra-Compact Optional 4-Metric Summary Bar. Each item is a control that opens the
+        {/* Ultra-Compact 4-Metric Summary Bar. Each item is a control that opens the
             screen or section where those records are seen. Flex-wrap, not a grid: the narrow-screen
             reflow rule turns every grid-cols track into one column, which stacked the four items as
             four rows on a 360 px phone. */}
-        {showSummaryGrid && (
-          <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
+        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
             <div className="flex-1 min-w-0 space-y-1.5">
               <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-xl px-0.5 py-1 flex flex-wrap items-stretch gap-0.5 sm:gap-1">
                 {summaryItems.map((item) => (
@@ -604,15 +600,7 @@ export function HomeSpeciesScreen({
                 </div>
               )}
             </div>
-            <button
-              type="button"
-              onClick={onHideSummaryGrid}
-              className="self-end sm:self-center inline-flex items-center justify-center min-h-[32px] min-w-fit px-2.5 py-1 rounded-lg text-[11px] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] underline whitespace-nowrap shrink-0"
-            >
-              Hide strip
-            </button>
-          </div>
-        )}
+        </div>
       </section>
 
       {/* Multi-Species Week-Ahead Workspace Agenda (All Added Species) */}

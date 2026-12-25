@@ -24,8 +24,6 @@ type AppearanceSectionProps = Pick<
   SettingsSyncBindings,
   | 'activeColorValue'
   | 'baseId'
-  | 'showHomeSummaryGrid'
-  | 'setShowHomeSummaryGrid'
   | 'showShowBreederTerms'
   | 'setShowShowBreederTerms'
   | 'colorPickersForMode'
@@ -39,7 +37,7 @@ type AppearanceSectionProps = Pick<
 >;
 
 export function AppearanceSection(props: AppearanceSectionProps) {
-  const { activeColorValue, baseId, colorPickersForMode, handleApplyPreset, handleColorPick, handleResetColors, isDark, onUpdateSettings, setShowHomeSummaryGrid, setShowShowBreederTerms, showHomeSummaryGrid, showShowBreederTerms, subunitOpen, toggleSubunit } = props;
+  const { activeColorValue, baseId, colorPickersForMode, handleApplyPreset, handleColorPick, handleResetColors, isDark, onUpdateSettings, setShowShowBreederTerms, showShowBreederTerms, subunitOpen, toggleSubunit } = props;
   const [blockedThemeKey, setBlockedThemeKey] = useState<string | null>(null);
   const lastThemeActionRef = useRef<{ key: string; at: number } | null>(null);
   const runThemeAction = (key: string, fn: () => void) => {
@@ -195,16 +193,6 @@ export function AppearanceSection(props: AppearanceSectionProps) {
                     <div className="text-xs font-semibold text-[var(--workspace-ink)]">
                       Display Options
                     </div>
-                    <label className="flex items-center gap-2.5 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={showHomeSummaryGrid}
-                        onChange={(e) => setShowHomeSummaryGrid(e.target.checked)}
-                      />
-                      <span className="text-[var(--workspace-ink)]">
-                        Show condensed 4-square summary strip on Home and Species pages
-                      </span>
-                    </label>
                     <label className="flex items-center gap-2.5 cursor-pointer">
                       <input
                         type="checkbox"
