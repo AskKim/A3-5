@@ -440,6 +440,7 @@ Finding pages older than 24 hours are deleted whole, file and images together; k
 | --- | --- |
 | [`FRONT_END_CRAWL.md`](./reports/FRONT_END_CRAWL.md) | The 2026-12-13 crawl of the built site with Chromium: every page's headings, canonical, title, JSON-LD and no-JS copy, the sitemap, robots and 404 the build really emitted, the offline cold open, and the four breaks it found — three dead allowlisted deep links, a two-heading no-JS document, and a bare redirect stub. |
 | [`WALK_FINDINGS.md`](./reports/WALK_FINDINGS.md) | the merged walk record: six walk pages (first run, first ten minutes, first-time keeper, the keeper walk, heavy use, edge cases) in one page, every finding with its screen, its steps, its severity and its date, the open ones first, and the fixed ones with the check that proved each. |
+| [`ZOOM-200-2026-12-25.md`](./walks/ZOOM-200-2026-12-25.md) | Look-only zoom and layout walk on the keeper build (merged tree `0b63e5d8`) at 390 × 844 (100%) and 195 × 422 CSS (200% text): Home, Species Hub, Animal Editor Modal, Breeding and Pedigree checked; 8 numbered findings (3 mid-word wrap groups at 200% in the Animal Editor Modal, 5 ellipsized Pedigree card names); Reports and Shows hidden in the keeper build; 0 buttons under 24 px, no unintended sideways scroll, 390/390 and 195/195 document widths, no images. |
 
 ### Per-platform deltas (`platforms/`)
 
