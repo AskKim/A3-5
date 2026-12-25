@@ -140,7 +140,7 @@ export function buildTasksScreenPrintHtml(input: TasksScreenPrintInput): TasksSc
   const rowsHtml =
     rows.length > 0
       ? rows.map(renderTasksScreenPrintRow).join('')
-      : `<tr><td colspan="6" class="empty-note">No tasks to print.</td></tr>`;
+      : `<tr><td colspan="6" class="empty-note">No tasks to print. This list is empty, so add a task in Tasks, then print it again.</td></tr>`;
 
   const html = renderHtmlDocument({
     title: escapeSafeHtml(`${speciesName} Tasks - ${workspaceName}`),

@@ -117,6 +117,11 @@ export function HomeWeekAheadAgenda({ v }: { v: HomeWeekAheadAgendaProps }): Rea
                     ? 'Clear'
                     : `${agenda.overdueCount > 0 ? `${agenda.overdueCount} overdue · ` : ''}${agenda.todayCount} today · ${agenda.upcomingCount} upcoming`}
                 </span>
+                {!agendaOpen && agenda.items.length === 0 && (
+                  <span className="basis-full text-[11px] leading-snug text-[var(--workspace-muted)]">
+                    Nothing in the next 7 days. Expand for Next 14 Days.
+                  </span>
+                )}
               </span>
               {agendaOpen ? (
                 <ChevronUp className={ICON_MUTED} aria-hidden="true" />
