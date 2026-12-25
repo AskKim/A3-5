@@ -10,6 +10,7 @@
  * it is given.
  */
 
+import { CLASSES } from './developmentClasses';
 import type { Dispatch, SetStateAction } from 'react';
 import { DEVELOPER_CONSOLE_TABS, DeveloperConsoleTabId } from '../../domain/developmentGuardrails';
 
@@ -26,7 +27,7 @@ export function ConsoleWorkspaceTabs({ baseId, activeTab, setActiveTab, setLastS
   return (
       <nav
         aria-label="Developer tool sections"
-        className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-2"
+        className={`${CLASSES.n} ${CLASSES.v} p-2`}
       >
         <div
           role="tablist"
@@ -62,7 +63,7 @@ export function ConsoleWorkspaceTabs({ baseId, activeTab, setActiveTab, setLastS
                     : 'bg-transparent text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)]'
                 }`}
               >
-                <div className="flex items-center justify-between gap-1 text-xs font-semibold">
+                <div className={`flex ${CLASSES.r} gap-1 text-xs font-semibold`}>
                   <span className="truncate">{tab.label}</span>
                   {showOutboxDot && (
                     <span className="font-mono text-[10px] shrink-0">

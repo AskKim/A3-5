@@ -10,6 +10,7 @@
  * props it is given.
  */
 
+import { CLASSES } from './developmentClasses';
 import type { Dispatch, SetStateAction } from 'react';
 import type { OpfsPruneSyncWarning, PriorUseSentinel } from '../../app/ports/opfsStorage';
 import type { OpfsNamespacesInspectionReport } from '../../app/ports/opfsStorage';
@@ -23,21 +24,21 @@ import { formatByteSizePure } from '../../domain/imageOptimizationSpec';
 import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { ChevronDown, ChevronUp, Database, FolderSearch, HardDrive, RefreshCw, ShieldCheck, Zap } from 'lucide-react';
 
-const CLS_0 = "min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold disabled:opacity-50";
-const CLS_1 = "min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5";
-const CLS_2 = "p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]";
-const CLS_3 = "inline-flex items-center gap-1.5 shrink-0 text-[var(--workspace-muted)] group-hover:text-[var(--workspace-ink)] pt-0.5";
-const CLS_4 = "bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 sm:p-5 space-y-4";
-const CLS_5 = "text-[11px] text-[var(--workspace-muted)]";
-const CLS_6 = "p-2.5 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] text-xs";
-const CLS_7 = "font-display text-lg font-semibold text-[var(--workspace-ink)]";
-const CLS_8 = "w-full text-left flex items-start justify-between gap-3 group";
-const CLS_9 = "font-mono text-[11px] text-[var(--workspace-muted)]";
-const CLS_10 = "w-4 h-4 text-[var(--workspace-sage)] shrink-0";
-const CLS_11 = "text-xs text-[var(--workspace-muted)] mt-0.5";
+const CLS_0 = `${CLASSES.f} border ${CLASSES.b} disabled:opacity-50`;
+const CLS_1 = `${CLASSES.f} border ${CLASSES.b} inline-flex items-center gap-1.5`;
+const CLS_2 = `p-3 ${CLASSES.i} border-[var(--workspace-border)]`;
+const CLS_3 = `${CLASSES.u} group-hover:text-[var(--workspace-ink)] pt-0.5`;
+const CLS_4 = `${CLASSES.n} ${CLASSES.v} p-4 sm:p-5 space-y-4`;
+const CLS_5 = CLASSES.c;
+const CLS_6 = CLASSES.s;
+const CLS_7 = `font-display text-lg ${CLASSES.e}`;
+const CLS_8 = CLASSES.D;
+const CLS_9 = `font-mono ${CLASSES.c}`;
+const CLS_10 = `w-4 h-4 ${CLASSES.m}`;
+const CLS_11 = `${CLASSES.A} mt-0.5`;
 const CLS_12 = "font-mono font-semibold tabular-nums mt-0.5";
-const CLS_13 = "font-semibold text-[var(--workspace-ink)]";
-const CLS_14 = "flex flex-wrap items-center gap-2";
+const CLS_13 = CLASSES.e;
+const CLS_14 = `flex ${CLASSES.E}`;
 const CLS_15 = "flex flex-wrap gap-2";
 const CLS_16 = "py-2 px-3 text-right";
 
@@ -124,10 +125,10 @@ export function StorageWorkspace({ snapshot, storageStatus, opfsSupported, opfsV
               <div className="grid grid-cols-2 gap-2.5 text-xs">
                 <div className={CLS_2}>
                   <div className={CLS_5}>Persistence Lock</div>
-                  <div className="font-semibold text-[var(--workspace-ink)] mt-0.5 flex items-center gap-1.5">
+                  <div className={`${CLASSES.e} mt-0.5 flex items-center gap-1.5`}>
                     {storageStatus?.persisted ? (
                       <>
-                        <ShieldCheck className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
+                        <ShieldCheck className={CLASSES.B} aria-hidden="true" />
                         <span>Granted</span>
                       </>
                     ) : (
@@ -150,7 +151,7 @@ export function StorageWorkspace({ snapshot, storageStatus, opfsSupported, opfsV
 
               {storageStatus?.supported && storageStatus.quotaBytes > 0 && (
                 <div className="space-y-1.5">
-                  <div className="flex justify-between text-[11px] font-mono tabular-nums text-[var(--workspace-muted)]">
+                  <div className={`flex justify-between text-[11px] font-mono ${CLASSES.J}`}>
                     <span>
                       Space the app uses: {formatByteSizePure(storageStatus.usageBytes)} of{' '}
                       {formatByteSizePure(storageStatus.quotaBytes)} the browser allows
@@ -197,7 +198,7 @@ export function StorageWorkspace({ snapshot, storageStatus, opfsSupported, opfsV
                 <button
                   type="button"
                   onClick={() => void handleRunQuotaProbe()}
-                  className="min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95"
+                  className={`min-h-[40px] ${CLASSES.j} font-semibold hover:opacity-95`}
                 >
                   Run Quota Pre-Flight Probe
                 </button>
@@ -226,8 +227,8 @@ export function StorageWorkspace({ snapshot, storageStatus, opfsSupported, opfsV
 
               {/* Pre-Upgrade Vault Snapshot Checksum & Manual Backup */}
               {(onCreateVerifiedPreUpgradeBackup || onSaveManualOpfsVaultBackup) && (
-                <div className="pt-3 border-t border-[var(--workspace-border)] space-y-2.5">
-                  <div className="text-xs font-semibold text-[var(--workspace-ink)]">
+                <div className={`pt-3 ${CLASSES.p} space-y-2.5`}>
+                  <div className={`text-xs ${CLASSES.e}`}>
                     Vault Snapshot &amp; Checksum Tools
                   </div>
                   <div className={CLS_15}>
@@ -361,10 +362,10 @@ export function StorageWorkspace({ snapshot, storageStatus, opfsSupported, opfsV
                           : 'bg-[var(--workspace-canvas)] border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)]'
                       }`}
                     >
-                      <div className="font-mono font-semibold text-[var(--workspace-ink)]">
+                      <div className={`font-mono ${CLASSES.e}`}>
                         /{ns.namespace}
                       </div>
-                      <div className="font-mono tabular-nums text-[11px] text-[var(--workspace-muted)] mt-0.5">
+                      <div className={`font-mono tabular-nums ${CLASSES.c} mt-0.5`}>
                         {ns.fileCount} file{ns.fileCount === 1 ? '' : 's'} ·{' '}
                         {formatByteSizePure(ns.totalBytes)}
                       </div>
@@ -374,14 +375,14 @@ export function StorageWorkspace({ snapshot, storageStatus, opfsSupported, opfsV
               </div>
 
               {expandedOpfsNs && opfsReport && (
-                <div className="border border-[var(--workspace-border)] rounded-xl bg-[var(--workspace-canvas)] overflow-hidden">
+                <div className={`border ${CLASSES.o} bg-[var(--workspace-canvas)] overflow-hidden`}>
                   {(() => {
                     const target = opfsReport.namespaces.find(
                       (n) => n.namespace === expandedOpfsNs
                     );
                     if (!target || target.entries.length === 0) {
                       return (
-                        <div className="p-3 text-xs text-[var(--workspace-muted)]">
+                        <div className={`p-3 ${CLASSES.A}`}>
                           OPFS <span className="font-mono">/{expandedOpfsNs}</span> is currently empty.
                         </div>
                       );
@@ -391,12 +392,12 @@ export function StorageWorkspace({ snapshot, storageStatus, opfsSupported, opfsV
                         role="region"
                         tabIndex={0}
                         aria-label="Files in the selected OPFS namespace"
-                        className="divide-y divide-[var(--workspace-border)] max-h-44 overflow-y-auto scrollbar-themed"
+                        className={`${CLASSES.H} max-h-44 overflow-y-auto scrollbar-themed`}
                       >
                         {target.entries.map((entry) => (
                           <div
                             key={entry.name}
-                            className="px-3 py-2 flex items-center justify-between gap-2 text-[11px] font-mono"
+                            className={`px-3 py-2 flex ${CLASSES.r} gap-2 text-[11px] font-mono`}
                           >
                             <span className="truncate text-[var(--workspace-ink)]">{entry.name}</span>
                             <span className="text-[var(--workspace-muted)] shrink-0 tabular-nums">
@@ -411,8 +412,8 @@ export function StorageWorkspace({ snapshot, storageStatus, opfsSupported, opfsV
               )}
 
               {/* Prior-Use Eviction Sentinel & Prune Sync Warning */}
-              <div className="space-y-2 text-xs pt-2 border-t border-[var(--workspace-border)]">
-                <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className={`space-y-2 text-xs pt-2 ${CLASSES.p}`}>
+                <div className={`flex flex-wrap ${CLASSES.r} gap-2`}>
                   <span className={CLS_13}>
                     Prior-Use Eviction Sentinel:
                   </span>
@@ -458,7 +459,7 @@ export function StorageWorkspace({ snapshot, storageStatus, opfsSupported, opfsV
                   type="button"
                   disabled={!opfsSupported || opfsActionLock.isSubmitting}
                   onClick={() => void handleRunExportCanary()}
-                  className="min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold disabled:opacity-50 inline-flex items-center gap-1.5"
+                  className={`min-h-[40px] ${CLASSES.j} font-semibold disabled:opacity-50 inline-flex items-center gap-1.5`}
                 >
                   <Zap className="w-3.5 h-3.5" aria-hidden="true" />
                   Run Export Canary Probe
@@ -517,7 +518,7 @@ export function StorageWorkspace({ snapshot, storageStatus, opfsSupported, opfsV
                   >
                     Database Collection Footprint &amp; Rolling Mirrors
                   </h2>
-                  <span className="font-mono text-[11px] tabular-nums text-[var(--workspace-muted)]">
+                  <span className={`font-mono text-[11px] ${CLASSES.J}`}>
                     Records you entered: ~{formatByteSizePure(collectionFootprint.totalEstimatedBytes)} ·{' '}
                     {rollingBackups.length} rolling mirror(s) (
                     {formatByteSizePure(rollingTotalBytes)})
@@ -568,18 +569,18 @@ export function StorageWorkspace({ snapshot, storageStatus, opfsSupported, opfsV
               role="region"
               tabIndex={0}
               aria-label="Local storage collection usage table"
-              className="overflow-x-auto border border-[var(--workspace-border)] rounded-xl"
+              className={`overflow-x-auto border ${CLASSES.o}`}
             >
               <table aria-label="Local storage collection usage" className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="bg-[var(--workspace-canvas)] border-b border-[var(--workspace-border)] text-[11px] font-mono uppercase tracking-wide text-[var(--workspace-muted)]">
+                  <tr className={CLASSES.I}>
                     <th scope="col" className="py-2 px-3">Collection Store</th>
                     <th scope="col" className={CLS_16}>Records</th>
                     <th scope="col" className={CLS_16}>Est. Size</th>
                     <th scope="col" className="py-2 px-3 w-40">Share</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[var(--workspace-border)]">
+                <tbody className={CLASSES.H}>
                   {collectionFootprint.collections
                     .filter((row) => row.recordCount > 0 || row.key === 'animals' || row.key === 'animalPhotos')
                     .map((row) => (
@@ -593,7 +594,7 @@ export function StorageWorkspace({ snapshot, storageStatus, opfsSupported, opfsV
                         <td className="py-2 px-3 text-right font-mono tabular-nums">
                           {row.recordCount.toLocaleString('en-US')}
                         </td>
-                        <td className="py-2 px-3 text-right font-mono tabular-nums text-[var(--workspace-muted)]">
+                        <td className={`py-2 px-3 text-right font-mono ${CLASSES.J}`}>
                           {formatByteSizePure(row.estimatedBytes)}
                         </td>
                         <td className="py-2 px-3">

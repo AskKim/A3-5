@@ -10,6 +10,7 @@
  * live status from the hooks and props it is given.
  */
 
+import { CLASSES } from './developmentClasses';
 import type { DeviceCapabilityController } from '../../app/ports/deviceCapabilityDetector';
 import type { DevelopmentScreenProps } from './developmentTypes';
 import { usePwaUpdateStatus } from '../../app/ports/pwaUpdateManager';
@@ -36,21 +37,21 @@ export function HostTelemetryStrip({ assessment, snapshot, storageStatus, opfsSu
   return (
       <section
         aria-label="Host telemetry summary"
-        className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 sm:p-5 space-y-4"
+        className={`${CLASSES.n} ${CLASSES.v} p-4 sm:p-5 space-y-4`}
       >
         <button
           type="button"
           aria-expanded={subunitOpen.telemetry}
           aria-controls={`${baseId}-telemetry-panel`}
           onClick={() => toggleSubunit('telemetry')}
-          className="w-full min-h-[24px] text-left flex items-center justify-between gap-3 group"
+          className={`w-full min-h-[24px] text-left flex ${CLASSES.r} gap-3 group`}
         >
-          <div className="min-w-0 flex-1 flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span className="inline-flex items-center gap-1.5 font-display text-sm font-bold text-[var(--workspace-ink)]">
-              <Activity className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+          <div className={`min-w-0 flex-1 ${CLASSES.k} gap-x-3 gap-y-1`}>
+            <span className={`inline-flex items-center gap-1.5 font-display text-sm ${CLASSES.z}`}>
+              <Activity className={`w-4 h-4 ${CLASSES.m}`} aria-hidden="true" />
               Host Telemetry Summary
             </span>
-            <span className="font-mono text-[11px] tabular-nums text-[var(--workspace-muted)]">
+            <span className={`font-mono text-[11px] ${CLASSES.J}`}>
               Tier {assessment.tier} ·{' '}
               {storageStatus?.supported && storageStatus.quotaBytes > 0
                 ? `${storageStatus.percentUsed}% quota`
@@ -67,12 +68,12 @@ export function HostTelemetryStrip({ assessment, snapshot, storageStatus, opfsSu
           </div>
           {subunitOpen.telemetry ? (
             <ChevronUp
-              className="w-4 h-4 text-[var(--workspace-muted)] group-hover:text-[var(--workspace-ink)] shrink-0"
+              className={`w-4 h-4 ${CLASSES.h} shrink-0`}
               aria-hidden="true"
             />
           ) : (
             <ChevronDown
-              className="w-4 h-4 text-[var(--workspace-muted)] group-hover:text-[var(--workspace-ink)] shrink-0"
+              className={`w-4 h-4 ${CLASSES.h} shrink-0`}
               aria-hidden="true"
             />
           )}
@@ -83,23 +84,23 @@ export function HostTelemetryStrip({ assessment, snapshot, storageStatus, opfsSu
             id={`${baseId}-telemetry-panel`}
             className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1"
           >
-            <div className="bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] rounded-xl p-3.5">
-              <div className="flex items-center justify-between gap-2 text-[11px] font-medium text-[var(--workspace-muted)]">
+            <div className={`bg-[var(--workspace-canvas)] border ${CLASSES.o} p-3.5`}>
+              <div className={`flex ${CLASSES.r} gap-2 ${CLASSES.l}`}>
                 <span>Detected Hardware Class</span>
-                <Cpu className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+                <Cpu className={`${CLASSES.B} shrink-0`} aria-hidden="true" />
               </div>
               <div className="font-display text-lg font-bold tabular-nums text-[var(--workspace-ink)] mt-1">
                 Tier {assessment.tier} · <span className="capitalize">{assessment.formFactor}</span>
               </div>
-              <div className="text-[11px] font-mono text-[var(--workspace-muted)] truncate mt-0.5">
+              <div className={CLASSES.y}>
                 {assessment.signalSummary} · {assessment.confidence}
               </div>
             </div>
 
-            <div className="bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] rounded-xl p-3.5">
-              <div className="flex items-center justify-between gap-2 text-[11px] font-medium text-[var(--workspace-muted)]">
+            <div className={`bg-[var(--workspace-canvas)] border ${CLASSES.o} p-3.5`}>
+              <div className={`flex ${CLASSES.r} gap-2 ${CLASSES.l}`}>
                 <span>Storage &amp; Quota Headroom</span>
-                <HardDrive className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+                <HardDrive className={`${CLASSES.B} shrink-0`} aria-hidden="true" />
               </div>
               <div className="font-mono text-lg font-bold tabular-nums text-[var(--workspace-ink)] mt-1">
                 {storageStatus?.supported && storageStatus.quotaBytes > 0
@@ -108,7 +109,7 @@ export function HostTelemetryStrip({ assessment, snapshot, storageStatus, opfsSu
                   ? 'OPFS Active'
                   : 'IDB Active'}
               </div>
-              <div className="text-[11px] font-mono text-[var(--workspace-muted)] truncate mt-0.5">
+              <div className={CLASSES.y}>
                 {storageStatus?.supported && storageStatus.quotaBytes > 0
                   ? `${formatByteSizePure(storageStatus.usageBytes)} / ${formatByteSizePure(storageStatus.quotaBytes)}`
                   : opfsSupported
@@ -119,15 +120,15 @@ export function HostTelemetryStrip({ assessment, snapshot, storageStatus, opfsSu
               </div>
             </div>
 
-            <div className="bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] rounded-xl p-3.5">
-              <div className="flex items-center justify-between gap-2 text-[11px] font-medium text-[var(--workspace-muted)]">
+            <div className={`bg-[var(--workspace-canvas)] border ${CLASSES.o} p-3.5`}>
+              <div className={`flex ${CLASSES.r} gap-2 ${CLASSES.l}`}>
                 <span>Database Footprint</span>
-                <Database className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+                <Database className={`${CLASSES.B} shrink-0`} aria-hidden="true" />
               </div>
               <div className="font-mono text-lg font-bold tabular-nums text-[var(--workspace-ink)] mt-1">
                 {collectionFootprint.totalRecords.toLocaleString('en-US')} records
               </div>
-              <div className="text-[11px] font-mono text-[var(--workspace-muted)] truncate mt-0.5">
+              <div className={CLASSES.y}>
                 ~{formatByteSizePure(collectionFootprint.totalEstimatedBytes)} ·{' '}
                 {assessment.definition.maxRecommendedRecords
                   ? `${workload.utilizationPercent ?? 0}% of Tier ${assessment.tier} cap`
@@ -135,23 +136,23 @@ export function HostTelemetryStrip({ assessment, snapshot, storageStatus, opfsSu
               </div>
             </div>
 
-            <div className="bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] rounded-xl p-3.5">
-              <div className="flex items-center justify-between gap-2 text-[11px] font-medium text-[var(--workspace-muted)]">
+            <div className={`bg-[var(--workspace-canvas)] border ${CLASSES.o} p-3.5`}>
+              <div className={`flex ${CLASSES.r} gap-2 ${CLASSES.l}`}>
                 <span>Network, Update &amp; Sync</span>
                 {connectivity.isEffectivelyOnline ? (
-                  <Wifi className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+                  <Wifi className={`${CLASSES.B} shrink-0`} aria-hidden="true" />
                 ) : (
                   <WifiOff className="w-3.5 h-3.5 text-[var(--workspace-terracotta)] shrink-0" aria-hidden="true" />
                 )}
               </div>
-              <div className="font-display text-lg font-bold text-[var(--workspace-ink)] mt-1">
+              <div className={`font-display text-lg ${CLASSES.z} mt-1`}>
                 {connectivity.manualOffline
                   ? 'Manual Offline'
                   : connectivity.isEffectivelyOnline
                   ? 'Online'
                   : 'Offline'}
               </div>
-              <div className="text-[11px] font-mono text-[var(--workspace-muted)] truncate mt-0.5">
+              <div className={CLASSES.y}>
                 SW: {pwaUpdate.state.policy}
                 {pendingOutboxCount !== null ? ` · Outbox: ${pendingOutboxCount}` : ''}
                 {unresolvedConflictCount !== null && unresolvedConflictCount > 0
