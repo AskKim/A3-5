@@ -145,7 +145,9 @@ export function SpeciesStandardsSection(props: SpeciesStandardsSectionProps) {
                           onChange={(e) => setPinnedLandingSpecies(e.target.value)}
                           className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-medium"
                         >
-                          <option value="">All-Species Home Page (Summary Cards)</option>
+                          <option value="" title="All-Species Home Page (Summary Cards)">
+                            All-Species Home Page
+                          </option>
                           {speciesProfiles.map((sp) => (
                             <option key={sp.id} value={sp.name}>
                               Open Directly Inside {sp.name} Hub
