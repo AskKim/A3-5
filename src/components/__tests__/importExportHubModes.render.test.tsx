@@ -639,6 +639,9 @@ describe('conflict review log', () => {
     fireEvent.click(screen.getByRole('button', { name: /Keep Applied/i }));
     await waitFor(() => expect(resolveSyncConflict).toHaveBeenCalledWith('conflict-1', 'winning'));
 
+    await waitFor(() =>
+      expect((screen.getByRole('button', { name: /Use Alternate/i }) as HTMLButtonElement).disabled).toBe(false)
+    );
     fireEvent.click(screen.getByRole('button', { name: /Use Alternate/i }));
     await waitFor(() => expect(resolveSyncConflict).toHaveBeenCalledWith('conflict-1', 'losing'));
 

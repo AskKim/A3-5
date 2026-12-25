@@ -78,7 +78,7 @@ export interface AnimalsCrudDeps {
   reloadFromAdapter: () => Promise<void>;
   reloadFromAdapterSilently: () => Promise<void>;
   notify: (message: string) => void;
-  reportPersistenceFailure: (action: string, error: unknown) => void;
+  reportPersistenceFailure: (action: string, error: unknown, options?: { partial?: boolean }) => void;
   rememberPhoto: (photoId: string, dataUrl: string) => void;
   forgetPhoto: (photoId: string) => void;
   saveSafetyRollingBackup: (snapshot: WorkspaceSnapshot) => Promise<unknown>;
@@ -189,7 +189,7 @@ export async function saveAnimalAction(
       // Sold/Deceased/Culled.
       status: cleanDraft.status || previous?.status || 'Active',
       archived: cleanDraft.archived ?? previous?.archived ?? false,
-      needsAttention: Boolean(cleanDraft.needsAttention),
+      needsAttention: cleanDraft.needsAttention ?? previous?.needsAttention ?? false,
       ignoredConflicts: resolvedIgnored,
       genotype: parsedGeno,
       genotypeRaw: normalizedRaw,
@@ -255,10 +255,12 @@ export async function saveAnimalAction(
       }
     }
 
+    let primaryWritten = false;
     try {
       const beforeSnapshot = latestSnapshot ?? deps.snapshotRef.current ?? deps.fallbackSnapshot;
       await (await loadPendingKeeperAction()).b('save', beforeSnapshot);
       await adapter.saveAnimal(animal);
+      primaryWritten = true;
       await deps.recordOutboxOps(
         diffEntityFieldsToOperations({
           entityType: 'animal',
@@ -350,7 +352,12 @@ export async function saveAnimalAction(
       );
       return animal.id;
     } catch (err) {
-      deps.reportPersistenceFailure(`save ${animal.name}`, err);
+      if (primaryWritten) {
+        await deps.reloadFromAdapter().catch(() => undefined);
+        deps.reportPersistenceFailure(`save ${animal.name}`, err, { partial: true });
+      } else {
+        deps.reportPersistenceFailure(`save ${animal.name}`, err);
+      }
       return null;
     } finally {
       await (await loadPendingKeeperAction()).c();
@@ -416,8 +423,10 @@ export async function archiveAnimalsAction(
       return;
     }
 
+    let primaryWritten = false;
     try {
       await deps.adapter.saveAnimalsBatch(updatedBatch);
+      primaryWritten = true;
       await deps.recordOutboxOps(ops);
       const autoOffloadIds =
         archived && currentSnapshot.settings.autoOffloadRetiredToOpfs && deps.isOpfsSupported()
@@ -450,7 +459,16 @@ export async function archiveAnimalsAction(
         ) + (archived ? choreNote : '')
       );
     } catch (err) {
-      deps.reportPersistenceFailure(archived ? 'archive animal(s)' : 'restore animal(s)', err);
+      if (primaryWritten) await deps.reloadFromAdapter().catch(() => undefined);
+      if (primaryWritten) {
+        deps.reportPersistenceFailure(
+          archived ? 'archive animal(s)' : 'restore animal(s)',
+          err,
+          { partial: true }
+        );
+      } else {
+        deps.reportPersistenceFailure(archived ? 'archive animal(s)' : 'restore animal(s)', err);
+      }
     }
   });
 }
@@ -576,6 +594,7 @@ export async function deleteAnimalsBatchAction(
       timestamp: ts,
     };
 
+    let primaryWritten = false;
     try {
       // DEF-DEL-INUSE (delete-animal-in-use): the breeding row keeps its sire/dam id. The id still
       // points at a real row, because the stub written below keeps the same id, so no breeding row
@@ -587,6 +606,7 @@ export async function deleteAnimalsBatchAction(
         .filter((a) => ids.has(a.id))
         .map((a) => buildAnimalStub(a, ts, deps.nextEntityRev(a.id, a._rev)));
       await deps.adapter.replaceAnimalsWithStubsBatch(stubs);
+      primaryWritten = true;
       for (const stub of stubs) {
         const previous = doomed.find((a) => a.id === stub.id);
         ops.push(...diffEntityFieldsToOperations({ ...opBase, entityType: 'animal', previous, next: stub }));
@@ -650,7 +670,12 @@ export async function deleteAnimalsBatchAction(
       );
       return true;
     } catch (err) {
-      deps.reportPersistenceFailure('delete selected animal(s)', err);
+      if (primaryWritten) await deps.reloadFromAdapter().catch(() => undefined);
+      if (primaryWritten) {
+        deps.reportPersistenceFailure('delete selected animal(s)', err, { partial: true });
+      } else {
+        deps.reportPersistenceFailure('delete selected animal(s)', err);
+      }
       deps.notify(
         'Delete failed; some records may remain. Check the herd list.'
       );

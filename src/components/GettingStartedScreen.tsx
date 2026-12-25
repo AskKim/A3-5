@@ -40,6 +40,7 @@ import {
   evaluateSampleSizeBudget,
   type GettingStartedSaveOutcome,
 } from '../domain/onboarding';
+import { clearFormDraft, readFormDraft, writeFormDraft } from '../domain/models/helpers';
 import type { DeviceCapabilityController } from '../app/ports/deviceCapabilityDetector';
 import { isAppRouteEnabled } from '../app/ModuleHider';
 import { UI_YIELD_MS } from '@utils/timingConstants';
@@ -106,20 +107,29 @@ export function GettingStartedScreen({
   onApplyLowMemorySettings,
   onOpenSettings,
 }: GettingStartedScreenProps) {
-  const [step, setStep] = useState<1 | 2 | 3>(1);
+  // Onboarding progress survives a call or refresh: restore the half-finished setup.
+  const [restoredDraft] = useState(() =>
+    readFormDraft<{ step: 1 | 2 | 3; workspaceName: string; selected: string[]; mode: 'sample' | 'empty' | 'import' }>(
+      'getting-started'
+    )
+  );
+  const [step, setStep] = useState<1 | 2 | 3>(restoredDraft?.step ?? 1);
   const [storageFullRefusal, setStorageFullRefusal] = useState(false);
   const [welcomeBackOpen, setWelcomeBackOpen] = useState(false);
   const welcomeBackTriggerRef = useRef<HTMLButtonElement | null>(null);
   const welcomeBackWasOpenRef = useRef(false);
-  const [workspaceName, setWorkspaceName] = useState('');
-  const [selected, setSelected] = useState<string[]>(() =>
-    defaultSpeciesNames(snapshot.speciesProfiles)
+  const [workspaceName, setWorkspaceName] = useState(restoredDraft?.workspaceName ?? '');
+  const [selected, setSelected] = useState<string[]>(
+    () =>
+      restoredDraft?.selected?.filter(Boolean).length
+        ? restoredDraft.selected.filter(Boolean)
+        : defaultSpeciesNames(snapshot.speciesProfiles)
   );
   // Kim's ruling of 2026-12-14 (`docs/decisions/decisions.json`): encourage the starter herd, because a
   // keeper must test with the sample before their own animals go in. So the sample is the card that
   // opens selected and the card marked Recommended. A device that cannot hold the sample falls back
   // to the empty workspace below, and that fallback is the only thing that may move this default.
-  const [mode, setMode] = useState<'sample' | 'empty' | 'import'>('sample');
+  const [mode, setMode] = useState<'sample' | 'empty' | 'import'>(restoredDraft?.mode ?? 'sample');
   const [estimates, setEstimates] = useState<Record<string, SampleEstimate> | null>(null);
   const [estimatesComplete, setEstimatesComplete] = useState(false);
   // The keeper can untick a species while the counts are still being built, so the run reads this
@@ -305,6 +315,14 @@ export function GettingStartedScreen({
     }
   };
 
+  useEffect(() => {
+    if (step === 1 && !workspaceName && mode === 'sample') {
+      clearFormDraft('getting-started');
+      return;
+    }
+    writeFormDraft('getting-started', { step, workspaceName, selected, mode });
+  }, [step, workspaceName, selected, mode]);
+
   const finishOnboarding = async (chosenMode: 'sample' | 'empty' | 'import') => {
     if (busy) return;
     setBusy(true);
@@ -320,6 +338,7 @@ export function GettingStartedScreen({
         return;
       }
       if (outcome === 'failed') return;
+      clearFormDraft('getting-started');
       if (chosenMode === 'import') onOpenImport();
     } finally {
       setBusy(false);

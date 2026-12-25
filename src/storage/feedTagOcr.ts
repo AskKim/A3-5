@@ -29,7 +29,7 @@ import {
   decodeBlobToCanvasSource,
   releaseCanvas,
 } from '@utils/canvasUtils';
-import { optimizeImageBlob } from './webImageOptimizer';
+import { optimizeImageBlob, validateImageUploadBeforeDecode } from './webImageOptimizer';
 import { OCR_ENGINE_PATHS, OCR_WORKER_TIMEOUT_MS } from './ocrEngineAssets';
 import { getEffectiveOnlineStatus, MANUAL_OFFLINE_OCR_MESSAGE } from './storageProtection';
 
@@ -85,12 +85,14 @@ async function runTesseractWorkerWithTimeout(
 ): Promise<{ text: string; confidence: number }> {
   let worker: { terminate: () => Promise<unknown> } | null = null;
   let timer: ReturnType<typeof setTimeout> | null = null;
+  let cancelled = false;
 
   const workPromise = (async () => {
     onProgress?.('Loading local OCR recognizer...', 20);
     // NETWORK-GAIN-LOSS-1: load the OCR chunk inside the timed race, so a flaky signal cannot
     // hang the scan before the shared OCR timeout even starts.
     const { createWorker } = await import('tesseract.js');
+    if (cancelled) throw new Error('Feed tag OCR timed out. Enter or adjust the stamped lot code manually.');
     const createdWorker = await createWorker('eng', 1, {
       // Same-origin worker/core/data: tesseract's jsDelivr defaults are never used.
       ...OCR_ENGINE_PATHS,
@@ -101,6 +103,11 @@ async function runTesseractWorkerWithTimeout(
       },
     });
     worker = createdWorker;
+    if (cancelled) {
+      // Timed out while the worker was still starting: kill it, never recognize.
+      await createdWorker.terminate().catch(() => undefined);
+      throw new Error('Feed tag OCR timed out. Enter or adjust the stamped lot code manually.');
+    }
     const res = await createdWorker.recognize(canvas);
     return {
       text: typeof res.data?.text === 'string' ? res.data.text : '',
@@ -117,8 +124,12 @@ async function runTesseractWorkerWithTimeout(
     }, OCR_WORKER_TIMEOUT_MS);
   });
 
+  void workPromise.catch(() => undefined);
   try {
     return await Promise.race([workPromise, timeoutPromise]);
+  } catch (err) {
+    cancelled = true;
+    throw err;
   } finally {
     if (timer) clearTimeout(timer);
     if (worker) {
@@ -139,6 +150,8 @@ export async function captureFeedTagWithPreCompressionOcr(
   file: File,
   onProgress?: (stageLabel: string, progressPct?: number) => void
 ): Promise<FeedTagCaptureResult> {
+  // Size/SVG/dimension-bomb guards run before any decoder touches the upload.
+  await validateImageUploadBeforeDecode(file, file.name || 'feed-tag.jpg');
   onProgress?.('Decoding full-resolution tag image...', 10);
 
   let rawText = '';

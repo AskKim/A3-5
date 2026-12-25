@@ -146,12 +146,10 @@ async function runDestructiveRestoreInner<P extends RestorePayload>(
       await nextPaint();
     }
     await deps.replaceSnapshot(replacedSnapshot);
+    let rolledBack = false;
     try {
       // The restored rows may carry the same ids and revisions as the dataset they replace.
       invalidateSpeciesSelectorCache();
-      await deps.clearLocalSyncAndBackupReminderState();
-      deps.clearWipedRecoveryContext();
-      plan.afterReplace?.(payload);
 
       if ((plan.verifyRowCounts || expectedChecksum) && deps.readCommittedSnapshot) {
         const committed = await deps.readCommittedSnapshot();
@@ -164,7 +162,7 @@ async function runDestructiveRestoreInner<P extends RestorePayload>(
         // as differences rejected every OPFS vault restore.
         const checksumOk = !expectedChecksum || snapshotStatedValuesSurvived(replacedSnapshot, committed);
         if (!countsOk || !checksumOk) {
-          if (currentSnapshot) await putBack(currentSnapshot);
+          if (currentSnapshot) { rolledBack = true; await putBack(currentSnapshot); }
           const detail = checksumOk
             ? `${actual ? `${actual.animals} / ${actual.photos}` : 'nothing'} rows`
             : 'the committed records do not match the file checksum';
@@ -181,10 +179,20 @@ async function runDestructiveRestoreInner<P extends RestorePayload>(
         }
       }
 
+      // Sync/recovery state clears only after verification passes: a failed
+      // restore that rolls back must keep the state that described the old herd.
+      await deps.clearLocalSyncAndBackupReminderState();
+      deps.clearWipedRecoveryContext();
+      plan.afterReplace?.(payload);
       await deps.reloadFromAdapter();
     } catch (err) {
-      if (currentSnapshot && !/put back/i.test(`${err}`)) {
-        await putBack(currentSnapshot);
+      if (currentSnapshot && !rolledBack) {
+        try {
+          await putBack(currentSnapshot);
+        } catch {
+          // Rollback failure must not mask the original restore failure.
+          throw err;
+        }
         throw new Error(`${err};put back`);
       }
       throw err;
