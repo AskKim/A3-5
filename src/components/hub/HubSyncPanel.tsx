@@ -9,6 +9,7 @@
  * owns every handler, lock and piece of state; this module renders the same element tree in the
  * same order and keeps the same guards and formatting.
  */
+import { CLASSES } from './hubClasses';
 import type { useAsyncKeyedLock, useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { Eye, EyeOff, FolderSync, KeyRound, Loader2, Share2, Upload } from 'lucide-react';
 
@@ -176,7 +177,7 @@ export function HubSyncPanel({
     {syncError && (
       <div
         role="alert"
-        className="p-3.5 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs sm:text-sm text-[var(--workspace-ink)] font-medium leading-relaxed"
+        className={`p-3.5 rounded-xl ${CLASSES.c} text-xs sm:text-sm text-[var(--workspace-ink)] font-medium leading-relaxed`}
       >
         {syncError}
       </div>
@@ -186,7 +187,7 @@ export function HubSyncPanel({
       <div
         role="status"
         aria-live="polite"
-        className="p-3.5 rounded-xl bg-[var(--workspace-surface)]/90 border border-[var(--workspace-border)] text-xs sm:text-sm text-[var(--workspace-muted)] leading-relaxed"
+        className={`p-3.5 rounded-xl bg-[var(--workspace-surface)]/90 ${CLASSES.a} text-xs sm:text-sm ${CLASSES.N}`}
       >
         {syncNeutral}
       </div>
@@ -196,7 +197,7 @@ export function HubSyncPanel({
       <div
         role="status"
         aria-live="polite"
-        className="p-3.5 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] text-xs sm:text-sm text-[var(--workspace-ink)] leading-relaxed"
+        className={`p-3.5 rounded-xl ${CLASSES.k} text-xs sm:text-sm text-[var(--workspace-ink)] leading-relaxed`}
       >
         {syncFeedback}
       </div>
@@ -205,23 +206,23 @@ export function HubSyncPanel({
     <SaveFailureNotice scope="sync" />
 
     {peerSyncEnabled && cryptoSupported && (
-      <div className="p-3.5 sm:p-4 rounded-xl bg-[var(--workspace-surface)]/90 border border-[var(--workspace-border)] space-y-2.5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className={`p-3.5 sm:p-4 rounded-xl bg-[var(--workspace-surface)]/90 ${CLASSES.a} space-y-2.5`}>
+        <div className={CLASSES.s}>
           <label
             htmlFor={`${baseId}-sync-encrypt-toggle`}
-            className="flex items-center gap-2.5 text-xs sm:text-sm font-medium text-[var(--workspace-ink)] cursor-pointer min-h-[28px]"
+            className={`flex items-center gap-2.5 text-xs sm:text-sm ${CLASSES.R} cursor-pointer min-h-[28px]`}
           >
             <input
               id={`${baseId}-sync-encrypt-toggle`}
               type="checkbox"
               checked={encryptOutgoingSync}
               onChange={(e) => setEncryptOutgoingSync(e.target.checked)}
-              className="w-4 h-4 rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)] shrink-0"
+              className={`w-4 h-4 ${CLASSES.t} shrink-0`}
             />
-            <KeyRound className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+            <KeyRound className={`w-4 h-4 ${CLASSES.n}`} aria-hidden="true" />
             <span>Protect shared sync files with a passphrase</span>
           </label>
-          <span className="text-[11px] font-mono text-[var(--workspace-muted)]">
+          <span className={`text-[11px] ${CLASSES.I}`}>
             AES-256-GCM · Memory-only key
           </span>
         </div>
@@ -238,7 +239,7 @@ export function HubSyncPanel({
                 onChange={(e) => setSyncPassphrase(e.target.value)}
                 placeholder="Shared workspace passphrase (min 8 chars — never saved)"
                 autoComplete="off"
-                className="flex-1 min-w-0 min-h-[44px] sm:min-h-[40px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs sm:text-sm"
+                className={`flex-1 min-w-0 min-h-[44px] sm:min-h-[40px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] ${CLASSES.a} text-xs sm:text-sm`}
               />
               <button
                 type="button"
@@ -246,7 +247,7 @@ export function HubSyncPanel({
                 aria-label={
                   showSyncPassphrase ? 'Hide sync passphrase' : 'Show sync passphrase'
                 }
-                className="min-h-[44px] min-w-[44px] sm:min-h-[40px] sm:min-w-[40px] px-2.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-center shrink-0"
+                className={`min-h-[44px] min-w-[44px] sm:min-h-[40px] sm:min-w-[40px] px-2.5 rounded-lg border ${CLASSES.g} ${CLASSES.y} justify-center shrink-0`}
               >
                 {showSyncPassphrase ? (
                   <EyeOff className="w-4 h-4" aria-hidden="true" />
@@ -282,7 +283,7 @@ export function HubSyncPanel({
         disabled={deltaUploadLock.isSubmitting}
         aria-busy={deltaUploadLock.isSubmitting}
         onClick={() => deltaImportRef.current?.click()}
-        className="min-h-[46px] px-4 py-2.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 hover:opacity-95 disabled:opacity-65 transition-opacity"
+        className={`min-h-[46px] px-4 py-2.5 rounded-xl ${CLASSES.r} text-xs sm:text-sm font-semibold ${CLASSES.p} gap-2 hover:opacity-95 disabled:opacity-65 transition-opacity`}
       >
         {deltaUploadLock.isSubmitting ? (
           <Loader2 className="w-4 h-4 animate-spin shrink-0" aria-hidden="true" />
@@ -338,12 +339,12 @@ export function HubSyncPanel({
             );
           })
         }
-        className="min-h-[46px] px-4 py-2.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs sm:text-sm font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-center gap-2 disabled:opacity-65 transition-colors"
+        className={`min-h-[46px] px-4 py-2.5 rounded-xl border ${CLASSES.d} text-xs sm:text-sm font-medium ${CLASSES.y} justify-center gap-2 disabled:opacity-65 transition-colors`}
       >
         {deltaShareLock.isSubmitting ? (
           <Loader2 className="w-4 h-4 animate-spin shrink-0" aria-hidden="true" />
         ) : (
-          <Share2 className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+          <Share2 className={`w-4 h-4 ${CLASSES.n}`} aria-hidden="true" />
         )}
         <span>
           {deltaShareLock.isSubmitting
@@ -358,7 +359,7 @@ export function HubSyncPanel({
         aria-busy={folderSyncBusy || folderSyncLock.isSubmitting}
         aria-describedby={!dirPickerSupported ? `${baseId}-dirpicker-reason` : undefined}
         onClick={() => void handleDirectorySync()}
-        className={`min-h-[46px] px-4 py-2.5 rounded-xl border border-[var(--workspace-border)] text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors ${
+        className={`min-h-[46px] px-4 py-2.5 rounded-xl ${CLASSES.a} text-xs sm:text-sm font-semibold ${CLASSES.p} gap-2 transition-colors ${
           dirPickerSupported
             ? 'bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] disabled:opacity-50'
             : 'bg-[var(--workspace-surface)]/65 text-[var(--workspace-muted)] opacity-65 cursor-not-allowed'
@@ -366,11 +367,11 @@ export function HubSyncPanel({
       >
         {folderSyncBusy || folderSyncLock.isSubmitting ? (
           <Loader2
-            className="w-4 h-4 text-[var(--workspace-sage)] animate-spin shrink-0"
+            className={`${CLASSES.D} animate-spin shrink-0`}
             aria-hidden="true"
           />
         ) : (
-          <FolderSync className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+          <FolderSync className={`w-4 h-4 ${CLASSES.n}`} aria-hidden="true" />
         )}
         <span>
           {folderSyncBusy || folderSyncLock.isSubmitting
@@ -408,8 +409,8 @@ export function HubSyncPanel({
 
     {peerSyncEnabled && syncConflictsProp.length > 0 && (
       <div className="border-t border-[var(--workspace-sage)]/25 pt-4 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="text-xs sm:text-sm font-semibold text-[var(--workspace-ink)]">
+        <div className={CLASSES.s}>
+          <div className={`text-xs sm:text-sm ${CLASSES.h}`}>
             Field Collision Review Log ({unresolvedConflicts.length} unresolved)
           </div>
           {unresolvedConflicts.length > 1 && (
@@ -425,7 +426,7 @@ export function HubSyncPanel({
                     )
                   )
                 }
-                className="min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold disabled:opacity-60"
+                className={`min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-lg ${CLASSES.r} text-xs ${CLASSES.S}`}
               >
                 Keep all applied
               </button>
@@ -440,7 +441,7 @@ export function HubSyncPanel({
                     )
                   )
                 }
-                className="min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-medium hover:bg-[var(--workspace-subtle)] disabled:opacity-60"
+                className={`min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-lg border ${CLASSES.g} text-xs font-medium ${CLASSES.Q}`}
               >
                 Use all alternate
               </button>
@@ -451,21 +452,21 @@ export function HubSyncPanel({
           {syncConflictsProp.slice(0, 10).map((c) => (
             <div
               key={c.conflict_id}
-              className="p-3.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] space-y-2.5 text-xs"
+              className={`p-3.5 ${CLASSES.O} ${CLASSES.a} space-y-2.5 text-xs`}
             >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-semibold text-[var(--workspace-ink)]">
+              <div className={CLASSES.s}>
+                <span className={CLASSES.h}>
                   {c.entity_label} · <code className="font-mono">{c.field_name}</code>
                 </span>
-                <span className="text-[11px] font-mono text-[var(--workspace-muted)]">
+                <span className={`text-[11px] ${CLASSES.I}`}>
                   {c.resolved ? 'Resolved' : 'Needs Review'}
                 </span>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] font-mono">
-                <div className="p-2.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-sage)]/50 truncate">
+                <div className={`p-2.5 rounded-lg ${CLASSES.e} border-[var(--workspace-sage)]/50 truncate`}>
                   Applied ({c.winning_device_id}): {String(c.winning_value)}
                 </div>
-                <div className="p-2.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] truncate">
+                <div className={`p-2.5 rounded-lg bg-[var(--workspace-canvas)] ${CLASSES.a} truncate`}>
                   Alternate ({c.losing_device_id}): {String(c.losing_value)}
                 </div>
               </div>
@@ -479,7 +480,7 @@ export function HubSyncPanel({
                         resolveSyncConflict(c.conflict_id, 'winning')
                       )
                     }
-                    className="min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold disabled:opacity-60"
+                    className={`min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-lg ${CLASSES.r} text-xs ${CLASSES.S}`}
                   >
                     Keep Applied
                   </button>
@@ -491,7 +492,7 @@ export function HubSyncPanel({
                         resolveSyncConflict(c.conflict_id, 'losing')
                       )
                     }
-                    className="min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-medium hover:bg-[var(--workspace-subtle)] disabled:opacity-60"
+                    className={`min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-lg border ${CLASSES.g} text-xs font-medium ${CLASSES.Q}`}
                   >
                     Use Alternate
                   </button>

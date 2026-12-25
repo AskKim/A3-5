@@ -12,6 +12,7 @@ The keeper build started at 4,661 KiB of a 4,661 KiB ceiling. Each step moved re
 | --- | --- | --- | --- |
 | Baseline | — | 4,661 KiB | — |
 | Settings class strings | `src/components/settings-sync/settingsClasses.ts` and the Settings screen files | 4,651 KiB | 10 KiB |
+| Hub class strings | `src/components/hub/hubClasses.ts` and the Import/Export Hub screen files | 4,637 KiB | 14 KiB |
 
 ## PART 2 — FOR AI / DEVELOPERS
 
