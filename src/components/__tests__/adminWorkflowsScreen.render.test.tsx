@@ -86,6 +86,21 @@ describe('AdminWorkflowsScreen', () => {
     window.history.replaceState(null, '', window.location.pathname);
   });
 
+  it('closes the open summary when browser Back moves the address hash away', () => {
+    const withSummary = ADMIN_WORKFLOWS.find((entry) => entry.humans.length > 0)!;
+    window.history.replaceState(null, '', window.location.pathname);
+    render(<AdminWorkflowsScreen onBackToAdmin={vi.fn()} />);
+
+    fireEvent.click(
+      screen.getByRole('button', { name: `Read the human summary for ${withSummary.name}` })
+    );
+    expect(screen.getByRole('dialog')).toBeTruthy();
+
+    window.history.replaceState(null, '', window.location.pathname);
+    fireEvent(window, new HashChangeEvent('hashchange'));
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
   it('AdminWorkflowsScreen returns to Admin from the back button', () => {
     const onBackToAdmin = vi.fn();
     render(<AdminWorkflowsScreen onBackToAdmin={onBackToAdmin} />);
