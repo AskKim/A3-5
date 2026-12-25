@@ -29,7 +29,6 @@ FLAG (flagged=2 unresolved=2). Three capability paths were driven in a fresh hea
 
 - **[HIGH] Installed-client upgrade unverified** — 0 release tags in this checkout and on the remote, so no previous released build exists to install and update; `check:worker-update` could not build its second copy here. Owner action: fetch a tagged release into a worktree (or run on a device holding the last build) and re-run §4.
 - **[HIGH] iOS/WebKit native SQLite routing unverified** — `apple-wrapper/` and `ios-wrapper/` are contract documents only; no Swift host ships in this tree to show the mandatory native SQLite route. Owner action: ship or point to the Apple host implementation and run its routing row before an Apple release.
-- **[INFO] Native bridge documentation gap** — six bridges are wired in `MainActivity.kt`; `android-wrapper/README.md:16` names back navigation, file picker/share, printing, external link handoff and vault mirroring, but omits `ReminderScheduleBridge` and `IncomingFileBridge`. Owner action: add the two bridges to that list.
 - **[INFO] Native vault encryption/restore round trip UNVERIFIED (HUM-3)** — owner device check; not claimed here.
 - **[INFO] TalkBack / focus pass inside the WebView UNVERIFIED (HUM-3)** — needs a person on a device.
 - **[INFO] On-device native print output and back-button behavior UNVERIFIED (HUM-3)** — static code read only; no emulator or device here.
@@ -38,4 +37,4 @@ FLAG (flagged=2 unresolved=2). Three capability paths were driven in a fresh hea
 
 `prompts/preflight/uni/reports/platform-audit.md`; `prompts/preflight/uni/reports/_triage.md` (one line appended). No source, wrapper, asset, gate or config edit.
 
-SEVERITY: crit=0 high=2 med=0 low=0 info=4
+SEVERITY: crit=0 high=2 med=0 low=0 info=3

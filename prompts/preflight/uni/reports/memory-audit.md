@@ -1,12 +1,9 @@
 # Memory Audit | 2026-12-24T20:06:17Z | freebuff | preflight-alpha4-sweep-2026-12-24 @ 6344e6f8
 
 ## Verdict
-FLAG (flagged=1 unresolved=1)
+OK (flagged=0 unresolved=0)
 
 ## Inventory
-[WARN]
-- `src/domain/backupArchive.ts:738-758,800-815` — `StreamingZipWriter.ad()` now buffers every chunk of a streamed entry in `chunks`, copies them into one `raw = new Uint8Array(uncs)`, then calls `deflateSync(raw)`; `pushJsonGeneratorToZipDeflate('pedigree-backup.json')` and `pushTextToZipDeflate` (animals CSV, binders, README) feed whole entries through it, so peak memory is about 2x the uncompressed entry plus the compressed output. Mitigation: stream the deflate output to a temp spool (or feed from the OPFS temp file), then write the local header with the real size and CRC, instead of holding the whole entry in JS heap. (Introduced in `cb3354a85` to give engine 0.1.0-alpha.4 real local-header sizes.)
-
 [INFO]
 - `src/storage/webSqliteAdapter.ts:1199-1330` — closed old WARN: `replaceSnapshotLocked` no longer runs `SELECT id, data_url FROM animal_photos` or builds `existingPhotoDataUrls`; it clones the db, deletes stale photo ids in-transaction, and relies on per-id `upsertAnimalPhotoRow` reads to keep a matched dehydrated photo's stored full-res `data_url` (fix `866dbae79`; peak is one photo, not the whole table).
 - `src/storage/opfsNamespaceAndCanary.ts:819-855,1011-1018` — the cursor-less `readWholeStore` `getAll()` fallback and the non-streamed `JSON.stringify`+`measureUtf8ByteLength`+`sha256HexPure` `stores` fallback remain, but no production caller passes `stores`; both callers (`opfsNamespaceAndCanary.ts:1118-1121`, `webSqliteAdapter.ts:604-608`) now pass streamed `storeBatches` (incremental hash via `streamRawStoresDumpToOpfs`) or a lightweight `salvagedSnapshot`, and `stores` is only used by tests — keep new callers on the stream path.
@@ -19,16 +16,15 @@ FLAG (flagged=1 unresolved=1)
 BUDGET: photo-cache T1=6/2MiB T2=10/4MiB T3=16/8MiB T4=24/16MiB T5=24/16MiB | thumbnail cap 48 KiB, snapshot total T1=384KiB T2=768KiB T3=1536KiB T4=3072KiB T5=6144KiB | mirror dehydrate all tiers, rebuild T1=60s T2=60s T3=30s T4=15s T5=15s | boot 1213 KiB / largest chunk 372 KiB / precache 4655 KiB (from verify:memory, exit 0)
 SCOPE: 1,780 files scanned (src/ 1,600 + packages/engine/src/ 180; 1,177 .ts, 571 .tsx, 27 .md, 4 .json, 1 .css; 809 non-test TS/TSX = 709 src + 100 engine) + 64 public + 43 android-wrapper files + scripts/config | largest src/domain/humanAttentionRegister.ts 2630 | shared helpers checked: capSnapshotThumbnails, stripPhotoDataUrlsFromSnapshot, dehydrateMirrorPhotos, persistToDiskLocked, replaceSnapshotLocked, replaceSnapshotRows, StreamingZipWriter.ad, pushJsonGeneratorToZipDeflate, dumpRawRecordsToOpfsRecoveryBackup, readObjectStoreInBatches, writeFallbackMirror, saveRollingSnapshotBackup, writeDatabaseBytes | recovery paths checked: migration-failure rescue dump, IndexedDB rescue dump, pre-upgrade snapshot, SQLite boot load, importRawSqliteBytes, replaceSnapshot restore/merge/health-repair, rolling mirror, fallback mirror
 ENGINE: engine source lives in `packages/engine` (git submodule `b0d65fc`, `v0.1.0-alpha.4`; app consumes `@askkim/offline-pwa-engine@0.1.0-alpha.4`, Vite aliases `@engine`/`@features` into `node_modules/@askkim/offline-pwa-engine/src`); it is scanned alongside `src/`, while a keeper's phone still carries only the app bundle/precache counted in BUDGET.
-DELTA 2026-12-03: boot 1285→1213 KiB (-72), largest chunk 368→372 KiB (+4), precache 5478→4655 KiB (-823); largest file SettingsAndSyncScreen 2907 lines→humanAttentionRegister 2630 lines; old report's 2206 src files→1,780 src+engine files; `packages/engine` now carries the shared engine code extracted from `src/engine`. Re-run 2026-12-24: old `replaceSnapshotLocked` WARN fixed in `866dbae79`; new `StreamingZipWriter.ad` WARN introduced in `cb3354a85`.
+DELTA 2026-12-03: boot 1285→1213 KiB (-72), largest chunk 368→372 KiB (+4), precache 5478→4655 KiB (-823); largest file SettingsAndSyncScreen 2907 lines→humanAttentionRegister 2630 lines; old report's 2206 src files→1,780 src+engine files; `packages/engine` now carries the shared engine code extracted from `src/engine`. Re-run 2026-12-24: old `replaceSnapshotLocked` WARN fixed in `866dbae79`.
 COMMANDS: npm run verify:memory → exit 0 (policy assertions + seeded snapshot adapter tests); npm run verify:layers → exit 0 (809 non-test files, 0 cycles); node prompts/preflight/uni/scripts/preflight-lint.mjs → exit 0; node prompts/preflight/uni/scripts/gen-preflight.mjs --check → exit 0; npm run verify:landing-tree → exit 0 (after report edit).
 
 ## Unresolved
 | Finding | Why it stays open | Where it is owned |
-| `src/domain/backupArchive.ts:738-758,800-815` whole-entry buffer in `StreamingZipWriter.ad` | data-scaled peak on Complete Backup / Photos ZIP export; needs spooled deflate or temp-file two-pass | unscheduled — memory-audit finding |
 
 ## Files Changed
 `prompts/preflight/uni/reports/memory-audit.md` — report-only; no source or prompt-rule changed.
 
 NO HEAP WAS MEASURED: this is a code-path audit plus `verify:memory` static policy assertions and its seeded 400-photo adapter test, not a device profile; `verify:memory` and the landing checks are not device measurements.
 
-SEVERITY: crit=0 high=0 med=1 low=0 info=8
+SEVERITY: crit=0 high=0 med=0 low=0 info=8

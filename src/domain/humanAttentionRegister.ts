@@ -1760,7 +1760,7 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         id: 'call-s6-pounds-oz',
         title: 'Choose one name for the Pounds & Oz weight unit',
         summary:
-          'The weight unit is `Pounds & Oz` in Settings and `lb + oz (10.5)` in the form — which word?',
+          '`Pounds & Oz` vs `lb + oz` — which word?',
         action:
           'Reply with one word: `Settings` or `Form` (or `Keep`). Then the affected screens follow your answer.',
         doneWhen: 'You have answered S6 with one word, and the affected screens match your answer.',
