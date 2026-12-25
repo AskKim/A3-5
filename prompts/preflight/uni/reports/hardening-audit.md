@@ -1,6 +1,6 @@
-# Hardening Audit | 2026-12-25T06:02:00Z | freebuff | sweep-alpha4-main-2026-12-25 @ 9bf8663c7
+# Hardening Audit | 2026-12-25T06:55:54Z | freebuff | scorecard-release-check-3-2026-12-25 @ 10e732051
 
-**Base:** `9bf8663c7` (current `origin/main`, 2026-12-25). **Mode:** `hardening-check` re-run against `docs/THREAT_MODEL.md` §9 on the alpha.4 sweep tip; earlier round-2 fixes stay on `main`.
+**Base:** `10e732051` (current `origin/main`, 2026-12-25). **Mode:** `hardening-check` re-run against `docs/THREAT_MODEL.md` §9 on the alpha.4 sweep tip; earlier round-2 fixes stay on `main`.
 
 SCORE: 100/100 | DELTA: was 100 → now 100 | resolved none | new none | still open none
 
@@ -19,9 +19,10 @@ The §9 controls hold on the current tree: no live third-party CDN load, no `uns
 | `npm run rules:load` | 0 | Rules loaded, receipt written under `/tmp` |
 | `npm run verify:agent-config` | 0 | PASS — loaded rules match the tree; `AGENTS.md` 21,212 B, 11 generated files match |
 | `npm run verify:silent-catches` | 0 | PASS — 611 silent catches, 0 uncommented, within the recorded baseline |
-| Sink scan (`innerHTML`/`dangerouslySetInnerHTML`/`document.write`/`outerHTML`, non-test) | 0 | 6 occurrences across 4 files vs §5 budget 6 across 4: `PrintPreviewModal.tsx` ×3 (two reads at `:691`, one write at `:740`), `desktop-print.js:426` (sanitised template parse), two prose comments; live writes use `sanitizePrintStageHtml` / `sanitizePrintHtml` |
+| Sink scan (`innerHTML`/`dangerouslySetInnerHTML`/`document.write`/`outerHTML`, non-test) | 0 | 4 occurrences across 4 files vs §5 budget 6 across 4: `PrintPreviewModal.tsx:691` (read of two parsed bodies) and `:740` (write through `sanitizePrintStageHtml`), plus prose comments at `MarkdownLite.tsx:11` and `suggestionsBacklog.ts:348`; live writes use `sanitizePrintStageHtml` / `sanitizePrintHtml` |
 | Forbidden third-party font CDN grep (`fonts.googleapis.com`, `fonts.gstatic.com` in `src/`, `public/`, `index.html`) | 0 hits | No live CDN reference; brand faces are self-hosted under `public/fonts/` |
 | CSP / allowlist / skipped-test / coverage-floor read | 0 | `scripts/vite-plugin-csp.ts` intact (`script-src 'self'`, `style-src 'self' 'unsafe-inline'` unchanged); `scripts/layer-allowlist.json` and `scripts/chunk-cycle-allowlist.json` both `[]`; no new skip or floor change |
+| Scope delta since `9bf8663c7` | — | 48 Phase-A scope files changed on main before this re-check; none adds a third-party CDN load, a new sink, a CSP relaxation, an allowlist entry or a skipped test |
 
 The built-output half (`dist/` egress, manifest/icon/service-worker integrity, gzip budget) is deferred to `ci-guide` as `hardening-dist-egress` and `pwa-audit`; it was not run here and is not claimed as a pass.
 
