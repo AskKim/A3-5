@@ -164,6 +164,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
   );
   const [importExportInitialSection, setImportExportInitialSection] =
     useState<ImportExportHubSection>("all");
+  const [firstRunRecoveryOpen, setFirstRunRecoveryOpen] = useState(false);
   const [healthReferenceSection, setHealthReferenceSection] = useState<
     "all" | "wikis" | "pdfs" | null
   >(null);
@@ -651,12 +652,20 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
   // asked for. The wizard lives at the root now; every other route renders its own screen and
   // heading, with an empty-workspace notice that links back to the root.
   const setupState = evaluateSetupState(snapshot);
-  const showGettingStarted = shouldShowFirstRunWizard(
-    route,
-    setupState.needsGettingStarted,
-  );
+  // One exception to the first-run hold: the recovery door from the full-storage refusal on
+  // Getting Started, so the keeper can reach Recovery & Backups without a finished setup write.
+  const firstRunRecoveryBypass =
+    firstRunRecoveryOpen && setupState.needsGettingStarted && route === ROUTES.importExport;
+  useEffect(() => {
+    if (!setupState.needsGettingStarted || route !== ROUTES.importExport) {
+      setFirstRunRecoveryOpen(false);
+    }
+  }, [setupState.needsGettingStarted, route]);
+  const showGettingStarted =
+    shouldShowFirstRunWizard(route, setupState.needsGettingStarted) &&
+    !firstRunRecoveryBypass;
   const showEmptyWorkspaceNotice =
-    setupState.needsGettingStarted && !showGettingStarted;
+    setupState.needsGettingStarted && !showGettingStarted && !firstRunRecoveryBypass;
   // Modules with no route of their own are gated at their opener: `undefined` here removes every
   // launcher at once (species hub, animal page, Settings, reminder banner) and keeps the lazy modal
   // unmounted, so a screen never has to re-ask whether the library is available.
@@ -937,10 +946,12 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                 snapshot={snapshot}
                 errorMessage={store.errorMessage}
                 deviceCapability={deviceCapability}
-                onComplete={async (choice) => {
-                  await store.completeGettingStarted(choice);
-                }}
+                onComplete={(choice) => store.completeGettingStarted(choice)}
                 onOpenImport={() => openImportExportHub("imports")}
+                onOpenRecoveryBackups={() => {
+                  setFirstRunRecoveryOpen(true);
+                  openImportExportHub("backup");
+                }}
                 onApplyLowMemorySettings={(patch) => {
                   void store.updateSettings(patch, { silent: true });
                 }}

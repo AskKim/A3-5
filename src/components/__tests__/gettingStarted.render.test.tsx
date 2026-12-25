@@ -19,8 +19,11 @@ import {
   GettingStartedScreen,
   type GettingStartedChoice,
 } from '../GettingStartedScreen';
+import type { GettingStartedSaveOutcome } from '../../domain/onboarding';
 
-type CompleteFn = (choice: GettingStartedChoice) => void | Promise<void>;
+type CompleteFn = (
+  choice: GettingStartedChoice
+) => GettingStartedSaveOutcome | void | Promise<GettingStartedSaveOutcome | void>;
 
 const STEP_ONE_EXPLANATION =
   'Name your farm so it appears on your dashboard and printed pedigrees, and you can change it any time in Settings.';
@@ -29,6 +32,7 @@ function renderScreen(
   overrides: {
     onComplete?: CompleteFn & ReturnType<typeof vi.fn>;
     onOpenImport?: () => void;
+    onOpenRecoveryBackups?: () => void;
     errorMessage?: string | null;
     deviceCapability?: DeviceCapabilityController;
   } = {}
@@ -36,6 +40,7 @@ function renderScreen(
   const onComplete: CompleteFn & ReturnType<typeof vi.fn> =
     overrides.onComplete ?? vi.fn(async () => undefined);
   const onOpenImport = overrides.onOpenImport ?? vi.fn();
+  const onOpenRecoveryBackups = overrides.onOpenRecoveryBackups ?? vi.fn();
   render(
     <GettingStartedScreen
       snapshot={buildEmptyShellSnapshot()}
@@ -43,9 +48,10 @@ function renderScreen(
       deviceCapability={overrides.deviceCapability}
       onComplete={onComplete}
       onOpenImport={onOpenImport}
+      onOpenRecoveryBackups={onOpenRecoveryBackups}
     />
   );
-  return { onComplete, onOpenImport };
+  return { onComplete, onOpenImport, onOpenRecoveryBackups };
 }
 
 function capabilityWithBudget(maxRecommendedRecords: number): DeviceCapabilityController {
@@ -340,6 +346,28 @@ describe('GettingStartedScreen', () => {
     renderScreen({ errorMessage: 'Could not finish workspace setup: The save did not hold.' });
     const alert = screen.getByRole('alert');
     expect(alert.textContent).toMatch(/Not saved\.\s*Open the warning/);
+  });
+
+  it('shows the storage-full alert and recovery door on step 3 when Finish setup is refused', async () => {
+    const onComplete = vi.fn(async () => 'storage-full' as const);
+    const { onOpenRecoveryBackups } = renderScreen({ onComplete });
+
+    fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
+    fireEvent.click(screen.getByRole('radio', { name: /Add your first animal/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Finish setup/i }));
+
+    await waitFor(() => expect(onComplete).toHaveBeenCalledTimes(1));
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toBe(
+      'Could not save your workspace to browser storage — storage is full. Free some space, or export a backup, then try again.'
+    );
+    expect(screen.getByRole('heading', { name: 'Choose how to start' })).toBeTruthy();
+    expect(
+      (screen.getByRole('radio', { name: /Add your first animal/i }) as HTMLInputElement).checked
+    ).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Open Recovery & Backups' }));
+    expect(onOpenRecoveryBackups).toHaveBeenCalledTimes(1);
   });
 
   it('describes the import option in plain words without a HerdBoss name', async () => {
