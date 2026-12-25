@@ -18,4 +18,5 @@ export names; callers do not change. Behaviour, wording, ids and test selectors 
 | `EarNumberCollisionDialog.tsx` | The dialog that replaces a silent duplicate-ear-number save with Edit, species settings and Add anyway. |
 | `EditorWarning.tsx` | The shared warning box for the editor's save-time alerts, with headline, detail and action buttons. |
 | `useAnimalEditorRules.ts` | The derived rules block — cage occupancy and capacity warnings, parent candidates and cycle checks, sex-change and ear-number collisions, genetics specs, carrier lists and their handlers. |
+| `AnimalEditorBasicFields.tsx` | The basic field group — birth date parts, weight and show legs — and the open Parents block. |
 | `animalEditorClasses.ts` | The shared Tailwind class strings used by the split parts. |

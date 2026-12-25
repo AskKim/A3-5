@@ -1824,7 +1824,7 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         note: 'OWNER-CALLS-2026-12-23 row A1; raised at one-thing-two-names-2026-12-23.md:70; touches src/components/AnimalEditorModal.tsx:2091, :2030',
         evidence: [
           { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| A1 |' },
-          { path: 'src/components/AnimalEditorModal.tsx', contains: 'Save Rabbit' },
+          { path: 'src/components/animalEditor/useAnimalEditorModalState.ts', contains: 'Save Rabbit' },
         ],
       },
       {
