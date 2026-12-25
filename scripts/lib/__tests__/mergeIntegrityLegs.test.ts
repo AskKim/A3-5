@@ -21,6 +21,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { analyzeMergeIntegrity, type MergeIntegrityConfig } from '../merge-integrity';
 
 const repos: string[] = [];
+let shallowCloneSeq = 0;
 
 function git(dir: string, args: string[]): string {
   const run = spawnSync('git', args, { cwd: dir, encoding: 'utf8' });
@@ -116,7 +117,8 @@ describe('merge-integrity detection legs', () => {
     const origin = repo();
     write(origin, 'src/kept.ts', 'export const kept = 1;\n');
     commitAll(origin, 'base');
-    const clone = path.join(os.tmpdir(), `merge-integrity-shallow-${process.pid}-${Date.now()}`);
+    shallowCloneSeq += 1;
+    const clone = path.join(os.tmpdir(), `merge-integrity-shallow-${process.pid}-${shallowCloneSeq}`);
     repos.push(clone);
     const cloned = spawnSync('git', ['clone', '-q', '--depth', '1', `file://${origin}`, clone], {
       encoding: 'utf8',

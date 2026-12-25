@@ -26,7 +26,7 @@ describe('cleanWorkspacePersonName', () => {
  * value. No rendering, no storage, no clock beyond the skew the helper itself owns.
  */
 
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   ADAPTER_NOT_READY_MESSAGE,
   addDaysIso,
@@ -94,14 +94,18 @@ describe('models helpers — identity and stamps', () => {
   });
 
   it('applies and clears the clock skew the domain timestamps read', () => {
-    const before = Date.now();
-    setCoreClockSkewMs(5000);
+    const nowSpy = vi.spyOn(Date, 'now').mockReturnValue(1_700_000_000_000);
+    try {
+      setCoreClockSkewMs(5000);
 
-    expect(getCoreClockSkewMs()).toBe(5000);
-    expect(nowEpochMs()).toBeGreaterThanOrEqual(before + 5000);
+      expect(getCoreClockSkewMs()).toBe(5000);
+      expect(nowEpochMs()).toBe(1_700_000_005_000);
 
-    setCoreClockSkewMs(Number.NaN);
-    expect(getCoreClockSkewMs()).toBe(0);
+      setCoreClockSkewMs(Number.NaN);
+      expect(getCoreClockSkewMs()).toBe(0);
+    } finally {
+      nowSpy.mockRestore();
+    }
   });
 });
 

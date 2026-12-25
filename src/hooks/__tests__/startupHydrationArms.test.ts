@@ -15,7 +15,7 @@
  * Snapshot values come from real fixtures, and each assertion is read from the real hook result.
  */
 
-import { renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildEmptyShellSnapshot } from '../../domain/models';
 import { makeAnimal, makeEmptySnapshot, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
@@ -373,7 +373,7 @@ describe('startup hydration — boot result arms', () => {
     const { deps, setters } = makeDeps(null);
 
     renderHook(() => useStartupHydration(deps));
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    await act(async () => {});
 
     expect(setters.setSnapshot).not.toHaveBeenCalled();
     expect(setters.setIsLoading).not.toHaveBeenCalled();
@@ -391,7 +391,7 @@ describe('startup hydration — boot result arms', () => {
     );
     view.unmount();
     init.reject(new Error('disk went away'));
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    await act(async () => {});
 
     expect(setters.setErrorMessage).not.toHaveBeenCalled();
     expect(setters.setSnapshot).not.toHaveBeenCalled();
@@ -507,7 +507,10 @@ describe('startup hydration — deferred probes and their failures', () => {
     });
 
     renderHook(() => useStartupHydration(deps));
-    await new Promise((resolve) => setTimeout(resolve, 40));
+    await waitFor(() => expect(mocks.loadAllSyncConflictsFromIdb).toHaveBeenCalled());
+    await act(async () => {
+      for (let tick = 0; tick < 8; tick += 1) await Promise.resolve();
+    });
 
     expect(setters.setIsLoading).toHaveBeenCalledWith(false);
     expect(adapter.replaceSnapshot).not.toHaveBeenCalled();
@@ -517,17 +520,21 @@ describe('startup hydration — deferred probes and their failures', () => {
     const adapter = makeAdapter({ initialize: async () => duplicateSpeciesSnapshot() });
     const clean = makeEmptySnapshot({ animals: [makeAnimal('a1')] });
     let snapshotRef!: { current: WorkspaceSnapshot | null };
-    const { deps, setters } = makeDeps(adapter, {
-      enqueueStoreMutation: async <T,>(task: () => Promise<T>) => {
-        if (snapshotRef) snapshotRef.current = clean;
-        return task();
-      },
-    });
+    let queued = 0;
+    const enqueue = async <T,>(task: () => Promise<T>): Promise<T> => {
+      queued += 1;
+      if (snapshotRef) snapshotRef.current = clean;
+      return task();
+    };
+    const { deps, setters } = makeDeps(adapter, { enqueueStoreMutation: enqueue });
     snapshotRef = (deps as unknown as { snapshotRef: { current: WorkspaceSnapshot | null } })
       .snapshotRef;
 
     renderHook(() => useStartupHydration(deps));
-    await new Promise((resolve) => setTimeout(resolve, 60));
+    await waitFor(() => expect(queued).toBe(1));
+    await act(async () => {
+      for (let tick = 0; tick < 8; tick += 1) await Promise.resolve();
+    });
 
     expect(setters.setIsLoading).toHaveBeenCalledWith(false);
     expect(adapter.replaceSnapshot).not.toHaveBeenCalled();
@@ -539,17 +546,21 @@ describe('startup hydration — deferred probes and their failures', () => {
   it('skips the repair when the snapshot is cleared inside the queued write', async () => {
     const adapter = makeAdapter({ initialize: async () => duplicateSpeciesSnapshot() });
     let snapshotRef!: { current: WorkspaceSnapshot | null };
-    const { deps, setters } = makeDeps(adapter, {
-      enqueueStoreMutation: async <T,>(task: () => Promise<T>) => {
-        if (snapshotRef) snapshotRef.current = null;
-        return task();
-      },
-    });
+    let queued = 0;
+    const enqueue = async <T,>(task: () => Promise<T>): Promise<T> => {
+      queued += 1;
+      if (snapshotRef) snapshotRef.current = null;
+      return task();
+    };
+    const { deps, setters } = makeDeps(adapter, { enqueueStoreMutation: enqueue });
     snapshotRef = (deps as unknown as { snapshotRef: { current: WorkspaceSnapshot | null } })
       .snapshotRef;
 
     renderHook(() => useStartupHydration(deps));
-    await new Promise((resolve) => setTimeout(resolve, 60));
+    await waitFor(() => expect(queued).toBe(1));
+    await act(async () => {
+      for (let tick = 0; tick < 8; tick += 1) await Promise.resolve();
+    });
 
     expect(setters.setIsLoading).toHaveBeenCalledWith(false);
     expect(adapter.replaceSnapshot).not.toHaveBeenCalled();
@@ -569,14 +580,15 @@ describe('startup hydration — deferred probes and their failures', () => {
     );
     view.unmount();
     save.resolve();
-    await new Promise((resolve) => setTimeout(resolve, 30));
+    await waitFor(() =>
+      expect(mocks.logDiagnosticEvent).toHaveBeenCalledWith(
+        expect.objectContaining({
+          message: expect.stringContaining('Startup health auto-repair fixed'),
+        })
+      )
+    );
 
     expect(setters.setSnapshot).toHaveBeenCalledTimes(1);
-    expect(mocks.logDiagnosticEvent).toHaveBeenCalledWith(
-      expect.objectContaining({
-        message: expect.stringContaining('Startup health auto-repair fixed'),
-      })
-    );
   });
 
   it('does not publish a persistence status after the mount is gone', async () => {
@@ -589,24 +601,36 @@ describe('startup hydration — deferred probes and their failures', () => {
     await waitFor(() => expect(mocks.checkStorageStatus).toHaveBeenCalled());
     view.unmount();
     pending.resolve(persistedStatus);
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
 
     expect(setters.setStorageStatus).not.toHaveBeenCalled();
   });
 
   it('does not start the deferred probes when the mount is gone before the timer fires', async () => {
-    let view: { unmount: () => void } | null = null;
-    const adapter = makeAdapter();
-    const { deps, setters } = makeDeps(adapter, {
-      setIsLoading: (isLoading) => {
-        if (isLoading === false) view?.unmount();
-      },
-    });
+    vi.useFakeTimers();
+    try {
+      let view: { unmount: () => void } | null = null;
+      const adapter = makeAdapter();
+      const { deps, setters } = makeDeps(adapter, {
+        setIsLoading: (isLoading) => {
+          if (isLoading === false) view?.unmount();
+        },
+      });
 
-    view = renderHook(() => useStartupHydration(deps));
-    await waitFor(() => expect(setters.setIsLoading).toHaveBeenCalledWith(false));
-    await new Promise((resolve) => setTimeout(resolve, 30));
+      await act(async () => {
+        view = renderHook(() => useStartupHydration(deps));
+      });
+      await act(async () => {
+        await vi.runOnlyPendingTimersAsync();
+      });
 
-    expect(mocks.requestPersistentStorage).not.toHaveBeenCalled();
+      expect(setters.setIsLoading).toHaveBeenCalledWith(false);
+      expect(mocks.requestPersistentStorage).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
