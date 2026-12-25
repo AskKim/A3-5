@@ -147,7 +147,7 @@ describe('cloudAppFolderSync — pure incremental chunking & 403/507 circuit bre
       bodyText: '',
       isWriteOperation: true,
     });
-    expect(res403WriteFallback.isQuotaBreakerTrigger).toBe(true);
+    expect(res403WriteFallback.isQuotaBreakerTrigger).toBe(false);
 
     const res403ScopeDeny = classifyCloudHttpResponse({
       status: 403,

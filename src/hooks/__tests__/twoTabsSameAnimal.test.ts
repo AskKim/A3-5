@@ -103,6 +103,7 @@ function makeTab(device: Device, nowIsoUtc: () => string) {
       saveAnimalsBatch: async () => undefined,
       saveBreeding: async () => undefined,
       deleteAnimalsBatch: async () => undefined,
+      replaceAnimalsWithStubsBatch: vi.fn(async () => {}),
       // The tab reads the device before it writes, exactly like the real stale-image sync.
       syncFromPersistedStorageIfStale: async () => {
         let moved = false;

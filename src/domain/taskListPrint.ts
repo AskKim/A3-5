@@ -332,7 +332,7 @@ export function buildTaskListPrintHtml(input: TaskListPrintInput): TaskListPrint
   ];
 
   const html = renderHtmlDocument({
-    title: `Tasks — ${speciesName} - ${workspaceName}`,
+    title: escapeSafeHtml(`Tasks — ${speciesName} - ${workspaceName}`),
     styles: `
   @page { size: letter portrait; margin: ${TASK_LIST_PRINT_MARGIN_MM}mm; }
   :root, html, body { color-scheme: light only; background: #ffffff; color: #000000; }

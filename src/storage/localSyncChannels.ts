@@ -20,6 +20,7 @@ import { createCrossTabCommitBus, CrossTabCommitEvent } from '@engine/storage/cr
 import { generateUuid } from '../domain/models';
 import { SyncConflictEntry, SyncOperation } from '../domain/syncOutbox';
 import { registerFreezeLifecycleListener } from './backgroundFreezeCoordinator';
+import { logDiagnosticEvent } from './crashLogger';
 import { getSafeIndexedDb, getSafeLocalStorage } from './storageProbes';
 import { scopeStorageKey } from './storageNamespace';
 import { getAdjustedNowIsoUtc } from './storageProtection';
@@ -49,6 +50,8 @@ export {
   recordExportedSyncOperations,
   selectExportedOperationsToTrim,
   buildDeltaFilePayload,
+  safeDeltaDeviceSegment,
+  utf8ByteLength,
   parseDeltaFileJson,
   parseDeltaFileTextAsync,
   supportsDirectoryPicker,
@@ -324,6 +327,7 @@ export async function appendSyncConflictsToIdb(
 ): Promise<void> {
   const maxEntries = options?.maxEntries ?? MAX_SYNC_CONFLICT_ENTRIES;
   if (conflicts.length === 0 || !getSafeIndexedDb()) return;
+  await withCrossTabLock(SYNC_OUTBOX_LOCK_NAME, async () => {
   try {
     await withSyncIdb(
       (db) =>
@@ -334,7 +338,7 @@ export async function appendSyncConflictsToIdb(
             // syncs for months does not carry every historical conflict forever. The walk keeps only
             // keys and timestamps, so trimming never holds the payloads it deletes.
             const trimReq = store.openCursor();
-            const oldestFirst: { conflictId: string; detectedAt: string }[] = [];
+            const oldestFirst: { conflictId: string; detectedAt: string; resolved: boolean }[] = [];
             trimReq.onsuccess = () => {
               const cursor = trimReq.result;
               if (cursor) {
@@ -343,14 +347,21 @@ export async function appendSyncConflictsToIdb(
                   oldestFirst.push({
                     conflictId: row.conflict_id,
                     detectedAt: String(row.detected_at || ''),
+                    resolved: row.resolved === true,
                   });
                 }
                 cursor.continue();
                 return;
               }
               if (oldestFirst.length <= maxEntries) return;
-              oldestFirst.sort((a, b) => a.detectedAt.localeCompare(b.detectedAt));
-              for (const row of oldestFirst.slice(0, oldestFirst.length - maxEntries)) {
+              // Unresolved conflicts are never evicted (Helium 6.3): trim resolved rows only,
+              // oldest first, even if unresolved alone exceed the cap.
+              const unresolved = oldestFirst.filter((r) => !r.resolved).length;
+              if (unresolved > maxEntries) {
+                logDiagnosticEvent({ level: 'warn', category: 'storage', message: `${unresolved} unresolved sync conflicts past the ${maxEntries} cap; keeping all.` });
+              }
+              const resolvedOldest = oldestFirst.filter((r) => r.resolved).sort((a, b) => (a.detectedAt < b.detectedAt ? -1 : a.detectedAt > b.detectedAt ? 1 : 0));
+              for (const row of resolvedOldest.slice(0, oldestFirst.length - maxEntries)) {
                 store.delete(row.conflictId);
               }
             };
@@ -359,6 +370,7 @@ export async function appendSyncConflictsToIdb(
   } catch {
     // Ignore
   }
+  });
 }
 
 export async function loadAllSyncConflictsFromIdb(): Promise<SyncConflictEntry[]> {
@@ -378,17 +390,18 @@ export async function loadAllSyncConflictsFromIdb(): Promise<SyncConflictEntry[]
                 if (row && typeof row.detected_at === 'string') {
                   newest.push(row);
                   if (newest.length > MAX_SYNC_CONFLICT_REVIEW_ROWS) {
-                    let oldestIndex = 0;
-                    for (let i = 1; i < newest.length; i += 1) {
-                      if (newest[i].detected_at < newest[oldestIndex].detected_at) oldestIndex = i;
+                    // Cap resolved history only; unresolved rows always reach the keeper.
+                    let oldestIndex = -1;
+                    for (let i = 0; i < newest.length; i += 1) {
+                      if (newest[i].resolved === true && (oldestIndex < 0 || newest[i].detected_at < newest[oldestIndex].detected_at)) oldestIndex = i;
                     }
-                    newest.splice(oldestIndex, 1);
+                    if (oldestIndex >= 0) newest.splice(oldestIndex, 1);
                   }
                 }
                 cursor.continue();
                 return;
               }
-              resolve(newest.sort((a, b) => b.detected_at.localeCompare(a.detected_at)));
+              resolve(newest.sort((a, b) => (a.detected_at > b.detected_at ? -1 : a.detected_at < b.detected_at ? 1 : 0)));
             };
             req.onerror = () => {
               reject(req.error);

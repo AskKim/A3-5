@@ -68,6 +68,8 @@ export interface EntityAdaptersStoragePort {
   saveAnimalsBatch(animals: Animal[]): Promise<void>;
   saveBreeding(breeding: BreedingRecord): Promise<void>;
   deleteAnimalsBatch(ids: string[]): Promise<void>;
+  replaceAnimalsWithStubsBatch(stubs: Animal[]): Promise<void>;
+  deleteAnimalPhotosBatch?(ids: string[]): Promise<void>;
   syncFromPersistedStorageIfStale?: () => Promise<boolean>;
   saveAnimalPhoto(photo: AnimalPhoto): Promise<void>;
   deleteAnimalPhoto(photoId: string): Promise<void>;
@@ -325,6 +327,10 @@ export function useEntityAdapters(deps: EntityAdaptersDeps): EntityAdapters {
       saveAnimalsBatch: (animals) => requireAdapter(adapterRef).saveAnimalsBatch(animals),
       saveBreeding: (breeding) => requireAdapter(adapterRef).saveBreeding(breeding),
       deleteAnimalsBatch: (ids) => requireAdapter(adapterRef).deleteAnimalsBatch(ids),
+      replaceAnimalsWithStubsBatch: (stubs) =>
+        requireAdapter(adapterRef).replaceAnimalsWithStubsBatch(stubs),
+      deleteAnimalPhotosBatch: (ids) =>
+        requireAdapter(adapterRef).deleteAnimalPhotosBatch?.(ids) ?? Promise.resolve(),
       syncFromPersistedStorageIfStale: () =>
         adapterRef.current?.syncFromPersistedStorageIfStale?.() ?? Promise.resolve(false),
     }),

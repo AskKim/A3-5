@@ -417,8 +417,14 @@ export function attachControllerChangeReloadGuard(
  */
 export async function refreshPrecacheThroughServiceWorker(timeoutMs = 1_500): Promise<number> {
   if (waitingRegistration?.waiting) {
-    if (triggerSwUpdate) await triggerSwUpdate(true).catch(() => undefined);
-    return 0;
+    if (!triggerSwUpdate) return 0;
+    try {
+      await triggerSwUpdate(true);
+      return 0;
+    } catch {
+      // Surfaced as -1 so the recovery reload is not mistaken for a proven fresh shell.
+      return -1;
+    }
   }
   const clearAsk = new Promise<number>((resolve) => {
     const sw = typeof navigator !== 'undefined' ? navigator.serviceWorker : undefined;
@@ -466,7 +472,9 @@ export async function refreshPrecacheThroughServiceWorker(timeoutMs = 1_500): Pr
   try {
     if (triggerSwUpdate) await triggerSwUpdate(true);
   } catch {
-    // A worker that cannot update is covered by the network-first navigation; the old precache stays.
+    // A worker that cannot update is covered by the network-first navigation; the old precache
+    // stays, and -1 says the update was not proven.
+    return cleared > 0 ? cleared : -1;
   }
   return cleared;
 }
@@ -652,7 +660,7 @@ export async function checkForPwaUpdateNow(options?: {
  * (audit #1 finding 5). Best-effort: the caller decides how to report a blocked browser.
  */
 export async function unregisterServiceWorkersAndClearCaches(): Promise<void> {
-  await clearDeploymentWorkerAndCaches();
+  await clearDeploymentWorkerAndCaches(true, true);
 }
 
 /**
@@ -666,7 +674,7 @@ export async function unregisterServiceWorkersAndClearCaches(): Promise<void> {
  * caches hold build output only — keeper data lives in SQLite/IndexedDB — so clearing them is safe.
  */
 export async function purgePrecacheCaches(): Promise<number> {
-  return (await clearDeploymentWorkerAndCaches(false))[0];
+  return (await clearDeploymentWorkerAndCaches(false, true))[0];
 }
 
 export function initPwaUpdater(registerSWImpl: RegisterSwFn): void {
@@ -735,7 +743,10 @@ function watchOfflineHelperDownload(): void {
   const markerKey = () =>
     new URL(
       OFFLINE_HELPER_MARKER_FILE,
-      typeof document !== 'undefined' && document.baseURI ? document.baseURI : 'http://localhost/'
+      new URL(
+        import.meta.env.BASE_URL || '/',
+        typeof location !== 'undefined' ? location.origin : 'http://localhost/'
+      )
     ).toString();
   const checkMarker = async (): Promise<void> => {
     if (typeof caches === 'undefined' || typeof caches.match !== 'function') return;
@@ -865,7 +876,7 @@ export interface ApplyPwaUpdateOptions {
 async function reloadOntoFreshShell(options?: ApplyPwaUpdateOptions): Promise<boolean> {
   const unregister =
     options?.unregisterImpl ??
-    (async () => (await clearDeploymentWorkerAndCaches())[1]);
+    (async () => (await clearDeploymentWorkerAndCaches(true, true))[1]);
   try {
     await unregister();
   } catch {
@@ -896,6 +907,8 @@ export async function applyPwaUpdateNow(options?: ApplyPwaUpdateOptions): Promis
   applyTimeoutTimer = setTimeout(() => {
     timedOut = true;
     applyTimeoutTimer = null;
+    // A worker activating after the timeout still reloads only through the
+    // controllerchange idle guard, never mid-edit (Helium 7-4).
     setState({ applying: false, applyError: APPLY_UPDATE_FAILED_MESSAGE });
   }, APPLY_UPDATE_TIMEOUT_MS);
   setState({ applying: true, applyError: null });

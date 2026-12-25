@@ -44,7 +44,8 @@ function getDeploymentScopeUrl(): string {
  * keeps its worker and its precache (named for its scope, which this scope may prefix); shared-name runtime caches lose only this deployment's entries, never a sibling's.
  */
 export async function clearDeploymentWorkerAndCaches(
-  unregisterWorker = true
+  unregisterWorker = true,
+  preserveKeeperCaches = false
 ): Promise<[number, number, string[]]> {
   const failures: string[] = [];
   let cachesDeleted = 0;
@@ -79,6 +80,14 @@ export async function clearDeploymentWorkerAndCaches(
   if (scope && typeof caches !== 'undefined') {
     try {
       for (const name of await caches.keys()) {
+        // Keeper state, not build output: the Manual Offline flag and unimported shared
+        // files survive every purge except a factory wipe (Helium 7-2).
+        if (
+          preserveKeeperCaches &&
+          (name === 'pedigree-manual-offline' || name === 'pedigree-share-inbox')
+        ) {
+          continue;
+        }
         try {
           // Suffix, not substring: a sibling precache name contains this scope as a prefix
           // (`…-https://host/A3-5/` contains `https://host/`) but ends with its own scope.
@@ -87,6 +96,9 @@ export async function clearDeploymentWorkerAndCaches(
             (/workbox|precache/i.test(name) && !name.includes('://'))
           ) {
             if (await caches.delete(name)) cachesDeleted += 1;
+          } else if (/workbox|precache/i.test(name) && name.includes('://')) {
+            // A sibling deployment's precache is not ours to prune entry by entry.
+            continue;
           } else {
             const cache = await caches.open(name);
             for (const request of await cache.keys()) {

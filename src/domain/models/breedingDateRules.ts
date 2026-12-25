@@ -27,11 +27,19 @@ export const KINDLING_FUTURE_MESSAGE = 'Kindling cannot come after today. Pick t
 const WEANING_BEFORE_KINDLING_MESSAGE = 'Weaning cannot come before the kindling date. Pick a later date.';
 
 /** True when both are `YYYY-MM-DD` and `earlier` falls on a calendar day before `later`. */
+function isRealYmd(iso: string): boolean {
+  if (!YMD_DATE.test(iso)) return false;
+  const [y, m, d] = iso.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+}
+
 export function isIsoDateBefore(earlier: string, later: string): boolean {
   if (!earlier || !later) return false;
   const a = earlier.slice(0, 10);
   const b = later.slice(0, 10);
-  if (!YMD_DATE.test(a) || !YMD_DATE.test(b)) return false;
+  // Impossible dates (2026-02-31) are not comparable dates.
+  if (!isRealYmd(a) || !isRealYmd(b)) return false;
   return a < b;
 }
 

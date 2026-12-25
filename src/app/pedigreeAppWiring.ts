@@ -154,8 +154,8 @@ export function initializePedigreeRuntimeDefaults(bridge?: IPlatformBridge): IPl
   cachedDefaultPedigreeBridge = activeBridge;
 
   configureLazyRouteDefaults({
-    reloadSessionKey: 'pedigree_chunk_reload_ts',
-    pendingBootSessionKey: 'pedigree_pending_boot_ts',
+    reloadSessionKey: scopeStorageKey('pedigree_chunk_reload_ts'),
+    pendingBootSessionKey: scopeStorageKey('pedigree_pending_boot_ts'),
     freshReloadStorageKey: scopeStorageKey(FRESH_RELOAD_STORAGE_KEY),
     onDiagnosticEvent: (entry) => logDiagnosticEvent(entry),
     onCleanSessionExit: () => markCleanSessionExit(),
