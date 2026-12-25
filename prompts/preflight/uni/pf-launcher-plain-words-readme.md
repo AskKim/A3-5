@@ -92,8 +92,9 @@ are not sweep steps and never appear in the plan.
   `phase`, `runners`, `track` and `report`. `gen-preflight.mjs` renders the step lines; run it
   **without `--write`** to validate, `--write` only when you intend to rewrite tracked docs.
 - **`track` splits the tails.** `preflight` steps are the sweep; `release` steps sit in the
-  Release track of each phase block in `pf-launcher.md` and are invisible to `--plan` and to the
-  sweep's completeness check.
+  Release track of each phase block in `pf-launcher.md`, carry a `[RELEASE-ONLY]` tag so a sweep
+  skips them, and are invisible to `--plan`, to the sweep's completeness check, and to the plain
+  `preflight:report --gate` (only `--gate --release` holds on an unrun release step).
 - **One filter, one source of truth.** `sweep-status.mjs` exports `completedStepIds` (branch +
   version, never HEAD) and `planSteps` (phase order, bracket). `--plan` and
   `preflight-state.mjs --require-sweep` both go through them, so they cannot disagree.

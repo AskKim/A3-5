@@ -50,7 +50,7 @@ The launcher prints the same reminder as its very last line after `COMPLETE`, so
 
 ### The Final Report And The Wart Table
 
-Every completed step states what it leaves **unresolved** — `--severity crit=<n>,high=<n>,med=<n>,low=<n>,info=<n>`, zeros included — and `preflight-log.mjs` refuses a `completed` entry without it, so a step cannot finish without being measured. Before printing `COMPLETE`, the launcher runs `npm run preflight:report -- --write`, which renders `prompts/preflight/uni/reports/final-report.md`: one row per manifest step with its counts, the report to dig into, and the totals. A `—` row means that step reported no counts — unknown, never zero. `--gate` exits 1 while a critical or high is open and 2 while any step is unknown, and `release-plan.md` refuses the cut on either.
+Every completed step states what it leaves **unresolved** — `--severity crit=<n>,high=<n>,med=<n>,low=<n>,info=<n>`, zeros included — and `preflight-log.mjs` refuses a `completed` entry without it, so a step cannot finish without being measured. Before printing `COMPLETE`, the launcher runs `npm run preflight:report -- --write`, which renders `prompts/preflight/uni/reports/final-report.md`: one row per manifest step with its counts, the report to dig into, and the totals. A `—` row means that step reported no counts — unknown, never zero. `--gate` exits 1 while a critical or high is open and 2 while any sweep step is unknown; not-run release-track steps do not fail a sweep gate. Add `--release` (the release workflow does) to also hold on an unrun release-track step. `release-plan.md` refuses the cut on either.
 
 ### How The Step List Stays Honest
 
@@ -69,7 +69,7 @@ Each step is also sorted by the **minimum environment it needs** — never by co
 
 ### The Two Tracks: Sweep And Release
 
-`pf-launcher.md` is one file with two tracks, rendered from the same manifest. The **preflight** (sweep) steps run for any piece of work - a refactor, a docs change, an ordinary merge - and always reach the end. The **release** steps sit under each phase block as **Release track**: `release-check-p1` and `ver-update` in Phase A; `release-check-p2`, `release-recovery` and `release-plan` in Phase B. They only run when cutting a release.
+`pf-launcher.md` is one file with two tracks, rendered from the same manifest. The **preflight** (sweep) steps run for any piece of work - a refactor, a docs change, an ordinary merge - and always reach the end. The **release** steps sit under each phase block as **Release track**: `release-check-p1` and `ver-update` in Phase A; `release-check-p2`, `release-recovery` and `release-plan` in Phase B. Each is marked `[RELEASE-ONLY]` in its step line, so a sweep skips them cleanly; they only run when cutting a release.
 
 The logger will not accept a release step until the sweep has finished for the same branch and version: it checks every sweep step for a `completed` entry and refuses with `RELEASE_BLOCKED`, naming the ones still missing. Release steps do not move the phase exits.
 
@@ -101,7 +101,7 @@ The preflight has no human gates: a release step records `completed` on the evid
 Two traps: `--branch`/`--version` is a **no-op when the values already match** (it prints `changed: false`), so use the reopen-phase row instead. And `--full` is the only operation that discards the working state: it deletes `docs/preflight-state.json` and everything under `prompts/preflight/uni/reports/` (the step reports, `final-report.md` and `_triage.md`), so the tree looks never run. It keeps no backup.
 
 **Step 3 - read the current lines and the ledger, do not guess them.**
-Every step line is an active line: `` - [ ] `[REUSABLE]` `[ai-studio | freebuff]` `step_id: <id>` - `prompts/preflight/uni/run/...md` ``. The launcher never rewrites itself, so there is no retired form. Audit with `grep -c '^- \[ \]' prompts/preflight/uni/pf-launcher.md` (must equal the manifest step count) and confirm `grep -c 'SINGLE-USE-COMPLETED' prompts/preflight/uni/pf-launcher.md` is `0`; what is done lives only in `docs/preflight-state.json` `history[]`.
+Every step line is an active line: `` - [ ] `[REUSABLE]` `[ai-studio | freebuff]` `step_id: <id>` - `prompts/preflight/uni/run/...md` ``. Release-track lines also carry `[RELEASE-ONLY]`; a sweep skips them. The launcher never rewrites itself, so there is no retired form. Audit with `grep -c '^- \[ \]' prompts/preflight/uni/pf-launcher.md` (must equal the manifest step count) and confirm `grep -c 'SINGLE-USE-COMPLETED' prompts/preflight/uni/pf-launcher.md` is `0`; what is done lives only in `docs/preflight-state.json` `history[]`.
 
 **Step 4 - verify before reporting success.**
 - `node prompts/preflight/uni/scripts/gen-preflight.mjs --check` → `generated files in sync`

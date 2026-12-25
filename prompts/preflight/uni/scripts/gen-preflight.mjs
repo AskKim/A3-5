@@ -116,7 +116,8 @@ export function validateManifest(data) {
 
 function renderStep(step) {
   const file = `prompts/preflight/uni/${step.file}`;
-  const head = `- [ ] \`[${LABEL[step.type]}]\` \`[${step.runners.join(' | ')}]\` \`step_id: ${step.id}\` — \`${file}\``;
+  const releaseTag = trackOf(step) === 'release' ? ' `[RELEASE-ONLY]`' : '';
+  const head = `- [ ]${releaseTag} \`[${LABEL[step.type]}]\` \`[${step.runners.join(' | ')}]\` \`step_id: ${step.id}\` — \`${file}\``;
   return `${head} (${step.instruction}).`;
 }
 

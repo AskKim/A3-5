@@ -28,7 +28,8 @@ They write only through the state writer, and every write is atomic (temp file, 
 npm run preflight:lint
 npm run preflight:gen -- --write        # regenerate launcher steps after editing the manifest
 npm run preflight:report -- --write     # final report + wart table (reports/final-report.md)
-npm run preflight:report -- --gate      # exit 1 on crit/high, 2 when a step reported no counts
+npm run preflight:report -- --gate      # sweep gate: exit 1 on crit/high, 2 when a sweep step has no counts or never ran
+npm run preflight:report -- --gate --release  # release gate: also exit 2 when a release-track step never ran
 node prompts/preflight/uni/scripts/preflight-run-context.mjs --dry-run
 ```
 
