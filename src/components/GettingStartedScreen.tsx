@@ -35,7 +35,11 @@ import {
 import { useEffect, useId, useRef, useState } from 'react';
 import { type WorkspaceSettings, type WorkspaceSnapshot } from '../domain/models';
 import { SLUG_NON_ALNUM_PATTERN } from '../domain/inputSanitization';
-import { DEFAULT_WORKSPACE_NAME, evaluateSampleSizeBudget } from '../domain/onboarding';
+import {
+  DEFAULT_WORKSPACE_NAME,
+  evaluateSampleSizeBudget,
+  type GettingStartedSaveOutcome,
+} from '../domain/onboarding';
 import type { DeviceCapabilityController } from '../app/ports/deviceCapabilityDetector';
 import { isAppRouteEnabled } from '../app/ModuleHider';
 import { UI_YIELD_MS } from '@utils/timingConstants';
@@ -53,7 +57,9 @@ export interface GettingStartedScreenProps {
   /** The shell's save-failure message, shown at the button as well as in the banner. */
   errorMessage?: string | null;
   deviceCapability?: DeviceCapabilityController;
-  onComplete: (choice: GettingStartedChoice) => Promise<void> | void;
+  onComplete: (
+    choice: GettingStartedChoice
+  ) => GettingStartedSaveOutcome | void | Promise<GettingStartedSaveOutcome | void>;
   onOpenImport: () => void;
   onApplyLowMemorySettings?: (patch: Partial<WorkspaceSettings>) => void;
   onOpenSettings?: () => void;
@@ -78,6 +84,10 @@ const STEP_LABELS = ['Farm', 'Species', 'Start'] as const;
 const STEP_ONE_EXPLANATION =
   'Name your farm so it appears on your dashboard and printed pedigrees, and you can change it any time in Settings.';
 
+/** The settled sentence when the browser store has no room for the setup write. */
+const FIRST_RUN_STORAGE_FULL_SENTENCE =
+  'Could not save your workspace to browser storage — storage is full. Free some space, or export a backup, then try again.';
+
 function speciesKey(name: string): string {
   return name.trim().toLowerCase();
 }
@@ -97,6 +107,7 @@ export function GettingStartedScreen({
   onOpenSettings,
 }: GettingStartedScreenProps) {
   const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [storageFullRefusal, setStorageFullRefusal] = useState(false);
   const [welcomeBackOpen, setWelcomeBackOpen] = useState(false);
   const welcomeBackTriggerRef = useRef<HTMLButtonElement | null>(null);
   const welcomeBackWasOpenRef = useRef(false);
@@ -297,12 +308,18 @@ export function GettingStartedScreen({
   const finishOnboarding = async (chosenMode: 'sample' | 'empty' | 'import') => {
     if (busy) return;
     setBusy(true);
+    setStorageFullRefusal(false);
     try {
-      await onComplete({
+      const outcome = await onComplete({
         workspaceName: workspaceName.trim() || DEFAULT_WORKSPACE_NAME,
         speciesNames: selected,
         mode: chosenMode,
       });
+      if (outcome === 'storage-full') {
+        setStorageFullRefusal(true);
+        return;
+      }
+      if (outcome === 'failed') return;
       if (chosenMode === 'import') onOpenImport();
     } finally {
       setBusy(false);
@@ -673,6 +690,23 @@ export function GettingStartedScreen({
           )}
         </div>
 
+        {storageFullRefusal && (
+          <div className="space-y-2">
+            <div
+              role="alert"
+              className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs font-medium text-[var(--workspace-ink)]"
+            >
+              {FIRST_RUN_STORAGE_FULL_SENTENCE}
+            </div>
+            <button
+              type="button"
+              onClick={onOpenImport}
+              className="min-h-[40px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95"
+            >
+              Open Recovery &amp; Backups
+            </button>
+          </div>
+        )}
         {busy && (
           <p
             role="status"
