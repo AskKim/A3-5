@@ -178,15 +178,19 @@ interface ElementOwnershipInfo {
   readonly status: AppModuleStatus | null;
 }
 
+/** Caps text by whole characters so an emoji or accented pair is never cut in half. */
+function truncateLabel(text: string, maxChars: number): string {
+  if (text.length <= maxChars) return text;
+  return `${Array.from(text).slice(0, maxChars - 1).join('')}…`;
+}
+
 function readElementLabel(target: Element): string {
   const heading = target.closest('h1, h2, h3, h4, h5, h6');
   const headingText = heading?.textContent?.trim();
-  if (headingText) {
-    return headingText.length > 36 ? `${headingText.slice(0, 35)}…` : headingText;
-  }
+  if (headingText) return truncateLabel(headingText, 36);
   if (/^H[1-6]$/.test(target.tagName)) {
     const selfText = target.textContent?.trim();
-    if (selfText) return selfText.length > 36 ? `${selfText.slice(0, 35)}…` : selfText;
+    if (selfText) return truncateLabel(selfText, 36);
   }
   return target.tagName.toLowerCase();
 }
