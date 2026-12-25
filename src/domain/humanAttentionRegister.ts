@@ -10,10 +10,13 @@
  *
  * Human Attention Register (`@domain/humanAttentionRegister.ts`).
  *
- * The single source of the owner's queue, rendered by `HumanAttentionRegisterPage` under Admin and
- * checked for currency by `scripts/verify-human-register.ts` (`npm run verify:human-register`).
- * `.github/workflows/release.yml` prints the open rows from `scripts/print-owner-queue.ts` and never
- * blocks on them.
+ * The code mirror of `HUMAN_QUEUE.md` at the repo root, which is the one source of the owner's
+ * queue and the place to edit a row. This module exists so `HumanAttentionRegisterPage` under
+ * Admin, `scripts/print-owner-queue.ts` (`.github/workflows/release.yml`), `scripts/owner-register-digest.ts`
+ * and `scripts/verify-human-register.ts` (`npm run verify:human-register`) share the same row data.
+ * The verify check fails when `HUMAN_QUEUE.md` and this list disagree in any row, field, tier or
+ * evidence anchor, and when Kim's warning rule is missing from the markdown. The release workflow
+ * prints the open rows and never blocks on them.
  *
  * Every item carries a `tier`:
  *   - `hard` — proceeding would break something, or it is an external structural prerequisite no
