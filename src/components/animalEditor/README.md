@@ -17,4 +17,5 @@ export names; callers do not change. Behaviour, wording, ids and test selectors 
 | `DeleteAnimalDialog.tsx` | The screen before a delete: exact use counts, Keep it, Archive it and Delete anyway. |
 | `EarNumberCollisionDialog.tsx` | The dialog that replaces a silent duplicate-ear-number save with Edit, species settings and Add anyway. |
 | `EditorWarning.tsx` | The shared warning box for the editor's save-time alerts, with headline, detail and action buttons. |
+| `useAnimalEditorRules.ts` | The derived rules block — cage occupancy and capacity warnings, parent candidates and cycle checks, sex-change and ear-number collisions, genetics specs, carrier lists and their handlers. |
 | `animalEditorClasses.ts` | The shared Tailwind class strings used by the split parts. |
