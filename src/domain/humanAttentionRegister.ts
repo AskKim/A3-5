@@ -1026,7 +1026,7 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
             path: 'docs/agent/findings/WALK-TASKS-1-2026-12-22.md',
             contains: 'Home → Week Ahead hides breeding-linked tasks, but Tasks still lists them',
           },
-          { path: 'src/components/HomeSpeciesScreen.tsx', contains: '!task.linkedBreedingId' },
+          { path: 'src/components/home/HomeWeekAheadAgenda.tsx', contains: '!task.linkedBreedingId' },
           {
             path: 'src/components/TasksScreen.tsx',
             contains: 'linkedBreedingId: editingTask.linkedBreedingId',

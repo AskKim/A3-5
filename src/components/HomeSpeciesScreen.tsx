@@ -21,11 +21,7 @@ import {
   ArrowUp,
   ArrowUpToLine,
   Baby,
-  CalendarDays,
   Check,
-  ChevronDown,
-  ChevronUp,
-  Download,
   GripVertical,
   Plus,
   ShieldAlert,
@@ -42,7 +38,7 @@ import {
   evaluateSpeciesMemoReminderAlert,
   evaluateSpeciesNeedsAttentionAlert,
 } from '../domain/alerts';
-import { buildMultiSpeciesAgenda, formatSystemTaskTitle } from '../domain/calendarExport';
+import { formatSystemTaskTitle } from '../domain/calendarExport';
 import { isAppRouteEnabled } from '../app/ModuleHider';
 import { FIRST_ANIMAL_DOOR_KEY } from '../domain/models';
 import { getSafeSessionStorage } from '../app/ports/storageProbes';
@@ -59,6 +55,7 @@ import {
 import { SampleDataNotice } from './SampleDataNotice';
 import { SampleDataNudges } from './SampleDataNudges';
 import { HomeSummaryStrip } from './home/HomeSummaryStrip';
+import { HomeWeekAheadAgenda } from './home/HomeWeekAheadAgenda';
 import type { WorkspaceRoute, WorkspaceStore } from '../hooks/workspaceStore/storeFacades';
 import type { DeviceCapabilityController } from '../app/ports/deviceCapabilityDetector';
 import type { BackupStatusEvaluation } from '../domain/backupStatus';
@@ -320,41 +317,6 @@ export function HomeSpeciesScreen({
     ]
   );
 
-  const agendaTasks = useMemo(
-    () =>
-      breedingEnabled
-        ? snapshot.tasks
-        : snapshot.tasks.filter((task) => !task.linkedBreedingId),
-    [snapshot.tasks, breedingEnabled]
-  );
-
-  const agenda = useMemo(
-    () =>
-      buildMultiSpeciesAgenda({
-        tasks: agendaTasks,
-        animals: snapshot.animals,
-        // Breeding items, breeding-linked tasks and their counts belong to the breeding module;
-        // with it hidden the agenda must not advertise a due date or a door into the hidden screen.
-        breedings: breedingEnabled ? snapshot.breedings : [],
-        speciesProfiles: snapshot.speciesProfiles,
-        calendarSync: snapshot.settings.calendarSync,
-        todayIso: today,
-        horizonDays: agendaHorizonDays,
-        speciesFilter: agendaSpeciesFilter || undefined,
-      }),
-    [
-      agendaTasks,
-      snapshot.animals,
-      snapshot.breedings,
-      snapshot.speciesProfiles,
-      snapshot.settings.calendarSync,
-      today,
-      agendaHorizonDays,
-      agendaSpeciesFilter,
-      breedingEnabled,
-    ]
-  );
-
   const handleDropOnCard = (targetId: string) => {
     if (!draggedSpeciesId || draggedSpeciesId === targetId) {
       setDraggedSpeciesId(null);
@@ -373,12 +335,6 @@ export function HomeSpeciesScreen({
     setDraggedSpeciesId(null);
     setDragOverSpeciesId(null);
   };
-
-  const exportableTasks = agenda.exportableTasks;
-  const exportableCount = exportableTasks.length;
-  const agendaFilenameHint = agendaSpeciesFilter
-    ? `${agendaSpeciesFilter}-next-${agendaHorizonDays}d-agenda`
-    : `workspace-all-species-next-${agendaHorizonDays}d-agenda`;
 
   return (
     <div className="flex flex-col gap-6">
@@ -447,193 +403,22 @@ export function HomeSpeciesScreen({
 
       {/* Multi-Species Week-Ahead Workspace Agenda (All Added Species) */}
       {tasksEnabled && snapshot.speciesProfiles.length > 0 && (
-        <section
-          aria-label="Week Ahead — Next 7 Days"
-          className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl overflow-hidden"
-        >
-          <div className="px-4 py-2.5">
-            <button
-              type="button"
-              onClick={() => setAgendaOpen((prev) => !prev)}
-              aria-expanded={agendaOpen}
-              aria-label={`Week Ahead — Next ${agendaHorizonDays} Days`}
-              className="w-full flex items-start gap-2 text-left min-w-0 min-h-6"
-            >
-              <CalendarDays className="w-4 h-4 mt-0.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
-              <span className="flex flex-1 min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
-                <span className="text-xs sm:text-sm font-semibold text-[var(--workspace-ink)] whitespace-nowrap">
-                  Week Ahead<span className="hidden sm:inline"> &mdash; Next {agendaHorizonDays} Days</span>
-                </span>
-                <span className="text-[11px] font-mono tabular-nums text-[var(--workspace-ink)] whitespace-nowrap">
-                  {agenda.items.length === 0
-                    ? 'Clear'
-                    : `${agenda.overdueCount > 0 ? `${agenda.overdueCount} overdue · ` : ''}${agenda.todayCount} today · ${agenda.upcomingCount} upcoming`}
-                </span>
-              </span>
-              {agendaOpen ? (
-                <ChevronUp className="w-4 h-4 mt-0.5 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
-              ) : (
-                <ChevronDown className="w-4 h-4 mt-0.5 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
-              )}
-            </button>
-          </div>
-
-          {agendaOpen && (
-            <div className="px-4 pb-4 pt-2 border-t border-[var(--workspace-border)] space-y-3 bg-[var(--workspace-canvas)]/45">
-              {isAppRouteEnabled('ics-calendar') && (onExportTasksToCalendar || store) && (
-                <div className="flex items-center gap-2">
-                  {onExportTasksToCalendar && (
-                    <button
-                      disabled={!exportableCount}
-                      onClick={() => onExportTasksToCalendar(exportableTasks, agendaFilenameHint)}
-                      aria-label="Export calendar (.ICS)"
-                      className={AGENDA_EXPORT_BUTTON_CLASS}
-                    >
-                      <Download className="w-3.5 h-3.5" aria-hidden="true" />
-                      Export .ICS ({exportableCount})
-                    </button>
-                  )}
-                  {store && (
-                    <button
-                      disabled={!exportableCount}
-                      onClick={() =>
-                        store.setPendingCalendarSync({
-                          tasks: exportableTasks,
-                          filenameHint: agendaFilenameHint,
-                        })
-                      }
-                      className={AGENDA_EXPORT_BUTTON_CLASS}
-                    >
-                      <CalendarDays className="w-3.5 h-3.5" aria-hidden="true" />
-                      Google Calendar ({exportableCount})
-                    </button>
-                  )}
-                </div>
-              )}
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => setAgendaHorizonDays(7)}
-                    aria-pressed={agendaHorizonDays === 7}
-                    className={`min-h-[30px] px-2.5 py-1 rounded-lg text-[11px] font-medium border ${
-                      agendaHorizonDays === 7
-                        ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] border-[var(--workspace-sage)]'
-                        : 'bg-[var(--workspace-surface)] text-[var(--workspace-ink)] border-[var(--workspace-border)]'
-                    }`}
-                  >
-                    Next 7 Days
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setAgendaHorizonDays(14)}
-                    aria-pressed={agendaHorizonDays === 14}
-                    className={`min-h-[30px] px-2.5 py-1 rounded-lg text-[11px] font-medium border ${
-                      agendaHorizonDays === 14
-                        ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] border-[var(--workspace-sage)]'
-                        : 'bg-[var(--workspace-surface)] text-[var(--workspace-ink)] border-[var(--workspace-border)]'
-                    }`}
-                  >
-                    Next 14 Days
-                  </button>
-                </div>
-
-                {snapshot.speciesProfiles.length > 1 && (
-                  <select
-                    aria-label="Filter agenda by added species"
-                    value={agendaSpeciesFilter}
-                    onChange={(e) => setAgendaSpeciesFilter(e.target.value)}
-                    className="min-h-[30px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
-                  >
-                    <option value="">All Added Species ({snapshot.speciesProfiles.length})</option>
-                    {snapshot.speciesProfiles.map((sp) => (
-                      <option key={sp.id} value={sp.name}>
-                        {sp.name} Only
-                      </option>
-                    ))}
-                  </select>
-                )}
-              </div>
-
-              {agenda.items.length === 0 ? (
-                <div className="py-4 text-center text-xs text-[var(--workspace-muted)]">
-                  {agendaHorizonDays === 7
-                    ? 'No tasks or expected births scheduled within the next 7 days. Switch to Next 14 Days above, or add a task in Tasks.'
-                    : 'No tasks or expected births scheduled within the next 14 days. Add a task in Tasks to see it here.'}
-                </div>
-              ) : (
-                <ul className="divide-y divide-[var(--workspace-border)]/70 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] overflow-hidden">
-                  {agenda.items.map((item) => (
-                    <li
-                      key={item.id}
-                      className="px-3 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
-                    >
-                      <div className="flex items-start gap-2.5 min-w-0">
-                        {item.kind === 'task' && item.task && onToggleTaskCompleted ? (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              if (item.task) onToggleTaskCompleted(item.task);
-                            }}
-                            aria-label={`Complete task ${item.title}`}
-                            title="Mark task completed"
-                            className="w-6 h-6 mt-0.5 rounded border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] flex items-center justify-center shrink-0"
-                          />
-                        ) : (
-                          <Baby
-                            className="w-4 h-4 mt-0.5 text-[var(--workspace-sage)] shrink-0"
-                            aria-hidden="true"
-                          />
-                        )}
-                        <div className="min-w-0">
-                          <div className="font-semibold text-[var(--workspace-ink)] break-words whitespace-normal">
-                            {item.title}
-                          </div>
-                          <div className="text-[11px] text-[var(--workspace-ink)]">
-                            <span
-                              className={`font-mono font-medium mr-1.5 ${
-                                item.isOverdue
-                                  ? 'text-[var(--workspace-danger)]'
-                                  : item.isDueToday
-                                    ? 'text-[var(--workspace-terracotta)]'
-                                    : 'text-[var(--workspace-ink)]'
-                              }`}
-                            >
-                              {item.dueDateIso}
-                              {item.isOverdue
-                                ? ' (Overdue)'
-                                : item.isDueToday
-                                  ? ' (Today)'
-                                  : ''}
-                            </span>
-                            &middot; {item.subtitle}
-                          </div>
-                        </div>
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() =>
-                          onOpenSpecies(
-                            item.species,
-                            item.kind === 'birth'
-                              ? 'breeding'
-                              : dashboardEnabled
-                                ? 'dashboard'
-                                : 'tasks'
-                          )
-                        }
-                        className="self-start sm:self-center min-h-[28px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-[11px] font-medium whitespace-nowrap shrink-0"
-                      >
-                        Open {item.species}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          )}
-        </section>
+        <HomeWeekAheadAgenda
+          snapshot={snapshot}
+          store={store}
+          breedingEnabled={breedingEnabled}
+          dashboardEnabled={dashboardEnabled}
+          today={today}
+          agendaOpen={agendaOpen}
+          setAgendaOpen={setAgendaOpen}
+          agendaHorizonDays={agendaHorizonDays}
+          setAgendaHorizonDays={setAgendaHorizonDays}
+          agendaSpeciesFilter={agendaSpeciesFilter}
+          setAgendaSpeciesFilter={setAgendaSpeciesFilter}
+          onOpenSpecies={onOpenSpecies}
+          onToggleTaskCompleted={onToggleTaskCompleted}
+          onExportTasksToCalendar={onExportTasksToCalendar}
+        />
       )}
 
       {/*

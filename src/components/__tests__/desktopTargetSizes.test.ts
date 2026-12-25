@@ -32,7 +32,7 @@ const CHECKS: ReadonlyArray<{ file: string; control: string; pattern: RegExp }> 
     pattern: /className=\{APP_FOOTER_LINK\}[\s\S]{0,120}<BookOpen/,
   },
   {
-    file: 'src/components/HomeSpeciesScreen.tsx',
+    file: 'src/components/home/HomeWeekAheadAgenda.tsx',
     control: 'Week Ahead toggle',
     pattern: /aria-label=\{`Week Ahead[\s\S]{0,160}className="[^"]*min-h-6[^"]*"/,
   },
