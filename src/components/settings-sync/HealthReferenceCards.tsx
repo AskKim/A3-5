@@ -71,6 +71,44 @@ interface HealthWikiCardsSectionProps {
   readonly setRestrictedReasonDraft: Dispatch<SetStateAction<string>>;
 }
 
+function SourceField({
+  id,
+  label,
+  maxLength,
+  placeholder,
+  value,
+  onChange,
+  className = 'space-y-1',
+}: {
+  id: string;
+  label: string;
+  maxLength: number;
+  placeholder: string;
+  value: string;
+  onChange: (value: string) => void;
+  className?: string;
+}) {
+  return (
+    <div className={className}>
+      <label
+        htmlFor={id}
+        className="text-[11px] font-semibold text-[var(--workspace-muted)] block"
+      >
+        {label}
+      </label>
+      <input
+        id={id}
+        type="text"
+        maxLength={maxLength}
+        placeholder={placeholder}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="w-full min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
+      />
+    </div>
+  );
+}
+
 export function HealthWikiCardsSection({
   speciesName,
   allowedLanguages,
@@ -116,32 +154,26 @@ export function HealthWikiCardsSection({
   const lastRestrictedRef = useRef<{ key: string; at: number } | null>(null);
   const [blockedPreferredKey, setBlockedPreferredKey] = useState<string | null>(null);
   const [blockedRestrictedKey, setBlockedRestrictedKey] = useState<string | null>(null);
-  const submitPreferred = (e: FormEvent) => {
+  const submitOnce = (
+    e: FormEvent,
+    key: string,
+    lastRef: { current: { key: string; at: number } | null },
+    setBlocked: Dispatch<SetStateAction<string | null>>,
+    add: (e: FormEvent) => void
+  ) => {
     e.preventDefault();
     const now = Date.now();
-    const last = lastPreferredRef.current;
-    if (last && last.key === preferredKey && now - last.at < 400) return;
-    lastPreferredRef.current = { key: preferredKey, at: now };
-    setBlockedPreferredKey(preferredKey);
-    window.setTimeout(
-      () => setBlockedPreferredKey((cur) => (cur === preferredKey ? null : cur)),
-      400
-    );
-    handleAddPreferredSource(e);
+    const last = lastRef.current;
+    if (last && last.key === key && now - last.at < 400) return;
+    lastRef.current = { key, at: now };
+    setBlocked(key);
+    window.setTimeout(() => setBlocked((cur) => (cur === key ? null : cur)), 400);
+    add(e);
   };
-  const submitRestricted = (e: FormEvent) => {
-    e.preventDefault();
-    const now = Date.now();
-    const last = lastRestrictedRef.current;
-    if (last && last.key === restrictedKey && now - last.at < 400) return;
-    lastRestrictedRef.current = { key: restrictedKey, at: now };
-    setBlockedRestrictedKey(restrictedKey);
-    window.setTimeout(
-      () => setBlockedRestrictedKey((cur) => (cur === restrictedKey ? null : cur)),
-      400
-    );
-    handleAddRestrictedSource(e);
-  };
+  const submitPreferred = (e: FormEvent) =>
+    submitOnce(e, preferredKey, lastPreferredRef, setBlockedPreferredKey, handleAddPreferredSource);
+  const submitRestricted = (e: FormEvent) =>
+    submitOnce(e, restrictedKey, lastRestrictedRef, setBlockedRestrictedKey, handleAddRestrictedSource);
   return (
     <section className="space-y-3 border-t border-[var(--workspace-border)] pt-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -338,58 +370,32 @@ export function HealthWikiCardsSection({
               onSubmit={submitPreferred}
               className="grid grid-cols-1 sm:grid-cols-3 gap-2 items-end pt-1"
             >
-              <div className="space-y-1">
-                <label
-                  htmlFor={preferredNameInputId}
-                  className="text-[11px] font-semibold text-[var(--workspace-muted)] block"
-                >
-                  Preferred Source Name
-                </label>
-                <input
-                  id={preferredNameInputId}
-                  type="text"
-                  maxLength={140}
-                  placeholder="e.g. University of Guelph"
-                  value={preferredNameDraft}
-                  onChange={(e) => setPreferredNameDraft(e.target.value)}
-                  className="w-full min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
-                />
-              </div>
-              <div className="space-y-1">
-                <label
-                  htmlFor={preferredDomainInputId}
-                  className="text-[11px] font-semibold text-[var(--workspace-muted)] block"
-                >
-                  Domain or Suffix (optional)
-                </label>
-                <input
-                  id={preferredDomainInputId}
-                  type="text"
-                  maxLength={160}
-                  placeholder="e.g. uoguelph.ca or .edu"
-                  value={preferredDomainDraft}
-                  onChange={(e) => setPreferredDomainDraft(e.target.value)}
-                  className="w-full min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
-                />
-              </div>
+                    <SourceField
+                      id={preferredNameInputId}
+                      label="Preferred Source Name"
+                      maxLength={140}
+                      placeholder="e.g. University of Guelph"
+                      value={preferredNameDraft}
+                      onChange={setPreferredNameDraft}
+                    />
+                    <SourceField
+                      id={preferredDomainInputId}
+                      label="Domain or Suffix (optional)"
+                      maxLength={160}
+                      placeholder="e.g. uoguelph.ca or .edu"
+                      value={preferredDomainDraft}
+                      onChange={setPreferredDomainDraft}
+                    />
               <div className="flex items-end gap-2">
-                <div className="flex-1 min-w-0 space-y-1">
-                  <label
-                    htmlFor={preferredDescInputId}
-                    className="text-[11px] font-semibold text-[var(--workspace-muted)] block"
-                  >
-                    Note (optional)
-                  </label>
-                  <input
-                    id={preferredDescInputId}
-                    type="text"
-                    maxLength={220}
-                    placeholder="Why preferred"
-                    value={preferredDescDraft}
-                    onChange={(e) => setPreferredDescDraft(e.target.value)}
-                    className="w-full min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
-                  />
-                </div>
+                    <SourceField
+                      id={preferredDescInputId}
+                      label="Note (optional)"
+                      maxLength={220}
+                      placeholder="Why preferred"
+                      value={preferredDescDraft}
+                      onChange={setPreferredDescDraft}
+                        className="flex-1 min-w-0 space-y-1"
+                    />
                 <button
                   type="submit"
                   disabled={blockedPreferredKey === preferredKey}
@@ -485,58 +491,32 @@ export function HealthWikiCardsSection({
               onSubmit={submitRestricted}
               className="grid grid-cols-1 sm:grid-cols-3 gap-2 items-end pt-1"
             >
-              <div className="space-y-1">
-                <label
-                  htmlFor={restrictedNameInputId}
-                  className="text-[11px] font-semibold text-[var(--workspace-muted)] block"
-                >
-                  Source Name
-                </label>
-                <input
-                  id={restrictedNameInputId}
-                  type="text"
-                  maxLength={120}
-                  placeholder="e.g. Example Pet Blog"
-                  value={restrictedNameDraft}
-                  onChange={(e) => setRestrictedNameDraft(e.target.value)}
-                  className="w-full min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
-                />
-              </div>
-              <div className="space-y-1">
-                <label
-                  htmlFor={restrictedDomainInputId}
-                  className="text-[11px] font-semibold text-[var(--workspace-muted)] block"
-                >
-                  Domain (optional)
-                </label>
-                <input
-                  id={restrictedDomainInputId}
-                  type="text"
-                  maxLength={160}
-                  placeholder="e.g. example.org"
-                  value={restrictedDomainDraft}
-                  onChange={(e) => setRestrictedDomainDraft(e.target.value)}
-                  className="w-full min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
-                />
-              </div>
+                    <SourceField
+                      id={restrictedNameInputId}
+                      label="Source Name"
+                      maxLength={120}
+                      placeholder="e.g. Example Pet Blog"
+                      value={restrictedNameDraft}
+                      onChange={setRestrictedNameDraft}
+                    />
+                    <SourceField
+                      id={restrictedDomainInputId}
+                      label="Domain (optional)"
+                      maxLength={160}
+                      placeholder="e.g. example.org"
+                      value={restrictedDomainDraft}
+                      onChange={setRestrictedDomainDraft}
+                    />
               <div className="flex items-end gap-2">
-                <div className="flex-1 min-w-0 space-y-1">
-                  <label
-                    htmlFor={restrictedReasonInputId}
-                    className="text-[11px] font-semibold text-[var(--workspace-muted)] block"
-                  >
-                    Reason (optional)
-                  </label>
-                  <input
-                    id={restrictedReasonInputId}
-                    type="text"
-                    maxLength={220}
-                    placeholder="Why restricted"
-                    value={restrictedReasonDraft}
-                    onChange={(e) => setRestrictedReasonDraft(e.target.value)}
-                    className="w-full min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
-                  />
-                </div>
+                    <SourceField
+                      id={restrictedReasonInputId}
+                      label="Reason (optional)"
+                      maxLength={220}
+                      placeholder="Why restricted"
+                      value={restrictedReasonDraft}
+                      onChange={setRestrictedReasonDraft}
+                        className="flex-1 min-w-0 space-y-1"
+                    />
                 <button
                   type="submit"
                   disabled={blockedRestrictedKey === restrictedKey}

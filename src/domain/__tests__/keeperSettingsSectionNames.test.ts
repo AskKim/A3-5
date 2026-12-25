@@ -7,7 +7,7 @@
  * the name is not a section Settings shows.
  * PART 2 — FOR AI / DEVELOPERS: the accepted names are read from the source, never copied: each
  * section's own `<h2>` span in `SECTION_FILES`, the Jump-to-Section tab labels in
- * `useSettingsSyncBindings.tsx`, and the Quick Launcher labels on that screen
+ * `useSettingsViewDerived.tsx`, and the Quick Launcher labels on that screen
  * (`SettingsOverviewPanel.tsx`), because a path may go through a launcher such as `Developer`. The scan
  * then matches `Settings → <name>` and `Settings -> <name>`
  * across `src/` (tests excluded) and requires each name to equal a real label or to start with one, so
@@ -31,7 +31,7 @@ const SECTION_FILES = [
   'StorageMemorySection.tsx',
   'BackupInstallShortcutsSection.tsx',
 ];
-const JUMP_NAV_FILE = path.join(SETTINGS_DIR, 'useSettingsSyncBindings.tsx');
+const JUMP_NAV_FILE = path.join(SETTINGS_DIR, 'useSettingsViewDerived.tsx');
 const LAUNCHERS_FILE = path.join(SETTINGS_DIR, 'SettingsOverviewPanel.tsx');
 
 /** GitHub's own Settings page, never a screen in this app. */
@@ -59,9 +59,16 @@ function sectionNames(): string[] {
       );
       continue;
     }
-    const h2 = /<h2\b[\s\S]*?<\/h2>/.exec(read(path.join(SETTINGS_DIR, file)));
+    const source = read(path.join(SETTINGS_DIR, file));
+    const h2 = /<h2\b[\s\S]*?<\/h2>/.exec(source);
     const span = h2 ? /<span>([^<]+)<\/span>/.exec(h2[0]) : null;
-    if (span?.[1]) names.push(decodeHtml(span[1]));
+    if (span?.[1]) {
+      names.push(decodeHtml(span[1]));
+      continue;
+    }
+    // Sections that render through the shared SettingsSectionFrame pass their heading as a title prop.
+    const frameTitle = /<SettingsSectionFrame[\s\S]*?\btitle="([^"]+)"/.exec(source);
+    if (frameTitle?.[1]) names.push(decodeHtml(frameTitle[1]));
   }
   return names;
 }
