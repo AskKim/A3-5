@@ -95,7 +95,7 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
                 type="text"
                 value={ledgerQuery}
                 onChange={(e) => setLedgerQuery(e.target.value)}
-                placeholder="Search parent, date, notes..."
+                placeholder="Search..."
                 aria-label="Filter breeding ledger"
                 className="w-full min-h-[44px] pl-8 pr-12 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
               />
