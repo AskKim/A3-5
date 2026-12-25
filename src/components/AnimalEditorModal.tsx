@@ -34,6 +34,14 @@ import { AnimalEditorOffloadPrompt } from './animalEditor/AnimalEditorOffloadPro
 import { AnimalEditorPhotoSection } from './animalEditor/AnimalEditorPhotoSection';
 import { AnimalEditorGeneticsSection } from './animalEditor/AnimalEditorGeneticsSection';
 import { AnimalEditorSpeciesFields } from './animalEditor/AnimalEditorSpeciesFields';
+import {
+  AnimalEditorOptionalDetailsFields,
+  AnimalEditorDetailsFields,
+} from './animalEditor/AnimalEditorDetailsFields';
+import {
+  AnimalEditorBasicsFields,
+  AnimalEditorParentsFields,
+} from './animalEditor/AnimalEditorBasicFields';
 import { AnimalEditorFooter } from './animalEditor/AnimalEditorFooter';
 import { AnimalEditorSaveFeedback } from './animalEditor/AnimalEditorSaveFeedback';
 import {
@@ -714,88 +722,47 @@ export function AnimalEditorModal({
 
           {/* The basics come first; paperwork a keeper may never need is folded away and labeled
               optional, so nothing is required that was not required before. */}
-          <details className={DETAILS_CLASS}>
-            <summary className={DETAILS_SUMMARY_CLASS}>
-              {isAppRouteEnabled('pedigree-cards')
-                ? 'More details (optional) — owner, cost, sale and removal from breeding'
-                : 'More details (optional) — owner, cost and sale'}
-            </summary>
-            <div className={DETAILS_BODY_CLASS}>
-<AnimalEditorOwnershipFields
-              baseId={baseId}
-              ownershipType={ownershipType}
-              setOwnershipType={setOwnershipType}
-              purchaseCostInput={purchaseCostInput}
-              setPurchaseCostInput={setPurchaseCostInput}
-              resolvedCurrency={resolvedCurrency}
-            />
-
-          {status === 'Sold' && (
-<AnimalEditorSaleDetails
-              baseId={baseId}
-              soldDateIso={soldDateIso}
-              setSoldDateIso={setSoldDateIso}
-              resolvedCurrency={resolvedCurrency}
-              salePriceInput={salePriceInput}
-              setSalePriceInput={setSalePriceInput}
-              buyerName={buyerName}
-              setBuyerName={setBuyerName}
-            />
-          )}
-
-          {status === 'Deceased' && (
-<AnimalEditorLossDetails
-              baseId={baseId}
-              deceasedDateIso={deceasedDateIso}
-              setDeceasedDateIso={setDeceasedDateIso}
-              deathCause={deathCause}
-              setDeathCause={setDeathCause}
-            />
-          )}
-
-<AnimalEditorVisibilityToggles
-              archived={archived}
-              setArchived={setArchived}
-              setForSale={setForSale}
-              setPendingCapacityWarning={setPendingCapacityWarning}
-              needsAttention={needsAttention}
-              setNeedsAttention={setNeedsAttention}
-              idLabels={idLabels}
-            />
-
-          {isAppRouteEnabled('pedigree-cards') &&
-            status !== 'Sold' &&
-            status !== 'Deceased' &&
-            status !== 'Archived' &&
-            !archived &&
-            ownershipType !== 'Reference' && (
-<AnimalEditorShowcasePanel
-              forSale={forSale}
-              setForSale={setForSale}
-              activeWithdrawal={activeWithdrawal}
-              baseId={baseId}
-              resolvedCurrency={resolvedCurrency}
-              askingPriceInput={askingPriceInput}
-              setAskingPriceInput={setAskingPriceInput}
-              saleNotes={saleNotes}
-              setSaleNotes={setSaleNotes}
-            />
-            )}
-
-<AnimalEditorCullPanel
-              baseId={baseId}
-              culled={culled}
-              setCulled={setCulled}
-              cullKind={cullKind}
-              setCullKind={setCullKind}
-              setPendingWithdrawalWarning={setPendingWithdrawalWarning}
-              cullDateIso={cullDateIso}
-              setCullDateIso={setCullDateIso}
-              cullReason={cullReason}
-              setCullReason={setCullReason}
-            />
-            </div>
-          </details>
+          <AnimalEditorOptionalDetailsFields
+            baseId={baseId}
+            status={status}
+            ownershipType={ownershipType}
+            setOwnershipType={setOwnershipType}
+            purchaseCostInput={purchaseCostInput}
+            setPurchaseCostInput={setPurchaseCostInput}
+            resolvedCurrency={resolvedCurrency}
+            soldDateIso={soldDateIso}
+            setSoldDateIso={setSoldDateIso}
+            salePriceInput={salePriceInput}
+            setSalePriceInput={setSalePriceInput}
+            buyerName={buyerName}
+            setBuyerName={setBuyerName}
+            deceasedDateIso={deceasedDateIso}
+            setDeceasedDateIso={setDeceasedDateIso}
+            deathCause={deathCause}
+            setDeathCause={setDeathCause}
+            archived={archived}
+            setArchived={setArchived}
+            setForSale={setForSale}
+            setPendingCapacityWarning={setPendingCapacityWarning}
+            needsAttention={needsAttention}
+            setNeedsAttention={setNeedsAttention}
+            idLabels={idLabels}
+            forSale={forSale}
+            activeWithdrawal={activeWithdrawal}
+            askingPriceInput={askingPriceInput}
+            setAskingPriceInput={setAskingPriceInput}
+            saleNotes={saleNotes}
+            setSaleNotes={setSaleNotes}
+            culled={culled}
+            setCulled={setCulled}
+            cullKind={cullKind}
+            setCullKind={setCullKind}
+            setPendingWithdrawalWarning={setPendingWithdrawalWarning}
+            cullDateIso={cullDateIso}
+            setCullDateIso={setCullDateIso}
+            cullReason={cullReason}
+            setCullReason={setCullReason}
+          />
 
           <AnimalEditorSpeciesFields
             speciesProfile={speciesProfile}
@@ -816,300 +783,98 @@ export function AnimalEditorModal({
             setPendingCapacityWarning={setPendingCapacityWarning}
           />
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div>
-              <div role="group" aria-labelledby={`${baseId}-birth-date-label`}>
-                <label
-                  id={`${baseId}-birth-date-label`}
-                  htmlFor={`${baseId}-birth-date`}
-                  className={FIELD_LABEL_CLASS}
-                >
-                  Birth Date
-                </label>
-                <div className="aad-date flex items-center w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono focus-within:ring-2 focus-within:ring-[var(--workspace-sage)]/40">
-                  <input
-                    id={`${baseId}-birth-date`}
-                    ref={birthMonthInputRef}
-                    type="text"
-                    inputMode="numeric"
-                    maxLength={2}
-                    placeholder="mm"
-                    aria-label="Birth month"
-                    value={birthDateParts.month}
-                    onFocus={selectBirthDatePart}
-                    onChange={(e) => handleBirthDatePartChange('month', e.target.value)}
-                    className="w-[2.5ch] min-h-6 min-w-6 bg-transparent text-center outline-none"
-                  />
-                  <span aria-hidden="true" className="px-0.5 text-[var(--workspace-muted)]">
-                    /
-                  </span>
-                  <input
-                    ref={birthDayInputRef}
-                    type="text"
-                    inputMode="numeric"
-                    maxLength={2}
-                    placeholder="dd"
-                    aria-label="Birth day"
-                    value={birthDateParts.day}
-                    onFocus={selectBirthDatePart}
-                    onChange={(e) => handleBirthDatePartChange('day', e.target.value)}
-                    className="w-[2.5ch] min-h-6 min-w-6 bg-transparent text-center outline-none"
-                  />
-                  <span aria-hidden="true" className="px-0.5 text-[var(--workspace-muted)]">
-                    /
-                  </span>
-                  <input
-                    ref={birthYearInputRef}
-                    type="text"
-                    inputMode="numeric"
-                    maxLength={4}
-                    placeholder="yyyy"
-                    aria-label="Birth year"
-                    value={birthDateParts.year}
-                    onFocus={selectBirthDatePart}
-                    onChange={(e) => handleBirthDatePartChange('year', e.target.value)}
-                    className="w-[4.5ch] min-h-6 bg-transparent outline-none"
-                  />
-                  <button
-                    type="button"
-                    aria-label="Choose a birth date"
-                    onClick={openBirthDatePicker}
-                    className="ml-auto min-h-[32px] min-w-[32px] -my-1 -mr-1 flex items-center justify-center rounded-md hover:bg-[var(--workspace-subtle)]"
-                  >
-                    <CalendarDays className="w-4 h-4" aria-hidden="true" />
-                  </button>
-                </div>
-                <input
-                  ref={birthPickerInputRef}
-                  type="date"
-                  tabIndex={-1}
-                  aria-hidden="true"
-                  value={birthDateIso}
-                  onChange={(e) => {
-                    lastEmittedBirthDateIsoRef.current = e.target.value;
-                    setBirthDateIso(e.target.value);
-                    setBirthDateParts(splitIsoDateParts(e.target.value));
-                  }}
-                  className="sr-only"
-                />
-              </div>
-            </div>
+          <AnimalEditorBasicsFields
+            baseId={baseId}
+            birthDateParts={birthDateParts}
+            setBirthDateParts={setBirthDateParts}
+            lastEmittedBirthDateIsoRef={lastEmittedBirthDateIsoRef}
+            birthPickerInputRef={birthPickerInputRef}
+            birthMonthInputRef={birthMonthInputRef}
+            birthDayInputRef={birthDayInputRef}
+            birthYearInputRef={birthYearInputRef}
+            selectBirthDatePart={selectBirthDatePart}
+            handleBirthDatePartChange={handleBirthDatePartChange}
+            openBirthDatePicker={openBirthDatePicker}
+            birthDateIso={birthDateIso}
+            setBirthDateIso={setBirthDateIso}
+            weightInput={weightInput}
+            setWeightInput={setWeightInput}
+            weightUnit={weightUnit}
+            setWeightUnit={setWeightUnit}
+            weightMeta={weightMeta}
+            weightError={weightError}
+            showsEnabled={showsEnabled}
+            legsCount={legsCount}
+            setLegsCount={setLegsCount}
+            legsFieldError={legsFieldError}
+            setLegsFieldError={setLegsFieldError}
+          />
 
-            <RecordField
-              htmlFor={`${baseId}-weight`}
-              labelClassName={FIELD_LABEL_CLASS}
-              label={<>Weight</>}
-            >
-              <WeightField
-                id={`${baseId}-weight`}
-                value={weightInput}
-                unit={weightUnit}
-                onValueChange={setWeightInput}
-                onUnitChange={setWeightUnit}
-                placeholder={weightMeta.placeholder}
-                ariaInvalid={Boolean(weightError)}
-                ariaDescribedBy={weightError ? `${baseId}-weight-error` : undefined}
-              />
-              {weightError && (
-                <p
-                  id={`${baseId}-weight-error`}
-                  role="alert"
-                  className={FIELD_ERROR_CLASS}
-                >
-                  {weightError}
-                </p>
-              )}
-            </RecordField>
+          <AnimalEditorParentsFields
+            baseId={baseId}
+            initialAnimal={initialAnimal}
+            sampleManagedIds={sampleManagedIds}
+            speciesProfile={speciesProfile}
+            archivedParentCount={archivedParentCount}
+            includeArchivedParents={includeArchivedParents}
+            setIncludeArchivedParents={setIncludeArchivedParents}
+            projectedCoi={projectedCoi}
+            sireId={sireId}
+            setSireId={setSireId}
+            sireCandidates={sireCandidates}
+            currentSireObj={currentSireObj}
+            hasMismatchedCurrentSire={hasMismatchedCurrentSire}
+            damId={damId}
+            setDamId={setDamId}
+            damCandidates={damCandidates}
+            currentDamObj={currentDamObj}
+            hasMismatchedCurrentDam={hasMismatchedCurrentDam}
+          />
 
-            {showsEnabled && (
-              <RecordField
-                htmlFor={`${baseId}-legs`}
-                labelClassName={FIELD_LABEL_CLASS}
-                label={<>Show Legs Won</>}
-              >
-                <input
-                  id={`${baseId}-legs`}
-                  type="number"
-                  min="0"
-                  max="99"
-                  value={legsCount}
-                  onChange={(e) => {
-                    setLegsCount(e.target.value);
-                    setLegsFieldError(null);
-                  }}
-                  aria-invalid={legsFieldError ? true : undefined}
-                  aria-describedby={legsFieldError ? `${baseId}-legs-error` : undefined}
-                  className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono tabular-nums"
-                />
-                {legsFieldError && (
-                  <p
-                    id={`${baseId}-legs-error`}
-                    role="alert"
-                    className={FIELD_ERROR_CLASS}
-                  >
-                    {legsFieldError}
-                  </p>
-                )}
-              </RecordField>
-            )}
-          </div>
-
-          {/*
-            Parents stay on the open form. They used to sit inside "More details (optional)",
-            collapsed and about 1,048 px down the dialog, under a summary that never said the word
-            "parent", so a keeper adding a second animal as the first one's parent could not find
-            where a parent goes. The rest of that group (genetics, registry numbers and notes) stays
-            folded.
-          */}
-          <section className={`${DETAILS_CLASS} px-4 pb-4 pt-3 space-y-1`}>
-            <h3 className="text-xs font-semibold text-[var(--workspace-ink)]">Parents</h3>
-            <AnimalEditorLineageParents
-              baseId={baseId}
-              editingSampleAnimal={Boolean(initialAnimal && isSampleTestingId(initialAnimal.id))}
-              sampleManagedIds={sampleManagedIds}
-              speciesProfile={speciesProfile}
-              archivedParentCount={archivedParentCount}
-              includeArchivedParents={includeArchivedParents}
-              setIncludeArchivedParents={setIncludeArchivedParents}
-              projectedCoi={projectedCoi}
-              sireId={sireId}
-              setSireId={setSireId}
-              sireCandidates={sireCandidates}
-              currentSireObj={currentSireObj}
-              hasMismatchedCurrentSire={hasMismatchedCurrentSire}
-              damId={damId}
-              setDamId={setDamId}
-              damCandidates={damCandidates}
-              currentDamObj={currentDamObj}
-              hasMismatchedCurrentDam={hasMismatchedCurrentDam}
-            />
-          </section>
-
-          <details className={DETAILS_CLASS}>
-            <summary className={DETAILS_SUMMARY_CLASS}>
-              More details (optional) — genetics, registry numbers and notes
-            </summary>
-            <div className={DETAILS_BODY_CLASS}>
-          <ModuleOwned moduleId="genetics" label="Animal Genetics & Carrier Records">
-            <AnimalEditorGeneticsSection
-              speciesProfile={speciesProfile}
-              baseId={baseId}
-              sex={sex}
-              speciesGeneticsSpec={speciesGeneticsSpec}
-              speciesVarietyPresets={speciesVarietyPresets}
-              parsedLocusPairsByCode={parsedLocusPairsByCode}
-              genotypeRaw={genotypeRaw}
-              setGenotypeRaw={setGenotypeRaw}
-              showLocusBuilder={showLocusBuilder}
-              setShowLocusBuilder={setShowLocusBuilder}
-              rufusLevel={rufusLevel}
-              setRufusLevel={setRufusLevel}
-              stagedPreset={stagedPreset}
-              setStagedPreset={setStagedPreset}
-              stagedPresetChecks={stagedPresetChecks}
-              setStagedPresetChecks={setStagedPresetChecks}
-              handleSelectVarietyPreset={handleSelectVarietyPreset}
-              applyAnimalEditorPreset={applyAnimalEditorPreset}
-              carrierTraitSuggestions={carrierTraitSuggestions}
-              suspectedCarrierOf={suspectedCarrierOf}
-              setSuspectedCarrierOf={setSuspectedCarrierOf}
-              confirmedCarrierOf={confirmedCarrierOf}
-              setConfirmedCarrierOf={setConfirmedCarrierOf}
-              clearedCarrierOf={clearedCarrierOf}
-              setClearedCarrierOf={setClearedCarrierOf}
-              handleClearedTraitsChange={handleClearedTraitsChange}
-              updateClearedProof={updateClearedProof}
-              liveHomozygousClearances={liveHomozygousClearances}
-            />
-          </ModuleOwned>
-
-<div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-            <RecordField
-              htmlFor={`${baseId}-reg`}
-              labelClassName={FIELD_LABEL_CLASS}
-              label={<>Registration #</>}
-            >
-              <input
-                id={`${baseId}-reg`}
-                type="text"
-                value={registrationNumber}
-                onChange={(e) => setRegistrationNumber(e.target.value)}
-                className={FIELD_INPUT_MONO_CLASS}
-              />
-            </RecordField>
-            {showsEnabled && (
-            <RecordField
-              htmlFor={`${baseId}-gc`}
-              labelClassName={FIELD_LABEL_CLASS}
-              label={<>Grand Champion #</>}
-            >
-              <input
-                id={`${baseId}-gc`}
-                type="text"
-                value={grandChampionNumber}
-                onChange={(e) => {
-                  setGrandChampionNumber(e.target.value);
-                  setGrandChampionFieldError(null);
-                }}
-                aria-invalid={grandChampionFieldError ? true : undefined}
-                aria-describedby={grandChampionFieldError ? `${baseId}-gc-error` : undefined}
-                className={FIELD_INPUT_MONO_CLASS}
-              />
-              {grandChampionFieldError && (
-                <p
-                  id={`${baseId}-gc-error`}
-                  role="alert"
-                  className={FIELD_ERROR_CLASS}
-                >
-                  {grandChampionFieldError}
-                </p>
-              )}
-            </RecordField>
-            )}
-            <RecordField
-              htmlFor={`${baseId}-breeder`}
-              labelClassName={FIELD_LABEL_CLASS}
-              label={<>Breeder</>}
-            >
-              <input
-                id={`${baseId}-breeder`}
-                type="text"
-                value={breederName}
-                onChange={(e) => setBreederName(e.target.value)}
-                className={FIELD_INPUT_CLASS}
-              />
-            </RecordField>
-            <RecordField
-              htmlFor={`${baseId}-owner`}
-              labelClassName={FIELD_LABEL_CLASS}
-              label={<>Owner</>}
-            >
-              <input
-                id={`${baseId}-owner`}
-                type="text"
-                value={ownerName}
-                onChange={(e) => setOwnerName(e.target.value)}
-                className={FIELD_INPUT_CLASS}
-              />
-            </RecordField>
-          </div>
-
-          <RecordField
-            htmlFor={`${baseId}-notes`}
-            labelClassName={FIELD_LABEL_CLASS}
-            label={<>Rabbit Note</>}
-          >
-            <textarea
-              id={`${baseId}-notes`}
-              rows={2}
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              className={NOTES_INPUT_CLASS}
-            />
-          </RecordField>
-
-            </div>
-          </details>
+          <AnimalEditorDetailsFields
+            baseId={baseId}
+            speciesProfile={speciesProfile}
+            sex={sex}
+            speciesGeneticsSpec={speciesGeneticsSpec}
+            speciesVarietyPresets={speciesVarietyPresets}
+            parsedLocusPairsByCode={parsedLocusPairsByCode}
+            genotypeRaw={genotypeRaw}
+            setGenotypeRaw={setGenotypeRaw}
+            showLocusBuilder={showLocusBuilder}
+            setShowLocusBuilder={setShowLocusBuilder}
+            rufusLevel={rufusLevel}
+            setRufusLevel={setRufusLevel}
+            stagedPreset={stagedPreset}
+            setStagedPreset={setStagedPreset}
+            stagedPresetChecks={stagedPresetChecks}
+            setStagedPresetChecks={setStagedPresetChecks}
+            handleSelectVarietyPreset={handleSelectVarietyPreset}
+            applyAnimalEditorPreset={applyAnimalEditorPreset}
+            carrierTraitSuggestions={carrierTraitSuggestions}
+            suspectedCarrierOf={suspectedCarrierOf}
+            setSuspectedCarrierOf={setSuspectedCarrierOf}
+            confirmedCarrierOf={confirmedCarrierOf}
+            setConfirmedCarrierOf={setConfirmedCarrierOf}
+            clearedCarrierOf={clearedCarrierOf}
+            setClearedCarrierOf={setClearedCarrierOf}
+            handleClearedTraitsChange={handleClearedTraitsChange}
+            updateClearedProof={updateClearedProof}
+            liveHomozygousClearances={liveHomozygousClearances}
+            registrationNumber={registrationNumber}
+            setRegistrationNumber={setRegistrationNumber}
+            showsEnabled={showsEnabled}
+            grandChampionNumber={grandChampionNumber}
+            setGrandChampionNumber={setGrandChampionNumber}
+            grandChampionFieldError={grandChampionFieldError}
+            setGrandChampionFieldError={setGrandChampionFieldError}
+            breederName={breederName}
+            setBreederName={setBreederName}
+            ownerName={ownerName}
+            setOwnerName={setOwnerName}
+            notes={notes}
+            setNotes={setNotes}
+            notesLabel="Rabbit Note"
+          />
 
           <AnimalEditorPhotoSection
             inputRef={photoInputRef}
