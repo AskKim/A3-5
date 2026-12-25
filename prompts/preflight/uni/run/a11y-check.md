@@ -1,6 +1,6 @@
 # Reusable Pre-Flight Pre-Release Accessibility Check
 
-**Last Updated:** November 30, 2026 **Execution & Standalone Mode:** Phase A (AI Studio) \[REUSABLE\] in pf-launcher-uni.md; runnable standalone.
+**Last Updated:** November 30, 2026 **Execution & Standalone Mode:** Phase A (AI Studio) \[REUSABLE\] in pf-launcher.md; runnable standalone.
 
 - **Step ID:** a11y-check  
 - **Phase & Lifecycle:** Phase A (ai-studio) \[REUSABLE\]  

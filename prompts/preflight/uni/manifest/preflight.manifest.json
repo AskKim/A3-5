@@ -162,12 +162,12 @@
     },
     {
       "id": "release-check-p1",
-      "file": "run/release-check.md",
+      "file": "run/release-check-p1.md",
       "type": "REUSABLE",
       "phase": "A",
       "runners": ["ai-studio", "freebuff"],
       "track": "release",
-      "instruction": "read ONLY `<!-- RELEASE_CHECK_1_START -->` through `<!-- RELEASE_CHECK_1_END -->`",
+      "instruction": "version alignment, release notes, state, scope, hygiene and contract checks; shell-free half of the release check",
       "description": "Phase-A release sanity check.",
       "report": "reports/release-check-p1.md"
     },
@@ -274,13 +274,12 @@
     },
     {
       "id": "release-check-p2",
-      "file": "run/release-check.md",
+      "file": "run/release-check-p2.md",
       "type": "REUSABLE",
       "phase": "B",
       "runners": ["antigravity", "freebuff"],
       "track": "release",
-      "human_signoff": true,
-      "instruction": "read ONLY `<!-- RELEASE_CHECK_2_START -->` through `<!-- RELEASE_CHECK_2_END -->`; its post-merge smoke is human-assisted",
+      "instruction": "sweep freshness, full verify, build, chunks, crawl, bundle and tag-mechanics checks; machine half of the release check",
       "description": "Phase-B release sanity check.",
       "report": "reports/release-check-p2.md"
     },
@@ -312,7 +311,6 @@
       "phase": "B",
       "runners": ["antigravity", "freebuff"],
       "track": "release",
-      "human_signoff": true,
       "instruction": "release cut, post-deploy smoke test, human-only sign-off that is listed rather than performed",
       "description": "Final release plan and sign-off.",
       "report": "reports/release-plan.md"

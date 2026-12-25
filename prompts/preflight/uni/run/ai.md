@@ -1,6 +1,6 @@
 # One-Time Environment Baseline
 
-**Last Updated:** November 28, 2026, 2:30 AM CST **Execution & Standalone Mode:** Phase B (Anti-Gravity / local CLI) \[FIRST-TIME-SINGLE-USE\] in pf-launcher-uni.md; can also be read and run standalone.
+**Last Updated:** November 28, 2026, 2:30 AM CST **Execution & Standalone Mode:** Phase B (Anti-Gravity / local CLI) \[FIRST-TIME-SINGLE-USE\] in pf-launcher.md; can also be read and run standalone.
 
 - **Step ID:** ai-baseline
 - **Phase & Lifecycle:** Phase B (antigravity / freebuff) \[FIRST-TIME-SINGLE-USE\]; moved out of Phase A because it runs `npm ci`, `tsc`, and a dev-server probe

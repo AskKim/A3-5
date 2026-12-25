@@ -1,4 +1,4 @@
-# pf-launcher-uni.md In Plain Words
+# pf-launcher.md In Plain Words
 
 **Last Updated:** December 3, 2026
 
@@ -81,8 +81,8 @@ ledger is a run that cannot be reported.
 ### There is no Phase C
 
 If you have seen a Phase C mentioned somewhere, it does not exist. Two phases, then the report.
-The release steps are a separate tail that a release runner owns; they are not sweep steps and
-never appear in the plan.
+The release steps are a separate tail in the same launcher, at the end of each phase block; they
+are not sweep steps and never appear in the plan.
 
 ---
 
@@ -91,8 +91,9 @@ never appear in the plan.
 - **Manifest is the only list.** `manifest/preflight.manifest.json` holds every step with
   `phase`, `runners`, `track` and `report`. `gen-preflight.mjs` renders the step lines; run it
   **without `--write`** to validate, `--write` only when you intend to rewrite tracked docs.
-- **`track` splits the tails.** `preflight` steps are the sweep; `release` steps belong to
-  `pf-release-uni.md` and are invisible to `--plan` and to the sweep's completeness check.
+- **`track` splits the tails.** `preflight` steps are the sweep; `release` steps sit in the
+  Release track of each phase block in `pf-launcher.md` and are invisible to `--plan` and to the
+  sweep's completeness check.
 - **One filter, one source of truth.** `sweep-status.mjs` exports `completedStepIds` (branch +
   version, never HEAD) and `planSteps` (phase order, bracket). `--plan` and
   `preflight-state.mjs --require-sweep` both go through them, so they cannot disagree.

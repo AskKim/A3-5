@@ -1,6 +1,6 @@
 # Per-Release Version And Changelog Sync
 
-**Last Updated:** November 28, 2026, 2:30 AM CST **Execution & Standalone Mode:** release track, step 3 of 5 (AI Studio) \[REUSABLE\] in `pf-release-uni.md`; runnable standalone.
+**Last Updated:** November 28, 2026, 2:30 AM CST **Execution & Standalone Mode:** release track, step 2 of 5 (AI Studio) \[REUSABLE\] in `pf-launcher.md`; runnable standalone.
 
 - **Step ID:** ver-update
 - **Track & Lifecycle:** release track (ai-studio) \[REUSABLE\] (never retired; the state duplicate guard limits it to once per release)

@@ -1,6 +1,6 @@
 # One-Time Crawl And Discoverability Setup
 
-**Last Updated:** November 30, 2026, 12:00 PM CST **Execution & Standalone Mode:** Phase A (AI Studio) \[FIRST-TIME-SINGLE-USE\] in pf-launcher-uni.md; can also be read and run standalone.
+**Last Updated:** November 30, 2026, 12:00 PM CST **Execution & Standalone Mode:** Phase A (AI Studio) \[FIRST-TIME-SINGLE-USE\] in pf-launcher.md; can also be read and run standalone.
 
 - **Step ID:** crawl-setup
 - **Phase & Lifecycle:** Phase A (ai-studio) \[FIRST-TIME-SINGLE-USE\]

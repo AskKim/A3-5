@@ -1,6 +1,6 @@
 # Platform And Shell Behaviour Check
 
-**Last Updated:** December 2, 2026 **Execution & Standalone Mode:** Phase B (Anti-Gravity / Freebuff) \[REUSABLE\] in `pf-launcher-uni.md`; runnable standalone.
+**Last Updated:** December 2, 2026 **Execution & Standalone Mode:** Phase B (Anti-Gravity / Freebuff) \[REUSABLE\] in `pf-launcher.md`; runnable standalone.
 
 - **Step ID:** platform-check
 - **Track & Lifecycle:** Phase B (antigravity | freebuff) \[REUSABLE\]; it needs a build, a browser and the Android wrapper, which is why it cannot run in Phase A

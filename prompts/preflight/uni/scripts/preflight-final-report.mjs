@@ -37,7 +37,7 @@ const MANIFEST = 'prompts/preflight/uni/manifest/preflight.manifest.json';
 const STATE = 'docs/preflight-state.json';
 const OUT = 'prompts/preflight/uni/reports/final-report.md';
 const SEVERITIES = ['crit', 'high', 'med', 'low', 'info'];
-const COUNTED_STATUSES = ['completed', 'awaiting_human', 'failed'];
+const COUNTED_STATUSES = ['completed', 'failed'];
 
 const args = process.argv.slice(2);
 const has = (flag) => args.includes(flag);

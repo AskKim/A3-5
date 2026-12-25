@@ -25,7 +25,7 @@
 | regression-check | preflight | `run/regression-check.md` | REUSABLE | A | ai-studio → freebuff |
 | platform-check | preflight | `run/platform-check.md` | REUSABLE | B | antigravity → freebuff |
 | data-lifecycle | preflight | `run/data-lifecycle.md` | REUSABLE | B | antigravity → freebuff |
-| release-check-p1 | release | `run/release-check.md` | REUSABLE | A | ai-studio → freebuff |
+| release-check-p1 | release | `run/release-check-p1.md` | REUSABLE | A | ai-studio → freebuff |
 | attribution-audit | preflight | `run/audit.md` | REUSABLE | A | ai-studio → freebuff |
 | ver-update | release | `run/ver-update.md` | REUSABLE | A | ai-studio → freebuff |
 | ai-baseline | preflight | `run/ai.md` | FIRST_TIME | B | antigravity → freebuff |
@@ -36,7 +36,7 @@
 | backup-check | preflight | `run/backup-check.md` | REUSABLE | B | antigravity → freebuff |
 | security-check | preflight | `run/security-check.md` | REUSABLE | B | antigravity → freebuff |
 | ci-guide | preflight | `run/ci-guide.md` | REUSABLE | B | antigravity → freebuff |
-| release-check-p2 | release | `run/release-check.md` | REUSABLE | B | antigravity → freebuff |
+| release-check-p2 | release | `run/release-check-p2.md` | REUSABLE | B | antigravity → freebuff |
 | click-through | preflight | `run/click-through.md` | REUSABLE | B | antigravity → freebuff |
 | release-recovery | release | `run/release-recovery.md` | REUSABLE | B | antigravity → freebuff |
 | release-plan | release | `run/release-plan.md` | REUSABLE | B | antigravity → freebuff |
@@ -54,14 +54,13 @@ that happens once per release, and no retired-line marker of any kind.
 
 ## The Two Tracks
 
-- **preflight** — the sweep in `pf-launcher-uni.md`. It runs for any piece of work, and it has
-  no human gates, so it always reaches the end.
-- **release** — the tail in `pf-release-uni.md`. It only runs when cutting a release, because
-  it ends in decisions a person has to make. A step in this track may declare
-  `human_signoff`, which `preflight-log.mjs` records as `awaiting_human` without holding the
-  run: its rows stay open in `src/domain/humanAttentionRegister.ts`, and `.github/workflows/release.yml`
-  prints any open row into the run summary and builds anyway. The generator rejects a human gate on a
-  `preflight` step, because that would block every ordinary run.
+- **preflight** — the sweep in `pf-launcher.md`. It runs for any piece of work and always
+  reaches the end. Its steps fill the Phase A and Phase B blocks.
+- **release** — the tail in the same `pf-launcher.md`, under each phase block. It only runs
+  when cutting a release, because it ends in decisions a person has to make. `preflight-log.mjs`
+  refuses a release step with `RELEASE_BLOCKED` until every sweep step has a `completed` entry
+  for the same branch and version. The preflight has no human gates: a step records
+  `completed` on its own evidence.
 
 ## Phase Routing And Runner Brackets
 

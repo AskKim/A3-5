@@ -145,7 +145,7 @@ describe('preflight-log --plan', () => {
   it('plans from the ledger alone: the launcher never rewrites itself', () => {
     const dir = fixture([]);
     writeFileSync(
-      join(dir, 'prompts/preflight/uni/pf-launcher-uni.md'),
+      join(dir, 'prompts/preflight/uni/pf-launcher.md'),
       '- [ ] `[REUSABLE]` `step_id: a1` — `prompts/preflight/uni/run/a1.md`\n'
     );
 

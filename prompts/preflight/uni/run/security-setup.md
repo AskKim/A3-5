@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 # Security Configuration Baseline (One-Time)
 
-**Last Updated:** December 1, 2026 **Execution & Standalone Mode:** Phase B (git / shell) \[FIRST_TIME\] in pf-launcher-uni.md; runnable standalone.
+**Last Updated:** December 1, 2026 **Execution & Standalone Mode:** Phase B (git / shell) \[FIRST_TIME\] in pf-launcher.md; runnable standalone.
 
 - **Step ID:** security-setup
 - **Phase & Lifecycle:** Phase B (antigravity | freebuff) \[FIRST_TIME\] — it retires after its first clean run, because everything in it is a decision made once: the repository's security posture, its disclosure route, and the settings that live outside Git. Recurring verification is `security-check.md`, not this file.

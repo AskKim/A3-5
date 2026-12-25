@@ -6,7 +6,7 @@ keep the state file (`docs/preflight-state.json`) honest.
 
 They write only through the state writer, and every write is atomic (temp file, then rename).
 
-`Preflight CI` (`.github/workflows/preflight.yml`) runs the lint, manifest and context checks below. It is not a full-sweep release preflight: only an agent running `pf-launcher-uni.md` end to end records the steps.
+`Preflight CI` (`.github/workflows/preflight.yml`) runs the lint, manifest and context checks below. It is not a full-sweep release preflight: only an agent running `pf-launcher.md` end to end records the steps.
 
 ## Scripts
 
@@ -32,7 +32,7 @@ npm run preflight:report -- --gate      # exit 1 on crit/high, 2 when a step rep
 node prompts/preflight/uni/scripts/preflight-run-context.mjs --dry-run
 ```
 
-Resetting or re-arming a phase goes through `../pf-launcher-uni-readme.md` § *Resetting The Launcher
+Resetting or re-arming a phase goes through `../pf-launcher-readme.md` § *Resetting The Launcher
 (Agent Runbook)* — never by hand.
 
 ## Rules

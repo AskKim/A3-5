@@ -22,7 +22,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const ROOT = process.cwd();
-const RELEASE_CHECK_REL = 'prompts/preflight/uni/run/release-check.md';
+const RELEASE_CHECK_REL = 'prompts/preflight/uni/run/release-check-p2.md';
 const SWEEP_SCRIPT_REL = 'prompts/preflight/uni/scripts/preflight-state.mjs';
 const PHASE_SCRIPT_REL = 'prompts/preflight/uni/scripts/preflight-run-context.mjs';
 const GRADLE_PROPERTIES_REL = 'android-wrapper/wrapper.properties';
@@ -69,11 +69,10 @@ function scriptsNamedIn(line: string): string[] {
   );
 }
 
-/** The second half of the release check: the half a machine runs, which ships the native artifacts. */
+/** The machine half of the release check, which ships the native artifacts. */
 function machineHalf(): string {
-  const start = doc.indexOf('<!-- RELEASE_CHECK_2_START -->');
-  expect(start, `${RELEASE_CHECK_REL} has no second half`).toBeGreaterThanOrEqual(0);
-  return doc.slice(start);
+  expect(doc, `${RELEASE_CHECK_REL} is empty`).not.toBe('');
+  return doc;
 }
 
 describe('release runner — sweep freshness bullet', () => {

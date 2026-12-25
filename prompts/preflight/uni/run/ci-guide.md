@@ -1,6 +1,6 @@
 # Reusable CI Health And Build Smoke Guide
 
-**Last Updated:** November 28, 2026, 2:30 AM CST **Execution & Standalone Mode:** Phase B (Anti-Gravity / local CLI) \[REUSABLE\] in pf-launcher-uni.md; runnable standalone.
+**Last Updated:** November 28, 2026, 2:30 AM CST **Execution & Standalone Mode:** Phase B (Anti-Gravity / local CLI) \[REUSABLE\] in pf-launcher.md; runnable standalone.
 
 - **Step ID:** ci-guide
 - **Phase & Lifecycle:** Phase B (antigravity) \[REUSABLE\]

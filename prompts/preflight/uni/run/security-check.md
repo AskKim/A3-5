@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 # Security Regression & Vulnerability Check (Reusable)
 
-**Last Updated:** December 1, 2026 **Execution & Standalone Mode:** Phase B (git / shell) \[REUSABLE\] in pf-launcher-uni.md; runnable standalone.
+**Last Updated:** December 1, 2026 **Execution & Standalone Mode:** Phase B (git / shell) \[REUSABLE\] in pf-launcher.md; runnable standalone.
 
 - **Step ID:** security-check
 - **Phase & Lifecycle:** Phase B (antigravity | freebuff) \[REUSABLE\] — it never retires. Run it **intermittently** (any sweep, scoped to the change) and **again before tagging a release** (full depth, §7). The release runner already refuses to start until every sweep step is recorded, so a tag cannot skip it.

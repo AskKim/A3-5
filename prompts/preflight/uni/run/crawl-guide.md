@@ -1,6 +1,6 @@
 # Reusable Crawl And Discoverability Check
 
-**Last Updated:** November 30, 2026, 12:00 PM CST **Execution & Standalone Mode:** Phase B (Anti-Gravity / local CLI) \[REUSABLE\] in pf-launcher-uni.md; runnable standalone.
+**Last Updated:** November 30, 2026, 12:00 PM CST **Execution & Standalone Mode:** Phase B (Anti-Gravity / local CLI) \[REUSABLE\] in pf-launcher.md; runnable standalone.
 
 - **Step ID:** crawl-guide
 - **Phase & Lifecycle:** Phase B (antigravity / freebuff) \[REUSABLE\]; moved out of Phase A because it runs the subpath build and inspects `dist/`

@@ -83,10 +83,11 @@ export function nextMissingStepId(state, steps, phase) {
  *
  * Keyed on branch + version, deliberately not HEAD: the sweep commits its own doc changes, so a
  * HEAD-pinned rule would fail the moment it finished. That trade is what lets a sweep finished at an
- * older commit satisfy the release precondition, and it is stated on the release runner's face.
+ * older commit satisfy the release precondition, and it is stated in the launcher's Release Track
+ * section.
  *
  * `missing` is the ordered list of sweep step ids with no `completed` entry for this branch and
- * version. An `awaiting_human` entry is not `completed`, so it counts as missing here too.
+ * version. A failed entry is not `completed`, so it counts as missing here too.
  */
 export function sweepStatus(state, steps) {
   const sweep = (steps ?? []).filter((step) => trackOf(step) === 'preflight');

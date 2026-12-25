@@ -1,6 +1,6 @@
 # Per-Release Plan, Cut And Sign-Off
 
-**Last Updated:** November 28, 2026, 2:30 AM CST **Execution & Standalone Mode:** last of the five release steps (Anti-Gravity / local CLI) \[REUSABLE\] in `pf-release-uni.md`; runnable standalone.
+**Last Updated:** November 28, 2026, 2:30 AM CST **Execution & Standalone Mode:** last of the five release steps (Anti-Gravity / local CLI) \[REUSABLE\] in `pf-launcher.md`; runnable standalone.
 
 - **Step ID:** release-plan
 - **Track & Lifecycle:** release track, step 5 of 5 (antigravity / freebuff) \[REUSABLE\] (never retired by AGENT\_SKIP\_LINE)
@@ -35,20 +35,15 @@
 - Legal/licensing sign-off on `THIRD_PARTY_NOTICES.md`, and Search Console submission when the sitemap changed.
 - Final go/no-go on publishing the GitHub Release and updating the live site.
 
-These rows now live in `src/domain/humanAttentionRegister.ts`, the single owner queue, with an
-explicit `hard`/`soft` tier: `device-real-device-smoke`, `settings-about-and-branches`,
-`release-recovery-accepted`, `settings-licence-notices` and `release-final-go-no-go`. The queue is open-only: a finished row is deleted, never kept as history.
-Do not mark one done on someone's behalf: `preflight-log.mjs` records this step as `awaiting_human`,
-the release workflow prints every open row and builds anyway, and `allow_unacked` is a deprecated
-dispatch input kept only for older dispatch links.
+These checks stay listed here as owner work; they are not gates on the preflight run. The preflight has no human gates: this step records `completed` when its evidence is recorded, and the owner still performs every publish, tag and release press.
 
 # 4\. Findings Report (required every run)
 
 - Write `prompts/preflight/uni/reports/release-plan.md` before the exit banner, including when you block; the report is never reverted.
-- Required headings, each present even when empty: `## Verdict` (`PASS` when the cut is `ready=yes`, or `FLAG (flagged=<n> unresolved=<n>)` when a precondition, a `FLAG` report or a `preflight:report -- --gate` exit holds it), `## Inventory` (the precondition table: each earlier step's status, `verify`/`build`/`verify:chunks`, the preflight wart totals, and the exact `v<version>` tag), `## Unresolved` (one row per open precondition or owner check, naming the `HUM-<n>` row that closes it, or `None.`), `## Files Changed` (exactly the log entry's `touched_files`), and a final `SEVERITY: crit=<n> high=<n> med=<n> low=<n> info=<n>` repeating the counts passed to `preflight-log.mjs --severity`.
-- The open owner rows named in this report are the same rows as `src/domain/humanAttentionRegister.ts`, never the chat scrollback. A missing report is unknown to the final report, never zero.
+- Required headings, each present even when empty: `## Verdict` (`PASS` when the cut is `ready=yes`, or `FLAG (flagged=<n> unresolved=<n>)` when a precondition, a `FLAG` report or a `preflight:report -- --gate` exit holds it), `## Inventory` (the precondition table: each earlier step's status, `verify`/`build`/`verify:chunks`, the preflight wart totals, and the exact `v<version>` tag), `## Unresolved` (one row per open precondition or owner check, or `None.`), `## Files Changed` (exactly the log entry's `touched_files`), and a final `SEVERITY: crit=<n> high=<n> med=<n> low=<n> info=<n>` repeating the counts passed to `preflight-log.mjs --severity`.
+- The owner checks named in this report are the same ones listed in §3, never the chat scrollback. A missing report is unknown to the final report, never zero.
 
 # 5\. Exit Contract
 
-- Emit `OK [release-plan] files=<count> report=prompts/preflight/uni/reports/release-plan.md` with the ordered cut plan, the owner rows this run left open (`src/domain/humanAttentionRegister.ts`), and the exact tag name; or `STEP_BLOCKED [release-plan]: <1-2 line reason> | Reverted: <files> | Resume: fix issue and re-run launcher.`
-- After a clean release run, print `COMPLETE` plus a three-line summary (steps skipped, steps executed, next action: open owner rows in `src/domain/humanAttentionRegister.ts`, then press the release workflow). The run is complete even while those rows are unticked; the workflow is what stops.
+- Emit `OK [release-plan] files=<count> report=prompts/preflight/uni/reports/release-plan.md` with the ordered cut plan, the owner checks this run left open (§3), and the exact tag name; or `STEP_BLOCKED [release-plan]: <1-2 line reason> | Reverted: <files> | Resume: fix issue and re-run launcher.`
+- After a clean release run, print `COMPLETE` plus a three-line summary (steps skipped, steps executed, next action: the owner checks in §3, then press the release workflow). The run is complete even while those checks are open; the owner still presses the release workflow.

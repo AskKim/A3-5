@@ -212,8 +212,8 @@ describe('severity accounting', () => {
   });
 });
 
-describe('human gate survives a finished sweep', () => {
-  it('records a completed release step as awaiting_human without --human-signoff', () => {
+describe('no human gates in the preflight', () => {
+  it('records a completed release step as completed', () => {
     const dir = fixture();
     const res = run(dir, LOG, [
       '--step',
@@ -228,14 +228,11 @@ describe('human gate survives a finished sweep', () => {
 
     expect(res.status).toBe(0);
     const state = JSON.parse(readFileSync(join(dir, STATE_REL), 'utf8')) as {
-      history: { status: string; signed_off_by?: string }[];
+      history: { status: string }[];
       resume_cursor: { next_step_id: string } | null;
     };
     const last = state.history[state.history.length - 1];
-    expect(last.status).toBe('awaiting_human');
-    expect(last.signed_off_by).toBeUndefined();
-    // The gate no longer holds the run: the step is recorded, its rows stay open in
-    // src/domain/humanAttentionRegister.ts, and the release workflow prints them without blocking.
+    expect(last.status).toBe('completed');
     expect(state.resume_cursor).toBeNull();
   });
 });
@@ -253,7 +250,7 @@ describe('preflight-state --require-sweep self-check', () => {
     // Release steps are not completed in this fixture, so an unscoped scan would answer
     // `release-check-p1` here and point a runner at the tail.
     expect(summary.resume_step_id).toBeNull();
-    expect(summary.next_action).toContain('pf-release-uni.md');
+    expect(summary.next_action).toContain('pf-launcher.md');
   });
 
   it('exits 1 with sweep_incomplete when the sweep is unfinished', () => {

@@ -155,21 +155,13 @@ const CURATED_PROMPT_DESCRIPTIONS: Record<string, CuratedPromptDescription> = {
       'Reference only — do not use as active instructions; use prompts/master_system_prompt.md instead.',
     preferredOrder: 102,
   },
-  'prompts/preflight/uni/pf-launcher-uni.md': {
+  'prompts/preflight/uni/pf-launcher.md': {
     title: 'PreFlight Launcher (Reusable Modular Release & Setup Launcher)',
     summary:
-      'The file a sweep reads first: it handshakes with the master system prompt and the guardrails, then lists every [REUSABLE] step in order — the preflight steps and the release tail — with duplicate-step, branch/version and stale-checkpoint guards. Rendered from prompts/preflight/uni/manifest/preflight.manifest.json by `npm run preflight:gen`.',
+      'The file a sweep reads first: it handshakes with the master system prompt and the guardrails, then lists every step in order — the sweep steps and, under each phase block, the release track — with duplicate-step, branch/version and stale-checkpoint guards. Rendered from prompts/preflight/uni/manifest/preflight.manifest.json by `npm run preflight:gen`.',
     whenToUse:
-      'Start any preflight run here: it says which runner executes each block and refuses to re-run a step already completed for the same branch, version and HEAD.',
+      'Start any preflight run here: it says which runner executes each block, which steps are release-only, and refuses to re-run a step already completed for the same branch, version and HEAD.',
     preferredOrder: 10,
-  },
-  'prompts/preflight/uni/pf-release-uni.md': {
-    title: 'PreFlight Release Runner',
-    summary:
-      'The release tail of the preflight: version and changelog sync, the two release-check halves, then the per-release cut plan and sign-off. Rendered from the same manifest as the launcher.',
-    whenToUse:
-      'Run once the sweep steps are green and the branch is about to be versioned and tagged.',
-    preferredOrder: 11,
   },
   'prompts/preflight/uni/human-review-needed.md': {
     title: 'Human Review Needed: Pre-Flight And Release Audit Guide',

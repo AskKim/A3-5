@@ -3,7 +3,7 @@
 
 **Last-Edited Timestamp:** 2026-11-28  
 **Prompt Reusability:** Reusable across projects & repositories (auto-discovers local architecture, scripts, and guardrails)  
-**Preflight Lifecycle:** `[REUSABLE]` — scheduled on every release in Phase A of `prompts/preflight/uni/pf-launcher-uni.md`; recorded in `docs/preflight-state.json`
+**Preflight Lifecycle:** `[REUSABLE]` — scheduled on every release in Phase A of `prompts/preflight/uni/pf-launcher.md`; recorded in `docs/preflight-state.json`
 
 - **Step ID:** modularity-check
 - **Phase & Lifecycle:** Phase A (ai-studio / freebuff) \[REUSABLE\]; the audit is static and needs no shell, and its gate tail defers to Phase B
