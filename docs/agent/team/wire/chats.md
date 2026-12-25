@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-24 18:14 CST — chats (chat: chat id freebuff/4edddb07aeeae51af6b9f1af)
+
+- Did: Reconciliation after first queue 1798157185402-2987020 was quarantined as failed-1798157185402-2987020: origin/main moved to 934a5a758 and already carried c54aaf947 (fix click-through to accept Home landing after Getting Started), so the merge conflicted on scripts/click-through-browser.ts, prompts/preflight/uni/run/click-through.md and prompts/preflight/uni/run/read/click-through-readme.md. Resolved to main's version (the gate already expects All Species after setup); this branch keeps only the remaining doc lines (scripts/README.md click-through row, docs/agent/rules/BROWSER_EVIDENCE.md run text, docs/agent/rules/ALPHA_3_RELEASE_READINESS.md first-run landing marked decided: Home, All Species) and the wire entries. Verified on merged tree: npm run verify:click-through exit 0, first-run/add-record/edit-record PASS; keeper build base / (precache 122 entries / 4646.21 KiB). Merge commit 3c809ce43 ready 2026-12-25T00:14:42Z UTC.
+- Ref: Second landing through Merge Train on a fresh queue-* branch after merging origin/main 934a5a758; no app code, test, check, AGENTS.md, deploy file, live repo, A3-6 or AI Studio file changed.
+- Do not repeat: No plan row used. Prior preflight report prompts/preflight/uni/reports/click-through.md stays as history of the 2026-12-24 FAIL run.
+- Chat: chat id freebuff/4edddb07aeeae51af6b9f1af
+
 ### 2026-12-24 18:03 CST — chats (chat: chat id freebuff/4edddb07aeeae51af6b9f1af)
 
 - Did: Fixed first-run click-through gate expectation after Kim's call (Home is home lol.; app lands on Home, all species, after Getting Started per 38eace21d): scripts/click-through-browser.ts first-run journey now waits for and requires page title All Species (Home) instead of Species Hub (Dashboard), and its pass line and comments say Home (All Species); doc lines corrected to match: scripts/README.md, prompts/preflight/uni/run/click-through.md, prompts/preflight/uni/run/read/click-through-readme.md, docs/agent/rules/BROWSER_EVIDENCE.md, docs/agent/rules/ALPHA_3_RELEASE_READINESS.md (first-run landing marked decided: Home, All Species). Verified on keeper build base / (precache 122 entries / 4646.21 KiB): npm run verify:click-through exit 0, JOURNEY first-run PASS, add-record PASS, edit-record PASS. No app landing, app code, test or check changed; no AGENTS.md, deploy file, live repo, A3-6 or AI Studio file touched.
