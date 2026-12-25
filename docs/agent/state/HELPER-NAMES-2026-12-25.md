@@ -32,14 +32,14 @@ No wording, id, label, test selector or behaviour changed. No test was added. No
 
 ### Bundle size
 
-The keeper precache must not grow. Measured with `npm run verify:bundle-budget -- --build`:
+The keeper precache must not grow past its ceiling. Measured with `npm run verify:bundle-budget -- --build` (final numbers after merging `origin/main` `95af1daed`):
 
-| Direction | Before | After |
+| Direction | Before (base `36a63bc25`) | After |
 | --- | --- | --- |
-| Keeper (base `/`) | 123 precache entries / 4659 KiB, boot 18 chunks / 1206 KiB | 124 precache entries / 4659 KiB, boot 18 chunks / 1206 KiB |
-| Dev preview (base `/A3-5/`) | 131 precache entries / 4994 KiB, boot 18 chunks / 1209 KiB | 132 precache entries / 4994 KiB, boot 18 chunks / 1209 KiB |
+| Keeper (base `/`) | 123 precache entries / 4659 KiB, boot 18 chunks / 1206 KiB | 123 precache entries / 4661 KiB (ceiling), boot 18 chunks / 1207 KiB |
+| Dev preview (base `/A3-5/`) | 131 precache entries / 4994 KiB, boot 18 chunks / 1209 KiB | 131 precache entries / 4996 KiB, boot 18 chunks / 1210 KiB |
 
-The new `src/utils/browserUiHelpers.ts` chunk adds one precache entry, but the merged helpers and small trims keep the measured KiB the same. `scripts/chunk-budget.json` was read and not changed: keeper `precacheKiB` 4661, boot 1213; dev preview `precacheKiB` 5017.
+`src/utils/browserUiHelpers.ts` is anchored in the boot chunk through a re-export in `src/utils/timingConstants.ts`, so it adds no precache entry. The merged main changes raised the keeper size, and small trims keep the keeper at 4661 KiB, inside the ceiling with 264 bytes to spare. `scripts/chunk-budget.json` was read and not changed: keeper `precacheKiB` 4661, boot 1213; dev preview `precacheKiB` 5017.
 
 ### Checks
 
@@ -54,5 +54,6 @@ The new `src/utils/browserUiHelpers.ts` chunk adds one precache entry, but the m
 
 - **Scan:** every function declaration and arrow helper declared in non-test `src/` files was compared by name with `scripts/scan-duplicate-helpers.ts`; the full same-name list ended at 0 groups after the 12 commits.
 - **Committed groups:** 12 group commits from `41f5371f1` (OAuth) to `efe4584bc` (device tier), plus `0eb29ceda` for byte trims (moved `padTwoDigits` to `src/domain/syncAndExports.ts`, kept `createAbortOnParent` in `browserUiHelpers.ts`, compacted touched helpers).
-- **New module:** `src/utils/browserUiHelpers.ts`; `src/utils/README.md`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `KNOWLEDGE_BASE.md` and `docs/agent/rules/AGENT_READING_MAP.md` were updated for it.
+- **New module:** `src/utils/browserUiHelpers.ts`, anchored through a re-export in `src/utils/timingConstants.ts`; `src/utils/README.md`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `KNOWLEDGE_BASE.md` and `docs/agent/rules/AGENT_READING_MAP.md` were updated for it.
+- **Merge sync:** `origin/main` `95af1daed` was merged into the branch, conflict fixes updated the refactored `useAnimalEditorModalState.ts` and `AnimalEditorModal.tsx`, and the keeper precache was trimmed from 4662 KiB to 4661 KiB.
 - **Files changed:** source files in the table above plus this state page and its index rows in `docs/README.md` and `docs/agent/README.md`.
