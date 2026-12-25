@@ -57,6 +57,8 @@ export interface AnimalsCrudAdapter {
   saveAnimalsBatch(animals: Animal[]): Promise<void>;
   saveBreeding(breeding: BreedingRecord): Promise<void>;
   deleteAnimalsBatch(ids: string[]): Promise<void>;
+  /** One write: stubs replace the rows and their photos/care/wool/reservations go with them. */
+  replaceAnimalsWithStubsBatch(stubs: Animal[]): Promise<void>;
   deleteAnimalPhoto?(id: string): Promise<void>;
   deleteAnimalPhotosBatch?(ids: string[]): Promise<void>;
   syncFromPersistedStorageIfStale?: () => Promise<boolean>;
@@ -96,14 +98,16 @@ export async function saveAnimalAction(
   linkParentTarget?: { childId: string; asSire: boolean },
   initialPhotos?: Array<OptimizedImagePayload & { caption?: string }>
 ): Promise<string | null> {
+  // Capture the base BEFORE enqueueing: the queue syncs stale storage first, refreshing
+  // snapshotRef with another tab's row, so reading it inside the task would make base === remote
+  // and a one-click save would silently overwrite that tab's edits (9.1).
+  const preSyncBase =
+    draft._concurrentBase ??
+    (draft.id ? deps.snapshotRef.current?.animals.find((a) => a.id === draft.id) : undefined);
   return runMutation(deps, async () => {
     const { _concurrentBase, _forceConcurrentOverwrite, ...cleanDraft } = draft;
     const adapter = deps.adapter;
-    // The copy this tab had on screen before the pre-write sync. An editor save names its own base;
-    // a one-click save (the profile's whole-record buttons) does not, so this is its base: the
-    // newer record on the device is merged with what this tab changed, never replaced by it.
-    const base =
-      _concurrentBase ?? deps.snapshotRef.current?.animals.find((a) => a.id === cleanDraft.id);
+    const base = preSyncBase;
     await syncStaleAndReload(adapter, deps.reloadFromAdapterSilently);
     const latestSnapshot = deps.snapshotRef.current ?? deps.fallbackSnapshot;
     const previous = cleanDraft.id
@@ -576,15 +580,16 @@ export async function deleteAnimalsBatchAction(
       // DEF-DEL-INUSE (delete-animal-in-use): the breeding row keeps its sire/dam id. The id still
       // points at a real row, because the stub written below keeps the same id, so no breeding row
       // points at nothing and the certificate still reaches the parent.
-      await deps.adapter.deleteAnimalsBatch([...ids]);
-
       // DEF-DEL-INUSE (delete-keeps-stub): the record goes, a stub stays, so the pedigree of every
       // animal above it still reads by name and GC number. Nothing is invented; a blank stays blank.
-      for (const a of doomed) {
-        if (!ids.has(a.id)) continue;
-        const stub = buildAnimalStub(a, ts, deps.nextEntityRev(a.id, a._rev));
-        await deps.adapter.saveAnimal(stub);
-        ops.push(...diffEntityFieldsToOperations({ ...opBase, entityType: 'animal', previous: a, next: stub }));
+      // One atomic replace (9.3): no delete-then-stub gap a crash could strand dangling links in.
+      const stubs = doomed
+        .filter((a) => ids.has(a.id))
+        .map((a) => buildAnimalStub(a, ts, deps.nextEntityRev(a.id, a._rev)));
+      await deps.adapter.replaceAnimalsWithStubsBatch(stubs);
+      for (const stub of stubs) {
+        const previous = doomed.find((a) => a.id === stub.id);
+        ops.push(...diffEntityFieldsToOperations({ ...opBase, entityType: 'animal', previous, next: stub }));
       }
 
       // Free photos that are now unused: deleted animals' photos plus any other orphans.
@@ -632,20 +637,17 @@ export async function deleteAnimalsBatchAction(
       if (deps.pedigreeAnimalId && ids.has(deps.pedigreeAnimalId)) deps.clearPedigreeAnimal();
       await deps.recordOutboxOps(ops);
       await deps.reloadFromAdapter();
-      const deletedMessage = describeDeletedAnimals(snap, doomed, ids);
+      const photoNote =
+        freedPhotoCount > 0
+          ? ` Removed ${freedPhotoCount} unused photo${freedPhotoCount === 1 ? '' : 's'}.`
+          : '';
+      const deletedMessage = describeDeletedAnimals(snap, doomed, ids) + photoNote;
       deps.notify(
         localSaveNotice(
           deletedMessage,
           `Deleted on this device only. Not sent. ${deletedMessage}`
         )
       );
-      if (freedPhotoCount > 0) {
-        deps.notify(
-          freedPhotoCount === 1
-            ? 'Removed 1 unused photo.'
-            : `Removed ${freedPhotoCount} unused photos.`
-        );
-      }
       return true;
     } catch (err) {
       deps.reportPersistenceFailure('delete selected animal(s)', err);

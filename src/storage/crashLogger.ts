@@ -46,7 +46,8 @@ import {
   writeRingBufferSync,
   type SessionHeartbeat,
 } from './crashLogStore';
-import { getSafeLocalStorage } from './storageProbes';
+import { getSafeLocalStorage, getSafeSessionStorage } from './storageProbes';
+import { scopeStorageKey } from './storageNamespace';
 import { markBootStable, recordBootEntry } from './bootLog';
 
 export type {
@@ -191,6 +192,12 @@ export function markCleanSessionExit(): void {
     memoryIntervalId = null;
   }
   updateSessionHeartbeat(false);
+  // A clean exit is not an interrupted boot (Helium 7-8).
+  try {
+    getSafeSessionStorage()?.removeItem(scopeStorageKey('pedigree_pending_boot_ts'));
+  } catch {
+    // Blocked session storage: the guard's own pagehide handler already tried.
+  }
 }
 
 /** Detects a killed or crashed previous session from the heartbeat. */

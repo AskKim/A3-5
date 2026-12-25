@@ -144,7 +144,7 @@ interface ImportExportHubScreenProps {
     mode: 'merge' | 'replace'
   ) => Promise<string[] | undefined>;
   onImportDeltaOperations: (ops: SyncOperation[]) => Promise<void>;
-  onBuildLocalDeltaJson: () => { filename: string; content: string };
+  onBuildLocalDeltaJson: () => { filename: string; content: string; markExported?: () => void };
   onExportSqliteBytes: () => Promise<Uint8Array | null>;
   onInspectSqliteRestoreBytes?: (
     bytes: Uint8Array,

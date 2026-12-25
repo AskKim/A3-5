@@ -861,8 +861,9 @@ export function HubImportsPanel({
                     {countLabel(mergeImpact.existingPhotosMatched, 'photo')}
                     {matchedPhotoNames.length > 0 && !showAllMatchedPhotos
                       ? `: ${matchedPhotoPreview.join(', ')}${matchedPhotoRestCount > 0 ? `, and ${matchedPhotoRestCount} more` : ''}`
-                      : ''}. A matched record is replaced only when the file copy is newer;
-                    otherwise the copy already here stays.
+                      : ''}. Of the matched animals,{' '}
+                    {mergeImpact.matchedAnimalsToReplace ?? 0} will be replaced by the file copy
+                    and {mergeImpact.matchedAnimalsKept ?? 0} keep the copy already here.
                   </p>
                   {matchedPhotoRestCount > 0 && (
                     <button

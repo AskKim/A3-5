@@ -228,7 +228,7 @@ export function buildBreedingTickSheetPrintHtml(
       : `<tr><td colspan="5" class="empty-note">No breedings in the last ${windowDays} days.</td></tr>`;
 
   const html = renderHtmlDocument({
-    title: `${speciesName} Breeding Tick Sheet - ${workspaceName}`,
+    title: escapeSafeHtml(`${speciesName} Breeding Tick Sheet - ${workspaceName}`),
     styles: `
   @page { size: letter portrait; margin: ${BREEDING_TICK_SHEET_MARGIN_MM}mm; }
   :root, html, body { color-scheme: light only; background: #ffffff; color: #000000; }

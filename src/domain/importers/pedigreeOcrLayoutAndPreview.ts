@@ -104,18 +104,27 @@ interface TextFragment {
   confidence: number;
 }
 
+const MAX_OCR_WORDS = 10_000;
+const finiteOr = (v: number, fallback: number) => (Number.isFinite(v) ? v : fallback);
+const minOf = (xs: number[]) => xs.reduce((m, x) => Math.min(m, x), Infinity);
+const maxOf = (xs: number[]) => xs.reduce((m, x) => Math.max(m, x), -Infinity);
+
 function buildLineFragmentsFromWords(
   words: OcrWordBox[],
   pageWidth: number
 ): TextFragment[] {
   const valid = words
+    .slice(0, MAX_OCR_WORDS)
     .map((w) => ({
       text: sanitizeSingleLineText(w.text, 120),
-      x0: Number(w.x0) || 0,
-      y0: Number(w.y0) || 0,
-      x1: Number(w.x1) || 0,
-      y1: Number(w.y1) || 0,
-      confidence: typeof w.confidence === 'number' ? w.confidence : 75,
+      x0: finiteOr(Number(w.x0), 0),
+      y0: finiteOr(Number(w.y0), 0),
+      x1: finiteOr(Number(w.x1), 0),
+      y1: finiteOr(Number(w.y1), 0),
+      confidence:
+        typeof w.confidence === 'number' && Number.isFinite(w.confidence)
+          ? Math.max(0, Math.min(100, w.confidence))
+          : 75,
     }))
     .filter((w) => w.text.length > 0 && w.x1 >= w.x0 && w.y1 >= w.y0);
 
@@ -173,10 +182,10 @@ function mergeFragmentWords(words: Array<{
   y1: number;
   confidence: number;
 }>): TextFragment {
-  const x0 = Math.min(...words.map((w) => w.x0));
-  const y0 = Math.min(...words.map((w) => w.y0));
-  const x1 = Math.max(...words.map((w) => w.x1));
-  const y1 = Math.max(...words.map((w) => w.y1));
+  const x0 = minOf(words.map((w) => w.x0));
+  const y0 = minOf(words.map((w) => w.y0));
+  const x1 = maxOf(words.map((w) => w.x1));
+  const y1 = maxOf(words.map((w) => w.y1));
   const avgConf =
     words.reduce((sum, w) => sum + w.confidence, 0) / Math.max(1, words.length);
   return {
@@ -242,14 +251,14 @@ function tryParse2dBoundingBoxTree(
   populatedCount: number;
   headerLines: string[];
 } | null {
-  const inferredW = Math.max(imageWidth || 0, ...words.map((w) => w.x1), 1000);
-  const inferredH = Math.max(imageHeight || 0, ...words.map((w) => w.y1), 800);
+  const inferredW = Math.max(finiteOr(imageWidth, 0) || 0, maxOf(words.map((w) => finiteOr(w.x1, 0))), 1000);
+  const inferredH = Math.max(finiteOr(imageHeight, 0) || 0, maxOf(words.map((w) => finiteOr(w.y1, 0))), 800);
   const fragments = buildLineFragmentsFromWords(words, inferredW);
   if (fragments.length < 3) return null;
 
   // Separate potential top header lines (above tree) vs tree columns by testing 3-col vs 4-col fit
-  const allMinY = Math.min(...fragments.map((f) => f.y0));
-  const allMaxY = Math.max(...fragments.map((f) => f.y1));
+  const allMinY = minOf(fragments.map((f) => f.y0));
+  const allMaxY = maxOf(fragments.map((f) => f.y1));
   const spanY = Math.max(1, allMaxY - allMinY);
 
   // Look for multi-column tree fragments (either full height or lower 78% if header subject sits on top)
@@ -326,8 +335,8 @@ function tryParse2dBoundingBoxTree(
 
   if (treeFrags.length < 2) return null;
 
-  const treeTopY = Math.min(...treeFrags.map((f) => f.y0));
-  const treeBottomY = Math.max(...treeFrags.map((f) => f.y1));
+  const treeTopY = minOf(treeFrags.map((f) => f.y0));
+  const treeBottomY = maxOf(treeFrags.map((f) => f.y1));
   const treeHeight = Math.max(10, treeBottomY - treeTopY);
 
   // Assign each tree fragment to nearest column center
@@ -561,6 +570,11 @@ export function parsePedigreeOcrResult(
   let layoutMode: PedigreeOcrParseResult['layoutMode'] =
     populatedSlotCount > 0 ? 'line_heuristic' : 'manual_empty';
 
+  if (input.words && input.words.length > MAX_OCR_WORDS) {
+    warnings.push(
+      `This scan carried ${input.words.length.toLocaleString('en-US')} OCR words; only the first ${MAX_OCR_WORDS.toLocaleString('en-US')} were read.`
+    );
+  }
   if (input.words && input.words.length >= 4) {
     const treeRes = tryParse2dBoundingBoxTree(
       input.words,

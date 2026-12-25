@@ -359,6 +359,7 @@ describe('animal batch actions with no snapshot loaded', () => {
         saveAnimalsBatch: vi.fn(async () => {}),
         saveBreeding: vi.fn(async () => {}),
         deleteAnimalsBatch: vi.fn(async () => {}),
+        replaceAnimalsWithStubsBatch: vi.fn(async () => {}),
       },
       deviceId: 'device-1',
       nextEntityRev: () => 2,
@@ -396,7 +397,7 @@ describe('animal batch actions with no snapshot loaded', () => {
     await deleteAnimalsBatchAction(deps, ['a1']);
 
     expect(deps.saveSafetyRollingBackup).not.toHaveBeenCalled();
-    expect(deps.adapter.deleteAnimalsBatch).not.toHaveBeenCalled();
+    expect(deps.adapter.replaceAnimalsWithStubsBatch).not.toHaveBeenCalled();
   });
 
   it('returns immediately for an empty delete request', async () => {

@@ -97,6 +97,9 @@ function makeDeps(over: Partial<AnimalsCrudDeps> = {}) {
       deleteAnimalsBatch: vi.fn(async () => {
         calls.push('deleteBatch');
       }),
+      replaceAnimalsWithStubsBatch: vi.fn(async () => {
+        calls.push('replaceStubs');
+      }),
     },
     deviceId: 'dev-1',
     nextEntityRev: vi.fn((_id: string, rev?: number) => (rev ?? 0) + 1),
@@ -404,7 +407,7 @@ describe('deleteAnimalsBatchAction guards', () => {
     await deleteAnimalsBatchAction(deps, ['a1']);
 
     expect(deps.saveSafetyRollingBackup).not.toHaveBeenCalled();
-    expect(deps.adapter.deleteAnimalsBatch).not.toHaveBeenCalled();
+    expect(deps.adapter.replaceAnimalsWithStubsBatch).not.toHaveBeenCalled();
   });
 
   it('clears the pedigree selection when the deleted animal was open there', async () => {
@@ -424,7 +427,7 @@ describe('deleteAnimalsBatchAction guards', () => {
     await deleteAnimalsBatchAction(deps, ['a1']);
 
     expect(deps.forgetPhoto).not.toHaveBeenCalled();
-    expect(deps.adapter.deleteAnimalsBatch).toHaveBeenCalledWith(['a1']);
+    expect(deps.adapter.replaceAnimalsWithStubsBatch).toHaveBeenCalledTimes(1);
   });
 
   it('names two deleted animals and says what changed with them', async () => {
@@ -434,9 +437,9 @@ describe('deleteAnimalsBatchAction guards', () => {
 
     await deleteAnimalsBatchAction(deps, ['a1', 'a2']);
 
-    expect(deps.adapter.deleteAnimalsBatch).toHaveBeenCalledWith(['a1', 'a2']);
+    expect(deps.adapter.replaceAnimalsWithStubsBatch).toHaveBeenCalledTimes(1);
     expect(deps.notify).toHaveBeenCalledWith(
-      'Doe and Buck moved to Deleted. Restore to Active brings them back without their cleared details. Cleared with them: 1 photo. Linked to them: none. Kits keep a marker. Backups: Hub → System Backup.'
+      'Doe and Buck moved to Deleted. Restore to Active brings them back without their cleared details. Cleared with them: 1 photo. Linked to them: none. Kits keep a marker. Backups: Hub → System Backup. Removed 1 unused photo.'
     );
   });
 });

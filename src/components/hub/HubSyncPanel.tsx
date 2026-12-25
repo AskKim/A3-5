@@ -74,7 +74,7 @@ interface HubSyncPanelProps {
   webShareSupported: boolean;
   deviceCapability?: DeviceCapabilityController;
   deviceId: string;
-  onBuildLocalDeltaJson: () => { filename: string; content: string };
+  onBuildLocalDeltaJson: () => { filename: string; content: string; markExported?: () => void };
 }
 
 export function HubSyncPanel({
@@ -330,6 +330,7 @@ export function HubSyncPanel({
               mimeType: 'application/json',
               title: 'Pedigree Multi-Device Delta Log',
             });
+            if (mode !== 'cancelled') delta.markExported?.();
             setSyncFeedback(
               mode === 'cancelled'
                 ? 'Share sheet canceled — no delta file was saved.'

@@ -23,7 +23,6 @@ import {
   appendImportReadWarnings,
   createImportReadCounts,
   importDateWarning,
-  importDuplicateRowWarning,
   readImportAnimalName,
   readImportBirthDate,
   readImportWeight,
@@ -476,7 +475,19 @@ for (const item of classifiedTables) {
           birthDateIso,
         });
 
-        const animalId = preexistingMatch ? preexistingMatch.animal.id : candidateDeterministicId;
+        let animalId = preexistingMatch ? preexistingMatch.animal.id : candidateDeterministicId;
+        const duplicateOf = animalsById.get(animalId);
+        if (duplicateOf && !preexistingMatch) {
+          // Same ID/tag as an earlier row but a different animal on the page:
+          // keep both under a row-keyed id instead of overwriting the first.
+          let n = 0;
+          do {
+            animalId = herdBossEntityId('animal', sp.name, `${stableSeed}::dup${rowIdx}${n++ ? `::${n}` : ''}`);
+          } while (animalsById.has(animalId));
+          state.warnings.push(
+            `Two rows share ID/tag ${combinedTattoo || extId} ("${duplicateOf.name}" and "${displayName}"), so both were kept — check which one you meant.`
+          );
+        }
         if (preexistingMatch) {
           matchedExistingByAnimalId.set(animalId, preexistingMatch);
         }
@@ -532,9 +543,6 @@ for (const item of classifiedTables) {
           updatedAt: ts,
         };
 
-        if (animalsById.has(animalId)) {
-          state.warnings.push(importDuplicateRowWarning(combinedTattoo || extId));
-        }
         animalsById.set(animalId, animal);
 
         // Index every identifier so Sire/Dam, Breeding, Weight, Treatment, and Photo rows resolve cleanly

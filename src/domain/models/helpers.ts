@@ -225,6 +225,13 @@ function utcDateIsoFromDate(dt: Date): string {
   return `${y}-${m}-${d}`;
 }
 
+/** Local calendar date of an ISO timestamp ('' when unreadable). */
+export function localDateOfTimestamp(iso: string | undefined): string {
+  if (!iso) return '';
+  const dt = new Date(iso);
+  return Number.isNaN(dt.getTime()) ? iso.slice(0, 10) : localDateIsoFromDate(dt);
+}
+
 export function todayDateIso(): string {
   return localDateIsoFromDate(new Date(nowEpochMs()));
 }
@@ -244,8 +251,8 @@ export function recordDateRefusalMessage(
     : '';
   const boundTodayIso = goodDay && todayIso > goodDay ? goodDay : todayIso;
   const safeRecordDateIso = recordDateIso ?? '';
-  const record = YMD_DATE.test(safeRecordDateIso) ? safeRecordDateIso : boundTodayIso;
-  if (YMD_DATE.test(birthDateIso) && record < birthDateIso) {
+  const record = isValidYmdIso(safeRecordDateIso) ? safeRecordDateIso : boundTodayIso;
+  if (isValidYmdIso(birthDateIso) && record < birthDateIso) {
     return `That date is before this animal's birth date of ${birthDateIso}. Pick a later date.`;
   }
   if (record > boundTodayIso) {
@@ -280,14 +287,14 @@ export function kindlingBeforeParentBirthMessage(
   breeding: { damId?: string; sireId?: string; damName?: string; sireName?: string }
 ): string | null {
   const kindling = kindlingDateIso.slice(0, 10);
-  if (!YMD_DATE.test(kindling)) return null;
+  if (!isValidYmdIso(kindling)) return null;
   const late: string[] = [];
   for (const role of ['Dam', 'Sire'] as const) {
     const id = role === 'Dam' ? breeding.damId : breeding.sireId;
     const stored = role === 'Dam' ? breeding.damName : breeding.sireName;
     const a = animals.find((x) => x.id === id);
     const born = ((a && a.birthDateIso) || '').slice(0, 10);
-    if (!YMD_DATE.test(born) || kindling >= born) continue;
+    if (!isValidYmdIso(born) || kindling >= born) continue;
     const name = (stored || (a && a.name) || '').trim();
     late.push(`${role}${name ? ` ${name}` : ''} (born ${born})`);
   }
@@ -305,12 +312,15 @@ export function kindlingBeforeParentBirthMessage(
  */
 
 export function addDaysIso(baseDateIso: string, daysOffset: number): string {
-  if (!baseDateIso) return '';
+  // An impossible base date (2026-02-31) is refused, never rolled into March;
+  // an offset that lands outside the representable calendar is refused too.
+  if (!isValidYmdIso(baseDateIso)) return '';
   if (!Number.isFinite(daysOffset)) return '';
-  const parts = baseDateIso.split('-').map(Number);
-  if (parts.length !== 3 || parts.some(Number.isNaN)) return '';
+  const parts = baseDateIso.trim().split('-').map(Number);
   const utc = Date.UTC(parts[0], parts[1] - 1, parts[2] + Math.round(daysOffset));
-  return utcDateIsoFromDate(new Date(utc));
+  if (!Number.isFinite(utc)) return '';
+  const result = utcDateIsoFromDate(new Date(utc));
+  return isValidYmdIso(result) ? result : '';
 }
 
 /**
@@ -1035,7 +1045,7 @@ export function latestWeighInWeightGrams(
   const candidates = options.includeLog ? [...logs, options.includeLog] : logs;
   let latest: CareLog | null = null;
   for (const log of candidates) {
-    if (log.animalId !== animalId || log.weightGrams <= 0) continue;
+    if (log.animalId !== animalId || !Number.isFinite(log.weightGrams) || log.weightGrams <= 0) continue;
     if (options.excludeLogId && log.id === options.excludeLogId) continue;
     if (options.includeLog && log !== options.includeLog && log.id === options.includeLog.id) continue;
     if (!latest || (log.dateIso || '') >= (latest.dateIso || '')) latest = log;
@@ -1047,7 +1057,7 @@ export function latestWeighInWeightGrams(
  * Formats weight in `lbs_oz`, decimal `lbs`, `kg`, or `grams`.
  */
 export function formatWeight(weightGrams: number, unit: WeightUnit): string {
-  if (!weightGrams || weightGrams <= 0) return 'Unweighed';
+  if (!weightGrams || !Number.isFinite(weightGrams) || weightGrams <= 0) return 'Unweighed';
   if (unit === 'grams') {
     return `${Math.round(weightGrams).toLocaleString('en-US')} g`;
   }

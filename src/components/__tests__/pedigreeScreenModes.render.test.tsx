@@ -202,9 +202,9 @@ const ancestorOnlyConflict: AnimalConflictSummary = {
 };
 
 const cycleCoi: CoiAnalysis = {
-  coiFraction: 0.25,
-  coiPercent: 25,
-  risk: { code: 'HIGH', label: 'High', guidance: 'Repeat the pairing only for a deliberate reason.' },
+  coiFraction: 0,
+  coiPercent: 0,
+  risk: { code: 'CYCLE', label: 'Cycle Detected (Invalid Lineage)', guidance: 'Repeat the pairing only for a deliberate reason.' },
   sharedAncestors: [],
   knownAncestorsIn3Gen: 14,
   knownAncestorsIn4Gen: 20,
@@ -306,8 +306,10 @@ describe('PedigreeScreen COI and completeness readout', () => {
     renderPedigree({ activeData: dataWith({ coiByAnimalId: new Map([[kit.id, cycleCoi]]) }) });
 
     expect(screen.getByText(/Inbreeding \(COI\):/)).toBeTruthy();
-    expect(document.body.textContent).toContain('25.00%');
-    expect(document.body.textContent).toContain('(High)');
+    // A cycle has no honest COI number: dash, never a precise percent.
+    expect(document.body.textContent).toContain('Inbreeding (COI): —');
+    expect(document.body.textContent).not.toContain('25.00%');
+    expect(document.body.textContent).toContain('(Cycle Detected (Invalid Lineage))');
     expect(document.body.textContent).toContain('Known 3-Gen: 14/14');
     expect(document.body.textContent).toContain('(100%)');
     expect(screen.getByRole('alert').textContent).toContain(
