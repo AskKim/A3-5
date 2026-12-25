@@ -7,18 +7,18 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 844
+- **Total Non-Test Source Modules:** 847
 - **Reusable Framework (non-content-specific):** 110 (13.0%)
   - Engine Foundation (`src/engine/`): 61
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 19
-- **Content-Specific Modules:** 734 (87.0%)
+- **Content-Specific Modules:** 737 (87.0%)
   - Domain Engines (`src/domain/`): 191
   - App Composition & Configs (`src/app/`): 61
   - Storage Adapters & Workers (`src/storage/`): 48
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 75
-  - UI Screens & Modals (`src/components/`): 353
+  - UI Screens & Modals (`src/components/`): 356
   - Root Entry & Styles (`src/`): 5
 
 ```bash
@@ -163,7 +163,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (734)
+## 2. Content-Specific Modules (737)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (191)
 
@@ -566,7 +566,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/vaultSlice.tsx` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceRoutes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (353)
+### Content-Specific UI Screens & Modals (`src/components/`) (356)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -652,6 +652,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/development/CapabilityMatrix.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/development/ConsoleWorkspaceTabs.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/development/DestructiveResetLab.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/development/developmentClasses.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/development/DevelopmentHeader.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/development/developmentTypes.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/development/HostTelemetryStrip.tsx` | Content-specific React screen, panel, or modal component. |
@@ -746,6 +747,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/hub/backupSavedSentence.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/hub/backupSentences.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/hub/HubBackupPanel.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/hub/hubClasses.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/hub/HubHeader.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/hub/HubImportsPanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/hub/HubSyncPanel.tsx` | Content-specific React screen, panel, or modal component. |
@@ -860,6 +862,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/settings-sync/DesktopSandboxSection.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/settings-sync/HealthReferenceCards.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/settings-sync/IdentitySection.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/settings-sync/settingsClasses.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/settings-sync/SettingsOverviewPanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/settings-sync/SettingsSectionFrame.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/settings-sync/settingsSyncTypes.tsx` | Content-specific React screen, panel, or modal component. |
