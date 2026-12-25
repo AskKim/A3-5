@@ -4,6 +4,7 @@ docs/agent/state/OWNER-CALLS-2026-12-23.md — live reader: dated owner-calls st
 docs/agent/state/SHAPE-63-READ-OUT-LOUD-2026-12-25.md — live reader: dated plain-rewrite batches of engine keeper sentences on the record page; old lines kept, count line updated each batch
 docs/agent/state/SHAPE-4-EMPTY-STATES-2026-12-25.md — live reader: dated empty-states walk page for idle shape 4 on the keeper build, listing failing screens with exact words and next-step gaps; updated if the walk is rerun
 docs/agent/state/SHAPE-23-TERMS-2026-12-25.md — live reader: dated one-thing-two-names page for idle shape 23 on the keeper build, listing every word pair, what it means, the screen of each and whether Kim's word is needed; updated if the walk is rerun
+docs/agent/state/SHAPE-6-TAB-ORDER-2026-12-25.md — live reader: dated tab-order and focus walk page for idle shape 6 on the keeper build, listing every stop out of order or invisible with what the keeper sees; updated if the walk is rerun
 # One line each: docs/<path>.md — <why it stays>.
 # Keep this list short. A page with no reader and no line here fails verify:live-docs.
 # Reasons: rule (a rule page tells an assistant to read it), check (a script/gate/workflow reads it),
