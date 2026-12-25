@@ -106,6 +106,7 @@ describe('ZIP import worker OPFS staging', () => {
       animalCount: 3,
       binderCount: 1,
       totalImageBinaryBytes: 4096,
+      oversizeWarning: null,
     });
     expect(reply.transfer).toEqual([]);
     expect(opfs.writeTempOpfsFileStreamed).toHaveBeenCalledWith(

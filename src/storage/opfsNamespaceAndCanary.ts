@@ -568,6 +568,13 @@ export async function saveOpfsVaultBackup(
     if (!builtResult) {
       throw new Error('Vault backup was not written.');
     }
+    // Read back before retention prunes anything: a torn new copy must not
+    // be the reason older copies are deleted.
+    const readBack = await readOpfsFileBytes(backupsDir, fileName);
+    if (!readBack || readBack.byteLength !== builtResult.byteSize) {
+      await removeOpfsEntrySafe(backupsDir, fileName);
+      throw new Error('Vault backup could not be read back whole, so older copies were kept.');
+    }
     const { envelope, byteSize } = builtResult;
 
     const meta: VaultBackupMetadata = {
@@ -1156,11 +1163,7 @@ export async function dumpIndexedDbDatabaseToOpfs(
   }
 }
 
-export function isVersionError(err: unknown): boolean {
-  if (!err || typeof err !== 'object') return false;
-  const e = err as { name?: string; message?: string };
-  return e.name === 'VersionError' || /version/i.test(String(e.message || ''));
-}
+export { isVersionError } from './storageProbes';
 
 // ---------------------------------------------------------------------------
 // 6. Read-Only Namespace Inspection (`/tmp`, `/backups`, `/cold`)

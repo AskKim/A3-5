@@ -11,7 +11,7 @@
  * keeps the same guards, thresholds and formatting.
  */
 import type { useAsyncKeyedLock, useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
-import React, { Suspense, useMemo, useState } from 'react';
+import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import type { ComponentProps, ComponentType, Dispatch, FormEvent, LazyExoticComponent, SetStateAction } from 'react';
 import { AlertCircle, AlertTriangle, Archive, ArchiveRestore, ArrowRightLeft, Award, CheckCircle2, Edit3, FileText, GitFork, Maximize2, Plus, Printer, RotateCcw, ShieldAlert, Tag } from 'lucide-react';
 import { BackControl } from '../BackControl';
@@ -276,6 +276,11 @@ export function AnimalProfileView({
   // The gallery sits below the metrics: at 390 wide its own Inspect button was 1,142 px down, off
   // the first screen. This door in the header opens the same full-size viewer on the primary photo.
   const [inspectPhotoRequest, setInspectPhotoRequest] = useState<{ photoId: string; token: number } | null>(null);
+  const detailHeadingRef = useRef<HTMLHeadingElement | null>(null);
+  // Opening an animal announces it: focus lands on its name heading, not on <body>.
+  useEffect(() => {
+    detailHeadingRef.current?.focus({ preventScroll: true });
+  }, [activeAnimal.id]);
   const profilePhotos = photosByAnimalId.get(activeAnimal.id) || [];
   const photoDoor = primaryPhotoByAnimalId.get(activeAnimal.id) ?? profilePhotos[0] ?? null;
   const doeBreedings = useMemo(
@@ -298,7 +303,7 @@ export function AnimalProfileView({
     <>
 <div className="space-y-2 sm:space-y-4">
   {/* One shared top row: Back top-left, with the two record moves beside it on a phone. */}
-  <div className="flex flex-wrap items-center gap-1 sm:gap-2">
+  <div className="flex flex-wrap items-center gap-3">
     <BackControl onBack={() => store.setSelectedAnimalId(null)} />
       {/* A finished hard cull is final: no restore control, and the line below says which archive it is. */}
       {!(isAnimalArchived(activeAnimal) && cullKind === 'Hard') && (
@@ -629,7 +634,7 @@ export function AnimalProfileView({
             ? ` · ${activeAnimal.cageLocation}`
             : ''}
         </div>
-        <h2 className="font-display text-2xl sm:text-3xl font-semibold">
+        <h2 ref={detailHeadingRef} tabIndex={-1} className="font-display text-2xl sm:text-3xl font-semibold focus:outline-none">
           {activeAnimal.name}
         </h2>
         <p className="text-sm text-[var(--workspace-muted)]">

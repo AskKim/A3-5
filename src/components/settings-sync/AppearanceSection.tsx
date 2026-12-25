@@ -14,7 +14,7 @@ import {
   Sun,
 } from 'lucide-react';
 
-import { WARM_THEME_PRESETS } from '../../domain/themePalette';
+import { lowContrastThemePairs, WARM_THEME_PRESETS } from '../../domain/themePalette';
 
 import { useRef, useState } from 'react';
 import type { SettingsSyncBindings } from './useSettingsSyncBindings';
@@ -27,6 +27,7 @@ type AppearanceSectionProps = Pick<
   | 'showShowBreederTerms'
   | 'setShowShowBreederTerms'
   | 'colorPickersForMode'
+  | 'customColors'
   | 'handleApplyPreset'
   | 'handleColorPick'
   | 'handleResetColors'
@@ -37,7 +38,7 @@ type AppearanceSectionProps = Pick<
 >;
 
 export function AppearanceSection(props: AppearanceSectionProps) {
-  const { activeColorValue, baseId, colorPickersForMode, handleApplyPreset, handleColorPick, handleResetColors, isDark, onUpdateSettings, setShowShowBreederTerms, showShowBreederTerms, subunitOpen, toggleSubunit } = props;
+  const { activeColorValue, baseId, colorPickersForMode, customColors, handleApplyPreset, handleColorPick, handleResetColors, isDark, onUpdateSettings, setShowShowBreederTerms, showShowBreederTerms, subunitOpen, toggleSubunit } = props;
   const [blockedThemeKey, setBlockedThemeKey] = useState<string | null>(null);
   const lastThemeActionRef = useRef<{ key: string; at: number } | null>(null);
   const runThemeAction = (key: string, fn: () => void) => {
@@ -211,6 +212,12 @@ export function AppearanceSection(props: AppearanceSectionProps) {
           );
         })}
       </div>
+      {lowContrastThemePairs(customColors).length > 0 && (
+        <p role="status" className="text-[11px] font-medium text-[var(--workspace-terracotta)]">
+          Hard to read with these colours: {lowContrastThemePairs(customColors).join(', ')}.
+          Darken the text colour or lighten the background until this note goes away.
+        </p>
+      )}
     </div>
 
             </SettingsSectionFrame>

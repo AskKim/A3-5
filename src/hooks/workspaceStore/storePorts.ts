@@ -28,7 +28,7 @@ interface StorePortsConfig {
   nowIsoUtc?: () => string;
   isOnline?: () => boolean;
   notify?: (message: string) => void;
-  reportPersistenceFailure?: (action: string, error: unknown) => void;
+  reportPersistenceFailure?: (action: string, error: unknown, options?: { partial?: boolean }) => void;
   setPendingCalendarSync?: (payload: { tasks: never[]; filenameHint: string }) => void;
 }
 
@@ -39,7 +39,7 @@ interface StorePorts {
   nowIsoUtc: () => string;
   isOnline: () => boolean;
   notify: (message: string) => void;
-  reportPersistenceFailure: (action: string, error: unknown) => void;
+  reportPersistenceFailure: (action: string, error: unknown, options?: { partial?: boolean }) => void;
   setPendingCalendarSync: (payload: { tasks: never[]; filenameHint: string }) => void;
   enqueueStoreMutation: <T>(task: () => Promise<T>) => Promise<T>;
   nextEntityRev: (entityUuid: string, currentRev?: number) => number;
