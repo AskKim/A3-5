@@ -499,8 +499,6 @@ describe('BreedingScreen residual litter outcome paths', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Save kindling outcome' }));
     fireEvent.click(screen.getByRole('button', { name: /Yes, no .* save it/ }));
-    await new Promise((resolve) => setTimeout(resolve, 50));
-    // eslint-disable-next-line no-console
     await waitFor(() => expect(onUpdateOutcome).toHaveBeenCalledTimes(1));
     const milestones = onUpdateOutcome.mock.calls[0][1].litterWeightMilestones ?? [];
     expect(milestones).toHaveLength(1);

@@ -24,6 +24,7 @@ import { AnimalPhoto, WorkspaceSnapshot } from '../../domain/models';
 import { DeviceCapabilityController } from '../../app/ports/deviceCapabilityDetector';
 import { ExternalImporterPanel } from '../ExternalImporterPanel';
 import { SaveFailureNotice } from '../SaveFailureNotice';
+import { isStorageFullRestoreSentence } from './backupSentences';
 import { PedigreeOcrScannerPanel } from '../PedigreeOcrScannerPanel';
 import { countLabel, HUB_MUTED_TEXT_CLASS, HUB_SAGE_ICON_CLASS, HUB_SHRINK_ICON_CLASS } from './HubHeader';
 import { TRANSFER_PREVIEW_PARENTS_SENTENCE } from './transferPreviewSentence';
@@ -122,6 +123,8 @@ export interface HubImportsPanelProps {
   snapshot: WorkspaceSnapshot;
   /** Opens the calendar review dialog; it writes nothing until the keeper confirms a row. */
   onOpenCalendarImport: () => void;
+  /** Opens the Recovery & Backups section from a full-storage refusal. */
+  onOpenBackupSection?: () => void;
 }
 
 /**
@@ -158,6 +161,7 @@ export function HubImportsPanel({
   onExternalImportAttempted,
   onExternalImportCommitted,
   onOpenCalendarImport,
+  onOpenBackupSection,
   snapshot,
   activeDeviceTier,
   activeTierPolicy,
@@ -285,13 +289,24 @@ export function HubImportsPanel({
       </div>
 
       {importError && (
-        <div
-          ref={importAlertRef}
-          role="alert"
-          tabIndex={-1}
-          className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-base text-[var(--workspace-ink)] font-medium"
-        >
-          {importError}
+        <div className="space-y-2">
+          <div
+            ref={importAlertRef}
+            role="alert"
+            tabIndex={-1}
+            className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-base text-[var(--workspace-ink)] font-medium"
+          >
+            {importError}
+          </div>
+          {isStorageFullRestoreSentence(importError) && (
+            <button
+              type="button"
+              onClick={() => onOpenBackupSection?.()}
+              className="min-h-[40px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95"
+            >
+              Open Recovery &amp; Backups
+            </button>
+          )}
         </div>
       )}
 

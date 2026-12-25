@@ -7,7 +7,7 @@
  * the Breed list.
  */
 
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AnimalEditorModal } from '../AnimalEditorModal';
 import { makeAnimal, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
@@ -73,7 +73,7 @@ describe('FOCUS-ADD-RABBIT-1 duplicate ear-number warning', () => {
       expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Save anyway' }));
 
       fireEvent.click(save);
-      await new Promise((resolve) => setTimeout(resolve, 0));
+      await act(async () => {});
       expect(onSave).not.toHaveBeenCalled();
     } finally {
       if (originalScrollIntoView) {

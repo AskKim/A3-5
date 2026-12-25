@@ -1,10 +1,10 @@
 <!-- SPDX-FileCopyrightText: 2024-2026 AskKim -->
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
-# Data Lifecycle | 2026-12-25T06:55:00Z | freebuff | scorecard-release-check-3-2026-12-25@10e732051
+# Data Lifecycle | 2026-12-25T08:49:00Z | freebuff | scorecard-job4-sweep-2026-12-25@8565af041
 SCORE: 100 (machine and retention checks re-run; browser rows carried)
-WIPE: rows=8 removed=7 left=0 (1 UNVERIFIED: native backup vault, HUM-3) — browser wipe carried from 2026-12-24T20:31Z, 6344e6f86; not re-driven at 10e732051
-QUOTA: recoverable (carried 2026-12-24T20:31Z, 6344e6f86; not re-driven at 10e732051) | retry=ok | export=ok
-PARITY: fields=6 mismatches=0 (carried 2026-12-24T20:31Z, 6344e6f86; not re-driven at 10e732051)
+WIPE: rows=8 removed=7 left=0 (1 UNVERIFIED: native backup vault, HUM-3) — browser wipe carried from 2026-12-24T20:31Z, 6344e6f86; not re-driven at 8565af041
+QUOTA: recoverable (carried 2026-12-24T20:31Z, 6344e6f86; not re-driven at 8565af041) | retry=ok | export=ok
+PARITY: fields=6 mismatches=0 (carried 2026-12-24T20:31Z, 6344e6f86; not re-driven at 8565af041)
 RETENTION: ok | crash-logs=7 days / 500 entries | ideas-cap=500
 SCOPE: 8 surfaces inspected, 1 owner row (HUM-3) UNVERIFIED
 
@@ -14,7 +14,7 @@ SCOPE: 8 surfaces inspected, 1 owner row (HUM-3) UNVERIFIED
 
 ## Inventory
 
-**This run at `10e732051` (2026-12-25):** 48 Phase-A scope files changed since `9bf8663c7`; focused storage suites re-run: `quotaRecoveryAndIdbAdapters`, `schemaMigrations`, `webSqliteAdapterCollections`, `sqliteSnapshotReaders`, `factoryWipe`, `crashLoggerRetention`, `crashLoggerWritePruning`, `capturedIdeasStore` — 8 files, 95 tests, exit 0. Retention constants re-read: `CRASH_LOG_DEFAULT_CONFIG.retentionDays = 7`, `MAX_IDB_ENTRIES = 500`, `MAX_CAPTURED_IDEAS_COUNT = 500`. Browser wipe/quota/parity rows below were driven on the previous 6344e6f86 build and are carried, not re-driven in this agent.
+**This run at `8565af041` (2026-12-25):** 46 Phase-A scope files changed since `10e732051`, including `src/storage/crashLogger.ts` (negative-gap guard) and `src/storage/webImageOptimizer.ts`; focused storage suites re-run: `quotaRecoveryAndIdbAdapters`, `schemaMigrations`, `webSqliteAdapterCollections`, `sqliteSnapshotReaders`, `factoryWipe`, `crashLoggerRetention`, `crashLoggerWritePruning`, `capturedIdeasStore` — 8 files, 95 tests, exit 0. Retention constants re-read: `CRASH_LOG_DEFAULT_CONFIG.retentionDays = 7`, `MAX_IDB_ENTRIES = 500`, `MAX_CAPTURED_IDEAS_COUNT = 500`. Browser wipe/quota/parity rows below were driven on the previous 6344e6f86 build and are carried, not re-driven in this agent.
 
 **Wipe route.** Settings → `Start over: erase everything in this browser` → `Erase everything in this browser` → typed `erase everything` → `Erase everything, permanently`. The app showed `The app is reset. This browser now holds no data from this app. It is opening the first-run screen.` and reopened to Getting Started. No developer-console step was needed.
 **Before:** 1 animal (`Erase Probe`); IDB `pedigree_diagnostics_v1` 6 logs, `pedigree_local_db.sqlite_files` 3, `pedigree_rolling_backups.snapshots` 1, `pedigree_sync_v1` outbox 1; OPFS `/db/pedigree_master.sqlite` + `/db/lane-epoch.json`, `/backups/vault-index.json` + one monthly `.vault.zip`; 10 localStorage keys; 0 sessionStorage keys; 2 caches; 1 service worker; 0 `blob:` images.
@@ -31,6 +31,5 @@ SCOPE: 8 surfaces inspected, 1 owner row (HUM-3) UNVERIFIED
 ## Files Changed
 
 - `prompts/preflight/uni/reports/data-lifecycle.md` (this report)
-- `prompts/preflight/uni/reports/_triage.md` (one DATA line appended)
 
 SEVERITY: crit=0 high=0 med=0 low=0 info=0

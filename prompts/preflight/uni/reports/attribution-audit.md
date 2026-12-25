@@ -1,6 +1,6 @@
-# Attribution & Licensing Audit — 2026-12-25T06:55:54Z — freebuff — scorecard-release-check-3-2026-12-25 @ 10e732051
+# Attribution & Licensing Audit — 2026-12-25T08:50:11Z — freebuff — scorecard-job4-sweep-2026-12-25 @ 8565af041
 
-**Base:** `10e732051` (current `origin/main`, 2026-12-25). Latest main adds 48 Phase-A scope files since `9bf8663c7`; none changes `package-lock.json`, the notices, licence files or runtime assets, and the closure/notices checks were re-run at this tip.
+**Base:** `8565af041` (current `origin/main`, 2026-12-25). Latest main adds 46 Phase-A scope files since `10e732051`; `package.json` and `package-lock.json` change only to pin exact versions, with no change to dependency versions, the notices, licence files or runtime assets, and the closure/notices checks were re-run at this tip.
 **Mode:** full sweep step `attribution-audit`, sweep re-check at the alpha.4 tip. No notices, licence, source, test, gate, ceiling, manifest, prompt-rule, `AGENTS.md`, master prompt, deploy file or live-repo change this run; only this report was refreshed. The engine bump to `0.1.0-alpha.5` (`5ac602eab`) kept the production closure at 25 packages and updated the notices row.
 
 ## Verdict
@@ -22,11 +22,11 @@ Score rule: start at 100, minus 10 per open HIGH finding, minus 6 per open MED f
 
 | Command | Exit | Result |
 | --- | ---: | --- |
-| Lockfile-vs-notices check (Node parser over `package-lock.json` and the table) | 0 | 25 rows match production closure at `10e732051`; 0 missing, 0 extra; engine row `0.1.0-alpha.5` |
+| Lockfile-vs-notices check (Node parser over `package-lock.json` and the table) | 0 | 25 rows match production closure at `8565af041`; 0 missing, 0 extra; engine row `0.1.0-alpha.5` |
 | `npm run verify:module-hidability` | 0 | PASS — 48 registered modules; 3 vendored files hashed and traced to an upstream package/version; notices agree |
 | `npm run verify:knowledge-base` | 0 | PASS — 10 chapters, 30 dependencies, 25 routes and 144 decisions rendered and synced |
 | `npm run preflight:lint` | 0 | `PREFLIGHT_LINT_OK` |
-| Forbidden font CDN grep in `src/`, `public/`, `index.html` | 0 hits | No live CDN reference |
+| Forbidden font CDN grep in `src/`, `public/`, `index.html` | 0 files | No live CDN reference |
 | `git status --short` | 0 | Report-only run after writing this report |
 
 The earlier round-2 focused tests and full `verify:gates` run are carried from the 2026-12-24 report; they were not re-run here.

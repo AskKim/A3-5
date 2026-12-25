@@ -726,10 +726,9 @@ describe('DiagnosticsAndSupportPanel export & repair entry points', () => {
     const { unmount } = renderDiagnostics();
     unmount();
 
-    // Two macrotasks: the first lets the deferred log reads settle, the second catches anything
-    // they scheduled behind them.
-    await new Promise((resolve) => setTimeout(resolve, 0));
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    // Flush the deferred log reads and anything they scheduled behind them.
+    await act(async () => {});
+    await act(async () => {});
 
     expect(readEmergencyTraceSpy).not.toHaveBeenCalled();
   });

@@ -15,6 +15,7 @@
 import React from 'react';
 import { EMPTY_ANIMAL_USAGE, countAnimalUsage, type AnimalUsage } from '../../domain/animalUsage';
 import type { WorkspaceSnapshot } from '../../domain/models';
+import { INK_XS_SEMIBOLD_CLASS, MUTED_TEXT_11_CLASS, ROW_CLASS, STACK_FLEX_CLASS } from './animalEditorClasses';
 
 interface DeleteAnimalDialogProps {
   animalName: string;
@@ -61,7 +62,7 @@ export const DeleteAnimalDialog: React.FC<DeleteAnimalDialogProps> = ({
 
   if (confirming) {
     return (
-      <div className="flex-1 min-w-0 space-y-2">
+      <div className={STACK_FLEX_CLASS}>
         <p role="alert" className="text-xs text-[var(--workspace-danger)] font-medium leading-relaxed">
           Delete {animalName}? Take your own backup now if you want the whole record back, from
           Hub → System Backup. Delete clears {animalName}'s details: its photos, care logs and wool
@@ -71,7 +72,7 @@ export const DeleteAnimalDialog: React.FC<DeleteAnimalDialogProps> = ({
           breeding rows still link to it. Restore to Active brings the marker back without the
           cleared details. Open tasks stay in Tasks, marked Archived.
         </p>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className={ROW_CLASS}>
           <button
             type="button"
             autoFocus
@@ -95,8 +96,8 @@ export const DeleteAnimalDialog: React.FC<DeleteAnimalDialogProps> = ({
   }
 
   return (
-    <div className="flex-1 min-w-0 space-y-2">
-      <p className="text-xs font-semibold text-[var(--workspace-ink)]">Delete {animalName}?</p>
+    <div className={STACK_FLEX_CLASS}>
+      <p className={INK_XS_SEMIBOLD_CLASS}>Delete {animalName}?</p>
       <p className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
         {animalName} is used in these records:
       </p>
@@ -107,7 +108,7 @@ export const DeleteAnimalDialog: React.FC<DeleteAnimalDialogProps> = ({
           </li>
         ))}
       </ul>
-      <div className="flex flex-wrap items-center gap-2">
+      <div className={ROW_CLASS}>
         <button
           type="button"
           autoFocus
@@ -128,7 +129,7 @@ export const DeleteAnimalDialog: React.FC<DeleteAnimalDialogProps> = ({
           </button>
         )}
       </div>
-      <p className="text-[11px] text-[var(--workspace-muted)]">
+      <p className={MUTED_TEXT_11_CLASS}>
         Archive keeps every record and every pedigree intact, and you can restore it from Archived.
         Open tasks stay in Tasks, marked Archived.
       </p>

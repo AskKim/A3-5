@@ -19,8 +19,11 @@ import {
   GettingStartedScreen,
   type GettingStartedChoice,
 } from '../GettingStartedScreen';
+import type { GettingStartedSaveOutcome } from '../../domain/onboarding';
 
-type CompleteFn = (choice: GettingStartedChoice) => void | Promise<void>;
+type CompleteFn = (
+  choice: GettingStartedChoice
+) => GettingStartedSaveOutcome | Promise<GettingStartedSaveOutcome>;
 
 const STEP_ONE_EXPLANATION =
   'Name your farm so it appears on your dashboard and printed pedigrees, and you can change it any time in Settings.';
@@ -34,7 +37,7 @@ function renderScreen(
   } = {}
 ) {
   const onComplete: CompleteFn & ReturnType<typeof vi.fn> =
-    overrides.onComplete ?? vi.fn(async () => undefined);
+    overrides.onComplete ?? vi.fn(async () => 'saved' as const);
   const onOpenImport = overrides.onOpenImport ?? vi.fn();
   render(
     <GettingStartedScreen
@@ -314,8 +317,8 @@ describe('GettingStartedScreen', () => {
     let release: () => void = () => undefined;
     const onComplete = vi.fn(
       () =>
-        new Promise<void>((resolve) => {
-          release = resolve;
+        new Promise<GettingStartedSaveOutcome>((resolve) => {
+          release = () => resolve('saved');
         })
     );
     renderScreen({ onComplete });
@@ -340,6 +343,28 @@ describe('GettingStartedScreen', () => {
     renderScreen({ errorMessage: 'Could not finish workspace setup: The save did not hold.' });
     const alert = screen.getByRole('alert');
     expect(alert.textContent).toMatch(/Not saved\.\s*Open the warning/);
+  });
+
+  it('shows the storage-full alert and recovery door on step 3 when Finish setup is refused', async () => {
+    const onComplete = vi.fn(async () => 'storage-full' as const);
+    const { onOpenImport } = renderScreen({ onComplete });
+
+    fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
+    fireEvent.click(screen.getByRole('radio', { name: /Add your first animal/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Finish setup/i }));
+
+    await waitFor(() => expect(onComplete).toHaveBeenCalledTimes(1));
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toBe(
+      'Could not save your workspace to browser storage — storage is full. Free some space, or export a backup, then try again.'
+    );
+    expect(screen.getByRole('heading', { name: 'Choose how to start' })).toBeTruthy();
+    expect(
+      (screen.getByRole('radio', { name: /Add your first animal/i }) as HTMLInputElement).checked
+    ).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Open Recovery & Backups' }));
+    expect(onOpenImport).toHaveBeenCalledTimes(1);
   });
 
   it('describes the import option in plain words without a HerdBoss name', async () => {

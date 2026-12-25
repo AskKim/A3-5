@@ -74,28 +74,32 @@ describe('recordBackupExportAction', () => {
 describe('snoozeBackupReminderAction', () => {
   it('defaults to a 24 hour snooze on the adjusted clock', async () => {
     const { deps, setSnoozed, updateSettingsInternal } = makeDeps({ withSnapshot: true });
-    const before = Date.now();
+    const nowSpy = vi.spyOn(Date, 'now').mockReturnValue(1_700_000_000_000);
+    try {
+      await snoozeBackupReminderAction(deps);
 
-    await snoozeBackupReminderAction(deps);
-
-    const untilMs = setSnoozed.mock.calls[0][0] as number;
-    expect(untilMs).toBeGreaterThanOrEqual(before + 24 * 60 * 60 * 1000);
-    expect(untilMs).toBeLessThanOrEqual(Date.now() + 24 * 60 * 60 * 1000);
-    expect(updateSettingsInternal).toHaveBeenCalledWith(
-      { backupReminderSnoozedUntilMs: untilMs },
-      { silent: true }
-    );
+      const untilMs = setSnoozed.mock.calls[0][0] as number;
+      expect(untilMs).toBe(1_700_000_000_000 + 24 * 60 * 60 * 1000);
+      expect(updateSettingsInternal).toHaveBeenCalledWith(
+        { backupReminderSnoozedUntilMs: untilMs },
+        { silent: true }
+      );
+    } finally {
+      nowSpy.mockRestore();
+    }
   });
 
   it('honours a custom snooze length', async () => {
     const { deps, setSnoozed } = makeDeps({ withSnapshot: false });
-    const before = Date.now();
+    const nowSpy = vi.spyOn(Date, 'now').mockReturnValue(1_700_000_000_000);
+    try {
+      await snoozeBackupReminderAction(deps, 1);
 
-    await snoozeBackupReminderAction(deps, 1);
-
-    const untilMs = setSnoozed.mock.calls[0][0] as number;
-    expect(untilMs - before).toBeGreaterThanOrEqual(60 * 60 * 1000 - 5000);
-    expect(untilMs - before).toBeLessThanOrEqual(60 * 60 * 1000 + 5000);
+      const untilMs = setSnoozed.mock.calls[0][0] as number;
+      expect(untilMs).toBe(1_700_000_000_000 + 60 * 60 * 1000);
+    } finally {
+      nowSpy.mockRestore();
+    }
   });
 
   it('updates local state without touching settings before a snapshot exists', async () => {

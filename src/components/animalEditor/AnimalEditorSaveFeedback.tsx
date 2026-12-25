@@ -19,6 +19,7 @@ import type {
   WithdrawalDispositionWarning,
 } from '../../domain/alerts';
 import type { AnimalConcurrentConflictField } from '../../domain/animalConflicts';
+import { ALERT_HEADER_ROW_CLASS, DANGER_ICON_CLASS, INK_BODY_CLASS, INK_SEMIBOLD_CLASS, MUTED_BODY_CLASS, ROW_END_CLASS, SECONDARY_BUTTON_REST, TEXT_INK_CLASS } from './animalEditorClasses';
 
 export interface AnimalEditorSaveFeedbackProps {
   aw: AnimalWithdrawalEvaluation | null;
@@ -88,7 +89,7 @@ export function AnimalEditorSaveFeedback({
                     {formatReadableDate(aw.clearDateIso)})
                   </div>
                   <p className="text-[var(--workspace-muted)]">
-                    Medications: <strong className="text-[var(--workspace-ink)]">{aw.medicationSummary}</strong>.
+                    Medications: <strong className={TEXT_INK_CLASS}>{aw.medicationSummary}</strong>.
                     You will be asked to confirm before saving this change.
                   </p>
                 </div>
@@ -147,21 +148,21 @@ export function AnimalEditorSaveFeedback({
             >
               {cc.reloadOnly ? (
                 <>
-                  <div className="flex items-start gap-2.5">
+                  <div className={ALERT_HEADER_ROW_CLASS}>
                     <AlertCircle
-                      className="w-5 h-5 text-[var(--workspace-danger)] mt-0.5 shrink-0"
+                      className={DANGER_ICON_CLASS}
                       aria-hidden="true"
                     />
                     <p className="text-[var(--workspace-ink)] leading-relaxed font-semibold">
                       {cc.message}
                     </p>
                   </div>
-                  <div className="flex flex-wrap items-center justify-end gap-2">
+                  <div className={ROW_END_CLASS}>
                     <button
                       type="button"
                       disabled={is}
                       onClick={orca}
-                      className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)] disabled:opacity-55"
+                      className={`min-h-[36px] ${SECONDARY_BUTTON_REST}`}
                     >
                       Reload This Animal
                     </button>
@@ -169,22 +170,22 @@ export function AnimalEditorSaveFeedback({
                 </>
               ) : (
                 <>
-                  <div className="flex items-start gap-2.5">
+                  <div className={ALERT_HEADER_ROW_CLASS}>
                     <AlertCircle
-                      className="w-5 h-5 text-[var(--workspace-danger)] mt-0.5 shrink-0"
+                      className={DANGER_ICON_CLASS}
                       aria-hidden="true"
                     />
                     <div className="space-y-1">
-                      <div className="font-semibold text-[var(--workspace-ink)]">
+                      <div className={INK_SEMIBOLD_CLASS}>
                         This animal changed in another tab.
                       </div>
-                      <p className="text-[var(--workspace-ink)] leading-relaxed">
+                      <p className={INK_BODY_CLASS}>
                         Reload This Animal throws away what you typed and loads the saved copy.
                       </p>
-                      <p className="text-[var(--workspace-ink)] leading-relaxed">
+                      <p className={INK_BODY_CLASS}>
                         Overwrite With My Edits saves what you typed. Your typed entries are kept.
                       </p>
-                      <p className="text-[var(--workspace-muted)] leading-relaxed">
+                      <p className={MUTED_BODY_CLASS}>
                         Changed here too:{' '}
                         <strong>
                           {cc.overwriteFields.map((f) => f.label).join(', ')}
@@ -193,12 +194,12 @@ export function AnimalEditorSaveFeedback({
                       </p>
                     </div>
                   </div>
-                  <div className="flex flex-wrap items-center justify-end gap-2">
+                  <div className={ROW_END_CLASS}>
                     <button
                       type="button"
                       disabled={is}
                       onClick={orca}
-                      className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)] disabled:opacity-55"
+                      className={`min-h-[36px] ${SECONDARY_BUTTON_REST}`}
                     >
                       Reload This Animal
                     </button>

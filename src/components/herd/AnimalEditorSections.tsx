@@ -39,25 +39,24 @@ import { ParentPicker } from '../SearchableParentPicker';
 import { SampleParentWarning, isSampleParentId } from '../SampleParentWarning';
 import { ModuleOwned } from '../ModuleOwned';
 import { RecordField } from '../RecordField';
+import { BASIC_GRID_CLASS, CARD_BODY_CLASS, CHECKBOX_CLASS, FIELD_ERROR_CLASS, FIELD_HINT_BLOCK_CLASS, FIELD_INPUT_CLASS, FIELD_INPUT_MONO_CLASS, FIELD_LABEL_CLASS, INK_XS_SEMIBOLD_CLASS, MUTED_TEXT_XS_MEDIUM_CLASS, ROW_BETWEEN_CLASS, SECTION_DIVIDER_CLASS, TEXT_INK_CLASS, WARNING_BOX_CLASS } from '../animalEditor/animalEditorClasses';
 
 type IdLabels = ReturnType<typeof getSpeciesIdentifierLabels>;
 type OwnershipType = ReturnType<typeof normalizeOwnershipType>;
 type CoiProjection = ReturnType<typeof calculatePairingCoi>;
 
-const FIELD_LABEL_CLASS = 'block text-xs font-medium text-[var(--workspace-muted)] mb-1';
-const FIELD_INPUT_CLASS = 'w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm';
 const EDITOR_ALERT_ICON_CLASS = 'w-4 h-4 text-[var(--workspace-terracotta)] shrink-0 mt-0.5';
-const EDITOR_MUTED_HINT_CLASS = 'block text-[11px] text-[var(--workspace-muted)] mt-0.5';
+const EDITOR_MUTED_HINT_CLASS = FIELD_HINT_BLOCK_CLASS;
 const EDITOR_INPUT40_MONO_CLASS = 'w-full min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-sm font-mono';
 const EDITOR_INPUT40_CLASS = 'w-full min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-sm';
 const EDITOR_INPUT38_CLASS = 'w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-sm';
 const EDITOR_SEGMENT_GROUP_CLASS = 'grid grid-cols-3 gap-1.5 p-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]';
-const EDITOR_SECTION_CARD_CLASS = 'p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-3';
+const EDITOR_SECTION_CARD_CLASS = CARD_BODY_CLASS;
 const EDITOR_CHECK_ACCENT_CLASS = 'mt-0.5 rounded border-[var(--workspace-border)] accent-[var(--workspace-terracotta)]';
-const EDITOR_CHECK_SAGE_CLASS = 'mt-0.5 rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]';
+const EDITOR_CHECK_SAGE_CLASS = CHECKBOX_CLASS;
 const EDITOR_ACTIVE_FILL_CLASS = 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]';
 const EDITOR_ERROR_TEXT_CLASS = 'text-[11px] text-[var(--workspace-terracotta)] font-medium mt-1';
-const EDITOR_CARD_TITLE_CLASS = 'text-xs font-semibold text-[var(--workspace-ink)]';
+const EDITOR_CARD_TITLE_CLASS = INK_XS_SEMIBOLD_CLASS;
 const EDITOR_CHECK_ROW_CLASS = 'flex items-start gap-2.5 cursor-pointer';
 const EDITOR_CANVAS_FRAME_CLASS = 'bg-[var(--workspace-canvas)] border-[var(--workspace-border)]';
 const EDITOR_FORM_GRID_4_CLASS = 'grid grid-cols-1 sm:grid-cols-2 gap-4';
@@ -123,7 +122,7 @@ export function AnimalEditorIdentityFields({
   onTattooChange?: () => void;
 }) {
   return (
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className={BASIC_GRID_CLASS}>
             <RecordField
               className="sm:col-span-2"
               htmlFor={`${baseId}-name`}
@@ -146,7 +145,7 @@ export function AnimalEditorIdentityFields({
                 <p
                   id={`${baseId}-name-error`}
                   role="alert"
-                  className="mt-1 text-[11px] font-medium text-[var(--workspace-terracotta)]"
+                  className={FIELD_ERROR_CLASS}
                 >
                   {nameError}
                 </p>
@@ -168,7 +167,7 @@ export function AnimalEditorIdentityFields({
                   setSubmitGuardError(null);
                   onTattooChange?.();
                 }}
-                className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono"
+                className={FIELD_INPUT_MONO_CLASS}
               />
             </RecordField>
           </div>
@@ -573,7 +572,7 @@ export function AnimalEditorVisibilityToggles({
 }) {
   return (
           <div className={EDITOR_FORM_GRID_3_CLASS}>
-            <label className="flex items-start gap-2.5 p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs cursor-pointer">
+            <label className={WARNING_BOX_CLASS}>
               <input
                 type="checkbox"
                 checked={archived}
@@ -586,7 +585,7 @@ export function AnimalEditorVisibilityToggles({
                 className={EDITOR_CHECK_SAGE_CLASS}
               />
               <span>
-                <strong className="text-[var(--workspace-ink)]">
+                <strong className={TEXT_INK_CLASS}>
                   Archived (storage box for records)
                 </strong>
                 <span className={EDITOR_MUTED_HINT_CLASS}>
@@ -662,7 +661,7 @@ export function AnimalEditorShowcasePanel({
                     className={EDITOR_CHECK_SAGE_CLASS}
                   />
                   <span>
-                    <strong className="text-[var(--workspace-ink)]">
+                    <strong className={TEXT_INK_CLASS}>
                       Mark Available For Sale (Include in Breeder Showcase Catalog)
                     </strong>
                     <span className={EDITOR_MUTED_HINT_CLASS}>
@@ -769,7 +768,7 @@ export function AnimalEditorCullPanel({
                 className={EDITOR_CHECK_ACCENT_CLASS}
               />
               <span>
-                <strong className="text-[var(--workspace-ink)]">
+                <strong className={TEXT_INK_CLASS}>
                   Cull flag — remove from breeding
                 </strong>
                 <span className={EDITOR_MUTED_HINT_CLASS}>
@@ -803,7 +802,7 @@ export function AnimalEditorCullPanel({
                       className="mt-0.5 accent-[var(--workspace-terracotta)]"
                     />
                     <span>
-                      <span className="text-[var(--workspace-ink)]">{label}</span>
+                      <span className={TEXT_INK_CLASS}>{label}</span>
                       <span className={EDITOR_MUTED_HINT_CLASS}>
                         {kind === 'Soft'
                           ? 'Waits in the Cull list until it is sold. Nothing is archived yet.'
@@ -903,10 +902,10 @@ export function AnimalEditorLineageParents({
   const sampleDamSelected = isSampleParentId(damId, sampleManagedIds);
   const showSampleParentWarning = !editingSampleAnimal && (sampleSireSelected || sampleDamSelected);
   return (
-          <div className="border-t border-[var(--workspace-border)] pt-4 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className={SECTION_DIVIDER_CLASS}>
+            <div className={ROW_BETWEEN_CLASS}>
               <div className="flex flex-wrap items-center gap-3">
-                <span className="text-xs font-medium text-[var(--workspace-muted)]">
+                <span className={MUTED_TEXT_XS_MEDIUM_CLASS}>
                   Parents ({speciesProfile.name} only)
                 </span>
                 {archivedParentCount > 0 && (

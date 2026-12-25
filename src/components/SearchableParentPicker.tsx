@@ -389,8 +389,8 @@ export function SearchableParentPicker({
             {showSexMismatch && currentParent
               ? `[Sex Mismatch: ${currentParent.name} (${currentParent.sex}) — unlink or change parent sex]`
               : showMissingSelection
-                ? `[Unlisted / Missing ${missingIdLabel} ID: ${value.slice(0, 8)} — select Unknown to unlink]`
-                : `Unlisted ID: ${value.slice(0, 8)} — search above to change`}
+                ? `[Unlisted / Missing ${missingIdLabel} ID: ${Array.from(value).slice(0, 8).join('')} — select Unknown to unlink]`
+                : `Unlisted ID: ${Array.from(value).slice(0, 8).join('')} — search above to change`}
           </span>
         ) : (
           <span className="text-[var(--workspace-muted)] truncate">

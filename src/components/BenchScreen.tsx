@@ -115,7 +115,7 @@ function benchAvatarCode(cageLabel: string | undefined, animalName: string): str
   const code = label === '' ? '' : (label.split(/\s+/).pop() ?? '');
   const initial = animalName.trim().charAt(0).toUpperCase();
   const text = code || initial;
-  return text === '' ? '—' : text.slice(0, 6);
+  return text === '' ? '—' : Array.from(text).slice(0, 6).join('');
 }
 
 export function BenchScreen({

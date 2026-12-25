@@ -839,6 +839,10 @@ export function ImportExportHubScreen({
           onExternalImportCommitted: handleExternalImportCommitted,
           snapshot,
           onOpenCalendarImport: () => setShowCalendarImport(true),
+          onOpenBackupSection: () => {
+            setSectionView('backup');
+            sectionPanelRef.current?.scrollIntoView?.({ block: 'start' });
+          },
         }}
       />
       {/* =================================================================== */}

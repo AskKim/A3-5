@@ -788,18 +788,21 @@ body:has([data-g]) [aria-label='Settings'] {
     flex: none;
     overflow-y: visible;
   }
+}
 
+/* Calendar export task rows on phones (390 px wide and up to 512 px): stack each row so a
+   long task title cannot squeeze the web-calendar link under its longest word. The dialog
+   keeps its own list and overlay scroll. */
+@media (max-width: 32rem), (max-height: 34rem) {
   .cal-sync-row {
     flex-wrap: wrap;
-    align-items: flex-start;
-    gap: 0.25rem 0.75rem;
+    gap: 0.25rem;
   }
 
   .cal-sync-title,
   .cal-sync-link {
     flex: 1 1 100%;
     min-width: 0;
-    white-space: normal;
     overflow-wrap: anywhere;
   }
 
@@ -1351,6 +1354,37 @@ body:has([data-g]) [aria-label='Settings'] {
 
   #pedigree-subject-select {
     font-size: 2.8px !important;
+  }
+}
+
+/* Animal Editor Modal at 390 px and 200% zoom (195 px page): stack the photo dropzone icons
+   above the text and keep its labels whole, and let the care journal header wrap so the
+   Log weight or care button gets a full row and wraps at whole words. */
+@media (max-width: 15rem) {
+  .photo-dropzone,
+  .photo-dropzone > div {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .photo-dropzone,
+  .photo-dropzone * {
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+
+  .care-journal-head {
+    flex-wrap: wrap;
+  }
+
+  .care-journal-head > div:last-child {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .care-journal-head button {
+    overflow-wrap: normal;
+    word-break: normal;
   }
 }
 

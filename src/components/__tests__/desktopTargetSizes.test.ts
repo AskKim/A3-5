@@ -52,17 +52,17 @@ const CHECKS: ReadonlyArray<{ file: string; control: string; pattern: RegExp }> 
     pattern: /onClick=\{\(\) => handleSelect\(''\)\}[\s\S]{0,120}className="[^"]*min-h-\[44px\][^"]*"/,
   },
   {
-    file: 'src/components/AnimalEditorModal.tsx',
+    file: 'src/components/animalEditor/AnimalEditorBasicFields.tsx',
     control: 'Birth month',
     pattern: /aria-label="Birth month"[\s\S]{0,300}className="[^"]*min-h-6[^"]*min-w-6[^"]*"/,
   },
   {
-    file: 'src/components/AnimalEditorModal.tsx',
+    file: 'src/components/animalEditor/AnimalEditorBasicFields.tsx',
     control: 'Birth day',
     pattern: /aria-label="Birth day"[\s\S]{0,300}className="[^"]*min-h-6[^"]*min-w-6[^"]*"/,
   },
   {
-    file: 'src/components/AnimalEditorModal.tsx',
+    file: 'src/components/animalEditor/AnimalEditorBasicFields.tsx',
     control: 'Birth year',
     pattern: /aria-label="Birth year"[\s\S]{0,300}className="[^"]*min-h-6[^"]*"/,
   },
