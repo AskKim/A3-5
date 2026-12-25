@@ -233,9 +233,9 @@ Shape 52 counted engine `b0d65fc8`; current engine `main` is `c169fd13`. The cur
 | `primitives/deviceCapabilityProfile.ts` | Your device or browser may have limited memory for building large compressed .ZIP files. | This device may not have enough memory to make a large backup file. Save a smaller backup file instead. |
 | `primitives/deviceCapabilityProfile.ts` | You can still try creating the .ZIP archive below. | You can still try making the backup file below. If it fails or reloads the page, use the smaller backup option. |
 
-#### First run — first 290 plain rewrites (2026-12-25)
+#### First run — all 372 plain rewrites (2026-12-25)
 
-First 171 rows of the First run list, all 68 rows of the Save list, all 14 rows of the Backup list and the first 37 rows of the Restore list above, in table order. The old lines stay unchanged above. Each rewrite uses common words, active voice and one action per sentence, and keeps the same meaning as the old line.
+All 171 rows of the First run list, all 68 rows of the Save list, all 14 rows of the Backup list, all 78 rows of the Restore list and all 41 rows of the Sync list above, in table order. The old lines stay unchanged above. Each rewrite uses common words, active voice and one action per sentence, and keeps the same meaning as the old line.
 
 | Engine file | Original sentence | Plain rewrite (2026-12-25) |
 | --- | --- | --- |
@@ -530,7 +530,92 @@ First 171 rows of the First run list, all 68 rows of the Save list, all 14 rows 
 | `features/qr-scanner/qrScannerBrowser.ts` | Camera permission was denied. | The app cannot use the camera because permission was denied. Allow camera access in the browser and try again. |
 | `features/qr-scanner/qrScannerBrowser.ts` | Camera is not available. | The app could not find a camera. Check that a camera is connected and not in use, then try again. |
 
-Count: 290 of 372 entries on this page are rewritten. 82 still need plain words.
+| `features/qr-scanner/qrScannerBrowser.ts` | No QR code was found. | The app could not find the code. Hold the code steady in view and try again. |
+| `features/qr-scanner/qrScannerBrowser.ts` | Image pixels are not a valid RGBA frame. | The image could not be read as a camera picture. Choose a different image. |
+| `features/qr-scanner/qrScannerBrowser.ts` | QR decoding failed. | The app could not read the code. Wipe the lens and try again. |
+| `features/qr-scanner/qrScannerBrowser.ts` | The scan session is not active. | The scan has stopped. Start the scan again. |
+| `features/qr-scanner/qrScannerBrowser.ts` | The browser QR adapter failed. | The browser could not scan the code. Try another browser or enter the code by hand. |
+| `features/qr-scanner/qrScannerBrowser.ts` | This browser does not support the requested QR scanner feature. | This browser cannot scan codes with the camera. Enter the code by hand or try another browser. |
+| `features/qr-scanner/qrScannerBrowser.ts` | The image could not be decoded. | The app could not open this image. Choose a different image. |
+| `primitives/sanitization.ts` | Could not read "…": file size is not valid. | The app could not read file …. Check the file and choose it again. |
+| `primitives/sanitization.ts` | File "…" is empty (0 bytes). | File … is empty. Choose a file that contains data. |
+| `primitives/sanitization.ts` | File "…" is …, which is over the … limit for …. | File … is larger than the … limit for …. Choose a smaller file. |
+| `primitives/sanitization.ts` | File "…" is too small (… bytes) for a SQLite backup. | File … is too small to be an app backup. Choose a full backup file. |
+| `primitives/sanitization.ts` | Pick a full .SQLITE backup. | Choose a full backup file made by this app. |
+| `primitives/sanitization.ts` | File "…" does not have a valid SQLite 3 database header. | File … is not an app backup. Choose a backup file made by this app. |
+| `primitives/sanitization.ts` | Select a .sqlite or .db file exported by this app. | Choose a backup file saved by this app. |
+| `primitives/sanitization.ts` | File "…" is cut short: its header names … bytes and the file holds …. | File … is incomplete. Choose the complete backup file. |
+| `primitives/sanitization.ts` | Entry "…" inside "…" is damaged: its size does not match its header. | A file inside backup … is damaged. Choose another backup file. |
+| `primitives/sanitization.ts` | ZIP archive "…" contains more than … entries and was rejected to prevent resource exhaustion. | Backup … contains too many files to open safely. Choose a smaller backup file. |
+| `primitives/sanitization.ts` | Entry "…" inside "…" expands to …, exceeding the … per-file limit. | A file inside backup … is too large. Choose another backup file. |
+| `primitives/sanitization.ts` | ZIP archive "…" expands beyond the … safety limit. | Backup … is too large to open safely. Choose another backup file. |
+| `primitives/sanitization.ts` | Entry "…" inside "…" exceeds the … decompressed file limit. | A file inside backup … is too large after unpacking. Choose another backup file. |
+| `primitives/sanitization.ts` | ZIP archive "…" decompressed to more than … and was rejected. | Backup … unpacked to more data than the app allows. Choose another backup file. |
+| `primitives/sanitization.ts` | Could not open ZIP archive "…". | The app could not open backup …. Make sure it is a complete backup file and try again. |
+| `primitives/sanitization.ts` | Ensure the file is a valid, uncorrupted .zip archive. | Make sure you chose a complete backup file made by this app. |
+| `primitives/pdfDocumentExtractor.ts` | Selected PDF file is empty (0 bytes). | This document is empty. Choose another file. |
+| `primitives/pdfDocumentExtractor.ts` | PDF exceeds the … MB mobile scan limit. | This document is larger than … MB, the scan limit. Choose a smaller file. |
+| `primitives/pdfDocumentExtractor.ts` | Scan or export individual pages as JPG/PNG images instead. | Save the pages as pictures and scan them instead. |
+| `primitives/pdfDocumentExtractor.ts` | File does not start with a valid %PDF header. | This is not a document file the app can read. Choose another document. |
+| `primitives/pdfDocumentExtractor.ts` | Export or screenshot the page as a JPG/PNG image and scan it here. | Take a screenshot of the page, save it as a picture, and scan that picture here. |
+| `primitives/pdfDocumentExtractor.ts` | PDF has … pages; scanned the first … pages to protect mobile memory. | This document has … pages, so the app scanned only the first …. Scan the remaining pages in smaller files. |
+| `primitives/pdfDocumentExtractor.ts` | No searchable text or embedded JPEG page scans were found in this PDF (it may use CCITT/JBIG2 fax compression or vector outlines). | The app found no text or page images it can read in this document. It may use a layout the scanner does not support. |
+| `primitives/pdfDocumentExtractor.ts` | Take a screenshot or export the page as JPG/PNG and scan it here. | Take a screenshot of the page, save it as a picture, and scan that picture here. |
+| `storage/resilientStorageAdapter.ts` | Invalid portable storage bundle format | This backup file is not valid. Check that you chose the right file and try again. |
+| `storage/resilientStorageAdapter.ts` | Portable storage bundle holds an unreadable entry | Part of this backup file cannot be read. Make a new backup file and try again. |
+| `storage/resilientStorageAdapter.ts` | Portable storage bundle entry count does not match its entries | This backup file is incomplete or damaged. Make a new backup file and try again. |
+| `storage/resilientStorageAdapter.ts` | Portable storage bundle epoch is older than the current pool; refusing downgrade | This backup file is older than the records on this device. Restore a newer backup or confirm that you want the older one. |
+| `storage/resilientStorageAdapter.ts` | Refusing to migrate a newer pool downward | This backup file was made by a newer app version. Update the app before you restore it. |
+| `storage/resilientStorageAdapter.ts` | Portable storage bundle checksum verification failed | This backup file is damaged or was changed after it was made. Make a new backup file. |
+| `storage/resilientStorageAdapter.ts` | Portable storage bundle SHA-256 verification failed | This backup file is damaged or was changed after it was made. Make a new backup file. |
+| `storage/resilientStorageAdapter.ts` | Portable storage bundle restore failed (…) and the previous entries could not be restored (…) | The restore failed and the app could not put your previous records back. Do not add records; restore a backup file now. |
+| `utils/canvasUtils.ts` | Could not decode image in this browser. | The app could not open this image in this browser. Try another browser or a different image. |
+| `utils/canvasUtils.ts` | 2D Canvas context is unavailable. | This browser cannot prepare the image for scanning. Try another browser or a different image. |
+| `primitives/genericSync.ts` | Payload is not a valid P2P or delta outbox message. | The sync message could not be read. Send it again from the other device. |
+| `primitives/genericSync.ts` | Peer payload contains … operations, exceeding the … safety limit. | The other device sent too many changes to sync. Sync a smaller set of changes. |
+| `primitives/genericSync.ts` | Paste a peer connection code first. | Paste the connection code from the other device first. Then try again. |
+| `primitives/genericSync.ts` | Invalid LAN P2P pairing code. | The pairing code is not valid. Check the code and try again. |
+| `primitives/genericSync.ts` | Copy the full … token from your peer device. | Copy the whole connection code from the other device and paste it here. |
+| `storage/lanWebRtcTransport.ts` | Peer link open (…) | The link to the other device is open. You can send changes now. |
+| `storage/lanWebRtcTransport.ts` | Peer disconnected | The other device disconnected. Reconnect the devices and try again. |
+| `storage/lanWebRtcTransport.ts` | WebRTC DataChannel transport error. | The direct connection to the other device failed. Reconnect and try again. |
+| `storage/lanWebRtcTransport.ts` | WebRTC DataChannel is not supported in this browser. | This browser cannot make a direct device connection. Use a shared folder or a sync file instead. |
+| `storage/lanWebRtcTransport.ts` | Use LAN Folder Sync or Delta JSON instead. | Use a shared folder or a sync file instead. |
+| `storage/lanWebRtcTransport.ts` | LAN peer connection failed. | The app could not connect to the other device. Check that both devices use the same Wi-Fi network. |
+| `storage/lanWebRtcTransport.ts` | Verify both devices are on the same Wi-Fi/LAN. | Check that both devices use the same Wi-Fi network. |
+| `storage/lanWebRtcTransport.ts` | Failed to generate local WebRTC offer SDP. | The app could not make the connection offer. Check the connection and try again. |
+| `storage/lanWebRtcTransport.ts` | Expected a peer Offer code (`…`) from the initiating device. | The other device needs to send an Offer code before you paste one here. Create the Offer code on the other device and copy it. |
+| `storage/lanWebRtcTransport.ts` | Failed to generate local WebRTC answer SDP. | The app could not make the connection reply. Check the connection and try again. |
+| `storage/lanWebRtcTransport.ts` | Create a LAN Offer code first before applying a peer Answer code. | Create an Offer code on this device first. Then paste the other device's Answer code. |
+| `storage/lanWebRtcTransport.ts` | Expected a peer Answer code (`…`) from the joining device. | This is not an Answer code from the other device. Paste the Answer code shown on the other device. |
+| `storage/lanWebRtcTransport.ts` | Connecting to …... | The app is connecting to the other device. Keep both devices open until the link is ready. |
+| `storage/lanWebRtcTransport.ts` | LAN DataChannel is not open yet. | The connection to the other device is not ready. Finish connecting the devices first. |
+| `storage/lanWebRtcTransport.ts` | Complete pairing first. | Connect the two devices first. |
+| `features/google-calendar/googleCalendarTransport.ts` | This build has no Google OAuth Client ID. | Google sign-in is not set up in this app. Open Settings to add the Google sign-in details, or ask your helper to do it. |
+| `features/google-calendar/googleCalendarTransport.ts` | Set one in Settings (self-hosted builds) or paste an access token. | Open Settings and enter the Google sign-in details, or paste the sign-in key. Then connect Google Calendar again. |
+| `features/google-calendar/googleCalendarTransport.ts` | WebCrypto PKCE is unavailable here; paste an access token instead. | This browser cannot complete Google sign-in safely. Paste the Google sign-in key instead. |
+| `features/google-calendar/googleCalendarTransport.ts` | Session storage is blocked here, so the redirect cannot be verified; paste an access token instead. | This browser blocks the data Google sign-in needs. Paste the Google sign-in key instead. |
+| `features/google-calendar/googleCalendarTransport.ts` | The saved Google sign-in request could not be read. | The app could not read the saved Google sign-in step. Press Connect to try again. |
+| `features/google-calendar/googleCalendarTransport.ts` | The Google sign-in response did not match this request. | Google sent a sign-in reply for a different request. Press Connect to try again. |
+| `features/google-calendar/googleCalendarTransport.ts` | Google sign-in did not return a code. | Google did not send the sign-in result the app needs. Press Connect to try again. |
+| `features/google-calendar/googleCalendarTransport.ts` | Google sign-in was refused (…). | Google refused the sign-in. Check your Google account and try again. |
+| `features/google-calendar/googleCalendarTransport.ts` | The Google sign-in response did not match this device. | Google sent a sign-in reply for a different device. Press Connect to try again. |
+| `features/google-calendar/googleCalendarTransport.ts` | Google refused the token exchange (…). | Google refused the sign-in. Check your Google account and try again. |
+| `features/google-calendar/googleCalendarTransport.ts` | Google returned no access token. | Google did not complete sign-in. Press Connect and try again. |
+| `features/google-calendar/googleCalendarTransport.ts` | Could not load Google calendars (…). | The app could not load your Google calendars. Press Connect and try again. |
+| `features/google-calendar/googleCalendarTransport.ts` | Google Calendar session expired. | Your Google Calendar connection expired. Sign in again. |
+| `features/google-calendar/googleCalendarTransport.ts` | Google Calendar returned status …. | Google Calendar did not answer correctly. Wait a moment and try again. |
+| `features/google-calendar/googleCalendarTransport.ts` | Network connection failed. | The app could not reach the internet. Check your connection and try again. |
+| `features/google-calendar/googleCalendarTransport.ts` | Could not read Google Calendar events (…). | The app could not read your Google Calendar events. Press Connect and try again. |
+| `features/google-calendar/googleCalendarTransport.ts` | Google Calendar API is not enabled for this project. | Google Calendar access is not turned on for this app. Turn it on in your Google Cloud settings. |
+| `features/google-calendar/googleCalendarTransport.ts` | Enable the Google Calendar API in Google Cloud console, then sign in again. | Turn on Google Calendar access in your Google Cloud settings. Then press Connect and sign in again. |
+| `features/google-calendar/googleCalendarTransport.ts` | Google Calendar did not grant permission for this read. | Google Calendar did not allow the app to read events. Sign out and connect again. |
+| `features/google-calendar/googleCalendarTransport.ts` | Could not load Google calendars | The app could not load your Google calendars. Press Connect and try again. |
+| `features/google-calendar/googleCalendarTransport.ts` | Could not read events from … | The app could not read events from this calendar. Press Connect and try again. |
+
+Count: 372 of 372 entries on this page are rewritten. 0 still need plain words.
+
+Read-out-loud pass complete for `docs/agent/state/SHAPE-63-READ-OUT-LOUD-2026-12-25.md`: all 372 entries have plain rewrites dated 2026-12-25.
 
 #### Save (68 of 372)
 
