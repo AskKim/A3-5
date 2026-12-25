@@ -51,7 +51,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 **No.** With the switch on the app did not update, even after one manual reload; the browser's one `/sw.js` fetch and the `A newer offline helper was downloaded.` notice appeared, as the app's offline note says. With the switch off the app updated exactly once, with one `?fresh=` reload and no second reload in 60 s.
 
-**Next job:** Toggle Manual Offline Mode from on to off in the same open tab after build B has been deferred, and check that the page updates once when the switch turns off.
+**Next job (done in the 2026-12-25 follow-up section below):** Toggle Manual Offline Mode from on to off in the same open tab after build B has been deferred, and check that the page updates once when the switch turns off.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -105,5 +105,89 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ### Checks and landing
 
 - Docs only: this state page, one index row in `docs/README.md`, one index row in `docs/agent/README.md`, one line in `docs/agent/LIVE_DOCS.txt`, and one wire entry. No app code, test, gate, cap, ceiling, prompt, boot lock, `AGENTS.md`, deploy file or other repo changed. No test was added.
+- `npm run verify:gates -- --skip-build` — run on the final docs-only tree before landing.
+- Scratch files under `/tmp/shape44/` removed after landing; local server and browser were stopped.
+
+---
+
+## Follow-up (2026-12-25) — Switch on → off in the same open tab after build B deferred
+
+**Job:** the next-job line above, word for word: *Toggle Manual Offline Mode from on to off in the same open tab after build B is deferred, and check that the page updates once.* Look job; no work order claimed; no plan file. No app code, copy, test, gate, cap, ceiling, sample data, boot lock, `AGENTS.md`, deploy file, `prompts/` or `AskKim/Pedigree` change. No tests added.
+
+**Base walked:** `AskKim/A3-5` `main` at `3c2d7bcc1a96685f159cac37d23b25003c1c037e`. Branch `freebuff/ddd1f9de86a4b646068f0abc` fast-forwarded there. The walk ran on this tree before the docs-only landing merge.
+
+**Build A:** `npm run build` on the base tree, base `/`. `dist/build.json`: entry **`assets/index-CIAxpr7l.js`, 377,666 B (368.81 KiB)**, sha256 `8d3dac5432544720b4df971e393b3227862321972b2aac711250a230657698c3`, `appVersion` `0.1.0-alpha.4`, `builtAt` `2026-12-25T09:06:47.929Z`, `commit` `3c2d7bcc`, `dev` false. `dist/sw.js` 40,392 B, sha256 `040ab98a8da8770f92744c967e117af130081ed0bbf9428cf6b6915f874f6e4a`. PWA precache: **123 entries** (observed in the browser).
+
+**Build B:** a scratch copy of the same tree with the same three visible markers, built with the repo's own `npm run build`; scratch commit `a0056c62`. Edits in the scratch tree only: header wordmark gains ` (second build)`, Getting Started heading gains ` (second build)`, Home route title `All Species` gains ` (second build)`. `dist/build.json`: entry **`assets/index-CUr9fR_l.js`, 377,696 B (368.84 KiB)**, sha256 `c0e3a56dad356071faef6b0ebfd497a52487ea5002d3f1df7d9d2bd1fe011082`, `appVersion` `0.1.0-alpha.4`, `builtAt` `2026-12-25T09:07:12.232Z`, `commit` `a0056c62`, `dev` false. `dist/sw.js` 40,392 B, sha256 `745be4fa492a9059607473ce16020b20ce1cc2c7e890ad2929a112417c7db4fd`. PWA precache: **123 entries** (observed in the browser).
+
+**Browser, server and measurement:** Playwright 1.65.2 headless Chromium 159 (`HeadlessChrome/159.0.8154.6`) at **390 × 844 CSS px**, DPR 1, fresh persistent profile (`/tmp/shape44/profile-one`), **one tab**. One local Node static server on `http://127.0.0.1:44369` served build A or build B from the same origin and logged every request. `Cache-Control: no-store` was sent on `/sw.js`, `/build.json`, `/version.json`, `/status.json` and HTML (`index.html` and route fallbacks). Onboarding used the sample herd (three presses of `button[data-accept-default]`: `Keep default`, `Keep default`, `Finish with sample herd`); the workbox precache held **123** entries with an active controlling worker.
+
+**Verdict: all five numbered steps MET.** Toggling Manual Offline Mode from on to off in the same open tab after build B deferred gave **one update**: it appeared **2.034 s** after the toggle, with **one** `?fresh=` URL (`/settings/?fresh=1798189910031.9001`), entry **A → B**, and **no second update** in the next **60.1 s**. It did not break: 0 console errors, 0 page errors, 0 failed requests.
+
+### Short answer
+
+| Step | What was asked | What was observed | Verdict |
+| --- | --- | --- | --- |
+| 1 | Load build A with Manual Offline Mode on | Fresh profile, one tab, build A at `/` (`assets/index-CIAxpr7l.js`, title `All Species — The Free Pedigree Project`, h1 `My Workspace — All Species`); switch enabled at `2026-12-25T09:10:13.861Z`, key `pedigree_manual_offline_v1 = "true"`, banner `Manual Offline — network held, work saved here.`; back at `/` at `09:10:15.675Z` still A with the banner and key true. | **MET** |
+| 2 | Deploy build B and let it defer; confirm the page stays on A | Build B deployed at `2026-12-25T09:10:15.690Z`. Watched **90.0 s** (90,034 ms) with 18 focus/visibility pings: entry stayed `/assets/index-CIAxpr7l.js`, title stayed `All Species — The Free Pedigree Project`, no `(second build)` text, 0 main-frame navigations, 0 build B assets. Server log: **1** request, `GET /sw.js` at `09:10:16.903Z` (+1.213 s, `sec-fetch-dest: serviceworker`); helper notice `A newer offline helper was downloaded.` appeared at `09:10:17.118Z`. Workbox 123 (A); `pedigree-manual-offline` 2 entries (switch `1`, helper marker `1`); worker active/activated, none waiting or installing. | **MET** |
+| 3 | In that same open tab, turn Manual Offline Mode off | Same tab, no reload: Settings → Developer → Runtime & Sync → Connectivity Governor & Clock Causality; clicked `Disable Manual Offline Mode` at `2026-12-25T09:11:49.254Z`. 250 ms later: key `"false"`, offline banner gone, entry still A, helper notice still shown. First focus/visibility ping at +258 ms. | **MET** |
+| 4 | Watch at least 60 s; record whether it updated, seconds, reloads, `?fresh=` count, entry before/after | Updated: first main-frame navigation event at **+1.829 s** (`/settings/?fresh=1798189910031.9001`), first build B sample at **+2.034 s** (`09:11:51.288Z`). Entry before `/assets/index-CIAxpr7l.js` (A); after `/assets/index-CUr9fR_l.js` (B); header wordmark `The Free Pedigree Project (second build)`. **One** update self-reload (0 manual reloads); **1** distinct `?fresh=` URL; total watch **62.149 s** (60.115 s after the update). | **MET** |
+| 5 | Check for a second update after the first; report errors and failed requests | No second update in 60.115 s after the first: entry stayed B, no new `?fresh=` URL, helper notice gone, workbox 123 (B), `pedigree-manual-offline` 1 entry (`__manual-offline = "0"`), worker active/activated. 5 post-update focus/visibility pings at 10 s spacing; repeated `/version.json` + `/status.json` + `/sw.js` checks ran, none applied a second build. **0 console errors, 0 page errors, 0 failed requests.** | **MET** |
+
+### What happened, step by step
+
+1. **Load build A with the switch on.** The fresh profile loaded `/` on build A, completed onboarding with the sample herd (`Keep default` at `09:10:07.053Z`, `Keep default` at `09:10:07.977Z`, `Finish with sample herd` at `09:10:08.741Z`), and reached Home at `09:10:09.574Z`: entry `/assets/index-CIAxpr7l.js`, title `All Species — The Free Pedigree Project`, h1 `My Workspace — All Species`, workbox precache **123** entries, worker active/activated with a controller, `pedigree-manual-offline` **0** entries, key absent. Settings → Developer → Runtime & Sync → Connectivity Governor & Clock Causality → `Enable Manual Offline Mode` at `09:10:13.861Z`: button became `Disable Manual Offline Mode`, key `pedigree_manual_offline_v1 = "true"`, banner on, `pedigree-manual-offline` 1 entry. Back at `/` at `09:10:15.675Z` the page was still build A with the banner and key true.
+2. **Deploy build B; it defers.** The server switched `A → B` at `09:10:15.690Z`. I watched **90.0 s (90,034 ms)** and sent the app's own focus/visibility event 18 times (at deploy and every 5 s). The page stayed on `/` with entry `/assets/index-CIAxpr7l.js` (build A), title `All Species — The Free Pedigree Project`, header `The Free Pedigree Project`; there were **0** main-frame navigations and **0** build B asset requests. The server log holds **1** request in that watch: `GET /sw.js` at `09:10:16.903Z` (+1.213 s after deploy; `sec-fetch-dest: serviceworker`, `service-worker: script`). The helper notice `A newer offline helper was downloaded.` appeared at `09:10:17.118Z`. At the end of the watch: workbox **123** (A), `pedigree-manual-offline` **2** (`__manual-offline = "1"`, `__offline-helper-downloaded = "1"`), worker active/activated, no waiting or installing worker.
+3. **Turn the switch off in the same tab.** Without a reload, I clicked the Settings button (route `/settings/`), `Developer`, the `Runtime & Sync` tab and `Connectivity Governor & Clock Causality`. At `09:11:49.198Z`, before the toggle: URL `/settings/`, title `Development — The Free Pedigree Project`, h1 `Development`, entry `/assets/index-CIAxpr7l.js` (A), helper notice on, offline banner on, key `"true"`, `pedigree-manual-offline` 2 entries, workbox **123** (A), worker active/activated. I clicked `Disable Manual Offline Mode` at **`2026-12-25T09:11:49.254Z`**. At `09:11:49.505Z` (+250 ms): key `"false"`, offline banner gone, entry still A, helper notice still shown. The toggle click itself did not reload the page.
+4. **Watch; the page updates once.** At **+258 ms** (`09:11:49.512Z`) the rig sent its first focus/visibility ping (the same rig as the earlier job). Server requests followed at +259 ms (`/version.json` + `/status.json`), +281 ms (`GET /sw.js`, `sec-fetch-dest: serviceworker`), +307 ms (`/index.html`) and +317 to +756 ms (build B assets, including `assets/index-CUr9fR_l.js` at +500 ms — that is the new worker installing its precache, not the page yet). The auto-apply reload then ran: the navigation request `GET /settings/?fresh=1798189910031.9001` reached the server at +1,817 ms (`09:11:51.071Z`); the first main-frame navigation event was at **+1,829 ms** (`09:11:51.083Z`), the same fresh URL was reported again at +2,096 ms, and the address cleaned to `/settings/` at +2,232 ms (`09:11:51.486Z`). The first build B sample was at **+2.034 s** (`09:11:51.288Z`): entry `/assets/index-CUr9fR_l.js`, URL `/settings/?fresh=1798189910031.9001`, title `Settings — The Free Pedigree Project`, helper notice gone, banner off, key `"false"`. At `09:11:51.511Z` (+2.257 s) the header wordmark was `The Free Pedigree Project (second build)` and the `(second build)` body text was present. So: **one** update, **one** self-reload (0 manual reloads), **one** distinct `?fresh=` URL; the click of `Disable Manual Offline Mode` alone did not reload, and the update followed the first focus/visibility ping at +258 ms.
+5. **No second update.** I kept watching for **60.115 s** after the first build B sample (`60,115 ms`, ending at `09:12:51.9Z`), sending 5 focus/visibility pings at 10 s spacing and polling every 200 ms. Entry stayed `/assets/index-CUr9fR_l.js`, URL stayed `/settings/`, no new `?fresh=` URL appeared and no second update reload ran. Repeated update checks ran after the update (13 more `/version.json` + `/status.json` pairs and `/sw.js` fetches from the post-update pings) but none applied another build. Final state: entry `/assets/index-CUr9fR_l.js` (B), header wordmark `The Free Pedigree Project (second build)`, title `Settings — The Free Pedigree Project`, h1 `Settings`, helper notice off, banner off, key `"false"`, workbox **123** (B), `pedigree-manual-offline` **1** entry (`__manual-offline = "0"`, helper marker cleared), worker active/activated, none waiting or installing, 0 console errors, 0 page errors, 0 failed requests.
+
+### Numbers
+
+| Measure | What was seen |
+| --- | --- |
+| Build A | entry `assets/index-CIAxpr7l.js`, 377,666 B, sha256 `8d3dac54…`, commit `3c2d7bcc`, `builtAt` `2026-12-25T09:06:47.929Z`; `sw.js` sha256 `040ab98a…`; workbox precache 123 |
+| Build B | entry `assets/index-CUr9fR_l.js`, 377,696 B, sha256 `c0e3a56d…`, commit `a0056c62`, `builtAt` `2026-12-25T09:07:12.232Z`; `sw.js` sha256 `745be4fa…`; workbox precache 123 |
+| Switch enabled | `2026-12-25T09:10:13.861Z`; key `"true"`; banner on; back at `/` at `09:10:15.675Z`, still A |
+| Deploy B (deferral case) | `2026-12-25T09:10:15.690Z` |
+| Deferral watch | 90,034 ms, 18 focus/visibility pings; entry stayed A; 0 navigations; 0 B assets; 1 request `GET /sw.js` at `09:10:16.903Z` (+1.213 s); helper notice at `09:10:17.118Z` (+1.428 s) |
+| Toggle off | `2026-12-25T09:11:49.254Z`; +250 ms: key `"false"`, banner off, entry still A; first focus/visibility ping at +258 ms |
+| Time from toggle to update | **2,034 ms** (first build B sample `09:11:51.288Z`); first main-frame navigation event +1,829 ms (`09:11:51.083Z`); fresh navigation request on the server +1,817 ms |
+| Reloads after toggle | **1** update self-reload; 0 manual reloads; 3 main-frame navigation events (fresh URL twice, then cleaned `/settings/`) |
+| Distinct `?fresh=` URLs | **1** — `http://127.0.0.1:44369/settings/?fresh=1798189910031.9001` |
+| Entry before / after | `/assets/index-CIAxpr7l.js` (A) → `/assets/index-CUr9fR_l.js` (B) |
+| Header wordmark before / after | `The Free Pedigree Project` → `The Free Pedigree Project (second build)` |
+| Title / h1 before / after | `Development — The Free Pedigree Project` / `Development` → `Settings — The Free Pedigree Project` / `Settings` |
+| Watch after toggle | 62.149 s total; 60.115 s after the first build B sample; 5 post-update pings at 10 s spacing |
+| Second update | **None**; entry stayed B; no new `?fresh=` URL |
+| Final caches | workbox **123** (B); `pedigree-manual-offline` **1** (`__manual-offline = "0"`); helper marker cleared |
+| Final worker | active/activated, no waiting or installing, controlled |
+| Server requests after deploy, before toggle | **1** — `GET /sw.js` |
+| Server requests after toggle | **126** in all: `/assets/*` 83, `/version.json` 15, `/status.json` 15, `/sw.js` 10, `/index.html` 1, `/settings/` 1 (the `?fresh=` reload), `/build.json` 1; all 200; last at +52.729 s (`09:12:41.983Z`) |
+| Console errors / page errors / failed requests | **0 / 0 / 0** |
+| Result | All five numbered steps **MET**; neither broke |
+
+### How to repeat the follow-up
+
+Use the repeat method above with one change: do not make a second profile and do not reload by hand. On one fresh profile and one tab: load build A, enable Manual Offline Mode in Settings → Developer → Runtime & Sync → Connectivity Governor & Clock Causality, go back to `/`; switch the server to build B and watch 90 s with focus/visibility pings every 5 s until the helper notice shows and the entry is still A; then in that same tab open Settings → Developer → Runtime & Sync → Connectivity Governor & Clock Causality and click `Disable Manual Offline Mode`. Record the click time, send the first focus/visibility ping at +258 ms and every 5 s, poll every 200 ms, and record main-frame `framenavigated` events and distinct `fresh=` URLs. Watch 60 s after the first build B sample with focus/visibility pings every 10 s. Because the switch is turned off from the Settings screen, the self-reload lands on `/settings/?fresh=…` and then cleans to `/settings/`.
+
+### Code paths behind the follow-up (read only; nothing changed)
+
+- `src/storage/storageProtection.ts:822` — `setManualOfflineMode(false)` writes key `pedigree_manual_offline_v1 = "false"`, clears the probe detail, posts `{ type: 'OFFLINE', on: false }` to the controller (`notifyServiceWorkerManualOffline`, `:815`) and notifies connectivity listeners. The toggle itself does not call an update check.
+- `src/sw.ts:517` — the worker's `message` listener stores `manualOffline = false`. `src/sw.ts:320-328` — the next install no longer throws `Manual Offline Mode: precache install deferred`; it clears the helper marker (`clearOfflineHelperDownloaded`, `:294`) and precaches build B's 123 entries.
+- `src/storage/pwaUpdateManager.ts:687-696` — the focus/visibility handler is the one that calls `checkForPwaUpdateNow()` (`:578`) once effective online is true. That fetch asks for uncached `version.json` + `status.json` and calls `waitingRegistration.update()` (`:622`), which starts the new worker install at +281 ms; the `statechange` → `installed` path sets `updateAvailable` (`:800`), auto-apply sends `SKIP_WAITING` (`:938`), `controllerchange` (`attachControllerChangeReloadGuard`) calls `hardReload` and reloads to the current URL with `?fresh=` (the URL was `/settings/`).
+- `src/App.tsx:997` — the helper notice `A newer offline helper was downloaded.`; `src/App.tsx:809` — the header wordmark that changed in build B.
+
+### Limits
+
+- One browser engine (headless Chromium 159), one geometry (390 × 844), loopback HTTP origin. No real phone, installed Android/iOS PWA, Firefox, Safari or real deploy.
+- One run of the follow-up. Build B is a scratch marker build, not a release.
+- The update followed the rig's first focus/visibility ping at +258 ms after the toggle click; the click alone did not reload the page within 250 ms. This is the same focus/visibility rig as the earlier job.
+- The tab was on `/settings/` at toggle time, so the self-reload landed on `/settings/?fresh=1798189910031.9001` and the address cleaned to `/settings/`. The Home route title marker (`All Species (second build)`) was therefore not exercised in this run; the title on `/settings/` was `Settings — The Free Pedigree Project` on both builds. The visible build B mark was the header wordmark `The Free Pedigree Project (second build)` and the `(second build)` body text.
+- No screenshots or JSON logs are committed for this look job; scratch files lived under `/tmp/shape44/` and were removed after landing.
+
+### Checks and landing
+
+- Docs only: this follow-up section, one index row in `docs/README.md`, one index row in `docs/agent/README.md`, one updated line in `docs/agent/LIVE_DOCS.txt`, and one wire entry. No app code, test, gate, cap, ceiling, prompt, boot lock, `AGENTS.md`, deploy file or other repo changed. No test was added.
 - `npm run verify:gates -- --skip-build` — run on the final docs-only tree before landing.
 - Scratch files under `/tmp/shape44/` removed after landing; local server and browser were stopped.
