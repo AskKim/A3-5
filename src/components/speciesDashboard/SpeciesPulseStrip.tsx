@@ -192,7 +192,7 @@ export function SpeciesPulseStrip({
                   <span className={SPECIES_PULSE_TITLE_CLASS}>
                     Memo Pad
                   </span>
-                  <span className={SPECIES_PULSE_LABEL_CLASS}>
+                  <span className={SPECIES_PULSE_TITLE_CLASS}>
                     Open the permanent Memo Pad
                   </span>
                 </span>
