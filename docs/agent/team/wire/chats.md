@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-24 18:03 CST — chats (chat: chat freebuff/ed87564a17c1086ee788bfc2)
+
+- Did: Studied the eight longest functions from the spaghetti audit on fresh origin/main 7d92accb5 (engine b0d65fc8) and wrote the BIG-FUNCTION-SPLITS finding with caller counts, section maps, verdicts and step-by-step move plans (lines, helper names/signatures, files, module edges, move order, byte estimates). Splits help: AnimalEditorModal, GrowthAndSurvivalLab, HomeSpeciesScreen, SpeciesEditorModal. Stays: HerdScreen, App (boot-locked), useWorkspaceStore, BenchScreen. Counter reports 117 bodies over 299 lines, not 37. No source edit; docs only.
+- Ref: Finding docs/agent/findings/BIG-FUNCTION-SPLITS-2026-12-24.md; state docs/agent/state/BIG-FUNCTION-SPLITS-2026-12-24.md; branch spaghetti/big-function-splits-2026-12-24
+- Do not repeat: Nothing; plans await a separate code work order.
+- Chat: chat freebuff/ed87564a17c1086ee788bfc2
+
 ### 2026-12-24 16:57 CST — chats (chat: chat id freebuff/ac387f30b5fa36d71aa52202)
 
 - Did: Fixed bulk action sheet clipping (SEARCH-BULK-390 finding 1) on fresh AskKim/A3-5 origin/main b8e5d56f3 (keeper build base /, entry assets/index-COcW1Rwt.js, builtAt 2026-12-24T22:53:16.319Z, commit b8e5d56f, dev false; engine b0d65fc8; Playwright 1.65.2 headless Chromium 159, fresh Rabbit sample, Warm Parchment Light, 0 console/page errors): added bsm-heading and bsm-select hooks in src/components/SpeciesMigrationModal.tsx and one CSS block in src/index.css; closed Target Livestock Species select now wraps its whole value with appearance: base-select and bounded picker, scrollWidth/clientWidth 322/322 px at 390 and print (was 414 px text in 280 px usable box) and 127/127 px at 200% (was 181 px text in 85 px usable box); heading Migrate 161 Animals shows whole words Migrate / 161 / Animals at 200% (11 px, each word one rect); 0 controls off screen, document width 390/390 and 195/195; picker 357 px max 374 at 390 and 162 px max 179 at 200%, options inside screen; dev preview 130 entries / 4980 of 4982 KiB, keeper 122 entries / 4648 of 4655 KiB; Chromium only proved (base-select is Chromium-only; Firefox/Safari native fallback unproved); 3 PNG screenshots bulk-action-sheet-fixed-{390,200,print}.png.
