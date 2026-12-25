@@ -43,7 +43,7 @@ import {
   selectOpenTasks,
   YMD_DATE,
 } from '../../domain/models';
-import { diffEntityFieldsToOperations, type SyncOperation } from '../../domain/syncOutbox';
+import { createOutboxOperation, diffEntityFieldsToOperations, type SyncOperation } from '../../domain/syncOutbox';
 import { logDiagnosticEvent } from '../../storage/crashLogger';
 import { localSaveNotice } from '../../app/localSaveNotice';
 import { runMutation } from './slicePorts';
@@ -606,7 +606,23 @@ export async function deleteAnimalsBatchAction(
               await deps.adapter.deleteAnimalPhoto(pid);
             }
           }
-          for (const pid of pruneResult.removedPhotoIds) deps.forgetPhoto(pid);
+          const photosById = new Map((snap.animalPhotos ?? []).map((p) => [p.id, p]));
+          for (const pid of pruneResult.removedPhotoIds) {
+            deps.forgetPhoto(pid);
+            // Sync the removal too, so another device does not keep the deleted photo row.
+            ops.push(
+              createOutboxOperation({
+                entityType: 'photo',
+                entityUuid: pid,
+                deviceId: deps.deviceId,
+                logicalCounter: deps.allocateNextLogicalCounter(),
+                fieldName: '__delete__',
+                newValue: true,
+                timestamp: ts,
+                recordRev: deps.nextEntityRev(pid, photosById.get(pid)?._rev),
+              })
+            );
+          }
         }
       } catch {
         // Ignore pruner failure; delete already succeeded.
