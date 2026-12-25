@@ -282,8 +282,8 @@ export function BreedingCalendarPanel({
       setLocationError(res.value.error);
     }
     setLocationResults(res.value.results);
-    if (!res.value.error && res.value.results.length === 0) {
-      setWeatherMessage('No place matched, so check spelling or coordinates.');
+    if (!res.value.error && !res.value.results.length) {
+      setWeatherMessage('No place matched; set coordinates.');
     }
   };
 

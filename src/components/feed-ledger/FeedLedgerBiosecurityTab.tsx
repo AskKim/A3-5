@@ -443,9 +443,9 @@ export function FeedLedgerBiosecurityTab({
               </div>
             </div>
 
-            {directoryMatches.length === 0 && (
+            {!directoryMatches.length && (
               <p className="text-xs text-(--workspace-muted)">
-                No feed source matches, so clear search or choose All Categories.
+                No feed source matches; clear search or filter.
               </p>
             )}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
