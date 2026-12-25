@@ -124,8 +124,8 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 749 TypeScript/TSX/CSS files, 259,924 lines.
-- **Tests:** 865 test files, 260,830 lines, run by Vitest.
+- **Source files:** 749 TypeScript/TSX/CSS files, 259,918 lines.
+- **Tests:** 864 test files, 260,653 lines, run by Vitest.
 - **Module split:** 749 non-test modules — 12 reusable framework modules (engine, features, reusable utils) and 737 content-specific modules.
 - **npm scripts:** 129 declared in `package.json`.
 
@@ -135,7 +135,7 @@ claim to be current.
 | `src/domain/` | 191 | 81,828 |
 | `src/storage/` | 48 | 24,622 |
 | `src/hooks/` | 75 | 19,980 |
-| `src/app/` | 61 | 8,717 |
+| `src/app/` | 61 | 8,711 |
 | `src/utils/` | 12 | 2,489 |
 | `src/index.css/` | 1 | 2,129 |
 | `src/App.tsx/` | 1 | 1,641 |
@@ -1410,7 +1410,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `typescript` | `^7.0.2` | 1 | The typechecker behind `npm run lint`, `verify:engine` and the isolated extraction rehearsal. |
 | `vite` | `^8.4.2` | 13 | Dev server and production bundler (Rolldown-backed in Vite 8), with the custom plugins in `vite.config.ts`. |
 | `vite-plugin-pwa` | `^2.0.0` | 2 | PWA manifest, service-worker packaging (`injectManifest`) and precache injection. |
-| `vitest` | `^5.1.0` | 6 | The test runner for the suite under `src/**/__tests__`. |
+| `vitest` | `^5.1.0` | 5 | The test runner for the suite under `src/**/__tests__`. |
 
 `tesseract.js` shows a low file count because the app does not import its bundle directly: the engine is served from `public/ocr/` and reached through `src/storage/ocrEngineAssets.ts`, while the package remains the source of those files and the type surface for the parser.
 
