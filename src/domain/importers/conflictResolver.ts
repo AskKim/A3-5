@@ -30,6 +30,7 @@ import {
   BreedingRecord,
   WorkspaceSnapshot,
   collectSampleManagedAnimalIds,
+  formatCountNoun,
   formatReadableDate,
   formatSexForSpecies,
   formatWeight,
@@ -741,7 +742,6 @@ const sampleBreedingsOf = (managed: ReadonlySet<string>, breedings: readonly Bre
   breedings.filter((b) => managed.has(b.sireId) || managed.has(b.damId));
 const nameList = (names: string[]) =>
   names.slice(0, 5).join(', ') + (names.length > 5 ? ` and ${names.length - 5} more` : '');
-const formatCountNoun = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const displayName = (a: Animal) => a.name || a.tattoo || a.id;
 
 export function collectSampleParentImportImpact(params: {

@@ -11,11 +11,25 @@
  * to it instead of overflowing onto a second page. It is pure: no DOM, no browser.
  */
 
+import { slugifySegment } from '@engine/primitives/sanitization';
+
 type PrintPageOrientation = 'portrait' | 'landscape';
 
 interface PrintPageBox {
   widthPx: number;
   heightPx: number;
+}
+
+/** File name shared by the workspace/species print sheets, e.g. `workspace-species-kind-2026-12-14.htm`. */
+export function buildPrintFileName(
+  workspaceName: string | undefined,
+  speciesName: string,
+  kind: string,
+  printedOnIso: string
+): string {
+  const workspaceSlug = slugifySegment((workspaceName || '').trim(), 'pedigree');
+  const speciesSlug = slugifySegment(speciesName, 'species');
+  return `${workspaceSlug}-${speciesSlug}-${kind}-${printedOnIso}.htm`;
 }
 
 /** Below this zoom a blank form still prints on one page, but the writing lines get cramped. */

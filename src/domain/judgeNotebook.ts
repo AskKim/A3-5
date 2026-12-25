@@ -33,6 +33,7 @@ import {
   normalizeJudgeContractStatus,
   normalizeJudgeExpenseCategory,
   normalizeRecordStamps,
+  nonNegInt,
   nowIsoUtc,
   todayDateIso,
   YMD_DATE,
@@ -82,10 +83,6 @@ export function normalizeJudgeAssignment(raw: unknown): JudgeAssignment | null {
   const rawEnd = cleanDateIso(obj.endDateIso, '');
   const endDateIso = rawEnd && rawEnd >= showDateIso ? rawEnd : '';
 
-  const nonNegInt = (val: unknown, fallback = 0): number => {
-    const n = Number(val);
-    return Number.isFinite(n) && n >= 0 ? Math.round(n) : fallback;
-  };
   const nonNegMiles = (val: unknown): number => {
     const n = Number(val);
     return Number.isFinite(n) && n >= 0 ? Number(n.toFixed(1)) : 0;

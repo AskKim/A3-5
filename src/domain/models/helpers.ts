@@ -1675,6 +1675,27 @@ export function reconcileCarrierTraitLists(
   return { suspectedCarrierOf, confirmedCarrierOf, clearedCarrierOf };
 }
 
+/** Rounds a finite non-negative number, or returns `fallback` for anything else. */
+export function nonNegInt(value: unknown, fallback = 0): number {
+  const n = Number(value);
+  return Number.isFinite(n) && n >= 0 ? Math.round(n) : fallback;
+}
+
+/** A count with its English noun, pluralised with a plain `s` unless it is one. */
+export function formatCountNoun(n: number, word: string): string {
+  return `${n} ${word}${n === 1 ? '' : 's'}`;
+}
+
+/** Splits `items` into consecutive chunks of at most `size` items. */
+export function chunkArray<T>(items: readonly T[], size: number): T[][] {
+  const safeSize = Math.max(1, size);
+  const chunks: T[][] = [];
+  for (let i = 0; i < items.length; i += safeSize) {
+    chunks.push(items.slice(i, i + safeSize));
+  }
+  return chunks;
+}
+
 /** True for a string that is a real calendar day in `YYYY-MM-DD` form (`2026-13-01` is not). */
 export function isValidYmdIso(iso: string | undefined): iso is string {
   if (!iso || !YMD_DATE.test(iso.trim())) return false;
@@ -1787,7 +1808,7 @@ const DRAFT_PREFIX = 'pedigree.formDraft.';
 const DRAFT_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 const DRAFT_MAX_BYTES = 64 * 1024;
 
-function defaultStorage(): FormDraftStorage | null {
+export function defaultStorage(): FormDraftStorage | null {
   try {
     return typeof localStorage === 'undefined' ? null : localStorage;
   } catch {

@@ -75,11 +75,9 @@ import { ColoredGenotypeDisplay } from '../ColoredGenotypeDisplay';
 import { ModuleOwned } from '../ModuleOwned';
 import { HerdCareJournal, type ShowLegRecordResult } from './HerdCareJournal';
 import { SaveFailureNotice } from '../SaveFailureNotice';
+import { hasVeryLongWord } from '../../utils/browserUiHelpers';
 
 type WoolHarvestPanelProps = ComponentProps<typeof import('../WoolHarvestPanel')['WoolHarvestPanel']>;
-
-// A single very long word cannot fit the 195 px heading without shrinking, so it gets its own class.
-const hasVeryLongWord = (value: string) => /\S{16,}/.test(value);
 
 export interface AnimalProfileViewProps {
   WoolHarvestPanel: LazyExoticComponent<ComponentType<WoolHarvestPanelProps>>;

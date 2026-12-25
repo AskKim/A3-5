@@ -28,6 +28,7 @@ import { sanitizeSingleLineText } from './inputSanitization';
 import type { DeviceCapabilityTierNumber } from './deviceCapability';
 import {
   WorkspaceSnapshot,
+  nonNegInt,
   nowIsoUtc,
 } from './models';
 import { SyncOperation } from './syncOutbox';
@@ -279,10 +280,6 @@ function normalizeCloudSyncRuntimeStatus(raw: unknown): CloudSyncRuntimeStatus {
     return createDefaultCloudSyncRuntimeStatus();
   }
   const obj = raw as Record<string, unknown>;
-  const cleanCount = (val: unknown) => {
-    const n = Number(val);
-    return Number.isFinite(n) && n >= 0 ? Math.round(n) : 0;
-  };
   return {
     lastSyncAttemptAtIso:
       typeof obj.lastSyncAttemptAtIso === 'string' ? obj.lastSyncAttemptAtIso : null,
@@ -292,9 +289,9 @@ function normalizeCloudSyncRuntimeStatus(raw: unknown): CloudSyncRuntimeStatus {
       obj.lastChunkStrategy === 'tight_storage_incremental'
         ? 'tight_storage_incremental'
         : 'normal',
-    lastUploadedOpsCount: cleanCount(obj.lastUploadedOpsCount),
-    lastPulledOpsCount: cleanCount(obj.lastPulledOpsCount),
-    lastUploadedChunksCount: cleanCount(obj.lastUploadedChunksCount),
+    lastUploadedOpsCount: nonNegInt(obj.lastUploadedOpsCount),
+    lastPulledOpsCount: nonNegInt(obj.lastPulledOpsCount),
+    lastUploadedChunksCount: nonNegInt(obj.lastUploadedChunksCount),
     lastUploadedRollingBackupName:
       typeof obj.lastUploadedRollingBackupName === 'string'
         ? sanitizeSingleLineText(obj.lastUploadedRollingBackupName, 160)
