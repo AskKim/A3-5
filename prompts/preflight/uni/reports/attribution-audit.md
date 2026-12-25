@@ -1,6 +1,6 @@
-# Attribution & Licensing Audit — 2026-12-25T06:02:00Z — freebuff — sweep-alpha4-main-2026-12-25 @ 9bf8663c7
+# Attribution & Licensing Audit — 2026-12-25T06:55:54Z — freebuff — scorecard-release-check-3-2026-12-25 @ 10e732051
 
-**Base:** `9bf8663c7` (current `origin/main`, 2026-12-25).
+**Base:** `10e732051` (current `origin/main`, 2026-12-25). Latest main adds 48 Phase-A scope files since `9bf8663c7`; none changes `package-lock.json`, the notices, licence files or runtime assets, and the closure/notices checks were re-run at this tip.
 **Mode:** full sweep step `attribution-audit`, sweep re-check at the alpha.4 tip. No notices, licence, source, test, gate, ceiling, manifest, prompt-rule, `AGENTS.md`, master prompt, deploy file or live-repo change this run; only this report was refreshed. The engine bump to `0.1.0-alpha.5` (`5ac602eab`) kept the production closure at 25 packages and updated the notices row.
 
 ## Verdict
@@ -22,7 +22,7 @@ Score rule: start at 100, minus 10 per open HIGH finding, minus 6 per open MED f
 
 | Command | Exit | Result |
 | --- | ---: | --- |
-| Lockfile-vs-notices check (Node parser over `package-lock.json` and the table) | 0 | 25 rows match production closure at `9bf8663c7`; 0 missing, 0 extra; engine row `0.1.0-alpha.5` |
+| Lockfile-vs-notices check (Node parser over `package-lock.json` and the table) | 0 | 25 rows match production closure at `10e732051`; 0 missing, 0 extra; engine row `0.1.0-alpha.5` |
 | `npm run verify:module-hidability` | 0 | PASS — 48 registered modules; 3 vendored files hashed and traced to an upstream package/version; notices agree |
 | `npm run verify:knowledge-base` | 0 | PASS — 10 chapters, 30 dependencies, 25 routes and 144 decisions rendered and synced |
 | `npm run preflight:lint` | 0 | `PREFLIGHT_LINT_OK` |

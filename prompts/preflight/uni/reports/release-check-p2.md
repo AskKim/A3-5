@@ -3,12 +3,12 @@
 # Release Check, half 2 | 2026-12-25T03:48:00Z | nora | 0.1.0-alpha.4@2826c9cc1
 
 ## Verdict
-FLAG (flagged=6 unresolved=6) — the gates, build, chunk graph, hidden-omission check, subpath build and machine version check are green at `2826c9cc1`; coverage did not run here, the browser reflow check is blocked, the sweep state still names the old sweep branch, and Kim's three human rows remain open.
+FLAG (flagged=3 unresolved=3) — the gates, build, chunk graph, hidden-omission check, subpath build and machine version check are green at `2826c9cc1`; CI run `51737720178` on `main` `ff9003e37` closes coverage and browser reflow for that commit, the alpha.4 sweep on `main` `10e732051` closes gap 1, and Kim's three human rows remain open.
 
 ## Inventory
-- Sweep freshness: the alpha.4 sweep reports 17/17 completed with `missing: []`. On branch `preflight-alpha4-sweep-2026-12-24` the only blocked reason is `phase_a_scope_delta` (main moved on since the stamp). On `main` the blocked reasons are `branch_mismatch` and `phase_a_scope_delta`. The state file still names `preflight-alpha4-sweep-2026-12-24`, not `main`. At report-write time on current `main` `e3200ed44`, `preflight-state.mjs --require-sweep --branch main --version 0.1.0-alpha.4` exits 1 with `phase_a_scope_delta` and `branch_mismatch`, 322 scope paths changed since the stamp, and `resume_step_id: a11y-check`.
-- Full gate: `verify:gates` PASS, 53 of 53. `verify:coverage` NOT RUN here — it did not finish inside the 5-minute command limit on this machine. `verify:test-baseline` NOT RUN here — the full `npm run verify` chain did not reach it after coverage stopped.
-- Browser reflow: `verify:reflow-browser` BLOCKED — Chromium is installed, but the system library `libnspr4` is missing and `scripts/setup-browser-libs.sh` failed on apt signing keys.
+- Sweep freshness: the alpha.4 sweep reports 17/17 completed with `missing: []`, and `docs/preflight-state.json` now names `active_branch: main` (gap 1 closed at `10e732051`, 2026-12-25; `preflight-state.mjs --require-sweep --branch main --version 0.1.0-alpha.4` exited 0 on that branch before landing). Earlier read-back on `e3200ed44` had exited 1 with `branch_mismatch` and `phase_a_scope_delta`.
+- Full gate: `verify:gates` PASS, 53 of 53. `verify:coverage` NOT RUN on this machine — it did not finish inside the 5-minute command limit on this machine. `verify:test-baseline` NOT RUN on this machine — the full `npm run verify` chain did not reach it after coverage stopped. CI run `51737720178` on `main` `ff9003e37` (2026-12-25, workflow `CI`, conclusion `success`, started 06:13Z, finished 06:21Z) passed all four jobs: `Classify changed paths`, `schema-guard / check-migration`, `Build & Size Checks`, and `Test, Typecheck & Build` (which runs `verify:coverage` and `verify:test-baseline`). This CI result covers commit `ff9003e37` only; later commits are not covered by that run.
+- Browser reflow: `verify:reflow-browser` BLOCKED on this machine — Chromium is installed, but the system library `libnspr4` is missing and `scripts/setup-browser-libs.sh` failed on apt signing keys. CI run `51737720178` on `main` `ff9003e37` (2026-12-25, workflow `CI`, job `Test, Typecheck & Build`) PASS — it installs the headless browser and verifies every screen at 400% and 200% zoom. This CI result covers commit `ff9003e37` only; later commits are not covered by that run.
 - Build and build stamp: `npm run build` PASS at `2826c9cc` — 186 dist files, 8,201,798 B, precache 123 entries / 4639.80 KiB.
 - Chunk graph and hidden omission: `verify:chunks` PASS. `verify:hidden-omission` PASS — 16 hidden screens absent, 123/133 precache entries, 4642 KiB of 4655.
 - Subpath and indexability: `npm run build -- --base="/A3-5/"` PASS with `robots.txt`, `sitemap.xml` and `404.html`; `verify:site-identity` PASS. Root rebuild PASS; `verify:indexability` PASS.
@@ -20,9 +20,6 @@ FLAG (flagged=6 unresolved=6) — the gates, build, chunk graph, hidden-omission
 ## Unresolved
 | Finding | Why | Owner action |
 | --- | --- | --- |
-| `docs/preflight-state.json` still names `preflight-alpha4-sweep-2026-12-24`, not `main`; blocked reasons are `branch_mismatch` and `phase_a_scope_delta` (gap 1) | Read-only gate: state was left alone. The plain-path alpha.4 sweep on current `main` `e3200ed44` did not finish in this turn — 17 sweep steps remain and 322 Phase-A-scope paths differ from the stamped commit `84e2d5c05` | Run the full 17-step alpha.4 sweep on `main` and stamp `docs/preflight-state.json` so it names `main` with no `branch_mismatch` and no `phase_a_scope_delta`, then re-run half 2 |
-| `verify:coverage` NOT RUN here (gap 2), and `verify:test-baseline` was not reached | `verify:coverage` did not finish inside the 5-minute command limit on this machine; this half needs a machine with no time limit (CI does this) | Run the coverage half on CI or another machine with no 5-minute limit and record its result |
-| `verify:reflow-browser` BLOCKED (gap 3) | Chromium is installed, but the system library `libnspr4` is missing and `scripts/setup-browser-libs.sh` failed on apt signing keys; this check needs Chromium's system libraries | Run `verify:reflow-browser` on a machine where Chromium's libraries are present and record its result |
 | `release-post-merge-smoke` is open (`src/domain/humanAttentionRegister.ts:111`) | Human-only row: needs a person on a fresh incognito window of the live URL | Kim: load the live URL fresh, confirm the version string and zero console errors, then close the row in the register |
 | `release-offline-reload` is open (`src/domain/humanAttentionRegister.ts:127`) | Human-only row: needs a device in airplane mode | Kim: load online, switch to airplane mode, reload and confirm it opens from cache, then close the row |
 | `account-verification-strings` (absorbs `account-search-console` and `account-bing`) is open and hard (`src/domain/humanAttentionRegister.ts:695-712`, note line 704) | Owner-only secrets and search-console work; cannot be done in this chat | Kim: add `GOOGLE_SITE_VERIFICATION`, `BING_SITE_VERIFICATION`, `INDEXNOW_KEY` under repository Actions secrets, verify both properties and submit the sitemap, then close the row |
@@ -30,4 +27,4 @@ FLAG (flagged=6 unresolved=6) — the gates, build, chunk graph, hidden-omission
 ## Files Changed
 - `prompts/preflight/uni/reports/release-check-p2.md`
 
-SEVERITY: crit=0 high=1 med=2 low=3 info=1
+SEVERITY: crit=0 high=0 med=0 low=3 info=0
