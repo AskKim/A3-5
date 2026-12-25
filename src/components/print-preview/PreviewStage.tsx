@@ -6,7 +6,6 @@
  * PART 2 — FOR AI / DEVELOPERS: A `Pick` of `PrintPreviewBindings` over the modal's untouched viewport/sizer/iframe markup; the refs and load handler are the modal's.
  */
 import type { PrintPreviewBindings } from './printPreviewTypes';
-import { P_PAPER_LOWER } from '../../domain/themePalettePreview';
 
 type PreviewStageProps = Pick<
   PrintPreviewBindings,
@@ -61,7 +60,7 @@ export function PreviewStage(props: PreviewStageProps) {
                 transform: `scale(${zoom})`,
                 transformOrigin: 'top left',
                 colorScheme: 'light',
-                backgroundColor: P_PAPER_LOWER,
+                backgroundColor: 'white',
               }}
               className="bg-white rounded-lg border border-neutral-300 shadow-sm block"
             />

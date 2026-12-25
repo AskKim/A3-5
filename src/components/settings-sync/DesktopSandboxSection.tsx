@@ -168,7 +168,7 @@ export function DesktopSandboxSection() {
 
       {notice && (
         <div
-          role={notice.isError ? 'alert' : 'status'}
+          role="alert"
           className={`p-2.5 rounded-xl border text-[11px] ${
             notice.isError
               ? 'bg-red-50 border-red-200 text-red-800 dark:bg-red-950/40 dark:border-red-900 dark:text-red-200'
@@ -305,11 +305,11 @@ export function DesktopSandboxSection() {
                   <button
                     type="button"
                     disabled={busy || sandboxes.length <= 1 || isActive}
-                    title={
+                    title={`Warning: ${
                       isActive
-                        ? 'Warning: switch to another sandbox first before deleting the active sandbox'
-                        : 'Warning: delete sandbox'
-                    }
+                        ? 'Switch to another sandbox first before deleting the active sandbox'
+                        : 'Delete sandbox'
+                    }`}
                     onClick={() => setPendingDelete(entry)}
                     className="min-h-[32px] px-2.5 py-1 rounded-lg border border-red-200 text-red-700 dark:text-red-300 text-[11px] inline-flex items-center gap-1 disabled:opacity-40"
                   >
