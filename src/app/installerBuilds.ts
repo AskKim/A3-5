@@ -29,7 +29,7 @@
  * from this browser and never guesses that the internet connection is down.
  */
 
-import { padTwoDigits } from '../domain/models/helpers';
+import { padTwoDigits } from '../domain/syncAndExports';
 import { createAbortOnParent } from '../utils/browserUiHelpers';
 import { isOfflineNow } from './ports/storageProtection';
 

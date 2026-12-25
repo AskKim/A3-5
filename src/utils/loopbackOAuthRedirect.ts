@@ -14,7 +14,7 @@ export function isLoopbackOAuthRedirectUri(value: string): boolean {
       url.protocol === 'http:' &&
       url.hostname === '127.0.0.1' &&
       /^[1-9]\d{0,4}$/.test(url.port) &&
-      Number(url.port) <= 65535
+      +url.port <= 65535
     );
   } catch {
     // Capability probe: an unparsable configured URI is ignored and the page URI is used.
@@ -24,9 +24,6 @@ export function isLoopbackOAuthRedirectUri(value: string): boolean {
 
 /** Vite's deployment base with one leading and trailing slash: `/`, `/subpath/` or `/A3-5/`. */
 export function webOAuthRedirectPath(): string {
-  const raw = import.meta.env?.BASE_URL;
-  const trimmed = typeof raw === 'string' ? raw.trim() : '';
-  if (!trimmed || trimmed === '.' || trimmed === './') return '/';
-  const stripped = trimmed.replace(/^\/+/, '').replace(/\/+$/, '');
-  return stripped ? `/${stripped}/` : '/';
+  const stripped = import.meta.env.BASE_URL.trim().replace(/^\/+|\/+$/g, '');
+  return stripped && stripped !== '.' ? `/${stripped}/` : '/';
 }

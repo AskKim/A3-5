@@ -30,9 +30,10 @@ const formatKindlingCount = (n: number, one: string) => `${n} ${one}${n === 1 ? 
 /** The one short line a breeder reads after an import. Never empty. */
 export function describeKindlingImport(result: KindlingImportResult): string {
   const { imported, existing } = result;
+  const sampleParents = result.sampleParentRecords ?? 0;
   const sampleNote =
-    result.sampleParentRecords && result.sampleParentRecords > 0
-      ? ` ${formatKindlingCount(result.sampleParentRecords, 'imported litter')} had a sample parent — offspring will be sample data too.`
+    sampleParents > 0
+      ? ` ${formatKindlingCount(sampleParents, 'imported litter')} had a sample parent — offspring will be sample data too.`
       : '';
   if (imported > 0 && existing > 0) {
     return `Imported ${formatKindlingCount(imported, 'row')}. ${existing} already here.${sampleNote}`;
@@ -68,7 +69,7 @@ export function KindlingCsvImportCard({
       imported: 0,
       existing: 0,
       skipped: [],
-      error: err instanceof Error && err.message ? err.message : 'Could not save kindling CSV.',
+      error: (err instanceof Error && err.message) || 'Could not save kindling CSV.',
     });
     setPendingPlan(null);
   };

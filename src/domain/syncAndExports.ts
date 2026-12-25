@@ -34,7 +34,7 @@ import {
   todayDateIso,
 } from './models';
 
-import { collectPreBirthDateWarnings, padTwoDigits } from './models/helpers';
+import { collectPreBirthDateWarnings } from './models/helpers';
 import { sanitizeSpeciesMemo } from './speciesMemo';
 import {
   slugifySegment,
@@ -1072,6 +1072,9 @@ export type {
   PedigreePrintOptions,
   BlankPedigreeTemplateOptions,
 } from './syncExportBuilders';
+
+/** One two-digit number field, zero-padded for dates and times. */
+export const padTwoDigits = (n: number): string => `${n}`.padStart(2, '0');
 
 export function formatTimestampedBackupSlug(date: Date = new Date(nowEpochMs())): string {
   return `${date.getFullYear()}-${padTwoDigits(date.getMonth() + 1)}-${padTwoDigits(date.getDate())}-${padTwoDigits(date.getHours())}${padTwoDigits(date.getMinutes())}${padTwoDigits(date.getSeconds())}`;

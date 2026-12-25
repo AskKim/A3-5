@@ -17,11 +17,9 @@ export const onBeforeUnload = (event: BeforeUnloadEvent) => {
 };
 
 /** The next reducer value when a setter receives either a plain value or an updater. */
-export function resolveStateUpdate<T>(prev: T, value: T | ((p: T) => T)): T {
-  return typeof value === 'function' ? (value as (p: T) => T)(prev) : value;
-}
+export const resolveStateUpdate = <T,>(prev: T, value: T | ((p: T) => T)): T =>
+  typeof value === 'function' ? (value as (p: T) => T)(prev) : value;
 
 /** Aborts the timeout controller when the parent signal aborts. */
-export function createAbortOnParent(timeoutController: AbortController | null): () => void {
-  return () => timeoutController?.abort();
-}
+export const createAbortOnParent = (timeoutController: AbortController | null) => () =>
+  timeoutController?.abort();

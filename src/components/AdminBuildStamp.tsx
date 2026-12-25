@@ -47,7 +47,7 @@
 import { AlertTriangle, RefreshCw, ShieldCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { isAppRouteEnabled, PEDIGREE_APP_CONFIG } from '../app/ModuleHider';
-import { padTwoDigits } from '../domain/models/helpers';
+import { padTwoDigits } from '../domain/syncAndExports';
 import { createAbortOnParent } from '@utils/browserUiHelpers';
 import { isDesktopTauriShell } from '@engine/bridge/desktopBridgeAdapter';
 import {

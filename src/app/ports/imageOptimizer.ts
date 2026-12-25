@@ -20,9 +20,8 @@ import {
 } from '../../storage/webImageOptimizer';
 
 /** Kept as a local wrapper, not a re-export, so consumers do not add a direct edge to the storage chunk. */
-export function detectCurrentDeviceTierForPhotos(): ReturnType<typeof detectDeviceCapabilityTier> {
-  return detectDeviceCapabilityTier();
-}
+export const detectCurrentDeviceTierForPhotos = (): ReturnType<typeof detectDeviceCapabilityTier> =>
+  detectDeviceCapabilityTier();
 
 export type { BatchImportPhotoProgress };
 
