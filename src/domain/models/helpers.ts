@@ -275,9 +275,17 @@ export function collectPreBirthDateWarnings(
   for (const l of snapshot.careLogs || []) addDateOrderIssue('', l.dateIso, birth(l.animalId));
   for (const b of snapshot.breedings || [])
     for (const id of [b.damId, b.sireId]) addDateOrderIssue('Kindling ', b.actualBirthDateIso, birth(id));
-  for (const a of animals)
+  for (const a of animals) {
     for (const id of [a.damId, a.sireId])
       addDateOrderIssue(`${a.name || a.id} `, a.birthDateIso, birth(id));
+    for (const [kind, date] of [
+      ['deceased', a.deceasedDateIso],
+      ['sold', a.soldDateIso],
+      ['cull', a.cullDateIso],
+      ['weaned', a.weanedDateIso],
+    ] as const)
+      addDateOrderIssue(`${a.name || a.id} ${kind} date `, date, a.birthDateIso);
+  }
   return out;
 }
 
