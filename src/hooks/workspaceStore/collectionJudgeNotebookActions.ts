@@ -11,6 +11,8 @@
  * keeps its identity rules and its dependency array untouched. Add a new action to the family it
  * belongs to here, not to the composer.
  */
+
+import { requireAdapter } from '../../domain/models/helpers';
 import type { CollectionActionsDeps } from './collectionActionDeps';
 
 import {
@@ -55,7 +57,7 @@ export function useCollectionJudgeNotebookActions(deps: CollectionActionsDeps) {
               ...base,
               species: club.species || activeSpeciesNameRef.current || 'Rabbit',
             }),
-          persist: (club) => adapterRef.current!.saveJudgeClub(club),
+          persist: (club) => requireAdapter(adapterRef).saveJudgeClub(club),
           describe: (club) => `Saved club contact "${club.clubName}".`,
           failureLabel: () => 'save club contact',
         },
@@ -73,7 +75,7 @@ export function useCollectionJudgeNotebookActions(deps: CollectionActionsDeps) {
         {
           entityType: 'judgeClub',
           readRows: (snap) => snap?.judgeClubs,
-          remove: (clubId) => adapterRef.current!.deleteJudgeClub(clubId),
+          remove: (clubId) => requireAdapter(adapterRef).deleteJudgeClub(clubId),
           message: 'Club contact deleted.',
           failureLabel: 'delete club contact',
         },
@@ -97,7 +99,7 @@ export function useCollectionJudgeNotebookActions(deps: CollectionActionsDeps) {
               ...base,
               species: assignment.species || activeSpeciesNameRef.current || 'Rabbit',
             }),
-          persist: (assignment) => adapterRef.current!.saveJudgeAssignment(assignment),
+          persist: (assignment) => requireAdapter(adapterRef).saveJudgeAssignment(assignment),
           describe: (assignment) => `Saved show assignment "${assignment.showName}".`,
           failureLabel: () => 'save show assignment',
         },
@@ -115,7 +117,7 @@ export function useCollectionJudgeNotebookActions(deps: CollectionActionsDeps) {
         {
           entityType: 'judgeAssignment',
           readRows: (snap) => snap?.judgeAssignments,
-          remove: (assignmentId) => adapterRef.current!.deleteJudgeAssignment(assignmentId),
+          remove: (assignmentId) => requireAdapter(adapterRef).deleteJudgeAssignment(assignmentId),
           message: 'Show assignment deleted.',
           failureLabel: 'delete show assignment',
         },
@@ -139,7 +141,7 @@ export function useCollectionJudgeNotebookActions(deps: CollectionActionsDeps) {
               ...base,
               species: expense.species || activeSpeciesNameRef.current || 'Rabbit',
             }),
-          persist: (expense) => adapterRef.current!.saveJudgeExpense(expense),
+          persist: (expense) => requireAdapter(adapterRef).saveJudgeExpense(expense),
           describe: (expense) => `Saved judging expense "${expense.description}".`,
           failureLabel: () => 'save judging expense',
         },
@@ -157,7 +159,7 @@ export function useCollectionJudgeNotebookActions(deps: CollectionActionsDeps) {
         {
           entityType: 'judgeExpense',
           readRows: (snap) => snap?.judgeExpenses,
-          remove: (expenseId) => adapterRef.current!.deleteJudgeExpense(expenseId),
+          remove: (expenseId) => requireAdapter(adapterRef).deleteJudgeExpense(expenseId),
           message: 'Judging expense deleted.',
           failureLabel: 'delete judging expense',
         },
@@ -175,3 +177,4 @@ export function useCollectionJudgeNotebookActions(deps: CollectionActionsDeps) {
     deleteJudgeExpense,
   };
 }
+

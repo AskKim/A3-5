@@ -55,7 +55,7 @@ export interface SpeciesBackupAndMigrationDeps {
   notify: (message: string) => void;
   reportPersistenceFailure: (action: string, error: unknown) => void;
   /** Pre-destructive snapshot, taken before the whole-species rewrite. */
-  saveSafetyRollingBackup: (snapshot: WorkspaceSnapshot, note?: string) => Promise<void>;
+  saveSafetyRollingBackup: (snapshot: WorkspaceSnapshot, note?: string) => Promise<unknown>;
   /** The rendered snapshot: the export must match what the breeder is looking at. */
   snapshot: WorkspaceSnapshot | null;
   hydrateSnapshotForExport: (

@@ -41,6 +41,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const ROOT = process.cwd();
 const SCAN_ROOT = path.join(ROOT, 'src');
@@ -236,7 +237,7 @@ function collectFiles(dir: string): string[] {
 
 const invokedDirectly =
   process.argv[1] !== undefined &&
-  path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname);
+  path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
 
 if (invokedDirectly) {
   const sources = collectFiles(SCAN_ROOT).map((file) => ({

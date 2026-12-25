@@ -157,15 +157,20 @@ export function useLitterOutcomeForm({
     setOutAddKitsToHerd(next);
   };
 
+  const clearOffspringReview = () => {
+    setOutConflictError(null);
+    setOutOffspringDrafts([]);
+    setOutOverrideInput('');
+  };
+
   const syncOffspringDraftCount = (rawValue: string) => {
     setOutRegisterCount(rawValue);
-    setOutConflictError(null);
     const parsed = Math.min(16, Math.max(0, Math.round(Number(rawValue) || 0)));
     if (!editingRecord || parsed === 0) {
-      setOutOffspringDrafts([]);
-      setOutOverrideInput('');
+      clearOffspringReview();
       return;
     }
+    setOutConflictError(null);
     const existingKits = listBreedingLitterKits(editingRecord, animals);
     setOutOffspringDrafts((prev) =>
       buildLitterDraftRows(editingRecord, rawValue, prev, existingKits, herdById, speciesProfile)
@@ -177,9 +182,7 @@ export function useLitterOutcomeForm({
     if (!editingRecord) return;
     if (!outAddKitsToHerd) {
       setOutRegisterCount('0');
-      setOutConflictError(null);
-      setOutOffspringDrafts([]);
-      setOutOverrideInput('');
+      clearOffspringReview();
       return;
     }
     syncOffspringDraftCount(String(outKitCount.recordCount ?? outKitCount.expectedKitCount));

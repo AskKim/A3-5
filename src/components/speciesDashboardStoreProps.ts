@@ -194,9 +194,6 @@ export function bindSpeciesDashboardActions(
         )
       );
     },
-    onHideSummaryGrid: () => {
-      void store.updateSettings({ showHomeSummaryGrid: false }, { silent: true });
-    },
     onLocateConflicts: () => store.locateConflictsInHerd(activeSpeciesName),
   };
 }

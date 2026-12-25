@@ -218,7 +218,6 @@ function renderStrip(
   overrides: Partial<ComponentProps<typeof SpeciesPulseStrip>> = {}
 ) {
   const props: ComponentProps<typeof SpeciesPulseStrip> = {
-    showSummaryGrid: true,
     onNavigate,
     speciesProfile,
     animals: [],
@@ -378,7 +377,7 @@ describe('SpeciesPulseStrip all route-gated tiles and counters', () => {
     expect(screen.getByText('1 show · 1 club')).toBeTruthy();
   });
 
-  it('shows every shortcut tile when the summary strip is hidden', () => {
+  it('always shows the summary strip and renders no Hide strip control', () => {
     enableAllRoutes();
     const onNavigate = vi.fn();
     const onOpenHealthReference = vi.fn();
@@ -390,7 +389,6 @@ describe('SpeciesPulseStrip all route-gated tiles and counters', () => {
       judgeAssignments: [],
     });
     renderStrip(onNavigate, {
-      showSummaryGrid: false,
       feedSummary: feedSummaryFor([makeFeedBatch('fb-1')]),
       crmSummary: crmSummaryFor([]),
       activeData: emptyTotals,
@@ -398,12 +396,12 @@ describe('SpeciesPulseStrip all route-gated tiles and counters', () => {
       openBinder,
     });
 
-    expect(screen.queryByText('Hide strip')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Hide strip' })).toBeNull();
     expect(screen.getByText('1 active lot')).toBeTruthy();
     expect(screen.getByText('0 waitlist · 0 holds')).toBeTruthy();
     expect(screen.getByText('0 entries')).toBeTruthy();
-    expect(screen.getByText('0 shows')).toBeTruthy();
-    expect(screen.getByText('0 ledger · 0 4-H')).toBeTruthy();
+    expect(screen.getByText('0 shows · 0 clubs')).toBeTruthy();
+    expect(screen.getByText('0 ledger · 0 yield · 0 4-H')).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: /Bench Mode/ }));
     fireEvent.click(screen.getByRole('button', { name: /Feed & Lot Ledger/ }));
@@ -428,14 +426,13 @@ describe('SpeciesPulseStrip all route-gated tiles and counters', () => {
     expect(onOpenHealthReference).toHaveBeenCalledWith('all');
   });
 
-  it('shows singular counters and due reminder when the summary strip is hidden', () => {
+  it('shows singular counters and due reminder in the always-visible strip', () => {
     enableAllRoutes();
     const richData = activeDataFrom(snapshot, speciesProfile.name, {
       journalEntries: [makeJournalEntry('je-1')],
       judgeAssignments: [makeJudgeAssignment('ja-1')],
     });
     renderStrip(vi.fn(), {
-      showSummaryGrid: false,
       feedSummary: feedSummaryFor([
         makeFeedBatch('fb-1'),
         makeFeedBatch('fb-2', { recallFlagged: true, recallNote: 'Watch lot' }),
@@ -446,10 +443,11 @@ describe('SpeciesPulseStrip all route-gated tiles and counters', () => {
       openBinder: vi.fn(),
     });
 
-    expect(screen.getByText('2 active lots')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Hide strip' })).toBeNull();
+    expect(screen.getByText('2 active lots · 1 flagged')).toBeTruthy();
     expect(screen.getByText('0 waitlist · 1 holds · 1 due')).toBeTruthy();
     expect(screen.getByText('1 entry')).toBeTruthy();
-    expect(screen.getByText('1 show')).toBeTruthy();
+    expect(screen.getByText('1 show · 0 clubs')).toBeTruthy();
   });
 
   it('lets the summary tiles share the row without clipping the count at desktop width', () => {
@@ -464,17 +462,14 @@ describe('SpeciesPulseStrip all route-gated tiles and counters', () => {
   });
 
   it('hides the health tile when its route is off or its callback is absent', () => {
-    for (const showSummaryGrid of [true, false]) {
-      enableAllRoutes();
-      ENABLED_ROUTES.delete('healthReference');
-      renderStrip(vi.fn(), { showSummaryGrid, onOpenHealthReference: vi.fn() });
-      expect(screen.queryByRole('button', { name: /Health Wikis & Vet PDFs/ })).toBeNull();
-      cleanup();
+    enableAllRoutes();
+    ENABLED_ROUTES.delete('healthReference');
+    renderStrip(vi.fn(), { onOpenHealthReference: vi.fn() });
+    expect(screen.queryByRole('button', { name: /Health Wikis & Vet PDFs/ })).toBeNull();
+    cleanup();
 
-      enableAllRoutes();
-      renderStrip(vi.fn(), { showSummaryGrid });
-      expect(screen.queryByRole('button', { name: /Health Wikis & Vet PDFs/ })).toBeNull();
-      cleanup();
-    }
+    enableAllRoutes();
+    renderStrip(vi.fn());
+    expect(screen.queryByRole('button', { name: /Health Wikis & Vet PDFs/ })).toBeNull();
   });
 });

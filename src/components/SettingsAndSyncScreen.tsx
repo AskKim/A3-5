@@ -94,8 +94,6 @@ export function SettingsAndSyncScreen(props: SettingsAndSyncScreenProps) {
     setDefaultGenerations,
     imageOptimizationPreset,
     setImageOptimizationPreset,
-    showHomeSummaryGrid,
-    setShowHomeSummaryGrid,
     includePhotoOnPedigree,
     setIncludePhotoOnPedigree,
     breederLogoDataUrl,

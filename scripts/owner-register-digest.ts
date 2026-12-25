@@ -45,7 +45,7 @@ export interface RegisterCheckSpec {
   args: string[];
 }
 
-export const REGISTER_CHECKS: readonly RegisterCheckSpec[] = [
+const REGISTER_CHECKS: readonly RegisterCheckSpec[] = [
   {
     id: 'verify:human-register',
     command: 'npm run verify:human-register',
@@ -59,8 +59,8 @@ export const REGISTER_CHECKS: readonly RegisterCheckSpec[] = [
 ];
 
 export const ISSUE_MARKER = '<!-- owner-register-digest -->';
-export const ISSUE_LABEL = 'owner-register-digest';
-export const ISSUE_TITLE = 'Owner register liveness digest';
+const ISSUE_LABEL = 'owner-register-digest';
+const ISSUE_TITLE = 'Owner register liveness digest';
 
 /** Longest one-line ask kept in the issue before it is cut with an ellipsis. */
 const MAX_ASK_LENGTH = 180;
@@ -182,7 +182,7 @@ export function classifyRegisterProblem(message: string): RegisterProblemKind {
 }
 
 /** Read the `  - …` problem lines printed by `verify:human-register`. */
-export function parseRegisterProblems(out: string): RegisterProblem[] {
+function parseRegisterProblems(out: string): RegisterProblem[] {
   const problems: RegisterProblem[] = [];
   for (const raw of out.split('\n')) {
     const line = raw.trim();

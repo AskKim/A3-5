@@ -37,11 +37,11 @@ import { isCentralClock, PERSON_AUTHORS } from './teamWire';
 /** The card home, repo-relative and posix. */
 export const WAKE_DIR = 'docs/agent/team/wake';
 /** The card home's own docs page; the one file in the folder that is not machine-shaped. */
-export const WAKE_README = 'README.md';
+const WAKE_README = 'README.md';
 /** The card template; same three fields with placeholder values. */
-export const WAKE_TEMPLATE = 'TEMPLATE.md';
+const WAKE_TEMPLATE = 'TEMPLATE.md';
 /** The three fields a card may carry, in the one order the shape reads. */
-export const CARD_FIELDS = ['Wire mark', 'Next step', 'Proof line'] as const;
+const CARD_FIELDS = ['Wire mark', 'Next step', 'Proof line'] as const;
 type CardField = (typeof CARD_FIELDS)[number];
 
 export interface WakeCard {
@@ -73,7 +73,7 @@ interface ParsedCard {
 }
 
 /** Check one card's text; `isTemplate` relaxes the label match and the real-tip rule only. */
-export function cardProblems(file: string, text: string, isTemplate: boolean): ParsedCard {
+function cardProblems(file: string, text: string, isTemplate: boolean): ParsedCard {
   const problems: string[] = [];
   const lines = text.replace(/\r\n/g, '\n').split('\n');
   const nonEmpty = lines

@@ -35,7 +35,7 @@
  * a "show everything" control; nothing here decides what is created.
  */
 import type { Animal, BreedingStatus, SpeciesProfile } from './models';
-import { parseIsoDateParts, shiftIsoDateByMonths } from './models';
+import { calendarDateWindowPreset, parseIsoDateParts } from './models';
 import { todayDateIso } from './models';
 import { SLUG_NON_ALNUM_PATTERN } from './inputSanitization';
 import {
@@ -147,11 +147,7 @@ export function calendarImportDateWindowPreset(
   preset: CalendarImportDateWindowPreset,
   referenceIso: string = todayDateIso()
 ): CalendarImportDateWindow {
-  const monthsBack = preset === 'wider' ? 12 : 4;
-  return {
-    fromIso: shiftIsoDateByMonths(referenceIso, -monthsBack),
-    toIso: shiftIsoDateByMonths(referenceIso, 3),
-  };
+  return calendarDateWindowPreset(preset, referenceIso);
 }
 
 /** Counts entries that carry a non-empty date that is not a real calendar day. */

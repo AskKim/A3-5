@@ -825,7 +825,7 @@ describe('syncAndExports — backlog coverage arms', () => {
     expect(foundClosingBoundary).toBe(true);
   });
 
-  it('strips sample-managed rows from every collection and keeps edited sample animals with cleared parents', () => {
+  it('strips sample-managed rows from every collection, edited sample animals included', () => {
     const snapshot = makeEmptySnapshot({
       animals: [
         makeAnimal('seed-rabbit-sire', { createdAt: TS, updatedAt: TS }),
@@ -907,16 +907,10 @@ describe('syncAndExports — backlog coverage arms', () => {
     const result = stripSampleDataFromSnapshot(snapshot);
     const byId = new Map(result.animals.map((animal) => [animal.id, animal]));
 
-    expect(result.animals.map((animal) => animal.id)).toEqual([
-      'real-a',
-      'seed-edited-sire',
-      'seed-edited-dam',
-    ]);
-    expect(byId.get('seed-edited-sire')?.sireId).toBe('');
-    expect(byId.get('seed-edited-sire')?.damId).toBe('');
-    expect(byId.get('seed-edited-dam')?.sireId).toBe('');
-    expect(byId.get('seed-edited-dam')?.damId).toBe('');
-    expect(byId.get('seed-edited-sire')?.updatedAt).not.toBe('2026-02-01T00:00:00.000Z');
+    // Sample animals are always sample animals: edited seed rows are stripped too.
+    expect(result.animals.map((animal) => animal.id)).toEqual(['real-a']);
+    expect(byId.get('seed-edited-sire')).toBeUndefined();
+    expect(byId.get('seed-edited-dam')).toBeUndefined();
 
     expect(result.animalPhotos.map((row) => row.id)).toEqual(['photo-real']);
     expect(result.cages.map((row) => row.id)).toEqual(['cage-real']);

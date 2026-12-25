@@ -26,10 +26,12 @@ runtime break. `src/hooks/__tests__/storeContract.test.ts` freezes the key set;
 
 ## Current
 
-- Keys: 211
-- SHA-256: cf0a9f1ff5f18d78a1cf34184df803965608e9ed2480971f3f5faa3150209d18
+- Keys: 212
+- SHA-256: 7b6b3d91f9db365f49cba42f4ef9b9675b7a66075c10ae476e214d0cae7dc7b9
 
 ## Changelog
+
+- 2026-12-24 · 212 keys · `setPendingCalendarSync` joins the surface so the Home Week Ahead Google Calendar button opens the existing CalendarSyncConfirmModal (task list, sign-in area, offline .ICS fallback and per-task Google Calendar Web links) through the same store path as every other caller. Nothing removed. · sha256:7b6b3d91f9db
 
 - 2026-12-21 · 211 keys · `deleteTasks` joins the surface with the bulk task deletion work (ICS-IMPORT-FIXES-1 RT-10): one store key that clears overdue and outdated tasks in a single bulk write instead of a per-task loop, passed as onDeleteTasks to TasksScreen and CalendarImportModal. Nothing removed. · sha256:cf0a9f1ff5f1
 

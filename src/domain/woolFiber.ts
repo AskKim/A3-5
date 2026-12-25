@@ -102,7 +102,7 @@ function clampPoints(raw: unknown, max: number): number {
   return Math.round(clamped * 10) / 10;
 }
 
-function finiteNonNeg(raw: unknown, max = 100_000): number {
+function woolFiniteNonNeg(raw: unknown, max = 100_000): number {
   const num = Number(raw);
   if (!Number.isFinite(num) || num <= 0) return 0;
   return Math.min(max, Math.round(num * 10) / 10);
@@ -268,8 +268,8 @@ export function normalizeWoolHarvest(raw: unknown, fallbackSpecies = 'Rabbit'): 
       : fallbackSpecies;
   const rawDate = typeof obj.harvestDateIso === 'string' ? obj.harvestDateIso.trim() : '';
   const harvestDateIso = YMD_DATE.test(rawDate) ? rawDate : todayDateIso();
-  const intervalRaw = Math.round(finiteNonNeg(obj.shearingIntervalDays, 1000));
-  const stapleRaw = finiteNonNeg(obj.stapleLengthMm, 500);
+  const intervalRaw = Math.round(woolFiniteNonNeg(obj.shearingIntervalDays, 1000));
+  const stapleRaw = woolFiniteNonNeg(obj.stapleLengthMm, 500);
   const iagarbScore = normalizeIagarbScorecard(obj.iagarbScore);
   const now = nowIsoUtc();
 
@@ -279,8 +279,8 @@ export function normalizeWoolHarvest(raw: unknown, fallbackSpecies = 'Rabbit'): 
     animalId,
     harvestDateIso,
     ...(intervalRaw > 0 ? { shearingIntervalDays: intervalRaw } : {}),
-    primeWeightGrams: finiteNonNeg(obj.primeWeightGrams, 100_000),
-    gradeWeightGrams: finiteNonNeg(obj.gradeWeightGrams, 100_000),
+    primeWeightGrams: woolFiniteNonNeg(obj.primeWeightGrams, 100_000),
+    gradeWeightGrams: woolFiniteNonNeg(obj.gradeWeightGrams, 100_000),
     harvestMethod: normalizeWoolHarvestMethod(obj.harvestMethod, 'Shear'),
     ...(stapleRaw > 0 ? { stapleLengthMm: stapleRaw } : {}),
     ...(iagarbScore ? { iagarbScore } : {}),

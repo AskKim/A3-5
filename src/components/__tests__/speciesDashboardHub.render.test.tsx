@@ -453,7 +453,7 @@ describe('SpeciesDashboardScreen chore list', () => {
     const actions = within(row).getByRole('button', { name: /^Copy app link for / }).parentElement;
     expect(actions?.className).toContain('hub-task-actions');
     const css = fs.readFileSync('src/index.css', 'utf8');
-    expect(css).toMatch(/\.hub-task-row,[^{]*\.hub-task-actions\s*\{[^}]*flex-wrap:\s*wrap/);
+    expect(css).toMatch(/\.hub-task-row,[^{]*\.hub-task-actions[^{]*\{[^}]*flex-wrap:\s*wrap/);
     expect(css).toMatch(/\.hub-task-actions button\s*\{[^}]*min-width:\s*44px/);
   });
 

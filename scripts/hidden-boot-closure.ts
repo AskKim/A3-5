@@ -85,7 +85,7 @@ const STATIC_IMPORT_RE = /\bimport\s*(?:[\w*{}$\s,]+?\s*from\s*)?["'](\.\/[^"']+
 const HASH_SUFFIX_RE = /-[A-Za-z0-9_-]{8}\.js$/;
 
 /** A short sentence, not a label, is the bar for an exemption's reason. */
-export const MIN_EXEMPTION_REASON = 40;
+const MIN_EXEMPTION_REASON = 40;
 
 /** The chunk name without its hash: `index-abc12345.js` reads `index`. */
 export function baseChunkName(file: string): string {
@@ -103,7 +103,7 @@ export function toKiB(bytes: number): number {
  * The `./` of the specifier is dropped, because a chunk is looked up by the file name the build
  * wrote beside it (`JudgeNotebookScreen-bbbb2222.js`), never by the path it was imported through.
  */
-export function staticImportNames(source: string): string[] {
+function staticImportNames(source: string): string[] {
   return [...source.matchAll(STATIC_IMPORT_RE)].map((match) => match[1].replace(/^\.\//, ''));
 }
 
@@ -168,7 +168,7 @@ function normalise(value: string): string {
  * @param id The module id being asked about
  * @param ownedFiles Declared files per id, without their `.ts` / `.tsx` extension
  */
-export function belongsToModule(
+function belongsToModule(
   modulePath: string,
   id: string,
   ownedFiles: ReadonlyMap<string, readonly string[]>

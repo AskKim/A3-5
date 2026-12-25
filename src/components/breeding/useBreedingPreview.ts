@@ -72,15 +72,10 @@ export function useBreedingPreview({
     return simulatePairingGenetics(selectedSire, selectedDam, speciesProfile.name);
   }, [selectedSire, selectedDam, speciesProfile.name]);
 
-  const sireProvenance = useMemo(() => {
-    if (!selectedSire) return null;
-    return analyzeAlleleProvenance(selectedSire, herdById, animals, speciesProfile.name);
-  }, [selectedSire, herdById, animals, speciesProfile.name]);
-
-  const damProvenance = useMemo(() => {
-    if (!selectedDam) return null;
-    return analyzeAlleleProvenance(selectedDam, herdById, animals, speciesProfile.name);
-  }, [selectedDam, herdById, animals, speciesProfile.name]);
+  const provenanceFor = (animal: Animal | undefined) =>
+    animal ? analyzeAlleleProvenance(animal, herdById, animals, speciesProfile.name) : null;
+  const sireProvenance = useMemo(() => provenanceFor(selectedSire), [selectedSire, herdById, animals, speciesProfile.name]);
+  const damProvenance = useMemo(() => provenanceFor(selectedDam), [selectedDam, herdById, animals, speciesProfile.name]);
 
   const pairingCarrierRisks = useMemo(() => {
     if (!selectedSire || !selectedDam) return [];

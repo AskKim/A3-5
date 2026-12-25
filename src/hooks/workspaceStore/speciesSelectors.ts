@@ -213,19 +213,29 @@ export function selectSpeciesFeedBatches(
   );
 }
 
+function selectSpeciesNewestByDate<T extends RevRow & { species?: string; createdAt: string }>(
+  kind: string,
+  rows: readonly T[] | undefined,
+  speciesName: string,
+  dateOf: (row: T) => string | undefined
+): T[] {
+  return memoizeByCollectionRev(kind, speciesName, rows, (list) =>
+    list
+      .filter((row) => isSameSpecies(row.species, speciesName))
+      .sort(
+        (a, b) =>
+          (dateOf(b) || '').localeCompare(dateOf(a) || '') ||
+          b.createdAt.localeCompare(a.createdAt)
+      )
+  );
+}
+
 /** Active-species feed allocations, newest date first. */
 export function selectSpeciesFeedAllocations(
   rows: readonly FeedAllocation[] | undefined,
   speciesName: string
 ): FeedAllocation[] {
-  return memoizeByCollectionRev('feedAllocations', speciesName, rows, (list) =>
-    list
-      .filter((al) => isSameSpecies(al.species, speciesName))
-      .sort(
-        (a, b) =>
-          (b.dateIso || '').localeCompare(a.dateIso || '') || b.createdAt.localeCompare(a.createdAt)
-      )
-  );
+  return selectSpeciesNewestByDate('feedAllocations', rows, speciesName, (al) => al.dateIso);
 }
 
 /** Active-species ledger entries, newest date first. */
@@ -233,14 +243,7 @@ export function selectSpeciesLedgerEntries(
   rows: readonly LedgerEntry[] | undefined,
   speciesName: string
 ): LedgerEntry[] {
-  return memoizeByCollectionRev('ledgerEntries', speciesName, rows, (list) =>
-    list
-      .filter((le) => isSameSpecies(le.species, speciesName))
-      .sort(
-        (a, b) =>
-          (b.dateIso || '').localeCompare(a.dateIso || '') || b.createdAt.localeCompare(a.createdAt)
-      )
-  );
+  return selectSpeciesNewestByDate('ledgerEntries', rows, speciesName, (le) => le.dateIso);
 }
 
 /** Active-species processing logs, newest harvest or scheduled date first. */
@@ -338,14 +341,7 @@ export function selectSpeciesMileageLogs(
   rows: readonly MileageLog[] | undefined,
   speciesName: string
 ): MileageLog[] {
-  return memoizeByCollectionRev('mileageLogs', speciesName, rows, (list) =>
-    list
-      .filter((m) => isSameSpecies(m.species, speciesName))
-      .sort(
-        (a, b) =>
-          (b.dateIso || '').localeCompare(a.dateIso || '') || b.createdAt.localeCompare(a.createdAt)
-      )
-  );
+  return selectSpeciesNewestByDate('mileageLogs', rows, speciesName, (m) => m.dateIso);
 }
 
 /** Active-species journal entries, newest date first with pinned entries above unpinned. */
@@ -398,14 +394,7 @@ export function selectSpeciesJudgeExpenses(
   rows: readonly JudgeExpense[] | undefined,
   speciesName: string
 ): JudgeExpense[] {
-  return memoizeByCollectionRev('judgeExpenses', speciesName, rows, (list) =>
-    list
-      .filter((e) => isSameSpecies(e.species, speciesName))
-      .sort(
-        (a, b) =>
-          (b.dateIso || '').localeCompare(a.dateIso || '') || b.createdAt.localeCompare(a.createdAt)
-      )
-  );
+  return selectSpeciesNewestByDate('judgeExpenses', rows, speciesName, (e) => e.dateIso);
 }
 
 /** Pre-grouped photo views so galleries and pedigree prints do not re-scan every photo. */

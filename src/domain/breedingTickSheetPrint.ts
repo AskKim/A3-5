@@ -20,7 +20,7 @@
  * cramped either: the clamp stops the share at the minimum.
  */
 
-import { escapeSafeHtml, slugifySegment } from '@engine/primitives';
+import { escapeSafeHtml, slugifySegment } from '@engine/primitives/index';
 import { defaultHtmlMetaTags, renderHtmlDocument } from '@engine/render/htmlDocument';
 import {
   addDaysIso,

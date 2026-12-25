@@ -27,6 +27,12 @@ describe('describeKindlingImport', () => {
     );
   });
 
+  it('warns when imported litters have a sample parent', () => {
+    expect(
+      describeKindlingImport({ imported: 2, existing: 0, skipped: none, sampleParentRecords: 1 })
+    ).toMatch(/sample parent.*offspring will be sample data too/i);
+  });
+
   it('never returns an empty sentence, even when a file only had refused rows', () => {
     expect(
       describeKindlingImport({ imported: 0, existing: 0, skipped: [{ line: 2, reason: 'x' }] })

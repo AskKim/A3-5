@@ -41,7 +41,7 @@ import {
 import { isAppRouteEnabled } from "@app/ModuleHider";
 import { getDefaultPedigreeBridge } from "@app/pedigreeAppWiring";
 import { PlatformBridgeProvider } from "@app/PlatformBridgeContext";
-import type { IPlatformBridge } from "@engine/bridge";
+import type { IPlatformBridge } from "@engine/bridge/index";
 import { AsyncErrorToastHost } from "./components/AsyncErrorToastHost";
 import { AdminHeaderButton } from "./components/AdminHeaderButton";
 import { DevBuildBanner } from "./components/DevBuildBanner";

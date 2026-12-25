@@ -552,9 +552,7 @@ export function HealthReferencePanel({
     }
   };
 
-  const handleMarkBackedUpToday = () => {
-    setPanelError(null);
-    const updated = markVetDocsBackedUpNow();
+  const applyReminderMeta = (updated: ReturnType<typeof markVetDocsBackedUpNow>) => {
     setStatus((prev) =>
       prev
         ? {
@@ -564,35 +562,22 @@ export function HealthReferencePanel({
           }
         : prev
     );
+  };
+
+  const handleMarkBackedUpToday = () => {
+    setPanelError(null);
+    applyReminderMeta(markVetDocsBackedUpNow());
     onStatusNotice?.('Recorded external veterinary PDF folder backup date.');
   };
 
   const handleSnooze7Days = () => {
     setPanelError(null);
-    const updated = snoozeVetDocsBackupReminder(7);
-    setStatus((prev) =>
-      prev
-        ? {
-            ...prev,
-            meta: updated,
-            reminder: evaluateVetDocsBackupReminder(updated, Date.now(), prev.hasDirectoryHandle),
-          }
-        : prev
-    );
+    applyReminderMeta(snoozeVetDocsBackupReminder(7));
   };
 
   const handleIntervalChange = (days: VetDocsReminderIntervalDays) => {
     setPanelError(null);
-    const updated = setVetDocsReminderIntervalDays(days);
-    setStatus((prev) =>
-      prev
-        ? {
-            ...prev,
-            meta: updated,
-            reminder: evaluateVetDocsBackupReminder(updated, Date.now(), prev.hasDirectoryHandle),
-          }
-        : prev
-    );
+    applyReminderMeta(setVetDocsReminderIntervalDays(days));
   };
 
   const totalWikiCount =

@@ -43,7 +43,7 @@ export function ConfirmDeletePrompt({
     keepButtonRef.current?.focus({ preventScroll: true });
   }, []);
 
-  const handleKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+  const handleDeletePromptKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     if (event.key !== 'Escape') return;
     event.preventDefault();
     event.stopPropagation();
@@ -52,7 +52,7 @@ export function ConfirmDeletePrompt({
 
   return (
     <div
-      onKeyDown={handleKeyDown}
+      onKeyDown={handleDeletePromptKeyDown}
       className="basis-full flex flex-wrap items-center gap-2 rounded-lg border border-[var(--workspace-danger)]/60 bg-[var(--workspace-terracotta-tint)]/40 p-2"
     >
       <span

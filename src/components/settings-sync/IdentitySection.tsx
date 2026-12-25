@@ -55,6 +55,11 @@ export type IdentitySectionProps = Pick<
   | 'workspaceName'
 > & { logoClearing?: boolean };
 
+const IDENTITY_INPUT_CLASS =
+  'w-full min-h-[44px] px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs';
+const IDENTITY_LABEL_CLASS =
+  'block text-[11px] font-medium text-[var(--workspace-muted)] mb-1';
+
 export function IdentitySection(props: IdentitySectionProps) {
   const { baseId, breederAddress, breederCountry, breederEmail, breederLocation, breederLogoDataUrl, breederName, breederPhone, breederWebsite, breederZip, handleClearBreederLogo, handleUploadBreederLogo, logoClearing = false, logoError, logoInputRef, logoUploading, safeBreederLogoDataUrl, saveIdentityPreferences, setBreederAddress, setBreederCountry, setBreederEmail, setBreederLocation, setBreederName, setBreederPhone, setBreederWebsite, setBreederZip, setShowcaseTagline, setWorkspaceName, showcaseTagline, subunitOpen, toggleSubunit, workspaceName } = props;
 
@@ -238,7 +243,7 @@ export function IdentitySection(props: IdentitySectionProps) {
                       <div className="md:col-span-2">
                         <label
                           htmlFor={`${baseId}-breederAddress`}
-                          className="block text-[11px] font-medium text-[var(--workspace-muted)] mb-1"
+                          className={IDENTITY_LABEL_CLASS}
                         >
                           Street Address
                         </label>
@@ -249,14 +254,14 @@ export function IdentitySection(props: IdentitySectionProps) {
                           value={breederAddress}
                           onChange={(e) => setBreederAddress(e.target.value)}
                           onBlur={saveIdentityPreferences}
-                          className="w-full min-h-[44px] px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
+                          className={IDENTITY_INPUT_CLASS}
                         />
                       </div>
 
                       <div>
                         <label
                           htmlFor={`${baseId}-breederLocation`}
-                          className="block text-[11px] font-medium text-[var(--workspace-muted)] mb-1"
+                          className={IDENTITY_LABEL_CLASS}
                         >
                           City / State / Region
                         </label>
@@ -267,7 +272,7 @@ export function IdentitySection(props: IdentitySectionProps) {
                           value={breederLocation}
                           onChange={(e) => setBreederLocation(e.target.value)}
                           onBlur={saveIdentityPreferences}
-                          className="w-full min-h-[44px] px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
+                          className={IDENTITY_INPUT_CLASS}
                         />
                       </div>
 
@@ -275,7 +280,7 @@ export function IdentitySection(props: IdentitySectionProps) {
                         <div>
                           <label
                             htmlFor={`${baseId}-breederZip`}
-                            className="block text-[11px] font-medium text-[var(--workspace-muted)] mb-1"
+                            className={IDENTITY_LABEL_CLASS}
                           >
                             ZIP / Postal Code
                           </label>
@@ -286,13 +291,13 @@ export function IdentitySection(props: IdentitySectionProps) {
                             value={breederZip}
                             onChange={(e) => setBreederZip(e.target.value)}
                           onBlur={saveIdentityPreferences}
-                            className="w-full min-h-[44px] px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
+                            className={IDENTITY_INPUT_CLASS}
                           />
                         </div>
                         <div>
                           <label
                             htmlFor={`${baseId}-breederCountry`}
-                            className="block text-[11px] font-medium text-[var(--workspace-muted)] mb-1"
+                            className={IDENTITY_LABEL_CLASS}
                           >
                             Country
                           </label>
@@ -303,7 +308,7 @@ export function IdentitySection(props: IdentitySectionProps) {
                             value={breederCountry}
                             onChange={(e) => setBreederCountry(e.target.value)}
                           onBlur={saveIdentityPreferences}
-                            className="w-full min-h-[44px] px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
+                            className={IDENTITY_INPUT_CLASS}
                           />
                         </div>
                       </div>
@@ -311,7 +316,7 @@ export function IdentitySection(props: IdentitySectionProps) {
                       <div>
                         <label
                           htmlFor={`${baseId}-breederPhone`}
-                          className="block text-[11px] font-medium text-[var(--workspace-muted)] mb-1"
+                          className={IDENTITY_LABEL_CLASS}
                         >
                           Phone Number
                         </label>
@@ -322,14 +327,14 @@ export function IdentitySection(props: IdentitySectionProps) {
                           value={breederPhone}
                           onChange={(e) => setBreederPhone(e.target.value)}
                           onBlur={saveIdentityPreferences}
-                          className="w-full min-h-[44px] px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
+                          className={IDENTITY_INPUT_CLASS}
                         />
                       </div>
 
                       <div>
                         <label
                           htmlFor={`${baseId}-breederEmail`}
-                          className="block text-[11px] font-medium text-[var(--workspace-muted)] mb-1"
+                          className={IDENTITY_LABEL_CLASS}
                         >
                           Inquiry Email
                         </label>
@@ -340,14 +345,14 @@ export function IdentitySection(props: IdentitySectionProps) {
                           value={breederEmail}
                           onChange={(e) => setBreederEmail(e.target.value)}
                           onBlur={saveIdentityPreferences}
-                          className="w-full min-h-[44px] px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
+                          className={IDENTITY_INPUT_CLASS}
                         />
                       </div>
 
                       <div className="md:col-span-2">
                         <label
                           htmlFor={`${baseId}-breederWebsite`}
-                          className="block text-[11px] font-medium text-[var(--workspace-muted)] mb-1"
+                          className={IDENTITY_LABEL_CLASS}
                         >
                           Website / Public Link
                         </label>
@@ -358,7 +363,7 @@ export function IdentitySection(props: IdentitySectionProps) {
                           value={breederWebsite}
                           onChange={(e) => setBreederWebsite(e.target.value)}
                           onBlur={saveIdentityPreferences}
-                          className="w-full min-h-[44px] px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
+                          className={IDENTITY_INPUT_CLASS}
                         />
                       </div>
 
@@ -366,7 +371,7 @@ export function IdentitySection(props: IdentitySectionProps) {
                       <div className="md:col-span-2">
                         <label
                           htmlFor={`${baseId}-showcaseTagline`}
-                          className="block text-[11px] font-medium text-[var(--workspace-muted)] mb-1"
+                          className={IDENTITY_LABEL_CLASS}
                         >
                           Showcase Tagline / Pickup Terms
                         </label>
@@ -377,7 +382,7 @@ export function IdentitySection(props: IdentitySectionProps) {
                           value={showcaseTagline}
                           onChange={(e) => setShowcaseTagline(e.target.value)}
                           onBlur={saveIdentityPreferences}
-                          className="w-full min-h-[44px] px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
+                          className={IDENTITY_INPUT_CLASS}
                         />
                       </div>
                       )}

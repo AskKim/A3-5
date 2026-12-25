@@ -34,6 +34,7 @@
  * The index is rebuilt through `writeIndex`, so a hand-edited `INDEX.md` is fixed by the same command.
  */
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { appendWireEntry, WIRE_AUTHORS, WireRefusal } from './lib/teamWire';
 
 const USAGE = `[wire:append] usage: npm run wire:append -- --author <${WIRE_AUTHORS.join('|')}> [--chat "<label>"] "what I did" "what I claim" "what waits on whom"`;
@@ -46,7 +47,7 @@ interface Request {
 }
 
 /** `--author`, `--file` and `--chat` are flags; everything else is one of the three parts. */
-export function parseArgs(argv: string[]): Request {
+function parseArgs(argv: string[]): Request {
   const request: Request = { author: '', parts: [] };
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
@@ -100,6 +101,6 @@ function main(): void {
   }
 }
 
-if (process.argv[1] !== undefined && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname)) {
+if (process.argv[1] !== undefined && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url))) {
   main();
 }

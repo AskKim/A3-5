@@ -46,8 +46,7 @@ export function useBreedingPairingEdit({
     setServiceFeeInput,
     setNotes,
     setAutoCascade,
-    males,
-    females,
+    clearParentSelection,
     editingPairingId,
   } = bindings;
 
@@ -73,19 +72,14 @@ export function useBreedingPairingEdit({
 
   const cancelEditPairing = useCallback(() => {
     setEditingPairingId(null);
-    setSireId('');
-    setDamId('');
-    setQuickAddSire(males.length === 0);
-    setQuickSireName('');
-    setQuickAddDam(females.length === 0);
-    setQuickDamName('');
+    clearParentSelection(true, true);
     setBredDateIso(todayDateIso());
     setStatus('Bred');
     setServiceFeeDirection('none');
     setServiceFeeInput('');
     setNotes('');
     setAutoCascade(true);
-  }, [males.length, females.length]);
+  }, [clearParentSelection]);
 
   const consumedPreselectedBreedingRef = useRef(false);
   useEffect(() => {

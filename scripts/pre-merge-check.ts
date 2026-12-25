@@ -289,6 +289,14 @@ function rebuildRenders(cwd: string, env: NodeJS.ProcessEnv): void {
 /** Rendered files the merge pass had to change: the tree a commit would carry does not hold them. */
 function staleRenders(cwd: string): string[] {
   const status = spawnSync('git', ['status', '--porcelain'], { cwd, encoding: 'utf8' });
+  if (status.error || status.status !== 0) {
+    fail(
+      2,
+      `could not read git status in ${cwd}; refusing to treat an unreadable tree as free of stale renders: ${
+        status.error?.message ?? status.stderr?.trim() ?? 'git status failed'
+      }`
+    );
+  }
   return (status.stdout ?? '')
     .split('\n')
     .map((line) => (line.length > 3 ? line.slice(3).trim() : ''))

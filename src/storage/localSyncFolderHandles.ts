@@ -69,7 +69,7 @@ export const SYNC_OUTBOX_LOCK_NAME = scopeStorageKey('pedigree_sync_outbox_v1');
 export function withCrossTabLock<T>(
   lockName: string,
   task: () => Promise<T>,
-  options?: { timeoutMs?: number }
+  options?: { timeoutMs?: number; allowUnlockedFallback?: boolean }
 ): Promise<T> {
   return withCrossTabLockCore(lockName, task, options);
 }
@@ -182,7 +182,7 @@ async function openSyncIdb(): Promise<IDBDatabase> {
       reject(new Error('Sync IndexedDB open timeout'));
     }, SYNC_IDB_TIMEOUT_MS);
 
-    const finishReject = (err: unknown) => {
+    const rejectSyncFolderDb = (err: unknown) => {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
@@ -212,7 +212,7 @@ async function openSyncIdb(): Promise<IDBDatabase> {
             dbName,
             'Sync outbox IndexedDB schema upgrade failed'
           );
-          finishReject(upgradeErr);
+          rejectSyncFolderDb(upgradeErr);
         }
       };
       req.onblocked = () => {
@@ -240,11 +240,11 @@ async function openSyncIdb(): Promise<IDBDatabase> {
         if (err && (err.name === 'VersionError' || /version/i.test(String(err.message || '')))) {
           triggerIndexedDbOpfsDump(dbName, 'Sync outbox IndexedDB VersionError');
         }
-        finishReject(err);
+        rejectSyncFolderDb(err);
       };
     } catch (err) {
       // Propagates IDB open failure via finishReject.
-      finishReject(err);
+      rejectSyncFolderDb(err);
     }
   });
 }
@@ -726,13 +726,14 @@ async function loadBackupSyncHandleRecord(): Promise<StoredHandleRecord | null> 
   }
 }
 
-async function queryHandleReadWritePermission(
-  handle: SyncDirectoryHandleLike | null | undefined
+async function queryHandlePermission(
+  handle: SyncDirectoryHandleLike | null | undefined,
+  mode: 'read' | 'readwrite'
 ): Promise<'granted' | 'prompt' | 'denied'> {
   if (!handle) return 'denied';
   if (typeof handle.queryPermission === 'function') {
     try {
-      const res = await handle.queryPermission({ mode: 'readwrite' });
+      const res = await handle.queryPermission({ mode });
       if (res === 'granted' || res === 'prompt' || res === 'denied') return res;
     } catch {
       // Capability probe: queryPermission failure defaults to 'prompt'.
@@ -742,20 +743,16 @@ async function queryHandleReadWritePermission(
   return 'granted';
 }
 
+async function queryHandleReadWritePermission(
+  handle: SyncDirectoryHandleLike | null | undefined
+): Promise<'granted' | 'prompt' | 'denied'> {
+  return queryHandlePermission(handle, 'readwrite');
+}
+
 export async function queryDirectoryHandleReadPermission(
   handle: SyncDirectoryHandleLike | null | undefined
 ): Promise<'granted' | 'prompt' | 'denied'> {
-  if (!handle) return 'denied';
-  if (typeof handle.queryPermission === 'function') {
-    try {
-      const res = await handle.queryPermission({ mode: 'read' });
-      if (res === 'granted' || res === 'prompt' || res === 'denied') return res;
-    } catch {
-      // Capability probe: queryPermission failure defaults to 'prompt'.
-      return 'prompt';
-    }
-  }
-  return 'granted';
+  return queryHandlePermission(handle, 'read');
 }
 
 export async function saveNamedDirectoryHandleToIdb(

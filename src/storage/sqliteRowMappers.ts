@@ -212,7 +212,6 @@ export function mapSettingsRow(
       defaultGenerations: 5,
       themeMode: 'dark',
       imageOptimizationPreset: 'balanced',
-      showHomeSummaryGrid: true,
       workspaceNameOnboarded: false,
       ignoredTaskIds: [],
       dismissedTaskGroupKeys: {},
@@ -273,10 +272,6 @@ export function mapSettingsRow(
       sRow.image_optimization_preset === 'high_detail'
         ? sRow.image_optimization_preset
         : 'balanced',
-    showHomeSummaryGrid:
-      typeof extraSettings.showHomeSummaryGrid === 'boolean'
-        ? extraSettings.showHomeSummaryGrid
-        : true,
     workspaceNameOnboarded:
       typeof extraSettings.workspaceNameOnboarded === 'boolean'
         ? extraSettings.workspaceNameOnboarded

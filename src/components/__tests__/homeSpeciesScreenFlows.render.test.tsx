@@ -170,7 +170,6 @@ function renderHome(overrides: Partial<HomeProps> = {}) {
     onMoveSpeciesCard: vi.fn(),
     onReorderSpeciesCards: vi.fn(),
     onSaveWorkspaceName: vi.fn(),
-    onHideSummaryGrid: vi.fn(),
     onIgnoreTaskAlerts: vi.fn(),
     onClearTaskAlertGroup: vi.fn(),
     onDismissMemoAlert: vi.fn(),
@@ -275,8 +274,8 @@ describe('HomeSpeciesScreen — first run and summary strip', () => {
     expect(handlers.onSaveWorkspaceName).toHaveBeenLastCalledWith('Maple Hill');
   });
 
-  it('shows the pinned landing species and hides the strip on request', () => {
-    const { handlers } = renderHome({
+  it('shows the pinned landing species and renders no Hide strip control', () => {
+    renderHome({
       snapshot: baseSnapshot({
         settings: makeSettings({
           workspaceNameOnboarded: true,
@@ -286,18 +285,17 @@ describe('HomeSpeciesScreen — first run and summary strip', () => {
     });
     const startup = screen.getByText('Startup').parentElement as HTMLElement;
     expect(within(startup).getByText('Rabbit')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Hide strip' }));
-    expect(handlers.onHideSummaryGrid).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('button', { name: 'Hide strip' })).toBeNull();
   });
 
-  it('drops the whole summary strip when the setting is off', () => {
+  it('keeps the summary strip and renders no Hide strip control', () => {
     renderHome({
       snapshot: baseSnapshot({
-        settings: makeSettings({ workspaceNameOnboarded: true, showHomeSummaryGrid: false }),
+        settings: makeSettings({ workspaceNameOnboarded: true }),
       }),
     });
-    expect(screen.queryByText('Hide strip')).toBeNull();
-    expect(screen.queryByText('Gestations')).toBeNull();
+    expect(screen.getByText('Gestations')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Hide strip' })).toBeNull();
   });
 
   it('drops the Gestations metric when breeding is hidden', () => {
@@ -309,6 +307,74 @@ describe('HomeSpeciesScreen — first run and summary strip', () => {
     });
     expect(screen.getByText('Species')).toBeTruthy();
     expect(screen.queryByText('Gestations')).toBeNull();
+  });
+
+  it('moves focus to the species section heading from the Species item', () => {
+    renderHome();
+    fireEvent.click(screen.getByRole('button', { name: 'Species: 3, open species list' }));
+    const heading = screen.getByRole('heading', { name: 'Species (3)' });
+    expect(document.activeElement).toBe(heading);
+  });
+
+  it('opens the species Breeding Record from Gestations when one species holds them', () => {
+    const { handlers } = renderHome();
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Gestations: 1, open Rabbit Breeding Record' })
+    );
+    expect(handlers.onOpenSpecies).toHaveBeenCalledWith('Rabbit', 'breeding');
+  });
+
+  it('offers a species choice for Open Tasks when several species hold open tasks', () => {
+    const { handlers } = renderHome();
+    const tasksItem = screen.getByRole('button', {
+      name: 'Open Tasks: 2, choose species to open Tasks',
+    });
+    fireEvent.click(tasksItem);
+    expect(tasksItem.getAttribute('aria-expanded')).toBe('true');
+    const group = screen.getByRole('group', { name: 'Open Tasks by species' });
+    fireEvent.click(within(group).getByRole('button', { name: 'Sheep (1)' }));
+    expect(handlers.onOpenSpecies).toHaveBeenCalledWith('Sheep', 'tasks');
+  });
+
+  it('opens the species Tasks screen directly when only one species holds open tasks', () => {
+    const { handlers } = renderHome({
+      snapshot: baseSnapshot({
+        settings: makeSettings({ workspaceNameOnboarded: true }),
+        tasks: [makeTask({ id: 't-rabbit', species: 'Rabbit', title: 'Feed the herd' })],
+      }),
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Open Tasks: 1, open Rabbit Tasks' }));
+    expect(handlers.onOpenSpecies).toHaveBeenCalledWith('Rabbit', 'tasks');
+  });
+
+  it('opens the startup setting in Settings from Startup', () => {
+    const onOpenSettings = vi.fn();
+    renderHome({
+      snapshot: baseSnapshot({
+        settings: makeSettings({ workspaceNameOnboarded: true, pinnedLandingSpecies: 'Rabbit' }),
+      }),
+      onOpenSettings,
+    });
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Startup: Rabbit, open startup setting in Settings' })
+    );
+    expect(onOpenSettings).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps zero counts linked to their screens', () => {
+    const { handlers } = renderHome({
+      snapshot: baseSnapshot({
+        settings: makeSettings({ workspaceNameOnboarded: true }),
+        breedings: [],
+        tasks: [],
+      }),
+    });
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Gestations: 0, open Rabbit Breeding Record' })
+    );
+    expect(handlers.onOpenSpecies).toHaveBeenCalledWith('Rabbit', 'breeding');
+    fireEvent.click(screen.getByRole('button', { name: 'Open Tasks: 0, open Rabbit Tasks' }));
+    expect(handlers.onOpenSpecies).toHaveBeenCalledWith('Rabbit', 'tasks');
   });
 });
 
@@ -387,11 +453,15 @@ describe('HomeSpeciesScreen — agenda', () => {
     renderHome();
     const toggle = screen.getByRole('button', { name: /Week Ahead/ });
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(toggle.querySelector('.font-mono')?.className).toContain('text-[var(--workspace-ink)]');
+    expect(screen.queryByRole('button', { name: 'Export calendar (.ICS)' })).toBeNull();
     fireEvent.click(toggle);
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    const ics = screen.getByRole('button', { name: 'Export calendar (.ICS)' });
+    expect(ics.textContent).toContain('Export .ICS (2)');
 
     fireEvent.click(screen.getByRole('button', { name: 'Next 14 Days' }));
-    expect(screen.getByText(/Week Ahead — Next 14 Days/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Week Ahead — Next 14 Days' })).toBeTruthy();
 
     fireEvent.change(screen.getByLabelText('Filter agenda by added species'), {
       target: { value: 'Sheep' },
@@ -464,6 +534,38 @@ describe('HomeSpeciesScreen — agenda', () => {
       )
     ).toBeTruthy();
     expect(screen.getByText('Clear')).toBeTruthy();
+  });
+});
+
+describe('HomeSpeciesScreen — Week Ahead calendar buttons', () => {
+  it('opens the existing Google Calendar sync dialog for the Week Ahead tasks', () => {
+    const setPendingCalendarSync = vi.fn();
+    renderHome({
+      store: { setPendingCalendarSync } as unknown as NonNullable<HomeProps['store']>,
+    });
+    expect(screen.queryByRole('button', { name: 'Google Calendar (2)' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Week Ahead/ }));
+    const google = screen.getByRole('button', { name: 'Google Calendar (2)' });
+    expect(google.parentElement?.textContent).toContain('Export .ICS (2)');
+    fireEvent.click(google);
+    expect(setPendingCalendarSync).toHaveBeenCalledWith({
+      tasks: expect.any(Array),
+      filenameHint: 'workspace-all-species-next-7d-agenda',
+    });
+    expect(setPendingCalendarSync.mock.calls[0][0].tasks).toHaveLength(2);
+  });
+
+  it('disables the Google Calendar button when there are no dated tasks to send', () => {
+    const setPendingCalendarSync = vi.fn();
+    renderHome({
+      snapshot: baseSnapshot({ tasks: [] }),
+      store: { setPendingCalendarSync } as unknown as NonNullable<HomeProps['store']>,
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Week Ahead/ }));
+    const google = screen.getByRole('button', { name: 'Google Calendar (0)' });
+    expect(google).toHaveProperty('disabled', true);
+    fireEvent.click(google);
+    expect(setPendingCalendarSync).not.toHaveBeenCalled();
   });
 });
 
@@ -639,7 +741,9 @@ describe('HomeSpeciesScreen — card alerts', () => {
     const agendaRow = screen
       .getByRole('button', { name: 'Complete task Clover health check' })
       .closest('li') as HTMLElement;
-    expect(within(agendaRow).getByText(/Sold/)).toBeTruthy();
+    const sold = within(agendaRow).getByText(/Sold/);
+    expect(sold).toBeTruthy();
+    expect(sold.className).toContain('text-[var(--workspace-ink)]');
   });
 
   it('says how many due chores the card alert leaves out', () => {
@@ -705,8 +809,9 @@ describe('HomeSpeciesScreen — card alerts', () => {
       screen.getByRole('button', { name: 'Open All Species Memo Pad' }).className
     ).toContain('hs-allmemo');
     const css = fs.readFileSync('src/index.css', 'utf8');
-    expect(css).toMatch(/@media \(max-width: 24rem\)\s*\{[\s\S]*?\.hs-allmemo,[\s\S]*?flex-wrap:\s*wrap/);
+    expect(css).toMatch(/@media \(max-width: 13rem\)\s*\{[\s\S]*?\.hs-allmemo,[\s\S]*?flex-wrap:\s*wrap/);
     expect(css).toMatch(/\.hs-actions button,[^{]*\.hs-memo-actions button,[^{]*\{[^}]*min-width:\s*44px/);
+    expect(css).toMatch(/\.hs-name\s*\{[^}]*font-size:\s*18px/);
   });
 
   it('reminds the owner of memo notes, with open and dismiss', () => {
@@ -830,10 +935,16 @@ describe('HomeSpeciesScreen — All Species header order (ALLSPECIES-HEADER-ORDE
       .closest('section') as HTMLElement;
 
     const children = Array.from(root.children);
-    expect(children.indexOf(titleSection)).toBeLessThan(children.indexOf(notices));
+    expect(children.indexOf(intro)).toBe(children.indexOf(titleSection) + 1);
+    expect(children.indexOf(titleSection)).toBeLessThan(children.indexOf(intro));
+    expect(children.indexOf(weekAhead)).toBe(children.indexOf(intro) + 1);
+    expect(children.indexOf(intro)).toBeLessThan(children.indexOf(weekAhead));
+    expect(children.indexOf(weekAhead)).toBeLessThan(children.indexOf(notices));
     expect(children.indexOf(notices)).toBeLessThan(children.indexOf(livestock));
-    expect(children.indexOf(livestock)).toBeLessThan(children.indexOf(weekAhead));
-    expect(children.indexOf(weekAhead)).toBeLessThan(children.indexOf(intro));
+    const startup = screen.getByText('Startup');
+    expect(
+      startup.compareDocumentPosition(weekAhead) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
     for (const child of children) {
       expect((child as HTMLElement).style.order).toBe('');
     }

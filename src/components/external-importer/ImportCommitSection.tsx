@@ -26,11 +26,11 @@ type ImportCommitSectionProps = Pick<
   | 'photoProgress'
   | 'preview'
   | 'handleCopyDiagnostic'
-  | 'handleCommit'
+  | 'commitImportPreview'
   | 'hasImportableRecords'
 >;
 export function ImportCommitSection(props: ImportCommitSectionProps) {
-  const { showDiagnostics, setShowDiagnostics, copiedReport, manualCopyDiagnostic, isImporting, importAndOptimizePhotos, photoProgress, preview, handleCopyDiagnostic, handleCommit, hasImportableRecords } = props;
+  const { showDiagnostics, setShowDiagnostics, copiedReport, manualCopyDiagnostic, isImporting, importAndOptimizePhotos, photoProgress, preview, handleCopyDiagnostic, commitImportPreview, hasImportableRecords } = props;
 
   if (!preview) return null;
 
@@ -119,7 +119,7 @@ export function ImportCommitSection(props: ImportCommitSectionProps) {
             type="button"
             disabled={!hasImportableRecords || isImporting}
             onClick={() => {
-              void handleCommit();
+              void commitImportPreview();
             }}
             className="w-full min-h-[44px] px-5 py-2.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-base font-semibold hover:opacity-95 disabled:opacity-40 disabled:pointer-events-none transition-opacity"
           >

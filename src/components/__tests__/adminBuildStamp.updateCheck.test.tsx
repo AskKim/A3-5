@@ -383,7 +383,7 @@ describe('About build stamp — check for update (UPDATE-CHECK-STALE-1)', () => 
     const deleteCache = vi.fn(async () => true);
     vi.stubGlobal('navigator', {
       onLine: false,
-      serviceWorker: { getRegistrations: async () => [{ unregister }] },
+      serviceWorker: { getRegistrations: async () => [{ scope: `${window.location.origin}/`, unregister }] },
     });
     vi.stubGlobal('caches', { keys: async () => ['workbox-precache-v2'], delete: deleteCache });
     const replace = vi.fn();
@@ -407,7 +407,7 @@ describe('About build stamp — check for update (UPDATE-CHECK-STALE-1)', () => 
     const deleteCache = vi.fn(async () => true);
     const navigatorStub = {
       onLine: true,
-      serviceWorker: { getRegistrations: async () => [{ unregister }] },
+      serviceWorker: { getRegistrations: async () => [{ scope: `${window.location.origin}/`, unregister }] },
     };
     vi.stubGlobal('navigator', navigatorStub);
     vi.stubGlobal('caches', { keys: async () => ['workbox-precache-v2'], delete: deleteCache });
@@ -510,7 +510,7 @@ describe('About build stamp — check for update (UPDATE-CHECK-STALE-1)', () => 
     const deleteCache = vi.fn(async () => true);
     const replace = vi.fn();
     vi.stubGlobal('navigator', {
-      serviceWorker: { getRegistrations: async () => [{ unregister }] },
+      serviceWorker: { getRegistrations: async () => [{ scope: `${window.location.origin}/`, unregister }] },
     });
     vi.stubGlobal('caches', { keys: async () => ['workbox-precache-v2'], delete: deleteCache });
     vi.stubGlobal('location', {

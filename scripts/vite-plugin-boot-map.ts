@@ -27,7 +27,7 @@ import path from 'node:path';
 import type { Plugin } from 'vite';
 
 /** Repo-relative path of the map, relative to the project root. */
-export const BOOT_MAP_RELATIVE_PATH = 'node_modules/.cache/pedigree/boot-map.json';
+const BOOT_MAP_RELATIVE_PATH = 'node_modules/.cache/pedigree/boot-map.json';
 
 /** One entry per emitted chunk: file name in the bundle, and the source modules inside it. */
 export interface BootMap {

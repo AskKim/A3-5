@@ -50,7 +50,7 @@ function countRealRecordsInSpecies(
   speciesName: string,
   sampleManagedIds: Set<string>
 ): number {
-  const count = (rows: readonly { id: string; species?: string }[] | undefined): number =>
+  const countSampleRows = (rows: readonly { id: string; species?: string }[] | undefined): number =>
     (rows ?? []).filter(
       (row) =>
         isSameSpecies(row.species ?? '', speciesName) &&
@@ -59,12 +59,12 @@ function countRealRecordsInSpecies(
     ).length;
 
   return (
-    count(snapshot.animals) +
-    count(snapshot.breedings) +
-    count(snapshot.tasks) +
-    count(snapshot.cages) +
-    count(snapshot.careLogs) +
-    count(snapshot.shows)
+    countSampleRows(snapshot.animals) +
+    countSampleRows(snapshot.breedings) +
+    countSampleRows(snapshot.tasks) +
+    countSampleRows(snapshot.cages) +
+    countSampleRows(snapshot.careLogs) +
+    countSampleRows(snapshot.shows)
   );
 }
 

@@ -9,7 +9,7 @@
  *
  * Presentational section of `SpeciesDashboardScreen`, lifted out verbatim. It reads no store and makes
  * no decisions: every number, route gate input and callback arrives as a prop, and the markup — class
- * names, ids, route gates and the hide-strip control included — is the same markup the screen rendered
+ * names, ids, route gates included — is the same markup the screen rendered
  * inline. Keep it that way when editing: a new decision belongs in the screen, a new tile belongs here.
  */
 import {
@@ -36,18 +36,25 @@ import type { ActiveSpeciesData, WorkspaceRoute } from '../../hooks/workspaceSto
 import type { evaluateCrmFollowUpReminders } from '../../domain/clientCrm';
 import type { evaluateFeedInventorySummary } from '../../domain/feedInventory';
 
-const SPECIES_PULSE_ACTION_WIDE_CLASS =
-  'w-full sm:w-auto max-w-full bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 transition-colors';
 const SPECIES_PULSE_ACTION_CLASS =
   'bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 max-w-full transition-colors';
 const SPECIES_PULSE_ICON_CLASS =
   'w-7 h-7 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-sage)] inline-flex items-center justify-center shrink-0';
+const SPECIES_PULSE_TITLE_CLASS =
+  'block text-xs font-bold text-[var(--workspace-ink)] leading-tight';
+const SPECIES_PULSE_TEXT_GROUP_CLASS =
+  'inline-flex items-center gap-2.5 min-w-0';
+const SPECIES_PULSE_SAGE_BADGE_CLASS =
+  'w-7 h-7 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] inline-flex items-center justify-center shrink-0';
+const SPECIES_PULSE_LABEL_CLASS =
+  'block text-[11px] text-[var(--workspace-muted)] leading-tight';
+const SPECIES_PULSE_MONO_LABEL_CLASS =
+  'block text-[11px] text-[var(--workspace-muted)] leading-tight font-mono tabular-nums';
+const SPECIES_PULSE_ARROW_CLASS =
+  'w-4 h-4 text-[var(--workspace-muted)] shrink-0';
 
 interface SpeciesPulseStripProps {
-  /** Whether the strip is shown at all (`settings.showHomeSummaryGrid !== false`). */
-  showSummaryGrid: boolean;
   onNavigate: (route: WorkspaceRoute) => void;
-  onHideSummaryGrid?: (() => void) | undefined;
   onOpenHealthReference?: ((section?: 'all' | 'wikis' | 'pdfs') => void) | undefined;
   openBinder?: (() => void) | undefined;
   speciesProfile: SpeciesProfile;
@@ -64,9 +71,7 @@ interface SpeciesPulseStripProps {
 }
 
 export function SpeciesPulseStrip({
-  showSummaryGrid,
   onNavigate,
-  onHideSummaryGrid,
   onOpenHealthReference,
   openBinder,
   speciesProfile,
@@ -85,7 +90,6 @@ export function SpeciesPulseStrip({
   return (
     <>
       {/* Compact 4-Metric Species Pulse Strip + Memo Pad Link */}
-      {showSummaryGrid ? (
         <div className="flex flex-col lg:flex-row lg:flex-wrap lg:items-stretch gap-2">
           <div className="flex-1 min-w-0 lg:min-w-[20rem] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <section className="flex-1 min-w-0 bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-xl p-1.5 grid grid-cols-2 sm:grid-cols-[repeat(auto-fit,minmax(10.5rem,1fr))] gap-1">
@@ -148,15 +152,6 @@ export function SpeciesPulseStrip({
               )}
             </section>
 
-            {onHideSummaryGrid && (
-              <button
-                type="button"
-                onClick={onHideSummaryGrid}
-                className="self-end sm:self-center inline-flex items-center justify-center min-h-[44px] min-w-fit px-2.5 py-1 rounded-lg text-[11px] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] underline whitespace-nowrap shrink-0"
-              >
-                Hide strip
-              </button>
-            )}
           </div>
 
           <div className="flex flex-col sm:flex-row sm:flex-wrap lg:flex-col xl:flex-row lg:flex-1 lg:min-w-0 items-stretch gap-2 max-w-full">
@@ -166,15 +161,15 @@ export function SpeciesPulseStrip({
               onClick={() => onNavigate('bench')}
               className="bg-[var(--workspace-surface)] border-2 border-[var(--workspace-sage)] hover:bg-[var(--workspace-sage-tint)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 max-w-full transition-colors shadow-sm"
             >
-              <span className="inline-flex items-center gap-2.5 min-w-0">
-                <span className="w-7 h-7 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] inline-flex items-center justify-center shrink-0">
+              <span className={SPECIES_PULSE_TEXT_GROUP_CLASS}>
+                <span className={SPECIES_PULSE_SAGE_BADGE_CLASS}>
                   <ClipboardCheck className="w-4 h-4" aria-hidden="true" />
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-xs font-bold text-[var(--workspace-ink)] leading-tight">
+                  <span className={SPECIES_PULSE_TITLE_CLASS}>
                     Bench Mode
                   </span>
-                  <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight">
+                  <span className={SPECIES_PULSE_LABEL_CLASS}>
                     Fast row weights, BCS &amp; trims
                   </span>
                 </span>
@@ -189,15 +184,15 @@ export function SpeciesPulseStrip({
               onClick={() => onNavigate('memo')}
               className="bg-[var(--workspace-sage-tint)] border-2 border-[var(--workspace-sage)] hover:brightness-105 rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 max-w-full transition-all shadow-sm"
             >
-              <span className="inline-flex items-center gap-2.5 min-w-0">
-                <span className="w-7 h-7 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] inline-flex items-center justify-center shrink-0">
+              <span className={SPECIES_PULSE_TEXT_GROUP_CLASS}>
+                <span className={SPECIES_PULSE_SAGE_BADGE_CLASS}>
                   <StickyNote className="w-4 h-4" aria-hidden="true" />
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-xs font-bold text-[var(--workspace-ink)] leading-tight">
+                  <span className={SPECIES_PULSE_TITLE_CLASS}>
                     Memo Pad
                   </span>
-                  <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight">
+                  <span className={SPECIES_PULSE_LABEL_CLASS}>
                     Open the permanent Memo Pad
                   </span>
                 </span>
@@ -212,20 +207,20 @@ export function SpeciesPulseStrip({
               onClick={() => onNavigate('journal')}
               className={SPECIES_PULSE_ACTION_CLASS}
             >
-              <span className="inline-flex items-center gap-2.5 min-w-0">
+              <span className={SPECIES_PULSE_TEXT_GROUP_CLASS}>
                 <span className={SPECIES_PULSE_ICON_CLASS}>
                   <BookOpen className="w-4 h-4" aria-hidden="true" />
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-xs font-bold text-[var(--workspace-ink)] leading-tight">
+                  <span className={SPECIES_PULSE_TITLE_CLASS}>
                     Personal Journal
                   </span>
-                  <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight font-mono tabular-nums">
+                  <span className={SPECIES_PULSE_MONO_LABEL_CLASS}>
                     {activeData.journalEntries.length} entr{activeData.journalEntries.length === 1 ? 'y' : 'ies'}
                   </span>
                 </span>
               </span>
-              <ArrowRight className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
+              <ArrowRight className={SPECIES_PULSE_ARROW_CLASS} aria-hidden="true" />
             </button>
             )}
 
@@ -235,15 +230,15 @@ export function SpeciesPulseStrip({
               onClick={() => onNavigate('feed')}
               className={SPECIES_PULSE_ACTION_CLASS}
             >
-              <span className="inline-flex items-center gap-2.5 min-w-0">
+              <span className={SPECIES_PULSE_TEXT_GROUP_CLASS}>
                 <span className={SPECIES_PULSE_ICON_CLASS}>
                   <Package className="w-4 h-4" aria-hidden="true" />
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-xs font-bold text-[var(--workspace-ink)] leading-tight">
+                  <span className={SPECIES_PULSE_TITLE_CLASS}>
                     Feed &amp; Lot Ledger
                   </span>
-                  <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight font-mono tabular-nums">
+                  <span className={SPECIES_PULSE_MONO_LABEL_CLASS}>
                     {feedSummary.activeBatches} active lot{feedSummary.activeBatches === 1 ? '' : 's'}
                     {feedSummary.recallFlaggedBatches.length > 0
                       ? ` · ${feedSummary.recallFlaggedBatches.length} flagged`
@@ -251,7 +246,7 @@ export function SpeciesPulseStrip({
                   </span>
                 </span>
               </span>
-              <ArrowRight className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
+              <ArrowRight className={SPECIES_PULSE_ARROW_CLASS} aria-hidden="true" />
             </button>
             )}
 
@@ -261,20 +256,20 @@ export function SpeciesPulseStrip({
               onClick={() => onNavigate('economics')}
               className={SPECIES_PULSE_ACTION_CLASS}
             >
-              <span className="inline-flex items-center gap-2.5 min-w-0">
+              <span className={SPECIES_PULSE_TEXT_GROUP_CLASS}>
                 <span className={SPECIES_PULSE_ICON_CLASS}>
                   <DollarSign className="w-4 h-4" aria-hidden="true" />
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-xs font-bold text-[var(--workspace-ink)] leading-tight">
+                  <span className={SPECIES_PULSE_TITLE_CLASS}>
                     Economics &amp; 4-H Ledger
                   </span>
-                  <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight font-mono tabular-nums">
+                  <span className={SPECIES_PULSE_MONO_LABEL_CLASS}>
                     {activeData.ledgerEntries.length} ledger · {activeData.processingLogs.length} yield · {activeData.youthProjectBooks.length} 4-H
                   </span>
                 </span>
               </span>
-              <ArrowRight className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
+              <ArrowRight className={SPECIES_PULSE_ARROW_CLASS} aria-hidden="true" />
             </button>
             )}
 
@@ -284,15 +279,15 @@ export function SpeciesPulseStrip({
               onClick={() => onNavigate('crm')}
               className={SPECIES_PULSE_ACTION_CLASS}
             >
-              <span className="inline-flex items-center gap-2.5 min-w-0">
+              <span className={SPECIES_PULSE_TEXT_GROUP_CLASS}>
                 <span className={SPECIES_PULSE_ICON_CLASS}>
                   <Users className="w-4 h-4" aria-hidden="true" />
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-xs font-bold text-[var(--workspace-ink)] leading-tight">
+                  <span className={SPECIES_PULSE_TITLE_CLASS}>
                     Client CRM &amp; Deposits
                   </span>
-                  <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight font-mono tabular-nums">
+                  <span className={SPECIES_PULSE_MONO_LABEL_CLASS}>
                     {crmSummary.activeWaitlistCount} waitlist · {crmSummary.activeReservationsCount} holds
                     {crmSummary.overdueReminderCount + crmSummary.dueSoonReminderCount > 0
                       ? ` · ${crmSummary.overdueReminderCount + crmSummary.dueSoonReminderCount} due`
@@ -300,7 +295,7 @@ export function SpeciesPulseStrip({
                   </span>
                 </span>
               </span>
-              <ArrowRight className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
+              <ArrowRight className={SPECIES_PULSE_ARROW_CLASS} aria-hidden="true" />
             </button>
             )}
 
@@ -310,20 +305,20 @@ export function SpeciesPulseStrip({
                 onClick={() => onNavigate('judge')}
                 className={SPECIES_PULSE_ACTION_CLASS}
               >
-                <span className="inline-flex items-center gap-2.5 min-w-0">
+                <span className={SPECIES_PULSE_TEXT_GROUP_CLASS}>
                   <span className={SPECIES_PULSE_ICON_CLASS}>
                     <Gavel className="w-4 h-4" aria-hidden="true" />
                   </span>
                   <span className="min-w-0">
-                    <span className="block text-xs font-bold text-[var(--workspace-ink)] leading-tight">
+                    <span className={SPECIES_PULSE_TITLE_CLASS}>
                       Judge&apos;s Notebook
                     </span>
-                    <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight font-mono tabular-nums">
+                    <span className={SPECIES_PULSE_MONO_LABEL_CLASS}>
                       {activeData.judgeAssignments.length} show{activeData.judgeAssignments.length === 1 ? '' : 's'} · {activeData.judgeClubs.length} club{activeData.judgeClubs.length === 1 ? '' : 's'}
                     </span>
                   </span>
                 </span>
-                <ArrowRight className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
+                <ArrowRight className={SPECIES_PULSE_ARROW_CLASS} aria-hidden="true" />
               </button>
             )}
 
@@ -333,20 +328,20 @@ export function SpeciesPulseStrip({
               onClick={openBinder}
               className={SPECIES_PULSE_ACTION_CLASS}
             >
-              <span className="inline-flex items-center gap-2.5 min-w-0">
+              <span className={SPECIES_PULSE_TEXT_GROUP_CLASS}>
                 <span className={SPECIES_PULSE_ICON_CLASS}>
                   <BookOpen className="w-4 h-4" aria-hidden="true" />
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-xs font-bold text-[var(--workspace-ink)] leading-tight">
+                  <span className={SPECIES_PULSE_TITLE_CLASS}>
                     Printable Binder
                   </span>
-                  <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight">
+                  <span className={SPECIES_PULSE_LABEL_CLASS}>
                     Print, PDF or .HTM book
                   </span>
                 </span>
               </span>
-              <ArrowRight className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
+              <ArrowRight className={SPECIES_PULSE_ARROW_CLASS} aria-hidden="true" />
             </button>
             )}
 
@@ -357,238 +352,24 @@ export function SpeciesPulseStrip({
                 onClick={() => onOpenHealthReference('all')}
                 className={SPECIES_PULSE_ACTION_CLASS}
               >
-                <span className="inline-flex items-center gap-2.5 min-w-0">
+                <span className={SPECIES_PULSE_TEXT_GROUP_CLASS}>
                   <span className={SPECIES_PULSE_ICON_CLASS}>
                     <HeartPulse className="w-4 h-4" aria-hidden="true" />
                   </span>
                   <span className="min-w-0">
-                    <span className="block text-xs font-bold text-[var(--workspace-ink)] leading-tight">
+                    <span className={SPECIES_PULSE_TITLE_CLASS}>
                       Health Wikis &amp; Vet PDFs
                     </span>
-                    <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight">
+                    <span className={SPECIES_PULSE_LABEL_CLASS}>
                       Care guides &amp; local PDF folder
                     </span>
                   </span>
                 </span>
-                <ArrowRight className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
+                <ArrowRight className={SPECIES_PULSE_ARROW_CLASS} aria-hidden="true" />
               </button>
             )}
           </div>
         </div>
-      ) : (
-        <div className="flex flex-wrap justify-end gap-2">
-          {isAppRouteEnabled('bench') && (
-          <button
-            type="button"
-            onClick={() => onNavigate('bench')}
-            className="w-full sm:w-auto max-w-full bg-[var(--workspace-surface)] border-2 border-[var(--workspace-sage)] hover:bg-[var(--workspace-sage-tint)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 transition-colors shadow-sm"
-          >
-            <span className="inline-flex items-center gap-2.5 min-w-0">
-              <span className="w-7 h-7 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] inline-flex items-center justify-center shrink-0">
-                <ClipboardCheck className="w-4 h-4" aria-hidden="true" />
-              </span>
-              <span className="min-w-0">
-                <span className="block text-xs font-bold text-[var(--workspace-ink)] leading-tight">
-                  Bench Mode
-                </span>
-                <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight">
-                  Fast row weights, BCS &amp; trims
-                </span>
-              </span>
-            </span>
-            <ArrowRight className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
-          </button>
-          )}
-
-          {isAppRouteEnabled('feed') && (
-          <button
-            type="button"
-            onClick={() => onNavigate('feed')}
-            className={SPECIES_PULSE_ACTION_WIDE_CLASS}
-          >
-            <span className="inline-flex items-center gap-2.5 min-w-0">
-              <span className={SPECIES_PULSE_ICON_CLASS}>
-                <Package className="w-4 h-4" aria-hidden="true" />
-              </span>
-              <span className="min-w-0">
-                <span className="block text-xs font-bold text-[var(--workspace-ink)] leading-tight">
-                  Feed &amp; Lot Ledger
-                </span>
-                <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight font-mono tabular-nums">
-                  {feedSummary.activeBatches} active lot{feedSummary.activeBatches === 1 ? '' : 's'}
-                </span>
-              </span>
-            </span>
-            <ArrowRight className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
-          </button>
-          )}
-
-          {isAppRouteEnabled('economics') && (
-          <button
-            type="button"
-            onClick={() => onNavigate('economics')}
-            className={SPECIES_PULSE_ACTION_WIDE_CLASS}
-          >
-            <span className="inline-flex items-center gap-2.5 min-w-0">
-              <span className={SPECIES_PULSE_ICON_CLASS}>
-                <DollarSign className="w-4 h-4" aria-hidden="true" />
-              </span>
-              <span className="min-w-0">
-                <span className="block text-xs font-bold text-[var(--workspace-ink)] leading-tight">
-                  Economics &amp; 4-H Ledger
-                </span>
-                <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight font-mono tabular-nums">
-                  {activeData.ledgerEntries.length} ledger · {activeData.youthProjectBooks.length} 4-H
-                </span>
-              </span>
-            </span>
-            <ArrowRight className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
-          </button>
-          )}
-
-          {isAppRouteEnabled('crm') && (
-          <button
-            type="button"
-            onClick={() => onNavigate('crm')}
-            className={SPECIES_PULSE_ACTION_WIDE_CLASS}
-          >
-            <span className="inline-flex items-center gap-2.5 min-w-0">
-              <span className={SPECIES_PULSE_ICON_CLASS}>
-                <Users className="w-4 h-4" aria-hidden="true" />
-              </span>
-              <span className="min-w-0">
-                <span className="block text-xs font-bold text-[var(--workspace-ink)] leading-tight">
-                  Client CRM &amp; Deposits
-                </span>
-                <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight font-mono tabular-nums">
-                  {crmSummary.activeWaitlistCount} waitlist · {crmSummary.activeReservationsCount} holds
-                  {crmSummary.overdueReminderCount + crmSummary.dueSoonReminderCount > 0
-                    ? ` · ${crmSummary.overdueReminderCount + crmSummary.dueSoonReminderCount} due`
-                    : ''}
-                </span>
-              </span>
-            </span>
-            <ArrowRight className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
-          </button>
-          )}
-
-          {openBinder && (
-          <button
-            type="button"
-            onClick={openBinder}
-            className={SPECIES_PULSE_ACTION_WIDE_CLASS}
-          >
-            <span className="inline-flex items-center gap-2.5 min-w-0">
-              <span className={SPECIES_PULSE_ICON_CLASS}>
-                <BookOpen className="w-4 h-4" aria-hidden="true" />
-              </span>
-              <span className="min-w-0">
-                <span className="block text-xs font-bold text-[var(--workspace-ink)] leading-tight">
-                  Printable Binder
-                </span>
-                <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight">
-                  Print, PDF or .HTM book
-                </span>
-              </span>
-            </span>
-            <ArrowRight className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
-          </button>
-          )}
-
-          {isAppRouteEnabled('memo') && (
-          <button
-            type="button"
-            onClick={() => onNavigate('memo')}
-            className="w-full sm:w-auto max-w-full bg-[var(--workspace-sage-tint)] border-2 border-[var(--workspace-sage)] hover:brightness-105 rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 transition-all shadow-sm"
-          >
-            <span className="inline-flex items-center gap-2.5 min-w-0">
-              <span className="w-7 h-7 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] inline-flex items-center justify-center shrink-0">
-                <StickyNote className="w-4 h-4" aria-hidden="true" />
-              </span>
-              <span className="min-w-0">
-                <span className="block text-xs font-bold text-[var(--workspace-ink)] leading-tight">
-                  Memo Pad
-                </span>
-                <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight">
-                  Open the permanent Memo Pad
-                </span>
-              </span>
-            </span>
-            <ArrowRight className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
-          </button>
-          )}
-
-          {isAppRouteEnabled('journal') && (
-          <button
-            type="button"
-            onClick={() => onNavigate('journal')}
-            className={SPECIES_PULSE_ACTION_WIDE_CLASS}
-          >
-            <span className="inline-flex items-center gap-2.5 min-w-0">
-              <span className={SPECIES_PULSE_ICON_CLASS}>
-                <BookOpen className="w-4 h-4" aria-hidden="true" />
-              </span>
-              <span className="min-w-0">
-                <span className="block text-xs font-bold text-[var(--workspace-ink)] leading-tight">
-                  Personal Journal
-                </span>
-                <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight font-mono tabular-nums">
-                  {activeData.journalEntries.length} entr{activeData.journalEntries.length === 1 ? 'y' : 'ies'}
-                </span>
-              </span>
-            </span>
-            <ArrowRight className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
-          </button>
-          )}
-
-          {isAppRouteEnabled('judge') && (
-            <button
-              type="button"
-              onClick={() => onNavigate('judge')}
-              className={SPECIES_PULSE_ACTION_WIDE_CLASS}
-            >
-              <span className="inline-flex items-center gap-2.5 min-w-0">
-                <span className={SPECIES_PULSE_ICON_CLASS}>
-                  <Gavel className="w-4 h-4" aria-hidden="true" />
-                </span>
-                <span className="min-w-0">
-                  <span className="block text-xs font-bold text-[var(--workspace-ink)] leading-tight">
-                    Judge&apos;s Notebook
-                  </span>
-                  <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight font-mono tabular-nums">
-                    {activeData.judgeAssignments.length} show{activeData.judgeAssignments.length === 1 ? '' : 's'}
-                  </span>
-                </span>
-              </span>
-              <ArrowRight className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
-            </button>
-          )}
-
-          {isAppRouteEnabled('healthReference') &&
-            onOpenHealthReference && (
-            <button
-              type="button"
-              onClick={() => onOpenHealthReference('all')}
-              className={SPECIES_PULSE_ACTION_WIDE_CLASS}
-            >
-              <span className="inline-flex items-center gap-2.5 min-w-0">
-                <span className={SPECIES_PULSE_ICON_CLASS}>
-                  <HeartPulse className="w-4 h-4" aria-hidden="true" />
-                </span>
-                <span className="min-w-0">
-                  <span className="block text-xs font-bold text-[var(--workspace-ink)] leading-tight">
-                    Health Wikis &amp; Vet PDFs
-                  </span>
-                  <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight">
-                    Care guides &amp; local PDF folder
-                  </span>
-                </span>
-              </span>
-              <ArrowRight className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
-            </button>
-          )}
-        </div>
-      )}
     </>
   );
 }

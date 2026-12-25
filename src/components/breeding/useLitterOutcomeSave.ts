@@ -82,6 +82,10 @@ export function useLitterOutcomeSave({
     Record<string, { added: number; existingBefore: number }>
   >({});
 
+  const rejectOutcome = (message: string): void => {
+    setOutConflictError(message);
+  };
+
   const submitOutcome = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingRecord) return;
@@ -102,29 +106,17 @@ export function useLitterOutcomeSave({
     // A litter cannot arrive before the pairing that made it, and a due date cannot land before the
     // day of breeding. Neither can happen, so both refuse the save instead of warning.
     const kindlingDateError = kindlingBeforeBreedingError(editingRecord.bredDateIso, outBirthIso);
-    if (kindlingDateError) {
-      setOutConflictError(kindlingDateError);
-      return;
-    }
+    if (kindlingDateError) return rejectOutcome(kindlingDateError);
     // A kindling cannot be dated after today: that would invent a future birth date for the kits.
     const kindlingFutureError = kindlingAfterTodayError(outBirthIso, todayDateIso());
-    if (kindlingFutureError) {
-      setOutConflictError(kindlingFutureError);
-      return;
-    }
+    if (kindlingFutureError) return rejectOutcome(kindlingFutureError);
     const projectedDueError = dueBeforeBredError(
       editingRecord.bredDateIso,
       outUltrasoundProjectedDueIso
     );
-    if (projectedDueError) {
-      setOutConflictError(projectedDueError);
-      return;
-    }
+    if (projectedDueError) return rejectOutcome(projectedDueError);
     const weaningDateError = weaningBeforeKindlingError(outBirthIso, outWeanedDateIso);
-    if (weaningDateError) {
-      setOutConflictError(weaningDateError);
-      return;
-    }
+    if (weaningDateError) return rejectOutcome(weaningDateError);
     if (outKitCount.needsAnswer) return;
     await outcomeSubmitLock.runLocked(async () => {
       // The ticked box means one animal per kit the single litter count rule decides. Stillborn

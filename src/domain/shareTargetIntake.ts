@@ -41,8 +41,8 @@ import {
 } from './shareTargetInbox';
 
 /** Caps for the share inbox; `src/sw.ts` passes its own copies so the pinned invariants hold. */
-export const SHARE_INBOX_MAX_FILE_BYTES = 150 * 1024 * 1024;
-export const SHARE_INBOX_MAX_TOTAL_BYTES = 300 * 1024 * 1024;
+const SHARE_INBOX_MAX_FILE_BYTES = 150 * 1024 * 1024;
+const SHARE_INBOX_MAX_TOTAL_BYTES = 300 * 1024 * 1024;
 
 /**
  * Overhead a multipart body carries beside its files: boundaries, part headers and the form fields.
@@ -85,6 +85,7 @@ export type ShareIntakeResult =
 
 interface ShareIntakeCacheWriter {
   put(key: string, response: Response): Promise<void>;
+  delete?(key: string): Promise<boolean | void>;
 }
 
 /** Everything the intake touches, so a test can answer without a browser. */
@@ -302,10 +303,13 @@ export async function intakeSharedFiles(
   const parked = accepted.slice(0, slots);
   try {
     const cache = await deps.openCache(SHARE_INBOX_CACHE);
-    await Promise.all(
-      parked.map(async (file, slot) =>
-        cache.put(
-          deps.keyForSlot(slot),
+    const writtenKeys: string[] = [];
+    try {
+      for (let slot = 0; slot < parked.length; slot += 1) {
+        const file = parked[slot];
+        const key = deps.keyForSlot(slot);
+        await cache.put(
+          key,
           // Read the bytes rather than handing the `File` to `Response`: a worker in a real browser
           // can pass it straight through, but a `File` from another realm (Node 22's undici against
           // jsdom's `File` under test) is rejected as a body, which parked nothing at all.
@@ -315,12 +319,22 @@ export async function intakeSharedFiles(
               [SHARE_INBOX_NAME_HEADER]: encodeURIComponent(file.name),
             },
           })
-        )
-      )
-    );
+        );
+        writtenKeys.push(key);
+      }
+    } catch (err) {
+      for (const key of writtenKeys) {
+        try {
+          await cache.delete?.(key);
+        } catch {
+          // Best-effort rollback; the share is still reported as a storage failure.
+        }
+      }
+      throw err;
+    }
   } catch {
     // A cache write that fails mid-share (quota, eviction) is reported to the worker as a rejected
-    // share: the inbox stays empty and the caller logs `storage-failure`, so silence would hide it.
+    // share: earlier slots are rolled back and the caller logs `storage-failure`.
     return { status: 'rejected', reason: 'storage-failure' };
   }
 

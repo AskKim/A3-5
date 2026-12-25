@@ -27,7 +27,7 @@ import path from 'node:path';
 /** The one place the source repo, source paths and pinned ref live. */
 const BUFFY_TEAM_SOURCE = {
   repo: 'AskKim/buffy',
-  ref: '67837c0a6d9410c70edfdc363489bb7c354b38c8',
+  ref: '7ee2f02946128451db387f27bfad51cb5643c898',
   files: [
     {
       local: 'src/app/adminDocs/team/STATE_OF_PLAY.md',
@@ -48,7 +48,7 @@ const ROOT = process.cwd();
 const PREFIX = '[verify:team-copy-drift]';
 
 /** Replace CRLF with LF at the byte level; every other byte stays exactly as it was. */
-export function normalizeLineEndings(bytes: Uint8Array): Uint8Array {
+function normalizeLineEndings(bytes: Uint8Array): Uint8Array {
   const out = Buffer.allocUnsafe(bytes.length);
   let write = 0;
   for (let read = 0; read < bytes.length; read += 1) {
@@ -85,7 +85,7 @@ async function fetchSource(pair: FilePair): Promise<SourceResult> {
 }
 
 /** The first differing 1-based line and both lines, or null when the normalized bytes match. */
-export function firstDifferingLine(
+function firstDifferingLine(
   localBytes: Uint8Array,
   sourceBytes: Uint8Array
 ): { lineNumber: number; localLine: string; sourceLine: string } | null {

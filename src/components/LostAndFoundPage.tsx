@@ -136,7 +136,7 @@ function StructuredDataDemo() {
 
   useEffect(() => {
     let live = true;
-    const load = async () => {
+    const loadServedPage = async () => {
       if (typeof navigator !== 'undefined' && navigator.onLine === false) {
         if (live) {
           setState({
@@ -164,7 +164,7 @@ function StructuredDataDemo() {
         }
       }
     };
-    void load();
+    void loadServedPage();
     return () => {
       live = false;
     };
@@ -208,12 +208,12 @@ function OfflineDemo() {
     typeof navigator === 'undefined' ? true : navigator.onLine
   );
   useEffect(() => {
-    const sync = () => setOnline(navigator.onLine);
-    window.addEventListener('online', sync);
-    window.addEventListener('offline', sync);
+    const syncOnlineState = () => setOnline(navigator.onLine);
+    window.addEventListener('online', syncOnlineState);
+    window.addEventListener('offline', syncOnlineState);
     return () => {
-      window.removeEventListener('online', sync);
-      window.removeEventListener('offline', sync);
+      window.removeEventListener('online', syncOnlineState);
+      window.removeEventListener('offline', syncOnlineState);
     };
   }, []);
   return (

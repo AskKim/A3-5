@@ -16,9 +16,17 @@
  * jsdom's `window.scrollTo` is a "not implemented" stub that allocates and prints a full error stack
  * on every call, so hundreds of them flood stderr across UI render suites. A no-op replacement keeps
  * the call site exercised without the noise; it changes no assertion and no other jsdom default.
+ *
+ * `waitFor` and `findBy*` use Testing Library's 1-second default. Under a full four-project parallel
+ * suite a jsdom worker can be CPU-starved and miss that wall on a clean test: `externalImporterPanel`
+ * failed once and passed 15/15 on rerun, and `eLegsScreen` failed once inside the Merge Train's
+ * full-suite baseline and passed 10/10 locally. Five seconds still fails if the state never settles,
+ * while leaving a real wait inside the 15-second per-test timeout; no assertion or test is removed.
  */
 import { afterEach } from 'vitest';
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
+
+configure({ asyncUtilTimeout: 5000 });
 
 if (typeof window !== 'undefined') {
   window.scrollTo = () => {};

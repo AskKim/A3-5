@@ -51,16 +51,9 @@ export function useBreedingPairingSubmit({
     setNotes,
     setServiceFeeDirection,
     setServiceFeeInput,
-    setSireId,
-    setDamId,
     setBredDateIso,
     setStatus,
-    setQuickSireName,
-    setQuickAddSire,
-    setQuickDamName,
-    setQuickAddDam,
-    males,
-    females,
+    clearParentSelection,
   } = bindings;
 
   const breedingSubmitLock = useAsyncSubmitLock({ postSettleCooldownMs: 300 });
@@ -99,18 +92,9 @@ export function useBreedingPairingSubmit({
       setServiceFeeInput('');
       // Clear the logged pair, date and status too, so the next tap logs a new pairing instead of
       // a duplicate of the one just saved.
-      setSireId('');
-      setDamId('');
+      clearParentSelection(usingQuickSire, usingQuickDam);
       setBredDateIso(todayDateIso());
       setStatus('Bred');
-      if (usingQuickSire) {
-        setQuickSireName('');
-      }
-      setQuickAddSire(males.length === 0);
-      if (usingQuickDam) {
-        setQuickDamName('');
-      }
-      setQuickAddDam(females.length === 0);
     });
     return result;
   };
