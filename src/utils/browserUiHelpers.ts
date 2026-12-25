@@ -20,3 +20,8 @@ export const onBeforeUnload = (event: BeforeUnloadEvent) => {
 export function resolveStateUpdate<T>(prev: T, value: T | ((p: T) => T)): T {
   return typeof value === 'function' ? (value as (p: T) => T)(prev) : value;
 }
+
+/** Aborts the timeout controller when the parent signal aborts. */
+export function createAbortOnParent(timeoutController: AbortController | null): () => void {
+  return () => timeoutController?.abort();
+}

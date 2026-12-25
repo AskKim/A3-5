@@ -30,6 +30,7 @@
  */
 
 import { padTwoDigits } from '../domain/models/helpers';
+import { createAbortOnParent } from '../utils/browserUiHelpers';
 import { isOfflineNow } from './ports/storageProtection';
 
 const INSTALLER_REPO_OWNER = 'AskKim';
@@ -584,7 +585,7 @@ export async function fetchInstallerBuilds(
   const timeoutMs = options.timeoutMs ?? INSTALLER_FETCH_TIMEOUT_MS;
   const timeoutController = typeof AbortController === 'function' ? new AbortController() : null;
   const signal = timeoutController ? timeoutController.signal : parentSignal;
-  const abortOnParent = () => timeoutController?.abort();
+  const abortOnParent = createAbortOnParent(timeoutController);
   if (parentSignal && timeoutController) {
     if (parentSignal.aborted) timeoutController.abort();
     else parentSignal.addEventListener('abort', abortOnParent);

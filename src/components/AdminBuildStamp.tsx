@@ -48,6 +48,7 @@ import { AlertTriangle, RefreshCw, ShieldCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { isAppRouteEnabled, PEDIGREE_APP_CONFIG } from '../app/ModuleHider';
 import { padTwoDigits } from '../domain/models/helpers';
+import { createAbortOnParent } from '@utils/browserUiHelpers';
 import { isDesktopTauriShell } from '@engine/bridge/desktopBridgeAdapter';
 import {
   CLOCK_DRIFT_WARNING_THRESHOLD_MS,
@@ -276,7 +277,7 @@ export function AdminBuildStamp() {
     const timeoutTimer = timeoutController
       ? setTimeout(() => timeoutController.abort(), BUILD_CHECK_TIMEOUT_MS)
       : null;
-    const abortOnParent = () => timeoutController?.abort();
+    const abortOnParent = createAbortOnParent(timeoutController);
     signal?.addEventListener('abort', abortOnParent);
     const settleOffline = () => {
       setClockOff(false);
