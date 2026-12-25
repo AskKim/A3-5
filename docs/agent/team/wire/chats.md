@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-25 12:38 CST — chats (chat: chat id freebuff/17a026392ab888f8beba1bd3)
+
+- Did: Moved Kim's 25 pre-v4 open rows from the deleted PRE-V4-OPEN-ITEMS-2026-12-25 page into docs/agent/state/REMAINING_WORK.md under a Pre-v4 open items section, with the six open calls as short questions; 25 rows added, 0 updated; counts Kim 13, Bea 1, Nora 1, chats 10.
+- Ref: Docs only, no app code, test, gate, prompt, workflow file, AGENTS.md or new state page; rows read from 92679981b^.
+- Do not repeat: Nothing; landing through the Merge Train.
+- Chat: chat id freebuff/17a026392ab888f8beba1bd3
+
 ### 2026-12-25 04:14 CST — chats (chat: chat id freebuff/ddd1f9de86a4b646068f0abc)
 
 - Did: Fix STORAGE-FULL-OUTCOME-WIRE-1 on AskKim/A3-5 branch commit 8fa687981 (base 450f5f6a2): App.tsx:942 returns store.completeGettingStarted(choice) unchanged (before, an async wrapper dropped the 'storage-full' outcome), GettingStartedScreen.tsx:60-62 drops void from onComplete, workspaceRoutes.ts:112-125 adds optional recoveryOpen=false so only the Import/Export route escapes the first-run hold when the storage-full alert's Open Recovery & Backups button is tapped, and App.tsx:147/655-661/943-946 carries that flag and suppresses the empty notice on the hub. One real-wire test added: src/components/__tests__/storageFullFirstRunWire.render.test.tsx renders real App, real GettingStartedScreen and real completeGettingStartedAction with only the storage adapter throwing QuotaExceededError; red on 450f5f6a2 (findByText could not find the alert sentence at line 168, 1 failed/1), green after (6 files 119 tests, tsc exit 0). Boot lock modularLayerArchitecture.test.ts:192-205 did not refuse; src/domain/bootEntryLocks.ts:44 App.tsx pin re-pinned via npm run relock:boot -- --write with EXTRACTION_INVENTORY.md:17 and KNOWLEDGE_BASE.md regenerated. Repeat walk on keeper build base / 8fa68798 (entry assets/index-DOK0-Bnr.js 377,724 B, builtAt 2026-12-25T10:03:30.328Z, sw.js 40,392 B, precache 123/4,658.89 KiB) at 390x844 DPR 2 touch, fresh profile, CDP quota usage 5,879,672 + 10,000 = 5,889,672 B: Finish setup to alert 60 ms, alert sentence exact with its own Open Recovery & Backups button, step 3 intact, no Workspace ready; alert's own button to Import/Export hub (Imports) in 53 ms at /import-export/, title Import/Export — The Free Pedigree Project; reload returns to step 1; 0 console errors, 0 page errors, 0 failed requests. verify:gates --skip-build PASS (51 gates), verify:landing-tree PASS, boot lock test 15 passed, verify:chunks PASS.
