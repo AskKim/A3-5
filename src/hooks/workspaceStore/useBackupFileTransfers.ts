@@ -238,15 +238,57 @@ export function useBackupFileTransfers(deps: BackupFileTransfersDeps): BackupFil
           invalidateSpeciesSelectorCache();
           // This door has no shared installer, so it clears the previous file's sentence itself.
           setImportConflictAlert(null);
-          const { resolveAnimalsWithConflictChoices } =
+          const { resolveAnimalsWithConflictChoices, applySampleParentImportChoice } =
             await import('../../domain/importers/conflictResolver');
-          const resolvedAnimals = resolveAnimalsWithConflictChoices(
+          const conflictResolvedAnimals = resolveAnimalsWithConflictChoices(
             preview.animals,
             currentSnapshot,
             conflictSelections,
             preview.conflicts
           );
-
+          // Sample-parent guard (audit #4 finding 1): recomputed here against the live herd, so
+          // no door can land an imported animal as sample data, or take a sample record over,
+          // without the keeper's choice from the preview. Absent a choice the safe default
+          // keeps imported animals as the keeper's and clears the sample link.
+          const sampleChoice = applySampleParentImportChoice({
+            existingAnimals: currentSnapshot.animals,
+            animals: conflictResolvedAnimals,
+            breedings: preview.breedings,
+            choice: preview.sampleParentChoice ?? 'keep-mine',
+          });
+          const resolvedAnimals = sampleChoice.animals;
+          const remapId = (id: string) => sampleChoice.idRemap.get(id) ?? id;
+          const skipped = sampleChoice.skippedAnimalIds;
+          const relink = (id: string) => (skipped.has(id) ? '' : remapId(id));
+          const adjustedPhotos = optimizedPhotos
+            .filter((photo) => !skipped.has(photo.animalId))
+            .map((photo) => ({ ...photo, animalId: remapId(photo.animalId) }));
+          const unlink = <T extends object>(row: T, key: 'linkedAnimalId' | 'animalId') => ({
+            ...row,
+            [key]: relink((row as Record<string, string>)[key]),
+          });
+          const adjustedTasks = preview.tasks.map((task) => unlink(task, 'linkedAnimalId'));
+          const adjustedCareLogs = preview.careLogs.map((log) => unlink(log, 'animalId'));
+          const adjustedShows = preview.shows.map((show) => ({
+            ...show,
+            enteredAnimalIds: show.enteredAnimalIds.filter((id) => !skipped.has(id)).map(remapId),
+            results: (show.results ?? [])
+              .filter((r) => !skipped.has(r.animalId))
+              .map((r) => ({ ...r, animalId: remapId(r.animalId) })),
+          }));
+          const n = (count: number, one: string) => `${count} ${one}${count === 1 ? '' : 's'}`;
+          const sampleChoiceNote = [
+            skipped.size ? ` Skipped ${n(skipped.size, 'flagged animal')}, as you chose.` : '',
+            sampleChoice.idRemap.size
+              ? ` ${n(sampleChoice.idRemap.size, 'imported animal')} matched a sample animal; now its own record.`
+              : '',
+            sampleChoice.clearedParentLinks
+              ? ` ${n(sampleChoice.clearedParentLinks, 'sample parent link')} cleared; they stay yours.`
+              : '',
+            sampleChoice.droppedBreedings
+              ? ` ${n(sampleChoice.droppedBreedings, 'sample-parent breeding')} left out.`
+              : '',
+          ].join('');
           let localAdjustedSnapshot = currentSnapshot;
           let incomingSpeciesProfiles = preview.newSpeciesProfiles;
           if (preview.newSpeciesProfiles.length > 0) {
@@ -270,12 +312,12 @@ export function useBackupFileTransfers(deps: BackupFileTransfersDeps): BackupFil
             settings: localAdjustedSnapshot.settings,
             speciesProfiles: incomingSpeciesProfiles,
             animals: resolvedAnimals,
-            animalPhotos: optimizedPhotos,
+            animalPhotos: adjustedPhotos,
             cages: preview.cages,
-            breedings: preview.breedings,
-            tasks: preview.tasks,
-            careLogs: preview.careLogs,
-            shows: preview.shows,
+            breedings: sampleChoice.breedings,
+            tasks: adjustedTasks,
+            careLogs: adjustedCareLogs,
+            shows: adjustedShows,
             feedBatches: [],
             feedAllocations: [],
             ledgerEntries: [],
@@ -305,12 +347,15 @@ export function useBackupFileTransfers(deps: BackupFileTransfersDeps): BackupFil
             animals: flagRes.animals,
           };
           // Importing a species' records removes that species' sample rows in the same single
-          // write: merge mode must never leave the sample herd standing beside the real one. The
-          // loop lives in the sample-data module, so it loads with the purge it runs, not at boot.
+          // write: merge mode must never leave the sample herd standing beside the real one.
+          // Just-imported animals, barn descendants of sample parents, and sample parents the
+          // keeper chose to keep are excluded from that purge; the note says what happened to
+          // them instead. The loop lives in the sample-data module, so it loads with the purge
+          // it runs, not at boot.
           const removedSampleNote = await (async (): Promise<string> => {
             if (preview.speciesDetected.length === 0) return '';
             const { purgeImportedSpeciesSamplesPure } = await loadSampleData();
-            const purge = purgeImportedSpeciesSamplesPure(finalSnapshot, preview.speciesDetected);
+            const purge = purgeImportedSpeciesSamplesPure(finalSnapshot, preview.speciesDetected, [...importedIds], [...sampleChoice.keepSampleAnimalIds]);
             finalSnapshot = purge.snapshot;
             return purge.note;
           })();
@@ -335,11 +380,11 @@ export function useBackupFileTransfers(deps: BackupFileTransfersDeps): BackupFil
           } else if (preview.newSpeciesProfiles.length > 0) {
             setActiveSpeciesName(preview.newSpeciesProfiles[0].name);
           }
-          const origPhotoBytes = optimizedPhotos.reduce((acc, p) => acc + p.originalBytes, 0);
-          const storedPhotoBytes = optimizedPhotos.reduce((acc, p) => acc + p.storedBytes, 0);
+          const origPhotoBytes = adjustedPhotos.reduce((acc, p) => acc + p.originalBytes, 0);
+          const storedPhotoBytes = adjustedPhotos.reduce((acc, p) => acc + p.storedBytes, 0);
           const photoSummary =
-            optimizedPhotos.length > 0
-              ? `, ${optimizedPhotos.length} optimized photos (${formatByteSizePure(
+            adjustedPhotos.length > 0
+              ? `, ${adjustedPhotos.length} optimized photos (${formatByteSizePure(
                   origPhotoBytes
                 )} → ${formatByteSizePure(storedPhotoBytes)})`
               : '';
@@ -350,7 +395,11 @@ export function useBackupFileTransfers(deps: BackupFileTransfersDeps): BackupFil
                   .join(', ')})`
               : '';
           // The same sentences the native restore prints, so neither door loses a value in silence.
-          const warningNote = preview.warnings.join(' ');
+          // The sample-parent warning asked for a choice in the review; the choice note above
+          // is its outcome, so the toast does not repeat the question after the write.
+          const warningNote = preview.warnings
+            .filter((warning) => warning !== preview.sampleParentImpact?.warning)
+            .join(' ');
           // The counts are read from the two snapshots, so the toast and the hub report what the herd
           // gained rather than what the file offered: a second import of the same file adds nothing
           // and says so, and the weights a spreadsheet stores on the animals get their own number.
@@ -360,7 +409,7 @@ export function useBackupFileTransfers(deps: BackupFileTransfersDeps): BackupFil
               preview.platformName,
               gained,
               preview.matchedExistingAnimalsCount
-            )}${photoSummary}${newSpSummary}.${removedSampleNote}${
+            )}${photoSummary}${newSpSummary}.${removedSampleNote}${sampleChoiceNote}${
               warningNote && ` ${warningNote}`
             }${
               flagRes.alertMessage ? ` ${flagRes.alertMessage}` : ''
@@ -371,7 +420,7 @@ export function useBackupFileTransfers(deps: BackupFileTransfersDeps): BackupFil
             animalCount: gained.animals,
             weightCount: gained.weights,
             recordCount: countPlatformImportAddedRecords(currentSnapshot, finalSnapshot),
-            sampleRemovedNote: removedSampleNote,
+            sampleRemovedNote: `${removedSampleNote}${sampleChoiceNote}`,
           };
         } catch (err) {
           reportPersistenceFailure(`import ${preview.platformName} data`, err);

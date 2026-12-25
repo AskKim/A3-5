@@ -30,6 +30,7 @@ import {
 import {
   AnimalImportConflict,
   buildAnimalContradictions,
+  sampleParentImpactFor,
 } from './conflictResolver';
 import {
   PlatformImportPreview,
@@ -816,6 +817,13 @@ if (animalsById.size === 0 && breedings.length === 0 && careLogs.length === 0 &&
         `Detected ${missingPhotoZipRefsCount} animal photo reference(s) in your CSV data, but no image files are staged yet. Add the companion HerdBoss Photos .ZIP above if you'd like to import & optimize those photos automatically.`
       );
     }
+const sampleParentImpact = sampleParentImpactFor(
+      existingSnapshot.animals,
+      animalsById.values(),
+      speciesDetectedSet,
+      breedings
+    );
+    if (sampleParentImpact) warnings.push(sampleParentImpact.warning);
 const reportLines: string[] = [
       `Importer: ${HERDBOSS_PLATFORM_NAME}`,
       `Archives (${archiveNames.length}): ${archiveNames.join(', ')}`,
@@ -858,6 +866,7 @@ return {
       tasks,
       careLogs,
       shows,
+      sampleParentImpact,
       schemaDiagnosticReport: reportLines.join('\n'),
     };
 }
