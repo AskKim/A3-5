@@ -3,7 +3,7 @@
 
 **Last-Edited Timestamp:** 2026-12-01
 **Prompt Reusability:** Tuned to this repository (domain families, fixture owners, schema facts); reuse elsewhere by replacing §3's family table with the target tree's own
-**Preflight Lifecycle:** `[REUSABLE]` — scheduled on every sweep in Phase A of `prompts/preflight/uni/pf-launcher-uni.md`; never retired by `AGENT_SKIP_LINE`
+**Preflight Lifecycle:** `[REUSABLE]` — scheduled on every sweep in Phase A of `prompts/preflight/uni/pf-launcher-uni.md`; recorded in `docs/preflight-state.json`
 
 - **Step ID:** regression-check
 - **Phase & Lifecycle:** Phase A (ai-studio / freebuff) \[REUSABLE\]; read-only, needs no browser or dev server — a shell is used for one `git fetch` and one `git diff`, nothing else. The upgrade rehearsal needs a previous build, so it is recorded as `deferred_gates` for `backup-check` when that build is absent.

@@ -22,12 +22,11 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from '
 import { dirname } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { sweepStatus, trackOf } from './sweep-status.mjs';
-import { anchorSummary, phaseAScopeHash, retiredStepIds } from './state-facts.mjs';
+import { anchorSummary, phaseAScopeHash } from './state-facts.mjs';
 
 const STATE_PATH = 'docs/preflight-state.json';
 const CONFIG_PATH = 'prompts/preflight/uni/preflight.config.json';
 const MANIFEST_PATH = 'prompts/preflight/uni/manifest/preflight.manifest.json';
-const LAUNCHER_PATH = 'prompts/preflight/uni/pf-launcher-uni.md';
 const ANCHOR_FILE = 'CHANGELOG.md';
 const DEFAULT_SCOPE = ['src/', 'public/', 'index.html', 'package.json', 'manifest*'];
 const DEFAULT_STALE_HOURS = 24;
@@ -159,8 +158,7 @@ const storedAnchor = state.improvement_log_anchor ?? null;
 
 // Shared with the writer's release guard, never re-derived: a check that answers a different
 // question than the gate it advertises is worse than no check at all.
-const retired = retiredStepIds(LAUNCHER_PATH);
-const sweep = sweepStatus(state, manifestSteps, retired);
+const sweep = sweepStatus(state, manifestSteps);
 const requireSweep = args.includes('--require-sweep');
 
 const reasons = [];
@@ -208,7 +206,7 @@ const completedForRun = new Set(
 // is opened deliberately from `pf-release-uni.md` and ends in a human gate. The HEAD-pinned
 // freshness rule above is unchanged; only the step set is scoped here.
 const sweepSteps = manifestSteps.filter((step) => trackOf(step) === 'preflight');
-const nextStep = sweepSteps.find((step) => !completedForRun.has(step.id) && !retired.has(step.id));
+const nextStep = sweepSteps.find((step) => !completedForRun.has(step.id));
 
 const summary = {
   ok: reasons.length === 0,

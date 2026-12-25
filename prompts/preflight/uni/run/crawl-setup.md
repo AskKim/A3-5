@@ -3,7 +3,7 @@
 **Last Updated:** November 30, 2026, 12:00 PM CST **Execution & Standalone Mode:** Phase A (AI Studio) \[FIRST-TIME-SINGLE-USE\] in pf-launcher-uni.md; can also be read and run standalone.
 
 - **Step ID:** crawl-setup
-- **Phase & Lifecycle:** Phase A (ai-studio) \[FIRST-TIME-SINGLE-USE\] (retires via AGENT\_SKIP\_LINE)
+- **Phase & Lifecycle:** Phase A (ai-studio) \[FIRST-TIME-SINGLE-USE\]
 - **Allowed Diff Scope:** `public/robots.txt`, `public/sitemap.xml`, `index.html` (head/meta only), `public/404.html`; plus its own report files `prompts/preflight/uni/reports/crawl-audit.md` and `prompts/preflight/uni/reports/_triage.md`
 - **Companion Readme:** `prompts/preflight/uni/run/read/crawl-setup-readme.md`
 - **Log Entry:** `{ "step_id": "crawl-setup", "branch": "<branch-name>", "version": "<version-tag>", "head_sha": "<HEAD|sandbox-uncommitted>", "platform": "ai-studio", "status": "completed", "completed_at": "<YYYY-MM-DDTHH:MM:SSZ>", "touched_files": [] }`

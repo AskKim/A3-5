@@ -3,7 +3,7 @@
 **Last Updated:** November 28, 2026, 2:30 AM CST **Execution & Standalone Mode:** Phase A (AI Studio) \[FIRST-TIME-SINGLE-USE\] in pf-launcher-uni.md; can also be read and run standalone.
 
 - **Step ID:** ci-setup
-- **Phase & Lifecycle:** Phase A (ai-studio / freebuff) \[FIRST-TIME-SINGLE-USE\] (retires via AGENT\_SKIP\_LINE); reads workflow YAML and `package.json` only, never runs a workflow
+- **Phase & Lifecycle:** Phase A (ai-studio / freebuff) \[FIRST-TIME-SINGLE-USE\]; reads workflow YAML and `package.json` only, never runs a workflow
 - **Allowed Diff Scope:** `.github/workflows/` only, and only when a real gate gap is confirmed
 - **Companion Readme:** `prompts/preflight/uni/run/read/ci-setup-readme.md`
 - **Log Entry:** `{ "step_id": "ci-setup", "branch": "<branch-name>", "version": "<version-tag>", "head_sha": "<HEAD|sandbox-uncommitted>", "platform": "ai-studio", "status": "completed", "completed_at": "<YYYY-MM-DDTHH:MM:SSZ>", "touched_files": [] }`

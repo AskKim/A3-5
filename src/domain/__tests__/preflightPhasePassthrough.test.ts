@@ -29,24 +29,12 @@ const VERSION = '0.0.0-test';
 type Step = { id: string; phase?: string; track?: string };
 
 const manifest = JSON.parse(readFileSync(join(ROOT, MANIFEST_REL), 'utf8')) as { steps: Step[] };
-// The repo's launcher may be armed or partly retired depending on where a sweep left it, so these
-// tests retire one step themselves: a single-use line rewritten to the completed form. They then
-// drive the real logger against a fixture that carries exactly that launcher.
-const RETIRED_STEP = 'seed-handshake';
-const launcher = readFileSync(join(ROOT, LAUNCHER_REL), 'utf8')
-  .split('\n')
-  .map((line) =>
-    /^- \[ \].*step_id: seed-handshake/.test(line)
-      ? '- [SINGLE-USE-COMPLETED: 2026-12-01 | step_id: seed-handshake | AGENT_SKIP_LINE: DO NOT READ OR CALL THIS PROMPT FILE]'
-      : line
-  )
-  .join('\n');
-
-const retired = new Set([RETIRED_STEP]);
+// The launcher never rewrites itself: every step line stays armed, and completion lives only in
+// the ledger. These tests drive the real logger against a fixture that carries the real launcher.
+const launcher = readFileSync(join(ROOT, LAUNCHER_REL), 'utf8');
 
 const sweepSteps = manifest.steps.filter((step) => (step.track ?? 'preflight') === 'preflight');
-const runnable = (phase: string) =>
-  sweepSteps.filter((step) => step.phase === phase && !retired.has(step.id));
+const runnable = (phase: string) => sweepSteps.filter((step) => step.phase === phase);
 const phaseA = runnable('A');
 const phaseB = runnable('B');
 
@@ -185,13 +173,13 @@ describe('preflight phase pass-through', () => {
     expect(state.history.at(-1).branch).toBe(BRANCH);
   });
 
-  it('counts a retired single-use step as satisfied, and never resumes at one', () => {
+  it('counts every sweep step and resumes at the one still missing', () => {
     const dir = fixture();
     const missing = 'spaghetti-audit';
     const now = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
     const state = readState(dir);
     state.history = sweepSteps
-      .filter((step) => !retired.has(step.id) && step.id !== missing)
+      .filter((step) => step.id !== missing)
       .map((step) => ({
         step_id: step.id,
         branch: BRANCH,
@@ -214,7 +202,7 @@ describe('preflight phase pass-through', () => {
     expect(res.status).toBe(1);
     expect(summary.blocked_reasons).toContain('sweep_incomplete');
     expect(summary.sweep.missing).toEqual([missing]);
-    expect(summary.sweep.missing.some((id: string) => retired.has(id))).toBe(false);
+    expect(summary.sweep.total).toBe(sweepSteps.length);
     expect(summary.resume_step_id).toBe(missing);
   });
 });

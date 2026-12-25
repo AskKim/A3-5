@@ -9,7 +9,7 @@
 import { readdirSync, readFileSync, existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
-import { RETIRED, renderAll } from './gen-preflight.mjs';
+import { RETIRED_MARKER, renderAll } from './gen-preflight.mjs';
 
 const root = 'prompts/preflight/uni';
 const runDir = join(root, 'run');
@@ -149,12 +149,16 @@ if (existsSync(rcPath) && statSync(rcPath).size <= MAX_FILE_SIZE) {
 
 if (existsSync(cleanTemplate) && statSync(cleanTemplate).size <= MAX_FILE_SIZE) {
   const ct = readFileSync(cleanTemplate, 'utf8');
-  // Only an applied marker (a step line already retired) belongs in the check; the marker format
-  // itself appears in every launcher's static AGENT_EXCLUSION_PROTOCOL block, prefix-hashed and
-  // therefore required in the pristine template too. RETIRED requires a real `step_id`, so the
-  // `<step_id>` placeholder in that example never counts as a retirement.
-  if (ct.split('\n').some((line) => RETIRED.test(line))) {
+  // The launcher no longer rewrites itself. A step line carrying the removed retirement marker is
+  // a rollback to the old self-rewrite behaviour, in the template or in the launcher itself.
+  if (ct.split('\n').some((line) => RETIRED_MARKER.test(line))) {
     errors.push('Pristine template contains a retired SINGLE-USE-COMPLETED step line');
+  }
+}
+if (existsSync(launcher) && statSync(launcher).size <= MAX_FILE_SIZE) {
+  const lt = readFileSync(launcher, 'utf8');
+  if (lt.split('\n').some((line) => RETIRED_MARKER.test(line))) {
+    errors.push('Launcher contains a retired SINGLE-USE-COMPLETED step line; the launcher must never rewrite itself');
   }
 }
 

@@ -24,7 +24,7 @@ import {
   planSteps,
   sweepStatus,
 } from './sweep-status.mjs';
-import { anchorSummary, phaseAScopeHash, retiredStepIds } from './state-facts.mjs';
+import { anchorSummary, phaseAScopeHash } from './state-facts.mjs';
 
 const args = process.argv.slice(2);
 const getArg = (flag) => {
@@ -103,7 +103,6 @@ if (status === 'completed' && step?.human_signoff && !humanSignoff) {
 // remaining sweep-track steps in phase order, with the prompt and report each one owns. Writes
 // nothing and takes no lock, so it can be re-read at any point in the run. `--dry-run` on
 // preflight-run-context.mjs previews the environment; this previews the work.
-const launcherPath = 'prompts/preflight/uni/pf-launcher-uni.md';
 
 if (args.includes('--plan')) {
   const planPlatform = getArg('--platform') ?? 'freebuff';
@@ -115,11 +114,9 @@ if (args.includes('--plan')) {
     }
   })();
   const steps = manifestSteps();
-  // Retirement lives in the launcher itself: a single-use step that already ran has its line
-  // replaced with an AGENT_SKIP_LINE. Reading that marker is what keeps a plan from offering the
-  // step again — a plan built from the ledger alone silently re-opens every retired step.
-  const retired = retiredStepIds(launcherPath);
-  const { ordered, remaining } = planSteps(state, steps, planPlatform, retired);
+  // Every step line is always armed: the launcher never rewrites itself, and completion lives only
+  // in the ledger, so the plan comes from `history[]` alone.
+  const { ordered, remaining } = planSteps(state, steps, planPlatform);
   // A plan is read-only, so it reports a foreign ledger instead of refusing: the caller needs to
   // know before it logs the first step, and the first logged step is where the refusal lives.
   const thisBranch = getArg('--branch') ?? currentBranch();
@@ -134,11 +131,6 @@ if (args.includes('--plan')) {
         branch: stateBranch,
         current_branch: thisBranch,
         branch_mismatch: branchMismatch,
-        retired: [...retired].sort(),
-        rearm_hint:
-          retired.size > 0
-            ? `${retired.size} single-use step(s) are retired by AGENT_SKIP_LINE markers. Copy prompts/preflight/uni/templates/pf-launcher-uni-clean.md over prompts/preflight/uni/pf-launcher-uni.md to rearm them.`
-            : null,
         adopt_hint: branchMismatch
           ? `docs/preflight-state.json belongs to ${stateBranch}; this run is ${thisBranch}. Logging a step here refuses until you pass --adopt, and the other run's history stays in the file.`
           : null,
@@ -242,7 +234,7 @@ function sweepGap() {
       active_branch: currentBranch() ?? current.active_branch,
       target_version: currentVersion() ?? current.target_version,
     };
-    return sweepStatus(liveState, manifest.steps, retiredStepIds(launcherPath)).missing;
+    return sweepStatus(liveState, manifest.steps).missing;
   } catch (err) {
     return [`<state unreadable: ${err instanceof Error ? err.message : String(err)}>`];
   }
@@ -382,18 +374,17 @@ try {
   // The phase exits are derived from the manifest and this run's history, so the runner that did
   // the last Phase A step writes the exit itself. That is what makes the pass-through real: a
   // freebuff run is named in both brackets and continues into Phase B in the same run, and the next
-  // run reads Phase A as complete instead of restarting at a retired first step.
+  // run reads Phase A as complete instead of restarting at its first step.
   const steps = manifestSteps();
-  const retired = retiredStepIds(launcherPath);
-  const phaseA = phaseStatus(state, steps, 'A', retired);
-  const phaseB = phaseStatus(state, steps, 'B', retired);
+  const phaseA = phaseStatus(state, steps, 'A');
+  const phaseB = phaseStatus(state, steps, 'B');
   if (phaseA.complete && state.ai_studio_status !== 'completed') {
     state.ai_studio_status = 'completed';
     state.ai_studio_completed_at = nowUtc;
     state.ai_studio_commit_sha = head;
     if (!state.improvement_log_anchor) state.improvement_log_anchor = anchorSummary(anchorFile);
     if (!state.phase_a_scope_hash) state.phase_a_scope_hash = phaseAScopeHash();
-    const nextB = nextMissingStepId(state, steps, 'B', retired);
+    const nextB = nextMissingStepId(state, steps, 'B');
     if (nextB) state.resume_cursor = { phase: 'B', next_step_id: nextB };
     console.log(
       `PHASE_A_EXIT [${state.ai_studio_status}]: Phase A complete for ${branch} @ ${versionTag}. ` +
@@ -427,9 +418,8 @@ try {
   // what comes next, and when the launcher itself is finished. It reads the same plan the sweep
   // uses, prints only, and changes none of the records above.
   {
-    // Progress counts what this run may open, which is the plan: retired single-use steps belong
-    // to an earlier run and are named in one note rather than folded into the totals.
-    const plan = planSteps(state, steps, platform, new Set(retired));
+    // Progress counts what this run may open, which is the plan: every sweep step is in it.
+    const plan = planSteps(state, steps, platform);
     const recorded = new Set(
       (state.history ?? [])
         .filter((entry) => entry && entry.branch === branch && entry.version === versionTag)
@@ -442,12 +432,6 @@ try {
     const own = ofPhase(phase);
     if (own.done === 1) {
       console.log(`PROGRESS PHASE ${phase} START (${own.ordered} steps)`);
-      if (retired.size > 0) {
-        console.log(
-          `PROGRESS NOTE ${retired.size} single-use step(s) already retired (${[...retired].sort().join(', ')}); ` +
-            'copy templates/pf-launcher-uni-clean.md into the launcher to rearm them'
-        );
-      }
     }
     const nextStep = plan.remaining.find((candidate) => !recorded.has(candidate.id))?.id ?? null;
     console.log(
