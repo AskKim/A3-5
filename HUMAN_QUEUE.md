@@ -160,7 +160,7 @@ Choices about build behavior, the space a new feature may take, and which browse
 - **action:** Say what the rule should be: a cut somewhere else before a feature lands, a lower ceiling that every feature must fit inside, or a stated size of room a feature may take. No agent can pick this, because each answer changes what the app promises offline.
 - **done when:** The rule is written down beside the budget note, and the next feature is measured against it instead of against a ceiling that is already full.
 - **evidence:**
-  - `scripts/chunk-budget.json` :: "precacheKiB": 4667
+  - `scripts/chunk-budget.json` :: "precacheKiB": 4686
   - `docs/app/admin/IPHONE_UPDATE_PAGE_NOT_FOUND_2026-12-17.md` :: Kim ruled on 2026-12-17
 
 ## First-run and phone wording
@@ -266,7 +266,7 @@ Wording and field choices on the Herd screen and the Shows and E-Legs screens.
 - **note:** Raised by the 2026-12-22 animal page keeper walk (WALK-ANIMAL-1).
 - **evidence:**
   - `src/components/RouteHeading.tsx` :: className="sr-only"
-  - `src/components/herd/AnimalProfileView.tsx` :: <h2 className="font-display text-2xl sm:text-3xl font-semibold">
+  - `src/components/herd/AnimalProfileView.tsx` :: detailHeadingRef
 
 ### Decide what Born and live count mean on a litter
 
@@ -535,6 +535,42 @@ Calls about imported data, repeated imports, sweep campaigns and how offline mod
 - **evidence:**
   - `docs/app/admin/OFFLINE_SWITCH_BUILD_UPDATE_2026-12-17.md` :: the done condition is NOT met on the reload path
   - `docs/app/admin/OFFLINE_SWITCH_BUILD_UPDATE_2026-12-17.md` :: OFFLINE-STALE-FRESH-RELOAD-ON-1
+
+## Performance on a big herd
+
+<!-- human-queue-section: performance-big-herd -->
+
+Speed choices where the faster path trades against durability or what the keeper sees.
+
+### Binder pages in the complete backup: on, off, or off past a herd size
+
+- **id:** `decision-binder-default-in-backup`
+- **tier:** `soft`
+- **summary:** Batch 11: per-backup checkbox (on by default), thumbnail embeds, restore-cap warning; binder still built whole per species.
+- **action:** Choose: keep on-by-default, default off, or auto-uncheck past a stated animal count.
+- **done when:** Keeper confirms the binder default for big herds.
+- **evidence:**
+  - `src/components/hub/HubBackupPanel.tsx` :: backup-include-binders
+
+### Coalescing queued saves and the fallback mirror
+
+- **id:** `decision-save-coalescing-durability`
+- **tier:** `soft`
+- **summary:** Batch 11 cut per-save work, but each save still persists and mirrors before reporting; coalescing would widen the tab-kill loss window.
+- **action:** Choose: keep save-before-report durability, or coalesce with a stated loss window.
+- **done when:** Keeper confirms the durability/speed trade for rapid saves.
+- **evidence:**
+  - `src/storage/webSqliteAdapter.ts` :: mirrorSnapshotCache
+
+### Thumbnail budget by visible window vs primary-and-recent
+
+- **id:** `decision-thumbnail-visibility-budget`
+- **tier:** `soft`
+- **summary:** Batch 11 keeps primary then most-recent previews; true visibility ordering needs the herd screen to report on-screen rows.
+- **action:** Choose: keep primary-and-recent, or fund visible-window thumbnail priority.
+- **done when:** Keeper confirms how previews are rationed on a big herd.
+- **evidence:**
+  - `src/storage/photoHydration.ts` :: trimThumbnailsToBudget
 
 ## Pedigree and printing
 
