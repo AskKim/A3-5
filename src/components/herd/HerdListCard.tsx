@@ -238,7 +238,7 @@ export function HerdListCard({
                   <button
                     type="button"
                     onClick={() => {
-                      herdListScrollMemory.top = window.scrollY || 0;
+                      herdListScrollMemory.top = window.scrollY;
                       store.setSelectedAnimalId(a.id);
                     }}
                     aria-label={`Open ${a.name}`}

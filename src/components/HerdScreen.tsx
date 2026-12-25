@@ -1106,7 +1106,7 @@ export function HerdScreen({
       return;
     }
     const savedTop = herdListScrollMemory.top;
-    if (savedTop > 0) {
+    if (savedTop) {
       herdListScrollMemory.top = 0;
       scrollTo({ top: savedTop, left: 0, behavior: 'auto' });
     }
