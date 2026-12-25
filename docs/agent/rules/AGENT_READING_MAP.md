@@ -16,7 +16,8 @@ The runner loads `AGENTS.md` on its own. Read `prompts/master_system_prompt.md`,
 `docs/user-terms/USER_TERMS.md` and `docs/user-terms/HOUSEKEEPING.md` in full, once each, then run
 `npm run rules:load` once per session: it checks the three and writes a receipt. Do not open any of
 these files again.
-A Gemini session opens `GEMINI.md` directly. Freebuff does not load `FREEBUFF.md` on its own: a Freebuff chat opens it once when it follows the platform-file line in `AGENTS.md` §1, and holds it for the Freebuff delta alone.
+A Gemini session opens `GEMINI.md` directly. Run `npm run start:here` for the state of this checkout.
+Freebuff does not load `FREEBUFF.md` on its own: a Freebuff chat opens it once when it follows the platform-file line in `AGENTS.md` §1, and holds it for the Freebuff delta alone.
 
 ## 1. Read these pages only when they apply
 
@@ -35,9 +36,9 @@ larger than every source file in the project:
 | File | Bytes | Ask it this way instead |
 | --- | --- | --- |
 | `EXTRACTION_INVENTORY.md` | 77,243 | grep the file path you care about |
-| `MODULES.md` | 95,553 | `npm run list:modules` |
-| `KNOWLEDGE_BASE.md` | 153,288 | `rg` it for one answer — never read the whole render; the prose lives in `docs/knowledge/01-system-overview.md` onward |
-| `docs/decisions/decisions.json` | 141,948 | grep the decision id you need; `docs/decisions/INDEX.md` lists the ids — measure it, never open the whole file |
+| `MODULES.md` | 97,603 | `npm run list:modules` |
+| `KNOWLEDGE_BASE.md` | 153,571 | `rg` it for one answer — never read the whole render; the prose lives in `docs/knowledge/01-system-overview.md` onward |
+| `docs/decisions/decisions.json` | 146,341 | grep the decision id you need; `docs/decisions/INDEX.md` lists the ids — measure it, never open the whole file |
 
 Also skip unless the task names them: `import/` and `old/` (never imported, never built), `export/`,
 `docs/archive/`, `android-wrapper/` on an import-only boot, and `dist/` — read the source, not the

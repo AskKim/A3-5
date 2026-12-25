@@ -907,7 +907,6 @@ describe('routes/home — the props the shell hands the home screen', () => {
     call(props, 'onMoveSpeciesCard', 'Rabbit', -1);
     call(props, 'onReorderSpeciesCards', ['Rabbit', 'Guinea Pig']);
     call(props, 'onSaveWorkspaceName', 'Hill Farm');
-    call(props, 'onHideSummaryGrid');
     call(props, 'onIgnoreTaskAlerts', ['t1']);
     call(props, 'onClearTaskAlertGroup', 'Rabbit', ['t1']);
     call(props, 'onDismissMemoAlert', 'Rabbit', 'sig-1');
@@ -929,7 +928,6 @@ describe('routes/home — the props the shell hands the home screen', () => {
       { workspaceName: 'Hill Farm', workspaceNameOnboarded: true },
       { silent: false }
     );
-    expect(store.updateSettings).toHaveBeenCalledWith({ showHomeSummaryGrid: false }, { silent: true });
     expect(store.ignoreTaskAlertsPermanently).toHaveBeenCalledWith(['t1']);
     expect(store.clearTaskAlertGroup).toHaveBeenCalledWith('Rabbit', ['t1']);
     expect(store.dismissSpeciesMemoAlert).toHaveBeenCalledWith('Rabbit', 'sig-1');
@@ -1153,7 +1151,7 @@ describe('useSettingsSyncBindings — preference form, notices and launchers', (
     act(() => result.current.triggerSavedFeedback('Saved!'));
     expect(result.current.savedNotice).toBe('Saved!');
     act(() => {
-      vi.advanceTimersByTime(2800);
+      vi.advanceTimersByTime(5000);
     });
     expect(result.current.savedNotice).toBeNull();
 

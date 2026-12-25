@@ -36,6 +36,13 @@ import {
 import type { BreedingBindings } from './useBreedingBindings';
 import { RecordField } from '../RecordField';
 
+const SPREAD_ROW = 'flex items-center justify-between gap-2';
+
+const FIELD_LABEL = 'block text-xs font-medium text-[var(--workspace-muted)] mb-1';
+const SAGE_LINK = 'text-[11px] font-medium text-[var(--workspace-sage)] hover:underline inline-flex items-center gap-1 min-h-[44px] px-1 -mx-1';
+const NO_MATCH_HINT = 'Check the spelling or clear the search, or type a new name.';
+const FIELD_LABEL_PLAIN = 'block text-xs font-medium text-[var(--workspace-muted)]';
+
 const INPUT_CLASS = 'w-full min-h-[44px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm';
 
 type PairingLoggerSectionProps = Pick<
@@ -134,7 +141,7 @@ function buildChorePreviewHint(args: {
 }
 
 export function PairingLoggerSection(props: PairingLoggerSectionProps) {
-  const { animals, archivedCount, archivedDamSelection, archivedSireSelection, autoCascade, baseId, bredDateIso, breedingSubmitLock, canSubmitBreeding, cancelEditPairing, damId, editingPairing, females, geneticsPanelOn, handleLogSubmit, includeArchivedParents, loggerSectionRef, males, notes, previewTasks, quickDamName, quickSireName, resolvedCurrency, resolvedSchedule, serviceFeeDirection, serviceFeeInput, setAutoCascade, setBredDateIso, setDamId, setIncludeArchivedParents, setNotes, setQuickAddDam, setQuickAddSire, setQuickDamName, setQuickSireName, setServiceFeeDirection, setServiceFeeInput, setSireId, setStatus, sireId, speciesProfile, status, tasks, usingQuickDam, usingQuickSire } = props;
+  const { animals, archivedCount, archivedDamSelection, archivedSireSelection, autoCascade, baseId, bredDateIso, breedingSubmitLock, canSubmitBreeding, cancelEditPairing, damId, editingPairing, females, geneticsPanelOn, handleLogSubmit, includeArchivedParents, loggerSectionRef, males, notes, previewTasks, quickDamName, quickSireName, resolvedCurrency, resolvedSchedule, serviceFeeDirection, serviceFeeInput, setAutoCascade, setBredDateIso, setDamId, setIncludeArchivedParents, setNotes, setQuickAddDam, setQuickAddSire, setQuickDamName, setQuickSireName, setServiceFeeDirection, setServiceFeeInput, setSireId, setStatus, sireId, speciesProfile, status, usingQuickDam, usingQuickSire } = props;
   // A browser sandbox override must re-gate the genetics panel live; one subscription here covers
   // the check below, the same way `ModuleOwned` does it.
   useSyncExternalStore(
@@ -290,10 +297,10 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
               there cut long registered names off at the card edge. */}
           <div className="grid grid-cols-1 gap-4 items-start">
             <div className="space-y-1.5">
-              <div className="flex items-center justify-between gap-2">
+              <div className={SPREAD_ROW}>
                 <label
                   htmlFor={`${baseId}-sire`}
-                  className="block text-xs font-medium text-[var(--workspace-muted)]"
+                  className={FIELD_LABEL_PLAIN}
                 >
                   {parentLabels.sire}
                 </label>
@@ -301,7 +308,7 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
                   <button
                     type="button"
                     onClick={() => setQuickAddSire((v) => !v)}
-                    className="text-[11px] font-medium text-[var(--workspace-sage)] hover:underline inline-flex items-center gap-1 min-h-[44px] px-1 -mx-1"
+                    className={SAGE_LINK}
                   >
                     <UserPlus className="w-3 h-3" aria-hidden="true" />
                     {usingQuickSire ? 'Pick from herd' : 'Or type a new name'}
@@ -332,23 +339,23 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
                   value={sireId}
                   candidates={males}
                   includeArchivedParents={includeArchivedParents}
-                  placeholder={`Search ${speciesProfile.maleLabel}s (incl. archived)...`}
+                  placeholder={`Search ${speciesProfile.maleLabel}s...`}
                   emptyOptionLabel={`Select a ${speciesProfile.maleLabel}…`}
                   archivedSelection={archivedSireSelection}
                   currentParent={currentSireParent}
                   missingIdLabel="Sire"
                   showBlankTattooParens
-                  emptySearchHint="Check the spelling or clear the search, or type a new name."
+                  emptySearchHint={NO_MATCH_HINT}
                   onChange={(id) => setSireId(id)}
                 />
               )}
             </div>
 
             <div className="space-y-1.5">
-              <div className="flex items-center justify-between gap-2">
+              <div className={SPREAD_ROW}>
                 <label
                   htmlFor={`${baseId}-dam`}
-                  className="block text-xs font-medium text-[var(--workspace-muted)]"
+                  className={FIELD_LABEL_PLAIN}
                 >
                   {parentLabels.dam}
                 </label>
@@ -356,7 +363,7 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
                   <button
                     type="button"
                     onClick={() => setQuickAddDam((v) => !v)}
-                    className="text-[11px] font-medium text-[var(--workspace-sage)] hover:underline inline-flex items-center gap-1 min-h-[44px] px-1 -mx-1"
+                    className={SAGE_LINK}
                   >
                     <UserPlus className="w-3 h-3" aria-hidden="true" />
                     {usingQuickDam ? 'Pick from herd' : 'Or type a new name'}
@@ -387,13 +394,13 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
                   value={damId}
                   candidates={females}
                   includeArchivedParents={includeArchivedParents}
-                  placeholder={`Search ${speciesProfile.femaleLabel}s (incl. archived)...`}
+                  placeholder={`Search ${speciesProfile.femaleLabel}s...`}
                   emptyOptionLabel={`Select a ${speciesProfile.femaleLabel}…`}
                   archivedSelection={archivedDamSelection}
                   currentParent={currentDamParent}
                   missingIdLabel="Dam"
                   showBlankTattooParens
-                  emptySearchHint="Check the spelling or clear the search, or type a new name."
+                  emptySearchHint={NO_MATCH_HINT}
                   onChange={(id) => setDamId(id)}
                 />
               )}
@@ -403,7 +410,7 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
           <div className="grid grid-cols-1 gap-4">
             <RecordField
               htmlFor={`${baseId}-bred-date`}
-              labelClassName="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
+              labelClassName={FIELD_LABEL}
               label={<>Breeding Date</>}
             >
               <input
@@ -418,7 +425,7 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
 
             <RecordField
               htmlFor={`${baseId}-status`}
-              labelClassName="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
+              labelClassName={FIELD_LABEL}
               label={<>Initial Status</>}
             >
               <select
@@ -446,7 +453,7 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
             <div className="grid grid-cols-1 gap-4">
               <RecordField
                 htmlFor={`${baseId}-fee-direction`}
-                labelClassName="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
+                labelClassName={FIELD_LABEL}
                 label={<>Stud / Service Fee (Optional)</>}
               >
                 <select
@@ -467,7 +474,7 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
               {serviceFeeDirection !== 'none' && (
                 <RecordField
                   htmlFor={`${baseId}-fee-amount`}
-                  labelClassName="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
+                  labelClassName={FIELD_LABEL}
                   label={<>Fee Amount ({resolvedCurrency})</>}
                 >
                   <input
@@ -489,7 +496,7 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
           <input
             type="text"
             aria-label="Breeding notes"
-            placeholder="Breeding notes (e.g. 7:15 AM)"
+            placeholder="Breeding notes (e.g. 7 AM)"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             className={INPUT_CLASS}

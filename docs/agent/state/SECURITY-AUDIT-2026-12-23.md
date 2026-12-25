@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # State — full sweep security audit, release depth (2026-12-23)
 
-**Last-Edited Timestamp:** 2026-12-23
+**Last-Edited Timestamp:** 2026-12-25
 **Job:** Full sweep, report only, on fresh `AskKim/A3-5` `origin/main` `626699ea84e8a49e47b57dd9186b9c799d94ad7a`; release-depth security review focused on hostile imports (CSV, JSON, ZIP, SQLITE, ICS, PDF/photo) and database access. No source, test, gate, ceiling, prompt or deploy change.
 **Base:** `626699ea84e8a49e47b57dd9186b9c799d94ad7a` (`chore(registry): auto-claim, renumber, and rebuild renders`). Branch `freebuff/full-sweep-20261223`.
 **Owner exceptions applied:** human checks bypassed; GitHub settings/protection and alert-list items skipped; nothing under `prompts/` edited, launcher skipped and security prompts run by hand.
@@ -12,14 +12,14 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ### Short answer
 
-The app's main import and storage defenses held up: CSV and JSON backups cap bytes and rows and reject prototype keys, ZIP archives cap entries and bytes and reject zip bombs, SQLite restore checks the file header and app identity and keeps the old database if the import fails, and no imported string reaches a render sink unsandboxed or unsanitized. The remaining risk is chiefly **memory exhaustion from a hostile file on a keeper's device**, not stolen data:
+The app's main import and storage defenses held up: CSV and JSON backups cap bytes and rows and reject prototype keys, ZIP archives cap entries and bytes and reject zip bombs, SQLite restore checks the file header and app identity and keeps the old database if the import fails, and no imported string reaches a render sink unsandboxed or unsanitized. The audit found chiefly **memory exhaustion from a hostile file on a keeper's device**, not stolen data, and every finding in that group is now fixed:
 
-- a **PDF scan bomb** can expand a small PDF stream to gigabytes before the 8 MB output check (`HIGH`);
-- a **photo bomb** is now refused by its header dimensions before decode (`src/storage/webImageOptimizer.ts:428-430`, fixed in merge `d35f060b2`) (`MED`);
-- **ICS calendar** files over 2 MB, 10,000 lines or 1,000 events are now refused before parsing or rendering (`src/components/CalendarImportModal.tsx:98-100`, fixed in merge `d35f060b2`) (`MED`);
-- **SQLite and JSON restores** load every row with no row-count ceiling (`MED`, `MED`);
+- a **PDF scan bomb** could expand a small PDF stream to gigabytes before the 8 MB output check (`HIGH`); it is now fixed: PDF streams inflate through a bounded streaming inflater that stops at 8 MB (`src/engine/primitives/pdfDocumentExtractor.ts:69-95`, fixed in merge `96b449df6`, engine `0.1.0-alpha.5`);
+- a **photo bomb** is now refused by its header dimensions before decode (`src/storage/webImageOptimizer.ts:429-431`, fixed in merge `d35f060b2`) (`MED`);
+- **ICS calendar** files over 2 MB, 10,000 lines or 1,000 events are now refused before parsing or rendering (`src/components/CalendarImportModal.tsx:106-108,671`, fixed in merge `d35f060b2`) (`MED`);
+- **SQLite and JSON restores** are now capped at 25,000 rows per table or 25,000 entries per collection before loading or mapping (`src/storage/sqliteSnapshotReaders.ts:96-102` and `src/domain/workspaceBackupParsing.ts:203-207`, fixed in merge `00eacd950`) (`MED`, `MED`);
 - passphrase exports now default to **PBKDF2 at 600,000 iterations** (`src/domain/encryptedExport.ts:25`, fixed in merge `2c4cbf4c6`); the engine's generic 100,000 default is unchanged and unused by passphrase exports (`MED`);
-- a forged ZIP header can make an entry silently truncate (`LOW`);
+- a forged ZIP header that could make an entry silently truncate is now refused: each entry's declared size is checked against the bytes it really produces (`src/engine/primitives/sanitization.ts:268,319-350`, fixed in merge `96b449df6`, engine `0.1.0-alpha.5`) (`LOW`);
 - two third-party GitHub Actions are tag-pinned, not SHA-pinned (`LOW`), against an existing owner no-SHA-pinning decision;
 - the native Android backup vault is still plaintext, already documented (`INFO`).
 
@@ -27,15 +27,15 @@ The app's main import and storage defenses held up: CSV and JSON backups cap byt
 
 ### The five worst in plain words
 
-1. **A small PDF can blow up memory (`HIGH`).** The PDF scanner inflates compressed page streams first and asks how large they are only afterwards. A tiny file can expand to gigabytes and freeze or crash the app.
+1. **A small PDF could blow up memory (`HIGH`) — fixed.** The PDF scanner used to inflate compressed page streams first and ask how large they were only afterwards. A tiny file could expand to gigabytes and freeze or crash the app. It is fixed: streams now inflate through a bounded streaming inflater that stops at 8 MB (`src/engine/primitives/pdfDocumentExtractor.ts:69-95`, fixed in merge `96b449df6`, engine `0.1.0-alpha.5`).
    Explain it like I'm 5: a tiny suitcase that keeps unfolding into a giant balloon, and we only check its size after it has filled the room.
-2. **A photo is unpacked before we check its size (`MED`) — fixed.** The photo picker asks the browser to decode the whole picture first, then checks its width, height and total pixels. A small file with huge dimensions can exhaust memory before the refusal. It is fixed: header dimensions are checked before decode (`src/storage/webImageOptimizer.ts:428-430`, fixed in merge `d35f060b2`).
+2. **A photo is unpacked before we check its size (`MED`) — fixed.** The photo picker asks the browser to decode the whole picture first, then checks its width, height and total pixels. A small file with huge dimensions can exhaust memory before the refusal. It is fixed: header dimensions are checked before decode (`src/storage/webImageOptimizer.ts:429-431`, fixed in merge `d35f060b2`).
    Explain it like I'm 5: we open the giant present before reading the label that says it is too big.
-3. **A calendar file has no size cap (`MED`) — fixed.** The `.ics` picker reads the whole file, splits and parses every line synchronously, and renders all events with no byte or event limit. A huge or crafted calendar can hang the screen. It is fixed: files over 2 MB, 10,000 lines or 1,000 events are refused before parsing (`src/components/CalendarImportModal.tsx:98-100`, fixed in merge `d35f060b2`).
+3. **A calendar file has no size cap (`MED`) — fixed.** The `.ics` picker reads the whole file, splits and parses every line synchronously, and renders all events with no byte or event limit. A huge or crafted calendar can hang the screen. It is fixed: files over 2 MB, 10,000 lines or 1,000 events are refused before parsing (`src/components/CalendarImportModal.tsx:106-108,671`, fixed in merge `d35f060b2`).
    Explain it like I'm 5: someone can hand us a calendar scroll that never ends, and we read every line before saying stop.
-4. **A SQLite backup can hold millions of tiny rows (`MED`).** The byte cap is 250 MB, but the preview and restore read every table into memory row by row with no row ceiling. A hostile database can make the preview run out of memory before the keeper confirms anything.
+4. **A SQLite backup could hold millions of tiny rows (`MED`) — fixed.** The byte cap is 250 MB, but the preview and restore used to read every table into memory row by row with no row ceiling. A hostile database could make the preview run out of memory before the keeper confirms anything. It is fixed: each table now stops at 25,000 rows with a clear refusal before a row explosion (`src/storage/sqliteSnapshotReaders.ts:96-102`, fixed in merge `00eacd950`).
    Explain it like I'm 5: the box is allowed to weigh 250 pounds, but inside it is a million tiny marbles we try to hold at once.
-5. **A JSON backup can also hold millions of tiny records (`MED`).** The 150 MB cap is checked, then the whole JSON is parsed and mapped with no collection-count ceiling; 150 MB of minimal entries expands into far more memory than a phone has.
+5. **A JSON backup could also hold millions of tiny records (`MED`) — fixed.** The 150 MB cap was checked, then the whole JSON used to be parsed and mapped with no collection-count ceiling; 150 MB of minimal entries could expand into far more memory than a phone has. It is fixed: any top-level collection over 25,000 entries is refused before mapping (`src/domain/workspaceBackupParsing.ts:203-207`, fixed in merge `00eacd950`).
    Explain it like I'm 5: a long shopping list under the weight limit can still have a million lines we try to copy by hand.
 
 ### What did not run, and why
@@ -78,7 +78,7 @@ The app's main import and storage defenses held up: CSV and JSON backups cap byt
 
 ### Verdict
 
-`FLAG` — **CRIT 0 · HIGH 1 · MED 4 · LOW 2 · INFO 1**. Report-only; no source fixes applied. Every finding is at `path:line` with the check that prompted it and one line of proof. Smallest fixes are given for the HIGH and all lower findings for owner triage.
+`FLAG` — **CRIT 0 · HIGH 1 · MED 5 · LOW 2 · INFO 1**. Report-only; no source fixes applied. Every finding is at `path:line` with the check that prompted it and one line of proof. Smallest fixes are given for the HIGH and all lower findings for owner triage.
 
 ### Track — Secrets and credentials
 
@@ -117,6 +117,8 @@ The app's main import and storage defenses held up: CSV and JSON backups cap byt
   **Proof:** code read plus fflate `unzipSync`/`inflateSync` source (`node_modules/fflate/esm/browser.js:2732` and inflate path) confirming `inflateSync` without `out` returns a fully materialized `Uint8Array`; only the post-hoc length check exists here. (ZIP's own ratio guard in fflate does not apply to raw PDF Flate streams.)
   **Smallest fix:** replace both calls with fflate streaming `Unzlib`/`Inflate` instances that stop and return `null` as soon as cumulative output exceeds `MAX_PDF_STREAM_UNCOMPRESSED_BYTES` (or use a fixed-size output with explicit overflow rejection), before allocating beyond 8 MB.
   **Explain it like I'm 5:** a tiny compressed page can unfold into a huge balloon, and we only measure it after it has filled the room.
+
+  **Fixed (2026-12-25, merge `96b449df69799f5dcde2bb4b3d0a3273806440c0`, engine `0.1.0-alpha.5`):** `@askkim/offline-pwa-engine` 0.1.0-alpha.5 now inflates PDF Flate streams through a bounded streaming inflater (`MAX_PDF_STREAM_UNCOMPRESSED_BYTES = 8 * 1024 * 1024` in `src/engine/primitives/pdfDocumentExtractor.ts`), and A3-5 consumes it via the alpha.5 pin. Pinned by the engine arm test "refuses a small stream that would expand to many times the cap, for both wrappers".
 
 - **F2 — MED — Photo decoded before dimension/pixel check.**
   `src/storage/webImageOptimizer.ts:297` calls `decodeBlobToCanvasSource` before the dimension/pixel guard at `:309-322`; `packages/engine/src/utils/canvasUtils.ts:81-83` calls `createImageBitmap(blob)` with no dimension pre-check (fallback HTMLImageElement at `:95-113`).
@@ -159,6 +161,8 @@ The app's main import and storage defenses held up: CSV and JSON backups cap byt
   **Smallest fix:** stream entries with fflate's streaming unzip, track actual inflated bytes per entry, and reject when actual output exceeds declared/max bytes or does not match the header; verify CRC/size before returning the map.
   **Patch ready, BLOCKED on the engine publish (2026-12-23, SEC-FIX-ZIP-HEADER-1):** the patch is parked at `AskKim/staging` `plans/SEC-FIX-ZIP-HEADER-1.patch.md` and tested in a clean clone of engine `a4d11ac` with fflate 0.8.4. It replaces `unzipSync` with fflate's streaming `Unzip` plus `UnzipInflate`/`UnzipPassThrough`, counts real inflated bytes per entry, keeps every cap and current refusal message, and adds `Entry "…" inside "…" is damaged: its size does not match its header. Check the backup file.` for an entry that passes its declared size or ends short. Tests: `engineTailResiduals.test.ts`, `portableVaultCaps.test.ts` and `archiveAndCsvUtilsRefusals.test.ts` passed 54/54; `npx tsc --noEmit` clean; `npm run verify:gates` passed all four engine checks. The new test is `refuses a forged entry size that hides clipped or extra bytes, and still unpacks a normal archive`. It cannot land in A3-5 until `@askkim/offline-pwa-engine` is published; no publish was done.
 
+  **Fixed (2026-12-25, merge `96b449df69799f5dcde2bb4b3d0a3273806440c0`, engine `0.1.0-alpha.5`):** `@askkim/offline-pwa-engine` 0.1.0-alpha.5 now checks each ZIP entry's declared size against the bytes it really produces, and A3-5 consumes it via the alpha.5 pin. Pinned by `archiveAndCsvUtilsRefusals.test.ts` "refuses a forged entry size that hides clipped or extra bytes, and still unpacks a normal archive".
+
 - **F8 — INFO — Known documented plaintext native backup vault.**
   `android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/NativeBackupVault.kt:40-41` (KDoc: snapshots are plaintext, not encrypted at rest; follow-up tracked). Carried forward from `SCANNER-POSTTAG-1-SECURITY-2026-12-22.md`; no regression and no new label claiming encryption. Not a crash/wipe finding, listed for completeness.
 
@@ -183,13 +187,13 @@ The app's main import and storage defenses held up: CSV and JSON backups cap byt
 
 | Item | Status | Owner / next step |
 | --- | --- | --- |
-| F1 PDF Flate output bomb | HIGH BLOCKED on the engine publish (step 3_run; patch parked at `AskKim/staging` `plans/SEC-FIX-PDF-FLATE-1.patch.md`) | Exact step: commit and test the parked patch on `AskKim/offline-pwa-engine` main, bump the engine from `0.1.0-alpha.3` to `0.1.0-alpha.4`, publish a GitHub Release or run `.github/workflows/npm-publish.yml` with `dry_run` off; then land A3-5 part two with the submodule, dependency and lockfile bump, the PDF tests, `npx tsc --noEmit` and `npm run verify:gates`. Both patches (F1 and F7) go out in one publish, so one publish clears F1 and F7. |
+| F1 PDF Flate output bomb | HIGH fixed in `@askkim/offline-pwa-engine` 0.1.0-alpha.5, landed in A3-5 merge `96b449df69799f5dcde2bb4b3d0a3273806440c0` | Engine now inflates PDF Flate streams through a bounded streaming inflater (`MAX_PDF_STREAM_UNCOMPRESSED_BYTES`); A3-5 takes it via the alpha.5 pin. Pinned by the engine arm test "refuses a small stream that would expand to many times the cap, for both wrappers". |
 | F2 photo pre-decode dimensions | MED fixed in merge `d35f060b2` (commit `c1337ac26`) | Header dimensions for PNG/JPEG/WebP/GIF are checked before decode against the existing 16,384 px side and 100,000,000 pixel limits; post-decode guard kept; test `webImageOptimizer.test.ts` "rejects a tiny image whose header declares oversized dimensions before decoding". |
 | F3 ICS size/event caps | MED fixed in merge `d35f060b2` (commit `c1337ac26`) | `CalendarImportModal` refuses files over 2 MB before `file.text()` and caps at 10,000 lines / 1,000 events before parse/render; test `calendarImportModalArms.render.test.tsx` "refuses an oversized calendar file before reading and a calendar with too many events". |
 | F4 SQLite row cap | MED fixed in merge `00eacd950` (commit `47a39822d`) | `queryObjectsFromDb` caps each table at 25,000 rows and refuses with the backup-too-large class of message before a row explosion; preview/import refusal leaves the old database in place. Test `sqliteSnapshotReaders.test.ts` "refuses a table with one row over the cap, and still reads a normal snapshot"; byte ceilings unchanged. |
 | F5 JSON collection caps | MED fixed in merge `00eacd950` (commit `47a39822d`) | `parseWorkspaceBackupHeader` caps every top-level collection array at 25,000 entries before mapping (all 23 named collections); test `domainEngineResiduals.test.ts` "refuses a backup with one entry over any collection cap before mapping, and still parses a normal one"; byte ceilings unchanged. |
 | F6 PBKDF2 floor | MED fixed | New passphrase-export default is 600,000 (OWASP guidance; ~126 ms in Node, a short wait on a slow phone), header count kept and old 210,000 files still open; engine generic 100,000 default is unused by passphrase exports and waits on an engine npm publish. |
-| F7 ZIP forged-size silent truncation | LOW BLOCKED on the engine publish (step 3_run; patch parked at `AskKim/staging` `plans/SEC-FIX-ZIP-HEADER-1.patch.md`) | Exact step: commit and test the parked patch on `AskKim/offline-pwa-engine` main, bump `packages/engine/package.json` from `0.1.0-alpha.3` to `0.1.0-alpha.4`, publish a GitHub Release (runs `.github/workflows/npm-publish.yml`) or run that workflow by hand with `dry_run` off; then land A3-5 part two: submodule bump, dependency and lockfile bump, focused ZIP/archive tests, `npx tsc --noEmit`, `npm run verify:gates`, page update. |
+| F7 ZIP forged-size silent truncation | LOW fixed in `@askkim/offline-pwa-engine` 0.1.0-alpha.5, landed in A3-5 merge `96b449df69799f5dcde2bb4b3d0a3273806440c0` | Engine now checks each ZIP entry's declared size against the bytes it really produces; A3-5 takes it via the alpha.5 pin. Pinned by `archiveAndCsvUtilsRefusals.test.ts` "refuses a forged entry size that hides clipped or extra bytes, and still unpacks a normal archive". |
 | F8 third-party action tags | LOW open, owner decision | Pin `setup-bun`/`setup-gradle` to SHA if policy changes; currently matches `2026-12-09-no-action-sha-pinning`. |
 | F9 native vault plaintext | INFO tracked | Existing documented follow-up; no new regression. |
 | Strict YAML workflow validation | BLOCKED (PyYAML absent) | Install PyYAML or run CI actionlint/YAML validation; structural fallback passed. |
@@ -206,4 +210,4 @@ The app's main import and storage defenses held up: CSV and JSON backups cap byt
 - `docs/README.md`, `docs/agent/README.md`, `docs/agent/LIVE_DOCS.txt` (index rows for this page)
 - `docs/agent/team/wire/chats.md` and `docs/agent/team/wire/INDEX.md` (one chats wire entry, if appended)
 
-SEVERITY: crit=0 high=1 med=4 low=2 info=1
+SEVERITY: crit=0 high=1 med=5 low=2 info=1

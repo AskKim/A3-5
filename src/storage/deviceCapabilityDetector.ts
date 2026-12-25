@@ -30,8 +30,10 @@ import {
   getSafeStorageManager,
 } from './storageProbes';
 
-const HOME_DISMISSED_KEY = 'pedigree.deviceCapability.homeDismissed.v1';
-const SETTINGS_DISMISSED_KEY = 'pedigree.deviceCapability.settingsDismissed.v1';
+import { scopeStorageKey } from './storageNamespace';
+
+const HOME_DISMISSED_KEY = scopeStorageKey('pedigree.deviceCapability.homeDismissed.v1');
+const SETTINGS_DISMISSED_KEY = scopeStorageKey('pedigree.deviceCapability.settingsDismissed.v1');
 
 interface PerformanceWithMemory extends Performance {
   memory?: {

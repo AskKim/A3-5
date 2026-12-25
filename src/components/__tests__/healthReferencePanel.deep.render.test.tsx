@@ -12,7 +12,7 @@
 
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { IPlatformBridge, PlatformShellType } from '@engine/bridge';
+import type { IPlatformBridge, PlatformShellType } from '@engine/bridge/index';
 import type {
   PreferredWikiSource,
   RestrictedWikiSource,

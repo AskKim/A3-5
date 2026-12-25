@@ -13,7 +13,7 @@ import fs from 'node:fs';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { ComponentProps, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { IPlatformBridge, PlatformCapabilities, PlatformShellType } from '@engine/bridge';
+import type { IPlatformBridge, PlatformCapabilities, PlatformShellType } from '@engine/bridge/index';
 import type { BinderOptions } from '../../domain/binder';
 import type { BatchPrintOptions } from '../../domain/batchPrint';
 import type { PedigreePrintOptions } from '../../domain/syncAndExports';

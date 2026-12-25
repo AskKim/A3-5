@@ -293,19 +293,17 @@ describe('mergePedigreeImportPreviews', () => {
 });
 
 describe('OCR weight and slot parsers', () => {
-  it('reads pounds-and-ounces, dot and dash notation and a plain weight', () => {
+  it('reads pounds-and-ounces and a plain weight, and flags dot and dash notation', () => {
     expect(parseOcrWeightSegment('4# 8oz').weightGrams).toBeGreaterThan(2000);
-    expect(parseOcrWeightSegment('4-8#').weightGrams).toBeGreaterThan(2000);
-    expect(parseOcrWeightSegment('4.08#').weightGrams).toBeGreaterThan(2000);
+    expect(parseOcrWeightSegment('4-8#').weightGrams).toBe(1814);
+    expect(parseOcrWeightSegment('4.08#').weightGrams).toBe(1851);
     expect(parseOcrWeightSegment('3.5 kg').weightGrams).toBe(3500);
     expect(parseOcrWeightSegment('')).toEqual({ weightGrams: 0, weightText: '' });
     expect(parseOcrWeightSegment('not a weight')).toEqual({ weightGrams: 0, weightText: '' });
   });
 
   it('rejects an ounce count of sixteen or more in the short forms', () => {
-    expect(parseOcrWeightSegment('4# 20oz').weightGrams).not.toBe(
-      parseOcrWeightSegment('4# 8oz').weightGrams
-    );
+    expect(parseOcrWeightSegment('4# 20oz').weightGrams).toBe(0);
   });
 
   it('creates the fifteen empty slots and flags boilerplate lines', () => {

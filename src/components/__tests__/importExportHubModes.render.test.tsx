@@ -61,7 +61,7 @@ import {
 import type { VaultBackupMetadata } from '../../domain/backupVault';
 import type { RollingBackupMeta } from '../../storage/storageProtection';
 import type { ColdStoreIndexEntry } from '../../domain/backupVault';
-import type { IPlatformBridge } from '@engine/bridge';
+import type { IPlatformBridge } from '@engine/bridge/index';
 import { ImportExportHubScreen } from '../ImportExportHubScreen';
 
 const downloads = {

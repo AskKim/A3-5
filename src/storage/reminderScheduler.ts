@@ -20,6 +20,7 @@
 
 import { detectDesktopShellType, type DesktopHostLike } from '@engine/bridge/desktopBridgeAdapter';
 import { logDiagnosticEvent } from './crashLogger';
+import { scopeStorageKey } from './storageNamespace';
 
 interface TauriEventHost {
   __TAURI_INTERNALS__?: { invoke?: (cmd: string, args?: Record<string, unknown>) => Promise<unknown> };
@@ -73,7 +74,7 @@ export interface ReminderDeliveryResult {
   permission: ReminderPermissionState;
 }
 
-const STORAGE_KEY = 'pedigree.reminders.v1';
+const STORAGE_KEY = scopeStorageKey('pedigree.reminders.v1');
 const MAX_DELIVERED_KEYS = 200;
 
 const EMPTY_STATE: ReminderPersistedState = {

@@ -1,43 +1,36 @@
-# Reusability Audit | 2026-12-24T20:06:17Z | freebuff | preflight-alpha4-sweep-2026-12-24 @ 6344e6f8
+# Reusability Audit | 2026-12-25T06:50:00Z | freebuff | sweep-alpha4-main-2026-12-25 @ 10e732051
 
 ## Verdict
-PASS (flagged=0 unresolved=0)
+Already done PASS (flagged=0 unresolved=0)
 
 ## Inventory
-Re-run on `main` commit `6344e6f865fde7bcca049154734b336d575f09d1` (fresh `origin/main`, 2026-12-24) on branch `preflight-alpha4-sweep-2026-12-24`. Report-only full-sweep step: no source, test, gate, ceiling, manifest, prompt-rule, `AGENTS.md`, master prompt, deploy-file or live-repo change.
+Re-run on `main` commit `10e732051` (newest `origin/main`, 2026-12-25; refreshes the same-day `9bf8663c7` run across 48 changed Phase-A scope files, including the Home split into `src/components/home/*`) on branch `sweep-alpha4-main-2026-12-25`. Report-only sweep step: no source, test, gate, ceiling, manifest, prompt-rule, `AGENTS.md`, master prompt, deploy-file or live-repo change.
 
-Checks run (all exit 0):
-- `npm run lint` (`tsc --noEmit`) — exit 0.
-- `npm run verify:engine` — exit 0.
-- `npm run verify:layers` — exit 0: 0 allowlisted legacy violations, 0 new, 809 non-test files scanned across 2 source roots (`src`: 709, `packages/engine/src`: 100); 0 circular module imports.
-- `npm run verify:extraction` — exit 0: isolated `packages/engine/src/engine` + `packages/engine/src/features` + `packages/engine/src/utils` compiled with zero domain/app/storage files; 74 test files / 857 tests passed.
-- `npm run verify:static` (`verify:contrast` + `verify:facades`) — exit 0: contrast 72 pairs, lowest 3.11:1; 321 component files reach the store through the facades.
-- `npm run scan:duplicate-helpers` — exit 0: 62 helper-name groups declared in 2+ `src/` production files with different bodies (app `src/` only; the scanner does not walk `packages/engine`).
+Checks run:
+- `npm run -s verify:layers` — exit 0: 0 allowlisted legacy, 0 new; 824 non-test files across 2 roots (`src`: 724, `packages/engine/src`: 100); 0 circular module imports.
+- `npm run -s verify:engine` — exit 0.
+- `npm run -s verify:extraction` — exit 0: isolated `packages/engine/src/{engine,features,utils}` compiled with zero domain/app/storage files; 80 test files / 971 tests passed.
+- `npm run -s verify:static` (`verify:contrast` + `verify:facades`) — exit 0: contrast 130 pairs, lowest 3.16:1; 336 component files reach the store through the facades.
+- `npm run -s verify:modules` — exit 0: 109 framework/non-content + 714 content-specific modules (823 total), synced.
+- `npm run -s scan:duplicate-helpers` — exit 0: COUNT 4 helper-name groups with different bodies (`detectCurrentDeviceTier`, `fail`, `plural`, `walk`; 2-3 sites each in `src/` only; scanner does not walk `packages/engine`), down from 62 in the previous report.
+- `npm run -s lint` (`tsc --noEmit`) — exit 1, NOT A PASS: local clone fault (`node_modules` engine `0.1.0-alpha.4` vs pinned `0.1.0-alpha.5`; missing alpha.5 type options). Not a repo source change and not counted as a pass.
+- `npm run -s verify:chunks` — carried from `9bf8663c7`, not rerun here: exit 0 on existing dist.
 
 Static measurements:
-- Shared surfaces inspected: `packages/engine/src/engine` (111 files, 61 non-test), `packages/engine/src/features` (44 files, 30 non-test), `packages/engine/src/utils` (21 files, 9 non-test), `src/utils` (22 files, 11 non-test). Non-test production files: 100 in `packages/engine/src`, 11 in `src/utils`.
-- Domain-word scan (`breed|animal|pedigree|herd|litter|sire|dam|ear ?tag|barn`, case-insensitive) over the shared dirs: 4 non-test files, all false positives on "damaged"/"damage" (`packages/engine/src/engine/primitives/crypto.ts`, `sanitization.ts`, `render/pdfWriter.ts`, `storage/sqliteWasmStorageAdapter.ts`). `src/utils/freshShellReload.ts` is now app-neutral: the `pedigree_*` constants moved to `src/domain/freshShellReloadKeys.ts`. No portable shared source file carries a livestock/pedigree term.
-- Host globals in shared source: only guarded capability-probing or lifecycle uses in `packages/engine/src/engine/storage/browserProbes.ts`, `crossTabSync.ts` and `lifecycleCoordinator.ts`; no unguarded `window` / `document` / `localStorage` in a shared primitive.
-- Cross-package same-name scan (engine declarations vs app `src/` declarations): deliberate facades and thin adapters remain; the 2 duplicated copies recorded below are now closed (both import the engine export).
-- Duplicated line count removed this run: the 2 open copies (`formatUtcStamp`, `sliceUtf16Safe`) replaced by imports from `@engine/*`.
-- No `docs/decisions/decisions.json` row: no structural, storage or lifecycle choice changed this run.
+- Shared surfaces: `packages/engine/src` (100 non-test files) and `src/utils` (11 non-test production files); engine pin submodule `packages/engine` `c169fd1` (alpha.5), package dependency `@askkim/offline-pwa-engine` `0.1.0-alpha.5`.
+- Prior findings remain closed on this tip: `formatUtcStamp` and `sliceUtf16Safe` import from `@engine/*`; shared source has no livestock/pedigree terms; no unguarded host globals in shared primitives.
+- `verify:extraction` proves the engine surface compiles and tests standalone with no Pedigree layer (80 files / 971 tests).
+- Duplicated line count removed this run: 0 (report-only refresh; no new copy found; 4 name-collision helper groups remain listed above).
 
-What changed since the 2026-12-24T04:06Z report (`a93c4d79`):
-- Engine pin: submodule `packages/engine` at `b0d65fc8cdcb10beeda46da257a0f30b87661b22` (`v0.1.0-alpha.4`); npm `@askkim/offline-pwa-engine` `0.1.0-alpha.4` (was `v0.1.0-alpha.3` / `9dc381f` / npm alpha.3).
-- Prior findings closed on main: species backup/migration actions now have one owner (`src/hooks/workspaceStore/useSpeciesBackupAndMigration.ts`; `useSpeciesDataActions.ts:41-42,110` re-exports them); `escapeIcsText` now imports `@engine/codecs/textFormats` (`src/domain/calendarImportSample.ts:23`); `escapeRegExp` now imports `@engine/primitives/sanitization` (`src/domain/healthReference.ts:15`, `src/domain/supportBundleText.ts:13`); `toBase64Url` now imports `@engine/binaryEncoding` (`src/storage/cloudAppFolderSync.ts:45`); app brand keys moved out of `src/utils/freshShellReload.ts` (`src/domain/freshShellReloadKeys.ts`).
-- Still open / found on this tip: none — both prior copies are closed on this tip (`formatUtcStamp` imports `@engine/codecs/icsStamp`, `sliceUtf16Safe` imports `@engine/storage/opfsStream`).
-
-Estimated Reusability: 100% — the engine package (100 non-test files, 857 tests) compiles standalone with zero domain/app/storage imports and zero livestock terms in portable source; the app holds deliberate facades with no open leak into the engine; no open duplicated copies remain.
+Estimated Reusability: 100% — engine package (100 non-test files, 971 isolated tests) compiles standalone; app facades keep 336 component files off concrete stores; no open full-copy duplication found.
 
 ## Unresolved
 
-(none — both prior findings are fixed on this tip; the table is empty)
+(none — no reusability defect opened on this tip; 4 divergent helper-name groups remain tracked by the scanner and the existing LOW debt)
 
-Triage family: `REUSABILITY` is **not declared** in `prompts/preflight/uni/manifest/preflight.manifest.json` under `coverage.triage`, so `prompts/preflight/uni/reports/_triage.md` was left untouched. Exact line for the owner to add (or log):
+Triage family: `REUSABILITY` is **not declared** in `manifest.coverage.triage`, so `_triage.md` was left untouched. Exact line for the owner: `REUSABILITY: PASS (0 CRIT, 0 HIGH, 0 MED, 0 LOW, score 100) — 2026-12-25 -> prompts/preflight/uni/reports/reusability-audit.md`.
 
-`REUSABILITY: PASS (0 CRIT, 0 HIGH, 0 MED, 0 LOW, score 100) — 2026-12-24 -> prompts/preflight/uni/reports/reusability-audit.md`
-
-Checks that could not run here (not presented as passes): full `npm run verify` (the whole-suite `verify:coverage` plus `verify:test-baseline`), and the build-only/browser gates (`verify:chunks`, `verify:hidden-omission`, `verify:bundle-budget`, `verify:reflow-browser`, `verify:click-through`). This is a static duplication/parameterisation/portability audit and a report-only sweep step; the landing/CI gates own those suites. A shell was available for the static gates above, so no `deferred_gates` entry was recorded.
+Checks that could not run here (not presented as passes): `npm run lint` (stale local `node_modules` engine alpha.4 vs pinned alpha.5); full `npm run verify` (`verify:gates`, `verify:coverage`, `verify:test-baseline`); build-only/browser gates (`npm run build`, `verify:hidden-omission`, `verify:reflow-browser`, `verify:click-through`). This is a static audit; the landing/CI gates own those suites.
 
 ## Files Changed
 `prompts/preflight/uni/reports/reusability-audit.md`

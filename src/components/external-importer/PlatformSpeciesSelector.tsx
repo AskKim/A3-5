@@ -157,7 +157,8 @@ export function PlatformSpeciesSelector(props: PlatformSpeciesSelectorProps) {
                   }
                 }
               }}
-              placeholder="Select or type any species (e.g. Goat, Yak, Duck)..."
+              placeholder="Species..."
+              title="Select or type any species (e.g. Goat, Yak, Duck)..."
               className="w-full min-w-0 min-h-[44px] pl-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-base font-medium"
             />
             <button

@@ -1633,7 +1633,6 @@ export function buildFullPredefinedSampleSnapshot(
     themeMode: existingSettings?.themeMode || 'dark',
     customColors: existingSettings?.customColors,
     imageOptimizationPreset: existingSettings?.imageOptimizationPreset || 'balanced',
-    showHomeSummaryGrid: existingSettings?.showHomeSummaryGrid ?? true,
     workspaceNameOnboarded: existingSettings?.workspaceNameOnboarded ?? false,
     ignoredTaskIds: existingSettings?.ignoredTaskIds ?? [],
     dismissedTaskGroupKeys: existingSettings?.dismissedTaskGroupKeys ?? {},

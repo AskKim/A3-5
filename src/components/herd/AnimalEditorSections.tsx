@@ -947,7 +947,7 @@ export function AnimalEditorLineageParents({
                   candidates={sireCandidates}
                   includeArchivedParents={includeArchivedParents}
                   unknownLabel={`Unknown or outside herd ${speciesProfile.maleLabel}`}
-                  placeholder={`Search ${speciesProfile.maleLabel}s (incl. archived)...`}
+                  placeholder={`Search ${speciesProfile.maleLabel}s...`}
                   emptyOptionLabel={`Unknown or outside herd ${speciesProfile.maleLabel}`}
                   currentParent={currentSireObj}
                   missingIdLabel="Sire"
@@ -973,7 +973,7 @@ export function AnimalEditorLineageParents({
                   candidates={damCandidates}
                   includeArchivedParents={includeArchivedParents}
                   unknownLabel={`Unknown or outside herd ${speciesProfile.femaleLabel}`}
-                  placeholder={`Search ${speciesProfile.femaleLabel}s (incl. archived)...`}
+                  placeholder={`Search ${speciesProfile.femaleLabel}s...`}
                   emptyOptionLabel={`Unknown or outside herd ${speciesProfile.femaleLabel}`}
                   currentParent={currentDamObj}
                   missingIdLabel="Dam"

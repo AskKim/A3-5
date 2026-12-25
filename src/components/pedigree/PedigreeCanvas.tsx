@@ -647,6 +647,7 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
               <svg
                 width={canvasWidth}
                 height={canvasHeight}
+                aria-hidden="true"
                 className="absolute inset-0 pointer-events-none"
               >
                 {connectorPaths.map((cp) => {

@@ -69,7 +69,7 @@ export const SYNC_OUTBOX_LOCK_NAME = scopeStorageKey('pedigree_sync_outbox_v1');
 export function withCrossTabLock<T>(
   lockName: string,
   task: () => Promise<T>,
-  options?: { timeoutMs?: number }
+  options?: { timeoutMs?: number; allowUnlockedFallback?: boolean }
 ): Promise<T> {
   return withCrossTabLockCore(lockName, task, options);
 }

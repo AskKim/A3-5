@@ -1358,7 +1358,6 @@ export function buildEmptyFallbackSettings(): WorkspaceSettings {
     defaultGenerations: 5,
     themeMode: 'dark',
     imageOptimizationPreset: 'balanced',
-    showHomeSummaryGrid: true,
     workspaceNameOnboarded: false,
     ignoredTaskIds: [],
     dismissedTaskGroupKeys: {},

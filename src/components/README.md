@@ -51,7 +51,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 
 | File | Owns |
 | --- | --- |
-| `HomeSpeciesScreen.tsx` | The landing screen: name the barn on first use, then pick a species. |
+| `HomeSpeciesScreen.tsx` | The landing screen: name the barn on first use, then pick a species; keeps the state and wiring and composes the summary strip, Week Ahead agenda and species cards in `home/`. |
 | `GettingStartedScreen.tsx` | The three-step first run: workspace name, species kept, then empty workspace, sample herd or import. The root page only; a deep-linked page shows the empty-workspace notice instead. A small `Been here before?` helper opens the welcome-back step. Each card has a top-right accept-default control naming its default (`Use My Workspace`, `Use Rabbit`, `Use sample herd`, or `Use empty workspace` when the sample cannot fit); all optional choices stay visible below. |
 | `WelcomeBackPanel.tsx` | The welcome-back step inside the Getting Started route chunk: asks what happened, names the backups this browser still holds, opens the existing backup-file loader, and carries `I'm new — set me up` back to first run without changing anything. |
 | `EmptyWorkspaceNotice.tsx` | The card a deep-linked page shows before the workspace has records: it says the page is empty and gives one button back to Getting Started. |
@@ -286,6 +286,12 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `speciesDashboard/SpeciesShowEditorHeader.tsx` | The show editor dialog's heading row — Award title switching between Add and Edit, explanation line and the close button; the submit lock and close handler stay with the screen. |
 | `speciesDashboard/SpeciesShowsHeader.tsx` | The "Shows & Events" header row — drag handle, title with block number, species subtitle, reorder controls and Add Show; the editor state and reorder wiring stay with the screen. |
 | `speciesDashboard/SpeciesCagesList.tsx` | The Cages & Pens list body — each location's row with occupancy and occupants, edit/remove buttons, the inline edit form, the quick-assign select and the over-capacity prompt; every value, setter, lock and handler stays with the screen. |
+| `home/HomeSummaryStrip.tsx` | The landing screen's four-metric summary strip — species count, active gestations, open tasks and startup setting — cut out of `HomeSpeciesScreen`, with `summaryPicker` state and the heading focus kept by the screen. |
+| `home/HomeWeekAheadAgenda.tsx` | The landing screen's Week Ahead card — next 7 or 14 days, horizon switch, species filter, ICS and Google Calendar export — cut out of `HomeSpeciesScreen`, with open, horizon and filter state kept by the screen. |
+| `home/HomeSpeciesCard.tsx` | One Home species card — drag grip, linked species name, sample badge, card number, Open Hub button and reorder arrows — cut out of `HomeSpeciesScreen`, with drag state, card order and alert rows kept by the screen. |
+| `home/HomeSpeciesCardAlerts.tsx` | The species card's six alert boxes — withdrawal holds, babies due soon, records needing attention, over-capacity cages, due tasks and the memo reminder — cut out of the card unchanged. |
+| `home/homeScreenProps.ts` | `HomeSpeciesScreenProps`, the input list shared by the screen and its sibling extracts, in a leaf module so the imports do not cycle. |
+| `home/homeClasses.ts` | Shared Home class strings used by the screen and its sibling extracts to stay under the bundle ceilings; values match the original literals. |
 | `speciesDashboard/CageOccupantChips.tsx` | The animal chips inside a cage row of the Cages & Pens list — the name opens the animal, the × removes it; presentational, with the unassign lock and store call kept by the screen. |
 | `speciesDashboard/SpeciesCagesHeader.tsx` | The "Cages & Pens" header row — drag handle, title with over-capacity/maintenance/low-feed flags, Board/List switch, Expand, QR cards and Add Location; presentational, with the view mode, form flag and QR print kept by the screen. |
 | `speciesDashboard/SpeciesBreedingsBlock.tsx` | The "Upcoming Kindlings & Active Pairings" card — pairings, their dates and COI, the Breeding Lab button and each pairing's post-birth shift button; presentational, with the reorder controls, recalc lock and store call kept by the screen. |
@@ -294,7 +300,7 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `speciesDashboard/NewTaskForm.tsx` | The Add Chore form under the task board — presentational, with the field state kept by the screen. |
 | `speciesDashboard/SpeciesTaskListPrintButton.tsx` | The "Print list" button beside the List / Gantt toggle — opens the one-page print preview of the open chores; it owns the preview's open state and loads the shared preview modal lazily, so the hub's chunk does not grow. |
 | `tasks/TasksPrintButton.tsx` | The "Print task list" button on the Tasks screen — opens the print preview of the rows the screen is showing right now, with the same filter and order; it owns the preview's open state and imports the shared preview modal statically, as the Breeding Tick Sheet button does. |
-| `speciesDashboard/SpeciesPulseStrip.tsx` | The species dashboard's summary metrics, hide control and route cards. |
+| `speciesDashboard/SpeciesPulseStrip.tsx` | The species dashboard's summary metrics, route cards and links. |
 | `speciesDashboard/SpeciesAttentionAlerts.tsx` | The needs-attention and over-capacity notices. |
 | `speciesDashboard/CertificateLightbox.tsx` | The E-Leg certificate dialog, driven by the screen's accessible-dialog ref. |
 | `calendar/MonthGrid.tsx` | The shared month grid — seven weekdays, moon and holiday markers, event chips and the selected day — used by both the breeding calendar and the Calendar screen; one grid, one set of markers. |
@@ -359,7 +365,9 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `settings-sync/BackupInstallShortcutsSection.tsx` | Settings subunit: cloud folders, peer sync, install prompts, the APK offer and the shortcut list. |
 | `settings-sync/DesktopSandboxSection.tsx` | Settings subunit (Tauri desktop shell only): create, switch, rename, back up and delete named record sandboxes and toggle ask-on-launch. |
 | `settings-sync/settingsSyncTypes.tsx` | The settings screen's props interface, section ids, unit labels and the pure module-scope helpers the panels share. |
+| `settings-sync/SettingsSectionFrame.tsx` | Shared collapsible Settings section frame: heading, summary badge, note and open state. |
 | `settings-sync/useSettingsSyncBindings.tsx` | Every hook, handler, probe, lock and reset-phrase gate behind the settings screen, returned as typed bindings the panels take a slice of. |
+| `settings-sync/useSettingsViewDerived.tsx` | Install probes, photo and record totals, jump items, storage summary and view helpers for the settings screen. |
 | `settings-sync/HealthReferenceCards.tsx` | The health reference wiki cards section (condition cards, treatment protocols, and species-specific health guidance) extracted from `HealthReferencePanel`. |
 | `feed-ledger/FeedLedgerHeader.tsx` | The feed ledger header: back-to-hub link, title block, export and recall actions, the biosecurity recall banner, the KPI strip and the three section tabs. |
 | `feed-ledger/FeedLedgerInventoryTab.tsx` | The inventory tab: search, filter chips, feed batch cards with mill lot rows, stock progress, tag-photo lifecycle status, the inline recall editor and the card actions. |
@@ -379,6 +387,11 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `pedigree/BlankTemplatePrintPreview.tsx` | The blank-pedigree print preview modal, with its generation and farm-header options and PDF download. |
 | `pedigree/PedigreeEmptyState.tsx` | The pedigree empty state before a subject exists, plus the blank-template print entry. |
 | `breeding/GrowthSurvivalPanels.tsx` | The growth lab's two results tables — the side-by-side rate-of-gain summary, and the per-parent survival ranking with its litter drilldown and milestone badges; presentational, with the lab's state, guards and handlers passed in. |
+| `breeding/GrowthAnimalPicker.tsx` | The growth lab's multi-select animal picker: search, sex filter, archived toggle, quick presets and the candidate list with weight-log badges, with the lab's state and handlers passed in. |
+| `breeding/GrowthChartPlot.tsx` | The growth lab's interactive plot: SVG curves, 44 px point buttons and the point inspection readout, with the chart model, geometry and hit targets passed in. |
+| `breeding/GrowthSurvivalTab.tsx` | The growth lab's survival tab: parent role switch, season filter, KPI strip, seasonal curve and per-parent ranking drilldown; the lab keeps the survival state. |
+| `breeding/GrowthTargetCurveEditor.tsx` | The growth lab's overlay controls and inline goal-curve editor: cohort and target switches, checkpoint rows and save, with the goal-curve state and handler passed in. |
+| `breeding/growthChartHits.ts` | Chart hit-target helpers that spread overlapping 44 px point buttons and resolve a pointer tap to the nearest point, shared by the growth and survival charts. |
 | `breeding/PairingLoggerSection.tsx` | The cage-side pairing logger: sire and dam pickers, quick-add, date, status, service fee, notes and the auto-scheduled task preview. |
 | `breeding/GeneticsBreakdownSection.tsx` | The live Wright COI and coat-color Punnett column for the selected pair. |
 | `breeding/BreedingLabsPanels.tsx` | The genetics-owned coat explorer, comparison matrix and heritability trends wrappers beneath the logger. |

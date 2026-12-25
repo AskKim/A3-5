@@ -131,7 +131,6 @@ export function SpeciesDashboardScreen({
     onMoveHubBlock,
     onReorderHubBlocks,
     onExportTaskToCalendar,
-    onHideSummaryGrid,
     onLocateConflicts,
   } = bindSpeciesDashboardActions(store, snapshot);
   const settings = snapshot.settings;
@@ -162,7 +161,6 @@ export function SpeciesDashboardScreen({
   } = activeData;
   const today = todayDateIso();
   const baseId = useId();
-  const showSummaryGrid = settings.showHomeSummaryGrid !== false;
   const feedSummary = useMemo(
     () =>
       evaluateFeedInventorySummary({
@@ -991,9 +989,7 @@ export function SpeciesDashboardScreen({
 return (
     <div className="space-y-6">
       <SpeciesPulseStrip
-        showSummaryGrid={showSummaryGrid}
         onNavigate={onNavigate}
-        onHideSummaryGrid={onHideSummaryGrid}
         onOpenHealthReference={onOpenHealthReference}
         openBinder={openBinder}
         speciesProfile={speciesProfile}

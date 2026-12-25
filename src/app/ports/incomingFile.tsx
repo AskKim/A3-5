@@ -321,7 +321,9 @@ export function installShareIntakeObserver(): boolean {
   if (typeof navigator === 'undefined' || !navigator.serviceWorker) return false;
   shareIntakeObserverInstalled = true;
   navigator.serviceWorker.addEventListener('message', (event) => {
-    applyShareIntakeNotice((event as MessageEvent).data);
+    const ev = event as MessageEvent;
+    if (ev.origin && ev.origin !== globalThis.location?.origin) return;
+    applyShareIntakeNotice(ev.data);
   });
   return true;
 }

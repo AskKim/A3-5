@@ -86,6 +86,9 @@ vi.mock('react', () => ({
     };
     return [reactHarness.state.states[idx] as T, setState] as const;
   },
+  useDeferredValue<T>(value: T) {
+    return value;
+  },
   useRef<T>(initial: T) {
     const idx = reactHarness.state.cursor++;
     if (!(idx in reactHarness.state.refs)) {

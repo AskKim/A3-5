@@ -126,9 +126,7 @@ describe('SpeciesPulseStrip backlog arms', () => {
   function pulseProps(over: Partial<React.ComponentProps<typeof SpeciesPulseStrip>> = {}) {
     const activeData = activeDataFrom(snapshot, 'Rabbit');
     return {
-      showSummaryGrid: true,
       onNavigate: vi.fn(),
-      onHideSummaryGrid: vi.fn(),
       onOpenHealthReference: vi.fn(),
       speciesProfile,
       animals: [],
@@ -157,7 +155,7 @@ describe('SpeciesPulseStrip backlog arms', () => {
   // The Shows module went hidden on purpose (2026-12-13), which takes its Cages / Shows chip with it,
   // so the fourth number needs the app's own sandbox switch turned on. The next test holds the
   // keeper build's view, where three chips are the correct number.
-  it('shows the four pulse numbers and hides the strip through its own control', () => {
+  it('shows the four pulse numbers and renders no Hide strip control', () => {
     setSandboxModuleOverride('shows', 'active');
     setSandboxModuleOverride('cages', 'active');
     try {
@@ -166,8 +164,7 @@ describe('SpeciesPulseStrip backlog arms', () => {
       expect(screen.getByText('0 (0 active)')).toBeTruthy();
       expect(screen.getByText('3')).toBeTruthy();
       expect(screen.getByText('0 / 0')).toBeTruthy();
-      fireEvent.click(screen.getByRole('button', { name: 'Hide strip' }));
-      expect(props.onHideSummaryGrid).toHaveBeenCalledTimes(1);
+      expect(screen.queryByRole('button', { name: 'Hide strip' })).toBeNull();
     } finally {
       clearSandboxModuleOverrides();
     }
@@ -178,11 +175,11 @@ describe('SpeciesPulseStrip backlog arms', () => {
     render(<SpeciesPulseStrip {...props} />);
     expect(screen.queryByText('Cages / Shows')).toBeNull();
     expect(screen.getByText('0 (0 active)')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Hide strip' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Hide strip' })).toBeNull();
   });
 
-  it('routes each shortcut card through onNavigate when the strip is hidden', () => {
-    const props = pulseProps({ showSummaryGrid: false });
+  it('routes each shortcut card through onNavigate', () => {
+    const props = pulseProps();
     render(<SpeciesPulseStrip {...props} />);
     expect(screen.queryByRole('button', { name: 'Hide strip' })).toBeNull();
     const cards = screen.getAllByRole('button');
@@ -191,8 +188,8 @@ describe('SpeciesPulseStrip backlog arms', () => {
     expect(props.onNavigate).toHaveBeenCalledTimes(1);
   });
 
-  it('opens the health reference from its shortcut when the strip is hidden', () => {
-    const props = pulseProps({ showSummaryGrid: false });
+  it('opens the health reference from its shortcut', () => {
+    const props = pulseProps();
     render(<SpeciesPulseStrip {...props} />);
     const health = screen.queryByRole('button', { name: /Health Library|Health Reference/i });
     if (health) {

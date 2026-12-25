@@ -41,7 +41,7 @@ import {
   subscribeDatabaseWriteState,
 } from './databaseChange';
 import { getSafeLocalStorage } from './storageProbes';
-import { clearDeploymentWorkerAndCaches } from './storageNamespace';
+import { clearDeploymentWorkerAndCaches, scopeStorageKey } from './storageNamespace';
 import {
   getAdjustedNowIsoUtc,
   getConnectivitySnapshot,
@@ -52,7 +52,7 @@ import {
 
 export type PwaUpdatePolicy = 'auto' | 'notify' | 'pinned';
 
-const PWA_UPDATE_POLICY_KEY = 'pedigree_pwa_update_policy_v1';
+const PWA_UPDATE_POLICY_KEY = scopeStorageKey('pedigree_pwa_update_policy_v1');
 
 /**
  * How long a dismissed "update ready" notice stays quiet.

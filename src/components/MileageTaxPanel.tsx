@@ -21,7 +21,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { FormEvent, useCallback, useId, useMemo, useState } from 'react';
+import { FormEvent, useCallback, useDeferredValue, useId, useMemo, useState } from 'react';
 import { ConfirmDeletePrompt } from './ConfirmDeletePrompt';
 import {
   computeMileageLogDeductionCents,
@@ -178,8 +178,10 @@ export function MileageTaxPanel({
     [mileageLogs, yearFilter]
   );
 
+  const deferredSearchQuery = useDeferredValue(searchQuery);
+
   const filteredLogs = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
+    const q = deferredSearchQuery.trim().toLowerCase();
     return mileageLogs.filter((log) => {
       if (yearFilter !== 'all' && !log.dateIso.startsWith(`${yearFilter}-`)) return false;
       if (purposeFilter !== 'all' && log.purpose !== purposeFilter) return false;
@@ -199,7 +201,7 @@ export function MileageTaxPanel({
         log.dateIso.includes(q)
       );
     });
-  }, [mileageLogs, yearFilter, purposeFilter, searchQuery, showById, clientById]);
+  }, [mileageLogs, yearFilter, purposeFilter, deferredSearchQuery, showById, clientById]);
 
   const draftPreviewBreakdown = useMemo(() => {
     const miles = Number.parseFloat(form.miles);

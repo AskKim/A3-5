@@ -112,11 +112,11 @@ describe('HelpDocumentationModal', () => {
     expect(doc.markdown).toContain('Default Weight Display Unit. A species can set its own unit.');
     expect(doc.markdown).toContain('Species Weight Unit Override');
     expect(doc.markdown).toContain('`Use main setting` follows the workspace unit.');
-    expect(doc.markdown).toContain('`10.5` is 10 lb 5 oz, not 10.5 pounds.');
-    expect(doc.markdown).toContain('Ounces must be 15 or less. Use 11.0.');
+    expect(doc.markdown).toContain('A dot is always a decimal point.');
+    expect(doc.markdown).toContain('Ounces must be 15 or less. Use 10#4.');
     expect(doc.markdown).toContain('`Weight Check logged.`');
     expect(doc.markdown).toContain(
-      'Type a weight in pounds and ounces (for example 10.5 or 10#5 (10 lb 5 oz)). Nothing saved.'
+      'Type a weight in pounds and ounces (for example 10#5 or 10.5 lb). Nothing saved.'
     );
     expect(doc.markdown).toContain('Deleting a weigh-in sets the newest weight or clears it.');
     expect(doc.markdown).toContain('The chart uses journal entries only.');

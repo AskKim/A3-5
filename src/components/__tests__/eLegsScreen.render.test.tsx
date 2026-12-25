@@ -401,7 +401,7 @@ describe('ELegsScreen leg ledger', () => {
       const panel = await screen.findByRole('region', { name: 'Add an E-Leg certificate' });
       const showSelect = screen.getByLabelText('Show') as HTMLSelectElement;
       await waitFor(() => expect(document.activeElement).toBe(showSelect));
-      expect(scrollIntoView.mock.contexts).toContain(panel);
+      await waitFor(() => expect(scrollIntoView.mock.contexts).toContain(panel));
 
       fireEvent.change(screen.getByLabelText('Certificate photos'), {
         target: { files: [new File(['cert'], 'cert.png', { type: 'image/png' })] },
@@ -411,7 +411,7 @@ describe('ELegsScreen leg ledger', () => {
 
       await waitFor(() => expect(onSaveShow).toHaveBeenCalledTimes(1));
       await waitFor(() => expect(document.activeElement).toBe(addButton));
-      expect(scrollIntoView.mock.contexts).toContain(addButton);
+      await waitFor(() => expect(scrollIntoView.mock.contexts).toContain(addButton));
       expect(screen.queryByRole('region', { name: 'Add an E-Leg certificate' })).toBeNull();
     } finally {
       Element.prototype.scrollIntoView = originalScrollIntoView;

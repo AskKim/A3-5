@@ -26,6 +26,10 @@ import {
 
 import type { BreedingBindings } from './useBreedingBindings';
 
+const SAGE_ICON = 'w-3.5 h-3.5 text-[var(--workspace-sage)]';
+const MUTED_BODY = 'text-sm text-[var(--workspace-muted)]';
+const SPIN_ICON = 'w-3.5 h-3.5 animate-spin';
+
 export function keeperBreedingStatus(
   status: BreedingStatus,
   speciesProfile: Parameters<typeof formatBreedingStatusForSpecies>[1]
@@ -72,7 +76,7 @@ type BreedingLedgerSectionProps = Pick<
 > & { onGoToHerd?: () => void };
 
 export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
-  const { addWeanedKitsToHerd, animals, bredDateIso, breedingVirtual, breedings, filteredBreedings, kindlingKitsResultByBreedingId, ledgerQuery, ledgerStatusFilter, notes, onDeleteBreeding, onGoToHerd, onRecalculatePostBirthTasks, openOutcomeModal, pendingDeleteBreedingId, recalcTasksLock, resolvedCurrency, serviceFeeDirection, setBreedingCertPreview, setLedgerQuery, setLedgerStatusFilter, setPendingDeleteBreedingId, speciesProfile, stalePostBirthByBreedingId, status, weanedKitBusyId, weanedKitsResultByBreedingId, windowedBreedings } = props;
+  const { addWeanedKitsToHerd, animals, breedingVirtual, breedings, filteredBreedings, kindlingKitsResultByBreedingId, ledgerQuery, ledgerStatusFilter, onDeleteBreeding, onGoToHerd, onRecalculatePostBirthTasks, openOutcomeModal, pendingDeleteBreedingId, recalcTasksLock, resolvedCurrency, setBreedingCertPreview, setLedgerQuery, setLedgerStatusFilter, setPendingDeleteBreedingId, speciesProfile, stalePostBirthByBreedingId, weanedKitBusyId, weanedKitsResultByBreedingId, windowedBreedings } = props;
   const returnFocusBreedingIdRef = useRef<string | null>(null);
   return (
     <>
@@ -95,7 +99,7 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
                 type="text"
                 value={ledgerQuery}
                 onChange={(e) => setLedgerQuery(e.target.value)}
-                placeholder="Search parent, date, notes..."
+                placeholder="Search..."
                 aria-label="Filter breeding ledger"
                 className="w-full min-h-[44px] pl-8 pr-12 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
               />
@@ -128,13 +132,13 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
       </div>
 
       {breedings.length === 0 ? (
-        <p className="text-sm text-[var(--workspace-muted)]">
+        <p className={MUTED_BODY}>
           No {speciesProfile.name.toLowerCase()} breeding records yet. Use the pairing logger above
           to log the first one.
         </p>
       ) : filteredBreedings.length === 0 ? (
         <div className="py-6 text-center space-y-2">
-          <p className="text-sm text-[var(--workspace-muted)]">
+          <p className={MUTED_BODY}>
             {`No ${speciesProfile.name.toLowerCase()} breeding records matched your filter. Reset the filter or change the search to see your records.`}
           </p>
           <button
@@ -279,7 +283,7 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
                               className="min-h-[44px] max-w-full px-3.5 py-2 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-60"
                             >
                               {weanedKitBusyId === b.id && (
-                                <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+                                <Loader2 className={SPIN_ICON} aria-hidden="true" />
                               )}
                               Add weaned kits to the herd
                             </button>
@@ -322,9 +326,9 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
                             className="min-h-[44px] max-w-full px-3 py-1.5 rounded-lg border border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] text-xs font-semibold text-[var(--workspace-ink)] hover:brightness-95 inline-flex items-center gap-1.5 disabled:opacity-55"
                           >
                             {recalcTasksLock.isKeyLocked(b.id) ? (
-                              <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+                              <Loader2 className={SPIN_ICON} aria-hidden="true" />
                             ) : (
-                              <RefreshCw className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
+                              <RefreshCw className={SAGE_ICON} aria-hidden="true" />
                             )}
                             Shift {stalePostBirthByBreedingId.get(b.id)} Post-Birth Task
                             {stalePostBirthByBreedingId.get(b.id) === 1 ? '' : 's'}
@@ -345,7 +349,7 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
                         title="Generate printable breeding certificate"
                         className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
                       >
-                        <FileText className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
+                        <FileText className={SAGE_ICON} aria-hidden="true" />
                         Breeding Certificate
                       </button>
                       {pendingDeleteBreedingId === b.id ? (

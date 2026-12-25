@@ -1,15 +1,15 @@
 <!-- SPDX-FileCopyrightText: 2024-2026 AskKim -->
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
-# Platform Audit | 2026-12-24T20:31:24Z | freebuff | preflight-alpha4-sweep-2026-12-24@6344e6f86
+# Platform Audit | 2026-12-25T06:55:00Z | freebuff | scorecard-release-check-3-2026-12-25@10e732051
 SCORE: 80
-HOST: Chromium (Playwright headless shell 1255) | build 8136746 bytes | port ephemeral loopback (browser-harness serveDist)
-MATRIX: full=opfs no-opfs=indexeddb no-bridge=ok
-UPDATE: 0 tags -> 6344e6f86 | controller=UNVERIFIED caches=UNVERIFIED stale=UNVERIFIED
+HOST: Chromium (Playwright headless shell 1255) | build 8136746 bytes (carried 2026-12-24T20:31Z at 6344e6f86; not rebuilt this run) | port ephemeral loopback (browser-harness serveDist)
+MATRIX: full=opfs no-opfs=indexeddb no-bridge=ok (carried 2026-12-24T20:31Z; not re-driven at 10e732051)
+UPDATE: 0 tags -> 10e732051 | controller=UNVERIFIED caches=UNVERIFIED stale=UNVERIFIED
 NATIVE: back=modals-priority-10/5-then-route-0-LIFO print=fallback ios-routing=missing (contracts only, no Swift host)
 
 ## Verdict
 
-FLAG (flagged=2 unresolved=2). Three capability paths were driven in a fresh headless Chromium profile on the built `dist/` (8,136,746 bytes; engine `@askkim/offline-pwa-engine` 0.1.0-alpha.4): full browser selected OPFS (`/db/pedigree_master.sqlite`, `/db/lane-epoch.json` and `/backups` written in OPFS), OPFS-absent selected IndexedDB (`navigator.storage.getDirectory` removed before boot; no OPFS entries, `pedigree_local_db` in IndexedDB), and bridge-absent kept the browser path intact with no `window.pedigreeNative` / `window.AndroidBridge`. In all three paths Getting Started finished, a rabbit named `Platform Probe` with a 1x1 PNG photo saved and survived a reload, and `Timestamped Full Backup (.JSON)` produced a Blob download (8,373 bytes). Zero page errors, zero console errors and zero off-origin requests in each path. Two HIGH rows remain unverified: no release tag exists in this checkout, so an installed-client upgrade from a previous release could not be driven; and no Apple `WKWebView` host exists in this tree (only `apple-wrapper/` / `ios-wrapper/` contract documents), so native SQLite routing cannot be proven. Both are `UNVERIFIED`, never a pass.
+FLAG (flagged=2 unresolved=2). Static checks re-run at `10e732051` (2026-12-25; 48 Phase-A scope files changed since `9bf8663c7`, none under `android-wrapper/`, `apple-wrapper/`, `ios-wrapper/`, `index.html` or `package.json`): Android `MainActivity.kt:458-473` still rejects `addJavascriptInterface` and registers origin-locked `window.pedigreeNative`; `apple-wrapper/`/`ios-wrapper/` remain contract documents only; `git tag -l` shows only local `main` and remote has 0 tags. The three capability paths and print fallback rows were driven on the previous `6344e6f86` build and are carried, not re-driven in this agent (no build/browser). At the carried 2026-12-24T20:31Z build (8,136,746 bytes; engine `@askkim/offline-pwa-engine` 0.1.0-alpha.4): full browser selected OPFS (`/db/pedigree_master.sqlite`, `/db/lane-epoch.json` and `/backups` written in OPFS), OPFS-absent selected IndexedDB (`navigator.storage.getDirectory` removed before boot; no OPFS entries, `pedigree_local_db` in IndexedDB), and bridge-absent kept the browser path intact with no `window.pedigreeNative` / `window.AndroidBridge`. In all three paths Getting Started finished, a rabbit named `Platform Probe` with a 1x1 PNG photo saved and survived a reload, and `Timestamped Full Backup (.JSON)` produced a Blob download (8,373 bytes). Zero page errors, zero console errors and zero off-origin requests in each path. Two HIGH rows remain unverified: no release tag exists in this checkout, so an installed-client upgrade from a previous release could not be driven; and no Apple `WKWebView` host exists in this tree (only `apple-wrapper/` / `ios-wrapper/` contract documents), so native SQLite routing cannot be proven. Both are `UNVERIFIED`, never a pass.
 
 ## Inventory
 

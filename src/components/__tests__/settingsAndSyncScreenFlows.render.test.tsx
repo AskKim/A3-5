@@ -281,9 +281,7 @@ describe('SettingsAndSyncScreen preference flows', () => {
 
     openSection('Species & Pedigree Standards');
     expect(screen.queryByText('Species & Startup Workspace')).toBeNull();
-    const condensed = screen.getByText(/Show condensed 4-square summary strip/);
-    expect(condensed.closest('[id$="-section-appearance"]')).toBeTruthy();
-    expect(condensed.closest('[id$="-section-species_standards"]')).toBeNull();
+    expect(screen.queryByText(/Show condensed 4-square summary strip/)).toBeNull();
     const breederTerms = screen.getByText(/Show show-breeder terms/);
     expect(breederTerms.closest('[id$="-section-appearance"]')).toBeTruthy();
     expect(breederTerms.closest('[id$="-section-species_standards"]')).toBeNull();

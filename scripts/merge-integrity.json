@@ -113,6 +113,24 @@
         "src/hooks/workspaceStore/useWorkspaceShellEffects.ts"
       ],
       "reason": "Merge 3ac09e861237 kept main's whole tree and dropped only older duplicate copies of HALF-WRITE-NOTICE-1 files that main had already landed. Branch d17d9ce43 was based on old base 7053daabc and repeated the feature; main's newer commits own these 11 paths now: 06ceb4c5d landed HALF-WRITE-NOTICE-1, 0f02ded32 trimmed it and rewrote the notice and class lines, 91d9c7ee8 rewrote the min-height classes, c069158a0 (B2) and 7f812cde3 (B3) moved imports to @utils and @engine, 8782654f0 and 626450cb2 (CRASH-REPORT-1) rewrote CrashErrorBoundary.tsx, and 6c9d7d365 (TERMS-SEVEN-1) rewrote keeper wording. All 11 files live at the same paths on current main; no B6 Google Calendar path is involved."
+    },
+    {
+      "merge": "76f825c2638439cff3ad7b1784d7da68f80d2646",
+      "paths": [
+        "src/components/breeding/breedingBindingTypes.ts",
+        "src/components/breeding/litterOutcomeHelpers.ts",
+        "src/components/breeding/useBreedingLedgerState.ts",
+        "src/components/breeding/useBreedingPairingEdit.ts",
+        "src/components/breeding/useBreedingPairingForm.ts",
+        "src/components/breeding/useBreedingPairingSubmit.ts",
+        "src/components/breeding/useBreedingPreview.ts",
+        "src/components/breeding/useLitterOutcomeDerived.ts",
+        "src/components/breeding/useLitterOutcomeForm.ts",
+        "src/components/breeding/useLitterOutcomeSave.ts",
+        "src/components/breeding/useWeanedKitsAction.ts",
+        "src/components/README.md"
+      ],
+      "reason": "The breeding bindings split pushed the keeper precache over its ceiling; this merge folds the single-use hook wrappers back into useBreedingBindings.tsx and drops the README rows that named the deleted modules. The 11 module deletions and the README rollback are the intended trim, not lost edits."
     }
   ]
 }

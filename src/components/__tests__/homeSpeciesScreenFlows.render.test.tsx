@@ -170,7 +170,6 @@ function renderHome(overrides: Partial<HomeProps> = {}) {
     onMoveSpeciesCard: vi.fn(),
     onReorderSpeciesCards: vi.fn(),
     onSaveWorkspaceName: vi.fn(),
-    onHideSummaryGrid: vi.fn(),
     onIgnoreTaskAlerts: vi.fn(),
     onClearTaskAlertGroup: vi.fn(),
     onDismissMemoAlert: vi.fn(),
@@ -275,8 +274,8 @@ describe('HomeSpeciesScreen — first run and summary strip', () => {
     expect(handlers.onSaveWorkspaceName).toHaveBeenLastCalledWith('Maple Hill');
   });
 
-  it('shows the pinned landing species and hides the strip on request', () => {
-    const { handlers } = renderHome({
+  it('shows the pinned landing species and renders no Hide strip control', () => {
+    renderHome({
       snapshot: baseSnapshot({
         settings: makeSettings({
           workspaceNameOnboarded: true,
@@ -286,18 +285,17 @@ describe('HomeSpeciesScreen — first run and summary strip', () => {
     });
     const startup = screen.getByText('Startup').parentElement as HTMLElement;
     expect(within(startup).getByText('Rabbit')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Hide strip' }));
-    expect(handlers.onHideSummaryGrid).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('button', { name: 'Hide strip' })).toBeNull();
   });
 
-  it('drops the whole summary strip when the setting is off', () => {
+  it('keeps the summary strip and renders no Hide strip control', () => {
     renderHome({
       snapshot: baseSnapshot({
-        settings: makeSettings({ workspaceNameOnboarded: true, showHomeSummaryGrid: false }),
+        settings: makeSettings({ workspaceNameOnboarded: true }),
       }),
     });
-    expect(screen.queryByText('Hide strip')).toBeNull();
-    expect(screen.queryByText('Gestations')).toBeNull();
+    expect(screen.getByText('Gestations')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Hide strip' })).toBeNull();
   });
 
   it('drops the Gestations metric when breeding is hidden', () => {
@@ -455,11 +453,15 @@ describe('HomeSpeciesScreen — agenda', () => {
     renderHome();
     const toggle = screen.getByRole('button', { name: /Week Ahead/ });
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(toggle.querySelector('.font-mono')?.className).toContain('text-[var(--workspace-ink)]');
+    expect(screen.queryByRole('button', { name: 'Export calendar (.ICS)' })).toBeNull();
     fireEvent.click(toggle);
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    const ics = screen.getByRole('button', { name: 'Export calendar (.ICS)' });
+    expect(ics.textContent).toContain('Export .ICS (2)');
 
     fireEvent.click(screen.getByRole('button', { name: 'Next 14 Days' }));
-    expect(screen.getByText(/Week Ahead — Next 14 Days/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Week Ahead — Next 14 Days' })).toBeTruthy();
 
     fireEvent.change(screen.getByLabelText('Filter agenda by added species'), {
       target: { value: 'Sheep' },
@@ -541,7 +543,10 @@ describe('HomeSpeciesScreen — Week Ahead calendar buttons', () => {
     renderHome({
       store: { setPendingCalendarSync } as unknown as NonNullable<HomeProps['store']>,
     });
+    expect(screen.queryByRole('button', { name: 'Google Calendar (2)' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Week Ahead/ }));
     const google = screen.getByRole('button', { name: 'Google Calendar (2)' });
+    expect(google.parentElement?.textContent).toContain('Export .ICS (2)');
     fireEvent.click(google);
     expect(setPendingCalendarSync).toHaveBeenCalledWith({
       tasks: expect.any(Array),
@@ -556,6 +561,7 @@ describe('HomeSpeciesScreen — Week Ahead calendar buttons', () => {
       snapshot: baseSnapshot({ tasks: [] }),
       store: { setPendingCalendarSync } as unknown as NonNullable<HomeProps['store']>,
     });
+    fireEvent.click(screen.getByRole('button', { name: /Week Ahead/ }));
     const google = screen.getByRole('button', { name: 'Google Calendar (0)' });
     expect(google).toHaveProperty('disabled', true);
     fireEvent.click(google);
@@ -735,7 +741,9 @@ describe('HomeSpeciesScreen — card alerts', () => {
     const agendaRow = screen
       .getByRole('button', { name: 'Complete task Clover health check' })
       .closest('li') as HTMLElement;
-    expect(within(agendaRow).getByText(/Sold/)).toBeTruthy();
+    const sold = within(agendaRow).getByText(/Sold/);
+    expect(sold).toBeTruthy();
+    expect(sold.className).toContain('text-[var(--workspace-ink)]');
   });
 
   it('says how many due chores the card alert leaves out', () => {
@@ -933,9 +941,9 @@ describe('HomeSpeciesScreen — All Species header order (ALLSPECIES-HEADER-ORDE
     expect(children.indexOf(intro)).toBeLessThan(children.indexOf(weekAhead));
     expect(children.indexOf(weekAhead)).toBeLessThan(children.indexOf(notices));
     expect(children.indexOf(notices)).toBeLessThan(children.indexOf(livestock));
-    const hideStrip = screen.getByRole('button', { name: 'Hide strip' });
+    const startup = screen.getByText('Startup');
     expect(
-      hideStrip.compareDocumentPosition(weekAhead) & Node.DOCUMENT_POSITION_FOLLOWING
+      startup.compareDocumentPosition(weekAhead) & Node.DOCUMENT_POSITION_FOLLOWING
     ).toBeTruthy();
     for (const child of children) {
       expect((child as HTMLElement).style.order).toBe('');
