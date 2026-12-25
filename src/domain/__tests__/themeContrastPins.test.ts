@@ -74,21 +74,22 @@ describe('theme contrast pins', () => {
   });
 
   it('CONTRAST-1: keeps interactive control boundaries at 3:1 and binds both border token spellings', () => {
-    // Decision 2026-12-24-restore-alpha-1-warm-palette-and-picker: the restored alpha-1 soft
-    // control border fails the 3:1 floor; the palette wins. The CSS override checks below stay.
-    // for (const mode of ['light'] as const) {
-    //   const vars = resolveThemeCssVariables(mode);
-    //   for (const bg of [
-    //     '--workspace-canvas',
-    //     '--workspace-surface',
-    //     '--workspace-sage-tint',
-    //     '--workspace-terracotta-tint',
-    //   ]) {
-    //     expect(
-    //       contrastRatio(vars['--workspace-control-border'], vars[bg])
-    //     ).toBeGreaterThanOrEqual(3);
-    //   }
-    // }
+    // Decision 2026-12-25 (PREFLIGHT-WARTS R1 / Bo): light interactive control borders clear 3:1.
+    for (const mode of ['light', 'dark'] as const) {
+      const vars = resolveThemeCssVariables(mode);
+      for (const bg of [
+        '--workspace-canvas',
+        '--workspace-surface',
+        '--workspace-subtle',
+        '--workspace-sage-tint',
+        '--workspace-terracotta-tint',
+        '--workspace-slate-tint',
+      ]) {
+        expect(
+          contrastRatio(vars['--workspace-control-border'], vars[bg])
+        ).toBeGreaterThanOrEqual(3);
+      }
+    }
     // Tailwind v4 emits the shorthand `border-(--workspace-border)` for many controls. The WCAG
     // 1.4.11 override must match both spellings, or those controls keep the 1.43:1 divider colour.
     const css = fs.readFileSync(path.resolve('src/index.css'), 'utf8');
@@ -101,20 +102,27 @@ describe('theme contrast pins', () => {
     expect(override).toContain("input[class*='border-(--workspace-border)']");
   });
 
-  it('row 7 keeps the dark control border at 3:1 on every dark panel and leaves light unchanged', () => {
+  it('row 7 and PREFLIGHT-WARTS R1 keep the light and dark control borders at 3:1 on every panel', () => {
     const light = resolveThemeCssVariables('light');
     const dark = resolveThemeCssVariables('dark');
-    expect(light['--workspace-control-border']).toBe(light['--workspace-border']);
+    expect(light['--workspace-control-border']).toBe('#7F776D');
+    expect(light['--workspace-border']).not.toBe(light['--workspace-control-border']);
     expect(dark['--workspace-control-border']).toBe('#8C8F87');
-    for (const bg of [
-      '--workspace-canvas',
-      '--workspace-surface',
-      '--workspace-subtle',
-      '--workspace-sage-tint',
-      '--workspace-terracotta-tint',
-      '--workspace-slate-tint',
-    ]) {
-      expect(contrastRatio(dark['--workspace-control-border'], dark[bg])).toBeGreaterThanOrEqual(3);
+    for (const [mode, vars] of [
+      ['light', light],
+      ['dark', dark],
+    ] as const) {
+      for (const bg of [
+        '--workspace-canvas',
+        '--workspace-surface',
+        '--workspace-subtle',
+        '--workspace-sage-tint',
+        '--workspace-terracotta-tint',
+        '--workspace-slate-tint',
+      ]) {
+        expect(contrastRatio(vars['--workspace-control-border'], vars[bg])).toBeGreaterThanOrEqual(3);
+      }
+      void mode;
     }
   });
 
