@@ -1,22 +1,22 @@
-# Engine Hygiene & PII Check | 2026-12-25T06:10:00Z | freebuff | sweep-alpha4-main-2026-12-25 @ 9bf8663c7
+# Engine Hygiene & PII Check | 2026-12-25T06:55:00Z | freebuff | scorecard-release-check-3-2026-12-25 @ 10e732051
 
 ## Verdict
 
-PASS (flagged=0 unresolved=0) — report-only run over committed content on `AskKim/A3-5` `main` `9bf8663c7` (2026-12-25; `@askkim/offline-pwa-engine` `0.1.0-alpha.5`, submodule `c169fd1`). No source, test, gate, ceiling, manifest, prompt rule, deploy or runtime-user-data change.
+PASS (flagged=0 unresolved=0) — report-only run over committed content on `AskKim/A3-5` `main` `10e732051` (2026-12-25; `@askkim/offline-pwa-engine` `0.1.0-alpha.5`, submodule `c169fd1`). No source, test, gate, ceiling, manifest, prompt rule, deploy or runtime-user-data change.
 
 ## Inventory
 
-**Base / tree:** branch `sweep-alpha4-main-2026-12-25`; HEAD `9bf8663c7`; app version `0.1.0-alpha.4`; 5,785 tracked files (`git ls-files`); 186 files under `packages/engine/src`; committed content only; runtime user data untouched.
+**Base / tree:** branch `scorecard-release-check-3-2026-12-25`; HEAD `10e732051`; app version `0.1.0-alpha.4`; 5,794 tracked files (`git ls-files`); 186 files under `packages/engine/src`; committed content only; runtime user data untouched.
 
 **Checks run (exit statuses):**
 
 | Command | Exit | Result |
 | --- | --- | --- |
-| `npm run -s verify:naming` | 0 | PASS — no retired pre-rename brand spelling in 2,681 tracked files; cold-store-glossary PASS (2,331 files); verify:engine-name PASS (5,785 files, no path with "core") |
-| `npm run -s verify:inventory` | 0 | PASS — 406 listed files match the catalog (61 engine, 188 domain, 30 features, 61 app, 48 storage, 18 utils); Status sentence matches (109 framework, 708 content, 817 total, engine pin c169fd1) |
-| `npm run -s verify:modules` | 0 | PASS — 109 framework/non-content + 708 content-specific modules verified and synced (817 total) |
+| `npm run -s verify:naming` | 0 | PASS — no retired pre-rename brand spelling; cold-store-glossary PASS (2,339 tracked files); verify:engine-name PASS (5,794 tracked files, no path with "core") |
+| `npm run -s verify:inventory` | 0 | PASS — 406 listed files match the catalog (61 engine, 188 domain, 30 features, 61 app, 48 storage, 18 utils); Status sentence matches (109 framework, 714 content, 823 total, engine pin c169fd1) |
+| `npm run -s verify:modules` | 0 | PASS — 109 framework/non-content + 714 content-specific modules verified and synced (823 total) |
 | `npm run -s verify:engine` | 0 | PASS — `tsc -p tsconfig.engine.json --noEmit` |
-| `npm run -s verify:layers` | 0 | PASS — 0 allowlisted legacy violations, 0 new; 818 non-test files across 2 source roots (src:718, packages/engine/src:100); component→storage 0/0; 0 circular module imports |
+| `npm run -s verify:layers` | 0 | PASS — 0 allowlisted legacy violations, 0 new; 824 non-test files across 2 source roots (src:724, packages/engine/src:100); component→storage 0/0; 0 circular module imports |
 | PII / naming greps (email, city-state, local-path, owner-name scan on `src`, `public`, `scripts`, `docs`) | 0 | only synthetic placeholders found; no non-synthetic mailbox or local path in scanned app content |
 
 **Not run in this pass:** full `npm run verify` / `verify:coverage` / `verify:test-baseline` (CI/Merge-Train owned; not run in this sweep turn); `verify:extraction` and `npm run build` (not run in this report-only step); deep `verify:merge-integrity` history scan (per-landing checks own it); `exiftool` (absent here). No pass is claimed for these.
