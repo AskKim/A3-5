@@ -14,6 +14,7 @@
  */
 
 import { BACKUP_MISMATCH_REFUSAL } from '../../domain/backupIntegrity';
+import { isStorageFullError } from '@engine/storage/storageWatch';
 
 /** The same promise without the next step, shared so the refusal sentences stay one copy. */
 const NOTHING_CHANGED_TEXT = ' Nothing in your records was changed.';
@@ -190,7 +191,20 @@ export function describeUnreadableBackup(
  * One plain sentence for a backup that was read and then could not be restored. A photos-only ZIP
  * cannot replace the records, so it is sent to the Merge door instead of being tried again.
  */
+/** True when the refusal sentence is the one for a full browser store, not a bad file. */
+export function isStorageFullRestoreSentence(message: string | null | undefined): boolean {
+  return Boolean(
+    message &&
+      message.includes(
+        ' could not be restored because storage is full. Nothing in your records was changed.'
+      )
+  );
+}
+
 export function describeFailedRestore(fileName: string, cause?: unknown): string {
+  if (isStorageFullError(cause)) {
+    return `"${fileName}" could not be restored because storage is full. Nothing in your records was changed. Free some space, then try that file again.`;
+  }
   const message = cause instanceof Error ? cause.message : '';
   if (/contains only animal photos|photos\/manifest\.json without herd tables/i.test(message)) {
     return `"${fileName}" holds only animal photos, so it cannot replace your records. Use Merge (.JSON / .ZIP) to add its photos.${NOTHING_CHANGED_TEXT}`;

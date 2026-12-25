@@ -38,6 +38,8 @@ import type { SpeciesMigrationOptions, SpeciesMigrationResult } from '../../doma
 import { UI_YIELD_MS } from '@utils/timingConstants';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 import type { BackupExportFormat } from './useBackupReminderActions';
+import type { GettingStartedSaveOutcome } from '../../domain/onboarding';
+import { isStorageFullError } from '@engine/storage/storageWatch';
 import {
   exportTimestampedSpeciesBackupActionForSpeciesData as exportTimestampedSpeciesBackupAction,
   migrateAnimalsSpeciesActionForSpeciesData as migrateAnimalsSpeciesAction,
@@ -548,10 +550,10 @@ export interface GettingStartedChoice {
 export async function completeGettingStartedAction(
   deps: SpeciesDataActionsDeps,
   choice: GettingStartedChoice
-): Promise<void> {
-  return runMutation(deps, async () => {
+): Promise<GettingStartedSaveOutcome> {
+  return runMutation(deps, async (): Promise<GettingStartedSaveOutcome> => {
     const currentSnapshot = deps.snapshotRef.current;
-    if (!currentSnapshot) return;
+    if (!currentSnapshot) return 'failed';
     try {
       const { buildSetupCompletionPatch, selectPresetSpeciesProfiles } = await loadOnboarding();
       const ts = deps.nowIsoUtc();
@@ -609,8 +611,10 @@ export async function completeGettingStartedAction(
             ? 'Workspace ready. Choose a file or platform to import your records.'
             : 'Workspace ready. Register your first animal when you are.'
       );
+      return 'saved';
     } catch (err) {
       deps.reportPersistenceFailure('finish workspace setup', err);
+      return isStorageFullError(err) ? 'storage-full' : 'failed';
     }
   });
 }
@@ -629,7 +633,7 @@ interface SpeciesDataActions {
   seedAllPredefinedSpecies: () => Promise<void>;
   addSampleData: (speciesNames: string[]) => Promise<void>;
   removeAllSampleData: () => Promise<void>;
-  completeGettingStarted: (choice: GettingStartedChoice) => Promise<void>;
+  completeGettingStarted: (choice: GettingStartedChoice) => Promise<GettingStartedSaveOutcome>;
   deleteSpeciesTestingData: (speciesName: string) => Promise<void>;
   deleteSpeciesNonTestingData: (speciesName: string) => Promise<void>;
   deleteAllSpeciesRecords: (speciesName: string) => Promise<void>;
