@@ -270,7 +270,7 @@ export function HubBackupPanel({
         <div className={CLASSES.s}>
           <label
             htmlFor={`${baseId}-backup-encrypt-toggle`}
-            className={`flex items-center gap-2 ${CLASSES.R} cursor-pointer`}
+            className={`flex flex-wrap items-center gap-2 ${CLASSES.R} cursor-pointer`}
           >
             <input
               id={`${baseId}-backup-encrypt-toggle`}
