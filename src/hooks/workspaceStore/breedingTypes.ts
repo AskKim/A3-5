@@ -27,6 +27,8 @@ export interface LogBreedingParams {
   notes: string;
   autoScheduleChores: boolean;
   editBreeding?: BreedingRecord;
+  /** Revision the edit form opened on, so a stale save can be refused. */
+  editBreedingBaseRev?: number;
   /**
    * Skip a cascaded chore an existing task already covers (same animal, same day). The calendar
    * import turns this on, so a chore the keeper already has is linked, never doubled.

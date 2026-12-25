@@ -99,6 +99,7 @@ interface BreedingPairingSubmitParams {
   notes: string;
   autoScheduleChores: boolean;
   suppressStatusMessage?: boolean;
+  editBreedingBaseRev?: number;
 }
 
 export interface BreedingScreenProps {
@@ -117,6 +118,7 @@ export interface BreedingScreenProps {
     autoScheduleChores: boolean;
     suppressStatusMessage?: boolean;
     editBreeding?: BreedingRecord;
+    editBreedingBaseRev?: number;
   }) => Promise<boolean | void> | void;
   onSaveImportedBreedings?: (records: import('../../domain/models').BreedingRecord[]) => Promise<void>;
   onUpdateOutcome: (
@@ -213,6 +215,7 @@ export function useBreedingBindings(props: BreedingScreenProps) {
   const baseId = useId();
   const loggerSectionRef = useRef<HTMLElement | null>(null);
   const [editingPairingId, setEditingPairingId] = useState<string | null>(null);
+  const editingPairingBaseRevRef = useRef<number | null>(null);
   const editingPairing = useMemo(
     () => (editingPairingId ? breedings.find((b) => b.id === editingPairingId) ?? null : null),
     [breedings, editingPairingId]
@@ -338,6 +341,7 @@ export function useBreedingBindings(props: BreedingScreenProps) {
 
   const loadPairingIntoLogger = useCallback((rec: BreedingRecord) => {
     setEditingPairingId(rec.id);
+    editingPairingBaseRevRef.current = typeof rec._rev === 'number' ? rec._rev : null;
     setQuickAddSire(false);
     setQuickSireName('');
     setSireId(rec.sireId);
@@ -755,8 +759,13 @@ export function useBreedingBindings(props: BreedingScreenProps) {
         suppressStatusMessage: true,
       };
       if (editingPairing) {
-        const updated = await onLogBreeding({ ...params, editBreeding: editingPairing });
+        const updated = await onLogBreeding({
+          ...params,
+          editBreeding: editingPairing,
+          editBreedingBaseRev: editingPairingBaseRevRef.current ?? undefined,
+        });
         result = updated !== false;
+        if (result) editingPairingBaseRevRef.current = null;
         return;
       }
       const ok = await onLogBreeding(params);
