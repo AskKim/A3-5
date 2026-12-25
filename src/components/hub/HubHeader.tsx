@@ -147,7 +147,7 @@ export function HubHeader({
   </div>
 
   {/* Live Telemetry Summary Strip */}
-  <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 text-base">
+  <div className="hub-telemetry grid grid-cols-2 lg:grid-cols-4 gap-2.5 text-base">
     <div className={HUB_CLASS_1}>
       <div className={HUB_MUTED_TEXT_CLASS}>All Records</div>
       <div className={HUB_CLASS_4}>
