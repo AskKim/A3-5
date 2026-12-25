@@ -192,7 +192,7 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         summary:
           'The indexability check for the not-found page used to demand a client-side redirect to the app. It now forbids a redirect and demands the page say the address and the switched-off screen in words. The redirect was the defect — it sent a wrong address to the hub with no explanation — but a gate changed direction without your sign-off.',
         action:
-          'Read `scripts/verify-indexability.ts` and the F1 section of `docs/agent/reports/FRONT_END_CRAWL.md`, then keep the new rule or ask for the old one back.',
+          'Read `scripts/verify-indexability.ts`, then keep the new rule or ask for the old one back.',
         doneWhen: 'You have accepted the new rule, or the page redirects again and the check demands that.',
         tier: 'soft',
         evidence: [
@@ -200,9 +200,8 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
             path: 'scripts/verify-indexability.ts',
             contains: 'redirects automatically instead of explaining the address',
           },
-          { path: 'docs/agent/reports/FRONT_END_CRAWL.md', contains: 'One gate line moved' },
         ],
-        note: 'The plan row that recorded the change was deleted with its plan when all four rows landed, so the crawl page is the record.',
+        note: 'The plan row that recorded the change was deleted with its plan when all four rows landed; the check and git history are the record.',
       },
       {
         id: 'decision-back-button',
@@ -325,9 +324,8 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         doneWhen:
           'The first screen a new keeper sees says the same thing at both widths in the words they use.',
         tier: 'soft',
-        note: 'Raised by the 2026-12-13 keeper walk, row 21 of docs/agent/reports/WALK_FINDINGS.md.',
+        note: 'Raised by the 2026-12-13 keeper walk, row 21.',
         evidence: [
-          { path: 'docs/agent/reports/WALK_FINDINGS.md', contains: 'JS heap limit' },
           { path: 'packages/engine/src/engine/primitives/deviceCapabilityTiers.ts', contains: 'JS heap limit' },
         ],
       },

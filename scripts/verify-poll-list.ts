@@ -11,8 +11,8 @@
  *
  * Poll-list gate (`scripts/verify-poll-list.ts`, `npm run verify:poll-list`).
  *
- * Lesson 11 of `docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md` is a list of pages to read at the
- * start of every poll or wake. The list lives at `docs/agent/rules/POLL_LIST.md`, so the enforceable
+ * Lesson 11 is a list of pages to read at the start of every poll or wake. The list lives at
+ * `docs/agent/rules/POLL_LIST.md`, so the enforceable
  * shape is:
  *   1. the rule page still names each poll read in REQUIRED_READS;
  *   2. every backticked A3-5 path in the rule page exists on disk (`AskKim/buffy` paths are
