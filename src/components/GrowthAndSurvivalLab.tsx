@@ -532,7 +532,7 @@ export function GrowthAndSurvivalLab({
   );
 
   const { wrapperRef: growthChartRef, positionedHits: growthHitTargets } =
-    useSpreadChartHits(growthHitPoints);
+    useSpreadChartHits(growthHitPoints, true);
 
   return (
     <section

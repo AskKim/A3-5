@@ -219,7 +219,7 @@ export function GrowthAdgSummaryTable({
                 className="w-2.5 h-2.5 rounded-full shrink-0"
                 style={{ backgroundColor: s.color }}
               />
-              <span className="font-medium text-sm break-words min-w-0">{s.animal.name}</span>
+              <span className="font-medium text-sm max-[13rem]:text-[9px] max-[13rem]:leading-tight break-words min-w-0">{s.animal.name}</span>
               {s.animal.tattoo && (
                 <span className={MONO_MUTED_SMALL}>
                   {s.animal.tattoo}
@@ -376,6 +376,7 @@ export function SurvivalParentPerformancePanel({
                       e.stopPropagation();
                       setExpandedParentKey(key);
                     }}
+                    style={{ whiteSpace: 'nowrap' }}
                     className="text-left font-medium hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--workspace-sage)] rounded"
                   >
                     {p.parentName}

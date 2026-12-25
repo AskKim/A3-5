@@ -46,7 +46,8 @@ export const CHART_HIT_GAP_PX = 2;
 export function spreadChartHitPoints<T extends { leftPct: number; topPct: number }>(
   hits: readonly T[],
   box: { left: number; top: number; width: number; height: number },
-  viewportWidth: number
+  viewportWidth: number,
+  contain = false
 ): T[] {
   if (hits.length <= 1 || box.width <= 0 || box.height <= 0) return [...hits];
   const minGap = CHART_HIT_MIN_SIZE_PX + CHART_HIT_GAP_PX;
@@ -93,7 +94,21 @@ export function spreadChartHitPoints<T extends { leftPct: number; topPct: number
   const rightEdge = Math.max(...xs) + half;
   const span = rightEdge - leftEdge;
   let clampShift = 0;
-  if (viewportWidth >= span) {
+  if (contain) {
+    const minCenter = Math.max(box.left, 0) + half;
+    const maxCenter = Math.min(box.left + box.width, viewportWidth) - half;
+    const lo = Math.min(...xs);
+    const hi = Math.max(...xs);
+    const spanX = hi - lo;
+    const room = Math.max(0, maxCenter - minCenter);
+    const scale = spanX > room && spanX > 0 ? room / spanX : 1;
+    const mid = (lo + hi) / 2;
+    for (const [i, x] of placedX) placedX.set(i, mid + (x - mid) * scale);
+    const finalLeft = Math.min(...placedX.values());
+    const finalRight = Math.max(...placedX.values());
+    if (finalLeft < minCenter) clampShift = minCenter - finalLeft;
+    else if (finalRight > maxCenter) clampShift = maxCenter - finalRight;
+  } else if (viewportWidth >= span) {
     if (leftEdge < 0) clampShift = -leftEdge;
     else if (rightEdge > viewportWidth) clampShift = viewportWidth - rightEdge;
   }
@@ -108,7 +123,10 @@ export function spreadChartHitPoints<T extends { leftPct: number; topPct: number
 }
 
 /** Track a chart wrapper's rendered box and spread its point buttons so none overlap. */
-export function useSpreadChartHits<T extends { leftPct: number; topPct: number }>(hits: readonly T[]): {
+export function useSpreadChartHits<T extends { leftPct: number; topPct: number }>(
+  hits: readonly T[],
+  contain = false
+): {
   wrapperRef: RefObject<HTMLDivElement | null>;
   positionedHits: T[];
 } {
@@ -148,8 +166,8 @@ export function useSpreadChartHits<T extends { leftPct: number; topPct: number }
     };
   }, []);
   const positionedHits = useMemo(
-    () => spreadChartHitPoints(hits, box, box.viewportWidth),
-    [hits, box]
+    () => spreadChartHitPoints(hits, box, box.viewportWidth, contain),
+    [hits, box, contain]
   );
   return { wrapperRef, positionedHits };
 }
