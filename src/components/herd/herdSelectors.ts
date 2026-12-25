@@ -27,8 +27,6 @@ import {
   isAnimalArchived,
   isAnimalAvailableForSale,
   isAnimalCullPending,
-  isSampleRecordAnimal,
-  isSampleTestingId,
   collectSampleManagedAnimalIds,
   resolveAgeStatus,
   todayDateIso,
@@ -384,10 +382,7 @@ export function filterAndSortHerdAnimals(inputs: HerdFilterAndSortInputs): Anima
     if (filterKey === 'NeedsAttention' && !doesAnimalNeedAttention(a)) return false;
     if (filterKey === 'NeedsFix' && !a.needsFixLater) return false;
     // The filter matches the chip: built-in sample rows plus sample-managed animals.
-    if (
-      filterKey === 'Sample' &&
-      !(isSampleTestingId(a.id) ? isSampleRecordAnimal(a) : sampleManagedIds.has(a.id))
-    ) {
+    if (filterKey === 'Sample' && !sampleManagedIds.has(a.id)) {
       return false;
     }
     if (filterKey === 'Conflicts' && !conflictsByAnimalId.get(a.id)?.hasAnyConflict) {

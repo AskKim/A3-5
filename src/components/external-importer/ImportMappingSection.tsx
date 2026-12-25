@@ -38,6 +38,8 @@ type ImportMappingSectionProps = Pick<
   | 'previewDataIntegritySummary'
   | 'handleCsvColumnSelectionChange'
 >;
+const SEMIBOLD_INK = 'font-semibold text-[var(--workspace-ink)]';
+
 export function ImportMappingSection(props: ImportMappingSectionProps) {
   const { snapshot, deviceCapabilityAssessment, baseId, csvColumnMapping, setCsvColumnMapping, createPlaceholdersForUnlinked, setCreatePlaceholdersForUnlinked, importAndOptimizePhotos, importPreset, setImportPreset, preview, previewDataIntegritySummary, handleCsvColumnSelectionChange } = props;
   const [showSelfExportColumns, setShowSelfExportColumns] = useState(false);
@@ -105,7 +107,7 @@ export function ImportMappingSection(props: ImportMappingSectionProps) {
                       aria-hidden="true"
                     />
                     <div className="space-y-0.5">
-                      <div className="font-semibold text-[var(--workspace-ink)]">
+                      <div className={SEMIBOLD_INK}>
                         {unmappedCols > 0
                           ? `We matched ${matchedCols} of ${totalCols} columns — map the remaining ${unmappedCols}`
                           : rebuiltCols > 0
@@ -324,7 +326,7 @@ export function ImportMappingSection(props: ImportMappingSectionProps) {
                   aria-hidden="true"
                 />
                 <div className="space-y-0.5 min-w-0">
-                  <div className="font-semibold text-[var(--workspace-ink)]">
+                  <div className={SEMIBOLD_INK}>
                     Unresolved Sire / Dam Links Highlighted ({preview.unresolvedParentLinks.length})
                   </div>
                   <p className="text-base text-[var(--workspace-muted)]">
@@ -363,7 +365,7 @@ export function ImportMappingSection(props: ImportMappingSectionProps) {
                       <span className="font-mono text-[var(--workspace-muted)] mr-1.5">
                         Row {link.rowNumber}:
                       </span>
-                      <span className="font-semibold text-[var(--workspace-ink)]">
+                      <span className={SEMIBOLD_INK}>
                         {link.childName}
                       </span>
                       {link.childTattoo && (
@@ -398,7 +400,7 @@ export function ImportMappingSection(props: ImportMappingSectionProps) {
                 aria-hidden="true"
               />
               <div className="space-y-0.5">
-                <div className="font-semibold text-[var(--workspace-ink)]">
+                <div className={SEMIBOLD_INK}>
                   Conflict Review Notice (Import Allowed Without Data Loss)
                 </div>
                 <p className="text-base text-[var(--workspace-muted)]">
@@ -454,7 +456,7 @@ export function ImportMappingSection(props: ImportMappingSectionProps) {
                     aria-hidden="true"
                   />
                   <div className="space-y-1 min-w-0">
-                    <div className="font-semibold text-[var(--workspace-ink)]">
+                    <div className={SEMIBOLD_INK}>
                       {deviceCapabilityAssessment.definition.shortLabel}: Memory Caution
                     </div>
                     <p className="text-base text-[var(--workspace-ink)]">

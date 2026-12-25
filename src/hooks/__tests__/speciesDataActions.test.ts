@@ -540,7 +540,7 @@ describe('the global sample-data pair', () => {
     expect(keptTask?.linkedAnimalId).toBe('');
     expect(keptTask?.linkedAnimalName).toBe('Seed One');
     expect(recorded.notifications[0]).toContain(
-      '1 record you had attached to sample animals was kept, with the link cleared.'
+      '1 attached record was kept, link cleared.'
     );
   });
 
@@ -554,7 +554,7 @@ describe('the global sample-data pair', () => {
     expect(recorded.selectedAnimalId).toBeNull();
   });
 
-  it('skips a species whose only sample animal was edited and removes the one holding records', async () => {
+  it('removes an edited sample animal too and says the edit went with it', async () => {
     const recorded = recordedState();
     const deps = makeDeps(
       makeEmptySnapshot({
@@ -573,11 +573,11 @@ describe('the global sample-data pair', () => {
     await removeAllSampleDataAction(deps);
 
     const next = recorded.replaced.at(-1)!;
-    expect(next.animals.map((a) => a.id)).toEqual(['seed-goat-1']);
+    expect(next.animals.map((a) => a.id)).toEqual([]);
     expect(recorded.backups).toHaveLength(1);
     expect(recorded.reloads).toBe(1);
     expect(recorded.notifications).toEqual([
-      'Removed 1 sample animals and 1 sample records across 1 species. Your own records were not touched.',
+      "Removed 2 sample animals and 2 sample records across 2 species. Your own records were not touched. Including 1 edited sample animal — editing doesn't make a sample animal yours.",
     ]);
   });
 
@@ -688,5 +688,48 @@ describe('finishing Getting Started', () => {
     expect(recorded.failures).toHaveLength(1);
     expect(recorded.failures[0].action).toBe('finish workspace setup');
     expect(recorded.reloads).toBe(0);
+  });
+});
+
+describe('reloading sample data (audit #1 finding #7)', () => {
+  it('preserves an edited sample animal and keeper memo, with a safety backup first', async () => {
+    const bundle = buildSampleDataForSpecies('Rabbit')!;
+    const edited = {
+      ...bundle.animals[0],
+      name: 'My Edited Sample',
+      updatedAt: '2026-02-01T00:00:00.000Z',
+    };
+    const profile = {
+      ...makeSpeciesProfile('Rabbit'),
+      memoText: 'Keeper memo',
+      memoUpdatedAt: '2026-02-01T00:00:00.000Z',
+    };
+    const recorded = recordedState();
+    const deps = makeDeps(
+      makeEmptySnapshot({ speciesProfiles: [profile], animals: [edited] }),
+      recorded
+    );
+
+    await addSampleDataForSpeciesAction(deps, ['Rabbit']);
+
+    expect(recorded.backups).toHaveLength(1);
+    const next = recorded.replaced.at(-1)!;
+    expect(next.animals.find((a) => a.id === edited.id)?.name).toBe('My Edited Sample');
+    expect(next.speciesProfiles.find((p) => p.name === 'Rabbit')?.memoText).toBe('Keeper memo');
+    expect(recorded.notifications.join(' ')).toMatch(/already here and kept/);
+  });
+
+  it('does not load when the safety backup fails', async () => {
+    const recorded = recordedState();
+    const deps = makeDeps(mixedRabbitSnapshot(), recorded);
+    deps.saveSafetyRollingBackup = async () => {
+      throw new Error('no copies landed');
+    };
+
+    await addSampleDataForSpeciesAction(deps, ['Rabbit']);
+
+    expect(recorded.replaced).toHaveLength(0);
+    expect(recorded.failures.map((f) => f.action)).toEqual(['load sample data']);
+    expect(recorded.notifications).toEqual([]);
   });
 });
