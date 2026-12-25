@@ -122,7 +122,14 @@ export function PedigreeOcrScannerPanel({
       setPreviewObjectUrl(null);
       return;
     }
-    const url = URL.createObjectURL(blob);
+    let url: string;
+    try {
+      url = URL.createObjectURL(blob);
+    } catch {
+      // A failed preview is no preview; the scan review still works without it.
+      setPreviewObjectUrl(null);
+      return;
+    }
     setPreviewObjectUrl(url);
     return () => {
       URL.revokeObjectURL(url);

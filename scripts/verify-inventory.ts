@@ -120,18 +120,6 @@ function syncInventoryText(source: string): string {
       out.push(line);
       continue;
     }
-    out.push(line);
-    index += 1;
-    while (index < sourceLines.length && !sourceLines[index].startsWith('#')) {
-      const bullet = /^- `([^`]+)`/.exec(sourceLines[index]);
-      if (bullet) break;
-      out.push(sourceLines[index]);
-      index += 1;
-    }
-    if (index >= sourceLines.length || sourceLines[index].startsWith('#')) {
-      index -= 1;
-      continue;
-    }
     const belongs = sectionBelongs[prefix];
     const bullets: string[] = [];
     for (const modulePath of modulePaths) {
@@ -144,10 +132,19 @@ function syncInventoryText(source: string): string {
       bullets.push(`- \`${modulePath}\` — \`${layer}\` — ${purpose}`);
     }
     bullets.sort((left, right) => left.localeCompare(right));
+    out.push(line);
+    index += 1;
+    // Keep the section preamble, up to its first bullet or the next heading.
+    while (index < sourceLines.length && !sourceLines[index].startsWith('#')) {
+      if (/^- `[^`]+`/.test(sourceLines[index])) break;
+      out.push(sourceLines[index]);
+      index += 1;
+    }
+    // Insert the bullets even when the section was empty; an old bullet list is replaced whole.
+    out.push(...bullets);
     while (index < sourceLines.length && !sourceLines[index].startsWith('#')) {
       index += 1;
     }
-    out.push(...bullets);
     index -= 1;
   }
   return out.join('\n');
