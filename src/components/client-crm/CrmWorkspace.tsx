@@ -21,7 +21,7 @@ import { Download, Search } from 'lucide-react';
 import type { ReservationFilter, WaitlistFilter } from './crmTypes';
 
 export function CrmWorkspace({ bindings }: { bindings: CrmBindings }) {
-  const { activeTab, animalReservations, clientContacts, clientKindFilter, handleExportCsv, reservationFilter, searchQuery, setActiveTab, setClientKindFilter, setPendingDeleteKey, setReservationFilter, setSearchQuery, setWaitlistFilter, waitlistEntries, waitlistFilter } = bindings;
+  const { activeTab, animalReservations, clientContacts, clientKindFilter, downloadCrmCsv, reservationFilter, searchQuery, setActiveTab, setClientKindFilter, setPendingDeleteKey, setReservationFilter, setSearchQuery, setWaitlistFilter, waitlistEntries, waitlistFilter } = bindings;
   return (
     <>
         <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 space-y-4">
@@ -68,7 +68,7 @@ export function CrmWorkspace({ bindings }: { bindings: CrmBindings }) {
 
             <button
               type="button"
-              onClick={handleExportCsv}
+              onClick={downloadCrmCsv}
               className="min-h-[44px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
             >
               <Download className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />

@@ -262,15 +262,15 @@ export function collectPreBirthDateWarnings(
   const out: string[] = [];
   const animals = snapshot.animals || [];
   const birth = (id?: string) => animals.find((a) => a.id === id)?.birthDateIso;
-  const add = (label: string, early?: string, late?: string) => {
+  const addDateOrderIssue = (label: string, early?: string, late?: string) => {
     if (early && late && early < late) out.push(`${label}${early} before birth ${late}.`);
   };
-  for (const l of snapshot.careLogs || []) add('', l.dateIso, birth(l.animalId));
+  for (const l of snapshot.careLogs || []) addDateOrderIssue('', l.dateIso, birth(l.animalId));
   for (const b of snapshot.breedings || [])
-    for (const id of [b.damId, b.sireId]) add('Kindling ', b.actualBirthDateIso, birth(id));
+    for (const id of [b.damId, b.sireId]) addDateOrderIssue('Kindling ', b.actualBirthDateIso, birth(id));
   for (const a of animals)
     for (const id of [a.damId, a.sireId])
-      add(`${a.name || a.id} `, a.birthDateIso, birth(id));
+      addDateOrderIssue(`${a.name || a.id} `, a.birthDateIso, birth(id));
   return out;
 }
 
@@ -1733,6 +1733,13 @@ export function chartXAt(count: number, idx: number, padLeft: number, plotWidth:
 }
 
 /** Compare key for breed, variety and tattoo text: trimmed, lowercase. */
+/** Return the value in `ref`, or throw the friendly "adapter not ready" error. */
+export function requireAdapter<T>(ref: { current: T | null }): T {
+  const adapter = ref.current;
+  if (!adapter) throw new Error(ADAPTER_NOT_READY_MESSAGE);
+  return adapter;
+}
+
 export function normalizeBreedKey(value: string | undefined | null): string {
   return (value || '').trim().toLowerCase();
 }

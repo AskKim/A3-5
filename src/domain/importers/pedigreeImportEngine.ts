@@ -65,26 +65,26 @@ function findLikelyNameMatch(
   existingAnimals: Animal[],
   params: { species: string; name?: string; tattoo?: string; birthDateIso?: string }
 ): string | null {
-  const norm = (val: string | undefined | null) => (val || '').trim().toLowerCase();
-  const nameNorm = norm(params.name);
+  const normalizeImportKey = (val: string | undefined | null) => (val || '').trim().toLowerCase();
+  const nameNorm = normalizeImportKey(params.name);
   if (!nameNorm) return null;
-  const tattooNorm = norm(params.tattoo);
-  const dobNorm = norm(params.birthDateIso);
+  const tattooNorm = normalizeImportKey(params.tattoo);
+  const dobNorm = normalizeImportKey(params.birthDateIso);
   const sameName = existingAnimals.filter(
     (a) =>
       isSameSpecies(a.species, params.species) &&
       !isSampleTestingId(a.id) &&
-      norm(a.name) === nameNorm
+      normalizeImportKey(a.name) === nameNorm
   );
   if (sameName.length === 0) return null;
   const best =
     sameName.find(
       (a) =>
-        (tattooNorm && norm(a.tattoo) === tattooNorm) ||
-        (dobNorm && norm(a.birthDateIso) === dobNorm)
+        (tattooNorm && normalizeImportKey(a.tattoo) === tattooNorm) ||
+        (dobNorm && normalizeImportKey(a.birthDateIso) === dobNorm)
     ) ?? sameName[0];
-  const sameTattoo = !!(tattooNorm && norm(best.tattoo) === tattooNorm);
-  const sameBirthDate = !!(dobNorm && norm(best.birthDateIso) === dobNorm);
+  const sameTattoo = !!(tattooNorm && normalizeImportKey(best.tattoo) === tattooNorm);
+  const sameBirthDate = !!(dobNorm && normalizeImportKey(best.birthDateIso) === dobNorm);
   return `${params.name} matches ${best.name}. Same name${sameTattoo ? ' · tattoo agrees' : ''}${sameBirthDate ? ' · birth date agrees' : ''}${sameName.length > 1 ? ` · ${sameName.length} share this name` : ''}.`;
 }
 
@@ -429,7 +429,7 @@ export function createPedigreeImportState(
     const newSpeciesProfiles: SpeciesProfile[] = [];
     const speciesDetectedSet = new Set<string>();
 
-    const ensureSpecies = (rawSpecies: string | undefined, hintText: string, fileName: string): SpeciesProfile => {
+    const ensurePedigreeImportSpecies = (rawSpecies: string | undefined, hintText: string, fileName: string): SpeciesProfile => {
       const candidate =
         (rawSpecies || '').trim() ||
         detectSpeciesFromText(hintText, fileName, options.fallbackSpeciesName || 'Rabbit');
@@ -826,7 +826,7 @@ export function createPedigreeImportState(
     workingSpeciesProfiles,
     newSpeciesProfiles,
     speciesDetectedSet,
-    ensureSpecies,
+    ensurePedigreeImportSpecies,
     animalsById,
     existingWorkspaceById,
     matchedExistingByAnimalId,
@@ -918,19 +918,19 @@ export function buildPedigreeImportPreview(
     if (binaryUnsupportedNames.length > 0) {
       const unclassified: string[] = [];
       for (const name of binaryUnsupportedNames) {
-        const skip = (reason: string) => warnings.push(`Skipped "${name}": ${reason}`);
+        const addImportSkipWarning = (reason: string) => warnings.push(`Skipped "${name}": ${reason}`);
         if (/\.xpedx$/i.test(name)) {
-          skip(`Evans .XPEDX pedigree file; pick a CSV or JSON file instead.`);
+          addImportSkipWarning(`Evans .XPEDX pedigree file; pick a CSV or JSON file instead.`);
         } else if (/\.(?:sqlite3?|db)$/i.test(name)) {
-          skip(`it is an app .SQLITE backup; restore it with Replace Workspace (.SQLITE) in section 2A above.`);
+          addImportSkipWarning(`it is an app .SQLITE backup; restore it with Replace Workspace (.SQLITE) in section 2A above.`);
         } else if (/\.pdf$/i.test(name)) {
-          skip(
+          addImportSkipWarning(
             ocrScannerEnabled
               ? `PDF file; use the Paper & PDF Pedigree Scanner in section 2B below.`
               : `PDF file; copy or export the pedigree rows as CSV, then import that CSV here.`
           );
         } else if (/\.xlsx?$/i.test(name)) {
-          skip(`Excel workbook; save it as CSV, then pick it here.`);
+          addImportSkipWarning(`Excel workbook; save it as CSV, then pick it here.`);
         } else {
           unclassified.push(name);
         }

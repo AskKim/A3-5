@@ -34,7 +34,7 @@ type CommitProps = Pick<
   | 'photoProgress'
   | 'preview'
   | 'handleCopyDiagnostic'
-  | 'handleCommit'
+  | 'commitImportPreview'
   | 'hasImportableRecords'
 >;
 
@@ -83,7 +83,7 @@ function renderSection(overrides: Partial<PlatformImportPreview> = {}): void {
     handleCopyDiagnostic: async () => {
       // The diagnostics panel stays closed, so no copy runs.
     },
-    handleCommit: async () => {
+    commitImportPreview: async () => {
       // The test reads the button's words; it never presses the merge.
     },
     hasImportableRecords: true,

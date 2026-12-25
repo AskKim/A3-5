@@ -558,7 +558,7 @@ export function ClientCrmScreen({
     return ev.isActive ? ev : null;
   }, [completeSaleRes, careLogs, todayIso]);
 
-  const handleExportCsv = () => {
+  const downloadCrmCsv = () => {
     const slug = speciesName.trim().toLowerCase().replace(SLUG_NON_ALNUM_PATTERN, '-');
     if (activeTab === 'clients') {
       downloadTextFile(
@@ -682,7 +682,7 @@ export function ClientCrmScreen({
     openCompleteSaleModal,
     handleCompleteSaleSubmit,
     handleDeleteWithConfirm,
-    handleExportCsv,
+    downloadCrmCsv,
   };
 
   return (

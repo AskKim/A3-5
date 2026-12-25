@@ -236,7 +236,7 @@ const FIRST_NAMES = ['Ash', 'Birch', 'Clover', 'Daisy', 'Ember', 'Fern', 'Gale',
 const BREEDS = ['Standard', 'Mini', 'Giant', 'Rex'];
 const VARIETIES = ['Chestnut', 'Black', 'Blue', 'Cream', 'Otter'];
 
-function pad(value: number, width: number): string {
+function padZeroWidth(value: number, width: number): string {
   return value.toString().padStart(width, '0');
 }
 
@@ -281,18 +281,18 @@ function buildAnimals(count: number, random: () => number, offset = 0): Animal[]
   for (let index = 0; index < count; index += 1) {
     const pick = Math.floor(random() * FIRST_NAMES.length);
     const rowNumber = offset + index + 1;
-    const id = `${STRESS_ID_PREFIX}a-${pad(rowNumber, 6)}`;
+    const id = `${STRESS_ID_PREFIX}a-${padZeroWidth(rowNumber, 6)}`;
     const sex = index % 2 === 0 ? 'Female' : 'Male';
     rows.push({
       id,
-      tattoo: `STRESS-${pad(rowNumber, 6)}`,
-      name: `${FIRST_NAMES[pick]} ${pad(rowNumber, 5)}`,
+      tattoo: `STRESS-${padZeroWidth(rowNumber, 6)}`,
+      name: `${FIRST_NAMES[pick]} ${padZeroWidth(rowNumber, 5)}`,
       species: STRESS_SPECIES,
       breed: BREEDS[index % BREEDS.length],
       variety: VARIETIES[index % VARIETIES.length],
       sex,
       status: 'Active',
-      birthDateIso: `2025-${pad((index % 12) + 1, 2)}-${pad((index % 27) + 1, 2)}`,
+      birthDateIso: `2025-${padZeroWidth((index % 12) + 1, 2)}-${padZeroWidth((index % 27) + 1, 2)}`,
       weightGrams: 1500 + (index % 900),
       genotype: [],
       genotypeRaw: '',
@@ -325,7 +325,7 @@ function buildBreedings(
     const milestones = [];
     for (let step = 0; step < weighInsPerBreeding; step += 1) {
       milestones.push({
-        id: `${STRESS_ID_PREFIX}w-${pad(offset + index + 1, 5)}-${step + 1}`,
+        id: `${STRESS_ID_PREFIX}w-${padZeroWidth(offset + index + 1, 5)}-${step + 1}`,
         ageDays: (step + 1) * 7,
         label: `Day ${(step + 1) * 7} weigh-in`,
         liveCount: 5 + (step % 3),
@@ -335,7 +335,7 @@ function buildBreedings(
       });
     }
     rows.push({
-      id: `${STRESS_ID_PREFIX}b-${pad(offset + index + 1, 5)}`,
+      id: `${STRESS_ID_PREFIX}b-${padZeroWidth(offset + index + 1, 5)}`,
       species: STRESS_SPECIES,
       sireId: sire?.id ?? '',
       damId: dam?.id ?? '',
@@ -372,13 +372,13 @@ function buildPhotos(
     const animal = animals[index % animals.length];
     const uniqueBody = buildPhotoBody(PHOTO_TEXT_LENGTH, seed, rowNumber, 1);
     rows.push({
-      id: `${STRESS_ID_PREFIX}p-${pad(rowNumber, 5)}`,
+      id: `${STRESS_ID_PREFIX}p-${padZeroWidth(rowNumber, 5)}`,
       species: STRESS_SPECIES,
       animalId: animal?.id ?? '',
       isPrimary: index % 5 === 0,
       sortOrder: index % 5,
       caption: `${STRESS_TAG} photo ${rowNumber}`,
-      originalFileName: `stress-${pad(rowNumber, 5)}.jpg`,
+      originalFileName: `stress-${padZeroWidth(rowNumber, 5)}.jpg`,
       mimeType: 'image/jpeg',
       width: 1024,
       height: 768,

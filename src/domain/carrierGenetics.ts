@@ -31,7 +31,6 @@ import {
   CLEARED_CARRIER_PROOF_LABELS,
   ClearedCarrierRecord,
   normalizeCarrierTraitList,
-  normalizeClearedCarrierList,
   reconcileCarrierTraitLists,
 } from './models';
 
@@ -175,7 +174,6 @@ export function getCarrierTraitSuggestionsForSpecies(speciesName?: string): stri
 
 export {
   normalizeCarrierTraitList,
-  normalizeClearedCarrierList,
   reconcileCarrierTraitLists,
 };
 

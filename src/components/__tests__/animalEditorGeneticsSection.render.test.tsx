@@ -66,7 +66,7 @@ function baseProps(
     stagedPresetChecks: {},
     setStagedPresetChecks: vi.fn(),
     handleSelectVarietyPreset: vi.fn(),
-    handleApplyStagedPreset: vi.fn(),
+    applyAnimalEditorPreset: vi.fn(),
     carrierTraitSuggestions: ['CVM', 'ELB', 'FGF5'],
     suspectedCarrierOf: [],
     setSuspectedCarrierOf: vi.fn(),
@@ -151,7 +151,7 @@ describe('AnimalEditorGeneticsSection', () => {
 
   it('confirms a staged preset modifier and hands it to the apply handler', () => {
     const setStagedPreset = vi.fn();
-    const handleApplyStagedPreset = vi.fn();
+    const applyAnimalEditorPreset = vi.fn();
     const preset = {
       variety: 'Chestnut Agouti',
       conservativeGenotype: 'Aa Bb C D E',
@@ -175,7 +175,7 @@ describe('AnimalEditorGeneticsSection', () => {
             setStagedPreset,
             stagedPresetChecks: checks,
             setStagedPresetChecks: setChecks,
-            handleApplyStagedPreset,
+            applyAnimalEditorPreset,
           })}
         />
       );
@@ -191,7 +191,7 @@ describe('AnimalEditorGeneticsSection', () => {
     expect(modifier.checked).toBe(true);
 
     fireEvent.click(screen.getByRole('button', { name: 'Apply Preset' }));
-    expect(handleApplyStagedPreset).toHaveBeenCalledTimes(1);
+    expect(applyAnimalEditorPreset).toHaveBeenCalledTimes(1);
 
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(setStagedPreset).toHaveBeenCalledWith(null);

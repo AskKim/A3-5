@@ -127,7 +127,7 @@ const IdeaCaptureComposer = memo(function IdeaCaptureComposer({
     onClose();
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const submitSuggestion = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError(null);
 
@@ -190,7 +190,7 @@ const IdeaCaptureComposer = memo(function IdeaCaptureComposer({
         </button>
       </div>
 
-      <form onSubmit={(e) => void handleSubmit(e)} className="space-y-3">
+      <form onSubmit={(e) => void submitSuggestion(e)} className="space-y-3">
         <div>
           <label htmlFor={inputId} className="sr-only">
             Describe your suggestion or feature idea

@@ -227,7 +227,7 @@ export function SchedulerGantt({
   useEffect(() => {
     if (!dragState) return;
 
-    const handlePointerMove = (ev: PointerEvent) => {
+    const handleGanttPointerMove = (ev: PointerEvent) => {
       const active = dragStateRef.current;
       if (!active) return;
       const colWidth = Math.max(16, active.trackWidthPx / windowDays);
@@ -268,11 +268,11 @@ export function SchedulerGantt({
       setDragState(null);
     };
 
-    window.addEventListener('pointermove', handlePointerMove);
+    window.addEventListener('pointermove', handleGanttPointerMove);
     window.addEventListener('pointerup', commitDrag);
     window.addEventListener('pointercancel', handlePointerCancel);
     return () => {
-      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('pointermove', handleGanttPointerMove);
       window.removeEventListener('pointerup', commitDrag);
       window.removeEventListener('pointercancel', handlePointerCancel);
     };

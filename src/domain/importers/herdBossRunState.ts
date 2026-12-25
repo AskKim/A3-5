@@ -217,7 +217,7 @@ for (const entry of entries) {
     const workingSpeciesProfiles: SpeciesProfile[] = [...existingSnapshot.speciesProfiles];
 const newSpeciesProfiles: SpeciesProfile[] = [];
 const speciesDetectedSet = new Set<string>();
-const ensureSpecies = (rawSpecies: string | undefined, fileBaseName: string): SpeciesProfile => {
+const ensureHerdBossSpecies = (rawSpecies: string | undefined, fileBaseName: string): SpeciesProfile => {
       const resolvedName = normalizeSpeciesName(
         rawSpecies,
         fileBaseName,
@@ -391,7 +391,7 @@ const resolveOrCreateAncestor = (
     workingSpeciesProfiles,
     newSpeciesProfiles,
     speciesDetectedSet,
-    ensureSpecies,
+    ensureHerdBossSpecies,
     animalsById,
     matchedExistingByAnimalId,
     animalLookup,

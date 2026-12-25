@@ -172,7 +172,7 @@ export function HerdCareJournal({
   useEffect(() => {
     dismissShowLegNotice();
   }, [activeAnimal.id, dismissShowLegNotice]);
-  const recordShowLeg = async () => {
+  const recordCareJournalShowLeg = async () => {
     const result = await showLegSubmitLock.runLocked(() => onRecordShowLeg());
     if (result.skipped || !result.value) return;
     if (result.value.ok) {
@@ -385,7 +385,7 @@ export function HerdCareJournal({
                   disabled={showLegSubmitLock.isSubmitting}
                   aria-busy={showLegSubmitLock.isSubmitting}
                   aria-describedby="show-leg-save-note"
-                  onClick={() => void recordShowLeg()}
+                  onClick={() => void recordCareJournalShowLeg()}
                   className="min-h-[44px] px-3 py-2 rounded-lg border border-[var(--workspace-terracotta)] bg-[var(--workspace-terracotta-tint)]/50 text-[var(--workspace-ink)] hover:brightness-105 text-xs font-semibold inline-flex items-center justify-center gap-1.5 text-left disabled:opacity-65 disabled:pointer-events-none"
                 >
                   {showLegSubmitLock.isSubmitting ? (

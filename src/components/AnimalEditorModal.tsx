@@ -176,14 +176,14 @@ function joinIsoDateParts(parts: { month: string; day: string; year: string }): 
 function describeDeletedAnimal(name: string, usage: AnimalUsage | null, weightGrams: number): string {
   const cleared: string[] = [];
   const linked: string[] = [];
-  const add = (target: string[], count: number, one: string, many: string) => {
+  const addUsageCount = (target: string[], count: number, one: string, many: string) => {
     if (count > 0) target.push(`${count} ${count === 1 ? one : many}`);
   };
-  add(cleared, usage?.photos ?? 0, 'photo', 'photos');
-  add(cleared, usage?.careRecords ?? 0, 'care log', 'care logs');
-  add(cleared, weightGrams > 0 ? 1 : 0, 'weight', 'weights');
-  add(linked, usage?.breedingRecords ?? 0, 'breeding record', 'breeding records');
-  add(linked, usage?.ledgerEntries ?? 0, 'expense record', 'expense records');
+  addUsageCount(cleared, usage?.photos ?? 0, 'photo', 'photos');
+  addUsageCount(cleared, usage?.careRecords ?? 0, 'care log', 'care logs');
+  addUsageCount(cleared, weightGrams > 0 ? 1 : 0, 'weight', 'weights');
+  addUsageCount(linked, usage?.breedingRecords ?? 0, 'breeding record', 'breeding records');
+  addUsageCount(linked, usage?.ledgerEntries ?? 0, 'expense record', 'expense records');
   const descendants = (usage?.activePedigrees ?? 0) + (usage?.archivedPedigrees ?? 0);
   const below =
     descendants > 0
@@ -920,7 +920,7 @@ export function AnimalEditorModal({
     }
   };
 
-  const handleApplyStagedPreset = () => {
+  const applyAnimalEditorPreset = () => {
     if (!stagedPreset) return;
     const checkedLoci = Object.entries(stagedPresetChecks)
       .filter(([, checked]) => checked)
@@ -1205,7 +1205,7 @@ export function AnimalEditorModal({
     await checkCapacityThenSave();
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const submitAnimalEditor = async (e: React.FormEvent) => {
     e.preventDefault();
     await submitAnimalForm();
   };
@@ -1283,7 +1283,7 @@ export function AnimalEditorModal({
         ) : (
         <form
           noValidate
-          onSubmit={(e) => void handleSubmit(e)}
+          onSubmit={(e) => void submitAnimalEditor(e)}
           onFocusCapture={(e) => {
             const target = e.target;
             if (
@@ -1672,7 +1672,7 @@ export function AnimalEditorModal({
               stagedPresetChecks={stagedPresetChecks}
               setStagedPresetChecks={setStagedPresetChecks}
               handleSelectVarietyPreset={handleSelectVarietyPreset}
-              handleApplyStagedPreset={handleApplyStagedPreset}
+              applyAnimalEditorPreset={applyAnimalEditorPreset}
               carrierTraitSuggestions={carrierTraitSuggestions}
               suspectedCarrierOf={suspectedCarrierOf}
               setSuspectedCarrierOf={setSuspectedCarrierOf}

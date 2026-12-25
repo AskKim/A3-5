@@ -65,7 +65,7 @@ interface FacilityPenEditDraftProps {
   setEditingCageId: Dispatch<SetStateAction<string | null>>;
   feedBatches: FeedBatch[];
   actionLock: ReturnType<typeof useAsyncKeyedLock>;
-  handleSaveEditedCage: (cage: CageLocation) => Promise<void>;
+  savePenEditedCage: (cage: CageLocation) => Promise<void>;
 }
 
 export function FacilityPenEditDraft({
@@ -75,7 +75,7 @@ export function FacilityPenEditDraft({
   setEditingCageId,
   feedBatches,
   actionLock,
-  handleSaveEditedCage,
+  savePenEditedCage,
 }: FacilityPenEditDraftProps) {
   const feedEnabled = isAppRouteEnabled('feed');
   return (
@@ -267,7 +267,7 @@ export function FacilityPenEditDraft({
               <button
                 type="button"
                 disabled={actionLock.isKeyLocked(`edit:${cage.id}`) || !editDraft.label.trim()}
-                onClick={() => void handleSaveEditedCage(cage)}
+                onClick={() => void savePenEditedCage(cage)}
                 className="min-h-[32px] px-3 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1 disabled:opacity-55"
               >
                 <Check className="w-3.5 h-3.5" aria-hidden="true" />

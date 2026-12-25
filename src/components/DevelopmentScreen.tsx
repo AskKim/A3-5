@@ -376,7 +376,7 @@ export function DevelopmentScreen({
     setUpdateCheckFeedback(`Update policy set to "${check.policy}".`);
   };
 
-  const handleInjectDiagnosticTrigger = (values: {
+  const injectDevDiagnosticTrigger = (values: {
     level: DiagnosticEventLevelOverride;
     message: string;
     note: string;
@@ -713,7 +713,7 @@ export function DevelopmentScreen({
           subunitOpen={subunitOpen}
           toggleSubunit={toggleSubunit}
           destructiveLabLock={destructiveLabLock}
-          onInjectDiagnosticTrigger={handleInjectDiagnosticTrigger}
+          onInjectDiagnosticTrigger={injectDevDiagnosticTrigger}
           triggerCategory={triggerCategory}
           setTriggerCategory={setTriggerCategory}
           triggerError={triggerError}

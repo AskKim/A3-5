@@ -17,7 +17,7 @@
  * reload. This gate drives three real journeys against `dist/` in headless Chromium:
  *
  *   1. first run — a fresh profile shows Getting Started, its documented defaults finish it, and the
- *      app lands on Home (All Species);
+ *      app lands on Home (no deep link held);
  *   2. add — `?route=herd` → `Add Rabbit` → name → `Save Rabbit` → the row is visible → reload → the
  *      row is still visible (a save that only lives in memory fails here);
  *   3. edit — the same fresh profile adds a seed record, opens it from the herd list, presses
@@ -122,7 +122,7 @@ const assertNoPageErrors = (pageErrors: string[]): void => {
   if (pageErrors.length > 0) throw new Error(`the page threw while the journey ran — ${pageErrors[0]}`);
 };
 
-/** Journey 1: a brand-new profile finishes Getting Started and lands on Home (All Species). */
+/** Journey 1: a brand-new profile finishes Getting Started and lands on Home. */
 const firstRunJourney = async (origin: string): Promise<void> => {
   const browser = await launchBrowser();
   try {
@@ -137,15 +137,16 @@ const firstRunJourney = async (origin: string): Promise<void> => {
     if (!(await finishGettingStarted(page))) {
       throw new Error('a fresh browser profile did not show Getting Started, so the first-run journey never started');
     }
-    // Kim's call: after Getting Started the app lands on Home, all species. The home route's current
-    // tab name is `All Species` (ROUTE_TITLES.home in src/hooks/workspaceStore/workspaceRoutes.ts).
+    // With no held deep link the app now lands on Home after setup (ROUTE_TITLES.home =
+    // 'All Species' in src/hooks/workspaceStore/workspaceRoutes.ts); `Dashboard` is only the
+    // menu label for the Species Hub route, which a held deep link would open instead.
     await settleOnRouteTitle(page, 'All Species', 15_000);
     if (!(await page.title()).startsWith('All Species')) {
       throw new Error(`after setup the app showed "${await page.title()}" instead of Home (All Species)`);
     }
     const text = (await page.locator('#main-content').innerText()).replace(/\s+/g, ' ').trim();
     if (text.length < 8) {
-      throw new Error(`Home (All Species) mounted but rendered ${text.length} character(s) of text`);
+      throw new Error(`the Dashboard mounted but rendered ${text.length} character(s) of text`);
     }
     assertNoPageErrors(pageErrors);
   } finally {
@@ -288,7 +289,7 @@ const run = async (): Promise<void> => {
 
   console.log(
     `OK [verify:click-through] journeys=${passed.length} failed=0 passed=${passed.join(',')} — ` +
-      'a fresh profile finished Getting Started onto Home (All Species), a new rabbit survived a reload, and an edit survived a reload, in headless Chromium against dist/'
+      'a fresh profile finished Getting Started onto Home, a new rabbit survived a reload, and an edit survived a reload, in headless Chromium against dist/'
   );
 };
 

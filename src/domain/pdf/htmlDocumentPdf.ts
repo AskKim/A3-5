@@ -126,7 +126,7 @@ export function buildHtmlDocumentPdfBytes(options: HtmlDocumentPdfOptions): Uint
   for (let pageIndex = 0; pageIndex < pageCount; pageIndex++) {
     const ops: string[] = [];
     let cursorY = margin;
-    const drawText = (
+    const htmlPdfDrawText = (
       x: number,
       yTop: number,
       line: string,
@@ -144,14 +144,14 @@ export function buildHtmlDocumentPdfBytes(options: HtmlDocumentPdfOptions): Uint
 
     for (const titleLine of titleLines) {
       cursorY += 20;
-      drawText(margin, cursorY, titleLine, 'F2', 16, ink);
+      htmlPdfDrawText(margin, cursorY, titleLine, 'F2', 16, ink);
     }
     for (const line of wrappedLines.slice(pageIndex * perPage, (pageIndex + 1) * perPage)) {
       cursorY += leading;
-      drawText(margin, cursorY, line, 'F1', bodySize, ink);
+      htmlPdfDrawText(margin, cursorY, line, 'F1', bodySize, ink);
     }
     const footer = `Page ${pageIndex + 1} of ${pageCount}`;
-    drawText(
+    htmlPdfDrawText(
       pageWidth - margin - estimateTextWidthPt(footer, 9, false),
       pageHeight - margin + 10,
       footer,

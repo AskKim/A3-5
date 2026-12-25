@@ -66,7 +66,7 @@ export interface CoverageScopeOptions {
 }
 
 /** Repo-relative path with Windows separators and a leading `./` removed. */
-export function normalizeRepoPath(input: string): string {
+function normalizeRepoPath(input: string): string {
   return input.trim().replace(/\\/g, '/').replace(/^\.\//, '');
 }
 

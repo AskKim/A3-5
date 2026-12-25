@@ -28,9 +28,10 @@ import type { StorageAdapter } from '../../storage/storageAdapter';
 import { useSnapshotReload, type SnapshotReloadDeps } from '../workspaceStore/useSnapshotReload';
 
 const channels = vi.hoisted(() => ({
-  handlers: [] as Array<() => void>,
+  handlers: [] as Array<(event: import('../../storage/localSyncChannels').CrossTabDbCommitEvent) => void>,
   loadOps: vi.fn(),
   loadConflicts: vi.fn(),
+  wipeReload: vi.fn(),
 }));
 
 const freeze = vi.hoisted(() => ({
@@ -48,9 +49,10 @@ vi.mock('../../storage/localSyncChannels', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../storage/localSyncChannels')>();
   return {
     ...actual,
+    reloadAfterFactoryWipe: () => channels.wipeReload(),
     loadAllSyncOperationsFromIdb: () => channels.loadOps(),
     loadAllSyncConflictsFromIdb: () => channels.loadConflicts(),
-    subscribeCrossTabDbCommits: (handler: () => void) => {
+    subscribeCrossTabDbCommits: (handler: (event: import('../../storage/localSyncChannels').CrossTabDbCommitEvent) => void) => {
       channels.handlers.push(handler);
       return () => {
         const index = channels.handlers.indexOf(handler);
@@ -281,7 +283,7 @@ describe('reloadFromAdapterSilently', () => {
     expect(channels.handlers).toHaveLength(1);
 
     await act(async () => {
-      channels.handlers[0]();
+      channels.handlers[0]({ epoch: 1, writerTabId: 'other-tab', committedAtIso: '2026-01-01T00:00:00.000Z' });
       await new Promise((resolve) => setTimeout(resolve, 0));
     });
 
@@ -290,12 +292,31 @@ describe('reloadFromAdapterSilently', () => {
     expect(h.spies.loadSnapshot).toHaveBeenCalledTimes(1);
   });
 
-  it('does not subscribe while the first load is still running', () => {
+  it('subscribes during the first load only to hear a factory wipe', () => {
     const h = makeHarness();
     h.deps.isLoading = true;
     renderHook(() => useSnapshotReload(h.deps));
 
-    expect(channels.handlers).toHaveLength(0);
+    // Subscribed from mount so a wipe in another tab is not missed while loading, but an
+    // ordinary commit during the first load must not trigger a silent reload.
+    expect(channels.handlers).toHaveLength(1);
+    channels.handlers[0]({
+      epoch: 1,
+      writerTabId: 'other-tab',
+      committedAtIso: '2026-01-01T00:00:00.000Z',
+    });
+    expect(h.spies.enqueueStoreMutation).not.toHaveBeenCalled();
+    expect(h.spies.notify).not.toHaveBeenCalled();
+    expect(channels.wipeReload).not.toHaveBeenCalled();
+
+    channels.handlers[0]({
+      epoch: 2,
+      writerTabId: 'other-tab',
+      committedAtIso: '2026-01-01T00:00:00.000Z',
+      reason: 'factory-wipe',
+    });
+    expect(channels.wipeReload).toHaveBeenCalledTimes(1);
+    expect(h.spies.enqueueStoreMutation).not.toHaveBeenCalled();
   });
 });
 

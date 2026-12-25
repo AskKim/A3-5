@@ -182,7 +182,7 @@ export async function saveManualOpfsVaultBackupAction(
  * Restore without touching the mutation queue. Callers that already hold the queue (the
  * wiped-recovery path) use this so the restore never waits on its own lock.
  */
-export async function restoreOpfsVaultBackupUnqueued(
+async function restoreOpfsVaultBackupUnqueued(
   deps: OpfsVaultDeps,
   key: string
 ): Promise<void> {
