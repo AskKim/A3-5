@@ -44,12 +44,17 @@ takes the shape 19 next jobs as its next job.
 Could not classify: the open `[TODO]` plan rows in `AskKim/staging` `plans/` are not in this repo
 and were not read; `S1`, `S2`, `S4`, `B1` and `B2` are recorded as done with no keeper risk, with
 their next job named; `K3-POLISH-1`'s unwalked 1280 width, focus ring, arrow keys and Tag/Tattoo
-merge are limits, not open rows; `BIND-2` and `HIDE-CROSSBREED-1` in `MODULE_KEEP_OFF.md` name no
-owner or closing step; the sweep step results recorded as FLAG (a11y rendered walk, spaghetti
-3 HIGH, agent-opt 2 med, platform 2 HIGH, crawl 1 HIGH) are not called open on the state page;
-security F9 (native vault plaintext) is tracked INFO with no action; the blocked full-history
-secret scan in the security report is not in the state page's unresolved list; no open item in
-these five sources names Dana as owner.
+merge are limits, not open rows; no open item in these five sources names Dana as owner.
+
+Lines added by the 2026-12-25 lookup, each naming what its record is missing:
+
+- `BIND-2` in `MODULE_KEEP_OFF.md` ("For a later run", defect BIND-2) gives no owner and no closing step; it only records that species and hub exports pass `includeBinders` and the support-bundle export does not.
+- `HIDE-CROSSBREED-1` in `MODULE_KEEP_OFF.md` ("Controls held off without a module id") names Kim only as the 2026-12-15 ruling author; it gives no owner for the open item and no closing step.
+- Security F9 (native vault plaintext) in `prompts/preflight/uni/reports/security-check.md` Unresolved table reads `INFO tracked` and `Existing documented follow-up; no new regression.`; it gives no owner and no closing step.
+- The blocked full-history secret scan in `security-check.md` Unresolved table gives one closing step (`Run gitleaks/trufflehog or a longer \`git log -S\``), but it names no owner.
+- The sweep step FLAGs (`a11y-check`, `spaghetti-audit`, `agent-optimization-audit`, `platform-check`, `crawl-guide`) in `ALPHA4-SWEEP-MAIN-2026-12-25.md` step results name no owner and no closing step; the state page does not call them open.
+- V4 tag: the record does not say whether the blocked full-history secret scan blocks the v4 tag.
+- V4 tag: the record does not say whether the sweep step FLAGs block the v4 tag.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
