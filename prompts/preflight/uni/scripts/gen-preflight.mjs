@@ -118,7 +118,8 @@ function renderStep(step) {
   const file = `prompts/preflight/uni/${step.file}`;
   const releaseTag = trackOf(step) === 'release' ? ' `[RELEASE-ONLY]`' : '';
   const head = `- [ ]${releaseTag} \`[${LABEL[step.type]}]\` \`[${step.runners.join(' | ')}]\` \`step_id: ${step.id}\` — \`${file}\``;
-  return `${head} (${step.instruction}).`;
+  const report = step.report ? ` Report: \`prompts/preflight/uni/${step.report}\`.` : '';
+  return `${head} (${step.instruction}).${report}`;
 }
 
 function renderModuleSummary(_data) {

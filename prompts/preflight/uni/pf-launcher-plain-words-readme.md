@@ -59,8 +59,10 @@ the report.
 ### Which steps are left? Ask the plan
 
 `node prompts/preflight/uni/scripts/preflight-log.mjs --plan --platform <runner>` answers
-"what do I still owe?" It prints the steps in phase order with the file to read. It writes
-nothing and changes nothing, so you can ask as often as you like.
+"what do I still owe?" It prints the steps in phase order with the file to read, the report to
+write and the runners allowed to do it. If you leave off `--platform`, it uses the platform of
+the last logged step. It writes nothing and changes nothing, so you can ask as often as you like.
+The launcher's Run Card gives the whole five-command loop for a shell-capable runner.
 
 ### The one dangerous moment: another branch's ledger
 

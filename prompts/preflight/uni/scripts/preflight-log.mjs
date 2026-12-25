@@ -92,7 +92,6 @@ const effectiveStatus = status;
 // preflight-run-context.mjs previews the environment; this previews the work.
 
 if (args.includes('--plan')) {
-  const planPlatform = getArg('--platform') ?? 'freebuff';
   const state = (() => {
     try {
       return JSON.parse(readFileSync('docs/preflight-state.json', 'utf8'));
@@ -100,6 +99,13 @@ if (args.includes('--plan')) {
       return null;
     }
   })();
+  // The platform is only a read filter here, never a log claim: reuse the platform of the last
+  // logged entry so a resumed run does not have to repeat it. With no history, freebuff is the
+  // default this preview has always used.
+  const lastLoggedPlatform = [...(state?.history ?? [])]
+    .reverse()
+    .find((entry) => entry && PLATFORMS.includes(entry.platform))?.platform;
+  const planPlatform = getArg('--platform') ?? lastLoggedPlatform ?? 'freebuff';
   const steps = manifestSteps();
   // Every step line is always armed: the launcher never rewrites itself, and completion lives only
   // in the ledger, so the plan comes from `history[]` alone.
@@ -128,6 +134,7 @@ if (args.includes('--plan')) {
               phase: remaining[0].phase,
               file: `prompts/preflight/uni/${remaining[0].file}`,
               report: remaining[0].report ? `prompts/preflight/uni/${remaining[0].report}` : null,
+              runners: remaining[0].runners ?? [],
             }
           : null,
         remaining: remaining.length,
@@ -138,6 +145,7 @@ if (args.includes('--plan')) {
           phase: candidate.phase,
           file: `prompts/preflight/uni/${candidate.file}`,
           report: candidate.report ? `prompts/preflight/uni/${candidate.report}` : null,
+          runners: candidate.runners ?? [],
         })),
       },
       null,

@@ -176,6 +176,22 @@ describe('preflight-log --plan', () => {
     expect(existsSync(join(dir, 'docs/.preflight-state.lock'))).toBe(false);
   });
 
+  it('prints each step runner bracket and reuses the last logged platform when --platform is omitted', () => {
+    const dir = fixture([done('a1')]);
+
+    const run = spawnSync(process.execPath, [SCRIPT, '--plan', '--branch', BRANCH], { cwd: dir, encoding: 'utf8' });
+    expect(run.status, run.stderr).toBe(0);
+    const json = JSON.parse(run.stdout) as {
+      platform: string;
+      next: { id: string; runners: string[] };
+      steps: { id: string; runners: string[] }[];
+    };
+
+    expect(json.platform).toBe('freebuff');
+    expect(json.next).toMatchObject({ id: 'a2', runners: ['freebuff'] });
+    expect(json.steps.every((entry) => Array.isArray(entry.runners) && entry.runners.length > 0)).toBe(true);
+  });
+
   it('shows ai-studio only its own phase, and antigravity only the local block', () => {
     const dir = fixture([]);
 
