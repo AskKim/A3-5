@@ -34,6 +34,7 @@ import { ColdStoreIndexEntry, VAULT_KIND_LABELS } from '../domain/backupVault';
 import type { WipedStorageRecoveryContext } from '../app/ports/opfsStorage';
 import type { RollingBackupMeta } from '../app/ports/storageProtection';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
+import { afterPaint } from '@utils/browserUiHelpers';
 import { DialogShell } from './DialogShell';
 import { readBlobAsArrayBuffer, readBlobAsText } from '@utils/es2018Shims';
 import { describeFailedRestore, describeUnreadableBackup } from './hub/backupSentences';
@@ -62,9 +63,6 @@ const CN7 = 'items-center';
 const CL0 = 'border-[var(--workspace-border)]';
 const CL1 = 'text-[var(--workspace-muted)]';
 const CL2 = 'text-[var(--workspace-ink)]';
-/** One paint before a heavy write: a phone must see the busy note, not a frozen dialog. */
-const afterPaint = () =>
-  new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
 const RESTORE_NOTE =
   'Restoring this device\u2019s backup. This can take a few seconds on a phone \u2014 keep this screen open.';
 

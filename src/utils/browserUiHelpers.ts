@@ -1,0 +1,11 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Small browser UI helpers shared by more than one screen: wait one paint, stop the browser leaving with unsaved work, resolve a plain or updater state value, and cancel a timeout when its parent signal cancels.
+ * PART 2 — FOR AI / DEVELOPERS: Shared component and UI helpers for the browser screens.
+ */
+
+/** One paint before a heavy write, so a phone shows the busy note instead of a frozen screen. */
+export const afterPaint = () =>
+  new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));

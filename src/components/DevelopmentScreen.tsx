@@ -20,11 +20,8 @@
  *   and armed multi-step phrase-gated destructive operations (`destructiveArmed`).
  */
 
-/** One paint before a heavy write, so a phone shows the busy note instead of a frozen screen. */
-const afterPaint = () =>
-  new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
-
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { afterPaint } from '@utils/browserUiHelpers';
 import { evaluateWorkloadForTier, getTierStoragePolicy } from '../domain/deviceCapability';
 import { formatByteSizePure } from '../domain/imageOptimizationSpec';
 import { formatTimestampedBackupSlug, generateWorkspaceBackupJsonChunks } from '../domain/syncAndExports';

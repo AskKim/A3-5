@@ -7,12 +7,12 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 830
-- **Reusable Framework (non-content-specific):** 109 (13.1%)
+- **Total Non-Test Source Modules:** 831
+- **Reusable Framework (non-content-specific):** 110 (13.2%)
   - Engine Foundation (`src/engine/`): 61
   - Non-Content Features (`src/features/`): 30
-  - Reusable Utilities (`src/utils/`): 18
-- **Content-Specific Modules:** 721 (86.9%)
+  - Reusable Utilities (`src/utils/`): 19
+- **Content-Specific Modules:** 721 (86.8%)
   - Domain Engines (`src/domain/`): 188
   - App Composition & Configs (`src/app/`): 61
   - Storage Adapters & Workers (`src/storage/`): 48
@@ -34,7 +34,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 1. Reusable Framework / Non-Content-Specific Modules (109)
+## 1. Reusable Framework / Non-Content-Specific Modules (110)
 
 ### Engine Foundation (`packages/engine/src/engine/`, `@engine/*`) (61)
 
@@ -137,10 +137,11 @@ npx tsx scripts/list-modules.ts --check
 | `src/features/viewport/index.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
 | `src/features/viewport/zoomFocalPoint.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
 
-### Reusable Content-Free UI & Runtime Utilities (`src/utils/`) (18)
+### Reusable Content-Free UI & Runtime Utilities (`src/utils/`) (19)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
+| `src/utils/browserUiHelpers.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
 | `src/utils/canvasUtils.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
 | `src/utils/comboboxListPlacement.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
 | `src/utils/comboboxNav.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
