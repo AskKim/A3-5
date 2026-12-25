@@ -770,6 +770,42 @@ body:has([data-g]) [aria-label='Settings'] {
     min-height: 0;
     overflow-y: visible;
   }
+
+  /* Calendar export dialog at 200% / 400% zoom: the 88dvh cap leaves the header wrapped
+     above a 40px body and pushes the Download button below the sheet. Let the overlay scroll
+     the whole sheet, stack each task row so the title, link and date fit 195px, and keep
+     every control inside the page. */
+  .cal-sync-ov {
+    align-items: flex-start;
+  }
+
+  .cal-sync-sheet {
+    max-height: none;
+    overflow: visible;
+  }
+
+  .cal-sync-body {
+    flex: none;
+    overflow-y: visible;
+  }
+
+  .cal-sync-row {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 0.25rem 0.75rem;
+  }
+
+  .cal-sync-title,
+  .cal-sync-link {
+    flex: 1 1 100%;
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .cal-sync-date {
+    margin-left: auto;
+  }
 }
 
 /* Reports list rows at high zoom: long words wrap only when they do not fit. */

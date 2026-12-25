@@ -198,9 +198,9 @@ export function AppearanceSection(props: AppearanceSectionProps) {
                 className={`w-11 h-11 rounded-xl border border-[var(--workspace-border)] bg-transparent cursor-pointer shrink-0 p-0.5 ${isDark ? 'ring-2 ring-[var(--workspace-muted)] ring-offset-2 ring-offset-[var(--workspace-canvas)]' : ''}`}
               />
               <div className="min-w-0 flex-1">
-                <div className="flex items-center justify-between gap-1">
-                  <span className="text-xs font-medium truncate">{label}</span>
-                  <span className="text-[11px] font-mono text-[var(--workspace-muted)]">
+                <div className="flex flex-wrap items-center justify-between gap-x-1 gap-y-0.5">
+                  <span className="text-xs font-medium truncate min-w-0">{label}</span>
+                  <span className="text-[11px] font-mono text-[var(--workspace-muted)] shrink-0">
                     {val}
                   </span>
                 </div>
