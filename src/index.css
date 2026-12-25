@@ -1706,6 +1706,10 @@ body:has([data-g]) [aria-label='Settings'] {
     padding: 0.2rem;
   }
 
+  #hub-section-exporters article button {
+    padding-inline: 0.25rem;
+  }
+
   .import-export-screen select {
     padding-inline: 0.15rem;
     font-size: 3.4px !important;
