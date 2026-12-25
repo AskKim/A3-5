@@ -5,6 +5,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 **Last-Edited Timestamp:** 2026-12-25
 
+## PART 1 — FOR HUMANS
+
 **Job:** scorecard job 2, the alpha.4 sweep on `main` (A3-5). Started from `origin/main` **`9bf8663c7`** and ran all 17 sweep steps in order: `a11y-check`, `modularity-check`, `spaghetti-audit`, `memory-audit`, `agent-optimization-audit`, `reusability-check`, `engine-hygiene`, `hardening-check`, `regression-check`, `attribution-audit`, `platform-check`, `data-lifecycle`, `crawl-guide`, `backup-check`, `security-check`, `ci-guide`, `click-through`.
 
 ## What is through
@@ -20,7 +22,9 @@ Main moved while the branch was being landed. `73dde4504` ("Sort numeric tags an
 
 Read-back on `origin/main` `ff9003e37`: `node prompts/preflight/uni/scripts/preflight-state.mjs --require-sweep --branch main --version 0.1.0-alpha.4` **exits 1** with `blocked_reasons: ["phase_a_scope_delta"]`; `sweep` is 17/17 completed, `missing: []`, `active_branch: main`, `resume_step_id: "a11y-check"`. There is no `branch_mismatch`; the state now names `main`, but the stamp is one concurrent main merge stale.
 
-## Next turn starts here
+## PART 2 — FOR AI / DEVELOPERS
+
+### Next turn starts here
 
 1. Take the newest `main` and rerun the 17 sweep steps in order at that tip, starting at `a11y-check`, updating reports and triage lines to the new HEAD. Only 5 domain files differ from `9bf8663c7`; re-check the affected steps and rebuild for the build steps.
 2. Log all 17 with `--branch main --adopt` at the new HEAD, then run `node prompts/preflight/uni/scripts/preflight-state.mjs --require-sweep --branch main --version 0.1.0-alpha.4`; stamp and land only when it exits 0 on `main` after the merge.
