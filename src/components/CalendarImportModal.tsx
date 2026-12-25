@@ -39,7 +39,12 @@ import type {
   SpeciesProfile,
   WorkspaceTask,
 } from '../domain/models';
-import { addDaysIso, resolveSpeciesProfile, todayDateIso } from '../domain/models';
+import {
+  addDaysIso,
+  collectSampleManagedAnimalIds,
+  resolveSpeciesProfile,
+  todayDateIso,
+} from '../domain/models';
 import {
   calendarImportDateWindowPreset,
   countCalendarImportEventsLeftOut,
@@ -68,6 +73,9 @@ import { parseIcsEntries } from '@features/ics-calendar/icsReader';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { DialogShell } from './DialogShell';
 import { ModuleBadge } from './ModuleBadgeInspector';
+
+const MUTED_11 = 'text-[11px] text-[var(--workspace-muted)]';
+const SEMIBOLD_11 = 'text-[11px] font-semibold text-[var(--workspace-ink)]';
 
 /** A calendar entry from a fetched account, shaped like one VEVENT so both paths match alike. */
 export interface CalendarImportSourceEvent {
@@ -182,7 +190,7 @@ function emptyCalendarKindFor(text: string): EmptyCalendarKind {
   return /\bBEGIN:VCALENDAR\b/i.test(text) ? 'calendar-no-events' : 'not-calendar';
 }
 
-function animalLabel(animal: Animal | undefined): string {
+function formatCalendarAnimalLabel(animal: Animal | undefined): string {
   if (!animal) return '';
   const tattoo = animal.tattoo ? ` · ${animal.tattoo}` : '';
   return `${animal.name || '(unnamed)'}${tattoo}`;
@@ -344,6 +352,14 @@ export function CalendarImportModal({
     picks[row.eventId]?.damId || row.damId;
   const rowMatched = (row: CalendarImportRow): boolean =>
     Boolean(rowConfirmedSire(row) && rowConfirmedDam(row));
+  // Sample-parent guard: a pairing matched to a sample animal is flagged in the review, so the
+  // keeper picks a different animal or Skip instead of landing offspring that are sample data
+  // without ever being told (audit #4 finding 1, calendar variant).
+  const sampleManagedIds = collectSampleManagedAnimalIds(animals);
+  const rowSampleParentNames = (row: CalendarImportRow): string[] =>
+    [rowConfirmedSire(row), rowConfirmedDam(row)]
+      .filter((id) => id && (sampleManagedIds.has(id) || id.startsWith('seed-')))
+      .map((id) => animalsById.get(id)?.name || id);
 
   const rowLabel = (row: CalendarImportRow): string => row.summary || 'Entry with no title';
   const rowChoice = (row: CalendarImportRow): CalendarImportRowChoice =>
@@ -404,7 +420,7 @@ export function CalendarImportModal({
   const outdatedTasks = useMemo(() => selectOutdatedTasks(tasks, today), [tasks, today]);
   const outdatedLabel = `${outdatedTasks.length} outdated ${outdatedTasks.length === 1 ? 'task' : 'tasks'}`;
 
-  const clearOutdatedTasks = async () => {
+  const clearCalendarOutdatedTasks = async () => {
     if ((!onDeleteTask && !onDeleteTasks) || outdatedTasks.length === 0 || clearBusy) return;
     setClearBusy(true);
     setClearMessage('');
@@ -799,10 +815,10 @@ export function CalendarImportModal({
             ))}
           </div>
           {sourceEvents.length > 0 && (
-            <p className="text-[11px] font-semibold text-[var(--workspace-ink)]">{leftOutMessage}</p>
+            <p className={SEMIBOLD_11}>{leftOutMessage}</p>
           )}
           {leftOutEvents.length > 0 && (
-            <details className="text-[11px] text-[var(--workspace-muted)]">
+            <details className={MUTED_11}>
               <summary className="cursor-pointer font-semibold text-[var(--workspace-ink)]">
                 Entries left out by the date window ({leftOutEvents.length})
               </summary>
@@ -817,7 +833,7 @@ export function CalendarImportModal({
           )}
           <div className="rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-2.5 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-[11px] text-[var(--workspace-muted)]">
+              <p className={MUTED_11}>
                 {outdatedTasks.length === 0
                   ? 'No outdated open tasks (due before today).'
                   : `${outdatedLabel} due before today.`}
@@ -843,7 +859,7 @@ export function CalendarImportModal({
                 <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
-                    onClick={() => void clearOutdatedTasks()}
+                    onClick={() => void clearCalendarOutdatedTasks()}
                     disabled={clearBusy}
                     className="min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--workspace-terracotta-button)] text-white text-xs font-semibold disabled:opacity-60"
                   >
@@ -860,7 +876,7 @@ export function CalendarImportModal({
               </div>
             )}
             {clearMessage && (
-              <p className="text-[11px] font-semibold text-[var(--workspace-ink)]">{clearMessage}</p>
+              <p className={SEMIBOLD_11}>{clearMessage}</p>
             )}
           </div>
         </div>
@@ -889,19 +905,19 @@ export function CalendarImportModal({
           >
             Choose calendar file
           </button>
-          <span className="text-[11px] text-[var(--workspace-muted)]">
+          <span className={MUTED_11}>
             Pick a .ics export from your calendar app.
           </span>
         </div>
 
         {readBusy && (
-          <p role="status" className="text-[11px] font-semibold text-[var(--workspace-ink)]">
+          <p role="status" className={SEMIBOLD_11}>
             {`Reading ${readBusy}… This can take a moment for a large calendar.`}
           </p>
         )}
 
         {readError && (
-          <p role="alert" className="text-[11px] font-semibold text-[var(--workspace-ink)]">
+          <p role="alert" className={SEMIBOLD_11}>
             {readError}
           </p>
         )}
@@ -909,7 +925,7 @@ export function CalendarImportModal({
         {/* A chosen file that holds no readable entry says so: the count line below only exists
             when there is something to count, and a blank panel reads as a file that was ignored. */}
         {fileName && !readBusy && !readError && !applyMessage && sourceEvents.length === 0 && rows.length === 0 && (
-          <p role="status" className="text-[11px] font-semibold text-[var(--workspace-ink)]">
+          <p role="status" className={SEMIBOLD_11}>
             {emptyCalendarKind === 'not-calendar'
               ? `“${fileName}” is not a calendar export, so pick a .ics calendar file from your calendar app.`
               : `“${fileName}” is a calendar file with no events, so pick a calendar file that has events.`}
@@ -917,7 +933,7 @@ export function CalendarImportModal({
         )}
 
         {fileName && !readBusy && !readError && !applyMessage && sourceEvents.length > 0 && rows.length === 0 && (
-          <p role="status" className="text-[11px] font-semibold text-[var(--workspace-ink)]">
+          <p role="status" className={SEMIBOLD_11}>
             {`No entries in “${fileName}” are inside the date window. Widen the dates to review them.`}
           </p>
         )}
@@ -949,7 +965,7 @@ export function CalendarImportModal({
                 </div>
               )}
               {unknownAnimalNames.length > 0 && (
-                <details className="text-[11px] text-[var(--workspace-muted)]">
+                <details className={MUTED_11}>
                   <summary className="cursor-pointer font-semibold text-[var(--workspace-ink)]">
                     Names not in your herd ({unknownAnimalNames.length})
                   </summary>
@@ -993,18 +1009,25 @@ export function CalendarImportModal({
                       <span className="text-xs font-semibold text-[var(--workspace-ink)]">
                         {rowLabel(row)}
                       </span>
-                      <span className="text-[11px] text-[var(--workspace-muted)]">
+                      <span className={MUTED_11}>
                         {row.dateIso || 'no date'}
                       </span>
                     </div>
-                    <p className="text-[11px] text-[var(--workspace-muted)]">
+                    <p className={MUTED_11}>
                       {row.speciesName || 'No species assigned'}
                       {row.note ? ` · ${row.note}` : ''}
                     </p>
                     {row.dateKind === 'due' && (
-                      <p className="text-[11px] text-[var(--workspace-muted)]">
+                      <p className={MUTED_11}>
                         Due date entry — the bred date is worked back from the species&rsquo;
                         gestation.
+                      </p>
+                    )}
+                    {choice !== 'skip' && rowSampleParentNames(row).length > 0 && (
+                      <p className="text-[11px] text-[var(--workspace-terracotta)]">
+                        Sample parent warning: {rowSampleParentNames(row).join(', ')}{' '}
+                        {rowSampleParentNames(row).length === 1 ? 'is a sample animal' : 'are sample animals'}
+                        , so offspring will be sample data too. Pick another animal, Skip, or import knowingly.
                       </p>
                     )}
                     {savedDate && (
@@ -1043,12 +1066,12 @@ export function CalendarImportModal({
                       ))}
                     </div>
                     {choice === 'skip' && (
-                      <p className="text-[11px] text-[var(--workspace-muted)]">
+                      <p className={MUTED_11}>
                         Skipped — counted at the end, never dropped.
                       </p>
                     )}
                     {choice === 'create' && (
-                      <p className="text-[11px] text-[var(--workspace-muted)]">
+                      <p className={MUTED_11}>
                         {row.sireId
                           ? `${row.sireQuery} is already in the herd.`
                           : `Adds ${row.sireQuery} as a sire.`}{' '}
@@ -1060,7 +1083,7 @@ export function CalendarImportModal({
                     {choice !== 'skip' && taskPlan && (
                       <div className="space-y-0.5">
                         {taskPlan.create.length > 0 && (
-                          <p className="text-[11px] text-[var(--workspace-muted)]">
+                          <p className={MUTED_11}>
                             Adds {taskPlan.create.length} task
                             {taskPlan.create.length === 1 ? '' : 's'}:{' '}
                             {taskPlan.create
@@ -1071,7 +1094,7 @@ export function CalendarImportModal({
                         {taskPlan.linked.map((linked) => (
                           <p
                             key={`${linked.existingId}-${linked.dueDateIso}`}
-                            className="text-[11px] text-[var(--workspace-muted)]"
+                            className={MUTED_11}
                           >
                             {linked.title} is already on {linked.dueDateIso} — linked, not added.
                           </p>
@@ -1080,16 +1103,16 @@ export function CalendarImportModal({
                     )}
                     {choice === 'herd' &&
                       (matched ? (
-                        <p className="text-[11px] text-[var(--workspace-muted)]">
-                          {row.speciesName}: {animalLabel(animalsById.get(rowConfirmedSire(row)))} ×{' '}
-                          {animalLabel(animalsById.get(rowConfirmedDam(row)))}
+                        <p className={MUTED_11}>
+                          {row.speciesName}: {formatCalendarAnimalLabel(animalsById.get(rowConfirmedSire(row)))} ×{' '}
+                          {formatCalendarAnimalLabel(animalsById.get(rowConfirmedDam(row)))}
                         </p>
                       ) : row.speciesName ? (
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                             {(['sireId', 'damId'] as const).map((side) => (
                               <label
                                 key={side}
-                                className="text-[11px] text-[var(--workspace-muted)]"
+                                className={MUTED_11}
                               >
                                 {side === 'sireId' ? 'Sire' : 'Dam'}
                                 <select
@@ -1100,7 +1123,7 @@ export function CalendarImportModal({
                                   <option value="">Choose an animal…</option>
                                   {speciesAnimals.map((animal) => (
                                     <option key={animal.id} value={animal.id}>
-                                      {animalLabel(animal)}
+                                      {formatCalendarAnimalLabel(animal)}
                                     </option>
                                   ))}
                                 </select>
@@ -1114,7 +1137,7 @@ export function CalendarImportModal({
             </ul>
 
             {!showAll && visibleRows.length === 0 && (
-              <p className="text-[11px] text-[var(--workspace-muted)]">
+              <p className={MUTED_11}>
                 Tick “Show every calendar entry” to see each title and its reason.
               </p>
             )}
@@ -1131,7 +1154,7 @@ export function CalendarImportModal({
                     ? 'Creating…'
                     : `Create ${pendingRows.length} pairing${pendingRows.length === 1 ? '' : 's'}`}
                 </button>
-                <p className="text-[11px] text-[var(--workspace-muted)]">
+                <p className={MUTED_11}>
                   Only the rows you confirmed become breeding records: the calendar entry&rsquo;s date
                   is the bred date, the title&rsquo;s verb sets the status, and the species
                   profile&rsquo;s gestation sets the due date.
@@ -1141,7 +1164,7 @@ export function CalendarImportModal({
                     {skippedRows.map((skipped) => (
                       <li
                         key={skipped.eventId}
-                        className="text-[11px] text-[var(--workspace-muted)]"
+                        className={MUTED_11}
                       >
                         Skipped <span className="font-semibold">{skipped.summary || 'Entry with no title'}</span> —{' '}
                         {skipped.reason}
@@ -1150,7 +1173,7 @@ export function CalendarImportModal({
                   </ul>
                 )}
                 {applyMessage && (
-                  <p role="status" className="text-[11px] font-semibold text-[var(--workspace-ink)]">
+                  <p role="status" className={SEMIBOLD_11}>
                     {applyMessage}
                   </p>
                 )}
@@ -1165,7 +1188,7 @@ export function CalendarImportModal({
         )}
 
         {applyMessage && rows.length === 0 && (
-          <p role="status" className="text-[11px] font-semibold text-[var(--workspace-ink)]">
+          <p role="status" className={SEMIBOLD_11}>
             {applyMessage}
           </p>
         )}

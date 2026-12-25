@@ -845,7 +845,9 @@ export function ReportsScreen({
                                 {row.animalId ? (
                                   <button
                                     type="button"
-                                    onClick={() => onOpenAnimal(row.animalId!)}
+                                    onClick={() => {
+                                      if (row.animalId) onOpenAnimal(row.animalId);
+                                    }}
                                     className="rpt-open inline-flex items-center gap-0.5 text-[11px] font-medium text-[var(--workspace-sage)] hover:underline"
                                   >
                                     Open

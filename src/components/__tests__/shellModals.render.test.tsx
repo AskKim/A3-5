@@ -44,20 +44,13 @@ vi.mock('../HelpDocumentationModal', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../HelpDocumentationModal')>();
   return {
     ...actual,
-    HelpDocumentationModal: ({
-    activeSpeciesName,
-    onClose,
-  }: {
-    activeSpeciesName: string;
-    onClose: () => void;
-  }) => (
-    <div role="dialog" aria-label="Documentation">
-      <h2>Documentation &amp; Species Guides</h2>
-      <p>Guides for {activeSpeciesName}</p>
-      <button type="button" onClick={onClose}>
-        Close documentation
-      </button>
-    </div>
+    HelpDocumentationModal: ({ onClose }: { onClose: () => void }) => (
+      <div role="dialog" aria-label="Documentation">
+        <h2>Documentation &amp; Species Guides</h2>
+        <button type="button" onClick={onClose}>
+          Close documentation
+        </button>
+      </div>
     ),
   };
 });
@@ -154,13 +147,12 @@ describe('AppShellModals', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
-  it('shows only the documentation dialog and names the active species', async () => {
+  it('shows only the documentation dialog', async () => {
     const deps = makeShellDeps({ showHelpDocs: true });
 
     render(<AppShellModals deps={deps} />);
 
     expect(await screen.findByRole('heading', { name: 'Documentation & Species Guides' })).toBeTruthy();
-    expect(screen.getByText('Guides for Rabbits')).toBeTruthy();
     expect(screen.getAllByRole('dialog')).toHaveLength(1);
 
     fireEvent.click(screen.getByRole('button', { name: 'Close documentation' }));

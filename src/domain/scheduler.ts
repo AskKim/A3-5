@@ -131,7 +131,7 @@ export function evaluateTaskPriorityEscalation(
     };
   }
 
-  const daysUntilDue = diffCalendarDaysIso(todayIso, task.dueDateIso)!;
+  const daysUntilDue = diffCalendarDaysIso(todayIso, task.dueDateIso) ?? 0;
   const isOverdue = daysUntilDue < 0;
   const overdueDays = isOverdue ? Math.abs(daysUntilDue) : 0;
 
@@ -372,7 +372,7 @@ export function buildGanttTimeline(params: {
   const unscheduledTasks: Array<{ task: WorkspaceTask; escalation: TaskEscalationEvaluation }> = [];
   const laneMap = new Map<string, GanttLane>();
 
-  const ensureLane = (
+  const ensureScheduleLane = (
     laneId: string,
     meta: Omit<GanttLane, 'laneId' | 'bars' | 'hasEscalatedTask' | 'hasOverdueTask'>
   ): GanttLane => {
@@ -391,7 +391,8 @@ export function buildGanttTimeline(params: {
   };
 
   for (const task of filteredTasks) {
-    const escalation = evaluations.get(task.id)!;
+    const escalation = evaluations.get(task.id);
+    if (!escalation) continue;
     const span = resolveTaskSpanDates(task);
     if (!span) {
       unscheduledTasks.push({ task, escalation });
@@ -399,36 +400,39 @@ export function buildGanttTimeline(params: {
     }
 
     let lane: GanttLane;
+    const linkedBreeding = task.linkedBreedingId
+      ? breedingById.get(task.linkedBreedingId)
+      : undefined;
     if (params.grouping === 'category') {
-      lane = ensureLane(`cat:${task.category}`, {
+      lane = ensureScheduleLane(`cat:${task.category}`, {
         label: task.category,
         subtitle: `${params.speciesProfile.name} tasks`,
         category: task.category,
       });
-    } else if (task.linkedBreedingId && breedingById.has(task.linkedBreedingId)) {
-      const b = breedingById.get(task.linkedBreedingId)!;
-      lane = ensureLane(`breed:${b.id}`, {
+    } else if (linkedBreeding) {
+      const b = linkedBreeding;
+      lane = ensureScheduleLane(`breed:${b.id}`, {
         label: `${b.damName} × ${b.sireName}`,
         subtitle: `Bred ${b.bredDateIso} · Due ${b.actualBirthDateIso || b.expectedDueDateIso || 'date unknown'}`,
         linkedBreedingId: b.id,
         linkedAnimalId: b.damId || task.linkedAnimalId || undefined,
       });
     } else if (task.linkedAnimalId) {
-      lane = ensureLane(`animal:${task.linkedAnimalId}`, {
+      lane = ensureScheduleLane(`animal:${task.linkedAnimalId}`, {
         label: task.linkedAnimalName || 'Linked Animal',
         subtitle: `${params.speciesProfile.name} individual care`,
         linkedAnimalId: task.linkedAnimalId,
       });
     } else {
-      lane = ensureLane('general:facility', {
+      lane = ensureScheduleLane('general:facility', {
         label: 'General Tasks',
         subtitle: `${params.speciesProfile.name} facility & routine tasks`,
       });
     }
 
-    const rawStartOffset = diffCalendarDaysIso(windowStartIso, span.startDateIso)!;
-    const rawDueOffset = diffCalendarDaysIso(windowStartIso, span.dueDateIso)!;
-    const todayOffset = diffCalendarDaysIso(windowStartIso, todayIso)!;
+    const rawStartOffset = diffCalendarDaysIso(windowStartIso, span.startDateIso) ?? 0;
+    const rawDueOffset = diffCalendarDaysIso(windowStartIso, span.dueDateIso) ?? 0;
+    const todayOffset = diffCalendarDaysIso(windowStartIso, todayIso) ?? 0;
 
     // Visual overdue tail extends from due date toward today if uncompleted & overdue
     const effectiveVisualEndOffset =

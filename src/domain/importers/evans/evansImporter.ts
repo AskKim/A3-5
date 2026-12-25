@@ -22,8 +22,6 @@ import {
   EVANS_XML_PLATFORM_NAME,
 } from './evansPreview';
 
-export { EVANS_XML_PLATFORM_ID, EVANS_XML_PLATFORM_NAME };
-
 export const EvansXmlImporter: PlatformImporter = {
   id: EVANS_XML_PLATFORM_ID,
   name: EVANS_XML_PLATFORM_NAME,

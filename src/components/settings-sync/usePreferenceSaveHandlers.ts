@@ -41,8 +41,6 @@ export function usePreferenceSaveHandlers(input: {
     setDefaultGenerations,
     imageOptimizationPreset,
     setImageOptimizationPreset,
-    showHomeSummaryGrid,
-    setShowHomeSummaryGrid,
     includePhotoOnPedigree,
     setIncludePhotoOnPedigree,
     showShowBreederTerms,
@@ -158,11 +156,6 @@ export function usePreferenceSaveHandlers(input: {
     savePreferencePatch({ imageOptimizationPreset: value });
   };
 
-  const saveShowHomeSummaryGrid = (value: boolean) => {
-    setShowHomeSummaryGrid(value);
-    savePreferencePatch({ showHomeSummaryGrid: value });
-  };
-
   const saveIncludePhotoOnPedigree = (value: boolean) => {
     setIncludePhotoOnPedigree(value);
     savePreferencePatch({ includePhotoOnPedigree: value });
@@ -194,7 +187,6 @@ export function usePreferenceSaveHandlers(input: {
         pinnedLandingSpecies,
         defaultGenerations,
         imageOptimizationPreset,
-        showHomeSummaryGrid,
         includePhotoOnPedigree,
         showShowBreederTerms,
         breederLogoDataUrl: breederLogoDataUrl || undefined,
@@ -220,7 +212,6 @@ export function usePreferenceSaveHandlers(input: {
     setPinnedLandingSpecies: savePinnedLandingSpecies,
     setDefaultGenerations: saveDefaultGenerations,
     setImageOptimizationPreset: saveImageOptimizationPreset,
-    setShowHomeSummaryGrid: saveShowHomeSummaryGrid,
     setIncludePhotoOnPedigree: saveIncludePhotoOnPedigree,
     setShowShowBreederTerms: saveShowShowBreederTerms,
     setAutoOffloadRetiredToOpfs: saveAutoOffloadRetiredToOpfs,

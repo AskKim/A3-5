@@ -264,7 +264,7 @@ export function ensurePrintInkHex(rawHex: string | undefined, fallbackHex: strin
   return valid;
 }
 
-export function hexToPdfRgb(hex: string): [number, number, number] {
+function hexToPdfRgb(hex: string): [number, number, number] {
   const clean = /^#[0-9a-fA-F]{6}$/.test(hex) ? hex.slice(1) : '1E3F2A';
   const num = parseInt(clean, 16);
   return [

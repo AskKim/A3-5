@@ -11,6 +11,8 @@
  * keeps its identity rules and its dependency array untouched. Add a new action to the family it
  * belongs to here, not to the composer.
  */
+
+import { requireAdapter } from '../../domain/models/helpers';
 import type { CollectionActionsDeps } from './collectionActionDeps';
 import {
   CrmFollowUpReminder,
@@ -74,7 +76,7 @@ export function useCollectionCrmReminderActions(deps: CollectionActionsDeps) {
           updatedAt: ts,
         };
         try {
-          await adapterRef.current!.saveTask(task);
+          await requireAdapter(adapterRef).saveTask(task);
           await recordOutboxOps(
             diffEntityFieldsToOperations({
               entityType: 'task',
@@ -110,3 +112,4 @@ export function useCollectionCrmReminderActions(deps: CollectionActionsDeps) {
     createCrmReminderTask,
   };
 }
+

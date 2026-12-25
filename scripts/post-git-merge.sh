@@ -17,7 +17,14 @@
 # rather than discarded, which is how a merge kept the pre-merge ledger while printing success.
 set -u
 
-cd "$(git rev-parse --show-toplevel)" || exit 0
+if ! TOPLEVEL=$(git rev-parse --show-toplevel); then
+  echo "" >&2
+  echo "[merge] !!! STALE RENDERS — cannot find the repository root, so the renders were not rebuilt." >&2
+  echo "[merge] !!! Do not commit, push or trust this tree until the render has run." >&2
+  echo "" >&2
+  exit 1
+fi
+cd "$TOPLEVEL" || exit 1
 
 # The last step reloads the binding rules: a merge that changes prompts/master_system_prompt.md
 # or the user-terms files leaves every session's rules receipt stale, and `verify:agent-config`

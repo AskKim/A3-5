@@ -22,6 +22,7 @@ import { litterKitCountMessage } from '../../domain/litterKitCount';
 import { formatPairingLabel } from '../../domain/pairingLabel';
 import {
   BiologicalSex,
+  collectSampleManagedAnimalIds,
   BREEDING_STATUSES,
   BreedingStatus,
   formatBreedingStatusForSpecies,
@@ -40,18 +41,12 @@ import { isAppRouteEnabled } from '../../app/ModuleHider';
 import { DialogScrollBody, DialogShell } from '../DialogShell';
 import { WeightField } from '../WeightUnitSelect';
 import { ModuleOwned } from '../ModuleOwned';
+import { SampleParentWarning } from '../SampleParentWarning';
 
 import type { BreedingBindings } from './useBreedingBindings';
 import { juniorAgeMonthsForSpecies, nowEpochMs } from '../../domain/models/helpers';
-
-function keeperKindlingStatus(
-  status: BreedingStatus,
-  speciesProfile: Parameters<typeof formatBreedingStatusForSpecies>[1]
-): string {
-  if (status === 'Palpated Positive') return 'Pregnancy check confirmed';
-  if (status === 'Missed') return 'Missed or slipped';
-  return formatBreedingStatusForSpecies(status, speciesProfile);
-}
+import { keeperBreedingStatus as keeperKindlingStatus } from './BreedingLedgerSection';
+import { RecordField } from '../RecordField';
 
 const mutedLabel = 'block text-[var(--workspace-muted)] mb-1';
 const numInputCanvas =
@@ -69,6 +64,7 @@ const mutedSmall = 'text-[11px] text-[var(--workspace-muted)]';
 
 type LitterOutcomeModalProps = Pick<
   BreedingBindings,
+  | 'animals'
   | 'baseId'
   | 'closeOutcomeModal'
   | 'editingRecord'
@@ -354,7 +350,12 @@ function LitterMilestonesPanel({
 }
 
 export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
-  const { onGoToHerd, outAddKitsToHerd, setAddKitsToHerd, baseId, closeOutcomeModal, editingRecord, effectiveWeightUnit, hasLitterTattooConflict, idLabels, litterTattooConflicts, notes, outBirthIso, outConflictError, outExistingLitterKitCount, outFostered, outKitCount, outKitInheritance, outLive, outMilestones, outNotes, outOffspringDrafts, outOverrideInput, outRegisterCount, outShiftPostBirthTasks, outStatus, outStillborn, outUltrasoundDateIso, outUltrasoundFetalCount, outUltrasoundProjectedDueIso, outUltrasoundResult, outWeaned, outWeanedDateIso, outcomeDialogRef, outcomeMissedCleanupCount, outcomeStalePostBirth, outcomeSubmitLock, setBreedingCertPreview, setOutBirthIso, setOutConflictError, setOutFostered, setOutLive, setOutMilestones, setOutNotes, setOutOffspringDrafts, setOutOverrideInput, setOutShiftPostBirthTasks, setOutStatus, setOutStillborn, setOutUltrasoundDateIso, setOutUltrasoundFetalCount, setOutUltrasoundProjectedDueIso, setOutUltrasoundResult, setOutWeaned, setOutWeanedDateIso, speciesProfile, status, submitOutcome, syncOffspringDraftCount, weightInputMeta } = props;
+  const { animals, onGoToHerd, outAddKitsToHerd, setAddKitsToHerd, baseId, closeOutcomeModal, editingRecord, effectiveWeightUnit, hasLitterTattooConflict, idLabels, litterTattooConflicts, notes, outBirthIso, outConflictError, outExistingLitterKitCount, outFostered, outKitCount, outKitInheritance, outLive, outMilestones, outNotes, outOffspringDrafts, outOverrideInput, outRegisterCount, outShiftPostBirthTasks, outStatus, outStillborn, outUltrasoundDateIso, outUltrasoundFetalCount, outUltrasoundProjectedDueIso, outUltrasoundResult, outWeaned, outWeanedDateIso, outcomeDialogRef, outcomeMissedCleanupCount, outcomeStalePostBirth, outcomeSubmitLock, setBreedingCertPreview, setOutBirthIso, setOutConflictError, setOutFostered, setOutLive, setOutMilestones, setOutNotes, setOutOffspringDrafts, setOutOverrideInput, setOutShiftPostBirthTasks, setOutStatus, setOutStillborn, setOutUltrasoundDateIso, setOutUltrasoundFetalCount, setOutUltrasoundProjectedDueIso, setOutUltrasoundResult, setOutWeaned, setOutWeanedDateIso, speciesProfile, status, submitOutcome, syncOffspringDraftCount, weightInputMeta } = props;
+  const sampleManagedIds = collectSampleManagedAnimalIds(animals);
+  const sampleParentLitter = Boolean(
+    editingRecord &&
+      (sampleManagedIds.has(editingRecord.sireId) || sampleManagedIds.has(editingRecord.damId))
+  );
   // The counts are animals, not grams: each label names the species' own word for its young
   // (Kit for a rabbit), so no field can be read as a weight.
   const young = pluralizeSpeciesLabel(speciesProfile.offspringLabel).toLowerCase();
@@ -482,13 +483,11 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
           <DialogScrollBody className="p-2 sm:p-6" contentClassName="space-y-4">
 
           <div className="grid grid-cols-2 gap-3 text-xs">
-            <div>
-              <label
-                htmlFor={`${baseId}-out-status`}
-                className={mutedLabel}
-              >
-                Status
-              </label>
+            <RecordField
+              htmlFor={`${baseId}-out-status`}
+              labelClassName={mutedLabel}
+              label={<>Status</>}
+            >
               <select
                 id={`${baseId}-out-status`}
                 value={outStatus}
@@ -509,14 +508,12 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                   </option>
                 ))}
               </select>
-            </div>
-            <div>
-              <label
-                htmlFor={`${baseId}-out-birth`}
-                className={mutedLabel}
-              >
-                {speciesProfile.birthEventLabel} date
-              </label>
+            </RecordField>
+            <RecordField
+              htmlFor={`${baseId}-out-birth`}
+              labelClassName={mutedLabel}
+              label={<>{speciesProfile.birthEventLabel} date</>}
+            >
               <input
                 id={`${baseId}-out-birth`}
                 type="date"
@@ -561,14 +558,13 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                     {outConflictError}
                   </p>
                 )}
-            </div>
-            <div className="col-span-2 min-w-0 sm:col-span-1">
-              <label
-                htmlFor={`${baseId}-out-weaned-date`}
-                className={mutedLabel}
-              >
-                Weaning Date
-              </label>
+            </RecordField>
+            <RecordField
+              className="col-span-2 min-w-0 sm:col-span-1"
+              htmlFor={`${baseId}-out-weaned-date`}
+              labelClassName={mutedLabel}
+              label={<>Weaning Date</>}
+            >
               <input
                 id={`${baseId}-out-weaned-date`}
                 type="date"
@@ -590,7 +586,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                   {weaningDateMessage}
                 </p>
               )}
-            </div>
+            </RecordField>
           </div>
 
           {outcomeStalePostBirth.staleEntries.length > 0 && (
@@ -624,13 +620,11 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
           )}
 
           <div className="grid grid-cols-4 gap-2 text-xs">
-            <div>
-              <label
-                htmlFor={`${baseId}-out-live`}
-                className={mutedLabel}
-              >
-                Born ({young})
-              </label>
+            <RecordField
+              htmlFor={`${baseId}-out-live`}
+              labelClassName={mutedLabel}
+              label={<>Born ({young})</>}
+            >
               <input
                 id={`${baseId}-out-live`}
                 type="number"
@@ -640,14 +634,12 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                 onFocus={selectAllOnFocus}
                 className={numInputCanvas}
               />
-            </div>
-            <div>
-              <label
-                htmlFor={`${baseId}-out-stillborn`}
-                className={mutedLabel}
-              >
-                Stillborn ({young})
-              </label>
+            </RecordField>
+            <RecordField
+              htmlFor={`${baseId}-out-stillborn`}
+              labelClassName={mutedLabel}
+              label={<>Stillborn ({young})</>}
+            >
               <input
                 id={`${baseId}-out-stillborn`}
                 type="number"
@@ -657,14 +649,12 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                 onFocus={selectAllOnFocus}
                 className={numInputCanvas}
               />
-            </div>
-            <div>
-              <label
-                htmlFor={`${baseId}-out-fostered`}
-                className={mutedLabel}
-              >
-                Fostered {young} (use + for in, − for out)
-              </label>
+            </RecordField>
+            <RecordField
+              htmlFor={`${baseId}-out-fostered`}
+              labelClassName={mutedLabel}
+              label={<>Fostered {young} (use + for in, − for out)</>}
+            >
               <input
                 id={`${baseId}-out-fostered`}
                 type="number"
@@ -674,14 +664,12 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                 onFocus={selectAllOnFocus}
                 className={numInputCanvas}
               />
-            </div>
-            <div>
-              <label
-                htmlFor={`${baseId}-out-weaned`}
-                className={mutedLabel}
-              >
-                Weaned ({young})
-              </label>
+            </RecordField>
+            <RecordField
+              htmlFor={`${baseId}-out-weaned`}
+              labelClassName={mutedLabel}
+              label={<>Weaned ({young})</>}
+            >
               <input
                 id={`${baseId}-out-weaned`}
                 type="number"
@@ -691,7 +679,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                 onFocus={selectAllOnFocus}
                 className={numInputCanvas}
               />
-            </div>
+            </RecordField>
           </div>
 
           <div className={panelCanvas}>
@@ -711,13 +699,12 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
               />
             </button>
             <div id={ultrasoundPanelId} hidden={!ultrasoundOpen} className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-              <div className="min-w-0">
-                <label
-                  htmlFor={`${baseId}-out-us-date`}
-                  className={mutedLabel}
-                >
-                  Scan Date
-                </label>
+              <RecordField
+                className="min-w-0"
+                htmlFor={`${baseId}-out-us-date`}
+                labelClassName={mutedLabel}
+                label={<>Scan Date</>}
+              >
                 <input
                   id={`${baseId}-out-us-date`}
                   type="date"
@@ -725,14 +712,13 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                   onChange={(e) => setOutUltrasoundDateIso(e.target.value)}
                   className={inputSurface}
                 />
-              </div>
-              <div className="min-w-0">
-                <label
-                  htmlFor={`${baseId}-out-us-result`}
-                  className={mutedLabel}
-                >
-                  Scan Result
-                </label>
+              </RecordField>
+              <RecordField
+                className="min-w-0"
+                htmlFor={`${baseId}-out-us-result`}
+                labelClassName={mutedLabel}
+                label={<>Scan Result</>}
+              >
                 <select
                   id={`${baseId}-out-us-result`}
                   value={outUltrasoundResult}
@@ -745,14 +731,13 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                     </option>
                   ))}
                 </select>
-              </div>
-              <div className="min-w-0">
-                <label
-                  htmlFor={`${baseId}-out-us-fetal`}
-                  className={mutedLabel}
-                >
-                  Est. Fetal Count
-                </label>
+              </RecordField>
+              <RecordField
+                className="min-w-0"
+                htmlFor={`${baseId}-out-us-fetal`}
+                labelClassName={mutedLabel}
+                label={<>Est. Fetal Count</>}
+              >
                 <input
                   id={`${baseId}-out-us-fetal`}
                   type="number"
@@ -764,14 +749,13 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                   onFocus={selectAllOnFocus}
                   className="w-full min-w-0 min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono tabular-nums"
                 />
-              </div>
-              <div className="min-w-0">
-                <label
-                  htmlFor={`${baseId}-out-us-due`}
-                  className={mutedLabel}
-                >
-                  Ultrasound Due Date Override
-                </label>
+              </RecordField>
+              <RecordField
+                className="min-w-0"
+                htmlFor={`${baseId}-out-us-due`}
+                labelClassName={mutedLabel}
+                label={<>Ultrasound Due Date Override</>}
+              >
                 <input
                   id={`${baseId}-out-us-due`}
                   type="date"
@@ -790,7 +774,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                     {usDueDateMessage}
                   </p>
                 )}
-              </div>
+              </RecordField>
             </div>
           </div>
 
@@ -848,6 +832,8 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                 </p>
               )}
             </div>
+
+            {outAddKitsToHerd && sampleParentLitter && <SampleParentWarning subject="kits" />}
 
             {outOffspringDrafts.length > 0 && (
               <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2.5">
@@ -994,14 +980,12 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                       </div>
                     </div>
 
-                    <div className="space-y-1 pt-1">
-                      <label
-                        htmlFor={`${baseId}-litter-override`}
-                        className="block text-[11px] font-medium text-[var(--workspace-ink)]"
-                      >
-                        Type <span className="font-mono font-bold">override</span> to allow
-                        duplicate {idLabels.shortLabel}(s), or change the IDs above:
-                      </label>
+                    <RecordField
+                      className="space-y-1 pt-1"
+                      htmlFor={`${baseId}-litter-override`}
+                      labelClassName="block text-[11px] font-medium text-[var(--workspace-ink)]"
+                      label={<>Type <span className="font-mono font-bold">override</span> to allow duplicate {idLabels.shortLabel}(s), or change the IDs above:</>}
+                    >
                       <input
                         id={`${baseId}-litter-override`}
                         type="text"
@@ -1013,7 +997,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                         placeholder="Type override to confirm"
                         className="w-full min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono text-xs"
                       />
-                    </div>
+                    </RecordField>
                   </div>
                 )}
 

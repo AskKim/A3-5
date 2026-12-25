@@ -309,7 +309,10 @@ export function HerdOverlays({
       onRememberWeightUnit={
         store.saveSpeciesProfile
           ? async (unit) => {
-              await store.saveSpeciesProfile!({ ...speciesProfile, preferredUnit: unit });
+              const saveSpeciesProfile = store.saveSpeciesProfile;
+              if (saveSpeciesProfile) {
+                await saveSpeciesProfile({ ...speciesProfile, preferredUnit: unit });
+              }
             }
           : undefined
       }

@@ -13,10 +13,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
 import { PwaInstallBanner } from '../PwaInstallBanner';
 import { BackupInstallShortcutsSection } from '../settings-sync/BackupInstallShortcutsSection';
-import { createDefaultSubunitOpenMap } from '../settings-sync/settingsSyncTypes';
+import { createDefaultSettingsSectionOpenMap } from '../settings-sync/settingsSyncTypes';
 
 function settingsProps() {
-  const subunitOpen = createDefaultSubunitOpenMap();
+  const subunitOpen = createDefaultSettingsSectionOpenMap();
   subunitOpen.backup_install_shortcuts = true;
   return {
     baseId: 'desktop-install-test',

@@ -265,11 +265,10 @@ describe('a local database that will not open', () => {
 });
 
 describe('a delete against a live store', () => {
-  it('answers done when the transaction fails, because the row is gone either way', async () => {
-    const log = install([{ kind: 'succeed', failDelete: true }]);
+  it('rejects when the delete transaction fails so callers do not report a false success', async () => {
+    install([{ kind: 'succeed', failDelete: true }]);
 
-    await expect(idbDelete(IDB_FALLBACK_SNAPSHOT_KEY)).resolves.toBeUndefined();
-    expect(log.deletedKeys).toEqual([IDB_FALLBACK_SNAPSHOT_KEY]);
+    await expect(idbDelete(IDB_FALLBACK_SNAPSHOT_KEY)).rejects.toThrow(/refused the delete/i);
   });
 });
 

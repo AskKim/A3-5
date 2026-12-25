@@ -41,7 +41,7 @@ import { buildBrowserMatrixEntries } from './development/runtimeBrowserMatrix';
 import { StorageWorkspace } from './development/StorageWorkspace';
 import type { DevelopmentScreenProps } from './development/developmentTypes';
 import { usePlatformBridge } from '@app/PlatformBridgeContext';
-import type { PlatformDiagnosticEvent } from '@engine/bridge';
+import type { PlatformDiagnosticEvent } from '@engine/bridge/index';
 import { getPausedBackgroundJobs, PausedBackgroundJob, subscribePausedBackgroundJobs } from '../app/ports/backgroundFreezeCoordinator';
 import { getDiagnosticsPort } from '../app/ports/diagnostics';
 import { detectCurrentBrowserCompatibility } from '../app/ports/deviceCapabilityDetector';
@@ -376,7 +376,7 @@ export function DevelopmentScreen({
     setUpdateCheckFeedback(`Update policy set to "${check.policy}".`);
   };
 
-  const handleInjectDiagnosticTrigger = (values: {
+  const injectDevDiagnosticTrigger = (values: {
     level: DiagnosticEventLevelOverride;
     message: string;
     note: string;
@@ -713,7 +713,7 @@ export function DevelopmentScreen({
           subunitOpen={subunitOpen}
           toggleSubunit={toggleSubunit}
           destructiveLabLock={destructiveLabLock}
-          onInjectDiagnosticTrigger={handleInjectDiagnosticTrigger}
+          onInjectDiagnosticTrigger={injectDevDiagnosticTrigger}
           triggerCategory={triggerCategory}
           setTriggerCategory={setTriggerCategory}
           triggerError={triggerError}

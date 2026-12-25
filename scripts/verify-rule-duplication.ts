@@ -34,15 +34,15 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 /** The canonical rule file, scanned at the repository root. */
 export const AGENTS_PATH = 'AGENTS.md';
 /** Hand-maintained pages that hold rules, scanned one level deep. */
-export const DOCS_DIR = 'docs/agent';
+const DOCS_DIR = 'docs/agent';
 /** The rule pages that live one level down, where a plain `docs/agent/*.md` scan never reached them. */
-export const RULES_DIR = 'docs/agent/rules';
+const RULES_DIR = 'docs/agent/rules';
 /** Per-platform deltas, the sources the generated primers are built from. */
-export const PLATFORM_DIR = 'docs/agent/platforms';
+const PLATFORM_DIR = 'docs/agent/platforms';
 /** Owner-terms pages that hold rules, scanned one level deep. */
-export const USER_TERMS_DIR = 'docs/user-terms';
+const USER_TERMS_DIR = 'docs/user-terms';
 /** Below this many normalized characters a block is a fact or a pointer, not a rule. */
-export const MIN_BLOCK_CHARS = 120;
+const MIN_BLOCK_CHARS = 120;
 /**
  * The only files allowed to hold the same rule twice, because `verify:agent-config` pins those two
  * bullets word for word across them (`AGREED_BULLETS`) and the digest is the compact copy a platform
@@ -114,7 +114,7 @@ export function extractBlocks(raw: string, filePath: string): RuleBlock[] {
 }
 
 /** The rule sources this gate reads, repository-relative and stable in order. */
-export function discoverSources(root: string): string[] {
+function discoverSources(root: string): string[] {
   const sources = [AGENTS_PATH];
   const readDir = (dir: string): string[] =>
     fs

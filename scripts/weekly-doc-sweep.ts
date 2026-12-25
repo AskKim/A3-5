@@ -47,7 +47,7 @@ export interface DocCheckSpec {
   args: string[];
 }
 
-export const DOC_CHECKS: readonly DocCheckSpec[] = [
+const DOC_CHECKS: readonly DocCheckSpec[] = [
   {
     id: 'check:doc-claims',
     command: 'npm run check:doc-claims',
@@ -66,8 +66,8 @@ export const DOC_CHECKS: readonly DocCheckSpec[] = [
 ];
 
 export const ISSUE_MARKER = '<!-- weekly-doc-sweep -->';
-export const ISSUE_LABEL = 'weekly-doc-sweep';
-export const ISSUE_TITLE = 'Weekly doc sweep';
+const ISSUE_LABEL = 'weekly-doc-sweep';
+const ISSUE_TITLE = 'Weekly doc sweep';
 
 /** Most findings shown per check in the issue body before a pointer to run the command. */
 const MAX_LISTED = 100;
@@ -225,7 +225,7 @@ export function parseAuditDocs(status: number, out: string): DocCheckSummary {
 }
 
 /** Dispatch by check id; status is the tool exit code and out is combined stdout and stderr. */
-export function parseCheckOutput(
+function parseCheckOutput(
   id: DocCheckId,
   status: number,
   out: string

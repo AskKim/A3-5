@@ -41,6 +41,8 @@ describe('verify-indexability', () => {
         '  own device. Keep herd records, breeding dates, tasks and printed pedigrees for rabbits,',
         '  goats, sheep, swine and cattle in local storage &mdash; no account and no cloud.',
         '</p>',
+        '<p>It calculates Wright coefficients of inbreeding across three to six generations, predicts coat color genetics, cascades care tasks from breeding dates, and prints pedigree certificates and cage cards.</p>',
+        '<p>The app installs as a PWA, works offline after the first visit, and keeps every record in local storage on your device.</p>',
         '<!-- PRERENDER_INTRO_END -->',
       ].join('\n')
     );
@@ -60,7 +62,7 @@ describe('verify-indexability', () => {
       ].join('\n')
     );
     const problems = landingCopyProblems(root);
-    expect(problems.some((problem) => problem.includes('LANDING_PAGE_COPY has 1'))).toBe(true);
+    expect(problems.some((problem) => problem.includes('LANDING_PAGE_COPY has 3'))).toBe(true);
   });
 
   it('flags missing intro markers, short copy, invalid JSON-LD, and stray IndexNow keys', () => {
@@ -91,6 +93,37 @@ describe('verify-indexability', () => {
     expect(problems.some((p) => p.includes('an IndexNow key file exists with no secret set'))).toBe(
       true
     );
+  });
+
+  it('flags a non-page artifact above 50 KB that robots.txt does not block', () => {
+    const dir = makeDist();
+    fs.writeFileSync(path.join(dir, 'big-pack.json'), 'x'.repeat(60 * 1024));
+    fs.writeFileSync(path.join(dir, 'robots.txt'), 'User-agent: *\nAllow: /\nDisallow: /assets/prompts-manifest.json\n');
+    const { problems } = verifyIndexability(dir, '/');
+    expect(
+      problems.some(
+        (problem) => problem.includes('big-pack.json') && problem.includes('not blocked in every robots.txt')
+      )
+    ).toBe(true);
+  });
+
+  it('accepts a large non-page artifact blocked in every robots group', () => {
+    const dir = makeDist();
+    fs.writeFileSync(path.join(dir, 'big-pack.json'), 'x'.repeat(60 * 1024));
+    fs.writeFileSync(
+      path.join(dir, 'robots.txt'),
+      [
+        'User-agent: *',
+        'Allow: /',
+        'Disallow: /big-pack.json',
+        '',
+        'User-agent: GPTBot',
+        'Allow: /',
+        'Disallow: /big-pack.json',
+      ].join('\n')
+    );
+    const { problems } = verifyIndexability(dir, '/');
+    expect(problems.some((problem) => problem.includes('big-pack.json'))).toBe(false);
   });
 
   it('flags a 404 page without a phone viewport meta', () => {

@@ -48,7 +48,7 @@
     "verify:changelog-modules": "tsx scripts/changelog-modules.ts",
     "changelog:modules": "tsx scripts/changelog-modules.ts --write",
     "verify:naming": "tsx scripts/verify-naming.ts && tsx scripts/verify-cold-store.ts && tsx scripts/verify-engine-name.ts",
-    "lint:code": "oxlint --config .oxlintrc.json src scripts",
+    "lint:code": "oxlint --config .oxlintrc.json src scripts checks",
     "audit:long-functions": "tsx scripts/count-long-functions.ts",
     "scan:duplicate-helpers": "tsx scripts/scan-duplicate-helpers.ts",
     "verify": "npm run verify:gates && npm run verify:coverage && npm run verify:test-baseline -- --results coverage/vitest-report.json",
@@ -138,7 +138,7 @@
     "verify:hidden-boot": "tsx scripts/verify-hidden-boot.ts"
   },
   "dependencies": {
-    "@askkim/offline-pwa-engine": "0.1.0-alpha.3",
+    "@askkim/offline-pwa-engine": "0.1.0-alpha.5",
     "@sqlite.org/sqlite-wasm": "^3.55.0-build1",
     "fflate": "^0.8.4",
     "lucide-react": "^1.89.0",

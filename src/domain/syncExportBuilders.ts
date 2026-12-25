@@ -25,7 +25,6 @@ import {
   formatReadableDate,
   formatSexForSpecies,
   normalizePedigreeGenerationDepth,
-  nowIsoUtc,
   PedigreeGenerationDepth,
   resolveSpeciesProfile,
   resolveSpeciesWeightUnit,
@@ -437,7 +436,7 @@ export function generateFormalPedigreeHtml(
           <div class="sub-title">${certSubtitleWithDepth}${settings.breederName ? ` &middot; Breeder: ${escapeHtml(settings.breederName)}` : ''}</div>
         </div>
       </div>
-      <div class="sub-title">Generated ${escapeHtml(formatReadableDate(nowIsoUtc().slice(0, 10)))} &middot; Wright COI: ${coi.coiPercent.toFixed(2)}% (${escapeHtml(coi.risk.label)})</div>
+      <div class="sub-title">Generated ${escapeHtml(formatReadableDate(todayDateIso()))} &middot; Wright COI: ${coi.coiPercent.toFixed(2)}% (${escapeHtml(coi.risk.label)})</div>
     </div>`;
   const subjectWrapHtml = `<div class="subject-wrap">
       ${safePhoto ? `<img class="subject-photo" src="${safePhoto}" alt="${escapeHtml(subject.name)}" />` : ''}

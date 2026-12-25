@@ -124,20 +124,20 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 713 TypeScript/TSX/CSS files, 253,004 lines.
-- **Tests:** 841 test files, 254,482 lines, run by Vitest.
-- **Module split:** 713 non-test modules — 10 reusable framework modules (engine, features, reusable utils) and 703 content-specific modules.
+- **Source files:** 727 TypeScript/TSX/CSS files, 254,733 lines.
+- **Tests:** 849 test files, 257,371 lines, run by Vitest.
+- **Module split:** 727 non-test modules — 11 reusable framework modules (engine, features, reusable utils) and 716 content-specific modules.
 - **npm scripts:** 129 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 325 | 113,760 |
-| `src/domain/` | 188 | 79,578 |
-| `src/storage/` | 48 | 23,437 |
-| `src/hooks/` | 75 | 19,543 |
-| `src/app/` | 61 | 8,721 |
-| `src/utils/` | 10 | 2,418 |
-| `src/index.css/` | 1 | 1,810 |
+| `src/components/` | 338 | 114,406 |
+| `src/domain/` | 188 | 80,117 |
+| `src/storage/` | 48 | 23,774 |
+| `src/hooks/` | 75 | 19,633 |
+| `src/app/` | 61 | 8,690 |
+| `src/utils/` | 11 | 2,442 |
+| `src/index.css/` | 1 | 1,934 |
 | `src/App.tsx/` | 1 | 1,638 |
 | `src/native/` | 1 | 1,399 |
 | `src/sw.ts/` | 1 | 574 |
@@ -152,15 +152,15 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | --- | --- | --- |
 | Engine foundation (`packages/engine/src/engine/`) | 0 | 0.0% |
 | Non-content features (`packages/engine/src/features/`) | 0 | 0.0% |
-| Reusable utilities (`packages/engine/src/utils/`) | 10 | 1.4% |
-| Domain engines (`src/domain/`) | 188 | 26.4% |
-| App composition (`src/app/`) | 61 | 8.6% |
-| Storage adapters (`src/storage/`) | 48 | 6.7% |
+| Reusable utilities (`packages/engine/src/utils/`) | 11 | 1.5% |
+| Domain engines (`src/domain/`) | 188 | 25.9% |
+| App composition (`src/app/`) | 61 | 8.4% |
+| Storage adapters (`src/storage/`) | 48 | 6.6% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
-| State hooks (`src/hooks/`) | 75 | 10.5% |
-| UI screens (`src/components/`) | 325 | 45.6% |
+| State hooks (`src/hooks/`) | 75 | 10.3% |
+| UI screens (`src/components/`) | 338 | 46.5% |
 | Root entry & styles (`src/`) | 5 | 0.7% |
-| **Total** | 713 | 100% |
+| **Total** | 727 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
@@ -227,7 +227,7 @@ A route that is not deep-linkable is reachable by in-app navigation only: a `?ro
 
 | Route id | Page title | Deep link | Module | Route module | Lines |
 | --- | --- | --- | --- | --- | --- |
-| `home` | All Species | no | shell | `src/components/routes/home.tsx` | 107 |
+| `home` | All Species | no | shell | `src/components/routes/home.tsx` | 104 |
 | `dashboard` | Species Dashboard | yes | active | `src/components/routes/dashboard.tsx` | 50 |
 | `herd` | Herd Registry | yes | active | `src/components/routes/herd.tsx` | 58 |
 | `bench` | Bench | yes | active | `src/components/routes/bench.tsx` | 43 |
@@ -1344,7 +1344,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run workflows:write` | `tsx scripts/workflow-catalog.ts --write` |
 | `npm run payloads:write` | `tsx scripts/hidden-payload-manifest.ts --write` |
 | `npm run changelog:modules` | `tsx scripts/changelog-modules.ts --write` |
-| `npm run lint:code` | `oxlint --config .oxlintrc.json src scripts` |
+| `npm run lint:code` | `oxlint --config .oxlintrc.json src scripts checks` |
 | `npm run scan:duplicate-helpers` | `tsx scripts/scan-duplicate-helpers.ts` |
 | `npm run verify` | `npm run verify:gates && npm run verify:coverage && npm run verify:test-baseline -- --results coverage/vitest-report.json` |
 | `npm run measure` | `tsx scripts/measure.ts` |
@@ -1376,11 +1376,11 @@ Every package in `package.json` is listed below with the reason it is there and 
 
 | Package | Declared | Files naming it | Why it is here |
 | --- | --- | --- | --- |
-| `@askkim/offline-pwa-engine` | `0.1.0-alpha.3` | 3 | Standalone React-free offline PWA engine (`@engine/*`, `@features/*`, and optional `./react/*` hooks) published on npm. |
+| `@askkim/offline-pwa-engine` | `0.1.0-alpha.5` | 3 | Standalone React-free offline PWA engine (`@engine/*`, `@features/*`, and optional `./react/*` hooks) published on npm. |
 | `@sqlite.org/sqlite-wasm` | `^3.55.0-build1` | 2 | SQLite compiled to WebAssembly with the OPFS SAH-pool VFS: the S1 pool driver, loaded only through `await import()` inside its capability-probe branch; the wasm binary is served from `public/sqlite-wasm/`, never a CDN. |
 | `fflate` | `^0.8.4` | 11 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
-| `lucide-react` | `^1.89.0` | 195 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
-| `react` | `^19.3.1` | 278 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
+| `lucide-react` | `^1.89.0` | 205 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
+| `react` | `^19.3.1` | 289 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
 | `react-dom` | `^19.3.1` | 3 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
 | `sql.js` | `^1.17.0` | 11 | SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes. |
 | `tesseract.js` | `^7.0.0` | 4 | The OCR engine for paper pedigrees and feed tags. It is loaded lazily from same-origin files in `public/ocr/`, never from a CDN (IMP-387). |
@@ -1581,22 +1581,22 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-`docs/decisions/decisions.json` holds 138 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
+`docs/decisions/decisions.json` holds 144 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
 
 | Date | Decision |
 | --- | --- |
-| 2026-12-23 | While main CI is red, the Merge Train tests queue branches in FIFO order, at most 3 per pass. A branch that makes `verify:test-baseline` pass on the merged tree lands after its own gates pass; an unrelated branch stays queued with a plain held status. The main CI reader ignores in-progress runs and reads the latest completed run. |
+| 2026-12-24 | Never cause them data loss: destructive actions need safety copies and/or confirmation before they run, and an action that silently fails while reporting success is a bug, not a completed action. This builds on `2026-11-27-single-restore-orchestrator` and `2026-12-05-product-charter-and-data-ownership`. |
+| 2026-12-24 | Hand the user their choices: when data is ambiguous — for example a legacy weight notation that could be read more than one way — the app flags it and lets the keeper decide; the software does not silently guess. This builds on `2026-12-21-csv-dot-date-reading` and `2026-12-21-messy-import-weight-name-reader`. |
+| 2026-12-24 | Easy in, easy out: the user's data is always theirs and is never locked behind anything — no account, subscription, paywall or format trap stands between a keeper and their own records. The goal is as many import formats and exit points as possible, and everything the app learns to import it eventually aims to export in a matching package, so keepers can take their work back to their preferred software. This builds on `2026-12-04-offline-first-no-accounts`, `2026-12-05-product-charter-and-data-ownership` and `2026-12-14-v3-gate-csv-in-and-out-imports-after-v3`. |
+| 2026-12-24 | The 4-item summary strip on the All Species home screen and the Species page always shows with its links. The Hide strip control on Home and Species is removed. The Settings Display Options checkbox and its state wiring are removed, and the showHomeSummaryGrid field is removed from the settings type, defaults, sanitization, backup parsing, checksum and sqlite mappers and writers. An old backup that carries showHomeSummaryGrid is loaded with that unknown key ignored. No schema or backup container version is bumped and no V3 to V4 migration is added. |
+| 2026-12-24 | WARM_THEME_PRESETS gains one Accessible High Contrast preset (id accessible-high-contrast) with light and dark colours designed for accessibility. The preset is detected in resolveThemeCssVariables by matching all ten stored customColors hex values (case-insensitive) and overrides its derived ink, muted, subtle, border, control-border, terracotta text, tints, placeholder, danger and button tones so every text pair clears 4.6:1 and every border clears 3.1:1. Every other palette keeps the alpha-1 formulas unchanged. scripts/verify-contrast.ts resolves the preset for both modes and measures it against the full 36-pair list while the default CSS token measurement stays untouched. |
+| 2026-12-24 | The app keeps the v0.1.0-alpha.1 warm theme look: the alpha-1 derived tones (soft warm borders, muted text and terracotta text in both themes), the Appearance color pickers shown open on Settings, and a readable color picker in dark mode. Where an accessibility or contrast check fails on these alpha-1 tones, the palette wins and that check is commented out with a note naming this row. |
+| 2026-12-23 | While main CI is red, the Merge Train tests queue branches in FIFO order, at most 3 per pass, putting branches it already tested without clearing the red after untested ones so a branch beyond the cap gets its turn on the next pass. A branch that makes `verify:test-baseline` pass on the merged tree lands after its own gates pass; an unrelated branch stays queued with a plain held status. The main CI reader reads the completed CI run for the current main tip, never a stale or cancelled run from an older tip. |
 | 2026-12-23 | An edit to src/App.tsx, src/main.tsx or index.html must re-pin BOOT_ENTRY_LOCK_CHECKSUMS in src/domain/bootEntryLocks.ts in the same landing; a local check mirrors the boot-lock test and is not gated yet. |
 | 2026-12-23 | A change to a schema-guarded storage file must change the schema version in src/storage/webSqliteSchema.ts; a local check mirrors the CI schema-guard rule on a git range and is not gated yet. |
 | 2026-12-23 | A defect found by a walk gets one deterministic check that fails on today's code before its fix. While it is red, the check stays out of scripts/gates.json and out of docs/agent/known-red-tests.json (that list may only shrink), is marked pending fix with the defect id, and runs only by its own npm script; it passes only when the fix makes either guard fire. |
 | 2026-12-22 | An edit that adds or deletes lines in a document that other files cite by line number must check every inbound line-number pointer to that document. It must keep each number true or report each pointer that moved. When the citing file is `AGENTS.md`, the edit stops and asks the owner: a pointer that moved in `AGENTS.md` is hers to fix, and `AGENTS.md` is not edited without her explicit permission. |
 | 2026-12-22 | Both precache ceilings in scripts/chunk-budget.json rise by the same 12 KiB, keeper 4643 to 4655 and dev preview 4961 to 4973; boot, chunk count, entries and edges do not move. |
-| 2026-12-22 | `prompts/master_system_prompt.md` tells a session to read `/AGENTS.md` and to open only the one platform file that `AGENTS.md` §1 names for its platform. It never tells every session to read `/GEMINI.md` at the start. |
-| 2026-12-22 | 1. `AGENTS.md` names no Freebuff file unless a read test proves `FREEBUFF.md` must be named. It names no other platform file either. 2. No call sends a chat back to a file it already holds. `GEMINI.md` may be named where its platform needs it. 3. A work chat's reading list names no page twice, unless the platform requires it or it is shown to be avoidable only by breaking a harder rule. 4. No term or file of the owner's overseer assistant Buffy appears in the reading path a work chat follows (a platform's own delta file may still carry its platform's terms). 5. `AGENTS.md` keeps the 1,000 B reserve clear under its 24,000 B cap (set in `scripts/verify-agent-config.ts` at lines 366 and 374), so a new rule replaces an old one or moves behind a pointer. |
-| 2026-12-22 | The file read pathway a work chat follows carries no Buffy-specific terms and no Buffy-only file calls. Buffy is the owner's overseer assistant, not a work chat; the overseer has extra files and words a work chat does not need. A platform's own delta file, such as `FREEBUFF.md`, still carries its platform's terms. |
-| 2026-12-22 | A work chat's file read list names each file once. A repeat stands only where a platform explicitly requires it, or where it is explicitly proven unavoidable. |
-| 2026-12-22 | No file call in `AGENTS.md`, or in any reading-list page a work chat follows from it, loops. Following the calls never leads back to a page already read on that path. The stated possible exception is `GEMINI.md`, for its platform-specific issue. |
-| 2026-12-22 | `AGENTS.md` carries no Freebuff file call except `FREEBUFF.md`. Any other Freebuff page is reached through `FREEBUFF.md`, never named directly in `AGENTS.md`. |
 
 A full list is `docs/decisions/decisions.json`, checked by `npm run verify:decisions`; the prose record behind the four original architecture decisions stays in `docs/decisions/0001…0004-*.md`.
 

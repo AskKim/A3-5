@@ -434,8 +434,9 @@ export async function exportAnimalCsvFromStorage(
     repo.loadProfiles(),
   ]);
   const byId = new Map<string, Animal>(all.map((a) => [a.id, a]));
-  const filtered = options.species
-    ? all.filter((a) => a.species.toLowerCase() === options.species!.toLowerCase())
+  const speciesFilter = options.species ? options.species.toLowerCase() : '';
+  const filtered = speciesFilter
+    ? all.filter((a) => a.species.toLowerCase() === speciesFilter)
     : all;
   const schema = createAnimalCsvExportSchema({
     animalById: byId,
@@ -455,7 +456,6 @@ export async function exportPedigreePortableVault(
   const { exportPortableVault } = await import('@features/backup-vault');
   return exportPortableVault(storage, {
     appFormatTag: PEDIGREE_VAULT_FORMAT_TAG,
-    schemaVersion: 6,
     keyPrefix: 'pedigree:',
     compressZip: options.compressZip,
   });
@@ -470,6 +470,9 @@ export async function restorePedigreePortableVault(
   const res = await restorePortableVault(storage, input, {
     expectedAppFormatTag: PEDIGREE_VAULT_FORMAT_TAG,
     clearExisting: options.clearExisting,
+    // Vaults written before the engine sealed the envelope labels keep restoring, as they did
+    // before the engine bump; their bundle checksum is still verified.
+    allowLegacyChecksum: true,
   });
   return { restoredCount: res.restoredCount };
 }

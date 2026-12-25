@@ -64,7 +64,7 @@ vi.mock('../storageProtection', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../storageProtection')>();
   return {
     ...actual,
-    saveRollingSnapshotBackup: async () => {},
+    saveRollingSnapshotBackup: async () => true,
     listRollingSnapshotBackups: async () => [],
     requestPersistentStorage: async () => ({ persisted: false, supported: false }),
   };

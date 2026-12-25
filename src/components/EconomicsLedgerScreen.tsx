@@ -747,7 +747,6 @@ export function EconomicsLedgerScreen({
           setProjectModalOpen,
           setReportPreview,
           speciesProfile,
-          weightMeta,
           weightUnit,
           youthProjectBooks,
         }}

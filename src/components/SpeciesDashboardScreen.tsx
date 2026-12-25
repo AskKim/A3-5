@@ -131,7 +131,6 @@ export function SpeciesDashboardScreen({
     onMoveHubBlock,
     onReorderHubBlocks,
     onExportTaskToCalendar,
-    onHideSummaryGrid,
     onLocateConflicts,
   } = bindSpeciesDashboardActions(store, snapshot);
   const settings = snapshot.settings;
@@ -162,7 +161,6 @@ export function SpeciesDashboardScreen({
   } = activeData;
   const today = todayDateIso();
   const baseId = useId();
-  const showSummaryGrid = settings.showHomeSummaryGrid !== false;
   const feedSummary = useMemo(
     () =>
       evaluateFeedInventorySummary({
@@ -592,7 +590,7 @@ export function SpeciesDashboardScreen({
     });
   };
 
-  const handleSaveEditedCage = async (cage: CageLocation) => {
+  const saveDashboardEditedCage = async (cage: CageLocation) => {
     const cleanLabel = editingCageLabel.trim();
     if (!cleanLabel) return;
     await cageAssignLock.runKeyLocked(`edit:${cage.id}`, async () => {
@@ -652,7 +650,7 @@ export function SpeciesDashboardScreen({
     });
   };
 
-  const handleConfirmOverCapacityAssign = async () => {
+  const confirmDashboardCageAssign = async () => {
     if (!pendingCageAssignConfirm) return;
     const { cageId, cageLabel: targetLabel, animalId } = pendingCageAssignConfirm;
     await cageAssignLock.runKeyLocked(cageId, async () => {
@@ -890,11 +888,11 @@ export function SpeciesDashboardScreen({
     facilityBoardModel,
     feedBatches,
     feedSummary,
-    handleConfirmOverCapacityAssign,
+    confirmDashboardCageAssign,
     handleDropOnBlock,
     handlePrintCageCardsForAnimals,
     handleQuickAssignSelect,
-    handleSaveEditedCage,
+    saveDashboardEditedCage,
     handleUnassignFromCage,
     herdById,
     highlightedCageId,
@@ -991,9 +989,7 @@ export function SpeciesDashboardScreen({
 return (
     <div className="space-y-6">
       <SpeciesPulseStrip
-        showSummaryGrid={showSummaryGrid}
         onNavigate={onNavigate}
-        onHideSummaryGrid={onHideSummaryGrid}
         onOpenHealthReference={onOpenHealthReference}
         openBinder={openBinder}
         speciesProfile={speciesProfile}

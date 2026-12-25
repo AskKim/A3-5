@@ -38,7 +38,6 @@ import {
   formatWeight,
   getSpeciesIdentifierLabels,
   isSameSpecies,
-  nowIsoUtc,
   resolveSpeciesProfile,
   resolveSpeciesWeightUnit,
   SpeciesProfile,
@@ -600,7 +599,7 @@ function buildStackedPedigreesDocument(params: {
   const generations = options.generations;
   const compactMode = generations >= 5;
   const coiEval = createSpeciesCoiEvaluator(herdById);
-  const generatedLabel = formatReadableDate(nowIsoUtc().slice(0, 10));
+  const generatedLabel = formatReadableDate(todayDateIso());
   const contactLine = (options.breederContactLine || '').trim();
 
   const genHeaders: string[] = [
@@ -852,7 +851,7 @@ function buildMiniPedigree4UpDocument(params: {
               <span>${
                 hasGenotypeOrRufus
                   ? 'Genetics in dev (unverified)'
-                  : escapeHtml(formatReadableDate(nowIsoUtc().slice(0, 10)))
+                  : escapeHtml(formatReadableDate(todayDateIso()))
               }</span>
             </div>
           </article>`;
@@ -1029,7 +1028,7 @@ function buildPhotoCards4x6Document(params: {
               <span>${
                 hasGenotypeOrRufus
                   ? 'Color genetics under dev (unverified)'
-                  : `4×6 Pedigree Card · ${escapeHtml(formatReadableDate(nowIsoUtc().slice(0, 10)))}`
+                  : `4×6 Pedigree Card · ${escapeHtml(formatReadableDate(todayDateIso()))}`
               }</span>
             </div>
           </article>`;

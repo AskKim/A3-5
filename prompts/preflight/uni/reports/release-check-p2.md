@@ -1,37 +1,33 @@
 <!-- SPDX-FileCopyrightText: 2024-2026 AskKim -->
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
-# Release Check, half 2 | 2026-12-12T23:35:00Z | freebuff | 0.1.0-alpha.3@aecd8cce
+# Release Check, half 2 | 2026-12-24T15:56:00Z | freebuff | 0.1.0-alpha.4@d89fef4b
 
 ## Verdict
-FLAG (flagged=2 unresolved=2) — the export-door bug from the first pass is fixed and proven; the full gate
-is still red on a different bug, and the sweep is still too old to certify.
+FLAG (flagged=6 unresolved=6) — the build, full gate, chunk graph, subpath build and machine version check are green; the sweep is incomplete on a different `active_branch`, six items remain open or flagged, and four are human-only rows.
 
 ## Inventory
-- Sweep freshness: **BLOCKED**. `ok: false`, `elapsed_hours` 224 against a 24-hour limit, and
-  `phase_a_scope_delta` still lists the tree. Freshness is stamped only when Phase A transitions to
-  complete, so clearing it means running the 17-step sweep again at this tree, not editing a field.
-- Full gate, pass 1 at `a28ca094`: `npm run verify` exit 1 on
-  `src/components/__tests__/backupExportSurfaces.render.test.tsx`, 2 of 17.
-- Full gate, pass 2 at `aecd8cce` with the fix: the export-door tests now **PASS** (18 tests across that
-  file and the new guard test). `verify:gates` PASSES. The red moved to
-  `src/hooks/__tests__/useBreedingResiduals.test.ts` (1 of 12) and
-  `src/hooks/__tests__/careAndBreedingWritesResiduals.test.ts` (1 of 31):
-  `expected { … } to match object { status: 'Junior', damId: 'dam-1' }` and `expected 'D1-K2' to be ''`.
-  Reproduced on a clean worktree of `aecd8cce` with no local changes, so it is main's red and not this
-  branch's.
-- Build and chunk graph: `npm run build` exit 0, `dist/` 7.2 MB, `verify:chunks` PASS.
-- Precache: 4490 KiB over 146 entries, equal to `scripts/chunk-budget.json`. Not moved here.
-- Version unification: `PASS — 9 checks: 0.1.0-alpha.3 (alpha), schema 6 (min direct 4), Android
-  versionCode 2, changelogs/2.txt 223-char release notes`.
-- Tag mechanics, recovery plan and post-merge rows: unchanged from the first pass of this half.
+- Sweep freshness: `node prompts/preflight/uni/scripts/preflight-state.mjs --require-sweep --branch freebuff/b817bfa267a888f20c373f7a --version 0.1.0-alpha.4` exit 1, `ok: false`, `sweep.missing` has 17 entries (`a11y-check`, `modularity-check`, `spaghetti-audit`, `memory-audit`, `agent-optimization-audit`, `reusability-check`, `engine-hygiene`, `hardening-check`, `regression-check`, `platform-check`, `data-lifecycle`, `attribution-audit`, `crawl-guide`, `backup-check`, `security-check`, `ci-guide`, `click-through`), `blocked_reasons`: `sweep_incomplete`, `phase_a_incomplete`, `phase_a_timestamp_missing`, `branch_mismatch` (the state's `active_branch` is `freebuff/e7e1770682ef472fb1e8c1f7`). With `--branch freebuff/e7e1770682ef472fb1e8c1f7` it still exits 1 with `sweep_incomplete`, `phase_a_incomplete`, `phase_a_timestamp_missing`; `elapsed_hours` is `null` and `phase_a_scope_delta` is `null`.
+- Full gate: the `package.json` definitions are `"verify": "npm run verify:gates && npm run verify:coverage && npm run verify:test-baseline -- --results coverage/vitest-report.json"` and `"verify:gates": "tsx scripts/run-gates.ts"` (the gate list is the one in `scripts/run-gates.ts`, not a hand-kept copy). `npm run verify` exit 0: `[verify:gates] PASS — every gate in this half is green.`; `[verify:coverage] PASS — the suite and the coverage floor are green.` (statements 94.37%, branches 85.74%, functions 93%, lines 95.79%; `[verify:zero-coverage] PASS`); `[verify:test-baseline] PASS — 9324 test(s) ran and none failed. The list may only shrink.` (`coverage/vitest-report.json`: 9,324 tests, 9,324 passed, 0 failed).
+- Gates outside `verify`, after `npm run build` (exit 0): `npm run -s verify:chunks` exit 0 → `[verify:chunks] PASS — no new circular chunk imports, every bundle budget held.` (106 chunks, 569 static edges, 0 cycles, largest code chunk 370 KiB `index-DKEC2jD7.js`, precache 123 entries / 4648 KiB, boot 18 chunks / 1197 KiB). `npm run -s verify:hidden-omission` exit 0 → `[verify:hidden-omission] PASS — 16 hidden screen(s) absent from dist and the precache (4648 KiB precached, budget 4655); 123/133 precache entries, 106/112 chunks.` (warnings only: several hidden modules have no route and still ship; one stub matches no importer). `npm run -s verify:reflow-browser` exit 0 → `[verify:reflow-browser] PASS — 10 link-openable route(s) x 3 viewport(s) ... = 30 rendered measurements`, with 9 screens not measured (7 hidden-module doors, `development` timed out, `hider-helper` has no door) — those are not a pass. `verify:site-identity` and `verify:indexability` run on the builds below, both exit 0. `verify:hidden-builds` is deliberately outside both chains by design (`scripts/README.md`). `crawl-guide`/`crawl-setup` result is taken from state, not re-derived: `docs/preflight-state.json` has no `0.1.0-alpha.4` entry for `crawl-guide` or `crawl-setup` (only alpha.3-era completed entries); the machine half of that pair is `verify:site-identity` and `verify:indexability`, both PASS here.
+- Recovery plan: read `prompts/preflight/uni/reports/release-recovery.md` in full. It ends `ROLLBACK-READY: yes — the site route and the forward-only tag route are both written down, and nothing here is a rewrite of a published tag.` Its `OWNER:` line names `HUM-13 (release-recovery-accepted)`. Its anchors (`version=0.1.0-alpha.3 schema=6 apk=2 tag=none`) and `HOTFIX: hotfix/0.1.0-alpha.4 @ d526f8d8` are dated 2026-12-12; `0.1.0-alpha.4` is now the version being cut, so the plan's next-patch line is stale.
+- Version unification (machine): `npm run -s verify:versions` exit 0 → `[verify:versions] PASS — 12 checks: 0.1.0-alpha.4 (alpha), schema 6 (min direct 4), Android versionCode 3, changelogs/3.txt 204-char release notes, desktop Cargo.toml 0.1.0-alpha.4 and WiX 0.1.0.4`.
+- Build and chunk graph: `npm run build` exit 0 at `d89fef4b` (`dist/build.json`: entry `assets/index-DKEC2jD7.js`, appVersion `0.1.0-alpha.4`, commit `d89fef4b`, precache 123 entries / 4645.94 KiB, 186 dist files, 8,135,936 B). The graph has 0 distinct cycles (`verify:chunks` above).
+- Pages subpath build: `npm run build -- --base="/A3-5/"` exit 0; `dist/robots.txt`, `dist/sitemap.xml` and `dist/404.html` all present; `dist/index.html` references `/A3-5/splash/...`; `dist/manifest.webmanifest` uses relative `"./"` `start_url`/`scope`/`id` and relative icon paths (correct under `/A3-5/`); `robots.txt` and `sitemap.xml` carry `/A3-5/` URLs. `npm run -s verify:site-identity -- --base="/A3-5/"` exit 0 → `[verify:site-identity] PASS — 10 canonicals, 10 sitemap URLs, robots.txt and the 404.html redirect all agree on https://askkim.github.io/A3-5/ (base "/A3-5/").` Rebuilt at root (`npm run build` exit 0) and ran `npm run -s verify:indexability` exit 0 → `[verify:indexability] PASS — 10 pages, 10 sitemap URLs, 300+ characters and 7+ anchors per page, structured data valid, no reachable artifact above 100 KB outside JS/CSS, every non-artifact above 50 KB blocked in robots.txt, the authored intro matching its generated copy.`
+- Bundle sanity: previous release (`0.1.0-alpha.3`, built from `a81f5e224~1` = `0f6c0a79f` in a temporary worktree) had 127 precache entries / 4607.72 KiB, 184 dist files, 6,246,212 B; this build has 123 entries / 4645.94 KiB (+38.22 KiB, +0.83%; entries −4), 186 files, 8,135,936 B (**+1,889,724 B, +30.2%** raw dist size — above the ~10% callout). The raw growth is mostly new files not in the alpha.3 tree (`dist/sqlite-wasm` plus `assets/sqlite3-*.wasm` 892 KiB, alongside the existing `sql-wasm-*.wasm` 676 KiB) and `THIRD_PARTY_NOTICES.txt`; the install precache barely moved.
+- Tag mechanics: expected tag is exactly `v0.1.0-alpha.4`, created only by the `publish_github_release` dispatch in `release.yml` (never pushed; `release.yml` also triggers on `v*.*.*` tags). `git ls-remote --tags origin` is empty and `git tag` shows only a local stray tag `main` (tag object pointing at `c2e4aee48`, not a `v*` release tag). Android `versionCode` is 3 while the previous release is 2, so 3 > 2 (strictly increases). A `deploy-pages.yml` failure from no Pages site is a hosting setting; the workflow checks Pages availability and skips cleanly.
+- Post-merge smoke rows: read from `src/domain/humanAttentionRegister.ts`. `release-post-merge-smoke` (lines 110-126) is open; `release-offline-reload` (lines 127-143) is open; `account-search-console` and `account-bing` were absorbed into the open hard row `account-verification-strings` (lines 694-712, note at 704). `npm run -s owner:queue` reports `131 open of 131 rows — 10 hard, 121 soft`. None of these rows can be closed here; they are human-only.
 
 ## Unresolved
-| Finding | Owner action |
-| --- | --- |
-| Two breeding tests fail on `aecd8cce` itself: a registered junior comes back without `status: 'Junior'` and a tattoo/dam link reads `D1-K2` where `''` is expected | A code fix in the breeding hooks. Not a decision. |
-| Sweep is 224 hours old with a full-tree scope delta | Run the 17-step sweep at this tree, then re-run this half |
+| Finding | Why | Owner action |
+| --- | --- | --- |
+| Sweep freshness fails: `sweep_incomplete` (17 missing steps), `phase_a_incomplete`, `phase_a_timestamp_missing`, and `branch_mismatch` (`active_branch` is `freebuff/e7e1770682ef472fb1e8c1f7`, this run is on `freebuff/b817bfa267a888f20c373f7a`) | Read-only gate; a state edit would be a false stamp | Run the full Phase A sweep on the branch named in `active_branch` (or correct `active_branch` through the preflight launcher), then re-run half 2 on that tree |
+| `release-post-merge-smoke` is open (`src/domain/humanAttentionRegister.ts:111`) | Human-only row: needs a person on a fresh incognito window of the live URL | Kim: load the live URL fresh, confirm the version string and zero console errors, then close the row in the register |
+| `release-offline-reload` is open (`src/domain/humanAttentionRegister.ts:127`) | Human-only row: needs a device in airplane mode | Kim: load online, switch to airplane mode, reload and confirm it opens from cache, then close the row |
+| `account-verification-strings` (absorbs `account-search-console` and `account-bing`) is open and hard (`src/domain/humanAttentionRegister.ts:695-712`, note line 704) | Owner-only secrets and search-console work; cannot be done in this chat | Kim: add `GOOGLE_SITE_VERIFICATION`, `BING_SITE_VERIFICATION`, `INDEXNOW_KEY` under repository Actions secrets, verify both properties and submit the sitemap, then close the row |
+| Raw `dist/` size grew 30.2% over alpha.3 (6.25 MB → 8.14 MB), above the ~10% callout; precache only +0.83% (127/4607.72 → 123/4645.94 KiB) | Read-only gate: cannot trim or re-record the build | Accept the growth (mostly new `sqlite-wasm` artefacts in dist) or trim/ignore the extra artefacts in a separate change before cutting |
+| `prompts/preflight/uni/reports/release-recovery.md` anchors are stale: dated 2026-12-12 for `0.1.0-alpha.3`, with `HOTFIX: hotfix/0.1.0-alpha.4 @ d526f8d8` while `0.1.0-alpha.4` is this release; `crawl-guide`/`crawl-setup` also have no alpha.4 state entry | Read-only gate: this prompt must not edit the recovery report or state | Refresh the recovery plan anchors for this cut (next patch then `0.1.0-alpha.5`) and record the alpha.4 crawl-guide result |
 
 ## Files Changed
 - `prompts/preflight/uni/reports/release-check-p2.md`
 
-SEVERITY: crit=0 high=2 med=0 low=0 info=1
+SEVERITY: crit=0 high=1 med=2 low=3 info=1

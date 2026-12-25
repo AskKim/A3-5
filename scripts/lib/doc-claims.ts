@@ -203,7 +203,7 @@ function looksLikePath(token: string): boolean {
 }
 
 /** Resolves a path as written, from the citing file's folder, or by its file name alone. */
-export function pathExists(world: World, file: string, token: string): boolean {
+function pathExists(world: World, file: string, token: string): boolean {
   const clean = token.replace(/^\.\//, '').replace(/^\/+/, '');
   if (world.files.has(clean)) return true;
   const directory = file.includes('/') ? file.slice(0, file.lastIndexOf('/')) : '';
@@ -224,7 +224,7 @@ export function scriptExists(world: World, name: string): boolean {
   return prefixed.length === 1;
 }
 
-export function routeExists(world: World, name: string): boolean {
+function routeExists(world: World, name: string): boolean {
   return world.routeNames.has(name);
 }
 

@@ -227,7 +227,7 @@ export function SchedulerGantt({
   useEffect(() => {
     if (!dragState) return;
 
-    const handlePointerMove = (ev: PointerEvent) => {
+    const handleGanttPointerMove = (ev: PointerEvent) => {
       const active = dragStateRef.current;
       if (!active) return;
       const colWidth = Math.max(16, active.trackWidthPx / windowDays);
@@ -268,11 +268,11 @@ export function SchedulerGantt({
       setDragState(null);
     };
 
-    window.addEventListener('pointermove', handlePointerMove);
+    window.addEventListener('pointermove', handleGanttPointerMove);
     window.addEventListener('pointerup', commitDrag);
     window.addEventListener('pointercancel', handlePointerCancel);
     return () => {
-      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('pointermove', handleGanttPointerMove);
       window.removeEventListener('pointerup', commitDrag);
       window.removeEventListener('pointercancel', handlePointerCancel);
     };
@@ -1038,7 +1038,9 @@ export function SchedulerGantt({
                       {lane.linkedAnimalId && (
                         <button
                           type="button"
-                          onClick={() => onOpenAnimal(lane.linkedAnimalId!)}
+                          onClick={() => {
+                            if (lane.linkedAnimalId) onOpenAnimal(lane.linkedAnimalId);
+                          }}
                           className="text-[10px] text-[var(--workspace-sage)] underline text-left mt-0.5 truncate"
                         >
                           Open animal

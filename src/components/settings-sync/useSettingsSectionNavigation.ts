@@ -9,7 +9,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   SETTINGS_SECTION_IDS,
-  createDefaultSubunitOpenMap,
+  createDefaultSettingsSectionOpenMap,
   type SettingsAndSyncScreenProps,
   type SettingsSectionId,
   type SettingsSubunitId,
@@ -24,7 +24,7 @@ export function useSettingsSectionNavigation(input: {
   const { baseId, openAddSpeciesOnMount, onConsumedOpenAddSpecies, setShowCustomSpeciesModal } = input;
   // Collapsible subunit state: only top_overview is open by default
   const [subunitOpen, setSubunitOpen] = useState<Record<SettingsSubunitId, boolean>>(
-    createDefaultSubunitOpenMap
+    createDefaultSettingsSectionOpenMap
   );
 
   const toggleSubunit = useCallback((id: SettingsSubunitId) => {
@@ -37,7 +37,7 @@ export function useSettingsSectionNavigation(input: {
 
   const handleToggleOpenAll = useCallback(() => {
     if (isEverythingOpen) {
-      setSubunitOpen(createDefaultSubunitOpenMap());
+      setSubunitOpen(createDefaultSettingsSectionOpenMap());
     } else {
       setSubunitOpen({
         top_overview: true,

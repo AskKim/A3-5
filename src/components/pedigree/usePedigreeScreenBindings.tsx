@@ -292,7 +292,8 @@ export function usePedigreeScreenBindings({
 
   const subject = useMemo(() => {
     if (selectedSubjectId && herdById.has(selectedSubjectId)) {
-      return herdById.get(selectedSubjectId)!;
+      const selected = herdById.get(selectedSubjectId);
+      if (selected) return selected;
     }
     const defaultId = selectDefaultPedigreeSubjectId(animals);
     return (defaultId ? herdById.get(defaultId) : undefined) ?? animals[0] ?? null;
@@ -537,7 +538,7 @@ export function usePedigreeScreenBindings({
         const g3Slots = buildPedigreeSlots(subject, gen0To3BaseMap, 3, speciesProfile).filter(
           (sl) => sl.generation === 3 && sl.animal
         );
-        const g3Ids = g3Slots.map((sl) => sl.animal!.id);
+        const g3Ids = g3Slots.flatMap((sl) => (sl.animal ? [sl.animal.id] : []));
         if (g3Ids.length === 0) {
           if (!cancelled) setExternalKnownGen4Branches(new Set());
           return;
@@ -891,7 +892,7 @@ export function usePedigreeScreenBindings({
       };
     };
 
-    const flushPinchFrame = () => {
+    const flushPedigreePinchFrame = () => {
       pendingPinchFrame = null;
       if (!isPinching || !latestTouchMetrics || pinchStartDist <= 0) return;
 
@@ -911,7 +912,7 @@ export function usePedigreeScreenBindings({
       applyVisualZoomFrame(nextZoom, scrollLeft, scrollTop);
     };
 
-    const onTouchStart = (e: TouchEvent) => {
+    const onPedigreeTouchStart = (e: TouchEvent) => {
       if (e.touches.length === 2) {
         isPanning = false;
         panMoved = false;
@@ -952,12 +953,12 @@ export function usePedigreeScreenBindings({
       }
     };
 
-    const onTouchMove = (e: TouchEvent) => {
+    const onPedigreeTouchMove = (e: TouchEvent) => {
       if (isPinching && e.touches.length === 2) {
         if (e.cancelable) e.preventDefault();
         latestTouchMetrics = getTouchMetrics(e.touches);
         if (pendingPinchFrame === null) {
-          pendingPinchFrame = window.requestAnimationFrame(flushPinchFrame);
+          pendingPinchFrame = window.requestAnimationFrame(flushPedigreePinchFrame);
         }
         return;
       }
@@ -975,11 +976,11 @@ export function usePedigreeScreenBindings({
       }
     };
 
-    const finishPinch = (e: TouchEvent) => {
+    const finishPedigreePinch = (e: TouchEvent) => {
       if (e.touches.length < 2 && isPinching) {
         if (pendingPinchFrame !== null) {
           window.cancelAnimationFrame(pendingPinchFrame);
-          flushPinchFrame();
+          flushPedigreePinchFrame();
         }
         isPinching = false;
         latestTouchMetrics = null;
@@ -1005,7 +1006,7 @@ export function usePedigreeScreenBindings({
       }
     };
 
-    const onWheel = (e: WheelEvent) => {
+    const onPedigreeWheel = (e: WheelEvent) => {
       if (!e.ctrlKey && !e.metaKey) return;
       e.preventDefault();
       const clampedDelta = Math.max(-60, Math.min(60, e.deltaY));
@@ -1013,23 +1014,23 @@ export function usePedigreeScreenBindings({
       applyZoomCentered(zoomRef.current * scaleFactor, e.clientX, e.clientY, true);
     };
 
-    viewport.addEventListener('touchstart', onTouchStart, { passive: false });
-    viewport.addEventListener('touchmove', onTouchMove, { passive: false });
-    viewport.addEventListener('touchend', finishPinch, { passive: true });
-    viewport.addEventListener('touchcancel', finishPinch, { passive: true });
+    viewport.addEventListener('touchstart', onPedigreeTouchStart, { passive: false });
+    viewport.addEventListener('touchmove', onPedigreeTouchMove, { passive: false });
+    viewport.addEventListener('touchend', finishPedigreePinch, { passive: true });
+    viewport.addEventListener('touchcancel', finishPedigreePinch, { passive: true });
     viewport.addEventListener('click', onClickCapture, true);
-    viewport.addEventListener('wheel', onWheel, { passive: false });
+    viewport.addEventListener('wheel', onPedigreeWheel, { passive: false });
 
     return () => {
       if (pendingPinchFrame !== null) {
         window.cancelAnimationFrame(pendingPinchFrame);
       }
-      viewport.removeEventListener('touchstart', onTouchStart);
-      viewport.removeEventListener('touchmove', onTouchMove);
-      viewport.removeEventListener('touchend', finishPinch);
-      viewport.removeEventListener('touchcancel', finishPinch);
+      viewport.removeEventListener('touchstart', onPedigreeTouchStart);
+      viewport.removeEventListener('touchmove', onPedigreeTouchMove);
+      viewport.removeEventListener('touchend', finishPedigreePinch);
+      viewport.removeEventListener('touchcancel', finishPedigreePinch);
       viewport.removeEventListener('click', onClickCapture, true);
-      viewport.removeEventListener('wheel', onWheel);
+      viewport.removeEventListener('wheel', onPedigreeWheel);
     };
   }, [hasSubject, applyVisualZoomFrame, applyZoomCentered, commitZoomToReact]);
 
@@ -1056,7 +1057,8 @@ export function usePedigreeScreenBindings({
         ? { colWidth: 198, cardWidth: 170, cardHeight: 56, rowPitch: 64, compact: true }
         : drawnGenerations === 4
         ? {
-            colWidth: 235,
+            // 320 px card column pitch: one full card plus the + Gen 4+ toggle, snapped whole.
+            colWidth: Math.abs(innerWidth - 320) < 65 ? 295 : 235,
             cardWidth: 198,
             cardHeight: isArbaFlagOverlayActive ? 88 : 78,
             rowPitch: isArbaFlagOverlayActive ? 98 : 88,

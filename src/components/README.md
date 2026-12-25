@@ -57,6 +57,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `EmptyWorkspaceNotice.tsx` | The card a deep-linked page shows before the workspace has records: it says the page is empty and gives one button back to Getting Started. |
 | `SampleDataNotice.tsx` | The sample-data strip shared by Home and Settings: counts, one "Explore more" button (or "Load a sample herd" on an empty workspace) that opens a short chooser naming the species with no records and loads only the species the keeper picks, and one "Remove sample data — choose a species or all" drop-down with an option per added species plus Remove all. While a load or removal runs it says what it is doing and how long it may take, and the buttons read Loading… / Removing… until it settles. |
 | `SampleDataNudges.tsx` | The gentle sample-data reminder: names species with real records beside samples on Home, and warns before an export that sample animals are included — dismissible, never a block. |
+| `SampleParentWarning.tsx` | The one sample-parent warning shared by the animal editor, quick-add, pairing logger, litter registration and pedigree Assign Parent: offspring of a sample parent are sample data too. |
 | `SampleDataModuleNote.tsx` | The one line a module hidden by the MVP cut shows in its empty state: this module has no sample data, because the herd fills Herd, Breeding, Tasks and Shows only. Shared so ten screens cannot drift into ten wordings (decision `2026-12-12-hidden-modules-stay-empty-with-a-note`). |
 | `RouteHeading.tsx` | Renders the single page `<h1>` for the routes whose screens have no heading of their own, and drives the route title/focus chrome. |
 | `BackControl.tsx` | The one way back on every keeper-facing sub-screen: a 44 px control at the top-left of the screen's top bar, labeled `Back` or `Back to <Place>` by the one label rule (`backControlLabel`). |
@@ -69,6 +70,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `ELegsScreen.tsx` | The E-Legs screen: each animal's effective legs toward the 3-leg Grand Championship target (the highest of imported, show and logged legs), the judges and certificate numbers, the certificate vault with viewing and adding, and one log-a-leg write. |
 | `SpeciesHubBlocks.tsx` | The hub's block map, moved out of the screen unchanged: one section per block id in the order the screen hands over; ordering and handlers stay with the screen. |
 | `SpeciesHubBlocks.tsx` | The hub's block map: each panel (tasks, breedings, cages, feed, shows) mounted from one typed deps object, so the screen keeps state and the block markup moves out of it. |
+| `HubCardHeader.tsx` | The top row of a species hub card: the drag handle, the title area and the action buttons, shared by the five hub blocks with their original wrapper classes and action spacing. |
 | `speciesDashboardStoreProps.ts` | The dashboard's store seam: narrows the facades to the screen's own key door and holds the adapter calls its panels take. |
 | `herdScreenStoreProps.ts` | The herd registry's store seam: narrows the facades to the screen's own `Pick` door, derives nothing twice, and holds the adapter calls the screen takes in `bindHerdScreenActions`. |
 | `developmentScreenStoreProps.ts` | The same seam for the developer console: shell, backup, sync, photo, species and data facades in, `DevelopmentScreen` props out. |
@@ -83,6 +85,9 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `saveFailureScope.ts` | Which save area a failed save belongs to, from the action label the reporter carries ("save location R-04" -> cages, "save Weight entry" -> care); first match wins, and an area the line never claims falls through to `screen`. Lazy, beside the line, so the boot store keeps only the label. |
 | `SaveFailureNotice.tsx` | The short "Not saved. Open the warning." line, mounted once per save area with that area's `SaveFailureScope`. It sticks to the bottom of its own area, so a keeper scrolled down a long screen still sees it, and its button brings the full message in the banner into view. |
 | `DialogShell.tsx` | The one overlay element every dialog renders: `role="dialog"`, `aria-modal`, the accessible name and backdrop dismissal, with focus trapping left to `useAccessibleDialog`. Scroll bodies put the More above / More below cues in flow so they never cover a field. |
+| `DialogFooter.tsx` | The Cancel and submit buttons at the bottom of the five CRM dialogs and three judge modals: one shared footer that keeps each site's button order, classes, disabled state and labels. |
+| `HubPageHeader.tsx` | The heading row shared by the Genetics, Calendar and E-Legs module hubs: icon and title on the left, one description line, and the Back to Home control. |
+| `RecordField.tsx` | The one-label-above-control field row shared by the animal editor, litter outcome and pairing logger forms. |
 | `PrimaryNav.tsx` | The desktop primary navigation: real anchors, filtered once, and the parent route lit for a nested screen. |
 | `MobileBottomNav.tsx` | The phone bottom bar: one grid track per rendered button, safe-area and 44px targets from the shell CSS, parent lit for a nested screen. |
 | `PwaInstallBanner.tsx` | The shell's install offer: one line on a phone, the full line at `sm` and up, the in-flow tap note that replaces the bar while it shows, and the one persisted dismissal flag. |
@@ -115,6 +120,9 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `animalEditor/AnimalEditorSpeciesFields.tsx` | The animal editor's species identity fields — the shared Breed picker and variety, plus the Cages module's cage/pen field while `cages` is on; presentational, with the form state and occupancy evaluation in the modal. |
 | `BreedPicker.tsx` | The typeable combobox shared by Add Rabbit Record's Breed and Variety / Color fields and Bench Quick Add's Breed field: arrow opens without focusing the input, the list caps at five rows with its own scroll, opens upward when it cannot fit below, stays clear of the dialog footer, and reads the published keyboard state rather than stale visual-viewport numbers after keyboard close. |
 | `animalEditor/AnimalEditorCageField.tsx` | The Cages module's cage/pen assignment field in the animal editor — label, cage suggestion list and live occupancy/capacity reading; mounted by `AnimalEditorSpeciesFields` only while `cages` is on, and stubbed out of the keeper build while hidden. |
+| `animalEditor/AnimalEditorFooter.tsx` | The animal editor footer: age warning, Delete Animal flow, unsaved-changes ask row and Cancel/Save buttons; extracted from `AnimalEditorModal` with `describeDeletedAnimal`. |
+| `animalEditor/AnimalEditorSaveFeedback.tsx` | Save-time messages inside the animal editor: active withdrawal status, withdrawal and capacity warning boxes, concurrent-conflict alert and save-failure alert. |
+| `animalEditor/EditorWarning.tsx` | The shared warning box for the editor's save-time alerts, with headline, detail and action buttons. |
 
 | `animalEditor/AnimalEditorGeneticsSection.tsx` | The animal editor's genetics body — species genotype field, locus builder and variety-preset staging, rufus intensity, and the hidden-trait carrier disclosures with clearance proofs; presentational, with every value, setter and handler owned by the modal. |
 | `animalEditor/useAnimalEditorForm.ts` | The animal editor's form state as one action-typed reducer — the 41 edited fields, their initial values from the animal and species defaults, and memoised setters that still accept a value or an updater. |
@@ -286,7 +294,7 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `speciesDashboard/NewTaskForm.tsx` | The Add Chore form under the task board — presentational, with the field state kept by the screen. |
 | `speciesDashboard/SpeciesTaskListPrintButton.tsx` | The "Print list" button beside the List / Gantt toggle — opens the one-page print preview of the open chores; it owns the preview's open state and loads the shared preview modal lazily, so the hub's chunk does not grow. |
 | `tasks/TasksPrintButton.tsx` | The "Print task list" button on the Tasks screen — opens the print preview of the rows the screen is showing right now, with the same filter and order; it owns the preview's open state and imports the shared preview modal statically, as the Breeding Tick Sheet button does. |
-| `speciesDashboard/SpeciesPulseStrip.tsx` | The species dashboard's summary metrics, hide control and route cards. |
+| `speciesDashboard/SpeciesPulseStrip.tsx` | The species dashboard's summary metrics, route cards and links. |
 | `speciesDashboard/SpeciesAttentionAlerts.tsx` | The needs-attention and over-capacity notices. |
 | `speciesDashboard/CertificateLightbox.tsx` | The E-Leg certificate dialog, driven by the screen's accessible-dialog ref. |
 | `calendar/MonthGrid.tsx` | The shared month grid — seven weekdays, moon and holiday markers, event chips and the selected day — used by both the breeding calendar and the Calendar screen; one grid, one set of markers. |
@@ -379,6 +387,11 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `pedigree/BlankTemplatePrintPreview.tsx` | The blank-pedigree print preview modal, with its generation and farm-header options and PDF download. |
 | `pedigree/PedigreeEmptyState.tsx` | The pedigree empty state before a subject exists, plus the blank-template print entry. |
 | `breeding/GrowthSurvivalPanels.tsx` | The growth lab's two results tables — the side-by-side rate-of-gain summary, and the per-parent survival ranking with its litter drilldown and milestone badges; presentational, with the lab's state, guards and handlers passed in. |
+| `breeding/GrowthAnimalPicker.tsx` | The growth lab's multi-select animal picker: search, sex filter, archived toggle, quick presets and the candidate list with weight-log badges, with the lab's state and handlers passed in. |
+| `breeding/GrowthChartPlot.tsx` | The growth lab's interactive plot: SVG curves, 44 px point buttons and the point inspection readout, with the chart model, geometry and hit targets passed in. |
+| `breeding/GrowthSurvivalTab.tsx` | The growth lab's survival tab: parent role switch, season filter, KPI strip, seasonal curve and per-parent ranking drilldown; the lab keeps the survival state. |
+| `breeding/GrowthTargetCurveEditor.tsx` | The growth lab's overlay controls and inline goal-curve editor: cohort and target switches, checkpoint rows and save, with the goal-curve state and handler passed in. |
+| `breeding/growthChartHits.ts` | Chart hit-target helpers that spread overlapping 44 px point buttons and resolve a pointer tap to the nearest point, shared by the growth and survival charts. |
 | `breeding/PairingLoggerSection.tsx` | The cage-side pairing logger: sire and dam pickers, quick-add, date, status, service fee, notes and the auto-scheduled task preview. |
 | `breeding/GeneticsBreakdownSection.tsx` | The live Wright COI and coat-color Punnett column for the selected pair. |
 | `breeding/BreedingLabsPanels.tsx` | The genetics-owned coat explorer, comparison matrix and heritability trends wrappers beneath the logger. |

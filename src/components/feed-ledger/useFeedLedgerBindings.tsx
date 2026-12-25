@@ -564,7 +564,7 @@ export function useFeedLedgerBindings({
     });
   };
 
-  const handleExportCsv = async () => {
+  const downloadFeedLedgerCsv = async () => {
     const csv = formatFeedLedgerCsv(
       feedBatches,
       feedAllocations,
@@ -627,7 +627,7 @@ export function useFeedLedgerBindings({
     fileInputRef,
     filteredBatches,
     handleCopyPhone,
-    handleExportCsv,
+    downloadFeedLedgerCsv,
     handleSaveRecallFlag,
     handleSubmitAllocation,
     handleSubmitBatch,

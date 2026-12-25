@@ -17,7 +17,6 @@
  */
 import { useCallback } from 'react';
 import type {
-  Animal,
   WorkspaceSnapshot,
   WorkspaceTask,
   BreedingRecord,
@@ -115,8 +114,8 @@ export async function logBreedingAction(
   deps: BreedingDeps,
   params: LogBreedingParams
 ): Promise<boolean> {
-  const { logBreedingAction: runLogBreedingAction } = await import('./logBreedingActionLazy');
-  return runLogBreedingAction(deps, params);
+  const { lazyBreeding } = await import('./logBreedingActionLazy');
+  return lazyBreeding(deps, params);
 }
 
 /** Lazy-load the kindling-chore closer so its code stays out of the boot closure. */
@@ -128,7 +127,7 @@ async function closeKindlingChores(
   ops: SyncOperation[],
   skipTaskId?: string
 ): Promise<number> {
-  return (await import('./closeKindlingCheckChoresLazy')).run(deps, snapshot, breeding, ts, ops, skipTaskId);
+  return (await import('./closeKindlingCheckChoresLazy')).closeKindlingCheckChoresForPairing(deps, snapshot, breeding, ts, ops, skipTaskId);
 }
 
 /** Save a litter outcome, optionally registering junior records and shifting post-birth chores. */
@@ -841,7 +840,12 @@ export function useBreeding(deps: BreedingDeps): Breeding {
     saveImportedBreedings: async (records: BreedingRecord[]) => {
       if (!records.length) return;
       await runMutation(deps, async () => {
-        for (const record of records) await deps.adapter.saveBreeding(record);
+        // One batch write keeps a failed import from leaving the first rows committed.
+        if (deps.adapter.saveBreedingsBatch) {
+          await deps.adapter.saveBreedingsBatch(records);
+        } else {
+          for (const record of records) await deps.adapter.saveBreeding(record);
+        }
         void deps.reloadFromAdapter();
       });
     },

@@ -430,6 +430,7 @@ export {
   purgeSpeciesTestingDataPure,
   purgeSpeciesNonTestingDataPure,
   purgeAllSpeciesRecordsPure,
+  purgeAllSampleDataPure,
   purgeImportedSpeciesSamplesPure,
 } from './sampleDataPurge';
 
@@ -529,7 +530,8 @@ function attachSampleAncestors(deps: SampleAncestorDeps, params: SampleAncestorP
     const ancNotes = `Archived pedigree ancestor (Gen +${level} from ${root.name}).`;
 
     for (let i = 0; i < currentLevelIds.length; i++) {
-      const child = animalById.get(currentLevelIds[i])!;
+      const child = animalById.get(currentLevelIds[i]);
+      if (!child) continue;
       const sireIdx = i * 2;
       const damIdx = i * 2 + 1;
 
@@ -589,6 +591,44 @@ function attachSampleAncestors(deps: SampleAncestorDeps, params: SampleAncestorP
 
     currentLevelIds = nextLevelIds;
   }
+}
+
+/**
+ * Makes a sample bundle safe to load over a workspace that already holds some of it: every seed
+ * row whose id is already present is dropped, so reloading sample data can never overwrite an
+ * edited sample animal (or any other edited seed row) through the newer-wins merge. A species
+ * memo the keeper wrote is kept; only an empty or still-sample memo takes the sample memo.
+ */
+export function filterSampleBundleForReload(
+  current: WorkspaceSnapshot,
+  bundle: SpeciesSeedBundle
+): SpeciesSeedBundle {
+  const keys = Object.keys(bundle).filter((key) => key !== 'speciesProfile') as (keyof Omit<
+    SpeciesSeedBundle,
+    'speciesProfile'
+  >)[];
+  const existingProfile = current.speciesProfiles.find((sp) =>
+    isSameSpecies(sp.name, bundle.speciesProfile.name)
+  );
+  const keeperMemo = (existingProfile?.memoText ?? '').trim();
+  const keepMemo =
+    keeperMemo !== '' && keeperMemo !== buildSampleSpeciesMemo(bundle.speciesProfile.name).trim();
+  return {
+    ...bundle,
+    ...Object.fromEntries(
+      keys.map((key) => {
+        const present = new Set((current[key] ?? []).map((row) => row.id));
+        return [key, bundle[key].filter((row) => !present.has(row.id))];
+      })
+    ),
+    speciesProfile: keepMemo
+      ? {
+          ...bundle.speciesProfile,
+          memoText: existingProfile?.memoText,
+          memoUpdatedAt: existingProfile?.memoUpdatedAt,
+        }
+      : bundle.speciesProfile,
+  } as SpeciesSeedBundle;
 }
 
 /**
@@ -1147,8 +1187,11 @@ export function buildSampleDataForSpecies(
   });
 
   const herdMap = new Map(animals.map((a) => [a.id, a]));
-  const sire = herdMap.get(sireId)!;
-  const dam = herdMap.get(damId)!;
+  const sire = herdMap.get(sireId);
+  const dam = herdMap.get(damId);
+  if (!sire || !dam) {
+    throw new Error('Sample data is missing the active breeding parents.');
+  }
   const projectedCoi = calculatePairingCoi(sire.id, dam.id, herdMap).coiPercent;
 
   // Set bred date so expected due date lands within the arriving-babies alert window
@@ -1221,8 +1264,11 @@ export function buildSampleDataForSpecies(
   };
 
   const bornLitterBirthIso = addDaysIso(today, -12);
-  const bornSire = herdMap.get(altSireId)!;
-  const bornDam = herdMap.get(crossFemaleId)!;
+  const bornSire = herdMap.get(altSireId);
+  const bornDam = herdMap.get(crossFemaleId);
+  if (!bornSire || !bornDam) {
+    throw new Error('Sample data is missing the born-litter parents.');
+  }
   const bornLitter: BreedingRecord = {
     id: seedId(slug, 'litter-born'),
     species: spec.species,
@@ -1587,7 +1633,6 @@ export function buildFullPredefinedSampleSnapshot(
     themeMode: existingSettings?.themeMode || 'dark',
     customColors: existingSettings?.customColors,
     imageOptimizationPreset: existingSettings?.imageOptimizationPreset || 'balanced',
-    showHomeSummaryGrid: existingSettings?.showHomeSummaryGrid ?? true,
     workspaceNameOnboarded: existingSettings?.workspaceNameOnboarded ?? false,
     ignoredTaskIds: existingSettings?.ignoredTaskIds ?? [],
     dismissedTaskGroupKeys: existingSettings?.dismissedTaskGroupKeys ?? {},

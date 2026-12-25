@@ -24,7 +24,7 @@ import {
 import {
   getActiveOpfsHandleCount,
   OpfsCloseableHandle,
-  resetOpfsProbesForTests,
+  resetPedigreeOpfsProbesForTests,
   trackActiveOpfsHandle,
 } from '../opfsTempStream';
 import {
@@ -88,7 +88,7 @@ function makeTestAnimal(id: string, name: string): Animal {
 
 afterEach(() => {
   resetBackgroundFreezeCoordinatorForTests();
-  resetOpfsProbesForTests();
+  resetPedigreeOpfsProbesForTests();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
@@ -141,7 +141,7 @@ describe('Restricted-Browser Probes, Web Lock Timeouts, bfcache Release & Epheme
     });
   });
 
-  it('withCrossTabLock aborts hung Web Lock after timeoutMs and executes task exactly once, plus survives SecurityError', async () => {
+  it('withCrossTabLock fails closed on a hung Web Lock and on SecurityError, and runs unlocked only with opt-in', async () => {
     let observedAbort = false;
     vi.stubGlobal('navigator', {
       locks: {
@@ -162,20 +162,38 @@ describe('Restricted-Browser Probes, Web Lock Timeouts, bfcache Release & Epheme
       },
     });
 
-    const taskSpy = vi.fn(async () => 'timeout-fallback-ok');
-    const result = await withCrossTabLock('test-hung-lock', taskSpy, { timeoutMs: 25 });
-    expect(result).toBe('timeout-fallback-ok');
+    const taskSpy = vi.fn(async () => 'should-not-run');
+    await expect(
+      withCrossTabLock('test-hung-lock', taskSpy, { timeoutMs: 25 })
+    ).rejects.toMatchObject({ name: 'CrossTabLockError', reason: 'timeout' });
     expect(observedAbort).toBe(true);
-    expect(taskSpy).toHaveBeenCalledTimes(1);
+    expect(taskSpy).not.toHaveBeenCalled();
 
-    // SecurityError rejection from locks.request falls back cleanly without failing
+    // Explicit opt-in runs the task exactly once after the timeout.
+    const fallbackSpy = vi.fn(async () => 'timeout-fallback-ok');
+    expect(
+      await withCrossTabLock('test-hung-lock', fallbackSpy, {
+        timeoutMs: 25,
+        allowUnlockedFallback: true,
+      })
+    ).toBe('timeout-fallback-ok');
+    expect(fallbackSpy).toHaveBeenCalledTimes(1);
+
+    // SecurityError rejection from locks.request fails closed unless the caller opts in.
     vi.stubGlobal('navigator', {
       locks: {
         request: vi.fn(() => Promise.reject(new DOMException('Blocked', 'SecurityError'))),
       },
     });
     const secTaskSpy = vi.fn(async () => 'security-fallback-ok');
-    expect(await withCrossTabLock('test-sec-lock', secTaskSpy)).toBe('security-fallback-ok');
+    await expect(withCrossTabLock('test-sec-lock', secTaskSpy)).rejects.toMatchObject({
+      name: 'CrossTabLockError',
+      reason: 'request-failed',
+    });
+    expect(secTaskSpy).not.toHaveBeenCalled();
+    expect(
+      await withCrossTabLock('test-sec-lock', secTaskSpy, { allowUnlockedFallback: true })
+    ).toBe('security-fallback-ok');
     expect(secTaskSpy).toHaveBeenCalledTimes(1);
   });
 

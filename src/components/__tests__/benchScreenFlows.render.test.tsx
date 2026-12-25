@@ -264,7 +264,7 @@ describe('BenchScreen entry drafts', () => {
 
   it('WEIGHT-UNITS-ENTRY-1: shows a plain message for ounces 16 or more instead of saving', async () => {
     const { onCommitEntry } = renderBench({ settings: makeSettings({ preferredUnit: 'lbs_oz' }) });
-    fireEvent.change(screen.getByLabelText('Weight'), { target: { value: '10.20' } });
+    fireEvent.change(screen.getByLabelText('Weight'), { target: { value: '10#20' } });
     expect(screen.getByText(/15 or less/i)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Save & Stay' }));
     await waitFor(() => expect(onCommitEntry).not.toHaveBeenCalled());

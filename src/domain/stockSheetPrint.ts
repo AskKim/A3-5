@@ -15,7 +15,7 @@
  * one list, so a later "choose which fields show" job edits that list and its renderer only.
  */
 
-import { escapeSafeHtml, slugifySegment } from '@engine/primitives';
+import { escapeSafeHtml, slugifySegment } from '@engine/primitives/index';
 import { defaultHtmlMetaTags, renderHtmlDocument } from '@engine/render/htmlDocument';
 import { formatReadableDate, todayDateIso, type Animal } from './models';
 import type { CalendarImportSettings } from './calendarImportSettings';

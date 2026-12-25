@@ -34,6 +34,7 @@ import {
 import {
   AnimalImportConflict,
   buildAnimalContradictions,
+  sampleParentImpactFor,
   findPreexistingAnimalMatch,
   PreexistingAnimalMatch,
 } from './conflictResolver';
@@ -382,7 +383,8 @@ function tryParse2dBoundingBoxTree(
     if (!frags || frags.length === 0) continue;
     frags.sort((a, b) => a.yCenter - b.yCenter || a.x0 - b.x0);
     const lines = frags.map((f) => f.text);
-    const desc = PEDIGREE_OCR_SLOT_DESCRIPTORS.find((d) => d.key === slot.slotKey)!;
+    const desc = PEDIGREE_OCR_SLOT_DESCRIPTORS.find((d) => d.key === slot.slotKey);
+    if (!desc) continue;
     const parsed = parsePedigreeSlotLines(lines, desc.defaultSex, preferredUnit);
     if (parsed.isUnknown) continue;
 
@@ -497,7 +499,8 @@ function parseLinesHeuristic(
   for (const slot of slots) {
     const lines = byKey.get(slot.slotKey);
     if (!lines || lines.length === 0) continue;
-    const desc = PEDIGREE_OCR_SLOT_DESCRIPTORS.find((d) => d.key === slot.slotKey)!;
+    const desc = PEDIGREE_OCR_SLOT_DESCRIPTORS.find((d) => d.key === slot.slotKey);
+    if (!desc) continue;
     const parsed = parsePedigreeSlotLines(lines, desc.defaultSex, preferredUnit);
     if (parsed.isUnknown) continue;
 
@@ -804,6 +807,12 @@ export function buildPlatformImportPreviewFromOcrDrafts(params: {
   }
 
   const stagedPhotosRawBytes = stagedPhotos.reduce((acc, p) => acc + p.bytes.byteLength, 0);
+  const sampleParentImpact = sampleParentImpactFor(
+    params.existingSnapshot.animals,
+    animalsById.values(),
+    animalsById.size > 0 ? [species] : []
+  );
+  if (sampleParentImpact) warnings.push(sampleParentImpact.warning);
 
   return {
     platformId: 'ocr-pedigree-scanner',
@@ -841,6 +850,7 @@ export function buildPlatformImportPreviewFromOcrDrafts(params: {
     tasks: [],
     careLogs: [],
     shows: [],
+    sampleParentImpact,
     schemaDiagnosticReport: [
       'Importer: Offline Pedigree OCR Scan',
       `Source: ${cleanSourceName}`,

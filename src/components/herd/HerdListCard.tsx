@@ -107,7 +107,7 @@ export function HerdListCard({
             : animals.length === 0
             ? `No ${speciesName} in your herd yet. Add the first one to start.`
             : query.trim()
-            ? `No ${speciesName} animals match this filter.`
+            ? `No ${speciesName} animals match this filter. Change the search, or clear it to see all your ${speciesName}s.`
             : `No ${speciesName} animals match this filter. Change the Herd Status, sex, age or breed filter above, or press Reset Herd Filters to see all ${speciesName}s.`}
         </p>
         {animals.length > 0 && query.trim() && (
@@ -396,7 +396,9 @@ export function HerdListCard({
                     </div>
 
                     <div className="text-right shrink-0 font-mono tabular-nums">
-                      <div className="text-xs font-medium">
+                      {/* `font-semibold`: when the mono face is unavailable at 320 px, the
+                          fallback at weight 500 measures 0 px high; 600 still renders. */}
+                      <div className="text-xs font-semibold">
                         {formatWeight(a.weightGrams, effectiveWeightUnit)}
                       </div>
                       <div className="text-[11px] text-[var(--workspace-muted)]">

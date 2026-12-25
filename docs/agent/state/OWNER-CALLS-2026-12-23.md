@@ -125,6 +125,12 @@ Pick one word from the choices in a row and reply with the row ID and that word,
 | E4 | Should `verify:framework-manifest` also compare the engine submodule commit or pin, or leave the version check as it is? Answer `Compare` or `Leave`. | `ENGINE-STRANGER-ROUTE-1-2026-12-22.md:81` | `scripts/verify-framework-manifest.ts:230-265`; `package.json:22`; `.gitmodules:1-3` | Leave: 0. Compare pin: ≈45 min script + test. | 2026-12-22 |
 | E5 | Two engine main commits after tag `v0.1.0-alpha.3` keep the same version string — tag/bump them before A3-5 moves the submodule, or leave them? Answer `Tag` or `Leave`. | `ENGINE-STRANGER-ROUTE-1-2026-12-22.md:81` | `packages/engine` pin in `.gitmodules:1-3`; engine main after `v0.1.0-alpha.3` (2 commits) | Leave: 0. Tag/bump: ≈30-60 min engine release work. | 2026-12-22 |
 
+### 10. Owner calls logged
+
+| Owner | When | Amount | Why | Before | After |
+| --- | --- | --- | --- | --- | --- |
+| Kim | 2026-12-24 22:48 CST | 25 KiB | One-time dev preview precache ceiling increase for the three held split branches, which measured +3.0, +2.6 and +18 KiB. | 4992 KiB | 5017 KiB |
+
 ### What is needed from the owner
 
 Answers, one call at a time, shortest first: reply with the row ID and one word (for example `N1 Home`, `B10 No`, `A12 Save`). Calls B10, B11, K1, K2, A11, A12, E1, E2, E3, E4 and E5 are behavior, design or work-order choices with a real cost; all other calls are wording choices that keep the current word for 0 work.

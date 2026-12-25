@@ -40,9 +40,6 @@ export function usePreferenceFormState(input: {
   );
   const [imageOptimizationPreset, setImageOptimizationPreset] =
     useState<ImageOptimizationPresetId>(settings.imageOptimizationPreset || 'balanced');
-  const [showHomeSummaryGrid, setShowHomeSummaryGrid] = useState<boolean>(
-    settings.showHomeSummaryGrid !== false
-  );
   const [includePhotoOnPedigree, setIncludePhotoOnPedigree] = useState<boolean>(
     Boolean(settings.includePhotoOnPedigree)
   );
@@ -79,7 +76,6 @@ export function usePreferenceFormState(input: {
     setPinnedLandingSpecies(settings.pinnedLandingSpecies);
     setDefaultGenerations(settings.defaultGenerations);
     setImageOptimizationPreset(settings.imageOptimizationPreset || 'balanced');
-    setShowHomeSummaryGrid(settings.showHomeSummaryGrid !== false);
     setIncludePhotoOnPedigree(Boolean(settings.includePhotoOnPedigree));
     setShowShowBreederTerms(settings.showShowBreederTerms !== false);
     setBreederLogoDataUrl(sanitizeSafeRasterImageDataUrl(settings.breederLogoDataUrl));
@@ -215,8 +211,6 @@ export function usePreferenceFormState(input: {
     setDefaultGenerations,
     imageOptimizationPreset,
     setImageOptimizationPreset,
-    showHomeSummaryGrid,
-    setShowHomeSummaryGrid,
     includePhotoOnPedigree,
     setIncludePhotoOnPedigree,
     showShowBreederTerms,

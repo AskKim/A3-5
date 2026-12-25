@@ -49,7 +49,7 @@ export function ClientCrmHeader({ bindings }: { bindings: Pick<
                 <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
                 Back to {speciesName}
               </button>
-              <span className="readable-keep px-2.5 py-1 rounded-lg bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/40 text-[11px] font-semibold text-[var(--workspace-sage)]">
+              <span className="px-2.5 py-1 rounded-lg bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/40 text-[11px] font-semibold text-[var(--workspace-sage)]">
                 {speciesName} Buyer CRM
               </span>
             </div>
