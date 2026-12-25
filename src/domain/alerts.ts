@@ -738,7 +738,7 @@ function buildCageOccupancyEvaluation(
   const sortedOccupants = [...occupants].sort(
     (a, b) =>
       (a.name || '').localeCompare(b.name || '') ||
-      (a.tattoo || '').localeCompare(b.tattoo || '')
+      (a.tattoo || '').localeCompare(b.tattoo || '', undefined, { numeric: true })
   );
   const occupantCount = sortedOccupants.length;
   const isOverCapacity = occupantCount > capacity;
