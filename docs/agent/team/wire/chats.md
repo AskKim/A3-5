@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-25 01:39 CST — chats (chat: chat id freebuff/ddd1f9de86a4b646068f0abc)
+
+- Did: Idle shape 44 look job on AskKim/A3-5 origin/main b1567379b: built A (keeper build base `/`; entry assets/index-CC4MOCjZ.js, 377,122 B, commit b1567379, builtAt 2026-12-25T07:20:28.104Z) and scratch marker B (keeper build base `/`; entry assets/index-BYiVkM0l.js, 377,152 B, commit 1575cbe5, builtAt 2026-12-25T07:32:32.965Z; header wordmark, Getting Started heading and Home document title gain '(second build)'); same-origin Node server switched A to B, headless Chromium 159 at 390x844, fresh profile per case. Switch on: watched 90.3 s (19 focus pings) with B deployed, 0 navigations, 0 B assets, entry stayed A, 1 GET /sw.js and 'A newer offline helper was downloaded.'; one manual reload + 21.1 s still A (0 B assets, 1 /sw.js); did not update. Switch off: updated by itself in 1.751 s, one reload to /?fresh=1798184082540.5999, entry B and header/title '(second build)'; next 60.2 s no second update, 1 distinct fresh URL, 0 console/page errors. Both cases MET, neither broke. Next job: toggle Manual Offline Mode on to off in same open tab after B deferred.
+- Ref: State page docs/agent/state/SHAPE-44-OFFLINE-UPDATE-2026-12-25.md; docs index rows in docs/README.md and docs/agent/README.md, LIVE_DOCS line; docs only, no app or test change. Landing via Merge Train to follow.
+- Do not repeat: Nothing; state page ready to land.
+- Chat: chat id freebuff/ddd1f9de86a4b646068f0abc
+
 ### 2026-12-25 01:04 CST — chats (chat: chat id freebuff/ddd1f9de86a4b646068f0abc)
 
 - Did: Shape 69 follow-up fix on AskKim/A3-5: changed evidence from tested to untested for the three chart rows named in docs/agent/state/SHAPE-69-SUITE-DRIVE-2026-12-25.md (prompts, csv-importer, youth-ffa-books) in src/app/adminModuleReference.ts; no other row changed; the chart already renders the word Untested from MODULE_EVIDENCE_LABELS.untested and gives non-tested rows the warning badge tone, so no new words were added; no new test suite; state page next-job line now records the follow-up.

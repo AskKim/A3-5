@@ -991,7 +991,7 @@ export function usePedigreeScreenBindings({
       }
       if (e.touches.length === 0 && isPanning) {
         if (panMoved) {
-          suppressClickUntil = Date.now() + 350;
+          suppressClickUntil = performance.now() + 350;
         }
         isPanning = false;
         panMoved = false;
@@ -999,7 +999,7 @@ export function usePedigreeScreenBindings({
     };
 
     const onClickCapture = (e: MouseEvent) => {
-      if (Date.now() < suppressClickUntil) {
+      if (performance.now() < suppressClickUntil) {
         e.preventDefault();
         e.stopPropagation();
         suppressClickUntil = 0;
