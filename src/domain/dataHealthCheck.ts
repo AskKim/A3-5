@@ -39,6 +39,7 @@ import {
   FeedAllocation,
   FeedBatch,
   isAnimalArchived,
+  isPlainObject,
   isSameSpecies,
   JudgeAssignment,
   JudgeClubContact,
@@ -102,10 +103,6 @@ export interface HealthRepairResult {
   repairsApplied: string[];
   reportBefore: HealthReport;
   reportAfter: HealthReport;
-}
-
-function isPlainObject(v: unknown): v is Record<string, unknown> {
-  return Boolean(v) && typeof v === 'object' && !Array.isArray(v);
 }
 
 function asArray<T>(value: T[] | null | undefined): T[] {

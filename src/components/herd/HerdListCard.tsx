@@ -35,9 +35,7 @@ import type { AnimalCarrierLineageAnalysis } from '../../domain/carrierGenetics'
 import type { AnimalWithdrawalEvaluation } from '../../domain/alerts';
 import type { HerdScreenStore } from '../herdScreenStoreProps';
 import type { HerdStatusFilter } from './useHerdFilterState';
-
-// A single very long word cannot fit a 195 px row without shrinking, so it gets its own class.
-const hasVeryLongWord = (value: string) => /\S{16,}/.test(value);
+import { hasVeryLongWord } from '../../utils/browserUiHelpers';
 
 interface HerdListCardProps {
   allShownChecked: boolean;

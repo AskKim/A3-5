@@ -20,10 +20,11 @@
  * cramped either: the clamp stops the share at the minimum.
  */
 
-import { escapeSafeHtml, slugifySegment } from '@engine/primitives/index';
+import { escapeSafeHtml } from '@engine/primitives/index';
 import { defaultHtmlMetaTags, renderHtmlDocument } from '@engine/render/htmlDocument';
 import {
   addDaysIso,
+  buildPrintFileName,
   formatReadableDate,
   todayDateIso,
   YMD_DATE,
@@ -175,17 +176,6 @@ export function buildBreedingTickSheetRows(
     }));
 }
 
-/** File name for the printed sheet, e.g. `meadowbrook-rabbitry-rabbit-breeding-tick-sheet-2026-12-14.htm`. */
-function buildBreedingTickSheetFileName(
-  workspaceName: string | undefined,
-  speciesName: string,
-  printedOnIso: string
-): string {
-  const workspaceSlug = slugifySegment((workspaceName || '').trim(), 'pedigree');
-  const speciesSlug = slugifySegment(speciesName, 'species');
-  return `${workspaceSlug}-${speciesSlug}-breeding-tick-sheet-${printedOnIso}.htm`;
-}
-
 /** One line: tick box, sire, dam, bred date, due date. */
 function renderBreedingTickSheetRow(row: BreedingTickSheetRow): string {
   return `<tr class="breeding-row" data-breeding-id="${escapeSafeHtml(row.id)}">
@@ -294,7 +284,7 @@ export function buildBreedingTickSheetPrintHtml(
 
   return {
     title: `${speciesName} Breeding Tick Sheet`,
-    filename: buildBreedingTickSheetFileName(workspaceName, speciesName, printedOnIso),
+    filename: buildPrintFileName(workspaceName, speciesName, 'breeding-tick-sheet', printedOnIso),
     html,
     rows,
     printedOnIso,

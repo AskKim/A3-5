@@ -6,6 +6,9 @@
  * PART 2 — FOR AI / DEVELOPERS: Shared component and UI helpers for the browser screens.
  */
 
+/** True when a single word is too long to fit a narrow heading or row without shrinking. */
+export const hasVeryLongWord = (value: string) => /\S{16,}/.test(value);
+
 /** One paint before a heavy write, so a phone shows the busy note instead of a frozen screen. */
 export const afterPaint = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
 

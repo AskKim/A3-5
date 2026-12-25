@@ -9,7 +9,7 @@
  */
 
 import { useRef, useState } from 'react';
-import { generateUuid, type Animal, type BreedingRecord } from '../../domain/models';
+import { formatCountNoun, generateUuid, type Animal, type BreedingRecord } from '../../domain/models';
 import {
   KINDLING_CSV_TOO_LARGE,
   planKindlingImport,
@@ -25,23 +25,21 @@ interface KindlingImportResult {
   error?: string;
 }
 
-const formatKindlingCount = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
-
 /** The one short line a breeder reads after an import. Never empty. */
 export function describeKindlingImport(result: KindlingImportResult): string {
   const { imported, existing } = result;
   const sampleParents = result.sampleParentRecords ?? 0;
   const sampleNote =
     sampleParents > 0
-      ? ` ${formatKindlingCount(sampleParents, 'imported litter')} had a sample parent — offspring will be sample data too.`
+      ? ` ${formatCountNoun(sampleParents, 'imported litter')} had a sample parent — offspring will be sample data too.`
       : '';
   if (imported > 0 && existing > 0) {
-    return `Imported ${formatKindlingCount(imported, 'row')}. ${existing} already here.${sampleNote}`;
+    return `Imported ${formatCountNoun(imported, 'row')}. ${existing} already here.${sampleNote}`;
   }
-  if (imported > 0) return `Imported ${formatKindlingCount(imported, 'row')}.${sampleNote}`;
+  if (imported > 0) return `Imported ${formatCountNoun(imported, 'row')}.${sampleNote}`;
   if (existing > 0) return `No new rows - these ${existing} are already here.`;
   if (result.skipped.length > 0) {
-    return `No rows imported. ${formatKindlingCount(result.skipped.length, 'row')} skipped. Check the listed rows, then try again.`;
+    return `No rows imported. ${formatCountNoun(result.skipped.length, 'row')} skipped. Check the listed rows, then try again.`;
   }
   return 'No rows in that file. Pick a file with birth records.';
 }
@@ -153,10 +151,10 @@ export function KindlingCsvImportCard({
           className="space-y-2 pt-2 text-xs"
         >
           <p>
-            <strong>Preview:</strong> {formatKindlingCount(pendingPlan.records.length, 'new litter row')}
+            <strong>Preview:</strong> {formatCountNoun(pendingPlan.records.length, 'new litter row')}
             {pendingPlan.existing > 0 ? `, ${pendingPlan.existing} already here` : ''}
             {pendingPlan.skipped.length > 0
-              ? `, ${formatKindlingCount(pendingPlan.skipped.length, 'row')} refused`
+              ? `, ${formatCountNoun(pendingPlan.skipped.length, 'row')} refused`
               : ''}
             . Nothing saved yet — choose:
           </p>

@@ -15,9 +15,9 @@
  * one list, so a later "choose which fields show" job edits that list and its renderer only.
  */
 
-import { escapeSafeHtml, slugifySegment } from '@engine/primitives/index';
+import { escapeSafeHtml } from '@engine/primitives/index';
 import { defaultHtmlMetaTags, renderHtmlDocument } from '@engine/render/htmlDocument';
-import { formatReadableDate, todayDateIso, type Animal } from './models';
+import { buildPrintFileName, formatReadableDate, todayDateIso, type Animal } from './models';
 import type { CalendarImportSettings } from './calendarImportSettings';
 import { computePrintPageBox } from './printPageBox';
 
@@ -132,17 +132,6 @@ function estimateStockSheetHeightPx(rowCount: number): number {
   return 96 + 22 + rows * 64 + 30;
 }
 
-/** File name for the printed sheet, e.g. `meadowbrook-rabbitry-rabbit-stock-sheet-2026-12-14.htm`. */
-function buildStockSheetFileName(
-  workspaceName: string | undefined,
-  speciesName: string,
-  printedOnIso: string
-): string {
-  const workspaceSlug = slugifySegment((workspaceName || '').trim(), 'pedigree');
-  const speciesSlug = slugifySegment(speciesName, 'species');
-  return `${workspaceSlug}-${speciesSlug}-stock-sheet-${printedOnIso}.htm`;
-}
-
 /** One line: tick box, animal, number, born, a show-class blank and a note rule. */
 function renderStockSheetRow(row: StockSheetRow): string {
   return `<tr class="stock-row" data-animal-id="${escapeSafeHtml(row.id)}">
@@ -251,7 +240,7 @@ export function buildStockSheetPrintHtml(input: StockSheetPrintInput): StockShee
 
   return {
     title: `${speciesName} Tick Sheet`,
-    filename: buildStockSheetFileName(workspaceName, speciesName, printedOnIso),
+    filename: buildPrintFileName(workspaceName, speciesName, 'stock-sheet', printedOnIso),
     html,
     rows,
     printedOnIso,

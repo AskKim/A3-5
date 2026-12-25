@@ -12,7 +12,7 @@
  * entry with no date.
  */
 
-import { calendarDateWindowPreset, parseIsoDateParts } from '../models';
+import { parseIsoDateParts } from '../models';
 
 /** The inclusive calendar-day window a CSV import keeps. Both edges are inclusive. */
 export interface CsvDateWindow {
@@ -22,15 +22,8 @@ export interface CsvDateWindow {
 
 export type CsvDateWindowChoice = 'all' | 'recent' | 'wider' | 'custom';
 
-type CsvDateWindowPreset = 'recent' | 'wider';
-
 /** The recent preset (4 months back, 3 ahead) and the wider preset (12 months back, 3 ahead). */
-export function csvDateWindowPreset(
-  preset: CsvDateWindowPreset,
-  referenceIso?: string
-): CsvDateWindow {
-  return calendarDateWindowPreset(preset, referenceIso);
-}
+export { calendarImportDateWindowPreset as csvDateWindowPreset } from '../calendarImportMatching';
 
 /**
  * True only for a real birth date inside both inclusive window edges. A row with no birth date, or
