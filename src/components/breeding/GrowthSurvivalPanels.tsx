@@ -376,6 +376,7 @@ export function SurvivalParentPerformancePanel({
                       e.stopPropagation();
                       setExpandedParentKey(key);
                     }}
+                    style={{ whiteSpace: 'nowrap' }}
                     className="text-left font-medium hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--workspace-sage)] rounded"
                   >
                     {p.parentName}
