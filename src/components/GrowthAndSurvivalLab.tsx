@@ -702,7 +702,7 @@ export function GrowthAndSurvivalLab({
                 {cohortBenchmarkOn && chartModel.cohortCurve.length > 0 && (
                   <span className="inline-flex items-center gap-1.5">
                     <span className="w-4 border-t-2 border-dotted border-[var(--workspace-muted)]" />
-                    Farm Cohort Avg
+                    Workspace Cohort Avg
                   </span>
                 )}
                 {showTargetCurve && chartModel.targetCurve.length > 0 && chartMode === 'weight' && (
