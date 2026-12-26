@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-26 06:38 CST — bo
+
+- Did: Retry keeper walk of Home and the litters list on AskKim/A3-5 fresh origin/main 7dd878249 after submodule init, at 390x844 touch on and 1280x800 with an empty workspace, a small own herd (3 rabbits, 1 pairing) and the sample Rabbit herd; 14 numbered rows in docs/agent/findings/KEEPER_WALK_HOME_AND_LITTERS_2026-12-26.md with the state page, README rows, LIVE_DOCS lines and 71 screenshots under docs/agent/state/keeper-walk-home-litters-2026-12-26/.
+- Ref: 7 cheap copy/reachability fixes replayed cleanly, one commit each (aecf12069 sample card removable at any time, 54ddda121 Home drag words, 4e78d0bbe hub drag words, 3592397dd Week Ahead collapsed 14-day copy, 6c2e10eef 5 live kits, 9952e6538 litter sample note real controls, f221f636b certificate placeholder), 7 open design/behaviour rows (sample memo after removal, desktop controls under 44, Week Ahead Open Rabbit doors both to Hub, calendar grid 390, ledger scroll window, sticky submit bar, kindling terms); every card, row and button opened in empty/small/sample states with 0 silent failures; tsc, focused tests, build and verify:gates pass.
+- Do not repeat: Nothing from the owner unless the Merge Train refuses; open design and behaviour rows wait for the owner's call.
+
 ### 2026-12-26 03:23 CST — bo
 
 - Did: Walked three small keeper surfaces no walk covered at 390 x 844 touch and 1280 x 800 on origin/main 9bb6c74a7 (keeper build entry assets/index-CE3XGG7V.js): the keyboard shortcuts dialog, the delete-animal ask and the restore inspector. Wrote docs/agent/findings/KEEPER_WALK_SMALL_DIALOGS_2026-12-26.md with 8 numbered rows and 11 screenshots under docs/agent/state/keeper-walk-small-dialogs-2026-12-26/. Fixed shortcuts copy 5fc2f5927 (Pedigree says 3-8 generations; Breeding, Import/Export and Settings descriptions follow isRouteEnabled so hidden Punnett, sync and calendar-sync words leave the keeper dialog) and Keep it focus 87965fb93 (focus returns to Delete Animal when the ask closes in place), each with a red-first test and an after-fix look on rebuilt entry assets/index-BKQPrUOx.js commit 87965fb9.
