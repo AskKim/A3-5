@@ -22,6 +22,7 @@ import { useMemo, useState } from 'react';
 import {
   ANIMAL_STATUSES,
   WorkspaceSnapshot,
+  formatCountNoun,
   isSameSpecies,
   PREDEFINED_SPECIES_PRESETS,
 } from '../domain/models';
@@ -390,30 +391,30 @@ export function SpeciesMigrationModal({
                     Ready to review migration to{' '}
                     <strong className={SHARED_CLASS_3}>{previewResult.targetSpecies}</strong>:
                     {' '}
-                    {previewResult.animalsMigrated} animals
+                    {formatCountNoun(previewResult.animalsMigrated, 'animal')}
                     {previewResult.photosMigrated > 0
-                      ? `, ${previewResult.photosMigrated} photos`
+                      ? `, ${formatCountNoun(previewResult.photosMigrated, 'photo')}`
                       : ''}
                     {previewResult.careLogsMigrated > 0
-                      ? `, ${previewResult.careLogsMigrated} logs`
+                      ? `, ${formatCountNoun(previewResult.careLogsMigrated, 'log')}`
                       : ''}
                     {previewResult.tasksMigrated > 0
-                      ? `, ${previewResult.tasksMigrated} tasks`
+                      ? `, ${formatCountNoun(previewResult.tasksMigrated, 'task')}`
                       : ''}
                     {previewResult.breedingsMigrated > 0
-                      ? `, ${previewResult.breedingsMigrated} breedings`
+                      ? `, ${formatCountNoun(previewResult.breedingsMigrated, 'breeding')}`
                       : ''}
                     {isAppRouteEnabled('cages') && previewResult.cagesMigratedOrAdded > 0
-                      ? `, ${previewResult.cagesMigratedOrAdded} cages`
+                      ? `, ${formatCountNoun(previewResult.cagesMigratedOrAdded, 'cage')}`
                       : ''}
                     {previewResult.showsUpdated > 0
-                      ? `, ${previewResult.showsUpdated} shows`
+                      ? `, ${formatCountNoun(previewResult.showsUpdated, 'show')}`
                       : ''}
                     {previewResult.feedBatchesMigrated > 0
-                      ? `, ${previewResult.feedBatchesMigrated} feed batches`
+                      ? `, ${formatCountNoun(previewResult.feedBatchesMigrated, 'feed batch').replace('feed batchs', 'feed batches')}`
                       : ''}
                     {previewResult.feedAllocationsMigrated > 0
-                      ? `, ${previewResult.feedAllocationsMigrated} feed logs`
+                      ? `, ${formatCountNoun(previewResult.feedAllocationsMigrated, 'feed log')}`
                       : ''}
                     .
                   </p>
@@ -478,16 +479,17 @@ export function SpeciesMigrationModal({
 
                     <li>
                       <strong className={SHARED_CLASS_3}>Linked records moving:</strong>{' '}
-                      {previewResult.photosMigrated} photos, {previewResult.careLogsMigrated} care/weight logs,{' '}
-                      {previewResult.tasksMigrated} tasks, {previewResult.breedingsMigrated} breeding
-                      records,{' '}
+                      {formatCountNoun(previewResult.photosMigrated, 'photo')},{' '}
+                      {formatCountNoun(previewResult.careLogsMigrated, 'care/weight log')},{' '}
+                      {formatCountNoun(previewResult.tasksMigrated, 'task')},{' '}
+                      {formatCountNoun(previewResult.breedingsMigrated, 'breeding record')},{' '}
                       {isAppRouteEnabled('cages')
-                        ? `${previewResult.cagesMigratedOrAdded} cage/pen locations, `
+                        ? `${formatCountNoun(previewResult.cagesMigratedOrAdded, 'cage/pen location')}, `
                         : ''}
-                      {previewResult.showsUpdated} show entries
+                      {formatCountNoun(previewResult.showsUpdated, 'show entry').replace('show entrys', 'show entries')}
                       {previewResult.feedBatchesMigrated > 0 ||
                       previewResult.feedAllocationsMigrated > 0
-                        ? `, ${previewResult.feedBatchesMigrated} feed batches, and ${previewResult.feedAllocationsMigrated} feed allocations`
+                        ? `, ${formatCountNoun(previewResult.feedBatchesMigrated, 'feed batch').replace('feed batchs', 'feed batches')}, and ${formatCountNoun(previewResult.feedAllocationsMigrated, 'feed allocation')}`
                         : ''}
                       .
                     </li>

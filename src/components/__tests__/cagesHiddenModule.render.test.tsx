@@ -254,6 +254,20 @@ describe('HIDE-CAGES-1: species hub while cages are hidden', () => {
     expect(screen.getByRole('button', { name: /Review Cages/i })).toBeTruthy();
     expect(screen.getByText(/Cage \/ Pen Over Capacity/i)).toBeTruthy();
   });
+
+  it('drops the LAN P2P Sync words from the Gantt toggle title while p2p-sync is hidden and shows them when on', () => {
+    renderHub();
+    expect(screen.getByRole('button', { name: 'Gantt' }).getAttribute('title')).toBe(
+      'Interactive Scheduler Gantt'
+    );
+
+    cleanup();
+    setSandboxModuleOverride('p2p-sync', 'active');
+    renderHub();
+    expect(screen.getByRole('button', { name: 'Gantt' }).getAttribute('title')).toBe(
+      'Interactive Scheduler Gantt & LAN P2P Sync'
+    );
+  });
 });
 
 describe('HIDE-CAGES-1: cage fields on the animal profile and editor while hidden', () => {

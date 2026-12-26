@@ -30,6 +30,7 @@ import { TasksPrintButton } from './tasks/TasksPrintButton';
 import { NewTaskForm } from './speciesDashboard/NewTaskForm';
 import { SaveFailureNotice } from './SaveFailureNotice';
 import { ActionNotice } from './ActionNotice';
+import { useConnectivityStatus } from '../app/ports/storageProtection';
 import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { useVirtualWindow } from '@utils/useVirtualWindow';
 import { useActionNotice } from '@utils/useActionNotice';
@@ -140,6 +141,8 @@ export function TasksScreen({
   onDeleteTasks,
 }: TasksScreenProps) {
   const { speciesProfile, tasks, activeAnimals, breedings, herdById } = activeData;
+  // Subscribe so a load-time clock check that sets the skew refreshes today's date.
+  useConnectivityStatus();
   const todayIso = todayDateIso();
   const [filter, setFilter] = useState<TaskFilter>('open');
   const [heldDoneTasks, setHeldDoneTasks] = useState<Record<string, WorkspaceTask>>({});
@@ -199,7 +202,16 @@ export function TasksScreen({
   const [taskTitleError, setTaskTitleError] = useState(false);
   const [taskCategory, setTaskCategory] = useState<TaskCategory>('Care');
   const [taskPriority, setTaskPriority] = useState<TaskPriority>('Normal');
-  const [taskDueIso, setTaskDueIso] = useState(todayDateIso());
+  const [taskDueIso, setTaskDueIso] = useState(todayIso);
+  const lastDefaultTaskDueRef = useRef(todayIso);
+  useEffect(() => {
+    const previousDefault = lastDefaultTaskDueRef.current;
+    lastDefaultTaskDueRef.current = todayIso;
+    // Move the default to the corrected today, but leave a date the keeper already changed alone.
+    if (previousDefault !== todayIso) {
+      setTaskDueIso((current) => (current === previousDefault ? todayIso : current));
+    }
+  }, [todayIso]);
   const [taskAnimalId, setTaskAnimalId] = useState('');
 
   const sorted = useMemo(

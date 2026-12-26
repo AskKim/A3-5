@@ -513,7 +513,11 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                             type="button"
                             onClick={() => setTaskViewMode('gantt')}
                             aria-pressed={taskViewMode === 'gantt'}
-                            title="Interactive Scheduler Gantt & LAN P2P Sync"
+                            title={
+                              isAppRouteEnabled('p2p-sync')
+                                ? 'Interactive Scheduler Gantt & LAN P2P Sync'
+                                : 'Interactive Scheduler Gantt'
+                            }
                             className={`min-h-[44px] px-2 py-0.5 rounded-md text-[11px] font-medium inline-flex items-center gap-1 whitespace-nowrap ${
                               taskViewMode === 'gantt'
                                 ? SHARED_CLASS_3
@@ -579,7 +583,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                     }
                   >
                     <div className="flex items-center gap-1.5">
-                      <h2 className={SHARED_CLASS_6}>
+                      <h2 className="font-display text-lg font-semibold break-words whitespace-normal">
                         Tasks — {speciesProfile.name}
                       </h2>
                       <span className={SHARED_CLASS_2}>

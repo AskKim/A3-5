@@ -18,11 +18,22 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-26 07:59 CST — bo
+
+- Did: Fixed row 1 of the setup keeper walk on fresh origin/main fe869ba68: the Welcome back panel now has a Back control in the same bordered style as the other setup steps, returning to setup without resetting the form; measured 81 x 48 at 390 x 844 and 81 x 44 at 1280 x 800, and the typed name, ticked species and chosen start mode stay after Back and forward again.
+- Ref: Red-first tests in src/components/__tests__/welcomeBack.render.test.tsx (Back control) and src/components/__tests__/gettingStarted.render.test.tsx (kept answers) failed on the old panel then passed; tsc, build and verify:gates pass; no prompt, scorecard, deploy file, budget, keep-off list or dependency changed.
+- Do not repeat: Nothing from the owner unless the Merge Train refuses; the named findings page docs/agent/findings/KEEPER_WALK_SETUP_FIRST_ANIMAL_2026-12-26.md was absent from origin/main, so the row was reproduced directly from the brief.
+
 ### 2026-12-26 07:30 CST — bo
 
 - Did: Deduped shouldMaskFlip on fresh origin/main 7d39bd1d8: packages/engine qrDecoder and qrCodec copies moved to one qrMask owner (engine branch freebuff/c3a9b79c8022064ac0b318da commit 5e0758a); left escapeCsvCell and gfMultiply open because their copies differ (20,000 vs 32,000 cap; table lookup vs bit loop).
 - Ref: shouldMaskFlip owner is packages/engine/src/engine/primitives/qrMask.ts; engine submodule now pinned to 5e0758a.
 - Do not repeat: EscapeCsvCell and gfMultiply need an owner decision; engine branch may need owner merge/publish.
+### 2026-12-26 08:43 CST — bo
+
+- Did: Walked the Species Dashboard as a keeper on fresh origin/main 0bb474ab2 after submodule init, at 390x844 touch on and 1280x800 keeper build with an empty workspace, a small herd of 3 rabbits of two species (all unweighed), the sample Rabbit herd, a 76-character custom species name empty and with one animal; wrote docs/agent/findings/KEEPER_WALK_SPECIES_DASHBOARD_2026-12-26.md with the state page, README rows, LIVE_DOCS lines and 42 screenshots under docs/agent/state/keeper-walk-species-dashboard-2026-12-26/.
+- Ref: 16 numbered rows: fixed 3 cheap copy/label rows, one commit each (e37a1bed5 Gantt toggle title drops hidden LAN P2P Sync words, red-first test in cagesHiddenModule.render.test.tsx; c4603e511 Tasks heading wraps a long species name, browser-measured at 390 and 1280; c32150b66 Migrate preview/confirm singular nouns, test in photoHomeMigration.render.test.tsx); 8 open design/data-model/existing-call rows (Kindlings 2 active vs Gestations 1, closed species select and pulse strip for a long name, phone Gantt lane labels, Migrate dialog heading clip, Hub/Dashboard naming, Tasks filter memory, task delete notice); 5 pass rows (no-weights species, every door and 44 px controls, empty states, numbers, 0 silent failures); every door opened, tsc, 71 focused tests, build and verify:gates pass.
+- Do not repeat: Nothing from the owner unless the Merge Train refuses; open design, data-model and existing-decision rows wait for the owner's call.
 
 ### 2026-12-26 06:38 CST — bo
 
