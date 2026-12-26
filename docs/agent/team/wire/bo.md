@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-26 07:30 CST — bo
+
+- Did: Deduped shouldMaskFlip on fresh origin/main 7d39bd1d8: packages/engine qrDecoder and qrCodec copies moved to one qrMask owner (engine branch freebuff/c3a9b79c8022064ac0b318da commit 5e0758a); left escapeCsvCell and gfMultiply open because their copies differ (20,000 vs 32,000 cap; table lookup vs bit loop).
+- Ref: shouldMaskFlip owner is packages/engine/src/engine/primitives/qrMask.ts; engine submodule now pinned to 5e0758a.
+- Do not repeat: EscapeCsvCell and gfMultiply need an owner decision; engine branch may need owner merge/publish.
+
 ### 2026-12-26 03:23 CST — bo
 
 - Did: Walked three small keeper surfaces no walk covered at 390 x 844 touch and 1280 x 800 on origin/main 9bb6c74a7 (keeper build entry assets/index-CE3XGG7V.js): the keyboard shortcuts dialog, the delete-animal ask and the restore inspector. Wrote docs/agent/findings/KEEPER_WALK_SMALL_DIALOGS_2026-12-26.md with 8 numbered rows and 11 screenshots under docs/agent/state/keeper-walk-small-dialogs-2026-12-26/. Fixed shortcuts copy 5fc2f5927 (Pedigree says 3-8 generations; Breeding, Import/Export and Settings descriptions follow isRouteEnabled so hidden Punnett, sync and calendar-sync words leave the keeper dialog) and Keep it focus 87965fb93 (focus returns to Delete Animal when the ask closes in place), each with a red-first test and an after-fix look on rebuilt entry assets/index-BKQPrUOx.js commit 87965fb9.
