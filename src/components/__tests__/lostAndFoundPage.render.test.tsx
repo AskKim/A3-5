@@ -97,12 +97,14 @@ describe('LostAndFoundPage', () => {
     expect(document.body.textContent).toContain(`1 of ${LOST_AND_FOUND_ITEM_IDS.length} seen`);
   });
 
-  it('exports the local log in the committed file shape', () => {
+  it('exports the local log in the committed file shape', async () => {
     renderPage();
     fireEvent.click(screen.getByRole('button', { name: `Mark ${LOST_AND_FOUND_ITEMS[1].title} as seen` }));
     fireEvent.click(screen.getByRole('button', { name: 'Export log' }));
 
-    const block = screen.getByLabelText('The exported log block') as HTMLTextAreaElement;
+    const block = (await waitFor(() =>
+      screen.getByLabelText('The exported log block')
+    )) as HTMLTextAreaElement;
     const parsed = JSON.parse(block.value) as { schema: number; entries: { id: string }[] };
     expect(parsed.schema).toBe(1);
     expect(parsed.entries.map((entry) => entry.id)).toEqual([LOST_AND_FOUND_ITEMS[1].id]);
