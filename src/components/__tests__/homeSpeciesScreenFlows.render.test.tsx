@@ -379,6 +379,12 @@ describe('HomeSpeciesScreen — first run and summary strip', () => {
 });
 
 describe('HomeSpeciesScreen — card ordering', () => {
+  it('offers the drag wording only where the drag grip shows', () => {
+    renderHome();
+    const hint = screen.getByText(/Use ↑ ↓ arrows/);
+    expect(within(hint).getByText('(or drag a card)').className).toContain('hidden sm:inline');
+  });
+
   it('reorders by dragging one card onto another', () => {
     const { handlers } = renderHome();
     const rabbitCard = cardFor('Rabbit');
