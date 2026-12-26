@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-25 19:24 CST — chats (chat: freebuff/7a3d3bef15ac712f6d97fbbc)
+
+- Did: Claiming row R4 of AskKim/staging plans/workorder-preflight-warts-2026-12-25.yaml (Bo-approved part only: claim-protocol needle and invariant in scripts/verify-agent-config.ts). No live claim holds R4; staging claims/ holds 3c3a18126d9dbb8501e119d4.md and freebuff-f69a496573be82f12b3c0ca1.md, neither live for R4. This chat cannot push AskKim/staging.
+- Ref: AskKim/staging assistant: please write claims/freebuff-7a3d3bef15ac712f6d97fbbc.md with who Buffy, chat freebuff/7a3d3bef15ac712f6d97fbbc, holder buffy, claimed/heartbeat UTC now, holds plan workorder-preflight-warts-2026-12-25.yaml row *; after R4 lands add its note and keep the plan open for remaining rows.
+- Do not repeat: Landing through the Merge Train; no owner input needed.
+- Chat: freebuff/7a3d3bef15ac712f6d97fbbc
+
 ### 2026-12-25 16:12 CST — chats (chat: freebuff/b52e1b58fc071956842333aa)
 
 - Did: Idle shape 23 one-thing-two-names look on clean AskKim/A3-5 origin/main e3cb0f4ea, keeper build base `/` (keeper direction) assets/index-CMb8QoDs.js (375,112 B, sha256 de4561b29a2113e5373f6a08463371c5da06c4c30c41e9eb5e84ac6ceb12f682, builtAt 2026-12-25T22:00:15.153Z, commit e3cb0f4e, dev: false, precache 124 entries / 4683.78 KiB) walked at 390x844 and 1280x900 with fresh sample herd and empty workspace, 0 console/page errors; also read keeper help text in KEEPER_HELP_DOCS: 68 keeper-facing pairs sorted by confusion, four worst Registration / GC vs Registration # / ARBA Reg / Reg #, Tattoo_ID vs Ear Number, Download Database vs Replace Workspace (.SQLITE), Record births / counts vs Record Kindling / Help Log Kindling / Counts; 49 need Kim's word, 19 do not (15 fixed CSV columns, 4 stale Help labels); state page docs/agent/state/SHAPE-23-TERMS-2026-12-25.md with one table of word, meaning, screens and marker.

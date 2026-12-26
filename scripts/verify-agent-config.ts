@@ -206,6 +206,16 @@ const INVARIANTS: readonly Invariant[] = [
     label: 'Rules-load command',
     needles: ['npm run rules:load'],
   },
+  {
+    // Restored 2026-12-26 (R4): the plan claim protocol moved from the retired `plans:claim`
+    // command to per-chat claim files under `AskKim/staging` `claims/`, and the `claimed=<n>` count
+    // in the `PLANS:` line is the only report of live holds on the wire. The gate dropped the claim
+    // invariant with the retired command (PLANS-RUN-DROP-1), leaving the claim column unchecked; a
+    // copy could drop the claim count from its startup line with every gate green.
+    id: 'claim',
+    label: 'Plan claim protocol',
+    needles: ['claimed=<n>'],
+  },
   { id: 'canonical', label: 'Canonical pointer', needles: ['AGENTS.md'] },
 ];
 
