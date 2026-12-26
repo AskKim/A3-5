@@ -113,3 +113,12 @@ Build: entry `assets/index-nIGhqZt5.js`, `builtAt` `2026-12-26T16:45:20.845Z`, `
 **Checks on the final tree:** `npx tsc --noEmit` PASS; touched tests PASS; `npm run verify:test-baseline` PASS; `npm run verify:gates` PASS. No `AGENTS.md`, workflow, deploy, `package.json` gate or budget file changed, and no keeper wording changed.
 
 **Next job this revealed:** decide the save-interrupted sentence for non-Herd saves (pairing edit and Bench), because it still names Herd on both screens.
+
+## FOLLOW-UP — one generic save-interrupted sentence (2026-12-26)
+
+The pending mark stores only `action`, `startedAtIso`, `beforeFingerprint` (or `beforeBackupSignature`) and `tabId`. It does not store the route or screen, so one generic save sentence is used for every save screen.
+
+- **Save notice** (`src/domain/interruptedActionNotice.ts`): `Your last save was cut off. Go back to the screen you were on and save again.` The import and backup notices are unchanged because their screens are correct.
+- **Dismiss-only guard** (`src/hooks/workspaceStore/useWorkspaceShellEffects.ts`): the five-second auto-clear guard now keeps a status line that includes `did not finish.` or `was cut off.`; the first covers the import and backup notices, and the second covers the new save sentence. Without this, the new save sentence would auto-clear after five seconds. Importing `isInterruptedActionNotice` into this prompt hook split the audit build into 141 chunks and crossed the 139 chunk ceiling, so the guard uses the plain sentence checks; the audit build stays at 138 chunks.
+- **Test updated:** `src/hooks/__tests__/interruptedActionNotice.test.ts` was the only test that asserted the old save sentence; its exact-sentence assertion now uses the new one. No new test was added. The existing `workspaceShellEffects.test.tsx` case that keeps every interrupted notice past five seconds covers the new sentence.
+- **Checks:** `npx tsc --noEmit` PASS; touched tests PASS; `npm run verify:test-baseline` PASS; `npm run verify:gates` PASS. No `AGENTS.md`, workflow, deploy, `package.json` gate or budget file changed. No new page or index row was added.
