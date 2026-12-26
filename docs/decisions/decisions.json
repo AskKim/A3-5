@@ -1860,6 +1860,15 @@
       "level": "rule",
       "status": "active",
       "where": "docs/agent/rules/REPORTING_RULES.md"
+    },
+    {
+      "id": "2026-12-26-home-up-down-arrows-stay-small",
+      "decidedOn": "2026-12-26",
+      "decision": "On the new homepage, the up-down arrow controls stay small tap targets. This is an accepted accessibility override: the owner weighed keeping the arrows small against removing them and chose to keep them. Scorecards, keeper walks and tap-target checks must not raise these arrows as a defect.",
+      "why": "Kim, 2026-12-26: the up-down arrows are small tap targets, and that will not change, because the choice is either to keep them small or to remove them, and she would rather not remove them.",
+      "level": "rule",
+      "status": "active",
+      "where": "src/components/home/HomeSpeciesCard.tsx"
     }
   ]
 }
