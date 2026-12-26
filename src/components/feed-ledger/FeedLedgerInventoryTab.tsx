@@ -28,6 +28,7 @@ import {
 import {
   formatCurrencyCents,
   formatReadableDate,
+  localDayIso,
 } from '../../domain/models';
 import {
   Edit3,
@@ -313,7 +314,7 @@ export function FeedLedgerInventoryTab({
                         />
                         <span>
                           Tag photo biosecurity-purged on{' '}
-                          {formatReadableDate(batch.tagPhotoPurgedAtIso.slice(0, 10))} · Lot
+                          {formatReadableDate(localDayIso(batch.tagPhotoPurgedAtIso))} · Lot
                           indexed · Reclaimed{' '}
                           <span className="font-mono tabular-nums font-semibold">
                             {formatByteSizePure(batch.tagPhotoBytesReclaimed || 0)}
