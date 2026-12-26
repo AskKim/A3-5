@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-26 05:40 CST — bo
+
+- Did: Walked the Growth & Survival Lab as a keeper on fresh origin/main 441d32e5c with browser-local admin+growth override, empty workspace and small herd (4 rabbits + 4 kits, two weight logs on Maple, one Willow x Juniper litter) at 390x844 and 1280x900; checked all doors; wrote docs/agent/findings/KEEPER_WALK_GROWTH_2026-12-26.md with 12 numbered rows and 19 screenshots under docs/agent/state/keeper-walk-growth-2026-12-26/; fixed 7 cheap copy/reachability/silent-failure rows, one commit each with red-first tests in growthAndSurvivalLab.deep.render.test.tsx (f3dd68e62 44 px controls, b85e1ae12 empty goal-curve save, 21f2e8a76 preset no-match notice, 3d57b0bb4 survival empty copy, 25109c13a chart empty copy, 836df9ab0 picker filtered empty copy, 28f505371 Workspace Cohort Avg); left 5 design/wiring rows open.
+- Ref: Findings page plus docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt rows; red run 7 failed / 23 passed then focused file 30 passed; tsc exit 0, build exit 0 (precache 121 entries / 4682.70 KiB), verify:gates PASS every gate green; no dependency, deploy file, budget, keep-off row, scorecard or master prompt touched.
+- Do not repeat: Nothing from the owner unless the Merge Train refuses; the open rows (outcome button wiring, Survival table phone layout, chart axis text size, ADG unit choice, phone nav slot) wait on Kim.
+
 ### 2026-12-26 01:56 CST — bo
 
 - Did: Cluster E import fan-out: measured hook fan-out at threshold 20, split useStartupHydration (24 to 13), useHubBackupActions (22 to 5), useExternalImporterBindings (21 to 13) and useBreedingBindings (21 to 13) into same-folder units; kept useWorkspaceStore (66) on its documented closed boundary; public names/return shapes and callers unchanged; trimmed split build to 4683.05 KiB precache below pre-E ~4683.17 KiB; tsc, focused tests (22 files/331), verify:test-baseline (7414), verify:gates, build and verify:chunks (4686 of 4686, boot 1216) pass; state page PREFLIGHT-WARTS-R11-E-2026-12-26.md.
