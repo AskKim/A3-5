@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-26 03:23 CST — bo
+
+- Did: Walked three small keeper surfaces no walk covered at 390 x 844 touch and 1280 x 800 on origin/main 9bb6c74a7 (keeper build entry assets/index-CE3XGG7V.js): the keyboard shortcuts dialog, the delete-animal ask and the restore inspector. Wrote docs/agent/findings/KEEPER_WALK_SMALL_DIALOGS_2026-12-26.md with 8 numbered rows and 11 screenshots under docs/agent/state/keeper-walk-small-dialogs-2026-12-26/. Fixed shortcuts copy 5fc2f5927 (Pedigree says 3-8 generations; Breeding, Import/Export and Settings descriptions follow isRouteEnabled so hidden Punnett, sync and calendar-sync words leave the keeper dialog) and Keep it focus 87965fb93 (focus returns to Delete Animal when the ask closes in place), each with a red-first test and an after-fix look on rebuilt entry assets/index-BKQPrUOx.js commit 87965fb9.
+- Ref: State page docs/agent/state/KEEPER_WALK_SMALL_DIALOGS_2026-12-26.md plus docs/README.md, docs/agent/README.md and LIVE_DOCS rows; open rows left for the missing 390 shortcuts door (same as DESK-WALK-1), pointer-fine controls under 44 px at 1280 (owner decision) and Escape on delete confirm closing the whole editor (behaviour choice); restore inspector, shortcuts focus/Escape and delete layout/copy pass; tsc, build and verify:gates pass; no prompt, scorecard, deploy file, budget, keep-off list or dependency changed.
+- Do not repeat: Nothing from the owner unless the Merge Train refuses; open design and behaviour rows wait for the owner's call.
+
 ### 2026-12-21 22:49 CST — bo (chat: chats)
 
 - Did: Recorded the measured dev preview precache: 133 entries, not 134. Lowered devPreview.precacheEntries 134 to 133 in scripts/chunk-budget.json with a one-line reason: assets/backupArchive-*.js left the precache on merge e9e355683 (KEEPER-PRECACHE-TRIM-1, globIgnores in vite.config.ts). Keeper precache ceiling, keeper boot ceiling and every other budget field are untouched.
