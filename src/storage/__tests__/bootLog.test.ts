@@ -13,7 +13,7 @@
  * in-memory copy can be mistaken for a record that survived.
  */
 
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   BOOT_LOG_KEY,
   BOOT_LOG_MAX_MESSAGE_CHARS,
@@ -29,6 +29,11 @@ const iso = (seconds: number) => new Date(Date.UTC(2026, 11, 13, 10, 0, seconds)
 
 beforeEach(() => {
   localStorage.clear();
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 describe('boot log survives the crash it records', () => {
@@ -136,5 +141,35 @@ describe('boot log ring', () => {
     expect(readBootLog()).toEqual([]);
     beginBoot(iso(0));
     expect(readBootLog()).toHaveLength(1);
+  });
+
+  it('gives two events in the same millisecond distinct ids even when the ring is full', () => {
+    vi.spyOn(Date, 'now').mockReturnValue(1_700_000_000_000);
+    let tick = 0;
+    vi.stubGlobal('crypto', {
+      getRandomValues: (bytes: Uint8Array) => {
+        for (let i = 0; i < bytes.length; i += 1) {
+          tick = (tick + 17) & 0xff;
+          bytes[i] = tick;
+        }
+        return bytes;
+      },
+    });
+    beginBoot(iso(0));
+    for (let index = 0; index < BOOT_LOG_RING_SIZE; index += 1) {
+      recordBootEntry({
+        kind: 'notice',
+        raised: `prefill-${index}`,
+        message: 'x',
+        nowIso: iso(index + 1),
+      });
+    }
+
+    const first = recordBootEntry({ kind: 'notice', raised: 'a', message: 'a', nowIso: iso(30) });
+    const second = recordBootEntry({ kind: 'notice', raised: 'b', message: 'b', nowIso: iso(31) });
+
+    expect(first.id).toMatch(/^evt-/);
+    expect(second.id).toMatch(/^evt-/);
+    expect(second.id).not.toBe(first.id);
   });
 });

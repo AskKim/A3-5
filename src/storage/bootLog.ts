@@ -62,6 +62,18 @@ export const BOOT_LOG_RING_SIZE = 20;
 /** One message keeps its reading matter; a runaway string is cut rather than allowed to own the ring. */
 export const BOOT_LOG_MAX_MESSAGE_CHARS = 2000;
 
+function nextBootEventRandom(): string {
+  const cryptoApi = typeof globalThis !== 'undefined' ? globalThis.crypto : undefined;
+  if (cryptoApi && typeof cryptoApi.getRandomValues === 'function') {
+    const bytes = new Uint8Array(4);
+    cryptoApi.getRandomValues(bytes);
+    return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+  }
+  return Math.floor(Math.random() * 0x100000000)
+    .toString(36)
+    .padStart(7, '0');
+}
+
 /** The stored JSON never passes this, whatever the entries hold. */
 const BOOT_LOG_MAX_STORED_CHARS = 24_000;
 
@@ -208,7 +220,7 @@ export function recordBootEntry(input: {
   const entries = readBootLogOldestFirst();
   const currentBoot = [...entries].reverse().find((entry) => entry.kind === 'boot');
   const entry: BootLogEntry = {
-    id: `evt-${nowEpochMs()}-${entries.length}`,
+    id: `evt-${nowEpochMs()}-${entries.length}-${nextBootEventRandom()}`,
     kind: input.kind,
     atIso: input.nowIso ?? new Date().toISOString(),
     bootNumber: currentBoot?.bootNumber ?? 1,
