@@ -12,31 +12,20 @@
 import { useId, useMemo, useState } from 'react';
 import { isAppRouteEnabled } from '@app/ModuleHider';
 import { useAsyncKeyedLock, useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
-import {
-  evaluateSpeciesCagesOccupancy,
-  evaluateSpeciesNeedsAttentionAlert,
-  isCageOccupyingAnimal,
-} from '../../domain/alerts';
 import { normalizeCalendarImportSettings } from '../../domain/calendarImportSettings';
-import { buildFacilityBoardModel } from '../../domain/facilityBoard';
 import {
-  countOpenTasks,
   countSpeciesNonTestingRecords,
   normalizeFeedPurgeWindowDays,
   normalizeSpeciesHubBlockOrder,
   todayDateIso,
-  type BreedingRecord,
   type SpeciesHubBlockId,
 } from '../../domain/models';
 import type { SyncConflictEntry } from '../../domain/syncOutbox';
 import {
-  evaluateStalePostBirthTasksForBreeding,
-  resolveEffectiveSpeciesProfileForBreeding,
-} from '../../domain/taskMaster';
-import {
   bindSpeciesDashboardActions,
   type SpeciesDashboardStoreProps,
 } from '../speciesDashboardStoreProps';
+import { useSpeciesDashboardDerived } from './useSpeciesDashboardDerived';
 
 /** Reorderable hub blocks that belong to a module; `tasks` stays a core shell block. */
 const HUB_BLOCK_MODULE_IDS: Partial<Record<SpeciesHubBlockId, string>> = {
@@ -144,57 +133,15 @@ export function useSpeciesDashboardState(
   const cageAssignLock = useAsyncKeyedLock();
 
   const activeHerdCount = activeData.activeAnimals.length;
-  const activeGestations = useMemo(
-    () =>
-      breedings.filter((b) =>
-        ['Planned', 'Bred', 'Palpated Positive', 'Born'].includes(b.status)
-      ),
-    [breedings]
-  );
-  const breedingById = useMemo(
-    () => new Map<string, BreedingRecord>(breedings.map((b) => [b.id, b])),
-    [breedings]
-  );
-  const stalePostBirthByBreedingId = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const b of activeGestations) {
-      if (!b.actualBirthDateIso || b.status === 'Missed') continue;
-      const dam = herdById.get(b.damId);
-      const sire = herdById.get(b.sireId);
-      const effectiveSp = resolveEffectiveSpeciesProfileForBreeding(
-        speciesProfile,
-        dam,
-        sire
-      ).profile;
-      const { staleEntries } = evaluateStalePostBirthTasksForBreeding(tasks, b, effectiveSp);
-      if (staleEntries.length > 0) {
-        counts.set(b.id, staleEntries.length);
-      }
-    }
-    return counts;
-  }, [activeGestations, herdById, speciesProfile, tasks]);
-
-  const openTasksCount = countOpenTasks(tasks);
-  const upcomingShows = shows.filter((s) => !s.eventDateIso || s.eventDateIso >= today);
-  const attentionAlert = evaluateSpeciesNeedsAttentionAlert(animals, speciesProfile.name);
-  const cagesOccupancySummary = useMemo(
-    () => evaluateSpeciesCagesOccupancy(cages, animals, speciesProfile.name),
-    [cages, animals, speciesProfile.name]
-  );
-  const facilityBoardModel = useMemo(
-    () =>
-      buildFacilityBoardModel({
-        cages,
-        animals,
-        tasks,
-        speciesName: speciesProfile.name,
-        todayIso: today,
-      }),
-    [cages, animals, tasks, speciesProfile.name, today]
-  );
-  const assignableAnimals = useMemo(
-    () => animals.filter((a) => isCageOccupyingAnimal(a)),
-    [animals]
+  const speciesDashboardDerived = useSpeciesDashboardDerived(
+    animals,
+    breedings,
+    tasks,
+    cages,
+    shows,
+    speciesProfile,
+    herdById,
+    today
   );
 
   // One flag for the hub's empty state: the page it swaps in carries the one "Add sample data"
@@ -248,15 +195,7 @@ export function useSpeciesDashboardState(
     breedingRecalcLock,
     cageAssignLock,
     herdCount: activeHerdCount,
-    activeGestations,
-    breedingById,
-    stalePostBirthByBreedingId,
-    openTasksCount,
-    upcoming: upcomingShows,
-    alert: attentionAlert,
-    cagesOccupancySummary,
-    facilityBoardModel,
-    assignableAnimals,
+    ...speciesDashboardDerived,
     hubIsEmpty,
     snapshot,
     store,

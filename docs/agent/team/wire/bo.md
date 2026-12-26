@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-26 14:00 CST — bo
+
+- Did: Rescued branch freebuff/793a84fc0c75bce7c84e20f9 (6982700ac) onto fresh origin/main after packages/engine submodule init: rebased the 28-cluster hook split, kept main's newer behavior for conflicts (deferred feed-ledger and pedigree link searches, narrow 320px pedigree card columns, orphan-photo notes, SQLite seal warning, quiet sample toast, interrupted-notice guard), dropped the four clusters main already split in 2fcb83b67 (breeding bindings, external-importer bindings, hub backup actions, startup hydration), and moved the OpfsVaultStoragePort type to opfsVaultDeps to break a cycle.
+- Ref: tsc --noEmit exit 0; build exit 0; verify:gates PASS (31 gates); 68 focused test files 683 tests pass; human register and queue anchors moved to useAnimalEditorModalUnits.ts; MODULES.md and KNOWLEDGE_BASE.md regenerated.
+- Do not repeat: Nothing from the owner unless the Merge Train refuses.
+
 ### 2026-12-26 13:40 CST — bo
 
 - Did: Re-implemented two lost layout fixes on fresh origin/main 86dd99b2e as one composite branch: the animal editor ownership row now uses a wrapping flex group with self-sized buttons (min-h-11 kept) in AnimalEditorSections.tsx, and the 320 px pedigree cards get the narrow card column media query in usePedigreeScreenBindings.tsx, a ped-bottom class in PedigreeCanvas.tsx, and the 320 px card padding and 9.5px/1.15 px ped-id and ped-bottom trim in index.css; 390 px and 195/98 px layouts unchanged.
