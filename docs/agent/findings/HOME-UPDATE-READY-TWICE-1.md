@@ -4,6 +4,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # HOME-UPDATE-READY-TWICE-1 — Home shows two App Update Ready notices after Manual Offline Mode turns off
 
 **Date:** 2026-12-26
+**Status:** fixed 2026-12-26.
 **Repo:** `AskKim/A3-5`, base `origin/main` `c76c8a803`
 **Build walked:** production build A, entry `assets/index-C3OFgJxo.js`, `builtAt` `2026-12-26T23:11:29.194Z`, `commit` `c76c8a80`, `dev: false`.
 **Marker builds:** same-origin scratch build B, entry `assets/index-DrXPwCjR.js`, `builtAt` `2026-12-26T23:11:41.200Z`, `commit` `b44b0002`, title `All Species (second build)`; scratch build C, entry `assets/index-Cb6MeZ4-.js`, `builtAt` `2026-12-26T23:19:22.857Z`, `commit` `b44b0003`, title `All Species (third build)`.
@@ -31,10 +32,17 @@ One tap on one of the two buttons at `23:22:00.687Z` applied build C once at `23
 
 `src/components/HomeSpeciesScreen.tsx` runs its own 15-second `fetch('/build.json')` check and renders its own `App Update Ready` banner with an `Apply Update & Reload` button. The app-wide updater in `src/storage/pwaUpdateManager.ts` and the banner in `src/App.tsx` also detects the same deployed build and renders the same banner and button. On Home after Manual Offline Mode turns off, both checks fire and both banners show together.
 
-## Next job
+## Follow-up — fixed (2026-12-26)
 
-Remove the separate Home update banner/check or hide it when the app-wide update notice is already shown, so Home shows one `App Update Ready` notice with one one-tap apply path. The existing keeper words and button label can stay unchanged.
+**Change.** Home no longer runs its own update check or renders its own update banner. `src/components/HomeSpeciesScreen.tsx` no longer has the 15-second `/build.json` effect, the `updateReady` / `applyingUpdate` state, `applyHomeUpdate`, or the duplicate notice JSX. The app-wide updater in `src/storage/pwaUpdateManager.ts` and the `src/App.tsx` banner remain the one owner of the notice and the one `Apply Update & Reload` action. Home still gets the notice from the app-wide 15-second deployed-build check while open.
 
-## Checks run
+**Walk (390 × 844, fresh profile, Manual Offline Mode ON then OFF).** Walk build A: entry `assets/index-Cr_qHSyk.js`, `commit f0386d0f`, `builtAt 2026-12-26T23:30:15.079Z`, `dev false`. Marker build B: entry `assets/index-CQqi_BC6.js`, `commit f0386d0fd`, `builtAt 2026-12-26T23:30:18.257Z`, title `All Species (second build)`. Marker build C: entry `assets/index-mKRAsUbK.js`, `commit f0386d0fe`, `builtAt 2026-12-26T23:30:21.212Z`, title `All Species (third build)`.
 
-`npm run verify:gates` and `npm run verify:live-docs` (plus the docs checks required by the gates). No app code, copy, test, gate, ceiling, budget, dependency, deploy file, prompt or protected file changed.
+- `23:31:47.751Z` — build B deployed while Home was open with Manual Offline Mode ON; `/build.json` said build B.
+- `23:31:56.433Z`–`23:32:14.938Z` — Home waited 18.5 s: entry stayed build A, pill stayed, no update notice, 0 browser requests (server log only the manual `curl`).
+- `23:32:40.042Z` — `Disable Manual Offline Mode` clicked; status `Online & Reachable`; pill gone.
+- `23:32:47.878Z` — server log `GET /build.json?_=...`; `23:32:48.126Z` — one `App Update Ready` notice with one `Apply Update & Reload` button (6.8 s after switch off; 8.1 s after returning Home). The count stayed 1 through `23:33:17.741Z` (past the 15-second Home check window).
+- `23:33:17.741Z` — one tap on the one button; build B loaded at `23:33:20.244Z`; 19 s later title `All Species (second build)`, entry build B, 0 notices, one active B worker, precache 120 entries.
+- `23:34:04.769Z` — build C deployed while Home was open and online; server fetched `/build.json?_=...` at `23:34:05.667Z`; one `App Update Ready` notice with one button was confirmed by `23:34:14.322Z` (under 15 s; entry still build B). Home still gets a fresh notice within about 15 s while open.
+
+**Checks.** `npx tsc --noEmit` PASS; `homeSpeciesScreenFlows.render.test.tsx`, `homeBannerCalm.render.test.tsx` and `photoHomeMigration.render.test.tsx` 65/65 PASS; `npm run verify:gates` PASS; `npm run verify:live-docs` PASS; `npm run verify:landing-tree` PASS. No gate, ceiling, budget, dependency, deploy file, prompt or protected file changed.
