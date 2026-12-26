@@ -528,6 +528,27 @@ describe('a backup file missing one byte', () => {
     const afterRefusals = await reopen();
     expect(rows(afterRefusals.snapshot)).toEqual(oldRows);
   });
+
+  it('refuses a SQLite backup with one byte changed in the middle, keeping the file the same size', async () => {
+    const adapter = new WebSqliteAdapter('durability-one-byte-changed');
+    await adapter.initialize({ initialSeed: 'empty' });
+    await adapter.saveAnimalsBatch(LOCAL_ROWS);
+    const good = await adapter.exportRawSqliteBytes();
+    expect(good).not.toBeNull();
+    const oldRows = rows(await adapter.loadSnapshot());
+
+    const middle = Math.floor(good!.byteLength / 2);
+    const changed = good!.slice();
+    changed[middle] = changed[middle] === 0x41 ? 0x42 : 0x41;
+    expect(changed.byteLength).toBe(good!.byteLength);
+    expect(changed[middle]).not.toBe(good![middle]);
+
+    await expect(adapter.inspectRawSqliteBytes(changed)).rejects.toThrow(/do not match the check saved/i);
+    await expect(adapter.importRawSqliteBytes(changed)).rejects.toThrow(/do not match the check saved/i);
+
+    const afterRefusals = await reopen();
+    expect(rows(afterRefusals.snapshot)).toEqual(oldRows);
+  });
 });
 
 /**

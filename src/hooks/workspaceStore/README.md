@@ -192,3 +192,6 @@ npm run verify                     # full set, including layers and chunks
    one rejected write (the queue must survive it).
 
 - `paintBeforeWrite.ts` — `nextPaint()`, the one-frame yield that lets a busy note paint before a synchronous write.
+- `startupHydrationTypes.ts` — Shared types and dependency contracts for startup hydration slices.
+- `startupLanding.ts` — Initial route and landing-state resolution after workspace startup hydration completes.
+- `startupLoad.ts` — Startup database/snapshot loading sequence called during workspace hydration.

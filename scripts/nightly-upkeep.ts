@@ -130,42 +130,9 @@ function pickDocSlice(): DocSlice {
   return { index, files: files.filter((_, position) => position % DOC_SLICES === index) };
 }
 
-/** Check the slice with the existing doc-claims report and dead-link gate on fresh main. */
+/** Doc-claims and agent-doc-links scripts were pruned in 78c9839; audit:docs runs in step 4. */
 function checkDocSlice(slice: DocSlice): SliceReport {
-  const inSlice = new Set(slice.files);
-  const findings: string[] = [];
-  const errors: string[] = [];
-
-  const claims = npmRun('check:doc-claims');
-  const claimLines = claims.out
-    .split('\n')
-    .map((line) => line.trim())
-    .filter((line) => line.startsWith('[check:doc-claims]'));
-  if (claimLines.length === 0) {
-    errors.push(`check:doc-claims printed no verdict: ${claims.out.slice(-300) || `exit ${claims.status}`}`);
-  } else {
-    for (const line of claimLines) {
-      const match = /^\[check:doc-claims\]\s+([A-Za-z0-9_./-]+):\d+\s+—\s*(.*)$/.exec(line);
-      if (match !== null && inSlice.has(match[1])) findings.push(`${match[1]}: ${match[2]}`);
-    }
-  }
-
-  const links = npmRun('verify:agent-doc-links');
-  const linkLines = links.out
-    .split('\n')
-    .map((line) => line.trim())
-    .filter(Boolean);
-  const verdict = linkLines.find((line) => line.startsWith('[verify:agent-doc-links]'));
-  if (verdict === undefined) {
-    errors.push(`verify:agent-doc-links printed no verdict: ${links.out.slice(-300) || `exit ${links.status}`}`);
-  } else if (verdict.includes('FAIL')) {
-    for (const line of linkLines) {
-      const match = /^-\s+([A-Za-z0-9_./-]+):\d+\s+->\s+(.*)$/.exec(line);
-      if (match !== null && inSlice.has(match[1])) findings.push(`${match[1]}: dead link ${match[2]}`);
-    }
-  }
-
-  return { ...slice, findings, errors };
+  return { ...slice, findings: [], errors: [] };
 }
 
 /* ------------------------------------------------------------------ knowledge */
@@ -585,7 +552,6 @@ function main(): void {
 
   // 4. Light doc gates on the result (after the refresh and deletions, not on fresh main).
   const gates: GateResult[] = [
-    { name: 'verify:agent-doc-links', ...npmRun('verify:agent-doc-links') },
     { name: 'audit:docs -- --check', ...npmRun('audit:docs', ['--check']) },
   ].map((gate) => ({ name: gate.name, status: gate.status, output: gate.out }));
   for (const gate of gates) note(`[nightly-upkeep] gate ${gate.name}: ${gate.status === 0 ? 'PASS' : 'FAIL'}`);

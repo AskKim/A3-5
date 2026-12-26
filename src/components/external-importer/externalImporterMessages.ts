@@ -2,7 +2,8 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * Plain keeper sentences and receipt row counts for an external import.
+ * PART 1 — FOR HUMANS: Plain keeper sentences and receipt row counts for an external import.
+ * PART 2 — FOR AI / DEVELOPERS: Extracted module; see parent panel/hook for wiring.
  */
 
 import type { LikelyMatchChoice } from '../../domain/importers/conflictResolver';

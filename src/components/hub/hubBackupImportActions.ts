@@ -2,7 +2,8 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * Archive, SQLite and encrypted-backup restore handlers for the Import/Export hub.
+ * PART 1 — FOR HUMANS: Archive, SQLite and encrypted-backup restore handlers for the Import/Export hub.
+ * PART 2 — FOR AI / DEVELOPERS: Extracted module; see parent panel/hook for wiring.
  */
 import type { FormEvent } from 'react';
 import type { useHubBackupActionsParams } from './hubBackupActionTypes';

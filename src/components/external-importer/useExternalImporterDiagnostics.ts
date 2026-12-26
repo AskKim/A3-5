@@ -2,7 +2,8 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * Diagnostic copy and starter-template download actions for the external importer.
+ * PART 1 — FOR HUMANS: Diagnostic copy and starter-template download actions for the external importer.
+ * PART 2 — FOR AI / DEVELOPERS: Extracted module; see parent panel/hook for wiring.
  */
 
 import { useEffect, useRef, useState } from 'react';
