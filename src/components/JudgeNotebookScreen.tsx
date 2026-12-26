@@ -16,7 +16,7 @@
  */
 
 import { ArrowLeft, CheckCircle2, Gavel } from 'lucide-react';
-import { FormEvent, useCallback, useId, useMemo, useState } from 'react';
+import { FormEvent, useCallback, useDeferredValue, useId, useMemo, useState } from 'react';
 import { buildJudgeCsvFileName, createJudgeAssignmentDraft, createJudgeClubDraft, createJudgeExpenseDraft, detectJudgeDateConflicts, exportJudgeAssignmentsCsv, exportJudgeExpensesCsv, filterJudgeAssignments, generateJudgeContractHtml, generateJudgeSummaryReportHtml, getAvailableJudgeYears, summarizeJudgeNotebook } from '../domain/judgeNotebook';
 import { WorkspaceSettings, DEFAULT_IRS_MILEAGE_RATE_CENTS, JudgeAssignment, JudgeBidStatus, JudgeClubContact, JudgeContractStatus, JudgeExpense, JudgeExpenseCategory, normalizeCurrencyCode, parseDollarsToCents, todayDateIso } from '../domain/models';
 import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
@@ -243,6 +243,9 @@ export function JudgeNotebookScreen({
   const [expenseCategoryFilter, setExpenseCategoryFilter] = useState<'all' | JudgeExpenseCategory>(
     'all'
   );
+  const deferredSearchQuery = useDeferredValue(searchQuery);
+  const deferredClubSearch = useDeferredValue(clubSearch);
+  const deferredExpenseSearch = useDeferredValue(expenseSearch);
 
   // Modal editors
   const [assignmentModalOpen, setAssignmentModalOpen] = useState(false);
@@ -324,13 +327,13 @@ export function JudgeNotebookScreen({
   const filteredAssignments = useMemo(
     () =>
       filterJudgeAssignments(judgeAssignments, {
-        query: searchQuery,
+        query: deferredSearchQuery,
         bidStatus: bidStatusFilter,
         contractStatus: contractStatusFilter,
         year: yearFilter,
         timeframe: timeframeFilter,
       }),
-    [judgeAssignments, searchQuery, bidStatusFilter, contractStatusFilter, yearFilter, timeframeFilter]
+    [judgeAssignments, deferredSearchQuery, bidStatusFilter, contractStatusFilter, yearFilter, timeframeFilter]
   );
 
   const scopedAssignmentsForReport = useMemo(
@@ -346,7 +349,7 @@ export function JudgeNotebookScreen({
   const mileageLogById = useMemo(() => new Map(mileageLogs.map((m) => [m.id, m])), [mileageLogs]);
 
   const filteredExpenses = useMemo(() => {
-    const q = expenseSearch.trim().toLowerCase();
+    const q = deferredExpenseSearch.trim().toLowerCase();
     return judgeExpenses
       .filter((e) => {
         if (yearFilter !== 'all' && !e.dateIso.startsWith(yearFilter)) return false;
@@ -367,10 +370,10 @@ export function JudgeNotebookScreen({
       })
       .slice()
       .sort((a, b) => b.dateIso.localeCompare(a.dateIso));
-  }, [judgeExpenses, yearFilter, expenseCategoryFilter, expenseSearch, assignmentById]);
+  }, [judgeExpenses, yearFilter, expenseCategoryFilter, deferredExpenseSearch, assignmentById]);
 
   const filteredClubs = useMemo(() => {
-    const q = clubSearch.trim().toLowerCase();
+    const q = deferredClubSearch.trim().toLowerCase();
     return judgeClubs
       .filter((c) => {
         if (!q) return true;
@@ -391,7 +394,7 @@ export function JudgeNotebookScreen({
       })
       .slice()
       .sort((a, b) => a.clubName.localeCompare(b.clubName));
-  }, [judgeClubs, clubSearch]);
+  }, [judgeClubs, deferredClubSearch]);
 
   const previewContractAssignment = previewContractAssignmentId
     ? assignmentById.get(previewContractAssignmentId)
