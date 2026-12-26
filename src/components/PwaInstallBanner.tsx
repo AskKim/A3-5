@@ -107,7 +107,7 @@ export function PwaInstallBanner({
               onInstall();
             }}
             title={hint}
-            className="flex-1 min-w-0 rounded-lg text-left text-[11px] font-semibold text-(--workspace-ink) truncate"
+            className="flex-1 min-w-0 min-h-11 rounded-lg text-left text-[11px] font-semibold text-(--workspace-ink) truncate"
           >
             Install app
           </button>
@@ -120,7 +120,7 @@ export function PwaInstallBanner({
             type="button"
             onClick={() => setTapLine(ANDROID_INSTALL_MENU_LINE)}
             title={hint}
-            className="flex-1 min-w-0 rounded-lg text-left text-[11px] truncate"
+            className="flex-1 min-w-0 min-h-11 rounded-lg text-left text-[11px] truncate"
           >
             Menu → Install app
           </button>
@@ -130,7 +130,7 @@ export function PwaInstallBanner({
           onClick={dismiss}
           aria-label="Dismiss install offer"
           title="Dismiss install offer"
-          className="shrink-0 rounded-lg px-1.5 text-(--workspace-muted) hover:bg-(--workspace-subtle) inline-flex items-center justify-center"
+          className="shrink-0 min-h-11 min-w-11 rounded-lg px-1.5 text-(--workspace-muted) hover:bg-(--workspace-subtle) flex items-center justify-center"
         >
           <X className="w-4 h-4" aria-hidden="true" />
         </button>
@@ -147,7 +147,7 @@ export function PwaInstallBanner({
                 setTapLine(ANDROID_INSTALL_PROMPT_LINE);
                 onInstall();
               }}
-              className="px-3 py-1 rounded-lg bg-(--workspace-sage) text-(--workspace-on-sage) text-[11px] font-semibold"
+              className="min-h-11 min-w-11 px-3 py-1 rounded-lg bg-(--workspace-sage) text-(--workspace-on-sage) text-[11px] font-semibold"
             >
               Install app
             </button>
@@ -155,7 +155,7 @@ export function PwaInstallBanner({
           <button
             type="button"
             onClick={dismiss}
-            className="px-2 text-[11px] text-(--workspace-muted) underline"
+            className="min-h-11 min-w-11 px-2 text-[11px] text-(--workspace-muted) underline"
           >
             Dismiss
           </button>

@@ -52,7 +52,7 @@ const EDITOR_INPUT40_CLASS = 'w-full min-h-[40px] px-3 py-1.5 rounded-lg bg-[var
 const EDITOR_INPUT38_CLASS = 'w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-sm';
 const EDITOR_SEGMENT_GROUP_CLASS = 'grid grid-cols-3 gap-1.5 p-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]';
 const EDITOR_SECTION_CARD_CLASS = CARD_BODY_CLASS;
-const EDITOR_CHECK_ACCENT_CLASS = 'mt-0.5 rounded border-[var(--workspace-border)] accent-[var(--workspace-terracotta)]';
+const EDITOR_CHECK_ACCENT_CLASS = 'mt-0.5 min-w-11 min-h-11 rounded border-[var(--workspace-border)] accent-[var(--workspace-terracotta)]';
 const EDITOR_CHECK_SAGE_CLASS = CHECKBOX_CLASS;
 const EDITOR_ACTIVE_FILL_CLASS = 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]';
 const EDITOR_ERROR_TEXT_CLASS = 'text-[11px] text-[var(--workspace-terracotta)] font-medium mt-1';
@@ -281,7 +281,7 @@ export function AnimalEditorSexAndStatusFields({
                         setSex(val);
                         setSubmitGuardError(null);
                       }}
-                      className={`min-h-[36px] px-2.5 py-1 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${
+                      className={`min-h-11 px-2.5 py-1 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${
                         sex === val
                           ? EDITOR_ACTIVE_FILL_CLASS
                           : lockedOut
@@ -329,7 +329,7 @@ export function AnimalEditorSexAndStatusFields({
                     setDeceasedDateIso(todayDateIso());
                   }
                 }}
-                className="w-full min-h-[44px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
+                className="w-full min-h-11 px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
               >
                 {(breedingStatusesLocked ? ARCHIVED_FINAL_STATUSES : ANIMAL_STATUSES).map((st) => (
                   <option key={st} value={st}>
@@ -380,7 +380,7 @@ export function AnimalEditorOwnershipFields({
                     type="button"
                     aria-pressed={ownershipType === opt.value}
                     onClick={() => setOwnershipType(opt.value)}
-                    className={`min-h-[36px] px-2 py-1 rounded-md text-xs font-medium transition-colors truncate ${
+                    className={`min-h-11 px-2 py-1 rounded-md text-xs font-medium transition-colors truncate ${
                       ownershipType === opt.value
                         ? EDITOR_ACTIVE_FILL_CLASS
                         : 'hover:bg-[var(--workspace-subtle)]'
@@ -413,7 +413,7 @@ export function AnimalEditorOwnershipFields({
                   placeholder="0.00"
                   value={purchaseCostInput}
                   onChange={(e) => setPurchaseCostInput(e.target.value)}
-                  className="w-full min-h-[44px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono tabular-nums"
+                  className="w-full min-h-11 px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono tabular-nums"
                 />
               </RecordField>
             </ModuleOwned>
@@ -914,7 +914,7 @@ export function AnimalEditorLineageParents({
                       type="checkbox"
                       checked={includeArchivedParents}
                       onChange={(e) => setIncludeArchivedParents(e.target.checked)}
-                      className="rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
+                      className="min-w-11 min-h-11 rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
                     />
                     Include Archived ({archivedParentCount})
                   </label>

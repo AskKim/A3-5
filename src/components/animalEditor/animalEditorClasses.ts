@@ -12,18 +12,18 @@
 const CLASSES = {
   a: 'block text-xs font-medium text-[var(--workspace-muted)] mb-1',
   b:
-    'w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm',
+    'w-full min-h-11 px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm',
   c: '',
   d: 'mt-1 text-[11px] font-medium text-[var(--workspace-terracotta)]',
   e: 'rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/40',
   f:
-    'cursor-pointer select-none px-4 py-3 text-xs font-semibold text-[var(--workspace-ink)]',
+    'cursor-pointer select-none px-4 py-3 min-h-11 text-xs font-semibold text-[var(--workspace-ink)]',
   g: 'px-4 pb-4 pt-1 space-y-5',
   h:
     'w-full px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm',
 
   j: 'text-[11px] text-[var(--workspace-muted)]',
-  k: 'mt-0.5 rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]',
+  k: 'mt-0.5 min-w-11 min-h-11 rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]',
   l: 'flex flex-wrap items-center justify-between gap-2',
   m: 'text-xs font-medium text-[var(--workspace-muted)]',
   n:
@@ -52,7 +52,7 @@ const CLASSES = {
   I: 'text-[var(--workspace-ink)]',
   J: 'px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)] disabled:opacity-55',
   K: 'rounded-lg border border-[var(--workspace-border)] px-3 text-sm hover:bg-[var(--workspace-subtle)] whitespace-nowrap',
-  L: 'min-w-[40px] rounded-lg hover:bg-[var(--workspace-subtle)] flex items-center justify-center',
+  L: 'min-w-11 rounded-lg hover:bg-[var(--workspace-subtle)] flex items-center justify-center',
 };
 
 CLASSES.c = `${CLASSES.b} font-mono`;
