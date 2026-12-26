@@ -13,7 +13,7 @@
  */
 
 import { Check, Search, X } from 'lucide-react';
-import { useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useCallback, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   Animal,
   collectSampleManagedAnimalIds,
@@ -149,6 +149,15 @@ export function SearchableParentPicker({
   const deferredQuery = useDeferredValue(query);
   const [isOpen, setIsOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
+  const [announcedMatches, setAnnouncedMatches] = useState('');
+  const openList = useCallback(() => {
+    setAnnouncedMatches('');
+    setIsOpen(true);
+  }, []);
+  const closeList = useCallback(() => {
+    setIsOpen(false);
+    setAnnouncedMatches('');
+  }, []);
 
   const selectedAnimal = useMemo(() => {
     if (!value) return undefined;
@@ -210,6 +219,13 @@ export function SearchableParentPicker({
     }
     return items;
   }, [unknownLabel, blankOptionLabel, clearOptionLabel, deferredQuery, filteredCandidates, filteredGroups]);
+  useEffect(() => {
+    if (!isOpen) return;
+    const message = `${filteredCandidates.length} ${label} match${filteredCandidates.length === 1 ? '' : 'es'}`;
+    const timer = window.setTimeout(() => setAnnouncedMatches(message), 400);
+    return () => window.clearTimeout(timer);
+  }, [isOpen, filteredCandidates.length, label]);
+
   const isGroupRow = (index: number) => selectableOptions[index]?.kind === 'group';
 
   const virtualWindow = useVirtualWindow({
@@ -246,7 +262,7 @@ export function SearchableParentPicker({
   const handleSelect = (nextId: string) => {
     onChange(nextId);
     setQuery('');
-    setIsOpen(false);
+    closeList();
     setActiveIndex(-1);
   };
 
@@ -280,7 +296,7 @@ export function SearchableParentPicker({
       ref={containerRef}
       onBlur={(e) => {
         if (!containerRef.current?.contains(e.relatedTarget as Node | null)) {
-          setIsOpen(false);
+          closeList();
           setActiveIndex(-1);
         }
       }}
@@ -302,17 +318,17 @@ export function SearchableParentPicker({
           aria-label={inputAriaLabel || `Search ${label}`}
           placeholder={placeholder || `Search ${label} by name, ID, or breed...`}
           value={query}
-          onFocus={() => setIsOpen(true)}
+          onFocus={openList}
           onChange={(e) => {
             setQuery(e.target.value);
             setActiveIndex(-1);
-            if (!isOpen) setIsOpen(true);
+            if (!isOpen) openList();
           }}
           onKeyDown={(e) => {
             if (e.key === 'Escape' && isOpen) {
               e.preventDefault();
               e.stopPropagation();
-              setIsOpen(false);
+              closeList();
               setActiveIndex(-1);
             } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
               e.preventDefault();
@@ -322,7 +338,7 @@ export function SearchableParentPicker({
                 e.key,
                 isGroupRow
               );
-              if (!isOpen) setIsOpen(true);
+              if (!isOpen) openList();
               setActiveIndex(next);
             } else if ((e.key === 'Home' || e.key === 'End') && isOpen && selectableOptions.length > 0) {
               e.preventDefault();
@@ -352,7 +368,7 @@ export function SearchableParentPicker({
             onClick={() => {
               setQuery('');
               setActiveIndex(-1);
-              setIsOpen(true);
+              openList();
             }}
             aria-label="Clear search query"
             className="absolute right-1 top-1/2 inline-flex min-h-[44px] min-w-[44px] -translate-y-1/2 items-center justify-center rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]"
@@ -409,9 +425,7 @@ export function SearchableParentPicker({
       </div>
 
       <span className="sr-only" aria-live="polite">
-        {isOpen
-          ? `${filteredCandidates.length} ${label} match${filteredCandidates.length === 1 ? '' : 'es'}`
-          : ''}
+        {announcedMatches}
       </span>
       {/* Searchable Results Dropdown List */}
       {isOpen && (

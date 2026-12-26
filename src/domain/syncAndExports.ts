@@ -1177,7 +1177,19 @@ export type {
 export const padTwoDigits = (n: number): string => `${n}`.padStart(2, '0');
 
 export function formatTimestampedBackupSlug(date: Date = new Date(nowEpochMs())): string {
-  return `${date.getFullYear()}-${padTwoDigits(date.getMonth() + 1)}-${padTwoDigits(date.getDate())}-${padTwoDigits(date.getHours())}${padTwoDigits(date.getMinutes())}${padTwoDigits(date.getSeconds())}`;
+  let suffix = '';
+  try {
+    const bytes = new Uint8Array(4);
+    crypto.getRandomValues(bytes);
+    const alphabet = '0123456789abcdefghijklmnopqrstuvwxyz';
+    suffix = Array.from(bytes, (byte) => alphabet[byte % 36]).join('');
+  } catch {
+    // Older environments without Web Crypto still need a readable unique suffix.
+    suffix = Math.floor(Math.random() * 36 ** 4)
+      .toString(36)
+      .padStart(4, '0');
+  }
+  return `${date.getFullYear()}-${padTwoDigits(date.getMonth() + 1)}-${padTwoDigits(date.getDate())}-${padTwoDigits(date.getHours())}${padTwoDigits(date.getMinutes())}${padTwoDigits(date.getSeconds())}-${suffix}`;
 }
 
 /**

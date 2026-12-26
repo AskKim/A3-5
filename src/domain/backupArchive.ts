@@ -1252,16 +1252,18 @@ export function parseBackupArchiveInput(
       throw new Error('ZIP archive photos/manifest.json exceeds the maximum safe JSON size limit.');
     }
     try {
-      const parsedManifest = JSON.parse(strFromU8(manifestBytes)) as
-        | { photos?: unknown }
-        | unknown[];
-      const rawList: BackupPhotoManifestEntry[] = Array.isArray(
-        (parsedManifest as { photos?: unknown })?.photos
-      )
-        ? ((parsedManifest as { photos: BackupPhotoManifestEntry[] }).photos)
-        : Array.isArray(parsedManifest)
+      const parsedManifest = JSON.parse(strFromU8(manifestBytes)) as unknown;
+      const hasPhotosArray =
+        parsedManifest !== null &&
+        typeof parsedManifest === 'object' &&
+        !Array.isArray(parsedManifest) &&
+        Array.isArray((parsedManifest as { photos?: unknown }).photos);
+      if (!Array.isArray(parsedManifest) && !hasPhotosArray) {
+        throw new Error('ZIP archive has a corrupted photos/manifest.json index.');
+      }
+      const rawList: BackupPhotoManifestEntry[] = Array.isArray(parsedManifest)
         ? (parsedManifest as BackupPhotoManifestEntry[])
-        : [];
+        : ((parsedManifest as { photos: BackupPhotoManifestEntry[] }).photos);
       manifestEntries = rawList;
 
       for (let i = 0; i < rawList.length; i++) {
@@ -1368,9 +1370,10 @@ export function parseBackupArchiveInput(
   }
 
   if (manifestBytes) {
+    const refusedPhotoCount = Math.max(refusedPhotoPaths.length, missingPhotoFiles);
     const refusedPhotoWarning =
-      refusedPhotoPaths.length > 0
-        ? `${refusedPhotoPaths.length} photo file(s) named in "${fileName || 'backup.zip'}" were left out because they are missing or are not readable images (${refusedPhotoPaths
+      refusedPhotoCount > 0
+        ? `${refusedPhotoCount} photo file(s) named in "${fileName || 'backup.zip'}" were left out because they are missing or are not readable images (${refusedPhotoPaths
             .slice(0, 3)
             .join(', ')}${refusedPhotoPaths.length > 3 ? ', and more' : ''}). Add them again.`
         : null;
