@@ -20,12 +20,15 @@ const SuggestionsBacklogScreen = lazyNamedRoute<
 export const suggestionsRoute = {
   id: 'suggestions',
   label: 'Suggestion Backlog',
-  render: ({ navigate }: RouteRenderContext) => (
+  render: ({ navigate, openHubDoor }: RouteRenderContext) => (
     <DevelopmentErrorBoundary
       onExitToSettings={() => navigate('settings')}
       onExitToHome={() => navigate('home')}
     >
-      <SuggestionsBacklogScreen onBackToAdmin={() => navigate('admin')} />
+      <SuggestionsBacklogScreen
+        onBackToAdmin={() => navigate('admin')}
+        onOpenRecoveryBackups={openHubDoor ? () => openHubDoor('backup') : undefined}
+      />
     </DevelopmentErrorBoundary>
   ),
 } as const satisfies RouteView;

@@ -646,6 +646,12 @@ describe('HealthReferencePanel veterinary PDF folder', () => {
       target: { value: 'zzz' },
     });
     expect(screen.getByText(/No PDF filenames matched/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Clear search' }));
+    await waitFor(() => expect(screen.getByText('Showing 2 PDFs')).toBeTruthy());
+    expect(screen.queryByText(/No PDF filenames matched/)).toBeNull();
+    expect(
+      (screen.getByLabelText('Filter local veterinary PDFs') as HTMLInputElement).value
+    ).toBe('');
 
     mocks.state.truncated = true;
     fireEvent.click(screen.getByRole('button', { name: 'Refresh List' }));

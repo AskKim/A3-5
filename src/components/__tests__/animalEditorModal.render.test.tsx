@@ -21,6 +21,10 @@ import type { AnimalSaveDraft } from '../../domain/animalConflicts';
 import type { OptimizedImagePayload } from '../../domain/imageOptimizationSpec';
 import { getSpeciesVarietyPresets } from '../../domain/geneticsEngine';
 import { makeAnimal, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
+import {
+  buildAnimalEditorFormState,
+  getAnimalEditorSavedFields,
+} from '../animalEditor/useAnimalEditorForm';
 
 // The optimizer is a module-level port, so the suite swaps it for a fake and never touches a canvas.
 const optimizer = vi.hoisted(() => ({ optimizeImageFile: vi.fn() }));
@@ -128,6 +132,7 @@ function renderEditor(options: {
 
 afterEach(() => {
   cleanup();
+  window.localStorage.clear();
   vi.restoreAllMocks();
   optimizer.optimizeImageFile.mockReset();
 });
@@ -435,7 +440,94 @@ describe('AnimalEditorModal breed picker', () => {
   });
 });
 
+describe('AnimalEditorModal draft recovery', () => {
+  const DRAFT_KEY = 'pedigree.formDraft.animal-editor:Rabbit:a-doe';
+
+  it('drafts every saved field, guards a new-field change, and restores it later', async () => {
+    const { view, onClose } = renderEditor({ animal: doe });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Reference' }));
+
+    await waitFor(() => {
+      const stored = JSON.parse(window.localStorage.getItem(DRAFT_KEY) ?? '{}') as {
+        data?: { version?: number; fields?: unknown[] };
+      };
+      expect(stored.data?.version).toBe(2);
+      expect(stored.data?.fields).toHaveLength(38);
+      expect(stored.data?.fields?.[37]).toBe('Reference');
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.getByText(/Close without saving\?/)).toBeTruthy();
+    expect(onClose).not.toHaveBeenCalled();
+
+    view.unmount();
+    const second = renderEditor({ animal: doe });
+    expect(await screen.findByText(/Draft restored/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
+    await waitFor(() => expect(second.onSave).toHaveBeenCalledTimes(1));
+    expect(second.onSave.mock.calls[0][0].ownershipType).toBe('Reference');
+  });
+
+  it('fills new draft fields from the record when restoring a legacy 31-field draft', async () => {
+    const record = makeAnimal('a-doe', {
+      ...doe,
+      rufusLevel: 'High',
+      suspectedCarrierOf: ['CVM'],
+      confirmedCarrierOf: ['ELB'],
+      clearedCarrierOf: [{ trait: 'FGF5', proofType: 'dna_tested' }],
+      grandChampionNumber: 'GC-REC',
+      ownershipType: 'Reference',
+    });
+    const initial = buildAnimalEditorFormState({
+      initialAnimal: record,
+      speciesProfile,
+      speciesAnimals: [doe],
+      defaultPrefix: '',
+      defaultBreederName: 'Breeder',
+      defaultOwnerName: 'Owner',
+      preferredUnit: 'lbs_oz',
+    });
+    const legacy = getAnimalEditorSavedFields(initial).slice(0, 31);
+    legacy[1] = 'Draft Name';
+    legacy[30] = 'Legacy draft note';
+    window.localStorage.setItem(
+      DRAFT_KEY,
+      JSON.stringify({ v: 1, at: Date.now(), data: { fields: legacy } })
+    );
+
+    const { onSave } = renderEditor({ animal: record });
+    expect(await screen.findByText(/Draft restored/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
+    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+    expect(onSave.mock.calls[0][0]).toEqual(
+      expect.objectContaining({
+        name: 'Draft Name',
+        notes: 'Legacy draft note',
+        rufusLevel: initial.rufusLevel,
+        suspectedCarrierOf: initial.suspectedCarrierOf,
+        confirmedCarrierOf: initial.confirmedCarrierOf,
+        clearedCarrierOf: initial.clearedCarrierOf,
+        grandChampionNumber: initial.grandChampionNumber,
+        ownershipType: initial.ownershipType,
+      })
+    );
+  });
+});
+
 describe('AnimalEditorModal photos', () => {
+  it('asks before closing when only staged photos changed', async () => {
+    optimizer.optimizeImageFile.mockImplementation(async (file: File) => optimizedPhoto(file.name));
+    const { view, onClose } = renderEditor({ animal: doe });
+
+    chooseLiveFiles(photoInput(view), [fileOf('willow-a.jpg', 400_000)]);
+    await screen.findByText(/Staged 1 photo/, {}, { timeout: 5_000 });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.getByText(/Close without saving\?/)).toBeTruthy();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
   it('stages and saves every picked photo when the browser clears the file input', async () => {
     optimizer.optimizeImageFile.mockImplementation(async (file: File) => optimizedPhoto(file.name));
     const { onSave, view } = renderEditor({ animal: doe });

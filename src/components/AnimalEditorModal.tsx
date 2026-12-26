@@ -84,6 +84,12 @@ import {
   parseWeightInputToGrams,
 } from '../domain/models/weightInput';
 import { clearFormDraft, readFormDraft, writeFormDraft } from '../domain/models/helpers';
+import {
+  ANIMAL_EDITOR_DRAFT_FIELD_COUNT,
+  ANIMAL_EDITOR_LEGACY_DRAFT_FIELD_COUNT,
+  getAnimalEditorSavedFields,
+  getAnimalEditorSavedSnapshot,
+} from './animalEditor/useAnimalEditorForm';
 import { DialogScrollBody, DialogShell } from './DialogShell';
 import {
   AnimalEditorRemoteUpdateBanner,
@@ -230,12 +236,7 @@ export function AnimalEditorModal({
       : null;
   // Back and Escape must not throw away typed fields. One snapshot of everything the keeper can type
   // decides whether there is anything to lose, and the warning below names the animal.
-  const typedSnapshot = JSON.stringify([
-    tattoo, name, breed, variety, sex, status, archived, birthDateIso, weightInput, genotypeRaw,
-    registrationNumber, legsCount, cageLocation, breederName, ownerName, culled, cullKind,
-    cullDateIso, cullReason, deceasedDateIso, deathCause, soldDateIso, salePriceInput,
-    purchaseCostInput, buyerName, forSale, askingPriceInput, saleNotes, sireId, damId, notes,
-  ]);
+  const typedSnapshot = getAnimalEditorSavedSnapshot(form);
   const openedSnapshotRef = useRef(typedSnapshot);
   // Draft recovery: typed fields persist on this device across a refresh or interruption, and
   // come back with a notice. Saving or discarding clears the draft; photos are not drafted.
@@ -245,10 +246,30 @@ export function AnimalEditorModal({
   useEffect(() => {
     if (draftCheckedRef.current) return;
     draftCheckedRef.current = true;
-    const draft = readFormDraft<{ fields: unknown[]; weightUnit?: WeightUnit }>(draftKey);
-    if (!draft || !Array.isArray(draft.fields) || draft.fields.length !== 31) return;
-    if (JSON.stringify(draft.fields) === openedSnapshotRef.current) return;
-    const f = draft.fields as never[];
+    const draft = readFormDraft<{ version?: number; fields: unknown[]; weightUnit?: WeightUnit }>(draftKey);
+    if (!draft || !Array.isArray(draft.fields)) return;
+    if (draft.version !== undefined && draft.version !== 2) return;
+    if (
+      draft.fields.length !== ANIMAL_EDITOR_LEGACY_DRAFT_FIELD_COUNT &&
+      draft.fields.length !== ANIMAL_EDITOR_DRAFT_FIELD_COUNT
+    ) {
+      return;
+    }
+    const fields =
+      draft.fields.length === ANIMAL_EDITOR_LEGACY_DRAFT_FIELD_COUNT
+        ? [
+            ...draft.fields,
+            needsAttention,
+            rufusLevel,
+            suspectedCarrierOf,
+            confirmedCarrierOf,
+            clearedCarrierOf,
+            grandChampionNumber,
+            ownershipType,
+          ]
+        : draft.fields;
+    if (JSON.stringify(fields) === openedSnapshotRef.current) return;
+    const f = fields as never[];
     setTattoo(f[0]); setName(f[1]); setBreed(f[2]); setVariety(f[3]); setSex(f[4]);
     setStatus(f[5]); setArchived(f[6]); setBirthDateIso(f[7]); setWeightInput(f[8]);
     setGenotypeRaw(f[9]); setRegistrationNumber(f[10]); setLegsCount(f[11]);
@@ -257,7 +278,9 @@ export function AnimalEditorModal({
     setDeathCause(f[20]); setSoldDateIso(f[21]); setSalePriceInput(f[22]);
     setPurchaseCostInput(f[23]); setBuyerName(f[24]); setForSale(f[25]);
     setAskingPriceInput(f[26]); setSaleNotes(f[27]); setSireId(f[28]); setDamId(f[29]);
-    setNotes(f[30]);
+    setNotes(f[30]); setNeedsAttention(f[31]); setRufusLevel(f[32]);
+    setSuspectedCarrierOf(f[33]); setConfirmedCarrierOf(f[34]); setClearedCarrierOf(f[35]);
+    setGrandChampionNumber(f[36]); setOwnershipType(f[37]);
     if (draft.weightUnit) setWeightUnit(draft.weightUnit);
     setDraftRestored(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -268,7 +291,11 @@ export function AnimalEditorModal({
       clearFormDraft(draftKey);
       return;
     }
-    writeFormDraft(draftKey, { fields: JSON.parse(typedSnapshot), weightUnit });
+    writeFormDraft(draftKey, {
+      version: 2,
+      fields: getAnimalEditorSavedFields(form),
+      weightUnit,
+    });
   }, [typedSnapshot, weightUnit, draftKey]);
   const executeSave = async (forceConcurrentOverwrite = false, markNeedsFixLater = false) => {
     if (!markNeedsFixLater && earNumberCollisions.length > 0) {

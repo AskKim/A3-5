@@ -33,7 +33,7 @@ import {
 } from '../../domain/models';
 import { formatWeightInputValue } from '../../domain/models/weightInput';
 
-interface AnimalEditorFormState {
+export interface AnimalEditorFormState {
   tattoo: string;
   name: string;
   breed: string;
@@ -76,6 +76,29 @@ interface AnimalEditorFormState {
   sireId: string;
   damId: string;
   notes: string;
+}
+
+export const ANIMAL_EDITOR_LEGACY_DRAFT_FIELD_COUNT = 31;
+export const ANIMAL_EDITOR_DRAFT_FIELD_COUNT = 38;
+
+/** Every saved form field in draft order; the first 31 entries keep the legacy draft order. */
+export function getAnimalEditorSavedFields(form: AnimalEditorFormState): unknown[] {
+  return [
+    form.tattoo, form.name, form.breed, form.variety, form.sex, form.status, form.archived,
+    form.birthDateIso, form.weightInput, form.genotypeRaw, form.registrationNumber,
+    form.legsCount, form.cageLocation, form.breederName, form.ownerName, form.culled,
+    form.cullKind, form.cullDateIso, form.cullReason, form.deceasedDateIso,
+    form.deathCause, form.soldDateIso, form.salePriceInput, form.purchaseCostInput,
+    form.buyerName, form.forSale, form.askingPriceInput, form.saleNotes, form.sireId,
+    form.damId, form.notes, form.needsAttention, form.rufusLevel,
+    form.suspectedCarrierOf, form.confirmedCarrierOf, form.clearedCarrierOf,
+    form.grandChampionNumber, form.ownershipType,
+  ];
+}
+
+/** One snapshot of every saved field, used by the close guard and the draft. */
+export function getAnimalEditorSavedSnapshot(form: AnimalEditorFormState): string {
+  return JSON.stringify(getAnimalEditorSavedFields(form));
 }
 
 interface AnimalEditorFormInit {

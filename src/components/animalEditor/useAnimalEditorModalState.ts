@@ -168,18 +168,6 @@ export function useAnimalEditorModalState({
   );
 
   const [
-    confirmDiscard,
-    setConfirmDiscard,
-    deletedNotice,
-    setDeletedNotice,
-    confirmDiscardRowRef,
-    lastEditedFieldRef,
-    returnToEditedField,
-    requestClose,
-    dialogRef,
-  ] = useAnimalEditorCloseGuard(form, onClose, nameInputRef);
-
-  const [
     stagedPhotos,
     setStagedPhotos,
     photosOffNotice,
@@ -189,6 +177,18 @@ export function useAnimalEditorModalState({
     activePreset,
     handleSelectModalPhotos,
   ] = useAnimalEditorPhotoPicker(optimizationPresetId);
+
+  const [
+    confirmDiscard,
+    setConfirmDiscard,
+    deletedNotice,
+    setDeletedNotice,
+    confirmDiscardRowRef,
+    lastEditedFieldRef,
+    returnToEditedField,
+    requestClose,
+    dialogRef,
+  ] = useAnimalEditorCloseGuard(form, onClose, nameInputRef, stagedPhotos.length);
 
   // Short keys keep the bundle budget: every caller aliases them back to the full names.
   const state = {

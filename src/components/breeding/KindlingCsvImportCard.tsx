@@ -17,6 +17,10 @@ import {
   type KindlingImportSkip,
 } from '../../domain/importers/kindlingCsvImport';
 import { MAX_CSV_TEXT_BYTES } from '../../domain/inputSanitization';
+import { isStorageFullError } from '@engine/storage/storageWatch';
+
+const KINDLING_SAVE_FAILURE =
+  'Could not save the imported rows; nothing was changed, so try again.';
 
 interface KindlingImportResult {
   imported: number;
@@ -24,6 +28,7 @@ interface KindlingImportResult {
   skipped: KindlingImportSkip[];
   sampleParentRecords?: number;
   error?: string;
+  errorIsStorageFull?: boolean;
 }
 
 /** The one short line a breeder reads after an import. Never empty. */
@@ -49,10 +54,12 @@ export function KindlingCsvImportCard({
   animals,
   breedings,
   onSave,
+  onOpenRecoveryBackups,
 }: {
   animals: Animal[];
   breedings: BreedingRecord[];
   onSave: (records: BreedingRecord[]) => Promise<void>;
+  onOpenRecoveryBackups?: () => void;
 }) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [result, setResult] = useState<KindlingImportResult | null>(null);
@@ -64,12 +71,14 @@ export function KindlingCsvImportCard({
   );
 
   // The failure is shown to the keeper below; nothing else is logged here.
-  const failKindlingImport = (err: unknown) => {
+  const failKindlingImport = (err: unknown, fromSave = false) => {
+    const message = err instanceof Error && err.message ? err.message : null;
     setResult({
       imported: 0,
       existing: 0,
       skipped: [],
-      error: (err instanceof Error && err.message) || 'Could not save kindling CSV.',
+      error: fromSave || !message ? KINDLING_SAVE_FAILURE : message,
+      errorIsStorageFull: fromSave && isStorageFullError(err),
     });
     setPendingPlan(null);
   };
@@ -87,7 +96,7 @@ export function KindlingCsvImportCard({
         await onSave(records);
       } catch (err) {
         // Shown to the keeper by failKindlingImport(); nothing else is logged here.
-        failKindlingImport(err);
+        failKindlingImport(err, true);
         return;
       }
       setResult({
@@ -206,9 +215,18 @@ export function KindlingCsvImportCard({
       {result && (
         <div
           role={result.error ? 'alert' : 'status'}
-          className={`space-y-1 pt-2 text-xs${result.error ? ' text-[var(--workspace-danger)]' : ''}`}
+          className={`space-y-2 pt-2 text-xs${result.error ? ' text-[var(--workspace-danger)]' : ''}`}
         >
           <p>{result.error || describeKindlingImport(result)}</p>
+          {result.errorIsStorageFull && onOpenRecoveryBackups && (
+            <button
+              type="button"
+              onClick={onOpenRecoveryBackups}
+              className="min-h-11 sm:min-h-[30px] max-w-full px-2.5 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold"
+            >
+              Open Recovery &amp; Backups
+            </button>
+          )}
           {!result.error && result.skipped.length > 0 && (
             <ul className="list-disc pl-4 text-[11px] text-[var(--workspace-muted)]">
               {result.skipped.map((skip) => (

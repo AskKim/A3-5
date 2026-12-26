@@ -26,10 +26,13 @@ const buildPort = (over: Partial<IdeasBacklogPort> = {}): IdeasBacklogPort => ({
   ...over,
 });
 
-const renderScreen = (port: IdeasBacklogPort) =>
+const renderScreen = (port: IdeasBacklogPort, onOpenRecoveryBackups?: () => void) =>
   render(
     <IdeasBacklogPortProvider value={port}>
-      <SuggestionsBacklogScreen onBackToAdmin={() => {}} />
+      <SuggestionsBacklogScreen
+        onBackToAdmin={() => {}}
+        onOpenRecoveryBackups={onOpenRecoveryBackups}
+      />
     </IdeasBacklogPortProvider>
   );
 
@@ -117,5 +120,46 @@ describe('captured ideas port', () => {
     expect(
       await screen.findByText('Cleared all pending captured ideas from offline storage.')
     ).toBeTruthy();
+  });
+
+  it('shows Retry after a failed ideas load and hides the empty-list sentence', async () => {
+    const load = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('Could not load offline captured ideas.'))
+      .mockResolvedValueOnce([IDEA]);
+    const port = buildPort({ load });
+    renderScreen(port);
+
+    expect(await screen.findByRole('alert')).toBeTruthy();
+    expect(screen.getByRole('alert').textContent).toContain(
+      'Could not load offline captured ideas.'
+    );
+    expect(screen.queryByText(/No pending ideas captured yet/i)).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    expect(await screen.findByText(IDEA.text)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull();
+    expect(load).toHaveBeenCalledTimes(2);
+  });
+
+  it('opens Recovery & Backups from the composer storage-full alert', async () => {
+    const save = vi.fn(async () => {
+      throw new Error('QuotaExceededError: browser storage is full');
+    });
+    const onOpenRecoveryBackups = vi.fn();
+    const port = buildPort({ save });
+    renderScreen(port, onOpenRecoveryBackups);
+    await screen.findByText(IDEA.text);
+
+    fireEvent.click(screen.getByRole('button', { name: 'New Idea' }));
+    fireEvent.change(screen.getByLabelText('Describe your suggestion or feature idea'), {
+      target: { value: 'Add a feeding reminder to the herd screen' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Submit Idea/ }));
+
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toContain("This app's storage in this browser is full.");
+    fireEvent.click(screen.getByRole('button', { name: 'Open Recovery & Backups' }));
+    expect(onOpenRecoveryBackups).toHaveBeenCalledTimes(1);
   });
 });

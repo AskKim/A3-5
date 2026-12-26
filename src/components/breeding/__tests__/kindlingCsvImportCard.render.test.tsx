@@ -98,28 +98,45 @@ describe('KindlingCsvImportCard', () => {
     );
   });
 
-  it('shows a failed save as an error and does not leave an earlier success showing', async () => {
+  it('shows a failed save as a plain sentence and opens Recovery when storage is full', async () => {
     const animals = [
       makeAnimal('buck', { species: 'Rabbit', name: 'Buck', sex: 'Male' }),
       makeAnimal('doe', { species: 'Rabbit', name: 'Doe', sex: 'Female' }),
     ];
     const onSave = vi.fn(async () => {
-      throw new Error('disk full');
+      throw new Error('QuotaExceededError: disk full (raw browser detail)');
     });
+    const onOpenRecoveryBackups = vi.fn();
     const csv = [
       HEADER,
       'Rabbit,Buck,Doe,2025-08-01,2025-09-01,2025-09-03,Born,5,1,0,4,',
     ].join('\r\n');
 
-    render(<KindlingCsvImportCard animals={animals} breedings={[]} onSave={onSave} />);
+    render(
+      <KindlingCsvImportCard
+        animals={animals}
+        breedings={[]}
+        onSave={onSave}
+        onOpenRecoveryBackups={onOpenRecoveryBackups}
+      />
+    );
     fireEvent.change(screen.getByLabelText(/Choose Litter Records Spreadsheet/), {
       target: { files: [fileWithText(csv)] },
     });
 
     await waitFor(() => expect(screen.getByText(/Preview:/)).toBeTruthy());
     fireEvent.click(screen.getByText('Import these rows'));
-    await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('disk full'));
+    await waitFor(() =>
+      expect(screen.getByRole('alert').textContent).toContain(
+        'Could not save the imported rows; nothing was changed, so try again.'
+      )
+    );
+    expect(screen.getByRole('alert').textContent).not.toContain('QuotaExceededError');
+    expect(screen.getByRole('alert').textContent).not.toContain('disk full');
     expect(screen.queryByRole('status')).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open Recovery & Backups' }));
+    expect(onOpenRecoveryBackups).toHaveBeenCalledTimes(1);
   });
 
   it('refuses an oversized kindling CSV before reading its text', async () => {

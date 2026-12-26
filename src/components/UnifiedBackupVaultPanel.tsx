@@ -186,11 +186,11 @@ export function UnifiedBackupVaultPanel({
       setConfirmRestoreKey(`opfs:${imported.key}`);
     } catch (err: unknown) {
       // Surfaced to user via setVaultError.
-      setVaultError(
+      const detail =
         err instanceof Error && err.message
           ? err.message
-          : 'Could not open this Backup Copy from this device. Nothing in your records were changed.'
-      );
+          : 'Could not open this Backup Copy from this device. Nothing in your records were changed.';
+      setVaultError(`${detail} Pick another Backup Copy, or try that file again.`);
     } finally {
       setOpeningBackupFile(false);
     }

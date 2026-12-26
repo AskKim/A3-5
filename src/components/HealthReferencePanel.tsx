@@ -878,9 +878,18 @@ export function HealthReferencePanel({
               </div>
 
               {combinedPdfEntries.length === 0 ? (
-                <p className="text-xs text-[var(--workspace-muted)] py-2">
-                  No PDF filenames matched &ldquo;{pdfQuery}&rdquo;.
-                </p>
+                <div className="flex flex-wrap items-center justify-between gap-2 py-2 text-xs text-[var(--workspace-muted)]">
+                  <p>
+                    No PDF filenames matched &ldquo;{pdfQuery}&rdquo;.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setPdfQuery('')}
+                    className="min-h-[36px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-medium whitespace-nowrap"
+                  >
+                    Clear search
+                  </button>
+                </div>
               ) : (
                 <div className="max-h-64 overflow-y-auto divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-xl bg-[var(--workspace-canvas)] scrollbar-themed">
                   {combinedPdfEntries.map((entry) => (
