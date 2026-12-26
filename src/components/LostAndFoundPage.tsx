@@ -52,6 +52,7 @@ import {
 import type { WorkspaceSnapshot } from './routes/types';
 import type { WipedStorageRecoveryContext } from '../app/ports/opfsStorage';
 import { getSafeLocalStorage } from '../app/ports/storageProbes';
+import { copyTextWithFallback } from '@utils/webFileActions';
 
 interface LostAndFoundPageProps {
   onBackToAdmin: () => void;
@@ -411,16 +412,12 @@ export function LostAndFoundPage({ onBackToAdmin, snapshot, onOpenRoute }: LostA
   }, []);
 
   const exportLog = useCallback(async () => {
-    try {
-      if (typeof navigator !== 'undefined' && navigator.clipboard) {
-        await navigator.clipboard.writeText(exportedBlock);
-        setCopied('Copied. Paste it into src/domain/adminSeenLog.json and commit it.');
-        return;
-      }
-    } catch {
-      // A refused clipboard is answered by the block below, which is shown either way.
-    }
-    setCopied('Select the block below and copy it into src/domain/adminSeenLog.json.');
+    const mode = await copyTextWithFallback(exportedBlock);
+    setCopied(
+      mode === 'unsupported'
+        ? 'Select the block below and copy it into src/domain/adminSeenLog.json.'
+        : 'Copied. Paste it into src/domain/adminSeenLog.json and commit it.'
+    );
   }, [exportedBlock]);
 
   return (
