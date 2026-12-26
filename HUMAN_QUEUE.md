@@ -321,9 +321,8 @@ Wording and field choices on the Herd screen and the Shows and E-Legs screens.
 - **summary:** At 390 the photo viewer header clips a long caption with `truncate` and hides the whole `(2/2 · 1280×900 · 43.7 KB)` position and size run (measured 655 px in a 318 px box). At 1280 the full line fits.
 - **action:** Choose the phone header layout: wrap the caption, or move the photo position and size to their own line.
 - **done when:** The viewer header shows the full caption and the position and size at 390, and the findings page records it.
-- **note:** Raised by `docs/agent/findings/KEEPER_WALK_PHOTO_VIEWER_2026-12-26.md` row 4.
+- **note:** Raised by the 2026-12-26 photo viewer keeper walk, row 4.
 - **evidence:**
-  - `docs/agent/findings/KEEPER_WALK_PHOTO_VIEWER_2026-12-26.md` :: Viewer header with a long photo caption.
   - `src/components/AnimalPhotoGallery.tsx` :: className="truncate"
 
 ### Choose one keeper word for Cover and Primary
@@ -333,9 +332,8 @@ Wording and field choices on the Herd screen and the Shows and E-Legs screens.
 - **summary:** One photo flag has two names on one card: the active photo badge and button say `Cover Photo` / `Set as Cover`, while the prompt, thumbnail label and checkbox say `Primary Photo`, `Primary ★`, `Set Primary` and `Primary`. Both words show together at 390 and 1280.
 - **action:** Choose the one keeper word for this setting across the gallery and the printed-pedigree checkbox.
 - **done when:** The gallery badge, button, prompt, thumbnail label and checkbox use the word you chose, and the findings page records it.
-- **note:** Raised by `docs/agent/findings/KEEPER_WALK_PHOTO_VIEWER_2026-12-26.md` row 5.
+- **note:** Raised by the 2026-12-26 photo viewer keeper walk, row 5.
 - **evidence:**
-  - `docs/agent/findings/KEEPER_WALK_PHOTO_VIEWER_2026-12-26.md` :: One photo flag has two names on one card
   - `src/components/AnimalPhotoGallery.tsx` :: Set as Cover
 
 ## Tasks screen
@@ -1106,9 +1104,8 @@ Wording choices for the menu, shortcuts, home and Settings doors.
 - **summary:** At 390 there is no visible control that opens the keyboard shortcuts dialog: the header `Keyboard shortcuts help` button is `hidden sm:inline-flex`, the footer `Shortcuts (?)` button sits in the `hidden md:flex` footer, and Settings lists the shortcuts without a door. Only the `?` key opens it, which a touch-only phone cannot press.
 - **action:** Choose where a phone-width door belongs, or say that the `?` key alone stays.
 - **done when:** A phone keeper can reach the shortcuts dialog at 390 in the way you chose, or the findings page records that the door stays hidden.
-- **note:** Raised by `docs/agent/findings/KEEPER_WALK_SMALL_DIALOGS_2026-12-26.md` row 3.
+- **note:** Raised by the 2026-12-26 small-dialogs keeper walk, row 3.
 - **evidence:**
-  - `docs/agent/findings/KEEPER_WALK_SMALL_DIALOGS_2026-12-26.md` :: No visible control opens the dialog at 390
   - `src/App.tsx` :: hidden sm:inline-flex header-icon-button
 
 ## Import/Export hub wording and backup actions
@@ -1529,9 +1526,8 @@ Label, word and keyboard choices on the animal form and record.
 - **summary:** Escape on the Delete Animal confirm step closes the whole editor, not back to the usage list, and Cancel also closes the editor; both return focus to `Edit`. `Keep it` is the only way back to the animal, and it closes the ask.
 - **action:** Choose whether Escape on the confirm step goes back to the first delete screen, closes the ask in place, or keeps closing the editor.
 - **done when:** Escape on the delete confirm behaves the way you chose, and the findings page records it.
-- **note:** Raised by `docs/agent/findings/KEEPER_WALK_SMALL_DIALOGS_2026-12-26.md` row 5.
+- **note:** Raised by the 2026-12-26 small-dialogs keeper walk, row 5.
 - **evidence:**
-  - `docs/agent/findings/KEEPER_WALK_SMALL_DIALOGS_2026-12-26.md` :: Escape from the confirm step closes the whole editor
   - `src/components/animalEditor/useAnimalEditorModalState.ts` :: const requestClose = () => {
 
 ## Breeding Record and task verbs
@@ -1679,6 +1675,17 @@ Decisions about data with no screen or CSV column.
 - **evidence:**
   - `docs/agent/state/OWNER-CALLS-2026-12-23.md` :: | D1 |
   - `src/domain/models/herdRecords.ts` :: cullKind
+
+### Decide whether the engine CSV export gets a local-day date slug
+
+- **id:** `decision-engine-csv-local-day-slug`
+- **tier:** `soft`
+- **summary:** The engine CSV exporter's default file-name date slug (`localDateSlug`) uses the raw device clock, so when the device clock is off the export file name can carry the wrong day. The fix lives in the separate engine repository and needs a version bump of the pinned engine package.
+- **action:** Say whether the engine CSV date-slug fix goes into the engine with a pinned package bump now, or stays as it is.
+- **done when:** The engine CSV export file name uses the skew-adjusted local day, or you have said the raw-clock name stays.
+- **note:** Open gap for Kim from the 2026-12-26 shape 62 locale sweep.
+- **evidence:**
+  - `packages/engine/src/features/csv-exporter/csvExporter.ts` :: localDateIsoFromDate(new Date())
 
 ## Desktop look across the app
 
