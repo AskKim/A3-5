@@ -245,6 +245,9 @@ function isRegeneratedPath(relPath: string, patterns: RegExp[]): boolean {
 
 /** Hand-edited index tables whose simultaneous additive row conflicts have one safe answer. */
 const ADDITIVE_ROW_FILES = new Set(['docs/README.md', 'docs/agent/README.md']);
+/** One-path-per-line doc inventory files whose simultaneous pure additions can be unioned safely. */
+const ADDITIVE_PATH_FILES = new Set(['docs/agent/LIVE_DOCS.txt']);
+const ADDITIVE_CONFLICT_FILES = new Set([...ADDITIVE_ROW_FILES, ...ADDITIVE_PATH_FILES]);
 const ROW_MARKER_SIZE = 9;
 const ROW_MARK_OURS = `${'<'.repeat(ROW_MARKER_SIZE)} TRAIN_OURS`;
 const ROW_MARK_BASE = `${'|'.repeat(ROW_MARKER_SIZE)} TRAIN_BASE`;
@@ -403,7 +406,54 @@ function resolveAdditiveRowText(merged: string): AdditiveRowResult {
   return { ok: true, content: output.join('\n') };
 }
 
-/** Read the three index stages, validate the conflict strictly, and stage the resolved rows. */
+/** A complete additive path entry: non-empty single token with no whitespace or conflict marker. */
+function isCompleteAddedPath(line: string): boolean {
+  const trimmed = line.trim();
+  if (!trimmed || /\s/.test(trimmed)) return false;
+  return !/^[<=>|]{7,}/.test(trimmed);
+}
+
+/**
+ * Resolve a three-way merge for one-path-per-line inventories (like `docs/agent/LIVE_DOCS.txt`)
+ * only when every conflict hunk is pure additions by both sides, deduplicating identical paths.
+ */
+function resolveAdditivePathText(merged: string, existingOurs: string): AdditiveRowResult {
+  const segments = parseRowMergeSegments(merged);
+  if (!segments) return { ok: false, reason: 'could not read the conflict hunks' };
+  const existing = new Set(existingOurs.split('\n').map((line) => line.trim()).filter(Boolean));
+  const output: string[] = [];
+  let conflicts = 0;
+  for (const segment of segments) {
+    if (segment.kind === 'text') {
+      output.push(...segment.lines);
+      continue;
+    }
+    conflicts += 1;
+    if (segment.base.length > 0) {
+      return { ok: false, reason: 'edits or deletes an existing line' };
+    }
+    if (segment.ours.length === 0 || segment.theirs.length === 0) {
+      return { ok: false, reason: 'edits or deletes an existing line' };
+    }
+    for (const line of [...segment.ours, ...segment.theirs]) {
+      if (!isCompleteAddedPath(line)) {
+        return { ok: false, reason: 'adds text that is not a single path entry' };
+      }
+    }
+    const addedOurs = new Set(segment.ours.map((line) => line.trim()));
+    output.push(...segment.ours);
+    for (const line of segment.theirs) {
+      const key = line.trim();
+      if (addedOurs.has(key) || existing.has(key)) continue;
+      existing.add(key);
+      output.push(line);
+    }
+  }
+  if (conflicts === 0) return { ok: false, reason: 'no conflict hunks found' };
+  return { ok: true, content: output.join('\n') };
+}
+
+/** Read the three index stages, validate the conflict strictly, and stage the resolved lines. */
 function resolveAdditiveRowFile(
   cwd: string,
   relPath: string
@@ -444,7 +494,9 @@ function resolveAdditiveRowFile(
     if (!mergeRes.stdout && mergeRes.status !== 0) {
       return { ok: false, reason: `git merge-file failed: ${(mergeRes.stderr || mergeRes.stdout).trim()}` };
     }
-    const merged = resolveAdditiveRowText(mergeRes.stdout);
+    const merged = ADDITIVE_PATH_FILES.has(relPath)
+      ? resolveAdditivePathText(mergeRes.stdout, ours.stdout)
+      : resolveAdditiveRowText(mergeRes.stdout);
     if (!merged.ok) return merged;
     fs.writeFileSync(path.join(cwd, relPath), merged.content, 'utf8');
     const addRes = git(cwd, ['add', '--', relPath]);
@@ -564,8 +616,11 @@ export function summariseTestBaselineFailure(combined: string): string {
 
 function runCheckSteps(cwd: string, steps: readonly CheckStep[]): { ok: boolean; detail: string } {
   for (const step of steps) {
+    const startedAt = Date.now();
     const res = runCmd(step.cmd, step.args, cwd, step.env);
+    const elapsedSec = ((Date.now() - startedAt) / 1000).toFixed(1);
     if (res.status !== 0) {
+      console.warn(`[merge-train] step ${step.label}: FAIL (${elapsedSec}s)`);
       const combined = `${res.stdout}\n${res.stderr}`;
       // The bundle gate prints the count line first and the ceiling line after it, so the generic
       // first-FAIL scan below quarantined a branch with "1 bundle budget failure(s)" and dropped the
@@ -594,6 +649,7 @@ function runCheckSteps(cwd: string, steps: readonly CheckStep[]): { ok: boolean;
         `${step.label} exited ${res.status}`;
       return { ok: false, detail: `${step.label}: ${firstLine}`.slice(0, 140) };
     }
+    console.log(`[merge-train] step ${step.label}: ok (${elapsedSec}s)`);
   }
   return { ok: true, detail: 'all checks passed' };
 }
@@ -762,20 +818,31 @@ async function defaultSetCommitStatus(update: CommitStatusUpdate): Promise<void>
   const repo = process.env.GITHUB_REPOSITORY ?? '';
   if (!token || !repo) return;
   try {
-    const response = await fetch(`https://api.github.com/repos/${repo}/statuses/${update.sha}`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${token}`,
-        Accept: 'application/vnd.github+json',
-        'X-GitHub-Api-Version': '2022-11-28',
-        'Content-Type': 'application/json',
+    const response = await retryTransient(
+      `commit status ${update.sha.slice(0, 7)}`,
+      async () => {
+        const res = await fetch(`https://api.github.com/repos/${repo}/statuses/${update.sha}`, {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${token}`,
+            Accept: 'application/vnd.github+json',
+            'X-GitHub-Api-Version': '2022-11-28',
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            state: update.state,
+            context: update.context,
+            description: update.description.slice(0, 140),
+          }),
+        });
+        if (res.status === 502 || res.status === 503 || res.status === 504) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        return res;
       },
-      body: JSON.stringify({
-        state: update.state,
-        context: update.context,
-        description: update.description.slice(0, 140),
-      }),
-    });
+      3,
+      1000
+    );
     if (!response.ok) {
       console.warn(`[merge-train] WARN: failed to set commit status on ${update.sha}: HTTP ${response.status}`);
     }
@@ -1089,7 +1156,7 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
 
     let remainingUnmerged = unmerged;
     if (realConflicts.length > 0) {
-      if (!realConflicts.every((p) => ADDITIVE_ROW_FILES.has(p))) {
+      if (!realConflicts.every((p) => ADDITIVE_CONFLICT_FILES.has(p))) {
         git(cwd, ['merge', '--abort']);
         resetTo(lastGoodSha);
         const reason = `conflict in ${realConflicts.join(', ')}`;
@@ -1102,7 +1169,7 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
           rowFailure = `conflict in ${relPath}: ${resolved.reason}`;
           break;
         }
-        console.log(`[merge-train] resolved additive table rows in ${relPath}`);
+        console.log(`[merge-train] resolved additive entries in ${relPath}`);
       }
       if (rowFailure !== null) {
         git(cwd, ['merge', '--abort']);
@@ -1688,7 +1755,40 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
         }
       };
 
-      await drainBranchGroup(cleanPrimary);
+      let docsOnlyClean: string[] = [];
+      let codeClean: string[] = [...cleanPrimary];
+      if (cleanPrimary.length > 1) {
+        const fetched = git(cwd, ['fetch', '--no-tags', 'origin', ...cleanPrimary]);
+        if (fetched.status === 0) {
+          const nextDocs: string[] = [];
+          const nextCode: string[] = [];
+          for (const branch of cleanPrimary) {
+            const diffRes = git(cwd, ['diff', '--name-only', `origin/main...origin/${branch}`]);
+            const files =
+              diffRes.status === 0
+                ? diffRes.stdout
+                    .split('\n')
+                    .map((line) => line.trim())
+                    .filter(Boolean)
+                : [];
+            if (files.length > 0 && files.every((file) => isNonBundlePath(file))) {
+              nextDocs.push(branch);
+            } else {
+              nextCode.push(branch);
+            }
+          }
+          docsOnlyClean = nextDocs;
+          codeClean = nextCode;
+          if (docsOnlyClean.length > 0 && codeClean.length > 0) {
+            console.log(
+              `[merge-train] Splitting ${cleanPrimary.length} clean branch(es) into ${docsOnlyClean.length} docs-only (fast lane) and ${codeClean.length} code/other.`
+            );
+          }
+        }
+      }
+
+      await drainBranchGroup(docsOnlyClean);
+      await drainBranchGroup(codeClean);
       await drainBranchGroup(failedPrimary);
 
       // Mirror each resolved primary's outcome onto any duplicate-SHA queue branches and delete them.

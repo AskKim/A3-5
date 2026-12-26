@@ -30,7 +30,7 @@ permissions:
 jobs:
   preflight:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 12
     steps:
       - name: Validate queue branch name
         id: check
@@ -116,8 +116,18 @@ jobs:
           fi
 
           if MERGE_INTEGRITY_SINCE=origin/main npm run verify:gates -- $FLAGS >/tmp/preflight-gates.log 2>&1; then
-            post_status "success" "preflight passed ($FLAGS)"
-            echo "Queue preflight passed ($FLAGS)."
+            if echo "$FLAGS" | grep -q -- '--docs-only'; then
+              post_status "success" "preflight passed ($FLAGS)"
+              echo "Queue preflight passed ($FLAGS)."
+            elif npm run verify:test-baseline >/tmp/preflight-tests.log 2>&1; then
+              post_status "success" "preflight passed ($FLAGS + test-baseline)"
+              echo "Queue preflight passed ($FLAGS + test-baseline)."
+            else
+              FIRST_FAIL=$(grep -m1 -E '^\s*x |FAIL|BLOCKED|Error:' /tmp/preflight-tests.log || echo "verify:test-baseline failed")
+              post_status "failure" "preflight: ${FIRST_FAIL}"
+              tail -n 60 /tmp/preflight-tests.log
+              exit 1
+            fi
           else
             FIRST_FAIL=$(grep -m1 -E 'FAIL|error|Error:' /tmp/preflight-gates.log || echo "verify:gates failed")
             post_status "failure" "preflight: ${FIRST_FAIL}"
