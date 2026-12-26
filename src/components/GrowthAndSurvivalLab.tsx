@@ -46,6 +46,7 @@ import {
 import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
 import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { useSpeciesReset } from '../hooks/useSpeciesReset';
+import { useTabListKeyboard } from '../hooks/useTabListKeyboard';
 import {
   GrowthAdgSummaryTable,
   type GrowthSort,
@@ -77,6 +78,7 @@ interface GrowthAndSurvivalLabProps {
 }
 
 type LabTab = 'growth' | 'survival';
+const LAB_TABS: readonly LabTab[] = ['growth', 'survival'];
 
 export function GrowthAndSurvivalLab({
   activeData,
@@ -100,6 +102,11 @@ export function GrowthAndSurvivalLab({
   const weightMeta = getWeightInputMeta(unit);
 
   const [activeTab, setActiveTab] = useState<LabTab>('growth');
+  const onTabKeyDown = useTabListKeyboard();
+  const selectTabAt = (index: number) => {
+    const next = LAB_TABS[index];
+    if (next) setActiveTab(next);
+  };
   const [chartMode, setChartMode] = useState<ChartMetricMode>('weight');
   const [animalSearch, setAnimalSearch] = useState<string>('');
   const [animalSexFilter, setAnimalSexFilter] = useState<'all' | 'Male' | 'Female'>('all');
@@ -590,6 +597,8 @@ export function GrowthAndSurvivalLab({
             type="button"
             role="tab"
             aria-selected={activeTab === 'growth'}
+            tabIndex={activeTab === 'growth' ? 0 : -1}
+            onKeyDown={(event) => onTabKeyDown(event, selectTabAt)}
             onClick={() => setActiveTab('growth')}
             className={`min-h-[44px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors inline-flex items-center gap-1.5 whitespace-nowrap ${
               activeTab === 'growth'
@@ -604,6 +613,8 @@ export function GrowthAndSurvivalLab({
             type="button"
             role="tab"
             aria-selected={activeTab === 'survival'}
+            tabIndex={activeTab === 'survival' ? 0 : -1}
+            onKeyDown={(event) => onTabKeyDown(event, selectTabAt)}
             onClick={() => setActiveTab('survival')}
             className={`min-h-[44px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors inline-flex items-center gap-1.5 whitespace-nowrap ${
               activeTab === 'survival'

@@ -7,17 +7,17 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 873
+- **Total Non-Test Source Modules:** 874
 - **Reusable Framework (non-content-specific):** 111 (12.7%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 19
-- **Content-Specific Modules:** 762 (87.3%)
+- **Content-Specific Modules:** 763 (87.3%)
   - Domain Engines (`src/domain/`): 191
   - App Composition & Configs (`src/app/`): 61
   - Storage Adapters & Workers (`src/storage/`): 48
   - Native Bridge (`src/native/`): 1
-  - State Store Hook (`src/hooks/`): 78
+  - State Store Hook (`src/hooks/`): 79
   - UI Screens & Modals (`src/components/`): 378
   - Root Entry & Styles (`src/`): 5
 
@@ -164,7 +164,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (762)
+## 2. Content-Specific Modules (763)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (191)
 
@@ -487,7 +487,7 @@ npx tsx scripts/list-modules.ts --check
 | --- | --- |
 | `src/native/pedigreeBridge.ts` | Content-specific native Android/iOS WebView container bridge (`pedigreeNative`), consumed via `@engine/bridge` contracts. |
 
-### Content-Specific State Controller Hook (`src/hooks/`) (78)
+### Content-Specific State Controller Hook (`src/hooks/`) (79)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -495,6 +495,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/useLastRouteMemory.ts` | Content-specific application state hook. |
 | `src/hooks/useRouteChrome.ts` | Content-specific application state hook. |
 | `src/hooks/useSpeciesReset.ts` | Content-specific application state hook. |
+| `src/hooks/useTabListKeyboard.ts` | Content-specific application state hook. |
 | `src/hooks/useWorkspaceStore.ts` | Content-specific Zustand/React workspace state store orchestrating species isolation, breeding chore cascades, and persistence. |
 | `src/hooks/workspaceStore/backupImportController.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/backupReminder.ts` | Content-specific application state hook. |

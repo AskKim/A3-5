@@ -13,6 +13,7 @@
 import { CLASSES } from './developmentClasses';
 import type { Dispatch, SetStateAction } from 'react';
 import { DEVELOPER_CONSOLE_TABS, DeveloperConsoleTabId } from '../../domain/developmentGuardrails';
+import { useTabListKeyboard } from '../../hooks/useTabListKeyboard';
 
 interface ConsoleWorkspaceTabsProps {
   /** Prefix for the tab and panel ids, so each tab names the panel it opens. */
@@ -24,6 +25,15 @@ interface ConsoleWorkspaceTabsProps {
 }
 
 export function ConsoleWorkspaceTabs({ baseId, activeTab, setActiveTab, setLastSingleTab, unresolvedConflictCount }: ConsoleWorkspaceTabsProps) {
+  const onTabKeyDown = useTabListKeyboard();
+  const selectTabAt = (index: number) => {
+    const tab = DEVELOPER_CONSOLE_TABS[index];
+    if (!tab) return;
+    if (tab.id !== 'all') {
+      setLastSingleTab(tab.id);
+    }
+    setActiveTab(tab.id);
+  };
   return (
       <nav
         aria-label="Developer tool sections"
@@ -34,7 +44,7 @@ export function ConsoleWorkspaceTabs({ baseId, activeTab, setActiveTab, setLastS
           aria-label="Developer tool sections"
           className="grid grid-cols-2 sm:grid-cols-4 gap-1.5"
         >
-          {DEVELOPER_CONSOLE_TABS.map((tab) => {
+          {DEVELOPER_CONSOLE_TABS.map((tab, index) => {
             const isActive = activeTab === tab.id;
             const showOutboxDot =
               tab.id === 'runtime' &&
@@ -47,16 +57,13 @@ export function ConsoleWorkspaceTabs({ baseId, activeTab, setActiveTab, setLastS
                 role="tab"
                 type="button"
                 aria-selected={isActive}
+                tabIndex={isActive ? 0 : -1}
+                onKeyDown={(event) => onTabKeyDown(event, selectTabAt)}
                 // The panel names its tab through `aria-labelledby`; the tab names its panel here, so
                 // assistive tech can pair them. The `all` view is every panel at once, not one, and
                 // has nothing to point at.
                 aria-controls={tab.id === 'all' ? undefined : `${baseId}-panel-${tab.id}`}
-                onClick={() => {
-                  if (tab.id !== 'all') {
-                    setLastSingleTab(tab.id);
-                  }
-                  setActiveTab(tab.id);
-                }}
+                onClick={() => selectTabAt(index)}
                 className={`min-h-[44px] sm:min-h-[40px] px-3 py-2 rounded-xl text-left transition-colors ${
                   isActive
                     ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
