@@ -124,14 +124,14 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 836 TypeScript/TSX/CSS files, 265,189 lines.
-- **Tests:** 754 test files, 207,190 lines, run by Vitest.
+- **Source files:** 836 TypeScript/TSX/CSS files, 265,327 lines.
+- **Tests:** 754 test files, 207,359 lines, run by Vitest.
 - **Module split:** 836 non-test modules — 12 reusable framework modules (engine, features, reusable utils) and 824 content-specific modules.
 - **npm scripts:** 105 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 403 | 119,538 |
+| `src/components/` | 403 | 119,676 |
 | `src/domain/` | 191 | 82,351 |
 | `src/storage/` | 48 | 24,811 |
 | `src/hooks/` | 115 | 21,283 |
@@ -231,7 +231,7 @@ A route that is not deep-linkable is reachable by in-app navigation only: a `?ro
 | `dashboard` | Species Dashboard | yes | active | `src/components/routes/dashboard.tsx` | 50 |
 | `herd` | Herd Registry | yes | active | `src/components/routes/herd.tsx` | 58 |
 | `bench` | Bench | yes | active | `src/components/routes/bench.tsx` | 43 |
-| `breeding` | Breeding Record | yes | active | `src/components/routes/breeding.tsx` | 46 |
+| `breeding` | Breeding Record | yes | active | `src/components/routes/breeding.tsx` | 47 |
 | `growth` | Growth & Survival Lab | yes | hidden | `src/components/routes/growth.tsx` | 34 |
 | `genetics` | Genetics Lab | no | hidden | `src/components/routes/genetics.tsx` | 34 |
 | `tasks` | Tasks | yes | active | `src/components/routes/tasks.tsx` | 42 |
@@ -249,7 +249,7 @@ A route that is not deep-linkable is reachable by in-app navigation only: a `?ro
 | `settings` | Settings | yes | shell | `src/components/routes/settings.tsx` | 32 |
 | `development` | Development | no | active | `src/components/routes/development.tsx` | 31 |
 | `prompts` | Prompts Directory | no | active | `src/components/routes/prompts.tsx` | 33 |
-| `suggestions` | Suggestion Backlog | no | active | `src/components/routes/suggestions.tsx` | 32 |
+| `suggestions` | Suggestion Backlog | no | active | `src/components/routes/suggestions.tsx` | 35 |
 | `admin` | Admin | no | hidden | `src/components/routes/admin.tsx` | 59 |
 | `workflows` | Workflows | no | active | `src/components/routes/workflows.tsx` | 33 |
 
