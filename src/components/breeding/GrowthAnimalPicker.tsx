@@ -171,7 +171,7 @@ export function GrowthAnimalPicker(props: GrowthAnimalPickerProps): ReactElement
                     {animals.length === 0
                       ? `No ${speciesProfile.name.toLowerCase()}s in your herd yet. Add one in the Herd Registry to compare growth.`
                       : growthPickerFilterActive
-                        ? `No ${speciesProfile.name.toLowerCase()} records match this filter.`
+                        ? `No ${speciesProfile.name.toLowerCase()} records match this filter. Clear the search or choose All Sexes to see every ${speciesProfile.name.toLowerCase()}.`
                         : `No active ${speciesProfile.name.toLowerCase()} records to compare yet. Turn on Include Archived / Sold / Past Stock or add one in the Herd Registry.`}
                   </div>
                 ) : (
