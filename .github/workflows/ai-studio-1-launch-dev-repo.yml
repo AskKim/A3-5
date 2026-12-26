@@ -248,14 +248,16 @@ jobs:
             src/domain/arbaIdentity.ts src/domain/engineNamePolicy.ts src/domain/moduleCatalog.ts \
             src/domain/namingPolicy.ts src/domain/releaseCopyAudit.ts
 
-          IO_FILES=$(find aistudio-io -type f 2>/dev/null | wc -l | tr -d ' ')
-          FILE_COUNT=$(find . -maxdepth 10 -not -path './.git/*' -not -path './.git' -not -type d | wc -l | tr -d ' ')
+          # Each count treats a missing folder as 0 files, so a stripped folder cannot
+          # fail the step under `set -euo pipefail`.
+          IO_FILES=$({ find aistudio-io -type f 2>/dev/null || true; } | wc -l | tr -d ' ')
+          FILE_COUNT=$({ find . -maxdepth 10 -not -path './.git/*' -not -path './.git' -not -type d 2>/dev/null || true; } | wc -l | tr -d ' ')
           EXPECTED_SNAPSHOT_COUNT=$((FILE_COUNT + 1))
-          AREA_SRC=$(find src -type f 2>/dev/null | wc -l | tr -d ' ')
-          AREA_PUBLIC=$(find public -type f 2>/dev/null | wc -l | tr -d ' ')
-          AREA_SCRIPTS=$(find scripts -type f 2>/dev/null | wc -l | tr -d ' ')
-          AREA_CHECKS=$(find checks -type f 2>/dev/null | wc -l | tr -d ' ')
-          AREA_ROOT=$(find . -maxdepth 1 -type f 2>/dev/null | wc -l | tr -d ' ')
+          AREA_SRC=$({ find src -type f 2>/dev/null || true; } | wc -l | tr -d ' ')
+          AREA_PUBLIC=$({ find public -type f 2>/dev/null || true; } | wc -l | tr -d ' ')
+          AREA_SCRIPTS=$({ find scripts -type f 2>/dev/null || true; } | wc -l | tr -d ' ')
+          AREA_CHECKS=$({ find checks -type f 2>/dev/null || true; } | wc -l | tr -d ' ')
+          AREA_ROOT=$({ find . -maxdepth 1 -type f 2>/dev/null || true; } | wc -l | tr -d ' ')
           echo "io_files=${IO_FILES}" >> "$GITHUB_OUTPUT"
           echo "lean_tree_files=${FILE_COUNT}" >> "$GITHUB_OUTPUT"
           echo "expected_snapshot_files=${EXPECTED_SNAPSHOT_COUNT}" >> "$GITHUB_OUTPUT"
