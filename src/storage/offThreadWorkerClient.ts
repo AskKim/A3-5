@@ -27,6 +27,7 @@ import type {
 import {
   type WorkspaceSnapshot,
   type WorkspaceSettings,
+  generateUuid,
   getCoreClockSkewMs,
   nowEpochMs,
 } from '../domain/models';
@@ -216,7 +217,7 @@ function runInWorker<TResult>(
   const worker = getOrCreateWorker();
   if (!worker) return null;
 
-  const id = `job-${++jobCounter}-${nowEpochMs().toString(36)}`;
+  const id = `job-${++jobCounter}-${nowEpochMs().toString(36)}-${generateUuid().slice(0, 8)}`;
   const payload: ArchiveWorkerRequest = {
     ...buildPayload(id),
     clockSkewMs: getCoreClockSkewMs(),
