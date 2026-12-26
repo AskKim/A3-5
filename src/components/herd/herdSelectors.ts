@@ -21,6 +21,7 @@ import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades'
 import type { HerdFilterTab, HerdStatusFilter, HerdSortOption } from './useHerdFilterState';
 import { getConflictSortPriority } from '../../domain/animalConflicts';
 import { getSpeciesCoiEvaluator } from '../../domain/pedigreeCalculator';
+import { foldSearchText } from '../../domain/inputSanitization';
 import {
   doesAnimalNeedAttention,
   isAnimalActive,
@@ -380,7 +381,7 @@ function prepareHerdFilter(inputs: HerdFilterAndSortInputs): HerdFilterContext {
         }
         return cached;
       })(),
-    query: inputs.query.trim().toLowerCase(),
+    query: foldSearchText(inputs.query),
     noBreedFilter,
     breedKey: noBreedFilter ? '' : normalizeHerdBreedLabel(rawBreedFilter).toLowerCase(),
     sexFilter: inputs.sexFilter ?? 'all',
@@ -390,10 +391,10 @@ function prepareHerdFilter(inputs: HerdFilterAndSortInputs): HerdFilterContext {
 }
 
 /**
- * Lowercased search fields per unchanged animal (batch 11): typing used to
- * lowercase seven fields per animal per keystroke, times fifteen facet
- * passes. Animals are immutable snapshots, so identity is a sound key; the
- * cage field joins only while the Cages module is on, as before.
+ * Folded search fields per unchanged animal (batch 11): typing used to fold
+ * seven fields per animal per keystroke, times fifteen facet passes. Animals
+ * are immutable snapshots, so identity is a sound key; the cage field joins
+ * only while the Cages module is on, as before.
  */
 const searchFieldsCache = new WeakMap<Animal, { cages: boolean; fields: string[] }>();
 
@@ -405,7 +406,7 @@ function herdSearchFields(a: Animal): string[] {
     a.name, a.tattoo, a.registrationNumber, a.grandChampionNumber,
     a.breed, a.variety, a.notes || '',
     ...(cages ? [a.cageLocation] : []),
-  ].map((field) => (field || '').toLowerCase());
+  ].map((field) => foldSearchText(field));
   searchFieldsCache.set(a, { cages, fields });
   return fields;
 }

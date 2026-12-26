@@ -25,6 +25,7 @@ import { useMemo, useState } from 'react';
 import { ColdStoreIndexEntry } from '../domain/backupVault';
 import { formatBreedVariety } from '../domain/models';
 import { formatByteSizePure } from '../domain/imageOptimizationSpec';
+import { foldSearchText } from '../domain/inputSanitization';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { ConfirmDeletePrompt } from './ConfirmDeletePrompt';
 import { DialogScrollBody, DialogShell } from './DialogShell';
@@ -74,7 +75,7 @@ export function ColdStoreModal({
   }, [coldBundles]);
 
   const filteredArchives = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = foldSearchText(query);
     return coldBundles.filter((entry) => {
       if (
         speciesFilter !== 'all' &&
@@ -84,14 +85,14 @@ export function ColdStoreModal({
       }
       if (!q) return true;
       return (
-        entry.speciesSummary.some((sp) => sp.toLowerCase().includes(q)) ||
+        entry.speciesSummary.some((sp) => foldSearchText(sp).includes(q)) ||
         entry.animals.some(
           (a) =>
-            a.name.toLowerCase().includes(q) ||
-            a.tattoo.toLowerCase().includes(q) ||
-            a.breed.toLowerCase().includes(q) ||
-            a.status.toLowerCase().includes(q) ||
-            (a.buyerName || '').toLowerCase().includes(q)
+            foldSearchText(a.name).includes(q) ||
+            foldSearchText(a.tattoo).includes(q) ||
+            foldSearchText(a.breed).includes(q) ||
+            foldSearchText(a.status).includes(q) ||
+            foldSearchText(a.buyerName).includes(q)
         )
       );
     });

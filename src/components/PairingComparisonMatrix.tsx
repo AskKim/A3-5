@@ -26,6 +26,7 @@ import {
 import React, { useDeferredValue, useEffect, useId, useMemo, useState } from 'react';
 import { useSpeciesReset } from '../hooks/useSpeciesReset';
 import { Animal, getSpeciesParentLabels, isAnimalArchived, SpeciesProfile } from '../domain/models';
+import { foldSearchText } from '../domain/inputSanitization';
 import {
   buildPairingComparisonMatrix,
   DEFAULT_MATRIX_INITIAL_SELECTION,
@@ -128,15 +129,15 @@ export function PairingComparisonMatrix({
   const deferredCandidateSearch = useDeferredValue(candidateSearch);
 
   const filteredCandidatePickerList = useMemo(() => {
-    const q = deferredCandidateSearch.trim().toLowerCase();
+    const q = foldSearchText(deferredCandidateSearch);
     return candidatePool.filter((c) => {
       if (c.id === anchorId) return false;
       if (!q) return true;
       return (
-        c.name.toLowerCase().includes(q) ||
-        c.tattoo.toLowerCase().includes(q) ||
-        (c.breed || '').toLowerCase().includes(q) ||
-        (c.variety || '').toLowerCase().includes(q)
+        foldSearchText(c.name).includes(q) ||
+        foldSearchText(c.tattoo).includes(q) ||
+        foldSearchText(c.breed).includes(q) ||
+        foldSearchText(c.variety).includes(q)
       );
     });
   }, [candidatePool, anchorId, deferredCandidateSearch]);

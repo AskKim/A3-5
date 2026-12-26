@@ -15,6 +15,7 @@ import {
 } from '../../domain/models';
 import { PEDIGREE_BLANK_WRITE_IN_GENERATIONS } from '../../domain/pedigreeDepthRules';
 import { wouldCreateCycle } from '../../domain/pedigreeCalculator';
+import { foldSearchText } from '../../domain/inputSanitization';
 import {
   buildDefaultBreederContactLine,
   PedigreePrintOptions,
@@ -247,13 +248,12 @@ export function usePedigreeDialogs(
       ? allSafeLinkCandidates
       : allSafeLinkCandidates.filter((c) => !isAnimalArchived(c));
     if (!includeArchivedInLink) return base;
-    const q = deferredLinkSearchQuery.trim().toLowerCase();
+    const q = foldSearchText(deferredLinkSearchQuery);
     if (!q) return base;
     return base.filter((c) =>
-      [c.name, c.tattoo, c.breed, c.variety, c.registrationNumber]
-        .join(' ')
-        .toLowerCase()
-        .includes(q)
+      foldSearchText(
+        [c.name, c.tattoo, c.breed, c.variety, c.registrationNumber].join(' ')
+      ).includes(q)
     );
   }, [allSafeLinkCandidates, includeArchivedInLink, deferredLinkSearchQuery]);
 

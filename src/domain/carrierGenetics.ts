@@ -20,6 +20,7 @@
  */
 
 import { formatGenotypeArray, getGeneticsSpecForSpecies, parseGenotypeString } from './geneticsEngine';
+import { foldSearchText } from './inputSanitization';
 
 // Re-exported for the screens that already read carrier risks through this module: they get allele
 // inference from the same lazy chunk instead of a second import edge, and the boot closure is not
@@ -912,10 +913,10 @@ export function doesAnimalMatchCarrierFilter(
   mode: HerdCarrierFilterMode,
   traitQuery = ''
 ): boolean {
-  const q = traitQuery.trim().toLowerCase();
+  const q = foldSearchText(traitQuery);
 
   const matchesQ = (list: string[]): boolean =>
-    !q || list.some((item) => item.toLowerCase().includes(q));
+    !q || list.some((item) => foldSearchText(item).includes(q));
 
   if (mode === 'all') {
     if (!q) return true;

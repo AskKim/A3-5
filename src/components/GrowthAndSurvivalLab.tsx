@@ -43,6 +43,7 @@ import {
   getWeightInputMeta,
   parseWeightInputToGrams,
 } from '../domain/models/weightInput';
+import { foldSearchText } from '../domain/inputSanitization';
 import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
 import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { useSpeciesReset } from '../hooks/useSpeciesReset';
@@ -276,7 +277,7 @@ export function GrowthAndSurvivalLab({
   const selectedIdSet = useMemo(() => new Set(selectedAnimalIds), [selectedAnimalIds]);
 
   const candidateAnimals = useMemo(() => {
-    const q = animalSearch.trim().toLowerCase();
+    const q = foldSearchText(animalSearch);
     return animals
       .filter((a) => {
         if (!includeArchivedAnimals && isAnimalArchived(a) && !selectedIdSet.has(a.id)) {
@@ -285,9 +286,9 @@ export function GrowthAndSurvivalLab({
         if (animalSexFilter !== 'all' && a.sex !== animalSexFilter) return false;
         if (!q) return true;
         return (
-          a.name.toLowerCase().includes(q) ||
-          (a.tattoo || '').toLowerCase().includes(q) ||
-          (a.breed || '').toLowerCase().includes(q)
+          foldSearchText(a.name).includes(q) ||
+          foldSearchText(a.tattoo).includes(q) ||
+          foldSearchText(a.breed).includes(q)
         );
       })
       .sort((a, b) => {

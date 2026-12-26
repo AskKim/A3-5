@@ -55,6 +55,7 @@ import {
   REPORT_AUDIENCE_FILTERS,
   ReportAudienceFilter,
 } from '../domain/reportGenerators';
+import { foldSearchText } from '../domain/inputSanitization';
 import { useVirtualWindow } from '@utils/useVirtualWindow';
 import { downloadTextFile } from '@utils/webFileActions';
 import { PrintPreviewModal } from './PrintPreviewModal';
@@ -149,16 +150,16 @@ export function ReportsScreen({
   }, [catalogEntries]);
 
   const filteredCatalogEntries = useMemo(() => {
-    const q = deferredCatalogSearch.trim().toLowerCase();
+    const q = foldSearchText(deferredCatalogSearch);
     return catalogEntries.filter((entry) => {
       if (selectedCategory !== 'All' && entry.category !== selectedCategory) {
         return false;
       }
       if (!q) return true;
       return (
-        entry.title.toLowerCase().includes(q) ||
-        entry.description.toLowerCase().includes(q) ||
-        entry.category.toLowerCase().includes(q)
+        foldSearchText(entry.title).includes(q) ||
+        foldSearchText(entry.description).includes(q) ||
+        foldSearchText(entry.category).includes(q)
       );
     });
   }, [catalogEntries, deferredCatalogSearch, selectedCategory]);
@@ -205,13 +206,11 @@ export function ReportsScreen({
 
   const displayedRows = useMemo(() => {
     if (!activeReport) return [];
-    const q = deferredTableSearch.trim().toLowerCase();
+    const q = foldSearchText(deferredTableSearch);
     if (!q) return activeReport.rows;
     return activeReport.rows.filter((row) =>
       activeReport.columns.some((col) =>
-        String(row.cells[col.key] ?? '')
-          .toLowerCase()
-          .includes(q)
+        foldSearchText(String(row.cells[col.key] ?? '')).includes(q)
       )
     );
   }, [activeReport, deferredTableSearch]);

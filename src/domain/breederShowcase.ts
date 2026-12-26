@@ -28,6 +28,7 @@ import { formatGrandChampionNumber } from './grandChampionLabel';
 import { SHOWCASE_BREAKPOINT_PX } from './styleTokens';
 import {
   escapeSafeHtml,
+  foldSearchText,
   sanitizePlainText,
   sanitizeSafeExternalHttpUrl,
   sanitizeSafeRasterImageDataUrl,
@@ -425,20 +426,21 @@ export function buildBreederShowcaseResult(
         )
       : '';
 
-    const searchBlob = [
-      animal.name,
-      animal.tattoo,
-      animal.species,
-      animal.breed,
-      animal.variety,
-      sexLabel,
-      saleNotesText,
-      formatAncestorLine(slotMap.get('1:0')),
-      formatAncestorLine(slotMap.get('1:1')),
-    ]
-      .filter(Boolean)
-      .join(' ')
-      .toLowerCase();
+    const searchBlob = foldSearchText(
+      [
+        animal.name,
+        animal.tattoo,
+        animal.species,
+        animal.breed,
+        animal.variety,
+        sexLabel,
+        saleNotesText,
+        formatAncestorLine(slotMap.get('1:0')),
+        formatAncestorLine(slotMap.get('1:1')),
+      ]
+        .filter(Boolean)
+        .join(' ')
+    );
 
     return {
       animal,
@@ -708,10 +710,20 @@ export function buildBreederShowcaseResult(
   var rows = Array.prototype.slice.call(sheetWrap.querySelectorAll('.sheet-row'));
   var total = cards.length;
 
+  function foldText(value) {
+    return String(value || '')
+      .normalize('NFD')
+      .replace(/[\\u0300-\\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[-_]+/g, ' ')
+      .replace(/\\s+/g, ' ')
+      .trim();
+  }
+
   function matches(el, q, sp, sx) {
     var elSp = el.getAttribute('data-species') || '';
     var elSx = el.getAttribute('data-sex') || '';
-    var elText = el.getAttribute('data-search') || '';
+    var elText = foldText(el.getAttribute('data-search') || '');
     if (sp && elSp !== sp) return false;
     if (sx && elSx !== sx) return false;
     if (q && elText.indexOf(q) === -1) return false;
@@ -719,7 +731,7 @@ export function buildBreederShowcaseResult(
   }
 
   function applyFilters() {
-    var q = searchEl ? String(searchEl.value || '').trim().toLowerCase() : '';
+    var q = searchEl ? foldText(searchEl.value) : '';
     var sp = speciesEl ? String(speciesEl.value || '').toLowerCase() : '';
     var sx = sexEl ? String(sexEl.value || '').toLowerCase() : '';
     var shown = 0;

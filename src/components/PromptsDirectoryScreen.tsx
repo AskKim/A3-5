@@ -32,6 +32,7 @@ import {
 } from 'lucide-react';
 import { useCallback, useDeferredValue, useId, useMemo, useState } from 'react';
 import { formatByteSizePure } from '../domain/imageOptimizationSpec';
+import { foldSearchText } from '../domain/inputSanitization';
 import {
   buildPromptsCatalogManifest,
   isValidPromptsManifest,
@@ -183,14 +184,14 @@ export function PromptsDirectoryScreen({ onBackToAdmin }: PromptsDirectoryScreen
   const deferredSearchQuery = useDeferredValue(searchQuery);
 
   const filteredEntries = useMemo(() => {
-    const q = deferredSearchQuery.trim().toLowerCase();
+    const q = foldSearchText(deferredSearchQuery);
     if (!q) return manifest.entries;
     return manifest.entries.filter(
       (entry) =>
-        entry.filename.toLowerCase().includes(q) ||
-        entry.title.toLowerCase().includes(q) ||
-        entry.summary.toLowerCase().includes(q) ||
-        entry.whenToUse.toLowerCase().includes(q)
+        foldSearchText(entry.filename).includes(q) ||
+        foldSearchText(entry.title).includes(q) ||
+        foldSearchText(entry.summary).includes(q) ||
+        foldSearchText(entry.whenToUse).includes(q)
     );
   }, [manifest.entries, deferredSearchQuery]);
 

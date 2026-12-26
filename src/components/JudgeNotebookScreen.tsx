@@ -19,6 +19,7 @@ import { ArrowLeft, CheckCircle2, Gavel } from 'lucide-react';
 import { FormEvent, useCallback, useDeferredValue, useId, useMemo, useState } from 'react';
 import { buildJudgeCsvFileName, createJudgeAssignmentDraft, createJudgeClubDraft, createJudgeExpenseDraft, detectJudgeDateConflicts, exportJudgeAssignmentsCsv, exportJudgeExpensesCsv, filterJudgeAssignments, generateJudgeContractHtml, generateJudgeSummaryReportHtml, getAvailableJudgeYears, summarizeJudgeNotebook } from '../domain/judgeNotebook';
 import { WorkspaceSettings, DEFAULT_IRS_MILEAGE_RATE_CENTS, JudgeAssignment, JudgeBidStatus, JudgeClubContact, JudgeContractStatus, JudgeExpense, JudgeExpenseCategory, normalizeCurrencyCode, parseDollarsToCents, todayDateIso } from '../domain/models';
+import { foldSearchText } from '../domain/inputSanitization';
 import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { useAsyncKeyedLock, useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
@@ -349,23 +350,23 @@ export function JudgeNotebookScreen({
   const mileageLogById = useMemo(() => new Map(mileageLogs.map((m) => [m.id, m])), [mileageLogs]);
 
   const filteredExpenses = useMemo(() => {
-    const q = deferredExpenseSearch.trim().toLowerCase();
+    const q = foldSearchText(deferredExpenseSearch);
     return judgeExpenses
       .filter((e) => {
         if (yearFilter !== 'all' && !e.dateIso.startsWith(yearFilter)) return false;
         if (expenseCategoryFilter !== 'all' && e.category !== expenseCategoryFilter) return false;
         if (!q) return true;
         const linked = e.assignmentId ? assignmentById.get(e.assignmentId) : undefined;
-        const hay = [
-          e.description,
-          e.vendor,
-          e.category,
-          e.notes,
-          linked?.showName || '',
-          linked?.clubName || '',
-        ]
-          .join(' ')
-          .toLowerCase();
+        const hay = foldSearchText(
+          [
+            e.description,
+            e.vendor,
+            e.category,
+            e.notes,
+            linked?.showName || '',
+            linked?.clubName || '',
+          ].join(' ')
+        );
         return hay.includes(q);
       })
       .slice()
@@ -373,24 +374,23 @@ export function JudgeNotebookScreen({
   }, [judgeExpenses, yearFilter, expenseCategoryFilter, deferredExpenseSearch, assignmentById]);
 
   const filteredClubs = useMemo(() => {
-    const q = deferredClubSearch.trim().toLowerCase();
+    const q = foldSearchText(deferredClubSearch);
     return judgeClubs
       .filter((c) => {
         if (!q) return true;
-        return [
-          c.clubName,
-          c.sanctioningBody,
-          c.contactPerson,
-          c.roleTitle,
-          c.email,
-          c.phone,
-          c.cityState,
-          c.venueName,
-          c.notes,
-        ]
-          .join(' ')
-          .toLowerCase()
-          .includes(q);
+        return foldSearchText(
+          [
+            c.clubName,
+            c.sanctioningBody,
+            c.contactPerson,
+            c.roleTitle,
+            c.email,
+            c.phone,
+            c.cityState,
+            c.venueName,
+            c.notes,
+          ].join(' ')
+        ).includes(q);
       })
       .slice()
       .sort((a, b) => a.clubName.localeCompare(b.clubName));
