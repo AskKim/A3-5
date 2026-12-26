@@ -229,13 +229,10 @@ export function todayDateIso(): string {
 
 /**
  * Returns the local calendar date (`YYYY-MM-DD`) of an ISO instant in the device's zone,
- * using the same local-date route as `todayDateIso()`. An unreadable stamp falls back to today.
+ * using the same local-date route as `todayDateIso()`.
  */
 export function localDayIso(instantIso: string): string {
-  const dt = new Date(instantIso);
-  return Number.isNaN(dt.getTime())
-    ? localDateIsoFromDate(new Date(nowEpochMs()))
-    : localDateIsoFromDate(dt);
+  return localDateIsoFromDate(new Date(instantIso));
 }
 
 /** The latest care date allowed: the keeper's own device day, or the adjusted today when later. */
