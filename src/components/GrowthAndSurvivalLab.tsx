@@ -426,6 +426,12 @@ export function GrowthAndSurvivalLab({
           ...(row.label.trim() ? { label: row.label.trim() } : {}),
         });
       }
+      if (points.length === 0) {
+        setTargetCurveSaveError(
+          'Add at least one goal point with a weight above zero before saving.'
+        );
+        return;
+      }
       const ok = await onSaveTargetWeightCurve(speciesProfile.id, points);
       if (ok) {
         setEditingTargetCurve(false);
