@@ -131,6 +131,7 @@ docs/plans/claims/README.md — check: docs/plans/claims/ is the A3-5 claims fol
 docs/plans/suggestions-backlog.md — live reader: the app bundles it through SuggestionsBacklogScreen.tsx and suggestionsBacklog.ts; suggestionsBacklog.test.ts reads it
 docs/agent/state/windows-shell-phase2-2026-12-21.md — live reader: src/domain/humanAttentionRegister.ts
 docs/decisions/INDEX.md — live reader: short index of the decision ledger, one line per row; kept in A3-5 by the no-reader-docs plan Tier 2
+docs/agent/findings/RESTORE-REPLACE-NONANIMAL-LOSS-UNNAMED-1.md — live reader: kept finding about the Import / Export replace warning that names dropped animals and not dropped breedings, tasks, photos or shows
 
 
 
