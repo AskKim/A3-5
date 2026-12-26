@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-26 01:56 CST — bo
+
+- Did: Cluster E import fan-out: measured hook fan-out at threshold 20, split useStartupHydration (24 to 13), useHubBackupActions (22 to 5), useExternalImporterBindings (21 to 13) and useBreedingBindings (21 to 13) into same-folder units; kept useWorkspaceStore (66) on its documented closed boundary; public names/return shapes and callers unchanged; trimmed split build to 4683.05 KiB precache below pre-E ~4683.17 KiB; tsc, focused tests (22 files/331), verify:test-baseline (7414), verify:gates, build and verify:chunks (4686 of 4686, boot 1216) pass; state page PREFLIGHT-WARTS-R11-E-2026-12-26.md.
+- Ref: R11 cluster E done; whole preflight-warts order R1 to R12 is finished.
+- Do not repeat: nothing
+
 ### 2026-12-26 00:58 CST — bo
 
 - Did: Dead style sweep on A3-5 2cc7a80dd: parsed 304 CSS selector rules in src/index.css and public/boot/first-paint.css, checked all 159 class selectors plus runtime-built, data- and ID hooks, and deleted 4 dead selector rules/arms (212 bytes saved: .settings-screen .line-clamp-1, the [class~='inline-grid'] arm and the [class~='px-8']/[class~='py-5'] arms in the 98 px fallback); 303 rules kept with reasons, ass left as a run-time built class; Home, Herd and Settings looked at at 390 px and 1280 px.
