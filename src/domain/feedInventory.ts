@@ -27,6 +27,7 @@ import {
   formatCurrencyCents,
   isSameSpecies,
   localDateOfTimestamp,
+  localDayIso,
   nowIsoUtc,
   todayDateIso,
 } from './models';
@@ -691,7 +692,7 @@ export function formatFeedLedgerCsv(
     const tagStatus = b.tagPhotoDataUrl
       ? `Retained (${b.tagPhotoCapturedDateIso || b.purchaseDateIso})`
       : b.tagPhotoPurgedAtIso
-        ? `Purged ${b.tagPhotoPurgedAtIso.slice(0, 10)}`
+        ? `Purged ${localDayIso(b.tagPhotoPurgedAtIso)}`
         : 'No Photo';
     return [
       b.species,
