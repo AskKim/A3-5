@@ -305,14 +305,16 @@ export function SettingsAndSyncScreen(props: SettingsAndSyncScreenProps) {
           columns, so a keeper finds it last. */}
       <FactoryResetPanel snapshot={snapshot} testId="settings-factory-reset" />
 
-      <footer className="pt-1 text-center">
+      {/* A plain div, not a page landmark: this link is content inside the Settings screen, not a
+          site footer (PREFLIGHT-WARTS R2). */}
+      <div className="pt-1 text-center">
         <a
           href={privacyHref}
           className="inline-flex items-center min-h-[44px] text-[11px] text-[var(--workspace-muted)] underline underline-offset-2 hover:text-[var(--workspace-ink)]"
         >
           Privacy and data map
         </a>
-      </footer>
+      </div>
 
       {/* Custom Species Editor Modal */}
       {showCustomSpeciesModal && (
