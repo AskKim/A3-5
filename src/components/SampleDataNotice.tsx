@@ -475,7 +475,7 @@ export function SampleDataNotice({
         <Database className="w-4 h-4 text-[var(--workspace-muted)] mt-0.5 shrink-0" aria-hidden="true" />
         <p className="text-xs text-[var(--workspace-muted)]">
           Trying things out? Load a sample herd to explore the screens — it is labeled and removable
-          in one click.
+          at any time.
         </p>
       </div>
       <button
