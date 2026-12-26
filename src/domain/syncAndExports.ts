@@ -105,6 +105,52 @@ function mergeByIdAndTimestamp<T extends MergeableRecord>(
   return { merged, added, updated, kept };
 }
 
+/** Names unknown fields in backup records that have fixed columns and cannot keep them. */
+function describeUnknownBackupFields(
+  raw: Record<string, unknown>,
+  snapshot: WorkspaceSnapshot
+): string | null {
+  const knownBase = new Set(
+    'id _rev createdAt updatedAt warrenName earTag birthDateMillis bredDateMillis expectedDueDateMillis actualKindleDateMillis dueDateMillis dateMillis eventDateMillis entryDeadlineMillis deletedAtIso needsFixLater importShowName importShowAward offloadedColdKey offloadedAtIso calendarImport autoOffloadRetiredToOpfs feedTagPurgeWindowDays showShowBreederTerms lastBackupMeta lastRestoreMeta backupReminderSnoozedUntilMs unitType feedLotName feedStockRemaining feedStockUnit dailyRationNote feedLowThreshold maintenanceIntervalDays maintenanceTaskLabel lastMaintenanceDateIso juniorAgeMonths breedOverrides targetWeightCurve earNumberUniqueness recordStillbornOffspring startDateIso'.split(' ')
+  );
+  const parsedRoot = snapshot as unknown as Record<string, unknown>;
+  const parts: string[] = [];
+  for (const [collection, rows] of Object.entries(raw)) {
+    const parsed = parsedRoot[collection];
+    if (collection === 'settings' || collection === 'animals') continue;
+    if (!Array.isArray(rows) || !Array.isArray(parsed)) continue;
+    const known = new Set(knownBase);
+    for (const row of parsed) {
+      if (row && typeof row === 'object' && !Array.isArray(row)) {
+        for (const key of Object.keys(row)) known.add(key);
+      }
+    }
+    const unknown = new Set<string>();
+    for (const row of rows) {
+      if (!row || typeof row !== 'object' || Array.isArray(row)) continue;
+      for (const key of Object.keys(row)) {
+        if (known.has(key) || key === '__proto__' || key === 'constructor' || key === 'prototype') continue;
+        unknown.add(key);
+      }
+    }
+    if (unknown.size > 0) {
+      const names = [...unknown].sort();
+      const shown = names.slice(0, 5).join(', ');
+      parts.push(`${collection} (${shown}${names.length > 5 ? `, and ${names.length - 5} more` : ''})`);
+    }
+  }
+  if (parts.length === 0) return null;
+  return `Some fields in the backup are not known to this version of the app and were not kept: ${parts.join('; ')}. Update the app if you need them.`;
+}
+
+function countOrphanPhotos(
+  animals: WorkspaceSnapshot['animals'],
+  photos: AnimalPhoto[]
+): number {
+  const ids = new Set(animals.map((a) => a.id));
+  return photos.filter((photo) => !photo.animalId || !ids.has(photo.animalId)).length;
+}
+
 function mergeAnimalPhotosWithBlobPreservation(
   localPhotos: AnimalPhoto[],
   incomingPhotos: AnimalPhoto[]
@@ -171,6 +217,8 @@ interface SyncMergeReport {
   photosMerged: number;
   breedingsMerged: number;
   tasksMerged: number;
+  /** Photos in the merged snapshot whose animal is not in the merged herd. */
+  orphanPhotoCount: number;
 }
 
 /**
@@ -416,6 +464,7 @@ export function mergeWorkspaceSnapshots(
     photosMerged: animalPhotosRes.added + animalPhotosRes.updated,
     breedingsMerged: breedingsRes.added + breedingsRes.updated,
     tasksMerged: tasksRes.added + tasksRes.updated,
+    orphanPhotoCount: countOrphanPhotos(animalsRes.merged, animalPhotosRes.merged),
   };
 }
 
@@ -1083,6 +1132,8 @@ export function parseWorkspaceBackupJsonWithStamp(
     judgeAssignments,
     judgeExpenses,
   };
+  const unknownFieldWarning = describeUnknownBackupFields(raw, snapshot);
+  if (unknownFieldWarning) readWarnings.push(unknownFieldWarning);
   const transferShape = raw.transferShape === 'single-animal' ? 'single-animal' : null;
   // An Animal Transfer File carries the sender's species memo, which is their scratch pad. It
   // never lands in the receiver's species Memo Pad: it becomes a labeled note on the imported

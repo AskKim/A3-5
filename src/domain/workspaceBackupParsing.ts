@@ -27,6 +27,22 @@ import { mergeEnteredAnimalIdsWithResults, normalizeShowResults } from './showRe
 import { sanitizeSpeciesMemo } from './speciesMemo';
 import { isSafeRecordKey, MAX_JSON_BACKUP_BYTES, sanitizeColdKey, sanitizeCustomColors, sanitizePlainDictionary, sanitizePlainText, sanitizeSafeRasterImageDataUrl, sanitizeSingleLineText, utf8ByteLengthOverCap, validateUploadFileSize } from './inputSanitization';
 
+/**
+ * Copies raw fields that the parsed record does not have, except the legacy aliases the reader
+ * already consumed. Used so a field written by a newer build survives import and a later save.
+ */
+function keepUnknownRawFields<T extends object>(
+  record: T,
+  raw: Record<string, unknown>,
+  aliases: string[]
+): T {
+  for (const key of Object.keys(raw)) {
+    if (key in record || aliases.includes(key) || key === '__proto__' || key === 'constructor' || key === 'prototype') continue;
+    if (raw[key] !== undefined) (record as Record<string, unknown>)[key] = raw[key];
+  }
+  return record;
+}
+
 /** The parsed document root plus the schema number the file itself declared. */
 interface ParsedWorkspaceBackupHeader {
   raw: Record<string, unknown>;
@@ -406,7 +422,8 @@ export function parseWorkspaceBackupSettings(
     updatedAt: sanitizeSingleLineText(rawSettings.updatedAt || ts, 64) || ts,
   };
 
-  return settings;
+  // A field written by a newer build stays on the settings object, so a save keeps it.
+  return keepUnknownRawFields(settings, rawSettings, ['warrenName']);
 }
 
 /** Normalizes the species profiles, or the shipped presets when the file has none. */
@@ -575,7 +592,7 @@ export function parseWorkspaceBackupAnimals(
       );
       const birthMillis = backupFiniteNonNeg(a.birthDateMillis, 0);
 
-      return {
+      const animal: Animal = {
         id: safeId(a.id),
         tattoo: sanitizeSingleLineText(a.tattoo ?? a.earTag ?? '', 80),
         // A missing name stays empty on purpose: the import gate needs to see that the record
@@ -648,6 +665,9 @@ export function parseWorkspaceBackupAnimals(
         createdAt: stampOrFileStamp(a.createdAt, fileStamp),
         updatedAt: stampOrFileStamp(a.updatedAt, fileStamp),
       };
+      // A field written by a newer build stays on the animal, so save and export keep it.
+      keepUnknownRawFields(animal, a, ['status', 'birthDateMillis', 'earTag']);
+      return animal;
     });
 
   // Two rows with the same id inside one file: the database keeps the last one, so the import

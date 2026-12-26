@@ -171,13 +171,13 @@ export function createHubBackupArchiveActions(params: useHubBackupActionsParams)
           const filename = `pedigree-photos-${stampSlug}-encrypted.zip`;
           await downloadBinaryFile(filename, finalBytes, 'application/zip');
           setBackupFeedback(
-            `Saved encrypted ${filename} to your browser's Downloads folder (${archive.photoCount} organized image files across ${archive.animalCount} animals · ${formatByteSizePure(finalBytes.byteLength)}${skippedPhotoNote(archive.skippedPhotoCount)}${unreadableColdStoreNote(unreadableColdCount)}).`
+            `Saved encrypted ${filename} to your browser's Downloads folder (${archive.photoCount} organized image files across ${archive.animalCount} animals · ${formatByteSizePure(finalBytes.byteLength)}${skippedPhotoNote(archive.skippedPhotoCount)}${unreadableColdStoreNote(unreadableColdCount)}).${archive.oversizeWarning ? ` ${archive.oversizeWarning}` : ''}`
           );
         } else {
           const archive = await buildPhotosOnlyZipToOpfsTmpOffThread(exportSnapshot);
           await downloadTempOpfsExport(baseFilename, archive, 'application/zip');
           setBackupFeedback(
-            `Saved ${baseFilename} to your browser's Downloads folder (${archive.photoCount} organized image files across ${archive.animalCount} animals · ${formatByteSizePure(archive.byteSize)}${skippedPhotoNote(archive.skippedPhotoCount)}${unreadableColdStoreNote(unreadableColdCount)}).`
+            `Saved ${baseFilename} to your browser's Downloads folder (${archive.photoCount} organized image files across ${archive.animalCount} animals · ${formatByteSizePure(archive.byteSize)}${skippedPhotoNote(archive.skippedPhotoCount)}${unreadableColdStoreNote(unreadableColdCount)}).${archive.oversizeWarning ? ` ${archive.oversizeWarning}` : ''}`
           );
         }
       } catch (err: unknown) {

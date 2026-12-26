@@ -28,6 +28,7 @@ import {
   stripRestoredBackupBookkeeping,
 } from '../../domain/backupStatus';
 import { resolveSpeciesProfile } from '../../domain/models/helpers';
+import { countOrphanAnimalPhotos, describeOrphanPhotoNote } from '../../domain/photoMaintenance';
 import { loadSyncAndExports } from './slicePorts';
 
 type BackupImportMode = 'merge' | 'replace';
@@ -158,13 +159,14 @@ export async function installImportedSnapshot(
       ...stripRestoredBackupBookkeeping(restoredIncoming, buildRestoreMeta(params.restore)),
       animals: flagRes.animals,
     });
+    const orphanPhotoNote = describeOrphanPhotoNote(countOrphanAnimalPhotos(nextSnapshot));
     await ports.replaceSnapshot(nextSnapshot);
     try {
       await ports.reloadFromAdapter();
       await ports.clearLocalSyncAndBackupReminderState();
       ports.clearWipedRecoveryContext();
-      const replaceNotes = joinNotes(flagRes.alertMessage, skippedNote, warningNote);
-      surfaceConflictAlert(flagRes, joinNotes(skippedNote, warningNote));
+      const replaceNotes = joinNotes(flagRes.alertMessage, skippedNote, warningNote, orphanPhotoNote);
+      surfaceConflictAlert(flagRes, joinNotes(skippedNote, warningNote, orphanPhotoNote));
       return { snapshot: nextSnapshot, alertMessage: replaceNotes };
     } catch (err) {
       try {
@@ -190,6 +192,7 @@ export async function installImportedSnapshot(
   const importedIds = new Set(identifiableAnimals.map((animal) => animal.id));
   const flagRes = applyImportConflictAttentionFlags(merged.snapshot.animals, importedIds);
   const nextSnapshot: WorkspaceSnapshot = withSpeciesHubs({ ...merged.snapshot, animals: flagRes.animals });
+  const orphanPhotoNote = describeOrphanPhotoNote(countOrphanAnimalPhotos(nextSnapshot));
   await ports.replaceSnapshot(nextSnapshot);
   try {
     await ports.reloadFromAdapter();
@@ -203,7 +206,7 @@ export async function installImportedSnapshot(
     throw new Error(`${err};put back`);
   }
   const skippedMessage = describeSkippedImportedAnimals(skipped.length);
-  const notes = joinNotes(skippedMessage, warningNote);
+  const notes = joinNotes(skippedMessage, warningNote, orphanPhotoNote);
   surfaceConflictAlert(flagRes, notes, skipped.length);
   return {
     snapshot: nextSnapshot,

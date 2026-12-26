@@ -42,6 +42,7 @@ import {
   stripRestoredBackupBookkeeping,
 } from '../../domain/backupStatus';
 import { formatByteSizePure } from '../../domain/imageOptimizationSpec';
+import { countOrphanAnimalPhotos, describeOrphanPhotoNote } from '../../domain/photoMaintenance';
 import { clearStorageFullKnown, getAdjustedNowIsoUtc } from '../../storage/storageProtection';
 import { logDiagnosticEvent } from '../../storage/crashLogger';
 import { invalidateSpeciesSelectorCache } from './speciesSelectors';
@@ -410,6 +411,7 @@ export function useBackupFileTransfers(deps: BackupFileTransfersDeps): BackupFil
           // gained rather than what the file offered: a second import of the same file adds nothing
           // and says so, and the weights a spreadsheet stores on the animals get their own number.
           const gained = countPlatformImportGained(currentSnapshot, finalSnapshot);
+          const orphanPhotoNote = describeOrphanPhotoNote(countOrphanAnimalPhotos(finalSnapshot));
           notify(
             `${describePlatformImportComplete(
               preview.platformName,
@@ -419,7 +421,7 @@ export function useBackupFileTransfers(deps: BackupFileTransfersDeps): BackupFil
               warningNote && ` ${warningNote}`
             }${
               flagRes.alertMessage ? ` ${flagRes.alertMessage}` : ''
-            }`
+            }${orphanPhotoNote ? ` ${orphanPhotoNote}` : ''}`
           );
           return {
             platformName: preview.platformName,
