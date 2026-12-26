@@ -783,13 +783,13 @@ export function CalendarSection(props: CalendarSectionProps) {
                         return (
                           <>
                             <div>
-                              <span className="text-[var(--workspace-muted)] mr-1.5">App preview:</span>
+                              <span className="text-[var(--workspace-muted)]">App preview:</span>{' '}
                               <span className="font-mono text-[var(--workspace-ink)] font-semibold">
                                 {appSample}
                               </span>
                             </div>
                             <div>
-                              <span className="text-[var(--workspace-muted)] mr-1.5">Calendar preview:</span>
+                              <span className="text-[var(--workspace-muted)]">Calendar preview:</span>{' '}
                               <span className="font-mono text-[var(--workspace-ink)] font-semibold">
                                 {`${appSample} [${spLabel}]`}
                               </span>
