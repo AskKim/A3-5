@@ -34,7 +34,7 @@ const SHORTCUT_HELP_ENTRIES: ReadonlyArray<{
   { key: 'R', label: 'Herd Registry', desc: 'Open Herd (or Select Livestock Herd from Home)', route: 'herd' },
   { key: 'K', label: 'Bench', desc: 'Fast sequential cage-row entry for weights, BCS, trims & moves', route: 'bench' },
   { key: 'B', label: 'Breeding Record', desc: 'COI pairing check, Punnett predictions & births', route: 'breeding' },
-  { key: 'P', label: 'Pedigree Explorer', desc: 'Interactive 3–6 generation ancestry tree', route: 'pedigree' },
+  { key: 'P', label: 'Pedigree Explorer', desc: 'Interactive 3–8 generation ancestry tree', route: 'pedigree' },
   { key: 'F', label: 'Feed & Lot Ledger', desc: 'Feed purchases, tag OCR lot indexing & biosecurity purge', route: 'feed' },
   { key: 'E', label: 'Economics & 4-H Ledger', desc: 'Expenses, receipts, P&L margins, meat/pelt yields, mileage tax & 4-H/FFA books', route: 'economics' },
   { key: 'C', label: 'Client CRM & Waitlist', desc: 'Buyer contacts, ranked waitlist matching, deposits & sales agreements', route: 'crm' },
@@ -62,11 +62,23 @@ export function ShortcutsHelpDialog({
   const dialogRef = useAccessibleDialog<HTMLDivElement>({ isOpen: true, onClose });
   const entries = SHORTCUT_HELP_ENTRIES.filter(
     (entry) => entry.route === undefined || isRouteEnabled(entry.route)
-  ).map((entry) =>
-    entry.route === 'bench' && !isRouteEnabled('cages')
-      ? { ...entry, desc: 'Fast sequential animal entry for weights, BCS & nail trims' }
-      : entry
-  );
+  ).map((entry) => {
+    let desc = entry.desc;
+    if (entry.route === 'bench' && !isRouteEnabled('cages')) {
+      desc = 'Fast sequential animal entry for weights, BCS & nail trims';
+    } else if (entry.route === 'breeding' && !isRouteEnabled('genetics')) {
+      desc = 'Log pairings, record births & schedule tasks';
+    } else if (
+      entry.route === 'importExport' &&
+      !isRouteEnabled('p2p-sync') &&
+      !isRouteEnabled('cloud-sync')
+    ) {
+      desc = 'System backups, native restores & external exporters';
+    } else if (entry.route === 'settings' && !isRouteEnabled('calendar')) {
+      desc = 'App preferences, appearance & diagnostics';
+    }
+    return desc === entry.desc ? entry : { ...entry, desc };
+  });
   const docsEnabled = isRouteEnabled('documentation');
 
   return (
