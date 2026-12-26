@@ -735,6 +735,9 @@ describe('UnifiedBackupVaultPanel', () => {
   it('shows the empty state when no snapshot tiers exist', () => {
     renderPanel();
     expect(screen.getByText(/No local backups saved yet/i)).toBeTruthy();
+    expect(
+      screen.getByLabelText('Downloaded Backup Copy file').getAttribute('accept')
+    ).toBe('.zip,application/zip');
   });
 
   it('saves a manual snapshot with the entered note', async () => {
