@@ -28,31 +28,19 @@ always-loaded file. `state/` pages are rewritten as the work moves.
 Only the standing state pages remain, each listed with its reason in [`docs/README.md`](../README.md):
 
 - [`OWNER-CALLS-2026-12-23.md`](./state/OWNER-CALLS-2026-12-23.md)
-- [`ERROR-WORDS-2026-12-21.md`](./state/ERROR-WORDS-2026-12-21.md)
 - [`windows-shell-phase2-2026-12-21.md`](./state/windows-shell-phase2-2026-12-21.md)
-- [`ARCHIVE.md`](./state/ARCHIVE.md)
-- [`MEMORY_MAP.md`](./state/MEMORY_MAP.md)
 - [`SITE_FIELD_GUIDE.md`](./state/SITE_FIELD_GUIDE.md)
 - [`MODULE_KEEP_OFF.md`](./state/MODULE_KEEP_OFF.md)
 - [`REMAINING_WORK.md`](./state/REMAINING_WORK.md)
 - [`repeat-questions-2026-12-16.md`](./state/repeat-questions-2026-12-16.md)
 
-- [`KEEPER_WALK_HOME_AND_LITTERS_2026-12-26.md`](./state/KEEPER_WALK_HOME_AND_LITTERS_2026-12-26.md)
-- [`KEEPER_WALK_SPECIES_DASHBOARD_2026-12-26.md`](./state/KEEPER_WALK_SPECIES_DASHBOARD_2026-12-26.md)
-- [`KEEPER_WALK_SMALL_DIALOGS_2026-12-26.md`](./state/KEEPER_WALK_SMALL_DIALOGS_2026-12-26.md)
 
 ### findings/ — dated findings pages
 
 | Page | What it holds |
 | --- | --- |
-| [`KEEPER_WALK_SPECIES_DASHBOARD_2026-12-26.md`](./findings/KEEPER_WALK_SPECIES_DASHBOARD_2026-12-26.md) | Keeper walk of the Species Dashboard at 390 × 844 touch and 1280 × 800 on fresh `origin/main` `0bb474ab2`: 16 numbered rows — 3 fixed (`e37a1bed5` Gantt toggle title drops hidden LAN P2P Sync words, `c4603e511` long Tasks heading wraps, `c32150b66` singular nouns in the Migrate dialog), 8 open design/data-model/existing-call rows, 5 pass rows including no-weights species, doors, 44 px controls, empty states, numbers and 0 silent failures — 42 screenshots under `state/keeper-walk-species-dashboard-2026-12-26/`; `tsc`, focused tests, `build` and `verify:gates` pass. |
-| [`KEEPER_WALK_HOME_AND_LITTERS_2026-12-26.md`](./findings/KEEPER_WALK_HOME_AND_LITTERS_2026-12-26.md) | Retry keeper walk of Home and the litters list on `AskKim/A3-5` fresh `origin/main` `7dd878249` at 390 × 844 (touch on) and 1280 × 800, with an empty workspace, a small own herd (3 rabbits, 1 pairing) and the large sample herd: 14 numbered findings with screenshots — 7 fixed copy/reachability rows each committed alone (`aecf12069`, `54ddda121`, `4e78d0bbe`, `3592397dd`, `6c2e10eef`, `9952e6538`, `f221f636b`) and 7 open design/behaviour rows — every card, row and button opened including empty-state actions, what passed, 0 silent failures, 71 screenshots under `docs/agent/state/keeper-walk-home-litters-2026-12-26/`, and `tsc`, focused tests, `build` and `verify:gates` pass. |
-| [`KEEPER_WALK_GROWTH_2026-12-26.md`](./findings/KEEPER_WALK_GROWTH_2026-12-26.md) | Keeper walk of the Growth & Survival Lab on `AskKim/A3-5` `441d32e5c` at 390 × 844 and 1280 × 900: empty workspace and small herd, doors checked, 12 rows with screenshots, 7 fixed rows (`f3dd68e62`, `b85e1ae12`, `21f2e8a76`, `3d57b0bb4`, `25109c13a`, `836df9ab0`, `28f505371`) and 5 open design/wiring rows. |
 | [`KEEPER_WALK_SMALL_DIALOGS_2026-12-26.md`](./findings/KEEPER_WALK_SMALL_DIALOGS_2026-12-26.md) | Keeper walk of three small surfaces at 390 × 844 touch and 1280 × 800: 8 numbered rows with surface, width, what was seen and screenshot — shortcuts copy fixed (`5fc2f5927`: 3–8 generations, no hidden Punnett/sync/calendar words), focus returned to Delete Animal after Keep it (`87965fb93`), open rows for the missing 390 shortcuts door, pointer-fine controls under 44 px and Escape on the delete confirm, plus clean restore inspector and focus checks; 11 screenshots under `state/keeper-walk-small-dialogs-2026-12-26/`. |
 | [`KEEPER_WALK_PHOTO_VIEWER_2026-12-26.md`](./findings/KEEPER_WALK_PHOTO_VIEWER_2026-12-26.md) | Keeper walk of the animal photo viewer on `AskKim/A3-5` `e12ed6e44` at 390 × 844 and 1280 × 800 (keeper build `assets/index-DLbSF0yO.js`): 5 numbered rows — 3 fixed red-first (primary-prompt copy names thumbnail preview and Set Primary, gallery/viewer controls raised to 44 px at 1280, full-size read failure shown inside the open viewer) and 2 open (viewer header clips a long caption and hides position/size at 390; Cover vs Primary terms); focus, Escape, arrow keys, backdrop, caption, delete and add-photo pass, 42 screenshots under `docs/agent/state/photo-viewer-2026-12-26/`. |
-| [`DEAD_STYLE_SWEEP_2026-12-26.md`](./findings/DEAD_STYLE_SWEEP_2026-12-26.md) | Dead style sweep on `AskKim/A3-5` `2cc7a80dd`: 304 CSS selector rules checked across `src/index.css` and `public/boot/first-paint.css`; 4 dead selector rules/arms deleted (212 bytes), 303 kept with reasons, `ass` left as a run-time built class, Home/Herd/Settings looked at at 390 px and 1280 px, `tsc`, 20 CSS-reading test files (519 tests), `verify:chunks`, `verify:gates` and `build` pass. |
-| [`2026-12-26-removed-docs-commands.md`](./findings/2026-12-26-removed-docs-commands.md) | Every `verify:live-docs` and `audit:docs` mention with its decision, the restored manual checks and their green run, and why 8 of 31 gates are red on a clean clone with an empty `packages/engine`. |
-| [`SHAPE-21-TAP-TARGETS-CONTRAST-2026-12-26.md`](./findings/SHAPE-21-TAP-TARGETS-CONTRAST-2026-12-26.md) | Idle shape 21 tap-target and contrast walk at 390 × 844 on keeper build `assets/index-Cy8mPDX5.js` (`builtAt` `2026-12-26T09:22:00.498Z`, `commit` `e5bb1d61`): 240 control appearances across 8 screens, 0 under 44 × 44 px, 21 spacing pairs under 8 px, 0 contrast pairs under the line (815 runs, lowest 4.56:1). |
 
 ### rules/ — the detail behind a one-line rule
 
@@ -104,7 +92,6 @@ Only the standing state pages remain, each listed with its reason in [`docs/READ
 
 | Page | What it holds |
 | --- | --- |
-| [`UNUSED_IMPORTS_LEAN_OUT_2026-12-26.md`](./findings/UNUSED_IMPORTS_LEAN_OUT_2026-12-26.md) | Unused imports lean-out on `main` `2cc7a80dd`: 131 unused import bindings removed from 29 files under `src/`, with the per-file counts, the import-only rule and the `tsc`, gate, chunk, build and test proof. |
 
 ### Per-platform deltas (`platforms/`)
 
