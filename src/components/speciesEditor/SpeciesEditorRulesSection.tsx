@@ -471,7 +471,7 @@ export function SpeciesEditorRulesSection({ form }: SpeciesEditorRulesSectionPro
                   <button
                     type="button"
                     onClick={clearBreedOverrideDraft}
-                    className={`min-h-[36px] px-2.5 py-1 ${MUTED_XS_CLASS} hover:${INK_TEXT_CLASS}`}
+                    className={`min-h-11 px-2.5 py-1 sm:min-h-[36px] ${MUTED_XS_CLASS} hover:${INK_TEXT_CLASS}`}
                   >
                     Clear Draft
                   </button>

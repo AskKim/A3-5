@@ -169,7 +169,7 @@ export function AnimalEditorFooter({
                 <button
                   type="button"
                   onClick={oc}
-                  className="min-h-[32px] px-2.5 py-1 rounded-lg bg-[var(--workspace-danger)] text-[var(--workspace-on-danger)] text-[11px] font-semibold"
+                  className="min-h-11 rounded-lg bg-[var(--workspace-danger)] px-2.5 py-1 text-[11px] font-semibold text-[var(--workspace-on-danger)] sm:min-h-[32px]"
                 >
                   Discard changes
                 </button>

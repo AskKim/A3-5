@@ -722,7 +722,7 @@ export function CoatExplorerSandbox({
                 <button
                   type="button"
                   onClick={handleSeedBothFromLogger}
-                  className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] text-[11px] font-semibold text-[var(--workspace-ink)] hover:brightness-95"
+                  className="min-h-11 rounded-lg border border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] px-2.5 py-1 text-[11px] font-semibold text-[var(--workspace-ink)] hover:brightness-95 sm:min-h-[32px]"
                 >
                   Copy Active Logger Parents
                 </button>
@@ -730,7 +730,7 @@ export function CoatExplorerSandbox({
               <button
                 type="button"
                 onClick={handleSwapParents}
-                className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-[11px] font-medium inline-flex items-center gap-1"
+                className="min-h-11 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] px-2.5 py-1 text-[11px] font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1 sm:min-h-[32px]"
               >
                 <ArrowLeftRight className="w-3 h-3" aria-hidden="true" />
                 Swap Sire &amp; Dam

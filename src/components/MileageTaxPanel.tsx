@@ -823,7 +823,7 @@ export function MileageTaxPanel({
                 <button
                   type="button"
                   onClick={handleApplyOdometerDelta}
-                  className="min-h-[28px] px-2.5 py-0.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-medium inline-flex items-center gap-1"
+                  className="min-h-11 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] px-2.5 py-0.5 text-[11px] font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1 sm:min-h-[28px]"
                 >
                   <Calculator className="w-3 h-3" aria-hidden="true" />
                   Use Odometer Delta

@@ -945,7 +945,7 @@ export function HealthReferencePanel({
                     type="button"
                     onClick={revokePreview}
                     aria-label="Close PDF preview"
-                    className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs inline-flex items-center gap-1"
+                    className="min-h-11 rounded-lg border border-[var(--workspace-border)] px-2.5 py-1 text-xs hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1 sm:min-h-[34px]"
                   >
                     <X className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Close</span>

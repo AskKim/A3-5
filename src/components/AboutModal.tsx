@@ -119,7 +119,7 @@ export function AboutModal({
             type="button"
             onClick={onClose}
             aria-label="Close About dialog"
-            className="w-9 h-9 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] transition-colors shrink-0"
+            className="w-11 h-11 sm:w-9 sm:h-9 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] transition-colors shrink-0"
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>

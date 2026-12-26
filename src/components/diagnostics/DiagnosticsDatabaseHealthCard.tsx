@@ -145,7 +145,7 @@ export function DiagnosticsDatabaseHealthCard(props: DiagnosticsDatabaseHealthCa
                         <button
                           type="button"
                           onClick={onLocateConflicts}
-                          className="min-h-[30px] max-w-full px-2.5 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold"
+                          className="min-h-11 max-w-full rounded-lg bg-[var(--workspace-sage)] px-2.5 py-1 text-[11px] font-semibold text-[var(--workspace-on-sage)] sm:min-h-[30px]"
                         >
                           Locate Conflicts in Herd
                         </button>

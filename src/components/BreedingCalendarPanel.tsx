@@ -711,7 +711,7 @@ export function BreedingCalendarPanel({
                 <button
                   type="submit"
                   disabled={manualSaveLock.isSubmitting}
-                  className="col-span-2 min-h-[36px] px-2 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold disabled:opacity-50"
+                  className="col-span-2 min-h-11 min-w-11 px-2 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold disabled:opacity-50 sm:min-h-[36px] sm:min-w-0"
                 >
                   Save
                 </button>
