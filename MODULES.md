@@ -7,18 +7,18 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 854
-- **Reusable Framework (non-content-specific):** 110 (12.9%)
+- **Total Non-Test Source Modules:** 871
+- **Reusable Framework (non-content-specific):** 110 (12.6%)
   - Engine Foundation (`src/engine/`): 61
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 19
-- **Content-Specific Modules:** 744 (87.1%)
+- **Content-Specific Modules:** 761 (87.4%)
   - Domain Engines (`src/domain/`): 191
   - App Composition & Configs (`src/app/`): 61
   - Storage Adapters & Workers (`src/storage/`): 48
   - Native Bridge (`src/native/`): 1
-  - State Store Hook (`src/hooks/`): 75
-  - UI Screens & Modals (`src/components/`): 363
+  - State Store Hook (`src/hooks/`): 78
+  - UI Screens & Modals (`src/components/`): 377
   - Root Entry & Styles (`src/`): 5
 
 ```bash
@@ -163,7 +163,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (744)
+## 2. Content-Specific Modules (761)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (191)
 
@@ -486,7 +486,7 @@ npx tsx scripts/list-modules.ts --check
 | --- | --- |
 | `src/native/pedigreeBridge.ts` | Content-specific native Android/iOS WebView container bridge (`pedigreeNative`), consumed via `@engine/bridge` contracts. |
 
-### Content-Specific State Controller Hook (`src/hooks/`) (75)
+### Content-Specific State Controller Hook (`src/hooks/`) (78)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -518,6 +518,9 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/slicePorts.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/snapshotWritePatch.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/speciesSelectors.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/startupHydrationTypes.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/startupLanding.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/startupLoad.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/startupSchemaNotice.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/storeFacades.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/storeNoticeActions.ts` | Content-specific application state hook. |
@@ -566,7 +569,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/vaultSlice.tsx` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceRoutes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (363)
+### Content-Specific UI Screens & Modals (`src/components/`) (377)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -619,6 +622,8 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/breeding/useBreedingBindings.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/breeding/useBreedingLoggerForm.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/breeding/useBreedingOutcomeFormState.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/breeding/useBreedingOutcomeModal.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/breeding/useBreedingPairingPreview.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/BreedingCalendarPanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/BreedingScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/BreedPicker.tsx` | Content-specific React screen, panel, or modal component. |
@@ -692,6 +697,8 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/EngineExtractionSection.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/external-importer/ArchiveStagingSection.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/external-importer/ExternalImporterHeader.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/external-importer/externalImporterMessages.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/external-importer/externalImporterStaging.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/external-importer/externalImporterTypes.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/external-importer/ImportCommitSection.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/external-importer/ImportMappingSection.tsx` | Content-specific React screen, panel, or modal component. |
@@ -699,7 +706,11 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/external-importer/ImportReviewSection.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/external-importer/ownHerdRosterExport.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/external-importer/PlatformSpeciesSelector.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/external-importer/useExternalImporterArchivePreview.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/external-importer/useExternalImporterBindings.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/external-importer/useExternalImporterCommit.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/external-importer/useExternalImporterDiagnostics.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/external-importer/useExternalImporterSetup.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/ExternalImporterPanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/facility/FacilityPenAssignment.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/facility/FacilityPenCard.tsx` | Content-specific React screen, panel, or modal component. |
@@ -751,6 +762,12 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/HomeSpeciesScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/hub/backupSavedSentence.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/hub/backupSentences.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/hub/hubBackupActionTypes.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/hub/hubBackupArchiveActions.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/hub/hubBackupExportSnapshot.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/hub/hubBackupImportActions.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/hub/hubBackupJsonActions.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/hub/hubBackupMessages.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/hub/HubBackupPanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/hub/hubClasses.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/hub/HubHeader.tsx` | Content-specific React screen, panel, or modal component. |

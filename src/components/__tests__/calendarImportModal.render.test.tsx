@@ -236,7 +236,7 @@ describe('CalendarImportModal', () => {
       const label = Array.from(container.querySelectorAll('label')).find(
         (item) => item.textContent?.trim() === text
       );
-      expect(label?.className).toContain('min-h-[44px]');
+      expect(label?.className).toContain('min-h-11');
       expect(label?.className).toContain('px-2');
     }
     expect(bodyText()).toContain('Read 3 entries in Sample calendar — no breeding pairings ready.');

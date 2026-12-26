@@ -36,9 +36,29 @@ describe('SampleDataNudges', () => {
 
     expect(screen.getByText('Real records sit beside sample animals')).toBeTruthy();
     expect(screen.getByText(/Rabbit: 1 real record, 2 sample animals/)).toBeTruthy();
-    expect(screen.getByRole('button', { name: /remove sample data/i })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: /remove sample data/i }));
+    expect(screen.getByRole('button', { name: 'Remove sample data' })).toBeTruthy();
+  });
+
+  it('asks one confirm that names what will be removed before removing sample data', () => {
+    const onRemove = vi.fn();
+    render(<SampleDataNudges snapshot={snapshot} variant="home" onRemoveSampleAnimals={onRemove} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Remove sample data' }));
+    expect(onRemove).not.toHaveBeenCalled();
+    expect(screen.getByText('Remove 3 sample animals? This cannot be undone.')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, delete' }));
     expect(onRemove).toHaveBeenCalledTimes(1);
+  });
+
+  it('cancels the removal confirm without removing anything', () => {
+    const onRemove = vi.fn();
+    render(<SampleDataNudges snapshot={snapshot} variant="home" onRemoveSampleAnimals={onRemove} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Remove sample data' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Keep' }));
+    expect(onRemove).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Remove sample data' })).toBeTruthy();
   });
 
   it('tells the export surface that sample animals are in the backup and never blocks', () => {

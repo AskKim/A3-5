@@ -358,17 +358,16 @@ describe('module gating in the shell', () => {
 
           // Immediately to the left of Settings: the next sibling in the header's right zone.
           expect(admin.nextElementSibling).toBe(settings);
-          // Settings keeps its Tailwind outline tokens; Admin uses the shared header CSS class
-          // that carries the same 44/38 px square, radius, border, hover and transition.
+          // Settings keeps its Tailwind outline tokens at a 44 px height at both widths.
           for (const token of [
             'rounded-xl',
             'border border-(--workspace-border)',
             'hover:bg-(--workspace-subtle)',
             'min-h-11',
-            'sm:min-h-[38px]',
           ]) {
             expect(settings.className).toContain(token);
           }
+          expect(settings.className).not.toContain('sm:min-h-[38px]');
           expect(admin.className).toContain('header-admin-button');
           expect(admin.className).toContain('p-1');
           for (const icon of [admin.querySelector('svg'), settings.querySelector('svg')]) {

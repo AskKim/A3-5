@@ -15,7 +15,8 @@
 import { AlertTriangle, Sparkles, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type { WorkspaceSnapshot } from '../domain/models';
-import { evaluateSampleDataNudges } from '../domain/sampleDataNudges';
+import { evaluateSampleDataNudges, formatSampleDataRemoval } from '../domain/sampleDataNudges';
+import { ConfirmDeletePrompt } from './ConfirmDeletePrompt';
 
 interface SampleDataNudgesProps {
   snapshot: WorkspaceSnapshot;
@@ -35,10 +36,13 @@ export function SampleDataNudges({
   const nudges = useMemo(() => evaluateSampleDataNudges(snapshot), [snapshot]);
   const [dismissedKey, setDismissedKey] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [confirmingRemove, setConfirmingRemove] = useState(false);
+  const removalSummary = formatSampleDataRemoval(nudges.removalCounts);
+  const isExport = variant === 'export';
 
   if (dismissedKey === nudges.dismissKey) return null;
-  if (variant === 'home' && nudges.rows.length === 0) return null;
-  if (variant === 'export' && nudges.sampleAnimalCount === 0) return null;
+  if (!isExport && nudges.rows.length === 0) return null;
+  if (isExport && nudges.sampleAnimalCount === 0) return null;
 
   const runRemove = async () => {
     if (busy || !onRemoveSampleAnimals) return;
@@ -47,10 +51,11 @@ export function SampleDataNudges({
       await onRemoveSampleAnimals();
     } finally {
       setBusy(false);
+      setConfirmingRemove(false);
     }
   };
 
-  const compactHome = variant === 'home' && compact;
+  const compactHome = !isExport && compact;
   const speciesList = nudges.rows
     .map(
       (row) =>
@@ -64,7 +69,7 @@ export function SampleDataNudges({
 
   return (
     <section
-      aria-label={variant === 'export' ? 'Sample data in this backup' : 'Sample data beside real records'}
+      aria-label={isExport ? 'Sample data in this backup' : 'Sample data beside real records'}
       className={
         compactHome
           ? 'bg-[var(--workspace-surface)] border border-dashed border-[var(--workspace-terracotta)] rounded-xl px-3 py-2 space-y-2'
@@ -79,31 +84,31 @@ export function SampleDataNudges({
         }
       >
         <div className="flex items-start gap-2 min-w-0">
-          {variant === 'export' || compactHome ? (
+          {isExport || compactHome ? (
             <AlertTriangle
               className="w-4 h-4 text-[var(--workspace-terracotta)] mt-0.5 shrink-0"
-              aria-hidden="true"
+              aria-hidden
             />
           ) : (
             <Sparkles
               className="w-4 h-4 text-[var(--workspace-sage)] mt-0.5 shrink-0"
-              aria-hidden="true"
+              aria-hidden
             />
           )}
           <div className="min-w-0 space-y-0.5">
             <p className="text-xs font-semibold text-[var(--workspace-ink)]">
-              {variant === 'export'
+              {isExport
                 ? `${nudges.sampleAnimalCount.toLocaleString()} sample animal${
                     nudges.sampleAnimalCount === 1 ? '' : 's'
                   } will be in this backup`
                 : 'Real records sit beside sample animals'}
             </p>
             <p className="text-[11px] text-[var(--workspace-muted)]">
-              {variant === 'export'
+              {isExport
                 ? 'You can still export. Remove the sample animals first if this backup is for your own herd.'
                 : speciesList}
             </p>
-            {variant === 'home' && !compactHome && (
+            {!isExport && !compactHome && (
               <p className="text-[11px] text-[var(--workspace-muted)]">
                 Sample data is demo-only — remove it whenever you like. Nothing here is blocked.
               </p>
@@ -111,27 +116,43 @@ export function SampleDataNudges({
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {onRemoveSampleAnimals && (
+          {confirmingRemove && (
+            <ConfirmDeletePrompt
+              message={`Remove ${removalSummary}? This cannot be undone.`}
+              onConfirm={() => void runRemove()}
+              onCancel={() => setConfirmingRemove(false)}
+              busy={busy}
+            />
+          )}
+          {onRemoveSampleAnimals && !confirmingRemove && (
             <button
               type="button"
               disabled={busy}
-              onClick={() => void runRemove()}
-              className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-sage)] bg-[var(--workspace-surface)] text-[11px] font-semibold hover:bg-[var(--workspace-subtle)] disabled:opacity-50 inline-flex items-center gap-1.5"
+              onClick={() => setConfirmingRemove(true)}
+              className="min-h-11 px-3 py-1.5 rounded-lg border border-[var(--workspace-sage)] bg-[var(--workspace-surface)] text-[11px] font-semibold hover:bg-[var(--workspace-subtle)] disabled:opacity-50 inline-flex items-center gap-1.5"
             >
-              <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-              Remove sample data
+              {busy ? (
+                'Removing…'
+              ) : (
+                <>
+                  <Trash2 className="w-3.5 h-3.5" aria-hidden />
+                  Remove sample data
+                </>
+              )}
             </button>
           )}
-          <button
-            type="button"
-            aria-label={
-              variant === 'export' ? 'Keep sample animals in this backup' : 'Hide this sample-data reminder'
-            }
-            onClick={() => setDismissedKey(nudges.dismissKey)}
-            className="min-h-[36px] px-2 py-1.5 text-[11px] text-[var(--workspace-muted)] underline"
-          >
-            Dismiss
-          </button>
+          {!confirmingRemove && (
+            <button
+              type="button"
+              aria-label={
+                isExport ? 'Keep sample animals in this backup' : 'Hide this sample-data reminder'
+              }
+              onClick={() => setDismissedKey(nudges.dismissKey)}
+              className="min-h-11 px-2 py-1.5 text-[11px] text-[var(--workspace-muted)] underline inline-flex items-center"
+            >
+              Keep sample animals
+            </button>
+          )}
         </div>
       </div>
     </section>
