@@ -31,7 +31,6 @@ import {
   normalizeRufusLevel,
   readDeclaredSchemaVersion,
 } from '../models';
-import { formatTagMatches } from '../formatTags';
 import {
   extractVirtualEntries,
   normalizeColumnKey,
@@ -791,8 +790,8 @@ function assertNoNewerBackupEntry(entries: VirtualArchiveEntry[]): void {
     }
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) continue;
     const record = parsed as Record<string, unknown>;
-    const isVaultEnvelope = formatTagMatches(record.format, 'pedigree-vault-backup');
-    if (!isVaultEnvelope && !formatTagMatches(record.format, 'pedigree-backup')) continue;
+    const isVaultEnvelope = record.format === 'pedigree-vault-backup';
+    if (!isVaultEnvelope && record.format !== 'pedigree-backup') continue;
     const isEnvelopeRoot =
       isVaultEnvelope || (typeof record.snapshot === 'object' && record.snapshot !== null);
     const declared = readDeclaredSchemaVersion(record, { legacyVersionField: !isEnvelopeRoot });
