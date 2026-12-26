@@ -700,6 +700,7 @@ describe('HealthReferencePanel veterinary PDF folder', () => {
   it('adds picked PDF files, skips non-PDFs and previews the cached file', async () => {
     renderPanel();
     const input = screen.getByLabelText('Open local veterinary PDF files directly');
+    expect(input.getAttribute('accept')).toBe('application/pdf,.pdf');
     const tooBig = pdfFile('huge.pdf');
     Object.defineProperty(tooBig, 'size', { value: 60 * 1024 * 1024 });
     fireEvent.change(input, {
