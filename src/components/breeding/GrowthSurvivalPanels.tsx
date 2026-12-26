@@ -196,7 +196,9 @@ export function GrowthAdgSummaryTable({
         </span>
       </div>
       {rows.length === 0 && (
-        <p className="text-xs text-[var(--workspace-muted)]">No animal matches this filter.</p>
+        <p className="text-xs text-[var(--workspace-muted)]">
+          No animal matches this filter. Clear the filter to show every animal.
+        </p>
       )}
       {/* The hint stays, but only where the table actually scrolls: below `sm` the cards answer it,
           and from `md` up the 38 rem table fits the pane again. */}

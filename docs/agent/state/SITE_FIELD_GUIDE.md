@@ -200,7 +200,7 @@ Everything from here down is for an assistant or a developer. The short version:
 frozen by `verify:contract`; per-route lazy modules so `src/App.tsx` never names a screen; and a long
 gate list run by `npm run verify:gates`, with `npm run build` when imports change. A new page under
 `docs/` must be listed in `docs/README.md` and carry both `PART 1 — FOR HUMANS` and
-`PART 2 — FOR AI / DEVELOPERS` headings, or `audit:docs` inside `verify:gates` fails.
+`PART 2 — FOR AI / DEVELOPERS` headings, or `npm run audit:docs -- --check` reports it (manual check restored 2026-12-26, not in `verify:gates`; `verify:docs` is the gate in `verify:gates`).
 
 ## 4. Data layer
 

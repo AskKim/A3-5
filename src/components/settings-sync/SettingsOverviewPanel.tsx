@@ -46,13 +46,13 @@ type SettingsOverviewPanelProps = Pick<
   | 'activeSpeciesName'
   | 'backupStatus'
   | 'activeJumpSection'
+  | 'activeThemeName'
   | 'onBackToWorkspace'
   | 'baseId'
   | 'defaultSpecies'
   | 'enableJudgeNotebook'
   | 'handleOpenAboutTrigger'
   | 'handleToggleOpenAll'
-  | 'isDark'
   | 'isEverythingOpen'
   | 'jumpToSection'
   | 'onOpenAdmin'
@@ -287,7 +287,7 @@ export function SettingsOverviewHeader(props: SettingsOverviewPanelProps) {
 }
 
 export function SettingsOverviewTopPanel(props: SettingsOverviewPanelProps) {
-  const { activeSpeciesName, baseId, defaultSpecies, enableJudgeNotebook, handleOpenAboutTrigger, isDark, onOpenAdmin, onOpenDevelopment, onOpenHealthReference, onOpenHelpDocs, onOpenImportExportHub, opfsSupported, setEnableJudgeNotebook, subunitOpen, workspaceName } = props;
+  const { activeSpeciesName, activeThemeName, baseId, defaultSpecies, enableJudgeNotebook, handleOpenAboutTrigger, onOpenAdmin, onOpenDevelopment, onOpenHealthReference, onOpenHelpDocs, onOpenImportExportHub, opfsSupported, setEnableJudgeNotebook, subunitOpen, workspaceName } = props;
 
   if (!subunitOpen.top_overview) return null;
 
@@ -429,7 +429,7 @@ export function SettingsOverviewTopPanel(props: SettingsOverviewPanelProps) {
         <div className={`p-2.5 ${CLASSES.n} ${CLASSES.a}`}>
           <span className={`${CLASSES.b} block`}>Active Theme</span>
           <span className={`${CLASSES.c} break-words block mt-0.5`}>
-            {isDark ? 'Dark · Woodland' : 'Light · Warm Parchment'}
+            {activeThemeName}
           </span>
         </div>
       </div>

@@ -14,6 +14,8 @@
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 
 import { parseMoneyToCents } from '../AnimalEditorModal';
+import { useBreedingLoggerForm } from './useBreedingLoggerForm';
+import { useBreedingOutcomeFormState } from './useBreedingOutcomeFormState';
 import { clearFormDraft, readFormDraft, writeFormDraft } from '../../domain/models/helpers';
 
 import {
@@ -59,7 +61,6 @@ import {
   todayDateIso,
   UltrasoundResult,
   createEmptyAnimal,
-  WeightUnit,
 } from '../../domain/models';
 import {
   formatWeightInputValue,
@@ -194,7 +195,8 @@ function describeKitInheritance(dam?: Animal, sire?: Animal, offspringLabel = 'K
   return `No breed or color / variety is recorded on the parents yet — finish these on the Herd page.`;
 }
 
-export type BreedingBindings = ReturnType<typeof useBreedingBindings>;
+export type BreedingScreenDeps = ReturnType<typeof useBreedingBindings>;
+export type BreedingBindings = BreedingScreenDeps;
 
 export function useBreedingBindings(props: BreedingScreenProps) {
   const {
@@ -277,18 +279,12 @@ export function useBreedingBindings(props: BreedingScreenProps) {
   // No silent default: a blank pair is the honest first-run state, because a wrong sire writes the
   // wrong father into the record and its chores. `canSubmitBreeding` keeps the submit button
   // disabled until the user picks both parents.
-  const [sireId, setSireId] = useState<string>('');
-  const [damId, setDamId] = useState<string>('');
-  const [quickAddSire, setQuickAddSire] = useState<boolean>(males.length === 0);
-  const [quickSireName, setQuickSireName] = useState<string>('');
-  const [quickAddDam, setQuickAddDam] = useState<boolean>(females.length === 0);
-  const [quickDamName, setQuickDamName] = useState<string>('');
-  const [bredDateIso, setBredDateIso] = useState<string>(todayDateIso());
-  const [status, setStatus] = useState<BreedingStatus>('Bred');
-  const [serviceFeeDirection, setServiceFeeDirection] = useState<ServiceFeeDirection>('none');
-  const [serviceFeeInput, setServiceFeeInput] = useState<string>('');
-  const [autoCascade, setAutoCascade] = useState<boolean>(true);
-  const [notes, setNotes] = useState<string>('');
+  const [
+    sireId, setSireId, damId, setDamId, quickAddSire, setQuickAddSire, quickSireName,
+    setQuickSireName, quickAddDam, setQuickAddDam, quickDamName, setQuickDamName, bredDateIso,
+    setBredDateIso, status, setStatus, serviceFeeDirection, setServiceFeeDirection,
+    serviceFeeInput, setServiceFeeInput, autoCascade, setAutoCascade, notes, setNotes,
+  ] = useBreedingLoggerForm(males.length === 0, females.length === 0);
   const resolvedCurrency = normalizeCurrencyCode(settings?.currencyCode, 'USD');
   // Draft recovery for a half-typed pairing (not for editing a saved record).
   const breedingDraftKey = `breeding-logger:${speciesProfile.name}`;
@@ -501,43 +497,19 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     isOpen: Boolean(editingRecord),
     onClose: closeOutcomeModal,
   });
-  const [outStatus, setOutStatus] = useState<BreedingStatus>('Born');
-  const [outBirthIso, setOutBirthIso] = useState('');
-  const [outLive, setOutLive] = useState('0');
-  const [outStillborn, setOutStillborn] = useState('0');
-  const [outFostered, setOutFostered] = useState('0');
-  const [outWeaned, setOutWeaned] = useState('0');
-  const [outWeanedDateIso, setOutWeanedDateIso] = useState('');
-  const [outRegisterCount, setOutRegisterCount] = useState('0');
-  // On by default: a kindling of live kits should leave kits in the herd without a second number.
-  const [outAddKitsToHerd, setOutAddKitsToHerd] = useState(true);
-  const [outUltrasoundDateIso, setOutUltrasoundDateIso] = useState('');
-  const [outUltrasoundResult, setOutUltrasoundResult] = useState<UltrasoundResult>('');
-  const [outUltrasoundFetalCount, setOutUltrasoundFetalCount] = useState('');
-  const [outUltrasoundProjectedDueIso, setOutUltrasoundProjectedDueIso] = useState('');
-  const [outNotes, setOutNotes] = useState('');
-  const [outMilestones, setOutMilestones] = useState<
-    Array<{
-      id: string;
-      ageDaysInput: string;
-      label: string;
-      liveCountInput: string;
-      weightInput: string;
-      weightUnit: WeightUnit;
-      entryMode: 'total' | 'avg';
-    }>
-  >([]);
-  const [outOffspringDrafts, setOutOffspringDrafts] = useState<LitterOffspringDraft[]>([]);
-  const [outOverrideInput, setOutOverrideInput] = useState('');
-  const [outConflictError, setOutConflictError] = useState<string | null>(null);
-  const [outShiftPostBirthTasks, setOutShiftPostBirthTasks] = useState(true);
-  const [weanedKitBusyId, setWeanedKitBusyId] = useState<string | null>(null);
-  const [weanedKitsResultByBreedingId, setWeanedKitsResultByBreedingId] = useState<
-    Record<string, { added: number; existingBefore: number }>
-  >({});
-  const [kindlingKitsResultByBreedingId, setKindlingKitsResultByBreedingId] = useState<
-    Record<string, { added: number; existingBefore: number }>
-  >({});
+  const [
+    outStatus, setOutStatus, outBirthIso, setOutBirthIso, outLive, setOutLive, outStillborn,
+    setOutStillborn, outFostered, setOutFostered, outWeaned, setOutWeaned, outWeanedDateIso,
+    setOutWeanedDateIso, outRegisterCount, setOutRegisterCount, outAddKitsToHerd,
+    setOutAddKitsToHerd, outUltrasoundDateIso, setOutUltrasoundDateIso, outUltrasoundResult,
+    setOutUltrasoundResult, outUltrasoundFetalCount, setOutUltrasoundFetalCount,
+    outUltrasoundProjectedDueIso, setOutUltrasoundProjectedDueIso, outNotes, setOutNotes,
+    outMilestones, setOutMilestones, outOffspringDrafts, setOutOffspringDrafts, outOverrideInput,
+    setOutOverrideInput, outConflictError, setOutConflictError, outShiftPostBirthTasks,
+    setOutShiftPostBirthTasks, weanedKitBusyId, setWeanedKitBusyId, weanedKitsResultByBreedingId,
+    setWeanedKitsResultByBreedingId, kindlingKitsResultByBreedingId,
+    setKindlingKitsResultByBreedingId,
+  ] = useBreedingOutcomeFormState();
   const breedingSubmitLock = useAsyncSubmitLock({ postSettleCooldownMs: 300 });
   const recalcTasksLock = useAsyncKeyedLock();
 

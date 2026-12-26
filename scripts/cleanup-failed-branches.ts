@@ -122,8 +122,8 @@ export const PROTECTED_FAILED_BRANCHES = [
   'failed-1797425408934-022acf1',
 ] as const;
 
-export const ISSUE_MARKER = '<!-- failed-branch-cleanup -->';
-export const ISSUE_LABEL = 'failed-branch-cleanup';
+const ISSUE_MARKER = '<!-- failed-branch-cleanup -->';
+const ISSUE_LABEL = 'failed-branch-cleanup';
 const FAILED_PREFIX = 'failed-';
 
 export function formatAge(ageHours: number): string {
@@ -294,11 +294,21 @@ export function formatCleanupReport(summary: CleanupSummary): string {
       );
     }
   }
-  if (summary.otherKept.length > 0) {
+  const otherReasonItems = summary.otherKept.filter((item) => item.outcome !== 'kept-too-recent');
+  const tooRecentItems = summary.otherKept.filter((item) => item.outcome === 'kept-too-recent');
+  if (otherReasonItems.length > 0) {
     lines.push('', '## Kept for another reason', '', '| Branch | Tip | Outcome | Why kept |', '| --- | --- | --- | --- |');
-    for (const item of summary.otherKept) {
+    for (const item of otherReasonItems) {
       lines.push(
         `| \`${escapeCell(item.branch)}\` | \`${escapeCell(item.tip.slice(0, 7))}\` | ${item.outcome} | ${escapeCell(item.reason)} |`
+      );
+    }
+  }
+  if (tooRecentItems.length > 0) {
+    lines.push('', '## Kept because too recent', '', '| Branch | Tip | Age | Why kept |', '| --- | --- | ---: | --- |');
+    for (const item of tooRecentItems) {
+      lines.push(
+        `| \`${escapeCell(item.branch)}\` | \`${escapeCell(item.tip.slice(0, 7))}\` | ${formatAge(item.ageHours)} | ${escapeCell(item.reason)} |`
       );
     }
   }
@@ -595,6 +605,111 @@ function listAlreadyQueuedRescues(cwd: string): Set<string> {
   return queued;
 }
 
+const DOC_INDEX_FILES = new Set([
+  'docs/README.md',
+  'docs/agent/README.md',
+  'docs/agent/LIVE_DOCS.txt',
+]);
+
+function isValidAdditiveDocLine(relPath: string, line: string): boolean {
+  const trimmed = line.trim();
+  if (!trimmed) return false;
+  if (relPath.endsWith('.md')) return trimmed.startsWith('|') && trimmed.endsWith('|');
+  return !/\s/.test(trimmed);
+}
+
+/**
+ * Resolve strictly additive conflicts in `docs/README.md`, `docs/agent/README.md`, and
+ * `docs/agent/LIVE_DOCS.txt` by inspecting `:1:`/`:2:`/`:3:` stages with `git merge-file --diff3`.
+ * Refuses any hunk that modifies or deletes a base line or carries non-row/non-path text.
+ */
+function resolveAdditiveDocIndexConflict(
+  cwd: string,
+  relPath: string
+): { ok: true } | { ok: false; reason: string } {
+  const base = git(cwd, ['show', `:1:${relPath}`]);
+  const ours = git(cwd, ['show', `:2:${relPath}`]);
+  const theirs = git(cwd, ['show', `:3:${relPath}`]);
+  if (base.status !== 0 || ours.status !== 0 || theirs.status !== 0) {
+    return { ok: false, reason: `${relPath}: not a 3-way additive conflict` };
+  }
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rescue-doc-index-'));
+  try {
+    const basePath = path.join(tempDir, 'base');
+    const oursPath = path.join(tempDir, 'ours');
+    const theirsPath = path.join(tempDir, 'theirs');
+    fs.writeFileSync(basePath, base.stdout, 'utf8');
+    fs.writeFileSync(oursPath, ours.stdout, 'utf8');
+    fs.writeFileSync(theirsPath, theirs.stdout, 'utf8');
+    const mergeRes = runCmd(
+      'git',
+      ['merge-file', '--diff3', '-p', '--marker-size=15', '-L', 'OURS', '-L', 'BASE', '-L', 'THEIRS', oursPath, basePath, theirsPath],
+      cwd
+    );
+    if (!mergeRes.stdout && mergeRes.status !== 0) {
+      return { ok: false, reason: `${relPath}: git merge-file failed` };
+    }
+    const startMarker = `${'<'.repeat(15)} OURS`;
+    const baseMarker = `${'|'.repeat(15)} BASE`;
+    const sepMarker = '='.repeat(15);
+    const endMarker = `${'>'.repeat(15)} THEIRS`;
+    const lines = mergeRes.stdout.split('\n');
+    const existingSet = new Set(ours.stdout.split('\n').map((line) => line.trim()).filter(Boolean));
+    const output: string[] = [];
+    let i = 0;
+    while (i < lines.length) {
+      if (lines[i] !== startMarker) {
+        output.push(lines[i]);
+        i++;
+        continue;
+      }
+      i++;
+      const oursHunk: string[] = [];
+      while (i < lines.length && lines[i] !== baseMarker) {
+        oursHunk.push(lines[i]);
+        i++;
+      }
+      if (lines[i] !== baseMarker) return { ok: false, reason: `${relPath}: malformed conflict marker` };
+      i++;
+      const baseHunk: string[] = [];
+      while (i < lines.length && lines[i] !== sepMarker) {
+        baseHunk.push(lines[i]);
+        i++;
+      }
+      if (lines[i] !== sepMarker) return { ok: false, reason: `${relPath}: malformed conflict marker` };
+      i++;
+      const theirsHunk: string[] = [];
+      while (i < lines.length && lines[i] !== endMarker) {
+        theirsHunk.push(lines[i]);
+        i++;
+      }
+      if (lines[i] !== endMarker) return { ok: false, reason: `${relPath}: malformed conflict marker` };
+      i++;
+
+      if (baseHunk.some((line) => line.trim().length > 0)) {
+        return { ok: false, reason: `${relPath}: conflict edits or deletes an existing line` };
+      }
+      const allLines = [...oursHunk, ...theirsHunk];
+      if (allLines.some((line) => !isValidAdditiveDocLine(relPath, line))) {
+        return { ok: false, reason: `${relPath}: conflict contains non-additive text` };
+      }
+      for (const line of oursHunk) output.push(line);
+      for (const line of theirsHunk) {
+        const trimmed = line.trim();
+        if (!existingSet.has(trimmed)) {
+          existingSet.add(trimmed);
+          output.push(line);
+        }
+      }
+    }
+    fs.writeFileSync(path.join(cwd, relPath), output.join('\n'), 'utf8');
+    gitOrThrow(cwd, ['add', '--', relPath]);
+    return { ok: true };
+  } finally {
+    fs.rmSync(tempDir, { recursive: true, force: true });
+  }
+}
+
 type RescueResult =
   | { ok: true; queuedBranch: string; ranChecks: true }
   | { ok: false; kind: 'conflict' | 'checks' | 'error'; reason: string };
@@ -636,12 +751,25 @@ function rescueBranch(
 
     if (unmergedFiles.length > 0) {
       const regenPatterns = loadRegeneratedPatterns(worktreeDir);
-      const realConflicts = unmergedFiles.filter((file) => !regenPatterns.some((re) => re.test(file)));
+      const isRegen = (file: string) => regenPatterns.some((re) => re.test(file));
+      // Owner policy: prefer origin/main on conflicted test files so deleted/refactored tests do not block rescuing source edits.
+      const isTestFile = (file: string) => /(?:^|\/)__tests__\/|\.(?:test|spec)\.[cm]?[jt]sx?$/.test(file);
+      const realConflicts = unmergedFiles.filter(
+        (file) => !isRegen(file) && !DOC_INDEX_FILES.has(file) && !isTestFile(file)
+      );
       if (realConflicts.length > 0) {
         git(worktreeDir, ['merge', '--abort']);
         return { ok: false, kind: 'conflict', reason: `conflict in ${realConflicts.slice(0, 4).join(', ')}` };
       }
       for (const relPath of unmergedFiles) {
+        if (DOC_INDEX_FILES.has(relPath)) {
+          const resolved = resolveAdditiveDocIndexConflict(worktreeDir, relPath);
+          if (!resolved.ok) {
+            git(worktreeDir, ['merge', '--abort']);
+            return { ok: false, kind: 'conflict', reason: resolved.reason };
+          }
+          continue;
+        }
         if (git(worktreeDir, ['cat-file', '-e', `HEAD:${relPath}`]).status === 0) {
           gitOrThrow(worktreeDir, ['checkout', '--ours', '--', relPath]);
           gitOrThrow(worktreeDir, ['add', '--', relPath]);

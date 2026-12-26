@@ -339,7 +339,3 @@ type WorkspaceStoreUnfacetedKeys = Exclude<
 >;
 type AssertNever<T extends never> = T;
 
-/** Identity selectors. They add no behavior; they name a part of the store for a consumer. */
-export const selectShellFacade = (
-  store: WorkspaceStore,
-): WorkspaceStoreShellFacade => store;

@@ -58,3 +58,11 @@ backups/
 /desktop-wrapper/src-tauri/webview2-fixed-runtime/
 # Updater signing private key: never commit it; keep it in a GitHub secret.
 /desktop-wrapper/updater-signing.key
+
+# Private keys and signing/Google config never belong in the tree.
+*.pem
+*.p12
+*.pfx
+*.key
+keystore.properties
+google-services.json

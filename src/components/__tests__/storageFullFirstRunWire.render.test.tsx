@@ -15,7 +15,6 @@
 
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { buildEmptyShellSnapshot } from '../../domain/models';
 import type { GettingStartedChoice } from '../GettingStartedScreen';
 import type { GettingStartedSaveOutcome } from '../../domain/onboarding';
 import {

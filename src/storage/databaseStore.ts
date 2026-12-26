@@ -54,8 +54,8 @@ import { validateSqliteFileHeader } from '../domain/inputSanitization';
 import { beginDatabaseWrite, publishDatabaseChange, type DatabaseLane } from './databaseChange';
 
 // A reader imports the event from `./databaseChange` directly, so this module stays out of the
-// boot chunk; these re-exports keep one name for every caller and test.
-export { subscribeDatabaseChange, resetDatabaseChangeForTests } from './databaseChange';
+// boot chunk; this re-export keeps one name for every caller.
+export { subscribeDatabaseChange } from './databaseChange';
 export type { DatabaseChangeEvent, DatabaseLane } from './databaseChange';
 
 /** This module's diagnostic line; every event here is storage, so only level and words vary. */

@@ -74,7 +74,9 @@
   --workspace-surface: #faf5eb;
   --workspace-subtle: #e6dac6;
   --workspace-border: #cfc0a8;
-  --workspace-control-border: #cfc0a8;
+  /* Decision 2026-12-24-add-accessible-high-contrast-palette: control boundary clears 3:1
+     on canvas, surface and subtle; the soft --workspace-border stays for panels. */
+  --workspace-control-border: #81796f;
   --workspace-ink: #241e18;
   --workspace-muted: #63584a;
   --workspace-sage: #2d5e3f;
@@ -117,7 +119,8 @@
   --workspace-surface: #172219;
   --workspace-subtle: #212f24;
   --workspace-border: #2e4032;
-  --workspace-control-border: #2e4032;
+  /* Matches the dark runtime control border so the static gate measures what paints. */
+  --workspace-control-border: #8c8f87;
   --workspace-ink: #efece4;
   --workspace-muted: #a7b4a6;
   --workspace-sage: #8dd6a3;
@@ -297,8 +300,8 @@ select[class*='workspace-border']:not(:hover),
 select[class*='border-(--workspace-border)']:not(:hover),
 textarea[class*='workspace-border']:not(:hover),
 [role='button'][class*='workspace-border']:not(:hover),
-input[class*='workspace-border']:not(:focus-visible),
-input[class*='border-(--workspace-border)']:not(:focus-visible) {
+input[class*='workspace-border'],
+input[class*='border-(--workspace-border)'] {
   border-color: var(--workspace-control-border);
 }
 
@@ -1104,6 +1107,16 @@ body:has([data-g]) [aria-label='Settings'] {
   font-size: 18px;
 }
 
+/* Home hub card header: let the action cluster wrap below a name that would otherwise be
+   squeezed until a word such as "Rabbit" breaks across two lines on narrow cards. */
+.hs-head {
+  flex-wrap: wrap;
+}
+
+.hs-head > div:first-child {
+  min-width: 4.5rem;
+}
+
 /* Home hub species cards at true high zoom (200% of a 390 px phone and narrower; 195 px and
    98 px CSS widths): each card wraps its own header, alert and memo rows so Open Hub, View
    Breeding Record, Open Memo Pad, Open All species Memo Pad and the memo close button stay on
@@ -1556,6 +1569,26 @@ body:has([data-g]) [aria-label='Settings'] {
   }
 }
 
+/* Root font size above 150% (24 px) at a 390 px phone: media queries ignore a root font size set
+   on <html>, so App.tsx marks <html data-large-text>. The header then uses the same wrapping
+   layout as the phone rules above: the Settings button drops under the wordmark, and the Settings
+   screen's Back to All Species control lets its label wrap inside the header card. */
+[data-large-text] .safe-area-header {
+  flex-wrap: wrap;
+}
+[data-large-text] .safe-area-header > div:last-child {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+[data-large-text] .settings-screen [data-back-control] {
+  max-width: 100%;
+  white-space: normal;
+}
+[data-large-text] .settings-screen [data-back-control] > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 /* Prompts Directory and the Import/Export Backup section at 390 px and 400% zoom (98 px page):
    trim the section and card padding; stack each prompt's View Source / Hide Source button under
    the row at full card width so its label wraps instead of collapsing into a clipped column. */
@@ -1625,12 +1658,6 @@ body:has([data-g]) [aria-label='Settings'] {
 
   .settings-screen input::placeholder {
     font-size: 2.5px !important;
-  }
-
-  .settings-screen .line-clamp-1 {
-    display: block;
-    overflow: visible;
-    -webkit-line-clamp: unset;
   }
 
   .settings-screen .settings-theme-preset > div:first-child {
@@ -1870,8 +1897,7 @@ html.pedigree-low-power [class*='backdrop-blur'] {
     white-space: normal;
   }
 
-  #root [class~='grid']:not(.pedigree-pinch-viewport *),
-  #root [class~='inline-grid']:not(.pedigree-pinch-viewport *) {
+  #root [class~='grid']:not(.pedigree-pinch-viewport *) {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -1900,14 +1926,14 @@ html.pedigree-low-power [class*='backdrop-blur'] {
 
   #root :is(
       [class~='px-1'], [class~='px-1.5'], [class~='px-2'], [class~='px-2.5'], [class~='px-3'],
-      [class~='px-3.5'], [class~='px-4'], [class~='px-5'], [class~='px-6'], [class~='px-8']
+      [class~='px-3.5'], [class~='px-4'], [class~='px-5'], [class~='px-6']
     ):not(.pedigree-pinch-viewport *):not(.sr-only) {
     padding-inline: 0.125rem;
   }
 
   #root :is(
       [class~='py-1'], [class~='py-1.5'], [class~='py-2'], [class~='py-2.5'], [class~='py-3'],
-      [class~='py-3.5'], [class~='py-4'], [class~='py-5'], [class~='py-6'], [class~='py-8']
+      [class~='py-3.5'], [class~='py-4'], [class~='py-6'], [class~='py-8']
     ):not(.pedigree-pinch-viewport *):not(.sr-only) {
     padding-block: 0.125rem;
   }

@@ -274,6 +274,9 @@ describe('cleanup-failed-branches', () => {
     expect(summary.deleted).toBe(0);
     expect(summary.processed[0].outcome).toBe('kept-too-recent');
     expect(branchExists(fx, 'failed-7000-recent')).toBe(true);
+    const body = formatCleanupReport(summary);
+    expect(body).toContain('## Kept because too recent');
+    expect(body).not.toContain('## Kept for another reason');
   });
 
   it('keeps every branch when the remote cannot be read, on any doubt', async () => {
@@ -391,6 +394,87 @@ describe('cleanup-failed-branches', () => {
     expect(rescued.deletedStale).toBe(1);
     expect(branchExists(fx, 'failed-9200-a-conflict')).toBe(false);
     expect(branchExists(fx, 'failed-9200-b-clean')).toBe(true);
+  });
+
+  it('rescues a branch with strictly additive conflicts in docs/README.md and docs/agent/LIVE_DOCS.txt', async () => {
+    const fx = setupFixture();
+    writeFile(fx.dev, 'docs/README.md', '| Doc | Purpose |\n| --- | --- |\n| `a.md` | base |\n');
+    writeFile(fx.dev, 'docs/agent/LIVE_DOCS.txt', 'docs/a.md\n');
+    git(fx.dev, ['add', '-A']);
+    git(fx.dev, ['commit', '-q', '-m', 'seed doc indexes']);
+    const seededSha = git(fx.dev, ['rev-parse', 'HEAD']);
+    git(fx.dev, ['push', '-q', 'origin', 'main']);
+
+    // Incoming branch adds row b
+    git(fx.dev, ['checkout', '-q', '-b', 'doc-theirs', seededSha]);
+    writeFile(fx.dev, 'docs/README.md', '| Doc | Purpose |\n| --- | --- |\n| `a.md` | base |\n| `b.md` | theirs |\n');
+    writeFile(fx.dev, 'docs/agent/LIVE_DOCS.txt', 'docs/a.md\ndocs/b.md\n');
+    git(fx.dev, ['add', '-A']);
+    git(fx.dev, ['commit', '-q', '-m', 'add b doc']);
+    pushFailedBranch(fx, 'failed-9300-doc-index', git(fx.dev, ['rev-parse', 'HEAD']));
+
+    // Main adds row c at the exact same spot
+    git(fx.dev, ['checkout', '-q', '-B', 'main', seededSha]);
+    writeFile(fx.dev, 'docs/README.md', '| Doc | Purpose |\n| --- | --- |\n| `a.md` | base |\n| `c.md` | main |\n');
+    writeFile(fx.dev, 'docs/agent/LIVE_DOCS.txt', 'docs/a.md\ndocs/c.md\n');
+    git(fx.dev, ['add', '-A']);
+    git(fx.dev, ['commit', '-q', '-m', 'add c doc']);
+    git(fx.dev, ['push', '-q', 'origin', 'main']);
+
+    const { summary } = await runCleanup(fx, {
+      rescue: true,
+      now: Math.floor(Date.now() / 1000) + 3600,
+      runRescueChecks: () => ({ ok: true, detail: 'ok' }),
+    });
+
+    expect(summary.rescued).toBe(1);
+    const rescued = summary.processed.find((item) => item.branch === 'failed-9300-doc-index');
+    expect(rescued?.outcome).toBe('rescued');
+    expect(branchExists(fx, rescued!.queuedBranch!)).toBe(true);
+    git(fx.work, ['fetch', '-q', 'origin', rescued!.queuedBranch!]);
+    const readme = git(fx.work, ['show', `origin/${rescued!.queuedBranch!}:docs/README.md`]);
+    expect(readme).toContain('| `c.md` | main |');
+    expect(readme).toContain('| `b.md` | theirs |');
+    const liveDocs = git(fx.work, ['show', `origin/${rescued!.queuedBranch!}:docs/agent/LIVE_DOCS.txt`]);
+    expect(liveDocs).toContain('docs/c.md');
+    expect(liveDocs).toContain('docs/b.md');
+  });
+
+  it('rescues a branch with a conflicted test file by keeping origin/main for the test', async () => {
+    const fx = setupFixture();
+    writeFile(fx.dev, 'src/__tests__/sample.test.ts', 'export const v = "base";\n');
+    git(fx.dev, ['add', '-A']);
+    git(fx.dev, ['commit', '-q', '-m', 'add test']);
+    const seededSha = git(fx.dev, ['rev-parse', 'HEAD']);
+    git(fx.dev, ['push', '-q', 'origin', 'main']);
+
+    // Incoming branch edits both a source file and the test file
+    git(fx.dev, ['checkout', '-q', '-b', 'src-plus-test', seededSha]);
+    writeFile(fx.dev, 'src/rescuedFeature.ts', 'export const feature = true;\n');
+    writeFile(fx.dev, 'src/__tests__/sample.test.ts', 'export const v = "theirs";\n');
+    git(fx.dev, ['add', '-A']);
+    git(fx.dev, ['commit', '-q', '-m', 'feature and conflicting test']);
+    pushFailedBranch(fx, 'failed-9400-test-conflict', git(fx.dev, ['rev-parse', 'HEAD']));
+
+    // Main edits the test file
+    git(fx.dev, ['checkout', '-q', '-B', 'main', seededSha]);
+    writeFile(fx.dev, 'src/__tests__/sample.test.ts', 'export const v = "main";\n');
+    git(fx.dev, ['add', '-A']);
+    git(fx.dev, ['commit', '-q', '-m', 'main updates test']);
+    git(fx.dev, ['push', '-q', 'origin', 'main']);
+
+    const { summary } = await runCleanup(fx, {
+      rescue: true,
+      now: Math.floor(Date.now() / 1000) + 3600,
+      runRescueChecks: () => ({ ok: true, detail: 'ok' }),
+    });
+
+    expect(summary.rescued).toBe(1);
+    const rescued = summary.processed.find((item) => item.branch === 'failed-9400-test-conflict');
+    expect(rescued?.outcome).toBe('rescued');
+    git(fx.work, ['fetch', '-q', 'origin', rescued!.queuedBranch!]);
+    expect(git(fx.work, ['show', `origin/${rescued!.queuedBranch!}:src/rescuedFeature.ts`])).toContain('feature = true');
+    expect(git(fx.work, ['show', `origin/${rescued!.queuedBranch!}:src/__tests__/sample.test.ts`])).toContain('v = "main"');
   });
 
   it('extracts failed gate names and formats ages', () => {

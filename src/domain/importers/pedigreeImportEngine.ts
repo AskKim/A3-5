@@ -126,7 +126,7 @@ const SHOW_LABEL_RE = /^(?:show\s*(?:wins?|results?)?|legs?\s*(?:at|from)|wins?\
  * (`Legs: 3`, `Show: 3 legs`) is not a named show — it stays a plain `level` count — so a number can
  * never invent a show the breeder did not record.
  */
-export function parseShowLine(rawShowLine: string): { showName: string; showAward: string } | null {
+function parseShowLine(rawShowLine: string): { showName: string; showAward: string } | null {
   const text = sanitizeSingleLineText(rawShowLine, 240).trim();
   if (!text || /^(?:\d+\s*legs?|no\s*show|none|n\/a|-)$/i.test(text)) return null;
   if (/^\d+$/.test(text)) return null;

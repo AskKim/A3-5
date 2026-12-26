@@ -11,7 +11,6 @@
  */
 
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { strToU8, zipSync } from 'fflate';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Animal, AnimalPhoto, SpeciesProfile } from '../../domain/models';
 import type { AnimalImportConflict } from '../../domain/importers/conflictResolver';

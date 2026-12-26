@@ -32,10 +32,11 @@ import {
   createRehearsalTempRoot,
   REHEARSAL_VITEST_CONFIG,
 } from './lib/extractionRehearsal';
-import { ENGINE_DIR, FEATURES_DIR, UTILS_DIR } from './lib/framework-paths';
+import { ENGINE_DIR, FEATURES_DIR, requireEngineSubmodule, UTILS_DIR } from './lib/framework-paths';
 import { buildNodeCliCommand } from './lib/processCommand';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
+requireEngineSubmodule('[verify:extraction]', ROOT);
 const FILES_TO_COPY = ['tsconfig.json', 'tsconfig.engine.json', 'vitest.setup.jsdom.ts'];
 
 /**

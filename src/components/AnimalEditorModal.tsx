@@ -12,29 +12,19 @@
  * baseline presets (`New Zealand Red -> A_ B_ C_ D_ ee ww`, etc.) when editing Rabbits.
  */
 
-import { CalendarDays, X } from 'lucide-react';
-import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { X } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   useAnimalEditorModalState,
-  splitIsoDateParts,
 } from './animalEditor/useAnimalEditorModalState';
 import { useAnimalEditorRules } from './animalEditor/useAnimalEditorRules';
 import {
-  DETAILS_BODY_CLASS,
-  DETAILS_CLASS,
-  DETAILS_SUMMARY_CLASS,
-  FIELD_ERROR_CLASS,
-  FIELD_INPUT_CLASS,
-  FIELD_INPUT_MONO_CLASS,
-  FIELD_LABEL_CLASS,
   ICON_ACTION_REST,
   MUTED_TEXT_XS_CLASS,
-  NOTES_INPUT_CLASS,
 } from './animalEditor/animalEditorClasses';
 import { EarNumberCollisionDialog } from './animalEditor/EarNumberCollisionDialog';
 import { AnimalEditorOffloadPrompt } from './animalEditor/AnimalEditorOffloadPrompt';
 import { AnimalEditorPhotoSection } from './animalEditor/AnimalEditorPhotoSection';
-import { AnimalEditorGeneticsSection } from './animalEditor/AnimalEditorGeneticsSection';
 import { AnimalEditorSpeciesFields } from './animalEditor/AnimalEditorSpeciesFields';
 import {
   AnimalEditorOptionalDetailsFields,
@@ -48,7 +38,6 @@ import { AnimalEditorFooter } from './animalEditor/AnimalEditorFooter';
 import { AnimalEditorSaveFeedback } from './animalEditor/AnimalEditorSaveFeedback';
 import {
   resolveHerdBreedSpelling,
-  suggestHerdBreedForTypedVariety,
 } from '../domain/breedSpelling';
 import type { ShowEvent, WorkspaceSnapshot } from '../domain/models';
 import { ModuleOwned } from './ModuleOwned';
@@ -64,107 +53,44 @@ import {
 } from '../domain/models/animalEditorGuards';
 import { hasShowWithJudgeResult } from '../domain/showResults';
 import {
-  collectSampleManagedAnimalIds,
-  isSampleTestingId,
   todayDateIso,
 } from '../domain/models/helpers';
 import {
-  AnimalConcurrentConflictField,
   AnimalSaveDraft,
   ConcurrentEditConflictError,
-  findAllSpeciesDuplicateTattooPeers,
-  findEarNumberCollisions,
-  findOffspringRequiringParentSex,
 } from '../domain/animalConflicts';
 import {
-  CageAssignmentCapacityWarning,
-  evaluateAnimalActiveWithdrawal,
-  evaluateCageAssignmentCapacityWarning,
-  evaluateSpeciesCagesOccupancy,
   evaluateWithdrawalDispositionWarning,
-  isCageOccupyingAnimal,
-  normalizeCageLabelKey,
-  WithdrawalDispositionWarning,
 } from '../domain/alerts';
 import {
-  extractHomozygousCoatClearances,
-  getAnimalCarrierDisclosures,
-  getCarrierTraitSuggestionsForSpecies,
-  normalizeCarrierTraitList,
   reconcileCarrierTraitLists,
 } from '../domain/carrierGenetics';
 import {
-  buildPresetGenotypeWithConfirmations,
-  getGeneticsSpecForSpecies,
-  getSpeciesVarietyPresets,
   parseGenotypeString,
 } from '../domain/geneticsEngine';
 import {
   ImageOptimizationPresetId,
   OptimizedImagePayload,
-  resolveImageOptimizationPreset,
 } from '../domain/imageOptimizationSpec';
 import {
   Animal,
-  AnimalStatus,
   BiologicalSex,
   CageLocation,
   CareLog,
-  ClearedCarrierRecord,
-  doesAnimalNeedAttention,
-  getSpeciesIdentifierLabels,
-  getSpeciesParentLabels,
-  isAnimalArchived,
-  isSameSpecies,
-  normalizeCurrencyCode,
-  normalizeCullKind,
-  normalizeOwnershipType,
-  normalizeEarNumberUniqueness,
-  normalizeRufusLevel,
   SpeciesProfile,
-  speciesAgeWarning,
   WeightUnit,
 } from '../domain/models';
 import {
-  formatWeightInputValue,
-  getWeightInputError,
-  getWeightInputMeta,
   parseWeightInputToGrams,
 } from '../domain/models/weightInput';
-import { WeightField } from './WeightUnitSelect';
 import { clearFormDraft, readFormDraft, writeFormDraft } from '../domain/models/helpers';
-import {
-  buildSpeciesHerdMap,
-  calculatePairingCoi,
-  wouldCreateCycle,
-} from '../domain/pedigreeCalculator';
-import {
-  MAX_PHOTO_BATCH_COUNT,
-  MAX_PHOTO_UPLOAD_BYTES,
-  validateUploadFileSize,
-} from '../domain/inputSanitization';
-import { isAppRouteEnabled } from '../app/ModuleHider';
-import {
-  getImageOptimizerPort,
-  photoOffNoticeForAssessment,
-} from '../app/ports/imageOptimizer';
-import { useAccessibleDialog } from '@utils/useAccessibleDialog';
-import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { DialogScrollBody, DialogShell } from './DialogShell';
 import {
   AnimalEditorRemoteUpdateBanner,
   AnimalEditorIdentityFields,
   AnimalEditorDuplicateNote,
   AnimalEditorSexAndStatusFields,
-  AnimalEditorOwnershipFields,
-  AnimalEditorSaleDetails,
-  AnimalEditorLossDetails,
-  AnimalEditorVisibilityToggles,
-  AnimalEditorShowcasePanel,
-  AnimalEditorCullPanel,
-  AnimalEditorLineageParents,
 } from './herd/AnimalEditorSections';
-import { RecordField } from './RecordField';
 
 export const parseMoneyToCents = (raw: string): number => {
   const parsed = Number.parseFloat(raw.trim());

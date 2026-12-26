@@ -85,7 +85,7 @@ export type SnapshotReadContext = 'snapshot' | 'live';
  * at most — and far below a phone-breaking count: a 250 MB file of tiny rows can hold millions.
  * The cap is the same for both reads; only the words differ so a live keeper herd never names a file.
  */
-export const MAX_SNAPSHOT_TABLE_ROWS = 25_000;
+const MAX_SNAPSHOT_TABLE_ROWS = 25_000;
 
 /** The table a capped read names, from its `FROM` clause; `records` when it cannot be read. */
 function tableNameOf(sql: string): string {

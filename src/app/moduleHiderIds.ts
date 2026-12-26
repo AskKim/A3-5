@@ -608,7 +608,7 @@ export function isRouteVisibleWithHidden(
   return SHELL_ROUTE_IDS.includes(routeId) || !isHidden(routeId);
 }
 
-export const SANDBOX_MODULE_OVERRIDES_STORAGE_KEY = 'pedigree.dev.moduleStatusOverrides.v1';
+const SANDBOX_MODULE_OVERRIDES_STORAGE_KEY = 'pedigree.dev.moduleStatusOverrides.v1';
 
 type SandboxOverrideListener = () => void;
 const sandboxOverrideListeners = new Set<SandboxOverrideListener>();
