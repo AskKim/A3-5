@@ -82,8 +82,8 @@ const PAIRS: readonly PairRule[] = [
   { fg: 'danger', bg: 'surface', min: TEXT_MIN, what: 'error text on a card' },
   { fg: 'danger', bg: 'terracotta-tint', min: TEXT_MIN, what: 'error text on a warning panel' },
   { fg: 'on-danger', bg: 'danger', min: TEXT_MIN, what: 'text on a filled danger button' },
-  // Decision 2026-12-25 (PREFLIGHT-WARTS R1 / Bo): control borders clear 3:1 in both themes.
-  // Decorative card and chip borders stay soft under decision 2026-12-24-restore-alpha-1-warm-palette-and-picker.
+  // Decision 2026-12-24-add-accessible-high-contrast-palette: default-palette control borders clear
+  // the 3:1 non-text floor; the soft `border` pairs stay suspended for panels and chips.
   { fg: 'control-border', bg: 'canvas', min: NON_TEXT_MIN, what: 'control boundary on the page' },
   { fg: 'control-border', bg: 'surface', min: NON_TEXT_MIN, what: 'control boundary on a card' },
   { fg: 'control-border', bg: 'subtle', min: NON_TEXT_MIN, what: 'control boundary on a raised row' },

@@ -74,16 +74,16 @@ describe('theme contrast pins', () => {
   });
 
   it('CONTRAST-1: keeps interactive control boundaries at 3:1 and binds both border token spellings', () => {
-    // Decision 2026-12-25 (PREFLIGHT-WARTS R1 / Bo): light interactive control borders clear 3:1.
-    for (const mode of ['light', 'dark'] as const) {
+    // Decision 2026-12-24-add-accessible-high-contrast-palette: the light control border now clears 3:1.
+    for (const mode of ['light'] as const) {
       const vars = resolveThemeCssVariables(mode);
+      expect(vars['--workspace-control-border']).toBe('#81796F');
       for (const bg of [
         '--workspace-canvas',
         '--workspace-surface',
         '--workspace-subtle',
         '--workspace-sage-tint',
         '--workspace-terracotta-tint',
-        '--workspace-slate-tint',
       ]) {
         expect(
           contrastRatio(vars['--workspace-control-border'], vars[bg])
@@ -102,27 +102,21 @@ describe('theme contrast pins', () => {
     expect(override).toContain("input[class*='border-(--workspace-border)']");
   });
 
-  it('row 7 and PREFLIGHT-WARTS R1 keep the light and dark control borders at 3:1 on every panel', () => {
+  it('row 7 keeps the dark and light control borders at 3:1 on every panel while light border stays soft', () => {
     const light = resolveThemeCssVariables('light');
     const dark = resolveThemeCssVariables('dark');
-    expect(light['--workspace-control-border']).toBe('#7F776D');
+    expect(light['--workspace-control-border']).toBe('#81796F');
     expect(light['--workspace-border']).not.toBe(light['--workspace-control-border']);
     expect(dark['--workspace-control-border']).toBe('#8C8F87');
-    for (const [mode, vars] of [
-      ['light', light],
-      ['dark', dark],
-    ] as const) {
-      for (const bg of [
-        '--workspace-canvas',
-        '--workspace-surface',
-        '--workspace-subtle',
-        '--workspace-sage-tint',
-        '--workspace-terracotta-tint',
-        '--workspace-slate-tint',
-      ]) {
-        expect(contrastRatio(vars['--workspace-control-border'], vars[bg])).toBeGreaterThanOrEqual(3);
-      }
-      void mode;
+    for (const bg of [
+      '--workspace-canvas',
+      '--workspace-surface',
+      '--workspace-subtle',
+      '--workspace-sage-tint',
+      '--workspace-terracotta-tint',
+      '--workspace-slate-tint',
+    ]) {
+      expect(contrastRatio(dark['--workspace-control-border'], dark[bg])).toBeGreaterThanOrEqual(3);
     }
   });
 

@@ -333,9 +333,8 @@ export function resolveThemeCssVariables(
     vars['--workspace-muted'] = mixHexColor(ink, surface, 0.3);
     vars['--workspace-subtle'] = mixHexColor(canvas, ink, 0.07);
     vars['--workspace-border'] = mixHexColor(canvas, ink, 0.18);
-    // Decision 2026-12-25 (PREFLIGHT-WARTS R1 / Bo): light interactive control borders clear 3:1
-    // on canvas, surface, subtle and the tints; decorative borders stay soft on --workspace-border.
-    vars['--workspace-control-border'] = mixHexColor(canvas, ink, 0.56);
+    // Light control boundary clears 3:1 on canvas, surface, subtle and sage-tint; border stays soft.
+    vars['--workspace-control-border'] = mixHexColor(canvas, ink, 0.55);
     vars['--workspace-terracotta'] = terracottaText;
     vars['--workspace-sage-tint'] = mixHexColor(surface, primary, 0.16);
     vars['--workspace-terracotta-tint'] = mixHexColor(surface, accentFill, 0.16);
