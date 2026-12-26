@@ -207,6 +207,34 @@ function gitOrThrow(cwd: string, args: string[]): string {
 
 type MainProof = { proved: true; landedSha: string } | { proved: false; why: string };
 
+type MainTipFetch = { ok: true; landedSha: string } | { ok: false; why: string };
+
+/** Fetch `origin/main` with retry and return its tip SHA, never falling back to local `HEAD`. */
+function fetchOriginMainTip(cwd: string): MainTipFetch {
+  if (!gitWithRetry(cwd, ['fetch', 'origin', 'main'])) {
+    return {
+      ok: false,
+      why: 'could not fetch origin/main to prove the landing; a local HEAD is not proof of a landing',
+    };
+  }
+  const tip = git(cwd, ['rev-parse', '--verify', 'origin/main']);
+  const landedSha = tip.status === 0 ? tip.stdout.trim() : '';
+  if (!landedSha) return { ok: false, why: 'origin/main has no tip after the fetch' };
+  return { ok: true, landedSha };
+}
+
+/** Check `<incomingSha>` ancestry against a tip SHA already fetched from `origin/main`. */
+function proveOnFetchedMain(cwd: string, incomingSha: string, fetched: MainTipFetch): MainProof {
+  if (!fetched.ok) return { proved: false, why: fetched.why };
+  if (git(cwd, ['merge-base', '--is-ancestor', incomingSha, fetched.landedSha]).status !== 0) {
+    return {
+      proved: false,
+      why: `${incomingSha.slice(0, 7)} is not an ancestor of origin/main ${fetched.landedSha.slice(0, 7)}`,
+    };
+  }
+  return { proved: true, landedSha: fetched.landedSha };
+}
+
 /**
  * The one proof a landing rests on: `<incomingSha>` is an ancestor of the `origin/main` this run has
  * just fetched. It is deliberately never `HEAD`. A local commit is not `main`, so a lost fetch used
@@ -214,22 +242,7 @@ type MainProof = { proved: true; landedSha: string } | { proved: false; why: str
  * proved value is the fetched tip itself, so a ref that moves mid-check cannot make the claim true.
  */
 function proveOnMain(cwd: string, incomingSha: string): MainProof {
-  if (!gitWithRetry(cwd, ['fetch', 'origin', 'main'])) {
-    return {
-      proved: false,
-      why: 'could not fetch origin/main to prove the landing; a local HEAD is not proof of a landing',
-    };
-  }
-  const tip = git(cwd, ['rev-parse', '--verify', 'origin/main']);
-  const landedSha = tip.status === 0 ? tip.stdout.trim() : '';
-  if (!landedSha) return { proved: false, why: 'origin/main has no tip after the fetch' };
-  if (git(cwd, ['merge-base', '--is-ancestor', incomingSha, landedSha]).status !== 0) {
-    return {
-      proved: false,
-      why: `${incomingSha.slice(0, 7)} is not an ancestor of origin/main ${landedSha.slice(0, 7)}`,
-    };
-  }
-  return { proved: true, landedSha };
+  return proveOnFetchedMain(cwd, incomingSha, fetchOriginMainTip(cwd));
 }
 
 function loadRegeneratedPatterns(cwd: string): RegExp[] {
@@ -245,6 +258,9 @@ function isRegeneratedPath(relPath: string, patterns: RegExp[]): boolean {
 
 /** Hand-edited index tables whose simultaneous additive row conflicts have one safe answer. */
 const ADDITIVE_ROW_FILES = new Set(['docs/README.md', 'docs/agent/README.md']);
+/** One-path-per-line doc inventory files whose simultaneous pure additions can be unioned safely. */
+const ADDITIVE_PATH_FILES = new Set(['docs/agent/LIVE_DOCS.txt']);
+const ADDITIVE_CONFLICT_FILES = new Set([...ADDITIVE_ROW_FILES, ...ADDITIVE_PATH_FILES]);
 const ROW_MARKER_SIZE = 9;
 const ROW_MARK_OURS = `${'<'.repeat(ROW_MARKER_SIZE)} TRAIN_OURS`;
 const ROW_MARK_BASE = `${'|'.repeat(ROW_MARKER_SIZE)} TRAIN_BASE`;
@@ -403,7 +419,54 @@ function resolveAdditiveRowText(merged: string): AdditiveRowResult {
   return { ok: true, content: output.join('\n') };
 }
 
-/** Read the three index stages, validate the conflict strictly, and stage the resolved rows. */
+/** A complete additive path entry: non-empty single token with no whitespace or conflict marker. */
+function isCompleteAddedPath(line: string): boolean {
+  const trimmed = line.trim();
+  if (!trimmed || /\s/.test(trimmed)) return false;
+  return !/^[<=>|]{7,}/.test(trimmed);
+}
+
+/**
+ * Resolve a three-way merge for one-path-per-line inventories (like `docs/agent/LIVE_DOCS.txt`)
+ * only when every conflict hunk is pure additions by both sides, deduplicating identical paths.
+ */
+function resolveAdditivePathText(merged: string, existingOurs: string): AdditiveRowResult {
+  const segments = parseRowMergeSegments(merged);
+  if (!segments) return { ok: false, reason: 'could not read the conflict hunks' };
+  const existing = new Set(existingOurs.split('\n').map((line) => line.trim()).filter(Boolean));
+  const output: string[] = [];
+  let conflicts = 0;
+  for (const segment of segments) {
+    if (segment.kind === 'text') {
+      output.push(...segment.lines);
+      continue;
+    }
+    conflicts += 1;
+    if (segment.base.length > 0) {
+      return { ok: false, reason: 'edits or deletes an existing line' };
+    }
+    if (segment.ours.length === 0 || segment.theirs.length === 0) {
+      return { ok: false, reason: 'edits or deletes an existing line' };
+    }
+    for (const line of [...segment.ours, ...segment.theirs]) {
+      if (!isCompleteAddedPath(line)) {
+        return { ok: false, reason: 'adds text that is not a single path entry' };
+      }
+    }
+    const addedOurs = new Set(segment.ours.map((line) => line.trim()));
+    output.push(...segment.ours);
+    for (const line of segment.theirs) {
+      const key = line.trim();
+      if (addedOurs.has(key) || existing.has(key)) continue;
+      existing.add(key);
+      output.push(line);
+    }
+  }
+  if (conflicts === 0) return { ok: false, reason: 'no conflict hunks found' };
+  return { ok: true, content: output.join('\n') };
+}
+
+/** Read the three index stages, validate the conflict strictly, and stage the resolved lines. */
 function resolveAdditiveRowFile(
   cwd: string,
   relPath: string
@@ -444,7 +507,9 @@ function resolveAdditiveRowFile(
     if (!mergeRes.stdout && mergeRes.status !== 0) {
       return { ok: false, reason: `git merge-file failed: ${(mergeRes.stderr || mergeRes.stdout).trim()}` };
     }
-    const merged = resolveAdditiveRowText(mergeRes.stdout);
+    const merged = ADDITIVE_PATH_FILES.has(relPath)
+      ? resolveAdditivePathText(mergeRes.stdout, ours.stdout)
+      : resolveAdditiveRowText(mergeRes.stdout);
     if (!merged.ok) return merged;
     fs.writeFileSync(path.join(cwd, relPath), merged.content, 'utf8');
     const addRes = git(cwd, ['add', '--', relPath]);
@@ -564,8 +629,11 @@ export function summariseTestBaselineFailure(combined: string): string {
 
 function runCheckSteps(cwd: string, steps: readonly CheckStep[]): { ok: boolean; detail: string } {
   for (const step of steps) {
+    const startedAt = Date.now();
     const res = runCmd(step.cmd, step.args, cwd, step.env);
+    const elapsedSec = ((Date.now() - startedAt) / 1000).toFixed(1);
     if (res.status !== 0) {
+      console.warn(`[merge-train] step ${step.label}: FAIL (${elapsedSec}s)`);
       const combined = `${res.stdout}\n${res.stderr}`;
       // The bundle gate prints the count line first and the ceiling line after it, so the generic
       // first-FAIL scan below quarantined a branch with "1 bundle budget failure(s)" and dropped the
@@ -594,6 +662,7 @@ function runCheckSteps(cwd: string, steps: readonly CheckStep[]): { ok: boolean;
         `${step.label} exited ${res.status}`;
       return { ok: false, detail: `${step.label}: ${firstLine}`.slice(0, 140) };
     }
+    console.log(`[merge-train] step ${step.label}: ok (${elapsedSec}s)`);
   }
   return { ok: true, detail: 'all checks passed' };
 }
@@ -762,20 +831,31 @@ async function defaultSetCommitStatus(update: CommitStatusUpdate): Promise<void>
   const repo = process.env.GITHUB_REPOSITORY ?? '';
   if (!token || !repo) return;
   try {
-    const response = await fetch(`https://api.github.com/repos/${repo}/statuses/${update.sha}`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${token}`,
-        Accept: 'application/vnd.github+json',
-        'X-GitHub-Api-Version': '2022-11-28',
-        'Content-Type': 'application/json',
+    const response = await retryTransient(
+      `commit status ${update.sha.slice(0, 7)}`,
+      async () => {
+        const res = await fetch(`https://api.github.com/repos/${repo}/statuses/${update.sha}`, {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${token}`,
+            Accept: 'application/vnd.github+json',
+            'X-GitHub-Api-Version': '2022-11-28',
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            state: update.state,
+            context: update.context,
+            description: update.description.slice(0, 140),
+          }),
+        });
+        if (res.status === 502 || res.status === 503 || res.status === 504) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        return res;
       },
-      body: JSON.stringify({
-        state: update.state,
-        context: update.context,
-        description: update.description.slice(0, 140),
-      }),
-    });
+      3,
+      1000
+    );
     if (!response.ok) {
       console.warn(`[merge-train] WARN: failed to set commit status on ${update.sha}: HTTP ${response.status}`);
     }
@@ -1019,7 +1099,9 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
   const tryMergeBranch = async (
     branch: string,
     lastGoodSha: string,
-    holdOnRedMain = false
+    holdOnRedMain = false,
+    fetchedMainTip?: string,
+    prefetchedBranches?: ReadonlySet<string>
   ): Promise<MergeAttempt> => {
     const failBranch = async (incomingSha: string, reason: string): Promise<MergeAttempt> => {
       if (holdOnRedMain) {
@@ -1029,22 +1111,24 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
     };
     console.log(`[merge-train] Processing ${branch}...`);
     let branchGone = false;
-    await retryTransient(
-      `fetch ${branch}`,
-      () => {
-        const res = git(cwd, ['fetch', 'origin', branch]);
-        if (res.status === 0) return;
-        const detail = `${res.stderr}\n${res.stdout}`.trim();
-        if (/couldn't find remote ref/i.test(detail)) {
-          branchGone = true;
-          throw new Error(`branch ${branch} is gone from origin: ${detail}`);
+    if (!prefetchedBranches?.has(branch)) {
+      await retryTransient(
+        `fetch ${branch}`,
+        () => {
+          const res = git(cwd, ['fetch', 'origin', branch]);
+          if (res.status === 0) return;
+          const detail = `${res.stderr}\n${res.stdout}`.trim();
+          if (/couldn't find remote ref/i.test(detail)) {
+            branchGone = true;
+            throw new Error(`branch ${branch} is gone from origin: ${detail}`);
+          }
+          throw new Error(detail || `git fetch origin ${branch} failed (${res.status})`);
         }
-        throw new Error(detail || `git fetch origin ${branch} failed (${res.status})`);
-      }
-    ).catch((err: unknown) => {
-      if (branchGone) return;
-      throw err;
-    });
+      ).catch((err: unknown) => {
+        if (branchGone) return;
+        throw err;
+      });
+    }
     if (branchGone) {
       // A branch deleted while the drain runs (run 50602144101, 2026-12-20) used to throw FATAL and
       // throw away every other branch's progress. It no longer exists, so it is not this run's loss.
@@ -1060,7 +1144,9 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
     // MERGE_HEAD and the commit after it fails with "nothing to commit, working tree clean".
     // That quarantined three branches on 2026-12-13 whose work was already on `main`. An empty
     // merge state is not a failure: report it as already landed and delete the branch.
-    const already = proveOnMain(cwd, incomingSha);
+    const already = fetchedMainTip
+      ? proveOnFetchedMain(cwd, incomingSha, { ok: true, landedSha: fetchedMainTip })
+      : proveOnMain(cwd, incomingSha);
     if (already.proved) {
       return { kind: 'done', result: await recordAlreadyLanded(cwd, branch, incomingSha, already.landedSha, setStatus) };
     }
@@ -1089,7 +1175,7 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
 
     let remainingUnmerged = unmerged;
     if (realConflicts.length > 0) {
-      if (!realConflicts.every((p) => ADDITIVE_ROW_FILES.has(p))) {
+      if (!realConflicts.every((p) => ADDITIVE_CONFLICT_FILES.has(p))) {
         git(cwd, ['merge', '--abort']);
         resetTo(lastGoodSha);
         const reason = `conflict in ${realConflicts.join(', ')}`;
@@ -1102,7 +1188,7 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
           rowFailure = `conflict in ${relPath}: ${resolved.reason}`;
           break;
         }
-        console.log(`[merge-train] resolved additive table rows in ${relPath}`);
+        console.log(`[merge-train] resolved additive entries in ${relPath}`);
       }
       if (rowFailure !== null) {
         git(cwd, ['merge', '--abort']);
@@ -1299,60 +1385,87 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
     // workflow, script, config, package, Rust or Tauri path in the drain keeps the publish.
     if (!docsOnly) drainNeedsPublish = true;
 
+    // Fetch `origin/main` once after the push and prove every item in this batch against that
+    // single fetched tip. There is no HEAD fallback — if the fetch fails, every item stays queued
+    // and is reported as `unverified`.
+    const fetchedTip = fetchOriginMainTip(cwd);
+    const provedItems: Array<{ item: AcceptedBranch; landedSha: string }> = [];
+    const unprovedItems: Array<{ item: AcceptedBranch; why: string }> = [];
     for (const item of accepted) {
-      // `success` is written for exactly one fact: <incomingSha> is an ancestor of the `origin/main`
-      // this run just fetched. There is no HEAD fallback — a local commit is not `main`, and one
-      // lost fetch is how a run can claim a landing that never happened. An unproved landing is not
-      // green, so the branch stays queued for the next run and this run says why.
-      const proof = proveOnMain(cwd, item.incomingSha);
-      if (!proof.proved) {
+      const proof = proveOnFetchedMain(cwd, item.incomingSha, fetchedTip);
+      if (proof.proved) {
+        provedItems.push({ item, landedSha: proof.landedSha });
+      } else {
+        unprovedItems.push({ item, why: proof.why });
+      }
+    }
+
+    await Promise.all([
+      ...unprovedItems.map(async ({ item, why }) => {
         try {
           await setStatus({
             sha: item.incomingSha,
             state: 'error',
             context: 'merge-train',
-            description: `not proved on main: ${proof.why}`,
+            description: `not proved on main: ${why}`,
           });
         } catch (err) {
           console.warn(
             `[merge-train] WARN: could not set the status: ${err instanceof Error ? err.message : String(err)}`
           );
         }
-        console.error(`[merge-train] NOT LANDED ${item.branch}: ${proof.why}`);
-        recordResult({ branch: item.branch, incomingSha: item.incomingSha, outcome: 'unverified', reason: proof.why });
-        continue;
-      }
-      const landedSha = proof.landedSha;
+        console.error(`[merge-train] NOT LANDED ${item.branch}: ${why}`);
+        recordResult({ branch: item.branch, incomingSha: item.incomingSha, outcome: 'unverified', reason: why });
+      }),
+      ...provedItems.map(async ({ item, landedSha }) => {
+        try {
+          await setStatus({
+            sha: item.incomingSha,
+            state: 'success',
+            context: 'merge-train',
+            description: `Landed on main as ${landedSha.slice(0, 7)}`,
+          });
+        } catch (err) {
+          console.warn(
+            `[merge-train] WARN: could not set the landing status: ${err instanceof Error ? err.message : String(err)}`
+          );
+        }
+      }),
+    ]);
 
-      try {
-        await setStatus({
-          sha: item.incomingSha,
-          state: 'success',
-          context: 'merge-train',
-          description: `Landed on main as ${landedSha.slice(0, 7)}`,
-        });
-      } catch (err) {
-        console.warn(`[merge-train] WARN: could not set the landing status: ${err instanceof Error ? err.message : String(err)}`);
-      }
+    if (provedItems.length > 0) {
       // `main` has moved: remember the tip. The publish itself is sent once, after the drain, so
       // one run cannot cancel the build its own next landing asks for.
-      lastLandedSha = landedSha;
-      try {
-        assertOriginWritable(cwd);
-        gitOrThrow(cwd, ['push', 'origin', '--delete', item.branch]);
-      } catch (err) {
-        // A queue branch left behind is drained again next run and then lands as a no-op.
-        console.warn(`[merge-train] WARN: could not delete ${item.branch}: ${err instanceof Error ? err.message : String(err)}`);
+      lastLandedSha = provedItems[provedItems.length - 1].landedSha;
+      assertOriginWritable(cwd);
+      const branchesToDelete = provedItems.map(({ item }) => item.branch);
+      const batchDel =
+        branchesToDelete.length > 1
+          ? git(cwd, ['push', 'origin', '--delete', ...branchesToDelete])
+          : { status: 1, stdout: '', stderr: '' };
+      if (batchDel.status !== 0) {
+        for (const branch of branchesToDelete) {
+          try {
+            gitOrThrow(cwd, ['push', 'origin', '--delete', branch]);
+          } catch (err) {
+            // A queue branch left behind is drained again next run and then lands as a no-op.
+            console.warn(
+              `[merge-train] WARN: could not delete ${branch}: ${err instanceof Error ? err.message : String(err)}`
+            );
+          }
+        }
       }
-      console.log(
-        `[merge-train] LANDED ${item.branch} (${item.incomingSha.slice(0, 7)}) -> main (${landedSha.slice(0, 7)})`
-      );
-      recordResult({
-        branch: item.branch,
-        incomingSha: item.incomingSha,
-        outcome: 'landed',
-        landedSha,
-      });
+      for (const { item, landedSha } of provedItems) {
+        console.log(
+          `[merge-train] LANDED ${item.branch} (${item.incomingSha.slice(0, 7)}) -> main (${landedSha.slice(0, 7)})`
+        );
+        recordResult({
+          branch: item.branch,
+          incomingSha: item.incomingSha,
+          outcome: 'landed',
+          landedSha,
+        });
+      }
     }
 
     return false;
@@ -1589,7 +1702,10 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
         passResults.set(result.branch, result);
       };
 
-      const drainSubBatch = async (items: readonly AcceptedBranch[]): Promise<void> => {
+      const drainSubBatch = async (
+        items: readonly AcceptedBranch[],
+        prefetchedBranches?: ReadonlySet<string>
+      ): Promise<void> => {
         if (items.length === 0) return;
         if (budgetExceeded()) {
           console.warn(
@@ -1600,11 +1716,12 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
         gitOrThrow(cwd, ['fetch', 'origin', 'main']);
         gitOrThrow(cwd, ['checkout', '-B', 'main', 'origin/main']);
         resetTo('origin/main');
-        let subGoodMain = gitOrThrow(cwd, ['rev-parse', 'HEAD']);
+        const subOriginMain = gitOrThrow(cwd, ['rev-parse', 'HEAD']);
+        let subGoodMain = subOriginMain;
         const subAccepted: AcceptedBranch[] = [];
 
         for (const item of items) {
-          const attempt = await tryMergeBranch(item.branch, subGoodMain);
+          const attempt = await tryMergeBranch(item.branch, subGoodMain, false, subOriginMain, prefetchedBranches);
           if (attempt.kind === 'done') {
             recordPassResult(attempt.result);
           } else if (attempt.kind === 'accepted') {
@@ -1620,8 +1737,8 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
           console.warn(
             `[merge-train] Bisecting ${subAccepted.length} branches into [${mid}, ${subAccepted.length - mid}].`
           );
-          await drainSubBatch(subAccepted.slice(0, mid));
-          await drainSubBatch(subAccepted.slice(mid));
+          await drainSubBatch(subAccepted.slice(0, mid), prefetchedBranches);
+          await drainSubBatch(subAccepted.slice(mid), prefetchedBranches);
         }
       };
 
@@ -1642,17 +1759,21 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
         );
       }
 
-      const drainBranchGroup = async (group: readonly string[]): Promise<void> => {
+      const drainBranchGroup = async (
+        group: readonly string[],
+        prefetchedBranches?: ReadonlySet<string>
+      ): Promise<void> => {
         if (group.length === 0 || budgetExceeded()) return;
         gitOrThrow(cwd, ['fetch', 'origin', 'main']);
         gitOrThrow(cwd, ['checkout', '-B', 'main', 'origin/main']);
         resetTo('origin/main');
-        let groupGoodMain = gitOrThrow(cwd, ['rev-parse', 'HEAD']);
+        const groupOriginMain = gitOrThrow(cwd, ['rev-parse', 'HEAD']);
+        let groupGoodMain = groupOriginMain;
         const accepted: AcceptedBranch[] = [];
 
         for (const branch of group) {
           seenBranches.add(branch);
-          const attempt = await tryMergeBranch(branch, groupGoodMain);
+          const attempt = await tryMergeBranch(branch, groupGoodMain, false, groupOriginMain, prefetchedBranches);
           if (attempt.kind === 'done') {
             recordPassResult(attempt.result);
           } else if (attempt.kind === 'accepted') {
@@ -1676,19 +1797,54 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
             `[merge-train] Draining ${accepted.length} accepted branches in chunks of ${CHUNK_SIZE} with bisect fallback.`
           );
           for (let index = 0; index < accepted.length; index += CHUNK_SIZE) {
-            await drainSubBatch(accepted.slice(index, index + CHUNK_SIZE));
+            await drainSubBatch(accepted.slice(index, index + CHUNK_SIZE), prefetchedBranches);
           }
         } else if (needsFallback && accepted.length > 1) {
           const mid = Math.ceil(accepted.length / 2);
           console.warn(
             `[merge-train] Bisecting ${accepted.length} branches into [${mid}, ${accepted.length - mid}].`
           );
-          await drainSubBatch(accepted.slice(0, mid));
-          await drainSubBatch(accepted.slice(mid));
+          await drainSubBatch(accepted.slice(0, mid), prefetchedBranches);
+          await drainSubBatch(accepted.slice(mid), prefetchedBranches);
         }
       };
 
-      await drainBranchGroup(cleanPrimary);
+      let docsOnlyClean: string[] = [];
+      let codeClean: string[] = [...cleanPrimary];
+      const prefetchedClean = new Set<string>();
+      if (cleanPrimary.length > 1) {
+        const fetched = git(cwd, ['fetch', '--no-tags', 'origin', 'main', ...cleanPrimary]);
+        if (fetched.status === 0) {
+          for (const branch of cleanPrimary) prefetchedClean.add(branch);
+          const nextDocs: string[] = [];
+          const nextCode: string[] = [];
+          for (const branch of cleanPrimary) {
+            const diffRes = git(cwd, ['diff', '--name-only', `origin/main...origin/${branch}`]);
+            const files =
+              diffRes.status === 0
+                ? diffRes.stdout
+                    .split('\n')
+                    .map((line) => line.trim())
+                    .filter(Boolean)
+                : [];
+            if (files.length > 0 && files.every((file) => isNonBundlePath(file))) {
+              nextDocs.push(branch);
+            } else {
+              nextCode.push(branch);
+            }
+          }
+          docsOnlyClean = nextDocs;
+          codeClean = nextCode;
+          if (docsOnlyClean.length > 0 && codeClean.length > 0) {
+            console.log(
+              `[merge-train] Splitting ${cleanPrimary.length} clean branch(es) into ${docsOnlyClean.length} docs-only (fast lane) and ${codeClean.length} code/other.`
+            );
+          }
+        }
+      }
+
+      await drainBranchGroup(docsOnlyClean, prefetchedClean);
+      await drainBranchGroup(codeClean, prefetchedClean);
       await drainBranchGroup(failedPrimary);
 
       // Mirror each resolved primary's outcome onto any duplicate-SHA queue branches and delete them.

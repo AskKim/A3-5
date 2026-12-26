@@ -6,7 +6,7 @@
  * the way the page says it does, and a hand-edited log file cannot break the page.
  */
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   LOST_AND_FOUND_ITEM_IDS,
   LOST_AND_FOUND_ITEMS,
@@ -17,6 +17,7 @@ import {
   todayIso,
   type LostAndFoundSeenEntry,
 } from '../lostAndFound';
+import { setCoreClockSkewMs } from '../models/helpers';
 
 const entry = (id: string, seenOn: string, by = 'owner'): LostAndFoundSeenEntry => ({ id, seenOn, by });
 
@@ -150,5 +151,23 @@ describe('exportSeenLog', () => {
   it('stamps today when no day is given', () => {
     const parsed = JSON.parse(exportSeenLog([])) as { updatedOn: string };
     expect(parsed.updatedOn).toBe(todayIso());
+  });
+
+  it('uses the clock-skew-adjusted local day, not the raw device day', () => {
+    const originalTz = process.env.TZ;
+    process.env.TZ = 'America/Chicago';
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date('2026-12-15T02:00:00Z')); // Dec 14, 20:00 CST on the raw clock
+      setCoreClockSkewMs(24 * 60 * 60 * 1000); // the app's adjusted local day is Dec 15
+      expect(todayIso()).toBe('2026-12-15');
+      const parsed = JSON.parse(exportSeenLog([])) as { updatedOn: string };
+      expect(parsed.updatedOn).toBe('2026-12-15');
+    } finally {
+      vi.useRealTimers();
+      setCoreClockSkewMs(0);
+      if (originalTz === undefined) delete process.env.TZ;
+      else process.env.TZ = originalTz;
+    }
   });
 });
