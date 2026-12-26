@@ -152,7 +152,7 @@ export function SpeciesDashboardHubView({
             {speciesProfile.name} Hub Modules
           </h2>
           <span className="text-xs text-[var(--workspace-muted)]">
-            Use ↑ ↓ arrows (or drag a block) to sort
+            Use ↑ ↓ arrows<span className="hidden sm:inline"> (or drag a block)</span> to sort
           </span>
         </div>
 

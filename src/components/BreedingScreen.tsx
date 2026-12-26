@@ -348,7 +348,7 @@ export function BreedingScreen(props: BreedingScreenProps) {
                     prev ? { ...prev, customNotes: e.target.value } : null
                   )
                 }
-                placeholder="Optional stud service / pedigree note for recipient..."
+                placeholder="Optional note for recipient"
                 aria-label="Optional breeding certificate note"
                 className="flex-1 min-w-[200px] max-[24rem]:w-full min-h-[30px] px-2.5 py-0.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
               />

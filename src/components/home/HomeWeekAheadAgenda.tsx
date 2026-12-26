@@ -119,7 +119,9 @@ export function HomeWeekAheadAgenda({ v }: { v: HomeWeekAheadAgendaProps }): Rea
                 </span>
                 {!agendaOpen && agenda.items.length === 0 && (
                   <span className="basis-full text-[11px] leading-snug text-[var(--workspace-muted)]">
-                    Nothing in the next 7 days. Expand for Next 14 Days.
+                    {agendaHorizonDays === 7
+                      ? 'Nothing in the next 7 days. Expand for Next 14 Days.'
+                      : 'Nothing in the next 14 days. Add a task in Tasks to see it here.'}
                   </span>
                 )}
               </span>
