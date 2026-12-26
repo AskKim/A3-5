@@ -105,6 +105,38 @@ function mergeByIdAndTimestamp<T extends MergeableRecord>(
   return { merged, added, updated, kept };
 }
 
+/** Names unknown fields in backup records that have fixed columns and cannot keep them. */
+function describeUnknownBackupFields(
+  raw: Record<string, unknown>,
+  snapshot: WorkspaceSnapshot
+): string | null {
+  const known = new Set(['_rev']);
+  const parsed = snapshot as unknown as Record<string, unknown>;
+  const found: string[] = [];
+  for (const key in raw) {
+    if (key === 'settings' || key === 'animals') continue;
+    const rows = raw[key];
+    const shape = parsed[key];
+    if (!Array.isArray(rows) || !Array.isArray(shape)) continue;
+    for (const row of shape) if (row && typeof row === 'object') for (const k in row) known.add(k);
+    for (const row of rows) {
+      if (!row || typeof row !== 'object') continue;
+      for (const k in row) if (!known.has(k)) found.push(`${key}.${k}`);
+    }
+  }
+  return found.length
+    ? `Some fields in the backup are not known to this version and were not kept: ${[...new Set(found)].sort().join(', ')}.`
+    : null;
+}
+
+function countOrphanPhotos(
+  animals: WorkspaceSnapshot['animals'],
+  photos: AnimalPhoto[]
+): number {
+  const ids = new Set(animals.map((a) => a.id));
+  return photos.filter((photo) => !photo.animalId || !ids.has(photo.animalId)).length;
+}
+
 function mergeAnimalPhotosWithBlobPreservation(
   localPhotos: AnimalPhoto[],
   incomingPhotos: AnimalPhoto[]
@@ -171,6 +203,8 @@ interface SyncMergeReport {
   photosMerged: number;
   breedingsMerged: number;
   tasksMerged: number;
+  /** Photos in the merged snapshot whose animal is not in the merged herd. */
+  orphanPhotoCount: number;
 }
 
 /**
@@ -416,6 +450,7 @@ export function mergeWorkspaceSnapshots(
     photosMerged: animalPhotosRes.added + animalPhotosRes.updated,
     breedingsMerged: breedingsRes.added + breedingsRes.updated,
     tasksMerged: tasksRes.added + tasksRes.updated,
+    orphanPhotoCount: countOrphanPhotos(animalsRes.merged, animalPhotosRes.merged),
   };
 }
 
@@ -1083,6 +1118,8 @@ export function parseWorkspaceBackupJsonWithStamp(
     judgeAssignments,
     judgeExpenses,
   };
+  const unknownFieldWarning = describeUnknownBackupFields(raw, snapshot);
+  if (unknownFieldWarning) readWarnings.push(unknownFieldWarning);
   const transferShape = raw.transferShape === 'single-animal' ? 'single-animal' : null;
   // An Animal Transfer File carries the sender's species memo, which is their scratch pad. It
   // never lands in the receiver's species Memo Pad: it becomes a labeled note on the imported

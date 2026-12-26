@@ -406,6 +406,11 @@ export function parseWorkspaceBackupSettings(
     updatedAt: sanitizeSingleLineText(rawSettings.updatedAt || ts, 64) || ts,
   };
 
+  // A field written by a newer build stays on the settings object, so a save keeps it.
+  for (const key of Object.keys(rawSettings)) {
+    if (key in settings || key === '_rev' || key === 'warrenName' || key === '__proto__' || key === 'constructor' || key === 'prototype') continue;
+    if (rawSettings[key] !== undefined) (settings as unknown as Record<string, unknown>)[key] = rawSettings[key];
+  }
   return settings;
 }
 
@@ -575,7 +580,7 @@ export function parseWorkspaceBackupAnimals(
       );
       const birthMillis = backupFiniteNonNeg(a.birthDateMillis, 0);
 
-      return {
+      const animal: Animal = {
         id: safeId(a.id),
         tattoo: sanitizeSingleLineText(a.tattoo ?? a.earTag ?? '', 80),
         // A missing name stays empty on purpose: the import gate needs to see that the record
@@ -648,6 +653,12 @@ export function parseWorkspaceBackupAnimals(
         createdAt: stampOrFileStamp(a.createdAt, fileStamp),
         updatedAt: stampOrFileStamp(a.updatedAt, fileStamp),
       };
+      // A field written by a newer build stays on the animal, so save and export keep it.
+      for (const key of Object.keys(a)) {
+        if (key in animal || key === '_rev' || key === 'status' || key === 'birthDateMillis' || key === 'earTag' || key === '__proto__' || key === 'constructor' || key === 'prototype') continue;
+        if (a[key] !== undefined) (animal as unknown as Record<string, unknown>)[key] = a[key];
+      }
+      return animal;
     });
 
   // Two rows with the same id inside one file: the database keeps the last one, so the import

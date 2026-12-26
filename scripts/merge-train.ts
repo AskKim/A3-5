@@ -693,26 +693,19 @@ export function needsExtractionCheck(changedFiles: readonly string[]): boolean {
   });
 }
 
-/** The fast checks for one accepted tree: static gates, preflight, then the unit suite baseline (unless docs-only). */
+/** The fast static checks for one accepted tree (~9s): static gates and preflight lint/manifest. */
 export function fastCheckSteps(context?: { docsOnly?: boolean; skipExtraction?: boolean }): CheckStep[] {
   const gateArgs = ['run', 'verify:gates', '--', '--skip-build'];
   if (context?.docsOnly) gateArgs.push('--docs-only');
   else if (context?.skipExtraction) gateArgs.push('--skip-extraction');
-  const steps: CheckStep[] = [
-    // Fast static gates per batch; `verify:audit-budget -- --build` is deferred to once per drain.
-    // `MERGE_INTEGRITY_SINCE=origin/main` audits only the new merges in `origin/main..HEAD`
-    // (dropping `verify:merge-integrity` from ~285s of full Dec-2 history rescan to <1s).
+  return [
+    // Fast static gates per batch; build/budget and the unit suite run in `buildCheckSteps` on
+    // non-docs-only trees. `MERGE_INTEGRITY_SINCE=origin/main` audits only the new merges in
+    // `origin/main..HEAD` (dropping `verify:merge-integrity` from ~285s of full history to <1s).
     { label: 'verify:gates', cmd: 'npm', args: gateArgs, env: { MERGE_INTEGRITY_SINCE: 'origin/main' } },
     { label: 'preflight:lint', cmd: 'npm', args: ['run', 'preflight:lint'] },
     { label: 'gen-preflight', cmd: 'node', args: ['prompts/preflight/uni/scripts/gen-preflight.mjs'] },
   ];
-  // A source/script branch can break a unit test while every static gate stays green. Running the
-  // same whole-suite baseline CI runs stops the Clear All / keeper sentence-list reds from reaching
-  // main; docs-only diffs cannot change any test result and skip the expensive suite.
-  if (!context?.docsOnly) {
-    steps.push({ label: 'verify:test-baseline', cmd: 'npm', args: ['run', 'verify:test-baseline'] });
-  }
-  return steps;
 }
 
 function defaultRunFastChecks(
@@ -749,18 +742,23 @@ function defaultRunRedMainCheck(cwd: string): { ok: boolean; detail: string } {
   return { ok: false, detail: firstLine.slice(0, 140) };
 }
 
-function defaultRunBuildChecks(cwd: string): { ok: boolean; detail: string } {
-  return runCheckSteps(cwd, [
-    // Both build-heavy gates run once per drain on the combined candidate tree (with one-by-one
-    // quarantine fallback if the combined build fails), and are skipped on strictly docs-only diffs.
-    // `verify:audit-budget -- --build` leaves `dist/` as the keeper (base `/`) release build, so
-    // `verify:syntax-floor` and `verify:bundle-budget -- --reuse-keeper-dist` read that build
-    // instead of building keeper again. The fast gate half skips both build gates with
-    // `--skip-build`; every deferred gate must run here.
+/**
+ * Non-docs-only build, budget, and unit-suite checks, ordered fastest-first:
+ *   1. `verify:audit-budget -- --build` (~4s) — leaves `dist/` as the keeper (base `/`) build;
+ *   2. `verify:syntax-floor` (~2s) and `verify:bundle-budget -- --reuse-keeper-dist` (~3s);
+ *   3. `verify:test-baseline` (~3m) — runs last so build/budget failures quarantine in ~18s.
+ */
+export function buildCheckSteps(): CheckStep[] {
+  return [
     { label: 'verify:audit-budget', cmd: 'npm', args: ['run', 'verify:audit-budget', '--', '--build'] },
     { label: 'verify:syntax-floor', cmd: 'npm', args: ['run', 'verify:syntax-floor'] },
     { label: 'verify:bundle-budget', cmd: 'npm', args: ['run', 'verify:bundle-budget', '--', '--reuse-keeper-dist'] },
-  ]);
+    { label: 'verify:test-baseline', cmd: 'npm', args: ['run', 'verify:test-baseline'] },
+  ];
+}
+
+function defaultRunBuildChecks(cwd: string): { ok: boolean; detail: string } {
+  return runCheckSteps(cwd, buildCheckSteps());
 }
 
 /**

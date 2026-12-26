@@ -29,6 +29,7 @@ import {
 import { calculateSavingsPercent, formatByteSizePure } from '../../domain/imageOptimizationSpec';
 import { localSaveNotice } from '../../app/localSaveNotice';
 import { runMutation } from './slicePorts';
+import { loadPendingKeeperAction } from './pendingKeeperActionLazy';
 
 const NO_BLOB_FIELDS = ['dataUrl', 'thumbnailDataUrl'] as const;
 
@@ -101,7 +102,9 @@ export async function addOptimizedAnimalPhotosAction(
       };
     });
 
+    const pending = await loadPendingKeeperAction();
     try {
+      await pending.b('save', currentSnapshot);
       await deps.adapter.saveAnimalPhotosBatch(records);
       for (const rec of records) {
         deps.rememberPhoto(rec.id, rec.dataUrl);
@@ -138,6 +141,8 @@ export async function addOptimizedAnimalPhotosAction(
     } catch (err) {
       deps.reportPersistenceFailure(`save photo(s) for ${animal.name}`, err);
       throw err;
+    } finally {
+      await pending.c();
     }
   });
 }
