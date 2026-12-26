@@ -21,6 +21,12 @@ import {
   validateSqliteFileHeader,
 } from '../domain/inputSanitization';
 import {
+  checkSqliteBackupSeal,
+  sealSqliteBackupBytes,
+  SQLITE_BACKUP_SEAL_MISMATCH_ERROR,
+  stripSqliteBackupSeal,
+} from '../domain/backupIntegrity';
+import {
   Animal,
   WorkspaceSnapshot,
   buildEmptyShellSnapshot,
@@ -1590,7 +1596,7 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
     return this.withDbWriteLock(async () => {
       await this.syncFromPersistedStorageIfStaleLocked();
       if (!this.db) return null;
-      return this.db.export();
+      return sealSqliteBackupBytes(this.db.export());
     });
   }
 
@@ -1602,13 +1608,17 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
     if (!headerCheck.ok) {
       throw new Error(headerCheck.error);
     }
+    if (checkSqliteBackupSeal(bytes) === 'mismatch') {
+      throw new Error(SQLITE_BACKUP_SEAL_MISMATCH_ERROR);
+    }
+    const readableBytes = stripSqliteBackupSeal(bytes);
     if (!this.SQL) {
       this.SQL = await createSqlJsStatic();
     }
     if (!this.SQL) {
       throw new Error(SQLITE_WASM_UNAVAILABLE_MESSAGE);
     }
-    const tempDb = new this.SQL.Database(bytes);
+    const tempDb = new this.SQL.Database(readableBytes);
     try {
       assertDatabaseNotFromFuture(tempDb);
       assertDatabaseIsAppBackup(tempDb);
@@ -1643,7 +1653,11 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
       if (!headerCheck.ok) {
         throw new Error(headerCheck.error);
       }
-      const importedDb = new this.SQL.Database(bytes);
+      if (checkSqliteBackupSeal(bytes) === 'mismatch') {
+        throw new Error(SQLITE_BACKUP_SEAL_MISMATCH_ERROR);
+      }
+      const readableBytes = stripSqliteBackupSeal(bytes);
+      const importedDb = new this.SQL.Database(readableBytes);
       try {
         assertDatabaseNotFromFuture(importedDb);
         assertDatabaseIsAppBackup(importedDb);

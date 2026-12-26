@@ -2,7 +2,8 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * Staging picked import files: read, size-check and add them to the tray.
+ * PART 1 — FOR HUMANS: Staging picked import files: read, size-check and add them to the tray.
+ * PART 2 — FOR AI / DEVELOPERS: Extracted module; see parent panel/hook for wiring.
  */
 
 import { readBlobAsArrayBuffer } from '@utils/es2018Shims';
