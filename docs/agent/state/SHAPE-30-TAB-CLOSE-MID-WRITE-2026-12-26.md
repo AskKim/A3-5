@@ -63,3 +63,30 @@ Fix `TAB-CLOSE-NOTICE-HIDDEN-1` first — make a closed tab's pending mark count
 **Root-cause pointers:** `src/hooks/workspaceStore/pendingKeeperAction.ts` (`isOwnOrStaleMark`, `STALE_OTHER_TAB_MARK_MS = 15 * 60_000`, `readInterruptedActionNotice`), `TAB_ID_STORAGE_KEY` in `sessionStorage`; `src/domain/interruptedActionNotice.ts` holds the three exact sentences; mark call sites are `useAnimalsCrud.ts` (save), `useExternalImporterBindings.tsx` and `useBackupFileTransfers.ts` (import), `hubBackupArchiveActions.ts` and `useOpfsVaultActions.ts` (backup); no mark in `useBreeding.ts`, `logBreedingActionLazy.ts` or `useCareLogActions.ts`. Existing `src/hooks/__tests__/interruptedActionStartup.test.tsx` and `interruptedActionNotice.test.ts` run in one session so they do not see the cross-tab tabId mismatch. Open row `TAB-CLOSE-SAVE-TEST-GAP-1` in `docs/agent/state/REMAINING_WORK.md` already asks for the real close-and-reopen test.
 
 **Files changed:** this page, one bullet row in `docs/README.md` under `state/`, one line in `docs/agent/LIVE_DOCS.txt`.
+
+## FOLLOW-UP — both defects fixed (2026-12-26)
+
+**Fix commit and build stamp:** code commit **`ab741ec53`** on `AskKim/A3-5`, built with `npm run build`: entry **`assets/index-c-95QrCC.js`**, `builtAt` **`2026-12-26T15:44:53.210Z`**, `appVersion` `0.1.0-alpha.4`, `commit` `ab741ec5`, `dev: false`. Walked on the dev preview (`vite preview` serving `dist/` on `0.0.0.0:3009`, opened through the chat preview host) in the cloud browser at **390 × 844, device scale factor 1**.
+
+### What changed
+
+- **`TAB-CLOSE-NOTICE-HIDDEN-1`.** `pendingKeeperAction.ts` now holds an exclusive Web Lock named for the writing tab id for the life of the tab, and `readInterruptedActionNotice` is async: when a fresh mark names another tab, it checks that tab's lock. A free lock means the writer tab closed, so the mark is read as interrupted and the exact notice shows and the mark is removed. A held lock means a genuinely live second tab, so the notice stays quiet and the mark stays, as before. Without Web Locks the old fresh-other-tab rule remains. The pending mark still records the writer's `tabId` from `sessionStorage`, and `currentTabId` re-reads `sessionStorage` so a reopened tab gets its own id.
+- **`TAB-CLOSE-FORM-NO-MARK-1`.** `logBreedingActionLazy.ts` (log pairing) and `useCareLogActions.ts` (`addCareLogAction`, `updateCareLogAction`) now call `beginPendingKeeperAction('save', snapshot)` before the write and clear it in `finally`, the same mark the animal save already writes.
+
+### Failing tests and results
+
+- `src/hooks/__tests__/tabCloseInterruptedActionNotice.test.ts`: holds the animal save write, closes the tab (clears `sessionStorage` and releases its Web Locks), reloads the module as the reopened tab and reads the notice. **Failed on main** (`expected null to be` the save sentence); passes after the fix. The second case keeps the writing tab's lock held and asserts the notice stays `null` and the mark stays.
+- `src/hooks/__tests__/breeding.test.ts` and `src/hooks/__tests__/careLogActions.test.ts`: one case each holds the save write, asserts the pending `save` mark with a `tabId` is present mid-write, then completes the write and asserts the mark is cleared. **Both failed on main** (mark `null`); pass after the fix.
+- `interruptedActionNotice.test.ts` and `opfsVaultActions.test.ts` await the now-async read; `useStartupHydration.ts` awaits it at boot.
+
+### Re-walk of the three hard-close cases
+
+Each case ran in its own fresh browser context seeded with the sample herd, with the same hold instrumentation as Part 2; the tab was hard-closed (`page.close()`) as soon as the write hold or worker hold mark appeared, then reopened in a new page of the same context.
+
+| Case | Closed mid-write | After reopen | Notice shown |
+| --- | --- | --- | --- |
+| Animal save (`Mid Write Save`, `Save Rabbit`) | `pedigree_master.sqlite` write held | Herd still old state (no duplicate); mark `save` with old tab id at close | **Yes** — `Your last save did not finish. Nothing was changed. Open Herd and save again.` Mark cleared. |
+| CSV import (`walk-import.csv`, 3 animals, `Merge 3 Animals Into This App`) | `pedigree_master.sqlite` write held | Counts still `293 animals · 3 breedings`; mark `import` with old tab id at close | **Yes** — `Your last import did not finish. Nothing was changed. Open Import / Export and import the file again.` Mark cleared. |
+| Complete Backup export (`Complete Backup (.ZIP)`) | Archive worker reply held | `293 animals · 3 breedings`; 0 downloads before and after; mark `backup` (`beforeBackupSignature: "|"`) at close | **Yes** — `Your last backup did not finish. Nothing was changed. Open Recovery & Backups and save again.` Mark cleared. |
+
+**Checks:** `npx tsc --noEmit` PASS; the focused test files PASS; `npm run verify:test-baseline` PASS; `npm run verify:gates` PASS. No `AGENTS.md`, workflow, deploy, `package.json` gate or budget file changed, and no keeper wording changed.
