@@ -30,7 +30,7 @@ permissions:
 jobs:
   preflight:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 12
     steps:
       - name: Validate queue branch name
         id: check
@@ -70,12 +70,35 @@ jobs:
         if: ${{ steps.check.outputs.valid == 'true' && steps.cache-node-modules.outputs.cache-hit != 'true' }}
         run: npm ci --no-audit --no-fund
 
+      - name: Check Merge Train dispatch secrets
+        id: app-gate
+        if: ${{ steps.check.outputs.valid == 'true' }}
+        shell: bash
+        env:
+          APP_ID: ${{ secrets.MERGE_TRAIN_APP_ID }}
+          APP_KEY: ${{ secrets.MERGE_TRAIN_APP_PRIVATE_KEY }}
+        run: |
+          if [ -n "$APP_ID" ] && [ -n "$APP_KEY" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Mint Merge Train App token
+        id: app-token
+        if: ${{ steps.check.outputs.valid == 'true' && steps.app-gate.outputs.enabled == 'true' }}
+        uses: actions/create-github-app-token@v3
+        with:
+          app-id: ${{ secrets.MERGE_TRAIN_APP_ID }}
+          private-key: ${{ secrets.MERGE_TRAIN_APP_PRIVATE_KEY }}
+
       - name: Speculative merge with origin/main and run fast gates
         if: ${{ steps.check.outputs.valid == 'true' }}
         id: run
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          DISPATCH_TOKEN: ${{ steps.app-token.outputs.token }}
           REPO: ${{ github.repository }}
           SHA: ${{ github.sha }}
         run: |
@@ -116,11 +139,56 @@ jobs:
           fi
 
           if MERGE_INTEGRITY_SINCE=origin/main npm run verify:gates -- $FLAGS >/tmp/preflight-gates.log 2>&1; then
-            post_status "success" "preflight passed ($FLAGS)"
-            echo "Queue preflight passed ($FLAGS)."
+            if echo "$FLAGS" | grep -q -- '--docs-only'; then
+              post_status "success" "preflight passed ($FLAGS)"
+              echo "Queue preflight passed ($FLAGS)."
+            else
+              # If the Merge Train is completely idle, wake it now so a solo code branch does not
+              # wait an extra ~4.5m before draining. When the train is busy, run test-baseline first.
+              if [ -n "${DISPATCH_TOKEN:-}" ]; then
+                ACTIVE=$(GH_TOKEN="$DISPATCH_TOKEN" gh api "repos/${REPO}/actions/workflows/land-queue.yml/runs?per_page=10" \
+                  --jq '[.workflow_runs[] | select(.status == "in_progress" or .status == "queued" or .status == "waiting" or .status == "pending")] | length' 2>/dev/null || echo 1)
+                if [ "$ACTIVE" = "0" ]; then
+                  GH_TOKEN="$DISPATCH_TOKEN" gh api -X POST "repos/${REPO}/actions/workflows/land-queue.yml/dispatches" -f ref=main >/dev/null 2>&1 || true
+                  echo "Merge Train was idle; dispatched land-queue.yml early."
+                fi
+              fi
+              if npm run verify:test-baseline >/tmp/preflight-tests.log 2>&1; then
+                post_status "success" "preflight passed ($FLAGS + test-baseline)"
+                echo "Queue preflight passed ($FLAGS + test-baseline)."
+              else
+                FIRST_FAIL=$(grep -m1 -E '^\s*x |FAIL|BLOCKED|Error:' /tmp/preflight-tests.log || echo "verify:test-baseline failed")
+                post_status "failure" "preflight: ${FIRST_FAIL}"
+                tail -n 60 /tmp/preflight-tests.log
+                exit 1
+              fi
+            fi
           else
             FIRST_FAIL=$(grep -m1 -E 'FAIL|error|Error:' /tmp/preflight-gates.log || echo "verify:gates failed")
             post_status "failure" "preflight: ${FIRST_FAIL}"
             tail -n 60 /tmp/preflight-gates.log
             exit 1
           fi
+
+      - name: Wake Merge Train (deduped)
+        if: ${{ always() && steps.check.outputs.valid == 'true' && steps.app-token.outputs.token != '' }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          PENDING_BRANCHES=$(gh api "repos/${REPO}/git/matching-refs/heads/queue-" \
+            --jq '[.[] | select(.ref | test("^refs/heads/queue-[0-9]+-[0-9a-fA-F]+(-[0-9]+)?$"))] | length' 2>/dev/null || echo 1)
+          if [ "$PENDING_BRANCHES" = "0" ]; then
+            echo "No valid queue-* branches remain; skipping Merge Train dispatch."
+            exit 0
+          fi
+          PENDING_RUNS=$(gh api "repos/${REPO}/actions/workflows/land-queue.yml/runs?per_page=10" \
+            --jq '[.workflow_runs[] | select(.status == "queued" or .status == "waiting" or .status == "pending")] | length' 2>/dev/null || echo 0)
+          if [ "$PENDING_RUNS" != "0" ]; then
+            echo "Merge Train already has ${PENDING_RUNS} queued run(s); skipping duplicate dispatch."
+            exit 0
+          fi
+          gh api -X POST "repos/${REPO}/actions/workflows/land-queue.yml/dispatches" -f ref=main
+          echo "Dispatched land-queue.yml on main."

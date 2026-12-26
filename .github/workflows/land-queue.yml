@@ -28,9 +28,8 @@
 name: Merge Train (queue-* -> main)
 
 on:
-  push:
-    branches:
-      - "queue-*"
+  # Triggered by `queue-preflight.yml` via `workflow_dispatch` (only when no `land-queue.yml` run
+  # is already queued), eliminating push-storm cancellations while keeping `schedule` as a safety net.
   schedule:
     - cron: "*/15 * * * *"
   workflow_dispatch:
@@ -77,13 +76,11 @@ jobs:
             exit 1
           fi
 
-          if [ "$EVENT_NAME" = "schedule" ]; then
-            PENDING=$(gh api "repos/${REPO}/git/matching-refs/heads/${QUEUE_PREFIX}" --jq '[.[] | select(.ref | test("^refs/heads/queue-[0-9]+-[0-9a-fA-F]+(-[0-9]+)?$"))] | length' 2>/dev/null || echo 1)
-            if [ "$PENDING" = "0" ]; then
-              echo "No valid ${QUEUE_PREFIX}* branches waiting."
-              echo "should_run=false" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
+          PENDING=$(gh api "repos/${REPO}/git/matching-refs/heads/${QUEUE_PREFIX}" --jq '[.[] | select(.ref | test("^refs/heads/queue-[0-9]+-[0-9a-fA-F]+(-[0-9]+)?$"))] | length' 2>/dev/null || echo 1)
+          if [ "$PENDING" = "0" ]; then
+            echo "No valid ${QUEUE_PREFIX}* branches waiting."
+            echo "should_run=false" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
 
           echo "should_run=true" >> "$GITHUB_OUTPUT"
