@@ -242,6 +242,14 @@ describe('sampleData 6-generation pedigree seeding', () => {
     expect(customArrival.items.length).toBeGreaterThanOrEqual(1);
   });
 
+  it('names the real controls in the born-litter sample note', () => {
+    const bundle = buildSampleDataForSpecies('Rabbit')!;
+    const born = bundle.breedings.find((b) => b.status === 'Born')!;
+    expect(born.notes).toContain('Press Record births / counts');
+    expect(born.notes).toContain('Add these kits to the herd');
+    expect(born.notes).not.toContain('use Add kits to herd');
+  });
+
   it('seeds a photo, a wool harvest, a fostered kit and a second growth line on the records that own them', () => {
     const snapshot = buildFullPredefinedSampleSnapshot();
 
