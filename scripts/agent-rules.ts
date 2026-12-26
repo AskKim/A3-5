@@ -39,7 +39,7 @@ import path from 'node:path';
  * receipt while staying stable across invocations (which is what makes `--load` then `--check` work).
  * `PF_RULES_RECEIPT_DIR` moves it for a harness that wants the file somewhere specific.
  */
-export const rulesReceiptPath = (): string =>
+const rulesReceiptPath = (): string =>
   path.join(
     process.env.PF_RULES_RECEIPT_DIR ?? os.tmpdir(),
     `pf-rules-receipt.${createHash('sha256').update(process.cwd()).digest('hex').slice(0, 12)}.json`
@@ -48,7 +48,7 @@ export const rulesReceiptPath = (): string =>
 const RECEIPT_PATH = rulesReceiptPath();
 
 /** The binding documents, in the order the master prompt names them. */
-export const RULES: readonly { path: string; role: string }[] = [
+const RULES: readonly { path: string; role: string }[] = [
   { path: 'prompts/master_system_prompt.md', role: 'canonical rules — binds every platform' },
   { path: 'docs/user-terms/USER_TERMS.md', role: 'owner terms — read before the first work order or landing' },
   { path: 'docs/user-terms/HOUSEKEEPING.md', role: 'cleanup rules — during the work and after it' },

@@ -122,8 +122,8 @@ export const PROTECTED_FAILED_BRANCHES = [
   'failed-1797425408934-022acf1',
 ] as const;
 
-export const ISSUE_MARKER = '<!-- failed-branch-cleanup -->';
-export const ISSUE_LABEL = 'failed-branch-cleanup';
+const ISSUE_MARKER = '<!-- failed-branch-cleanup -->';
+const ISSUE_LABEL = 'failed-branch-cleanup';
 const FAILED_PREFIX = 'failed-';
 
 export function formatAge(ageHours: number): string {

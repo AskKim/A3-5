@@ -63,7 +63,7 @@ export const DIGEST_PRIMER_CAP_BYTES = 6_000;
  */
 export const DIGEST_PRIMER_HEADROOM_BYTES = 1_024;
 
-export const DIGEST_PATH = 'docs/agent/rules/ENGINE_DIGEST.md';
+const DIGEST_PATH = 'docs/agent/rules/ENGINE_DIGEST.md';
 const READING_MAP_PATH = 'docs/agent/rules/AGENT_READING_MAP.md';
 
 /**
@@ -73,7 +73,7 @@ const READING_MAP_PATH = 'docs/agent/rules/AGENT_READING_MAP.md';
  * the page resolves and writes the row, with the advice beside it, for one of these the page does not
  * list, so adding or renaming a ledger here is the one edit its row needs.
  */
-export const SKIP_TABLE_LEDGERS: readonly { path: string; advice: string }[] = [
+const SKIP_TABLE_LEDGERS: readonly { path: string; advice: string }[] = [
   { path: 'MODULES.md', advice: '`npm run list:modules`' },
   { path: 'EXTRACTION_INVENTORY.md', advice: 'grep the file path you care about' },
   {

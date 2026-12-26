@@ -86,12 +86,10 @@ export {
   sanitizeSingleLineText,
   sanitizeSafeRasterImageDataUrl,
   isSvgImageInput,
-  sanitizeCsvFormulaCell,
   escapeSafeHtml,
   sanitizeSafeExternalHttpUrl,
   isSafeRecordKey,
   sanitizePlainDictionary,
-  escapeRegExp,
   slugifySegment,
 } from '@engine/primitives/sanitization';
 

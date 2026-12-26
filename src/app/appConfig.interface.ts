@@ -26,7 +26,6 @@ export type {
   ModuleCategory,
   ModuleStatus,
 } from '@engine/primitives/appConfig';
-export { isModuleEnabled } from '@engine/primitives/appConfig';
 
 export interface DomainTerminology {
   readonly singularAnimal: string;
