@@ -74,9 +74,11 @@ function claimTabLiveness(tabId: string): void {
     void locks
       .request(tabAliveLockName(tabId), { mode: 'exclusive' }, () => new Promise<void>(() => {}))
       .catch(() => {
+        // Refused lock request: treat the claim as not made so a later mark can try again.
         if (livenessClaimedTabId === tabId) livenessClaimedTabId = null;
       });
   } catch {
+    // Restricted Web Locks: liveness cannot be claimed, so allow a retry on the next mark.
     livenessClaimedTabId = null;
   }
 }
@@ -99,6 +101,7 @@ async function writerTabIsAlive(tabId: string): Promise<boolean | null> {
     );
     return !free;
   } catch {
+    // Restricted or refused lock probe: unknown liveness, so keep the old fresh-tab quiet rule.
     return null;
   }
 }
