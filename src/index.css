@@ -315,31 +315,18 @@ label:has(> input[type='checkbox']) {
 }
 
 /*
- * Settings checkboxes and radios: the input itself is a 44 x 44 px tap target. The native mark
- * scales with the input, so no per-screen markup or mask is needed.
+ * Settings inputs and marked Settings / Developer controls keep a 44 x 44 px hit area at every
+ * viewport width. Unlayered on purpose: it beats the smaller layered `min-h-[34px]` and
+ * `sm:min-h-[38px]` utilities. Checkboxes are inputs, so their own 44 px mark and click area
+ * match Settings.
  */
-.settings-screen input[type='checkbox'],
-.settings-screen input[type='radio'] {
-  min-width: 44px;
-  min-height: 44px;
-  accent-color: var(--workspace-sage);
-}
-
-/*
- * Marked Settings / Developer controls keep a 44 x 44 px hit area at every viewport width.
- * Unlayered on purpose: it beats the smaller layered `min-h-[34px]` and `sm:min-h-[38px]`
- * utilities. Checkboxes are inputs, so their own 44 px mark and click area match Settings.
- */
+.settings-screen input,
 .t button,
 .t input,
 .t select {
   min-width: 44px;
   min-height: 44px;
-}
-
-/* The shell Settings button keeps its 44 px height at every viewport width. */
-[aria-keyshortcuts='s'] {
-  min-height: 44px;
+  accent-color: var(--workspace-sage);
 }
 
 /*
