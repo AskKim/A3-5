@@ -332,14 +332,27 @@ label:has(> input[type='checkbox']) {
 }
 
 /*
- * The shell Settings button keeps its 38 px desktop look beside Admin, but its hit area is
- * 44 x 44 px through an invisible overlay so every desktop control meets the 44 px floor.
+ * Marked Settings / Developer controls keep a 44 x 44 px hit area at every viewport width.
+ * Unlayered on purpose: it beats the smaller layered `min-h-[34px]` and `sm:min-h-[38px]`
+ * utilities. Checkboxes are inputs, so their own 44 px mark and click area match Settings.
  */
-button[aria-label='Settings'][aria-keyshortcuts='s'],
+.t button,
+.t input,
+.t select {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+/*
+ * The shell Settings button keeps its 44 px height at every viewport width. The report Open
+ * button keeps its 38 px look, with a 44 x 44 px invisible overlay for its hit area.
+ */
+[aria-keyshortcuts='s'] {
+  min-height: 44px;
+}
 .rpt-open {
   position: relative;
 }
-button[aria-label='Settings'][aria-keyshortcuts='s']::after,
 .rpt-open::after {
   content: '';
   position: absolute;

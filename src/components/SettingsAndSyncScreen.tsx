@@ -190,7 +190,7 @@ export function SettingsAndSyncScreen(props: SettingsAndSyncScreenProps) {
   } = bindings;
 
   return (
-    <div className="settings-screen space-y-6">
+    <div className="settings-screen t space-y-6">
       <AdminBuildStamp />
       <SaveFailureNotice scope="settings" />
       <SettingsOverviewHeader {...bindings} />

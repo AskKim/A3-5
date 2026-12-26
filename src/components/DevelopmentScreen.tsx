@@ -583,7 +583,7 @@ export function DevelopmentScreen({
   };
 
   return (
-    <div className="space-y-5 min-w-0 max-w-full">
+    <div className="t space-y-5 min-w-0 max-w-full">
       {/* Top Console Header (no redundant link cards duplicated below) */}
       <DevelopmentHeader
         engineName={engineName}
