@@ -34,6 +34,17 @@ import { isAppRouteEnabled } from '../app/ModuleHider';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { DialogShell } from './DialogShell';
 
+const SHARED_CLASS_1 = 'min-h-[40px] px-5 py-2 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] font-semibold hover:opacity-95 disabled:opacity-45 disabled:pointer-events-none inline-flex items-center gap-1.5';
+const SHARED_CLASS_2 = 'min-h-[40px] px-4 py-2 rounded-lg border border-[var(--workspace-border)] font-medium hover:bg-[var(--workspace-subtle)]';
+const SHARED_CLASS_3 = 'text-[var(--workspace-ink)]';
+const SHARED_CLASS_4 = 'text-[11px] font-medium text-[var(--workspace-sage)] underline';
+const SHARED_CLASS_5 = 'flex items-center justify-between gap-2';
+const SHARED_CLASS_6 = 'truncate font-medium text-[var(--workspace-ink)]';
+const SHARED_CLASS_7 = 'text-[var(--workspace-muted)] font-mono shrink-0';
+const SHARED_TEXT_1 = 'migration-target-species-select';
+const SHARED_CLASS_8 = 'w-4 h-4 text-[var(--workspace-sage)] shrink-0';
+const SHARED_CLASS_9 = 'font-semibold text-[var(--workspace-ink)]';
+
 interface SpeciesMigrationModalProps {
   snapshot: WorkspaceSnapshot;
   sourceSpecies: string;
@@ -210,7 +221,7 @@ export function SpeciesMigrationModal({
       <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-xl kb-sheet-90vh overflow-y-auto scrollbar-themed">
         <div className="sticky top-0 bg-[var(--workspace-surface)] border-b border-[var(--workspace-border)] px-6 py-4 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 min-w-0">
-            <ArrowRightLeft className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+            <ArrowRightLeft className={SHARED_CLASS_8} aria-hidden="true" />
             <h2 className="font-display text-lg font-semibold truncate bsm-heading">
               {step === 'confirm' ? 'Confirm Cross-Species Migration' : heading}
             </h2>
@@ -230,7 +241,7 @@ export function SpeciesMigrationModal({
             {/* Scope & Breakdown Card */}
             <div className="p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="font-semibold text-[var(--workspace-ink)]">
+                <div className={SHARED_CLASS_9}>
                   {isBulkAll
                     ? `Moving ALL ${animalsToMove.length} ${sourceSpecies} animals & all ${sourceSpecies} species records`
                     : `Moving ${animalsToMove.length} ${animalsToMove.length === 1 ? 'animal' : 'animals'} out of ${sourceSpecies}`}
@@ -239,7 +250,7 @@ export function SpeciesMigrationModal({
                   <button
                     type="button"
                     onClick={() => setShowFullAnimalList((v) => !v)}
-                    className="text-[11px] font-medium text-[var(--workspace-sage)] underline"
+                    className={SHARED_CLASS_4}
                   >
                     {showFullAnimalList ? 'Hide list' : `View all (${animalsToMove.length})`}
                   </button>
@@ -261,12 +272,12 @@ export function SpeciesMigrationModal({
                   className="max-h-40 overflow-y-auto rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-2 space-y-1 text-[11px] scrollbar-themed"
                 >
                   {animalsToMove.map((a) => (
-                    <div key={a.id} className="flex items-center justify-between gap-2">
-                      <span className="truncate font-medium text-[var(--workspace-ink)]">
+                    <div key={a.id} className={SHARED_CLASS_5}>
+                      <span className={SHARED_CLASS_6}>
                         {a.name}
                         {a.tattoo ? ` (${a.tattoo})` : ''}
                       </span>
-                      <span className="text-[var(--workspace-muted)] font-mono shrink-0">
+                      <span className={SHARED_CLASS_7}>
                         {a.sex} · {a.status}
                       </span>
                     </div>
@@ -295,7 +306,7 @@ export function SpeciesMigrationModal({
                   className="mt-0.5 shrink-0"
                 />
                 <div className="space-y-1 leading-relaxed">
-                  <div className="font-semibold text-[var(--workspace-ink)]">
+                  <div className={SHARED_CLASS_9}>
                     Include connected pedigree family (parents, offspring &amp; linked co-parents)
                     {extraFamilyCount > 0 ? ` (+${extraFamilyCount} animals)` : ''}
                   </div>
@@ -323,9 +334,9 @@ export function SpeciesMigrationModal({
 
             {/* Target Species Selection */}
             <div className="space-y-2">
-              <div className="flex items-center justify-between gap-2">
+              <div className={SHARED_CLASS_5}>
                 <label
-                  htmlFor="migration-target-species-select"
+                  htmlFor={SHARED_TEXT_1}
                   className="font-medium text-[var(--workspace-ink)]"
                 >
                   Target Livestock Species
@@ -333,7 +344,7 @@ export function SpeciesMigrationModal({
                 <button
                   type="button"
                   onClick={() => setUseCustomInput((v) => !v)}
-                  className="text-[11px] font-medium text-[var(--workspace-sage)] underline"
+                  className={SHARED_CLASS_4}
                 >
                   {useCustomInput ? 'Pick from species list' : 'Or type a custom species'}
                 </button>
@@ -341,7 +352,7 @@ export function SpeciesMigrationModal({
 
               {useCustomInput ? (
                 <input
-                  id="migration-target-species-select"
+                  id={SHARED_TEXT_1}
                   type="text"
                   required
                   placeholder="e.g. Swine / Pig, Kunekune, Goat..."
@@ -351,7 +362,7 @@ export function SpeciesMigrationModal({
                 />
               ) : (
                 <select
-                  id="migration-target-species-select"
+                  id={SHARED_TEXT_1}
                   value={selectedTarget}
                   onChange={(e) => setSelectedTarget(e.target.value)}
                   className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-medium bsm-select"
@@ -377,7 +388,7 @@ export function SpeciesMigrationModal({
                 <div className="space-y-1 leading-relaxed">
                   <p>
                     Ready to review migration to{' '}
-                    <strong className="text-[var(--workspace-ink)]">{previewResult.targetSpecies}</strong>:
+                    <strong className={SHARED_CLASS_3}>{previewResult.targetSpecies}</strong>:
                     {' '}
                     {previewResult.animalsMigrated} animals
                     {previewResult.photosMigrated > 0
@@ -418,7 +429,7 @@ export function SpeciesMigrationModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="min-h-[40px] px-4 py-2 rounded-lg border border-[var(--workspace-border)] font-medium hover:bg-[var(--workspace-subtle)]"
+                className={SHARED_CLASS_2}
               >
                 Cancel
               </button>
@@ -429,7 +440,7 @@ export function SpeciesMigrationModal({
                   setErrorMsg(null);
                   setStep('confirm');
                 }}
-                className="min-h-[40px] px-5 py-2 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] font-semibold hover:opacity-95 disabled:opacity-45 disabled:pointer-events-none inline-flex items-center gap-1.5"
+                className={SHARED_CLASS_1}
               >
                 <ArrowRightLeft className="w-3.5 h-3.5" aria-hidden="true" />
                 Review &amp; Confirm Migration
@@ -442,7 +453,7 @@ export function SpeciesMigrationModal({
               <>
                 <div className="p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-sage)] space-y-2.5">
                   <div className="flex items-center gap-2 font-semibold text-sm text-[var(--workspace-ink)]">
-                    <CheckCircle2 className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" />
+                    <CheckCircle2 className={SHARED_CLASS_8} />
                     <span>
                       What will happen when migrating {sourceSpecies} → {previewResult.targetSpecies}
                     </span>
@@ -450,7 +461,7 @@ export function SpeciesMigrationModal({
 
                   <ul className="space-y-1.5 text-[var(--workspace-muted)] list-disc pl-5 leading-relaxed">
                     <li>
-                      <strong className="text-[var(--workspace-ink)]">
+                      <strong className={SHARED_CLASS_3}>
                         {previewResult.animalsMigrated} animal
                         {previewResult.animalsMigrated === 1 ? '' : 's'}
                       </strong>{' '}
@@ -461,12 +472,12 @@ export function SpeciesMigrationModal({
                         : includeConnectedPedigree && extraFamilyCount > 0
                           ? `(${familyExpansion.directIds.length} selected + ${extraFamilyCount} connected pedigree relatives: parents, offspring & linked co-parents)`
                           : ''}
-                      {' '}will move from <strong className="text-[var(--workspace-ink)]">{sourceSpecies}</strong> to{' '}
-                      <strong className="text-[var(--workspace-ink)]">{previewResult.targetSpecies}</strong>.
+                      {' '}will move from <strong className={SHARED_CLASS_3}>{sourceSpecies}</strong> to{' '}
+                      <strong className={SHARED_CLASS_3}>{previewResult.targetSpecies}</strong>.
                     </li>
 
                     <li>
-                      <strong className="text-[var(--workspace-ink)]">Linked records moving:</strong>{' '}
+                      <strong className={SHARED_CLASS_3}>Linked records moving:</strong>{' '}
                       {previewResult.photosMigrated} photos, {previewResult.careLogsMigrated} care/weight logs,{' '}
                       {previewResult.tasksMigrated} tasks, {previewResult.breedingsMigrated} breeding
                       records,{' '}
@@ -483,19 +494,19 @@ export function SpeciesMigrationModal({
 
                     {previewResult.createdTargetProfile ? (
                       <li>
-                        A new <strong className="text-[var(--workspace-ink)]">{previewResult.targetSpecies}</strong>{' '}
+                        A new <strong className={SHARED_CLASS_3}>{previewResult.targetSpecies}</strong>{' '}
                         species hub &amp; breeding schedule will be created automatically.
                       </li>
                     ) : (
                       <li>
                         All migrated records will merge into your existing{' '}
-                        <strong className="text-[var(--workspace-ink)]">{previewResult.targetSpecies}</strong>{' '}
+                        <strong className={SHARED_CLASS_3}>{previewResult.targetSpecies}</strong>{' '}
                         workspace (no duplicate animals created).
                       </li>
                     )}
 
                     <li>
-                      <strong className="text-[var(--workspace-ink)]">
+                      <strong className={SHARED_CLASS_3}>
                         After migration, {sourceSpecies} will have:
                       </strong>{' '}
                       {previewResult.remainingSourceAnimalsCount} remaining animal
@@ -554,12 +565,12 @@ export function SpeciesMigrationModal({
                       className="max-h-36 overflow-y-auto rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-2.5 space-y-1 text-[11px] scrollbar-themed"
                     >
                       {animalsToMove.map((a) => (
-                        <div key={a.id} className="flex items-center justify-between gap-2">
-                          <span className="truncate font-medium text-[var(--workspace-ink)]">
+                        <div key={a.id} className={SHARED_CLASS_5}>
+                          <span className={SHARED_CLASS_6}>
                             {a.name}
                             {a.tattoo ? ` (${a.tattoo})` : ''}
                           </span>
-                          <span className="text-[var(--workspace-muted)] font-mono shrink-0">
+                          <span className={SHARED_CLASS_7}>
                             {a.sex} · {a.status}
                           </span>
                         </div>
@@ -595,7 +606,7 @@ export function SpeciesMigrationModal({
                   type="button"
                   disabled={isMigrating}
                   onClick={onClose}
-                  className="min-h-[40px] px-4 py-2 rounded-lg border border-[var(--workspace-border)] font-medium hover:bg-[var(--workspace-subtle)]"
+                  className={SHARED_CLASS_2}
                 >
                   Cancel
                 </button>
@@ -603,7 +614,7 @@ export function SpeciesMigrationModal({
                   type="button"
                   disabled={!canProceed}
                   onClick={() => void handleConfirmExecute()}
-                  className="min-h-[40px] px-5 py-2 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] font-semibold hover:opacity-95 disabled:opacity-45 disabled:pointer-events-none inline-flex items-center gap-1.5"
+                  className={SHARED_CLASS_1}
                 >
                   <ArrowRightLeft className="w-3.5 h-3.5" aria-hidden="true" />
                   {isMigrating

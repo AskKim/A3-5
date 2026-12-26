@@ -42,6 +42,16 @@ import { MODULE_TALKS_TO } from '../app/moduleCrosstalk';
 import type { AppModuleId } from '../app/moduleHiderIds';
 import { useSandboxModuleOverrides } from './ModuleBadgeInspector';
 
+const SHARED_CLASS_1 = 'min-h-[36px] px-3 py-1 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5';
+const SHARED_CLASS_2 = 'font-display text-xs font-bold uppercase tracking-wider text-[var(--workspace-muted)]';
+const SHARED_CLASS_3 = 'space-y-1 text-[11px] leading-relaxed text-[var(--workspace-muted)]';
+const SHARED_CLASS_4 = 'border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] text-[var(--workspace-ink)]';
+const SHARED_CLASS_5 = 'border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[var(--workspace-ink)]';
+const SHARED_CLASS_6 = 'text-xs font-bold text-[var(--workspace-ink)]';
+const SHARED_CLASS_7 = 'text-[11px] leading-relaxed text-[var(--workspace-muted)] max-w-3xl';
+const SHARED_CLASS_8 = 'text-xs leading-relaxed text-[var(--workspace-muted)] max-w-3xl';
+const SHARED_CLASS_9 = 'font-semibold text-[var(--workspace-ink)]';
+
 const CARD_CLASS =
   'rounded-2xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-4 sm:p-5';
 
@@ -65,9 +75,9 @@ function jumpToSection(sectionId: string): void {
 function HideEffectBadge({ row }: { row: AdminModuleRow }) {
   const tone =
     row.hideEffect === 'screen'
-      ? 'border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] text-[var(--workspace-ink)]'
+      ? SHARED_CLASS_4
       : row.hideEffect === 'launcher'
-      ? 'border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[var(--workspace-ink)]'
+      ? SHARED_CLASS_5
       : 'border-[var(--workspace-danger)] bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-danger)]';
   return (
     <span className={`${BADGE_CLASS} ${tone}`}>{MODULE_HIDE_EFFECT_LABELS[row.hideEffect]}</span>
@@ -93,8 +103,8 @@ function CheckCell({ row }: { row: AdminModuleRow }) {
           <span
             className={`${BADGE_CLASS} ${
               check.by === 'ai'
-                ? 'border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] text-[var(--workspace-ink)]'
-                : 'border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[var(--workspace-ink)]'
+                ? SHARED_CLASS_4
+                : SHARED_CLASS_5
             }`}
           >
             {MODULE_CHECK_LABELS[check.by]}
@@ -286,7 +296,7 @@ export function ModuleReferenceScreen() {
           type="button"
           aria-controls={FRAMEWORK_SECTION_ID}
           onClick={() => jumpToSection(FRAMEWORK_SECTION_ID)}
-          className="min-h-[36px] px-3 py-1 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5"
+          className={SHARED_CLASS_1}
         >
           <FileCode2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
           <span>Framework modules ({frameworkRows.length})</span>
@@ -296,7 +306,7 @@ export function ModuleReferenceScreen() {
           type="button"
           aria-controls={ADMIN_FRAMEWORK_SECTION_ID}
           onClick={() => jumpToSection(ADMIN_FRAMEWORK_SECTION_ID)}
-          className="min-h-[36px] px-3 py-1 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5"
+          className={SHARED_CLASS_1}
         >
           <ShieldCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
           <span>Travels with Admin ({adminFrameworkRows.length})</span>
@@ -306,7 +316,7 @@ export function ModuleReferenceScreen() {
           type="button"
           aria-controls={CONTENT_SECTION_ID}
           onClick={() => jumpToSection(CONTENT_SECTION_ID)}
-          className="min-h-[36px] px-3 py-1 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5"
+          className={SHARED_CLASS_1}
         >
           <Layers className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
           <span>Content modules ({contentRows.length})</span>
@@ -317,7 +327,7 @@ export function ModuleReferenceScreen() {
             type="button"
             aria-controls={NOT_HIDEABLE_SECTION_ID}
             onClick={() => jumpToSection(NOT_HIDEABLE_SECTION_ID)}
-            className="min-h-[36px] px-3 py-1 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5"
+            className={SHARED_CLASS_1}
           >
             <FileCode2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             <span>Not hideable ({notHideableRows.length})</span>
@@ -338,7 +348,7 @@ export function ModuleReferenceScreen() {
         >
           How hiding works
         </h2>
-        <p className="text-xs leading-relaxed text-[var(--workspace-muted)] max-w-3xl">
+        <p className={SHARED_CLASS_8}>
           Read straight from the Module Hider. A module is taken off the app by setting it to{' '}
           <span className="font-mono">status: 'hidden'</span> in{' '}
           <span className="font-mono">src/app/moduleHiderIds.ts</span>; this chart tells you what
@@ -349,12 +359,12 @@ export function ModuleReferenceScreen() {
           is build-only — the change lands at the next build.
         </p>
 
-        <p className="text-xs leading-relaxed text-[var(--workspace-muted)] max-w-3xl">
+        <p className={SHARED_CLASS_8}>
           The two brackets name what the switch does, not how the code could be split later.{' '}
-          <span className="font-semibold text-[var(--workspace-ink)]">Framework modules</span> are
+          <span className={SHARED_CLASS_9}>Framework modules</span> are
           this build’s own plumbing — the import/export families, backup, sync, OCR and the Admin
           cluster — and{' '}
-          <span className="font-semibold text-[var(--workspace-ink)]">Content modules</span> are the
+          <span className={SHARED_CLASS_9}>Content modules</span> are the
           keeper-facing screens and feature packs. Hiding one moves it out of the next build; it
           never extracts, moves or rewrites a module, and this chart is the switchboard reference,
           not an extraction report.
@@ -362,8 +372,8 @@ export function ModuleReferenceScreen() {
 
         <div className="grid gap-3 sm:grid-cols-2">
           <div className={`${CARD_CLASS} space-y-1.5`}>
-            <h3 className="text-xs font-bold text-[var(--workspace-ink)]">Hiding removes</h3>
-            <ul className="space-y-1 text-[11px] leading-relaxed text-[var(--workspace-muted)]">
+            <h3 className={SHARED_CLASS_6}>Hiding removes</h3>
+            <ul className={SHARED_CLASS_3}>
               {MODULE_HIDER_BEHAVIOUR.hides.map((line) => (
                 <li key={line} className="flex gap-1.5">
                   <span aria-hidden="true">·</span>
@@ -373,8 +383,8 @@ export function ModuleReferenceScreen() {
             </ul>
           </div>
           <div className={`${CARD_CLASS} space-y-1.5`}>
-            <h3 className="text-xs font-bold text-[var(--workspace-ink)]">Hiding leaves alone</h3>
-            <ul className="space-y-1 text-[11px] leading-relaxed text-[var(--workspace-muted)]">
+            <h3 className={SHARED_CLASS_6}>Hiding leaves alone</h3>
+            <ul className={SHARED_CLASS_3}>
               {MODULE_HIDER_BEHAVIOUR.keeps.map((line) => (
                 <li key={line} className="flex gap-1.5">
                   <span aria-hidden="true">·</span>
@@ -386,8 +396,8 @@ export function ModuleReferenceScreen() {
         </div>
 
         <div className={`${CARD_CLASS} space-y-1.5`}>
-          <h3 className="text-xs font-bold text-[var(--workspace-ink)]">Chart legend</h3>
-          <ul className="space-y-1 text-[11px] leading-relaxed text-[var(--workspace-muted)]">
+          <h3 className={SHARED_CLASS_6}>Chart legend</h3>
+          <ul className={SHARED_CLASS_3}>
             {MODULE_CHART_LEGEND.map((line) => (
               <li key={line} className="flex gap-1.5">
                 <span aria-hidden="true">·</span>
@@ -399,17 +409,17 @@ export function ModuleReferenceScreen() {
       </section>
 
       <section id={FRAMEWORK_SECTION_ID} className="space-y-2 scroll-mt-4">
-        <h2 className="font-display text-xs font-bold uppercase tracking-wider text-[var(--workspace-muted)]">
+        <h2 className={SHARED_CLASS_2}>
           Framework modules ({frameworkRows.length})
         </h2>
         <ModuleTable caption="Framework modules: plumbing the shell ships" rows={frameworkRows} />
       </section>
 
       <section id={ADMIN_FRAMEWORK_SECTION_ID} className="space-y-2 scroll-mt-4">
-        <h2 className="font-display text-xs font-bold uppercase tracking-wider text-[var(--workspace-muted)]">
+        <h2 className={SHARED_CLASS_2}>
           Travels with Admin ({adminFrameworkRows.length})
         </h2>
-        <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)] max-w-3xl">
+        <p className={SHARED_CLASS_7}>
           Framework modules whose switch follows Admin's (`MODULE_OWNERS`): hiding Admin takes these
           with it, whatever their own status says.
         </p>
@@ -420,7 +430,7 @@ export function ModuleReferenceScreen() {
       </section>
 
       <section id={CONTENT_SECTION_ID} className="space-y-2 scroll-mt-4">
-        <h2 className="font-display text-xs font-bold uppercase tracking-wider text-[var(--workspace-muted)]">
+        <h2 className={SHARED_CLASS_2}>
           Content modules ({contentRows.length})
         </h2>
         <ModuleTable caption="Content modules: screens and feature packs" rows={contentRows} />
@@ -428,10 +438,10 @@ export function ModuleReferenceScreen() {
 
       {notHideableRows.length > 0 && (
         <section id={NOT_HIDEABLE_SECTION_ID} className="space-y-2 scroll-mt-4">
-          <h2 className="font-display text-xs font-bold uppercase tracking-wider text-[var(--workspace-muted)]">
+          <h2 className={SHARED_CLASS_2}>
             Not hideable ({notHideableRows.length})
           </h2>
-          <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)] max-w-3xl">
+          <p className={SHARED_CLASS_7}>
             Registered modules nothing reads the switch for, so there is no hiding to offer. They
             are listed here rather than in the groups above, which are all switchable.
           </p>

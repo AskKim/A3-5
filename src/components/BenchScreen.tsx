@@ -84,6 +84,31 @@ import { BenchQuickAddModal } from './bench/BenchQuickAddModal';
 import { OLD_BODY_CONDITION_NOTE } from '../domain/bodyConditionScale';
 import { listHerdBreeds } from './herd/herdSelectors';
 
+const SHARED_CLASS_1 = 'min-h-[44px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5';
+const SHARED_CLASS_2 = 'min-h-[48px] px-4 py-2.5 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1 disabled:opacity-40';
+const SHARED_CLASS_3 = 'min-h-[44px] px-3.5 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5';
+const SHARED_CLASS_4 = 'bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] rounded-xl p-4 space-y-2.5';
+const SHARED_CLASS_5 = 'bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]';
+const SHARED_CLASS_6 = 'w-full min-h-[46px] px-3 py-2 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-medium';
+const SHARED_CLASS_7 = 'w-full min-h-[42px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-medium';
+const SHARED_CLASS_8 = 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]';
+const SHARED_CLASS_9 = 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]';
+const SHARED_CLASS_10 = 'bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)]';
+const SHARED_CLASS_11 = 'block text-[11px] font-medium text-[var(--workspace-muted)] mb-1';
+const SHARED_CLASS_12 = 'text-xs font-semibold flex items-center gap-1.5';
+const SHARED_CLASS_13 = 'text-[11px] underline text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]';
+const SHARED_CLASS_14 = 'text-[11px] text-[var(--workspace-muted)]';
+const SHARED_CLASS_15 = 'flex items-center justify-between gap-2';
+const SHARED_CLASS_16 = 'text-[11px] text-[var(--workspace-muted)] font-mono';
+const SHARED_CLASS_17 = 'w-4 h-4 text-[var(--workspace-sage)]';
+const SHARED_CLASS_18 = 'flex flex-wrap items-center gap-2';
+const SHARED_CLASS_19 = 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]';
+const SHARED_CLASS_20 = 'text-[11px] text-[var(--workspace-muted)] font-medium';
+const SHARED_CLASS_21 = 'flex flex-wrap items-center gap-1.5';
+const SHARED_CLASS_22 = 'text-[var(--workspace-on-sage)]/80';
+const SHARED_CLASS_23 = 'flex flex-wrap items-center justify-between gap-2';
+const SHARED_CLASS_24 = 'text-[var(--workspace-muted)]';
+
 interface BenchScreenProps {
   activeData: ActiveSpeciesData;
   settings: WorkspaceSettings;
@@ -518,7 +543,7 @@ export function BenchScreen({
       <section className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 sm:p-5 space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-1 min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
+            <div className={SHARED_CLASS_18}>
               <BackControl place={`${speciesProfile.name} Hub`} onBack={onBackToHub} />
               <span className="text-[11px] font-mono uppercase tracking-wide px-2 py-0.5 rounded-md bg-[var(--workspace-sage-tint)] text-[var(--workspace-sage)] font-semibold">
                 Quick Updates
@@ -538,12 +563,12 @@ export function BenchScreen({
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className={SHARED_CLASS_18}>
             {onQuickAddAnimal && (queue.length > 0 || benchFiltersActive) && (
               <button
                 type="button"
                 onClick={() => setQuickAddOpen(true)}
-                className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5"
+                className={SHARED_CLASS_3}
               >
                 <Plus className="w-4 h-4" aria-hidden="true" />
                 <span>Add {speciesProfile.name}</span>
@@ -551,7 +576,7 @@ export function BenchScreen({
             )}
             <label
               htmlFor={`${baseId}-entry-date`}
-              className="text-[11px] text-[var(--workspace-muted)] font-medium"
+              className={SHARED_CLASS_20}
             >
               Entry date
             </label>
@@ -586,7 +611,7 @@ export function BenchScreen({
             <div className="md:col-span-4">
               <label
                 htmlFor={`${baseId}-section-filter`}
-                className="block text-[11px] font-medium text-[var(--workspace-muted)] mb-1"
+                className={SHARED_CLASS_11}
               >
                 Row / Section
               </label>
@@ -594,7 +619,7 @@ export function BenchScreen({
                 id={`${baseId}-section-filter`}
                 value={sectionFilter}
                 onChange={(e) => setSectionFilter(e.target.value)}
-                className="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-medium"
+                className={SHARED_CLASS_7}
               >
                 <option value={BENCH_SECTION_ALL}>All Rows &amp; Cages</option>
                 {sections.map((sec) => (
@@ -610,7 +635,7 @@ export function BenchScreen({
           <div className={hasCagesInUse ? 'md:col-span-3' : 'md:col-span-5'}>
             <label
               htmlFor={`${baseId}-status-filter`}
-              className="block text-[11px] font-medium text-[var(--workspace-muted)] mb-1"
+              className={SHARED_CLASS_11}
             >
               Herd Group
             </label>
@@ -618,7 +643,7 @@ export function BenchScreen({
               id={`${baseId}-status-filter`}
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as BenchStatusFilter)}
-              className="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-medium"
+              className={SHARED_CLASS_7}
             >
               <option value="housing">All Active Stock (fed and cared for)</option>
               <option value="active_only">Breeding Stock Only</option>
@@ -629,7 +654,7 @@ export function BenchScreen({
           <div className={hasCagesInUse ? 'md:col-span-5' : 'md:col-span-7'}>
             <label
               htmlFor={`${baseId}-search`}
-              className="block text-[11px] font-medium text-[var(--workspace-muted)] mb-1"
+              className={SHARED_CLASS_11}
             >
               Quick Jump / Filter
             </label>
@@ -656,21 +681,21 @@ export function BenchScreen({
 
         {herdViewMode === 'by-breed' && benchBreeds.length > 1 && (
           <div className="bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] rounded-2xl px-3 py-2.5 space-y-2">
-            <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className={SHARED_CLASS_23}>
               <span className="text-xs font-semibold">Breed</span>
-              <span className="text-[11px] text-[var(--workspace-muted)]">
+              <span className={SHARED_CLASS_14}>
                 Not a herd boundary: every animal stays in this {speciesProfile.name} herd.
               </span>
             </div>
-            <div role="group" aria-label="Bench breed filter" className="flex flex-wrap items-center gap-1.5">
+            <div role="group" aria-label="Bench breed filter" className={SHARED_CLASS_21}>
               <button
                 type="button"
                 aria-pressed={breedFilter === ''}
                 onClick={() => setBreedFilter('')}
                 className={`min-h-[44px] px-3.5 py-1 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
                   breedFilter === ''
-                    ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
-                    : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
+                    ? SHARED_CLASS_9
+                    : SHARED_CLASS_19
                 }`}
               >
                 All breeds ({scopeRows.length})
@@ -687,8 +712,8 @@ export function BenchScreen({
                   }}
                   className={`min-h-[44px] px-3.5 py-1 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
                     breedFilter === group.breed
-                      ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
-                      : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
+                      ? SHARED_CLASS_9
+                      : SHARED_CLASS_19
                   }`}
                 >
                   {group.breed} ({group.count})
@@ -700,7 +725,7 @@ export function BenchScreen({
 
         {/* Focus Mode Strip + Auto-Advance Toggle + Progress Bar */}
         <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Entry focus mode">
+          <div className={SHARED_CLASS_21} role="group" aria-label="Entry focus mode">
             {FOCUS_MODES.filter((mode) => mode.id !== 'cage_move' || cagesEnabled).map((mode) => {
               const active = focusMode === mode.id;
               return (
@@ -711,8 +736,8 @@ export function BenchScreen({
                   onClick={() => setFocusMode(mode.id)}
                   className={`min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
                     active
-                      ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
-                      : 'bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
+                      ? SHARED_CLASS_9
+                      : SHARED_CLASS_5
                   }`}
                 >
                   {mode.label}
@@ -730,8 +755,8 @@ export function BenchScreen({
                 }
                 className={`min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
                   sectionFilter === BENCH_SECTION_UNASSIGNED
-                    ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
-                    : 'bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
+                    ? SHARED_CLASS_8
+                    : SHARED_CLASS_5
                 }`}
               >
                 Unassigned ({unassignedCount})
@@ -801,7 +826,7 @@ export function BenchScreen({
               <button
                 type="button"
                 onClick={() => setQuickAddOpen(true)}
-                className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5"
+                className={SHARED_CLASS_3}
               >
                 <Plus className="w-4 h-4" aria-hidden="true" />
                 <span>Add {speciesProfile.name}</span>
@@ -848,7 +873,7 @@ export function BenchScreen({
               onClick={() =>
                 queueSectionRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
               }
-              className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5"
+              className={SHARED_CLASS_1}
             >
               <List className="w-4 h-4" aria-hidden="true" />
               <span>Queue</span>
@@ -874,13 +899,13 @@ export function BenchScreen({
               )}
 
               <div className="min-w-0 space-y-1">
-                <div className="flex flex-wrap items-center gap-2">
+                <div className={SHARED_CLASS_18}>
                   {(activeRow.hasAssignedCage || hasCagesInUse) && (
                     <>
                       <span className="px-2.5 py-0.5 rounded-lg bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/40 text-xs font-mono font-bold text-[var(--workspace-sage)]">
                         {activeRow.hasAssignedCage ? activeRow.cageLabel.trim() : 'Unassigned Cage'}
                       </span>
-                      <span className="text-[11px] text-[var(--workspace-muted)] font-medium">
+                      <span className={SHARED_CLASS_20}>
                         {activeRow.sectionLabel}
                       </span>
                     </>
@@ -915,7 +940,7 @@ export function BenchScreen({
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className={SHARED_CLASS_18}>
               {activeWithdrawal?.isActive && (
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-[11px] font-semibold text-[var(--workspace-terracotta)]">
                   <ShieldAlert className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -928,7 +953,7 @@ export function BenchScreen({
               <button
                 type="button"
                 onClick={() => onOpenAnimal(activeAnimal.id)}
-                className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5"
+                className={SHARED_CLASS_1}
               >
                 <span>Open Profile</span>
                 <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
@@ -937,7 +962,7 @@ export function BenchScreen({
                 <button
                   type="button"
                   onClick={() => onOpenPedigree(activeAnimal.id)}
-                  className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5"
+                  className={SHARED_CLASS_1}
                 >
                   <GitFork className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Pedigree / Print</span>
@@ -984,15 +1009,15 @@ export function BenchScreen({
               {/* 1. Weight Check */}
               {showWeightBlock && (
                 <div className="bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] rounded-xl p-1 sm:p-4 space-y-2.5">
-                  <div className="flex items-center justify-between gap-2">
+                  <div className={SHARED_CLASS_15}>
                     <label
                       htmlFor={`${baseId}-weight`}
-                      className="text-xs font-semibold flex items-center gap-1.5"
+                      className={SHARED_CLASS_12}
                     >
-                      <Scale className="w-4 h-4 text-[var(--workspace-sage)]" aria-hidden="true" />
+                      <Scale className={SHARED_CLASS_17} aria-hidden="true" />
                       <span>Weight</span>
                     </label>
-                    <span className="text-[11px] text-[var(--workspace-muted)] font-mono">
+                    <span className={SHARED_CLASS_16}>
                       Current: {formatWeight(activeAnimal.weightGrams, weightUnit)}
                     </span>
                   </div>
@@ -1032,13 +1057,13 @@ export function BenchScreen({
 
               {/* 2. Body Condition Score (BCS) */}
               {showBcsBlock && (
-                <div className="bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] rounded-xl p-4 space-y-2.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold flex items-center gap-1.5">
-                      <Sparkles className="w-4 h-4 text-[var(--workspace-sage)]" aria-hidden="true" />
+                <div className={SHARED_CLASS_4}>
+                  <div className={SHARED_CLASS_15}>
+                    <span className={SHARED_CLASS_12}>
+                      <Sparkles className={SHARED_CLASS_17} aria-hidden="true" />
                       <span>Body Condition Score (BCS)</span>
                     </span>
-                    <span className="text-[11px] text-[var(--workspace-muted)] font-mono">
+                    <span className={SHARED_CLASS_16}>
                       Latest:{' '}
                       {activeRow.latestBcs > 0
                         ? `${activeRow.latestBcs}/${activeRow.latestBcsScale} (${formatReadableDate(activeRow.latestBcsDateIso)})`
@@ -1052,7 +1077,7 @@ export function BenchScreen({
                     </p>
                   )}
 
-                  <p className="text-[11px] text-[var(--workspace-muted)]">
+                  <p className={SHARED_CLASS_14}>
                     1–9 scale: 1 = thin, 5 = ideal, 9 = obese
                   </p>
 
@@ -1070,8 +1095,8 @@ export function BenchScreen({
                           }}
                           className={`min-h-[48px] rounded-xl text-sm font-mono font-bold transition-colors ${
                             active
-                              ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
-                              : 'bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)]'
+                              ? SHARED_CLASS_8
+                              : SHARED_CLASS_10
                           }`}
                         >
                           {score}
@@ -1105,13 +1130,13 @@ export function BenchScreen({
 
               {/* 3. Nail Trim / Grooming & Hoof */}
               {showTrimBlock && (
-                <div className="bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] rounded-xl p-4 space-y-2.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold flex items-center gap-1.5">
-                      <Scissors className="w-4 h-4 text-[var(--workspace-sage)]" aria-hidden="true" />
+                <div className={SHARED_CLASS_4}>
+                  <div className={SHARED_CLASS_15}>
+                    <span className={SHARED_CLASS_12}>
+                      <Scissors className={SHARED_CLASS_17} aria-hidden="true" />
                       <span>Nail Trim / Hoof Grooming</span>
                     </span>
-                    <span className="text-[11px] text-[var(--workspace-muted)] font-mono">
+                    <span className={SHARED_CLASS_16}>
                       Last:{' '}
                       {activeRow.latestNailTrimDateIso
                         ? formatReadableDate(activeRow.latestNailTrimDateIso)
@@ -1125,8 +1150,8 @@ export function BenchScreen({
                     onClick={() => setNailTrimDone((prev) => !prev)}
                     className={`w-full min-h-[50px] px-4 py-2.5 rounded-xl text-sm font-semibold transition-colors flex items-center justify-center gap-2 ${
                       nailTrimDone
-                        ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
-                        : 'bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)]'
+                        ? SHARED_CLASS_8
+                        : SHARED_CLASS_10
                     }`}
                   >
                     {nailTrimDone ? (
@@ -1146,19 +1171,19 @@ export function BenchScreen({
 
               {/* 4. Cage / Pen Move */}
               {showCageBlock && (
-                <div className="bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] rounded-xl p-4 space-y-2.5">
-                  <div className="flex items-center justify-between gap-2">
+                <div className={SHARED_CLASS_4}>
+                  <div className={SHARED_CLASS_15}>
                     <label
                       htmlFor={`${baseId}-cage-move`}
-                      className="text-xs font-semibold flex items-center gap-1.5"
+                      className={SHARED_CLASS_12}
                     >
-                      <MapPin className="w-4 h-4 text-[var(--workspace-sage)]" aria-hidden="true" />
+                      <MapPin className={SHARED_CLASS_17} aria-hidden="true" />
                       <span>Cage / Pen Move</span>
                     </label>
                     <button
                       type="button"
                       onClick={() => setCustomCageMode((prev) => !prev)}
-                      className="text-[11px] underline text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]"
+                      className={SHARED_CLASS_13}
                     >
                       {customCageMode ? 'Pick Registered Cage' : 'Type Custom Label'}
                     </button>
@@ -1171,14 +1196,14 @@ export function BenchScreen({
                       value={targetCageLocation}
                       onChange={(e) => setTargetCageLocation(e.target.value)}
                       placeholder="Enter cage/pen label or leave blank to unassign"
-                      className="w-full min-h-[46px] px-3 py-2 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-medium"
+                      className={SHARED_CLASS_6}
                     />
                   ) : (
                     <select
                       id={`${baseId}-cage-move`}
                       value={targetCageLocation}
                       onChange={(e) => setTargetCageLocation(e.target.value)}
-                      className="w-full min-h-[46px] px-3 py-2 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-medium"
+                      className={SHARED_CLASS_6}
                     >
                       <option value="">Unassigned (No Cage)</option>
                       {sortedCages.map((c) => {
@@ -1208,7 +1233,7 @@ export function BenchScreen({
                         />
                         <div className="space-y-0.5">
                           <div className="font-semibold">{cageCapacityWarning.headline}</div>
-                          <div className="text-[11px] text-[var(--workspace-muted)]">
+                          <div className={SHARED_CLASS_14}>
                             {cageCapacityWarning.detail}
                           </div>
                         </div>
@@ -1235,7 +1260,7 @@ export function BenchScreen({
                 <button
                   type="button"
                   onClick={() => setFocusMode('all')}
-                  className="text-[11px] underline text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]"
+                  className={SHARED_CLASS_13}
                 >
                   Show all {cagesEnabled ? 4 : 3} entry fields for this animal
                 </button>
@@ -1267,7 +1292,7 @@ export function BenchScreen({
                   type="button"
                   disabled={queue.length <= 1 || submitLock.isSubmitting}
                   onClick={handleStepPrev}
-                  className="min-h-[48px] px-4 py-2.5 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1 disabled:opacity-40"
+                  className={SHARED_CLASS_2}
                 >
                   <ChevronLeft className="w-4 h-4" aria-hidden="true" />
                   <span>Prev</span>
@@ -1276,7 +1301,7 @@ export function BenchScreen({
                   type="button"
                   disabled={queue.length <= 1 || submitLock.isSubmitting}
                   onClick={handleSkipNext}
-                  className="min-h-[48px] px-4 py-2.5 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1 disabled:opacity-40"
+                  className={SHARED_CLASS_2}
                 >
                   <span>Skip</span>
                   <SkipForward className="w-4 h-4" aria-hidden="true" />
@@ -1339,11 +1364,11 @@ export function BenchScreen({
           ref={queueSectionRef}
           className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 sm:p-5 space-y-3"
         >
-          <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className={SHARED_CLASS_23}>
             <h2 className="font-display text-base font-semibold">
               {hasCagesInUse ? 'Cage Walkthrough Queue' : 'Animal Walkthrough Queue'} ({queue.length})
             </h2>
-            <span className="text-[11px] text-[var(--workspace-muted)]">
+            <span className={SHARED_CLASS_14}>
               Tap a rabbit to jump to its entry above · Tap Open Profile to view saved logs
             </span>
           </div>
@@ -1371,7 +1396,7 @@ export function BenchScreen({
                         isSelected
                           ? 'bg-[var(--workspace-on-sage)] text-[var(--workspace-sage)]'
                           : isLogged
-                            ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
+                            ? SHARED_CLASS_8
                             : 'bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-[var(--workspace-muted)]'
                       }`}
                     >
@@ -1379,7 +1404,7 @@ export function BenchScreen({
                     </span>
 
                     <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-1.5">
+                      <div className={SHARED_CLASS_21}>
                         {(row.hasAssignedCage || hasCagesInUse) && (
                           <span
                             className={`font-mono text-xs font-bold ${
@@ -1396,8 +1421,8 @@ export function BenchScreen({
                           <span
                             className={`text-[11px] font-mono ${
                               isSelected
-                                ? 'text-[var(--workspace-on-sage)]/80'
-                                : 'text-[var(--workspace-muted)]'
+                                ? SHARED_CLASS_22
+                                : SHARED_CLASS_24
                             }`}
                           >
                             ({row.animal.tattoo})
@@ -1407,8 +1432,8 @@ export function BenchScreen({
                       <div
                         className={`text-[11px] ${
                           isSelected
-                            ? 'text-[var(--workspace-on-sage)]/80'
-                            : 'text-[var(--workspace-muted)]'
+                            ? SHARED_CLASS_22
+                            : SHARED_CLASS_24
                         }`}
                       >
                         {hasCagesInUse ? `${row.sectionLabel} · ` : ''}
@@ -1439,8 +1464,8 @@ export function BenchScreen({
                       <span
                         className={
                           isSelected
-                            ? 'text-[var(--workspace-on-sage)]/80'
-                            : 'text-[var(--workspace-muted)]'
+                            ? SHARED_CLASS_22
+                            : SHARED_CLASS_24
                         }
                       >
                         Pending
