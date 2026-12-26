@@ -756,7 +756,7 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
       console.warn('WASM SQLite fallback to IndexedDB JSON / Ephemeral Session:', err);
       logDiagnosticEvent({
         level: this.ephemeralMode ? 'warn' : 'error',
-        category: isMemoryLikeError(err) ? 'memory' : 'storage',
+        category: isQuotaExceededError(err) ? 'storage' : isMemoryLikeError(err) ? 'memory' : 'storage',
         message: this.ephemeralMode
           ? 'Storage restricted; using ephemeral session'
           : 'SQLite load failed; trying fallback/rolling recovery',
@@ -1002,7 +1002,7 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
       }
       logDiagnosticEvent({
         level: 'error',
-        category: isMemoryLikeError(err) ? 'memory' : 'storage',
+        category: isQuotaExceededError(err) ? 'storage' : isMemoryLikeError(err) ? 'memory' : 'storage',
         message: isQuotaExceededError(err)
           ? 'IndexedDB storage quota exceeded while saving database'
           : 'Failed writing local database to IndexedDB',

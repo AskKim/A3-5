@@ -52,6 +52,7 @@ const IDEAS_STORE_NAME = 'captured_ideas';
 const IDEAS_LOCAL_STORAGE_KEY = scopeStorageKey('pedigree.capturedIdeas.v1');
 const IDEAS_OPFS_DIR = scopeStorageKey('ideas');
 const IDEAS_OPFS_FILE = 'captured-ideas.json';
+const MAX_CAPTURED_IDEAS_MIRROR_BYTES = 256 * 1024;
 
 /**
  * Re-exported so a caller that configures this store keeps one import path; the slot itself lives in
@@ -111,11 +112,28 @@ function readLocalFallback(): CapturedIdeaEntry[] {
   }
 }
 
+function mirrorJsonBytes(text: string): number {
+  return typeof TextEncoder !== 'undefined' ? new TextEncoder().encode(text).length : text.length;
+}
+
+function boundedMirrorIdeas(ideas: readonly CapturedIdeaEntry[]): CapturedIdeaEntry[] {
+  const ordered = sortIdeasNewestFirst(ideas).slice(0, MAX_CAPTURED_IDEAS_COUNT);
+  const kept: CapturedIdeaEntry[] = [];
+  let bytes = 2;
+  for (const entry of ordered) {
+    const entryBytes = mirrorJsonBytes(JSON.stringify(entry)) + (kept.length > 0 ? 1 : 0);
+    if (bytes + entryBytes > MAX_CAPTURED_IDEAS_MIRROR_BYTES) break;
+    kept.push(entry);
+    bytes += entryBytes;
+  }
+  return kept;
+}
+
 function writeLocalFallback(ideas: readonly CapturedIdeaEntry[]): boolean {
   const ls = getSafeLocalStorage();
   if (!ls) return false;
   try {
-    ls.setItem(IDEAS_LOCAL_STORAGE_KEY, JSON.stringify(ideas));
+    ls.setItem(IDEAS_LOCAL_STORAGE_KEY, JSON.stringify(boundedMirrorIdeas(ideas)));
     return true;
   } catch (err) {
     if (isQuotaExceededError(err)) {
