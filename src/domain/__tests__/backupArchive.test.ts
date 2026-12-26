@@ -486,6 +486,45 @@ describe('backupArchive — restore parsing', () => {
     expect(parsed.manifestEntries).toHaveLength(5);
     expect(parsed.photos.map((photo) => photo.id)).toEqual(['valid']);
     expect(parsed.photos[0].dataUrl.startsWith('data:image/png;base64,')).toBe(true);
+    expect(parsed.readWarnings).toHaveLength(1);
+    expect(parsed.readWarnings?.[0]).toContain('2 photo file(s) named in "photos-only.zip"');
+    expect(parsed.readWarnings?.[0]).toContain('photos/Rabbit/AB12/03.png');
+    expect(parsed.readWarnings?.[0]).toContain('photos/Rabbit/AB12/04.svg');
+  });
+
+  it('names renamed non-image photo files left out of a photos-only archive', () => {
+    const manifest = {
+      photos: [
+        makeManifestEntry({ id: 'valid', archivePath: 'photos/Rabbit/AB12/01-cover.png' }),
+        makeManifestEntry({
+          id: 'pdf-as-jpg',
+          mimeType: 'image/jpeg',
+          originalFileName: 'renamed-pdf.jpg',
+          archivePath: 'photos/Rabbit/AB12/02-photo-renamed-pdf.jpg',
+        }),
+        makeManifestEntry({
+          id: 'plain-text',
+          mimeType: 'text/plain',
+          originalFileName: 'notes.txt',
+          archivePath: 'photos/Rabbit/AB12/03-photo-notes.txt',
+        }),
+      ],
+    };
+    const zipBytes = zipSync({
+      'photos/manifest.json': strToU8(JSON.stringify(manifest)),
+      'photos/Rabbit/AB12/01-cover.png': PNG_BYTES,
+      'photos/Rabbit/AB12/02-photo-renamed-pdf.jpg': strToU8('%PDF-1.4\n%%EOF\n'),
+      'photos/Rabbit/AB12/03-photo-notes.txt': strToU8('just a plain text note\n'),
+    });
+
+    const parsed = parseBackupArchiveInput(zipBytes, 'photos-only.zip', makeSettings());
+    expect(parsed.kind).toBe('photos_only');
+    if (parsed.kind !== 'photos_only') return;
+    expect(parsed.photos.map((photo) => photo.id)).toEqual(['valid']);
+    expect(parsed.readWarnings).toHaveLength(1);
+    expect(parsed.readWarnings?.[0]).toContain('2 photo file(s) named in "photos-only.zip"');
+    expect(parsed.readWarnings?.[0]).toContain('02-photo-renamed-pdf.jpg');
+    expect(parsed.readWarnings?.[0]).toContain('03-photo-notes.txt');
   });
 });
 
