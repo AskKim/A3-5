@@ -70,7 +70,7 @@ export function StorageMemorySection(props: StorageMemorySectionProps) {
         <div className={`flex flex-wrap ${CLASSES.m} gap-2 text-xs`}>
           <span className={`${CLASSES.g} gap-1.5 ${CLASSES.c}`}>
             <HardDrive className="w-4 h-4 text-[var(--workspace-slate)]" aria-hidden="true" />
-            <span>Space the app uses in this browser</span>
+            <span>Space this site uses in this browser</span>
             {storageStatus.persisted ? (
               <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--workspace-sage-tint)] text-[var(--workspace-sage)] border border-[var(--workspace-sage)]/40">
                 Protected
