@@ -583,7 +583,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                     }
                   >
                     <div className="flex items-center gap-1.5">
-                      <h2 className={SHARED_CLASS_6}>
+                      <h2 className="font-display text-lg font-semibold break-words whitespace-normal">
                         Tasks — {speciesProfile.name}
                       </h2>
                       <span className={SHARED_CLASS_2}>
