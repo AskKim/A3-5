@@ -363,10 +363,9 @@ export function JournalScreen({
 
   const handleQuickUpdateEntry = async (
     entry: JournalEntry,
-    patch: Partial<JournalEntry>,
-    lockKey: string
+    patch: Partial<JournalEntry>
   ) => {
-    await entryActionLock.runKeyLocked(lockKey, async () => {
+    await entryActionLock.runKeyLocked(entry.id, async () => {
       const saved = await onSaveJournalEntry({
         ...entry,
         ...patch,
@@ -690,7 +689,7 @@ export function JournalScreen({
                           animal: herdById.get(id),
                         }));
                         const busy =
-                          entryActionLock.isKeyLocked(`pin:${entry.id}`) ||
+                          entryActionLock.isKeyLocked(entry.id) ||
                           entryActionLock.isKeyLocked(`del:${entry.id}`);
 
                         return (
@@ -736,8 +735,7 @@ export function JournalScreen({
                                               {
                                                 starRating:
                                                   entry.starRating === star ? 0 : star,
-                                              },
-                                              `star:${entry.id}`
+                                              }
                                             )
                                           }
                                           aria-label={`Set ${star} star rating`}
@@ -769,8 +767,7 @@ export function JournalScreen({
                                   onClick={() =>
                                     void handleQuickUpdateEntry(
                                       entry,
-                                      { pinned: !entry.pinned },
-                                      `pin:${entry.id}`
+                                      { pinned: !entry.pinned }
                                     )
                                   }
                                   aria-label={entry.pinned ? 'Unpin entry' : 'Pin entry'}
@@ -827,8 +824,7 @@ export function JournalScreen({
                                 const nextBody = toggleMemoChecklistLine(entry.body, lineIdx);
                                 void handleQuickUpdateEntry(
                                   entry,
-                                  { body: nextBody },
-                                  `chk:${entry.id}:${lineIdx}`
+                                  { body: nextBody }
                                 );
                               }}
                             />

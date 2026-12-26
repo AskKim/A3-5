@@ -150,7 +150,7 @@ export function buildBenchQueue(params: {
   // Single O(L) pass to gather latest BCS & latest Grooming & Hoof date per animal
   const latestBcsByAnimal = new Map<
     string,
-    { score: number; dateIso: string; scale: BodyConditionScale }
+    { score: number; dateIso: string; scale: BodyConditionScale; recordTimeIso: string }
   >();
   const latestTrimByAnimal = new Map<string, string>();
 
@@ -160,11 +160,18 @@ export function buildBenchQueue(params: {
 
     if (typeof log.bodyConditionScore === 'number' && log.bodyConditionScore > 0) {
       const prev = latestBcsByAnimal.get(log.animalId);
-      if (!prev || logDate.localeCompare(prev.dateIso) > 0) {
+      const logTime = (log.updatedAt || log.createdAt || '').trim();
+      const dateOrder = prev ? logDate.localeCompare(prev.dateIso) : 0;
+      if (
+        !prev ||
+        dateOrder > 0 ||
+        (dateOrder === 0 && logTime.localeCompare(prev.recordTimeIso) >= 0)
+      ) {
         latestBcsByAnimal.set(log.animalId, {
           score: log.bodyConditionScore,
           dateIso: logDate,
           scale: resolveBodyConditionScale(log),
+          recordTimeIso: logTime,
         });
       }
     }

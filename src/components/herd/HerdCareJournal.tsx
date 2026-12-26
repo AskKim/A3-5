@@ -75,7 +75,7 @@ interface HerdCareJournalProps {
   logWeightInput: string;
   setLogWeightInput: React.Dispatch<React.SetStateAction<string>>;
   logWeightUnit?: WeightUnit;
-  setLogWeightUnit?: React.Dispatch<React.SetStateAction<WeightUnit>>;
+  setLogWeightUnit?: React.Dispatch<React.SetStateAction<WeightUnit | null>>;
   logTitle: string;
   setLogTitle: React.Dispatch<React.SetStateAction<string>>;
   currentLegCount: number;
@@ -180,8 +180,7 @@ export function HerdCareJournal({
     }
     logFormWasOpenRef.current = showLogForm;
   }, [showLogForm]);
-  const [fallbackWeightUnit, setFallbackWeightUnit] = useState<WeightUnit>(effectiveWeightUnit);
-  const activeWeightUnit = logWeightUnit ?? fallbackWeightUnit;
+  const activeWeightUnit = logWeightUnit ?? effectiveWeightUnit;
   const activeWeightMeta = getWeightInputMeta(activeWeightUnit);
   // The care log's own submit refusal names the unit and example, so only the ounces-overflow
   // message shows live here; unreadable text is refused in those words on Save.
@@ -366,7 +365,6 @@ export function HerdCareJournal({
                   setLogWeightInput(value);
                 }}
                 onUnitChange={(nextUnit) => {
-                  setFallbackWeightUnit(nextUnit);
                   setLogWeightUnit?.(nextUnit);
                   setWeightRefusal(false);
                 }}

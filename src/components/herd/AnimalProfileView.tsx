@@ -163,7 +163,7 @@ export interface AnimalProfileViewDeps {
   setLogUltrasoundFetalCount: Dispatch<SetStateAction<string>>;
   setLogUltrasoundResult: Dispatch<SetStateAction<UltrasoundResult>>;
   setLogWeightInput: Dispatch<SetStateAction<string>>;
-  setLogWeightUnit?: Dispatch<SetStateAction<WeightUnit>>;
+  setLogWeightUnit?: Dispatch<SetStateAction<WeightUnit | null>>;
   setLogWithdrawalDays: Dispatch<SetStateAction<string>>;
   setMigrationModalState: Dispatch<SetStateAction<{ mode: "multi-select" | "single"; animalIds: string[]; } | null>>;
   setPreviewDoc: Dispatch<SetStateAction<PreviewDocument | null>>;

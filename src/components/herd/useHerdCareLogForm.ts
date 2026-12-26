@@ -31,7 +31,8 @@ export function useHerdCareLogForm(effectiveWeightUnit: WeightUnit) {
     }
   }, [todayIso]);
   const [logWeightInput, setLogWeightInput] = useState('');
-  const [logWeightUnit, setLogWeightUnit] = useState<WeightUnit>(effectiveWeightUnit);
+  const [logWeightUnitOverride, setLogWeightUnit] = useState<WeightUnit | null>(null);
+  const logWeightUnit = logWeightUnitOverride ?? effectiveWeightUnit;
   const [logNotes, setLogNotes] = useState('');
   const [logMedicationName, setLogMedicationName] = useState('');
   const [logDosage, setLogDosage] = useState('');
@@ -49,7 +50,7 @@ export function useHerdCareLogForm(effectiveWeightUnit: WeightUnit) {
     setLogDateIso(todayDateIso());
     setLogTitle('');
     setLogWeightInput('');
-    setLogWeightUnit(effectiveWeightUnit);
+    setLogWeightUnit(null);
     setLogNotes('');
     setLogMedicationName('');
     setLogDosage('');

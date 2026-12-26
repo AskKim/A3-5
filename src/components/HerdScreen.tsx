@@ -1025,7 +1025,7 @@ export function HerdScreen({
     setLogType(log.type);
     setLogDateIso(log.dateIso);
     setLogTitle(log.title || '');
-    setLogWeightUnit(effectiveWeightUnit);
+    setLogWeightUnit(null);
     setLogWeightInput(
       log.weightGrams > 0 ? formatWeightInputValue(log.weightGrams, effectiveWeightUnit) : ''
     );

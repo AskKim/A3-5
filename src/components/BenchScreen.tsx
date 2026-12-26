@@ -244,7 +244,11 @@ export function BenchScreen({
     [cages, animals, speciesProfile.name]
   );
 
-  const withdrawalByAnimalId = useMemo(() => buildWithdrawalByAnimalMap(careLogs), [careLogs]);
+  const todayIso = todayDateIso();
+  const withdrawalByAnimalId = useMemo(
+    () => buildWithdrawalByAnimalMap(careLogs, { todayIso }),
+    [careLogs, todayIso]
+  );
 
   // The rows the Bench can walk before the breed cut, so each breed chip counts what this
   // screen's own row, herd-group and search filters can actually show.
