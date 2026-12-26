@@ -111,7 +111,9 @@ export function useWorkspaceRouteHistory(deps: WorkspaceRouteHistoryDeps) {
       if (stack.length > 50) {
         stack.splice(1, stack.length - 50);
       }
-      if (!isWrapped) {
+      // An animal opened from another screen lands on herd with the animal already selected. The
+      // detail effect below pushes the one combined herd and animal entry, so skip this herd entry.
+      if (!isWrapped && !(route === 'herd' && selectedAnimalId)) {
         try {
           window.history.pushState(
           { pedigreeRoute: route },
@@ -123,7 +125,7 @@ export function useWorkspaceRouteHistory(deps: WorkspaceRouteHistoryDeps) {
         }
       }
     }
-  }, [activeBridge, route, isLoading, addressBarHrefFor]);
+  }, [activeBridge, route, isLoading, selectedAnimalId, addressBarHrefFor]);
 
   /** Animal whose detail owns the current history entry, so Back returns to the herd list. */
   const detailHistoryRef = useRef<string | null>(null);
@@ -202,7 +204,7 @@ export function useWorkspaceRouteHistory(deps: WorkspaceRouteHistoryDeps) {
         detailHistoryRef.current = null;
         detailPopRef.current = true;
         setSelectedAnimalId(null);
-        if (!state?.pedigreeRoute || state.pedigreeRoute === 'herd' || stackTop === 'herd') {
+        if (!state?.pedigreeRoute || state.pedigreeRoute === 'herd') {
           if (state?.pedigreeRoute === 'herd' && stackTop !== 'herd') {
             skippedHistoryRouteRef.current = 'herd';
             setRoute('herd');
