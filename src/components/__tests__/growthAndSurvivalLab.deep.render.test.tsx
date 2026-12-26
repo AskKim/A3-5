@@ -639,6 +639,17 @@ describe('GrowthAndSurvivalLab growth tab', () => {
       '42'
     );
   });
+
+  it('refuses to save a goal curve with no weighted checkpoint and keeps the editor open', async () => {
+    const { onSaveTargetWeightCurve } = renderLab();
+
+    fireEvent.click(screen.getByRole('button', { name: /Edit Goal Curve/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Save Goal Curve/ }));
+
+    expect(await screen.findByText(/Add at least one goal point with a weight above zero/)).toBeTruthy();
+    expect(onSaveTargetWeightCurve).not.toHaveBeenCalled();
+    expect(screen.getByLabelText('Goal checkpoint 1 age in days')).toBeTruthy();
+  });
 });
 
 describe('GrowthAndSurvivalLab survival tab', () => {
