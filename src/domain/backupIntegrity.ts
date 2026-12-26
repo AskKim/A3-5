@@ -22,6 +22,82 @@ export const BACKUP_MISMATCH_REFUSAL =
 export const BACKUP_UNSEALED_WARNING =
   'This backup was made before the app could check that a backup is complete, so it cannot tell whether this file was cut short. Check what it brings back before you rely on it.';
 
+/**
+ * File-level seal for raw `.SQLITE` backups. SQLite has no checksum of its own, so a byte changed
+ * inside the file can still open as a valid database. The export appends one fixed trailer that
+ * holds the SHA-256 of every byte before it; a sealed copy whose bytes no longer match is refused.
+ * A file written before this check has no trailer and stays readable. The trailer sits after the
+ * pages the SQLite header names, which SQLite itself ignores.
+ */
+const SQLITE_SEAL_MAGIC = 'PEDIGREE-SQLITE-SEAL-v1:';
+const SQLITE_SEAL_HASH_LENGTH = 64;
+const SQLITE_SEAL_LENGTH = SQLITE_SEAL_MAGIC.length + SQLITE_SEAL_HASH_LENGTH;
+
+/** Exact error the SQLite reader throws when a sealed backup's bytes do not match its saved check. */
+export const SQLITE_BACKUP_SEAL_MISMATCH_ERROR =
+  'SQLite backup is damaged or malformed: its contents do not match the check saved with it.';
+
+export type SqliteBackupSealState = 'sealed' | 'unsealed' | 'mismatch';
+
+function readAscii(bytes: Uint8Array, start: number, end: number): string {
+  let text = '';
+  for (let i = start; i < end; i += 1) text += String.fromCharCode(bytes[i] ?? 0);
+  return text;
+}
+
+/** Bytes of the database itself, as its own header names them; extra trailing bytes are left out. */
+function sqliteBodyByteLength(bytes: Uint8Array): number {
+  if (bytes.byteLength < 100) return bytes.byteLength;
+  const pageSizeRaw = (bytes[16] << 8) | bytes[17];
+  const pageSize = pageSizeRaw === 1 ? 65536 : pageSizeRaw;
+  const pageCount =
+    ((bytes[28] << 24) >>> 0) + (bytes[29] << 16) + (bytes[30] << 8) + bytes[31];
+  if (pageSize >= 512 && pageCount > 0) return pageSize * pageCount;
+  return bytes.byteLength;
+}
+
+/** Checks the fixed seal trailer, if this file carries one. */
+export function checkSqliteBackupSeal(bytes: Uint8Array): SqliteBackupSealState {
+  const bodyLength = sqliteBodyByteLength(bytes);
+  const extra = bytes.byteLength - bodyLength;
+  if (extra <= 0) return 'unsealed';
+  const tail = readAscii(bytes, bodyLength, bytes.byteLength);
+  if (extra === SQLITE_SEAL_LENGTH) {
+    if (!tail.startsWith(SQLITE_SEAL_MAGIC)) return 'mismatch';
+    const stored = tail.slice(SQLITE_SEAL_MAGIC.length);
+    if (!/^[0-9a-f]{64}$/.test(stored)) return 'mismatch';
+    return sha256HexPure(bytes.subarray(0, bodyLength)) === stored ? 'sealed' : 'mismatch';
+  }
+  // A shortened or shifted seal tail is still damaged, not an older file: an older export was
+  // an exact page multiple, while a damaged seal still ends in its hex hash or starts with magic.
+  if (extra < SQLITE_SEAL_LENGTH && /[0-9a-f]{32,}$/i.test(tail)) return 'mismatch';
+  if (
+    extra < SQLITE_SEAL_LENGTH &&
+    tail.length >= 8 &&
+    SQLITE_SEAL_MAGIC.startsWith(tail.slice(0, Math.min(tail.length, SQLITE_SEAL_MAGIC.length)))
+  ) {
+    return 'mismatch';
+  }
+  return 'unsealed';
+}
+
+/** Drops a valid seal trailer before the database is read; any other bytes stay as written. */
+export function stripSqliteBackupSeal(bytes: Uint8Array): Uint8Array {
+  if (checkSqliteBackupSeal(bytes) !== 'sealed') return bytes;
+  return bytes.slice(0, sqliteBodyByteLength(bytes));
+}
+
+/** Returns a copy of the exported SQLite bytes with the seal trailer appended. */
+export function sealSqliteBackupBytes(bytes: Uint8Array): Uint8Array {
+  const body = bytes.subarray(0, sqliteBodyByteLength(bytes));
+  const hash = sha256HexPure(body);
+  const trailer = new TextEncoder().encode(SQLITE_SEAL_MAGIC + hash);
+  const sealed = new Uint8Array(body.byteLength + trailer.byteLength);
+  sealed.set(body, 0);
+  sealed.set(trailer, body.byteLength);
+  return sealed;
+}
+
 type BackupIntegrityState = 'sealed' | 'unsealed' | 'mismatch';
 
 /**

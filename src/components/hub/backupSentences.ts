@@ -13,7 +13,10 @@
  * hub's hook out of the recovery dialog's chunk.
  */
 
-import { BACKUP_MISMATCH_REFUSAL } from '../../domain/backupIntegrity';
+import {
+  BACKUP_MISMATCH_REFUSAL,
+  SQLITE_BACKUP_SEAL_MISMATCH_ERROR,
+} from '../../domain/backupIntegrity';
 import { isStorageFullError } from '@engine/storage/storageWatch';
 
 /** The same promise without the next step, shared so the refusal sentences stay one copy. */
@@ -139,7 +142,11 @@ export function describeUnreadableBackup(
   jsonText: string | null,
   cause?: unknown
 ): string {
-  if (cause instanceof Error && cause.message === BACKUP_MISMATCH_REFUSAL) {
+  if (
+    cause instanceof Error &&
+    (cause.message === BACKUP_MISMATCH_REFUSAL ||
+      cause.message === SQLITE_BACKUP_SEAL_MISMATCH_ERROR)
+  ) {
     return BACKUP_MISMATCH_REFUSAL;
   }
   const message = cause instanceof Error ? cause.message : '';
@@ -209,7 +216,7 @@ export function describeFailedRestore(fileName: string, cause?: unknown): string
   if (/contains only animal photos|photos\/manifest\.json without herd tables/i.test(message)) {
     return `"${fileName}" holds only animal photos, so it cannot replace your records. Use Merge (.JSON / .ZIP) to add its photos.${NOTHING_CHANGED_TEXT}`;
   }
-  if (message === BACKUP_MISMATCH_REFUSAL) {
+  if (message === BACKUP_MISMATCH_REFUSAL || message === SQLITE_BACKUP_SEAL_MISMATCH_ERROR) {
     return BACKUP_MISMATCH_REFUSAL;
   }
   if (/put back/i.test(message)) {
