@@ -82,7 +82,7 @@ and `verify:licence` run on every slice, so any commit adding a package (such as
 | Layer direction, no sibling-feature imports, no DOM in pure code | `verify:layers`, `modularLayerArchitecture.test.ts` |
 | Engine/features/utils compile with no app layers present | `verify:engine`, `verify:extraction` |
 | Every `src/**` and `scripts/*.ts` module has a `PART 1 — FOR HUMANS` / `PART 2 — FOR AI / DEVELOPERS` header, Part 1 first | `verify:dual-audience` (ratchet allowlist may only shrink) |
-| Every internal doc page has both audience halves and is indexed in `docs/README.md`; every gate is listed in `scripts/README.md` | `audit:docs --check` |
+| Every internal doc page has both audience halves and is indexed in `docs/README.md`; every gate is listed in `scripts/README.md` | `npm run audit:docs -- --check` (manual; not in `verify:gates`) |
 | Every folder README names its modules; no stale file citation | `verify:readmes` |
 | Boot files (`src/main.tsx`, `src/App.tsx`, `index.html`) are SHA-256 locked | `npm run verify:decisions` (`BOOT_ENTRY_LOCK_CHECKSUMS`) |
 | No `as any`, `@ts-ignore`, `@ts-expect-error`; root-cause typing only | review + `verify:agent-config` (rule text) |
@@ -125,13 +125,13 @@ gate is being loosened.
 
 | Adding… | Files to touch | Gates that will tell you |
 | --- | --- | --- |
-| A module | the file with a dual-audience header, its folder README row, a test if it branches | `verify:dual-audience`, `verify:readmes`, `audit:docs` |
+| A module | the file with a dual-audience header, its folder README row, a test if it branches | `npm run audit:docs -- --check` (manual) |
 | A screen/route | `src/components/routes/<id>.tsx` + the three records in `routes/index.tsx`; prerender only if deep-linkable | `verify:module-hidability`, `verify:reflow`, `build`+`verify:indexability` |
 | A dependency | `package.json` + the `DEPENDENCY_PURPOSE` map in `scripts/knowledge-base.ts` + this document | `verify:knowledge-base` |
 | A SQLite table | `sqliteSchema.ts` migration + row mappers/writers/readers + the `TABLE_PURPOSE` map | `verify:knowledge-base`, storage tests, native schema guard |
 | A file format | an importer/exporter module, its registry row, a module id, the app CSV schema | `verify:module-hidability`, `verify:layers` |
 | A storage backend | an `IStorageAdapter` implementation in `@engine/storage` + the composition-root choice | `verify:engine`, `verify:extraction`, storage tests |
-| A gate | `scripts/verify-*.ts` with the dual header, the npm script, `verify:gates` **and** a `ci.yml` step, `scripts/README.md` | `verify:sweep-parity`, `audit:docs` |
+| A gate | `scripts/verify-*.ts` with the dual header, the npm script, `verify:gates` **and** a `ci.yml` step, `scripts/README.md` | `npm run audit:docs -- --check` (manual) |
 | A settled decision | a `soft`/`rule`/`gated` row in `docs/decisions/decisions.json`, with `where`, `gate` and `invariants` on a gated row | `verify:decisions` |
 
 **The self-updating knowledge base.** `KNOWLEDGE_BASE.md` is rendered from `docs/knowledge/*.md` plus

@@ -54,7 +54,7 @@ These files live in the repo on purpose. An assistant's own notes are private to
   `AskKim/buffy` `agent/START_AS_A_NEW_ASSISTANT.md` ("In is free, out is her
   word"), and the public cleaning rule still applies.
 
-- Docs pages need both halves and an entry in `docs/README.md`, or `audit:docs` fails the landing.
+- Docs pages need both halves and an entry in `docs/README.md`; `npm run audit:docs -- --check` (manual, not in `verify:gates`) reports either.
 
 - Whoever lands something adds a line to `AskKim/buffy` `agent/team/LANDED.md`, and whoever settles a decision logs it in `docs/decisions/decisions.json`, in the same change where it makes sense.
 
