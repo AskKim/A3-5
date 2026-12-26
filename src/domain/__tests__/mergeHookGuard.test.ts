@@ -11,7 +11,6 @@ const HOOK = [
   '}',
   '',
   "must 'module list' npx tsx scripts/list-modules.ts --write",
-  "must 'inventory counts' npx tsx scripts/verify-inventory.ts --write",
   "must 'knowledge base' npm run -s knowledge:write",
   "must 'agent config' npm run -s regen:agent-config",
   "must 'rules load' npm run -s rules:load",
