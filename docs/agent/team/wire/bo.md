@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-26 08:43 CST — bo
+
+- Did: Walked the Species Dashboard as a keeper on fresh origin/main 0bb474ab2 after submodule init, at 390x844 touch on and 1280x800 keeper build with an empty workspace, a small herd of 3 rabbits of two species (all unweighed), the sample Rabbit herd, a 76-character custom species name empty and with one animal; wrote docs/agent/findings/KEEPER_WALK_SPECIES_DASHBOARD_2026-12-26.md with the state page, README rows, LIVE_DOCS lines and 42 screenshots under docs/agent/state/keeper-walk-species-dashboard-2026-12-26/.
+- Ref: 16 numbered rows: fixed 3 cheap copy/label rows, one commit each (e37a1bed5 Gantt toggle title drops hidden LAN P2P Sync words, red-first test in cagesHiddenModule.render.test.tsx; c4603e511 Tasks heading wraps a long species name, browser-measured at 390 and 1280; c32150b66 Migrate preview/confirm singular nouns, test in photoHomeMigration.render.test.tsx); 8 open design/data-model/existing-call rows (Kindlings 2 active vs Gestations 1, closed species select and pulse strip for a long name, phone Gantt lane labels, Migrate dialog heading clip, Hub/Dashboard naming, Tasks filter memory, task delete notice); 5 pass rows (no-weights species, every door and 44 px controls, empty states, numbers, 0 silent failures); every door opened, tsc, 71 focused tests, build and verify:gates pass.
+- Do not repeat: Nothing from the owner unless the Merge Train refuses; open design, data-model and existing-decision rows wait for the owner's call.
+
 ### 2026-12-26 06:38 CST — bo
 
 - Did: Retry keeper walk of Home and the litters list on AskKim/A3-5 fresh origin/main 7dd878249 after submodule init, at 390x844 touch on and 1280x800 with an empty workspace, a small own herd (3 rabbits, 1 pairing) and the sample Rabbit herd; 14 numbered rows in docs/agent/findings/KEEPER_WALK_HOME_AND_LITTERS_2026-12-26.md with the state page, README rows, LIVE_DOCS lines and 71 screenshots under docs/agent/state/keeper-walk-home-litters-2026-12-26/.
