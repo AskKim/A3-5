@@ -206,11 +206,23 @@ jobs:
             cp "scripts/$name" "$KEEP_DIR/$name"
           done
 
+          # Keep the fast-boot rule page linked from AGENTS.md §0 when rules are included.
+          KEEP_FAST_BOOT=""
+          if [ "$INCLUDE_RULES" = "true" ] && [ -f "docs/agent/rules/AI_STUDIO_FAST_BOOT.md" ]; then
+            KEEP_FAST_BOOT="${RUNNER_TEMP}/AI_STUDIO_FAST_BOOT.md"
+            cp "docs/agent/rules/AI_STUDIO_FAST_BOOT.md" "$KEEP_FAST_BOOT"
+          fi
+
           read -r -a strip_list <<< "$STRIP_DIRS"
           rm -rf "${strip_list[@]}"
 
           mkdir -p scripts
           cp -R "$KEEP_DIR"/. scripts/
+
+          if [ -n "$KEEP_FAST_BOOT" ]; then
+            mkdir -p docs/agent/rules
+            cp "$KEEP_FAST_BOOT" docs/agent/rules/AI_STUDIO_FAST_BOOT.md
+          fi
 
           if [ "$INCLUDE_RULES" = "true" ]; then
             find prompts -mindepth 1 ! -path "$KEEP_RULE_PROMPT" -delete 2>/dev/null || true
@@ -219,10 +231,11 @@ jobs:
             rm -rf prompts AGENTS.md GEMINI.md
           fi
 
-          # Strip non-AI-Studio root docs, legal/contributor files, linters, vitest configs, and foreign agent rules.
+          # Strip non-AI-Studio root docs, legal/contributor files, linters, vitest configs, foreign agent rules,
+          # and bun.lock/.nvmrc (their presence triggers AI Studio's github-import-migration pass on every import).
           rm -f \
-            .aider.conf.yml .clinerules .env.example .freebuffignore .nojekyll .oxlintrc.json .roorules .windsurfrules \
-            ARCHITECTURE.md CHANGELOG.md CLAUDE.md CONTRIBUTING.md DCO EXTRACTION_INVENTORY.md \
+            .aider.conf.yml .clinerules .env.example .freebuffignore .nojekyll .nvmrc .oxlintrc.json .roorules .windsurfrules \
+            ARCHITECTURE.md bun.lock CHANGELOG.md CLAUDE.md CONTRIBUTING.md DCO EXTRACTION_INVENTORY.md \
             FREEBUFF.md HUMAN_QUEUE.md KNOWLEDGE_BASE.md LICENSE LICENSE-APACHE MODULES.md NOTICE README.md ROADMAP.md \
             SECURITY.md THIRD_PARTY_NOTICES.md tsconfig.engine.json vitest.config.ts vitest.engine.config.ts \
             vitest.setup.jsdom.ts
@@ -252,7 +265,8 @@ jobs:
           # fail the step under `set -euo pipefail`.
           IO_FILES=$({ find aistudio-io -type f 2>/dev/null || true; } | wc -l | tr -d ' ')
           FILE_COUNT=$({ find . -maxdepth 10 -not -path './.git/*' -not -path './.git' -not -type d 2>/dev/null || true; } | wc -l | tr -d ' ')
-          EXPECTED_SNAPSHOT_COUNT=$((FILE_COUNT + 1))
+          # +2 accounts for .ai-studio-slim-meta.json and pre-seeded .ai-studio-commit-count.json.
+          EXPECTED_SNAPSHOT_COUNT=$((FILE_COUNT + 2))
           AREA_SRC=$({ find src -type f 2>/dev/null || true; } | wc -l | tr -d ' ')
           AREA_PUBLIC=$({ find public -type f 2>/dev/null || true; } | wc -l | tr -d ' ')
           AREA_SCRIPTS=$({ find scripts -type f 2>/dev/null || true; } | wc -l | tr -d ' ')
@@ -266,7 +280,7 @@ jobs:
           echo "area_scripts_files=${AREA_SCRIPTS}" >> "$GITHUB_OUTPUT"
           echo "area_checks_files=${AREA_CHECKS}" >> "$GITHUB_OUTPUT"
           echo "area_root_files=${AREA_ROOT}" >> "$GITHUB_OUTPUT"
-          echo "Lean tree file count: ${FILE_COUNT} (aistudio-io/: ${IO_FILES}); expected snapshot file count (with .ai-studio-slim-meta.json): ${EXPECTED_SNAPSHOT_COUNT} (Kim's line: under ${MAX_FILES}; AI Studio cap: 1,000)"
+          echo "Lean tree file count: ${FILE_COUNT} (aistudio-io/: ${IO_FILES}); expected snapshot file count (with .ai-studio-slim-meta.json and .ai-studio-commit-count.json): ${EXPECTED_SNAPSHOT_COUNT} (Kim's line: under ${MAX_FILES}; AI Studio cap: 1,000)"
           echo "Lean tree by area: src=${AREA_SRC}, public=${AREA_PUBLIC}, scripts=${AREA_SCRIPTS}, aistudio-io=${IO_FILES}, checks=${AREA_CHECKS}, root files=${AREA_ROOT}"
           if [ "$EXPECTED_SNAPSHOT_COUNT" -ge "$WARN_FILES" ]; then
             echo "::warning::Expected lean snapshot has ${EXPECTED_SNAPSHOT_COUNT} files. This is at or above Kim's ${WARN_FILES}-file warning line and is approaching Kim's ${MAX_FILES}-file line (AI Studio cap: 1,000)."
@@ -305,6 +319,13 @@ jobs:
             "sourceRef": "${SOURCE_REF}",
             "sourceSha": "${SOURCE_SHA}",
             "generatedAtUtc": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          }
+          EOF
+
+          cat <<EOF > .ai-studio-commit-count.json
+          {
+            "sourceSha": "${SOURCE_SHA}",
+            "count": 0
           }
           EOF
 

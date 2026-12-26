@@ -397,7 +397,7 @@ jobs:
 
           is_excluded() {
             case "$1" in
-              .ai-studio-slim-meta.json|.ai-studio-commit-count.json|AGENTS.md|GEMINI.md|prompts/*) return 0 ;;
+              .ai-studio-slim-meta.json|.ai-studio-commit-count.json|.preview-hosts|bun.lock|.nvmrc|AGENTS.md|GEMINI.md|prompts/*) return 0 ;;
               *) return 1 ;;
             esac
           }
