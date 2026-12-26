@@ -41,6 +41,6 @@ export const BOOT_ENTRY_LOCK_CHECKSUMS: Readonly<Record<string, string>> = {
   // that commit added one line in handlePrimaryNavClick; same three files remain locked.
   // Re-pinned 2026-12-23 for `3eafda625` (fix: add error reasons, JSON guards and timer cleanup from audits 14/15/33/35/59): that commit added comments in App.tsx; same three files remain locked.
   // Re-pinned 2026-12-24 for the audit-79 home route error boundary; same three files remain locked.
-  'src/App.tsx': 'f6895574310c4f7725608aae899e6475c37abe2c3a06e8aca1712dfdd0587d4d',
+  'src/App.tsx': '16ab0e493ad43bee949183e4ef005ad3e8d991a404675c5d7ee6564fe5ecaab9',
   'index.html': 'f1315fbddec105706f5aa28cccb939499e606b475bc0e91fdda43d6b79f041c2',
 };

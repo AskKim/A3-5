@@ -3,8 +3,8 @@
  * SPDX-FileCopyrightText: 2024-2026 AskKim
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Runs the one pending check for defect CLOCK-SKEW-UNSEEN-OFFLINE-1, which is
- * red on purpose until the fix lands. The main test suite does not run it.
+ * PART 1 — FOR HUMANS: Runs the one check for row CLOCK-SKEW-UNSEEN-OFFLINE-1 (a clock that is slow
+ * or fast, online warning on load, and the device-day care date guard). The main test suite does not run it.
  * PART 2 — FOR AI / DEVELOPERS: Standalone Vitest config for `checks/clock-skew-offline/` only.
  * The root `vitest.config.ts` scans `src/` and `scripts/` for `*.test.ts`, so this file is outside
  * the full suite, CI, `verify:coverage` and `verify:test-baseline`; it runs only by

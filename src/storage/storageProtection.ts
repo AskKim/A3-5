@@ -586,6 +586,8 @@ export async function deleteRollingSnapshotBackup(key: string): Promise<boolean>
 const MANUAL_OFFLINE_STORAGE_KEY = scopeStorageKey('pedigree_manual_offline_v1');
 /** Skew above this is surfaced to the user as a clock warning. */
 export const CLOCK_DRIFT_WARNING_THRESHOLD_MS = 5 * 60_000; // 5 minutes
+/** Device clocks off by more than this get the keeper clock-wrong warning on the first screen. */
+export const CLOCK_WRONG_WARNING_THRESHOLD_MS = 60 * 60_000; // 1 hour
 
 /** Why the app considers itself online or offline. */
 type ConnectivityReason =
@@ -741,6 +743,35 @@ export function recordAcceptedResponseDateSkew(
   return recordServerDateHeaderSkew(response.headers?.get?.('date'));
 }
 
+/**
+ * Reads the server `Date` header once on a load, when the app is online, so a wrong device clock
+ * is known on the first screen instead of only after opening Settings. Offline or a failed
+ * response records nothing and does not warn: the app cannot check a clock with no network.
+ */
+let startupClockProbeStarted = false;
+export async function measureDeviceClockSkewOnLoad(
+  fetchImpl?: typeof fetch
+): Promise<number | null> {
+  if (startupClockProbeStarted) return getRecordedClockSkewMs();
+  if (!getEffectiveOnlineStatus()) return null;
+  const fetchFn = fetchImpl ?? (typeof fetch === 'function' ? fetch.bind(globalThis) : null);
+  if (!fetchFn) return null;
+  startupClockProbeStarted = true;
+  const appBase = import.meta.env?.BASE_URL || '/';
+  const url = `${appBase.endsWith('/') ? appBase : `${appBase}/`}version.json?_clock=${nowEpochMs()}`;
+  try {
+    const res = await fetchFn(url, { method: 'GET', cache: 'no-store' });
+    if (!res?.ok) return null;
+    const contentType = res.headers?.get?.('content-type') || '';
+    if (contentType && !/json|text\/plain/i.test(contentType)) return null;
+    const payload: unknown = await res.json();
+    if (!payload || typeof payload !== 'object') return null;
+    return recordAcceptedResponseDateSkew(res);
+  } catch {
+    return null;
+  }
+}
+
 /** Snapshot of effective connectivity, manual offline mode and probe state. */
 export function getConnectivitySnapshot(): ConnectivityStatusSnapshot {
   let simulatedOffline = false;
@@ -854,6 +885,7 @@ export function resetConnectivityStateForTests(): void {
   probeDetailState = '';
   lastProbeAtIsoState = null;
   clockSkewMsState = null;
+  startupClockProbeStarted = false;
   setCoreClockSkewMs(0);
   lastKnownGoodMsState = null;
   setCoreLastKnownGoodMs(null);
