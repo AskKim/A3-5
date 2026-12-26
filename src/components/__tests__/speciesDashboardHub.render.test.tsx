@@ -296,6 +296,8 @@ describe('SpeciesDashboardScreen module blocks', () => {
       },
     });
 
+    expect(screen.getByText(/4 live kits/)).toBeTruthy();
+    expect(screen.queryByText(/4 live Kits/)).toBeNull();
     expect(screen.getByText(/4 kits in the herd/)).toBeTruthy();
   });
 
