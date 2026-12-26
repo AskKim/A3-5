@@ -235,7 +235,7 @@ afterEach(() => {
 
 describe('SEAM-11-1 leg count has one owner and one form', () => {
   it('SEAM-11-1 the record and Shows report the same leg count', () => {
-    render(<AnimalProfileView {...profileProps()} />);
+    render(<AnimalProfileView deps={profileProps()} />);
     const profileCell = screen.getByText('Show Legs / GC').parentElement;
     expect(profileCell?.textContent).toContain('3 legs');
     cleanup();
@@ -280,7 +280,7 @@ describe('SEAM-11-1 leg count has one owner and one form', () => {
 
 describe('SEAM-11-2 Grand Champion number has one owner and one form', () => {
   it('SEAM-11-2 the record, E-Legs, Reports and Pedigree print one Grand Champion number', () => {
-    render(<AnimalProfileView {...profileProps()} />);
+    render(<AnimalProfileView deps={profileProps()} />);
     const identityCell = screen.getByText('Registration / GC').parentElement;
     const legsCell = screen.getByText('Show Legs / GC').parentElement;
     expect(identityCell?.textContent).toContain('GC-NZR-201');
