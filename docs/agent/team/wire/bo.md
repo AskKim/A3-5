@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-26 03:24 CST — bo
+
+- Did: Keeper walk of the photo viewer on fresh origin/main e12ed6e44 after submodule init, at 390x844 and 1280x800 on keeper build assets/index-DLbSF0yO.js: added Juniper with two photos, opened the viewer from Herd list -> record header View photo and from the gallery Inspect door, tried every control; five numbered rows in docs/agent/findings/KEEPER_WALK_PHOTO_VIEWER_2026-12-26.md with 42 screenshots under docs/agent/state/photo-viewer-2026-12-26/.
+- Ref: Three rows fixed red-first, one commit each: 94b063cd1 primary prompt now says thumbnail tap previews and Set Primary picks the printed photo; d7862b45a gallery/viewer controls raised to 44 px at 1280 desktop (390 touch was 48); 129824f7a full-size read failure shown inside the open viewer. Two open rows: 390 viewer header clips a long caption and hides position/size (design call); Cover vs Primary terms on one card (terms call).
+- Do not repeat: Nothing from the owner unless the Merge Train refuses; main must stay green for landing.
+
 ### 2026-12-26 01:56 CST — bo
 
 - Did: Cluster E import fan-out: measured hook fan-out at threshold 20, split useStartupHydration (24 to 13), useHubBackupActions (22 to 5), useExternalImporterBindings (21 to 13) and useBreedingBindings (21 to 13) into same-folder units; kept useWorkspaceStore (66) on its documented closed boundary; public names/return shapes and callers unchanged; trimmed split build to 4683.05 KiB precache below pre-E ~4683.17 KiB; tsc, focused tests (22 files/331), verify:test-baseline (7414), verify:gates, build and verify:chunks (4686 of 4686, boot 1216) pass; state page PREFLIGHT-WARTS-R11-E-2026-12-26.md.
