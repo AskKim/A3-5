@@ -21,6 +21,14 @@ import { BootLogPanel } from '../BootLogPanel';
 import { DiagnosticsAndSupportPanel } from '../DiagnosticsAndSupportPanel';
 import { CheckCircle2, ChevronDown, ChevronUp, Database, Terminal } from 'lucide-react';
 
+function fieldLengthHint(value: string, max: number): string {
+  const remaining = Math.max(0, max - value.length);
+  const maxLabel = max.toLocaleString('en-US');
+  return remaining === 0
+    ? `Field is full (${maxLabel} characters max). Extra text is not added.`
+    : `${remaining.toLocaleString('en-US')} character${remaining === 1 ? '' : 's'} left (${maxLabel} max).`;
+}
+
 interface LogsSupportWorkspaceProps extends Pick<DevelopmentScreenProps, 'snapshot' | 'storageStatus' | 'deviceCapability' | 'onRefreshStorageStatus' | 'onAnalyzePhotoFootprint' | 'onPruneOrphanPhotos' | 'onReoptimizeOversizedPhotos' | 'onPruneFullResPhotoPayloads' | 'onScanDatabaseHealth' | 'onRepairDatabaseHealth' | 'onResetDatabaseConnection' | 'onPurgeCorruptedCaches' | 'onLocateConflicts' | 'onHydrateSnapshotForExport' | 'onSeedAllSpecies'> {
   baseId: string;
   subunitOpen: Record<DeveloperConsoleSubunitId, boolean>;
@@ -184,6 +192,9 @@ export function LogsSupportWorkspace({ snapshot, storageStatus, deviceCapability
                       placeholder="Manual heap / storage verification breadcrumb"
                       className={`w-full min-h-[38px] px-3 py-1.5 ${CLASSES.i} ${CLASSES.N}`}
                     />
+                    <p className="text-[11px] text-[var(--workspace-muted)] tabular-nums">
+                      {fieldLengthHint(triggerMessage, 200)}
+                    </p>
                   </label>
 
                   <label className="space-y-1 block">
@@ -198,6 +209,9 @@ export function LogsSupportWorkspace({ snapshot, storageStatus, deviceCapability
                       placeholder="Observed behavior or reproduction context..."
                       className={`w-full px-3 py-2 ${CLASSES.i} ${CLASSES.N}`}
                     />
+                    <p className="text-[11px] text-[var(--workspace-muted)] tabular-nums">
+                      {fieldLengthHint(triggerNote, 600)}
+                    </p>
                   </label>
 
                   <div className={`flex ${CLASSES.E}`}>

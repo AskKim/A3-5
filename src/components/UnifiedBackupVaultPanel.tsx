@@ -54,6 +54,14 @@ const SHARED_CLASS_11 = 'text-base text-[var(--workspace-muted)]';
 const SHARED_CLASS_12 = 'flex flex-wrap items-start justify-between gap-2';
 const SHARED_TEXT_1 = 'vault-sync-availability-reason';
 
+function fieldLengthHint(value: string, max: number): string {
+  const remaining = Math.max(0, max - value.length);
+  const maxLabel = max.toLocaleString('en-US');
+  return remaining === 0
+    ? `Field is full (${maxLabel} characters max). Extra text is not added.`
+    : `${remaining.toLocaleString('en-US')} character${remaining === 1 ? '' : 's'} left (${maxLabel} max).`;
+}
+
 const ROLLING_BACKUP_KIND_LABEL = 'Backup Copy (Fallback)';
 const RESTORE_REPLACES_NOTICE =
   'Restoring replaces all records on this device with the backup. It does not merge. A Backup Copy of your current workspace is saved first in Local Backups when there are records to save.';
@@ -408,15 +416,20 @@ export function UnifiedBackupVaultPanel({
 
       {/* Manual Snapshot Creation Row */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-        <input
-          type="text"
-          aria-label="Optional Backup Copy note"
-          placeholder="Backup Copy label (optional)"
-          value={noteInput}
-          maxLength={120}
-          onChange={(e) => setNoteInput(e.target.value)}
-          className="flex-1 min-w-0 min-h-[44px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-base"
-        />
+        <div className="flex-1 min-w-0 space-y-1">
+          <input
+            type="text"
+            aria-label="Optional Backup Copy note"
+            placeholder="Backup Copy label (optional)"
+            value={noteInput}
+            maxLength={120}
+            onChange={(e) => setNoteInput(e.target.value)}
+            className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-base"
+          />
+          <p className="text-[11px] text-[var(--workspace-muted)] tabular-nums">
+            {fieldLengthHint(noteInput, 120)}
+          </p>
+        </div>
         <button
           type="button"
           disabled={savingVault}

@@ -67,6 +67,14 @@ const SHARED_CLASS_13 = 'space-y-0.5 min-w-0 flex-1';
 const SHARED_CLASS_14 = 'text-xs font-semibold tabular-nums';
 const SHARED_CLASS_15 = 'text-[var(--workspace-on-sage)]/90';
 
+function fieldLengthHint(value: string, max: number): string {
+  const remaining = Math.max(0, max - value.length);
+  const maxLabel = max.toLocaleString('en-US');
+  return remaining === 0
+    ? `Field is full (${maxLabel} characters max). Extra text is not added.`
+    : `${remaining.toLocaleString('en-US')} character${remaining === 1 ? '' : 's'} left (${maxLabel} max).`;
+}
+
 const BUNDLED_BACKLOG_FILES = import.meta.glob('/docs/plans/suggestions-backlog.md', {
   query: '?raw',
   import: 'default',
@@ -225,6 +233,9 @@ const IdeaCaptureComposer = memo(function IdeaCaptureComposer({
             placeholder="Describe a workflow improvement, bug fix, or domain feature idea..."
             className="w-full rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] px-3.5 py-2.5 text-sm text-[var(--workspace-ink)] placeholder:text-[var(--workspace-muted)]/80 leading-relaxed"
           />
+          <p className="mt-1 text-[11px] text-[var(--workspace-muted)] tabular-nums">
+            {fieldLengthHint(draftText, MAX_CAPTURED_IDEA_LENGTH + 200)}
+          </p>
         </div>
 
         {formError && (

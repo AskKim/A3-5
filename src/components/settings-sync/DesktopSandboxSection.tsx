@@ -17,6 +17,14 @@ import {
   type DesktopSandboxState,
 } from '@engine/bridge/desktopSandboxClient';
 
+function fieldLengthHint(value: string, max: number): string {
+  const remaining = Math.max(0, max - value.length);
+  const maxLabel = max.toLocaleString('en-US');
+  return remaining === 0
+    ? `Field is full (${maxLabel} characters max). Extra text is not added.`
+    : `${remaining.toLocaleString('en-US')} character${remaining === 1 ? '' : 's'} left (${maxLabel} max).`;
+}
+
 export function DesktopSandboxSection() {
   const [client] = useState(() => createDesktopSandboxClient());
   const [state, setState] = useState<DesktopSandboxState | null>(null);
@@ -245,14 +253,19 @@ export function DesktopSandboxSection() {
               <div className="min-w-[140px] flex-1">
                 {isEditing ? (
                   <div className={`${CLASSES.i} gap-1.5`}>
-                    <input
-                      type="text"
-                      value={editingName}
-                      onChange={(e) => setEditingName(e.target.value)}
-                      maxLength={60}
-                      aria-label={`Rename ${entry.name}`}
-                      className={`px-2 py-1 rounded-lg border ${CLASSES.k} text-xs`}
-                    />
+                    <div className="min-w-[140px] flex-1 space-y-1">
+                      <input
+                        type="text"
+                        value={editingName}
+                        onChange={(e) => setEditingName(e.target.value)}
+                        maxLength={60}
+                        aria-label={`Rename ${entry.name}`}
+                        className={`w-full px-2 py-1 rounded-lg border ${CLASSES.k} text-xs`}
+                      />
+                      <p className="text-[11px] text-[var(--workspace-muted)] tabular-nums">
+                        {fieldLengthHint(editingName, 60)}
+                      </p>
+                    </div>
                     <button
                       type="button"
                       disabled={busy}
@@ -325,15 +338,20 @@ export function DesktopSandboxSection() {
       </div>
 
       <div className={`flex ${CLASSES.C}`}>
-        <input
-          type="text"
-          value={newName}
-          onChange={(e) => setNewName(e.target.value)}
-          placeholder="New sandbox name (e.g. Kim)"
-          maxLength={60}
-          aria-label="New sandbox name"
-          className={`flex-1 min-w-[160px] px-2.5 ${CLASSES.G} ${CLASSES.k} text-xs`}
-        />
+        <div className="flex-1 min-w-[160px] space-y-1">
+          <input
+            type="text"
+            value={newName}
+            onChange={(e) => setNewName(e.target.value)}
+            placeholder="New sandbox name (e.g. Kim)"
+            maxLength={60}
+            aria-label="New sandbox name"
+            className={`w-full px-2.5 ${CLASSES.G} ${CLASSES.k} text-xs`}
+          />
+          <p className="text-[11px] text-[var(--workspace-muted)] tabular-nums">
+            {fieldLengthHint(newName, 60)}
+          </p>
+        </div>
         <button
           type="button"
           disabled={busy || !newName.trim()}

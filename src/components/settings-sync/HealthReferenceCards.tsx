@@ -72,6 +72,14 @@ interface HealthWikiCardsSectionProps {
   readonly setRestrictedReasonDraft: Dispatch<SetStateAction<string>>;
 }
 
+function fieldLengthHint(value: string, max: number): string {
+  const remaining = Math.max(0, max - value.length);
+  const maxLabel = max.toLocaleString('en-US');
+  return remaining === 0
+    ? `Field is full (${maxLabel} characters max). Extra text is not added.`
+    : `${remaining.toLocaleString('en-US')} character${remaining === 1 ? '' : 's'} left (${maxLabel} max).`;
+}
+
 function SourceField({
   id,
   label,
@@ -106,6 +114,9 @@ function SourceField({
         onChange={(e) => onChange(e.target.value)}
         className={`w-full min-h-[36px] px-2.5 py-1 rounded-lg ${CLASSES.d} ${CLASSES.z}`}
       />
+      <p className="text-[11px] text-[var(--workspace-muted)] tabular-nums">
+        {fieldLengthHint(value, maxLength)}
+      </p>
     </div>
   );
 }
