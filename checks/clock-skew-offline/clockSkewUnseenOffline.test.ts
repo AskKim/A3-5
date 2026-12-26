@@ -13,8 +13,9 @@
  * PART 2 — FOR AI / DEVELOPERS:
  * STATUS: FIXED — row CLOCK-SKEW-UNSEEN-OFFLINE-1 (online slow/fast clock warning and device-day
  * care date guard). Uses the real loopback HTTP server response `Date` header, the real load-time
- * measurement (`measureDeviceClockSkewOnLoad`), the real connectivity snapshot the App banner reads,
- * and the real care date guard. Not in `scripts/gates.json` or `docs/agent/known-red-tests.json`.
+ * manifest check the App runs on mount (`checkForPwaUpdateNow`), the real connectivity snapshot the
+ * App banner reads, and the real care date guard. Not in `scripts/gates.json` or
+ * `docs/agent/known-red-tests.json`.
  */
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
@@ -22,9 +23,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   CLOCK_WRONG_WARNING_THRESHOLD_MS,
   getConnectivitySnapshot,
-  measureDeviceClockSkewOnLoad,
   resetConnectivityStateForTests,
 } from '../../src/storage/storageProtection';
+import {
+  checkForPwaUpdateNow,
+  resetPwaUpdateManagerForTests,
+} from '../../src/storage/pwaUpdateManager';
 import { recordDateRefusalMessage, todayDateIso } from '../../src/domain/models/helpers';
 
 const DEFECT_ID = 'CLOCK-SKEW-UNSEEN-OFFLINE-1';
@@ -84,6 +88,7 @@ async function fetchFromServer(dateHeader: string | null): Promise<{
 describe(DEFECT_ID, () => {
   afterEach(() => {
     resetConnectivityStateForTests();
+    resetPwaUpdateManagerForTests();
     vi.useRealTimers();
   });
 
@@ -97,7 +102,8 @@ describe(DEFECT_ID, () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2026-12-26T04:30:00.000Z'));
 
-    const skewMs = await measureDeviceClockSkewOnLoad(async () => response.clone());
+    await checkForPwaUpdateNow({ fetchImpl: async () => response.clone() });
+    const skewMs = getConnectivitySnapshot().clockSkewMs;
     const snapshot = getConnectivitySnapshot();
     const warningShown =
       snapshot.clockSkewMs !== null &&
@@ -132,7 +138,8 @@ describe(DEFECT_ID, () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2026-12-26T10:30:00.000Z'));
 
-    const skewMs = await measureDeviceClockSkewOnLoad(async () => response.clone());
+    await checkForPwaUpdateNow({ fetchImpl: async () => response.clone() });
+    const skewMs = getConnectivitySnapshot().clockSkewMs;
     const snapshot = getConnectivitySnapshot();
     const warningShown =
       snapshot.clockSkewMs !== null &&
@@ -159,7 +166,8 @@ describe(DEFECT_ID, () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2026-12-26T04:30:00.000Z'));
 
-    const skewMs = await measureDeviceClockSkewOnLoad(async () => response.clone());
+    await checkForPwaUpdateNow({ fetchImpl: async () => response.clone() });
+    const skewMs = getConnectivitySnapshot().clockSkewMs;
     const snapshot = getConnectivitySnapshot();
     const warningShown =
       snapshot.clockSkewMs !== null &&

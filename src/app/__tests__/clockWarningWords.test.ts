@@ -43,10 +43,9 @@ describe('the clock warning banner uses keeper words', () => {
     expect(banner).toContain('formatClockSkewHuman(connectivity.clockSkewMs)');
   });
 
-  it('says dates saved now may be wrong, the edits are safe and points at this device date and time setting', () => {
+  it('says dates saved now may be wrong and points at this device date and time setting', () => {
     const flat = banner.replace(/\s+/g, ' ');
     expect(flat).toContain('Dates saved now may be wrong.');
-    expect(flat).toContain('Your edits are still saved in the right order.');
     expect(flat).toContain(
       "Set this device's date and time to automatic so due-date alerts ring on time."
     );

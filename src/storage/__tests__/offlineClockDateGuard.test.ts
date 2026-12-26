@@ -8,27 +8,20 @@
  * own device calendar is not refused.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Regression guard for CLOCK-SKEW-UNSEEN-OFFLINE-1 after the fix: the persisted last known good
- * day no longer lowers the care date bound; the bound is the keeper's device day (or the adjusted
- * today when later). With no Date header the app records no skew and shows no clock warning.
+ * Regression guard for CLOCK-SKEW-UNSEEN-OFFLINE-1 after the fix: the bound is the keeper's
+ * device day (or the adjusted today when later). With no Date header the app records no skew and
+ * shows no clock warning.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-const LAST_KNOWN_GOOD_KEY = 'pedigree_last_known_good_ms_v1';
-
 afterEach(() => {
   vi.useRealTimers();
-  window.localStorage.removeItem(LAST_KNOWN_GOOD_KEY);
 });
 
 describe('CLOCK-SKEW-UNSEEN-OFFLINE-1 offline date guard', () => {
   it('accepts the device calendar date and stays silent when no Date header is available', async () => {
     vi.useFakeTimers();
     vi.setSystemTime(Date.parse('2026-12-23T12:00:00.000Z'));
-    window.localStorage.setItem(
-      LAST_KNOWN_GOOD_KEY,
-      String(Date.parse('2026-12-23T12:00:00.000Z'))
-    );
     vi.resetModules();
     const protection = await import('../storageProtection');
     protection.resetConnectivityStateForTests();

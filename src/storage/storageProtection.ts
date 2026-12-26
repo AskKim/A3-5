@@ -17,7 +17,6 @@ import {
   nowEpochMs,
   nowIsoUtc,
   setCoreClockSkewMs,
-  setCoreLastKnownGoodMs,
 } from '../domain/models';
 import type {
   DiagnosticQuotaOperationKind,
@@ -642,20 +641,6 @@ let lastProbeAtIsoState: string | null = null;
 let clockSkewMsState: number | null = null;
 setCoreClockSkewMs(clockSkewMsState);
 
-const LAST_KNOWN_GOOD_STORAGE_KEY = scopeStorageKey('pedigree_last_known_good_ms_v1');
-
-// The latest server time seen from an accepted response survives a reload, so an offline load can
-// still tell that a device clock is ahead of the last moment the app knew to be good. A first boot
-// with no stored reading keeps its own start time as the last moment it knew to be good.
-let lastKnownGoodMsState: number | null = Date.now();
-{
-  const raw = readStored(LAST_KNOWN_GOOD_STORAGE_KEY);
-  const ms = Number(raw);
-  if (raw && ms > 0 && isFinite(ms)) lastKnownGoodMsState = ms;
-  else writeStored(LAST_KNOWN_GOOD_STORAGE_KEY, `${lastKnownGoodMsState}`);
-}
-setCoreLastKnownGoodMs(lastKnownGoodMsState);
-
 const connectivityListeners = new Set<() => void>();
 let browserConnectivityHooksAttached = false;
 
@@ -716,11 +701,6 @@ export function recordServerDateHeaderSkew(
   const skewMs = parsedServerMs - localNowMs;
   clockSkewMsState = skewMs;
   setCoreClockSkewMs(skewMs);
-  if (!lastKnownGoodMsState || parsedServerMs > lastKnownGoodMsState) {
-    lastKnownGoodMsState = parsedServerMs;
-    setCoreLastKnownGoodMs(parsedServerMs);
-    writeStored(LAST_KNOWN_GOOD_STORAGE_KEY, `${parsedServerMs}`);
-  }
   notifyConnectivityListeners();
   return skewMs;
 }
@@ -741,36 +721,6 @@ export function recordAcceptedResponseDateSkew(
     notifyConnectivityListeners();
   }
   return recordServerDateHeaderSkew(response.headers?.get?.('date'));
-}
-
-/**
- * Reads the server `Date` header once on a load, when the app is online, so a wrong device clock
- * is known on the first screen instead of only after opening Settings. Offline or a failed
- * response records nothing and does not warn: the app cannot check a clock with no network.
- */
-let startupClockProbeStarted = false;
-export async function measureDeviceClockSkewOnLoad(
-  fetchImpl?: typeof fetch
-): Promise<number | null> {
-  if (startupClockProbeStarted) return getRecordedClockSkewMs();
-  if (!getEffectiveOnlineStatus()) return null;
-  const fetchFn = fetchImpl ?? (typeof fetch === 'function' ? fetch.bind(globalThis) : null);
-  if (!fetchFn) return null;
-  startupClockProbeStarted = true;
-  const appBase = import.meta.env?.BASE_URL || '/';
-  const url = `${appBase.endsWith('/') ? appBase : `${appBase}/`}version.json?_clock=${nowEpochMs()}`;
-  try {
-    const res = await fetchFn(url, { method: 'GET', cache: 'no-store' });
-    if (!res?.ok) return null;
-    const contentType = res.headers?.get?.('content-type') || '';
-    if (contentType && !/json|text\/plain/i.test(contentType)) return null;
-    const payload: unknown = await res.json();
-    if (!payload || typeof payload !== 'object') return null;
-    return recordAcceptedResponseDateSkew(res);
-  } catch {
-    // Offline or failed request: the clock cannot be checked, so record nothing and do not warn.
-    return null;
-  }
 }
 
 /** Snapshot of effective connectivity, manual offline mode and probe state. */
@@ -886,13 +836,9 @@ export function resetConnectivityStateForTests(): void {
   probeDetailState = '';
   lastProbeAtIsoState = null;
   clockSkewMsState = null;
-  startupClockProbeStarted = false;
   setCoreClockSkewMs(0);
-  lastKnownGoodMsState = null;
-  setCoreLastKnownGoodMs(null);
   connectivityListeners.clear();
   writeStored(MANUAL_OFFLINE_STORAGE_KEY);
-  writeStored(LAST_KNOWN_GOOD_STORAGE_KEY);
 }
 
 /** Actively probes connectivity with a bounded request, honouring manual offline. */

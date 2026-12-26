@@ -67,7 +67,6 @@ import { usePwaUpdateStatus } from "./storage/pwaUpdateManager";
 import {
   CLOCK_WRONG_WARNING_THRESHOLD_MS,
   formatClockSkewHuman,
-  measureDeviceClockSkewOnLoad,
   shouldShowInstallReminder,
   useConnectivityStatus,
   usePWAInstall,
@@ -142,6 +141,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
     state: pwaUpdate,
     applyUpdate: applyPwaUpdate,
     dismissUpdate: dismissPwaUpdate,
+    checkNow: checkPwaUpdate,
   } = usePwaUpdateStatus();
 
   const [showHerdSpeciesPicker, setShowHerdSpeciesPicker] = useState(false);
@@ -151,7 +151,8 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
   // `src/index.css` subtract it, because Safari ignores `interactive-widget=resizes-content`.
   useKeyboardInset();
   useEffect(() => {
-    void measureDeviceClockSkewOnLoad();
+    if (import.meta.env.PROD && connectivity.isEffectivelyOnline && connectivity.clockSkewMs === null)
+      void checkPwaUpdate(true);
   }, []);
   // Root font size above 150% (24 px): mark <html data-large-text> so the header wraps its
   // Settings button under the wordmark and the Settings back control wraps its label. Media
@@ -1387,9 +1388,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                 )}
 
               {/* Clock Skew / Drift Nudge Banner (IMP-023) */}
-              {connectivity.clockSkewMs !== null &&
-                Number.isFinite(connectivity.clockSkewMs) &&
-                Math.abs(connectivity.clockSkewMs) > CLOCK_WRONG_WARNING_THRESHOLD_MS &&
+              {Math.abs(connectivity.clockSkewMs ?? 0) > CLOCK_WRONG_WARNING_THRESHOLD_MS &&
                 !dismissedClockDriftBanner && (
                 <div
                   role="status"
@@ -1402,14 +1401,14 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                     />
                     <div className={APP_ALERT_TEXT_BLOCK}>
                       <div className="font-semibold">
-                        {`This device's clock looks wrong. It is about ` +
+                        {`This device's clock looks wrong: about ` +
                           formatClockSkewHuman(connectivity.clockSkewMs) +
                           '.'}
                       </div>
                       <div className={APP_SMALL_MUTED}>
-                        Dates saved now may be wrong. Your edits are still
-                        saved in the right order. Set this device&apos;s date
-                        and time to automatic so due-date alerts ring on time.
+                        Dates saved now may be wrong. Set this device&apos;s
+                        date and time to automatic so due-date alerts ring on
+                        time.
                       </div>
                     </div>
                   </div>

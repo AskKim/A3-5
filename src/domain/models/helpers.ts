@@ -152,7 +152,6 @@ export function generateUuid(): string {
 }
 
 let coreClockSkewMs = 0;
-let coreLastKnownGoodMs: number | null = null;
 
 /**
  * Sets the active device clock-skew offset (serverMs - localDeviceMs) so pure domain
@@ -167,14 +166,6 @@ export function setCoreClockSkewMs(skewMs: number | null | undefined): void {
 /** Returns the recorded clock-skew offset in milliseconds. */
 export function getCoreClockSkewMs(): number {
   return coreClockSkewMs;
-}
-
-/**
- * Sets the last server time the app knows to be good (epoch ms), mirrored from storage so the
- * date guard can bound record dates with or without a fresh server Date header.
- */
-export function setCoreLastKnownGoodMs(ms: number | null): void {
-  coreLastKnownGoodMs = ms;
 }
 
 
