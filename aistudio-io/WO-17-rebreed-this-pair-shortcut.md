@@ -1,57 +1,46 @@
 # WO-17: One-Tap "Copy Last Litter's Sire/Dam" Rebreed Shortcut
 
-- **Brainstorm ID:** `#63` (Tier 1 Quick Win — #7 easiest in `brainstorm-challenge.md`)
-- **Bucket:** `Now` (visible in keeper build — `breeding` is `active`)
-- **Slices:** 1 small slice
-
-> +`WO-COMMON.md` (read once). Below: WO-specific only.
+- **Bucket:** `Now` (keeper build — `breeding` is `active`) | **Slices:** 1
+- **Baseline:** Read `WO-COMMON.md` once first. Below: WO-specific only.
 
 ## Goal
-Add a **`Rebreed This Pair`** button on past breeding/litter rows in `BreedingLedgerSection` that pre-fills the same **sire**, **dam**, and **today's date** inside `PairingLoggerSection` — so repeating a proven mating takes one tap and immediately shows updated COI and rest-window checks.
+Add a **`Rebreed`** button on past breeding/litter rows in `BreedingLedgerSection` that prefills the same sire, dam, and today's local date in `PairingLoggerSection` so keepers see fresh COI and rest-window checks in one tap.
 
-## Read first only
-1. `src/components/breeding/BreedingLedgerSection.tsx` (lines 70–120 and 185–230 — row actions)
-2. `src/components/breeding/PairingLoggerSection.tsx` (lines 35–80 — `setDamId`, `setSireId`, `editingPairing` props)
-3. Grep `<BreedingLedgerSection` in `src/components/` to read ±25 lines of the parent wiring callback.
+## Read first
+1. `src/components/breeding/BreedingLedgerSection.tsx` (lines 70–120, 185–230 — row actions)
+2. `src/components/breeding/PairingLoggerSection.tsx` (lines 35–80 — `setDamId`, `setSireId`, `editingPairing`)
+3. Grep `<BreedingLedgerSection` in `src/components/` (±25 lines at parent owner)
 
-## Do NOT Touch
-- Do NOT auto-save the new breeding! **Prefill only** — keeper must review COI/rest days and tap Save.
-- Do NOT allow rebreeding silently if either parent is **archived, deceased, or from a different species** — show a clear inline notice explaining why that parent wasn't selected!
+## Do NOT
+- Do NOT auto-save the new breeding (**prefill only** — keeper reviews COI/rest days and taps Save).
+- Do NOT silently select an archived, deceased, wrong-species, or wrong-sex parent.
+- Do NOT copy COI from the old litter (COI must recompute fresh for the new pairing).
+- Do NOT alter existing Delete / Edit / Litter Outcome buttons or lift pairing state wholesale.
 
-## Design (copy exactly)
+## Spec
+- **Optional callback on `BreedingLedgerSectionProps`:**
+  ```ts
+  onRebreedPair?: (pairing: { sireId?: string; damId?: string; sireName: string; damName: string }) => void;
+  ```
+- **Button (`BreedingLedgerSection.tsx`):** render **`Rebreed`** only when `onRebreedPair` is provided and row status is NOT currently open/active-pending.
+- **Parent handler rules:**
+  1. Validate `sireId` and `damId` exist in the **active species**, are not archived/deceased, and still match expected sire/dam sex roles.
+  2. Prefill valid parent(s), set `bredDateIso` to **today's local `YYYY-MM-DD`** (no UTC `.toISOString()`), and **clear `editingPairing`** so saving creates a **new** record (old litter stays untouched).
+  3. Trigger the existing **sample-parent warning** if either parent is sample-managed; warn if the same pair is already bred/pending (never silently duplicate); show dam rest-window indicator if inside rest period (keeper decides).
+  4. If one parent is unavailable, prefill the valid one and show inline notice: *"Loaded Dam Bramble. Previous sire is archived — please pick a current sire."*
+  5. Scroll (`behavior: 'auto'` under `prefers-reduced-motion`) to `PairingLoggerSection` and focus its heading or date/save control.
 
-### Callback Contract
-Add **optional** prop on `BreedingLedgerSectionProps`:
-```ts
-onRebreedPair?: (pairing: { sireId?: string; damId?: string; sireName: string; damName: string }) => void;
-```
-In the parent Breeding screen handler:
-1. Verify `sireId` and `damId` still exist in the **active species** and are not archived/deceased.
-2. Set `sireId` (if valid active) and `damId` (if valid active), set `bredDateIso` to **today's local `YYYY-MM-DD`** (NOT UTC `.toISOString()`!), and clear `editingPairing` so it creates a **new** record instead of editing the old row!
-3. Scroll smoothly (`behavior: 'auto'` when `prefers-reduced-motion`) to `PairingLoggerSection` and focus its heading or Save/Date input.
-4. If one parent is archived/deceased/missing, prefill the valid parent and show a clear inline message: *"Loaded Dam Bramble. Previous sire is archived — please pick a current sire."*
+## Slices
+- **Slice A:** Add `onRebreedPair` prop + button in `BreedingLedgerSection.tsx`, wire validated prefill handler at parent owner, and add Vitest tests (`editingPairing` cleared, archived/deceased/sample/sex-change guards, local date).
 
-### Button in `BreedingLedgerSection.tsx`
-- Show **`Rebreed`** button only when `onRebreedPair` is provided and row status is NOT currently open/active-pending.
-- Never alter existing Delete / Edit / Litter Outcome buttons.
+## A11y (delta from WO-COMMON)
+- **`Rebreed`** button: `aria-label="Rebreed <damName> and <sireName>"`.
+- Live announcement via `role="status"` `aria-live="polite"` confirming prefilled parents and any warnings.
 
-## A11y (plus WO-COMMON baseline)
-- **`Rebreed`** button: `min-h-11` (`>= 44px`), specific `aria-label="Rebreed <damName> and <sireName>"`.
-- Live status notice via `role="status"` `aria-live="polite"` confirming what was pre-filled (and any missing/archived parent warning).
-- Respect `prefers-reduced-motion: reduce` when scrolling to the Pairing Logger form.
-- Zero horizontal overflow at `360px` phone width.
+## Verify & Acceptance
+`npm run verify:fast && npm run verify:a11y-targets && npm run verify:a11y-keyboard && npm run verify:reflow && npm run build`
+Browser (`360px` + `1280px`): tap `Rebreed` on a past litter (confirm new pairing prefill, old row untouched) and on a litter with an archived sire (confirm warning).
+- [ ] Prefill only, never auto-save  [ ] Archived/deceased/sample parents messaged  [ ] New record, old untouched  [ ] Local date.
 
-## Verify
-```bash
-npm run verify:fast && npm run verify:a11y-targets && npm run verify:a11y-keyboard && npm run verify:reflow && npm run build
-```
-Visual check: at **360px** and **1280px**, tap `Rebreed` on a past successful litter; confirm Pairing Logger fills sire/dam + today's date as a *new* pairing (old litter row stays untouched!), and test once with an archived sire to confirm the warning appears.
-
-Report per WO-COMMON; WO-specific: Reply in 3–5 short lines: files changed, archived-parent guard check, browser result, `Verified: PASS/FAIL`, `Need from you:`.
-
-## Addendum (2026-12-25)
-
-- **Changed since creation:** sample-parent warnings landed on pairing/kindling doors — rebreed prefill must trigger the same warning if either parent is sample-managed; genetics honesty: COI shown is recomputed for the new pairing, never copied from the old litter.
-- **Edge cases:** same pair currently bred/pending (warn, don't duplicate silently); dam within rest window (show rest indicator, keeper decides); parent sex changed since litter (validate sire/dam roles); editingPairing cleared proven by test (save creates new record).
-- **Acceptance:** [ ] prefill only, never auto-save [ ] archived/deceased/sample parents messaged [ ] new record, old untouched [ ] local date.
-- **Stop if:** pairing form state ownership moved — wire callback at current owner, don't lift state wholesale.
+## Stop if
+Pairing form state ownership moved — wire callback at the current owner; do not lift state wholesale.

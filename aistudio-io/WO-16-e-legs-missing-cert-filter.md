@@ -1,62 +1,49 @@
 # WO-16: E-Legs "Missing Certificate Photo" & "Missing Cert #" Quick Filter
 
-- **Brainstorm ID:** `#61` (Tier 1 Quick Win — #6 easiest in `brainstorm-challenge.md`)
-- **Bucket:** `Later` (`e-legs` module is currently **hidden** in `src/app/contentPluginManifest.ts`)
-- **Slices:** 1 small slice
-
-> +`WO-COMMON.md` (read once). Below: WO-specific only.
+- **Bucket:** `Later` (`e-legs` is currently `hidden` in `src/app/contentPluginManifest.ts` — verify first; do NOT flip) | **Slices:** 1
+- **Baseline:** Read `WO-COMMON.md` once first. Below: WO-specific only.
 
 ## Goal
-Add two tiny filter chips on `ELegsScreen` — **`Missing Photo`** and **`Missing Cert #`** (plus **`All`**) — so exhibitors can catch incomplete championship proof before a submission deadline without opening every leg row individually.
+Add three filter chips on `ELegsScreen` — **`All (N)`**, **`Missing Photo (M)`**, and **`Missing Cert # (K)`** — so exhibitors catch incomplete championship proof before a deadline without opening every leg row.
 
-## Read first only
-1. `src/components/ELegsScreen.tsx` (lines 1–60 and search where `eLegAttachments` / leg rows are rendered)
+## Read first
+1. `src/components/ELegsScreen.tsx` (lines 1–60 + grep `eLegAttachments` / leg row rendering)
+2. `src/app/contentPluginManifest.ts` (grep `e-legs` — confirm status only; read-only)
 
-## Do NOT Touch
-- `src/app/contentPluginManifest.ts` / `src/app/moduleHiderIds.ts` (**DO NOT flip `e-legs` to `active`!** Test in `npm run dev` or `build:audit` only.)
-- Do NOT rewrite `src/domain/showResults.ts` or change how `effectiveLegs` is calculated!
+## Do NOT
+- Do NOT edit `src/app/contentPluginManifest.ts` or `src/app/moduleHiderIds.ts` (keep `e-legs` hidden in keeper build; test in `npm run dev` or `build:audit`).
+- Do NOT rewrite `src/domain/showResults.ts`, alter `effectiveLegs`, or add a parallel photo flag if attachment state already exists.
 
-## Design (copy exactly)
+## Spec
+- **Pure helper `src/domain/eLegFilters.ts`** (zero DOM/React imports):
+  ```ts
+  export type ELegVaultFilter = 'all' | 'missing-photo' | 'missing-cert';
+  export interface ELegCheckable { certificateNumber?: string | null; hasValidPhoto: boolean; }
+  export function matchesELegVaultFilter(item: ELegCheckable, mode: ELegVaultFilter): boolean {
+    if (mode === 'missing-photo') return !item.hasValidPhoto;
+    if (mode === 'missing-cert') return !(item.certificateNumber ?? '').trim();
+    return true;
+  }
+  ```
+  - **Per-leg & integrity rules:**
+    - Evaluate strictly **per leg** (a photo on another leg of the same animal does NOT satisfy this leg).
+    - Whitespace-only `certificateNumber` counts as missing.
+    - `hasValidPhoto` must reflect post-fix attachment integrity (MIME/magic checks): a refused or corrupt attachment counts as **missing** and labels why.
+- **UI (`ELegsScreen.tsx`):**
+  - Render `flex-wrap` filter chips above the E-Legs list with live counts (`All (N)`, `Missing Photo (M)`, `Missing Cert # (K)`), updating immediately after editing a leg without reload.
+  - Empty states: `missing-photo` → *"All logged legs have a certificate photo attached."* | `missing-cert` → *"All logged legs have a certificate number."* + 1-tap **`Show all`** button.
 
-### Pure Filter Logic (`eLegFilterMode` inside `ELegsScreen.tsx` or tiny helper `src/domain/eLegFilters.ts`)
-```ts
-export type ELegVaultFilter = 'all' | 'missing-photo' | 'missing-cert';
-export interface ELegCheckable {
-  certificateNumber?: string | null;
-  hasPhoto: boolean;
-}
-export function matchesELegVaultFilter(item: ELegCheckable, mode: ELegVaultFilter): boolean {
-  if (mode === 'missing-photo') return !item.hasPhoto;
-  if (mode === 'missing-cert') return !(item.certificateNumber ?? '').trim();
-  return true;
-}
-```
-- Render 3 filter chips above the existing E-Legs list/vault with live counts:
-  - `All (N)`
-  - `Missing Photo (M)`
-  - `Missing Cert # (K)`
-- If a filter returns `0` matches, show a calm empty state:
-  - For `missing-photo`: *"All logged legs have a certificate photo attached."*
-  - For `missing-cert`: *"All logged legs have a certificate number."*
-  - Include a 1-tap **`Show all`** button.
+## Slices
+- **Slice A:** Create `src/domain/eLegFilters.ts` + Vitest tests (per-leg check, refused/corrupt attachment = missing, whitespace cert # = missing, live counts) + wire chips & empty states in `ELegsScreen.tsx`.
 
-## A11y (plus WO-COMMON baseline)
-- Filter group uses `role="group"` with `aria-label="Filter legs by missing details"`.
-- Each chip: `min-h-11` (`>= 44px`), `aria-pressed={active}` + visible border/checkmark (never color alone).
-- Live count announcement on filter change via `role="status"` `aria-live="polite"`.
-- Zero horizontal overflow at `360px` phone width (`flex-wrap`).
+## A11y (delta from WO-COMMON)
+- Chip group: `role="group"` `aria-label="Filter legs by missing details"`.
+- Each chip: `aria-pressed={active}` + visible border/checkmark. Live count on filter change via `role="status"` `aria-live="polite"`.
 
-## Verify
-```bash
-npm run verify:fast && npm run verify:a11y-targets && npm run verify:hidden-omission && npm run verify:layers && npm run build
-```
-Visual check (with `e-legs` visible in dev/audit build only — confirm `e-legs` remains **hidden** in keeper build!): at **360px** and **1280px**, verify all 3 chips filter accurately and show the right counts and empty state.
+## Verify & Acceptance
+`npm run verify:fast && npm run verify:a11y-targets && npm run verify:hidden-omission && npm run verify:layers && npm run build`
+Browser (`360px` + `1280px`, dev/audit build): verify all 3 chips filter accurately, counts match list, empty states render, and `e-legs` stays hidden in keeper build.
+- [ ] Counts match list  [ ] Empty states calm  [ ] Manifest untouched  [ ] `aria-pressed` + live count.
 
-Report per WO-COMMON; WO-specific: Reply in 3–5 short lines: files changed, confirmation `e-legs` stays `hidden`, browser check result, `Verified: PASS/FAIL`, `Need from you:`.
-
-## Addendum (2026-12-25)
-
-- **Changed since creation:** e-legs still hidden (verify manifest first — if unhidden since, update bucket note, still don't flip it yourself). Cert-photo presence must use post-fix attachment integrity (mime/magic checks landed) — a refused/corrupt attachment counts as missing, labelled why.
-- **Edge cases:** leg with cert # but photo on another leg of same animal (per-leg, not per-animal); whitespace-only cert # counts missing; filter counts update after editing a leg without reload.
-- **Acceptance:** [ ] counts match list [ ] empty states calm [ ] manifest untouched [ ] aria-pressed + live count.
-- **Stop if:** attachment model changed — map 'has photo' from current type, don't add a parallel flag.
+## Stop if
+Attachment model changed — map `hasValidPhoto` from the current type; do not add a parallel flag.

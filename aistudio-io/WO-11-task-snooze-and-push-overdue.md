@@ -1,66 +1,46 @@
 # WO-11: Task Snooze & One-Tap "Push Overdue" Batch
 
-- **Brainstorm ID:** `#13` (Tier 1 Quick Win — #1 easiest in `brainstorm-challenge.md`)
-- **Bucket:** `Now` (visible in keeper build — `tasks` is `active`)
-- **Slices:** 1 small slice
-
-> +`WO-COMMON.md` (read once). Below: WO-specific only.
+- **Bucket:** `Now` (keeper build — `tasks` is `active`) | **Slices:** 1
+- **Baseline:** Read `WO-COMMON.md` once first. Below: WO-specific only.
 
 ## Goal
-Add quick **`Tomorrow`**, **`+3d`**, and **`+1 wk`** snooze buttons on overdue/today task rows in `TasksScreen`, plus a single **`Reschedule all overdue → Tomorrow`** batch action so returning from a busy week takes one tap instead of editing each chore one by one.
+Add quick **`Tomorrow`**, **`+3d`**, and **`+1 wk`** snooze chips on overdue/today tasks in `TasksScreen`, plus a single **`Push all overdue to Tomorrow (N)`** batch action.
 
-## Read first only
-1. `src/components/TasksScreen.tsx` (lines 40–115 for `onSaveTask` / `dueDateIso` / `todayIso` helpers, and search where task row action buttons render)
+## Read first
+1. `src/components/TasksScreen.tsx` (lines 40–115 for `onSaveTask`/`dueDateIso`/`todayIso`, plus grep where task row action buttons render)
 
-## Do NOT Touch
-- Do NOT break the existing `Undo` flow for ticked tasks in `TasksScreen.tsx`!
+## Do NOT
+- Do NOT break the existing `Undo` flow for ticked tasks in `TasksScreen.tsx`.
+- Do NOT reintroduce a `>7-day` overdue cap (already fixed).
+- Do NOT use `new Date(iso).toISOString()` or silently roll over impossible dates (e.g. `2026-02-30`).
 
-## Design (copy exactly)
+## Spec
+- **Pure helper `src/domain/taskSnooze.ts`** (zero DOM/React imports):
+  ```ts
+  /** Validates YYYY-MM-DD (rejects impossible dates) and adds whole calendar days via Date.UTC(y, m - 1, d + days). */
+  export function addLocalIsoDays(baseIso: string, days: number): string | null;
+  export function listOverdueTasks<T extends { dueDateIso?: string; completed?: boolean }>(
+    tasks: readonly T[], todayIso: string
+  ): T[];
+  ```
+  - **Date math:** Parse `YYYY-MM-DD`, verify calendar validity (reject impossible dates by returning `null`, never silently rolling over), add days with `Date.UTC(y, m - 1, d + days)`, format back `YYYY-MM-DD`.
+  - **Snooze base:** Always compute from **`todayIso`** (never from an old overdue date): `Tomorrow` = `+1`, `+3d` = `+3`, `+1 wk` = `+7`.
+  - **Scope & recurrence:** Confirm tasks are scoped to the active species before batching; if recurring tasks exist, snooze affects **this occurrence only** (state in UI copy).
+- **UI (`TasksScreen.tsx`):**
+  - On **incomplete** tasks with valid `dueDateIso && dueDateIso <= todayIso`: render `flex-wrap` pills `Tomorrow`, `+3d`, `+1 wk` calling existing `onSaveTask` (keep all other fields intact).
+  - Above overdue group (only when `overdueTasks.length >= 2`): **`Push all overdue to Tomorrow (N)`** → inline confirm bar (`"Move N overdue tasks to <readable Tomorrow>?"` + **`Move N tasks`** + **`Cancel`**) → live status `"Moved N tasks to <date>."`
 
-### Pure Date Helper (in `src/domain/taskSnooze.ts` — zero DOM/React imports)
-```ts
-/** Adds whole calendar days to a YYYY-MM-DD local date string without UTC drift! */
-export function addLocalIsoDays(baseIso: string, days: number): string;
+## Slices
+- **Slice A:** Create `src/domain/taskSnooze.ts` + Vitest tests (month/year/leap boundaries, DST/timezone safety, impossible-date rejection, `todayIso` base, overdue boundary) + wire pills & batch confirm in `TasksScreen.tsx`.
 
-/** Returns overdue incomplete tasks strictly matching `dueDateIso < todayIso`. */
-export function listOverdueTasks<T extends { dueDateIso?: string; completed?: boolean }>(
-  tasks: readonly T[],
-  todayIso: string
-): T[];
-```
-- **UTC guardrail:** Parse `YYYY-MM-DD` with `Number(y), Number(m) - 1, Number(d)` using local `new Date(y, m - 1, d)` and format back `YYYY-MM-DD` — NEVER use `new Date(iso).toISOString()` (shifts dates in US timezones!).
-- Snooze base date rule: always push forward from **`todayIso`** (NOT from an old overdue date from 2 weeks ago!).
-  - `Tomorrow` = `addLocalIsoDays(todayIso, 1)`
-  - `+3d` = `addLocalIsoDays(todayIso, 3)`
-  - `+1 wk` = `addLocalIsoDays(todayIso, 7)`
+## A11y (delta from WO-COMMON)
+- Each snooze button includes task title: `aria-label="Snooze <title> to tomorrow"` (and `+3 days` / `+1 week`).
+- Batch confirm: `role="region"`, focus `Cancel`, `Escape` cancels. Keep existing `"Overdue:"` text prefix.
 
-### Minimal UI in `TasksScreen.tsx`
-1. On **incomplete** tasks where `dueDateIso && dueDateIso <= todayIso`:
-   - Render a compact row of 3 pill buttons: `Tomorrow`, `+3d`, `+1 wk`.
-   - Each updates the task's `dueDateIso` using the existing `onSaveTask` path (keep all other task fields intact!).
-2. Above the overdue group (only visible when `overdueTasks.length >= 2`):
-   - Add **`Push all overdue to Tomorrow (N)`** button.
-   - Clicking opens a tiny inline confirm bar (NO `window.confirm`!) showing `"Move N overdue tasks to <readable Tomorrow>?"` with **`Move N tasks`** and **`Cancel`**.
-   - Announce result with existing live status region (or `role="status"`): `"Moved N tasks to <date>."`
+## Verify & Acceptance
+`npm run verify:fast && npm run verify:a11y-targets && npm run verify:reflow && npm run verify:layers && npm run build`
+Browser (`360px` + `1280px`): create 2 overdue tasks, tap `+3d` on one (moves to `todayIso + 3`), then run `Push all overdue to Tomorrow`.
+- [ ] Base is `todayIso`, never old due date  [ ] DST/leap/invalid-date tests pass  [ ] Batch confirm lists count  [ ] Existing Undo intact.
 
-## A11y (plus WO-COMMON baseline)
-- Every snooze/batch button: `min-h-11` (`>= 44px` tall) for thumb tapping.
-- Button `aria-label` includes task title so screen readers stay clear: e.g. `aria-label="Snooze <title> to tomorrow"`.
-- Inline batch confirm uses `role="region"` with `Escape` canceling and focus moving safely to `Cancel`.
-- No color-only signaling — overdue text already uses `"Overdue:"` prefix (`TasksScreen.tsx` line 95).
-- Zero horizontal overflow at `360px` phone width (wrap snooze chips cleanly with `flex-wrap`).
-
-## Verify
-```bash
-npm run verify:fast && npm run verify:a11y-targets && npm run verify:reflow && npm run verify:layers && npm run build
-```
-Visual check: at **360px** and **1280px**, create 2 overdue tasks, tap `+3d` on one, verify date moves from `todayIso` + 3 days, then tap `Push all overdue to Tomorrow` on remaining items. Confirm zero console errors.
-
-Report per WO-COMMON; WO-specific: Reply in 3–5 short lines: files changed, date-math test result, browser check result, `Verified: PASS/FAIL`, `Need from you:`.
-
-## Addendum (2026-12-25)
-
-- **Changed since creation:** date-rollover fixes landed (impossible dates rejected, not rolled) — snooze helper must reject invalid due dates rather than push them; overdue-alert >7-day drop was fixed, don't reintroduce a cap.
-- **Edge cases:** snooze across month/year/leap boundaries; task due today vs overdue boundary at local midnight; batch push with mixed species (tasks are species-scoped — confirm scope before batching); recurring task snooze affects this occurrence only (verify, state in copy).
-- **Acceptance:** [ ] base is today, never old due date [ ] DST/timezone tests pass [ ] batch confirm lists count [ ] undo flow intact.
-- **Stop if:** recurrence semantics unclear in code — snooze single tasks only, report batch ambiguity.
+## Stop if
+Recurrence semantics are unclear in `TasksScreen.tsx` — snooze single tasks only and report the batch ambiguity.

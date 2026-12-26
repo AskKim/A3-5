@@ -1,67 +1,50 @@
 # WO-18: Nestbox & Weaning "Age-Badge" Quick Glance on Every Card
 
-- **Brainstorm ID:** `#65` (Tier 1 Quick Win — #8 easiest in `brainstorm-challenge.md`)
-- **Bucket:** `Now` (visible in keeper build — `herd` & `bench` are `active`)
-- **Slices:** 1 small slice
-
-> +`WO-COMMON.md` (read once). Below: WO-specific only.
+- **Bucket:** `Now` (keeper build — `herd` & `bench` are `active`) | **Slices:** 1
+- **Baseline:** Read `WO-COMMON.md` once first. Below: WO-specific only.
 
 ## Goal
-Format animal ages automatically in the exact unit breeders think in — **days** under 4 weeks (`18d`), **weeks** up to 6 months (`11w`), and **years/months** after (`1y 4m`) — on `HerdListCard` and `BenchScreen` so keepers stop doing mental calendar math!
+Display breeder-friendly age badges — **days** (`18d`), **weeks** (`11w`), **years/months** (`1y 4m`) — on `HerdListCard` and `BenchScreen` using UTC-normalized calendar math and screen-reader spoken labels.
 
-## Read first only
-1. `src/components/herd/HerdListCard.tsx` (lines 195–230 — where `rowSubtitle` is built!)
-2. `src/components/BenchScreen.tsx` (search `dob` / `birthDate` / `age` — read ±25 lines only)
+## Read first
+1. `src/components/herd/HerdListCard.tsx` (lines 195–230 — where `rowSubtitle` is built)
+2. `src/components/BenchScreen.tsx` (grep `dob` / `birthDate` / `age` — ±25 lines)
 
-## Do NOT Touch
-- Do NOT break existing sorting/filtering logic or change stored DOB formats!
-- Do NOT use `new Date(iso)` UTC parsing (shifts DOB by 1 day in US timezones!).
+## Do NOT
+- Do NOT alter sorting/filtering or stored DOB formats.
+- Do NOT use `new Date(iso)` timezone-shifting math or hardcode rabbit stage thresholds (`28d`/`42d`) for non-rabbit species.
 
-## Design (copy exactly)
+## Spec
+- **Pure formatter `src/domain/ageBadge.ts`** (zero DOM/React imports):
+  ```ts
+  export type AgeStageHint = 'nestbox' | 'junior' | 'adult' | 'senior';
+  export interface BreederAgeBadge {
+    shortLabel: string;      // e.g. "18d", "11w", "1y 4m" (prefix "~" if DOB is estimated)
+    spokenLabel: string;     // e.g. "18 days old", "about 11 weeks old"
+    stageHint?: AgeStageHint; // Only when species parameters are provided; omit otherwise!
+  }
+  export function formatBreederAgeBadge(
+    dobIso: string | undefined | null,
+    referenceIso: string,    // todayIso, or deathDateIso for deceased animals
+    opts?: { estimated?: boolean; speciesThresholds?: { nestboxMaxDays?: number; juniorMaxDays?: number; seniorMinYears?: number } }
+  ): BreederAgeBadge | null;
+  ```
+  - **UTC-normalized calendar math:** parse `YYYY-MM-DD`, reject impossible/malformed/future dates (`dobIso > referenceIso` → `null`; never `-3d`). Compute exact calendar days via `Date.UTC(y, m - 1, d)` (handles DST & leap-day DOB cleanly; DOB today → `0d`).
+  - **Units:** `0–27d` → `"${days}d"` / `"${days} day(s) old"`; `28–182d` → `"${Math.floor(days/7)}w"` / `"${weeks} weeks old"`; `183+d` → calendar years + remaining months (`"${y}y"` or `"${y}y ${m}m"`).
+  - **Deceased & estimated:** for deceased animals, freeze age at `deathDateIso` if known (else omit badge). If record carries an estimated-DOB flag, prefix `~` and `"about "` in `spokenLabel`.
+  - **Stage hint:** compute `stageHint` ONLY from `opts.speciesThresholds` if reachable; otherwise omit `stageHint` (never apply rabbit defaults to goats).
+- **UI:** append compact `text-xs` pill (`>= 4.5:1` contrast) in `HerdListCard.tsx` metadata and `BenchScreen.tsx` animal header, with `aria-label={badge.spokenLabel}` and `title={badge.spokenLabel}`.
 
-### Pure Formatter (`src/domain/ageBadge.ts` — zero DOM/React imports)
-```ts
-export interface BreederAgeBadge {
-  shortLabel: string;      // e.g. "18d", "11w", "1y 4m"
-  spokenLabel: string;     // Screen-reader friendly! e.g. "18 days old", "11 weeks old", "1 year 4 months old"
-  stageHint: 'nestbox' | 'junior' | 'adult' | 'senior';
-}
-export function formatBreederAgeBadge(
-  dobIso: string | undefined | null,
-  todayIso: string
-): BreederAgeBadge | null;
-```
-Exact rules (using local `Y, M, D` calendar math!):
-- Missing, malformed, or future DOB (`dobIso > todayIso`) → return `null` (never show `-3d`!).
-- `0–27 days` → `shortLabel: "${days}d"`, `spokenLabel: "${days} day(s) old"`, `stageHint: 'nestbox'`.
-- `28–182 days` (4 weeks to ~6 months) → `weeks = Math.floor(days / 7)`, `shortLabel: "${weeks}w"`, `spokenLabel: "${weeks} weeks old"`, `stageHint: 'junior'`.
-- `183+ days`:
-  - Compute calendar years + remaining months (clamped `>= 0`).
-  - If `months === 0`: `"${years}y"` / `"${years} year(s) old"`.
-  - Else: `"${years}y ${months}m"` / `"${years} year(s) ${months} month(s) old"`.
-  - `stageHint: years >= 3 ? 'senior' : 'adult'`.
+## Slices
+- **Slice A:** Create `src/domain/ageBadge.ts` + Vitest tests (DST/timezone, leap-day, DOB today, future/impossible → `null`, deceased freeze, estimated flag, species thresholds vs omitted) + render pill in `HerdListCard.tsx` and `BenchScreen.tsx`.
 
-### Minimal UI Updates
-1. `HerdListCard.tsx`: append compact badge pill (`shortLabel`) inside row metadata when `dobIso` yields a non-null badge (if deceased/archived, omit live aging or keep subtle with existing status text — check existing convention first!).
-2. `BenchScreen.tsx`: display the same badge pill beside the active animal's header info.
-3. Both render `aria-label={badge.spokenLabel}` and `title={badge.spokenLabel}` so screen readers say `"11 weeks old"` instead of `"11 double-u"`.
+## A11y (delta from WO-COMMON)
+- Every badge MUST carry `aria-label={badge.spokenLabel}` (screen readers say `"11 weeks old"`, not `"11 double-u"`). Minimum `text-xs` (`>=12px`).
 
-## A11y (plus WO-COMMON baseline)
-- Every short age pill MUST include `aria-label={badge.spokenLabel}` (never force screen readers to spell `"18d"` or `"1y 4m"`!).
-- Minimum font size `text-xs` (`>= 12px`) with `>= 4.5:1` contrast (no `10px` micro-text!).
-- Zero horizontal overflow at `360px` width on Herd cards and Bench header.
+## Verify & Acceptance
+`npm run verify:fast && npm run verify:a11y-targets && npm run verify:reflow && npm run verify:layers && npm run build`
+Browser (`360px` + `1280px`): verify 14-day kit (`14d`), 10-week junior (`10w`), 16-month adult (`1y 4m`), and blank DOB (renders nothing, no layout shift).
+- [ ] Timezone/DST/leap tests pass  [ ] Future/malformed → `null`  [ ] Spoken label always  [ ] No layout shift at `360px`.
 
-## Verify
-```bash
-npm run verify:fast && npm run verify:a11y-targets && npm run verify:reflow && npm run verify:layers && npm run build
-```
-Visual check: at **360px** and **1280px**, verify a 2-week kit shows `14d`, a 10-week junior shows `10w`, a 16-month adult shows `1y 4m`, and a blank DOB shows nothing cleanly.
-
-Report per WO-COMMON; WO-specific: Reply in 3–5 short lines: files changed, date-edge test result, browser check result, `Verified: PASS/FAIL`, `Need from you:`.
-
-## Addendum (2026-12-25)
-
-- **Changed since creation:** date fixes landed — age math on calendar days (UTC-normalized), impossible DOB returns null; species stage thresholds: nestbox/weaning ages differ per species (rabbit 28/42 etc.) — stageHint must use species parameters if available, else label hint as generic, never rabbit defaults for goats.
-- **Edge cases:** DOB today (0d), birthday boundary, leap-day DOB, deceased animal age frozen at death if death date known (else omit badge); estimated DOB flagged as estimate if the record carries that flag.
-- **Acceptance:** [ ] timezone/DST tests [ ] future/malformed → null [ ] spoken label always [ ] no layout shift at 360px.
-- **Stop if:** species parameters not reachable from card — ship age label without stageHint, report.
+## Stop if
+Species parameters are not reachable from the card — ship age label without `stageHint` and report.
