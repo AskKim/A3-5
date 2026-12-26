@@ -665,6 +665,21 @@ describe('GrowthAndSurvivalLab growth tab', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Largest Litter Cohort' }));
     expect(screen.getByText('No rabbit group shares a dam and birth date yet.')).toBeTruthy();
   });
+
+  it('names the goal-curve control in the empty chart without a left/right direction', () => {
+    renderLab({
+      activeData: makeActiveData({
+        animals: [bella],
+        careLogs: [],
+        speciesProfile: makeProfile([]),
+      }),
+    });
+
+    expect(
+      screen.getByText(/or define a Target Goal Curve with Edit Goal Curve/)
+    ).toBeTruthy();
+    expect(document.body.textContent).not.toContain('on the left');
+  });
 });
 
 describe('GrowthAndSurvivalLab survival tab', () => {
