@@ -659,7 +659,7 @@ export function AnimalPhotoGallery({
                     <button
                       type="button"
                       onClick={() => void handleSetPrimaryPhoto(activePhoto.id)}
-                      className="min-h-[28px] px-2.5 py-1 rounded-lg bg-black/70 hover:bg-black/85 text-white text-[11px] font-medium inline-flex items-center gap-1 backdrop-blur-xs"
+                      className="min-h-[44px] px-2.5 py-1 rounded-lg bg-black/70 hover:bg-black/85 text-white text-[11px] font-medium inline-flex items-center gap-1 backdrop-blur-xs"
                     >
                       <Star className="w-3 h-3" aria-hidden="true" />
                       Set as Cover
@@ -672,7 +672,7 @@ export function AnimalPhotoGallery({
                   type="button"
                   onClick={() => setLightboxOpen(true)}
                   aria-label="Inspect full size"
-                  className="absolute top-2.5 right-2.5 min-h-[30px] min-w-[30px] rounded-lg bg-black/70 hover:bg-black/85 text-white flex items-center justify-center backdrop-blur-xs"
+                  className="absolute top-2.5 right-2.5 min-h-[44px] min-w-[44px] rounded-lg bg-black/70 hover:bg-black/85 text-white flex items-center justify-center backdrop-blur-xs"
                 >
                   <Maximize2 className="w-3.5 h-3.5" />
                 </button>
@@ -684,7 +684,7 @@ export function AnimalPhotoGallery({
                       type="button"
                       onClick={() => nudgePhoto(-1)}
                       aria-label="Previous photo"
-                      className="absolute left-2.5 top-1/2 -translate-y-1/2 min-h-[32px] min-w-[32px] rounded-full bg-black/65 hover:bg-black/85 text-white flex items-center justify-center"
+                      className="absolute left-2.5 top-1/2 -translate-y-1/2 min-h-[44px] min-w-[44px] rounded-full bg-black/65 hover:bg-black/85 text-white flex items-center justify-center"
                     >
                       <ChevronLeft className="w-4 h-4" />
                     </button>
@@ -692,7 +692,7 @@ export function AnimalPhotoGallery({
                       type="button"
                       onClick={() => nudgePhoto(1)}
                       aria-label="Next photo"
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 min-h-[32px] min-w-[32px] rounded-full bg-black/65 hover:bg-black/85 text-white flex items-center justify-center"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 min-h-[44px] min-w-[44px] rounded-full bg-black/65 hover:bg-black/85 text-white flex items-center justify-center"
                     >
                       <ChevronRight className="w-4 h-4" />
                     </button>
@@ -716,7 +716,7 @@ export function AnimalPhotoGallery({
                         (e.target as HTMLInputElement).blur();
                       }
                     }}
-                    className="w-full min-h-[32px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
+                    className="w-full min-h-[44px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
                   />
                   {captionSavedPulse && (
                     <span className="text-[11px] text-[var(--workspace-sage)] inline-flex items-center gap-0.5 shrink-0">
@@ -750,7 +750,7 @@ export function AnimalPhotoGallery({
                         type="button"
                         disabled={deletingPhotoId !== null}
                         onClick={() => void handleDeletePhoto(activePhoto.id)}
-                        className="min-h-[28px] px-2 py-0.5 rounded-md bg-[var(--workspace-danger)] text-[var(--workspace-on-danger)] text-[11px] font-semibold disabled:opacity-55"
+                        className="min-h-[44px] px-2 py-0.5 rounded-md bg-[var(--workspace-danger)] text-[var(--workspace-on-danger)] text-[11px] font-semibold disabled:opacity-55"
                       >
                         Yes, delete
                       </button>
@@ -762,7 +762,7 @@ export function AnimalPhotoGallery({
                           restoreDeletePhotoFocusRef.current = true;
                           setConfirmDeleteId(null);
                         }}
-                        className="min-h-[28px] px-2 py-0.5 rounded-md border border-[var(--workspace-border)] text-[11px] disabled:opacity-55"
+                        className="min-h-[44px] px-2 py-0.5 rounded-md border border-[var(--workspace-border)] text-[11px] disabled:opacity-55"
                       >
                         Cancel
                       </button>
@@ -773,7 +773,7 @@ export function AnimalPhotoGallery({
                       type="button"
                       onClick={() => setConfirmDeleteId(activePhoto.id)}
                       aria-label="Delete photo"
-                      className="min-h-[30px] min-w-[30px] rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
+                      className="min-h-[44px] min-w-[44px] rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -807,7 +807,7 @@ export function AnimalPhotoGallery({
                     <button
                       type="button"
                       onClick={() => setShowPrimaryPrompt(false)}
-                      className="min-h-[28px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium"
+                      className="min-h-[44px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium"
                     >
                       Done
                     </button>
@@ -861,7 +861,7 @@ export function AnimalPhotoGallery({
                             setSelectedPhotoId(p.id);
                             setShowPrimaryPrompt(false);
                           }}
-                          className={`px-2 py-0.5 rounded text-[10px] font-medium whitespace-nowrap ${
+                          className={`min-h-[44px] px-2 py-0.5 rounded text-[10px] font-medium whitespace-nowrap ${
                             p.isPrimary
                               ? 'text-[var(--workspace-sage)] font-semibold'
                               : 'border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)]'
@@ -904,7 +904,7 @@ export function AnimalPhotoGallery({
                 type="button"
                 onClick={() => setLightboxOpen(false)}
                 aria-label="Close photo viewer"
-                className="min-h-[36px] min-w-[36px] rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center"
+                className="min-h-[44px] min-w-[44px] rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -937,7 +937,7 @@ export function AnimalPhotoGallery({
                       if (prev) setSelectedPhotoId(prev.id);
                     }}
                     aria-label="Previous photo"
-                    className="absolute left-2 top-1/2 -translate-y-1/2 min-h-[40px] min-w-[40px] rounded-full bg-black/65 hover:bg-black/85 text-white flex items-center justify-center"
+                    className="absolute left-2 top-1/2 -translate-y-1/2 min-h-[44px] min-w-[44px] rounded-full bg-black/65 hover:bg-black/85 text-white flex items-center justify-center"
                   >
                     <ChevronLeft className="w-5 h-5" />
                   </button>
@@ -948,7 +948,7 @@ export function AnimalPhotoGallery({
                       if (next) setSelectedPhotoId(next.id);
                     }}
                     aria-label="Next photo"
-                    className="absolute right-2 top-1/2 -translate-y-1/2 min-h-[40px] min-w-[40px] rounded-full bg-black/65 hover:bg-black/85 text-white flex items-center justify-center"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 min-h-[44px] min-w-[44px] rounded-full bg-black/65 hover:bg-black/85 text-white flex items-center justify-center"
                   >
                     <ChevronRight className="w-5 h-5" />
                   </button>

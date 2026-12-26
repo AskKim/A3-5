@@ -338,6 +338,7 @@ describe('AnimalPhotoGallery — primary prompt', () => {
     expect(
       await screen.findByText('Choose Your Primary Photo (Multiple Photos Uploaded)')
     ).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Done' }).className).toContain('min-h-[44px]');
     fireEvent.click(screen.getByRole('button', { name: 'Done' }));
     expect(screen.queryByRole('button', { name: 'Done' })).toBeNull();
     expect(screen.getByText('Primary Photo for Profile & Printed Pedigree')).toBeTruthy();
@@ -423,6 +424,43 @@ describe('AnimalPhotoGallery — caption and primary writes', () => {
     expect((await screen.findByRole('alert')).textContent).toBe(
       'Could not make this the primary photo. Try again.'
     );
+  });
+});
+
+describe('AnimalPhotoGallery — 44 px controls', () => {
+  it('gives every gallery and viewer control a 44 px minimum on both sides', () => {
+    const view = renderGallery({
+      photos: [
+        makePhoto('p1', { caption: 'First angle' }),
+        makePhoto('p2', { isPrimary: true, caption: 'Second angle' }),
+      ],
+    });
+    const tall = (el: HTMLElement) => expect(el.className).toContain('min-h-[44px]');
+    const square = (el: HTMLElement) => {
+      tall(el);
+      expect(el.className).toContain('min-w-[44px]');
+    };
+
+    tall(screen.getByRole('button', { name: 'Set as Cover' }));
+    square(screen.getByLabelText('Inspect full size'));
+    square(screen.getAllByLabelText('Previous photo')[0]);
+    square(screen.getAllByLabelText('Next photo')[0]);
+    tall(screen.getByLabelText('Photo caption'));
+    square(screen.getByLabelText('Delete photo'));
+    tall(screen.getByRole('button', { name: 'Set Primary' }));
+    tall(screen.getByRole('button', { name: 'Primary ★' }));
+
+    fireEvent.click(screen.getByLabelText('Delete photo'));
+    tall(screen.getByRole('button', { name: 'Yes, delete' }));
+    tall(screen.getByRole('button', { name: 'Cancel' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+
+    fireEvent.click(screen.getByLabelText('Inspect full size'));
+    const viewer = screen.getByRole('dialog');
+    square(viewer.querySelector('button[aria-label="Close photo viewer"]') as HTMLElement);
+    square(viewer.querySelector('button[aria-label="Previous photo"]') as HTMLElement);
+    square(viewer.querySelector('button[aria-label="Next photo"]') as HTMLElement);
+    expect(view).toBeTruthy();
   });
 });
 
