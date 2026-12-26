@@ -33,6 +33,16 @@ describe('convertWeightInputUnit', () => {
     );
   });
 
+  it('keeps whole grams through kg and decimal-pound unit changes', () => {
+    for (const unit of ['kg', 'lbs'] as const) {
+      for (const grams of [1, 560, 4678, 4763, 18500]) {
+        const shown = convertWeightInputUnit(String(grams), 'grams', unit);
+        expect(parseWeightInputToGrams(shown, unit)).toBe(grams);
+        expect(convertWeightInputUnit(shown, unit, 'grams')).toBe(String(grams));
+      }
+    }
+  });
+
   it('re-displays a pound-ounce value in decimal pounds and back in words', () => {
     const original = '10#5';
     const grams = parseWeightInputToGrams(original, 'lbs_oz');
