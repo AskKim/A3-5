@@ -12,7 +12,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ADMIN_WORKFLOWS, ADMIN_WORKFLOW_SECTIONS } from '../../app/adminWorkflows';
 import { AdminWorkflowsScreen } from '../AdminWorkflowsScreen';
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+  window.history.replaceState(null, '', window.location.pathname);
+});
 
 describe('AdminWorkflowsScreen', () => {
   it('lists every workflow under its utility group', () => {
@@ -86,9 +90,40 @@ describe('AdminWorkflowsScreen', () => {
     window.history.replaceState(null, '', window.location.pathname);
   });
 
-  it('closes the open summary when browser Back moves the address hash away', () => {
+  it('opens and closes the summary without adding a history entry', () => {
     const withSummary = ADMIN_WORKFLOWS.find((entry) => entry.humans.length > 0)!;
+    const pushState = vi.spyOn(window.history, 'pushState');
+    const replaceState = vi.spyOn(window.history, 'replaceState');
     window.history.replaceState(null, '', window.location.pathname);
+    replaceState.mockClear();
+    render(<AdminWorkflowsScreen onBackToAdmin={vi.fn()} />);
+
+    fireEvent.click(
+      screen.getByRole('button', { name: `Read the human summary for ${withSummary.name}` })
+    );
+    expect(screen.getByRole('dialog')).toBeTruthy();
+    expect(pushState).not.toHaveBeenCalled();
+    expect(window.location.hash).toBe('');
+
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /Close/i }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(replaceState).not.toHaveBeenCalled();
+  });
+
+  it('closes a hash-opened summary when the address hash moves away', () => {
+    const withSummary = ADMIN_WORKFLOWS.find((entry) => entry.humans.length > 0)!;
+    const bareName = withSummary.file.split('/').pop()!;
+    window.history.replaceState(null, '', `#${bareName}`);
+    render(<AdminWorkflowsScreen onBackToAdmin={vi.fn()} />);
+    expect(screen.getByRole('dialog')).toBeTruthy();
+
+    window.history.replaceState(null, '', window.location.pathname);
+    fireEvent(window, new HashChangeEvent('hashchange'));
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('closes the open summary with Escape through the shared accessible dialog', () => {
+    const withSummary = ADMIN_WORKFLOWS.find((entry) => entry.humans.length > 0)!;
     render(<AdminWorkflowsScreen onBackToAdmin={vi.fn()} />);
 
     fireEvent.click(
@@ -96,8 +131,7 @@ describe('AdminWorkflowsScreen', () => {
     );
     expect(screen.getByRole('dialog')).toBeTruthy();
 
-    window.history.replaceState(null, '', window.location.pathname);
-    fireEvent(window, new HashChangeEvent('hashchange'));
+    fireEvent.keyDown(document, { key: 'Escape' });
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 

@@ -107,6 +107,32 @@ describe('captured ideas port', () => {
     expect(await screen.findByText(/removed idea from offline pending list/i)).toBeTruthy();
   });
 
+  it('removes an idea through the current port after the provider changes', async () => {
+    const oldRemove = vi.fn(async () => [IDEA]);
+    const newRemove = vi.fn(async () => [] as CapturedIdeaEntry[]);
+    const oldPort = buildPort({ remove: oldRemove });
+    const newPort = buildPort({ remove: newRemove });
+    const view = render(
+      <IdeasBacklogPortProvider value={oldPort}>
+        <SuggestionsBacklogScreen onBackToAdmin={() => {}} />
+      </IdeasBacklogPortProvider>
+    );
+    await screen.findByText(IDEA.text);
+
+    view.rerender(
+      <IdeasBacklogPortProvider value={newPort}>
+        <SuggestionsBacklogScreen onBackToAdmin={() => {}} />
+      </IdeasBacklogPortProvider>
+    );
+    await waitFor(() => expect(newPort.load).toHaveBeenCalled());
+
+    fireEvent.click(screen.getByRole('button', { name: /remove captured idea/i }));
+
+    const written = await waitForPortSettled<CapturedIdeaEntry[]>(newRemove, IDEA.id);
+    expect(written).toEqual([]);
+    expect(oldRemove).not.toHaveBeenCalled();
+  });
+
   it('clears the list through the injected port', async () => {
     const clear = vi.fn(async () => [] as CapturedIdeaEntry[]);
     const port = buildPort({ clear });

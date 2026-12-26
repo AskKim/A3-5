@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 import React, { memo, useCallback, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useIdeasBacklogPort } from '../app/ports/ideasBacklog';
+import { foldSearchText } from '../domain/inputSanitization';
 import {
   STORAGE_FULL_BANNER_MESSAGE,
   isQuotaExceededError,
@@ -499,7 +500,7 @@ export function SuggestionsBacklogScreen({
         setIdeasError(err instanceof Error ? err.message : 'Could not remove idea.');
       }
     },
-    [showTransientFeedback]
+    [ideasBacklog, showTransientFeedback]
   );
 
   const handleClearIdeas = useCallback(async () => {
@@ -553,17 +554,18 @@ export function SuggestionsBacklogScreen({
   }, [capturedIdeas, exportLock, showTransientFeedback]);
 
   const filteredSections = useMemo(() => {
-    const q = deferredSearchQuery.trim().toLowerCase();
+    const q = foldSearchText(deferredSearchQuery);
     return parsedBacklog.sections
       .filter((sec) => selectedSectionId === 'all' || sec.id === selectedSectionId)
       .map((sec) => {
         if (!q) return sec;
         const matchedItems = sec.items.filter((item) => {
-          if (item.title.toLowerCase().includes(q)) return true;
-          if (item.codeTag && item.codeTag.toLowerCase().includes(q)) return true;
+          if (foldSearchText(item.title).includes(q)) return true;
+          if (item.codeTag && foldSearchText(item.codeTag).includes(q)) return true;
           return item.details.some(
             (d) =>
-              d.text.toLowerCase().includes(q) || (d.lead && d.lead.toLowerCase().includes(q))
+              foldSearchText(d.text).includes(q) ||
+              (d.lead && foldSearchText(d.lead).includes(q))
           );
         });
         return { ...sec, items: matchedItems };

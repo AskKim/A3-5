@@ -48,7 +48,7 @@ import { HerdBatchPrintPreview } from './HerdBatchPrintPreview';
 import type { HerdScreenStore } from '../herdScreenStoreProps';
 import { HerdLegLightbox } from './HerdLegLightbox';
 import { HerdModalSuspenseBoundary } from './HerdModalSuspenseBoundary';
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 
 const AnimalEditorModal = lazyNamedRoute<ComponentProps<typeof import('../AnimalEditorModal')['AnimalEditorModal']>>(() => import('../AnimalEditorModal'), 'AnimalEditorModal', 'Animal Editor');
@@ -185,6 +185,37 @@ export function HerdOverlays({ deps }: { deps: HerdOverlaysDeps }) {
     onClose: deps.onDismissSampleBeforeAdd,
     initialFocusRef: keepBothRef,
   });
+  const pendingRecoveryPopRef = useRef<(() => void) | null>(null);
+  useEffect(
+    () => () => {
+      if (pendingRecoveryPopRef.current && typeof window !== 'undefined') {
+        window.removeEventListener('popstate', pendingRecoveryPopRef.current);
+      }
+    },
+    []
+  );
+  const openRecoveryBackups = () => {
+    if (!onOpenImportExportHub) return;
+    const openHub = () => onOpenImportExportHub('backup');
+    const historyState =
+      typeof window !== 'undefined'
+        ? (window.history.state as { pedigreeModal?: boolean } | null)
+        : null;
+    if (historyState?.pedigreeModal) {
+      // Wait for the editor's modal history entry to pop before pushing the Recovery entry.
+      if (pendingRecoveryPopRef.current) return;
+      const finishAfterModalBack = () => {
+        pendingRecoveryPopRef.current = null;
+        openHub();
+      };
+      pendingRecoveryPopRef.current = finishAfterModalBack;
+      window.addEventListener('popstate', finishAfterModalBack, { once: true });
+      setShowAnimalModal(false);
+      return;
+    }
+    setShowAnimalModal(false);
+    openHub();
+  };
   return (
     <>
 {showSampleBeforeAdd && (
@@ -282,14 +313,7 @@ export function HerdOverlays({ deps }: { deps: HerdOverlaysDeps }) {
         setShowAnimalModal(false);
         setShowSpeciesSettings(true);
       }}
-      onOpenRecoveryBackups={
-        onOpenImportExportHub
-          ? () => {
-              setShowAnimalModal(false);
-              onOpenImportExportHub?.('backup');
-            }
-          : undefined
-      }
+      onOpenRecoveryBackups={onOpenImportExportHub ? openRecoveryBackups : undefined}
       onClose={() => setShowAnimalModal(false)}
     />
   </HerdModalSuspenseBoundary>
