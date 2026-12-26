@@ -102,12 +102,6 @@ export const ADMIN_WORKFLOWS: readonly AdminWorkflowEntry[] = [
     humans: 'Single automated workflow for Merge Train (`failed-*`) quarantine branches. On every scheduled run (and manual dispatch with `dry_run=false`), it deletes branches whose changes are already on `origin/main`, automatically rescues unmerged branches that can merge cleanly and pass fast gates onto fresh `queue-*` branches for the Merge Train, deletes unresolvable branches older than `max_age_hours` (default 72h), and updates ONE rolling GitHub issue (`failed-branch-cleanup`) with the full summary.',
   },
   {
-    file: '.github/workflows/doc-index-check.yml',
-    name: 'Doc Index Check',
-    group: 'Repository ops & promotion',
-    humans: 'Runs every day on the newest `main` and checks that every page under `docs/agent/state/` and `docs/agent/findings/` has its row in the `docs/agent/README.md` tables and its entry in `docs/README.md`, that no row points at a page that is gone, and that every page a rule under `docs/agent/rules/` names exists. It reports every missing or stale row and every missing page in ONE rolling GitHub issue, and it updates the same issue with a clean report when nothing is wrong. It never edits a repository file, never pushes to `main` and never opens a pull request.',
-  },
-  {
     file: '.github/workflows/export_repo_to_md.yml',
     name: 'Export Codebase to Markdown',
     group: 'Repository ops & promotion',
@@ -165,7 +159,7 @@ export const ADMIN_WORKFLOWS: readonly AdminWorkflowEntry[] = [
     file: '.github/workflows/weekly-doc-sweep.yml',
     name: 'Weekly Doc Sweep',
     group: 'Repository ops & promotion',
-    humans: 'Runs once a week on the newest `main`: runs the full doc checks (`check:doc-claims`, `verify:agent-doc-links` and `audit:docs -- --check`) over the whole tree instead of Nightly Upkeep\'s one-of-28 slice per night, and writes the findings with file paths to one rolling GitHub issue labelled `weekly-doc-sweep`. A clean run updates the same issue with a short clean result. It never edits a repository file, never pushes to `main` and never opens a pull request.',
+    humans: 'Runs once a week on the newest `main`: runs `audit:docs -- --check` over the whole tree and writes the findings with file paths to one rolling GitHub issue labelled `weekly-doc-sweep`. A clean run updates the same issue with a short clean result. It never edits a repository file, never pushes to `main` and never opens a pull request.',
   },
   {
     file: '.github/workflows/reusable-android-apk.yml',

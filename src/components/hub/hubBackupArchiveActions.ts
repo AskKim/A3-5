@@ -2,7 +2,8 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * Complete and photos-only ZIP export handlers for the Import/Export hub.
+ * PART 1 — FOR HUMANS: Complete and photos-only ZIP export handlers for the Import/Export hub.
+ * PART 2 — FOR AI / DEVELOPERS: Extracted module; see parent panel/hook for wiring.
  */
 import type { useHubBackupActionsParams } from './hubBackupActionTypes';
 import { wrapEncryptedZipContainer } from '../../domain/encryptedExport';

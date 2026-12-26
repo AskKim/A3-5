@@ -125,7 +125,7 @@ describe('weeklyDocSweep', () => {
 
     expect(published).toHaveLength(1);
     expect(summary.clean).toBe(false);
-    expect(summary.totalFindings).toBe(3);
+    expect(summary.totalFindings).toBe(1);
     expect(summary.date).toBe('2026-12-20');
     expect(summary.finishedAt).toBe('2026-12-20T02:23:00Z');
 
@@ -133,26 +133,20 @@ describe('weeklyDocSweep', () => {
     expect(body.startsWith(ISSUE_MARKER)).toBe(true);
     expect(body).toContain('# Weekly doc sweep — 2026-12-20');
     expect(body).toContain(`\`${BASE}\``);
-    expect(body).toContain('docs/agent/rules/EXAMPLE.md:12');
-    expect(body).toContain('docs/agent/rules/EXAMPLE.md:5');
     expect(body).toContain('docs/agent/state/NEW.md missing from docs/README.md');
-    expect(body).toContain('| `check:doc-claims` | `npm run check:doc-claims` | FAIL | 1 |');
-    expect(body).toContain('| `verify:agent-doc-links` | `npm run verify:agent-doc-links` | FAIL | 1 |');
     expect(body).toContain('| `audit:docs` | `npm run audit:docs -- --check` | FAIL | 1 |');
     expect(summariseWeeklyDocSweep(summary).join('\n')).toContain(
-      'docs/agent/rules/EXAMPLE.md:12'
+      'docs/agent/state/NEW.md missing from docs/README.md'
     );
   });
 
-  it('still publishes a short clean result when all three checks pass', async () => {
+  it('still publishes a short clean result when audit:docs passes', async () => {
     const published: WeeklyDocSweepSummary[] = [];
     const summary = await weeklyDocSweep({
       cwd: process.cwd(),
       baseSha: BASE,
       now: NOW,
       runCheck: runWith({
-        'check:doc-claims': { status: 0, out: CLAIMS_CLEAN },
-        'verify:agent-doc-links': { status: 0, out: LINKS_CLEAN },
         'audit:docs': { status: 0, out: AUDIT_CLEAN },
       }),
       publishReport: (value) => {
@@ -165,11 +159,8 @@ describe('weeklyDocSweep', () => {
     expect(summary.totalFindings).toBe(0);
     const body = formatWeeklyDocSweepReport(summary);
     expect(body.startsWith(ISSUE_MARKER)).toBe(true);
-    expect(body).toContain('Clean result: all three checks passed');
-    expect(body).toContain('| `check:doc-claims` | `npm run check:doc-claims` | PASS | 0 |');
-    expect(body).toContain('| `verify:agent-doc-links` | `npm run verify:agent-doc-links` | PASS | 0 |');
     expect(body).toContain('| `audit:docs` | `npm run audit:docs -- --check` | PASS | 0 |');
-    expect(body).not.toContain('### `npm run check:doc-claims`');
+    expect(body).not.toContain('### `npm run audit:docs -- --check`');
     expect(summariseWeeklyDocSweep(summary)[0]).toContain('Clean');
   });
 
