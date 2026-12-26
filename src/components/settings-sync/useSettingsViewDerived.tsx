@@ -6,8 +6,8 @@
  * PART 2 — FOR AI / DEVELOPERS: Sub-hook of `useSettingsSyncBindings` (derived view values).
  */
 
+import React from 'react';
 import { CLASSES } from './settingsClasses';
-import React, { useMemo, useState } from 'react';
 import {
   CalendarPlus,
   FolderSync,
@@ -17,71 +17,38 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { calculateSavingsPercent } from '../../domain/imageOptimizationSpec';
-import { sanitizeSafeRasterImageDataUrl } from '../../domain/inputSanitization';
 import { isAppRouteEnabled } from '@app/ModuleHider';
-import { usePlatformBridge } from '@app/PlatformBridgeContext';
 import {
-  MANUAL_OFFLINE_LINK_MESSAGE,
-  readStorageFullKnown,
-  useConnectivityStatus,
-  usePWAInstall,
-} from '../../app/ports/storageProtection';
-import {
-  ANDROID_APK_RELEASES_URL,
-  STORAGE_FULL_SETTINGS_SUMMARY,
   buildBackupInstallShortcutsLabels,
-  detectSmartInstallEnvironment,
   type SettingsAndSyncScreenProps,
   type SettingsSectionId,
 } from './settingsSyncTypes';
 import { isDesktopTauriShell } from '@engine/bridge/desktopBridgeAdapter';
+import { useSettingsInstallEnvironment } from './useSettingsInstallEnvironment';
+import { buildSettingsStorageSummary } from './useSettingsStorageSummary';
 
-export function useSettingsViewDerived(input: {
-  snapshot: SettingsAndSyncScreenProps['snapshot'];
-  storageStatus: SettingsAndSyncScreenProps['storageStatus'];
-  opfsSupported: boolean;
-  opfsVaultBackups: NonNullable<SettingsAndSyncScreenProps['opfsVaultBackups']>;
-  rollingBackups: NonNullable<SettingsAndSyncScreenProps['rollingBackups']>;
-  breederLogoDataUrl: string;
-  onOpenAbout: SettingsAndSyncScreenProps['onOpenAbout'];
-  onOpenImportExportHub: SettingsAndSyncScreenProps['onOpenImportExportHub'];
-  onOpenHealthReference: SettingsAndSyncScreenProps['onOpenHealthReference'];
-  calendarModuleEnabled: boolean;
-  cloudFoldersEnabled: boolean;
-  peerSyncModuleEnabled: boolean;
-  setShowInternalAboutModal: React.Dispatch<React.SetStateAction<boolean>>;
-  setShowPromptsModal: React.Dispatch<React.SetStateAction<boolean>>;
-}) {
+export function useSettingsViewDerived(
+  props: SettingsAndSyncScreenProps,
+  opfsSupported: boolean,
+  opfsVaultBackups: NonNullable<SettingsAndSyncScreenProps['opfsVaultBackups']>,
+  rollingBackups: NonNullable<SettingsAndSyncScreenProps['rollingBackups']>,
+  breederLogoDataUrl: string,
+  calendarModuleEnabled: boolean,
+  cloudFoldersEnabled: boolean,
+  peerSyncModuleEnabled: boolean,
+  setShowInternalAboutModal: React.Dispatch<React.SetStateAction<boolean>>,
+  setShowPromptsModal: React.Dispatch<React.SetStateAction<boolean>>
+) {
   const {
     snapshot,
     storageStatus,
-    opfsSupported,
-    opfsVaultBackups,
-    rollingBackups,
-    breederLogoDataUrl,
     onOpenAbout,
     onOpenImportExportHub,
     onOpenHealthReference,
-    calendarModuleEnabled,
-    cloudFoldersEnabled,
-    peerSyncModuleEnabled,
-    setShowInternalAboutModal,
-    setShowPromptsModal,
-  } = input;
-  const [externalLinkNotice, setExternalLinkNotice] = useState<string | null>(null);
+  } = props;
 
-  const platformBridge = usePlatformBridge();
-  const isOnline = useConnectivityStatus().navigatorOnline;
-  const { canPromptInstall, isInstalled, isIos, promptInstall } = usePWAInstall();
-  const smartInstallEnv = useMemo(
-    () =>
-      detectSmartInstallEnvironment(
-        isInstalled,
-        isIos,
-        platformBridge.getCapabilities().hasNativeBridge
-      ),
-    [isInstalled, isIos, platformBridge]
-  );
+  const installEnv = useSettingsInstallEnvironment();
+  const { smartInstallEnv } = installEnv;
 
   const allPhotos = snapshot.animalPhotos ?? [];
   const totalStoredPhotoBytes = allPhotos.reduce((acc, p) => acc + p.storedBytes, 0);
@@ -101,17 +68,6 @@ export function useSettingsViewDerived(input: {
     snapshot.shows.length;
 
   const totalVaultCount = opfsVaultBackups.length + rollingBackups.length;
-
-  const openAndroidReleases = () => {
-    if (!isOnline) {
-      setExternalLinkNotice(MANUAL_OFFLINE_LINK_MESSAGE);
-      return;
-    }
-    setExternalLinkNotice(null);
-    if (!platformBridge.openExternalUrl?.(ANDROID_APK_RELEASES_URL) && typeof window !== 'undefined') {
-      window.open(ANDROID_APK_RELEASES_URL, '_blank', 'noopener,noreferrer');
-    }
-  };
 
   const handleOpenAboutTrigger = () => {
     if (onOpenAbout) {
@@ -168,39 +124,23 @@ export function useSettingsViewDerived(input: {
     (item) => item.id !== 'calendar' || calendarModuleEnabled
   );
 
-  const storageFullKnown = readStorageFullKnown();
-  const storageQuotaSummary = storageFullKnown
-    ? STORAGE_FULL_SETTINGS_SUMMARY
-    : storageStatus && storageStatus.supported && storageStatus.quotaBytes > 0
-      ? `about ${storageStatus.percentUsed}% of the space this browser reports`
-      : opfsSupported
-      ? 'local files'
-      : 'browser storage';
-
-  // The stored logo is sanitised on read and on write; this is the sink's own guarantee, so a future
-  // writer that skips both layers cannot turn the `<img src>` into a non-raster `data:` URL.
-  const safeBreederLogoDataUrl = sanitizeSafeRasterImageDataUrl(breederLogoDataUrl);
+  const storageSummary = buildSettingsStorageSummary([
+    storageStatus,
+    opfsSupported,
+    breederLogoDataUrl,
+  ]);
 
   return {
-    platformBridge,
-    smartInstallEnv,
-    canPromptInstall,
-    isInstalled,
-    isIos,
-    promptInstall,
-    externalLinkNotice,
+    ...installEnv,
     allPhotos,
     totalStoredPhotoBytes,
     totalOriginalPhotoBytes,
     totalPhotoSavingsPct,
     totalWorkspaceRecords,
     totalVaultCount,
-    openAndroidReleases,
     handleOpenAboutTrigger,
     handleOpenPromptsTrigger,
     sectionJumpItems,
-    storageFullKnown,
-    storageQuotaSummary,
-    safeBreederLogoDataUrl,
+    ...storageSummary,
   };
 }
