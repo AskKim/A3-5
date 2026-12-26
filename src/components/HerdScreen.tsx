@@ -1253,7 +1253,7 @@ export function HerdScreen({
       {/* Dedicated Single Animal Profile View */}
       {activeAnimal ? (
         <AnimalProfileView
-          {...{
+          deps={{
             WoolHarvestPanel,
             activeAlleleProvenance,
             activeAnimal,
@@ -1745,7 +1745,7 @@ export function HerdScreen({
       )}
 
       <HerdOverlays
-        {...{
+        deps={{
             allAnimals,
             animals,
             cages,

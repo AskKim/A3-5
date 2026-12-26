@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-25 23:44 CST — bo
+
+- Did: R11 cluster C prop plumbing: BreedingScreen now reads the 139-field BreedingScreenDeps object directly, HerdScreen passes one 72-field HerdOverlaysDeps object and one 86-field AnimalProfileViewDeps object instead of repeating the flat prop lists; all field names and values stay the same, the pairs have zero matching 8-line windows, and the two large receivers bind hot fields locally so keeper precache stays inside budget.
+- Ref: State page docs/agent/state/PREFLIGHT-WARTS-R11-C-2026-12-26.md; measured tsc PASS, touched tests 16 files / 324 tests PASS, verify:test-baseline PASS (7414), verify:gates PASS, build PASS, verify:chunks PASS (107 chunks, 575 static edges, precache 121 entries / 4685 KiB of 4686 KiB, boot 18 chunks / 1216 KiB); landed merge hash is reported in the AR round.
+- Do not repeat: Nothing from the owner unless the Merge Train refuses; no prompt, scoreboard, deploy file, budget, keep-off list, AGENTS.md or packages/engine file was touched.
+
 ### 2026-12-21 22:49 CST — bo (chat: chats)
 
 - Did: Recorded the measured dev preview precache: 133 entries, not 134. Lowered devPreview.precacheEntries 134 to 133 in scripts/chunk-budget.json with a one-line reason: assets/backupArchive-*.js left the precache on merge e9e355683 (KEEPER-PRECACHE-TRIM-1, globIgnores in vite.config.ts). Keeper precache ceiling, keeper boot ceiling and every other budget field are untouched.

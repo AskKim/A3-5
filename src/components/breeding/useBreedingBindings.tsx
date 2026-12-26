@@ -196,7 +196,8 @@ function describeKitInheritance(dam?: Animal, sire?: Animal, offspringLabel = 'K
   return `No breed or color / variety is recorded on the parents yet — finish these on the Herd page.`;
 }
 
-export type BreedingBindings = ReturnType<typeof useBreedingBindings>;
+export type BreedingScreenDeps = ReturnType<typeof useBreedingBindings>;
+export type BreedingBindings = BreedingScreenDeps;
 
 export function useBreedingBindings(props: BreedingScreenProps) {
   const {
