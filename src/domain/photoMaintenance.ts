@@ -157,24 +157,6 @@ export function analyzePhotoStorageFootprintPure(
   };
 }
 
-/** How many photos point at an animal id that is not in the herd. */
-export function countOrphanAnimalPhotos(
-  snapshot: Pick<WorkspaceSnapshot, 'animals' | 'animalPhotos'>
-): number {
-  const animalIds = new Set(snapshot.animals.map((a) => a.id));
-  return (snapshot.animalPhotos ?? []).filter(
-    (photo) => !photo.animalId || !animalIds.has(photo.animalId)
-  ).length;
-}
-
-/** Plain keeper sentence for photos that arrived without a matching animal. */
-export function describeOrphanPhotoNote(count: number): string | null {
-  if (count <= 0) return null;
-  return count === 1
-    ? '1 photo has no matching animal in the herd. You can remove it with the orphan photo pruner in Development.'
-    : `${count} photos have no matching animal in the herd. You can remove them with the orphan photo pruner in Development.`;
-}
-
 /**
  * Removes orphan `AnimalPhoto` records whose `animalId` no longer exists in `snapshot.animals`.
  */

@@ -26,9 +26,10 @@ import {
   buildRestoreMeta,
   hasWorkspaceDataToProtect,
   stripRestoredBackupBookkeeping,
+  countOrphanAnimalPhotos,
+  describeOrphanPhotoNote,
 } from '../../domain/backupStatus';
 import { resolveSpeciesProfile } from '../../domain/models/helpers';
-import { countOrphanAnimalPhotos, describeOrphanPhotoNote } from '../../domain/photoMaintenance';
 import { loadSyncAndExports } from './slicePorts';
 
 type BackupImportMode = 'merge' | 'replace';

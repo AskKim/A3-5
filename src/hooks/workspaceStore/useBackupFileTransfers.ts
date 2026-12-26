@@ -40,9 +40,10 @@ import {
   buildRestoreMeta,
   hasWorkspaceDataToProtect,
   stripRestoredBackupBookkeeping,
+  countOrphanAnimalPhotos,
+  describeOrphanPhotoNote,
 } from '../../domain/backupStatus';
 import { formatByteSizePure } from '../../domain/imageOptimizationSpec';
-import { countOrphanAnimalPhotos, describeOrphanPhotoNote } from '../../domain/photoMaintenance';
 import { clearStorageFullKnown, getAdjustedNowIsoUtc } from '../../storage/storageProtection';
 import { logDiagnosticEvent } from '../../storage/crashLogger';
 import { invalidateSpeciesSelectorCache } from './speciesSelectors';
