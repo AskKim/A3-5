@@ -23,6 +23,10 @@ The incoming counts tile does show `Breedings / Tasks 0 / 0` and `Shows No shows
 
 **Next job:** extend the replace warning in `src/domain/archiveInspector.ts` and `src/components/hub/HubImportsPanel.tsx` to count the local shows, breedings, tasks and photos not in the incoming backup, and name them beside the dropped-animal sentence.
 
+## Follow-up — fixed (2026-12-26)
+
+The replace check now counts the local breedings, tasks, photos and shows that are not in the incoming file, and names the types with a count above zero in one sentence in plain words, for example `3 breedings, 7 tasks, 1 photo and 2 shows are not in this backup.` A type with no missing local records is left out. The existing animal line and its grammar stay as they are, the Backup Copy line stays next, and both the `.ZIP` Restore / Replace door and the `.SQLITE` Replace Workspace door use the same check. Tests updated in `src/components/__tests__/importExportHubBackupRestore.render.test.tsx`; no other test file changed.
+
 ## Note on the show step
 
 `shows` is switched off in the dev preview build (`/shows/` says it is not switched on in this build), so a new show could not be added through the normal screen. The baseline sample Rabbit workspace already held 2 shows; the restore from the different workspace dropped them, which exposed this gap.

@@ -616,6 +616,7 @@ describe('restore preview and commit', () => {
         currentPhotoCount: 7,
         netAnimalDelta: -6,
         currentAnimalsNotInIncoming: 6,
+        lost: [3, 7, 1, 2],
         droppedAnimals: [],
       },
     };
@@ -632,6 +633,9 @@ describe('restore preview and commit', () => {
     expect(region.textContent).toMatch(/6 fewer animals/);
     expect(region.textContent).not.toContain('net -');
     expect(region.textContent).toMatch(/6\s+existing local animals are not in this backup/);
+    expect(region.textContent).toMatch(
+      /3 breedings, 7 tasks, 1 photo and 2 shows are not in this backup\./
+    );
     expect(region.textContent).toMatch(
       /A Backup Copy of your current workspace is saved first in Local Backups, under Section 01\. Restore it from there\./
     );
@@ -691,6 +695,7 @@ describe('restore preview and commit', () => {
         currentPhotoCount: 0,
         netAnimalDelta: -1,
         currentAnimalsNotInIncoming: 1,
+        lost: [0, 0, 0, 1],
         droppedAnimals: [{ id: 'drop-1', name: 'Dropped Doe', registrationNumber: '' }],
       },
     };
@@ -705,6 +710,7 @@ describe('restore preview and commit', () => {
     const region = await screen.findByRole('region', { name: /Backup check/i });
     expect(region.textContent).toMatch(/1\s+existing local animal is not in this backup/);
     expect(region.textContent).not.toMatch(/1\s+existing local animals/);
+    expect(region.textContent).toMatch(/1 show is not in this backup\./);
     expect(onImportJson).not.toHaveBeenCalled();
   });
 
