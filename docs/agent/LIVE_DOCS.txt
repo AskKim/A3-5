@@ -132,6 +132,7 @@ docs/plans/suggestions-backlog.md — live reader: the app bundles it through Su
 docs/agent/state/windows-shell-phase2-2026-12-21.md — live reader: src/domain/humanAttentionRegister.ts
 docs/decisions/INDEX.md — live reader: short index of the decision ledger, one line per row; kept in A3-5 by the no-reader-docs plan Tier 2
 docs/agent/findings/RESTORE-REPLACE-NONANIMAL-LOSS-UNNAMED-1.md — live reader: kept finding about the Import / Export replace warning that names dropped animals and not dropped breedings, tasks, photos or shows
+docs/agent/findings/HOME-UPDATE-READY-TWICE-1.md — live reader: kept finding about Home showing two App Update Ready notices and two Apply Update & Reload buttons after Manual Offline Mode turns off
 
 
 
