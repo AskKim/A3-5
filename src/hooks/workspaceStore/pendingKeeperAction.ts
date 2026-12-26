@@ -17,7 +17,11 @@ import {
   type InterruptedActionKind,
 } from '../../domain/interruptedActionNotice';
 import type { WorkspaceSnapshot } from '../../domain/models';
-import { getSafeLocalStorage, getSafeSessionStorage } from '../../storage/storageProbes';
+import {
+  getSafeLocalStorage,
+  getSafeSessionStorage,
+  getSafeWebLocks,
+} from '../../storage/storageProbes';
 import { scopeStorageKey } from '../../storage/storageNamespace';
 import {
   backupContentFingerprint,
@@ -48,32 +52,86 @@ type PendingBackupMark = {
  * A fresh mark from another tab is that tab's in-flight action, not an interrupted one:
  * booting or finishing here must neither consume nor clear it. Only this tab's mark (or a
  * legacy mark with no tab, or one stale enough that its tab is surely gone) is read/cleared.
+ * When Web Locks is available, a mark whose writer tab no longer holds its tab lock is treated
+ * as interrupted at once, because a closed tab's locked session also lost its tab id.
  */
 const STALE_OTHER_TAB_MARK_MS = 15 * 60_000;
 const TAB_ID_STORAGE_KEY = scopeStorageKey('pedigree.pendingKeeperAction.tab.v1');
 let cachedTabId: string | null = null;
+let livenessClaimedTabId: string | null = null;
+
+function tabAliveLockName(tabId: string): string {
+  return scopeStorageKey(`pedigree.pendingKeeperAction.tabAlive.v1.${tabId}`);
+}
+
+/** Holds an exclusive lock for this tab's lifetime; the browser releases it when the tab closes. */
+function claimTabLiveness(tabId: string): void {
+  if (livenessClaimedTabId === tabId) return;
+  livenessClaimedTabId = tabId;
+  const locks = getSafeWebLocks();
+  if (!locks) return;
+  try {
+    void locks
+      .request(tabAliveLockName(tabId), { mode: 'exclusive' }, () => new Promise<void>(() => {}))
+      .catch(() => {
+        if (livenessClaimedTabId === tabId) livenessClaimedTabId = null;
+      });
+  } catch {
+    livenessClaimedTabId = null;
+  }
+}
+
+/**
+ * True when the mark's writer tab still holds its lock, false when the lock is free (the tab is
+ * gone), and null when Web Locks is unavailable so the caller keeps the old fresh-tab rule.
+ */
+async function writerTabIsAlive(tabId: string): Promise<boolean | null> {
+  const locks = getSafeWebLocks();
+  if (!locks) return null;
+  try {
+    let free = false;
+    await locks.request(
+      tabAliveLockName(tabId),
+      { mode: 'exclusive', ifAvailable: true },
+      async (lock) => {
+        free = Boolean(lock);
+      }
+    );
+    return !free;
+  } catch {
+    return null;
+  }
+}
 
 function currentTabId(): string {
-  if (cachedTabId) return cachedTabId;
   try {
     const session = getSafeSessionStorage();
-    const existing = session?.getItem(TAB_ID_STORAGE_KEY);
-    if (existing) {
-      cachedTabId = existing;
-      return existing;
+    if (session) {
+      const existing = session.getItem(TAB_ID_STORAGE_KEY);
+      if (existing) {
+        cachedTabId = existing;
+        claimTabLiveness(existing);
+        return existing;
+      }
+      const fresh =
+        typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+          ? crypto.randomUUID()
+          : `tab-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+      session.setItem(TAB_ID_STORAGE_KEY, fresh);
+      cachedTabId = fresh;
+      claimTabLiveness(fresh);
+      return fresh;
     }
-    const fresh =
-      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
-        ? crypto.randomUUID()
-        : `tab-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
-    session?.setItem(TAB_ID_STORAGE_KEY, fresh);
-    cachedTabId = fresh;
-    return fresh;
   } catch {
     // Blocked session storage: a per-load tab id still scopes this tab's mark.
-    cachedTabId = `tab-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+  }
+  if (cachedTabId) {
+    claimTabLiveness(cachedTabId);
     return cachedTabId;
   }
+  cachedTabId = `tab-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+  claimTabLiveness(cachedTabId);
+  return cachedTabId;
 }
 
 function isOwnOrStaleMark(mark: PendingKeeperActionMark | null): boolean {
@@ -200,7 +258,9 @@ function parseMark(raw: string): PendingKeeperActionMark | null {
  * Reads the mark once. Returns the notice when the old state is still present; returns null when the
  * new state landed or the mark is unreadable. A readable mark is always removed before returning.
  */
-export function readInterruptedActionNotice(snapshot: WorkspaceSnapshot): string | null {
+export async function readInterruptedActionNotice(
+  snapshot: WorkspaceSnapshot
+): Promise<string | null> {
   const storage = safeStorage();
   if (!storage) return null;
   let raw: string | null = null;
@@ -212,7 +272,15 @@ export function readInterruptedActionNotice(snapshot: WorkspaceSnapshot): string
       rawKey = ownKey;
     } else {
       raw = storage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY);
-      if (raw && !isOwnOrStaleMark(parseMark(raw))) return null;
+      if (raw && !isOwnOrStaleMark(parseMark(raw))) {
+        const mark = parseMark(raw);
+        if (mark?.tabId) {
+          const alive = await writerTabIsAlive(mark.tabId);
+          if (alive !== false) return null;
+        } else {
+          return null;
+        }
+      }
     }
   } catch {
     // Blocked storage: no mark can be read, so boot stays quiet.

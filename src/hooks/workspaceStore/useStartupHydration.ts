@@ -134,7 +134,7 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
       if (result.wiped) {
         await (await loadPendingKeeperAction()).c();
       } else {
-        interruptedActionNotice = (await loadPendingKeeperAction()).r(loaded);
+        interruptedActionNotice = await (await loadPendingKeeperAction()).r(loaded);
       }
       const [initial, promotedCount] = promoteLoadedWorkspace(loaded);
       if (!mounted) return;

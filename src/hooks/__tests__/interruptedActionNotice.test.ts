@@ -59,41 +59,41 @@ describe('interrupted action notices', () => {
     expect(isInterruptedActionNotice(null)).toBe(false);
   });
 
-  it('shows the save line once on an old state and removes the mark', () => {
+  it('shows the save line once on an old state and removes the mark', async () => {
     const snapshot = makeEmptySnapshot({ animals: [makeAnimal('a1')] });
     beginPendingKeeperAction('save', snapshot);
     expect(JSON.parse(localStorage.getItem(KEY) ?? '{}')).toMatchObject({ v: 1, action: 'save' });
 
-    expect(readInterruptedActionNotice(snapshot)).toBe(INTERRUPTED_ACTION_NOTICES.save);
+    expect(await readInterruptedActionNotice(snapshot)).toBe(INTERRUPTED_ACTION_NOTICES.save);
     expect(localStorage.getItem(KEY)).toBeNull();
-    expect(readInterruptedActionNotice(snapshot)).toBeNull();
+    expect(await readInterruptedActionNotice(snapshot)).toBeNull();
   });
 
-  it('shows the import line once on an old state and stays quiet on a new state', () => {
+  it('shows the import line once on an old state and stays quiet on a new state', async () => {
     const snapshot = makeEmptySnapshot({ animals: [makeAnimal('a1')] });
     beginPendingKeeperAction('import', snapshot);
-    expect(readInterruptedActionNotice(snapshot)).toBe(INTERRUPTED_ACTION_NOTICES.import);
+    expect(await readInterruptedActionNotice(snapshot)).toBe(INTERRUPTED_ACTION_NOTICES.import);
 
     beginPendingKeeperAction('import', snapshot);
     const changed = makeEmptySnapshot({
       animals: [makeAnimal('a1'), makeAnimal('a2')],
     });
-    expect(readInterruptedActionNotice(changed)).toBeNull();
+    expect(await readInterruptedActionNotice(changed)).toBeNull();
     expect(localStorage.getItem(KEY)).toBeNull();
   });
 
-  it('compares the stored backup signature and removes the mark on both reads', () => {
+  it('compares the stored backup signature and removes the mark on both reads', async () => {
     const snapshot = makeEmptySnapshot({ animals: [makeAnimal('a1')] });
     writeStoredLastBackupMeta({ exportedAtIso: '2026-12-20T10:00:00.000Z', format: 'zip', fileName: 'old.zip' });
     expect(backupSignature({ exportedAtIso: '2026-12-20T10:00:00.000Z', format: 'zip', fileName: 'old.zip' })).toBe('2026-12-20T10:00:00.000Z|old.zip');
 
     beginPendingKeeperAction('backup', snapshot);
-    expect(readInterruptedActionNotice(snapshot)).toBe(INTERRUPTED_ACTION_NOTICES.backup);
+    expect(await readInterruptedActionNotice(snapshot)).toBe(INTERRUPTED_ACTION_NOTICES.backup);
     expect(localStorage.getItem(KEY)).toBeNull();
 
     beginPendingKeeperAction('backup', snapshot);
     writeStoredLastBackupMeta({ exportedAtIso: '2026-12-21T10:00:00.000Z', format: 'zip', fileName: 'new.zip' });
-    expect(readInterruptedActionNotice(snapshot)).toBeNull();
+    expect(await readInterruptedActionNotice(snapshot)).toBeNull();
     expect(localStorage.getItem(KEY)).toBeNull();
   });
 
@@ -103,7 +103,7 @@ describe('interrupted action notices', () => {
     expect(localStorage.getItem(KEY)).toBeNull();
   });
 
-  it('removes a malformed or wrong-shape mark safely and shows nothing', () => {
+  it('removes a malformed or wrong-shape mark safely and shows nothing', async () => {
     const snapshot = makeEmptySnapshot();
     const goodFingerprint = computeBackupContentFingerprint(snapshot);
     const badMarks = [
@@ -115,12 +115,12 @@ describe('interrupted action notices', () => {
     ];
     for (const raw of badMarks) {
       localStorage.setItem(KEY, raw);
-      expect(readInterruptedActionNotice(snapshot)).toBeNull();
+      expect(await readInterruptedActionNotice(snapshot)).toBeNull();
       expect(localStorage.getItem(KEY)).toBeNull();
     }
   });
 
-  it('never throws when storage reads, writes or removes throw', () => {
+  it('never throws when storage reads, writes or removes throw', async () => {
     const snapshot = makeEmptySnapshot();
     const broken = {
       getItem: () => {
@@ -136,8 +136,8 @@ describe('interrupted action notices', () => {
     vi.stubGlobal('localStorage', broken);
 
     expect(() => beginPendingKeeperAction('save', snapshot)).not.toThrow();
-    expect(() => readInterruptedActionNotice(snapshot)).not.toThrow();
+    await expect(readInterruptedActionNotice(snapshot)).resolves.toBeNull();
     expect(() => clearPendingKeeperAction()).not.toThrow();
-    expect(readInterruptedActionNotice(snapshot)).toBeNull();
+    expect(await readInterruptedActionNotice(snapshot)).toBeNull();
   });
 });
