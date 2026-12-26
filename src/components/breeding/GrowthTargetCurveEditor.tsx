@@ -37,6 +37,7 @@ interface GrowthTargetCurveEditorProps {
   setDraftTargetPoints: Dispatch<SetStateAction<Array<{ id: string; ageDaysInput: string; weightInput: string; weightUnit: WeightUnit; label: string }>>>;
   handleSaveTargetCurve: () => Promise<void>;
   targetSaveLock: ReturnType<typeof useAsyncSubmitLock>;
+  targetCurveSaveError: string | null;
   onSaveTargetWeightCurve?: (speciesId: string, curve: TargetWeightPoint[]) => Promise<boolean> | boolean;
 }
 
@@ -61,6 +62,7 @@ export function GrowthTargetCurveEditor(props: GrowthTargetCurveEditorProps): Re
     setDraftTargetPoints,
     handleSaveTargetCurve,
     targetSaveLock,
+    targetCurveSaveError,
     onSaveTargetWeightCurve,
   } = props;
   return (
@@ -206,6 +208,11 @@ export function GrowthTargetCurveEditor(props: GrowthTargetCurveEditorProps): Re
                       );
                     })}
                   </div>
+                  {targetCurveSaveError && (
+                    <p role="status" className="text-[11px] text-[var(--workspace-terracotta)]">
+                      {targetCurveSaveError}
+                    </p>
+                  )}
                   <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                     <button
                       type="button"
