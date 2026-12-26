@@ -90,12 +90,12 @@ export const browserRemindersPort: RemindersPort = {
 
 let activePort: RemindersPort = browserRemindersPort;
 
-export function getRemindersPort(): RemindersPort {
+function getRemindersPort(): RemindersPort {
   return activePort;
 }
 
 /** Swaps the port (tests, alternate shells). Returns the previous port for easy restoration. */
-export function setRemindersPort(next: RemindersPort): RemindersPort {
+function setRemindersPort(next: RemindersPort): RemindersPort {
   const previous = activePort;
   activePort = next;
   return previous;

@@ -37,10 +37,11 @@ Only the standing state pages remain, each listed with its reason in [`docs/READ
 - [`REMAINING_WORK.md`](./state/REMAINING_WORK.md)
 - [`repeat-questions-2026-12-16.md`](./state/repeat-questions-2026-12-16.md)
 
-### findings/ — dated findings reports
+### findings/ — dated findings pages
 
 | Page | What it holds |
 | --- | --- |
+| [`DEAD_STYLE_SWEEP_2026-12-26.md`](./findings/DEAD_STYLE_SWEEP_2026-12-26.md) | Dead style sweep on `AskKim/A3-5` `2cc7a80dd`: 304 CSS selector rules checked across `src/index.css` and `public/boot/first-paint.css`; 4 dead selector rules/arms deleted (212 bytes), 303 kept with reasons, `ass` left as a run-time built class, Home/Herd/Settings looked at at 390 px and 1280 px, `tsc`, 20 CSS-reading test files (519 tests), `verify:chunks`, `verify:gates` and `build` pass. |
 | [`2026-12-26-removed-docs-commands.md`](./findings/2026-12-26-removed-docs-commands.md) | Every `verify:live-docs` and `audit:docs` mention with its decision, the restored manual checks and their green run, and why 8 of 31 gates are red on a clean clone with an empty `packages/engine`. |
 
 ### rules/ — the detail behind a one-line rule

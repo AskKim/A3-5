@@ -124,20 +124,20 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 773 TypeScript/TSX/CSS files, 261,041 lines.
-- **Tests:** 751 test files, 204,956 lines, run by Vitest.
+- **Source files:** 773 TypeScript/TSX/CSS files, 261,084 lines.
+- **Tests:** 751 test files, 205,007 lines, run by Vitest.
 - **Module split:** 773 non-test modules — 12 reusable framework modules (engine, features, reusable utils) and 761 content-specific modules.
 - **npm scripts:** 105 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 377 | 117,403 |
-| `src/domain/` | 191 | 81,883 |
+| `src/components/` | 377 | 117,428 |
+| `src/domain/` | 191 | 81,910 |
 | `src/storage/` | 48 | 24,608 |
 | `src/hooks/` | 78 | 20,029 |
-| `src/app/` | 61 | 8,680 |
-| `src/utils/` | 12 | 2,489 |
-| `src/index.css/` | 1 | 2,162 |
+| `src/app/` | 61 | 8,679 |
+| `src/utils/` | 12 | 2,490 |
+| `src/index.css/` | 1 | 2,153 |
 | `src/App.tsx/` | 1 | 1,657 |
 | `src/native/` | 1 | 1,399 |
 | `src/sw.ts/` | 1 | 605 |
@@ -1191,7 +1191,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 | Script | Command |
 | --- | --- |
-| `npm run verify:engine` | `tsc -p tsconfig.engine.json --noEmit` |
+| `npm run verify:engine` | `tsx scripts/verify-engine.ts` |
 | `npm run verify:boot-shims` | `tsx scripts/verify-boot-shims.ts` |
 | `npm run verify:framework-manifest` | `tsx scripts/verify-framework-manifest.ts` |
 | `npm run verify:modules` | `tsx scripts/list-modules.ts --check` |
@@ -1361,7 +1361,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `playwright` | `^1.65.1` | 14 | Headless Chromium for `verify:reflow-browser`, the build-only layout sweep. |
 | `tailwindcss` | `^4.3.3` | 1 | The Tailwind v4 engine loaded by the Vite plugin; not imported by app code. |
 | `tsx` | `^4.21.0` | 5 | Runs the TypeScript gates and generators under `scripts/` without a separate build step. |
-| `typescript` | `^7.0.2` | 1 | The typechecker behind `npm run lint`, `verify:engine` and the isolated extraction rehearsal. |
+| `typescript` | `^7.0.2` | 2 | The typechecker behind `npm run lint`, `verify:engine` and the isolated extraction rehearsal. |
 | `vite` | `^8.4.2` | 13 | Dev server and production bundler (Rolldown-backed in Vite 8), with the custom plugins in `vite.config.ts`. |
 | `vite-plugin-pwa` | `^2.0.0` | 2 | PWA manifest, service-worker packaging (`injectManifest`) and precache injection. |
 | `vitest` | `^5.1.0` | 5 | The test runner for the suite under `src/**/__tests__`. |

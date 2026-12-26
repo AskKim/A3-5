@@ -56,8 +56,10 @@ import {
   parseHumanQueueMarkdown,
 } from './lib/human-queue-markdown';
 import { collectWorkflowReadNames, rowNames } from './lib/workflow-names';
+import { requireEngineSubmodule } from './lib/framework-paths';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
+requireEngineSubmodule('[verify:human-register]', ROOT);
 const OPEN_STEP_PATTERN = /\[(TODO|WIP)\]/;
 const WORKFLOW_DIR = path.join(ROOT, '.github', 'workflows');
 const HUMAN_QUEUE_PATH = path.join(ROOT, 'HUMAN_QUEUE.md');

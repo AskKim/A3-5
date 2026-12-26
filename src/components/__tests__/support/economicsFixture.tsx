@@ -19,7 +19,7 @@ import type { WorkspaceSettings } from '../../../domain/models';
 
 const TS = '2026-01-15T12:00:00.000Z';
 
-export const ledgerEntry = (o: Partial<LedgerEntry> & Pick<LedgerEntry, 'id'>): LedgerEntry => ({
+const ledgerEntry = (o: Partial<LedgerEntry> & Pick<LedgerEntry, 'id'>): LedgerEntry => ({
   species: 'Rabbit',
   dateIso: '2026-11-05',
   entryType: 'expense',
@@ -51,7 +51,7 @@ export const processingLog = (o: Partial<ProcessingLog> & Pick<ProcessingLog, 'i
   ...o,
 });
 
-export const projectBook = (o: Partial<YouthProjectBook> & Pick<YouthProjectBook, 'id'>): YouthProjectBook => ({
+const projectBook = (o: Partial<YouthProjectBook> & Pick<YouthProjectBook, 'id'>): YouthProjectBook => ({
   species: 'Rabbit',
   organization: '4-H',
   projectTitle: 'Rabbit SAE',
@@ -75,7 +75,7 @@ export const projectBook = (o: Partial<YouthProjectBook> & Pick<YouthProjectBook
   ...o,
 });
 
-export function workspace(): {
+function workspace(): {
   activeData: ActiveSpeciesData;
   settings: WorkspaceSettings;
   snapshot: WorkspaceSnapshot;

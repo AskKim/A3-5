@@ -252,7 +252,7 @@ export function ImportMappingSection(props: ImportMappingSectionProps) {
                                           : 'Not mapped yet'}
                                     </span>
                                   </div>
-                                  <div className={`${CLASSES.b} truncate`}>
+                                  <div className={`${CLASSES.b} break-words`}>
                                     {col.sampleValues.length > 0
                                       ? `Samples: ${col.sampleValues.join(' · ')}`
                                       : 'No sample values in rows'}
