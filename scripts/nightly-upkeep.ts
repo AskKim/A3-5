@@ -450,9 +450,11 @@ function upsertPullRequest(
   if (checkout.status !== 0) {
     return { ok: false, url: '', number: '', title, detail: `git checkout failed: ${checkout.out}` };
   }
-  const staged = git(['add', '-A', '--', ...touched]);
-  if (staged.status !== 0) {
-    return { ok: false, url: '', number: '', title, detail: `git add failed: ${staged.out}` };
+  if (touched.length > 0) {
+    const staged = git(['add', '-A', '--', ...touched]);
+    if (staged.status !== 0) {
+      return { ok: false, url: '', number: '', title, detail: `git add failed: ${staged.out}` };
+    }
   }
   const quiet = git(['diff', '--cached', '--quiet']);
   if (quiet.status === 0) {
@@ -597,7 +599,7 @@ function main(): void {
 
   // 5. One house PR for the refresh and/or the screenshot drops.
   let pr: PullRequestResult | null = null;
-  const touched = [...knowledge.files, ...dropped];
+  const touched = [...knowledge.files];
   if (knowledge.files.length > 0 || dropped.length > 0) {
     const parts: string[] = [];
     if (knowledge.files.length > 0) parts.push('refresh KNOWLEDGE_BASE.md');
