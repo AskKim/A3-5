@@ -126,6 +126,13 @@ import {
 import { isAppRouteEnabled } from '@app/ModuleHider';
 import { SaveFailureNotice } from '../SaveFailureNotice';
 
+const SHARED_CLASS_1 = 'min-h-[44px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap';
+const SHARED_CLASS_2 = 'min-h-[44px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap';
+const SHARED_CLASS_3 = 'text-[var(--workspace-muted)] disabled:opacity-55 disabled:pointer-events-none';
+const SHARED_CLASS_4 = 'w-3.5 h-3.5 text-[var(--workspace-sage)]';
+const SHARED_CLASS_5 = 'flex flex-wrap items-center gap-2';
+const SHARED_CLASS_6 = 'text-[11px] text-[var(--workspace-muted)]';
+
 export function SpeciesDashboardSettingsSection({
   deps,
 }: {
@@ -203,7 +210,7 @@ export function SpeciesDashboardSettingsSection({
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className={SHARED_CLASS_5}>
             <h2 className="font-display text-lg font-semibold">
               {speciesProfile.name} Hub Settings
             </h2>
@@ -222,11 +229,11 @@ export function SpeciesDashboardSettingsSection({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className={SHARED_CLASS_5}>
           <button
             type="button"
             onClick={onOpenSettings}
-            className="min-h-[44px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+            className={SHARED_CLASS_2}
           >
             <Settings className="w-3.5 h-3.5" aria-hidden="true" />
             Settings
@@ -235,9 +242,9 @@ export function SpeciesDashboardSettingsSection({
             <button
               type="button"
               onClick={() => onOpenImportExportHub('all')}
-              className="min-h-[44px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+              className={SHARED_CLASS_2}
             >
-              <ArrowLeftRight className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
+              <ArrowLeftRight className={SHARED_CLASS_4} aria-hidden="true" />
               Import/Export
             </button>
           )}
@@ -282,7 +289,7 @@ export function SpeciesDashboardSettingsSection({
           className={`min-h-[44px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap ${
             hasTestingData
               ? 'text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)]'
-              : 'text-[var(--workspace-muted)] disabled:opacity-55 disabled:pointer-events-none'
+              : SHARED_CLASS_3
           }`}
         >
           <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -297,7 +304,7 @@ export function SpeciesDashboardSettingsSection({
           <button
             type="button"
             onClick={() => store.seedSpeciesSampleData(speciesProfile.name)}
-            className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+            className={SHARED_CLASS_1}
           >
             <Plus className="w-3.5 h-3.5" aria-hidden="true" />
             Add sample data
@@ -324,9 +331,9 @@ export function SpeciesDashboardSettingsSection({
                 ? 'Downloads timestamped .ZIP with species JSON, records CSV, organized photos, and a Printable Binder (.HTM)'
                 : 'Downloads timestamped .ZIP with species JSON, records CSV, and organized photos'
             }
-            className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+            className={SHARED_CLASS_1}
           >
-            <Download className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
+            <Download className={SHARED_CLASS_4} aria-hidden="true" />
             Backup {speciesProfile.name} (
             {isAppRouteEnabled('binder-export') ? '.ZIP + Binder' : '.ZIP'})
           </button>
@@ -336,9 +343,9 @@ export function SpeciesDashboardSettingsSection({
           <button
             type="button"
             onClick={() => setShowBulkMigrateModal(true)}
-            className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+            className={SHARED_CLASS_1}
           >
-            <ArrowRightLeft className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
+            <ArrowRightLeft className={SHARED_CLASS_4} aria-hidden="true" />
             Migrate All {speciesProfile.name} Stock
           </button>
         )}
@@ -355,7 +362,7 @@ export function SpeciesDashboardSettingsSection({
           className={`min-h-[44px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap ${
             hasNonTestingData
               ? 'text-[var(--workspace-terracotta)] hover:bg-[var(--workspace-subtle)]'
-              : 'text-[var(--workspace-muted)] disabled:opacity-55 disabled:pointer-events-none'
+              : SHARED_CLASS_3
           }`}
         >
           <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -414,7 +421,7 @@ export function SpeciesDashboardSettingsSection({
               ? `${speciesProfile.name} has 0 records left. Removing it deletes this empty species hub and its schedule settings from your species list. This cannot be undone.`
               : `Download a timestamped full backup first so prior backups are not overwritten if something needs recovery later. After that, this cannot be undone. Other species stay untouched.`}
           </p>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className={SHARED_CLASS_5}>
             {(hubDeleteConfirm === 'all' || hubDeleteConfirm === 'non-testing') && (
               <button
                 type="button"
@@ -521,7 +528,7 @@ export function SpeciesDashboardSettingsSection({
           binderArchivedCount={activeData.archivedAnimals.length}
           moduleBadgeId="binder"
           headerNotice={
-            <p className="text-[11px] text-[var(--workspace-muted)]">
+            <p className={SHARED_CLASS_6}>
               White-paper ink-safe layout &middot; Unset species preferences automatically inherit global App Settings ({settings.workspaceName || 'Pedigree'}).
             </p>
           }
@@ -651,7 +658,7 @@ export function SpeciesDashboardOverlays({ deps }: { deps: SpeciesDashboardOverl
           }
           headerNotice={
             cageCardPreviewDoc.withQr ? (
-              <p className="text-[11px] text-[var(--workspace-muted)]">
+              <p className={SHARED_CLASS_6}>
                 Scanning any printed QR code with a phone camera opens that animal&apos;s local
                 profile directly in this PWA.
               </p>

@@ -18,6 +18,13 @@ import {
   type PalpationResult,
 } from '../../domain/models';
 
+const SHARED_CLASS_1 = 'w-full min-h-[36px] px-2 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono tabular-nums';
+const SHARED_CLASS_2 = 'block text-[11px] text-[var(--workspace-muted)] mb-1';
+const SHARED_CLASS_3 = 'ml-8 p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2.5 text-xs';
+const SHARED_CLASS_4 = 'min-h-[44px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] text-sm font-medium';
+const SHARED_CLASS_5 = 'w-3.5 h-3.5 text-[var(--workspace-sage)]';
+const SHARED_CLASS_6 = 'grid grid-cols-1 sm:grid-cols-3 gap-2';
+
 interface TaskQuickCheckoffProps {
   isPalpation: boolean;
   isPalpationChoiceOpen: boolean;
@@ -99,7 +106,7 @@ export function TaskQuickCheckoff({
                     }. Pick the new answer:`
                   : 'What did you feel?'}
               </p>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <div className={SHARED_CLASS_6}>
                 {PALPATION_RESULTS.map((option) => (
                   <button
                     key={option.value}
@@ -117,7 +124,7 @@ export function TaskQuickCheckoff({
                   type="button"
                   disabled={disabled}
                   onClick={onCancelPalpationChoice}
-                  className="min-h-[44px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] text-sm font-medium"
+                  className={SHARED_CLASS_4}
                 >
                   Cancel
                 </button>
@@ -125,7 +132,7 @@ export function TaskQuickCheckoff({
                   type="button"
                   disabled={disabled}
                   onClick={onCancelPalpationChoice}
-                  className="min-h-[44px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] text-sm font-medium"
+                  className={SHARED_CLASS_4}
                 >
                   Dismiss
                 </button>
@@ -141,7 +148,7 @@ export function TaskQuickCheckoff({
           onClick={onToggleWeanTray}
           className="min-h-[44px] px-3 py-2 rounded-lg bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/50 text-xs font-semibold text-[var(--workspace-ink)] hover:brightness-95 inline-flex items-center gap-1.5 disabled:opacity-55 whitespace-nowrap"
         >
-          <Check className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
+          <Check className={SHARED_CLASS_5} aria-hidden="true" />
           Record Weaning
         </button>
       ) : (
@@ -153,7 +160,7 @@ export function TaskQuickCheckoff({
               onClick={onToggleTray}
               className="min-h-[44px] px-2.5 py-1 rounded-lg bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/50 text-xs font-semibold text-[var(--workspace-ink)] hover:brightness-95 inline-flex items-center gap-1 disabled:opacity-55 whitespace-nowrap"
             >
-              <Check className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
+              <Check className={SHARED_CLASS_5} aria-hidden="true" />
               Record {birthEventLabel}
             </button>
             <button
@@ -198,13 +205,13 @@ export function WeaningTray({
   return (
     <form
       onSubmit={onSubmit}
-      className="ml-8 p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2.5 text-xs"
+      className={SHARED_CLASS_3}
     >
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
         <div>
           <label
             htmlFor={`${idBase}-qw-date-${taskId}`}
-            className="block text-[11px] text-[var(--workspace-muted)] mb-1"
+            className={SHARED_CLASS_2}
           >
             Weaning Date
           </label>
@@ -220,7 +227,7 @@ export function WeaningTray({
         <div>
           <label
             htmlFor={`${idBase}-qw-count-${taskId}`}
-            className="block text-[11px] text-[var(--workspace-muted)] mb-1"
+            className={SHARED_CLASS_2}
           >
             Weaned (kits)
           </label>
@@ -298,13 +305,13 @@ export function BirthCheckoffTray({
   return (
                                 <form
       onSubmit={onSubmit}
-      className="ml-8 p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2.5 text-xs"
+      className={SHARED_CLASS_3}
     >
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+      <div className={SHARED_CLASS_6}>
         <div>
           <label
             htmlFor={`${idBase}-qb-date-${taskId}`}
-            className="block text-[11px] text-[var(--workspace-muted)] mb-1"
+            className={SHARED_CLASS_2}
           >
             {birthEventLabel} Date
           </label>
@@ -320,7 +327,7 @@ export function BirthCheckoffTray({
         <div>
           <label
             htmlFor={`${idBase}-qb-live-${taskId}`}
-            className="block text-[11px] text-[var(--workspace-muted)] mb-1"
+            className={SHARED_CLASS_2}
           >
             Live Born
           </label>
@@ -330,13 +337,13 @@ export function BirthCheckoffTray({
             min={0}
             value={quickLiveCount}
             onChange={(e) => setQuickLiveCount(e.target.value)}
-            className="w-full min-h-[36px] px-2 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono tabular-nums"
+            className={SHARED_CLASS_1}
           />
         </div>
         <div>
           <label
             htmlFor={`${idBase}-qb-still-${taskId}`}
-            className="block text-[11px] text-[var(--workspace-muted)] mb-1"
+            className={SHARED_CLASS_2}
           >
             Stillborn
           </label>
@@ -346,7 +353,7 @@ export function BirthCheckoffTray({
             min={0}
             value={quickStillbornCount}
             onChange={(e) => setQuickStillbornCount(e.target.value)}
-            className="w-full min-h-[36px] px-2 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono tabular-nums"
+            className={SHARED_CLASS_1}
           />
         </div>
       </div>

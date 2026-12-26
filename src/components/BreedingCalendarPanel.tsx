@@ -56,6 +56,20 @@ import {
 import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { getEventToneClasses, MonthGrid } from './calendar/MonthGrid';
 
+const SHARED_CLASS_1 = 'px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]';
+const SHARED_CLASS_2 = 'p-2.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] flex items-center justify-between gap-2 text-xs';
+const SHARED_CLASS_3 = 'min-h-[34px] min-w-[34px] rounded-lg hover:bg-[var(--workspace-subtle)] flex items-center justify-center';
+const SHARED_CLASS_4 = 'border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[var(--workspace-muted)]';
+const SHARED_CLASS_5 = 'bg-[var(--workspace-sage-tint)] border-[var(--workspace-sage)] text-[var(--workspace-ink)]';
+const SHARED_CLASS_6 = 'font-display text-lg sm:text-xl font-semibold text-[var(--workspace-ink)]';
+const SHARED_CLASS_7 = 'text-[11px] font-semibold text-[var(--workspace-muted)] uppercase';
+const SHARED_CLASS_8 = 'text-[11px] text-[var(--workspace-muted)] font-mono tabular-nums';
+const SHARED_CLASS_9 = 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]';
+const SHARED_CLASS_10 = 'flex flex-wrap items-center gap-2';
+const SHARED_CLASS_11 = 'text-[11px] text-[var(--workspace-muted)]';
+const SHARED_CLASS_12 = 'font-semibold text-[var(--workspace-ink)]';
+const SHARED_CLASS_13 = 'text-xs text-[var(--workspace-muted)]';
+
 export interface BreedingCalendarPanelProps {
   speciesProfile: SpeciesProfile;
   breedings: BreedingRecord[];
@@ -366,27 +380,27 @@ export function BreedingCalendarPanel({
       {/* Header Controls */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="space-y-1">
-          <div className="flex flex-wrap items-center gap-2">
+          <div className={SHARED_CLASS_10}>
             <CalendarDays className="w-5 h-5 text-[var(--workspace-sage)]" aria-hidden="true" />
             {showHeading ? (
-              <h2 className="font-display text-lg sm:text-xl font-semibold text-[var(--workspace-ink)]">
+              <h2 className={SHARED_CLASS_6}>
                 {speciesProfile.name} Breeding &amp; Moon Calendar
               </h2>
             ) : (
               // Inside the modal the dialog title already names this view; a second heading with
               // the same words made the month view announce its name twice.
-              <span className="font-display text-lg sm:text-xl font-semibold text-[var(--workspace-ink)]">
+              <span className={SHARED_CLASS_6}>
                 {speciesProfile.name} Breeding &amp; Moon Calendar
               </span>
             )}
           </div>
-          <p className="text-xs text-[var(--workspace-muted)]">
+          <p className={SHARED_CLASS_13}>
             Track bred dates, due dates, {speciesProfile.birthEventLabel.toLowerCase()}s, weaning
             targets, tasks, shows, offline moon phases &amp; seasonal holidays.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className={SHARED_CLASS_10}>
           {/* Month Navigation */}
           <div
             role="group"
@@ -397,7 +411,7 @@ export function BreedingCalendarPanel({
               type="button"
               onClick={() => setMonthKey((prev) => shiftMonthKey(prev, -1))}
               aria-label="Previous month"
-              className="min-h-[34px] min-w-[34px] rounded-lg hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
+              className={SHARED_CLASS_3}
             >
               <ChevronLeft className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -408,7 +422,7 @@ export function BreedingCalendarPanel({
               type="button"
               onClick={() => setMonthKey((prev) => shiftMonthKey(prev, 1))}
               aria-label="Next month"
-              className="min-h-[34px] min-w-[34px] rounded-lg hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
+              className={SHARED_CLASS_3}
             >
               <ChevronRight className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -431,8 +445,8 @@ export function BreedingCalendarPanel({
             onClick={() => setShowMoonPhases((v) => !v)}
             className={`min-h-[36px] px-3 py-1 rounded-xl border text-xs font-medium inline-flex items-center gap-1.5 transition-colors ${
               showMoonPhases
-                ? 'bg-[var(--workspace-sage-tint)] border-[var(--workspace-sage)] text-[var(--workspace-ink)]'
-                : 'border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[var(--workspace-muted)]'
+                ? SHARED_CLASS_5
+                : SHARED_CLASS_4
             }`}
           >
             <Moon className="w-3.5 h-3.5" aria-hidden="true" />
@@ -445,8 +459,8 @@ export function BreedingCalendarPanel({
             onClick={() => setShowHolidays((v) => !v)}
             className={`min-h-[36px] px-3 py-1 rounded-xl border text-xs font-medium inline-flex items-center gap-1.5 transition-colors ${
               showHolidays
-                ? 'bg-[var(--workspace-sage-tint)] border-[var(--workspace-sage)] text-[var(--workspace-ink)]'
-                : 'border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[var(--workspace-muted)]'
+                ? SHARED_CLASS_5
+                : SHARED_CLASS_4
             }`}
           >
             <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
@@ -489,7 +503,7 @@ export function BreedingCalendarPanel({
 
       {/* Month KPI Strip */}
       <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono tabular-nums">
-        <span className="px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+        <span className={SHARED_CLASS_1}>
           Month Events: <strong>{counts.eventCount}</strong>
         </span>
         <span className="px-2.5 py-1 rounded-lg bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)]/40 text-[var(--workspace-terracotta)]">
@@ -498,17 +512,17 @@ export function BreedingCalendarPanel({
         <span className="px-2.5 py-1 rounded-lg bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/40 text-[var(--workspace-sage)]">
           {speciesProfile.birthEventLabel}s: <strong>{counts.birthCount}</strong>
         </span>
-        <span className="px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+        <span className={SHARED_CLASS_1}>
           Tasks: <strong>{counts.taskCount}</strong>
         </span>
-        <span className="px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+        <span className={SHARED_CLASS_1}>
           Wean targets: <strong>{counts.weanCount}</strong>
         </span>
-        <span className="px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+        <span className={SHARED_CLASS_1}>
           Bred: <strong>{counts.bredCount}</strong>
         </span>
         {showsOnCalendar && (
-          <span className="px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+          <span className={SHARED_CLASS_1}>
             Shows: <strong>{counts.showCount}</strong>
           </span>
         )}
@@ -534,7 +548,7 @@ export function BreedingCalendarPanel({
                   </span>
                 )}
               </div>
-              <p className="text-[11px] text-[var(--workspace-muted)]">
+              <p className={SHARED_CLASS_11}>
                 Strictly opt-in. Moon phases and holidays always work offline; enabling weather
                 fetches your 7-day forecast from Open-Meteo only when online and caches locally.
               </p>
@@ -545,7 +559,7 @@ export function BreedingCalendarPanel({
               )}
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className={SHARED_CLASS_10}>
               <div
                 role="group"
                 aria-label="Weather temperature unit"
@@ -559,7 +573,7 @@ export function BreedingCalendarPanel({
                     onClick={() => void handleTemperatureUnitChange(unit)}
                     className={`px-2.5 py-1 rounded-md text-[11px] font-semibold ${
                       weatherConfig.temperatureUnit === unit
-                        ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
+                        ? SHARED_CLASS_9
                         : 'text-[var(--workspace-muted)]'
                     }`}
                   >
@@ -574,7 +588,7 @@ export function BreedingCalendarPanel({
                 className={`min-h-[32px] px-3 py-1 rounded-lg text-xs font-semibold ${
                   weatherConfig.enabled
                     ? 'border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)]'
-                    : 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
+                    : SHARED_CLASS_9
                 }`}
               >
                 {weatherConfig.enabled ? 'Disable Weather' : 'Enable Weather'}
@@ -711,7 +725,7 @@ export function BreedingCalendarPanel({
             </p>
           )}
           {weatherMessage && (
-            <p className="text-[11px] text-[var(--workspace-muted)]">{weatherMessage}</p>
+            <p className={SHARED_CLASS_11}>{weatherMessage}</p>
           )}
 
           {/* 7-Day Weather Strip */}
@@ -806,17 +820,17 @@ export function BreedingCalendarPanel({
               </div>
 
               {showMoonPhases && (
-                <div className="p-2.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] flex items-center justify-between gap-2 text-xs">
+                <div className={SHARED_CLASS_2}>
                   <div className="flex items-center gap-2 min-w-0">
                     <span className="text-lg leading-none" aria-hidden="true">
                       {selectedCell.moonPhase.emoji}
                     </span>
                     <div className="min-w-0">
-                      <div className="font-semibold text-[var(--workspace-ink)]">
+                      <div className={SHARED_CLASS_12}>
                         {selectedCell.moonPhase.label}
                         {selectedCell.moonPhase.isPrimaryQuarterDay && ' ★'}
                       </div>
-                      <div className="text-[11px] text-[var(--workspace-muted)] font-mono tabular-nums">
+                      <div className={SHARED_CLASS_8}>
                         {selectedCell.moonPhase.illuminationPercent}% lit · Day{' '}
                         {selectedCell.moonPhase.ageDays}
                       </div>
@@ -826,16 +840,16 @@ export function BreedingCalendarPanel({
               )}
 
               {selectedCell.weather && (
-                <div className="p-2.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] flex items-center justify-between gap-2 text-xs">
+                <div className={SHARED_CLASS_2}>
                   <div className="flex items-center gap-2">
                     <span className="text-lg leading-none" aria-hidden="true">
                       {selectedCell.weather.iconEmoji}
                     </span>
                     <div>
-                      <div className="font-semibold text-[var(--workspace-ink)]">
+                      <div className={SHARED_CLASS_12}>
                         {selectedCell.weather.label}
                       </div>
-                      <div className="text-[11px] text-[var(--workspace-muted)] font-mono tabular-nums">
+                      <div className={SHARED_CLASS_8}>
                         High {formatTemperatureForUnit(selectedCell.weather.tempMaxC, weatherConfig.temperatureUnit)} · Low{' '}
                         {formatTemperatureForUnit(selectedCell.weather.tempMinC, weatherConfig.temperatureUnit)}
                         {selectedCell.weather.precipitationProbabilityMax !== null
@@ -849,7 +863,7 @@ export function BreedingCalendarPanel({
 
               {selectedCell.holidays.length > 0 && (
                 <div className="space-y-1">
-                  <div className="text-[11px] font-semibold text-[var(--workspace-muted)] uppercase">
+                  <div className={SHARED_CLASS_7}>
                     Calendar Markers
                   </div>
                   <div className="flex flex-wrap gap-1.5">
@@ -866,7 +880,7 @@ export function BreedingCalendarPanel({
               )}
 
               <div className="space-y-2">
-                <div className="text-[11px] font-semibold text-[var(--workspace-muted)] uppercase">
+                <div className={SHARED_CLASS_7}>
                   Farm Schedule ({selectedCell.events.length})
                 </div>
                 {selectedCell.events.length === 0 ? (
@@ -899,7 +913,7 @@ export function BreedingCalendarPanel({
               </div>
             </>
           ) : (
-            <p className="text-xs text-[var(--workspace-muted)]">Select a calendar day to inspect.</p>
+            <p className={SHARED_CLASS_13}>Select a calendar day to inspect.</p>
           )}
         </aside>
       </div>

@@ -77,6 +77,26 @@ import { HerdCareJournal, type ShowLegRecordResult } from './HerdCareJournal';
 import { SaveFailureNotice } from '../SaveFailureNotice';
 import { hasVeryLongWord } from '../../utils/browserUiHelpers';
 
+const SHARED_CLASS_1 = 'min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap';
+const SHARED_CLASS_2 = 'min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap';
+const SHARED_CLASS_3 = 'bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+const SHARED_CLASS_4 = 'text-[var(--workspace-muted)]';
+const SHARED_CLASS_5 = 'px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]';
+const SHARED_CLASS_6 = 'underline font-medium text-[var(--workspace-ink)] hover:text-[var(--workspace-sage)]';
+const SHARED_CLASS_7 = 'flex flex-wrap items-center justify-between gap-2';
+const SHARED_CLASS_8 = 'space-y-3 border-b border-[var(--workspace-border)] pb-5';
+const SHARED_CLASS_9 = 'font-semibold text-[var(--workspace-ink)]';
+const SHARED_CLASS_10 = 'w-5 h-5 text-[var(--workspace-terracotta)] mt-0.5 shrink-0';
+const SHARED_CLASS_11 = 'flex flex-wrap items-center gap-2 max-w-full';
+const SHARED_CLASS_12 = 'text-[11px] text-[var(--workspace-muted)]';
+const SHARED_CLASS_13 = 'text-[var(--workspace-muted)] font-medium';
+const SHARED_CLASS_14 = 'text-[var(--workspace-ink)]';
+const SHARED_CLASS_15 = 'font-mono tabular-nums text-[var(--workspace-muted)]';
+const SHARED_CLASS_16 = 'font-mono text-sm font-semibold tabular-nums mt-0.5';
+const SHARED_CLASS_17 = 'flex items-start gap-2.5 min-w-0';
+const SHARED_CLASS_18 = 'w-3.5 h-3.5 text-[var(--workspace-sage)]';
+const SHARED_CLASS_19 = 'flex flex-wrap items-center gap-2';
+
 type WoolHarvestPanelProps = ComponentProps<typeof import('../WoolHarvestPanel')['WoolHarvestPanel']>;
 
 export interface AnimalProfileViewDeps {
@@ -302,11 +322,11 @@ export function AnimalProfileView({ deps }: { deps: AnimalProfileViewDeps }) {
   {activeAnimalWithdrawal?.isActive && (
     <div
       role="status"
-      className="bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+      className={SHARED_CLASS_3}
     >
-      <div className="flex items-start gap-2.5 min-w-0">
+      <div className={SHARED_CLASS_17}>
         <ShieldAlert
-          className="w-5 h-5 text-[var(--workspace-terracotta)] mt-0.5 shrink-0"
+          className={SHARED_CLASS_10}
           aria-hidden="true"
         />
         <div className="text-xs space-y-1 min-w-0">
@@ -314,8 +334,8 @@ export function AnimalProfileView({ deps }: { deps: AnimalProfileViewDeps }) {
             Active Medication Withdrawal · {activeAnimalWithdrawal.countdownLabel} · Clears{' '}
             {formatReadableDate(activeAnimalWithdrawal.clearDateIso)}
           </div>
-          <p className="text-[var(--workspace-muted)]">
-            Medications: <strong className="text-[var(--workspace-ink)]">{activeAnimalWithdrawal.medicationSummary}</strong>.
+          <p className={SHARED_CLASS_4}>
+            Medications: <strong className={SHARED_CLASS_14}>{activeAnimalWithdrawal.medicationSummary}</strong>.
             Hold off on processing, sale without disclosure, or exhibition overlapping the withdrawal window.
           </p>
         </div>
@@ -324,30 +344,30 @@ export function AnimalProfileView({ deps }: { deps: AnimalProfileViewDeps }) {
   )}
 
   {doesAnimalNeedAttention(activeAnimal) && (
-    <div className="bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-      <div className="flex items-start gap-2.5 min-w-0">
+    <div className={SHARED_CLASS_3}>
+      <div className={SHARED_CLASS_17}>
         <AlertCircle
-          className="w-5 h-5 text-[var(--workspace-terracotta)] mt-0.5 shrink-0"
+          className={SHARED_CLASS_10}
           aria-hidden="true"
         />
         <div className="text-xs space-y-0.5">
-          <div className="font-semibold text-[var(--workspace-ink)]">
+          <div className={SHARED_CLASS_9}>
             This {speciesProfile.name.toLowerCase()} record is marked for review
           </div>
-          <p className="text-[var(--workspace-muted)]">
+          <p className={SHARED_CLASS_4}>
             Complete any missing details ({idLabels.shortLabel.toLowerCase()}, breed, pedigree, or owner), then resolve
             to clear the Home &amp; Hub reminders.
           </p>
         </div>
       </div>
-      <div className="flex flex-wrap items-center gap-2 max-w-full">
+      <div className={SHARED_CLASS_11}>
         <button
           type="button"
           onClick={() => {
             setEditingAnimal(activeAnimal);
             setShowAnimalModal(true);
           }}
-          className="min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+          className={SHARED_CLASS_2}
         >
           <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
           Edit Details
@@ -383,10 +403,10 @@ export function AnimalProfileView({ deps }: { deps: AnimalProfileViewDeps }) {
             : 'bg-[var(--workspace-surface)] border-[var(--workspace-terracotta)]/65 border-dashed'
         }`}
       >
-        <div className="flex items-start gap-2.5 min-w-0">
+        <div className={SHARED_CLASS_17}>
           {urgent ? (
             <ShieldAlert
-              className="w-5 h-5 text-[var(--workspace-terracotta)] mt-0.5 shrink-0"
+              className={SHARED_CLASS_10}
               aria-hidden="true"
             />
           ) : (
@@ -396,7 +416,7 @@ export function AnimalProfileView({ deps }: { deps: AnimalProfileViewDeps }) {
             />
           )}
           <div className="text-xs space-y-1.5 min-w-0">
-            <div className="font-semibold text-[var(--workspace-ink)]">
+            <div className={SHARED_CLASS_9}>
               {urgent
                 ? 'Profile Data Conflict Detected'
                 : 'Soft Warning — Conflict Alert Ignored'}
@@ -415,7 +435,7 @@ export function AnimalProfileView({ deps }: { deps: AnimalProfileViewDeps }) {
                       <button
                         type="button"
                         onClick={() => store.setSelectedAnimalId(dp.peer.id)}
-                        className="underline font-medium text-[var(--workspace-ink)] hover:text-[var(--workspace-sage)]"
+                        className={SHARED_CLASS_6}
                       >
                         {dp.peer.name} ({formatSexForSpecies(dp.peer.sex, speciesProfile)})
                       </button>
@@ -432,7 +452,7 @@ export function AnimalProfileView({ deps }: { deps: AnimalProfileViewDeps }) {
                       const mismatch = conflictSummary.sireSexMismatch;
                       if (mismatch) store.setSelectedAnimalId(mismatch.parent.id);
                     }}
-                    className="underline font-medium text-[var(--workspace-ink)] hover:text-[var(--workspace-sage)]"
+                    className={SHARED_CLASS_6}
                   >
                     {conflictSummary.sireSexMismatch.parent.name}
                   </button>{' '}
@@ -452,7 +472,7 @@ export function AnimalProfileView({ deps }: { deps: AnimalProfileViewDeps }) {
                       const mismatch = conflictSummary.damSexMismatch;
                       if (mismatch) store.setSelectedAnimalId(mismatch.parent.id);
                     }}
-                    className="underline font-medium text-[var(--workspace-ink)] hover:text-[var(--workspace-sage)]"
+                    className={SHARED_CLASS_6}
                   >
                     {conflictSummary.damSexMismatch.parent.name}
                   </button>{' '}
@@ -465,7 +485,7 @@ export function AnimalProfileView({ deps }: { deps: AnimalProfileViewDeps }) {
               )}
             </ul>
             {conflictSummary.isIgnoredWithSoftWarning && (
-              <p className="text-[11px] text-[var(--workspace-muted)]">
+              <p className={SHARED_CLASS_12}>
                 Active alert is ignored, but this soft warning stays visible until the
                 underlying duplicate {idLabels.shortLabel.toLowerCase()} or parent sex mismatch is fixed.
               </p>
@@ -473,14 +493,14 @@ export function AnimalProfileView({ deps }: { deps: AnimalProfileViewDeps }) {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 max-w-full">
+        <div className={SHARED_CLASS_11}>
           <button
             type="button"
             onClick={() => {
               setEditingAnimal(activeAnimal);
               setShowAnimalModal(true);
             }}
-            className="min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+            className={SHARED_CLASS_2}
           >
             <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
             Edit Details
@@ -516,7 +536,7 @@ export function AnimalProfileView({ deps }: { deps: AnimalProfileViewDeps }) {
           <Archive className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
           <span>Offloaded animal (photos and care logs kept in this browser)</span>
         </div>
-        <p className="text-[var(--workspace-muted)]">
+        <p className={SHARED_CLASS_4}>
           Full-resolution photos and historical care logs were offloaded
           {activeAnimal.offloadedAtIso
             ? ` on ${formatIsoDateForDisplay(activeAnimal.offloadedAtIso)}`
@@ -524,7 +544,7 @@ export function AnimalProfileView({ deps }: { deps: AnimalProfileViewDeps }) {
           while keeping lineage links intact for descendants.
         </p>
       </div>
-      <div className="flex flex-wrap items-center gap-2 max-w-full">
+      <div className={SHARED_CLASS_11}>
         {store.restoreColdStoreBundle && (
           <button
             type="button"
@@ -638,7 +658,7 @@ export function AnimalProfileView({ deps }: { deps: AnimalProfileViewDeps }) {
       </div>
 
       <div className="order-3 md:order-2 md:col-start-2 md:row-start-1 space-y-2 shrink-0">
-        <div className="flex flex-wrap items-center gap-2">
+        <div className={SHARED_CLASS_19}>
           {photoDoor && (
             <button
               type="button"
@@ -649,7 +669,7 @@ export function AnimalProfileView({ deps }: { deps: AnimalProfileViewDeps }) {
                 }))
               }
               aria-label="View photo full size"
-              className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+              className={SHARED_CLASS_1}
             >
               <Maximize2 className="w-3.5 h-3.5" aria-hidden="true" />
               View photo
@@ -659,7 +679,7 @@ export function AnimalProfileView({ deps }: { deps: AnimalProfileViewDeps }) {
             <button
               type="button"
               onClick={() => deps.onOpenPedigreeForAnimal(activeAnimal.id)}
-              className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+              className={SHARED_CLASS_1}
             >
               <GitFork className="w-3.5 h-3.5" aria-hidden="true" />
               Pedigree
@@ -688,7 +708,7 @@ export function AnimalProfileView({ deps }: { deps: AnimalProfileViewDeps }) {
                 ),
               })
             }
-            className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+            className={SHARED_CLASS_1}
           >
             <Printer className="w-3.5 h-3.5" aria-hidden="true" />
             Cage Card
@@ -697,7 +717,7 @@ export function AnimalProfileView({ deps }: { deps: AnimalProfileViewDeps }) {
           <button
             type="button"
             onClick={() => deps.openFormalPedigreePreview(activeAnimal)}
-            className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+            className={SHARED_CLASS_1}
           >
             <FileText className="w-3.5 h-3.5" aria-hidden="true" />
             Print or save PDF
@@ -706,9 +726,9 @@ export function AnimalProfileView({ deps }: { deps: AnimalProfileViewDeps }) {
             type="button"
             onClick={() => deps.openBirthCertificatePreview(activeAnimal)}
             title="Print keepsake Birth Certificate (omits breeder contact & sale pricing)"
-            className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+            className={SHARED_CLASS_1}
           >
-            <Award className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
+            <Award className={SHARED_CLASS_18} aria-hidden="true" />
             Birth Certificate
           </button>
           {isAppRouteEnabled('pedigree-cards') && isAnimalAvailableForSale(activeAnimal) && (
@@ -727,7 +747,7 @@ export function AnimalProfileView({ deps }: { deps: AnimalProfileViewDeps }) {
               }
               className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)]/60 text-xs font-semibold hover:brightness-105 inline-flex items-center gap-1.5 whitespace-nowrap"
             >
-              <Tag className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
+              <Tag className={SHARED_CLASS_18} aria-hidden="true" />
               Showcase
             </button>
           )}
@@ -779,13 +799,13 @@ export function AnimalProfileView({ deps }: { deps: AnimalProfileViewDeps }) {
       {/* Key Facts: identity stays first, then all facts, then the record actions on a phone. */}
       <div className="order-2 md:order-3 md:col-span-2 md:row-start-2 grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-2 sm:gap-4 text-xs">
         <div>
-        <div className="text-[var(--workspace-muted)]">Weight</div>
-        <div className="font-mono text-sm font-semibold tabular-nums mt-0.5">
+        <div className={SHARED_CLASS_4}>Weight</div>
+        <div className={SHARED_CLASS_16}>
           {formatWeight(activeAnimal.weightGrams, effectiveWeightUnit)}
         </div>
       </div>
       <div>
-        <div className="text-[var(--workspace-muted)]">
+        <div className={SHARED_CLASS_4}>
           {showShowBreederTerms ? 'Wright COI' : 'Inbreeding'}
         </div>
         {showShowBreederTerms && (
@@ -804,7 +824,7 @@ export function AnimalProfileView({ deps }: { deps: AnimalProfileViewDeps }) {
         )}
       </div>
       <div>
-        <div className="text-[var(--workspace-muted)]">Registration / GC</div>
+        <div className={SHARED_CLASS_4}>Registration / GC</div>
         <div className="font-mono text-sm font-semibold mt-0.5 break-words whitespace-normal">
           {activeAnimal.registrationNumber || 'Unregistered'}
           {formatGrandChampionNumber(activeAnimal.grandChampionNumber)
@@ -813,7 +833,7 @@ export function AnimalProfileView({ deps }: { deps: AnimalProfileViewDeps }) {
         </div>
       </div>
       <div>
-        <div className="text-[var(--workspace-muted)]">Show Legs / GC</div>
+        <div className={SHARED_CLASS_4}>Show Legs / GC</div>
         {(() => {
           const effectiveLegs = activeAnimalShowSummary?.effectiveLegs ?? activeAnimal.legsCount;
           const primaryLegText = formatLegCount(effectiveLegs);
@@ -822,7 +842,7 @@ export function AnimalProfileView({ deps }: { deps: AnimalProfileViewDeps }) {
             : '';
           return (
             <>
-              <div className="font-mono text-sm font-semibold tabular-nums mt-0.5">
+              <div className={SHARED_CLASS_16}>
                 {primaryLegText}
               </div>
               {effectiveLegs > 0 && honorLabel && honorLabel !== primaryLegText && (
@@ -862,7 +882,7 @@ export function AnimalProfileView({ deps }: { deps: AnimalProfileViewDeps }) {
     />
 
     {/* Direct Lineage Links (Sire, Dam, Offspring) */}
-    <div className="space-y-3 border-b border-[var(--workspace-border)] pb-5">
+    <div className={SHARED_CLASS_8}>
       <h3 className="text-sm font-semibold">Parents and Offspring</h3>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
         {(['sireId', 'damId'] as const).map((field) => {
@@ -882,7 +902,7 @@ export function AnimalProfileView({ deps }: { deps: AnimalProfileViewDeps }) {
               }`}
             >
               <div className="min-w-0 flex-1">
-                <div className="text-[var(--workspace-muted)]">
+                <div className={SHARED_CLASS_4}>
                   {isSire ? parentLabels.sire : parentLabels.dam}
                 </div>
                 {parent ? (
@@ -946,8 +966,8 @@ export function AnimalProfileView({ deps }: { deps: AnimalProfileViewDeps }) {
 
     {/* The doe's own door to her breeding and litters: no trip away to pick her again. */}
     {activeAnimal.sex === 'Female' && (
-      <div className="space-y-3 border-b border-[var(--workspace-border)] pb-5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className={SHARED_CLASS_8}>
+        <div className={SHARED_CLASS_7}>
           <h3 className="text-sm font-semibold">Breeding</h3>
           {isAppRouteEnabled('breeding') && onStartBreedingForAnimal && (
             <button
@@ -973,15 +993,15 @@ export function AnimalProfileView({ deps }: { deps: AnimalProfileViewDeps }) {
                 key={breed.id}
                 className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs space-y-1.5"
               >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-semibold text-[var(--workspace-ink)]">
+                <div className={SHARED_CLASS_7}>
+                  <span className={SHARED_CLASS_9}>
                     {formatPairingLabel(breed.damName, breed.sireName)}
                   </span>
                   <span className="px-2 py-0.5 rounded-lg bg-[var(--workspace-sage-tint)] text-[var(--workspace-sage)] font-semibold">
                     {formatBreedingStatusForSpecies(breed.status, speciesProfile)}
                   </span>
                 </div>
-                <div className="font-mono tabular-nums text-[var(--workspace-muted)]">
+                <div className={SHARED_CLASS_15}>
                   Bred {formatReadableDate(breed.bredDateIso)} · Due{' '}
                   {formatReadableDate(breed.expectedDueDateIso)} · Kindling:{' '}
                   {breed.actualBirthDateIso
@@ -993,7 +1013,7 @@ export function AnimalProfileView({ deps }: { deps: AnimalProfileViewDeps }) {
                   breed.stillbornCount > 0 ||
                   breed.weanedCount > 0 ||
                   Boolean(breed.weanedDateIso)) && (
-                  <div className="font-mono tabular-nums text-[var(--workspace-muted)]">
+                  <div className={SHARED_CLASS_15}>
                     {breed.liveCount} live / {breed.stillbornCount} stillborn /{' '}
                     {breed.weanedCount} weaned
                   </div>
@@ -1024,8 +1044,8 @@ export function AnimalProfileView({ deps }: { deps: AnimalProfileViewDeps }) {
         activeAnimalShowSummary.effectiveLegs > 0 ||
         Boolean(activeAnimal.grandChampionNumber) ||
         activeAnimalShowSummary.eLegAttachments.length > 0) && (
-        <div className="space-y-3 border-b border-[var(--workspace-border)] pb-5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className={SHARED_CLASS_8}>
+          <div className={SHARED_CLASS_7}>
             <h3 className="text-sm font-semibold flex items-center gap-1.5">
               <Award className="w-4 h-4 text-[var(--workspace-sage)]" aria-hidden="true" />
               <span>Show Honors, GC Progress &amp; E-Leg Certificates</span>
@@ -1053,7 +1073,7 @@ export function AnimalProfileView({ deps }: { deps: AnimalProfileViewDeps }) {
                   ? ` · Points: ${activeAnimalShowSummary.totalPoints}`
                   : ''}
               </span>
-              <span className="text-[var(--workspace-muted)]">
+              <span className={SHARED_CLASS_4}>
                 {activeAnimalShowSummary.gcProgress.progressPercent}% toward{' '}
                 {activeAnimalShowSummary.gcProgress.legsTarget}-leg GC
               </span>
@@ -1075,8 +1095,8 @@ export function AnimalProfileView({ deps }: { deps: AnimalProfileViewDeps }) {
                   key={entry.showId}
                   className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-1"
                 >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="font-semibold text-[var(--workspace-ink)]">
+                  <div className={SHARED_CLASS_7}>
+                    <div className={SHARED_CLASS_9}>
                       {entry.showName}{' '}
                       <span className="font-normal text-[var(--workspace-muted)]">
                         · {entry.sanctioningBody} · {formatReadableDate(entry.eventDateIso)}
@@ -1112,7 +1132,7 @@ export function AnimalProfileView({ deps }: { deps: AnimalProfileViewDeps }) {
                   {(entry.result?.judgeName ||
                     entry.result?.legCertificateNumber ||
                     entry.result?.judgeNotes) && (
-                    <div className="text-[11px] text-[var(--workspace-muted)]">
+                    <div className={SHARED_CLASS_12}>
                       {entry.result.judgeName ? `Judge: ${entry.result.judgeName}` : ''}
                       {entry.result.judgeName && entry.result.legCertificateNumber
                         ? ' · '
@@ -1187,9 +1207,9 @@ export function AnimalProfileView({ deps }: { deps: AnimalProfileViewDeps }) {
       Boolean(activeLineageAnalysis?.hasAnyLineagePotential) ||
       (activeLineageAnalysis?.genotypeCleared.length ?? 0) > 0 ||
       (activeLineageAnalysis?.blockedBranches.length ?? 0) > 0) && (
-      <div className="space-y-3 border-b border-[var(--workspace-border)] pb-5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-2">
+      <div className={SHARED_CLASS_8}>
+        <div className={SHARED_CLASS_7}>
+          <div className={SHARED_CLASS_19}>
             <h3 className="text-sm font-semibold">
               Genetics, Carrier Disclosures &amp; Allele Inference
             </h3>
@@ -1239,24 +1259,24 @@ export function AnimalProfileView({ deps }: { deps: AnimalProfileViewDeps }) {
 
         {(activeCarriers.hasAny || (activeLineageAnalysis?.genotypeCleared.length ?? 0) > 0) && (
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-            <div className="px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
-              <div className="text-[var(--workspace-muted)] font-medium">Confirmed Carrier Of</div>
+            <div className={SHARED_CLASS_5}>
+              <div className={SHARED_CLASS_13}>Confirmed Carrier Of</div>
               <div className="mt-1 font-medium text-[var(--workspace-ink)]">
                 {activeCarriers.confirmed.length > 0
                   ? activeCarriers.confirmed.join(', ')
                   : 'None recorded'}
               </div>
             </div>
-            <div className="px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
-              <div className="text-[var(--workspace-muted)] font-medium">Suspected Carrier Of</div>
+            <div className={SHARED_CLASS_5}>
+              <div className={SHARED_CLASS_13}>Suspected Carrier Of</div>
               <div className="mt-1 font-medium text-[var(--workspace-terracotta)]">
                 {activeCarriers.suspected.length > 0
                   ? activeCarriers.suspected.join(', ')
                   : 'None recorded'}
               </div>
             </div>
-            <div className="px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
-              <div className="text-[var(--workspace-muted)] font-medium">
+            <div className={SHARED_CLASS_5}>
+              <div className={SHARED_CLASS_13}>
                 Cleared / Verified Non-Carrier
               </div>
               <div className="mt-1 font-medium text-[var(--workspace-sage)]">
@@ -1278,13 +1298,13 @@ export function AnimalProfileView({ deps }: { deps: AnimalProfileViewDeps }) {
 
         {activeLineageAnalysis && activeLineageAnalysis.lineagePotential.length > 0 && (
           <div className="px-3 py-2.5 rounded-xl bg-[var(--workspace-terracotta-tint)]/60 border border-[var(--workspace-terracotta)]/70 text-xs space-y-1">
-            <div className="font-semibold text-[var(--workspace-ink)]">
+            <div className={SHARED_CLASS_9}>
               Lineage Potential Carriers (Inherited from Uncleared Pedigree Branches)
             </div>
             {activeLineageAnalysis.lineagePotential.map((lp) => (
-              <div key={lp.trait} className="text-[var(--workspace-ink)]">
+              <div key={lp.trait} className={SHARED_CLASS_14}>
                 <span className="font-medium">{lp.trait}</span>{' '}
-                <span className="text-[var(--workspace-muted)]">
+                <span className={SHARED_CLASS_4}>
                   via {lp.viaBranches.join(' & ')} line (
                   {lp.sourceAncestors
                     .slice(0, 2)
@@ -1305,10 +1325,10 @@ export function AnimalProfileView({ deps }: { deps: AnimalProfileViewDeps }) {
             {activeLineageAnalysis.blockedBranches.map((blk, i) => (
               <div
                 key={`${blk.branch}-${blk.trait}-${i}`}
-                className="text-[11px] text-[var(--workspace-muted)]"
+                className={SHARED_CLASS_12}
               >
                 {blk.trait} on {blk.branch} line stopped by{' '}
-                <strong className="text-[var(--workspace-ink)]">{blk.clearedByName}</strong> (
+                <strong className={SHARED_CLASS_14}>{blk.clearedByName}</strong> (
                 {blk.proofLabel})
               </div>
             ))}
@@ -1408,7 +1428,7 @@ export function AnimalProfileView({ deps }: { deps: AnimalProfileViewDeps }) {
 
     {activeAnimal.notes && (
       <div className="border-t border-[var(--workspace-border)] pt-4 text-xs text-[var(--workspace-muted)]">
-        <strong className="text-[var(--workspace-ink)]">Rabbit Note:</strong> {activeAnimal.notes}
+        <strong className={SHARED_CLASS_14}>Rabbit Note:</strong> {activeAnimal.notes}
       </div>
     )}
   </div>
