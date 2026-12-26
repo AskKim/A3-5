@@ -314,6 +314,30 @@ Wording and field choices on the Herd screen and the Shows and E-Legs screens.
   - `src/components/breeding/BreedingLedgerSection.tsx` :: Its linked post-birth tasks are removed too.
   - `src/hooks/workspaceStore/useBreeding.ts` :: await deps.adapter.deleteBreeding(id);
 
+### Decide the photo viewer header at phone width
+
+- **id:** `decision-photo-viewer-caption-header`
+- **tier:** `soft`
+- **summary:** At 390 the photo viewer header clips a long caption with `truncate` and hides the whole `(2/2 · 1280×900 · 43.7 KB)` position and size run (measured 655 px in a 318 px box). At 1280 the full line fits.
+- **action:** Choose the phone header layout: wrap the caption, or move the photo position and size to their own line.
+- **done when:** The viewer header shows the full caption and the position and size at 390, and the findings page records it.
+- **note:** Raised by `docs/agent/findings/KEEPER_WALK_PHOTO_VIEWER_2026-12-26.md` row 4.
+- **evidence:**
+  - `docs/agent/findings/KEEPER_WALK_PHOTO_VIEWER_2026-12-26.md` :: Viewer header with a long photo caption.
+  - `src/components/AnimalPhotoGallery.tsx` :: className="truncate"
+
+### Choose one keeper word for Cover and Primary
+
+- **id:** `decision-photo-cover-or-primary-word`
+- **tier:** `soft`
+- **summary:** One photo flag has two names on one card: the active photo badge and button say `Cover Photo` / `Set as Cover`, while the prompt, thumbnail label and checkbox say `Primary Photo`, `Primary ★`, `Set Primary` and `Primary`. Both words show together at 390 and 1280.
+- **action:** Choose the one keeper word for this setting across the gallery and the printed-pedigree checkbox.
+- **done when:** The gallery badge, button, prompt, thumbnail label and checkbox use the word you chose, and the findings page records it.
+- **note:** Raised by `docs/agent/findings/KEEPER_WALK_PHOTO_VIEWER_2026-12-26.md` row 5.
+- **evidence:**
+  - `docs/agent/findings/KEEPER_WALK_PHOTO_VIEWER_2026-12-26.md` :: One photo flag has two names on one card
+  - `src/components/AnimalPhotoGallery.tsx` :: Set as Cover
+
 ## Tasks screen
 
 <!-- human-queue-section: tasks-screen -->
@@ -1085,6 +1109,18 @@ Wording choices for the menu, shortcuts, home and Settings doors.
   - `docs/agent/state/OWNER-CALLS-2026-12-23.md` :: | N13 |
   - `src/components/home/HomeSpeciesCardAlerts.tsx` :: Do Tasks
 
+### Decide where the phone door to the shortcuts dialog belongs
+
+- **id:** `decision-shortcuts-phone-door`
+- **tier:** `soft`
+- **summary:** At 390 there is no visible control that opens the keyboard shortcuts dialog: the header `Keyboard shortcuts help` button is `hidden sm:inline-flex`, the footer `Shortcuts (?)` button sits in the `hidden md:flex` footer, and Settings lists the shortcuts without a door. Only the `?` key opens it, which a touch-only phone cannot press.
+- **action:** Choose where a phone-width door belongs, or say that the `?` key alone stays.
+- **done when:** A phone keeper can reach the shortcuts dialog at 390 in the way you chose, or the findings page records that the door stays hidden.
+- **note:** Raised by `docs/agent/findings/KEEPER_WALK_SMALL_DIALOGS_2026-12-26.md` row 3.
+- **evidence:**
+  - `docs/agent/findings/KEEPER_WALK_SMALL_DIALOGS_2026-12-26.md` :: No visible control opens the dialog at 390
+  - `src/App.tsx` :: hidden sm:inline-flex header-icon-button
+
 ## Import/Export hub wording and backup actions
 
 <!-- human-queue-section: calls-import-export -->
@@ -1495,6 +1531,18 @@ Label, word and keyboard choices on the animal form and record.
 - **note:** OWNER-CALLS-2026-12-23 row A12; raised at TAB-ORDER-ANIMAL-FORM-2026-12-23.md:106, :82; touches src/components/AnimalEditorModal.tsx:1203-1207, :1279-1281, :1487-1524; src/components/BreedPicker.tsx:355, :386-397
 - **evidence:**
   - `docs/agent/state/OWNER-CALLS-2026-12-23.md` :: | A12 |
+
+### Decide what Escape does on the delete-animal confirm
+
+- **id:** `decision-delete-animal-escape-step`
+- **tier:** `soft`
+- **summary:** Escape on the Delete Animal confirm step closes the whole editor, not back to the usage list, and Cancel also closes the editor; both return focus to `Edit`. `Keep it` is the only way back to the animal, and it closes the ask.
+- **action:** Choose whether Escape on the confirm step goes back to the first delete screen, closes the ask in place, or keeps closing the editor.
+- **done when:** Escape on the delete confirm behaves the way you chose, and the findings page records it.
+- **note:** Raised by `docs/agent/findings/KEEPER_WALK_SMALL_DIALOGS_2026-12-26.md` row 5.
+- **evidence:**
+  - `docs/agent/findings/KEEPER_WALK_SMALL_DIALOGS_2026-12-26.md` :: Escape from the confirm step closes the whole editor
+  - `src/components/animalEditor/useAnimalEditorModalState.ts` :: const requestClose = () => {
 
 ## Breeding Record and task verbs
 
