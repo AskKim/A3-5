@@ -13,6 +13,7 @@
  */
 
 import { useEffect, useMemo, useState } from 'react';
+import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import {
   ADMIN_QUICK_ADD_COUNT_PRESETS,
   ADMIN_QUICK_ADD_CUSTOM_MAX,
@@ -66,6 +67,7 @@ export function AdminQuickAddPanel({
   const [selectedPreset, setSelectedPreset] = useState<number | null>(10);
   const [customCount, setCustomCount] = useState('');
   const [busy, setBusy] = useState(false);
+  const submitLock = useAsyncSubmitLock({ postSettleCooldownMs: 250 });
   const [error, setError] = useState<string | null>(null);
   const [packPhotos, setPackPhotos] = useState<AdminQuickAddPhoto[]>([]);
   const [packLoading, setPackLoading] = useState(true);
@@ -119,28 +121,30 @@ export function AdminQuickAddPanel({
       setError('Database not ready.');
       return;
     }
-    setBusy(true);
-    try {
-      const batch = buildAdminQuickAddBatch({
-        species: speciesProfile.name,
-        count,
-        photos: packPhotos,
-        exampleBreeds: speciesProfile.exampleBreeds,
-        now: new Date(now()).toISOString(),
-        random,
-      });
-      await writeAdminQuickAddBatch(writeAdapter, batch);
-      setAdded((prev) => ({
-        a: [...prev.a, ...batch.animals.map((row) => row.id)],
-        p: [...prev.p, ...batch.photos.map((row) => row.id)],
-      }));
-      await onRefreshWorkspace?.();
-    } catch (err) {
-      // Shown in the panel alert; the workspace refresh and other rows stay untouched.
-      setError(err instanceof Error && err.message ? err.message : 'Could not add.');
-    } finally {
-      setBusy(false);
-    }
+    await submitLock.runLocked(async () => {
+      setBusy(true);
+      try {
+        const batch = buildAdminQuickAddBatch({
+          species: speciesProfile.name,
+          count,
+          photos: packPhotos,
+          exampleBreeds: speciesProfile.exampleBreeds,
+          now: new Date(now()).toISOString(),
+          random,
+        });
+        await writeAdminQuickAddBatch(writeAdapter, batch);
+        setAdded((prev) => ({
+          a: [...prev.a, ...batch.animals.map((row) => row.id)],
+          p: [...prev.p, ...batch.photos.map((row) => row.id)],
+        }));
+        await onRefreshWorkspace?.();
+      } catch (err) {
+        // Shown in the panel alert; the workspace refresh and other rows stay untouched.
+        setError(err instanceof Error && err.message ? err.message : 'Could not add.');
+      } finally {
+        setBusy(false);
+      }
+    });
   };
 
   const handleClear = async () => {
@@ -237,11 +241,13 @@ export function AdminQuickAddPanel({
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              disabled={busy || !customInRange}
+              disabled={busy || submitLock.isSubmitting || !customInRange}
               onClick={() => void handleAdd()}
               className={CUSTOM_BUTTON_CLASS}
             >
-              {busy ? 'Working…' : `Add ${count} quick-add rabbit${count > 1 ? 's' : ''}`}
+              {busy || submitLock.isSubmitting
+                ? 'Working…'
+                : `Add ${count} quick-add rabbit${count > 1 ? 's' : ''}`}
             </button>
             <button
               type="button"

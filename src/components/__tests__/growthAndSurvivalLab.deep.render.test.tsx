@@ -623,11 +623,11 @@ describe('GrowthAndSurvivalLab growth tab', () => {
 
     expect(screen.getByRole('checkbox', { name: /Cohort Benchmark/ })).toBeTruthy();
     expect(screen.getByText('Rabbit Target / Goal Curve (2 pts)')).toBeTruthy();
-    expect(screen.getByText('Farm Cohort Avg')).toBeTruthy();
+    expect(screen.getByText('Workspace Cohort Avg')).toBeTruthy();
     expect(screen.getByText('Target Curve')).toBeTruthy();
 
     fireEvent.click(screen.getByRole('checkbox', { name: /Cohort Benchmark/ }));
-    expect(screen.queryByText('Farm Cohort Avg')).toBeNull();
+    expect(screen.queryByText('Workspace Cohort Avg')).toBeNull();
     fireEvent.click(screen.getByRole('checkbox', { name: /Rabbit Target \/ Goal Curve/ }));
     expect(screen.queryByText('Target Curve')).toBeNull();
 
@@ -638,6 +638,128 @@ describe('GrowthAndSurvivalLab growth tab', () => {
     expect((screen.getByLabelText('Goal checkpoint 2 age in days') as HTMLInputElement).value).toBe(
       '42'
     );
+  });
+
+  it('refuses to save a goal curve with no weighted checkpoint and keeps the editor open', async () => {
+    const { onSaveTargetWeightCurve } = renderLab();
+
+    fireEvent.click(screen.getByRole('button', { name: /Edit Goal Curve/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Save Goal Curve/ }));
+
+    expect(await screen.findByText(/Add at least one goal point with a weight above zero/)).toBeTruthy();
+    expect(onSaveTargetWeightCurve).not.toHaveBeenCalled();
+    expect(screen.getByLabelText('Goal checkpoint 1 age in days')).toBeTruthy();
+  });
+
+  it('keeps the current selection and explains a preset with no matches', () => {
+    renderLab();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Multi-Weighed' }));
+    expect(screen.getByText('Select Rabbits to Compare (2/8)')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Active Juniors' }));
+    expect(screen.getByText('Select Rabbits to Compare (2/8)')).toBeTruthy();
+    expect(screen.getByText('No active junior rabbits match this preset.')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Clear Selection' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Largest Litter Cohort' }));
+    expect(screen.getByText('No rabbit group shares a dam and birth date yet.')).toBeTruthy();
+  });
+
+  it('names the goal-curve control in the empty chart without a left/right direction', () => {
+    renderLab({
+      activeData: makeActiveData({
+        animals: [bella],
+        careLogs: [],
+        speciesProfile: makeProfile([]),
+      }),
+    });
+
+    expect(
+      screen.getByText(/or define a Target Goal Curve with Edit Goal Curve/)
+    ).toBeTruthy();
+    expect(document.body.textContent).not.toContain('on the left');
+  });
+
+  it('tells the keeper how to clear an empty picker filter', () => {
+    renderLab();
+
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Search Rabbits for growth chart' }), {
+      target: { value: 'zzz' },
+    });
+
+    expect(
+      screen.getByText(
+        /No rabbit records match this filter\. Clear the search or choose All Sexes to see every rabbit\./
+      )
+    ).toBeTruthy();
+  });
+
+  it('keeps Growth and Survival controls at a 44 px minimum target', () => {
+    renderLab();
+
+    const minHeight = (el: HTMLElement) => {
+      expect(el.className, el.getAttribute('aria-label') || el.textContent || '').toContain(
+        'min-h-[44px]'
+      );
+    };
+    const growthControls: HTMLElement[] = [
+      screen.getByRole('tab', { name: /Comparative Rate of Gain/ }),
+      screen.getByRole('tab', { name: /Litter Survival & Parent Curves/ }),
+      screen.getByRole('button', { name: 'Clear Selection' }),
+      screen.getByRole('button', { name: 'Multi-Weighed' }),
+      screen.getByRole('searchbox', { name: 'Search Rabbits for growth chart' }),
+      screen.getByRole('combobox', { name: 'Filter comparison candidates by sex' }),
+      screen.getByRole('button', { name: /Edit Goal Curve/ }),
+      screen.getByRole('button', { name: /Weight at Age/ }),
+      screen.getByRole('button', { name: 'Rate of Gain (ADG)' }),
+      screen.getByLabelText('Filter animals by name, tattoo or breed'),
+      screen.getByLabelText('Sort animals'),
+    ];
+    growthControls.forEach(minHeight);
+    for (const label of [
+      screen.getByText('Include Archived / Sold / Past Stock').closest('label'),
+      screen.getByText(/Cohort Benchmark/).closest('label'),
+      screen.getByText(/Rabbit Target \/ Goal Curve/).closest('label'),
+    ]) {
+      expect(label?.className, label?.textContent || '').toContain('min-h-[44px]!');
+    }
+
+    fireEvent.click(screen.getByRole('button', { name: /Edit Goal Curve/ }));
+    const editorControls: HTMLElement[] = [
+      screen.getByLabelText('Goal checkpoint 1 age in days'),
+      screen.getByLabelText('Goal checkpoint 1 label'),
+      screen.getByRole('button', { name: 'Remove checkpoint 1' }),
+      screen.getByRole('button', { name: /Add Age Point/ }),
+      screen.getByRole('button', { name: /Save Goal Curve/ }),
+    ];
+    editorControls.forEach(minHeight);
+    fireEvent.click(screen.getByRole('button', { name: /Close Editor/ }));
+
+    const point = screen.getAllByRole('button', { name: /^Bella at 31 days/ })[0];
+    fireEvent.focus(point);
+    minHeight(screen.getByRole('button', { name: 'Clear chart point inspection' }));
+
+    fireEvent.click(screen.getByRole('tab', { name: /Litter Survival & Parent Curves/ }));
+    const survivalControls: HTMLElement[] = [
+      screen.getByRole('button', { name: /Maternal \(Doe\) Performance/ }),
+      screen.getByRole('button', { name: /Sire \(Buck\) Performance/ }),
+      screen.getByLabelText('Season:'),
+      screen.getByRole('button', { name: 'Bella' }),
+      screen.getAllByRole('button', { name: 'Log / Edit Litter Weights' })[0],
+    ];
+    survivalControls.forEach(minHeight);
+  });
+
+  it('calls the cohort overlay the workspace cohort, matching the screen intro', () => {
+    renderLab({
+      activeData: makeActiveData({
+        speciesProfile: makeProfile([{ ageDays: 14, weightGrams: 450 }]),
+      }),
+    });
+
+    expect(screen.getByText('Workspace Cohort Avg')).toBeTruthy();
+    expect(screen.queryByText('Farm Cohort Avg')).toBeNull();
   });
 });
 
@@ -699,7 +821,13 @@ describe('GrowthAndSurvivalLab survival tab', () => {
     fireEvent.click(screen.getByRole('tab', { name: /Litter Survival & Parent Curves/ }));
 
     expect(screen.getByText(/No settled rabbit litters recorded yet for does/)).toBeTruthy();
-    expect(screen.getByText(/Log litter birth\/weaning outcomes/)).toBeTruthy();
+    expect(
+      screen.getByText(
+        'Log litter birth/weaning outcomes in the Breeding Record to chart seasonal survival trends.'
+      )
+    ).toBeTruthy();
+    expect(screen.getByText(/past Planned in the Breeding Record/)).toBeTruthy();
+    expect(document.body.textContent).not.toContain('Breeding Ledger below');
 
     fireEvent.click(screen.getByRole('button', { name: /Sire \(Buck\) Performance/ }));
     expect(screen.getByText(/No settled rabbit litters recorded yet for bucks/)).toBeTruthy();

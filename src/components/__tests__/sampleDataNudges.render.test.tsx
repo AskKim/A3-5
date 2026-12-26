@@ -388,6 +388,18 @@ describe('SampleDataNotice sample chooser', () => {
     ],
   });
 
+  it('says the sample herd is removable at any time instead of promising one click', () => {
+    render(
+      <SampleDataNotice
+        snapshot={makeEmptySnapshot({ speciesProfiles: [makeSpeciesProfile('Rabbit')] })}
+        onLoadSampleData={vi.fn()}
+      />
+    );
+
+    expect(screen.getByText(/it is labeled and removable at any time/)).toBeTruthy();
+    expect(screen.queryByText(/removable in one click/)).toBeNull();
+  });
+
   it('asks which species before loading when the workspace has no samples', () => {
     const onLoadSampleData = vi.fn();
     render(

@@ -124,7 +124,7 @@ export function SpeciesBreedingsBlock({
                           b.expectedDueDateIso
                         )}`}
                     {b.liveCount > 0
-                      ? ` · ${b.liveCount} live ${speciesProfile.offspringLabel}s`
+                      ? ` · ${b.liveCount} live ${speciesProfile.offspringLabel.toLowerCase()}s`
                       : ''}
                     {kitCount > 0
                       ? ` · ${kitCount} ${speciesProfile.offspringLabel.toLowerCase()}s in the herd`

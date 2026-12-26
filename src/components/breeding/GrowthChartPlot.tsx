@@ -104,8 +104,8 @@ export function GrowthChartPlot(props: GrowthChartPlotProps): ReactElement {
                   </div>
                   <p className="text-xs text-[var(--workspace-muted)] max-w-md mx-auto">
                     Select {speciesProfile.name.toLowerCase()}s with a Birth Date and logged Weight
-                    Checks in Herd (or define a Target Goal Curve on the left) to chart growth rate
-                    trajectories.
+                    Checks in Herd (or define a Target Goal Curve with Edit Goal Curve) to chart
+                    growth rate trajectories.
                   </p>
                 </div>
               ) : (
@@ -401,7 +401,7 @@ export function GrowthChartPlot(props: GrowthChartPlotProps): ReactElement {
                     type="button"
                     onClick={() => setInspectedPoint(null)}
                     aria-label="Clear chart point inspection"
-                    className="text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] inline-flex items-center justify-center min-h-[24px] min-w-[24px]"
+                    className="text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] inline-flex items-center justify-center min-h-[44px] min-w-[44px]"
                   >
                     <X className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>

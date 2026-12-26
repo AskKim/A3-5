@@ -52,6 +52,16 @@ export function describeExternalImportFailure(
     return `${raw} Open the file in a spreadsheet app and fix that row, then try again.`;
   }
   const named = fileName ? `"${fileName}"` : 'That file';
+  if (stage === 'parse' && raw === 'Not a table, JSON pedigree or CSV file') {
+    return `${named} is not a table, JSON pedigree or CSV, so Import from a file cannot import it. Nothing in your records were changed. Pick a CSV, TSV, JSON or ZIP file instead.`;
+  }
+  const newerSchema =
+    stage === 'parse'
+      ? /written by a newer version of the app \(schema v(\d+); this build reads up to v(\d+)\)/i.exec(raw)
+      : null;
+  if (newerSchema) {
+    return `${named} was written by a newer version of the app (schema v${newerSchema[1]}; this build reads up to v${newerSchema[2]}). Update the app, then open the file again. Nothing in your records were changed.`;
+  }
   switch (stage) {
     case 'stage':
       return `Could not read ${named} from this device. Pick the file again, or copy it to this device first.`;
