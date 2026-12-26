@@ -15,7 +15,7 @@
  */
 
 import { CSV_UTF8_BOM as UTF8_BOM, escapeCsvCell } from '@engine/codecs/textFormats';
-import { SLUG_NON_ALNUM_PATTERN, escapeSafeHtml, sanitizePlainText, sanitizeSingleLineText } from './inputSanitization';
+import { SLUG_NON_ALNUM_PATTERN, escapeSafeHtml, foldSearchText, sanitizePlainText, sanitizeSingleLineText } from './inputSanitization';
 import {
   WorkspaceSettings,
   DEFAULT_IRS_MILEAGE_RATE_CENTS,
@@ -549,7 +549,7 @@ export function filterJudgeAssignments(
   assignments: JudgeAssignment[],
   filter: JudgeAssignmentFilter = {}
 ): JudgeAssignment[] {
-  const q = (filter.query || '').trim().toLowerCase();
+  const q = foldSearchText(filter.query || '');
   const today = filter.todayIso || todayDateIso();
 
   return assignments
@@ -592,20 +592,20 @@ export function filterJudgeAssignments(
       }
 
       if (!q) return true;
-      const haystack = [
-        a.showName,
-        a.clubName,
-        a.sanctioningBody,
-        a.location,
-        a.assignmentRole,
-        a.breedsAssigned,
-        a.contractNumber,
-        a.bidStatus,
-        a.contractStatus,
-        a.notes,
-      ]
-        .join(' ')
-        .toLowerCase();
+      const haystack = foldSearchText(
+        [
+          a.showName,
+          a.clubName,
+          a.sanctioningBody,
+          a.location,
+          a.assignmentRole,
+          a.breedsAssigned,
+          a.contractNumber,
+          a.bidStatus,
+          a.contractStatus,
+          a.notes,
+        ].join(' ')
+      );
       return haystack.includes(q);
     })
     .slice()

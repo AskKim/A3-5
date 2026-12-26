@@ -19,6 +19,7 @@ import {
 } from '../../domain/growthAnalytics';
 import { formatReadableDate, formatWeight } from '../../domain/models';
 import { formatPairingLabel } from '../../domain/pairingLabel';
+import { foldSearchText } from '../../domain/inputSanitization';
 
 const HEAD_CELL_RIGHT = 'text-right font-semibold px-3 py-2';
 const NUM_CELL_NOWRAP = 'px-3 py-2 text-right font-mono tabular-nums whitespace-nowrap';
@@ -116,12 +117,12 @@ export type GrowthSort = 'chart' | 'name' | 'adg-desc' | 'goal-desc';
  * lab built; a missing measureGrowth sorts last instead of pretending to be zero.
  */
 function orderedSeries(series: GrowthSeries[], query: string, sort: GrowthSort): GrowthSeries[] {
-  const needle = query.trim().toLowerCase();
+  const needle = foldSearchText(query);
   const filtered = needle
     ? series.filter((s) =>
         [s.animal.name, s.animal.tattoo, s.animal.breed]
           .filter(Boolean)
-          .some((field) => (field as string).toLowerCase().includes(needle))
+          .some((field) => foldSearchText(field as string).includes(needle))
       )
     : series;
   if (sort === 'chart') return filtered;

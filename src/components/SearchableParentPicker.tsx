@@ -20,6 +20,7 @@ import {
   doesAnimalNeedAttention,
   isAnimalArchived,
 } from '../domain/models';
+import { foldSearchText } from '../domain/inputSanitization';
 import { clampComboboxIndex, stepEnabledComboboxIndex } from '@utils/comboboxNav';
 import { useVirtualWindow } from '@utils/useVirtualWindow';
 
@@ -51,14 +52,16 @@ interface SearchableParentPickerProps {
   onChange: (animalId: string) => void;
 }
 
-function matchesParentCandidateQuery(candidate: Animal, lowerQuery: string): boolean {
-  return (
-    candidate.name.toLowerCase().includes(lowerQuery) ||
-    candidate.tattoo.toLowerCase().includes(lowerQuery) ||
-    candidate.breed.toLowerCase().includes(lowerQuery) ||
-    candidate.variety.toLowerCase().includes(lowerQuery) ||
-    candidate.registrationNumber.toLowerCase().includes(lowerQuery)
-  );
+function matchesParentCandidateQuery(candidate: Animal, foldedQuery: string): boolean {
+  return foldSearchText(
+    [
+      candidate.name,
+      candidate.tattoo,
+      candidate.breed,
+      candidate.variety,
+      candidate.registrationNumber,
+    ].join(' ')
+  ).includes(foldedQuery);
 }
 
 interface ParentPickerProps {
@@ -176,7 +179,7 @@ export function SearchableParentPicker({
     [candidates, groups]
   );
   const filteredCandidates = useMemo(() => {
-    const q = deferredQuery.trim().toLowerCase();
+    const q = foldSearchText(deferredQuery);
     const filterList = (list: Animal[]) =>
       q ? list.filter((c) => matchesParentCandidateQuery(c, q)) : list;
     if (groups) return groups.flatMap((group) => filterList(group.candidates));
@@ -185,7 +188,7 @@ export function SearchableParentPicker({
 
   const filteredGroups = useMemo(() => {
     if (!groups) return null;
-    const q = deferredQuery.trim().toLowerCase();
+    const q = foldSearchText(deferredQuery);
     return groups
       .map((group) => ({
         label: group.label,

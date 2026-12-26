@@ -19,6 +19,7 @@ import { useBreedingOutcomeModal } from './useBreedingOutcomeModal';
 import { useBreedingPairingPreview } from './useBreedingPairingPreview';
 import { clearFormDraft, readFormDraft, writeFormDraft } from '../../domain/models/helpers';
 import { LitterOffspringDraft } from '../../domain/animalConflicts';
+import { foldSearchText } from '../../domain/inputSanitization';
 import {
   Animal,
   BreedingRecord,
@@ -355,18 +356,18 @@ export function useBreedingBindings(props: BreedingScreenProps) {
   }, [breedings, editingPairingId]);
 
   const filteredBreedings = useMemo(() => {
-    const q = ledgerQuery.trim().toLowerCase();
+    const q = foldSearchText(ledgerQuery);
     return breedings.filter((b) => {
       if (ledgerStatusFilter !== 'all' && b.status !== ledgerStatusFilter) {
         return false;
       }
       if (!q) return true;
       return (
-        b.damName.toLowerCase().includes(q) ||
-        b.sireName.toLowerCase().includes(q) ||
-        b.status.toLowerCase().includes(q) ||
-        b.bredDateIso.toLowerCase().includes(q) ||
-        (b.notes || '').toLowerCase().includes(q)
+        foldSearchText(b.damName).includes(q) ||
+        foldSearchText(b.sireName).includes(q) ||
+        foldSearchText(b.status).includes(q) ||
+        foldSearchText(b.bredDateIso).includes(q) ||
+        foldSearchText(b.notes).includes(q)
       );
     });
   }, [breedings, ledgerStatusFilter, ledgerQuery]);

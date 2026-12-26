@@ -13,6 +13,7 @@
 import type { AnimalReservation, ClientContact, ClientKind, WaitlistEntry } from '../../domain/models';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 import { isAnimalInHerd } from '../../domain/models';
+import { foldSearchText } from '../../domain/inputSanitization';
 import type { ReservationFilter, WaitlistFilter } from './crmTypes';
 
 export function buildClientMap(clients: ClientContact[]): Map<string, ClientContact> {
@@ -54,20 +55,21 @@ export function filterReservations(
 
     if (!queryLower) return true;
     const client = clientById.get(res.clientId);
-    const haystack = [
-      res.agreementNumber,
-      res.clientName,
-      client?.fullName,
-      client?.phone,
-      client?.email,
-      res.itemLabel,
-      res.status,
-      res.paymentMethod,
-      res.notes,
-    ]
-      .filter(Boolean)
-      .join(' ')
-      .toLowerCase();
+    const haystack = foldSearchText(
+      [
+        res.agreementNumber,
+        res.clientName,
+        client?.fullName,
+        client?.phone,
+        client?.email,
+        res.itemLabel,
+        res.status,
+        res.paymentMethod,
+        res.notes,
+      ]
+        .filter(Boolean)
+        .join(' ')
+    );
     return haystack.includes(queryLower);
   });
 }
@@ -91,20 +93,21 @@ export function filterWaitlist(
 
     if (!queryLower) return true;
     const client = clientById.get(w.clientId);
-    const haystack = [
-      w.clientName,
-      client?.fullName,
-      client?.phone,
-      client?.email,
-      w.desiredBreed,
-      w.desiredVariety,
-      w.intent,
-      w.status,
-      w.notes,
-    ]
-      .filter(Boolean)
-      .join(' ')
-      .toLowerCase();
+    const haystack = foldSearchText(
+      [
+        w.clientName,
+        client?.fullName,
+        client?.phone,
+        client?.email,
+        w.desiredBreed,
+        w.desiredVariety,
+        w.intent,
+        w.status,
+        w.notes,
+      ]
+        .filter(Boolean)
+        .join(' ')
+    );
     return haystack.includes(queryLower);
   });
 }
@@ -117,18 +120,19 @@ export function filterClients(
   return clients.filter((c) => {
     if (kind !== 'all' && c.clientKind !== kind) return false;
     if (!queryLower) return true;
-    const haystack = [
-      c.fullName,
-      c.ranchOrHerdName,
-      c.email,
-      c.phone,
-      c.cityState,
-      ...(c.tags ?? []),
-      c.notes,
-    ]
-      .filter(Boolean)
-      .join(' ')
-      .toLowerCase();
+    const haystack = foldSearchText(
+      [
+        c.fullName,
+        c.ranchOrHerdName,
+        c.email,
+        c.phone,
+        c.cityState,
+        ...(c.tags ?? []),
+        c.notes,
+      ]
+        .filter(Boolean)
+        .join(' ')
+    );
     return haystack.includes(queryLower);
   });
 }

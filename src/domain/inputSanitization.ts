@@ -96,6 +96,21 @@ export {
 /** One run of characters outside `a-z` and `0-9`, the separator a slug replaces with `-`. */
 export const SLUG_NON_ALNUM_PATTERN = /[^a-z0-9]+/g;
 
+/**
+ * Folds text for search: lower case, strip accents, turn hyphen and underscore into a space, and
+ * collapse space runs. Compare the folded query with folded text so one name finds the same record
+ * however the keeper types its case, accents, hyphen or spacing.
+ */
+export function foldSearchText(value: string | null | undefined): string {
+  return String(value ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[-_]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 const ALLOWED_CUSTOM_COLOR_KEYS: ReadonlyArray<keyof CustomThemeColors> = [
   'lightPrimary',
   'lightAccent',

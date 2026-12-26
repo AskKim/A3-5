@@ -31,7 +31,7 @@ import {
   todayDateIso,
   WaitlistEntry,
 } from '../domain/models';
-import { SLUG_NON_ALNUM_PATTERN } from '../domain/inputSanitization';
+import { SLUG_NON_ALNUM_PATTERN, foldSearchText } from '../domain/inputSanitization';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { useAsyncKeyedLock, useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { downloadTextFile } from '@utils/webFileActions';
@@ -180,7 +180,7 @@ export function ClientCrmScreen({
 
   const activeBreedings = useMemo(() => buildActiveBreedings(breedings), [breedings]);
 
-  const queryLower = searchQuery.trim().toLowerCase();
+  const queryLower = foldSearchText(searchQuery);
 
   const filteredReservations = useMemo(() => filterReservations(animalReservations, reservationFilter, queryLower, clientById), [animalReservations, reservationFilter, queryLower, clientById]);
 

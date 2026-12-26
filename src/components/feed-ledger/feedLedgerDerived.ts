@@ -24,7 +24,7 @@ import {
   type FeedBatch,
   todayDateIso,
 } from '../../domain/models';
-import { SLUG_NON_ALNUM_PATTERN } from '../../domain/inputSanitization';
+import { SLUG_NON_ALNUM_PATTERN, foldSearchText } from '../../domain/inputSanitization';
 import { copyTextWithFallback, downloadTextFile } from '@utils/webFileActions';
 import type { BatchFilter } from './feedLedgerTypes';
 
@@ -35,7 +35,7 @@ export function filterFeedLedgerBatches(
   batchFilter: BatchFilter,
   batchSearch: string
 ): FeedBatch[] {
-  const q = batchSearch.trim().toLowerCase();
+  const q = foldSearchText(batchSearch);
   return feedBatches.filter((batch) => {
     if (batchFilter === 'active' && batch.remainingQuantity <= 0) return false;
     // Match the KPI: a depleted lot is badged Depleted, not Low Stock.
@@ -54,17 +54,16 @@ export function filterFeedLedgerBatches(
       return false;
     }
     if (!q) return true;
-    return [
-      batch.brand,
-      batch.productName,
-      batch.lotNumber,
-      batch.millCode,
-      batch.supplierName,
-      batch.notes,
-    ]
-      .join(' ')
-      .toLowerCase()
-      .includes(q);
+    return foldSearchText(
+      [
+        batch.brand,
+        batch.productName,
+        batch.lotNumber,
+        batch.millCode,
+        batch.supplierName,
+        batch.notes,
+      ].join(' ')
+    ).includes(q);
   });
 }
 
