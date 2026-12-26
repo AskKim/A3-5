@@ -8,14 +8,13 @@
 
 import { CLASSES } from './settingsClasses';
 import {
-  Check,
   Moon,
   Palette,
   RotateCcw,
   Sun,
 } from 'lucide-react';
 
-import { lowContrastThemePairs, resolveActiveThemePreset, WARM_THEME_PRESETS } from '../../domain/themePalette';
+import { lowContrastThemePairs, WARM_THEME_PRESETS } from '../../domain/themePalette';
 
 import { useRef, useState } from 'react';
 import type { SettingsSyncBindings } from './useSettingsSyncBindings';
@@ -28,6 +27,7 @@ type AppearanceSectionProps = Pick<
   | 'showShowBreederTerms'
   | 'setShowShowBreederTerms'
   | 'colorPickersForMode'
+  | 'activeThemeName'
   | 'customColors'
   | 'handleApplyPreset'
   | 'handleColorPick'
@@ -39,7 +39,7 @@ type AppearanceSectionProps = Pick<
 >;
 
 export function AppearanceSection(props: AppearanceSectionProps) {
-  const { activeColorValue, baseId, colorPickersForMode, customColors, handleApplyPreset, handleColorPick, handleResetColors, isDark, onUpdateSettings, setShowShowBreederTerms, showShowBreederTerms, subunitOpen, toggleSubunit } = props;
+  const { activeColorValue, activeThemeName, baseId, colorPickersForMode, customColors, handleApplyPreset, handleColorPick, handleResetColors, isDark, onUpdateSettings, setShowShowBreederTerms, showShowBreederTerms, subunitOpen, toggleSubunit } = props;
   const [blockedThemeKey, setBlockedThemeKey] = useState<string | null>(null);
   const lastThemeActionRef = useRef<{ key: string; at: number } | null>(null);
   const runThemeAction = (key: string, fn: () => void) => {
@@ -52,9 +52,6 @@ export function AppearanceSection(props: AppearanceSectionProps) {
     fn();
   };
 
-  const activePreset = resolveActiveThemePreset(customColors);
-  const activeThemeLabel = `${isDark ? 'Dark' : 'Light'} · ${activePreset?.name ?? 'Custom colours'}`;
-
   return (
     <>
             <SettingsSectionFrame
@@ -62,7 +59,7 @@ export function AppearanceSection(props: AppearanceSectionProps) {
               id="appearance"
               icon={Palette}
               title="Appearance & Custom Color Studio"
-              meta={isDark ? 'Dark mode' : 'Light mode'}
+              meta={isDark ? 'Dark' : 'Light'}
               description="Light & dark display modes, theme palette presets, display options, and custom theme color pickers"
               open={subunitOpen.appearance}
               onToggle={() => toggleSubunit('appearance')}
@@ -123,7 +120,7 @@ export function AppearanceSection(props: AppearanceSectionProps) {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
         {WARM_THEME_PRESETS.map((preset) => {
-          const isActive = activePreset?.id === preset.id;
+          const isActive = activeThemeName === preset.name;
           const pBg = isDark ? preset.colors.darkSurface : preset.colors.lightSurface;
           const pPrimary = isDark ? preset.colors.darkPrimary : preset.colors.lightPrimary;
           const pAccent = isDark ? preset.colors.darkAccent : preset.colors.lightAccent;
@@ -140,7 +137,7 @@ export function AppearanceSection(props: AppearanceSectionProps) {
                 runThemeAction(`preset:${preset.id}`, () => handleApplyPreset(preset.colors))
               }
               className={`settings-theme-preset text-left p-3.5 ${CLASSES.j} ${CLASSES.a} hover:border-[var(--workspace-sage)] transition-colors space-y-1.5 disabled:opacity-55 ${
-                isActive ? 'border-[var(--workspace-sage)] ring-2 ring-[var(--workspace-sage)] ring-offset-2 ring-offset-[var(--workspace-canvas)]' : ''
+                isActive ? 'ring-2 ring-[var(--workspace-sage)]' : ''
               }`}
             >
               <div className={`flex items-start ${CLASSES.H}`}>
@@ -158,12 +155,6 @@ export function AppearanceSection(props: AppearanceSectionProps) {
               <p className={CLASSES.b}>
                 {preset.description}
               </p>
-              {isActive && (
-                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--workspace-sage)]">
-                  <Check className="w-3 h-3" aria-hidden="true" />
-                  <span>Selected</span>
-                </span>
-              )}
             </button>
           );
         })}

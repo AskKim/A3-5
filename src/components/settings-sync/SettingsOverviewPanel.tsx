@@ -9,7 +9,6 @@
  */
 
 import { CLASSES } from './settingsClasses';
-import { resolveActiveThemePreset } from '../../domain/themePalette';
 import {
   AlertTriangle,
   ArrowLeftRight,
@@ -47,14 +46,13 @@ type SettingsOverviewPanelProps = Pick<
   | 'activeSpeciesName'
   | 'backupStatus'
   | 'activeJumpSection'
+  | 'activeThemeName'
   | 'onBackToWorkspace'
   | 'baseId'
-  | 'customColors'
   | 'defaultSpecies'
   | 'enableJudgeNotebook'
   | 'handleOpenAboutTrigger'
   | 'handleToggleOpenAll'
-  | 'isDark'
   | 'isEverythingOpen'
   | 'jumpToSection'
   | 'onOpenAdmin'
@@ -289,9 +287,7 @@ export function SettingsOverviewHeader(props: SettingsOverviewPanelProps) {
 }
 
 export function SettingsOverviewTopPanel(props: SettingsOverviewPanelProps) {
-  const { activeSpeciesName, baseId, customColors, defaultSpecies, enableJudgeNotebook, handleOpenAboutTrigger, isDark, onOpenAdmin, onOpenDevelopment, onOpenHealthReference, onOpenHelpDocs, onOpenImportExportHub, opfsSupported, setEnableJudgeNotebook, subunitOpen, workspaceName } = props;
-  const activePreset = resolveActiveThemePreset(customColors);
-  const activeThemeLabel = `${isDark ? 'Dark' : 'Light'} · ${activePreset?.name ?? 'Custom colours'}`;
+  const { activeSpeciesName, activeThemeName, baseId, defaultSpecies, enableJudgeNotebook, handleOpenAboutTrigger, onOpenAdmin, onOpenDevelopment, onOpenHealthReference, onOpenHelpDocs, onOpenImportExportHub, opfsSupported, setEnableJudgeNotebook, subunitOpen, workspaceName } = props;
 
   if (!subunitOpen.top_overview) return null;
 
@@ -433,7 +429,7 @@ export function SettingsOverviewTopPanel(props: SettingsOverviewPanelProps) {
         <div className={`p-2.5 ${CLASSES.n} ${CLASSES.a}`}>
           <span className={`${CLASSES.b} block`}>Active Theme</span>
           <span className={`${CLASSES.c} break-words block mt-0.5`}>
-            {activeThemeLabel}
+            {activeThemeName}
           </span>
         </div>
       </div>
