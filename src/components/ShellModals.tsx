@@ -114,7 +114,13 @@ export function AppShellModals({ deps }: { deps: AppShellModalDeps }) {
   }, [gettingStartedOpen, showHerdSpeciesPicker, setShowHerdSpeciesPicker]);
   return (
     <>
-      <StorageWarningBanner />
+      <StorageWarningBanner
+        onOpenRecoveryBackups={
+          isAppRouteEnabled(ROUTES.importExport)
+            ? () => setRoute(ROUTES.importExport)
+            : undefined
+        }
+      />
 {/* Online Google Calendar Confirmation + Automatic Offline .ICS Fallback */}
       {calendarModuleEnabled && store.pendingCalendarSync && (
         <RouteErrorBoundary

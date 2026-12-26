@@ -92,11 +92,13 @@ function readBundledBacklogMarkdown(): string {
 
 interface SuggestionsBacklogScreenProps {
   onBackToAdmin: () => void;
+  onOpenRecoveryBackups?: () => void;
 }
 
 interface IdeaCaptureComposerProps {
   isOpen: boolean;
   onClose: () => void;
+  onOpenRecoveryBackups?: () => void;
   onIdeaSaved: (result: {
     entry: CapturedIdeaEntry;
     ideas: CapturedIdeaEntry[];
@@ -111,6 +113,7 @@ interface IdeaCaptureComposerProps {
 const IdeaCaptureComposer = memo(function IdeaCaptureComposer({
   isOpen,
   onClose,
+  onOpenRecoveryBackups,
   onIdeaSaved,
 }: IdeaCaptureComposerProps) {
   const inputId = useId();
@@ -239,11 +242,17 @@ const IdeaCaptureComposer = memo(function IdeaCaptureComposer({
         </div>
 
         {formError && (
-          <div
-            role="alert"
-            className={SHARED_CLASS_3}
-          >
-            {formError}
+          <div role="alert" className={`${SHARED_CLASS_3} space-y-2`}>
+            <p>{formError}</p>
+            {formError === STORAGE_FULL_BANNER_MESSAGE && onOpenRecoveryBackups && (
+              <button
+                type="button"
+                onClick={onOpenRecoveryBackups}
+                className="min-h-11 sm:min-h-[30px] max-w-full px-2.5 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold"
+              >
+                Open Recovery &amp; Backups
+              </button>
+            )}
           </div>
         )}
 
@@ -286,12 +295,14 @@ interface BacklogSectionsViewProps {
   sections: readonly BacklogSection[];
   isEmptyBacklog: boolean;
   searchQuery: string;
+  onClearSearch: () => void;
 }
 
 const BacklogSectionsView = memo(function BacklogSectionsView({
   sections,
   isEmptyBacklog,
   searchQuery,
+  onClearSearch,
 }: BacklogSectionsViewProps) {
   if (isEmptyBacklog) {
     return (
@@ -310,8 +321,11 @@ const BacklogSectionsView = memo(function BacklogSectionsView({
 
   if (sections.length === 0) {
     return (
-      <div className="p-5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs text-[var(--workspace-muted)]">
-        No backlog items match &ldquo;{searchQuery.trim()}&rdquo;.
+      <div className="p-5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs text-[var(--workspace-muted)] flex flex-wrap items-center justify-between gap-2">
+        <span>No backlog items match &ldquo;{searchQuery.trim()}&rdquo;.</span>
+        <button type="button" onClick={onClearSearch} className={SHARED_CLASS_1}>
+          Clear search
+        </button>
       </div>
     );
   }
@@ -384,7 +398,10 @@ const BacklogSectionsView = memo(function BacklogSectionsView({
   );
 });
 
-export function SuggestionsBacklogScreen({ onBackToAdmin }: SuggestionsBacklogScreenProps) {
+export function SuggestionsBacklogScreen({
+  onBackToAdmin,
+  onOpenRecoveryBackups,
+}: SuggestionsBacklogScreenProps) {
   const ideasBacklog = useIdeasBacklogPort();
   const searchId = useId();
   const exportLock = useAsyncSubmitLock({ postSettleCooldownMs: 250 });
@@ -394,6 +411,7 @@ export function SuggestionsBacklogScreen({ onBackToAdmin }: SuggestionsBacklogSc
   const [isCaptureOpen, setIsCaptureOpen] = useState(false);
   const [capturedIdeas, setCapturedIdeas] = useState<CapturedIdeaEntry[]>([]);
   const [ideasLoaded, setIdeasLoaded] = useState(false);
+  const [ideasLoadFailed, setIdeasLoadFailed] = useState(false);
   const [ideasError, setIdeasError] = useState<string | null>(null);
   const [actionFeedback, setActionFeedback] = useState<string | null>(null);
   const [confirmClear, setConfirmClear] = useState(false);
@@ -420,8 +438,10 @@ export function SuggestionsBacklogScreen({ onBackToAdmin }: SuggestionsBacklogSc
     }, 4500);
   }, []);
 
-  useEffect(() => {
-    isMountedRef.current = true;
+  const loadIdeas = useCallback(() => {
+    setIdeasError(null);
+    setIdeasLoadFailed(false);
+    setIdeasLoaded(false);
     void ideasBacklog
       .load()
       .then((ideas: CapturedIdeaEntry[]) => {
@@ -434,8 +454,14 @@ export function SuggestionsBacklogScreen({ onBackToAdmin }: SuggestionsBacklogSc
         setIdeasError(
           err instanceof Error ? err.message : 'Could not load offline captured ideas.'
         );
+        setIdeasLoadFailed(true);
         setIdeasLoaded(true);
       });
+  }, [ideasBacklog]);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    loadIdeas();
 
     return () => {
       isMountedRef.current = false;
@@ -444,12 +470,13 @@ export function SuggestionsBacklogScreen({ onBackToAdmin }: SuggestionsBacklogSc
         feedbackTimerRef.current = null;
       }
     };
-  }, [ideasBacklog]);
+  }, [loadIdeas]);
 
   const handleIdeaSaved = useCallback(
     (result: { entry: CapturedIdeaEntry; ideas: CapturedIdeaEntry[]; truncated: boolean }) => {
       setCapturedIdeas(result.ideas);
       setIdeasError(null);
+      setIdeasLoadFailed(false);
       showTransientFeedback(
         result.truncated
           ? `Idea saved offline (trimmed to ${MAX_CAPTURED_IDEA_LENGTH} characters).`
@@ -548,6 +575,11 @@ export function SuggestionsBacklogScreen({ onBackToAdmin }: SuggestionsBacklogSc
     () => filteredSections.reduce((sum, sec) => sum + sec.items.length, 0),
     [filteredSections]
   );
+
+  const clearBacklogFilters = useCallback(() => {
+    setSearchQuery('');
+    setSelectedSectionId('all');
+  }, []);
 
   return (
     <div className="space-y-6 min-w-0 max-w-full">
@@ -708,11 +740,13 @@ export function SuggestionsBacklogScreen({ onBackToAdmin }: SuggestionsBacklogSc
         )}
 
         {ideasError && (
-          <div
-            role="alert"
-            className={SHARED_CLASS_3}
-          >
-            {ideasError}
+          <div role="alert" className={`${SHARED_CLASS_3} space-y-2`}>
+            <p>{ideasError}</p>
+            {ideasLoadFailed && (
+              <button type="button" onClick={loadIdeas} className={SHARED_CLASS_1}>
+                Retry
+              </button>
+            )}
           </div>
         )}
       </header>
@@ -721,6 +755,7 @@ export function SuggestionsBacklogScreen({ onBackToAdmin }: SuggestionsBacklogSc
       <IdeaCaptureComposer
         isOpen={isCaptureOpen}
         onClose={() => setIsCaptureOpen(false)}
+        onOpenRecoveryBackups={onOpenRecoveryBackups}
         onIdeaSaved={handleIdeaSaved}
       />
 
@@ -824,7 +859,7 @@ export function SuggestionsBacklogScreen({ onBackToAdmin }: SuggestionsBacklogSc
           <div className={SHARED_CLASS_5}>
             Loading offline captured ideas...
           </div>
-        ) : capturedIdeas.length === 0 ? (
+        ) : ideasLoadFailed ? null : capturedIdeas.length === 0 ? (
           <div className={SHARED_CLASS_5}>
             No pending ideas captured yet. Tap <strong className={SHARED_CLASS_6}>New Idea</strong>{' '}
             above to record a suggestion offline.
@@ -865,6 +900,7 @@ export function SuggestionsBacklogScreen({ onBackToAdmin }: SuggestionsBacklogSc
         sections={filteredSections}
         isEmptyBacklog={parsedBacklog.isEmpty}
         searchQuery={searchQuery}
+        onClearSearch={clearBacklogFilters}
       />
 
       {/* The history note runs to hundreds of words, so it is folded shut: one line says what it
