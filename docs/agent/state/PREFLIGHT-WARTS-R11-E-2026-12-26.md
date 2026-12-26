@@ -27,18 +27,18 @@ All new and touched hook/module files stay below 15 distinct imports (max 13). T
 
 ### Bundle trim
 
-The first split build was 4684.46 KiB and failed `verify:chunks` at 4687 of 4686 KiB with boot 1217 of 1216 KiB. Inside the split, repeated messages, guards, reset code and export/import preparation were shared (including the encryption passphrase sentence and quota helper in hub, JSON/archive preparation helpers, pending-restore wiring and the breeding kit-count calculation). No ceiling, budget or gate was changed. Final keeper precache is 4683.05 KiB, lower than the pre-E merged-main measurement of about 4683.17 KiB, and all chunk budgets hold.
+The first split build was 4684.46 KiB and failed `verify:chunks` at 4687 of 4686 KiB with boot 1217 of 1216 KiB. Inside the split, repeated messages, guards, reset code and export/import preparation were shared (including the encryption passphrase sentence and quota helper in hub, JSON/archive preparation helpers, pending-restore wiring and the breeding kit-count calculation). No ceiling, budget or gate was changed. On the final merged tree keeper precache is 4682.47 KiB, at or below the 4682.75 KiB lean-out baseline, and all chunk budgets hold.
 
 A follow-up `keeperFailureSentences` check caught two backticked comment quotations in `externalImporterMessages.ts` and the records-CSV fallback prefix in `hubBackupJsonActions.ts`; the comments lost their backticks and the fallback literal now carries its own `Try again.` with the displayed sentence unchanged.
 
 ### Checks
 
 - `npx tsc --noEmit` — PASS.
-- Focused touched tests (22 files, 331 tests) — PASS; targeted rerun after the keeper-sentence fix (3 files, 42 tests) — PASS.
-- `npm run verify:test-baseline` — PASS (7414 tests, none failed).
+- Focused touched tests on the merged tree (23 files, 333 tests) — PASS (including `keeperFailureSentences`).
+- `npm run verify:test-baseline` — PASS (7418 tests, none failed).
 - `npm run verify:gates` — PASS after `npx tsx scripts/list-modules.ts --write` refreshed `MODULES.md`.
-- `npm run build` — PASS; keeper precache measured 121 entries / 4683.05 KiB on the merged tree (pre-E merged-main base about 4683.17 KiB; D state page reported 4683.19 KiB).
-- `npm run verify:chunks` — PASS; measured 107 chunks, 575 static edges, 0 cycles, largest code chunk 367 KiB, precache 121 entries / 4686 KiB of 4686 KiB, boot 18 chunks / 1216 KiB.
+- `npm run build` — PASS; keeper precache measured 121 entries / 4682.47 KiB on the merged tree (`4f3cf5c42`, after merging `origin/main` `d1bcba9c8`).
+- `npm run verify:chunks` — PASS; measured 107 chunks, 576 static edges, 0 cycles, largest code chunk 367 KiB, precache 121 entries / 4685 KiB of 4686 KiB, boot 18 chunks / 1216 KiB.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
