@@ -451,7 +451,7 @@ export function PairingComparisonMatrix({
                   <button
                     type="button"
                     onClick={selectSameBreedCandidates}
-                    className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)]"
+                    className="min-h-11 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] px-2.5 py-1 text-[11px] font-medium hover:bg-[var(--workspace-subtle)] sm:min-h-[32px]"
                   >
                     Same Breed ({anchorAnimal.breed})
                   </button>
@@ -459,7 +459,7 @@ export function PairingComparisonMatrix({
                 <button
                   type="button"
                   onClick={selectAllVisibleCandidates}
-                  className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)]"
+                  className="min-h-11 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] px-2.5 py-1 text-[11px] font-medium hover:bg-[var(--workspace-subtle)] sm:min-h-[32px]"
                 >
                   Select{' '}
                   {filteredCandidatePickerList.length > UI_MAX_SELECTABLE_CANDIDATES

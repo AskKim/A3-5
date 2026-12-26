@@ -36,7 +36,7 @@ export function InstallTapNotice({
         onClick={onDismiss}
         aria-label="Dismiss install note"
         title="Dismiss install note"
-        className="shrink-0 rounded-lg p-1 text-(--workspace-muted) hover:bg-(--workspace-subtle)"
+        className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg p-1 text-(--workspace-muted) hover:bg-(--workspace-subtle) sm:min-h-0 sm:min-w-0"
       >
         <X className="w-3.5 h-3.5" aria-hidden="true" />
       </button>

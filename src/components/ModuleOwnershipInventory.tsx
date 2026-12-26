@@ -182,7 +182,7 @@ export function ModuleOwnershipInventory() {
         <button
           type="button"
           onClick={refresh}
-          className="inline-flex min-h-[32px] items-center gap-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] px-2.5 py-1 text-xs font-semibold text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)]"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] px-2.5 py-1 text-xs font-semibold text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] sm:min-h-[32px]"
         >
           <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Refresh</span>

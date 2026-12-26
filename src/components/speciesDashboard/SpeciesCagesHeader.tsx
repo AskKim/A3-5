@@ -95,7 +95,7 @@ export function SpeciesCagesHeader({
             type="button"
             onClick={onExpandBoard}
             title="Expand full-screen Hutch-Row & Pasture Board"
-            className="min-h-[38px] px-2.5 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1"
+            className="min-h-11 min-w-11 justify-center rounded-lg border border-[var(--workspace-border)] px-2.5 py-1.5 text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1 sm:min-h-[38px] sm:min-w-0"
           >
             <Maximize2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             <span className="hidden sm:inline">Expand</span>
@@ -105,7 +105,7 @@ export function SpeciesCagesHeader({
               type="button"
               onClick={onPrintQrCards}
               title="Print QR-coded cage cards for all housed animals"
-              className="min-h-[38px] px-2.5 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1"
+              className="min-h-11 min-w-11 justify-center rounded-lg border border-[var(--workspace-border)] px-2.5 py-1.5 text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1 sm:min-h-[38px] sm:min-w-0"
             >
               <QrCode className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span className="hidden sm:inline">QR Cards</span>
