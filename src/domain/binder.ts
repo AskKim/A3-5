@@ -30,6 +30,7 @@ import {
   isAnimalArchived,
   isAnimalInHerd,
   isSameSpecies,
+  localDayIso,
   nowIsoUtc,
   resolveSpeciesProfile,
   resolveSpeciesWeightUnit,
@@ -426,7 +427,7 @@ export function generateSpeciesBinderHtml(
   const palette = resolveBinderPalette(options.colorMode, settings.customColors);
   const idLabels = getSpeciesIdentifierLabels(sp.name);
   const generatedIso = nowIsoUtc();
-  const generatedDateLabel = formatReadableDate(generatedIso.slice(0, 10));
+  const generatedDateLabel = formatReadableDate(localDayIso(generatedIso));
   const workspaceTitle = (settings.workspaceName || '').trim() || 'The Free Pedigree Project';
   const breederTitle = (settings.breederName || '').trim() || 'Recorded Breeder';
 
