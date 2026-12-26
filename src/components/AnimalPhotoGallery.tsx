@@ -910,6 +910,15 @@ export function AnimalPhotoGallery({
               </button>
             </div>
 
+            {uploadError && (
+              <div
+                role="alert"
+                className="w-11/12 max-w-md px-2.5 py-2 rounded-lg bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-[var(--workspace-ink)] text-xs text-center"
+              >
+                {uploadError}
+              </div>
+            )}
+
             <div className="relative w-full flex items-center justify-center">
               {activePhotoSrc ? (
                 <img
