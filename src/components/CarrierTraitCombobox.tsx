@@ -15,6 +15,7 @@
 import { Check, ChevronDown, Plus, X } from 'lucide-react';
 import { useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { normalizeCarrierTraitList } from '../domain/carrierGenetics';
+import { foldSearchText } from '../domain/inputSanitization';
 import { clampComboboxIndex, stepEnabledComboboxIndex } from '@utils/comboboxNav';
 
 interface CarrierTraitComboboxProps {
@@ -67,9 +68,9 @@ export function CarrierTraitCombobox({
   );
 
   const filteredOptions = useMemo(() => {
-    const q = deferredQuery.trim().toLowerCase();
+    const q = foldSearchText(deferredQuery);
     if (!q) return allOptions;
-    return allOptions.filter((opt) => opt.toLowerCase().includes(q));
+    return allOptions.filter((opt) => foldSearchText(opt).includes(q));
   }, [allOptions, deferredQuery]);
 
   const trimmedQuery = query.replace(/\s+/g, ' ').trim();

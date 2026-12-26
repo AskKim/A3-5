@@ -14,6 +14,8 @@
  * and regulatory reporting contacts even in zero-signal workspaces.
  */
 
+import { foldSearchText } from './inputSanitization';
+
 export type FeedDirectoryCategory =
   | 'manufacturer'
   | 'regulatory'
@@ -221,7 +223,7 @@ export function filterFeedManufacturerDirectory(params: {
   speciesName?: string;
   category?: FeedDirectoryCategory | 'all';
 }): FeedManufacturerContact[] {
-  const q = (params.query || '').trim().toLowerCase();
+  const q = foldSearchText(params.query || '');
   const species = (params.speciesName || '').trim().toLowerCase();
   const category = params.category || 'all';
 
@@ -238,17 +240,17 @@ export function filterFeedManufacturerDirectory(params: {
       return false;
     }
     if (!q) return true;
-    const haystack = [
-      entry.name,
-      entry.parentCompany,
-      entry.hotlinePhone,
-      entry.lotCodeHint,
-      entry.communityWatchNote,
-      ...entry.aliases,
-      ...entry.speciesFocus,
-    ]
-      .join(' ')
-      .toLowerCase();
+    const haystack = foldSearchText(
+      [
+        entry.name,
+        entry.parentCompany,
+        entry.hotlinePhone,
+        entry.lotCodeHint,
+        entry.communityWatchNote,
+        ...entry.aliases,
+        ...entry.speciesFocus,
+      ].join(' ')
+    );
     return haystack.includes(q);
   });
 }

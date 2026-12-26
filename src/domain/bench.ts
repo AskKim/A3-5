@@ -16,6 +16,7 @@
  */
 
 import { isCageOccupyingAnimal, normalizeCageLabelKey } from './alerts';
+import { foldSearchText } from './inputSanitization';
 import {
   BodyConditionScale,
   NEW_BODY_CONDITION_SCALE,
@@ -133,7 +134,7 @@ export function buildBenchQueue(params: {
   const speciesName = options.speciesName;
   const sectionFilter = options.sectionFilter || BENCH_SECTION_ALL;
   const statusFilter = options.statusFilter || 'housing';
-  const query = (options.searchQuery || '').trim().toLowerCase();
+  const query = foldSearchText(options.searchQuery);
   const breedKey = (options.breedFilter || '').trim().toLowerCase();
   const ignoreCages = Boolean(options.ignoreCages);
 
@@ -212,12 +213,12 @@ export function buildBenchQueue(params: {
 
     if (query) {
       const matches =
-        animal.name.toLowerCase().includes(query) ||
-        animal.tattoo.toLowerCase().includes(query) ||
-        rawCageLabel.toLowerCase().includes(query) ||
-        sectionLabel.toLowerCase().includes(query) ||
-        animal.breed.toLowerCase().includes(query) ||
-        animal.variety.toLowerCase().includes(query);
+        foldSearchText(animal.name).includes(query) ||
+        foldSearchText(animal.tattoo).includes(query) ||
+        foldSearchText(rawCageLabel).includes(query) ||
+        foldSearchText(sectionLabel).includes(query) ||
+        foldSearchText(animal.breed).includes(query) ||
+        foldSearchText(animal.variety).includes(query);
       if (!matches) continue;
     }
 

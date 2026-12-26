@@ -29,6 +29,7 @@ import {
   type Dispatch,
   type SetStateAction,
 } from 'react';
+import { foldSearchText } from '../domain/inputSanitization';
 import { clampComboboxIndex, stepEnabledComboboxIndex } from '@utils/comboboxNav';
 import {
   COMBOBOX_LIST_MAX_HEIGHT_PX,
@@ -136,11 +137,11 @@ export function BreedPicker({
   if (pickerInstanceRef.current === 0) pickerInstanceRef.current = ++pickerInstanceSeq;
   const inputId = `${baseId}-${idSuffix}`;
   const listboxId = `${baseId}-${idSuffix}-listbox`;
-  const query = value.trim().toLowerCase();
+  const query = foldSearchText(value);
   const filtered = useMemo(
     () =>
       query
-        ? suggestions.filter((breed) => breed.toLowerCase().includes(query))
+        ? suggestions.filter((breed) => foldSearchText(breed).includes(query))
         : suggestions,
     [suggestions, query]
   );

@@ -31,7 +31,7 @@ import {
   getLedgerCategoryLabel,
 } from '../domain/economicsLedger';
 
-import { SLUG_NON_ALNUM_PATTERN, sanitizeSafeRasterImageDataUrl } from '../domain/inputSanitization';
+import { SLUG_NON_ALNUM_PATTERN, foldSearchText, sanitizeSafeRasterImageDataUrl } from '../domain/inputSanitization';
 import {
   WorkspaceSettings,
   generateUuid,
@@ -275,7 +275,7 @@ export function EconomicsLedgerScreen({
   );
 
   const filteredLedgerEntries = useMemo(() => {
-    const q = ledgerSearch.trim().toLowerCase();
+    const q = foldSearchText(ledgerSearch);
     return ledgerEntries.filter((entry) => {
       if (ledgerTypeFilter !== 'all' && entry.entryType !== ledgerTypeFilter) return false;
       if (ledgerCategoryFilter !== 'all' && entry.category !== ledgerCategoryFilter) return false;
@@ -283,17 +283,18 @@ export function EconomicsLedgerScreen({
       if (dateToIso && entry.dateIso > dateToIso) return false;
       if (!q) return true;
       const linkedAnimal = entry.linkedAnimalId ? herdById.get(entry.linkedAnimalId) : undefined;
-      const hay = [
-        entry.title,
-        entry.vendorOrParty,
-        getLedgerCategoryLabel(entry.category),
-        entry.notes,
-        linkedAnimal?.name,
-        linkedAnimal?.tattoo,
-      ]
-        .filter(Boolean)
-        .join(' ')
-        .toLowerCase();
+      const hay = foldSearchText(
+        [
+          entry.title,
+          entry.vendorOrParty,
+          getLedgerCategoryLabel(entry.category),
+          entry.notes,
+          linkedAnimal?.name,
+          linkedAnimal?.tattoo,
+        ]
+          .filter(Boolean)
+          .join(' ')
+      );
       return hay.includes(q);
     });
   }, [

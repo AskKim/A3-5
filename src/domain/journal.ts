@@ -14,7 +14,7 @@
  */
 
 import { CSV_UTF8_BOM as UTF8_BOM, escapeCsvCell } from '@engine/codecs/textFormats';
-import { escapeSafeHtml, sanitizeSingleLineText } from './inputSanitization';
+import { escapeSafeHtml, foldSearchText, sanitizeSingleLineText } from './inputSanitization';
 import {
   Animal,
   JournalEntry,
@@ -188,10 +188,8 @@ export function filterAndSearchJournalEntries(
   animals: Animal[] = []
 ): JournalEntry[] {
   const animalById = new Map(animals.map((a) => [a.id, a]));
-  const tokens = (filters.query || '')
-    .trim()
-    .toLowerCase()
-    .split(/\s+/)
+  const tokens = foldSearchText(filters.query || '')
+    .split(' ')
     .filter(Boolean);
 
   return entries
@@ -223,17 +221,17 @@ export function filterAndSearchJournalEntries(
             return a ? `${a.name} ${a.tattoo} ${a.breed}` : '';
           })
           .join(' ');
-        const haystack = [
-          entry.title,
-          entry.body,
-          entry.entryDateIso,
-          entry.tags.join(' '),
-          catMeta.label,
-          entry.colorCategory,
-          linkedLabels,
-        ]
-          .join(' ')
-          .toLowerCase();
+        const haystack = foldSearchText(
+          [
+            entry.title,
+            entry.body,
+            entry.entryDateIso,
+            entry.tags.join(' '),
+            catMeta.label,
+            entry.colorCategory,
+            linkedLabels,
+          ].join(' ')
+        );
 
         for (const tok of tokens) {
           if (!haystack.includes(tok)) return false;

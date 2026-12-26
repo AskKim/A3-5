@@ -33,6 +33,7 @@ import {
   MILEAGE_RATE_PRESETS,
   normalizeMileageLog,
 } from '../domain/mileageTaxLog';
+import { foldSearchText } from '../domain/inputSanitization';
 import {
   WorkspaceSettings,
   DEFAULT_IRS_MILEAGE_RATE_CENTS,
@@ -181,7 +182,7 @@ export function MileageTaxPanel({
   const deferredSearchQuery = useDeferredValue(searchQuery);
 
   const filteredLogs = useMemo(() => {
-    const q = deferredSearchQuery.trim().toLowerCase();
+    const q = foldSearchText(deferredSearchQuery);
     return mileageLogs.filter((log) => {
       if (yearFilter !== 'all' && !log.dateIso.startsWith(`${yearFilter}-`)) return false;
       if (purposeFilter !== 'all' && log.purpose !== purposeFilter) return false;
@@ -191,14 +192,14 @@ export function MileageTaxPanel({
         ? clientById.get(log.linkedClientId)?.fullName || ''
         : '';
       return (
-        log.origin.toLowerCase().includes(q) ||
-        log.destination.toLowerCase().includes(q) ||
-        log.purpose.toLowerCase().includes(q) ||
-        (log.vehicleLabel || '').toLowerCase().includes(q) ||
-        (log.notes || '').toLowerCase().includes(q) ||
-        showName.toLowerCase().includes(q) ||
-        clientName.toLowerCase().includes(q) ||
-        log.dateIso.includes(q)
+        foldSearchText(log.origin).includes(q) ||
+        foldSearchText(log.destination).includes(q) ||
+        foldSearchText(log.purpose).includes(q) ||
+        foldSearchText(log.vehicleLabel).includes(q) ||
+        foldSearchText(log.notes).includes(q) ||
+        foldSearchText(showName).includes(q) ||
+        foldSearchText(clientName).includes(q) ||
+        foldSearchText(log.dateIso).includes(q)
       );
     });
   }, [mileageLogs, yearFilter, purposeFilter, deferredSearchQuery, showById, clientById]);
