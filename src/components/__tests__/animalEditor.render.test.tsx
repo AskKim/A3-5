@@ -74,6 +74,17 @@ describe('AnimalEditorModal', () => {
     expect(draft.species).toBe('Rabbit');
   });
 
+  it('returns focus to Delete Animal when Keep it closes the delete ask', async () => {
+    renderEditor();
+    fireEvent.click(screen.getByRole('button', { name: 'Delete Animal' }));
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Keep it' }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Keep it' }));
+    await waitFor(() =>
+      expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Delete Animal' }))
+    );
+  });
+
   it('closes without saving when cancelled', () => {
     const { onSave, onClose } = renderEditor();
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));

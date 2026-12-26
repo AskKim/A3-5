@@ -8,7 +8,7 @@
  * Moved verbatim out of `AnimalEditorModal`; the modal keeps the state and save lock and passes props.
  */
 
-import React, { type RefObject } from 'react';
+import React, { type RefObject, useEffect, useRef } from 'react';
 import { Loader2 } from 'lucide-react';
 import { DeleteAnimalDialog } from './DeleteAnimalDialog';
 import { countAnimalUsage, type AnimalUsage } from '../../domain/animalUsage';
@@ -76,6 +76,15 @@ export function AnimalEditorFooter({
   oa,
   sdn,
 }: AnimalEditorFooterProps): React.ReactElement {
+  // Keep it closes the delete ask in place; return focus to the Delete Animal button that opened it.
+  const deleteTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const wasDeleteOpenRef = useRef(false);
+  useEffect(() => {
+    if (wasDeleteOpenRef.current && !cd) {
+      deleteTriggerRef.current?.focus();
+    }
+    wasDeleteOpenRef.current = cd;
+  }, [cd]);
   return (
           <div
             data-dialog-footer=""
@@ -130,6 +139,7 @@ export function AnimalEditorFooter({
                 />
               ) : (
                 <button
+                  ref={deleteTriggerRef}
                   type="button"
                   disabled={sl.isSubmitting}
                   onClick={() => scd(true)}
