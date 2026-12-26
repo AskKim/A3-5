@@ -424,11 +424,15 @@ function presetPhotoTextBytes(presetId: StorageStressPresetId): number | null {
 
 /** What one button writes, as the button prints it. */
 function describeCounts(counts: StorageStressCounts): string {
-  return `${counts.animals.toLocaleString('en-US')} animals · ${counts.breedings.toLocaleString(
-    'en-US'
-  )} litters · ${counts.weighIns.toLocaleString('en-US')} weigh-ins · ${counts.photos.toLocaleString(
-    'en-US'
-  )} photos (${formatStressBytes(counts.photos * counts.photoBytes)} decoded · ${formatStressBytes(
+  const animals = counts.animals.toLocaleString('en-US');
+  const breedings = counts.breedings.toLocaleString('en-US');
+  const weighIns = counts.weighIns.toLocaleString('en-US');
+  const photos = counts.photos.toLocaleString('en-US');
+  return `${animals} animal${counts.animals === 1 ? '' : 's'} · ${breedings} litter${
+    counts.breedings === 1 ? '' : 's'
+  } · ${weighIns} weigh-in${counts.weighIns === 1 ? '' : 's'} · ${photos} photo${
+    counts.photos === 1 ? '' : 's'
+  } (${formatStressBytes(counts.photos * counts.photoBytes)} decoded · ${formatStressBytes(
     storedPhotoTextBytes(counts)
   )} stored as text)`;
 }
@@ -1695,8 +1699,8 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
           </h2>
           <p className={CLS_3}>
             {failure.presetId === 'clear'
-              ? `Clear stopped after ${formatDuration(failure.elapsedMs)} with ${failure.rows.toLocaleString('en-US')} rows removed. Message: ${failure.message}`
-              : `${failure.rows.toLocaleString('en-US')} rows written before the failure, ${RUN_LABELS[failure.presetId]} run, after ${formatDuration(failure.elapsedMs)}. Message: ${failure.message}`}
+              ? `Clear stopped after ${formatDuration(failure.elapsedMs)} with ${failure.rows.toLocaleString('en-US')} row${failure.rows === 1 ? '' : 's'} removed. Message: ${failure.message}`
+              : `${failure.rows.toLocaleString('en-US')} row${failure.rows === 1 ? '' : 's'} written before the failure, ${RUN_LABELS[failure.presetId]} run, after ${formatDuration(failure.elapsedMs)}. Message: ${failure.message}`}
           </p>
           <p className={CLS_4}>
             {failure.presetId === 'clear'

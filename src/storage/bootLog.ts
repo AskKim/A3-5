@@ -233,7 +233,7 @@ function bootLine(entry: BootLogEntry): string {
     entry.atIso,
     `Boot ${entry.bootNumber}`,
     entry.workspaceEmpty ? 'empty workspace' : 'workspace had rows',
-    `${entry.rowCount ?? 0} rows`,
+    `${entry.rowCount ?? 0} row${(entry.rowCount ?? 0) === 1 ? '' : 's'}`,
     `${entry.seconds ?? 0} s`,
     outcomeWord(entry),
   ];
