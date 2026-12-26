@@ -1673,7 +1673,7 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         note: 'OWNER-CALLS-2026-12-23 row N12; raised at one-thing-two-names-2026-12-23.md:89; touches src/components/HomeSpeciesScreen.tsx:809; src/components/speciesDashboard/SpeciesBreedingsBlock.tsx:92',
         evidence: [
           { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| N12 |' },
-          { path: 'src/components/home/HomeSpeciesCardAlerts.tsx', contains: 'View Breeding Record' },
+          { path: 'src/components/home/HomeSpeciesCardAlerts.tsx', contains: 'View Breeding' },
         ],
       },
       {
@@ -1688,7 +1688,7 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         note: 'OWNER-CALLS-2026-12-23 row N13; raised at one-thing-two-names-2026-12-23.md:90; touches src/components/HomeSpeciesScreen.tsx:941, :1267; src/components/speciesDashboard/SpeciesPulseStrip.tsx:128',
         evidence: [
           { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| N13 |' },
-          { path: 'src/components/home/HomeSpeciesCardAlerts.tsx', contains: 'Do Tasks' },
+          { path: 'src/components/home/HomeSpeciesCardAlerts.tsx', contains: 'Tasks' },
         ],
       },
       {

@@ -1095,7 +1095,7 @@ Wording choices for the menu, shortcuts, home and Settings doors.
 - **note:** OWNER-CALLS-2026-12-23 row N12; raised at one-thing-two-names-2026-12-23.md:89; touches src/components/HomeSpeciesScreen.tsx:809; src/components/speciesDashboard/SpeciesBreedingsBlock.tsx:92
 - **evidence:**
   - `docs/agent/state/OWNER-CALLS-2026-12-23.md` :: | N12 |
-  - `src/components/home/HomeSpeciesCardAlerts.tsx` :: View Breeding Record
+  - `src/components/home/HomeSpeciesCardAlerts.tsx` :: View Breeding
 
 ### Choose one verb for the Tasks door
 
@@ -1107,7 +1107,7 @@ Wording choices for the menu, shortcuts, home and Settings doors.
 - **note:** OWNER-CALLS-2026-12-23 row N13; raised at one-thing-two-names-2026-12-23.md:90; touches src/components/HomeSpeciesScreen.tsx:941, :1267; src/components/speciesDashboard/SpeciesPulseStrip.tsx:128
 - **evidence:**
   - `docs/agent/state/OWNER-CALLS-2026-12-23.md` :: | N13 |
-  - `src/components/home/HomeSpeciesCardAlerts.tsx` :: Do Tasks
+  - `src/components/home/HomeSpeciesCardAlerts.tsx` :: Tasks
 
 ### Decide where the phone door to the shortcuts dialog belongs
 

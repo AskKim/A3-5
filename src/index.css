@@ -138,6 +138,8 @@
   --workspace-on-danger: #0d2616;
 }
 
+
+
 html,
 body {
   background-color: var(--workspace-canvas);
@@ -374,6 +376,11 @@ label:has(> input[type='checkbox']) {
   textarea {
     min-height: 48px;
     min-width: 48px;
+  }
+  /* Species-card reorder arrows stack super-small at the card edge (owner request). */
+  .hs-reorder button[class] {
+    min-height: 0;
+    min-width: 0;
   }
 }
 

@@ -636,7 +636,9 @@ describe('finishing Getting Started', () => {
     expect(next.animals.every((a) => isSampleTestingId(a.id) && a.species === 'Rabbit')).toBe(
       true
     );
-    expect(recorded.notifications.join(' ')).toContain('sample herds loaded for Rabbit');
+    // Sample seed toast suppressed: the persistent slim home bar ('Sample herd added.' +
+    // Delete dropdown) is the confirmation, so no dismissible duplicate notification.
+    expect(recorded.notifications).toEqual([]);
 
     // The same six-generation set the other two doors write: the photo and the fleece are part of
     // it, and the stored count matches what Getting Started promised on the step before.

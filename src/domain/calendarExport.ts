@@ -762,7 +762,7 @@ interface MultiSpeciesAgendaItem {
 }
 
 interface MultiSpeciesAgendaSummary {
-  horizonDays: 7 | 14;
+  horizonDays: 7 | 14 | 31;
   cutoffIso: string;
   items: MultiSpeciesAgendaItem[];
   overdueCount: number;
@@ -774,7 +774,7 @@ interface MultiSpeciesAgendaSummary {
 /**
  * Builds a chronologically sorted multi-species agenda covering open dated tasks
  * and active projected births across ONLY configured `speciesProfiles` within the
- * next `horizonDays` (7 or 14 days), plus any overdue open chores.
+ * next `horizonDays` (7, 14 or 31 days), plus any overdue open chores.
  */
 export function buildMultiSpeciesAgenda(params: {
   tasks: WorkspaceTask[];
@@ -783,10 +783,10 @@ export function buildMultiSpeciesAgenda(params: {
   speciesProfiles: SpeciesProfile[];
   calendarSync?: Partial<CalendarSyncSettings>;
   todayIso: string;
-  horizonDays?: 7 | 14;
+  horizonDays?: 7 | 14 | 31;
   speciesFilter?: string;
 }): MultiSpeciesAgendaSummary {
-  const horizonDays: 7 | 14 = params.horizonDays === 14 ? 14 : 7;
+  const horizonDays: 7 | 14 | 31 = params.horizonDays === 31 ? 31 : params.horizonDays === 14 ? 14 : 7;
   const cutoffIso = addDaysIso(params.todayIso, horizonDays);
   const filterClean = (params.speciesFilter || '').trim();
 
