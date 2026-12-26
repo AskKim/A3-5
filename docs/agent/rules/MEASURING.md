@@ -184,7 +184,7 @@ inventory of every entry in `scripts/gates.json` and where each one gets the fac
 | `verify:keep-off` | Imports `moduleStatusForBuild(false)`; reads the `MODULE_KEEP_OFF.md` table | config-loaded + text-with-a-reason | The keep-off page is the policy artefact. |
 | `verify:fixtures` | Reads the import-samples README table and folder | not a shipped fact | Fixture provenance only. |
 | `verify:active-adapter` | Comment-stripped `src/` and `scripts/` source scanned for import specifiers | text-with-a-reason | The one-adapter import boundary is a source rule; regex import scans can miss a re-export hop. |
-| `audit:docs -- --check` | Reads READMEs, docs rows, `package.json` scripts | not a shipped fact | Documentation audit. |
+| `audit:docs -- --check` | Reads READMEs, docs rows, `package.json` scripts | not a shipped fact | Documentation audit; restored 2026-12-26 as a manual check, not in `verify:gates`. |
 | `verify:inventory` | Reads `EXTRACTION_INVENTORY.md` and `MODULES.md`, compares heading and `**Status:**` sentence counts with `moduleCatalog`, and checks the Status engine pin against the `packages/engine` submodule commit | not a shipped fact | Documentation counts. |
 | `verify:readmes` | Walks folders, reads README text | not a shipped fact | README coverage. |
 | `verify:structure` | Reads `.github/structure.txt` and lists `.github/**` | not a shipped fact | Repository map. |
@@ -211,7 +211,7 @@ inventory of every entry in `scripts/gates.json` and where each one gets the fac
 | `verify:agent-config` | Reads rule files, prompts, `package.json`, metadata and receipts | not a shipped fact | Instruction and process files. |
 | `verify:rule-duplication` | Reads `AGENTS.md` and `docs/agent/**` rule text | not a shipped fact | Docs only. |
 | `verify:agent-doc-links` | Reads doc Markdown links and anchors | not a shipped fact | Docs only. |
-| `verify:live-docs` | Pruned in `78c9839bf`, not a check that can run; read `LIVE_DOCS.txt` and docs text | not a shipped fact | Docs policy. |
+| `verify:live-docs` | Reads `LIVE_DOCS.txt` and docs text; restored 2026-12-26 as a manual check, not in `verify:gates` | not a shipped fact | Docs policy. |
 | `verify:poll-list` | Reads `POLL_LIST.md` | not a shipped fact | Agent process docs. |
 | `verify:silent-catches` | Scans tracked `src/` and `scripts/` `.ts(x)` for silent catches without a written reason, plus a JSON baseline | text-with-a-reason | The catch body and its comment are the rule. |
 | `verify:landing-merge` | `JSON.parse` of `merge-integrity.json` plus git merge history | not a shipped fact | Process and history. |
