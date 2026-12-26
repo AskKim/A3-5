@@ -9,7 +9,7 @@
  * through `planKindlingImport`, including the skipped-row list.
  */
 
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { KindlingCsvImportCard } from '../KindlingCsvImportCard';
 import { makeAnimal } from '../../../domain/__tests__/testFixtures';
@@ -60,6 +60,42 @@ describe('KindlingCsvImportCard', () => {
     expect(onSave).toHaveBeenCalledTimes(1);
     expect(onSave.mock.calls[0][0]).toHaveLength(1);
     expect(screen.getByRole('status').textContent).toContain('Row 3: sire "Rocket" is not in the herd.');
+  });
+
+  it('saves one batch when Import these rows is pressed twice before the first save finishes', async () => {
+    const animals = [
+      makeAnimal('buck', { species: 'Rabbit', name: 'Buck', sex: 'Male' }),
+      makeAnimal('doe', { species: 'Rabbit', name: 'Doe', sex: 'Female' }),
+    ];
+    let releaseSave!: () => void;
+    const saveGate = new Promise<void>((resolve) => {
+      releaseSave = resolve;
+    });
+    const onSave = vi.fn(() => saveGate);
+    const csv = [
+      HEADER,
+      'Rabbit,Buck,Doe,2025-08-01,2025-09-01,2025-09-03,Born,5,1,0,4,',
+    ].join('\r\n');
+
+    render(<KindlingCsvImportCard animals={animals} breedings={[]} onSave={onSave} />);
+    fireEvent.change(screen.getByLabelText(/Choose Litter Records Spreadsheet/), {
+      target: { files: [fileWithText(csv)] },
+    });
+
+    await waitFor(() => expect(screen.getByText(/Preview:/)).toBeTruthy());
+    const importButton = screen.getByRole('button', { name: 'Import these rows' });
+    fireEvent.click(importButton);
+    fireEvent.click(importButton);
+    await act(async () => {
+      releaseSave();
+      await saveGate;
+    });
+
+    expect(onSave).toHaveBeenCalledTimes(1);
+    expect(await screen.findByRole('status')).toHaveProperty(
+      'textContent',
+      'Imported 1 row.'
+    );
   });
 
   it('shows a failed save as an error and does not leave an earlier success showing', async () => {
