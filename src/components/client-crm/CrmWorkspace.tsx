@@ -19,30 +19,37 @@ import { WaitlistTab } from './WaitlistTab';
 import { CLIENT_KINDS, ClientKind } from '../../domain/models';
 import { Download, Search } from 'lucide-react';
 import type { ReservationFilter, WaitlistFilter } from './crmTypes';
+import { useTabListKeyboard } from '../../hooks/useTabListKeyboard';
 
 export function CrmWorkspace({ bindings }: { bindings: CrmBindings }) {
   const { activeTab, animalReservations, clientContacts, clientKindFilter, downloadCrmCsv, reservationFilter, searchQuery, setActiveTab, setClientKindFilter, setPendingDeleteKey, setReservationFilter, setSearchQuery, setWaitlistFilter, waitlistEntries, waitlistFilter } = bindings;
+  const onTabKeyDown = useTabListKeyboard();
+  const tabs = [
+    {
+      id: 'reservations',
+      label: `Reservations & Deposits (${animalReservations.length})`,
+    },
+    {
+      id: 'waitlist',
+      label: `Buyer Waitlist (${waitlistEntries.length})`,
+    },
+    {
+      id: 'clients',
+      label: `Client Directory (${clientContacts.length})`,
+    },
+  ] as const;
+  const selectTab = (index: number) => {
+    const tab = tabs[index];
+    if (!tab) return;
+    setActiveTab(tab.id);
+    setPendingDeleteKey(null);
+  };
   return (
     <>
         <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--workspace-border)] pb-3">
             <div role="tablist" aria-label="CRM Workspace Tabs" className="flex flex-wrap gap-2">
-              {(
-                [
-                  {
-                    id: 'reservations',
-                    label: `Reservations & Deposits (${animalReservations.length})`,
-                  },
-                  {
-                    id: 'waitlist',
-                    label: `Buyer Waitlist (${waitlistEntries.length})`,
-                  },
-                  {
-                    id: 'clients',
-                    label: `Client Directory (${clientContacts.length})`,
-                  },
-                ] as const
-              ).map((tab) => {
+              {tabs.map((tab, index) => {
                 const selected = activeTab === tab.id;
                 return (
                   <button
@@ -50,10 +57,9 @@ export function CrmWorkspace({ bindings }: { bindings: CrmBindings }) {
                     role="tab"
                     type="button"
                     aria-selected={selected}
-                    onClick={() => {
-                      setActiveTab(tab.id);
-                      setPendingDeleteKey(null);
-                    }}
+                    tabIndex={selected ? 0 : -1}
+                    onKeyDown={(event) => onTabKeyDown(event, selectTab)}
+                    onClick={() => selectTab(index)}
                     className={`min-h-[44px] px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
                       selected
                         ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'

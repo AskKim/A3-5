@@ -43,6 +43,7 @@ import { isAppRouteEnabled } from '@app/ModuleHider';
 
 import type { Dispatch, SetStateAction } from 'react';
 import type { SpeciesProfile } from '../../domain/models';
+import { useTabListKeyboard } from '../../hooks/useTabListKeyboard';
 
 type ProcessingSummary = ReturnType<typeof evaluateProcessingSummary>;
 
@@ -116,6 +117,14 @@ export function EconomicsHeaderBar({
   const visibleYouthBooks = youthProjectBooks.filter((book) =>
     book.organization === '4-H' ? youth4hEnabled : youthFfaEnabled
   );
+  const onTabKeyDown = useTabListKeyboard();
+  const visibleTabOrder: EconomicsTab[] = youthBooksEnabled
+    ? ['ledger', 'processing', 'youth', 'mileage']
+    : ['ledger', 'processing', 'mileage'];
+  const selectTabAt = (index: number) => {
+    const tab = visibleTabOrder[index];
+    if (tab) setActiveTab(tab);
+  };
 
   return (
     <>
@@ -245,6 +254,8 @@ export function EconomicsHeaderBar({
     type="button"
     role="tab"
     aria-selected={activeTab === 'ledger'}
+    tabIndex={activeTab === 'ledger' ? 0 : -1}
+    onKeyDown={(event) => onTabKeyDown(event, selectTabAt)}
     onClick={() => setActiveTab('ledger')}
     className={`min-h-[40px] px-4 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-2 transition-colors ${
       activeTab === 'ledger'
@@ -260,6 +271,8 @@ export function EconomicsHeaderBar({
     type="button"
     role="tab"
     aria-selected={activeTab === 'processing'}
+    tabIndex={activeTab === 'processing' ? 0 : -1}
+    onKeyDown={(event) => onTabKeyDown(event, selectTabAt)}
     onClick={() => setActiveTab('processing')}
     className={`min-h-[40px] px-4 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-2 transition-colors ${
       activeTab === 'processing'
@@ -281,6 +294,8 @@ export function EconomicsHeaderBar({
     type="button"
     role="tab"
     aria-selected={activeTab === 'youth'}
+    tabIndex={activeTab === 'youth' ? 0 : -1}
+    onKeyDown={(event) => onTabKeyDown(event, selectTabAt)}
     onClick={() => setActiveTab('youth')}
     className={`min-h-[40px] px-4 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-2 transition-colors ${
       activeTab === 'youth'
@@ -297,6 +312,8 @@ export function EconomicsHeaderBar({
     type="button"
     role="tab"
     aria-selected={activeTab === 'mileage'}
+    tabIndex={activeTab === 'mileage' ? 0 : -1}
+    onKeyDown={(event) => onTabKeyDown(event, selectTabAt)}
     onClick={() => setActiveTab('mileage')}
     className={`min-h-[40px] px-4 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-2 transition-colors ${
       activeTab === 'mileage'
