@@ -1505,6 +1505,11 @@ body:has([data-g]) [aria-label='Settings'] {
   }
 }
 
+/* Closed optional-details panels must not keep their fields laid out or reachable. */
+details:not([open]) div {
+  display: none;
+}
+
 /* Device capability summary row on Home and the Tasks back control and Last filter at 98 px
    (390 px at 400%): wrap the card padding, stack Details and Close under the summary, let the
    shared back label wrap, and give the Last filter its own full-width row so the select and its
