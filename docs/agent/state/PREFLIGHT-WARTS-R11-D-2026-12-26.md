@@ -14,7 +14,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 Re-ran the audit's own export census on current `main`: a Babel parser AST pass over every `.ts`/`.tsx` file in `src/`, `scripts/`, `checks/`, `packages/engine/src/`, `skills/` and root configs (1,856 files). It resolves `@/`, `@domain`, `@app`, `@utils`, `@engine`, `@features` and `@askkim/offline-pwa-engine/*`, counts named, default, namespace, barrel (`export *`) and string-literal dynamic `import()` readers, and excludes type-only exports. Runtime value exports: 3,953.
 
 - **Candidate count before:** **77** exports with no importer in any other file.
-- **Candidate count after:** **14** kept exports (1 app constant and 13 in the `packages/engine` submodule). 63 candidate entries were removed: 27 deleted and 36 un-exported. Three more declarations (`clampTreeZoom`, `resolveOpeningTreeScroll`, `isWireAuthor`) were un-exported after their dead re-exports were deleted, and two more (`getRemindersPort`, `setRemindersPort` in `src/app/ports/reminders.tsx`) were un-exported after a later `main` merge added that port, so 41 names were un-exported in total.
+- **Candidate count after:** **18** kept exports (1 app constant, 4 chunk-anchor helpers and 13 in the `packages/engine` submodule). 59 candidate entries were removed: 23 deleted and 36 un-exported. Three more declarations (`clampTreeZoom`, `resolveOpeningTreeScroll`, `isWireAuthor`) were un-exported after their dead re-exports were deleted, and two more (`getRemindersPort`, `setRemindersPort` in `src/app/ports/reminders.tsx`) were un-exported after a later `main` merge added that port, so 41 names were un-exported in total.
 
 ### Hidden-reader checks
 
@@ -25,10 +25,11 @@ Each candidate was checked for readers the census cannot see:
 - **Registry keys and string-built paths:** a word-boundary text scan of every `.ts`/`.tsx`/`.js`/`.mjs`/`.cjs` file (including JSON/config and tests) for each candidate name; no remaining candidate has a string, registry or test-double mention outside its own file except the kept reader named below.
 - **Test doubles:** test files were included in the import census and the text scan, covering `vi.mock` factories and `importOriginal` use.
 
-### Kept names (14) and their reader
+### Kept names (18) and their reader
 
 | Name | File | Reader |
 | --- | --- | --- |
+| `afterPaint`, `createAbortOnParent`, `onBeforeUnload`, `resolveStateUpdate` | `src/utils/timingConstants.ts` | Hidden bundle reader: the re-export anchors the shared `browserUiHelpers` module so boot-loaded screens keep one precache chunk; removing it made `verify:bundle-budget` measure 116 dev chunks and 5022 KiB precache, over the 115 / 5021 ceilings. |
 | `PEDIGREE_QR_GENERATIONS` | `src/domain/pedigreeDepthRules.ts` | Named in the open owner-register QR question (`src/domain/humanAttentionRegister.ts`); kept by the prior dead-export sweep too. |
 | `NATIVE_OAUTH_REDIRECT_URI` | `packages/engine/src/engine/bridge/nativeOAuth.ts` | Public constant of the engine package; the app mirrors its own literal in `src/storage/cloudAppFolderSync.ts`. |
 | `MAX_DELIMITED_TABLE_TRUNCATION_DETAILS`, `DEFAULT_DELIMITED_TABLE_MAX_CELL_LENGTH`, `DEFAULT_DELIMITED_TABLE_MAX_HEADER_LENGTH` | `packages/engine/src/engine/codecs/archiveAndCsvUtils.ts` | Inside the `packages/engine` submodule; no engine commit can land from an A3-5 chat. |
@@ -40,7 +41,7 @@ Each candidate was checked for readers the census cannot see:
 | `appPerfTimings` | `packages/engine/src/utils/perfTiming.ts` | Inside the `packages/engine` submodule. |
 | `ACTION_NOTICE_MIN_MS`, `useActionNotice` | `packages/engine/src/utils/useActionNotice.ts` | Inside the `packages/engine` submodule. |
 
-### Deleted names (27 export entries, no reader at all)
+### Deleted names (23 export entries, no reader at all)
 
 - `src/app/appConfig.interface.ts`: `isModuleEnabled` (dead re-export; readers import `@engine/primitives/appConfig` directly).
 - `src/components/home/homeClasses.ts`: `ALERT_BTN` (unused constant; `HomeSpeciesCard` defines its own copy).
@@ -49,7 +50,6 @@ Each candidate was checked for readers the census cannot see:
 - `src/domain/inputSanitization.ts`: `sanitizeCsvFormulaCell`, `escapeRegExp` (dead re-exports; callers import the engine primitives directly).
 - `src/native/__tests__/pedigreeBridgeTestHelpers.ts`: `asAdapter` (unused helper).
 - `src/storage/databaseStore.ts`: `resetDatabaseChangeForTests` (dead re-export; tests import `./databaseChange` directly).
-- `src/utils/timingConstants.ts`: `afterPaint`, `createAbortOnParent`, `onBeforeUnload`, `resolveStateUpdate` (dead re-export line; callers import `./browserUiHelpers` directly).
 - `scripts/lib/doc-claims.ts`: `CLAIM_FILE_SKIP_DIRS`, `claimsOnLine`, `renderClaim`, `summary` (unused; the doc-claims CLI and test that read them were pruned).
 - `scripts/lib/stagingClaims.ts`: `takeableLine` (unused; its CLI was pruned).
 - `scripts/lib/teamAsk.ts`: `askEntryProblems` (unused); dead re-exports `centralStamp`, `isCentralClock`, `isWireAuthor`, `oneLine`, `resolveAuthor`.

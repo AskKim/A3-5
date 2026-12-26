@@ -35,3 +35,6 @@ export const STATUS_MESSAGE_DURATION_MS = 5000;
 /** Recheck delay while a failed manifest poll has marked the app unreachable. */
 export const NETWORK_RECOVERY_RECHECK_MS = 5000;
 
+/** Shared browser UI helpers live here so boot-loaded screens keep one precache chunk. */
+export { afterPaint, createAbortOnParent, onBeforeUnload, resolveStateUpdate } from './browserUiHelpers';
+
