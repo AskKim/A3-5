@@ -42,6 +42,10 @@ import {
   stripRestoredBackupBookkeeping,
 } from '../../domain/backupStatus';
 import { formatByteSizePure } from '../../domain/imageOptimizationSpec';
+import {
+  SQLITE_BACKUP_UNSEALED_WARNING,
+  checkSqliteBackupSeal,
+} from '../../domain/backupIntegrity';
 import { clearStorageFullKnown, getAdjustedNowIsoUtc } from '../../storage/storageProtection';
 import { logDiagnosticEvent } from '../../storage/crashLogger';
 import { invalidateSpeciesSelectorCache } from './speciesSelectors';
@@ -143,9 +147,12 @@ export async function inspectSqliteRestoreBytesAction(
   const incomingSnap = await adapter.inspectRawSqliteBytes(bytes, { lightweightPhotos: true });
   const baseSnap = deps.snapshotRef.current ?? deps.snapshot ?? incomingSnap;
   const { inspectSnapshotBeforeRestorePure } = await import('../../domain/archiveInspector');
+  const fileWarnings =
+    checkSqliteBackupSeal(bytes) === 'unsealed' ? [SQLITE_BACKUP_UNSEALED_WARNING] : [];
   return inspectSnapshotBeforeRestorePure(incomingSnap, baseSnap, {
     fileName,
     sourceFormat: 'sqlite',
+    fileWarnings,
   });
 }
 

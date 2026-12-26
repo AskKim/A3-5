@@ -22,6 +22,10 @@ export const BACKUP_MISMATCH_REFUSAL =
 export const BACKUP_UNSEALED_WARNING =
   'This backup was made before the app could check that a backup is complete, so it cannot tell whether this file was cut short. Check what it brings back before you rely on it.';
 
+/** Exact keeper warning for an older `.SQLITE` backup that carries no seal trailer. */
+export const SQLITE_BACKUP_UNSEALED_WARNING =
+  'This older SQLite backup has no damage check, so the app could not check this file for damage; it opened, and you should check that the records look right before you rely on it.';
+
 /**
  * File-level seal for raw `.SQLITE` backups. SQLite has no checksum of its own, so a byte changed
  * inside the file can still open as a valid database. The export appends one fixed trailer that
