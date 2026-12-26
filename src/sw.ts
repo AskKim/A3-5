@@ -563,21 +563,25 @@ self.addEventListener('message', (event) => {
         // `installing` alone proves nothing: a 404/portal install failure must not report
         // refreshed. Wait (bounded) for installed vs redundant (Helium 7-6).
         refreshed = await new Promise<boolean>((resolve) => {
-          const settle = () => {
+          let settled = false;
+          let timer: ReturnType<typeof setTimeout> | null = null;
+          const onStateChange = () => {
             if (installing.state === 'installed' || installing.state === 'activated') {
-              resolve(true);
+              settle(true);
             } else if (installing.state === 'redundant') {
-              resolve(false);
+              settle(false);
             }
           };
-          const timer = setTimeout(() => resolve(installing.state === 'installed'), 8_000);
-          installing.addEventListener?.('statechange', () => {
-            settle();
-            if (installing.state === 'installed' || installing.state === 'redundant') {
-              clearTimeout(timer);
-            }
-          });
-          settle();
+          const settle = (value: boolean) => {
+            if (settled) return;
+            settled = true;
+            if (timer !== null) clearTimeout(timer);
+            installing.removeEventListener?.('statechange', onStateChange);
+            resolve(value);
+          };
+          timer = setTimeout(() => settle(installing.state === 'installed'), 8_000);
+          installing.addEventListener?.('statechange', onStateChange);
+          onStateChange();
         });
       }
     } catch {
