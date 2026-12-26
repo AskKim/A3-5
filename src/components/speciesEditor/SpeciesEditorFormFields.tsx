@@ -60,7 +60,7 @@ export function SpeciesEditorFormFields({
 }: SpeciesEditorFormFieldsProps) {
   const {
     baseId, creationMode, setCreationMode, resetToCustomBlank, applyPreset,
-    name, setName, errorMsg, setErrorMsg, birthEventLabel, setBirthEventLabel,
+    name, setName, errorMsg, setErrorMsg, speciesNameError, birthEventLabel, setBirthEventLabel,
     showCalendarCode, calendarCode, setCalendarCode, heldCodeOwner,
     gestationDays, setGestationDays, weanDays, setWeanDays,
     rebreedDays, setRebreedDays, maturityDays, setMaturityDays,
@@ -146,11 +146,11 @@ export function SpeciesEditorFormFields({
               value={name}
               disabled={isEditing && isSameSpecies(initialProfile?.name, 'Rabbit')}
               onChange={(e) => {
-                setName(e.target.value);
-                if (errorMsg) setErrorMsg('');
+                const nextName = e.target.value;
+                setName(nextName);
+                if (errorMsg && !speciesNameError(nextName)) setErrorMsg('');
               }}
               className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm disabled:opacity-60"
-              required
             />
 
             <FieldInput

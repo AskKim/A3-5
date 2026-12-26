@@ -109,6 +109,7 @@ export function AnimalEditorIdentityFields({
   setSubmitGuardError,
   nameError,
   onTattooChange,
+  onTattooBlur,
 }: {
   baseId: string;
   name: string;
@@ -122,6 +123,8 @@ export function AnimalEditorIdentityFields({
   nameError?: string | null;
   /** Re-arms the duplicate-tattoo warning when the number changes. */
   onTattooChange?: () => void;
+  /** Reports an ear-number collision when the keeper leaves the field. */
+  onTattooBlur?: () => void;
 }) {
   return (
           <div className={BASIC_GRID_CLASS}>
@@ -169,6 +172,7 @@ export function AnimalEditorIdentityFields({
                   setSubmitGuardError(null);
                   onTattooChange?.();
                 }}
+                onBlur={onTattooBlur}
                 className={FIELD_INPUT_MONO_CLASS}
               />
             </RecordField>
