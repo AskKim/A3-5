@@ -1240,7 +1240,7 @@ describe('DiagnosticsAndSupportPanel maintenance', () => {
     expect(onPurgeCorruptedCaches).not.toHaveBeenCalled();
     const purgeConfirm = screen.getByRole('button', { name: /Confirm Purge Caches/i });
     expect(purgeConfirm.parentElement?.parentElement?.textContent).toMatch(
-      /clear stale app caches and unregister service workers/i
+      /clears stale app caches and unregisters service workers/i
     );
     expect(purgeConfirm.parentElement?.parentElement?.textContent).toMatch(
       /keeps all herd records and photos.*retains a timestamped backup file/i
