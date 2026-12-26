@@ -440,6 +440,43 @@ describe('cleanup-failed-branches', () => {
     expect(liveDocs).toContain('docs/b.md');
   });
 
+  it('rescues a branch with a conflicted test file by keeping origin/main for the test', async () => {
+    const fx = setupFixture();
+    writeFile(fx.dev, 'src/__tests__/sample.test.ts', 'export const v = "base";\n');
+    git(fx.dev, ['add', '-A']);
+    git(fx.dev, ['commit', '-q', '-m', 'add test']);
+    const seededSha = git(fx.dev, ['rev-parse', 'HEAD']);
+    git(fx.dev, ['push', '-q', 'origin', 'main']);
+
+    // Incoming branch edits both a source file and the test file
+    git(fx.dev, ['checkout', '-q', '-b', 'src-plus-test', seededSha]);
+    writeFile(fx.dev, 'src/rescuedFeature.ts', 'export const feature = true;\n');
+    writeFile(fx.dev, 'src/__tests__/sample.test.ts', 'export const v = "theirs";\n');
+    git(fx.dev, ['add', '-A']);
+    git(fx.dev, ['commit', '-q', '-m', 'feature and conflicting test']);
+    pushFailedBranch(fx, 'failed-9400-test-conflict', git(fx.dev, ['rev-parse', 'HEAD']));
+
+    // Main edits the test file
+    git(fx.dev, ['checkout', '-q', '-B', 'main', seededSha]);
+    writeFile(fx.dev, 'src/__tests__/sample.test.ts', 'export const v = "main";\n');
+    git(fx.dev, ['add', '-A']);
+    git(fx.dev, ['commit', '-q', '-m', 'main updates test']);
+    git(fx.dev, ['push', '-q', 'origin', 'main']);
+
+    const { summary } = await runCleanup(fx, {
+      rescue: true,
+      now: Math.floor(Date.now() / 1000) + 3600,
+      runRescueChecks: () => ({ ok: true, detail: 'ok' }),
+    });
+
+    expect(summary.rescued).toBe(1);
+    const rescued = summary.processed.find((item) => item.branch === 'failed-9400-test-conflict');
+    expect(rescued?.outcome).toBe('rescued');
+    git(fx.work, ['fetch', '-q', 'origin', rescued!.queuedBranch!]);
+    expect(git(fx.work, ['show', `origin/${rescued!.queuedBranch!}:src/rescuedFeature.ts`])).toContain('feature = true');
+    expect(git(fx.work, ['show', `origin/${rescued!.queuedBranch!}:src/__tests__/sample.test.ts`])).toContain('v = "main"');
+  });
+
   it('extracts failed gate names and formats ages', () => {
     expect(extractFailedGate('failed-1-abc: verify:gates: [verify:gates] FAIL verify:wire')).toBe('verify:wire');
     expect(extractFailedGate('failed-1-abc: dev precache: 10 > 5')).toBe('verify:bundle-budget');
