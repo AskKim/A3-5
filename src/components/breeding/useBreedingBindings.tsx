@@ -14,6 +14,7 @@
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 
 import { parseMoneyToCents } from '../AnimalEditorModal';
+import { useBreedingLoggerForm } from './useBreedingLoggerForm';
 import { clearFormDraft, readFormDraft, writeFormDraft } from '../../domain/models/helpers';
 
 import {
@@ -277,18 +278,32 @@ export function useBreedingBindings(props: BreedingScreenProps) {
   // No silent default: a blank pair is the honest first-run state, because a wrong sire writes the
   // wrong father into the record and its chores. `canSubmitBreeding` keeps the submit button
   // disabled until the user picks both parents.
-  const [sireId, setSireId] = useState<string>('');
-  const [damId, setDamId] = useState<string>('');
-  const [quickAddSire, setQuickAddSire] = useState<boolean>(males.length === 0);
-  const [quickSireName, setQuickSireName] = useState<string>('');
-  const [quickAddDam, setQuickAddDam] = useState<boolean>(females.length === 0);
-  const [quickDamName, setQuickDamName] = useState<string>('');
-  const [bredDateIso, setBredDateIso] = useState<string>(todayDateIso());
-  const [status, setStatus] = useState<BreedingStatus>('Bred');
-  const [serviceFeeDirection, setServiceFeeDirection] = useState<ServiceFeeDirection>('none');
-  const [serviceFeeInput, setServiceFeeInput] = useState<string>('');
-  const [autoCascade, setAutoCascade] = useState<boolean>(true);
-  const [notes, setNotes] = useState<string>('');
+  const {
+    sireId,
+    setSireId,
+    damId,
+    setDamId,
+    quickAddSire,
+    setQuickAddSire,
+    quickSireName,
+    setQuickSireName,
+    quickAddDam,
+    setQuickAddDam,
+    quickDamName,
+    setQuickDamName,
+    bredDateIso,
+    setBredDateIso,
+    status,
+    setStatus,
+    serviceFeeDirection,
+    setServiceFeeDirection,
+    serviceFeeInput,
+    setServiceFeeInput,
+    autoCascade,
+    setAutoCascade,
+    notes,
+    setNotes,
+  } = useBreedingLoggerForm(males.length === 0, females.length === 0);
   const resolvedCurrency = normalizeCurrencyCode(settings?.currencyCode, 'USD');
   // Draft recovery for a half-typed pairing (not for editing a saved record).
   const breedingDraftKey = `breeding-logger:${speciesProfile.name}`;
