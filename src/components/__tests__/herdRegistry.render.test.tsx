@@ -1311,6 +1311,39 @@ describe('HerdScreen sample data', () => {
     expect(rowNames()).toEqual(['Sample Hazel']);
   });
 
+  it('shows a saved draft notice and reopens the matching draft', async () => {
+    const draftKey = 'pedigree.formDraft.animal-editor:Rabbit:new';
+    const fields = Array<unknown>(31).fill('');
+    fields[1] = 'Draft Willow';
+    fields[4] = 'Female';
+    fields[5] = 'Active';
+    fields[6] = false;
+    fields[11] = '0';
+    fields[13] = 'Breeder';
+    fields[14] = 'Owner';
+    fields[15] = false;
+    fields[16] = 'Soft';
+    fields[25] = false;
+    fields[30] = 'Saved note';
+    window.localStorage.setItem(
+      draftKey,
+      JSON.stringify({ v: 1, at: Date.now(), data: { version: 2, fields } })
+    );
+    try {
+      renderHerd({ logs: [], roster: [] });
+      expect(screen.getByText('Draft waiting: Draft Willow (Rabbit).')).toBeTruthy();
+
+      fireEvent.click(screen.getByRole('button', { name: 'Open draft' }));
+      const dialog = await screen.findByRole('dialog', { name: /Add Rabbit/ }, { timeout: 5_000 });
+      expect(within(dialog).getByText(/Draft restored/)).toBeTruthy();
+      expect((within(dialog).getByLabelText(/Animal Name/) as HTMLInputElement).value).toBe(
+        'Draft Willow'
+      );
+    } finally {
+      window.localStorage.removeItem(draftKey);
+    }
+  });
+
   it('asks before writing an own animal into a species that still holds sample rows', async () => {
     const view = renderHerd({ logs: [], roster: [seedDoe] });
     fireEvent.click(screen.getByRole('button', { name: /Add Rabbit/ }));
