@@ -43,6 +43,7 @@ Only the standing state pages remain, each listed with its reason in [`docs/READ
 | --- | --- |
 | [`DEAD_STYLE_SWEEP_2026-12-26.md`](./findings/DEAD_STYLE_SWEEP_2026-12-26.md) | Dead style sweep on `AskKim/A3-5` `2cc7a80dd`: 304 CSS selector rules checked across `src/index.css` and `public/boot/first-paint.css`; 4 dead selector rules/arms deleted (212 bytes), 303 kept with reasons, `ass` left as a run-time built class, Home/Herd/Settings looked at at 390 px and 1280 px, `tsc`, 20 CSS-reading test files (519 tests), `verify:chunks`, `verify:gates` and `build` pass. |
 | [`2026-12-26-removed-docs-commands.md`](./findings/2026-12-26-removed-docs-commands.md) | Every `verify:live-docs` and `audit:docs` mention with its decision, the restored manual checks and their green run, and why 8 of 31 gates are red on a clean clone with an empty `packages/engine`. |
+| [`SHAPE-21-TAP-TARGETS-CONTRAST-2026-12-26.md`](./findings/SHAPE-21-TAP-TARGETS-CONTRAST-2026-12-26.md) | Idle shape 21 tap-target and contrast walk at 390 × 844 on keeper build `assets/index-Cy8mPDX5.js` (`builtAt` `2026-12-26T09:22:00.498Z`, `commit` `e5bb1d61`): 240 control appearances across 8 screens, 0 under 44 × 44 px, 21 spacing pairs under 8 px, 0 contrast pairs under the line (815 runs, lowest 4.56:1). |
 
 ### rules/ — the detail behind a one-line rule
 

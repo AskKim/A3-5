@@ -162,6 +162,7 @@ A page under `rules/` is never deleted alone: deleting it deletes a rule's expla
 #### `findings/` — dated findings reports
 
 - [`2026-12-26-removed-docs-commands.md`](./agent/findings/2026-12-26-removed-docs-commands.md) — Every `verify:live-docs` and `audit:docs` mention with its decision, the restored manual checks and their green run, and why 8 of 31 gates are red on a clean clone with an empty `packages/engine`.
+- [`SHAPE-21-TAP-TARGETS-CONTRAST-2026-12-26.md`](./agent/findings/SHAPE-21-TAP-TARGETS-CONTRAST-2026-12-26.md) — Idle shape 21 tap-target and contrast walk at 390 × 844 on keeper build `assets/index-Cy8mPDX5.js` (`builtAt` `2026-12-26T09:22:00.498Z`, `commit` `e5bb1d61`, `dev: false`): 240 control appearances across Herd, Animal profile, Add animal form, Breeding, Settings, Import, Backup and Restore and Birth Certificate preview; 0 controls under 44 × 44 px, 21 spacing pairs under 8 px, 0 contrast pairs under the line (815 runs, lowest 4.56:1); one finding page plus index rows only, no app code, test, gate, budget or prompt change.
 
 #### `rules/` — the detail behind a one-line rule
 
