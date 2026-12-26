@@ -11,7 +11,7 @@
 #        `AskKim/A3-5-dev`. You can also type the name in the `dev_repo` box on every run.
 #     3. Add repository SECRET `DEV_REPO_PUSH_TOKEN`: a fine-grained token with
 #        "Contents: Read and write" on that dev repo. Nothing else can read the dev repo.
-#     4. Under Settings -> Actions -> General -> Workflow permissions, enable
+#     4. Under GitHub repository Actions -> General -> Workflow permissions, enable
 #        "Allow GitHub Actions to create and approve pull requests". Without it, the branch is
 #        still pushed and the summary prints a one-click link to open the PR manually.
 #   The run stops in its first check and prints those same steps if a setting is missing.
