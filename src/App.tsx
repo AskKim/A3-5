@@ -148,6 +148,22 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
   // Publishes the on-screen keyboard's covered height as `--kb-inset`; the sheet utilities in
   // `src/index.css` subtract it, because Safari ignores `interactive-widget=resizes-content`.
   useKeyboardInset();
+  // Root font size above 150% (24 px): mark <html data-large-text> so the header wraps its
+  // Settings button under the wordmark and the Settings back control wraps its label. Media
+  // queries cannot detect a root font size set on <html>.
+  useEffect(() => {
+    const root = document.documentElement;
+    const syncLargeText = () =>
+      root.toggleAttribute(
+        "data-large-text",
+        parseFloat(getComputedStyle(root).fontSize) > 24,
+      );
+    syncLargeText();
+    const observer = new MutationObserver(syncLargeText);
+    observer.observe(root, { attributes: true });
+    observer.observe(document.head, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, []);
   const [showHelpDocs, setShowHelpDocs] = useState(false);
   const [dismissedCompatBanner, setDismissedCompatBanner] = useState(false);
   const [dismissedClockDriftBanner, setDismissedClockDriftBanner] =
