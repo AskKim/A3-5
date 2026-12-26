@@ -145,4 +145,5 @@ docs/plans/suggestions-backlog.md — live reader: the app bundles it through Su
 docs/agent/state/ERROR-WORDS-2026-12-21.md — live reader: dated error-words page for idle shape 5, updated by the 2026-12-21 copy round to 101 plain sentences with a way out and 1 dead end (slow boot, no keeper action), with screen, trigger, source and walk notes; indexed in docs/README.md and docs/agent/README.md
 docs/agent/state/windows-shell-phase2-2026-12-21.md — live reader: src/domain/humanAttentionRegister.ts
 docs/decisions/INDEX.md — live reader: short index of the decision ledger, one line per row; kept in A3-5 by the no-reader-docs plan Tier 2
+docs/agent/state/PREFLIGHT-WARTS-R7-2026-12-26.md — live reader: dated row R7 state page for the 2026-12-25 preflight-warts order, recording the option 2 route decision already landed in `cc2788d84`, the 9 visible vs 7 hidden deep-linkable routes, and the `check:worker-update` 9 of 9 PASS result; updated if the row is re-run
 

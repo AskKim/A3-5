@@ -752,7 +752,11 @@ function rescueBranch(
     if (unmergedFiles.length > 0) {
       const regenPatterns = loadRegeneratedPatterns(worktreeDir);
       const isRegen = (file: string) => regenPatterns.some((re) => re.test(file));
-      const realConflicts = unmergedFiles.filter((file) => !isRegen(file) && !DOC_INDEX_FILES.has(file));
+      // Owner policy: prefer origin/main on conflicted test files so deleted/refactored tests do not block rescuing source edits.
+      const isTestFile = (file: string) => /(?:^|\/)__tests__\/|\.(?:test|spec)\.[cm]?[jt]sx?$/.test(file);
+      const realConflicts = unmergedFiles.filter(
+        (file) => !isRegen(file) && !DOC_INDEX_FILES.has(file) && !isTestFile(file)
+      );
       if (realConflicts.length > 0) {
         git(worktreeDir, ['merge', '--abort']);
         return { ok: false, kind: 'conflict', reason: `conflict in ${realConflicts.slice(0, 4).join(', ')}` };

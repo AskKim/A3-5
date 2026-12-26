@@ -103,6 +103,7 @@ The rules every assistant follows: [the rules pages](./agent/rules/).
 | [`../ROADMAP.md`](../ROADMAP.md) | Milestones, the current release scope, and the extraction strategy. |
 | [`../EXTRACTION_INVENTORY.md`](../EXTRACTION_INVENTORY.md) | File-by-file classification of what is content-agnostic and what is pedigree domain. |
 | [`../MODULES.md`](../MODULES.md) | Generated module split: every non-test source file, classified. |
+| [`agent/state/PREFLIGHT-WARTS-R7-2026-12-26.md`](./agent/state/PREFLIGHT-WARTS-R7-2026-12-26.md) | Row R7 of `AskKim/staging` `plans/workorder-preflight-warts-2026-12-25.yaml` on `AskKim/A3-5` `origin/main` `82441fbb1`: the MED was already fixed by `cc2788d84`, choosing option 2 (align the check with the published route set); `scripts/check-worker-update.ts` now calls `visibleDeepLinkRoutes(HIDDEN_MODULE_IDS)` and tries only the 9 visible deep-linkable routes, with the 7 hidden routes (`growth`, `shows`, `e-legs`, `calendar`, `economics`, `reports`, `journal`) not published in the keeper build; `npm run check:worker-update` exits 0 with 9 of 9 offline routes open on the second build and `npm run build` passes; no source, gate, prompt, `AGENTS.md`, workflow, engine pin or deploy change, and the HIGH iOS owner row and HUM-3 INFO rows stay untouched. |
 
 ## Knowledge base
 
