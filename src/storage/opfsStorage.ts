@@ -87,7 +87,9 @@ import { scopeStorageKey } from './storageNamespace';
 
 import {
   clearOpfsPruneSyncWarning,
+  compareCreatedAtIsoDesc,
   enforceVaultRetention,
+  isValidIsoDateString,
   readVaultIndex,
   reportLostOpfsRead,
   resolveEffectiveStoragePolicy,
@@ -261,7 +263,7 @@ async function listOpfsIndexNewestFirst<T extends { createdAtIso: string }>(
   if (!dir) return [];
   try {
     const items = await readIndex(dir);
-    return items.sort((a, b) => b.createdAtIso.localeCompare(a.createdAtIso));
+    return items.sort(compareCreatedAtIsoDesc);
   } catch (err) {
     logDiagnosticEvent({
       level: 'warn',
@@ -381,7 +383,7 @@ export async function shouldCreateMonthlyOpfsBackup(nowMs: number = Date.now()):
   const items = await listOpfsVaultBackups();
   const monthly = items.filter((i) => i.kind === 'monthly');
   if (monthly.length === 0) return true;
-  monthly.sort((a, b) => b.createdAtIso.localeCompare(a.createdAtIso));
+  monthly.sort(compareCreatedAtIsoDesc);
   const newestMs = Date.parse(monthly[0].createdAtIso);
   if (Number.isNaN(newestMs)) return true;
   return nowMs - newestMs >= MONTHLY_BACKUP_INTERVAL_MS;
@@ -391,6 +393,14 @@ export async function shouldCreateMonthlyOpfsBackup(nowMs: number = Date.now()):
 // 3. OPFS Cold Store (`/cold`)
 // ---------------------------------------------------------------------------
 
+function isUsableColdIndexRow(item: unknown): item is ColdStoreIndexEntry {
+  if (!item || typeof item !== 'object' || Array.isArray(item)) return false;
+  const row = item as Record<string, unknown>;
+  if (typeof row.coldKey !== 'string' || !row.coldKey.trim()) return false;
+  if (typeof row.fileName !== 'string' || !row.fileName.trim()) return false;
+  return isValidIsoDateString(row.createdAtIso);
+}
+
 async function readColdIndex(
   coldDir: OpfsDirectoryHandle
 ): Promise<ColdStoreIndexEntry[]> {
@@ -399,10 +409,7 @@ async function readColdIndex(
     try {
       const parsed = JSON.parse(text);
       if (Array.isArray(parsed)) {
-        return parsed.filter(
-          (item): item is ColdStoreIndexEntry =>
-            Boolean(item && typeof item === 'object' && typeof item.coldKey === 'string')
-        );
+        return parsed.filter(isUsableColdIndexRow).sort(compareCreatedAtIsoDesc);
       }
     } catch {
       // Corrupt cold-store index: treat it as absent and rebuild it from the cold-store directory below, never as an empty bundle list
@@ -429,7 +436,7 @@ async function readColdIndex(
       // Skip malformed entry safely
     }
   }
-  rebuilt.sort((a, b) => b.createdAtIso.localeCompare(a.createdAtIso));
+  rebuilt.sort(compareCreatedAtIsoDesc);
   if (rebuilt.length > 0) {
     try {
       await writeFileToOpfsDir(coldDir, COLD_INDEX_FILE, JSON.stringify(rebuilt, null, 2));
@@ -444,7 +451,7 @@ async function writeColdIndex(
   coldDir: OpfsDirectoryHandle,
   items: ColdStoreIndexEntry[]
 ): Promise<void> {
-  const sorted = [...items].sort((a, b) => b.createdAtIso.localeCompare(a.createdAtIso));
+  const sorted = [...items].sort(compareCreatedAtIsoDesc);
   await writeFileToOpfsDir(coldDir, COLD_INDEX_FILE, JSON.stringify(sorted, null, 2));
 }
 

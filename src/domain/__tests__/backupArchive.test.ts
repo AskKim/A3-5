@@ -458,6 +458,17 @@ describe('backupArchive — restore parsing', () => {
     );
   });
 
+  it('rejects a photo manifest whose shape is neither an array nor a photos object', () => {
+    for (const manifest of [{ photos: 'not-an-array' }, { unexpected: true }, 'not-an-array', null]) {
+      const zipBytes = zipSync({
+        'photos/manifest.json': strToU8(JSON.stringify(manifest)),
+      });
+      expect(() => parseBackupArchiveInput(zipBytes, 'bad-shape.zip', makeSettings())).toThrow(
+        /corrupted photos\/manifest\.json index/
+      );
+    }
+  });
+
   it('skips manifest rows with no path, no animal, a missing image or SVG bytes', () => {
     const manifest = {
       photos: [

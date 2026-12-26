@@ -144,10 +144,23 @@ export function BreedPicker({
         : suggestions,
     [suggestions, query]
   );
+  const [announcedMatches, setAnnouncedMatches] = useState('');
+  useEffect(() => {
+    if (!listOpen) return;
+    const message = `${filtered.length} ${suggestionNoun} match${filtered.length === 1 ? '' : 'es'}`;
+    const timer = window.setTimeout(() => setAnnouncedMatches(message), 400);
+    return () => window.clearTimeout(timer);
+  }, [listOpen, filtered.length, suggestionNoun]);
+
+  const openList = useCallback(() => {
+    setAnnouncedMatches('');
+    setListOpen(true);
+  }, []);
 
   const closeList = useCallback(() => {
     setListOpen(false);
     setActiveIndex(-1);
+    setAnnouncedMatches('');
   }, []);
 
   const chooseBreed = (next: string) => {
@@ -357,17 +370,17 @@ export function BreedPicker({
           aria-autocomplete="list"
           value={value}
           placeholder={placeholder}
-          onFocus={() => setListOpen(true)}
+          onFocus={openList}
           onBlur={(e) => {
             if (!pickerRef.current?.contains(e.relatedTarget as Node | null)) closeList();
           }}
           onClick={() => {
-            if (!listOpen) setListOpen(true);
+            if (!listOpen) openList();
           }}
           onChange={(e) => {
             onChange(e.target.value);
             setActiveIndex(-1);
-            if (!listOpen) setListOpen(true);
+            if (!listOpen) openList();
           }}
           onKeyDown={(e) => {
             if (e.key === 'Escape' && listOpen) {
@@ -381,7 +394,7 @@ export function BreedPicker({
                 filtered.length,
                 e.key
               );
-              if (!listOpen) setListOpen(true);
+              if (!listOpen) openList();
               setActiveIndex(next);
             } else if ((e.key === 'Home' || e.key === 'End') && listOpen && filtered.length > 0) {
               e.preventDefault();
@@ -413,7 +426,7 @@ export function BreedPicker({
             if (listOpen) {
               closeList();
             } else {
-              setListOpen(true);
+              openList();
             }
           }}
           className="absolute right-1.5 top-1/2 -translate-y-1/2 min-h-[32px] min-w-[32px] rounded-md flex items-center justify-center text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] cursor-pointer"
@@ -424,7 +437,7 @@ export function BreedPicker({
           />
         </span>
         <span className="sr-only" aria-live="polite">
-          {listOpen ? `${filtered.length} ${suggestionNoun} match${filtered.length === 1 ? '' : 'es'}` : ''}
+          {announcedMatches}
         </span>
         {listOpen && (
           <div

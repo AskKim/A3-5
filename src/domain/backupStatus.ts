@@ -402,6 +402,23 @@ function backupReminderDownloadDetail(surface: 'elsewhere' | 'hub'): string {
  * Evaluates backup freshness, pending changes, readable timestamps, and whether a proactive
  * reminder banner should be surfaced outside Settings.
  */
+export function normalizeLastBackupMeta(value: unknown): LastBackupMeta | null {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  const row = value as Record<string, unknown>;
+  if (typeof row.exportedAtIso !== 'string' || Number.isNaN(Date.parse(row.exportedAtIso))) {
+    return null;
+  }
+  if (row.format !== 'zip' && row.format !== 'sqlite' && row.format !== 'json') return null;
+  return {
+    exportedAtIso: row.exportedAtIso,
+    format: row.format,
+    ...(typeof row.fileName === 'string' && row.fileName ? { fileName: row.fileName } : {}),
+    ...(typeof row.contentFingerprint === 'string' && row.contentFingerprint
+      ? { contentFingerprint: row.contentFingerprint }
+      : {}),
+  };
+}
+
 export function evaluateBackupStatus(
   snapshot: WorkspaceSnapshot,
   lastBackup: LastBackupMeta | null,
@@ -413,8 +430,9 @@ export function evaluateBackupStatus(
   const latestChangeLabel = formatLocalDateTimeReadable(latestRecordUpdatedAt);
   const hasRealData = hasNonTestingWorkspaceData(snapshot);
 
-  const exportMs = lastBackup ? new Date(lastBackup.exportedAtIso).getTime() : NaN;
-  const activeBackup = lastBackup && !Number.isNaN(exportMs) ? lastBackup : null;
+  const validLastBackup = normalizeLastBackupMeta(lastBackup);
+  const exportMs = validLastBackup ? new Date(validLastBackup.exportedAtIso).getTime() : NaN;
+  const activeBackup = validLastBackup && !Number.isNaN(exportMs) ? validLastBackup : null;
   const restoreMeta = snapshot.settings.lastRestoreMeta;
   const restoreMs = restoreMeta ? new Date(restoreMeta.restoredAtIso).getTime() : NaN;
   const activeRestore =

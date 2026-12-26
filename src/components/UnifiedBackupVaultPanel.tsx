@@ -459,7 +459,6 @@ export function UnifiedBackupVaultPanel({
       {vaultError && (
         <div
           role="alert"
-          aria-live="polite"
           className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-base text-[var(--workspace-ink)]"
         >
           {vaultError}
