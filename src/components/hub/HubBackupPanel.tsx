@@ -340,7 +340,7 @@ export function HubBackupPanel({
 
     {/* Downloadable Redundant Full-System Backups */}
     <div className="space-y-3">
-      <div className="space-y-1">
+      <div className="space-y-2">
         <div className={`${CLASSES.o} text-[var(--workspace-muted)]`}>
           Downloadable Backups
         </div>

@@ -721,7 +721,7 @@ export function HerdCareJournal({
                     </button>
                   </div>
                 ) : (
-                  <div className="cla flex items-center gap-0.5 shrink-0">
+                  <div className="cla flex items-center gap-2 shrink-0">
                     {onEditCareLog && (
                       <button
                         type="button"
