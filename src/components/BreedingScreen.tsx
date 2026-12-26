@@ -44,6 +44,30 @@ export function BreedingScreen(props: BreedingScreenProps) {
   );
   const geneticsPanelOn = isModulePanelOn('genetics');
   const bindings: BreedingScreenDeps = useBreedingBindings(props);
+  const {
+    speciesProfile,
+    breedingCertPreview,
+    setBreedingCertPreview,
+    animals,
+    herdById,
+    breedings,
+    onSaveImportedBreedings,
+    serviceFeeDirection,
+    effectiveWeightUnit,
+    settings,
+    resolvedCurrency,
+    usingQuickSire,
+    usingQuickDam,
+    status,
+    selectedSire,
+    selectedDam,
+    notes,
+    bredDateIso,
+    females,
+    baseId,
+    tasks,
+    males,
+  } = bindings;
 
   // One certificate document for the preview and the `.PDF` download, so the button cannot print a
   // document the screen is not showing. The workspace name stays empty here: the domain resolver
@@ -54,15 +78,15 @@ export function BreedingScreen(props: BreedingScreenProps) {
   }): string =>
     generateBreedingCertificateHtml(
       preview.breeding,
-      bindings.herdById.get(preview.breeding.sireId),
-      bindings.herdById.get(preview.breeding.damId),
-      bindings.speciesProfile,
-      bindings.settings ?? {
+      herdById.get(preview.breeding.sireId),
+      herdById.get(preview.breeding.damId),
+      speciesProfile,
+      settings ?? {
         id: 'default',
         workspaceName: '',
         breederName: '',
         preferredUnit: 'lbs_oz',
-        defaultSpecies: bindings.speciesProfile.name,
+        defaultSpecies: speciesProfile.name,
         pinnedLandingSpecies: '',
         defaultGenerations: 5,
         themeMode: 'light',
@@ -73,37 +97,37 @@ export function BreedingScreen(props: BreedingScreenProps) {
 
   return (
     <div className="space-y-6">
-      {bindings.onSaveImportedBreedings && (
-        <KindlingCsvImportCard animals={bindings.animals} breedings={bindings.breedings} onSave={bindings.onSaveImportedBreedings} />
+      {onSaveImportedBreedings && (
+        <KindlingCsvImportCard animals={animals} breedings={breedings} onSave={onSaveImportedBreedings} />
       )}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
       <PairingLoggerSection
-        animals={bindings.animals}
+        animals={animals}
         archivedCount={bindings.archivedCount}
         archivedDamSelection={bindings.archivedDamSelection}
         archivedSireSelection={bindings.archivedSireSelection}
         autoCascade={bindings.autoCascade}
-        baseId={bindings.baseId}
-        bredDateIso={bindings.bredDateIso}
+        baseId={baseId}
+        bredDateIso={bredDateIso}
         breedingDraftRestored={bindings.breedingDraftRestored}
         breedingSubmitLock={bindings.breedingSubmitLock}
         canSubmitBreeding={bindings.canSubmitBreeding}
         cancelEditPairing={bindings.cancelEditPairing}
         damId={bindings.damId}
         editingPairing={bindings.editingPairing}
-        females={bindings.females}
+        females={females}
         geneticsPanelOn={geneticsPanelOn}
         handleLogSubmit={bindings.handleLogSubmit}
         includeArchivedParents={bindings.includeArchivedParents}
         loggerSectionRef={bindings.loggerSectionRef}
-        males={bindings.males}
-        notes={bindings.notes}
+        males={males}
+        notes={notes}
         previewTasks={bindings.previewTasks}
         quickDamName={bindings.quickDamName}
         quickSireName={bindings.quickSireName}
-        resolvedCurrency={bindings.resolvedCurrency}
+        resolvedCurrency={resolvedCurrency}
         resolvedSchedule={bindings.resolvedSchedule}
-        serviceFeeDirection={bindings.serviceFeeDirection}
+        serviceFeeDirection={serviceFeeDirection}
         serviceFeeInput={bindings.serviceFeeInput}
         setAutoCascade={bindings.setAutoCascade}
         setBredDateIso={bindings.setBredDateIso}
@@ -119,11 +143,11 @@ export function BreedingScreen(props: BreedingScreenProps) {
         setSireId={bindings.setSireId}
         setStatus={bindings.setStatus}
         sireId={bindings.sireId}
-        speciesProfile={bindings.speciesProfile}
-        status={bindings.status}
-        tasks={bindings.tasks}
-        usingQuickDam={bindings.usingQuickDam}
-        usingQuickSire={bindings.usingQuickSire}
+        speciesProfile={speciesProfile}
+        status={status}
+        tasks={tasks}
+        usingQuickDam={usingQuickDam}
+        usingQuickSire={usingQuickSire}
       />
       <ModuleOwned moduleId="genetics" label="Wright COI & Punnett Breakdown">
         <GeneticsBreakdownSection
@@ -131,12 +155,12 @@ export function BreedingScreen(props: BreedingScreenProps) {
           damProvenance={bindings.damProvenance}
           geneticsPreview={bindings.geneticsPreview}
           pairingCarrierRisks={bindings.pairingCarrierRisks}
-          selectedDam={bindings.selectedDam}
-          selectedSire={bindings.selectedSire}
+          selectedDam={selectedDam}
+          selectedSire={selectedSire}
           sireProvenance={bindings.sireProvenance}
-          speciesProfile={bindings.speciesProfile}
-          usingQuickDam={bindings.usingQuickDam}
-          usingQuickSire={bindings.usingQuickSire}
+          speciesProfile={speciesProfile}
+          usingQuickDam={usingQuickDam}
+          usingQuickSire={usingQuickSire}
         />
       </ModuleOwned>
       </div>
@@ -165,68 +189,68 @@ export function BreedingScreen(props: BreedingScreenProps) {
       </div>
       <BreedingLabsPanels
         activeData={bindings.activeData}
-        animals={bindings.animals}
-        breedings={bindings.breedings}
-        effectiveWeightUnit={bindings.effectiveWeightUnit}
-        females={bindings.females}
+        animals={animals}
+        breedings={breedings}
+        effectiveWeightUnit={effectiveWeightUnit}
+        females={females}
         handleLoadPairingFromMatrix={bindings.handleLoadPairingFromMatrix}
-        herdById={bindings.herdById}
-        males={bindings.males}
-        selectedDam={bindings.selectedDam}
-        selectedSire={bindings.selectedSire}
-        speciesProfile={bindings.speciesProfile}
+        herdById={herdById}
+        males={males}
+        selectedDam={selectedDam}
+        selectedSire={selectedSire}
+        speciesProfile={speciesProfile}
       />
       <BreedingCalendarModal
         isOpen={calendarModalOpen}
         onClose={() => setCalendarModalOpen(false)}
-        speciesProfile={bindings.speciesProfile}
-        breedings={bindings.breedings}
-        tasks={bindings.tasks}
+        speciesProfile={speciesProfile}
+        breedings={breedings}
+        tasks={tasks}
         shows={bindings.shows}
-        animals={bindings.animals}
-        settings={bindings.settings}
+        animals={animals}
+        settings={settings}
         onUpdateSettings={bindings.onUpdateSettings}
       />
       <BreedingLedgerSection
         addWeanedKitsToHerd={bindings.addWeanedKitsToHerd}
-        animals={bindings.animals}
-        bredDateIso={bindings.bredDateIso}
+        animals={animals}
+        bredDateIso={bredDateIso}
         breedingVirtual={bindings.breedingVirtual}
-        breedings={bindings.breedings}
+        breedings={breedings}
         filteredBreedings={bindings.filteredBreedings}
         kindlingKitsResultByBreedingId={bindings.kindlingKitsResultByBreedingId}
         ledgerQuery={bindings.ledgerQuery}
         ledgerStatusFilter={bindings.ledgerStatusFilter}
-        notes={bindings.notes}
+        notes={notes}
         onDeleteBreeding={bindings.onDeleteBreeding}
         onGoToHerd={props.onGoToHerd}
         onRecalculatePostBirthTasks={bindings.onRecalculatePostBirthTasks}
         openOutcomeModal={bindings.openOutcomeModal}
         pendingDeleteBreedingId={bindings.pendingDeleteBreedingId}
         recalcTasksLock={bindings.recalcTasksLock}
-        resolvedCurrency={bindings.resolvedCurrency}
-        serviceFeeDirection={bindings.serviceFeeDirection}
-        setBreedingCertPreview={bindings.setBreedingCertPreview}
+        resolvedCurrency={resolvedCurrency}
+        serviceFeeDirection={serviceFeeDirection}
+        setBreedingCertPreview={setBreedingCertPreview}
         setLedgerQuery={bindings.setLedgerQuery}
         setLedgerStatusFilter={bindings.setLedgerStatusFilter}
         setPendingDeleteBreedingId={bindings.setPendingDeleteBreedingId}
-        speciesProfile={bindings.speciesProfile}
+        speciesProfile={speciesProfile}
         stalePostBirthByBreedingId={bindings.stalePostBirthByBreedingId}
-        status={bindings.status}
+        status={status}
         weanedKitBusyId={bindings.weanedKitBusyId}
         weanedKitsResultByBreedingId={bindings.weanedKitsResultByBreedingId}
         windowedBreedings={bindings.windowedBreedings}
       />
       <LitterOutcomeModal
-        animals={bindings.animals}
-        baseId={bindings.baseId}
+        animals={animals}
+        baseId={baseId}
         closeOutcomeModal={bindings.closeOutcomeModal}
         editingRecord={bindings.editingRecord}
-        effectiveWeightUnit={bindings.effectiveWeightUnit}
+        effectiveWeightUnit={effectiveWeightUnit}
         hasLitterTattooConflict={bindings.hasLitterTattooConflict}
         idLabels={bindings.idLabels}
         litterTattooConflicts={bindings.litterTattooConflicts}
-        notes={bindings.notes}
+        notes={notes}
         onGoToHerd={props.onGoToHerd}
         outBirthIso={bindings.outBirthIso}
         outConflictError={bindings.outConflictError}
@@ -255,7 +279,7 @@ export function BreedingScreen(props: BreedingScreenProps) {
         outcomeMissedCleanupCount={bindings.outcomeMissedCleanupCount}
         outcomeStalePostBirth={bindings.outcomeStalePostBirth}
         outcomeSubmitLock={bindings.outcomeSubmitLock}
-        setBreedingCertPreview={bindings.setBreedingCertPreview}
+        setBreedingCertPreview={setBreedingCertPreview}
         setOutBirthIso={bindings.setOutBirthIso}
         setOutConflictError={bindings.setOutConflictError}
         setOutFostered={bindings.setOutFostered}
@@ -273,32 +297,32 @@ export function BreedingScreen(props: BreedingScreenProps) {
         setOutUltrasoundResult={bindings.setOutUltrasoundResult}
         setOutWeaned={bindings.setOutWeaned}
         setOutWeanedDateIso={bindings.setOutWeanedDateIso}
-        speciesProfile={bindings.speciesProfile}
-        status={bindings.status}
+        speciesProfile={speciesProfile}
+        status={status}
         submitOutcome={bindings.submitOutcome}
         syncOffspringDraftCount={bindings.syncOffspringDraftCount}
         weightInputMeta={bindings.weightInputMeta}
       />
-      {bindings.breedingCertPreview && (
+      {breedingCertPreview && (
         <PrintPreviewModal
-          title={`Breeding Certificate — ${bindings.breedingCertPreview.breeding.damName} × ${bindings.breedingCertPreview.breeding.sireName}`}
-          filename={buildBreedingCertificateFileName(bindings.breedingCertPreview.breeding)}
-          htmlContent={buildCertificateHtml(bindings.breedingCertPreview)}
+          title={`Breeding Certificate — ${breedingCertPreview.breeding.damName} × ${breedingCertPreview.breeding.sireName}`}
+          filename={buildBreedingCertificateFileName(breedingCertPreview.breeding)}
+          htmlContent={buildCertificateHtml(breedingCertPreview)}
           onDownloadPdf={async () => {
-            const current = bindings.breedingCertPreview;
+            const current = breedingCertPreview;
             if (!current) return;
             const { buildAndDownloadCertificatePdf } = await import('../app/pedigreePdfActions');
             await buildAndDownloadCertificatePdf({
               breeding: current.breeding,
-              sire: bindings.herdById.get(current.breeding.sireId),
-              dam: bindings.herdById.get(current.breeding.damId),
-              speciesProfile: bindings.speciesProfile,
-              settings: bindings.settings ?? {
+              sire: herdById.get(current.breeding.sireId),
+              dam: herdById.get(current.breeding.damId),
+              speciesProfile: speciesProfile,
+              settings: settings ?? {
                 id: 'default',
                 workspaceName: '',
                 breederName: '',
                 preferredUnit: 'lbs_oz',
-                defaultSpecies: bindings.speciesProfile.name,
+                defaultSpecies: speciesProfile.name,
                 pinnedLandingSpecies: '',
                 defaultGenerations: 5,
                 themeMode: 'light',
@@ -318,9 +342,9 @@ export function BreedingScreen(props: BreedingScreenProps) {
               </span>
               <input
                 type="text"
-                value={bindings.breedingCertPreview.customNotes}
+                value={breedingCertPreview.customNotes}
                 onChange={(e) =>
-                  bindings.setBreedingCertPreview((prev) =>
+                  setBreedingCertPreview((prev) =>
                     prev ? { ...prev, customNotes: e.target.value } : null
                   )
                 }
@@ -330,7 +354,7 @@ export function BreedingScreen(props: BreedingScreenProps) {
               />
             </div>
           }
-          onClose={() => bindings.setBreedingCertPreview(null)}
+          onClose={() => setBreedingCertPreview(null)}
         />
       )}
     </div>

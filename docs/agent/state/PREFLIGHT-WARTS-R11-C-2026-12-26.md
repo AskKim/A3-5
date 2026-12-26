@@ -19,7 +19,7 @@ Three duplicated 8-line prop-plumbing windows became one typed deps object per p
 | 2 | `src/components/HerdScreen.tsx` line 1747 | `src/components/herd/HerdOverlays.tsx` | `HerdOverlaysDeps` (alias `HerdOverlaysProps`) | 72 |
 | 3 | `src/components/HerdScreen.tsx` line 1255 | `src/components/herd/AnimalProfileView.tsx` | `AnimalProfileViewDeps` (alias `AnimalProfileViewProps`) | 86 |
 
-Pair 1: `BreedingScreen` keeps the hook result in one `const bindings: BreedingScreenDeps = useBreedingBindings(props)` and reads each field from `bindings`; the old 135-name destructuring list is gone. The hook already returns the full 139-field object, so no field was added or dropped.
+Pair 1: `BreedingScreen` keeps the hook result in one `const bindings: BreedingScreenDeps = useBreedingBindings(props)` and reads fields from `bindings` (a short local alias subset of the most-used fields keeps the bundle size down); the old 135-name destructuring list is gone. The hook already returns the full 139-field object, so no field was added or dropped.
 
 Pair 2: `HerdScreen` passes `<HerdOverlays deps={{ ... }} />` with the same 72 field names and values it passed before; `HerdOverlays` takes `{ deps }: { deps: HerdOverlaysDeps }` and reads `deps`.
 
@@ -39,12 +39,12 @@ Pair 3: `HerdScreen` passes `<AnimalProfileView deps={{ ... }} />` with the same
 - Unit tests for the touched files (16 files, 324 tests) — PASS.
 - `npm run verify:test-baseline` — PASS (7414 tests, none failed).
 - `npm run verify:gates` — PASS.
-- `npm run build` — PASS; measured keeper precache 121 entries / 4682.92 KiB.
+- `npm run build` — PASS; measured keeper precache 121 entries / 4682.75 KiB.
 - `npm run verify:chunks` — PASS; measured 107 chunks, 575 static edges, largest code chunk 367 KiB, precache 121 entries / 4685 KiB of 4686 KiB, boot 18 chunks / 1216 KiB.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-- `BreedingScreenDeps` is `ReturnType<typeof useBreedingBindings>`, with `BreedingBindings` kept as an alias for existing panel `Pick<BreedingBindings, …>` types; `BreedingScreen` reads one `bindings` object instead of destructuring the long list.
+- `BreedingScreenDeps` is `ReturnType<typeof useBreedingBindings>`, with `BreedingBindings` kept as an alias for existing panel `Pick<BreedingBindings, …>` types; `BreedingScreen` reads one `bindings` object instead of destructuring the long list, with a 22-field hot local alias subset for entry size.
 - `HerdOverlaysDeps` replaces the old `HerdOverlaysProps` interface body; `HerdOverlaysProps` remains as an alias so existing test helpers keep typing the deps object. The component receives `{ deps }`; hot fields are bound locally inside the receiver to stay under the bundle budget, and the call site passes the same 72 fields inside `deps={{ … }}`.
 - `AnimalProfileViewDeps` replaces the old `AnimalProfileViewProps` interface body; `AnimalProfileViewProps` remains as an alias. The component receives `{ deps }`; `editingCareLogId = null` and `breedings = []` defaults and `alleleInference` narrowing are preserved, and hot fields are bound locally to stay under the bundle budget.
 - No field was added or dropped: every old destructured/prop name is present in its object type and every value at the call site is the same expression.
