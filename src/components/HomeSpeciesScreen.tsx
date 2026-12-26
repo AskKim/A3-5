@@ -17,11 +17,10 @@ import {
   ArrowLeftRight,
   Check,
   Plus,
-  RefreshCw,
   ShieldAlert,
   StickyNote,
 } from 'lucide-react';
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useId, useMemo, useRef, useState } from 'react';
 import {
   buildWithdrawalByAnimalMap,
   evaluateSpeciesActiveWithdrawalsAlert,
@@ -76,62 +75,6 @@ export function HomeSpeciesScreen({
   if (!snapshot) {
     throw new Error('HomeSpeciesScreen requires a snapshot or a store with a snapshot.');
   }
-  const [updateReady, setUpdateReady] = useState(false);
-  const [applyingUpdate, setApplyingUpdate] = useState(false);
-  useEffect(() => {
-    let inFlight = false;
-    let reported = false;
-    const check = async () => {
-      if (reported || document.visibilityState === 'hidden' || !navigator.onLine || inFlight) return;
-      inFlight = true;
-      try {
-        const base = import.meta.env.BASE_URL || '/';
-        const res = await fetch(`${base.endsWith('/') ? base : `${base}/`}build.json?_=${Date.now()}`, { cache: 'no-store' });
-        if (!res.ok) return;
-        const type = res.headers.get('content-type') || '';
-        if (type && !/json|text\/plain/i.test(type)) return;
-        const manifest = await res.json();
-        if (manifest?.dev === true) return;
-        const pick = (v: unknown) => typeof v === 'string' ? (v.trim().split('/').pop() ?? '').split('?')[0] : '';
-        const deployedCommit = typeof manifest?.commit === 'string' ? manifest.commit.trim() : '';
-        const runningCommit = String(import.meta.env?.VITE_BUILD_COMMIT ?? '').trim();
-        const entry = document.querySelector('script[type="module"][src]')?.getAttribute('src');
-        const stale =
-          (Boolean(deployedCommit) && Boolean(runningCommit) && runningCommit !== 'unknown' && deployedCommit !== runningCommit) ||
-          (Boolean(pick(manifest?.entry)) && Boolean(pick(entry)) && pick(manifest?.entry) !== pick(entry));
-        if (stale) {
-          reported = true;
-          setUpdateReady(true);
-        }
-      } catch {
-        // Offline, a captive answer or a missing manifest cannot prove a newer build is served.
-      } finally {
-        inFlight = false;
-      }
-    };
-    const timer = window.setInterval(() => { void check(); }, 15_000);
-    return () => window.clearInterval(timer);
-  }, []);
-  const applyHomeUpdate = async () => {
-    if (applyingUpdate) return;
-    setApplyingUpdate(true);
-    try {
-      for (const reg of await navigator.serviceWorker.getRegistrations()) await reg.unregister();
-    } catch {
-      // A browser that refuses to unregister the worker still gets the fresh reload below.
-    }
-    try {
-      for (const name of await caches.keys()) {
-        if (name === 'pedigree-manual-offline' || name === 'pedigree-share-inbox') continue;
-        if (/workbox|precache/i.test(name)) await caches.delete(name);
-      }
-    } catch {
-      // Build-cache cleanup is best effort; keeper rows live in SQLite/IndexedDB, not Cache Storage.
-    }
-    const url = new URL(window.location.href);
-    url.searchParams.set('fresh', String(Date.now()));
-    window.location.replace(url.toString());
-  };
   const [draggedSpeciesId, setDraggedSpeciesId] = useState<string | null>(null);
   const [dragOverSpeciesId, setDragOverSpeciesId] = useState<string | null>(null);
   const [agendaOpen, setAgendaOpen] = useState(false);
@@ -336,31 +279,6 @@ export function HomeSpeciesScreen({
     <div className="flex flex-col gap-4">
       {/* Slim sample bar: not dismissible; Delete dropdown removes per species or all. */}
       <SampleDataNotice snapshot={snapshot} slim onRemoveAllSampleData={onRemoveAllSampleData} onRemoveSpeciesSampleData={onRemoveSpeciesSampleData} />
-      {updateReady && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="bg-(--workspace-sage-tint) border border-(--workspace-sage) text-(--workspace-ink) rounded-xl px-4 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2.5"
-        >
-          <div className="flex items-start gap-2 min-w-0">
-            <RefreshCw className="w-4 h-4 text-(--workspace-sage) shrink-0 mt-0.5" aria-hidden="true" />
-            <div>
-              <div className="font-semibold">App Update Ready</div>
-              <div className="text-(--workspace-muted)">
-                A newer version of The Free Pedigree Project is ready. Apply now to reload cleanly across open tabs.
-              </div>
-            </div>
-          </div>
-          <button
-            type="button"
-            disabled={applyingUpdate}
-            onClick={() => void applyHomeUpdate()}
-            className="min-h-11 max-w-full px-3 py-1 rounded-lg bg-(--workspace-sage) text-(--workspace-on-sage) text-[11px] font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {applyingUpdate ? 'Applying Update...' : 'Apply Update & Reload'}
-          </button>
-        </div>
-      )}
       {/* Workspace title header. The page title comes first, then the pre-alpha notice. (ALLSPECIES-HEADER-ORDER-1) */}
       <section className="space-y-3.5">
         <div className="space-y-1.5 max-w-2xl">

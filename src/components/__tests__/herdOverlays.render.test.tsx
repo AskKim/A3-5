@@ -388,6 +388,7 @@ function herdOverlayProps(overrides: Partial<HerdOverlaysProps> = {}): HerdOverl
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
+  window.history.replaceState(null, '', window.location.pathname);
   modalProbe.throwAnimal = false;
   modalProbe.throwSpecies = false;
   modalProbe.throwCold = false;
@@ -507,6 +508,26 @@ describe('HerdOverlays — the lazy dialogs it opens', () => {
     expect(await screen.findByRole('dialog', { name: 'Animal Editor Stub' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'open-recovery-backups' }));
     expect(props.setShowAnimalModal).toHaveBeenCalledWith(false);
+    expect(onOpenImportExportHub).toHaveBeenCalledWith('backup');
+  });
+
+  it('waits for the editor modal entry to pop before opening Recovery & Backups', async () => {
+    const onOpenImportExportHub = vi.fn();
+    const props = herdOverlayProps({ showAnimalModal: true, onOpenImportExportHub });
+    window.history.replaceState(
+      { pedigreeModal: true, modalDepth: 1 },
+      '',
+      window.location.href
+    );
+    render(<HerdOverlays deps={props} />);
+
+    expect(await screen.findByRole('dialog', { name: 'Animal Editor Stub' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'open-recovery-backups' }));
+    expect(props.setShowAnimalModal).toHaveBeenCalledWith(false);
+    expect(onOpenImportExportHub).not.toHaveBeenCalled();
+
+    window.dispatchEvent(new PopStateEvent('popstate'));
+    expect(onOpenImportExportHub).toHaveBeenCalledTimes(1);
     expect(onOpenImportExportHub).toHaveBeenCalledWith('backup');
   });
 

@@ -26,6 +26,7 @@ import {
   type AdminWorkflowEntry,
 } from '../app/adminWorkflows';
 import { DialogShell } from './DialogShell';
+import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 
 interface AdminWorkflowsScreenProps {
   onBackToAdmin: () => void;
@@ -73,6 +74,14 @@ export function AdminWorkflowsScreen({ onBackToAdmin }: AdminWorkflowsScreenProp
     ADMIN_WORKFLOWS.find((entry) => entry.file === openFile) ?? hashEntry;
   // An id that names nothing is said out loud, not left as a blank panel.
   const missingId = hashId && !hashEntry ? hashId : null;
+  const closeSummary = () => {
+    setOpenFile(null);
+    setHashId('');
+  };
+  const summaryDialogRef = useAccessibleDialog({
+    isOpen: Boolean(openEntry),
+    onClose: closeSummary,
+  });
 
   return (
     <section className="space-y-5" aria-labelledby="page-title">
@@ -152,15 +161,8 @@ export function AdminWorkflowsScreen({ onBackToAdmin }: AdminWorkflowsScreenProp
                 <button
                   type="button"
                   onClick={() => {
-                    const nextHash = entry.file.split('/').pop() ?? '';
                     setOpenFile(entry.file);
-                    // A push, not a replace: Back then returns to the list and closes the panel.
-                    const currentState =
-                      window.history.state && typeof window.history.state === 'object'
-                        ? window.history.state
-                        : null;
-                    window.history.pushState(currentState, '', `#${nextHash}`);
-                    setHashId(nextHash);
+                    setHashId('');
                   }}
                   aria-label={`Read the human summary for ${entry.name}`}
                   className="min-h-[32px] min-w-[32px] shrink-0 inline-flex items-center justify-center rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)]"
@@ -175,8 +177,9 @@ export function AdminWorkflowsScreen({ onBackToAdmin }: AdminWorkflowsScreenProp
 
       {openEntry ? (
         <DialogShell
+          dialogRef={summaryDialogRef}
           ariaLabelledBy="admin-workflow-summary-title"
-          onBackdropDismiss={() => setOpenFile(null)}
+          onBackdropDismiss={closeSummary}
           tabIndex={undefined}
           className="fixed inset-0 kb-overlay-lg z-(--z-modal) flex items-start justify-center overflow-hidden bg-black/40"
         >
@@ -198,11 +201,7 @@ export function AdminWorkflowsScreen({ onBackToAdmin }: AdminWorkflowsScreenProp
               </div>
               <button
                 type="button"
-                onClick={() => {
-                  setOpenFile(null);
-                  window.history.replaceState(null, '', window.location.pathname);
-                  setHashId('');
-                }}
+                onClick={closeSummary}
                 className="min-h-[36px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
               >
                 <X className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
