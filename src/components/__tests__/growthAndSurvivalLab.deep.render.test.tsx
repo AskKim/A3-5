@@ -304,7 +304,9 @@ describe('GrowthAndSurvivalLab growth tab', () => {
     expect(rowsOf(table)).toBe(1);
     expect(screen.getByRole('status').textContent).toContain('1 of 2');
     fireEvent.change(filter, { target: { value: 'zzz' } });
-    expect(screen.getByText('No animal matches this filter.')).toBeTruthy();
+    expect(
+      screen.getByText('No animal matches this filter. Clear the filter to show every animal.')
+    ).toBeTruthy();
 
     // The filter survives a sort change, and both forms show the same order after every sort.
     fireEvent.change(filter, { target: { value: '' } });
