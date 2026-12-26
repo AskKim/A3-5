@@ -809,8 +809,11 @@ export function HubImportsPanel({
                     ).{' '}
                     {replaceImpact.currentAnimalsNotInIncoming > 0 && (
                       <strong className={HUB_CLASS_8}>
-                        {replaceImpact.currentAnimalsNotInIncoming}{' '}
-                        existing local animals are not in this backup
+                        {countLabel(
+                          replaceImpact.currentAnimalsNotInIncoming,
+                          'existing local animal'
+                        )}{' '}
+                        {replaceImpact.currentAnimalsNotInIncoming === 1 ? 'is' : 'are'} not in this backup
                         {droppedPreview.length > 0 && !showAllDroppedAnimals
                           ? `: ${droppedPreview.join(', ')}${
                               droppedRestCount > 0 ? `, and ${droppedRestCount} more` : ''
