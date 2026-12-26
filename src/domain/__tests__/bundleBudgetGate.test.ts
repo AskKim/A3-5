@@ -67,6 +67,21 @@ describe('bundle budget gate', () => {
     expect(lines.join('\n')).not.toContain('dev ');
   });
 
+  it('reports unlisted boot chunks as grouping/allowlist issues instead of size ceilings', () => {
+    const stderr = [
+      '[verify:chunks] FAIL — 1 bundle budget failure(s):',
+      '  - boot closure gained 1 chunk(s) — lazy-load them or declare them: routePaths',
+    ].join('\n');
+
+    const line = budgetFailureLine('keeper (base /)', stderr);
+
+    expect(line).toBe(
+      'keeper boot: unlisted boot chunk(s): routePaths (not over size ceiling — group in vite.config.ts or lazy-load)'
+    );
+    expect(line).not.toContain('biggest file');
+    expect(line.length).toBeLessThanOrEqual(140);
+  });
+
   it('says a ceiling failed when the check exits red without a failure line', () => {
     expect(summariseBudgetFailure('')).toBe('the bundle budget check failed without naming a ceiling');
     expect(summariseBudgetFailure('[verify:chunks] PASS — nothing here')).toBe(

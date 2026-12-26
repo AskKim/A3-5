@@ -147,6 +147,12 @@ jobs:
               post_status "success" "preflight passed ($FLAGS)"
               echo "Queue preflight passed ($FLAGS)."
             else
+              if ! npm run relock:boot >/tmp/preflight-relock.log 2>&1; then
+                DRIFTED=$(grep -E '\[relock:boot\] .+ CHANGED' /tmp/preflight-relock.log | awk '{print $2}' | paste -sd ',' - || true)
+                post_status "failure" "preflight: boot-entry lock mismatch (${DRIFTED:-locked file}) — run npm run relock:boot -- --write"
+                cat /tmp/preflight-relock.log
+                exit 1
+              fi
               # Fail fast on ~9s build/budget checks before waking the train or running the ~3m unit suite.
               if ! (npm run verify:audit-budget -- --build && npm run verify:syntax-floor && npm run verify:bundle-budget -- --reuse-keeper-dist) >/tmp/preflight-build.log 2>&1; then
                 FIRST_FAIL=$(grep -m1 -E 'FAIL|ceiling|error|Error:' /tmp/preflight-build.log || echo "build/budget check failed")
