@@ -114,7 +114,15 @@ export function promptsProsePlugin(): Plugin {
       if (id === RESOLVED_ADMIN_DATA_MODULE_ID) {
         const adminDocs: Record<string, string> = {};
         for (const name of ADMIN_DOC_FILES) {
-          adminDocs[name] = readFileSync(path.join(root, 'src', 'app', 'adminDocs', name), 'utf8');
+          const docPath = path.join(root, 'src', 'app', 'adminDocs', name);
+          if (!existsSync(docPath)) {
+            console.warn(
+              `[prompts-prose-compressed] Missing Admin doc src/app/adminDocs/${name}. Using a short notice in this build.`
+            );
+            adminDocs[name] = 'This file is not present in this build.';
+            continue;
+          }
+          adminDocs[name] = readFileSync(docPath, 'utf8');
         }
         // Only the fields the Admin screens render travel in the install payload. The register's
         // gate-only fields (`note`, `plan` and each evidence anchor's `contains`) stay in the
