@@ -43,7 +43,7 @@ ones that fail when the seam is broken.
 | Routes and module hiding | `src/components/routes/index.tsx`, `src/app/moduleHiderIds.ts`, `src/app/moduleSharedCode.ts`, `scripts/vite-plugin-omit-hidden-screens.ts` | § 4 | `verify:module-hidability`, `verify:hidden-omission` |
 | Decision ledger | `docs/decisions/decisions.json`, `scripts/verify-decisions.ts` | § 5 | `verify:decisions` |
 | Service worker / PWA | `vite.config.ts`, `src/sw.ts`, `src/storage/pwaUpdateManager.ts` | § 6 | `verify:chunks`, `verify:hidden-omission` |
-| Prompts manifest | `prompts/**`, `src/domain/promptsCatalog.ts`, the Prompts screen | § 7 | `audit:docs` |
+| Prompts manifest | `prompts/**`, `src/domain/promptsCatalog.ts`, the Prompts screen | § 7 | `npm run audit:docs -- --check` (manual) |
 | Importer / exporter registry | `src/domain/importers/registry.ts`, `src/domain/exporters/registry.ts`, `src/app/moduleHiderIds.ts` | § 8 | `verify:module-hidability`, `verify:layers` |
 
 ### 1. Boot and the composition root

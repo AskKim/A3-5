@@ -18,6 +18,18 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-26 00:24 CST — bo
+
+- Did: Added the two restored manual checks audit:docs and verify:live-docs to prompts/preflight/uni/manifest/preflight.manifest.json coverage.excludedGates with reasons, because preflight:lint refuses a gate-like script no step prompt runs.
+- Ref: preflight:lint PASS, gen-preflight --check PASS; findings page updated; no master prompt, gate list, workflow or app code changed.
+- Do not repeat: Nothing; re-land through the Merge Train.
+
+### 2026-12-26 00:15 CST — bo
+
+- Did: Restored the removed verify:live-docs and audit:docs npm scripts and their script files from 78c9839bf^, corrected live docs claims to manual checks, removed 22 stale scripts/README rows so audit:docs runs green, and added the dated findings page.
+- Ref: docs/agent/findings/2026-12-26-removed-docs-commands.md lists every mention with its decision; on a clean clone verify:live-docs PASS 145 pages, audit:docs -- --check 0 findings, tsc 0; verify:gates reports 8 of 31 red only because packages/engine is empty; no app code, gate, workflow, AGENTS.md, prompt or packages/engine changed.
+- Do not repeat: Nothing; land through the Merge Train while origin/main is green.
+
 ### 2026-12-25 23:44 CST — bo
 
 - Did: R11 cluster C prop plumbing: BreedingScreen now reads the 139-field BreedingScreenDeps object directly, HerdScreen passes one 72-field HerdOverlaysDeps object and one 86-field AnimalProfileViewDeps object instead of repeating the flat prop lists; all field names and values stay the same, the pairs have zero matching 8-line windows, and the two large receivers bind hot fields locally so keeper precache stays inside budget.
