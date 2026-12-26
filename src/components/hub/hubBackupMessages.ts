@@ -2,7 +2,8 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * Plain sentences and byte sniffing shared by the hub backup and restore action units.
+ * PART 1 — FOR HUMANS: Plain sentences and byte sniffing shared by the hub backup and restore action units.
+ * PART 2 — FOR AI / DEVELOPERS: Extracted module; see parent panel/hook for wiring.
  */
 import type { PreRestoreArchiveInspection } from '../../domain/archiveInspector';
 import { isQuotaExceededError, writeStorageFullKnown } from '../../app/ports/storageProtection';

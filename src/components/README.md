@@ -411,6 +411,8 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `breeding/useBreedingBindings.tsx` | Every hook, handler, lock and gate behind the breeding screen, returned as typed bindings the panels take a slice of. |
 | `breeding/useBreedingLoggerForm.ts` | The pair logger form state, split out of `useBreedingBindings`. |
 | `breeding/useBreedingOutcomeFormState.ts` | The litter outcome modal's counts, ultrasound, milestones and task state, split out of `useBreedingBindings`. |
+| `breeding/useBreedingOutcomeModal.ts` | Litter outcome modal open/close, submission and follow-up actions, split out of `useBreedingBindings`. |
+| `breeding/useBreedingPairingPreview.ts` | Pairing preview calculations and conflict checks, split out of `useBreedingBindings`. |
 | `external-importer/ExternalImporterHeader.tsx` | The importer header: title, platform badge and summary line. |
 | `external-importer/PlatformSpeciesSelector.tsx` | Source-platform picker plus the instant-open default-species combobox, its listbox and its hint line. |
 | `external-importer/ArchiveStagingSection.tsx` | The multi-ZIP/CSV/JSON staging controls, the staged-file tray, the starter template download and the parse notices. |
@@ -420,7 +422,19 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `external-importer/ImportCommitSection.tsx` | The ZIP manifest inspector and the merge button with its running progress. |
 | `external-importer/useExternalImporterBindings.tsx` | Every hook, parser call, staged-archive state, lock and handler behind the importer, returned as typed bindings the sections take a slice of. |
 | `external-importer/externalImporterTypes.ts` | The importer's props contract. |
+| `external-importer/externalImporterMessages.ts` | Plain keeper sentences and receipt row counts for an external import. |
+| `external-importer/externalImporterStaging.ts` | Staging picked import files: read, size-check and add them to the tray. |
+| `external-importer/useExternalImporterArchivePreview.ts` | Off-thread archive parsing state for the external importer. |
+| `external-importer/useExternalImporterCommit.ts` | Commit, photo-optimisation and receipt state for the external importer. |
+| `external-importer/useExternalImporterDiagnostics.ts` | Diagnostic copy and starter-template download actions for the external importer. |
+| `external-importer/useExternalImporterSetup.ts` | Platform, species and CSV date-window state for the external importer. |
 | `external-importer/ownHerdRosterExport.ts` | Shared detector for the app's own Herd Records Spreadsheet preview, used by the review header, the 2B lines and the own-export block. |
+| `hub/hubBackupActionTypes.ts` | Parameter contract shared by the hub backup and restore action units. |
+| `hub/hubBackupArchiveActions.ts` | Complete and photos-only ZIP export handlers for the Import/Export hub. |
+| `hub/hubBackupExportSnapshot.ts` | Cold-store and sample-data preparation shared by the hub backup export handlers. |
+| `hub/hubBackupImportActions.ts` | Archive, SQLite and encrypted-backup restore handlers for the Import/Export hub. |
+| `hub/hubBackupJsonActions.ts` | JSON, SQLite and CSV export handlers for the Import/Export hub. |
+| `hub/hubBackupMessages.ts` | Plain sentences and byte sniffing shared by the hub backup and restore action units. |
 | `importExport/ExportersSection.tsx` | Hub section 03: the exporter grid and its category icons. |
 | `economics/ledgerDrafts.ts` | The economics ledger's draft types and pure record/form conversions. |
 | `economics/EconomicsHeaderBar.tsx` | The economics header bar and its four section tabs, with the per-section action cluster and the dismissable action notice. |

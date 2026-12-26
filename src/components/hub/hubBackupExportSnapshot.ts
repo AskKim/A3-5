@@ -2,7 +2,8 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * Cold-store and sample-data preparation shared by the hub backup export handlers.
+ * PART 1 — FOR HUMANS: Cold-store and sample-data preparation shared by the hub backup export handlers.
+ * PART 2 — FOR AI / DEVELOPERS: Extracted module; see parent panel/hook for wiring.
  */
 import type { WorkspaceSnapshot } from '../../domain/models';
 import {
