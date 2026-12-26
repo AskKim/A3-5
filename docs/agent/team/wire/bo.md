@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-26 03:42 CST — bo
+
+- Did: First keeper walk of the Growth & Survival Lab on AskKim/A3-5 origin/main 4bdd9be80: keeper build with the growth switch on for the walk, 390x844 and 1280x800, sample herd and empty workspace, doors from Breeding, Herd bulk compare, 1280 top nav and /growth/; wrote findings docs/agent/findings/KEEPER_WALK_GROWTH_2026-12-26.md and state page docs/agent/state/KEEPER_WALK_GROWTH_2026-12-26.md with 48 screenshots in docs/agent/state/growth-keeper-walk-2026-12-26/; fixed 4 rows red-first one commit each (4b9ad8950, 1987bba20, 88dc98935, a0ea6dfa8) with tests in src/components/__tests__/growthAndSurvivalLab.deep.render.test.tsx (29 passed)
+- Ref: 10 numbered rows: 4 fixed (empty survival copy names the Breeding Record screen; empty chart copy names Reference Curve Overlays, not left; preset no-match notices; survival ranking swipe hint) and 6 open with reasons (survival phone cards, unwired litter-weight button, blank-save goal curve, 44 px floor on a 1280 mouse, phone chart axis labels, dev sandbox switch on a stock keeper build shows doors that open a blank screen); tsc, build and verify:gates pass; docs rows in docs/README.md and docs/agent/README.md and LIVE_DOCS.txt
+- Do not repeat: Nothing from the owner unless the Merge Train refuses; main must be green before landing
+
 ### 2026-12-26 01:56 CST — bo
 
 - Did: Cluster E import fan-out: measured hook fan-out at threshold 20, split useStartupHydration (24 to 13), useHubBackupActions (22 to 5), useExternalImporterBindings (21 to 13) and useBreedingBindings (21 to 13) into same-folder units; kept useWorkspaceStore (66) on its documented closed boundary; public names/return shapes and callers unchanged; trimmed split build to 4683.05 KiB precache below pre-E ~4683.17 KiB; tsc, focused tests (22 files/331), verify:test-baseline (7414), verify:gates, build and verify:chunks (4686 of 4686, boot 1216) pass; state page PREFLIGHT-WARTS-R11-E-2026-12-26.md.
