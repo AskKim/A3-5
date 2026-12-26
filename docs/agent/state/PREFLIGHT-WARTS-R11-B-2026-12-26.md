@@ -32,7 +32,7 @@ Three switch dispatchers became typed handler tables, with one small named funct
 - `npx tsc --noEmit` — PASS.
 - Tests for the three files and the three new tests (7 files, 51 tests) — PASS.
 - `npm run build` — PASS; `verify:chunks` PASS, precache 4684 KiB of 4686 KiB.
-- `npm run verify:test-baseline` — PASS (see landing note).
+- `npm run verify:test-baseline` — PASS (7412 tests, none failed).
 - `npm run verify:gates` — PASS.
 
 ## PART 2 — FOR AI / DEVELOPERS
