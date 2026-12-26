@@ -27,6 +27,12 @@ import {
 import { freshReloadNowMs, withFreshReloadMarker } from '@utils/freshShellReload';
 import { NETWORK_RECOVERY_RECHECK_MS } from '@utils/timingConstants';
 import {
+  compareShellBuild,
+  runningShellCommit,
+  runningShellEntry,
+  shellManifestUrl,
+} from '@utils/staleShell';
+import {
   FRESH_PRECACHE_DONE,
   FRESH_PRECACHE_REQUEST,
   MANUAL_OFFLINE_CACHE_NAME,
@@ -66,6 +72,8 @@ export const UPDATE_NOTICE_REARM_MS = 6 * 60 * 60 * 1000;
 
 export const APPLY_UPDATE_TIMEOUT_MS = 10_000;
 const UPDATE_CHECK_TIMEOUT_MS = 8_000;
+/** How often an open page asks the served build manifest whether a newer build is deployed. */
+const DEPLOYED_BUILD_CHECK_INTERVAL_MS = 15_000;
 const APPLY_UPDATE_FAILED_MESSAGE = 'Update did not finish. Try again.';
 const APPLY_UPDATE_OFFLINE_MESSAGE = 'Go online, then try again.';
 
@@ -140,6 +148,10 @@ let teardownIdleWatchers: (() => void) | null = null;
 let deferredReloadFn: (() => void) | null = null;
 let offlineHelperMarkerTimer: ReturnType<typeof setTimeout> | null = null;
 let networkRecoveryTimer: ReturnType<typeof setTimeout> | null = null;
+let deployedBuildTimer: ReturnType<typeof setInterval> | null = null;
+let deployedBuildCheckInFlight = false;
+/** The notice came from `/build.json`, so no worker is waiting yet: Apply tears down to a fresh shell. */
+let deployedBuildNotice = false;
 const AUTO_APPLY_RETRY_MS = 250;
 const OFFLINE_HELPER_MARKER_CACHE = MANUAL_OFFLINE_CACHE_NAME;
 const OFFLINE_HELPER_MARKER_FILE = '__offline-helper-downloaded';
@@ -221,6 +233,12 @@ export function resetPwaUpdateManagerForTests(): void {
   clearAutoApplyTimers();
   clearApplyTimeout();
   clearNetworkRecoveryTimer();
+  if (deployedBuildTimer !== null) {
+    clearInterval(deployedBuildTimer);
+    deployedBuildTimer = null;
+  }
+  deployedBuildCheckInFlight = false;
+  deployedBuildNotice = false;
   if (offlineHelperMarkerTimer !== null) {
     clearTimeout(offlineHelperMarkerTimer);
     offlineHelperMarkerTimer = null;
@@ -716,6 +734,11 @@ export function initPwaUpdater(registerSWImpl: RegisterSwFn): void {
     watchOfflineHelperDownload();
   }
   ensureIdleWatchers();
+  if (deployedBuildTimer === null) {
+    deployedBuildTimer = setInterval(() => {
+      void checkDeployedBuildForUpdate();
+    }, DEPLOYED_BUILD_CHECK_INTERVAL_MS);
+  }
   const stopSchemaWatcher = subscribeDatabaseReloadRequired(() => {
     if (isDatabaseReloadRequired()) markPreUpgradeBackupVerified(currentState.preUpgradeBackupVerified);
   });
@@ -783,6 +806,41 @@ function watchOfflineHelperDownload(): void {
       });
     })
     .catch(() => undefined);
+}
+
+async function checkDeployedBuildForUpdate(): Promise<boolean> {
+  if (!initialized || currentState.policy === 'pinned') return false;
+  if (currentState.updateAvailable || currentState.applying) return false;
+  if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return false;
+  if (!getEffectiveOnlineStatus()) return false;
+  if (deployedBuildCheckInFlight) return false;
+  const fetchFn = typeof fetch === 'function' ? fetch.bind(globalThis) : null;
+  if (!fetchFn) return false;
+  deployedBuildCheckInFlight = true;
+  try {
+    const response = await fetchFn(`${shellManifestUrl()}?_=${nowEpochMs()}`, {
+      method: 'GET',
+      cache: 'no-store',
+    });
+    if (!response?.ok) return false;
+    const contentType = response.headers?.get?.('content-type') ?? '';
+    if (contentType && !/json|text\/plain/i.test(contentType)) return false;
+    const manifest = await response.json();
+    const stale =
+      compareShellBuild(manifest, {
+        commit: runningShellCommit(),
+        entry: runningShellEntry(),
+      }) === 'stale';
+    if (!stale || currentState.updateAvailable) return false;
+    deployedBuildNotice = true;
+    setState({ updateAvailable: true, dismissed: false, applyError: null });
+    return true;
+  } catch {
+    // Offline, a captive answer or a missing manifest cannot prove a newer build is served.
+    return false;
+  } finally {
+    deployedBuildCheckInFlight = false;
+  }
 }
 
 function startServiceWorker(registerSWImpl: RegisterSwFn): void {
@@ -954,7 +1012,7 @@ export async function applyPwaUpdateNow(options?: ApplyPwaUpdateOptions): Promis
       waiting.postMessage({ type: 'SKIP_WAITING' });
       return finishSwap();
     }
-    if (triggerSwUpdate) {
+    if (triggerSwUpdate && !deployedBuildNotice) {
       await triggerSwUpdate(true);
       return finishSwap();
     }
@@ -972,6 +1030,7 @@ export async function applyPwaUpdateNow(options?: ApplyPwaUpdateOptions): Promis
       if (timedOut) return false;
       clearApplyTimeout();
       const reloaded = await reloadOntoFreshShell(options);
+      deployedBuildNotice = false;
       setState({
         applying: false,
         applyError: reloaded ? null : APPLY_UPDATE_FAILED_MESSAGE,
