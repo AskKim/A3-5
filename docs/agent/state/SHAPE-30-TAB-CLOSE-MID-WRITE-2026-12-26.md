@@ -122,3 +122,12 @@ The pending mark stores only `action`, `startedAtIso`, `beforeFingerprint` (or `
 - **Dismiss-only guard** (`src/hooks/workspaceStore/useWorkspaceShellEffects.ts`): the five-second auto-clear guard now keeps a status line that includes `did not finish.` or `was cut off.`; the first covers the import and backup notices, and the second covers the new save sentence. Without this, the new save sentence would auto-clear after five seconds. Importing `isInterruptedActionNotice` into this prompt hook split the audit build into 141 chunks and crossed the 139 chunk ceiling, so the guard uses the plain sentence checks; the audit build stays at 138 chunks.
 - **Test updated:** `src/hooks/__tests__/interruptedActionNotice.test.ts` was the only test that asserted the old save sentence; its exact-sentence assertion now uses the new one. No new test was added. The existing `workspaceShellEffects.test.tsx` case that keeps every interrupted notice past five seconds covers the new sentence.
 - **Checks:** `npx tsc --noEmit` PASS; touched tests PASS; `npm run verify:test-baseline` PASS; `npm run verify:gates` PASS. No `AGENTS.md`, workflow, deploy, `package.json` gate or budget file changed. No new page or index row was added.
+
+## CLEANUP — exact Dismiss-only guard (2026-12-26)
+
+- `src/hooks/workspaceStore/useWorkspaceShellEffects.ts` now calls the shared `isInterruptedActionNotice(statusMessage)` from `src/domain/interruptedActionNotice.ts`, so the sentence and the guard cannot drift apart.
+- `vite.config.ts`: `domain/interruptedActionNotice.ts` moved from the `speciesMigration` manual chunk to the existing `domain-foundations` boot chunk. This lets the prompt hook import the exact check without adding a chunk or edge. The audit build stays at 138 chunks (ceiling 139); `verify:chunks` passes at 18 boot chunks / 1212 KiB (budget 1216 KiB).
+- No test changed: the existing `workspaceShellEffects.test.tsx` loop over every `INTERRUPTED_ACTION_NOTICES` value already covers the exact guard.
+- No new page or index row was added.
+
+**Next job:** none from this cleanup; the Dismiss-only guard now matches the shared notice sentences exactly.

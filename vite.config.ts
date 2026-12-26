@@ -1081,10 +1081,11 @@ export default defineConfig(() => {
                 // migration, already a lazy chunk the entry reaches by dynamic import, and one whose
                 // static imports already include both the OPFS helpers and the bundle runtime. Same
                 // bytes, no chunk, no edge, no precache entry. The migrator returns without touching
-                // a file unless an older build left bundles behind. The half-write notice core and its
-                // three sentences ride here too, so the notice adds no chunk, precache entry or edge.
+                // a file unless an older build left bundles behind. The half-write notice core rides
+                // here too, so the notice adds no chunk, precache entry or edge. The three sentences
+                // live in `domain-foundations` because the shell's Dismiss-only guard checks them.
                 name: 'speciesMigration',
-                test: /[\\/]src[\\/]domain[\\/](?:speciesMigration|interruptedActionNotice)\.ts$|[\\/]src[\\/]storage[\\/]coldStoreMigration\.ts$|[\\/]src[\\/]hooks[\\/]workspaceStore[\\/]pendingKeeperAction\.ts$/,
+                test: /[\\/]src[\\/]domain[\\/]speciesMigration\.ts$|[\\/]src[\\/]storage[\\/]coldStoreMigration\.ts$|[\\/]src[\\/]hooks[\\/]workspaceStore[\\/]pendingKeeperAction\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 14,
               },
@@ -1266,7 +1267,7 @@ export default defineConfig(() => {
                 // edges and one boot chunk after SEAM-11-2 routed every GC display through it.
                 // The engine modules match both their physical path and `@engine/*` outside `src/engine/`
                 // (V4 B7), so extraction cannot hoist extra boot chunks.
-                test: /(?:^|[\\/])src[\\/]domain[\\/](models|pedigreeCalculator|animalConflicts|taskMaster|journal|judgeNotebook|mileageTaxLog|backupStatus|cloudAppFolderSync|grandChampionLabel|deepLinkRoutes)\.ts$|(?:^|[\\/])src[\\/]utils[\\/]loopbackOAuthRedirect\.ts$|(?:^|[\\/])@?engine[\\/]render[\\/]htmlDocument\.ts$|(?:^|[\\/])@?engine[\\/]primitives[\\/](?:appConfig|genericSync)\.ts$|(?:^|[\\/])@?engine[\\/]binaryEncoding\.ts$|(?:^|[\\/])src[\\/]app[\\/](?:ModuleHider|moduleHiderIds|contentPluginManifest|appConfig\.interface)\.ts$/, 
+                test: /(?:^|[\\/])src[\\/]domain[\\/](models|pedigreeCalculator|animalConflicts|taskMaster|journal|judgeNotebook|mileageTaxLog|backupStatus|interruptedActionNotice|cloudAppFolderSync|grandChampionLabel|deepLinkRoutes)\.ts$|(?:^|[\\/])src[\\/]utils[\\/]loopbackOAuthRedirect\.ts$|(?:^|[\\/])@?engine[\\/]render[\\/]htmlDocument\.ts$|(?:^|[\\/])@?engine[\\/]primitives[\\/](?:appConfig|genericSync)\.ts$|(?:^|[\\/])@?engine[\\/]binaryEncoding\.ts$|(?:^|[\\/])src[\\/]app[\\/](?:ModuleHider|moduleHiderIds|contentPluginManifest|appConfig\.interface)\.ts$/, 
                 includeDependenciesRecursively: false,
                 priority: 11,
               },

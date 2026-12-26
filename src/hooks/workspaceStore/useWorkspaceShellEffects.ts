@@ -17,6 +17,7 @@
  *    released on every other route, so a long outbox cannot sit in memory on the herd screens.
  */
 import { useEffect, type Dispatch, type MutableRefObject, type SetStateAction } from 'react';
+import { isInterruptedActionNotice } from '../../domain/interruptedActionNotice';
 import type { WorkspaceSnapshot } from '../../domain/models';
 import type { SyncOperation } from '../../domain/syncOutbox';
 import { resolveThemeCssVariables } from '../../domain/themePalette';
@@ -179,7 +180,7 @@ export function useWorkspaceShellEffects(deps: WorkspaceShellEffectsDeps): void 
   useEffect(() => {
     if (!statusMessage) return;
     // The interrupted-action line stays until the keeper presses Dismiss.
-    if (statusMessage.includes('did not finish.') || statusMessage.includes('was cut off.')) return;
+    if (isInterruptedActionNotice(statusMessage)) return;
     const timer = setTimeout(() => setStatusMessage(null), STATUS_MESSAGE_DURATION_MS);
     return () => clearTimeout(timer);
   }, [statusMessage, statusMessageId, setStatusMessage]);
