@@ -228,7 +228,7 @@ describe('saveManualOpfsVaultBackupAction', () => {
       expect(
         JSON.parse(localStorage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY) ?? '{}')
       ).toMatchObject({ v: 1, action: 'backup' });
-      expect(readInterruptedActionNotice(cut.deps.snapshot!)).toBe(
+      expect(await readInterruptedActionNotice(cut.deps.snapshot!)).toBe(
         'Your last backup did not finish. Nothing was changed. Open Recovery & Backups and save again.'
       );
       expect(INTERRUPTED_ACTION_NOTICES.backup).toBe(

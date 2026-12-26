@@ -576,16 +576,6 @@ Calls about imported data, repeated imports, sweep campaigns and how offline mod
 
 Speed choices where the faster path trades against durability or what the keeper sees.
 
-### Binder pages in the complete backup: on, off, or off past a herd size
-
-- **id:** `decision-binder-default-in-backup`
-- **tier:** `soft`
-- **summary:** Batch 11: per-backup checkbox (on by default), thumbnail embeds, restore-cap warning; binder still built whole per species.
-- **action:** Choose: keep on-by-default, default off, or auto-uncheck past a stated animal count.
-- **done when:** Keeper confirms the binder default for big herds.
-- **evidence:**
-  - `src/components/hub/HubBackupPanel.tsx` :: backup-include-binders
-
 ### Coalescing queued saves and the fallback mirror
 
 - **id:** `decision-save-coalescing-durability`
