@@ -3,9 +3,10 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * HOME-BANNER-CALM-1: a later Home load keeps one calm stack. The backup reminder, sample data
- * notice and real-beside-sample warning are compact rows inside Home notices, the warning stays
- * visible, and the device capability card starts collapsed on every Home width and opens on tap.
+ * HOME-BANNER-CALM-1: a later Home load keeps one calm stack. The backup reminder is a compact
+ * row inside Home notices; sample data is the slim, non-dismissible 'Sample herd added.' bar at
+ * the top of Home with a per-species Delete dropdown; and the device capability card starts
+ * collapsed on every Home width and opens on tap.
  */
 
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
@@ -146,27 +147,30 @@ describe('HOME-BANNER-CALM-1 home notices', () => {
     expect(handlers.onSnoozeBackupReminder).toHaveBeenCalledWith(24);
   });
 
-  it('keeps sample notices compact and the real-beside-sample warning visible in one stack', () => {
+  it('keeps the sample bar slim and non-dismissible, with a per-species Delete dropdown', () => {
     const { handlers } = renderHome();
 
+    // The slim bar sits at the top of Home, outside the Home notices stack.
     const notices = screen.getByRole('region', { name: 'Home notices' });
-    const sample = within(notices).getByLabelText('Sample data');
-    expect(within(sample).getByText(/Sample data: \d+ records across 1 species/)).toBeTruthy();
-    expect(within(sample).getByRole('button', { name: 'Open Rabbit herd' })).toBeTruthy();
-    expect(
-      within(sample).getByRole('button', { name: /Remove sample data — choose a species or all/i }),
-    ).toBeTruthy();
-    expect(within(sample).queryByText(/These are demo records, not your own/)).toBeNull();
+    expect(within(notices).queryByLabelText('Sample data')).toBeNull();
+    const sample = screen.getByLabelText('Sample data');
+    expect(within(sample).getByText('Sample herd added.')).toBeTruthy();
+    // Compact: no record counts, no Open-herd door, and no way to dismiss it while
+    // sample data exists.
+    expect(within(sample).queryByText(/Sample data: \d+ records/)).toBeNull();
+    expect(within(sample).queryByRole('button', { name: 'Open Rabbit herd' })).toBeNull();
+    expect(within(sample).queryByRole('button', { name: /dismiss|hide|close/i })).toBeNull();
 
-    const warning = within(notices).getByLabelText('Sample data beside real records');
-    expect(within(warning).getByText('Real records sit beside sample animals')).toBeTruthy();
-    expect(within(warning).getByText(/Rabbit: 1 real record, 2 sample animals/)).toBeTruthy();
-    expect(within(warning).getByRole('button', { name: /Remove sample data/i })).toBeTruthy();
-    expect(within(warning).getByRole('button', { name: /Hide this sample-data reminder/i })).toBeTruthy();
-    expect(within(warning).queryByText(/Sample data is demo-only/)).toBeNull();
-
-    fireEvent.click(within(sample).getByRole('button', { name: 'Open Rabbit herd' }));
-    expect(handlers.onOpenSpecies).toHaveBeenCalledWith('Rabbit', 'herd');
+    // Delete opens the dropdown: one row per species with sample records, then remove-all.
+    fireEvent.click(within(sample).getByRole('button', { name: /Delete/ }));
+    const menu = within(sample).getByRole('menu', { name: 'Remove sample data options' });
+    fireEvent.click(within(menu).getByRole('menuitem', { name: /Remove Rabbit sample data/ }));
+    // Removal is still a two-step confirmation naming the counts.
+    const confirm = within(sample).getByRole('group', { name: 'Confirm sample-data removal' });
+    expect(within(confirm).getByText(/Remove \d+ sample records in Rabbit\?/)).toBeTruthy();
+    fireEvent.click(within(confirm).getByRole('button', { name: 'Remove Rabbit sample data' }));
+    expect(handlers.onRemoveSpeciesSampleData).toHaveBeenCalledWith('Rabbit');
+    expect(handlers.onRemoveAllSampleData).not.toHaveBeenCalled();
 
     expect(within(notices).queryByLabelText('Device Capability & Memory Profile')).toBeNull();
   });

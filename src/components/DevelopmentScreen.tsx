@@ -56,6 +56,7 @@ import { getTrackedActiveResourceCounts, probeBroadcastChannelSupport, probeLoca
 import { DiagnosticQuotaPreflightResult, isStandalonePwa, useConnectivityStatus, verifyStorageQuotaForDiagnosticAction } from '../app/ports/storageProtection';
 import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { downloadTextChunks } from '@utils/webFileActions';
+import { staticFileHrefFor } from '@domain/routePaths';
 
 
 export function DevelopmentScreen({
@@ -767,6 +768,20 @@ export function DevelopmentScreen({
             All built-in schemas ready
           </span>
         </div>
+      </div>
+
+      {/* Privacy Policy box — footer-like, at page bottom; tidy into Developer cleanup later. */}
+      <div className="rounded-2xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-4">
+        <h3 className="text-sm font-bold text-[var(--workspace-ink)]">Privacy Policy</h3>
+        <p className="mt-1 text-xs text-[var(--workspace-muted)]">
+          Your records stay on your device. What we do with data, in plain language.
+        </p>
+        <a
+          href={staticFileHrefFor('privacy.html', import.meta.env.BASE_URL || '/')}
+          className="mt-2 inline-flex items-center min-h-[44px] text-sm font-semibold text-[var(--workspace-ink)] underline underline-offset-2"
+        >
+          Read the Privacy Policy
+        </a>
       </div>
     </div>
   );

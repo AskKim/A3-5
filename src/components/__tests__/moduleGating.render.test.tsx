@@ -319,27 +319,24 @@ describe('module gating in the shell', () => {
     expect(mocks.clearStatusMessage).toHaveBeenCalledTimes(1);
   });
 
-  it('shows the header Admin button only while admin is active, and pressing it opens Admin', () => {
-    render(<App />);
-    expect(
-      within(screen.getByRole('banner')).queryByRole('button', { name: 'Admin' })
-    ).toBeNull();
-    cleanup();
-
-    FORCED_ENABLED.add('admin');
+  it('shows the header Admin button even while the admin module is hidden, and pressing it opens Admin', () => {
+    // Kimberly-approved home redesign: Admin lives in the top bar and is exempt from the
+    // module gate (the hide-module build step removes it from keeper builds instead), so
+    // it shows and opens even with the admin module hidden in the registry.
+    HIDDEN_MODULES.add('admin');
     try {
-      mocks.setRoute.mockClear();
       render(<App />);
       const admin = within(screen.getByRole('banner')).getByRole('button', { name: 'Admin' });
       expect(admin.getAttribute('title')).toBe('Admin — modules');
+      mocks.setRoute.mockClear();
       fireEvent.click(admin);
       expect(mocks.setRoute).toHaveBeenCalledWith('admin');
     } finally {
-      FORCED_ENABLED.delete('admin');
+      HIDDEN_MODULES.delete('admin');
     }
   });
 
-  it('keeps the header Admin button beside Settings as one set at 390 x 844 and 1280 x 900', () => {
+  it('keeps the header Admin button beside the Search sketch and Settings as one set at 390 x 844 and 1280 x 900', () => {
     FORCED_ENABLED.add('admin');
     try {
       for (const [width, height] of [
@@ -354,10 +351,20 @@ describe('module gating in the shell', () => {
           render(<App />);
           const header = screen.getByRole('banner');
           const admin = within(header).getByRole('button', { name: 'Admin' });
+          const search = within(header).getByRole('button', { name: 'Search (coming soon)' });
           const settings = within(header).getByRole('button', { name: 'Settings' });
 
-          // Immediately to the left of Settings: the next sibling in the header's right zone.
-          expect(admin.nextElementSibling).toBe(settings);
+          // Admin, then the dashed nonfunctional Search sketch, then Settings: one set
+          // in the header's right zone, in that order.
+          expect(admin.nextElementSibling).toBe(search);
+          expect(search.nextElementSibling).toBe(settings);
+          expect(search.getAttribute('aria-disabled')).toBe('true');
+          expect(search.getAttribute('title')).toBe('Search (coming soon)');
+          expect((search as HTMLElement).style.borderStyle).toBe('dashed');
+          expect(search.className).toContain('header-admin-button');
+          mocks.setRoute.mockClear();
+          fireEvent.click(search);
+          expect(mocks.setRoute).not.toHaveBeenCalled();
           // Settings keeps its Tailwind outline tokens at a 44 px height at both widths.
           for (const token of [
             'rounded-xl',
@@ -370,14 +377,21 @@ describe('module gating in the shell', () => {
           expect(settings.className).not.toContain('sm:min-h-[38px]');
           expect(admin.className).toContain('header-admin-button');
           expect(admin.className).toContain('p-1');
-          for (const icon of [admin.querySelector('svg'), settings.querySelector('svg')]) {
-            expect(icon?.getAttribute('class')).toContain('w-3.5 h-3.5 shrink-0');
+          for (const icon of [admin.querySelector('svg'), search.querySelector('svg')]) {
+            expect(icon?.getAttribute('class')).toContain('w-4 h-4 shrink-0');
           }
+          expect(settings.querySelector('svg')?.getAttribute('class')).toContain(
+            'w-3.5 h-3.5 shrink-0'
+          );
 
           // The rest of the header row keeps its shrink protection and single-line title.
-          const brand = within(header).getByRole('link', { name: 'The Free Pedigree Project' });
+          // Double-stacked wordmark: two centered lines, so the accessible name
+          // concatenates without a space between 'Pedigree' and 'Project'.
+          const brand = within(header).getByRole('link', { name: /The Free Pedigree ?Project/ });
           expect(brand.className).toContain('shrink-0');
-          expect(brand.className).toContain('whitespace-nowrap');
+          expect(brand.className).toContain('text-center');
+          expect(brand.textContent).toContain('The Free Pedigree');
+          expect(brand.textContent).toContain('Project');
           expect(header.className).toContain('flex items-center justify-between');
           expect(settings.parentElement?.className).toContain('shrink-0');
           expect(settings.parentElement?.className).not.toContain('flex-wrap');
@@ -415,7 +429,7 @@ describe('module gating in the shell', () => {
     expect(screen.getAllByRole('button', { name: /^Back(\s|$)/ })).toHaveLength(1);
 
     // The shell header (the screen has its own `<header>` card, so pick the shell bar by its brand link).
-    const banner = screen.getByRole('link', { name: 'The Free Pedigree Project' }).closest('header') as HTMLElement;
+    const banner = screen.getByRole('link', { name: /The Free Pedigree ?Project/ }).closest('header') as HTMLElement;
     expect(within(banner).queryByRole('button', { name: /^Back(\s|$)/ })).toBeNull();
     // No gap where the shell Back was: the slot stays in place, labeled Settings and marked current.
     const settings = within(banner).getByRole('button', { name: 'Settings' });
@@ -622,7 +636,9 @@ describe('module registry gating coverage', () => {
     ).toEqual([]);
   });
 
-  it.each(MODULE_ROUTE_IDS)(
+  // Admin is the one exemption: the top-bar Admin button must open it even while the
+  // admin module is hidden (keeper builds drop Admin via the hide-module step instead).
+  it.each(MODULE_ROUTE_IDS.filter((id) => id !== 'admin'))(
     'mounts %s as All Species and rewinds the stored route when it is hidden',
     (moduleId) => {
       HIDDEN_MODULES.add(moduleId);
@@ -636,6 +652,17 @@ describe('module registry gating coverage', () => {
       expect(mocks.setRoute).not.toHaveBeenCalledWith(moduleId);
     }
   );
+
+  it('mounts Admin and does not rewind the stored route when the admin module is hidden', () => {
+    HIDDEN_MODULES.add('admin');
+    mocks.route = 'admin';
+
+    render(<App />);
+
+    expect(screen.getAllByTestId('route-stub')).toHaveLength(1);
+    expect(screen.getByTestId('route-stub').dataset.label).toBe('Admin');
+    expect(mocks.setRoute).not.toHaveBeenCalledWith('home');
+  });
 
   it('accepts the growth deep link while its module is visible', () => {
     expect(resolveDeepLinkableRouteName('growth')).toBe('growth');
