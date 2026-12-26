@@ -1,0 +1,436 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Getting the whole database out as a SQLite file and back in, with the empty-file guard and the pre-restore check.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * The three SQLite file transfer actions, split out of `useBackupFileTransfers.ts`. They keep the
+ * exact guards: a zero-animal file is refused when the live snapshot holds animals, every restore
+ * is inspected first, and the safety rolling backup is written before the adapter replaces rows.
+ */
+import { requireAdapter } from '../../domain/models/helpers';
+import type { PreRestoreArchiveInspection } from '../../domain/archiveInspector';
+import { buildRestoreMeta, hasWorkspaceDataToProtect, stripRestoredBackupBookkeeping } from '../../domain/backupStatus';
+import { clearStorageFullKnown, getAdjustedNowIsoUtc } from '../../storage/storageProtection';
+import { invalidateSpeciesSelectorCache } from './speciesSelectors';
+import { clearPhotoCache } from './usePhotoCache';
+import { runMutation, loadSampleData, loadSyncAndExports } from './slicePorts';
+import type { BackupFileTransfersDeps } from './backupFileTransferTypes';
+import { logDiagnosticEvent } from '../../storage/crashLogger';
+import { nextPaint } from './paintBeforeWrite';
+import { loadPendingKeeperAction } from './pendingKeeperActionLazy';
+import type { AnimalPhoto, ConflictSelectionMap, PlatformImportApplySummary, PlatformImportPreview } from './platformImportApplyTypes';
+import type { WorkspaceSnapshot } from '../../domain/models';
+import { applyImportConflictAttentionFlags, describeImportConflictCard } from '../../domain/animalConflicts';
+import { formatByteSizePure } from '../../domain/imageOptimizationSpec';
+
+/**
+ * Read the SQLite bytes only after every queued write has settled. A zero-animal file is rejected
+ * when the live snapshot still holds animals: that pair means the serialize raced a pending save.
+ */
+export async function exportSqliteBytesAction(
+  deps: Pick<BackupFileTransfersDeps, 'writeQueueRef' | 'snapshotRef' | 'adapterRef'>
+): Promise<Uint8Array | null> {
+  await deps.writeQueueRef.current.catch(() => undefined);
+  const adapter = requireAdapter(deps.adapterRef);
+  const bytes = await adapter.exportRawSqliteBytes();
+  const liveAnimalCount = deps.snapshotRef.current?.animals.length ?? 0;
+  if (bytes && liveAnimalCount > 0 && adapter.inspectRawSqliteBytes) {
+    const inspected = await adapter.inspectRawSqliteBytes(bytes, { lightweightPhotos: true });
+    if (inspected.animals.length === 0) {
+      throw new Error(
+        `Blocked empty SQLite export: serialized database has 0 animals while ${liveAnimalCount} animal(s) are loaded in memory. Please wait for pending saves or export a JSON backup.`
+      );
+    }
+  }
+  return bytes;
+}
+
+/** Compare an incoming file with the live workspace before anything is replaced. */
+export async function inspectSqliteRestoreBytesAction(
+  deps: Pick<BackupFileTransfersDeps, 'snapshot' | 'snapshotRef' | 'adapterRef'>,
+  bytes: Uint8Array,
+  fileName = 'backup.sqlite'
+): Promise<PreRestoreArchiveInspection> {
+  const adapter = requireAdapter(deps.adapterRef);
+  if (!adapter.inspectRawSqliteBytes) {
+    throw new Error(
+      'This browser cannot check this database backup before restore. Restore a JSON or ZIP backup instead.'
+    );
+  }
+  const incomingSnap = await adapter.inspectRawSqliteBytes(bytes, { lightweightPhotos: true });
+  const baseSnap = deps.snapshotRef.current ?? deps.snapshot ?? incomingSnap;
+  const { inspectSnapshotBeforeRestorePure } = await import('../../domain/archiveInspector');
+  return inspectSnapshotBeforeRestorePure(incomingSnap, baseSnap, {
+    fileName,
+    sourceFormat: 'sqlite',
+  });
+}
+
+/**
+ * Replace the workspace with a SQLite file. The safety rolling backup is written first, the incoming
+ * settings are stripped of the old reminder state, and the sync outbox is cleared so the restored
+ * rows are not re-uploaded as edits.
+ */
+export async function importSqliteBytesAction(
+  deps: BackupFileTransfersDeps,
+  bytes: Uint8Array
+): Promise<void> {
+  const { snapshotRef } = deps;
+  return runMutation(deps, async () => {
+    const currentSnapshot = snapshotRef.current;
+    try {
+      invalidateSpeciesSelectorCache();
+      if (currentSnapshot && hasWorkspaceDataToProtect(currentSnapshot)) {
+        await deps.saveSafetyRollingBackup(currentSnapshot, 'Backup Copy before SQLite import');
+      }
+      clearPhotoCache(deps.photoCacheRef);
+      const adapter = requireAdapter(deps.adapterRef);
+      if (!adapter.importRawSqliteBytes) {
+        throw new Error(
+          'This browser cannot load this database backup. Restore a JSON or ZIP backup instead.'
+        );
+      }
+      const snap = await adapter.importRawSqliteBytes(bytes, { lightweightPhotos: true });
+      try {
+        snap.settings = stripRestoredBackupBookkeeping(
+          snap,
+          buildRestoreMeta({ format: 'sqlite' })
+        ).settings;
+        await adapter.saveSettings(snap.settings);
+        await deps.clearLocalSyncAndBackupReminderState();
+        snapshotRef.current = snap;
+        deps.setSnapshot(snap);
+        deps.setWipedRecoveryContext(null);
+        void deps.refreshStorageStatus();
+        void deps.refreshVaultAndColdStore();
+        deps.notify(
+          `Loaded SQLite database (${snap.animals.length} animal${snap.animals.length === 1 ? '' : 's'}, ${(snap.animalPhotos ?? []).length} photo${(snap.animalPhotos ?? []).length === 1 ? '' : 's'}).`
+        );
+      } catch (err) {
+        if (currentSnapshot) {
+          await adapter.replaceSnapshot(currentSnapshot);
+          await deps.reloadFromAdapter();
+          throw new Error(`${err};put back`);
+        }
+        throw err;
+      }
+    } catch (err) {
+      deps.reportPersistenceFailure('load SQLite database file', err);
+      throw err;
+    }
+  });
+}
+
+export async function applyPlatformImportPreviewAction(
+  deps: BackupFileTransfersDeps,
+  preview: PlatformImportPreview,
+  optimizedPhotos: AnimalPhoto[] = [],
+  conflictSelections: ConflictSelectionMap = {}
+): Promise<PlatformImportApplySummary | void> {
+  const {
+    snapshotRef,
+    adapterRef,
+    enqueueStoreMutation,
+    reloadFromAdapter,
+    notify,
+    reportPersistenceFailure,
+    setImportConflictAlert,
+    setActiveSpeciesName,
+  } = deps;
+  return enqueueStoreMutation(async (): Promise<PlatformImportApplySummary | void> => {
+    const currentSnapshot = snapshotRef.current;
+    if (!currentSnapshot) return;
+
+    try {
+      const plan = await resolvePlatformImportIncoming(
+        deps,
+        preview,
+        currentSnapshot,
+        optimizedPhotos,
+        conflictSelections
+      );
+      const completion = await completePlatformImportPlan({
+        preview,
+        currentSnapshot,
+        plan,
+      });
+      await runPlatformImportSafetyBackup(deps, preview, currentSnapshot);
+      notify(
+        `Merging ${plan.resolvedAnimals.length} ${preview.platformName} animals into the local database…`
+      );
+      // Paint the note before the write takes the main thread.
+      await nextPaint();
+      await (await loadPendingKeeperAction()).b('import', currentSnapshot);
+      await requireAdapter(adapterRef).replaceSnapshot(completion.finalSnapshot);
+      await reloadFromAdapter();
+      clearStorageFullKnown();
+      if (completion.conflictCard) {
+        setImportConflictAlert(completion.conflictCard);
+        logDiagnosticEvent({
+          level: 'warn',
+          category: 'storage',
+          message: `${preview.platformName} import conflict alert: ${completion.conflictCard.message}`,
+        });
+      }
+      if (completion.activeSpeciesName !== undefined) {
+        setActiveSpeciesName(completion.activeSpeciesName);
+      }
+      notify(completion.toastMessage);
+      return completion.summary;
+    } catch (err) {
+      reportPersistenceFailure(`import ${preview.platformName} data`, err);
+      throw err;
+    } finally {
+      await (await loadPendingKeeperAction()).c();
+    }
+  });
+}
+
+export interface PlatformImportCompletion {
+  finalSnapshot: WorkspaceSnapshot;
+  conflictCard: ReturnType<typeof describeImportConflictCard>;
+  activeSpeciesName: string | undefined;
+  summary: PlatformImportApplySummary;
+  toastMessage: string;
+}
+
+export async function completePlatformImportPlan(input: {
+  preview: PlatformImportPreview;
+  currentSnapshot: WorkspaceSnapshot;
+  plan: PlatformImportIncomingPlan;
+}): Promise<PlatformImportCompletion> {
+  const { preview, currentSnapshot, plan } = input;
+  const {
+    localAdjustedSnapshot,
+    incoming,
+    resolvedAnimals,
+    adjustedPhotos,
+    sampleChoiceNote,
+    keepSampleAnimalIds,
+  } = plan;
+  const {
+    mergeWorkspaceSnapshots,
+    countPlatformImportGained,
+    countPlatformImportAddedRecords,
+    describePlatformImportComplete,
+  } = await loadSyncAndExports();
+  const merged = mergeWorkspaceSnapshots(localAdjustedSnapshot, incoming);
+  const importedIds = new Set(resolvedAnimals.map((a) => a.id));
+  const flagRes = applyImportConflictAttentionFlags(merged.snapshot.animals, importedIds);
+  let finalSnapshot: WorkspaceSnapshot = {
+    ...merged.snapshot,
+    animals: flagRes.animals,
+  };
+  // Importing a species' records removes that species' sample rows in the same single
+  // write: merge mode must never leave the sample herd standing beside the real one.
+  // Just-imported animals, barn descendants of sample parents, and sample parents the
+  // keeper chose to keep are excluded from that purge; the note says what happened to
+  // them instead. The loop lives in the sample-data module, so it loads with the purge
+  // it runs, not at boot.
+  const removedSampleNote = await (async (): Promise<string> => {
+    if (preview.speciesDetected.length === 0) return '';
+    const { purgeImportedSpeciesSamplesPure } = await loadSampleData();
+    const purge = purgeImportedSpeciesSamplesPure(
+      finalSnapshot,
+      preview.speciesDetected,
+      [...importedIds],
+      [...keepSampleAnimalIds]
+    );
+    finalSnapshot = purge.snapshot;
+    return purge.note;
+  })();
+  const conflictCard = describeImportConflictCard(flagRes);
+  let activeSpeciesName: string | undefined;
+  if (preview.speciesDetected.length === 1) {
+    activeSpeciesName = preview.speciesDetected[0];
+  } else if (preview.newSpeciesProfiles.length > 0) {
+    activeSpeciesName = preview.newSpeciesProfiles[0].name;
+  }
+  const origPhotoBytes = adjustedPhotos.reduce((acc, p) => acc + p.originalBytes, 0);
+  const storedPhotoBytes = adjustedPhotos.reduce((acc, p) => acc + p.storedBytes, 0);
+  const photoSummary =
+    adjustedPhotos.length > 0
+      ? `, ${adjustedPhotos.length} optimized photos (${formatByteSizePure(
+          origPhotoBytes
+        )} → ${formatByteSizePure(storedPhotoBytes)})`
+      : '';
+  const newSpSummary =
+    preview.newSpeciesProfiles.length > 0
+      ? `, +${preview.newSpeciesProfiles.length} custom species (${preview.newSpeciesProfiles
+          .map((s) => s.name)
+          .join(', ')})`
+      : '';
+  // The same sentences the native restore prints, so neither door loses a value in silence.
+  // The sample-parent warning asked for a choice in the review; the choice note above
+  // is its outcome, so the toast does not repeat the question after the write.
+  const warningNote = preview.warnings
+    .filter((warning) => warning !== preview.sampleParentImpact?.warning)
+    .join(' ');
+  // The counts are read from the two snapshots, so the toast and the hub report what the herd
+  // gained rather than what the file offered: a second import of the same file adds nothing
+  // and says so, and the weights a spreadsheet stores on the animals get their own number.
+  const gained = countPlatformImportGained(currentSnapshot, finalSnapshot);
+  const toastMessage = `${describePlatformImportComplete(
+    preview.platformName,
+    gained,
+    preview.matchedExistingAnimalsCount
+  )}${photoSummary}${newSpSummary}.${removedSampleNote}${sampleChoiceNote}${
+    warningNote && ` ${warningNote}`
+  }${flagRes.alertMessage ? ` ${flagRes.alertMessage}` : ''}`;
+  return {
+    finalSnapshot,
+    conflictCard,
+    activeSpeciesName,
+    summary: {
+      platformName: preview.platformName,
+      animalCount: gained.animals,
+      weightCount: gained.weights,
+      recordCount: countPlatformImportAddedRecords(currentSnapshot, finalSnapshot),
+      sampleRemovedNote: `${removedSampleNote}${sampleChoiceNote}`,
+    },
+    toastMessage,
+  };
+}
+
+export interface PlatformImportIncomingPlan {
+  localAdjustedSnapshot: WorkspaceSnapshot;
+  incoming: WorkspaceSnapshot;
+  resolvedAnimals: WorkspaceSnapshot['animals'];
+  adjustedPhotos: AnimalPhoto[];
+  sampleChoiceNote: string;
+  keepSampleAnimalIds: string[];
+}
+
+export async function resolvePlatformImportIncoming(
+  deps: Pick<BackupFileTransfersDeps, 'setImportConflictAlert'>,
+  preview: PlatformImportPreview,
+  currentSnapshot: WorkspaceSnapshot,
+  optimizedPhotos: AnimalPhoto[],
+  conflictSelections: ConflictSelectionMap
+): Promise<PlatformImportIncomingPlan> {
+  invalidateSpeciesSelectorCache();
+  // This door has no shared installer, so it clears the previous file's sentence itself.
+  deps.setImportConflictAlert(null);
+  const { resolveAnimalsWithConflictChoices, applySampleParentImportChoice } = await import(
+    '../../domain/importers/conflictResolver'
+  );
+  const conflictResolvedAnimals = resolveAnimalsWithConflictChoices(
+    preview.animals,
+    currentSnapshot,
+    conflictSelections,
+    preview.conflicts
+  );
+  // Sample-parent guard (audit #4 finding 1): recomputed here against the live herd, so
+  // no door can land an imported animal as sample data, or take a sample record over,
+  // without the keeper's choice from the preview. Absent a choice the safe default
+  // keeps imported animals as the keeper's and clears the sample link.
+  const sampleChoice = applySampleParentImportChoice({
+    existingAnimals: currentSnapshot.animals,
+    animals: conflictResolvedAnimals,
+    breedings: preview.breedings,
+    choice: preview.sampleParentChoice ?? 'keep-mine',
+  });
+  const resolvedAnimals = sampleChoice.animals;
+  const remapId = (id: string) => sampleChoice.idRemap.get(id) ?? id;
+  const skipped = sampleChoice.skippedAnimalIds;
+  const relink = (id: string) => (skipped.has(id) ? '' : remapId(id));
+  const adjustedPhotos = optimizedPhotos
+    .filter((photo) => !skipped.has(photo.animalId))
+    .map((photo) => ({ ...photo, animalId: remapId(photo.animalId) }));
+  const unlink = <T extends object>(row: T, key: 'linkedAnimalId' | 'animalId') => ({
+    ...row,
+    [key]: relink((row as Record<string, string>)[key]),
+  });
+  const adjustedTasks = preview.tasks.map((task) => unlink(task, 'linkedAnimalId'));
+  const adjustedCareLogs = preview.careLogs.map((log) => unlink(log, 'animalId'));
+  const adjustedShows = preview.shows.map((show) => ({
+    ...show,
+    enteredAnimalIds: show.enteredAnimalIds.filter((id) => !skipped.has(id)).map(remapId),
+    results: (show.results ?? [])
+      .filter((r) => !skipped.has(r.animalId))
+      .map((r) => ({ ...r, animalId: remapId(r.animalId) })),
+  }));
+  const n = (count: number, one: string) => `${count} ${one}${count === 1 ? '' : 's'}`;
+  const sampleChoiceNote = [
+    skipped.size ? ` Skipped ${n(skipped.size, 'flagged animal')}, as you chose.` : '',
+    sampleChoice.idRemap.size
+      ? ` ${n(sampleChoice.idRemap.size, 'imported animal')} matched a sample animal; now its own record.`
+      : '',
+    sampleChoice.clearedParentLinks
+      ? ` ${n(sampleChoice.clearedParentLinks, 'sample parent link')} cleared; they stay yours.`
+      : '',
+    sampleChoice.droppedBreedings
+      ? ` ${n(sampleChoice.droppedBreedings, 'sample-parent breeding')} left out.`
+      : '',
+  ].join('');
+  let localAdjustedSnapshot = currentSnapshot;
+  let incomingSpeciesProfiles = preview.newSpeciesProfiles;
+  if (preview.newSpeciesProfiles.length > 0) {
+    const ts = getAdjustedNowIsoUtc();
+    const offset = preview.newSpeciesProfiles.length;
+    incomingSpeciesProfiles = preview.newSpeciesProfiles.map((sp, idx) => ({
+      ...sp,
+      sortOrder: idx,
+      updatedAt: ts,
+    }));
+    localAdjustedSnapshot = {
+      ...currentSnapshot,
+      speciesProfiles: currentSnapshot.speciesProfiles.map((sp, idx) => ({
+        ...sp,
+        sortOrder: idx + offset,
+      })),
+    };
+  }
+
+  const incoming: WorkspaceSnapshot = {
+    settings: localAdjustedSnapshot.settings,
+    speciesProfiles: incomingSpeciesProfiles,
+    animals: resolvedAnimals,
+    animalPhotos: adjustedPhotos,
+    cages: preview.cages,
+    breedings: sampleChoice.breedings,
+    tasks: adjustedTasks,
+    careLogs: adjustedCareLogs,
+    shows: adjustedShows,
+    feedBatches: [],
+    feedAllocations: [],
+    ledgerEntries: [],
+    processingLogs: [],
+    youthProjectBooks: [],
+    clientContacts: [],
+    waitlistEntries: [],
+    animalReservations: [],
+    woolHarvests: [],
+    mileageLogs: [],
+    journalEntries: [],
+    judgeClubs: [],
+    judgeAssignments: [],
+    judgeExpenses: [],
+  };
+
+  return {
+    localAdjustedSnapshot,
+    incoming,
+    resolvedAnimals,
+    adjustedPhotos,
+    sampleChoiceNote,
+    keepSampleAnimalIds: [...sampleChoice.keepSampleAnimalIds],
+  };
+}
+
+export async function runPlatformImportSafetyBackup(
+  deps: Pick<BackupFileTransfersDeps, 'saveSafetyRollingBackup'>,
+  preview: PlatformImportPreview,
+  currentSnapshot: WorkspaceSnapshot
+): Promise<void> {
+  if (hasWorkspaceDataToProtect(currentSnapshot)) {
+    await deps.saveSafetyRollingBackup(
+      currentSnapshot,
+      `Backup Copy before ${preview.platformName} merge import`
+    );
+  }
+}
+
+

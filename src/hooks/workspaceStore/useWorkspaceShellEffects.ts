@@ -15,144 +15,38 @@
  *    mode the hook must clear the connection state and never import the client.
  * 2. The sync outbox is hydrated only on the routes that render it (`dashboard`, `importExport`) and
  *    released on every other route, so a long outbox cannot sit in memory on the herd screens.
+ *
+ * The calendar and outbox effects live in `workspaceShellCalendarEffect.ts` and
+ * `workspaceShellOutboxEffect.ts`; this file keeps the route, theme and status-banner effects in
+ * their original order.
  */
-import { useEffect, type Dispatch, type MutableRefObject, type SetStateAction } from 'react';
-import type { WorkspaceSnapshot } from '../../domain/models';
-import type { SyncOperation } from '../../domain/syncOutbox';
+import { useEffect } from 'react';
 import { resolveThemeCssVariables } from '../../domain/themePalette';
-import { logDiagnosticEvent, setCurrentDiagnosticRoute } from '../../storage/crashLogger';
+import { setCurrentDiagnosticRoute } from '../../storage/crashLogger';
 import { syncThemeColorMeta } from '../../storage/themeColorSync';
-import {
-  subscribeOAuthRedirect,
-  type NativeOAuthRedirectResult,
-} from '../../app/ports/oauthRedirect';
-import type { WorkspaceRoute } from './workspaceRoutes';
-import { loadPedigreeCalendarClient } from './slicePorts';
 import { STATUS_MESSAGE_DURATION_MS } from '@utils/timingConstants';
+import type { WorkspaceShellEffectsDeps } from './workspaceShellEffectsDeps';
+import {
+  useWorkspaceShellCalendarEffect,
+  useWorkspaceShellOutboxEffect,
+} from './workspaceShellEffectsUnits';
 
-export interface WorkspaceShellEffectsDeps {
-  route: WorkspaceRoute;
-  isLoading: boolean;
-  snapshot: WorkspaceSnapshot | null;
-  statusMessage: string | null;
-  /** Changes on every notice, even when the text repeats, so the timer restarts. */
-  statusMessageId: number;
-  setStatusMessage: Dispatch<SetStateAction<string | null>>;
-  setGoogleAuthConnected: Dispatch<SetStateAction<boolean>>;
-  setGoogleUserEmail: Dispatch<SetStateAction<string | null>>;
-  syncOperationsRef: MutableRefObject<SyncOperation[]>;
-  syncOperationsHydratedRef: MutableRefObject<boolean>;
-  setSyncOperations: Dispatch<SetStateAction<SyncOperation[]>>;
-  loadSyncOperationsFromIdbAndIndex: () => Promise<SyncOperation[]>;
-}
-
-/** Only the screens that show the outbox pay for loading it. */
-export function usesSyncOperationsRoute(route: WorkspaceRoute): boolean {
-  return route === 'importExport' || route === 'dashboard';
-}
-
-/** Direct Google Calendar mode is the only mode that starts the auth listener. */
-export function shouldTrackGoogleCalendar(deliveryMode: string | null | undefined): boolean {
-  return deliveryMode === 'google_calendar';
-}
+export type { WorkspaceShellEffectsDeps } from './workspaceShellEffectsDeps';
+export {
+  shouldTrackGoogleCalendar,
+  usesSyncOperationsRoute,
+} from './workspaceShellEffectsUnits';
 
 export function useWorkspaceShellEffects(deps: WorkspaceShellEffectsDeps): void {
-  const {
-    route,
-    isLoading,
-    snapshot,
-    statusMessage,
-    statusMessageId,
-    setStatusMessage,
-    setGoogleAuthConnected,
-    setGoogleUserEmail,
-    syncOperationsRef,
-    syncOperationsHydratedRef,
-    setSyncOperations,
-    loadSyncOperationsFromIdbAndIndex,
-  } = deps;
+  const { route, snapshot, statusMessage, statusMessageId, setStatusMessage } = deps;
 
   // Sync active route into diagnostic logger
   useEffect(() => {
     setCurrentDiagnosticRoute(route);
   }, [route]);
 
-  // Monitor Google Calendar auth state only when direct Google Calendar mode is enabled
-  const calendarDeliveryMode = snapshot?.settings.calendarSync?.deliveryMode;
-  useEffect(() => {
-    if (!shouldTrackGoogleCalendar(calendarDeliveryMode)) {
-      setGoogleAuthConnected(false);
-      setGoogleUserEmail(null);
-      return;
-    }
-    let cancelled = false;
-    // No-Firebase sign-in: this page is either coming back from Google's consent screen (finish the
-    // PKCE exchange, which leaves the token in memory) or not, in which case there is nothing to do.
-    // The Android wrapper delivers that result through the OAuth redirect port instead of a URL.
-    // A silent retry that Google refused is not an error: the next press of Connect opens the screen.
-    const finishCalendarOAuthCallback = (nativeResult?: NativeOAuthRedirectResult) => {
-      void loadPedigreeCalendarClient()
-        .then(async ({ consumeGoogleCalendarOAuthCallback }) => {
-          const result = await consumeGoogleCalendarOAuthCallback(nativeResult);
-          if (cancelled || !result.handled) return;
-          if (result.needsInteraction) {
-            setStatusMessage('Google Calendar: reconnect');
-            return;
-          }
-          if (result.error) {
-            setGoogleAuthConnected(false);
-            logDiagnosticEvent({ level: 'warn', category: 'runtime', message: result.error });
-            setStatusMessage('Google Calendar did not connect. Try connecting again.');
-            return;
-          }
-          if (!result.user) return;
-          setGoogleAuthConnected(true);
-          setGoogleUserEmail(result.user.email || result.user.displayName || 'Google Account');
-        })
-        .catch(() => {
-          // Deliberately silent: no callback in the URL is the normal case, not an error.
-        });
-    };
-    finishCalendarOAuthCallback();
-    const stopOAuth = subscribeOAuthRedirect(finishCalendarOAuthCallback);
-    return () => {
-      cancelled = true;
-      stopOAuth();
-    };
-  }, [calendarDeliveryMode, setGoogleAuthConnected, setGoogleUserEmail, setStatusMessage]);
-
-  // Hydrate full syncOperations array only on routes that render sync/outbox UI; release on other routes
-  const isSyncOperationsRoute = usesSyncOperationsRoute(route);
-  useEffect(() => {
-    if (isLoading) return;
-    if (!isSyncOperationsRoute) {
-      syncOperationsHydratedRef.current = false;
-      syncOperationsRef.current = [];
-      setSyncOperations((prev) => (prev.length === 0 ? prev : []));
-      return;
-    }
-    let active = true;
-    syncOperationsHydratedRef.current = true;
-    void loadSyncOperationsFromIdbAndIndex()
-      .then((ops) => {
-        if (!active || !syncOperationsHydratedRef.current) return;
-        syncOperationsRef.current = ops;
-        setSyncOperations(ops);
-      })
-      .catch(() => {
-        // Non-fatal; outbox remains safely in IndexedDB
-      });
-    return () => {
-      active = false;
-    };
-  }, [
-    isLoading,
-    isSyncOperationsRoute,
-    loadSyncOperationsFromIdbAndIndex,
-    setSyncOperations,
-    syncOperationsHydratedRef,
-    syncOperationsRef,
-  ]);
+  useWorkspaceShellCalendarEffect(deps);
+  useWorkspaceShellOutboxEffect(deps);
 
   // Sync light/dark class and resolved warm/custom CSS variables on <html>
   useEffect(() => {

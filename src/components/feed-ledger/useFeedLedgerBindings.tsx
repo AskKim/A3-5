@@ -20,25 +20,13 @@
  */
 
 import { ChangeEvent, FormEvent, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  evaluateFeedInventorySummary,
-  formatFeedLedgerCsv,
-  isFeedBatchLowStock,
-  traceFeedLotToCagesAndLitters,
-} from '../../domain/feedInventory';
-import {
-  FeedDirectoryCategory,
-  filterFeedManufacturerDirectory,
-  matchManufacturerForBrand,
-} from '../../domain/feedManufacturerDirectory';
-
+import { evaluateFeedInventorySummary } from '../../domain/feedInventory';
 import {
   FeedAllocationTargetType,
   FeedBatch,
   normalizeFeedPurgeWindowDays,
   todayDateIso,
 } from '../../domain/models';
-import { SLUG_NON_ALNUM_PATTERN } from '../../domain/inputSanitization';
 
 import {
   captureFeedTagWithPreCompressionOcr,
@@ -47,10 +35,19 @@ import {
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { useSpeciesReset } from '../../hooks/useSpeciesReset';
 import { useAsyncKeyedLock, useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
-import { copyTextWithFallback, downloadTextFile } from '@utils/webFileActions';
 
 import type { BatchFilter, BatchFormDraft, FeedLedgerScreenProps, FeedLedgerTab } from './feedLedgerTypes';
 import { batchToFormDraft, makeEmptyBatchDraft } from './feedLedgerTypes';
+import {
+  copyPhoneWithReset,
+  distinctFeedLotSummary,
+  downloadFeedLedgerCsvFile,
+  filterFeedLedgerBatches,
+  filterFeedManufacturerMatches,
+  matchFeedManufacturerHint,
+  traceFeedLedgerLot,
+  type FeedDirectoryFilter,
+} from './feedLedgerDerived';
 
 export function useFeedLedgerBindings({
   activeData,
@@ -113,7 +110,7 @@ export function useFeedLedgerBindings({
   // Biosecurity / Lot Tracing / Manufacturer Directory state
   const [lotTraceQuery, setLotTraceQuery] = useState('');
   const [dirSearch, setDirSearch] = useState('');
-  const [dirCategory, setDirCategory] = useState<FeedDirectoryCategory | 'all'>('all');
+  const [dirCategory, setDirCategory] = useState<FeedDirectoryFilter>('all');
   const [dirSpeciesOnly, setDirSpeciesOnly] = useState(true);
   const [copiedPhoneId, setCopiedPhoneId] = useState<string | null>(null);
   const copiedPhoneTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -237,43 +234,14 @@ export function useFeedLedgerBindings({
     return counts;
   }, [feedAllocations]);
 
-  const filteredBatches = useMemo(() => {
-    const q = batchSearch.trim().toLowerCase();
-    return feedBatches.filter((batch) => {
-      if (batchFilter === 'active' && batch.remainingQuantity <= 0) return false;
-      // Match the KPI: a depleted lot is badged Depleted, not Low Stock.
-      if (
-        batchFilter === 'low_stock' &&
-        (batch.remainingQuantity <= 0 || !isFeedBatchLowStock(batch))
-      ) {
-        return false;
-      }
-      if (batchFilter === 'recalled' && !batch.recallFlagged) return false;
-      if (
-        batchFilter === 'has_photo' &&
-        !batch.tagPhotoDataUrl &&
-        !batch.tagPhotoThumbnailDataUrl
-      ) {
-        return false;
-      }
-      if (!q) return true;
-      return [
-        batch.brand,
-        batch.productName,
-        batch.lotNumber,
-        batch.millCode,
-        batch.supplierName,
-        batch.notes,
-      ]
-        .join(' ')
-        .toLowerCase()
-        .includes(q);
-    });
-  }, [feedBatches, batchFilter, batchSearch]);
+  const filteredBatches = useMemo(
+    () => filterFeedLedgerBatches(feedBatches, batchFilter, batchSearch),
+    [feedBatches, batchFilter, batchSearch]
+  );
 
   const lotTraces = useMemo(
     () =>
-      traceFeedLotToCagesAndLitters({
+      traceFeedLedgerLot({
         lotQuery: lotTraceQuery,
         batches: feedBatches,
         allocations: feedAllocations,
@@ -286,7 +254,7 @@ export function useFeedLedgerBindings({
 
   const directoryMatches = useMemo(
     () =>
-      filterFeedManufacturerDirectory({
+      filterFeedManufacturerMatches({
         query: dirSearch,
         speciesName: dirSpeciesOnly ? speciesProfile.name : 'all',
         category: dirCategory,
@@ -295,23 +263,14 @@ export function useFeedLedgerBindings({
   );
 
   const matchedManufacturerHint = useMemo(
-    () => matchManufacturerForBrand(batchDraft.brand),
+    () => matchFeedManufacturerHint(batchDraft.brand),
     [batchDraft.brand]
   );
 
-  const distinctIndexedLots = useMemo(() => {
-    const seen = new Set<string>();
-    const out: Array<{ lotNumber: string; recallFlagged: boolean }> = [];
-    for (const b of feedBatches) {
-      const lot = b.lotNumber.trim();
-      if (!lot) continue;
-      const key = lot.toUpperCase();
-      if (seen.has(key)) continue;
-      seen.add(key);
-      out.push({ lotNumber: lot, recallFlagged: Boolean(b.recallFlagged) });
-    }
-    return out;
-  }, [feedBatches]);
+  const distinctIndexedLots = useMemo(
+    () => distinctFeedLotSummary(feedBatches),
+    [feedBatches]
+  );
 
   const openNewBatchModal = () => {
     setBatchDraft(makeEmptyBatchDraft());
@@ -565,23 +524,16 @@ export function useFeedLedgerBindings({
   };
 
   const downloadFeedLedgerCsv = async () => {
-    const csv = formatFeedLedgerCsv(
+    await downloadFeedLedgerCsvFile(
       feedBatches,
       feedAllocations,
-      settings.currencyCode || 'USD'
+      settings.currencyCode || 'USD',
+      speciesProfile.name
     );
-    const slug = speciesProfile.name.toLowerCase().replace(SLUG_NON_ALNUM_PATTERN, '-');
-    await downloadTextFile(`${slug}-feed-ledger-${todayDateIso()}.csv`, csv, 'text/csv');
   };
 
   const handleCopyPhone = async (entryId: string, phone: string) => {
-    await copyTextWithFallback(phone);
-    setCopiedPhoneId(entryId);
-    if (copiedPhoneTimerRef.current !== null) clearTimeout(copiedPhoneTimerRef.current);
-    copiedPhoneTimerRef.current = setTimeout(() => {
-      copiedPhoneTimerRef.current = null;
-      setCopiedPhoneId((curr) => (curr === entryId ? null : curr));
-    }, 2200);
+    await copyPhoneWithReset(entryId, phone, setCopiedPhoneId, copiedPhoneTimerRef);
   };
 
   const stockSummaryText =
