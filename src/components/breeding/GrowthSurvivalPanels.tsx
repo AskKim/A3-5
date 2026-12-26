@@ -325,6 +325,9 @@ export function SurvivalParentPerformancePanel({
 }) {
   return (
   <div className="space-y-3">
+    <p className="md:hidden text-[11px] text-[var(--workspace-muted)]">
+      Swipe the table sideways to see every column.
+    </p>
     <div
       role="region"
       tabIndex={0}
