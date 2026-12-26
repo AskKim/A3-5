@@ -375,3 +375,5 @@ The layer and folder READMEs describe the code inside them:
 - [`../ios-wrapper/README.md`](../ios-wrapper/README.md) — the placeholder for future iOS build files.
 - [`../desktop-wrapper/README.md`](../desktop-wrapper/README.md) — the Windows/macOS/Linux desktop blueprint.
 
+
+- [`SHAPE-62-LOCALE-AND-CLOCK-2026-12-26.md`](./agent/state/SHAPE-62-LOCALE-AND-CLOCK-2026-12-26.md) — Shape 62 locale and clock sweep on `origin/main` `28fd49a75` (engine `5e0758a27`): read `src/` and keeper-reachable engine source for date, time-zone, clock, month-name and file-name assumptions; shape 34 clock/time-zone rows skipped in one line; grouped table worst first and 7 wrong-day defects named (`LOCALE-PALPATION-UTC-DAY-1`, `LOCALE-MEMO-UTC-DAY-1`, `LOCALE-BINDER-UTC-DAY-1`, `LOCALE-VETDOCS-DUE-UTC-DAY-1`, `LOCALE-FEED-PURGED-UTC-DAY-1`, `LOCALE-REPORTS-FALLBACK-UTC-DAY-1`, `LOCALE-IMPORT-FUTURE-UTC-DAY-1`); docs only, no app code changed.
