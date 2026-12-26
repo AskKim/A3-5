@@ -70,7 +70,7 @@ export interface SpeciesOrderingDeps {
  * Writes the whole profile list in the given order. Already-queued callers use this directly;
  * everything else goes through `reorderSpeciesCardsAction`.
  */
-export async function reorderSpeciesCardsUnqueued(
+async function reorderSpeciesCardsUnqueued(
   deps: SpeciesOrderingDeps,
   orderedIds: string[]
 ): Promise<void> {
@@ -144,7 +144,7 @@ export async function reorderSpeciesHubBlocksAction(
   });
 }
 
-export async function moveSpeciesHubBlockAction(
+async function moveSpeciesHubBlockAction(
   deps: SpeciesOrderingDeps,
   speciesName: string,
   blockId: SpeciesHubBlockId,

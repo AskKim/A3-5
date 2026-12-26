@@ -124,17 +124,12 @@ function resolveGoogleCalendarRedirectUri(
   return hooks.resolveOAuthRedirectUri ? hooks.resolveOAuthRedirectUri(webRedirectUri) : webRedirectUri;
 }
 
-/** The URI Google returns to: the shell loopback URI in desktop, the Android scheme in the wrapper, this page in a browser. */
-export function getGoogleCalendarRedirectUri(): string {
-  return resolveGoogleCalendarRedirectUri();
-}
-
 /**
  * The OAuth client this build ships, so an end user never has to create one. A client ID is public by
  * design — it travels in every consent URL — so carrying it in the bundle is normal; it is never a
  * secret and never grants anything by itself.
  */
-export function getShippedGoogleCalendarClientId(): string {
+function getShippedGoogleCalendarClientId(): string {
   const raw = import.meta.env?.VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID;
   return typeof raw === 'string' ? raw.trim() : '';
 }
