@@ -34,13 +34,11 @@ import { isAppRouteEnabled } from '../app/ModuleHider';
 import { FIRST_ANIMAL_DOOR_KEY } from '../domain/models';
 import { getSafeSessionStorage } from '../app/ports/storageProbes';
 import { countSpeciesTestingRecords, todayDateIso } from '../domain/models';
-import { SampleDataNotice } from './SampleDataNotice';
-import { SampleDataNudges } from './SampleDataNudges';
-import { HomeSummaryStrip } from './home/HomeSummaryStrip';
 import { HomeWeekAheadAgenda } from './home/HomeWeekAheadAgenda';
 import { HomeSpeciesCard } from './home/HomeSpeciesCard';
 import { ALERT_ICON, ALERT_ROW, HEADING, MUTED_XS, ROW_GAP, SAGE_ICON } from './home/homeClasses';
 import { DeviceCapabilityCard } from './DeviceCapabilityCard';
+import { SampleDataNotice } from './SampleDataNotice';
 import type { HomeSpeciesScreenProps } from './home/homeScreenProps';
 
 export type { HomeSpeciesScreenProps };
@@ -67,7 +65,6 @@ export function HomeSpeciesScreen({
   onOpenAllSpeciesMemo,
   onRemoveAllSampleData,
   onRemoveSpeciesSampleData,
-  onLoadSampleData,
   backupStatus: backupStatusProp,
   opfsSupported: opfsSupportedProp,
   onSaveVaultBackup: onSaveVaultBackupProp,
@@ -81,14 +78,13 @@ export function HomeSpeciesScreen({
   const [draggedSpeciesId, setDraggedSpeciesId] = useState<string | null>(null);
   const [dragOverSpeciesId, setDragOverSpeciesId] = useState<string | null>(null);
   const [agendaOpen, setAgendaOpen] = useState(false);
-  const [agendaHorizonDays, setAgendaHorizonDays] = useState<7 | 14>(7);
+  const [agendaHorizonDays, setAgendaHorizonDays] = useState<7 | 14 | 31>(7);
   const [agendaSpeciesFilter, setAgendaSpeciesFilter] = useState<string>('');
   // The first-run prompt starts empty: a pre-filled "Copper Creek" read like the app had already
   // named the workspace for the keeper.
   const [onboardingWorkspaceName, setOnboardingWorkspaceName] = useState<string>('');
   const [backupSaving, setBackupSaving] = useState(false);
   const [savingFarmName, setSavingFarmName] = useState(false);
-  const [summaryPicker, setSummaryPicker] = useState<'gestations' | 'tasks' | null>(null);
   const speciesHeadingRef = useRef<HTMLHeadingElement>(null);
   const [blockedFarmNameKey, setBlockedFarmNameKey] = useState<string | null>(null);
   const lastFarmNameSaveRef = useRef<{ key: string; at: number } | null>(null);
@@ -280,69 +276,31 @@ export function HomeSpeciesScreen({
   };
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4">
+      {/* Slim sample bar: not dismissible; Delete dropdown removes per species or all. */}
+      <SampleDataNotice snapshot={snapshot} slim onRemoveAllSampleData={onRemoveAllSampleData} onRemoveSpeciesSampleData={onRemoveSpeciesSampleData} />
       {/* Workspace title header. The page title comes first, then the pre-alpha notice. (ALLSPECIES-HEADER-ORDER-1) */}
       <section className="space-y-3.5">
         <div className="space-y-1.5 max-w-2xl">
           <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-balance pt-1">
             {snapshot.settings.workspaceName || 'My Workspace'}
           </h2>
+          {/* Early-testing warning: always on home, daily use included — never gated
+              to first run. Plain keeper language, strongly worded. */}
           <div
             role="note"
-            className="flex items-start gap-2 px-3 py-2 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)]/70 text-xs text-[var(--workspace-ink)]"
+            className="flex items-center gap-2 px-2.5 py-2 rounded-xl bg-[var(--workspace-terracotta-tint)] border-2 border-[var(--workspace-terracotta)] text-[13px] leading-snug text-[var(--workspace-ink)]"
           >
             <AlertTriangle
-              className="w-3.5 h-3.5 text-[var(--workspace-terracotta)] mt-0.5 shrink-0"
+              className="w-4 h-4 text-[var(--workspace-terracotta)] mt-0.5 shrink-0"
               aria-hidden="true"
             />
             <span>
-              <strong>Pre-alpha:</strong> Use at your own risk — always back up your data before
-              upgrading or deleting records.
+              <strong>Early testing, not finished.</strong> Your own animals? Bad idea.
+              Keep backups; never your only copy.
             </span>
           </div>
         </div>
-      </section>
-
-      {/* Secondary workspace intro and summary. It sits directly after the title header and
-          pre-alpha notice, above the start-herd card, notices and species cards, so
-          "Choose a livestock species below..." reads true and Tab moves down the page in order. */}
-      <section className="space-y-3.5">
-        <div className="space-y-1.5 max-w-2xl">
-          <div className="space-y-0.5">
-            <p className={MUTED_XS}>
-              The Free Pedigree Project &mdash; Multi-Species Management System
-            </p>
-            <p className={MUTED_XS}>
-              100% local app ownership — offline-first with zero cloud lock-in.
-            </p>
-          </div>
-          <p className="text-sm text-[var(--workspace-muted)]">
-            Choose a livestock species below to open its isolated workspace hub, manage records, or
-            reorder cards to match your daily task route.
-          </p>
-          {isAppRouteEnabled('memo') && onOpenAllSpeciesMemo && (
-            <button
-              type="button"
-              onClick={onOpenAllSpeciesMemo}
-              className="hs-allmemo min-h-[44px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-2"
-            >
-              <StickyNote className="w-4 h-4" aria-hidden="true" />
-              Open All Species Memo Pad
-            </button>
-          )}
-        </div>
-
-        <HomeSummaryStrip
-          v={[
-            snapshot,
-            breedingEnabled,
-            tasksEnabled,
-            summaryPicker,
-            setSummaryPicker,
-            onOpenSpecies,
-            onOpenSettings,
-            () => speciesHeadingRef.current?.focus(),
-          ]} />
       </section>
 
       {/* Multi-Species Week-Ahead Workspace Agenda (All Added Species) */}
@@ -364,122 +322,6 @@ export function HomeSpeciesScreen({
             onToggleTaskCompleted, onExportTasksToCalendar,
           ]} />
       )}
-
-      {/*
-        EMPTY-HOME-CTA-1: on an empty herd, raise the one action above the notices so the
-        "Register your first animal" button is visible without scrolling at 390 x 844. The intro
-        and summary stay above it and still leave the button on the first screen.
-      */}
-      {snapshot.animals.length === 0 &&
-        snapshot.speciesProfiles.length > 0 &&
-        isAppRouteEnabled('herd') && (
-        <section
-          className="bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] rounded-2xl p-3 sm:p-4 space-y-2"
-        >
-          <h2 className={HEADING}>Start your herd</h2>
-          <button
-            type="button"
-            onClick={() => {
-              const speciesName = snapshot.speciesProfiles[0].name;
-              try {
-                getSafeSessionStorage()?.setItem(FIRST_ANIMAL_DOOR_KEY, speciesName);
-              } catch {
-                // Blocked storage: the herd keeps its own Register button, so nothing is lost.
-              }
-              onOpenSpecies(speciesName, 'herd');
-            }}
-            className="min-h-[44px] px-5 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold"
-          >
-            Register your first animal
-          </button>
-        </section>
-      )}
-
-      <section aria-label="Home notices" className="flex flex-col gap-2">
-        {showHomeBackupNotice && backupStatus && (
-          <div
-            role="status"
-            aria-label="Backup reminder"
-            className="rounded-xl border border-[var(--workspace-terracotta)] bg-[var(--workspace-terracotta-tint)] px-3 py-2 text-xs flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between"
-          >
-            <div className={ALERT_ROW}>
-              <ShieldAlert
-                className={ALERT_ICON}
-                aria-hidden="true"
-              />
-              <p
-                className="font-semibold leading-snug text-[var(--workspace-ink)]"
-                title={backupStatus.detail}
-              >
-                {backupStatus.headline}
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-1.5 sm:shrink-0">
-              {opfsSupported && onSaveVaultBackup && (
-                <button
-                  type="button"
-                  disabled={backupSaving}
-                  aria-busy={backupSaving}
-                  onClick={handleSaveVaultBackup}
-                  className="min-h-[36px] px-3 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold whitespace-nowrap disabled:opacity-60"
-                >
-                  {backupSaving ? 'Saving...' : 'Save a backup'}
-                </button>
-              )}
-              {onOpenImportExportHub && (
-                <button
-                  type="button"
-                  onClick={() => onOpenImportExportHub('backup')}
-                  className="min-h-[36px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-semibold whitespace-nowrap"
-                >
-                  Open Backups
-                </button>
-              )}
-              {onSnoozeBackupReminder && (
-                <button
-                  type="button"
-                  onClick={() => void onSnoozeBackupReminder(24)}
-                  className="min-h-[36px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-medium whitespace-nowrap"
-                >
-                  Remind me in 24 hours
-                </button>
-              )}
-            </div>
-          </div>
-        )}
-
-        <SampleDataNotice
-          snapshot={snapshot}
-          compact
-          onRemoveAllSampleData={onRemoveAllSampleData}
-          onRemoveSpeciesSampleData={onRemoveSpeciesSampleData}
-          onLoadSampleData={onLoadSampleData}
-          // The sample herd's own door, on the first screen: the species card's Open Hub is below it.
-          onOpenSpecies={
-            herdEnabled ? (speciesName) => onOpenSpecies(speciesName, 'herd') : undefined
-          }
-        />
-
-        <SampleDataNudges
-          snapshot={snapshot}
-          variant="home"
-          compact
-          onRemoveSampleAnimals={onRemoveAllSampleData}
-        />
-
-        {/* Device Capability Onboarding & Low-Memory Protection Box: shown with Getting Started only. */}
-        {deviceCapability && showOnboarding && (
-          <DeviceCapabilityCard
-            location="home"
-            controller={deviceCapability}
-            settings={snapshot.settings}
-            totalWorkspaceRecords={totalWorkspaceRecords}
-            isOnboardingActive={showOnboarding}
-            onApplyLowMemorySettings={onApplyLowMemorySettings}
-            onOpenSettings={onOpenSettings}
-          />
-        )}
-      </section>
 
       {/* First-Time Workspace / Farm Name Onboarding Prompt */}
       {showOnboarding && (
@@ -530,6 +372,36 @@ export function HomeSpeciesScreen({
       )}
 
 
+      {/*
+        EMPTY-HOME-CTA-1: on an empty herd, raise the one action above the notices so the
+        "Register your first animal" button is visible without scrolling at 390 x 844. The intro
+        and summary stay above it and still leave the button on the first screen.
+      */}
+      {snapshot.animals.length === 0 &&
+        snapshot.speciesProfiles.length > 0 &&
+        isAppRouteEnabled('herd') && (
+        <section
+          className="bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] rounded-2xl p-3 sm:p-4 space-y-2"
+        >
+          <h2 className={HEADING}>Start your herd</h2>
+          <button
+            type="button"
+            onClick={() => {
+              const speciesName = snapshot.speciesProfiles[0].name;
+              try {
+                getSafeSessionStorage()?.setItem(FIRST_ANIMAL_DOOR_KEY, speciesName);
+              } catch {
+                // Blocked storage: the herd keeps its own Register button, so nothing is lost.
+              }
+              onOpenSpecies(speciesName, 'herd');
+            }}
+            className="min-h-[44px] px-5 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold"
+          >
+            Register your first animal
+          </button>
+        </section>
+      )}
+
       {/* Reorderable Species Hub Cards Grid. It sits below the title, intro and summary, start-herd
           card, notices and first-run doors, with Add Species and Import/Export below the cards at
           every width (ALLSPECIES-HEADER-ORDER-1). DOM order matches the visual order so keyboard
@@ -543,8 +415,8 @@ export function HomeSpeciesScreen({
           >
             Species ({snapshot.speciesProfiles.length})
           </h2>
-          <span className={MUTED_XS}>
-            Use ↑ ↓ arrows (or drag a card) to sort
+          <span className="text-xs text-[var(--workspace-muted)]">
+            Jump in below · scroll for more · arrows sort
           </span>
         </div>
 
@@ -605,7 +477,108 @@ export function HomeSpeciesScreen({
           )}
         </div>
       </section>
+      {/* Secondary workspace intro and summary. It sits directly after the title header and
+          pre-alpha notice, above the start-herd card, notices and species cards, so
+          "Choose a livestock species below..." reads true and Tab moves down the page in order. */}
+      <section className="space-y-3.5">
+        <div className="space-y-1.5 max-w-2xl">
+          {(showOnboarding || snapshot.animals.length === 0) && (<>
+          <div className="space-y-0.5">
+            <p className={MUTED_XS}>
+              The Free Pedigree Project &mdash; Multi-Species Management System
+            </p>
+            <p className={MUTED_XS}>
+              100% local app ownership — offline-first with zero cloud lock-in.
+            </p>
+          </div>
+          <p className="text-sm text-[var(--workspace-muted)]">
+            Choose a livestock species to open its isolated workspace hub, manage records, or
+            reorder cards to match your daily task route.
+          </p></>)}
+          {isAppRouteEnabled('memo') && onOpenAllSpeciesMemo && (
+            <button
+              type="button"
+              onClick={onOpenAllSpeciesMemo}
+              className="hs-allmemo min-h-[44px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-2"
+            >
+              <StickyNote className="w-4 h-4" aria-hidden="true" />
+              Open All Species Memo Pad
+            </button>
+          )}
+        </div>
+      </section>
 
+      <section aria-label="Home notices" className="flex flex-col gap-2">
+        {showHomeBackupNotice && backupStatus && (
+          <div
+            role="status"
+            aria-label="Backup reminder"
+            className="rounded-xl border border-[var(--workspace-terracotta)] bg-[var(--workspace-terracotta-tint)] px-3 py-2 text-xs flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between"
+          >
+            <div className={ALERT_ROW}>
+              <ShieldAlert
+                className={ALERT_ICON}
+                aria-hidden="true"
+              />
+              <p
+                className="font-semibold leading-snug text-[var(--workspace-ink)]"
+                title={backupStatus.detail}
+              >
+                {backupStatus.headline}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5 sm:shrink-0">
+              {opfsSupported && onSaveVaultBackup && (
+                <button
+                  type="button"
+                  disabled={backupSaving}
+                  aria-busy={backupSaving}
+                  onClick={handleSaveVaultBackup}
+                  className="min-h-[48px] px-3 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold whitespace-nowrap disabled:opacity-60"
+                >
+                  {backupSaving ? 'Saving...' : 'Save a backup'}
+                </button>
+              )}
+              {onOpenImportExportHub && (
+                <button
+                  type="button"
+                  onClick={() => onOpenImportExportHub('backup')}
+                  className="min-h-[48px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-semibold whitespace-nowrap"
+                >
+                  Open Backups
+                </button>
+              )}
+              {onSnoozeBackupReminder && (
+                <button
+                  type="button"
+                  onClick={() => void onSnoozeBackupReminder(24)}
+                  className="min-h-[48px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-medium whitespace-nowrap"
+                >
+                  Remind me in 24 hours
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
+
+        {/* Device Capability Onboarding & Low-Memory Protection Box: shown with Getting Started only. */}
+        {deviceCapability && showOnboarding && (
+          <DeviceCapabilityCard
+            location="home"
+            controller={deviceCapability}
+            settings={snapshot.settings}
+            totalWorkspaceRecords={totalWorkspaceRecords}
+            isOnboardingActive={showOnboarding}
+            onApplyLowMemorySettings={onApplyLowMemorySettings}
+            onOpenSettings={onOpenSettings}
+          />
+        )}
+      </section>
+
+      <footer className="text-xs text-[var(--workspace-muted)]">
+        Your records stay on this device; export anytime from Import / Export. Rescue tools live in Settings → Developer.
+      </footer>
     </div>
   );
 }

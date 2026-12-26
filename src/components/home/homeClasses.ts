@@ -17,7 +17,7 @@ export const ALERT_ICON =
 export const ALERT_BOX =
   'p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] space-y-2 text-xs';
 export const ALERT_TITLE =
-  'font-semibold text-[var(--workspace-ink)] font-mono tabular-nums';
+  'font-bold uppercase tracking-wide text-[12px] text-[var(--workspace-ink)] font-mono tabular-nums border-b border-[var(--workspace-terracotta)]/50 pb-0.5';
 export const ALERT_ROW = 'flex items-start gap-2 min-w-0';
 export const AGENDA_SAGE =
   'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] border-[var(--workspace-sage)]';
@@ -30,4 +30,4 @@ export const ICON_SAGE = 'w-4 h-4 mt-0.5 text-[var(--workspace-sage)] shrink-0';
 export const ROW_GAP = 'flex flex-wrap items-center justify-between gap-2';
 export const SAGE_ICON = 'w-4 h-4 text-[var(--workspace-sage)]';
 export const HEADING = 'font-display text-lg font-semibold';
-export const ALERT_NAME = 'font-semibold text-[var(--workspace-ink)]';
+export const ALERT_NAME = 'font-bold uppercase tracking-wide text-[12px] text-[var(--workspace-ink)] border-b border-[var(--workspace-sage)]/50 pb-0.5';
