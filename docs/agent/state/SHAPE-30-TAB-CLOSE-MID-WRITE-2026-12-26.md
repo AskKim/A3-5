@@ -90,3 +90,26 @@ Each case ran in its own fresh browser context seeded with the sample herd, with
 | Complete Backup export (`Complete Backup (.ZIP)`) | Archive worker reply held | `293 animals · 3 breedings`; 0 downloads before and after; mark `backup` (`beforeBackupSignature: "|"`) at close | **Yes** — `Your last backup did not finish. Nothing was changed. Open Recovery & Backups and save again.` Mark cleared. |
 
 **Checks:** `npx tsc --noEmit` PASS; the focused test files PASS; `npm run verify:test-baseline` PASS; `npm run verify:gates` PASS. No `AGENTS.md`, workflow, deploy, `package.json` gate or budget file changed, and no keeper wording changed.
+
+## FOLLOW-UP — pairing edit and Bench batch saves marked (2026-12-26)
+
+The last two save paths that wrote without a pending mark now write one and clear it in `finally`:
+
+- **Breeding pairing edit** — `src/hooks/workspaceStore/logBreedingActionLazy.ts` wraps the `editBreeding` branch (`editPairing` in `src/domain/breedingPairingEdit.ts`) with `beginPendingKeeperAction('save', snapshot)` and clears it in `finally`. The domain file stays free of hook imports.
+- **Bench batch save** — `commitBenchEntryAction` in `src/hooks/workspaceStore/useCareLogActions.ts` writes the mark after the plan has changes and clears it in `finally`.
+- No other save path uses the same code path as an already-tested case, so each path has one held-write test: `src/hooks/__tests__/breeding.test.ts` (edit branch) and `src/hooks/__tests__/careLogActions.test.ts` (`commitBenchEntryAction`). **Both failed on main** with the mark `null`; both pass after the fix.
+
+### Re-walk of the two hard-close cases
+
+Build: entry `assets/index-nIGhqZt5.js`, `builtAt` `2026-12-26T16:45:20.845Z`, `commit` `4d34f40c`, `dev: false`. Each case ran in a fresh browser context, seeded the sample herd through Getting Started, set `walk.hold=1`, and wrapped `FileSystemFileHandle.prototype.createWritable` to hold the first `pedigree_master.sqlite` write for 5 s. The tab was hard-closed (`page.close()`) as soon as `walk.writeStartedAt` appeared, then reopened in a new page of the same context. No screenshots were saved.
+
+| Case | Closed mid-write | Mark at close | After reopen | Notice shown |
+| --- | --- | --- | --- | --- |
+| Pairing edit (`Edit pairing Copper Creek Crimson Clover × Copper Creek Firestorm in the pairing logger`, notes `Walk edit note`, `Save Pairing Changes`) | `pedigree_master.sqlite` `createWritable` held | `save`, old tab id | Ledger still `Rabbit Breeding & Kindling Ledger (3)`; `Walk edit note` absent; mark cleared | **Yes** — `Your last save did not finish. Nothing was changed. Open Herd and save again.` |
+| Bench batch (`Bench · Rabbit`, `Cinnamon Hollow Ember`, Weight `10#11`, `Save & Next Animal`) | `pedigree_master.sqlite` `createWritable` held | `save`, old tab id | `0 / 11 logged this session (0%)`; weight still `Current: 10 lb 9 oz`; mark cleared | **Yes** — `Your last save did not finish. Nothing was changed. Open Herd and save again.` |
+
+**Finding kept (row 3):** on both screens the save-interrupted sentence says `Open Herd and save again.`, but the save was made on Breeding Record or Bench. The sentence is existing keeper wording and was not changed.
+
+**Checks on the final tree:** `npx tsc --noEmit` PASS; touched tests PASS; `npm run verify:test-baseline` PASS; `npm run verify:gates` PASS. No `AGENTS.md`, workflow, deploy, `package.json` gate or budget file changed, and no keeper wording changed.
+
+**Next job this revealed:** decide the save-interrupted sentence for non-Herd saves (pairing edit and Bench), because it still names Herd on both screens.
