@@ -13,6 +13,7 @@
  * Export loader, reached through `GettingStartedScreen`'s import completion path.
  */
 
+import { ArrowLeft } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import {
   loadBrowserBackups,
@@ -48,6 +49,18 @@ function WayBack({ onClick }: { onClick: () => void }) {
       className="min-h-[44px] text-xs font-semibold underline underline-offset-2 text-[var(--workspace-sage)]"
     >
       {"I'm new — set me up"}
+    </button>
+  );
+}
+
+function BackToSetup({ onClick }: { onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-semibold inline-flex items-center gap-1.5"
+    >
+      <ArrowLeft className="w-4 h-4" aria-hidden="true" /> Back
     </button>
   );
 }
@@ -253,6 +266,15 @@ export function WelcomeBackPanel({
           }}
         />
       )}
+
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <BackToSetup
+          onClick={() => {
+            setView('question');
+            onBackToSetup();
+          }}
+        />
+      </div>
     </section>
   );
 }

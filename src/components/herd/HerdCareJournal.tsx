@@ -25,6 +25,7 @@ import {
   formatReadableDate,
   formatWeight,
   recordDateRefusalMessage,
+  recordDateUpperBoundIso,
   resolveSpeciesWeightUnit,
   todayDateIso,
 } from '../../domain/models';
@@ -331,7 +332,7 @@ export function HerdCareJournal({
                 ref={dateInputRef}
                 type="date"
                 min={activeAnimal.birthDateIso || undefined}
-                max={todayDateIso()}
+                max={recordDateUpperBoundIso()}
                 value={logDateIso}
                 aria-invalid={dateRefusal ? true : undefined}
                 aria-describedby={dateRefusal ? 'care-log-date-error' : undefined}

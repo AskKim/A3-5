@@ -12,7 +12,7 @@
  * `connectivity.probeNow()` once.
  */
 
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ConnectivityStatusSnapshot } from '../../storage/storageProtection';
 import App from '../../App';
@@ -126,6 +126,10 @@ afterEach(() => {
   cleanup();
   vi.clearAllMocks();
   mocks.connectivity.probeNow = mocks.probeNow;
+  mocks.connectivity.clockSkewMs = null;
+  mocks.connectivity.clockDriftWarning = false;
+  mocks.connectivity.isEffectivelyOnline = false;
+  mocks.connectivity.reason = 'navigator_offline';
 });
 
 describe('mobile offline banner', () => {
@@ -144,5 +148,39 @@ describe('mobile offline banner', () => {
 
     fireEvent.click(button);
     expect(mocks.probeNow).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('keeper clock warning on the first screen', () => {
+  it('shows the clock-wrong warning for a six-hour slow clock, hides on Dismiss, and returns on the next load', async () => {
+    mocks.connectivity.isEffectivelyOnline = true;
+    mocks.connectivity.reason = 'online';
+    mocks.connectivity.clockSkewMs = 6 * 60 * 60_000;
+    mocks.connectivity.clockDriftWarning = true;
+
+    render(<App />);
+
+    const title = await screen.findByText(/This device's clock looks wrong/i);
+    expect(screen.getByText(/6 hours off/i)).toBeTruthy();
+    expect(screen.getByText(/Dates saved now may be wrong\./i)).toBeTruthy();
+
+    const clockBanner = title.closest('[role="status"]') as HTMLElement;
+    fireEvent.click(within(clockBanner).getByRole('button', { name: 'Dismiss' }));
+    expect(screen.queryByText(/This device's clock looks wrong/i)).toBeNull();
+
+    cleanup();
+    render(<App />);
+    expect(await screen.findByText(/This device's clock looks wrong/i)).toBeTruthy();
+  });
+
+  it('does not show the clock-wrong warning for a skew under one hour', async () => {
+    mocks.connectivity.isEffectivelyOnline = true;
+    mocks.connectivity.reason = 'online';
+    mocks.connectivity.clockSkewMs = 26 * 60_000;
+    mocks.connectivity.clockDriftWarning = true;
+
+    render(<App />);
+
+    expect(screen.queryByText(/This device's clock looks wrong/i)).toBeNull();
   });
 });
