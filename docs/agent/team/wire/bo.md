@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-26 00:15 CST — bo
+
+- Did: Did: Landed unused-import lean-out: removed 131 provably unused import bindings from 29 files under src/ by import-line edits only, no rename, move, reformat, side-effect import, src/engine content, packages/engine content, gate, prompt, scorecard, deploy, budget or keep-off change; tsc --noEmit, verify:gates, verify:chunks and bun run build pass, 21 test files / 256 tests pass.
+- Ref: Ref: base 2cc7a80dd; findings page docs/agent/findings/UNUSED_IMPORTS_LEAN_OUT_2026-12-26.md with docs/README.md and docs/agent/README.md rows; bun run build precache 121 entries / 4682.75 KiB, verify:chunks 107 chunks / 575 static edges / 0 cycles, largest 367 KiB of 373, precache 121 entries / 4685 KiB of 133 entries / 4686 KiB, boot 18 chunks / 1216 KiB of 29 / 1216; wire signed bo.
+- Do not repeat: Do not repeat: the two architecture tests failed only before git submodule update --init packages/engine on this cloud checkout; initialize the submodule before verify:gates, and never edit packages/engine.
+
 ### 2026-12-25 23:44 CST — bo
 
 - Did: R11 cluster C prop plumbing: BreedingScreen now reads the 139-field BreedingScreenDeps object directly, HerdScreen passes one 72-field HerdOverlaysDeps object and one 86-field AnimalProfileViewDeps object instead of repeating the flat prop lists; all field names and values stay the same, the pairs have zero matching 8-line windows, and the two large receivers bind hot fields locally so keeper precache stays inside budget.

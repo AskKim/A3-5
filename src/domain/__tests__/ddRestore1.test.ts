@@ -20,7 +20,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   buildEmptyShellSnapshot,
-  type SpeciesProfile,
   type WorkspaceSnapshot,
   type WorkspaceTask,
 } from '../models';
