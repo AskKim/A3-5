@@ -20,33 +20,25 @@
  *
  * Ownership split: the store keeps the snapshot ref, the adapter instance, the mutation queue, the
  * selection state and the photo cache; this slice receives them as ports and returns the callbacks.
+ * The action bodies live in `entityWriteActions.ts` and the cage actions in
+ * `useCageLocationActions.ts`.
  */
 
+import { useCallback, useMemo } from 'react';
 import { requireAdapter } from '../../domain/models/helpers';
-import { useCallback, useMemo, type MutableRefObject } from 'react';
-import { analyzeWorkspaceAnimalConflicts } from '../../domain/animalConflicts';
 import {
-  type Animal,
   type AnimalConflictKind,
-  type AnimalPhoto,
-  type BreedingRecord,
   type CageLocation,
-  type WorkspaceSnapshot,
   generateUuid,
-  normalizeIgnoredConflicts,
 } from '../../domain/models';
+import type { EntityCrudPorts } from './entityCrudController';
+import type { EntityAdaptersDeps } from './entityAdaptersDeps';
 import {
-  buildDiffEnvelope,
-  diffEntityFieldsToOperations,
-  STALE_RECORD_SAVE_NOTICE,
-} from '../../domain/syncOutbox';
-import { localSaveNotice } from '../../app/localSaveNotice';
-import {
-  deleteEntityRecord,
-  saveEntityRecord,
-  type EntityCrudPorts,
-} from './entityCrudController';
-import { runMutation, storageNotReadyError, type SliceCorePorts } from './slicePorts';
+  assignAnimalToCageAction,
+  ignoreAnimalConflictsAction,
+  restoreAnimalConflictAlertAction,
+} from './entityWriteActions';
+import { useCageLocationActions } from './useCageLocationActions';
 import {
   useAnimalsCrud,
   type AnimalsCrud,
@@ -58,188 +50,16 @@ import {
   type PhotoMutations,
 } from './usePhotoMutations';
 
-/**
- * The adapter methods the animal, photo and cage writes call. Narrow on purpose: the store passes
- * its full `StorageAdapter` ref (structurally compatible) while a test passes plain functions.
- */
-export interface EntityAdaptersStoragePort {
-  saveAnimal(animal: Animal): Promise<void>;
-  saveAnimalPhotosBatch(photos: AnimalPhoto[]): Promise<void>;
-  saveAnimalsBatch(animals: Animal[]): Promise<void>;
-  saveBreeding(breeding: BreedingRecord): Promise<void>;
-  deleteAnimalsBatch(ids: string[]): Promise<void>;
-  replaceAnimalsWithStubsBatch(stubs: Animal[]): Promise<void>;
-  deleteAnimalPhotosBatch?(ids: string[]): Promise<void>;
-  syncFromPersistedStorageIfStale?: () => Promise<boolean>;
-  saveAnimalPhoto(photo: AnimalPhoto): Promise<void>;
-  deleteAnimalPhoto(photoId: string): Promise<void>;
-  saveCage(cage: CageLocation): Promise<void>;
-  deleteCage(id: string): Promise<void>;
-}
-
-/** What the single-row animal writes need: the shared bundle, the adapter and the render snapshot. */
-export interface EntityWriteDeps extends SliceCorePorts {
-  adapterRef: MutableRefObject<EntityAdaptersStoragePort | null>;
-  /** Reactive snapshot, used when the ref has not been filled yet. */
-  snapshot: WorkspaceSnapshot | null;
-}
-
-export interface EntityAdaptersDeps extends EntityWriteDeps {
-  reloadFromAdapterSilently: () => Promise<void>;
-  rememberPhoto: (photoId: string, dataUrl: string) => void;
-  forgetPhoto: (photoId: string) => void;
-  saveSafetyRollingBackup: (snapshot: WorkspaceSnapshot) => Promise<unknown>;
-  selectedAnimalId: string | null;
-  pedigreeAnimalId: string | null;
-  setSelectedAnimalId: (animalId: string | null) => void;
-  setPedigreeAnimalId: (animalId: string | null) => void;
-  isOpfsSupported: () => boolean;
-  /** Late-bound: the offload action is created after this hook, so it is read at call time. */
-  getOffloadAnimals: () => ((animalIds: string[]) => Promise<unknown | null>) | null;
-}
-
-/** Acknowledge conflict kinds on one animal and clear its attention flag when nothing is left. */
-export async function ignoreAnimalConflictsAction(
-  deps: EntityWriteDeps,
-  animalId: string,
-  kinds: AnimalConflictKind[]
-): Promise<void> {
-  if (kinds.length === 0) return;
-  return runMutation(deps, async () => {
-    const currentSnapshot = deps.snapshotRef.current;
-    if (!currentSnapshot) return;
-    const target = currentSnapshot.animals.find((a) => a.id === animalId);
-    if (!target) return;
-    const ts = deps.nowIsoUtc();
-    const rev = deps.nextEntityRev(target.id, target._rev);
-    const nextIgnored = normalizeIgnoredConflicts([
-      ...(target.ignoredConflicts || []),
-      ...kinds,
-    ]);
-    const summariesAfter = analyzeWorkspaceAnimalConflicts(
-      currentSnapshot.animals.map((a) =>
-        a.id === animalId ? { ...a, ignoredConflicts: nextIgnored } : a
-      )
-    );
-    const stillHasActive = Boolean(summariesAfter.get(animalId)?.hasActiveConflict);
-    const updated: Animal = {
-      ...target,
-      ignoredConflicts: nextIgnored,
-      needsAttention: stillHasActive ? target.needsAttention : false,
-      _rev: rev,
-      updatedAt: ts,
-    };
-    try {
-      const adapter = deps.adapterRef.current;
-      if (!adapter) throw storageNotReadyError();
-      await adapter.saveAnimal(updated);
-      await deps.recordOutboxOps(
-        diffEntityFieldsToOperations(
-          buildDiffEnvelope(deps, 'animal', target, updated, ts, rev)
-        )
-      );
-      await deps.reloadFromAdapter();
-      deps.notify(
-        localSaveNotice(
-          `Conflict alert ignored for ${target.name}. A soft warning remains visible until the underlying issue is resolved.`
-        )
-      );
-    } catch (err) {
-      deps.reportPersistenceFailure(`ignore conflict for ${target.name}`, err);
-    }
-  });
-}
-
-/** Drop ignored conflict kinds (or all of them) and re-raise the attention flag when active. */
-export async function restoreAnimalConflictAlertAction(
-  deps: EntityWriteDeps,
-  animalId: string,
-  kinds?: AnimalConflictKind[]
-): Promise<void> {
-  return runMutation(deps, async () => {
-    const currentSnapshot = deps.snapshotRef.current;
-    if (!currentSnapshot) return;
-    const target = currentSnapshot.animals.find((a) => a.id === animalId);
-    if (!target) return;
-    const ts = deps.nowIsoUtc();
-    const rev = deps.nextEntityRev(target.id, target._rev);
-    const currentIgnored = normalizeIgnoredConflicts(target.ignoredConflicts);
-    const nextIgnored =
-      kinds && kinds.length > 0 ? currentIgnored.filter((k) => !kinds.includes(k)) : [];
-    const summariesAfter = analyzeWorkspaceAnimalConflicts(
-      currentSnapshot.animals.map((a) =>
-        a.id === animalId ? { ...a, ignoredConflicts: nextIgnored } : a
-      )
-    );
-    const hasActive = Boolean(summariesAfter.get(animalId)?.hasActiveConflict);
-    const updated: Animal = {
-      ...target,
-      ignoredConflicts: nextIgnored,
-      needsAttention: hasActive ? true : target.needsAttention,
-      _rev: rev,
-      updatedAt: ts,
-    };
-    try {
-      const adapter = deps.adapterRef.current;
-      if (!adapter) throw storageNotReadyError();
-      await adapter.saveAnimal(updated);
-      await deps.recordOutboxOps(
-        diffEntityFieldsToOperations(
-          buildDiffEnvelope(deps, 'animal', target, updated, ts, rev)
-        )
-      );
-      await deps.reloadFromAdapter();
-      deps.notify(localSaveNotice(`Conflict alert re-enabled for ${target.name}.`));
-    } catch (err) {
-      deps.reportPersistenceFailure(`restore conflict alert for ${target.name}`, err);
-    }
-  });
-}
-
-/** Point one animal at a cage label (or clear it) as a plain revisioned animal write. */
-export async function assignAnimalToCageAction(
-  deps: EntityWriteDeps,
-  animalId: string,
-  nextCageLabel: string
-): Promise<boolean> {
-  return runMutation(deps, async () => {
-    const currentSnapshot = deps.snapshotRef.current ?? deps.snapshot;
-    const target = currentSnapshot?.animals.find((a) => a.id === animalId);
-    if (!target || target.offloadedColdKey) return false;
-    const cleanLabel = nextCageLabel.trim();
-    if (target.cageLocation.trim() === cleanLabel) return true;
-    const ts = deps.nowIsoUtc();
-    const rev = deps.nextEntityRev(target.id, target._rev);
-    const updated: Animal = {
-      ...target,
-      cageLocation: cleanLabel,
-      _rev: rev,
-      updatedAt: ts,
-    };
-    try {
-      const adapter = deps.adapterRef.current;
-      if (!adapter) throw storageNotReadyError();
-      await adapter.saveAnimal(updated);
-      await deps.recordOutboxOps(
-        diffEntityFieldsToOperations(
-          buildDiffEnvelope(deps, 'animal', target, updated, ts, rev)
-        )
-      );
-      await deps.reloadFromAdapter();
-      deps.notify(
-        localSaveNotice(
-          cleanLabel
-            ? `Assigned ${target.name} to ${cleanLabel}.`
-            : `Removed ${target.name} from cage assignment.`
-        )
-      );
-      return true;
-    } catch (err) {
-      deps.reportPersistenceFailure(`assign ${target.name} to cage`, err);
-      return false;
-    }
-  });
-}
+export type {
+  EntityAdaptersDeps,
+  EntityAdaptersStoragePort,
+  EntityWriteDeps,
+} from './entityAdaptersDeps';
+export {
+  assignAnimalToCageAction,
+  ignoreAnimalConflictsAction,
+  restoreAnimalConflictAlertAction,
+} from './entityWriteActions';
 
 interface EntityAdapters extends AnimalsCrud, PhotoMutations, AnimalConflictActions {
   animalsCrudAdapter: AnimalsCrudAdapter;
@@ -261,6 +81,7 @@ interface AnimalConflictActions {
 }
 
 export function useEntityAdapters(deps: EntityAdaptersDeps): EntityAdapters {
+  const { allocateNextLogicalCounter, deviceId, enqueueStoreMutation, nextEntityRev, notify, nowIsoUtc, recordOutboxOps, reloadFromAdapter, reportPersistenceFailure, snapshotRef } = deps;
   const { adapterRef, snapshot, setSelectedAnimalId, setPedigreeAnimalId } = deps;
   const { reloadFromAdapterSilently, rememberPhoto, forgetPhoto } = deps;
   const { saveSafetyRollingBackup, selectedAnimalId, pedigreeAnimalId } = deps;
@@ -270,16 +91,16 @@ export function useEntityAdapters(deps: EntityAdaptersDeps): EntityAdapters {
   // repeating the whole port list four times.
   const ports = useMemo<EntityAdaptersDeps>(
     () => ({
-      enqueueStoreMutation: deps.enqueueStoreMutation,
-      snapshotRef: deps.snapshotRef,
-      deviceId: deps.deviceId,
-      nextEntityRev: deps.nextEntityRev,
-      allocateNextLogicalCounter: deps.allocateNextLogicalCounter,
-      nowIsoUtc: deps.nowIsoUtc,
-      recordOutboxOps: deps.recordOutboxOps,
-      reloadFromAdapter: deps.reloadFromAdapter,
-      notify: deps.notify,
-      reportPersistenceFailure: deps.reportPersistenceFailure,
+      enqueueStoreMutation: enqueueStoreMutation,
+      snapshotRef: snapshotRef,
+      deviceId: deviceId,
+      nextEntityRev: nextEntityRev,
+      allocateNextLogicalCounter: allocateNextLogicalCounter,
+      nowIsoUtc: nowIsoUtc,
+      recordOutboxOps: recordOutboxOps,
+      reloadFromAdapter: reloadFromAdapter,
+      notify: notify,
+      reportPersistenceFailure: reportPersistenceFailure,
       adapterRef,
       snapshot,
       reloadFromAdapterSilently,
@@ -294,16 +115,16 @@ export function useEntityAdapters(deps: EntityAdaptersDeps): EntityAdapters {
       getOffloadAnimals,
     }),
     [
-      deps.enqueueStoreMutation,
-      deps.snapshotRef,
-      deps.deviceId,
-      deps.nextEntityRev,
-      deps.allocateNextLogicalCounter,
-      deps.nowIsoUtc,
-      deps.recordOutboxOps,
-      deps.reloadFromAdapter,
-      deps.notify,
-      deps.reportPersistenceFailure,
+      enqueueStoreMutation,
+      snapshotRef,
+      deviceId,
+      nextEntityRev,
+      allocateNextLogicalCounter,
+      nowIsoUtc,
+      recordOutboxOps,
+      reloadFromAdapter,
+      notify,
+      reportPersistenceFailure,
       adapterRef,
       snapshot,
       reloadFromAdapterSilently,
@@ -383,49 +204,7 @@ export function useEntityAdapters(deps: EntityAdaptersDeps): EntityAdapters {
     [ports, snapshot]
   );
 
-  const saveCage = useCallback(
-    async (
-      cageDraft: Omit<CageLocation, 'id' | 'createdAt' | 'updatedAt'> & { id?: string },
-      baseRev?: number
-    ): Promise<boolean> => {
-      const saved = await saveEntityRecord(
-        entityCrudPorts,
-        {
-          entityType: 'cage',
-          readRows: (snap) => snap?.cages,
-          build: (draft, base, _snapshot, prev) => {
-            if (baseRev != null && prev?._rev !== baseRev) {
-              entityCrudPorts.notify(STALE_RECORD_SAVE_NOTICE);
-              return null;
-            }
-            return { ...draft, ...base, label: draft.label.trim() };
-          },
-          persist: (cage) => requireAdapter(adapterRef).saveCage(cage),
-          describe: (cage) => `Location ${cage.label} saved.`,
-          failureLabel: (cage) => `save location ${cage.label}`,
-        },
-        cageDraft
-      );
-      return saved !== null;
-    },
-    [entityCrudPorts, adapterRef]
-  );
-
-  const deleteCage = useCallback(
-    async (id: string) =>
-      deleteEntityRecord(
-        entityCrudPorts,
-        {
-          entityType: 'cage',
-          readRows: (snap) => snap?.cages,
-          remove: (cageId) => requireAdapter(adapterRef).deleteCage(cageId),
-          message: 'Cage/location removed.',
-          failureLabel: 'delete cage location',
-        },
-        id
-      ),
-    [entityCrudPorts, adapterRef]
-  );
+  const { saveCage, deleteCage } = useCageLocationActions(entityCrudPorts, adapterRef);
 
   const ignoreAnimalConflicts = useCallback(
     (animalId: string, kinds: AnimalConflictKind[]) =>
@@ -464,4 +243,3 @@ export function useEntityAdapters(deps: EntityAdaptersDeps): EntityAdapters {
     restoreAnimalConflictAlert,
   };
 }
-

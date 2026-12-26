@@ -2566,7 +2566,7 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         note: 'Raised by the 2026-12-26 small-dialogs keeper walk, row 5.',
         evidence: [
           {
-            path: 'src/components/animalEditor/useAnimalEditorModalState.ts',
+            path: 'src/components/animalEditor/useAnimalEditorModalUnits.ts',
             contains: 'const requestClose = () => {',
           },
         ],

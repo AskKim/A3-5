@@ -13,7 +13,6 @@ import type { useAnimalEditorForm } from './useAnimalEditorForm';
 import {
   Animal,
   CageLocation,
-  ClearedCarrierRecord,
   getSpeciesParentLabels,
   isAnimalArchived,
   isSameSpecies,
@@ -33,23 +32,12 @@ import {
 } from '../../domain/animalConflicts';
 import { suggestHerdBreedForTypedVariety } from '../../domain/breedSpelling';
 import {
-  extractHomozygousCoatClearances,
-  getCarrierTraitSuggestionsForSpecies,
-  normalizeCarrierTraitList,
-  reconcileCarrierTraitLists,
-} from '../../domain/carrierGenetics';
-import {
-  buildPresetGenotypeWithConfirmations,
-  getGeneticsSpecForSpecies,
-  getSpeciesVarietyPresets,
-  parseGenotypeString,
-} from '../../domain/geneticsEngine';
-import {
   buildSpeciesHerdMap,
   calculatePairingCoi,
   wouldCreateCycle,
 } from '../../domain/pedigreeCalculator';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
+import { useAnimalEditorGeneticsRules } from './useAnimalEditorGeneticsRules';
 
 type AnimalEditorForm = ReturnType<typeof useAnimalEditorForm>;
 
@@ -73,10 +61,13 @@ export function useAnimalEditorRules({
 }: AnimalEditorRulesOptions) {
   const {
     cageLocation, status, archived, name, includeArchivedParents, sireId, damId, sex, tattoo,
-    breed, variety, genotypeRaw, confirmedCarrierOf, suspectedCarrierOf, clearedCarrierOf,
-    stagedPreset, setStagedPreset, stagedPresetChecks, setStagedPresetChecks, setGenotypeRaw,
-    setClearedCarrierOf, setConfirmedCarrierOf, setSuspectedCarrierOf,
+    breed, variety,
   } = form;
+  const genetics = useAnimalEditorGeneticsRules({
+    form,
+    speciesProfileName: speciesProfile.name,
+    speciesAnimals,
+  });
   const herdById = useMemo(
     () => buildSpeciesHerdMap(speciesAnimals, speciesProfile.name),
     [speciesAnimals, speciesProfile.name]
@@ -261,114 +252,6 @@ export function useAnimalEditorRules({
     return calculatePairingCoi(sireId, damId, herdById);
   }, [sireId, damId, herdById]);
 
-  const speciesGeneticsSpec = useMemo(
-    () => getGeneticsSpecForSpecies(speciesProfile.name),
-    [speciesProfile.name]
-  );
-
-  const speciesVarietyPresets = useMemo(
-    () => getSpeciesVarietyPresets(speciesProfile.name),
-    [speciesProfile.name]
-  );
-
-  const parsedLocusPairsByCode = useMemo(() => {
-    const map = new Map<string, { allele1: string; allele2: string }>();
-    if (!speciesGeneticsSpec) return map;
-    for (const pair of parseGenotypeString(genotypeRaw, speciesProfile.name)) {
-      map.set(pair.locus, { allele1: pair.allele1 || '_', allele2: pair.allele2 || '_' });
-    }
-    return map;
-  }, [speciesGeneticsSpec, genotypeRaw, speciesProfile.name]);
-
-  const liveHomozygousClearances = useMemo(
-    () =>
-      extractHomozygousCoatClearances({
-        species: speciesProfile.name,
-        genotypeRaw,
-        confirmedCarrierOf,
-        suspectedCarrierOf,
-        clearedCarrierOf,
-      }),
-    [speciesProfile.name, genotypeRaw, confirmedCarrierOf, suspectedCarrierOf, clearedCarrierOf]
-  );
-
-  const carrierTraitSuggestions = useMemo(() => {
-    const presetList = getCarrierTraitSuggestionsForSpecies(speciesProfile.name);
-    const herdCustom: string[] = [];
-    for (const a of speciesAnimals) {
-      if (a.suspectedCarrierOf) herdCustom.push(...a.suspectedCarrierOf);
-      if (a.confirmedCarrierOf) herdCustom.push(...a.confirmedCarrierOf);
-      if (a.clearedCarrierOf) herdCustom.push(...a.clearedCarrierOf.map((c) => c.trait));
-    }
-    return normalizeCarrierTraitList([...presetList, ...herdCustom]);
-  }, [speciesProfile.name, speciesAnimals]);
-
-  const handleSelectVarietyPreset = (varietyName: string) => {
-    if (!varietyName) return;
-    const preset = speciesVarietyPresets.find((p) => p.variety === varietyName);
-    if (!preset) return;
-    if (preset.optionalConfirmations && preset.optionalConfirmations.length > 0) {
-      setStagedPreset(preset);
-      setStagedPresetChecks({});
-    } else {
-      setStagedPreset(null);
-      setStagedPresetChecks({});
-      setGenotypeRaw(preset.conservativeGenotype);
-    }
-  };
-
-  const applyAnimalEditorPreset = () => {
-    if (!stagedPreset) return;
-    const checkedLoci = Object.entries(stagedPresetChecks)
-      .filter(([, checked]) => checked)
-      .map(([locus]) => locus);
-    const built = buildPresetGenotypeWithConfirmations(
-      stagedPreset,
-      checkedLoci,
-      speciesProfile.name
-    );
-    setGenotypeRaw(built);
-    setStagedPreset(null);
-    setStagedPresetChecks({});
-  };
-
-  const handleClearedTraitsChange = (nextTraits: string[]) => {
-    const existingByKey = new Map(
-      clearedCarrierOf.map((c) => [c.trait.trim().toLowerCase(), c])
-    );
-    const nextRecords: ClearedCarrierRecord[] = nextTraits.map((trait) => {
-      const prev = existingByKey.get(trait.trim().toLowerCase());
-      return (
-        prev || {
-          trait,
-          proofType: 'test_bred',
-          testBreedingCount: 2,
-        }
-      );
-    });
-    const reconciled = reconcileCarrierTraitLists(
-      suspectedCarrierOf,
-      confirmedCarrierOf,
-      nextRecords,
-      'cleared'
-    );
-    setClearedCarrierOf(reconciled.clearedCarrierOf);
-    setConfirmedCarrierOf(reconciled.confirmedCarrierOf);
-    setSuspectedCarrierOf(reconciled.suspectedCarrierOf);
-  };
-
-  const updateClearedProof = (
-    trait: string,
-    patch: Partial<Pick<ClearedCarrierRecord, 'proofType' | 'testBreedingCount'>>
-  ) => {
-    const lower = trait.trim().toLowerCase();
-    setClearedCarrierOf((prev) =>
-      prev.map((rec) =>
-        rec.trait.trim().toLowerCase() === lower ? { ...rec, ...patch } : rec
-      )
-    );
-  };
-
   // Short keys keep the bundle budget: every caller aliases them back to the full names.
   return {
     a: herdById,
@@ -393,14 +276,14 @@ export function useAnimalEditorRules({
     t: earNumberCollisions,
     u: allSameSpeciesTattooPeers,
     v: projectedCoi,
-    w: speciesGeneticsSpec,
-    x: speciesVarietyPresets,
-    y: parsedLocusPairsByCode,
-    z: liveHomozygousClearances,
-    A: carrierTraitSuggestions,
-    B: handleSelectVarietyPreset,
-    C: applyAnimalEditorPreset,
-    D: handleClearedTraitsChange,
-    E: updateClearedProof,
+    w: genetics.speciesGeneticsSpec,
+    x: genetics.speciesVarietyPresets,
+    y: genetics.parsedLocusPairsByCode,
+    z: genetics.liveHomozygousClearances,
+    A: genetics.carrierTraitSuggestions,
+    B: genetics.handleSelectVarietyPreset,
+    C: genetics.applyAnimalEditorPreset,
+    D: genetics.handleClearedTraitsChange,
+    E: genetics.updateClearedProof,
   };
 }
