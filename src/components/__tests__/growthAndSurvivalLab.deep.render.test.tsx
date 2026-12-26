@@ -725,7 +725,13 @@ describe('GrowthAndSurvivalLab survival tab', () => {
     fireEvent.click(screen.getByRole('tab', { name: /Litter Survival & Parent Curves/ }));
 
     expect(screen.getByText(/No settled rabbit litters recorded yet for does/)).toBeTruthy();
-    expect(screen.getByText(/Log litter birth\/weaning outcomes/)).toBeTruthy();
+    expect(
+      screen.getByText(
+        'Log litter birth/weaning outcomes in the Breeding Record to chart seasonal survival trends.'
+      )
+    ).toBeTruthy();
+    expect(screen.getByText(/past Planned in the Breeding Record/)).toBeTruthy();
+    expect(document.body.textContent).not.toContain('Breeding Ledger below');
 
     fireEvent.click(screen.getByRole('button', { name: /Sire \(Buck\) Performance/ }));
     expect(screen.getByText(/No settled rabbit litters recorded yet for bucks/)).toBeTruthy();
