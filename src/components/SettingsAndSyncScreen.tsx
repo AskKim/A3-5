@@ -208,7 +208,7 @@ export function SettingsAndSyncScreen(props: SettingsAndSyncScreenProps) {
   } = bindings;
 
   return (
-    <div className="settings-screen space-y-6">
+    <div className="settings-screen t space-y-6">
       <style>{`
         html[data-large-text] .safe-area-header { flex-wrap: wrap; }
         html[data-large-text] .safe-area-header > div:last-child { flex-wrap: wrap; max-width: 100%; }

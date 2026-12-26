@@ -97,7 +97,7 @@ export function PwaInstallBanner({
   return (
     <>
       {/* Phone: one line, 44 px touch targets from the shell rule in `src/index.css`. */}
-      <div className="sm:hidden flex items-center gap-2 bg-(--workspace-surface) border border-(--workspace-border) rounded-xl px-2.5 py-1 text-xs">
+      <div className="t sm:hidden flex items-center gap-2 bg-(--workspace-surface) border border-(--workspace-border) rounded-xl px-2.5 py-1 text-xs">
         <Download className="w-4 h-4 shrink-0 text-(--workspace-sage)" aria-hidden="true" />
         {canPromptInstall ? (
           <button
@@ -137,7 +137,7 @@ export function PwaInstallBanner({
       </div>
 
       {/* `sm` and up: the full line, with the same two controls. */}
-      <div className="hidden sm:flex flex-wrap items-center justify-between gap-2 bg-(--workspace-surface) border border-(--workspace-border) rounded-xl px-4 py-2.5 text-xs">
+      <div className="t hidden sm:flex flex-wrap items-center justify-between gap-2 bg-(--workspace-surface) border border-(--workspace-border) rounded-xl px-4 py-2.5 text-xs">
         <span className="text-(--workspace-muted)">{hint}</span>
         <div className="flex flex-wrap items-center gap-2 max-w-full">
           {canPromptInstall && (
