@@ -871,12 +871,28 @@ function parseTablePedigreeFiles(
     existingSnapshot,
     archiveNames
   );
-  if (stagedPhotos.length === 0) return preview;
-  return {
-    ...preview,
-    stagedPhotos,
-    stagedPhotosRawBytes: stagedPhotos.reduce((sum, photo) => sum + photo.bytes.byteLength, 0),
-  };
+  const finalPreview: PlatformImportPreview = stagedPhotos.length === 0
+    ? preview
+    : {
+        ...preview,
+        stagedPhotos,
+        stagedPhotosRawBytes: stagedPhotos.reduce((sum, photo) => sum + photo.bytes.byteLength, 0),
+      };
+  // A standalone photo or an empty archive used to reach the 2B preview as a silent zero-row file,
+  // which offered Merge 0 Animals. Refuse it in the same parse path as a newer backup; files that
+  // already carry an actionable skip warning keep that warning as their preview explanation.
+  if (
+    finalPreview.animals.length === 0 &&
+    finalPreview.stagedPhotos.length === 0 &&
+    finalPreview.breedings.length === 0 &&
+    finalPreview.careLogs.length === 0 &&
+    finalPreview.cages.length === 0 &&
+    finalPreview.tasks.length === 0 &&
+    finalPreview.warnings.length === 0
+  ) {
+    throw new Error('Not a table, JSON pedigree or CSV file');
+  }
+  return finalPreview;
 }
 
 /**

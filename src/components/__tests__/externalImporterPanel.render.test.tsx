@@ -659,6 +659,39 @@ describe('ExternalImporterPanel', () => {
     expect(within(card).getByText(/0 care logs/)).toBeTruthy();
   });
 
+  it('SHAPE-24-PNG-2B-NO-SENTENCE-1: a PNG given to the 2B preview refuses with a plain sentence and leaves the herd unchanged', async () => {
+    const snapshot = buildFullPredefinedSampleSnapshot();
+    const herdCountBefore = snapshot.animals.length;
+    const pngBytes = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]);
+    parseExternalImportMock.mockImplementation(async (_id, inputs, existing, options) =>
+      UniversalPedigreeImporter.parse(inputs, existing, options)
+    );
+    const { container, onCommitImport } = renderPanel({ snapshot });
+    const callsBefore = parseExternalImportMock.mock.calls.length;
+
+    fireEvent.change(container.querySelector('input[type="file"]') as HTMLInputElement, {
+      target: {
+        files: [new File([pngBytes], 'shape24-not-a-backup.png', { type: 'image/png' })],
+      },
+    });
+
+    await waitFor(() =>
+      expect(parseExternalImportMock.mock.calls.length).toBeGreaterThan(callsBefore)
+    );
+    const result = parseExternalImportMock.mock.results.at(-1);
+    expect(result?.type).toBe('return');
+    await act(async () => {
+      await expect(result?.value).rejects.toThrow(/Not a table, JSON pedigree or CSV/);
+    });
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toBe(
+      `"shape24-not-a-backup.png" is not a table, JSON pedigree or CSV, so Import from a file cannot import it. Nothing in your records were changed. Pick a CSV, TSV, JSON or ZIP file instead.`
+    );
+    expect(screen.queryByRole('button', { name: /Merge/i })).toBeNull();
+    expect(onCommitImport).not.toHaveBeenCalled();
+    expect(snapshot.animals.length).toBe(herdCountBefore);
+  });
+
   it('SHAPE-24-NEWER-BACKUP-2B-UNREFUSED-1: a newer-schema backup ZIP refuses in the 2B preview and leaves the herd unchanged', async () => {
     const snapshot = buildFullPredefinedSampleSnapshot();
     const herdCountBefore = snapshot.animals.length;
