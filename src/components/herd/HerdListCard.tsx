@@ -37,6 +37,10 @@ import type { HerdScreenStore } from '../herdScreenStoreProps';
 import type { HerdStatusFilter } from './useHerdFilterState';
 import { hasVeryLongWord } from '../../utils/browserUiHelpers';
 
+const SHARED_CLASS_1 = 'min-h-11 px-4 py-1.5 rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium';
+const SHARED_CLASS_2 = 'text-[11px] font-semibold text-[var(--workspace-terracotta)] shrink-0';
+const SHARED_CLASS_3 = 'min-w-11 min-h-11 accent-[var(--workspace-sage)]';
+
 interface HerdListCardProps {
   allShownChecked: boolean;
   animals: Animal[];
@@ -131,7 +135,7 @@ export function HerdListCard({
           <button
             type="button"
             onClick={() => setQuery('')}
-            className="min-h-11 px-4 py-1.5 rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium"
+            className={SHARED_CLASS_1}
           >
             Clear Search &ldquo;{query.trim()}&rdquo;
           </button>
@@ -140,7 +144,7 @@ export function HerdListCard({
           <button
             type="button"
             onClick={onResetHerdFilters}
-            className="min-h-11 px-4 py-1.5 rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium"
+            className={SHARED_CLASS_1}
           >
             Reset Herd Filters
           </button>
@@ -149,7 +153,7 @@ export function HerdListCard({
           <button
             type="button"
             onClick={onResetHerdFilters}
-            className="min-h-11 px-4 py-1.5 rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium"
+            className={SHARED_CLASS_1}
           >
             Reset Herd Filters
           </button>
@@ -175,7 +179,7 @@ export function HerdListCard({
               type="checkbox"
               checked={allShownChecked}
               onChange={toggleSelectAllShown}
-              className="min-w-11 min-h-11 accent-[var(--workspace-sage)]"
+              className={SHARED_CLASS_3}
             />
             <span>Select All Shown ({filteredAnimals.length})</span>
           </label>
@@ -246,7 +250,7 @@ export function HerdListCard({
                       checked={isChecked}
                       onChange={() => toggleChecked(a.id)}
                       aria-label={`Select ${a.name}`}
-                      className="min-w-11 min-h-11 accent-[var(--workspace-sage)]"
+                      className={SHARED_CLASS_3}
                     />
                   </label>
 
@@ -328,13 +332,13 @@ export function HerdListCard({
                           {a.needsFixLater && (
                             <span
                               title="Another animal shares this ear number; edit the number to clear this marker"
-                              className="text-[11px] font-semibold text-[var(--workspace-terracotta)] shrink-0"
+                              className={SHARED_CLASS_2}
                             >
                               · ID to fix
                             </span>
                           )}
                           {doesAnimalNeedAttention(a) && (
-                            <span className="text-[11px] font-semibold text-[var(--workspace-terracotta)] shrink-0">
+                            <span className={SHARED_CLASS_2}>
                               · Needs Attention
                             </span>
                           )}

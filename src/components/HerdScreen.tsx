@@ -138,6 +138,12 @@ import {
 
 import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
 
+const SHARED_CLASS_1 = 'min-h-11 max-w-full px-2 py-0.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-[11px] font-medium shrink-0';
+const SHARED_CLASS_2 = 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]';
+const SHARED_CLASS_3 = 'min-h-11 max-w-full px-3 py-2 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-medium shrink-0';
+const SHARED_CLASS_4 = 'hover:bg-[var(--workspace-subtle)]';
+const SHARED_CLASS_5 = 'w-4 h-4 text-[var(--workspace-sage)] shrink-0';
+
 const AnimalEditorModal = lazyNamedRoute<
   ComponentProps<typeof import('./AnimalEditorModal')['AnimalEditorModal']>
 >(() => import('./AnimalEditorModal'), 'AnimalEditorModal', 'Animal Editor');
@@ -1398,7 +1404,7 @@ export function HerdScreen({
                   onChange={(e) =>
                     setSexFilter(e.target.value as 'all' | 'Male' | 'Female')
                   }
-                  className="min-h-11 max-w-full px-2 py-0.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-[11px] font-medium shrink-0"
+                  className={SHARED_CLASS_1}
                 >
                   <option value="all">All</option>
                   <option value="Male">{`${speciesProfile.maleLabel}s (${maleCount})`}</option>
@@ -1409,7 +1415,7 @@ export function HerdScreen({
                   aria-label="Age"
                   value={ageFilter}
                   onChange={(e) => setAgeFilter(e.target.value as HerdAgeFilter)}
-                  className="min-h-11 max-w-full px-2 py-0.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-[11px] font-medium shrink-0"
+                  className={SHARED_CLASS_1}
                 >
                   <option value="all">All ages</option>
                   {HERD_AGE_BRACKETS.map((bracket) => (
@@ -1447,7 +1453,7 @@ export function HerdScreen({
                     onClick={() => setFilterKey(filterKey === key ? 'all' : key)}
                     className={`min-h-11 px-2 py-0.5 rounded-lg text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 tabular-nums ${
                       filterKey === key
-                        ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
+                        ? SHARED_CLASS_2
                         : key === 'Withdrawal' || key === 'NeedsAttention' || key === 'NeedsFix' || key === 'Conflicts'
                         ? 'text-[var(--workspace-terracotta)] hover:bg-[var(--workspace-terracotta-tint)]'
                         : key === 'ForSale'
@@ -1472,7 +1478,7 @@ export function HerdScreen({
                 aria-label="Sort herd list"
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as HerdSortOption)}
-                className="min-h-11 max-w-full px-3 py-2 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-medium shrink-0"
+                className={SHARED_CLASS_3}
               >
                 <option value="default">Sort: Default Order</option>
                 <option value="conflicts_first">Sort: Conflicts First</option>
@@ -1505,7 +1511,7 @@ export function HerdScreen({
                   );
                 }}
                 title={`Saved for ${speciesProfile.name}: another species keeps its own choice`}
-                className="min-h-11 max-w-full px-3 py-2 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-medium shrink-0"
+                className={SHARED_CLASS_3}
               >
                 <option value="together">Herd view: All breeds together</option>
                 <option value="by-breed">Herd view: One breed at a time</option>
@@ -1547,8 +1553,8 @@ export function HerdScreen({
                           }}
                           className={`w-full min-h-11 px-3 py-1.5 text-left text-xs font-medium whitespace-nowrap ${
                             breedFilter === ''
-                              ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
-                              : 'hover:bg-[var(--workspace-subtle)]'
+                              ? SHARED_CLASS_2
+                              : SHARED_CLASS_4
                           }`}
                         >
                           All breeds ({breedScopedAnimals.length})
@@ -1566,8 +1572,8 @@ export function HerdScreen({
                             }}
                             className={`w-full min-h-11 px-3 py-1.5 text-left text-xs font-medium whitespace-nowrap ${
                               breedFilter === group.breed
-                                ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
-                                : 'hover:bg-[var(--workspace-subtle)]'
+                                ? SHARED_CLASS_2
+                                : SHARED_CLASS_4
                             }`}
                           >
                             {group.breed} ({group.count})
@@ -1585,8 +1591,8 @@ export function HerdScreen({
                             }}
                             className={`w-full min-h-11 px-3 py-1.5 text-left text-xs font-medium whitespace-nowrap ${
                               breedFilter === HERD_NO_BREED_FILTER
-                                ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
-                                : 'hover:bg-[var(--workspace-subtle)]'
+                                ? SHARED_CLASS_2
+                                : SHARED_CLASS_4
                             }`}
                           >
                             No breed ({noBreedCount})
@@ -1618,7 +1624,7 @@ export function HerdScreen({
                   title="Preview, print stock sheet, or export a zero-server HTML For-Sale Catalog"
                   className="min-h-11 max-w-full px-3.5 py-2 rounded-xl border border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)]/55 text-[var(--workspace-ink)] hover:brightness-105 text-xs font-semibold inline-flex items-center justify-center gap-1.5"
                 >
-                  <Tag className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+                  <Tag className={SHARED_CLASS_5} aria-hidden="true" />
                   <span>For-Sale Catalog ({forSaleCount})</span>
                 </button>
               )}
@@ -1630,7 +1636,7 @@ export function HerdScreen({
                   title="Open fast sequential Bench entry mode (Shortcut: K)"
                   className="min-h-11 max-w-full px-3.5 py-2 rounded-xl border border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] text-[var(--workspace-ink)] hover:brightness-105 text-xs font-semibold inline-flex items-center justify-center gap-1.5"
                 >
-                  <ClipboardCheck className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+                  <ClipboardCheck className={SHARED_CLASS_5} aria-hidden="true" />
                   <span>Bench</span>
                 </button>
               )}

@@ -40,6 +40,20 @@ import { ConfirmDeletePrompt } from './ConfirmDeletePrompt';
 import { ModuleBadge } from './ModuleBadgeInspector';
 import { importDownloadedOpfsVaultBackupAction } from '../hooks/workspaceStore/importDownloadedBackupCopy';
 
+const SHARED_CLASS_1 = 'min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-base font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1 whitespace-nowrap';
+const SHARED_CLASS_2 = 'min-h-[44px] min-w-[44px] px-2.5 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-center';
+const SHARED_CLASS_3 = 'min-h-[44px] px-3 py-1.5 rounded-lg bg-[var(--workspace-terracotta-button)] text-white text-base font-semibold whitespace-nowrap disabled:opacity-50';
+const SHARED_CLASS_4 = 'min-h-[44px] px-2.5 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-base';
+const SHARED_CLASS_5 = 'px-3.5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-base';
+const SHARED_CLASS_6 = 'basis-full min-w-0 max-w-full break-words text-base text-[var(--workspace-ink)]';
+const SHARED_CLASS_7 = 'font-medium text-[var(--workspace-ink)] flex flex-wrap items-center gap-x-1.5';
+const SHARED_CLASS_8 = 'text-base text-[var(--workspace-muted)] tabular-nums shrink-0 sm:font-mono';
+const SHARED_CLASS_9 = 'flex flex-wrap items-center gap-1.5 max-w-full';
+const SHARED_CLASS_10 = 'text-base font-mono tabular-nums text-[var(--workspace-muted)]';
+const SHARED_CLASS_11 = 'text-base text-[var(--workspace-muted)]';
+const SHARED_CLASS_12 = 'flex flex-wrap items-start justify-between gap-2';
+const SHARED_TEXT_1 = 'vault-sync-availability-reason';
+
 const ROLLING_BACKUP_KIND_LABEL = 'Backup Copy (Fallback)';
 const RESTORE_REPLACES_NOTICE =
   'Restoring replaces all records on this device with the backup. It does not merge. A Backup Copy of your current workspace is saved first in Local Backups when there are records to save.';
@@ -196,7 +210,7 @@ export function UnifiedBackupVaultPanel({
 
   return (
     <div className="bvx space-y-4 border-t border-[var(--workspace-border)] pt-4">
-      <div className="flex flex-wrap items-start justify-between gap-2">
+      <div className={SHARED_CLASS_12}>
         <div>
           <h3 className="text-base font-semibold text-[var(--workspace-ink)] flex items-center gap-2">
             <HardDrive className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
@@ -246,7 +260,7 @@ export function UnifiedBackupVaultPanel({
                   ? 'Expiring Local Backups Retained Pending Sync'
                   : 'Aging Local Backups Pruned Without Sync Copy'}
               </div>
-              <p className="text-base text-[var(--workspace-muted)]">{pruneSyncWarning.message}</p>
+              <p className={SHARED_CLASS_11}>{pruneSyncWarning.message}</p>
             </div>
           </div>
           {onDismissPruneWarning && (
@@ -264,13 +278,13 @@ export function UnifiedBackupVaultPanel({
 
       {/* Pre-Prune External Backup Sync Folder */}
       <div className="p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2 text-base">
-        <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className={SHARED_CLASS_12}>
           <div className="space-y-0.5 min-w-0 flex-1">
             <div className="font-semibold text-[var(--workspace-ink)] flex items-center gap-1.5">
               <FolderSync className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
               <span>Sync folder for extra backups</span>
             </div>
-            <p id="vault-sync-availability-reason" className="text-base text-[var(--workspace-muted)]">
+            <p id={SHARED_TEXT_1} className={SHARED_CLASS_11}>
               {!opfsSupported
                 ? 'Disabled: local file storage is unavailable in this browser version. Rolling backups remain saved in this browser; download Timestamped Backup (.JSON) copies manually.'
                 : backupSyncStatus?.supported
@@ -300,7 +314,7 @@ export function UnifiedBackupVaultPanel({
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5 max-w-full">
+          <div className={SHARED_CLASS_9}>
             {opfsSupported && backupSyncStatus?.supported ? (
               backupSyncStatus.configured ? (
                 <>
@@ -381,7 +395,7 @@ export function UnifiedBackupVaultPanel({
               <button
                 type="button"
                 disabled
-                aria-describedby="vault-sync-availability-reason"
+                aria-describedby={SHARED_TEXT_1}
                 className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[var(--workspace-muted)] text-base font-semibold inline-flex items-center gap-1.5 whitespace-nowrap opacity-55 cursor-not-allowed"
               >
                 <FolderSync className="w-3.5 h-3.5" aria-hidden="true" />
@@ -437,7 +451,7 @@ export function UnifiedBackupVaultPanel({
           <Upload className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
           <span>{openingBackupFile ? 'Checking Backup Copy...' : 'Open Backup Copy from Device'}</span>
         </button>
-        <p id="open-backup-copy-hint" className="text-base text-[var(--workspace-muted)]">
+        <p id="open-backup-copy-hint" className={SHARED_CLASS_11}>
           Opens a downloaded Backup Copy (.zip) from this device. It checks the whole file before anything is saved.
         </p>
       </div>
@@ -467,17 +481,17 @@ export function UnifiedBackupVaultPanel({
             return (
               <div
                 key={`opfs:${item.key}`}
-                className="px-3.5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-base"
+                className={SHARED_CLASS_5}
               >
                 <div className="min-w-0 space-y-0.5">
-                  <div className="font-medium text-[var(--workspace-ink)] flex flex-wrap items-center gap-x-1.5">
+                  <div className={SHARED_CLASS_7}>
                     <span>{VAULT_KIND_LABELS[item.kind]}</span>
                     <span className="text-[var(--workspace-muted)]">·</span>
-                    <span className="text-base text-[var(--workspace-muted)] tabular-nums shrink-0 sm:font-mono">
+                    <span className={SHARED_CLASS_8}>
                       {new Date(item.createdAtIso).toLocaleString('en-US')}
                     </span>
                   </div>
-                  <div className="text-base font-mono tabular-nums text-[var(--workspace-muted)]">
+                  <div className={SHARED_CLASS_10}>
                     Local backup · v{item.schemaVersion} · {item.animalCount} animal
                     {item.animalCount === 1 ? '' : 's'} ·{' '}
                     {item.photoCount} photo{item.photoCount === 1 ? '' : 's'} ·{' '}
@@ -486,24 +500,24 @@ export function UnifiedBackupVaultPanel({
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-1.5 max-w-full">
+                <div className={SHARED_CLASS_9}>
                   {isConfirmRestore ? (
                     <>
-                      <p className="basis-full min-w-0 max-w-full break-words text-base text-[var(--workspace-ink)]">
+                      <p className={SHARED_CLASS_6}>
                         {RESTORE_REPLACES_NOTICE}
                       </p>
                       <button
                         type="button"
                         disabled={isBusy}
                         onClick={() => void restoreVaultOpfs(item.key)}
-                        className="min-h-[44px] px-3 py-1.5 rounded-lg bg-[var(--workspace-terracotta-button)] text-white text-base font-semibold whitespace-nowrap disabled:opacity-50"
+                        className={SHARED_CLASS_3}
                       >
                         {isBusy ? 'Restoring...' : 'Confirm Restore'}
                       </button>
                       <button
                         type="button"
                         onClick={() => setConfirmRestoreKey(null)}
-                        className="min-h-[44px] px-2.5 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-base"
+                        className={SHARED_CLASS_4}
                       >
                         Cancel
                       </button>
@@ -525,7 +539,7 @@ export function UnifiedBackupVaultPanel({
                         type="button"
                         onClick={() => void onDownloadOpfsBackup(item.key)}
                         aria-label={`Download ${item.fileName}`}
-                        className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-base font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1 whitespace-nowrap"
+                        className={SHARED_CLASS_1}
                       >
                         <Download className="w-3.5 h-3.5" aria-hidden="true" />
                         Download
@@ -541,7 +555,7 @@ export function UnifiedBackupVaultPanel({
                           setConfirmDeleteKey(null);
                           setConfirmRestoreKey(`opfs:${item.key}`);
                         }}
-                        className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-base font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1 whitespace-nowrap"
+                        className={SHARED_CLASS_1}
                       >
                         <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                         Restore
@@ -553,7 +567,7 @@ export function UnifiedBackupVaultPanel({
                           setConfirmDeleteKey(`opfs:${item.key}`);
                         }}
                         aria-label={`Delete backup ${item.fileName}`}
-                        className="min-h-[44px] min-w-[44px] px-2.5 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-center"
+                        className={SHARED_CLASS_2}
                       >
                         <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>
@@ -572,17 +586,17 @@ export function UnifiedBackupVaultPanel({
             return (
               <div
                 key={`idb:${rb.key}`}
-                className="px-3.5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-base"
+                className={SHARED_CLASS_5}
               >
                 <div className="min-w-0 space-y-0.5">
-                  <div className="font-medium text-[var(--workspace-ink)] flex flex-wrap items-center gap-x-1.5">
+                  <div className={SHARED_CLASS_7}>
                     <span>{ROLLING_BACKUP_KIND_LABEL}</span>
                     <span className="text-[var(--workspace-muted)]">·</span>
-                    <span className="text-base text-[var(--workspace-muted)] tabular-nums shrink-0 sm:font-mono">
+                    <span className={SHARED_CLASS_8}>
                       {new Date(rb.savedAtIso).toLocaleString('en-US')}
                     </span>
                   </div>
-                  <div className="text-base font-mono tabular-nums text-[var(--workspace-muted)]">
+                  <div className={SHARED_CLASS_10}>
                     IndexedDB Fallback · {rb.animalCount} animal
                     {rb.animalCount === 1 ? '' : 's'} · {rb.photoCount ?? 0} photo
                     {(rb.photoCount ?? 0) === 1 ? '' : 's'} ·{' '}
@@ -590,24 +604,24 @@ export function UnifiedBackupVaultPanel({
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-1.5 max-w-full">
+                <div className={SHARED_CLASS_9}>
                   {isConfirmRestore ? (
                     <>
-                      <p className="basis-full min-w-0 max-w-full break-words text-base text-[var(--workspace-ink)]">
+                      <p className={SHARED_CLASS_6}>
                         {RESTORE_REPLACES_NOTICE}
                       </p>
                       <button
                         type="button"
                         disabled={isBusy}
                         onClick={() => void restoreVaultRolling(rb.key)}
-                        className="min-h-[44px] px-3 py-1.5 rounded-lg bg-[var(--workspace-terracotta-button)] text-white text-base font-semibold whitespace-nowrap disabled:opacity-50"
+                        className={SHARED_CLASS_3}
                       >
                         {isBusy ? 'Restoring...' : 'Confirm Restore'}
                       </button>
                       <button
                         type="button"
                         onClick={() => setConfirmRestoreKey(null)}
-                        className="min-h-[44px] px-2.5 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-base"
+                        className={SHARED_CLASS_4}
                       >
                         Cancel
                       </button>
@@ -636,7 +650,7 @@ export function UnifiedBackupVaultPanel({
                           setConfirmDeleteKey(null);
                           setConfirmRestoreKey(`idb:${rb.key}`);
                         }}
-                        className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-base font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1 whitespace-nowrap"
+                        className={SHARED_CLASS_1}
                       >
                         <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                         Restore
@@ -648,7 +662,7 @@ export function UnifiedBackupVaultPanel({
                           setConfirmDeleteKey(`idb:${rb.key}`);
                         }}
                         aria-label={`Delete IndexedDB Backup Copy ${rb.savedAtIso}`}
-                        className="min-h-[44px] min-w-[44px] px-2.5 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-center"
+                        className={SHARED_CLASS_2}
                       >
                         <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>

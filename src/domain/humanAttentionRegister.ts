@@ -2502,6 +2502,85 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
           { path: 'prompts/preflight/uni/run/release-recovery.md', contains: 'ROLLBACK-READY' },
         ],
       },
+      {
+        id: 'decision-photo-viewer-caption-header',
+        title: 'Decide the photo viewer header at phone width',
+        summary:
+          'At 390 the photo viewer header clips a long caption with `truncate` and hides the whole `(2/2 · 1280×900 · 43.7 KB)` position and size run (measured 655 px in a 318 px box). At 1280 the full line fits.',
+        action:
+          'Choose the phone header layout: wrap the caption, or move the photo position and size to their own line.',
+        doneWhen:
+          'The viewer header shows the full caption and the position and size at 390, and the findings page records it.',
+        tier: 'soft',
+        note: 'Raised by `docs/agent/findings/KEEPER_WALK_PHOTO_VIEWER_2026-12-26.md` row 4.',
+        evidence: [
+          {
+            path: 'docs/agent/findings/KEEPER_WALK_PHOTO_VIEWER_2026-12-26.md',
+            contains: 'Viewer header with a long photo caption.',
+          },
+          { path: 'src/components/AnimalPhotoGallery.tsx', contains: 'className="truncate"' },
+        ],
+      },
+      {
+        id: 'decision-photo-cover-or-primary-word',
+        title: 'Choose one keeper word for Cover and Primary',
+        summary:
+          'One photo flag has two names on one card: the active photo badge and button say `Cover Photo` / `Set as Cover`, while the prompt, thumbnail label and checkbox say `Primary Photo`, `Primary ★`, `Set Primary` and `Primary`. Both words show together at 390 and 1280.',
+        action:
+          'Choose the one keeper word for this setting across the gallery and the printed-pedigree checkbox.',
+        doneWhen:
+          'The gallery badge, button, prompt, thumbnail label and checkbox use the word you chose, and the findings page records it.',
+        tier: 'soft',
+        note: 'Raised by `docs/agent/findings/KEEPER_WALK_PHOTO_VIEWER_2026-12-26.md` row 5.',
+        evidence: [
+          {
+            path: 'docs/agent/findings/KEEPER_WALK_PHOTO_VIEWER_2026-12-26.md',
+            contains: 'One photo flag has two names on one card',
+          },
+          { path: 'src/components/AnimalPhotoGallery.tsx', contains: 'Set as Cover' },
+        ],
+      },
+      {
+        id: 'decision-shortcuts-phone-door',
+        title: 'Decide where the phone door to the shortcuts dialog belongs',
+        summary:
+          'At 390 there is no visible control that opens the keyboard shortcuts dialog: the header `Keyboard shortcuts help` button is `hidden sm:inline-flex`, the footer `Shortcuts (?)` button sits in the `hidden md:flex` footer, and Settings lists the shortcuts without a door. Only the `?` key opens it, which a touch-only phone cannot press.',
+        action:
+          'Choose where a phone-width door belongs, or say that the `?` key alone stays.',
+        doneWhen:
+          'A phone keeper can reach the shortcuts dialog at 390 in the way you chose, or the findings page records that the door stays hidden.',
+        tier: 'soft',
+        note: 'Raised by `docs/agent/findings/KEEPER_WALK_SMALL_DIALOGS_2026-12-26.md` row 3.',
+        evidence: [
+          {
+            path: 'docs/agent/findings/KEEPER_WALK_SMALL_DIALOGS_2026-12-26.md',
+            contains: 'No visible control opens the dialog at 390',
+          },
+          { path: 'src/App.tsx', contains: 'hidden sm:inline-flex header-icon-button' },
+        ],
+      },
+      {
+        id: 'decision-delete-animal-escape-step',
+        title: 'Decide what Escape does on the delete-animal confirm',
+        summary:
+          'Escape on the Delete Animal confirm step closes the whole editor, not back to the usage list, and Cancel also closes the editor; both return focus to `Edit`. `Keep it` is the only way back to the animal, and it closes the ask.',
+        action:
+          'Choose whether Escape on the confirm step goes back to the first delete screen, closes the ask in place, or keeps closing the editor.',
+        doneWhen:
+          'Escape on the delete confirm behaves the way you chose, and the findings page records it.',
+        tier: 'soft',
+        note: 'Raised by `docs/agent/findings/KEEPER_WALK_SMALL_DIALOGS_2026-12-26.md` row 5.',
+        evidence: [
+          {
+            path: 'docs/agent/findings/KEEPER_WALK_SMALL_DIALOGS_2026-12-26.md',
+            contains: 'Escape from the confirm step closes the whole editor',
+          },
+          {
+            path: 'src/components/animalEditor/useAnimalEditorModalState.ts',
+            contains: 'const requestClose = () => {',
+          },
+        ],
+      },
 ]);
 
 const REGISTER_SECTION_DEFS: readonly {
@@ -2570,6 +2649,8 @@ const REGISTER_SECTION_DEFS: readonly {
       'decision-breeding-litter-live-count',
       'decision-breeding-second-open-pairing',
       'decision-breeding-delete-litter-kits',
+      'decision-photo-viewer-caption-header',
+      'decision-photo-cover-or-primary-word',
     ],
   },
   {
@@ -2715,6 +2796,7 @@ const REGISTER_SECTION_DEFS: readonly {
       'call-n11-backup-section',
       'call-n12-breeding-record',
       'call-n13-tasks',
+      'decision-shortcuts-phone-door',
     ],
   },
   {
@@ -2772,6 +2854,7 @@ const REGISTER_SECTION_DEFS: readonly {
       'call-a10-memo-notes',
       'call-a11-owner-block-tab-order',
       'call-a12-enter-key',
+      'decision-delete-animal-escape-step',
     ],
   },
   {

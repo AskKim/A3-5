@@ -51,6 +51,22 @@ import { formatTimestampedBackupSlug } from '../domain/syncAndExports';
 import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { copyTextWithFallback, downloadTextFile } from '@utils/webFileActions';
 
+const SHARED_CLASS_1 = 'min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center justify-center gap-1.5 disabled:opacity-45';
+const SHARED_CLASS_2 = 'bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-5 sm:p-6 space-y-4';
+const SHARED_CLASS_3 = 'p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs text-[var(--workspace-ink)]';
+const SHARED_CLASS_4 = 'bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)]';
+const SHARED_CLASS_5 = 'p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs text-[var(--workspace-muted)]';
+const SHARED_CLASS_6 = 'text-[var(--workspace-ink)]';
+const SHARED_CLASS_7 = 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]';
+const SHARED_CLASS_8 = 'text-xs text-[var(--workspace-muted)] leading-relaxed';
+const SHARED_CLASS_9 = 'flex flex-wrap items-center gap-2 w-full sm:w-auto';
+const SHARED_CLASS_10 = 'flex flex-wrap items-start justify-between gap-3';
+const SHARED_CLASS_11 = 'w-4 h-4 text-[var(--workspace-sage)] shrink-0';
+const SHARED_CLASS_12 = 'text-[var(--workspace-muted)]';
+const SHARED_CLASS_13 = 'space-y-0.5 min-w-0 flex-1';
+const SHARED_CLASS_14 = 'text-xs font-semibold tabular-nums';
+const SHARED_CLASS_15 = 'text-[var(--workspace-on-sage)]/90';
+
 const BUNDLED_BACKLOG_FILES = import.meta.glob('/docs/plans/suggestions-backlog.md', {
   query: '?raw',
   import: 'default',
@@ -167,10 +183,10 @@ const IdeaCaptureComposer = memo(function IdeaCaptureComposer({
       aria-label="Capture New Suggestion Idea"
       className="bg-[var(--workspace-surface)] border border-[var(--workspace-sage)] rounded-2xl p-5 sm:p-6 space-y-4"
     >
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="space-y-0.5 min-w-0 flex-1">
+      <div className={SHARED_CLASS_10}>
+        <div className={SHARED_CLASS_13}>
           <h2 className="font-display text-lg font-semibold text-[var(--workspace-ink)] flex items-center gap-2">
-            <Lightbulb className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+            <Lightbulb className={SHARED_CLASS_11} aria-hidden="true" />
             <span>Capture New Idea</span>
           </h2>
           <p id={helpId} className="text-xs text-[var(--workspace-muted)]">
@@ -214,7 +230,7 @@ const IdeaCaptureComposer = memo(function IdeaCaptureComposer({
         {formError && (
           <div
             role="alert"
-            className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs text-[var(--workspace-ink)]"
+            className={SHARED_CLASS_3}
           >
             {formError}
           </div>
@@ -223,14 +239,14 @@ const IdeaCaptureComposer = memo(function IdeaCaptureComposer({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <span
             className={`font-mono text-[11px] tabular-nums ${
-              isOverLimit ? 'text-[var(--workspace-terracotta)] font-semibold' : 'text-[var(--workspace-muted)]'
+              isOverLimit ? 'text-[var(--workspace-terracotta)] font-semibold' : SHARED_CLASS_12
             }`}
           >
             {draftText.length.toLocaleString('en-US')} / {MAX_CAPTURED_IDEA_LENGTH.toLocaleString('en-US')} chars
             {isOverLimit ? ' (will be trimmed cleanly on save)' : ''}
           </span>
 
-          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+          <div className={SHARED_CLASS_9}>
             <button
               type="button"
               onClick={handleCancel}
@@ -274,7 +290,7 @@ const BacklogSectionsView = memo(function BacklogSectionsView({
         </div>
         <p>
           The bundled suggestion backlog file is currently empty or has no remaining items. Use the{' '}
-          <strong className="text-[var(--workspace-ink)]">New Idea</strong> button above to capture new
+          <strong className={SHARED_CLASS_6}>New Idea</strong> button above to capture new
           ideas offline.
         </p>
       </div>
@@ -295,15 +311,15 @@ const BacklogSectionsView = memo(function BacklogSectionsView({
         <section
           key={section.id}
           aria-label={section.title}
-          className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-5 sm:p-6 space-y-4"
+          className={SHARED_CLASS_2}
         >
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <div className="space-y-0.5 min-w-0 flex-1">
+            <div className={SHARED_CLASS_13}>
               <h2 className="font-display text-xl font-semibold text-[var(--workspace-ink)]">
                 {section.title}
               </h2>
               {section.subtitle && (
-                <p className="text-xs text-[var(--workspace-muted)] leading-relaxed">
+                <p className={SHARED_CLASS_8}>
                   {section.subtitle}
                 </p>
               )}
@@ -341,7 +357,7 @@ const BacklogSectionsView = memo(function BacklogSectionsView({
                     {item.details.map((detail) => (
                       <li key={`${detail.lead ?? ''}:${detail.text}`}>
                         {detail.lead && (
-                          <strong className="text-[var(--workspace-ink)]">{detail.lead}: </strong>
+                          <strong className={SHARED_CLASS_6}>{detail.lead}: </strong>
                         )}
                         <span>{detail.text}</span>
                       </li>
@@ -525,7 +541,7 @@ export function SuggestionsBacklogScreen({ onBackToAdmin }: SuggestionsBacklogSc
   return (
     <div className="space-y-6 min-w-0 max-w-full">
       {/* Top Header, Breadcrumb & Primary Actions */}
-      <header className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-5 sm:p-6 space-y-4">
+      <header className={SHARED_CLASS_2}>
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-1.5 min-w-0 flex-1">
             <nav
@@ -537,7 +553,7 @@ export function SuggestionsBacklogScreen({ onBackToAdmin }: SuggestionsBacklogSc
               <span aria-hidden="true">/</span>
               <span className="text-[var(--workspace-ink)] font-semibold">Suggestion Backlog</span>
               <span aria-hidden="true">·</span>
-              <code className="text-[var(--workspace-ink)]">{SUGGESTIONS_BACKLOG_PATH}</code>
+              <code className={SHARED_CLASS_6}>{SUGGESTIONS_BACKLOG_PATH}</code>
             </nav>
 
             <h1 id="page-title" className="font-display text-2xl font-semibold text-[var(--workspace-ink)]">
@@ -575,7 +591,7 @@ export function SuggestionsBacklogScreen({ onBackToAdmin }: SuggestionsBacklogSc
         <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[var(--workspace-border)]/70">
           <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--workspace-muted)] tabular-nums">
             <span>
-              <strong className="text-[var(--workspace-ink)]">{parsedBacklog.totalItems}</strong> backlog
+              <strong className={SHARED_CLASS_6}>{parsedBacklog.totalItems}</strong> backlog
               items
             </span>
             <span aria-hidden="true">·</span>
@@ -585,7 +601,7 @@ export function SuggestionsBacklogScreen({ onBackToAdmin }: SuggestionsBacklogSc
             </span>
             <span aria-hidden="true">·</span>
             <span>
-              Showing <strong className="text-[var(--workspace-ink)]">{visibleItemCount}</strong>
+              Showing <strong className={SHARED_CLASS_6}>{visibleItemCount}</strong>
             </span>
           </div>
 
@@ -621,18 +637,18 @@ export function SuggestionsBacklogScreen({ onBackToAdmin }: SuggestionsBacklogSc
               onClick={() => setSelectedSectionId('all')}
               className={`min-h-[48px] px-3.5 py-2.5 rounded-xl text-left transition-colors flex flex-col justify-center gap-0.5 ${
                 selectedSectionId === 'all'
-                  ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
-                  : 'bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)]'
+                  ? SHARED_CLASS_7
+                  : SHARED_CLASS_4
               }`}
             >
-              <span className="text-xs font-semibold tabular-nums">
+              <span className={SHARED_CLASS_14}>
                 All Sections ({parsedBacklog.totalItems})
               </span>
               <span
                 className={`text-[11px] leading-snug ${
                   selectedSectionId === 'all'
-                    ? 'text-[var(--workspace-on-sage)]/90'
-                    : 'text-[var(--workspace-muted)]'
+                    ? SHARED_CLASS_15
+                    : SHARED_CLASS_12
                 }`}
               >
                 Show every remaining severity and priority level
@@ -650,16 +666,16 @@ export function SuggestionsBacklogScreen({ onBackToAdmin }: SuggestionsBacklogSc
                   onClick={() => setSelectedSectionId(section.id)}
                   className={`min-h-[48px] px-3.5 py-2.5 rounded-xl text-left transition-colors flex flex-col justify-center gap-0.5 ${
                     active
-                      ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
-                      : 'bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)]'
+                      ? SHARED_CLASS_7
+                      : SHARED_CLASS_4
                   }`}
                 >
-                  <span className="text-xs font-semibold tabular-nums">
+                  <span className={SHARED_CLASS_14}>
                     {section.title.split(':')[0]} ({section.items.length})
                   </span>
                   <span
                     className={`text-[11px] leading-snug ${
-                      active ? 'text-[var(--workspace-on-sage)]/90' : 'text-[var(--workspace-muted)]'
+                      active ? SHARED_CLASS_15 : SHARED_CLASS_12
                     }`}
                   >
                     {severityDesc}
@@ -683,7 +699,7 @@ export function SuggestionsBacklogScreen({ onBackToAdmin }: SuggestionsBacklogSc
         {ideasError && (
           <div
             role="alert"
-            className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs text-[var(--workspace-ink)]"
+            className={SHARED_CLASS_3}
           >
             {ideasError}
           </div>
@@ -700,22 +716,22 @@ export function SuggestionsBacklogScreen({ onBackToAdmin }: SuggestionsBacklogSc
       {/* Pending / Captured Ideas Section */}
       <section
         aria-label="Pending and Captured Ideas"
-        className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-5 sm:p-6 space-y-4"
+        className={SHARED_CLASS_2}
       >
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="space-y-0.5 min-w-0 flex-1">
+        <div className={SHARED_CLASS_10}>
+          <div className={SHARED_CLASS_13}>
             <h2 className="font-display text-xl font-semibold text-[var(--workspace-ink)] flex items-center gap-2">
-              <Lightbulb className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+              <Lightbulb className={SHARED_CLASS_11} aria-hidden="true" />
               <span>Pending / Captured Ideas</span>
             </h2>
-            <p className="text-xs text-[var(--workspace-muted)] leading-relaxed">
+            <p className={SHARED_CLASS_8}>
               Ongoing offline list stored locally (up to {MAX_CAPTURED_IDEAS_COUNT} entries). Copy
               or export when ready to merge into{' '}
               <code className="font-mono text-[var(--workspace-ink)]">{SUGGESTIONS_BACKLOG_PATH}</code>.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+          <div className={SHARED_CLASS_9}>
             <button
               type="button"
               disabled={capturedIdeas.length === 0 || exportLock.isSubmitting}
@@ -730,7 +746,7 @@ export function SuggestionsBacklogScreen({ onBackToAdmin }: SuggestionsBacklogSc
               type="button"
               disabled={capturedIdeas.length === 0 || exportLock.isSubmitting}
               onClick={() => void handleExportMarkdown()}
-              className="min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center justify-center gap-1.5 disabled:opacity-45"
+              className={SHARED_CLASS_1}
             >
               <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>Export .MD</span>
@@ -740,7 +756,7 @@ export function SuggestionsBacklogScreen({ onBackToAdmin }: SuggestionsBacklogSc
               type="button"
               disabled={capturedIdeas.length === 0 || exportLock.isSubmitting}
               onClick={() => void handleExportJson()}
-              className="min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center justify-center gap-1.5 disabled:opacity-45"
+              className={SHARED_CLASS_1}
             >
               <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>Export .JSON</span>
@@ -766,7 +782,7 @@ export function SuggestionsBacklogScreen({ onBackToAdmin }: SuggestionsBacklogSc
             aria-label="Confirm clearing captured ideas"
             className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] space-y-2 text-xs"
           >
-            <p className="text-[var(--workspace-ink)]">
+            <p className={SHARED_CLASS_6}>
               Clear all {capturedIdeas.length} pending captured idea
               {capturedIdeas.length === 1 ? '' : 's'}? This cannot be undone.
             </p>
@@ -794,12 +810,12 @@ export function SuggestionsBacklogScreen({ onBackToAdmin }: SuggestionsBacklogSc
         )}
 
         {!ideasLoaded ? (
-          <div className="p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs text-[var(--workspace-muted)]">
+          <div className={SHARED_CLASS_5}>
             Loading offline captured ideas...
           </div>
         ) : capturedIdeas.length === 0 ? (
-          <div className="p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs text-[var(--workspace-muted)]">
-            No pending ideas captured yet. Tap <strong className="text-[var(--workspace-ink)]">New Idea</strong>{' '}
+          <div className={SHARED_CLASS_5}>
+            No pending ideas captured yet. Tap <strong className={SHARED_CLASS_6}>New Idea</strong>{' '}
             above to record a suggestion offline.
           </div>
         ) : (
