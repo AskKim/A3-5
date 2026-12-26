@@ -219,299 +219,142 @@ type AnimalEditorFormHandler<K extends keyof AnimalEditorFormState> = (
   action: Extract<AnimalEditorFormAction, { type: K }>
 ) => AnimalEditorFormState;
 
-function applyAnimalEditorFormTattoo(
+function applyAnimalEditorFormField<K extends keyof AnimalEditorFormState>(
   state: AnimalEditorFormState,
-  action: Extract<AnimalEditorFormAction, { type: 'tattoo' }>
+  field: K,
+  action: Extract<AnimalEditorFormAction, { type: K }>
 ): AnimalEditorFormState {
-  return { ...state, tattoo: resolve(state.tattoo, action.value) };
+  const value = action.value as
+    | AnimalEditorFormState[K]
+    | ((prev: AnimalEditorFormState[K]) => AnimalEditorFormState[K]);
+  return { ...state, [field]: resolve(state[field], value) };
 }
 
-function applyAnimalEditorFormName(
-  state: AnimalEditorFormState,
-  action: Extract<AnimalEditorFormAction, { type: 'name' }>
-): AnimalEditorFormState {
-  return { ...state, name: resolve(state.name, action.value) };
-}
+const applyAnimalEditorFormTattoo: AnimalEditorFormHandler<'tattoo'> = (state, action) =>
+  applyAnimalEditorFormField(state, 'tattoo', action);
 
-function applyAnimalEditorFormBreed(
-  state: AnimalEditorFormState,
-  action: Extract<AnimalEditorFormAction, { type: 'breed' }>
-): AnimalEditorFormState {
-  return { ...state, breed: resolve(state.breed, action.value) };
-}
+const applyAnimalEditorFormName: AnimalEditorFormHandler<'name'> = (state, action) =>
+  applyAnimalEditorFormField(state, 'name', action);
 
-function applyAnimalEditorFormVariety(
-  state: AnimalEditorFormState,
-  action: Extract<AnimalEditorFormAction, { type: 'variety' }>
-): AnimalEditorFormState {
-  return { ...state, variety: resolve(state.variety, action.value) };
-}
+const applyAnimalEditorFormBreed: AnimalEditorFormHandler<'breed'> = (state, action) =>
+  applyAnimalEditorFormField(state, 'breed', action);
 
-function applyAnimalEditorFormSex(
-  state: AnimalEditorFormState,
-  action: Extract<AnimalEditorFormAction, { type: 'sex' }>
-): AnimalEditorFormState {
-  return { ...state, sex: resolve(state.sex, action.value) };
-}
+const applyAnimalEditorFormVariety: AnimalEditorFormHandler<'variety'> = (state, action) =>
+  applyAnimalEditorFormField(state, 'variety', action);
 
-function applyAnimalEditorFormStatus(
-  state: AnimalEditorFormState,
-  action: Extract<AnimalEditorFormAction, { type: 'status' }>
-): AnimalEditorFormState {
-  return { ...state, status: resolve(state.status, action.value) };
-}
+const applyAnimalEditorFormSex: AnimalEditorFormHandler<'sex'> = (state, action) =>
+  applyAnimalEditorFormField(state, 'sex', action);
 
-function applyAnimalEditorFormArchived(
-  state: AnimalEditorFormState,
-  action: Extract<AnimalEditorFormAction, { type: 'archived' }>
-): AnimalEditorFormState {
-  return { ...state, archived: resolve(state.archived, action.value) };
-}
+const applyAnimalEditorFormStatus: AnimalEditorFormHandler<'status'> = (state, action) =>
+  applyAnimalEditorFormField(state, 'status', action);
 
-function applyAnimalEditorFormNeedsAttention(
-  state: AnimalEditorFormState,
-  action: Extract<AnimalEditorFormAction, { type: 'needsAttention' }>
-): AnimalEditorFormState {
-  return { ...state, needsAttention: resolve(state.needsAttention, action.value) };
-}
+const applyAnimalEditorFormArchived: AnimalEditorFormHandler<'archived'> = (state, action) =>
+  applyAnimalEditorFormField(state, 'archived', action);
 
-function applyAnimalEditorFormIncludeArchivedParents(
-  state: AnimalEditorFormState,
-  action: Extract<AnimalEditorFormAction, { type: 'includeArchivedParents' }>
-): AnimalEditorFormState {
-  return { ...state, includeArchivedParents: resolve(state.includeArchivedParents, action.value) };
-}
+const applyAnimalEditorFormNeedsAttention: AnimalEditorFormHandler<'needsAttention'> = (state, action) =>
+  applyAnimalEditorFormField(state, 'needsAttention', action);
 
-function applyAnimalEditorFormBirthDateIso(
-  state: AnimalEditorFormState,
-  action: Extract<AnimalEditorFormAction, { type: 'birthDateIso' }>
-): AnimalEditorFormState {
-  return { ...state, birthDateIso: resolve(state.birthDateIso, action.value) };
-}
+const applyAnimalEditorFormIncludeArchivedParents: AnimalEditorFormHandler<'includeArchivedParents'> = (state, action) =>
+  applyAnimalEditorFormField(state, 'includeArchivedParents', action);
 
-function applyAnimalEditorFormWeightInput(
-  state: AnimalEditorFormState,
-  action: Extract<AnimalEditorFormAction, { type: 'weightInput' }>
-): AnimalEditorFormState {
-  return { ...state, weightInput: resolve(state.weightInput, action.value) };
-}
+const applyAnimalEditorFormBirthDateIso: AnimalEditorFormHandler<'birthDateIso'> = (state, action) =>
+  applyAnimalEditorFormField(state, 'birthDateIso', action);
 
-function applyAnimalEditorFormGenotypeRaw(
-  state: AnimalEditorFormState,
-  action: Extract<AnimalEditorFormAction, { type: 'genotypeRaw' }>
-): AnimalEditorFormState {
-  return { ...state, genotypeRaw: resolve(state.genotypeRaw, action.value) };
-}
+const applyAnimalEditorFormWeightInput: AnimalEditorFormHandler<'weightInput'> = (state, action) =>
+  applyAnimalEditorFormField(state, 'weightInput', action);
 
-function applyAnimalEditorFormShowLocusBuilder(
-  state: AnimalEditorFormState,
-  action: Extract<AnimalEditorFormAction, { type: 'showLocusBuilder' }>
-): AnimalEditorFormState {
-  return { ...state, showLocusBuilder: resolve(state.showLocusBuilder, action.value) };
-}
+const applyAnimalEditorFormGenotypeRaw: AnimalEditorFormHandler<'genotypeRaw'> = (state, action) =>
+  applyAnimalEditorFormField(state, 'genotypeRaw', action);
 
-function applyAnimalEditorFormRufusLevel(
-  state: AnimalEditorFormState,
-  action: Extract<AnimalEditorFormAction, { type: 'rufusLevel' }>
-): AnimalEditorFormState {
-  return { ...state, rufusLevel: resolve(state.rufusLevel, action.value) };
-}
+const applyAnimalEditorFormShowLocusBuilder: AnimalEditorFormHandler<'showLocusBuilder'> = (state, action) =>
+  applyAnimalEditorFormField(state, 'showLocusBuilder', action);
 
-function applyAnimalEditorFormStagedPreset(
-  state: AnimalEditorFormState,
-  action: Extract<AnimalEditorFormAction, { type: 'stagedPreset' }>
-): AnimalEditorFormState {
-  return { ...state, stagedPreset: resolve(state.stagedPreset, action.value) };
-}
+const applyAnimalEditorFormRufusLevel: AnimalEditorFormHandler<'rufusLevel'> = (state, action) =>
+  applyAnimalEditorFormField(state, 'rufusLevel', action);
 
-function applyAnimalEditorFormStagedPresetChecks(
-  state: AnimalEditorFormState,
-  action: Extract<AnimalEditorFormAction, { type: 'stagedPresetChecks' }>
-): AnimalEditorFormState {
-  return { ...state, stagedPresetChecks: resolve(state.stagedPresetChecks, action.value) };
-}
+const applyAnimalEditorFormStagedPreset: AnimalEditorFormHandler<'stagedPreset'> = (state, action) =>
+  applyAnimalEditorFormField(state, 'stagedPreset', action);
 
-function applyAnimalEditorFormSuspectedCarrierOf(
-  state: AnimalEditorFormState,
-  action: Extract<AnimalEditorFormAction, { type: 'suspectedCarrierOf' }>
-): AnimalEditorFormState {
-  return { ...state, suspectedCarrierOf: resolve(state.suspectedCarrierOf, action.value) };
-}
+const applyAnimalEditorFormStagedPresetChecks: AnimalEditorFormHandler<'stagedPresetChecks'> = (state, action) =>
+  applyAnimalEditorFormField(state, 'stagedPresetChecks', action);
 
-function applyAnimalEditorFormConfirmedCarrierOf(
-  state: AnimalEditorFormState,
-  action: Extract<AnimalEditorFormAction, { type: 'confirmedCarrierOf' }>
-): AnimalEditorFormState {
-  return { ...state, confirmedCarrierOf: resolve(state.confirmedCarrierOf, action.value) };
-}
+const applyAnimalEditorFormSuspectedCarrierOf: AnimalEditorFormHandler<'suspectedCarrierOf'> = (state, action) =>
+  applyAnimalEditorFormField(state, 'suspectedCarrierOf', action);
 
-function applyAnimalEditorFormClearedCarrierOf(
-  state: AnimalEditorFormState,
-  action: Extract<AnimalEditorFormAction, { type: 'clearedCarrierOf' }>
-): AnimalEditorFormState {
-  return { ...state, clearedCarrierOf: resolve(state.clearedCarrierOf, action.value) };
-}
+const applyAnimalEditorFormConfirmedCarrierOf: AnimalEditorFormHandler<'confirmedCarrierOf'> = (state, action) =>
+  applyAnimalEditorFormField(state, 'confirmedCarrierOf', action);
 
-function applyAnimalEditorFormRegistrationNumber(
-  state: AnimalEditorFormState,
-  action: Extract<AnimalEditorFormAction, { type: 'registrationNumber' }>
-): AnimalEditorFormState {
-  return { ...state, registrationNumber: resolve(state.registrationNumber, action.value) };
-}
+const applyAnimalEditorFormClearedCarrierOf: AnimalEditorFormHandler<'clearedCarrierOf'> = (state, action) =>
+  applyAnimalEditorFormField(state, 'clearedCarrierOf', action);
 
-function applyAnimalEditorFormGrandChampionNumber(
-  state: AnimalEditorFormState,
-  action: Extract<AnimalEditorFormAction, { type: 'grandChampionNumber' }>
-): AnimalEditorFormState {
-  return { ...state, grandChampionNumber: resolve(state.grandChampionNumber, action.value) };
-}
+const applyAnimalEditorFormRegistrationNumber: AnimalEditorFormHandler<'registrationNumber'> = (state, action) =>
+  applyAnimalEditorFormField(state, 'registrationNumber', action);
 
-function applyAnimalEditorFormLegsCount(
-  state: AnimalEditorFormState,
-  action: Extract<AnimalEditorFormAction, { type: 'legsCount' }>
-): AnimalEditorFormState {
-  return { ...state, legsCount: resolve(state.legsCount, action.value) };
-}
+const applyAnimalEditorFormGrandChampionNumber: AnimalEditorFormHandler<'grandChampionNumber'> = (state, action) =>
+  applyAnimalEditorFormField(state, 'grandChampionNumber', action);
 
-function applyAnimalEditorFormCageLocation(
-  state: AnimalEditorFormState,
-  action: Extract<AnimalEditorFormAction, { type: 'cageLocation' }>
-): AnimalEditorFormState {
-  return { ...state, cageLocation: resolve(state.cageLocation, action.value) };
-}
+const applyAnimalEditorFormLegsCount: AnimalEditorFormHandler<'legsCount'> = (state, action) =>
+  applyAnimalEditorFormField(state, 'legsCount', action);
 
-function applyAnimalEditorFormBreederName(
-  state: AnimalEditorFormState,
-  action: Extract<AnimalEditorFormAction, { type: 'breederName' }>
-): AnimalEditorFormState {
-  return { ...state, breederName: resolve(state.breederName, action.value) };
-}
+const applyAnimalEditorFormCageLocation: AnimalEditorFormHandler<'cageLocation'> = (state, action) =>
+  applyAnimalEditorFormField(state, 'cageLocation', action);
 
-function applyAnimalEditorFormOwnerName(
-  state: AnimalEditorFormState,
-  action: Extract<AnimalEditorFormAction, { type: 'ownerName' }>
-): AnimalEditorFormState {
-  return { ...state, ownerName: resolve(state.ownerName, action.value) };
-}
+const applyAnimalEditorFormBreederName: AnimalEditorFormHandler<'breederName'> = (state, action) =>
+  applyAnimalEditorFormField(state, 'breederName', action);
 
-function applyAnimalEditorFormOwnershipType(
-  state: AnimalEditorFormState,
-  action: Extract<AnimalEditorFormAction, { type: 'ownershipType' }>
-): AnimalEditorFormState {
-  return { ...state, ownershipType: resolve(state.ownershipType, action.value) };
-}
+const applyAnimalEditorFormOwnerName: AnimalEditorFormHandler<'ownerName'> = (state, action) =>
+  applyAnimalEditorFormField(state, 'ownerName', action);
 
-function applyAnimalEditorFormCulled(
-  state: AnimalEditorFormState,
-  action: Extract<AnimalEditorFormAction, { type: 'culled' }>
-): AnimalEditorFormState {
-  return { ...state, culled: resolve(state.culled, action.value) };
-}
+const applyAnimalEditorFormOwnershipType: AnimalEditorFormHandler<'ownershipType'> = (state, action) =>
+  applyAnimalEditorFormField(state, 'ownershipType', action);
 
-function applyAnimalEditorFormCullKind(
-  state: AnimalEditorFormState,
-  action: Extract<AnimalEditorFormAction, { type: 'cullKind' }>
-): AnimalEditorFormState {
-  return { ...state, cullKind: resolve(state.cullKind, action.value) };
-}
+const applyAnimalEditorFormCulled: AnimalEditorFormHandler<'culled'> = (state, action) =>
+  applyAnimalEditorFormField(state, 'culled', action);
 
-function applyAnimalEditorFormCullDateIso(
-  state: AnimalEditorFormState,
-  action: Extract<AnimalEditorFormAction, { type: 'cullDateIso' }>
-): AnimalEditorFormState {
-  return { ...state, cullDateIso: resolve(state.cullDateIso, action.value) };
-}
+const applyAnimalEditorFormCullKind: AnimalEditorFormHandler<'cullKind'> = (state, action) =>
+  applyAnimalEditorFormField(state, 'cullKind', action);
 
-function applyAnimalEditorFormCullReason(
-  state: AnimalEditorFormState,
-  action: Extract<AnimalEditorFormAction, { type: 'cullReason' }>
-): AnimalEditorFormState {
-  return { ...state, cullReason: resolve(state.cullReason, action.value) };
-}
+const applyAnimalEditorFormCullDateIso: AnimalEditorFormHandler<'cullDateIso'> = (state, action) =>
+  applyAnimalEditorFormField(state, 'cullDateIso', action);
 
-function applyAnimalEditorFormDeceasedDateIso(
-  state: AnimalEditorFormState,
-  action: Extract<AnimalEditorFormAction, { type: 'deceasedDateIso' }>
-): AnimalEditorFormState {
-  return { ...state, deceasedDateIso: resolve(state.deceasedDateIso, action.value) };
-}
+const applyAnimalEditorFormCullReason: AnimalEditorFormHandler<'cullReason'> = (state, action) =>
+  applyAnimalEditorFormField(state, 'cullReason', action);
 
-function applyAnimalEditorFormDeathCause(
-  state: AnimalEditorFormState,
-  action: Extract<AnimalEditorFormAction, { type: 'deathCause' }>
-): AnimalEditorFormState {
-  return { ...state, deathCause: resolve(state.deathCause, action.value) };
-}
+const applyAnimalEditorFormDeceasedDateIso: AnimalEditorFormHandler<'deceasedDateIso'> = (state, action) =>
+  applyAnimalEditorFormField(state, 'deceasedDateIso', action);
 
-function applyAnimalEditorFormSoldDateIso(
-  state: AnimalEditorFormState,
-  action: Extract<AnimalEditorFormAction, { type: 'soldDateIso' }>
-): AnimalEditorFormState {
-  return { ...state, soldDateIso: resolve(state.soldDateIso, action.value) };
-}
+const applyAnimalEditorFormDeathCause: AnimalEditorFormHandler<'deathCause'> = (state, action) =>
+  applyAnimalEditorFormField(state, 'deathCause', action);
 
-function applyAnimalEditorFormSalePriceInput(
-  state: AnimalEditorFormState,
-  action: Extract<AnimalEditorFormAction, { type: 'salePriceInput' }>
-): AnimalEditorFormState {
-  return { ...state, salePriceInput: resolve(state.salePriceInput, action.value) };
-}
+const applyAnimalEditorFormSoldDateIso: AnimalEditorFormHandler<'soldDateIso'> = (state, action) =>
+  applyAnimalEditorFormField(state, 'soldDateIso', action);
 
-function applyAnimalEditorFormPurchaseCostInput(
-  state: AnimalEditorFormState,
-  action: Extract<AnimalEditorFormAction, { type: 'purchaseCostInput' }>
-): AnimalEditorFormState {
-  return { ...state, purchaseCostInput: resolve(state.purchaseCostInput, action.value) };
-}
+const applyAnimalEditorFormSalePriceInput: AnimalEditorFormHandler<'salePriceInput'> = (state, action) =>
+  applyAnimalEditorFormField(state, 'salePriceInput', action);
 
-function applyAnimalEditorFormBuyerName(
-  state: AnimalEditorFormState,
-  action: Extract<AnimalEditorFormAction, { type: 'buyerName' }>
-): AnimalEditorFormState {
-  return { ...state, buyerName: resolve(state.buyerName, action.value) };
-}
+const applyAnimalEditorFormPurchaseCostInput: AnimalEditorFormHandler<'purchaseCostInput'> = (state, action) =>
+  applyAnimalEditorFormField(state, 'purchaseCostInput', action);
 
-function applyAnimalEditorFormForSale(
-  state: AnimalEditorFormState,
-  action: Extract<AnimalEditorFormAction, { type: 'forSale' }>
-): AnimalEditorFormState {
-  return { ...state, forSale: resolve(state.forSale, action.value) };
-}
+const applyAnimalEditorFormBuyerName: AnimalEditorFormHandler<'buyerName'> = (state, action) =>
+  applyAnimalEditorFormField(state, 'buyerName', action);
 
-function applyAnimalEditorFormAskingPriceInput(
-  state: AnimalEditorFormState,
-  action: Extract<AnimalEditorFormAction, { type: 'askingPriceInput' }>
-): AnimalEditorFormState {
-  return { ...state, askingPriceInput: resolve(state.askingPriceInput, action.value) };
-}
+const applyAnimalEditorFormForSale: AnimalEditorFormHandler<'forSale'> = (state, action) =>
+  applyAnimalEditorFormField(state, 'forSale', action);
 
-function applyAnimalEditorFormSaleNotes(
-  state: AnimalEditorFormState,
-  action: Extract<AnimalEditorFormAction, { type: 'saleNotes' }>
-): AnimalEditorFormState {
-  return { ...state, saleNotes: resolve(state.saleNotes, action.value) };
-}
+const applyAnimalEditorFormAskingPriceInput: AnimalEditorFormHandler<'askingPriceInput'> = (state, action) =>
+  applyAnimalEditorFormField(state, 'askingPriceInput', action);
 
-function applyAnimalEditorFormSireId(
-  state: AnimalEditorFormState,
-  action: Extract<AnimalEditorFormAction, { type: 'sireId' }>
-): AnimalEditorFormState {
-  return { ...state, sireId: resolve(state.sireId, action.value) };
-}
+const applyAnimalEditorFormSaleNotes: AnimalEditorFormHandler<'saleNotes'> = (state, action) =>
+  applyAnimalEditorFormField(state, 'saleNotes', action);
 
-function applyAnimalEditorFormDamId(
-  state: AnimalEditorFormState,
-  action: Extract<AnimalEditorFormAction, { type: 'damId' }>
-): AnimalEditorFormState {
-  return { ...state, damId: resolve(state.damId, action.value) };
-}
+const applyAnimalEditorFormSireId: AnimalEditorFormHandler<'sireId'> = (state, action) =>
+  applyAnimalEditorFormField(state, 'sireId', action);
 
-function applyAnimalEditorFormNotes(
-  state: AnimalEditorFormState,
-  action: Extract<AnimalEditorFormAction, { type: 'notes' }>
-): AnimalEditorFormState {
-  return { ...state, notes: resolve(state.notes, action.value) };
-}
+const applyAnimalEditorFormDamId: AnimalEditorFormHandler<'damId'> = (state, action) =>
+  applyAnimalEditorFormField(state, 'damId', action);
+
+const applyAnimalEditorFormNotes: AnimalEditorFormHandler<'notes'> = (state, action) =>
+  applyAnimalEditorFormField(state, 'notes', action);
 
 const ANIMAL_EDITOR_FORM_HANDLERS: {
   [K in keyof AnimalEditorFormState]: AnimalEditorFormHandler<K>;
