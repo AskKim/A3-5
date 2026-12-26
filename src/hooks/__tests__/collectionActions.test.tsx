@@ -1230,6 +1230,7 @@ describe('collection backup imports', () => {
       kind: 'photos_only',
       photos: [],
       manifestEntries: [],
+      readWarnings: ['2 photo file(s) named in "photos.zip" were left out because they are missing or are not readable images. Add them again.'],
     } as unknown as Awaited<ReturnType<typeof parseBackupArchiveOffThread>>);
     vi.mocked(mergePhotosOnlyIntoSnapshot).mockReturnValue({
       nextSnapshot: h.snapshot!,
@@ -1243,7 +1244,7 @@ describe('collection backup imports', () => {
     expect(h.replaced).toEqual([h.snapshot]);
     expect(h.reloadFromAdapter).toHaveBeenCalled();
     expect(h.notify).toHaveBeenCalledWith(
-      'Photos archive merged: +2 added, 1 updated (3 unmatched skipped).'
+      'Photos archive merged: +2 added, 1 updated (3 unmatched skipped). 2 photo file(s) named in "photos.zip" were left out because they are missing or are not readable images. Add them again.'
     );
   });
 

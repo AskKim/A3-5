@@ -446,15 +446,17 @@ export function inspectParsedArchiveBeforeRestorePure(
     parentSexMismatchCount: 0,
     healthIssueCount: 0,
     preBirthDateWarnings: [],
-    fileWarnings:
-      unmatchedPhotos > 0
+    fileWarnings: [
+      ...(parsed.readWarnings ?? []),
+      ...(unmatchedPhotos > 0
         ? [`${unmatchedPhotos} photo(s) in the file match no animal here and will be left out.`]
-        : [],
+        : []),
+    ],
     replaceImpact: null,
     mergeImpact: current
       ? {
           newAnimalsToAdd: 0,
-          existingAnimalsMatched: 0,
+          existingAnimalsMatched: matchedByAnimal,
           newPhotosToAdd: landableNewPhotos,
           existingPhotosMatched: photoImpact.matchedExistingCount,
           matchedPhotoNames,

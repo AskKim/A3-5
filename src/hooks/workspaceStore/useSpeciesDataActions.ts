@@ -602,14 +602,11 @@ export async function completeGettingStartedAction(
           : null;
       deps.setRoute(pending ?? 'home');
       if (pending) window.history.state.pendingSetupRoute = null;
-      deps.notify(
+      // Sample mode: the persistent slim home bar ('Sample herd added.' + Delete
+      // dropdown) is the confirmation; no dismissible duplicate toast.
+      if (choice.mode !== 'sample') deps.notify(
         localSaveNotice(
-          choice.mode === 'sample'
-            ? `Workspace ready — sample herds loaded for ${nextSnapshot.speciesProfiles
-                .filter((sp) => speciesProfiles.some((p) => p.id === sp.id))
-                .map((sp) => sp.name)
-                .join(', ')}.`
-            : choice.mode === 'import'
+          choice.mode === 'import'
               ? 'Workspace ready. Choose a file or platform to import your records.'
               : 'Workspace ready. Register your first animal when you are.'
         )

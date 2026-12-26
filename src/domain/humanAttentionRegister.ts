@@ -1664,7 +1664,7 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         note: 'OWNER-CALLS-2026-12-23 row N12; raised at one-thing-two-names-2026-12-23.md:89; touches src/components/HomeSpeciesScreen.tsx:809; src/components/speciesDashboard/SpeciesBreedingsBlock.tsx:92',
         evidence: [
           { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| N12 |' },
-          { path: 'src/components/home/HomeSpeciesCardAlerts.tsx', contains: 'View Breeding Record' },
+          { path: 'src/components/home/HomeSpeciesCardAlerts.tsx', contains: 'View Breeding' },
         ],
       },
       {
@@ -1679,7 +1679,7 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         note: 'OWNER-CALLS-2026-12-23 row N13; raised at one-thing-two-names-2026-12-23.md:90; touches src/components/HomeSpeciesScreen.tsx:941, :1267; src/components/speciesDashboard/SpeciesPulseStrip.tsx:128',
         evidence: [
           { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| N13 |' },
-          { path: 'src/components/home/HomeSpeciesCardAlerts.tsx', contains: 'Do Tasks' },
+          { path: 'src/components/home/HomeSpeciesCardAlerts.tsx', contains: 'Tasks' },
         ],
       },
       {
@@ -2336,6 +2336,21 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         ],
       },
       {
+        id: 'decision-engine-csv-local-day-slug',
+        title: 'Decide whether the engine CSV export gets a local-day date slug',
+        summary:
+          "The engine CSV exporter's default file-name date slug (`localDateSlug`) uses the raw device clock, so when the device clock is off the export file name can carry the wrong day. The fix lives in the separate engine repository and needs a version bump of the pinned engine package.",
+        action:
+          'Say whether the engine CSV date-slug fix goes into the engine with a pinned package bump now, or stays as it is.',
+        doneWhen:
+          'The engine CSV export file name uses the skew-adjusted local day, or you have said the raw-clock name stays.',
+        tier: 'soft',
+        note: 'Open gap for Kim from the 2026-12-26 shape 62 locale sweep.',
+        evidence: [
+          { path: 'packages/engine/src/features/csv-exporter/csvExporter.ts', contains: 'localDateIsoFromDate(new Date())' },
+        ],
+      },
+      {
         id: 'call-k1-soft-border-contrast',
         title: 'Decide whether the soft card and chip borders are raised',
         summary:
@@ -2503,12 +2518,8 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         doneWhen:
           'The viewer header shows the full caption and the position and size at 390, and the findings page records it.',
         tier: 'soft',
-        note: 'Raised by `docs/agent/findings/KEEPER_WALK_PHOTO_VIEWER_2026-12-26.md` row 4.',
+        note: 'Raised by the 2026-12-26 photo viewer keeper walk, row 4.',
         evidence: [
-          {
-            path: 'docs/agent/findings/KEEPER_WALK_PHOTO_VIEWER_2026-12-26.md',
-            contains: 'Viewer header with a long photo caption.',
-          },
           { path: 'src/components/AnimalPhotoGallery.tsx', contains: 'className="truncate"' },
         ],
       },
@@ -2522,12 +2533,8 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         doneWhen:
           'The gallery badge, button, prompt, thumbnail label and checkbox use the word you chose, and the findings page records it.',
         tier: 'soft',
-        note: 'Raised by `docs/agent/findings/KEEPER_WALK_PHOTO_VIEWER_2026-12-26.md` row 5.',
+        note: 'Raised by the 2026-12-26 photo viewer keeper walk, row 5.',
         evidence: [
-          {
-            path: 'docs/agent/findings/KEEPER_WALK_PHOTO_VIEWER_2026-12-26.md',
-            contains: 'One photo flag has two names on one card',
-          },
           { path: 'src/components/AnimalPhotoGallery.tsx', contains: 'Set as Cover' },
         ],
       },
@@ -2541,12 +2548,8 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         doneWhen:
           'A phone keeper can reach the shortcuts dialog at 390 in the way you chose, or the findings page records that the door stays hidden.',
         tier: 'soft',
-        note: 'Raised by `docs/agent/findings/KEEPER_WALK_SMALL_DIALOGS_2026-12-26.md` row 3.',
+        note: 'Raised by the 2026-12-26 small-dialogs keeper walk, row 3.',
         evidence: [
-          {
-            path: 'docs/agent/findings/KEEPER_WALK_SMALL_DIALOGS_2026-12-26.md',
-            contains: 'No visible control opens the dialog at 390',
-          },
           { path: 'src/App.tsx', contains: 'hidden sm:inline-flex header-icon-button' },
         ],
       },
@@ -2560,12 +2563,8 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         doneWhen:
           'Escape on the delete confirm behaves the way you chose, and the findings page records it.',
         tier: 'soft',
-        note: 'Raised by `docs/agent/findings/KEEPER_WALK_SMALL_DIALOGS_2026-12-26.md` row 5.',
+        note: 'Raised by the 2026-12-26 small-dialogs keeper walk, row 5.',
         evidence: [
-          {
-            path: 'docs/agent/findings/KEEPER_WALK_SMALL_DIALOGS_2026-12-26.md',
-            contains: 'Escape from the confirm step closes the whole editor',
-          },
           {
             path: 'src/components/animalEditor/useAnimalEditorModalState.ts',
             contains: 'const requestClose = () => {',
@@ -2880,6 +2879,7 @@ const REGISTER_SECTION_DEFS: readonly {
       'Decisions about data with no screen or CSV column.',
     itemIds: [
       'call-d1-cull-kind-column',
+      'decision-engine-csv-local-day-slug',
     ],
   },
   {

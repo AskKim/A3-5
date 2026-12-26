@@ -154,6 +154,8 @@ export type ParsedBackupArchive =
       sourceFormat: 'zip';
       /** A photos-only archive carries no schema stamp. */
       declaredSchemaVersion: null;
+      /** Photo rows named by the manifest that could not be read as images. */
+      readWarnings?: string[];
     };
 
 // Base64 & data-URL binary helpers are imported and re-exported from `./binaryEncoding`.
@@ -1243,6 +1245,7 @@ export function parseBackupArchiveInput(
   let manifestEntries: BackupPhotoManifestEntry[] = [];
   const reconstructedPhotos: AnimalPhoto[] = [];
   let missingPhotoFiles = 0;
+  const refusedPhotoPaths: string[] = [];
 
   if (manifestBytes) {
     if (manifestBytes.byteLength > MAX_JSON_BACKUP_BYTES) {
@@ -1268,21 +1271,27 @@ export function parseBackupArchiveInput(
         const imgBytes = findEntryCaseInsensitive(unzipped, archivePath);
         if (!imgBytes || imgBytes.byteLength === 0) {
           missingPhotoFiles += 1;
+          refusedPhotoPaths.push(archivePath);
           continue;
         }
 
         const declaredMimeType = sanitizeSingleLineText(entry.mimeType || 'image/webp', 80) || 'image/webp';
         if (isSvgImageInput(declaredMimeType, archivePath, imgBytes)) {
+          refusedPhotoPaths.push(archivePath);
           continue;
         }
         // The manifest claim is not proof: only real raster bytes become a photo.
         const mimeType = rasterMimeTypeFromBytes(imgBytes);
         if (!mimeType) {
           missingPhotoFiles += 1;
+          refusedPhotoPaths.push(archivePath);
           continue;
         }
         const dataUrl = sanitizeSafeRasterImageDataUrl(binaryToDataUrl(mimeType, imgBytes));
-        if (!dataUrl) continue;
+        if (!dataUrl) {
+          refusedPhotoPaths.push(archivePath);
+          continue;
+        }
         const safeThumb = sanitizeSafeRasterImageDataUrl(entry.thumbnailDataUrl) || dataUrl;
         reconstructedPhotos.push({
           id: sanitizeSingleLineText(entry.id, 120) || generateUuid(),
@@ -1359,12 +1368,19 @@ export function parseBackupArchiveInput(
   }
 
   if (manifestBytes) {
+    const refusedPhotoWarning =
+      refusedPhotoPaths.length > 0
+        ? `${refusedPhotoPaths.length} photo file(s) named in "${fileName || 'backup.zip'}" were left out because they are missing or are not readable images (${refusedPhotoPaths
+            .slice(0, 3)
+            .join(', ')}${refusedPhotoPaths.length > 3 ? ', and more' : ''}). Add them again.`
+        : null;
     return {
       kind: 'photos_only',
       photos: reconstructedPhotos,
       manifestEntries,
       sourceFormat: 'zip',
       declaredSchemaVersion: null,
+      readWarnings: refusedPhotoWarning ? [refusedPhotoWarning] : [],
     };
   }
 

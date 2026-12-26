@@ -7,15 +7,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light">
-<title>Privacy and data map — The Free Pedigree Project</title>
+<meta name="color-scheme" content="light dark">
+<title>Privacy — The Free Pedigree Project</title>
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; padding: 12px 14px 20px; background: #f6f3ea; color: #1d241c; font: 14.5px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
   main { max-width: 36em; margin: 0 auto; }
   h1 { font-size: 1.3rem; line-height: 1.2; margin: 0 0 2px; }
-  h2 { font-size: 0.98rem; margin: 10px 0 3px; }
-  p, ul { margin: 0 0 4px; }
+  h2 { font-size: 0.98rem; margin: 18px 0 5px; }
+  p, ul { margin: 0 0 7px; }
   ul { padding-left: 1.05em; }
   li { margin: 1px 0; }
   a { color: #17542f; text-underline-offset: 2px; }
@@ -24,59 +24,88 @@
   table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 0.82rem; line-height: 1.3; margin: 2px 0 4px; }
   th, td { text-align: left; vertical-align: top; padding: 3px 4px; border-bottom: 1px solid #d7d0be; overflow-wrap: anywhere; }
   th { width: 36%; font-weight: 600; }
+  .toc { float: right; width: 8.6em; margin: 0 0 8px 10px; padding: 6px 8px; border: 1px solid #d7d0be; border-radius: 6px; font-size: 0.78rem; line-height: 1.35; }
+  .toc strong { display: block; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 2px; }
+  .toc ul { list-style: none; padding: 0; margin: 0; }
+  .toc li { margin: 0 0 7px; }
+  .toc li:last-child { margin-bottom: 0; }
+  .toc a { display: block; padding: 2px 0; }
+  h2 { scroll-margin-top: 8px; }
   .date { margin-top: 10px; font-size: 0.83rem; color: #475246; }
+  @media (prefers-color-scheme: dark) {
+    body { background: #0d1a12; color: #e6e0cd; }
+    a { color: #8fe3ae; }
+    th, td { border-bottom-color: #2c4634; }
+    .toc { float: right; width: 8.6em; margin: 0 0 8px 10px; padding: 6px 8px; border: 1px solid #d7d0be; border-radius: 6px; font-size: 0.78rem; line-height: 1.35; }
+  .toc strong { display: block; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 2px; }
+  .toc ul { list-style: none; padding: 0; margin: 0; }
+  .toc li { margin: 0 0 7px; }
+  .toc li:last-child { margin-bottom: 0; }
+  .toc a { display: block; padding: 2px 0; }
+  h2 { scroll-margin-top: 8px; }
+  .date { color: #8fa48c; }
+  }
 </style>
 </head>
 <body>
 <main>
   <a class="back" href="./">&larr; The Free Pedigree Project</a>
-  <h1>Privacy and data map</h1>
-  <p>The Free Pedigree Project is a free, open-source pedigree and farm records app. It runs in your browser.</p>
+  <nav class="toc" aria-label="Jump to a section">
+    <strong>Jump to</strong>
+    <ul>
+      <li><a href="#records">Your records</a></li>
+      <li><a href="#data-map">Data map</a></li>
+      <li><a href="#calendar">Calendar</a></li>
+      <li><a href="#cloud">Cloud folder</a></li>
+      <li><a href="#other">Other options</a></li>
+      <li><a href="#children">Children</a></li>
+      <li><a href="#what-you-get">What you get</a></li>
+      <li><a href="#credits">Credits</a></li>
+    </ul>
+  </nav>
+  <h1>Privacy, in plain words</h1>
+  <p>Your records stay on your device. That is the whole story; the rest is detail.</p>
 
-  <h2>Where your records go</h2>
-  <p>Everything you enter (animals, breedings, weights, photos, notes and settings) stays only in this browser on this device. Nothing goes to us or anyone else unless you choose an optional connection below. There is no account, no server holding your data, no telemetry, no ads and no tracking.</p>
+  <h2 id="records">Where your records go</h2>
+  <p>Everything you enter stays in this browser, on this device. No account, no server, no ads, no tracking, nothing sent to us — except optional connections below, only if you turn them on.</p>
 
-  <h2>Data map</h2>
+  <h2 id="data-map">Data map</h2>
   <table>
-    <thead>
-      <tr><th scope="col">What you enter</th><th scope="col">Where it stays</th></tr>
-    </thead>
+    <thead><tr><th scope="col">What you enter</th><th scope="col">Where it stays</th></tr></thead>
     <tbody>
-      <tr><td>Animals</td><td>Only in this browser on this device</td></tr>
-      <tr><td>Breeding and litter records</td><td>Only in this browser on this device</td></tr>
-      <tr><td>Weights and care logs</td><td>Only in this browser on this device</td></tr>
-      <tr><td>Photos</td><td>Only in this browser on this device</td></tr>
-      <tr><td>Notes and memos</td><td>Only in this browser on this device</td></tr>
-      <tr><td>Settings and custom breeds</td><td>Only in this browser on this device</td></tr>
-      <tr><td>Backups you download</td><td>Where you save the file. The app keeps no copy.</td></tr>
+      <tr><td>Animals, breedings, litters, weights, care logs</td><td>This device only</td></tr>
+      <tr><td>Photos, notes, memos, settings, custom breeds</td><td>This device only</td></tr>
+      <tr><td>Backups and exports you download</td><td>Where you save them. We keep no copy.</td></tr>
     </tbody>
   </table>
 
-  <h2>Optional Google Calendar</h2>
-  <p>The app touches Google Calendar only if you connect it yourself. It asks Google for permission to see your calendar list, read your events, and add or change events in your Google calendars, plus your name and email to show the connected account. That permission covers your calendars, not only the one you pick. Calendar data goes directly between your browser and Google. We never receive it.</p>
+  <h2 id="calendar">Optional calendar</h2>
+  <p>Only if you connect one — Google Calendar today; other calendars, like Apple's, may come later. The service lets the app see your calendar list and read, add, or change events — on all your calendars, not just the one you pick — plus your name and email, showing which account is connected. Data goes straight between browser and that service; we never receive it.</p>
   <ul>
-    <li>The short-lived sign-in token is kept in memory for this tab only. It is not saved. A reload, closing the tab or pressing Sign out forgets it.</li>
-    <li>Your chosen calendar name and ID, and your calendar preferences, are saved in this browser.</li>
-    <li>Press Sign out any time. You can also remove the app's access in your Google account.</li>
+    <li>Sign-in token: memory only, this tab. Reload, close, or Sign out and it is gone.</li>
+    <li>Chosen calendar and preferences: saved in this browser.</li>
+    <li>Sign out any time, or remove access in that account.</li>
   </ul>
 
-  <h2>Other optional things</h2>
+  <h2 id="cloud">Optional cloud folder</h2>
+  <p>Off unless you turn it on. Someday you may pick a folder in your own cloud — Google Drive first; OneDrive and others may come later — to hold a backup and keep your devices in step. Your account, your files; we never receive them. Prefer no cloud? Other backup and device-to-device ways will stay.</p>
+
+  <h2 id="other">Other optional things</h2>
   <ul>
-    <li><strong>Update check:</strong> the app asks GitHub Pages for its <code>build.json</code> and version files to offer a new version. The request carries nothing about you or your animals.</li>
-    <li><strong>Weather (off by default):</strong> if you turn on the weather strip and enter a place or coordinates, the app asks Open-Meteo for a 7-day forecast. Only that place name or coordinates are sent. The forecast is kept in this browser.</li>
-    <li>Cloud folder sync is switched off in this build.</li>
+    <li><strong>Update check:</strong> asks GitHub Pages for a new version; says nothing about you.</li>
+    <li><strong>Weather (off unless turned on):</strong> place/coordinates you enter go to the weather service you pick — Open-Meteo today; country services may come later. Forecast kept here.</li>
   </ul>
 
-  <h2>Backups and exports</h2>
-  <p>Files you download are yours and stay where you save them. The app keeps no copy.</p>
+  <h2 id="children">Children</h2>
+  <p>No personal data collected from anyone, children included.</p>
 
-  <h2>Children and personal data</h2>
-  <p>We collect no personal data at all, from children or anyone else, because the app collects nothing. It has no account and no analytics. Only the optional Google Calendar and weather requests above send anything out, and only when you choose them.</p>
+  <h2 id="what-you-get">What you get</h2>
+  <p>Pretty much everything. Install it on every device you own. Download the code, share it, change the app, remix it into other open-source projects. Only lines: don't sell it, don't lock it down for the next keeper.</p>
 
-  <h2>Open source</h2>
-  <p>Free and open source under <strong>AGPL-3.0-or-later</strong>. Source: <a href="https://github.com/AskKim/Pedigree">github.com/AskKim/Pedigree</a>. Technical readers: <a href="https://github.com/AskKim/Pedigree/blob/main/docs/THREAT_MODEL.md">threat model</a>, <a href="THIRD_PARTY_NOTICES.txt">third-party notices</a> and <a href="https://github.com/AskKim/buffy/blob/main/PRIVACY_AND_DATA_MAP.md">data map notes</a>.</p>
+  <h2 id="credits">Free software and credits</h2>
+  <p>Free and open source, <strong>AGPL-3.0-or-later</strong>: <a href="https://github.com/AskKim/Pedigree">github.com/AskKim/Pedigree</a>. Built with others' open-source parts (React, SQLite, icons, fonts), each keeping its licence, listed in the <a href="THIRD_PARTY_NOTICES.txt">third-party notices</a>. See also the <a href="https://github.com/AskKim/Pedigree/blob/main/docs/THREAT_MODEL.md">threat model</a> and <a href="https://github.com/AskKim/buffy/blob/main/PRIVACY_AND_DATA_MAP.md">data map notes</a>.</p>
 
-  <p class="date">Last updated: 24 December 2026. This page will be updated when the app changes.</p>
+  <p class="date">Last updated: 25 December 2026.</p>
 </main>
 </body>
 </html>
