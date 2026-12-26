@@ -808,9 +808,10 @@ These cannot be proven in a preview: they need an installed build, a real phone,
 
 - **id:** `device-real-device-smoke`
 - **tier:** `soft`
-- **summary:** Touch sizing, airplane-mode reload and PDF pagination are exactly the things a desktop preview cannot catch. Absorbs HUM-3.
-- **action:** Install on a phone, use the main screens in airplane mode after one online load, export and re-import a backup, then print a pedigree to PDF.
-- **done when:** Offline load works, the backup round-trips cleanly, the PDF is readable with nothing cut off, and the buttons are comfortable.
+- **summary:** Touch sizing, airplane-mode reload and PDF pagination are exactly the things a desktop preview cannot catch. Absorbs HUM-3 and the PREFLIGHT-WARTS-2026-12-25 R9 device checks; only a real phone can answer them.
+- **action:** Install on a phone, use the main screens in airplane mode after one online load, export and re-import a backup, then print a pedigree to PDF. Record each R9 device check result in the human queue row.
+- **done when:** Offline load works, the backup round-trips cleanly, the PDF is readable with nothing cut off, the buttons are comfortable, and every R9 device check is recorded.
+- **note:** Absorbs HUM-3 and PREFLIGHT-WARTS-2026-12-25 R9; owner row per Bo’s 2026-12-25 decisions.
 - **evidence:**
   - `prompts/preflight/uni/human-review-needed.md` :: Airplane Mode
 
