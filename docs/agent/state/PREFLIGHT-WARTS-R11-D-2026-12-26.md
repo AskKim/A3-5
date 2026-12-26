@@ -57,8 +57,8 @@ Actions: **2 deleted** (no reader at all), **21 un-exported** (own-file reader o
 - Focused touched tests (25 files, 370 tests) — PASS.
 - `npm run verify:test-baseline` — PASS (7414 tests, none failed).
 - `npm run verify:gates` — PASS.
-- `npm run build` — PASS; measured keeper precache 121 entries / 4682.58 KiB.
-- `npm run verify:chunks` — PASS; measured 107 chunks, 575 static edges, largest code chunk 367 KiB, precache 121 entries / 4685 KiB of 4686 KiB, boot 18 chunks / 1216 KiB.
+- `npm run build` — PASS; measured keeper precache 121 entries / 4683.19 KiB on the merged tree (base before merging `origin/main` `f2d95dac5`: 121 entries / 4682.58 KiB).
+- `npm run verify:chunks` — PASS; measured 107 chunks, 575 static edges, largest code chunk 367 KiB, precache 121 entries / 4686 KiB of 4686 KiB, boot 18 chunks / 1216 KiB on the merged tree.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
