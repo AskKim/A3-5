@@ -37,6 +37,12 @@ Only the standing state pages remain, each listed with its reason in [`docs/READ
 - [`REMAINING_WORK.md`](./state/REMAINING_WORK.md)
 - [`repeat-questions-2026-12-16.md`](./state/repeat-questions-2026-12-16.md)
 
+### findings/ — dated findings reports
+
+| Page | What it holds |
+| --- | --- |
+| [`2026-12-26-removed-docs-commands.md`](./findings/2026-12-26-removed-docs-commands.md) | Every `verify:live-docs` and `audit:docs` mention with its decision, the restored manual checks and their green run, and why 8 of 31 gates are red on a clean clone with an empty `packages/engine`. |
+
 ### rules/ — the detail behind a one-line rule
 
 | Page | What it holds |

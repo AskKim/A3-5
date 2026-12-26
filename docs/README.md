@@ -154,6 +154,10 @@ A page under `rules/` is never deleted alone: deleting it deletes a rule's expla
 
 
 
+#### `findings/` — dated findings reports
+
+- [`2026-12-26-removed-docs-commands.md`](./agent/findings/2026-12-26-removed-docs-commands.md) — Every `verify:live-docs` and `audit:docs` mention with its decision, the restored manual checks and their green run, and why 8 of 31 gates are red on a clean clone with an empty `packages/engine`.
+
 #### `rules/` — the detail behind a one-line rule
 
 - [`AGENT_READING_MAP.md`](./agent/rules/AGENT_READING_MAP.md) — What an assistant should read on a coding task, in what order, what to skip, and where each rule lives.
