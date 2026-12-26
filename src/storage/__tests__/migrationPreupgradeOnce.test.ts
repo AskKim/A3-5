@@ -35,7 +35,7 @@ vi.mock('sql.js/dist/sql-wasm.wasm?url', () => ({
 
 type OpfsMock = ReturnType<typeof createInMemoryOpfsMock>;
 
-const NOTE_V18_TO_V19 = 'Automatic pre-upgrade snapshot (SQLite schema v18 → v19)';
+const NOTE_V18_TO_V20 = 'Automatic pre-upgrade snapshot (SQLite schema v18 → v20)';
 const DB_FILE = 'pedigree_master.sqlite';
 const SWAP_FILE = 'pedigree_master.sqlite.crswap';
 
@@ -167,7 +167,7 @@ describe('MIGRATION-PREUPGRADE-ONCE-1', () => {
     // No save: the disk primary is still the same v18 image, exactly as after a page reload.
     await boot(root, 'same-old-image-second');
     expect(preUpgradeBackupNames(root)).toHaveLength(1);
-    expect(preUpgradeBackupNotes(root)).toEqual([NOTE_V18_TO_V19]);
+    expect(preUpgradeBackupNotes(root)).toEqual([NOTE_V18_TO_V20]);
   });
 
   it('writes another pre-upgrade backup when the old database image changes, with the same note', async () => {
@@ -183,7 +183,7 @@ describe('MIGRATION-PREUPGRADE-ONCE-1', () => {
 
     await boot(root, 'different-old-image-second');
     expect(preUpgradeBackupNames(root)).toHaveLength(2);
-    expect(preUpgradeBackupNotes(root)).toEqual([NOTE_V18_TO_V19, NOTE_V18_TO_V19]);
+    expect(preUpgradeBackupNotes(root)).toEqual([NOTE_V18_TO_V20, NOTE_V18_TO_V20]);
   });
 
   it('removes a leftover swap file on a readable boot', async () => {

@@ -40,6 +40,8 @@ import {
   buildRestoreMeta,
   hasWorkspaceDataToProtect,
   stripRestoredBackupBookkeeping,
+  countOrphanAnimalPhotos,
+  describeOrphanPhotoNote,
 } from '../../domain/backupStatus';
 import { formatByteSizePure } from '../../domain/imageOptimizationSpec';
 import {
@@ -417,6 +419,7 @@ export function useBackupFileTransfers(deps: BackupFileTransfersDeps): BackupFil
           // gained rather than what the file offered: a second import of the same file adds nothing
           // and says so, and the weights a spreadsheet stores on the animals get their own number.
           const gained = countPlatformImportGained(currentSnapshot, finalSnapshot);
+          const orphanPhotoNote = describeOrphanPhotoNote(countOrphanAnimalPhotos(finalSnapshot));
           notify(
             `${describePlatformImportComplete(
               preview.platformName,
@@ -426,7 +429,7 @@ export function useBackupFileTransfers(deps: BackupFileTransfersDeps): BackupFil
               warningNote && ` ${warningNote}`
             }${
               flagRes.alertMessage ? ` ${flagRes.alertMessage}` : ''
-            }`
+            }${orphanPhotoNote ? ` ${orphanPhotoNote}` : ''}`
           );
           return {
             platformName: preview.platformName,

@@ -363,7 +363,7 @@ describe('backup downloads', () => {
       AsyncIterable<string>,
       string
     ];
-    expect(fileName).toMatch(/^pedigree-full-backup-[\d-]+\.json$/);
+    expect(fileName).toMatch(/^pedigree-full-backup-[\da-z-]+\.json$/);
     expect(chunks).toBeTruthy();
     expect(mimeType).toBe('application/json');
     await waitFor(() => expect(recordBackupExport).toHaveBeenCalledWith('json', fileName));
@@ -400,7 +400,7 @@ describe('backup downloads', () => {
 
     await waitFor(() => expect(downloaded.textChunks).toHaveLength(1));
     const [fileName] = downloaded.textChunks[0] as [string];
-    expect(fileName).toMatch(/^pedigree-records-only-[\d-]+\.json$/);
+    expect(fileName).toMatch(/^pedigree-records-only-[\da-z-]+\.json$/);
     expect((await screen.findByRole('status')).textContent).toMatch(/records-only JSON/);
   });
 
@@ -419,7 +419,7 @@ describe('backup downloads', () => {
     await waitFor(() => expect(downloaded.temp).toHaveLength(1));
     expect(vi.mocked(buildCompleteBackupZipToOpfsTmpOffThread)).toHaveBeenCalledTimes(1);
     const [fileName, archive, mimeType] = downloaded.temp[0] as [string, { byteSize: number }, string];
-    expect(fileName).toMatch(/^pedigree-archive-[\d-]+\.zip$/);
+    expect(fileName).toMatch(/^pedigree-archive-[\da-z-]+\.zip$/);
     expect(archive.byteSize).toBe(3);
     expect(mimeType).toBe('application/zip');
     await waitFor(() => expect(recordBackupExport).toHaveBeenCalledWith('zip', fileName));
@@ -456,7 +456,7 @@ describe('backup downloads', () => {
 
     await waitFor(() => expect(downloaded.binary).toHaveLength(1));
     const [fileName, bytes, mimeType] = downloaded.binary[0] as [string, Uint8Array, string];
-    expect(fileName).toMatch(/^pedigree-[\d-]+\.sqlite$/);
+    expect(fileName).toMatch(/^pedigree-[\da-z-]+\.sqlite$/);
     expect(Array.from(bytes)).toEqual([9, 9, 9]);
     expect(mimeType).toBe('application/x-sqlite3');
   });
@@ -676,6 +676,35 @@ describe('restore preview and commit', () => {
     expect(region.textContent).toMatch(/Willow \(NZR-504\)/);
     expect(region.textContent).toMatch(/Clover/);
     expect(region.textContent).not.toMatch(/Clover \(\)/);
+    expect(onImportJson).not.toHaveBeenCalled();
+  });
+
+  it('RESTORE-REPLACE-SINGULAR-WARNING-1: says one existing local animal is not in this backup', async () => {
+    const onImportJson = vi.fn(async () => undefined);
+    inspectionOverride = {
+      ...inspection,
+      fileName: 'old-phone-backup.json',
+      replaceImpact: {
+        currentAnimalCount: 2,
+        currentActiveAnimalCount: 2,
+        currentArchivedAnimalCount: 0,
+        currentPhotoCount: 0,
+        netAnimalDelta: -1,
+        currentAnimalsNotInIncoming: 1,
+        droppedAnimals: [{ id: 'drop-1', name: 'Dropped Doe', registrationNumber: '' }],
+      },
+    };
+    renderHub({ initialSection: 'imports', onImportJson });
+
+    const file = new File(['{"animals":[],"settings":{}}'], 'old-phone-backup.json', {
+      type: 'application/json',
+    });
+    const inputs = document.querySelectorAll('input[type="file"]');
+    fireEvent.change(inputs[1] as HTMLInputElement, { target: { files: [file] } });
+
+    const region = await screen.findByRole('region', { name: /Backup check/i });
+    expect(region.textContent).toMatch(/1\s+existing local animal is not in this backup/);
+    expect(region.textContent).not.toMatch(/1\s+existing local animals/);
     expect(onImportJson).not.toHaveBeenCalled();
   });
 
@@ -1256,7 +1285,7 @@ describe('encrypted exports and archive guards', () => {
 
     await waitFor(() => expect(downloaded.text).toHaveLength(1));
     const [fileName, content, mimeType] = downloaded.text[0] as [string, string, string];
-    expect(fileName).toMatch(/^pedigree-full-backup-[\d-]+-encrypted\.json$/);
+    expect(fileName).toMatch(/^pedigree-full-backup-[\da-z-]+-encrypted\.json$/);
     expect(mimeType).toBe('application/json');
     const envelope = JSON.parse(content) as {
       format: string;
@@ -1284,7 +1313,7 @@ describe('encrypted exports and archive guards', () => {
 
     await waitFor(() => expect(downloaded.text).toHaveLength(1));
     const [fileName, content] = downloaded.text[0] as [string, string];
-    expect(fileName).toMatch(/^pedigree-records-only-[\d-]+-encrypted\.json$/);
+    expect(fileName).toMatch(/^pedigree-records-only-[\da-z-]+-encrypted\.json$/);
     expect((JSON.parse(content) as { payloadKind: string }).payloadKind).toBe('json_backup');
     expect((await screen.findByRole('status')).textContent).toMatch(
       /Saved encrypted lightweight records-only JSON to your browser's Downloads folder/
@@ -1301,7 +1330,7 @@ describe('encrypted exports and archive guards', () => {
 
     await waitFor(() => expect(downloaded.binary).toHaveLength(1));
     const [fileName, bytes, mimeType] = downloaded.binary[0] as [string, Uint8Array, string];
-    expect(fileName).toMatch(/^pedigree-archive-[\d-]+-encrypted\.zip$/);
+    expect(fileName).toMatch(/^pedigree-archive-[\da-z-]+-encrypted\.zip$/);
     expect(mimeType).toBe('application/zip');
     expect(bytes.byteLength).toBeGreaterThan(4);
     await waitFor(() => expect(recordBackupExport).toHaveBeenCalledWith('zip', fileName));
@@ -1325,7 +1354,7 @@ describe('encrypted exports and archive guards', () => {
       { photoCount: number },
       string
     ];
-    expect(fileName).toMatch(/^pedigree-photos-[\d-]+\.zip$/);
+    expect(fileName).toMatch(/^pedigree-photos-[\da-z-]+\.zip$/);
     expect(archive.photoCount).toBe(1);
     expect(mimeType).toBe('application/zip');
     expect((await screen.findByRole('status')).textContent).toMatch(/Saved pedigree-photos-/);
@@ -1343,7 +1372,7 @@ describe('encrypted exports and archive guards', () => {
 
     await waitFor(() => expect(downloaded.binary).toHaveLength(1));
     const [fileName, bytes, mimeType] = downloaded.binary[0] as [string, Uint8Array, string];
-    expect(fileName).toMatch(/^pedigree-photos-[\d-]+-encrypted\.zip$/);
+    expect(fileName).toMatch(/^pedigree-photos-[\da-z-]+-encrypted\.zip$/);
     expect(bytes.byteLength).toBeGreaterThan(4);
     expect(mimeType).toBe('application/zip');
     expect((await screen.findByRole('status')).textContent).toMatch(

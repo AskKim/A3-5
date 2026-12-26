@@ -24,6 +24,7 @@ import { describe, expect, it } from 'vitest';
 import {
   type CommitStatusUpdate,
   type PagesPublishUpdate,
+  buildCheckSteps,
   drainQueue,
   fastCheckSteps,
   isNonBundlePath,
@@ -1374,14 +1375,23 @@ describe('merge-train FIFO queue drainer', () => {
 });
 
 describe('CI health helpers', () => {
-  it('runs the unit-suite baseline on normal landings and skips it only for docs-only diffs', () => {
+  it('keeps fastCheckSteps strictly static and runs build/budget checks before verify:test-baseline', () => {
     expect(fastCheckSteps().map((step) => step.label)).toEqual([
       'verify:gates',
       'preflight:lint',
       'gen-preflight',
+    ]);
+    expect(fastCheckSteps({ docsOnly: true }).map((step) => step.label)).toEqual([
+      'verify:gates',
+      'preflight:lint',
+      'gen-preflight',
+    ]);
+    expect(buildCheckSteps().map((step) => step.label)).toEqual([
+      'verify:audit-budget',
+      'verify:syntax-floor',
+      'verify:bundle-budget',
       'verify:test-baseline',
     ]);
-    expect(fastCheckSteps({ docsOnly: true }).map((step) => step.label)).not.toContain('verify:test-baseline');
   });
 
   it('reads the CI run for the current main tip, not an older red or cancelled run', () => {

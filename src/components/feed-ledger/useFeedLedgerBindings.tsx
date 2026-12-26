@@ -19,7 +19,7 @@
  * - Offline Manufacturer Emergency Directory & Lot Traceability lookup across pens/litters.
  */
 
-import { ChangeEvent, FormEvent, useEffect, useMemo, useRef, useState } from 'react';
+import { ChangeEvent, FormEvent, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import {
   evaluateFeedInventorySummary,
   formatFeedLedgerCsv,
@@ -113,6 +113,9 @@ export function useFeedLedgerBindings({
   // Biosecurity / Lot Tracing / Manufacturer Directory state
   const [lotTraceQuery, setLotTraceQuery] = useState('');
   const [dirSearch, setDirSearch] = useState('');
+  const deferredBatchSearch = useDeferredValue(batchSearch);
+  const deferredLotTraceQuery = useDeferredValue(lotTraceQuery);
+  const deferredDirSearch = useDeferredValue(dirSearch);
   const [dirCategory, setDirCategory] = useState<FeedDirectoryCategory | 'all'>('all');
   const [dirSpeciesOnly, setDirSpeciesOnly] = useState(true);
   const [copiedPhoneId, setCopiedPhoneId] = useState<string | null>(null);
@@ -238,7 +241,7 @@ export function useFeedLedgerBindings({
   }, [feedAllocations]);
 
   const filteredBatches = useMemo(() => {
-    const q = batchSearch.trim().toLowerCase();
+    const q = deferredBatchSearch.trim().toLowerCase();
     return feedBatches.filter((batch) => {
       if (batchFilter === 'active' && batch.remainingQuantity <= 0) return false;
       // Match the KPI: a depleted lot is badged Depleted, not Low Stock.
@@ -269,29 +272,29 @@ export function useFeedLedgerBindings({
         .toLowerCase()
         .includes(q);
     });
-  }, [feedBatches, batchFilter, batchSearch]);
+  }, [feedBatches, batchFilter, deferredBatchSearch]);
 
   const lotTraces = useMemo(
     () =>
       traceFeedLotToCagesAndLitters({
-        lotQuery: lotTraceQuery,
+        lotQuery: deferredLotTraceQuery,
         batches: feedBatches,
         allocations: feedAllocations,
         cages,
         breedings,
         animals: activeData.animals,
       }),
-    [lotTraceQuery, feedBatches, feedAllocations, cages, breedings, activeData.animals]
+    [deferredLotTraceQuery, feedBatches, feedAllocations, cages, breedings, activeData.animals]
   );
 
   const directoryMatches = useMemo(
     () =>
       filterFeedManufacturerDirectory({
-        query: dirSearch,
+        query: deferredDirSearch,
         speciesName: dirSpeciesOnly ? speciesProfile.name : 'all',
         category: dirCategory,
       }),
-    [dirSearch, dirSpeciesOnly, speciesProfile.name, dirCategory]
+    [deferredDirSearch, dirSpeciesOnly, speciesProfile.name, dirCategory]
   );
 
   const matchedManufacturerHint = useMemo(

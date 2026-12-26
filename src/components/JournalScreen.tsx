@@ -675,9 +675,12 @@ export function JournalScreen({
                     <div className="space-y-3">
                       {dateGroup.entries.map((entry) => {
                         const catMeta = getJournalCategoryMeta(entry.colorCategory);
-                        const linkedAnimals = (entry.linkedAnimalIds ?? [])
-                          .map((id) => herdById.get(id))
-                          .filter((a): a is NonNullable<typeof a> => Boolean(a));
+                        // Keep a link to an animal that left the herd visible as Unknown Animal
+                        // instead of dropping it without a note.
+                        const linkedAnimals = (entry.linkedAnimalIds ?? []).map((id) => ({
+                          id,
+                          animal: herdById.get(id),
+                        }));
                         const busy =
                           entryActionLock.isKeyLocked(`pin:${entry.id}`) ||
                           entryActionLock.isKeyLocked(`del:${entry.id}`);
@@ -834,17 +837,27 @@ export function JournalScreen({
                                     #{tag}
                                   </button>
                                 ))}
-                                {linkedAnimals.map((a) => (
-                                  <button
-                                    key={a.id}
-                                    type="button"
-                                    onClick={() => onOpenAnimal(a.id)}
-                                    className="px-2 py-0.5 rounded-md bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/40 text-[11px] font-medium text-[var(--workspace-sage)] hover:underline"
-                                  >
-                                    {a.name}
-                                    {a.tattoo ? ` (${a.tattoo})` : ''}
-                                  </button>
-                                ))}
+                                {linkedAnimals.map(({ id, animal: a }) =>
+                                  a ? (
+                                    <button
+                                      key={id}
+                                      type="button"
+                                      onClick={() => onOpenAnimal(a.id)}
+                                      className="px-2 py-0.5 rounded-md bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/40 text-[11px] font-medium text-[var(--workspace-sage)] hover:underline"
+                                    >
+                                      {a.name}
+                                      {a.tattoo ? ` (${a.tattoo})` : ''}
+                                    </button>
+                                  ) : (
+                                    <span
+                                      key={id}
+                                      title="This animal is no longer in the herd"
+                                      className="px-2 py-0.5 rounded-md bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[11px] font-medium text-[var(--workspace-muted)]"
+                                    >
+                                      Unknown Animal
+                                    </span>
+                                  )
+                                )}
                               </div>
                             )}
                           </article>

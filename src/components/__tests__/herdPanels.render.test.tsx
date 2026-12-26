@@ -105,6 +105,19 @@ describe('herd list card', () => {
     }
   });
 
+  it('announces the filtered herd count only after typing pauses', async () => {
+    const { container } = renderHerd();
+    const input = screen.getByLabelText(
+      'Search Rabbit by name, Ear Number, registration, GC number, breed, variety, notes'
+    );
+    const live = container.querySelector('[aria-live="polite"]')!;
+    expect(live.textContent).toBe('');
+    fireEvent.change(input, { target: { value: 'Willow' } });
+    expect(live.textContent).toBe('');
+    expect(container.textContent).toContain('1 animal');
+    await waitFor(() => expect(live.textContent).toBe('1 animal'), { timeout: 1500 });
+  });
+
   it('shows the taught empty state when nothing matches', () => {
     renderHerd();
     fireEvent.change(
