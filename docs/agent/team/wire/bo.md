@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-26 07:08 CST — bo
+
+- Did: Second attempt for the Growth & Survival Lab keeper walk on branch walk/growth-2026-12-26 from fresh origin/main 7dd878249 with packages/engine initialized; walk ran on 441d32e5c at 390x844 and 1280x900 with browser-local admin+growth override, empty workspace and small herd (4 rabbits + 4 kits, two weight logs on Maple, one Willow x Juniper litter); checked all doors; saved docs/agent/findings/KEEPER_WALK_GROWTH_2026-12-26.md first with 12 numbered rows and 19 screenshots under docs/agent/state/keeper-walk-growth-2026-12-26/, then fixed 7 cheap copy/reachability/silent-failure rows one commit each with red-first tests in growthAndSurvivalLab.deep.render.test.tsx (420134b87 44 px controls, df8b18577 empty goal-curve save, cf34dcefe preset no-match notice, d810e3705 survival empty copy, 4ba86c3fc chart empty copy, f0d0c2df8 picker filtered empty copy, bad063ae2 Workspace Cohort Avg); left 5 design/wiring rows open.
+- Ref: Findings page plus docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt rows; red run 7 failed / 23 passed on the first attempt then focused file 30 passed; on fresh main 7dd878249 tsc exit 0, build exit 0 precache 121 entries / 4659.49 KiB, verify:gates PASS every gate green; no dependency, deploy file, budget, keep-off row, scorecard or master prompt touched.
+- Do not repeat: Nothing from the owner unless the Merge Train refuses; the open rows (outcome button wiring, Survival table phone layout, chart axis text size, ADG unit choice, phone nav slot) wait on Kim.
+
 ### 2026-12-26 03:23 CST — bo
 
 - Did: Walked three small keeper surfaces no walk covered at 390 x 844 touch and 1280 x 800 on origin/main 9bb6c74a7 (keeper build entry assets/index-CE3XGG7V.js): the keyboard shortcuts dialog, the delete-animal ask and the restore inspector. Wrote docs/agent/findings/KEEPER_WALK_SMALL_DIALOGS_2026-12-26.md with 8 numbered rows and 11 screenshots under docs/agent/state/keeper-walk-small-dialogs-2026-12-26/. Fixed shortcuts copy 5fc2f5927 (Pedigree says 3-8 generations; Breeding, Import/Export and Settings descriptions follow isRouteEnabled so hidden Punnett, sync and calendar-sync words leave the keeper dialog) and Keep it focus 87965fb93 (focus returns to Delete Animal when the ask closes in place), each with a red-first test and an after-fix look on rebuilt entry assets/index-BKQPrUOx.js commit 87965fb9.

@@ -8,7 +8,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## PART 1 — FOR HUMANS
 
 I walked the Growth & Survival Lab as a keeper at phone width (390 × 844) and desktop width
-(1280 × 900), starting from fresh `origin/main` `441d32e5c` with `packages/engine` initialized.
+(1280 × 900), starting from fresh `origin/main` with `packages/engine` initialized. The browser walk ran on
+`441d32e5c`; the landed branch starts from fresh `origin/main` `7dd878249` (later main changes were
+unrelated to Growth).
 The Growth module ships hidden, so I turned it on through Settings → Admin → Hide Module Helper
 (`Sandbox toggle growth to active`). On this dev preview build Admin itself is hidden, so the
 browser-local override `pedigree.dev.moduleStatusOverrides.v1` held `{"admin":"active"}` first, then
@@ -44,7 +46,7 @@ Every door that reaches the Growth screen opened it at 390 and 1280 where the do
 
 ### Findings, most important first
 
-1. **Fixed `PENDING-ROW-1` — Growth controls were under the 44 × 44 px tap target at both widths.**
+1. **Fixed `420134b87` — Growth controls were under the 44 × 44 px tap target at both widths.**
    Screen: Growth tab and Survival tab, 390 and 1280. Measured on the empty and small-herd
    workspaces: tabs 38 px tall, presets 32 px, picker search and sex select 36 px, `Edit Goal Curve`
    15 px, `Close Editor` 15 px, chart mode chips 34 px, goal age/label/remove controls 34 px,
@@ -65,7 +67,7 @@ Every door that reaches the Growth screen opened it at 390 and 1280 where the do
    ![1280 after fix](../state/keeper-walk-growth-2026-12-26/1280-small-herd-growth-after-fix.png)
    ![390 after fix](../state/keeper-walk-growth-2026-12-26/390-small-herd-growth-after-fix.png)
 
-2. **Fixed `PENDING-ROW-2` — `Save Goal Curve` with every weight blank closed the editor, saved no
+2. **Fixed `df8b18577` — `Save Goal Curve` with every weight blank closed the editor, saved no
    point, and said nothing.** Screen: Growth → Reference Curve Overlays → `Edit Goal Curve`, at
    390 and 1280. The editor opens with three checkpoint rows (`3-Week Target` at 21 days, `Weaning
    Target` at 42 days, `8-Week Target` at 56 days) and blank weights. Pressing `Save Goal Curve`
@@ -80,7 +82,7 @@ Every door that reaches the Growth screen opened it at 390 and 1280 where the do
    ![Blank goal editor before](../state/keeper-walk-growth-2026-12-26/1280-goal-editor-blank.png)
    ![Empty goal save error after](../state/keeper-walk-growth-2026-12-26/1280-goal-editor-empty-error-after-fix.png)
 
-3. **Fixed `PENDING-ROW-3` — A preset with no matches silently cleared or ignored the selection.**
+3. **Fixed `cf34dcefe` — A preset with no matches silently cleared or ignored the selection.**
    Screen: Growth → picker presets, at 390 and 1280. On the small herd `Multi-Weighed` selected
    Maple (`1/8`) and `Largest Litter Cohort` selected Maple and Clover (`2/8`). Pressing `Active
    Juniors` when no rabbit had Junior status changed `Select Rabbits to Compare (2/8)` to `(0/8)`
@@ -133,7 +135,7 @@ Every door that reaches the Growth screen opened it at 390 and 1280 where the do
    ![Small chart axis labels at 390](../state/keeper-walk-growth-2026-12-26/390-small-herd-adg.png)
    ![Survival chart axis labels at 390](../state/keeper-walk-growth-2026-12-26/390-small-herd-survival.png)
 
-7. **Fixed `PENDING-ROW-4` — Empty Survival copy pointed to a `Breeding Ledger below` that does not
+7. **Fixed `d810e3705` — Empty Survival copy pointed to a `Breeding Ledger below` that does not
    exist on the Growth screen.** Screen: Growth → Litter Survival & Parent Curves, empty workspace
    and small herd with no settled litters, at 390 and 1280. The empty seasonal chart said
    `Log litter birth/weaning outcomes in the Breeding Ledger below to chart seasonal survival
@@ -147,7 +149,7 @@ Every door that reaches the Growth screen opened it at 390 and 1280 where the do
    ![Empty Survival before at 390](../state/keeper-walk-growth-2026-12-26/390-empty-survival.png)
    ![Empty Survival before at 1280](../state/keeper-walk-growth-2026-12-26/1280-empty-survival.png)
 
-8. **Fixed `PENDING-ROW-5` — Empty Growth chart said `define a Target Goal Curve on the left` at
+8. **Fixed `4ba86c3fc` — Empty Growth chart said `define a Target Goal Curve on the left` at
    390.** Screen: Growth → Comparative Rate of Gain with no plotted weights, at 390 and 1280. On a
    phone the Reference Curve Overlays and `Edit Goal Curve` sit above the chart, not on the left.
    The sentence now reads `Select rabbits with a Birth Date and logged Weight Checks in Herd (or
@@ -157,7 +159,7 @@ Every door that reaches the Growth screen opened it at 390 and 1280 where the do
 
    ![Empty chart copy at 390](../state/keeper-walk-growth-2026-12-26/390-empty-growth.png)
 
-9. **Fixed `PENDING-ROW-6` — The picker's filtered-empty state did not say what to do next.** Screen:
+9. **Fixed `f0d0c2df8` — The picker's filtered-empty state did not say what to do next.** Screen:
    Growth → Select Rabbits to Compare → search `zzzz` (or a sex filter with no matches), at 390
    and 1280. The picker showed only `No rabbit records match this filter.` It now adds `Clear the
    search or choose All Sexes to see every rabbit.` Screenshots: `390-picker-filter-empty-after-fix.png`
@@ -166,7 +168,7 @@ Every door that reaches the Growth screen opened it at 390 and 1280 where the do
 
    ![Filtered-empty picker copy after fix](../state/keeper-walk-growth-2026-12-26/390-picker-filter-empty-after-fix.png)
 
-10. **Fixed `PENDING-ROW-7` — The cohort overlay was called `Farm Cohort Avg` while the screen intro
+10. **Fixed `bad063ae2` — The cohort overlay was called `Farm Cohort Avg` while the screen intro
     called it the `workspace cohort`.** Screen: Growth → chart legend with Cohort Benchmark on, at
     390 and 1280. The intro says `Compare individual growth curves against your workspace cohort or
     custom goal curve`, and the picker copy says `workspace cohort`; the legend said `Farm Cohort
@@ -238,26 +240,27 @@ Every door that reaches the Growth screen opened it at 390 and 1280 where the do
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-- **Base:** `AskKim/A3-5` `origin/main` `441d32e5c`; `packages/engine` at
-  `c169fd134e9545969fc58eef957d659212bfaf93`; branch `freebuff/e459574497b924fc326ad233`.
+- **Base:** walk base `AskKim/A3-5` `origin/main` `441d32e5c`; branch
+  `walk/growth-2026-12-26` starts from fresh `origin/main` `7dd878249`; `packages/engine` at
+  `c169fd134e9545969fc58eef957d659212bfaf93`.
 - **Dev preview:** `npm run dev -- --host 0.0.0.0 --port 3000 --strictPort` with
   `GITHUB_REPOSITORY=AskKim/A3-5 DEV_PAGES_REPO=AskKim/A3-5`; page stamp `repo 441d32e5c · page
-  441d32e5` before fixes, `repo PENDING-ROW-7` after HMR. Browser-local localStorage
+  441d32e5` before fixes, `repo bad063ae2` after HMR. Browser-local localStorage
   `pedigree.dev.moduleStatusOverrides.v1` set to `{"admin":"active","growth":"active"}` because
   the dev build does not compile Admin active; no source or deploy setting changed.
 - **Fix commits (one per row):**
-  - `PENDING-ROW-1` row 1 — `GrowthAndSurvivalLab.tsx`, `GrowthAnimalPicker.tsx`,
+  - `420134b87` row 1 — `GrowthAndSurvivalLab.tsx`, `GrowthAnimalPicker.tsx`,
     `GrowthTargetCurveEditor.tsx`, `GrowthChartPlot.tsx`, `GrowthSurvivalTab.tsx`,
     `GrowthSurvivalPanels.tsx`; min-height utilities raised to 44 px, checkbox labels use
     `min-h-[44px]!`.
-  - `PENDING-ROW-2` row 2 — `GrowthAndSurvivalLab.tsx` `handleSaveTargetCurve` rejects zero valid
+  - `df8b18577` row 2 — `GrowthAndSurvivalLab.tsx` `handleSaveTargetCurve` rejects zero valid
     points with a status message.
-  - `PENDING-ROW-3` row 3 — `GrowthAndSurvivalLab.tsx` `applyPresetSelection` keeps the selection on an
+  - `cf34dcefe` row 3 — `GrowthAndSurvivalLab.tsx` `applyPresetSelection` keeps the selection on an
     empty preset and sets the status notice.
-  - `PENDING-ROW-4` row 7 — `GrowthSurvivalTab.tsx` empty copy names `Breeding Record`.
-  - `PENDING-ROW-5` row 8 — `GrowthChartPlot.tsx` empty chart copy names `Edit Goal Curve`.
-  - `PENDING-ROW-6` row 9 — `GrowthAnimalPicker.tsx` filtered-empty copy adds the next step.
-  - `PENDING-ROW-7` row 10 — `GrowthAndSurvivalLab.tsx` legend renamed `Workspace Cohort Avg`.
+  - `d810e3705` row 7 — `GrowthSurvivalTab.tsx` empty copy names `Breeding Record`.
+  - `4ba86c3fc` row 8 — `GrowthChartPlot.tsx` empty chart copy names `Edit Goal Curve`.
+  - `f0d0c2df8` row 9 — `GrowthAnimalPicker.tsx` filtered-empty copy adds the next step.
+  - `bad063ae2` row 10 — `GrowthAndSurvivalLab.tsx` legend renamed `Workspace Cohort Avg`.
 - **Red-first proof:** the seven new tests were added to
   `src/components/__tests__/growthAndSurvivalLab.deep.render.test.tsx` first and run against the
   base source: `7 failed | 23 passed (30)`. After the fixes, the focused file ran `30 passed (30)`.
@@ -271,6 +274,8 @@ Every door that reaches the Growth screen opened it at 390 and 1280 where the do
   `390-herd-bulk-door.png`, `1280-small-herd-growth-after-fix.png`,
   `390-small-herd-growth-after-fix.png`, `390-picker-filter-empty-after-fix.png`,
   `1280-goal-editor-empty-error-after-fix.png`.
-- **Checks:** `npx tsc --noEmit` exit 0; `npm run build` exit 0 (precache 121 entries /
-  4682.70 KiB); `npm run verify:gates` PASS, every gate in this half green. No dependency, deploy
-  file, budget, keep-off row, scorecard or `prompts/master_system_prompt.md` was touched.
+- **Checks:** on `walk/growth-2026-12-26` from fresh main `7dd878249`: `npx tsc --noEmit` exit
+  0; focused `growthAndSurvivalLab.deep.render.test.tsx` 30 passed (30); `npm run build` exit 0
+  (precache 121 entries / 4659.49 KiB); `npm run verify:gates` PASS, every gate in this half green.
+  No dependency, deploy file, budget, keep-off row, scorecard or `prompts/master_system_prompt.md`
+  was touched.
