@@ -2509,6 +2509,21 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
           },
         ],
       },
+      {
+        id: 'hold-release-time-checks',
+        title: 'Run the release-time checks before a release',
+        summary:
+          'Release-time checks cannot run in an agent pass: the `ver-update` and `release-recovery` reports belong to the release run, the Android `versionCode` must be greater than the last shipped APK, and the post-deploy smoke test runs only after the live deploy.',
+        action:
+          'Before a release, read the `ver-update` and `release-recovery` reports, confirm the five version strings, schema pair and Android `versionCode`, confirm the rollback routes are `ROLLBACK-READY`, then run the post-deploy smoke test on the live site.',
+        doneWhen: 'Both reports are current and PASS, the `versionCode` is higher than the last shipped APK, and the post-deploy smoke test passes.',
+        tier: 'hard',
+        note: 'PREFLIGHT-WARTS-2026-12-25 R10; release-time owner row per Bo’s 2026-12-25 decisions.',
+        evidence: [
+          { path: 'prompts/preflight/uni/run/release-check-p2.md', contains: 'versionCode' },
+          { path: 'prompts/preflight/uni/run/release-recovery.md', contains: 'ROLLBACK-READY' },
+        ],
+      },
 ]);
 
 const REGISTER_SECTION_DEFS: readonly {
@@ -2530,6 +2545,7 @@ const REGISTER_SECTION_DEFS: readonly {
       'release-final-go-no-go',
       'release-dispatch',
       'release-branch',
+      'hold-release-time-checks',
     ],
   },
   {

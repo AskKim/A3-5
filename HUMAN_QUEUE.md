@@ -88,6 +88,18 @@ The one row here that only you can do is the press itself. The rest are proofs a
 - **evidence:**
   - `docs/HOW_TO_UPDATE_RELEASE_FROM_MAIN.md` :: release
 
+### Run the release-time checks before a release
+
+- **id:** `hold-release-time-checks`
+- **tier:** `hard`
+- **summary:** Release-time checks cannot run in an agent pass: the `ver-update` and `release-recovery` reports belong to the release run, the Android `versionCode` must be greater than the last shipped APK, and the post-deploy smoke test runs only after the live deploy.
+- **action:** Before a release, read the `ver-update` and `release-recovery` reports, confirm the five version strings, schema pair and Android `versionCode`, confirm the rollback routes are `ROLLBACK-READY`, then run the post-deploy smoke test on the live site.
+- **done when:** Both reports are current and PASS, the `versionCode` is higher than the last shipped APK, and the post-deploy smoke test passes.
+- **note:** PREFLIGHT-WARTS-2026-12-25 R10; release-time owner row per Bo’s 2026-12-25 decisions.
+- **evidence:**
+  - `prompts/preflight/uni/run/release-check-p2.md` :: versionCode
+  - `prompts/preflight/uni/run/release-recovery.md` :: ROLLBACK-READY
+
 ## Version, V4 and modules
 
 <!-- human-queue-section: version-v4 -->
