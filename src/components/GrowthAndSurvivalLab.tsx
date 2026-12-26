@@ -339,7 +339,7 @@ export function GrowthAndSurvivalLab({
       return;
     }
     if (preset === 'multi') {
-      const ids = animals
+      const ids = candidateAnimals
         .filter((a) => (weightLogCountByAnimalId.get(a.id) || 0) >= 2 && Boolean(a.birthDateIso))
         .sort(
           (a, b) =>
@@ -358,7 +358,7 @@ export function GrowthAndSurvivalLab({
       return;
     }
     if (preset === 'juniors') {
-      const ids = animals
+      const ids = candidateAnimals
         .filter((a) => !isAnimalArchived(a) && a.status === 'Junior' && Boolean(a.birthDateIso))
         .slice(0, 6)
         .map((a) => a.id);
@@ -374,7 +374,7 @@ export function GrowthAndSurvivalLab({
     if (preset === 'littermates') {
       // Find largest group of animals sharing (damId + birthDateIso)
       const groups = new Map<string, Animal[]>();
-      for (const a of animals) {
+      for (const a of candidateAnimals) {
         if (!a.birthDateIso || !a.damId) continue;
         const key = `${a.damId}::${a.birthDateIso}`;
         const list = groups.get(key) || [];
