@@ -14,7 +14,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 Re-ran the audit's own export census on current `main`: a Babel parser AST pass over every `.ts`/`.tsx` file in `src/`, `scripts/`, `checks/`, `packages/engine/src/`, `skills/` and root configs (1,856 files). It resolves `@/`, `@domain`, `@app`, `@utils`, `@engine`, `@features` and `@askkim/offline-pwa-engine/*`, counts named, default, namespace, barrel (`export *`) and string-literal dynamic `import()` readers, and excludes type-only exports. Runtime value exports: 3,953.
 
 - **Candidate count before:** **77** exports with no importer in any other file.
-- **Candidate count after:** **14** kept exports (1 app constant and 13 in the `packages/engine` submodule). 63 candidate entries were removed: 27 deleted and 36 un-exported. Three more declarations (`clampTreeZoom`, `resolveOpeningTreeScroll`, `isWireAuthor`) were un-exported after their dead re-exports were deleted, so 39 names were un-exported in total.
+- **Candidate count after:** **14** kept exports (1 app constant and 13 in the `packages/engine` submodule). 63 candidate entries were removed: 27 deleted and 36 un-exported. Three more declarations (`clampTreeZoom`, `resolveOpeningTreeScroll`, `isWireAuthor`) were un-exported after their dead re-exports were deleted, and two more (`getRemindersPort`, `setRemindersPort` in `src/app/ports/reminders.tsx`) were un-exported after a later `main` merge added that port, so 41 names were un-exported in total.
 
 ### Hidden-reader checks
 
@@ -55,8 +55,9 @@ Each candidate was checked for readers the census cannot see:
 - `scripts/lib/teamAsk.ts`: `askEntryProblems` (unused); dead re-exports `centralStamp`, `isCentralClock`, `isWireAuthor`, `oneLine`, `resolveAuthor`.
 - `scripts/lib/teamWire.ts`: `entryProblems`, `sizeClaimReport`, `newestEntry` (unused).
 
-### Un-exported names (39, internal reader)
+### Un-exported names (41, internal reader)
 
+- `src/app/ports/reminders.tsx`: `getRemindersPort`, `setRemindersPort`.
 - `src/components/CalendarImportModal.tsx`: `MAX_ICS_FILE_BYTES`, `MAX_ICS_EVENTS`.
 - `src/components/__tests__/support/economicsFixture.tsx`: `ledgerEntry`, `projectBook`, `workspace`.
 - `src/components/__tests__/support/judgeFixture.tsx`: `assignment`, `expense`, `buildWorkspace`.
