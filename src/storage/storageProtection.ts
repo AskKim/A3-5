@@ -10,6 +10,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { hasWorkspaceDataToProtect } from '../domain/backupStatus';
+import { setFormDraftStorageFullHandler } from '../domain/models/helpers';
 import { getTierStoragePolicy } from '../domain/deviceCapability';
 import {
   WorkspaceSnapshot,
@@ -69,6 +70,9 @@ export function readStorageFullKnown(): boolean {
 export function writeStorageFullKnown(): void {
   writeStored(STORAGE_FULL_MARKER_KEY, '1');
 }
+
+// Form drafts live in the domain layer; register its quota marker writer when the storage layer loads.
+setFormDraftStorageFullHandler(writeStorageFullKnown);
 
 /** Clears the persisted full-storage marker after a successful save or import commit. */
 export function clearStorageFullKnown(): void {
@@ -417,6 +421,7 @@ export async function saveRollingSnapshotBackup(
     }
     return true;
   } catch (err) {
+    if (isQuotaExceededError(err)) writeStorageFullKnown();
     logDiagnosticEvent({
       level: 'warn',
       category: isQuotaExceededError(err) ? 'memory' : 'storage',

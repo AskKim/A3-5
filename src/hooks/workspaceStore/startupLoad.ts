@@ -12,7 +12,7 @@ import {
   type WorkspaceSnapshot,
 } from '../../domain/models';
 import { COLD_STORE_MIGRATION_FAILED_NOTICE } from '../../domain/coldStoreNotice';
-import { promoteAgedKits } from '../../domain/models/helpers';
+import { promoteAgedKits, sweepExpiredFormDrafts } from '../../domain/models/helpers';
 import { isMemoryLikeError, logDiagnosticEvent } from '../../storage/crashLogger';
 import {
   markPriorUseSentinelFromSnapshot,
@@ -52,6 +52,11 @@ export async function loadStartupWorkspace(
   deps: Pick<StartupHydrationDeps, 'refreshVaultAndColdStore'>
 ): Promise<StartupLoadResult> {
   try {
+    try {
+      sweepExpiredFormDrafts();
+    } catch {
+      // A draft sweep failure must never block boot.
+    }
     // Before the adapter reads the cold store: an older build's offloaded bundles still sit under
     // the folder this build no longer reads, and a stub whose bundle is missing looks like data loss.
     // Loaded on demand so the migrator stays out of the boot chunk; the await still finishes first.
