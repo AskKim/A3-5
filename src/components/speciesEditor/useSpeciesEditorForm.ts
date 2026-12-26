@@ -312,12 +312,10 @@ export function useSpeciesEditorForm({
     .map((b) => b.trim())
     .filter(Boolean);
 
-  const submitSpeciesEditor = async (e: FormEvent) => {
-    e.preventDefault();
-    const cleanName = name.trim();
+  const speciesNameError = (rawName: string): string | null => {
+    const cleanName = rawName.trim();
     if (!cleanName) {
-      setErrorMsg('Please enter a species name (e.g. Horse, Quail, Mini Donkey).');
-      return;
+      return 'Please enter a species name (e.g. Horse, Quail, Mini Donkey).';
     }
     const duplicate = existingNames.some(
       (existing) =>
@@ -325,7 +323,17 @@ export function useSpeciesEditorForm({
         (!isEditing || !isSameSpecies(existing, initialProfile?.name))
     );
     if (duplicate) {
-      setErrorMsg(`"${cleanName}" is already set up in this app. Choose a distinct name.`);
+      return `"${cleanName}" is already set up in this app. Choose a distinct name.`;
+    }
+    return null;
+  };
+
+  const submitSpeciesEditor = async (e: FormEvent) => {
+    e.preventDefault();
+    const cleanName = name.trim();
+    const nameError = speciesNameError(name);
+    if (nameError) {
+      setErrorMsg(nameError);
       return;
     }
 
@@ -403,7 +411,7 @@ export function useSpeciesEditorForm({
     milestones, setMilestones, breedOverrides, setBreedOverrides,
     calendarCode, setCalendarCode, earNumberUniqueness, setEarNumberUniqueness,
     recordStillbornOffspring, setRecordStillbornOffspring, earNumberClashes,
-    showCalendarCode, heldCodeOwner, errorMsg, setErrorMsg,
+    showCalendarCode, heldCodeOwner, errorMsg, setErrorMsg, speciesNameError,
     overrideBreed, setOverrideBreed,
     overrideGestation, setOverrideGestation, overrideWean, setOverrideWean,
     overrideRebreed, setOverrideRebreed, overrideMaturity, setOverrideMaturity,

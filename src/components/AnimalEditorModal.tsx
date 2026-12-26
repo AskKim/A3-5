@@ -657,6 +657,11 @@ export function AnimalEditorModal({
                 setPendingDuplicateTattoo(null);
                 setNameFieldError(null);
               }}
+              onTattooBlur={() => {
+                if (!pendingEarNumberCollisions && earNumberCollisions.length > 0) {
+                  setPendingEarNumberCollisions(earNumberCollisions);
+                }
+              }}
             />
 
           {allSameSpeciesTattooPeers.length > 0 && (
