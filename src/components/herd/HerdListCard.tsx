@@ -35,9 +35,7 @@ import type { AnimalCarrierLineageAnalysis } from '../../domain/carrierGenetics'
 import type { AnimalWithdrawalEvaluation } from '../../domain/alerts';
 import type { HerdScreenStore } from '../herdScreenStoreProps';
 import type { HerdStatusFilter } from './useHerdFilterState';
-
-// A single very long word cannot fit a 195 px row without shrinking, so it gets its own class.
-const hasVeryLongWord = (value: string) => /\S{16,}/.test(value);
+import { hasVeryLongWord } from '../../utils/browserUiHelpers';
 
 interface HerdListCardProps {
   allShownChecked: boolean;
@@ -97,6 +95,19 @@ export function HerdListCard({
   setShowAnimalModal,
 }: HerdListCardProps) {
   const speciesName = speciesProfile.name.toLowerCase();
+  // Why a row matched when its name and ear number did not (notes often name a parent).
+  const matchedFields = (a: Animal): string[] => {
+    const q = query.trim().toLowerCase();
+    if (!q || a.name.toLowerCase().includes(q) || a.tattoo.toLowerCase().includes(q)) return [];
+    const fields: string[] = [];
+    if (a.breed.toLowerCase().includes(q)) fields.push('breed');
+    if (a.variety.toLowerCase().includes(q)) fields.push('variety');
+    if (a.registrationNumber.toLowerCase().includes(q)) fields.push('registration');
+    if (a.grandChampionNumber.toLowerCase().includes(q)) fields.push('GC number');
+    if ((a.notes || '').toLowerCase().includes(q)) fields.push('notes');
+    if (cagesEnabled && a.cageLocation.toLowerCase().includes(q)) fields.push('cage');
+    return fields;
+  };
   const cagesEnabled = isAppRouteEnabled('cages');
   // The Archived list can be empty because nothing was archived yet, not because the herd is
   // empty; that is a different sentence and a different control.
@@ -120,7 +131,7 @@ export function HerdListCard({
           <button
             type="button"
             onClick={() => setQuery('')}
-            className="min-h-[38px] px-4 py-1.5 rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium"
+            className="min-h-11 px-4 py-1.5 rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium"
           >
             Clear Search &ldquo;{query.trim()}&rdquo;
           </button>
@@ -129,7 +140,7 @@ export function HerdListCard({
           <button
             type="button"
             onClick={onResetHerdFilters}
-            className="min-h-[38px] px-4 py-1.5 rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium"
+            className="min-h-11 px-4 py-1.5 rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium"
           >
             Reset Herd Filters
           </button>
@@ -138,7 +149,7 @@ export function HerdListCard({
           <button
             type="button"
             onClick={onResetHerdFilters}
-            className="min-h-[38px] px-4 py-1.5 rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium"
+            className="min-h-11 px-4 py-1.5 rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium"
           >
             Reset Herd Filters
           </button>
@@ -150,7 +161,7 @@ export function HerdListCard({
               setEditingAnimal(null);
               setShowAnimalModal(true);
             }}
-            className="min-h-[40px] px-4 py-2 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold"
+            className="min-h-11 px-4 py-2 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold"
           >
             Add {speciesProfile.name}
           </button>
@@ -159,12 +170,12 @@ export function HerdListCard({
     ) : (
       <>
         <div className="max-sm:py-0 px-4 py-1 sm:py-2.5 border-b border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/50 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 sm:gap-2 text-xs text-(--workspace-muted)">
-          <label className="inline-flex items-center gap-2.5 cursor-pointer font-medium text-[var(--workspace-ink)]">
+          <label style={{ minWidth: 44, minHeight: 44 }} className="inline-flex items-center gap-2.5 cursor-pointer font-medium text-[var(--workspace-ink)]">
             <input
               type="checkbox"
               checked={allShownChecked}
               onChange={toggleSelectAllShown}
-              className="w-4 h-4 accent-[var(--workspace-sage)]"
+              className="min-w-11 min-h-11 accent-[var(--workspace-sage)]"
             />
             <span>Select All Shown ({filteredAnimals.length})</span>
           </label>
@@ -219,14 +230,15 @@ export function HerdListCard({
                 <div
                   key={a.id}
                   ref={herdVirtual.measureRowRef(rowIndex)}
-                  className={`hr flex items-center gap-2 px-4 py-3 transition-colors ${
+                  className={`hr flex items-center gap-3 px-4 py-3 transition-colors ${
                     isChecked
                       ? 'bg-[var(--workspace-sage-tint)]/60'
                       : 'hover:bg-[var(--workspace-subtle)]/40'
                   }`}
                 >
                   <label
-                    className="min-h-[44px] w-10 flex items-center justify-center cursor-pointer shrink-0"
+                    style={{ minWidth: 44, minHeight: 44 }}
+                    className="flex items-center justify-center cursor-pointer shrink-0"
                     onClick={(e) => e.stopPropagation()}
                   >
                     <input
@@ -234,7 +246,7 @@ export function HerdListCard({
                       checked={isChecked}
                       onChange={() => toggleChecked(a.id)}
                       aria-label={`Select ${a.name}`}
-                      className="w-4 h-4 accent-[var(--workspace-sage)]"
+                      className="min-w-11 min-h-11 accent-[var(--workspace-sage)]"
                     />
                   </label>
 
@@ -372,6 +384,11 @@ export function HerdListCard({
                           <span className={`font-medium ${sexColor}`}>{sexLabel}</span>
                           {rowSubtitle.slice(sexLabel.length)}
                         </div>
+                        {matchedFields(a).length > 0 && (
+                          <div className="text-[11px] text-[var(--workspace-muted)] mt-0.5">
+                            Matched: {matchedFields(a).join(', ')}
+                          </div>
+                        )}
                         {(() => {
                           const rowAnalysis = carrierAnalysisById.get(a.id);
                           const parts: string[] = [];
@@ -429,7 +446,7 @@ export function HerdListCard({
         </div>
 
         <div className="px-4 py-2.5 border-t border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/50 flex items-center justify-between gap-3 text-xs">
-          <span className="text-(--workspace-muted) font-mono tabular-nums">
+          <span aria-live="polite" className="text-(--workspace-muted) font-mono tabular-nums">
             {filteredAnimals.length} {filteredAnimals.length === 1 ? 'animal' : 'animals'}
             {filteredAnimals.length > herdVirtual.windowRange.endIndex + 1 ? ' · scroll for more' : ''}
           </span>
@@ -437,7 +454,7 @@ export function HerdListCard({
             <button
               type="button"
               onClick={herdVirtual.scrollToTop}
-              className="min-h-[36px] px-3 py-1 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold hover:bg-[var(--workspace-subtle)] whitespace-nowrap"
+              className="min-h-11 px-3 py-1 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold hover:bg-[var(--workspace-subtle)] whitespace-nowrap"
             >
               Back to Top
             </button>

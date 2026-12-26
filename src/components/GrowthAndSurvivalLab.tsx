@@ -118,6 +118,7 @@ export function GrowthAndSurvivalLab({
 
   // Target Curve Inline Editor
   const [editingTargetCurve, setEditingTargetCurve] = useState<boolean>(false);
+  const [targetCurveSaveError, setTargetCurveSaveError] = useState<string | null>(null);
   const [draftTargetPoints, setDraftTargetPoints] = useState<
     Array<{ id: string; ageDaysInput: string; weightInput: string; weightUnit: WeightUnit; label: string }>
   >([]);
@@ -244,6 +245,7 @@ export function GrowthAndSurvivalLab({
     setAnimalSexFilter('all');
     setInspectedPoint(null);
     setEditingTargetCurve(false);
+    setTargetCurveSaveError(null);
     setSeasonFilter('all');
     setExpandedParentKey(null);
     setInspectedSeason(null);
@@ -380,6 +382,7 @@ export function GrowthAndSurvivalLab({
   );
 
   const openTargetEditor = () => {
+    setTargetCurveSaveError(null);
     const existing = normalizeTargetWeightCurve(speciesProfile.targetWeightCurve);
     if (existing.length > 0) {
       setDraftTargetPoints(
@@ -410,6 +413,7 @@ export function GrowthAndSurvivalLab({
 
   const handleSaveTargetCurve = async () => {
     if (!onSaveTargetWeightCurve) return;
+    setTargetCurveSaveError(null);
     await targetSaveLock.runLocked(async () => {
       const points: TargetWeightPoint[] = [];
       for (const row of draftTargetPoints) {
@@ -426,6 +430,8 @@ export function GrowthAndSurvivalLab({
       if (ok) {
         setEditingTargetCurve(false);
         setShowTargetCurve(true);
+      } else {
+        setTargetCurveSaveError('Could not save the goal curve. Try again.');
       }
     });
   };
@@ -532,7 +538,7 @@ export function GrowthAndSurvivalLab({
   );
 
   const { wrapperRef: growthChartRef, positionedHits: growthHitTargets } =
-    useSpreadChartHits(growthHitPoints);
+    useSpreadChartHits(growthHitPoints, true);
 
   return (
     <section
@@ -634,6 +640,7 @@ export function GrowthAndSurvivalLab({
               setDraftTargetPoints={setDraftTargetPoints}
               handleSaveTargetCurve={handleSaveTargetCurve}
               targetSaveLock={targetSaveLock}
+              targetCurveSaveError={targetCurveSaveError}
               onSaveTargetWeightCurve={onSaveTargetWeightCurve}
             />
           </div>

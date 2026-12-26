@@ -298,7 +298,7 @@ export const MODULE_BUILD_STUBS: Readonly<
     {
       modulePath: 'src/components/ExternalImporterPanel',
       exportName: 'ExternalImporterPanel',
-      whenAllHidden: ['herdboss'],
+      whenAllHidden: ['herdboss', 'evans'],
     },
     {
       modulePath: 'src/domain/importers/csvPedigreeImporter',
@@ -310,7 +310,7 @@ export const MODULE_BUILD_STUBS: Readonly<
     {
       modulePath: 'src/components/importExport/ExportersSection',
       exportName: 'ExportersSection',
-      whenAllHidden: ['pedigree-print', 'pedigree-cards', 'binder-export', 'report-dto'],
+      whenAllHidden: ['pedigree-print', 'pedigree-cards', 'binder-export', 'report-dto', 'evans'],
     },
   ],
   // Lazy panels of a route-less module: `ShellModals` imports each of these dynamically, and a
@@ -495,6 +495,19 @@ export const MODULE_OWNERS: Readonly<Partial<Record<AppModuleId, AppModuleId>>> 
   growth: 'breeding',
 });
 
+/** Every owner above `id`, nearest first, cycle-safe: a grandchild follows its grandparent too. */
+export function ownerChainOf(id: string): readonly AppModuleId[] {
+  const chain: AppModuleId[] = [];
+  const seen = new Set<string>([id]);
+  let current = MODULE_OWNERS[id as AppModuleId];
+  while (current !== undefined && !seen.has(current)) {
+    chain.push(current);
+    seen.add(current);
+    current = MODULE_OWNERS[current];
+  }
+  return Object.freeze(chain);
+}
+
 /**
  * The hidden ids plus every module that follows one of them.
  *
@@ -536,7 +549,7 @@ export function hiddenModuleIdsWithOwners(hiddenIds: readonly string[]): readonl
  */
 export function isAdminOwnedRoute(routeId: string): boolean {
   if (routeId === 'admin') return true;
-  return MODULE_OWNERS[routeId as AppModuleId] === 'admin';
+  return ownerChainOf(routeId).includes('admin');
 }
 
 /** One panel a hidden module owns alone: the module and the named export its importer uses. */
@@ -591,16 +604,28 @@ export function isRouteVisibleWithHidden(
   const activeIds = maybeRouteId === undefined ? [] : (routeIdOrActiveIds as readonly string[]);
   const routeId = maybeRouteId === undefined ? (routeIdOrActiveIds as string) : maybeRouteId;
   const isHidden = (id: string) => hiddenIds.includes(id) && !activeIds.includes(id);
-  const owner = MODULE_OWNERS[routeId as AppModuleId];
-  if (owner !== undefined && isHidden(owner)) return false;
+  if (ownerChainOf(routeId).some((owner) => isHidden(owner))) return false;
   return SHELL_ROUTE_IDS.includes(routeId) || !isHidden(routeId);
 }
 
-export const SANDBOX_MODULE_OVERRIDES_STORAGE_KEY = 'pedigree.dev.moduleStatusOverrides.v1';
+const SANDBOX_MODULE_OVERRIDES_STORAGE_KEY = 'pedigree.dev.moduleStatusOverrides.v1';
 
 type SandboxOverrideListener = () => void;
 const sandboxOverrideListeners = new Set<SandboxOverrideListener>();
 let cachedSandboxOverrides: Partial<Record<AppModuleId, AppModuleStatus>> | null = null;
+let sandboxStorageListenerInstalled = false;
+
+/** Another tab changed the overrides: drop the cache and tell subscribers. */
+function ensureSandboxStorageListener(): void {
+  if (sandboxStorageListenerInstalled || typeof window === 'undefined') return;
+  if (typeof window.addEventListener !== 'function') return;
+  sandboxStorageListenerInstalled = true;
+  window.addEventListener('storage', (event: StorageEvent) => {
+    if (event.key !== null && event.key !== SANDBOX_MODULE_OVERRIDES_STORAGE_KEY) return;
+    cachedSandboxOverrides = null;
+    for (const listener of sandboxOverrideListeners) listener();
+  });
+}
 const EMPTY_SANDBOX_OVERRIDES: Readonly<Partial<Record<AppModuleId, AppModuleStatus>>> = Object.freeze({});
 
 function isValidAppModuleId(id: string): id is AppModuleId {
@@ -630,6 +655,7 @@ function readSandboxOverridesFromStorage(): Partial<Record<AppModuleId, AppModul
 /** Current browser-local module status overrides (empty in Node/SSR or when unset). */
 export function getSandboxModuleOverrides(): Readonly<Partial<Record<AppModuleId, AppModuleStatus>>> {
   if (typeof window === 'undefined') return EMPTY_SANDBOX_OVERRIDES;
+  ensureSandboxStorageListener();
   if (cachedSandboxOverrides === null) {
     cachedSandboxOverrides = Object.freeze(readSandboxOverridesFromStorage());
   }
@@ -706,8 +732,9 @@ export function getEffectiveModuleStatus(moduleId: AppModuleId): AppModuleStatus
  * @returns `true` when the owning module is `'active'` (and any parent owner is `'active'`)
  */
 export function isModulePanelOn(moduleId: AppModuleId): boolean {
-  const owner = MODULE_OWNERS[moduleId];
-  if (owner !== undefined && getEffectiveModuleStatus(owner) !== 'active') return false;
+  if (ownerChainOf(moduleId).some((owner) => getEffectiveModuleStatus(owner) !== 'active')) {
+    return false;
+  }
   return getEffectiveModuleStatus(moduleId) === 'active';
 }
 

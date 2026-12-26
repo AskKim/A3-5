@@ -57,9 +57,9 @@ describe('installImportedSnapshot', () => {
       'safety:Pre-test safety snapshot',
       'cache',
       'replace:2',
+      'reload',
       'syncState',
       'clearWiped',
-      'reload',
     ]);
     expect(result?.snapshot.animals).toHaveLength(2);
     expect(result?.alertMessage).toBeNull();
@@ -160,7 +160,7 @@ describe('installImportedSnapshot', () => {
     expect(calls).toContain('replace:1');
   });
 
-  it('merges into the live workspace without taking a safety snapshot or resetting sync state', async () => {
+  it('merges into the live workspace after a safety snapshot, without resetting sync state', async () => {
     const { ports, calls } = makePorts();
 
     const result = await installImportedSnapshot(ports, {
@@ -169,7 +169,7 @@ describe('installImportedSnapshot', () => {
       safetyNote: 'note',
     });
 
-    expect(calls).toEqual(['alert:clear', 'replace:2', 'reload']);
+    expect(calls).toEqual(['alert:clear', 'safety:note', 'replace:2', 'reload']);
     // `a1` arrived with the same stamp the barn holds, so the merge kept the local copy and said so.
     expect(result?.merged).toEqual({
       animalsAdded: 1,
@@ -178,6 +178,16 @@ describe('installImportedSnapshot', () => {
       breedsFolded: 0,
       photosMerged: 0,
     });
+  });
+
+  it('does not merge when the safety snapshot fails', async () => {
+    const { ports, calls } = makePorts({
+      saveSafetyRollingBackup: async () => { throw new Error('no space for safety copy'); },
+    });
+    await expect(installImportedSnapshot(ports, {
+      mode: 'merge', incoming: snapshotWith([makeAnimal('a2')]), safetyNote: 'note',
+    })).rejects.toThrow(/no space/);
+    expect(calls.some((c) => c.startsWith('replace'))).toBe(false);
   });
 
   it('clears the previous file\'s alert before it installs the next one', async () => {

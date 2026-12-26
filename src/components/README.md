@@ -105,6 +105,9 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 
 | `herd/herdSelectors.ts` | The herd list's derivation maths — filter-tab counts, the filter+sort pass, the virtual-window slice, the carrier-lineage maps and the COI map — as pure functions the screen memoises. |
 | `herd/useHerdFilterState.ts` | The herd list's state — search query, filter tab, sort order, carrier filters, ticked ids and the batch-delete flag — as one action-typed reducer with memoised setters that still accept a value or an updater. |
+| `herd/useHerdBreedFilters.ts` | The herd list's breed, sex and age filter state plus the breed-menu refs, split out of `HerdScreen`. |
+| `herd/useHerdCareLogForm.ts` | The quick cage-side care and weight log form state and its reset helper, split out of `HerdScreen`. |
+| `herd/useHerdPrintState.ts` | The herd screen's print preview, certificate and batch print form state, split out of `HerdScreen`. |
 | `herd/HerdListCard.tsx` | The herd list card — the header row, virtualised animal rows with their tick boxes, withdrawal and conflict chips, the footer count and the taught empty state. |
 | `herd/HerdBulkActionBar.tsx` | The bulk action bar shown while animals are ticked: batch print, growth compare, archive/restore, species migration, the two-step delete and clear. |
 | `herd/HerdCarrierFilter.tsx` | The list's carrier finder — disclosure-mode select, trait search with its datalist, the match count and the clear button. |
@@ -370,6 +373,8 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `settings-sync/SettingsSectionFrame.tsx` | Shared collapsible Settings section frame: heading, summary badge, note and open state. |
 | `settings-sync/settingsClasses.ts` | The shared Tailwind class strings used across the Settings screen files. |
 | `settings-sync/useSettingsSyncBindings.tsx` | Every hook, handler, probe, lock and reset-phrase gate behind the settings screen, returned as typed bindings the panels take a slice of. |
+| `settings-sync/useSettingsSyncFormState.ts` | The settings screen's form, modal and save-notice state, split out of `useSettingsSyncBindings`. |
+| `settings-sync/useSettingsCalendarImportState.ts` | The settings screen's Google Calendar import and event-preview state, split out of `useSettingsSyncBindings`. |
 | `settings-sync/useSettingsViewDerived.tsx` | Install probes, photo and record totals, jump items, storage summary and view helpers for the settings screen. |
 | `settings-sync/HealthReferenceCards.tsx` | The health reference wiki cards section (condition cards, treatment protocols, and species-specific health guidance) extracted from `HealthReferencePanel`. |
 | `feed-ledger/FeedLedgerHeader.tsx` | The feed ledger header: back-to-hub link, title block, export and recall actions, the biosecurity recall banner, the KPI strip and the three section tabs. |
@@ -404,6 +409,8 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `breeding/KindlingCsvImportCard.tsx` | The kindling import door: a file picker over the kindling CSV reader that says on screen how many rows came in, how many were already here, and each refused row with its line and reason. |
 | `breeding/BreedingTickSheetPrintButton.tsx` | The Tasks screen's Breeding Tick Sheet button and its 35 / 60 day choice, which opens the print preview of the breedings made in that window. |
 | `breeding/useBreedingBindings.tsx` | Every hook, handler, lock and gate behind the breeding screen, returned as typed bindings the panels take a slice of. |
+| `breeding/useBreedingLoggerForm.ts` | The pair logger form state, split out of `useBreedingBindings`. |
+| `breeding/useBreedingOutcomeFormState.ts` | The litter outcome modal's counts, ultrasound, milestones and task state, split out of `useBreedingBindings`. |
 | `external-importer/ExternalImporterHeader.tsx` | The importer header: title, platform badge and summary line. |
 | `external-importer/PlatformSpeciesSelector.tsx` | Source-platform picker plus the instant-open default-species combobox, its listbox and its hint line. |
 | `external-importer/ArchiveStagingSection.tsx` | The multi-ZIP/CSV/JSON staging controls, the staged-file tray, the starter template download and the parse notices. |

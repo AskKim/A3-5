@@ -1,8 +1,10 @@
 # SPDX-FileCopyrightText: 2024-2026 AskKim
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
-# PART 1 — FOR HUMANS: Copies code changes you made in your AI Studio dev repo back into this
-#   repository as a Pull Request (keeping tests, docs, scripts, and native wrappers intact).
+# PART 1 — FOR HUMANS: Copies code and aistudio-io/ changes from your AI Studio dev repo back
+#   into this repository. By default (`landing_mode: queue`), it hands the commit straight to the
+#   Merge Train (`queue-*` -> `main`) so no manual PR approval is needed; switch to `pr` if you
+#   want a review Pull Request instead.
 #
 #   SET THIS UP ONCE, BEFORE THE FIRST RUN (Settings -> Secrets and variables -> Actions):
 #     1. Have the dev repo that holds your AI Studio copy. Run "AI Studio (1/2)" once to fill it.
@@ -11,6 +13,8 @@
 #        `AskKim/A3-5-dev`. You can also type the name in the `dev_repo` box on every run.
 #     3. Add repository SECRET `DEV_REPO_PUSH_TOKEN`: a fine-grained token with
 #        "Contents: Read and write" on that dev repo. Nothing else can read the dev repo.
+#     4. For `landing_mode: pr`, enable "Allow GitHub Actions to create and approve pull requests"
+#        under GitHub repository Actions -> General -> Workflow permissions.
 #   The run stops in its first check and prints those same steps if a setting is missing.
 #
 #   WHAT EACH ANCHOR NEEDS (both anchors read the same dev repo and branch):
@@ -21,12 +25,13 @@
 # PART 2 — FOR AI / DEVELOPERS: Piece 2 of 2 (`ai-studio-1-launch-dev-repo.yml` is Piece 1).
 #   Preflights the dev repo through the REST API (repo exists, token can read it, branch exists)
 #   before the clone, so a missing repo or an unreadable one fails with a plain fix message and
-#   not a raw `fatal: repository not found`. Then it clones the dev repo via GIT_ASKPASS, diffs
-#   since the lean snapshot base, and opens a PR against `BASE_BRANCH`. One workflow, two anchor
-#   modes chosen by the `anchor` input: `snapshot`
-#   (default) roots the PR branch at the original main commit read from BASE_COMMIT's
-#   `.ai-studio-slim-meta.json` for a true 3-way merge, so parallel `main` work is not
-#   overwritten; `latest` roots it at the current tip of `BASE_BRANCH`, the earlier behaviour.
+#   not a raw `fatal: repository not found`. Then it clones the dev repo via GIT_ASKPASS
+#   (`--single-branch --no-tags`), diffs since the lean snapshot base (`--no-renames`), and
+#   unless `dry_run` is true either pushes a Merge Train `queue-<ms>-<sha>` branch (`landing_mode: queue`,
+#   minting a Merge Train App token when secrets are present so `land-queue.yml` triggers at once)
+#   or pushes `pr_branch` and opens a PR (`landing_mode: pr`). One workflow, two anchor modes:
+#   `snapshot` (default) roots the commit at the original main commit from `.ai-studio-slim-meta.json`
+#   for a true 3-way merge; `latest` roots it at the current tip of `BASE_BRANCH`.
 
 name: AI Studio (2/2) — Sync Dev Repo Changes Back (PR)
 
@@ -41,8 +46,16 @@ on:
         description: "Branch in the dev repo to read; it must exist (usually 'main'). A missing branch stops the run with a clear message."
         required: false
         default: "main"
+      landing_mode:
+        description: "queue = push to Merge Train (lands on main automatically, no PR approval); pr = push pr_branch and open a Pull Request."
+        type: choice
+        options:
+          - queue
+          - pr
+        required: false
+        default: "queue"
       pr_branch:
-        description: "Branch to create in this repo for the Pull Request. Do not use main, release or gh-pages."
+        description: "Only used when landing_mode is 'pr'. Branch to create for the Pull Request (do not use main, release or gh-pages)."
         required: false
         default: "sync/from-ai-studio"
       anchor:
@@ -53,6 +66,11 @@ on:
         description: "Optional original main commit SHA for snapshot mode. Blank reads it from .ai-studio-slim-meta.json in the dev repo."
         required: false
         default: ""
+      dry_run:
+        description: "Preview only: inspect and summarize changes to sync back, no push and no PR."
+        type: boolean
+        required: false
+        default: true
 
 # ==============================================================================
 # ADJUSTABLE WORKFLOW CONFIGURATION
@@ -70,7 +88,7 @@ concurrency:
 
 jobs:
   sync-back-pr:
-    name: Open PR from Dev Repo Changes
+    name: Sync Dev Repo Changes Back
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -84,9 +102,12 @@ jobs:
           INPUT_REPO: ${{ inputs.dev_repo }}
           VAR_DEV_REPO: ${{ vars.AI_STUDIO_DEV_REPO }}
           DEFAULT_REPO: ${{ secrets.AI_STUDIO_DEV_REPO }}
+          LANDING_MODE_INPUT: ${{ inputs.landing_mode }}
           PR_BRANCH: ${{ inputs.pr_branch }}
           DEV_BRANCH: ${{ inputs.dev_branch }}
           ANCHOR_INPUT: ${{ inputs.anchor }}
+          APP_ID: ${{ secrets.MERGE_TRAIN_APP_ID }}
+          APP_KEY: ${{ secrets.MERGE_TRAIN_APP_PRIVATE_KEY }}
           OWNER: ${{ github.repository_owner }}
           THIS_REPO: ${{ github.repository }}
         run: |
@@ -97,11 +118,23 @@ jobs:
             s="${s%"${s##*[![:space:]]}"}"
             printf '%s' "$s"
           }
+          LANDING_MODE="$(trim "$LANDING_MODE_INPUT")"
+          LANDING_MODE="${LANDING_MODE:-queue}"
+          case "$LANDING_MODE" in
+            queue|pr) ;;
+            *)
+              echo "::error::Invalid landing_mode '${LANDING_MODE}'. Use 'queue' or 'pr'."
+              exit 1
+              ;;
+          esac
+
           PR_BRANCH="$(trim "$PR_BRANCH")"
           DEV_BRANCH="$(trim "$DEV_BRANCH")"
-          if [ -z "$PR_BRANCH" ] || [[ ",${PROTECTED_PR_BRANCHES}," == *",${PR_BRANCH},"* ]]; then
-            echo "::error::Invalid or protected pr_branch '${PR_BRANCH}'."
-            exit 1
+          if [ "$LANDING_MODE" = "pr" ]; then
+            if [ -z "$PR_BRANCH" ] || [[ ",${PROTECTED_PR_BRANCHES}," == *",${PR_BRANCH},"* ]]; then
+              echo "::error::Invalid or protected pr_branch '${PR_BRANCH}'."
+              exit 1
+            fi
           fi
           if [ -z "$DEV_BRANCH" ]; then
             echo "::error::No dev_branch set. Type the branch that holds your AI Studio copy in the 'dev_branch' box (for example 'main'). It must exist in the dev repo."
@@ -137,7 +170,13 @@ jobs:
             echo "::error::Source dev repo cannot be the same repository."
             exit 1
           fi
+          HAS_APP_TOKEN="false"
+          if [ -n "$APP_ID" ] && [ -n "$APP_KEY" ]; then
+            HAS_APP_TOKEN="true"
+          fi
           echo "repo=${FULL_REPO}" >> "$GITHUB_OUTPUT"
+          echo "landing_mode=${LANDING_MODE}" >> "$GITHUB_OUTPUT"
+          echo "has_app_token=${HAS_APP_TOKEN}" >> "$GITHUB_OUTPUT"
           echo "pr_branch=${PR_BRANCH}" >> "$GITHUB_OUTPUT"
           echo "dev_branch=${DEV_BRANCH}" >> "$GITHUB_OUTPUT"
           echo "anchor=${ANCHOR}" >> "$GITHUB_OUTPUT"
@@ -230,18 +269,29 @@ jobs:
         uses: actions/checkout@v7
         with:
           ref: ${{ env.BASE_BRANCH }}
-          fetch-depth: 0
+          fetch-depth: 1
 
-      - name: Fetch dev repo and extract runtime changes
+      - name: Mint Merge Train App token
+        if: ${{ !inputs.dry_run && steps.source.outputs.landing_mode == 'queue' && steps.source.outputs.has_app_token == 'true' }}
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          app-id: ${{ secrets.MERGE_TRAIN_APP_ID }}
+          private-key: ${{ secrets.MERGE_TRAIN_APP_PRIVATE_KEY }}
+
+      - name: Fetch dev repo and extract changes
         id: extract
         shell: bash
         env:
           DEV_REPO: ${{ steps.source.outputs.repo }}
           DEV_BRANCH: ${{ steps.source.outputs.dev_branch }}
+          LANDING_MODE: ${{ steps.source.outputs.landing_mode }}
           PR_BRANCH: ${{ steps.source.outputs.pr_branch }}
           ANCHOR: ${{ steps.source.outputs.anchor }}
           INPUT_SOURCE_SHA: ${{ inputs.source_sha }}
+          DRY_RUN: ${{ inputs.dry_run }}
           DEV_TOKEN: ${{ secrets.DEV_REPO_PUSH_TOKEN || secrets.PEDIGREE_PROMOTE_TOKEN }}
+          TRAIN_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
           set -euo pipefail
           trim() {
@@ -269,7 +319,7 @@ jobs:
             export GIT_TERMINAL_PROMPT=0
           fi
 
-          if ! git -c http.https://github.com/.extraheader= clone --depth=100 --branch "$DEV_BRANCH" "https://github.com/${DEV_REPO}.git" "$DEV_DIR"; then
+          if ! git -c http.https://github.com/.extraheader= clone --depth=100 --single-branch --no-tags --branch "$DEV_BRANCH" "https://github.com/${DEV_REPO}.git" "$DEV_DIR"; then
             echo "::error::Could not clone https://github.com/${DEV_REPO}.git (branch ${DEV_BRANCH}). The dev repo must exist, and secret DEV_REPO_PUSH_TOKEN must have 'Contents: Read and write' on it. Add repository variable AI_STUDIO_DEV_REPO (or type the repo in the 'dev_repo' box), then run again."
             exit 1
           fi
@@ -280,9 +330,13 @@ jobs:
           fi
 
           echo "Comparing ${DEV_REPO}@${DEV_BRANCH} (${BASE_COMMIT:0:7}..HEAD)"
-          CHANGED_FILES=$(git -C "$DEV_DIR" diff --name-status "${BASE_COMMIT}" HEAD)
+          CHANGED_FILES=$(git -C "$DEV_DIR" -c core.quotepath=false diff --name-status --no-renames "${BASE_COMMIT}" HEAD)
           if [ -z "$CHANGED_FILES" ]; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "applied=0" >> "$GITHUB_OUTPUT"
+            echo "runtime_count=0" >> "$GITHUB_OUTPUT"
+            echo "io_count=0" >> "$GITHUB_OUTPUT"
+            echo "skipped_count=0" >> "$GITHUB_OUTPUT"
             echo "No changes found in ${DEV_REPO}@${DEV_BRANCH} since ${BASE_COMMIT:0:7}."
             exit 0
           fi
@@ -290,6 +344,7 @@ jobs:
           # Merge base: "snapshot" roots the PR branch at the original main commit, "latest" at the tip.
           # The snapshot SHA is read from BASE_COMMIT first so this stays intact even if AI Studio
           # deletes or edits the working-tree meta file.
+          # Checkout starts shallow (fetch-depth: 1); fetch only the anchor commit when needed.
           ANCHOR_MODE="latest-by-choice"
           ANCHOR_REF="HEAD"
           if [ "$ANCHOR" = "snapshot" ]; then
@@ -300,10 +355,18 @@ jobs:
             if [ -z "$SOURCE_SHA" ] && [ -f "$DEV_DIR/.ai-studio-slim-meta.json" ]; then
               SOURCE_SHA="$(jq -r '.sourceSha // empty' "$DEV_DIR/.ai-studio-slim-meta.json" 2>/dev/null || true)"
             fi
-            if [ -n "$SOURCE_SHA" ] && git cat-file -e "${SOURCE_SHA}^{commit}" 2>/dev/null; then
-              ANCHOR_REF="$SOURCE_SHA"
-              ANCHOR_MODE="3-way-merge"
-              echo "Anchoring ${PR_BRANCH} to original snapshot commit ${SOURCE_SHA:0:7} for true 3-way merge."
+            if [ -n "$SOURCE_SHA" ]; then
+              if ! git cat-file -e "${SOURCE_SHA}^{commit}" 2>/dev/null; then
+                git fetch --depth=1 --no-tags origin "$SOURCE_SHA" 2>/dev/null || true
+              fi
+              if git cat-file -e "${SOURCE_SHA}^{commit}" 2>/dev/null; then
+                ANCHOR_REF="$SOURCE_SHA"
+                ANCHOR_MODE="3-way-merge"
+                echo "Anchoring ${PR_BRANCH} to original snapshot commit ${SOURCE_SHA:0:7} for true 3-way merge."
+              else
+                ANCHOR_MODE="fallback-latest-main"
+                echo "::warning::Could not fetch source main commit '${SOURCE_SHA}'. Falling back to latest ${BASE_BRANCH}; review the PR diff carefully for unintended overwrites."
+              fi
             else
               ANCHOR_MODE="fallback-latest-main"
               echo "::warning::Could not detect a valid source main commit SHA in .ai-studio-slim-meta.json. Falling back to latest ${BASE_BRANCH}; review the PR diff carefully for unintended overwrites."
@@ -319,7 +382,7 @@ jobs:
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -B "$PR_BRANCH" "$ANCHOR_REF"
+          git checkout -B "ai-studio-sync-staging" "$ANCHOR_REF"
 
           is_excluded() {
             case "$1" in
@@ -335,57 +398,107 @@ jobs:
             esac
           }
 
-          APPLIED=0
-          while IFS=$'\t' read -r status path new_path; do
-            if [[ "$status" == R* ]]; then
-              if ! is_excluded "$path" && is_runtime_path "$path"; then
-                git rm -f --ignore-unmatch "$path" || true
-                APPLIED=$((APPLIED + 1))
-              fi
-              if [ -n "${new_path:-}" ] && ! is_excluded "$new_path" && is_runtime_path "$new_path"; then
-                mkdir -p "$(dirname "$new_path")"
-                cp "$DEV_DIR/$new_path" "$new_path"
-                git add "$new_path"
-                APPLIED=$((APPLIED + 1))
-              fi
-              continue
-            fi
+          is_io_path() {
+            case "$1" in
+              aistudio-io/*) return 0 ;;
+              *) return 1 ;;
+            esac
+          }
 
-            target_path="${new_path:-$path}"
+          APPLIED=0
+          RUNTIME_COUNT=0
+          IO_COUNT=0
+          SKIPPED_COUNT=0
+          while IFS=$'\t' read -r status target_path; do
+            [ -z "${target_path:-}" ] && continue
             if [[ "$target_path" == packages/engine/* ]]; then
               echo "::warning::Skipping dev-repo change to '${target_path}' — packages/engine is a submodule in this repo; port engine edits to AskKim/offline-pwa-engine instead."
+              SKIPPED_COUNT=$((SKIPPED_COUNT + 1))
               continue
             fi
-            if is_excluded "$target_path" || ! is_runtime_path "$target_path"; then
+            if is_excluded "$target_path"; then
+              SKIPPED_COUNT=$((SKIPPED_COUNT + 1))
+              continue
+            fi
+            if is_io_path "$target_path"; then
+              IO_COUNT=$((IO_COUNT + 1))
+            elif is_runtime_path "$target_path"; then
+              RUNTIME_COUNT=$((RUNTIME_COUNT + 1))
+            else
+              SKIPPED_COUNT=$((SKIPPED_COUNT + 1))
               continue
             fi
 
             if [ "$status" = "D" ]; then
               git rm -f --ignore-unmatch "$target_path" || true
               APPLIED=$((APPLIED + 1))
-            else
+            elif [ -f "$DEV_DIR/$target_path" ] || [ -L "$DEV_DIR/$target_path" ]; then
               mkdir -p "$(dirname "$target_path")"
-              cp "$DEV_DIR/$target_path" "$target_path"
+              cp -P "$DEV_DIR/$target_path" "$target_path"
               git add "$target_path"
               APPLIED=$((APPLIED + 1))
+            else
+              echo "::warning::Skipping '${target_path}' (status ${status}) — not a regular file or symlink."
+              SKIPPED_COUNT=$((SKIPPED_COUNT + 1))
             fi
           done <<< "$CHANGED_FILES"
 
+          echo "applied=${APPLIED}" >> "$GITHUB_OUTPUT"
+          echo "runtime_count=${RUNTIME_COUNT}" >> "$GITHUB_OUTPUT"
+          echo "io_count=${IO_COUNT}" >> "$GITHUB_OUTPUT"
+          echo "skipped_count=${SKIPPED_COUNT}" >> "$GITHUB_OUTPUT"
+          echo "anchor_mode=${ANCHOR_MODE}" >> "$GITHUB_OUTPUT"
+          echo "anchor_sha=${ANCHOR_SHORT}" >> "$GITHUB_OUTPUT"
+
           if git diff --cached --quiet; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
-            echo "No runtime file changes to sync back."
+            echo "No runtime or aistudio-io/ file changes to sync back (skipped: ${SKIPPED_COUNT})."
             exit 0
           fi
 
           echo "changed=true" >> "$GITHUB_OUTPUT"
-          echo "applied=${APPLIED}" >> "$GITHUB_OUTPUT"
-          echo "anchor_mode=${ANCHOR_MODE}" >> "$GITHUB_OUTPUT"
-          echo "anchor_sha=${ANCHOR_SHORT}" >> "$GITHUB_OUTPUT"
+          echo "Staged ${APPLIED} file(s) (runtime: ${RUNTIME_COUNT}, aistudio-io/: ${IO_COUNT}, skipped: ${SKIPPED_COUNT}):"
+          git diff --cached --name-status
+
+          if [ "$DRY_RUN" = "true" ]; then
+            echo "DRY RUN ONLY — skipping commit and push (landing_mode=${LANDING_MODE})."
+            exit 0
+          fi
+
           git commit -m "chore(sync): import AI Studio changes from ${DEV_REPO}@${DEV_BRANCH}"
-          git push origin "HEAD:refs/heads/${PR_BRANCH}" --force
+
+          if [ "$LANDING_MODE" = "queue" ]; then
+            COMMIT_SHORT="$(git rev-parse --short=7 HEAD)"
+            QUEUE_BRANCH="queue-$(date +%s%3N)-${COMMIT_SHORT}"
+            echo "queue_branch=${QUEUE_BRANCH}" >> "$GITHUB_OUTPUT"
+
+            if [ -n "${TRAIN_TOKEN:-}" ]; then
+              TRAIN_ASKPASS="$(mktemp)"
+              trap 'rm -rf "$DEV_DIR" "$ASKPASS_SCRIPT" "$TRAIN_ASKPASS"' EXIT
+              cat <<'EOF' > "$TRAIN_ASKPASS"
+          #!/usr/bin/env bash
+          case "$1" in
+            *Username*) printf '%s\n' "x-access-token" ;;
+            *Password*) printf '%s\n' "$TRAIN_TOKEN" ;;
+            *) printf '%s\n' "" ;;
+          esac
+          EOF
+              chmod 700 "$TRAIN_ASKPASS"
+              GIT_ASKPASS="$TRAIN_ASKPASS" GIT_TERMINAL_PROMPT=0 \
+                git -c http.https://github.com/.extraheader= push "https://github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/${QUEUE_BRANCH}"
+              echo "Enqueued ${QUEUE_BRANCH} via Merge Train App token (land-queue.yml triggered immediately)."
+            else
+              git push origin "HEAD:refs/heads/${QUEUE_BRANCH}"
+              echo "Enqueued ${QUEUE_BRANCH} via GITHUB_TOKEN (scheduled Merge Train poll will drain it within 15 minutes)."
+            fi
+          else
+            git push origin "HEAD:refs/heads/${PR_BRANCH}" --force
+            echo "Pushed ${PR_BRANCH} for Pull Request."
+          fi
 
       - name: Open Pull Request on base branch
-        if: ${{ steps.extract.outputs.changed == 'true' }}
+        id: pr
+        if: ${{ steps.extract.outputs.changed == 'true' && !inputs.dry_run && steps.source.outputs.landing_mode == 'pr' }}
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -393,6 +506,8 @@ jobs:
           DEV_BRANCH: ${{ steps.source.outputs.dev_branch }}
           PR_BRANCH: ${{ steps.source.outputs.pr_branch }}
           APPLIED: ${{ steps.extract.outputs.applied }}
+          RUNTIME_COUNT: ${{ steps.extract.outputs.runtime_count }}
+          IO_COUNT: ${{ steps.extract.outputs.io_count }}
           ANCHOR_MODE: ${{ steps.extract.outputs.anchor_mode }}
           ANCHOR_SHA: ${{ steps.extract.outputs.anchor_sha }}
         run: |
@@ -411,7 +526,7 @@ jobs:
           esac
 
           PR_BODY=$(cat <<EOF
-          Automated runtime-only sync of **${APPLIED}** changed path operation(s) from \`${DEV_REPO}@${DEV_BRANCH}\`.
+          Automated sync of **${APPLIED}** changed path operation(s) (runtime: **${RUNTIME_COUNT}**, \`aistudio-io/\`: **${IO_COUNT}**) from \`${DEV_REPO}@${DEV_BRANCH}\`.
 
           ${ANCHOR_NOTE}
 
@@ -419,14 +534,89 @@ jobs:
           EOF
           )
 
+          COMPARE_URL="https://github.com/${GITHUB_REPOSITORY}/compare/${BASE_BRANCH}...${PR_BRANCH}?expand=1"
+          echo "compare_url=${COMPARE_URL}" >> "$GITHUB_OUTPUT"
+
           EXISTING=$(gh pr list --head "$PR_BRANCH" --base "$BASE_BRANCH" --json number --jq '.[0].number // empty')
           if [ -n "$EXISTING" ]; then
             gh pr edit "$EXISTING" --body "$PR_BODY"
-            echo "Updated existing PR #${EXISTING}."
-          else
-            gh pr create \
-              --base "$BASE_BRANCH" \
-              --head "$PR_BRANCH" \
-              --title "Sync AI Studio changes from ${DEV_REPO}@${DEV_BRANCH}" \
-              --body "$PR_BODY"
+            PR_URL=$(gh pr view "$EXISTING" --json url --jq '.url')
+            echo "pr_url=${PR_URL}" >> "$GITHUB_OUTPUT"
+            echo "Updated existing PR #${EXISTING}: ${PR_URL}"
+            exit 0
           fi
+
+          PR_STDERR="$(mktemp)"
+          trap 'rm -f "$PR_STDERR"' EXIT
+          if PR_URL=$(gh pr create \
+            --base "$BASE_BRANCH" \
+            --head "$PR_BRANCH" \
+            --title "Sync AI Studio changes from ${DEV_REPO}@${DEV_BRANCH}" \
+            --body "$PR_BODY" 2>"$PR_STDERR"); then
+            echo "pr_url=${PR_URL}" >> "$GITHUB_OUTPUT"
+            echo "Created PR: ${PR_URL}"
+          else
+            cat "$PR_STDERR" >&2
+            if grep -q "not permitted to create or approve pull requests" "$PR_STDERR"; then
+              echo "::error::Branch '${PR_BRANCH}' was pushed, but GitHub Actions is not allowed to open PRs in this repo. Enable Settings -> Actions -> General -> Workflow permissions -> 'Allow GitHub Actions to create and approve pull requests', or open the PR manually: ${COMPARE_URL}"
+            else
+              echo "::error::Branch '${PR_BRANCH}' was pushed, but opening the PR failed. You can open it manually: ${COMPARE_URL}"
+            fi
+            exit 1
+          fi
+
+      - name: Write GitHub results summary
+        if: always()
+        shell: bash
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+          DEV_REPO: ${{ steps.source.outputs.repo }}
+          DEV_BRANCH: ${{ steps.source.outputs.dev_branch }}
+          LANDING_MODE: ${{ steps.source.outputs.landing_mode }}
+          PR_BRANCH: ${{ steps.source.outputs.pr_branch }}
+          QUEUE_BRANCH: ${{ steps.extract.outputs.queue_branch }}
+          CHANGED: ${{ steps.extract.outputs.changed }}
+          APPLIED: ${{ steps.extract.outputs.applied }}
+          RUNTIME_COUNT: ${{ steps.extract.outputs.runtime_count }}
+          IO_COUNT: ${{ steps.extract.outputs.io_count }}
+          SKIPPED_COUNT: ${{ steps.extract.outputs.skipped_count }}
+          ANCHOR_MODE: ${{ steps.extract.outputs.anchor_mode }}
+          ANCHOR_SHA: ${{ steps.extract.outputs.anchor_sha }}
+          PR_URL: ${{ steps.pr.outputs.pr_url }}
+          COMPARE_URL: ${{ steps.pr.outputs.compare_url }}
+          EXTRACT_OUTCOME: ${{ steps.extract.outcome }}
+          PR_OUTCOME: ${{ steps.pr.outcome }}
+        run: |
+          set -euo pipefail
+          MODE_LABEL="Live Sync (${LANDING_MODE:-queue})"
+          if [ "$DRY_RUN" = "true" ]; then
+            MODE_LABEL="Dry Run (no push, no PR)"
+          fi
+
+          TARGET_LABEL="\`${QUEUE_BRANCH:-queue-*}\` → \`${BASE_BRANCH}\` (Merge Train)"
+          if [ "${LANDING_MODE:-queue}" = "pr" ]; then
+            TARGET_LABEL="\`${PR_BRANCH:-unresolved}\` → \`${BASE_BRANCH}\` (PR)"
+          fi
+
+          {
+            echo "## AI Studio (2/2) — Sync Back Results"
+            echo ""
+            echo "| Field | Value |"
+            echo "| --- | --- |"
+            echo "| Mode | ${MODE_LABEL} |"
+            echo "| Source | \`${DEV_REPO:-unresolved}@${DEV_BRANCH:-unresolved}\` |"
+            echo "| Target | ${TARGET_LABEL} |"
+            echo "| Anchor | \`${ANCHOR_MODE:-n/a}\` (\`${ANCHOR_SHA:-n/a}\`) |"
+            echo "| Changes Found | ${CHANGED:-unknown} (applied: **${APPLIED:-0}**, runtime: ${RUNTIME_COUNT:-0}, \`aistudio-io/\`: ${IO_COUNT:-0}, skipped: ${SKIPPED_COUNT:-0}) |"
+            echo "| Extract Step | ${EXTRACT_OUTCOME:-skipped} |"
+            if [ "${LANDING_MODE:-queue}" = "pr" ]; then
+              echo "| PR Step | ${PR_OUTCOME:-skipped} |"
+              if [ -n "${PR_URL:-}" ]; then
+                echo "| Pull Request | ${PR_URL} |"
+              elif [ -n "${COMPARE_URL:-}" ]; then
+                echo "| Open PR Manually | [Compare \`${BASE_BRANCH}...${PR_BRANCH}\`](${COMPARE_URL}) |"
+              fi
+            elif [ -n "${QUEUE_BRANCH:-}" ]; then
+              echo "| Merge Train Queue | \`${QUEUE_BRANCH}\` (auto-landing onto \`${BASE_BRANCH}\`) |"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

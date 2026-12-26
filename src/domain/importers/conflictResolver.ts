@@ -30,6 +30,7 @@ import {
   BreedingRecord,
   WorkspaceSnapshot,
   collectSampleManagedAnimalIds,
+  formatCountNoun,
   formatReadableDate,
   formatSexForSpecies,
   formatWeight,
@@ -123,6 +124,74 @@ const positiveCents = (ex: number | undefined, inc: number | undefined) =>
   ex && ex > 0 ? ex : inc && inc > 0 ? inc : 0;
 
 /**
+ * Matching index over one existing herd, by species then by each identity key.
+ *
+ * The rescan this replaces walked the whole herd up to five times per incoming
+ * row — quadratic, 6.3 s to match 5,000 rows against a 5,000 herd (batch 11).
+ * Lists keep herd order, so ambiguity answers are identical. Cached on the
+ * herd array's identity and rebuilt if its length changes; animal records are
+ * immutable snapshots, so a same-length array holds the same records.
+ */
+interface PreexistingMatchIndex {
+  byId: Map<string, Animal[]>;
+  byRegistration: Map<string, Animal[]>;
+  byTag: Map<string, Animal[]>;
+  byName: Map<string, Animal[]>;
+}
+
+const matchIndexCache = new WeakMap<
+  Animal[],
+  { length: number; bySpecies: Map<string, PreexistingMatchIndex>; position: Map<Animal, number> }
+>();
+
+function pushIndexed(map: Map<string, Animal[]>, key: string, animal: Animal): void {
+  if (!key) return;
+  const list = map.get(key);
+  if (list) list.push(animal);
+  else map.set(key, [animal]);
+}
+
+function preexistingMatchIndex(
+  existingAnimals: Animal[],
+  species: string
+): { index: PreexistingMatchIndex; position: Map<Animal, number> } | null {
+  let cached = matchIndexCache.get(existingAnimals);
+  if (!cached || cached.length !== existingAnimals.length) {
+    const bySpecies = new Map<string, PreexistingMatchIndex>();
+    const position = new Map<Animal, number>();
+    existingAnimals.forEach((animal, i) => position.set(animal, i));
+    for (const animal of existingAnimals) {
+      const speciesKey = normStr(animal.species);
+      let index = bySpecies.get(speciesKey);
+      if (!index) {
+        index = { byId: new Map(), byRegistration: new Map(), byTag: new Map(), byName: new Map() };
+        bySpecies.set(speciesKey, index);
+      }
+      pushIndexed(index.byId, normStr(animal.id), animal);
+      pushIndexed(index.byRegistration, normStr(animal.registrationNumber), animal);
+      pushIndexed(index.byTag, normStr(animal.tattoo), animal);
+      pushIndexed(index.byName, normStr(animal.name), animal);
+    }
+    cached = { length: existingAnimals.length, bySpecies, position };
+    matchIndexCache.set(existingAnimals, cached);
+  }
+  const index = cached.bySpecies.get(normStr(species));
+  return index ? { index, position: cached.position } : null;
+}
+
+/** Same-species, same-name herd animals in herd order, sample rows excluded. */
+export function findSameNameHerdAnimals(
+  existingAnimals: Animal[],
+  species: string,
+  name: string | undefined
+): Animal[] {
+  const nameNorm = normStr(name);
+  if (!nameNorm) return [];
+  const index = preexistingMatchIndex(existingAnimals, species);
+  return (index?.index.byName.get(nameNorm) ?? []).filter((a) => !isSampleTestingId(a.id));
+}
+
+/**
  * Finds a preexisting animal in `existingAnimals` within `speciesName` that represents
  * the same real-world animal as the incoming row.
  *
@@ -141,8 +210,9 @@ export function findPreexistingAnimalMatch(
     birthDateIso?: string;
   }
 ): PreexistingAnimalMatch | null {
-  const candidates = existingAnimals.filter((a) => isSameSpecies(a.species, params.species));
-  if (candidates.length === 0) return null;
+  const found = preexistingMatchIndex(existingAnimals, params.species);
+  if (!found) return null;
+  const { index, position } = found;
 
   const extIdNorm = normStr(params.externalId);
   const candDetNorm = normStr(params.candidateDeterministicId);
@@ -151,17 +221,36 @@ export function findPreexistingAnimalMatch(
   const nameNorm = normStr(params.name);
   const dobNorm = normStr(params.birthDateIso);
 
-  // 1. Exact ID match (e.g. re-importing an updated HerdBoss export or matching UUID)
-  for (const ex of candidates) {
-    const exId = normStr(ex.id);
-    if (exId === candDetNorm || (extIdNorm && exId === extIdNorm)) {
-      return { animal: ex, matchedBy: 'ID' };
-    }
+  // 1. Exact ID match (e.g. re-importing an updated HerdBoss export or matching UUID).
+  // Herd order decides when both ids hit different animals, as the rescan did.
+  const idHits = [
+    ...(index.byId.get(candDetNorm) ?? []),
+    ...(extIdNorm && extIdNorm !== candDetNorm ? (index.byId.get(extIdNorm) ?? []) : []),
+  ];
+  if (idHits.length > 0) {
+    const first = idHits.reduce((a, b) =>
+      (position.get(a) ?? 0) <= (position.get(b) ?? 0) ? a : b
+    );
+    return { animal: first, matchedBy: 'ID' };
   }
+
+  // A shared registration/tag is not identity: when two herd animals carry
+  // it, only a name (and birth date, when given) that singles one out may
+  // match; otherwise the row imports as its own animal for the keeper to sort.
+  const pickUnambiguous = (hits: Animal[]): Animal | null => {
+    if (hits.length === 1) return hits[0];
+    if (hits.length === 0 || !nameNorm) return null;
+    const narrowed = hits.filter(
+      (ex) =>
+        normStr(ex.name) === nameNorm &&
+        (!dobNorm || !normStr(ex.birthDateIso) || normStr(ex.birthDateIso) === dobNorm)
+    );
+    return narrowed.length === 1 ? narrowed[0] : null;
+  };
 
   // 2. Non-empty Registration Number match within the same species
   if (regNorm) {
-    const byReg = candidates.find((ex) => normStr(ex.registrationNumber) === regNorm);
+    const byReg = pickUnambiguous(index.byRegistration.get(regNorm) ?? []);
     if (byReg) {
       return { animal: byReg, matchedBy: 'Registration #' };
     }
@@ -169,21 +258,23 @@ export function findPreexistingAnimalMatch(
 
   // 3. Non-empty Tag / Tattoo match within the same species
   if (tattooNorm) {
-    const byTag = candidates.find((ex) => normStr(ex.tattoo) === tattooNorm);
+    const byTag = pickUnambiguous(index.byTag.get(tattooNorm) ?? []);
     if (byTag) {
       return { animal: byTag, matchedBy: 'Tag / Tattoo' };
     }
   }
 
+  const sameName = nameNorm ? (index.byName.get(nameNorm) ?? []) : [];
+
   // 4. Exact Name + Birth Date match (when tags don't explicitly contradict two distinct tagged animals)
   if (nameNorm && dobNorm) {
-    const byNameDob = candidates.find((ex) => {
+    const byNameDob = pickUnambiguous(sameName.filter((ex) => {
       if (isSampleTestingId(ex.id)) return false;
-      if (normStr(ex.name) !== nameNorm || normStr(ex.birthDateIso) !== dobNorm) return false;
+      if (normStr(ex.birthDateIso) !== dobNorm) return false;
       // If both records carry non-empty, different tags, treat them as distinct littermates/animals
       if (tattooNorm && normStr(ex.tattoo) && normStr(ex.tattoo) !== tattooNorm) return false;
       return true;
-    });
+    }));
     if (byNameDob) {
       return { animal: byNameDob, matchedBy: 'Name & Birth Date' };
     }
@@ -191,9 +282,8 @@ export function findPreexistingAnimalMatch(
 
   // 5. Unique Name match when at least one side has no tag and birth dates don't conflict
   if (nameNorm && !/^animal #\d+$/i.test(nameNorm)) {
-    const nameMatches = candidates.filter((ex) => {
+    const nameMatches = sameName.filter((ex) => {
       if (isSampleTestingId(ex.id)) return false;
-      if (normStr(ex.name) !== nameNorm) return false;
       if (tattooNorm && normStr(ex.tattoo) && normStr(ex.tattoo) !== tattooNorm) return false;
       if (dobNorm && normStr(ex.birthDateIso) && normStr(ex.birthDateIso) !== dobNorm) {
         return false;
@@ -468,11 +558,19 @@ export function resolveAnimalsWithConflictChoices(
     return choice === 'incoming' ? incClean : exClean;
   };
 
+  // First row-fold per animal, indexed once: a find per imported animal was
+  // the second quadratic in the apply path (batch 11).
+  const rowFoldByAnimalId = new Map<string, (typeof previewConflicts)[number]>();
+  for (const conflict of previewConflicts) {
+    if (conflict.rowFold && !rowFoldByAnimalId.has(conflict.animalId)) {
+      rowFoldByAnimalId.set(conflict.animalId, conflict);
+    }
+  }
   const resolvedList: Animal[] = importedAnimals.map((input) => {
     let inc = input;
     // A conflicting second row of the same import waits for the keeper's choice too. The survivor
     // already holds the first row's values; an Incoming choice copies the second row's value in.
-    const rowFold = previewConflicts.find((c) => c.rowFold && c.animalId === input.id);
+    const rowFold = rowFoldByAnimalId.get(input.id);
     if (rowFold) {
       inc = { ...input };
       for (const item of rowFold.contradictions) {
@@ -505,7 +603,11 @@ export function resolveAnimalsWithConflictChoices(
     const resolvedGenotypeRaw = text('genotypeRaw');
     const resolvedSireId = pick('sireId', ex.sireId, inc.sireId, (v) => !v);
     const resolvedDamId = pick('damId', ex.damId, inc.damId, (v) => !v);
-    const archivedChoice = selections[makeConflictSelectionKey(ex.id, 'archived')] || 'incoming';
+    // No explicit choice keeps the preview's own default: an archived herd
+    // animal stays archived unless the file also archives it.
+    const archivedChoice =
+      selections[makeConflictSelectionKey(ex.id, 'archived')] ||
+      (inc.archived ? 'incoming' : 'existing');
     const resolvedArchived =
       Boolean(ex.archived) === Boolean(inc.archived)
         ? Boolean(ex.archived)
@@ -556,7 +658,10 @@ export function resolveAnimalsWithConflictChoices(
       purchaseCostCents: positiveCents(ex.purchaseCostCents, inc.purchaseCostCents),
       buyerName: ex.buyerName || inc.buyerName || '',
       sireId: resolvedSireId === ex.id ? '' : resolvedSireId,
-      damId: resolvedDamId === ex.id ? '' : resolvedDamId,
+      damId:
+        resolvedDamId === ex.id || (resolvedDamId && resolvedDamId === resolvedSireId)
+          ? ''
+          : resolvedDamId,
       notes: text('notes'),
       createdAt: ex.createdAt || inc.createdAt || ts,
       updatedAt: ts,
@@ -593,7 +698,7 @@ export function resolveAnimalsWithConflictChoices(
 export type SampleParentImportChoice = 'keep-mine' | 'keep-as-sample' | 'skip';
 
 /** One imported animal the preview flags because a sample animal is its parent or its match. */
-export interface SampleParentImportAnimal {
+interface SampleParentImportAnimal {
   animalId: string;
   name: string;
   tattoo: string;
@@ -637,10 +742,9 @@ const sampleBreedingsOf = (managed: ReadonlySet<string>, breedings: readonly Bre
   breedings.filter((b) => managed.has(b.sireId) || managed.has(b.damId));
 const nameList = (names: string[]) =>
   names.slice(0, 5).join(', ') + (names.length > 5 ? ` and ${names.length - 5} more` : '');
-const formatCountNoun = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const displayName = (a: Animal) => a.name || a.tattoo || a.id;
 
-export function collectSampleParentImportImpact(params: {
+function collectSampleParentImportImpact(params: {
   existingAnimals: readonly Animal[];
   incomingAnimals: readonly Animal[];
   incomingBreedings?: readonly BreedingRecord[];
@@ -723,7 +827,7 @@ export function collectSampleParentImportImpact(params: {
   };
 }
 
-export interface SampleParentImportChoiceResult {
+interface SampleParentImportChoiceResult {
   animals: Animal[];
   breedings: BreedingRecord[];
   idRemap: Map<string, string>;
@@ -852,4 +956,84 @@ export function mergeSampleParentImpacts(
     existingDescendantNames: [...new Set(present.flatMap((i) => i.existingDescendantNames))],
     warning: [...new Set(present.map((i) => i.warning))].join(' '),
   };
+}
+
+/**
+ * Pedigree sanity for an import preview: impossible links are cleared here,
+ * where the keeper can read why, instead of silently at apply time. Sex,
+ * age and future-birth disagreements are warnings only — the file may hold a
+ * typo the keeper can fix, and the record itself is not refused.
+ */
+export function sanitizeImportedPedigreeLinks(
+  animals: Animal[],
+  knownAnimals: readonly Animal[] = []
+): string[] {
+  const warnings: string[] = [];
+  const byId = new Map<string, Animal>();
+  for (const a of knownAnimals) byId.set(a.id, a);
+  for (const a of animals) byId.set(a.id, a);
+  const label = (a: Animal) => a.name || a.tattoo || a.id;
+  const reaches = (fromId: string, targetId: string): boolean => {
+    const seen = new Set<string>();
+    const stack = [fromId];
+    while (stack.length > 0) {
+      const id = stack.pop() as string;
+      if (id === targetId) return true;
+      if (seen.has(id)) continue;
+      seen.add(id);
+      const node = byId.get(id);
+      if (node?.sireId) stack.push(node.sireId);
+      if (node?.damId) stack.push(node.damId);
+    }
+    return false;
+  };
+  const today = nowIsoUtc().slice(0, 10);
+  for (const animal of animals) {
+    if (animal.sireId && animal.sireId === animal.damId) {
+      warnings.push(
+        `${label(animal)}: same animal as sire and dam; dam link left blank.`
+      );
+      animal.damId = '';
+    }
+    for (const role of ['sireId', 'damId'] as const) {
+      const parentId = animal[role];
+      if (!parentId) continue;
+      if (parentId === animal.id) {
+        warnings.push(`${label(animal)}: names itself as a parent; link left blank.`);
+        animal[role] = '';
+        continue;
+      }
+      if (reaches(parentId, animal.id)) {
+        warnings.push(
+          `${label(animal)}: pedigree cycle; ${role === 'sireId' ? 'sire' : 'dam'} link left blank.`
+        );
+        animal[role] = '';
+        continue;
+      }
+      const parent = byId.get(parentId);
+      if (!parent) continue;
+      const wantSex = role === 'sireId' ? 'Male' : 'Female';
+      if (parent.sex !== 'Unknown' && parent.sex !== wantSex) {
+        warnings.push(
+          `${label(parent)} is ${parent.sex} but named ${role === 'sireId' ? 'sire' : 'dam'} of ${label(animal)}.`
+        );
+      }
+      if (animal.birthDateIso && parent.birthDateIso && parent.birthDateIso >= animal.birthDateIso) {
+        warnings.push(
+          `"${label(animal)}" (born ${animal.birthDateIso}) is born before its ${role === 'sireId' ? 'sire' : 'dam'} "${label(parent)}" (born ${parent.birthDateIso}). One of the two birth dates is wrong.`
+        );
+      }
+    }
+    if (animal.birthDateIso && animal.birthDateIso > today) {
+      warnings.push(`${label(animal)}: future birth date ${animal.birthDateIso}.`);
+    }
+    if (!Number.isFinite(animal.weightGrams) || animal.weightGrams > 5_000_000) {
+      warnings.push(`${label(animal)}: impossible weight left at 0.`);
+      animal.weightGrams = 0;
+    }
+    if (!Number.isFinite(animal.legsCount) || animal.legsCount < 0 || animal.legsCount > 999) {
+      animal.legsCount = 0;
+    }
+  }
+  return warnings;
 }

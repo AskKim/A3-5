@@ -28,6 +28,7 @@ import {
   getOrCreateLocalDeviceId,
   loadAllSyncConflictsFromIdb,
   loadAllSyncOperationsFromIdb,
+  recordExportedSyncOperations,
 } from '../localSyncChannels';
 
 function operation(deviceId: string, counter: number): SyncOperation {
@@ -76,8 +77,11 @@ describe('sync outbox and conflict caps', () => {
     );
     expect(getExportedSyncCounter(local)).toBe(0);
 
-    // Writing the delta is the proof: counters 1 and 2 have reached a peer file.
-    buildDeltaFilePayload(local, [operation(local, 1), operation(local, 2)]);
+    // Building the payload proves nothing (Helium 6.7); recording happens only
+    // after a write/share succeeds, which is what the folder/share callers do.
+    const payload = buildDeltaFilePayload(local, [operation(local, 1), operation(local, 2)]);
+    expect(getExportedSyncCounter(local)).toBe(0);
+    recordExportedSyncOperations(payload.operations);
     expect(getExportedSyncCounter(local)).toBe(2);
 
     // Five operations against a cap of four: only counter 1 (exported, oldest) may go.
@@ -116,7 +120,7 @@ describe('sync outbox and conflict caps', () => {
       [operation(local, 1), operation(local, 2), operation('peer-device', 1), operation('peer-device', 2)],
       { maxOperations: 1000 }
     );
-    buildDeltaFilePayload(local, [operation(local, 1), operation(local, 2)]);
+    recordExportedSyncOperations(buildDeltaFilePayload(local, [operation(local, 1), operation(local, 2)]).operations);
 
     // Cap of three with five candidates: the two exported local rows go, the peers stay.
     await appendSyncOperationsToIdb([operation(local, 3)], { maxOperations: 3 });
@@ -125,14 +129,15 @@ describe('sync outbox and conflict caps', () => {
     expect(ids).toEqual(['peer-device-1', 'peer-device-2', `${local}-3`].sort());
   });
 
-  it('keeps the newest conflicts and drops the oldest beyond the log cap', async () => {
-    await appendSyncConflictsToIdb([conflict(1), conflict(2)], { maxEntries: 3 });
-    await appendSyncConflictsToIdb([conflict(3)], { maxEntries: 3 });
+  it('keeps the newest resolved conflicts and drops the oldest beyond the log cap', async () => {
+    const resolved = (i: number) => ({ ...conflict(i), resolved: true });
+    await appendSyncConflictsToIdb([resolved(1), resolved(2)], { maxEntries: 3 });
+    await appendSyncConflictsToIdb([resolved(3)], { maxEntries: 3 });
 
     let ids = (await loadAllSyncConflictsFromIdb()).map((row) => row.conflict_id);
     expect(ids).toEqual(['conflict-3', 'conflict-2', 'conflict-1']);
 
-    await appendSyncConflictsToIdb([conflict(4)], { maxEntries: 3 });
+    await appendSyncConflictsToIdb([resolved(4)], { maxEntries: 3 });
     ids = (await loadAllSyncConflictsFromIdb()).map((row) => row.conflict_id);
     expect(ids).toEqual(['conflict-4', 'conflict-3', 'conflict-2']);
   });

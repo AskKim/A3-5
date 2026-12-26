@@ -66,7 +66,7 @@ export interface ShowFeedActionsDeps extends SliceCorePorts {
 }
 
 /** Applies one show's leg-count delta to every entered animal that moved. */
-export async function applyShowLegDeltasAction(
+async function applyShowLegDeltasAction(
   deps: ShowFeedActionsDeps,
   previousResults: ShowEvent['results'],
   nextResults: ShowEvent['results'],
@@ -103,7 +103,7 @@ export async function applyShowLegDeltasAction(
   }
 }
 
-export async function saveShowAction(
+async function saveShowAction(
   deps: ShowFeedActionsDeps,
   draft: Omit<ShowEvent, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
 ): Promise<boolean> {

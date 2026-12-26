@@ -99,7 +99,7 @@ const READABLE_TREE_VIEWPORT_MAX_WIDTH = 1024;
  */
 const READABLE_TREE_ZOOM = 1;
 
-export function clampTreeZoom(value: number): number {
+function clampTreeZoom(value: number): number {
   return Math.min(MAX_TREE_ZOOM, Math.max(MIN_TREE_ZOOM, value));
 }
 
@@ -121,7 +121,7 @@ export function resolveOpeningTreeZoom(viewportWidth: number, canvasWidth: numbe
  * The scroll a phone or tablet opens at: the subject card centered in the chart window, so the first
  * view shows the animal instead of empty canvas. Desktop widths keep the top-left opening scroll.
  */
-export function resolveOpeningTreeScroll(input: {
+function resolveOpeningTreeScroll(input: {
   viewportWidth: number;
   viewportHeight: number;
   canvasWidth: number;
@@ -1058,17 +1058,19 @@ export function usePedigreeScreenBindings({
         : drawnGenerations === 4
         ? {
             // 320 px card column pitch: one full card plus the + Gen 4+ toggle, snapped whole.
+            // Card height leaves room for the detail line to wrap onto a second line.
             colWidth: Math.abs(innerWidth - 320) < 65 ? 295 : 235,
             cardWidth: 198,
-            cardHeight: isArbaFlagOverlayActive ? 88 : 78,
-            rowPitch: isArbaFlagOverlayActive ? 98 : 88,
+            cardHeight: isArbaFlagOverlayActive ? 104 : 94,
+            rowPitch: isArbaFlagOverlayActive ? 116 : 106,
             compact: false,
           }
         : {
+            // Card height leaves room for the detail line to wrap onto a second line.
             colWidth: 265,
             cardWidth: 222,
-            cardHeight: isArbaFlagOverlayActive ? 104 : 90,
-            rowPitch: isArbaFlagOverlayActive ? 118 : 108,
+            cardHeight: isArbaFlagOverlayActive ? 120 : 106,
+            rowPitch: isArbaFlagOverlayActive ? 134 : 124,
             compact: false,
           },
     [drawnGenerations, isArbaFlagOverlayActive]

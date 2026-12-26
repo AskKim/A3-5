@@ -42,8 +42,6 @@ const PHOTO_OFF_DEVICE_SENTENCE =
   'Photos are off on this device because it has very little memory, and photos can make the app slow or close.';
 const PHOTO_MEASURED_LADDER_NOTE =
   'Record limits come from a measured ladder; see the table below.';
-const PHOTO_LADDER_WAITING_TEXT =
-  'Waiting for the owner row device-real-device-smoke';
 
 interface InstallCardAction {
   label: string;
@@ -154,12 +152,10 @@ export function DeviceCapabilityCard({
     location === 'home' ? controller.canCloseOnHome : controller.canCloseInSettings;
 
   // On Home: if dismissed (Tiers 2–5), render nothing. (Tier 1 can never be dismissed.)
-  if (location === 'home' && !isVisible) {
-    return null;
-  }
-
-  // On Settings: if closed on Tiers 3–5, render a compact reopen strip so it can be reopened anytime.
-  if (location === 'settings' && !isVisible) {
+  // On Settings, and during setup on Home where the header Settings door is hidden, a compact
+  // reopen strip keeps one way back to the card.
+  if (!isVisible) {
+    if (location === 'home' && !isOnboardingActive) return null;
     return (
       <section
         aria-label="Device Capability Profile"
@@ -170,15 +166,15 @@ export function DeviceCapabilityCard({
           <div className="min-w-0">
             <span className="font-semibold text-[var(--workspace-ink)]">
               Device Capability: {definition.shortLabel}
-            </span>
-            <span className="text-[var(--workspace-muted)] ml-2 hidden sm:inline">
+            </span>{' '}
+            <span className="text-[var(--workspace-muted)] hidden sm:inline">
               {definition.title}
             </span>
           </div>
         </div>
         <button
           type="button"
-          onClick={controller.reopenInSettings}
+          onClick={location === 'settings' ? controller.reopenInSettings : controller.reopenOnHome}
           className="min-h-[44px] px-3 py-1 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold text-[var(--workspace-ink)] whitespace-nowrap"
         >
           Reopen Device Capability Details
@@ -428,7 +424,7 @@ export function DeviceCapabilityCard({
                   </th>
                   <td className="py-1 pr-2 text-[var(--workspace-muted)]">—</td>
                   <td className="py-1 pr-2 text-[var(--workspace-muted)]">—</td>
-                  <td className="py-1 text-[var(--workspace-muted)]">{PHOTO_LADDER_WAITING_TEXT}</td>
+                  <td className="py-1 text-[var(--workspace-muted)]">Not measured</td>
                 </tr>
               ))}
             </tbody>
@@ -648,7 +644,7 @@ export function DeviceCapabilityCard({
             </span>
           )}
 
-          {location === 'home' && onOpenSettings && (
+          {location === 'home' && !isOnboardingActive && onOpenSettings && (
             <button
               type="button"
               onClick={onOpenSettings}

@@ -401,7 +401,7 @@ describe('HerdOverlays — species settings route', () => {
   it('renders the species editor for the active species and saves through the store', async () => {
     const store = buildHerdStoreStub(snapshot);
     const props = herdOverlayProps({ showSpeciesSettings: true, store });
-    render(<HerdOverlays {...props} />);
+    render(<HerdOverlays deps={props} />);
 
     expect(await screen.findByRole('dialog', { name: 'Species Editor Stub' })).toBeTruthy();
     expect(screen.getByTestId('species-settings-name').textContent).toBe(speciesProfile.name);
@@ -416,7 +416,7 @@ describe('HerdOverlays — species settings route', () => {
 
   it('closes the animal editor and opens the species settings from the collision dialog', async () => {
     const props = herdOverlayProps({ showAnimalModal: true });
-    render(<HerdOverlays {...props} />);
+    render(<HerdOverlays deps={props} />);
 
     expect(await screen.findByRole('dialog', { name: 'Animal Editor Stub' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'open-species-settings' }));
@@ -427,7 +427,7 @@ describe('HerdOverlays — species settings route', () => {
 
 describe('HerdOverlays — sample-data question', () => {
   it('renders no overlay when every flag is off', () => {
-    render(<HerdOverlays {...herdOverlayProps()} />);
+    render(<HerdOverlays deps={herdOverlayProps()} />);
 
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(screen.queryByTestId('genetics-notice')).toBeNull();
@@ -435,7 +435,7 @@ describe('HerdOverlays — sample-data question', () => {
 
   it('asks about plural sample records and sends both answers', () => {
     const props = herdOverlayProps({ showSampleBeforeAdd: true, speciesSampleRecordCount: 3 });
-    render(<HerdOverlays {...props} />);
+    render(<HerdOverlays deps={props} />);
 
     expect(screen.getByText(/Sample .* data is still here/)).toBeTruthy();
     expect(screen.getByText(/holds 3 sample records/)).toBeTruthy();
@@ -447,7 +447,7 @@ describe('HerdOverlays — sample-data question', () => {
   });
 
   it('says "record" for a single sample record', () => {
-    render(<HerdOverlays {...herdOverlayProps({ showSampleBeforeAdd: true, speciesSampleRecordCount: 1 })} />);
+    render(<HerdOverlays deps={herdOverlayProps({ showSampleBeforeAdd: true, speciesSampleRecordCount: 1 })} />);
 
     expect(screen.getByText(/holds 1 sample record\./)).toBeTruthy();
     expect(screen.getByRole('button', { name: /Remove 1 sample record, then add/ })).toBeTruthy();
@@ -457,7 +457,7 @@ describe('HerdOverlays — sample-data question', () => {
 describe('HerdOverlays — the lazy dialogs it opens', () => {
   it('opens the animal editor and forwards its offload, auto-offload and delete callbacks', async () => {
     const props = herdOverlayProps({ showAnimalModal: true, editingAnimal: subject });
-    render(<HerdOverlays {...props} />);
+    render(<HerdOverlays deps={props} />);
 
     expect(await screen.findByRole('dialog', { name: 'Animal Editor Stub' })).toBeTruthy();
 
@@ -502,7 +502,7 @@ describe('HerdOverlays — the lazy dialogs it opens', () => {
   it('closes the animal editor and opens Recovery & Backups from the editor alert', async () => {
     const onOpenImportExportHub = vi.fn();
     const props = herdOverlayProps({ showAnimalModal: true, onOpenImportExportHub });
-    render(<HerdOverlays {...props} />);
+    render(<HerdOverlays deps={props} />);
 
     expect(await screen.findByRole('dialog', { name: 'Animal Editor Stub' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'open-recovery-backups' }));
@@ -518,14 +518,14 @@ describe('HerdOverlays — the lazy dialogs it opens', () => {
       coldStoreBundles: [{ coldKey: 'bundle-1' } as never],
     });
     const props = herdOverlayProps({ showAnimalModal: true, store });
-    render(<HerdOverlays {...props} />);
+    render(<HerdOverlays deps={props} />);
 
     expect(
       (await screen.findByRole('dialog', { name: 'Animal Editor Stub' })).getAttribute('data-opfs')
     ).toBe('true');
     cleanup();
 
-    render(<HerdOverlays {...herdOverlayProps({ showColdStoreModal: true, store })} />);
+    render(<HerdOverlays deps={herdOverlayProps({ showColdStoreModal: true, store })} />);
     const archived = await screen.findByRole('dialog', { name: 'Cold store Stub' });
     expect(archived.getAttribute('data-opfs')).toBe('true');
     expect(archived.getAttribute('data-coldBundles')).toBe('1');
@@ -533,7 +533,7 @@ describe('HerdOverlays — the lazy dialogs it opens', () => {
 
   it('opens cold store and forwards restore, download, delete and the auto-offload switch', async () => {
     const props = herdOverlayProps({ showColdStoreModal: true });
-    render(<HerdOverlays {...props} />);
+    render(<HerdOverlays deps={props} />);
 
     expect(await screen.findByRole('dialog', { name: 'Cold store Stub' })).toBeTruthy();
 
@@ -564,7 +564,7 @@ describe('HerdOverlays — the lazy dialogs it opens', () => {
     const props = herdOverlayProps({
       migrationModalState: { mode: 'single', animalIds: ['migrated-1'] },
     });
-    render(<HerdOverlays {...props} />);
+    render(<HerdOverlays deps={props} />);
 
     expect(await screen.findByRole('dialog', { name: 'Species Migration Stub' })).toBeTruthy();
     expect(screen.getByTestId('migration-ids').textContent).toBe('migrated-1');
@@ -598,7 +598,7 @@ describe('HerdOverlays — print preview document choice', () => {
       pedigreeIncludePhotoOverride: true,
       primaryPhotoByAnimalId: new Map([[subject.id, photo({ dataUrl: 'data:image/png;base64,FULL' })]]),
     });
-    render(<HerdOverlays {...props} />);
+    render(<HerdOverlays deps={props} />);
 
     expect(await screen.findByRole('dialog', { name: 'Print Preview Stub' })).toBeTruthy();
     expect(screen.getByTestId('preview-title').textContent).toBe('Pedigree — subject');
@@ -639,7 +639,7 @@ describe('HerdOverlays — print preview document choice', () => {
       },
       woolHarvests,
     });
-    render(<HerdOverlays {...props} />);
+    render(<HerdOverlays deps={props} />);
 
     await screen.findByRole('dialog', { name: 'Print Preview Stub' });
     expect(vi.mocked(props.generateFormalPedigreeHtml).mock.calls[0][6]).toMatchObject({
@@ -662,7 +662,7 @@ describe('HerdOverlays — print preview document choice', () => {
       primaryPhotoByAnimalId: new Map([[subject.id, withoutData]]),
       hydratedPedigreePhoto: { photoId: withoutData.id, dataUrl: 'data:image/png;base64,HYDRATED' },
     });
-    render(<HerdOverlays {...first} />);
+    render(<HerdOverlays deps={first} />);
     await screen.findByRole('dialog', { name: 'Print Preview Stub' });
     expect(vi.mocked(first.generateFormalPedigreeHtml).mock.calls[0][5]).toBe(
       'data:image/png;base64,HYDRATED'
@@ -680,7 +680,7 @@ describe('HerdOverlays — print preview document choice', () => {
       pedigreeIncludePhotoOverride: true,
       primaryPhotoByAnimalId: new Map([[subject.id, withoutData]]),
     });
-    render(<HerdOverlays {...second} />);
+    render(<HerdOverlays deps={second} />);
     await screen.findByRole('dialog', { name: 'Print Preview Stub' });
     expect(vi.mocked(second.generateFormalPedigreeHtml).mock.calls[0][5]).toBe(
       'data:image/png;base64,THUMB'
@@ -697,7 +697,7 @@ describe('HerdOverlays — print preview document choice', () => {
       },
       pedigreeIncludePhotoOverride: true,
     });
-    render(<HerdOverlays {...third} />);
+    render(<HerdOverlays deps={third} />);
     await screen.findByRole('dialog', { name: 'Print Preview Stub' });
     expect(vi.mocked(third.generateFormalPedigreeHtml).mock.calls[0][5]).toBeUndefined();
   });
@@ -712,7 +712,7 @@ describe('HerdOverlays — print preview document choice', () => {
         pedigreeSubject: subject,
       },
     });
-    render(<HerdOverlays {...props} />);
+    render(<HerdOverlays deps={props} />);
 
     await screen.findByRole('dialog', { name: 'Print Preview Stub' });
     fireEvent.click(screen.getByRole('button', { name: 'download-pdf' }));
@@ -739,7 +739,7 @@ describe('HerdOverlays — print preview document choice', () => {
         includePrimaryPhoto: false,
       },
     });
-    render(<HerdOverlays {...props} />);
+    render(<HerdOverlays deps={props} />);
     await screen.findByRole('dialog', { name: 'Print Preview Stub' });
     fireEvent.click(screen.getByRole('button', { name: 'download-pdf' }));
 
@@ -771,7 +771,7 @@ describe('HerdOverlays — print preview document choice', () => {
         includePrimaryPhoto: false,
       },
     });
-    render(<HerdOverlays {...fallbackProps} />);
+    render(<HerdOverlays deps={fallbackProps} />);
     await screen.findByRole('dialog', { name: 'Print Preview Stub' });
     fireEvent.click(screen.getByRole('button', { name: 'download-pdf' }));
 
@@ -798,7 +798,7 @@ describe('HerdOverlays — print preview document choice', () => {
       } as HerdOverlaysProps['pedigreePrintOptions'],
       familyPortraitPhotosByAnimalId: { [subject.id]: 'data:image/png;base64,PORTRAIT' },
     });
-    render(<HerdOverlays {...props} />);
+    render(<HerdOverlays deps={props} />);
 
     await screen.findByRole('dialog', { name: 'Print Preview Stub' });
     expect(vi.mocked(props.generateFormalPedigreeHtml).mock.calls[0][6]).toMatchObject({
@@ -818,7 +818,7 @@ describe('HerdOverlays — print preview document choice', () => {
       pedigreeDocMode: 'shareable_card',
       appBaseUrl: 'https://example.test/app',
     });
-    render(<HerdOverlays {...props} />);
+    render(<HerdOverlays deps={props} />);
 
     await screen.findByRole('dialog', { name: 'Print Preview Stub' });
     expect(screen.getByTestId('preview-title').textContent).toBe(
@@ -842,7 +842,7 @@ describe('HerdOverlays — print preview document choice', () => {
         birthCertSubject: subject,
       },
     });
-    render(<HerdOverlays {...props} />);
+    render(<HerdOverlays deps={props} />);
 
     await screen.findByRole('dialog', { name: 'Print Preview Stub' });
     expect(screen.getByTestId('preview-html').textContent).toBe('<html>certificate</html>');
@@ -894,7 +894,7 @@ describe('HerdOverlays — print preview document choice', () => {
       includeThermalCageCardQr: true,
       appBaseUrl: 'https://example.test/app',
     });
-    render(<HerdOverlays {...props} />);
+    render(<HerdOverlays deps={props} />);
 
     await screen.findByRole('dialog', { name: 'Print Preview Stub' });
     expect(vi.mocked(props.generateThermalCageCardHtml).mock.calls[0][4]).toMatchObject({
@@ -929,7 +929,7 @@ describe('HerdOverlays — print preview document choice', () => {
         layoutMode: 'stock_sheet_only',
       },
     });
-    render(<HerdOverlays {...props} />);
+    render(<HerdOverlays deps={props} />);
 
     await screen.findByRole('dialog', { name: 'Print Preview Stub' });
     expect(screen.getByTestId('preview-title').textContent).toBe(
@@ -985,7 +985,7 @@ describe('HerdOverlays — print preview document choice', () => {
     const props = herdOverlayProps({
       previewDoc: { title: 'Showcase', filename: 's.html', html: '', isShowcase: true },
     });
-    render(<HerdOverlays {...props} />);
+    render(<HerdOverlays deps={props} />);
 
     await screen.findByRole('dialog', { name: 'Print Preview Stub' });
     expect(screen.getByTestId('preview-title').textContent).toBe(
@@ -1004,7 +1004,7 @@ describe('HerdOverlays — print preview document choice', () => {
     const props = herdOverlayProps({
       previewDoc: { title: 'Notes', filename: 'notes.html', html: '<html>notes</html>' },
     });
-    render(<HerdOverlays {...props} />);
+    render(<HerdOverlays deps={props} />);
 
     await screen.findByRole('dialog', { name: 'Print Preview Stub' });
     expect(screen.getByTestId('preview-html').textContent).toBe('<html>notes</html>');
@@ -1020,12 +1020,12 @@ describe('HerdOverlays — print preview document choice', () => {
 describe('HerdOverlays — batch print and the E-Leg lightbox', () => {
   it('shows the batch preview only for a non-empty subject list, and clears it on close', async () => {
     const empty = herdOverlayProps({ batchPrintSubjects: [] });
-    render(<HerdOverlays {...empty} />);
+    render(<HerdOverlays deps={empty} />);
     expect(screen.queryByRole('dialog', { name: 'Batch Print Stub' })).toBeNull();
     cleanup();
 
     const props = herdOverlayProps({ batchPrintSubjects: [subject] });
-    render(<HerdOverlays {...props} />);
+    render(<HerdOverlays deps={props} />);
     expect(await screen.findByRole('dialog', { name: 'Batch Print Stub' })).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'close-batch-print' }));
@@ -1038,7 +1038,7 @@ describe('HerdOverlays — batch print and the E-Leg lightbox', () => {
     const props = herdOverlayProps({
       eLegLightbox: { imageUrl: 'data:image/png;base64,LEG', title: 'E-Leg certificate' },
     });
-    render(<HerdOverlays {...props} />);
+    render(<HerdOverlays deps={props} />);
 
     expect(await screen.findByRole('dialog', { name: 'E-Leg Lightbox Stub' })).toBeTruthy();
     expect(screen.getByTestId('eleg-title').textContent).toBe('E-Leg certificate');
@@ -1056,7 +1056,7 @@ describe('HerdOverlays — error boundaries close their overlays', () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     modalProbe.throwAnimal = true;
     const props = herdOverlayProps({ showAnimalModal: true });
-    render(<HerdOverlays {...props} />);
+    render(<HerdOverlays deps={props} />);
 
     fireEvent.click(await screen.findByRole('button', { name: 'Back to Home' }));
     expect(props.setShowAnimalModal).toHaveBeenCalledWith(false);
@@ -1066,7 +1066,7 @@ describe('HerdOverlays — error boundaries close their overlays', () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     modalProbe.throwSpecies = true;
     const props = herdOverlayProps({ showSpeciesSettings: true });
-    render(<HerdOverlays {...props} />);
+    render(<HerdOverlays deps={props} />);
 
     fireEvent.click(await screen.findByRole('button', { name: 'Back to Home' }));
     expect(props.setShowSpeciesSettings).toHaveBeenCalledWith(false);
@@ -1076,7 +1076,7 @@ describe('HerdOverlays — error boundaries close their overlays', () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     modalProbe.throwCold = true;
     const props = herdOverlayProps({ showColdStoreModal: true });
-    render(<HerdOverlays {...props} />);
+    render(<HerdOverlays deps={props} />);
 
     fireEvent.click(await screen.findByRole('button', { name: 'Back to Home' }));
     expect(props.setShowColdStoreModal).toHaveBeenCalledWith(false);
@@ -1088,7 +1088,7 @@ describe('HerdOverlays — error boundaries close their overlays', () => {
     const props = herdOverlayProps({
       migrationModalState: { mode: 'single', animalIds: ['migrated-1'] },
     });
-    render(<HerdOverlays {...props} />);
+    render(<HerdOverlays deps={props} />);
 
     fireEvent.click(await screen.findByRole('button', { name: 'Back to Home' }));
     expect(props.setMigrationModalState).toHaveBeenCalledWith(null);
@@ -1106,7 +1106,7 @@ describe('HerdOverlays — error boundaries close their overlays', () => {
         pedigreeSubject: subject,
       },
     });
-    render(<HerdOverlays {...props} />);
+    render(<HerdOverlays deps={props} />);
 
     fireEvent.click(await screen.findByRole('button', { name: 'Back to Home' }));
     expect(props.setPreviewDoc).toHaveBeenCalledWith(null);

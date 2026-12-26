@@ -45,7 +45,7 @@ function zipOf(files: Record<string, Uint8Array>): Uint8Array {
 }
 
 function bundleJson(over: Record<string, unknown> = {}): string {
-  return JSON.stringify({
+  const bundle: Record<string, unknown> = {
     format: 'pedigree-cold-store-cohort-v1',
     createdIso: '2026-01-01T00:00:00.000Z',
     coldKey: 'cold-1',
@@ -53,7 +53,23 @@ function bundleJson(over: Record<string, unknown> = {}): string {
     careLogs: [],
     photoManifest: [],
     ...over,
-  });
+  };
+  // Signed like a real bundle: a checksum-less bundle is refused before its photos are read.
+  const body = JSON.stringify(
+    {
+      format: bundle.format,
+      package: bundle.package,
+      _schemaVersion: bundle._schemaVersion,
+      coldKey: bundle.coldKey,
+      createdAtIso: bundle.createdAtIso,
+      animals: bundle.animals,
+      careLogs: bundle.careLogs ?? [],
+      photoManifest: bundle.photoManifest ?? [],
+    },
+    null,
+    2
+  );
+  return JSON.stringify({ ...bundle, checksumSha256: sha256HexPure(body) });
 }
 
 describe('canary round trip — the read-back that does not match', () => {

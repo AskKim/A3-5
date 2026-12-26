@@ -36,6 +36,7 @@ import {
   getSafeLocalStorage,
   getSafeStorageManager,
   trackActiveIdbConnection,
+  isVersionError,
   triggerIndexedDbOpfsDump,
 } from './storageProbes';
 import { scopeStorageKey } from './storageNamespace';
@@ -310,7 +311,7 @@ function openRollingIdbNamed(dbName: string): Promise<IDBDatabase> {
       };
       req.onerror = () => {
         const err = req.error;
-        if (err && (err.name === 'VersionError' || /version/i.test(String(err.message || '')))) {
+        if (isVersionError(err)) {
           triggerIndexedDbOpfsDump(
             ROLLING_IDB_NAME,
             'Rolling backup IndexedDB VersionError'
@@ -587,7 +588,7 @@ const MANUAL_OFFLINE_STORAGE_KEY = scopeStorageKey('pedigree_manual_offline_v1')
 export const CLOCK_DRIFT_WARNING_THRESHOLD_MS = 5 * 60_000; // 5 minutes
 
 /** Why the app considers itself online or offline. */
-export type ConnectivityReason =
+type ConnectivityReason =
   | 'online'
   | 'manual_offline'
   | 'navigator_offline'
@@ -628,6 +629,7 @@ function writeStored(key: string, value?: string): void {
   }
 }
 
+let manualOfflineControllerHookAttached = false;
 let manualOfflineState: boolean = readStored(MANUAL_OFFLINE_STORAGE_KEY) === 'true';
 notifyServiceWorkerManualOffline(manualOfflineState);
 let probeStatusState: ConnectivityStatusSnapshot['probeStatus'] = 'idle';
@@ -814,8 +816,17 @@ export function markNetworkUnreachable(): void {
 
 /** Tells the controlling service worker whether Manual Offline Mode is on (OFFLINE-NET-1). */
 function notifyServiceWorkerManualOffline(enabled: boolean): void {
-  const sw = navigator.serviceWorker;
-  if (sw?.controller) sw.controller.postMessage({ type: 'OFFLINE', on: enabled });
+  const sw = typeof navigator !== 'undefined' ? navigator.serviceWorker : undefined;
+  if (!sw) return;
+  // A toggle with no controller yet must not be dropped: re-send once the worker claims
+  // the page (Helium 7-7).
+  if (!manualOfflineControllerHookAttached && typeof sw.addEventListener === 'function') {
+    manualOfflineControllerHookAttached = true;
+    sw.addEventListener('controllerchange', () => {
+      notifyServiceWorkerManualOffline(manualOfflineState);
+    });
+  }
+  if (sw.controller) sw.controller.postMessage({ type: 'OFFLINE', on: enabled });
 }
 
 /** Toggles manual offline mode for the session and notifies subscribers. */

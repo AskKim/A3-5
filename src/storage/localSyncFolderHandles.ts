@@ -40,6 +40,7 @@ import {
   getSafeIndexedDb,
   getSafeLocalStorage,
   trackActiveIdbConnection,
+  isVersionError,
   triggerIndexedDbOpfsDump,
 } from './storageProbes';
 import { getAdjustedNowIsoUtc } from './storageProtection';
@@ -247,7 +248,7 @@ async function openSyncIdb(): Promise<IDBDatabase> {
       };
       req.onerror = () => {
         const err = req.error;
-        if (err && (err.name === 'VersionError' || /version/i.test(String(err.message || '')))) {
+        if (isVersionError(err)) {
           triggerIndexedDbOpfsDump(dbName, 'Sync outbox IndexedDB VersionError');
         }
         rejectSyncFolderDb(err);
@@ -544,12 +545,23 @@ export function selectExportedOperationsToTrim(params: {
     .slice(0, params.overflow);
 }
 
+/** UTF-8 byte length (TextEncoder is native; importing a counter pulled a chunk into boot). */
+export function utf8ByteLength(text: string): number {
+  return typeof TextEncoder !== 'undefined' ? new TextEncoder().encode(text).length : text.length;
+}
+
+/** Filesystem-safe device segment for delta filenames (device ids are not trusted paths). */
+export function safeDeltaDeviceSegment(deviceId: string): string {
+  return deviceId.replace(/[^A-Za-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80) || 'device';
+}
+
 export function buildDeltaFilePayload(
   deviceId: string,
   operations: SyncOperation[]
 ): DeltaExportFile {
+  // Pure (Helium 6.7): building a payload proves nothing reached a peer. Callers
+  // recordExportedSyncOperations only after the write/share actually succeeds.
   const localOperations = operations.filter((op) => op.device_id === deviceId);
-  recordExportedSyncOperations(localOperations);
   return {
     format: 'pedigree-delta-v1',
     device_id: deviceId,
@@ -559,7 +571,7 @@ export function buildDeltaFilePayload(
 }
 
 export function parseDeltaFileJson(text: string): SyncOperation[] {
-  const sizeCheck = validateUploadFileSize('delta.json', text.length, MAX_DELTA_JSON_BYTES, 'a sync delta file');
+  const sizeCheck = validateUploadFileSize('delta.json', utf8ByteLength(text), MAX_DELTA_JSON_BYTES, 'a sync delta file');
   if (!sizeCheck.ok) {
     throw new Error(sizeCheck.error);
   }
@@ -601,7 +613,7 @@ export async function parseDeltaFileTextAsync(
   text: string,
   passphrase?: string
 ): Promise<{ operations: SyncOperation[]; wasEncrypted: boolean }> {
-  const sizeCheck = validateUploadFileSize('delta.json', text.length, MAX_DELTA_JSON_BYTES, 'a sync delta file');
+  const sizeCheck = validateUploadFileSize('delta.json', utf8ByteLength(text), MAX_DELTA_JSON_BYTES, 'a sync delta file');
   if (!sizeCheck.ok) {
     throw new Error(sizeCheck.error);
   }
@@ -1077,7 +1089,7 @@ async function runDirectorySyncWithHandle(params: {
     if (
       handle.kind === 'file' &&
       /^delta_.*\.json$/i.test(name) &&
-      name !== `delta_${params.deviceId}.json`
+      name !== `delta_${safeDeltaDeviceSegment(params.deviceId)}.json`
     ) {
       try {
         if (typeof handle.getFile !== 'function') continue;
@@ -1115,12 +1127,9 @@ async function runDirectorySyncWithHandle(params: {
   }
 
   // Write this device's own immutable delta file (optionally encrypted)
-  const deltaFilename = `delta_${params.deviceId}.json`;
-  const plainDeltaJson = JSON.stringify(
-    buildDeltaFilePayload(params.deviceId, params.localOperations),
-    null,
-    2
-  );
+  const deltaFilename = `delta_${safeDeltaDeviceSegment(params.deviceId)}.json`;
+  const deltaFilePayload = buildDeltaFilePayload(params.deviceId, params.localOperations);
+  const plainDeltaJson = JSON.stringify(deltaFilePayload, null, 2);
   const deltaPayload = activePassphrase
     ? JSON.stringify(
         await encryptTextWithPassphrase(plainDeltaJson, activePassphrase, {
@@ -1145,6 +1154,8 @@ async function runDirectorySyncWithHandle(params: {
   } finally {
     await safeAwaitOpfsClose(deltaWritable);
   }
+  // The delta file is on disk: only now may these ops be trimmed as exported.
+  recordExportedSyncOperations(deltaFilePayload.operations);
 
   if (isDocumentHidden(params.visibilityDoc)) {
     await checkpointDirectorySyncPause({

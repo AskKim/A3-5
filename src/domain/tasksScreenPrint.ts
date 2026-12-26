@@ -15,7 +15,7 @@
  * shrunk.
  */
 
-import { escapeSafeHtml, slugifySegment } from '@engine/primitives/index';
+import { escapeSafeHtml } from '@engine/primitives/index';
 import { defaultHtmlMetaTags, renderHtmlDocument } from '@engine/render/htmlDocument';
 import {
   formatReadableDate,
@@ -25,7 +25,7 @@ import {
   type TaskPriority,
   type WorkspaceTask,
 } from './models';
-import { computePrintPageBox } from './printPageBox';
+import { buildPrintFileName, computePrintPageBox } from './printPageBox';
 
 /** The app name in the footer, so a page found later can be dated and traced. */
 const TASKS_SCREEN_PRINT_APP_NAME = 'The Free Pedigree Project';
@@ -116,17 +116,6 @@ export function buildTasksScreenPrintRows(
   }));
 }
 
-/** File name for the printed list, e.g. `meadowbrook-rabbitry-rabbit-tasks-2026-12-20.htm`. */
-function buildTasksScreenPrintFileName(
-  workspaceName: string | undefined,
-  speciesName: string,
-  printedOnIso: string
-): string {
-  const workspaceSlug = slugifySegment((workspaceName || '').trim(), 'pedigree');
-  const speciesSlug = slugifySegment(speciesName, 'species');
-  return `${workspaceSlug}-${speciesSlug}-tasks-${printedOnIso}.htm`;
-}
-
 /** One printed row: tick box, title, due date, category, priority and animal. */
 function renderTasksScreenPrintRow(row: TasksScreenPrintRow): string {
   return `<tr class="task-row" data-task-id="${escapeSafeHtml(row.id)}"><td class="tick-cell"><span class="tick-box" aria-hidden="true"></span></td><td class="title-cell">${escapeSafeHtml(row.title)}</td><td class="due-cell">${escapeSafeHtml(row.dueLabel)}</td><td class="category-cell">${escapeSafeHtml(String(row.category || ''))}</td><td class="priority-cell">${escapeSafeHtml(String(row.priority || ''))}</td><td class="animal-cell">${escapeSafeHtml(row.animalName)}</td></tr>`;
@@ -146,15 +135,15 @@ export function buildTasksScreenPrintHtml(input: TasksScreenPrintInput): TasksSc
   const printedLabel = formatReadableDate(printedOnIso);
   const countLabel = `${rows.length} task${rows.length === 1 ? '' : 's'}`;
   const pageBox = computePrintPageBox('portrait', TASKS_SCREEN_PRINT_MARGIN_MM);
-  const subject = `${speciesName} &mdash; Tasks${filterLabel ? ` (${escapeSafeHtml(filterLabel)})` : ''}`;
+  const subject = `${escapeSafeHtml(speciesName)} &mdash; Tasks${filterLabel ? ` (${escapeSafeHtml(filterLabel)})` : ''}`;
 
   const rowsHtml =
     rows.length > 0
       ? rows.map(renderTasksScreenPrintRow).join('')
-      : `<tr><td colspan="6" class="empty-note">No tasks to print.</td></tr>`;
+      : `<tr><td colspan="6" class="empty-note">No tasks to print. This list is empty, so add a task in Tasks, then print it again.</td></tr>`;
 
   const html = renderHtmlDocument({
-    title: `${speciesName} Tasks - ${workspaceName}`,
+    title: escapeSafeHtml(`${speciesName} Tasks - ${workspaceName}`),
     styles: `@page{size: letter portrait;margin: ${TASKS_SCREEN_PRINT_MARGIN_MM}mm}
 :root,html,body{color-scheme:light only;background:#ffffff;color:#000000}
 body{margin:0;font-family:Helvetica,Arial,sans-serif}
@@ -188,7 +177,7 @@ body{margin:0;font-family:Helvetica,Arial,sans-serif}
 
   return {
     title: `${speciesName} Tasks`,
-    filename: buildTasksScreenPrintFileName(workspaceName, speciesName, printedOnIso),
+    filename: buildPrintFileName(workspaceName, speciesName, 'tasks', printedOnIso),
     html,
     rows,
     printedOnIso,

@@ -54,8 +54,8 @@ import { validateSqliteFileHeader } from '../domain/inputSanitization';
 import { beginDatabaseWrite, publishDatabaseChange, type DatabaseLane } from './databaseChange';
 
 // A reader imports the event from `./databaseChange` directly, so this module stays out of the
-// boot chunk; these re-exports keep one name for every caller and test.
-export { subscribeDatabaseChange, resetDatabaseChangeForTests } from './databaseChange';
+// boot chunk; this re-export keeps one name for every caller.
+export { subscribeDatabaseChange } from './databaseChange';
 export type { DatabaseChangeEvent, DatabaseLane } from './databaseChange';
 
 /** This module's diagnostic line; every event here is storage, so only level and words vary. */
@@ -134,7 +134,7 @@ interface DatabaseWriteReceipt {
 /** What the migration did this session. */
 type DatabaseMigrationOutcome = 'none' | 'copied' | 'already-migrated' | 'failed';
 
-export interface DatabaseOpenResult {
+interface DatabaseOpenResult {
   readonly lane: DatabaseLane;
   readonly migration: DatabaseMigrationOutcome;
 }
@@ -165,17 +165,40 @@ function emit(kind: 'write' | 'clear', bytes: number, reason: string): void {
   publishDatabaseChange({ kind, lane, bytes, epoch, reason, atIso: new Date().toISOString() });
 }
 
-/** Byte-for-byte comparison; the whole test of a save and of the migration. */
+/**
+ * Byte-for-byte comparison; the whole test of a save and of the migration.
+ *
+ * Exact, but word-wise: a per-byte callback over a photo-bearing image cost
+ * ~0.5 s per save at 42 MB (batch 11 measurement), the largest single slice of
+ * an edit. Length first, then 32-bit words over the aligned body, then the
+ * tail bytes. No hash, so no collision can ever call a short write saved.
+ */
 export function areDatabaseBytesEqual(
   left: Uint8Array | null | undefined,
   right: Uint8Array | null | undefined
 ): boolean {
-  return (
-    !!left &&
-    !!right &&
-    left.byteLength === right.byteLength &&
-    left.every((byte, i) => byte === right[i])
-  );
+  if (!left || !right || left.byteLength !== right.byteLength) return false;
+  const length = left.byteLength;
+  // Word views need 4-byte-aligned offsets; unaligned views compare byte-wise
+  // only until both sides reach a word boundary in their own buffers.
+  let i = 0;
+  while (i < length && ((left.byteOffset + i) % 4 !== 0 || (right.byteOffset + i) % 4 !== 0)) {
+    if (left[i] !== right[i]) return false;
+    i += 1;
+  }
+  const wordCount = Math.floor((length - i) / 4);
+  if (wordCount > 0) {
+    const leftWords = new Uint32Array(left.buffer, left.byteOffset + i, wordCount);
+    const rightWords = new Uint32Array(right.buffer, right.byteOffset + i, wordCount);
+    for (let w = 0; w < wordCount; w += 1) {
+      if (leftWords[w] !== rightWords[w]) return false;
+    }
+    i += wordCount * 4;
+  }
+  for (; i < length; i += 1) {
+    if (left[i] !== right[i]) return false;
+  }
+  return true;
 }
 
 /** The IndexedDB lane's read, and the migration's source copy. */
@@ -459,9 +482,28 @@ async function writeDatabaseBytesNow(
     dir
       ? writeFileToOpfsDir(dir, DATABASE_FILE_NAME, data, { keepPrevious })
       : idbSet(IDB_PRIMARY_KEY, data);
+  // Unreadable is not absent: a failed pre-read must never be read as "there was no primary",
+  // or the put-back below would delete the keeper's only copy after a failed verify.
+  let previousUnreadable = false;
   const previous = dir
-    ? await readOpfsFileBytes(dir, DATABASE_FILE_NAME).catch(() => null)
-    : await readIndexedDbCopy();
+    ? await readOpfsFileBytes(dir, DATABASE_FILE_NAME, (error) => {
+        if ((error as { name?: string } | null)?.name !== 'NotFoundError') previousUnreadable = true;
+      }).catch(() => {
+        previousUnreadable = true;
+        return null;
+      })
+    : await idbGet<Uint8Array>(IDB_PRIMARY_KEY).then(
+        (stored) => {
+          if (stored === undefined || stored === null) return null;
+          if (stored instanceof Uint8Array) return stored;
+          previousUnreadable = true;
+          return null;
+        },
+        () => {
+          previousUnreadable = true;
+          return null;
+        }
+      );
   try {
     await put(bytes, true);
   } catch (error) {
@@ -483,7 +525,11 @@ async function writeDatabaseBytesNow(
     let stage: DatabaseSaveStage = 'verify';
     try {
       if (previous) await put(previous);
-      else if (dir) await removeOpfsEntrySafe(dir, DATABASE_FILE_NAME);
+      else if (previousUnreadable) {
+        // The old image could not be read before the write, so it cannot be put back — and
+        // deleting the primary would turn "maybe the new records" into "certainly nothing".
+        stage = 'restore';
+      } else if (dir) await removeOpfsEntrySafe(dir, DATABASE_FILE_NAME);
       else await idbDelete(IDB_PRIMARY_KEY);
     } catch {
       // Deliberately silent: the throw below names this step through `stage`, so the keeper

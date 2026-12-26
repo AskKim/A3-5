@@ -14,7 +14,7 @@ import type { WorkspaceSnapshot } from '../../domain/models';
 import type { HomeSpeciesScreenProps } from './homeScreenProps';
 import { HomeSpeciesCardAlerts, type HomeSpeciesAlertRow } from './HomeSpeciesCardAlerts';
 
-const ALERT_BTN = 'min-h-[32px] min-w-[28px] rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition-colors';
+const ALERT_BTN = 'min-h-11 min-w-11 rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition-colors';
 export type { HomeSpeciesAlertRow } from './HomeSpeciesCardAlerts';
 
 export function HomeSpeciesCard(
@@ -101,7 +101,7 @@ export function HomeSpeciesCard(
                               type="button"
                               onClick={() => onOpenSpecies(sp.name, 'dashboard')}
                               aria-label={`Open ${sp.name} hub`}
-                              className="hs-name rounded text-left text-inherit font-inherit max-w-full min-w-[24px] min-h-[24px] px-1 -mx-1 inline-flex items-center hover:opacity-80 focus-visible:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)] cursor-pointer break-words"
+                              className="hs-name rounded text-left text-inherit font-inherit max-w-full min-w-11 min-h-11 px-1 -mx-1 inline-flex items-center hover:opacity-80 focus-visible:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)] cursor-pointer break-words"
                             >
                               {sp.name}
                             </button>
@@ -130,7 +130,7 @@ export function HomeSpeciesCard(
                         <button
                           type="button"
                           onClick={() => onOpenSpecies(sp.name, 'dashboard')}
-                          className="min-h-[32px] px-2.5 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold hover:opacity-95 transition-opacity inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+                          className="min-h-11 px-2.5 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold hover:opacity-95 transition-opacity inline-flex items-center gap-1 whitespace-nowrap shrink-0"
                         >
                           Open Hub
                           <ArrowRight className="w-3 h-3" aria-hidden="true" />
@@ -140,14 +140,14 @@ export function HomeSpeciesCard(
                       <div
                         role="group"
                         aria-label={`Reorder ${sp.name} card`}
-                        className="hs-reorder inline-flex items-center rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-0.5 shrink-0"
+                        className="hs-reorder inline-flex items-center gap-0.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-0.5 shrink-0"
                       >
                         {index > 1 && (
                           <button
                             type="button"
                             onClick={() => onMoveSpeciesCard(sp.id, 'top')}
                             aria-label={`Move ${sp.name} to top`}
-                            className="min-h-[32px] min-w-[28px] rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center transition-colors"
+                            className="min-h-11 min-w-11 rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center transition-colors"
                           >
                             <ArrowUpToLine className="w-3.5 h-3.5" />
                           </button>

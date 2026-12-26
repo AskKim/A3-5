@@ -275,12 +275,16 @@ export function BreedingCalendarPanel({
   const handleLocationSearch = async (e: FormEvent) => {
     e.preventDefault();
     setLocationError(null);
+    setWeatherMessage(null);
     const res = await locationSearchLock.runLocked(() => searchWeatherLocations(locationQuery));
     if (res.skipped || !res.value || !mountedRef.current) return;
     if (res.value.error) {
       setLocationError(res.value.error);
     }
     setLocationResults(res.value.results);
+    if (!res.value.error && !res.value.results.length) {
+      setWeatherMessage('No place matched; set coordinates.');
+    }
   };
 
   const handleSelectLocation = async (item: WeatherLocationSearchResult) => {
@@ -545,7 +549,7 @@ export function BreedingCalendarPanel({
               <div
                 role="group"
                 aria-label="Weather temperature unit"
-                className="inline-flex rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-0.5"
+                className="inline-flex gap-0.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-0.5"
               >
                 {(['F', 'C'] as const).map((unit) => (
                   <button

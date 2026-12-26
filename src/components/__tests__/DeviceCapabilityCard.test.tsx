@@ -199,7 +199,8 @@ describe('DeviceCapabilityCard', () => {
     const row = screen
       .getAllByRole('row')
       .find((candidate) => candidate.textContent?.includes('Tier 1 · Very small phone'));
-    expect(row?.textContent).toContain('Waiting for the owner row device-real-device-smoke');
+    expect(row?.textContent).toContain('Not measured');
+    expect(row?.textContent).not.toContain('Waiting for the owner row device-real-device-smoke');
     expect(row?.textContent).not.toMatch(/\b\d+\s*(animals?|photos?)\b/i);
   });
 
@@ -235,6 +236,53 @@ describe('DeviceCapabilityCard', () => {
     );
 
     expect(container.innerHTML).toBe('');
+  });
+
+  it('keeps one reopen control during setup when the Home notice is closed and hides the dead Settings control there', () => {
+    const controller = makeController(3, { homeVisible: false });
+    render(
+      <DeviceCapabilityCard
+        location="home"
+        controller={controller}
+        settings={buildEmptyFallbackSettings()}
+        totalWorkspaceRecords={0}
+        isOnboardingActive
+        onOpenSettings={vi.fn()}
+      />,
+    );
+    expect(screen.queryByRole('button', { name: 'Image & Backup Settings' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Reopen Device Capability Details' }));
+    expect(controller.reopenOnHome).toHaveBeenCalledTimes(1);
+  });
+
+  it('offers Image & Backup Settings on Home after setup and not during onboarding', () => {
+    const onOpenSettings = vi.fn();
+    const controller = makeController(3);
+    render(
+      <DeviceCapabilityCard
+        location="home"
+        controller={controller}
+        settings={buildEmptyFallbackSettings()}
+        totalWorkspaceRecords={5}
+        isOnboardingActive
+        onOpenSettings={onOpenSettings}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Details' }));
+    expect(screen.queryByRole('button', { name: 'Image & Backup Settings' })).toBeNull();
+    cleanup();
+    render(
+      <DeviceCapabilityCard
+        location="home"
+        controller={controller}
+        settings={buildEmptyFallbackSettings()}
+        totalWorkspaceRecords={5}
+        onOpenSettings={onOpenSettings}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Details' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Image & Backup Settings' }));
+    expect(onOpenSettings).toHaveBeenCalledTimes(1);
   });
 
   it('keeps a compact reopen strip in Settings and reopens the full card from it', () => {

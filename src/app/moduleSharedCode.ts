@@ -33,7 +33,7 @@ import type { AppModuleId } from './moduleHiderIds';
  * sentence. A path listed here is a *staying* importer — naming a file the module itself owns would
  * defeat the entry.
  */
-export interface SharedModuleCode {
+interface SharedModuleCode {
   /** One sentence: why this code cannot leave with the module. */
   readonly reason: string;
   /** Repo-relative files that import it and stay in the build, e.g. `src/App.tsx`. */

@@ -63,7 +63,7 @@ export interface WeatherLocationSearchResult {
   country?: string;
 }
 
-export interface WeatherForecastFetchResult {
+interface WeatherForecastFetchResult {
   bundle: WeatherForecastBundle | null;
   source: 'live' | 'cache' | 'offline' | 'error';
   message: string;

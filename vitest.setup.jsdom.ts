@@ -34,4 +34,16 @@ if (typeof window !== 'undefined') {
 
 afterEach(() => {
   cleanup();
+  // Form drafts are device-local persistence; one test's half-typed form must not restore
+  // into the next. Within a test, remount restore still works.
+  try {
+    const draftKeys: string[] = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key?.startsWith('pedigree.formDraft.')) draftKeys.push(key);
+    }
+    for (const key of draftKeys) localStorage.removeItem(key);
+  } catch {
+    // No storage in this environment.
+  }
 });

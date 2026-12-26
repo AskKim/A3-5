@@ -65,7 +65,7 @@ When asked ONLY to "write a work order" (or "work order for X"; "handoff" is the
   verified: tsc=<pass|pending|fail> | test=<pass|pending|fail> | build=<pass|pending|fail>
   blocker: <optional 1-line failing error/test; omit if unblocked>
   next_action: <exact starting point to resume — name the file plus the symbol or line>
-  An `[OWNER]` row is never written as `[TODO]`: it must name the `humanAttentionRegister` row that owns the work (`owner: <id>`), and it is not an open agent step — a plan whose only remaining rows are `[OWNER]` is deleted, because the item already lives in that register.
+  An `[OWNER]` row is never written as `[TODO]`: it must name the `humanAttentionRegister` row that owns the work (`owner: <id>`), and it is not an open agent step — a plan whose only remaining rows are `[OWNER]` is deleted, because the item already lives in the human queue.
 
 ## Sizes, counts and ceilings name their build
 

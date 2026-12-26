@@ -78,7 +78,7 @@ This page lists the four groups. The lines to read each slot are the tables in `
 - `AskKim/buffy` `agent/slush/CHAT.md`
 - `docs/agent/rules/NIGHTLY_UPKEEP.md`
 - `docs/agent/rules/WEEKLY_DOC_SWEEP.md`
-- `docs/agent/rules/OWNER_REGISTER_DIGEST.md`
+- `docs/agent/rules/OWNER_QUEUE_DIGEST.md`
 
 ### On-demand pages
 
@@ -100,7 +100,6 @@ These are rules, but each one is for a particular kind of job. They stay out of 
 - `docs/agent/rules/RULE_DETAILS.md`
 - `docs/agent/rules/WORKER_UPDATE.md`
 - `docs/agent/rules/ORPHAN_DOCS_AND_RETIRED_WAKE_CARDS.md`
-- `docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md`
 - `AskKim/buffy` `agent/WHAT_AN_ASSISTANT_CAN_DO.md`
 - `docs/agent/rules/PLATFORM_SHELLS.md`
 - `docs/agent/rules/HIDE_MODULE.md`

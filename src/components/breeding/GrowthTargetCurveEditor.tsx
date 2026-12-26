@@ -17,7 +17,7 @@ import { WeightField } from '../WeightUnitSelect';
 
 const MUTED_11 = 'text-[11px] text-[var(--workspace-muted)]';
 
-export interface GrowthTargetCurveEditorProps {
+interface GrowthTargetCurveEditorProps {
   baseId: string;
   speciesProfile: SpeciesProfile;
   unit: WeightUnit;
@@ -37,6 +37,7 @@ export interface GrowthTargetCurveEditorProps {
   setDraftTargetPoints: Dispatch<SetStateAction<Array<{ id: string; ageDaysInput: string; weightInput: string; weightUnit: WeightUnit; label: string }>>>;
   handleSaveTargetCurve: () => Promise<void>;
   targetSaveLock: ReturnType<typeof useAsyncSubmitLock>;
+  targetCurveSaveError: string | null;
   onSaveTargetWeightCurve?: (speciesId: string, curve: TargetWeightPoint[]) => Promise<boolean> | boolean;
 }
 
@@ -61,6 +62,7 @@ export function GrowthTargetCurveEditor(props: GrowthTargetCurveEditorProps): Re
     setDraftTargetPoints,
     handleSaveTargetCurve,
     targetSaveLock,
+    targetCurveSaveError,
     onSaveTargetWeightCurve,
   } = props;
   return (
@@ -140,12 +142,12 @@ export function GrowthTargetCurveEditor(props: GrowthTargetCurveEditorProps): Re
                     Define your own goal weight checkpoints ({weightMeta.shortUnit}) by age in days
                     for {speciesProfile.name}.
                   </p>
-                  <div className="space-y-1.5 max-h-48 overflow-y-auto pr-0.5 scrollbar-themed">
+                  <div className="space-y-1.5 max-h-48 overflow-y-auto overflow-x-hidden pr-0.5 scrollbar-themed">
                     {draftTargetPoints.map((row, idx) => {
                       const rowWeightMeta = getWeightInputMeta(row.weightUnit);
                       return (
                       <div key={row.id} className="space-y-1.5">
-                        <div className="grid grid-cols-12 gap-1.5 items-center">
+                        <div className="grid grid-cols-[minmax(0,3fr)_minmax(0,8fr)_44px] gap-1.5 items-center">
                           <input
                             type="number"
                             min={0}
@@ -159,7 +161,7 @@ export function GrowthTargetCurveEditor(props: GrowthTargetCurveEditorProps): Re
                                 prev.map((r) => (r.id === row.id ? { ...r, ageDaysInput: val } : r))
                               );
                             }}
-                            className="col-span-3 min-h-[34px] px-2 py-1 rounded-md bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono text-xs tabular-nums"
+                            className="min-h-[34px] px-2 py-1 rounded-md bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono text-xs tabular-nums"
                           />
                           <input
                             type="text"
@@ -172,7 +174,7 @@ export function GrowthTargetCurveEditor(props: GrowthTargetCurveEditorProps): Re
                                 prev.map((r) => (r.id === row.id ? { ...r, label: val } : r))
                               );
                             }}
-                            className="col-span-8 min-h-[34px] px-2 py-1 rounded-md bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
+                            className="min-h-[34px] px-2 py-1 rounded-md bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
                           />
                           <button
                             type="button"
@@ -180,7 +182,7 @@ export function GrowthTargetCurveEditor(props: GrowthTargetCurveEditorProps): Re
                               setDraftTargetPoints((prev) => prev.filter((r) => r.id !== row.id))
                             }
                             aria-label={`Remove checkpoint ${idx + 1}`}
-                            className="col-span-1 min-h-[34px] flex items-center justify-center rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)]"
+                            className="min-h-[34px] flex items-center justify-center rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)]"
                           >
                             <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                           </button>
@@ -206,6 +208,11 @@ export function GrowthTargetCurveEditor(props: GrowthTargetCurveEditorProps): Re
                       );
                     })}
                   </div>
+                  {targetCurveSaveError && (
+                    <p role="status" className="text-[11px] text-[var(--workspace-terracotta)]">
+                      {targetCurveSaveError}
+                    </p>
+                  )}
                   <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                     <button
                       type="button"

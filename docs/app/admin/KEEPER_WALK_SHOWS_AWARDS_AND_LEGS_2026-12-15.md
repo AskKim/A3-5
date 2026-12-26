@@ -265,7 +265,7 @@ Findings 8–11 and 14 are not touched by this change; finding 11 and findings 9
 
 ### Decisions left for Kim (register rows)
 
-These are structural or copy-level choices, so they are findings and owner register rows, not
+These are structural or copy-level choices, so they are findings and human queue rows, not
 silent code changes:
 
 - `decision-shows-delete-confirm` — confirm show deletion, state what goes with it (awards, judge
@@ -290,38 +290,38 @@ silent code changes:
 Under `docs/agent/state/`:
 
 - Walk setup and 390 × 844 flows:
-  [empty Shows](../../agent/state/shows-walk-01-shows-empty-390.webp),
-  [Add Show](../../agent/state/shows-walk-02-add-show-modal-390.webp),
-  [show saved](../../agent/state/shows-walk-03-show-saved-390.webp),
-  [Results editor](../../agent/state/shows-walk-04-results-modal-390.webp),
-  [show with BOB result](../../agent/state/shows-walk-05-show-with-result-390.webp),
-  [E-Legs empty](../../agent/state/shows-walk-06-elegs-empty-390.webp),
-  [leg with no date](../../agent/state/shows-walk-07-leg-no-date-390.webp),
-  [leg form](../../agent/state/shows-walk-08-leg-form-390.webp),
-  [leg saved](../../agent/state/shows-walk-09-leg-saved-390.webp),
-  [animal profile with show and leg](../../agent/state/shows-walk-10-animal-profile-show-leg-390.webp),
-  [animal registry edit](../../agent/state/shows-walk-11-animal-edit-registry-390.webp),
-  [pedigree](../../agent/state/shows-walk-12-pedigree-390.webp),
-  [pedigree export preview](../../agent/state/shows-walk-13-pedigree-export-390.webp),
-  [whitespace error after fix at 390](../../agent/state/shows-walk-31-whitespace-error-after-fix-390.webp).
+  empty Shows,
+  Add Show,
+  show saved,
+  Results editor,
+  show with BOB result,
+  E-Legs empty,
+  leg with no date,
+  leg form,
+  leg saved,
+  animal profile with show and leg,
+  animal registry edit,
+  pedigree,
+  pedigree export preview,
+  whitespace error after fix at 390.
 - 1280 × 900 flows and checks:
-  [hub before the Shows card fix](../../agent/state/shows-walk-14-hub-1280.webp),
-  [Shows list](../../agent/state/shows-walk-15-shows-list-1280.webp),
-  [show with no animals](../../agent/state/shows-walk-16-show-no-animals-1280.webp),
-  [whitespace show name before fix](../../agent/state/shows-walk-17-whitespace-show-name-1280.webp),
-  [show leg badge](../../agent/state/shows-walk-18-show-leg-1-1280.webp),
-  [profile after show leg](../../agent/state/shows-walk-19-profile-after-show-leg-1280.webp),
-  [after deleting the show](../../agent/state/shows-walk-20-after-delete-show-1280.webp),
-  [profile after deleting the show](../../agent/state/shows-walk-21-profile-after-delete-show-1280.webp),
-  [E-Legs after deleting the show](../../agent/state/shows-walk-22-elegs-after-delete-show-1280.webp),
-  [Add certificate on the empty show](../../agent/state/shows-walk-23-elegs-add-cert-1280.webp),
-  [profile with modules off](../../agent/state/shows-walk-24-profile-modules-off-1280.webp),
-  [pedigree with modules off](../../agent/state/shows-walk-25-pedigree-modules-off-1280.webp),
-  [typed 3 legs → GC Eligible](../../agent/state/shows-walk-26-typed-3-legs-gc-eligible-1280.webp),
-  [GC number with no shows](../../agent/state/shows-walk-27-gc-number-no-shows-1280.webp),
-  [certificate saved on the unentered show](../../agent/state/shows-walk-28-cert-on-unentered-show-1280.webp),
-  [hub shows card after fix](../../agent/state/shows-walk-29-hub-shows-card-after-fix-1280.webp),
-  [whitespace error after fix at 1280](../../agent/state/shows-walk-30-whitespace-error-after-fix-1280.webp).
+  hub before the Shows card fix,
+  Shows list,
+  show with no animals,
+  whitespace show name before fix,
+  show leg badge,
+  profile after show leg,
+  after deleting the show,
+  profile after deleting the show,
+  E-Legs after deleting the show,
+  Add certificate on the empty show,
+  profile with modules off,
+  pedigree with modules off,
+  typed 3 legs → GC Eligible,
+  GC number with no shows,
+  certificate saved on the unentered show,
+  hub shows card after fix,
+  whitespace error after fix at 1280.
 
 ## PART 2 — FOR AI / DEVELOPERS
 

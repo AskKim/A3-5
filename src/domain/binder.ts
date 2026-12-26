@@ -37,7 +37,7 @@ import {
   SpeciesProfile,
   todayDateIso,
 } from './models';
-import { buildSpeciesHerdMap } from './pedigreeCalculator';
+import { buildSpeciesHerdMap, createSpeciesCoiEvaluator } from './pedigreeCalculator';
 import { formatGrandChampionNumber } from './grandChampionLabel';
 import { formatLegCount, mergeEnteredAnimalIdsWithResults } from './showResults';
 
@@ -156,6 +156,7 @@ export function buildDefaultBinderOptions(
     includeHealthAndLitters: overrides?.includeHealthAndLitters ?? true,
     includeShowsAndKinship: overrides?.includeShowsAndKinship ?? true,
     breederTransferNote: overrides?.breederTransferNote ?? '',
+    preferThumbnails: overrides?.preferThumbnails ?? false,
   };
 }
 
@@ -545,6 +546,7 @@ export function generateSpeciesBinderHtml(
     transferNote,
     kinshipFor: (subject: Animal) =>
       computeAnimalKinshipSummary(subject, allSpeciesAnimals, speciesCareLogs, sp, kinshipLookups),
+    coiFor: createSpeciesCoiEvaluator(herdById).calculateAnimalCoi,
   };
 
   // ── 1. COVER PAGE & BREEDER CERTIFICATION ───────────────────────────

@@ -19,6 +19,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { requireEngineSubmodule } from './lib/framework-paths';
 
 export type DecisionLevel = 'soft' | 'rule' | 'gated';
 export type DecisionStatus = 'active' | 'superseded';
@@ -182,6 +183,7 @@ export function validateDecisions(
 
 function main(): void {
   const repoRoot = process.cwd();
+  requireEngineSubmodule('[verify:decisions]', repoRoot);
   const ledgerPath = path.join(repoRoot, 'docs/decisions/decisions.json');
   const problems: string[] = [];
   let ledger: unknown = null;

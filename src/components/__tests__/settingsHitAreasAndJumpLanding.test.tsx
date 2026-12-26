@@ -93,7 +93,7 @@ afterEach(() => {
 describe('SETTINGS-WALK-44-1 Settings targets and jump links', () => {
   it('gives Settings checkboxes and radios a 44 x 44 px hit area without changing the mark', () => {
     const css = fs.readFileSync('src/index.css', 'utf8');
-    const rule = /\.settings-screen input\[type='checkbox'\],\s*\.settings-screen input\[type='radio'\]\s*\{([^}]*)\}/.exec(css);
+    const rule = /\.settings-screen input,\s*\.t button,\s*\.t input,\s*\.t select\s*\{([^}]*)\}/.exec(css);
     expect(rule).not.toBeNull();
     const block = rule?.[1] ?? '';
     for (const declaration of ['min-width: 44px', 'min-height: 44px']) {

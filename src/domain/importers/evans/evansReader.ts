@@ -116,7 +116,11 @@ type EvansProblemCode =
   | 'missing-key'
   | 'unresolved-sire'
   | 'unresolved-dam'
-  | 'missing-identity';
+  | 'missing-identity'
+  | 'duplicate-key'
+  | 'duplicate-field'
+  | 'invalid-field'
+  | 'same-parent';
 
 /** One refusal or warning; `message` is a plain sentence naming the record and what is missing. */
 interface EvansParseProblem {
@@ -202,15 +206,21 @@ function isKnownSection(name: string): name is EvansSectionName {
   return (EVANS_SECTIONS as readonly string[]).includes(name);
 }
 
-/** Reads direct leaf children of an element into trimmed non-empty strings. */
-function readFields(element: EvansXmlElement): Record<string, string> {
-  const fields: Record<string, string> = {};
+/** Reads direct leaf children into trimmed non-empty strings; first value wins, repeats named. */
+function readFields(element: EvansXmlElement): { fields: Record<string, string>; duplicates: string[] } {
+  const fields: Record<string, string> = Object.create(null);
+  const duplicates: string[] = [];
   for (const child of element.children) {
     if (child.children.length > 0) continue;
     const value = child.text.trim();
-    if (value.length > 0) fields[child.name] = value;
+    if (value.length === 0) continue;
+    if (Object.prototype.hasOwnProperty.call(fields, child.name)) {
+      if (!duplicates.includes(child.name)) duplicates.push(child.name);
+      continue;
+    }
+    fields[child.name] = value;
   }
-  return fields;
+  return { fields, duplicates };
 }
 
 function parseSex(raw: string | undefined): BiologicalSex | undefined {
@@ -225,13 +235,13 @@ function parseSex(raw: string | undefined): BiologicalSex | undefined {
 function parseWholeNumber(raw: string | undefined): number | undefined {
   if (raw === undefined || !/^\d+$/.test(raw)) return undefined;
   const value = Number(raw);
-  return Number.isFinite(value) ? value : undefined;
+  return Number.isFinite(value) && value <= 999 ? value : undefined;
 }
 
 function parseWeightGrams(raw: string | undefined): number | undefined {
   if (raw === undefined) return undefined;
   const grams = parseFlexibleWeightToGrams(raw, 'g');
-  return grams > 0 ? grams : undefined;
+  return grams > 0 && grams <= 5_000_000 ? grams : undefined;
 }
 
 function parseDateIso(raw: string | undefined): string | undefined {
@@ -256,7 +266,7 @@ function evansAnimalRecordLabel(recordNumber: number, animal: EvansAnimal): stri
 
 function buildHeader(root: EvansXmlElement): EvansHeader {
   const headerElement = root.children.find((child) => child.name === 'Header');
-  const values = headerElement ? readFields(headerElement) : {};
+  const values = headerElement ? readFields(headerElement).fields : {};
   const header: EvansHeader = { values };
   if (values.ExportTarget !== undefined) header.exportTarget = values.ExportTarget;
   if (values.Species !== undefined) header.species = values.Species;
@@ -336,7 +346,7 @@ export function parseEvansXml(source: string): EvansParseResult {
 
     records.forEach((record, index) => {
       const recordNumber = index + 1;
-      const fields = readFields(record);
+      const { fields, duplicates } = readFields(record);
       const key = fields.CID;
       if (key === undefined) {
         problems.push({
@@ -388,6 +398,37 @@ export function parseEvansXml(source: string): EvansParseResult {
       const damKey = fields.DamKey;
       if (damKey !== undefined) animal.damKey = damKey;
 
+      for (const dupField of duplicates) {
+        problems.push({
+          code: 'duplicate-field', section: 'Animals', recordNumber, recordKey: key, field: dupField,
+          message: `${evansAnimalRecordLabel(recordNumber, animal)} repeats the ${dupField} field (duplicate); the first value was kept and the repeat ignored.`,
+        });
+      }
+      const invalid = (field: string, raw: string | undefined, parsed: unknown, what: string) => {
+        if (raw !== undefined && parsed === undefined) {
+          problems.push({
+            code: 'invalid-field', section: 'Animals', recordNumber, recordKey: key, field,
+            message: `${evansAnimalRecordLabel(recordNumber, animal)} has a ${field} value "${raw}" that is not a readable ${what}; it was left blank.`,
+          });
+        }
+      };
+      invalid('Sex', fields.Sex, sex, 'sex');
+      invalid('DOB', fields.DOB, birthDateIso, 'birth date');
+      invalid('DateSold', fields.DateSold, soldDateIso, 'date');
+      invalid('Weight', fields.Weight, weightGrams, 'weight');
+      invalid('Legs', fields.Legs, legsCount, 'legs count');
+      if (sireKey !== undefined && sireKey === damKey) {
+        problems.push({
+          code: 'same-parent', section: 'Animals', recordNumber, recordKey: key, field: 'SireKey/DamKey', key: sireKey,
+          message: `${evansAnimalRecordLabel(recordNumber, animal)} names the same animal as sire and dam; check the parent keys.`,
+        });
+      }
+      if (sireKey === key || damKey === key) {
+        problems.push({
+          code: 'same-parent', section: 'Animals', recordNumber, recordKey: key, field: 'SireKey/DamKey', key,
+          message: `${evansAnimalRecordLabel(recordNumber, animal)} names itself as a parent; check the parent keys.`,
+        });
+      }
       if (!isIdentifiableImportedAnimal({ name, tattoo: earNumber })) {
         problems.push({
           code: 'missing-identity',
@@ -405,7 +446,13 @@ export function parseEvansXml(source: string): EvansParseResult {
   // Resolve parent links after the whole Animals section is read, so order never matters.
   const byKey = new Map<string, EvansAnimal>();
   for (const draft of drafts) {
-    if (!byKey.has(draft.animal.key)) byKey.set(draft.animal.key, draft.animal);
+    const first = byKey.get(draft.animal.key);
+    if (first) {
+      problems.push({
+        code: 'duplicate-key', section: 'Animals', recordNumber: draft.recordNumber, recordKey: draft.animal.key, field: 'CID',
+        message: `Animals record ${draft.recordNumber} repeats CID ${draft.animal.key} (duplicate) already used by "${first.name ?? first.earNumber ?? 'an earlier record'}"; both records are kept, and parent keys naming CID ${draft.animal.key} resolve to the first.`,
+      });
+    } else byKey.set(draft.animal.key, draft.animal);
   }
   for (const draft of drafts) {
     const { animal, recordNumber } = draft;

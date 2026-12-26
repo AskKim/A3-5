@@ -778,6 +778,70 @@ describe('navigation — a shell for the app, a real 404 for everything else', (
     expect(deleteMock).not.toHaveBeenCalled();
   });
 
+  it('batch6 7-6: an installing worker that goes redundant does not report refreshed', async () => {
+    vi.stubGlobal('caches', {
+      keys: vi.fn(async () => []),
+      delete: vi.fn(async () => true),
+      match: vi.fn(async () => undefined),
+      open: vi.fn(),
+    });
+    const stateListeners: Array<() => void> = [];
+    const installing = {
+      state: 'installing',
+      addEventListener: (_event: string, fn: () => void) => stateListeners.push(fn),
+    };
+    const registration: Record<string, unknown> = {
+      scope: SCOPE,
+      waiting: null,
+      installing: null,
+      active: null,
+      update: vi.fn(async () => {
+        registration.installing = installing;
+        setTimeout(() => {
+          installing.state = 'redundant';
+          stateListeners.forEach((fn) => fn());
+        }, 0);
+      }),
+    };
+    Object.defineProperty(self, 'registration', { configurable: true, value: registration });
+    const port = { postMessage: vi.fn() };
+    const worker = await bootWorker();
+    worker.listenerFor('message')(
+      { data: { type: 'PEDIGREE_REFRESH_PRECACHE' }, ports: [port] } as unknown as Event
+    );
+    await vi.waitFor(() =>
+      expect(port.postMessage).toHaveBeenCalledWith({
+        type: 'PEDIGREE_REFRESH_PRECACHE_DONE',
+        cleared: 0,
+        refreshed: false,
+      })
+    );
+  });
+
+  it('batch6 7-7: a transient manual-offline cache read error does not latch the switch off', async () => {
+    let reads = 0;
+    vi.stubGlobal('caches', {
+      keys: vi.fn(async () => []),
+      delete: vi.fn(async () => true),
+      match: vi.fn(async (_key: unknown, options?: { cacheName?: string }) => {
+        if (options?.cacheName !== 'pedigree-manual-offline') return undefined;
+        reads += 1;
+        if (reads === 1) throw new Error('transient');
+        return new Response('1');
+      }),
+      open: vi.fn(),
+    });
+    const fetchMock = vi.fn(async () => new Response('network'));
+    vi.stubGlobal('fetch', fetchMock);
+    const worker = await bootWorker();
+    const [, cacheFirstHandler] = worker.routes[1];
+    const request = new Request(`${SCOPE}assets/improvement-registry-abc.js`);
+    const first = await cacheFirstHandler({ request, url: new URL(request.url) });
+    expect(first.status).toBe(200);
+    const second = await cacheFirstHandler({ request, url: new URL(request.url) });
+    expect(second.status).toBe(503);
+  });
+
   it('keeps the precache when a fresh-precache request arrives while offline', async () => {
     const deleteMock = vi.fn(async () => true);
     vi.stubGlobal('caches', {
@@ -1306,5 +1370,67 @@ describe('worker lifecycle messages', () => {
     worker.listenerFor('activate')({} as unknown as Event);
 
     expect(bootHandles.claim).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('batch 3: Manual Offline leaks and portal detection (7-1/7-3)', () => {
+  const offline = (worker: WorkerBoot) =>
+    worker.listenerFor('message')({ data: { type: 'OFFLINE', on: true } } as unknown as Event);
+
+  it('diagnostics/on-demand cache misses refuse the network while Manual Offline is on', async () => {
+    stubCaches({ match: async () => undefined });
+    const fetchMock = vi.fn(async () => new Response('chunk'));
+    vi.stubGlobal('fetch', fetchMock);
+    const worker = await bootWorker();
+    offline(worker);
+    for (const route of [1, 2]) {
+      const request = new Request(`${APP_ORIGIN}/assets/x.js`);
+      const response = await worker.routes[route][1]({ request, url: new URL(request.url) });
+      expect(response.status).toBe(503);
+    }
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('never stores portal HTML in a runtime chunk cache', async () => {
+    const put = vi.fn(async () => undefined);
+    stubCaches({ match: async () => undefined, open: async () => ({ put, match: async () => undefined }) });
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('<html>portal</html>', { status: 200, headers: { 'content-type': 'text/html' } })));
+    const worker = await bootWorker();
+    const request = new Request(`${APP_ORIGIN}/assets/improvement-registry-a.js`);
+    await worker.routes[1][1]({ request, url: new URL(request.url) });
+    expect(put).not.toHaveBeenCalled();
+  });
+
+  it('build.json and FRESH_PRECACHE do not reach the network while Manual Offline is on', async () => {
+    stubCaches({});
+    const fetchMock = vi.fn(async () => new Response('{}'));
+    vi.stubGlobal('fetch', fetchMock);
+    const worker = await bootWorker();
+    offline(worker);
+    let answered: Promise<Response> | undefined;
+    worker.listenerFor('fetch')({
+      request: new Request(`${APP_ORIGIN}/build.json`),
+      respondWith: (p: Promise<Response>) => { answered = p; },
+    } as unknown as Event);
+    expect((await answered!).status).toBe(503);
+    expect(fetchMock).not.toHaveBeenCalled();
+    const postMessage = vi.fn();
+    worker.listenerFor('message')({ data: { type: 'PEDIGREE_REFRESH_PRECACHE' }, ports: [{ postMessage }] } as unknown as Event);
+    await vi.waitFor(() => expect(postMessage).toHaveBeenCalled());
+    expect(postMessage.mock.calls[0][0]).toMatchObject({ offline: true });
+  });
+
+  it('non-200 portal HTML and root-only React portals fall back to the cached shell', async () => {
+    stubCaches({ match: async (key) => String(key).endsWith('index.html') ? new Response('cached shell') : undefined });
+    const worker = await bootWorker();
+    for (const live of [
+      new Response('<html>sign in</html>', { status: 511, headers: { 'content-type': 'text/html' } }),
+      new Response('<div id="root"></div>', { status: 200, headers: { 'content-type': 'text/html' } }),
+    ]) {
+      vi.stubGlobal('fetch', vi.fn(async () => live.clone()));
+      const request = navigateRequest('/');
+      const response = await worker.routes[0][1]({ request, url: new URL(`${APP_ORIGIN}/`) });
+      await expect(response.text()).resolves.toBe('cached shell');
+    }
   });
 });

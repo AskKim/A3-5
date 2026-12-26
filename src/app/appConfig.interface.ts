@@ -13,10 +13,7 @@
  * multi-species settings, branding, UI route hierarchies, and runtime wiring.
  */
 
-import type { IPlatformBridge } from '@engine/bridge/index';
 import type { AppMetadataConfig, IAppConfiguration } from '@engine/primitives/appConfig';
-import type { IStorageAdapter } from '@engine/storage/index';
-import type { StorageAdapter } from '../storage/storageAdapter';
 
 /**
  * Re-exported sterilized configuration contract (`@engine/primitives/appConfig`).
@@ -24,13 +21,11 @@ import type { StorageAdapter } from '../storage/storageAdapter';
  * domain-specific fields this app adds live on `IPedigreeAppConfiguration` below.
  */
 export type {
-  AppMetadataConfig,
   AppModuleRegistration,
   IAppConfiguration,
   ModuleCategory,
   ModuleStatus,
 } from '@engine/primitives/appConfig';
-export { isModuleEnabled } from '@engine/primitives/appConfig';
 
 export interface DomainTerminology {
   readonly singularAnimal: string;
@@ -84,14 +79,5 @@ export function createDefaultAppMetadata(
       'Copyright (C) 2026 Pedigree Contributors (AGPL-3.0-or-later)',
     defaultLocale: overrides?.defaultLocale ?? 'en-US',
   });
-}
-
-/**
- * Composition-root runtime services injected across the application shell and hooks.
- */
-export interface AppRuntimeServices {
-  readonly bridge: IPlatformBridge;
-  readonly storage: IStorageAdapter;
-  readonly domainStorage?: StorageAdapter;
 }
 

@@ -120,16 +120,15 @@ function renderToMainThreadCanvasDataUrl(
   const canvas = document.createElement('canvas');
   let jpegCanvas: HTMLCanvasElement | null = null;
   try {
-    const dpr = getEffectiveCanvasDevicePixelRatio(isConstrained);
-    // Apply DPR scaling to backing store dimensions
-    canvas.width = Math.max(1, Math.round(safeDims.width * dpr));
-    canvas.height = Math.max(1, Math.round(safeDims.height * dpr));
+    // Encoded photos are stored records, not screen paint: backing store is exactly the
+    // target pixels on every device. DPR scaling quadrupled bytes on HiDPI phones and
+    // made recorded dimensions lie.
+    canvas.width = Math.max(1, safeDims.width);
+    canvas.height = Math.max(1, safeDims.height);
     const ctx = canvas.getContext('2d');
     if (!ctx) {
       throw new Error('2D Canvas context unavailable for image optimization.');
     }
-    // Scale drawing to logical size
-    ctx.scale(dpr, dpr);
 
 
     ctx.imageSmoothingEnabled = true;
@@ -263,7 +262,10 @@ async function blobToDataUrl(blob: Blob): Promise<string> {
   for (let i = 0; i < bytes.length; i += CHUNK) {
     binary += String.fromCharCode(...bytes.subarray(i, i + CHUNK));
   }
-  const base64 = typeof btoa === 'function' ? btoa(binary) : '';
+  if (typeof btoa !== 'function') {
+    throw new Error('Base64 encoding is unavailable in this browser; the photo was not saved.');
+  }
+  const base64 = btoa(binary);
   const mime = blob.type || 'application/octet-stream';
   return `data:${mime};base64,${base64}`;
 }
@@ -403,23 +405,23 @@ function assertImageDimensionsWithinLimits(width: number, height: number): void 
 }
 
 /**
- * Optimizes a browser `Blob` or `File` into a compact full-view `dataUrl` + tiny `thumbnailDataUrl`.
+ * Pre-decode upload guard shared by photo doors: size, SVG/XML, and header-dimension
+ * bomb checks run before any decoder touches the bytes. Throws with a keeper sentence.
  */
-export async function optimizeImageBlob(
+export async function validateImageUploadBeforeDecode(
   blob: Blob,
-  originalFileName: string,
-  presetId?: ImageOptimizationPresetId
-): Promise<OptimizedImagePayload> {
+  originalFileName: string
+): Promise<void> {
   const sizeCheck = validateUploadFileSize(
     originalFileName || 'photo',
     blob.size,
     MAX_PHOTO_UPLOAD_BYTES,
     'a photo upload'
   );
-  if (!sizeCheck.ok) {
-    throw new Error(sizeCheck.error);
-  }
-  const headBytes = new Uint8Array(await readBlobAsArrayBuffer(blob.slice(0, MAX_IMAGE_HEADER_BYTES)));
+  if (!sizeCheck.ok) throw new Error(sizeCheck.error);
+  const headBytes = new Uint8Array(
+    await readBlobAsArrayBuffer(blob.slice(0, MAX_IMAGE_HEADER_BYTES))
+  );
   if (isSvgImageInput(blob.type, originalFileName, headBytes)) {
     throw new Error(
       `SVG image "${originalFileName || 'image.svg'}" cannot be imported as a raster animal photo. Please upload a JPG, PNG, WebP, or GIF image.`
@@ -429,6 +431,125 @@ export async function optimizeImageBlob(
   if (headerDimensions) {
     assertImageDimensionsWithinLimits(headerDimensions.width, headerDimensions.height);
   }
+}
+
+/**
+ * Strips EXIF/GPS/XMP metadata (and appended polyglot bytes) from JPEG/WebP bytes without
+ * re-encoding. Returns null when the container cannot be parsed safely, so callers fall
+ * back to the re-encoded image instead of storing the original verbatim.
+ */
+function stripImageMetadataBytes(
+  bytes: Uint8Array,
+  mimeType: string
+): Uint8Array | null {
+  if (mimeType === 'image/jpeg') return stripJpegMetadata(bytes);
+  if (mimeType === 'image/webp') return stripWebpMetadata(bytes);
+  return null;
+}
+
+function stripJpegMetadata(bytes: Uint8Array): Uint8Array | null {
+  if (bytes.length < 4 || bytes[0] !== 0xff || bytes[1] !== 0xd8) return null;
+  const parts: Uint8Array[] = [bytes.subarray(0, 2)];
+  let pos = 2;
+  while (pos + 1 < bytes.length) {
+    if (bytes[pos] !== 0xff) return null;
+    let markerPos = pos;
+    while (markerPos < bytes.length && bytes[markerPos] === 0xff) markerPos += 1;
+    if (markerPos >= bytes.length) return null;
+    const marker = bytes[markerPos];
+    if (marker === 0xd9) {
+      parts.push(bytes.subarray(pos, markerPos + 1));
+      return concatBytes(parts);
+    }
+    if (marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) {
+      parts.push(bytes.subarray(pos, markerPos + 1));
+      pos = markerPos + 1;
+      continue;
+    }
+    if (markerPos + 3 > bytes.length) return null;
+    const segmentLength = (bytes[markerPos + 1] << 8) | bytes[markerPos + 2];
+    if (segmentLength < 2) return null;
+    const segmentEnd = markerPos + 1 + segmentLength;
+    if (segmentEnd > bytes.length) return null;
+    if (marker === 0xda) {
+      // Start of scan: entropy data runs to EOI; keep it, drop anything appended after.
+      let eoi = -1;
+      for (let i = segmentEnd; i + 1 < bytes.length; i += 1) {
+        if (bytes[i] === 0xff && bytes[i + 1] === 0xd9) {
+          eoi = i;
+          break;
+        }
+        if (bytes[i] === 0xff && bytes[i + 1] === 0x00) i += 1;
+      }
+      if (eoi < 0) return null;
+      parts.push(bytes.subarray(pos, eoi + 2));
+      return concatBytes(parts);
+    }
+    // APP1 (EXIF/XMP), APP2 (ICC/MPF), APP13 (Photoshop IRB), COM: metadata, drop.
+    const isMetadata =
+      marker === 0xe1 || marker === 0xe2 || marker === 0xed || marker === 0xfe;
+    if (!isMetadata) parts.push(bytes.subarray(pos, segmentEnd));
+    pos = segmentEnd;
+  }
+  return null;
+}
+
+function stripWebpMetadata(bytes: Uint8Array): Uint8Array | null {
+  const tag = (offset: number) =>
+    String.fromCharCode(bytes[offset], bytes[offset + 1], bytes[offset + 2], bytes[offset + 3]);
+  if (bytes.length < 20 || tag(0) !== 'RIFF' || tag(8) !== 'WEBP') return null;
+  const riffEnd = Math.min(bytes.length, 8 + ((bytes[4] | (bytes[5] << 8) | (bytes[6] << 16) | (bytes[7] << 24)) >>> 0));
+  const parts: Uint8Array[] = [];
+  let pos = 12;
+  while (pos + 8 <= riffEnd) {
+    const chunkTag = tag(pos);
+    const chunkSize =
+      (bytes[pos + 4] | (bytes[pos + 5] << 8) | (bytes[pos + 6] << 16) | (bytes[pos + 7] << 24)) >>> 0;
+    const chunkEnd = pos + 8 + chunkSize + (chunkSize % 2);
+    if (chunkEnd > riffEnd) return null;
+    if (chunkTag !== 'EXIF' && chunkTag !== 'XMP ') {
+      const chunk = new Uint8Array(bytes.subarray(pos, chunkEnd));
+      if (chunkTag === 'VP8X' && chunk.length >= 18) {
+        // Clear EXIF (0x08) and XMP (0x04) feature flags in the VP8X header.
+        chunk[8] &= ~(0x08 | 0x04);
+      }
+      parts.push(chunk);
+    }
+    pos = chunkEnd;
+  }
+  if (pos !== riffEnd || parts.length === 0) return null;
+  const body = concatBytes(parts);
+  const out = new Uint8Array(12 + body.length);
+  out.set(bytes.subarray(0, 12), 0);
+  const riffSize = 4 + body.length;
+  out[4] = riffSize & 0xff;
+  out[5] = (riffSize >> 8) & 0xff;
+  out[6] = (riffSize >> 16) & 0xff;
+  out[7] = (riffSize >> 24) & 0xff;
+  out.set(body, 12);
+  return out;
+}
+
+function concatBytes(parts: Uint8Array[]): Uint8Array {
+  const total = parts.reduce((sum, part) => sum + part.length, 0);
+  const out = new Uint8Array(total);
+  let offset = 0;
+  for (const part of parts) {
+    out.set(part, offset);
+    offset += part.length;
+  }
+  return out;
+}
+
+/**
+ * Optimizes a browser `Blob` or `File` into a compact full-view `dataUrl` + tiny `thumbnailDataUrl`.
+ */
+export async function optimizeImageBlob(
+  blob: Blob,
+  originalFileName: string,
+  presetId?: ImageOptimizationPresetId
+): Promise<OptimizedImagePayload> {
+  await validateImageUploadBeforeDecode(blob, originalFileName);
 
   const preset = resolveImageOptimizationPreset(presetId);
   const originalBytes = blob.size;
@@ -491,7 +612,30 @@ export async function optimizeImageBlob(
         throw renderErr;
       }
     }
-    const storedBytes = estimateDataUrlByteLength(mainEncoded.dataUrl);
+    let storedBytes = estimateDataUrlByteLength(mainEncoded.dataUrl);
+
+    // Never-Inflate Guard: if input was already a compact JPEG/WebP within target dimensions
+    // and smaller than re-encoded output, keep the smaller original bytes!
+    const isAlreadyCompactWebFormat =
+      blob.type === 'image/jpeg' || blob.type === 'image/webp';
+    if (
+      !mainDims.wasResized &&
+      isAlreadyCompactWebFormat &&
+      originalBytes > 0 &&
+      originalBytes < storedBytes
+    ) {
+      // Never store the original verbatim: EXIF/GPS and appended bytes come off first,
+      // and an unparseable container keeps the re-encoded image instead.
+      const original = new Uint8Array(await readBlobAsArrayBuffer(blob));
+      const stripped = stripImageMetadataBytes(original, blob.type);
+      if (stripped && stripped.length > 0 && stripped.length < storedBytes) {
+        const passthroughUrl = await blobToDataUrl(
+          new Blob([stripped.buffer as ArrayBuffer], { type: blob.type })
+        );
+        mainEncoded = { dataUrl: passthroughUrl, mimeType: blob.type };
+        storedBytes = stripped.length;
+      }
+    }
 
     const thumbDims = computeScaledDimensions(
       decoded.width,
@@ -618,8 +762,13 @@ export async function optimizeStagedImporterPhotos(
             updatedAt: ts,
           };
           return { ok: true as const, record };
-        } catch {
-          // Returned { ok: false, fileName } reports failed image batch item.
+        } catch (err) {
+          logDiagnosticEvent({
+            level: 'warn',
+            category: 'media',
+            message: `Imported photo "${item.entryPath}" could not be optimized and was skipped`,
+            error: err,
+          });
           return { ok: false as const, fileName: item.entryPath };
         }
       })

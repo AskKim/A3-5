@@ -30,6 +30,9 @@ import {
   HerdSortOption,
   useHerdFilterState,
 } from './herd/useHerdFilterState';
+import { useHerdBreedFilters } from './herd/useHerdBreedFilters';
+import { useHerdCareLogForm } from './herd/useHerdCareLogForm';
+import { useHerdPrintState } from './herd/useHerdPrintState';
 import {
   HERD_AGE_BRACKETS,
   HerdAgeGroup,
@@ -93,7 +96,6 @@ import {
   Animal,
   WorkspaceSnapshot,
   CareLog,
-  CareLogType,
   getSpeciesIdentifierLabels,
   countSpeciesTestingRecords,
   collectSampleManagedAnimalIds,
@@ -103,8 +105,6 @@ import {
   safeNonNegNumber,
   SpeciesHerdViewMode,
   todayDateIso,
-  UltrasoundResult,
-  type WeightUnit,
 } from '../domain/models';
 import {
   formatWeightInputValue,
@@ -117,14 +117,11 @@ import {
 } from '../domain/alternativeCertificates';
 
 import {
-  BatchPrintOptions,
-  buildDefaultBatchPrintOptions,
   getBatchPrintLayoutSpec,
   resolveBatchPrintAnimals,
 } from '../domain/batchPrint';
 import { buildStockSheetPrintHtml } from '../domain/stockSheetPrint';
 import {
-  BreederShowcaseLayoutMode,
   buildBreederShowcaseFileName,
   generateBreederShowcaseHtml,
 } from '../domain/breederShowcase';
@@ -137,7 +134,6 @@ import {
   buildDefaultBreederContactLine,
   generateFormalPedigreeHtml,
   generateThermalCageCardHtml,
-  PedigreePrintOptions,
 } from '../domain/syncAndExports';
 
 import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
@@ -228,12 +224,10 @@ export function HerdScreen({
   // The species' herd view setting: every breed in one list, or a breed picker that opens already
   // sorted by breed. The Bench and the other screens keep their own behavior until this is proven.
   const herdViewMode = resolveSpeciesHerdView(settings, speciesProfile.name);
-  const [breedFilter, setBreedFilter] = useState('');
-  const [sexFilter, setSexFilter] = useState<'all' | 'Male' | 'Female'>('all');
-  const [ageFilter, setAgeFilter] = useState<HerdAgeFilter>('all');
-  const [breedMenuOpen, setBreedMenuOpen] = useState(false);
-  const breedMenuRef = useRef<HTMLDivElement | null>(null);
-  const breedMenuButtonRef = useRef<HTMLButtonElement | null>(null);
+  const [
+    breedFilter, setBreedFilter, sexFilter, setSexFilter, ageFilter, setAgeFilter, breedMenuOpen,
+    setBreedMenuOpen, breedMenuRef, breedMenuButtonRef,
+  ] = useHerdBreedFilters();
 
   const effectiveWeightUnit = resolveSpeciesWeightUnit(speciesProfile, settings);
   const weightMeta = getWeightInputMeta(effectiveWeightUnit);
@@ -260,22 +254,9 @@ export function HerdScreen({
   );
   const isSampleAnimal = (animal: { id: string }) => sampleManagedIds.has(animal.id);
   const {
-    query,
-    setQuery,
-    statusFilter,
-    setStatusFilter,
-    filterKey,
-    setFilterKey,
-    sortBy,
-    setSortBy,
-    carrierFilterMode,
-    setCarrierFilterMode,
-    carrierTraitQuery,
-    setCarrierTraitQuery,
-    checkedIds,
-    setCheckedIds,
-    confirmBatchDelete,
-    setConfirmBatchDelete,
+    query, setQuery, statusFilter, setStatusFilter, filterKey, setFilterKey, sortBy, setSortBy,
+    carrierFilterMode, setCarrierFilterMode, carrierTraitQuery, setCarrierTraitQuery, checkedIds,
+    setCheckedIds, confirmBatchDelete, setConfirmBatchDelete,
   } = useHerdFilterState('all', herdViewMode === 'by-breed' ? 'breed' : 'default');
   const [migrationModalState, setMigrationModalState] = useState<{
     mode: 'single' | 'multi-select';
@@ -404,74 +385,16 @@ export function HerdScreen({
   // The ear-number collision dialog sends the keeper here to change the species' uniqueness level.
   const [showSpeciesSettings, setShowSpeciesSettings] = useState(false);
 
-  // Print preview state
-  const [pedigreeDocMode, setPedigreeDocMode] = useState<'formal_certificate' | 'shareable_card'>(
-    'formal_certificate'
-  );
-  const [pedigreePrintOptions, setPedigreePrintOptions] = useState<PedigreePrintOptions>({
-    orientation: 'landscape',
-    showWeights: true,
-    arbaLbsOzDotNotation: false,
-    showGenotypes: false,
-    showBreederFooter: true,
-    breederContactLine: '',
-    showBreederLogo: true,
-    colorPreset: 'classic_sage',
-    borderStyle: 'classic_rule',
-    layoutPreset: 'classic_standard',
-  });
-  const [previewDoc, setPreviewDoc] = useState<{
-    title: string;
-    filename: string;
-    html: string;
-    isPedigree?: boolean;
-    isShowcase?: boolean;
-    hasGenetics?: boolean;
-    pedigreeSubject?: Animal;
-    cageCardSubject?: Animal;
-    birthCertSubject?: Animal;
-  } | null>(null);
-  const [showcaseOptions, setShowcaseOptions] = useState<{
-    scopeAllSpecies: boolean;
-    includePhotos: boolean;
-    includeGenotypes: boolean;
-    layoutMode: BreederShowcaseLayoutMode;
-  }>({
-    scopeAllSpecies: false,
-    includePhotos: true,
-    includeGenotypes: false,
-    layoutMode: 'showcase_and_sheet',
-  });
-  const [showcaseHydratedPhotos, setShowcaseHydratedPhotos] = useState<Record<string, string>>({});
-  const [birthCertOptions, setBirthCertOptions] = useState<{
-    companionFamilyName: string;
-    keepsakeMessage: string;
-    includePrimaryPhoto: boolean;
-  }>({
-    companionFamilyName: '',
-    keepsakeMessage: '',
-    includePrimaryPhoto: true,
-  });
-  const [familyPortraitPhotosByAnimalId, setFamilyPortraitPhotosByAnimalId] = useState<
-    Record<string, string>
-  >({});
-  const [includeThermalCageCardQr, setIncludeThermalCageCardQr] = useState(true);
-  const [pedigreeIncludePhotoOverride, setPedigreeIncludePhotoOverride] = useState<boolean>(
-    Boolean(settings.includePhotoOnPedigree)
-  );
-  const [hydratedPedigreePhoto, setHydratedPedigreePhoto] = useState<{
-    photoId: string;
-    dataUrl: string;
-  } | null>(null);
-  const [batchPrintSubjects, setBatchPrintSubjects] = useState<Animal[] | null>(null);
-  const [batchPrintOptions, setBatchPrintOptions] = useState<BatchPrintOptions>(() =>
-    buildDefaultBatchPrintOptions(
-      settings,
-      isAppRouteEnabled('cage-cards') ? undefined : { layout: 'stacked_pedigrees' }
-    )
-  );
-  const [batchHydratedPhotos, setBatchHydratedPhotos] = useState<Record<string, string>>({});
-  const [batchPhotoHydrating, setBatchPhotoHydrating] = useState(false);
+  const [
+    pedigreeDocMode, setPedigreeDocMode, pedigreePrintOptions, setPedigreePrintOptions,
+    previewDoc, setPreviewDoc, showcaseOptions, setShowcaseOptions, showcaseHydratedPhotos,
+    setShowcaseHydratedPhotos, birthCertOptions, setBirthCertOptions,
+    familyPortraitPhotosByAnimalId, setFamilyPortraitPhotosByAnimalId, includeThermalCageCardQr,
+    setIncludeThermalCageCardQr, pedigreeIncludePhotoOverride, setPedigreeIncludePhotoOverride,
+    hydratedPedigreePhoto, setHydratedPedigreePhoto, batchPrintSubjects, setBatchPrintSubjects,
+    batchPrintOptions, setBatchPrintOptions, batchHydratedPhotos, setBatchHydratedPhotos,
+    batchPhotoHydrating, setBatchPhotoHydrating,
+  ] = useHerdPrintState(settings);
 
   useEffect(() => {
     const photoSubject = previewDoc?.pedigreeSubject ?? previewDoc?.birthCertSubject;
@@ -698,24 +621,16 @@ export function HerdScreen({
   ]);
 
   // Quick Cage-Side Care/Weight Log state
-  const [showLogForm, setShowLogForm] = useState(false);
-  const [editingCareLogId, setEditingCareLogId] = useState<string | null>(null);
-  const editingCareLogBaseRevRef = useRef<number | null>(null);
-  const [logType, setLogType] = useState<CareLogType>('Weight Check');
-  const [logTitle, setLogTitle] = useState('');
-  const [logDateIso, setLogDateIso] = useState(todayDateIso());
-  const [logWeightInput, setLogWeightInput] = useState('');
-  const [logWeightUnit, setLogWeightUnit] = useState<WeightUnit>(effectiveWeightUnit);
-  const [logNotes, setLogNotes] = useState('');
-  const [logMedicationName, setLogMedicationName] = useState('');
-  const [logDosage, setLogDosage] = useState('');
-  const [logAdministrationRoute, setLogAdministrationRoute] = useState('');
-  const [logWithdrawalDays, setLogWithdrawalDays] = useState('');
-  const [logBodyConditionScore, setLogBodyConditionScore] = useState('');
-  const [logFamachaScore, setLogFamachaScore] = useState('');
-  const [logFecalEggCount, setLogFecalEggCount] = useState('');
-  const [logUltrasoundResult, setLogUltrasoundResult] = useState<UltrasoundResult>('');
-  const [logUltrasoundFetalCount, setLogUltrasoundFetalCount] = useState('');
+  const [
+    showLogForm, setShowLogForm, editingCareLogId, setEditingCareLogId, editingCareLogBaseRevRef,
+    logType, setLogType, logTitle, setLogTitle, logDateIso, setLogDateIso, logWeightInput,
+    setLogWeightInput, logWeightUnit, setLogWeightUnit, logNotes, setLogNotes, logMedicationName,
+    setLogMedicationName, logDosage, setLogDosage, logAdministrationRoute,
+    setLogAdministrationRoute, logWithdrawalDays, setLogWithdrawalDays, logBodyConditionScore,
+    setLogBodyConditionScore, logFamachaScore, setLogFamachaScore, logFecalEggCount,
+    setLogFecalEggCount, logUltrasoundResult, setLogUltrasoundResult, logUltrasoundFetalCount,
+    setLogUltrasoundFetalCount, resetLogFields,
+  ] = useHerdCareLogForm(effectiveWeightUnit);
 
   const todayIso = todayDateIso();
   const withdrawalByAnimalId = useMemo<Map<string, AnimalWithdrawalEvaluation>>(
@@ -1072,25 +987,6 @@ export function HerdScreen({
     }
   };
 
-  const resetLogFields = () => {
-    setEditingCareLogId(null);
-    setLogType('Weight Check');
-    setLogDateIso(todayDateIso());
-    setLogTitle('');
-    setLogWeightInput('');
-    setLogWeightUnit(effectiveWeightUnit);
-    setLogNotes('');
-    setLogMedicationName('');
-    setLogDosage('');
-    setLogAdministrationRoute('');
-    setLogWithdrawalDays('');
-    setLogBodyConditionScore('');
-    setLogFamachaScore('');
-    setLogFecalEggCount('');
-    setLogUltrasoundResult('');
-    setLogUltrasoundFetalCount('');
-  };
-
   useEffect(() => {
     setShowLogForm(false);
     resetLogFields();
@@ -1350,7 +1246,7 @@ export function HerdScreen({
       {/* Dedicated Single Animal Profile View */}
       {activeAnimal ? (
         <AnimalProfileView
-          {...{
+          deps={{
             WoolHarvestPanel,
             activeAlleleProvenance,
             activeAnimal,
@@ -1461,14 +1357,14 @@ export function HerdScreen({
                   placeholder={`Name, ${identifierSearchTerm}, reg, breed…`}
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  className="w-full min-h-[42px] pl-9 pr-9 py-2 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-sm"
+                  className="w-full min-h-11 pl-9 pr-9 py-2 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-sm"
                 />
                 {query && (
                   <button
                     type="button"
                     onClick={() => setQuery('')}
                     aria-label="Clear herd search"
-                    className="absolute right-1.5 top-1/2 -translate-y-1/2 min-h-[30px] min-w-[30px] rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
+                    className="absolute right-1.5 top-1/2 -translate-y-1/2 min-h-11 min-w-11 rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
                   >
                     <X className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
@@ -1485,7 +1381,7 @@ export function HerdScreen({
                   aria-label="Herd Status"
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value as HerdStatusFilter)}
-                  className="min-h-[32px] max-sm:min-h-[44px] px-2 py-0.5 rounded-lg bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] text-[11px] font-medium shrink-0 tabular-nums"
+                  className="min-h-11 px-2 py-0.5 rounded-lg bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] text-[11px] font-medium shrink-0 tabular-nums"
                 >
                   <option value="Active">Active ({activeCount})</option>
                   {cullCount > 0 || statusFilter === 'Cull' ? (
@@ -1502,7 +1398,7 @@ export function HerdScreen({
                   onChange={(e) =>
                     setSexFilter(e.target.value as 'all' | 'Male' | 'Female')
                   }
-                  className="min-h-[32px] max-sm:min-h-[44px] max-w-full px-2 py-0.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-[11px] font-medium shrink-0"
+                  className="min-h-11 max-w-full px-2 py-0.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-[11px] font-medium shrink-0"
                 >
                   <option value="all">All</option>
                   <option value="Male">{`${speciesProfile.maleLabel}s (${maleCount})`}</option>
@@ -1513,7 +1409,7 @@ export function HerdScreen({
                   aria-label="Age"
                   value={ageFilter}
                   onChange={(e) => setAgeFilter(e.target.value as HerdAgeFilter)}
-                  className="min-h-[32px] max-sm:min-h-[44px] max-w-full px-2 py-0.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-[11px] font-medium shrink-0"
+                  className="min-h-11 max-w-full px-2 py-0.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-[11px] font-medium shrink-0"
                 >
                   <option value="all">All ages</option>
                   {HERD_AGE_BRACKETS.map((bracket) => (
@@ -1549,7 +1445,7 @@ export function HerdScreen({
                     type="button"
                     aria-pressed={filterKey === key}
                     onClick={() => setFilterKey(filterKey === key ? 'all' : key)}
-                    className={`min-h-[32px] px-2 py-0.5 rounded-lg text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 tabular-nums ${
+                    className={`min-h-11 px-2 py-0.5 rounded-lg text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 tabular-nums ${
                       filterKey === key
                         ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
                         : key === 'Withdrawal' || key === 'NeedsAttention' || key === 'NeedsFix' || key === 'Conflicts'
@@ -1576,7 +1472,7 @@ export function HerdScreen({
                 aria-label="Sort herd list"
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as HerdSortOption)}
-                className="min-h-[42px] max-w-full px-3 py-2 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-medium shrink-0"
+                className="min-h-11 max-w-full px-3 py-2 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-medium shrink-0"
               >
                 <option value="default">Sort: Default Order</option>
                 <option value="conflicts_first">Sort: Conflicts First</option>
@@ -1609,7 +1505,7 @@ export function HerdScreen({
                   );
                 }}
                 title={`Saved for ${speciesProfile.name}: another species keeps its own choice`}
-                className="min-h-[42px] max-w-full px-3 py-2 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-medium shrink-0"
+                className="min-h-11 max-w-full px-3 py-2 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-medium shrink-0"
               >
                 <option value="together">Herd view: All breeds together</option>
                 <option value="by-breed">Herd view: One breed at a time</option>
@@ -1625,7 +1521,7 @@ export function HerdScreen({
                       aria-expanded={breedMenuOpen}
                       aria-controls={breedMenuOpen ? 'herd-breed-filter-listbox' : undefined}
                       onClick={() => setBreedMenuOpen((open) => !open)}
-                      className="min-h-[42px] max-w-full px-3 py-2 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-medium inline-flex items-center gap-1.5 shrink-0"
+                      className="min-h-11 max-w-full px-3 py-2 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-medium inline-flex items-center gap-1.5 shrink-0"
                     >
                       <span>{breedChoiceLabel}</span>
                       <ChevronDown
@@ -1649,7 +1545,7 @@ export function HerdScreen({
                             setBreedMenuOpen(false);
                             breedMenuButtonRef.current?.focus();
                           }}
-                          className={`w-full min-h-[36px] px-3 py-1.5 text-left text-xs font-medium whitespace-nowrap ${
+                          className={`w-full min-h-11 px-3 py-1.5 text-left text-xs font-medium whitespace-nowrap ${
                             breedFilter === ''
                               ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
                               : 'hover:bg-[var(--workspace-subtle)]'
@@ -1668,7 +1564,7 @@ export function HerdScreen({
                               setBreedMenuOpen(false);
                               breedMenuButtonRef.current?.focus();
                             }}
-                            className={`w-full min-h-[36px] px-3 py-1.5 text-left text-xs font-medium whitespace-nowrap ${
+                            className={`w-full min-h-11 px-3 py-1.5 text-left text-xs font-medium whitespace-nowrap ${
                               breedFilter === group.breed
                                 ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
                                 : 'hover:bg-[var(--workspace-subtle)]'
@@ -1687,7 +1583,7 @@ export function HerdScreen({
                               setBreedMenuOpen(false);
                               breedMenuButtonRef.current?.focus();
                             }}
-                            className={`w-full min-h-[36px] px-3 py-1.5 text-left text-xs font-medium whitespace-nowrap ${
+                            className={`w-full min-h-11 px-3 py-1.5 text-left text-xs font-medium whitespace-nowrap ${
                               breedFilter === HERD_NO_BREED_FILTER
                                 ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
                                 : 'hover:bg-[var(--workspace-subtle)]'
@@ -1720,7 +1616,7 @@ export function HerdScreen({
                     })
                   }
                   title="Preview, print stock sheet, or export a zero-server HTML For-Sale Catalog"
-                  className="min-h-[42px] max-w-full px-3.5 py-2 rounded-xl border border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)]/55 text-[var(--workspace-ink)] hover:brightness-105 text-xs font-semibold inline-flex items-center justify-center gap-1.5"
+                  className="min-h-11 max-w-full px-3.5 py-2 rounded-xl border border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)]/55 text-[var(--workspace-ink)] hover:brightness-105 text-xs font-semibold inline-flex items-center justify-center gap-1.5"
                 >
                   <Tag className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
                   <span>For-Sale Catalog ({forSaleCount})</span>
@@ -1732,7 +1628,7 @@ export function HerdScreen({
                   type="button"
                   onClick={onOpenBench}
                   title="Open fast sequential Bench entry mode (Shortcut: K)"
-                  className="min-h-[42px] max-w-full px-3.5 py-2 rounded-xl border border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] text-[var(--workspace-ink)] hover:brightness-105 text-xs font-semibold inline-flex items-center justify-center gap-1.5"
+                  className="min-h-11 max-w-full px-3.5 py-2 rounded-xl border border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] text-[var(--workspace-ink)] hover:brightness-105 text-xs font-semibold inline-flex items-center justify-center gap-1.5"
                 >
                   <ClipboardCheck className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
                   <span>Bench</span>
@@ -1757,7 +1653,7 @@ export function HerdScreen({
                   <button
                     type="button"
                     onClick={beginAddAnimal}
-                    className="min-h-[42px] max-w-full px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center justify-center gap-1.5"
+                    className="min-h-11 max-w-full px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center justify-center gap-1.5"
                   >
                     <Plus className="w-4 h-4 shrink-0" aria-hidden="true" />
                     <span>Add {speciesProfile.name}</span>
@@ -1842,7 +1738,7 @@ export function HerdScreen({
       )}
 
       <HerdOverlays
-        {...{
+        deps={{
             allAnimals,
             animals,
             cages,

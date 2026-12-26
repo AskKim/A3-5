@@ -550,7 +550,7 @@ describe('storage/cloudAppFolderSync — real provider transports', () => {
 
     vi.stubGlobal(
       'fetch',
-      vi.fn(async () => new Response('{"error":"quota failed"}', { status: 403 }))
+      vi.fn(async () => new Response('{"error":"storageQuotaExceeded"}', { status: 403 }))
     );
     await expect(drive.uploadJsonFile('a.json', '{}')).rejects.toMatchObject({
       provider: 'google_drive',

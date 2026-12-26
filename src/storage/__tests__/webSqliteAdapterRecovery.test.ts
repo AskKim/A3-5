@@ -221,6 +221,22 @@ describe('WebSqliteAdapter startup recovery', () => {
     expect(sqliteHeader(kv.get(IDB_PRIMARY_KEY) as Uint8Array)).toBe('SQLit');
   });
 
+  it('keeps a valid-header primary untouched when it cannot be opened, serving the mirror instead', async () => {
+    const kv = installInMemoryIdb();
+    const first = await bootEmpty(kv, 'recovery-tab-valid-header-1');
+    await first.replaceSnapshot(makeCompactSampleSnapshot());
+    const seeded = await first.loadSnapshot();
+    const intact = kv.get(IDB_PRIMARY_KEY) as Uint8Array;
+    // Valid SQLite header, torn tail: migration/read fails, but the file may hold the newest herd.
+    const torn = intact.slice(0, Math.floor(intact.byteLength / 2));
+    kv.set(IDB_PRIMARY_KEY, torn);
+    const second = new WebSqliteAdapter('recovery-tab-valid-header-2');
+    const restored = await second.initialize();
+    expect(restored.animals.length).toBe(seeded.animals.length);
+    expect(second.getCorruptionRecoveryNotice()).toContain('could not be read');
+    expect(kv.get(IDB_PRIMARY_KEY)).toEqual(torn);
+  });
+
   it('pauses auto-seed on a corrupt file with no mirror and reports the corruption', async () => {
     const kv = installInMemoryIdb();
     kv.set(IDB_PRIMARY_KEY, JUNK_BYTES);

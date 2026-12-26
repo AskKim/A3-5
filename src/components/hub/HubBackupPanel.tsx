@@ -47,6 +47,9 @@ interface HubBackupPanelProps {
   backupVaultEnabled: boolean;
   /** False when `binder-export` is hidden, so the complete archive button cannot promise binders. */
   binderExportEnabled: boolean;
+  /** The keeper's per-backup binder choice; unchecking skips the slow pages (batch 11). */
+  includeBindersInBackup: boolean;
+  setIncludeBindersInBackup: Dispatch<SetStateAction<boolean>>;
   baseId: string;
   cryptoSupported: boolean;
   encryptBackupExport: boolean;
@@ -116,6 +119,8 @@ export function HubBackupPanel({
   backupSyncStatus,
   backupVaultEnabled,
   binderExportEnabled,
+  includeBindersInBackup,
+  setIncludeBindersInBackup,
   baseId,
   cryptoSupported,
   encryptBackupExport,
@@ -168,6 +173,7 @@ export function HubBackupPanel({
   const coldStorePhotoCount = coldStoreBundles.reduce((acc, b) => acc + (b.photoCount || 0), 0);
   const totalArchivePhotos = allPhotos.length + coldStorePhotoCount;
   const backupErrorRef = useRef<HTMLDivElement | null>(null);
+  const completeBackupRef = useRef<HTMLButtonElement | null>(null);
   const backupFeedbackRef = useRef<HTMLDivElement | null>(null);
   // The ZIP buttons sit far below the start of the backup card; bring a new error or saved
   // confirmation into view so a phone keeper sees it beside the button pressed.
@@ -270,7 +276,7 @@ export function HubBackupPanel({
         <div className={CLASSES.s}>
           <label
             htmlFor={`${baseId}-backup-encrypt-toggle`}
-            className={`flex items-center gap-2 ${CLASSES.R} cursor-pointer`}
+            className={`flex flex-wrap items-center gap-2 ${CLASSES.R} cursor-pointer`}
           >
             <input
               id={`${baseId}-backup-encrypt-toggle`}
@@ -364,20 +370,44 @@ export function HubBackupPanel({
             </span>
           </span>
         </label>
+        <label
+          htmlFor={`${baseId}-backup-include-binders`}
+          className="flex items-start gap-2 pt-1 text-base font-medium text-[var(--workspace-ink)] cursor-pointer"
+        >
+          <input
+            id={`${baseId}-backup-include-binders`}
+            type="checkbox"
+            checked={includeBindersInBackup}
+            onChange={(e) => setIncludeBindersInBackup(e.target.checked)}
+            className="mt-0.5 shrink-0 rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
+          />
+          <span>
+            Include printable Binder pages in the complete backup
+            <span className="block text-base font-normal text-[var(--workspace-muted)]">
+              A readable page per animal in the .ZIP. On a big herd this is the slow,
+              heavy part — uncheck for a faster backup; records and photos stay.
+            </span>
+          </span>
+        </label>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
         <button
+          ref={completeBackupRef}
           type="button"
           disabled={zipExportBusy !== null || archiveExportLock.isSubmitting}
           aria-busy={zipExportBusy === 'complete'}
-          onClick={() => void handleDownloadCompleteZip()}
+          onClick={() =>
+            void handleDownloadCompleteZip().finally(() =>
+              completeBackupRef.current?.focus({ preventScroll: true })
+            )
+          }
           title={
             binderExportEnabled
               ? 'Database JSON, records CSV, animal photos, and Binder .HTM per species'
               : 'Database JSON, records CSV, and animal photos'
           }
-          className={`${CLASSES.H} ${CLASSES.r} text-base ${CLASSES.S} ${CLASSES.p} gap-1.5`}
+          className="sticky bottom-20 md:static z-(--z-sticky) self-start min-h-[48px] px-3.5 py-2.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-base font-semibold shadow-md disabled:opacity-60 inline-flex items-center justify-center gap-1.5"
         >
           <Archive className={HUB_SHRINK_ICON_CLASS} aria-hidden="true" />
           <span>

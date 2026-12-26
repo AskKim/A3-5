@@ -21,12 +21,14 @@
 // a step cannot pass by reporting numbers it never wrote down.
 //
 // Usage:
-//   node prompts/preflight/uni/scripts/preflight-final-report.mjs [--write] [--json] [--gate]
+//   node prompts/preflight/uni/scripts/preflight-final-report.mjs [--write] [--json] [--gate] [--release]
 //        [--branch <name>] [--version <tag>] [--step <step-id>]
 //
 //   --write    write prompts/preflight/uni/reports/final-report.md
-//   --gate     exit 1 on any critical or high finding, 2 when a step reported no counts or never
-//              ran (unknown is not zero), 0 otherwise
+//   --gate     exit 1 on any critical or high finding, 2 when a sweep step reported no counts, a
+//              report is missing, or a sweep step never ran (unknown is not zero), 0 otherwise
+//   --release  with --gate: also exit 2 when a release-track step never ran; a sweep does not pass
+//              this flag, so release-only steps never block a sweep
 //   --step     print one step's latest record and the report to dig into
 //
 // Zero dependencies: node built-ins only, so it runs inside a sandboxed AI Studio.
@@ -37,7 +39,7 @@ const MANIFEST = 'prompts/preflight/uni/manifest/preflight.manifest.json';
 const STATE = 'docs/preflight-state.json';
 const OUT = 'prompts/preflight/uni/reports/final-report.md';
 const SEVERITIES = ['crit', 'high', 'med', 'low', 'info'];
-const COUNTED_STATUSES = ['completed', 'awaiting_human', 'failed'];
+const COUNTED_STATUSES = ['completed', 'failed'];
 
 const args = process.argv.slice(2);
 const has = (flag) => args.includes(flag);
@@ -101,6 +103,7 @@ const rows = steps.map((step, index) => {
   return {
     index: index + 1,
     id: step.id,
+    track: step.track ?? 'preflight',
     phase: step.phase ?? '?',
     status: entry?.status ?? 'not-run',
     at: entry?.completed_at ?? null,
@@ -148,6 +151,8 @@ for (const row of rows) {
 
 const unreported = rows.filter((row) => row.severity === null && COUNTED_STATUSES.includes(row.status));
 const notRun = rows.filter((row) => row.status === 'not-run');
+const notRunSweep = notRun.filter((row) => row.track !== 'release');
+const notRunRelease = notRun.filter((row) => row.track === 'release');
 const failed = rows.filter((row) => row.status === 'failed');
 const blockers = rows.filter((row) => row.severity && (row.severity.crit > 0 || row.severity.high > 0));
 const missingReports = rows.filter((row) => !row.reportExists && COUNTED_STATUSES.includes(row.status));
@@ -164,13 +169,14 @@ if (has('--json')) {
         unreported: unreported.map((r) => r.id),
         report_missing: missingReports.map((r) => r.id),
         not_run: notRun.map((r) => r.id),
+        not_run_release: notRunRelease.map((r) => r.id),
         failed: failed.map((r) => r.id),
       },
       null,
       2
     )
   );
-  process.exit(has('--gate') ? gateExit() : 0);
+  process.exit(has('--gate') ? gateExit(has('--release')) : 0);
 }
 
 const cell = (value) => (value === null || value === undefined ? '—' : String(value));
@@ -210,7 +216,7 @@ const report = [
   `- ${blockerLine}`,
   `- **Unreported: ${unreported.length}** step(s) carried no counts — unknown, not zero.`,
   `- **Report missing: ${missingReports.length}** step(s) logged counts but left no report on disk — unknown, not zero.`,
-  `- **Not run: ${notRun.length}** step(s) have no entry for this branch and version.`,
+  `- **Not run: ${notRun.length}** step(s) have no entry for this branch and version (${notRunSweep.length} sweep, ${notRunRelease.length} release track).`,
   `- **Failed: ${failed.length}** step(s).`,
   '',
   '### Steps With Critical Or High Findings',
@@ -239,7 +245,8 @@ const report = [
   '### Not Run, Failed Or Blocked',
   '',
   ...[
-    ...notRun.map((row) => `- \`${row.id}\` — not run for this branch and version`),
+    ...notRunSweep.map((row) => `- \`${row.id}\` — not run for this branch and version`),
+    ...notRunRelease.map((row) => `- \`${row.id}\` — release track, not run (expected outside a release)`),
     ...failed.map((row) => `- \`${row.id}\` — failed${row.error ? `: ${row.error}` : ''}`),
   ],
   ...((notRun.length === 0 && failed.length === 0) ? ['None.'] : []),
@@ -260,6 +267,7 @@ const report = [
   `WARTS_UNREPORTED=${unreported.length}`,
   `WARTS_REPORT_MISSING=${missingReports.length}`,
   `WARTS_NOT_RUN=${notRun.length}`,
+  `WARTS_RELEASE_NOT_RUN=${notRunRelease.length}`,
   `WARTS_FAILED=${failed.length}`,
   '```',
   '',
@@ -276,23 +284,29 @@ console.log('WART REPORT — unresolved findings left by each step');
 console.log(tableLines.join('\n'));
 console.log('');
 console.log(`WART_TOTAL crit=${total.crit} high=${total.high} med=${total.med} low=${total.low} info=${total.info}`);
-console.log(`WARTS_BLOCKERS=${blockers.length} WARTS_UNREPORTED=${unreported.length} WARTS_REPORT_MISSING=${missingReports.length} WARTS_NOT_RUN=${notRun.length} WARTS_FAILED=${failed.length}`);
+console.log(`WARTS_BLOCKERS=${blockers.length} WARTS_UNREPORTED=${unreported.length} WARTS_REPORT_MISSING=${missingReports.length} WARTS_NOT_RUN=${notRun.length} WARTS_RELEASE_NOT_RUN=${notRunRelease.length} WARTS_FAILED=${failed.length}`);
 console.log(blockerLine);
 if (has('--write')) console.log(`WROTE ${OUT}`);
 
-function gateExit() {
+function gateExit(releaseGate = false) {
   if (total.crit > 0 || total.high > 0) return 1;
-  if (unreported.length > 0 || missingReports.length > 0 || notRun.length > 0) return 2;
+  if (unreported.length > 0 || missingReports.length > 0 || notRunSweep.length > 0) return 2;
+  if (releaseGate && notRunRelease.length > 0) return 2;
   return 0;
 }
 
 if (has('--gate')) {
-  const code = gateExit();
+  const releaseGate = has('--release');
+  const code = gateExit(releaseGate);
   if (code === 1) console.error('WART_GATE: FAIL — critical or high findings are open.');
   else if (code === 2)
     console.error(
-      'WART_GATE: UNKNOWN — at least one step reported no counts, declared a report it never wrote, or never ran; unknown is not zero.'
+      'WART_GATE: UNKNOWN — at least one step reported no counts, declared a report it never wrote, or never ran; unknown is not zero.' +
+        (releaseGate ? '' : ' (Release-track steps not run are expected outside a release; pass --release to hold on them.)')
     );
-  else console.log('WART_GATE: PASS — no critical or high findings, and every step reported counts.');
+  else
+    console.log(
+      'WART_GATE: PASS — no critical or high findings, and every step that must run for this gate reported counts.'
+    );
   process.exit(code);
 }

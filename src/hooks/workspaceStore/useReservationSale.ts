@@ -23,7 +23,7 @@ import type {
   LedgerEntry,
   WaitlistEntry,
 } from '../../domain/models';
-import { generateUuid, todayDateIso } from '../../domain/models';
+import { isSameSpecies, todayDateIso } from '../../domain/models';
 import { diffEntityFieldsToOperations, type SyncOperation } from '../../domain/syncOutbox';
 import { localSaveNotice } from '../../app/localSaveNotice';
 import { runMutation } from './slicePorts';
@@ -70,16 +70,31 @@ export async function completeReservationSaleAction(
       (r) => r.id === params.reservationId
     );
     if (!target) return false;
+    const saleRef = target.agreementNumber || target.id;
+    // Double-submit / already settled: a second completion must not book income again (9.4).
+    if (target.status === 'Picked Up / Completed' || target.status === 'Cancelled') {
+      deps.notify(`Sale ${saleRef} is already ${target.status}.`);
+      return false;
+    }
 
     const ts = deps.nowIsoUtc();
     const completedDateIso = (params.completedDateIso || '').trim() || todayDateIso();
-    const finalPaidCents = Math.max(target.totalPriceCents, target.depositPaidCents);
-    let ledgerEntryId = target.ledgerEntryId;
+    const finiteCents = (v: number) => (Number.isFinite(v) ? v : 0);
+    const finalPaidCents = Math.max(0, finiteCents(target.totalPriceCents), finiteCents(target.depositPaidCents));
+    // A prior partial commit may have landed the income row without the reservation update;
+    // adopt that row instead of booking a second one on retry.
+    const priorLedger = (latestSnapshot.ledgerEntries ?? []).find(
+      (e) =>
+        e.category === 'animal_sale' &&
+        e.notes === `Completed reservation ${saleRef}`
+    );
+    let ledgerEntryId = target.ledgerEntryId || priorLedger?.id;
     const outboxOps: SyncOperation[] = [];
+    let wroteAny = false;
 
     try {
       if (params.recordLedgerIncome && finalPaidCents > 0 && !ledgerEntryId) {
-        const newLedgerId = generateUuid();
+        const newLedgerId = `reservation-sale-${target.id}`;
         const ledgerRev = deps.nextEntityRev(newLedgerId);
         const ledgerEntry: LedgerEntry = {
           id: newLedgerId,
@@ -92,12 +107,13 @@ export async function completeReservationSaleAction(
           vendorOrParty: target.clientName,
           linkedAnimalId: target.animalId,
           linkedBreedingId: target.breedingId,
-          notes: `Completed reservation ${target.agreementNumber || target.id}`,
+          notes: `Completed reservation ${saleRef}`,
           _rev: ledgerRev,
           createdAt: ts,
           updatedAt: ts,
         };
         await deps.getAdapter().saveLedgerEntry(ledgerEntry);
+        wroteAny = true;
         outboxOps.push(
           ...diffEntityFieldsToOperations({
             entityType: 'ledgerEntry',
@@ -114,7 +130,7 @@ export async function completeReservationSaleAction(
 
       if (params.markAnimalSold !== false && target.animalId) {
         const animalPrev = latestSnapshot.animals.find((a) => a.id === target.animalId);
-        if (animalPrev) {
+        if (animalPrev && isSameSpecies(animalPrev.species, target.species)) {
           const animalRev = deps.nextEntityRev(animalPrev.id, animalPrev._rev);
           const updatedAnimal: Animal = {
             ...animalPrev,
@@ -126,6 +142,7 @@ export async function completeReservationSaleAction(
             updatedAt: ts,
           };
           await deps.getAdapter().saveAnimal(updatedAnimal);
+        wroteAny = true;
           outboxOps.push(
             ...diffEntityFieldsToOperations({
               entityType: 'animal',
@@ -144,7 +161,7 @@ export async function completeReservationSaleAction(
         const waitPrev = (latestSnapshot.waitlistEntries ?? []).find(
           (w) => w.id === target.waitlistEntryId
         );
-        if (waitPrev && waitPrev.status !== 'Fulfilled') {
+        if (waitPrev && waitPrev.status !== 'Fulfilled' && isSameSpecies(waitPrev.species, target.species)) {
           const waitRev = deps.nextEntityRev(waitPrev.id, waitPrev._rev);
           const updatedWait: WaitlistEntry = {
             ...waitPrev,
@@ -153,6 +170,7 @@ export async function completeReservationSaleAction(
             updatedAt: ts,
           };
           await deps.getAdapter().saveWaitlistEntry(updatedWait);
+        wroteAny = true;
           outboxOps.push(
             ...diffEntityFieldsToOperations({
               entityType: 'waitlistEntry',
@@ -179,6 +197,7 @@ export async function completeReservationSaleAction(
         updatedAt: ts,
       };
       await deps.getAdapter().saveAnimalReservation(updatedRes);
+        wroteAny = true;
       outboxOps.push(
         ...diffEntityFieldsToOperations({
           entityType: 'animalReservation',
@@ -198,6 +217,15 @@ export async function completeReservationSaleAction(
       );
       return true;
     } catch (err) {
+      if (wroteAny) {
+        // Part of the sale landed. Reload so a retry sees it (and adopts the income row
+        // instead of double-booking), and say plainly that it partly saved.
+        try { await deps.reloadFromAdapter(); } catch { /* retry still guarded by status/ledger */ }
+        deps.notify(
+          `Sale ${saleRef} partly saved. Tap Complete again to finish; income will not be counted twice.`
+        );
+        return false;
+      }
       deps.reportPersistenceFailure(`complete sale ${target.agreementNumber}`, err);
       return false;
     }

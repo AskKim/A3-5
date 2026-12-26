@@ -17,6 +17,8 @@ import { sha256HexPure, sha256HexTextStream } from '@engine/primitives/crypto';
 export { sha256HexPure };
 import {
   isSvgImageInput,
+  rasterMimeTypeFromBytes,
+  sanitizeColdKey,
   MAX_JSON_BACKUP_BYTES,
   MAX_ZIP_ARCHIVE_BYTES,
   safeUnzipArchiveStrict,
@@ -289,7 +291,7 @@ export function buildColdStoreBundle(
     targets.length === 1
       ? sanitizeArchiveSegment(`${firstAnimal.species}-${firstAnimal.tattoo || firstAnimal.name}`, 'animal')
       : sanitizeArchiveSegment(`${firstAnimal.species}-cohort-${targets.length}`, 'cohort');
-  const coldKey = options.coldKey || `cold-${stamp}-${baseSlug}-${generateUuid().slice(0, 6)}`;
+  const coldKey = sanitizeColdKey(options.coldKey) || `cold-${stamp}-${baseSlug}-${generateUuid().slice(0, 6)}`;
   const fileName = `${coldKey}.cold.zip`;
 
   const offloadedPhotos = (snapshot.animalPhotos ?? []).filter((p) => targetIdSet.has(p.animalId));
@@ -487,8 +489,8 @@ export function buildColdStoreBundle(
 
 /**
  * Validates one `cold-store-bundle.json` root: the forward-schema refusal comes first, then the checksum
- * every bundle this build writes carries. A bundle that claims the current schema without a checksum
- * was edited or rebuilt by something else, so it is refused rather than accepted as "nothing to
+ * every bundle this build writes carries. A bundle without a checksum
+ * was edited, rebuilt by something else, or relabelled to an older stamp, so it is refused rather than accepted as "nothing to
  * verify" — the silent path that used to let an unverifiable archive restore clean.
  */
 function validateArchiveBundleRoot(parsed: Record<string, unknown>): {
@@ -500,9 +502,9 @@ function validateArchiveBundleRoot(parsed: Record<string, unknown>): {
 
   const declaredChecksum =
     typeof parsed.checksumSha256 === 'string' ? parsed.checksumSha256.trim().toLowerCase() : '';
-  const declaresCurrentSchema =
-    declaredSchemaVersion !== null && declaredSchemaVersion >= CURRENT_BACKUP_SCHEMA_VERSION;
-  if (!declaredChecksum && declaresCurrentSchema) {
+  // No checksum, no restore — whatever schema stamp the bundle claims. Relabelling a tampered
+  // bundle to v3-v5, or stripping its stamp, must not dodge verification.
+  if (!declaredChecksum) {
     throw new Error(
       'Cold-store bundle is missing its SHA-256 checksum, so it cannot be verified. It was not restored — re-export it from the app instead.'
     );
@@ -611,7 +613,7 @@ export function extractColdIndexMetadataOnly(
   const rawManifest = Array.isArray(parsed.photoManifest) ? parsed.photoManifest : [];
 
   return {
-    coldKey: sanitizeSingleLineText(String(parsed.coldKey || ''), 160) || 'archive',
+    coldKey: sanitizeColdKey(parsed.coldKey) || 'archive',
     fileName: sanitizeSingleLineText(fileName, 260) || 'herd.cold.zip',
     createdAtIso: sanitizeSingleLineText(String(parsed.createdAtIso || ts), 64) || ts,
     schemaVersion: declaredSchemaVersion ?? CURRENT_BACKUP_SCHEMA_VERSION,
@@ -640,22 +642,6 @@ export function extractColdIndexMetadataOnly(
   };
 }
 
-/**
- * The image type the first bytes actually are, or null when they are not a raster image at all.
- * The manifest's `mimeType` is only a claim; this is the proof, so a renamed text file is refused.
- */
-function rasterMimeTypeFromBytes(bytes: Uint8Array): string | null {
-  const byteAt = (i: number) => bytes[i] ?? 0;
-  const ascii = (from: number, len: number) => String.fromCharCode(...bytes.slice(from, from + len));
-  if (byteAt(0) === 0x89 && byteAt(1) === 0x50 && byteAt(2) === 0x4e && byteAt(3) === 0x47) return 'image/png';
-  if (byteAt(0) === 0xff && byteAt(1) === 0xd8 && byteAt(2) === 0xff) return 'image/jpeg';
-  if (byteAt(0) === 0x47 && byteAt(1) === 0x49 && byteAt(2) === 0x46 && byteAt(3) === 0x38) return 'image/gif';
-  if (byteAt(0) === 0x42 && byteAt(1) === 0x4d) return 'image/bmp';
-  if (bytes.length >= 12 && ascii(0, 4) === 'RIFF' && ascii(8, 4) === 'WEBP') return 'image/webp';
-  if (bytes.length >= 12 && ascii(4, 4) === 'ftyp') return 'image/avif';
-  return null;
-}
-
 /** Decodes one archived animal bundle. */
 export function unpackColdStoreBundle(
   zipBytes: Uint8Array,
@@ -671,8 +657,13 @@ export function unpackColdStoreBundle(
     throw new Error(sizeCheck.error);
   }
 
-  const unzipped = safeUnzipArchiveStrict(zipBytes, { archiveName: 'herd.cold.zip' });
-  const bundleEntry = unzipped['cold-store-bundle.json'];
+  // Two passes: read the bundle index first, then inflate only the photos it names, so an
+  // unreferenced entry is never retained in memory.
+  const indexOnly = safeUnzipArchiveStrict(zipBytes, {
+    archiveName: 'herd.cold.zip',
+    entryFilter: (entryPath) => entryPath === 'cold-store-bundle.json',
+  });
+  const bundleEntry = indexOnly['cold-store-bundle.json'];
   if (!bundleEntry) {
     throw new Error(COLD_STORE_MISSING_METADATA_MESSAGE);
   }
@@ -692,6 +683,15 @@ export function unpackColdStoreBundle(
   }
 
   const { declaredSchemaVersion } = validateArchiveBundleRoot(parsed);
+  const manifestPaths = new Set(
+    (Array.isArray(parsed.photoManifest) ? parsed.photoManifest : [])
+      .map((e) => sanitizeSingleLineText(String((e as Record<string, unknown> | null)?.archivePath || ''), 400))
+      .filter(Boolean)
+  );
+  const unzipped = safeUnzipArchiveStrict(zipBytes, {
+    archiveName: 'herd.cold.zip',
+    entryFilter: (entryPath) => entryPath === 'cold-store-bundle.json' || manifestPaths.has(entryPath),
+  });
 
   // Re-normalize animals & care logs through existing pure parser
   const normalizedSnap = parseWorkspaceBackupJson(
@@ -733,7 +733,7 @@ export function unpackColdStoreBundle(
   const rawManifest = Array.isArray(parsed.photoManifest) ? parsed.photoManifest : [];
   // The bundle carries no file name of its own; its cold-store key is how the keeper knows it.
   const archiveFileName =
-    sanitizeSingleLineText(String(parsed.coldKey || ''), 160) || 'the archived herd bundle';
+    sanitizeColdKey(parsed.coldKey) || 'the archived herd bundle';
   const refusedPhotos: NonNullable<UnpackedColdStoreBundle['refusedPhotos']> = [];
   const refusePhotoEntry = (archivePath: string, reason: 'missing' | 'not-a-raster-image' | 'svg') =>
     refusedPhotos.push({ archivePath, fileName: archiveFileName, reason });
@@ -785,7 +785,7 @@ export function unpackColdStoreBundle(
   }
 
   return {
-    coldKey: sanitizeSingleLineText(String(parsed.coldKey || ''), 160) || 'archive',
+    coldKey: sanitizeColdKey(parsed.coldKey) || 'archive',
     createdAtIso: sanitizeSingleLineText(String(parsed.createdAtIso || ts), 64) || ts,
     schemaVersion: declaredSchemaVersion ?? CURRENT_BACKUP_SCHEMA_VERSION,
     checksumSha256: String(parsed.checksumSha256 || ''),
@@ -937,7 +937,7 @@ export function rebuildColdStoreBundlesFromRestoredSnapshot(
 ): { snapshot: WorkspaceSnapshot; bundles: RebuiltColdStoreBundle[]; animalCount: number } {
   const idsByKey = new Map<string, string[]>();
   for (const animal of snapshot.animals) {
-    const key = animal.offloadedColdKey;
+    const key = sanitizeColdKey(animal.offloadedColdKey);
     if (!key) continue;
     const ids = idsByKey.get(key);
     if (ids) ids.push(animal.id);

@@ -13,7 +13,7 @@
     "src/hooks/__tests__/deepLinkRouteNotice.test.ts",
     "docs/agent/rules/SWEEP_RULED_OUT_AND_PHASES.md",
     "prompts/preflight/uni/manifest/preflight.manifest.json",
-    "prompts/preflight/uni/pf-release-uni.md",
+    "prompts/preflight/uni/pf-launcher.md",
     "prompts/preflight/uni/run/ver-update.md",
     "src/app/README.md",
     "src/app/__tests__/adminModuleReference.test.ts",

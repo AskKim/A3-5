@@ -36,7 +36,7 @@ interface HostTelemetryStripProps extends Pick<DevelopmentScreenProps, 'snapshot
 export function HostTelemetryStrip({ assessment, snapshot, storageStatus, opfsSupported, baseId, connectivity, pwaUpdate, subunitOpen, toggleSubunit, collectionFootprint, workload, pendingOutboxCount, unresolvedConflictCount }: HostTelemetryStripProps) {
   return (
       <section
-        aria-label="Host telemetry summary"
+        aria-labelledby={`${baseId}-telemetry-heading`}
         className={`${CLASSES.n} ${CLASSES.v} p-4 sm:p-5 space-y-4`}
       >
         <button
@@ -47,10 +47,13 @@ export function HostTelemetryStrip({ assessment, snapshot, storageStatus, opfsSu
           className={`w-full min-h-[24px] text-left flex ${CLASSES.r} gap-3 group`}
         >
           <div className={`min-w-0 flex-1 ${CLASSES.k} gap-x-3 gap-y-1`}>
-            <span className={`inline-flex items-center gap-1.5 font-display text-sm ${CLASSES.z}`}>
+            <h2
+              id={`${baseId}-telemetry-heading`}
+              className={`inline-flex items-center gap-1.5 font-display text-sm ${CLASSES.z}`}
+            >
               <Activity className={`w-4 h-4 ${CLASSES.m}`} aria-hidden="true" />
               Host Telemetry Summary
-            </span>
+            </h2>
             <span className={`font-mono text-[11px] ${CLASSES.J}`}>
               Tier {assessment.tier} ·{' '}
               {storageStatus?.supported && storageStatus.quotaBytes > 0

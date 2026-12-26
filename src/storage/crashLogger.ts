@@ -46,7 +46,8 @@ import {
   writeRingBufferSync,
   type SessionHeartbeat,
 } from './crashLogStore';
-import { getSafeLocalStorage } from './storageProbes';
+import { getSafeLocalStorage, getSafeSessionStorage } from './storageProbes';
+import { scopeStorageKey } from './storageNamespace';
 import { markBootStable, recordBootEntry } from './bootLog';
 
 export type {
@@ -191,6 +192,12 @@ export function markCleanSessionExit(): void {
     memoryIntervalId = null;
   }
   updateSessionHeartbeat(false);
+  // A clean exit is not an interrupted boot (Helium 7-8).
+  try {
+    getSafeSessionStorage()?.removeItem(scopeStorageKey('pedigree_pending_boot_ts'));
+  } catch {
+    // Blocked session storage: the guard's own pagehide handler already tried.
+  }
 }
 
 /** Detects a killed or crashed previous session from the heartbeat. */
@@ -219,6 +226,7 @@ export function inspectPreviousSessionUncleanExit(): DiagnosticLogEntry | null {
             : ''
         }). ${reasonHint}`,
         details: {
+          backgrounded: Boolean(prev.backgrounded),
           previousSessionId: prev.sessionId,
           lastRoute: prev.lastRoute,
           lastHeapPercent: prev.lastHeapPercent,
@@ -527,8 +535,10 @@ export function installGlobalCrashHandlers(): void {
     }
   };
 
-  const handleCleanBackgroundHide = () => {
-    markCleanSessionExit();
+  const handleBackgroundHide = () => {
+    // Backgrounding is not a clean exit: if the OS kills the hidden tab, the next boot
+    // must still see an active (backgrounded) heartbeat and report the kill.
+    updateSessionHeartbeat(true, true);
     notifyBackgroundTransition('hidden');
   };
 
@@ -551,7 +561,7 @@ export function installGlobalCrashHandlers(): void {
 
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') {
-      handleCleanBackgroundHide();
+      handleBackgroundHide();
     } else {
       updateSessionHeartbeat(true);
       void sampleMemoryPressure();

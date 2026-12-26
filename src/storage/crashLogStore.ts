@@ -40,6 +40,7 @@ import {
   getSafeStorageManager,
   isQuotaExceededError,
   trackActiveIdbConnection,
+  isVersionError,
   triggerIndexedDbOpfsDump,
 } from './storageProbes';
 import { runTrackedTx } from '@engine/storage/trackedTransaction';
@@ -78,7 +79,7 @@ const MAX_IDB_ENTRIES = 500;
  * Verbose memory samples are kept in memory only. They are the highest-volume writer and the least
  * useful thing to keep: persisting them was evicting real errors from the 500-entry window.
  */
-export const MAX_IN_MEMORY_DEBUG_ENTRIES = 30;
+const MAX_IN_MEMORY_DEBUG_ENTRIES = 30;
 /** One pressure log per condition per cooldown; a sustained 75% heap must not log every tick. */
 const PRESSURE_LOG_COOLDOWN_MS = 10 * 60_000;
 /** Writes between in-session retention prunes; see `scheduleRetentionPrune`. */
@@ -116,6 +117,8 @@ const DEFAULT_CONFIG: DiagnosticConfig = {
 export interface SessionHeartbeat {
   sessionId: string;
   active: boolean;
+  /** True when last seen backgrounded: a later kill is still an unclean exit, not a clean one. */
+  backgrounded?: boolean;
   startedAtMs: number;
   lastAliveMs: number;
   lastRoute: string;
@@ -150,7 +153,7 @@ export function setFallbackConsoleError(fn: ((...args: unknown[]) => void) | nul
   fallbackConsoleError = fn;
 }
 
-export function reportLoggerSelfFailure(message: string, error?: unknown): void {
+function reportLoggerSelfFailure(message: string, error?: unknown): void {
   if (reportingFallback || reportedSelfFailures.has(message)) return;
   reportedSelfFailures.add(message);
   reportingFallback = true;
@@ -188,11 +191,6 @@ export function appendInMemoryDebugEntry(entry: DiagnosticLogEntry): void {
   while (inMemoryDebugEntries.length > MAX_IN_MEMORY_DEBUG_ENTRIES) {
     inMemoryDebugEntries.shift();
   }
-}
-
-/** A copy of the in-memory debug entries, so callers cannot mutate the shared ring. */
-export function getInMemoryDebugEntries(): DiagnosticLogEntry[] {
-  return [...inMemoryDebugEntries];
 }
 
 const subscribers = new Set<() => void>();
@@ -365,7 +363,9 @@ export function resetAsyncErrorToastsForTests(): void {
 /** Records the active route on subsequent diagnostic entries. */
 export function setCurrentDiagnosticRoute(route: string): void {
   currentRoute = route || 'unknown';
-  updateSessionHeartbeat(true);
+  const hidden =
+    typeof document !== 'undefined' && document.visibilityState === 'hidden';
+  updateSessionHeartbeat(true, hidden);
 }
 
 /** Reads the stored diagnostic config, falling back to defaults. */
@@ -508,9 +508,10 @@ export async function captureMemoryAndStorageSample(): Promise<MemorySample> {
 export function isMemoryLikeError(errOrMessage: unknown): boolean {
   const text =
     errOrMessage instanceof Error
-      ? `${errOrMessage.name} ${errOrMessage.message} ${errOrMessage.stack || ''}`
+      ? `${errOrMessage.name} ${errOrMessage.message}`
       : String(errOrMessage ?? '');
-  return /out of memory|oom|allocation failed|array buffer allocation|rangeerror|quotaexceeded|ns_error_dom_quota|datacloneerror|maximum call stack|cannot allocate|memory/i.test(
+  // OOM/allocation-specific only: bare "memory" and every RangeError mislabelled ordinary bugs.
+  return /out of memory|\boom\b|allocation failed|array buffer allocation|cannot allocate|insufficient memory|low memory|memory limit|quotaexceeded|ns_error_dom_quota/i.test(
     text
   );
 }
@@ -777,7 +778,7 @@ function openLogsIdbNamed(dbName: string): Promise<IDBDatabase> {
       };
       req.onerror = () => {
         const err = req.error;
-        if (err && (err.name === 'VersionError' || /version/i.test(String(err.message || '')))) {
+        if (isVersionError(err)) {
           triggerIndexedDbOpfsDump(dbName, 'Diagnostics IndexedDB VersionError');
         }
         if (settled) return;
@@ -1116,7 +1117,7 @@ export function getCurrentDiagnosticRoute(): string {
   return currentRoute;
 }
 
-export function updateSessionHeartbeat(active: boolean): void {
+export function updateSessionHeartbeat(active: boolean, backgrounded = false): void {
   const ls = getSafeLocalStorage();
   if (!ls) return;
   try {
@@ -1124,6 +1125,7 @@ export function updateSessionHeartbeat(active: boolean): void {
     const hb: SessionHeartbeat = {
       sessionId: SESSION_ID,
       active,
+      backgrounded: active && backgrounded,
       startedAtMs: SESSION_STARTED_AT_MS,
       lastAliveMs: Date.now(),
       lastRoute: currentRoute,

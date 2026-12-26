@@ -27,11 +27,8 @@ import { SyncConflictSliceProvider } from '../../hooks/workspaceStore/syncConfli
 import { VaultSliceProvider } from '../../hooks/workspaceStore/vaultSlice';
 import { SyncStateSliceProvider } from '../../hooks/workspaceStore/syncStateSlice';
 import {
-  buildCompleteBackupZipOffThread,
   buildCompleteBackupZipToOpfsTmpOffThread,
   buildImporterWorkerSnapshot,
-  buildPhotosOnlyZipOffThread,
-  buildPhotosOnlyZipToOpfsTmpOffThread,
   inspectBackupArchiveOffThread,
 } from '../../app/ports/offThreadWorkerClient';
 import {
@@ -42,11 +39,6 @@ import {
 import { BackgroundPausedError } from '../../app/ports/backgroundFreezeCoordinator';
 import type { AnimalPhoto } from '../../domain/models';
 import type { SyncOperation } from '../../domain/syncOutbox';
-import {
-  downloadBinaryFile,
-  downloadTempOpfsExport,
-  downloadTextChunks,
-} from '@utils/webFileActions';
 import { encryptTextWithPassphrase } from '../../storage/passphraseCrypto';
 import { ImportExportHubScreen } from '../ImportExportHubScreen';
 

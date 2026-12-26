@@ -16,8 +16,8 @@
  * 2. Every file that replaces the workspace is inspected first (`inspectSqliteRestoreBytes`) and the
  *    import writes a safety rolling backup before the adapter is asked to accept the bytes.
  * 3. A platform import merges instead of replacing: conflicts are resolved by the caller's choices,
- *    imported animals get attention flags, and the resulting snapshot still goes through the same
- *    safety-backup-free path only because it is a merge, not a replacement.
+ *    imported animals get attention flags, and the merge still takes a safety rolling backup
+ *    first, because merged rows can overwrite local ones.
  *
  * The transfer functions are plain actions over ports; `useBackupFileTransfers` is the memoised
  * adapter the store spreads its shared ports into.
@@ -359,6 +359,12 @@ export function useBackupFileTransfers(deps: BackupFileTransfersDeps): BackupFil
             finalSnapshot = purge.snapshot;
             return purge.note;
           })();
+          if (hasWorkspaceDataToProtect(currentSnapshot)) {
+            await saveSafetyRollingBackup(
+              currentSnapshot,
+              `Backup Copy before ${preview.platformName} merge import`
+            );
+          }
           notify(`Merging ${resolvedAnimals.length} ${preview.platformName} animals into the local database…`);
           // Paint the note before the write takes the main thread.
           await nextPaint();

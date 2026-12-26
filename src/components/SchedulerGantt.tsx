@@ -92,7 +92,7 @@ interface SchedulerGanttProps {
   ) => Promise<P2pReconciliationSummary>;
   onResolveSyncConflict: (conflictId: string, useSide: 'winning' | 'losing') => Promise<void>;
   onDismissSyncConflict: (conflictId: string) => Promise<void>;
-  onBuildLocalDeltaJson: () => { filename: string; content: string };
+  onBuildLocalDeltaJson: () => { filename: string; content: string; markExported?: () => void };
 }
 
 interface ActiveDragState {

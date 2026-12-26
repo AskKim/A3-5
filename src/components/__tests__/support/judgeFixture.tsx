@@ -42,7 +42,7 @@ export const club = (overrides: Partial<JudgeClubContact> & Pick<JudgeClubContac
   ...overrides,
 });
 
-export const assignment = (
+const assignment = (
   overrides: Partial<JudgeAssignment> & Pick<JudgeAssignment, 'id'>
 ): JudgeAssignment => ({
   species: 'Rabbit',
@@ -76,7 +76,7 @@ export const assignment = (
   ...overrides,
 });
 
-export const expense = (overrides: Partial<JudgeExpense> & Pick<JudgeExpense, 'id'>): JudgeExpense => ({
+const expense = (overrides: Partial<JudgeExpense> & Pick<JudgeExpense, 'id'>): JudgeExpense => ({
   species: 'Rabbit',
   dateIso: '2026-10-01',
   category: 'Lodging / Hotel',
@@ -93,7 +93,7 @@ export const expense = (overrides: Partial<JudgeExpense> & Pick<JudgeExpense, 'i
   ...overrides,
 });
 
-export function buildWorkspace(overrides: {
+function buildWorkspace(overrides: {
   judgeAssignments?: JudgeAssignment[];
   judgeClubs?: JudgeClubContact[];
   judgeExpenses?: JudgeExpense[];

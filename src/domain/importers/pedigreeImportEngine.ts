@@ -27,7 +27,6 @@ import {
   ClearedCarrierRecord,
   isAnimalArchived,
   isSampleRecordAnimal,
-  isSampleTestingId,
   isSameSpecies,
   nowIsoUtc,
   PREDEFINED_SPECIES_PRESETS,
@@ -45,8 +44,10 @@ import {
   mergeSampleParentImpacts,
   sampleParentImpactFor,
   findPreexistingAnimalMatch,
+  findSameNameHerdAnimals,
   PreexistingAnimalMatch,
   rowFoldConflict,
+  sanitizeImportedPedigreeLinks,
 } from './conflictResolver';
 import type { CsvTableColumnResolution } from './csvColumnMapper';
 import { importDuplicateRowWarning } from './sharedImportReaders';
@@ -72,12 +73,7 @@ function findLikelyNameMatch(
   if (!nameNorm) return null;
   const tattooNorm = normalizeImportKey(params.tattoo);
   const dobNorm = normalizeImportKey(params.birthDateIso);
-  const sameName = existingAnimals.filter(
-    (a) =>
-      isSameSpecies(a.species, params.species) &&
-      !isSampleTestingId(a.id) &&
-      normalizeImportKey(a.name) === nameNorm
-  );
+  const sameName = findSameNameHerdAnimals(existingAnimals, params.species, params.name);
   if (sameName.length === 0) return null;
   const best =
     sameName.find(
@@ -130,7 +126,7 @@ const SHOW_LABEL_RE = /^(?:show\s*(?:wins?|results?)?|legs?\s*(?:at|from)|wins?\
  * (`Legs: 3`, `Show: 3 legs`) is not a named show — it stays a plain `level` count — so a number can
  * never invent a show the breeder did not record.
  */
-export function parseShowLine(rawShowLine: string): { showName: string; showAward: string } | null {
+function parseShowLine(rawShowLine: string): { showName: string; showAward: string } | null {
   const text = sanitizeSingleLineText(rawShowLine, 240).trim();
   if (!text || /^(?:\d+\s*legs?|no\s*show|none|n\/a|-)$/i.test(text)) return null;
   if (/^\d+$/.test(text)) return null;
@@ -465,6 +461,7 @@ export function createPedigreeImportState(
      * keeper reads one sentence about the tag and not a line for every row that carried it.
      */
     const tagCollisions = new Map<string, { tag: string; count: number }>();
+    const sameNameKeptApart = new Set<string>();
     /** Rows that merged into an animal this import already created, so one row was dropped. */
     let duplicateRowCount = 0;
     /** Real-fact disagreements between two rows of this import, shown with the herd conflicts. */
@@ -605,6 +602,24 @@ export function createPedigreeImportState(
             const existingHasTag = Boolean(
               (existing.tattoo || '').trim() || (existing.registrationNumber || '').trim()
             );
+            // A shared name never folds two differently-tagged animals into
+            // one: Twin/T1 and Twin/T2 are two animals, not two sightings.
+            const tagConflict =
+              ((meta.tattoo || '').trim() && (existing.tattoo || '').trim() &&
+                (meta.tattoo || '').trim().toLowerCase() !== (existing.tattoo || '').trim().toLowerCase()) ||
+              ((meta.registrationNumber || '').trim() && (existing.registrationNumber || '').trim() &&
+                (meta.registrationNumber || '').trim().toLowerCase() !==
+                  (existing.registrationNumber || '').trim().toLowerCase());
+            if (!tagTokens.has(tok) && tagConflict) {
+              const warnKey = `${spLower}::${tok}`;
+              if (!sameNameKeptApart.has(warnKey)) {
+                sameNameKeptApart.add(warnKey);
+                warnings.push(
+                  `Two animals share the name "${meta.name}" but carry different ear tags, so both were kept — check which one you meant.`
+                );
+              }
+              continue;
+            }
             if (!tagTokens.has(tok) && tagTokens.size === 0 && !existingHasTag) {
               continue;
             }
@@ -1025,10 +1040,20 @@ export function buildPedigreeImportPreview(
       speciesDetectedSet
     );
 
+    // Impossible links are cleared and named in the preview, and the link
+    // count is what will actually land, not what was attempted.
+    warnings.push(
+      ...sanitizeImportedPedigreeLinks(Array.from(animalsById.values()), existingSnapshot.animals)
+    );
+    const actualParentLinks = Array.from(animalsById.values()).reduce(
+      (n, a) => n + (a.sireId ? 1 : 0) + (a.damId ? 1 : 0),
+      0
+    );
+    void parentLinksResolved;
     const reportLines: string[] = [
       `Importer: ${descriptor.name}`,
       `Files (${archiveNames.length}): ${archiveNames.join(', ')}`,
-      `Animals & Ancestors Parsed: ${animalsById.size} (${parentLinksResolved} parent links resolved)`,
+      `Animals & Ancestors Parsed: ${animalsById.size} (${actualParentLinks} parent links resolved)`,
       ...diagnostics.map(
         (d) =>
           `- [${d.classification}] ${d.entryPath} (${d.rowCount} items) | Matched: ${d.matchedColumns.join(', ')}`
@@ -1070,7 +1095,7 @@ export function buildPedigreeImportPreview(
       matchedExistingAnimalsCount: matchedExistingByAnimalId.size,
       likelyMatches: Array.from(likelyMatches.values()),
       conflicts,
-      parentLinksResolved,
+      parentLinksResolved: actualParentLinks,
       placeholderAncestorsCreated,
       cages: [],
       breedings: [],

@@ -728,7 +728,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                                 : ''
                             }`}
                           >
-                            <div className="hub-task-row flex items-start justify-between gap-2 sm:gap-3">
+                            <div className="hub-task-row flex flex-col sm:flex-row items-stretch sm:items-start justify-between gap-2 sm:gap-3">
                               <TaskRowHeader
                                 task={t}
                                 displayTitle={displayTitle}

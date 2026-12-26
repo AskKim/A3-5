@@ -10,10 +10,13 @@
  *
  * Human Attention Register (`@domain/humanAttentionRegister.ts`).
  *
- * The single source of the owner's queue, rendered by `HumanAttentionRegisterPage` under Admin and
- * checked for currency by `scripts/verify-human-register.ts` (`npm run verify:human-register`).
- * `.github/workflows/release.yml` prints the open rows from `scripts/print-owner-queue.ts` and never
- * blocks on them.
+ * The code mirror of `HUMAN_QUEUE.md` at the repo root, which is the one source of the owner's
+ * queue and the place to edit a row. This module exists so `HumanAttentionRegisterPage` under
+ * Admin, `scripts/print-owner-queue.ts` (`.github/workflows/release.yml`), `scripts/owner-register-digest.ts`
+ * and `scripts/verify-human-register.ts` (`npm run verify:human-register`) share the same row data.
+ * The verify check fails when `HUMAN_QUEUE.md` and this list disagree in any row, field, tier or
+ * evidence anchor, and when Kim's warning rule is missing from the markdown. The release workflow
+ * prints the open rows and never blocks on them.
  *
  * Every item carries a `tier`:
  *   - `hard` — proceeding would break something, or it is an external structural prerequisite no
@@ -118,7 +121,7 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         tier: 'soft',
         evidence: [
           {
-            path: 'prompts/preflight/uni/run/release-check.md',
+            path: 'prompts/preflight/uni/run/release-check-p2.md',
             contains: 'Post-merge smoke (human-assisted)',
           },
         ],
@@ -134,7 +137,7 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         tier: 'soft',
         evidence: [
           {
-            path: 'prompts/preflight/uni/run/release-check.md',
+            path: 'prompts/preflight/uni/run/release-check-p2.md',
             contains: 'offline reload after airplane mode',
           },
         ],
@@ -192,7 +195,7 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         summary:
           'The indexability check for the not-found page used to demand a client-side redirect to the app. It now forbids a redirect and demands the page say the address and the switched-off screen in words. The redirect was the defect — it sent a wrong address to the hub with no explanation — but a gate changed direction without your sign-off.',
         action:
-          'Read `scripts/verify-indexability.ts` and the F1 section of `docs/agent/reports/FRONT_END_CRAWL.md`, then keep the new rule or ask for the old one back.',
+          'Read `scripts/verify-indexability.ts`, then keep the new rule or ask for the old one back.',
         doneWhen: 'You have accepted the new rule, or the page redirects again and the check demands that.',
         tier: 'soft',
         evidence: [
@@ -200,9 +203,8 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
             path: 'scripts/verify-indexability.ts',
             contains: 'redirects automatically instead of explaining the address',
           },
-          { path: 'docs/agent/reports/FRONT_END_CRAWL.md', contains: 'One gate line moved' },
         ],
-        note: 'The plan row that recorded the change was deleted with its plan when all four rows landed, so the crawl page is the record.',
+        note: 'The plan row that recorded the change was deleted with its plan when all four rows landed; the check and git history are the record.',
       },
       {
         id: 'decision-back-button',
@@ -302,14 +304,14 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         id: 'decision-install-budget-room',
         title: 'Say what room a new feature gets in the install budget',
         summary:
-          'Kim ruled on 2026-12-17 that Admin and Developer must stay reachable offline and after an update, so their six rescue chunks are now precached under measured raised ceilings (keeper 4,639 KiB / 133 entries, dev preview 4,935 KiB / 137 entries; the keeper precache ceiling was later raised to 4,643 KiB on 2026-12-22 for V4 B6, and to 4,655 KiB on 2026-12-22, then 4,661 KiB on 2026-12-25 for the engine 0.1.0-alpha.5 pin). The wider question stays: the install budget had no slack and the import summary queued as W3 needs 2,947 B for its own chunk, so say what room a new feature gets.',
+          'Kim ruled on 2026-12-17 that Admin and Developer must stay reachable offline and after an update, so their six rescue chunks are now precached under measured raised ceilings (keeper 4,639 KiB / 133 entries, dev preview 4,935 KiB / 137 entries; the keeper precache ceiling was later raised to 4,643 KiB on 2026-12-22 for V4 B6, and to 4,655 KiB on 2026-12-22, then 4,661 KiB on 2026-12-25 for the engine 0.1.0-alpha.5 pin, then 4,664 KiB for batch 1). The wider question stays: the install budget had no slack and the import summary queued as W3 needs 2,947 B for its own chunk, so say what room a new feature gets.',
         action:
           'Say what the rule should be: a cut somewhere else before a feature lands, a lower ceiling that every feature must fit inside, or a stated size of room a feature may take. No agent can pick this, because each answer changes what the app promises offline.',
         doneWhen:
           'The rule is written down beside the budget note, and the next feature is measured against it instead of against a ceiling that is already full.',
         tier: 'hard',
         evidence: [
-          { path: 'scripts/chunk-budget.json', contains: '"precacheKiB": 4661' },
+          { path: 'scripts/chunk-budget.json', contains: '"precacheKiB": 4686' },
           { path: 'docs/app/admin/IPHONE_UPDATE_PAGE_NOT_FOUND_2026-12-17.md', contains: 'Kim ruled on 2026-12-17' },
         ],
       },
@@ -325,9 +327,8 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         doneWhen:
           'The first screen a new keeper sees says the same thing at both widths in the words they use.',
         tier: 'soft',
-        note: 'Raised by the 2026-12-13 keeper walk, row 21 of docs/agent/reports/WALK_FINDINGS.md.',
+        note: 'Raised by the 2026-12-13 keeper walk, row 21.',
         evidence: [
-          { path: 'docs/agent/reports/WALK_FINDINGS.md', contains: 'JS heap limit' },
           { path: 'packages/engine/src/engine/primitives/deviceCapabilityTiers.ts', contains: 'JS heap limit' },
         ],
       },
@@ -400,6 +401,258 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
       
       
       
+      {
+        id: 'decision-legacy-checksumless-backups',
+        title: 'Remedy for old checksum-less vault backups',
+        summary: 'Checksum-less vault/cold files are refused at any stamp; a genuine pre-checksum backup is refused too.',
+        action: 'Choose: keeper-confirmed legacy door, re-seal tool, or keep refusing.',
+        doneWhen: 'A tested way back in, or a recorded decision there is none.',
+        tier: 'soft',
+        evidence: [{ path: 'src/domain/backupVault.ts', contains: 'missing its SHA-256 checksum' }],
+      },
+      {
+        id: 'decision-row-cap-25000',
+        title: 'What happens past 25,000 rows in one collection',
+        summary: 'Over the cap refuses read-only naming collection, count, remedy; the herd still cannot open here.',
+        action: 'Choose: raise cap after phone proof, paginate, or split-herd export.',
+        doneWhen: 'A herd past the cap opens or splits without losing records.',
+        tier: 'soft',
+        evidence: [{ path: 'src/storage/sqliteSnapshotReaders.ts', contains: 'MAX_SNAPSHOT_TABLE_ROWS' }],
+      },
+      {
+        id: 'decision-cloud-uploaded-op-cursor',
+        title: 'Cloud uploaded-op list or cursor',
+        summary: 'Uploaded op ids kept raised to 10,000; still forgets past that.',
+        action: 'Choose: keep the list, or build a cursor/manifest.',
+        doneWhen: 'No re-upload past 10,000 ops.',
+        tier: 'soft',
+        evidence: [{ path: 'src/domain/cloudAppFolderSync.ts', contains: 'MAX_PERSISTED_UPLOADED_OP_IDS = 10000' }],
+      },
+      {
+        id: 'decision-unresolved-conflicts-over-cap',
+        title: 'Unresolved conflicts past 200',
+        summary: 'Unresolved conflicts are never evicted; past 200 only a diagnostic warning logs.',
+        action: 'Choose: review prompt/badge, bulk-resolve, or leave silent.',
+        doneWhen: 'A conflict burst is visible and clearable.',
+        tier: 'soft',
+        evidence: [{ path: 'src/storage/localSyncChannels.ts', contains: 'Unresolved conflicts are never evicted' }],
+      },
+      {
+        id: 'decision-genetics-unknown-locus-wording',
+        title: 'Wording when core coat loci are unrecorded',
+        summary: 'Rows flag uncertain and note unrecorded core loci; the label still reads dominant-looking.',
+        action: 'Choose: label suffix, Unknown variety row, or keep note-only.',
+        doneWhen: 'Predicted variety wording matches how much is actually recorded.',
+        tier: 'soft',
+        evidence: [{ path: 'src/domain/genetics/pairingSimulation.ts', contains: 'Core loci not recorded on both parents' }],
+      },
+      {
+        id: 'decision-coi-cycle-and-other-row-wording',
+        title: 'COI cycle display and phenotype Other row wording',
+        summary: 'Cycles show an em dash, not a precise COI; truncated lists carry an Other row.',
+        action: 'Confirm or reword the cycle display and the Other row label.',
+        doneWhen: 'Keeper-facing wording for both is settled.',
+        tier: 'soft',
+        evidence: [{ path: 'src/domain/genetics/pairingSimulation.ts', contains: 'Other (all remaining varieties)' }],
+      },
+      {
+        id: 'decision-sync-tombstones-merge-semantics',
+        title: 'Tombstones and merge semantics design',
+        summary: 'Snapshot merge has no tombstones: an older snapshot resurrects deleted records; whole-record wins lose concurrent field edits; delete-vs-newer-edit is unsettled.',
+        action: 'Choose tombstone retention, field-level snapshot merge, delete-vs-edit rule, and confirm smallest-spelling breed folding.',
+        doneWhen: 'Deleted records stay deleted across snapshot merges and delete/edit collisions have a keeper-visible rule.',
+        tier: 'soft',
+        evidence: [{ path: 'src/domain/syncAndExports.ts', contains: 'compareMergeRecords' }],
+      },
+      {
+        id: 'decision-sync-retention-unexported-cap',
+        title: 'Sync log cap versus unexported work',
+        summary: 'Retention never drops unexported local ops, even past the 20,000 cap; a never-syncing device grows the log unbounded.',
+        action: 'Choose: warn at a threshold, force an export prompt, or keep growing silently.',
+        doneWhen: 'A never-syncing device gets a visible path before storage pressure bites.',
+        tier: 'soft',
+        evidence: [{ path: 'src/domain/syncRetention.ts', contains: 'isProtected' }],
+      },
+      {
+        id: 'decision-stale-shell-recheck-ttl',
+        title: 'Stale-shell recheck in long-lived tabs',
+        summary: 'A tab that proved its shell current never asks again; a later deploy surfaces only when a chunk fails.',
+        action: 'Choose: recheck after a TTL, on tab refocus, both, or keep once-per-load. Recommendation: refocus plus a long TTL (hours), still silent in Manual Offline Mode — catches the barn tablet left open for days without polling.',
+        doneWhen: 'Long-lived tabs learn of deploys before a screen fails, silent in Manual Offline Mode.',
+        tier: 'soft',
+        evidence: [{ path: 'src/utils/staleShell.ts', contains: 'detectStaleShell' }],
+      },
+      {
+        id: 'decision-native-bridge-null-origin',
+        title: 'Native bridge messages with no origin',
+        summary: 'The native-message listener accepts a missing or opaque (null) origin; only a named foreign origin is refused. A sandboxed frame on the page could therefore speak as the shell. The legacy entry point already refuses opaque origins, so the two doors disagree.',
+        action: 'Choose: refuse missing/null origins on the listener too, or keep accepting them for a shell that cannot name its origin. Recommendation: refuse, after proving each wrapper (Android, Apple, desktop) sends a real origin or uses the legacy door — fail closed like the legacy path.',
+        doneWhen: 'Both native entry doors enforce the same origin rule and every wrapper still delivers its messages.',
+        tier: 'soft',
+        evidence: [{ path: 'src/native/pedigreeBridge.ts', contains: "origin !== 'null'" }],
+      },
+      {
+        id: 'decision-sandbox-module-overrides-scope',
+        title: 'Sandbox module overrides in the shipped app',
+        summary: 'Browser-local module overrides are read at runtime in every build under one origin-wide storage key: a sibling deployment on the same origin shares them, and a stored override can unhide a module the build hid (its code may still be stubbed out).',
+        action: 'Choose: scope the key per deployment and honour overrides only in dev/sandbox builds, keep them everywhere, or remove the runtime door. Recommendation: deployment-scoped key plus dev/sandbox-only honouring — the rescue/developer tools stay reachable in previews, never by stored state in a keeper build.',
+        doneWhen: 'Overrides cannot cross deployments or unhide modules in a keeper build, and sandbox preview still works.',
+        tier: 'soft',
+        evidence: [{ path: 'src/app/moduleHiderIds.ts', contains: 'SANDBOX_MODULE_OVERRIDES_STORAGE_KEY' }],
+      },
+      {
+        id: 'decision-bfcache-transfer-lease',
+        title: 'Pagehide versus active transfer lease',
+        summary: 'Engine pagehide bypasses the foreground transfer lease; bfcache can abort an active write.',
+        action: 'Choose pagehide lease deferral; land in engine (pin bump reaches this app).',
+        doneWhen: 'Entering and leaving bfcache never aborts an in-flight foreground write.',
+        tier: 'soft',
+        evidence: [{ path: 'src/storage/crashLogger.ts', contains: 'notifyPageHide' }],
+      },
+      {
+        id: 'decision-engine-importer-guards-publish',
+        title: 'Publish engine importer guards and bump the pin',
+        summary: 'Engine importer guards (batch 7) and batch-12 guards landed on engine main as 0.1.0-alpha.6 (d53123e); this app still runs alpha.5, with app-side weight caps meanwhile. Alpha.6 is not yet published to npm.',
+        action: 'Publish engine 0.1.0-alpha.6 to npm (alpha tag), then bump the A3-5 pin (delegated); confirm the 100x-over-10MB ZIP ratio threshold if it should change.',
+        doneWhen: 'The app imports through the guarded engine and a ratio bomb is refused in the real import doors.',
+        tier: 'soft',
+        evidence: [{ path: 'src/domain/importers/sharedImportReaders.ts', contains: 'readImportLegs' }],
+      },
+      {
+        id: 'decision-importer-duplicate-and-refusal-rules',
+        title: 'Duplicate rows kept apart; kindling rows refused, not clamped',
+        summary: 'Duplicate/same-name importer rows keep both animals with a warning; impossible kindling rows are refused by line, not clamped or guessed.',
+        action: 'Confirm keep-both and refuse-by-line, or choose a merge/clamp rule for either door.',
+        doneWhen: 'Keeper confirms the duplicate/refusal rules match how she fixes files.',
+        tier: 'soft',
+        evidence: [{ path: 'src/domain/importers/kindlingCsvImport.ts', contains: 'matches more than one animal' }],
+      },
+      {
+        id: 'decision-species-migration-split-links',
+        title: 'Species migration split-link rules',
+        summary: 'A record naming an animal and a breeding now follows its animal; journal notes split-copy to both species; a partly-linked youth book stays whole in the source; feed allocations follow their target and count a cross-species batch. Split counts are shown before migrating.',
+        action: 'Confirm the primary-animal rule and journal split-copy, or choose stay-put/copy rules per record type.',
+        doneWhen: 'Keeper confirms where split-linked records should live after a partial species move.',
+        tier: 'soft',
+        evidence: [{ path: 'src/domain/speciesMigration.ts', contains: 'splitLinkedRecordsCount' }],
+      },
+      {
+        id: 'decision-error-partial-save-and-background-kill',
+        title: 'Partial-save wording, background-kill and pending-mark windows',
+        summary: 'A save whose main record landed but whose finishing step failed now says partly saved and reloads; backgrounding no longer marks a clean exit, so an OS kill while hidden is reported (a second live tab may also be flagged); another tab fresh pending-action mark is left alone for 15 minutes.',
+        action: 'Confirm the partly-saved wording and the 15-minute stale-mark window, or choose different wording/window.',
+        doneWhen: 'Keeper confirms the failure wording and windows match how she uses two tabs.',
+        tier: 'soft',
+        evidence: [{ path: 'src/hooks/useWorkspaceStore.ts', contains: 'Partly saved' }],
+      },
+      {
+        id: 'decision-engine-qr-guards-publish',
+        title: 'Engine QR codec guards and pin bump',
+        summary: 'App-side wrappers reject non-http QR bases, clamp QR geometry, cap deep-link pairs and strip control characters; the engine qrCodec guards landed in alpha.6 on engine main (d53123e), unpublished.',
+        action: 'Publish engine 0.1.0-alpha.6, bump the A3-5 pin (delegated), then retire the app-side wrappers.',
+        doneWhen: 'The engine codec enforces the guards and the app wrappers can retire.',
+        tier: 'soft',
+        evidence: [{ path: 'src/domain/qrCode.ts', contains: 'normalizeAppBaseUrl' }],
+      },
+      {
+        id: 'decision-engine-external-url-http',
+        title: 'External links: keep http, or https only?',
+        summary: 'Engine sanitizeSafeExternalHttpUrl now parses with new URL(), refuses embedded credentials and backslash confusion, but still allows plain http:// links (batch 12, alpha.6).',
+        action: 'Choose: keep http allowed for keeper-entered links, or refuse http and keep https only.',
+        doneWhen: 'The engine URL rule matches the keeper ruling and tests pin it.',
+        tier: 'soft',
+        evidence: [{ path: 'src/domain/qrCode.ts', contains: 'normalizeAppBaseUrl' }],
+      },
+      {
+        id: 'decision-engine-fnv-name',
+        title: 'fnv1a64Hex is not FNV-1a-64: rename, or version a true hash?',
+        summary: 'The engine checksum named fnv1a64Hex is a dual-32-bit hash; stored checksums depend on its exact output, so alpha.6 documents it honestly and pins vectors instead of silently changing it.',
+        action: 'Choose: rename/deprecate with an alias, or introduce a true FNV-1a-64 under a new versioned name and migrate stored checksums.',
+        doneWhen: 'No stored checksum changes meaning silently and the name tells the truth.',
+        tier: 'soft',
+        evidence: [{ path: 'src/domain/qrCode.ts', contains: 'normalizeAppBaseUrl' }],
+      },
+      {
+        id: 'decision-engine-compiled-dist',
+        title: 'Engine packaging: compiled dist, or documented alias source?',
+        summary: 'Alpha.6 README quickstart documents the real contract (raw TypeScript, @engine/@features aliases into node_modules, host owns service worker and build target) and exports gained explicit index subpaths. A compiled dist with relative imports would remove the alias requirement but is a packaging project.',
+        action: 'Choose: keep documented alias-source packaging, or schedule compiled dist + .d.ts as its own batch.',
+        doneWhen: 'A stranger can install the engine by the documented route, whichever route is chosen.',
+        tier: 'soft',
+        evidence: [{ path: 'src/domain/qrCode.ts', contains: 'normalizeAppBaseUrl' }],
+      },
+      {
+        id: 'decision-storage-recovery-copy-choice',
+        title: 'Which saved copy wins when the main database cannot be read',
+        summary: 'Recovery still prefers the JSON fallback mirror over rolling backups with no freshness comparison; start-over no longer auto-restores either copy, and a stale tab now refuses to save over a newer unreadable copy.',
+        action: 'Choose: stamp the mirror and pick the newest copy, ask the keeper, or keep mirror-first.',
+        doneWhen: 'Recovery picks a copy by a stated freshness rule the keeper can see.',
+        tier: 'soft',
+        evidence: [{ path: 'src/storage/webSqliteAdapter.ts', contains: 'skipRecoveryRestore' }],
+      },
+      {
+        id: 'decision-backup-normalization-rules',
+        title: 'Cold-key normalization and bounded backup sniffing',
+        summary: 'Unsafe cold-store keys are normalized to safe file-name segments (colliding keys merge into one bundle, old bundle preserved pre-restore); archive fallback sniffing reads only a 256 KiB prefix, so a backup JSON whose record keys sit past it is not found by the fallback scan.',
+        action: 'Confirm normalization/merge and the prefix bound, or choose refusal for unsafe keys and a larger scan.',
+        doneWhen: 'Keeper confirms how crafted keys and oddly-shaped archives should be handled.',
+        tier: 'soft',
+        evidence: [{ path: 'src/domain/inputSanitization.ts', contains: 'sanitizeColdKey' }],
+      },
+      {
+        id: 'decision-a11y-glove-density-and-type',
+        title: 'Glove density, small type and print size after the 48px touch floor',
+        summary: 'Touch floor is 48px with a herd glove gap; desktop density, 10-12px type, jargon, 6.5pt print ancestors and hidden cage cards are unchanged.',
+        action: 'Choose whether desktop also goes 48px, whether nav/badge/body type rises a step, and whether cage cards stay shelved.',
+        doneWhen: 'Keeper confirms the density/type/print trade-offs for cage-side use.',
+        tier: 'soft',
+        evidence: [{ path: 'src/index.css', contains: '@media (hover: none)' }],
+      },
+      {
+        id: 'decision-draft-recovery-scope',
+        title: 'Draft recovery scope and kindling-date default',
+        summary: 'Editor, breeding and onboarding drafts persist on-device seven days (no photos; cleared on save/discard); kindling date still opens blank, not today.',
+        action: 'Confirm seven-day on-device drafts and photo exclusion, and choose blank vs today for the kindling date.',
+        doneWhen: 'Keeper confirms how long drafts live and what the kindling date opens as.',
+        tier: 'soft',
+        evidence: [{ path: 'src/domain/models/helpers.ts', contains: 'readFormDraft' }],
+      },
+      {
+        id: 'decision-custom-theme-contrast',
+        title: 'Custom colours warn on low contrast instead of blocking',
+        summary: 'Presets pass the runtime contrast gate; Settings warns on hand-picked colours under 4.5:1. Alpha-1 soft borders/badge exemption and pale disabled actions remain.',
+        action: 'Choose warn-only vs blocking custom colours, and whether the border/badge exemption still stands.',
+        doneWhen: 'Keeper confirms how far the palette may drift from readable.',
+        tier: 'soft',
+        evidence: [{ path: 'src/domain/themePalette.ts', contains: 'lowContrastThemePairs' }],
+      },
+      {
+        id: 'decision-binder-default-in-backup',
+        title: 'Binder pages in the complete backup: on, off, or off past a herd size',
+        summary: 'Batch 11: per-backup checkbox (on by default), thumbnail embeds, restore-cap warning; binder still built whole per species.',
+        action: 'Choose: keep on-by-default, default off, or auto-uncheck past a stated animal count.',
+        doneWhen: 'Keeper confirms the binder default for big herds.',
+        tier: 'soft',
+        evidence: [{ path: 'src/components/hub/HubBackupPanel.tsx', contains: 'backup-include-binders' }],
+      },
+      {
+        id: 'decision-save-coalescing-durability',
+        title: 'Coalescing queued saves and the fallback mirror',
+        summary: 'Batch 11 cut per-save work, but each save still persists and mirrors before reporting; coalescing would widen the tab-kill loss window.',
+        action: 'Choose: keep save-before-report durability, or coalesce with a stated loss window.',
+        doneWhen: 'Keeper confirms the durability/speed trade for rapid saves.',
+        tier: 'soft',
+        evidence: [{ path: 'src/storage/webSqliteAdapter.ts', contains: 'mirrorSnapshotCache' }],
+      },
+      {
+        id: 'decision-thumbnail-visibility-budget',
+        title: 'Thumbnail budget by visible window vs primary-and-recent',
+        summary: 'Batch 11 keeps primary then most-recent previews; true visibility ordering needs the herd screen to report on-screen rows.',
+        action: 'Choose: keep primary-and-recent, or fund visible-window thumbnail priority.',
+        doneWhen: 'Keeper confirms how previews are rationed on a big herd.',
+        tier: 'soft',
+        evidence: [{ path: 'src/storage/photoHydration.ts', contains: 'trimThumbnailsToBudget' }],
+      },
       {
         id: 'decision-herd-search-copy',
         title: 'Settle the Herd search hint, field list and no-match sentence',
@@ -702,10 +955,7 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
           'A build with the secrets present carries both meta tags and the Bing auth file, both search tools show the property verified and the sitemap accepted, and `npm run verify:indexability` stays green.',
         tier: 'hard',
         note: 'Absorbs `account-search-console` and `account-bing` (2026-12-21 H2 merge); `account-search-console` absorbed HUM-11.',
-        evidence: [
-          { path: 'scripts/verify-indexability.ts', contains: 'GOOGLE_SITE_VERIFICATION' },
-          { path: 'prompts/preflight/uni/reports/crawl-audit.md', contains: 'account-search-console' },
-        ],
+        evidence: [{ path: 'scripts/verify-indexability.ts', contains: 'GOOGLE_SITE_VERIFICATION' }],
       },
       {
         id: 'account-oauth-two-device-proofs',
@@ -826,11 +1076,12 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         id: 'device-real-device-smoke',
         title: 'Real-device smoke, offline reload and print',
         summary:
-          'Touch sizing, airplane-mode reload and PDF pagination are exactly the things a desktop preview cannot catch. Absorbs HUM-3.',
+          'Touch sizing, airplane-mode reload and PDF pagination are exactly the things a desktop preview cannot catch. Absorbs HUM-3 and the PREFLIGHT-WARTS-2026-12-25 R9 device checks; only a real phone can answer them.',
         action:
-          'Install on a phone, use the main screens in airplane mode after one online load, export and re-import a backup, then print a pedigree to PDF.',
-        doneWhen: 'Offline load works, the backup round-trips cleanly, the PDF is readable with nothing cut off, and the buttons are comfortable.',
+          'Install on a phone, use the main screens in airplane mode after one online load, export and re-import a backup, then print a pedigree to PDF. Record each R9 device check result in the human queue row.',
+        doneWhen: 'Offline load works, the backup round-trips cleanly, the PDF is readable with nothing cut off, the buttons are comfortable, and every R9 device check is recorded.',
         tier: 'soft',
+        note: 'Absorbs HUM-3 and PREFLIGHT-WARTS-2026-12-25 R9; owner row per Bo’s 2026-12-25 decisions.',
         evidence: [{ path: 'prompts/preflight/uni/human-review-needed.md', contains: 'Airplane Mode' }],
       },
       {
@@ -1022,10 +1273,6 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         tier: 'soft',
         note: 'Raised by the 2026-12-22 Tasks screen keeper walk (WALK-TASKS-1).',
         evidence: [
-          {
-            path: 'docs/agent/findings/WALK-TASKS-1-2026-12-22.md',
-            contains: 'Home → Week Ahead hides breeding-linked tasks, but Tasks still lists them',
-          },
           { path: 'src/components/home/HomeWeekAheadAgenda.tsx', contains: '!task.linkedBreedingId' },
           {
             path: 'src/components/TasksScreen.tsx',
@@ -1045,11 +1292,6 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         tier: 'soft',
         note: 'Raised by the 2026-12-22 Tasks screen keeper walk (WALK-TASKS-1).',
         evidence: [
-          {
-            path: 'docs/agent/findings/WALK-TASKS-1-2026-12-22.md',
-            contains:
-              'With a mouse at 1280, the row tick / `Edit` / `Delete` controls are 32 × 32 px and the toolbar controls are 36 px high',
-          },
           { path: 'src/index.css', contains: '@media (hover: none)' },
           { path: 'src/components/TasksScreen.tsx', contains: 'min-h-11 min-w-11' },
         ],
@@ -1066,11 +1308,6 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         tier: 'soft',
         note: 'Raised by the 2026-12-22 Tasks screen keeper walk (WALK-TASKS-1).',
         evidence: [
-          {
-            path: 'docs/agent/findings/WALK-TASKS-1-2026-12-22.md',
-            contains:
-              '`No tasks yet — press Add Task above to add one.` even when done tasks exist',
-          },
           {
             path: 'src/components/TasksScreen.tsx',
             contains: "'No tasks yet — press Add Task above to add one.'",
@@ -1089,11 +1326,6 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         tier: 'soft',
         note: 'Raised by the 2026-12-22 Tasks screen keeper walk (WALK-TASKS-1).',
         evidence: [
-          {
-            path: 'docs/agent/findings/WALK-TASKS-1-2026-12-22.md',
-            contains:
-              'after `Yes, delete` the row disappears and the header count drops; there is no `Deleted …` notice',
-          },
           { path: 'src/components/TasksScreen.tsx', contains: 'onDeleteTask(task.id);' },
         ],
       },
@@ -1108,10 +1340,6 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         tier: 'soft',
         note: 'Raised by the 2026-12-22 animal page keeper walk (WALK-ANIMAL-1).',
         evidence: [
-          {
-            path: 'docs/agent/findings/WALK-ANIMAL-1-2026-12-22.md',
-            contains: 'the empty parent card tells the keeper to `use Edit Details or Pedigree`',
-          },
           {
             path: 'src/components/herd/AnimalProfileView.tsx',
             contains: 'One parent is missing — use Edit Details or Pedigree to add or link one.',
@@ -1130,10 +1358,6 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         tier: 'soft',
         note: 'Raised by the 2026-12-22 Breeding screen keeper walk (WALK-BREEDING-1).',
         evidence: [
-          {
-            path: 'docs/agent/findings/WALK-BREEDING-1-2026-12-22.md',
-            contains: 'Born 5, Stillborn 2 shows `5 live / 2 stillborn` but only 3 kits were added',
-          },
           {
             path: 'src/domain/litterKitCount.ts',
             contains: 'countValue(bornCount) - countValue(stillbornCount)',
@@ -1158,11 +1382,6 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         note: 'Raised by the 2026-12-22 breeding and litter read-back walk (LITTER-1).',
         evidence: [
           {
-            path: 'docs/agent/findings/LITTER-1-2026-12-22.md',
-            contains:
-              'Ivy × Firestorm (bred Dec 2, 2026) and Ivy × Regent (bred Dec 22, 2026) both saved as open Bred pairings with no warning',
-          },
-          {
             path: 'src/hooks/workspaceStore/logBreedingActionLazy.ts',
             contains: 'saveBreedingWithTasks',
           },
@@ -1180,11 +1399,6 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         tier: 'soft',
         note: 'Raised by the 2026-12-22 breeding and litter read-back walk (LITTER-1).',
         evidence: [
-          {
-            path: 'docs/agent/findings/LITTER-1-2026-12-22.md',
-            contains:
-              'The delete prompt says Its linked post-birth tasks are removed too and does not mention the 3 kit animal records, which stay in the herd',
-          },
           {
             path: 'src/components/breeding/BreedingLedgerSection.tsx',
             contains: 'Its linked post-birth tasks are removed too.',
@@ -1207,11 +1421,6 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         tier: 'soft',
         note: 'Raised by the 2026-12-22 animal page keeper walk (WALK-ANIMAL-1).',
         evidence: [
-          {
-            path: 'docs/agent/findings/WALK-ANIMAL-1-2026-12-22.md',
-            contains:
-              'the `No copy saved off this device yet` banner above the record pushes the name to y 424 at 390',
-          },
           { path: 'src/App.tsx', contains: '{store.backupStatus.headline}' },
           { path: 'src/domain/backupStatus.ts', contains: 'No copy saved off this device yet' },
         ],
@@ -1228,14 +1437,10 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         tier: 'soft',
         note: 'Raised by the 2026-12-22 animal page keeper walk (WALK-ANIMAL-1).',
         evidence: [
-          {
-            path: 'docs/agent/findings/WALK-ANIMAL-1-2026-12-22.md',
-            contains: 'sr-only route title `Herd`; the animal',
-          },
           { path: 'src/components/RouteHeading.tsx', contains: 'className="sr-only"' },
           {
             path: 'src/components/herd/AnimalProfileView.tsx',
-            contains: '<h2 className="font-display text-2xl sm:text-3xl font-semibold">',
+            contains: 'detailHeadingRef',
           },
         ],
       },
@@ -1251,10 +1456,6 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         tier: 'soft',
         note: 'Raised by the 2026-12-22 Dashboard hub keeper walk (WALK-DASHBOARD-1).',
         evidence: [
-          {
-            path: 'docs/agent/findings/WALK-DASHBOARD-1-2026-12-22.md',
-            contains: '`Kindlings 2 active`',
-          },
           {
             path: 'src/components/speciesDashboard/SpeciesPulseStrip.tsx',
             contains: '{activeGestations.length} active',
@@ -1274,10 +1475,6 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         note: 'Raised by the 2026-12-22 Dashboard hub keeper walk (WALK-DASHBOARD-1).',
         evidence: [
           {
-            path: 'docs/agent/findings/WALK-DASHBOARD-1-2026-12-22.md',
-            contains: 'resets to Open and scroll returns to top',
-          },
-          {
             path: 'src/components/speciesDashboard/useSpeciesDashboardFormState.ts',
             contains: "useState<'open' | 'completed'>('open')",
           },
@@ -1294,10 +1491,6 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         tier: 'soft',
         note: 'Raised by the 2026-12-22 Dashboard hub keeper walk (WALK-DASHBOARD-1).',
         evidence: [
-          {
-            path: 'docs/agent/findings/WALK-DASHBOARD-1-2026-12-22.md',
-            contains: 'No Pedigree or Calendar door on the Dashboard',
-          },
           {
             path: 'docs/agent/state/MODULE_KEEP_OFF.md',
             contains: 'It also has no door in the app',
@@ -2252,6 +2445,63 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
           { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| E5 |' },
         ],
       },
+      {
+        id: 'hold-release-yml-npm-ci-fallback',
+        title: 'Decide the release workflow npm fallback',
+        summary:
+          '`release.yml` falls back to `npm install --legacy-peer-deps` when `npm ci` fails; preflight flags it medium. Dropping the fallback changes a workflow.',
+        action: 'Say yes to drop the fallback so a failed `npm ci` fails the release, or keep it.',
+        doneWhen: '`release.yml` uses `npm ci` alone, or you accept the fallback.',
+        tier: 'soft',
+        evidence: [{ path: '.github/workflows/release.yml', contains: 'npm install --legacy-peer-deps' }],
+      },
+      {
+        id: 'hold-native-backup-vault-plaintext',
+        title: 'Decide the Android backup vault plaintext risk',
+        summary:
+          '`NativeBackupVault.kt` copies backups into the app sandbox as plaintext, readable on a rooted device.',
+        action: 'Choose encryption at rest, or record the accepted risk and warning in `docs/THREAT_MODEL.md` §10.',
+        doneWhen: 'The vault encrypts at rest, or the risk is recorded and warned.',
+        tier: 'soft',
+        evidence: [
+          {
+            path: 'android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/NativeBackupVault.kt',
+            contains: 'SECURITY NOTE: snapshots are stored as plaintext files',
+          },
+        ],
+      },
+      {
+        id: 'hold-agents-md-trim',
+        title: 'Decide the AGENTS.md trim',
+        summary: 'Preflight found repeated wording in `AGENTS.md` that can be trimmed; Bo held the edit for you.',
+        action: 'Say yes to trim the repeated wording, or keep `AGENTS.md` as it is.',
+        doneWhen: '`AGENTS.md` is trimmed with gates green, or you accept it as is.',
+        tier: 'soft',
+        evidence: [{ path: 'AGENTS.md', contains: 'PLANS: mine=' }],
+      },
+      {
+        id: 'hold-ios-host-wrapper-code',
+        title: 'Decide whether to build the iOS host wrapper code',
+        summary: 'The Apple wrapper is a blueprint only; no Swift host code exists yet, so iOS host findings wait on the wrapper.',
+        action: 'Say yes to build the Swift/WKWebView host, or park the wrapper as a blueprint.',
+        doneWhen: 'The iOS host wrapper exists and meets the Apple contracts, or stays parked.',
+        tier: 'soft',
+        evidence: [{ path: 'apple-wrapper/README.md', contains: 'No Swift host implementation exists in this repo yet' }],
+      },
+      {
+        id: 'hold-release-time-checks',
+        title: 'Run the release-time checks before a release',
+        summary:
+          'Release-time checks need the release run: the `ver-update` and `release-recovery` reports, Android `versionCode`, and the live smoke test.',
+        action:
+          'At release, check both reports, the version strings, schema pair, `versionCode` and `ROLLBACK-READY` routes, then smoke-test the live site.',
+        doneWhen: 'Both reports PASS, `versionCode` is above the last shipped APK, and the live smoke test passes.',
+        tier: 'hard',
+        evidence: [
+          { path: 'prompts/preflight/uni/run/release-check-p2.md', contains: 'versionCode' },
+          { path: 'prompts/preflight/uni/run/release-recovery.md', contains: 'ROLLBACK-READY' },
+        ],
+      },
 ]);
 
 const REGISTER_SECTION_DEFS: readonly {
@@ -2273,6 +2523,7 @@ const REGISTER_SECTION_DEFS: readonly {
       'release-final-go-no-go',
       'release-dispatch',
       'release-branch',
+      'hold-release-time-checks',
     ],
   },
   {
@@ -2371,6 +2622,16 @@ const REGISTER_SECTION_DEFS: readonly {
     ],
   },
   {
+    id: 'performance-big-herd',
+    title: 'Performance on a big herd',
+    intro: 'Speed choices where the faster path trades against durability or what the keeper sees.',
+    itemIds: [
+      'decision-binder-default-in-backup',
+      'decision-save-coalescing-durability',
+      'decision-thumbnail-visibility-budget',
+    ],
+  },
+  {
     id: 'pedigree-printing',
     title: 'Pedigree and printing',
     intro: 'Layout and depth choices for pedigree cards and blank print sheets.',
@@ -2386,6 +2647,8 @@ const REGISTER_SECTION_DEFS: readonly {
       'decision-personal-branch',
       'decision-backup-branches-and-screenshot-rule',
       'decision-pedigree-branch-listing-workflow',
+      'hold-release-yml-npm-ci-fallback',
+      'hold-agents-md-trim',
     ],
   },
   {
@@ -2429,6 +2692,8 @@ const REGISTER_SECTION_DEFS: readonly {
       'device-webkit-select-keyboard-recheck',
       'device-share-sheet',
       'device-calendar-final-check',
+      'hold-native-backup-vault-plaintext',
+      'hold-ios-host-wrapper-code',
     ],
   },
   {

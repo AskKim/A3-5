@@ -41,6 +41,8 @@ const world = vi.hoisted(() => ({
    * follows it. That read is the save's own check, and no earlier read eats the corruption.
    */
   corruptNextWriteVerify: false,
+  failNextIdbPrimaryGet: false,
+  corruptNextIdbPrimaryGet: false,
 }));
 
 vi.mock('../crashLogger', () => ({
@@ -90,8 +92,22 @@ vi.mock('../opfsTempStream', () => {
 vi.mock('../sqliteIdbPersistence', () => ({
   IDB_PRIMARY_KEY: 'pedigree_master.sqlite',
   IDB_WRITE_EPOCH_KEY: 'pedigree_write_epoch',
-  idbGet: async (key: string): Promise<unknown> => world.idbFiles.get(key),
+  idbGet: async (key: string): Promise<unknown> => {
+    if (key === 'pedigree_master.sqlite' && world.failNextIdbPrimaryGet) {
+      world.failNextIdbPrimaryGet = false;
+      throw new Error('transient IndexedDB read failure');
+    }
+    const stored = world.idbFiles.get(key);
+    if (key === 'pedigree_master.sqlite' && world.corruptNextIdbPrimaryGet && stored instanceof Uint8Array) {
+      world.corruptNextIdbPrimaryGet = false;
+      const copy = new Uint8Array(stored); copy[0] = (copy[0] + 1) % 256; return copy;
+    }
+    return stored;
+  },
   idbSet: async (key: string, value: unknown): Promise<void> => {
+    if (key === 'pedigree_master.sqlite' && world.corruptNextWriteVerify) {
+      world.corruptNextWriteVerify = false; world.corruptNextIdbPrimaryGet = true;
+    }
     // A stored copy is copied on the way in, as a real store cannot be mutated by its writer.
     world.idbFiles.set(key, value instanceof Uint8Array ? new Uint8Array(value) : value);
   },
@@ -137,6 +153,8 @@ beforeEach(() => {
   world.idbFiles.clear();
   world.corruptNextReadBack = false;
   world.corruptNextWriteVerify = false;
+  world.failNextIdbPrimaryGet = false;
+  world.corruptNextIdbPrimaryGet = false;
 });
 
 describe('databaseStore — one owner, one save path', () => {
@@ -179,6 +197,19 @@ describe('databaseStore — one owner, one save path', () => {
     expect(areDatabaseBytesEqual(afterFailure, oldImage)).toBe(true);
     expect(reader.events).toHaveLength(0);
     reader.stop();
+  });
+
+  it('never deletes the IndexedDB primary when the pre-write read failed and verify fails', async () => {
+    world.opfsSupported = false;
+    const oldImage = bytes(10, 20, 30, 40);
+    world.idbFiles.set(IDB_PRIMARY_KEY, oldImage);
+    await openDatabaseStore();
+    world.failNextIdbPrimaryGet = true;
+    world.corruptNextWriteVerify = true;
+    await expect(writeDatabaseBytes(bytes(90, 80, 70), 'failing-save')).rejects.toBeInstanceOf(DatabaseSaveError);
+    // Unreadable is not absent: the primary must still exist (the new image), never deleted.
+    expect(world.idbFiles.has(IDB_PRIMARY_KEY)).toBe(true);
+    expect(areDatabaseBytesEqual(world.idbFiles.get(IDB_PRIMARY_KEY) as Uint8Array, bytes(90, 80, 70))).toBe(true);
   });
 
   it('migrates once, verified, and gives the same rows on a second run', async () => {

@@ -47,7 +47,6 @@ import {
   resolveEffectiveSpeciesProfileForBreeding,
 } from '../../domain/taskMaster';
 import type {
-  BreedingAdapter,
   BreedingDeps,
   LogBreedingParams,
 } from './breedingTypes';

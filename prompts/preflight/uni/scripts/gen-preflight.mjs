@@ -12,10 +12,11 @@
 // steps exist, which prompt file each one runs, which phase owns it, and whether it runs once or
 // stays reusable. Everything else that lists steps is rendered from it here:
 //
-//   - the launcher's two step blocks (retired once-only lines are preserved verbatim by step_id)
+//   - the launcher's two step blocks (every line is always rendered armed; nothing retires in place)
 //   - the launcher's module summary line
-//   - pf-launcher-uni-wiring.md
-//   - templates/pf-launcher-uni-clean.md (the launcher with every once-only step re-armed)
+//   - the launcher's release-track step blocks in both phases
+//   - pf-launcher-wiring.md
+//   - templates/pf-launcher-clean.md (a copy of the launcher, every step armed)
 //
 // Nothing else may list steps by hand. `--check` fails when a generated file has drifted, which is
 // what used to happen silently when the launcher and the manifest were edited separately.
@@ -28,10 +29,9 @@ import { pathToFileURL } from 'node:url';
 
 const ROOT = 'prompts/preflight/uni';
 const MANIFEST = `${ROOT}/manifest/preflight.manifest.json`;
-const WIRING = `${ROOT}/pf-launcher-uni-wiring.md`;
-const LAUNCHER = `${ROOT}/pf-launcher-uni.md`;
-const TEMPLATE = `${ROOT}/templates/pf-launcher-uni-clean.md`;
-const RELEASE = `${ROOT}/pf-release-uni.md`;
+const WIRING = `${ROOT}/pf-launcher-wiring.md`;
+const LAUNCHER = `${ROOT}/pf-launcher.md`;
+const TEMPLATE = `${ROOT}/templates/pf-launcher-clean.md`;
 
 export const PHASES = ['A', 'B'];
 // Ordered runner brackets per phase: the first entry is the preferred agent, and `freebuff` appears
@@ -42,15 +42,16 @@ export const RUNNERS = new Set(['ai-studio', 'antigravity', 'freebuff']);
 // docs/preflight-state.json already skips a REUSABLE step completed for the same branch + version +
 // HEAD, so a separate PER_RELEASE class only forced every consumer to branch on a third case.
 export const TYPES = new Set(['FIRST_TIME', 'REUSABLE']);
-// Two tracks. `preflight` is the sweep that runs for any piece of work and must always be able to
-// finish on its own; `release` is the tail that only runs when cutting a release, because it ends
-// in decisions only the owner can make. Keeping them in one manifest means neither can drift from
-// the other, and a step still cannot be listed by hand anywhere.
+// Two tracks, one launcher. `preflight` is the sweep that runs for any piece of work and always
+// finishes on its own; `release` is the tail that only runs when cutting a release, because it ends
+// in decisions only the owner can make. Keeping them in one manifest and one launcher means neither
+// can drift from the other, and a step still cannot be listed by hand anywhere.
 export const TRACKS = new Set(['preflight', 'release']);
 export const trackOf = (step) => step.track ?? 'preflight';
 
-/** An applied retirement marker on a step line, capturing its `step_id`. */
-export const RETIRED = /^\s*-\s*\[SINGLE-USE-COMPLETED:[^\]\n]*\|\s*step_id:\s*([a-z0-9-]+)\s*\|/;
+// A launcher never rewrites itself: there is no retired-line marker any more. This pattern only
+// exists so the lint can refuse a step line that still carries the removed self-rewrite marker.
+export const RETIRED_MARKER = /^\s*-\s*\[SINGLE-USE-COMPLETED:/;
 
 const LABEL = { FIRST_TIME: 'FIRST-TIME-SINGLE-USE', REUSABLE: 'REUSABLE' };
 
@@ -97,10 +98,10 @@ export function validateManifest(data) {
     if (step.track !== undefined && !TRACKS.has(step.track)) {
       errors.push(`steps[${idx}].track "${step.track}" must be ${[...TRACKS].join(' | ')}`);
     }
-    // A human gate in the sweep would block every ordinary run, which is the exact problem the
-    // split exists to fix, so it is only legal in the release track.
-    if (step.human_signoff === true && trackOf(step) !== 'release') {
-      errors.push(`steps[${idx}] declares human_signoff but is not in the release track`);
+    // Human gates are gone from the preflight: a step completes on the evidence its runner
+    // recorded, and no declaration may put a signature back in front of the run.
+    if (step.human_signoff === true) {
+      errors.push(`steps[${idx}] declares human_signoff, but the preflight has no human gates`);
     }
     if (typeof step.phase === 'string' && !PHASES.includes(step.phase)) {
       errors.push(`steps[${idx}].phase "${step.phase}" must be A | B`);
@@ -113,41 +114,21 @@ export function validateManifest(data) {
   return errors;
 }
 
-/** A human-gated step says so on its own line, generated rather than repeated in the manifest. */
-function gateSuffix(step) {
-  return step.human_signoff
-    ? ' **HUMAN GATE** — logs `awaiting_human` and leaves its rows open in `src/domain/humanAttentionRegister.ts`; the release workflow prints the open rows into the run summary and builds anyway, and a sign-off is recorded on the register row (pass `--human-signoff "<who/how>"` on the step only when the person did the check in this run).'
-    : '';
-}
-
 function renderStep(step) {
   const file = `prompts/preflight/uni/${step.file}`;
-  const head = `- [ ] \`[${LABEL[step.type]}]\` \`[${step.runners.join(' | ')}]\` \`step_id: ${step.id}\` — \`${file}\``;
-  if (step.type !== 'FIRST_TIME') return `${head} (${step.instruction}).${gateSuffix(step)}`;
-  const retired = `[SINGLE-USE-COMPLETED: <YYYY-MM-DD> | step_id: ${step.id} | AGENT_SKIP_LINE: DO NOT READ OR CALL THIS PROMPT FILE]`;
-  return `${head} (${step.instruction})${gateSuffix(step)} -> Rewrite to \`${retired}\`.`;
+  const releaseTag = trackOf(step) === 'release' ? ' `[RELEASE-ONLY]`' : '';
+  const head = `- [ ]${releaseTag} \`[${LABEL[step.type]}]\` \`[${step.runners.join(' | ')}]\` \`step_id: ${step.id}\` — \`${file}\``;
+  const report = step.report ? ` Report: \`prompts/preflight/uni/${step.report}\`.` : '';
+  return `${head} (${step.instruction}).${report}`;
 }
 
-function renderModuleSummary(data) {
-  const sweep = data.steps.filter((s) => trackOf(s) === 'preflight');
-  const release = data.steps.filter((s) => trackOf(s) === 'release');
-  const phaseA = sweep.filter((s) => s.phase === 'A').length;
-  const phaseB = sweep.filter((s) => s.phase === 'B').length;
+function renderModuleSummary(_data) {
   return (
-    `- **All ${sweep.length + 1} Paired Modules (\`prompts/preflight/uni/run/\` <-> \`prompts/preflight/uni/run/read/*-readme.md\`):** ` +
-    `1 shared guardrail (\`guardrails.md\`) + ${sweep.length} sweep steps (${phaseA} Phase A, ${phaseB} Phase B). ` +
-    `${release.length} further step(s) belong to the release track and live in \`pf-release-uni.md\`. ` +
-    'The authoritative table is generated into `prompts/preflight/uni/pf-launcher-uni-wiring.md`; never list steps by hand here.'
+    '- **Paired Modules (\`prompts/preflight/uni/run/\` <-> \`prompts/preflight/uni/run/read/*-readme.md\`):** ' +
+    'the shared guardrail (\`guardrails.md\`) plus every sweep step and release-track step in this one launcher. ' +
+    'Release-track steps open only when cutting a release, after the sweep is complete. ' +
+    'The authoritative list is generated into `prompts/preflight/uni/pf-launcher-wiring.md`; never list steps or count them by hand here.'
   );
-}
-
-function collectRetired(text) {
-  const retired = new Map();
-  for (const line of text.split('\n')) {
-    const match = line.match(RETIRED);
-    if (match) retired.set(match[1], line);
-  }
-  return retired;
 }
 
 function replaceRegion(text, start, end, body) {
@@ -159,20 +140,27 @@ function replaceRegion(text, start, end, body) {
 }
 
 export function renderLauncher(text, data) {
-  const retired = collectRetired(text);
   let out = text;
   for (const phase of PHASES) {
     const body = data.steps
       .filter((step) => trackOf(step) === 'preflight' && step.phase === phase)
-      .map((step) =>
-        step.type === 'FIRST_TIME' && retired.has(step.id) ? retired.get(step.id) : renderStep(step)
-      )
+      .map((step) => renderStep(step))
       .join('\n');
     out = replaceRegion(
       out,
       `<!-- PHASE_${phase}_STEPS_START -->`,
       `<!-- PHASE_${phase}_STEPS_END -->`,
       body
+    );
+    const releaseBody = data.steps
+      .filter((step) => trackOf(step) === 'release' && step.phase === phase)
+      .map((step) => renderStep(step))
+      .join('\n');
+    out = replaceRegion(
+      out,
+      `<!-- PHASE_${phase}_RELEASE_STEPS_START -->`,
+      `<!-- PHASE_${phase}_RELEASE_STEPS_END -->`,
+      releaseBody
     );
   }
   // A one-shot token replacement silently stops updating once the token is consumed (that is how
@@ -185,16 +173,9 @@ export function renderLauncher(text, data) {
   );
 }
 
-export function renderTemplate(launcherText, data) {
-  return launcherText
-    .split('\n')
-    .map((line) => {
-      const match = line.match(RETIRED);
-      if (!match) return line;
-      const step = data.steps.find((entry) => entry.id === match[1]);
-      return step && step.type === 'FIRST_TIME' ? renderStep(step) : line;
-    })
-    .join('\n');
+export function renderTemplate(launcherText, _data) {
+  // No step ever retires in place, so the armed launcher IS the pristine template.
+  return launcherText;
 }
 
 export function renderWiring(data) {
@@ -218,26 +199,26 @@ export function renderWiring(data) {
     '|---|---|---|---|---|---|',
     rows,
     '',
-    '## The Two Step Types',
+    '## Step Types',
     '',
-    '- **FIRST_TIME** runs once. When it completes cleanly the launcher rewrites its own line with',
-    '  an `AGENT_SKIP_LINE` marker, so no model re-reads that prompt on a later run.',
-    '- **REUSABLE** never retires: it runs again every time the launcher reaches it.',
+    '- **FIRST_TIME** is setup work: it is recorded once per branch and version in',
+    '  `docs/preflight-state.json`.',
+    '- **REUSABLE** runs again on every sweep that reaches it.',
     '',
-    'There is no third class for work that happens once per release. That is a `REUSABLE` step',
-    'whose duplicate guard finds a `completed` entry in `docs/preflight-state.json` for the same',
-    'branch + version + HEAD and skips it with the completion timestamp.',
+    'The launcher never rewrites itself. Every step line stays armed, and the duplicate guard',
+    'reads `docs/preflight-state.json`: a step with a `completed` entry for the same branch +',
+    'version + HEAD is skipped with the completion timestamp. There is no third class for work',
+    'that happens once per release, and no retired-line marker of any kind.',
     '',
     '## The Two Tracks',
     '',
-    '- **preflight** — the sweep in `pf-launcher-uni.md`. It runs for any piece of work, and it has',
-    '  no human gates, so it always reaches the end.',
-    '- **release** — the tail in `pf-release-uni.md`. It only runs when cutting a release, because',
-    '  it ends in decisions a person has to make. A step in this track may declare',
-    '  `human_signoff`, which `preflight-log.mjs` records as `awaiting_human` without holding the',
-    '  run: its rows stay open in `src/domain/humanAttentionRegister.ts`, and `.github/workflows/release.yml`',
-    '  prints any open row into the run summary and builds anyway. The generator rejects a human gate on a',
-    '  `preflight` step, because that would block every ordinary run.',
+    '- **preflight** — the sweep in `pf-launcher.md`. It runs for any piece of work and always',
+    '  reaches the end. Its steps fill the Phase A and Phase B blocks.',
+    '- **release** — the tail in the same `pf-launcher.md`, under each phase block. It only runs',
+    '  when cutting a release, because it ends in decisions a person has to make. `preflight-log.mjs`',
+    '  refuses a release step with `RELEASE_BLOCKED` until every sweep step has a `completed` entry',
+    '  for the same branch and version. The preflight has no human gates: a step records',
+    '  `completed` on its own evidence.',
     '',
     '## Phase Routing And Runner Brackets',
     '',
@@ -264,76 +245,6 @@ export function renderWiring(data) {
   ].join('\n');
 }
 
-/**
- * The release runner. Generated rather than hand-written so the release tail cannot drift from the
- * manifest either, and so the step list here can never disagree with the one the state writer
- * reads when it decides whether a step carries a human gate.
- */
-export function renderReleaseLauncher(data) {
-  const releaseSteps = data.steps.filter((step) => trackOf(step) === 'release');
-  const phaseA = releaseSteps.filter((step) => step.phase === 'A').length;
-  const phaseB = releaseSteps.length - phaseA;
-  return [
-    '<!-- SPDX-FileCopyrightText: 2024-2026 AskKim -->',
-    '<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->',
-    '',
-    '# PreFlight Release Runner',
-    '',
-    '> Generated by `prompts/preflight/uni/scripts/gen-preflight.mjs` from',
-    '> `prompts/preflight/uni/manifest/preflight.manifest.json`. Do not edit by hand: run',
-    '> `npm run preflight:gen -- --write`, and `npm run preflight:lint` fails on drift.',
-    '',
-    '> **Part 1 — For A Human (plain English):** This is the release tail that used to sit at the end',
-    '> of the sweep and stop every run for a signature. The sweep now finishes on its own; open this',
-    '> file only when you are actually cutting a release.',
-    '',
-    '## When To Run This',
-    '',
-    '- Only for a release: a version bump, a tag, an APK, or a Pages publish.',
-    '- Never as part of ordinary work. `pf-launcher-uni.md` is the sweep for that, and it runs to the',
-    '  end without a human gate.',
-    '- **After the sweep, never instead of it.** The precondition below is enforced by the logger.',
-    `- ${releaseSteps.length} steps (${phaseA} needing no local environment, ${phaseB} needing one).`,
-    '',
-    '## Precondition: A Finished Sweep',
-    '',
-    'This file runs only on top of a sweep that finished. Before any step here is accepted,',
-    '`preflight-log.mjs` checks that every sweep step in the manifest carries a `completed` entry',
-    'for the same branch and version, and refuses with `RELEASE_BLOCKED` plus the missing step ids',
-    'if not. A release is not the place to discover an unfinished sweep, and a release step recorded',
-    'over one is exactly the false completion this split exists to prevent.',
-    '',
-    '- Check it yourself: `node prompts/preflight/uni/scripts/preflight-state.mjs --require-sweep`. Its',
-    '  `sweep` block reports `missing`, and an unfinished sweep exits 1 with `sweep_incomplete` in',
-    '  `blocked_reasons` - read that list, not just the exit code, because staleness and branch',
-    '  mismatch exit 1 as well.',
-    '- Recovery: run `pf-launcher-uni.md` to the end for this branch and version, then come back.',
-    '- A sweep finished at an older commit still counts, but if `src/` changed since, run the sweep',
-    '  again: the release is being cut from the new commit, not the one that was checked.',
-    '',
-    '## Steps',
-    '',
-    ...releaseSteps.map((step) => renderStep(step)),
-    '',
-    '## Human Gates',
-    '',
-    'A step marked **HUMAN GATE** cannot be closed by the runner that did the machine work, and it no',
-    'longer stops the run either: `preflight-log.mjs` records `awaiting_human` and moves on, so the',
-    'release tail can still reach `COMPLETE`. Its rows stay open in `src/domain/humanAttentionRegister.ts`,',
-    'the single owner queue with an explicit hard/soft tier; record a sign-off on the row itself, or pass',
-    '`--human-signoff "<who/how>"` when the person did the checks in the same run.',
-    'The gate then sits where the decision is: `.github/workflows/release.yml` prints the open rows',
-    'into the run summary and carries on — the list is a record, never a gate on the build.',
-    '`allow_unacked` is a deprecated dispatch input kept only so older dispatch links still work.',
-    '',
-    '## Exit Contract',
-    '',
-    '- Every step `completed`, each human gate carrying a `signed_off_by`, or the release is not cut.',
-    '- `npm run preflight:lint` and `node prompts/preflight/uni/scripts/gen-preflight.mjs --check` stay green.',
-    '',
-  ].join('\n');
-}
-
 /** Render every derived file, keyed by workspace-relative path. */
 export function renderAll() {
   const data = JSON.parse(read(MANIFEST));
@@ -344,13 +255,12 @@ export function renderAll() {
     [LAUNCHER, launcher],
     [TEMPLATE, renderTemplate(launcher, data)],
     [WIRING, renderWiring(data)],
-    [RELEASE, renderReleaseLauncher(data)],
   ]);
 }
 
 function main() {
   const args = process.argv.slice(2);
-  const write = args.includes('--write') || args.includes('--write-wiring');
+  const write = args.includes('--write');
   const check = args.includes('--check');
 
   let rendered;

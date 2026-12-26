@@ -39,7 +39,7 @@ export interface InspectedChartPoint {
 type ChartModel = ReturnType<typeof buildComparativeGrowthChartModel>;
 type PlottedSeries = ChartModel['series'][number] & { color: string };
 
-export interface GrowthChartPlotProps {
+interface GrowthChartPlotProps {
   chartModel: ChartModel;
   chartMode: ChartMetricMode;
   speciesProfile: SpeciesProfile;

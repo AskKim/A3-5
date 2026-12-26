@@ -80,8 +80,15 @@ import {
 import { downloadTextFile } from '@utils/webFileActions';
 import { getSafeLocalStorage } from '../app/ports/storageProbes';
 import { FactoryResetPanel } from './FactoryResetPanel';
-// Plain content, edited by the owner: the outside storage tools this page only links to.
-import STORAGE_STRESS_SITES_RAW from '../app/adminDocs/storageStressSites.json?raw';
+// Plain content, edited by the owner: the outside storage tools this page only links to. A glob
+// keeps the build working when the lean snapshot omits this file; the page then shows its empty state.
+const STORAGE_STRESS_SITES_FILES = import.meta.glob('../app/adminDocs/storageStressSites.json', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+}) as Record<string, string>;
+const STORAGE_STRESS_SITES_RAW =
+  Object.values(STORAGE_STRESS_SITES_FILES).find((content) => typeof content === 'string') ?? '';
 
 const CLS_0 = "rounded-xl border border-[var(--workspace-danger)] bg-[var(--workspace-terracotta-tint)] p-3 text-[11px] leading-relaxed text-[var(--workspace-ink)]";
 const CLS_1 = "font-display text-sm font-bold text-[var(--workspace-ink)]";
@@ -1713,6 +1720,9 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
           Hand-back warning: {outsideTools.notice ||
             'Clear any data a tool leaves on this device before the phone goes back to its owner.'}
         </p>
+        {outsideTools.tools.length === 0 ? (
+          <p className={CLS_3}>The list of outside tools is not included in this build.</p>
+        ) : (
         <ul className="space-y-2">
           {outsideTools.tools.map((tool) => (
             <li
@@ -1733,6 +1743,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
             </li>
           ))}
         </ul>
+        )}
       </section>
     </section>
   );

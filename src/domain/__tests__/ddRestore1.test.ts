@@ -2,8 +2,8 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Defect `DD-RESTORE-1` in
- * `docs/agent/state/DATA_DICTIONARY_2026-12-16.md`. A JSON backup carries every stored field,
+ * PART 1 — FOR HUMANS: Defect `DD-RESTORE-1` in the archived data dictionary.
+ * A JSON backup carries every stored field,
  * but the restore reader rebuilt settings, species profiles and tasks from hand-written lists and
  * dropped 7 stored fields (13 dictionary rows). Each check here exports a real workspace backup
  * with a value in one dropped field, restores it through the same reader the app uses, and names
@@ -20,7 +20,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   buildEmptyShellSnapshot,
-  type SpeciesProfile,
   type WorkspaceSnapshot,
   type WorkspaceTask,
 } from '../models';

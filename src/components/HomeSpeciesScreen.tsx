@@ -324,7 +324,7 @@ export function HomeSpeciesScreen({
             <button
               type="button"
               onClick={onOpenAllSpeciesMemo}
-              className="hs-allmemo min-h-[44px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-2"
+              className="hs-allmemo min-h-11 px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-2"
             >
               <StickyNote className="w-4 h-4" aria-hidden="true" />
               Open All Species Memo Pad
@@ -388,7 +388,7 @@ export function HomeSpeciesScreen({
               }
               onOpenSpecies(speciesName, 'herd');
             }}
-            className="min-h-[44px] px-5 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold"
+            className="min-h-11 px-5 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold"
           >
             Register your first animal
           </button>
@@ -421,7 +421,7 @@ export function HomeSpeciesScreen({
                   disabled={backupSaving}
                   aria-busy={backupSaving}
                   onClick={handleSaveVaultBackup}
-                  className="min-h-[36px] px-3 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold whitespace-nowrap disabled:opacity-60"
+                  className="min-h-11 px-3 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold whitespace-nowrap disabled:opacity-60"
                 >
                   {backupSaving ? 'Saving...' : 'Save a backup'}
                 </button>
@@ -430,7 +430,7 @@ export function HomeSpeciesScreen({
                 <button
                   type="button"
                   onClick={() => onOpenImportExportHub('backup')}
-                  className="min-h-[36px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-semibold whitespace-nowrap"
+                  className="min-h-11 px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-semibold whitespace-nowrap"
                 >
                   Open Backups
                 </button>
@@ -439,7 +439,7 @@ export function HomeSpeciesScreen({
                 <button
                   type="button"
                   onClick={() => void onSnoozeBackupReminder(24)}
-                  className="min-h-[36px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-medium whitespace-nowrap"
+                  className="min-h-11 px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-medium whitespace-nowrap"
                 >
                   Remind me in 24 hours
                 </button>
@@ -548,6 +548,9 @@ export function HomeSpeciesScreen({
           </span>
         </div>
 
+        {!speciesAlertRows.length && (
+          <p className={MUTED_XS}>No species yet; add one.</p>
+        )}
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {speciesAlertRows.map((row, index) =>
             HomeSpeciesCard(

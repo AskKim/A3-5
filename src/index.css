@@ -74,7 +74,9 @@
   --workspace-surface: #faf5eb;
   --workspace-subtle: #e6dac6;
   --workspace-border: #cfc0a8;
-  --workspace-control-border: #cfc0a8;
+  /* Decision 2026-12-24-add-accessible-high-contrast-palette: control boundary clears 3:1
+     on canvas, surface and subtle; the soft --workspace-border stays for panels. */
+  --workspace-control-border: #81796f;
   --workspace-ink: #241e18;
   --workspace-muted: #63584a;
   --workspace-sage: #2d5e3f;
@@ -111,19 +113,14 @@
   --z-fault: 9999;
 }
 
-/* Weight unit select chevron artwork, kept out of inline styles. */
-.weight-chevron {
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238a8a8a' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
-    right 3px/9px 5px no-repeat var(--workspace-canvas);
-}
-
 .dark {
   /* Decision 2026-12-24-restore-alpha-1-warm-palette-and-picker: v0.1.0-alpha.1 warm tones. */
   --workspace-canvas: #0f1611;
   --workspace-surface: #172219;
   --workspace-subtle: #212f24;
   --workspace-border: #2e4032;
-  --workspace-control-border: #2e4032;
+  /* Matches the dark runtime control border so the static gate measures what paints. */
+  --workspace-control-border: #8c8f87;
   --workspace-ink: #efece4;
   --workspace-muted: #a7b4a6;
   --workspace-sage: #8dd6a3;
@@ -303,8 +300,8 @@ select[class*='workspace-border']:not(:hover),
 select[class*='border-(--workspace-border)']:not(:hover),
 textarea[class*='workspace-border']:not(:hover),
 [role='button'][class*='workspace-border']:not(:hover),
-input[class*='workspace-border']:not(:focus-visible),
-input[class*='border-(--workspace-border)']:not(:focus-visible) {
+input[class*='workspace-border'],
+input[class*='border-(--workspace-border)'] {
   border-color: var(--workspace-control-border);
 }
 
@@ -318,25 +315,27 @@ label:has(> input[type='checkbox']) {
 }
 
 /*
- * Settings checkboxes and radios: the input itself is a 44 x 44 px tap target. The native mark
- * scales with the input, so no per-screen markup or mask is needed.
+ * Settings inputs and marked Settings / Developer controls keep a 44 x 44 px hit area at every
+ * viewport width. Unlayered on purpose: it beats the smaller layered `min-h-[34px]` and
+ * `sm:min-h-[38px]` utilities. Checkboxes are inputs, so their own 44 px mark and click area
+ * match Settings.
  */
-.settings-screen input[type='checkbox'],
-.settings-screen input[type='radio'] {
+.settings-screen input,
+.t button,
+.t input,
+.t select {
   min-width: 44px;
   min-height: 44px;
   accent-color: var(--workspace-sage);
 }
 
 /*
- * The shell Settings button keeps its 38 px desktop look beside Admin, but its hit area is
- * 44 x 44 px through an invisible overlay so every desktop control meets the 44 px floor.
+ * The reports open button keeps its compact look, but its hit area is 44 x 44 px through an
+ * invisible overlay so every desktop control meets the 44 px floor.
  */
-button[aria-label='Settings'][aria-keyshortcuts='s'],
 .rpt-open {
   position: relative;
 }
-button[aria-label='Settings'][aria-keyshortcuts='s']::after,
 .rpt-open::after {
   content: '';
   position: absolute;
@@ -348,7 +347,7 @@ button[aria-label='Settings'][aria-keyshortcuts='s']::after,
 }
 
 /*
- * On a touch screen every control and checkbox label meets a 44 px floor on both sides. Unlayered
+ * On a touch screen every control and checkbox label meets a 48 px glove floor on both sides. Unlayered
  * on purpose: it must beat the layered utilities that state smaller `min-h-[34px]` sizes and the
  * flex-wrap containment guard that resets `min-width: 0` inside wrapping rows. The 24px desktop
  * checkbox-label rule above stays unchanged.
@@ -373,8 +372,8 @@ button[aria-label='Settings'][aria-keyshortcuts='s']::after,
   input:not([type='checkbox']):not([type='radio']):not([type='range']),
   select,
   textarea {
-    min-height: 44px;
-    min-width: 44px;
+    min-height: 48px;
+    min-width: 48px;
   }
 }
 
@@ -838,6 +837,15 @@ body:has([data-g]) [aria-label='Settings'] {
   }
 }
 
+/* Species hub task rows at 200% zoom (195 px page): shrink the row text so long task titles take
+   fewer lines and the Tasks card is shorter. */
+@media (max-width: 24rem) {
+  .hub-task-row * {
+    font-size: 10px;
+    line-height: 1.3;
+  }
+}
+
 /* Pedigree stacked tree at high zoom (browser zoom shrinks a 390 px phone to 195 px and 98 px).
    One readable column per generation; ancestor names and IDs wrap instead of being clipped, and
    every card button keeps a 44 x 44 px target. The 390 px 100% tree keeps its two-column grid.
@@ -1101,6 +1109,16 @@ body:has([data-g]) [aria-label='Settings'] {
 /* Home hub species name keeps its 18 px heading size: the high-zoom button rule must not shrink it. */
 .hs-name {
   font-size: 18px;
+}
+
+/* Home hub card header: let the action cluster wrap below a name that would otherwise be
+   squeezed until a word such as "Rabbit" breaks across two lines on narrow cards. */
+.hs-head {
+  flex-wrap: wrap;
+}
+
+.hs-head > div:first-child {
+  min-width: 4.5rem;
 }
 
 /* Home hub species cards at true high zoom (200% of a 390 px phone and narrower; 195 px and
@@ -1382,6 +1400,30 @@ body:has([data-g]) [aria-label='Settings'] {
     overflow-wrap: break-word;
   }
 
+  .clr {
+    flex-wrap: wrap;
+  }
+
+  .clr > :first-child {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .cla {
+    margin-left: auto;
+  }
+
+  .aad-p .aad-t {
+    flex: 1 1 100% !important;
+  }
+
+  .aad-p .aad-t h2,
+  .hd h2,
+  .photo-dropzone .text-xs {
+    font-size: 10px;
+    line-height: 1.3;
+  }
+
   .care-journal-head {
     flex-wrap: wrap;
   }
@@ -1467,6 +1509,11 @@ body:has([data-g]) [aria-label='Settings'] {
   }
 }
 
+/* Closed optional-details panels must not keep their fields laid out or reachable. */
+details:not([open]) div {
+  display: none;
+}
+
 /* Device capability summary row on Home and the Tasks back control and Last filter at 98 px
    (390 px at 400%): wrap the card padding, stack Details and Close under the summary, let the
    shared back label wrap, and give the Last filter its own full-width row so the select and its
@@ -1529,6 +1576,26 @@ body:has([data-g]) [aria-label='Settings'] {
     flex-wrap: wrap;
     max-width: 100%;
   }
+}
+
+/* Root font size above 150% (24 px) at a 390 px phone: media queries ignore a root font size set
+   on <html>, so App.tsx marks <html data-large-text>. The header then uses the same wrapping
+   layout as the phone rules above: the Settings button drops under the wordmark, and the Settings
+   screen's Back to All Species control lets its label wrap inside the header card. */
+[data-large-text] .safe-area-header {
+  flex-wrap: wrap;
+}
+[data-large-text] .safe-area-header > div:last-child {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+[data-large-text] .settings-screen [data-back-control] {
+  max-width: 100%;
+  white-space: normal;
+}
+[data-large-text] .settings-screen [data-back-control] > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 /* Prompts Directory and the Import/Export Backup section at 390 px and 400% zoom (98 px page):
@@ -1602,12 +1669,6 @@ body:has([data-g]) [aria-label='Settings'] {
     font-size: 2.5px !important;
   }
 
-  .settings-screen .line-clamp-1 {
-    display: block;
-    overflow: visible;
-    -webkit-line-clamp: unset;
-  }
-
   .settings-screen .settings-theme-preset > div:first-child {
     flex-wrap: wrap;
     gap: 0.1rem;
@@ -1637,7 +1698,33 @@ body:has([data-g]) [aria-label='Settings'] {
   }
 
   .herd-search input {
-    padding-right: 0.25rem;
+    padding-left: 2rem;
+    padding-right: 0;
+  }
+
+  #herd-status-select {
+    min-width: 108px;
+    max-width: 100%;
+  }
+}
+
+/* Settings theme preset cards at 390 px and 200% zoom (195 px page): put the colour swatches
+   under the name so each word has the full card width and never splits mid-word. */
+@media (min-width: 8.01rem) and (max-width: 15rem) {
+  .settings-screen .settings-theme-preset > div:first-child {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+  }
+
+  .settings-screen .settings-theme-preset > div:first-child > span:first-child {
+    width: 100%;
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+
+  .settings-screen .settings-theme-preset > div:first-child > span:last-child {
+    flex-wrap: wrap;
   }
 }
 
@@ -1647,6 +1734,14 @@ body:has([data-g]) [aria-label='Settings'] {
 @media (max-width: 15rem) {
   .import-export-screen .p-3\.5 {
     padding: 0.2rem;
+  }
+
+  .import-export-screen .hub-telemetry > .p-3 {
+    padding: 0.2rem;
+  }
+
+  #hub-section-exporters article button {
+    padding-inline: 0.25rem;
   }
 
   .import-export-screen select {
@@ -1811,8 +1906,7 @@ html.pedigree-low-power [class*='backdrop-blur'] {
     white-space: normal;
   }
 
-  #root [class~='grid']:not(.pedigree-pinch-viewport *),
-  #root [class~='inline-grid']:not(.pedigree-pinch-viewport *) {
+  #root [class~='grid']:not(.pedigree-pinch-viewport *) {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -1841,14 +1935,14 @@ html.pedigree-low-power [class*='backdrop-blur'] {
 
   #root :is(
       [class~='px-1'], [class~='px-1.5'], [class~='px-2'], [class~='px-2.5'], [class~='px-3'],
-      [class~='px-3.5'], [class~='px-4'], [class~='px-5'], [class~='px-6'], [class~='px-8']
+      [class~='px-3.5'], [class~='px-4'], [class~='px-5'], [class~='px-6']
     ):not(.pedigree-pinch-viewport *):not(.sr-only) {
     padding-inline: 0.125rem;
   }
 
   #root :is(
       [class~='py-1'], [class~='py-1.5'], [class~='py-2'], [class~='py-2.5'], [class~='py-3'],
-      [class~='py-3.5'], [class~='py-4'], [class~='py-5'], [class~='py-6'], [class~='py-8']
+      [class~='py-3.5'], [class~='py-4'], [class~='py-6'], [class~='py-8']
     ):not(.pedigree-pinch-viewport *):not(.sr-only) {
     padding-block: 0.125rem;
   }

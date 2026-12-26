@@ -1,6 +1,6 @@
 # Data Lifecycle: Erase, Quota And Engine Parity
 
-**Last Updated:** December 2, 2026 **Execution & Standalone Mode:** Phase B (Anti-Gravity / Freebuff) \[REUSABLE\] in `pf-launcher-uni.md`; runnable standalone.
+**Last Updated:** December 2, 2026 **Execution & Standalone Mode:** Phase B (Anti-Gravity / Freebuff) \[REUSABLE\] in `pf-launcher.md`; runnable standalone.
 
 - **Step ID:** data-lifecycle
 - **Track & Lifecycle:** Phase B (antigravity | freebuff) \[REUSABLE\]; it needs the test suite and a served build, and the device-only rows are named rather than simulated

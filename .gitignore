@@ -38,6 +38,12 @@ node_modules
 
 # Local preview restart (scripts/preview-restart.ts): per-sandbox host allowlist and its log
 /.preview-hosts
+
+# Preflight launcher run outputs (written by a run, never source)
+docs/preflight-state.json
+docs/preflight-state.json.tmp
+docs/.preflight-state.lock
+prompts/preflight/uni/reports/
 /.preview-*.log
 
 # Scratch screenshots taken while looking at the app in a browser; never part of a commit.
@@ -52,3 +58,11 @@ backups/
 /desktop-wrapper/src-tauri/webview2-fixed-runtime/
 # Updater signing private key: never commit it; keep it in a GitHub secret.
 /desktop-wrapper/updater-signing.key
+
+# Private keys and signing/Google config never belong in the tree.
+*.pem
+*.p12
+*.pfx
+*.key
+keystore.properties
+google-services.json

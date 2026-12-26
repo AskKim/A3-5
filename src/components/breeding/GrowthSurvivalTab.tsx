@@ -48,7 +48,7 @@ export interface InspectedSeasonPoint {
 }
 
 
-export interface GrowthSurvivalTabProps {
+interface GrowthSurvivalTabProps {
   baseId: string;
   speciesProfile: SpeciesProfile;
   animals: Animal[];
@@ -195,7 +195,7 @@ export function GrowthSurvivalTab(props: GrowthSurvivalTabProps): ReactElement {
   );
 
   const { wrapperRef: seasonChartRef, positionedHits: seasonHitTargets } =
-    useSpreadChartHits(seasonHitPoints);
+    useSpreadChartHits(seasonHitPoints, true);
   return (
         <div className="space-y-5">
           {/* Controls + KPI Strip */}
