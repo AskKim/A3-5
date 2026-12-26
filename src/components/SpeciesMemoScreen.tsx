@@ -32,6 +32,7 @@ import {
 import React, { useEffect, useRef, useState } from 'react';
 import { onBeforeUnload } from '@utils/browserUiHelpers';
 import { BackControl } from './BackControl';
+import { FieldLengthHint } from './FieldLengthHint';
 import { formatReadableDate, localDayIso, SpeciesProfile, todayDateIso } from '../domain/models';
 import {
   applyMemoFormatAction,
@@ -576,6 +577,7 @@ export function SpeciesMemoScreen({
               placeholder={`Write permanent ${isAllSpecies ? 'notes for all species' : `${speciesProfile.name.toLowerCase()} scratch notes`} here...\n\nTips:\n## Section Heading\n**Bold** or *italic* text\n- Bullet item\n- [ ] Checklist item\nType any emoji from your keyboard or tap the bar above.`}
               className="w-full min-h-[320px] p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] focus:outline-none focus:ring-2 focus:ring-[var(--workspace-sage)] text-sm leading-relaxed resize-y"
             />
+            <FieldLengthHint value={draft} max={MAX_SPECIES_MEMO_CHARS} />
             {draft.length === 0 && (
               <p className={SHARED_CLASS_4}>
                 Nothing written in {targetName} Memo Pad yet. Start typing to add an entry.

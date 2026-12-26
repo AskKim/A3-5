@@ -76,6 +76,7 @@ import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { downloadBlobDirect } from '@utils/webFileActions';
 import { DialogShell } from './DialogShell';
+import { FieldLengthHint } from './FieldLengthHint';
 import { ModuleBadge } from './ModuleBadgeInspector';
 import { HealthWikiCardsSection } from './settings-sync/HealthReferenceCards';
 
@@ -803,6 +804,7 @@ export function HealthReferencePanel({
                 }}
                 className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
               />
+              <FieldLengthHint value={locationNoteDraft} max={180} />
             </div>
             <div className="flex items-center gap-1.5 shrink-0">
               <button

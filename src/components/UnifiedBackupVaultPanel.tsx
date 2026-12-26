@@ -37,6 +37,7 @@ import { BackupSyncStatus } from '../app/ports/localSyncChannels';
 import type { OpfsPruneSyncWarning } from '../app/ports/opfsStorage';
 import type { RollingBackupMeta } from '../app/ports/storageProtection';
 import { ConfirmDeletePrompt } from './ConfirmDeletePrompt';
+import { FieldLengthHint } from './FieldLengthHint';
 import { ModuleBadge } from './ModuleBadgeInspector';
 import { importDownloadedOpfsVaultBackupAction } from '../hooks/workspaceStore/importDownloadedBackupCopy';
 
@@ -408,15 +409,18 @@ export function UnifiedBackupVaultPanel({
 
       {/* Manual Snapshot Creation Row */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-        <input
-          type="text"
-          aria-label="Optional Backup Copy note"
-          placeholder="Backup Copy label (optional)"
-          value={noteInput}
-          maxLength={120}
-          onChange={(e) => setNoteInput(e.target.value)}
-          className="flex-1 min-w-0 min-h-[44px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-base"
-        />
+        <div className="flex-1 min-w-0 space-y-1">
+          <input
+            type="text"
+            aria-label="Optional Backup Copy note"
+            placeholder="Backup Copy label (optional)"
+            value={noteInput}
+            maxLength={120}
+            onChange={(e) => setNoteInput(e.target.value)}
+            className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-base"
+          />
+          <FieldLengthHint value={noteInput} max={120} />
+        </div>
         <button
           type="button"
           disabled={savingVault}

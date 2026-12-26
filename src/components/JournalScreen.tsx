@@ -78,6 +78,7 @@ import { useAsyncKeyedLock, useAsyncSubmitLock } from '@utils/useAsyncSubmitLock
 import { downloadTextFile } from '@utils/webFileActions';
 import { PrintPreviewModal } from './PrintPreviewModal';
 import { DialogShell } from './DialogShell';
+import { FieldLengthHint } from './FieldLengthHint';
 import { SampleDataModuleNote } from './SampleDataModuleNote';
 import { renderInlineTokens } from './SpeciesMemoScreen';
 
@@ -1159,6 +1160,11 @@ export function JournalScreen({
                     aria-invalid={Boolean(formError) || undefined}
                     aria-describedby={formError ? `${baseId}-form-error` : undefined}
                     className="w-full p-3 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs sm:text-sm leading-relaxed resize-y"
+                  />
+                  <FieldLengthHint
+                    value={editor.body}
+                    max={MAX_SPECIES_MEMO_CHARS}
+                    className="mt-1"
                   />
                 </div>
               ) : (

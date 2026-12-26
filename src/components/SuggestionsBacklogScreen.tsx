@@ -48,6 +48,7 @@ import {
   SUGGESTIONS_BACKLOG_PATH,
 } from '../domain/suggestionsBacklog';
 import { formatTimestampedBackupSlug } from '../domain/syncAndExports';
+import { FieldLengthHint } from './FieldLengthHint';
 import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { copyTextWithFallback, downloadTextFile } from '@utils/webFileActions';
 
@@ -224,6 +225,11 @@ const IdeaCaptureComposer = memo(function IdeaCaptureComposer({
             }}
             placeholder="Describe a workflow improvement, bug fix, or domain feature idea..."
             className="w-full rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] px-3.5 py-2.5 text-sm text-[var(--workspace-ink)] placeholder:text-[var(--workspace-muted)]/80 leading-relaxed"
+          />
+          <FieldLengthHint
+            value={draftText}
+            max={MAX_CAPTURED_IDEA_LENGTH + 200}
+            className="mt-1"
           />
         </div>
 

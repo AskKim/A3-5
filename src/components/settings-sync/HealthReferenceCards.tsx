@@ -10,6 +10,7 @@
  */
 
 import { CLASSES } from './settingsClasses';
+import { FieldLengthHint } from '../FieldLengthHint';
 import {
   BookOpen,
   ChevronDown,
@@ -106,6 +107,7 @@ function SourceField({
         onChange={(e) => onChange(e.target.value)}
         className={`w-full min-h-[36px] px-2.5 py-1 rounded-lg ${CLASSES.d} ${CLASSES.z}`}
       />
+      <FieldLengthHint value={value} max={maxLength} />
     </div>
   );
 }

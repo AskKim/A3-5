@@ -18,6 +18,7 @@ import type { DevelopmentScreenProps } from './developmentTypes';
 import { DeveloperConsoleSubunitId, DiagnosticEventCategoryOverride, DiagnosticEventLevelOverride } from '../../domain/developmentGuardrails';
 import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { BootLogPanel } from '../BootLogPanel';
+import { FieldLengthHint } from '../FieldLengthHint';
 import { DiagnosticsAndSupportPanel } from '../DiagnosticsAndSupportPanel';
 import { CheckCircle2, ChevronDown, ChevronUp, Database, Terminal } from 'lucide-react';
 
@@ -184,6 +185,7 @@ export function LogsSupportWorkspace({ snapshot, storageStatus, deviceCapability
                       placeholder="Manual heap / storage verification breadcrumb"
                       className={`w-full min-h-[38px] px-3 py-1.5 ${CLASSES.i} ${CLASSES.N}`}
                     />
+                    <FieldLengthHint value={triggerMessage} max={200} />
                   </label>
 
                   <label className="space-y-1 block">
@@ -198,6 +200,7 @@ export function LogsSupportWorkspace({ snapshot, storageStatus, deviceCapability
                       placeholder="Observed behavior or reproduction context..."
                       className={`w-full px-3 py-2 ${CLASSES.i} ${CLASSES.N}`}
                     />
+                    <FieldLengthHint value={triggerNote} max={600} />
                   </label>
 
                   <div className={`flex ${CLASSES.E}`}>

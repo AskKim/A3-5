@@ -7,18 +7,18 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 935
+- **Total Non-Test Source Modules:** 936
 - **Reusable Framework (non-content-specific):** 111 (11.9%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 19
-- **Content-Specific Modules:** 824 (88.1%)
+- **Content-Specific Modules:** 825 (88.1%)
   - Domain Engines (`src/domain/`): 191
   - App Composition & Configs (`src/app/`): 61
   - Storage Adapters & Workers (`src/storage/`): 48
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 115
-  - UI Screens & Modals (`src/components/`): 403
+  - UI Screens & Modals (`src/components/`): 404
   - Root Entry & Styles (`src/`): 5
 
 ```bash
@@ -164,7 +164,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (824)
+## 2. Content-Specific Modules (825)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (191)
 
@@ -607,7 +607,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/workspaceStoreConcerns.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceStoreTypes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (403)
+### Content-Specific UI Screens & Modals (`src/components/`) (404)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -774,6 +774,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/feed-ledger/feedLedgerTypes.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/feed-ledger/useFeedLedgerBindings.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/FeedLedgerScreen.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/FieldLengthHint.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/FounderAndHeritabilityPanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/GeneticsScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/GettingStartedScreen.tsx` | Content-specific React screen, panel, or modal component. |

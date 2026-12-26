@@ -8,6 +8,7 @@
  */
 
 import { CLASSES } from './settingsClasses';
+import { FieldLengthHint } from '../FieldLengthHint';
 import { Plus, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
@@ -245,14 +246,17 @@ export function DesktopSandboxSection() {
               <div className="min-w-[140px] flex-1">
                 {isEditing ? (
                   <div className={`${CLASSES.i} gap-1.5`}>
-                    <input
-                      type="text"
-                      value={editingName}
-                      onChange={(e) => setEditingName(e.target.value)}
-                      maxLength={60}
-                      aria-label={`Rename ${entry.name}`}
-                      className={`px-2 py-1 rounded-lg border ${CLASSES.k} text-xs`}
-                    />
+                    <div className="min-w-[140px] flex-1 space-y-1">
+                      <input
+                        type="text"
+                        value={editingName}
+                        onChange={(e) => setEditingName(e.target.value)}
+                        maxLength={60}
+                        aria-label={`Rename ${entry.name}`}
+                        className={`w-full px-2 py-1 rounded-lg border ${CLASSES.k} text-xs`}
+                      />
+                      <FieldLengthHint value={editingName} max={60} />
+                    </div>
                     <button
                       type="button"
                       disabled={busy}
@@ -325,15 +329,18 @@ export function DesktopSandboxSection() {
       </div>
 
       <div className={`flex ${CLASSES.C}`}>
-        <input
-          type="text"
-          value={newName}
-          onChange={(e) => setNewName(e.target.value)}
-          placeholder="New sandbox name (e.g. Kim)"
-          maxLength={60}
-          aria-label="New sandbox name"
-          className={`flex-1 min-w-[160px] px-2.5 ${CLASSES.G} ${CLASSES.k} text-xs`}
-        />
+        <div className="flex-1 min-w-[160px] space-y-1">
+          <input
+            type="text"
+            value={newName}
+            onChange={(e) => setNewName(e.target.value)}
+            placeholder="New sandbox name (e.g. Kim)"
+            maxLength={60}
+            aria-label="New sandbox name"
+            className={`w-full px-2.5 ${CLASSES.G} ${CLASSES.k} text-xs`}
+          />
+          <FieldLengthHint value={newName} max={60} />
+        </div>
         <button
           type="button"
           disabled={busy || !newName.trim()}
