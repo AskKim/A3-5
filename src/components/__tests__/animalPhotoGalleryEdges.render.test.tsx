@@ -279,6 +279,31 @@ describe('AnimalPhotoGallery — upload guards', () => {
 });
 
 describe('AnimalPhotoGallery — primary prompt', () => {
+  it('says a thumbnail tap previews the photo and Set Primary picks the printed one', () => {
+    const onSetPrimary = vi.fn(async () => undefined);
+    renderGallery({
+      photos: [
+        makePhoto('p1', { isPrimary: true, caption: 'Best side profile' }),
+        makePhoto('p2', { caption: 'Second angle' }),
+      ],
+      onSetPrimary,
+    });
+
+    expect(
+      screen.getByText(
+        'Tap any thumbnail below to preview it, and use Set Primary to choose the photo that prints on official pedigrees.'
+      )
+    ).toBeTruthy();
+    const thumbButtons = screen
+      .getAllByAltText(/Best side profile|Second angle/)
+      .map((img) => img.closest('button'))
+      .filter((button): button is HTMLButtonElement => button !== null);
+    fireEvent.click(thumbButtons[1]);
+    expect(onSetPrimary).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Set Primary' }));
+    expect(onSetPrimary).toHaveBeenCalledWith('p2');
+  });
+
   it('prompts for a primary when a second photo is added and dismisses on Done', async () => {
     const addAnswer = deferAnswer<void>();
     const onAddPhotos = vi.fn(() => addAnswer.promise);

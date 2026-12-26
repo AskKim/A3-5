@@ -799,8 +799,8 @@ export function AnimalPhotoGallery({
                         : 'Primary Photo for Profile & Printed Pedigree'}
                     </div>
                     <p className="text-[11px] text-[var(--workspace-muted)]">
-                      Tap any thumbnail below or mark your favorite as Primary so you can print it on
-                      official pedigrees.
+                      Tap any thumbnail below to preview it, and use Set Primary to choose the photo that
+                      prints on official pedigrees.
                     </p>
                   </div>
                   {showPrimaryPrompt && (
