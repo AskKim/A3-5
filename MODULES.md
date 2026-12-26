@@ -7,12 +7,12 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 872
-- **Reusable Framework (non-content-specific):** 111 (12.7%)
-  - Engine Foundation (`src/engine/`): 62
+- **Total Non-Test Source Modules:** 871
+- **Reusable Framework (non-content-specific):** 110 (12.6%)
+  - Engine Foundation (`src/engine/`): 61
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 19
-- **Content-Specific Modules:** 761 (87.3%)
+- **Content-Specific Modules:** 761 (87.4%)
   - Domain Engines (`src/domain/`): 191
   - App Composition & Configs (`src/app/`): 61
   - Storage Adapters & Workers (`src/storage/`): 48
@@ -34,9 +34,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 1. Reusable Framework / Non-Content-Specific Modules (111)
+## 1. Reusable Framework / Non-Content-Specific Modules (110)
 
-### Engine Foundation (`packages/engine/src/engine/`, `@engine/*`) (62)
+### Engine Foundation (`packages/engine/src/engine/`, `@engine/*`) (61)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -72,7 +72,6 @@ npx tsx scripts/list-modules.ts --check
 | `src/engine/primitives/pdfDocumentExtractor.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/primitives/qrCodec.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/primitives/qrDecoder.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
-| `src/engine/primitives/qrMask.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/primitives/qrPayloadBudget.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/primitives/randomToken.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/primitives/sanitization.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
