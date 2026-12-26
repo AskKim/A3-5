@@ -114,7 +114,7 @@ export function PreviewToolbar(props: PreviewToolbarProps) {
               </label>
             )}
 
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => applyZoomCentered(zoom - 0.15)}
