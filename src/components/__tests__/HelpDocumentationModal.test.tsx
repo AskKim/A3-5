@@ -50,7 +50,7 @@ describe('HelpDocumentationModal', () => {
     expect(doc.markdown).toContain('Retired is a flag.');
     expect(doc.markdown).toContain('still fed and cared for, so it is still active');
     expect(doc.markdown).toContain('does not surface in the breeding dropdown for new breeding pairs');
-    expect(doc.markdown).toContain('A show steer is active, retired (flag) and future terminal cull (flag).');
+    expect(doc.markdown).toContain('A show steer is retired (flag) and stays in Active. A steer going to a terminal cull waits in `Cull list (n)`.');
     expect(doc.markdown).toContain('Archived never competes with Retired as a status.');
   });
 
@@ -136,9 +136,9 @@ describe('HelpDocumentationModal', () => {
     expect(doc.markdown).toContain('## After kindling');
     expect(doc.markdown).toContain('Open `Breeding Record` from the menu.');
     expect(doc.markdown).toContain('This guide uses Rabbit words: Buck, Doe, Kit and Kindling.');
-    expect(doc.markdown).toContain('`Auto-cascade Master Task List tasks` is ticked.');
+    expect(doc.markdown).toContain('`Schedule 6 tasks` is ticked.');
     expect(doc.markdown).toContain(
-      'Press `Log Rabbit Breeding`. The app says `Logged Atlas × Briar and cascaded 6 tasks.`'
+      'Press `Log Rabbit Breeding`. The app says `Logged Atlas × Briar and scheduled 6 tasks.`'
     );
     expect(doc.markdown).toContain('Rabbit uses 31 days.');
     expect(doc.markdown).toContain('The app says `Updated Atlas × Briar.`');
@@ -170,10 +170,10 @@ describe('HelpDocumentationModal', () => {
     expect(doc.markdown).toContain('## Weaning');
     expect(doc.markdown).toContain('A litter is not a separate record.');
     expect(doc.markdown).toContain('the app tells the two litters apart by the kindling date');
-    expect(doc.markdown).toContain('The `Age` list opens on `Adults (n)`.');
+    expect(doc.markdown).toContain('The `Age` list opens on `All ages`');
     expect(doc.markdown).toContain('Pick `Kits (n)` to see the kits');
     expect(doc.markdown).toContain('`Auto-registered from Atlas × Briar litter.`');
-    expect(doc.markdown).toContain('`Recorded Kits (<n>):`');
+    expect(doc.markdown).toContain('`Kits recorded (<n>):`');
     expect(doc.markdown).toContain('It gets the kindling date as its `Birth Date`.');
     expect(doc.markdown).toContain('`Junior Age (Months, opt.)`');
     expect(doc.markdown).toContain('Became Junior automatically');
@@ -243,7 +243,7 @@ describe('HelpDocumentationModal', () => {
     expect(doc.markdown).toContain('## Words that differ');
     expect(doc.markdown).toContain('This guide uses Rabbit words: Buck, Doe, Kit and Kindling.');
     expect(doc.markdown).toContain('Weights & Care Journal (<n> entries)');
-    expect(doc.markdown).toContain('No care or weight entries yet. Use Log Weight / Care above to add the first entry.');
+    expect(doc.markdown).toContain('No care or weight entries yet. Use Log weight or care above to add the first entry.');
     expect(doc.markdown).toContain('`Health / Vet logged.`');
     expect(doc.markdown).toContain('`Not saved. Open the warning`');
     expect(doc.markdown).toContain('`Show / Leg` is left out while the shows module is off.');
@@ -255,7 +255,7 @@ describe('HelpDocumentationModal', () => {
     expect(doc.markdown).toContain('`Showing 30 of N care logs`');
     expect(doc.markdown).toContain('`Delete this <type> entry from <date>? This cannot be undone.`');
     expect(doc.markdown).toContain('but its saved row says `Scan: <result>`.');
-    expect(doc.markdown).toContain('The save itself has no date check.');
+    expect(doc.markdown).toContain('The save refuses a date before the birth date or after today.');
   });
 
   it('pins the care save examples to the shared save-notice helper in both states', () => {

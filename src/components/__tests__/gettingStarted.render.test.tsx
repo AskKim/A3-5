@@ -26,7 +26,7 @@ type CompleteFn = (
 ) => GettingStartedSaveOutcome | Promise<GettingStartedSaveOutcome>;
 
 const STEP_ONE_EXPLANATION =
-  'Name your farm so it appears on your dashboard and printed pedigrees, and you can change it any time in Settings.';
+  'Name your farm so it appears on the All Species Home screen and printed pedigrees, and you can change it any time in Settings.';
 
 function renderScreen(
   overrides: {
