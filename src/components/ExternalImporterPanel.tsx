@@ -16,7 +16,7 @@
  *    vs Combine Notes, plus 1-click bulk actions).
  * 5. Automatic WebP downscaling, EXIF stripping, and thumbnail generation for incoming archive photos.
  */
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { ExternalImporterHeader } from './external-importer/ExternalImporterHeader';
 import { PlatformSpeciesSelector } from './external-importer/PlatformSpeciesSelector';
 import { ArchiveStagingSection } from './external-importer/ArchiveStagingSection';
@@ -28,13 +28,17 @@ import { describeImportLeftOutRows, useExternalImporterBindings } from './extern
 export function ExternalImporterPanel(props: ExternalImporterPanelProps) {
   const bindings = useExternalImporterBindings(props);
   const { onOwnExportChange } = props;
-  const { importer, baseId, platformImporters, setSelectedPlatformId, fallbackSpecies, setFallbackSpecies, speciesMenuOpen, setSpeciesMenuOpen, setIsFilteringSpecies, speciesActiveIndex, setSpeciesActiveIndex, setCsvColumnMapping, speciesComboRef, speciesInputRef, speciesOptionRefs, activePlatformId, speciesDisplayOptions, externalOcrPreview, onClearExternalOcrPreview, setConflictSelections, stagedArchives, setStagedArchives, setParseError, emptyFilesNotice, templateNotice, fileInputRef, handleStageFiles, isParsingArchive, preview, effectiveParseError, handleDownloadStarterCsvTemplate, snapshot, deviceCapabilityAssessment, csvColumnMapping, csvDateWindowPreset, setCsvDateWindowPreset, csvDateWindowFromIso, setCsvDateWindowFromIso, csvDateWindowToIso, setCsvDateWindowToIso, csvDateWindow, createPlaceholdersForUnlinked, setCreatePlaceholdersForUnlinked, importAndOptimizePhotos, importPreset, setImportPreset, previewDataIntegritySummary, handleCsvColumnSelectionChange, conflictSelections, likelyMatchChoices, setLikelyMatchChoice, expandedConflictIds, setExpandedConflictIds, archiveOverrides, setArchiveOverrides, showImportLifecycleList, setShowImportLifecycleList, setImportAndOptimizePhotos, photoProgress, notePhotoFilenames, setNotePhotoFilenames, rawStagedPhotoBytes, totalContradictingFieldsCount, updateCustomSpeciesField, setFieldChoice, setAllChoicesForAnimal, setAllChoicesBulk, showDiagnostics, setShowDiagnostics, copiedReport, manualCopyDiagnostic, isImporting, handleCopyDiagnostic, commitImportPreview, hasImportableRecords, sampleParentChoice, setSampleParentChoice, importReceipt, dismissImportReceipt } = bindings;
+  const { importer, baseId, platformImporters, setSelectedPlatformId, fallbackSpecies, setFallbackSpecies, speciesMenuOpen, setSpeciesMenuOpen, setIsFilteringSpecies, speciesActiveIndex, setSpeciesActiveIndex, setCsvColumnMapping, speciesComboRef, speciesInputRef, speciesOptionRefs, activePlatformId, speciesDisplayOptions, externalOcrPreview, stagedArchives, setStagedArchives, restoredFileSizes, draftRestored, leaveWarningOpen, cancelStagedFiles, cancelLeaveWarning, confirmLeaveWarning, emptyFilesNotice, templateNotice, fileInputRef, handleStageFiles, isParsingArchive, preview, effectiveParseError, handleDownloadStarterCsvTemplate, snapshot, deviceCapabilityAssessment, csvColumnMapping, csvDateWindowPreset, setCsvDateWindowPreset, csvDateWindowFromIso, setCsvDateWindowFromIso, csvDateWindowToIso, setCsvDateWindowToIso, csvDateWindow, createPlaceholdersForUnlinked, setCreatePlaceholdersForUnlinked, importAndOptimizePhotos, importPreset, setImportPreset, previewDataIntegritySummary, handleCsvColumnSelectionChange, conflictSelections, likelyMatchChoices, setLikelyMatchChoice, expandedConflictIds, setExpandedConflictIds, archiveOverrides, setArchiveOverrides, showImportLifecycleList, setShowImportLifecycleList, setImportAndOptimizePhotos, photoProgress, notePhotoFilenames, setNotePhotoFilenames, rawStagedPhotoBytes, totalContradictingFieldsCount, updateCustomSpeciesField, setFieldChoice, setAllChoicesForAnimal, setAllChoicesBulk, showDiagnostics, setShowDiagnostics, copiedReport, manualCopyDiagnostic, isImporting, handleCopyDiagnostic, commitImportPreview, hasImportableRecords, sampleParentChoice, setSampleParentChoice, importReceipt, dismissImportReceipt } = bindings;
 
   const isOwnExport = isOwnHerdRosterExportPreview(preview, csvColumnMapping);
   useEffect(() => {
     onOwnExportChange?.(isOwnExport);
     return () => onOwnExportChange?.(false);
   }, [isOwnExport, onOwnExportChange]);
+  const leaveWarningRowRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (leaveWarningOpen) leaveWarningRowRef.current?.focus();
+  }, [leaveWarningOpen]);
 
   return (
     <section
@@ -43,9 +47,48 @@ export function ExternalImporterPanel(props: ExternalImporterPanelProps) {
     >
       <ExternalImporterHeader importer={importer} isOwnExport={isOwnExport} />
 
+      {draftRestored && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="p-3 rounded-xl border border-[var(--workspace-sage)]/60 bg-[var(--workspace-sage-tint)] text-base text-[var(--workspace-ink)]"
+        >
+          Draft restored — staged file names and review choices are back. Pick the files again to rebuild the preview.
+        </div>
+      )}
+
+      {leaveWarningOpen && (
+        <div
+          ref={leaveWarningRowRef}
+          tabIndex={-1}
+          className="flex flex-wrap items-center gap-2 rounded-lg border border-[var(--workspace-danger)]/60 bg-[var(--workspace-terracotta-tint)]/40 p-2 outline-none"
+        >
+          <span
+            role="alert"
+            className="flex-1 min-w-[180px] text-[11px] font-medium text-[var(--workspace-danger)]"
+          >
+            Leave without finishing? The staged import files and your review choices will be lost.
+          </span>
+          <button
+            type="button"
+            onClick={confirmLeaveWarning}
+            className="min-h-11 rounded-lg bg-[var(--workspace-danger)] px-2.5 py-1 text-[11px] font-semibold text-[var(--workspace-on-danger)] sm:min-h-[32px]"
+          >
+            Discard changes
+          </button>
+          <button
+            type="button"
+            onClick={cancelLeaveWarning}
+            className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] text-[11px]"
+          >
+            Keep editing
+          </button>
+        </div>
+      )}
+
       <PlatformSpeciesSelector baseId={baseId} platformImporters={platformImporters} setSelectedPlatformId={setSelectedPlatformId} fallbackSpecies={fallbackSpecies} setFallbackSpecies={setFallbackSpecies} speciesMenuOpen={speciesMenuOpen} setSpeciesMenuOpen={setSpeciesMenuOpen} setIsFilteringSpecies={setIsFilteringSpecies} speciesActiveIndex={speciesActiveIndex} setSpeciesActiveIndex={setSpeciesActiveIndex} setCsvColumnMapping={setCsvColumnMapping} speciesComboRef={speciesComboRef} speciesInputRef={speciesInputRef} speciesOptionRefs={speciesOptionRefs} activePlatformId={activePlatformId} importer={importer} speciesDisplayOptions={speciesDisplayOptions} />
 
-      <ArchiveStagingSection externalOcrPreview={externalOcrPreview} onClearExternalOcrPreview={onClearExternalOcrPreview} platformImporters={platformImporters} setSelectedPlatformId={setSelectedPlatformId} setConflictSelections={setConflictSelections} stagedArchives={stagedArchives} setStagedArchives={setStagedArchives} setParseError={setParseError} emptyFilesNotice={emptyFilesNotice} templateNotice={templateNotice} setCsvColumnMapping={setCsvColumnMapping} csvDateWindowPreset={csvDateWindowPreset} setCsvDateWindowPreset={setCsvDateWindowPreset} csvDateWindowFromIso={csvDateWindowFromIso} setCsvDateWindowFromIso={setCsvDateWindowFromIso} csvDateWindowToIso={csvDateWindowToIso} setCsvDateWindowToIso={setCsvDateWindowToIso} csvDateWindow={csvDateWindow} fileInputRef={fileInputRef} activePlatformId={activePlatformId} importer={importer} handleStageFiles={handleStageFiles} isParsingArchive={isParsingArchive} preview={preview} effectiveParseError={effectiveParseError} handleDownloadStarterCsvTemplate={handleDownloadStarterCsvTemplate} />
+      <ArchiveStagingSection externalOcrPreview={externalOcrPreview} platformImporters={platformImporters} setSelectedPlatformId={setSelectedPlatformId} stagedArchives={stagedArchives} setStagedArchives={setStagedArchives} restoredFileSizes={restoredFileSizes} cancelStagedFiles={cancelStagedFiles} emptyFilesNotice={emptyFilesNotice} templateNotice={templateNotice} setCsvColumnMapping={setCsvColumnMapping} csvDateWindowPreset={csvDateWindowPreset} setCsvDateWindowPreset={setCsvDateWindowPreset} csvDateWindowFromIso={csvDateWindowFromIso} setCsvDateWindowFromIso={setCsvDateWindowFromIso} csvDateWindowToIso={csvDateWindowToIso} setCsvDateWindowToIso={setCsvDateWindowToIso} csvDateWindow={csvDateWindow} fileInputRef={fileInputRef} activePlatformId={activePlatformId} importer={importer} handleStageFiles={handleStageFiles} isParsingArchive={isParsingArchive} preview={preview} effectiveParseError={effectiveParseError} handleDownloadStarterCsvTemplate={handleDownloadStarterCsvTemplate} />
 
       <ImportPreviewSection snapshot={snapshot} deviceCapabilityAssessment={deviceCapabilityAssessment} baseId={baseId} conflictSelections={conflictSelections} likelyMatchChoices={likelyMatchChoices} setLikelyMatchChoice={setLikelyMatchChoice} expandedConflictIds={expandedConflictIds} setExpandedConflictIds={setExpandedConflictIds} archiveOverrides={archiveOverrides} setArchiveOverrides={setArchiveOverrides} showImportLifecycleList={showImportLifecycleList} setShowImportLifecycleList={setShowImportLifecycleList} csvColumnMapping={csvColumnMapping} setCsvColumnMapping={setCsvColumnMapping} createPlaceholdersForUnlinked={createPlaceholdersForUnlinked} setCreatePlaceholdersForUnlinked={setCreatePlaceholdersForUnlinked} showDiagnostics={showDiagnostics} setShowDiagnostics={setShowDiagnostics} copiedReport={copiedReport} manualCopyDiagnostic={manualCopyDiagnostic} isImporting={isImporting} importAndOptimizePhotos={importAndOptimizePhotos} setImportAndOptimizePhotos={setImportAndOptimizePhotos} importPreset={importPreset} setImportPreset={setImportPreset} photoProgress={photoProgress} notePhotoFilenames={notePhotoFilenames} setNotePhotoFilenames={setNotePhotoFilenames} preview={preview} sampleParentChoice={sampleParentChoice} setSampleParentChoice={setSampleParentChoice} rawStagedPhotoBytes={rawStagedPhotoBytes} totalContradictingFieldsCount={totalContradictingFieldsCount} previewDataIntegritySummary={previewDataIntegritySummary} updateCustomSpeciesField={updateCustomSpeciesField} setFieldChoice={setFieldChoice} setAllChoicesForAnimal={setAllChoicesForAnimal} setAllChoicesBulk={setAllChoicesBulk} handleCopyDiagnostic={handleCopyDiagnostic} handleCsvColumnSelectionChange={handleCsvColumnSelectionChange} commitImportPreview={commitImportPreview} hasImportableRecords={hasImportableRecords} />
 
