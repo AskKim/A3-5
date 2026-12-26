@@ -294,11 +294,21 @@ export function formatCleanupReport(summary: CleanupSummary): string {
       );
     }
   }
-  if (summary.otherKept.length > 0) {
+  const otherReasonItems = summary.otherKept.filter((item) => item.outcome !== 'kept-too-recent');
+  const tooRecentItems = summary.otherKept.filter((item) => item.outcome === 'kept-too-recent');
+  if (otherReasonItems.length > 0) {
     lines.push('', '## Kept for another reason', '', '| Branch | Tip | Outcome | Why kept |', '| --- | --- | --- | --- |');
-    for (const item of summary.otherKept) {
+    for (const item of otherReasonItems) {
       lines.push(
         `| \`${escapeCell(item.branch)}\` | \`${escapeCell(item.tip.slice(0, 7))}\` | ${item.outcome} | ${escapeCell(item.reason)} |`
+      );
+    }
+  }
+  if (tooRecentItems.length > 0) {
+    lines.push('', '## Kept because too recent', '', '| Branch | Tip | Age | Why kept |', '| --- | --- | ---: | --- |');
+    for (const item of tooRecentItems) {
+      lines.push(
+        `| \`${escapeCell(item.branch)}\` | \`${escapeCell(item.tip.slice(0, 7))}\` | ${formatAge(item.ageHours)} | ${escapeCell(item.reason)} |`
       );
     }
   }

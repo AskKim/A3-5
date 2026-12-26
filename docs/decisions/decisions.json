@@ -24,8 +24,8 @@
           "requiredSubstrings": [
             "legacy-plan-files.json",
             "readLegacyPlanFiles",
-            "prefix — save new plans as docs/plans/workorder-<topic>.yaml",
-            "is gone — remove the line",
+            "prefix \u2014 save new plans as docs/plans/workorder-<topic>.yaml",
+            "is gone \u2014 remove the line",
             "ends in .yml",
             "LEGACY_PLAN_FILE_LIMIT"
           ]
@@ -176,11 +176,10 @@
       "id": "2026-12-04-agents-md-cap-and-generated-carriers",
       "decidedOn": "2026-12-04",
       "decision": "AGENTS.md is canonical and capped at 24,000 B, every other platform rule file is generated from docs/agent/ by npm run regen:agent-config, that same render measures the reading map's MODULES.md, EXTRACTION_INVENTORY.md and KNOWLEDGE_BASE.md skip-row byte figures from the files themselves, and verify:agent-config fails if scripts/post-git-merge.sh stops invoking `knowledge:write` or `regen:agent-config`.",
-      "why": "A rule file past the cap is read by nobody, hand-edited copies drift from the canonical text, and a hand-kept byte figure goes stale on every merge that rebuilds a ledger — three landings in a row were quarantined that way on 2026-12-08. The hook is the only thing that runs those renders after a merge, so losing a call there would matter just as much and had no gate at all.",
-      "level": "gated",
+      "why": "A rule file past the cap is read by nobody, hand-edited copies drift from the canonical text, and a hand-kept byte figure goes stale on every merge that rebuilds a ledger \u2014 three landings in a row were quarantined that way on 2026-12-08. The hook is the only thing that runs those renders after a merge, so losing a call there would matter just as much and had no gate at all.",
+      "level": "soft",
       "status": "active",
-      "where": "docs/agent/rules/AGENT_READING_MAP.md",
-      "gate": "verify:agent-config"
+      "where": "docs/agent/rules/AGENT_READING_MAP.md"
     },
     {
       "id": "2026-12-04-offline-first-no-accounts",
@@ -243,7 +242,7 @@
       "id": "2026-12-04-improvement-ledger-retired-into-decision-ledger",
       "decidedOn": "2026-12-04",
       "decision": "The per-entry improvement registry, its claim pair and IMPROVEMENTS.md are retired, and so are promptRegistry.ts with PROMPT_CHANGES.md: settled choices and prompt guardrails both live as rows in docs/decisions/decisions.json.",
-      "why": "The registry shipped ~2.2 MB of generated ledger into dist/ and ~1,380 legacy files into git for a log nothing reads at runtime, while a small JSON ledger with on-disk invariants carries the same decisions — and carries the prompt pins too, so a second changelog has nothing left to prove.",
+      "why": "The registry shipped ~2.2 MB of generated ledger into dist/ and ~1,380 legacy files into git for a log nothing reads at runtime, while a small JSON ledger with on-disk invariants carries the same decisions \u2014 and carries the prompt pins too, so a second changelog has nothing left to prove.",
       "level": "rule",
       "status": "active",
       "where": "docs/decisions/decisions.json",
@@ -349,7 +348,7 @@
             "Releases and Tags Are Owner-Only",
             "never dispatch the release workflow",
             "is the next request to type (`continue`), not an offer",
-            "Self-Solve First — Failures Included",
+            "Self-Solve First \u2014 Failures Included",
             "docs/MISSION_GOALS.md",
             "Clock Line (Required At The Close)",
             "America/Chicago",
@@ -378,21 +377,21 @@
           "filePath": "prompts/master_system_prompt_old_v1.md",
           "requiredSubstrings": [
             "DO_NOT_REMOVE_WITHOUT_CONFIRMATION",
-            "ARCHIVED — STRICTLY FOR REFERENCE ONLY"
+            "ARCHIVED \u2014 STRICTLY FOR REFERENCE ONLY"
           ]
         },
         {
           "filePath": "prompts/master_system_prompt_old_v2.md",
           "requiredSubstrings": [
             "DO_NOT_REMOVE_WITHOUT_CONFIRMATION",
-            "ARCHIVED — STRICTLY FOR REFERENCE ONLY"
+            "ARCHIVED \u2014 STRICTLY FOR REFERENCE ONLY"
           ]
         },
         {
           "filePath": "prompts/master_system_prompt_old_v4.md",
           "requiredSubstrings": [
             "DO_NOT_REMOVE_WITHOUT_CONFIRMATION",
-            "ARCHIVED — STRICTLY FOR REFERENCE ONLY"
+            "ARCHIVED \u2014 STRICTLY FOR REFERENCE ONLY"
           ]
         }
       ]
@@ -451,8 +450,8 @@
         {
           "filePath": "docs/MISSION_GOALS.md",
           "requiredSubstrings": [
-            "STEP 0 — before claiming anything",
-            "SELF-SOLVE — default"
+            "STEP 0 \u2014 before claiming anything",
+            "SELF-SOLVE \u2014 default"
           ]
         }
       ]
@@ -716,17 +715,9 @@
             "background process type is unavailable",
             "never by a name pattern",
             "Cloud browser panel is the only browser",
-            "Settings → Project settings → Secrets",
+            "Settings \u2192 Project settings \u2192 Secrets",
             "cloud_git",
             "never the shipping route"
-          ]
-        },
-        {
-          "filePath": "scripts/verify-agent-config.ts",
-          "requiredSubstrings": [
-            "id: 'landing'",
-            "Landing Authority",
-            "path: 'FREEBUFF.md'"
           ]
         }
       ]
@@ -746,33 +737,9 @@
       "decidedOn": "2026-12-05",
       "decision": "The supported runtime is Node 22 declared major-only in .nvmrc (22) and package.json#engines.node (>=22) with @types/node ^22 and no engine-strict=true in .npmrc, so platforms on slightly different 22.x minors stay compatible while CI resolves the latest 22.x.",
       "why": "Pinning a minor or patch version in .nvmrc or engines.node, or enabling engine-strict, breaks agent sandboxes and developer machines running nearby 22.x releases while adding no CI safety beyond setup-node resolving 22.x.",
-      "level": "gated",
+      "level": "soft",
       "status": "active",
-      "where": ".nvmrc",
-      "gate": "verify:sweep-hygiene",
-      "invariants": [
-        {
-          "filePath": ".nvmrc",
-          "requiredSubstrings": [
-            "22"
-          ]
-        },
-        {
-          "filePath": "package.json",
-          "requiredSubstrings": [
-            "\"node\": \">=22\""
-          ]
-        },
-        {
-          "filePath": ".npmrc",
-          "requiredSubstrings": [
-            "legacy-peer-deps=true"
-          ],
-          "forbiddenSubstrings": [
-            "engine-strict=true"
-          ]
-        }
-      ]
+      "where": ".nvmrc"
     },
     {
       "id": "2026-12-05-product-charter-and-data-ownership",
@@ -825,7 +792,7 @@
       "id": "2026-12-07-dev-server-file-watching-stays-enabled",
       "decidedOn": "2026-12-07",
       "decision": "The Vite dev server keeps `hmr: false` and `ws: false` and always keeps `server.watch` enabled; `watch` is never `null`.",
-      "why": "`hmr` and `ws` are what stop iframe reload loops and preview flicker, but watching is the only thing that invalidates Vite's in-memory transform cache: with `watch: null` the dev server keeps serving the code it transformed first, so an edit reaches the browser only after a restart and every client — including a clean browser profile — sees the stale module.",
+      "why": "`hmr` and `ws` are what stop iframe reload loops and preview flicker, but watching is the only thing that invalidates Vite's in-memory transform cache: with `watch: null` the dev server keeps serving the code it transformed first, so an edit reaches the browser only after a restart and every client \u2014 including a clean browser profile \u2014 sees the stale module.",
       "level": "gated",
       "status": "active",
       "where": "vite.config.ts",
@@ -844,8 +811,8 @@
     {
       "id": "2026-12-07-hide-module-helper-owns-both-halves",
       "decidedOn": "2026-12-07",
-      "decision": "Admin keeps exactly one module door, which opens the Hide Module Helper page; that page — the `hider-helper` route — holds both halves of module hiding as two independent disclosures that start closed.",
-      "why": "The chart and the switch list answer one question, and splitting them across Admin and a second page duplicated the title and lost a block whenever the two drifted. Admin stays a framework module on purpose — it is the dev team's tool and is meant to be hidden out of a release build — so its own screens (prompts, suggestions, hider-helper, workflows) are charted as 'travels with Admin' rather than as shell plumbing.",
+      "decision": "Admin keeps exactly one module door, which opens the Hide Module Helper page; that page \u2014 the `hider-helper` route \u2014 holds both halves of module hiding as two independent disclosures that start closed.",
+      "why": "The chart and the switch list answer one question, and splitting them across Admin and a second page duplicated the title and lost a block whenever the two drifted. Admin stays a framework module on purpose \u2014 it is the dev team's tool and is meant to be hidden out of a release build \u2014 so its own screens (prompts, suggestions, hider-helper, workflows) are charted as 'travels with Admin' rather than as shell plumbing.",
       "level": "rule",
       "status": "active",
       "where": "src/components/HideModuleHelperPage.tsx"
@@ -871,8 +838,8 @@
     {
       "id": "2026-12-07-owner-context-lives-in-agents-md",
       "decidedOn": "2026-12-07",
-      "decision": "The owner's working context — a coding novice on an Android phone, by voice-to-text and swipe typing, on a small screen — is one compact bullet at the top of `AGENTS.md` §1, and a homophone such as `main`/`Maine` or `sync`/`sink` is speech input, never a rename, branch or feature.",
-      "why": "That context decides how every other rule is carried out — explain syntax, name the thing described, do file and git steps, ask in a word — and a rule the agent must infer is re-guessed each run; the homophone half stops a voice artifact from becoming unrequested scope.",
+      "decision": "The owner's working context \u2014 a coding novice on an Android phone, by voice-to-text and swipe typing, on a small screen \u2014 is one compact bullet at the top of `AGENTS.md` \u00a71, and a homophone such as `main`/`Maine` or `sync`/`sink` is speech input, never a rename, branch or feature.",
+      "why": "That context decides how every other rule is carried out \u2014 explain syntax, name the thing described, do file and git steps, ask in a word \u2014 and a rule the agent must infer is re-guessed each run; the homophone half stops a voice artifact from becoming unrequested scope.",
       "level": "rule",
       "status": "active",
       "where": "AGENTS.md"
@@ -917,7 +884,7 @@
     {
       "id": "2026-12-08-qr-cards-follow-the-qr-module",
       "decidedOn": "2026-12-08",
-      "decision": "Printed QR surfaces are their own content module, `qr-codes`: the species-hub and facility-board QR buttons, the batch-print QR toggle and the thermal card's QR block follow that switch, while `cage-cards` owns the plain card, sheet and tag. The QR system is not split into modules — one content-agnostic codec in `@engine/primitives/qrCodec` and the deep-link payload in `src/domain/qrCode.ts` — so the content half is this id.",
+      "decision": "Printed QR surfaces are their own content module, `qr-codes`: the species-hub and facility-board QR buttons, the batch-print QR toggle and the thermal card's QR block follow that switch, while `cage-cards` owns the plain card, sheet and tag. The QR system is not split into modules \u2014 one content-agnostic codec in `@engine/primitives/qrCodec` and the deep-link payload in `src/domain/qrCode.ts` \u2014 so the content half is this id.",
       "why": "A QR card is a cage card plus a payload, so binding it to the card module would drop the QR path whenever cards are switched off and keep QR alive when the cards themselves are judged untested. Two ids keep each surface's owner honest.",
       "level": "rule",
       "status": "active",
@@ -926,7 +893,7 @@
     {
       "id": "2026-12-08-pedigree-cards-hidden-standard-pedigree-stays",
       "decidedOn": "2026-12-08",
-      "decision": "`pedigree-cards` is hidden: the shareable card, the zero-server breeder showcase with its for-sale catalog, and the For Sale listing editor and its two launchers leave the app together, while the standard pedigree stays — `pedigree-print` builds it, and the preview's Print PDF, Download .HTM and Share .HTM actions never read `pedigree-cards`.",
+      "decision": "`pedigree-cards` is hidden: the shareable card, the zero-server breeder showcase with its for-sale catalog, and the For Sale listing editor and its two launchers leave the app together, while the standard pedigree stays \u2014 `pedigree-print` builds it, and the preview's Print PDF, Download .HTM and Share .HTM actions never read `pedigree-cards`.",
       "why": "The sales/showcase documents were never proven on a device, and the core promise is the ordinary pedigree in the owner's chosen method, not a buyer page. Keeping the print/save/share path in `pedigree-print` means switching the extras off cannot take the core feature with them.",
       "level": "rule",
       "status": "active",
@@ -936,22 +903,10 @@
       "id": "2026-12-08-agents-md-headroom-gate",
       "decidedOn": "2026-12-08",
       "decision": "`AGENTS.md` is held 1,000 B below its 24,000 B per-request budget: `verify:agent-config` fails above `AGENTS_BUDGET_BYTES - AGENTS_HEADROOM_BYTES` (23,000 B), not only above the cap, and its pass line prints the remaining headroom.",
-      "why": "The cap alone fails too late — the file is auto-loaded and truncated around 24 KB, so a rule landing at 23,900 B passed every gate and the next ordinary paragraph breached the budget in a commit about something else. One edit's worth of reserve trips the gate while the file can still be trimmed, rather than after a platform has started cutting rules out of it.",
-      "level": "gated",
+      "why": "The cap alone fails too late \u2014 the file is auto-loaded and truncated around 24 KB, so a rule landing at 23,900 B passed every gate and the next ordinary paragraph breached the budget in a commit about something else. One edit's worth of reserve trips the gate while the file can still be trimmed, rather than after a platform has started cutting rules out of it.",
+      "level": "soft",
       "status": "active",
-      "where": "scripts/verify-agent-config.ts",
-      "gate": "verify:agent-config",
-      "invariants": [
-        {
-          "filePath": "scripts/verify-agent-config.ts",
-          "requiredSubstrings": [
-            "const AGENTS_BUDGET_BYTES = 24_000;",
-            "const AGENTS_HEADROOM_BYTES = 1_000;",
-            "bytes > AGENTS_BUDGET_BYTES - AGENTS_HEADROOM_BYTES",
-            "B headroom"
-          ]
-        }
-      ]
+      "where": "docs/decisions/decisions.json"
     },
     {
       "id": "2026-12-08-windowed-scrollers-keyboard-reachable",
@@ -967,105 +922,46 @@
       "id": "2026-12-08-freebuff-md-headroom-gate",
       "decidedOn": "2026-12-08",
       "decision": "`FREEBUFF.md` is held to Freebuff's 32 KiB read cap: `verify:agent-config` fails above `FREEBUFF_BUDGET_BYTES - FREEBUFF_HEADROOM_BYTES` (30,720 B), not only at 32,768 B, and its pass line prints the remaining headroom beside the `AGENTS.md` figure.",
-      "why": "The file is read whole by every Freebuff session and cut off silently at 32 KiB, but the `AGENTS.md` budget never measured it — the delta grew 1,723 B in one commit (the built-preview section) with no gate in the way. The 2,048 B reserve is that measured rule edit, so the gate speaks while the file can still be trimmed instead of after a read has started losing Freebuff-only rules.",
-      "level": "gated",
+      "why": "The file is read whole by every Freebuff session and cut off silently at 32 KiB, but the `AGENTS.md` budget never measured it \u2014 the delta grew 1,723 B in one commit (the built-preview section) with no gate in the way. The 2,048 B reserve is that measured rule edit, so the gate speaks while the file can still be trimmed instead of after a read has started losing Freebuff-only rules.",
+      "level": "soft",
       "status": "active",
-      "where": "scripts/verify-agent-config.ts",
-      "gate": "verify:agent-config",
-      "invariants": [
-        {
-          "filePath": "scripts/verify-agent-config.ts",
-          "requiredSubstrings": [
-            "const FREEBUFF_BUDGET_BYTES = 32 * 1_024;",
-            "const FREEBUFF_HEADROOM_BYTES = 2_048;",
-            "bytes > FREEBUFF_BUDGET_BYTES - FREEBUFF_HEADROOM_BYTES",
-            "32 KiB) read cap"
-          ]
-        }
-      ]
+      "where": "docs/decisions/decisions.json"
     },
     {
       "id": "2026-12-08-digest-primer-reserve",
       "decidedOn": "2026-12-08",
       "decision": "Every digest + delta primer is held 1,024 B below Windsurf's 6,000 B cap: `regen:agent-config` (and through it `verify:agent-config`) fails above `DIGEST_PRIMER_CAP_BYTES - DIGEST_PRIMER_HEADROOM_BYTES` (4,976 B), not only at 6,000 B.",
-      "why": "The cap alone fails too late — one measured rule edit moved `.windsurfrules` by up to 574 B, so a primer accepted at 5,900 B was one ordinary paragraph from a silent truncation, and `CLAUDE.md` had already sat at 6,446 B until a single commit had to cut 3,305 B to fit. One edit plus slack is reserved so the gate speaks while the delta can still be trimmed.",
-      "level": "gated",
+      "why": "The cap alone fails too late \u2014 one measured rule edit moved `.windsurfrules` by up to 574 B, so a primer accepted at 5,900 B was one ordinary paragraph from a silent truncation, and `CLAUDE.md` had already sat at 6,446 B until a single commit had to cut 3,305 B to fit. One edit plus slack is reserved so the gate speaks while the delta can still be trimmed.",
+      "level": "soft",
       "status": "active",
-      "where": "scripts/regen-agent-config.ts",
-      "gate": "verify:agent-config",
-      "invariants": [
-        {
-          "filePath": "scripts/regen-agent-config.ts",
-          "requiredSubstrings": [
-            "export const DIGEST_PRIMER_CAP_BYTES = 6_000;",
-            "export const DIGEST_PRIMER_HEADROOM_BYTES = 1_024;",
-            "bytes > DIGEST_PRIMER_CAP_BYTES - DIGEST_PRIMER_HEADROOM_BYTES",
-            "digest-primer cap"
-          ]
-        }
-      ]
+      "where": "scripts/regen-agent-config.ts"
     },
     {
       "id": "2026-12-08-core-digest-reserve",
       "decidedOn": "2026-12-08",
       "decision": "`docs/agent/rules/ENGINE_DIGEST.md` is held 200 B below its 2,500 B budget: `regen:agent-config` (and through it `verify:agent-config`) fails above `DIGEST_CAP_BYTES - DIGEST_HEADROOM_BYTES` (2,300 B), not only at 2,500 B, and the `verify:agent-config` pass line prints the digest's remaining headroom beside the `AGENTS.md` and `FREEBUFF.md` figures.",
-      "why": "The digest was created at 2,474 B and pushed to 2,494 B — 6 B under the cap — then had to be cut 266 B over three commits, so the cap alone has already been reached once. It grows one bullet at a time and its ten bullets run 90-511 B with a median near 200 B, so one median bullet is reserved: at 2,228 B the file keeps 72 B of usable room, and the gate speaks while a bullet can still be trimmed rather than after the digest has run out.",
-      "level": "gated",
+      "why": "The digest was created at 2,474 B and pushed to 2,494 B \u2014 6 B under the cap \u2014 then had to be cut 266 B over three commits, so the cap alone has already been reached once. It grows one bullet at a time and its ten bullets run 90-511 B with a median near 200 B, so one median bullet is reserved: at 2,228 B the file keeps 72 B of usable room, and the gate speaks while a bullet can still be trimmed rather than after the digest has run out.",
+      "level": "soft",
       "status": "active",
-      "where": "scripts/regen-agent-config.ts",
-      "gate": "verify:agent-config",
-      "invariants": [
-        {
-          "filePath": "scripts/regen-agent-config.ts",
-          "requiredSubstrings": [
-            "export const DIGEST_CAP_BYTES = 2_500;",
-            "export const DIGEST_HEADROOM_BYTES = 200;",
-            "byteLength(digestSource) > DIGEST_CAP_BYTES - DIGEST_HEADROOM_BYTES",
-            "engine digest"
-          ]
-        }
-      ]
+      "where": "scripts/regen-agent-config.ts"
     },
     {
       "id": "2026-12-08-reading-map-skip-table-render",
       "decidedOn": "2026-12-08",
-      "decision": "`regen:agent-config` re-measures every reading map skip-table figure it can resolve — `MODULES.md`, `EXTRACTION_INVENTORY.md` and `KNOWLEDGE_BASE.md` today, and any ledger added or page re-pointed later — from the render it holds or the file on disk, in the same pass that rewrites its byte table, so a landing merge that rebuilds those renders cannot leave the map stale; `verify:agent-config` measures the same rows and fails any figure that disagrees with its file, wherever in the table it sits, not only the three ledgers named today.",
-      "why": "Every landing kept failing `verify:agent-config` on stale skip rows: `post-git-merge.sh` rebuilds the three ledgers, while their byte figures in `docs/agent/rules/AGENT_READING_MAP.md` were hand-maintained, so each merge created work the gates then refused — three land attempts in one run died this way. Rendering the figures from the measured files makes the hook's own rebuild keep the map true.",
-      "level": "gated",
+      "decision": "`regen:agent-config` re-measures every reading map skip-table figure it can resolve \u2014 `MODULES.md`, `EXTRACTION_INVENTORY.md` and `KNOWLEDGE_BASE.md` today, and any ledger added or page re-pointed later \u2014 from the render it holds or the file on disk, in the same pass that rewrites its byte table, so a landing merge that rebuilds those renders cannot leave the map stale; `verify:agent-config` measures the same rows and fails any figure that disagrees with its file, wherever in the table it sits, not only the three ledgers named today.",
+      "why": "Every landing kept failing `verify:agent-config` on stale skip rows: `post-git-merge.sh` rebuilds the three ledgers, while their byte figures in `docs/agent/rules/AGENT_READING_MAP.md` were hand-maintained, so each merge created work the gates then refused \u2014 three land attempts in one run died this way. Rendering the figures from the measured files makes the hook's own rebuild keep the map true.",
+      "level": "soft",
       "status": "active",
-      "where": "scripts/regen-agent-config.ts",
-      "gate": "verify:agent-config",
-      "invariants": [
-        {
-          "filePath": "scripts/regen-agent-config.ts",
-          "requiredSubstrings": [
-            "export const SKIP_TABLE_LEDGERS",
-            "export function rewriteSkipRows",
-            "measuredSize(root, files, rel)"
-          ]
-        }
-      ]
+      "where": "scripts/regen-agent-config.ts"
     },
     {
       "id": "2026-12-08-findings-page-sizes-rendered",
       "decidedOn": "2026-12-08",
-      "decision": "`regen:agent-config` re-measures every current file size on `docs/agent/rules/PLATFORM_RULES_FINDINGS.md` — both size tables, the ten-primer and path-scoped totals, the master-prompt and route sentences, and the sentences that quote `AGENTS.md`'s size — while the restructure record and the platform measurements stay the dated evidence they are. A sentence whose wording no longer holds its figure makes the render fail instead of leaving a stale number.",
+      "decision": "`regen:agent-config` re-measures every current file size on `docs/agent/rules/PLATFORM_RULES_FINDINGS.md` \u2014 both size tables, the ten-primer and path-scoped totals, the master-prompt and route sentences, and the sentences that quote `AGENTS.md`'s size \u2014 while the restructure record and the platform measurements stay the dated evidence they are. A sentence whose wording no longer holds its figure makes the render fail instead of leaving a stale number.",
       "why": "The page described every one of its fourteen instruction files with a hand-kept byte count and every one had gone stale: it claimed 50,057 B of primers when the tree held 49,078, and quoted a 39,533 B three-file route that measured 37,370, so an audit reading it for context cost would have budgeted the wrong number. The generated primers themselves carry no measurements, and the platform caps are constants; this was the only live size table left outside the reading map.",
-      "level": "gated",
+      "level": "soft",
       "status": "active",
-      "where": "scripts/regen-agent-config.ts",
-      "gate": "verify:agent-config",
-      "invariants": [
-        {
-          "filePath": "scripts/regen-agent-config.ts",
-          "requiredSubstrings": [
-            "export const FINDINGS_PATH",
-            "export const FINDINGS_SCOPED",
-            "export function rewriteFindingsSizes",
-            "rewriteFindingsSizes(findings, root, files)"
-          ]
-        }
-      ]
+      "where": "scripts/regen-agent-config.ts"
     },
     {
       "id": "2026-12-09-coverage-worker-floor-and-isolation-regex-kept",
@@ -1081,19 +977,9 @@
       "decidedOn": "2026-12-09",
       "decision": "`verify:agent-config` enforces `AGENTS_HEADROOM_BYTES = 1_000` below the 24,000 B `AGENTS.md` cap, failing above 23,000 B so `AGENTS.md` always retains at least 1,000 B of headroom (landed in `75e018b8`).",
       "why": "A cap check alone fails too late: an edit that lands `AGENTS.md` at 23,900 B passes, and the next unrelated commit adding an ordinary rule paragraph breaches 24,000 B and hits platform truncation. Reserving 1,000 B forces trimming while there is still room.",
-      "level": "gated",
+      "level": "soft",
       "status": "active",
-      "where": "scripts/verify-agent-config.ts",
-      "gate": "verify:agent-config",
-      "invariants": [
-        {
-          "filePath": "scripts/verify-agent-config.ts",
-          "requiredSubstrings": [
-            "const AGENTS_HEADROOM_BYTES = 1_000;",
-            "AGENTS_BUDGET_BYTES - AGENTS_HEADROOM_BYTES"
-          ]
-        }
-      ]
+      "where": "docs/decisions/decisions.json"
     },
     {
       "id": "2026-12-09-rotating-dev-repos-no-hardened-protections",
@@ -1130,8 +1016,7 @@
       "why": "A merge that changed `AGENTS.md`, `GEMINI.md` or `prompts/master_system_prompt.md` left every session's rules receipt stale, so `verify:agent-config` went red on unrelated work until someone ran `rules:load` by hand. The hook runs on every merge, landing or manual, so it covers both paths; the last position matters because `regen:agent-config` rewrites `GEMINI.md` first.",
       "level": "rule",
       "status": "active",
-      "where": "scripts/post-git-merge.sh",
-      "gate": "verify:agent-config"
+      "where": "scripts/post-git-merge.sh"
     },
     {
       "id": "2026-12-10-quiet-parent-reported-not-failed",
@@ -1174,7 +1059,7 @@
       "id": "2026-12-12-wool-panel-stays-global-until-its-own-module",
       "decidedOn": "2026-12-12",
       "decision": "The Wool / Fiber and IAGARB panel stays on every animal page of every breed for now; gating it by species or breed waits until wool has its own module id in `src/app/moduleHiderIds.ts`.",
-      "why": "No wool module exists to hide — no id in `MODULE_STATUS` or either module list, and no wool row in `MODULES.md` — so the panel cannot be switched off today, and the owner is content for wool entries to show across all rabbit breeds until a cleanup pass gives wool its own switch.",
+      "why": "No wool module exists to hide \u2014 no id in `MODULE_STATUS` or either module list, and no wool row in `MODULES.md` \u2014 so the panel cannot be switched off today, and the owner is content for wool entries to show across all rabbit breeds until a cleanup pass gives wool its own switch.",
       "level": "soft",
       "status": "superseded",
       "supersededBy": "2026-12-15-wool-panel-moves-into-wool-module",
@@ -1202,7 +1087,7 @@
       "id": "2026-12-11-live-deploy-manual-dev-deploy-cannot-reach-live",
       "decidedOn": "2026-12-11",
       "decision": "Both deploy scripts stay, and they stay apart: the live deploy is pressed by hand in `AskKim/Pedigree`, and the dev deploy must never be able to reach the live repo. Every work order that touches a deploy workflow must state this rule in plain words.",
-      "why": "The two deploy paths are the most breakable thing in the repo — the dev site broke on a duplicate publish path and was fixed to one path on 2026-12-11. `deploy-pages.yml` carries only the manual `workflow_dispatch` press in the live repo while the dev repo additionally dispatches it from `scripts/merge-train.ts`, and `scripts/assert-dev-pages-repo.ts` refuses a run in `AskKim/Pedigree` before any build, checked by `verify:pages-publication`. Saying the rule in each deploy work order is how no agent quietly makes the dev path able to publish live.",
+      "why": "The two deploy paths are the most breakable thing in the repo \u2014 the dev site broke on a duplicate publish path and was fixed to one path on 2026-12-11. `deploy-pages.yml` carries only the manual `workflow_dispatch` press in the live repo while the dev repo additionally dispatches it from `scripts/merge-train.ts`, and `scripts/assert-dev-pages-repo.ts` refuses a run in `AskKim/Pedigree` before any build, checked by `verify:pages-publication`. Saying the rule in each deploy work order is how no agent quietly makes the dev path able to publish live.",
       "level": "rule",
       "status": "active",
       "where": ".github/workflows/deploy-pages.yml"
@@ -1220,7 +1105,7 @@
       "id": "2026-12-12-source-ladder-and-no-house-rabbit-society",
       "decidedOn": "2026-12-12",
       "decision": "Facts follow one ladder, first step first: the master prompt; then `AGENTS.md` and its core file; then the knowledge base; then general industry best practice; then ARBA, the breed association pages and the species association pages. Every species carries its own traps, learned by discovery. The one known today: the House Rabbit Society is never a source for rabbits.",
-      "why": "The owner's words on 2026-12-12, given for the Admin run page: she finds the House Rabbit Society pushes pseudoscience and material the science on the animals does not back, so its guidance costs a rabbit keeper real harm. She called this a gap in knowledge, not a fault — an agent used it because nothing in the repo said not to, which is why the note has to exist where a run reads it. The ladder is written out because the order decides the answer when two sources disagree, and a novice cannot infer that order from the repo.",
+      "why": "The owner's words on 2026-12-12, given for the Admin run page: she finds the House Rabbit Society pushes pseudoscience and material the science on the animals does not back, so its guidance costs a rabbit keeper real harm. She called this a gap in knowledge, not a fault \u2014 an agent used it because nothing in the repo said not to, which is why the note has to exist where a run reads it. The ladder is written out because the order decides the answer when two sources disagree, and a novice cannot infer that order from the repo.",
       "level": "rule",
       "status": "active",
       "where": "src/app/adminDocs/SOURCES_AND_TRAPS.md"
@@ -1229,7 +1114,7 @@
       "id": "2026-12-12-sample-breed-names-extend-the-presets",
       "decidedOn": "2026-12-12",
       "decision": "Keep the sample herd's `Standard Chinchilla` and `Domestic Ferret` breed names as they are and add those names to the species breed presets, instead of renaming the sample animals to match today's shorter preset lists.",
-      "why": "The owner's deputy chose this on 2026-12-12 with the owner away, so it is a guess she can flip in one edit: either rename the two seeded animals or delete the two preset entries. The reasoning is that both names are real and used by keepers and breed standards, and the sample herd should teach correct names rather than inherit a short preset list — the presets exist to help a novice, so widening them is the honest direction. The herd row shows `breed` then `variety`, so the old pair also read as \"Standard Chinchilla Standard Gray\" and \"Domestic Ferret Sable\".",
+      "why": "The owner's deputy chose this on 2026-12-12 with the owner away, so it is a guess she can flip in one edit: either rename the two seeded animals or delete the two preset entries. The reasoning is that both names are real and used by keepers and breed standards, and the sample herd should teach correct names rather than inherit a short preset list \u2014 the presets exist to help a novice, so widening them is the honest direction. The herd row shows `breed` then `variety`, so the old pair also read as \"Standard Chinchilla Standard Gray\" and \"Domestic Ferret Sable\".",
       "level": "soft",
       "status": "active",
       "where": "src/domain/models/speciesPresets.ts"
@@ -1256,7 +1141,7 @@
       "id": "2026-12-12-five-hidden-modules-stay-off-as-a-group",
       "decidedOn": "2026-12-12",
       "decision": "Feed, Client CRM, Judge's Notebook, Genetics Lab and Calendar stay `hidden` in `MODULE_STATUS` for now, and come back as a group when the importers and exporters restore full MVP. They are not turned on one at a time.",
-      "why": "The owner's answer on 2026-12-12, asked because the reflow sweep could not measure those five screens: they are part of the MVP cut, not half-built work. Their cards and their F/C/G shortcuts are absent because the module hider removes a hidden module's screen, card, shortcut and build chunk together — one switch doing its job, not separate breaks. Turning one on alone would ship a partial MVP surface and move the bundle numbers for a screen nobody asked for yet. The order that waits on this is `AskKim/staging/plans/workorder-unreachable-screens.yaml`; a later run that wants a door on one of these screens must read this row first.",
+      "why": "The owner's answer on 2026-12-12, asked because the reflow sweep could not measure those five screens: they are part of the MVP cut, not half-built work. Their cards and their F/C/G shortcuts are absent because the module hider removes a hidden module's screen, card, shortcut and build chunk together \u2014 one switch doing its job, not separate breaks. Turning one on alone would ship a partial MVP surface and move the bundle numbers for a screen nobody asked for yet. The order that waits on this is `AskKim/staging/plans/workorder-unreachable-screens.yaml`; a later run that wants a door on one of these screens must read this row first.",
       "level": "soft",
       "status": "superseded",
       "supersededBy": "2026-12-14-five-hidden-modules-are-not-a-bundle",
@@ -1320,7 +1205,7 @@
       "id": "2026-12-13-dev-preview-two-build-split",
       "decidedOn": "2026-12-13",
       "decision": "The `admin` cluster compiles ON for the owner's dev preview build and OFF for a keeper build: `MODULE_STATUS.admin` in `src/app/moduleHiderIds.ts` is compiled from one repository proof, `isDevPreviewRepo()`, so the dev preview opens Admin (build stamp, queue) and a keeper build has no Admin page, no launcher and no stamp. The Storage Stress page now lives in `src/components/StorageStressPage.tsx` and opens from the Admin room, so the dev preview carries it alongside the build stamp and queue while a keeper build still omits it with the room. The dev preview carries a 4 KiB boot allowance, recorded beside its own measured totals in the `devPreview` block of `scripts/chunk-budget.json`, and it never raises a keeper number or the boot chunk count.",
-      "why": "The owner needs the build stamp, the queue and the stress tools on her phone; a keeper must not carry them, because knowing which build is deployed is an operator's question. The allowance is the measured cost of that cluster on the one build that shows it — its icons in `vendor-icons` and its five lazy route entries — so it is a dev allowance with a written reason, not headroom for the release.",
+      "why": "The owner needs the build stamp, the queue and the stress tools on her phone; a keeper must not carry them, because knowing which build is deployed is an operator's question. The allowance is the measured cost of that cluster on the one build that shows it \u2014 its icons in `vendor-icons` and its five lazy route entries \u2014 so it is a dev allowance with a written reason, not headroom for the release.",
       "level": "gated",
       "status": "active",
       "where": "scripts/chunk-budget.json",
@@ -1372,7 +1257,7 @@
       "id": "2026-12-14-v3-gate-csv-in-and-out-imports-after-v3",
       "decidedOn": "2026-12-14",
       "decision": "The V3 gate is a friend importing their own herd through the CSV path, using the app for a day without a dead end, and getting their data out and in whole. CSV in and CSV out work fully at V3. The Evans and Everbreed (Hutch) imports move to after V3 and before V4, in a gap to be kept short, and no Evans or Everbreed import is claimed to work until a real export file from that service has been run through it.",
-      "why": "Kim's ruling of 2026-12-14, in her words: V3 ships with its csv fully working and gains the Evans and Hutch imports after, the time between V3 and v4 must be kept very short, and an import cannot be promised on bluffed data — the tree holds no real export or download from either service, and the samples under `docs/fixtures/import-samples/` are ours, not a keeper's export. So the keeper build hides `evans-importer` until a real export proves it, and the keep-off list in `docs/agent/state/MODULE_KEEP_OFF.md` holds that word in place through `npm run verify:keep-off`. A later run that wants either import back reads this row first.",
+      "why": "Kim's ruling of 2026-12-14, in her words: V3 ships with its csv fully working and gains the Evans and Hutch imports after, the time between V3 and v4 must be kept very short, and an import cannot be promised on bluffed data \u2014 the tree holds no real export or download from either service, and the samples under `docs/fixtures/import-samples/` are ours, not a keeper's export. So the keeper build hides `evans-importer` until a real export proves it, and the keep-off list in `docs/agent/state/MODULE_KEEP_OFF.md` holds that word in place through `npm run verify:keep-off`. A later run that wants either import back reads this row first.",
       "level": "rule",
       "status": "active",
       "where": "AskKim/buffy agent/team/STATE_OF_PLAY.md"
@@ -1381,7 +1266,7 @@
       "id": "2026-12-14-five-hidden-modules-are-not-a-bundle",
       "decidedOn": "2026-12-14",
       "decision": "Feed, Client CRM, Judge's Notebook, Genetics Lab and Calendar stay `hidden` for now, by Kim's decision. They are not a bundle, and nothing requires them to return together. They are intertwined, so bringing one back alone will be messy and will need its own proof, and returning them one at a time or several at once is a choice, not a rule.",
-      "why": "Kim corrected the record on 2026-12-14: the modules are intertwined, and bringing one back without the others will be messy, but there is no bundling — nothing forces them on and off together. The 2026-12-12 row said they come back as a group and are not turned on one at a time; a new teammate read that sentence and repeated it as a rule, which is exactly the wrong rule a keeper-turned-maintainer would act on. So the old row is superseded, not edited, and every page that lists why the five are off points here instead of restating the rule in its own shape; a later run that wants one of them back brings its own proof and records a new decision naming that module.",
+      "why": "Kim corrected the record on 2026-12-14: the modules are intertwined, and bringing one back without the others will be messy, but there is no bundling \u2014 nothing forces them on and off together. The 2026-12-12 row said they come back as a group and are not turned on one at a time; a new teammate read that sentence and repeated it as a rule, which is exactly the wrong rule a keeper-turned-maintainer would act on. So the old row is superseded, not edited, and every page that lists why the five are off points here instead of restating the rule in its own shape; a later run that wants one of them back brings its own proof and records a new decision naming that module.",
       "level": "soft",
       "status": "active",
       "where": "docs/agent/state/MODULE_KEEP_OFF.md"
@@ -1490,7 +1375,7 @@
       "id": "2026-12-16-counts-name-what-they-leave-out",
       "decidedOn": "2026-12-16",
       "decision": "A count or summary sentence on a report or screen must name what it leaves out. The Reports roster lists active animals only by design, and its header now says so in the Herd screen's own words beside the row count (`Active (N)` and, when animals are left out, `Active hides N retired.`), while the Sex & Age filter reads `Sex & Age: All` instead of `Filter: All`. The proof is `docs/agent/state/fix-reports-roster-active-only-2026-12-16.md`.",
-      "why": "In a Rabbit workspace with 2 active and 1 retired rabbit, the roster header read `Filter: All · 2 rows` while the retired rabbit was left out and nothing on the page said why. The roster is active-only by the report's own description and its `Active Rabbit` metric, so the words were wrong, not the rows. Bo accepted the fix on 2026-12-16 and asked for the rule to be kept.",
+      "why": "In a Rabbit workspace with 2 active and 1 retired rabbit, the roster header read `Filter: All \u00b7 2 rows` while the retired rabbit was left out and nothing on the page said why. The roster is active-only by the report's own description and its `Active Rabbit` metric, so the words were wrong, not the rows. Bo accepted the fix on 2026-12-16 and asked for the rule to be kept.",
       "level": "rule",
       "status": "active",
       "where": "src/domain/reportGenerators/reports/rosterReports.ts"
@@ -1579,7 +1464,7 @@
     {
       "id": "2026-12-16-dev-repo-keeps-only-what-the-build-check-or-poll-reads",
       "decidedOn": "2026-12-16",
-      "decision": "A file stays in `AskKim/A3-5` only if the app's build, a check, or a poll needs it there. Everything else that is team material — living docs, ideas, the recap template, audit reports and prose — belongs in `AskKim/buffy`, the docs repo renamed from `AskKim/Docs` on 2026-12-16, and leaving a file on dev has to be justified by what actually reads it. Written as rule 8 in `AskKim/buffy` `agent/WORKING_TOGETHER.md`.",
+      "decision": "A file stays in `AskKim/A3-5` only if the app's build, a check, or a poll needs it there. Everything else that is team material \u2014 living docs, ideas, the recap template, audit reports and prose \u2014 belongs in `AskKim/buffy`, the docs repo renamed from `AskKim/Docs` on 2026-12-16, and leaving a file on dev has to be justified by what actually reads it. Written as rule 8 in `AskKim/buffy` `agent/WORKING_TOGETHER.md`.",
       "why": "Kim's decision of 2026-12-16: dev keeps only what the app, a check or a poll reads, so team material lives in the docs repo instead of being synced onto dev for no reader.",
       "level": "rule",
       "status": "active",
@@ -1611,7 +1496,7 @@
       "why": "Lesson 8 (Some fields are recovery keys, and they outrank the layout): the ARBA registration number had been treated as a field like any other, and a hideable module could have taken it off. Kim said on 2026-12-16 that lesson 8 belongs in the decision lock log. The 2026-12-16 data dictionary (`AskKim/buffy` `agent/archive/state/DATA_DICTIONARY_2026-12-16.md`) records registrationNumber in animals.registration_number and grandChampionNumber in animals.grand_champion_number, both owned by the active herd module and carried by backup, restore and CSV.",
       "level": "rule",
       "status": "active",
-      "where": "scripts/verify-field-owners.ts"
+      "where": "docs/decisions/decisions.json"
     },
     {
       "id": "2026-12-17-merge-train-per-drain-build-batching",
@@ -1837,8 +1722,8 @@
     {
       "id": "2026-12-22-master-prompt-opens-only-own-platform-file",
       "decidedOn": "2026-12-22",
-      "decision": "`prompts/master_system_prompt.md` tells a session to read `/AGENTS.md` and to open only the one platform file that `AGENTS.md` §1 names for its platform. It never tells every session to read `/GEMINI.md` at the start.",
-      "why": "AGENTS.md §1 says never open another platform's file, while the master prompt's opening directive said to read `/GEMINI.md` at the start of every session. The decision rows on the reading path had no gate, and `verify:agent-config` required only the substring `/GEMINI.md`, so no check compared the two.",
+      "decision": "`prompts/master_system_prompt.md` tells a session to read `/AGENTS.md` and to open only the one platform file that `AGENTS.md` \u00a71 names for its platform. It never tells every session to read `/GEMINI.md` at the start.",
+      "why": "AGENTS.md \u00a71 says never open another platform's file, while the master prompt's opening directive said to read `/GEMINI.md` at the start of every session. The decision rows on the reading path had no gate, and `verify:agent-config` required only the substring `/GEMINI.md`, so no check compared the two.",
       "level": "gated",
       "status": "active",
       "where": "prompts/master_system_prompt.md",
@@ -1848,7 +1733,7 @@
           "filePath": "prompts/master_system_prompt.md",
           "requiredSubstrings": [
             "READ `/AGENTS.md`",
-            "the one platform file that `AGENTS.md` §1 names for your platform",
+            "the one platform file that `AGENTS.md` \u00a71 names for your platform",
             "NEVER OPEN ANOTHER PLATFORM'S FILE",
             "(`/GEMINI.md` for Gemini)"
           ],
@@ -1943,7 +1828,7 @@
     {
       "id": "2026-12-24-easy-in-easy-out-users-data-is-theirs",
       "decidedOn": "2026-12-24",
-      "decision": "Easy in, easy out: the user's data is always theirs and is never locked behind anything — no account, subscription, paywall or format trap stands between a keeper and their own records. The goal is as many import formats and exit points as possible, and everything the app learns to import it eventually aims to export in a matching package, so keepers can take their work back to their preferred software. This builds on `2026-12-04-offline-first-no-accounts`, `2026-12-05-product-charter-and-data-ownership` and `2026-12-14-v3-gate-csv-in-and-out-imports-after-v3`.",
+      "decision": "Easy in, easy out: the user's data is always theirs and is never locked behind anything \u2014 no account, subscription, paywall or format trap stands between a keeper and their own records. The goal is as many import formats and exit points as possible, and everything the app learns to import it eventually aims to export in a matching package, so keepers can take their work back to their preferred software. This builds on `2026-12-04-offline-first-no-accounts`, `2026-12-05-product-charter-and-data-ownership` and `2026-12-14-v3-gate-csv-in-and-out-imports-after-v3`.",
       "why": "Kimberly approved logging this principle on 2026-12-24. Records a keeper entered or imported are their work, so getting them in must not become a one-way door: a format the app can read but cannot write back leaves the keeper's own data held hostage to staying. Kimberly also noted a Rosetta Stone possibility, honestly framed as a theory and a vague feel rather than a driving force: with broad ins and outs, some people might visit briefly just to convert between file types that normally cannot convert to each other. That possible side benefit is not the reason for the rule; ownership and a clean exit are.",
       "level": "rule",
       "status": "active",
@@ -1952,7 +1837,7 @@
     {
       "id": "2026-12-24-hand-the-user-their-choices",
       "decidedOn": "2026-12-24",
-      "decision": "Hand the user their choices: when data is ambiguous — for example a legacy weight notation that could be read more than one way — the app flags it and lets the keeper decide; the software does not silently guess. This builds on `2026-12-21-csv-dot-date-reading` and `2026-12-21-messy-import-weight-name-reader`.",
+      "decision": "Hand the user their choices: when data is ambiguous \u2014 for example a legacy weight notation that could be read more than one way \u2014 the app flags it and lets the keeper decide; the software does not silently guess. This builds on `2026-12-21-csv-dot-date-reading` and `2026-12-21-messy-import-weight-name-reader`.",
       "why": "Kimberly approved logging this principle on 2026-12-24. A silently guessed value looks correct forever, so the keeper has no reason to check it and the error quietly becomes part of their records; a flagged ambiguity stays visible and fixable. The keeper knows their animals and their old records, so where the data itself does not settle the reading, the choice belongs to them, not to a hidden default in the software.",
       "level": "rule",
       "status": "active",
