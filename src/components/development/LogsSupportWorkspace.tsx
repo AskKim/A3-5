@@ -236,7 +236,10 @@ export function LogsSupportWorkspace({ snapshot, storageStatus, deviceCapability
               </section>
 
               {/* Sample Data Seeding Tool */}
-              <section className={`${CLASSES.n} ${CLASSES.v} p-4 sm:p-5 space-y-3`}>
+              <section
+                aria-labelledby={`${baseId}-testing-fixtures-heading`}
+                className={`${CLASSES.n} ${CLASSES.v} p-4 sm:p-5 space-y-3`}
+              >
                 <button
                   type="button"
                   aria-expanded={subunitOpen.testing_fixtures}
@@ -245,9 +248,12 @@ export function LogsSupportWorkspace({ snapshot, storageStatus, deviceCapability
                   className={`w-full text-left flex ${CLASSES.r} gap-3 group`}
                 >
                   <div className="min-w-0 flex-1">
-                    <div className={`text-sm font-display ${CLASSES.e}`}>
+                    <h2
+                      id={`${baseId}-testing-fixtures-heading`}
+                      className={`text-sm font-display ${CLASSES.e}`}
+                    >
                       Testing Fixture Generator
-                    </div>
+                    </h2>
                     <p className={`${CLASSES.c} mt-0.5 truncate`}>
                       Seed tagged testing herds across predefined species
                     </p>

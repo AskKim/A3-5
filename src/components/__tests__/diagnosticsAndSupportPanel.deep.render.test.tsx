@@ -1237,6 +1237,15 @@ describe('DiagnosticsAndSupportPanel maintenance', () => {
     const listCallsBeforePurge = mocks.listDiagnosticLogs.mock.calls.length;
     const summaryCallsBeforePurge = mocks.getDiagnosticSummary.mock.calls.length;
     fireEvent.click(screen.getByRole('button', { name: /Purge Stale Caches \+ Retain Backup/i }));
+    expect(onPurgeCorruptedCaches).not.toHaveBeenCalled();
+    const purgeConfirm = screen.getByRole('button', { name: /Confirm Purge Caches/i });
+    expect(purgeConfirm.parentElement?.parentElement?.textContent).toMatch(
+      /clear stale app caches and unregister service workers/i
+    );
+    expect(purgeConfirm.parentElement?.parentElement?.textContent).toMatch(
+      /keeps all herd records and photos.*retains a timestamped backup file/i
+    );
+    fireEvent.click(purgeConfirm);
     await waitFor(() => expect(onPurgeCorruptedCaches).toHaveBeenCalledTimes(1));
     expect(onPurgeCorruptedCaches.mock.results[0]?.value).toBe(purgeAnswer.promise);
     expect(onPurgeCorruptedCaches).toHaveBeenCalledWith({

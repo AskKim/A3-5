@@ -8,6 +8,7 @@
  * PART 2 — FOR AI / DEVELOPERS: `DiagnosticsCacheRecoveryCard` moved verbatim out of `DiagnosticsAndSupportPanel`; it takes
  * a `Pick<DiagnosticsBindings, …>` slice of the panel's bindings and renders only.
  */
+import { useState } from 'react';
 import {
   RefreshCw,
   RotateCcw,
@@ -60,6 +61,45 @@ export function DiagnosticsCacheRecoveryCard(props: DiagnosticsCacheRecoveryCard
     totalPhotoBytes,
   } = props;
 
+  const [confirmPurgeCaches, setConfirmPurgeCaches] = useState(false);
+
+  const runPurgeCaches = () =>
+    void actionLock.runLocked(async () => {
+      setRecoveryFeedback(null);
+      try {
+        const quotaCheck = await verifyStorageQuotaForDiagnosticAction({
+          operation: 'cache_purge_rebuild',
+          operationLabel: 'Purge Stale Caches + Retain Backup',
+          estimatedRequiredBytes: totalPhotoBytes + snapshot.animals.length * 1024 + 256 * 1024,
+          requiresOpfsPreferred: true,
+        });
+        const shouldDownloadFirst = quotaCheck.allowed;
+        const res = await onPurgeCorruptedCaches({
+          downloadBackupFirst: shouldDownloadFirst,
+          rebuildLocalDb: false,
+        });
+        setConfirmPurgeCaches(false);
+        if (onRefreshStorageStatus) void onRefreshStorageStatus();
+        setRecoveryFeedback(
+          `Cleared ${res.cachesCleared} app cache(s) & ${res.serviceWorkersUnregistered} service worker(s), kept all herd records${
+            res.backupFailed
+              ? ', pre-purge backup failed.'
+              : res.backupFilename
+                ? `, and retained backup ${res.backupFilename}.`
+                : shouldDownloadFirst
+                  ? '.'
+                  : ' (skipped pre-purge ZIP staging due to tight browser quota).'
+          }`
+        );
+        await refreshDiagnostics();
+      } catch (err) {
+        // The card's feedback line reports this failure, so nothing else is recorded.
+        setRecoveryFeedback(
+          err instanceof Error ? err.message : 'Cache purge failed.'
+        );
+      }
+    });
+
   return (
     <>
       {/* Database Connection & Corrupted Cache Recovery (Backup-First) */}
@@ -104,48 +144,40 @@ export function DiagnosticsCacheRecoveryCard(props: DiagnosticsCacheRecoveryCard
           <button
             type="button"
             disabled={busyAction}
-            onClick={() =>
-              void actionLock.runLocked(async () => {
-                setRecoveryFeedback(null);
-                try {
-                  const quotaCheck = await verifyStorageQuotaForDiagnosticAction({
-                    operation: 'cache_purge_rebuild',
-                    operationLabel: 'Purge Stale Caches + Retain Backup',
-                    estimatedRequiredBytes: totalPhotoBytes + snapshot.animals.length * 1024 + 256 * 1024,
-                    requiresOpfsPreferred: true,
-                  });
-                  const shouldDownloadFirst = quotaCheck.allowed;
-                  const res = await onPurgeCorruptedCaches({
-                    downloadBackupFirst: shouldDownloadFirst,
-                    rebuildLocalDb: false,
-                  });
-                  if (onRefreshStorageStatus) void onRefreshStorageStatus();
-                  setRecoveryFeedback(
-                    `Cleared ${res.cachesCleared} app cache(s) & ${res.serviceWorkersUnregistered} service worker(s), kept all herd records${
-                      res.backupFailed
-                        ? ', pre-purge backup failed.'
-                        : res.backupFilename
-                          ? `, and retained backup ${res.backupFilename}.`
-                          : shouldDownloadFirst
-                            ? '.'
-                            : ' (skipped pre-purge ZIP staging due to tight browser quota).'
-                    }`
-                  );
-                  await refreshDiagnostics();
-                } catch (err) {
-                  // The card's feedback line reports this failure, so nothing else is recorded.
-                  setRecoveryFeedback(
-                    err instanceof Error ? err.message : 'Cache purge failed.'
-                  );
-                }
-              })
-            }
+            onClick={() => setConfirmPurgeCaches(true)}
             className="min-h-[40px] px-3 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-center gap-1.5 disabled:opacity-50"
           >
             <RotateCcw className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
             Purge Stale Caches + Retain Backup
           </button>
         </div>
+
+        {confirmPurgeCaches && (
+          <div className="p-2.5 rounded-lg bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] space-y-2 text-xs">
+            <p className="text-[11px] font-medium text-[var(--workspace-ink)]">
+              This will clear stale app caches and unregister service workers. It keeps all herd
+              records and photos, and it retains a timestamped backup file on your device first
+              when quota allows.
+            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                disabled={busyAction}
+                onClick={runPurgeCaches}
+                className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--workspace-danger)] text-[var(--workspace-on-danger)] text-[11px] font-semibold disabled:opacity-45"
+              >
+                Confirm Purge Caches
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmPurgeCaches(false)}
+                className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px]"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        )}
 
         <div className="pt-2 border-t border-[var(--workspace-border)]/70">
           {!confirmRebuildDb ? (
