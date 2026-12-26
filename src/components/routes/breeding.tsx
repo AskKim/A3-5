@@ -19,13 +19,14 @@ const BreedingScreen = lazyNamedRoute<
 export const breedingRoute = {
   id: 'breeding',
   label: 'Breeding Record',
-  render: ({ store, snapshot, activeSpeciesData, navigate }: RouteRenderContext) => (
+  render: ({ store, snapshot, activeSpeciesData, navigate, openHubDoor }: RouteRenderContext) => (
     <BreedingScreen
       activeData={activeSpeciesData}
       settings={snapshot.settings}
       onLogBreeding={(params) => store.logBreedingWithCascade(params)}
       onUpdateOutcome={(existing, patch) => store.updateBreedingOutcome(existing, patch)}
       onSaveImportedBreedings={(records) => store.saveImportedBreedings(records)}
+      onOpenRecoveryBackups={openHubDoor ? () => openHubDoor('backup') : undefined}
       onGoToHerd={() => navigate('herd')}
       onRecalculatePostBirthTasks={(breedingId) =>
         store.recalculateBreedingPostBirthTasks(breedingId)

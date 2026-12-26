@@ -98,7 +98,12 @@ export function BreedingScreen(props: BreedingScreenProps) {
   return (
     <div className="space-y-6">
       {onSaveImportedBreedings && (
-        <KindlingCsvImportCard animals={animals} breedings={breedings} onSave={onSaveImportedBreedings} />
+        <KindlingCsvImportCard
+          animals={animals}
+          breedings={breedings}
+          onSave={onSaveImportedBreedings}
+          onOpenRecoveryBackups={props.onOpenRecoveryBackups}
+        />
       )}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
       <PairingLoggerSection

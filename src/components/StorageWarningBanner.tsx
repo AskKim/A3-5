@@ -24,7 +24,11 @@ if (import.meta.env.DEV && typeof window !== 'undefined') {
     reportStorageWarning(kind, STORAGE_WARNING_TEXT[kind]);
 }
 
-export function StorageWarningBanner() {
+export function StorageWarningBanner({
+  onOpenRecoveryBackups,
+}: {
+  onOpenRecoveryBackups?: () => void;
+}) {
   const warning = useSyncExternalStore(
     subscribeStorageWarning,
     getStorageWarning,
@@ -43,6 +47,15 @@ export function StorageWarningBanner() {
         />
       )}
       <p className="min-w-0 flex-1 leading-relaxed">{warning.message}</p>
+      {!quiet && onOpenRecoveryBackups && (
+        <button
+          type="button"
+          onClick={onOpenRecoveryBackups}
+          className="min-h-11 sm:min-h-[30px] max-w-full shrink-0 px-2.5 py-1 rounded-lg bg-(--workspace-sage) text-(--workspace-on-sage) text-[11px] font-semibold"
+        >
+          Open Recovery &amp; Backups
+        </button>
+      )}
       {!quiet && (
         <button
           type="button"
