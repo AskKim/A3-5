@@ -24,11 +24,14 @@ import {
   BiologicalSex,
   ClearedCarrierRecord,
   WorkspaceSnapshot,
+  assertSchemaNotFromFuture,
   isAnimalArchived,
   normalizeAnimalStatus,
   normalizeOwnershipType,
   normalizeRufusLevel,
+  readDeclaredSchemaVersion,
 } from '../models';
+import { formatTagMatches } from '../formatTags';
 import {
   extractVirtualEntries,
   normalizeColumnKey,
@@ -769,6 +772,34 @@ function stageZipPhotos(
   return staged;
 }
 
+/**
+ * A backup file from a newer app version can carry fields this build never learned. The 2B door
+ * reads a ZIP bundle's CSV/JSON as a spreadsheet, so refuse the whole preview when an unpacked
+ * entry is an app backup stamped above this build's schema ceiling, before any row is read.
+ */
+function assertNoNewerBackupEntry(entries: VirtualArchiveEntry[]): void {
+  for (const entry of entries) {
+    if (entry.isMediaOrBinary || !entry.textContent) continue;
+    const trimmed = entry.textContent.trim();
+    if (!trimmed.startsWith('{')) continue;
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(trimmed);
+    } catch {
+      // Absence is the answer: a non-JSON entry is read as text/CSV by the loop below.
+      continue;
+    }
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) continue;
+    const record = parsed as Record<string, unknown>;
+    const isVaultEnvelope = formatTagMatches(record.format, 'pedigree-vault-backup');
+    if (!isVaultEnvelope && !formatTagMatches(record.format, 'pedigree-backup')) continue;
+    const isEnvelopeRoot =
+      isVaultEnvelope || (typeof record.snapshot === 'object' && record.snapshot !== null);
+    const declared = readDeclaredSchemaVersion(record, { legacyVersionField: !isEnvelopeRoot });
+    assertSchemaNotFromFuture(declared, 'backup file');
+  }
+}
+
 function parseTablePedigreeFiles(
   inputs: RawArchiveInput[],
   existingSnapshot: WorkspaceSnapshot,
@@ -782,6 +813,7 @@ function parseTablePedigreeFiles(
   const entries = extractVirtualEntries(inputs, 2, {
     onEmptyFile: (fileName) => emptyFileNames.push(fileName),
   });
+  assertNoNewerBackupEntry(entries);
   const state = createPedigreeImportState(existingSnapshot, options);
   const pendingImages: VirtualArchiveEntry[] = [];
   for (const emptyFileName of emptyFileNames) {
