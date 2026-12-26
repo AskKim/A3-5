@@ -153,7 +153,7 @@ export function StorageWorkspace({ snapshot, storageStatus, opfsSupported, opfsV
                 <div className="space-y-1.5">
                   <div className={`flex justify-between text-[11px] font-mono ${CLASSES.J}`}>
                     <span>
-                      Space the app uses: {formatByteSizePure(storageStatus.usageBytes)} of{' '}
+                      Space this site uses: {formatByteSizePure(storageStatus.usageBytes)} of{' '}
                       {formatByteSizePure(storageStatus.quotaBytes)} the browser allows
                     </span>
                     <span>{storageStatus.percentUsed}%</span>

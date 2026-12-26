@@ -112,8 +112,8 @@ describe('the factory reset panel', () => {
       fireEvent.click(screen.getByRole('button', { name: /Erase everything in this browser/ }));
       fireEvent.click(screen.getByRole('button', { name: /Download a backup first/ }));
       await waitFor(() => expect(mocks.download).toHaveBeenCalledTimes(1));
-      expect(mocks.download.mock.calls[0][0]).toBe(
-        'pedigree-before-reset-2026-12-14-200000.JSON'
+      expect(mocks.download.mock.calls[0][0]).toMatch(
+        /^pedigree-before-reset-2026-12-14-200000-[0-9a-z]{4}\.JSON$/
       );
     } finally {
       vi.useRealTimers();

@@ -13,7 +13,7 @@
  * throwing — private browsing and sandboxed iframes reject `localStorage` at runtime.
  */
 import type { LastBackupMeta } from '../../domain/backupStatus';
-import { computeBackupContentFingerprint } from '../../domain/backupStatus';
+import { computeBackupContentFingerprint, normalizeLastBackupMeta } from '../../domain/backupStatus';
 import { defaultStorage, type WorkspaceSnapshot } from '../../domain/models';
 import { scopeStorageKey } from '../../storage/storageNamespace';
 
@@ -63,7 +63,7 @@ export function readStoredLastBackupMeta(
 ): LastBackupMeta | null {
   try {
     const raw = storage?.getItem(LAST_BACKUP_META_STORAGE_KEY);
-    return raw ? (JSON.parse(raw) as LastBackupMeta) : null;
+    return raw ? normalizeLastBackupMeta(JSON.parse(raw)) : null;
   } catch {
     // Absence is the answer: unreadable or corrupt backup meta returns null.
     return null;

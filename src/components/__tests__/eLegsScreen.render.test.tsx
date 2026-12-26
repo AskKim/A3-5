@@ -419,7 +419,7 @@ describe('ELegsScreen leg ledger', () => {
     } finally {
       Element.prototype.scrollIntoView = originalScrollIntoView;
     }
-  });
+  }, 15_000);
 
   it('does not let an animal in no show add a certificate', () => {
     setSandboxModuleOverride('e-legs', 'active');

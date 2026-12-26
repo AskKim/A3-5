@@ -150,8 +150,8 @@ body {
    * header or behind the fixed bottom bar. The root wrapper carries the bar's clearance as padding,
    * which a scroll offset cannot see, so the two offsets are stated here instead.
    */
-  scroll-padding-top: calc(3.5rem + env(safe-area-inset-top, 0));
-  scroll-padding-bottom: calc(4rem + env(safe-area-inset-bottom, 0));
+  scroll-padding-top: calc(3.5rem + env(safe-area-inset-top, 0px));
+  scroll-padding-bottom: calc(4rem + env(safe-area-inset-bottom, 0px));
   -webkit-font-smoothing: antialiased;
   /*
    * A pull-to-refresh drag on a form must not reload the workspace, and the rubber band should end
@@ -488,21 +488,21 @@ body:has([data-g]) [aria-label='Settings'] {
   }
 
   .safe-area-top {
-    padding-top: env(safe-area-inset-top, 0);
+    padding-top: env(safe-area-inset-top, 0px);
   }
 
   .safe-area-bottom {
-    padding-bottom: env(safe-area-inset-bottom, 0);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
   }
 
   /* The bar's own 3.5rem plus whatever the home indicator strip takes, so labels stay reachable. */
   .safe-area-nav {
-    height: calc(3.5rem + env(safe-area-inset-bottom, 0));
+    height: calc(3.5rem + env(safe-area-inset-bottom, 0px));
   }
 
   /* Keeps the last row of a screen clear of the bar, inset included. */
   .safe-area-content {
-    padding-bottom: calc(4rem + env(safe-area-inset-bottom, 0));
+    padding-bottom: calc(4rem + env(safe-area-inset-bottom, 0px));
   }
 
   @media (min-width: 48rem) {
@@ -518,7 +518,7 @@ body:has([data-g]) [aria-label='Settings'] {
    */
   .save-failure-line {
     position: sticky;
-    bottom: calc(4rem + env(safe-area-inset-bottom, 0));
+    bottom: calc(4rem + env(safe-area-inset-bottom, 0px));
   }
 
   @media (min-width: 48rem) {
@@ -536,22 +536,22 @@ body:has([data-g]) [aria-label='Settings'] {
    */
   .safe-area-inline,
   .safe-area-header {
-    padding-left: calc(0.75rem + env(safe-area-inset-left, 0));
-    padding-right: calc(0.75rem + env(safe-area-inset-right, 0));
+    padding-left: calc(0.75rem + env(safe-area-inset-left, 0px));
+    padding-right: calc(0.75rem + env(safe-area-inset-right, 0px));
   }
 
   @media (min-width: 40rem) {
     .safe-area-inline,
     .safe-area-header {
-      padding-left: calc(1.5rem + env(safe-area-inset-left, 0));
-      padding-right: calc(1.5rem + env(safe-area-inset-right, 0));
+      padding-left: calc(1.5rem + env(safe-area-inset-left, 0px));
+      padding-right: calc(1.5rem + env(safe-area-inset-right, 0px));
     }
   }
 
   /* A full-bleed bar keeps its own background edge to edge: inset only, no gutter of its own. */
   .safe-area-edges {
-    padding-left: env(safe-area-inset-left, 0);
-    padding-right: env(safe-area-inset-right, 0);
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
   }
 
   /*
@@ -596,7 +596,7 @@ body:has([data-g]) [aria-label='Settings'] {
    * scrolls, so the sheet, and the field inside it, can still be scrolled clear of the keyboard.
    */
   [class*='kb-sheet-'] {
-    max-height: calc(var(--kb-sheet-cap) - min(var(--kb-inset, 0), 45dvh));
+    max-height: calc(var(--kb-sheet-cap) - min(var(--kb-inset, 0px), 45dvh));
   }
 
   .kb-sheet-85vh {
@@ -620,7 +620,7 @@ body:has([data-g]) [aria-label='Settings'] {
   }
 
   .kb-h-92 {
-    height: calc(92dvh - min(var(--kb-inset, 0), 45dvh));
+    height: calc(92dvh - min(var(--kb-inset, 0px), 45dvh));
   }
 
 
@@ -634,10 +634,10 @@ body:has([data-g]) [aria-label='Settings'] {
   .kb-overlay {
     --kb-overlay-pad: 0.5rem;
     /* With the keyboard down, keep the sheet clear of the home indicator (the phone's bottom bar). */
-    padding: max(var(--kb-overlay-pad), env(safe-area-inset-top, 0))
-      max(var(--kb-overlay-pad), env(safe-area-inset-right, 0))
-      max(var(--kb-overlay-pad), env(safe-area-inset-bottom, 0))
-      max(var(--kb-overlay-pad), env(safe-area-inset-left, 0));
+    padding: max(var(--kb-overlay-pad), env(safe-area-inset-top, 0px))
+      max(var(--kb-overlay-pad), env(safe-area-inset-right, 0px))
+      max(var(--kb-overlay-pad), env(safe-area-inset-bottom, 0px))
+      max(var(--kb-overlay-pad), env(safe-area-inset-left, 0px));
     overflow-y: auto;
     overscroll-behavior: contain;
   }
@@ -656,10 +656,10 @@ body:has([data-g]) [aria-label='Settings'] {
     align-items: flex-start;
     /* Start below any Safari visual-viewport scroll so the header is not under the browser bar. */
     padding-top: calc(
-      max(var(--kb-overlay-pad), env(safe-area-inset-top, 0)) + var(--kb-offset-top, 0)
+      max(var(--kb-overlay-pad), env(safe-area-inset-top, 0px)) + var(--kb-offset-top, 0px)
     );
     /* Sit just above the keyboard: the keyboard already covers the home-indicator strip. */
-    padding-bottom: calc(var(--kb-overlay-pad) + var(--kb-inset, 0));
+    padding-bottom: calc(var(--kb-overlay-pad) + var(--kb-inset, 0px));
   }
 
   /*
@@ -736,17 +736,17 @@ body:has([data-g]) [aria-label='Settings'] {
 
   /* Keyboard-aware sheets and overlays, same caps in viewport-height units. */
   .kb-sheet-88 {
-    max-height: calc(88vh - min(var(--kb-inset, 0), 45vh));
+    max-height: calc(88vh - min(var(--kb-inset, 0px), 45vh));
   }
   .kb-sheet-90vh {
-    max-height: calc(90vh - min(var(--kb-inset, 0), 45vh));
+    max-height: calc(90vh - min(var(--kb-inset, 0px), 45vh));
   }
   .kb-sheet-92,
   .kb-sheet-92vh {
-    max-height: calc(92vh - min(var(--kb-inset, 0), 45vh));
+    max-height: calc(92vh - min(var(--kb-inset, 0px), 45vh));
   }
   .kb-h-92 {
-    height: calc(92vh - min(var(--kb-inset, 0), 45vh));
+    height: calc(92vh - min(var(--kb-inset, 0px), 45vh));
   }
 }
 

@@ -13,7 +13,7 @@
 /** List scroll offset saved when a herd row opens its animal record, restored on Back. */
 export const herdListScrollMemory = { top: 0 };
 
-import type React from 'react';
+import React, { useEffect, useState } from 'react';
 import { AlertTriangle, ShieldAlert, Tag } from 'lucide-react';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 import { useVirtualWindow } from '@utils/useVirtualWindow';
@@ -99,6 +99,14 @@ export function HerdListCard({
   setShowAnimalModal,
 }: HerdListCardProps) {
   const speciesName = speciesProfile.name.toLowerCase();
+  const [announcedCount, setAnnouncedCount] = useState('');
+  useEffect(() => {
+    const count = filteredAnimals.length;
+    const timer = window.setTimeout(() => {
+      setAnnouncedCount(`${count} ${count === 1 ? 'animal' : 'animals'}`);
+    }, 400);
+    return () => window.clearTimeout(timer);
+  }, [filteredAnimals.length]);
   // Why a row matched when its name and ear number did not (notes often name a parent).
   const matchedFields = (a: Animal): string[] => {
     const q = query.trim().toLowerCase();
@@ -450,7 +458,10 @@ export function HerdListCard({
         </div>
 
         <div className="px-4 py-2.5 border-t border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/50 flex items-center justify-between gap-3 text-xs">
-          <span aria-live="polite" className="text-(--workspace-muted) font-mono tabular-nums">
+          <span className="sr-only" aria-live="polite">
+            {announcedCount}
+          </span>
+          <span className="text-(--workspace-muted) font-mono tabular-nums">
             {filteredAnimals.length} {filteredAnimals.length === 1 ? 'animal' : 'animals'}
             {filteredAnimals.length > herdVirtual.windowRange.endIndex + 1 ? ' · scroll for more' : ''}
           </span>

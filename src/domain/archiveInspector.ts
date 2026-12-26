@@ -82,6 +82,8 @@ export interface PreRestoreArchiveInspection {
     currentPhotoCount: number;
     netAnimalDelta: number;
     currentAnimalsNotInIncoming: number;
+    /** Local records not in the incoming file: breedings, tasks, photos, shows. */
+    lost?: readonly [number, number, number, number];
     /** The local animals this replace will drop, in the order the workspace holds them. */
     droppedAnimals: RestoreDroppedAnimal[];
   } | null;
@@ -215,13 +217,14 @@ export function inspectSnapshotBeforeRestorePure(
     // The preview must promise what the importer will actually install: the merge path skips a
     // record with no name and no tattoo, so those ids are not "new animals to add".
     const installableIncomingAnimals = uniqueInstallable;
+    const currentPhotos = current.animalPhotos ?? [];
     const animalImpact = computeCollectionSetImpact(
       installableIncomingAnimals.map((a) => a.id),
       current.animals.map((a) => a.id)
     );
     const photoImpact = computeCollectionSetImpact(
       photos.map((p) => p.id),
-      (current.animalPhotos ?? []).map((p) => p.id)
+      currentPhotos.map((p) => p.id)
     );
 
     const incomingAnimalIds = new Set(installableIncomingAnimals.map((a) => a.id));
@@ -243,17 +246,28 @@ export function inspectSnapshotBeforeRestorePure(
     const currentArchivedAnimalCount = current.animals.filter((animal) =>
       isAnimalArchived(animal)
     ).length;
+    const countLocalOnly = (cur: { id: string }[], inc: { id: string }[]) => {
+      const ids = new Set(inc.map((r) => r.id));
+      return cur.filter((r) => !ids.has(r.id)).length;
+    };
+    const lost = [
+      countLocalOnly(current.breedings, incoming.breedings),
+      countLocalOnly(current.tasks, incoming.tasks),
+      photoImpact.currentOnlyCount,
+      countLocalOnly(current.shows, incoming.shows),
+    ] as const;
     replaceImpact = {
       currentAnimalCount: current.animals.length,
       currentActiveAnimalCount: current.animals.length - currentArchivedAnimalCount,
       currentArchivedAnimalCount,
-      currentPhotoCount: (current.animalPhotos ?? []).length,
+      currentPhotoCount: currentPhotos.length,
       netAnimalDelta: uniqueInstallable.length - current.animals.length,
       currentAnimalsNotInIncoming: animalImpact.currentOnlyCount,
+      ...(lost.some((n) => n > 0) ? { lost } : {}),
       droppedAnimals,
     };
 
-    const currentPhotoIdSet = new Set((current.animalPhotos ?? []).map((p) => p.id));
+    const currentPhotoIdSet = new Set(currentPhotos.map((p) => p.id));
     const matchedPhotoNames = photos
       .filter((p) => currentPhotoIdSet.has(p.id))
       .map((p) => p.originalFileName || p.id);

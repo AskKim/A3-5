@@ -158,7 +158,7 @@ describe('useHubBackupActions', () => {
 
     await waitFor(() => expect(downloaded.textChunks).toHaveLength(1));
     const [fileName, chunks, mimeType] = downloaded.textChunks[0] as [string, unknown, string];
-    expect(fileName).toMatch(/^pedigree-full-backup-[\d-]+\.json$/);
+    expect(fileName).toMatch(/^pedigree-full-backup-[\da-z-]+\.json$/);
     expect(chunks).toBeTruthy();
     expect(mimeType).toBe('application/json');
     await waitFor(() => expect(recordBackupExport).toHaveBeenCalledWith('json', fileName));
@@ -171,7 +171,7 @@ describe('useHubBackupActions', () => {
 
     await waitFor(() => expect(downloaded.textChunks).toHaveLength(1));
     const [fileName] = downloaded.textChunks[0] as [string];
-    expect(fileName).toMatch(/^pedigree-records-only-[\d-]+\.json$/);
+    expect(fileName).toMatch(/^pedigree-records-only-[\da-z-]+\.json$/);
     expect((await screen.findByRole('status')).textContent).toMatch(
       /Saved lightweight records-only JSON to your browser's Downloads folder/
     );

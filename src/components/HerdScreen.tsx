@@ -683,9 +683,10 @@ export function HerdScreen({
     [speciesProfile.name]
   );
 
+  const deferredCarrierTraitQuery = React.useDeferredValue(carrierTraitQuery);
   const hasCarrierFilter =
     isModulePanelOn('genetics') &&
-    (carrierFilterMode !== 'all' || carrierTraitQuery.trim().length > 0);
+    (carrierFilterMode !== 'all' || deferredCarrierTraitQuery.trim().length > 0);
 
   const fullCarrierAnalysisById = useMemo(
     () => buildFullCarrierAnalysisById(animals, herdById, hasCarrierFilter),
@@ -709,7 +710,7 @@ export function HerdScreen({
         todayIso,
         hasCarrierFilter,
         carrierFilterMode,
-        carrierTraitQuery,
+        carrierTraitQuery: deferredCarrierTraitQuery,
         fullCarrierAnalysisById,
         conflictsByAnimalId,
         withdrawalByAnimalId,
@@ -729,7 +730,7 @@ export function HerdScreen({
       todayIso,
       hasCarrierFilter,
       carrierFilterMode,
-      carrierTraitQuery,
+      deferredCarrierTraitQuery,
       fullCarrierAnalysisById,
       conflictsByAnimalId,
       withdrawalByAnimalId,
@@ -753,7 +754,7 @@ export function HerdScreen({
       todayIso,
       hasCarrierFilter,
       carrierFilterMode,
-      carrierTraitQuery,
+      carrierTraitQuery: deferredCarrierTraitQuery,
       fullCarrierAnalysisById,
       conflictsByAnimalId,
       withdrawalByAnimalId,
@@ -771,7 +772,7 @@ export function HerdScreen({
       todayIso,
       hasCarrierFilter,
       carrierFilterMode,
-      carrierTraitQuery,
+      deferredCarrierTraitQuery,
       fullCarrierAnalysisById,
       conflictsByAnimalId,
       withdrawalByAnimalId,

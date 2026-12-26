@@ -260,6 +260,21 @@ export function HubImportsPanel({
   const restoreInspection = pendingRestoreInspection?.inspection;
   const replaceImpact = restoreInspection?.replaceImpact;
   const mergeImpact = restoreInspection?.mergeImpact;
+  const missingRecordCounts = replaceImpact?.lost ?? [0, 0, 0, 0];
+  const missingRecordLabels = ['breeding', 'task', 'photo', 'show'] as const;
+  const missingRecordParts = missingRecordLabels
+    .map((label, index) => ({ count: missingRecordCounts[index], label }))
+    .filter((item) => item.count > 0)
+    .map((item) => countLabel(item.count, item.label));
+  const missingRecordTotal = missingRecordCounts.reduce((sum, count) => sum + count, 0);
+  const missingRecordList =
+    missingRecordParts.length === 1
+      ? missingRecordParts[0]
+      : `${missingRecordParts.slice(0, -1).join(', ')} and ${missingRecordParts[missingRecordParts.length - 1]}`;
+  const missingRecordSentence =
+    missingRecordParts.length > 0
+      ? `${missingRecordList} ${missingRecordTotal === 1 ? 'is' : 'are'} not in this backup.`
+      : '';
 
   return (
     <>
@@ -809,14 +824,20 @@ export function HubImportsPanel({
                     ).{' '}
                     {replaceImpact.currentAnimalsNotInIncoming > 0 && (
                       <strong className={HUB_CLASS_8}>
-                        {replaceImpact.currentAnimalsNotInIncoming}{' '}
-                        existing local animals are not in this backup
+                        {countLabel(
+                          replaceImpact.currentAnimalsNotInIncoming,
+                          'existing local animal'
+                        )}{' '}
+                        {replaceImpact.currentAnimalsNotInIncoming === 1 ? 'is' : 'are'} not in this backup
                         {droppedPreview.length > 0 && !showAllDroppedAnimals
                           ? `: ${droppedPreview.join(', ')}${
                               droppedRestCount > 0 ? `, and ${droppedRestCount} more` : ''
                             }.`
                           : '.'}
                       </strong>
+                    )}{' '}
+                    {missingRecordSentence && (
+                      <strong className={HUB_CLASS_8}>{missingRecordSentence}</strong>
                     )}{' '}
                     {hasWorkspaceDataToProtect(snapshot) &&
                       'A Backup Copy of your current workspace is saved first in Local Backups, under Section 01. Restore it from there.'}
