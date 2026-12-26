@@ -16,9 +16,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { findModuleCycles } from './lib/module-cycles';
-import { FRAMEWORK_ALIAS_DIRS, frameworkRoot } from './lib/framework-paths';
+import { FRAMEWORK_ALIAS_DIRS, frameworkRoot, requireEngineSubmodule } from './lib/framework-paths';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
+requireEngineSubmodule('[verify:layers]', ROOT);
 const FRAMEWORK_ROOT_PREFIX = frameworkRoot();
 /** Both source trees the repository ships: the Pedigree app and the extracted engine package. */
 const SOURCE_ROOTS = [
