@@ -13,6 +13,13 @@ import {
   useState,
 } from 'react';
 import { loadPendingKeeperAction } from '../../hooks/workspaceStore/pendingKeeperActionLazy';
+import { usePlatformBridge } from '@app/PlatformBridgeContext';
+import { onBeforeUnload } from '@utils/browserUiHelpers';
+import {
+  clearFormDraft,
+  readFormDraft,
+  writeFormDraft,
+} from '../../domain/models/helpers';
 import {
   analyzeWorkspaceAnimalConflicts,
 } from '../../domain/animalConflicts';
@@ -50,6 +57,78 @@ export {
 } from './externalImporterMessages';
 
 export type ExternalImporterBindings = ReturnType<typeof useExternalImporterBindings>;
+
+const EXTERNAL_IMPORTER_DRAFT_KEY = 'external-importer:review';
+
+interface ExternalImporterStagedFileMeta {
+  fileName: string;
+  byteLength: number;
+}
+
+interface ExternalImporterReviewDraft {
+  version: 1;
+  stagedFiles: ExternalImporterStagedFileMeta[];
+  csvColumnMapping: Record<string, CsvColumnMappingSelection>;
+  conflictSelections: ConflictSelectionMap;
+  likelyMatchChoices: Record<string, LikelyMatchChoice>;
+  archiveOverrides: Record<string, boolean>;
+  sampleParentChoice: SampleParentImportChoice;
+}
+
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+}
+
+function readExternalImporterReviewDraft(): ExternalImporterReviewDraft | null {
+  const raw = readFormDraft<unknown>(EXTERNAL_IMPORTER_DRAFT_KEY);
+  if (!isPlainRecord(raw) || raw.version !== 1) return null;
+  const stagedFiles = Array.isArray(raw.stagedFiles)
+    ? raw.stagedFiles.flatMap((file) => {
+        if (!isPlainRecord(file)) return [];
+        const fileName = typeof file.fileName === 'string' ? file.fileName : '';
+        const byteLength =
+          typeof file.byteLength === 'number' &&
+          Number.isFinite(file.byteLength) &&
+          file.byteLength >= 0
+            ? file.byteLength
+            : 0;
+        return fileName ? [{ fileName, byteLength }] : [];
+      })
+    : [];
+  const csvColumnMapping = isPlainRecord(raw.csvColumnMapping)
+    ? (raw.csvColumnMapping as Record<string, CsvColumnMappingSelection>)
+    : {};
+  const conflictSelections = isPlainRecord(raw.conflictSelections)
+    ? (raw.conflictSelections as ConflictSelectionMap)
+    : {};
+  const likelyMatchChoices = isPlainRecord(raw.likelyMatchChoices)
+    ? (raw.likelyMatchChoices as Record<string, LikelyMatchChoice>)
+    : {};
+  const archiveOverrides = isPlainRecord(raw.archiveOverrides)
+    ? (raw.archiveOverrides as Record<string, boolean>)
+    : {};
+  const sampleParentChoice =
+    raw.sampleParentChoice === 'keep-mine' ||
+    raw.sampleParentChoice === 'keep-as-sample' ||
+    raw.sampleParentChoice === 'skip'
+      ? raw.sampleParentChoice
+      : 'keep-mine';
+  const hasChoices =
+    Object.keys(csvColumnMapping).length > 0 ||
+    Object.keys(conflictSelections).length > 0 ||
+    Object.keys(likelyMatchChoices).length > 0 ||
+    Object.keys(archiveOverrides).length > 0;
+  if (stagedFiles.length === 0 && !hasChoices) return null;
+  return {
+    version: 1,
+    stagedFiles,
+    csvColumnMapping,
+    conflictSelections,
+    likelyMatchChoices,
+    archiveOverrides,
+    sampleParentChoice,
+  };
+}
 
 export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
   const {
@@ -96,26 +175,57 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
     speciesOptionRefs,
   ] = useExternalImporterSetup(snapshot, activeSpeciesName, availablePlatformIds);
 
-  const [conflictSelections, setConflictSelections] = useState<ConflictSelectionMap>({});
-  const [likelyMatchChoices, setLikelyMatchChoices] = useState<Record<string, LikelyMatchChoice>>({});
+  const platformBridge = usePlatformBridge();
+  const [restoredDraft] = useState(() => readExternalImporterReviewDraft());
+  const [restoredFileSizes] = useState<Record<string, number>>(() =>
+    Object.fromEntries(
+      (restoredDraft?.stagedFiles ?? []).map((file) => [file.fileName, file.byteLength])
+    )
+  );
+  const [draftRestored, setDraftRestored] = useState(() =>
+    Boolean(restoredDraft && restoredDraft.stagedFiles.length > 0)
+  );
+  const [conflictSelections, setConflictSelections] = useState<ConflictSelectionMap>(
+    () => ({ ...(restoredDraft?.conflictSelections ?? {}) })
+  );
+  const [likelyMatchChoices, setLikelyMatchChoices] = useState<Record<string, LikelyMatchChoice>>(
+    () => ({ ...(restoredDraft?.likelyMatchChoices ?? {}) })
+  );
   const [expandedConflictIds, setExpandedConflictIds] = useState<Record<string, boolean>>({});
-  const [archiveOverrides, setArchiveOverrides] = useState<Record<string, boolean>>({});
+  const [archiveOverrides, setArchiveOverrides] = useState<Record<string, boolean>>(
+    () => ({ ...(restoredDraft?.archiveOverrides ?? {}) })
+  );
   const [showImportLifecycleList, setShowImportLifecycleList] = useState<boolean>(false);
-  const [stagedArchives, setStagedArchives] = useState<RawArchiveInput[]>([]);
+  const [stagedArchives, setStagedArchives] = useState<RawArchiveInput[]>(() =>
+    (restoredDraft?.stagedFiles ?? []).map((file) => ({
+      fileName: file.fileName,
+      bytes: new Uint8Array(0),
+    }))
+  );
   const [parseError, setParseError] = useState<string | null>(null);
   const [emptyFilesNotice, setEmptyFilesNotice] = useState<string | null>(null);
   const [csvColumnMapping, setCsvColumnMapping] = useState<
     Record<string, CsvColumnMappingSelection>
-  >({});
+  >(() => ({ ...(restoredDraft?.csvColumnMapping ?? {}) }));
   const [createPlaceholdersForUnlinked, setCreatePlaceholdersForUnlinked] =
     useState<boolean>(true);
   const [showDiagnostics, setShowDiagnostics] = useState<boolean>(false);
   const [notePhotoFilenames, setNotePhotoFilenames] = useState<boolean>(false);
 
+  const hasStagedWork = stagedArchives.length > 0 || Boolean(externalOcrPreview);
+  const hasStagedWorkRef = useRef(hasStagedWork);
+  hasStagedWorkRef.current = hasStagedWork;
+  const leaveApprovedRef = useRef(false);
+  const pendingLeaveKindRef = useRef<'native' | 'history' | null>(null);
+  const pendingBackStateRef = useRef<unknown>(null);
+  const guardHrefRef = useRef('');
+  const [leaveWarningOpen, setLeaveWarningOpen] = useState(false);
+
   const handleStageFiles = async (
     fileList: FileList | null,
     options?: { replaceStaged?: boolean }
   ) => {
+    leaveApprovedRef.current = false;
     await stageExternalImporterFiles(
       fileList,
       options,
@@ -138,6 +248,19 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
     setArchiveOverrides({});
   };
 
+  const cancelStagedFiles = () => {
+    setLeaveWarningOpen(false);
+    pendingLeaveKindRef.current = null;
+    pendingBackStateRef.current = null;
+    leaveApprovedRef.current = false;
+    clearFormDraft(EXTERNAL_IMPORTER_DRAFT_KEY);
+    setDraftRestored(false);
+    setStagedArchives([]);
+    clearTableState();
+    setParseError(null);
+    onClearExternalOcrPreview?.();
+  };
+
   const lastNativeCsvSeedRef = useRef<string | null>(null);
   useEffect(() => {
     if (!nativeCsvSeed || lastNativeCsvSeedRef.current === nativeCsvSeed.key) return;
@@ -150,6 +273,11 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
     void handleStageFiles(list, { replaceStaged: true });
   }, [nativeCsvSeed, platformImporters]);
 
+  const realStagedArchives = useMemo(
+    () => stagedArchives.filter((archive) => archive.bytes.byteLength > 0),
+    [stagedArchives]
+  );
+
   const [
     archivePreview,
     setArchivePreview,
@@ -161,7 +289,7 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
     setIsParsingArchive,
     parseRequestSeqRef,
   ] = useExternalImporterArchivePreview(
-    stagedArchives,
+    realStagedArchives,
     importer.id,
     snapshot,
     fallbackSpecies,
@@ -179,7 +307,15 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
     }
   );
 
-  const rawPreview = stagedArchives.length > 0 ? archivePreview : externalOcrPreview?.preview ?? null;
+  useEffect(() => {
+    if (restoredDraft?.sampleParentChoice && !externalOcrPreview) {
+      setSampleParentChoice(restoredDraft.sampleParentChoice);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const rawPreview =
+    realStagedArchives.length > 0 ? archivePreview : externalOcrPreview?.preview ?? null;
   // A likely-match row starts on Skip, so it leaves the commit list until the keeper chooses Import.
   const preview = useMemo(() => {
     const skipped = likelyMatchSkippedIds(rawPreview?.likelyMatches, likelyMatchChoices);
@@ -379,7 +515,7 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
   ] = useExternalImporterCommit(
     snapshot,
     preview,
-    stagedArchives,
+    realStagedArchives,
     conflictSelections,
     csvColumnMapping,
     archiveOverrides,
@@ -395,8 +531,148 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
     setArchiveOverrides,
     setSampleParentChoice,
     setShowImportLifecycleList,
-    setShowDiagnostics
+    setShowDiagnostics,
+    () => {
+      clearFormDraft(EXTERNAL_IMPORTER_DRAFT_KEY);
+      setDraftRestored(false);
+      setLeaveWarningOpen(false);
+    }
   );
+
+  const hasRestoredPlaceholders = stagedArchives.some(
+    (archive) => archive.bytes.byteLength === 0
+  );
+  useEffect(() => {
+    if (draftRestored && !hasRestoredPlaceholders) setDraftRestored(false);
+  }, [draftRestored, hasRestoredPlaceholders]);
+
+  useEffect(() => {
+    if (stagedArchives.length === 0) {
+      clearFormDraft(EXTERNAL_IMPORTER_DRAFT_KEY);
+      return;
+    }
+    const stagedFiles = stagedArchives
+      .map((archive) => ({
+        fileName: archive.fileName,
+        byteLength:
+          archive.bytes.byteLength > 0
+            ? archive.bytes.byteLength
+            : restoredFileSizes[archive.fileName] ?? 0,
+      }))
+      .filter((file) => file.fileName.length > 0);
+    writeFormDraft(EXTERNAL_IMPORTER_DRAFT_KEY, {
+      version: 1,
+      stagedFiles,
+      csvColumnMapping,
+      conflictSelections,
+      likelyMatchChoices,
+      archiveOverrides,
+      sampleParentChoice,
+    });
+  }, [
+    stagedArchives,
+    csvColumnMapping,
+    conflictSelections,
+    likelyMatchChoices,
+    archiveOverrides,
+    sampleParentChoice,
+    restoredFileSizes,
+  ]);
+
+  useEffect(() => {
+    if (hasStagedWork) leaveApprovedRef.current = false;
+  }, [hasStagedWork]);
+
+  useEffect(() => {
+    if (!hasStagedWork || typeof window === 'undefined') return;
+    window.addEventListener('beforeunload', onBeforeUnload);
+    return () => window.removeEventListener('beforeunload', onBeforeUnload);
+  }, [hasStagedWork]);
+
+  useEffect(() => {
+    if (!hasStagedWork || typeof window === 'undefined') return;
+    guardHrefRef.current = window.location.href;
+  }, [hasStagedWork]);
+
+  useEffect(() => {
+    if (!hasStagedWork) return;
+    return platformBridge.registerBackHandler(() => {
+      if (!hasStagedWorkRef.current || leaveApprovedRef.current) return false;
+      pendingLeaveKindRef.current = 'native';
+      pendingBackStateRef.current = null;
+      setLeaveWarningOpen(true);
+      return true;
+    }, 8);
+  }, [platformBridge, hasStagedWork]);
+
+  useEffect(() => {
+    if (!hasStagedWork || typeof window === 'undefined') return;
+    if (platformBridge.getCapabilities().hasNativeBridge) return;
+    const onPopStateCapture = (event: PopStateEvent) => {
+      if (!hasStagedWorkRef.current || leaveApprovedRef.current) return;
+      const state = event.state as {
+        pedigreeRoute?: string;
+        pedigreeModal?: boolean;
+      } | null;
+      if (state?.pedigreeModal || state?.pedigreeRoute === 'importExport') return;
+      event.stopImmediatePropagation();
+      pendingLeaveKindRef.current = 'history';
+      pendingBackStateRef.current = state;
+      setLeaveWarningOpen(true);
+    };
+    window.addEventListener('popstate', onPopStateCapture, true);
+    return () => window.removeEventListener('popstate', onPopStateCapture, true);
+  }, [platformBridge, hasStagedWork]);
+
+  const cancelLeaveWarning = () => {
+    const kind = pendingLeaveKindRef.current;
+    pendingLeaveKindRef.current = null;
+    pendingBackStateRef.current = null;
+    setLeaveWarningOpen(false);
+    if (kind === 'history' && typeof window !== 'undefined') {
+      try {
+        window.history.pushState(
+          { pedigreeRoute: 'importExport' },
+          '',
+          guardHrefRef.current || window.location.href
+        );
+      } catch {
+        // Ignore history restriction
+      }
+    }
+  };
+
+  const confirmLeaveWarning = () => {
+    const kind = pendingLeaveKindRef.current;
+    const backState = pendingBackStateRef.current;
+    pendingLeaveKindRef.current = null;
+    pendingBackStateRef.current = null;
+    setLeaveWarningOpen(false);
+    leaveApprovedRef.current = true;
+    hasStagedWorkRef.current = false;
+    clearFormDraft(EXTERNAL_IMPORTER_DRAFT_KEY);
+    setDraftRestored(false);
+    setStagedArchives([]);
+    clearTableState();
+    setParseError(null);
+    onClearExternalOcrPreview?.();
+    if (kind === 'native') {
+      queueMicrotask(() => {
+        const bridge = platformBridge as typeof platformBridge & {
+          dispatchBackPress?: () => Promise<boolean>;
+        };
+        if (typeof bridge.dispatchBackPress === 'function') {
+          void bridge.dispatchBackPress().finally(() => {
+            leaveApprovedRef.current = false;
+          });
+        } else {
+          leaveApprovedRef.current = false;
+        }
+      });
+    } else if (kind === 'history' && typeof window !== 'undefined') {
+      window.dispatchEvent(new PopStateEvent('popstate', { state: backState ?? null }));
+    }
+  };
 
   return {
     snapshot,
@@ -433,6 +709,12 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
     setShowImportLifecycleList,
     stagedArchives,
     setStagedArchives,
+    restoredFileSizes,
+    draftRestored,
+    leaveWarningOpen,
+    cancelStagedFiles,
+    cancelLeaveWarning,
+    confirmLeaveWarning,
     parseError,
     setParseError,
     emptyFilesNotice,
