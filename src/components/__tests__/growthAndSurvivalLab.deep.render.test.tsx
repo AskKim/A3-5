@@ -650,6 +650,21 @@ describe('GrowthAndSurvivalLab growth tab', () => {
     expect(onSaveTargetWeightCurve).not.toHaveBeenCalled();
     expect(screen.getByLabelText('Goal checkpoint 1 age in days')).toBeTruthy();
   });
+
+  it('keeps the current selection and explains a preset with no matches', () => {
+    renderLab();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Multi-Weighed' }));
+    expect(screen.getByText('Select Rabbits to Compare (2/8)')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Active Juniors' }));
+    expect(screen.getByText('Select Rabbits to Compare (2/8)')).toBeTruthy();
+    expect(screen.getByText('No active junior rabbits match this preset.')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Clear Selection' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Largest Litter Cohort' }));
+    expect(screen.getByText('No rabbit group shares a dam and birth date yet.')).toBeTruthy();
+  });
 });
 
 describe('GrowthAndSurvivalLab survival tab', () => {
