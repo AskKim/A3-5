@@ -11,7 +11,7 @@
  * `ReportBody`, so `buildReportBody`'s one-line-per-case dispatch is untouched.
  */
 import { ReportRow } from '../reportTypes';
-import { addDaysIso, formatReadableDate, formatSexForSpecies, isAnimalNonAdult } from '../../models';
+import { addDaysIso, formatReadableDate, formatSexForSpecies, isAnimalNonAdult, localDayIso } from '../../models';
 import { diffDaysIso, formatAgeSummary, isIsoWithinRange, formatAnimalRef, formatStageLabel } from '../reportHelpers';
 import { formatReportBodyCondition, resolveBodyConditionScale } from '../../bodyConditionScale';
 import type { ReportBody, ReportBodyHelpers, ReportContext } from '../reportContext';
@@ -318,7 +318,7 @@ export function deathReport(ctx: ReportContext, helpers: ReportBodyHelpers): Rep
         Boolean(a.deathCause?.trim());
       if (!isLoss || !matchesFilter(a)) return false;
       return isIsoWithinRange(
-        a.deceasedDateIso || a.updatedAt.slice(0, 10),
+        a.deceasedDateIso || localDayIso(a.updatedAt),
         dateFromIso,
         dateToIso
       );

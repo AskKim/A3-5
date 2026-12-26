@@ -124,15 +124,15 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 773 TypeScript/TSX/CSS files, 261,629 lines.
-- **Tests:** 752 test files, 205,841 lines, run by Vitest.
+- **Source files:** 773 TypeScript/TSX/CSS files, 261,643 lines.
+- **Tests:** 752 test files, 205,871 lines, run by Vitest.
 - **Module split:** 773 non-test modules — 12 reusable framework modules (engine, features, reusable utils) and 761 content-specific modules.
 - **npm scripts:** 105 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 377 | 117,851 |
-| `src/domain/` | 191 | 82,036 |
+| `src/components/` | 377 | 117,852 |
+| `src/domain/` | 191 | 82,049 |
 | `src/storage/` | 48 | 24,587 |
 | `src/hooks/` | 78 | 20,029 |
 | `src/app/` | 61 | 8,679 |
@@ -1333,7 +1333,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `@askkim/offline-pwa-engine` | `0.1.0-alpha.5` | 3 | Standalone React-free offline PWA engine (`@engine/*`, `@features/*`, and optional `./react/*` hooks) published on npm. |
 | `@sqlite.org/sqlite-wasm` | `3.55.0-build1` | 2 | SQLite compiled to WebAssembly with the OPFS SAH-pool VFS: the S1 pool driver, loaded only through `await import()` inside its capability-probe branch; the wasm binary is served from `public/sqlite-wasm/`, never a CDN. |
 | `fflate` | `0.8.4` | 11 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
-| `lucide-react` | `1.89.0` | 214 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
+| `lucide-react` | `1.96.0` | 214 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
 | `react` | `19.3.1` | 313 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
 | `react-dom` | `19.3.1` | 3 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
 | `sql.js` | `1.17.0` | 11 | SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes. |
@@ -1348,21 +1348,21 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `@tailwindcss/vite` | `^4.3.5` | 2 | Tailwind CSS v4 as a Vite plugin: the utility classes every screen uses, with no PostCSS config to maintain. |
 | `@testing-library/dom` | `^10.4.2` | 1 | DOM queries for the component test suite. |
 | `@testing-library/react` | `^16.3.3` | 1 | Renders real components under Vitest/jsdom. |
-| `@types/node` | `^22.20.7` | 1 | Node types for the build config and the `scripts/` gates. |
-| `@types/react` | `^19.3.0` | 1 | React type definitions. |
+| `@types/node` | `^22.20.8` | 1 | Node types for the build config and the `scripts/` gates. |
+| `@types/react` | `^19.3.4` | 1 | React type definitions. |
 | `@types/react-dom` | `^19.3.0` | 1 | React DOM type definitions. |
 | `@types/sql.js` | `^1.16.1` | 1 | Type definitions for the `sql.js` WASM API. |
-| `@vitejs/plugin-react` | `^6.3.0` | 2 | JSX transform and the React refresh runtime for `npm run dev`; production builds use the same transform. |
+| `@vitejs/plugin-react` | `^6.4.0` | 2 | JSX transform and the React refresh runtime for `npm run dev`; production builds use the same transform. |
 | `@vitest/coverage-v8` | `^5.1.2` | 1 | V8 coverage provider behind `verify:coverage` and the coverage floors. |
 | `es-check` | `^9.9.2` | 2 | Checks built eager chunks against the ES2018 syntax floor (`npm run verify:syntax-floor`), so a dependency cannot slip modern syntax past the build target. |
 | `fake-indexeddb` | `^6.2.8` | 1 | An in-memory IndexedDB implementation so adapter and restore tests run in Node. |
 | `jsdom` | `^31.0.1` | 1 | The DOM environment the component and hook suites run in. |
-| `oxlint` | `^1.97.0` | 0 | Fast JS/TS/React linter (`npm run lint:code`, `.oxlintrc.json`) compatible with TypeScript 7.0.2 without requiring the TS compiler JS parser API. |
-| `playwright` | `^1.65.1` | 14 | Headless Chromium for `verify:reflow-browser`, the build-only layout sweep. |
+| `oxlint` | `^1.99.0` | 0 | Fast JS/TS/React linter (`npm run lint:code`, `.oxlintrc.json`) compatible with TypeScript 7.0.2 without requiring the TS compiler JS parser API. |
+| `playwright` | `^1.66.1` | 14 | Headless Chromium for `verify:reflow-browser`, the build-only layout sweep. |
 | `tailwindcss` | `^4.3.3` | 1 | The Tailwind v4 engine loaded by the Vite plugin; not imported by app code. |
-| `tsx` | `^4.21.0` | 5 | Runs the TypeScript gates and generators under `scripts/` without a separate build step. |
-| `typescript` | `^7.0.2` | 2 | The typechecker behind `npm run lint`, `verify:engine` and the isolated extraction rehearsal. |
-| `vite` | `^8.4.2` | 13 | Dev server and production bundler (Rolldown-backed in Vite 8), with the custom plugins in `vite.config.ts`. |
+| `tsx` | `^4.23.16` | 5 | Runs the TypeScript gates and generators under `scripts/` without a separate build step. |
+| `typescript` | `^7.1.2` | 2 | The typechecker behind `npm run lint`, `verify:engine` and the isolated extraction rehearsal. |
+| `vite` | `^8.4.6` | 13 | Dev server and production bundler (Rolldown-backed in Vite 8), with the custom plugins in `vite.config.ts`. |
 | `vite-plugin-pwa` | `^2.0.0` | 2 | PWA manifest, service-worker packaging (`injectManifest`) and precache injection. |
 | `vitest` | `^5.1.0` | 5 | The test runner for the suite under `src/**/__tests__`. |
 

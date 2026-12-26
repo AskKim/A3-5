@@ -28,6 +28,7 @@ import {
   formatSexForSpecies,
   formatWeight,
   getSpeciesIdentifierLabels,
+  localDayIso,
 } from './models';
 import type {
   Animal,
@@ -382,7 +383,7 @@ export function buildBinderCoverPageHtml(ctx: BinderSectionContext): string {
 
         <div class="page-foot">
           <span>${escapeHtml(workspaceTitle)} &middot; ${escapeHtml(sp.name)} Binder</span>
-          <span>Generated ${escapeHtml(generatedIso.slice(0, 10))}</span>
+          <span>Generated ${escapeHtml(localDayIso(generatedIso))}</span>
         </div>
       </section>`
     : '';
@@ -486,7 +487,7 @@ export function buildBinderSpeciesOverviewHtml(ctx: BinderSectionContext): strin
         ${
           cleanMemo
             ? `<div class="sub-card">
-                <div class="sub-card-title">${escapeHtml(sp.name)} Memo Pad${sp.memoUpdatedAt ? ` <span class="muted mono">(Updated ${escapeHtml(formatReadableDate(sp.memoUpdatedAt.slice(0, 10)))})</span>` : ''}</div>
+                <div class="sub-card-title">${escapeHtml(sp.name)} Memo Pad${sp.memoUpdatedAt ? ` <span class="muted mono">(Updated ${escapeHtml(formatReadableDate(localDayIso(sp.memoUpdatedAt)))})</span>` : ''}</div>
                 <div class="prose-note">${escapeMultilineHtml(cleanMemo)}</div>
               </div>`
             : ''
