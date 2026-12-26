@@ -14,7 +14,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 Re-ran the audit's own export census on current `main`: a Babel parser AST pass over every `.ts`/`.tsx` file in `src/`, `scripts/`, `checks/`, `packages/engine/src/`, `skills/` and root configs (1,856 files). It resolves `@/`, `@domain`, `@app`, `@utils`, `@engine`, `@features` and `@askkim/offline-pwa-engine/*`, counts named, default, namespace, barrel (`export *`) and string-literal dynamic `import()` readers, and excludes type-only exports. Runtime value exports: 3,953.
 
 - **Candidate count before:** **77** exports with no importer in any other file.
-- **Candidate count after:** **18** kept exports (1 app constant, 4 chunk-anchor helpers and 13 in the `packages/engine` submodule). 59 candidate entries were removed: 23 deleted and 36 un-exported. Three more declarations (`clampTreeZoom`, `resolveOpeningTreeScroll`, `isWireAuthor`) were un-exported after their dead re-exports were deleted, and two more (`getRemindersPort`, `setRemindersPort` in `src/app/ports/reminders.tsx`) were un-exported after a later `main` merge added that port, so 41 names were un-exported in total.
+- **Candidate count after:** **18** kept exports (1 app constant, 4 chunk-anchor helpers and 13 in the `packages/engine` submodule). 59 candidate names were removed: 20 deleted names and 39 un-exported candidate declarations. In addition, 3 dead re-export entries were deleted and their declarations stay un-exported (`clampTreeZoom`, `resolveOpeningTreeScroll`, `isWireAuthor`), listed under Un-exported only, and 2 more declarations (`getRemindersPort`, `setRemindersPort` in `src/app/ports/reminders.tsx`) were un-exported after a later `main` merge added that port. The two lists therefore hold 20 Deleted names and 41 Un-exported names (39 candidate declarations plus those 2); the 23 deleted export entries are those 20 names plus the 3 dead re-exports.
 
 ### Hidden-reader checks
 
@@ -41,18 +41,18 @@ Each candidate was checked for readers the census cannot see:
 | `appPerfTimings` | `packages/engine/src/utils/perfTiming.ts` | Inside the `packages/engine` submodule. |
 | `ACTION_NOTICE_MIN_MS`, `useActionNotice` | `packages/engine/src/utils/useActionNotice.ts` | Inside the `packages/engine` submodule. |
 
-### Deleted names (23 export entries, no reader at all)
+### Deleted names (20 names, no reader at all; 23 export entries removed including 3 dead re-exports named under Un-exported)
 
 - `src/app/appConfig.interface.ts`: `isModuleEnabled` (dead re-export; readers import `@engine/primitives/appConfig` directly).
 - `src/components/home/homeClasses.ts`: `ALERT_BTN` (unused constant; `HomeSpeciesCard` defines its own copy).
-- `src/components/pedigree/pedigreeTypes.ts`: `clampTreeZoom`, `resolveOpeningTreeScroll` (dead re-exports; the declarations stay in `usePedigreeScreenBindings.tsx`, now un-exported).
+- `src/components/pedigree/pedigreeTypes.ts`: two dead re-export entries removed (the declarations stay in `usePedigreeScreenBindings.tsx`, now un-exported and listed under Un-exported).
 - `src/domain/importers/pdfScanExtractor.ts`: `extractPdfDocumentPages` (dead re-export; the import stays for the wrapper).
 - `src/domain/inputSanitization.ts`: `sanitizeCsvFormulaCell`, `escapeRegExp` (dead re-exports; callers import the engine primitives directly).
 - `src/native/__tests__/pedigreeBridgeTestHelpers.ts`: `asAdapter` (unused helper).
 - `src/storage/databaseStore.ts`: `resetDatabaseChangeForTests` (dead re-export; tests import `./databaseChange` directly).
 - `scripts/lib/doc-claims.ts`: `CLAIM_FILE_SKIP_DIRS`, `claimsOnLine`, `renderClaim`, `summary` (unused; the doc-claims CLI and test that read them were pruned).
 - `scripts/lib/stagingClaims.ts`: `takeableLine` (unused; its CLI was pruned).
-- `scripts/lib/teamAsk.ts`: `askEntryProblems` (unused); dead re-exports `centralStamp`, `isCentralClock`, `isWireAuthor`, `oneLine`, `resolveAuthor`.
+- `scripts/lib/teamAsk.ts`: `askEntryProblems` (unused); dead re-exports `centralStamp`, `isCentralClock`, `oneLine`, `resolveAuthor` (the `isWireAuthor` dead re-export is removed and listed under Un-exported only).
 - `scripts/lib/teamWire.ts`: `entryProblems`, `sizeClaimReport`, `newestEntry` (unused).
 
 ### Un-exported names (41, internal reader)
