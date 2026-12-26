@@ -260,6 +260,7 @@ function ensureTextContrast(text: string, backgrounds: readonly string[], toward
   return current;
 }
 
+
 /**
  * Resolves the complete CSS variable map for the active `themeMode` and `customColors`.
  */
