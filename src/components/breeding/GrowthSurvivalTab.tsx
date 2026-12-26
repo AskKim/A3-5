@@ -344,8 +344,8 @@ export function GrowthSurvivalTab(props: GrowthSurvivalTabProps): ReactElement {
 
             {seasonChartGeom.seasons.length === 0 ? (
               <div className="py-10 text-center text-xs text-[var(--workspace-muted)]">
-                Log litter birth/weaning outcomes in the Breeding Ledger below to chart seasonal
-                survival trends.
+                Log litter birth/weaning outcomes in the Breeding Record to chart seasonal survival
+                trends.
               </div>
             ) : (
               <div ref={seasonChartRef} className="relative">
@@ -547,7 +547,7 @@ export function GrowthSurvivalTab(props: GrowthSurvivalTabProps): ReactElement {
             <div className="p-6 text-center rounded-xl border border-[var(--workspace-border)] text-xs text-[var(--workspace-muted)]">
               No settled {speciesProfile.name.toLowerCase()} litters recorded yet for{' '}
               {roleLabel.toLowerCase()}s. A breeding settles once its status is past Planned in the
-              Breeding Ledger — record an outcome there to see this ranking.
+              Breeding Record — record an outcome there to see this ranking.
             </div>
           ) : (
             <SurvivalParentPerformancePanel
