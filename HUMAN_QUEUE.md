@@ -1528,7 +1528,7 @@ Label, word and keyboard choices on the animal form and record.
 - **done when:** Escape on the delete confirm behaves the way you chose, and the findings page records it.
 - **note:** Raised by the 2026-12-26 small-dialogs keeper walk, row 5.
 - **evidence:**
-  - `src/components/animalEditor/useAnimalEditorModalState.ts` :: const requestClose = () => {
+  - `src/components/animalEditor/useAnimalEditorModalUnits.ts` :: const requestClose = () => {
 
 ## Breeding Record and task verbs
 
