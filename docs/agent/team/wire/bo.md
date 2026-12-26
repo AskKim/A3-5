@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-26 10:47 CST — bo
+
+- Did: Checked the setup-first-animal walk rows 2-21 on AskKim/A3-5 fresh origin/main c5de5b1b5 after git submodule update --init packages/engine: none reproduce. Rows 2, 3, 4 and 20 are already fixed by 3e30337d2 (honest device card controls and closed details visibility); row 10 by e81a74650; row 5 by 98b935350 and 36f4a9871; rows 5-9, 11-19 and 21 by 4f305d5c5 (44 px tap targets); row 1 was skipped as already fixed in 31eb0c8f3. Current source shows the removed onboarding settings button, the setup reopen strip, Not measured ladder rows, hidden closed details fields, and 44 px targets on every listed control. Changed no app code or tests; no per-row commits were needed.
+- Ref: tsc --noEmit exit 0; 10 focused test files 239 tests pass; npm run build exit 0; verify:gates PASS; no prompt, scorecard, deploy file, budget, keep-off list, hidden module or dependency touched; wire entry only.
+- Do not repeat: Nothing from the owner unless the Merge Train refuses; the wire commit lands through the Merge Train on green origin/main.
+
 ### 2026-12-26 07:59 CST — bo
 
 - Did: Fixed row 1 of the setup keeper walk on fresh origin/main fe869ba68: the Welcome back panel now has a Back control in the same bordered style as the other setup steps, returning to setup without resetting the form; measured 81 x 48 at 390 x 844 and 81 x 44 at 1280 x 800, and the typed name, ticked species and chosen start mode stay after Back and forward again.
