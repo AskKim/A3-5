@@ -14,7 +14,6 @@ import type { WorkspaceSnapshot } from '../../domain/models';
 import type { HomeSpeciesScreenProps } from './homeScreenProps';
 import { HomeSpeciesCardAlerts, type HomeSpeciesAlertRow } from './HomeSpeciesCardAlerts';
 
-const ALERT_BTN = 'min-h-11 min-w-11 rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition-colors';
 export type { HomeSpeciesAlertRow } from './HomeSpeciesCardAlerts';
 
 export function HomeSpeciesCard(
@@ -101,7 +100,7 @@ export function HomeSpeciesCard(
                               type="button"
                               onClick={() => onOpenSpecies(sp.name, 'dashboard')}
                               aria-label={`Open ${sp.name} hub`}
-                              className="hs-name rounded text-left text-inherit font-inherit max-w-full min-w-11 min-h-11 px-1 -mx-1 inline-flex items-center hover:opacity-80 focus-visible:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)] cursor-pointer break-words"
+                              className="hs-name rounded text-left text-inherit font-inherit max-w-full min-w-[24px] min-h-[24px] px-1 -mx-1 inline-flex items-center hover:opacity-80 focus-visible:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)] cursor-pointer break-words"
                             >
                               {sp.name}
                             </button>
@@ -109,7 +108,7 @@ export function HomeSpeciesCard(
                             <span className="px-1 -mx-1 inline-block break-words">{sp.name}</span>
                           )}
                         </h3>
-                        <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                        <div className="flex flex-nowrap items-center gap-1.5 min-w-0">
                           {sampleCount > 0 && (
                             <span
                               title="This species still holds sample records — remove them from the sample-data strip"
@@ -130,26 +129,35 @@ export function HomeSpeciesCard(
                         <button
                           type="button"
                           onClick={() => onOpenSpecies(sp.name, 'dashboard')}
-                          className="min-h-11 px-2.5 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold hover:opacity-95 transition-opacity inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+                          className="min-h-11 px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-bold shadow-sm hover:opacity-95 transition-opacity inline-flex items-center gap-1 whitespace-nowrap shrink-0"
                         >
                           Open Hub
-                          <ArrowRight className="w-3 h-3" aria-hidden="true" />
+                          <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                         </button>
                       )}
+
+                      <button
+                        type="button"
+                        onClick={() => onOpenSpecies(sp.name, 'memo')}
+                        aria-label={`Open ${sp.name} memo pad`}
+                        className="min-h-[36px] px-2.5 py-1.5 rounded-lg border border-[var(--workspace-terracotta)]/60 bg-[var(--workspace-terracotta-tint)] text-xs font-semibold text-[var(--workspace-terracotta)] hover:opacity-90 whitespace-nowrap shrink-0"
+                      >
+                        Memo
+                      </button>
 
                       <div
                         role="group"
                         aria-label={`Reorder ${sp.name} card`}
-                        className="hs-reorder inline-flex items-center gap-0.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-0.5 shrink-0"
+                        className="hs-reorder inline-flex flex-col items-center self-center h-fit rounded-md border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-0 shrink-0 overflow-hidden"
                       >
                         {index > 1 && (
                           <button
                             type="button"
                             onClick={() => onMoveSpeciesCard(sp.id, 'top')}
                             aria-label={`Move ${sp.name} to top`}
-                            className="min-h-11 min-w-11 rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center transition-colors"
+                            className="h-6 min-h-6 w-6 min-w-6 p-0 text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center transition-colors"
                           >
-                            <ArrowUpToLine className="w-3.5 h-3.5" />
+                            <ArrowUpToLine className="w-3 h-3" />
                           </button>
                         )}
                         <button
@@ -157,18 +165,18 @@ export function HomeSpeciesCard(
                           disabled={isFirst}
                           onClick={() => onMoveSpeciesCard(sp.id, 'up')}
                           aria-label={`Move ${sp.name} up`}
-                          className={ALERT_BTN}
+                          className="h-6 min-h-6 w-6 min-w-6 p-0 text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition-colors"
                         >
-                          <ArrowUp className="w-3.5 h-3.5" />
+                          <ArrowUp className="w-3 h-3" />
                         </button>
                         <button
                           type="button"
                           disabled={isLast}
                           onClick={() => onMoveSpeciesCard(sp.id, 'down')}
                           aria-label={`Move ${sp.name} down`}
-                          className={ALERT_BTN}
+                          className="h-6 min-h-6 w-6 min-w-6 p-0 text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition-colors"
                         >
-                          <ArrowDown className="w-3.5 h-3.5" />
+                          <ArrowDown className="w-3 h-3" />
                         </button>
                       </div>
                     </div>

@@ -1665,7 +1665,7 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         id: 'call-n12-breeding-record',
         title: 'Choose one verb for the Breeding Record door',
         summary:
-          'The same door says `View Breeding Record` on Home and `Open Breeding Record` on Dashboard — which verb?',
+          'The same door says `View Breeding` on Home and `Open Breeding Record` on Dashboard — which verb?',
         action:
           'Reply with one word: `View` or `Open`. Then the affected screens follow your answer.',
         doneWhen: 'You have answered N12 with one word, and the affected screens match your answer.',
@@ -1673,14 +1673,14 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         note: 'OWNER-CALLS-2026-12-23 row N12; raised at one-thing-two-names-2026-12-23.md:89; touches src/components/HomeSpeciesScreen.tsx:809; src/components/speciesDashboard/SpeciesBreedingsBlock.tsx:92',
         evidence: [
           { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| N12 |' },
-          { path: 'src/components/home/HomeSpeciesCardAlerts.tsx', contains: 'View Breeding Record' },
+          { path: 'src/components/home/HomeSpeciesCardAlerts.tsx', contains: 'View Breeding' },
         ],
       },
       {
         id: 'call-n13-tasks',
         title: 'Choose one verb for the Tasks door',
         summary:
-          'The same door says `Do Tasks` on Home and `Open Tasks` on Dashboard — which verb?',
+          'The same door says `Tasks` on Home and `Open Tasks` on Dashboard — which verb?',
         action:
           'Reply with one word: `Do` or `Open`. Then the affected screens follow your answer.',
         doneWhen: 'You have answered N13 with one word, and the affected screens match your answer.',
@@ -1688,7 +1688,7 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         note: 'OWNER-CALLS-2026-12-23 row N13; raised at one-thing-two-names-2026-12-23.md:90; touches src/components/HomeSpeciesScreen.tsx:941, :1267; src/components/speciesDashboard/SpeciesPulseStrip.tsx:128',
         evidence: [
           { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| N13 |' },
-          { path: 'src/components/home/HomeSpeciesCardAlerts.tsx', contains: 'Do Tasks' },
+          { path: 'src/components/home/HomeSpeciesCardAlerts.tsx', contains: 'Tasks' },
         ],
       },
       {

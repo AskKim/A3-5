@@ -423,6 +423,9 @@ export function BreedPicker({
             aria-hidden="true"
           />
         </span>
+        <span className="sr-only" aria-live="polite">
+          {listOpen ? `${filtered.length} ${suggestionNoun} match${filtered.length === 1 ? '' : 'es'}` : ''}
+        </span>
         {listOpen && (
           <div
             ref={listRef}

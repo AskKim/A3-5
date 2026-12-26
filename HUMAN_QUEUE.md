@@ -1089,25 +1089,25 @@ Wording choices for the menu, shortcuts, home and Settings doors.
 
 - **id:** `call-n12-breeding-record`
 - **tier:** `soft`
-- **summary:** The same door says `View Breeding Record` on Home and `Open Breeding Record` on Dashboard — which verb?
+- **summary:** The same door says `View Breeding` on Home and `Open Breeding Record` on Dashboard — which verb?
 - **action:** Reply with one word: `View` or `Open`. Then the affected screens follow your answer.
 - **done when:** You have answered N12 with one word, and the affected screens match your answer.
 - **note:** OWNER-CALLS-2026-12-23 row N12; raised at one-thing-two-names-2026-12-23.md:89; touches src/components/HomeSpeciesScreen.tsx:809; src/components/speciesDashboard/SpeciesBreedingsBlock.tsx:92
 - **evidence:**
   - `docs/agent/state/OWNER-CALLS-2026-12-23.md` :: | N12 |
-  - `src/components/home/HomeSpeciesCardAlerts.tsx` :: View Breeding Record
+  - `src/components/home/HomeSpeciesCardAlerts.tsx` :: View Breeding
 
 ### Choose one verb for the Tasks door
 
 - **id:** `call-n13-tasks`
 - **tier:** `soft`
-- **summary:** The same door says `Do Tasks` on Home and `Open Tasks` on Dashboard — which verb?
+- **summary:** The same door says `Tasks` on Home and `Open Tasks` on Dashboard — which verb?
 - **action:** Reply with one word: `Do` or `Open`. Then the affected screens follow your answer.
 - **done when:** You have answered N13 with one word, and the affected screens match your answer.
 - **note:** OWNER-CALLS-2026-12-23 row N13; raised at one-thing-two-names-2026-12-23.md:90; touches src/components/HomeSpeciesScreen.tsx:941, :1267; src/components/speciesDashboard/SpeciesPulseStrip.tsx:128
 - **evidence:**
   - `docs/agent/state/OWNER-CALLS-2026-12-23.md` :: | N13 |
-  - `src/components/home/HomeSpeciesCardAlerts.tsx` :: Do Tasks
+  - `src/components/home/HomeSpeciesCardAlerts.tsx` :: Tasks
 
 ### Decide where the phone door to the shortcuts dialog belongs
 
