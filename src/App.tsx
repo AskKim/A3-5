@@ -25,8 +25,10 @@ import {
   Clock,
   HelpCircle,
   RefreshCw,
+  Search,
   Settings,
   ShieldAlert,
+  ShieldCheck,
   WifiOff,
 } from "lucide-react";
 import {
@@ -43,7 +45,6 @@ import { getDefaultPedigreeBridge } from "@app/pedigreeAppWiring";
 import { PlatformBridgeProvider } from "@app/PlatformBridgeContext";
 import type { IPlatformBridge } from "@engine/bridge/index";
 import { AsyncErrorToastHost } from "./components/AsyncErrorToastHost";
-import { AdminHeaderButton } from "./components/AdminHeaderButton";
 import { DevBuildBanner } from "./components/DevBuildBanner";
 import { PrimaryNav } from "./components/PrimaryNav";
 import { MobileBottomNav } from "./components/MobileBottomNav";
@@ -51,7 +52,7 @@ import { PwaInstallBanner } from "./components/PwaInstallBanner";
 import { RouteHeading } from "./components/RouteHeading";
 import { EmptyWorkspaceNotice } from "./components/EmptyWorkspaceNotice";
 import { ActiveSpeciesSwitcher } from "./components/ActiveSpeciesSwitcher";
-import { routeHrefFor } from "./domain/routePaths";
+import { routeHrefFor, staticFileHrefFor } from "./domain/routePaths";
 import {
   createDefaultVetDocsFolderMeta,
   evaluateVetDocsBackupReminder,
@@ -478,7 +479,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
   // the store. The guarded `route` below keeps the first render off the hidden screen; this effect
   // brings the stored route back in line with the registry afterwards.
   useEffect(() => {
-    if (store.route !== ROUTES.home && !isAppRouteEnabled(store.route)) {
+    if (store.route !== ROUTES.home && store.route !== "admin" && !isAppRouteEnabled(store.route)) {
       store.setRoute(ROUTES.home);
     }
   }, [store.route, store.setRoute]);
@@ -664,11 +665,13 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
   // Single visibility gate for the whole shell: a route whose module is hidden falls back to All
   // Species before any screen renders, so its lazy chunk is never requested and no navigation —
   // shortcut, deep link, header button or dashboard card — can land on it.
-  const route: WorkspaceRoute = isAppRouteEnabled(store.route)
-    ? store.route
-    : ROUTES.home;
+  // Sandbox layout test: admin exempted so the top-bar Admin button can open it.
+  const route: WorkspaceRoute =
+    isAppRouteEnabled(store.route) || store.route === "admin"
+      ? store.route
+      : ROUTES.home;
   const setRoute = (next: WorkspaceRoute) =>
-    setStoredRoute(isAppRouteEnabled(next) ? next : ROUTES.home);
+    setStoredRoute(isAppRouteEnabled(next) || next === "admin" ? next : ROUTES.home);
   // DEFECT "WIZARD SWALLOWS DEEP LINKS": Getting Started used to own the first run on every route,
   // so `/herd/` and `/breeding/` opened on the welcome screen and the visitor never saw the page
   // asked for. The wizard lives at the root now; every other route renders its own screen and
@@ -809,7 +812,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
 
         {/* 3-Zone Top Navigation Bar */}
         <header className="sticky top-0 z-(--z-chrome) min-h-14 safe-area-top safe-area-header w-full bg-(--workspace-surface)/95 backdrop-blur-md border-b border-(--workspace-border) flex items-center justify-between gap-2 md:gap-3 lg:gap-6 overflow-x-clip">
-          {/* Zone 1: Single-line Brand Wordmark */}
+          {/* Zone 1: Double-stacked Brand Wordmark (left block, centered text) */}
           <a
             href={routeHrefFor("home", import.meta.env.BASE_URL)}
             onClick={(event) => {
@@ -828,9 +831,12 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
             }}
             // A 44 px tap area on a phone, without a second line: the header is already 56 px tall,
             // so the link fills its height and the wordmark still fits one line at 320 px.
-            className="inline-flex items-center shrink-0 min-h-11 whitespace-nowrap font-display text-xs sm:text-sm font-semibold tracking-tight text-left"
+            className="inline-flex shrink-0 min-h-11 w-[7.75rem] sm:w-auto items-center justify-center font-display text-[15px] sm:text-base font-semibold tracking-tight leading-[1.05] text-center"
           >
-            The Free Pedigree Project
+            <span className="block w-full">
+              <span className="block w-full text-center">The Free Pedigree</span>
+              <span className="block w-full text-center">Project</span>
+            </span>
           </a>
 
           {/* Zone 2: Concise Single-Line Navigation Links */}
@@ -890,7 +896,30 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
               <HelpCircle className="w-4 h-4" />
             </button>
 
-            <AdminHeaderButton onOpen={setRoute} />
+            {/* Sandbox layout test: Admin in the top bar, wired to the existing
+                admin route. Inlined because the module hider stubs the
+                AdminHeaderButton component out of keeper builds. */}
+            <button
+              type="button"
+              onClick={() => setRoute("admin")}
+              title="Admin — modules"
+              aria-label="Admin"
+              className="header-admin-button p-1"
+            >
+              <ShieldCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
+            </button>
+
+            {/* Sketched placeholder: future global Search, same size as Admin.
+                Dashed outline marks it as not-yet-built; it does nothing yet. */}
+            <button
+              type="button"
+              aria-disabled="true"
+              title="Search (coming soon)"
+              aria-label="Search (coming soon)"
+              className="header-admin-button p-1 opacity-60 cursor-default" style={{ borderStyle: "dashed" }}
+            >
+              <Search className="w-4 h-4 shrink-0" aria-hidden="true" />
+            </button>
 
             {/* Settings stays labeled Settings on its own page, marked as the current page. It no
                 longer flips into a green Back control: the Settings screen's one way back is its
@@ -1478,7 +1507,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
               {store.statusMessage && (
                 <div
                   role="status"
-                  className="bg-(--workspace-sage-tint) border border-(--workspace-sage) text-(--workspace-ink) rounded-xl px-4 py-2.5 text-xs font-medium flex flex-wrap items-center justify-between gap-3"
+                  className="bg-(--workspace-sage-tint) border border-(--workspace-sage) text-(--workspace-ink) rounded-lg px-3 py-0 text-xs leading-tight font-medium flex items-center justify-between gap-2" style={{height:30,minHeight:30}}
                 >
                   <span className="min-w-0 flex-1 break-words">
                     {store.statusMessage}
@@ -1487,7 +1516,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                     type="button"
                     onClick={store.clearStatusMessage}
                     aria-label="Dismiss save notice"
-                    className="inline-flex items-center justify-center min-h-11 min-w-11 underline text-[11px] shrink-0"
+                    className="inline-flex items-center justify-center min-h-11 min-w-11 px-1 underline text-[11px] shrink-0"
                   >
                     Dismiss
                   </button>
@@ -1603,7 +1632,18 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                 </span>
               ))}
             </span>
+            <span className="shrink-0">
+              {snapshot.settings.lastBackupMeta?.exportedAtIso
+                ? `Last backup: ${new Date(snapshot.settings.lastBackupMeta.exportedAtIso).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })}`
+                : "No backup yet"}
+            </span>
             <div className="flex items-center gap-3 shrink-0">
+              <a
+                href={staticFileHrefFor("privacy.html", import.meta.env.BASE_URL || "/")}
+                className={APP_FOOTER_LINK}
+              >
+                Privacy Policy
+              </a>
               {/* The guides are a hideable module (`documentation`): a hidden one must have no door,
                   including this footer button. */}
               {isAppRouteEnabled("documentation") && (

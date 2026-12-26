@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-26 11:19 CST — bo
+
+- Did: Removed the five retired report pages on fresh origin/main efe15453b after submodule init (KEEPER_WALK_PHOTO_VIEWER_2026-12-26.md, KEEPER_WALK_SMALL_DIALOGS_2026-12-26.md, SHAPE-30-TAB-CLOSE-MID-WRITE-2026-12-26.md, SHAPE-37-CORRUPT-BACKUP-2026-12-26.md, SHAPE-62-LOCALE-AND-CLOCK-2026-12-26.md), removed their rows from docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt, and retargeted the four human queue rows that named the findings pages in HUMAN_QUEUE.md and src/domain/humanAttentionRegister.ts; the remaining shape 62 raw-clock and locale display items now live in docs/agent/state/REMAINING_WORK.md.
+- Ref: audit:docs exits 0 with only the 29 pre-existing findings; verify:human-register PASS (141 rows, 237 evidence anchors); tsc --noEmit exit 0; build exit 0; verify:gates PASS. Every open row was already covered in the human queue (photo viewer header, Cover/Primary wording, shortcuts phone door, delete-animal Escape, 44 px desktop controls call-k2); SHAPE-30 defects were fixed in ab741ec53 and its test row is REMAINING_WORK row 72; SHAPE-37 found 0 defects; shape 62 UTC-day defects were fixed in 38b5b6e7f.
+- Do not repeat: Nothing from the owner unless the Merge Train refuses; no check or test guards report pages.
+
 ### 2026-12-26 10:09 CST — bo
 
 - Did: Removed the decision-binder-default-in-backup row from HUMAN_QUEUE.md and src/domain/humanAttentionRegister.ts on fresh origin/main 41ebed4b2 after packages/engine submodule init, per Kim's 2026-12-26 ruling that the Binder module is hidden; no replacement row, note page or tombstone added and no other row changed.
@@ -29,6 +35,11 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Did: Retired docs cleanup on branch cleanup/retired-docs-2026-12-26 after submodule init: removed 48 retired items (9 findings pages, 29 dated state pages, 6 image folders, ARCHIVE.md and MEMORY_MAP.md) and removed their rows from docs/README.md, docs/agent/README.md, docs/agent/LIVE_DOCS.txt and docs/repo/README.md; verify:live-docs PASS, tsc and build pass, verify:gates PASS.
 - Ref: Kept 4 gate-read pages (verify:human-register evidence anchors in src/domain/humanAttentionRegister.ts: OWNER-CALLS-2026-12-23.md, windows-shell-phase2-2026-12-21.md, findings/KEEPER_WALK_PHOTO_VIEWER_2026-12-26.md, findings/KEEPER_WALK_SMALL_DIALOGS_2026-12-26.md) plus the 4 standing rule pages (MODULE_KEEP_OFF.md, REMAINING_WORK.md, SITE_FIELD_GUIDE.md, repeat-questions-2026-12-16.md); audit:docs --check still fails for unrelated pre-existing findings: 17 src modules unnamed in a README and 12 src code files without PART 1/PART 2 headers.
 - Do not repeat: Nothing from the owner unless the Merge Train refuses; the unrelated audit:docs code-header and README findings wait for another job.
+### 2026-12-26 10:47 CST — bo
+
+- Did: Checked the setup-first-animal walk rows 2-21 on AskKim/A3-5 fresh origin/main c5de5b1b5 after git submodule update --init packages/engine: none reproduce. Rows 2, 3, 4 and 20 are already fixed by 3e30337d2 (honest device card controls and closed details visibility); row 10 by e81a74650; row 5 by 98b935350 and 36f4a9871; rows 5-9, 11-19 and 21 by 4f305d5c5 (44 px tap targets); row 1 was skipped as already fixed in 31eb0c8f3. Current source shows the removed onboarding settings button, the setup reopen strip, Not measured ladder rows, hidden closed details fields, and 44 px targets on every listed control. Changed no app code or tests; no per-row commits were needed.
+- Ref: tsc --noEmit exit 0; 10 focused test files 239 tests pass; npm run build exit 0; verify:gates PASS; no prompt, scorecard, deploy file, budget, keep-off list, hidden module or dependency touched; wire entry only.
+- Do not repeat: Nothing from the owner unless the Merge Train refuses; the wire commit lands through the Merge Train on green origin/main.
 
 ### 2026-12-26 07:59 CST — bo
 

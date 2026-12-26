@@ -19,6 +19,7 @@ import {
   Upload,
 } from 'lucide-react';
 import { useRef, useState } from 'react';
+import { DeveloperRescueLink } from './DeveloperRescueLink';
 import { formatByteSizePure } from '../domain/imageOptimizationSpec';
 import {
   MAX_JSON_BACKUP_BYTES,
@@ -595,6 +596,7 @@ export function WipedStorageRecoveryModal({
               </button>
             </div>
           )}
+          <DeveloperRescueLink />
         </div>
       </div>
     </DialogShell>

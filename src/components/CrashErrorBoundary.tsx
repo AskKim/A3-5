@@ -22,6 +22,7 @@ import {
   Share2,
 } from 'lucide-react';
 import React from 'react';
+import { DeveloperRescueLink } from './DeveloperRescueLink';
 import type { WorkspaceSnapshot } from '../domain/models';
 import {
   getDiagnosticsPort,
@@ -426,6 +427,7 @@ export class CrashErrorBoundary extends React.Component<
               Clear Cache and Reset
             </button>
           </div>
+          <DeveloperRescueLink />
 
           <div className={`border-t ${CL0} pt-4 space-y-3`}>
             <div className={`text-xs ${CN2}`}>

@@ -305,12 +305,17 @@ export function SettingsAndSyncScreen(props: SettingsAndSyncScreenProps) {
           columns, so a keeper finds it last. */}
       <FactoryResetPanel snapshot={snapshot} testId="settings-factory-reset" />
 
-      <div className="pt-1 text-center">
+      {/* Privacy Policy box — visible on mobile too; tidy into Settings cleanup later. */}
+      <div className="rounded-2xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-4">
+        <h3 className="text-sm font-bold text-[var(--workspace-ink)]">Privacy Policy</h3>
+        <p className="mt-1 text-xs text-[var(--workspace-muted)]">
+          Your records stay on your device. What we do with data, in plain language.
+        </p>
         <a
           href={privacyHref}
-          className="inline-flex items-center min-h-[44px] text-[11px] text-[var(--workspace-muted)] underline underline-offset-2 hover:text-[var(--workspace-ink)]"
+          className="mt-2 inline-flex items-center min-h-[44px] text-sm font-semibold text-[var(--workspace-ink)] underline underline-offset-2"
         >
-          Privacy and data map
+          Read the Privacy Policy
         </a>
       </div>
 

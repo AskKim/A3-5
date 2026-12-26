@@ -35,13 +35,6 @@ Only the standing state pages remain, each listed with its reason in [`docs/READ
 - [`repeat-questions-2026-12-16.md`](./state/repeat-questions-2026-12-16.md)
 
 
-### findings/ — dated findings pages
-
-| Page | What it holds |
-| --- | --- |
-| [`KEEPER_WALK_SMALL_DIALOGS_2026-12-26.md`](./findings/KEEPER_WALK_SMALL_DIALOGS_2026-12-26.md) | Keeper walk of three small surfaces at 390 × 844 touch and 1280 × 800: 8 numbered rows with surface, width, what was seen and screenshot — shortcuts copy fixed (`5fc2f5927`: 3–8 generations, no hidden Punnett/sync/calendar words), focus returned to Delete Animal after Keep it (`87965fb93`), open rows for the missing 390 shortcuts door, pointer-fine controls under 44 px and Escape on the delete confirm, plus clean restore inspector and focus checks; 11 screenshots under `state/keeper-walk-small-dialogs-2026-12-26/`. |
-| [`KEEPER_WALK_PHOTO_VIEWER_2026-12-26.md`](./findings/KEEPER_WALK_PHOTO_VIEWER_2026-12-26.md) | Keeper walk of the animal photo viewer on `AskKim/A3-5` `e12ed6e44` at 390 × 844 and 1280 × 800 (keeper build `assets/index-DLbSF0yO.js`): 5 numbered rows — 3 fixed red-first (primary-prompt copy names thumbnail preview and Set Primary, gallery/viewer controls raised to 44 px at 1280, full-size read failure shown inside the open viewer) and 2 open (viewer header clips a long caption and hides position/size at 390; Cover vs Primary terms); focus, Escape, arrow keys, backdrop, caption, delete and add-photo pass, 42 screenshots under `docs/agent/state/photo-viewer-2026-12-26/`. |
-
 ### rules/ — the detail behind a one-line rule
 
 | Page | What it holds |
@@ -87,11 +80,6 @@ Only the standing state pages remain, each listed with its reason in [`docs/READ
 | [`WORKER_UPDATE.md`](./rules/WORKER_UPDATE.md) | `npm run check:worker-update`: builds two versions, serves the first, then the second at the same address, and says whether a reload picks the new build up, whether the old one stays in the cache, which build opens the deep links offline, and what a first visit does when the worker cannot install. Not in the gates, and why. |
 | [`WORK_ORDER_PROTOCOL.md`](../user-terms/WORK_ORDER_PROTOCOL.md) | The startup `PLANS:` check, handoff YAML schema, decision-ledger milestone, resume and clear rules. |
 | [`ASSISTANT_ROUND.md`](./rules/ASSISTANT_ROUND.md) | The brief rule that briefs vary what shape of work they ask for, then the `AR:` and `WO:` assistant-round reply shapes: when the owner-facing block is dropped and how a `WO:` round replies. |
-
-### findings/ — dated findings pages
-
-| Page | What it holds |
-| --- | --- |
 
 ### Per-platform deltas (`platforms/`)
 
