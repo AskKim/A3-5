@@ -119,6 +119,15 @@ describe('WelcomeBackPanel', () => {
     expect(onOpenBackupLoader).toHaveBeenCalledTimes(1);
   });
 
+  it('offers a Back control in the setup step style that returns to setup', () => {
+    const { onBackToSetup } = renderPanel();
+    const back = screen.getByRole('button', { name: 'Back' });
+    expect(back.className).toContain('min-h-[44px]');
+    expect(back.className).toContain('border-[var(--workspace-border)]');
+    fireEvent.click(back);
+    expect(onBackToSetup).toHaveBeenCalledTimes(1);
+  });
+
   it('carries the way back on every step', async () => {
     const { onBackToSetup } = renderPanel({ backups: [] });
 

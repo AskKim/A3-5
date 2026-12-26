@@ -181,6 +181,31 @@ describe('GettingStartedScreen', () => {
     expect(onComplete).not.toHaveBeenCalled();
   });
 
+  it('keeps every saved answer after Back from the welcome-back step and forward again', async () => {
+    renderScreen();
+    fireEvent.change(screen.getByLabelText(/^Name$/i), {
+      target: { value: 'Copper Creek' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /Goat/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
+    fireEvent.click(screen.getByRole('radio', { name: /Add your first animal/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Back$/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Back$/i }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Been here before?' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+
+    expect((screen.getByLabelText(/^Name$/i) as HTMLInputElement).value).toBe('Copper Creek');
+    fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
+    expect((screen.getByRole('checkbox', { name: /Rabbit/i }) as HTMLInputElement).checked).toBe(true);
+    expect((screen.getByRole('checkbox', { name: /Goat/i }) as HTMLInputElement).checked).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
+    expect(
+      (screen.getByRole('radio', { name: /Add your first animal/i }) as HTMLInputElement).checked
+    ).toBe(true);
+  });
+
   it('reaches the backup-file loader from the file answer', async () => {
     const onOpenImport = vi.fn();
     const { onComplete } = renderScreen({ onOpenImport });
