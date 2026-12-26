@@ -211,7 +211,7 @@ inventory of every entry in `scripts/gates.json` and where each one gets the fac
 | `verify:agent-config` | Reads rule files, prompts, `package.json`, metadata and receipts | not a shipped fact | Instruction and process files. |
 | `verify:rule-duplication` | Reads `AGENTS.md` and `docs/agent/**` rule text | not a shipped fact | Docs only. |
 | `verify:agent-doc-links` | Reads doc Markdown links and anchors | not a shipped fact | Docs only. |
-| `verify:live-docs` | Reads `LIVE_DOCS.txt` and docs text | not a shipped fact | Docs policy. |
+| `verify:live-docs` | Pruned in `78c9839bf`, not a check that can run; read `LIVE_DOCS.txt` and docs text | not a shipped fact | Docs policy. |
 | `verify:poll-list` | Reads `POLL_LIST.md` | not a shipped fact | Agent process docs. |
 | `verify:silent-catches` | Scans tracked `src/` and `scripts/` `.ts(x)` for silent catches without a written reason, plus a JSON baseline | text-with-a-reason | The catch body and its comment are the rule. |
 | `verify:landing-merge` | `JSON.parse` of `merge-integrity.json` plus git merge history | not a shipped fact | Process and history. |
