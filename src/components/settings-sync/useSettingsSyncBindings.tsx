@@ -204,13 +204,13 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
 
   // Google Calendar connection without Firebase: a PKCE redirect for the owner's own OAuth Client
   // ID, a pasted short-lived token for a build that cannot redirect, and a read-only event preview.
-  const {
+  const [
     googleTokenDraft, setGoogleTokenDraft, calendarImportOpen, setCalendarImportOpen,
     calendarImportSample, setCalendarImportSample, calendarImportNotice, setCalendarImportNotice,
     calendarImportEvents, setCalendarImportEvents, googleEvents, setGoogleEvents,
     googleEventsBusy, setGoogleEventsBusy, googleEventsError, setGoogleEventsError,
     googleCalendarNotice, setGoogleCalendarNotice,
-  } = useSettingsCalendarImportState();
+  ] = useSettingsCalendarImportState();
 
   const connectGoogleCalendarNow = async (clientId?: string) => {
     if (!onConnectGoogleCalendar) return;
@@ -363,7 +363,7 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     [baseId]
   );
 
-  const {
+  const [
     workspaceName, setWorkspaceName, breederName, setBreederName, breederEmail, setBreederEmail,
     breederPhone, setBreederPhone, breederAddress, setBreederAddress, breederLocation,
     setBreederLocation, breederZip, setBreederZip, breederCountry, setBreederCountry,
@@ -378,7 +378,7 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     setShowCustomSpeciesModal, showInternalAboutModal, setShowInternalAboutModal,
     showPromptsModal, setShowPromptsModal, savedNotice, setSavedNotice, savedError, setSavedError,
     saveNoticeTimerRef,
-  } = useSettingsSyncFormState(settings);
+  ] = useSettingsSyncFormState(settings);
 
   const view = useSettingsViewDerived({
     snapshot,

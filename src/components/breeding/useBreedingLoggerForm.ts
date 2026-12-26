@@ -24,7 +24,7 @@ export function useBreedingLoggerForm(noMales: boolean, noFemales: boolean) {
   const [autoCascade, setAutoCascade] = useState<boolean>(true);
   const [notes, setNotes] = useState<string>('');
 
-  return {
+  return [
     sireId,
     setSireId,
     damId,
@@ -49,5 +49,5 @@ export function useBreedingLoggerForm(noMales: boolean, noFemales: boolean) {
     setAutoCascade,
     notes,
     setNotes,
-  };
+  ] as const;
 }

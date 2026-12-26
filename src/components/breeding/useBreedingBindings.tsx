@@ -279,12 +279,12 @@ export function useBreedingBindings(props: BreedingScreenProps) {
   // No silent default: a blank pair is the honest first-run state, because a wrong sire writes the
   // wrong father into the record and its chores. `canSubmitBreeding` keeps the submit button
   // disabled until the user picks both parents.
-  const {
+  const [
     sireId, setSireId, damId, setDamId, quickAddSire, setQuickAddSire, quickSireName,
     setQuickSireName, quickAddDam, setQuickAddDam, quickDamName, setQuickDamName, bredDateIso,
     setBredDateIso, status, setStatus, serviceFeeDirection, setServiceFeeDirection,
     serviceFeeInput, setServiceFeeInput, autoCascade, setAutoCascade, notes, setNotes,
-  } = useBreedingLoggerForm(males.length === 0, females.length === 0);
+  ] = useBreedingLoggerForm(males.length === 0, females.length === 0);
   const resolvedCurrency = normalizeCurrencyCode(settings?.currencyCode, 'USD');
   // Draft recovery for a half-typed pairing (not for editing a saved record).
   const breedingDraftKey = `breeding-logger:${speciesProfile.name}`;
@@ -497,7 +497,7 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     isOpen: Boolean(editingRecord),
     onClose: closeOutcomeModal,
   });
-  const {
+  const [
     outStatus, setOutStatus, outBirthIso, setOutBirthIso, outLive, setOutLive, outStillborn,
     setOutStillborn, outFostered, setOutFostered, outWeaned, setOutWeaned, outWeanedDateIso,
     setOutWeanedDateIso, outRegisterCount, setOutRegisterCount, outAddKitsToHerd,
@@ -509,7 +509,7 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     setOutShiftPostBirthTasks, weanedKitBusyId, setWeanedKitBusyId, weanedKitsResultByBreedingId,
     setWeanedKitsResultByBreedingId, kindlingKitsResultByBreedingId,
     setKindlingKitsResultByBreedingId,
-  } = useBreedingOutcomeFormState();
+  ] = useBreedingOutcomeFormState();
   const breedingSubmitLock = useAsyncSubmitLock({ postSettleCooldownMs: 300 });
   const recalcTasksLock = useAsyncKeyedLock();
 

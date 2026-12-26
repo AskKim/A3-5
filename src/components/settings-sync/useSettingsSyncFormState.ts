@@ -62,7 +62,7 @@ export function useSettingsSyncFormState(settings: WorkspaceSettings) {
   const [savedError, setSavedError] = useState<string | null>(null);
   const saveNoticeTimerRef = useRef<number | null>(null);
 
-  return {
+  return [
     workspaceName,
     setWorkspaceName,
     breederName,
@@ -123,5 +123,5 @@ export function useSettingsSyncFormState(settings: WorkspaceSettings) {
     savedError,
     setSavedError,
     saveNoticeTimerRef,
-  };
+  ] as const;
 }

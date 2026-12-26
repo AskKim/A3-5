@@ -49,7 +49,7 @@ export function useHerdCareLogForm(effectiveWeightUnit: WeightUnit) {
     setLogUltrasoundFetalCount('');
   };
 
-  return {
+  return [
     showLogForm,
     setShowLogForm,
     editingCareLogId,
@@ -86,5 +86,5 @@ export function useHerdCareLogForm(effectiveWeightUnit: WeightUnit) {
     logUltrasoundFetalCount,
     setLogUltrasoundFetalCount,
     resetLogFields,
-  };
+  ] as const;
 }

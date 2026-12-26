@@ -82,7 +82,7 @@ export function useHerdPrintState(settings: WorkspaceSnapshot['settings']) {
   const [batchHydratedPhotos, setBatchHydratedPhotos] = useState<Record<string, string>>({});
   const [batchPhotoHydrating, setBatchPhotoHydrating] = useState(false);
 
-  return {
+  return [
     pedigreeDocMode,
     setPedigreeDocMode,
     pedigreePrintOptions,
@@ -111,5 +111,5 @@ export function useHerdPrintState(settings: WorkspaceSnapshot['settings']) {
     setBatchHydratedPhotos,
     batchPhotoHydrating,
     setBatchPhotoHydrating,
-  };
+  ] as const;
 }

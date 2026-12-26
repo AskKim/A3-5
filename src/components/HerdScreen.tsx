@@ -231,10 +231,10 @@ export function HerdScreen({
   // The species' herd view setting: every breed in one list, or a breed picker that opens already
   // sorted by breed. The Bench and the other screens keep their own behavior until this is proven.
   const herdViewMode = resolveSpeciesHerdView(settings, speciesProfile.name);
-  const {
+  const [
     breedFilter, setBreedFilter, sexFilter, setSexFilter, ageFilter, setAgeFilter, breedMenuOpen,
     setBreedMenuOpen, breedMenuRef, breedMenuButtonRef,
-  } = useHerdBreedFilters();
+  ] = useHerdBreedFilters();
 
   const effectiveWeightUnit = resolveSpeciesWeightUnit(speciesProfile, settings);
   const weightMeta = getWeightInputMeta(effectiveWeightUnit);
@@ -392,7 +392,7 @@ export function HerdScreen({
   // The ear-number collision dialog sends the keeper here to change the species' uniqueness level.
   const [showSpeciesSettings, setShowSpeciesSettings] = useState(false);
 
-  const {
+  const [
     pedigreeDocMode, setPedigreeDocMode, pedigreePrintOptions, setPedigreePrintOptions,
     previewDoc, setPreviewDoc, showcaseOptions, setShowcaseOptions, showcaseHydratedPhotos,
     setShowcaseHydratedPhotos, birthCertOptions, setBirthCertOptions,
@@ -401,7 +401,7 @@ export function HerdScreen({
     hydratedPedigreePhoto, setHydratedPedigreePhoto, batchPrintSubjects, setBatchPrintSubjects,
     batchPrintOptions, setBatchPrintOptions, batchHydratedPhotos, setBatchHydratedPhotos,
     batchPhotoHydrating, setBatchPhotoHydrating,
-  } = useHerdPrintState(settings);
+  ] = useHerdPrintState(settings);
 
   useEffect(() => {
     const photoSubject = previewDoc?.pedigreeSubject ?? previewDoc?.birthCertSubject;
@@ -628,7 +628,7 @@ export function HerdScreen({
   ]);
 
   // Quick Cage-Side Care/Weight Log state
-  const {
+  const [
     showLogForm, setShowLogForm, editingCareLogId, setEditingCareLogId, editingCareLogBaseRevRef,
     logType, setLogType, logTitle, setLogTitle, logDateIso, setLogDateIso, logWeightInput,
     setLogWeightInput, logWeightUnit, setLogWeightUnit, logNotes, setLogNotes, logMedicationName,
@@ -637,7 +637,7 @@ export function HerdScreen({
     setLogBodyConditionScore, logFamachaScore, setLogFamachaScore, logFecalEggCount,
     setLogFecalEggCount, logUltrasoundResult, setLogUltrasoundResult, logUltrasoundFetalCount,
     setLogUltrasoundFetalCount, resetLogFields,
-  } = useHerdCareLogForm(effectiveWeightUnit);
+  ] = useHerdCareLogForm(effectiveWeightUnit);
 
   const todayIso = todayDateIso();
   const withdrawalByAnimalId = useMemo<Map<string, AnimalWithdrawalEvaluation>>(

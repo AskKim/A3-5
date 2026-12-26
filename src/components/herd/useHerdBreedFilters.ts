@@ -16,7 +16,7 @@ export function useHerdBreedFilters() {
   const [breedMenuOpen, setBreedMenuOpen] = useState(false);
   const breedMenuRef = useRef<HTMLDivElement | null>(null);
   const breedMenuButtonRef = useRef<HTMLButtonElement | null>(null);
-  return {
+  return [
     breedFilter,
     setBreedFilter,
     sexFilter,
@@ -27,5 +27,5 @@ export function useHerdBreedFilters() {
     setBreedMenuOpen,
     breedMenuRef,
     breedMenuButtonRef,
-  };
+  ] as const;
 }

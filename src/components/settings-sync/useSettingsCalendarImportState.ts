@@ -26,7 +26,7 @@ export function useSettingsCalendarImportState() {
   const [googleEventsError, setGoogleEventsError] = useState<string | null>(null);
   const [googleCalendarNotice, setGoogleCalendarNotice] = useState<string | null>(null);
 
-  return {
+  return [
     googleTokenDraft,
     setGoogleTokenDraft,
     calendarImportOpen,
@@ -45,5 +45,5 @@ export function useSettingsCalendarImportState() {
     setGoogleEventsError,
     googleCalendarNotice,
     setGoogleCalendarNotice,
-  };
+  ] as const;
 }

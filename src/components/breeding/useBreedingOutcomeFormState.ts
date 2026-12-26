@@ -49,7 +49,7 @@ export function useBreedingOutcomeFormState() {
     Record<string, { added: number; existingBefore: number }>
   >({});
 
-  return {
+  return [
     outStatus,
     setOutStatus,
     outBirthIso,
@@ -94,5 +94,5 @@ export function useBreedingOutcomeFormState() {
     setWeanedKitsResultByBreedingId,
     kindlingKitsResultByBreedingId,
     setKindlingKitsResultByBreedingId,
-  };
+  ] as const;
 }
