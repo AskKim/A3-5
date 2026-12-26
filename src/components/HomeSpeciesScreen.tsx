@@ -544,7 +544,7 @@ export function HomeSpeciesScreen({
             Species ({snapshot.speciesProfiles.length})
           </h2>
           <span className={MUTED_XS}>
-            Use ↑ ↓ arrows (or drag a card) to sort
+            Use ↑ ↓ arrows<span className="hidden sm:inline"> (or drag a card)</span> to sort
           </span>
         </div>
 
