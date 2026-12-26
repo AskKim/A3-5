@@ -41,6 +41,7 @@ Only the standing state pages remain, each listed with its reason in [`docs/READ
 
 | Page | What it holds |
 | --- | --- |
+| [`KEEPER_WALK_PHOTO_VIEWER_2026-12-26.md`](./findings/KEEPER_WALK_PHOTO_VIEWER_2026-12-26.md) | Keeper walk of the animal photo viewer on `AskKim/A3-5` `e12ed6e44` at 390 × 844 and 1280 × 800 (keeper build `assets/index-DLbSF0yO.js`): 5 numbered rows — 3 fixed red-first (primary-prompt copy names thumbnail preview and Set Primary, gallery/viewer controls raised to 44 px at 1280, full-size read failure shown inside the open viewer) and 2 open (viewer header clips a long caption and hides position/size at 390; Cover vs Primary terms); focus, Escape, arrow keys, backdrop, caption, delete and add-photo pass, 42 screenshots under `docs/agent/state/photo-viewer-2026-12-26/`. |
 | [`DEAD_STYLE_SWEEP_2026-12-26.md`](./findings/DEAD_STYLE_SWEEP_2026-12-26.md) | Dead style sweep on `AskKim/A3-5` `2cc7a80dd`: 304 CSS selector rules checked across `src/index.css` and `public/boot/first-paint.css`; 4 dead selector rules/arms deleted (212 bytes), 303 kept with reasons, `ass` left as a run-time built class, Home/Herd/Settings looked at at 390 px and 1280 px, `tsc`, 20 CSS-reading test files (519 tests), `verify:chunks`, `verify:gates` and `build` pass. |
 | [`2026-12-26-removed-docs-commands.md`](./findings/2026-12-26-removed-docs-commands.md) | Every `verify:live-docs` and `audit:docs` mention with its decision, the restored manual checks and their green run, and why 8 of 31 gates are red on a clean clone with an empty `packages/engine`. |
 
