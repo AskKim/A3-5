@@ -1,21 +1,21 @@
 <!-- DO_NOT_REMOVE_WITHOUT_CONFIRMATION: true -->
 # Agent Instructions: The Free Pedigree Project
 
-**Last-Edited Timestamp:** 2026-12-22
+**Last-Edited Timestamp:** 2026-12-26
 
 <SYSTEM_RULES_DIRECTIVE>
-Before reading code, answering questions, or proposing edits, the runner loads this file. Read `prompts/master_system_prompt.md`, `docs/user-terms/USER_TERMS.md` and `docs/user-terms/HOUSEKEEPING.md` in full, once each. Then run `npm run rules:load`. Follow every rule, token-spend limit and coding invariant in them.
+Before reading code, answering questions, or proposing edits, the runner loads this file. Read `prompts/master_system_prompt.md` in full, plus `docs/user-terms/USER_TERMS.md`, `docs/user-terms/HOUSEKEEPING.md` and `npm run rules:load` when not in a lean AI Studio repo (`.ai-studio-slim-meta.json` absent). Follow every rule, token-spend limit and coding invariant in them.
 </SYSTEM_RULES_DIRECTIVE>
 
 ---
 
 ## 0. AI Studio GitHub Import Fast-Boot & Compact Output
 
-Import with no feature edits: read `prompts/master_system_prompt.md` first, then follow [`rules/AI_STUDIO_FAST_BOOT.md`](docs/agent/rules/AI_STUDIO_FAST_BOOT.md); reply only `ALIGNED` / `Ready: The Free Pedigree Project (port 3000).` / `NOW: <YYYY-MM-DD HH:MM CST|CDT>`.
+Import with no feature edits: read `prompts/master_system_prompt.md` first, then follow `GEMINI.md` § AI Studio Platform Rules (and [`rules/AI_STUDIO_FAST_BOOT.md`](docs/agent/rules/AI_STUDIO_FAST_BOOT.md) if present); reply only `ALIGNED` / `Ready: The Free Pedigree Project (port 3000).` / `NOW: <YYYY-MM-DD HH:MM CST|CDT>` (plus the commit counter line from `GEMINI.md`).
 
 ### AI Studio Platform Rules (lean dev repo only)
 
-These two rules bind only when `.ai-studio-slim-meta.json` exists at the repo root and live in `docs/agent/platforms/gemini.md`.
+These rules bind only when `.ai-studio-slim-meta.json` exists at the repo root and live in `docs/agent/platforms/gemini.md` (rendered into `GEMINI.md`).
 
 Generator, reset and sync-back details for that repo: [`rules/AI_STUDIO_FAST_BOOT.md`](docs/agent/rules/AI_STUDIO_FAST_BOOT.md).
 

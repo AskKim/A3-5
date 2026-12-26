@@ -47,10 +47,17 @@ function previewAllowedHosts(): string[] {
   const fromEnv = process.env.PREVIEW_ALLOWED_HOSTS?.trim();
   const text =
     fromEnv ?? (existsSync('.preview-hosts') ? readFileSync('.preview-hosts', 'utf8') : '');
-  return text
+  const hosts = text
     .split(/[\s,]+/)
     .map((host) => host.trim())
     .filter(Boolean);
+  // Lean AI Studio dev repos carry `.ai-studio-slim-meta.json`; admitting `.run.app` here lets
+  // first boot serve the preview iframe without a manual `.preview-hosts` file, while keeping the
+  // home repo unchanged and preserving the array shape for `__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS`.
+  if (existsSync('.ai-studio-slim-meta.json') && !hosts.includes('.run.app')) {
+    hosts.push('.run.app');
+  }
+  return hosts;
 }
 
 async function collectPromptFiles(
@@ -1127,7 +1134,9 @@ export default defineConfig(() => {
               },
               {
                 name: 'domain-backups',
-                test: /[\\/]src[\\/]domain[\\/](syncAndExports|syncExportBuilders|backupVault|backupVaultMerge)\.ts$/,
+                // The backup file transfer unit loads lazily from the store; it rides with the backup
+                // domain chunk so it adds no chunk, no precache entry and no boot byte.
+                test: /[\\/]src[\\/]hooks[\\/]workspaceStore[\\/]backupFileTransferUnits\.ts$|[\\/]src[\\/]domain[\\/](syncAndExports|syncExportBuilders|backupVault|backupVaultMerge)\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 12,
               },
@@ -1273,7 +1282,10 @@ export default defineConfig(() => {
                 // loads `deepLinkRoutes` in this chunk. Grouping adds zero bytes and removes 1 chunk.
                 // `domain/interruptedActionNotice` joins because the shell's Dismiss-only guard
                 // checks the notice sentences; grouping here keeps the exact check chunk-free.
-                test: /(?:^|[\\/])src[\\/]domain[\\/](models|pedigreeCalculator|animalConflicts|taskMaster|journal|judgeNotebook|mileageTaxLog|backupStatus|interruptedActionNotice|cloudAppFolderSync|grandChampionLabel|deepLinkRoutes|routePaths)\.ts$|(?:^|[\\/])src[\\/]utils[\\/]loopbackOAuthRedirect\.ts$|(?:^|[\\/])@?engine[\\/]render[\\/]htmlDocument\.ts$|(?:^|[\\/])@?engine[\\/]primitives[\\/](?:appConfig|genericSync)\.ts$|(?:^|[\\/])@?engine[\\/]binaryEncoding\.ts$|(?:^|[\\/])src[\\/]app[\\/](?:ModuleHider|moduleHiderIds|contentPluginManifest|appConfig\.interface)\.ts$/, 
+                // `domain/backupIntegrity` joins because the lazy backup-file-transfer unit and the
+                // statically loaded syncAndExports both read its seal check; left alone it hoisted
+                // into a 19th boot chunk for bytes boot already loads.
+                test: /(?:^|[\\/])src[\\/]domain[\\/](models|pedigreeCalculator|animalConflicts|taskMaster|journal|judgeNotebook|mileageTaxLog|backupStatus|backupIntegrity|interruptedActionNotice|cloudAppFolderSync|grandChampionLabel|deepLinkRoutes|routePaths)\.ts$|(?:^|[\\/])src[\\/]utils[\\/]loopbackOAuthRedirect\.ts$|(?:^|[\\/])@?engine[\\/]render[\\/]htmlDocument\.ts$|(?:^|[\\/])@?engine[\\/]primitives[\\/](?:appConfig|genericSync)\.ts$|(?:^|[\\/])@?engine[\\/]binaryEncoding\.ts$|(?:^|[\\/])src[\\/]app[\\/](?:ModuleHider|moduleHiderIds|contentPluginManifest|appConfig\.interface)\.ts$/, 
                 includeDependenciesRecursively: false,
                 priority: 11,
               },

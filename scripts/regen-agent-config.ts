@@ -177,7 +177,16 @@ export interface PrimerSpec {
 }
 
 export const AGENT_PRIMERS: readonly PrimerSpec[] = [
-  { path: 'GEMINI.md', platform: 'Gemini / AI Studio / Antigravity', source: 'gemini', shape: 'delta', title: 'Project & Work Order Rules', loadedBy: 'Gemini / AI Studio / Antigravity' },
+  {
+    path: 'GEMINI.md',
+    platform: 'Gemini / AI Studio / Antigravity',
+    source: 'gemini',
+    shape: 'delta',
+    title: 'Project & Work Order Rules',
+    loadedBy: 'Gemini / AI Studio / Antigravity',
+    opener:
+      'Before reading code, answering questions, or proposing edits, follow all binding rules in `AGENTS.md`, `GEMINI.md` and `prompts/master_system_prompt.md`. On the full repo (when `.ai-studio-slim-meta.json` is absent), run `npm run rules:load`; on a lean AI Studio dev repo (`.ai-studio-slim-meta.json` present), skip `npm run rules:load` and any stripped `docs/*` files. **Canonical source:** `AGENTS.md`, which this platform loads on its own; this file adds only the Gemini / AI Studio / Antigravity delta, and when it and `AGENTS.md` disagree, `AGENTS.md` wins and this file is wrong.',
+  },
   {
     path: 'FREEBUFF.md',
     platform: 'Freebuff',

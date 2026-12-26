@@ -330,7 +330,9 @@ describe('useHubImportActions handler group', () => {
       await result.current.handleDeltaFilesUpload(fileList([jsonFile('broken.json')]));
     });
 
-    expect(setSyncError).toHaveBeenCalledWith('Could not parse delta sync JSON file.');
+    expect(setSyncError).toHaveBeenCalledWith(
+      'Could not parse delta sync JSON file. Check the file and try again.'
+    );
   });
 
   it('counts the encrypted deltas in the merge summary', async () => {
