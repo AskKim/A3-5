@@ -623,11 +623,11 @@ describe('GrowthAndSurvivalLab growth tab', () => {
 
     expect(screen.getByRole('checkbox', { name: /Cohort Benchmark/ })).toBeTruthy();
     expect(screen.getByText('Rabbit Target / Goal Curve (2 pts)')).toBeTruthy();
-    expect(screen.getByText('Farm Cohort Avg')).toBeTruthy();
+    expect(screen.getByText('Workspace Cohort Avg')).toBeTruthy();
     expect(screen.getByText('Target Curve')).toBeTruthy();
 
     fireEvent.click(screen.getByRole('checkbox', { name: /Cohort Benchmark/ }));
-    expect(screen.queryByText('Farm Cohort Avg')).toBeNull();
+    expect(screen.queryByText('Workspace Cohort Avg')).toBeNull();
     fireEvent.click(screen.getByRole('checkbox', { name: /Rabbit Target \/ Goal Curve/ }));
     expect(screen.queryByText('Target Curve')).toBeNull();
 
@@ -749,6 +749,17 @@ describe('GrowthAndSurvivalLab growth tab', () => {
       screen.getAllByRole('button', { name: 'Log / Edit Litter Weights' })[0],
     ];
     survivalControls.forEach(minHeight);
+  });
+
+  it('calls the cohort overlay the workspace cohort, matching the screen intro', () => {
+    renderLab({
+      activeData: makeActiveData({
+        speciesProfile: makeProfile([{ ageDays: 14, weightGrams: 450 }]),
+      }),
+    });
+
+    expect(screen.getByText('Workspace Cohort Avg')).toBeTruthy();
+    expect(screen.queryByText('Farm Cohort Avg')).toBeNull();
   });
 });
 
