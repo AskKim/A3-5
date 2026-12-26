@@ -396,6 +396,50 @@ describe('cleanup-failed-branches', () => {
     expect(branchExists(fx, 'failed-9200-b-clean')).toBe(true);
   });
 
+  it('rescues a branch with strictly additive conflicts in docs/README.md and docs/agent/LIVE_DOCS.txt', async () => {
+    const fx = setupFixture();
+    writeFile(fx.dev, 'docs/README.md', '| Doc | Purpose |\n| --- | --- |\n| `a.md` | base |\n');
+    writeFile(fx.dev, 'docs/agent/LIVE_DOCS.txt', 'docs/a.md\n');
+    git(fx.dev, ['add', '-A']);
+    git(fx.dev, ['commit', '-q', '-m', 'seed doc indexes']);
+    const seededSha = git(fx.dev, ['rev-parse', 'HEAD']);
+    git(fx.dev, ['push', '-q', 'origin', 'main']);
+
+    // Incoming branch adds row b
+    git(fx.dev, ['checkout', '-q', '-b', 'doc-theirs', seededSha]);
+    writeFile(fx.dev, 'docs/README.md', '| Doc | Purpose |\n| --- | --- |\n| `a.md` | base |\n| `b.md` | theirs |\n');
+    writeFile(fx.dev, 'docs/agent/LIVE_DOCS.txt', 'docs/a.md\ndocs/b.md\n');
+    git(fx.dev, ['add', '-A']);
+    git(fx.dev, ['commit', '-q', '-m', 'add b doc']);
+    pushFailedBranch(fx, 'failed-9300-doc-index', git(fx.dev, ['rev-parse', 'HEAD']));
+
+    // Main adds row c at the exact same spot
+    git(fx.dev, ['checkout', '-q', '-B', 'main', seededSha]);
+    writeFile(fx.dev, 'docs/README.md', '| Doc | Purpose |\n| --- | --- |\n| `a.md` | base |\n| `c.md` | main |\n');
+    writeFile(fx.dev, 'docs/agent/LIVE_DOCS.txt', 'docs/a.md\ndocs/c.md\n');
+    git(fx.dev, ['add', '-A']);
+    git(fx.dev, ['commit', '-q', '-m', 'add c doc']);
+    git(fx.dev, ['push', '-q', 'origin', 'main']);
+
+    const { summary } = await runCleanup(fx, {
+      rescue: true,
+      now: Math.floor(Date.now() / 1000) + 3600,
+      runRescueChecks: () => ({ ok: true, detail: 'ok' }),
+    });
+
+    expect(summary.rescued).toBe(1);
+    const rescued = summary.processed.find((item) => item.branch === 'failed-9300-doc-index');
+    expect(rescued?.outcome).toBe('rescued');
+    expect(branchExists(fx, rescued!.queuedBranch!)).toBe(true);
+    git(fx.work, ['fetch', '-q', 'origin', rescued!.queuedBranch!]);
+    const readme = git(fx.work, ['show', `origin/${rescued!.queuedBranch!}:docs/README.md`]);
+    expect(readme).toContain('| `c.md` | main |');
+    expect(readme).toContain('| `b.md` | theirs |');
+    const liveDocs = git(fx.work, ['show', `origin/${rescued!.queuedBranch!}:docs/agent/LIVE_DOCS.txt`]);
+    expect(liveDocs).toContain('docs/c.md');
+    expect(liveDocs).toContain('docs/b.md');
+  });
+
   it('extracts failed gate names and formats ages', () => {
     expect(extractFailedGate('failed-1-abc: verify:gates: [verify:gates] FAIL verify:wire')).toBe('verify:wire');
     expect(extractFailedGate('failed-1-abc: dev precache: 10 > 5')).toBe('verify:bundle-budget');
