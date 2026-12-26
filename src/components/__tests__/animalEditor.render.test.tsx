@@ -74,6 +74,23 @@ describe('AnimalEditorModal', () => {
     expect(draft.species).toBe('Rabbit');
   });
 
+  it('opens and closes the optional details panel and hides its fields while closed', () => {
+    renderEditor(null);
+    const details = document.querySelector('details') as HTMLDetailsElement;
+    const summary = details.querySelector('summary') as HTMLElement;
+    const body = details.querySelector('div') as HTMLElement;
+    expect(details.open).toBe(false);
+    expect(body.parentElement).toBe(details);
+
+    fireEvent.click(summary);
+    expect(details.open).toBe(true);
+
+    fireEvent.click(summary);
+    expect(details.open).toBe(false);
+    const css = fs.readFileSync('src/index.css', 'utf8');
+    expect(css).toMatch(/details:not\(\[open\]\) div\s*\{[^}]*display:\s*none/);
+  });
+
   it('closes without saving when cancelled', () => {
     const { onSave, onClose } = renderEditor();
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
