@@ -17,6 +17,7 @@ import { SLUG_NON_ALNUM_PATTERN, sanitizeSafeExternalHttpUrl, sanitizeSingleLine
 import {
   APP_LOCALE,
   extractBaseLanguageCode,
+  localDayIso,
   normalizeBcp47LanguageTag,
   nowEpochMs,
   PREDEFINED_SPECIES_PRESETS,
@@ -1127,7 +1128,7 @@ export function evaluateVetDocsBackupReminder(
         ageDays,
         nextDueAtIso,
         headline: 'External veterinary PDF folder backup recorded',
-        detail: `Marked backed up ${Math.floor(ageDays)}d ago · Next ${intervalDays}-day reminder scheduled for ${nextDueAtIso.slice(0, 10)}.`,
+        detail: `Marked backed up ${Math.floor(ageDays)}d ago · Next ${intervalDays}-day reminder scheduled for ${localDayIso(nextDueAtIso)}.`,
       };
     }
   }

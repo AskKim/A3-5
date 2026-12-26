@@ -18,6 +18,18 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-26 10:09 CST — bo
+
+- Did: Removed the decision-binder-default-in-backup row from HUMAN_QUEUE.md and src/domain/humanAttentionRegister.ts on fresh origin/main 41ebed4b2 after packages/engine submodule init, per Kim's 2026-12-26 ruling that the Binder module is hidden; no replacement row, note page or tombstone added and no other row changed.
+- Ref: verify:human-register PASS (141 rows), owner:queue PASS, owner-register and page tests 18 passed, tsc --noEmit exit 0, build exit 0, verify:gates PASS, preflight --check PASS, verify:landing-tree PASS; no verify script named the row so no check changed; only HUMAN_QUEUE.md, src/domain/humanAttentionRegister.ts and the bo wire entry changed.
+- Do not repeat: Nothing from the owner unless the Merge Train refuses; the wire index was rebuilt by wire:append.
+
+### 2026-12-26 09:25 CST — bo
+
+- Did: Retired docs cleanup on branch cleanup/retired-docs-2026-12-26 after submodule init: removed 48 retired items (9 findings pages, 29 dated state pages, 6 image folders, ARCHIVE.md and MEMORY_MAP.md) and removed their rows from docs/README.md, docs/agent/README.md, docs/agent/LIVE_DOCS.txt and docs/repo/README.md; verify:live-docs PASS, tsc and build pass, verify:gates PASS.
+- Ref: Kept 4 gate-read pages (verify:human-register evidence anchors in src/domain/humanAttentionRegister.ts: OWNER-CALLS-2026-12-23.md, windows-shell-phase2-2026-12-21.md, findings/KEEPER_WALK_PHOTO_VIEWER_2026-12-26.md, findings/KEEPER_WALK_SMALL_DIALOGS_2026-12-26.md) plus the 4 standing rule pages (MODULE_KEEP_OFF.md, REMAINING_WORK.md, SITE_FIELD_GUIDE.md, repeat-questions-2026-12-16.md); audit:docs --check still fails for unrelated pre-existing findings: 17 src modules unnamed in a README and 12 src code files without PART 1/PART 2 headers.
+- Do not repeat: Nothing from the owner unless the Merge Train refuses; the unrelated audit:docs code-header and README findings wait for another job.
+
 ### 2026-12-26 07:59 CST — bo
 
 - Did: Fixed row 1 of the setup keeper walk on fresh origin/main fe869ba68: the Welcome back panel now has a Back control in the same bordered style as the other setup steps, returning to setup without resetting the form; measured 81 x 48 at 390 x 844 and 81 x 44 at 1280 x 800, and the typed name, ticked species and chosen start mode stay after Back and forward again.

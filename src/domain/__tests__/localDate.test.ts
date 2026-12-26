@@ -14,7 +14,7 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { localDateIsoFromDate } from '@engine/primitives/index';
 import { buildDatedCsvFilename } from '@features/csv-exporter';
-import { todayDateIso } from '../models/helpers';
+import { localDayIso, todayDateIso } from '../models/helpers';
 
 const ORIGINAL_TZ = process.env.TZ;
 
@@ -60,6 +60,12 @@ describe('local calendar date callers', () => {
       const date = new Date(entry.instant);
       expect(date.toISOString().slice(0, 10), `${entry.name} UTC day`).toBe(entry.utc);
       expect(localDateIsoFromDate(date), entry.name).toBe(entry.local);
+    }
+  });
+
+  it('returns the local day of an ISO instant through localDayIso', () => {
+    for (const entry of CASES) {
+      expect(localDayIso(entry.instant), entry.name).toBe(entry.local);
     }
   });
 
