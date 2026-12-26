@@ -305,8 +305,6 @@ export function SettingsAndSyncScreen(props: SettingsAndSyncScreenProps) {
           columns, so a keeper finds it last. */}
       <FactoryResetPanel snapshot={snapshot} testId="settings-factory-reset" />
 
-      {/* A plain div, not a page landmark: this link is content inside the Settings screen, not a
-          site footer (PREFLIGHT-WARTS R2). */}
       <div className="pt-1 text-center">
         <a
           href={privacyHref}

@@ -773,6 +773,11 @@ export default defineConfig(() => {
             // app itself never does, so precaching nine plate-sized PNGs would cost the install
             // budget for a picture the service worker can never serve anything from.
             'splash/**',
+            // PREFLIGHT-WARTS R5 budget trim: favicons and the Safari mask icon are browser-chrome
+            // art fetched when online, never needed for an offline open, so they stay out.
+            'mask-icon.svg',
+            'favicon-16x16.png',
+            'favicon-32x32.png',
             // ADMIN-DEV-BULLETPROOF-1: Kim ruled on 2026-12-17 that Admin and Developer have to be
             // reachable even offline and after an update, because a rescue is impossible without
             // them. Her ruling overrides the earlier online-only rule for the Admin cluster
