@@ -402,6 +402,15 @@ describe('GrowthAndSurvivalLab growth tab', () => {
     );
   });
 
+  it('does not send the reader to a goal curve on the left', () => {
+    renderLab({ activeData: makeActiveData({ animals: [bella], careLogs: [] }) });
+
+    expect(screen.getByText(/No weight-at-age data plotted yet/i)).toBeTruthy();
+    const paragraph = screen.getByText(/No weight-at-age data plotted yet/i).parentElement as HTMLElement;
+    expect(paragraph.textContent ?? '').toContain('Reference Curve Overlays');
+    expect(paragraph.textContent ?? '').not.toMatch(/on the left/);
+  });
+
   it('starts with an empty goal curve and an empty cohort unchecked', () => {
     renderLab({
       activeData: makeActiveData({

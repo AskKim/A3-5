@@ -104,8 +104,8 @@ export function GrowthChartPlot(props: GrowthChartPlotProps): ReactElement {
                   </div>
                   <p className="text-xs text-[var(--workspace-muted)] max-w-md mx-auto">
                     Select {speciesProfile.name.toLowerCase()}s with a Birth Date and logged Weight
-                    Checks in Herd (or define a Target Goal Curve on the left) to chart growth rate
-                    trajectories.
+                    Checks in Herd (or add a Target Goal Curve in Reference Curve Overlays) to chart
+                    growth rate trajectories.
                   </p>
                 </div>
               ) : (
