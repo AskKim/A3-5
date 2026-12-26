@@ -34,7 +34,7 @@ export const CLASSES = {
   v: 'border-[var(--workspace-border)] rounded-2xl',
   w: 'rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-danger)]',
   x: 'flex-1 min-w-[130px] min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)]',
-  y: 'text-[11px] font-mono text-[var(--workspace-muted)] truncate mt-0.5',
+  y: 'text-[11px] font-mono text-[var(--workspace-muted)] mt-0.5',
   z: 'font-bold text-[var(--workspace-ink)]',
   A: 'text-xs text-[var(--workspace-muted)]',
   B: 'w-3.5 h-3.5 text-[var(--workspace-sage)]',

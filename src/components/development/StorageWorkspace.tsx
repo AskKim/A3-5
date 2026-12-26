@@ -399,7 +399,7 @@ export function StorageWorkspace({ snapshot, storageStatus, opfsSupported, opfsV
                             key={entry.name}
                             className={`px-3 py-2 flex ${CLASSES.r} gap-2 text-[11px] font-mono`}
                           >
-                            <span className="truncate text-[var(--workspace-ink)]">{entry.name}</span>
+                            <span className="break-all text-[var(--workspace-ink)]">{entry.name}</span>
                             <span className="text-[var(--workspace-muted)] shrink-0 tabular-nums">
                               {entry.kind === 'directory' ? 'DIR' : formatByteSizePure(entry.byteSize)}
                             </span>

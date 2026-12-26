@@ -254,7 +254,7 @@ export function LogsSupportWorkspace({ snapshot, storageStatus, deviceCapability
                     >
                       Testing Fixture Generator
                     </h2>
-                    <p className={`${CLASSES.c} mt-0.5 truncate`}>
+                    <p className={`${CLASSES.c} mt-0.5`}>
                       Seed tagged testing herds across predefined species
                     </p>
                   </div>
