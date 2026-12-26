@@ -2336,6 +2336,21 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         ],
       },
       {
+        id: 'decision-engine-csv-local-day-slug',
+        title: 'Decide whether the engine CSV export gets a local-day date slug',
+        summary:
+          "The engine CSV exporter's default file-name date slug (`localDateSlug`) uses the raw device clock, so when the device clock is off the export file name can carry the wrong day. The fix lives in the separate engine repository and needs a version bump of the pinned engine package.",
+        action:
+          'Say whether the engine CSV date-slug fix goes into the engine with a pinned package bump now, or stays as it is.',
+        doneWhen:
+          'The engine CSV export file name uses the skew-adjusted local day, or you have said the raw-clock name stays.',
+        tier: 'soft',
+        note: 'Open gap for Kim from the 2026-12-26 shape 62 locale sweep.',
+        evidence: [
+          { path: 'packages/engine/src/features/csv-exporter/csvExporter.ts', contains: 'localDateIsoFromDate(new Date())' },
+        ],
+      },
+      {
         id: 'call-k1-soft-border-contrast',
         title: 'Decide whether the soft card and chip borders are raised',
         summary:
@@ -2864,6 +2879,7 @@ const REGISTER_SECTION_DEFS: readonly {
       'Decisions about data with no screen or CSV column.',
     itemIds: [
       'call-d1-cull-kind-column',
+      'decision-engine-csv-local-day-slug',
     ],
   },
   {

@@ -102,6 +102,26 @@ describe('the factory reset panel', () => {
     await waitFor(() => expect(screen.getByText(/Backup saved/)).toBeTruthy());
   });
 
+  it('dates the pre-reset backup file name from the keeper’s local time, not UTC', async () => {
+    const originalTz = process.env.TZ;
+    process.env.TZ = 'America/Chicago';
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      vi.setSystemTime(new Date('2026-12-15T02:00:00Z')); // Dec 14, 20:00 CST
+      renderPanel();
+      fireEvent.click(screen.getByRole('button', { name: /Erase everything in this browser/ }));
+      fireEvent.click(screen.getByRole('button', { name: /Download a backup first/ }));
+      await waitFor(() => expect(mocks.download).toHaveBeenCalledTimes(1));
+      expect(mocks.download.mock.calls[0][0]).toBe(
+        'pedigree-before-reset-2026-12-14-200000.JSON'
+      );
+    } finally {
+      vi.useRealTimers();
+      if (originalTz === undefined) delete process.env.TZ;
+      else process.env.TZ = originalTz;
+    }
+  });
+
   it('wipes once, says the app is reset and then opens the first-run screen', async () => {
     renderPanel();
     openConfirmAndType('erase everything');

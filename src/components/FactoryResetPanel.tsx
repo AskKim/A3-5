@@ -28,7 +28,7 @@ import {
   DESTRUCTIVE_CONFIRM_PHRASES,
   isDestructiveActionConfirmationValid,
 } from '../domain/developmentGuardrails';
-import { exportWorkspaceBackupJson } from '../domain/syncAndExports';
+import { exportWorkspaceBackupJson, formatTimestampedBackupSlug } from '../domain/syncAndExports';
 import type { WorkspaceSnapshot } from '../domain/models';
 import { reloadToFirstRun, wipeEverythingInThisBrowser } from '../app/ports/factoryWipe';
 import { downloadTextFile } from '@utils/webFileActions';
@@ -71,7 +71,7 @@ export function FactoryResetPanel({ snapshot, testId = 'factory-reset-panel' }: 
     setError(null);
     try {
       const json = exportWorkspaceBackupJson(snapshot);
-      const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+      const stamp = formatTimestampedBackupSlug();
       await downloadTextFile(`pedigree-before-reset-${stamp}.JSON`, json, 'application/json');
       setBackupSaved(true);
     } catch {
