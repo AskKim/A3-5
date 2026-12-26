@@ -19,6 +19,10 @@ import {
   type BrowserBackupSummary,
 } from '../app/ports/welcomeBackBackups';
 
+const SHARED_CLASS_1 = 'flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-2';
+const SHARED_CLASS_2 = 'text-xs leading-relaxed text-[var(--workspace-muted)]';
+const SHARED_CLASS_3 = 'text-xs text-[var(--workspace-muted)]';
+
 export type { BrowserBackupSummary } from '../app/ports/welcomeBackBackups';
 
 interface WelcomeBackPanelProps {
@@ -142,7 +146,7 @@ export function WelcomeBackPanel({
 
       {view === 'question' && (
         <>
-          <p className="text-xs leading-relaxed text-[var(--workspace-muted)]">
+          <p className={SHARED_CLASS_2}>
             If the browser cleared this site's data, the only copy left is a backup you saved
             outside the browser.
           </p>
@@ -160,12 +164,12 @@ export function WelcomeBackPanel({
       {view === 'accident' && (
         <>
           {backups === null ? (
-            <p role="status" className="text-xs text-[var(--workspace-muted)]">
+            <p role="status" className={SHARED_CLASS_3}>
               Looking for backups in this browser…
             </p>
           ) : backups.length > 0 ? (
             <>
-              <p className="text-xs text-[var(--workspace-muted)]">
+              <p className={SHARED_CLASS_3}>
                 This browser still holds these backups.
               </p>
               <ul className="divide-y divide-[var(--workspace-border)]/70 rounded-xl border border-[var(--workspace-border)] overflow-hidden">
@@ -178,14 +182,14 @@ export function WelcomeBackPanel({
               </ul>
             </>
           ) : (
-            <p className="text-xs text-[var(--workspace-muted)]">
+            <p className={SHARED_CLASS_3}>
               This browser has no backup to list.
             </p>
           )}
-          <p className="text-xs text-[var(--workspace-muted)]">
+          <p className={SHARED_CLASS_3}>
             If you saved a backup file outside this browser, open it in Import/Export.
           </p>
-          <div className="flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-2">
+          <div className={SHARED_CLASS_1}>
             <OpenBackupButton onClick={onOpenBackupLoader} busy={busy} />
             <WayBack
               onClick={() => {
@@ -199,10 +203,10 @@ export function WelcomeBackPanel({
 
       {view === 'file' && (
         <>
-          <p className="text-xs leading-relaxed text-[var(--workspace-muted)]">
+          <p className={SHARED_CLASS_2}>
             Open the backup file you saved. It can be a .ZIP, .JSON or .SQLITE file.
           </p>
-          <div className="flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-2">
+          <div className={SHARED_CLASS_1}>
             <OpenBackupButton onClick={onOpenBackupLoader} busy={busy} />
             <WayBack
               onClick={() => {
@@ -216,11 +220,11 @@ export function WelcomeBackPanel({
 
       {view === 'phone' && (
         <>
-          <p className="text-xs leading-relaxed text-[var(--workspace-muted)]">
+          <p className={SHARED_CLASS_2}>
             A new phone can bring your records across with a backup file. Save it on the new phone,
             then open it in Import/Export.
           </p>
-          <div className="flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-2">
+          <div className={SHARED_CLASS_1}>
             <OpenBackupButton onClick={onOpenBackupLoader} busy={busy} />
             <WayBack
               onClick={() => {

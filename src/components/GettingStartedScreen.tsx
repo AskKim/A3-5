@@ -47,6 +47,13 @@ import { UI_YIELD_MS } from '@utils/timingConstants';
 import { DeviceCapabilityCard } from './DeviceCapabilityCard';
 import { WelcomeBackPanel } from './WelcomeBackPanel';
 
+const SHARED_CLASS_1 = 'min-h-[44px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-50';
+const SHARED_CLASS_2 = 'block text-[11px] text-[var(--workspace-muted)] mt-0.5';
+const SHARED_CLASS_3 = 'flex flex-wrap items-center gap-2 text-sm font-semibold';
+const SHARED_CLASS_4 = 'text-[11px] text-[var(--workspace-muted)]';
+const SHARED_CLASS_5 = 'border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)]';
+const SHARED_CLASS_6 = 'border-[var(--workspace-border)]';
+
 export interface GettingStartedChoice {
   workspaceName: string;
   speciesNames: string[];
@@ -498,7 +505,7 @@ export function GettingStartedScreen({
               autoComplete="organization"
               className="gs-name-input w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
             />
-            <p className="text-[11px] text-[var(--workspace-muted)]">
+            <p className={SHARED_CLASS_4}>
               Leave this blank to keep <span className="font-semibold">{DEFAULT_WORKSPACE_NAME}</span>.
             </p>
           </div>
@@ -544,7 +551,7 @@ export function GettingStartedScreen({
                 );
               })}
             </ul>
-            <p className="text-[11px] text-[var(--workspace-muted)]">
+            <p className={SHARED_CLASS_4}>
               {selected.length} of {profiles.length} selected. At least one species is required.
             </p>
           </div>
@@ -574,16 +581,16 @@ export function GettingStartedScreen({
                   className="mt-0.5 h-4 w-4"
                 />
                 <span className="min-w-0">
-                  <span className="flex flex-wrap items-center gap-2 text-sm font-semibold">
+                  <span className={SHARED_CLASS_3}>
                     <Database className="w-4 h-4" aria-hidden="true" /> Explore with a sample herd
                     <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--workspace-sage)]">
                       Recommended
                     </span>
                   </span>
-                  <span className="block text-[11px] text-[var(--workspace-muted)] mt-0.5">
+                  <span className={SHARED_CLASS_2}>
                     {`Explore the app with sample animals. You can remove them any time.${snapshot.animals.length > 0 ? ' Your own herd is untouched.' : ''}`}
                   </span>
-                  <span className="block text-[11px] text-[var(--workspace-muted)] mt-0.5">
+                  <span className={SHARED_CLASS_2}>
                     {estimatesPending
                       ? 'Calculating sample herd size…'
                       : `${sampleAnimals.toLocaleString()} sample animals · ${sampleRecords.toLocaleString()} sample records across ${selected.length} species.`}
@@ -610,8 +617,8 @@ export function GettingStartedScreen({
               <label
                 className={`flex items-start gap-3 p-3 rounded-xl border cursor-pointer min-h-[44px] ${
                   mode === 'empty'
-                    ? 'border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)]'
-                    : 'border-[var(--workspace-border)]'
+                    ? SHARED_CLASS_5
+                    : SHARED_CLASS_6
                 }`}
               >
                 <input
@@ -623,10 +630,10 @@ export function GettingStartedScreen({
                   className="mt-0.5 h-4 w-4"
                 />
                 <span className="min-w-0">
-                  <span className="flex flex-wrap items-center gap-2 text-sm font-semibold">
+                  <span className={SHARED_CLASS_3}>
                     <Sprout className="w-4 h-4" aria-hidden="true" /> Add your first animal
                   </span>
-                  <span className="block text-[11px] text-[var(--workspace-muted)] mt-0.5">
+                  <span className={SHARED_CLASS_2}>
                     Your chosen species and nothing else. Add the animals you keep, one at a time.
                     Nothing is preloaded.
                   </span>
@@ -636,8 +643,8 @@ export function GettingStartedScreen({
               <label
                 className={`flex items-start gap-3 p-3 rounded-xl border cursor-pointer min-h-[44px] ${
                   mode === 'import'
-                    ? 'border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)]'
-                    : 'border-[var(--workspace-border)]'
+                    ? SHARED_CLASS_5
+                    : SHARED_CLASS_6
                 }`}
               >
                 <input
@@ -649,17 +656,17 @@ export function GettingStartedScreen({
                   className="mt-0.5 h-4 w-4"
                 />
                 <span className="min-w-0">
-                  <span className="flex flex-wrap items-center gap-2 text-sm font-semibold">
+                  <span className={SHARED_CLASS_3}>
                     <Upload className="w-4 h-4" aria-hidden="true" /> Import my records
                   </span>
-                  <span className="block text-[11px] text-[var(--workspace-muted)] mt-0.5">
+                  <span className={SHARED_CLASS_2}>
                     Finish setup and open Import / Export to bring in a backup, a spreadsheet or
                     another file.
                   </span>
                 </span>
               </label>
             </fieldset>
-            <p className="text-[11px] text-[var(--workspace-muted)]">
+            <p className={SHARED_CLASS_4}>
               You can add or remove sample data at any time from Home or Settings.
             </p>
           </div>
@@ -680,7 +687,7 @@ export function GettingStartedScreen({
               type="button"
               onClick={() => setStep((prev) => ((prev + 1) as 1 | 2 | 3))}
               disabled={step === 2 && selected.length === 0}
-              className="min-h-[44px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-50"
+              className={SHARED_CLASS_1}
             >
               Continue <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -692,7 +699,7 @@ export function GettingStartedScreen({
               // screen cannot promise this device holds it, and the over-budget fallback has not run.
               disabled={busy || selected.length === 0 || (mode === 'sample' && estimatesPending)}
               aria-busy={busy}
-              className="min-h-[44px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-50"
+              className={SHARED_CLASS_1}
             >
               {mode === 'import' ? (
                 <>
@@ -730,7 +737,7 @@ export function GettingStartedScreen({
           <p
             role="status"
             aria-live="polite"
-            className="text-[11px] text-[var(--workspace-muted)]"
+            className={SHARED_CLASS_4}
           >
             {mode === 'sample'
               ? `Saving ${sampleAnimals.toLocaleString()} animals and ${sampleRecords.toLocaleString()} records. This can take a few seconds on a phone — keep this screen open.`

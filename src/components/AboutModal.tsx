@@ -31,6 +31,18 @@ import { MANUAL_OFFLINE_LINK_MESSAGE, useConnectivityStatus } from '@app/ports/s
 import { isAppRouteEnabled } from '@app/ModuleHider';
 import { staticFileHrefFor } from '@domain/routePaths';
 
+const SHARED_CLASS_1 = 'p-3 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-left flex items-center justify-between gap-2 group transition-colors';
+const SHARED_CLASS_2 = 'p-3.5 rounded-2xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-1.5';
+const SHARED_CLASS_3 = 'text-[var(--workspace-muted)] underline underline-offset-2 hover:text-[var(--workspace-ink)]';
+const SHARED_CLASS_4 = 'w-4 h-4 text-[var(--workspace-sage)] shrink-0';
+const SHARED_CLASS_5 = 'text-xs text-[var(--workspace-muted)] group-hover:text-[var(--workspace-ink)] shrink-0';
+const SHARED_CLASS_6 = 'flex items-center gap-1.5 font-semibold text-[var(--workspace-ink)]';
+const SHARED_CLASS_7 = 'text-[11px] text-[var(--workspace-muted)] leading-relaxed';
+const SHARED_CLASS_8 = 'font-semibold text-[var(--workspace-ink)] truncate';
+const SHARED_CLASS_9 = 'text-[10px] text-[var(--workspace-muted)] truncate';
+const SHARED_CLASS_10 = 'text-[var(--workspace-ink)]';
+const SHARED_CLASS_11 = 'flex items-center gap-2.5 min-w-0';
+
 const RELEASES_URL = 'https://github.com/AskKim/Pedigree/releases';
 
 interface AboutModalProps {
@@ -115,34 +127,34 @@ export function AboutModal({
 
         {/* Core Pillars */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-          <div className="p-3.5 rounded-2xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-1.5">
-            <div className="flex items-center gap-1.5 font-semibold text-[var(--workspace-ink)]">
-              <HardDrive className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+          <div className={SHARED_CLASS_2}>
+            <div className={SHARED_CLASS_6}>
+              <HardDrive className={SHARED_CLASS_4} aria-hidden="true" />
               <span>Your records stay on this device</span>
             </div>
-            <p className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
+            <p className={SHARED_CLASS_7}>
               Your animals, family trees, care notes and photos are saved in this browser on this
               device. They do not go to a company.
             </p>
           </div>
 
-          <div className="p-3.5 rounded-2xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-1.5">
-            <div className="flex items-center gap-1.5 font-semibold text-[var(--workspace-ink)]">
-              <ShieldCheck className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+          <div className={SHARED_CLASS_2}>
+            <div className={SHARED_CLASS_6}>
+              <ShieldCheck className={SHARED_CLASS_4} aria-hidden="true" />
               <span>No account or tracking</span>
             </div>
-            <p className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
+            <p className={SHARED_CLASS_7}>
               There is no sign-in and no account. The app does not track your activity or send usage
               reports.
             </p>
           </div>
 
-          <div className="p-3.5 rounded-2xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-1.5">
-            <div className="flex items-center gap-1.5 font-semibold text-[var(--workspace-ink)]">
-              <Code2 className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+          <div className={SHARED_CLASS_2}>
+            <div className={SHARED_CLASS_6}>
+              <Code2 className={SHARED_CLASS_4} aria-hidden="true" />
               <span>Backups you can keep</span>
             </div>
-            <p className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
+            <p className={SHARED_CLASS_7}>
               A backup file is a full copy of your records and photos. Open Import/Export
               to save one to your phone or computer, then keep it somewhere safe outside this
               browser.
@@ -158,12 +170,12 @@ export function AboutModal({
           </h3>
           <div className="p-4 rounded-2xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2.5 text-[11px] text-[var(--workspace-muted)] leading-relaxed">
             <p>
-              <strong className="text-[var(--workspace-ink)]">The app:</strong> The Free Pedigree
+              <strong className={SHARED_CLASS_10}>The app:</strong> The Free Pedigree
               Project keeps animal records, family trees, care notes and photos in one place. You
               open it in a web browser on a phone, tablet or computer.
             </p>
             <p>
-              <strong className="text-[var(--workspace-ink)]">Your records and backups:</strong> Your
+              <strong className={SHARED_CLASS_10}>Your records and backups:</strong> Your
               records live in this browser on this device and do not go to a company. This browser
               can clear its storage, so keep a backup file somewhere safe outside it. Open
               Import/Export and choose Complete Backup (.ZIP) or Timestamped Full Backup
@@ -171,7 +183,7 @@ export function AboutModal({
               → Downloads.
             </p>
             <p>
-              <strong className="text-[var(--workspace-ink)]">License:</strong> Free and Open Source under the <strong className="text-[var(--workspace-ink)]">GNU Affero General Public License v3.0 (AGPL-3.0-or-later)</strong>. You have the right to inspect, modify, run, and host the software independently.
+              <strong className={SHARED_CLASS_10}>License:</strong> Free and Open Source under the <strong className={SHARED_CLASS_10}>GNU Affero General Public License v3.0 (AGPL-3.0-or-later)</strong>. You have the right to inspect, modify, run, and host the software independently.
             </p>
           </div>
         </div>
@@ -189,16 +201,16 @@ export function AboutModal({
                   onClose();
                   onOpenHelpDocs();
                 }}
-                className="p-3 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-left flex items-center justify-between gap-2 group transition-colors"
+                className={SHARED_CLASS_1}
               >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <BookOpen className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+                <div className={SHARED_CLASS_11}>
+                  <BookOpen className={SHARED_CLASS_4} aria-hidden="true" />
                   <div className="min-w-0">
-                    <div className="font-semibold text-[var(--workspace-ink)] truncate">Documentation &amp; Guides</div>
-                    <div className="text-[10px] text-[var(--workspace-muted)] truncate">How to use the app and care for your animals</div>
+                    <div className={SHARED_CLASS_8}>Documentation &amp; Guides</div>
+                    <div className={SHARED_CLASS_9}>How to use the app and care for your animals</div>
                   </div>
                 </div>
-                <span className="text-xs text-[var(--workspace-muted)] group-hover:text-[var(--workspace-ink)] shrink-0">&rarr;</span>
+                <span className={SHARED_CLASS_5}>&rarr;</span>
               </button>
             )}
 
@@ -209,16 +221,16 @@ export function AboutModal({
                   onClose();
                   onOpenDevelopment();
                 }}
-                className="p-3 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-left flex items-center justify-between gap-2 group transition-colors"
+                className={SHARED_CLASS_1}
               >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <Terminal className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+                <div className={SHARED_CLASS_11}>
+                  <Terminal className={SHARED_CLASS_4} aria-hidden="true" />
                   <div className="min-w-0">
-                    <div className="font-semibold text-[var(--workspace-ink)] truncate">Development</div>
-                    <div className="text-[10px] text-[var(--workspace-muted)] truncate">Error logs and repair tools for a helper</div>
+                    <div className={SHARED_CLASS_8}>Development</div>
+                    <div className={SHARED_CLASS_9}>Error logs and repair tools for a helper</div>
                   </div>
                 </div>
-                <span className="text-xs text-[var(--workspace-muted)] group-hover:text-[var(--workspace-ink)] shrink-0">&rarr;</span>
+                <span className={SHARED_CLASS_5}>&rarr;</span>
               </button>
             )}
 
@@ -229,16 +241,16 @@ export function AboutModal({
                   onClose();
                   onOpenImportExportHub();
                 }}
-                className="p-3 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-left flex items-center justify-between gap-2 group transition-colors"
+                className={SHARED_CLASS_1}
               >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <Database className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+                <div className={SHARED_CLASS_11}>
+                  <Database className={SHARED_CLASS_4} aria-hidden="true" />
                   <div className="min-w-0">
-                    <div className="font-semibold text-[var(--workspace-ink)] truncate">Import/Export</div>
-                    <div className="text-[10px] text-[var(--workspace-muted)] truncate">Back up, restore and import records</div>
+                    <div className={SHARED_CLASS_8}>Import/Export</div>
+                    <div className={SHARED_CLASS_9}>Back up, restore and import records</div>
                   </div>
                 </div>
-                <span className="text-xs text-[var(--workspace-muted)] group-hover:text-[var(--workspace-ink)] shrink-0">&rarr;</span>
+                <span className={SHARED_CLASS_5}>&rarr;</span>
               </button>
             )}
           </div>
@@ -275,19 +287,19 @@ export function AboutModal({
             href="https://github.com/AskKim/Pedigree"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-[var(--workspace-muted)] underline underline-offset-2 hover:text-[var(--workspace-ink)]"
+            className={SHARED_CLASS_3}
           >
             Source code
           </a>
           <a
             href={noticesHref}
-            className="text-[var(--workspace-muted)] underline underline-offset-2 hover:text-[var(--workspace-ink)]"
+            className={SHARED_CLASS_3}
           >
             Third-party notices
           </a>
           <a
             href={privacyHref}
-            className="text-[var(--workspace-muted)] underline underline-offset-2 hover:text-[var(--workspace-ink)]"
+            className={SHARED_CLASS_3}
           >
             Privacy and data map
           </a>

@@ -38,6 +38,9 @@ describe('AdminScreen rescue restore (D2)', () => {
     const props = makeBaseProps();
     render(<AdminScreen {...props} />);
 
+    expect(
+      screen.getByLabelText('Restore backup file').getAttribute('accept')
+    ).toBe('.json,.zip,.pedigree,application/json,application/zip');
     const input = screen.getByLabelText(/restore backup file/i) as HTMLInputElement;
     const jsonText = JSON.stringify({ animals: [], version: 6 });
     const file = new File([jsonText], 'pedigree-full-backup.json', { type: 'application/json' });

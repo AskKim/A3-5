@@ -307,6 +307,36 @@ describe('HIDE-CAGES-1: cage fields on the animal profile and editor while hidde
     unmountActive();
   });
 
+  it('describes the keeper build shortcuts truly: 3–8 generations and no hidden sync, Punnett or calendar features', () => {
+    const keeperRoutes = new Set([
+      'home',
+      'dashboard',
+      'herd',
+      'bench',
+      'breeding',
+      'pedigree',
+      'importExport',
+      'settings',
+    ]);
+    const { unmount } = render(
+      <ShortcutsHelpDialog
+        dialogRef={{ current: null }}
+        onClose={vi.fn()}
+        onOpenHelpDocs={vi.fn()}
+        isRouteEnabled={(route) => keeperRoutes.has(route)}
+      />
+    );
+    const text = document.body.textContent ?? '';
+    expect(text).toContain('Interactive 3–8 generation ancestry tree');
+    expect(text).not.toContain('3–6 generation');
+    expect(text).not.toMatch(/Punnett/);
+    expect(text).toMatch(/record births/);
+    expect(text).not.toMatch(/native restores, sync/);
+    expect(text).toMatch(/native restores & external exporters/);
+    expect(text).not.toMatch(/calendar sync/);
+    unmount();
+  });
+
   it('moves focus into the shortcuts dialog and closes it on Escape even with an empty shell ref', async () => {
     const onClose = vi.fn();
     render(

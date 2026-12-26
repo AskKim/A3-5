@@ -65,6 +65,17 @@ import {
 } from '../app/ports/p2pLanChannel';
 import { copyTextWithFallback } from '@utils/webFileActions';
 
+const SHARED_CLASS_1 = 'flex-1 min-w-0 min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono text-[11px]';
+const SHARED_CLASS_2 = 'min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] font-mono text-[11px]';
+const SHARED_CLASS_3 = 'w-full p-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono text-[10px]';
+const SHARED_CLASS_4 = 'inline-flex items-center rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-0.5';
+const SHARED_CLASS_5 = 'min-h-[30px] min-w-[30px] rounded-md hover:bg-[var(--workspace-subtle)] flex items-center justify-center';
+const SHARED_CLASS_6 = 'p-3 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] space-y-2';
+const SHARED_CLASS_7 = 'font-semibold text-[var(--workspace-ink)]';
+const SHARED_CLASS_8 = 'w-3.5 h-3.5 text-[var(--workspace-sage)]';
+const SHARED_CLASS_9 = 'font-semibold text-[var(--workspace-ink)] truncate';
+const SHARED_CLASS_10 = 'text-[11px] text-[var(--workspace-muted)]';
+
 interface SchedulerGanttProps {
   speciesProfile: SpeciesProfile;
   animals: Animal[];
@@ -551,7 +562,7 @@ export function SchedulerGantt({
               aria-hidden="true"
             />
             <div className="min-w-0 space-y-0.5">
-              <div className="font-semibold text-[var(--workspace-ink)]">
+              <div className={SHARED_CLASS_7}>
                 Smart Priority Escalation:{' '}
                 <span className="font-mono tabular-nums">
                   {timeline.summary.escalatedCount}
@@ -599,12 +610,12 @@ export function SchedulerGantt({
       {/* Scheduler Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
         <div className="flex flex-wrap items-center gap-1.5">
-          <div className="inline-flex items-center rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-0.5">
+          <div className={SHARED_CLASS_4}>
             <button
               type="button"
               onClick={() => setWindowStartIso((prev) => addDaysIso(prev, -7))}
               aria-label="Shift Gantt timeline back 7 days"
-              className="min-h-[30px] min-w-[30px] rounded-md hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
+              className={SHARED_CLASS_5}
             >
               <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
@@ -619,13 +630,13 @@ export function SchedulerGantt({
               type="button"
               onClick={() => setWindowStartIso((prev) => addDaysIso(prev, 7))}
               aria-label="Shift Gantt timeline forward 7 days"
-              className="min-h-[30px] min-w-[30px] rounded-md hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
+              className={SHARED_CLASS_5}
             >
               <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
           </div>
 
-          <div className="inline-flex items-center rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-0.5">
+          <div className={SHARED_CLASS_4}>
             {([14, 21, 30] as const).map((daysOpt) => (
               <button
                 key={daysOpt}
@@ -652,7 +663,7 @@ export function SchedulerGantt({
             }
             className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
           >
-            <Layers className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
+            <Layers className={SHARED_CLASS_8} aria-hidden="true" />
             Group: {grouping === 'breeding_or_animal' ? 'Breeding / Animal' : 'Category'}
           </button>
 
@@ -680,7 +691,7 @@ export function SchedulerGantt({
               : 'border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-[var(--workspace-ink)]'
           }`}
         >
-          <Wifi className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
+          <Wifi className={SHARED_CLASS_8} aria-hidden="true" />
           LAN P2P Outbox
           {unresolvedConflicts.length > 0 && (
             <span className="font-mono text-[11px] text-[var(--workspace-danger)] font-semibold">
@@ -697,7 +708,7 @@ export function SchedulerGantt({
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
               <h3 className="font-semibold text-[var(--workspace-ink)] flex items-center gap-1.5">
-                <Radio className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
+                <Radio className={SHARED_CLASS_8} aria-hidden="true" />
                 Local P2P / LAN Outbox Reconciliation (Zero Server)
               </h3>
               <p className="text-[11px] text-[var(--workspace-muted)] mt-0.5">
@@ -757,8 +768,8 @@ export function SchedulerGantt({
 
           {/* Direct WebRTC Pairing (Host / Join) */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div className="p-3 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] space-y-2">
-              <div className="font-semibold text-[var(--workspace-ink)]">
+            <div className={SHARED_CLASS_6}>
+              <div className={SHARED_CLASS_7}>
                 1. Host Device (Same Wi-Fi / LAN)
               </div>
               <div className="flex flex-wrap gap-2">
@@ -787,7 +798,7 @@ export function SchedulerGantt({
                   aria-label="Local LAN Offer Code"
                   rows={2}
                   value={localOfferToken}
-                  className="w-full p-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono text-[10px]"
+                  className={SHARED_CLASS_3}
                 />
               )}
               <div className="flex gap-1.5">
@@ -797,7 +808,7 @@ export function SchedulerGantt({
                   placeholder="Paste peer CP-LAN1 Answer code..."
                   value={remoteAnswerInput}
                   onChange={(e) => setRemoteAnswerInput(e.target.value)}
-                  className="flex-1 min-w-0 min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono text-[11px]"
+                  className={SHARED_CLASS_1}
                 />
                 <button
                   type="button"
@@ -810,8 +821,8 @@ export function SchedulerGantt({
               </div>
             </div>
 
-            <div className="p-3 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] space-y-2">
-              <div className="font-semibold text-[var(--workspace-ink)]">
+            <div className={SHARED_CLASS_6}>
+              <div className={SHARED_CLASS_7}>
                 2. Joining Peer Device
               </div>
               <div className="flex gap-1.5">
@@ -821,7 +832,7 @@ export function SchedulerGantt({
                   placeholder="Paste host CP-LAN1 Offer code..."
                   value={remoteOfferInput}
                   onChange={(e) => setRemoteOfferInput(e.target.value)}
-                  className="flex-1 min-w-0 min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono text-[11px]"
+                  className={SHARED_CLASS_1}
                 />
                 <button
                   type="button"
@@ -839,7 +850,7 @@ export function SchedulerGantt({
                     aria-label="Generated LAN Answer Code"
                     rows={2}
                     value={localAnswerToken}
-                    className="w-full p-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono text-[10px]"
+                    className={SHARED_CLASS_3}
                   />
                   <button
                     type="button"
@@ -852,7 +863,7 @@ export function SchedulerGantt({
                 </div>
               )}
               {!supportsLanWebRtcP2p() && (
-                <p className="text-[11px] text-[var(--workspace-muted)]">
+                <p className={SHARED_CLASS_10}>
                   WebRTC is unavailable in this browser; use Folder Sync or Manual Delta JSON below.
                 </p>
               )}
@@ -874,7 +885,7 @@ export function SchedulerGantt({
               >
                 {p2pVerificationCode}
               </div>
-              <div className="text-[11px] text-[var(--workspace-muted)]">
+              <div className={SHARED_CLASS_10}>
                 Both devices must show the same code before you sync. If they differ, the pairing
                 code was swapped in transit — close the session and generate a new one.
               </div>
@@ -884,7 +895,7 @@ export function SchedulerGantt({
           {/* Shared LAN Folder & Manual Delta Fallback */}
           <div className="p-3 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-semibold text-[var(--workspace-ink)]">
+              <span className={SHARED_CLASS_7}>
                 Shared Folder / Manual Delta Reconciliation
               </span>
               <div className="flex flex-wrap items-center gap-2">
@@ -894,7 +905,7 @@ export function SchedulerGantt({
                   onClick={() => void handleFolderSyncClick()}
                   className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 text-[11px] font-medium"
                 >
-                  <FolderSync className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
+                  <FolderSync className={SHARED_CLASS_8} aria-hidden="true" />
                   {backupSyncStatus?.configured
                     ? `Sync Folder (${backupSyncStatus.folderName})`
                     : 'Pick Shared LAN / SyncThing Folder'}
@@ -917,7 +928,7 @@ export function SchedulerGantt({
                 placeholder="Paste peer delta_*.json or wire JSON to reconcile offline..."
                 value={manualDeltaInput}
                 onChange={(e) => setManualDeltaInput(e.target.value)}
-                className="flex-1 min-w-0 min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono text-[11px]"
+                className={SHARED_CLASS_1}
               />
               <button
                 type="button"
@@ -944,7 +955,7 @@ export function SchedulerGantt({
                     className="p-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px]"
                   >
                     <div className="min-w-0 space-y-0.5">
-                      <div className="font-semibold text-[var(--workspace-ink)] truncate">
+                      <div className={SHARED_CLASS_9}>
                         [{c.entity_type}] {c.entity_label} · field{' '}
                         <span className="font-mono">{c.field_name}</span>
                       </div>
@@ -1192,7 +1203,7 @@ export function SchedulerGantt({
       {selectedTask && (
         <div className="p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
           <div className="min-w-0 space-y-0.5">
-            <div className="font-semibold text-[var(--workspace-ink)] truncate">
+            <div className={SHARED_CLASS_9}>
               {formatSystemTaskTitle(selectedTask, settings.calendarSync, taskTitleContext)}
             </div>
             <div className="text-[11px] text-[var(--workspace-muted)] font-mono tabular-nums">
@@ -1217,7 +1228,7 @@ export function SchedulerGantt({
               type="button"
               disabled={rescheduleBusyId === selectedTask.id}
               onClick={() => void handleNudgeTaskDays(selectedTask, -1, 'move')}
-              className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] font-mono text-[11px]"
+              className={SHARED_CLASS_2}
             >
               Move -1d
             </button>
@@ -1225,7 +1236,7 @@ export function SchedulerGantt({
               type="button"
               disabled={rescheduleBusyId === selectedTask.id}
               onClick={() => void handleNudgeTaskDays(selectedTask, 1, 'move')}
-              className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] font-mono text-[11px]"
+              className={SHARED_CLASS_2}
             >
               Move +1d
             </button>

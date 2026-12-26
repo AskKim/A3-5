@@ -40,6 +40,12 @@ import { ColoredGenotypeDisplay } from './../ColoredGenotypeDisplay';
 import { MAX_TREE_ZOOM, MIN_TREE_ZOOM, pedigreeGenerationLabel } from './pedigreeTypes';
 import type { PedigreeScreenModel } from './pedigreeTypes';
 
+const SHARED_CLASS_1 = 'min-h-[34px] min-w-[34px] rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center';
+const SHARED_CLASS_2 = 'border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[var(--workspace-muted)] hover:bg-[var(--workspace-subtle)]';
+const SHARED_CLASS_3 = 'bg-[var(--workspace-sage-tint)] border-[var(--workspace-sage)] text-[var(--workspace-ink)] font-semibold';
+const SHARED_CLASS_4 = 'text-[11px] font-mono tabular-nums text-[var(--workspace-muted)]';
+const SHARED_CLASS_5 = 'inline-flex items-center gap-1.5';
+
 /**
  * PART 2 — FOR AI / DEVELOPERS: the scrollable pinch-to-zoom Bezier canvas — node cards, genotype and flag overlays, connector paths, branch expanders, the lazy-loading skeletons and the subject card. Moved verbatim from `PedigreeScreen`; every value it
  * reads arrives through the Pick below, so the markup and its class names are unchanged.
@@ -459,13 +465,13 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
             </span>
             {/* One row, one value, from the same helper the printed pedigree uses; empty when no GC. */}
             {subjectGcEntry && (
-              <span className="text-[11px] font-mono tabular-nums text-[var(--workspace-muted)]">
+              <span className={SHARED_CLASS_4}>
                 {subjectGcEntry}
               </span>
             )}
             {drawnGenerations >= 4 && (
               <>
-                <span className="text-[11px] font-mono tabular-nums text-[var(--workspace-muted)]">
+                <span className={SHARED_CLASS_4}>
                   ({branchViewport.visibleSlotsCount}/{branchViewport.totalSlotsCount} cards rendered
                   {branchViewport.hiddenKnownAncestorsCount > 0
                     ? ` · ${branchViewport.hiddenKnownAncestorsCount} hidden known`
@@ -510,8 +516,8 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
               }
               className={`min-h-[34px] px-2.5 rounded-lg border text-xs font-medium whitespace-nowrap transition-colors pbtn ${
                 isConvergenceDimmingActive
-                  ? 'bg-[var(--workspace-sage-tint)] border-[var(--workspace-sage)] text-[var(--workspace-ink)] font-semibold'
-                  : 'border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[var(--workspace-muted)] hover:bg-[var(--workspace-subtle)]'
+                  ? SHARED_CLASS_3
+                  : SHARED_CLASS_2
               }`}
             >
               {treeAnalysis?.hasConvergentAncestors
@@ -529,8 +535,8 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
                   showRegistrationFlags
                     ? treeAnalysis.blockingNodeCount > 0
                       ? 'bg-[var(--workspace-danger)]/12 border-[var(--workspace-danger)] text-[var(--workspace-danger)] font-semibold'
-                      : 'bg-[var(--workspace-sage-tint)] border-[var(--workspace-sage)] text-[var(--workspace-ink)] font-semibold'
-                    : 'border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[var(--workspace-muted)] hover:bg-[var(--workspace-subtle)]'
+                      : SHARED_CLASS_3
+                    : SHARED_CLASS_2
                 }`}
               >
                 {showRegistrationFlags && treeAnalysis.blockingNodeCount > 0
@@ -550,7 +556,7 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
               type="button"
               onClick={() => applyZoomCentered(zoomRef.current - 0.15)}
               aria-label="Zoom out pedigree"
-              className="min-h-[34px] min-w-[34px] rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
+              className={SHARED_CLASS_1}
             >
               <ZoomOut className="w-4 h-4" />
             </button>
@@ -567,7 +573,7 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
               type="button"
               onClick={() => applyZoomCentered(zoomRef.current + 0.15)}
               aria-label="Zoom in pedigree"
-              className="min-h-[34px] min-w-[34px] rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
+              className={SHARED_CLASS_1}
             >
               <ZoomIn className="w-4 h-4" />
             </button>
@@ -597,14 +603,14 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
           className="px-3 sm:px-4 py-1.5 border-b border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/35 text-[10.5px] leading-snug text-[var(--workspace-muted)] flex flex-wrap items-center gap-x-3 gap-y-1"
         >
           <span className="font-semibold text-[var(--workspace-ink)]">Card legend</span>
-          <span className="inline-flex items-center gap-1.5">
+          <span className={SHARED_CLASS_5}>
             <span
               aria-hidden="true"
               className="inline-block h-2.5 w-3.5 shrink-0 rounded-sm border border-dashed border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/65 dark:border-[var(--workspace-muted)]/60 dark:bg-[var(--workspace-subtle)]/75"
             />
             Unknown ancestor: gray dashed card, no parent recorded yet.
           </span>
-          <span className="inline-flex items-center gap-1.5">
+          <span className={SHARED_CLASS_5}>
             <span
               aria-hidden="true"
               className="inline-block h-2.5 w-3.5 shrink-0 rounded-sm border border-[var(--workspace-border)]/75 bg-[var(--workspace-subtle)]/55 opacity-55 grayscale-[70%]"

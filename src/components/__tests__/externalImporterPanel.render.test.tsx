@@ -16,8 +16,9 @@ import { HERD_ROSTER_CSV_HEADERS } from '../../domain/csvExport';
 import type { ConflictSelectionMap } from '../../domain/importers/conflictResolver';
 import { UniversalPedigreeImporter } from '../../domain/importers/universalPedigreeImporter';
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
-import type { Animal, AnimalPhoto } from '../../domain/models';
+import { CURRENT_BACKUP_SCHEMA_VERSION, type Animal, type AnimalPhoto } from '../../domain/models';
 import { ExternalImporterPanel } from '../ExternalImporterPanel';
+import { strToU8, zipSync } from 'fflate';
 
 const routeState = vi.hoisted(() => ({ ocrScannerEnabled: false }));
 
@@ -656,6 +657,52 @@ describe('ExternalImporterPanel', () => {
     const card = screen.getByText('Weights and care').parentElement as HTMLElement;
     expect(within(card).getByText('2')).toBeTruthy();
     expect(within(card).getByText(/0 care logs/)).toBeTruthy();
+  });
+
+  it('SHAPE-24-NEWER-BACKUP-2B-UNREFUSED-1: a newer-schema backup ZIP refuses in the 2B preview and leaves the herd unchanged', async () => {
+    const snapshot = buildFullPredefinedSampleSnapshot();
+    const herdCountBefore = snapshot.animals.length;
+    const newerVersion = CURRENT_BACKUP_SCHEMA_VERSION + 1;
+    const backupJson = JSON.stringify({
+      format: 'pedigree-backup',
+      package: 'Pedigree',
+      version: 5,
+      _schemaVersion: newerVersion,
+      animals: [],
+      speciesProfiles: [],
+      settings: {},
+    });
+    const zipBytes = zipSync({
+      'pedigree-backup.json': strToU8(backupJson),
+      'records/animals.csv': strToU8('Name,Ear Tag\nNewer Doe,N7\n'),
+    });
+    parseExternalImportMock.mockImplementation(async (_id, inputs, existing, options) =>
+      UniversalPedigreeImporter.parse(inputs, existing, options)
+    );
+    const { container, onCommitImport } = renderPanel({ snapshot });
+    const callsBefore = parseExternalImportMock.mock.calls.length;
+
+    fireEvent.change(container.querySelector('input[type="file"]') as HTMLInputElement, {
+      target: {
+        files: [new File([zipBytes], 'shape24-newer-schema.zip', { type: 'application/zip' })],
+      },
+    });
+
+    await waitFor(() =>
+      expect(parseExternalImportMock.mock.calls.length).toBeGreaterThan(callsBefore)
+    );
+    const result = parseExternalImportMock.mock.results.at(-1);
+    expect(result?.type).toBe('return');
+    await act(async () => {
+      await expect(result?.value).rejects.toThrow(/newer version of the app/);
+    });
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toBe(
+      `"shape24-newer-schema.zip" was written by a newer version of the app (schema v${newerVersion}; this build reads up to v${CURRENT_BACKUP_SCHEMA_VERSION}). Update the app, then open the file again. Nothing in your records were changed.`
+    );
+    expect(screen.queryByRole('button', { name: /Merge 1 Animal/i })).toBeNull();
+    expect(onCommitImport).not.toHaveBeenCalled();
+    expect(snapshot.animals.length).toBe(herdCountBefore);
   });
 
   it('surfaces an off-thread parse failure instead of offering a merge', async () => {
