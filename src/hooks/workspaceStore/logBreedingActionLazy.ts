@@ -27,6 +27,7 @@ import {
   runMutation,
 } from './slicePorts';
 import type { BreedingDeps, LogBreedingParams } from './breedingTypes';
+import { loadPendingKeeperAction } from './pendingKeeperActionLazy';
 
 export async function lazyBreeding(
   deps: BreedingDeps,
@@ -111,7 +112,9 @@ export async function lazyBreeding(
       updatedAt: ts,
     };
 
+    const pending = await loadPendingKeeperAction();
     try {
+      await pending.b('save', currentSnapshot);
       let cascaded: WorkspaceTask[] = [];
       let taskCount = 0;
       if (params.autoScheduleChores) {
@@ -255,6 +258,8 @@ export async function lazyBreeding(
     } catch (err) {
       deps.reportPersistenceFailure('save breeding record', err);
       return false;
+    } finally {
+      await pending.c();
     }
   });
 }
