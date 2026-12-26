@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-26 11:19 CST — bo
+
+- Did: Removed the five retired report pages on fresh origin/main efe15453b after submodule init (KEEPER_WALK_PHOTO_VIEWER_2026-12-26.md, KEEPER_WALK_SMALL_DIALOGS_2026-12-26.md, SHAPE-30-TAB-CLOSE-MID-WRITE-2026-12-26.md, SHAPE-37-CORRUPT-BACKUP-2026-12-26.md, SHAPE-62-LOCALE-AND-CLOCK-2026-12-26.md), removed their rows from docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt, and retargeted the four human queue rows that named the findings pages in HUMAN_QUEUE.md and src/domain/humanAttentionRegister.ts; the remaining shape 62 raw-clock and locale display items now live in docs/agent/state/REMAINING_WORK.md.
+- Ref: audit:docs exits 0 with only the 29 pre-existing findings; verify:human-register PASS (141 rows, 237 evidence anchors); tsc --noEmit exit 0; build exit 0; verify:gates PASS. Every open row was already covered in the human queue (photo viewer header, Cover/Primary wording, shortcuts phone door, delete-animal Escape, 44 px desktop controls call-k2); SHAPE-30 defects were fixed in ab741ec53 and its test row is REMAINING_WORK row 72; SHAPE-37 found 0 defects; shape 62 UTC-day defects were fixed in 38b5b6e7f.
+- Do not repeat: Nothing from the owner unless the Merge Train refuses; no check or test guards report pages.
+
 ### 2026-12-26 10:09 CST — bo
 
 - Did: Removed the decision-binder-default-in-backup row from HUMAN_QUEUE.md and src/domain/humanAttentionRegister.ts on fresh origin/main 41ebed4b2 after packages/engine submodule init, per Kim's 2026-12-26 ruling that the Binder module is hidden; no replacement row, note page or tombstone added and no other row changed.

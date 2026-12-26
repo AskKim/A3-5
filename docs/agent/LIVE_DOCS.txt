@@ -1,5 +1,4 @@
 # A3-5 docs pages that must stay
-docs/agent/state/SHAPE-37-CORRUPT-BACKUP-2026-12-26.md — live reader: dated idle shape 37 corrupted-backup walk page for the keeper build, with the seed counts, three corruption cases, exact refusal words and unchanged counts; indexed in docs/README.md
 docs/agent/rules/REPORTING_RULES.md — rule: rules:load (reporting rules) and scripts/agent-rules.ts RULES
 docs/agent/state/OWNER-CALLS-2026-12-23.md — live reader: dated owner-calls state page on fresh origin/main 626699ea8 that takes over from OWNER-CALLS-2026-12-21.md; every state page dated 2026-12-22 or 2026-12-23 worked against main; 65 open calls grouped by screen with shortest first, each with one-word question, raising page and line, file and line, cost of each answer and date; 12 raised items dropped with closing line naming what settled each; two calls listed once with the stale page named; docs only, no decision made; indexed in docs/README.md and docs/agent/README.md
 # One line each: docs/<path>.md — <why it stays>.
@@ -133,11 +132,7 @@ docs/plans/suggestions-backlog.md — live reader: the app bundles it through Su
 docs/agent/state/windows-shell-phase2-2026-12-21.md — live reader: src/domain/humanAttentionRegister.ts
 docs/decisions/INDEX.md — live reader: short index of the decision ledger, one line per row; kept in A3-5 by the no-reader-docs plan Tier 2
 
-docs/agent/findings/KEEPER_WALK_SMALL_DIALOGS_2026-12-26.md — live reader: numbered keeper walk of the shortcuts dialog, delete-animal ask and restore inspector at 390 x 844 touch and 1280 x 800 on origin/main 9bb6c74a7; 8 rows with surface, width, what was seen and screenshot; fixed shortcuts copy 5fc2f5927 and Keep it focus 87965fb93; open rows for the missing 390 shortcuts door, pointer-fine controls under 44 px and Escape on delete confirm; indexed in docs/README.md and docs/agent/README.md
-docs/agent/findings/KEEPER_WALK_PHOTO_VIEWER_2026-12-26.md — live reader: dated findings page for the 2026-12-26 keeper walk of the animal photo viewer at 390 and 1280, with three fixed red-first rows (primary-prompt copy, 44 px gallery/viewer controls, full-size read failure inside the viewer), two open rows (viewer header clipping at 390, Cover vs Primary terms) and 42 screenshots under docs/agent/state/photo-viewer-2026-12-26/; indexed in docs/README.md and docs/agent/README.md
 
 
 
 
-docs/agent/state/SHAPE-30-TAB-CLOSE-MID-WRITE-2026-12-26.md — live reader: dated shape 30 tab-close mid-write walk page on base `main` `b569f97d0`, keeper build `assets/index-DVXU4VXm.js` (`builtAt` `2026-12-26T15:11:40.096Z`, `commit` `b569f97d`), with the five cases (animal save, CSV import, Complete Backup export, breeding save, care log save) at 390 × 844 in Chromium 159.0.8154.6, all five old state, and defects `TAB-CLOSE-NOTICE-HIDDEN-1` and `TAB-CLOSE-FORM-NO-MARK-1`; follow-up section records both defects fixed in code commit `ab741ec53` (build `assets/index-c-95QrCC.js`, `builtAt` `2026-12-26T15:44:53.210Z`, `commit` `ab741ec5`) and the three hard-close cases re-walked on the dev preview, each now showing its exact notice
-docs/agent/state/SHAPE-62-LOCALE-AND-CLOCK-2026-12-26.md — live reader: dated state page for the shape 62 locale, time-zone and clock sweep on base `main` `28fd49a75`, naming every keeper-reachable date, time, month-name and file-name assumption with its file and line, 7 wrong-day defects from UTC timestamp slices, and the shape 34 rows skipped; updated if the sweep is rerun

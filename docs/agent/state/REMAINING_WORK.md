@@ -52,6 +52,7 @@ invents no owner and no reason. Owners are as the record names them; `chats` is 
 | `TEN_MINUTES R4` Economics sentence test | chats | Add a test that pins the absence of the Economics sentence. | `docs/agent/team/wire/chats.md:1159` |
 | `COUNT-S12-01` due-soon card `+N more` test | chats | Add a test that pins the `+N more` line. | `docs/agent/team/wire/chats.md:350` |
 | Security F6 PBKDF2 floor test | chats | Add a test that reads `DEFAULT_PBKDF2_ITERATIONS`. | `AskKim/staging` `plans/completed/workorder-sec-fix-pbkdf2-floor.yaml:25-26` |
+| Shape 62 remaining locale assumptions | chats | Fix the raw-clock defaults and unlabelled file names left over from the shape 62 sweep not covered by `38b5b6e7f` (`src/domain/calendarImportSample.ts:78`, `packages/engine/src/features/csv-exporter/csvExporter.ts:59`, `src/domain/lostAndFound.ts:202`, `src/domain/syncAndExports.ts:1142`, `src/components/FactoryResetPanel.tsx:74`, `src/components/AdminBuildStamp.tsx:144-150`), and raise the en-US 12-hour, US slash-order and English month/day/holiday display choices with Kim before changing keeper-visible wording. | shape 62 locale sweep on base `28fd49a75`; UTC-day defects fixed in `38b5b6e7f` |
 
 Six open calls in Kim's words:
 
