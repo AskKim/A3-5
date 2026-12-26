@@ -31,6 +31,7 @@ import {
   useHerdFilterState,
 } from './herd/useHerdFilterState';
 import { useHerdBreedFilters } from './herd/useHerdBreedFilters';
+import { useHerdCareLogForm } from './herd/useHerdCareLogForm';
 import {
   HERD_AGE_BRACKETS,
   HerdAgeGroup,
@@ -705,24 +706,44 @@ export function HerdScreen({
   ]);
 
   // Quick Cage-Side Care/Weight Log state
-  const [showLogForm, setShowLogForm] = useState(false);
-  const [editingCareLogId, setEditingCareLogId] = useState<string | null>(null);
-  const editingCareLogBaseRevRef = useRef<number | null>(null);
-  const [logType, setLogType] = useState<CareLogType>('Weight Check');
-  const [logTitle, setLogTitle] = useState('');
-  const [logDateIso, setLogDateIso] = useState(todayDateIso());
-  const [logWeightInput, setLogWeightInput] = useState('');
-  const [logWeightUnit, setLogWeightUnit] = useState<WeightUnit>(effectiveWeightUnit);
-  const [logNotes, setLogNotes] = useState('');
-  const [logMedicationName, setLogMedicationName] = useState('');
-  const [logDosage, setLogDosage] = useState('');
-  const [logAdministrationRoute, setLogAdministrationRoute] = useState('');
-  const [logWithdrawalDays, setLogWithdrawalDays] = useState('');
-  const [logBodyConditionScore, setLogBodyConditionScore] = useState('');
-  const [logFamachaScore, setLogFamachaScore] = useState('');
-  const [logFecalEggCount, setLogFecalEggCount] = useState('');
-  const [logUltrasoundResult, setLogUltrasoundResult] = useState<UltrasoundResult>('');
-  const [logUltrasoundFetalCount, setLogUltrasoundFetalCount] = useState('');
+  const {
+    showLogForm,
+    setShowLogForm,
+    editingCareLogId,
+    setEditingCareLogId,
+    editingCareLogBaseRevRef,
+    logType,
+    setLogType,
+    logTitle,
+    setLogTitle,
+    logDateIso,
+    setLogDateIso,
+    logWeightInput,
+    setLogWeightInput,
+    logWeightUnit,
+    setLogWeightUnit,
+    logNotes,
+    setLogNotes,
+    logMedicationName,
+    setLogMedicationName,
+    logDosage,
+    setLogDosage,
+    logAdministrationRoute,
+    setLogAdministrationRoute,
+    logWithdrawalDays,
+    setLogWithdrawalDays,
+    logBodyConditionScore,
+    setLogBodyConditionScore,
+    logFamachaScore,
+    setLogFamachaScore,
+    logFecalEggCount,
+    setLogFecalEggCount,
+    logUltrasoundResult,
+    setLogUltrasoundResult,
+    logUltrasoundFetalCount,
+    setLogUltrasoundFetalCount,
+    resetLogFields,
+  } = useHerdCareLogForm(effectiveWeightUnit);
 
   const todayIso = todayDateIso();
   const withdrawalByAnimalId = useMemo<Map<string, AnimalWithdrawalEvaluation>>(
@@ -1077,25 +1098,6 @@ export function HerdScreen({
     } else {
       setCheckedIds((prev) => Array.from(new Set([...prev, ...filteredIds])));
     }
-  };
-
-  const resetLogFields = () => {
-    setEditingCareLogId(null);
-    setLogType('Weight Check');
-    setLogDateIso(todayDateIso());
-    setLogTitle('');
-    setLogWeightInput('');
-    setLogWeightUnit(effectiveWeightUnit);
-    setLogNotes('');
-    setLogMedicationName('');
-    setLogDosage('');
-    setLogAdministrationRoute('');
-    setLogWithdrawalDays('');
-    setLogBodyConditionScore('');
-    setLogFamachaScore('');
-    setLogFecalEggCount('');
-    setLogUltrasoundResult('');
-    setLogUltrasoundFetalCount('');
   };
 
   useEffect(() => {
