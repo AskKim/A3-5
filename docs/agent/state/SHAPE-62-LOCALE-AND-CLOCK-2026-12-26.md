@@ -9,7 +9,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 **Base read:** `AskKim/A3-5` `origin/main` **`28fd49a75`** (`28fd49a75`), engine submodule `packages/engine` at pinned **`5e0758a27`**. App source swept: `src/` (non-test files) and the keeper-reachable engine features in `packages/engine/src/`. Excluded: build/CI scripts, tests, prompts/preflight scripts, the Android diagnostics ring buffer, and the bundled OCR WASM blob.
 
-**Build stamp (fix `38b5b6e7f` tree):** keeper `npm run build` at **`builtAt` `2026-12-26T15:58:32.399Z`**, entry **`assets/index-B8uC6nRe.js`**, `appVersion` `0.1.0-alpha.4`, `commit` `38b5b6e7`, `dev: false`, precache 121 entries / 4661.64 KiB.
+**Build stamp (fix tree `a2c604691`):** keeper release build from `npm run verify:gates` at **`builtAt` `2026-12-26T16:05:06.928Z`**, entry **`assets/index-BcN4fNKV.js`**, `appVersion` `0.1.0-alpha.4`, `commit` `a2c60469`, `dev: false`.
 
 **Checked first, not repeated (one line):** shape 34 (`SHAPE-34-CLOCK-ZONE-2026-12-26.md`) already covers the device clock and time-zone moves of new-record defaults (Breeding Date, care Entry date, Task due date), expected kindling and auto-scheduled task dates, print `Generated`/`Issued` footers on Pedigree, Birth Certificate and Breeding Certificate, task `Today`/`Due`/`Overdue` words, and the clock-skew warning; those rows are skipped here. New in this page: UTC-timestamp slices that show or save a wrong day, raw-clock defaults outside shape 34, 12-hour/US-order displays, English month/day/week and US holiday assumptions, and file names built for print or download.
 
