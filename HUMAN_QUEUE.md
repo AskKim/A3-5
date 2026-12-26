@@ -910,6 +910,17 @@ These cannot be proven in a preview: they need an installed build, a real phone,
 - **evidence:**
   - `android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/NativeBackupVault.kt` :: SECURITY NOTE: snapshots are stored as plaintext files
 
+### Decide whether to build the iOS host wrapper code
+
+- **id:** `hold-ios-host-wrapper-code`
+- **tier:** `soft`
+- **summary:** The Apple wrapper (iOS and macOS) is a blueprint only: no Swift host implementation exists in this repo. Preflight findings that live in iOS host code cannot be fixed in host code until the wrapper is built.
+- **action:** Answer yes to commission the Swift/WKWebView host implementation, or leave the Apple wrapper parked as a blueprint.
+- **done when:** The iOS host wrapper code exists and implements the Apple wrapper contracts, or you have parked the wrapper as a blueprint.
+- **note:** PREFLIGHT-WARTS-2026-12-25 R7; owner row per Bo’s 2026-12-25 decisions.
+- **evidence:**
+  - `apple-wrapper/README.md` :: No Swift host implementation exists in this repo yet
+
 ## Navigation, home and Settings doors
 
 <!-- human-queue-section: calls-nav -->

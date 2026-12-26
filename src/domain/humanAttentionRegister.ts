@@ -2492,6 +2492,23 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         note: 'PREFLIGHT-WARTS-2026-12-25 R4; Bo held the AGENTS.md trim on 2026-12-25.',
         evidence: [{ path: 'AGENTS.md', contains: 'PLANS: mine=' }],
       },
+      {
+        id: 'hold-ios-host-wrapper-code',
+        title: 'Decide whether to build the iOS host wrapper code',
+        summary:
+          'The Apple wrapper (iOS and macOS) is a blueprint only: no Swift host implementation exists in this repo. Preflight findings that live in iOS host code cannot be fixed in host code until the wrapper is built.',
+        action:
+          'Answer yes to commission the Swift/WKWebView host implementation, or leave the Apple wrapper parked as a blueprint.',
+        doneWhen: 'The iOS host wrapper code exists and implements the Apple wrapper contracts, or you have parked the wrapper as a blueprint.',
+        tier: 'soft',
+        note: 'PREFLIGHT-WARTS-2026-12-25 R7; owner row per Bo’s 2026-12-25 decisions.',
+        evidence: [
+          {
+            path: 'apple-wrapper/README.md',
+            contains: 'No Swift host implementation exists in this repo yet',
+          },
+        ],
+      },
 ]);
 
 const REGISTER_SECTION_DEFS: readonly {
@@ -2682,6 +2699,7 @@ const REGISTER_SECTION_DEFS: readonly {
       'device-share-sheet',
       'device-calendar-final-check',
       'hold-native-backup-vault-plaintext',
+      'hold-ios-host-wrapper-code',
     ],
   },
   {
