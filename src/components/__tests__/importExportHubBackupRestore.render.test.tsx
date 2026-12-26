@@ -679,6 +679,35 @@ describe('restore preview and commit', () => {
     expect(onImportJson).not.toHaveBeenCalled();
   });
 
+  it('RESTORE-REPLACE-SINGULAR-WARNING-1: says one existing local animal is not in this backup', async () => {
+    const onImportJson = vi.fn(async () => undefined);
+    inspectionOverride = {
+      ...inspection,
+      fileName: 'old-phone-backup.json',
+      replaceImpact: {
+        currentAnimalCount: 2,
+        currentActiveAnimalCount: 2,
+        currentArchivedAnimalCount: 0,
+        currentPhotoCount: 0,
+        netAnimalDelta: -1,
+        currentAnimalsNotInIncoming: 1,
+        droppedAnimals: [{ id: 'drop-1', name: 'Dropped Doe', registrationNumber: '' }],
+      },
+    };
+    renderHub({ initialSection: 'imports', onImportJson });
+
+    const file = new File(['{"animals":[],"settings":{}}'], 'old-phone-backup.json', {
+      type: 'application/json',
+    });
+    const inputs = document.querySelectorAll('input[type="file"]');
+    fireEvent.change(inputs[1] as HTMLInputElement, { target: { files: [file] } });
+
+    const region = await screen.findByRole('region', { name: /Backup check/i });
+    expect(region.textContent).toMatch(/1\s+existing local animal is not in this backup/);
+    expect(region.textContent).not.toMatch(/1\s+existing local animals/);
+    expect(onImportJson).not.toHaveBeenCalled();
+  });
+
   it('RESTORE-DROP-LIST-LONG-1: caps a large dropped-animal list and keeps every name one tap away', async () => {
     const onImportJson = vi.fn(async () => undefined);
     const droppedAnimals = Array.from({ length: 3440 }, (_, index) => ({
