@@ -92,14 +92,12 @@ The one row here that only you can do is the press itself. The rest are proofs a
 
 - **id:** `hold-release-time-checks`
 - **tier:** `hard`
-- **summary:** Release-time checks cannot run in an agent pass: the `ver-update` and `release-recovery` reports belong to the release run, the Android `versionCode` must be greater than the last shipped APK, and the post-deploy smoke test runs only after the live deploy.
-- **action:** Before a release, read the `ver-update` and `release-recovery` reports, confirm the five version strings, schema pair and Android `versionCode`, confirm the rollback routes are `ROLLBACK-READY`, then run the post-deploy smoke test on the live site.
-- **done when:** Both reports are current and PASS, the `versionCode` is higher than the last shipped APK, and the post-deploy smoke test passes.
-- **note:** PREFLIGHT-WARTS-2026-12-25 R10; release-time owner row per Bo’s 2026-12-25 decisions.
+- **summary:** Release-time checks need the release run: the `ver-update` and `release-recovery` reports, Android `versionCode`, and the live smoke test.
+- **action:** At release, check both reports, the version strings, schema pair, `versionCode` and `ROLLBACK-READY` routes, then smoke-test the live site.
+- **done when:** Both reports PASS, `versionCode` is above the last shipped APK, and the live smoke test passes.
 - **evidence:**
   - `prompts/preflight/uni/run/release-check-p2.md` :: versionCode
   - `prompts/preflight/uni/run/release-recovery.md` :: ROLLBACK-READY
-
 ## Version, V4 and modules
 
 <!-- human-queue-section: version-v4 -->
@@ -655,28 +653,24 @@ Choices about repo gates, branches, prompts and old folders and branches that wa
 - **evidence:**
   - `docs/agent/team/wire/bo.md` :: Moved two owner calls from Bo's task list into the human queue
 
-### Decide whether the release workflow keeps its npm fallback
+### Decide the release workflow npm fallback
 
 - **id:** `hold-release-yml-npm-ci-fallback`
 - **tier:** `soft`
-- **summary:** The release workflow runs `npm ci || npm install --legacy-peer-deps`, so a lockfile failure can fall back to a peer-dependency-forcing install. The preflight security check flags this fallback as a medium finding; removing it changes a workflow, so it needs your yes.
-- **action:** Answer yes to drop the fallback so a failed `npm ci` fails the release job, or keep the fallback.
-- **done when:** `.github/workflows/release.yml` installs with `npm ci` alone, or you have accepted the fallback.
-- **note:** PREFLIGHT-WARTS-2026-12-25 R8; Bo held the workflow edit on 2026-12-25.
+- **summary:** `release.yml` falls back to `npm install --legacy-peer-deps` when `npm ci` fails; preflight flags it medium. Dropping the fallback changes a workflow.
+- **action:** Say yes to drop the fallback so a failed `npm ci` fails the release, or keep it.
+- **done when:** `release.yml` uses `npm ci` alone, or you accept the fallback.
 - **evidence:**
-  - `.github/workflows/release.yml` :: npm ci || npm install --legacy-peer-deps
-
+  - `.github/workflows/release.yml` :: npm install --legacy-peer-deps
 ### Decide the AGENTS.md trim
 
 - **id:** `hold-agents-md-trim`
 - **tier:** `soft`
-- **summary:** `AGENTS.md` repeats rule wording the preflight sweep found can be trimmed. It sits under its 24,000 B budget, but the trim changes the canonical rule file every platform loads, so Bo held it for the owner.
-- **action:** Answer yes to trim the repeated wording in `AGENTS.md`, or keep the file as it is.
-- **done when:** `AGENTS.md` is trimmed with every gate still green, or you have accepted it as it is.
-- **note:** PREFLIGHT-WARTS-2026-12-25 R4; Bo held the AGENTS.md trim on 2026-12-25.
+- **summary:** Preflight found repeated wording in `AGENTS.md` that can be trimmed; Bo held the edit for you.
+- **action:** Say yes to trim the repeated wording, or keep `AGENTS.md` as it is.
+- **done when:** `AGENTS.md` is trimmed with gates green, or you accept it as is.
 - **evidence:**
   - `AGENTS.md` :: PLANS: mine=
-
 ## Accounts and secrets
 
 <!-- human-queue-section: accounts -->
@@ -916,24 +910,20 @@ These cannot be proven in a preview: they need an installed build, a real phone,
 
 - **id:** `hold-native-backup-vault-plaintext`
 - **tier:** `soft`
-- **summary:** `NativeBackupVault.kt` mirrors backup files into the app-private sandbox as plaintext files, so a rooted or compromised device can read them.
-- **action:** Choose whether the Android vault encrypts its copies at rest, or record the accepted risk and the in-app warning in `docs/THREAT_MODEL.md` §10.
-- **done when:** The vault encrypts its copies at rest, or the accepted risk is written down and the warning is shown.
-- **note:** PREFLIGHT-WARTS-2026-12-25 R8; owner row per Bo’s 2026-12-25 decisions.
+- **summary:** `NativeBackupVault.kt` copies backups into the app sandbox as plaintext, readable on a rooted device.
+- **action:** Choose encryption at rest, or record the accepted risk and warning in `docs/THREAT_MODEL.md` §10.
+- **done when:** The vault encrypts at rest, or the risk is recorded and warned.
 - **evidence:**
   - `android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/NativeBackupVault.kt` :: SECURITY NOTE: snapshots are stored as plaintext files
-
 ### Decide whether to build the iOS host wrapper code
 
 - **id:** `hold-ios-host-wrapper-code`
 - **tier:** `soft`
-- **summary:** The Apple wrapper (iOS and macOS) is a blueprint only: no Swift host implementation exists in this repo. Preflight findings that live in iOS host code cannot be fixed in host code until the wrapper is built.
-- **action:** Answer yes to commission the Swift/WKWebView host implementation, or leave the Apple wrapper parked as a blueprint.
-- **done when:** The iOS host wrapper code exists and implements the Apple wrapper contracts, or you have parked the wrapper as a blueprint.
-- **note:** PREFLIGHT-WARTS-2026-12-25 R7; owner row per Bo’s 2026-12-25 decisions.
+- **summary:** The Apple wrapper is a blueprint only; no Swift host code exists yet, so iOS host findings wait on the wrapper.
+- **action:** Say yes to build the Swift/WKWebView host, or park the wrapper as a blueprint.
+- **done when:** The iOS host wrapper exists and meets the Apple contracts, or stays parked.
 - **evidence:**
   - `apple-wrapper/README.md` :: No Swift host implementation exists in this repo yet
-
 ## Navigation, home and Settings doors
 
 <!-- human-queue-section: calls-nav -->
