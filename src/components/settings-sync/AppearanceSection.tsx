@@ -8,13 +8,14 @@
 
 import { CLASSES } from './settingsClasses';
 import {
+  Check,
   Moon,
   Palette,
   RotateCcw,
   Sun,
 } from 'lucide-react';
 
-import { lowContrastThemePairs, WARM_THEME_PRESETS } from '../../domain/themePalette';
+import { lowContrastThemePairs, resolveActiveThemePreset, WARM_THEME_PRESETS } from '../../domain/themePalette';
 
 import { useRef, useState } from 'react';
 import type { SettingsSyncBindings } from './useSettingsSyncBindings';
@@ -51,6 +52,9 @@ export function AppearanceSection(props: AppearanceSectionProps) {
     fn();
   };
 
+  const activePreset = resolveActiveThemePreset(customColors);
+  const activeThemeLabel = `${isDark ? 'Dark' : 'Light'} · ${activePreset?.name ?? 'Custom colours'}`;
+
   return (
     <>
             <SettingsSectionFrame
@@ -58,7 +62,7 @@ export function AppearanceSection(props: AppearanceSectionProps) {
               id="appearance"
               icon={Palette}
               title="Appearance & Custom Color Studio"
-              meta={isDark ? 'Dark · Woodland' : 'Light · Warm Parchment'}
+              meta={isDark ? 'Dark mode' : 'Light mode'}
               description="Light & dark display modes, theme palette presets, display options, and custom theme color pickers"
               open={subunitOpen.appearance}
               onToggle={() => toggleSubunit('appearance')}
@@ -119,6 +123,7 @@ export function AppearanceSection(props: AppearanceSectionProps) {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
         {WARM_THEME_PRESETS.map((preset) => {
+          const isActive = activePreset?.id === preset.id;
           const pBg = isDark ? preset.colors.darkSurface : preset.colors.lightSurface;
           const pPrimary = isDark ? preset.colors.darkPrimary : preset.colors.lightPrimary;
           const pAccent = isDark ? preset.colors.darkAccent : preset.colors.lightAccent;
@@ -130,10 +135,13 @@ export function AppearanceSection(props: AppearanceSectionProps) {
               type="button"
               disabled={blockedThemeKey === `preset:${preset.id}`}
               aria-busy={blockedThemeKey === `preset:${preset.id}`}
+              aria-pressed={isActive}
               onClick={() =>
                 runThemeAction(`preset:${preset.id}`, () => handleApplyPreset(preset.colors))
               }
-              className={`settings-theme-preset text-left p-3.5 ${CLASSES.j} ${CLASSES.a} hover:border-[var(--workspace-sage)] transition-colors space-y-1.5 disabled:opacity-55`}
+              className={`settings-theme-preset text-left p-3.5 ${CLASSES.j} ${CLASSES.a} hover:border-[var(--workspace-sage)] transition-colors space-y-1.5 disabled:opacity-55 ${
+                isActive ? 'border-[var(--workspace-sage)] ring-2 ring-[var(--workspace-sage)] ring-offset-2 ring-offset-[var(--workspace-canvas)]' : ''
+              }`}
             >
               <div className={`flex items-start ${CLASSES.H}`}>
                 <span className={`${CLASSES.h} min-w-0 break-words`}>{preset.name}</span>
@@ -150,6 +158,12 @@ export function AppearanceSection(props: AppearanceSectionProps) {
               <p className={CLASSES.b}>
                 {preset.description}
               </p>
+              {isActive && (
+                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--workspace-sage)]">
+                  <Check className="w-3 h-3" aria-hidden="true" />
+                  <span>Selected</span>
+                </span>
+              )}
             </button>
           );
         })}

@@ -194,6 +194,22 @@ export const WARM_THEME_PRESETS: ThemePresetOption[] = [
 ];
 
 /**
+ * Returns the preset whose ten colours match the stored custom colours, case-insensitively.
+ * Empty stored colours mean the default preset. A hand-edited colour returns undefined.
+ */
+export function resolveActiveThemePreset(custom?: CustomThemeColors): ThemePresetOption | undefined {
+  const keys = Object.keys(DEFAULT_WARM_THEME_COLORS) as (keyof CustomThemeColors)[];
+  const hasStoredColor = keys.some((key) => Boolean(custom?.[key]));
+  return WARM_THEME_PRESETS.find((preset) =>
+    keys.every((key) => {
+      const stored = (hasStoredColor ? custom?.[key] : undefined) || DEFAULT_WARM_THEME_COLORS[key];
+      const target = preset.colors[key] || DEFAULT_WARM_THEME_COLORS[key];
+      return stored.toUpperCase() === target.toUpperCase();
+    })
+  );
+}
+
+/**
  * Linearly mixes two `#RRGGBB` colors (`weight` 0 = `hexA`, 1 = `hexB`).
  */
 export function mixHex(hexA: string, hexB: string, weight: number): string {
