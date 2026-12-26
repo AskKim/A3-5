@@ -10,14 +10,14 @@
  *
  * Thin composer only (IMP-4xx): the bodies live in `collectionFinanceActions.ts`,
  * `collectionClientRegisterActions.ts`, `collectionLogActions.ts`,
- * `collectionJudgeNotebookActions.ts`, `collectionCrmReminderActions.ts` and
- * `collectionBackupImportActions.ts`, each a hook that takes this same `CollectionActionsDeps`.
+ * `collectionJudgeNotebookActions.ts`, `collectionCrmReminderActions.ts`,
+ * `collectionBackupImportActions.ts` and `collectionReservationSale.ts`, each a hook that takes
+ * this same `CollectionActionsDeps`.
  * The returned key set and order are unchanged, and so is every callback's dependency array and the
  * position of the `useReservationSale` call — the store wires this object straight into its frozen
  * 200-key return, and `collectionActions.test.tsx` pins the shape.
  */
 
-import { requireAdapter } from '../../domain/models/helpers';
 import type { CollectionActionsDeps } from './collectionActionDeps';
 import { useCollectionBackupImportActions } from './collectionBackupImportActions';
 import { useCollectionClientRegisterActions } from './collectionClientRegisterActions';
@@ -25,47 +25,18 @@ import { useCollectionCrmReminderActions } from './collectionCrmReminderActions'
 import { useCollectionFinanceActions } from './collectionFinanceActions';
 import { useCollectionJudgeNotebookActions } from './collectionJudgeNotebookActions';
 import { useCollectionLogActions } from './collectionLogActions';
-import { useReservationSale } from './useReservationSale';
-import { getAdjustedNowIsoUtc } from '../../storage/storageProtection';
+import { useCollectionReservationSale } from './collectionReservationSale';
 
 export type { CollectionActionsDeps } from './collectionActionDeps';
 
 export function useCollectionActions(deps: CollectionActionsDeps) {
-  const {
-    adapterRef,
-    snapshot,
-    snapshotRef,
-    deviceId,
-    nextEntityRev,
-    allocateNextLogicalCounter,
-    notify,
-    reportPersistenceFailure,
-    enqueueStoreMutation,
-    reloadFromAdapter,
-    recordOutboxOps,
-  } = deps;
-
   const finance = useCollectionFinanceActions(deps);
   const clientRegisters = useCollectionClientRegisterActions(deps);
   const logs = useCollectionLogActions(deps);
   const judgeNotebook = useCollectionJudgeNotebookActions(deps);
   const crmReminders = useCollectionCrmReminderActions(deps);
   const backupImports = useCollectionBackupImportActions(deps);
-
-  const { completeReservationSale } = useReservationSale({
-    enqueueStoreMutation,
-    snapshotRef,
-    fallbackSnapshot: snapshot,
-    getAdapter: () => requireAdapter(adapterRef),
-    deviceId,
-    nextEntityRev,
-    allocateNextLogicalCounter,
-    nowIsoUtc: getAdjustedNowIsoUtc,
-    recordOutboxOps,
-    reloadFromAdapter,
-    notify,
-    reportPersistenceFailure,
-  });
+  const { completeReservationSale } = useCollectionReservationSale(deps);
 
   return {
     completeReservationSale,
@@ -77,4 +48,3 @@ export function useCollectionActions(deps: CollectionActionsDeps) {
     ...backupImports,
   };
 }
-

@@ -9,76 +9,17 @@
 
 import React, { useCallback, useEffect, useId, useState } from 'react';
 
-import {
-  ImageOptimizationPresetId,
-} from '../../domain/imageOptimizationSpec';
-import {
-  CalendarSyncSettings,
-  normalizeCalendarAlarmList,
-  normalizeCalendarSyncSettings,
-  normalizeCurrencyCode,
-  WeightUnit,
-  WorkspaceSettings,
-  selectOpenTasks,
-} from '../../domain/models';
-import {
-  CustomThemeColors,
-  DEFAULT_WARM_THEME_COLORS,
-  resolveActiveThemeName,
-} from '../../domain/themePalette';
-import { sanitizeSafeRasterImageDataUrl } from '../../domain/inputSanitization';
-import { localSaveNotice } from '../../app/localSaveNotice';
-import { isAppRouteEnabled } from '@app/ModuleHider';
-
-
-import {
-  buildGoogleCalendarIcsExport,
-  fetchAllGoogleCalendarData,
-  fetchUpcomingGoogleCalendarEvents,
-  getGoogleCalendarAccessToken,
-  hasShippedGoogleCalendarClientId,
-  setGoogleCalendarAccessToken,
-  shareGoogleCalendarIcsFile,
-  type GoogleCalendarEventRecord,
-  type GoogleCalendarEventSummary,
-} from '@app/pedigreeCalendarClient';
-import { buildCalendarImportBreedingWriter } from '../calendarImportWrite';
-import {
-  normalizeCalendarImportSettings,
-} from '../../domain/calendarImportSettings';
-import { getImageOptimizerPort } from '../../app/ports/imageOptimizer';
+import { normalizeCurrencyCode, selectOpenTasks } from '../../domain/models';
 import type { SettingsAndSyncScreenProps, SettingsSectionId, SettingsSubunitId } from './settingsSyncTypes';
-import {
-  buildCalendarImportSample,
-  calendarImportSampleGuidance,
-} from '../../domain/calendarImportSample';
-import { useSettingsViewDerived } from './useSettingsViewDerived';
-import { useSettingsSyncFormState } from './useSettingsSyncFormState';
-import { useSettingsCalendarImportState } from './useSettingsCalendarImportState';
 import {
   SETTINGS_SECTION_IDS,
   createDefaultSettingsSectionOpenMap,
 } from './settingsSyncTypes';
-
-function toGoogleEventSummaries(events: GoogleCalendarEventRecord[]): GoogleCalendarEventSummary[] {
-  return events.map((event) => ({
-    id: `${event.calendarId}:${event.id}`,
-    summary: event.summary,
-    startIso: event.allDay ? event.startDate || '' : event.startDateTime || '',
-    endIso: event.allDay ? event.endDate || '' : event.endDateTime || '',
-    allDay: event.allDay,
-    htmlLink: event.htmlLink,
-  }));
-}
-
-function formatGoogleCalendarError(err: unknown, fallback: string): string {
-  const message = err instanceof Error ? err.message : fallback;
-  if (message === 'GOOGLE_AUTH_EXPIRED')
-    return 'The Google session expired; reconnect or paste a fresh access token.';
-  if (/Google Calendar/.test(message))
-    return `${message} Check your connection; try again.`;
-  return message;
-}
+import { useSettingsViewDerived } from './useSettingsViewDerived';
+import { useSettingsSyncFormState } from './useSettingsSyncFormState';
+import { useSettingsCalendarIntegration } from './useSettingsCalendarIntegration';
+import { buildSettingsSaveFeedback } from './useSettingsSaveFeedback';
+import { buildSettingsAppearanceBindings } from './useSettingsAppearanceBindings';
 
 export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
   const {
@@ -122,194 +63,15 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
   } = props;
   const baseId = useId();
   const { settings, speciesProfiles } = snapshot;
-  const calendarSync = normalizeCalendarSyncSettings(settings.calendarSync);
-  const shippedGoogleClientId = hasShippedGoogleCalendarClientId();
-  // Calendar output is one module: hiding `ics-calendar` removes the integration & alarms subunit,
-  // its jump link, the hand-off button and the cloud-side surfaces that only feed it.
-  const calendarModuleEnabled = isAppRouteEnabled('ics-calendar');
-  // Open task counts and calendar task export point at `tasks` records; hide them with it while
-  // the calendar's own import, destination and alarm controls stay active.
-  const tasksEnabled = isAppRouteEnabled('tasks');
-  // The calendar review hands only the keeper's confirmed rows here. The shared writer saves the
-  // animal a title names, then goes through the store's own cascade: the calendar entry's date is the
-  // bred date, the title's verb is the status, the species profile's gestation sets the due date, and
-  // a store refusal is not counted as created.
-  const createCalendarBreedings = buildCalendarImportBreedingWriter({
-    saveAnimal: saveCalendarAnimal,
-    logBreedingWithCascade: writeCalendarBreeding,
-  });
-  const cloudFoldersEnabled = isAppRouteEnabled('cloud-sync');
-  const peerSyncModuleEnabled = isAppRouteEnabled('p2p-sync');
-  const selectedAlarmOffsets = normalizeCalendarAlarmList(
-    calendarSync.alarmMinutesBeforeList,
-    calendarSync.alarmMinutesBefore
-  );
-
-  const updateCalendarSync = (patch: Partial<CalendarSyncSettings>) => {
-    onUpdateSettings(
-      { calendarSync: { ...calendarSync, ...patch } },
-      { silent: true }
-    );
-  };
-
-  const calendarImport = normalizeCalendarImportSettings(settings.calendarImport);
-  const updateCalendarImport = (patch: Partial<typeof calendarImport>) => {
-    onUpdateSettings(
-      { calendarImport: normalizeCalendarImportSettings({ ...calendarImport, ...patch }) },
-      { silent: true }
-    );
-  };
-
-  const openCalendarImport = (icsText?: string) => {
-    setCalendarImportNotice('');
-    setCalendarImportSample(icsText);
-    setCalendarImportOpen(true);
-  };
-
-  /**
-   * The walk-through calendar: built from this herd, so every row in the review is a real case. A
-   * sample that cannot match is never built — the review opens and says what to set first, which is
-   * the dead end this button used to walk a keeper into.
-   */
-  const startSampleCalendarImport = () => {
-    const sample = buildCalendarImportSample({
-      speciesProfiles,
-      animals: snapshot.animals,
-      settings: calendarImport,
-    });
-    if (sample.blocked) {
-      openCalendarImport();
-      setCalendarImportNotice(calendarImportSampleGuidance(sample.blocked));
-      return;
-    }
-    openCalendarImport(sample.ics);
-  };
-
-  const toggleAlarmOffset = (minutes: number) => {
-    const exists = selectedAlarmOffsets.includes(minutes);
-    const nextList = exists
-      ? selectedAlarmOffsets.filter((m) => m !== minutes)
-      : [...selectedAlarmOffsets, minutes];
-    const normalized =
-      nextList.length > 0
-        ? normalizeCalendarAlarmList(nextList, calendarSync.alarmMinutesBefore)
-        : selectedAlarmOffsets;
-    updateCalendarSync({
-      alarmMinutesBeforeList: normalized,
-      alarmMinutesBefore: normalized[0] ?? calendarSync.alarmMinutesBefore,
-    });
-  };
-
-  // Google Calendar connection without Firebase: a PKCE redirect for the owner's own OAuth Client
-  // ID, a pasted short-lived token for a build that cannot redirect, and a read-only event preview.
-  const [
-    googleTokenDraft, setGoogleTokenDraft, calendarImportOpen, setCalendarImportOpen,
-    calendarImportSample, setCalendarImportSample, calendarImportNotice, setCalendarImportNotice,
-    calendarImportEvents, setCalendarImportEvents, googleEvents, setGoogleEvents,
-    googleEventsBusy, setGoogleEventsBusy, googleEventsError, setGoogleEventsError,
-    googleCalendarNotice, setGoogleCalendarNotice,
-  ] = useSettingsCalendarImportState();
-
-  const connectGoogleCalendarNow = async (clientId?: string) => {
-    if (!onConnectGoogleCalendar) return;
-    await onConnectGoogleCalendar(clientId);
-  };
-
-  const applyGoogleTokenDraft = async () => {
-    const clean = googleTokenDraft.trim();
-    if (!clean) return;
-    try {
-      setGoogleCalendarAccessToken(clean);
-    } catch (err) {
-      // Reported, not swallowed: the failure reaches the owner and the draft is kept.
-      setGoogleEventsError(err instanceof Error ? err.message : 'That token could not be used. Paste a fresh token or reconnect.');
-      return;
-    }
-    setGoogleTokenDraft('');
-    setGoogleEventsError(null);
-    await connectGoogleCalendarNow();
-  };
-
-  const runGoogleCalendarAction = async (
-    fallback: string,
-    action: (token: string) => Promise<void>
-  ) => {
-    const token = getGoogleCalendarAccessToken();
-    if (!token) {
-      setGoogleEventsError('Connect Google Calendar first.');
-      return;
-    }
-    setGoogleEventsBusy(true);
-    setGoogleEventsError(null);
-    try {
-      await action(token);
-    } catch (err) {
-      // Reported in the panel below the button, which is the only place the owner reads it.
-      setGoogleEventsError(formatGoogleCalendarError(err, fallback));
-    } finally {
-      setGoogleEventsBusy(false);
-    }
-  };
-
-  const readUpcomingGoogleEvents = () =>
-    runGoogleCalendarAction('Could not read Google Calendar.', async (token) => {
-      const events = await fetchUpcomingGoogleCalendarEvents({
-        accessToken: token,
-        calendarId: calendarSync.googleCalendarId,
-        days: 14,
-      });
-      setGoogleEvents(events);
-    });
-
-  // Reviewing the fetched entries is click-only and offline: the events already in memory become
-  // review rows through the same matcher an `.ics` file uses, and no request is made here.
-  const reviewGoogleCalendarEventsFrom = (events: GoogleCalendarEventSummary[]) => {
-    if (events.length === 0) return;
-    setCalendarImportNotice('');
-    setCalendarImportSample(undefined);
-    setCalendarImportEvents(
-      events.map((event) => ({
-        id: event.id,
-        summary: event.summary,
-        dateIso: event.startIso,
-        allDay: event.allDay,
-      }))
-    );
-    setCalendarImportOpen(true);
-  };
-
-  const reviewGoogleCalendarEvents = () => reviewGoogleCalendarEventsFrom(googleEvents);
-
-  const downloadGoogleCalendarIcs = () =>
-    runGoogleCalendarAction('Could not download Google Calendar.', async (token) => {
-      setGoogleCalendarNotice(null);
-      const data = await fetchAllGoogleCalendarData({ accessToken: token });
-      setGoogleEvents(toGoogleEventSummaries(data.events));
-      const ics = buildGoogleCalendarIcsExport({ events: data.events });
-      const outcome = await shareGoogleCalendarIcsFile({
-        filename: ics.suggestedFilename,
-        content: ics.icsText,
-      });
-      if (outcome === 'cancelled') {
-        setGoogleCalendarNotice('Google Calendar download canceled.');
-        return;
-      }
-      setGoogleCalendarNotice(
-        `${outcome === 'shared' ? 'Shared' : 'Saved'} ${data.events.length} Google Calendar event${
-          data.events.length === 1 ? '' : 's'
-        } as an .ics file.`
-      );
-    });
-
-  const importGoogleCalendarEvents = () =>
-    runGoogleCalendarAction('Could not read Google Calendar.', async (token) => {
-      setGoogleCalendarNotice(null);
-      const data = await fetchAllGoogleCalendarData({ accessToken: token });
-      const summaries = toGoogleEventSummaries(data.events);
-      setGoogleEvents(summaries);
-      reviewGoogleCalendarEventsFrom(summaries);
-    });
-
+  const calendar = useSettingsCalendarIntegration(props);
+  const {
+    calendarModuleEnabled,
+    tasksEnabled,
+    cloudFoldersEnabled,
+    peerSyncModuleEnabled,
+    createCalendarBreedings,
+    ...calendarRest
+  } = calendar;
   const openDatedTasks = tasksEnabled
     ? selectOpenTasks(snapshot.tasks, { requireRealDueDate: true })
     : [];
@@ -378,22 +140,58 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     saveNoticeTimerRef,
   ] = useSettingsSyncFormState(settings);
 
-  const view = useSettingsViewDerived({
-    snapshot,
-    storageStatus,
+  const saveFeedback = buildSettingsSaveFeedback([
+    workspaceName, breederName, breederEmail, breederPhone, breederAddress, breederLocation,
+    breederZip, breederCountry, breederWebsite, showcaseTagline, preferredUnit, setPreferredUnit,
+    currencyCode, setCurrencyCode, defaultSpecies, setDefaultSpecies, pinnedLandingSpecies,
+    setPinnedLandingSpecies, defaultGenerations, setDefaultGenerations, imageOptimizationPreset,
+    setImageOptimizationPreset, includePhotoOnPedigree, setIncludePhotoOnPedigree,
+    showShowBreederTerms, setShowShowBreederTerms, breederLogoDataUrl, autoOffloadRetiredToOpfs,
+    setAutoOffloadRetiredToOpfs, enableJudgeNotebook, setEnableJudgeNotebook, savedNotice,
+    setSavedNotice, savedError, setSavedError, saveNoticeTimerRef, onUpdateSettings,
+  ]);
+  const appearance = buildSettingsAppearanceBindings([
+    settings,
+    breederLogoDataUrl,
+    setBreederLogoDataUrl,
+    logoUploading,
+    setLogoUploading,
+    logoClearing,
+    setLogoClearing,
+    logoError,
+    setLogoError,
+    onUpdateSettings,
+    saveFeedback[0],
+  ]);
+  const [
+    triggerSavedFeedback,
+    saveIdentityPreferences,
+    savePreferredUnit,
+    saveCurrencyCode,
+    saveDefaultSpecies,
+    savePinnedLandingSpecies,
+    saveDefaultGenerations,
+    saveImageOptimizationPreset,
+    saveIncludePhotoOnPedigree,
+    saveShowShowBreederTerms,
+    saveAutoOffloadRetiredToOpfs,
+    saveEnableJudgeNotebook,
+    handleSavePreferences,
+  ] = saveFeedback;
+  const { safeSettingsLogoDataUrl, ...appearanceRest } = appearance;
+
+  const view = useSettingsViewDerived(
+    props,
     opfsSupported,
     opfsVaultBackups,
     rollingBackups,
     breederLogoDataUrl,
-    onOpenAbout,
-    onOpenImportExportHub,
-    onOpenHealthReference,
     calendarModuleEnabled,
     cloudFoldersEnabled,
     peerSyncModuleEnabled,
     setShowInternalAboutModal,
-    setShowPromptsModal,
-  });
+    setShowPromptsModal
+  );
 
   useEffect(() => {
     if (openAddSpeciesOnMount) {
@@ -422,7 +220,7 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     setImageOptimizationPreset(settings.imageOptimizationPreset || 'balanced');
     setIncludePhotoOnPedigree(Boolean(settings.includePhotoOnPedigree));
     setShowShowBreederTerms(settings.showShowBreederTerms !== false);
-    setBreederLogoDataUrl(sanitizeSafeRasterImageDataUrl(settings.breederLogoDataUrl));
+    setBreederLogoDataUrl(safeSettingsLogoDataUrl);
     setAutoOffloadRetiredToOpfs(Boolean(settings.autoOffloadRetiredToOpfs));
     setEnableJudgeNotebook(Boolean(settings.enableJudgeNotebook));
   }, [settings]);
@@ -435,329 +233,43 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     };
   }, []);
 
-  const isDark = settings.themeMode === 'dark';
-  const customColors: CustomThemeColors = settings.customColors || {};
-  const activeThemeName = resolveActiveThemeName(customColors);
-
-  const activeColorValue = (key: keyof CustomThemeColors): string => {
-    const val = customColors[key];
-    if (val && /^#[0-9a-fA-F]{6}$/.test(val)) return val.toUpperCase();
-    return DEFAULT_WARM_THEME_COLORS[key];
-  };
-
-  const handleColorPick = (key: keyof CustomThemeColors, hex: string) => {
-    if (!/^#[0-9a-fA-F]{6}$/.test(hex)) return;
-    onUpdateSettings(
-      {
-        customColors: {
-          ...customColors,
-          [key]: hex.toUpperCase(),
-        },
-      },
-      { silent: true }
-    );
-  };
-
-  const handleApplyPreset = (colors: CustomThemeColors) => {
-    onUpdateSettings({
-      customColors: { ...colors },
-    });
-  };
-
-  const handleResetColors = () => {
-    onUpdateSettings({
-      customColors: {},
-    });
-  };
-
-  const SAVE_FAILED_MESSAGE = 'Preferences were not saved. Free some space, then try again.';
-
-  const triggerSavedError = (msg: string) => {
-    if (saveNoticeTimerRef.current !== null) {
-      window.clearTimeout(saveNoticeTimerRef.current);
-      saveNoticeTimerRef.current = null;
-    }
-    setSavedNotice(null);
-    setSavedError(msg);
-  };
-
-  const triggerSavedFeedback = (msg = 'Preferences saved successfully.') => {
-    if (saveNoticeTimerRef.current !== null) {
-      window.clearTimeout(saveNoticeTimerRef.current);
-    }
-    setSavedError(null);
-    setSavedNotice(localSaveNotice(msg));
-    saveNoticeTimerRef.current = window.setTimeout(() => {
-      setSavedNotice(null);
-      saveNoticeTimerRef.current = null;
-    }, 5000);
-  };
-
-  /** Reports the host's save result: a promise is awaited, and false never shows the saved notice. */
-  const reportSaveResult = (result: Promise<boolean> | void, onSaved: () => void) => {
-    if (result && typeof (result as Promise<boolean>).then === 'function') {
-      void (result as Promise<boolean>).then(
-        (saved) => {
-          if (saved === false) triggerSavedError(SAVE_FAILED_MESSAGE);
-          else onSaved();
-        },
-        () => triggerSavedError(SAVE_FAILED_MESSAGE)
-      );
-      return;
-    }
-    onSaved();
-  };
-
-  const savePreferencePatch = (patch: Partial<WorkspaceSettings>, message?: string) => {
-    reportSaveResult(onUpdateSettings(patch, { silent: true }), () => triggerSavedFeedback(message));
-  };
-
-  const identityPreferencePatch = (): Partial<WorkspaceSettings> => ({
-    workspaceName: workspaceName.trim() || 'My Workspace',
-    workspaceNameOnboarded: true,
-    breederName: breederName.trim(),
-    breederEmail: breederEmail.trim() || undefined,
-    breederPhone: breederPhone.trim() || undefined,
-    breederAddress: breederAddress.trim() || undefined,
-    breederLocation: breederLocation.trim() || undefined,
-    breederZip: breederZip.trim() || undefined,
-    breederCountry: breederCountry.trim() || undefined,
-    breederWebsite: breederWebsite.trim() || undefined,
-    showcaseTagline: showcaseTagline.trim() || undefined,
-  });
-
-  const saveIdentityPreferences = () => {
-    savePreferencePatch(identityPreferencePatch());
-  };
-
-  const makeSaver =
-    <T,>(
-      key: keyof WorkspaceSettings,
-      setValue: (value: T) => void,
-      mapValue?: (value: T) => unknown
-    ) =>
-    (value: T) => {
-      setValue(value);
-      savePreferencePatch({ [key]: mapValue ? mapValue(value) : value });
-    };
-
-  const savePreferredUnit = makeSaver<WeightUnit>('preferredUnit', setPreferredUnit);
-  const saveCurrencyCode = makeSaver<string>('currencyCode', setCurrencyCode, (value) =>
-    normalizeCurrencyCode(value, 'USD')
-  );
-  const saveDefaultSpecies = makeSaver<string>('defaultSpecies', setDefaultSpecies);
-  const savePinnedLandingSpecies = makeSaver<string>(
-    'pinnedLandingSpecies',
-    setPinnedLandingSpecies
-  );
-  const saveDefaultGenerations = makeSaver<3 | 4 | 5 | 6>(
-    'defaultGenerations',
-    setDefaultGenerations
-  );
-  const saveImageOptimizationPreset = makeSaver<ImageOptimizationPresetId>(
-    'imageOptimizationPreset',
-    setImageOptimizationPreset
-  );
-  const saveIncludePhotoOnPedigree = makeSaver<boolean>(
-    'includePhotoOnPedigree',
-    setIncludePhotoOnPedigree
-  );
-  const saveShowShowBreederTerms = makeSaver<boolean>(
-    'showShowBreederTerms',
-    setShowShowBreederTerms
-  );
-  const saveAutoOffloadRetiredToOpfs = makeSaver<boolean>(
-    'autoOffloadRetiredToOpfs',
-    setAutoOffloadRetiredToOpfs
-  );
-  const saveEnableJudgeNotebook = makeSaver<boolean>(
-    'enableJudgeNotebook',
-    setEnableJudgeNotebook
-  );
-
-  const handleSavePreferences = (e: React.FormEvent) => {
-    e.preventDefault();
-    reportSaveResult(
-      onUpdateSettings({
-        ...identityPreferencePatch(),
-        preferredUnit,
-        currencyCode: normalizeCurrencyCode(currencyCode, 'USD'),
-        defaultSpecies,
-        pinnedLandingSpecies,
-        defaultGenerations,
-        imageOptimizationPreset,
-        includePhotoOnPedigree,
-        showShowBreederTerms,
-        breederLogoDataUrl: breederLogoDataUrl || undefined,
-        autoOffloadRetiredToOpfs,
-        enableJudgeNotebook,
-      }),
-      () => triggerSavedFeedback()
-    );
-  };
-
-  const handleUploadBreederLogo = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
-    setLogoError(null);
-    setLogoUploading(true);
-    try {
-      const optimized = await getImageOptimizerPort().optimizeImageFile(file, 'compact');
-      const nextUrl = sanitizeSafeRasterImageDataUrl(
-        optimized.thumbnailDataUrl || optimized.dataUrl
-      );
-      if (!nextUrl) {
-        throw new Error('Could not process the selected logo image.');
-      }
-      setBreederLogoDataUrl(nextUrl);
-      const saved = await onUpdateSettings({ breederLogoDataUrl: nextUrl }, { silent: true });
-      if (saved === false) {
-        setLogoError('Could not save the logo. Free some space, then try again.');
-        return;
-      }
-      triggerSavedFeedback('Logo uploaded and saved.');
-    } catch {
-      // Reported beside the upload control, which is where the owner retries from.
-      setLogoError('Could not use the selected logo image. Choose a JPG, PNG, or WebP image and try again.');
-    } finally {
-      setLogoUploading(false);
-    }
-  };
-
-  const handleClearBreederLogo = () => {
-    if (logoClearing) return;
-    setLogoError(null);
-    setLogoClearing(true);
-    setBreederLogoDataUrl('');
-    const report = (saved?: boolean) => {
-      setLogoClearing(false);
-      if (saved === false) {
-        setLogoError('Could not remove the logo. Free some space, then try again.');
-        return;
-      }
-      triggerSavedFeedback('Logo removed.');
-    };
-    const result = onUpdateSettings({ breederLogoDataUrl: undefined }, { silent: true });
-    if (result && typeof (result as Promise<boolean>).then === 'function') {
-      void (result as Promise<boolean>).then(report, () => report(false));
-      return;
-    }
-    report();
-  };
-
-  const colorPickerBase: Array<{
-    suffix: 'Primary' | 'Accent' | 'Male' | 'Canvas' | 'Surface';
-    label: string;
-    hint: string;
-    darkLabel?: string;
-    darkHint?: string;
-  }> = [
-    {
-      suffix: 'Primary',
-      label: 'Primary Action Fill',
-      hint: 'Main buttons & active lineage outlines',
-    },
-    {
-      suffix: 'Accent',
-      label: 'Warm Copper / Dam Chip',
-      hint: 'Selected filter chips, nav tabs & Dam line',
-    },
-    {
-      suffix: 'Male',
-      label: 'Sire / Male Accent',
-      hint: 'Sire pedigree Bezier curves & male tags',
-    },
-    {
-      suffix: 'Canvas',
-      label: 'Parchment Background',
-      hint: 'Warm outer page background',
-      darkLabel: 'Page Background',
-      darkHint: 'Deep outer page background',
-    },
-    {
-      suffix: 'Surface',
-      label: 'Card & Panel Surface',
-      hint: 'Elevated cards, header & modals',
-    },
-  ];
-  const colorPickersForMode: Array<{
-    key: keyof CustomThemeColors;
-    label: string;
-    hint: string;
-  }> = colorPickerBase.map(({ suffix, label, hint, darkLabel, darkHint }) => ({
-    key: `${isDark ? 'dark' : 'light'}${suffix}`,
-    label: isDark ? darkLabel ?? label : label,
-    hint: isDark ? darkHint ?? hint : hint,
-  }));
-
   return {
     ...props,
     ...view,
-    snapshot,
-    activeSpeciesName,
-    storageStatus,
-    backupStatus,
-    openAddSpeciesOnMount,
-    onConsumedOpenAddSpecies,
-    onUpdateSettings,
-    onSaveSpecies,
-    onDeleteSpecies,
-    onDownloadTimestampedSpeciesBackup,
-    onExportTasksToCalendar,
-    onCreateCalendarBreedings: createCalendarBreedings,
+    ...calendarRest,
+    ...appearanceRest,
     googleAuthConnected,
     googleUserEmail,
     googleCalendars,
     googleSyncBusy,
-    onConnectGoogleCalendar,
-    onDisconnectGoogleCalendar,
-    onRefreshGoogleCalendars,
-    deviceCapability,
     opfsSupported,
     opfsVaultBackups,
     rollingBackups,
-    onOpenImportExportHub,
-    onBackToWorkspace,
-    onOpenDevelopment,
-    onOpenAdmin,
-    onOpenHealthReference,
-    onOpenHelpDocs,
-    onRemoveAllSampleData,
-    onRemoveSpeciesSampleData,
-    onLoadSampleData,
-    onOpenAbout,
     cloudSyncState,
     cloudSyncBusy,
-    onResetAndRetryCloudSync,
+    onCreateCalendarBreedings: createCalendarBreedings,
+    calendarModuleEnabled,
+    cloudFoldersEnabled,
+    peerSyncModuleEnabled,
     settings,
     speciesProfiles,
-    googleTokenDraft,
-    setGoogleTokenDraft,
-    calendarImportOpen,
-    calendarImportSample,
-    calendarImportNotice,
-    calendarImportEvents,
-    setCalendarImportEvents,
-    reviewGoogleCalendarEvents,
-    setCalendarImportSample,
-    openCalendarImport,
-    startSampleCalendarImport,
-    setCalendarImportOpen,
-    googleEvents,
-    setGoogleEvents,
-    googleEventsBusy,
-    setGoogleEventsBusy,
-    googleEventsError,
-    setGoogleEventsError,
-    googleCalendarNotice,
-    downloadGoogleCalendarIcs,
-    importGoogleCalendarEvents,
+    saveIdentityPreferences,
+    setPreferredUnit: savePreferredUnit,
+    setCurrencyCode: saveCurrencyCode,
+    setDefaultSpecies: saveDefaultSpecies,
+    setPinnedLandingSpecies: savePinnedLandingSpecies,
+    setDefaultGenerations: saveDefaultGenerations,
+    setImageOptimizationPreset: saveImageOptimizationPreset,
+    setIncludePhotoOnPedigree: saveIncludePhotoOnPedigree,
+    setShowShowBreederTerms: saveShowShowBreederTerms,
+    setAutoOffloadRetiredToOpfs: saveAutoOffloadRetiredToOpfs,
+    setEnableJudgeNotebook: saveEnableJudgeNotebook,
+    handleSavePreferences,
+    triggerSavedFeedback,
     subunitOpen,
     setSubunitOpen,
     workspaceName,
     setWorkspaceName,
-    saveIdentityPreferences,
     breederName,
     setBreederName,
     breederEmail,
@@ -777,21 +289,13 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     showcaseTagline,
     setShowcaseTagline,
     preferredUnit,
-    setPreferredUnit: savePreferredUnit,
     currencyCode,
-    setCurrencyCode: saveCurrencyCode,
     defaultSpecies,
-    setDefaultSpecies: saveDefaultSpecies,
     pinnedLandingSpecies,
-    setPinnedLandingSpecies: savePinnedLandingSpecies,
     defaultGenerations,
-    setDefaultGenerations: saveDefaultGenerations,
     imageOptimizationPreset,
-    setImageOptimizationPreset: saveImageOptimizationPreset,
     includePhotoOnPedigree,
-    setIncludePhotoOnPedigree: saveIncludePhotoOnPedigree,
     showShowBreederTerms,
-    setShowShowBreederTerms: saveShowShowBreederTerms,
     breederLogoDataUrl,
     setBreederLogoDataUrl,
     logoUploading,
@@ -800,9 +304,7 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     logoError,
     setLogoError,
     autoOffloadRetiredToOpfs,
-    setAutoOffloadRetiredToOpfs: saveAutoOffloadRetiredToOpfs,
     enableJudgeNotebook,
-    setEnableJudgeNotebook: saveEnableJudgeNotebook,
     showCustomSpeciesModal,
     setShowCustomSpeciesModal,
     showInternalAboutModal,
@@ -814,19 +316,6 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     savedError,
     setSavedError,
     baseId,
-    calendarSync,
-    shippedGoogleClientId,
-    calendarModuleEnabled,
-    cloudFoldersEnabled,
-    peerSyncModuleEnabled,
-    selectedAlarmOffsets,
-    updateCalendarSync,
-    calendarImport,
-    updateCalendarImport,
-    toggleAlarmOffset,
-    connectGoogleCalendarNow,
-    applyGoogleTokenDraft,
-    readUpcomingGoogleEvents,
     openDatedTasks,
     toggleSubunit,
     openSectionCount,
@@ -837,18 +326,6 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     activeJumpSection,
     logoInputRef,
     saveNoticeTimerRef,
-    isDark,
-    customColors,
-    activeThemeName,
-    activeColorValue,
-    handleColorPick,
-    handleApplyPreset,
-    handleResetColors,
-    triggerSavedFeedback,
-    handleSavePreferences,
-    handleUploadBreederLogo,
-    handleClearBreederLogo,
-    colorPickersForMode,
   };
 }
 
