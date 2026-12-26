@@ -680,6 +680,20 @@ describe('GrowthAndSurvivalLab growth tab', () => {
     ).toBeTruthy();
     expect(document.body.textContent).not.toContain('on the left');
   });
+
+  it('tells the keeper how to clear an empty picker filter', () => {
+    renderLab();
+
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Search Rabbits for growth chart' }), {
+      target: { value: 'zzz' },
+    });
+
+    expect(
+      screen.getByText(
+        /No rabbit records match this filter\. Clear the search or choose All Sexes to see every rabbit\./
+      )
+    ).toBeTruthy();
+  });
 });
 
 describe('GrowthAndSurvivalLab survival tab', () => {
