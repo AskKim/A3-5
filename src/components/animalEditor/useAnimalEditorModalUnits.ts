@@ -12,7 +12,7 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { onBeforeUnload } from '@utils/browserUiHelpers';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
-import type { useAnimalEditorForm } from './useAnimalEditorForm';
+import { getAnimalEditorSavedSnapshot, type useAnimalEditorForm } from './useAnimalEditorForm';
 import {
   ImageOptimizationPresetId,
   OptimizedImagePayload,
@@ -33,29 +33,25 @@ export interface AnimalEditorCloseGuardParams {
   form: ReturnType<typeof useAnimalEditorForm>;
   onClose: () => void;
   nameInputRef: RefObject<HTMLInputElement | null>;
+  stagedPhotoCount: number;
 }
 
 export function useAnimalEditorCloseGuard(
   form: ReturnType<typeof useAnimalEditorForm>,
   onClose: () => void,
-  nameInputRef: RefObject<HTMLInputElement | null>
+  nameInputRef: RefObject<HTMLInputElement | null>,
+  stagedPhotoCount: number
 ) {
-  const { tattoo, name, breed, variety, sex, status, archived, birthDateIso, genotypeRaw } = form;
-  // Back and Escape must not throw away typed fields. One snapshot of everything the keeper can type
-  // decides whether there is anything to lose, and the warning below names the animal.
-  const typedSnapshot = JSON.stringify([
-    tattoo, name, breed, variety, sex, status, archived, birthDateIso, form.weightInput, genotypeRaw,
-    form.registrationNumber, form.legsCount, form.cageLocation, form.breederName, form.ownerName, form.culled, form.cullKind,
-    form.cullDateIso, form.cullReason, form.deceasedDateIso, form.deathCause, form.soldDateIso, form.salePriceInput,
-    form.purchaseCostInput, form.buyerName, form.forSale, form.askingPriceInput, form.saleNotes, form.sireId, form.damId, form.notes,
-  ]);
+  // Back and Escape must not throw away typed fields or staged photos. One snapshot of every
+  // saved field decides whether there is anything to lose, and the warning below names the animal.
+  const typedSnapshot = getAnimalEditorSavedSnapshot(form);
   const openedSnapshotRef = useRef(typedSnapshot);
-  const hasUnsavedTypedFields = typedSnapshot !== openedSnapshotRef.current;
+  const hasUnsavedChanges = typedSnapshot !== openedSnapshotRef.current || stagedPhotoCount > 0;
   useEffect(() => {
-    if (!hasUnsavedTypedFields) return;
+    if (!hasUnsavedChanges) return;
     window.addEventListener('beforeunload', onBeforeUnload);
     return () => window.removeEventListener('beforeunload', onBeforeUnload);
-  }, [hasUnsavedTypedFields]);
+  }, [hasUnsavedChanges]);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [deletedNotice, setDeletedNotice] = useState<string | null>(null);
   const confirmDiscardRowRef = useRef<HTMLDivElement | null>(null);
@@ -80,7 +76,7 @@ export function useAnimalEditorCloseGuard(
       returnToEditedField();
       return;
     }
-    if (typedSnapshot !== openedSnapshotRef.current) {
+    if (typedSnapshot !== openedSnapshotRef.current || stagedPhotoCount > 0) {
       setConfirmDiscard(true);
       return;
     }
