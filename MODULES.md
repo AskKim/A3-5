@@ -7,18 +7,18 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 849
-- **Reusable Framework (non-content-specific):** 110 (13.0%)
+- **Total Non-Test Source Modules:** 850
+- **Reusable Framework (non-content-specific):** 110 (12.9%)
   - Engine Foundation (`src/engine/`): 61
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 19
-- **Content-Specific Modules:** 739 (87.0%)
+- **Content-Specific Modules:** 740 (87.1%)
   - Domain Engines (`src/domain/`): 191
   - App Composition & Configs (`src/app/`): 61
   - Storage Adapters & Workers (`src/storage/`): 48
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 75
-  - UI Screens & Modals (`src/components/`): 358
+  - UI Screens & Modals (`src/components/`): 359
   - Root Entry & Styles (`src/`): 5
 
 ```bash
@@ -163,7 +163,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (739)
+## 2. Content-Specific Modules (740)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (191)
 
@@ -566,7 +566,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/vaultSlice.tsx` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceRoutes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (358)
+### Content-Specific UI Screens & Modals (`src/components/`) (359)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -735,6 +735,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/herd/useHerdBreedFilters.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/herd/useHerdCareLogForm.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/herd/useHerdFilterState.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/herd/useHerdPrintState.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/herd/WeightTrendSvg.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/HerdScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/herdScreenStoreProps.ts` | Content-specific React screen, panel, or modal component. |

@@ -32,6 +32,7 @@ import {
 } from './herd/useHerdFilterState';
 import { useHerdBreedFilters } from './herd/useHerdBreedFilters';
 import { useHerdCareLogForm } from './herd/useHerdCareLogForm';
+import { useHerdPrintState } from './herd/useHerdPrintState';
 import {
   HERD_AGE_BRACKETS,
   HerdAgeGroup,
@@ -412,74 +413,36 @@ export function HerdScreen({
   // The ear-number collision dialog sends the keeper here to change the species' uniqueness level.
   const [showSpeciesSettings, setShowSpeciesSettings] = useState(false);
 
-  // Print preview state
-  const [pedigreeDocMode, setPedigreeDocMode] = useState<'formal_certificate' | 'shareable_card'>(
-    'formal_certificate'
-  );
-  const [pedigreePrintOptions, setPedigreePrintOptions] = useState<PedigreePrintOptions>({
-    orientation: 'landscape',
-    showWeights: true,
-    arbaLbsOzDotNotation: false,
-    showGenotypes: false,
-    showBreederFooter: true,
-    breederContactLine: '',
-    showBreederLogo: true,
-    colorPreset: 'classic_sage',
-    borderStyle: 'classic_rule',
-    layoutPreset: 'classic_standard',
-  });
-  const [previewDoc, setPreviewDoc] = useState<{
-    title: string;
-    filename: string;
-    html: string;
-    isPedigree?: boolean;
-    isShowcase?: boolean;
-    hasGenetics?: boolean;
-    pedigreeSubject?: Animal;
-    cageCardSubject?: Animal;
-    birthCertSubject?: Animal;
-  } | null>(null);
-  const [showcaseOptions, setShowcaseOptions] = useState<{
-    scopeAllSpecies: boolean;
-    includePhotos: boolean;
-    includeGenotypes: boolean;
-    layoutMode: BreederShowcaseLayoutMode;
-  }>({
-    scopeAllSpecies: false,
-    includePhotos: true,
-    includeGenotypes: false,
-    layoutMode: 'showcase_and_sheet',
-  });
-  const [showcaseHydratedPhotos, setShowcaseHydratedPhotos] = useState<Record<string, string>>({});
-  const [birthCertOptions, setBirthCertOptions] = useState<{
-    companionFamilyName: string;
-    keepsakeMessage: string;
-    includePrimaryPhoto: boolean;
-  }>({
-    companionFamilyName: '',
-    keepsakeMessage: '',
-    includePrimaryPhoto: true,
-  });
-  const [familyPortraitPhotosByAnimalId, setFamilyPortraitPhotosByAnimalId] = useState<
-    Record<string, string>
-  >({});
-  const [includeThermalCageCardQr, setIncludeThermalCageCardQr] = useState(true);
-  const [pedigreeIncludePhotoOverride, setPedigreeIncludePhotoOverride] = useState<boolean>(
-    Boolean(settings.includePhotoOnPedigree)
-  );
-  const [hydratedPedigreePhoto, setHydratedPedigreePhoto] = useState<{
-    photoId: string;
-    dataUrl: string;
-  } | null>(null);
-  const [batchPrintSubjects, setBatchPrintSubjects] = useState<Animal[] | null>(null);
-  const [batchPrintOptions, setBatchPrintOptions] = useState<BatchPrintOptions>(() =>
-    buildDefaultBatchPrintOptions(
-      settings,
-      isAppRouteEnabled('cage-cards') ? undefined : { layout: 'stacked_pedigrees' }
-    )
-  );
-  const [batchHydratedPhotos, setBatchHydratedPhotos] = useState<Record<string, string>>({});
-  const [batchPhotoHydrating, setBatchPhotoHydrating] = useState(false);
+  const {
+    pedigreeDocMode,
+    setPedigreeDocMode,
+    pedigreePrintOptions,
+    setPedigreePrintOptions,
+    previewDoc,
+    setPreviewDoc,
+    showcaseOptions,
+    setShowcaseOptions,
+    showcaseHydratedPhotos,
+    setShowcaseHydratedPhotos,
+    birthCertOptions,
+    setBirthCertOptions,
+    familyPortraitPhotosByAnimalId,
+    setFamilyPortraitPhotosByAnimalId,
+    includeThermalCageCardQr,
+    setIncludeThermalCageCardQr,
+    pedigreeIncludePhotoOverride,
+    setPedigreeIncludePhotoOverride,
+    hydratedPedigreePhoto,
+    setHydratedPedigreePhoto,
+    batchPrintSubjects,
+    setBatchPrintSubjects,
+    batchPrintOptions,
+    setBatchPrintOptions,
+    batchHydratedPhotos,
+    setBatchHydratedPhotos,
+    batchPhotoHydrating,
+    setBatchPhotoHydrating,
+  } = useHerdPrintState(settings);
 
   useEffect(() => {
     const photoSubject = previewDoc?.pedigreeSubject ?? previewDoc?.birthCertSubject;
