@@ -316,7 +316,7 @@ function installTauriIncomingFileBridge(): void {
 let shareIntakeObserverInstalled = false;
 
 /** Starts listening for the worker's notices; idempotent, and harmless outside a browser. */
-export function installShareIntakeObserver(): boolean {
+function installShareIntakeObserver(): boolean {
   if (shareIntakeObserverInstalled) return true;
   if (typeof navigator === 'undefined' || !navigator.serviceWorker) return false;
   shareIntakeObserverInstalled = true;

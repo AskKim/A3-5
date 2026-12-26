@@ -100,7 +100,7 @@ export interface BackupPhotoManifestEntry {
  * back on restore (batch 11): a backup the keeper cannot restore is a trap,
  * so it is named at export time with the way out, not discovered at restore.
  */
-export function backupZipOversizeWarning(totalContentBytes: number): string | null {
+function backupZipOversizeWarning(totalContentBytes: number): string | null {
   if (totalContentBytes <= MAX_ZIP_ARCHIVE_BYTES) return null;
   const mb = Math.round(totalContentBytes / (1024 * 1024));
   const capMb = Math.round(MAX_ZIP_ARCHIVE_BYTES / (1024 * 1024));

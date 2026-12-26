@@ -14,7 +14,7 @@
 import 'fake-indexeddb/auto';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Animal, BreedingRecord, WorkspaceTask } from '../../domain/models';
+import type { BreedingRecord, WorkspaceTask } from '../../domain/models';
 import { addDaysIso } from '../../domain/models';
 import { formatPairingLabel } from '../../domain/pairingLabel';
 import { generateCascadedTasksForBreeding } from '../../domain/taskMaster';

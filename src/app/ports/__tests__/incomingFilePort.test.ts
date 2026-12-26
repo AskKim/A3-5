@@ -5,7 +5,7 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { SHARE_INBOX_NAME_HEADER, SHARE_INBOX_PREFIX, shareInboxKey } from '../../../domain/shareTargetInbox';
+import { SHARE_INBOX_NAME_HEADER, shareInboxKey } from '../../../domain/shareTargetInbox';
 import { SHARE_INTAKE_MESSAGE_TYPE } from '../../../domain/shareTargetIntake';
 import { logDiagnosticEvent } from '../../../storage/crashLogger';
 import {

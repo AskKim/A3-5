@@ -89,6 +89,12 @@ Only the standing state pages remain, each listed with its reason in [`docs/READ
 | [`WORK_ORDER_PROTOCOL.md`](../user-terms/WORK_ORDER_PROTOCOL.md) | The startup `PLANS:` check, handoff YAML schema, decision-ledger milestone, resume and clear rules. |
 | [`ASSISTANT_ROUND.md`](./rules/ASSISTANT_ROUND.md) | The brief rule that briefs vary what shape of work they ask for, then the `AR:` and `WO:` assistant-round reply shapes: when the owner-facing block is dropped and how a `WO:` round replies. |
 
+### findings/ — dated findings pages
+
+| Page | What it holds |
+| --- | --- |
+| [`UNUSED_IMPORTS_LEAN_OUT_2026-12-26.md`](./findings/UNUSED_IMPORTS_LEAN_OUT_2026-12-26.md) | Unused imports lean-out on `main` `2cc7a80dd`: 131 unused import bindings removed from 29 files under `src/`, with the per-file counts, the import-only rule and the `tsc`, gate, chunk, build and test proof. |
+
 ### Per-platform deltas (`platforms/`)
 
 | Page | What it holds |

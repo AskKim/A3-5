@@ -7,10 +7,9 @@
  * PART 2 — FOR AI / DEVELOPERS: IMP-597, the bindings hook behind `SettingsAndSyncScreen`.
  */
 
-import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useId, useState } from 'react';
 
 import {
-  calculateSavingsPercent,
   ImageOptimizationPresetId,
 } from '../../domain/imageOptimizationSpec';
 import {
@@ -43,7 +42,6 @@ import {
   type GoogleCalendarEventRecord,
   type GoogleCalendarEventSummary,
 } from '@app/pedigreeCalendarClient';
-import type { CalendarImportSourceEvent } from '../CalendarImportModal';
 import { buildCalendarImportBreedingWriter } from '../calendarImportWrite';
 import {
   normalizeCalendarImportSettings,
