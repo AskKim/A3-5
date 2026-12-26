@@ -147,6 +147,20 @@ describe('nav bars — one track per rendered button', () => {
 });
 
 describe('app frame at high zoom', () => {
+  it('keeps a px unit on every safe-area and keyboard fallback used in calc()', () => {
+    const css = fs.readFileSync('src/index.css', 'utf8');
+    const envFallbacks = [...css.matchAll(/env\(safe-area-inset-[a-z]+,\s*([^)]+)\)/g)].map(
+      (match) => match[1].trim()
+    );
+    expect(envFallbacks.length).toBeGreaterThan(0);
+    for (const fallback of envFallbacks) expect(fallback).toBe('0px');
+    const keyboardFallbacks = [
+      ...css.matchAll(/var\(--kb-(?:inset|offset-top),\s*([^)]+)\)/g),
+    ].map((match) => match[1].trim());
+    expect(keyboardFallbacks.length).toBeGreaterThan(0);
+    for (const fallback of keyboardFallbacks) expect(fallback).toBe('0px');
+  });
+
   it.each([195, 98])(
     'keeps the phone header and bottom nav usable at %i px',
     (width) => {
