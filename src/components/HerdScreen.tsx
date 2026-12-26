@@ -232,16 +232,8 @@ export function HerdScreen({
   // sorted by breed. The Bench and the other screens keep their own behavior until this is proven.
   const herdViewMode = resolveSpeciesHerdView(settings, speciesProfile.name);
   const {
-    breedFilter,
-    setBreedFilter,
-    sexFilter,
-    setSexFilter,
-    ageFilter,
-    setAgeFilter,
-    breedMenuOpen,
-    setBreedMenuOpen,
-    breedMenuRef,
-    breedMenuButtonRef,
+    breedFilter, setBreedFilter, sexFilter, setSexFilter, ageFilter, setAgeFilter, breedMenuOpen,
+    setBreedMenuOpen, breedMenuRef, breedMenuButtonRef,
   } = useHerdBreedFilters();
 
   const effectiveWeightUnit = resolveSpeciesWeightUnit(speciesProfile, settings);
@@ -269,22 +261,9 @@ export function HerdScreen({
   );
   const isSampleAnimal = (animal: { id: string }) => sampleManagedIds.has(animal.id);
   const {
-    query,
-    setQuery,
-    statusFilter,
-    setStatusFilter,
-    filterKey,
-    setFilterKey,
-    sortBy,
-    setSortBy,
-    carrierFilterMode,
-    setCarrierFilterMode,
-    carrierTraitQuery,
-    setCarrierTraitQuery,
-    checkedIds,
-    setCheckedIds,
-    confirmBatchDelete,
-    setConfirmBatchDelete,
+    query, setQuery, statusFilter, setStatusFilter, filterKey, setFilterKey, sortBy, setSortBy,
+    carrierFilterMode, setCarrierFilterMode, carrierTraitQuery, setCarrierTraitQuery, checkedIds,
+    setCheckedIds, confirmBatchDelete, setConfirmBatchDelete,
   } = useHerdFilterState('all', herdViewMode === 'by-breed' ? 'breed' : 'default');
   const [migrationModalState, setMigrationModalState] = useState<{
     mode: 'single' | 'multi-select';
@@ -414,34 +393,14 @@ export function HerdScreen({
   const [showSpeciesSettings, setShowSpeciesSettings] = useState(false);
 
   const {
-    pedigreeDocMode,
-    setPedigreeDocMode,
-    pedigreePrintOptions,
-    setPedigreePrintOptions,
-    previewDoc,
-    setPreviewDoc,
-    showcaseOptions,
-    setShowcaseOptions,
-    showcaseHydratedPhotos,
-    setShowcaseHydratedPhotos,
-    birthCertOptions,
-    setBirthCertOptions,
-    familyPortraitPhotosByAnimalId,
-    setFamilyPortraitPhotosByAnimalId,
-    includeThermalCageCardQr,
-    setIncludeThermalCageCardQr,
-    pedigreeIncludePhotoOverride,
-    setPedigreeIncludePhotoOverride,
-    hydratedPedigreePhoto,
-    setHydratedPedigreePhoto,
-    batchPrintSubjects,
-    setBatchPrintSubjects,
-    batchPrintOptions,
-    setBatchPrintOptions,
-    batchHydratedPhotos,
-    setBatchHydratedPhotos,
-    batchPhotoHydrating,
-    setBatchPhotoHydrating,
+    pedigreeDocMode, setPedigreeDocMode, pedigreePrintOptions, setPedigreePrintOptions,
+    previewDoc, setPreviewDoc, showcaseOptions, setShowcaseOptions, showcaseHydratedPhotos,
+    setShowcaseHydratedPhotos, birthCertOptions, setBirthCertOptions,
+    familyPortraitPhotosByAnimalId, setFamilyPortraitPhotosByAnimalId, includeThermalCageCardQr,
+    setIncludeThermalCageCardQr, pedigreeIncludePhotoOverride, setPedigreeIncludePhotoOverride,
+    hydratedPedigreePhoto, setHydratedPedigreePhoto, batchPrintSubjects, setBatchPrintSubjects,
+    batchPrintOptions, setBatchPrintOptions, batchHydratedPhotos, setBatchHydratedPhotos,
+    batchPhotoHydrating, setBatchPhotoHydrating,
   } = useHerdPrintState(settings);
 
   useEffect(() => {
@@ -670,42 +629,14 @@ export function HerdScreen({
 
   // Quick Cage-Side Care/Weight Log state
   const {
-    showLogForm,
-    setShowLogForm,
-    editingCareLogId,
-    setEditingCareLogId,
-    editingCareLogBaseRevRef,
-    logType,
-    setLogType,
-    logTitle,
-    setLogTitle,
-    logDateIso,
-    setLogDateIso,
-    logWeightInput,
-    setLogWeightInput,
-    logWeightUnit,
-    setLogWeightUnit,
-    logNotes,
-    setLogNotes,
-    logMedicationName,
-    setLogMedicationName,
-    logDosage,
-    setLogDosage,
-    logAdministrationRoute,
-    setLogAdministrationRoute,
-    logWithdrawalDays,
-    setLogWithdrawalDays,
-    logBodyConditionScore,
-    setLogBodyConditionScore,
-    logFamachaScore,
-    setLogFamachaScore,
-    logFecalEggCount,
-    setLogFecalEggCount,
-    logUltrasoundResult,
-    setLogUltrasoundResult,
-    logUltrasoundFetalCount,
-    setLogUltrasoundFetalCount,
-    resetLogFields,
+    showLogForm, setShowLogForm, editingCareLogId, setEditingCareLogId, editingCareLogBaseRevRef,
+    logType, setLogType, logTitle, setLogTitle, logDateIso, setLogDateIso, logWeightInput,
+    setLogWeightInput, logWeightUnit, setLogWeightUnit, logNotes, setLogNotes, logMedicationName,
+    setLogMedicationName, logDosage, setLogDosage, logAdministrationRoute,
+    setLogAdministrationRoute, logWithdrawalDays, setLogWithdrawalDays, logBodyConditionScore,
+    setLogBodyConditionScore, logFamachaScore, setLogFamachaScore, logFecalEggCount,
+    setLogFecalEggCount, logUltrasoundResult, setLogUltrasoundResult, logUltrasoundFetalCount,
+    setLogUltrasoundFetalCount, resetLogFields,
   } = useHerdCareLogForm(effectiveWeightUnit);
 
   const todayIso = todayDateIso();
