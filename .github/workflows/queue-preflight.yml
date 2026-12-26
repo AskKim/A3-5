@@ -143,6 +143,24 @@ jobs:
               post_status "success" "preflight passed ($FLAGS)"
               echo "Queue preflight passed ($FLAGS)."
             else
+              if ! npm run relock:boot >/tmp/preflight-relock.log 2>&1; then
+                DRIFTED=$(grep -E '\[relock:boot\] .+ CHANGED' /tmp/preflight-relock.log | awk '{print $2}' | paste -sd ',' - || true)
+                post_status "failure" "preflight: boot-entry lock mismatch (${DRIFTED:-locked file}) — run npm run relock:boot -- --write"
+                cat /tmp/preflight-relock.log
+                exit 1
+              fi
+              if ! npm run build >/tmp/preflight-build.log 2>&1; then
+                FIRST_FAIL=$(grep -m1 -E 'ERROR|Error:|FAIL|failed' /tmp/preflight-build.log || echo "npm run build failed")
+                post_status "failure" "preflight: build: ${FIRST_FAIL}"
+                tail -n 60 /tmp/preflight-build.log
+                exit 1
+              fi
+              if ! npm run verify:chunks >/tmp/preflight-chunks.log 2>&1; then
+                FIRST_FAIL=$(grep -m1 -E '^\s*- |FAIL|Error:' /tmp/preflight-chunks.log | sed -E 's/^[[:space:]]*-[[:space:]]*//' || echo "verify:chunks failed")
+                post_status "failure" "preflight: verify:chunks: ${FIRST_FAIL}"
+                tail -n 60 /tmp/preflight-chunks.log
+                exit 1
+              fi
               # If the Merge Train is completely idle, wake it now so a solo code branch does not
               # wait an extra ~4.5m before draining. When the train is busy, run test-baseline first.
               if [ -n "${DISPATCH_TOKEN:-}" ]; then
@@ -154,8 +172,8 @@ jobs:
                 fi
               fi
               if npm run verify:test-baseline >/tmp/preflight-tests.log 2>&1; then
-                post_status "success" "preflight passed ($FLAGS + test-baseline)"
-                echo "Queue preflight passed ($FLAGS + test-baseline)."
+                post_status "success" "preflight passed ($FLAGS + chunks + test-baseline)"
+                echo "Queue preflight passed ($FLAGS + chunks + test-baseline)."
               else
                 FIRST_FAIL=$(grep -m1 -E '^\s*x |FAIL|BLOCKED|Error:' /tmp/preflight-tests.log || echo "verify:test-baseline failed")
                 post_status "failure" "preflight: ${FIRST_FAIL}"
