@@ -189,6 +189,37 @@ describe('logBreedingAction', () => {
     expect(window.localStorage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY)).toBeNull();
   });
 
+  it('TAB-CLOSE-FORM-NO-MARK-1: writes a pending save mark while editing a pairing and clears it after', async () => {
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const deps = makeDeps();
+    deps.adapter.saveBreeding = vi.fn(() => gate);
+    window.localStorage.clear();
+
+    const saving = logBreedingAction(deps, {
+      sire,
+      dam,
+      bredDateIso: '2026-02-01',
+      status: 'Bred',
+      notes: 'Edited pairing',
+      autoScheduleChores: false,
+      editBreeding: breeding(),
+      editBreedingBaseRev: 1,
+    });
+    await vi.waitFor(() => expect(deps.adapter.saveBreeding).toHaveBeenCalled());
+
+    const raw = window.localStorage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY);
+    expect(raw).toBeTruthy();
+    expect(JSON.parse(raw ?? '{}')).toMatchObject({ v: 1, action: 'save' });
+    expect(typeof JSON.parse(raw ?? '{}').tabId).toBe('string');
+
+    release();
+    await expect(saving).resolves.toBe(true);
+    expect(window.localStorage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY)).toBeNull();
+  });
+
   it('quick-adds a missing dam when only her name is given', async () => {
     const deps = makeDeps();
     const ok = await logBreedingAction(deps, {

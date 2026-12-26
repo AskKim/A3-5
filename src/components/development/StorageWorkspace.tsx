@@ -171,7 +171,7 @@ export function StorageWorkspace({ snapshot, storageStatus, opfsSupported, opfsV
                     />
                   </div>
                   <p className={CLS_5}>
-                    Counts the app&apos;s own files, copies and rolling mirrors. Your records alone are smaller.
+                    This is the browser&apos;s estimate for this whole site; it includes the app&apos;s files, caches and local Backup Copies, and the browser can move it on its own.
                   </p>
                 </div>
               )}
