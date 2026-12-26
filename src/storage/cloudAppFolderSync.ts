@@ -47,15 +47,15 @@ import { toBase64Url } from '@engine/binaryEncoding';
 /** Mirrors the Android wrapper's custom scheme; `npm run verify:android` checks all copies agree. */
 const NATIVE_OAUTH_REDIRECT_URI = 'org.askkim.wrapper.oauth:/oauth2redirect';
 import type { DeviceCapabilityTierNumber } from '../domain/deviceCapability';
-import { isValidSyncOperation } from '../domain/inputSanitization';
-import { isLoopbackOAuthRedirectUri } from '../utils/loopbackOAuthRedirect';
+import { isValidSyncOperation, MAX_DELTA_JSON_BYTES } from '../domain/inputSanitization';
+import { isLoopbackOAuthRedirectUri, webOAuthRedirectPath } from '../utils/loopbackOAuthRedirect';
 import { WorkspaceSnapshot } from '../domain/models';
 import { nowEpochMs } from '../domain/models/helpers';
 import { SyncOperation } from '../domain/syncOutbox';
 import { isDocumentHidden } from './backgroundFreezeCoordinator';
 import { emitAsyncErrorToast, logDiagnosticEvent } from './crashLogger';
 import { detectCurrentDeviceCapability } from './deviceCapabilityDetector';
-import { withCrossTabLock } from './localSyncChannels';
+import { utf8ByteLength, withCrossTabLock } from './localSyncChannels';
 import { getSafeLocalStorage, getSafeSessionStorage } from './storageProbes';
 import { scopeStorageKey } from './storageNamespace';
 import {
@@ -66,10 +66,12 @@ import {
   StorageProtectionStatus,
 } from './storageProtection';
 
+// Deployment-scoped (Helium 6.4): a preview deployment on the same origin must not
+// share cloud state, PKCE records or the sync lock with the live app.
 const CLOUD_SYNC_STATE_LS_KEY = scopeStorageKey('pedigree.cloudSyncState.v1');
 const CLOUD_PKCE_PENDING_SS_KEY = scopeStorageKey('pedigree.cloudPkcePending.v1');
 const CLOUD_OAUTH_STATE_PREFIX = 'cpcloud_';
-const CLOUD_SYNC_CROSS_TAB_LOCK = 'pedigree_cloud_appfolder_sync_v1';
+const CLOUD_SYNC_CROSS_TAB_LOCK = scopeStorageKey('pedigree_cloud_appfolder_sync_v1');
 const CLOUD_REQUEST_TIMEOUT_MS = 20_000;
 
 /**
@@ -363,6 +365,29 @@ function requireCloudSyncToken(
   return token;
 }
 
+/** Follow a provider's paging past its 200-file page, bounded against a looping cursor. */
+async function listPagedFiles(
+  provider: CloudSyncProvider,
+  requireToken: () => string,
+  firstUrl: string,
+  parse: (data: Record<string, unknown>, url: string) => { entries: CloudRemoteFileEntry[]; next?: string }
+): Promise<CloudRemoteFileEntry[]> {
+  const out: CloudRemoteFileEntry[] = [];
+  let url: string | undefined = firstUrl;
+  for (let page = 0; page < 50 && url; page += 1) {
+    const res = await fetchWithTimeout(url, {
+      method: 'GET',
+      headers: { Authorization: `Bearer ${requireToken()}` },
+    });
+    await assertCloudResponseOk(provider, res, false);
+    const parsed = parse((await res.json()) as Record<string, unknown>, url);
+    recordAcceptedResponseDateSkew(res);
+    out.push(...parsed.entries);
+    url = parsed.next && parsed.next !== url ? parsed.next : undefined;
+  }
+  return out;
+}
+
 export function createGoogleDriveAppFolderTransport(
   getAccessToken: () => string | null = () => getCloudSyncMemoryToken('google_drive')
 ): CloudSyncTransport {
@@ -371,32 +396,20 @@ export function createGoogleDriveAppFolderTransport(
 
   return {
     provider: 'google_drive',
-    async listFiles(): Promise<CloudRemoteFileEntry[]> {
-      const token = requireToken();
-      const url =
-        'https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&fields=files(id,name,size,modifiedTime)&pageSize=200&orderBy=modifiedTime%20desc';
-      const res = await fetchWithTimeout(url, {
-        method: 'GET',
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-      await assertCloudResponseOk('google_drive', res, false);
-      const data = (await res.json()) as {
-        files?: Array<{ id?: string; name?: string; size?: string; modifiedTime?: string }>;
-      };
-      recordAcceptedResponseDateSkew(res);
-      return (data.files ?? [])
-        .filter((f): f is { id: string; name: string; size?: string; modifiedTime?: string } =>
-          Boolean(f.id && f.name)
-        )
-        .map((f) => ({
-          id: f.id,
-          name: f.name,
-          sizeBytes: f.size ? Number(f.size) || undefined : undefined,
-          modifiedAtIso: f.modifiedTime,
-        }));
-    },
+    listFiles: () =>
+      listPagedFiles(
+        'google_drive',
+        requireToken,
+        'https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&fields=nextPageToken,files(id,name,size,modifiedTime)&pageSize=200&orderBy=modifiedTime%20desc',
+        (data, url) => {
+          const files = (data.files ?? []) as Array<{ id?: string; name?: string; size?: string; modifiedTime?: string }>;
+          const token = data.nextPageToken as string | undefined;
+          return {
+            entries: files.filter((f) => f.id && f.name).map((f) => ({ id: f.id!, name: f.name!, sizeBytes: f.size ? Number(f.size) || undefined : undefined, modifiedAtIso: f.modifiedTime })),
+            next: token ? `${url.split('&pageToken=')[0]}&pageToken=${encodeURIComponent(token)}` : undefined,
+          };
+        }
+      ),
 
     async downloadFileText(file: CloudRemoteFileEntry): Promise<string> {
       const token = requireToken();
@@ -447,7 +460,7 @@ export function createGoogleDriveAppFolderTransport(
         };
       }
 
-      const boundary = `cp_drive_boundary_${nowEpochMs().toString(36)}`;
+      const boundary = `cp_drive_boundary_${nowEpochMs().toString(36)}_${Math.random().toString(36).slice(2, 14)}`;
       const metadata = JSON.stringify({
         name: fileName,
         parents: ['appDataFolder'],
@@ -515,37 +528,21 @@ export function createOneDriveAppRootTransport(
 
   return {
     provider: 'onedrive',
-    async listFiles(): Promise<CloudRemoteFileEntry[]> {
-      const token = requireToken();
-      const url =
-        'https://graph.microsoft.com/v1.0/me/drive/special/approot/children?$select=id,name,size,lastModifiedDateTime&$top=200';
-      const res = await fetchWithTimeout(url, {
-        method: 'GET',
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-      await assertCloudResponseOk('onedrive', res, false);
-      const data = (await res.json()) as {
-        value?: Array<{
-          id?: string;
-          name?: string;
-          size?: number;
-          lastModifiedDateTime?: string;
-        }>;
-      };
-      recordAcceptedResponseDateSkew(res);
-      return (data.value ?? [])
-        .filter((f): f is { id: string; name: string; size?: number; lastModifiedDateTime?: string } =>
-          Boolean(f.id && f.name)
-        )
-        .map((f) => ({
-          id: f.id,
-          name: f.name,
-          sizeBytes: typeof f.size === 'number' ? f.size : undefined,
-          modifiedAtIso: f.lastModifiedDateTime,
-        }));
-    },
+    listFiles: () =>
+      listPagedFiles(
+        'onedrive',
+        requireToken,
+        'https://graph.microsoft.com/v1.0/me/drive/special/approot/children?$select=id,name,size,lastModifiedDateTime&$top=200',
+        (data) => {
+          const files = (data.value ?? []) as Array<{ id?: string; name?: string; size?: number; lastModifiedDateTime?: string }>;
+          const next = data['@odata.nextLink'] as string | undefined;
+          return {
+            entries: files.filter((f) => f.id && f.name).map((f) => ({ id: f.id!, name: f.name!, sizeBytes: typeof f.size === 'number' ? f.size : undefined, modifiedAtIso: f.lastModifiedDateTime })),
+            // Only ever follow a nextLink back to Graph, so the token cannot leak to another host.
+            next: next?.startsWith('https://graph.microsoft.com/') ? next : undefined,
+          };
+        }
+      ),
 
     async downloadFileText(file: CloudRemoteFileEntry): Promise<string> {
       const token = requireToken();
@@ -621,15 +618,6 @@ function isAndroidWrapperHost(): boolean {
   if (typeof window === 'undefined') return false;
   const native = (window as unknown as { pedigreeNative?: { postMessage?: unknown } }).pedigreeNative;
   return Boolean(native && typeof native.postMessage === 'function');
-}
-
-/** Vite's deployment base with one leading and trailing slash: `/`, `/subpath/` or `/A3-5/`. */
-function webOAuthRedirectPath(): string {
-  const raw = import.meta.env?.BASE_URL;
-  const trimmed = typeof raw === 'string' ? raw.trim() : '';
-  if (!trimmed || trimmed === '.' || trimmed === './') return '/';
-  const stripped = trimmed.replace(/^\/+/, '').replace(/\/+$/, '');
-  return stripped ? `/${stripped}/` : '/';
 }
 
 /**
@@ -1055,8 +1043,28 @@ export async function runCloudAppFolderSync(
     }
   }
 
-  return withCrossTabLock(CLOUD_SYNC_CROSS_TAB_LOCK, async () => {
+  try {
+    return await withCrossTabLock(CLOUD_SYNC_CROSS_TAB_LOCK, async () => {
     let workingState = readPersistedCloudSyncState();
+    // Re-check inside the lock (Helium 6.5): another tab may have disabled sync or
+    // tripped the quota breaker while this run waited its turn.
+    if (!workingState.settings.enabled || workingState.circuitBreaker.tripped || workingState.circuitBreaker.pausedAutomatedSync) {
+      return {
+        ok: false,
+        skipped: true,
+        skipReason: workingState.settings.enabled
+          ? 'Quota circuit breaker is active. Reset the circuit breaker before retrying.'
+          : 'Enable Optional Cloud App-Folder Sync first.',
+        circuitBreakerTripped: workingState.circuitBreaker.tripped,
+        prunedRollingCount: 0,
+        pulledOpsCount: 0,
+        uploadedOpsCount: 0,
+        uploadedChunksCount: 0,
+        uploadedRollingBackupName: null,
+        chunkStrategy: workingState.status.lastChunkStrategy,
+        state: getCloudSyncClientState(),
+      };
+    }
     const activeProvider = workingState.settings.provider;
     const transport = params.transport ?? createCloudSyncTransport(activeProvider);
     const attemptIso = nowFn();
@@ -1100,18 +1108,30 @@ export async function runCloudAppFolderSync(
 
       const remoteDeltaFiles = remoteFilesSnapshot.filter((f) => isCloudDeltaChunkFileName(f.name));
       const collectedRemoteOps: SyncOperation[] = [];
+      const collectedChunkNames: string[] = [];
 
       for (const file of remoteDeltaFiles) {
+        // Exact device segment + timestamp: dev-1 must not claim dev-10's chunks.
         const isOwnChunk =
           safeLocalDeviceSlug.length > 0 &&
-          file.name.startsWith(`cp-delta-${safeLocalDeviceSlug}-`);
+          new RegExp(`^cp-delta-${safeLocalDeviceSlug}-\\d{8}T\\d{6}Z-c\\d+\\.json$`).test(file.name);
         if (isOwnChunk && localOps.length > 0) {
           continue;
         }
-        if (seenNames.has(file.name)) {
+        if (seenNames.has(file.name) || collectedChunkNames.includes(file.name)) {
+          continue;
+        }
+        if (typeof file.sizeBytes === 'number' && file.sizeBytes > MAX_DELTA_JSON_BYTES) {
+          logDiagnosticEvent({ level: 'warn', category: 'storage', message: `Skipped oversized remote delta chunk ${file.name} (${file.sizeBytes} bytes).` });
+          rememberSeenRemoteChunkName(activeProvider, file.name);
           continue;
         }
         const rawText = await transport.downloadFileText(file);
+        if (utf8ByteLength(rawText) > MAX_DELTA_JSON_BYTES) {
+          logDiagnosticEvent({ level: 'warn', category: 'storage', message: `Skipped oversized remote delta chunk ${file.name} after download.` });
+          rememberSeenRemoteChunkName(activeProvider, file.name);
+          continue;
+        }
         try {
           const parsed = JSON.parse(rawText) as Partial<CloudDeltaChunkBundle>;
           if (Array.isArray(parsed.operations)) {
@@ -1121,15 +1141,21 @@ export async function runCloudAppFolderSync(
               }
             }
           }
-          rememberSeenRemoteChunkName(activeProvider, file.name);
+          collectedChunkNames.push(file.name); // seen only after merge succeeds
         } catch {
-          // Skip malformed remote JSON without crashing local DB or remaining chunks
+          // Poisoned chunk: log and mark seen so it is not re-downloaded every sync.
+          logDiagnosticEvent({ level: 'warn', category: 'storage', message: `Skipped malformed remote delta chunk ${file.name}; it will not be retried this session.` });
+          rememberSeenRemoteChunkName(activeProvider, file.name);
         }
       }
 
+      if (collectedRemoteOps.length === 0) {
+        collectedChunkNames.forEach((n) => rememberSeenRemoteChunkName(activeProvider, n));
+      }
       if (collectedRemoteOps.length > 0) {
         pulledOpsCount = collectedRemoteOps.length;
         await params.onMergeRemoteOperations(collectedRemoteOps);
+        collectedChunkNames.forEach((n) => rememberSeenRemoteChunkName(activeProvider, n));
         workingState = appendUploadedOpIds(
           workingState,
           activeProvider,
@@ -1250,10 +1276,7 @@ export async function runCloudAppFolderSync(
             // Best-effort only
           }
         }
-        const existingRollingCount = remoteFilesSnapshot.filter((f) =>
-          isRollingCloudBackupFileName(f.name)
-        ).length;
-        const keepAfterQuota = existingRollingCount > 1 ? 1 : 0;
+        const keepAfterQuota = 1; // never prune the last cloud backup, whatever the error
         prunedRollingCount = await pruneOldestRollingBackupsBestEffort(
           transport,
           remoteFilesSnapshot,
@@ -1351,5 +1374,25 @@ export async function runCloudAppFolderSync(
         state: getCloudSyncClientState(),
       };
     }
-  });
+  }, { timeoutMs: CLOUD_REQUEST_TIMEOUT_MS + 5_000 });
+  } catch (err) {
+    // Lock not granted in time: another tab is syncing. Skip, never run unlocked.
+    if (err instanceof Error && err.name === 'CrossTabLockError') {
+      const state = readPersistedCloudSyncState();
+      return {
+        ok: false,
+        skipped: true,
+        skipReason: 'Another tab is already syncing; this run was skipped.',
+        circuitBreakerTripped: state.circuitBreaker.tripped,
+        prunedRollingCount: 0,
+        pulledOpsCount: 0,
+        uploadedOpsCount: 0,
+        uploadedChunksCount: 0,
+        uploadedRollingBackupName: null,
+        chunkStrategy: state.status.lastChunkStrategy,
+        state: getCloudSyncClientState(),
+      };
+    }
+    throw err;
+  }
 }

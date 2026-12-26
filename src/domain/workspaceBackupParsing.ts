@@ -25,7 +25,7 @@ import { normalizeMileageLog } from './mileageTaxLog';
 import { normalizeWoolHarvest } from './woolFiber';
 import { mergeEnteredAnimalIdsWithResults, normalizeShowResults } from './showResults';
 import { sanitizeSpeciesMemo } from './speciesMemo';
-import { isSafeRecordKey, MAX_JSON_BACKUP_BYTES, sanitizeCustomColors, sanitizePlainDictionary, sanitizePlainText, sanitizeSafeRasterImageDataUrl, sanitizeSingleLineText, validateUploadFileSize } from './inputSanitization';
+import { isSafeRecordKey, MAX_JSON_BACKUP_BYTES, sanitizeColdKey, sanitizeCustomColors, sanitizePlainDictionary, sanitizePlainText, sanitizeSafeRasterImageDataUrl, sanitizeSingleLineText, utf8ByteLengthOverCap, validateUploadFileSize } from './inputSanitization';
 
 /** The parsed document root plus the schema number the file itself declared. */
 interface ParsedWorkspaceBackupHeader {
@@ -131,7 +131,7 @@ export function parseWorkspaceBackupHeader(jsonText: string): ParsedWorkspaceBac
   const text = jsonText.charCodeAt(0) === 0xfeff ? jsonText.slice(1) : jsonText;
   const sizeCheck = validateUploadFileSize(
     'backup.json',
-    text.length,
+    utf8ByteLengthOverCap(text, MAX_JSON_BACKUP_BYTES),
     MAX_JSON_BACKUP_BYTES,
     'a JSON backup file'
   );
@@ -200,10 +200,12 @@ export function parseWorkspaceBackupHeader(jsonText: string): ParsedWorkspaceBac
     );
   }
 
-  if (Object.values(raw).some((v) => ((v as { length?: number } | null)?.length ?? 0) > 25_000)) {
-    throw new Error(
-      'File "backup.json" is too large: over 25,000 entries. Check it.'
-    );
+  for (const [collection, value] of Object.entries(raw)) {
+    if (Array.isArray(value) && value.length > 25_000) {
+      throw new Error(
+        `File "backup.json" holds ${value.length.toLocaleString('en-US')} ${collection} entries, over the 25,000 limit, so it was not imported and nothing was changed. Split the herd or remove old ${collection} records, then export again.`
+      );
+    }
   }
   return { raw, declaredSchemaVersion };
 }
@@ -316,7 +318,10 @@ export function parseWorkspaceBackupSettings(
       rawSettings.speciesHubBlockOrder &&
       typeof rawSettings.speciesHubBlockOrder === 'object'
         ? sanitizePlainDictionary(rawSettings.speciesHubBlockOrder, (val) =>
-            Array.isArray(val) ? val : undefined
+            Array.isArray(val)
+              ? [...new Set(val.filter((x): x is 'tasks'|'breedings'|'cages'|'feed'|'shows' =>
+                  x === 'tasks' || x === 'breedings' || x === 'cages' || x === 'feed' || x === 'shows'))]
+              : undefined
           )
         : fallbackSettings.speciesHubBlockOrder ?? {},
     speciesHerdView:
@@ -539,7 +544,14 @@ export function parseWorkspaceBackupAnimals(
     .map((a: Record<string, unknown>) => {
       const speciesName = sanitizeSingleLineText(a.species, 100) || 'Rabbit';
       const genoArray = Array.isArray(a.genotype)
-        ? (a.genotype.filter(isObj) as unknown as Animal['genotype'])
+        ? a.genotype.filter(isObj).flatMap((g) => {
+            const locus = sanitizeSingleLineText(g.locus, 24);
+            const allele1 = sanitizeSingleLineText(g.allele1, 24);
+            const allele2 = sanitizeSingleLineText(g.allele2, 24);
+            return locus && allele1 && allele2 &&
+              String(g.locus).length <= 24 && String(g.allele1).length <= 24 && String(g.allele2).length <= 24
+              ? [{ locus, allele1, allele2 }] : [];
+          }).slice(0, 64)
         : parseGenotypeString(
             typeof a.genotype === 'string' ? a.genotype : typeof a.genotypeRaw === 'string' ? a.genotypeRaw : '',
             speciesName
@@ -628,7 +640,7 @@ export function parseWorkspaceBackupAnimals(
         notes: sanitizePlainText(a.notes || '', 20_000),
         importShowName: sanitizeSingleLineText(a.importShowName || '', 160) || undefined,
         importShowAward: sanitizeSingleLineText(a.importShowAward || '', 160) || undefined,
-        offloadedColdKey: sanitizeSingleLineText(a.offloadedColdKey || '', 160) || undefined,
+        offloadedColdKey: sanitizeColdKey(a.offloadedColdKey) || undefined,
         offloadedAtIso: sanitizeSingleLineText(a.offloadedAtIso || '', 64) || undefined,
         // DEF-DEL-INUSE (delete-marker-survives-restore): a restored file must keep the marker that a
         // delete left, or the certificate and the pedigree go back to reading a record that is gone.
@@ -886,14 +898,14 @@ export function parseWorkspaceBackupHerdRecords(
     Array.isArray(raw.animalPhotos) ? raw.animalPhotos : []
   )
     .map((rawPhoto: unknown, idx: number) => {
-      if (!isObj(rawPhoto) || typeof rawPhoto.animalId !== 'string' || !rawPhoto.animalId) return null;
+      if (!isObj(rawPhoto) || typeof rawPhoto.animalId !== 'string' || !isSafeRecordKey(rawPhoto.animalId) || /[/\\]|\.\./.test(rawPhoto.animalId)) return null;
       const p = rawPhoto;
       const safeDataUrl = sanitizeSafeRasterImageDataUrl(p.dataUrl);
       if (!safeDataUrl) return null;
       const safeThumbUrl = sanitizeSafeRasterImageDataUrl(p.thumbnailDataUrl) || safeDataUrl;
       const photoAnimalId = sanitizeSingleLineText(p.animalId, 120);
       return {
-        id: sanitizeSingleLineText(p.id, 120) || generateUuid(),
+        id: typeof p.id === 'string' && isSafeRecordKey(p.id) && !/[/\\]|\.\./.test(p.id) ? p.id : generateUuid(),
         species:
           sanitizeSingleLineText(p.species || animalById.get(photoAnimalId)?.species || 'Rabbit', 100) ||
           'Rabbit',

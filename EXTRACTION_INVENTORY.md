@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-24 — header refreshed to the extracted engine and current catalog counts  
 **Target Architecture:** Alpha 3 Three-Layer Modularity (`@engine/*`, `@features/*`, `@app/*`) — baseline lock  
-**Status:** 100% non-test file classification across `src/domain/`, `src/features/`, `src/app/`, `src/storage/`, and `src/utils/`; boot-entry lock verified; zero domain terms in shared/reusable modules; zero component→storage runtime edges; the engine, features and utils now live in `packages/engine/` (extracted to `AskKim/offline-pwa-engine` at `c169fd1`, published as npm `0.1.0-alpha.5`), and they name no domain/app/storage/hooks/components code in sources or tests. The tree it classifies is the one `npx tsx scripts/list-modules.ts --check` renders: 109 framework/non-content modules and 731 content-specific ones (840 total), all accounted for here and in `MODULES.md`.
+**Status:** 100% non-test file classification across `src/domain/`, `src/features/`, `src/app/`, `src/storage/`, and `src/utils/`; boot-entry lock verified; zero domain terms in shared/reusable modules; zero component→storage runtime edges; the engine, features and utils now live in `packages/engine/` (extracted to `AskKim/offline-pwa-engine` at `c169fd1`, published as npm `0.1.0-alpha.5`), and they name no domain/app/storage/hooks/components code in sources or tests. The tree it classifies is the one `npx tsx scripts/list-modules.ts --check` renders: 110 framework/non-content modules and 737 content-specific ones (847 total), all accounted for here and in `MODULES.md`.
 
 ---
 
@@ -14,7 +14,7 @@
 ### 0.2 Boot-Entry Lock Baseline (Read-Only Checksums)
 The following startup/entry files are locked during the modularity pass to preserve active boot testing and ES2018 boot stability:
 - `src/main.tsx` — SHA-256: `b77239b90e2ab0ca96469ccd8692531d17fddc73267cc9aab3a3638a49a663dc`
-- `src/App.tsx` — SHA-256: `8cad3a7651e61b27d18613dac54c24d7d2c65c043e498a084d66c709d98f0a0a`
+- `src/App.tsx` — SHA-256: `f6895574310c4f7725608aae899e6475c37abe2c3a06e8aca1712dfdd0587d4d`
 - `index.html` — SHA-256: `f1315fbddec105706f5aa28cccb939499e606b475bc0e91fdda43d6b79f041c2`
 ### 0.3 Build & Test Configuration Parity Audit (Read-Only Verified)
 - `tsconfig.json`: `"target": "ES2018"`, `"lib": ["ES2018", ...]`, `"exclude": ["dist", "import"]`, path aliases `@engine/*`, `@features/*`, `@app/*` active.
@@ -30,7 +30,7 @@ The following startup/entry files are locked during the modularity pass to prese
 
 ---
 
-## 1. `src/engine/` & `src/domain/` File-by-File Inventory (249 Non-Test Files: 61 in `src/engine/`, 188 in `src/domain/`)
+## 1. `src/engine/` & `src/domain/` File-by-File Inventory (252 Non-Test Files: 61 in `src/engine/`, 191 in `src/domain/`)
 
 
 Entry and prose modules are one group bullet per family in §1.3, so adding an improvement entry updates one count and never grows this list.
@@ -122,7 +122,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/snapshotChecksum.ts` — `pedigree-domain` — Canonical snapshot SHA-256 (payload/order normalized) behind restore checksum verification.
 - `src/domain/themePalette.ts` — `pedigree-domain` — Delegates palette math and CSS variable generation to `@engine/primitives/themeColor`.
 
-### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 167 files)
+### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 170 files)
 - `src/domain/adminQuickAdd.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/alerts.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/alternativeCertificates.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
@@ -286,6 +286,9 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/taskListPrint.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/taskMaster.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/tasksScreenPrint.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/themePaletteBinder.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/themePaletteGoogle.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/themePalettePrint.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/upgradeGate.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/woolFiber.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/workspaceBackupParsing.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
@@ -445,9 +448,10 @@ All legacy browser/worker storage modules are classified `pedigree-domain` in Ph
 
 ---
 
-## 5. `src/utils/` File-by-File Inventory (18 Non-Test Files — All `extractable-ui-util`)
+## 5. `src/utils/` File-by-File Inventory (19 Non-Test Files — All `extractable-ui-util`)
 
-### 5.1 Reusable UI & Runtime Utilities (`extractable-ui-util` — 18 files)
+### 5.1 Reusable UI & Runtime Utilities (`extractable-ui-util` — 19 files)
+- `src/utils/browserUiHelpers.ts` — `extractable-ui-util` — Small browser UI helpers shared across screens: one-paint wait, beforeunload guard, state value resolution and parent-signal abort wiring.
 - `src/utils/canvasUtils.ts` — `extractable-ui-util` — Pure browser `<canvas>` / `OffscreenCanvas` GPU memory release and safe pixel-area clamping helpers.
 - `src/utils/comboboxListPlacement.ts` — `extractable-ui-util` — Pure dropdown-list placement geometry: five-row height cap, below/above choice, and clamping to the visible band above a dialog footer.
 - `src/utils/comboboxNav.ts` — `extractable-ui-util` — Pure keyboard navigation state helper for accessible comboboxes.

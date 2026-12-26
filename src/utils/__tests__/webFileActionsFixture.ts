@@ -40,7 +40,7 @@ export function installShareApi(config: ShareImpl | ShareOptions = {}) {
   return { share, canShare };
 }
 
-export function removeShareApi(): void {
+function removeShareApi(): void {
   Object.defineProperty(navigator, 'share', { value: undefined, configurable: true });
   Object.defineProperty(navigator, 'canShare', { value: undefined, configurable: true });
 }

@@ -147,6 +147,12 @@ interface InternalContributionAccum {
   animal: Animal;
   isFounder: boolean;
   totalFraction: number;
+  /** Mass arriving at a terminal/cutoff occurrence only — the founder share. */
+  founderFraction: number;
+  founderSireFraction: number;
+  founderDamFraction: number;
+  /** No recorded parents — a real founder, not a depth-cutoff proxy. */
+  isTrueFounder: boolean;
   sireFraction: number;
   damFraction: number;
   appearances: number;
@@ -170,7 +176,7 @@ function accumulateLineageContributions(
     return;
   }
 
-  const walk = (nodeId: string, weight: number, depth: number) => {
+  const accumulateAncestorBranch = (nodeId: string, weight: number, depth: number) => {
     const node = herdById.get(nodeId);
     if (!node || visitedPath.has(nodeId)) {
       unknownAcc.fraction += weight;
@@ -189,6 +195,10 @@ function accumulateLineageContributions(
         animal: node,
         isFounder: isTerminalFounder,
         totalFraction: 0,
+        founderFraction: 0,
+        founderSireFraction: 0,
+        founderDamFraction: 0,
+        isTrueFounder: isTerminalFounder,
         sireFraction: 0,
         damFraction: 0,
         appearances: 0,
@@ -210,33 +220,35 @@ function accumulateLineageContributions(
     }
     entry.appearances += 1;
 
-    if (isTerminalFounder) {
-      return;
-    }
-
-    if (depth >= maxDepth) {
-      // Depth cutoff reached while ancestors continue; mark remaining branch as founder-boundary proxy
+    if (isTerminalFounder || depth >= maxDepth) {
+      // Terminal founder, or depth cutoff while ancestors continue: only this
+      // occurrence's mass is founder-boundary mass. Counting the animal's
+      // total (including shallower occurrences whose own parents are also
+      // counted) double-counted and could sum past 100%.
       entry.isFounder = true;
+      entry.founderFraction += weight;
+      if (side === 'sire') entry.founderSireFraction += weight;
+      else entry.founderDamFraction += weight;
       return;
     }
 
     visitedPath.add(nodeId);
     const half = weight * 0.5;
     if (sireValid && node.sireId) {
-      walk(node.sireId, half, depth + 1);
+      accumulateAncestorBranch(node.sireId, half, depth + 1);
     } else {
       unknownAcc.fraction += half;
     }
 
     if (damValid && node.damId) {
-      walk(node.damId, half, depth + 1);
+      accumulateAncestorBranch(node.damId, half, depth + 1);
     } else {
       unknownAcc.fraction += half;
     }
     visitedPath.delete(nodeId);
   };
 
-  walk(startAnimalId, initialWeight, startDepth);
+  accumulateAncestorBranch(startAnimalId, initialWeight, startDepth);
 }
 
 function finalizeFounderAnalysis(
@@ -249,7 +261,7 @@ function finalizeFounderAnalysis(
   const allEntries: AncestorGeneticContributionEntry[] = Array.from(accumMap.values()).map(
     (item) => ({
       animal: item.animal,
-      isFounder: item.isFounder,
+      isFounder: item.isTrueFounder,
       contributionPercent: item.totalFraction * 100,
       sireLinePercent: item.sireFraction * 100,
       damLinePercent: item.damFraction * 100,
@@ -259,8 +271,18 @@ function finalizeFounderAnalysis(
     })
   );
 
-  const founders = allEntries
-    .filter((e) => e.isFounder)
+  const founders = Array.from(accumMap.values())
+    .filter((item) => item.isFounder && item.founderFraction > 0)
+    .map((item) => ({
+      animal: item.animal,
+      isFounder: true,
+      contributionPercent: item.founderFraction * 100,
+      sireLinePercent: item.founderSireFraction * 100,
+      damLinePercent: item.founderDamFraction * 100,
+      appearances: item.appearances,
+      minDepth: item.minDepth,
+      maxDepth: item.maxDepth,
+    }))
     .sort((a, b) => b.contributionPercent - a.contributionPercent || a.minDepth - b.minDepth);
 
   const topAncestors = [...allEntries].sort(
@@ -472,13 +494,9 @@ export function analyzeSpeciesFounderLoss(
   for (const animal of speciesAnimals) {
     const analysis = analyzeAnimalFounderContributions(animal, herdById, { maxDepth });
     for (const f of analysis.founders) {
-      if (!founderIds.has(f.animal.id)) {
-        founderIds.add(f.animal.id);
-        activeDescendantSetByFounder.set(f.animal.id, new Set());
-        historicalDescendantSetByFounder.set(f.animal.id, new Set());
-        activeContributionSumByFounder.set(f.animal.id, 0);
-        activeContributionMaxByFounder.set(f.animal.id, 0);
-      }
+      // Cutoff proxies are not founders: only animals with no recorded
+      // parents belong in the founder ledger.
+      if (!founderIds.has(f.animal.id)) continue;
       historicalDescendantSetByFounder.get(f.animal.id)?.add(animal.id);
     }
   }
@@ -514,6 +532,7 @@ export function analyzeSpeciesFounderLoss(
     }
 
     for (const f of analysis.founders) {
+      if (!founderIds.has(f.animal.id)) continue;
       activeDescendantSetByFounder.get(f.animal.id)?.add(active.id);
       activeContributionSumByFounder.set(
         f.animal.id,

@@ -74,7 +74,9 @@
   --workspace-surface: #faf5eb;
   --workspace-subtle: #e6dac6;
   --workspace-border: #cfc0a8;
-  --workspace-control-border: #cfc0a8;
+  /* Decision 2026-12-24-add-accessible-high-contrast-palette: control boundary clears 3:1
+     on canvas, surface and subtle; the soft --workspace-border stays for panels. */
+  --workspace-control-border: #81796f;
   --workspace-ink: #241e18;
   --workspace-muted: #63584a;
   --workspace-sage: #2d5e3f;
@@ -111,19 +113,14 @@
   --z-fault: 9999;
 }
 
-/* Weight unit select chevron artwork, kept out of inline styles. */
-.weight-chevron {
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238a8a8a' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
-    right 3px/9px 5px no-repeat var(--workspace-canvas);
-}
-
 .dark {
   /* Decision 2026-12-24-restore-alpha-1-warm-palette-and-picker: v0.1.0-alpha.1 warm tones. */
   --workspace-canvas: #0f1611;
   --workspace-surface: #172219;
   --workspace-subtle: #212f24;
   --workspace-border: #2e4032;
-  --workspace-control-border: #2e4032;
+  /* Matches the dark runtime control border so the static gate measures what paints. */
+  --workspace-control-border: #8c8f87;
   --workspace-ink: #efece4;
   --workspace-muted: #a7b4a6;
   --workspace-sage: #8dd6a3;
@@ -292,22 +289,19 @@ input[type='date']:focus-within:not(:focus-visible) {
  * `:not(:hover)` leaves hover styling in charge of its own border colour.
  * Unlayered on purpose: it must win over the Tailwind utility that set the old token.
  * Tailwind v4 emits either spelling — `border-[var(--workspace-border)]` or the shorthand
- * `border-(--workspace-border)` — so both class patterns must be matched here.
+ * `border-(--workspace-border)` — so the shared class token is matched here.
  */
 .header-admin-button:not(:hover),
 .header-icon-button:not(:hover),
 button[class*='var(--workspace-border)']:not(:hover),
 button[class*='border-(--workspace-border)']:not(:hover),
-a[class*='var(--workspace-border)']:not(:hover),
-a[class*='border-(--workspace-border)']:not(:hover),
-select[class*='var(--workspace-border)']:not(:hover),
+a[class*='workspace-border']:not(:hover),
+select[class*='workspace-border']:not(:hover),
 select[class*='border-(--workspace-border)']:not(:hover),
-textarea[class*='var(--workspace-border)']:not(:hover),
-textarea[class*='border-(--workspace-border)']:not(:hover),
-[role='button'][class*='var(--workspace-border)']:not(:hover),
-[role='button'][class*='border-(--workspace-border)']:not(:hover),
-input[class*='var(--workspace-border)']:not(:focus-visible),
-input[class*='border-(--workspace-border)']:not(:focus-visible) {
+textarea[class*='workspace-border']:not(:hover),
+[role='button'][class*='workspace-border']:not(:hover),
+input[class*='workspace-border'],
+input[class*='border-(--workspace-border)'] {
   border-color: var(--workspace-control-border);
 }
 
@@ -343,13 +337,15 @@ label:has(> input[type='checkbox']) {
   min-height: 44px;
 }
 
-/*
- * The shell Settings button keeps its 44 px height at every viewport width. The report Open
- * button keeps its 38 px look, with a 44 x 44 px invisible overlay for its hit area.
- */
+/* The shell Settings button keeps its 44 px height at every viewport width. */
 [aria-keyshortcuts='s'] {
   min-height: 44px;
 }
+
+/*
+ * The reports open button keeps its compact look, but its hit area is 44 x 44 px through an
+ * invisible overlay so every desktop control meets the 44 px floor.
+ */
 .rpt-open {
   position: relative;
 }
@@ -364,7 +360,7 @@ label:has(> input[type='checkbox']) {
 }
 
 /*
- * On a touch screen every control and checkbox label meets a 44 px floor on both sides. Unlayered
+ * On a touch screen every control and checkbox label meets a 48 px glove floor on both sides. Unlayered
  * on purpose: it must beat the layered utilities that state smaller `min-h-[34px]` sizes and the
  * flex-wrap containment guard that resets `min-width: 0` inside wrapping rows. The 24px desktop
  * checkbox-label rule above stays unchanged.
@@ -389,8 +385,8 @@ label:has(> input[type='checkbox']) {
   input:not([type='checkbox']):not([type='radio']):not([type='range']),
   select,
   textarea {
-    min-height: 44px;
-    min-width: 44px;
+    min-height: 48px;
+    min-width: 48px;
   }
 }
 
@@ -854,6 +850,15 @@ body:has([data-g]) [aria-label='Settings'] {
   }
 }
 
+/* Species hub task rows at 200% zoom (195 px page): shrink the row text so long task titles take
+   fewer lines and the Tasks card is shorter. */
+@media (max-width: 24rem) {
+  .hub-task-row * {
+    font-size: 10px;
+    line-height: 1.3;
+  }
+}
+
 /* Pedigree stacked tree at high zoom (browser zoom shrinks a 390 px phone to 195 px and 98 px).
    One readable column per generation; ancestor names and IDs wrap instead of being clipped, and
    every card button keeps a 44 x 44 px target. The 390 px 100% tree keeps its two-column grid.
@@ -1119,6 +1124,16 @@ body:has([data-g]) [aria-label='Settings'] {
   font-size: 18px;
 }
 
+/* Home hub card header: let the action cluster wrap below a name that would otherwise be
+   squeezed until a word such as "Rabbit" breaks across two lines on narrow cards. */
+.hs-head {
+  flex-wrap: wrap;
+}
+
+.hs-head > div:first-child {
+  min-width: 4.5rem;
+}
+
 /* Home hub species cards at true high zoom (200% of a 390 px phone and narrower; 195 px and
    98 px CSS widths): each card wraps its own header, alert and memo rows so Open Hub, View
    Breeding Record, Open Memo Pad, Open All species Memo Pad and the memo close button stay on
@@ -1380,10 +1395,46 @@ body:has([data-g]) [aria-label='Settings'] {
     align-items: flex-start;
   }
 
+  .photo-dropzone {
+    box-sizing: border-box;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .photo-dropzone > div,
+  .photo-dropzone > div > div:last-child {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
   .photo-dropzone,
   .photo-dropzone * {
-    overflow-wrap: normal;
-    word-break: normal;
+    overflow-wrap: break-word;
+  }
+
+  .clr {
+    flex-wrap: wrap;
+  }
+
+  .clr > :first-child {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .cla {
+    margin-left: auto;
+  }
+
+  .aad-p .aad-t {
+    flex: 1 1 100% !important;
+  }
+
+  .aad-p .aad-t h2,
+  .hd h2,
+  .photo-dropzone .text-xs {
+    font-size: 10px;
+    line-height: 1.3;
   }
 
   .care-journal-head {
@@ -1398,6 +1449,76 @@ body:has([data-g]) [aria-label='Settings'] {
   .care-journal-head button {
     overflow-wrap: normal;
     word-break: normal;
+  }
+}
+
+/* Herd list and animal detail at 390 px and 200% zoom (195 px page): stack the row name above
+   the secondary fields, cap the ear tag to two lines, fit the detail heading and photo column. */
+@media (max-width: 15rem) {
+  .hr {
+    padding-inline: 0.375rem;
+  }
+
+  .hm {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 0.2rem 0.5rem;
+  }
+
+  .hb,
+  .ht,
+  .hf {
+    display: contents;
+  }
+
+  .hn {
+    order: -2;
+    overflow: visible;
+    line-clamp: none;
+    -webkit-line-clamp: unset;
+  }
+
+  .ha,
+  .hw {
+    order: -1;
+  }
+
+  .hn,
+  .hg,
+  .hs,
+  .hc,
+  .hf > * {
+    flex: 1 1 100%;
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: break-word;
+    word-break: normal;
+    hyphens: none;
+  }
+
+  .hn.hlong {
+    font-size: 7px;
+    line-height: 1.1;
+  }
+
+  .hg {
+    display: -webkit-box;
+    line-clamp: 2;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    line-height: 1rem;
+    max-height: 2rem;
+    overflow: hidden;
+  }
+
+  .hd {
+    padding: 0.25rem;
+  }
+
+  .hd.hhlong h2 {
+    font-size: 10px;
+    line-height: 1.1;
   }
 }
 
@@ -1463,6 +1584,26 @@ body:has([data-g]) [aria-label='Settings'] {
     flex-wrap: wrap;
     max-width: 100%;
   }
+}
+
+/* Root font size above 150% (24 px) at a 390 px phone: media queries ignore a root font size set
+   on <html>, so App.tsx marks <html data-large-text>. The header then uses the same wrapping
+   layout as the phone rules above: the Settings button drops under the wordmark, and the Settings
+   screen's Back to All Species control lets its label wrap inside the header card. */
+[data-large-text] .safe-area-header {
+  flex-wrap: wrap;
+}
+[data-large-text] .safe-area-header > div:last-child {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+[data-large-text] .settings-screen [data-back-control] {
+  max-width: 100%;
+  white-space: normal;
+}
+[data-large-text] .settings-screen [data-back-control] > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 /* Prompts Directory and the Import/Export Backup section at 390 px and 400% zoom (98 px page):
@@ -1536,12 +1677,6 @@ body:has([data-g]) [aria-label='Settings'] {
     font-size: 2.5px !important;
   }
 
-  .settings-screen .line-clamp-1 {
-    display: block;
-    overflow: visible;
-    -webkit-line-clamp: unset;
-  }
-
   .settings-screen .settings-theme-preset > div:first-child {
     flex-wrap: wrap;
     gap: 0.1rem;
@@ -1571,7 +1706,33 @@ body:has([data-g]) [aria-label='Settings'] {
   }
 
   .herd-search input {
-    padding-right: 0.25rem;
+    padding-left: 2rem;
+    padding-right: 0;
+  }
+
+  #herd-status-select {
+    min-width: 108px;
+    max-width: 100%;
+  }
+}
+
+/* Settings theme preset cards at 390 px and 200% zoom (195 px page): put the colour swatches
+   under the name so each word has the full card width and never splits mid-word. */
+@media (min-width: 8.01rem) and (max-width: 15rem) {
+  .settings-screen .settings-theme-preset > div:first-child {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+  }
+
+  .settings-screen .settings-theme-preset > div:first-child > span:first-child {
+    width: 100%;
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+
+  .settings-screen .settings-theme-preset > div:first-child > span:last-child {
+    flex-wrap: wrap;
   }
 }
 
@@ -1581,6 +1742,14 @@ body:has([data-g]) [aria-label='Settings'] {
 @media (max-width: 15rem) {
   .import-export-screen .p-3\.5 {
     padding: 0.2rem;
+  }
+
+  .import-export-screen .hub-telemetry > .p-3 {
+    padding: 0.2rem;
+  }
+
+  #hub-section-exporters article button {
+    padding-inline: 0.25rem;
   }
 
   .import-export-screen select {
@@ -1642,15 +1811,13 @@ html.pedigree-low-power [class*='backdrop-blur'] {
     overflow-x: visible;
   }
 
-  .hider-maint-table,
-  .hider-ref-table {
+  table[class*='hider-'] {
     display: block;
     width: 100%;
     min-width: 0;
   }
 
-  .hider-maint-table thead,
-  .hider-ref-table thead {
+  table[class*='hider-'] thead {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -1662,40 +1829,30 @@ html.pedigree-low-power [class*='backdrop-blur'] {
     border: 0;
   }
 
-  .hider-maint-table tbody,
-  .hider-ref-table tbody,
-  .hider-maint-table tr,
-  .hider-ref-table tr,
-  .hider-maint-table th,
-  .hider-maint-table td,
-  .hider-ref-table th,
-  .hider-ref-table td {
+  table[class*='hider-'] tbody,
+  table[class*='hider-'] tr,
+  table[class*='hider-'] th,
+  table[class*='hider-'] td {
     display: block;
     width: 100%;
   }
 
-  .hider-maint-table tr,
-  .hider-ref-table tr {
+  table[class*='hider-'] tr {
     padding: 0.65rem 0.75rem;
   }
 
-  .hider-maint-table th,
-  .hider-maint-table td,
-  .hider-ref-table th,
-  .hider-ref-table td {
+  table[class*='hider-'] th,
+  table[class*='hider-'] td {
     padding: 0.2rem 0;
     text-align: left;
   }
 
-  .hider-maint-table th[scope="row"],
-  .hider-ref-table th[scope="row"] {
+  table[class*='hider-'] th[scope="row"] {
     padding-bottom: 0.35rem;
   }
 
-  .hider-maint-table th[scope="row"]::before,
-  .hider-ref-table th[scope="row"]::before,
-  .hider-maint-table td[data-label]::before,
-  .hider-ref-table td[data-label]::before {
+  table[class*='hider-'] th[scope="row"]::before,
+  table[class*='hider-'] td[data-label]::before {
     content: attr(data-label);
     display: block;
     margin-bottom: 0.1rem;
@@ -1743,8 +1900,7 @@ html.pedigree-low-power [class*='backdrop-blur'] {
   .safe-area-inline,
   .safe-area-header,
   .safe-area-edges {
-    padding-left: 0.125rem;
-    padding-right: 0.125rem;
+    padding-inline: 0.125rem;
   }
 
   #root :where(:not(.pedigree-pinch-viewport, .pedigree-pinch-viewport *, .skip-link, .sr-only)) {
@@ -1758,8 +1914,7 @@ html.pedigree-low-power [class*='backdrop-blur'] {
     white-space: normal;
   }
 
-  #root [class~='grid']:not(.pedigree-pinch-viewport *),
-  #root [class~='inline-grid']:not(.pedigree-pinch-viewport *) {
+  #root [class~='grid']:not(.pedigree-pinch-viewport *) {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -1788,18 +1943,16 @@ html.pedigree-low-power [class*='backdrop-blur'] {
 
   #root :is(
       [class~='px-1'], [class~='px-1.5'], [class~='px-2'], [class~='px-2.5'], [class~='px-3'],
-      [class~='px-3.5'], [class~='px-4'], [class~='px-5'], [class~='px-6'], [class~='px-8']
+      [class~='px-3.5'], [class~='px-4'], [class~='px-5'], [class~='px-6']
     ):not(.pedigree-pinch-viewport *):not(.sr-only) {
-    padding-left: 0.125rem;
-    padding-right: 0.125rem;
+    padding-inline: 0.125rem;
   }
 
   #root :is(
       [class~='py-1'], [class~='py-1.5'], [class~='py-2'], [class~='py-2.5'], [class~='py-3'],
-      [class~='py-3.5'], [class~='py-4'], [class~='py-5'], [class~='py-6'], [class~='py-8']
+      [class~='py-3.5'], [class~='py-4'], [class~='py-6'], [class~='py-8']
     ):not(.pedigree-pinch-viewport *):not(.sr-only) {
-    padding-top: 0.125rem;
-    padding-bottom: 0.125rem;
+    padding-block: 0.125rem;
   }
 
   #root :is(

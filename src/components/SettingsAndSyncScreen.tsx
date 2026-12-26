@@ -19,6 +19,7 @@
  * 6. Backup, Install & Shortcuts (Merged Backup/Sync/Install/Health + Keyboard Shortcuts)
  */
 
+import { useEffect } from 'react';
 import { AdminBuildStamp } from './AdminBuildStamp';
 import { SaveFailureNotice } from './SaveFailureNotice';
 import { SampleDataNotice } from './SampleDataNotice';
@@ -48,6 +49,23 @@ import { staticFileHrefFor } from '@domain/routePaths';
 
 export function SettingsAndSyncScreen(props: SettingsAndSyncScreenProps) {
   const bindings = useSettingsSyncBindings(props);
+  // Large text (root font size above 150%) on a 390 px screen: CSS media queries still read the
+  // 390 px width, so the rem-sized header content runs past the right edge. Mark the root element
+  // so the header rows wrap; at 100% and 150% the attribute is absent and nothing moves.
+  useEffect(() => {
+    const root = document.documentElement;
+    const sync = () => {
+      const rootFontSize = parseFloat(getComputedStyle(root).fontSize);
+      root.toggleAttribute('data-large-text', rootFontSize > 24);
+    };
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(root, { attributes: true, attributeFilter: ['style', 'class'] });
+    return () => {
+      observer.disconnect();
+      root.removeAttribute('data-large-text');
+    };
+  }, []);
   const privacyHref = staticFileHrefFor('privacy.html', import.meta.env.BASE_URL || '/');
   const {
     googleTokenDraft,
@@ -191,6 +209,11 @@ export function SettingsAndSyncScreen(props: SettingsAndSyncScreenProps) {
 
   return (
     <div className="settings-screen t space-y-6">
+      <style>{`
+        html[data-large-text] .safe-area-header { flex-wrap: wrap; }
+        html[data-large-text] .safe-area-header > div:last-child { flex-wrap: wrap; max-width: 100%; }
+        html[data-large-text] .settings-screen header > [data-back-control] { max-width: 100%; white-space: normal; }
+      `}</style>
       <AdminBuildStamp />
       <SaveFailureNotice scope="settings" />
       <SettingsOverviewHeader {...bindings} />
@@ -305,14 +328,14 @@ export function SettingsAndSyncScreen(props: SettingsAndSyncScreenProps) {
           columns, so a keeper finds it last. */}
       <FactoryResetPanel snapshot={snapshot} testId="settings-factory-reset" />
 
-      <footer className="pt-1 text-center">
+      <div className="pt-1 text-center">
         <a
           href={privacyHref}
           className="inline-flex items-center min-h-[44px] text-[11px] text-[var(--workspace-muted)] underline underline-offset-2 hover:text-[var(--workspace-ink)]"
         >
           Privacy and data map
         </a>
-      </footer>
+      </div>
 
       {/* Custom Species Editor Modal */}
       {showCustomSpeciesModal && (

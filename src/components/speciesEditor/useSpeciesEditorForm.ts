@@ -57,7 +57,7 @@ const DEFAULT_CUSTOM_MILESTONES: SpeciesMilestoneTemplate[] = [
   },
 ];
 
-export interface UseSpeciesEditorFormArgs {
+interface UseSpeciesEditorFormArgs {
   initialProfile: SpeciesProfile | null;
   existingNames: string[];
   initialCalendarCode?: string;

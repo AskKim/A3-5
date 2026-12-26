@@ -24,15 +24,21 @@
  *      nothing consumes — the `ANDROID_KEYSTORE_PATH` row was exactly that dead end. That rule lives
  *      in `scripts/lib/workflow-names.ts` and is unit-tested on its own.
  *
+ *  7. `HUMAN_QUEUE.md` and `src/domain/humanAttentionRegister.ts` disagree: a row exists in the
+ *     markdown but not the code, a row exists in the code but not the markdown, a field or
+ *     section differs, or Kim's warning rule is missing from the markdown. `HUMAN_QUEUE.md` is
+ *     the source of truth; the code list mirrors it for the Admin page, `owner:queue` and the daily
+ *     digest.
+ *
  * The queue is open-only: a finished row is deleted in the run that finishes it, so there is no
  * `status` to validate and no sign-off history to keep in step.
  *
  * Nothing here compares the rows with a second checklist. The retired `human-ack` checklist and its
- * `HUMAN_ITEMS` prompt blocks are gone; this file is the only owner queue, and an open row is a
- * record, never a build gate.
+ * `HUMAN_ITEMS` prompt blocks are gone; `HUMAN_QUEUE.md` is the only owner queue, and an open row is
+ * a record, never a build gate.
  *
  * Nothing here gates on a date: the reviewed-on value is a past-tense stamp a reader sees. It never
- * writes: fixing a failure means editing the register (or the plan it points at).
+ * writes: fixing a failure means editing the markdown and the code list (or the plan it points at).
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -43,11 +49,20 @@ import {
   HUMAN_REGISTER_SECTIONS,
   HUMAN_REGISTER_SOFT_ITEM_IDS,
 } from '../src/domain/humanAttentionRegister';
+import {
+  HUMAN_QUEUE_QUOTE,
+  HUMAN_QUEUE_RULE,
+  compareHumanQueue,
+  parseHumanQueueMarkdown,
+} from './lib/human-queue-markdown';
 import { collectWorkflowReadNames, rowNames } from './lib/workflow-names';
+import { requireEngineSubmodule } from './lib/framework-paths';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
+requireEngineSubmodule('[verify:human-register]', ROOT);
 const OPEN_STEP_PATTERN = /\[(TODO|WIP)\]/;
 const WORKFLOW_DIR = path.join(ROOT, '.github', 'workflows');
+const HUMAN_QUEUE_PATH = path.join(ROOT, 'HUMAN_QUEUE.md');
 
 const problems: string[] = [];
 
@@ -149,6 +164,28 @@ for (const section of HUMAN_REGISTER_SECTIONS) {
     );
   }
 }
+
+function checkHumanQueueMarkdown(): void {
+  if (!fs.existsSync(HUMAN_QUEUE_PATH)) {
+    problems.push('HUMAN_QUEUE.md is missing at the repo root. It is the source of truth for the owner queue.');
+    return;
+  }
+  const text = fs.readFileSync(HUMAN_QUEUE_PATH, 'utf8');
+  const flattened = text.replace(/\s+/g, ' ').trim();
+  if (!flattened.includes(HUMAN_QUEUE_QUOTE)) {
+    problems.push("HUMAN_QUEUE.md: Kim's warning quote is missing or changed. Restore it exactly.");
+  }
+  if (!flattened.includes(HUMAN_QUEUE_RULE)) {
+    problems.push('HUMAN_QUEUE.md: the plain one-file rule under the warning is missing or changed.');
+  }
+  const parsed = parseHumanQueueMarkdown(text);
+  for (const problem of parsed.problems) problems.push(problem);
+  for (const problem of compareHumanQueue(parsed, HUMAN_REGISTER_SECTIONS, HUMAN_REGISTER_REVIEWED_ON)) {
+    problems.push(problem);
+  }
+}
+
+checkHumanQueueMarkdown();
 
 if (HUMAN_REGISTER_HARD_ITEM_IDS.length === 0) {
   problems.push('Tiers: no hard row is declared; a queue with no hard row hides the structural work.');

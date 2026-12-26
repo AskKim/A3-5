@@ -40,7 +40,7 @@ import { Animal, AnimalPhoto } from '../domain/models';
 import { getDiagnosticsPort } from '../app/ports/diagnostics';
 import { revokeBlobUrlIfNeeded } from '../app/ports/photoHydration';
 import {
-  detectCurrentDeviceTier,
+  detectCurrentDeviceTierForPhotos,
   getImageOptimizerPort,
   PHOTO_OFF_DEVICE_SENTENCE,
   photoOffNoticeForAssessment,
@@ -128,7 +128,7 @@ export function AnimalPhotoGallery({
   const preset = resolveImageOptimizationPreset(optimizationPresetId);
   const photoOffNotice =
     photosOff === undefined
-      ? photoOffNoticeForAssessment({ tier: detectCurrentDeviceTier() })
+      ? photoOffNoticeForAssessment({ tier: detectCurrentDeviceTierForPhotos() })
       : photosOff
         ? PHOTO_OFF_DEVICE_SENTENCE
         : null;
@@ -591,7 +591,7 @@ export function AnimalPhotoGallery({
         <button
           type="button"
           onClick={() => fileInputRef.current?.click()}
-          className="photo-dropzone w-full p-4 rounded-xl bg-[var(--workspace-canvas)] border border-dashed border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] transition-colors text-left flex items-center justify-between gap-3"
+          className="photo-dropzone w-full p-2 rounded-xl bg-[var(--workspace-canvas)] border border-dashed border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] transition-colors text-left flex items-center justify-between gap-3"
         >
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-10 h-10 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] flex items-center justify-center shrink-0">
@@ -894,8 +894,8 @@ export function AnimalPhotoGallery({
             <div className="w-full flex items-center justify-between text-white text-xs px-1">
               <div className="truncate">
                 <span className="font-semibold">{animal.name}</span>
-                {activePhoto.caption ? ` — ${activePhoto.caption}` : ''}
-                <span className="text-white/65 font-mono ml-2">
+                {activePhoto.caption ? ` — ${activePhoto.caption}` : ''}{' '}
+                <span className="text-white/65 font-mono">
                   ({activeIndex + 1}/{photos.length} · {activePhoto.width}×{activePhoto.height} ·{' '}
                   {formatByteSizePure(activePhoto.storedBytes)})
                 </span>

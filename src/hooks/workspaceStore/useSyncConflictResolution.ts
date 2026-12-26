@@ -61,6 +61,8 @@ export interface SyncConflictResolutionDeps {
   replaceSyncOperations: (operations: SyncOperation[]) => Promise<unknown>;
   rebuildMaxRevIndex: (operations: SyncOperation[]) => void;
   saveConflict: (conflict: SyncConflictEntry) => Promise<unknown>;
+  /** Batch saver (one IDB transaction); resolve-all prefers it over a save loop. */
+  saveConflicts?: (conflicts: SyncConflictEntry[]) => Promise<unknown>;
   reloadFromAdapter: () => Promise<void>;
   notify: (message: string) => void;
   reportPersistenceFailure: (action: string, error: unknown) => void;
@@ -78,7 +80,9 @@ export async function resolveSyncConflictAction(
     const currentSnapshot = deps.snapshotRef.current;
     if (!currentSnapshot) return;
     const conflict = deps.syncConflicts.find((c) => c.conflict_id === conflictId);
-    if (!conflict) return;
+    // Double-tap / stale card: a resolved conflict must never re-apply its old
+    // value over newer edits (Helium 6.9).
+    if (!conflict || conflict.resolved) return;
 
     try {
       const engine = deps.engine ?? SYNC_RESOLUTION_ENGINE;
@@ -99,11 +103,13 @@ export async function resolveSyncConflictAction(
         : await deps.loadSyncOperations();
       const applied = engine.mergeOperations(currentSnapshot, baseOps, [op], deps.deviceId);
       await deps.replaceSnapshot(applied.nextSnapshot);
-      await deps.replaceSyncOperations(applied.mergedOperations);
-      deps.rebuildMaxRevIndex(applied.mergedOperations);
+      const retainedRaw = await deps.replaceSyncOperations(applied.mergedOperations);
+      // Memory must match what retention actually persisted, not the pre-trim list.
+      const retainedOps = Array.isArray(retainedRaw) ? retainedRaw : applied.mergedOperations;
+      deps.rebuildMaxRevIndex(retainedOps);
       if (deps.syncOperationsHydratedRef.current) {
-        deps.syncOperationsRef.current = applied.mergedOperations;
-        deps.setSyncOperations(applied.mergedOperations);
+        deps.syncOperationsRef.current = retainedOps;
+        deps.setSyncOperations(retainedOps);
       }
 
       const resolvedConflict = buildResolvedSyncConflict(conflict, deps.nowIsoUtc());
@@ -167,16 +173,22 @@ export async function resolveAllSyncConflictsAction(
         : await deps.loadSyncOperations();
       const applied = engine.mergeOperations(currentSnapshot, baseOps, ops, deps.deviceId);
       await deps.replaceSnapshot(applied.nextSnapshot);
-      await deps.replaceSyncOperations(applied.mergedOperations);
-      deps.rebuildMaxRevIndex(applied.mergedOperations);
+      const retainedRaw = await deps.replaceSyncOperations(applied.mergedOperations);
+      // Memory must match what retention actually persisted, not the pre-trim list.
+      const retainedOps = Array.isArray(retainedRaw) ? retainedRaw : applied.mergedOperations;
+      deps.rebuildMaxRevIndex(retainedOps);
       if (deps.syncOperationsHydratedRef.current) {
-        deps.syncOperationsRef.current = applied.mergedOperations;
-        deps.setSyncOperations(applied.mergedOperations);
+        deps.syncOperationsRef.current = retainedOps;
+        deps.setSyncOperations(retainedOps);
       }
 
       const resolvedConflicts = open.map((conflict) => buildResolvedSyncConflict(conflict, ts));
-      for (const resolvedConflict of resolvedConflicts) {
-        await deps.saveConflict(resolvedConflict);
+      if (deps.saveConflicts) {
+        await deps.saveConflicts(resolvedConflicts);
+      } else {
+        for (const resolvedConflict of resolvedConflicts) {
+          await deps.saveConflict(resolvedConflict);
+        }
       }
       deps.setSyncConflicts((prev) =>
         resolvedConflicts.reduce(
@@ -218,6 +230,7 @@ export function useSyncConflictResolution(
     replaceSyncOperations,
     rebuildMaxRevIndex,
     saveConflict,
+    saveConflicts,
     reloadFromAdapter,
     notify,
     reportPersistenceFailure,
@@ -242,6 +255,7 @@ export function useSyncConflictResolution(
       replaceSyncOperations,
       rebuildMaxRevIndex,
       saveConflict,
+      saveConflicts,
       reloadFromAdapter,
       notify,
       reportPersistenceFailure,
@@ -264,6 +278,7 @@ export function useSyncConflictResolution(
       replaceSyncOperations,
       rebuildMaxRevIndex,
       saveConflict,
+      saveConflicts,
       reloadFromAdapter,
       notify,
       reportPersistenceFailure,

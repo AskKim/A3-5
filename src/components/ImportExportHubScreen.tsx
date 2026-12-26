@@ -144,7 +144,7 @@ interface ImportExportHubScreenProps {
     mode: 'merge' | 'replace'
   ) => Promise<string[] | undefined>;
   onImportDeltaOperations: (ops: SyncOperation[]) => Promise<void>;
-  onBuildLocalDeltaJson: () => { filename: string; content: string };
+  onBuildLocalDeltaJson: () => { filename: string; content: string; markExported?: () => void };
   onExportSqliteBytes: () => Promise<Uint8Array | null>;
   onInspectSqliteRestoreBytes?: (
     bytes: Uint8Array,
@@ -275,6 +275,9 @@ export function ImportExportHubScreen({
   // System Backup state
   const [encryptBackupExport, setEncryptBackupExport] = useState(false);
   const [excludeSampleDataFromBackups, setExcludeSampleDataFromBackups] = useState(false);
+  // Binder pages are the slow, heavy part of a complete backup at herd scale,
+  // so including them is the keeper's per-backup choice (batch 11), on by default.
+  const [includeBindersInBackup, setIncludeBindersInBackup] = useState(true);
   const [backupExportPassphrase, setBackupExportPassphrase] = useState('');
   const [showBackupExportPassphrase, setShowBackupExportPassphrase] = useState(false);
   const [zipExportBusy, setZipExportBusy] = useState<
@@ -474,7 +477,7 @@ export function ImportExportHubScreen({
     encryptBackupExport,
     excludeSampleDataFromBackups,
     heavyZipGate,
-    includeBinders: binderExportEnabled,
+    includeBinders: binderExportEnabled && includeBindersInBackup,
     pendingRestoreInspection,
     pendingRestorePassphrasePrompt,
     restoreCommitLock,
@@ -752,7 +755,9 @@ export function ImportExportHubScreen({
           cryptoSupported,
           encryptBackupExport,
           excludeSampleDataFromBackups,
-          binderExportEnabled,
+          binderExportEnabled: binderExportEnabled && includeBindersInBackup,
+          includeBindersInBackup,
+          setIncludeBindersInBackup,
           handleDownloadRecordsCsv,
           handleDownloadCompleteZip,
           handleDownloadDatabaseOnlyBackup,

@@ -42,10 +42,9 @@ import type {
 } from './models';
 import {
   buildPedigreeSlots,
-  calculateAnimalCoi,
   getPedigreeCompletenessSummary,
 } from './pedigreeCalculator';
-import type { PedigreeSlot } from './pedigreeCalculator';
+import type { CoiAnalysis, PedigreeSlot } from './pedigreeCalculator';
 import { computeAnimalShowSummary, formatLegCount } from './showResults';
 import { formatGrandChampionNumber } from './grandChampionLabel';
 import { sanitizeSpeciesMemo } from './speciesMemo';
@@ -73,11 +72,19 @@ export interface BinderOptions {
   includeShowsAndKinship: boolean;
   /** Optional breeder contact or herd-transfer line shown on the cover certification & footer. */
   breederTransferNote?: string;
+  /**
+   * Embed photo thumbnails instead of full-resolution payloads. The backup
+   * ZIP sets this (batch 11): the archive already carries every photo as a
+   * real file, so the binder inside it needs only a readable preview, and
+   * full-res embeds were most of its size and build time at herd scale. The
+   * standalone printable binder keeps full photos.
+   */
+  preferThumbnails?: boolean;
 }
 
 export interface ResolvedBinderPalette {
   mode: BinderColorMode;
-  paperBg: '#FFFFFF';
+  paperBg: string;
   ink: string;
   mutedInk: string;
   primary: string;
@@ -133,6 +140,23 @@ export interface BinderSectionContext {
   transferNote: string;
   /** One animal's kinship, from the binder's own herd and care-log lookups, built once per binder. */
   kinshipFor: (subject: Animal) => AnimalKinshipSummary;
+  /**
+   * One animal's COI from the binder's single shared evaluator (batch 11):
+   * index, pedigree table and dossier ask for the same animal, and a fresh
+   * evaluator per ask threw away the kinship cache every time.
+   */
+  coiFor: (subject: Animal) => CoiAnalysis;
+}
+
+/** The photo payload a binder page embeds, honouring the thumbnail choice. */
+function binderPhotoUrl(
+  photo: { dataUrl?: string; thumbnailDataUrl?: string },
+  preferThumbnails: boolean | undefined
+): string {
+  const raw = preferThumbnails
+    ? photo.thumbnailDataUrl || photo.dataUrl
+    : photo.dataUrl || photo.thumbnailDataUrl;
+  return raw ? sanitizeSafeRasterImageDataUrl(raw) : '';
 }
 
 function escapeMultilineHtml(raw: string | undefined | null): string {
@@ -155,10 +179,12 @@ function renderPedigreeTableHtml(
   effectiveUnit: WeightUnit,
   generations: 3 | 4 | 5 | 6,
   showPhotos: boolean,
-  primaryPhoto?: AnimalPhoto
+  primaryPhoto: AnimalPhoto | undefined,
+  coiFor: (subject: Animal) => CoiAnalysis,
+  preferThumbnails: boolean | undefined
 ): string {
   const slots = buildPedigreeSlots(subject, herdById, generations, sp);
-  const coi = calculateAnimalCoi(subject, herdById);
+  const coi = coiFor(subject);
   const completeness = getPedigreeCompletenessSummary(coi);
   const slotMap = new Map<string, PedigreeSlot>();
   for (const sl of slots) {
@@ -206,9 +232,7 @@ function renderPedigreeTableHtml(
   if (generations >= 6) genHeaders.push('<th>Gen 6</th>');
 
   const safePrimary =
-    showPhotos && primaryPhoto?.dataUrl
-      ? sanitizeSafeRasterImageDataUrl(primaryPhoto.dataUrl)
-      : '';
+    showPhotos && primaryPhoto ? binderPhotoUrl(primaryPhoto, preferThumbnails) : '';
   const { genotype: subjectGeno, carriers: subjectCarriers } = buildPedigreeSubjectGenetics(
     subject,
     herdById,
@@ -366,7 +390,7 @@ export function buildBinderCoverPageHtml(ctx: BinderSectionContext): string {
 
 /** 2. Species overview: herd index, care milestones, species memo, cage directory and shows. */
 export function buildBinderSpeciesOverviewHtml(ctx: BinderSectionContext): string {
-  const { options, sp, idLabels, herdById, speciesCages, activeAnimals, includedAnimals, speciesShows } = ctx;
+  const { options, sp, idLabels, herdById, speciesCages, activeAnimals, includedAnimals, speciesShows, coiFor } = ctx;
   const cleanMemo = sanitizeSpeciesMemo(sp.memoText);
   return options.includeSpeciesOverview
     ? `<section class="binder-page overview-page">
@@ -402,7 +426,7 @@ export function buildBinderSpeciesOverviewHtml(ctx: BinderSectionContext): strin
                   <tbody>
                     ${includedAnimals
                       .map((a, idx) => {
-                        const aCoi = calculateAnimalCoi(a, herdById);
+                        const aCoi = coiFor(a);
                         return `<tr>
                           <td class="mono">${idx + 1}</td>
                           <td><strong>${escapeHtml(a.name)}</strong></td>
@@ -555,7 +579,7 @@ export function buildBinderAnimalDossiersHtml(ctx: BinderSectionContext): string
   const {
     options, sp, settings, idLabels, effectiveUnit, breederTitle, herdById,
     includedAnimals, photosByAnimalId, careLogsByAnimal, breedingsByAnimal,
-    showsByAnimal, kinshipFor,
+    showsByAnimal, kinshipFor, coiFor,
   } = ctx;
   return includedAnimals
     .map((animal, idx) => {
@@ -565,7 +589,7 @@ export function buildBinderAnimalDossiersHtml(ctx: BinderSectionContext): string
       const animalCareLogs = careLogsByAnimal.get(animal.id) || [];
       const animalBreedings = breedingsByAnimal.get(animal.id) || [];
       const animalShows = showsByAnimal.get(animal.id) || [];
-      const coi = calculateAnimalCoi(animal, herdById);
+      const coi = coiFor(animal);
       const kinship = kinshipFor(animal);
       const sire = animal.sireId ? herdById.get(animal.sireId) : undefined;
       const dam = animal.damId ? herdById.get(animal.damId) : undefined;
@@ -584,7 +608,9 @@ export function buildBinderAnimalDossiersHtml(ctx: BinderSectionContext): string
         effectiveUnit,
         options.generations,
         options.includePhotos,
-        primaryPhoto
+        primaryPhoto,
+        coiFor,
+        options.preferThumbnails
       );
 
       // Sheet 2: Supplemental Profile, Genetics & Kinship Network
@@ -945,7 +971,7 @@ export function buildBinderAnimalDossiersHtml(ctx: BinderSectionContext): string
                             ? `<div class="photo-grid" style="margin-top:8px;">
                                 ${animalShowSummary.eLegAttachments
                                   .map((att, idx) => {
-                                    const safeUrl = sanitizeSafeRasterImageDataUrl(att.dataUrl || att.thumbnailDataUrl);
+                                    const safeUrl = binderPhotoUrl(att, options.preferThumbnails);
                                     return `<figure class="photo-card">
                                       ${safeUrl ? `<img src="${safeUrl}" alt="${escapeHtml(att.caption || `${animal.name} E-Leg ${idx + 1}`)}" />` : ''}
                                       <figcaption>
@@ -977,7 +1003,7 @@ export function buildBinderAnimalDossiersHtml(ctx: BinderSectionContext): string
                     : `<div class="photo-grid">
                         ${animalPhotos
                           .map((p, pIdx) => {
-                            const safeUrl = sanitizeSafeRasterImageDataUrl(p.dataUrl);
+                            const safeUrl = binderPhotoUrl(p, options.preferThumbnails);
                             return `<figure class="photo-card">
                               ${safeUrl ? `<img src="${safeUrl}" alt="${escapeHtml(p.caption || `${animal.name} photo ${pIdx + 1}`)}" />` : ''}
                               <figcaption>

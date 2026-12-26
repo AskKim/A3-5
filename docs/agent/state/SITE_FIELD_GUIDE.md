@@ -200,7 +200,7 @@ Everything from here down is for an assistant or a developer. The short version:
 frozen by `verify:contract`; per-route lazy modules so `src/App.tsx` never names a screen; and a long
 gate list run by `npm run verify:gates`, with `npm run build` when imports change. A new page under
 `docs/` must be listed in `docs/README.md` and carry both `PART 1 — FOR HUMANS` and
-`PART 2 — FOR AI / DEVELOPERS` headings, or `audit:docs` inside `verify:gates` fails.
+`PART 2 — FOR AI / DEVELOPERS` headings, or `npm run audit:docs -- --check` reports it (manual check restored 2026-12-26, not in `verify:gates`; `verify:docs` is the gate in `verify:gates`).
 
 ## 4. Data layer
 
@@ -352,7 +352,7 @@ Run these from the repo root on Node 22 (`npm ci` first).
 | `npm run lint` | `tsc --noEmit` — the type gate. |
 | `npm run test` | `vitest run`. |
 | `npm run verify:fast` | The inner loop: typecheck + changed tests + `verify:gates`. |
-| `npm run verify:gates` | The gate runner (`scripts/gates.json`): lint, naming, keep-off, fixtures, active adapter, docs audit, inventory, readmes, structure, layers, engine, boot shims, framework manifest, extraction, android, windows installer, versions, licence, changelog-modules, dual audience, knowledge base, contract, facades, a11y, contrast, browser floor, reflow, human register, agent config, rule duplication, agent doc links, live docs, silent catches, merge integrity, memory, wire/ask/wake cards, workflows catalogue, field owners, landing tree, sweep parity/hygiene, pages publication, decisions, import gates and audit budget. This is the required check for a docs-only change. |
+| `npm run verify:gates` | The gate runner (`scripts/gates.json`): lint, naming, keep-off, fixtures, active adapter, docs audit, inventory, readmes, structure, layers, engine, boot shims, framework manifest, extraction, android, windows installer, versions, licence, changelog-modules, dual audience, knowledge base, contract, facades, a11y, contrast, browser floor, reflow, human queue, agent config, rule duplication, agent doc links, live docs, silent catches, merge integrity, memory, wire/ask/wake cards, workflows catalogue, field owners, landing tree, sweep parity/hygiene, pages publication, decisions, import gates and audit budget. This is the required check for a docs-only change. |
 | `npm run verify:coverage` | Full suite with coverage floors + `verify-zero-coverage`. CI-owned. |
 | `npm run verify:build` | `build` + `verify:chunks` + `verify:hidden-omission` + `verify:reflow-browser` (the last needs Chromium: run `npx playwright install chromium` first and follow [`BROWSER_EVIDENCE.md`](../rules/BROWSER_EVIDENCE.md); a `BLOCKED` line is not a pass). |
 | `npm run verify:chunks` / `verify:bundle-budget` | Boot chunk count, largest chunk, precache size, data-chunk ceilings, no duplicate precache URL, no new chunk cycle (`scripts/chunk-budget.json`). |

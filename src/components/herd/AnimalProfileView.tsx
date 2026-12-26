@@ -11,7 +11,7 @@
  * keeps the same guards, thresholds and formatting.
  */
 import type { useAsyncKeyedLock, useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
-import React, { Suspense, useMemo, useState } from 'react';
+import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import type { ComponentProps, ComponentType, Dispatch, FormEvent, LazyExoticComponent, SetStateAction } from 'react';
 import { AlertCircle, AlertTriangle, Archive, ArchiveRestore, ArrowRightLeft, Award, CheckCircle2, Edit3, FileText, GitFork, Maximize2, Plus, Printer, RotateCcw, ShieldAlert, Tag } from 'lucide-react';
 import { BackControl } from '../BackControl';
@@ -75,10 +75,11 @@ import { ColoredGenotypeDisplay } from '../ColoredGenotypeDisplay';
 import { ModuleOwned } from '../ModuleOwned';
 import { HerdCareJournal, type ShowLegRecordResult } from './HerdCareJournal';
 import { SaveFailureNotice } from '../SaveFailureNotice';
+import { hasVeryLongWord } from '../../utils/browserUiHelpers';
 
 type WoolHarvestPanelProps = ComponentProps<typeof import('../WoolHarvestPanel')['WoolHarvestPanel']>;
 
-export interface AnimalProfileViewProps {
+export interface AnimalProfileViewDeps {
   WoolHarvestPanel: LazyExoticComponent<ComponentType<WoolHarvestPanelProps>>;
   activeAlleleProvenance: AnimalAlleleProvenanceResult | null;
   activeAnimal: Animal;
@@ -167,94 +168,35 @@ export interface AnimalProfileViewProps {
   weightPoints: CareLog[];
 }
 
-export function AnimalProfileView({
-  speciesProfile,
-  herdById,
-  conflictsByAnimalId,
-  photosByAnimalId,
-  primaryPhotoByAnimalId,
-  WoolHarvestPanel,
-  activeAlleleProvenance,
-  activeAnimal,
-  activeAnimalLogs,
-  activeAnimalShowSummary,
-  activeAnimalWithdrawal,
-  activeAnimalWoolHarvests,
-  activeCarriers,
-  activeLineageAnalysis,
-  allAnimals,
-  alleleInference,
-  appBaseUrl,
-  careLogSubmitLock,
-  effectiveWeightUnit,
-  idLabels,
-  includeThermalCageCardQr,
-  inlineAnimalLock,
-  logAdministrationRoute,
-  logBodyConditionScore,
-  logDateIso,
-  logDosage,
-  logFamachaScore,
-  logFecalEggCount,
-  logMedicationName,
-  logNotes,
-  editingCareLogId = null,
-  onEditCareLog,
-  onRecordShowLeg,
-  logTitle,
-  logType,
-  logUltrasoundFetalCount,
-  logUltrasoundResult,
-  logWeightInput,
-  logWeightUnit,
-  logWithdrawalDays,
-  offspring,
-  onDeleteCareLog,
-  onIgnoreConflicts,
-  onOpenHealthReference,
-  onOpenPedigreeForAnimal,
-  onStartBreedingForAnimal,
-  breedings = [],
-  onRestoreConflictAlert,
-  onSaveAnimal,
-  onToggleIncludePhotoOnPedigree,
-  openBirthCertificatePreview,
-  openFormalPedigreePreview,
-  resetLogFields,
-  setELegLightbox,
-  setEditingAnimal,
-  setLogAdministrationRoute,
-  setLogBodyConditionScore,
-  setLogDateIso,
-  setLogDosage,
-  setLogFamachaScore,
-  setLogFecalEggCount,
-  setLogMedicationName,
-  setLogNotes,
-  setLogTitle,
-  setLogType,
-  setLogUltrasoundFetalCount,
-  setLogUltrasoundResult,
-  setLogWeightInput,
-  setLogWeightUnit,
-  setLogWithdrawalDays,
-  setMigrationModalState,
-  setPreviewDoc,
-  setShowAnimalModal,
-  setShowColdStoreModal,
-  setShowLogForm,
-  setVisibleCareLogCount,
-  settings,
-  showLogForm,
-  speciesGeneticsSpec,
-  speciesProfiles,
-  store,
-  submitCareLog,
-  visibleCareLogCount,
-  visibleCoiByAnimalId,
-  weightMeta,
-  weightPoints,
-}: AnimalProfileViewProps) {
+export type AnimalProfileViewProps = AnimalProfileViewDeps;
+
+export function AnimalProfileView({ deps }: { deps: AnimalProfileViewDeps }) {
+  const {
+    activeAnimal,
+    activeAnimalShowSummary,
+    activeLineageAnalysis,
+    speciesProfile,
+    store,
+    activeCarriers,
+    inlineAnimalLock,
+    onStartBreedingForAnimal,
+    activeAnimalWithdrawal,
+    offspring,
+    speciesGeneticsSpec,
+    setShowAnimalModal,
+    setEditingAnimal,
+    primaryPhotoByAnimalId,
+    onRestoreConflictAlert,
+    effectiveWeightUnit,
+    conflictsByAnimalId,
+    idLabels,
+    onIgnoreConflicts,
+    photosByAnimalId,
+    setPreviewDoc,
+    onSaveAnimal,
+  } = deps;
+  const { editingCareLogId = null, breedings = [] } = deps;
+  const alleleInference = deps.alleleInference;
   // Two-press arm for the terminal cull: the first press asks, the second archives for good.
   const [confirmFinishHardCull, setConfirmFinishHardCull] = useState(false);
   const parentLabels = getSpeciesParentLabels(speciesProfile);
@@ -269,10 +211,15 @@ export function AnimalProfileView({
     todayDateIso()
   );
   // On unless a keeper turns it off in Settings; off keeps the plain inbreeding sentence only.
-  const showShowBreederTerms = settings.showShowBreederTerms !== false;
+  const showShowBreederTerms = deps.settings.showShowBreederTerms !== false;
   // The gallery sits below the metrics: at 390 wide its own Inspect button was 1,142 px down, off
   // the first screen. This door in the header opens the same full-size viewer on the primary photo.
   const [inspectPhotoRequest, setInspectPhotoRequest] = useState<{ photoId: string; token: number } | null>(null);
+  const detailHeadingRef = useRef<HTMLHeadingElement | null>(null);
+  // Opening an animal announces it: focus lands on its name heading, not on <body>.
+  useEffect(() => {
+    detailHeadingRef.current?.focus({ preventScroll: true });
+  }, [activeAnimal.id]);
   const profilePhotos = photosByAnimalId.get(activeAnimal.id) || [];
   const photoDoor = primaryPhotoByAnimalId.get(activeAnimal.id) ?? profilePhotos[0] ?? null;
   const doeBreedings = useMemo(
@@ -282,7 +229,7 @@ export function AnimalProfileView({
         : [],
     [activeAnimal.sex, activeAnimal.id, breedings]
   );
-  const factsCoi = visibleCoiByAnimalId.get(activeAnimal.id);
+  const factsCoi = deps.visibleCoiByAnimalId.get(activeAnimal.id);
   const factsCompleteness = factsCoi ? getPedigreeCompletenessSummary(factsCoi) : null;
   const inbreedingExplanation = factsCompleteness?.isIncompleteZeroOutcross
     ? activeAnimal.sireId && activeAnimal.damId
@@ -295,7 +242,7 @@ export function AnimalProfileView({
     <>
 <div className="space-y-2 sm:space-y-4">
   {/* One shared top row: Back top-left, with the two record moves beside it on a phone. */}
-  <div className="flex flex-wrap items-center gap-1 sm:gap-2">
+  <div className="flex flex-wrap items-center gap-3">
     <BackControl onBack={() => store.setSelectedAnimalId(null)} />
       {/* A finished hard cull is final: no restore control, and the line below says which archive it is. */}
       {!(isAnimalArchived(activeAnimal) && cullKind === 'Hard') && (
@@ -339,7 +286,7 @@ export function AnimalProfileView({
       <button
         type="button"
         onClick={() =>
-          setMigrationModalState({ mode: 'single', animalIds: [activeAnimal.id] })
+          deps.setMigrationModalState({ mode: 'single', animalIds: [activeAnimal.id] })
         }
         className="min-h-[44px] px-2.5 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1 whitespace-nowrap"
       >
@@ -599,7 +546,7 @@ export function AnimalProfileView({
         )}
         <button
           type="button"
-          onClick={() => setShowColdStoreModal(true)}
+          onClick={() => deps.setShowColdStoreModal(true)}
           className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-medium hover:bg-[var(--workspace-subtle)] whitespace-nowrap"
         >
           Open offloaded animals
@@ -608,7 +555,7 @@ export function AnimalProfileView({
     </div>
   )}
 
-  <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 pt-3 sm:p-6 space-y-4 sm:space-y-6">
+  <div className={`hd bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 pt-3 sm:p-6 space-y-4 sm:space-y-6${hasVeryLongWord(activeAnimal.name) ? ' hhlong' : ''}`}>
     {/* Identity, core facts, and cage-side print/tree actions.
         On a phone the facts come before the action buttons, so Weight, COI, registration and show
         legs clear the bottom bar; md: restores the side-by-side header and full row of facts. */}
@@ -626,7 +573,7 @@ export function AnimalProfileView({
             ? ` · ${activeAnimal.cageLocation}`
             : ''}
         </div>
-        <h2 className="font-display text-2xl sm:text-3xl font-semibold">
+        <h2 ref={detailHeadingRef} tabIndex={-1} className="font-display text-2xl sm:text-3xl font-semibold focus:outline-none">
           {activeAnimal.name}
         </h2>
         <p className="text-sm text-[var(--workspace-muted)]">
@@ -653,7 +600,7 @@ export function AnimalProfileView({
             <span>
               Listed For Sale
               {(activeAnimal.askingPriceCents ?? 0) > 0
-                ? ` · ${formatCurrencyCents(activeAnimal.askingPriceCents, settings.currencyCode)}`
+                ? ` · ${formatCurrencyCents(activeAnimal.askingPriceCents, deps.settings.currencyCode)}`
                 : ' · Inquire for Price'}
             </span>
             {activeAnimal.saleNotes && (
@@ -677,7 +624,7 @@ export function AnimalProfileView({
               (activeAnimal.soldDateIso ||
                 (activeAnimal.salePriceCents ?? 0) > 0 ||
                 activeAnimal.buyerName)
-                ? `Sold${activeAnimal.soldDateIso ? ` ${formatReadableDate(activeAnimal.soldDateIso)}` : ''}${(activeAnimal.salePriceCents ?? 0) > 0 ? ` · ${formatCurrencyCents(activeAnimal.salePriceCents, settings.currencyCode)}` : ''}${activeAnimal.buyerName ? ` · Buyer: ${activeAnimal.buyerName}` : ''}`
+                ? `Sold${activeAnimal.soldDateIso ? ` ${formatReadableDate(activeAnimal.soldDateIso)}` : ''}${(activeAnimal.salePriceCents ?? 0) > 0 ? ` · ${formatCurrencyCents(activeAnimal.salePriceCents, deps.settings.currencyCode)}` : ''}${activeAnimal.buyerName ? ` · Buyer: ${activeAnimal.buyerName}` : ''}`
                 : '',
               activeAnimal.status === 'Deceased' &&
               (activeAnimal.deceasedDateIso || activeAnimal.deathCause)
@@ -711,7 +658,7 @@ export function AnimalProfileView({
           {isAppRouteEnabled('pedigree') && (
             <button
               type="button"
-              onClick={() => onOpenPedigreeForAnimal(activeAnimal.id)}
+              onClick={() => deps.onOpenPedigreeForAnimal(activeAnimal.id)}
               className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
             >
               <GitFork className="w-3.5 h-3.5" aria-hidden="true" />
@@ -727,12 +674,12 @@ export function AnimalProfileView({
                 filename: `cage-card-${activeAnimal.tattoo || activeAnimal.id}.htm`,
                 html: generateThermalCageCardHtml(
                   activeAnimal,
-                  allAnimals,
-                  speciesProfiles,
-                  settings,
+                  deps.allAnimals,
+                  deps.speciesProfiles,
+                  deps.settings,
                   {
-                    includeQrCode: isAppRouteEnabled('qr-codes') && includeThermalCageCardQr,
-                    appBaseUrl,
+                    includeQrCode: isAppRouteEnabled('qr-codes') && deps.includeThermalCageCardQr,
+                    appBaseUrl: deps.appBaseUrl,
                   }
                 ),
                 cageCardSubject: activeAnimal,
@@ -749,7 +696,7 @@ export function AnimalProfileView({
           )}
           <button
             type="button"
-            onClick={() => openFormalPedigreePreview(activeAnimal)}
+            onClick={() => deps.openFormalPedigreePreview(activeAnimal)}
             className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <FileText className="w-3.5 h-3.5" aria-hidden="true" />
@@ -757,7 +704,7 @@ export function AnimalProfileView({
           </button>
           <button
             type="button"
-            onClick={() => openBirthCertificatePreview(activeAnimal)}
+            onClick={() => deps.openBirthCertificatePreview(activeAnimal)}
             title="Print keepsake Birth Certificate (omits breeder contact & sale pricing)"
             className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
           >
@@ -771,7 +718,7 @@ export function AnimalProfileView({
                 setPreviewDoc({
                   title: `Breeder Showcase — ${speciesProfile.name} For Sale`,
                   filename: buildBreederShowcaseFileName(
-                    settings.workspaceName,
+                    deps.settings.workspaceName,
                     speciesProfile.name
                   ),
                   html: '',
@@ -820,8 +767,8 @@ export function AnimalProfileView({
             <label className="flex items-center gap-2 text-xs text-[var(--workspace-muted)] cursor-pointer">
               <input
                 type="checkbox"
-                checked={Boolean(settings.includePhotoOnPedigree)}
-                onChange={(e) => onToggleIncludePhotoOnPedigree(e.target.checked)}
+                checked={Boolean(deps.settings.includePhotoOnPedigree)}
+                onChange={(e) => deps.onToggleIncludePhotoOnPedigree(e.target.checked)}
               />
               <span>Print primary photo on the PDF pedigree</span>
             </label>
@@ -900,7 +847,7 @@ export function AnimalProfileView({
     <AnimalPhotoGallery
       animal={activeAnimal}
       photos={photosByAnimalId.get(activeAnimal.id) || []}
-      optimizationPresetId={settings.imageOptimizationPreset}
+      optimizationPresetId={deps.settings.imageOptimizationPreset}
       onLoadFullPhoto={store.loadAnimalPhotoDataUrl}
       onReleaseFullPhoto={store.forgetPhoto}
       onAddPhotos={async (payloads) => {
@@ -920,7 +867,7 @@ export function AnimalProfileView({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
         {(['sireId', 'damId'] as const).map((field) => {
           const isSire = field === 'sireId';
-          const parent = activeAnimal[field] ? herdById.get(activeAnimal[field]) : null;
+          const parent = activeAnimal[field] ? deps.herdById.get(activeAnimal[field]) : null;
           const activeConflict = conflictsByAnimalId.get(activeAnimal.id);
           const sexMismatch = isSire
             ? activeConflict?.sireSexMismatch
@@ -1005,7 +952,7 @@ export function AnimalProfileView({
           {isAppRouteEnabled('breeding') && onStartBreedingForAnimal && (
             <button
               type="button"
-              onClick={() => onStartBreedingForAnimal(activeAnimal.id)}
+              onClick={() => onStartBreedingForAnimal?.(activeAnimal.id)}
               className="min-h-[40px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
             >
               <Plus className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1054,7 +1001,7 @@ export function AnimalProfileView({
                 {isAppRouteEnabled('breeding') && onStartBreedingForAnimal && (
                   <button
                     type="button"
-                    onClick={() => onStartBreedingForAnimal(activeAnimal.id)}
+                    onClick={() => onStartBreedingForAnimal?.(activeAnimal.id)}
                     className="min-h-[36px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)] whitespace-nowrap"
                   >
                     Open breeding
@@ -1197,7 +1144,7 @@ export function AnimalProfileView({
                     key={att.id}
                     type="button"
                     onClick={() =>
-                      setELegLightbox({
+                      deps.setELegLightbox({
                         imageUrl: att.dataUrl || att.thumbnailDataUrl,
                         title: `${activeAnimal.name} — ${att.showName}`,
                         subtitle: [
@@ -1274,7 +1221,7 @@ export function AnimalProfileView({
           activeAnimal.rufusLevel) && (
           <div className="flex flex-wrap items-start justify-between gap-3 px-3 py-2.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm">
             <ColoredGenotypeDisplay
-              provenance={activeAlleleProvenance}
+              provenance={deps.activeAlleleProvenance}
               fallbackText={
                 activeAnimal.genotypeRaw ||
                 formatGenotypeArray(activeAnimal.genotype) ||
@@ -1397,62 +1344,62 @@ export function AnimalProfileView({
     {/* Weight Sparkline & Cage-Side Care / Show Leg Journal */}
     <HerdCareJournal
       activeAnimal={activeAnimal}
-      activeAnimalLogs={activeAnimalLogs}
-      weightPoints={weightPoints}
+      activeAnimalLogs={deps.activeAnimalLogs}
+      weightPoints={deps.weightPoints}
       effectiveWeightUnit={effectiveWeightUnit}
-      showLogForm={showLogForm}
-      setShowLogForm={setShowLogForm}
-      logType={logType}
-      setLogType={setLogType}
-      logDateIso={logDateIso}
-      setLogDateIso={setLogDateIso}
-      logWeightInput={logWeightInput}
-      setLogWeightInput={setLogWeightInput}
-      logWeightUnit={logWeightUnit}
-      setLogWeightUnit={setLogWeightUnit}
-      logTitle={logTitle}
-      setLogTitle={setLogTitle}
+      showLogForm={deps.showLogForm}
+      setShowLogForm={deps.setShowLogForm}
+      logType={deps.logType}
+      setLogType={deps.setLogType}
+      logDateIso={deps.logDateIso}
+      setLogDateIso={deps.setLogDateIso}
+      logWeightInput={deps.logWeightInput}
+      setLogWeightInput={deps.setLogWeightInput}
+      logWeightUnit={deps.logWeightUnit}
+      setLogWeightUnit={deps.setLogWeightUnit}
+      logTitle={deps.logTitle}
+      setLogTitle={deps.setLogTitle}
       currentLegCount={activeAnimalShowSummary?.effectiveLegs ?? activeAnimal.legsCount}
-      onRecordShowLeg={onRecordShowLeg}
-      logNotes={logNotes}
-      setLogNotes={setLogNotes}
-      logMedicationName={logMedicationName}
-      setLogMedicationName={setLogMedicationName}
+      onRecordShowLeg={deps.onRecordShowLeg}
+      logNotes={deps.logNotes}
+      setLogNotes={deps.setLogNotes}
+      logMedicationName={deps.logMedicationName}
+      setLogMedicationName={deps.setLogMedicationName}
       editingCareLogId={editingCareLogId}
-      onEditCareLog={onEditCareLog}
-      logDosage={logDosage}
-      setLogDosage={setLogDosage}
-      logAdministrationRoute={logAdministrationRoute}
-      setLogAdministrationRoute={setLogAdministrationRoute}
-      logWithdrawalDays={logWithdrawalDays}
-      setLogWithdrawalDays={setLogWithdrawalDays}
-      logBodyConditionScore={logBodyConditionScore}
-      setLogBodyConditionScore={setLogBodyConditionScore}
-      logFamachaScore={logFamachaScore}
-      setLogFamachaScore={setLogFamachaScore}
-      logFecalEggCount={logFecalEggCount}
-      setLogFecalEggCount={setLogFecalEggCount}
-      logUltrasoundResult={logUltrasoundResult}
-      setLogUltrasoundResult={setLogUltrasoundResult}
-      logUltrasoundFetalCount={logUltrasoundFetalCount}
-      setLogUltrasoundFetalCount={setLogUltrasoundFetalCount}
-      careLogSubmitLock={careLogSubmitLock}
-      resetLogFields={resetLogFields}
-      submitCareLog={submitCareLog}
-      visibleCareLogCount={visibleCareLogCount}
-      setVisibleCareLogCount={setVisibleCareLogCount}
-      onDeleteCareLog={onDeleteCareLog}
+      onEditCareLog={deps.onEditCareLog}
+      logDosage={deps.logDosage}
+      setLogDosage={deps.setLogDosage}
+      logAdministrationRoute={deps.logAdministrationRoute}
+      setLogAdministrationRoute={deps.setLogAdministrationRoute}
+      logWithdrawalDays={deps.logWithdrawalDays}
+      setLogWithdrawalDays={deps.setLogWithdrawalDays}
+      logBodyConditionScore={deps.logBodyConditionScore}
+      setLogBodyConditionScore={deps.setLogBodyConditionScore}
+      logFamachaScore={deps.logFamachaScore}
+      setLogFamachaScore={deps.setLogFamachaScore}
+      logFecalEggCount={deps.logFecalEggCount}
+      setLogFecalEggCount={deps.setLogFecalEggCount}
+      logUltrasoundResult={deps.logUltrasoundResult}
+      setLogUltrasoundResult={deps.setLogUltrasoundResult}
+      logUltrasoundFetalCount={deps.logUltrasoundFetalCount}
+      setLogUltrasoundFetalCount={deps.setLogUltrasoundFetalCount}
+      careLogSubmitLock={deps.careLogSubmitLock}
+      resetLogFields={deps.resetLogFields}
+      submitCareLog={deps.submitCareLog}
+      visibleCareLogCount={deps.visibleCareLogCount}
+      setVisibleCareLogCount={deps.setVisibleCareLogCount}
+      onDeleteCareLog={deps.onDeleteCareLog}
       onCompareGrowthForAnimals={store.openGrowthCompareForAnimals}
-      onOpenHealthReference={onOpenHealthReference}
+      onOpenHealthReference={deps.onOpenHealthReference}
     />
 
     {/* Wool / Fiber Harvests & IAGARB Angora Evaluation */}
     <ModuleOwned moduleId="wool" label="Wool & Fiber harvests">
       <Suspense fallback={null}>
-        <WoolHarvestPanel
+        <deps.WoolHarvestPanel
           speciesProfile={speciesProfile}
           animalId={activeAnimal.id}
-          animalWoolHarvests={activeAnimalWoolHarvests}
+          animalWoolHarvests={deps.activeAnimalWoolHarvests}
           onSaveWoolHarvest={store.saveWoolHarvest}
           onDeleteWoolHarvest={store.deleteWoolHarvest}
         />

@@ -53,16 +53,17 @@ import {
 } from '../../domain/inputSanitization';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 import {
-  detectCurrentDeviceTier,
+  detectCurrentDeviceTierForPhotos,
   getImageOptimizerPort,
   photoOffNoticeForAssessment,
 } from '../../app/ports/imageOptimizer';
+import { onBeforeUnload } from '@utils/browserUiHelpers';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { useAnimalEditorForm } from './useAnimalEditorForm';
 
 // Short option keys keep the bundle budget; the hook destructures them back to the full names.
-export interface AnimalEditorModalStateOptions {
+interface AnimalEditorModalStateOptions {
   a: Animal | null;
   b?: string;
   c: SpeciesProfile;
@@ -83,7 +84,7 @@ export function splitIsoDateParts(value: string): { month: string; day: string; 
   return { year: match[1], month: match[2], day: match[3] };
 }
 
-export function joinIsoDateParts(parts: { month: string; day: string; year: string }): string {
+function joinIsoDateParts(parts: { month: string; day: string; year: string }): string {
   const month = parts.month.trim();
   const day = parts.day.trim();
   const year = parts.year.trim();
@@ -331,7 +332,7 @@ export function useAnimalEditorModalState({
   };
 
   const [stagedPhotos, setStagedPhotos] = useState<OptimizedImagePayload[]>([]);
-  const photosOffNotice = photoOffNoticeForAssessment({ tier: detectCurrentDeviceTier() });
+  const photosOffNotice = photoOffNoticeForAssessment({ tier: detectCurrentDeviceTierForPhotos() });
   const [isOptimizingPhotos, setIsOptimizingPhotos] = useState(false);
   const [photoError, setPhotoError] = useState<string | null>(null);
   const photoInputRef = useRef<HTMLInputElement | null>(null);
@@ -349,10 +350,6 @@ export function useAnimalEditorModalState({
   const hasUnsavedTypedFields = typedSnapshot !== openedSnapshotRef.current;
   useEffect(() => {
     if (!hasUnsavedTypedFields) return;
-    const onBeforeUnload = (event: BeforeUnloadEvent) => {
-      event.preventDefault();
-      event.returnValue = '';
-    };
     window.addEventListener('beforeunload', onBeforeUnload);
     return () => window.removeEventListener('beforeunload', onBeforeUnload);
   }, [hasUnsavedTypedFields]);

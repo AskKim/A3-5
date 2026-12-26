@@ -37,6 +37,7 @@ import {
 import { collectPreBirthDateWarnings } from './models/helpers';
 import { sanitizeSpeciesMemo } from './speciesMemo';
 import {
+  canonicalJsonValue,
   slugifySegment,
 } from './inputSanitization';
 import {
@@ -51,7 +52,26 @@ import {
  * When two devices edit records offline (e.g. via Google Drive, OneDrive, or SyncThing),
  * unique UUID records union cleanly and matching UUIDs keep whichever copy has the newer `updatedAt`.
  */
-function mergeByIdAndTimestamp<T extends { id: string; updatedAt: string }>(
+type MergeableRecord = { id: string; updatedAt: string; _rev?: number };
+
+/**
+ * Direction-independent record winner: higher `_rev` first (a skewed clock must not
+ * beat a causally later edit), then newer `updatedAt`, then canonical content, so
+ * A-merge-B and B-merge-A pick the same copy instead of each keeping its own.
+ */
+function compareMergeRecords(a: MergeableRecord, b: MergeableRecord): number {
+  const revA = typeof a._rev === 'number' && Number.isFinite(a._rev) ? a._rev : 0;
+  const revB = typeof b._rev === 'number' && Number.isFinite(b._rev) ? b._rev : 0;
+  if (revA !== revB) return revA - revB;
+  const timeA = a.updatedAt || '';
+  const timeB = b.updatedAt || '';
+  if (timeA !== timeB) return timeA < timeB ? -1 : 1;
+  const jsonA = canonicalJsonValue(a);
+  const jsonB = canonicalJsonValue(b);
+  return jsonA === jsonB ? 0 : jsonA < jsonB ? -1 : 1;
+}
+
+function mergeByIdAndTimestamp<T extends MergeableRecord>(
   localList: T[],
   incomingList: T[]
 ): { merged: T[]; added: number; updated: number; kept: number } {
@@ -70,17 +90,19 @@ function mergeByIdAndTimestamp<T extends { id: string; updatedAt: string }>(
     if (!existing) {
       map.set(inc.id, inc);
       added++;
-    } else if ((inc.updatedAt || '') > (existing.updatedAt || '')) {
+    } else if (compareMergeRecords(inc, existing) > 0) {
       map.set(inc.id, inc);
       updated++;
     } else {
-      // The local copy is newer or the same age, so the file's copy was dropped. Saying nothing
+      // The local copy won, so the file's copy was dropped. Saying nothing
       // here made an older import look like a no-op instead of a decision the keeper should see.
       kept++;
     }
   }
 
-  return { merged: Array.from(map.values()), added, updated, kept };
+  // Sorted by id so collection order converges too, not just content.
+  const merged = Array.from(map.values()).sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  return { merged, added, updated, kept };
 }
 
 function mergeAnimalPhotosWithBlobPreservation(
@@ -105,7 +127,7 @@ function mergeAnimalPhotosWithBlobPreservation(
     }
     const existingHasBlob = Boolean(existing.dataUrl || existing.thumbnailDataUrl);
     const incHasBlob = Boolean(inc.dataUrl || inc.thumbnailDataUrl);
-    const incIsNewer = (inc.updatedAt || '') > (existing.updatedAt || '');
+    const incIsNewer = compareMergeRecords(inc, existing) > 0;
 
     if (!existingHasBlob && incHasBlob) {
       map.set(inc.id, {
@@ -134,7 +156,7 @@ function mergeAnimalPhotosWithBlobPreservation(
     }
   }
 
-  return { merged: Array.from(map.values()), added, updated };
+  return { merged: Array.from(map.values()).sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)), added, updated };
 }
 
 /** Counts of rows added, updated and skipped by a snapshot merge. */
@@ -155,12 +177,44 @@ interface SyncMergeReport {
  * Merges an incoming `WorkspaceSnapshot` (from a shared cloud folder or peer device)
  * into the local snapshot using deterministic UUID + ISO-8601 `updatedAt` resolution.
  */
+/**
+ * Clamps every incoming `updatedAt`/`memoUpdatedAt` stamp to now. A future-dated stamp
+ * (year 9999, a wrong device clock, a crafted file) would otherwise win this merge and
+ * every later one, silently discarding every real local edit forever. Clamped to the
+ * merge instant, the row can still win once, and the next real edit beats it.
+ */
+function clampFutureStamps(incoming: WorkspaceSnapshot): WorkspaceSnapshot {
+  const nowIso = new Date().toISOString();
+  const fix = (record: Record<string, unknown>) => {
+    for (const key of ['updatedAt', 'memoUpdatedAt']) {
+      if (typeof record[key] === 'string' && (record[key] as string) > nowIso) {
+        record = { ...record, [key]: nowIso };
+      }
+    }
+    return record;
+  };
+  return Object.fromEntries(
+    Object.entries(incoming).map(([key, value]) => [
+      key,
+      Array.isArray(value)
+        ? value.map((item) => (item && typeof item === 'object' ? fix(item) : item))
+        : value && typeof value === 'object'
+          ? fix(value as Record<string, unknown>)
+          : value,
+    ])
+  ) as WorkspaceSnapshot;
+}
+
 export function mergeWorkspaceSnapshots(
   local: WorkspaceSnapshot,
-  incoming: WorkspaceSnapshot
+  incomingRaw: WorkspaceSnapshot
 ): SyncMergeReport {
+  const incoming = clampFutureStamps(incomingRaw);
   const settings =
-    (incoming.settings?.updatedAt || '') > (local.settings?.updatedAt || '')
+    incoming.settings && compareMergeRecords(
+      { ...incoming.settings, id: 'settings' },
+      { ...local.settings, id: 'settings' }
+    ) > 0
       ? incoming.settings
       : local.settings;
 
@@ -199,16 +253,19 @@ export function mergeWorkspaceSnapshots(
     const prevMemoTs = typeof prev.memoUpdatedAt === 'string' ? prev.memoUpdatedAt : '';
     const pickIncomingMemo =
       (cleanIncMemoTs && (!prevMemoTs || cleanIncMemoTs > prevMemoTs)) ||
-      (!prevMemoTs && !cleanIncMemoTs && !prevText && Boolean(cleanIncText));
+      (cleanIncMemoTs === prevMemoTs && cleanIncText > prevText);
 
     const winnerMemo = pickIncomingMemo
       ? { memoText: cleanIncText, memoUpdatedAt: cleanIncMemoTs }
       : { memoText: prevText, memoUpdatedAt: prevMemoTs };
 
-    if ((incSp.updatedAt || '') > (prev.updatedAt || '')) {
+    // Same species, different ids: the smaller id wins on both devices, or each
+    // side keeps its own and the profiles never converge.
+    const convergedSpeciesId = prev.id < incSp.id ? prev.id : incSp.id;
+    if (compareMergeRecords(incSp, prev) > 0) {
       speciesByName.set(key, {
         ...incSp,
-        id: prev.id,
+        id: convergedSpeciesId,
         ...winnerMemo,
         breedOverrides: cleanIncOverrides,
         targetWeightCurve:
@@ -219,6 +276,7 @@ export function mergeWorkspaceSnapshots(
     } else {
       speciesByName.set(key, {
         ...prev,
+        id: convergedSpeciesId,
         ...winnerMemo,
         targetWeightCurve:
           normalizeTargetWeightCurve(prev.targetWeightCurve).length > 0
@@ -229,27 +287,32 @@ export function mergeWorkspaceSnapshots(
   }
 
   // One breed spelled two ways ("New Zealand Red" and "new zealand RED") grew a second row in the
-  // breed list, and nothing said why. A merge adopts the spelling the barn already uses for that
-  // species; a replace keeps the file's words, because the file is the whole workspace.
+  // breed list, and nothing said why. A merge folds both sides to one canonical spelling (below);
+  // a replace keeps the file's words, because the file is the whole workspace.
   const breedSpellings = new Map<string, string>();
-  for (const a of local.animals) {
+  const breedVariants = new Map<string, Set<string>>();
+  for (const a of [...local.animals, ...incoming.animals]) {
     const breed = a.breed.trim();
+    if (!breed) continue;
     const key = `${a.species.trim().toLowerCase()}|${breed.toLowerCase()}`;
-    if (breed && !breedSpellings.has(key)) breedSpellings.set(key, breed);
+    const variants = breedVariants.get(key) ?? new Set<string>();
+    variants.add(breed);
+    breedVariants.set(key, variants);
+    const current = breedSpellings.get(key);
+    // Smallest spelling (code-unit order) on both devices: adopting the local
+    // spelling made the result depend on merge direction forever.
+    if (!current || breed < current) breedSpellings.set(key, breed);
   }
-  // The toast says "N breed spelling(s) folded", so count spellings, not the animals that carried
-  // one: ten rabbits spelled "new zealand RED" fold one spelling between them, not ten.
-  const foldedSpellings = new Set<string>();
-  const incomingAnimals = incoming.animals.map((a) => {
-    const breedKey = `${a.species.trim().toLowerCase()}|${a.breed.trim().toLowerCase()}`;
-    const localBreed = breedSpellings.get(breedKey);
-    if (!localBreed || localBreed === a.breed) return a;
-    foldedSpellings.add(breedKey);
-    return { ...a, breed: localBreed };
-  });
-  const breedsFolded = foldedSpellings.size;
+  // The toast says "N breed spelling(s) folded", so count spellings, not animals.
+  const breedsFolded = [...breedVariants.values()].filter((v) => v.size > 1).length;
+  const foldBreed = <T extends { species: string; breed: string }>(a: T): T => {
+    const canonical = breedSpellings.get(`${a.species.trim().toLowerCase()}|${a.breed.trim().toLowerCase()}`);
+    return canonical && canonical !== a.breed ? { ...a, breed: canonical } : a;
+  };
+  const localAnimals = local.animals.map(foldBreed);
+  const incomingAnimals = incoming.animals.map(foldBreed);
 
-  const animalsRes = mergeByIdAndTimestamp(local.animals, incomingAnimals);
+  const animalsRes = mergeByIdAndTimestamp(localAnimals, incomingAnimals);
   const animalPhotosRes = mergeAnimalPhotosWithBlobPreservation(
     local.animalPhotos ?? [],
     incoming.animalPhotos ?? []
@@ -1073,9 +1136,11 @@ export type {
   BlankPedigreeTemplateOptions,
 } from './syncExportBuilders';
 
+/** One two-digit number field, zero-padded for dates and times. */
+export const padTwoDigits = (n: number): string => `${n}`.padStart(2, '0');
+
 export function formatTimestampedBackupSlug(date: Date = new Date(nowEpochMs())): string {
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}-${pad(date.getHours())}${pad(date.getMinutes())}${pad(date.getSeconds())}`;
+  return `${date.getFullYear()}-${padTwoDigits(date.getMonth() + 1)}-${padTwoDigits(date.getDate())}-${padTwoDigits(date.getHours())}${padTwoDigits(date.getMinutes())}${padTwoDigits(date.getSeconds())}`;
 }
 
 /**

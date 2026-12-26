@@ -16,6 +16,7 @@ import {
   formatRateOfGain,
 } from '../../domain/growthAnalytics';
 import { formatReadableDate, formatWeight, type SpeciesProfile, type WeightUnit } from '../../domain/models';
+import { P_GROWTH_TERRA } from '../../domain/themePalette';
 import { nearestChartHit } from './growthChartHits';
 
 const MUTED_VAR = 'var(--workspace-muted)';
@@ -38,7 +39,7 @@ export interface InspectedChartPoint {
 type ChartModel = ReturnType<typeof buildComparativeGrowthChartModel>;
 type PlottedSeries = ChartModel['series'][number] & { color: string };
 
-export interface GrowthChartPlotProps {
+interface GrowthChartPlotProps {
   chartModel: ChartModel;
   chartMode: ChartMetricMode;
   speciesProfile: SpeciesProfile;
@@ -242,7 +243,7 @@ export function GrowthChartPlot(props: GrowthChartPlotProps): ReactElement {
                         {chartModel.targetCurve.length >= 2 && (
                           <polyline
                             fill="none"
-                            stroke="#b85d3b"
+                            stroke={P_GROWTH_TERRA}
                             strokeWidth="2.2"
                             strokeDasharray="6 4"
                             points={chartModel.targetCurve
@@ -262,7 +263,7 @@ export function GrowthChartPlot(props: GrowthChartPlotProps): ReactElement {
                             y={chartGeom.yOfVal(t.weightGrams) - 3}
                             width="6"
                             height="6"
-                            fill="#b85d3b"
+                            fill={P_GROWTH_TERRA}
                           />
                         ))}
                       </g>

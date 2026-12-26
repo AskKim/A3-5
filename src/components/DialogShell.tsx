@@ -178,6 +178,8 @@ export function DialogScrollBody({
         onScroll={measure}
         tabIndex={tabIndex}
         aria-label={ariaLabel}
+        // Focus scrolling lands clear of the cue row that appears after the scroll shrinks the body.
+        style={{ scrollPaddingTop: '2rem', scrollPaddingBottom: '2rem' }}
         className={`flex-1 min-h-0 overflow-y-auto scrollbar-themed ${className}`.trim()}
       >
         <div ref={contentRef} className={contentClassName}>

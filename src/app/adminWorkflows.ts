@@ -99,7 +99,7 @@ export const ADMIN_WORKFLOWS: readonly AdminWorkflowEntry[] = [
     file: '.github/workflows/cleanup-failed-branches.yml',
     name: 'Cleanup Failed Queue Branches',
     group: 'Repository ops & promotion',
-    humans: 'Scheduled and manual cleanup of Merge Train (`failed-*`) quarantine branches. A branch is deleted ONLY when all its changes are already on the current `origin/main` (fresh fetch and `git cherry` shows zero `+` lines: its tip may be an ancestor, a patch-equivalent, or a merge-only branch whose content is on main) and it is older than the grace period. Any branch with a `+` line, any fetch or ref error, the two named protected branches and every other prefix stay. Each run reports a short summary and updates one rolling GitHub issue with the unmerged list.',
+    humans: 'Single automated workflow for Merge Train (`failed-*`) quarantine branches. On every scheduled run (and manual dispatch with `dry_run=false`), it deletes branches whose changes are already on `origin/main`, automatically rescues unmerged branches that can merge cleanly and pass fast gates onto fresh `queue-*` branches for the Merge Train, deletes unresolvable branches older than `max_age_hours` (default 72h), and updates ONE rolling GitHub issue (`failed-branch-cleanup`) with the full summary.',
   },
   {
     file: '.github/workflows/doc-index-check.yml',
@@ -112,12 +112,6 @@ export const ADMIN_WORKFLOWS: readonly AdminWorkflowEntry[] = [
     name: 'Export Codebase to Markdown',
     group: 'Repository ops & promotion',
     humans: 'Packs all readable code & docs into <= 100 KB Markdown parts + flat ZIPs for download from Artifacts (and optionally opens a PR or commits them when requested).',
-  },
-  {
-    file: '.github/workflows/report-failed-branches.yml',
-    name: 'Failed Branch Unmerged Report',
-    group: 'Repository ops & promotion',
-    humans: 'Daily report-only refresh of the `failed-*` Merge Train branches still kept off `main`. It fetches fresh `origin/main` and origin `failed-*` heads, reuses the cleanup workflow\'s own `git cherry` test, lists each unmerged branch with its age and the failed gate it names when known, names branches older than 3 days, and notes the three kept branches that need a call. It comments only on the existing `failed-branch-cleanup` rolling issue and never deletes a branch, pushes to `main`, edits repo files, opens a PR or opens a new issue.',
   },
   {
     file: '.github/workflows/generated-files-check.yml',
@@ -315,7 +309,7 @@ export const ADMIN_WORKFLOWS: readonly AdminWorkflowEntry[] = [
     file: '.github/workflows/ai-studio-2-sync-back-pr.yml',
     name: 'AI Studio (2/2) — Sync Dev Repo Changes Back (PR)',
     group: 'AI Studio import',
-    humans: 'Copies code changes you made in your AI Studio dev repo back into this repository as a Pull Request (keeping tests, docs, scripts, and native wrappers intact). SET THIS UP ONCE, BEFORE THE FIRST RUN (Settings -> Secrets and variables -> Actions): 1. Have the dev repo that holds your AI Studio copy. Run "AI Studio (1/2)" once to fill it. This workflow only reads the dev repo; it never writes to it. 2. Add repository VARIABLE `AI_STUDIO_DEV_REPO` with that repo name, for example `AskKim/A3-5-dev`. You can also type the name in the `dev_repo` box on every run. 3. Add repository SECRET `DEV_REPO_PUSH_TOKEN`: a fine-grained token with "Contents: Read and write" on that dev repo. Nothing else can read the dev repo. The run stops in its first check and prints those same steps if a setting is missing. WHAT EACH ANCHOR NEEDS (both anchors read the same dev repo and branch): - `anchor: latest` needs only the dev repo and an existing `dev_branch` (usually `main`). - `anchor: snapshot` also needs `.ai-studio-slim-meta.json` in the dev repo, because that file holds the original `main` commit SHA. "AI Studio (1/2)" writes that file. If the SHA is missing the run does not fail: it warns and starts at the `main` tip instead.',
+    humans: 'Copies code and aistudio-io/ changes from your AI Studio dev repo back into this repository. By default (`landing_mode: queue`), it hands the commit straight to the Merge Train (`queue-*` -> `main`) so no manual PR approval is needed; switch to `pr` if you want a review Pull Request instead. SET THIS UP ONCE, BEFORE THE FIRST RUN (Settings -> Secrets and variables -> Actions): 1. Have the dev repo that holds your AI Studio copy. Run "AI Studio (1/2)" once to fill it. This workflow only reads the dev repo; it never writes to it. 2. Add repository VARIABLE `AI_STUDIO_DEV_REPO` with that repo name, for example `AskKim/A3-5-dev`. You can also type the name in the `dev_repo` box on every run. 3. Add repository SECRET `DEV_REPO_PUSH_TOKEN`: a fine-grained token with "Contents: Read and write" on that dev repo. Nothing else can read the dev repo. 4. For `landing_mode: pr`, enable "Allow GitHub Actions to create and approve pull requests" under GitHub repository Actions -> General -> Workflow permissions. The run stops in its first check and prints those same steps if a setting is missing. WHAT EACH ANCHOR NEEDS (both anchors read the same dev repo and branch): - `anchor: latest` needs only the dev repo and an existing `dev_branch` (usually `main`). - `anchor: snapshot` also needs `.ai-studio-slim-meta.json` in the dev repo, because that file holds the original `main` commit SHA. "AI Studio (1/2)" writes that file. If the SHA is missing the run does not fail: it warns and starts at the `main` tip instead.',
   },
 ];
 

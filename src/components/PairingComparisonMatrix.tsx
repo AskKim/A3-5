@@ -626,7 +626,7 @@ export function PairingComparisonMatrix({
               aria-label="Pairing comparison matrix table"
               className="overflow-x-auto rounded-xl border border-[var(--workspace-border)]"
             >
-              <table aria-label="Pairing comparison matrix" className="w-full text-left border-collapse text-xs min-w-[780px]">
+              <table aria-label="Pairing comparison matrix" className="min-[40rem]:max-xl:min-w-0 min-w-[780px] w-full text-left border-collapse text-xs">
                 <thead>
                   <tr className="bg-[var(--workspace-canvas)] border-b border-[var(--workspace-border)] text-[11px] font-semibold text-[var(--workspace-muted)]">
                     <th scope="col" className="py-2.5 px-3">
@@ -705,8 +705,8 @@ export function PairingComparisonMatrix({
                           </td>
 
                           {/* Projected COI % */}
-                          <td className="py-3 px-3 space-y-1 whitespace-nowrap">
-                            <div className="flex items-center gap-1.5">
+                          <td className="py-3 px-3 space-y-1">
+                            <div className="flex flex-wrap items-center gap-1.5">
                               <span className="font-mono text-base font-semibold tabular-nums text-[var(--workspace-ink)]">
                                 {row.coiPercent.toFixed(2)}%
                               </span>
@@ -745,11 +745,11 @@ export function PairingComparisonMatrix({
                                     <span className="truncate text-[var(--workspace-ink)]" title={`${bn.name} (${bn.tattoo})`}>
                                       <span className="font-medium">{bn.name}</span>
                                       {bn.tattoo ? (
-                                        <span className="font-mono text-[10px] text-[var(--workspace-muted)] ml-1">
+                                        <>{' '}<span className="font-mono text-[10px] text-[var(--workspace-muted)]">
                                           ({bn.tattoo})
-                                        </span>
-                                      ) : null}
-                                      <span className="text-[10px] text-[var(--workspace-muted)] ml-1">
+                                        </span></>
+                                      ) : null}{' '}
+                                      <span className="text-[10px] text-[var(--workspace-muted)]">
                                         {bn.sireAppearances}S/{bn.damAppearances}D
                                       </span>
                                     </span>
@@ -875,12 +875,12 @@ export function PairingComparisonMatrix({
                           </td>
 
                           {/* Actions */}
-                          <td className="py-3 px-3 text-right whitespace-nowrap">
+                          <td className="py-3 px-3 text-right">
                             <div className="flex flex-col items-end gap-1.5">
                               <button
                                 type="button"
                                 onClick={() => onLoadPairingInLogger(row.sire.id, row.dam.id)}
-                                className="min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold hover:opacity-95 inline-flex items-center gap-1"
+                                className="min-h-[34px] max-w-full px-2.5 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold hover:opacity-95 inline-flex flex-wrap justify-end items-center gap-1 whitespace-normal text-left"
                               >
                                 Load in Logger
                                 <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />

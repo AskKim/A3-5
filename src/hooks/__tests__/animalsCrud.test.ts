@@ -59,6 +59,9 @@ function makeDeps(over: Partial<AnimalsCrudDeps> = {}) {
       deleteAnimalsBatch: vi.fn(async () => {
         calls.push('deleteBatch');
       }),
+      replaceAnimalsWithStubsBatch: vi.fn(async () => {
+        calls.push('replaceStubs');
+      }),
     },
     deviceId: 'dev-1',
     nextEntityRev: vi.fn((_id: string, rev?: number) => (rev ?? 0) + 1),
@@ -213,6 +216,41 @@ describe('saveAnimalAction', () => {
     expect(deps.reloadFromAdapterSilently).toHaveBeenCalledTimes(1);
   });
 
+  it('9.1: one-click save merges against the pre-sync base, not the refreshed remote', async () => {
+    const base = animal({ notes: 'base note', cageLocation: 'A-1' });
+    const remote = animal({ notes: 'other tab note', cageLocation: 'A-1', _rev: 2,
+      updatedAt: '2026-01-15T00:00:00.000Z' });
+    const { deps } = makeDeps({ snapshotRef: { current: snapshotOf([base]) } });
+    // Real enqueue syncs stale storage (refreshing snapshotRef to remote) before task().
+    deps.enqueueStoreMutation = (async (task: () => Promise<unknown>) => {
+      deps.snapshotRef.current = snapshotOf([remote]);
+      return task();
+    }) as AnimalsCrudDeps['enqueueStoreMutation'];
+    const id = await saveAnimalAction(deps,
+      { ...base, cageLocation: 'B-2' } as unknown as AnimalSaveDraft);
+    expect(id).toBe('a1');
+    const saved = (deps.adapter.saveAnimal as unknown as ReturnType<typeof vi.fn>).mock.calls[0][0] as Animal;
+    expect(saved.notes).toBe('other tab note');
+    expect(saved.cageLocation).toBe('B-2');
+  });
+
+  it('9.1: one-click same-field collision writes nothing and says so', async () => {
+    const base = animal({ notes: 'base note' });
+    const remote = animal({ notes: 'other tab note', _rev: 2,
+      updatedAt: '2026-01-15T00:00:00.000Z' });
+    const { deps } = makeDeps({ snapshotRef: { current: snapshotOf([base]) } });
+    deps.enqueueStoreMutation = (async (task: () => Promise<unknown>) => {
+      deps.snapshotRef.current = snapshotOf([remote]);
+      return task();
+    }) as AnimalsCrudDeps['enqueueStoreMutation'];
+    const id = await saveAnimalAction(deps,
+      { ...base, notes: 'my note' } as unknown as AnimalSaveDraft);
+    expect(id).toBeNull();
+    expect(deps.adapter.saveAnimal).not.toHaveBeenCalled();
+    expect(deps.notify).toHaveBeenCalledWith(
+      'Not saved: another tab changed this record. Reload the page to retry.');
+  });
+
   it('reports and returns null when the adapter write fails', async () => {
     const { deps } = makeDeps();
     (deps.adapter.saveAnimal as unknown as ReturnType<typeof vi.fn>).mockRejectedValueOnce(
@@ -348,15 +386,33 @@ describe('archiveAnimalsAction', () => {
     await archiveAnimalsAction(deps, ['a1'], true);
 
     expect(deps.adapter.saveAnimalsBatch).toHaveBeenCalledTimes(1);
+    // Batch landed, outbox failed: reported as a partial save, never "nothing was saved".
     expect(deps.reportPersistenceFailure).toHaveBeenCalledWith(
       'archive animal(s)',
-      expect.any(Error)
+      expect.any(Error),
+      { partial: true }
     );
     expect(deps.notify).not.toHaveBeenCalled();
   });
 });
 
 describe('deleteAnimalsBatchAction', () => {
+  it('9.3: delete+stub is one atomic replace, one toast including freed photos', async () => {
+    const { deps, calls } = makeDeps();
+    await deleteAnimalsBatchAction(deps, ['a1']);
+    expect(deps.adapter.replaceAnimalsWithStubsBatch).toHaveBeenCalledTimes(1);
+    const stubs = (deps.adapter.replaceAnimalsWithStubsBatch as unknown as ReturnType<typeof vi.fn>)
+      .mock.calls[0][0] as Animal[];
+    expect(stubs).toHaveLength(1);
+    expect(stubs[0]).toMatchObject({ id: 'a1', archived: true, status: 'Archived' });
+    expect(stubs[0].deletedAtIso).toBeTruthy();
+    expect(deps.adapter.deleteAnimalsBatch).not.toHaveBeenCalled();
+    expect(calls).not.toContain('saveAnimal');
+    expect(deps.notify).toHaveBeenCalledTimes(1);
+    expect(deps.notify).toHaveBeenCalledWith(expect.stringContaining('moved to Deleted'));
+    expect(deps.notify).toHaveBeenCalledWith(expect.stringContaining('Removed 1 unused photo.'));
+  });
+
   it('names the cleared weights and the still-linked breeding record in the delete toast', async () => {
     const { deps } = makeDeps({
       snapshotRef: {
@@ -391,16 +447,16 @@ describe('deleteAnimalsBatchAction', () => {
 
     expect(calls[0]).toBe('enqueue');
     expect(calls[1]).toBe('safety');
-    const stub = (deps.adapter.saveAnimal as unknown as ReturnType<typeof vi.fn>).mock
-      .calls[0][0] as Animal;
+    const stub = (deps.adapter.replaceAnimalsWithStubsBatch as unknown as ReturnType<typeof vi.fn>).mock
+      .calls[0][0][0] as Animal;
     expect(stub.id).toBe('a1');
     expect(stub.archived).toBe(true);
     expect(stub.legsCount).toBe(0);
-    expect(deps.adapter.deleteAnimalsBatch).toHaveBeenCalledWith(['a1']);
+    expect(deps.adapter.replaceAnimalsWithStubsBatch).toHaveBeenCalledTimes(1);
     expect(deps.forgetPhoto).toHaveBeenCalledWith('p1');
     expect(deps.clearSelectedAnimal).toHaveBeenCalledTimes(1);
     expect(deps.notify).toHaveBeenCalledWith(
-      'Doe moved to Deleted. Restore to Active brings it back without its cleared details. Cleared with it: 1 photo. Linked to it: none. Kits keep a marker. Backups: Hub → System Backup.'
+      'Doe moved to Deleted. Restore to Active brings it back without its cleared details. Cleared with it: 1 photo. Linked to it: none. Kits keep a marker. Backups: Hub → System Backup. Removed 1 unused photo.'
     );
   });
 
@@ -416,7 +472,7 @@ describe('deleteAnimalsBatchAction', () => {
     );
 
     expect(deps.notify).toHaveBeenCalledWith(
-      'Willow, Clover, Ash and 2 more moved to Deleted. Restore to Active brings them back without their cleared details. Cleared with them: 1 photo. Linked to them: none. Kits keep a marker. Backups: Hub → System Backup.'
+      'Willow, Clover, Ash and 2 more moved to Deleted. Restore to Active brings them back without their cleared details. Cleared with them: 1 photo. Linked to them: none. Kits keep a marker. Backups: Hub → System Backup. Removed 1 unused photo.'
     );
   });
 
@@ -444,7 +500,7 @@ describe('deleteAnimalsBatchAction', () => {
 
   it('says a failed delete may have left animals in the herd', async () => {
     const { deps } = makeDeps();
-    (deps.adapter.deleteAnimalsBatch as unknown as ReturnType<typeof vi.fn>).mockRejectedValueOnce(
+    (deps.adapter.replaceAnimalsWithStubsBatch as unknown as ReturnType<typeof vi.fn>).mockRejectedValueOnce(
       new Error('write refused')
     );
 
@@ -470,7 +526,7 @@ describe('deleteAnimalsBatchAction', () => {
   it('reports a quota failure and says the delete did not finish', async () => {
     const quotaErr = Object.assign(new Error('QuotaExceededError'), { name: 'QuotaExceededError' });
     const { deps } = makeDeps();
-    (deps.adapter.deleteAnimalsBatch as unknown as ReturnType<typeof vi.fn>).mockRejectedValueOnce(
+    (deps.adapter.replaceAnimalsWithStubsBatch as unknown as ReturnType<typeof vi.fn>).mockRejectedValueOnce(
       quotaErr
     );
 
@@ -487,7 +543,7 @@ describe('deleteAnimalsBatchAction', () => {
 
   it('reports a failure without pretending the delete succeeded', async () => {
     const { deps } = makeDeps();
-    (deps.adapter.deleteAnimalsBatch as unknown as ReturnType<typeof vi.fn>).mockRejectedValueOnce(
+    (deps.adapter.replaceAnimalsWithStubsBatch as unknown as ReturnType<typeof vi.fn>).mockRejectedValueOnce(
       new Error('locked')
     );
 
@@ -511,6 +567,7 @@ describe('deleteAnimalsBatchAction orphan photos', () => {
     saveAnimalsBatch: vi.fn(async () => {}),
     saveBreeding: vi.fn(async () => {}),
     deleteAnimalsBatch: vi.fn(async () => {}),
+    replaceAnimalsWithStubsBatch: vi.fn(async () => {}),
     deleteAnimalPhotosBatch: vi.fn(async () => {}),
   };
 
@@ -530,7 +587,7 @@ describe('deleteAnimalsBatchAction orphan photos', () => {
     return deps;
   };
 
-  it('toasts "Removed 3 unused photos." when three photos are freed', async () => {
+  it('appends "Removed 3 unused photos." to the one delete toast', async () => {
     const deps = await runDelete([
       { id: 'p1', animalId: 'a1' },
       { id: 'p2', animalId: 'orphan' },
@@ -538,14 +595,16 @@ describe('deleteAnimalsBatchAction orphan photos', () => {
     ]);
 
     expect(deps.forgetPhoto).toHaveBeenCalledWith('p1');
-    expect(deps.notify).toHaveBeenCalledWith('Removed 3 unused photos.');
+    expect(deps.notify).toHaveBeenCalledTimes(1);
+    expect(deps.notify).toHaveBeenCalledWith(expect.stringContaining('Removed 3 unused photos.'));
   });
 
-  it('toasts "Removed 1 unused photo." in the singular when one photo is freed', async () => {
+  it('appends "Removed 1 unused photo." in the singular when one photo is freed', async () => {
     const deps = await runDelete([{ id: 'p1', animalId: 'a1' }]);
 
     expect(deps.forgetPhoto).toHaveBeenCalledWith('p1');
-    expect(deps.notify).toHaveBeenCalledWith('Removed 1 unused photo.');
+    expect(deps.notify).toHaveBeenCalledTimes(1);
+    expect(deps.notify).toHaveBeenCalledWith(expect.stringContaining('Removed 1 unused photo.'));
   });
 
   it('shows no photo toast when no photos are freed', async () => {
@@ -603,7 +662,7 @@ describe('deleteAnimalAction', () => {
   it('delegates to the batch delete using the animal id', async () => {
     const { deps } = makeDeps();
     await deleteAnimalAction(deps, animal({ id: 'a1' }));
-    expect(deps.adapter.deleteAnimalsBatch).toHaveBeenCalledWith(['a1']);
+    expect(deps.adapter.replaceAnimalsWithStubsBatch).toHaveBeenCalledTimes(1);
   });
 });
 

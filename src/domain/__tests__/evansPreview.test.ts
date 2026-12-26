@@ -77,7 +77,10 @@ describe('Evans XML preview before anything is written', () => {
     expect(preview.platformId).toBe('evans-xml');
     expect(preview.platformName).toMatch(/Evans XML/i);
     expect(preview.archiveNames).toEqual(['rabbits.xml']);
-    expect(preview.warnings).toEqual([]);
+    // The fixture sire is a doe: the sanity warning is the honest preview.
+    expect(preview.warnings).toEqual([
+      'BETA TEST is Female but named sire of ALPHA TEST.',
+    ]);
     expect(preview.diagnostics).toHaveLength(1);
     expect(preview.diagnostics[0]).toMatchObject({
       classification: 'animals',

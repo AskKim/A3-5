@@ -9,6 +9,7 @@
  * owns every handler, lock and piece of state; this module renders the same element tree in the
  * same order and keeps the same guards and formatting.
  */
+import { CLASSES } from './hubClasses';
 import { CalendarDays, CheckCircle2, Database, Loader2, Lock, Upload } from 'lucide-react';
 
 import type { PreRestoreArchiveInspection } from '../../domain/archiveInspector';
@@ -59,13 +60,13 @@ export type PendingRestorePassphrasePrompt =
   | null;
 
 const HUB_CLASS_1 =
-  'min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-base font-semibold hover:bg-[var(--workspace-subtle)] disabled:opacity-55 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1.5';
+  `${CLASSES.H} border ${CLASSES.g} text-base ${CLASSES.P} disabled:opacity-55 disabled:cursor-not-allowed ${CLASSES.p} gap-1.5`;
 const HUB_CLASS_2 =
   'font-mono font-semibold tabular-nums text-[var(--workspace-ink)]';
 const HUB_CLASS_3 =
   'text-[var(--workspace-muted)]';
 const HUB_CLASS_6 =
-  'font-semibold text-[var(--workspace-ink)]';
+  CLASSES.h;
 const HUB_CLASS_7 =
   'text-[11px] font-mono font-semibold uppercase tracking-wider text-[var(--workspace-sage)]';
 const HUB_CLASS_8 =
@@ -73,12 +74,12 @@ const HUB_CLASS_8 =
 const HUB_CLASS_9 =
   'flex flex-wrap items-center gap-2';
 const HUB_CLASS_10 =
-  'text-base text-[var(--workspace-muted)] leading-relaxed';
+  `text-base ${CLASSES.N}`;
 const HUB_CLASS_11 =
   'font-display text-lg font-semibold';
 
 const STAT_CARD_CLASS =
-  'p-2.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]';
+  `p-2.5 ${CLASSES.A} ${CLASSES.a}`;
 
 export interface HubImportsPanelProps {
   activeDeviceTier: DeviceCapabilityTierNumber;
@@ -271,8 +272,8 @@ export function HubImportsPanel({
     className="space-y-6"
   >
     {/* Section Header Banner */}
-    <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-5 sm:p-6 space-y-5">
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--workspace-border)] pb-4">
+    <div className={`bg-[var(--workspace-surface)] ${CLASSES.a} rounded-2xl p-5 sm:p-6 space-y-5`}>
+      <div className={`${CLASSES.L} gap-3 border-b border-[var(--workspace-border)] pb-4`}>
         <div className="space-y-1">
           <div className={HUB_CLASS_7}>
             Section 02 · Native First, Then External Formats
@@ -285,7 +286,7 @@ export function HubImportsPanel({
             from the external platforms below.
           </p>
         </div>
-        <Upload className="w-5 h-5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+        <Upload className={`w-5 h-5 ${CLASSES.n}`} aria-hidden="true" />
       </div>
 
       {importError && (
@@ -294,7 +295,7 @@ export function HubImportsPanel({
             ref={importAlertRef}
             role="alert"
             tabIndex={-1}
-            className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-base text-[var(--workspace-ink)] font-medium"
+            className={`p-3 rounded-xl ${CLASSES.c} ${CLASSES.x} font-medium`}
           >
             {importError}
           </div>
@@ -302,7 +303,7 @@ export function HubImportsPanel({
             <button
               type="button"
               onClick={() => onOpenBackupSection?.()}
-              className="min-h-[40px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95"
+              className={`min-h-[40px] px-3.5 py-1.5 rounded-lg ${CLASSES.r} text-xs font-semibold hover:opacity-95`}
             >
               Open Recovery &amp; Backups
             </button>
@@ -314,7 +315,7 @@ export function HubImportsPanel({
         <div
           role="status"
           aria-live="polite"
-          className="p-3 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] text-base whitespace-pre-line"
+          className={`p-3 rounded-xl ${CLASSES.k} text-base whitespace-pre-line`}
         >
           {importFeedback}
         </div>
@@ -328,7 +329,7 @@ export function HubImportsPanel({
           <h3 className={HUB_CLASS_11}>
             2A · Native Restore &amp; Herd CSV
           </h3>
-          <p className="text-base text-[var(--workspace-muted)]">
+          <p className={CLASSES.b}>
             Inspect and restore native <span className="font-mono">.JSON</span>,{' '}
             <span className="font-mono">.ZIP</span> (Complete Backup or Photos Folder Backup), or raw{' '}
             <span className="font-mono">.SQLITE</span> backups. Import the 41-column Herd
@@ -338,7 +339,7 @@ export function HubImportsPanel({
         </div>
 
         {activeDeviceTier <= 2 && (
-          <div className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-base text-[var(--workspace-ink)] space-y-1">
+          <div className={`p-3 rounded-xl ${CLASSES.c} ${CLASSES.x} space-y-1`}>
             <div className="font-semibold">
               Tier {activeDeviceTier} Low-Memory Restore Caution (Recommended ≤{' '}
               {formatByteSizePure(activeTierPolicy.maxSafeImportBytesHint)})
@@ -354,7 +355,7 @@ export function HubImportsPanel({
         {pendingLargeRestore && (
           <div
             role="alert"
-            className="p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-terracotta)] text-base space-y-2"
+            className={`p-3.5 ${CLASSES.m} ${CLASSES.j} space-y-2`}
           >
             <div className={HUB_CLASS_6}>
               Large Restore Warning ({formatByteSizePure(pendingLargeRestore.file.size)})
@@ -379,14 +380,14 @@ export function HubImportsPanel({
                     );
                   }
                 }}
-                className="min-h-[44px] sm:min-h-[44px] px-3 py-1.5 rounded-lg bg-[var(--workspace-terracotta-button)] text-white text-base font-semibold"
+                className={`min-h-[44px] sm:min-h-[44px] px-3 py-1.5 rounded-lg bg-[var(--workspace-terracotta-button)] text-white ${CLASSES.o}`}
               >
                 Proceed with Restore
               </button>
               <button
                 type="button"
                 onClick={() => setPendingLargeRestore(null)}
-                className="min-h-[44px] sm:min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-base"
+                className={`min-h-[44px] sm:min-h-[44px] px-3 py-1.5 rounded-lg border ${CLASSES.d} text-base`}
               >
                 Cancel
               </button>
@@ -411,7 +412,7 @@ export function HubImportsPanel({
             type="button"
             disabled={restoreInspectBusy || restoreCommitLock.isSubmitting}
             onClick={() => mergeFileRef.current?.click()}
-            className="min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-base font-semibold disabled:opacity-55 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1.5"
+            className={`${CLASSES.H} ${CLASSES.r} ${CLASSES.o} disabled:opacity-55 disabled:cursor-not-allowed ${CLASSES.p} gap-1.5`}
           >
             <Upload className={HUB_SHRINK_ICON_CLASS} aria-hidden="true" />
             <span>Merge (.JSON / .ZIP)</span>
@@ -458,7 +459,7 @@ export function HubImportsPanel({
               }
               aria-describedby={isSqliteUnavailable ? `${baseId}-import-sqlite-reason` : undefined}
               onClick={() => sqliteFileRef.current?.click()}
-              className={`min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[var(--workspace-border)] text-base font-medium inline-flex items-center justify-center gap-1.5 ${
+              className={`${CLASSES.H} border ${CLASSES.f} font-medium ${CLASSES.p} gap-1.5 ${
                 isSqliteUnavailable || restoreInspectBusy || restoreCommitLock.isSubmitting
                   ? 'bg-[var(--workspace-canvas)] text-[var(--workspace-muted)] opacity-55 cursor-not-allowed'
                   : 'bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)]'
@@ -525,7 +526,7 @@ export function HubImportsPanel({
         {restoreInspectBusy && (
           <div
             role="status"
-            className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-base flex items-center gap-2"
+            className={`p-3 ${CLASSES.m} border ${CLASSES.f} flex items-center gap-2`}
           >
             <Loader2 className="w-4 h-4 animate-spin text-[var(--workspace-sage)]" aria-hidden="true" />
             <span>Inspecting backup contents before writing to database...</span>
@@ -536,9 +537,9 @@ export function HubImportsPanel({
         {pendingRestorePassphrasePrompt && (
           <form
             onSubmit={(e) => void handleDecryptAndInspectBackup(e)}
-            className="p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-sage)] text-base space-y-2.5"
+            className={`p-3.5 ${CLASSES.m} ${CLASSES.E} space-y-2.5`}
           >
-            <div className="flex items-center gap-2 font-semibold text-[var(--workspace-ink)]">
+            <div className={`flex items-center gap-2 ${CLASSES.h}`}>
               <Lock className={HUB_SAGE_ICON_CLASS} aria-hidden="true" />
               <span>
                 Unlock Encrypted Backup &ldquo;{pendingRestorePassphrasePrompt.fileName}&rdquo;
@@ -552,7 +553,7 @@ export function HubImportsPanel({
             {pendingRestorePassphrasePrompt.error && (
               <div
                 role="alert"
-                className="p-2 rounded-lg bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-base font-medium"
+                className={`p-2 rounded-lg ${CLASSES.c} ${CLASSES.v}`}
               >
                 {pendingRestorePassphrasePrompt.error}
               </div>
@@ -572,19 +573,19 @@ export function HubImportsPanel({
                   )
                 }
                 placeholder="Enter backup passphrase..."
-                className="flex-1 min-w-[180px] min-h-[44px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-base"
+                className={`flex-1 min-w-[180px] min-h-[44px] px-3 py-1.5 ${CLASSES.A} border ${CLASSES.f}`}
               />
               <button
                 type="submit"
                 disabled={restoreInspectBusy || !pendingRestorePassphrasePrompt.passphrase}
-                className="min-h-[44px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-base font-semibold disabled:opacity-55"
+                className={`min-h-[44px] px-3.5 py-1.5 rounded-lg ${CLASSES.r} ${CLASSES.o} disabled:opacity-55`}
               >
                 {restoreInspectBusy ? 'Unlocking...' : 'Decrypt & Inspect'}
               </button>
               <button
                 type="button"
                 onClick={() => setPendingRestorePassphrasePrompt(null)}
-                className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-base"
+                className={`${CLASSES.J} border ${CLASSES.d} text-base`}
               >
                 Cancel
               </button>
@@ -597,11 +598,11 @@ export function HubImportsPanel({
           <div
             role="region"
             aria-label="Backup check"
-            className="p-4 rounded-xl bg-[var(--workspace-canvas)] border-2 border-[var(--workspace-sage)] text-base space-y-3"
+            className={`p-4 ${CLASSES.m} border-2 border-[var(--workspace-sage)] text-base space-y-3`}
           >
-            <div className="flex flex-wrap items-start justify-between gap-2">
+            <div className={`${CLASSES.L} gap-2`}>
               <div>
-                <div className="font-semibold text-[var(--workspace-ink)] flex flex-wrap items-center gap-1.5">
+                <div className={`${CLASSES.h} flex flex-wrap items-center gap-1.5`}>
                   <CheckCircle2
                     className={HUB_SAGE_ICON_CLASS}
                     aria-hidden="true"
@@ -609,16 +610,16 @@ export function HubImportsPanel({
                   <span>
                     Backup check: {restoreInspection.fileName}
                   </span>
-                  <span className="px-1.5 py-0.5 rounded bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono text-[10px] uppercase">
+                  <span className={`px-1.5 py-0.5 rounded bg-[var(--workspace-surface)] ${CLASSES.a} font-mono text-[10px] uppercase`}>
                     {restoreInspection.sourceFormat}
                   </span>
                   {restoreInspection.encrypted && (
-                    <span className="px-1.5 py-0.5 rounded bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] font-mono text-[10px]">
+                    <span className={`px-1.5 py-0.5 rounded ${CLASSES.k} font-mono text-[10px]`}>
                       Encrypted
                     </span>
                   )}
                 </div>
-                <p className="text-base text-[var(--workspace-muted)] mt-0.5">
+                <p className={`${CLASSES.b} mt-0.5`}>
                   {restoreInspection.workspaceName} ·{' '}
                   <strong className={HUB_CLASS_8}>
                     {pendingRestoreInspection.mode === 'replace'
@@ -631,10 +632,10 @@ export function HubImportsPanel({
                 </p>
                 {restoreInspection.transferShape === 'single-animal' && (
                   <>
-                    <p className="text-base text-[var(--workspace-muted)] mt-0.5">
+                    <p className={`${CLASSES.b} mt-0.5`}>
                       Animal Transfer File: one animal with its photos, tasks and care log, not a full backup; parents not in the file are not linked.
                     </p>
-                    <p className="text-base text-[var(--workspace-muted)] mt-0.5">
+                    <p className={`${CLASSES.b} mt-0.5`}>
                       {TRANSFER_PREVIEW_PARENTS_SENTENCE}
                     </p>
                   </>
@@ -645,7 +646,7 @@ export function HubImportsPanel({
             {restoreInspection.fileWarnings && restoreInspection.fileWarnings.length > 0 && (
               <div
                 role="status"
-                className="p-2.5 rounded-lg bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-base text-[var(--workspace-ink)] space-y-1"
+                className={`p-2.5 rounded-lg ${CLASSES.c} ${CLASSES.x} space-y-1`}
               >
                 {restoreInspection.fileWarnings.map((warning, idx) => (
                   <p key={`${idx}-${warning}`}>{warning}</p>
@@ -654,7 +655,7 @@ export function HubImportsPanel({
             )}
 
             {restoreInspection.preBirthDateWarnings.length > 0 && (
-              <div className="p-2.5 rounded-lg bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-base space-y-1">
+              <div className={`p-2.5 rounded-lg ${CLASSES.c} text-base space-y-1`}>
                 <div className={HUB_CLASS_6}>
                   Dates before birth in this backup
                 </div>
@@ -676,7 +677,7 @@ export function HubImportsPanel({
                 disabled={restoreCommitLock.isSubmitting}
                 aria-busy={restoreCommitLock.isSubmitting}
                 onClick={() => void handleConfirmPendingRestore()}
-                className={`min-h-[44px] sm:min-h-[44px] px-4 py-1.5 rounded-lg text-base font-semibold inline-flex items-center gap-1.5 disabled:opacity-60 ${
+                className={`min-h-[44px] sm:min-h-[44px] px-4 py-1.5 rounded-lg ${CLASSES.o} inline-flex items-center gap-1.5 disabled:opacity-60 ${
                   pendingRestoreInspection.mode === 'replace'
                     ? 'bg-[var(--workspace-terracotta-button)] text-white'
                     : 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
@@ -695,7 +696,7 @@ export function HubImportsPanel({
                 type="button"
                 disabled={restoreCommitLock.isSubmitting}
                 onClick={cancelInspection}
-                className="min-h-[44px] sm:min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-base"
+                className={`min-h-[44px] sm:min-h-[44px] px-3 py-1.5 rounded-lg border ${CLASSES.d} text-base`}
               >
                 Cancel
               </button>
@@ -787,7 +788,7 @@ export function HubImportsPanel({
             )}
 
             {pendingRestoreInspection.mode === 'replace' && restoreInspection && replaceImpact && (
-                <div className="p-2.5 rounded-lg bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-base space-y-0.5">
+                <div className={`p-2.5 rounded-lg ${CLASSES.c} text-base space-y-0.5`}>
                   <div className={HUB_CLASS_6}>
                     What replacing will change
                   </div>
@@ -825,7 +826,7 @@ export function HubImportsPanel({
                       type="button"
                       aria-expanded={showAllDroppedAnimals}
                       onClick={() => setShowAllDroppedAnimals((shown) => !shown)}
-                      className="min-h-[44px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-base font-semibold"
+                      className={`${CLASSES.G} border ${CLASSES.d} ${CLASSES.o}`}
                     >
                       {showAllDroppedAnimals
                         ? 'Show fewer names'
@@ -841,7 +842,7 @@ export function HubImportsPanel({
               )}
 
             {pendingRestoreInspection.mode === 'merge' && mergeImpact && (
-                <div className="p-2.5 rounded-lg bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] text-base space-y-0.5">
+                <div className={`p-2.5 rounded-lg ${CLASSES.k} text-base space-y-0.5`}>
                   <div className={HUB_CLASS_6}>
                     What adding will change
                   </div>
@@ -860,15 +861,16 @@ export function HubImportsPanel({
                     {countLabel(mergeImpact.existingPhotosMatched, 'photo')}
                     {matchedPhotoNames.length > 0 && !showAllMatchedPhotos
                       ? `: ${matchedPhotoPreview.join(', ')}${matchedPhotoRestCount > 0 ? `, and ${matchedPhotoRestCount} more` : ''}`
-                      : ''}. A matched record is replaced only when the file copy is newer;
-                    otherwise the copy already here stays.
+                      : ''}. Of the matched animals,{' '}
+                    {mergeImpact.matchedAnimalsToReplace ?? 0} will be replaced by the file copy
+                    and {mergeImpact.matchedAnimalsKept ?? 0} keep the copy already here.
                   </p>
                   {matchedPhotoRestCount > 0 && (
                     <button
                       type="button"
                       aria-expanded={showAllMatchedPhotos}
                       onClick={() => setShowAllMatchedPhotos((shown) => !shown)}
-                      className="min-h-[44px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-base font-semibold"
+                      className={`${CLASSES.G} border ${CLASSES.d} ${CLASSES.o}`}
                     >
                       {showAllMatchedPhotos
                         ? 'Show fewer names'
@@ -898,7 +900,7 @@ export function HubImportsPanel({
               ? '2B · Other Platform Spreadsheets, JSON & Paper / PDF Scanner'
               : '2B · Other Platform Spreadsheets & JSON'}
           </div>
-          <p className="text-base text-[var(--workspace-muted)] mt-1">
+          <p className={`${CLASSES.b} mt-1`}>
             Other programs’ spreadsheets and JSON pedigrees. The app’s own Herd
             (<span className="font-mono">.CSV</span>) is imported in <strong>2A</strong> above.
           </p>
@@ -958,7 +960,7 @@ export function HubImportsPanel({
       <button
         type="button"
         onClick={onOpenCalendarImport}
-        className="min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-base font-semibold hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-center gap-1.5"
+        className={`${CLASSES.H} border ${CLASSES.g} ${CLASSES.o} ${CLASSES.y} justify-center gap-1.5`}
       >
         <CalendarDays className={HUB_SAGE_ICON_CLASS} aria-hidden="true" />
         <span>Review a Calendar (.ICS) File</span>

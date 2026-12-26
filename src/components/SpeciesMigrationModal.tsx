@@ -508,7 +508,8 @@ export function SpeciesMigrationModal({
                 </div>
 
                 {(previewResult.splitParentLinksCount > 0 ||
-                  previewResult.splitBreedingsCount > 0) && (
+                  previewResult.splitBreedingsCount > 0 ||
+                  previewResult.splitLinkedRecordsCount > 0) && (
                   <div className="p-3.5 rounded-xl bg-[var(--workspace-terracotta-tint)]/55 border border-[var(--workspace-terracotta)]/50 flex items-start gap-2.5 text-[var(--workspace-ink)]">
                     <AlertTriangle
                       className="w-4 h-4 text-[var(--workspace-terracotta)] shrink-0 mt-0.5"
@@ -527,6 +528,14 @@ export function SpeciesMigrationModal({
                           <strong>{previewResult.splitBreedingsCount}</strong> breeding record(s)
                           will stay in {sourceSpecies} because one parent is not included in this
                           migration.
+                        </p>
+                      )}
+                      {previewResult.splitLinkedRecordsCount > 0 && (
+                        <p>
+                          <strong>{previewResult.splitLinkedRecordsCount}</strong> linked record(s)
+                          (ledger, feed, journal or project book) name animals on both sides.
+                          Each stays whole with its main animal; journal notes are copied to both
+                          species naming only that species' animals.
                         </p>
                       )}
                     </div>

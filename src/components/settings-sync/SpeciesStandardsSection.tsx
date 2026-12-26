@@ -6,6 +6,7 @@
  * PART 2 — FOR AI / DEVELOPERS: IMP-597; the bindings slice this panel reads is its props type.
  */
 
+import { CLASSES } from './settingsClasses';
 import { Plus, Sparkles } from 'lucide-react';
 
 import type { SettingsSyncBindings } from './useSettingsSyncBindings';
@@ -42,7 +43,7 @@ export function SpeciesStandardsSection(props: SpeciesStandardsSectionProps) {
       type="button"
       aria-pressed={preferredUnit === option.value}
       onClick={() => setPreferredUnit(option.value)}
-      className={`min-h-[44px] px-3 py-2 rounded-xl text-xs font-semibold border ${
+      className={`${CLASSES.F} ${CLASSES.h} border ${
         preferredUnit === option.value
           ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] border-transparent'
           : 'border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[var(--workspace-muted)]'
@@ -66,11 +67,11 @@ export function SpeciesStandardsSection(props: SpeciesStandardsSectionProps) {
             >
     {/* Flat species and startup settings */}
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-end gap-2">
+      <div className={`${CLASSES.i} justify-end gap-2`}>
         <button
           type="button"
           onClick={() => setShowCustomSpeciesModal(true)}
-          className="min-h-[44px] px-3 py-1 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shadow-2xs hover:opacity-95"
+          className={`min-h-[44px] px-3 py-1 ${CLASSES.s} ${CLASSES.h} ${CLASSES.g} gap-1.5 whitespace-nowrap shadow-2xs hover:opacity-95`}
         >
           <Plus className="w-3.5 h-3.5" aria-hidden="true" />
           <span>Add Livestock</span>
@@ -81,7 +82,7 @@ export function SpeciesStandardsSection(props: SpeciesStandardsSectionProps) {
         <div>
           <label
             htmlFor={`${baseId}-defaultSpecies`}
-            className="block text-xs font-semibold text-[var(--workspace-ink)] mb-1"
+            className={`block text-xs ${CLASSES.c} mb-1`}
           >
             Default Primary Species
           </label>
@@ -89,7 +90,7 @@ export function SpeciesStandardsSection(props: SpeciesStandardsSectionProps) {
             id={`${baseId}-defaultSpecies`}
             value={defaultSpecies}
             onChange={(e) => setDefaultSpecies(e.target.value)}
-            className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-medium"
+            className={`w-full min-h-[44px] px-3 py-2 ${CLASSES.n} ${CLASSES.a} text-sm font-medium`}
           >
             {speciesProfiles.map((sp) => (
               <option key={sp.id} value={sp.name}>
@@ -102,7 +103,7 @@ export function SpeciesStandardsSection(props: SpeciesStandardsSectionProps) {
         <div>
           <label
             htmlFor={`${baseId}-pinnedLandingSpecies`}
-            className="block text-xs font-semibold text-[var(--workspace-ink)] mb-1"
+            className={`block text-xs ${CLASSES.c} mb-1`}
           >
             Pinned Startup Landing Page
           </label>
@@ -110,7 +111,7 @@ export function SpeciesStandardsSection(props: SpeciesStandardsSectionProps) {
             id={`${baseId}-pinnedLandingSpecies`}
             value={pinnedLandingSpecies}
             onChange={(e) => setPinnedLandingSpecies(e.target.value)}
-            className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-medium"
+            className={`w-full min-h-[44px] px-3 py-2 ${CLASSES.n} ${CLASSES.a} text-sm font-medium`}
           >
             <option value="" title="All-Species Home Page (Summary Cards)">
               All-Species Home Page
@@ -125,15 +126,15 @@ export function SpeciesStandardsSection(props: SpeciesStandardsSectionProps) {
       </div>
 
       {/* Configured Species Overview Badges */}
-      <div className="p-3.5 rounded-2xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2">
-        <div className="text-xs font-semibold text-[var(--workspace-ink)]">
+      <div className={`p-3.5 ${CLASSES.j} ${CLASSES.a} space-y-2`}>
+        <div className={`text-xs ${CLASSES.c}`}>
           Configured Species Profiles ({speciesProfiles.length})
         </div>
         <div className="flex flex-wrap gap-1.5">
           {speciesProfiles.map((sp) => (
             <span
               key={sp.id}
-              className="px-2.5 py-1 rounded-xl text-xs font-medium bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-[var(--workspace-ink)]"
+              className={`px-2.5 py-1 rounded-xl text-xs font-medium bg-[var(--workspace-surface)] ${CLASSES.a} text-[var(--workspace-ink)]`}
             >
               {sp.name}
             </span>
@@ -143,22 +144,22 @@ export function SpeciesStandardsSection(props: SpeciesStandardsSectionProps) {
     </div>
 
     {/* Subsection B: Units, Currency & Pedigree Standards */}
-    <div className="pt-4 border-t border-[var(--workspace-border)] space-y-4">
-      <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--workspace-muted)]">
+    <div className={`pt-4 ${CLASSES.f} space-y-4`}>
+      <h3 className={`text-xs ${CLASSES.l}`}>
         Units, Currency &amp; Pedigree Standards
       </h3>
 
       {/* Default Weight Unit */}
       <div className="space-y-2">
-        <span className="block text-xs font-semibold text-[var(--workspace-ink)]">
+        <span className={`block text-xs ${CLASSES.c}`}>
           Default Weight Display Unit. A species can set its own unit.
         </span>
         <div className="grid grid-cols-3 gap-2">
-          <span className="col-span-3 text-xs font-semibold">Imperial</span>
+          <span className={`col-span-3 ${CLASSES.h}`}>Imperial</span>
           {WEIGHT_UNIT_OPTIONS.slice(0, 3).map(weightButton)}
         </div>
         <div className="grid grid-cols-2 gap-2">
-          <span className="col-span-2 text-xs font-semibold">Metric</span>
+          <span className={`col-span-2 ${CLASSES.h}`}>Metric</span>
           {WEIGHT_UNIT_OPTIONS.slice(3).map(weightButton)}
         </div>
       </div>
@@ -168,7 +169,7 @@ export function SpeciesStandardsSection(props: SpeciesStandardsSectionProps) {
         <div>
           <label
             htmlFor={`${baseId}-currencyCode`}
-            className="block text-xs font-semibold text-[var(--workspace-ink)] mb-1"
+            className={`block text-xs ${CLASSES.c} mb-1`}
           >
             Report Currency
           </label>
@@ -176,7 +177,7 @@ export function SpeciesStandardsSection(props: SpeciesStandardsSectionProps) {
             id={`${baseId}-currencyCode`}
             value={currencyCode}
             onChange={(e) => setCurrencyCode(e.target.value)}
-            className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono"
+            className={`w-full min-h-[44px] px-3 py-2 ${CLASSES.n} ${CLASSES.a} text-sm font-mono`}
           >
             <option value="USD">USD ($)</option>
             <option value="CAD">CAD (CA$)</option>
@@ -189,7 +190,7 @@ export function SpeciesStandardsSection(props: SpeciesStandardsSectionProps) {
 
         {/* Pedigree Depth */}
         <div>
-          <span className="block text-xs font-semibold text-[var(--workspace-ink)] mb-1">
+          <span className={`block text-xs ${CLASSES.c} mb-1`}>
             Default Pedigree Depth
           </span>
           <div className="grid grid-cols-4 gap-1.5">
@@ -199,7 +200,7 @@ export function SpeciesStandardsSection(props: SpeciesStandardsSectionProps) {
                 type="button"
                 aria-pressed={defaultGenerations === g}
                 onClick={() => setDefaultGenerations(g)}
-                className={`min-h-[44px] px-2 py-2 rounded-xl text-xs font-semibold border transition-colors whitespace-nowrap ${
+                className={`min-h-[44px] px-2 py-2 rounded-xl ${CLASSES.h} border transition-colors whitespace-nowrap ${
                   defaultGenerations === g
                     ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] border-transparent shadow-2xs'
                     : 'border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
@@ -213,7 +214,7 @@ export function SpeciesStandardsSection(props: SpeciesStandardsSectionProps) {
       </div>
 
       {/* Pedigree Print Photo Toggle */}
-      <div className="pt-2 border-t border-[var(--workspace-border)] text-xs">
+      <div className={`pt-2 ${CLASSES.f} text-xs`}>
         <label className="flex items-center gap-2.5 cursor-pointer flex-wrap">
           <input
             type="checkbox"

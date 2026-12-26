@@ -8,6 +8,7 @@
  * the screen; the collapsible quick launchers and live status ribbon render after the sections.
  */
 
+import { CLASSES } from './settingsClasses';
 import {
   AlertTriangle,
   ArrowLeftRight,
@@ -30,28 +31,28 @@ import type { SettingsSyncBindings } from './useSettingsSyncBindings';
 
 /** One shared class string for the Developer and Admin troubleshooting buttons, kept in warning colours. */
 const TROUBLESHOOTING_BUTTON_CLASS =
-  'min-h-[44px] px-3.5 py-1.5 rounded-xl border border-dashed border-[var(--workspace-terracotta)] bg-[var(--workspace-terracotta-tint)] text-xs font-semibold text-[var(--workspace-ink)]';
+  `${CLASSES.L} border border-dashed border-[var(--workspace-terracotta)] bg-[var(--workspace-terracotta-tint)] text-xs ${CLASSES.c}`;
 
 /** Shared card styling for the top header and the collapsible quick links/status panel. */
 const SETTINGS_CARD_CLASS =
-  'bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-3xl p-5 sm:p-6 space-y-4 shadow-xs';
+  `bg-[var(--workspace-surface)] ${CLASSES.a} rounded-3xl p-5 sm:p-6 space-y-4 shadow-xs`;
 
 /** Shared class string for the canvas-coloured Quick Launcher buttons. */
 const LAUNCHER_BUTTON_CLASS =
-  'min-h-[44px] px-3.5 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5 transition-colors shadow-2xs';
+  `${CLASSES.L} ${CLASSES.a} ${CLASSES.M} text-xs ${CLASSES.c} ${CLASSES.g} gap-1.5 transition-colors shadow-2xs`;
 
 type SettingsOverviewPanelProps = Pick<
   SettingsSyncBindings,
   | 'activeSpeciesName'
   | 'backupStatus'
   | 'activeJumpSection'
+  | 'activeThemeName'
   | 'onBackToWorkspace'
   | 'baseId'
   | 'defaultSpecies'
   | 'enableJudgeNotebook'
   | 'handleOpenAboutTrigger'
   | 'handleToggleOpenAll'
-  | 'isDark'
   | 'isEverythingOpen'
   | 'jumpToSection'
   | 'onOpenAdmin'
@@ -87,11 +88,11 @@ export function SettingsOverviewHeader(props: SettingsOverviewPanelProps) {
         {onBackToWorkspace && <BackControl place="All Species" onBack={onBackToWorkspace} />}
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-1.5 min-w-0 max-w-2xl">
-            <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-[var(--workspace-muted)]">
-              <Settings className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+            <div className={`flex ${CLASSES.C} text-xs font-mono text-[var(--workspace-muted)]`}>
+              <Settings className={`${CLASSES.p} shrink-0`} aria-hidden="true" />
               <span>Preferences</span>
               <span aria-hidden="true">·</span>
-              <span className="font-semibold text-[var(--workspace-ink)]">v{PEDIGREE_APP_CONFIG.metadata.appVersion}</span>
+              <span className={CLASSES.c}>v{PEDIGREE_APP_CONFIG.metadata.appVersion}</span>
               <span aria-hidden="true">·</span>
               <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[var(--workspace-sage-tint)] text-[var(--workspace-sage)] border border-[var(--workspace-sage)]/35">
                 100% Offline-First
@@ -105,7 +106,7 @@ export function SettingsOverviewHeader(props: SettingsOverviewPanelProps) {
               Settings
             </h1>
 
-            <p className="text-xs sm:text-sm text-[var(--workspace-muted)] leading-relaxed">
+            <p className={`text-xs sm:text-sm ${CLASSES.r}`}>
               Manage your farm identity, species &amp; unit defaults, appearance
               {isAppRouteEnabled('ics-calendar') ? ', calendar alerts' : ''}, storage, and quick links
               to the tools.
@@ -113,13 +114,13 @@ export function SettingsOverviewHeader(props: SettingsOverviewPanelProps) {
           </div>
 
           {/* Open All + Top Subunit Collapse Controls near Title */}
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <div className={`flex ${CLASSES.C} shrink-0`}>
             {(isEverythingOpen || closedSectionCount > 0) && (
               <button
                 type="button"
                 onClick={handleToggleOpenAll}
                 aria-pressed={isEverythingOpen}
-                className={`min-h-[44px] px-4 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 transition-colors shadow-2xs ${
+                className={`min-h-[44px] px-4 py-2 rounded-xl ${CLASSES.h} ${CLASSES.g} gap-1.5 transition-colors shadow-2xs ${
                   isEverythingOpen
                     ? 'border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-[var(--workspace-ink)]'
                     : 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] hover:opacity-95'
@@ -151,7 +152,7 @@ export function SettingsOverviewHeader(props: SettingsOverviewPanelProps) {
               onClick={() => toggleSubunit('top_overview')}
               aria-expanded={subunitOpen.top_overview}
               aria-controls={`${baseId}-top-overview-panel`}
-              className="min-h-[44px] px-3 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-medium text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] inline-flex items-center gap-1.5 transition-colors"
+              className={`${CLASSES.F} ${CLASSES.a} ${CLASSES.M} text-xs font-medium text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] ${CLASSES.g} gap-1.5 transition-colors`}
               title={
                 subunitOpen.top_overview
                   ? 'Collapse top quick links & status'
@@ -169,9 +170,9 @@ export function SettingsOverviewHeader(props: SettingsOverviewPanelProps) {
         </div>
 
         {/* Section Jump Navigation Bar (auto-expands & scrolls to chosen subunit) */}
-        <nav aria-label="Settings section navigation" className="space-y-2 pt-3 border-t border-[var(--workspace-border)]">
-          <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--workspace-muted)]">
-            <Compass className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+        <nav aria-label="Settings section navigation" className={`space-y-2 pt-3 ${CLASSES.f}`}>
+          <div className={`flex ${CLASSES.v} text-[11px] ${CLASSES.l}`}>
+            <Compass className={`${CLASSES.p} shrink-0`} aria-hidden="true" />
             <span>Jump to Settings Section</span>
           </div>
           {/* One column until `sm`: at 360px two columns cut these labels to "Calendar & Alar…",
@@ -187,7 +188,7 @@ export function SettingsOverviewHeader(props: SettingsOverviewPanelProps) {
                   onClick={() => jumpToSection(item.id)}
                   aria-label={`Jump to ${item.label}`}
                   aria-current={activeJumpSection === item.id ? 'true' : undefined}
-                  className={`min-h-[38px] px-3 py-1.5 rounded-xl border text-xs font-medium inline-flex items-center gap-1.5 text-left transition-colors ${
+                  className={`min-h-[38px] px-3 ${CLASSES.G} text-xs font-medium ${CLASSES.g} gap-1.5 text-left transition-colors ${
                     isOpen
                       ? 'border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)]/45 text-[var(--workspace-ink)]'
                       : 'border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-[var(--workspace-ink)]'
@@ -206,7 +207,7 @@ export function SettingsOverviewHeader(props: SettingsOverviewPanelProps) {
       {savedNotice && (
         <div
           role="status"
-          className="fixed bottom-20 md:bottom-5 right-3 left-3 sm:left-auto sm:w-100 z-(--z-toast) p-3.5 rounded-2xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold flex items-center justify-between gap-3 shadow-md animate-in fade-in duration-200"
+          className={`fixed bottom-20 md:bottom-5 right-3 left-3 sm:left-auto sm:w-100 z-(--z-toast) p-3.5 rounded-2xl ${CLASSES.K} font-semibold flex ${CLASSES.m} gap-3 shadow-md animate-in fade-in duration-200`}
         >
           <div className="flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -226,7 +227,7 @@ export function SettingsOverviewHeader(props: SettingsOverviewPanelProps) {
       {savedError && (
         <div
           role="alert"
-          className="p-3.5 rounded-2xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-[var(--workspace-ink)] text-xs font-semibold flex items-center justify-between gap-3"
+          className={`p-3.5 rounded-2xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-[var(--workspace-ink)] ${CLASSES.h} flex ${CLASSES.m} gap-3`}
         >
           <div className="flex items-center gap-2">
             <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -273,7 +274,7 @@ export function SettingsOverviewHeader(props: SettingsOverviewPanelProps) {
             <button
               type="button"
               onClick={() => onOpenImportExportHub('backup')}
-              className="min-h-[44px] px-4 py-2 rounded-xl bg-[var(--workspace-terracotta-button)] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 hover:opacity-95"
+              className={`min-h-[44px] px-4 py-2 rounded-xl bg-[var(--workspace-terracotta-button)] text-white ${CLASSES.h} ${CLASSES.g} justify-center gap-1.5 whitespace-nowrap shrink-0 hover:opacity-95`}
             >
               <ArrowLeftRight className="w-4 h-4" aria-hidden="true" />
               Open Import/Export
@@ -286,7 +287,7 @@ export function SettingsOverviewHeader(props: SettingsOverviewPanelProps) {
 }
 
 export function SettingsOverviewTopPanel(props: SettingsOverviewPanelProps) {
-  const { activeSpeciesName, baseId, defaultSpecies, enableJudgeNotebook, handleOpenAboutTrigger, isDark, onOpenAdmin, onOpenDevelopment, onOpenHealthReference, onOpenHelpDocs, onOpenImportExportHub, opfsSupported, setEnableJudgeNotebook, subunitOpen, workspaceName } = props;
+  const { activeSpeciesName, activeThemeName, baseId, defaultSpecies, enableJudgeNotebook, handleOpenAboutTrigger, onOpenAdmin, onOpenDevelopment, onOpenHealthReference, onOpenHelpDocs, onOpenImportExportHub, opfsSupported, setEnableJudgeNotebook, subunitOpen, workspaceName } = props;
 
   if (!subunitOpen.top_overview) return null;
 
@@ -297,15 +298,15 @@ export function SettingsOverviewTopPanel(props: SettingsOverviewPanelProps) {
     >
       {/* Unified Quick Launchers & System Tools (Single Source of Truth — no duplicates below) */}
       <div className="space-y-2">
-        <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--workspace-muted)]">
+        <div className={`text-[11px] ${CLASSES.l}`}>
           Quick Launchers &amp; System Tools
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className={`flex ${CLASSES.C}`}>
           {onOpenImportExportHub && (
             <button
               type="button"
               onClick={() => onOpenImportExportHub('all')}
-              className="min-h-[44px] px-3.5 py-1.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] hover:opacity-95 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors shadow-2xs"
+              className={`min-h-[44px] px-3.5 py-1.5 ${CLASSES.s} hover:opacity-95 ${CLASSES.h} ${CLASSES.g} gap-1.5 transition-colors shadow-2xs`}
               title="Open Import/Export"
             >
               <ArrowLeftRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -320,7 +321,7 @@ export function SettingsOverviewTopPanel(props: SettingsOverviewPanelProps) {
               className={LAUNCHER_BUTTON_CLASS}
               title="Open Health Reference Wikis & Local Vet PDFs"
             >
-              <HeartPulse className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+              <HeartPulse className={`${CLASSES.p} shrink-0`} aria-hidden="true" />
               <span>Health Library</span>
             </button>
           )}
@@ -329,10 +330,10 @@ export function SettingsOverviewTopPanel(props: SettingsOverviewPanelProps) {
             <button
               type="button"
               onClick={onOpenHelpDocs}
-              className="min-h-[44px] px-3.5 py-1.5 rounded-xl border border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] hover:bg-[var(--workspace-sage-tint)]/80 text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5 transition-colors shadow-2xs"
+              className={`${CLASSES.L} border border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] hover:bg-[var(--workspace-sage-tint)]/80 text-xs ${CLASSES.c} ${CLASSES.g} gap-1.5 transition-colors shadow-2xs`}
               title="Open In-App Help & Species Guides"
             >
-              <BookOpen className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+              <BookOpen className={`${CLASSES.p} shrink-0`} aria-hidden="true" />
               <span>Help Guides</span>
             </button>
           )}
@@ -343,7 +344,7 @@ export function SettingsOverviewTopPanel(props: SettingsOverviewPanelProps) {
             className={LAUNCHER_BUTTON_CLASS}
             title="About The Free Pedigree Project (version, licence and where your records stay)"
           >
-            <Info className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+            <Info className={`${CLASSES.p} shrink-0`} aria-hidden="true" />
             <span>About</span>
           </button>
         </div>
@@ -353,17 +354,17 @@ export function SettingsOverviewTopPanel(props: SettingsOverviewPanelProps) {
       {(isAppRouteEnabled('development') && onOpenDevelopment) ||
       (isAppRouteEnabled('admin') && onOpenAdmin) ? (
         <div className="space-y-2 pt-3 border-t border-dashed border-[var(--workspace-border)]">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--workspace-muted)]">
+          <div className={`text-[11px] ${CLASSES.l}`}>
             Tools for troubleshooting
           </div>
-          <p className="flex items-start gap-1.5 text-xs text-[var(--workspace-muted)]">
+          <p className={`flex items-start gap-1.5 ${CLASSES.E}`}>
             <AlertTriangle className="w-3.5 h-3.5 text-[var(--workspace-terracotta)] shrink-0" aria-hidden="true" />
             <span>
               For someone helping you. These can reset the app and erase records in this browser.
               Do not use them for your usual settings.
             </span>
           </p>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className={`flex ${CLASSES.C}`}>
             {isAppRouteEnabled('development') && onOpenDevelopment && (
               <button
                 type="button"
@@ -404,31 +405,31 @@ export function SettingsOverviewTopPanel(props: SettingsOverviewPanelProps) {
 
       {/* Live Status Indicators Ribbon */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
-        <div className="p-2.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
-          <span className="text-[11px] text-[var(--workspace-muted)] block">Farm / Rabbitry Name</span>
-          <span className="font-semibold text-[var(--workspace-ink)] truncate block mt-0.5">
+        <div className={`p-2.5 ${CLASSES.n} ${CLASSES.a}`}>
+          <span className={`${CLASSES.b} block`}>Farm / Rabbitry Name</span>
+          <span className={`${CLASSES.c} truncate block mt-0.5`}>
             {workspaceName || 'My Workspace'}
           </span>
         </div>
 
-        <div className="p-2.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
-          <span className="text-[11px] text-[var(--workspace-muted)] block">Active Species</span>
-          <span className="font-semibold text-[var(--workspace-ink)] truncate block mt-0.5">
+        <div className={`p-2.5 ${CLASSES.n} ${CLASSES.a}`}>
+          <span className={`${CLASSES.b} block`}>Active Species</span>
+          <span className={`${CLASSES.c} truncate block mt-0.5`}>
             {activeSpeciesName || defaultSpecies || 'All Species'}
           </span>
         </div>
 
-        <div className="p-2.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
-          <span className="text-[11px] text-[var(--workspace-muted)] block">Storage Model</span>
-          <span className="font-semibold text-[var(--workspace-ink)] truncate block mt-0.5">
+        <div className={`p-2.5 ${CLASSES.n} ${CLASSES.a}`}>
+          <span className={`${CLASSES.b} block`}>Storage Model</span>
+          <span className={`${CLASSES.c} truncate block mt-0.5`}>
             {opfsSupported ? 'SQLite + local files' : 'SQLite + IndexedDB'}
           </span>
         </div>
 
-        <div className="p-2.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
-          <span className="text-[11px] text-[var(--workspace-muted)] block">Active Theme</span>
-          <span className="font-semibold text-[var(--workspace-ink)] truncate block mt-0.5">
-            {isDark ? 'Dark · Woodland' : 'Light · Warm Parchment'}
+        <div className={`p-2.5 ${CLASSES.n} ${CLASSES.a}`}>
+          <span className={`${CLASSES.b} block`}>Active Theme</span>
+          <span className={`${CLASSES.c} break-words block mt-0.5`}>
+            {activeThemeName}
           </span>
         </div>
       </div>

@@ -24,19 +24,14 @@ import {
 } from '@engine/storage/browserProbes';
 
 export {
-  abortPendingWebLocks,
   acquireForegroundTransferLease,
-  getSafeBroadcastChannelCtor,
   getSafeIndexedDb,
   getSafeStorageManager,
   getSafeWebLocks,
-  hasActiveForegroundTransferLease,
   isIndexedDbBlockedError,
   isQuotaExceededError,
-  registerPendingWebLockAbort,
   releaseOpenBroadcastChannels,
   releaseOpenIdbResources,
-  resetForegroundTransferLeasesForTests,
   closeTrackedDb,
   trackActiveIdbConnection,
   trackActiveIdbTransaction,
@@ -89,4 +84,12 @@ export function registerIndexedDbOpfsDumper(fn: IndexedDbOpfsDumperFn | null): v
 /** Runs the registered dump for a database, with a reason. */
 export function triggerIndexedDbOpfsDump(dbName: string, reason: string): void {
   triggerIndexedDbOpfsDumpCore(dbName, reason);
+}
+
+/** True only for a real IndexedDB VersionError, not any message mentioning a version. */
+export function isVersionError(err: unknown): boolean {
+  if (!err || typeof err !== 'object') return false;
+  const e = err as { name?: string; message?: string };
+  return e.name === 'VersionError' ||
+    /requested version .*lower|VersionError/i.test(String(e.message || ''));
 }

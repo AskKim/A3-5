@@ -28,7 +28,7 @@ vi.mock('../../app/ports/imageOptimizer', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../app/ports/imageOptimizer')>();
   return {
     ...actual,
-    detectCurrentDeviceTier: () => 5,
+    detectCurrentDeviceTierForPhotos: () => 5,
     getImageOptimizerPort: () => ({ optimizeImageFile: optimizer.optimizeImageFile }),
   };
 });
@@ -181,7 +181,7 @@ describe('AnimalEditorModal refusals', () => {
     expect((screen.getByLabelText('Animal Name *') as HTMLInputElement).value).toBe('');
   });
 
-  it('edits the birth date parts, chooses a date and warns on a future birth date without blocking save', async () => {
+  it('edits the birth date parts, chooses a date and refuses a future birth date', async () => {
     const onSave = vi.fn(async (_draft: AnimalSaveDraft) => 'a-new');
     renderEditor({ speciesAnimals: [], onSave });
     fireEvent.change(screen.getByLabelText('Animal Name *'), { target: { value: 'Kit' } });
@@ -213,11 +213,17 @@ describe('AnimalEditorModal refusals', () => {
     );
     fillBreed();
     fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
-    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
-    expect(onSave.mock.calls[0][0].birthDateIso).toBe('2999-12-31');
+    expect(await screen.findByRole('alert')).toHaveProperty(
+      'textContent',
+      'Birth date cannot be in the future.'
+    );
+    expect(onSave).not.toHaveBeenCalled();
 
     fireEvent.change(hiddenPicker, { target: { value: '2024-01-15' } });
     expect(screen.queryByText(/negative age/i)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
+    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+    expect(onSave.mock.calls[0][0].birthDateIso).toBe('2024-01-15');
   });
 
   it('PRE-BIRTH-DATE-PARENT-1: refuses a child born before the chosen dam and keeps the typed values', async () => {

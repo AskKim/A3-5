@@ -30,6 +30,9 @@ import {
   HerdSortOption,
   useHerdFilterState,
 } from './herd/useHerdFilterState';
+import { useHerdBreedFilters } from './herd/useHerdBreedFilters';
+import { useHerdCareLogForm } from './herd/useHerdCareLogForm';
+import { useHerdPrintState } from './herd/useHerdPrintState';
 import {
   HERD_AGE_BRACKETS,
   HerdAgeGroup,
@@ -61,7 +64,7 @@ import { HerdBulkActionBar } from './herd/HerdBulkActionBar';
 import { isModulePanelOn } from '../app/moduleHiderIds';
 import { ModuleOwned } from './ModuleOwned';
 import { HerdCarrierFilter } from './herd/HerdCarrierFilter';
-import { HerdListCard } from './herd/HerdListCard';
+import { HerdListCard, herdListScrollMemory } from './herd/HerdListCard';
 import { SaveFailureNotice } from './SaveFailureNotice';
 import { HerdOverlays } from './herd/HerdOverlays';
 
@@ -93,7 +96,6 @@ import {
   Animal,
   WorkspaceSnapshot,
   CareLog,
-  CareLogType,
   getSpeciesIdentifierLabels,
   countSpeciesTestingRecords,
   collectSampleManagedAnimalIds,
@@ -103,8 +105,6 @@ import {
   safeNonNegNumber,
   SpeciesHerdViewMode,
   todayDateIso,
-  UltrasoundResult,
-  type WeightUnit,
 } from '../domain/models';
 import {
   formatWeightInputValue,
@@ -117,14 +117,11 @@ import {
 } from '../domain/alternativeCertificates';
 
 import {
-  BatchPrintOptions,
-  buildDefaultBatchPrintOptions,
   getBatchPrintLayoutSpec,
   resolveBatchPrintAnimals,
 } from '../domain/batchPrint';
 import { buildStockSheetPrintHtml } from '../domain/stockSheetPrint';
 import {
-  BreederShowcaseLayoutMode,
   buildBreederShowcaseFileName,
   generateBreederShowcaseHtml,
 } from '../domain/breederShowcase';
@@ -137,7 +134,6 @@ import {
   buildDefaultBreederContactLine,
   generateFormalPedigreeHtml,
   generateThermalCageCardHtml,
-  PedigreePrintOptions,
 } from '../domain/syncAndExports';
 
 import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
@@ -228,12 +224,10 @@ export function HerdScreen({
   // The species' herd view setting: every breed in one list, or a breed picker that opens already
   // sorted by breed. The Bench and the other screens keep their own behavior until this is proven.
   const herdViewMode = resolveSpeciesHerdView(settings, speciesProfile.name);
-  const [breedFilter, setBreedFilter] = useState('');
-  const [sexFilter, setSexFilter] = useState<'all' | 'Male' | 'Female'>('all');
-  const [ageFilter, setAgeFilter] = useState<HerdAgeFilter>('all');
-  const [breedMenuOpen, setBreedMenuOpen] = useState(false);
-  const breedMenuRef = useRef<HTMLDivElement | null>(null);
-  const breedMenuButtonRef = useRef<HTMLButtonElement | null>(null);
+  const [
+    breedFilter, setBreedFilter, sexFilter, setSexFilter, ageFilter, setAgeFilter, breedMenuOpen,
+    setBreedMenuOpen, breedMenuRef, breedMenuButtonRef,
+  ] = useHerdBreedFilters();
 
   const effectiveWeightUnit = resolveSpeciesWeightUnit(speciesProfile, settings);
   const weightMeta = getWeightInputMeta(effectiveWeightUnit);
@@ -260,22 +254,9 @@ export function HerdScreen({
   );
   const isSampleAnimal = (animal: { id: string }) => sampleManagedIds.has(animal.id);
   const {
-    query,
-    setQuery,
-    statusFilter,
-    setStatusFilter,
-    filterKey,
-    setFilterKey,
-    sortBy,
-    setSortBy,
-    carrierFilterMode,
-    setCarrierFilterMode,
-    carrierTraitQuery,
-    setCarrierTraitQuery,
-    checkedIds,
-    setCheckedIds,
-    confirmBatchDelete,
-    setConfirmBatchDelete,
+    query, setQuery, statusFilter, setStatusFilter, filterKey, setFilterKey, sortBy, setSortBy,
+    carrierFilterMode, setCarrierFilterMode, carrierTraitQuery, setCarrierTraitQuery, checkedIds,
+    setCheckedIds, confirmBatchDelete, setConfirmBatchDelete,
   } = useHerdFilterState('all', herdViewMode === 'by-breed' ? 'breed' : 'default');
   const [migrationModalState, setMigrationModalState] = useState<{
     mode: 'single' | 'multi-select';
@@ -404,74 +385,16 @@ export function HerdScreen({
   // The ear-number collision dialog sends the keeper here to change the species' uniqueness level.
   const [showSpeciesSettings, setShowSpeciesSettings] = useState(false);
 
-  // Print preview state
-  const [pedigreeDocMode, setPedigreeDocMode] = useState<'formal_certificate' | 'shareable_card'>(
-    'formal_certificate'
-  );
-  const [pedigreePrintOptions, setPedigreePrintOptions] = useState<PedigreePrintOptions>({
-    orientation: 'landscape',
-    showWeights: true,
-    arbaLbsOzDotNotation: false,
-    showGenotypes: false,
-    showBreederFooter: true,
-    breederContactLine: '',
-    showBreederLogo: true,
-    colorPreset: 'classic_sage',
-    borderStyle: 'classic_rule',
-    layoutPreset: 'classic_standard',
-  });
-  const [previewDoc, setPreviewDoc] = useState<{
-    title: string;
-    filename: string;
-    html: string;
-    isPedigree?: boolean;
-    isShowcase?: boolean;
-    hasGenetics?: boolean;
-    pedigreeSubject?: Animal;
-    cageCardSubject?: Animal;
-    birthCertSubject?: Animal;
-  } | null>(null);
-  const [showcaseOptions, setShowcaseOptions] = useState<{
-    scopeAllSpecies: boolean;
-    includePhotos: boolean;
-    includeGenotypes: boolean;
-    layoutMode: BreederShowcaseLayoutMode;
-  }>({
-    scopeAllSpecies: false,
-    includePhotos: true,
-    includeGenotypes: false,
-    layoutMode: 'showcase_and_sheet',
-  });
-  const [showcaseHydratedPhotos, setShowcaseHydratedPhotos] = useState<Record<string, string>>({});
-  const [birthCertOptions, setBirthCertOptions] = useState<{
-    companionFamilyName: string;
-    keepsakeMessage: string;
-    includePrimaryPhoto: boolean;
-  }>({
-    companionFamilyName: '',
-    keepsakeMessage: '',
-    includePrimaryPhoto: true,
-  });
-  const [familyPortraitPhotosByAnimalId, setFamilyPortraitPhotosByAnimalId] = useState<
-    Record<string, string>
-  >({});
-  const [includeThermalCageCardQr, setIncludeThermalCageCardQr] = useState(true);
-  const [pedigreeIncludePhotoOverride, setPedigreeIncludePhotoOverride] = useState<boolean>(
-    Boolean(settings.includePhotoOnPedigree)
-  );
-  const [hydratedPedigreePhoto, setHydratedPedigreePhoto] = useState<{
-    photoId: string;
-    dataUrl: string;
-  } | null>(null);
-  const [batchPrintSubjects, setBatchPrintSubjects] = useState<Animal[] | null>(null);
-  const [batchPrintOptions, setBatchPrintOptions] = useState<BatchPrintOptions>(() =>
-    buildDefaultBatchPrintOptions(
-      settings,
-      isAppRouteEnabled('cage-cards') ? undefined : { layout: 'stacked_pedigrees' }
-    )
-  );
-  const [batchHydratedPhotos, setBatchHydratedPhotos] = useState<Record<string, string>>({});
-  const [batchPhotoHydrating, setBatchPhotoHydrating] = useState(false);
+  const [
+    pedigreeDocMode, setPedigreeDocMode, pedigreePrintOptions, setPedigreePrintOptions,
+    previewDoc, setPreviewDoc, showcaseOptions, setShowcaseOptions, showcaseHydratedPhotos,
+    setShowcaseHydratedPhotos, birthCertOptions, setBirthCertOptions,
+    familyPortraitPhotosByAnimalId, setFamilyPortraitPhotosByAnimalId, includeThermalCageCardQr,
+    setIncludeThermalCageCardQr, pedigreeIncludePhotoOverride, setPedigreeIncludePhotoOverride,
+    hydratedPedigreePhoto, setHydratedPedigreePhoto, batchPrintSubjects, setBatchPrintSubjects,
+    batchPrintOptions, setBatchPrintOptions, batchHydratedPhotos, setBatchHydratedPhotos,
+    batchPhotoHydrating, setBatchPhotoHydrating,
+  ] = useHerdPrintState(settings);
 
   useEffect(() => {
     const photoSubject = previewDoc?.pedigreeSubject ?? previewDoc?.birthCertSubject;
@@ -698,24 +621,16 @@ export function HerdScreen({
   ]);
 
   // Quick Cage-Side Care/Weight Log state
-  const [showLogForm, setShowLogForm] = useState(false);
-  const [editingCareLogId, setEditingCareLogId] = useState<string | null>(null);
-  const editingCareLogBaseRevRef = useRef<number | null>(null);
-  const [logType, setLogType] = useState<CareLogType>('Weight Check');
-  const [logTitle, setLogTitle] = useState('');
-  const [logDateIso, setLogDateIso] = useState(todayDateIso());
-  const [logWeightInput, setLogWeightInput] = useState('');
-  const [logWeightUnit, setLogWeightUnit] = useState<WeightUnit>(effectiveWeightUnit);
-  const [logNotes, setLogNotes] = useState('');
-  const [logMedicationName, setLogMedicationName] = useState('');
-  const [logDosage, setLogDosage] = useState('');
-  const [logAdministrationRoute, setLogAdministrationRoute] = useState('');
-  const [logWithdrawalDays, setLogWithdrawalDays] = useState('');
-  const [logBodyConditionScore, setLogBodyConditionScore] = useState('');
-  const [logFamachaScore, setLogFamachaScore] = useState('');
-  const [logFecalEggCount, setLogFecalEggCount] = useState('');
-  const [logUltrasoundResult, setLogUltrasoundResult] = useState<UltrasoundResult>('');
-  const [logUltrasoundFetalCount, setLogUltrasoundFetalCount] = useState('');
+  const [
+    showLogForm, setShowLogForm, editingCareLogId, setEditingCareLogId, editingCareLogBaseRevRef,
+    logType, setLogType, logTitle, setLogTitle, logDateIso, setLogDateIso, logWeightInput,
+    setLogWeightInput, logWeightUnit, setLogWeightUnit, logNotes, setLogNotes, logMedicationName,
+    setLogMedicationName, logDosage, setLogDosage, logAdministrationRoute,
+    setLogAdministrationRoute, logWithdrawalDays, setLogWithdrawalDays, logBodyConditionScore,
+    setLogBodyConditionScore, logFamachaScore, setLogFamachaScore, logFecalEggCount,
+    setLogFecalEggCount, logUltrasoundResult, setLogUltrasoundResult, logUltrasoundFetalCount,
+    setLogUltrasoundFetalCount, resetLogFields,
+  ] = useHerdCareLogForm(effectiveWeightUnit);
 
   const todayIso = todayDateIso();
   const withdrawalByAnimalId = useMemo<Map<string, AnimalWithdrawalEvaluation>>(
@@ -1072,25 +987,6 @@ export function HerdScreen({
     }
   };
 
-  const resetLogFields = () => {
-    setEditingCareLogId(null);
-    setLogType('Weight Check');
-    setLogDateIso(todayDateIso());
-    setLogTitle('');
-    setLogWeightInput('');
-    setLogWeightUnit(effectiveWeightUnit);
-    setLogNotes('');
-    setLogMedicationName('');
-    setLogDosage('');
-    setLogAdministrationRoute('');
-    setLogWithdrawalDays('');
-    setLogBodyConditionScore('');
-    setLogFamachaScore('');
-    setLogFecalEggCount('');
-    setLogUltrasoundResult('');
-    setLogUltrasoundFetalCount('');
-  };
-
   useEffect(() => {
     setShowLogForm(false);
     resetLogFields();
@@ -1098,10 +994,18 @@ export function HerdScreen({
 
   // Opening a record or tapping a parent/offspring swaps the animal on the same /herd/ route,
   // so the window would keep the herd list's scroll offset and show the record mid-page.
-  // Start every animal record at the top so the ear tattoo, name and actions are on screen.
+  // Start every animal record at the top so the ear tattoo, name and actions are on screen;
+  // clearing the record puts the herd list back at the row it was opened from.
   useEffect(() => {
-    if (!selectedAnimalId) return;
-    scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    if (selectedAnimalId) {
+      scrollTo({ top: 0, left: 0, behavior: 'auto' });
+      return;
+    }
+    const savedTop = herdListScrollMemory.top;
+    if (savedTop) {
+      herdListScrollMemory.top = 0;
+      scrollTo({ top: savedTop, left: 0, behavior: 'auto' });
+    }
   }, [selectedAnimalId]);
 
   useEffect(() => {
@@ -1342,7 +1246,7 @@ export function HerdScreen({
       {/* Dedicated Single Animal Profile View */}
       {activeAnimal ? (
         <AnimalProfileView
-          {...{
+          deps={{
             WoolHarvestPanel,
             activeAlleleProvenance,
             activeAnimal,
@@ -1834,7 +1738,7 @@ export function HerdScreen({
       )}
 
       <HerdOverlays
-        {...{
+        deps={{
             allAnimals,
             animals,
             cages,

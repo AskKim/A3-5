@@ -14,17 +14,25 @@
 //   node prompts/preflight/uni/scripts/preflight-reset.mjs --reopen-phase A|B [--dry-run]
 //   node prompts/preflight/uni/scripts/preflight-reset.mjs --rearm <step_id> [--dry-run]
 //
-// Branch-local resets preserve history[] and never edit the launcher's AGENT_SKIP_LINE markers.
-// --full restores the launcher from the pristine template and deletes the state log.
+// The launcher never rewrites itself: every step line is always armed, and completion lives only in
+// docs/preflight-state.json. --full resets the whole preflight to a never-run state: it restores the
+// launcher from the pristine template, deletes the state log and removes every run output under
+// prompts/preflight/uni/reports/ (step reports, final-report.md and the _triage.md log) with no
+// backup kept. --rearm <step_id> removes that step's completed history entries for the current
+// branch and version, its unshared report, and its triage lines when no other completed owner
+// remains, so the step runs again as though it had never run. Branch-local resets preserve history[].
 
-import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { dirname } from 'node:path';
+import { dirname, join } from 'node:path';
 
-const LAUNCHER = 'prompts/preflight/uni/pf-launcher-uni.md';
-const TEMPLATE = 'prompts/preflight/uni/templates/pf-launcher-uni-clean.md';
+const LAUNCHER = 'prompts/preflight/uni/pf-launcher.md';
+const TEMPLATE = 'prompts/preflight/uni/templates/pf-launcher-clean.md';
 const CONFIG = 'prompts/preflight/uni/preflight.config.json';
 const STATE_PATH = 'docs/preflight-state.json';
+const REPORTS_DIR = 'prompts/preflight/uni/reports';
+const TRIAGE_PATH = join(REPORTS_DIR, '_triage.md');
+const MANIFEST = 'prompts/preflight/uni/manifest/preflight.manifest.json';
 function rollbackRecordPaths() {
   const paths = [];
   try {
@@ -87,6 +95,30 @@ function readJson(path) {
   return JSON.parse(readFileSync(path, 'utf8'));
 }
 
+/** Every file under the reports directory, in a stable order; [] when the directory is absent. */
+function reportFiles() {
+  if (!existsSync(REPORTS_DIR)) return [];
+  const files = [];
+  const walk = (dir) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const full = join(dir, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else files.push(full);
+    }
+  };
+  walk(REPORTS_DIR);
+  return files.sort();
+}
+
+function readManifest() {
+  if (!existsSync(MANIFEST)) return { steps: [], coverage: {} };
+  try {
+    return JSON.parse(readFileSync(MANIFEST, 'utf8'));
+  } catch {
+    return { steps: [], coverage: {} };
+  }
+}
+
 function readConfigDefaults() {
   if (!existsSync(CONFIG)) return { branch: null, version: null };
   try {
@@ -117,19 +149,15 @@ function clearRollbackRecord() {
 
 if (args.includes('--full')) {
   if (!existsSync(TEMPLATE)) fail(`${TEMPLATE} is missing; cannot perform a full reset.`);
-  const stamp = new Date().toISOString().replace(/[:.]/g, '-');
-  const backup = `/tmp/pf-launcher-uni.${stamp}.md`;
-  // The state log is the only record of what has already run here, so it is copied aside before
-  // the delete: a full reset for a fresh environment should not also destroy this one's history.
-  const stateBackup = `/tmp/pf-preflight-state.${stamp}.json`;
-  const statePresent = existsSync(STATE_PATH);
+  const statePresent = existsSync(STATE_PATH) || existsSync(`${STATE_PATH}.tmp`);
+  const reports = reportFiles();
+  // A full rearm is a never-run state, not a history: the reports, the triage log, the final
+  // report and the state go, and no backup is left behind to be mistaken for current evidence.
   if (!dryRun) {
-    if (existsSync(LAUNCHER)) copyFileSync(LAUNCHER, backup);
     copyFileSync(TEMPLATE, LAUNCHER);
-    if (statePresent) {
-      copyFileSync(STATE_PATH, stateBackup);
-      unlinkSync(STATE_PATH);
-    }
+    if (existsSync(STATE_PATH)) unlinkSync(STATE_PATH);
+    if (existsSync(`${STATE_PATH}.tmp`)) unlinkSync(`${STATE_PATH}.tmp`);
+    if (existsSync(REPORTS_DIR)) rmSync(REPORTS_DIR, { recursive: true, force: true });
   }
   clearRollbackRecord();
   console.log(
@@ -138,38 +166,14 @@ if (args.includes('--full')) {
         ok: true,
         mode: 'full',
         launcher_restored_from: TEMPLATE,
-        launcher_backup: existsSync(backup) ? backup : null,
-        state_backup: existsSync(stateBackup) ? stateBackup : null,
         state_removed: statePresent && !dryRun,
+        reports_removed: reports.length,
+        reports_dir: REPORTS_DIR,
         dry_run: dryRun,
       },
       null,
       2
     )
-  );
-  process.exit(0);
-}
-
-if (rearmId) {
-  if (!existsSync(TEMPLATE)) fail(`${TEMPLATE} is missing; cannot rearm "${rearmId}" from the pristine template.`);
-  if (!existsSync(LAUNCHER)) fail(`${LAUNCHER} is missing.`);
-  const launcherLines = readFileSync(LAUNCHER, 'utf8').split('\n');
-  const templateLines = readFileSync(TEMPLATE, 'utf8').split('\n');
-  const matches = (line) => line.includes(`step_id: ${rearmId}`);
-  const launcherIndex = launcherLines.findIndex(matches);
-  const templateIndex = templateLines.findIndex(matches);
-  if (launcherIndex === -1 || templateIndex === -1) fail(`step "${rearmId}" was not found in both launcher and template.`);
-  // An active step line mentions the marker inside its "-> Rewrite to ..." instruction, so only an
-  // applied marker at the start of the line counts as retired.
-  const appliedRetirement = /^\s*-\s*\[SINGLE-USE-COMPLETED:/.test(launcherLines[launcherIndex]);
-  if (!appliedRetirement) {
-    console.log(JSON.stringify({ ok: true, mode: 'rearm', step_id: rearmId, changed: false, note: 'Step is already active.' }, null, 2));
-    process.exit(0);
-  }
-  launcherLines[launcherIndex] = templateLines[templateIndex];
-  if (!dryRun) writeFileSync(LAUNCHER, `${launcherLines.join('\n')}`, 'utf8');
-  console.log(
-    JSON.stringify({ ok: true, mode: 'rearm', step_id: rearmId, changed: true, restored_line: templateLines[templateIndex].slice(0, 120), dry_run: dryRun }, null, 2)
   );
   process.exit(0);
 }
@@ -189,13 +193,134 @@ if (args.includes('--init')) {
   process.exit(0);
 }
 
-if (!stateExists) fail(`${STATE_PATH} is missing; run --init (or the seed-handshake step) first.`);
+if (!stateExists) {
+  if (rearmId) {
+    // No ledger means no step is recorded as done: every step is already armed.
+    console.log(JSON.stringify({ ok: true, mode: 'rearm', step_id: rearmId, changed: false, note: 'No state file: every step is already armed.' }, null, 2));
+    process.exit(0);
+  }
+  fail(`${STATE_PATH} is missing; run --init (or the seed-handshake step) first.`);
+}
 const state = readJson(STATE_PATH);
 state.history = Array.isArray(state.history) ? state.history : [];
 
+// Re-arming a step now means clearing what the ledger says about it. The launcher keeps every
+// step line armed at all times, so there is no line to restore: a step runs again once its
+// completed entry for this branch and version is gone.
+if (rearmId) {
+  const before = state.history.length;
+  const kept = state.history.filter(
+    (entry) =>
+      !(
+        entry &&
+        entry.step_id === rearmId &&
+        entry.status === 'completed' &&
+        entry.branch === state.active_branch &&
+        entry.version === state.target_version
+      )
+  );
+  const cleared = before - kept.length;
+
+  // A re-armed step is owed from scratch again: its old report and triage line are history of the
+  // run just thrown away. A report another manifest step also declares stays, because that step's
+  // completed entry still points at it.
+  const manifest = readManifest();
+  const steps = Array.isArray(manifest.steps) ? manifest.steps : [];
+  const reportOwners = new Map();
+  const declare = (stepId, rel) => {
+    if (typeof rel !== 'string') return;
+    if (!reportOwners.has(rel)) reportOwners.set(rel, new Set());
+    reportOwners.get(rel).add(stepId);
+  };
+  for (const step of steps) {
+    if (!step || typeof step.id !== 'string') continue;
+    declare(step.id, step.report);
+    const listed = manifest.coverage?.reports?.[step.id];
+    if (Array.isArray(listed)) for (const rel of listed) declare(step.id, rel);
+  }
+  const removedReports = [];
+  for (const [rel, owners] of reportOwners) {
+    if (!owners.has(rearmId) || owners.size > 1) continue;
+    const full = join('prompts/preflight/uni', rel);
+    if (!existsSync(full)) continue;
+    removedReports.push(rel);
+    if (!dryRun) unlinkSync(full);
+  }
+
+  const triage = manifest.coverage?.triage && typeof manifest.coverage.triage === 'object' ? manifest.coverage.triage : {};
+  const rearmedFamilies = Object.entries(triage)
+    .filter(([, owners]) => Array.isArray(owners) && owners.includes(rearmId))
+    .map(([family]) => family);
+  const stillOwned = new Set();
+  for (const family of rearmedFamilies) {
+    const owners = Array.isArray(triage[family]) ? triage[family] : [];
+    const otherCompleted = owners.some(
+      (owner) =>
+        owner !== rearmId &&
+        kept.some(
+          (entry) =>
+            entry &&
+            entry.step_id === owner &&
+            entry.status === 'completed' &&
+            entry.branch === state.active_branch &&
+            entry.version === state.target_version
+        )
+    );
+    if (otherCompleted) stillOwned.add(family);
+  }
+  let triageLinesRemoved = 0;
+  if (rearmedFamilies.length > 0 && existsSync(TRIAGE_PATH)) {
+    const lines = readFileSync(TRIAGE_PATH, 'utf8').split('\n');
+    const next = lines.filter((line) => {
+      const family = line.trim().match(/^([A-Z][A-Z0-9-]*):/)?.[1];
+      if (!family || !rearmedFamilies.includes(family) || stillOwned.has(family)) return true;
+      triageLinesRemoved += 1;
+      return false;
+    });
+    if (triageLinesRemoved > 0 && !dryRun) writeFileSync(TRIAGE_PATH, next.join('\n'), 'utf8');
+  }
+
+  const changed = cleared > 0 || removedReports.length > 0 || triageLinesRemoved > 0;
+  if (!changed) {
+    console.log(
+      JSON.stringify(
+        {
+          ok: true,
+          mode: 'rearm',
+          step_id: rearmId,
+          changed: false,
+          note: 'Step has no completed entry for this branch and version and no report or triage line to clear; it is already armed.',
+        },
+        null,
+        2
+      )
+    );
+    process.exit(0);
+  }
+  if (cleared > 0 && !dryRun) writeState({ ...state, history: kept });
+  console.log(
+    JSON.stringify(
+      {
+        ok: true,
+        mode: 'rearm',
+        step_id: rearmId,
+        changed: true,
+        cleared_entries: cleared,
+        history_entries_kept: kept.length,
+        reports_removed: removedReports,
+        triage_lines_removed: triageLinesRemoved,
+        dry_run: dryRun,
+      },
+      null,
+      2
+    )
+  );
+  process.exit(0);
+}
+
 // Reopen a phase without touching the branch or the launcher. This is the safe alternative to a
 // full reset: history[] is preserved, so the record of what already ran survives, while the phase
-// is armed to run again. Steps already retired in the launcher still tick themselves off.
+// is armed to run again.
 const reopenArg = getArg('--reopen-phase');
 if (reopenArg) {
   const phase = reopenArg.trim().toUpperCase();

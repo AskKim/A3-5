@@ -1,7 +1,0 @@
-Species,Tattoo_ID,Name,Breed,Variety,Sex,Birth_Date,Status,Archived,Sire,Sire_Tattoo_ID,Dam,Dam_Tattoo_ID,Weight,Weight_Grams,Genotype,Rufus_Intensity,Confirmed_Carrier_Of,Suspected_Carrier_Of,Cleared_Carrier_Of,Lineage_Potential_Carriers,Registration_No,Grand_Champion_No,Show_Legs,Cage_Location,Breeder,Owner,Photo_Count,Primary_Photo_File,Needs_Attention,Notes,Updated_At_UTC,Ownership,Culled,Cull_Date,Cull_Reason,Sold_Date,Sale_Price,Buyer,Deceased_Date,Death_Cause,Extra_Note,Another_Extra
-Rabbit,BR-1,Bramble,,,Doe,03/04/2023,,,,,,,8.5,,,,,,,,,,,,,,,,,first copy,,,,,,,,,,,from old notebook,x
-Rabbit,BR-1,Bramble,,,Doe,03/04/2023,,,,,,,8.5,,,,,,,,,,,,,,,,,exact duplicate row,,,,,,,,,,,from old notebook,y
-Rabbit,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,blank name row,,,,,,,,,,,no name or tag,z
-Rabbit,BR-3,Clover,,,Doe,not-a-date,,,,,,,,,,,,,,,,,,,,,,,,bad date row,,,,,,,,,,,e,w
-Rabbit,BR-4,Fern,Unicorn,,Buck,04/05/2024,,,,,,,,,,,,,,,,,,,,,,,,unknown breed row,,,,,,,,,,,e,v
-Rabbit,BR-5,Hazel,,,Doe,06/07/2024,,,,,,,7.2,,,,,,,,,,,,,,,,,clean row,,,,,,,,,,,e,u

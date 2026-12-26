@@ -25,7 +25,7 @@ import { AnimalEditorLineageParents } from '../herd/AnimalEditorSections';
 import { RecordField } from '../RecordField';
 import { WeightField } from '../WeightUnitSelect';
 import { Animal, SpeciesProfile } from '../../domain/models';
-import { isSampleTestingId } from '../../domain/models/helpers';
+import { isSampleTestingId, todayDateIso } from '../../domain/models/helpers';
 
 type Form = ReturnType<typeof useAnimalEditorForm>;
 type Rules = ReturnType<typeof useAnimalEditorRules>;
@@ -113,6 +113,7 @@ const {
             type="date"
             tabIndex={-1}
             aria-hidden="true"
+            max={todayDateIso()}
             value={birthDateIso}
             onChange={(e) => {
               lastEmittedBirthDateIsoRef.current = e.target.value;

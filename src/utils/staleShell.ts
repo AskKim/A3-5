@@ -141,10 +141,17 @@ export function freshReloadPending(
 ): boolean {
   try {
     const storage = globalThis.sessionStorage;
-    return isFreshReloadMarkerRecent(storage?.getItem(storageKey) ?? null, nowMs);
+    if (!storage) throw new Error('sessionStorage unavailable');
+    return isFreshReloadMarkerRecent(storage.getItem(storageKey), nowMs);
   } catch {
-    // Storage blocked: the reload is allowed, and the failed route memo still stops a loop.
-    return false;
+    // Storage blocked: the ?fresh= marker on the address is the loop brake that survives
+    // the reload (Helium 7-4).
+    try {
+      const fresh = new URLSearchParams(globalThis.location?.search ?? '').get('fresh');
+      return isFreshReloadMarkerRecent(fresh, nowMs);
+    } catch {
+      return false;
+    }
   }
 }
 
@@ -205,6 +212,8 @@ export function detectStaleShell(options: DetectStaleShellOptions = {}): Promise
         cache: 'no-store',
       });
       if (!response?.ok) return 'unknown';
+      const contentType = response.headers?.get?.('content-type') ?? '';
+      if (contentType && !/json|text\/plain/i.test(contentType)) return 'unknown';
       const manifest = (await response.json()) as ShellBuildManifest;
       return compareShellBuild(manifest, {
         commit: options.runningCommit ?? runningShellCommit(),

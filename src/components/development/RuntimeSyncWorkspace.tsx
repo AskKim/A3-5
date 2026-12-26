@@ -10,6 +10,7 @@
  * it is given.
  */
 
+import { CLASSES } from './developmentClasses';
 import type { Dispatch, SetStateAction } from 'react';
 import type { BrowserMatrixEntry, DevelopmentScreenProps, LiveResourceSnapshot } from './developmentTypes';
 import { PausedBackgroundJob, resumePausedBackgroundJob } from '../../app/ports/backgroundFreezeCoordinator';
@@ -24,33 +25,33 @@ import { usePlatformBridge } from '@app/PlatformBridgeContext';
 import type { PlatformDiagnosticEvent } from '@engine/bridge/index';
 import { Activity, ChevronDown, ChevronUp, Clock, Cpu, Radio, RefreshCw, Wifi, WifiOff } from 'lucide-react';
 
-const CLS_0 = "p-2.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]";
-const CLS_1 = "inline-flex items-center gap-1.5 shrink-0 text-[var(--workspace-muted)] group-hover:text-[var(--workspace-ink)] pt-0.5";
-const CLS_2 = "bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 sm:p-5 space-y-4";
-const CLS_3 = "min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold";
+const CLS_0 = `p-2.5 ${CLASSES.i} border-[var(--workspace-border)]`;
+const CLS_1 = `${CLASSES.u} group-hover:text-[var(--workspace-ink)] pt-0.5`;
+const CLS_2 = `${CLASSES.n} ${CLASSES.v} p-4 sm:p-5 space-y-4`;
+const CLS_3 = `${CLASSES.f} border ${CLASSES.b}`;
 const CLS_4 = "py-1.5 px-3 font-sans font-medium text-[var(--workspace-muted)]";
-const CLS_5 = "font-display text-lg font-semibold text-[var(--workspace-ink)]";
-const CLS_6 = "w-full text-left flex items-start justify-between gap-3 group";
+const CLS_5 = `font-display text-lg ${CLASSES.e}`;
+const CLS_6 = CLASSES.D;
 const CLS_7 = "py-2 px-3 font-sans font-medium text-[var(--workspace-muted)]";
-const CLS_8 = "flex flex-wrap items-center gap-2";
-const CLS_9 = "w-4 h-4 text-[var(--workspace-sage)] shrink-0";
-const CLS_10 = "text-xs text-[var(--workspace-muted)] mt-0.5";
+const CLS_8 = `flex ${CLASSES.E}`;
+const CLS_9 = `w-4 h-4 ${CLASSES.m}`;
+const CLS_10 = `${CLASSES.A} mt-0.5`;
 const CLS_11 = "text-[10px] text-[var(--workspace-muted)]";
 const CLS_12 = "font-mono font-bold tabular-nums mt-0.5";
-const CLS_13 = "font-mono text-[11px] tabular-nums text-[var(--workspace-muted)]";
-const CLS_14 = "p-2.5 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] text-xs";
-const CLS_15 = "text-[11px] text-[var(--workspace-muted)]";
-const CLS_16 = "border border-[var(--workspace-border)] rounded-xl overflow-hidden text-[11px]";
-const CLS_17 = "font-mono text-[11px] text-[var(--workspace-muted)]";
+const CLS_13 = `font-mono text-[11px] ${CLASSES.J}`;
+const CLS_14 = CLASSES.s;
+const CLS_15 = CLASSES.c;
+const CLS_16 = `border ${CLASSES.o} overflow-hidden text-[11px]`;
+const CLS_17 = `font-mono ${CLASSES.c}`;
 const CLS_18 = "bg-[var(--workspace-canvas)]";
-const CLS_19 = "font-semibold text-[var(--workspace-ink)]";
+const CLS_19 = CLASSES.e;
 const CLS_20 = "bg-[var(--workspace-surface)]";
-const CLS_21 = "pt-3 border-t border-[var(--workspace-border)] space-y-2";
+const CLS_21 = `pt-3 ${CLASSES.p} space-y-2`;
 const CLS_22 = "py-1.5 px-3 text-right";
-const CLS_23 = "divide-y divide-[var(--workspace-border)] font-mono";
+const CLS_23 = `${CLASSES.H} font-mono`;
 const CLS_24 = "grid grid-cols-1 lg:grid-cols-2 gap-5 items-start";
-const CLS_25 = "text-xs font-semibold text-[var(--workspace-ink)]";
-const CLS_26 = "text-xs text-[var(--workspace-muted)]";
+const CLS_25 = `text-xs ${CLASSES.e}`;
+const CLS_26 = CLASSES.A;
 const CLS_27 = "w-full text-left border-collapse";
 const CLS_28 = "text-[var(--workspace-muted)]";
 const CLS_29 = "py-2 px-3 text-right";
@@ -146,8 +147,8 @@ export function RuntimeSyncWorkspace({ deviceId, backupSyncStatus, cloudSyncStat
               {subunitOpen.connectivity_clock && (
                 <div id={`${baseId}-connectivity-panel`} className="space-y-4 pt-1">
 
-              <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2 text-xs">
-                <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className={`p-3 ${CLASSES.i} border-[var(--workspace-border)] space-y-2 text-xs`}>
+                <div className={`flex flex-wrap ${CLASSES.r} gap-2`}>
                   <span className={CLS_19}>
                     Status:{' '}
                     {connectivity.manualOffline
@@ -178,7 +179,7 @@ export function RuntimeSyncWorkspace({ deviceId, backupSyncStatus, cloudSyncStat
                   type="button"
                   aria-pressed={connectivity.manualOffline}
                   onClick={() => connectivity.setManualOffline(!connectivity.manualOffline)}
-                  className={`min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors ${
+                  className={`${CLASSES.f} text-xs font-semibold border transition-colors ${
                     connectivity.manualOffline
                       ? 'bg-[var(--workspace-terracotta-tint)] border-[var(--workspace-terracotta)] text-[var(--workspace-ink)]'
                       : 'bg-[var(--workspace-canvas)] border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)]'
@@ -193,7 +194,7 @@ export function RuntimeSyncWorkspace({ deviceId, backupSyncStatus, cloudSyncStat
                   type="button"
                   disabled={connectivity.probeStatus === 'probing' || connectivity.manualOffline}
                   onClick={() => void connectivity.probeNow({ timeoutMs: 3500 })}
-                  className="min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 disabled:opacity-50"
+                  className={`min-h-[40px] ${CLASSES.j} font-semibold hover:opacity-95 disabled:opacity-50`}
                 >
                   {connectivity.probeStatus === 'probing'
                     ? 'Testing...'
@@ -204,7 +205,7 @@ export function RuntimeSyncWorkspace({ deviceId, backupSyncStatus, cloudSyncStat
               <div
                 role="note"
                 aria-label="What Manual Offline Mode does not hold back"
-                className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-1.5 text-xs text-[var(--workspace-muted)]"
+                className={`p-3 ${CLASSES.i} border-[var(--workspace-border)] space-y-1.5 ${CLASSES.A}`}
               >
                 <p className="text-[var(--workspace-ink)]">
                   Manual Offline Mode holds the app's own checks. These can still use the
@@ -218,9 +219,9 @@ export function RuntimeSyncWorkspace({ deviceId, backupSyncStatus, cloudSyncStat
               </div>
 
               {/* NEW: Clock Skew & Logical Clock Inspector */}
-              <div className="pt-3 border-t border-[var(--workspace-border)] space-y-2 text-xs">
-                <div className="flex items-center gap-1.5 font-semibold text-[var(--workspace-ink)]">
-                  <Clock className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
+              <div className={`pt-3 ${CLASSES.p} space-y-2 text-xs`}>
+                <div className={`flex items-center gap-1.5 ${CLASSES.e}`}>
+                  <Clock className={CLASSES.B} aria-hidden="true" />
                   <span>Logical Clock Skew Telemetry</span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 font-mono text-[11px]">
@@ -412,7 +413,7 @@ export function RuntimeSyncWorkspace({ deviceId, backupSyncStatus, cloudSyncStat
                       }
                     })
                   }
-                  className="min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-50"
+                  className={`${CLASSES.f} border ${CLASSES.b} inline-flex items-center gap-1.5 disabled:opacity-50`}
                 >
                   <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
                   {pwaUpdate.state.checking ? 'Checking...' : 'Check Release Manifest Now'}
@@ -423,7 +424,7 @@ export function RuntimeSyncWorkspace({ deviceId, backupSyncStatus, cloudSyncStat
                     type="button"
                     disabled={pwaUpdate.state.applying}
                     onClick={() => void pwaUpdate.applyUpdate()}
-                    className="min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95"
+                    className={`min-h-[40px] ${CLASSES.j} font-semibold hover:opacity-95`}
                   >
                     {pwaUpdate.state.applying ? 'Applying...' : 'Apply Available Update'}
                   </button>
@@ -431,7 +432,7 @@ export function RuntimeSyncWorkspace({ deviceId, backupSyncStatus, cloudSyncStat
               </div>
 
               {pwaUpdate.state.gateDecision && (
-                <div className="p-2.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs space-y-0.5">
+                <div className={`p-2.5 ${CLASSES.i} ${CLASSES.N} space-y-0.5`}>
                   <div className={CLS_19}>
                     Gate Decision: {pwaUpdate.state.gateDecision.headline}
                   </div>
@@ -497,7 +498,7 @@ export function RuntimeSyncWorkspace({ deviceId, backupSyncStatus, cloudSyncStat
 
             {subunitOpen.browser_matrix && (
               <div id={`${baseId}-browser-compat-panel`} className="space-y-4 pt-1">
-                <div className="flex flex-wrap items-center justify-end gap-2">
+                <div className={`${CLASSES.k} justify-end gap-2`}>
                   <button
                     type="button"
                     onClick={handleTerminateIdleWorker}
@@ -521,11 +522,11 @@ export function RuntimeSyncWorkspace({ deviceId, backupSyncStatus, cloudSyncStat
               {browserMatrixEntries.map((item) => (
                 <div
                   key={item.id}
-                  className="p-2.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] flex items-start justify-between gap-2"
+                  className={`p-2.5 ${CLASSES.i} border-[var(--workspace-border)] flex items-start ${CLASSES.S}`}
                 >
                   <div className="min-w-0">
-                    <div className="font-semibold text-[var(--workspace-ink)] truncate">{item.label}</div>
-                    <div className="text-[11px] font-mono text-[var(--workspace-muted)] truncate mt-0.5">
+                    <div className={`${CLASSES.e} truncate`}>{item.label}</div>
+                    <div className={CLASSES.y}>
                       {item.detail}
                     </div>
                   </div>
@@ -630,7 +631,7 @@ export function RuntimeSyncWorkspace({ deviceId, backupSyncStatus, cloudSyncStat
                 </div>
               </div>
 
-              <div className="text-[11px] text-[var(--workspace-muted)] font-mono flex flex-wrap items-center justify-between gap-2">
+              <div className={`${CLASSES.c} font-mono flex flex-wrap ${CLASSES.r} gap-2`}>
                 <span>
                   Active /tmp locks:{' '}
                   {liveResourceSnapshot.activeTmpFiles.length > 0
@@ -640,7 +641,7 @@ export function RuntimeSyncWorkspace({ deviceId, backupSyncStatus, cloudSyncStat
                 <button
                   type="button"
                   onClick={() => setResourceTick((n) => n + 1)}
-                  className="underline font-sans font-semibold text-[var(--workspace-ink)]"
+                  className={`underline font-sans ${CLASSES.e}`}
                 >
                   Refresh Counters
                 </button>
@@ -655,11 +656,11 @@ export function RuntimeSyncWorkspace({ deviceId, backupSyncStatus, cloudSyncStat
                     No background jobs are currently paused due to lifecycle freeze or interruption.
                   </p>
                 ) : (
-                  <div className="divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-xl overflow-hidden">
+                  <div className={`${CLASSES.H} border ${CLASSES.o} overflow-hidden`}>
                     {pausedJobs.map((job) => (
                       <div
                         key={job.taskId}
-                        className="p-2.5 bg-[var(--workspace-canvas)] flex flex-wrap items-center justify-between gap-2 text-xs"
+                        className={`p-2.5 bg-[var(--workspace-canvas)] flex flex-wrap ${CLASSES.r} gap-2 text-xs`}
                       >
                         <div className="min-w-0">
                           <div className={CLS_19}>
@@ -791,7 +792,7 @@ export function RuntimeSyncWorkspace({ deviceId, backupSyncStatus, cloudSyncStat
                 <button
                   type="button"
                   onClick={() => void refreshSyncCounters()}
-                  className="min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5"
+                  className={`${CLASSES.f} border ${CLASSES.b} inline-flex items-center gap-1.5`}
                 >
                   <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
                   Reload Sync Outbox State
@@ -821,7 +822,7 @@ export function RuntimeSyncWorkspace({ deviceId, backupSyncStatus, cloudSyncStat
                     role="region"
                     tabIndex={0}
                     aria-label="Native bridge events this session"
-                    className="divide-y divide-[var(--workspace-border)] max-h-40 overflow-y-auto border border-[var(--workspace-border)] rounded-xl scrollbar-themed"
+                    className={`${CLASSES.H} max-h-40 overflow-y-auto border ${CLASSES.o} scrollbar-themed`}
                   >
                     {nativeEvents.slice(0, 20).map((ev, i) => (
                       <div key={`${ev.timestamp}-${i}`} className="p-2 text-[11px] font-mono">

@@ -24,6 +24,15 @@ export function futureBirthDateMessage(birthDateIso: string, todayIso: string): 
   return birthDateIso > todayIso ? 'Birth date cannot be in the future.' : null;
 }
 
+/** Refuses a death date before the animal's own birth date. */
+export function deceasedBeforeBirthDateMessage(
+  birthDateIso: string,
+  deceasedDateIso: string
+): string | null {
+  if (!YMD_DATE.test(birthDateIso) || !YMD_DATE.test(deceasedDateIso)) return null;
+  return deceasedDateIso < birthDateIso ? 'Death date is before birth.' : null;
+}
+
 /** Refuses an animal born before its chosen sire or dam. */
 export function parentBirthOrderMessage(
   birthDateIso: string | undefined,

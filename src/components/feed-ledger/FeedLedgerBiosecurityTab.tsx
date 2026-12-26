@@ -307,7 +307,12 @@ export function FeedLedgerBiosecurityTab({
                       <div className="font-mono tabular-nums text-[var(--workspace-muted)]">
                         {trace.batches.length} batch{trace.batches.length === 1 ? '' : 'es'} ·{' '}
                         {trace.allocations.length} allocation
-                        {trace.allocations.length === 1 ? '' : 's'} ({trace.totalAllocated} units
+                        {trace.allocations.length === 1 ? '' : 's'} (
+                        {trace.allocatedByUnit.length > 0
+                          ? trace.allocatedByUnit
+                              .map((u) => `${u.quantity} ${u.unit}`)
+                              .join(' + ')
+                          : '0 units'}{' '}
                         fed)
                       </div>
                     </div>
@@ -438,6 +443,11 @@ export function FeedLedgerBiosecurityTab({
               </div>
             </div>
 
+            {!directoryMatches.length && (
+              <p className="text-xs text-(--workspace-muted)">
+                No feed source matches; clear search or filter.
+              </p>
+            )}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {directoryMatches.map((entry) => {
                 const telHref = `tel:${entry.hotlinePhone.replace(/[^0-9+]/g, '')}`;

@@ -12,29 +12,19 @@
  * baseline presets (`New Zealand Red -> A_ B_ C_ D_ ee ww`, etc.) when editing Rabbits.
  */
 
-import { CalendarDays, X } from 'lucide-react';
-import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { X } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   useAnimalEditorModalState,
-  splitIsoDateParts,
 } from './animalEditor/useAnimalEditorModalState';
 import { useAnimalEditorRules } from './animalEditor/useAnimalEditorRules';
 import {
-  DETAILS_BODY_CLASS,
-  DETAILS_CLASS,
-  DETAILS_SUMMARY_CLASS,
-  FIELD_ERROR_CLASS,
-  FIELD_INPUT_CLASS,
-  FIELD_INPUT_MONO_CLASS,
-  FIELD_LABEL_CLASS,
   ICON_ACTION_REST,
   MUTED_TEXT_XS_CLASS,
-  NOTES_INPUT_CLASS,
 } from './animalEditor/animalEditorClasses';
 import { EarNumberCollisionDialog } from './animalEditor/EarNumberCollisionDialog';
 import { AnimalEditorOffloadPrompt } from './animalEditor/AnimalEditorOffloadPrompt';
 import { AnimalEditorPhotoSection } from './animalEditor/AnimalEditorPhotoSection';
-import { AnimalEditorGeneticsSection } from './animalEditor/AnimalEditorGeneticsSection';
 import { AnimalEditorSpeciesFields } from './animalEditor/AnimalEditorSpeciesFields';
 import {
   AnimalEditorOptionalDetailsFields,
@@ -48,13 +38,14 @@ import { AnimalEditorFooter } from './animalEditor/AnimalEditorFooter';
 import { AnimalEditorSaveFeedback } from './animalEditor/AnimalEditorSaveFeedback';
 import {
   resolveHerdBreedSpelling,
-  suggestHerdBreedForTypedVariety,
 } from '../domain/breedSpelling';
 import type { ShowEvent, WorkspaceSnapshot } from '../domain/models';
 import { ModuleOwned } from './ModuleOwned';
 import { AdminQuickAddPanel } from './AdminQuickAddPanel';
 import {
+  deceasedBeforeBirthDateMessage,
   duplicateTattooMessage,
+  futureBirthDateMessage,
   parentBirthOrderMessage,
   grandChampionEntryMessage,
   missingIdentityMessage,
@@ -62,107 +53,44 @@ import {
 } from '../domain/models/animalEditorGuards';
 import { hasShowWithJudgeResult } from '../domain/showResults';
 import {
-  collectSampleManagedAnimalIds,
-  isSampleTestingId,
   todayDateIso,
 } from '../domain/models/helpers';
 import {
-  AnimalConcurrentConflictField,
   AnimalSaveDraft,
   ConcurrentEditConflictError,
-  findAllSpeciesDuplicateTattooPeers,
-  findEarNumberCollisions,
-  findOffspringRequiringParentSex,
 } from '../domain/animalConflicts';
 import {
-  CageAssignmentCapacityWarning,
-  evaluateAnimalActiveWithdrawal,
-  evaluateCageAssignmentCapacityWarning,
-  evaluateSpeciesCagesOccupancy,
   evaluateWithdrawalDispositionWarning,
-  isCageOccupyingAnimal,
-  normalizeCageLabelKey,
-  WithdrawalDispositionWarning,
 } from '../domain/alerts';
 import {
-  extractHomozygousCoatClearances,
-  getAnimalCarrierDisclosures,
-  getCarrierTraitSuggestionsForSpecies,
-  normalizeCarrierTraitList,
   reconcileCarrierTraitLists,
 } from '../domain/carrierGenetics';
 import {
-  buildPresetGenotypeWithConfirmations,
-  getGeneticsSpecForSpecies,
-  getSpeciesVarietyPresets,
   parseGenotypeString,
 } from '../domain/geneticsEngine';
 import {
   ImageOptimizationPresetId,
   OptimizedImagePayload,
-  resolveImageOptimizationPreset,
 } from '../domain/imageOptimizationSpec';
 import {
   Animal,
-  AnimalStatus,
   BiologicalSex,
   CageLocation,
   CareLog,
-  ClearedCarrierRecord,
-  doesAnimalNeedAttention,
-  getSpeciesIdentifierLabels,
-  getSpeciesParentLabels,
-  isAnimalArchived,
-  isSameSpecies,
-  normalizeCurrencyCode,
-  normalizeCullKind,
-  normalizeOwnershipType,
-  normalizeEarNumberUniqueness,
-  normalizeRufusLevel,
   SpeciesProfile,
-  speciesAgeWarning,
   WeightUnit,
 } from '../domain/models';
 import {
-  formatWeightInputValue,
-  getWeightInputError,
-  getWeightInputMeta,
   parseWeightInputToGrams,
 } from '../domain/models/weightInput';
-import { WeightField } from './WeightUnitSelect';
-import {
-  buildSpeciesHerdMap,
-  calculatePairingCoi,
-  wouldCreateCycle,
-} from '../domain/pedigreeCalculator';
-import {
-  MAX_PHOTO_BATCH_COUNT,
-  MAX_PHOTO_UPLOAD_BYTES,
-  validateUploadFileSize,
-} from '../domain/inputSanitization';
-import { isAppRouteEnabled } from '../app/ModuleHider';
-import {
-  detectCurrentDeviceTier,
-  getImageOptimizerPort,
-  photoOffNoticeForAssessment,
-} from '../app/ports/imageOptimizer';
-import { useAccessibleDialog } from '@utils/useAccessibleDialog';
-import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
+import { clearFormDraft, readFormDraft, writeFormDraft } from '../domain/models/helpers';
 import { DialogScrollBody, DialogShell } from './DialogShell';
 import {
   AnimalEditorRemoteUpdateBanner,
   AnimalEditorIdentityFields,
   AnimalEditorDuplicateNote,
   AnimalEditorSexAndStatusFields,
-  AnimalEditorOwnershipFields,
-  AnimalEditorSaleDetails,
-  AnimalEditorLossDetails,
-  AnimalEditorVisibilityToggles,
-  AnimalEditorShowcasePanel,
-  AnimalEditorCullPanel,
-  AnimalEditorLineageParents,
 } from './herd/AnimalEditorSections';
-import { RecordField } from './RecordField';
 
 export const parseMoneyToCents = (raw: string): number => {
   const parsed = Number.parseFloat(raw.trim());
@@ -292,6 +220,56 @@ export function AnimalEditorModal({
     B: handleSelectVarietyPreset, C: applyAnimalEditorPreset, D: handleClearedTraitsChange, E: updateClearedProof,
   } = rules;
 
+  // Typed birth-date parts that are partial or impossible must be named, never saved as unset.
+  const birthDateTouched = Boolean(
+    birthDateParts.month || birthDateParts.day || birthDateParts.year
+  );
+  const birthDateError =
+    birthDateTouched && !birthDateIso
+      ? 'That birth date could not be read. Type a real date like 03 / 14 / 2026, or clear all three boxes for no birth date.'
+      : null;
+  // Back and Escape must not throw away typed fields. One snapshot of everything the keeper can type
+  // decides whether there is anything to lose, and the warning below names the animal.
+  const typedSnapshot = JSON.stringify([
+    tattoo, name, breed, variety, sex, status, archived, birthDateIso, weightInput, genotypeRaw,
+    registrationNumber, legsCount, cageLocation, breederName, ownerName, culled, cullKind,
+    cullDateIso, cullReason, deceasedDateIso, deathCause, soldDateIso, salePriceInput,
+    purchaseCostInput, buyerName, forSale, askingPriceInput, saleNotes, sireId, damId, notes,
+  ]);
+  const openedSnapshotRef = useRef(typedSnapshot);
+  // Draft recovery: typed fields persist on this device across a refresh or interruption, and
+  // come back with a notice. Saving or discarding clears the draft; photos are not drafted.
+  const draftKey = `animal-editor:${speciesProfile.name}:${initialAnimal?.id ?? 'new'}`;
+  const [draftRestored, setDraftRestored] = useState(false);
+  const draftCheckedRef = useRef(false);
+  useEffect(() => {
+    if (draftCheckedRef.current) return;
+    draftCheckedRef.current = true;
+    const draft = readFormDraft<{ fields: unknown[]; weightUnit?: WeightUnit }>(draftKey);
+    if (!draft || !Array.isArray(draft.fields) || draft.fields.length !== 31) return;
+    if (JSON.stringify(draft.fields) === openedSnapshotRef.current) return;
+    const f = draft.fields as never[];
+    setTattoo(f[0]); setName(f[1]); setBreed(f[2]); setVariety(f[3]); setSex(f[4]);
+    setStatus(f[5]); setArchived(f[6]); setBirthDateIso(f[7]); setWeightInput(f[8]);
+    setGenotypeRaw(f[9]); setRegistrationNumber(f[10]); setLegsCount(f[11]);
+    setCageLocation(f[12]); setBreederName(f[13]); setOwnerName(f[14]); setCulled(f[15]);
+    setCullKind(f[16]); setCullDateIso(f[17]); setCullReason(f[18]); setDeceasedDateIso(f[19]);
+    setDeathCause(f[20]); setSoldDateIso(f[21]); setSalePriceInput(f[22]);
+    setPurchaseCostInput(f[23]); setBuyerName(f[24]); setForSale(f[25]);
+    setAskingPriceInput(f[26]); setSaleNotes(f[27]); setSireId(f[28]); setDamId(f[29]);
+    setNotes(f[30]);
+    if (draft.weightUnit) setWeightUnit(draft.weightUnit);
+    setDraftRestored(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    if (!draftCheckedRef.current) return;
+    if (typedSnapshot === openedSnapshotRef.current) {
+      clearFormDraft(draftKey);
+      return;
+    }
+    writeFormDraft(draftKey, { fields: JSON.parse(typedSnapshot), weightUnit });
+  }, [typedSnapshot, weightUnit, draftKey]);
   const executeSave = async (forceConcurrentOverwrite = false, markNeedsFixLater = false) => {
     if (!markNeedsFixLater && earNumberCollisions.length > 0) {
       // Never a refused save: the dialog offers Edit, the species settings and Add anyway.
@@ -376,6 +354,8 @@ export function AnimalEditorModal({
             sireId,
             damId,
             notes: notes.trim(),
+            deletedAtIso: initialAnimal?.deletedAtIso,
+            weanedDateIso: initialAnimal?.weanedDateIso,
             offloadedColdKey: initialAnimal?.offloadedColdKey,
             offloadedAtIso: initialAnimal?.offloadedAtIso,
           },
@@ -430,9 +410,11 @@ export function AnimalEditorModal({
           } finally {
             setOffloadingNow(false);
           }
+          clearFormDraft(draftKey);
           onClose();
           return;
         }
+        clearFormDraft(draftKey);
         setPendingOffloadPrompt({
           animalId: savedId,
           animalName: name.trim(),
@@ -441,6 +423,7 @@ export function AnimalEditorModal({
         return;
       }
 
+      clearFormDraft(draftKey);
       onClose();
     });
   };
@@ -462,6 +445,20 @@ export function AnimalEditorModal({
       // `required` passes for whitespace, so name the blank field instead of a silent no-op.
       setSubmitGuardError(null);
       nameInputRef.current?.focus();
+      return;
+    }
+    const futureBirthError = futureBirthDateMessage(birthDateIso, todayDateIso());
+    if (futureBirthError || birthDateError) {
+      setSubmitGuardError(futureBirthError);
+      birthMonthInputRef.current?.focus();
+      return;
+    }
+    const deceasedBeforeBirthError =
+      status === 'Deceased'
+        ? deceasedBeforeBirthDateMessage(birthDateIso, deceasedDateIso)
+        : null;
+    if (deceasedBeforeBirthError) {
+      setSubmitGuardError(deceasedBeforeBirthError);
       return;
     }
     if (weightError) {
@@ -557,7 +554,7 @@ export function AnimalEditorModal({
       className="fixed inset-0 kb-overlay scrollbar-themed aad-ov z-(--z-modal) bg-black/55 backdrop-blur-xs flex items-center justify-center"
     >
       <div className="ap aad-p bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-3xl kb-sheet-90vh flex flex-col overflow-hidden">
-        <div className="aad-h flex flex-wrap items-center gap-1.5 px-6 py-2 border-b border-[var(--workspace-border)]">
+        <div className="aad-h flex flex-wrap items-center gap-1.5 px-2 sm:px-6 py-2 border-b border-[var(--workspace-border)]">
           <div className="aad-t" style={{ flex: 1, minWidth: 0 }}>
             <h2 className="font-display text-base font-semibold">
               {pendingOffloadPrompt
@@ -635,6 +632,11 @@ export function AnimalEditorModal({
           className="aad-f flex-1 flex flex-col min-h-0"
         >
           <DialogScrollBody className="aad-b p-6" contentClassName="space-y-5">
+          {draftRestored && (
+            <p role="status" className="p-3 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/50 text-xs font-medium text-[var(--workspace-ink)]">
+              Draft restored — your typed entries are back. Save to keep them, or Discard changes to throw them away.
+            </p>
+          )}
           {remoteUpdatedWhileOpen && initialAnimal && !concurrentConflict && (
 <AnimalEditorRemoteUpdateBanner
               initialAnimal={initialAnimal}
@@ -779,7 +781,10 @@ export function AnimalEditorModal({
             cdrr={confirmDiscardRowRef}
             rtef={returnToEditedField}
             rc={requestClose}
-            oc={onClose}
+            oc={() => {
+              clearFormDraft(draftKey);
+              onClose();
+            }}
             sl={submitLock}
             od={onDelete}
             ds={deleteSnapshot}

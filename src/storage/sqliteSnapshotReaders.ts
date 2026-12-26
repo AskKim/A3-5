@@ -85,6 +85,31 @@ export type SnapshotReadContext = 'snapshot' | 'live';
  * at most — and far below a phone-breaking count: a 250 MB file of tiny rows can hold millions.
  * The cap is the same for both reads; only the words differ so a live keeper herd never names a file.
  */
+const MAX_SNAPSHOT_TABLE_ROWS = 25_000;
+
+/** The table a capped read names, from its `FROM` clause; `records` when it cannot be read. */
+function tableNameOf(sql: string): string {
+  const match = /\bfrom\s+"?([A-Za-z0-9_]+)"?/i.exec(sql);
+  return match ? match[1] : 'records';
+}
+
+/** Exact row count for the refusal sentence, without materialising the rows. */
+function countRows(db: Database, sql: string): number | null {
+  const from = /\bfrom\b[\s\S]*$/i.exec(sql.replace(/\border\s+by\b[\s\S]*$/i, ''));
+  if (!from) return null;
+  try {
+    const stmt = db.prepare(`SELECT COUNT(*) AS n ${from[0]}`);
+    try {
+      return stmt.step() ? Number(stmt.get()[0]) : null;
+    } finally {
+      stmt.free();
+    }
+  } catch {
+    // The count only words the refusal; the cap refusal itself is thrown either way.
+    return null;
+  }
+}
+
 export function queryObjectsFromDb(
   db: Database,
   sql: string,
@@ -92,16 +117,30 @@ export function queryObjectsFromDb(
 ): Record<string, unknown>[] {
   const stmt = db.prepare(sql);
   const rows: Record<string, unknown>[] = [];
+  // Array reads with the column names taken once: `getAsObject()` rebuilt the
+  // name map for every row and cost 3-6x the array read at herd scale
+  // (batch 11). Duplicate column names keep the last value, as before.
+  const columns = stmt.getColumnNames();
   try {
     while (stmt.step()) {
-      if (rows.length >= 25_000) {
+      if (rows.length >= MAX_SNAPSHOT_TABLE_ROWS) {
+        const table = tableNameOf(sql);
+        const count = countRows(db, sql);
+        const countText = count !== null && count > MAX_SNAPSHOT_TABLE_ROWS
+          ? count.toLocaleString('en-US')
+          : `over ${MAX_SNAPSHOT_TABLE_ROWS.toLocaleString('en-US')}`;
+        // Read-only refusal: nothing was written, and the sentence names the collection, its
+        // size, and the way out, instead of a bare "too large" the keeper cannot act on.
         throw new Error(
           context === 'live'
-            ? 'This herd holds more records than this version can open at once. Nothing in your records were changed.'
-            : 'File "database.sqlite" is too large: over 25,000 rows. Check it.'
+            ? `This herd's ${table} records (${countText}) exceed the ${MAX_SNAPSHOT_TABLE_ROWS.toLocaleString('en-US')} per-collection limit, so it was not opened and nothing was changed. Download a backup or raw database file, then split the herd or remove old ${table} records.`
+            : `File "database.sqlite" holds ${countText} ${table} rows, over the ${MAX_SNAPSHOT_TABLE_ROWS.toLocaleString('en-US')} limit, so it was not opened and nothing was changed. Split the herd or remove old ${table} records, then export again.`
         );
       }
-      rows.push(stmt.getAsObject());
+      const values = stmt.get();
+      const row: Record<string, unknown> = {};
+      for (let c = 0; c < columns.length; c += 1) row[columns[c]] = values[c];
+      rows.push(row);
     }
     return rows;
   } finally {
@@ -123,10 +162,14 @@ export function* queryObjectBatchesFromDb(
 ): Generator<Record<string, unknown>[]> {
   const limit = Math.max(1, Math.floor(batchSize));
   const stmt = db.prepare(sql);
+  const columns = stmt.getColumnNames();
   try {
     let batch: Record<string, unknown>[] = [];
     while (stmt.step()) {
-      batch.push(stmt.getAsObject());
+      const values = stmt.get();
+      const row: Record<string, unknown> = {};
+      for (let c = 0; c < columns.length; c += 1) row[columns[c]] = values[c];
+      batch.push(row);
       if (batch.length >= limit) {
         yield batch;
         batch = [];

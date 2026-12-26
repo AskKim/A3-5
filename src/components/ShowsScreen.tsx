@@ -561,6 +561,7 @@ export function ShowsScreen({
         >
           <form
             onSubmit={submitShow}
+            aria-describedby={showFormError ? `${baseId}-show-form-error` : undefined}
             className="aad-p aad-f bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-3xl kb-sheet-92 flex flex-col overflow-hidden shadow-xl"
           >
             <SpeciesShowEditorHeader
@@ -572,7 +573,11 @@ export function ShowsScreen({
 
             <DialogScrollBody className="aad-b p-5 text-base" contentClassName="space-y-4">
               {showFormError && (
-                <p role="alert" className="text-base font-semibold text-[var(--workspace-danger)]">
+                <p
+                  id={`${baseId}-show-form-error`}
+                  role="alert"
+                  className="text-base font-semibold text-[var(--workspace-danger)]"
+                >
                   {showFormError}
                 </p>
               )}
@@ -590,6 +595,7 @@ export function ShowsScreen({
                   setShowDateError(null);
                 }}
                 showDateError={showDateError}
+                showFormError={showFormError}
                 showDeadlineIso={showDeadlineIso}
                 setShowDeadlineIso={setShowDeadlineIso}
                 showNotes={showNotes}

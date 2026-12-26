@@ -23,6 +23,8 @@ import {
   type CleanupSummary,
   PROTECTED_FAILED_BRANCHES,
   cleanupFailedBranches,
+  extractFailedGate,
+  formatAge,
   formatCleanupReport,
   summariseCleanup,
 } from '../../../scripts/cleanup-failed-branches';
@@ -272,6 +274,9 @@ describe('cleanup-failed-branches', () => {
     expect(summary.deleted).toBe(0);
     expect(summary.processed[0].outcome).toBe('kept-too-recent');
     expect(branchExists(fx, 'failed-7000-recent')).toBe(true);
+    const body = formatCleanupReport(summary);
+    expect(body).toContain('## Kept because too recent');
+    expect(body).not.toContain('## Kept for another reason');
   });
 
   it('keeps every branch when the remote cannot be read, on any doubt', async () => {
@@ -284,5 +289,199 @@ describe('cleanup-failed-branches', () => {
 
     expect(summary.deleted).toBe(0);
     expect(branchExists(fx, 'failed-8000-merged')).toBe(true);
+  });
+
+  it('rescues a clean unmerged failed-* branch onto a queue-* branch and skips re-queuing on rerun', async () => {
+    const fx = setupFixture();
+    git(fx.dev, ['checkout', '-q', '-b', 'rescue-work', fx.baseSha]);
+    writeFile(fx.dev, 'src/rescued.ts', 'export const rescued = 1;\n');
+    git(fx.dev, ['add', '-A']);
+    git(fx.dev, ['commit', '-q', '-m', 'rescued feature']);
+    const rescueSha = git(fx.dev, ['rev-parse', 'HEAD']);
+    pushFailedBranch(fx, 'failed-9000-rescue', rescueSha);
+    advanceMain(fx, 'src/other.ts', 'export const other = 1;\n', 'main moves ahead');
+
+    const { summary } = await runCleanup(fx, {
+      rescue: true,
+      now: Math.floor(Date.now() / 1000) + 3600,
+      runRescueChecks: () => ({ ok: true, detail: 'ok' }),
+    });
+
+    expect(summary.rescued).toBe(1);
+    expect(summary.unmerged).toHaveLength(0);
+    const rescuedItem = summary.processed.find((item) => item.branch === 'failed-9000-rescue');
+    expect(rescuedItem?.outcome).toBe('rescued');
+    expect(rescuedItem?.queuedBranch).toMatch(/^queue-\d+-[0-9a-f]{7}$/);
+    expect(branchExists(fx, rescuedItem!.queuedBranch!)).toBe(true);
+    expect(formatCleanupReport(summary)).toContain('Rescued and queued');
+
+    // Second run sees the existing queue-* branch with Rescued-From and does not push a duplicate.
+    const { summary: rerun } = await runCleanup(fx, {
+      rescue: true,
+      now: Math.floor(Date.now() / 1000) + 7200,
+      runRescueChecks: () => ({ ok: true, detail: 'ok' }),
+    });
+    expect(rerun.rescued).toBe(0);
+    expect(rerun.unmerged[0]?.reason).toContain('rescue already queued');
+  });
+
+  it('deletes an unresolvable unmerged branch older than maxAgeHours while keeping protected branches', async () => {
+    const fx = setupFixture();
+    git(fx.dev, ['checkout', '-q', '-b', 'conflict-branch', fx.baseSha]);
+    writeFile(fx.dev, 'src/base.ts', 'export const base = 99;\n');
+    git(fx.dev, ['add', '-A']);
+    git(fx.dev, ['commit', '-q', '-m', 'conflicting edit']);
+    const conflictSha = git(fx.dev, ['rev-parse', 'HEAD']);
+    pushFailedBranch(fx, 'failed-9100-conflict', conflictSha);
+    pushFailedBranch(fx, PROTECTED_FAILED_BRANCHES[0], conflictSha);
+    advanceMain(fx, 'src/base.ts', 'export const base = 2;\n', 'conflicting main edit');
+
+    const tipTime = Number(git(fx.dev, ['show', '-s', '--format=%ct', conflictSha]));
+    const { summary } = await runCleanup(fx, {
+      rescue: true,
+      maxAgeHours: 72,
+      now: tipTime + 73 * 3600,
+      runRescueChecks: () => ({ ok: true, detail: 'ok' }),
+    });
+
+    expect(summary.deletedStale).toBe(1);
+    expect(branchExists(fx, 'failed-9100-conflict')).toBe(false);
+    expect(branchExists(fx, PROTECTED_FAILED_BRANCHES[0])).toBe(true);
+    expect(formatCleanupReport(summary)).toContain('Deleted (stale unresolvable)');
+  });
+
+  it('does not let merge conflicts starve maxRescuePerRun or stale-delete skipped branches', async () => {
+    const fx = setupFixture();
+    git(fx.dev, ['checkout', '-q', '-b', 'conflict-first', fx.baseSha]);
+    writeFile(fx.dev, 'src/base.ts', 'export const base = 42;\n');
+    git(fx.dev, ['add', '-A']);
+    git(fx.dev, ['commit', '-q', '-m', 'conflicting edit']);
+    const conflictSha = git(fx.dev, ['rev-parse', 'HEAD']);
+    pushFailedBranch(fx, 'failed-9200-a-conflict', conflictSha);
+
+    git(fx.dev, ['checkout', '-q', '-b', 'clean-after', fx.baseSha]);
+    writeFile(fx.dev, 'src/after.ts', 'export const after = 1;\n');
+    git(fx.dev, ['add', '-A']);
+    git(fx.dev, ['commit', '-q', '-m', 'clean edit after conflict']);
+    const cleanSha = git(fx.dev, ['rev-parse', 'HEAD']);
+    pushFailedBranch(fx, 'failed-9200-b-clean', cleanSha);
+
+    advanceMain(fx, 'src/base.ts', 'export const base = 7;\n', 'main conflict edit');
+    const tipTime = Number(git(fx.dev, ['show', '-s', '--format=%ct', cleanSha]));
+
+    // With maxRescuePerRun=0, nothing is attempted and nothing is stale-deleted.
+    const { summary: skipped } = await runCleanup(fx, {
+      rescue: true,
+      maxRescuePerRun: 0,
+      maxAgeHours: 72,
+      now: tipTime + 100 * 3600,
+      runRescueChecks: () => ({ ok: true, detail: 'ok' }),
+    });
+    expect(skipped.rescued).toBe(0);
+    expect(skipped.deletedStale).toBe(0);
+    expect(branchExists(fx, 'failed-9200-a-conflict')).toBe(true);
+    expect(branchExists(fx, 'failed-9200-b-clean')).toBe(true);
+
+    // With maxRescuePerRun=1, the instant conflict does NOT consume the slot, so the clean branch IS rescued.
+    const { summary: rescued } = await runCleanup(fx, {
+      rescue: true,
+      maxRescuePerRun: 1,
+      maxAgeHours: 72,
+      now: tipTime + 100 * 3600,
+      runRescueChecks: () => ({ ok: true, detail: 'ok' }),
+    });
+    expect(rescued.rescued).toBe(1);
+    expect(rescued.deletedStale).toBe(1);
+    expect(branchExists(fx, 'failed-9200-a-conflict')).toBe(false);
+    expect(branchExists(fx, 'failed-9200-b-clean')).toBe(true);
+  });
+
+  it('rescues a branch with strictly additive conflicts in docs/README.md and docs/agent/LIVE_DOCS.txt', async () => {
+    const fx = setupFixture();
+    writeFile(fx.dev, 'docs/README.md', '| Doc | Purpose |\n| --- | --- |\n| `a.md` | base |\n');
+    writeFile(fx.dev, 'docs/agent/LIVE_DOCS.txt', 'docs/a.md\n');
+    git(fx.dev, ['add', '-A']);
+    git(fx.dev, ['commit', '-q', '-m', 'seed doc indexes']);
+    const seededSha = git(fx.dev, ['rev-parse', 'HEAD']);
+    git(fx.dev, ['push', '-q', 'origin', 'main']);
+
+    // Incoming branch adds row b
+    git(fx.dev, ['checkout', '-q', '-b', 'doc-theirs', seededSha]);
+    writeFile(fx.dev, 'docs/README.md', '| Doc | Purpose |\n| --- | --- |\n| `a.md` | base |\n| `b.md` | theirs |\n');
+    writeFile(fx.dev, 'docs/agent/LIVE_DOCS.txt', 'docs/a.md\ndocs/b.md\n');
+    git(fx.dev, ['add', '-A']);
+    git(fx.dev, ['commit', '-q', '-m', 'add b doc']);
+    pushFailedBranch(fx, 'failed-9300-doc-index', git(fx.dev, ['rev-parse', 'HEAD']));
+
+    // Main adds row c at the exact same spot
+    git(fx.dev, ['checkout', '-q', '-B', 'main', seededSha]);
+    writeFile(fx.dev, 'docs/README.md', '| Doc | Purpose |\n| --- | --- |\n| `a.md` | base |\n| `c.md` | main |\n');
+    writeFile(fx.dev, 'docs/agent/LIVE_DOCS.txt', 'docs/a.md\ndocs/c.md\n');
+    git(fx.dev, ['add', '-A']);
+    git(fx.dev, ['commit', '-q', '-m', 'add c doc']);
+    git(fx.dev, ['push', '-q', 'origin', 'main']);
+
+    const { summary } = await runCleanup(fx, {
+      rescue: true,
+      now: Math.floor(Date.now() / 1000) + 3600,
+      runRescueChecks: () => ({ ok: true, detail: 'ok' }),
+    });
+
+    expect(summary.rescued).toBe(1);
+    const rescued = summary.processed.find((item) => item.branch === 'failed-9300-doc-index');
+    expect(rescued?.outcome).toBe('rescued');
+    expect(branchExists(fx, rescued!.queuedBranch!)).toBe(true);
+    git(fx.work, ['fetch', '-q', 'origin', rescued!.queuedBranch!]);
+    const readme = git(fx.work, ['show', `origin/${rescued!.queuedBranch!}:docs/README.md`]);
+    expect(readme).toContain('| `c.md` | main |');
+    expect(readme).toContain('| `b.md` | theirs |');
+    const liveDocs = git(fx.work, ['show', `origin/${rescued!.queuedBranch!}:docs/agent/LIVE_DOCS.txt`]);
+    expect(liveDocs).toContain('docs/c.md');
+    expect(liveDocs).toContain('docs/b.md');
+  });
+
+  it('rescues a branch with a conflicted test file by keeping origin/main for the test', async () => {
+    const fx = setupFixture();
+    writeFile(fx.dev, 'src/__tests__/sample.test.ts', 'export const v = "base";\n');
+    git(fx.dev, ['add', '-A']);
+    git(fx.dev, ['commit', '-q', '-m', 'add test']);
+    const seededSha = git(fx.dev, ['rev-parse', 'HEAD']);
+    git(fx.dev, ['push', '-q', 'origin', 'main']);
+
+    // Incoming branch edits both a source file and the test file
+    git(fx.dev, ['checkout', '-q', '-b', 'src-plus-test', seededSha]);
+    writeFile(fx.dev, 'src/rescuedFeature.ts', 'export const feature = true;\n');
+    writeFile(fx.dev, 'src/__tests__/sample.test.ts', 'export const v = "theirs";\n');
+    git(fx.dev, ['add', '-A']);
+    git(fx.dev, ['commit', '-q', '-m', 'feature and conflicting test']);
+    pushFailedBranch(fx, 'failed-9400-test-conflict', git(fx.dev, ['rev-parse', 'HEAD']));
+
+    // Main edits the test file
+    git(fx.dev, ['checkout', '-q', '-B', 'main', seededSha]);
+    writeFile(fx.dev, 'src/__tests__/sample.test.ts', 'export const v = "main";\n');
+    git(fx.dev, ['add', '-A']);
+    git(fx.dev, ['commit', '-q', '-m', 'main updates test']);
+    git(fx.dev, ['push', '-q', 'origin', 'main']);
+
+    const { summary } = await runCleanup(fx, {
+      rescue: true,
+      now: Math.floor(Date.now() / 1000) + 3600,
+      runRescueChecks: () => ({ ok: true, detail: 'ok' }),
+    });
+
+    expect(summary.rescued).toBe(1);
+    const rescued = summary.processed.find((item) => item.branch === 'failed-9400-test-conflict');
+    expect(rescued?.outcome).toBe('rescued');
+    git(fx.work, ['fetch', '-q', 'origin', rescued!.queuedBranch!]);
+    expect(git(fx.work, ['show', `origin/${rescued!.queuedBranch!}:src/rescuedFeature.ts`])).toContain('feature = true');
+    expect(git(fx.work, ['show', `origin/${rescued!.queuedBranch!}:src/__tests__/sample.test.ts`])).toContain('v = "main"');
+  });
+
+  it('extracts failed gate names and formats ages', () => {
+    expect(extractFailedGate('failed-1-abc: verify:gates: [verify:gates] FAIL verify:wire')).toBe('verify:wire');
+    expect(extractFailedGate('failed-1-abc: dev precache: 10 > 5')).toBe('verify:bundle-budget');
+    expect(extractFailedGate('conflict in src/app.ts')).toBe('merge conflict');
+    expect(formatAge(5)).toBe('5h');
+    expect(formatAge(50)).toBe('2d 2h');
   });
 });

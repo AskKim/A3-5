@@ -61,7 +61,7 @@ export function TaskRowHeader({
                                       </button>
                                       <div className="min-w-0 pt-1">
                                         <div
-                                          className={`text-sm font-medium ${
+                                          className={`text-sm font-medium break-words ${
                                             task.completed ? 'line-through text-[var(--workspace-muted)]' : ''
                                           }`}
                                         >
@@ -97,7 +97,7 @@ export function TaskRowHeader({
                                               <button
                                                 type="button"
                                                 onClick={() => onOpenAnimal(task.linkedAnimalId)}
-                                                className="inline-flex items-center min-h-[44px] underline hover:text-[var(--workspace-ink)]"
+                                                className="inline-block align-middle min-h-[44px] max-w-full text-left break-words underline hover:text-[var(--workspace-ink)]"
                                               >
                                                 {task.linkedAnimalName || 'View animal'}
                                               </button>
@@ -106,7 +106,7 @@ export function TaskRowHeader({
                                             task.linkedAnimalName && (
                                               <>
                                                 <span aria-hidden="true">·</span>
-                                                <span className="text-[var(--workspace-muted)]">
+                                                <span className="text-[var(--workspace-muted)] break-words">
                                                   {task.linkedAnimalName}
                                                 </span>
                                               </>

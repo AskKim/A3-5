@@ -14,7 +14,7 @@
 import 'fake-indexeddb/auto';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Animal, BreedingRecord, WorkspaceTask } from '../../domain/models';
+import type { BreedingRecord, WorkspaceTask } from '../../domain/models';
 import { addDaysIso } from '../../domain/models';
 import { formatPairingLabel } from '../../domain/pairingLabel';
 import { generateCascadedTasksForBreeding } from '../../domain/taskMaster';
@@ -225,11 +225,11 @@ describe('PAIRING-EDIT-1 — edit a pairing from the hub', () => {
     // The original row's ledger actions stay in place.
     expect(screen.getByRole('button', { name: /Record births \/ counts/ })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Breeding Certificate/ })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Delete breeding record' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Delete breeding record for/ })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Log Rabbit Breeding' })).toBeNull();
 
     // Deleting the edited pairing removes it and leaves no orphan chore behind.
-    fireEvent.click(screen.getByRole('button', { name: 'Delete breeding record' }));
+    fireEvent.click(screen.getByRole('button', { name: /Delete breeding record for/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Yes, delete' }));
     await waitFor(() => {
       const after = adapter.read();
@@ -239,7 +239,7 @@ describe('PAIRING-EDIT-1 — edit a pairing from the hub', () => {
     // Wait for the store's reload after the delete to land before the file can tear down, so its
     // outbox write and error path cannot run against a closed environment.
     await waitFor(() =>
-      expect(screen.queryByRole('button', { name: 'Delete breeding record' })).toBeNull()
+      expect(screen.queryByRole('button', { name: /Delete breeding record for/ })).toBeNull()
     );
   });
 

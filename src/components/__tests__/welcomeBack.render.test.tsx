@@ -11,7 +11,7 @@
  * cases render it directly with a fake backup loader so the list is deterministic and no storage is read.
  */
 
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   WelcomeBackPanel,

@@ -117,7 +117,7 @@ describe('the herd CSV the app writes can be read back', () => {
     expect(preview.animals.find((a) => a.tattoo === 'D-1')).toBeTruthy();
     expect(preview.animals.find((a) => a.tattoo === 'K-1')).toBeTruthy();
     expect(preview.warnings).toContain(
-      '"Early Kit" (born 2026-05-01) is born before its Dam "Daisy" (born 2026-06-01). One of the two birth dates is wrong.'
+      '"Early Kit" (born 2026-05-01) is born before its dam "Daisy" (born 2026-06-01). One of the two birth dates is wrong.'
     );
   });
 

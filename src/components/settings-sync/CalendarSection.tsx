@@ -6,6 +6,7 @@
  * PART 2 — FOR AI / DEVELOPERS: IMP-597; the bindings slice this panel reads is its props type.
  */
 
+import { CLASSES } from './settingsClasses';
 import {
   Bell,
   CalendarPlus,
@@ -104,22 +105,22 @@ export function CalendarSection(props: CalendarSectionProps) {
             <section
               id={`${baseId}-section-calendar`}
               aria-labelledby={`${baseId}-heading-calendar`}
-              className="scroll-mt-4 bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-3xl p-5 sm:p-6 space-y-5 shadow-xs"
+              className={`scroll-mt-4 ${CLASSES.t} ${CLASSES.D}`}
             >
               <button
                 type="button"
                 aria-expanded={subunitOpen.calendar}
                 aria-controls={`${baseId}-panel-calendar`}
                 onClick={() => toggleSubunit('calendar')}
-                className="w-full text-left flex items-start justify-between gap-3 group"
+                className={CLASSES.O}
               >
                 <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className={`flex ${CLASSES.C}`}>
                     <h2
                       id={`${baseId}-heading-calendar`}
-                      className="font-display text-lg font-bold text-[var(--workspace-ink)] flex items-center gap-2"
+                      className={CLASSES.y}
                     >
-                      <CalendarPlus className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+                      <CalendarPlus className={`w-4 h-4 ${CLASSES.q}`} aria-hidden="true" />
                       <span>Calendar Integration &amp; Task Alarms</span>
                     </h2>
                     <span className="font-mono text-[10px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded-md bg-[var(--workspace-sage-tint)] text-[var(--workspace-ink)]">
@@ -132,12 +133,12 @@ export function CalendarSection(props: CalendarSectionProps) {
                         : 'Alarms off'}
                     </span>
                   </div>
-                  <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
+                  <p className={`${CLASSES.E} mt-0.5`}>
                     The app can read events from Google Calendar and send calendar events with alarms
                     out. The alarm rings only once you import the file or connect Google Calendar.
                   </p>
                 </div>
-                <span className="inline-flex items-center shrink-0 text-[var(--workspace-muted)] group-hover:text-[var(--workspace-ink)] pt-1">
+                <span className={`inline-flex ${CLASSES.u}`}>
                   {subunitOpen.calendar ? (
                     <ChevronUp className="w-4 h-4" aria-hidden="true" />
                   ) : (
@@ -149,11 +150,11 @@ export function CalendarSection(props: CalendarSectionProps) {
               {subunitOpen.calendar && (
                 <div
                   id={`${baseId}-panel-calendar`}
-                  className="space-y-5 pt-4 border-t border-[var(--workspace-border)]"
+                  className={`space-y-5 pt-4 ${CLASSES.f}`}
                 >
                   {/* Delivery Modes */}
-                  <div className="p-3.5 rounded-2xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2.5 text-xs">
-                    <div className="font-semibold text-[var(--workspace-ink)]">
+                  <div className={`p-3.5 ${CLASSES.j} border ${CLASSES.J} text-xs`}>
+                    <div className={CLASSES.c}>
                       Calendar Destination Mode
                     </div>
 
@@ -192,10 +193,10 @@ export function CalendarSection(props: CalendarSectionProps) {
                             onChange={() => updateCalendarSync({ deliveryMode: mode.id })}
                           />
                           <span>
-                            <span className="font-semibold text-[var(--workspace-ink)] block">
+                            <span className={`${CLASSES.c} block`}>
                               {mode.title}
                             </span>
-                            <span className="text-[11px] text-[var(--workspace-muted)] block mt-0.5">
+                            <span className={`${CLASSES.b} block mt-0.5`}>
                               {mode.desc}
                             </span>
                           </span>
@@ -205,31 +206,31 @@ export function CalendarSection(props: CalendarSectionProps) {
                   </div>
 
                     {calendarSync.deliveryMode === 'google_calendar' && (
-                      <div className="p-3.5 rounded-2xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-3 text-xs">
-                        <div className="font-semibold text-[var(--workspace-ink)]">
+                      <div className={`p-3.5 ${CLASSES.j} border ${CLASSES.S} text-xs`}>
+                        <div className={CLASSES.c}>
                           Google Calendar — connect and fetch
                         </div>
                         {!googleAuthConnected ? (
                           <div className="space-y-2.5">
-                            <p className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
+                            <p className={`text-[11px] ${CLASSES.r}`}>
                               Connect your own Google account. Nothing leaves this device until you press
                               a button.
                             </p>
-                            <p className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
+                            <p className={`text-[11px] ${CLASSES.r}`}>
                               What Google sees, only when you send or fetch: task titles, dates,
                               reminders and your calendar list. Consent is yours; the token stays in this
                               tab, and signing out forgets it.
                             </p>
                             {!shippedGoogleClientId && <GoogleSignInNotice />}
                             {shippedGoogleClientId ? (
-                              <p className="text-[11px] font-semibold text-[var(--workspace-ink)]">
+                              <p className={`text-[11px] ${CLASSES.c}`}>
                                 This build ships its own Google client — press Connect.
                               </p>
                             ) : (
                               <>
                                 <label
                                   htmlFor="google-oauth-client-id"
-                                  className="text-[11px] font-semibold text-[var(--workspace-ink)] block"
+                                  className={`text-[11px] ${CLASSES.c} block`}
                                 >
                                   Google OAuth Client ID (Web application)
                                 </label>
@@ -242,9 +243,9 @@ export function CalendarSection(props: CalendarSectionProps) {
                                   }
                                   placeholder="apps.googleusercontent.com"
                                   title="1234-abcd.apps.googleusercontent.com"
-                                  className="w-full min-h-[44px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs"
+                                  className={`w-full ${CLASSES.I} border ${CLASSES.e} text-xs`}
                                 />
-                                <p className="text-[11px] text-[var(--workspace-muted)]">
+                                <p className={CLASSES.b}>
                                   Only a build without a shipped client needs this.
                                 </p>
                               </>
@@ -261,16 +262,16 @@ export function CalendarSection(props: CalendarSectionProps) {
                                 (!calendarSync.googleCalendarOAuthClientId.trim() &&
                                   !shippedGoogleClientId)
                               }
-                              className="inline-flex items-center min-h-[44px] px-3 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold disabled:opacity-50"
+                              className={`${CLASSES.g} min-h-[44px] px-3 py-2 ${CLASSES.s} ${CLASSES.h} disabled:opacity-50`}
                             >
                               Connect Google Calendar
                             </button>
-                            <details className="pt-1 border-t border-[var(--workspace-border)]">
-                              <summary className="min-h-[44px] text-[11px] font-semibold text-[var(--workspace-ink)] cursor-pointer">
+                            <details className={`pt-1 ${CLASSES.f}`}>
+                              <summary className={`min-h-[44px] text-[11px] ${CLASSES.c} cursor-pointer`}>
                                 Advanced: paste a short-lived access token
                               </summary>
                               <div className="mt-1.5 space-y-1.5">
-                                <p className="text-[11px] text-[var(--workspace-muted)]">
+                                <p className={CLASSES.b}>
                                   For a wrapped build whose origin cannot complete the redirect.
                                 </p>
                                 <input
@@ -280,13 +281,13 @@ export function CalendarSection(props: CalendarSectionProps) {
                                   onChange={(e) => setGoogleTokenDraft(e.target.value)}
                                   placeholder="ya29.…"
                                   aria-label="Google access token"
-                                  className="w-full min-h-[44px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-mono"
+                                  className={`w-full ${CLASSES.I} border ${CLASSES.e} text-xs font-mono`}
                                 />
                                 <button
                                   type="button"
                                   onClick={() => void applyGoogleTokenDraft()}
                                   disabled={googleSyncBusy || !googleTokenDraft.trim()}
-                                  className="inline-flex items-center min-h-[44px] px-3 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-semibold disabled:opacity-50"
+                                  className={`${CLASSES.g} ${CLASSES.F} border ${CLASSES.z} font-semibold disabled:opacity-50`}
                                 >
                                   Use access token
                                 </button>
@@ -300,20 +301,20 @@ export function CalendarSection(props: CalendarSectionProps) {
                           </div>
                         ) : (
                           <div className="space-y-2.5">
-                            <div className="flex flex-wrap items-center justify-between gap-2">
-                              <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--workspace-sage)]">
+                            <div className={`flex flex-wrap ${CLASSES.m} gap-2`}>
+                              <div className={`flex ${CLASSES.v} ${CLASSES.w} text-[var(--workspace-sage)]`}>
                                 <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
                                 <span>
                                   Connected{googleUserEmail ? ` as ${googleUserEmail}` : ' to Google Calendar'}
                                 </span>
                               </div>
-                              <div className="flex items-center gap-1.5">
+                              <div className={`flex ${CLASSES.v}`}>
                                 {onRefreshGoogleCalendars && (
                                   <button
                                     type="button"
                                     onClick={() => void onRefreshGoogleCalendars()}
                                     disabled={googleSyncBusy}
-                                    className="inline-flex items-center gap-1 min-h-[44px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)]"
+                                    className={`${CLASSES.g} gap-1 min-h-[44px] px-2.5 py-1 rounded-lg ${CLASSES.a} ${CLASSES.P}`}
                                   >
                                     <RefreshCw className="w-3 h-3" aria-hidden="true" />
                                     Refresh
@@ -324,7 +325,7 @@ export function CalendarSection(props: CalendarSectionProps) {
                                     type="button"
                                     onClick={() => void onDisconnectGoogleCalendar()}
                                     disabled={googleSyncBusy}
-                                    className="inline-flex items-center gap-1 min-h-[44px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)]"
+                                    className={`${CLASSES.g} gap-1 min-h-[44px] px-2.5 py-1 rounded-lg ${CLASSES.a} ${CLASSES.P}`}
                                   >
                                     <LogOut className="w-3 h-3" aria-hidden="true" />
                                     Sign out
@@ -337,7 +338,7 @@ export function CalendarSection(props: CalendarSectionProps) {
                               <div className="space-y-1">
                                 <label
                                   htmlFor="google-target-calendar"
-                                  className="text-[11px] font-semibold text-[var(--workspace-ink)] block"
+                                  className={`text-[11px] ${CLASSES.c} block`}
                                 >
                                   Target Google Calendar
                                 </label>
@@ -351,7 +352,7 @@ export function CalendarSection(props: CalendarSectionProps) {
                                       googleCalendarName: picked?.summary || 'Google Calendar',
                                     });
                                   }}
-                                  className="w-full min-h-[44px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs"
+                                  className={`w-full ${CLASSES.I} border ${CLASSES.e} text-xs`}
                                 >
                                   {googleCalendars.map((c) => (
                                     <option key={c.id} value={c.id}>
@@ -363,20 +364,20 @@ export function CalendarSection(props: CalendarSectionProps) {
                               </div>
                             )}
 
-                            <div className="p-3 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] space-y-2">
+                            <div className={`p-3 rounded-xl border ${CLASSES.k} space-y-2`}>
                               <div className="font-semibold text-[11px] text-[var(--workspace-ink)]">
                                 Get your Google Calendar out
                               </div>
-                              <p className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
+                              <p className={`text-[11px] ${CLASSES.r}`}>
                                 Reads every calendar and event in this account, expands repeating
                                 entries, and builds one .ics file on this device.
                               </p>
-                              <div className="flex flex-wrap items-center gap-2">
+                              <div className={`flex ${CLASSES.C}`}>
                                 <button
                                   type="button"
                                   onClick={() => void downloadGoogleCalendarIcs()}
                                   disabled={googleEventsBusy || googleSyncBusy}
-                                  className="inline-flex items-center gap-1 min-h-[44px] px-3 py-1.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold disabled:opacity-50"
+                                  className={`${CLASSES.g} gap-1 min-h-[44px] px-3 py-1.5 ${CLASSES.s} ${CLASSES.w} disabled:opacity-50`}
                                 >
                                   <Download className="w-3.5 h-3.5" aria-hidden="true" />
                                   {googleEventsBusy
@@ -387,7 +388,7 @@ export function CalendarSection(props: CalendarSectionProps) {
                                   type="button"
                                   onClick={() => void importGoogleCalendarEvents()}
                                   disabled={googleEventsBusy || googleSyncBusy}
-                                  className="inline-flex items-center min-h-[44px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] text-[11px] font-semibold hover:bg-[var(--workspace-subtle)] disabled:opacity-50"
+                                  className={`${CLASSES.g} ${CLASSES.I} border ${CLASSES.o} font-semibold hover:bg-[var(--workspace-subtle)] disabled:opacity-50`}
                                 >
                                   Import from Google Calendar…
                                 </button>
@@ -399,12 +400,12 @@ export function CalendarSection(props: CalendarSectionProps) {
                               )}
                             </div>
 
-                            <div className="pt-2 border-t border-[var(--workspace-border)] space-y-2">
+                            <div className={`pt-2 ${CLASSES.f} space-y-2`}>
                               <button
                                 type="button"
                                 onClick={() => void readUpcomingGoogleEvents()}
                                 disabled={googleEventsBusy}
-                                className="inline-flex items-center gap-1 min-h-[44px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)] disabled:opacity-50"
+                                className={`${CLASSES.g} gap-1 min-h-[44px] px-2.5 py-1 rounded-lg ${CLASSES.a} ${CLASSES.P} disabled:opacity-50`}
                               >
                                 <RefreshCw className="w-3 h-3" aria-hidden="true" />
                                 {googleEventsBusy ? 'Reading Google Calendar…' : 'Fetch next 14 days'}
@@ -418,7 +419,7 @@ export function CalendarSection(props: CalendarSectionProps) {
                                 <button
                                   type="button"
                                   onClick={reviewGoogleCalendarEvents}
-                                  className="inline-flex items-center min-h-[44px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)]"
+                                  className={`${CLASSES.g} min-h-[44px] px-2.5 py-1 rounded-lg ${CLASSES.a} ${CLASSES.P}`}
                                 >
                                   Review these entries…
                                 </button>
@@ -428,12 +429,12 @@ export function CalendarSection(props: CalendarSectionProps) {
                                   role="region"
                                   tabIndex={0}
                                   aria-label="Upcoming Google Calendar events"
-                                  className="space-y-1 text-[11px] text-[var(--workspace-muted)] max-h-40 overflow-y-auto scrollbar-themed"
+                                  className={`space-y-1 ${CLASSES.b} max-h-40 overflow-y-auto scrollbar-themed`}
                                 >
                                   {googleEvents.map((event) => (
                                     <li
                                       key={event.id}
-                                      className="flex items-center justify-between gap-2"
+                                      className={`flex ${CLASSES.m} gap-2`}
                                     >
                                       <span className="truncate text-[var(--workspace-ink)]">
                                         {event.summary}
@@ -455,26 +456,26 @@ export function CalendarSection(props: CalendarSectionProps) {
 
                   {/* Reading a calendar back in is its own job, with its own heading: the card above
                       only sends chores out, and a keeper looking for the import found it there. */}
-                  <div className="p-3.5 rounded-2xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2.5 text-xs">
-                    <div className="font-semibold text-[var(--workspace-ink)]">
+                  <div className={`p-3.5 ${CLASSES.j} border ${CLASSES.J} text-xs`}>
+                    <div className={CLASSES.c}>
                       Calendar import &mdash; incoming
                     </div>
-                    <p className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
+                    <p className={`text-[11px] ${CLASSES.r}`}>
                       Reads pairings from Google Calendar or a calendar file into your herd. Titles like{' '}
                       <code>RAB - bred Buck x Dam</code>, <code>Bred - Buck x Dam</code> or{' '}
                       <code>Due - Buck x Dam</code> become breeding records; other dated titles, such as
                       tasks and vet visits, stay unread.
                     </p>
                     <div className="space-y-2">
-                      <div className="text-[11px] font-semibold text-[var(--workspace-ink)]">
+                      <div className={`text-[11px] ${CLASSES.c}`}>
                         Matching
                       </div>
-                      <p className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
+                      <p className={`text-[11px] ${CLASSES.r}`}>
                         Each species code is set on its species page, beside the name. It only matches
                         an entry once a code has identified the species.
                       </p>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        <label className="text-[11px] text-[var(--workspace-muted)]">
+                        <label className={CLASSES.b}>
                           Entries name animals by
                           <select
                             value={calendarImport.identifierField}
@@ -484,14 +485,14 @@ export function CalendarSection(props: CalendarSectionProps) {
                                   .value as CalendarImportSettings['identifierField'],
                               })
                             }
-                            className="mt-1 w-full min-h-[44px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs"
+                            className={`mt-1 w-full min-h-[44px] px-2 rounded-lg border ${CLASSES.e} text-xs`}
                           >
                             <option value="name">Animal name</option>
                             <option value="tattoo">Number / tattoo</option>
                             <option value="full">Full name and number</option>
                           </select>
                         </label>
-                        <label className="text-[11px] text-[var(--workspace-muted)]">
+                        <label className={CLASSES.b}>
                           Pairing order
                           <select
                             value={calendarImport.pairOrder}
@@ -500,7 +501,7 @@ export function CalendarSection(props: CalendarSectionProps) {
                                 pairOrder: e.target.value as CalendarImportSettings['pairOrder'],
                               })
                             }
-                            className="mt-1 w-full min-h-[44px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs"
+                            className={`mt-1 w-full min-h-[44px] px-2 rounded-lg border ${CLASSES.e} text-xs`}
                           >
                             <option value="either">Either — read the sexes</option>
                             <option value="sire-first">Sire first</option>
@@ -519,7 +520,7 @@ export function CalendarSection(props: CalendarSectionProps) {
                             <span className="font-semibold block">
                               My calendar titles have no species code
                             </span>
-                            <span className="text-[var(--workspace-muted)] block mt-0.5 leading-relaxed">
+                            <span className={`${CLASSES.B} mt-0.5 leading-relaxed`}>
                               Entries like <code>Bred - Daisy x Buck</code> or{' '}
                               <code>Due - Daisy x Buck</code>. The species is settled from both animals
                               when both are in your herd; the species you pick here is used when a name
@@ -528,14 +529,14 @@ export function CalendarSection(props: CalendarSectionProps) {
                           </span>
                         </label>
                         {calendarImport.titlesHaveNoSpeciesCode && (
-                          <label className="text-[11px] text-[var(--workspace-muted)] sm:col-span-2">
+                          <label className={`${CLASSES.b} sm:col-span-2`}>
                             Species for titles without a code
                             <select
                               value={calendarImportFallbackSpecies(calendarImport, speciesChoices)}
                               onChange={(e) =>
                                 updateCalendarImport({ defaultSpeciesName: e.target.value })
                               }
-                              className="mt-1 w-full min-h-[44px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs"
+                              className={`mt-1 w-full min-h-[44px] px-2 rounded-lg border ${CLASSES.e} text-xs`}
                             >
                               <option value="">Choose a species…</option>
                               {speciesChoices.map((name) => (
@@ -548,10 +549,10 @@ export function CalendarSection(props: CalendarSectionProps) {
                         )}
                       </div>
                       <div className="pt-1 space-y-1.5">
-                        <div className="text-[11px] font-semibold text-[var(--workspace-ink)]">
+                        <div className={`text-[11px] ${CLASSES.c}`}>
                           Use a calendar file (.ics)
                         </div>
-                        <p className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
+                        <p className={`text-[11px] ${CLASSES.r}`}>
                           To get a file out of Google Calendar: open Google Calendar settings → Export and
                           download the .ics zip. Google Tasks are not in that zip.
                         </p>
@@ -559,16 +560,16 @@ export function CalendarSection(props: CalendarSectionProps) {
                       <button
                         type="button"
                         onClick={() => openCalendarImport()}
-                        className="inline-flex items-center min-h-[44px] px-3 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-semibold"
+                        className={`${CLASSES.g} ${CLASSES.F} border ${CLASSES.z} font-semibold`}
                       >
                         Review a calendar file (.ics)…
                       </button>
 
                       <div className="mt-1.5 rounded-lg border border-dashed border-[var(--workspace-border)] p-2.5 space-y-1.5">
-                        <div className="text-[11px] font-semibold text-[var(--workspace-ink)]">
+                        <div className={`text-[11px] ${CLASSES.c}`}>
                           Test the import
                         </div>
-                        <p className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
+                        <p className={`text-[11px] ${CLASSES.r}`}>
                           Loads a small sample calendar from your herd — one match, one misspelt name,
                           one unknown code and one non-pairing — so you can walk the whole review
                           without a file. Nothing is saved. It needs an animal in the herd and a
@@ -577,7 +578,7 @@ export function CalendarSection(props: CalendarSectionProps) {
                         <button
                           type="button"
                           onClick={startSampleCalendarImport}
-                          className="inline-flex items-center min-h-[44px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-semibold"
+                          className={`${CLASSES.g} min-h-[44px] px-3 py-2 ${CLASSES.n} border ${CLASSES.z} font-semibold`}
                         >
                           Load the sample calendar
                         </button>
@@ -608,7 +609,7 @@ export function CalendarSection(props: CalendarSectionProps) {
 
                   {/* Automatic Task Dispatch Toggles (task records belong to the tasks module) */}
                   {tasksEnabled && (
-                  <div className="p-3.5 rounded-2xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-3 text-xs">
+                  <div className={`p-3.5 ${CLASSES.j} border ${CLASSES.S} text-xs`}>
                     <label className="flex items-start gap-2.5 cursor-pointer">
                       <input
                         type="checkbox"
@@ -616,10 +617,10 @@ export function CalendarSection(props: CalendarSectionProps) {
                         onChange={(e) => updateCalendarSync({ autoAddNewTasks: e.target.checked })}
                       />
                       <span>
-                        <span className="font-semibold text-[var(--workspace-ink)] block">
+                        <span className={`${CLASSES.c} block`}>
                           Automatically send newly added tasks to calendar
                         </span>
-                        <span className="text-[11px] text-[var(--workspace-muted)] block mt-0.5">
+                        <span className={`${CLASSES.b} block mt-0.5`}>
                           New dated tasks use your selected calendar mode above.
                         </span>
                       </span>
@@ -653,10 +654,10 @@ export function CalendarSection(props: CalendarSectionProps) {
 
                   {/* Time & Multi-Alarm Lead Times */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                    <div className="p-3.5 rounded-2xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-1.5">
+                    <div className={`p-3.5 ${CLASSES.j} ${CLASSES.a} space-y-1.5`}>
                       <label
                         htmlFor="calendar-reminder-time"
-                        className="font-semibold text-[var(--workspace-ink)] block"
+                        className={`${CLASSES.c} block`}
                       >
                         Scheduled local time on due date
                       </label>
@@ -669,15 +670,15 @@ export function CalendarSection(props: CalendarSectionProps) {
                             reminderTimeLocal: e.target.value || '08:00',
                           })
                         }
-                        className="w-full min-h-[44px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-sm font-mono"
+                        className={`w-full ${CLASSES.I} border ${CLASSES.k} text-sm font-mono`}
                       />
-                      <p className="text-[11px] text-[var(--workspace-muted)]">
+                      <p className={CLASSES.b}>
                         Uses your device clock (30-minute task block).
                       </p>
                     </div>
 
-                    <div className="p-3.5 rounded-2xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2.5">
-                      <label className="flex items-center gap-2 cursor-pointer font-semibold text-[var(--workspace-ink)]">
+                    <div className={`p-3.5 ${CLASSES.j} border ${CLASSES.J}`}>
+                      <label className={`flex items-center gap-2 cursor-pointer ${CLASSES.c}`}>
                         <input
                           type="checkbox"
                           checked={calendarSync.alarmEnabled}
@@ -697,7 +698,7 @@ export function CalendarSection(props: CalendarSectionProps) {
                           return (
                             <label
                               key={opt.minutes}
-                              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-[11px] transition-colors ${
+                              className={`flex ${CLASSES.v} px-2.5 ${CLASSES.G} text-[11px] transition-colors ${
                                 !calendarSync.alarmEnabled
                                   ? 'opacity-50 cursor-not-allowed bg-[var(--workspace-surface)] border-[var(--workspace-border)]'
                                   : checked
@@ -716,7 +717,7 @@ export function CalendarSection(props: CalendarSectionProps) {
                           );
                         })}
                       </div>
-                      <p className="text-[11px] text-[var(--workspace-muted)]">
+                      <p className={CLASSES.b}>
                         {formatCalendarAlarmSummary(calendarSync)}
                       </p>
                     </div>
@@ -724,8 +725,8 @@ export function CalendarSection(props: CalendarSectionProps) {
 
                   {/* Task Naming & Live Preview */}
                   {tasksEnabled && (
-                  <div className="p-3.5 rounded-2xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2.5 text-xs">
-                    <div className="font-semibold text-[var(--workspace-ink)]">
+                  <div className={`p-3.5 ${CLASSES.j} border ${CLASSES.J} text-xs`}>
+                    <div className={CLASSES.c}>
                       Task Naming Conventions
                     </div>
 
@@ -761,7 +762,7 @@ export function CalendarSection(props: CalendarSectionProps) {
                     </div>
 
                     {/* Live Preview Box */}
-                    <div className="p-3 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-[11px] space-y-1">
+                    <div className={`p-3 rounded-xl ${CLASSES.t} ${CLASSES.o} space-y-1`}>
                       {(() => {
                         const activeSp = speciesProfiles.find(
                           (sp) => sp.name.toLowerCase() === activeSpeciesName.toLowerCase()
@@ -782,13 +783,13 @@ export function CalendarSection(props: CalendarSectionProps) {
                         return (
                           <>
                             <div>
-                              <span className="text-[var(--workspace-muted)] mr-1.5">App preview:</span>
+                              <span className="text-[var(--workspace-muted)]">App preview:</span>{' '}
                               <span className="font-mono text-[var(--workspace-ink)] font-semibold">
                                 {appSample}
                               </span>
                             </div>
                             <div>
-                              <span className="text-[var(--workspace-muted)] mr-1.5">Calendar preview:</span>
+                              <span className="text-[var(--workspace-muted)]">Calendar preview:</span>{' '}
                               <span className="font-mono text-[var(--workspace-ink)] font-semibold">
                                 {`${appSample} [${spLabel}]`}
                               </span>
@@ -802,8 +803,8 @@ export function CalendarSection(props: CalendarSectionProps) {
 
                   {/* Bulk Export Tasks Button */}
                   {tasksEnabled && onExportTasksToCalendar && (
-                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--workspace-border)]">
-                      <span className="text-[11px] text-[var(--workspace-muted)]">
+                    <div className={`flex flex-wrap ${CLASSES.m} gap-2 pt-2 ${CLASSES.f}`}>
+                      <span className={CLASSES.b}>
                         {openDatedTasks.length === 0
                           ? 'No open task has a date yet, so add a date to a task in Tasks, then come back to export the calendar.'
                           : `${openDatedTasks.length} open dated ${openDatedTasks.length === 1 ? 'task' : 'tasks'} available`}
@@ -812,7 +813,7 @@ export function CalendarSection(props: CalendarSectionProps) {
                         type="button"
                         disabled={openDatedTasks.length === 0}
                         onClick={() => onExportTasksToCalendar(openDatedTasks, 'open-pedigree-tasks')}
-                        className="inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold disabled:opacity-50 transition-colors"
+                        className={`${CLASSES.g} gap-1.5 min-h-[44px] px-4 py-2 rounded-xl ${CLASSES.a} ${CLASSES.M} ${CLASSES.h} disabled:opacity-50 transition-colors`}
                       >
                         <CalendarPlus className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>

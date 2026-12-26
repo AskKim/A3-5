@@ -30,7 +30,7 @@ const BUTTON_BASE_CLASS =
 const ROUTE_BUTTON_CLASS = `${BUTTON_BASE_CLASS} inline-flex items-center gap-2`;
 const ICON_SAGE_CLASS = 'w-3.5 h-3.5 text-[var(--workspace-sage)]';
 
-export interface SpeciesDashboardEmptyStateProps {
+interface SpeciesDashboardEmptyStateProps {
   speciesProfile: SpeciesDashboardStoreProps['activeData']['speciesProfile'];
   activeData: SpeciesDashboardStoreProps['activeData'];
   store: SpeciesDashboardStoreProps['store'];

@@ -10,6 +10,9 @@
  * windowing, the ticked-id set and the row handlers; this module renders the same element tree and
  * keeps the same guards and formatting.
  */
+/** List scroll offset saved when a herd row opens its animal record, restored on Back. */
+export const herdListScrollMemory = { top: 0 };
+
 import type React from 'react';
 import { AlertTriangle, ShieldAlert, Tag } from 'lucide-react';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
@@ -32,6 +35,7 @@ import type { AnimalCarrierLineageAnalysis } from '../../domain/carrierGenetics'
 import type { AnimalWithdrawalEvaluation } from '../../domain/alerts';
 import type { HerdScreenStore } from '../herdScreenStoreProps';
 import type { HerdStatusFilter } from './useHerdFilterState';
+import { hasVeryLongWord } from '../../utils/browserUiHelpers';
 
 interface HerdListCardProps {
   allShownChecked: boolean;
@@ -91,6 +95,19 @@ export function HerdListCard({
   setShowAnimalModal,
 }: HerdListCardProps) {
   const speciesName = speciesProfile.name.toLowerCase();
+  // Why a row matched when its name and ear number did not (notes often name a parent).
+  const matchedFields = (a: Animal): string[] => {
+    const q = query.trim().toLowerCase();
+    if (!q || a.name.toLowerCase().includes(q) || a.tattoo.toLowerCase().includes(q)) return [];
+    const fields: string[] = [];
+    if (a.breed.toLowerCase().includes(q)) fields.push('breed');
+    if (a.variety.toLowerCase().includes(q)) fields.push('variety');
+    if (a.registrationNumber.toLowerCase().includes(q)) fields.push('registration');
+    if (a.grandChampionNumber.toLowerCase().includes(q)) fields.push('GC number');
+    if ((a.notes || '').toLowerCase().includes(q)) fields.push('notes');
+    if (cagesEnabled && a.cageLocation.toLowerCase().includes(q)) fields.push('cage');
+    return fields;
+  };
   const cagesEnabled = isAppRouteEnabled('cages');
   // The Archived list can be empty because nothing was archived yet, not because the herd is
   // empty; that is a different sentence and a different control.
@@ -100,7 +117,7 @@ export function HerdListCard({
   <div className="max-sm:order-4 bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl overflow-hidden">
     {filteredAnimals.length === 0 ? (
       <div className="p-8 text-center space-y-3">
-        <p className="text-sm text-[var(--workspace-muted)]">
+        <p className="text-sm text-(--workspace-muted)">
           {/* An empty herd is not a filter result: the sentence should say what to do first. */}
           {nothingArchived && !query.trim()
             ? `No ${speciesName} has been archived yet. Open a ${speciesName} and press Move to Archived to keep its record here.`
@@ -152,13 +169,13 @@ export function HerdListCard({
       </div>
     ) : (
       <>
-        <div className="max-sm:py-0 px-4 py-1 sm:py-2.5 border-b border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/50 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 sm:gap-2 text-xs text-[var(--workspace-muted)]">
+        <div className="max-sm:py-0 px-4 py-1 sm:py-2.5 border-b border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/50 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 sm:gap-2 text-xs text-(--workspace-muted)">
           <label className="inline-flex items-center gap-2.5 cursor-pointer font-medium text-[var(--workspace-ink)]">
             <input
               type="checkbox"
               checked={allShownChecked}
               onChange={toggleSelectAllShown}
-              className="w-4 h-4 accent-[var(--workspace-sage)]"
+              className="w-5 h-5 accent-[var(--workspace-sage)]"
             />
             <span>Select All Shown ({filteredAnimals.length})</span>
           </label>
@@ -195,7 +212,7 @@ export function HerdListCard({
                 ? 'text-[var(--workspace-slate)]'
                 : a.sex === 'Female'
                 ? 'text-[var(--workspace-terracotta)]'
-                : 'text-[var(--workspace-muted)]';
+                : 'text-(--workspace-muted)';
 
               // One string for the line under the name, so its tooltip can never drift from its
               // text: the phone wraps the whole line, and the tooltip stays the desktop courtesy.
@@ -213,14 +230,14 @@ export function HerdListCard({
                 <div
                   key={a.id}
                   ref={herdVirtual.measureRowRef(rowIndex)}
-                  className={`flex items-center gap-2 px-4 py-3 transition-colors ${
+                  className={`hr flex items-center gap-3 px-4 py-3 transition-colors ${
                     isChecked
                       ? 'bg-[var(--workspace-sage-tint)]/60'
                       : 'hover:bg-[var(--workspace-subtle)]/40'
                   }`}
                 >
                   <label
-                    className="min-h-[44px] min-w-[40px] flex items-center justify-center cursor-pointer shrink-0"
+                    className="min-h-[48px] min-w-[48px] flex items-center justify-center cursor-pointer shrink-0"
                     onClick={(e) => e.stopPropagation()}
                   >
                     <input
@@ -228,21 +245,24 @@ export function HerdListCard({
                       checked={isChecked}
                       onChange={() => toggleChecked(a.id)}
                       aria-label={`Select ${a.name}`}
-                      className="w-4 h-4 accent-[var(--workspace-sage)]"
+                      className="w-5 h-5 accent-[var(--workspace-sage)]"
                     />
                   </label>
 
                   <button
                     type="button"
-                    onClick={() => store.setSelectedAnimalId(a.id)}
+                    onClick={() => {
+                      herdListScrollMemory.top = window.scrollY;
+                      store.setSelectedAnimalId(a.id);
+                    }}
                     aria-label={`Open ${a.name}`}
                     // `flex-wrap`: at 320px the weight column would leave the name about five
                     // characters wide, so it drops to its own line there. The row, the tap target
                     // and the badge line are unchanged.
-                    className="flex-1 text-left flex flex-wrap items-center justify-between gap-3 min-w-0 min-h-[44px]"
+                    className="hm flex-1 text-left flex flex-wrap items-center justify-between gap-3 min-w-0 min-h-[44px]"
                   >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="relative w-10 h-10 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] overflow-hidden flex items-center justify-center shrink-0">
+                    <div className="hb flex items-center gap-3 min-w-0">
+                      <div className="ha relative w-10 h-10 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] overflow-hidden flex items-center justify-center shrink-0">
                         {coverPhoto && (coverPhoto.thumbnailDataUrl || coverPhoto.dataUrl) ? (
                           <img
                             src={coverPhoto.thumbnailDataUrl || coverPhoto.dataUrl}
@@ -266,24 +286,24 @@ export function HerdListCard({
                       {/* `flex-1`: the name column takes the width the avatar and the weight
                           column leave, instead of shrinking to its min-content width and letting
                           the status badges eat it. That is what keeps a real name on two lines. */}
-                      <div className="flex-1 min-w-0">
-                        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                      <div className="ht flex-1 min-w-0">
+                        <div className="hf flex flex-wrap items-center gap-x-2 gap-y-0.5">
                           <span
                             title={a.name}
                             // `basis-full` gives the name its own line on a phone, so the status
                             // badges cannot squeeze it into a two-character column; from `sm` up the
                             // row is wide enough to keep the one-line layout it had.
-                            className="font-medium text-sm break-words line-clamp-3 basis-full sm:basis-auto sm:line-clamp-1"
+                            className={`hn font-medium text-sm break-words line-clamp-3 basis-full sm:basis-auto sm:line-clamp-1${hasVeryLongWord(a.name) ? ' hlong' : ''}`}
                           >
                             {a.name}
                           </span>
                           {a.tattoo && (
-                            <span className="font-mono text-xs text-[var(--workspace-muted)] shrink-0">
+                            <span className="hg font-mono text-xs text-(--workspace-muted) shrink-0">
                               {a.tattoo}
                             </span>
                           )}
                           {isArch && (
-                            <span className="text-[11px] font-medium text-[var(--workspace-muted)] shrink-0">
+                            <span className="text-[11px] font-medium text-(--workspace-muted) shrink-0">
                               · {a.deletedAtIso ? 'Deleted' : 'Archived'}
                             </span>
                           )}
@@ -358,11 +378,16 @@ export function HerdListCard({
                         </div>
                         <div
                           title={rowSubtitle}
-                          className="text-xs text-[var(--workspace-muted)] mt-0.5 break-words whitespace-normal"
+                          className="hs text-xs text-(--workspace-muted) mt-0.5 break-words whitespace-normal"
                         >
                           <span className={`font-medium ${sexColor}`}>{sexLabel}</span>
                           {rowSubtitle.slice(sexLabel.length)}
                         </div>
+                        {matchedFields(a).length > 0 && (
+                          <div className="text-[11px] text-[var(--workspace-muted)] mt-0.5">
+                            Matched: {matchedFields(a).join(', ')}
+                          </div>
+                        )}
                         {(() => {
                           const rowAnalysis = carrierAnalysisById.get(a.id);
                           const parts: string[] = [];
@@ -387,7 +412,7 @@ export function HerdListCard({
                           }
                           if (parts.length === 0) return null;
                           return (
-                            <div className="text-[11px] text-[var(--workspace-terracotta)] mt-0.5 truncate">
+                            <div className="hc text-[11px] text-[var(--workspace-terracotta)] mt-0.5 truncate">
                               {parts.join(' · ')}
                             </div>
                           );
@@ -395,13 +420,13 @@ export function HerdListCard({
                       </div>
                     </div>
 
-                    <div className="text-right shrink-0 font-mono tabular-nums">
+                    <div className="hw text-right shrink-0 font-mono tabular-nums">
                       {/* `font-semibold`: when the mono face is unavailable at 320 px, the
                           fallback at weight 500 measures 0 px high; 600 still renders. */}
                       <div className="text-xs font-semibold">
                         {formatWeight(a.weightGrams, effectiveWeightUnit)}
                       </div>
-                      <div className="text-[11px] text-[var(--workspace-muted)]">
+                      <div className="text-[11px] text-(--workspace-muted)">
                         COI {(coi?.coiPercent ?? 0).toFixed(1)}% ·{' '}
                         {coi?.knownAncestorsIn3Gen ?? 0}/14
                       </div>
@@ -420,7 +445,7 @@ export function HerdListCard({
         </div>
 
         <div className="px-4 py-2.5 border-t border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/50 flex items-center justify-between gap-3 text-xs">
-          <span className="text-[var(--workspace-muted)] font-mono tabular-nums">
+          <span aria-live="polite" className="text-(--workspace-muted) font-mono tabular-nums">
             {filteredAnimals.length} {filteredAnimals.length === 1 ? 'animal' : 'animals'}
             {filteredAnimals.length > herdVirtual.windowRange.endIndex + 1 ? ' · scroll for more' : ''}
           </span>

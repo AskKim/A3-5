@@ -29,7 +29,7 @@ import type { WorkspaceStore } from '../hooks/workspaceStore/storeFacades';
 import type { ImportExportHubScreen, ImportExportHubSection } from './ImportExportHubScreen';
 
 /** The store keys the hub itself may reach. */
-export type ImportExportHubStore = Pick<
+type ImportExportHubStore = Pick<
   WorkspaceStore,
   | 'applyPlatformImportPreview'
   | 'buildLocalDeltaJsonPayload'

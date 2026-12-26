@@ -291,7 +291,7 @@ function SandboxGenotypeEditor({
       <div className="p-3 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] space-y-2 text-xs">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <div>
-            <span className="text-[11px] text-[var(--workspace-muted)] mr-1.5">Predicted Coat:</span>
+            <span className="text-[11px] text-[var(--workspace-muted)]">Predicted Coat:</span>{' '}
             <span
               className={`font-semibold ${
                 evaluation.hasInsufficientLoci
@@ -832,18 +832,18 @@ export function CoatExplorerSandbox({
                         >
                           <div className="min-w-0">
                             {ph.sexGroup && (
-                              <span className="font-mono text-[11px] text-[var(--workspace-slate)] mr-1.5">
+                              <><span className="font-mono text-[11px] text-[var(--workspace-slate)]">
                                 [{ph.sexGroup}]
-                              </span>
+                              </span>{' '}</>
                             )}
-                            <span className="font-medium text-[var(--workspace-ink)]">{ph.label}</span>
-                            <span className="font-mono text-[var(--workspace-muted)] ml-2">
+                            <span className="font-medium text-[var(--workspace-ink)]">{ph.label}</span>{' '}
+                            <span className="font-mono text-[var(--workspace-muted)]">
                               {ph.genotypeSummary}
                             </span>
                             {ph.hasUnknownCarrier && (
-                              <span className="text-[11px] text-[var(--workspace-terracotta)] ml-2">
+                              <>{' '}<span className="text-[11px] text-[var(--workspace-terracotta)]">
                                 (provisional &lsquo;_&rsquo;)
-                              </span>
+                              </span></>
                             )}
                           </div>
                           <span className="font-mono font-semibold tabular-nums shrink-0">

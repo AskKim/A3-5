@@ -41,6 +41,19 @@ interface ThemePresetOption {
   colors: CustomThemeColors;
 }
 
+/**
+ * Fixed colour literals used outside CSS theme variables (audit 141). Values match the former
+ * inline literals: print papers and presets, chart series, brand logo paths and canvas fallbacks.
+ */
+export const P_GROWTH_SAGE = '#2d5a3d';
+export const P_GROWTH_TERRA = '#b85d3b';
+export const P_GROWTH_SLATE = '#2e5c78';
+export const P_GROWTH_CHESTNUT = '#8c6239';
+export const P_GROWTH_PLUM = '#6a4c93';
+export const P_GROWTH_TEAL = '#198276';
+export const P_GROWTH_CRIMSON = '#a63d40';
+export const P_GROWTH_OLIVE = '#526a40';
+
 export const DEFAULT_WARM_THEME_COLORS: Required<CustomThemeColors> = {
   // Warm Parchment & Copper (Light)
   lightPrimary: '#2D5E3F',
@@ -181,6 +194,23 @@ export const WARM_THEME_PRESETS: ThemePresetOption[] = [
 ];
 
 /**
+ * Returns the name of the preset whose ten colours match the stored custom colours,
+ * case-insensitively. Empty stored colours fall back to the default preset. A hand-edited
+ * colour returns `Custom`.
+ */
+export function resolveActiveThemeName(custom: CustomThemeColors = {}) {
+  return (
+    WARM_THEME_PRESETS.find(({ colors }) =>
+      (Object.keys(colors) as (keyof CustomThemeColors)[]).every(
+        (key) =>
+          ((custom[key] || DEFAULT_WARM_THEME_COLORS[key]) as string).toUpperCase() ===
+          (colors[key] as string)
+      )
+    )?.name ?? 'Custom'
+  );
+}
+
+/**
  * Linearly mixes two `#RRGGBB` colors (`weight` 0 = `hexA`, 1 = `hexB`).
  */
 export function mixHex(hexA: string, hexB: string, weight: number): string {
@@ -207,12 +237,29 @@ function pickContrastInk(bgHex: string): string {
  * and falls back to the normal alpha-1 formulas.
  */
 function isAccessibleHighContrastColors(custom?: CustomThemeColors): boolean {
-  if (!custom) return false;
-  const preset = ACCESSIBLE_HIGH_CONTRAST_COLORS;
-  return (Object.keys(preset) as (keyof CustomThemeColors)[]).every(
-    (key) => custom[key]?.toUpperCase() === preset[key].toUpperCase()
-  );
+  return resolveActiveThemeName(custom).startsWith('Accessible');
 }
+
+/** Contrast ratio (1..21) between two hex colours, lighter over darker. */
+function contrastRatio(a: string, b: string): number {
+  const [hi, lo] = [relativeLuminance(a), relativeLuminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+/**
+ * Nudges a text colour toward black or white until it clears 4.5:1 on every background given.
+ * Custom and preset accent/danger tones are keeper-chosen, so the derived text tone — never the
+ * chosen fill — absorbs the adjustment instead of shipping unreadable text.
+ */
+function ensureTextContrast(text: string, backgrounds: readonly string[], toward: string): string {
+  let current = text;
+  for (let step = 0; step < 24; step++) {
+    if (backgrounds.every((bg) => contrastRatio(current, bg) >= 4.5)) return current;
+    current = mixHexColor(current, toward, 0.08);
+  }
+  return current;
+}
+
 
 /**
  * Resolves the complete CSS variable map for the active `themeMode` and `customColors`.
@@ -276,29 +323,74 @@ export function resolveThemeCssVariables(
     const terracottaText =
       relativeLuminance(accentFill) < 0.22 ? mixHexColor(accentFill, '#FFB899', 0.58) : accentFill;
     vars['--workspace-ink'] = ink;
-    vars['--workspace-muted'] = mixHexColor(ink, surface, 0.38);
+    // 0.30 (was 0.38): runtime muted must clear 4.5:1 on tints too, not only on canvas.
+    vars['--workspace-muted'] = mixHexColor(ink, surface, 0.3);
     vars['--workspace-subtle'] = mixHexColor(surface, ink, 0.08);
     vars['--workspace-border'] = mixHexColor(surface, ink, 0.16);
+    vars['--workspace-control-border'] = mixHexColor(surface, ink, 0.54);
     vars['--workspace-terracotta'] = terracottaText;
     vars['--workspace-sage-tint'] = mixHexColor(surface, primary, 0.2);
     vars['--workspace-terracotta-tint'] = mixHexColor(surface, accentFill, 0.35);
     vars['--workspace-slate-tint'] = mixHexColor(surface, secondary, 0.22);
+    vars['--workspace-terracotta'] = ensureTextContrast(terracottaText, [canvas, surface], '#FFFFFF');
+    vars['--workspace-danger'] = ensureTextContrast(
+      vars['--workspace-danger'],
+      [canvas, surface, vars['--workspace-terracotta-tint']],
+      '#FFFFFF'
+    );
   } else {
     const ink = relativeLuminance(canvas) < 0.25 ? '#EFECE4' : '#241E18';
     const terracottaText =
       relativeLuminance(accentFill) > 0.45 ? mixHexColor(accentFill, '#5C220E', 0.45) : accentFill;
     vars['--workspace-ink'] = ink;
-    vars['--workspace-muted'] = mixHexColor(ink, surface, 0.42);
+    // 0.30 (was 0.42, measured 3.14-4.02:1): light secondary text clears 4.5:1 on every background.
+    vars['--workspace-muted'] = mixHexColor(ink, surface, 0.3);
     vars['--workspace-subtle'] = mixHexColor(canvas, ink, 0.07);
     vars['--workspace-border'] = mixHexColor(canvas, ink, 0.18);
+    // Light control boundary clears 3:1 on canvas, surface, subtle and sage-tint; border stays soft.
+    vars['--workspace-control-border'] = mixHexColor(canvas, ink, 0.55);
     vars['--workspace-terracotta'] = terracottaText;
     vars['--workspace-sage-tint'] = mixHexColor(surface, primary, 0.16);
     vars['--workspace-terracotta-tint'] = mixHexColor(surface, accentFill, 0.16);
     vars['--workspace-slate-tint'] = mixHexColor(surface, secondary, 0.15);
+    vars['--workspace-terracotta'] = ensureTextContrast(terracottaText, [canvas, surface], '#000000');
+    vars['--workspace-danger'] = ensureTextContrast(
+      vars['--workspace-danger'],
+      [canvas, surface, vars['--workspace-terracotta-tint']],
+      '#000000'
+    );
   }
-  // Alpha-1 had no separate control border; interactive controls use the soft border colour.
-  vars['--workspace-control-border'] = vars['--workspace-border'];
   // Filled accent buttons use the accent fill itself.
   vars['--workspace-terracotta-button'] = accentFill;
   return vars;
+}
+
+/**
+ * Plain names of text/background pairs under 4.5:1 for a keeper's custom colours, both modes.
+ * Presets are gate-checked; hand-picked colours get this warning in Settings instead of silence.
+ */
+export function lowContrastThemePairs(custom?: CustomThemeColors): string[] {
+  const pairs: ReadonlyArray<readonly [string, string, string]> = [
+    ['ink', 'canvas', 'main text on the page'],
+    ['ink', 'surface', 'main text on cards'],
+    ['muted', 'canvas', 'small text on the page'],
+    ['muted', 'surface', 'small text on cards'],
+    ['sage', 'canvas', 'primary colour text'],
+    ['slate', 'canvas', 'secondary colour text'],
+    ['terracotta', 'canvas', 'accent text'],
+    ['danger', 'canvas', 'error text'],
+    ['placeholder', 'surface', 'placeholder text'],
+    ['on-sage', 'sage', 'text on primary buttons'],
+    ['accent-on-fill', 'accent-fill', 'text on accent buttons'],
+  ];
+  const warnings: string[] = [];
+  for (const mode of ['light', 'dark'] as const) {
+    const vars = resolveThemeCssVariables(mode, custom);
+    for (const [fg, bg, label] of pairs) {
+      if (contrastRatio(vars[`--workspace-${fg}`], vars[`--workspace-${bg}`]) < 4.5) {
+        warnings.push(`${label} (${mode})`);
+      }
+    }
+  }
+  return warnings;
 }

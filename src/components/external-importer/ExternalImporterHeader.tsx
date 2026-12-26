@@ -5,6 +5,7 @@
  * PART 1 — FOR HUMANS: the importer's title row: what platform is being imported and what it does.
  * PART 2 — FOR AI / DEVELOPERS: header markup only; every value comes from the bindings slice.
  */
+import { CLASSES } from '../hub/hubClasses';
 import {
   FolderUp,
 } from 'lucide-react';
@@ -32,12 +33,12 @@ export function ExternalImporterHeader(props: ExternalImporterHeaderProps) {
             </span>
           </div>
           {!isOwnExport && (
-            <p className="text-base text-[var(--workspace-muted)] mt-1">
+            <p className={`${CLASSES.b} mt-1`}>
               {importer.summary}
             </p>
           )}
         </div>
-        <FolderUp className="w-5 h-5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+        <FolderUp className={`w-5 h-5 ${CLASSES.n}`} aria-hidden="true" />
       </div>
     </>
   );

@@ -18,6 +18,45 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-26 01:56 CST — bo
+
+- Did: Cluster E import fan-out: measured hook fan-out at threshold 20, split useStartupHydration (24 to 13), useHubBackupActions (22 to 5), useExternalImporterBindings (21 to 13) and useBreedingBindings (21 to 13) into same-folder units; kept useWorkspaceStore (66) on its documented closed boundary; public names/return shapes and callers unchanged; trimmed split build to 4683.05 KiB precache below pre-E ~4683.17 KiB; tsc, focused tests (22 files/331), verify:test-baseline (7414), verify:gates, build and verify:chunks (4686 of 4686, boot 1216) pass; state page PREFLIGHT-WARTS-R11-E-2026-12-26.md.
+- Ref: R11 cluster E done; whole preflight-warts order R1 to R12 is finished.
+- Do not repeat: nothing
+
+### 2026-12-26 00:58 CST — bo
+
+- Did: Dead style sweep on A3-5 2cc7a80dd: parsed 304 CSS selector rules in src/index.css and public/boot/first-paint.css, checked all 159 class selectors plus runtime-built, data- and ID hooks, and deleted 4 dead selector rules/arms (212 bytes saved: .settings-screen .line-clamp-1, the [class~='inline-grid'] arm and the [class~='px-8']/[class~='py-5'] arms in the 98 px fallback); 303 rules kept with reasons, ass left as a run-time built class; Home, Herd and Settings looked at at 390 px and 1280 px.
+- Ref: Page docs/agent/findings/DEAD_STYLE_SWEEP_2026-12-26.md plus docs/README.md and docs/agent/README.md rows; tsc, 20 CSS-reading test files (519 tests), verify:chunks, verify:gates (after submodule init) and bun run build pass; no vendor prefix, print/media/forced-colors block, budget, keep-off, AGENTS.md, prompt, deploy file or packages/engine file changed.
+- Do not repeat: Nothing from the owner unless the Merge Train refuses; main is green with verify:gates PASS.
+### 2026-12-26 00:24 CST — bo
+
+- Did: Added the two restored manual checks audit:docs and verify:live-docs to prompts/preflight/uni/manifest/preflight.manifest.json coverage.excludedGates with reasons, because preflight:lint refuses a gate-like script no step prompt runs.
+- Ref: preflight:lint PASS, gen-preflight --check PASS; findings page updated; no master prompt, gate list, workflow or app code changed.
+- Do not repeat: Nothing; re-land through the Merge Train.
+
+### 2026-12-26 00:15 CST — bo
+
+- Did: Restored the removed verify:live-docs and audit:docs npm scripts and their script files from 78c9839bf^, corrected live docs claims to manual checks, removed 22 stale scripts/README rows so audit:docs runs green, and added the dated findings page.
+- Ref: docs/agent/findings/2026-12-26-removed-docs-commands.md lists every mention with its decision; on a clean clone verify:live-docs PASS 145 pages, audit:docs -- --check 0 findings, tsc 0; verify:gates reports 8 of 31 red only because packages/engine is empty; no app code, gate, workflow, AGENTS.md, prompt or packages/engine changed.
+- Do not repeat: Nothing; land through the Merge Train while origin/main is green.
+### 2026-12-26 00:15 CST — bo
+
+- Did: Did: Landed unused-import lean-out: removed 131 provably unused import bindings from 29 files under src/ by import-line edits only, no rename, move, reformat, side-effect import, src/engine content, packages/engine content, gate, prompt, scorecard, deploy, budget or keep-off change; tsc --noEmit, verify:gates, verify:chunks and bun run build pass, 21 test files / 256 tests pass.
+- Ref: Ref: base 2cc7a80dd; findings page docs/agent/findings/UNUSED_IMPORTS_LEAN_OUT_2026-12-26.md with docs/README.md and docs/agent/README.md rows; bun run build precache 121 entries / 4682.75 KiB, verify:chunks 107 chunks / 575 static edges / 0 cycles, largest 367 KiB of 373, precache 121 entries / 4685 KiB of 133 entries / 4686 KiB, boot 18 chunks / 1216 KiB of 29 / 1216; wire signed bo.
+- Do not repeat: Do not repeat: the two architecture tests failed only before git submodule update --init packages/engine on this cloud checkout; initialize the submodule before verify:gates, and never edit packages/engine.
+### 2026-12-26 00:22 CST — bo
+
+- Did: R11 cluster D dead exports: re-ran the Babel AST census on main 2cc7a80dd and found 24 runtime exports with no identifier read in another file; checked each for dynamic-import, glob, registry, string-path, test-double and source-string readers; deleted getGoogleCalendarRedirectUri and selectShellFacade (no reader), un-exported 21 internal-only names, and kept PEDIGREE_QR_GENERATIONS because the open owner-register row at humanAttentionRegister.ts:826 asks whether it applies or is retired; candidate count after is 1 kept, 0 removable.
+- Ref: State page docs/agent/state/PREFLIGHT-WARTS-R11-D-2026-12-26.md; measured tsc PASS, touched tests 25 files / 370 tests PASS, verify:test-baseline PASS (7414), verify:gates PASS, build PASS (precache 121 entries / 4682.58 KiB), verify:chunks PASS (107 chunks, 575 static edges, largest code chunk 367 KiB, precache 121 entries / 4685 KiB of 4686 KiB, boot 18 chunks / 1216 KiB); landed merge hash is reported in the AR round.
+- Do not repeat: Nothing from the owner unless the Merge Train refuses; no prompt, scorecard, deploy file, budget, keep-off list, AGENTS.md or packages/engine file was touched.
+
+### 2026-12-25 23:44 CST — bo
+
+- Did: R11 cluster C prop plumbing: BreedingScreen now reads the 139-field BreedingScreenDeps object directly, HerdScreen passes one 72-field HerdOverlaysDeps object and one 86-field AnimalProfileViewDeps object instead of repeating the flat prop lists; all field names and values stay the same, the pairs have zero matching 8-line windows, and the two large receivers bind hot fields locally so keeper precache stays inside budget.
+- Ref: State page docs/agent/state/PREFLIGHT-WARTS-R11-C-2026-12-26.md; measured tsc PASS, touched tests 16 files / 324 tests PASS, verify:test-baseline PASS (7414), verify:gates PASS, build PASS, verify:chunks PASS (107 chunks, 575 static edges, precache 121 entries / 4685 KiB of 4686 KiB, boot 18 chunks / 1216 KiB); landed merge hash is reported in the AR round.
+- Do not repeat: Nothing from the owner unless the Merge Train refuses; no prompt, scoreboard, deploy file, budget, keep-off list, AGENTS.md or packages/engine file was touched.
+
 ### 2026-12-21 22:49 CST — bo (chat: chats)
 
 - Did: Recorded the measured dev preview precache: 133 entries, not 134. Lowered devPreview.precacheEntries 134 to 133 in scripts/chunk-budget.json with a one-line reason: assets/backupArchive-*.js left the precache on merge e9e355683 (KEEPER-PRECACHE-TRIM-1, globIgnores in vite.config.ts). Keeper precache ceiling, keeper boot ceiling and every other budget field are untouched.

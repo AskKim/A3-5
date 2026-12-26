@@ -77,6 +77,6 @@ Modules are how unfinished things are kept without being deleted. Some of them h
 
 Before V3, the cull-related screens may be hidden. Hidden means out of the menu and every door, with the source and tests still in place behind the existing module switch; the screen, stubbed panels and the `public/` payloads leave the keeper build. Nothing is commented out and nothing is deleted. A list in the repo must say what is off and why, because the next agent will find it switched off and call it a bug.
 
-The pre-flight launcher prompts live in real files under `prompts/preflight/uni/`; a completed single-use step retires in place with an `AGENT_SKIP_LINE` line, and nothing is commented out.
+The pre-flight launcher prompts live in real files under `prompts/preflight/uni/`; the launcher never rewrites itself (every step line stays armed, and completion is recorded only in `docs/preflight-state.json`), and nothing is commented out.
 
 Its companion page, [`MODULES_AND_OVERLAPS.md`](./MODULES_AND_OVERLAPS.md), takes the same talk one step further: which module holds each of these things, which module owns it, and where two modules meet.

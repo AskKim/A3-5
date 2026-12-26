@@ -1,8 +1,8 @@
 {
-  "_comment": "Static repository configuration for prompts/preflight/uni/pf-launcher-uni.md. Last Updated: 2026-11-28T09:00:00-08:00. Every value below describes the destination repository - the one that serves the live site and receives the merge - never the temporary working copy the launcher happens to run in. Keep them unchanged when these files are promoted from a working copy into the destination repository.",
+  "_comment": "Static repository configuration for prompts/preflight/uni/pf-launcher.md. Last Updated: 2026-11-28T09:00:00-08:00. Every value below describes the destination repository - the one that serves the live site and receives the merge - never the temporary working copy the launcher happens to run in. Keep them unchanged when these files are promoted from a working copy into the destination repository.",
   "schema_version": 2,
   "script_dir": "prompts/preflight/uni/scripts",
-  "launcher_path": "prompts/preflight/uni/pf-launcher-uni.md",
+  "launcher_path": "prompts/preflight/uni/pf-launcher.md",
   "repo_url": "https://github.com/AskKim/Pedigree",
   "live_url": "https://askkim.github.io/Pedigree/",
   "subpath": "/Pedigree/",

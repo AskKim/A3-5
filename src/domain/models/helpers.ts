@@ -225,6 +225,13 @@ function utcDateIsoFromDate(dt: Date): string {
   return `${y}-${m}-${d}`;
 }
 
+/** Local calendar date of an ISO timestamp ('' when unreadable). */
+export function localDateOfTimestamp(iso: string | undefined): string {
+  if (!iso) return '';
+  const dt = new Date(iso);
+  return Number.isNaN(dt.getTime()) ? iso.slice(0, 10) : localDateIsoFromDate(dt);
+}
+
 export function todayDateIso(): string {
   return localDateIsoFromDate(new Date(nowEpochMs()));
 }
@@ -244,8 +251,8 @@ export function recordDateRefusalMessage(
     : '';
   const boundTodayIso = goodDay && todayIso > goodDay ? goodDay : todayIso;
   const safeRecordDateIso = recordDateIso ?? '';
-  const record = YMD_DATE.test(safeRecordDateIso) ? safeRecordDateIso : boundTodayIso;
-  if (YMD_DATE.test(birthDateIso) && record < birthDateIso) {
+  const record = isValidYmdIso(safeRecordDateIso) ? safeRecordDateIso : boundTodayIso;
+  if (isValidYmdIso(birthDateIso) && record < birthDateIso) {
     return `That date is before this animal's birth date of ${birthDateIso}. Pick a later date.`;
   }
   if (record > boundTodayIso) {
@@ -268,9 +275,17 @@ export function collectPreBirthDateWarnings(
   for (const l of snapshot.careLogs || []) addDateOrderIssue('', l.dateIso, birth(l.animalId));
   for (const b of snapshot.breedings || [])
     for (const id of [b.damId, b.sireId]) addDateOrderIssue('Kindling ', b.actualBirthDateIso, birth(id));
-  for (const a of animals)
+  for (const a of animals) {
     for (const id of [a.damId, a.sireId])
       addDateOrderIssue(`${a.name || a.id} `, a.birthDateIso, birth(id));
+    for (const [kind, date] of [
+      ['deceased', a.deceasedDateIso],
+      ['sold', a.soldDateIso],
+      ['cull', a.cullDateIso],
+      ['weaned', a.weanedDateIso],
+    ] as const)
+      addDateOrderIssue(`${a.name || a.id} ${kind} date `, date, a.birthDateIso);
+  }
   return out;
 }
 
@@ -280,14 +295,14 @@ export function kindlingBeforeParentBirthMessage(
   breeding: { damId?: string; sireId?: string; damName?: string; sireName?: string }
 ): string | null {
   const kindling = kindlingDateIso.slice(0, 10);
-  if (!YMD_DATE.test(kindling)) return null;
+  if (!isValidYmdIso(kindling)) return null;
   const late: string[] = [];
   for (const role of ['Dam', 'Sire'] as const) {
     const id = role === 'Dam' ? breeding.damId : breeding.sireId;
     const stored = role === 'Dam' ? breeding.damName : breeding.sireName;
     const a = animals.find((x) => x.id === id);
     const born = ((a && a.birthDateIso) || '').slice(0, 10);
-    if (!YMD_DATE.test(born) || kindling >= born) continue;
+    if (!isValidYmdIso(born) || kindling >= born) continue;
     const name = (stored || (a && a.name) || '').trim();
     late.push(`${role}${name ? ` ${name}` : ''} (born ${born})`);
   }
@@ -305,12 +320,15 @@ export function kindlingBeforeParentBirthMessage(
  */
 
 export function addDaysIso(baseDateIso: string, daysOffset: number): string {
-  if (!baseDateIso) return '';
+  // An impossible base date (2026-02-31) is refused, never rolled into March;
+  // an offset that lands outside the representable calendar is refused too.
+  if (!isValidYmdIso(baseDateIso)) return '';
   if (!Number.isFinite(daysOffset)) return '';
-  const parts = baseDateIso.split('-').map(Number);
-  if (parts.length !== 3 || parts.some(Number.isNaN)) return '';
+  const parts = baseDateIso.trim().split('-').map(Number);
   const utc = Date.UTC(parts[0], parts[1] - 1, parts[2] + Math.round(daysOffset));
-  return utcDateIsoFromDate(new Date(utc));
+  if (!Number.isFinite(utc)) return '';
+  const result = utcDateIsoFromDate(new Date(utc));
+  return isValidYmdIso(result) ? result : '';
 }
 
 /**
@@ -356,7 +374,7 @@ export function parseIsoDateParts(dateIso: string): [number, number, number] | n
 }
 
 /** Moves an ISO calendar day by whole months, clamping the day to the target month. */
-export function shiftIsoDateByMonths(dateIso: string, months: number): string {
+function shiftIsoDateByMonths(dateIso: string, months: number): string {
   const parts = parseIsoDateParts(dateIso);
   if (!parts) return '';
   const target = parts[0] * 12 + (parts[1] - 1) + months;
@@ -1035,7 +1053,7 @@ export function latestWeighInWeightGrams(
   const candidates = options.includeLog ? [...logs, options.includeLog] : logs;
   let latest: CareLog | null = null;
   for (const log of candidates) {
-    if (log.animalId !== animalId || log.weightGrams <= 0) continue;
+    if (log.animalId !== animalId || !Number.isFinite(log.weightGrams) || log.weightGrams <= 0) continue;
     if (options.excludeLogId && log.id === options.excludeLogId) continue;
     if (options.includeLog && log !== options.includeLog && log.id === options.includeLog.id) continue;
     if (!latest || (log.dateIso || '') >= (latest.dateIso || '')) latest = log;
@@ -1047,7 +1065,7 @@ export function latestWeighInWeightGrams(
  * Formats weight in `lbs_oz`, decimal `lbs`, `kg`, or `grams`.
  */
 export function formatWeight(weightGrams: number, unit: WeightUnit): string {
-  if (!weightGrams || weightGrams <= 0) return 'Unweighed';
+  if (!weightGrams || !Number.isFinite(weightGrams) || weightGrams <= 0) return 'Unweighed';
   if (unit === 'grams') {
     return `${Math.round(weightGrams).toLocaleString('en-US')} g`;
   }
@@ -1356,7 +1374,13 @@ export function buildEmptyFallbackSettings(): WorkspaceSettings {
     // Five is the default depth for a new workspace; the screen floor is three
     // (`MIN_DRAWN_PEDIGREE_GENERATIONS` in `usePedigreeScreenBindings.tsx`).
     defaultGenerations: 5,
-    themeMode: 'dark',
+    // A new workspace follows the phone's own light/dark setting (dark when it cannot be read,
+    // e.g. in tests): opening dark on a light-mode phone is the worst starting point outdoors.
+    themeMode:
+      typeof globalThis.matchMedia === 'function' &&
+      globalThis.matchMedia('(prefers-color-scheme: light)').matches
+        ? 'light'
+        : 'dark',
     imageOptimizationPreset: 'balanced',
     workspaceNameOnboarded: false,
     ignoredTaskIds: [],
@@ -1567,7 +1591,7 @@ function normalizeCarrierProofTypePure(raw: unknown): ClearedCarrierProofType {
 /**
  * Normalizes and case-insensitively deduplicates `clearedCarrierOf` proof records.
  */
-export function normalizeClearedCarrierList(raw: unknown): ClearedCarrierRecord[] {
+function normalizeClearedCarrierList(raw: unknown): ClearedCarrierRecord[] {
   if (!Array.isArray(raw)) return [];
   const seen = new Set<string>();
   const out: ClearedCarrierRecord[] = [];
@@ -1649,6 +1673,27 @@ export function reconcileCarrierTraitLists(
   );
 
   return { suspectedCarrierOf, confirmedCarrierOf, clearedCarrierOf };
+}
+
+/** Rounds a finite non-negative number, or returns `fallback` for anything else. */
+export function nonNegInt(value: unknown, fallback = 0): number {
+  const n = Number(value);
+  return Number.isFinite(n) && n >= 0 ? Math.round(n) : fallback;
+}
+
+/** A count with its English noun, pluralised with a plain `s` unless it is one. */
+export function formatCountNoun(n: number, word: string): string {
+  return `${n} ${word}${n === 1 ? '' : 's'}`;
+}
+
+/** Splits `items` into consecutive chunks of at most `size` items. */
+export function chunkArray<T>(items: readonly T[], size: number): T[][] {
+  const safeSize = Math.max(1, size);
+  const chunks: T[][] = [];
+  for (let i = 0; i < items.length; i += safeSize) {
+    chunks.push(items.slice(i, i + safeSize));
+  }
+  return chunks;
 }
 
 /** True for a string that is a real calendar day in `YYYY-MM-DD` form (`2026-13-01` is not). */
@@ -1747,3 +1792,82 @@ export function normalizeBreedKey(value: string | undefined | null): string {
   return (value || '').trim().toLowerCase();
 }
 
+
+/**
+ * Form drafts: a half-typed form kept on this device so a call, dead battery or refresh does
+ * not throw the entry away. One versioned, stamped localStorage slot per form key; drafts older
+ * than seven days, oversized or unreadable are absent, never guessed. Cleared on save/discard.
+ */
+interface FormDraftStorage {
+  getItem(key: string): string | null;
+  setItem(key: string, value: string): void;
+  removeItem(key: string): void;
+}
+
+const DRAFT_PREFIX = 'pedigree.formDraft.';
+const DRAFT_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+const DRAFT_MAX_BYTES = 64 * 1024;
+
+export function defaultStorage(): FormDraftStorage | null {
+  try {
+    return typeof localStorage === 'undefined' ? null : localStorage;
+  } catch {
+    // Blocked storage means no draft, never a broken form.
+    return null;
+  }
+}
+
+/** Reads a live draft for `key`, or `null` when absent, expired or unreadable. */
+export function readFormDraft<T>(
+  key: string,
+  storage: FormDraftStorage | null = defaultStorage(),
+  nowMs: number = Date.now()
+): T | null {
+  if (!storage) return null;
+  try {
+    const raw = storage.getItem(DRAFT_PREFIX + key);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { v?: unknown; at?: unknown; data?: unknown };
+    if (parsed.v !== 1 || typeof parsed.at !== 'number' || nowMs - parsed.at > DRAFT_MAX_AGE_MS) {
+      storage.removeItem(DRAFT_PREFIX + key);
+      return null;
+    }
+    return (parsed.data ?? null) as T | null;
+  } catch {
+    try {
+      storage.removeItem(DRAFT_PREFIX + key);
+    } catch {
+      // Blocked storage: nothing to clean up.
+    }
+    return null;
+  }
+}
+
+/** Persists `data` as the draft for `key`; oversized or unwritable drafts are skipped. */
+export function writeFormDraft(
+  key: string,
+  data: unknown,
+  storage: FormDraftStorage | null = defaultStorage(),
+  nowMs: number = Date.now()
+): void {
+  if (!storage) return;
+  try {
+    const raw = JSON.stringify({ v: 1, at: nowMs, data });
+    if (raw.length > DRAFT_MAX_BYTES) return;
+    storage.setItem(DRAFT_PREFIX + key, raw);
+  } catch {
+    // A full or blocked store must never break typing in the form.
+  }
+}
+
+/** Drops the draft for `key` (after a save, or when the keeper discards it). */
+export function clearFormDraft(
+  key: string,
+  storage: FormDraftStorage | null = defaultStorage()
+): void {
+  try {
+    storage?.removeItem(DRAFT_PREFIX + key);
+  } catch {
+    // Blocked storage: the draft simply stays unreadable.
+  }
+}

@@ -71,8 +71,6 @@ import {
   runSqliteTransaction,
   writeRowsInTransaction,
 } from './sqliteMutationHelpers';
-import { logDiagnosticEvent } from './crashLogger';
-import { createSqlJsStatic } from './webSqliteRuntime';
 
 /** Older browsers the boot guard still accepts have no structuredClone; JSON is enough for the fallback. */
 function cloneFallbackSnapshot(snapshot: WorkspaceSnapshot): WorkspaceSnapshot {
@@ -88,54 +86,61 @@ export abstract class WebSqliteEntityWrites {
   protected abstract withLockedWrite(
     reason: string,
     mutate: () => void,
-    mirrorSnapshot?: WorkspaceSnapshot
+    mirrorSnapshot?: WorkspaceSnapshot,
+    mirrorPatch?: (snapshot: WorkspaceSnapshot) => void
   ): Promise<void>;
+
+  /**
+   * Puts the in-memory database back to what is on disk after a refused save.
+   * The disk image is the pre-save herd (a failed write is put back before it
+   * reports), so reloading it is the rollback — no whole-image export before
+   * every edit (batch 11: that export plus the persist export doubled the
+   * image work of every save, and sql.js refuses to export inside the
+   * transaction that would have made a savepoint span the persist).
+   */
+  protected abstract restoreDbFromDisk(): Promise<void>;
 
   /**
    * Runs one entity write and puts the in-memory copy back when the disk write is refused. A row
    * left in memory after a refused save would otherwise ride along with the next successful save.
+   *
+   * The mutation itself runs in one transaction envelope, so a mutate that
+   * throws halfway leaves no partial rows; a persist that throws reloads the
+   * disk image. Either way memory matches disk before the error surfaces.
    */
   private async withLockedWriteAndRollback(
     reason: string,
     mutate: () => void,
-    mirrorSnapshot?: WorkspaceSnapshot
+    mirrorSnapshot?: WorkspaceSnapshot,
+    mirrorPatch?: (snapshot: WorkspaceSnapshot) => void
   ): Promise<void> {
-    let beforeImage: Uint8Array | null = null;
     let beforeFallback: WorkspaceSnapshot | null = null;
+    let mutated = false;
     try {
       await this.withLockedWrite(
         reason,
         () => {
-          beforeImage = this.db ? this.db.export() : null;
           beforeFallback =
             !this.db && this.fallbackSnapshot ? cloneFallbackSnapshot(this.fallbackSnapshot) : null;
-          mutate();
+          if (this.db) {
+            const db = this.db;
+            runSqliteTransaction(db, () => mutate());
+          } else {
+            mutate();
+          }
+          mutated = true;
         },
-        mirrorSnapshot
+        mirrorSnapshot,
+        mirrorPatch
       );
     } catch (err) {
-      if (beforeImage) {
-        try {
-          const SQL = await createSqlJsStatic();
-          const restored = new SQL.Database(beforeImage);
-          if (this.db) {
-            try {
-              this.db.close();
-            } catch {
-              // Ignore close error on the refused write's in-memory database
-            }
-          }
-          this.db = restored;
-        } catch (restoreErr) {
-          logDiagnosticEvent({
-            level: 'error',
-            category: 'storage',
-            message: 'Failed to put the in-memory database back after a refused save',
-            error: restoreErr,
-          });
-        }
-      } else if (beforeFallback) {
+      if (beforeFallback) {
         this.fallbackSnapshot = beforeFallback;
+      } else if (mutated && this.db) {
+        // The mutation committed in memory but the disk write refused it:
+        // reload the disk image so the refused rows cannot ride along with
+        // the next successful save.
+        await this.restoreDbFromDisk();
       }
       throw err;
     }
@@ -165,13 +170,20 @@ export abstract class WebSqliteEntityWrites {
     sqliteWrite: (db: Database, value: T) => void,
     fallbackWrite: (snap: WorkspaceSnapshot, value: T) => void
   ): Promise<void> {
-    await this.withLockedWriteAndRollback(reason, () => {
-      if (this.db) {
-        sqliteWrite(this.db, item);
-      } else if (this.fallbackSnapshot) {
-        fallbackWrite(this.fallbackSnapshot, item);
-      }
-    });
+    await this.withLockedWriteAndRollback(
+      reason,
+      () => {
+        if (this.db) {
+          sqliteWrite(this.db, item);
+        } else if (this.fallbackSnapshot) {
+          fallbackWrite(this.fallbackSnapshot, item);
+        }
+      },
+      undefined,
+      // The same write, applied to the cached mirror snapshot instead of
+      // re-reading every table after the save (batch 11).
+      (snap) => fallbackWrite(snap, item)
+    );
   }
 
   private async saveEntityBatch<T extends { id: string }>(
@@ -181,13 +193,18 @@ export abstract class WebSqliteEntityWrites {
     fallbackWrite: (snap: WorkspaceSnapshot, values: T[]) => void
   ): Promise<void> {
     if (items.length === 0) return;
-    await this.withLockedWriteAndRollback(reason, () => {
-      if (this.db) {
-        writeRowsInTransaction(this.db, items, sqliteWrite);
-      } else if (this.fallbackSnapshot) {
-        fallbackWrite(this.fallbackSnapshot, items);
-      }
-    });
+    await this.withLockedWriteAndRollback(
+      reason,
+      () => {
+        if (this.db) {
+          writeRowsInTransaction(this.db, items, sqliteWrite);
+        } else if (this.fallbackSnapshot) {
+          fallbackWrite(this.fallbackSnapshot, items);
+        }
+      },
+      undefined,
+      (snap) => fallbackWrite(snap, items)
+    );
   }
 
   private async deleteEntity(
@@ -195,23 +212,35 @@ export abstract class WebSqliteEntityWrites {
     sqliteDelete: (db: Database) => void,
     fallbackDelete: (snap: WorkspaceSnapshot) => void
   ): Promise<void> {
-    await this.withLockedWriteAndRollback(reason, () => {
-      if (this.db) {
-        sqliteDelete(this.db);
-      } else if (this.fallbackSnapshot) {
-        fallbackDelete(this.fallbackSnapshot);
-      }
-    });
+    await this.withLockedWriteAndRollback(
+      reason,
+      () => {
+        if (this.db) {
+          sqliteDelete(this.db);
+        } else if (this.fallbackSnapshot) {
+          fallbackDelete(this.fallbackSnapshot);
+        }
+      },
+      undefined,
+      (snap) => fallbackDelete(snap)
+    );
   }
 
   async saveSettings(settings: WorkspaceSettings): Promise<void> {
-    await this.withLockedWriteAndRollback('saveSettings', () => {
-      if (this.db) {
-        upsertSettingsRow(this.db, settings);
-      } else if (this.fallbackSnapshot) {
-        this.fallbackSnapshot.settings = settings;
+    await this.withLockedWriteAndRollback(
+      'saveSettings',
+      () => {
+        if (this.db) {
+          upsertSettingsRow(this.db, settings);
+        } else if (this.fallbackSnapshot) {
+          this.fallbackSnapshot.settings = settings;
+        }
+      },
+      undefined,
+      (snap) => {
+        snap.settings = settings;
       }
-    });
+    );
   }
 
   async saveSpeciesProfile(profile: SpeciesProfile): Promise<void> {
@@ -320,6 +349,33 @@ export abstract class WebSqliteEntityWrites {
         this.fallbackSnapshot.animalReservations = (
           this.fallbackSnapshot.animalReservations || []
         ).filter((r) => !r.animalId || !idSet.has(r.animalId));
+      }
+    });
+  }
+
+  async replaceAnimalsWithStubsBatch(stubs: Animal[]): Promise<void> {
+    if (stubs.length === 0) return;
+    const ids = stubs.map((a) => a.id);
+    const idSet = new Set(ids);
+    await this.withLockedWriteAndRollback('replaceAnimalsWithStubsBatch', () => {
+      if (this.db) {
+        // One locked write persists both halves together; no delete-then-stub gap reaches disk.
+        writeRowsInTransaction(this.db, stubs, upsertAnimalRow);
+        deleteRowsForIds(this.db, ids, () => [
+          'DELETE FROM animal_photos WHERE animal_id = ?',
+          'DELETE FROM care_logs WHERE animal_id = ?',
+          'DELETE FROM wool_harvests WHERE animal_id = ?',
+          'DELETE FROM animal_reservations WHERE animal_id = ?',
+        ]);
+      } else if (this.fallbackSnapshot) {
+        const snap = this.fallbackSnapshot;
+        const drop = <T extends { animalId?: string }>(list: T[] | undefined) =>
+          (list || []).filter((x) => !x.animalId || !idSet.has(x.animalId));
+        snap.animals = this.upsertFallbackList(snap.animals, stubs);
+        snap.animalPhotos = drop(snap.animalPhotos);
+        snap.careLogs = drop(snap.careLogs);
+        snap.woolHarvests = drop(snap.woolHarvests);
+        snap.animalReservations = drop(snap.animalReservations);
       }
     });
   }

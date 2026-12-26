@@ -48,6 +48,8 @@ export interface OpfsTempZipBuildResult {
   totalImageBinaryBytes: number;
   /** Photos whose image data could not be read; the export message names them. */
   skippedPhotoCount: number;
+  /** Set when the archive passes the restore size cap, so the saved line can name it. */
+  oversizeWarning: string | null;
 }
 
 export type ArchiveWorkerRequest = (
@@ -136,6 +138,23 @@ const workerScope = self as unknown as {
   postMessage: (message: ArchiveWorkerResponse, transfer?: Transferable[]) => void;
 };
 
+/** A reply that cannot be cloned must still answer, with a plain error the client can read. */
+function safePostMessage(message: ArchiveWorkerResponse, transfer?: Transferable[]): void {
+  try {
+    workerScope.postMessage(message, transfer);
+  } catch {
+    try {
+      workerScope.postMessage({
+        id: message.id,
+        ok: false,
+        error: 'Archive worker result could not be sent back to the app.',
+      });
+    } catch {
+      // Silent: the channel itself is gone; the client timeout/reset path owns recovery.
+    }
+  }
+}
+
 function concatChunks(chunks: Uint8Array[], totalBytes: number): Uint8Array {
   const out = new Uint8Array(totalBytes);
   let offset = 0;
@@ -167,6 +186,7 @@ async function runStreamedZipInWorker(
           binderCount: staged.meta.binderCount,
           totalImageBinaryBytes: staged.meta.totalImageBinaryBytes,
           skippedPhotoCount: staged.meta.skippedPhotoCount,
+          oversizeWarning: staged.meta.oversizeWarning ?? null,
         },
         transfer: [],
       };
@@ -190,6 +210,7 @@ async function runStreamedZipInWorker(
       binderCount: meta.binderCount,
       totalImageBinaryBytes: meta.totalImageBinaryBytes,
       skippedPhotoCount: meta.skippedPhotoCount,
+      oversizeWarning: meta.oversizeWarning ?? null,
     },
     transfer: [bytes.buffer],
   };
@@ -206,7 +227,7 @@ async function handleWorkerRequest(req: ArchiveWorkerRequest): Promise<void> {
         req.filterSpecies,
         req.extraMeta
       );
-      workerScope.postMessage(
+      safePostMessage(
         { id: req.id, ok: true, result },
         [result.bytes.buffer]
       );
@@ -217,13 +238,13 @@ async function handleWorkerRequest(req: ArchiveWorkerRequest): Promise<void> {
       const { result, transfer } = await runStreamedZipInWorker('archive', (onChunk) =>
         streamCompleteBackupZipArchive(req.snapshot, onChunk, req.filterSpecies, req.extraMeta)
       );
-      workerScope.postMessage({ id: req.id, ok: true, result }, transfer);
+      safePostMessage({ id: req.id, ok: true, result }, transfer);
       return;
     }
 
     if (req.kind === 'buildPhotosOnlyZip') {
       const result = buildPhotosOnlyZipArchive(req.snapshot, req.filterSpecies);
-      workerScope.postMessage(
+      safePostMessage(
         { id: req.id, ok: true, result },
         [result.bytes.buffer]
       );
@@ -234,7 +255,7 @@ async function handleWorkerRequest(req: ArchiveWorkerRequest): Promise<void> {
       const { result, transfer } = await runStreamedZipInWorker('photos-archive', (onChunk) =>
         streamPhotosOnlyZipArchive(req.snapshot, onChunk, req.filterSpecies)
       );
-      workerScope.postMessage({ id: req.id, ok: true, result }, transfer);
+      safePostMessage({ id: req.id, ok: true, result }, transfer);
       return;
     }
 
@@ -244,7 +265,7 @@ async function handleWorkerRequest(req: ArchiveWorkerRequest): Promise<void> {
         req.fileName,
         req.fallbackSettings
       );
-      workerScope.postMessage({ id: req.id, ok: true, result });
+      safePostMessage({ id: req.id, ok: true, result });
       return;
     }
 
@@ -254,13 +275,13 @@ async function handleWorkerRequest(req: ArchiveWorkerRequest): Promise<void> {
         req.existingSnapshot,
         req.options
       );
-      workerScope.postMessage({ id: req.id, ok: true, result });
+      safePostMessage({ id: req.id, ok: true, result });
       return;
     }
 
     if (req.kind === 'buildSupportBundleZip') {
       const result = buildSupportBundleZipArchive(req.params);
-      workerScope.postMessage(
+      safePostMessage(
         { id: req.id, ok: true, result },
         [result.bytes.buffer]
       );
@@ -282,7 +303,7 @@ async function handleWorkerRequest(req: ArchiveWorkerRequest): Promise<void> {
           schemaVersion: parsed.declaredSchemaVersion ?? undefined,
         }
       );
-      workerScope.postMessage({
+      safePostMessage({
         id: req.id,
         ok: true,
         result: { parsed, inspection },
@@ -290,13 +311,14 @@ async function handleWorkerRequest(req: ArchiveWorkerRequest): Promise<void> {
       return;
     }
 
-    workerScope.postMessage({
+    safePostMessage({
       id: (req as { id: string }).id,
       ok: false,
       error: 'Unsupported archive worker operation.',
     });
   } catch (err) {
-    workerScope.postMessage({
+    // Reported to the client as a failed job; safePostMessage owns the fallback reply.
+    safePostMessage({
       id: req.id,
       ok: false,
       error: err instanceof Error ? err.message : String(err),

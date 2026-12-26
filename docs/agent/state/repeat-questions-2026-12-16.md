@@ -173,7 +173,7 @@ Change: **link only** — `AGENTS.md` §1 now links `docs/agent/rules/MEASURING.
   `JOB_8_NETWORK_AND_FULL_STORAGE_2026-12-16.md` (retired 2026-12-18): pointer to the slow-save fix.
 - `DONE_WITHOUT_CHECK_2026-12-16.md` (retired 2026-12-18) and
   `AskKim/buffy` `agent/archive/state/done-without-check-2026-12-16.md`: pointer to the ARBA badge wording fix.
-- `docs/agent/state/IDLE_WORK.md` (retired 2026-12-18): job 17 marked done with its proof line in
+- an idle-work page (retired 2026-12-18): job 17 marked done with its proof line in
   merge `d7b3cb9ba`.
 - `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`: job 17 marked done with its proof line.
 - `docs/agent/team/wire/bo.md`: one entry signed `bo`, and the rebuilt wire index.

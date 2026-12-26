@@ -216,7 +216,7 @@ export function CalendarScreen({
         <div
           role="group"
           aria-label="Calendar view"
-          className="inline-flex rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-0.5"
+          className="inline-flex gap-0.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-0.5"
         >
           {VIEWS.map((entry) => (
             <button
@@ -342,7 +342,9 @@ export function CalendarScreen({
                 )}
               </>
             ) : (
-              <p className="text-base text-[var(--workspace-muted)]">Select a day.</p>
+              <p className="text-base text-[var(--workspace-muted)]">
+                No day selected. Pick a day on the calendar to see its events.
+              </p>
             )}
           </aside>
         </div>
