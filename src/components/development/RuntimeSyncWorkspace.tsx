@@ -526,7 +526,7 @@ export function RuntimeSyncWorkspace({ deviceId, backupSyncStatus, cloudSyncStat
                 >
                   <div className="min-w-0">
                     <div className={`${CLASSES.e} truncate`}>{item.label}</div>
-                    <div className={CLASSES.y}>
+                    <div className={`${CLASSES.y} truncate`}>
                       {item.detail}
                     </div>
                   </div>
