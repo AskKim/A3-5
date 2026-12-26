@@ -46,7 +46,7 @@ import {
 
 const API = 'https://api.github.com';
 const POLL_INTERVAL_MS = 15_000;
-const DEFAULT_TIMEOUT_MS = 20 * 60_000;
+const DEFAULT_TIMEOUT_MS = 25 * 60_000;
 const MAIN = 'main';
 /**
  * Most commits one `land:batch` push queues. The Merge Train tries up to 16 clean branches in one

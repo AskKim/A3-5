@@ -627,15 +627,6 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         evidence: [{ path: 'src/domain/themePalette.ts', contains: 'lowContrastThemePairs' }],
       },
       {
-        id: 'decision-binder-default-in-backup',
-        title: 'Binder pages in the complete backup: on, off, or off past a herd size',
-        summary: 'Batch 11: per-backup checkbox (on by default), thumbnail embeds, restore-cap warning; binder still built whole per species.',
-        action: 'Choose: keep on-by-default, default off, or auto-uncheck past a stated animal count.',
-        doneWhen: 'Keeper confirms the binder default for big herds.',
-        tier: 'soft',
-        evidence: [{ path: 'src/components/hub/HubBackupPanel.tsx', contains: 'backup-include-binders' }],
-      },
-      {
         id: 'decision-save-coalescing-durability',
         title: 'Coalescing queued saves and the fallback mirror',
         summary: 'Batch 11 cut per-save work, but each save still persists and mirrors before reporting; coalescing would widen the tab-kill loss window.',
@@ -2707,7 +2698,6 @@ const REGISTER_SECTION_DEFS: readonly {
     title: 'Performance on a big herd',
     intro: 'Speed choices where the faster path trades against durability or what the keeper sees.',
     itemIds: [
-      'decision-binder-default-in-backup',
       'decision-save-coalescing-durability',
       'decision-thumbnail-visibility-budget',
     ],
