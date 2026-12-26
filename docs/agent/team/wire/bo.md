@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-26 00:22 CST — bo
+
+- Did: R11 cluster D dead exports: re-ran the Babel AST census on main 2cc7a80dd and found 24 runtime exports with no identifier read in another file; checked each for dynamic-import, glob, registry, string-path, test-double and source-string readers; deleted getGoogleCalendarRedirectUri and selectShellFacade (no reader), un-exported 21 internal-only names, and kept PEDIGREE_QR_GENERATIONS because the open owner-register row at humanAttentionRegister.ts:826 asks whether it applies or is retired; candidate count after is 1 kept, 0 removable.
+- Ref: State page docs/agent/state/PREFLIGHT-WARTS-R11-D-2026-12-26.md; measured tsc PASS, touched tests 25 files / 370 tests PASS, verify:test-baseline PASS (7414), verify:gates PASS, build PASS (precache 121 entries / 4682.58 KiB), verify:chunks PASS (107 chunks, 575 static edges, largest code chunk 367 KiB, precache 121 entries / 4685 KiB of 4686 KiB, boot 18 chunks / 1216 KiB); landed merge hash is reported in the AR round.
+- Do not repeat: Nothing from the owner unless the Merge Train refuses; no prompt, scorecard, deploy file, budget, keep-off list, AGENTS.md or packages/engine file was touched.
+
 ### 2026-12-25 23:44 CST — bo
 
 - Did: R11 cluster C prop plumbing: BreedingScreen now reads the 139-field BreedingScreenDeps object directly, HerdScreen passes one 72-field HerdOverlaysDeps object and one 86-field AnimalProfileViewDeps object instead of repeating the flat prop lists; all field names and values stay the same, the pairs have zero matching 8-line windows, and the two large receivers bind hot fields locally so keeper precache stays inside budget.

@@ -374,7 +374,7 @@ export function parseIsoDateParts(dateIso: string): [number, number, number] | n
 }
 
 /** Moves an ISO calendar day by whole months, clamping the day to the target month. */
-export function shiftIsoDateByMonths(dateIso: string, months: number): string {
+function shiftIsoDateByMonths(dateIso: string, months: number): string {
   const parts = parseIsoDateParts(dateIso);
   if (!parts) return '';
   const target = parts[0] * 12 + (parts[1] - 1) + months;
@@ -1591,7 +1591,7 @@ function normalizeCarrierProofTypePure(raw: unknown): ClearedCarrierProofType {
 /**
  * Normalizes and case-insensitively deduplicates `clearedCarrierOf` proof records.
  */
-export function normalizeClearedCarrierList(raw: unknown): ClearedCarrierRecord[] {
+function normalizeClearedCarrierList(raw: unknown): ClearedCarrierRecord[] {
   if (!Array.isArray(raw)) return [];
   const seen = new Set<string>();
   const out: ClearedCarrierRecord[] = [];

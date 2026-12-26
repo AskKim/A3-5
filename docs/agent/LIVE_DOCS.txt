@@ -1,4 +1,5 @@
 # A3-5 docs pages that must stay
+docs/agent/state/PREFLIGHT-WARTS-R11-D-2026-12-26.md — live reader: dated row R11 cluster D state page for the 2026-12-25 preflight-warts order, recording the Babel AST dead-export census (24 candidates), two deletions, 21 un-exports, the kept `PEDIGREE_QR_GENERATIONS` owner-register reason and measured checks; indexed in docs/README.md
 docs/agent/rules/REPORTING_RULES.md — rule: rules:load (reporting rules) and scripts/agent-rules.ts RULES
 docs/agent/state/PREFLIGHT-WARTS-R11-C-2026-12-26.md — live reader: dated row R11 cluster C state page for the 2026-12-25 preflight-warts order, naming the three prop-plumbing pairs, their typed deps objects (`BreedingScreenDeps`, `HerdOverlaysDeps`, `AnimalProfileViewDeps`) and field counts; indexed in docs/README.md
 docs/agent/state/PREFLIGHT-WARTS-R11-B-2026-12-26.md — live reader: dated row R11 cluster B state page for the 2026-12-25 preflight-warts order, naming each of the three switch sites, its handler table and its behaviour test; indexed in docs/README.md
