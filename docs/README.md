@@ -163,6 +163,7 @@ A page under `rules/` is never deleted alone: deleting it deletes a rule's expla
 - [`MODULE_KEEP_OFF.md`](./agent/state/MODULE_KEEP_OFF.md) — The keep-off list: the modules that may not quietly come back, the ruling or unproven claim behind each, and defect KOFF-1 with the check that proves it (`npm run verify:keep-off`, in the normal gates).
 - [`REMAINING_WORK.md`](./agent/state/REMAINING_WORK.md) — signpost: plans, work orders and handoffs live in `AskKim/staging` `plans/`; an open plan is claimed on the wire.
 - [`V3_TAG.md`](./agent/V3_TAG.md) — what the V3 tag means now: Kim's 2026-12-14 gate (a friend imports their own herd through CSV, uses the app a day without a dead end, gets data out and in whole; CSV in and out fully at V3), the Evans and Everbreed importers after V3 and before V4, Admin/Developer durability and Back Up Now, the device bar and the 2026-12-19 firm offline-fix tag block with Kim's one phone check not yet done, the testing to the end, and what is already proved and what is not. The tag is cut and published 2026-12-21 on `AskKim/Pedigree` `release` at `baadeb2`; rows that waited for it can start.
+- [`SHAPE-33-SAVE-TWICE-2026-12-26.md`](./agent/state/SHAPE-33-SAVE-TWICE-2026-12-26.md) — Shape 33 save-twice walk on base `main` `077d3ec59`: 8 keeper forms submitted twice in the browser, 0 duplicate rows after reload, and 1 duplicate-write defect fixed in `KindlingCsvImportCard.tsx` (confirm buttons now use `useAsyncSubmitLock`; failing-then-passing test added); `tsc --noEmit`, touched tests (10) and `npm run build` pass.
 
 
 

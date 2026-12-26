@@ -9,6 +9,7 @@
  */
 
 import { useRef, useState } from 'react';
+import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { formatCountNoun, generateUuid, type Animal, type BreedingRecord } from '../../domain/models';
 import {
   KINDLING_CSV_TOO_LARGE,
@@ -56,6 +57,7 @@ export function KindlingCsvImportCard({
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [result, setResult] = useState<KindlingImportResult | null>(null);
   const [busy, setBusy] = useState(false);
+  const saveSubmitLock = useAsyncSubmitLock({ postSettleCooldownMs: 250 });
   // A plan with sample-parent rows waits here for the keeper's choice; nothing is saved yet.
   const [pendingPlan, setPendingPlan] = useState<ReturnType<typeof planKindlingImport> | null>(
     null
@@ -80,20 +82,22 @@ export function KindlingCsvImportCard({
     const records = skipSampleParentRows
       ? plan.records.filter((record) => !sampleIds.has(record.id))
       : plan.records;
-    try {
-      await onSave(records);
-    } catch (err) {
-      // Shown to the keeper by failKindlingImport(); nothing else is logged here.
-      failKindlingImport(err);
-      return;
-    }
-    setResult({
-      imported: records.length,
-      existing: plan.existing,
-      skipped: plan.skipped,
-      sampleParentRecords: skipSampleParentRows ? 0 : plan.sampleParentRecords,
+    await saveSubmitLock.runLocked(async () => {
+      try {
+        await onSave(records);
+      } catch (err) {
+        // Shown to the keeper by failKindlingImport(); nothing else is logged here.
+        failKindlingImport(err);
+        return;
+      }
+      setResult({
+        imported: records.length,
+        existing: plan.existing,
+        skipped: plan.skipped,
+        sampleParentRecords: skipSampleParentRows ? 0 : plan.sampleParentRecords,
+      });
+      setPendingPlan(null);
     });
-    setPendingPlan(null);
   };
 
   const handleFile = async (file: File | undefined) => {
@@ -189,7 +193,7 @@ export function KindlingCsvImportCard({
               <button
                 key={label}
                 type="button"
-                disabled={busy}
+                disabled={busy || saveSubmitLock.isSubmitting}
                 onClick={onClick}
                 className="min-h-[44px] rounded-lg border px-3 py-1.5 text-xs font-medium"
               >
