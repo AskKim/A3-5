@@ -9,7 +9,7 @@
  * and an in-memory module override; no network, browser cache or real database is touched.
  */
 
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AnimalEditorModal } from '../AnimalEditorModal';
 import { AdminQuickAddPanel } from '../AdminQuickAddPanel';
@@ -213,6 +213,35 @@ describe('Admin Quick Add panel', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Add 1 quick-add rabbit$/i }));
     await waitFor(() => expect(adapter.saveAnimalsBatch).toHaveBeenCalledTimes(1));
     expect(adapter.saveAnimalsBatch.mock.calls[0]?.[0]).toHaveLength(1);
+  });
+
+  it('adds one batch when Add is double-tapped as a fast save settles', async () => {
+    const snapshot = makeSnapshot();
+    const adapter = {
+      saveAnimalsBatch: vi.fn(async (_rows: Animal[]) => undefined),
+      saveAnimalPhotosBatch: vi.fn(async (_rows: AnimalPhoto[]) => undefined),
+      deleteAnimalsBatch: vi.fn(async (_ids: string[]) => undefined),
+      deleteAnimalPhotosBatch: vi.fn(async (_ids: string[]) => undefined),
+    };
+    render(
+      <AdminQuickAddPanel
+        speciesProfile={makeSpeciesProfile('Rabbit')}
+        snapshot={snapshot}
+        adapter={adapter}
+        loadPack={async () => ({ photos: [], source: 'none' })}
+      />
+    );
+    fireEvent.click(screen.getByRole('button', { name: /^Admin Quick Add$/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^5$/ }));
+    const add = screen.getByRole('button', { name: /Add 5 quick-add rabbits/i });
+    fireEvent.click(add);
+    await waitFor(() => expect(adapter.saveAnimalsBatch).toHaveBeenCalledTimes(1));
+    fireEvent.click(add);
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    expect(adapter.saveAnimalsBatch).toHaveBeenCalledTimes(1);
   });
 
   it('adds qadd-tagged rabbits and Clear deletes only qadd rows', async () => {
