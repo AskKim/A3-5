@@ -271,6 +271,8 @@ Every door that reaches the Growth screen opened it at 390 and 1280 where the do
   `390-herd-bulk-door.png`, `1280-small-herd-growth-after-fix.png`,
   `390-small-herd-growth-after-fix.png`, `390-picker-filter-empty-after-fix.png`,
   `1280-goal-editor-empty-error-after-fix.png`.
-- **Checks:** `npx tsc --noEmit` exit 0; `npm run build` exit 0 (precache 121 entries /
-  4682.70 KiB); `npm run verify:gates` PASS, every gate in this half green. No dependency, deploy
-  file, budget, keep-off row, scorecard or `prompts/master_system_prompt.md` was touched.
+- **Checks:** on the final tree merged with main: `npx tsc --noEmit` exit 0; focused
+  `growthAndSurvivalLab.deep.render.test.tsx` 30 passed (30); `npm run build` exit 0 (precache
+  121 entries / 4659.49 KiB; the pre-merge branch build measured 4682.70 KiB before main's newer
+  lean-out landed); `npm run verify:gates` PASS, every gate in this half green. No dependency,
+  deploy file, budget, keep-off row, scorecard or `prompts/master_system_prompt.md` was touched.
