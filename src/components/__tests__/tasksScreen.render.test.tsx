@@ -552,6 +552,25 @@ describe('Tasks screen', () => {
     );
   });
 
+  it('shows an alert on the Task title when Add Task is submitted with no title and clears it when a title is typed', () => {
+    const { onSaveTask } = renderScreen({ tasks: [] });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add Task' }));
+    fireEvent.submit(screen.getByLabelText('Task title').closest('form') as HTMLFormElement);
+
+    const alert = screen.getByRole('alert');
+    expect(alert.textContent).toBe('Task title is required.');
+    const titleInput = screen.getByLabelText('Task title');
+    expect(titleInput.getAttribute('aria-invalid')).toBe('true');
+    expect(titleInput.getAttribute('aria-describedby')).toBe('err');
+    expect(document.getElementById('err')).toBe(alert);
+    expect(onSaveTask).not.toHaveBeenCalled();
+
+    fireEvent.change(titleInput, { target: { value: 'Fill water bottles' } });
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(titleInput.getAttribute('aria-invalid')).not.toBe('true');
+  });
+
   it('keeps the row and names it when the store refuses or throws on a tick', async () => {
     const openTask = task({ id: 'open-1', title: 'Fill water bottles' });
     const onToggleTaskCompleted = vi
