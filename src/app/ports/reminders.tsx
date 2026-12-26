@@ -19,7 +19,6 @@ import { createContext, useContext, type ReactNode } from 'react';
 import {
   buildReminderSchedule,
   type ReminderMilestoneInput,
-  type ReminderPriority,
   type ReminderScheduleSettings,
   type ReminderSnooze,
   type ReminderTaskInput,

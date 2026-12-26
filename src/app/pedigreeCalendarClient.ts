@@ -23,8 +23,6 @@ import {
   type GoogleCalendarDataSnapshot,
   type GoogleCalendarEventRecord,
   type GoogleCalendarEventSummary,
-  type GoogleCalendarOAuthCallbackResult,
-  type GoogleCalendarOAuthOptions,
   type GoogleCalendarOption,
   type GoogleCalendarPushResult,
   type GoogleCalendarUser,

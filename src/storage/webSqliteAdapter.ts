@@ -115,7 +115,6 @@ import {
   type SnapshotReadContext,
   type SnapshotReaderDeps,
 } from './sqliteSnapshotReaders';
-import { PEDIGREE_SQLITE_SCHEMA } from './sqliteSchema';
 import {
   runSqliteTransaction,
 } from './sqliteMutationHelpers';

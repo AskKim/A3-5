@@ -61,7 +61,6 @@ import {
   todayDateIso,
   UltrasoundResult,
   createEmptyAnimal,
-  WeightUnit,
 } from '../../domain/models';
 import {
   formatWeightInputValue,

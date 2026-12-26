@@ -96,7 +96,6 @@ import {
   Animal,
   WorkspaceSnapshot,
   CareLog,
-  CareLogType,
   getSpeciesIdentifierLabels,
   countSpeciesTestingRecords,
   collectSampleManagedAnimalIds,
@@ -106,8 +105,6 @@ import {
   safeNonNegNumber,
   SpeciesHerdViewMode,
   todayDateIso,
-  UltrasoundResult,
-  type WeightUnit,
 } from '../domain/models';
 import {
   formatWeightInputValue,
@@ -120,14 +117,11 @@ import {
 } from '../domain/alternativeCertificates';
 
 import {
-  BatchPrintOptions,
-  buildDefaultBatchPrintOptions,
   getBatchPrintLayoutSpec,
   resolveBatchPrintAnimals,
 } from '../domain/batchPrint';
 import { buildStockSheetPrintHtml } from '../domain/stockSheetPrint';
 import {
-  BreederShowcaseLayoutMode,
   buildBreederShowcaseFileName,
   generateBreederShowcaseHtml,
 } from '../domain/breederShowcase';
@@ -140,7 +134,6 @@ import {
   buildDefaultBreederContactLine,
   generateFormalPedigreeHtml,
   generateThermalCageCardHtml,
-  PedigreePrintOptions,
 } from '../domain/syncAndExports';
 
 import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
