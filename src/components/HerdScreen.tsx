@@ -975,6 +975,10 @@ export function HerdScreen({
   const checkedIdSet = useMemo(() => new Set(checkedIds), [checkedIds]);
   const filteredIds = useMemo(() => filteredAnimals.map((a) => a.id), [filteredAnimals]);
   const filteredIdSet = useMemo(() => new Set(filteredIds), [filteredIds]);
+  const visibleCheckedIds = useMemo(
+    () => checkedIds.filter((id) => filteredIdSet.has(id)),
+    [checkedIds, filteredIdSet]
+  );
   const allShownChecked =
     filteredIds.length > 0 && filteredIds.every((id) => checkedIdSet.has(id));
 
@@ -988,11 +992,18 @@ export function HerdScreen({
   const toggleSelectAllShown = () => {
     setConfirmBatchDelete(false);
     if (allShownChecked) {
-      setCheckedIds((prev) => prev.filter((id) => !filteredIdSet.has(id)));
+      setCheckedIds([]);
     } else {
       setCheckedIds((prev) => Array.from(new Set([...prev, ...filteredIds])));
     }
   };
+
+  useEffect(() => {
+    setCheckedIds((prev) => {
+      const next = prev.filter((id) => filteredIdSet.has(id));
+      return next.length === prev.length ? prev : next;
+    });
+  }, [filteredIdSet, setCheckedIds]);
 
   useEffect(() => {
     setShowLogForm(false);
@@ -1214,7 +1225,7 @@ export function HerdScreen({
 
   const openBatchPrintPreview = () => {
     const resolved = resolveBatchPrintAnimals(
-      checkedIds,
+      visibleCheckedIds,
       filteredAnimals,
       animals,
       speciesProfile.name
@@ -1229,7 +1240,7 @@ export function HerdScreen({
   /** The tick sheet rides the herd's own selection and the shared print preview: no picker, no state. */
   const openStockSheetPreview = () => {
     const resolved = resolveBatchPrintAnimals(
-      checkedIds,
+      visibleCheckedIds,
       filteredAnimals,
       animals,
       speciesProfile.name
@@ -1696,7 +1707,7 @@ export function HerdScreen({
           {/* Multi-Select Bulk Action Bar */}
           <HerdBulkActionBar
             {...{
-            checkedIds,
+            checkedIds: visibleCheckedIds,
             setCheckedIds,
             confirmBatchDelete,
             setConfirmBatchDelete,
