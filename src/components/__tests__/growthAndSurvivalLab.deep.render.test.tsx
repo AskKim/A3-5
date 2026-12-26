@@ -694,6 +694,62 @@ describe('GrowthAndSurvivalLab growth tab', () => {
       )
     ).toBeTruthy();
   });
+
+  it('keeps Growth and Survival controls at a 44 px minimum target', () => {
+    renderLab();
+
+    const minHeight = (el: HTMLElement) => {
+      expect(el.className, el.getAttribute('aria-label') || el.textContent || '').toContain(
+        'min-h-[44px]'
+      );
+    };
+    const growthControls: HTMLElement[] = [
+      screen.getByRole('tab', { name: /Comparative Rate of Gain/ }),
+      screen.getByRole('tab', { name: /Litter Survival & Parent Curves/ }),
+      screen.getByRole('button', { name: 'Clear Selection' }),
+      screen.getByRole('button', { name: 'Multi-Weighed' }),
+      screen.getByRole('searchbox', { name: 'Search Rabbits for growth chart' }),
+      screen.getByRole('combobox', { name: 'Filter comparison candidates by sex' }),
+      screen.getByRole('button', { name: /Edit Goal Curve/ }),
+      screen.getByRole('button', { name: /Weight at Age/ }),
+      screen.getByRole('button', { name: 'Rate of Gain (ADG)' }),
+      screen.getByLabelText('Filter animals by name, tattoo or breed'),
+      screen.getByLabelText('Sort animals'),
+    ];
+    growthControls.forEach(minHeight);
+    for (const label of [
+      screen.getByText('Include Archived / Sold / Past Stock').closest('label'),
+      screen.getByText(/Cohort Benchmark/).closest('label'),
+      screen.getByText(/Rabbit Target \/ Goal Curve/).closest('label'),
+    ]) {
+      expect(label?.className, label?.textContent || '').toContain('min-h-[44px]!');
+    }
+
+    fireEvent.click(screen.getByRole('button', { name: /Edit Goal Curve/ }));
+    const editorControls: HTMLElement[] = [
+      screen.getByLabelText('Goal checkpoint 1 age in days'),
+      screen.getByLabelText('Goal checkpoint 1 label'),
+      screen.getByRole('button', { name: 'Remove checkpoint 1' }),
+      screen.getByRole('button', { name: /Add Age Point/ }),
+      screen.getByRole('button', { name: /Save Goal Curve/ }),
+    ];
+    editorControls.forEach(minHeight);
+    fireEvent.click(screen.getByRole('button', { name: /Close Editor/ }));
+
+    const point = screen.getAllByRole('button', { name: /^Bella at 31 days/ })[0];
+    fireEvent.focus(point);
+    minHeight(screen.getByRole('button', { name: 'Clear chart point inspection' }));
+
+    fireEvent.click(screen.getByRole('tab', { name: /Litter Survival & Parent Curves/ }));
+    const survivalControls: HTMLElement[] = [
+      screen.getByRole('button', { name: /Maternal \(Doe\) Performance/ }),
+      screen.getByRole('button', { name: /Sire \(Buck\) Performance/ }),
+      screen.getByLabelText('Season:'),
+      screen.getByRole('button', { name: 'Bella' }),
+      screen.getAllByRole('button', { name: 'Log / Edit Litter Weights' })[0],
+    ];
+    survivalControls.forEach(minHeight);
+  });
 });
 
 describe('GrowthAndSurvivalLab survival tab', () => {

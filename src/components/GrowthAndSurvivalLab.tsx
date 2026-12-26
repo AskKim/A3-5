@@ -591,7 +591,7 @@ export function GrowthAndSurvivalLab({
             role="tab"
             aria-selected={activeTab === 'growth'}
             onClick={() => setActiveTab('growth')}
-            className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors inline-flex items-center gap-1.5 whitespace-nowrap ${
+            className={`min-h-[44px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors inline-flex items-center gap-1.5 whitespace-nowrap ${
               activeTab === 'growth'
                 ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
                 : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
@@ -605,7 +605,7 @@ export function GrowthAndSurvivalLab({
             role="tab"
             aria-selected={activeTab === 'survival'}
             onClick={() => setActiveTab('survival')}
-            className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors inline-flex items-center gap-1.5 whitespace-nowrap ${
+            className={`min-h-[44px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors inline-flex items-center gap-1.5 whitespace-nowrap ${
               activeTab === 'survival'
                 ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
                 : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
@@ -676,7 +676,7 @@ export function GrowthAndSurvivalLab({
                   onClick={() => setChartMode('weight')}
                   // A filter chip: it says which chart is showing, so a screen reader hears the state.
                   aria-pressed={chartMode === 'weight'}
-                  className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-medium whitespace-nowrap ${
+                  className={`min-h-[44px] px-3 py-1 rounded-lg text-xs font-medium whitespace-nowrap ${
                     chartMode === 'weight'
                       ? 'bg-[var(--workspace-surface)] text-[var(--workspace-ink)] border border-[var(--workspace-border)]'
                       : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
@@ -688,7 +688,7 @@ export function GrowthAndSurvivalLab({
                   type="button"
                   onClick={() => setChartMode('adg')}
                   aria-pressed={chartMode === 'adg'}
-                  className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-medium whitespace-nowrap ${
+                  className={`min-h-[44px] px-3 py-1 rounded-lg text-xs font-medium whitespace-nowrap ${
                     chartMode === 'adg'
                       ? 'bg-[var(--workspace-surface)] text-[var(--workspace-ink)] border border-[var(--workspace-border)]'
                       : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
