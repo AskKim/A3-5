@@ -541,6 +541,22 @@ describe('HomeSpeciesScreen — agenda', () => {
     ).toBeTruthy();
     expect(screen.getByText('Clear')).toBeTruthy();
   });
+
+  it('keeps the collapsed empty summary on the chosen horizon', () => {
+    renderHome({
+      snapshot: baseSnapshot({ tasks: [], breedings: [] }),
+    });
+    expect(
+      screen.getByText('Nothing in the next 7 days. Expand for Next 14 Days.')
+    ).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Week Ahead — Next 7 Days' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Next 14 Days' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Week Ahead — Next 14 Days' }));
+    expect(
+      screen.getByText('Nothing in the next 14 days. Add a task in Tasks to see it here.')
+    ).toBeTruthy();
+    expect(screen.queryByText(/Expand for Next 14 Days/)).toBeNull();
+  });
 });
 
 describe('HomeSpeciesScreen — Week Ahead calendar buttons', () => {
