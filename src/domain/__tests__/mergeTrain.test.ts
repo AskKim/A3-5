@@ -1409,3 +1409,150 @@ describe('CI health helpers', () => {
     );
   });
 });
+
+describe('merge-train LIVE_DOCS.txt and docs-only fast lane', () => {
+  it('resolves simultaneous pure additions in docs/agent/LIVE_DOCS.txt alongside docs/README.md', async () => {
+    const fx = setupBareFixture();
+    const baseSha = git(fx.dev, ['rev-parse', 'HEAD']);
+    writeFile(fx.dev, 'docs/agent/LIVE_DOCS.txt', 'docs/existing.md\n');
+    git(fx.dev, ['add', 'docs/agent/LIVE_DOCS.txt']);
+    git(fx.dev, ['commit', '-q', '-m', 'seed live docs']);
+    git(fx.dev, ['push', '-q', 'origin', 'main']);
+    const seededSha = git(fx.dev, ['rev-parse', 'HEAD']);
+
+    // Main adds one doc path and README row.
+    writeFile(fx.dev, 'docs/agent/LIVE_DOCS.txt', 'docs/existing.md\ndocs/from-main.md\n');
+    writeFile(
+      fx.dev,
+      'docs/README.md',
+      [
+        '# Documentation Index',
+        '',
+        '| Document | What it answers |',
+        '| --- | --- |',
+        '| [`existing.md`](./existing.md) | Existing page. |',
+        '| [`from-main.md`](./from-main.md) | Main page. |',
+        '',
+      ].join('\n')
+    );
+    git(fx.dev, ['add', '-A']);
+    git(fx.dev, ['commit', '-q', '-m', 'main doc']);
+    git(fx.dev, ['push', '-q', 'origin', 'main']);
+
+    // Queue branch forked from seededSha adds another doc path + shared path + README row.
+    git(fx.dev, ['checkout', '-q', '-b', 'doc-branch', seededSha]);
+    writeFile(fx.dev, 'docs/agent/LIVE_DOCS.txt', 'docs/existing.md\ndocs/from-branch.md\ndocs/from-main.md\n');
+    writeFile(
+      fx.dev,
+      'docs/README.md',
+      [
+        '# Documentation Index',
+        '',
+        '| Document | What it answers |',
+        '| --- | --- |',
+        '| [`existing.md`](./existing.md) | Existing page. |',
+        '| [`from-branch.md`](./from-branch.md) | Branch page. |',
+        '',
+      ].join('\n')
+    );
+    git(fx.dev, ['add', '-A']);
+    git(fx.dev, ['commit', '-q', '-m', 'branch doc']);
+    const branchSha = git(fx.dev, ['rev-parse', 'HEAD']);
+    git(fx.dev, ['push', '-q', 'origin', `${branchSha}:refs/heads/queue-1000-${branchSha.slice(0, 7)}`]);
+
+    expect(baseSha).not.toBe(seededSha);
+    const summary = await drainQueue({
+      cwd: fx.train,
+      skipNpmInstall: true,
+      skipRulesLoad: true,
+      runChecks: () => ({ ok: true, detail: 'ok' }),
+      setCommitStatus: async (u) => {
+        fx.statuses.push(u);
+      },
+      getMainCiRun: async () => ({ conclusion: 'success', id: 1 }),
+    });
+
+    expect(summary.landed).toBe(1);
+    expect(summary.quarantined).toBe(0);
+    const mergedLiveDocs = readFileSync(join(fx.train, 'docs/agent/LIVE_DOCS.txt'), 'utf8');
+    expect(mergedLiveDocs.match(/docs\/from-main\.md/g)?.length).toBe(1);
+    expect(mergedLiveDocs).toContain('docs/from-branch.md');
+    const mergedReadme = readFileSync(join(fx.train, 'docs/README.md'), 'utf8');
+    expect(mergedReadme).toContain('from-main.md');
+    expect(mergedReadme).toContain('from-branch.md');
+  });
+
+  it('quarantines non-additive edits to docs/agent/LIVE_DOCS.txt', async () => {
+    const fx = setupBareFixture();
+    writeFile(fx.dev, 'docs/agent/LIVE_DOCS.txt', 'docs/existing.md\n');
+    git(fx.dev, ['add', 'docs/agent/LIVE_DOCS.txt']);
+    git(fx.dev, ['commit', '-q', '-m', 'seed live docs']);
+    git(fx.dev, ['push', '-q', 'origin', 'main']);
+    const seededSha = git(fx.dev, ['rev-parse', 'HEAD']);
+
+    writeFile(fx.dev, 'docs/agent/LIVE_DOCS.txt', 'docs/existing-renamed-main.md\n');
+    git(fx.dev, ['add', 'docs/agent/LIVE_DOCS.txt']);
+    git(fx.dev, ['commit', '-q', '-m', 'main edit']);
+    git(fx.dev, ['push', '-q', 'origin', 'main']);
+
+    git(fx.dev, ['checkout', '-q', '-b', 'edit-branch', seededSha]);
+    writeFile(fx.dev, 'docs/agent/LIVE_DOCS.txt', 'docs/existing-renamed-branch.md\n');
+    git(fx.dev, ['add', 'docs/agent/LIVE_DOCS.txt']);
+    git(fx.dev, ['commit', '-q', '-m', 'branch edit']);
+    const branchSha = git(fx.dev, ['rev-parse', 'HEAD']);
+    git(fx.dev, ['push', '-q', 'origin', `${branchSha}:refs/heads/queue-1000-${branchSha.slice(0, 7)}`]);
+
+    const summary = await drainQueue({
+      cwd: fx.train,
+      skipNpmInstall: true,
+      skipRulesLoad: true,
+      runChecks: () => ({ ok: true, detail: 'ok' }),
+      setCommitStatus: async (u) => {
+        fx.statuses.push(u);
+      },
+      getMainCiRun: async () => ({ conclusion: 'success', id: 1 }),
+    });
+
+    expect(summary.landed).toBe(0);
+    expect(summary.quarantined).toBe(1);
+    expect(summary.processed[0]?.reason).toContain('docs/agent/LIVE_DOCS.txt');
+  });
+
+  it('splits docs-only branches into their own fast-lane batch ahead of code branches', async () => {
+    const fx = setupBareFixture();
+    const baseSha = git(fx.dev, ['rev-parse', 'HEAD']);
+
+    git(fx.dev, ['checkout', '-q', '-b', 'code-b', baseSha]);
+    writeFile(fx.dev, 'src/code.ts', 'export const code = 1;\n');
+    git(fx.dev, ['add', '-A']);
+    git(fx.dev, ['commit', '-q', '-m', 'code']);
+    const codeSha = git(fx.dev, ['rev-parse', 'HEAD']);
+    git(fx.dev, ['push', '-q', 'origin', `${codeSha}:refs/heads/queue-1000-${codeSha.slice(0, 7)}`]);
+
+    git(fx.dev, ['checkout', '-q', '-b', 'doc-b', baseSha]);
+    writeFile(fx.dev, 'docs/note.md', '# Note\n');
+    git(fx.dev, ['add', '-A']);
+    git(fx.dev, ['commit', '-q', '-m', 'doc']);
+    const docSha = git(fx.dev, ['rev-parse', 'HEAD']);
+    git(fx.dev, ['push', '-q', 'origin', `${docSha}:refs/heads/queue-2000-${docSha.slice(0, 7)}`]);
+
+    const seenDocsOnly: boolean[] = [];
+    const summary = await drainQueue({
+      cwd: fx.train,
+      skipNpmInstall: true,
+      skipRulesLoad: true,
+      runChecks: (_cwd, context) => {
+        seenDocsOnly.push(Boolean(context?.docsOnly));
+        return { ok: true, detail: 'ok' };
+      },
+      setCommitStatus: async (u) => {
+        fx.statuses.push(u);
+      },
+      getMainCiRun: async () => ({ conclusion: 'success', id: 1 }),
+    });
+
+    expect(summary.landed).toBe(2);
+    expect(summary.quarantined).toBe(0);
+    expect(seenDocsOnly).toEqual([true, false]);
+  });
+});
