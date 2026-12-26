@@ -841,6 +841,29 @@ body:has([data-g]) [aria-label='Settings'] {
 @media (min-width: 16rem) and (max-width: 24rem) {
   .pedigree-pinch-viewport {
     scroll-snap-type: x mandatory;
+    scroll-padding-left: 12px;
+  }
+
+  .pedigree-pinch-viewport .ped-card {
+    scroll-snap-align: start;
+  }
+
+  /* 320 px 4-generation cards: the wrap rule above turns the ID and bottom row into two
+     lines. Trim the card metrics so the name stays at 10 px and every line stays inside
+     the 198 x 88 px border. The 390 px tree is outside this media query. */
+  .ped-card {
+    padding-top: 0.25rem;
+    padding-bottom: 0.25rem;
+  }
+
+  .ped-card .ped-id {
+    font-size: 9.5px;
+    line-height: 1.15;
+  }
+
+  .ped-bottom {
+    font-size: 9.5px;
+    line-height: 1.15;
   }
 }
 

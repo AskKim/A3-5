@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-26 13:40 CST — bo
+
+- Did: Re-implemented two lost layout fixes on fresh origin/main 86dd99b2e as one composite branch: the animal editor ownership row now uses a wrapping flex group with self-sized buttons (min-h-11 kept) in AnimalEditorSections.tsx, and the 320 px pedigree cards get the narrow card column media query in usePedigreeScreenBindings.tsx, a ped-bottom class in PedigreeCanvas.tsx, and the 320 px card padding and 9.5px/1.15 px ped-id and ped-bottom trim in index.css; 390 px and 195/98 px layouts unchanged.
+- Ref: tsc --noEmit exit 0; build exit 0; 8 focused pedigree and animal-editor render test files 177 tests pass; verify:gates PASS; only the four named files plus this wire entry changed.
+- Do not repeat: Nothing from the owner unless the Merge Train refuses.
+
 ### 2026-12-26 11:19 CST — bo
 
 - Did: Removed the five retired report pages on fresh origin/main efe15453b after submodule init (KEEPER_WALK_PHOTO_VIEWER_2026-12-26.md, KEEPER_WALK_SMALL_DIALOGS_2026-12-26.md, SHAPE-30-TAB-CLOSE-MID-WRITE-2026-12-26.md, SHAPE-37-CORRUPT-BACKUP-2026-12-26.md, SHAPE-62-LOCALE-AND-CLOCK-2026-12-26.md), removed their rows from docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt, and retargeted the four human queue rows that named the findings pages in HUMAN_QUEUE.md and src/domain/humanAttentionRegister.ts; the remaining shape 62 raw-clock and locale display items now live in docs/agent/state/REMAINING_WORK.md.
