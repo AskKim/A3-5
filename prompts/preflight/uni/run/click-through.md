@@ -1,6 +1,6 @@
 # Click-Through Journey Check
 
-**Last Updated:** December 2, 2026 **Execution & Standalone Mode:** Phase B (Anti-Gravity / Freebuff) \[REUSABLE\] in `pf-launcher-uni.md`; runnable standalone.
+**Last Updated:** December 2, 2026 **Execution & Standalone Mode:** Phase B (Anti-Gravity / Freebuff) \[REUSABLE\] in `pf-launcher.md`; runnable standalone.
 
 - **Step ID:** click-through
 - **Track & Lifecycle:** Phase B (antigravity | freebuff) \[REUSABLE\]; it needs a build and a browser, so it cannot run in Phase A

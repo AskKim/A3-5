@@ -26,8 +26,8 @@ import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameS
 import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 
-const LAUNCHER = 'prompts/preflight/uni/pf-launcher-uni.md';
-const TEMPLATE = 'prompts/preflight/uni/templates/pf-launcher-uni-clean.md';
+const LAUNCHER = 'prompts/preflight/uni/pf-launcher.md';
+const TEMPLATE = 'prompts/preflight/uni/templates/pf-launcher-clean.md';
 const CONFIG = 'prompts/preflight/uni/preflight.config.json';
 const STATE_PATH = 'docs/preflight-state.json';
 const REPORTS_DIR = 'prompts/preflight/uni/reports';

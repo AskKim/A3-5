@@ -25,6 +25,7 @@ import {
 import {
   CustomThemeColors,
   DEFAULT_WARM_THEME_COLORS,
+  resolveActiveThemeName,
 } from '../../domain/themePalette';
 import { sanitizeSafeRasterImageDataUrl } from '../../domain/inputSanitization';
 import { localSaveNotice } from '../../app/localSaveNotice';
@@ -476,6 +477,7 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
 
   const isDark = settings.themeMode === 'dark';
   const customColors: CustomThemeColors = settings.customColors || {};
+  const activeThemeName = resolveActiveThemeName(customColors);
 
   const activeColorValue = (key: keyof CustomThemeColors): string => {
     const val = customColors[key];
@@ -877,6 +879,7 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     saveNoticeTimerRef,
     isDark,
     customColors,
+    activeThemeName,
     activeColorValue,
     handleColorPick,
     handleApplyPreset,

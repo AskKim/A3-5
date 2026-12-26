@@ -82,12 +82,12 @@ const PAIRS: readonly PairRule[] = [
   { fg: 'danger', bg: 'surface', min: TEXT_MIN, what: 'error text on a card' },
   { fg: 'danger', bg: 'terracotta-tint', min: TEXT_MIN, what: 'error text on a warning panel' },
   { fg: 'on-danger', bg: 'danger', min: TEXT_MIN, what: 'text on a filled danger button' },
-  // Decision 2026-12-24-restore-alpha-1-warm-palette-and-picker: the restored alpha-1 soft borders
-  // and control border fail the 3:1 non-text floor in both themes; the palette wins.
-  // { fg: 'control-border', bg: 'canvas', min: NON_TEXT_MIN, what: 'control boundary on the page' },
-  // { fg: 'control-border', bg: 'surface', min: NON_TEXT_MIN, what: 'control boundary on a card' },
-  // { fg: 'control-border', bg: 'subtle', min: NON_TEXT_MIN, what: 'control boundary on a raised row' },
-  // { fg: 'control-border', bg: 'sage-tint', min: NON_TEXT_MIN, what: 'control boundary on a sage panel' },
+  // Decision 2026-12-24-add-accessible-high-contrast-palette: default-palette control borders clear
+  // the 3:1 non-text floor; the soft `border` pairs stay suspended for panels and chips.
+  { fg: 'control-border', bg: 'canvas', min: NON_TEXT_MIN, what: 'control boundary on the page' },
+  { fg: 'control-border', bg: 'surface', min: NON_TEXT_MIN, what: 'control boundary on a card' },
+  { fg: 'control-border', bg: 'subtle', min: NON_TEXT_MIN, what: 'control boundary on a raised row' },
+  { fg: 'control-border', bg: 'sage-tint', min: NON_TEXT_MIN, what: 'control boundary on a sage panel' },
   // { fg: 'border', bg: 'surface', min: NON_TEXT_MIN, what: 'card boundary on a card surface' },
   // { fg: 'border', bg: 'subtle', min: NON_TEXT_MIN, what: 'chip boundary on a raised row' },
 ];
@@ -99,10 +99,6 @@ const PAIRS: readonly PairRule[] = [
 const ACCESSIBLE_PAIRS: readonly PairRule[] = [
   ...PAIRS,
   { fg: 'terracotta', bg: 'terracotta-tint', min: TEXT_MIN, what: 'accent badge on its tint' },
-  { fg: 'control-border', bg: 'canvas', min: NON_TEXT_MIN, what: 'control boundary on the page' },
-  { fg: 'control-border', bg: 'surface', min: NON_TEXT_MIN, what: 'control boundary on a card' },
-  { fg: 'control-border', bg: 'subtle', min: NON_TEXT_MIN, what: 'control boundary on a raised row' },
-  { fg: 'control-border', bg: 'sage-tint', min: NON_TEXT_MIN, what: 'control boundary on a sage panel' },
   { fg: 'border', bg: 'surface', min: NON_TEXT_MIN, what: 'card boundary on a card surface' },
   { fg: 'border', bg: 'subtle', min: NON_TEXT_MIN, what: 'chip boundary on a raised row' },
 ];

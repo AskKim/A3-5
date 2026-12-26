@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Shape 21 — tap targets and contrast at phone width (2026-12-25)
 
-**Last-Edited Timestamp:** 2026-12-25
+**Last-Edited Timestamp:** 2026-12-26
 
 **Job:** idle work shape 21 from `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`: "Tap targets and contrast at phone width. Done when every control a thumb would miss is named with its size." Look only: no app code, no test, no gate, no prompt, no workflow file, no `AGENTS.md`.
 
@@ -42,8 +42,35 @@ All of these are controls whose only boundary is the 1 px `rgb(205, 196, 183)` b
 
 ### Landing
 
-**Commit:** `TBD` (this page, `docs/README.md` row and `docs/agent/LIVE_DOCS.txt` line only). **Merge on `main`:** `TBD`. **Train wait:** `TBD`.
+**Commit:** `bd0421f34` (this page, `docs/README.md` row and `docs/agent/LIVE_DOCS.txt` line only). **Merge on `main`:** `8d3bc601b`. **Train wait:** 96 seconds.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
 **Method.** One headless Chromium 159 context (Playwright 1.65.1) at 390 × 844, `hasTouch: true`, `isMobile: true`, against the keeper `dist/` served on port 3023. Getting Started finished with the sample mode radio (`getting-started-mode=sample`), then each screen was opened by its route (`/`, `/herd/`, `/breeding/`, `/tasks/`, `/settings/`) or by click (herd row `Copper Creek Firestorm`, `Edit`, `Add Rabbit` → `Keep both`). For each screen the script read every visible `button`, `a[href]`, `input`, `select`, `textarea`, `summary` and ARIA button/tab/link/checkbox/switch: bounding rect, computed border width/colour, effective background by compositing ancestor backgrounds, and for checkboxes the nearest `<label>` rect. Text contrast walked every visible text node with a range rect, resolved its computed colour over its composited background, and compared to 4.5:1 (normal) or 3:1 (font ≥ 24 px, or ≥ 18.66 px bold). Edge ratios are the 1 px border colour `rgb(205, 196, 183)` (or alert-button border) against the parent background: 1.24:1 on the warm alert surface `rgb(250, 245, 235)`, 1.43:1 on `rgb(250, 245, 235)`, 1.59:1 on `rgb(242, 233, 218)`. Counts: 29 home + 41 herd + 26 animal + 59 edit + 57 add + 27 breeding + 34 tasks + 44 settings = 317 control appearances; low edges 7 + 7 + 10 + 26 + 25 + 13 + 9 + 19 = 116. Text minima: 4.56 home/settings, 5.26 herd/breeding/tasks/animal/add, 4.61 edit. No app code, test, gate, prompt, workflow, `AGENTS.md` or Pedigree file changed.
+
+### Accessible High Contrast theme check (follow-up)
+
+**Count line: 116 edges failing on the default theme; 0 failing with Accessible High Contrast; lowest 3.77:1. Lowest text ratio 4.67:1 (passes 4.5:1).**
+
+Measured 2026-12-25 at 390 × 844 with touch on, same method and 8 screens as above, on keeper build `assets/index-C6ej2L8r.js` (`builtAt` `2026-12-25T23:39:16.140Z`, `commit` `52b97aa5`, `dev: false`). In Settings the script clicked the `Accessible High Contrast` theme card; the preset applied (page border token changed from `#CDC4B7` to `#807A74`, survives reload). On the page, no theme card shows a selected marker and the `Active Theme` tile still reads `Light · Warm Parchment`; only the computed colours confirm the preset.
+
+| Screen | Edges below 3:1 | Lowest edge ratio (control) | Lowest text ratio |
+| --- | --- | --- | --- |
+| Home | 0 | 3.77:1 (`Card & Panel Surface` swatch) | 4.67:1 |
+| Herd list | 0 | 3.77:1 (`Herd breed view`) | 5.53:1 |
+| Animal record | 0 | 3.77:1 (`Move to Species`) | 5.53:1 |
+| Edit animal form | 0 | 3.77:1 (`Move to Species`) | 4.83:1 |
+| Add animal form | 0 | 3.77:1 (`Move to Species`) | 5.53:1 |
+| Breeding | 0 | 3.77:1 (`Breeding Calendar`) | 5.53:1 |
+| Tasks | 0 | 3.77:1 (`Clear outdated and overdue tasks`) | 5.53:1 |
+| Settings | 0 | 3.77:1 (`Card & Panel Surface` swatch) | 4.67:1 |
+
+**What changes:** the 1 px border colour moves from `rgb(205, 196, 183)` to `rgb(128, 122, 116)` on a button (`Back to All Species`), a text field (herd search field), and a card (theme card). The theme meets the 3:1 edge line on all 8 screens.
+
+### Theme card selection (follow-up)
+
+**Cause:** the Settings labels (`Active Theme` tile and Appearance panel header) were hard-coded to `isDark ? 'Dark · Woodland' : 'Light · Warm Parchment'`, and the theme cards had no selected state; both ignored the stored `customColors` preset.
+
+**Fix:** added `resolveActiveThemeName` in `src/domain/themePalette.ts` to match the stored colours to a preset (empty means the default preset, a hand-edited colour means `Custom`), and reused it for the high-contrast check. `src/components/settings-sync/useSettingsSyncBindings.tsx` computes the active theme name. `src/components/settings-sync/AppearanceSection.tsx` marks the active card with `aria-pressed` and a sage ring. `src/components/settings-sync/SettingsOverviewPanel.tsx` shows the active theme name in the `Active Theme` tile.
+
+**Checked:** in headless Chromium at 390 × 844 on the built keeper app, clicked `Accessible High Contrast`: its card shows `aria-pressed="true"` and the sage ring, and the `Active Theme` tile reads `Accessible High Contrast` at once and after a reload. Existing Settings and theme tests pass, plus `npx tsc --noEmit` and `npm run verify:chunks`.

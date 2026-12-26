@@ -12,9 +12,9 @@ BASE="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 declare -A files=(
   [1CHn5xT3LkLSYes9S4huT-hM1bxJQgcWYs95HJwP9jSw]=preflight-state.schema.json.md
   [1AFurg0EpZjfLkOFHgj3LFMYsFf1VtAEKLY--EH7eojo]=human-review-needed.md
-  [10mHVCnacrcIpDtAy1DcoM2JwpXWqzZeGcTsFRL37FCY]=pf-launcher-uni-readme.md
-  [1tkDAPbSkU__nhNeupCfXOPTf3bbsay-VcWTN0kOBrm0]=pf-launcher-uni-wiring.md
-  [10U_zVl1DeIF-NkE2Mpj0tOLVGvE-rye_rGy7YaoV0Uo]=pf-launcher-uni.md
+  [10mHVCnacrcIpDtAy1DcoM2JwpXWqzZeGcTsFRL37FCY]=pf-launcher-readme.md
+  [1tkDAPbSkU__nhNeupCfXOPTf3bbsay-VcWTN0kOBrm0]=pf-launcher-wiring.md
+  [10U_zVl1DeIF-NkE2Mpj0tOLVGvE-rye_rGy7YaoV0Uo]=pf-launcher.md
   [1BxdWOIYf1rOlVkBiNMgwFAyHWoZRKW3CGWoVfAthtOg]=preflight.config.json
 )
 
@@ -30,7 +30,9 @@ declare -A rununi=(
   [12LvUI4vDIZP0DIW8_IaVfkIBuUL0VA406ZpK4W0WWUM]=crawl-guide.md
   [1yVmB_72XdDoznyUj9xn6m5d1JUbksLdeiTIhK3Cmw6E]=crawl-setup.md
   [1GQbZ098speKUnxCcqX2PtM4IOX_J_1pOlOJTZqxdF-c]=guardrails.md
-  [1CyYcqo7x5WUUyOy2FWKpQ23hdgwaAky2UMKmkqjIpV0]=release-check.md
+  # The old release-check Drive file now maps to the shell-free half; release-check-p2.md and the
+  # two split readmes need their own Drive ids the next time they are uploaded.
+  [1CyYcqo7x5WUUyOy2FWKpQ23hdgwaAky2UMKmkqjIpV0]=release-check-p1.md
   [1Rwp4uyWzxb_QOAdRWdy5SUO88IZHc7g0evbONQ8IOlE]=release-plan.md
   [1r8aBZEk-T8cioh3pZNN663jOVkkTGg5kGTNQCY3sbKw]=ver-update.md
 )
@@ -47,7 +49,7 @@ declare -A readfiles=(
   [1zk6P817up0_mqHGTCe7mDOrsGh9x407HyMFaOwEU8II]=crawl-guide-readme.md
   [1VCKFudjm-ny4Q6Cb_wqKmEmdYdO2igml-p8fYt6fan8]=crawl-setup-readme.md
   [1f8iwh-1UuoEMXWeSpOTTPzsqQ0h_XFO-mUmbezHeANc]=guardrails-readme.md
-  [1a25lRc0vBP5dJWGP_n56_ZILZimQJ4W4NFooRw9sm4g]=release-check-readme.md
+  [1a25lRc0vBP5dJWGP_n56_ZILZimQJ4W4NFooRw9sm4g]=release-check-p1-readme.md
   [1brcySNlXwcy9DAtZz3TdBhChM_cdIoKF-tmAsvdrANQ]=release-plan-readme.md
   [1lDwiprjY2U3G4Tg1Pv-b_vPBF8l70ZR-x6AlcNVwPrc]=ver-update-readme.md
 )
@@ -62,7 +64,7 @@ declare -A scripts=(
 )
 
 declare -A templates=(
-  [1N2mZ81qofbLXX-nNK8hAkytmSJuDHBLU]=pf-launcher-uni-clean.md
+  [1N2mZ81qofbLXX-nNK8hAkytmSJuDHBLU]=pf-launcher-clean.md
 )
 
 export_file(){

@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * Native app release freshness. The release tail that produces the Android APK and bundle refuses to
+ * Native app release freshness. The release track that produces the Android APK and bundle refuses to
  * run unless the preflight sweep is fresh for the version it is about to ship, and that version is the
  * wrapper's own `pedigree.wrapper.versionName`. The sweep itself is a launcher script
  * (`preflight-state.mjs`) and stays there; this suite owns the native app side of the check, which is
@@ -10,7 +10,7 @@
  *
  * The bullet once read "Sweep freshness" while still naming `preflight-run-context.mjs`, a script that
  * reports the phase-handoff fields and says nothing about whether the sweep finished. Whoever runs the
- * release tail - human or agent - trusts the label and runs the command, so the two have to be checked
+ * release track - human or agent - trusts the label and runs the command, so the two have to be checked
  * against each other by a gate instead of by eye. These tests pin the bullet to the script, the flag,
  * the reasons it promises and the payload a runner has to read, and they pin the wrapper version the
  * check is run for.
@@ -22,7 +22,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const ROOT = process.cwd();
-const RELEASE_CHECK_REL = 'prompts/preflight/uni/run/release-check.md';
+const RELEASE_CHECK_REL = 'prompts/preflight/uni/run/release-check-p2.md';
 const SWEEP_SCRIPT_REL = 'prompts/preflight/uni/scripts/preflight-state.mjs';
 const PHASE_SCRIPT_REL = 'prompts/preflight/uni/scripts/preflight-run-context.mjs';
 const GRADLE_PROPERTIES_REL = 'android-wrapper/wrapper.properties';
@@ -69,14 +69,13 @@ function scriptsNamedIn(line: string): string[] {
   );
 }
 
-/** The second half of the release check: the half a machine runs, which ships the native artifacts. */
+/** The machine half of the release check, which ships the native artifacts. */
 function machineHalf(): string {
-  const start = doc.indexOf('<!-- RELEASE_CHECK_2_START -->');
-  expect(start, `${RELEASE_CHECK_REL} has no second half`).toBeGreaterThanOrEqual(0);
-  return doc.slice(start);
+  expect(doc, `${RELEASE_CHECK_REL} is empty`).not.toBe('');
+  return doc;
 }
 
-describe('release runner — sweep freshness bullet', () => {
+describe('release track — sweep freshness bullet', () => {
   it('names the script that answers the question the label asks', () => {
     const named = scriptsNamedIn(freshnessBullet());
 
@@ -137,7 +136,7 @@ describe('release runner — sweep freshness bullet', () => {
   );
 });
 
-describe('release runner — the native version the freshness check is run for', () => {
+describe('release track — the native version the freshness check is run for', () => {
   it('ships the wrapper versionName that the freshness check is run against', () => {
     const versionName = wrapperProperties
       .match(/^pedigree\.wrapper\.versionName=(.+)$/m)?.[1]

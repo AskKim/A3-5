@@ -72,7 +72,7 @@ export function TeamworkViewerPage({ onBackToAdmin }: TeamworkViewerPageProps) {
         if (!cancelled) setContent(text);
       })
       .catch(() => {
-        if (!cancelled) setError('Could not load this file from the build. Reload the app and try again.');
+        if (!cancelled) setError('This file is not included in this build.');
       });
     return () => {
       cancelled = true;

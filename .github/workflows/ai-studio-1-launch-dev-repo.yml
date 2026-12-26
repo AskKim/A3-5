@@ -53,10 +53,12 @@ on:
 env:
   PROTECTED_REPOS: AskKim/Pedigree
   PROTECTED_BRANCHES: release,gh-pages,live
-  MAX_FILES: "1000"
+  # AI Studio's own hard cap is 1,000 files; Kim's working line is under 900. Warn at 875.
+  MAX_FILES: "900"
+  WARN_FILES: "875"
   KEEP_RULE_PROMPT: prompts/master_system_prompt.md
   # `aistudio-io/` is intentionally NOT in STRIP_DIRS: it is the two-way handoff folder for AI Studio.
-  STRIP_DIRS: ".cursor .githooks .github .roo android-wrapper apple-wrapper artifacts desktop-wrapper docs export fastlane import ios-wrapper old proof scripts sites upload"
+  STRIP_DIRS: ".cursor .githooks .github .roo android-wrapper apple-wrapper artifacts checks desktop-wrapper docs export fastlane import ios-wrapper old proof scripts sites upload"
   # vite.config.ts imports these from scripts/, so the build cannot run without them. They are
   # copied out before scripts/ is stripped and put back after, which keeps the tree lean.
   # install-git-hooks.mjs is here because package.json runs it from `prepare` on every npm ci;
@@ -219,9 +221,9 @@ jobs:
 
           # Strip non-AI-Studio root docs, legal/contributor files, linters, vitest configs, and foreign agent rules.
           rm -f \
-            .aider.conf.yml .clinerules .freebuffignore .nojekyll .oxlintrc.json .roorules .windsurfrules \
+            .aider.conf.yml .clinerules .env.example .freebuffignore .nojekyll .oxlintrc.json .roorules .windsurfrules \
             ARCHITECTURE.md CHANGELOG.md CLAUDE.md CONTRIBUTING.md DCO EXTRACTION_INVENTORY.md \
-            FREEBUFF.md KNOWLEDGE_BASE.md LICENSE LICENSE-APACHE MODULES.md NOTICE README.md ROADMAP.md \
+            FREEBUFF.md HUMAN_QUEUE.md KNOWLEDGE_BASE.md LICENSE LICENSE-APACHE MODULES.md NOTICE README.md ROADMAP.md \
             SECURITY.md THIRD_PARTY_NOTICES.md tsconfig.engine.json vitest.config.ts vitest.engine.config.ts \
             vitest.setup.jsdom.ts
 
@@ -237,15 +239,40 @@ jobs:
           find src -type d -name '__tests__' -prune -exec rm -rf {} + 2>/dev/null || true
           find src -type f \( -name '*.test.ts' -o -name '*.test.tsx' -o -name '*.spec.ts' -o -name '*.spec.tsx' -o -name 'README.md' \) -delete 2>/dev/null || true
 
-          IO_FILES=$(find aistudio-io -type f 2>/dev/null | wc -l | tr -d ' ')
-          FILE_COUNT=$(find . -maxdepth 10 -not -path './.git/*' -not -path './.git' -not -type d | wc -l | tr -d ' ')
+          # Strip non-runtime files: Admin team docs are read only by the dev-preview viewer
+          # (a keeper build hides Admin), while these domain helpers are imported only by tests
+          # and stripped scripts, never by the app build.
+          rm -rf src/app/adminDocs/team
+          rm -f \
+            src/app/adminDocs/storageStressSites.json \
+            src/domain/arbaIdentity.ts src/domain/engineNamePolicy.ts src/domain/moduleCatalog.ts \
+            src/domain/namingPolicy.ts src/domain/releaseCopyAudit.ts
+
+          # Each count treats a missing folder as 0 files, so a stripped folder cannot
+          # fail the step under `set -euo pipefail`.
+          IO_FILES=$({ find aistudio-io -type f 2>/dev/null || true; } | wc -l | tr -d ' ')
+          FILE_COUNT=$({ find . -maxdepth 10 -not -path './.git/*' -not -path './.git' -not -type d 2>/dev/null || true; } | wc -l | tr -d ' ')
           EXPECTED_SNAPSHOT_COUNT=$((FILE_COUNT + 1))
+          AREA_SRC=$({ find src -type f 2>/dev/null || true; } | wc -l | tr -d ' ')
+          AREA_PUBLIC=$({ find public -type f 2>/dev/null || true; } | wc -l | tr -d ' ')
+          AREA_SCRIPTS=$({ find scripts -type f 2>/dev/null || true; } | wc -l | tr -d ' ')
+          AREA_CHECKS=$({ find checks -type f 2>/dev/null || true; } | wc -l | tr -d ' ')
+          AREA_ROOT=$({ find . -maxdepth 1 -type f 2>/dev/null || true; } | wc -l | tr -d ' ')
           echo "io_files=${IO_FILES}" >> "$GITHUB_OUTPUT"
           echo "lean_tree_files=${FILE_COUNT}" >> "$GITHUB_OUTPUT"
           echo "expected_snapshot_files=${EXPECTED_SNAPSHOT_COUNT}" >> "$GITHUB_OUTPUT"
-          echo "Lean tree file count: ${FILE_COUNT} (aistudio-io/: ${IO_FILES}); expected snapshot file count (with .ai-studio-slim-meta.json): ${EXPECTED_SNAPSHOT_COUNT} (limit < ${MAX_FILES})"
+          echo "area_src_files=${AREA_SRC}" >> "$GITHUB_OUTPUT"
+          echo "area_public_files=${AREA_PUBLIC}" >> "$GITHUB_OUTPUT"
+          echo "area_scripts_files=${AREA_SCRIPTS}" >> "$GITHUB_OUTPUT"
+          echo "area_checks_files=${AREA_CHECKS}" >> "$GITHUB_OUTPUT"
+          echo "area_root_files=${AREA_ROOT}" >> "$GITHUB_OUTPUT"
+          echo "Lean tree file count: ${FILE_COUNT} (aistudio-io/: ${IO_FILES}); expected snapshot file count (with .ai-studio-slim-meta.json): ${EXPECTED_SNAPSHOT_COUNT} (Kim's line: under ${MAX_FILES}; AI Studio cap: 1,000)"
+          echo "Lean tree by area: src=${AREA_SRC}, public=${AREA_PUBLIC}, scripts=${AREA_SCRIPTS}, aistudio-io=${IO_FILES}, checks=${AREA_CHECKS}, root files=${AREA_ROOT}"
+          if [ "$EXPECTED_SNAPSHOT_COUNT" -ge "$WARN_FILES" ]; then
+            echo "::warning::Expected lean snapshot has ${EXPECTED_SNAPSHOT_COUNT} files. This is at or above Kim's ${WARN_FILES}-file warning line and is approaching Kim's ${MAX_FILES}-file line (AI Studio cap: 1,000)."
+          fi
           if [ "$EXPECTED_SNAPSHOT_COUNT" -ge "$MAX_FILES" ]; then
-            echo "::error::Expected lean snapshot has ${EXPECTED_SNAPSHOT_COUNT} files (must be < ${MAX_FILES} for AI Studio)."
+            echo "::error::Expected lean snapshot has ${EXPECTED_SNAPSHOT_COUNT} files (must be under Kim's ${MAX_FILES}-file line; AI Studio's own cap is 1,000)."
             exit 1
           fi
 
@@ -288,9 +315,12 @@ jobs:
 
           FILE_COUNT=$(git ls-files | wc -l | tr -d ' ')
           echo "tracked_files=${FILE_COUNT}" >> "$GITHUB_OUTPUT"
-          echo "Tracked git files in lean snapshot: ${FILE_COUNT} (limit < ${MAX_FILES})"
+          echo "Tracked git files in lean snapshot: ${FILE_COUNT} (Kim's line: under ${MAX_FILES}; AI Studio cap: 1,000)"
+          if [ "$FILE_COUNT" -ge "$WARN_FILES" ]; then
+            echo "::warning::Tracked file count is ${FILE_COUNT}. This is at or above Kim's ${WARN_FILES}-file warning line and is approaching Kim's ${MAX_FILES}-file line (AI Studio cap: 1,000)."
+          fi
           if [ "$FILE_COUNT" -ge "$MAX_FILES" ]; then
-            echo "::error::Tracked file count is ${FILE_COUNT} (>= ${MAX_FILES})."
+            echo "::error::Tracked file count is ${FILE_COUNT} (must be under Kim's ${MAX_FILES}-file line; AI Studio's own cap is 1,000)."
             exit 1
           fi
 
@@ -333,6 +363,11 @@ jobs:
           SOURCE_SHA: ${{ github.sha }}
           LEAN_TREE_FILES: ${{ steps.strip.outputs.lean_tree_files }}
           IO_FILES: ${{ steps.strip.outputs.io_files }}
+          AREA_SRC_FILES: ${{ steps.strip.outputs.area_src_files }}
+          AREA_PUBLIC_FILES: ${{ steps.strip.outputs.area_public_files }}
+          AREA_SCRIPTS_FILES: ${{ steps.strip.outputs.area_scripts_files }}
+          AREA_CHECKS_FILES: ${{ steps.strip.outputs.area_checks_files }}
+          AREA_ROOT_FILES: ${{ steps.strip.outputs.area_root_files }}
           EXPECTED_SNAPSHOT_FILES: ${{ steps.strip.outputs.expected_snapshot_files }}
           TRACKED_FILES: ${{ steps.snapshot.outputs.tracked_files }}
           BUILD_OUTCOME: ${{ steps.build.outcome }}
@@ -353,9 +388,14 @@ jobs:
             echo "| Mode | ${MODE_LABEL} |"
             echo "| Source | \`${SOURCE_REPO}@${SOURCE_REF}\` (\`${SOURCE_SHA:0:7}\`) |"
             echo "| Target | \`${TARGET_REPO:-unresolved}@${TARGET_BRANCH}\` |"
-            echo "| Resulting File Count | **${RESULT_COUNT} / ${MAX_FILES}** (lean tree: ${LEAN_TREE_FILES:-unknown}, \`aistudio-io/\`: ${IO_FILES:-0}) |"
+            echo "| Resulting File Count | **${RESULT_COUNT} / ${MAX_FILES}** (Kim's line: under ${MAX_FILES}; AI Studio cap: 1,000. Lean tree: ${LEAN_TREE_FILES:-unknown}, \`aistudio-io/\`: ${IO_FILES:-0}) |"
+            echo "| Warning Line | ${WARN_FILES} files (warn at 875 or more; fail at ${MAX_FILES} or more) |"
             echo "| Build Verification (\`verify_build=${VERIFY_BUILD}\`) | ${BUILD_OUTCOME:-skipped} |"
             echo "| Snapshot Step | ${SNAPSHOT_OUTCOME:-skipped} |"
+            echo ""
+            echo "**Limits:** AI Studio's own cap is 1,000 files. Kim's working line is under ${MAX_FILES} files, with a warning at ${WARN_FILES} files or more."
+            echo ""
+            echo "**Lean tree by area (before the metadata file):** src: ${AREA_SRC_FILES:-unknown}, public: ${AREA_PUBLIC_FILES:-unknown}, scripts: ${AREA_SCRIPTS_FILES:-unknown}, aistudio-io: ${IO_FILES:-unknown}, checks: ${AREA_CHECKS_FILES:-unknown}, root files: ${AREA_ROOT_FILES:-unknown}."
           } >> "$GITHUB_STEP_SUMMARY"
 
-          echo "Summary: mode='${MODE_LABEL}', source='${SOURCE_REPO}@${SOURCE_REF}', target='${TARGET_REPO:-unresolved}@${TARGET_BRANCH}', resulting_file_count='${RESULT_COUNT}/${MAX_FILES}'."
+          echo "Summary: mode='${MODE_LABEL}', source='${SOURCE_REPO}@${SOURCE_REF}', target='${TARGET_REPO:-unresolved}@${TARGET_BRANCH}', resulting_file_count='${RESULT_COUNT}/${MAX_FILES}', warn_at='${WARN_FILES}', ai_studio_cap='1000'."
