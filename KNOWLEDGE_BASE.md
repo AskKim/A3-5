@@ -1535,10 +1535,11 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-`docs/decisions/decisions.json` holds 145 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
+`docs/decisions/decisions.json` holds 146 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
 
 | Date | Decision |
 | --- | --- |
+| 2026-12-26 | On the new homepage, the up-down arrow controls stay small tap targets. This is an accepted accessibility override: the owner weighed keeping the arrows small against removing them and chose to keep them. Scorecards, keeper walks and tap-target checks must not raise these arrows as a defect. |
 | 2026-12-25 | Retired docs stay retired. AskKim/A3-5 keeps no walk pages, no findings pages, no evidence images, no dated report pages, no archive copies and no one-job state pages. A work chat or walk reports as text in its chat only. Images or screenshots go back only when Kim asks, and then to `AskKim/staging` under `workchat/<NAME>-<DATE>/`. `docs/agent/state/` keeps only the standing pages a real gate or rule reads. Do not re-add these folders or pages on a later job, and do not add a check or test that only guards report pages, screenshots or index rows. Git tags keep old copies; a pointer page earns nothing. The rule page is `docs/agent/rules/REPORTING_RULES.md`. All items that need human attention go into the human queue only. No other page holds an owner row. In pages a person reads, call it the human queue; do not call it the human register there. The one owner queue in code is `src/domain/humanAttentionRegister.ts`. |
 | 2026-12-24 | Never cause them data loss: destructive actions need safety copies and/or confirmation before they run, and an action that silently fails while reporting success is a bug, not a completed action. This builds on `2026-11-27-single-restore-orchestrator` and `2026-12-05-product-charter-and-data-ownership`. |
 | 2026-12-24 | Hand the user their choices: when data is ambiguous — for example a legacy weight notation that could be read more than one way — the app flags it and lets the keeper decide; the software does not silently guess. This builds on `2026-12-21-csv-dot-date-reading` and `2026-12-21-messy-import-weight-name-reader`. |
@@ -1550,7 +1551,6 @@ usually a scar.
 | 2026-12-23 | An edit to src/App.tsx, src/main.tsx or index.html must re-pin BOOT_ENTRY_LOCK_CHECKSUMS in src/domain/bootEntryLocks.ts in the same landing; a local check mirrors the boot-lock test and is not gated yet. |
 | 2026-12-23 | A change to a schema-guarded storage file must change the schema version in src/storage/webSqliteSchema.ts; a local check mirrors the CI schema-guard rule on a git range and is not gated yet. |
 | 2026-12-23 | A defect found by a walk gets one deterministic check that fails on today's code before its fix. While it is red, the check stays out of scripts/gates.json and out of docs/agent/known-red-tests.json (that list may only shrink), is marked pending fix with the defect id, and runs only by its own npm script; it passes only when the fix makes either guard fire. |
-| 2026-12-22 | An edit that adds or deletes lines in a document that other files cite by line number must check every inbound line-number pointer to that document. It must keep each number true or report each pointer that moved. When the citing file is `AGENTS.md`, the edit stops and asks the owner: a pointer that moved in `AGENTS.md` is hers to fix, and `AGENTS.md` is not edited without her explicit permission. |
 
 A full list is `docs/decisions/decisions.json`, checked by `npm run verify:decisions`; the prose record behind the four original architecture decisions stays in `docs/decisions/0001…0004-*.md`.
 

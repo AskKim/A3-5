@@ -1,60 +1,45 @@
 # WO-14: "First-Time Visitor" Guided Tour on Sample Herd
 
-- **Brainstorm ID:** `#46` (Tier 1 Quick Win — #4 easiest in `brainstorm-challenge.md`)
-- **Bucket:** `Now` (visible in keeper build — `home` & `dashboard` are `active`)
-- **Slices:** 1 small slice
-
-> +`WO-COMMON.md` (read once). Below: WO-specific only.
+- **Bucket:** `Now` (keeper build — `home` & `dashboard` are `active`) | **Slices:** 1
+- **Baseline:** Read `WO-COMMON.md` once first. Below: WO-specific only.
 
 ## Goal
-Offer an optional, calm, **4-card dismissible walkthrough** on `SpeciesDashboardScreen` when a keeper explores the sample herd (*1. Open an animal → 2. Try Bench → 3. Plan a breeding → 4. Remove sample herd when ready*) so brand-new users see the app's best tools in 60 seconds without reading manuals.
+Add an optional, calm, **4-card dismissible inline walkthrough** on `SpeciesDashboardScreen` in sample-herd mode so new users try Herd, Bench, and Breeding in 60 seconds without a manual.
 
-## Read first only
-1. `src/components/GettingStartedScreen.tsx` (lines 85–120 — understand how sample mode is launched)
-2. `src/components/SpeciesDashboardScreen.tsx` (lines 118–160 + search `sample` to find the existing boolean/flag for sample herd mode!)
+## Read first
+1. `src/components/GettingStartedScreen.tsx` (lines 85–120 — how sample mode is launched)
+2. `src/components/SpeciesDashboardScreen.tsx` (lines 118–160 + grep `sample` / `sampleManaged` for the real sample-mode flag)
 
-## Do NOT Touch
-- Do NOT point tour steps at **hidden** modules (`genetics`, `shows`, `crm`, `feed`, `cages`, `reports`)! Every step MUST link only to **active** keeper-build routes (`herd`, `bench`, `breeding`, `pedigree`, `tasks`, `settings`).
-- Do NOT trap focus in a full-screen blocking overlay — make it a calm, inline dismissible card at the top of the dashboard!
+## Do NOT
+- Do NOT link any step to **hidden** modules (`genetics`, `shows`, `crm`, `feed`, `cages`, `reports`) — active routes only (`herd`, `bench`, `breeding`, `pedigree`, `tasks`, `settings`), and skip any step whose route is hidden by the keeper's module choices.
+- Do NOT use a full-screen blocking overlay or trap focus.
+- Do NOT promise tour edits are kept (sample animals stay sample even if edited; offspring with a sample parent are sample and removed with the sample set).
+- Do NOT infer sample mode from animal count — use the real `sampleManaged` / sample-mode flag.
 
-## Design (copy exactly)
+## Spec
+- **Component `src/components/speciesDashboard/SampleHerdTourCard.tsx`:**
+  - Storage key: `'pedigree.sampleTour.v1'` (`{ dismissed: boolean; step: number }`).
+  - **Pre-decided reload rule:** once dismissed, tour **stays dismissed** even if sample herd is reloaded later (test this).
+  - Render **ONLY** when active workspace is in sample-herd mode AND `!dismissed`. If sample herd is removed mid-tour, card disappears cleanly with no dead buttons.
+  - **4 static cards** (plain English, 1 sentence each):
+    1. **Meet your sample animals** — *"Tap Herd to open an animal's card, photo, and pedigree."* → `Open Herd` (`herd`)
+    2. **Walk the barn with Bench** — *"Bench lets you log weights, nail trims, and quick notes down a row."* → `Try Bench` (`bench`)
+    3. **Check a breeding pair** — *"See estimated due dates and inbreeding (COI) before pairing two animals."* → `Open Breeding` (`breeding`)
+    4. **Ready for your real herd?** — *"Sample animals (and any edits or offspring from them) clear together when you remove the sample herd in Settings or Getting Started."* → `Got it, close tour` (`dismissed: true`)
+  - Controls: `Quick Tour · Step X of N`, **`Back`**, **`Next`**, route action button, **`Dismiss tour`** (easy to skip on Step 1). Persist `step` so returning from Bench resumes cleanly. Keep compact on small-height phones so primary actions stay visible.
 
-### Storage & Pure Steps (`src/components/speciesDashboard/SampleHerdTourCard.tsx`)
-Storage key: `'pedigree.sampleTour.v1'` (JSON `{ dismissed: boolean; step: number }`, wrapped in `try/catch`).
-Render **ONLY** when:
-1. Active workspace is in **sample herd** mode (use the real repo flag found in `SpeciesDashboardScreen.tsx`), AND
-2. `!dismissed`.
+## Slices
+- **Slice A:** Create `SampleHerdTourCard.tsx`, mount at top of `SpeciesDashboardScreen.tsx`, and add Vitest tests (active-route filtering, dismiss persists across sample reload, sample removal hides card).
 
-4 static cards (plain English, 1 sentence each):
-1. **Meet your sample animals** — *"Tap Herd to open an animal's card, photo, and pedigree."* → button `Open Herd` (`herd`)
-2. **Walk the barn with Bench** — *"Bench lets you log weights, nail trims, and quick notes down a row."* → button `Try Bench` (`bench`)
-3. **Check a breeding pair** — *"See estimated due dates and inbreeding (COI) before pairing two animals."* → button `Open Breeding` (`breeding`)
-4. **Ready for your real herd?** — *"When you're done exploring, clear the sample herd in Settings or Getting Started."* → button `Got it, close tour` (sets `dismissed: true`)
+## A11y (delta from WO-COMMON)
+- Container: `role="region"` `aria-label="Sample herd quick tour"`.
+- Dismiss button: clear text or `aria-label="Dismiss quick tour"`.
+- Step changes announce `"Step 2 of 4: Walk the barn with Bench"` via `aria-live="polite"`. Body `>= text-sm`.
 
-Controls on card:
-- Step label: `Quick Tour · Step X of 4`
-- **`Back`**, **`Next`**, route action button, and **`Dismiss tour`** (`×` / text button — always easy to skip on Step 1!).
-- Remember current step in `localStorage` so navigating to `Bench` and coming back lands on the next step cleanly.
+## Verify & Acceptance
+`npm run verify:fast && npm run verify:a11y-targets && npm run verify:reflow && npm run verify:layers && npm run build`
+Browser (`360px` + `1280px`): open sample dashboard, step cards 1–4, verify every route opens an active screen, dismiss, reload → stays dismissed.
+- [ ] Only active routes linked  [ ] Dismiss persists  [ ] Copy matches sample rules  [ ] No focus trap.
 
-## A11y (plus WO-COMMON baseline)
-- Card container: `role="region"` with `aria-label="Sample herd quick tour"`.
-- Every button: `min-h-11` (`>= 44px`).
-- Dismiss button has clear text or `aria-label="Dismiss quick tour"`.
-- Step changes announce `"Step 2 of 4: Walk the barn with Bench"` via `aria-live="polite"`.
-- Text size >= `text-sm` for body copy, strong contrast, zero horizontal overflow at `360px`.
-- Respect `prefers-reduced-motion: reduce` (no sliding transitions).
-
-## Verify
-```bash
-npm run verify:fast && npm run verify:a11y-targets && npm run verify:reflow && npm run verify:layers && npm run build
-```
-Visual check: at **360px** and **1280px**, open a sample herd dashboard, step through cards 1–4, verify every route button opens an active screen, dismiss tour, reload page, and verify it stays dismissed.
-
-Report per WO-COMMON; WO-specific: Reply in 3–5 short lines: files changed, sample-flag reused, browser check result, `Verified: PASS/FAIL`, `Need from you:`.
-
-## Addendum (2026-12-25)
-
-- **Changed since creation:** sample fixes landed — tour copy must match current truth: sample animals stay sample even if edited, animals with a sample parent are sample and removed with the set; removal warnings exist on creation doors. Don't promise tour edits are kept.
-- **Edge cases:** sample herd removed mid-tour (card disappears, no dead buttons); tour dismissed then sample reloaded (stays dismissed or reappears — pick one, test it); step route hidden by keeper's module choices (skip step); small-height phone card doesn't cover primary actions.
-- **Acceptance:** [ ] only active routes linked [ ] dismiss persists [ ] copy matches sample rules [ ] no focus trap.
-- **Stop if:** sample-mode flag not found — search sampleManaged helpers; don't infer from animal count.
+## Stop if
+Sample-mode flag is not found — search `sampleManaged` helpers; never infer from animal count.

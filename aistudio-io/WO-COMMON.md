@@ -1,7 +1,10 @@
-# WO-COMMON (part of every WO; read once)
-Design pre-decided; don't redesign. Missing decision=stop/report.
-Tokens: ONLY Read-first sections; grep symbols, no whole-file/repo scans, no re-reading audits/brainstorm. Verify paths by grep; moved→follow symbol, note it. Reuse named patterns; no new deps/abstractions/refactors. Batch edits/file; targeted tests, then WO verify once; no rerunning passes. Compact status, no dumps. Stop conditions=hard stops.
-Never data loss; keeper chooses, flag ambiguity, never guess; sample always sample; `9.5` decimal, `9#5`=9lb5oz. Unknowns→`src/domain/humanAttentionRegister.ts` human queue.
-Never touch boot files (`main.tsx`,`App.tsx`,`index.html`), engine pkg (pinned alpha.5, never edit/bump), `AGENTS.md`/`GEMINI.md`/`.ai-studio-slim-meta.json`. No `as any`/ts-ignore/alert/confirm. `queue-*` train only; never Pedigree/direct main.
-A11y: ≥44px, focus visible, labels, `role=status`, no color-only, no 360px overflow; phone+desktop, 0 console errors.
-Report 3–5 lines: files; WO check; browser if UI; `Verified: PASS|FAIL`; `Need from you:`.
+# WO-COMMON (read once; applies to every WO)
+
+- **Pre-decided:** Design is settled; do not redesign. Missing decision = stop and report.
+- **Tokens:** Read ONLY `Read first` windows; grep symbols (no whole-file/repo scans, no reading audits/brainstorms). If a file moved, follow the symbol and note it. Reuse named patterns; no new deps, abstractions, or unrequested refactors. Batch edits per file; run targeted tests first, then the WO `Verify` command once (no rerunning green checks). Stop after a finished slice if context/time is tight.
+- **Data & Domain:** Never lose data; keeper chooses; flag ambiguity, never guess. Sample animals stay sample (including offspring with a sample parent). Weights: `9.5` = decimal, `9#5` = 9lb 5oz (never reinterpret). Pure dates: `YYYY-MM-DD`, calendar math via `Date.UTC(y, m - 1, d + offset)`, reject impossible dates (no silent rollover, no `new Date(iso).toISOString()`). Unknowns → `src/domain/humanAttentionRegister.ts`.
+- **Storage & Concurrency:** Wrap all `localStorage` calls in `try/catch` with safe default fallback (private mode/quota full never crashes). Use guarded write paths (never overwrite newer edits from another tab).
+- **Hard Bans:** Never touch boot-locked files (`src/main.tsx`, `src/App.tsx`, `index.html`), `packages/engine` (pinned `alpha.5`; never edit/bump), `AGENTS.md`, `GEMINI.md`, `.ai-studio-slim-meta.json`, or `release`/Pages workflows. No `as any`, `@ts-ignore`, `@ts-expect-error`, `alert`/`confirm`/`prompt`, or `dangerouslySetInnerHTML`. Never weaken a gate, cap, or ceiling.
+- **A11y & UI Baseline:** Every control `min-h-11 min-w-11` (`>=44px`), explicit `<label htmlFor>`, visible `focus-visible`, `role="status"` `aria-live="polite"` confirmations, no color-only state, inline confirms focus `Cancel` + `Escape` cancels, respect `prefers-reduced-motion: reduce`, zero horizontal overflow at `360px`. Before landing UI, inspect `360px` + `1280px` with console open (0 errors).
+- **Landing:** Commit per slice. Run WO `Verify` + `npm run verify:landing-tree` + `node prompts/preflight/uni/scripts/gen-preflight.mjs --check`, then `npm run land` (`queue-*` train only; never Pedigree or direct `main`).
+- **Report (3–5 lines):** files changed; WO-specific check; browser result (if UI); `Verified: PASS|FAIL — <check>`; `Need from you:`.

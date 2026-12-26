@@ -1,93 +1,52 @@
 # WO-07: Global Quick-Jump Finder (`/` or Single Tap)
 
-- **Brainstorm ID:** `#3` (Rank #7 in `brainstorm-biggestwins.md`)
-- **Bucket:** `Now` (visible in keeper build — shell + active routes)
-- **Slices:** 2 small slices (Slice A pure index, Slice B lazy modal + triggers)
-
-> +`WO-COMMON.md` (read once). Below: WO-specific only.
+- **Bucket:** `Now` (keeper build — shell + active routes) | **Slices:** 2
+- **Baseline:** Read `WO-COMMON.md` once first. Below: WO-specific only.
 
 ## Goal
-Add a fast, 100% offline **Quick-Jump Finder** triggered by `/` or `Ctrl+K` on desktop, or a **Search** magnifier button on mobile — searching **animals** (name, ear #, tattoo), **open tasks**, **memo notes**, and **active screens** in one clean list. Built around a reusable provider contract so hidden modules contribute **zero bytes** when off and plug in automatically when enabled.
+Add a fast, offline **Quick-Jump Finder** (`/` or `Ctrl/Cmd+K` on desktop, **Find** button on mobile) searching active screens, animals (name, ear #, tattoo), open tasks, and memo notes — contributing zero bytes for hidden modules.
 
-## Read first only
-1. `src/components/ShortcutsHelpDialog.tsx` (full file, 135 lines — mirror its lazy-chunk pattern & `isRouteEnabled` check!)
-2. `src/components/PrimaryNav.tsx` (search header buttons / icons — read ±40 lines)
-3. `src/components/MobileBottomNav.tsx` (full or top 100 lines — see mobile bar layout)
-4. `src/app/moduleHiderIds.ts` (search `isRouteVisibleWithHidden` — do NOT edit!)
+## Read first
+1. `src/components/ShortcutsHelpDialog.tsx` (full file — mirror lazy-chunk mount & `isRouteEnabled` check)
+2. `src/components/PrimaryNav.tsx` (grep header buttons/icons — ±40 lines)
+3. `src/components/MobileBottomNav.tsx` (lines 1–100)
+4. `src/app/moduleHiderIds.ts` (grep `isRouteVisibleWithHidden` — read only)
 
-## Do NOT Touch
-- Do NOT import hidden modules (`shows`, `crm`, `feed`, `cages`, `journal`, `economics`, `genetics`) directly — respect `isRouteEnabled`!
-- Do NOT fire `/` or `Ctrl+K` shortcut while the user is typing inside `<input>`, `<textarea>`, `<select>`, or `contentEditable`!
+## Do NOT
+- Do NOT import hidden modules (`shows`, `crm`, `feed`, `cages`, `journal`, `economics`, `genetics`); respect `isRouteEnabled`.
+- Do NOT trigger `/` or `Ctrl/Cmd+K` while typing in `<input>`, `<textarea>`, `<select>`, or `contentEditable`.
+- Do NOT run background indexing on every keystroke outside the dialog or full-scan 25k herds per keystroke.
 
-## Design (copy exactly)
-
-### 1. Reusable Pure Search Contract (`src/domain/quickJumpIndex.ts`)
-Zero livestock terms required in core ranking — clean and tiny!
-```ts
-export type QuickJumpGroup = 'screen' | 'animal' | 'task' | 'note';
-export interface QuickJumpItem {
-  id: string;
-  group: QuickJumpGroup;
-  title: string;           // e.g. "Bramble (4B)"
-  subtitle?: string;       // e.g. "Rabbit · Active · Ear #4B"
-  keywords: string;        // Lowercase searchable blob (name, tattoo, ear#, route)
-  species?: string;
-}
-export function rankQuickJumpItems(
-  items: readonly QuickJumpItem[],
-  query: string,
-  limit = 25
-): QuickJumpItem[];
-```
-Scoring (simple & deterministic, zero fuzzy-lib dependencies needed!):
-1. Exact prefix match on `title` → highest score (`100`)
-2. Word-boundary / tattoo match inside `keywords` → (`70`)
-3. Substring match on `title` → (`50`)
-4. Substring match on `keywords` → (`25`)
-5. Blank query → return top active **Screens** first (quick jump hub!).
-
-### 2. Lazy Dialog (`src/components/QuickJumpDialog.tsx`)
-- Lazy-loaded chunk (same pattern as `ShortcutsHelpDialog` so boot bytes stay tiny!).
-- Single search input at top (auto-focused on open, generous `min-h-12`, clear `×` button for voice/phone users!).
-- Grouped result buttons showing plain text type badge (`Animal`, `Task`, `Screen`, `Memo`), title, and subtitle.
-- Clicking/pressing Enter navigates to the item's route/animal/task and closes cleanly.
-- Empty state: `"No matches for '<query>'. Try an ear #, name, or screen."`
-- Cap at `25` results so phones stay snappy even with 500+ animals.
-
-### 3. Triggers
-- Desktop keyboard: `/` (when not typing in a field) and `Ctrl+K` / `Cmd+K`.
-- Header / Mobile button: labeled **Find** / magnifier button (`aria-label="Quick jump search"`, `min-h-11 min-w-11`).
-- Keep `ShortcutsHelpDialog` untouched except optionally listing `/` / `Ctrl+K` in its table.
+## Spec
+- **Pure ranker `src/domain/quickJumpIndex.ts`** (zero DOM/React/fuzzy-lib deps):
+  ```ts
+  export type QuickJumpGroup = 'screen' | 'animal' | 'task' | 'note';
+  export interface QuickJumpItem {
+    id: string; group: QuickJumpGroup; title: string; subtitle?: string; keywords: string; species?: string;
+  }
+  export function rankQuickJumpItems(items: readonly QuickJumpItem[], query: string, limit = 25): QuickJumpItem[];
+  ```
+  - Deterministic scoring (treat `#`/regex chars literally, case-insensitive): exact prefix on `title` = `100`, word-boundary/tattoo in `keywords` = `70`, substring on `title` = `50`, substring on `keywords` = `25`. Blank query → active **Screens** first. Cap results at `25`.
+- **Lazy dialog `src/components/QuickJumpDialog.tsx`:**
+  - Build active-only items lazily when opening (active routes via `isRouteEnabled`, current/other species animals, open tasks, memo titles).
+  - Disambiguate duplicate names/tattoos in `subtitle` (e.g. `"Rabbit · Active · Ear #4B"`); label sample animals `"Sample"`; exclude or label deleted/archived animals; make species switch on cross-species jump explicit.
+  - Jumping to an animal MUST use the same navigation path as Herd list so **Back** returns to Herd and focus lands predictably.
+  - Auto-focus search input (`min-h-12`, clear `×`), position near top so Android keyboard doesn't cover results. Empty state: `"No matches for '<query>'. Try an ear #, name, or screen."`
+- **Triggers:** `/` (outside inputs), `Ctrl/Cmd+K`, and header/mobile magnifier button (`aria-label="Quick jump search"`). Mount alongside `ShortcutsHelpDialog` (optionally add `/` / `Ctrl+K` row there).
 
 ## Slices
+- **Slice A:** Create `src/domain/quickJumpIndex.ts` + Vitest tests (exact ear # beats substring, literal `#`/regex chars, blank → screens, cap 25, case-insensitive).
+- **Slice B:** Create lazy `src/components/QuickJumpDialog.tsx` + wire triggers & active-only providers in shell nav wrapper.
 
-### Slice A — Pure `quickJumpIndex.ts` + Unit Tests
-1. Create `src/domain/quickJumpIndex.ts` + Vitest tests (exact ear # beats substring, blank query returns screens, cap 25, case-insensitive).
+## A11y (delta from WO-COMMON)
+- Dialog: `role="dialog"` `aria-modal="true"` `aria-label="Quick jump finder"`.
+- Input: `role="combobox"` `aria-expanded="true"` `aria-controls` `aria-activedescendant` `aria-label="Search animals, tasks, and screens"`.
+- Keyboard: `ArrowDown`/`ArrowUp` highlight, `Enter` opens, `Escape` closes & restores focus to trigger. Result rows `min-h-12` (`>=48px`).
 
-### Slice B — `QuickJumpDialog.tsx` + Active Providers + Triggers
-1. Create `src/components/QuickJumpDialog.tsx` (lazy-loaded).
-2. Compose active-only items (active screens via `isRouteEnabled`, current species' animals, open tasks, memo titles) right before opening so zero background indexing cost runs while typing elsewhere!
-3. Wire `/` / `Ctrl+K` + magnifier button inside the existing shell nav wrapper (same mount home as `ShortcutsHelpDialog`).
+## Verify & Acceptance
+`npm run verify:fast && npm run verify:a11y-keyboard && npm run verify:a11y-targets && npm run verify:hidden-omission && npm run verify:chunks && npm run build`
+Browser (`360px` + `1280px`): test `/` and `Ctrl+K`, verify form inputs ignore `/`, jump to an ear # and press Back, confirm hidden routes absent.
+- [ ] Hidden routes never appear  [ ] Typing in inputs never triggers  [ ] Exact ear # beats substring  [ ] Back matches Herd list.
 
-## A11y (plus WO-COMMON baseline)
-- Dialog: `role="dialog"`, `aria-modal="true"`, `aria-label="Quick jump finder"`.
-- Input: `role="combobox"`, `aria-expanded="true"`, `aria-controls`, `aria-activedescendant`, `aria-label="Search animals, tasks, and screens"`.
-- Full keyboard support: `ArrowDown` / `ArrowUp` move active highlight, `Enter` opens, `Escape` closes and restores focus to trigger button.
-- Result rows: `min-h-12` (`>= 48px` tall) for thumb-friendly barn tapping.
-- Zero horizontal overflow at `360px` width; keep dialog near top of screen so Android soft keyboard doesn't cover results!
-- Respect `prefers-reduced-motion: reduce`.
-
-## Verify
-```bash
-npm run verify:fast && npm run verify:a11y-keyboard && npm run verify:a11y-targets && npm run verify:hidden-omission && npm run verify:chunks && npm run build
-```
-Visual check: at **360px** (with small-height keyboard simulation) and **1280px**, press `/` and `Ctrl+K`, verify typing inside a form input does NOT trigger it, verify jumping to an ear # opens the right animal, and confirm hidden routes never appear in results.
-
-Report per WO-COMMON; WO-specific: Reply in 3–5 short lines: files changed, keyboard & hidden-route check, browser result, `Verified: PASS/FAIL`, `Need from you:`.
-
-## Addendum (2026-12-25)
-
-- **Changed since creation:** back-button/herd-detail navigation and focus/live-region fixes landed in a11y batch — jumping to an animal must use the same navigation path as herd list (Back returns to herd), and focus lands predictably.
-- **Edge cases:** duplicate names/tattoos across species (subtitle disambiguates, species switch on jump is explicit); sample animals labelled Sample in results; deleted/archived animals excluded or labelled; query with `#`/regex chars treated literally; 25k herd — index built lazily, capped, no per-keystroke full scan.
-- **Acceptance:** [ ] hidden routes never appear [ ] typing in fields never triggers [ ] ear-# exact beats substring [ ] Back behaviour matches herd list.
-- **Stop if:** shell mount point moved — find ShortcutsHelpDialog's current home; don't touch boot files.
+## Stop if
+Shell mount point moved — locate `ShortcutsHelpDialog`'s current home; never touch boot files.
