@@ -768,6 +768,7 @@ export async function measureDeviceClockSkewOnLoad(
     if (!payload || typeof payload !== 'object') return null;
     return recordAcceptedResponseDateSkew(res);
   } catch {
+    // Offline or failed request: the clock cannot be checked, so record nothing and do not warn.
     return null;
   }
 }
