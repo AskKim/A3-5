@@ -11,7 +11,7 @@
  * `ReportBody`, so `buildReportBody`'s one-line-per-case dispatch is untouched.
  */
 import { ReportRow } from '../reportTypes';
-import { formatCurrencyCents, formatReadableDate, formatSexForSpecies, formatWeight, isAnimalActive } from '../../models';
+import { formatCurrencyCents, formatReadableDate, formatSexForSpecies, formatWeight, isAnimalActive, localDayIso } from '../../models';
 import { isIsoWithinRange, formatStageLabel } from '../reportHelpers';
 import type { ReportBody, ReportBodyHelpers, ReportContext } from '../reportContext';
 
@@ -51,7 +51,7 @@ export function maleIncomeReport(ctx: ReportContext, helpers: ReportBodyHelpers)
 
       const directSaleMatch =
         (male.status === 'Sold' || (male.salePriceCents || 0) > 0) &&
-        isIsoWithinRange(male.soldDateIso || male.updatedAt.slice(0, 10), dateFromIso, dateToIso);
+        isIsoWithinRange(male.soldDateIso || localDayIso(male.updatedAt), dateFromIso, dateToIso);
       const directSaleCents = directSaleMatch ? male.salePriceCents || 0 : 0;
 
       const totalGrossCents = studEarnedCents + directSaleCents;
@@ -136,7 +136,7 @@ export function femaleIncomeReport(ctx: ReportContext, helpers: ReportBodyHelper
         if (child.damId !== female.id) return false;
         if (child.status !== 'Sold' && (child.salePriceCents || 0) <= 0) return false;
         return isIsoWithinRange(
-          child.soldDateIso || child.updatedAt.slice(0, 10),
+          child.soldDateIso || localDayIso(child.updatedAt),
           dateFromIso,
           dateToIso
         );
@@ -148,7 +148,7 @@ export function femaleIncomeReport(ctx: ReportContext, helpers: ReportBodyHelper
 
       const directSaleMatch =
         (female.status === 'Sold' || (female.salePriceCents || 0) > 0) &&
-        isIsoWithinRange(female.soldDateIso || female.updatedAt.slice(0, 10), dateFromIso, dateToIso);
+        isIsoWithinRange(female.soldDateIso || localDayIso(female.updatedAt), dateFromIso, dateToIso);
       const directSaleCents = directSaleMatch ? female.salePriceCents || 0 : 0;
 
       const damBreedings = speciesBreedings.filter((b) => {
@@ -245,7 +245,7 @@ export function soldStockReport(ctx: ReportContext, helpers: ReportBodyHelpers):
         Boolean(a.buyerName?.trim());
       if (!isSold || !matchesFilter(a)) return false;
       return isIsoWithinRange(
-        a.soldDateIso || a.updatedAt.slice(0, 10),
+        a.soldDateIso || localDayIso(a.updatedAt),
         dateFromIso,
         dateToIso
       );

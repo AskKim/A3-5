@@ -32,7 +32,7 @@ import {
 import React, { useEffect, useRef, useState } from 'react';
 import { onBeforeUnload } from '@utils/browserUiHelpers';
 import { BackControl } from './BackControl';
-import { formatReadableDate, SpeciesProfile, todayDateIso } from '../domain/models';
+import { formatReadableDate, localDayIso, SpeciesProfile, todayDateIso } from '../domain/models';
 import {
   applyMemoFormatAction,
   MAX_SPECIES_MEMO_CHARS,
@@ -656,7 +656,7 @@ export function SpeciesMemoScreen({
           </span>
           <span>
             {persistedUpdatedAt
-              ? `Last saved ${formatReadableDate(persistedUpdatedAt.slice(0, 10))}`
+              ? `Last saved ${formatReadableDate(localDayIso(persistedUpdatedAt))}`
               : 'Stored locally on device'}
           </span>
         </div>

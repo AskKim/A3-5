@@ -227,6 +227,14 @@ export function todayDateIso(): string {
   return localDateIsoFromDate(new Date(nowEpochMs()));
 }
 
+/**
+ * Returns the local calendar date (`YYYY-MM-DD`) of an ISO instant in the device's zone,
+ * using the same local-date route as `todayDateIso()`.
+ */
+export function localDayIso(instantIso: string): string {
+  return localDateIsoFromDate(new Date(instantIso));
+}
+
 /** The latest care date allowed: the keeper's own device day, or the adjusted today when later. */
 export function recordDateUpperBoundIso(): string {
   const adjustedTodayIso = todayDateIso();
