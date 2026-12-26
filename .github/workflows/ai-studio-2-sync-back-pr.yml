@@ -71,6 +71,11 @@ on:
         type: boolean
         required: false
         default: true
+      wait_for_land:
+        description: "When landing_mode is 'queue', wait up to 20 min and report whether the commit landed on main or was quarantined. Off = finish fast with a Merge Train link."
+        type: boolean
+        required: false
+        default: false
 
 # ==============================================================================
 # ADJUSTABLE WORKFLOW CONFIGURATION
@@ -90,7 +95,7 @@ jobs:
   sync-back-pr:
     name: Sync Dev Repo Changes Back
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
     permissions:
       contents: write
       pull-requests: write
@@ -466,9 +471,12 @@ jobs:
           fi
 
           git commit -m "chore(sync): import AI Studio changes from ${DEV_REPO}@${DEV_BRANCH}"
+          COMMIT_SHA="$(git rev-parse HEAD)"
+          COMMIT_SHORT="$(git rev-parse --short=7 HEAD)"
+          echo "commit_sha=${COMMIT_SHA}" >> "$GITHUB_OUTPUT"
+          echo "commit_short=${COMMIT_SHORT}" >> "$GITHUB_OUTPUT"
 
           if [ "$LANDING_MODE" = "queue" ]; then
-            COMMIT_SHORT="$(git rev-parse --short=7 HEAD)"
             QUEUE_BRANCH="queue-$(date +%s%3N)-${COMMIT_SHORT}"
             echo "queue_branch=${QUEUE_BRANCH}" >> "$GITHUB_OUTPUT"
 
@@ -495,6 +503,54 @@ jobs:
             git push origin "HEAD:refs/heads/${PR_BRANCH}" --force
             echo "Pushed ${PR_BRANCH} for Pull Request."
           fi
+
+      - name: Wait for Merge Train landing
+        id: wait
+        if: ${{ steps.extract.outputs.changed == 'true' && !inputs.dry_run && steps.source.outputs.landing_mode == 'queue' && inputs.wait_for_land }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          COMMIT_SHA: ${{ steps.extract.outputs.commit_sha }}
+          COMMIT_SHORT: ${{ steps.extract.outputs.commit_short }}
+          QUEUE_BRANCH: ${{ steps.extract.outputs.queue_branch }}
+        run: |
+          set -euo pipefail
+          echo "Waiting up to 20 min for ${QUEUE_BRANCH} (${COMMIT_SHORT}) to land on ${BASE_BRANCH}..."
+
+          for attempt in $(seq 1 40); do
+            COMPARE_STATUS=$(gh api "repos/${GITHUB_REPOSITORY}/compare/${COMMIT_SHA}...${BASE_BRANCH}" --jq '.status // empty' 2>/dev/null || true)
+            if [ "$COMPARE_STATUS" = "ahead" ] || [ "$COMPARE_STATUS" = "identical" ]; then
+              echo "land_status=landed" >> "$GITHUB_OUTPUT"
+              echo "land_detail=Landed on ${BASE_BRANCH} (commit ${COMMIT_SHORT})." >> "$GITHUB_OUTPUT"
+              echo "SUCCESS: ${COMMIT_SHORT} is now on ${BASE_BRANCH}."
+              exit 0
+            fi
+
+            TRAIN_STATE=$(gh api "repos/${GITHUB_REPOSITORY}/commits/${COMMIT_SHA}/statuses" --jq '[.[] | select(.context == "merge-train")][0].state // empty' 2>/dev/null || true)
+            if [ "$TRAIN_STATE" = "failure" ] || [ "$TRAIN_STATE" = "error" ]; then
+              TRAIN_DESC=$(gh api "repos/${GITHUB_REPOSITORY}/commits/${COMMIT_SHA}/statuses" --jq '[.[] | select(.context == "merge-train")][0].description // "Merge Train quarantined this branch."' 2>/dev/null || echo "Merge Train quarantined this branch.")
+              echo "land_status=quarantined" >> "$GITHUB_OUTPUT"
+              echo "land_detail=${TRAIN_DESC}" >> "$GITHUB_OUTPUT"
+              echo "::error::Merge Train quarantined ${QUEUE_BRANCH}: ${TRAIN_DESC}"
+              exit 1
+            fi
+
+            FAILED_REF=$(gh api "repos/${GITHUB_REPOSITORY}/git/matching-refs/heads/failed-" --jq "[.[] | select(.ref | contains(\"${COMMIT_SHORT}\"))][0].ref // empty" 2>/dev/null || true)
+            if [ -n "$FAILED_REF" ]; then
+              FAILED_BRANCH="${FAILED_REF#refs/heads/}"
+              echo "land_status=quarantined" >> "$GITHUB_OUTPUT"
+              echo "land_detail=Quarantined on ${FAILED_BRANCH}." >> "$GITHUB_OUTPUT"
+              echo "::error::Merge Train quarantined ${QUEUE_BRANCH} onto ${FAILED_BRANCH}."
+              exit 1
+            fi
+
+            echo "Check ${attempt}/40: still waiting in Merge Train..."
+            sleep 30
+          done
+
+          echo "land_status=still-queued" >> "$GITHUB_OUTPUT"
+          echo "land_detail=Still waiting in Merge Train after 20 min; check the Merge Train runs link." >> "$GITHUB_OUTPUT"
+          echo "::warning::${QUEUE_BRANCH} is still waiting in the Merge Train after 20 minutes."
 
       - name: Open Pull Request on base branch
         id: pr
@@ -570,11 +626,14 @@ jobs:
         shell: bash
         env:
           DRY_RUN: ${{ inputs.dry_run }}
+          WAIT_FOR_LAND: ${{ inputs.wait_for_land }}
           DEV_REPO: ${{ steps.source.outputs.repo }}
           DEV_BRANCH: ${{ steps.source.outputs.dev_branch }}
           LANDING_MODE: ${{ steps.source.outputs.landing_mode }}
           PR_BRANCH: ${{ steps.source.outputs.pr_branch }}
           QUEUE_BRANCH: ${{ steps.extract.outputs.queue_branch }}
+          COMMIT_SHA: ${{ steps.extract.outputs.commit_sha }}
+          COMMIT_SHORT: ${{ steps.extract.outputs.commit_short }}
           CHANGED: ${{ steps.extract.outputs.changed }}
           APPLIED: ${{ steps.extract.outputs.applied }}
           RUNTIME_COUNT: ${{ steps.extract.outputs.runtime_count }}
@@ -582,6 +641,8 @@ jobs:
           SKIPPED_COUNT: ${{ steps.extract.outputs.skipped_count }}
           ANCHOR_MODE: ${{ steps.extract.outputs.anchor_mode }}
           ANCHOR_SHA: ${{ steps.extract.outputs.anchor_sha }}
+          LAND_STATUS: ${{ steps.wait.outputs.land_status }}
+          LAND_DETAIL: ${{ steps.wait.outputs.land_detail }}
           PR_URL: ${{ steps.pr.outputs.pr_url }}
           COMPARE_URL: ${{ steps.pr.outputs.compare_url }}
           EXTRACT_OUTCOME: ${{ steps.extract.outcome }}
@@ -596,6 +657,12 @@ jobs:
           TARGET_LABEL="\`${QUEUE_BRANCH:-queue-*}\` → \`${BASE_BRANCH}\` (Merge Train)"
           if [ "${LANDING_MODE:-queue}" = "pr" ]; then
             TARGET_LABEL="\`${PR_BRANCH:-unresolved}\` → \`${BASE_BRANCH}\` (PR)"
+          fi
+
+          TRAIN_URL="https://github.com/${GITHUB_REPOSITORY}/actions/workflows/land-queue.yml"
+          COMMIT_URL=""
+          if [ -n "${COMMIT_SHA:-}" ]; then
+            COMMIT_URL="https://github.com/${GITHUB_REPOSITORY}/commit/${COMMIT_SHA}"
           fi
 
           {
@@ -617,6 +684,27 @@ jobs:
                 echo "| Open PR Manually | [Compare \`${BASE_BRANCH}...${PR_BRANCH}\`](${COMPARE_URL}) |"
               fi
             elif [ -n "${QUEUE_BRANCH:-}" ]; then
-              echo "| Merge Train Queue | \`${QUEUE_BRANCH}\` (auto-landing onto \`${BASE_BRANCH}\`) |"
+              if [ -n "${COMMIT_URL}" ]; then
+                echo "| Merge Train Queue | \`${QUEUE_BRANCH}\` ([commit \`${COMMIT_SHORT}\`](${COMMIT_URL})) |"
+              else
+                echo "| Merge Train Queue | \`${QUEUE_BRANCH}\` |"
+              fi
+              echo "| Merge Train Status | [View Merge Train Runs](${TRAIN_URL}) |"
+              if [ "${WAIT_FOR_LAND}" = "true" ]; then
+                case "${LAND_STATUS:-}" in
+                  landed)
+                    echo "| Landing Result | **Landed on \`${BASE_BRANCH}\`** — ${LAND_DETAIL} |"
+                    ;;
+                  quarantined)
+                    echo "| Landing Result | **Quarantined** — ${LAND_DETAIL} |"
+                    ;;
+                  still-queued)
+                    echo "| Landing Result | **Still queued** — ${LAND_DETAIL} |"
+                    ;;
+                  *)
+                    echo "| Landing Result | Not checked |"
+                    ;;
+                esac
+              fi
             fi
           } >> "$GITHUB_STEP_SUMMARY"
