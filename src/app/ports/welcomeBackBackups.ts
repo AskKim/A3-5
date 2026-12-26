@@ -103,7 +103,7 @@ async function listOpfsIndexedBackups(options: {
     items.push({
       key: `${options.prefix}:${fileName || fallbackKey}`,
       label: fileName || options.fallbackLabel,
-      detail: `${animalCount} animals · ${photoCount} photos`,
+      detail: `${animalCount} animal${animalCount === 1 ? '' : 's'} · ${photoCount} photo${photoCount === 1 ? '' : 's'}`,
     });
   }
   return items;
@@ -138,7 +138,7 @@ export async function loadBrowserBackups(): Promise<BrowserBackupSummary[]> {
     items.push({
       key: `rolling:${backup.key}`,
       label: `Rolling backup · ${formatSavedDate(backup.savedAtIso)}`,
-      detail: `${backup.animalCount} animals · ${backup.photoCount} photos`,
+      detail: `${backup.animalCount} animal${backup.animalCount === 1 ? '' : 's'} · ${backup.photoCount} photo${backup.photoCount === 1 ? '' : 's'}`,
     });
   }
   for (const bundle of cold) items.push(bundle);

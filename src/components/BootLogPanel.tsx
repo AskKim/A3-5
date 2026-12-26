@@ -34,7 +34,9 @@ function entryTitle(entry: BootLogEntry): string {
           : entry.outcome === 'recovery_shown'
             ? 'recovery shown'
             : 'landed';
-    const size = entry.workspaceEmpty ? 'empty workspace' : `${entry.rowCount ?? 0} rows`;
+    const size = entry.workspaceEmpty
+      ? 'empty workspace'
+      : `${entry.rowCount ?? 0} row${(entry.rowCount ?? 0) === 1 ? '' : 's'}`;
     return `Boot ${entry.bootNumber} · ${size} · ${entry.seconds ?? 0} s · ${outcome}`;
   }
   return `${entry.kind === 'crash' ? 'Crash' : 'Notice'} · ${entry.raised ?? 'unknown'}`;
