@@ -30,6 +30,7 @@ import {
   HerdSortOption,
   useHerdFilterState,
 } from './herd/useHerdFilterState';
+import { useHerdBreedFilters } from './herd/useHerdBreedFilters';
 import {
   HERD_AGE_BRACKETS,
   HerdAgeGroup,
@@ -228,12 +229,18 @@ export function HerdScreen({
   // The species' herd view setting: every breed in one list, or a breed picker that opens already
   // sorted by breed. The Bench and the other screens keep their own behavior until this is proven.
   const herdViewMode = resolveSpeciesHerdView(settings, speciesProfile.name);
-  const [breedFilter, setBreedFilter] = useState('');
-  const [sexFilter, setSexFilter] = useState<'all' | 'Male' | 'Female'>('all');
-  const [ageFilter, setAgeFilter] = useState<HerdAgeFilter>('all');
-  const [breedMenuOpen, setBreedMenuOpen] = useState(false);
-  const breedMenuRef = useRef<HTMLDivElement | null>(null);
-  const breedMenuButtonRef = useRef<HTMLButtonElement | null>(null);
+  const {
+    breedFilter,
+    setBreedFilter,
+    sexFilter,
+    setSexFilter,
+    ageFilter,
+    setAgeFilter,
+    breedMenuOpen,
+    setBreedMenuOpen,
+    breedMenuRef,
+    breedMenuButtonRef,
+  } = useHerdBreedFilters();
 
   const effectiveWeightUnit = resolveSpeciesWeightUnit(speciesProfile, settings);
   const weightMeta = getWeightInputMeta(effectiveWeightUnit);
