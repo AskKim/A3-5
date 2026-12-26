@@ -180,8 +180,11 @@ export function useCollectionBackupImportActions(deps: CollectionActionsDeps) {
               'info',
               `photos-only archive merged "${fileName}" (+${photosAdded} added, ${photosUpdated} updated)`
             );
+            const refusedNote = parsed.readWarnings?.length
+              ? ` ${parsed.readWarnings.join(' ')}`
+              : '';
             notify(
-              `Photos archive merged: +${photosAdded} added, ${photosUpdated} updated${unmatchedSkipped > 0 ? ` (${unmatchedSkipped} unmatched skipped)` : ''}.`
+              `Photos archive merged: +${photosAdded} added, ${photosUpdated} updated${unmatchedSkipped > 0 ? ` (${unmatchedSkipped} unmatched skipped)` : ''}.${refusedNote}`
             );
             return;
           }
