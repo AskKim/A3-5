@@ -140,7 +140,7 @@ export function HomeSpeciesCard(
                       <div
                         role="group"
                         aria-label={`Reorder ${sp.name} card`}
-                        className="hs-reorder inline-flex items-center rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-0.5 shrink-0"
+                        className="hs-reorder inline-flex items-center gap-0.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-0.5 shrink-0"
                       >
                         {index > 1 && (
                           <button

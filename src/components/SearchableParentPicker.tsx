@@ -497,14 +497,14 @@ export function SearchableParentPicker({
                 <span className="min-w-0 truncate">
                   <span className="text-[var(--workspace-ink)]">{cand.name}</span>
                   {(showBlankTattooParens || cand.tattoo) && (
-                    <span className="font-mono text-[var(--workspace-muted)] ml-1.5">
+                    <>{' '}<span className="font-mono text-[var(--workspace-muted)]">
                       ({cand.tattoo})
-                    </span>
+                    </span></>
                   )}
                   {cand.breed && (
-                    <span className="text-[11px] text-[var(--workspace-muted)] ml-1.5">
+                    <>{' '}<span className="text-[11px] text-[var(--workspace-muted)]">
                       · {cand.breed}
-                    </span>
+                    </span></>
                   )}
                 </span>
                 <span className="inline-flex items-center gap-1 shrink-0">

@@ -1109,6 +1109,16 @@ body:has([data-g]) [aria-label='Settings'] {
   font-size: 18px;
 }
 
+/* Home hub card header: let the action cluster wrap below a name that would otherwise be
+   squeezed until a word such as "Rabbit" breaks across two lines on narrow cards. */
+.hs-head {
+  flex-wrap: wrap;
+}
+
+.hs-head > div:first-child {
+  min-width: 4.5rem;
+}
+
 /* Home hub species cards at true high zoom (200% of a 390 px phone and narrower; 195 px and
    98 px CSS widths): each card wraps its own header, alert and memo rows so Open Hub, View
    Breeding Record, Open Memo Pad, Open All species Memo Pad and the memo close button stay on

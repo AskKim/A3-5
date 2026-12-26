@@ -678,9 +678,12 @@ export function HerdCareJournal({
                       </>
                     )}
                     {log.showLegEarned && (
-                      <span className="text-[var(--workspace-terracotta)] ml-2 font-semibold">
-                        +{formatLegCount(1)}
-                      </span>
+                      <>
+                        {' '}
+                        <span className="text-[var(--workspace-terracotta)] font-semibold">
+                          +{formatLegCount(1)}
+                        </span>
+                      </>
                     )}
                   </div>
                   <div className="text-[var(--workspace-muted)]">

@@ -170,8 +170,8 @@ export function DeviceCapabilityCard({
           <div className="min-w-0">
             <span className="font-semibold text-[var(--workspace-ink)]">
               Device Capability: {definition.shortLabel}
-            </span>
-            <span className="text-[var(--workspace-muted)] ml-2 hidden sm:inline">
+            </span>{' '}
+            <span className="text-[var(--workspace-muted)] hidden sm:inline">
               {definition.title}
             </span>
           </div>
