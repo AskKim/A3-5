@@ -745,11 +745,11 @@ export function PairingComparisonMatrix({
                                     <span className="truncate text-[var(--workspace-ink)]" title={`${bn.name} (${bn.tattoo})`}>
                                       <span className="font-medium">{bn.name}</span>
                                       {bn.tattoo ? (
-                                        <span className="font-mono text-[10px] text-[var(--workspace-muted)] ml-1">
+                                        <>{' '}<span className="font-mono text-[10px] text-[var(--workspace-muted)]">
                                           ({bn.tattoo})
-                                        </span>
-                                      ) : null}
-                                      <span className="text-[10px] text-[var(--workspace-muted)] ml-1">
+                                        </span></>
+                                      ) : null}{' '}
+                                      <span className="text-[10px] text-[var(--workspace-muted)]">
                                         {bn.sireAppearances}S/{bn.damAppearances}D
                                       </span>
                                     </span>
