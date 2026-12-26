@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-26 07:30 CST — bo
+
+- Did: Deduped shouldMaskFlip on fresh origin/main 7d39bd1d8: packages/engine qrDecoder and qrCodec copies moved to one qrMask owner (engine branch freebuff/c3a9b79c8022064ac0b318da commit 5e0758a); left escapeCsvCell and gfMultiply open because their copies differ (20,000 vs 32,000 cap; table lookup vs bit loop).
+- Ref: shouldMaskFlip owner is packages/engine/src/engine/primitives/qrMask.ts; engine submodule now pinned to 5e0758a.
+- Do not repeat: EscapeCsvCell and gfMultiply need an owner decision; engine branch may need owner merge/publish.
+
 ### 2026-12-26 06:38 CST — bo
 
 - Did: Retry keeper walk of Home and the litters list on AskKim/A3-5 fresh origin/main 7dd878249 after submodule init, at 390x844 touch on and 1280x800 with an empty workspace, a small own herd (3 rabbits, 1 pairing) and the sample Rabbit herd; 14 numbered rows in docs/agent/findings/KEEPER_WALK_HOME_AND_LITTERS_2026-12-26.md with the state page, README rows, LIVE_DOCS lines and 71 screenshots under docs/agent/state/keeper-walk-home-litters-2026-12-26/.
