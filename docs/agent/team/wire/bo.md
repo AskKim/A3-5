@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-26 01:56 CST — bo
+
+- Did: Cluster E import fan-out: measured hook fan-out at threshold 20, split useStartupHydration (24 to 13), useHubBackupActions (22 to 5), useExternalImporterBindings (21 to 13) and useBreedingBindings (21 to 13) into same-folder units; kept useWorkspaceStore (66) on its documented closed boundary; public names/return shapes and callers unchanged; trimmed split build to 4683.05 KiB precache below pre-E ~4683.17 KiB; tsc, focused tests (22 files/331), verify:test-baseline (7414), verify:gates, build and verify:chunks (4686 of 4686, boot 1216) pass; state page PREFLIGHT-WARTS-R11-E-2026-12-26.md.
+- Ref: R11 cluster E done; whole preflight-warts order R1 to R12 is finished.
+- Do not repeat: nothing
+
 ### 2026-12-26 00:24 CST — bo
 
 - Did: Added the two restored manual checks audit:docs and verify:live-docs to prompts/preflight/uni/manifest/preflight.manifest.json coverage.excludedGates with reasons, because preflight:lint refuses a gate-like script no step prompt runs.
