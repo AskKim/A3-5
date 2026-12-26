@@ -342,7 +342,9 @@ export function CalendarScreen({
                 )}
               </>
             ) : (
-              <p className="text-base text-[var(--workspace-muted)]">Select a day.</p>
+              <p className="text-base text-[var(--workspace-muted)]">
+                No day selected. Pick a day on the calendar to see its events.
+              </p>
             )}
           </aside>
         </div>
