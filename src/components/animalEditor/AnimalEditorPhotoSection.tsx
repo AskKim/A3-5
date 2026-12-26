@@ -88,7 +88,7 @@ export const AnimalEditorPhotoSection: React.FC<AnimalEditorPhotoSectionProps> =
                 type="button"
                 disabled={isOptimizingPhotos}
                 onClick={() => inputRef.current?.click()}
-                className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5"
+                className="min-h-11 px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5"
               >
                 <Camera className="w-3.5 h-3.5" aria-hidden="true" />
                 {isOptimizingPhotos ? 'Resizing...' : '+ Choose photos'}

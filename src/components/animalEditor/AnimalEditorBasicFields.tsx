@@ -67,7 +67,7 @@ const {
               value={birthDateParts.month}
               onFocus={selectBirthDatePart}
               onChange={(e) => handleBirthDatePartChange('month', e.target.value)}
-              className="w-[2.5ch] min-h-6 min-w-6 bg-transparent text-center outline-none"
+              className="w-11 min-h-11 min-w-11 bg-transparent text-center outline-none"
             />
             <span aria-hidden="true" className={DATE_SEPARATOR_CLASS}>
               /
@@ -82,7 +82,7 @@ const {
               value={birthDateParts.day}
               onFocus={selectBirthDatePart}
               onChange={(e) => handleBirthDatePartChange('day', e.target.value)}
-              className="w-[2.5ch] min-h-6 min-w-6 bg-transparent text-center outline-none"
+              className="w-11 min-h-11 min-w-11 bg-transparent text-center outline-none"
             />
             <span aria-hidden="true" className={DATE_SEPARATOR_CLASS}>
               /
@@ -97,13 +97,13 @@ const {
               value={birthDateParts.year}
               onFocus={selectBirthDatePart}
               onChange={(e) => handleBirthDatePartChange('year', e.target.value)}
-              className="w-[4.5ch] min-h-6 bg-transparent outline-none"
+              className="w-12 min-h-11 min-w-11 bg-transparent outline-none"
             />
             <button
               type="button"
               aria-label="Choose a birth date"
               onClick={openBirthDatePicker}
-              className="ml-auto min-h-[32px] min-w-[32px] -my-1 -mr-1 flex items-center justify-center rounded-md hover:bg-[var(--workspace-subtle)]"
+              className="ml-auto min-h-11 min-w-11 -my-1 -mr-1 flex items-center justify-center rounded-md hover:bg-[var(--workspace-subtle)]"
             >
               <CalendarDays className="w-4 h-4" aria-hidden="true" />
             </button>

@@ -580,7 +580,7 @@ export function AnimalEditorModal({
             type="button"
             onClick={requestClose}
             aria-label="Close modal"
-            className={`min-h-[40px] ${ICON_ACTION_REST}`}
+            className={`min-h-11 ${ICON_ACTION_REST}`}
           >
             <X className="w-5 h-5" />
           </button>

@@ -34,7 +34,7 @@ const CHECKS: ReadonlyArray<{ file: string; control: string; pattern: RegExp }> 
   {
     file: 'src/components/home/HomeWeekAheadAgenda.tsx',
     control: 'Week Ahead toggle',
-    pattern: /aria-label=\{`Week Ahead[\s\S]{0,160}className="[^"]*min-h-6[^"]*"/,
+    pattern: /aria-label=\{`Week Ahead[\s\S]{0,160}className="[^"]*min-h-11[^"]*"/,
   },
   {
     file: 'src/components/speciesDashboard/TaskRowChrome.tsx',
@@ -54,17 +54,17 @@ const CHECKS: ReadonlyArray<{ file: string; control: string; pattern: RegExp }> 
   {
     file: 'src/components/animalEditor/AnimalEditorBasicFields.tsx',
     control: 'Birth month',
-    pattern: /aria-label="Birth month"[\s\S]{0,300}className="[^"]*min-h-6[^"]*min-w-6[^"]*"/,
+    pattern: /aria-label="Birth month"[\s\S]{0,300}className="[^"]*min-h-11[^"]*min-w-11[^"]*"/,
   },
   {
     file: 'src/components/animalEditor/AnimalEditorBasicFields.tsx',
     control: 'Birth day',
-    pattern: /aria-label="Birth day"[\s\S]{0,300}className="[^"]*min-h-6[^"]*min-w-6[^"]*"/,
+    pattern: /aria-label="Birth day"[\s\S]{0,300}className="[^"]*min-h-11[^"]*min-w-11[^"]*"/,
   },
   {
     file: 'src/components/animalEditor/AnimalEditorBasicFields.tsx',
     control: 'Birth year',
-    pattern: /aria-label="Birth year"[\s\S]{0,300}className="[^"]*min-h-6[^"]*"/,
+    pattern: /aria-label="Birth year"[\s\S]{0,300}className="[^"]*min-h-11[^"]*"/,
   },
 ];
 

@@ -156,7 +156,7 @@ describe('Add Rabbit header layout at phone and desktop widths', () => {
     expect(titleBlock.className).not.toContain('mr-auto');
     expect(titleBlock.style.flex).not.toBe('');
     expect(titleBlock.style.minWidth).toBe('0px');
-    expect(close.className).toContain('min-w-[40px]');
+    expect(close.className).toContain('min-w-11');
   });
 });
 

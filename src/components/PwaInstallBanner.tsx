@@ -97,7 +97,7 @@ export function PwaInstallBanner({
   return (
     <>
       {/* Phone: one line, 44 px touch targets from the shell rule in `src/index.css`. */}
-      <div className="sm:hidden flex items-center gap-2 bg-(--workspace-surface) border border-(--workspace-border) rounded-xl px-2.5 py-1 text-xs">
+      <div className="t sm:hidden flex items-center gap-2 bg-(--workspace-surface) border border-(--workspace-border) rounded-xl px-2.5 py-1 text-xs">
         <Download className="w-4 h-4 shrink-0 text-(--workspace-sage)" aria-hidden="true" />
         {canPromptInstall ? (
           <button
@@ -107,7 +107,7 @@ export function PwaInstallBanner({
               onInstall();
             }}
             title={hint}
-            className="flex-1 min-w-0 rounded-lg text-left text-[11px] font-semibold text-(--workspace-ink) truncate"
+            className="flex-1 min-w-0 h-11 rounded-lg text-left text-[11px] font-semibold text-(--workspace-ink) truncate"
           >
             Install app
           </button>
@@ -120,7 +120,7 @@ export function PwaInstallBanner({
             type="button"
             onClick={() => setTapLine(ANDROID_INSTALL_MENU_LINE)}
             title={hint}
-            className="flex-1 min-w-0 rounded-lg text-left text-[11px] truncate"
+            className="flex-1 min-w-0 h-11 rounded-lg text-left text-[11px] truncate"
           >
             Menu → Install app
           </button>
@@ -130,14 +130,14 @@ export function PwaInstallBanner({
           onClick={dismiss}
           aria-label="Dismiss install offer"
           title="Dismiss install offer"
-          className="shrink-0 rounded-lg px-1.5 text-(--workspace-muted) hover:bg-(--workspace-subtle) inline-flex items-center justify-center"
+          className="shrink-0 size-11 p-2 rounded-lg text-(--workspace-muted) hover:bg-(--workspace-subtle) flex items-center justify-center"
         >
           <X className="w-4 h-4" aria-hidden="true" />
         </button>
       </div>
 
       {/* `sm` and up: the full line, with the same two controls. */}
-      <div className="hidden sm:flex flex-wrap items-center justify-between gap-2 bg-(--workspace-surface) border border-(--workspace-border) rounded-xl px-4 py-2.5 text-xs">
+      <div className="t hidden sm:flex flex-wrap items-center justify-between gap-2 bg-(--workspace-surface) border border-(--workspace-border) rounded-xl px-4 py-2.5 text-xs">
         <span className="text-(--workspace-muted)">{hint}</span>
         <div className="flex flex-wrap items-center gap-2 max-w-full">
           {canPromptInstall && (
@@ -147,7 +147,7 @@ export function PwaInstallBanner({
                 setTapLine(ANDROID_INSTALL_PROMPT_LINE);
                 onInstall();
               }}
-              className="px-3 py-1 rounded-lg bg-(--workspace-sage) text-(--workspace-on-sage) text-[11px] font-semibold"
+              className="h-11 min-w-11 px-3 rounded-lg bg-(--workspace-sage) text-(--workspace-on-sage) text-[11px] font-semibold"
             >
               Install app
             </button>
@@ -155,7 +155,7 @@ export function PwaInstallBanner({
           <button
             type="button"
             onClick={dismiss}
-            className="px-2 text-[11px] text-(--workspace-muted) underline"
+            className="h-11 min-w-11 px-2 text-[11px] text-(--workspace-muted) underline"
           >
             Dismiss
           </button>

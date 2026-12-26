@@ -105,7 +105,7 @@ export function HomeWeekAheadAgenda({ v }: { v: HomeWeekAheadAgendaProps }): Rea
               onClick={() => setAgendaOpen((prev) => !prev)}
               aria-expanded={agendaOpen}
               aria-label={`Week Ahead — Next ${agendaHorizonDays} Days`}
-              className="w-full flex items-start gap-2 text-left min-w-0 min-h-6"
+              className="w-full flex items-start gap-2 text-left min-w-0 min-h-11"
             >
               <CalendarDays className={ICON_SAGE} aria-hidden="true" />
               <span className="flex flex-1 min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
