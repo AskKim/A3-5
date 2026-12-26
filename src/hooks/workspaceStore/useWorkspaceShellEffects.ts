@@ -179,7 +179,7 @@ export function useWorkspaceShellEffects(deps: WorkspaceShellEffectsDeps): void 
   useEffect(() => {
     if (!statusMessage) return;
     // The interrupted-action line stays until the keeper presses Dismiss.
-    if (statusMessage.includes('did not finish.')) return;
+    if (statusMessage.includes('did not finish.') || statusMessage.includes('was cut off.')) return;
     const timer = setTimeout(() => setStatusMessage(null), STATUS_MESSAGE_DURATION_MS);
     return () => clearTimeout(timer);
   }, [statusMessage, statusMessageId, setStatusMessage]);

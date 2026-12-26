@@ -45,7 +45,7 @@ describe('interrupted action notices', () => {
   it('keeps the exact key and the exact three sentences', () => {
     expect(PENDING_KEEPER_ACTION_STORAGE_KEY).toBe(KEY);
     expect(INTERRUPTED_ACTION_NOTICES).toEqual({
-      save: 'Your last save did not finish. Nothing was changed. Open Herd and save again.',
+      save: 'Your last save was cut off. Go back to the screen you were on and save again.',
       import:
         'Your last import did not finish. Nothing was changed. Open Import / Export and import the file again.',
       backup:
