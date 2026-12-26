@@ -339,46 +339,140 @@ export function mergeDeltaOperations(
     return 'applied';
   };
 
-  const applyOp = (op: SyncOperation): ApplyOutcome => {
-    switch (op.entity_type) {
-      case 'animal': return applyToMap(op, animals);
-      case 'photo': return applyToMap(op, photos);
-      case 'cage': return applyToMap(op, cages);
-      case 'breeding': return applyToMap(op, breedings);
-      case 'task': return applyToMap(op, tasks);
-      case 'careLog': return applyToMap(op, careLogs);
-      case 'show': return applyToMap(op, shows);
-      case 'feedBatch': return applyToMap(op, feedBatches);
-      case 'feedAllocation': return applyToMap(op, feedAllocations);
-      case 'ledgerEntry': return applyToMap(op, ledgerEntries);
-      case 'processingLog': return applyToMap(op, processingLogs);
-      case 'youthProjectBook': return applyToMap(op, youthProjectBooks);
-      case 'clientContact': return applyToMap(op, clientContacts);
-      case 'waitlistEntry': return applyToMap(op, waitlistEntries);
-      case 'animalReservation': return applyToMap(op, animalReservations);
-      case 'woolHarvest': return applyToMap(op, woolHarvests);
-      case 'mileageLog': return applyToMap(op, mileageLogs);
-      case 'journalEntry': return applyToMap(op, journalEntries);
-      case 'judgeClub': return applyToMap(op, judgeClubs);
-      case 'judgeAssignment': return applyToMap(op, judgeAssignments);
-      case 'judgeExpense': return applyToMap(op, judgeExpenses);
-      case 'species': return applyToMap(op, speciesProfiles);
-      case 'settings': {
-        if (op.field_name === '__create__' || op.field_name === '__delete__') return 'noop';
-        const media = sanitizeMediaValue('settings', op.field_name, op.new_value);
-        if (!media.ok) return 'rejected';
-        (settings as unknown as Record<string, unknown>)[op.field_name] =
-          op.field_name === 'customColors' ? sanitizeCustomColors(op.new_value) : media.value;
-        settings.updatedAt = op.timestamp;
-        if (typeof op.record_rev === 'number' && Number.isFinite(op.record_rev)) {
-          settings._rev = Math.max(settings._rev ?? 0, Math.floor(op.record_rev));
-        }
-        return 'applied';
-      }
-      default: return 'noop';
+  type EntityOpHandler = (op: SyncOperation) => ApplyOutcome;
+
+  function applyAnimalOp(op: SyncOperation): ApplyOutcome {
+    return applyToMap(op, animals);
+  }
+
+  function applyPhotoOp(op: SyncOperation): ApplyOutcome {
+    return applyToMap(op, photos);
+  }
+
+  function applyCageOp(op: SyncOperation): ApplyOutcome {
+    return applyToMap(op, cages);
+  }
+
+  function applyBreedingOp(op: SyncOperation): ApplyOutcome {
+    return applyToMap(op, breedings);
+  }
+
+  function applyTaskOp(op: SyncOperation): ApplyOutcome {
+    return applyToMap(op, tasks);
+  }
+
+  function applyCareLogOp(op: SyncOperation): ApplyOutcome {
+    return applyToMap(op, careLogs);
+  }
+
+  function applyShowOp(op: SyncOperation): ApplyOutcome {
+    return applyToMap(op, shows);
+  }
+
+  function applyFeedBatchOp(op: SyncOperation): ApplyOutcome {
+    return applyToMap(op, feedBatches);
+  }
+
+  function applyFeedAllocationOp(op: SyncOperation): ApplyOutcome {
+    return applyToMap(op, feedAllocations);
+  }
+
+  function applyLedgerEntryOp(op: SyncOperation): ApplyOutcome {
+    return applyToMap(op, ledgerEntries);
+  }
+
+  function applyProcessingLogOp(op: SyncOperation): ApplyOutcome {
+    return applyToMap(op, processingLogs);
+  }
+
+  function applyYouthProjectBookOp(op: SyncOperation): ApplyOutcome {
+    return applyToMap(op, youthProjectBooks);
+  }
+
+  function applyClientContactOp(op: SyncOperation): ApplyOutcome {
+    return applyToMap(op, clientContacts);
+  }
+
+  function applyWaitlistEntryOp(op: SyncOperation): ApplyOutcome {
+    return applyToMap(op, waitlistEntries);
+  }
+
+  function applyAnimalReservationOp(op: SyncOperation): ApplyOutcome {
+    return applyToMap(op, animalReservations);
+  }
+
+  function applyWoolHarvestOp(op: SyncOperation): ApplyOutcome {
+    return applyToMap(op, woolHarvests);
+  }
+
+  function applyMileageLogOp(op: SyncOperation): ApplyOutcome {
+    return applyToMap(op, mileageLogs);
+  }
+
+  function applyJournalEntryOp(op: SyncOperation): ApplyOutcome {
+    return applyToMap(op, journalEntries);
+  }
+
+  function applyJudgeClubOp(op: SyncOperation): ApplyOutcome {
+    return applyToMap(op, judgeClubs);
+  }
+
+  function applyJudgeAssignmentOp(op: SyncOperation): ApplyOutcome {
+    return applyToMap(op, judgeAssignments);
+  }
+
+  function applyJudgeExpenseOp(op: SyncOperation): ApplyOutcome {
+    return applyToMap(op, judgeExpenses);
+  }
+
+  function applySpeciesOp(op: SyncOperation): ApplyOutcome {
+    return applyToMap(op, speciesProfiles);
+  }
+
+  function applySettingsOp(op: SyncOperation): ApplyOutcome {
+    if (op.field_name === '__create__' || op.field_name === '__delete__') return 'noop';
+    const media = sanitizeMediaValue('settings', op.field_name, op.new_value);
+    if (!media.ok) return 'rejected';
+    (settings as unknown as Record<string, unknown>)[op.field_name] =
+      op.field_name === 'customColors' ? sanitizeCustomColors(op.new_value) : media.value;
+    settings.updatedAt = op.timestamp;
+    if (typeof op.record_rev === 'number' && Number.isFinite(op.record_rev)) {
+      settings._rev = Math.max(settings._rev ?? 0, Math.floor(op.record_rev));
     }
+    return 'applied';
+  }
+  function applyUnknownEntityOp(): ApplyOutcome {
+    return 'noop';
+  }
+
+  const applyEntityHandlers: Record<SyncEntityType, EntityOpHandler> = {
+    animal: applyAnimalOp,
+    photo: applyPhotoOp,
+    cage: applyCageOp,
+    breeding: applyBreedingOp,
+    task: applyTaskOp,
+    careLog: applyCareLogOp,
+    show: applyShowOp,
+    feedBatch: applyFeedBatchOp,
+    feedAllocation: applyFeedAllocationOp,
+    ledgerEntry: applyLedgerEntryOp,
+    processingLog: applyProcessingLogOp,
+    youthProjectBook: applyYouthProjectBookOp,
+    clientContact: applyClientContactOp,
+    waitlistEntry: applyWaitlistEntryOp,
+    animalReservation: applyAnimalReservationOp,
+    woolHarvest: applyWoolHarvestOp,
+    mileageLog: applyMileageLogOp,
+    journalEntry: applyJournalEntryOp,
+    judgeClub: applyJudgeClubOp,
+    judgeAssignment: applyJudgeAssignmentOp,
+    judgeExpense: applyJudgeExpenseOp,
+    species: applySpeciesOp,
+    settings: applySettingsOp,
   };
 
+  const applyOp = (op: SyncOperation): ApplyOutcome =>
+    (applyEntityHandlers[op.entity_type] ?? applyUnknownEntityOp)(op);
   for (const op of unseenSorted) {
     const fieldKey = `${op.entity_type}::${op.entity_uuid}::${op.field_name}`;
     const entityKey = `${op.entity_type}::${op.entity_uuid}`;
