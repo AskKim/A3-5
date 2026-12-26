@@ -35,12 +35,14 @@ Only the standing state pages remain, each listed with its reason in [`docs/READ
 - [`SITE_FIELD_GUIDE.md`](./state/SITE_FIELD_GUIDE.md)
 - [`MODULE_KEEP_OFF.md`](./state/MODULE_KEEP_OFF.md)
 - [`REMAINING_WORK.md`](./state/REMAINING_WORK.md)
+- [`KEEPER_WALK_GROWTH_2026-12-26.md`](./state/KEEPER_WALK_GROWTH_2026-12-26.md) — growth walk state page: build stamp, doors, fixed shas, open rows, screenshots
 - [`repeat-questions-2026-12-16.md`](./state/repeat-questions-2026-12-16.md)
 
 ### findings/ — dated findings pages
 
 | Page | What it holds |
 | --- | --- |
+| [`KEEPER_WALK_GROWTH_2026-12-26.md`](./findings/KEEPER_WALK_GROWTH_2026-12-26.md) | First keeper walk of the hidden Growth & Survival Lab at 390 × 844 and 1280 × 800 with a sample herd and an empty workspace: 10 numbered rows with width, what was seen and a screenshot; 4 fixed red-first (`4b9ad8950`, `1987bba20`, `88dc98935`, `a0ea6dfa8`) and 6 left open with reasons; screenshots in `state/growth-keeper-walk-2026-12-26/`. |
 | [`DEAD_STYLE_SWEEP_2026-12-26.md`](./findings/DEAD_STYLE_SWEEP_2026-12-26.md) | Dead style sweep on `AskKim/A3-5` `2cc7a80dd`: 304 CSS selector rules checked across `src/index.css` and `public/boot/first-paint.css`; 4 dead selector rules/arms deleted (212 bytes), 303 kept with reasons, `ass` left as a run-time built class, Home/Herd/Settings looked at at 390 px and 1280 px, `tsc`, 20 CSS-reading test files (519 tests), `verify:chunks`, `verify:gates` and `build` pass. |
 | [`2026-12-26-removed-docs-commands.md`](./findings/2026-12-26-removed-docs-commands.md) | Every `verify:live-docs` and `audit:docs` mention with its decision, the restored manual checks and their green run, and why 8 of 31 gates are red on a clean clone with an empty `packages/engine`. |
 
