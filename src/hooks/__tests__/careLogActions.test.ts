@@ -221,6 +221,41 @@ describe('addCareLogAction', () => {
 });
 
 describe('commitBenchEntryAction', () => {
+  it('TAB-CLOSE-FORM-NO-MARK-1: writes a pending save mark while saving a Bench batch and clears it after', async () => {
+    const store = new Map<string, string>();
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, value: string) => {
+        store.set(key, String(value));
+      },
+      removeItem: (key: string) => {
+        store.delete(key);
+      },
+      clear: () => store.clear(),
+    });
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const h = createHarness();
+    h.deps.adapterRef.current!.saveCareLog = vi.fn(() => gate);
+
+    const saving = commitBenchEntryAction(h.deps, {
+      animalId: h.animal.id,
+      weightGrams: 2500,
+    });
+    await vi.waitFor(() => expect(h.deps.adapterRef.current!.saveCareLog).toHaveBeenCalled());
+
+    const raw = localStorage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY);
+    expect(raw).toBeTruthy();
+    expect(JSON.parse(raw ?? '{}')).toMatchObject({ v: 1, action: 'save' });
+    expect(typeof JSON.parse(raw ?? '{}').tabId).toBe('string');
+
+    release();
+    await expect(saving).resolves.toMatchObject({ ok: true });
+    expect(localStorage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY)).toBeNull();
+  });
+
   it('reports a refused bench write against the animal it was saving', async () => {
     const h = createHarness({ failSave: true });
 

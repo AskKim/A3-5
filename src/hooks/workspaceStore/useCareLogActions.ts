@@ -288,7 +288,9 @@ export async function commitBenchEntryAction(
       return { ok: false, animalId: animal.id, summary: [] };
     }
 
+    const pending = await loadPendingKeeperAction();
     try {
+      await pending.b('save', currentSnapshot);
       const ops: SyncOperation[] = [];
 
       if (plan.careLogs.length > 0) {
@@ -341,6 +343,8 @@ export async function commitBenchEntryAction(
     } catch (err) {
       deps.reportPersistenceFailure(`save Bench entry for ${animal.name}`, err);
       return { ok: false, animalId: animal.id, summary: [] };
+    } finally {
+      await pending.c();
     }
   });
 }
