@@ -166,6 +166,12 @@ const INVARIANTS: readonly Invariant[] = [
     label: 'Each verify half names the half it did not run',
     needles: ['names the half it did not run'],
   },
+  {
+    id: 'claim-protocol',
+    label: 'PLANS claim protocol',
+    needles: ['PLANS: mine=', 'claimed='],
+    statement: /(?:claim|open=)/i,
+  },
   { id: 'protocol', label: 'PLANS status protocol', needles: ['PLANS: mine='] },
   { id: 'turn-end', label: 'Turn-end line', needles: ['Need from you:'] },
   {
@@ -268,6 +274,8 @@ const BINDING_FILES: readonly { path: string; platform: string; needles: readonl
     platform: 'Master system prompt (every platform)',
     needles: [
       'BOOT_ENTRY_LOCK_CHECKSUMS',
+      'PLANS: mine=',
+      'claimed=',
     ],
   },
 ];

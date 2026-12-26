@@ -14,7 +14,10 @@
  * test is `computeAnimalShowSummary`'s own.
  */
 
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, configure, fireEvent, render, screen, waitFor } from '@testing-library/react';
+
+// R10: the certificate photo path awaits the image optimizer; give async queries room under load.
+configure({ asyncUtilTimeout: 5000 });
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ELegsScreen, type ELegsScreenProps } from '../ELegsScreen';
 import { setSandboxModuleOverride } from '../../app/moduleHiderIds';

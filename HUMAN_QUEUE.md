@@ -88,6 +88,16 @@ The one row here that only you can do is the press itself. The rest are proofs a
 - **evidence:**
   - `docs/HOW_TO_UPDATE_RELEASE_FROM_MAIN.md` :: release
 
+### Run the release-time checks before a release
+
+- **id:** `hold-release-time-checks`
+- **tier:** `hard`
+- **summary:** Release-time checks need the release run: the `ver-update` and `release-recovery` reports, Android `versionCode`, and the live smoke test.
+- **action:** At release, check both reports, the version strings, schema pair, `versionCode` and `ROLLBACK-READY` routes, then smoke-test the live site.
+- **done when:** Both reports PASS, `versionCode` is above the last shipped APK, and the live smoke test passes.
+- **evidence:**
+  - `prompts/preflight/uni/run/release-check-p2.md` :: versionCode
+  - `prompts/preflight/uni/run/release-recovery.md` :: ROLLBACK-READY
 ## Version, V4 and modules
 
 <!-- human-queue-section: version-v4 -->
@@ -643,6 +653,24 @@ Choices about repo gates, branches, prompts and old folders and branches that wa
 - **evidence:**
   - `docs/agent/team/wire/bo.md` :: Moved two owner calls from Bo's task list into the human queue
 
+### Decide the release workflow npm fallback
+
+- **id:** `hold-release-yml-npm-ci-fallback`
+- **tier:** `soft`
+- **summary:** `release.yml` falls back to `npm install --legacy-peer-deps` when `npm ci` fails; preflight flags it medium. Dropping the fallback changes a workflow.
+- **action:** Say yes to drop the fallback so a failed `npm ci` fails the release, or keep it.
+- **done when:** `release.yml` uses `npm ci` alone, or you accept the fallback.
+- **evidence:**
+  - `.github/workflows/release.yml` :: npm install --legacy-peer-deps
+### Decide the AGENTS.md trim
+
+- **id:** `hold-agents-md-trim`
+- **tier:** `soft`
+- **summary:** Preflight found repeated wording in `AGENTS.md` that can be trimmed; Bo held the edit for you.
+- **action:** Say yes to trim the repeated wording, or keep `AGENTS.md` as it is.
+- **done when:** `AGENTS.md` is trimmed with gates green, or you accept it as is.
+- **evidence:**
+  - `AGENTS.md` :: PLANS: mine=
 ## Accounts and secrets
 
 <!-- human-queue-section: accounts -->
@@ -774,9 +802,10 @@ These cannot be proven in a preview: they need an installed build, a real phone,
 
 - **id:** `device-real-device-smoke`
 - **tier:** `soft`
-- **summary:** Touch sizing, airplane-mode reload and PDF pagination are exactly the things a desktop preview cannot catch. Absorbs HUM-3.
-- **action:** Install on a phone, use the main screens in airplane mode after one online load, export and re-import a backup, then print a pedigree to PDF.
-- **done when:** Offline load works, the backup round-trips cleanly, the PDF is readable with nothing cut off, and the buttons are comfortable.
+- **summary:** Touch sizing, airplane-mode reload and PDF pagination are exactly the things a desktop preview cannot catch. Absorbs HUM-3 and the PREFLIGHT-WARTS-2026-12-25 R9 device checks; only a real phone can answer them.
+- **action:** Install on a phone, use the main screens in airplane mode after one online load, export and re-import a backup, then print a pedigree to PDF. Record each R9 device check result in the human queue row.
+- **done when:** Offline load works, the backup round-trips cleanly, the PDF is readable with nothing cut off, the buttons are comfortable, and every R9 device check is recorded.
+- **note:** Absorbs HUM-3 and PREFLIGHT-WARTS-2026-12-25 R9; owner row per Bo’s 2026-12-25 decisions.
 - **evidence:**
   - `prompts/preflight/uni/human-review-needed.md` :: Airplane Mode
 
@@ -877,6 +906,24 @@ These cannot be proven in a preview: they need an installed build, a real phone,
   - `docs/app/admin/calendar-import-bred-due-2026-12-17.md` :: My calendar titles have no species code
   - `docs/app/admin/CALENDAR_BRED_DUE_2026-12-17.md` :: a Kim-side import of the full `.ics` is the final check
 
+### Decide the Android backup vault plaintext risk
+
+- **id:** `hold-native-backup-vault-plaintext`
+- **tier:** `soft`
+- **summary:** `NativeBackupVault.kt` copies backups into the app sandbox as plaintext, readable on a rooted device.
+- **action:** Choose encryption at rest, or record the accepted risk and warning in `docs/THREAT_MODEL.md` §10.
+- **done when:** The vault encrypts at rest, or the risk is recorded and warned.
+- **evidence:**
+  - `android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/NativeBackupVault.kt` :: SECURITY NOTE: snapshots are stored as plaintext files
+### Decide whether to build the iOS host wrapper code
+
+- **id:** `hold-ios-host-wrapper-code`
+- **tier:** `soft`
+- **summary:** The Apple wrapper is a blueprint only; no Swift host code exists yet, so iOS host findings wait on the wrapper.
+- **action:** Say yes to build the Swift/WKWebView host, or park the wrapper as a blueprint.
+- **done when:** The iOS host wrapper exists and meets the Apple contracts, or stays parked.
+- **evidence:**
+  - `apple-wrapper/README.md` :: No Swift host implementation exists in this repo yet
 ## Navigation, home and Settings doors
 
 <!-- human-queue-section: calls-nav -->

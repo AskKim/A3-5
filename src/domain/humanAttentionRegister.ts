@@ -1076,11 +1076,12 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         id: 'device-real-device-smoke',
         title: 'Real-device smoke, offline reload and print',
         summary:
-          'Touch sizing, airplane-mode reload and PDF pagination are exactly the things a desktop preview cannot catch. Absorbs HUM-3.',
+          'Touch sizing, airplane-mode reload and PDF pagination are exactly the things a desktop preview cannot catch. Absorbs HUM-3 and the PREFLIGHT-WARTS-2026-12-25 R9 device checks; only a real phone can answer them.',
         action:
-          'Install on a phone, use the main screens in airplane mode after one online load, export and re-import a backup, then print a pedigree to PDF.',
-        doneWhen: 'Offline load works, the backup round-trips cleanly, the PDF is readable with nothing cut off, and the buttons are comfortable.',
+          'Install on a phone, use the main screens in airplane mode after one online load, export and re-import a backup, then print a pedigree to PDF. Record each R9 device check result in the human queue row.',
+        doneWhen: 'Offline load works, the backup round-trips cleanly, the PDF is readable with nothing cut off, the buttons are comfortable, and every R9 device check is recorded.',
         tier: 'soft',
+        note: 'Absorbs HUM-3 and PREFLIGHT-WARTS-2026-12-25 R9; owner row per Bo’s 2026-12-25 decisions.',
         evidence: [{ path: 'prompts/preflight/uni/human-review-needed.md', contains: 'Airplane Mode' }],
       },
       {
@@ -2444,6 +2445,63 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
           { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| E5 |' },
         ],
       },
+      {
+        id: 'hold-release-yml-npm-ci-fallback',
+        title: 'Decide the release workflow npm fallback',
+        summary:
+          '`release.yml` falls back to `npm install --legacy-peer-deps` when `npm ci` fails; preflight flags it medium. Dropping the fallback changes a workflow.',
+        action: 'Say yes to drop the fallback so a failed `npm ci` fails the release, or keep it.',
+        doneWhen: '`release.yml` uses `npm ci` alone, or you accept the fallback.',
+        tier: 'soft',
+        evidence: [{ path: '.github/workflows/release.yml', contains: 'npm install --legacy-peer-deps' }],
+      },
+      {
+        id: 'hold-native-backup-vault-plaintext',
+        title: 'Decide the Android backup vault plaintext risk',
+        summary:
+          '`NativeBackupVault.kt` copies backups into the app sandbox as plaintext, readable on a rooted device.',
+        action: 'Choose encryption at rest, or record the accepted risk and warning in `docs/THREAT_MODEL.md` §10.',
+        doneWhen: 'The vault encrypts at rest, or the risk is recorded and warned.',
+        tier: 'soft',
+        evidence: [
+          {
+            path: 'android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/NativeBackupVault.kt',
+            contains: 'SECURITY NOTE: snapshots are stored as plaintext files',
+          },
+        ],
+      },
+      {
+        id: 'hold-agents-md-trim',
+        title: 'Decide the AGENTS.md trim',
+        summary: 'Preflight found repeated wording in `AGENTS.md` that can be trimmed; Bo held the edit for you.',
+        action: 'Say yes to trim the repeated wording, or keep `AGENTS.md` as it is.',
+        doneWhen: '`AGENTS.md` is trimmed with gates green, or you accept it as is.',
+        tier: 'soft',
+        evidence: [{ path: 'AGENTS.md', contains: 'PLANS: mine=' }],
+      },
+      {
+        id: 'hold-ios-host-wrapper-code',
+        title: 'Decide whether to build the iOS host wrapper code',
+        summary: 'The Apple wrapper is a blueprint only; no Swift host code exists yet, so iOS host findings wait on the wrapper.',
+        action: 'Say yes to build the Swift/WKWebView host, or park the wrapper as a blueprint.',
+        doneWhen: 'The iOS host wrapper exists and meets the Apple contracts, or stays parked.',
+        tier: 'soft',
+        evidence: [{ path: 'apple-wrapper/README.md', contains: 'No Swift host implementation exists in this repo yet' }],
+      },
+      {
+        id: 'hold-release-time-checks',
+        title: 'Run the release-time checks before a release',
+        summary:
+          'Release-time checks need the release run: the `ver-update` and `release-recovery` reports, Android `versionCode`, and the live smoke test.',
+        action:
+          'At release, check both reports, the version strings, schema pair, `versionCode` and `ROLLBACK-READY` routes, then smoke-test the live site.',
+        doneWhen: 'Both reports PASS, `versionCode` is above the last shipped APK, and the live smoke test passes.',
+        tier: 'hard',
+        evidence: [
+          { path: 'prompts/preflight/uni/run/release-check-p2.md', contains: 'versionCode' },
+          { path: 'prompts/preflight/uni/run/release-recovery.md', contains: 'ROLLBACK-READY' },
+        ],
+      },
 ]);
 
 const REGISTER_SECTION_DEFS: readonly {
@@ -2465,6 +2523,7 @@ const REGISTER_SECTION_DEFS: readonly {
       'release-final-go-no-go',
       'release-dispatch',
       'release-branch',
+      'hold-release-time-checks',
     ],
   },
   {
@@ -2588,6 +2647,8 @@ const REGISTER_SECTION_DEFS: readonly {
       'decision-personal-branch',
       'decision-backup-branches-and-screenshot-rule',
       'decision-pedigree-branch-listing-workflow',
+      'hold-release-yml-npm-ci-fallback',
+      'hold-agents-md-trim',
     ],
   },
   {
@@ -2631,6 +2692,8 @@ const REGISTER_SECTION_DEFS: readonly {
       'device-webkit-select-keyboard-recheck',
       'device-share-sheet',
       'device-calendar-final-check',
+      'hold-native-backup-vault-plaintext',
+      'hold-ios-host-wrapper-code',
     ],
   },
   {

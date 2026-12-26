@@ -48,6 +48,7 @@ someone's records.
 3. Anything that needs a repository setting (branch rules, Dependabot, secret scanning) is recorded in
    `docs/THREAT_MODEL.md` under *Owner settings*, because a commit cannot set it.
 4. If a credential leaked, it is treated as live until the owner confirms it was rotated.
+5. Rotation: the maintainer rotates the leaked credential at its provider, then updates the matching secret under Settings → Secrets and variables → Actions; never commit the new value.
 
 ## Safe harbour
 
