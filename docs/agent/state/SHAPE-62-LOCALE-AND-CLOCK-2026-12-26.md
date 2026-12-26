@@ -9,9 +9,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 **Base read:** `AskKim/A3-5` `origin/main` **`28fd49a75`** (`28fd49a75`), engine submodule `packages/engine` at pinned **`5e0758a27`**. App source swept: `src/` (non-test files) and the keeper-reachable engine features in `packages/engine/src/`. Excluded: build/CI scripts, tests, prompts/preflight scripts, the Android diagnostics ring buffer, and the bundled OCR WASM blob.
 
-**Build stamp (fix tree `a2c604691`):** keeper release build from `npm run verify:gates` at **`builtAt` `2026-12-26T16:05:06.928Z`**, entry **`assets/index-BcN4fNKV.js`**, `appVersion` `0.1.0-alpha.4`, `commit` `a2c60469`, `dev: false`.
+**Build stamp (fix tree `f8e7d262d`):** keeper release build from `npm run verify:gates` at **`builtAt` `2026-12-26T16:27:44.806Z`**, entry **`assets/index-D1YeC2Ik.js`**, `appVersion` `0.1.0-alpha.4`, `commit` `f8e7d262`, `dev: false`.
 
 **Checked first, not repeated (one line):** shape 34 (`SHAPE-34-CLOCK-ZONE-2026-12-26.md`) already covers the device clock and time-zone moves of new-record defaults (Breeding Date, care Entry date, Task due date), expected kindling and auto-scheduled task dates, print `Generated`/`Issued` footers on Pedigree, Birth Certificate and Breeding Certificate, task `Today`/`Due`/`Overdue` words, and the clock-skew warning; those rows are skipped here. New in this page: UTC-timestamp slices that show or save a wrong day, raw-clock defaults outside shape 34, 12-hour/US-order displays, English month/day/week and US holiday assumptions, and file names built for print or download.
+
+**Follow-up (2026-12-26):** the four raw-clock and filename rows below were triaged and fixed where the keeper can see a wrong day or time; the engine CSV row remains an open gap for Kim because it needs an engine package bump.
 
 ## PART 1 — FOR HUMANS
 
@@ -53,6 +55,15 @@ Rows are grouped worst first: A wrong day shown or saved; B raw-clock or UTC-bas
 | `src/components/FactoryResetPanel.tsx:74` | Pre-reset backup file name `pedigree-before-reset-<UTC ISO>.JSON` | UTC clock for a file name | Evening west of UTC gives a file named with tomorrow's date |
 | `src/components/AdminBuildStamp.tsx:144-150` (`formatBuiltAt`) | Settings Admin build stamp `built YYYY-MM-DD HH:MM` | Device local time zone, 24-hour clock, no zone label | A keeper in another zone reads a different day/time than the UTC build time (compare `src/app/installerBuilds.ts:233` `formatUtc`, which labels `UTC`) |
 | `src/domain/lostAndFound.ts:202` (`todayIso`) | Admin Lost & Found 30-day window counts | Raw device local day (`new Date()`), not `todayDateIso()` | Admin screen only; moves with a wrong device clock |
+
+##### Follow-up status for the four raw-clock and filename rows
+
+| Row | Wrong for a keeper? | Status |
+| --- | --- | --- |
+| `src/domain/calendarImportSample.ts:78` (`compactDayOffsetIso`) | Yes: the sample events moved with a wrong raw device clock instead of the app's skew-adjusted local day. | Fixed in `f8e7d262d`; uses `todayDateIso()` and `addDaysIso()`; test in `src/domain/__tests__/calendarImportSample.test.ts`. |
+| `packages/engine/src/features/csv-exporter/csvExporter.ts:59` (`localDateSlug`) | Yes: the default CSV file name can carry a wrong day when the device clock is off. | Open gap for Kim: the engine is a separate repository and the pinned package needs a version bump; not changed here and no engine version bumped. |
+| `src/components/FactoryResetPanel.tsx:74` | Yes: the pre-reset backup file name used the UTC clock, so an evening west of UTC showed tomorrow's date. | Fixed in `f8e7d262d`; uses `formatTimestampedBackupSlug()`; test in `src/components/__tests__/factoryResetPanel.test.tsx`. |
+| `src/domain/lostAndFound.ts:202` (`todayIso`) | Yes: the Admin Lost & Found seen day and 30-day window moved with a wrong raw device clock. | Fixed in `f8e7d262d`; uses `nowEpochMs()` through the clock-skew-adjusted default; test in `src/domain/__tests__/lostAndFound.test.ts`. |
 
 #### C. 12-hour clock and US slash date order
 

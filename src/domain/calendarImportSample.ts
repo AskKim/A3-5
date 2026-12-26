@@ -21,6 +21,7 @@
  * place its keeper-facing sentence lives, so the review dialog and the Settings panel cannot drift.
  */
 import { escapeIcsText } from '@engine/codecs/textFormats';
+import { addDaysIso, todayDateIso } from './models';
 import type { Animal, SpeciesProfile } from './models';
 import {
   normalizeCalendarImportSettings,
@@ -75,11 +76,7 @@ function misspellOnce(name: string): string {
 }
 
 function compactDayOffsetIso(days: number): string {
-  const date = new Date();
-  date.setDate(date.getDate() + days);
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${date.getFullYear()}${month}${day}`;
+  return addDaysIso(todayDateIso(), days).replace(/-/g, '');
 }
 
 /**
