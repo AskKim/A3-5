@@ -753,6 +753,15 @@ describe('GrowthAndSurvivalLab survival tab', () => {
     expect(Array.from(seasonDots).every((dot) => dot.getAttribute('r') === '4.5')).toBe(true);
   });
 
+  it('points the empty seasonal chart at the Breeding Record screen, not a ledger below', () => {
+    renderLab({ activeData: makeActiveData({ breedings: [] }) });
+    fireEvent.click(screen.getByRole('tab', { name: /Litter Survival & Parent Curves/ }));
+
+    const sentence = screen.getByText(/Log litter birth\/weaning outcomes/);
+    expect(sentence.textContent).toContain('on the Breeding Record screen');
+    expect(sentence.textContent).not.toMatch(/below/);
+  });
+
   it('switches the ranking drilldown to a second dam', () => {
     const secondDam = makeAnimal('a-sage-dam', {
       name: 'Sage Dam',
