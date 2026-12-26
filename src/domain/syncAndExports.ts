@@ -110,12 +110,10 @@ function describeUnknownBackupFields(
   raw: Record<string, unknown>,
   snapshot: WorkspaceSnapshot
 ): string | null {
-  const known = new Set(
-    'id _rev createdAt updatedAt warrenName earTag birthDateMillis bredDateMillis expectedDueDateMillis actualKindleDateMillis dueDateMillis dateMillis eventDateMillis entryDeadlineMillis deletedAtIso needsFixLater importShowName importShowAward offloadedColdKey offloadedAtIso calendarImport autoOffloadRetiredToOpfs feedTagPurgeWindowDays showShowBreederTerms lastBackupMeta lastRestoreMeta backupReminderSnoozedUntilMs unitType feedLotName feedStockRemaining feedStockUnit dailyRationNote feedLowThreshold maintenanceIntervalDays maintenanceTaskLabel lastMaintenanceDateIso juniorAgeMonths breedOverrides targetWeightCurve earNumberUniqueness recordStillbornOffspring startDateIso'.split(' ')
-  );
+  const known = new Set(['_rev']);
   const parsed = snapshot as unknown as Record<string, unknown>;
   const found: string[] = [];
-  for (const key of Object.keys(raw)) {
+  for (const key in raw) {
     if (key === 'settings' || key === 'animals') continue;
     const rows = raw[key];
     const shape = parsed[key];
