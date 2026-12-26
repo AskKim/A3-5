@@ -11,7 +11,7 @@
  * `ReportBody`, so `buildReportBody`'s one-line-per-case dispatch is untouched.
  */
 import { ReportRow } from '../reportTypes';
-import { Animal, CareLog, formatReadableDate, formatWeight, isAnimalActive } from '../../models';
+import { Animal, CareLog, formatReadableDate, formatWeight, isAnimalActive, localDayIso } from '../../models';
 import { diffDaysIso, isIsoWithinRange, formatStageLabel, formatWeightRatePerDay, formatSignedWeightDelta } from '../reportHelpers';
 import type { ReportBody, ReportBodyHelpers, ReportContext } from '../reportContext';
 
@@ -51,7 +51,7 @@ export function weightGainReport(ctx: ReportContext, helpers: ReportBodyHelpers)
     const startDate = logs.length > 0 ? logs[0].dateIso : a.birthDateIso;
     const latestGrams = logs.length > 0 ? logs[logs.length - 1].weightGrams : a.weightGrams;
     const latestDate =
-      logs.length > 0 ? logs[logs.length - 1].dateIso : a.updatedAt.slice(0, 10);
+      logs.length > 0 ? logs[logs.length - 1].dateIso : localDayIso(a.updatedAt);
     const gainGrams = logs.length >= 2 ? latestGrams - startGrams : 0;
     const daysElapsed = logs.length >= 2 ? diffDaysIso(startDate, latestDate) : null;
     const adgGramsPerDay =

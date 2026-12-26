@@ -40,7 +40,7 @@ import {
   normalizeUltrasoundResult,
   resolveSpeciesProfile,
 } from '../../domain/models';
-import { kindlingBeforeParentBirthMessage } from '../../domain/models/helpers';
+import { kindlingBeforeParentBirthMessage, localDayIso } from '../../domain/models/helpers';
 import {
   getPendingBreedingCleanupTasks,
   recalculatePostBirthTasksForBreeding,
@@ -521,7 +521,7 @@ export async function completeBreedingTaskWithOutcomeAction(
             : 'Probably pregnant';
         const palpationDateIso =
           (outcome.kind === PALPATION_RECORDED ? outcome.dateIso : undefined) ||
-          ts.slice(0, 10);
+          localDayIso(ts);
         const previousResult = normalizePalpationResult(breeding.palpationResult);
         const nextStatus: BreedingRecord['status'] =
           palpationResult === 'Probably pregnant'

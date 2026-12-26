@@ -713,6 +713,30 @@ describe('completeBreedingTaskWithOutcomeAction', () => {
     expect(saved._rev).toBe(2);
   });
 
+  it('defaults a palpation date to the keeper local day near a UTC day boundary', async () => {
+    const prevTz = process.env.TZ;
+    process.env.TZ = 'America/Chicago';
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date('2026-12-27T02:00:00.000Z'));
+      const deps = makeDeps();
+      (deps.nowIsoUtc as unknown as ReturnType<typeof vi.fn>).mockImplementation(() =>
+        new Date().toISOString()
+      );
+      const ok = await completeBreedingTaskWithOutcomeAction(deps, task(), {
+        kind: 'palpated_positive',
+      });
+      expect(ok).toBe(true);
+      const saved = (deps.adapter.saveBreeding as unknown as ReturnType<typeof vi.fn>).mock
+        .calls[0][0] as BreedingRecord;
+      expect(saved.palpationDateIso).toBe('2026-12-26');
+    } finally {
+      vi.useRealTimers();
+      if (prevTz === undefined) delete process.env.TZ;
+      else process.env.TZ = prevTz;
+    }
+  });
+
   it('saves a palpation result with its date and promotes Probably pregnant', async () => {
     const deps = makeDeps();
     const ok = await completeBreedingTaskWithOutcomeAction(deps, task(), {

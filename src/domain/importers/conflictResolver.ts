@@ -35,6 +35,7 @@ import {
   formatSexForSpecies,
   formatWeight,
   isSameSpecies,
+  localDayIso,
   normalizeRufusLevel,
   nowIsoUtc,
   resolveSpeciesProfile,
@@ -987,7 +988,7 @@ export function sanitizeImportedPedigreeLinks(
     }
     return false;
   };
-  const today = nowIsoUtc().slice(0, 10);
+  const today = localDayIso(nowIsoUtc());
   for (const animal of animals) {
     if (animal.sireId && animal.sireId === animal.damId) {
       warnings.push(
