@@ -38,8 +38,8 @@ State values are `useState` declarations in the file; hook/component length is l
 
 - `npx tsc --noEmit` — PASS.
 - Touched-area unit tests (12 files, 379 tests) — PASS.
-- `npm run verify:test-baseline` — see landing check below.
-- `npm run verify:gates` — see landing check below.
+- `npm run verify:test-baseline` — PASS (9569 tests, none failed).
+- `npm run verify:gates` — PASS (every gate green).
 - `npm run verify:landing-tree` — PASS before push.
 
 ### Commits (one concern each)
