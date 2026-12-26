@@ -76,7 +76,7 @@ export function GrowthTargetCurveEditor(props: GrowthTargetCurveEditorProps): Re
                     onClick={() =>
                       editingTargetCurve ? setEditingTargetCurve(false) : openTargetEditor()
                     }
-                    className="text-[11px] font-medium text-[var(--workspace-sage)] hover:underline inline-flex items-center gap-1"
+                    className="text-[11px] font-medium text-[var(--workspace-sage)] hover:underline inline-flex items-center gap-1 min-h-[44px] min-w-[44px]"
                   >
                     <Edit3 className="w-3 h-3" aria-hidden="true" />
                     {editingTargetCurve ? 'Close Editor' : 'Edit Goal Curve'}
@@ -86,7 +86,7 @@ export function GrowthTargetCurveEditor(props: GrowthTargetCurveEditorProps): Re
 
               <div className="space-y-1">
                 <label
-                  className={`flex items-center justify-between gap-2 ${
+                  className={`flex items-center justify-between gap-2 min-h-[44px]! ${
                     cohortBenchmarkAvailable ? 'cursor-pointer' : 'cursor-not-allowed'
                   }`}
                 >
@@ -112,7 +112,7 @@ export function GrowthTargetCurveEditor(props: GrowthTargetCurveEditorProps): Re
               </div>
 
               <label
-                className={`flex items-center justify-between gap-2 ${
+                className={`flex items-center justify-between gap-2 min-h-[44px]! ${
                   targetCurveAvailable ? 'cursor-pointer' : 'cursor-not-allowed'
                 }`}
               >
@@ -161,7 +161,7 @@ export function GrowthTargetCurveEditor(props: GrowthTargetCurveEditorProps): Re
                                 prev.map((r) => (r.id === row.id ? { ...r, ageDaysInput: val } : r))
                               );
                             }}
-                            className="min-h-[34px] px-2 py-1 rounded-md bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono text-xs tabular-nums"
+                            className="min-h-[44px] px-2 py-1 rounded-md bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono text-xs tabular-nums"
                           />
                           <input
                             type="text"
@@ -174,7 +174,7 @@ export function GrowthTargetCurveEditor(props: GrowthTargetCurveEditorProps): Re
                                 prev.map((r) => (r.id === row.id ? { ...r, label: val } : r))
                               );
                             }}
-                            className="min-h-[34px] px-2 py-1 rounded-md bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
+                            className="min-h-[44px] px-2 py-1 rounded-md bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
                           />
                           <button
                             type="button"
@@ -182,7 +182,7 @@ export function GrowthTargetCurveEditor(props: GrowthTargetCurveEditorProps): Re
                               setDraftTargetPoints((prev) => prev.filter((r) => r.id !== row.id))
                             }
                             aria-label={`Remove checkpoint ${idx + 1}`}
-                            className="min-h-[34px] flex items-center justify-center rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)]"
+                            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)]"
                           >
                             <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                           </button>
@@ -228,7 +228,7 @@ export function GrowthTargetCurveEditor(props: GrowthTargetCurveEditorProps): Re
                           },
                         ])
                       }
-                      className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium inline-flex items-center gap-1"
+                      className="min-h-[44px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium inline-flex items-center gap-1"
                     >
                       <Plus className="w-3 h-3" aria-hidden="true" />
                       Add Age Point
@@ -237,7 +237,7 @@ export function GrowthTargetCurveEditor(props: GrowthTargetCurveEditorProps): Re
                       type="button"
                       disabled={targetSaveLock.isSubmitting}
                       onClick={() => void handleSaveTargetCurve()}
-                      className="min-h-[32px] px-3 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold inline-flex items-center gap-1 disabled:opacity-55"
+                      className="min-h-[44px] px-3 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold inline-flex items-center gap-1 disabled:opacity-55"
                     >
                       <Check className="w-3 h-3" aria-hidden="true" />
                       {targetSaveLock.isSubmitting ? 'Saving...' : 'Save Goal Curve'}

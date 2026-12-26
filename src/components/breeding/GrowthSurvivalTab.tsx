@@ -209,7 +209,7 @@ export function GrowthSurvivalTab(props: GrowthSurvivalTabProps): ReactElement {
                 }}
                 // Same chip rule on the survival tab: the chosen parent role is announced.
                 aria-pressed={survivalRole === 'dam'}
-                className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-medium whitespace-nowrap ${
+                className={`min-h-[44px] px-3 py-1 rounded-lg text-xs font-medium whitespace-nowrap ${
                   survivalRole === 'dam'
                     ? SURFACE_ROW
                     : MUTED_HOVER_INK
@@ -224,7 +224,7 @@ export function GrowthSurvivalTab(props: GrowthSurvivalTabProps): ReactElement {
                   setExpandedParentKey(null);
                 }}
                 aria-pressed={survivalRole === 'sire'}
-                className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-medium whitespace-nowrap ${
+                className={`min-h-[44px] px-3 py-1 rounded-lg text-xs font-medium whitespace-nowrap ${
                   survivalRole === 'sire'
                     ? SURFACE_ROW
                     : MUTED_HOVER_INK
@@ -245,7 +245,7 @@ export function GrowthSurvivalTab(props: GrowthSurvivalTabProps): ReactElement {
                 id={`${baseId}-season-filter`}
                 value={seasonFilter}
                 onChange={(e) => setSeasonFilter(e.target.value)}
-                className="min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
+                className="min-h-[44px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
               >
                 <option value="all">
                   All Seasons ({fullSurvivalEval.seasonalSummaries.length})
@@ -262,7 +262,7 @@ export function GrowthSurvivalTab(props: GrowthSurvivalTabProps): ReactElement {
                   type="button"
                   onClick={() => setSeasonFilter('all')}
                   aria-label="Reset season filter"
-                  className="min-h-[34px] px-2 py-1 rounded-lg border border-[var(--workspace-border)] text-xs hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1"
+                  className="min-h-[44px] px-2 py-1 rounded-lg border border-[var(--workspace-border)] text-xs hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1"
                 >
                   <RotateCcw className="w-3 h-3" aria-hidden="true" />
                   All
@@ -344,8 +344,8 @@ export function GrowthSurvivalTab(props: GrowthSurvivalTabProps): ReactElement {
 
             {seasonChartGeom.seasons.length === 0 ? (
               <div className="py-10 text-center text-xs text-[var(--workspace-muted)]">
-                Log litter birth/weaning outcomes in the Breeding Ledger below to chart seasonal
-                survival trends.
+                Log litter birth/weaning outcomes in the Breeding Record to chart seasonal survival
+                trends.
               </div>
             ) : (
               <div ref={seasonChartRef} className="relative">
@@ -534,7 +534,7 @@ export function GrowthSurvivalTab(props: GrowthSurvivalTabProps): ReactElement {
                   type="button"
                   onClick={() => setInspectedSeason(null)}
                                       aria-label="Clear season readout"
-                    className="text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] inline-flex items-center justify-center min-h-[24px] min-w-[24px]"
+                    className="text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] inline-flex items-center justify-center min-h-[44px] min-w-[44px]"
                 >
                   <X className="w-3.5 h-3.5" aria-hidden="true" />
                 </button>
@@ -547,7 +547,7 @@ export function GrowthSurvivalTab(props: GrowthSurvivalTabProps): ReactElement {
             <div className="p-6 text-center rounded-xl border border-[var(--workspace-border)] text-xs text-[var(--workspace-muted)]">
               No settled {speciesProfile.name.toLowerCase()} litters recorded yet for{' '}
               {roleLabel.toLowerCase()}s. A breeding settles once its status is past Planned in the
-              Breeding Ledger — record an outcome there to see this ranking.
+              Breeding Record — record an outcome there to see this ranking.
             </div>
           ) : (
             <SurvivalParentPerformancePanel

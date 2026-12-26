@@ -340,6 +340,12 @@ export function GrowthAndSurvivalLab({
         )
         .slice(0, 6)
         .map((a) => a.id);
+      if (ids.length === 0) {
+        setSelectionCapNotice(
+          `No ${speciesProfile.name.toLowerCase()} has two or more weight logs yet.`
+        );
+        return;
+      }
       setSelectedAnimalIds(ids);
       return;
     }
@@ -348,6 +354,12 @@ export function GrowthAndSurvivalLab({
         .filter((a) => !isAnimalArchived(a) && a.status === 'Junior' && Boolean(a.birthDateIso))
         .slice(0, 6)
         .map((a) => a.id);
+      if (ids.length === 0) {
+        setSelectionCapNotice(
+          `No active junior ${speciesProfile.name.toLowerCase()}s match this preset.`
+        );
+        return;
+      }
       setSelectedAnimalIds(ids);
       return;
     }
@@ -364,6 +376,10 @@ export function GrowthAndSurvivalLab({
       const best = Array.from(groups.values()).sort((a, b) => b.length - a.length)[0];
       if (best && best.length > 0) {
         setSelectedAnimalIds(best.slice(0, 8).map((a) => a.id));
+      } else {
+        setSelectionCapNotice(
+          `No ${speciesProfile.name.toLowerCase()} group shares a dam and birth date yet.`
+        );
       }
     }
   };
@@ -425,6 +441,12 @@ export function GrowthAndSurvivalLab({
           weightGrams,
           ...(row.label.trim() ? { label: row.label.trim() } : {}),
         });
+      }
+      if (points.length === 0) {
+        setTargetCurveSaveError(
+          'Add at least one goal point with a weight above zero before saving.'
+        );
+        return;
       }
       const ok = await onSaveTargetWeightCurve(speciesProfile.id, points);
       if (ok) {
@@ -569,7 +591,7 @@ export function GrowthAndSurvivalLab({
             role="tab"
             aria-selected={activeTab === 'growth'}
             onClick={() => setActiveTab('growth')}
-            className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors inline-flex items-center gap-1.5 whitespace-nowrap ${
+            className={`min-h-[44px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors inline-flex items-center gap-1.5 whitespace-nowrap ${
               activeTab === 'growth'
                 ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
                 : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
@@ -583,7 +605,7 @@ export function GrowthAndSurvivalLab({
             role="tab"
             aria-selected={activeTab === 'survival'}
             onClick={() => setActiveTab('survival')}
-            className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors inline-flex items-center gap-1.5 whitespace-nowrap ${
+            className={`min-h-[44px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors inline-flex items-center gap-1.5 whitespace-nowrap ${
               activeTab === 'survival'
                 ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
                 : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
@@ -654,7 +676,7 @@ export function GrowthAndSurvivalLab({
                   onClick={() => setChartMode('weight')}
                   // A filter chip: it says which chart is showing, so a screen reader hears the state.
                   aria-pressed={chartMode === 'weight'}
-                  className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-medium whitespace-nowrap ${
+                  className={`min-h-[44px] px-3 py-1 rounded-lg text-xs font-medium whitespace-nowrap ${
                     chartMode === 'weight'
                       ? 'bg-[var(--workspace-surface)] text-[var(--workspace-ink)] border border-[var(--workspace-border)]'
                       : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
@@ -666,7 +688,7 @@ export function GrowthAndSurvivalLab({
                   type="button"
                   onClick={() => setChartMode('adg')}
                   aria-pressed={chartMode === 'adg'}
-                  className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-medium whitespace-nowrap ${
+                  className={`min-h-[44px] px-3 py-1 rounded-lg text-xs font-medium whitespace-nowrap ${
                     chartMode === 'adg'
                       ? 'bg-[var(--workspace-surface)] text-[var(--workspace-ink)] border border-[var(--workspace-border)]'
                       : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
@@ -680,7 +702,7 @@ export function GrowthAndSurvivalLab({
                 {cohortBenchmarkOn && chartModel.cohortCurve.length > 0 && (
                   <span className="inline-flex items-center gap-1.5">
                     <span className="w-4 border-t-2 border-dotted border-[var(--workspace-muted)]" />
-                    Farm Cohort Avg
+                    Workspace Cohort Avg
                   </span>
                 )}
                 {showTargetCurve && chartModel.targetCurve.length > 0 && chartMode === 'weight' && (
