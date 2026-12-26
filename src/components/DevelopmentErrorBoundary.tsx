@@ -14,6 +14,7 @@
 
 import { AlertTriangle, Download, Home, RefreshCw, Settings, ShieldAlert } from 'lucide-react';
 import React from 'react';
+import { DeveloperRescueLink } from './DeveloperRescueLink';
 import { getDiagnosticsPort } from '../app/ports/diagnostics';
 import { RouteChunkError } from '@utils/lazyRoute';
 import { runningShellBuildInfo } from '@utils/staleShell';
@@ -150,6 +151,7 @@ export class DevelopmentErrorBoundary extends React.Component<
           {message}
         </div>
 
+        <DeveloperRescueLink />
         <KeeperActionField />
 
         <div className="flex flex-wrap items-center gap-2">
