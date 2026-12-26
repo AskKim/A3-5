@@ -1137,6 +1137,18 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                       </span>
                     </span>
                     <div className={APP_ALERT_ACTIONS}>
+                      <button
+                        type="button"
+                        disabled={hasOpenModal || databaseWritePending || pwaUpdate.applying}
+                        onClick={() => void applyPwaUpdate()}
+                        className="min-h-11 max-w-full px-3 py-1 rounded-lg bg-(--workspace-sage) text-(--workspace-on-sage) text-[11px] font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
+                        {pwaUpdate.applying
+                          ? "Applying Update..."
+                          : hasOpenModal
+                            ? "Finish Editing First"
+                            : "Apply Update & Reload"}
+                      </button>
                       {route !== ROUTES.settings && (
                         <button
                           type="button"
@@ -1168,13 +1180,13 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                       />
                       <div className={APP_ALERT_TEXT_BLOCK}>
                         <div className="font-semibold">
-                          App Update Ready Offline
+                          App Update Ready
                         </div>
                         <div className={APP_SMALL_MUTED}>
                           {hasOpenModal
                             ? "Update deferred while a dialog or editor is open. Save and close your open window before applying so unsaved edits are protected."
                             : pwaUpdate.applyError ||
-                              "A newer cached version of The Free Pedigree Project is ready. Apply now to reload cleanly across open tabs."}
+                              "A newer version of The Free Pedigree Project is ready. Apply now to reload cleanly across open tabs."}
                         </div>
                       </div>
                     </div>
