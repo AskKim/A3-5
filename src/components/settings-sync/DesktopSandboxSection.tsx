@@ -8,7 +8,6 @@
  */
 
 import { CLASSES } from './settingsClasses';
-import { FieldLengthHint } from '../FieldLengthHint';
 import { Plus, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
@@ -17,6 +16,14 @@ import {
   type DesktopSandboxEntry,
   type DesktopSandboxState,
 } from '@engine/bridge/desktopSandboxClient';
+
+function fieldLengthHint(value: string, max: number): string {
+  const remaining = Math.max(0, max - value.length);
+  const maxLabel = max.toLocaleString('en-US');
+  return remaining === 0
+    ? `Field is full (${maxLabel} characters max). Extra text is not added.`
+    : `${remaining.toLocaleString('en-US')} character${remaining === 1 ? '' : 's'} left (${maxLabel} max).`;
+}
 
 export function DesktopSandboxSection() {
   const [client] = useState(() => createDesktopSandboxClient());
@@ -255,7 +262,9 @@ export function DesktopSandboxSection() {
                         aria-label={`Rename ${entry.name}`}
                         className={`w-full px-2 py-1 rounded-lg border ${CLASSES.k} text-xs`}
                       />
-                      <FieldLengthHint value={editingName} max={60} />
+                      <p className="text-[11px] text-[var(--workspace-muted)] tabular-nums">
+                        {fieldLengthHint(editingName, 60)}
+                      </p>
                     </div>
                     <button
                       type="button"
@@ -339,7 +348,9 @@ export function DesktopSandboxSection() {
             aria-label="New sandbox name"
             className={`w-full px-2.5 ${CLASSES.G} ${CLASSES.k} text-xs`}
           />
-          <FieldLengthHint value={newName} max={60} />
+          <p className="text-[11px] text-[var(--workspace-muted)] tabular-nums">
+            {fieldLengthHint(newName, 60)}
+          </p>
         </div>
         <button
           type="button"

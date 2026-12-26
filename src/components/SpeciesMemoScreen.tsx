@@ -32,7 +32,6 @@ import {
 import React, { useEffect, useRef, useState } from 'react';
 import { onBeforeUnload } from '@utils/browserUiHelpers';
 import { BackControl } from './BackControl';
-import { FieldLengthHint } from './FieldLengthHint';
 import { formatReadableDate, localDayIso, SpeciesProfile, todayDateIso } from '../domain/models';
 import {
   applyMemoFormatAction,
@@ -49,6 +48,14 @@ const SHARED_CLASS_1 = 'min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(-
 const SHARED_CLASS_2 = 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]';
 const SHARED_CLASS_3 = 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]';
 const SHARED_CLASS_4 = 'text-xs text-[var(--workspace-muted)]';
+
+function fieldLengthHint(value: string, max: number): string {
+  const remaining = Math.max(0, max - value.length);
+  const maxLabel = max.toLocaleString('en-US');
+  return remaining === 0
+    ? `Field is full (${maxLabel} characters max). Extra text is not added.`
+    : `${remaining.toLocaleString('en-US')} character${remaining === 1 ? '' : 's'} left (${maxLabel} max).`;
+}
 
 type MemoScope = 'species' | 'all';
 
@@ -577,7 +584,9 @@ export function SpeciesMemoScreen({
               placeholder={`Write permanent ${isAllSpecies ? 'notes for all species' : `${speciesProfile.name.toLowerCase()} scratch notes`} here...\n\nTips:\n## Section Heading\n**Bold** or *italic* text\n- Bullet item\n- [ ] Checklist item\nType any emoji from your keyboard or tap the bar above.`}
               className="w-full min-h-[320px] p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] focus:outline-none focus:ring-2 focus:ring-[var(--workspace-sage)] text-sm leading-relaxed resize-y"
             />
-            <FieldLengthHint value={draft} max={MAX_SPECIES_MEMO_CHARS} />
+            <p className="text-[11px] text-[var(--workspace-muted)] tabular-nums">
+              {fieldLengthHint(draft, MAX_SPECIES_MEMO_CHARS)}
+            </p>
             {draft.length === 0 && (
               <p className={SHARED_CLASS_4}>
                 Nothing written in {targetName} Memo Pad yet. Start typing to add an entry.

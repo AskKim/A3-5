@@ -78,9 +78,16 @@ import { useAsyncKeyedLock, useAsyncSubmitLock } from '@utils/useAsyncSubmitLock
 import { downloadTextFile } from '@utils/webFileActions';
 import { PrintPreviewModal } from './PrintPreviewModal';
 import { DialogShell } from './DialogShell';
-import { FieldLengthHint } from './FieldLengthHint';
 import { SampleDataModuleNote } from './SampleDataModuleNote';
 import { renderInlineTokens } from './SpeciesMemoScreen';
+
+function fieldLengthHint(value: string, max: number): string {
+  const remaining = Math.max(0, max - value.length);
+  const maxLabel = max.toLocaleString('en-US');
+  return remaining === 0
+    ? `Field is full (${maxLabel} characters max). Extra text is not added.`
+    : `${remaining.toLocaleString('en-US')} character${remaining === 1 ? '' : 's'} left (${maxLabel} max).`;
+}
 
 export interface JournalScreenProps {
   activeData: ActiveSpeciesData;
@@ -1161,11 +1168,9 @@ export function JournalScreen({
                     aria-describedby={formError ? `${baseId}-form-error` : undefined}
                     className="w-full p-3 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs sm:text-sm leading-relaxed resize-y"
                   />
-                  <FieldLengthHint
-                    value={editor.body}
-                    max={MAX_SPECIES_MEMO_CHARS}
-                    className="mt-1"
-                  />
+                  <p className="mt-1 text-[11px] text-[var(--workspace-muted)] tabular-nums">
+                    {fieldLengthHint(editor.body, MAX_SPECIES_MEMO_CHARS)}
+                  </p>
                 </div>
               ) : (
                 <div className="p-4 min-h-[180px] bg-[var(--workspace-surface)]">
