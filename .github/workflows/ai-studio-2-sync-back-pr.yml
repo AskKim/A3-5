@@ -76,6 +76,11 @@ on:
         type: boolean
         required: false
         default: false
+      allow_boot_relock:
+        description: "If AI Studio intentionally edited src/App.tsx, src/main.tsx, or index.html, auto-pin their SHA-256 boot locks instead of failing in Queue Preflight / Merge Train."
+        type: boolean
+        required: false
+        default: false
 
 # ==============================================================================
 # ADJUSTABLE WORKFLOW CONFIGURATION
@@ -295,6 +300,7 @@ jobs:
           ANCHOR: ${{ steps.source.outputs.anchor }}
           INPUT_SOURCE_SHA: ${{ inputs.source_sha }}
           DRY_RUN: ${{ inputs.dry_run }}
+          ALLOW_BOOT_RELOCK: ${{ inputs.allow_boot_relock }}
           DEV_TOKEN: ${{ secrets.DEV_REPO_PUSH_TOKEN || secrets.PEDIGREE_PROMOTE_TOKEN }}
           TRAIN_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
@@ -464,6 +470,60 @@ jobs:
           echo "changed=true" >> "$GITHUB_OUTPUT"
           echo "Staged ${APPLIED} file(s) (runtime: ${RUNTIME_COUNT}, aistudio-io/: ${IO_COUNT}, skipped: ${SKIPPED_COUNT}):"
           git diff --cached --name-status
+
+          # Boot-entry lock parity check (src/main.tsx, src/App.tsx, index.html).
+          # Runs with built-in Node (zero npm ci) so dry-runs and live syncs surface drift immediately.
+          BOOT_CHECK=$(node -e '
+            const crypto = require("node:crypto");
+            const fs = require("node:fs");
+            const locksPath = "src/domain/bootEntryLocks.ts";
+            const invPath = "EXTRACTION_INVENTORY.md";
+            if (!fs.existsSync(locksPath)) { console.log("ok|"); process.exit(0); }
+            let locksText = fs.readFileSync(locksPath, "utf8");
+            const entries = [...locksText.matchAll(/\x27([^\x27]+)\x27:\s*\x27([0-9a-f]{64})\x27/g)];
+            const invText = fs.existsSync(invPath) ? fs.readFileSync(invPath, "utf8") : null;
+            const changed = [];
+            const invStale = [];
+            for (const [, relPath, registered] of entries) {
+              if (!fs.existsSync(relPath)) continue;
+              const actual = crypto.createHash("sha256").update(fs.readFileSync(relPath)).digest("hex");
+              if (actual !== registered) changed.push({ relPath, registered, actual });
+              if (invText !== null && !invText.includes("`" + relPath + "` — SHA-256: `" + actual + "`")) {
+                invStale.push({ relPath, actual });
+              }
+            }
+            const drifted = [...new Set([...changed.map(r => r.relPath), ...invStale.map(r => r.relPath)])];
+            if (drifted.length === 0) { console.log("ok|"); process.exit(0); }
+            const allow = process.env.ALLOW_BOOT_RELOCK === "true";
+            const dry = process.env.DRY_RUN === "true";
+            if (!allow) { console.log("drift|" + drifted.join(", ")); process.exit(0); }
+            if (dry) { console.log("would-repin|" + drifted.join(", ")); process.exit(0); }
+            for (const row of changed) {
+              locksText = locksText.replace(`\x27${row.relPath}\x27: \x27${row.registered}\x27`, `\x27${row.relPath}\x27: \x27${row.actual}\x27`);
+            }
+            fs.writeFileSync(locksPath, locksText, "utf8");
+            if (invText !== null && invStale.length > 0) {
+              let nextInv = invText;
+              for (const row of invStale) {
+                const escaped = row.relPath.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+                nextInv = nextInv.replace(new RegExp("(`" + escaped + "` — SHA-256: `)[0-9a-f]{64}(`)"), "$1" + row.actual + "$2");
+              }
+              fs.writeFileSync(invPath, nextInv, "utf8");
+            }
+            console.log("repinned|" + drifted.join(", "));
+          ')
+          BOOT_LOCK_STATUS="${BOOT_CHECK%%|*}"
+          BOOT_LOCK_FILES="${BOOT_CHECK#*|}"
+          echo "boot_lock_status=${BOOT_LOCK_STATUS}" >> "$GITHUB_OUTPUT"
+          echo "boot_lock_files=${BOOT_LOCK_FILES}" >> "$GITHUB_OUTPUT"
+          if [ "$BOOT_LOCK_STATUS" = "repinned" ]; then
+            git add src/domain/bootEntryLocks.ts EXTRACTION_INVENTORY.md
+            echo "Auto-repinned boot-entry lock checksums for: ${BOOT_LOCK_FILES}"
+          elif [ "$BOOT_LOCK_STATUS" = "drift" ]; then
+            echo "::warning::Boot-entry locked file(s) changed (${BOOT_LOCK_FILES}) without updated checksums. Queue Preflight / Merge Train will fail until re-pinned — re-run with allow_boot_relock=true if this edit was intentional."
+          elif [ "$BOOT_LOCK_STATUS" = "would-repin" ]; then
+            echo "DRY RUN: would auto-repin boot-entry lock checksums for: ${BOOT_LOCK_FILES}"
+          fi
 
           if [ "$DRY_RUN" = "true" ]; then
             echo "DRY RUN ONLY — skipping commit and push (landing_mode=${LANDING_MODE})."
@@ -641,6 +701,8 @@ jobs:
           SKIPPED_COUNT: ${{ steps.extract.outputs.skipped_count }}
           ANCHOR_MODE: ${{ steps.extract.outputs.anchor_mode }}
           ANCHOR_SHA: ${{ steps.extract.outputs.anchor_sha }}
+          BOOT_LOCK_STATUS: ${{ steps.extract.outputs.boot_lock_status }}
+          BOOT_LOCK_FILES: ${{ steps.extract.outputs.boot_lock_files }}
           LAND_STATUS: ${{ steps.wait.outputs.land_status }}
           LAND_DETAIL: ${{ steps.wait.outputs.land_detail }}
           PR_URL: ${{ steps.pr.outputs.pr_url }}
@@ -676,6 +738,20 @@ jobs:
             echo "| Anchor | \`${ANCHOR_MODE:-n/a}\` (\`${ANCHOR_SHA:-n/a}\`) |"
             echo "| Changes Found | ${CHANGED:-unknown} (applied: **${APPLIED:-0}**, runtime: ${RUNTIME_COUNT:-0}, \`aistudio-io/\`: ${IO_COUNT:-0}, skipped: ${SKIPPED_COUNT:-0}) |"
             echo "| Extract Step | ${EXTRACT_OUTCOME:-skipped} |"
+            case "${BOOT_LOCK_STATUS:-}" in
+              ok)
+                echo "| Boot-Entry Lock | OK |"
+                ;;
+              repinned)
+                echo "| Boot-Entry Lock | Re-pinned automatically (\`${BOOT_LOCK_FILES}\`) |"
+                ;;
+              would-repin)
+                echo "| Boot-Entry Lock | Would auto-repin on live run (\`${BOOT_LOCK_FILES}\`) |"
+                ;;
+              drift)
+                echo "| Boot-Entry Lock | **Drift in \`${BOOT_LOCK_FILES}\`** — Queue Preflight / Merge Train will fail until re-pinned (re-run with \`allow_boot_relock: true\` if intentional) |"
+                ;;
+            esac
             if [ "${LANDING_MODE:-queue}" = "pr" ]; then
               echo "| PR Step | ${PR_OUTCOME:-skipped} |"
               if [ -n "${PR_URL:-}" ]; then

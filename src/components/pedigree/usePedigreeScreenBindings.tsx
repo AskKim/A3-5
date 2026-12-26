@@ -14,7 +14,7 @@
  * - Optional primary animal photo embedding in exported formal `.HTM` / PDF pedigrees
  */
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 
 import {
   analyzeAlleleProvenance,
@@ -763,12 +763,13 @@ export function usePedigreeScreenBindings({
     [allSafeLinkCandidates]
   );
 
+  const deferredLinkSearchQuery = useDeferredValue(linkSearchQuery);
   const visibleLinkCandidates = useMemo(() => {
     const base = includeArchivedInLink
       ? allSafeLinkCandidates
       : allSafeLinkCandidates.filter((c) => !isAnimalArchived(c));
     if (!includeArchivedInLink) return base;
-    const q = linkSearchQuery.trim().toLowerCase();
+    const q = deferredLinkSearchQuery.trim().toLowerCase();
     if (!q) return base;
     return base.filter((c) =>
       [c.name, c.tattoo, c.breed, c.variety, c.registrationNumber]
@@ -776,7 +777,7 @@ export function usePedigreeScreenBindings({
         .toLowerCase()
         .includes(q)
     );
-  }, [allSafeLinkCandidates, includeArchivedInLink, linkSearchQuery]);
+  }, [allSafeLinkCandidates, includeArchivedInLink, deferredLinkSearchQuery]);
 
   const applyVisualZoomFrame = useCallback(
     (nextZoomRaw: number, scrollLeft: number, scrollTop: number) => {

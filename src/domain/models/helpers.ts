@@ -11,6 +11,7 @@
 import { ouncesFromGrams } from '@engine/primitives/weightUnits';
 import { randomHexToken } from '@engine/primitives/randomToken';
 import { localDateIsoFromDate } from '@engine/primitives/localDate';
+import { isQuotaExceededError } from '@engine/storage/browserProbes';
 import { SLUG_NON_ALNUM_PATTERN } from '../inputSanitization';
 import {
   type AnimalStatus,
@@ -1803,6 +1804,8 @@ export function normalizeBreedKey(value: string | undefined | null): string {
  * than seven days, oversized or unreadable are absent, never guessed. Cleared on save/discard.
  */
 interface FormDraftStorage {
+  readonly length?: number;
+  key?(index: number): string | null;
   getItem(key: string): string | null;
   setItem(key: string, value: string): void;
   removeItem(key: string): void;
@@ -1819,6 +1822,13 @@ export function defaultStorage(): FormDraftStorage | null {
     // Blocked storage means no draft, never a broken form.
     return null;
   }
+}
+
+let formDraftStorageFullHandler: (() => void) | null = null;
+
+/** Lets the storage layer register the shared full-storage marker without a domain-to-storage import. */
+export function setFormDraftStorageFullHandler(handler: (() => void) | null): void {
+  formDraftStorageFullHandler = handler;
 }
 
 /** Reads a live draft for `key`, or `null` when absent, expired or unreadable. */
@@ -1859,8 +1869,9 @@ export function writeFormDraft(
     const raw = JSON.stringify({ v: 1, at: nowMs, data });
     if (raw.length > DRAFT_MAX_BYTES) return;
     storage.setItem(DRAFT_PREFIX + key, raw);
-  } catch {
+  } catch (err) {
     // A full or blocked store must never break typing in the form.
+    if (isQuotaExceededError(err)) formDraftStorageFullHandler?.();
   }
 }
 
@@ -1874,4 +1885,43 @@ export function clearFormDraft(
   } catch {
     // Blocked storage: the draft simply stays unreadable.
   }
+}
+
+/** Removes every stored form draft past the same age limit as `readFormDraft`; never throws. */
+export function sweepExpiredFormDrafts(
+  storage: FormDraftStorage | null = defaultStorage(),
+  nowMs: number = Date.now()
+): number {
+  if (!storage) return 0;
+  let removed = 0;
+  try {
+    const keys: string[] = [];
+    const count = typeof storage.length === 'number' ? storage.length : 0;
+    for (let i = 0; i < count; i += 1) {
+      const key = storage.key?.(i);
+      if (key && key.startsWith(DRAFT_PREFIX)) keys.push(key);
+    }
+    for (const fullKey of keys) {
+      try {
+        const raw = storage.getItem(fullKey);
+        if (!raw) continue;
+        const parsed = JSON.parse(raw) as { v?: unknown; at?: unknown };
+        if (parsed.v === 1 && typeof parsed.at === 'number' && nowMs - parsed.at <= DRAFT_MAX_AGE_MS) {
+          continue;
+        }
+        storage.removeItem(fullKey);
+        removed += 1;
+      } catch {
+        try {
+          storage.removeItem(fullKey);
+          removed += 1;
+        } catch {
+          // Blocked storage: skip this draft; the sweep must not block boot.
+        }
+      }
+    }
+  } catch {
+    // A sweep failure must never block boot; stale drafts are harmless until read.
+  }
+  return removed;
 }

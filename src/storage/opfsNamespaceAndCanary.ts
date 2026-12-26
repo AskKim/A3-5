@@ -53,7 +53,7 @@ import {
   trackActiveIdbConnection,
   trackActiveIdbTransaction,
 } from './storageProbes';
-import { isQuotaExceededError } from './storageProtection';
+import { isQuotaExceededError, writeStorageFullKnown } from './storageProtection';
 import { scopeStorageKey } from './storageNamespace';
 
 // ---------------------------------------------------------------------------
@@ -763,6 +763,7 @@ export async function runOpfsExportCanary(
     return { ok: true, skippedHeavyZip: policy.skipHeavyCanaryZip };
   } catch (err) {
     recordCanaryFailureTimestamp();
+    if (isQuotaExceededError(err)) writeStorageFullKnown();
     const reason = err instanceof Error ? err.message : 'OPFS canary probe write error';
     logDiagnosticEvent({
       level: 'warn',
