@@ -803,7 +803,7 @@ export function RuntimeSyncWorkspace({ deviceId, backupSyncStatus, cloudSyncStat
                     onClick={() => onOpenImportExportHub('sync')}
                     className={CLS_3}
                   >
-                    Open Sync &amp; Delta Channel UI
+                    Open Import/Export Hub
                   </button>
                 )}
               </div>

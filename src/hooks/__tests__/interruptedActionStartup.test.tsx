@@ -50,6 +50,17 @@ describe('HALF-WRITE-NOTICE-1 startup consumption', () => {
     expect(window.localStorage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY)).toBeNull();
   });
 
+  it('shows the exact backup line for a leftover backup mark and removes it', async () => {
+    const snapshot = makeEmptySnapshot({ animals: [makeAnimal('a1')] });
+    beginPendingKeeperAction('backup', null);
+    const adapter = createMemoryStorageAdapter(snapshot);
+
+    const view = await bootStore(adapter);
+
+    expect(view.result.current.statusMessage).toBe(INTERRUPTED_ACTION_NOTICES.backup);
+    expect(window.localStorage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY)).toBeNull();
+  });
+
   it('stays quiet and removes the mark when the new snapshot is present', async () => {
     const oldSnapshot = makeEmptySnapshot({ animals: [makeAnimal('a1')] });
     beginPendingKeeperAction('save', oldSnapshot);

@@ -549,7 +549,8 @@ describe('DevelopmentScreen runtime workspaces', () => {
   });
 
   it('lists the paused freeze queue, resumes a job and reloads the sync counters', async () => {
-    renderConsole();
+    const onOpenImportExportHub = vi.fn();
+    renderConsole({ onOpenImportExportHub });
     openWorkspace(/Runtime & Sync/);
 
     expect(screen.getByText(/Photo re-optimization/)).toBeTruthy();
@@ -565,6 +566,11 @@ describe('DevelopmentScreen runtime workspaces', () => {
       expect(portState.loadSyncOps.mock.calls.length).toBeGreaterThan(before)
     );
     expect(screen.getByText(/No native WebView bridge events recorded in this session/)).toBeTruthy();
+
+    const openHub = screen.getByRole('button', { name: 'Open Import/Export Hub' });
+    expect(screen.queryByRole('button', { name: /Open Sync & Delta Channel UI/ })).toBeNull();
+    fireEvent.click(openHub);
+    expect(onOpenImportExportHub).toHaveBeenCalledWith('sync');
   });
 
   it('rejects a short diagnostic message and then records a validated event', async () => {
@@ -603,6 +609,9 @@ describe('DevelopmentScreen runtime workspaces', () => {
   it('seeds sample testing herds without arming the destructive lab', async () => {
     const { onSeedAllSpecies } = renderConsole();
     openWorkspace(/Logs & Support/);
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Testing Fixture Generator' })
+    ).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Seed Sample Testing Data' }));
     await waitFor(() => expect(onSeedAllSpecies).toHaveBeenCalledTimes(1));
