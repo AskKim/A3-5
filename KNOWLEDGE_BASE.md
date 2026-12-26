@@ -125,9 +125,9 @@ claim to be current.
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
 - **Source files:** 749 TypeScript/TSX/CSS files, 259,974 lines.
-- **Tests:** 864 test files, 260,743 lines, run by Vitest.
+- **Tests:** 748 test files, 204,435 lines, run by Vitest.
 - **Module split:** 749 non-test modules — 12 reusable framework modules (engine, features, reusable utils) and 737 content-specific modules.
-- **npm scripts:** 129 declared in `package.json`.
+- **npm scripts:** 103 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
@@ -1145,7 +1145,7 @@ measured 109–265 s on Freebuff / ~200 s on CI) runs in GitHub Actions (`.githu
 
 **The gate chain (generated).**
 
-`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently runs 53 commands:
+`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently runs 31 commands:
 
 - `npm run lint`
 - `npm run lint:code`
@@ -1155,9 +1155,6 @@ measured 109–265 s on Freebuff / ~200 s on CI) runs in GitHub Actions (`.githu
 - `npm run verify:keep-off`
 - `npm run verify:fixtures`
 - `npm run verify:active-adapter`
-- `npm run audit:docs`
-- `npm run verify:inventory`
-- `npm run verify:readmes`
 - `npm run verify:docs`
 - `npm run verify:layers`
 - `npm run verify:engine`
@@ -1167,36 +1164,17 @@ measured 109–265 s on Freebuff / ~200 s on CI) runs in GitHub Actions (`.githu
 - `npm run verify:android`
 - `npm run verify:windows-installer`
 - `npm run verify:versions`
-- `npm run verify:changelog-modules`
-- `npm run verify:dual-audience`
-- `npm run verify:knowledge-base`
 - `npm run verify:static`
-- `npm run verify:contract`
 - `npm run verify:a11y-keyboard`
 - `npm run verify:a11y-targets`
 - `npm run verify:browser-floor`
 - `npm run verify:syntax-floor`
 - `npm run verify:reflow`
 - `npm run verify:human-register`
-- `npm run verify:agent-config`
-- `npm run verify:agent-doc-links`
-- `npm run verify:live-docs`
-- `npm run verify:poll-list`
 - `npm run verify:silent-catches`
 - `npm run verify:landing-merge`
 - `npm run verify:memory`
-- `npm run verify:team-copy-drift`
-- `npm run verify:wire`
-- `npm run verify:wire-index`
-- `npm run verify:ask`
-- `npm run verify:ask-index`
-- `npm run verify:agent-index`
-- `npm run verify:workflows-catalog`
-- `npm run verify:wake-cards`
-- `npm run verify:field-owners`
 - `npm run verify:landing-tree`
-- `npm run verify:sweep-parity`
-- `npm run verify:sweep-hygiene`
 - `npm run verify:pages-publication`
 - `npm run verify:decisions`
 - `npm run verify:audit-budget`
@@ -1205,36 +1183,28 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 **All npm scripts (generated).**
 
-129 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+103 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
-**Verification gates (71)**
+**Verification gates (47)**
 
 | Script | Command |
 | --- | --- |
 | `npm run verify:engine` | `tsc -p tsconfig.engine.json --noEmit` |
 | `npm run verify:boot-shims` | `tsx scripts/verify-boot-shims.ts` |
 | `npm run verify:framework-manifest` | `tsx scripts/verify-framework-manifest.ts` |
-| `npm run verify:workflows-catalog` | `tsx scripts/workflow-catalog.ts --gate` |
-| `npm run verify:knowledge-base` | `tsx scripts/knowledge-base.ts --check` |
 | `npm run verify:modules` | `tsx scripts/list-modules.ts --check` |
 | `npm run verify:module-hidability` | `tsx scripts/verify-module-hidability.ts` |
 | `npm run verify:keep-off` | `tsx scripts/verify-keep-off-modules.ts` |
 | `npm run verify:fixtures` | `tsx scripts/verify-fixtures.ts` |
 | `npm run verify:active-adapter` | `tsx scripts/verify-active-adapter-imports.ts` |
-| `npm run verify:inventory` | `tsx scripts/verify-inventory.ts` |
-| `npm run verify:readmes` | `tsx scripts/verify-readmes.ts` |
 | `npm run verify:docs` | `tsx scripts/verify-structure.ts && tsx scripts/verify-licence.ts && tsx scripts/verify-rule-duplication.ts` |
-| `npm run audit:docs` | `tsx scripts/audit-docs.ts` |
-| `npm run verify:dual-audience` | `tsx scripts/verify-dual-audience.ts` |
-| `npm run verify:team-copy-drift` | `tsx scripts/verify-team-copy-drift.ts` |
 | `npm run verify:layers` | `tsx scripts/audit-layers.ts` |
 | `npm run verify:extraction` | `tsx scripts/rehearse-engine-extraction.ts` |
 | `npm run verify:android` | `tsx scripts/verify-android.ts` |
 | `npm run verify:windows-installer` | `tsx scripts/verify-windows-installer.ts` |
 | `npm run verify:versions` | `tsx scripts/verify-versions.ts` |
-| `npm run verify:changelog-modules` | `tsx scripts/changelog-modules.ts` |
 | `npm run verify:naming` | `tsx scripts/verify-naming.ts && tsx scripts/verify-cold-store.ts && tsx scripts/verify-engine-name.ts` |
 | `npm run audit:long-functions` | `tsx scripts/count-long-functions.ts` |
 | `npm run verify:gates` | `tsx scripts/run-gates.ts` |
@@ -1245,11 +1215,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:hidden-omission` | `tsx scripts/verify-hidden-omission.ts` |
 | `npm run verify:build` | `npm run build && npm run verify:chunks && npm run verify:hidden-omission && npm run verify:reflow-browser` |
 | `npm run verify:hidden-builds` | `tsx scripts/verify-hidden-builds.ts` |
-| `npm run verify:contract` | `tsx scripts/verify-contract-changelog.ts` |
 | `npm run verify:decisions` | `tsx scripts/verify-decisions.ts` |
-| `npm run verify:agent-config` | `tsx scripts/verify-agent-config.ts` |
-| `npm run verify:agent-doc-links` | `tsx scripts/verify-agent-doc-links.ts` |
-| `npm run verify:sweep-parity` | `tsx scripts/verify-sweep-parity.ts` |
 | `npm run verify:a11y-keyboard` | `tsx scripts/verify-a11y-keyboard.ts` |
 | `npm run verify:a11y-targets` | `tsx scripts/verify-a11y-targets.ts` |
 | `npm run verify:static` | `tsx scripts/verify-contrast.ts && tsx scripts/verify-facades.ts` |
@@ -1259,22 +1225,10 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:reflow-browser` | `tsx scripts/verify-reflow-browser.ts` |
 | `npm run verify:print-pages` | `tsx scripts/verify-blank-print-pages.ts && tsx scripts/verify-task-list-print-pages.ts` |
 | `npm run verify:click-through` | `tsx scripts/click-through-browser.ts` |
-| `npm run verify:sweep-hygiene` | `tsx scripts/verify-sweep-hygiene.ts` |
 | `npm run verify:pages-publication` | `tsx scripts/verify-pages-publication.ts` |
 | `npm run verify:dev-preview-admin` | `tsx scripts/verify-dev-preview-admin.ts` |
 | `npm run verify:silent-catches` | `tsx scripts/verify-silent-catches.ts` |
 | `npm run verify:memory` | `tsx scripts/verify-memory-budget.ts` |
-| `npm run verify:live-docs` | `tsx scripts/verify-live-docs.ts` |
-| `npm run verify:poll-list` | `tsx scripts/verify-poll-list.ts` |
-| `npm run verify:done-plan-paths` | `tsx scripts/verify-done-plan-paths.ts` |
-| `npm run verify:claims` | `tsx scripts/verify-claims.ts` |
-| `npm run verify:wire` | `tsx scripts/verify-wire.ts` |
-| `npm run verify:wire-index` | `tsx scripts/verify-wire-index.ts` |
-| `npm run verify:ask` | `tsx scripts/verify-ask.ts` |
-| `npm run verify:field-owners` | `tsx scripts/verify-field-owners.ts` |
-| `npm run verify:ask-index` | `tsx scripts/verify-ask-index.ts` |
-| `npm run verify:agent-index` | `tsx scripts/check-doc-index.ts --gate` |
-| `npm run verify:wake-cards` | `tsx scripts/verify-wake-cards.ts` |
 | `npm run verify:landing-tree` | `tsx scripts/verify-landing-tree.ts` |
 | `npm run verify:coverage` | `tsx scripts/coverage-scope.ts` |
 | `npm run verify:site-identity` | `tsx scripts/verify-site-identity.ts` |
@@ -1333,7 +1287,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run coverage:native` | `COVERAGE_AREA=native vitest run src/native --coverage && node -e "console.log('[coverage:native] the native app shard is green: its tests pass and its coverage — the bridge and the native release checks — is in coverage/` |
 | `npm run coverage:scripts` | `COVERAGE_AREA=scripts vitest run src/domain/__tests__ scripts --coverage && node -e "console.log('[coverage:scripts] the scripts shard is green: its tests pass and its coverage is in coverage/shards/scripts/ under its ow` |
 
-**Other (30)**
+**Other (28)**
 
 | Script | Command |
 | --- | --- |
@@ -1355,8 +1309,6 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run proof:factory-reset` | `tsx scripts/proof-factory-reset-browser.ts` |
 | `npm run check:offline-deep-links` | `tsx scripts/verify-offline-deep-links.ts` |
 | `npm run check:captive-portal-deep-link` | `tsx scripts/check-captive-portal-deep-link.ts` |
-| `npm run check:doc-claims` | `tsx scripts/check-doc-claims.ts` |
-| `npm run check:doc-index` | `tsx scripts/check-doc-index.ts` |
 | `npm run check:generated-files` | `tsx scripts/check-generated-files.ts` |
 | `npm run check:worker-update` | `tsx scripts/check-worker-update.ts` |
 | `npm run check:clock-skew-offline` | `vitest run --config checks/clock-skew-offline/vitest.config.ts` |
