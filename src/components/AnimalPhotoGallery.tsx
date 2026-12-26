@@ -894,8 +894,8 @@ export function AnimalPhotoGallery({
             <div className="w-full flex items-center justify-between text-white text-xs px-1">
               <div className="truncate">
                 <span className="font-semibold">{animal.name}</span>
-                {activePhoto.caption ? ` — ${activePhoto.caption}` : ''}
-                <span className="text-white/65 font-mono ml-2">
+                {activePhoto.caption ? ` — ${activePhoto.caption}` : ''}{' '}
+                <span className="text-white/65 font-mono">
                   ({activeIndex + 1}/{photos.length} · {activePhoto.width}×{activePhoto.height} ·{' '}
                   {formatByteSizePure(activePhoto.storedBytes)})
                 </span>

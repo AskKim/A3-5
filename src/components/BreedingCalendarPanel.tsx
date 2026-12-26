@@ -549,7 +549,7 @@ export function BreedingCalendarPanel({
               <div
                 role="group"
                 aria-label="Weather temperature unit"
-                className="inline-flex rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-0.5"
+                className="inline-flex gap-0.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-0.5"
               >
                 {(['F', 'C'] as const).map((unit) => (
                   <button

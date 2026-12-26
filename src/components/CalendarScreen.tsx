@@ -216,7 +216,7 @@ export function CalendarScreen({
         <div
           role="group"
           aria-label="Calendar view"
-          className="inline-flex rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-0.5"
+          className="inline-flex gap-0.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-0.5"
         >
           {VIEWS.map((entry) => (
             <button
