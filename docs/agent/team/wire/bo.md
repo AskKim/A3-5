@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-26 00:58 CST — bo
+
+- Did: Dead style sweep on A3-5 2cc7a80dd: parsed 304 CSS selector rules in src/index.css and public/boot/first-paint.css, checked all 159 class selectors plus runtime-built, data- and ID hooks, and deleted 4 dead selector rules/arms (212 bytes saved: .settings-screen .line-clamp-1, the [class~='inline-grid'] arm and the [class~='px-8']/[class~='py-5'] arms in the 98 px fallback); 303 rules kept with reasons, ass left as a run-time built class; Home, Herd and Settings looked at at 390 px and 1280 px.
+- Ref: Page docs/agent/findings/DEAD_STYLE_SWEEP_2026-12-26.md plus docs/README.md and docs/agent/README.md rows; tsc, 20 CSS-reading test files (519 tests), verify:chunks, verify:gates (after submodule init) and bun run build pass; no vendor prefix, print/media/forced-colors block, budget, keep-off, AGENTS.md, prompt, deploy file or packages/engine file changed.
+- Do not repeat: Nothing from the owner unless the Merge Train refuses; main is green with verify:gates PASS.
+
 ### 2026-12-25 23:44 CST — bo
 
 - Did: R11 cluster C prop plumbing: BreedingScreen now reads the 139-field BreedingScreenDeps object directly, HerdScreen passes one 72-field HerdOverlaysDeps object and one 86-field AnimalProfileViewDeps object instead of repeating the flat prop lists; all field names and values stay the same, the pairs have zero matching 8-line windows, and the two large receivers bind hot fields locally so keeper precache stays inside budget.
