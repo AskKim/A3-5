@@ -408,7 +408,7 @@ export function parseWorkspaceBackupSettings(
 
   // A field written by a newer build stays on the settings object, so a save keeps it.
   for (const key of Object.keys(rawSettings)) {
-    if (key in settings || key === 'warrenName' || key === '__proto__' || key === 'constructor' || key === 'prototype') continue;
+    if (key in settings || key === '_rev' || key === 'warrenName' || key === '__proto__' || key === 'constructor' || key === 'prototype') continue;
     if (rawSettings[key] !== undefined) (settings as unknown as Record<string, unknown>)[key] = rawSettings[key];
   }
   return settings;
@@ -655,7 +655,7 @@ export function parseWorkspaceBackupAnimals(
       };
       // A field written by a newer build stays on the animal, so save and export keep it.
       for (const key of Object.keys(a)) {
-        if (key in animal || key === 'status' || key === 'birthDateMillis' || key === 'earTag' || key === '__proto__' || key === 'constructor' || key === 'prototype') continue;
+        if (key in animal || key === '_rev' || key === 'status' || key === 'birthDateMillis' || key === 'earTag' || key === '__proto__' || key === 'constructor' || key === 'prototype') continue;
         if (a[key] !== undefined) (animal as unknown as Record<string, unknown>)[key] = a[key];
       }
       return animal;
