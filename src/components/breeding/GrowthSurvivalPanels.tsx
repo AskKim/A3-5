@@ -175,7 +175,7 @@ export function GrowthAdgSummaryTable({
           value={query}
           onChange={(event) => onQueryChange(event.target.value)}
           placeholder="Filter by name, tattoo or breed"
-          className="min-w-0 flex-1 basis-40 min-h-[38px] rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] px-2.5 text-xs"
+          className="min-w-0 flex-1 basis-40 min-h-[44px] rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] px-2.5 text-xs"
         />
         <label htmlFor={sortId} className="sr-only">
           Sort animals
@@ -184,7 +184,7 @@ export function GrowthAdgSummaryTable({
           id={sortId}
           value={sort}
           onChange={(event) => onSortChange(event.target.value as GrowthSort)}
-          className="min-h-[38px] rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] px-2 text-xs"
+          className="min-h-[44px] rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] px-2 text-xs"
         >
           <option value="chart">Chart order</option>
           <option value="name">Name, A to Z</option>
@@ -379,7 +379,7 @@ export function SurvivalParentPerformancePanel({
                       setExpandedParentKey(key);
                     }}
                     style={{ whiteSpace: 'nowrap' }}
-                    className="text-left font-medium hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--workspace-sage)] rounded"
+                    className="text-left font-medium hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--workspace-sage)] rounded inline-flex items-center min-h-[44px] min-w-[44px]"
                   >
                     {p.parentName}
                   </button>
@@ -469,7 +469,7 @@ export function SurvivalParentPerformancePanel({
                 <button
                   type="button"
                   onClick={() => onOpenBreedingOutcome(litter.breeding)}
-                  className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)] whitespace-nowrap self-start sm:self-center"
+                  className="min-h-[44px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)] whitespace-nowrap self-start sm:self-center"
                 >
                   Log / Edit Litter Weights
                 </button>

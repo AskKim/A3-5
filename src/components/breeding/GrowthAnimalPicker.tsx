@@ -20,7 +20,7 @@ import {
   type WeightUnit,
 } from '../../domain/models';
 
-const FILTER_CONTROL = 'min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)] whitespace-nowrap';
+const FILTER_CONTROL = 'min-h-[44px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)] whitespace-nowrap';
 const FILTER_HELP_ID = 'growth-filter-help';
 
 interface GrowthAnimalPickerProps {
@@ -74,7 +74,7 @@ export function GrowthAnimalPicker(props: GrowthAnimalPickerProps): ReactElement
                     type="button"
                     onClick={() => applyPresetSelection('clear')}
                     style={{ whiteSpace: 'nowrap' }}
-                    className="text-[11px] font-medium text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] underline"
+                    className="text-[11px] font-medium text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] underline inline-flex items-center justify-center min-h-[44px] min-w-[44px]"
                   >
                     Clear Selection
                   </button>
@@ -137,7 +137,7 @@ export function GrowthAnimalPicker(props: GrowthAnimalPickerProps): ReactElement
                     placeholder="Filter name, ID, breed..."
                     value={animalSearch}
                     onChange={(e) => setAnimalSearch(e.target.value)}
-                    className="w-full min-h-[36px] pl-8 pr-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
+                    className="w-full min-h-[44px] pl-8 pr-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
                   />
                 </div>
                 <select
@@ -147,7 +147,7 @@ export function GrowthAnimalPicker(props: GrowthAnimalPickerProps): ReactElement
                   onChange={(e) =>
                     setAnimalSexFilter(e.target.value as 'all' | 'Male' | 'Female')
                   }
-                  className="min-h-[36px] px-2 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
+                  className="min-h-[44px] px-2 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
                 >
                   <option value="all">All Sexes</option>
                   <option value="Male">{speciesProfile.maleLabel}</option>
@@ -155,7 +155,7 @@ export function GrowthAnimalPicker(props: GrowthAnimalPickerProps): ReactElement
                 </select>
               </div>
 
-              <label className="inline-flex items-center gap-1.5 text-[11px] text-[var(--workspace-muted)] cursor-pointer">
+              <label className="inline-flex items-center gap-1.5 min-h-[44px]! text-[11px] text-[var(--workspace-muted)] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={includeArchivedAnimals}
@@ -187,7 +187,7 @@ export function GrowthAnimalPicker(props: GrowthAnimalPickerProps): ReactElement
                     return (
                       <label
                         key={a.id}
-                        className={`flex items-center justify-between gap-2 px-3 py-2 text-xs cursor-pointer transition-colors ${
+                        className={`flex items-center justify-between gap-2 min-h-[44px] px-3 py-2 text-xs cursor-pointer transition-colors ${
                           isSelected
                             ? 'bg-[var(--workspace-sage-tint)]/65'
                             : 'hover:bg-[var(--workspace-subtle)]/40'
