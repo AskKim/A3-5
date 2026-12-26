@@ -1547,7 +1547,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
             {edgeReport.batchesDone.toLocaleString('en-US')} of{' '}
             {edgeBatches.length.toLocaleString('en-US')} batches written in{' '}
             {formatSeconds(edgeReport.elapsedMs)}. Bytes written by this run (includes rewrites):{' '}
-            {formatStorageStressBytes(edgeReport.bytesWritten)}. Space this app uses in this
+            {formatStorageStressBytes(edgeReport.bytesWritten)}. Space this site uses in this
             browser:{' '}
             {edgeReport.bytesOnDisk === null
               ? 'not reported by this browser.'
@@ -1657,7 +1657,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
               This is the figure to compare across phones.
             </li>
             <li>
-              <strong>Space this app uses in this browser:</strong>{' '}
+              <strong>Space this site uses in this browser:</strong>{' '}
               {report.estimateUnsupported
                 ? 'not reported by this browser.'
                 : `${formatStressBytes(report.bytesOnDisk)} from navigator.storage.estimate(). It is the whole site's footprint, not this set's, and it can stay flat or go down between sizes.`}
