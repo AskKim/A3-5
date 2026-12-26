@@ -274,6 +274,9 @@ describe('cleanup-failed-branches', () => {
     expect(summary.deleted).toBe(0);
     expect(summary.processed[0].outcome).toBe('kept-too-recent');
     expect(branchExists(fx, 'failed-7000-recent')).toBe(true);
+    const body = formatCleanupReport(summary);
+    expect(body).toContain('## Kept because too recent');
+    expect(body).not.toContain('## Kept for another reason');
   });
 
   it('keeps every branch when the remote cannot be read, on any doubt', async () => {
