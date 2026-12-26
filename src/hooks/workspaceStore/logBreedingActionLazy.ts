@@ -49,11 +49,18 @@ export async function lazyBreeding(
   } = logBreedingExternalRuntime;
   if (params.editBreeding) {
     const { default: editPairing } = await loadSyncAndExports();
-    return editPairing(
-      { ...deps, notify: (message: string) => deps.notify(localSaveNotice(message)) },
-      params.editBreeding,
-      params
-    );
+    const editSnapshot = deps.snapshotRef.current ?? deps.snapshot;
+    const pending = await loadPendingKeeperAction();
+    try {
+      await pending.b('save', editSnapshot);
+      return await editPairing(
+        { ...deps, notify: (message: string) => deps.notify(localSaveNotice(message)) },
+        params.editBreeding,
+        params
+      );
+    } finally {
+      await pending.c();
+    }
   }
   return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current ?? deps.snapshot;
