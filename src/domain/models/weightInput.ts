@@ -42,14 +42,23 @@ const META: Record<WeightUnit, [string, string, string]> = {
 /** Formats integer grams for numeric text input in the active weight unit. */
 export function formatWeightInputValue(weightGrams: number, unit: WeightUnit): string {
   if (!weightGrams || !finite(weightGrams) || weightGrams <= 0) return '';
+  const targetGrams = round(weightGrams);
+  // Kilogram and decimal-pound boxes keep two decimals when that reads back as the same grams;
+  // otherwise one more decimal keeps a unit switch from moving the stored weight.
+  if (unit === 'kg') {
+    const twoDecimals = (weightGrams / 1000).toFixed(2);
+    return gramsFromKilograms(Number(twoDecimals)) === targetGrams
+      ? twoDecimals
+      : (weightGrams / 1000).toFixed(3);
+  }
+  if (unit === 'lbs') {
+    const twoDecimals = poundsFromGrams(weightGrams).toFixed(2);
+    return gramsFromPounds(Number(twoDecimals)) === targetGrams
+      ? twoDecimals
+      : poundsFromGrams(weightGrams).toFixed(3);
+  }
   // Pound-ounce units show the same words as the rest of the app.
-  return unit === 'grams'
-    ? String(round(weightGrams))
-    : unit === 'kg'
-      ? (weightGrams / 1000).toFixed(2)
-      : unit === 'lbs'
-        ? poundsFromGrams(weightGrams).toFixed(2)
-        : formatWeight(weightGrams, unit);
+  return unit === 'grams' ? String(round(weightGrams)) : formatWeight(weightGrams, unit);
 }
 
 /**
