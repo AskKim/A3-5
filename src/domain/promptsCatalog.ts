@@ -58,7 +58,7 @@ const PROMPTS_CATALOG_NON_PROMPT_SUFFIXES: readonly string[] = [
 ];
 
 /** True for a repository-relative or rooted path the Prompts Directory lists. */
-export function isCataloguedPromptPath(rawPath: string): boolean {
+function isCataloguedPromptPath(rawPath: string): boolean {
   const normalized = normalizePromptPath(rawPath);
   if (!normalized.toLowerCase().endsWith('.md')) return false;
   if (normalized.split('/').some((segment) => PROMPTS_CATALOG_NON_PROMPT_SEGMENTS.includes(segment))) {

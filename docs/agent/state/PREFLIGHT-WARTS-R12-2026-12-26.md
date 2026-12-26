@@ -37,4 +37,4 @@ The five report counts are recorded as accepted observations, unchanged. One Nod
 ### Limits
 
 - The `prompts/preflight/uni/reports/` folder is absent and gitignored, so no INFO count was read from a report; all counts are unverified and come from the row text.
-- `npm run verify:live-docs` does not exist on `main` (deleted by `78c9839bf`); `npm run verify:docs` was the docs check.
+- `npm run verify:live-docs` did not exist on `main` at the time of this run (deleted by `78c9839bf`; restored 2026-12-26); `npm run verify:docs` was the docs check.

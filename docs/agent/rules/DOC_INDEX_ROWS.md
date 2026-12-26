@@ -12,7 +12,7 @@ by manual dispatch. It checks the newest `main` and never changes a file.
 
 What it checks:
 
-- every page under `docs/agent/state/` that still exists has its entry in `docs/README.md`, reusing `npm run audit:docs`;
+- every page under `docs/agent/state/` that still exists has its entry in `docs/README.md`, reusing the restored `npm run audit:docs -- --check` (manual; the separate `check-doc-index` script was pruned in `78c9839bf`);
 - no entry in `docs/README.md` points at a state page that is gone;
 - every page named by a rule in `docs/agent/rules/` exists.
 
@@ -46,7 +46,7 @@ page: `AskKim/buffy` `agent/archive/state/doc-index-check-2026-12-17.md`.
   on any finding, so a new state page with no `docs/README.md` entry fails the landing.
 - **Permissions:** top-level `contents: read`; the job grants `contents: read` and `issues: write`
   and uses only the default `GITHUB_TOKEN`. No branch is written and no repository file is edited.
-- **Reuse:** runs `npm run audit:docs` and takes its `index gaps` lines for
+- **Reuse:** `npm run audit:docs -- --check` (restored 2026-12-26 as a manual check, not in `verify:gates`) prints the `index gaps` lines for
   `docs/agent/state/*.md` as missing `docs/README.md` entries
   (audit-docs already owns the general docs index check). It adds stale-row detection in
   `docs/README.md` and the rule-named-page existence check. `verify:agent-doc-links` stays the CI gate for dead links.

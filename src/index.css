@@ -1571,6 +1571,26 @@ body:has([data-g]) [aria-label='Settings'] {
   }
 }
 
+/* Root font size above 150% (24 px) at a 390 px phone: media queries ignore a root font size set
+   on <html>, so App.tsx marks <html data-large-text>. The header then uses the same wrapping
+   layout as the phone rules above: the Settings button drops under the wordmark, and the Settings
+   screen's Back to All Species control lets its label wrap inside the header card. */
+[data-large-text] .safe-area-header {
+  flex-wrap: wrap;
+}
+[data-large-text] .safe-area-header > div:last-child {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+[data-large-text] .settings-screen [data-back-control] {
+  max-width: 100%;
+  white-space: normal;
+}
+[data-large-text] .settings-screen [data-back-control] > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 /* Prompts Directory and the Import/Export Backup section at 390 px and 400% zoom (98 px page):
    trim the section and card padding; stack each prompt's View Source / Hide Source button under
    the row at full card width so its label wraps instead of collapsing into a clipped column. */

@@ -42,6 +42,7 @@ Only the standing state pages remain, each listed with its reason in [`docs/READ
 | Page | What it holds |
 | --- | --- |
 | [`DEAD_STYLE_SWEEP_2026-12-26.md`](./findings/DEAD_STYLE_SWEEP_2026-12-26.md) | Dead style sweep on `AskKim/A3-5` `2cc7a80dd`: 304 CSS selector rules checked across `src/index.css` and `public/boot/first-paint.css`; 4 dead selector rules/arms deleted (212 bytes), 303 kept with reasons, `ass` left as a run-time built class, Home/Herd/Settings looked at at 390 px and 1280 px, `tsc`, 20 CSS-reading test files (519 tests), `verify:chunks`, `verify:gates` and `build` pass. |
+| [`2026-12-26-removed-docs-commands.md`](./findings/2026-12-26-removed-docs-commands.md) | Every `verify:live-docs` and `audit:docs` mention with its decision, the restored manual checks and their green run, and why 8 of 31 gates are red on a clean clone with an empty `packages/engine`. |
 
 ### rules/ — the detail behind a one-line rule
 
@@ -88,6 +89,12 @@ Only the standing state pages remain, each listed with its reason in [`docs/READ
 | [`WORKER_UPDATE.md`](./rules/WORKER_UPDATE.md) | `npm run check:worker-update`: builds two versions, serves the first, then the second at the same address, and says whether a reload picks the new build up, whether the old one stays in the cache, which build opens the deep links offline, and what a first visit does when the worker cannot install. Not in the gates, and why. |
 | [`WORK_ORDER_PROTOCOL.md`](../user-terms/WORK_ORDER_PROTOCOL.md) | The startup `PLANS:` check, handoff YAML schema, decision-ledger milestone, resume and clear rules. |
 | [`ASSISTANT_ROUND.md`](./rules/ASSISTANT_ROUND.md) | The brief rule that briefs vary what shape of work they ask for, then the `AR:` and `WO:` assistant-round reply shapes: when the owner-facing block is dropped and how a `WO:` round replies. |
+
+### findings/ — dated findings pages
+
+| Page | What it holds |
+| --- | --- |
+| [`UNUSED_IMPORTS_LEAN_OUT_2026-12-26.md`](./findings/UNUSED_IMPORTS_LEAN_OUT_2026-12-26.md) | Unused imports lean-out on `main` `2cc7a80dd`: 131 unused import bindings removed from 29 files under `src/`, with the per-file counts, the import-only rule and the `tsc`, gate, chunk, build and test proof. |
 
 ### Per-platform deltas (`platforms/`)
 

@@ -11,7 +11,7 @@ the app's own shell calls. Data files and fixtures without a header comment show
 | `scripts/ask-append.ts` | `npm run ask:append` | The one command an author runs to ask or to answer |
 | `scripts/ask-index.ts` | `npm run ask:index`, `scripts/check-generated-files.ts`, `scripts/lib/teamAsk.ts`, `scripts/verify-ask-index.ts`, `scripts/verify-live-docs.ts`, app `src/domain/__tests__/generatedFilesCheck.test.ts`, workflow `ci.yml` | Rebuilds the ask index page from the author files |
 | `scripts/assert-dev-pages-repo.ts` | `scripts/siteIdentity.ts`, `scripts/verify-dev-preview-admin.ts`, `scripts/verify-pages-publication.ts`, app `src/domain/__tests__/devPagesRepoGuard.test.ts`, workflow `ai-studio-1-launch-dev-repo.yml`, workflow `deploy-pages.yml` | Stops the dev GitHub Pages workflow from publishing anywhere except the dev repository |
-| `scripts/audit-docs.ts` | `gates.json` (`audit:docs -- --check`), `npm run audit:docs`, `scripts/check-doc-index.ts` | Prints every place the docs have fallen behind the code — a… |
+| `scripts/audit-docs.ts` | `npm run audit:docs`, `scripts/nightly-upkeep.ts`, `scripts/weekly-doc-sweep.ts` | Documentation drift check; restored 2026-12-26, manual and not in `gates.json`. |
 | `scripts/audit-layers.ts` | `gates.json` (`verify:layers`), `npm run verify:layers` | Checks that each part of the code only uses the parts it… |
 | `scripts/browser-harness.ts` | `scripts/check-worker-update.ts`, `scripts/click-through-browser.ts`, `scripts/proof-factory-reset-browser.ts`, `scripts/reachability.ts`, `scripts/reflow-app-routes.ts`, `scripts/verify-offline-deep-links.ts`, `scripts/verify-reflow-browser.ts` | The shared setup the two browser gates use |
 | `scripts/build-audit.ts` | `npm run build:audit`, app `src/domain/__tests__/windowsGates.test.ts` | Builds the all-modules audit bundle (npm run build:audit) on any OS |
@@ -152,7 +152,7 @@ the app's own shell calls. Data files and fixtures without a header comment show
 | `scripts/verify-landing-merge.ts` | `gates.json` (`verify:landing-merge`), `npm run verify:landing-merge` | The fast landing-merge check reads only the landing merge commit and its two parents |
 | `scripts/verify-landing-tree.ts` | `gates.json` (`verify:landing-tree`), `npm run verify:landing-tree`, `scripts/land.ts`, `scripts/move-no-reader-docs.ts`, `scripts/verify-live-docs.ts` | A landing must not carry a file that a test or a… |
 | `scripts/verify-licence.ts` | `gates.json` (`verify:docs`), `npm run verify:docs` | Checks the repository still carries both halves of its licence — the AGPL-3.0-or-later LICENSE |
-| `scripts/verify-live-docs.ts` | `gates.json` (`verify:live-docs`), `npm run verify:live-docs`, app `src/domain/__tests__/verifyLiveDocs.test.ts` | A3-5 keeps only docs pages another platform AI needs or something in… |
+| `scripts/verify-live-docs.ts` | `npm run verify:live-docs` | A3-5 keeps only docs pages another platform AI needs or something in the repo reads; restored 2026-12-26, manual and not in `gates.json`. |
 | `scripts/verify-memory-budget.ts` | `gates.json` (`verify:memory`), `npm run verify:memory`, app `src/domain/__tests__/windowsGates.test.ts` | Checks the memory-saving promises this app makes to cheap phones |
 | `scripts/verify-merge-integrity.ts` | `npm run verify:merge-integrity` | A landing can record that it merged main and still keep its own tree |
 | `scripts/verify-module-hidability.ts` | `gates.json` (`verify:module-hidability`), `npm run verify:module-hidability` | A check that every module can actually leave the build |

@@ -42,7 +42,6 @@ import {
   FRAMEWORK_MODULE_IDS,
   getEffectiveModuleStatus,
   getSandboxModuleOverrides,
-  MODULE_OWNERS,
   MODULE_STATUS,
   ownerChainOf,
   SHELL_ROUTE_IDS,

@@ -103,9 +103,9 @@ export interface CalendarImportApplyRow {
 }
 
 const ICS_READ_TIMEOUT_MS = 30_000;
-export const MAX_ICS_FILE_BYTES = 2 * 1024 * 1024;
+const MAX_ICS_FILE_BYTES = 2 * 1024 * 1024;
 const MAX_ICS_LINES = 10_000;
-export const MAX_ICS_EVENTS = 1_000;
+const MAX_ICS_EVENTS = 1_000;
 
 function icsFileSizeRefusal(fileName: string): string {
   return `“${fileName}” is over the 2 MB calendar file limit. Pick a smaller .ics calendar file.`;
