@@ -7,7 +7,7 @@
  * a low browser estimate as an estimate, never as proof of free space.
  */
 import 'fake-indexeddb/auto';
-import { act, cleanup, render, renderHook, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SettingsAndSyncScreen } from '../SettingsAndSyncScreen';
 import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
@@ -83,6 +83,20 @@ describe('storage estimate truth on Settings', () => {
 
     expect(screen.getByText(/about 0\.1% of the space this browser reports/)).toBeTruthy();
     expect(screen.queryByText(/of browser space/)).toBeNull();
+  });
+
+  it('says the storage figure is the browser estimate for the whole site', () => {
+    renderSettings(lowEstimate);
+    const heading = screen.getByRole('heading', { name: 'Device Storage, Photos & Memory' });
+    const toggle = heading.closest('button');
+    if (!toggle) throw new Error('storage section toggle not found');
+    fireEvent.click(toggle);
+
+    expect(
+      screen.getByText(
+        "This is the browser's estimate for this whole site; it includes the app's files, caches and local Backup Copies, and the browser can move it on its own."
+      )
+    ).toBeTruthy();
   });
 });
 
