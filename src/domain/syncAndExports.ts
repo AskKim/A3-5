@@ -110,37 +110,25 @@ function describeUnknownBackupFields(
   raw: Record<string, unknown>,
   snapshot: WorkspaceSnapshot
 ): string | null {
-  const knownBase = new Set(
+  const known = new Set(
     'id _rev createdAt updatedAt warrenName earTag birthDateMillis bredDateMillis expectedDueDateMillis actualKindleDateMillis dueDateMillis dateMillis eventDateMillis entryDeadlineMillis deletedAtIso needsFixLater importShowName importShowAward offloadedColdKey offloadedAtIso calendarImport autoOffloadRetiredToOpfs feedTagPurgeWindowDays showShowBreederTerms lastBackupMeta lastRestoreMeta backupReminderSnoozedUntilMs unitType feedLotName feedStockRemaining feedStockUnit dailyRationNote feedLowThreshold maintenanceIntervalDays maintenanceTaskLabel lastMaintenanceDateIso juniorAgeMonths breedOverrides targetWeightCurve earNumberUniqueness recordStillbornOffspring startDateIso'.split(' ')
   );
-  const parsedRoot = snapshot as unknown as Record<string, unknown>;
-  const parts: string[] = [];
-  for (const [collection, rows] of Object.entries(raw)) {
-    const parsed = parsedRoot[collection];
-    if (collection === 'settings' || collection === 'animals') continue;
-    if (!Array.isArray(rows) || !Array.isArray(parsed)) continue;
-    const known = new Set(knownBase);
-    for (const row of parsed) {
-      if (row && typeof row === 'object' && !Array.isArray(row)) {
-        for (const key of Object.keys(row)) known.add(key);
-      }
-    }
-    const unknown = new Set<string>();
+  const parsed = snapshot as unknown as Record<string, unknown>;
+  const found: string[] = [];
+  for (const key of Object.keys(raw)) {
+    if (key === 'settings' || key === 'animals') continue;
+    const rows = raw[key];
+    const shape = parsed[key];
+    if (!Array.isArray(rows) || !Array.isArray(shape)) continue;
+    for (const row of shape) if (row && typeof row === 'object') for (const k in row) known.add(k);
     for (const row of rows) {
-      if (!row || typeof row !== 'object' || Array.isArray(row)) continue;
-      for (const key of Object.keys(row)) {
-        if (known.has(key) || key === '__proto__' || key === 'constructor' || key === 'prototype') continue;
-        unknown.add(key);
-      }
-    }
-    if (unknown.size > 0) {
-      const names = [...unknown].sort();
-      const shown = names.slice(0, 5).join(', ');
-      parts.push(`${collection} (${shown}${names.length > 5 ? `, and ${names.length - 5} more` : ''})`);
+      if (!row || typeof row !== 'object') continue;
+      for (const k in row) if (!known.has(k)) found.push(`${key}.${k}`);
     }
   }
-  if (parts.length === 0) return null;
-  return `Some fields in the backup are not known to this version of the app and were not kept: ${parts.join('; ')}. Update the app if you need them.`;
+  return found.length
+    ? `Some fields in the backup are not known to this version and were not kept: ${[...new Set(found)].sort().join(', ')}.`
+    : null;
 }
 
 function countOrphanPhotos(

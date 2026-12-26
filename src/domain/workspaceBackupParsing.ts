@@ -27,22 +27,6 @@ import { mergeEnteredAnimalIdsWithResults, normalizeShowResults } from './showRe
 import { sanitizeSpeciesMemo } from './speciesMemo';
 import { isSafeRecordKey, MAX_JSON_BACKUP_BYTES, sanitizeColdKey, sanitizeCustomColors, sanitizePlainDictionary, sanitizePlainText, sanitizeSafeRasterImageDataUrl, sanitizeSingleLineText, utf8ByteLengthOverCap, validateUploadFileSize } from './inputSanitization';
 
-/**
- * Copies raw fields that the parsed record does not have, except the legacy aliases the reader
- * already consumed. Used so a field written by a newer build survives import and a later save.
- */
-function keepUnknownRawFields<T extends object>(
-  record: T,
-  raw: Record<string, unknown>,
-  aliases: string[]
-): T {
-  for (const key of Object.keys(raw)) {
-    if (key in record || aliases.includes(key) || key === '__proto__' || key === 'constructor' || key === 'prototype') continue;
-    if (raw[key] !== undefined) (record as Record<string, unknown>)[key] = raw[key];
-  }
-  return record;
-}
-
 /** The parsed document root plus the schema number the file itself declared. */
 interface ParsedWorkspaceBackupHeader {
   raw: Record<string, unknown>;
@@ -423,7 +407,11 @@ export function parseWorkspaceBackupSettings(
   };
 
   // A field written by a newer build stays on the settings object, so a save keeps it.
-  return keepUnknownRawFields(settings, rawSettings, ['warrenName']);
+  for (const key of Object.keys(rawSettings)) {
+    if (key in settings || key === 'warrenName' || key === '__proto__' || key === 'constructor' || key === 'prototype') continue;
+    if (rawSettings[key] !== undefined) (settings as unknown as Record<string, unknown>)[key] = rawSettings[key];
+  }
+  return settings;
 }
 
 /** Normalizes the species profiles, or the shipped presets when the file has none. */
@@ -666,7 +654,10 @@ export function parseWorkspaceBackupAnimals(
         updatedAt: stampOrFileStamp(a.updatedAt, fileStamp),
       };
       // A field written by a newer build stays on the animal, so save and export keep it.
-      keepUnknownRawFields(animal, a, ['status', 'birthDateMillis', 'earTag']);
+      for (const key of Object.keys(a)) {
+        if (key in animal || key === 'status' || key === 'birthDateMillis' || key === 'earTag' || key === '__proto__' || key === 'constructor' || key === 'prototype') continue;
+        if (a[key] !== undefined) (animal as unknown as Record<string, unknown>)[key] = a[key];
+      }
       return animal;
     });
 
