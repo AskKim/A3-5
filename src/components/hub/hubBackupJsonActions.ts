@@ -2,7 +2,8 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * JSON, SQLite and CSV export handlers for the Import/Export hub.
+ * PART 1 — FOR HUMANS: JSON, SQLite and CSV export handlers for the Import/Export hub.
+ * PART 2 — FOR AI / DEVELOPERS: Extracted module; see parent panel/hook for wiring.
  */
 import type { useHubBackupActionsParams } from './hubBackupActionTypes';
 import { buildCleanCsvExportFileName, exportAnimalsCsv } from '../../domain/csvExport';

@@ -2,7 +2,8 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * Commit, photo-optimisation and receipt state for the external importer.
+ * PART 1 — FOR HUMANS: Commit, photo-optimisation and receipt state for the external importer.
+ * PART 2 — FOR AI / DEVELOPERS: Extracted module; see parent panel/hook for wiring.
  */
 
 import { useEffect, useState } from 'react';

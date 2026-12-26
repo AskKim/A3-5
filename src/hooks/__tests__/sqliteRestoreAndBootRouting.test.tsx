@@ -24,6 +24,10 @@ import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { WorkspaceSnapshot } from '../../domain/models';
 import { makeCompactSampleSnapshot, makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
+import {
+  SQLITE_BACKUP_UNSEALED_WARNING,
+  sealSqliteBackupBytes,
+} from '../../domain/backupIntegrity';
 import { evaluateSetupState } from '../../domain/onboarding';
 import { setOpfsRootResolverForTest } from '../../storage/opfsStorage';
 import type { WipedStorageRecoveryContext } from '../../storage/opfsStorage';
@@ -159,6 +163,30 @@ describe('SQLite restore inspection', () => {
     expect(inspection.sourceFormat).toBe('sqlite');
     expect(inspection.animalCount).toBe(2);
     expect(inspection.workspaceName).toBe('Imported Warren');
+  });
+
+  it('warns on an older unsealed SQLite backup and still opens it, with no warning on a sealed file', async () => {
+    const { adapter, view } = mountStore();
+    await booted(view);
+    const current = view.result.current.snapshot!;
+    const incoming = { ...current, animals: current.animals.slice(0, 2) };
+    adapter.inspectRawSqliteBytes = vi.fn(async () => incoming);
+
+    const body = new Uint8Array(512);
+    body.set(new TextEncoder().encode('SQLite format 3\0'));
+    body[16] = 0x02;
+    body[17] = 0x00;
+    body[31] = 1;
+
+    const unsealed = await view.result.current.inspectSqliteRestoreBytes(body, 'older.sqlite');
+    expect(unsealed.animalCount).toBe(2);
+    expect(unsealed.fileWarnings).toEqual([SQLITE_BACKUP_UNSEALED_WARNING]);
+
+    const sealed = await view.result.current.inspectSqliteRestoreBytes(
+      sealSqliteBackupBytes(body),
+      'sealed.sqlite'
+    );
+    expect(sealed.fileWarnings ?? []).not.toContain(SQLITE_BACKUP_UNSEALED_WARNING);
   });
 });
 

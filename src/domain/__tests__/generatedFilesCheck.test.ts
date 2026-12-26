@@ -42,16 +42,10 @@ function run(
 }
 
 describe('generated files check', () => {
-  it('covers the six verify checks and the drift test that remain', () => {
+  it('covers the two verify checks that remain', () => {
     const ids = GENERATED_CHECKS.map((check) => check.id);
     expect(ids).toEqual([
-      'verify:wire-index',
-      'verify:ask-index',
-      'verify:knowledge-base',
       'verify:modules',
-      'verify:inventory',
-      'verify:agent-config',
-      'verify:changelog-modules',
       'adminWorkflowsCatalog.test.ts',
     ]);
     for (const check of GENERATED_CHECKS) {
@@ -73,13 +67,13 @@ describe('generated files check', () => {
   });
 
   it('names each stale file, its fix command and the tree SHA in the issue', async () => {
-    const summary = await run(['verify:wire-index', 'adminWorkflowsCatalog.test.ts']);
+    const summary = await run(['verify:modules', 'adminWorkflowsCatalog.test.ts']);
     expect(summary.clean).toBe(false);
     expect(summary.stale).toEqual([
       {
-        file: 'docs/agent/team/wire/INDEX.md',
-        fix: 'npm run wire:index',
-        check: 'verify:wire-index',
+        file: 'MODULES.md',
+        fix: 'npm run list:modules -- --write',
+        check: 'verify:modules',
       },
       {
         file: 'src/app/adminWorkflows.ts',
@@ -90,7 +84,7 @@ describe('generated files check', () => {
     const body = formatGeneratedFilesCheckReport(summary);
     expect(body).toContain(ISSUE_MARKER);
     expect(body).toContain(SHA);
-    expect(body).toContain('`docs/agent/team/wire/INDEX.md` | `verify:wire-index` | `npm run wire:index`');
+    expect(body).toContain('`MODULES.md` | `verify:modules` | `npm run list:modules -- --write`');
     expect(body).toContain('`src/app/adminWorkflows.ts` | `adminWorkflowsCatalog.test.ts` | `npm run workflows:write`');
     expect(body).toContain('never edits repository files');
   });
@@ -101,8 +95,8 @@ describe('generated files check', () => {
     expect(summary.stale).toEqual([]);
     const body = formatGeneratedFilesCheckReport(summary);
     expect(body).toContain(ISSUE_MARKER);
-    expect(body).toContain('Clean result: all 8 checks passed');
-    expect(body).toContain('| `verify:wire-index` | `npm run verify:wire-index` | PASS |');
+    expect(body).toContain('Clean result: all 2 checks passed');
+    expect(body).toContain('| `verify:modules` | `npm run verify:modules` | PASS |');
     expect(body).not.toContain('## Stale files');
   });
 
