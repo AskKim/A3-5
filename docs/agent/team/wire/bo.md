@@ -18,6 +18,18 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-26 03:37 CST — bo
+
+- Did: Correction to the keeper-walk entry above: npm run audit:docs -- --check exits 1 only because two pre-existing findings pages (DEAD_STYLE_SWEEP_2026-12-26.md and UNUSED_IMPORTS_LEAN_OUT_2026-12-26.md) are missing PART 1 — FOR HUMANS; index gaps, stale citations and both halves for the new KEEPER_WALK_HOME_AND_LITTERS_2026-12-26.md state and findings pages are clean.
+- Ref: No code change; tsc, build and verify:gates are green; this correction keeps the manual audit:docs result accurate.
+- Do not repeat: Nothing.
+
+### 2026-12-26 03:36 CST — bo
+
+- Did: Keeper walk of Home and the litters list on AskKim/A3-5 base 0f5f85fbe at 390x844 touch on and 1280x800: 14 numbered findings — 7 cheap copy/reachability fixes each committed alone (9939ca3da, a13fe2730, fcc7325a0, a4755cd73, d9df455dd, b7613d325, c2ec2566c) and 7 open design/behaviour rows (sample memo stays after sample removal, desktop controls under 44, duplicate Open Rabbit doors, calendar grid at 390, ledger internal scroll, sticky submit bar, kindling terms); every door to the litters list and the main actions checked, 0 silent failures, 47 screenshots under docs/agent/state/keeper-walk-home-litters-2026-12-26/; findings page docs/agent/findings/KEEPER_WALK_HOME_AND_LITTERS_2026-12-26.md and state page docs/agent/state/KEEPER_WALK_HOME_AND_LITTERS_2026-12-26.md.
+- Ref: Rows in docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt; findings page has 14 numbered rows with before/after screenshots; tsc, build, verify:gates and audit:docs -- --check pass.
+- Do not repeat: Nothing; landing through the Merge Train on green main.
+
 ### 2026-12-26 01:56 CST — bo
 
 - Did: Cluster E import fan-out: measured hook fan-out at threshold 20, split useStartupHydration (24 to 13), useHubBackupActions (22 to 5), useExternalImporterBindings (21 to 13) and useBreedingBindings (21 to 13) into same-folder units; kept useWorkspaceStore (66) on its documented closed boundary; public names/return shapes and callers unchanged; trimmed split build to 4683.05 KiB precache below pre-E ~4683.17 KiB; tsc, focused tests (22 files/331), verify:test-baseline (7414), verify:gates, build and verify:chunks (4686 of 4686, boot 1216) pass; state page PREFLIGHT-WARTS-R11-E-2026-12-26.md.
