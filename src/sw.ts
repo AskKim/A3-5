@@ -8,7 +8,7 @@
  *
  * Why this file exists: the manifest declares a `share_target` with `method: POST`, and a generated
  * Workbox worker cannot answer a POST. `vite-plugin-pwa` therefore runs in `injectManifest` mode and
- * injects the precache list into `self.__WB_MANIFEST` below; everything `generateSW` used to own is
+ * injects the precache list into the Workbox manifest placeholder on `self` below; everything `generateSW` used to own is
  * reproduced here, in the same order of precedence:
  *
  * 1. the share-target POST handler (registered first, so nothing else can swallow the form body),
@@ -26,7 +26,7 @@
  * Wiring: docs/WIRING_GUIDE.md § 6 — injectManifest mode, the precache order and the share target.
  *
  * Worker-only members are reached through `workerSelf()` rather than a local `const self`, because
- * `injectManifest` searches the *built* file for the literal `self.__WB_MANIFEST` — a local binding
+ * `injectManifest` searches the *built* file for the literal manifest property on `self` — a local binding
  * named `self` gets renamed by the minifier and the injection then fails.
  */
 
