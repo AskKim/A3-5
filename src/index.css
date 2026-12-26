@@ -323,14 +323,12 @@ label:has(> input[type='checkbox']) {
 }
 
 /*
- * The shell Settings button keeps its 38 px desktop look beside Admin, but its hit area is
- * 44 x 44 px through an invisible overlay so every desktop control meets the 44 px floor.
+ * The reports open button keeps its compact look, but its hit area is 44 x 44 px through an
+ * invisible overlay so every desktop control meets the 44 px floor.
  */
-button[aria-label='Settings'][aria-keyshortcuts='s'],
 .rpt-open {
   position: relative;
 }
-button[aria-label='Settings'][aria-keyshortcuts='s']::after,
 .rpt-open::after {
   content: '';
   position: absolute;

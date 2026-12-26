@@ -43,6 +43,8 @@ interface SampleDataNudgeState {
    * later purge or import brings the nudge back.
    */
   dismissKey: string;
+  /** Rows the sample-data removal deletes, so the confirm can name them. */
+  removalCounts: { animals: number; breedings: number; tasks: number; photos: number };
 }
 
 function countRealRecordsInSpecies(
@@ -66,6 +68,26 @@ function countRealRecordsInSpecies(
     countSampleRows(snapshot.careLogs) +
     countSampleRows(snapshot.shows)
   );
+}
+
+/** Plain-word list of what sample-data removal deletes, e.g. "3 sample animals, 1 breeding". */
+export function formatSampleDataRemoval(counts: {
+  animals: number;
+  breedings: number;
+  tasks: number;
+  photos: number;
+}): string {
+  const parts: string[] = [];
+  const add = (count: number, label: string) => {
+    if (count > 0) parts.push(`${count.toLocaleString()} ${label}${count === 1 ? '' : 's'}`);
+  };
+  add(counts.animals, 'sample animal');
+  add(counts.breedings, 'breeding');
+  add(counts.tasks, 'task');
+  add(counts.photos, 'photo');
+  return parts.length < 2
+    ? parts[0] ?? 'no sample data'
+    : `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`;
 }
 
 /** Classifies sample animals against the real records beside them. Pure. */
@@ -99,6 +121,14 @@ export function evaluateSampleDataNudges(snapshot: WorkspaceSnapshot): SampleDat
     sampleAnimalCount,
     ...rows.map((row) => `${row.speciesName.trim().toLowerCase()}:${row.realRecordCount}`),
   ].join('|');
+  const seedCount = (items: readonly { id: string }[] | undefined) =>
+    (items || []).filter((row) => isSampleTestingId(row.id)).length;
+  const removalCounts = {
+    animals: sampleManagedIds.size,
+    breedings: seedCount(snapshot.breedings),
+    tasks: seedCount(snapshot.tasks),
+    photos: seedCount(snapshot.animalPhotos),
+  };
 
-  return { rows, sampleAnimalCount, realRecordCountBesideSamples, dismissKey };
+  return { rows, sampleAnimalCount, realRecordCountBesideSamples, dismissKey, removalCounts };
 }
