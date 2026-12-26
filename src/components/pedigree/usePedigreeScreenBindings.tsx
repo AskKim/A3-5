@@ -99,7 +99,7 @@ const READABLE_TREE_VIEWPORT_MAX_WIDTH = 1024;
  */
 const READABLE_TREE_ZOOM = 1;
 
-export function clampTreeZoom(value: number): number {
+function clampTreeZoom(value: number): number {
   return Math.min(MAX_TREE_ZOOM, Math.max(MIN_TREE_ZOOM, value));
 }
 
@@ -121,7 +121,7 @@ export function resolveOpeningTreeZoom(viewportWidth: number, canvasWidth: numbe
  * The scroll a phone or tablet opens at: the subject card centered in the chart window, so the first
  * view shows the animal instead of empty canvas. Desktop widths keep the top-left opening scroll.
  */
-export function resolveOpeningTreeScroll(input: {
+function resolveOpeningTreeScroll(input: {
   viewportWidth: number;
   viewportHeight: number;
   canvasWidth: number;

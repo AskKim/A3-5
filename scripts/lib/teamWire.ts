@@ -39,7 +39,7 @@ export const WIRE_INDEX_PATH = `${WIRE_DIR}/INDEX.md`;
 export const PERSON_AUTHORS = ['bea', 'bo', 'terry', 'jamie', 'frank', 'casey', 'dana', 'nora'] as const;
 type PersonAuthor = (typeof PERSON_AUTHORS)[number];
 /** The one author file an agent chat may write to. Its entries carry a free-text chat label. */
-export const CHAT_AUTHOR = 'chats' as const;
+const CHAT_AUTHOR = 'chats' as const;
 /** The roster. Short, lowercase, stable; the file name is the author name. */
 export const WIRE_AUTHORS = [...PERSON_AUTHORS, CHAT_AUTHOR] as const;
 type WireAuthor = (typeof WIRE_AUTHORS)[number];
@@ -100,7 +100,7 @@ interface AuthorFile {
 /** A refusal the helper prints and exits on, never a silent correction. */
 export class WireRefusal extends Error {}
 
-export function isWireAuthor(name: string): name is WireAuthor {
+function isWireAuthor(name: string): name is WireAuthor {
   return (WIRE_AUTHORS as readonly string[]).includes(name);
 }
 
@@ -284,7 +284,7 @@ function entryLine(text: string): string {
  * problems, not silence: the index cannot list a file that is gone, and a sixth file is an author
  * nobody declared.
  */
-export function readAuthorFiles(
+function readAuthorFiles(
   root: string = process.cwd(),
   wireDir: string = WIRE_DIR
 ): {
@@ -322,57 +322,6 @@ export function readAuthorFiles(
 }
 
 /**
- * The problems in the entries themselves. `verify:wire` prints these; the index gate only cares that
- * the page matches the files.
- */
-export function entryProblems(files: AuthorFile[], wireDir: string = WIRE_DIR): string[] {
-  const problems: string[] = [];
-  for (const file of files) {
-    for (const entry of file.entries) {
-      const at = `${entry.file}:${entry.line} entry "${entry.writtenAuthor || entry.heading}"`;
-      if (!CLOCK.test(entry.clock)) {
-        problems.push(`${at} is missing its time (heading must read "### YYYY-MM-DD HH:MM CST|CDT — ${file.author}")`);
-      } else if (!isCentralClock(entry.clock)) {
-        problems.push(`${at} has a clock that America/Chicago never reads ("${entry.clock}") — check the date, the time and CST versus CDT`);
-      }
-      if (entry.writtenAuthor === '') {
-        problems.push(`${at} is missing its author (end the heading with "— ${file.author}")`);
-      } else if (entry.author === null) {
-        problems.push(`${at} names the author "${entry.writtenAuthor}" — write one of ${WIRE_AUTHORS.join(', ')}`);
-      } else if (entry.author !== file.author) {
-        problems.push(
-          `${at} was written by ${entry.author} but sits in ${file.file}; only ${file.author} writes there — move the entry to ${wireDir}/${entry.author}.md`
-        );
-      }
-      for (const label of new Set([entry.signatureChat, entry.chat].filter((value) => value !== ''))) {
-        if (isPersonAuthor(label.toLowerCase())) {
-          problems.push(
-            `${at} carries the chat label "${label}", which is a person's name — a chat label is a chat id, a chat title or both, never a person`
-          );
-        }
-      }
-      if (entry.signatureChat !== '' && entry.chat !== '' && entry.signatureChat !== entry.chat) {
-        problems.push(
-          `${at} signs the chat "${entry.signatureChat}" in its heading but "${entry.chat}" on its Chat: line — both must say the same thing`
-        );
-      }
-      if (file.author === CHAT_AUTHOR) {
-        if (entry.signatureChat === '') {
-          problems.push(`${at} is in ${file.file} with no chat label — sign the heading "— ${CHAT_AUTHOR} (chat: <label>)"`);
-        }
-        if (entry.chat === '') {
-          problems.push(`${at} is in ${file.file} with no chat label of its own — add "- Chat: <label>"`);
-        }
-      }
-      if (entry.did === '') problems.push(`${at} is missing the gist (add "- Did: ...")`);
-      if (entry.ref === '') problems.push(`${at} is missing what it claims (add "- Ref: commit <sha>, chat <name> or plan <file>")`);
-      if (entry.noRepeat === '') problems.push(`${at} is missing what waits on whom (add "- Do not repeat: ...")`);
-    }
-  }
-  return problems;
-}
-
-/**
  * The day the base-and-direction rule took effect.
  *
  * Ledger row C1 landed the rule on 2026-12-15. An entry written before that day is history: it is
@@ -400,66 +349,6 @@ interface WireSizeClaimReport {
   problems: string[];
   /** A size quoted before the rule: listed for the reader, never a failure. */
   legacy: string[];
-}
-
-/**
- * The wire's base-and-direction rule, applied to the entries one file already holds.
- *
- * A number without its base and its direction is not a number a reader can act on: "372 KiB" is the
- * keeper build's entry chunk, the dev preview's, or neither, and the two have different ceilings. The
- * rule asks for both in the same entry, because the reader may be looking at one line of it.
- *
- * @param entries Entries from `parseEntries`; every entry carries its own file and line
- * @returns failures for entries dated `SIZE_BASE_RULE_DATE` or later, and the earlier ones as legacy
- */
-export function sizeClaimReport(entries: readonly WireEntry[]): WireSizeClaimReport {
-  const problems: string[] = [];
-  const legacy: string[] = [];
-  for (const entry of entries) {
-    const body = `${entry.did}\n${entry.ref}\n${entry.noRepeat}`;
-    SIZE_TOKEN.lastIndex = 0;
-    const sizes = [...body.matchAll(SIZE_TOKEN)].map((match) => match[0].trim());
-    if (sizes.length === 0) continue;
-    const at = `${entry.file}:${entry.line} entry "${entry.heading}"`;
-    const written = entry.clock.slice(0, 10);
-    if (written !== '' && written < SIZE_BASE_RULE_DATE) {
-      legacy.push(
-        `${at} predates the base-and-direction rule (from ${SIZE_BASE_RULE_DATE}) and quotes "${sizes[0]}"`
-      );
-      continue;
-    }
-    const hasBase = BASE_NAMED.test(body);
-    const hasDirection = DIRECTION_NAMED.test(body);
-    if (hasBase && hasDirection) continue;
-    const missing =
-      hasBase && !hasDirection
-        ? 'with no direction'
-        : !hasBase && hasDirection
-          ? 'with no base'
-          : 'with no base and no direction';
-    problems.push(
-      `${at} quotes "${sizes[0]}" ${missing} — name the build (base \`/\` or \`/A3-5/\`) and the direction (keeper, dev preview, all modules)`
-    );
-  }
-  return { problems, legacy };
-}
-
-/** The newest entry across every file, or `null` when nobody has written yet. */
-export function newestEntry(files: AuthorFile[]): WireEntry | null {
-  let newest: WireEntry | null = null;
-  for (const file of files) {
-    for (const entry of file.entries) {
-      if (!isCentralClock(entry.clock)) continue;
-      if (newest === null) {
-        newest = entry;
-        continue;
-      }
-      const candidate = Date.parse(entry.clock.replace(' CST', ' -06:00').replace(' CDT', ' -05:00'));
-      const held = Date.parse(newest.clock.replace(' CST', ' -06:00').replace(' CDT', ' -05:00'));
-      if (candidate > held) newest = entry;
-    }
-  }
-  return newest;
 }
 
 /** The generated index page: every author file, its newest entry's date and a one-line gist. */

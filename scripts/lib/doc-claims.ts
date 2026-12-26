@@ -56,7 +56,7 @@ export interface World {
  * The folders a documentation scan does not read as sources. `archive/` is here because archived
  * prose describes what used to be true, so it is history and never a promise about today.
  */
-export const DOC_SOURCE_SKIP_DIRS: ReadonlySet<string> = new Set([
+const DOC_SOURCE_SKIP_DIRS: ReadonlySet<string> = new Set([
   'node_modules',
   '.git',
   'dist',
@@ -70,17 +70,8 @@ export const DOC_SOURCE_SKIP_DIRS: ReadonlySet<string> = new Set([
   '.wrangler',
 ]);
 
-/**
- * The folders a path claim may not see. An archived page is still a file a reader can open, so
- * `archive/` is dropped from the source list here: sharing that one list made a true claim to
- * `docs/archive/**` read as a file the tree does not have (2026-12-14).
- */
-export const CLAIM_FILE_SKIP_DIRS: ReadonlySet<string> = new Set(
-  [...DOC_SOURCE_SKIP_DIRS].filter((directory) => directory !== 'archive')
-);
-
 /** Lowercase, and every run of punctuation or space becomes one space. */
-export function normalise(text: string): string {
+function normalise(text: string): string {
   return text
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, ' ')
@@ -136,13 +127,13 @@ const CHECKED_ROOTS = new Set([
 ]);
 
 /** True when the path names a tree the repo keeps, so a missing one is a claim to check. */
-export function checkablePath(token: string): boolean {
+function checkablePath(token: string): boolean {
   const clean = token.replace(/^\.\//, '').replace(/^\/+/, '');
   if (!clean.includes('/')) return true;
   return CHECKED_ROOTS.has(clean.split('/')[0]);
 }
 
-export function saysAbsent(line: string): boolean {
+function saysAbsent(line: string): boolean {
   return ABSENCE.test(line);
 }
 
@@ -218,7 +209,7 @@ function pathExists(world: World, file: string, token: string): boolean {
 }
 
 /** `npm run` resolves a prefix, but only when exactly one script matches it. */
-export function scriptExists(world: World, name: string): boolean {
+function scriptExists(world: World, name: string): boolean {
   if (world.scripts.has(name)) return true;
   const prefixed = [...world.scripts].filter((script) => script.startsWith(name));
   return prefixed.length === 1;
@@ -229,7 +220,7 @@ function routeExists(world: World, name: string): boolean {
 }
 
 /** A page name is backed when the code under `src/` mentions it at all. */
-export function pageExists(world: World, name: string): boolean {
+function pageExists(world: World, name: string): boolean {
   const wanted = normalise(name);
   if (!wanted) return false;
   if (GENERIC_PAGE_WORDS.has(wanted) && !wanted.includes(' ')) return true;
@@ -239,107 +230,4 @@ export function pageExists(world: World, name: string): boolean {
   const words = wanted.split(' ');
   const head = words.slice(0, 2).join(' ');
   return words.length > 1 && world.srcText.includes(head);
-}
-
-/**
- * A `?route=` mention only claims reachability when the line says the link opens, loads or goes
- * somewhere. "`?route=crm` lands on the dashboard" describes a refused link, which is a true
- * sentence about a screen the build will not open.
- */
-const REACHABILITY = /\b(?:open|opens|opened|loads|load|goes|takes|arrives|starts|deep[- ]links?)\b/i;
-
-/**
- * Every claim one line makes, in the order the line makes them. `context` is the paragraph or table
- * row the line sits in: a promise and its correction are often on different lines, so the absence
- * cues are read from both, while the finding still reports the line the name appears on.
- */
-export function claimsOnLine(
-  world: World,
-  file: string,
-  lineNumber: number,
-  line: string,
-  context = ''
-): Claim[] {
-  const text = line.replace(/\s+/g, ' ');
-  const claims: Claim[] = [];
-  const absent = saysAbsent(text) || (context !== '' && saysAbsent(context));
-  if (absent) return claims;
-
-  for (const match of text.matchAll(PATH_TOKEN)) {
-    const named = match[1];
-    if (!looksLikePath(named) || !checkablePath(named)) continue;
-    // A plan is deleted in the run that finishes it, so citing one is a record, not a promise.
-    if (named.replace(/^\.\//, '').startsWith('docs/plans/')) continue;
-    const base = named.slice(named.lastIndexOf('/') + 1);
-    if (world.baseNames.has(base)) continue;
-    if (pathExists(world, file, named)) continue;
-    claims.push({
-      file,
-      line: lineNumber,
-      kind: 'path',
-      named,
-      why: `no file named \`${named}\` is in the tree`,
-    });
-  }
-
-  for (const match of text.matchAll(SCRIPT_TOKEN)) {
-    const named = match[1].replace(/[.:]+$/, '');
-    if (!named || scriptExists(world, named)) continue;
-    claims.push({
-      file,
-      line: lineNumber,
-      kind: 'script',
-      named,
-      why: `\`package.json\` defines no script that \`npm run ${named}\` can resolve`,
-    });
-  }
-
-  for (const match of text.matchAll(ROUTE_TOKEN)) {
-    const named = match[1];
-    if (!REACHABILITY.test(text) || routeExists(world, named)) continue;
-    claims.push({
-      file,
-      line: lineNumber,
-      kind: 'route',
-      named,
-      why: `\`?route=${named}\` is not a route name the app opens`,
-    });
-  }
-
-  for (const match of text.matchAll(PAGE_TOKEN)) {
-    const named = match[1].trim();
-    const kind = match[2].toLowerCase();
-    if (pageExists(world, named)) continue;
-    claims.push({
-      file,
-      line: lineNumber,
-      kind: 'page',
-      named: `${named} ${kind}`,
-      why: `nothing under \`src/\` mentions "${named}", so no ${kind} by that name exists`,
-    });
-  }
-
-  return claims;
-}
-
-/** One line per claim, in the shape a reader can act on. */
-export function renderClaim(claim: Claim): string {
-  return `${claim.file}:${claim.line} — ${claim.kind} claim "${claim.named}": ${claim.why}`;
-}
-
-/** The pass and fail lines, so the wording lives beside the rules. */
-export function summary(
-  claims: Claim[],
-  scanned: number
-): { ok: boolean; line: string } {
-  if (claims.length === 0) {
-    return {
-      ok: true,
-      line: `PASS — ${scanned} source(s) read, and every path, \`npm run\` name, \`?route=\` value and page a sentence claims is backed by the tree`,
-    };
-  }
-  return {
-    ok: false,
-    line: `FAIL — ${claims.length} claim(s) in ${scanned} source(s) name something the tree does not have`,
-  };
 }

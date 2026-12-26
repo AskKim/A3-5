@@ -8,8 +8,6 @@
  * Values are copied unchanged from the Home screen and its extracts to stay under the bundle ceilings; no rendered class changes.
  */
 
-export const ALERT_BTN =
-  'min-h-[32px] min-w-[28px] rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition-colors';
 export const ALERT_TEXT =
   'text-[11px] text-[var(--workspace-muted)] break-words whitespace-normal';
 export const ALERT_ICON =
