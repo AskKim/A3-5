@@ -66,8 +66,8 @@ export function DiagnosticsAndSupportPanel(props: DiagnosticsAndSupportPanelProp
               </h2>
               <span className="font-mono text-[11px] text-[var(--workspace-muted)]">
                 {showLogsSections
-                  ? `${entries.length} logs · ${errorEntriesCountForHeader} errors`
-                  : `${(snapshot.animalPhotos ?? []).length} photos · DB health · Cache recovery`}
+                  ? `${entries.length} log${entries.length === 1 ? '' : 's'} · ${errorEntriesCountForHeader} error${errorEntriesCountForHeader === 1 ? '' : 's'}`
+                  : `${(snapshot.animalPhotos ?? []).length} photo${(snapshot.animalPhotos ?? []).length === 1 ? '' : 's'} · DB health · Cache recovery`}
               </span>
             </div>
             <p className="text-xs text-[var(--workspace-muted)] mt-0.5">

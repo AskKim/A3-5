@@ -114,7 +114,7 @@ describe('welcome-back backup port', () => {
       detail: '4 animals · 2 photos',
     });
     expect(items[1]?.label).toContain('saved copy');
-    expect(items[1]?.detail).toBe('1 animals · 0 photos');
+    expect(items[1]?.detail).toBe('1 animal · 0 photos');
   });
 
   it('reads vault and cold indexes, skips malformed rows and falls back to index keys and labels', async () => {
@@ -155,7 +155,7 @@ describe('welcome-back backup port', () => {
       {
         key: 'vault:vault-two.zip',
         label: 'vault-two.zip',
-        detail: '0 animals · 1 photos',
+        detail: '0 animals · 1 photo',
       },
       {
         key: 'cold:cold-one.cold.zip',

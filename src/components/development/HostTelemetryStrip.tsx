@@ -135,7 +135,7 @@ export function HostTelemetryStrip({ assessment, snapshot, storageStatus, opfsSu
                 ~{formatByteSizePure(collectionFootprint.totalEstimatedBytes)} ·{' '}
                 {assessment.definition.maxRecommendedRecords
                   ? `${workload.utilizationPercent ?? 0}% of Tier ${assessment.tier} cap`
-                  : `${snapshot.animals.length} animals`}
+                  : `${snapshot.animals.length} animal${snapshot.animals.length === 1 ? '' : 's'}`}
               </div>
             </div>
 

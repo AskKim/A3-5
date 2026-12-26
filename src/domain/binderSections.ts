@@ -462,14 +462,15 @@ export function buildBinderSpeciesOverviewHtml(ctx: BinderSectionContext): strin
                   <tbody>
                     ${sp.milestones
                       .map((m) => {
+                        const d = m.daysOffset === 1 ? 'day' : 'days';
                         const timingLabel =
                           m.relativeTo === 'AFTER_BRED'
-                            ? `${m.daysOffset} days after breeding`
+                            ? `${m.daysOffset} ${d} after breeding`
                             : m.relativeTo === 'BEFORE_BIRTH'
                             ? m.daysOffset === 0
                               ? `On expected ${sp.birthEventLabel.toLowerCase()} date`
-                              : `${m.daysOffset} days before ${sp.birthEventLabel.toLowerCase()}`
-                            : `${m.daysOffset} days after birth`;
+                              : `${m.daysOffset} ${d} before ${sp.birthEventLabel.toLowerCase()}`
+                            : `${m.daysOffset} ${d} after birth`;
                         return `<tr>
                           <td><strong>${escapeHtml(m.label)}</strong></td>
                           <td>${escapeHtml(timingLabel)}</td>

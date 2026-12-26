@@ -241,8 +241,8 @@ export function buildBreedingCertificatePdfBytes(
     ['Projected Pairing COI', `${(breeding.projectedCoiPercent || 0).toFixed(2)}%`],
     ['Stud / Service Fee', serviceFeeDisplay],
     ['Offspring Outcome', outcomeDisplay],
-    ['Gestation Window', `${sp.gestationDays} days`],
-    ['Wean Target', `${sp.weanDaysAfterBirth} days post-${birthEvent.toLowerCase()}`],
+    ['Gestation Window', `${sp.gestationDays} day${sp.gestationDays === 1 ? '' : 's'}`],
+    ['Wean Target', `${sp.weanDaysAfterBirth} day${sp.weanDaysAfterBirth === 1 ? '' : 's'} post-${birthEvent.toLowerCase()}`],
   ];
   facts.forEach(([label, value], idx) => {
     const col = idx % factCols;
