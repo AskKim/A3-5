@@ -152,7 +152,6 @@ export function generateUuid(): string {
 }
 
 let coreClockSkewMs = 0;
-let coreLastKnownGoodMs: number | null = null;
 
 /**
  * Sets the active device clock-skew offset (serverMs - localDeviceMs) so pure domain
@@ -167,14 +166,6 @@ export function setCoreClockSkewMs(skewMs: number | null | undefined): void {
 /** Returns the recorded clock-skew offset in milliseconds. */
 export function getCoreClockSkewMs(): number {
   return coreClockSkewMs;
-}
-
-/**
- * Sets the last server time the app knows to be good (epoch ms), mirrored from storage so the
- * date guard can bound record dates with or without a fresh server Date header.
- */
-export function setCoreLastKnownGoodMs(ms: number | null): void {
-  coreLastKnownGoodMs = ms;
 }
 
 
@@ -236,20 +227,25 @@ export function todayDateIso(): string {
   return localDateIsoFromDate(new Date(nowEpochMs()));
 }
 
+/** The latest care date allowed: the keeper's own device day, or the adjusted today when later. */
+export function recordDateUpperBoundIso(): string {
+  const adjustedTodayIso = todayDateIso();
+  const deviceTodayIso = localDateIsoFromDate(new Date());
+  return deviceTodayIso > adjustedTodayIso ? deviceTodayIso : adjustedTodayIso;
+}
+
 /**
  * A care log or Bench entry cannot predate the animal or happen after today. Returns the plain
  * sentence to show beside the action, or null when the date is fine. Blank or malformed dates
- * fall back to today, matching the Bench plan's own date fallback.
+ * fall back to today, matching the Bench plan's own date fallback. A date the keeper picked on
+ * their own device calendar is never ahead of today from where they stand.
  */
 export function recordDateRefusalMessage(
   recordDateIso: string | undefined,
   birthDateIso: string,
-  todayIso: string = todayDateIso()
+  todayIso?: string
 ): string | null {
-  const goodDay = coreLastKnownGoodMs
-    ? localDateIsoFromDate(new Date(coreLastKnownGoodMs))
-    : '';
-  const boundTodayIso = goodDay && todayIso > goodDay ? goodDay : todayIso;
+  const boundTodayIso = todayIso ?? recordDateUpperBoundIso();
   const safeRecordDateIso = recordDateIso ?? '';
   const record = isValidYmdIso(safeRecordDateIso) ? safeRecordDateIso : boundTodayIso;
   if (isValidYmdIso(birthDateIso) && record < birthDateIso) {
