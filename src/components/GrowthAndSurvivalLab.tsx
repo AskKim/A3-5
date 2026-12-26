@@ -340,6 +340,12 @@ export function GrowthAndSurvivalLab({
         )
         .slice(0, 6)
         .map((a) => a.id);
+      if (ids.length === 0) {
+        setSelectionCapNotice(
+          `No ${speciesProfile.name.toLowerCase()}s match Multi-Weighed yet — it needs animals with two or more weight logs.`
+        );
+        return;
+      }
       setSelectedAnimalIds(ids);
       return;
     }
@@ -348,6 +354,12 @@ export function GrowthAndSurvivalLab({
         .filter((a) => !isAnimalArchived(a) && a.status === 'Junior' && Boolean(a.birthDateIso))
         .slice(0, 6)
         .map((a) => a.id);
+      if (ids.length === 0) {
+        setSelectionCapNotice(
+          `No ${speciesProfile.name.toLowerCase()}s match Active Juniors yet — it needs animals with Junior status that are not archived.`
+        );
+        return;
+      }
       setSelectedAnimalIds(ids);
       return;
     }
@@ -364,7 +376,11 @@ export function GrowthAndSurvivalLab({
       const best = Array.from(groups.values()).sort((a, b) => b.length - a.length)[0];
       if (best && best.length > 0) {
         setSelectedAnimalIds(best.slice(0, 8).map((a) => a.id));
+        return;
       }
+      setSelectionCapNotice(
+        `No litter cohort yet — it needs ${speciesProfile.name.toLowerCase()}s that share a dam and birth date.`
+      );
     }
   };
 

@@ -548,6 +548,25 @@ describe('GrowthAndSurvivalLab growth tab', () => {
     expect(screen.getByText('Select Rabbits to Compare (0/8)')).toBeTruthy();
   });
 
+  it('says why each preset found nothing instead of failing silently', () => {
+    renderLab({ activeData: makeActiveData({ animals: [], careLogs: [], breedings: [] }) });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Multi-Weighed' }));
+    expect(screen.getByText(/No rabbits match Multi-Weighed yet/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Active Juniors' }));
+    expect(screen.getByText(/No rabbits match Active Juniors yet/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Largest Litter Cohort' }));
+    expect(screen.getByText(/No litter cohort yet/)).toBeTruthy();
+  });
+
+  it('keeps the current selection and says so when Largest Litter Cohort finds no litter', () => {
+    renderLab();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Largest Litter Cohort' }));
+    expect(screen.getByText(/No litter cohort yet/)).toBeTruthy();
+    expect(screen.getByText('Select Rabbits to Compare (2/8)')).toBeTruthy();
+  });
+
   it('reports a selected animal with no birth date and one with no weigh-ins', () => {
     renderLab({ preselectedAnimalIds: [pepper.id, sage.id] });
 
