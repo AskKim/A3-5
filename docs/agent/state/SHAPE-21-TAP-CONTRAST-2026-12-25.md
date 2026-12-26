@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Shape 21 — tap targets and contrast at phone width (2026-12-25)
 
-**Last-Edited Timestamp:** 2026-12-25
+**Last-Edited Timestamp:** 2026-12-26
 
 **Job:** idle work shape 21 from `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`: "Tap targets and contrast at phone width. Done when every control a thumb would miss is named with its size." Look only: no app code, no test, no gate, no prompt, no workflow file, no `AGENTS.md`.
 
@@ -66,3 +66,11 @@ Measured 2026-12-25 at 390 × 844 with touch on, same method and 8 screens as ab
 | Settings | 0 | 3.77:1 (`Card & Panel Surface` swatch) | 4.67:1 |
 
 **What changes:** the 1 px border colour moves from `rgb(205, 196, 183)` to `rgb(128, 122, 116)` on a button (`Back to All Species`), a text field (herd search field), and a card (theme card). The theme meets the 3:1 edge line on all 8 screens.
+
+### Theme card selection (follow-up)
+
+**Cause:** the Settings labels (`Active Theme` tile and Appearance panel header) were hard-coded to `isDark ? 'Dark · Woodland' : 'Light · Warm Parchment'`, and the theme cards had no selected state; both ignored the stored `customColors` preset.
+
+**Fix:** added `resolveActiveThemeName` in `src/domain/themePalette.ts` to match the stored colours to a preset (empty means the default preset, a hand-edited colour means `Custom`), and reused it for the high-contrast check. `src/components/settings-sync/useSettingsSyncBindings.tsx` computes the active theme name. `src/components/settings-sync/AppearanceSection.tsx` marks the active card with `aria-pressed` and a sage ring. `src/components/settings-sync/SettingsOverviewPanel.tsx` shows the active theme name in the `Active Theme` tile.
+
+**Checked:** in headless Chromium at 390 × 844 on the built keeper app, clicked `Accessible High Contrast`: its card shows `aria-pressed="true"` and the sage ring, and the `Active Theme` tile reads `Accessible High Contrast` at once and after a reload. Existing Settings and theme tests pass, plus `npx tsc --noEmit` and `npm run verify:chunks`.

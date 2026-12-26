@@ -27,6 +27,7 @@ type AppearanceSectionProps = Pick<
   | 'showShowBreederTerms'
   | 'setShowShowBreederTerms'
   | 'colorPickersForMode'
+  | 'activeThemeName'
   | 'customColors'
   | 'handleApplyPreset'
   | 'handleColorPick'
@@ -38,7 +39,7 @@ type AppearanceSectionProps = Pick<
 >;
 
 export function AppearanceSection(props: AppearanceSectionProps) {
-  const { activeColorValue, baseId, colorPickersForMode, customColors, handleApplyPreset, handleColorPick, handleResetColors, isDark, onUpdateSettings, setShowShowBreederTerms, showShowBreederTerms, subunitOpen, toggleSubunit } = props;
+  const { activeColorValue, activeThemeName, baseId, colorPickersForMode, customColors, handleApplyPreset, handleColorPick, handleResetColors, isDark, onUpdateSettings, setShowShowBreederTerms, showShowBreederTerms, subunitOpen, toggleSubunit } = props;
   const [blockedThemeKey, setBlockedThemeKey] = useState<string | null>(null);
   const lastThemeActionRef = useRef<{ key: string; at: number } | null>(null);
   const runThemeAction = (key: string, fn: () => void) => {
@@ -58,7 +59,7 @@ export function AppearanceSection(props: AppearanceSectionProps) {
               id="appearance"
               icon={Palette}
               title="Appearance & Custom Color Studio"
-              meta={isDark ? 'Dark · Woodland' : 'Light · Warm Parchment'}
+              meta={isDark ? 'Dark' : 'Light'}
               description="Light & dark display modes, theme palette presets, display options, and custom theme color pickers"
               open={subunitOpen.appearance}
               onToggle={() => toggleSubunit('appearance')}
@@ -119,6 +120,7 @@ export function AppearanceSection(props: AppearanceSectionProps) {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
         {WARM_THEME_PRESETS.map((preset) => {
+          const isActive = activeThemeName === preset.name;
           const pBg = isDark ? preset.colors.darkSurface : preset.colors.lightSurface;
           const pPrimary = isDark ? preset.colors.darkPrimary : preset.colors.lightPrimary;
           const pAccent = isDark ? preset.colors.darkAccent : preset.colors.lightAccent;
@@ -130,10 +132,13 @@ export function AppearanceSection(props: AppearanceSectionProps) {
               type="button"
               disabled={blockedThemeKey === `preset:${preset.id}`}
               aria-busy={blockedThemeKey === `preset:${preset.id}`}
+              aria-pressed={isActive}
               onClick={() =>
                 runThemeAction(`preset:${preset.id}`, () => handleApplyPreset(preset.colors))
               }
-              className={`settings-theme-preset text-left p-3.5 ${CLASSES.j} ${CLASSES.a} hover:border-[var(--workspace-sage)] transition-colors space-y-1.5 disabled:opacity-55`}
+              className={`settings-theme-preset text-left p-3.5 ${CLASSES.j} ${CLASSES.a} hover:border-[var(--workspace-sage)] transition-colors space-y-1.5 disabled:opacity-55 ${
+                isActive ? 'ring-2 ring-[var(--workspace-sage)]' : ''
+              }`}
             >
               <div className={`flex items-start ${CLASSES.H}`}>
                 <span className={`${CLASSES.h} min-w-0 break-words`}>{preset.name}</span>

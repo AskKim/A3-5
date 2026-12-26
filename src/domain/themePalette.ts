@@ -194,6 +194,23 @@ export const WARM_THEME_PRESETS: ThemePresetOption[] = [
 ];
 
 /**
+ * Returns the name of the preset whose ten colours match the stored custom colours,
+ * case-insensitively. Empty stored colours fall back to the default preset. A hand-edited
+ * colour returns `Custom`.
+ */
+export function resolveActiveThemeName(custom: CustomThemeColors = {}) {
+  return (
+    WARM_THEME_PRESETS.find(({ colors }) =>
+      (Object.keys(colors) as (keyof CustomThemeColors)[]).every(
+        (key) =>
+          ((custom[key] || DEFAULT_WARM_THEME_COLORS[key]) as string).toUpperCase() ===
+          (colors[key] as string)
+      )
+    )?.name ?? 'Custom'
+  );
+}
+
+/**
  * Linearly mixes two `#RRGGBB` colors (`weight` 0 = `hexA`, 1 = `hexB`).
  */
 export function mixHex(hexA: string, hexB: string, weight: number): string {
@@ -220,11 +237,7 @@ function pickContrastInk(bgHex: string): string {
  * and falls back to the normal alpha-1 formulas.
  */
 function isAccessibleHighContrastColors(custom?: CustomThemeColors): boolean {
-  if (!custom) return false;
-  const preset = ACCESSIBLE_HIGH_CONTRAST_COLORS;
-  return (Object.keys(preset) as (keyof CustomThemeColors)[]).every(
-    (key) => custom[key]?.toUpperCase() === preset[key].toUpperCase()
-  );
+  return resolveActiveThemeName(custom).startsWith('Accessible');
 }
 
 /** Contrast ratio (1..21) between two hex colours, lighter over darker. */
