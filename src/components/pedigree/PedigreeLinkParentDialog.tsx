@@ -47,6 +47,7 @@ import { AnimalEditorModal } from './../AnimalEditorModal';
 import { PrintPreviewModal } from './../PrintPreviewModal';
 import { DialogShell } from './../DialogShell';
 import { SampleParentWarning } from './../SampleParentWarning';
+import { useTodayDateIso } from '../../hooks/useTodayDateIso';
 
 import type { PedigreeScreenModel } from './pedigreeTypes';
 
@@ -98,6 +99,7 @@ type PedigreeLinkParentDialogProps = Pick<
 >;
 
 export function PedigreeLinkParentDialog(props: PedigreeLinkParentDialogProps) {
+  useTodayDateIso();
   const { allAnimals, animals, archivedLinkCount, cages, careLogs, creatingParentSlot, familyPortraitPhotosByAnimalId, generations, herdById, hydratedSubjectPhoto, includeArchivedInLink, lazyAncestorsById, linkSearchQuery, linkingDialogRef, linkingSlot, onSaveAnimal, onUpdateBreederLogo, pedigreeDocMode, pedigreePrintOptions, printIncludePhoto, setCreatingParentSlot, setFamilyPortraitPhotosByAnimalId, setHydratedSubjectPhoto, setIncludeArchivedInLink, setLinkSearchQuery, setLinkingSlot, setPedigreeDocMode, setPedigreePrintOptions, setPrintIncludePhoto, setShowPrintModal, settings, showPrintModal, shows, speciesProfile, speciesProfiles, subject, subjectPrimaryPhoto, visibleLinkCandidates, woolHarvests } = props;
   const parentLabels = getSpeciesParentLabels(speciesProfile);
   const sampleManagedIds = collectSampleManagedAnimalIds(allAnimals);

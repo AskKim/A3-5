@@ -40,6 +40,7 @@ import type { ShareablePedigreeCardOptions } from '../../domain/shareablePedigre
 import type { SpeciesMigrationOptions } from '../../domain/speciesMigration';
 import type { ThermalCageCardOptions } from '../../domain/syncAndExports/thermalCageCard';
 import { generatePetBirthCertificateHtml } from '../../domain/alternativeCertificates';
+import { useTodayDateIso } from '../../hooks/useTodayDateIso';
 
 type PetBirthCertificateOptions = NonNullable<Parameters<typeof generatePetBirthCertificateHtml>[4]>;
 type Setter<T> = (value: T | ((prev: T) => T)) => void;
@@ -48,7 +49,7 @@ import { HerdBatchPrintPreview } from './HerdBatchPrintPreview';
 import type { HerdScreenStore } from '../herdScreenStoreProps';
 import { HerdLegLightbox } from './HerdLegLightbox';
 import { HerdModalSuspenseBoundary } from './HerdModalSuspenseBoundary';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 
 const AnimalEditorModal = lazyNamedRoute<ComponentProps<typeof import('../AnimalEditorModal')['AnimalEditorModal']>>(() => import('../AnimalEditorModal'), 'AnimalEditorModal', 'Animal Editor');
@@ -147,6 +148,7 @@ export interface HerdOverlaysDeps {
 export type HerdOverlaysProps = HerdOverlaysDeps;
 
 export function HerdOverlays({ deps }: { deps: HerdOverlaysDeps }) {
+  useTodayDateIso();
   const {
     previewDoc,
     settings,
@@ -186,6 +188,7 @@ export function HerdOverlays({ deps }: { deps: HerdOverlaysDeps }) {
     initialFocusRef: keepBothRef,
   });
   const pendingRecoveryPopRef = useRef<(() => void) | null>(null);
+  const [watermark, setWatermark] = useState('');
   useEffect(
     () => () => {
       if (pendingRecoveryPopRef.current && typeof window !== 'undefined') {
@@ -477,6 +480,7 @@ export function HerdOverlays({ deps }: { deps: HerdOverlaysDeps }) {
                     ...effectivePedigreeOptions,
                     appBaseUrl: appBaseUrl,
                     includeQrCode: Boolean(appBaseUrl),
+                    watermark,
                   }
                 )
               : deps.generateFormalPedigreeHtml(
@@ -523,6 +527,7 @@ export function HerdOverlays({ deps }: { deps: HerdOverlaysDeps }) {
                       appBaseUrl: appBaseUrl,
                       includeQrCode: Boolean(appBaseUrl),
                       woolModuleVisible,
+                      watermark,
                     })
                   : previewDoc.html
         }
@@ -561,6 +566,14 @@ export function HerdOverlays({ deps }: { deps: HerdOverlaysDeps }) {
         pedigreeDocMode={previewDoc.isPedigree ? pedigreeDocMode : undefined}
         onChangePedigreeDocMode={
           previewDoc.isPedigree ? deps.setPedigreeDocMode : undefined
+        }
+        mark={
+          previewDoc.isShowcase || isShareableCard
+            ? {
+                farm: settings.workspaceName || settings.breederName || '',
+                set: setWatermark,
+              }
+            : undefined
         }
         breederLogoDataUrl={previewDoc.isPedigree ? settings.breederLogoDataUrl : undefined}
         onUpdateBreederLogo={

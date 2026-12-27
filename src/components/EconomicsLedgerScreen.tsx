@@ -159,7 +159,7 @@ export function EconomicsLedgerScreen({
   const [projectError, setProjectError] = useState<string | null>(null);
   const [confirmDeleteProjectId, setConfirmDeleteProjectId] = useState<string | null>(null);
   const [expandedFeedProjectId, setExpandedFeedProjectId] = useState<string | null>(null);
-  const [feedLogDateIso, setFeedLogDateIso] = useState(todayDateIso());
+  const [feedLogDateIso, setFeedLogDateIso] = useState<string | null>(null);
   const [feedLogType, setFeedLogType] = useState('');
   const [feedLogQty, setFeedLogQty] = useState('');
   const [feedLogUnit, setFeedLogUnit] = useState('lbs');
@@ -676,7 +676,7 @@ export function EconomicsLedgerScreen({
           deleteLock,
           expandedFeedProjectId,
           feedLogCost,
-          feedLogDateIso,
+          feedLogDateIso: feedLogDateIso ?? todayDateIso(),
           feedLogQty,
           feedLogSubmitLock,
           feedLogType,

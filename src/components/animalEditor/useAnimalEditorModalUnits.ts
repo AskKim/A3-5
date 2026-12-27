@@ -31,13 +31,6 @@ import {
   photoOffNoticeForAssessment,
 } from '../../app/ports/imageOptimizer';
 
-export interface AnimalEditorCloseGuardParams {
-  form: ReturnType<typeof useAnimalEditorForm>;
-  onClose: () => void;
-  nameInputRef: RefObject<HTMLInputElement | null>;
-  stagedPhotoCount: number;
-}
-
 export function useAnimalEditorCloseGuard(
   form: ReturnType<typeof useAnimalEditorForm>,
   onClose: () => void,
@@ -101,10 +94,6 @@ export function useAnimalEditorCloseGuard(
     requestClose,
     dialogRef,
   ] as const;
-}
-
-export interface AnimalEditorPhotoPickerParams {
-  optimizationPresetId?: ImageOptimizationPresetId;
 }
 
 export function useAnimalEditorPhotoPicker(optimizationPresetId?: ImageOptimizationPresetId) {

@@ -200,7 +200,7 @@
   }
 
   function renderNoticeCard(opts) {
-    window.__PEDIGREE_PREFLIGHT_BLOCKED__ = true;
+    window.__PEDIGREE_PREFLIGHT_BLOCKED__ = !opts.w;
     var rootEl = document.getElementById('root');
     if (rootEl) {
       rootEl.style.display = 'none';
@@ -297,7 +297,28 @@
       ],
       buttonLabel: 'Launch Fresh App',
       onAction: function () {
-        window.location.href = window.location.pathname + (window.location.hash || '');
+        var btn = this;
+        var loc = window.location;
+        var target = loc.pathname + (loc.hash || '');
+        var offline = function () {
+          btn.previousSibling.textContent =
+            'The app needs the network to reopen. The records on this device are safe. Reconnect and press the button again.';
+        };
+        if (!navigator.onLine) {
+          offline();
+          return;
+        }
+        fetch(target, { cache: 'no-store' })
+          .then(function (res) {
+            return res.text().then(function (body) {
+              if (res.ok && body.includes('pedigree-preflight-guard')) {
+                loc.href = target;
+              } else {
+                offline();
+              }
+            });
+          })
+          .catch(offline);
       }
     });
     window.__PEDIGREE_PREFLIGHT__ = {
@@ -499,7 +520,7 @@
     }
   }
 
-  function handlePreBootTransientFetchFailure(detailMsg, skipReload) {
+  function handlePreBootTransientFetchFailure(detailMsg, skipReload, warning) {
     if (window.__PEDIGREE_BOOT_OK__ || preBootSyntaxHandled) return;
     if (!skipReload && attemptOneShotPreBootReload()) {
       preBootSyntaxHandled = true;
@@ -507,6 +528,7 @@
     }
     preBootSyntaxHandled = true;
     renderNoticeCard({
+      w: warning,
       badge: 'App Script Reload Needed',
       title: 'App Modules Could Not Finish Loading',
       intro:
@@ -586,7 +608,8 @@
     if (!window.__PEDIGREE_BOOT_OK__ && !window.__PEDIGREE_PREFLIGHT_BLOCKED__) {
       // Slow parse: card only, no auto-reload (7-8).
       handlePreBootTransientFetchFailure(
-        'Modern ES module startup did not finish within 30 seconds on this browser or connection.',
+        'Your connection is slow and the app is still loading.',
+        true,
         true
       );
     }
@@ -620,6 +643,9 @@
       }
       if (appPainted) {
         if (block.parentNode) block.parentNode.removeChild(block);
+        var guardEl = document.getElementById('pedigree-preflight-guard');
+        if (guardEl) guardEl.style.display = 'none';
+        root.style.display = '';
         observer.disconnect();
         return;
       }

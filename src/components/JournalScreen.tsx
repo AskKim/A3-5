@@ -103,7 +103,7 @@ export interface JournalScreenProps {
 
 interface JournalEditorState {
   id?: string;
-  entryDateIso: string;
+  entryDateIso: string | null;
   title: string;
   body: string;
   colorCategory: JournalColorCategory;
@@ -116,7 +116,7 @@ interface JournalEditorState {
 function makeEmptyEditorState(): JournalEditorState {
   const draft = createJournalEntryDraft('Rabbit');
   return {
-    entryDateIso: draft.entryDateIso,
+    entryDateIso: null,
     title: '',
     body: '',
     colorCategory: draft.colorCategory,
@@ -948,7 +948,7 @@ export function JournalScreen({
                   id={`${baseId}-date`}
                   type="date"
                   required
-                  value={editor.entryDateIso}
+                  value={editor.entryDateIso ?? todayDateIso()}
                   onChange={(e) => setEditor((p) => ({ ...p, entryDateIso: e.target.value }))}
                   className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono"
                 />

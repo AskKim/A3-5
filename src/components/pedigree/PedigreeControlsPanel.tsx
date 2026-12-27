@@ -244,7 +244,7 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
                   type="button"
                   aria-pressed={drawnGenerations === g}
                   onClick={() => onChangeGenerations(g)}
-                  className={`min-h-[34px] px-2.5 sm:px-3 py-1 rounded-md text-xs font-medium whitespace-nowrap ${
+                  className={`min-h-[34px] px-2.5 sm:px-3 py-1 rounded-md text-xs font-medium ${
                     drawnGenerations === g
                       ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
                       : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
@@ -260,7 +260,7 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
               disabled={printHydrating}
               aria-busy={printHydrating}
               onClick={() => void handleOpenPrintModal('formal_certificate')}
-              className="min-h-[38px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap disabled:opacity-65 pbtn"
+              className="min-h-[38px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-65 pbtn"
             >
               <FileText className="w-3.5 h-3.5" aria-hidden="true" />
               {printHydrating ? 'Loading Ancestors...' : 'Export .HTM / Print PDF'}
@@ -271,7 +271,7 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
                 disabled={printHydrating}
                 onClick={() => void handleOpenPrintModal('shareable_card')}
                 title="Open lightweight mobile-ready standalone .HTML pedigree card for easy sharing"
-                className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap disabled:opacity-65"
+                className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5 disabled:opacity-65"
               >
                 <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
                 Share Card
@@ -281,7 +281,7 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
               type="button"
               onClick={handleOpenBlankTemplateModal}
               title="Generate a clean blank write-in pedigree template for printing or .HTM / PDF export"
-              className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap pbtn"
+              className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5 pbtn"
             >
               <Printer className="w-3.5 h-3.5" aria-hidden="true" />
               Blank Template

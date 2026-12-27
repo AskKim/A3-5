@@ -163,9 +163,17 @@ export const MODULE_CHANGELOG_COPY: Readonly<
     label: 'Rescue Bundle',
     terms: ['Rescue Bundle', 'Download Rescue Bundle', 'MANIFEST.txt'],
   },
+  'withdrawal-poster': {
+    label: 'Withdrawal Hold Poster',
+    terms: ['Withdrawal Hold Board', 'Print Hold Board', 'CLEAR DATE MISSING — HOLD'],
+  },
   cages: {
     label: 'Cages, pens & the facility board',
     terms: ['Cages & Pens', 'Cage Walkthrough', 'Cage / Pen Location', 'Cage Move', 'facility board'],
+  },
+  'scoped-cache-reset': {
+    label: 'Scoped Cache Reset',
+    terms: ['Scoped Cache Reset', 'Clear App Shell Cache', 'scoped cache reset'],
   },
   // The Admin cluster. Hiding `admin` takes these four with it (`MODULE_OWNERS`), so each needs its
   // own words: a bare `workflow` would fire on every release note about CI, and `admin` alone would

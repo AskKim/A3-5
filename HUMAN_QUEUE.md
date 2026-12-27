@@ -170,7 +170,7 @@ Choices about build behavior, the space a new feature may take, and which browse
 - **action:** Say what the rule should be: a cut somewhere else before a feature lands, a lower ceiling that every feature must fit inside, or a stated size of room a feature may take. No agent can pick this, because each answer changes what the app promises offline.
 - **done when:** The rule is written down beside the budget note, and the next feature is measured against it instead of against a ceiling that is already full.
 - **evidence:**
-  - `scripts/chunk-budget.json` :: "precacheKiB": 4686
+  - `scripts/chunk-budget.json` :: "precacheKiB": 4687
   - `docs/app/admin/IPHONE_UPDATE_PAGE_NOT_FOUND_2026-12-17.md` :: Kim ruled on 2026-12-17
 
 ## First-run and phone wording
@@ -869,7 +869,7 @@ These cannot be proven in a preview: they need an installed build, a real phone,
 - **done when:** Kim says the No breed option shows the right count and lists only the no-breed animals on her phone.
 - **note:** HERD-NOBREED-FILTER-1 landed on 2026-12-18; the phone test list is in `AskKim/buffy` `agent/PHONE_TEST_LIST.md` and is not in this repo.
 - **evidence:**
-  - `src/components/HerdScreen.tsx` :: No breed (${noBreedCount})
+  - `src/components/herd/useHerdViewData.ts` :: No breed (${noBreedCount})
   - `src/components/__tests__/herdRegistry.render.test.tsx` :: HERD-NOBREED-FILTER-1: adds a No breed option
 
 ### Run the iPhone 15 checks on the dev site

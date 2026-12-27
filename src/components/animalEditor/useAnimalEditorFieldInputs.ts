@@ -49,17 +49,6 @@ function joinIsoDateParts(parts: { month: string; day: string; year: string }): 
   return `${year}-${mm}-${dd}`;
 }
 
-export interface AnimalEditorFieldInputsParams {
-  birthDateIso: string;
-  setBirthDateIso: (iso: string) => void;
-  weightInput: string;
-  preferredUnit: WeightUnit;
-  speciesProfile: SpeciesProfile;
-  archived: boolean;
-  status: AnimalStatus;
-  currencyCode?: string;
-}
-
 export function useAnimalEditorFieldInputs(
   birthDateIso: string,
   setBirthDateIso: (value: string) => void,

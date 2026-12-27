@@ -46,7 +46,7 @@ import { getPausedBackgroundJobs, PausedBackgroundJob, subscribePausedBackground
 import { getDiagnosticsPort } from '../app/ports/diagnostics';
 import { isModulePanelOn } from '../app/moduleHiderIds';
 import { detectCurrentBrowserCompatibility } from '../app/ports/deviceCapabilityDetector';
-import { getCurrentTabId, loadAllSyncConflictsFromIdb, loadAllSyncOperationsFromIdb } from '../app/ports/localSyncChannels';
+import { getCurrentTabId, loadAllSyncConflictsFromIdb, loadAllSyncOperationsFromIdb, subscribeCrossTabDbCommits } from '../app/ports/localSyncChannels';
 import { terminateIdleArchiveWorker } from '../app/ports/offThreadWorkerClient';
 import type {
   OpfsNamespacesInspectionReport,
@@ -242,22 +242,39 @@ export function DevelopmentScreen({
   }, [refreshOpfsInspector, opfsVaultBackups.length]);
 
   useEffect(() => {
-    if (syncOperationsProp !== undefined) {
+    if (syncOperationsProp && syncOperationsProp.length > 0) {
       setLiveSyncOps(syncOperationsProp);
     }
-    if (syncConflictsProp !== undefined) {
+    if (syncConflictsProp && syncConflictsProp.length > 0) {
       setLiveSyncConflicts(syncConflictsProp);
     }
   }, [syncOperationsProp, syncConflictsProp]);
 
   useEffect(() => {
-    if (
-      (activeTab === 'runtime' || activeTab === 'all' || subunitOpen.sync_outbox) &&
-      (liveSyncOps === null || liveSyncConflicts === null)
-    ) {
+    void refreshSyncCounters();
+    const timers: number[] = [];
+    const refresh = () => {
+      void refreshSyncCounters();
+    };
+    const refreshAfterCommit = () => {
+      refresh();
+      // The outbox append trails the database commit event; read again after it settles.
+      timers.push(window.setTimeout(refresh, 400));
+    };
+    const unsubscribe = subscribeCrossTabDbCommits(refreshAfterCommit);
+    window.addEventListener('focus', refresh);
+    return () => {
+      unsubscribe();
+      window.removeEventListener('focus', refresh);
+      timers.forEach((timer) => window.clearTimeout(timer));
+    };
+  }, [refreshSyncCounters]);
+
+  useEffect(() => {
+    if (activeTab === 'runtime' || activeTab === 'all' || subunitOpen.sync_outbox) {
       void refreshSyncCounters();
     }
-  }, [activeTab, liveSyncOps, liveSyncConflicts, refreshSyncCounters, subunitOpen.sync_outbox]);
+  }, [activeTab, subunitOpen.sync_outbox, refreshSyncCounters]);
 
   useEffect(() => {
     const unsubJobs = subscribePausedBackgroundJobs((jobs) => setPausedJobs(jobs));

@@ -72,6 +72,7 @@ import {
   clearStaleDatabaseSwapFile,
   openDatabaseStore,
   readDatabaseBytes,
+  readDatabaseImageEpoch,
   writeDatabaseBytes,
 } from './databaseStore';
 import {
@@ -632,6 +633,14 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
         storeReadPromise,
       ]);
       this.SQL = sqlRuntime;
+      const imageEpoch = readDatabaseImageEpoch(savedBytes);
+      if (imageEpoch > epochMeta.epoch) {
+        epochMeta.epoch = imageEpoch;
+        await (this.backingStore?.setItem(
+          IDB_WRITE_EPOCH_KEY,
+          JSON.stringify(epochMeta)
+        ) ?? idbSet(IDB_WRITE_EPOCH_KEY, epochMeta)).catch(() => {});
+      }
       this.loadedEpoch = epochMeta.epoch;
       if (savedBytes && savedBytes.byteLength > 0) {
         hadPrimarySqliteBytes = true;
@@ -906,8 +915,9 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
       : idbSet(IDB_FALLBACK_SNAPSHOT_KEY, mirror, purgePrimaryQuotaCaches);
   }
 
-  private prepareSqliteBytesForWrite(db: Database): Uint8Array {
+  private prepareSqliteBytesForWrite(db: Database, epoch: number): Uint8Array {
     assertSnapshotWriteRowLimits(db);
+    db.run(`PRAGMA application_id = ${epoch};`);
     const bytes = db.export();
     const fileCheck = validateSqliteFileHeader(bytes, IDB_PRIMARY_KEY);
     if (!fileCheck.ok) throw new Error(fileCheck.error);
@@ -933,10 +943,6 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
       return;
     }
 
-    // Refuse a write that would leave a workspace the next open cannot read, before any disk write.
-    const sqliteBytes = this.db ? this.prepareSqliteBytesForWrite(this.db) : null;
-    if (sqliteBytes) recordDatabaseBytesWritten(sqliteBytes.byteLength);
-
     const persisted = await this.readPersistedWriteEpoch();
     // A whole-image write must not replace a newer copy saved by another tab. Without Web Locks
     // two tabs can pass their pre-save sync before either writes; this second check at the one
@@ -950,6 +956,10 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
       writerTabId: this.tabId,
       updatedAtIso: getAdjustedNowIsoUtc(),
     };
+    // Refuse a write that would leave a workspace the next open cannot read, before any disk write.
+    // The epoch goes into the image header so a crash before the marker write still reloads it.
+    const sqliteBytes = this.db ? this.prepareSqliteBytesForWrite(this.db, nextEpoch) : null;
+    if (sqliteBytes) recordDatabaseBytesWritten(sqliteBytes.byteLength);
 
     // The primary image is already verified on disk when the epoch-meta write runs. A marker
     // failure is still reported to the keeper as a partial save, and the committed memory state

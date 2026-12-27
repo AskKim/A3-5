@@ -22,7 +22,6 @@ import {
   Animal,
   WorkspaceSettings,
   BreedingRecord,
-  formatBreedingStatusForSpecies,
   formatCurrencyCents,
   formatReadableDate,
   formatSexForSpecies,
@@ -37,16 +36,7 @@ import {
   SpeciesProfile,
 } from './models';
 import { PedigreeColorPresetId, resolvePedigreePrintTheme } from './pedigreePrintStyles';
-
-function formatKeeperBreedingStatus(
-  status: Parameters<typeof formatBreedingStatusForSpecies>[0],
-  sp?: SpeciesProfile
-): string {
-  if (status === 'Planned') return 'Planned pairing';
-  if (status === 'Palpated Positive') return 'Pregnancy check confirmed';
-  if (status === 'Missed') return 'Missed or slipped';
-  return formatBreedingStatusForSpecies(status, sp);
-}
+import { formatKeeperBreedingStatus } from './pairingLabel';
 import { defaultHtmlMetaTags, renderHtmlDocument } from '@engine/render/htmlDocument';
 
 /** One rule for the placeholder, shared with every screen that prefills a name. */
