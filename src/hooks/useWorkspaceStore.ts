@@ -178,6 +178,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     () => options?.bridge ?? getDefaultPedigreeBridge(),
     [options?.bridge]
   );
+
   const adapterRef = useRef<StorageAdapter | null>(options?.storageAdapter ?? null);
   if (!adapterRef.current) {
     adapterRef.current = createPedigreeDomainStorageAdapter({ bridge: activeBridge });

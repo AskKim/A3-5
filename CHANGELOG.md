@@ -57,6 +57,7 @@ Earlier alpha releases predate this file; `IMPROVEMENTS.md` carries the full eng
 - Cages, pens & the facility board is not in this build (`cages` is switched off for now).
 - Evans XML import and export is not in this build (`evans` is switched off for now).
 - Storage Forecast is not in this build (`storage-forecast` is switched off for now).
+- Read-Only Safe Mode is not in this build (`read-only-safe-mode` is switched off for now).
 
 ## v0.1.0-alpha.3 - 2026-11-28
 

@@ -26,6 +26,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `coldStoreNotice.ts` | The one plain line a keeper sees when an older build's saved photos and logs could not be moved into the cold store; both the move and a failed load of the move code show it. |
 | `engineNamePolicy.ts` | The `core` file-name rule `verify:engine-name` applies: a path of ours may not carry the word, and only the third-party OCR file, the two layer folders and `docs/archive/` are exempt. |
 | `onboarding.ts` | The first-run state: pristine, sample-only or real, how many sample records remain, and whether Getting Started should ask at all. |
+| `readOnlySafeMode.ts` | The Read-Only Safe Mode state: the persisted reason key (`pedigree.readOnlySafeMode.reason.v1`), `?safe=1` URL detection, the one keeper sentence, safe localStorage fallback, explicit clear that strips the link parameter, and subscriber notifications. |
 | `binderSections.ts` | The printable binder's page builders and sections — cages with occupancy ratios, per-animal show legs and the reference pages — behind `binder.ts`'s entry point. |
 
 ## Pedigree, genetics and breeding

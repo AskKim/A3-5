@@ -20,6 +20,8 @@ import {
 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { DeveloperRescueLink } from './DeveloperRescueLink';
+
+export { DeveloperRescueLink } from './DeveloperRescueLink';
 import { formatByteSizePure } from '../domain/imageOptimizationSpec';
 import {
   MAX_JSON_BACKUP_BYTES,

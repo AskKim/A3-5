@@ -81,6 +81,7 @@ export type WorkspaceStoreShellOverlayFacade = Pick<
   | 'startFreshAfterWipedRecovery'
   | 'startOverEmptyAfterWipedRecovery'
   | 'selectSpeciesWorkspace'
+  | 'hydrateSnapshotForExport'
 >;
 
 /** Animal records: selection, pedigree reads, saves and the archive/delete paths. */
