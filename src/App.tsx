@@ -23,15 +23,10 @@ import {
   AlertTriangle,
   BookOpen,
   Clock,
-  ArrowLeftRight,
   HelpCircle,
   Menu,
   RefreshCw,
-  Search,
-  Settings,
   ShieldAlert,
-  ShieldCheck,
-  StickyNote,
   WifiOff,
 } from "lucide-react";
 import {
@@ -94,6 +89,7 @@ import { useAsyncSubmitLock } from "./utils/useAsyncSubmitLock";
 import type { ImportExportHubSection } from "./components/ImportExportHubScreen";
 import {
   AppShellModals,
+  TopMenu,
   type AppShellModalDeps,
 } from "./components/ShellModals";
 
@@ -913,41 +909,19 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
               <Menu className="w-5 h-5" aria-hidden="true" />
             </button>
             {showTopMenu && (
-              <>
-                <button type="button" aria-label="Close menu" className="fixed inset-0 z-(--z-chrome) cursor-default" onClick={() => setShowTopMenu(false)} />
-                <div role="menu" className="fixed right-2 top-16 z-(--z-chrome) w-64 rounded-2xl border border-(--workspace-border) bg-(--workspace-surface) shadow-xl p-2 space-y-1">
-                  {[
-                    { label: "Settings", icon: Settings, go: () => setRoute(ROUTES.settings) },
-                    { label: "Developer", icon: ShieldAlert, go: () => setRoute(ROUTES.development) },
-                    { label: "Import / Export", icon: ArrowLeftRight, go: () => setRoute(ROUTES.importExport) },
-                    { label: "Admin", icon: ShieldCheck, go: () => setRoute("admin") },
-                  ].map(({ label, icon: Icon, go }) => (
-                    <button key={label} type="button" role="menuitem" onClick={() => { setShowTopMenu(false); go(); }} className="w-full min-h-11 flex items-center gap-3 rounded-xl px-3 text-left text-sm font-medium hover:bg-(--workspace-subtle)">
-                      <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />{label}
-                    </button>
-                  ))}
-                  {isAppRouteEnabled("memo") && (
-                    <button type="button" role="menuitem" onClick={() => { setShowTopMenu(false); store.openAllSpeciesMemo(); }} className="w-full min-h-11 flex items-center gap-3 rounded-xl px-3 text-left text-sm font-medium hover:bg-(--workspace-subtle)">
-                      <StickyNote className="w-4 h-4 shrink-0" aria-hidden="true" />Memo Pad
-                    </button>
-                  )}
-                  <button type="button" role="menuitem" onClick={() => { setShowTopMenu(false); window.location.reload(); }} className="w-full min-h-11 flex items-center gap-3 rounded-xl px-3 text-left text-sm font-medium hover:bg-(--workspace-subtle)">
-                    <RefreshCw className="w-4 h-4 shrink-0" aria-hidden="true" />Refresh app
-                  </button>
-                  <button type="button" role="menuitem" aria-disabled="true" title="Search (coming soon)" className="w-full min-h-11 flex items-center gap-3 rounded-xl px-3 text-left text-sm font-medium opacity-60 cursor-default" style={{ borderStyle: "dashed" }}>
-                    <Search className="w-4 h-4 shrink-0" aria-hidden="true" />Search (coming soon)
-                  </button>
-                  {isAppRouteEnabled("documentation") ? (
-                    <button type="button" role="menuitem" onClick={() => { setShowTopMenu(false); setShowHelpDocs(true); }} className="w-full min-h-11 flex items-center gap-3 rounded-xl px-3 text-left text-sm font-medium hover:bg-(--workspace-subtle)">
-                      <BookOpen className="w-4 h-4 shrink-0" aria-hidden="true" />Documentation
-                    </button>
-                  ) : (
-                    <button type="button" role="menuitem" aria-disabled="true" title="Documentation (coming soon)" className="w-full min-h-11 flex items-center gap-3 rounded-xl px-3 text-left text-sm font-medium opacity-60 cursor-default">
-                      <BookOpen className="w-4 h-4 shrink-0" aria-hidden="true" />Documentation (coming soon)
-                    </button>
-                  )}
-                </div>
-              </>
+              <Suspense fallback={null}>
+                <TopMenu
+                  onClose={() => setShowTopMenu(false)}
+                  onSettings={() => setRoute(ROUTES.settings)}
+                  onDeveloper={() => setRoute(ROUTES.development)}
+                  onImportExport={() => setRoute(ROUTES.importExport)}
+                  onAdmin={() => setRoute("admin")}
+                  memoEnabled={isAppRouteEnabled("memo")}
+                  onMemoPad={() => store.openAllSpeciesMemo()}
+                  documentationEnabled={isAppRouteEnabled("documentation")}
+                  onDocumentation={() => setShowHelpDocs(true)}
+                />
+              </Suspense>
             )}
           </div>
         </header>
