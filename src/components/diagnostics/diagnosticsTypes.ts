@@ -15,11 +15,11 @@ import type { PhotoStorageFootprintReport } from '../../domain/photoMaintenance'
 import type { DeviceCapabilityController } from '../../app/ports/deviceCapabilityDetector';
 import type { StorageProtectionStatus } from '../../app/ports/storageProtection';
 
-export interface DiagnosticsAndSupportPanelProps {
-  snapshot: WorkspaceSnapshot;
-  deviceCapability?: DeviceCapabilityController;
-  storageStatus?: StorageProtectionStatus | null;
-  onRefreshStorageStatus?: () => Promise<unknown> | void;
+/**
+ * The diagnostics handler members shared by `DiagnosticsAndSupportPanelProps` and the developer
+ * console's panel props (`DevelopmentScreenProps`), so the ten identical callbacks are declared once.
+ */
+export interface DiagnosticsHandlerProps {
   onScanDatabaseHealth: () => Promise<HealthReport | null>;
   onRepairDatabaseHealth: () => Promise<HealthRepairResult | null>;
   onResetDatabaseConnection: () => Promise<void>;
@@ -45,6 +45,13 @@ export interface DiagnosticsAndSupportPanelProps {
     presetId?: ImageOptimizationPresetId
   ) => Promise<{ updatedCount: number; oversizedFound: number; reclaimedBytes: number }>;
   onPruneFullResPhotoPayloads?: () => Promise<{ prunedCount: number; reclaimedBytes: number }>;
+}
+
+export interface DiagnosticsAndSupportPanelProps extends DiagnosticsHandlerProps {
+  snapshot: WorkspaceSnapshot;
+  deviceCapability?: DeviceCapabilityController;
+  storageStatus?: StorageProtectionStatus | null;
+  onRefreshStorageStatus?: () => Promise<unknown> | void;
   visibleSections?: 'all' | 'logs-and-support' | 'maintenance';
   collapsible?: boolean;
   expanded?: boolean;

@@ -18,7 +18,7 @@ import type { DevelopmentScreenProps } from './developmentTypes';
 import { DeveloperConsoleSubunitId, DiagnosticEventCategoryOverride, DiagnosticEventLevelOverride } from '../../domain/developmentGuardrails';
 import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { BootLogPanel } from '../BootLogPanel';
-import { DiagnosticsAndSupportPanel } from '../DiagnosticsAndSupportPanel';
+import { buildDiagnosticsPanelSharedProps, DiagnosticsAndSupportPanel } from '../DiagnosticsAndSupportPanel';
 import { CheckCircle2, ChevronDown, ChevronUp, Database, Terminal } from 'lucide-react';
 
 function fieldLengthHint(value: string, max: number): string {
@@ -46,7 +46,9 @@ interface LogsSupportWorkspaceProps extends Pick<DevelopmentScreenProps, 'snapsh
   setTriggerFeedback: Dispatch<SetStateAction<string | null>>;
 }
 
-export function LogsSupportWorkspace({ snapshot, storageStatus, deviceCapability, onRefreshStorageStatus, onAnalyzePhotoFootprint, onPruneOrphanPhotos, onReoptimizeOversizedPhotos, onPruneFullResPhotoPayloads, onScanDatabaseHealth, onRepairDatabaseHealth, onResetDatabaseConnection, onPurgeCorruptedCaches, onLocateConflicts, onHydrateSnapshotForExport, onSeedAllSpecies, baseId, subunitOpen, toggleSubunit, destructiveLabLock, onInjectDiagnosticTrigger, triggerCategory, setTriggerCategory, triggerError, triggerFeedback, setTriggerFeedback }: LogsSupportWorkspaceProps) {
+export function LogsSupportWorkspace(props: LogsSupportWorkspaceProps) {
+  const sharedDiagnosticsProps = buildDiagnosticsPanelSharedProps(props);
+  const { onSeedAllSpecies, baseId, subunitOpen, toggleSubunit, destructiveLabLock, onInjectDiagnosticTrigger, triggerCategory, setTriggerCategory, triggerError, triggerFeedback, setTriggerFeedback } = props;
   const [triggerLevel, setTriggerLevel] = useState<DiagnosticEventLevelOverride>('info');
   const [triggerMessage, setTriggerMessage] = useState('');
   const [triggerNote, setTriggerNote] = useState('');
@@ -84,24 +86,11 @@ export function LogsSupportWorkspace({ snapshot, storageStatus, deviceCapability
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
             <div className="lg:col-span-8">
               <DiagnosticsAndSupportPanel
+                {...sharedDiagnosticsProps}
                 visibleSections="logs-and-support"
                 collapsible
                 expanded={subunitOpen.diagnostics_logs}
                 onToggleExpanded={() => toggleSubunit('diagnostics_logs')}
-                snapshot={snapshot}
-                deviceCapability={deviceCapability}
-                storageStatus={storageStatus}
-                onRefreshStorageStatus={onRefreshStorageStatus}
-                onScanDatabaseHealth={onScanDatabaseHealth}
-                onRepairDatabaseHealth={onRepairDatabaseHealth}
-                onResetDatabaseConnection={onResetDatabaseConnection}
-                onPurgeCorruptedCaches={onPurgeCorruptedCaches}
-                onLocateConflicts={onLocateConflicts}
-                onHydrateSnapshotForExport={onHydrateSnapshotForExport}
-                onAnalyzePhotoFootprint={onAnalyzePhotoFootprint}
-                onPruneOrphanPhotos={onPruneOrphanPhotos}
-                onReoptimizeOversizedPhotos={onReoptimizeOversizedPhotos}
-                onPruneFullResPhotoPayloads={onPruneFullResPhotoPayloads}
               />
             </div>
 
