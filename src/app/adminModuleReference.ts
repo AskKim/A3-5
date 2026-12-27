@@ -674,6 +674,17 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     hideNote:
       'Hidden by Kim’s rule of 2026-12-27 for a new feature beyond a small quality-of-life item. No route: while hidden the Developer page omits the Rescue Bundle card, Backup Copies omits the quiet link, and both exports are stubbed out of the keeper build. Assembly is read-only and never writes or deletes stored data.',
   },
+  'withdrawal-poster': {
+    id: 'withdrawal-poster',
+    title: 'Withdrawal Hold Poster',
+    summary:
+      'A large-print black-and-white barn poster listing every active withdrawal hold with animal name, tattoo or cage, medication and a bold CLEAR ON date; missing clear dates stay pinned first with a loud bold warning.',
+    suite: 'src/domain/__tests__/withdrawalHoldPoster.test.ts',
+    evidence: 'tested',
+    hideEffect: 'launcher',
+    hideNote:
+      'Hidden by Kim’s rule of 2026-12-27 for a new feature beyond a small quality-of-life item. No route: while hidden the species dashboard omits the withdrawal strip and Print Hold Board button, and the strip plus poster builder are stubbed out of the keeper build. To turn it on, set the `withdrawal-poster` row to ACTIVE in MODULE_STATUS and rebuild; stored care logs are never changed.',
+  },
 };
 
 /** How each hide effect reads in the chart, and what it means. */
