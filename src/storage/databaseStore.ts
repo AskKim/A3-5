@@ -611,7 +611,6 @@ async function clearDatabaseBytesNow(reason: string): Promise<void> {
         (landed[0] as PromiseRejectedResult).reason
       );
   }
-  clearStorageFullKnown();
   emit('clear', 0, reason);
 }
 

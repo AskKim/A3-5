@@ -75,8 +75,7 @@ import {
   readStorageFullKnown,
   RollingBackupMeta,
   SafetyBackupFailedError,
-  setPersistenceFailureReporter,
-  setStorageFullClearedHandler,
+  setStorageWriteHandlers,
   STORAGE_FULL_BANNER_MESSAGE,
   StorageProtectionStatus,
   useConnectivityStatus,
@@ -415,14 +414,10 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
   }, []);
 
   useEffect(() => {
-    setPersistenceFailureReporter(reportPersistenceFailure);
-    setStorageFullClearedHandler(() => {
+    setStorageWriteHandlers(reportPersistenceFailure, () => {
       setErrorMessage((prev) => (prev === STORAGE_FULL_BANNER_MESSAGE ? null : prev));
     });
-    return () => {
-      setPersistenceFailureReporter(null);
-      setStorageFullClearedHandler(null);
-    };
+    return () => setStorageWriteHandlers(null, null);
   }, [reportPersistenceFailure]);
 
   const recordOutboxOps = useCallback(async (ops: SyncOperation[]) => {

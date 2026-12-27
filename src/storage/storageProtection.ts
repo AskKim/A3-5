@@ -19,17 +19,12 @@ import {
   nowIsoUtc,
   setCoreClockSkewMs,
 } from '../domain/models';
-import type {
-  DiagnosticQuotaOperationKind,
-  StorageQuotaEvaluationResult,
-} from '../domain/developmentGuardrails';
 import type { IPlatformBridge, PlatformContainerInfo } from '@engine/bridge/index';
 import type { IStorageAdapter } from '@engine/storage/storageAdapter.interface';
 import { isQuotaExceededError } from '@engine/storage/browserProbes';
 import { runTrackedTx } from '@engine/storage/trackedTransaction';
 import { logDiagnosticEvent } from './crashLogger';
 import { detectCurrentDeviceCapability } from './deviceCapabilityDetector';
-import { isOpfsSupported } from '@engine/storage/opfsStream';
 import { stripPhotoDataUrlsFromSnapshot } from './photoHydration';
 import {
   getSafeIndexedDb,
@@ -40,7 +35,6 @@ import {
   triggerIndexedDbOpfsDump,
 } from './storageProbes';
 import { scopeStorageKey } from './storageNamespace';
-import { STORAGE_WRITE_MESSAGE } from '../domain/freshShellReloadKeys';
 
 export { isQuotaExceededError };
 
@@ -72,23 +66,19 @@ type PersistenceFailureReporter = (
 let persistenceFailureReporter: PersistenceFailureReporter | null = null;
 let storageFullClearedHandler: (() => void) | null = null;
 
-/** Registers the one store path that shows failure sentences; low-level writes route through it. */
-export function setPersistenceFailureReporter(reporter: PersistenceFailureReporter | null): void {
+/** Registers the one store path that shows failure sentences and clears the live full banner. */
+export function setStorageWriteHandlers(
+  reporter: PersistenceFailureReporter | null,
+  clearer: (() => void) | null
+): void {
   persistenceFailureReporter = reporter;
-}
-
-/** Lets a successful low-level write clear the live full banner. */
-export function setStorageFullClearedHandler(handler: (() => void) | null): void {
-  storageFullClearedHandler = handler;
+  storageFullClearedHandler = clearer;
 }
 
 /** Sends a storage write failure through the existing `reportPersistenceFailure` path. */
 export function reportStorageWriteFailure(actionLabel: string, err: unknown): void {
-  if (persistenceFailureReporter) {
-    persistenceFailureReporter(actionLabel, err);
-    return;
-  }
-  if (isQuotaExceededError(err)) writeStorageFullKnown();
+  if (persistenceFailureReporter) persistenceFailureReporter(actionLabel, err);
+  else if (isQuotaExceededError(err)) writeStorageFullKnown();
 }
 
 /** Reads the persisted full-storage marker; blocked storage reads false and never throws. */
@@ -103,7 +93,7 @@ export function isStorageFullBannerDismissed(): boolean {
 
 /** Hides the full banner for the current full-store event across reloads. */
 export function dismissStorageFullBanner(): void {
-  if (readStorageFullKnown()) writeStored(STORAGE_FULL_DISMISSED_KEY, '1');
+  writeStored(STORAGE_FULL_DISMISSED_KEY, '1');
 }
 
 /** Persists the full-storage marker for a new full-store event; blocked writes are swallowed. */
@@ -123,20 +113,6 @@ export function clearStorageFullKnown(): void {
   writeStored(STORAGE_FULL_DISMISSED_KEY);
   storageFullClearedHandler?.();
 }
-
-// Worker cache-write notices use the same store path on the page.
-const sw = globalThis.navigator?.serviceWorker;
-sw?.addEventListener?.('message', (event) => {
-  const data = event.data as { type?: string; ok?: boolean; actionLabel?: string; message?: string } | null;
-  if (!data || data.type !== STORAGE_WRITE_MESSAGE) return;
-  if (data.ok) {
-    clearStorageFullKnown();
-    return;
-  }
-  const err = new Error(data.message);
-  err.name = 'QuotaExceededError';
-  reportStorageWriteFailure(data.actionLabel || '', err);
-});
 
 /** Native container metadata re-exported for callers of this module. */
 export type NativeContainerInfo = PlatformContainerInfo;
@@ -478,7 +454,6 @@ export async function saveRollingSnapshotBackup(
     } finally {
       closeDb();
     }
-    clearStorageFullKnown();
     return true;
   } catch (err) {
     if (isQuotaExceededError(err)) reportStorageWriteFailure('save backup', err);
@@ -1198,46 +1173,4 @@ export function usePWAInstall() {
   };
 }
 
-/** Quota preflight result with the operation label and verdict. */
-export interface DiagnosticQuotaPreflightResult extends StorageQuotaEvaluationResult {
-  statusSnapshot: StorageProtectionStatus;
-}
-
-/**
- * Checks OPFS availability and IndexedDB/StorageManager quota headroom before running
- * heavy diagnostic ZIP dumps, photo re-optimization, or cache clearing / DB rebuilds.
- */
-export async function verifyStorageQuotaForDiagnosticAction(options: {
-  operation: DiagnosticQuotaOperationKind;
-  operationLabel: string;
-  estimatedRequiredBytes: number;
-  requiresOpfsPreferred?: boolean;
-}): Promise<DiagnosticQuotaPreflightResult> {
-  const [{ evaluateStorageQuotaForOperation }, statusSnapshot] = await Promise.all([
-    import('../domain/developmentGuardrails'),
-    checkStorageStatus(),
-  ]);
-  const opfsSupported = isOpfsSupported();
-  const evalResult = evaluateStorageQuotaForOperation({
-    operation: options.operation,
-    operationLabel: options.operationLabel,
-    estimatedRequiredBytes: options.estimatedRequiredBytes,
-    storageStatus: statusSnapshot,
-    opfsSupported,
-    requiresOpfsPreferred: options.requiresOpfsPreferred,
-  });
-
-  if (evalResult.level !== 'ok') {
-    logDiagnosticEvent({
-      level: evalResult.level === 'blocked' ? 'error' : 'warn',
-      category: 'storage',
-      message: `${evalResult.headline}: ${evalResult.detail}`,
-    });
-  }
-
-  return {
-    ...evalResult,
-    statusSnapshot,
-  };
-}
 

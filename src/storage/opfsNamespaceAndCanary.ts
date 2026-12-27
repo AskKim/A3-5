@@ -165,7 +165,6 @@ function recordOpfsPruneSyncWarning(
   if (ls) {
     try {
       ls.setItem(OPFS_PRUNE_WARNING_KEY, JSON.stringify(next));
-      clearStorageFullKnown();
     } catch (err) {
       if (isQuotaExceededError(err)) reportStorageWriteFailure('save sync warning', err);
     }
@@ -758,7 +757,6 @@ export async function runOpfsExportCanary(
       return { ok: false, skippedHeavyZip: policy.skipHeavyCanaryZip, reason: verified.reason };
     }
 
-    clearStorageFullKnown();
     const ls = getSafeLocalStorage();
     if (ls) {
       try {

@@ -20,6 +20,3 @@ export const FRESH_PRECACHE_DONE = 'PEDIGREE_REFRESH_PRECACHE_DONE';
 
 /** Cache shared by the service worker (offline flag) and the page (offline helper marker). */
 export const MANUAL_OFFLINE_CACHE_NAME = 'pedigree-manual-offline';
-
-/** Worker → page: a cache write result; failed writes show the full sentence, ok clears the marker. */
-export const STORAGE_WRITE_MESSAGE = 'PEDIGREE_SW';

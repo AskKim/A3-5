@@ -130,7 +130,6 @@ import {
   isIndexedDbBlockedError,
 } from './storageProbes';
 import {
-  clearStorageFullKnown,
   getAdjustedNowIsoUtc,
   isQuotaExceededError,
   listRollingSnapshotBackups,
@@ -680,7 +679,7 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
             }
           } catch (err) {
             // Non-blocking pre-upgrade snapshot
-            if (isQuotaExceededError(err)) reportStorageWriteFailure('save upgrade', err);
+            if (isQuotaExceededError(err)) reportStorageWriteFailure('save', err);
           }
         }
 
@@ -888,7 +887,7 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
         await this.persistToDiskLocked(seeded, 'initializeFallbackEmptyShell');
       } catch (err) {
         // Keep in-memory fallback even if quota is full.
-        if (isQuotaExceededError(err)) reportStorageWriteFailure('save database', err);
+        if (isQuotaExceededError(err)) reportStorageWriteFailure('save', err);
       }
       return finalizeSnapshot(seeded);
     }
@@ -1093,7 +1092,7 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
       }
     } catch (err) {
       // Non-fatal background mirror error
-      if (isQuotaExceededError(err)) reportStorageWriteFailure('save mirror', err);
+      if (isQuotaExceededError(err)) reportStorageWriteFailure('save', err);
     }
   }
 
