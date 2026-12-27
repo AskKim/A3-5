@@ -139,7 +139,7 @@ export async function saveTaskAction(
             appBaseUrl,
           }
         );
-        if (!ics) return undefined;
+        if (!ics || !ics.eventCount) return ics?.warnings.join(' ');
         await downloadTextFile(ics.filename, ics.icsContent, 'text/calendar');
         const offlineGoogle = calConfig.deliveryMode === 'google_calendar' && !isOnline;
         if (calConfig.alarmEnabled) {

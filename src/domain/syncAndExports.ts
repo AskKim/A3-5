@@ -1077,7 +1077,7 @@ export function parseWorkspaceBackupJsonWithStamp(
   const animalById = new Map(animals.map((a) => [a.id, a]));
 
   const { cages, breedings, tasks, careLogs, shows, animalPhotos } =
-    parseWorkspaceBackupHerdRecords(raw, ts, animalById, settings);
+    parseWorkspaceBackupHerdRecords(raw, ts, animalById, settings, readWarnings);
   const {
     feedBatches,
     feedAllocations,

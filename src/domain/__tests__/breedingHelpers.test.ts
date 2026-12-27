@@ -13,6 +13,7 @@ import {
   buildExternalCalendarWebUrls,
   buildGoogleCalendarEventPayload,
   buildIcsCalendarForTasks,
+  buildMultiSpeciesAgenda,
 } from '../calendarExport';
 import { suggestShowClassLabel } from '../showDocuments';
 import { calendarMonthsBetweenIso } from '../woolFiber';
@@ -149,6 +150,65 @@ describe('calendar exporters: an impossible due date is not an event', () => {
 
   it('still rejects a date that is not zero-padded', () => {
     expect(buildIcsCalendarForTasks([task('2026-1-5')], undefined, 'WS')).toBeNull();
+  });
+
+  it('skips a task whose next day cannot be represented and names it in a warning', () => {
+    const ics = buildIcsCalendarForTasks(
+      [
+        task('9999-12-31', { id: 'too-far', title: 'Too far chore' }),
+        task('2026-06-02', { id: 'real', title: 'Real chore' }),
+      ],
+      { reminderTimeLocal: 'VALUE=DATE' },
+      'WS'
+    );
+    expect(ics).not.toBeNull();
+    expect(ics!.eventCount).toBe(1);
+    expect(ics!.icsContent).toContain('Real chore');
+    expect(ics!.icsContent).not.toContain('Too far chore');
+    expect(ics!.icsContent).not.toContain('99991231');
+    expect(ics!.icsContent).not.toContain('DTEND;VALUE=DATE:\r\n');
+    expect(ics!.warnings.join(' ')).toContain('Skipped "Too far chore"');
+  });
+
+  it('returns only the warning when every all-day task is skipped, and refuses online paths', () => {
+    const only = task('9999-12-31', { id: 'only-far', title: 'Only too far' });
+    const ics = buildIcsCalendarForTasks([only], { reminderTimeLocal: 'VALUE=DATE' }, 'WS');
+    expect(ics).not.toBeNull();
+    expect(ics!.eventCount).toBe(0);
+    expect(ics!.icsContent).not.toContain('DTSTART;VALUE=DATE');
+    expect(ics!.warnings.join(' ')).toContain('Only too far');
+    expect(buildGoogleCalendarEventPayload(only, { reminderTimeLocal: 'VALUE=DATE' })).toBeNull();
+    expect(buildExternalCalendarWebUrls(only, { reminderTimeLocal: 'VALUE=DATE' })).toBeNull();
+  });
+
+  it('drops a task due 2026-02-29 from the agenda and keeps a real date', () => {
+    const summary = buildMultiSpeciesAgenda({
+      tasks: [
+        task('2026-02-29', { id: 'bad', title: 'Bad chore' }),
+        task('2026-02-28', { id: 'good', title: 'Good chore' }),
+      ],
+      animals: [],
+      breedings: [],
+      speciesProfiles: [makeSpeciesProfile('Rabbit')],
+      todayIso: '2026-02-01',
+      horizonDays: 31,
+    });
+    expect(summary.items.map((item) => item.title)).toEqual(['Good chore']);
+    expect(summary.exportableTasks.map((t) => t.id)).toEqual(['good']);
+  });
+
+  it('drops a breeding due 2026-02-29 from the agenda and keeps a real date', () => {
+    const bad = { ...makeBreeding('bad-b'), expectedDueDateIso: '2026-02-29' };
+    const good = { ...makeBreeding('good-b'), expectedDueDateIso: '2026-03-01' };
+    const summary = buildMultiSpeciesAgenda({
+      tasks: [],
+      animals: [],
+      breedings: [bad, good],
+      speciesProfiles: [makeSpeciesProfile('Rabbit')],
+      todayIso: '2026-02-01',
+      horizonDays: 31,
+    });
+    expect(summary.items.map((item) => item.breeding?.id)).toEqual(['good-b']);
   });
 });
 

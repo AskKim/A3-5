@@ -123,6 +123,41 @@ describe('a keeper file with one wrong thing', () => {
   });
 });
 
+describe('restored task, breeding and care-log dates', () => {
+  it('blanks impossible dates and reports one restore warning', () => {
+    const json = JSON.stringify({
+      format: 'pedigree-backup',
+      _schemaVersion: 6,
+      exportedAtIsoUtc: '2026-06-01T00:00:00.000Z',
+      animals: [],
+      breedings: [
+        { id: 'b-bad', species: 'Rabbit', status: 'Bred', expectedDueDateIso: '2026-02-29' },
+        { id: 'b-good', species: 'Rabbit', status: 'Bred', expectedDueDateIso: '2026-03-01' },
+      ],
+      tasks: [
+        { id: 't-bad', species: 'Rabbit', title: 'Bad due', category: 'Care', priority: 'Normal', dueDateIso: '2026-02-29' },
+        { id: 't-good', species: 'Rabbit', title: 'Good due', category: 'Care', priority: 'Normal', dueDateIso: '2026-03-01' },
+      ],
+      careLogs: [
+        { id: 'l-bad', species: 'Rabbit', animalId: '', dateIso: '2026-02-29', type: 'Weight Check' },
+        { id: 'l-good', species: 'Rabbit', animalId: '', dateIso: '2026-03-01', type: 'Weight Check' },
+      ],
+    });
+
+    const { snapshot, readWarnings } = parseWorkspaceBackupJsonWithStamp(json, makeSettings());
+
+    expect(snapshot.breedings.find((b) => b.id === 'b-bad')?.expectedDueDateIso).toBe('');
+    expect(snapshot.breedings.find((b) => b.id === 'b-good')?.expectedDueDateIso).toBe('2026-03-01');
+    expect(snapshot.tasks.find((t) => t.id === 't-bad')?.dueDateIso).toBe('');
+    expect(snapshot.tasks.find((t) => t.id === 't-good')?.dueDateIso).toBe('2026-03-01');
+    expect(snapshot.careLogs.find((l) => l.id === 'l-bad')?.dateIso).toBe('');
+    expect(snapshot.careLogs.find((l) => l.id === 'l-good')?.dateIso).toBe('2026-03-01');
+    expect(readWarnings.join(' ')).toContain(
+      '3 invalid date(s).'
+    );
+  });
+});
+
 describe('a file from another direction', () => {
   it('lands all 600 animals of a big herd with their 20 dam links intact', () => {
     const { snapshot } = parseFixture('20-big-herd.json');
