@@ -3,8 +3,9 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * A non-sample animal with a sample rabbit as Sire or Dam is sample-managed itself: it is counted
- * with sample data, removed by sample cleanup, left out of backups that exclude sample data, and
- * kept by a backup that includes sample animals.
+ * with sample data, left out of backups that exclude sample data, and kept by a backup that
+ * includes sample animals. Sample cleanup removes only `seed-` animals, so the keeper animal stays
+ * and its sample parent link is cleared.
  */
 
 import { describe, expect, it } from 'vitest';
@@ -59,14 +60,21 @@ describe('sample-managed child of a sample parent', () => {
     expect(countSpeciesRecordBreakdown(snapshot, 'Rabbit', 'non-testing').animals).toBe(1);
   });
 
-  it('removes the linked child on sample cleanup and drops the counts to zero', () => {
+  it('keeps the linked child on sample cleanup, clears its parent link, and drops the counts to zero', () => {
     const before = linkedSnapshot();
     const result = purgeSpeciesTestingDataPure(before, 'Rabbit');
     const after = result.nextSnapshot;
 
-    expect(result.removedAnimalIds.has('keeper-child-sire')).toBe(true);
-    expect(result.removedAnimalIds.has('keeper-child-dam')).toBe(true);
-    expect(after.animals.map((a) => a.id)).toEqual(['keeper-own']);
+    expect(result.removedAnimalIds.has('keeper-child-sire')).toBe(false);
+    expect(result.removedAnimalIds.has('keeper-child-dam')).toBe(false);
+    expect(after.animals.map((a) => a.id)).toEqual([
+      'keeper-child-sire',
+      'keeper-child-dam',
+      'keeper-own',
+    ]);
+    expect(after.animals.find((a) => a.id === 'keeper-child-sire')?.sireId).toBe('');
+    expect(after.animals.find((a) => a.id === 'keeper-child-dam')?.damId).toBe('');
+    expect(result.clearedParentLinks).toBe(2);
     expect(evaluateSetupState(after).sampleAnimalCount).toBe(0);
     expect(evaluateSetupState(after).sampleRecordCount).toBe(0);
     expect(countSpeciesTestingAnimals(after, 'Rabbit')).toBe(0);
@@ -141,7 +149,15 @@ describe('sample-managed child of a sample parent', () => {
     expect(excluded.animals.map((a) => a.id)).toEqual(['keeper-own']);
 
     const after = purgeSpeciesTestingDataPure(snapshot, 'Rabbit').nextSnapshot;
-    expect(after.animals.map((a) => a.id)).toEqual(['keeper-own']);
+    expect(after.animals.map((a) => a.id)).toEqual([
+      'gen-5',
+      'gen-4',
+      'gen-3',
+      'gen-2',
+      'gen-1',
+      'keeper-own',
+    ]);
+    expect(after.animals.find((a) => a.id === 'gen-1')?.sireId).toBe('');
     expect(evaluateSetupState(after).sampleAnimalCount).toBe(0);
   });
 });

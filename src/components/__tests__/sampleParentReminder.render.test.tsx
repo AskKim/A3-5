@@ -149,7 +149,7 @@ describe('sample counts include an animal with a sample parent', () => {
     ],
   });
 
-  it('shows the child in the banner, cleanup confirmation and backup warning, then drops it', () => {
+  it('shows the child in the banner, cleanup confirmation and backup warning, then stops flagging it', () => {
     const { rerender } = render(
       <SampleDataNotice
         snapshot={snapshot}
