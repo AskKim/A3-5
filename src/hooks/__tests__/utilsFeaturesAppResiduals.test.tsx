@@ -61,7 +61,6 @@ import {
   fetchUpcomingGoogleCalendarEvents,
   getCurrentGoogleCalendarUser,
   getGoogleCalendarAccessToken,
-  getShippedGoogleCalendarClientId,
   hasShippedGoogleCalendarClientId,
   initGoogleCalendarAuth,
   listWritableGoogleCalendars,
@@ -134,10 +133,11 @@ import {
   isRouteVisibleWithHidden,
   MODULE_STATUS,
   resetSandboxModuleOverridesCache,
-  SANDBOX_MODULE_OVERRIDES_STORAGE_KEY,
   setSandboxModuleOverride,
   subscribeSandboxModuleOverrides,
 } from '@app/moduleHiderIds';
+
+const SANDBOX_MODULE_OVERRIDES_STORAGE_KEY = 'pedigree.dev.moduleStatusOverrides.v1';
 
 type AnyFn = (...args: unknown[]) => unknown;
 const asFn = (value: unknown): AnyFn => value as AnyFn;
@@ -924,7 +924,6 @@ describe('googleCalendarClient', () => {
   });
 
   it('resolves the shipped and typed client ids', () => {
-    expect(getShippedGoogleCalendarClientId()).toBe('');
     expect(hasShippedGoogleCalendarClientId()).toBe(false);
     expect(resolveGoogleCalendarClientId(' typed ')).toBe('typed');
     expect(resolveGoogleCalendarClientId(null)).toBe('');

@@ -13,7 +13,8 @@ vi.mock('@utils/canvasUtils', () => ({
   buildContrastGrayscaleCanvas: vi.fn(),
 }));
 
-import { optimizeImageBlob, stripImageMetadataBytes } from '../webImageOptimizer';
+import { optimizeImageBlob } from '../webImageOptimizer';
+import { stripImageMetadataBytes } from '../imageMetadataStrip';
 import { hydrateSnapshotWithPhotoDataUrls, BoundedPhotoDataCache } from '../photoHydration';
 import { isMemoryLikeError, setCurrentDiagnosticRoute, SESSION_HEARTBEAT_KEY } from '../crashLogStore';
 import { buildCompleteBackupZipOffThread, resetArchiveWorkerForTests } from '../offThreadWorkerClient';

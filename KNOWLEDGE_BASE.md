@@ -124,16 +124,16 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 933 TypeScript/TSX/CSS files, 276,003 lines.
+- **Source files:** 934 TypeScript/TSX/CSS files, 276,011 lines.
 - **Tests:** 851 test files, 267,336 lines, run by Vitest.
-- **Module split:** 1032 non-test modules — 111 reusable framework modules (engine, features, reusable utils) and 921 content-specific modules.
+- **Module split:** 1033 non-test modules — 111 reusable framework modules (engine, features, reusable utils) and 922 content-specific modules.
 - **npm scripts:** 105 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
 | `src/components/` | 456 | 124,432 |
 | `src/domain/` | 225 | 86,115 |
-| `src/storage/` | 50 | 25,261 |
+| `src/storage/` | 51 | 25,269 |
 | `src/hooks/` | 119 | 21,672 |
 | `src/app/` | 65 | 9,796 |
 | `src/utils/` | 12 | 2,490 |
@@ -155,12 +155,12 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Reusable utilities (`packages/engine/src/utils/`) | 19 | 1.8% |
 | Domain engines (`src/domain/`) | 225 | 21.8% |
 | App composition (`src/app/`) | 65 | 6.3% |
-| Storage adapters (`src/storage/`) | 50 | 4.8% |
+| Storage adapters (`src/storage/`) | 51 | 4.9% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
 | State hooks (`src/hooks/`) | 119 | 11.5% |
-| UI screens (`src/components/`) | 456 | 44.2% |
+| UI screens (`src/components/`) | 456 | 44.1% |
 | Root entry & styles (`src/`) | 5 | 0.5% |
-| **Total** | 1032 | 100% |
+| **Total** | 1033 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).

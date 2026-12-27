@@ -129,7 +129,7 @@ function resolveGoogleCalendarRedirectUri(
  * design — it travels in every consent URL — so carrying it in the bundle is normal; it is never a
  * secret and never grants anything by itself.
  */
-export function getShippedGoogleCalendarClientId(): string {
+function getShippedGoogleCalendarClientId(): string {
   const raw = import.meta.env?.VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID;
   return typeof raw === 'string' ? raw.trim() : '';
 }
