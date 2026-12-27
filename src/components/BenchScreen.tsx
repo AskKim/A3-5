@@ -330,6 +330,12 @@ export function BenchScreen({
   const activeRow = queue[currentIndex] ?? null;
   const activeAnimal = activeRow?.animal ?? null;
 
+  useEffect(() => {
+    if (activeAnimalId && !queue.some((row) => row.animal.id === activeAnimalId)) {
+      setActiveAnimalId(null);
+    }
+  }, [activeAnimalId, queue]);
+
   // Reset per-row draft whenever the active animal switches
   useEffect(() => {
     setWeightUnit(defaultWeightUnit);

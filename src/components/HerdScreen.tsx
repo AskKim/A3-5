@@ -990,7 +990,7 @@ export function HerdScreen({
     // The whole page is the single scroll: the list grows to its full height and windows rows
     // against the viewport, so a phone drag never scrolls a nested box under the bottom bar.
     scrollTarget: 'window',
-    resetKey: `${speciesProfile.name}::${statusFilter}::${filterKey}::${sortBy}::${query}::${carrierFilterMode}::${carrierTraitQuery}::${breedFilter}`,
+    resetKey: `${speciesProfile.name}::${statusFilter}::${filterKey}::${sortBy}::${query}::${carrierFilterMode}::${carrierTraitQuery}::${breedFilter}::${sexFilter}::${ageFilter}`,
   });
 
   const visibleAnimals = useMemo(
@@ -1060,6 +1060,12 @@ export function HerdScreen({
       return next.length === prev.length ? prev : next;
     });
   }, [filteredIdSet, setCheckedIds]);
+
+  useEffect(() => {
+    if (confirmBatchDelete && checkedIds.some((id) => !filteredIdSet.has(id))) {
+      setConfirmBatchDelete(false);
+    }
+  }, [checkedIds, confirmBatchDelete, filteredIdSet, setConfirmBatchDelete]);
 
   useEffect(() => {
     setShowLogForm(false);
