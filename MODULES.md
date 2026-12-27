@@ -7,13 +7,13 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 952
-- **Reusable Framework (non-content-specific):** 111 (11.7%)
+- **Total Non-Test Source Modules:** 953
+- **Reusable Framework (non-content-specific):** 111 (11.6%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 19
-- **Content-Specific Modules:** 841 (88.3%)
-  - Domain Engines (`src/domain/`): 197
+- **Content-Specific Modules:** 842 (88.4%)
+  - Domain Engines (`src/domain/`): 198
   - App Composition & Configs (`src/app/`): 64
   - Storage Adapters & Workers (`src/storage/`): 50
   - Native Bridge (`src/native/`): 1
@@ -164,9 +164,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (841)
+## 2. Content-Specific Modules (842)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (197)
+### Domain Engines & Compatibility Facades (`src/domain/`) (198)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -187,6 +187,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/batchPrint.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/bench.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/binder.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/binderDividerTabs.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/binderSections.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/bodyConditionScale.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/bootEntryLocks.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
