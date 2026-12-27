@@ -7,8 +7,10 @@
  */
 
 import fs from 'node:fs';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createPlatformBridge, type IPlatformBridge } from '@engine/bridge/index';
+import { PlatformBridgeProvider } from '../../app/PlatformBridgeContext';
 import { buildEmptyShellSnapshot } from '../../domain/models';
 import type { DeviceCapabilityController } from '../../app/ports/deviceCapabilityDetector';
 import {
@@ -34,12 +36,13 @@ function renderScreen(
     onOpenImport?: () => void;
     errorMessage?: string | null;
     deviceCapability?: DeviceCapabilityController;
+    bridge?: IPlatformBridge;
   } = {}
 ) {
   const onComplete: CompleteFn & ReturnType<typeof vi.fn> =
     overrides.onComplete ?? vi.fn(async () => 'saved' as const);
   const onOpenImport = overrides.onOpenImport ?? vi.fn();
-  render(
+  const screenView = (
     <GettingStartedScreen
       snapshot={buildEmptyShellSnapshot()}
       errorMessage={overrides.errorMessage}
@@ -47,6 +50,13 @@ function renderScreen(
       onComplete={onComplete}
       onOpenImport={onOpenImport}
     />
+  );
+  render(
+    overrides.bridge ? (
+      <PlatformBridgeProvider bridge={overrides.bridge}>{screenView}</PlatformBridgeProvider>
+    ) : (
+      screenView
+    )
   );
   return { onComplete, onOpenImport };
 }
@@ -204,6 +214,49 @@ describe('GettingStartedScreen', () => {
     expect(
       (screen.getByRole('radio', { name: /Add your first animal/i }) as HTMLInputElement).checked
     ).toBe(true);
+  });
+
+  it('moves one setup step on browser Back and keeps the typed name', async () => {
+    renderScreen();
+    fireEvent.change(screen.getByLabelText(/^Name$/i), {
+      target: { value: 'Copper Creek' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
+    expect(screen.getByRole('heading', { name: 'Choose your species' })).toBeTruthy();
+    await waitFor(() => expect(window.history.state?.pedigreeSetupStep).toBe(2));
+
+    await act(async () => {
+      window.history.back();
+      await new Promise((resolve) => setTimeout(resolve, 25));
+    });
+
+    await waitFor(() => expect(screen.getByText(STEP_ONE_EXPLANATION)).toBeTruthy());
+    expect((screen.getByLabelText(/^Name$/i) as HTMLInputElement).value).toBe('Copper Creek');
+  });
+
+  it('moves one setup step on Android Back and keeps the typed name', async () => {
+    const base = createPlatformBridge();
+    const bridge = new Proxy(base, {
+      get(target, prop) {
+        if (prop === 'getCapabilities') {
+          return () => ({ ...target.getCapabilities(), hasNativeBridge: true });
+        }
+        const value = Reflect.get(target, prop, target);
+        return typeof value === 'function' ? value.bind(target) : value;
+      },
+    });
+    renderScreen({ bridge });
+    fireEvent.change(screen.getByLabelText(/^Name$/i), {
+      target: { value: 'Copper Creek' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
+    expect(screen.getByRole('heading', { name: 'Choose your species' })).toBeTruthy();
+
+    await act(async () => {
+      expect(await bridge.dispatchBackPress()).toBe(true);
+    });
+    expect(screen.getByText(STEP_ONE_EXPLANATION)).toBeTruthy();
+    expect((screen.getByLabelText(/^Name$/i) as HTMLInputElement).value).toBe('Copper Creek');
   });
 
   it('reaches the backup-file loader from the file answer', async () => {

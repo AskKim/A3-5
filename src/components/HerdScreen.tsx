@@ -71,6 +71,7 @@ import { HerdOverlays } from './herd/HerdOverlays';
 import { useAsyncKeyedLock, useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { useVirtualWindow } from '@utils/useVirtualWindow';
 import { evaluateSetupState } from '../domain/onboarding';
+import { listFormDrafts } from '../domain/models/helpers';
 import { NEW_BODY_CONDITION_SCALE } from '../domain/bodyConditionScale';
 
 import {
@@ -165,6 +166,14 @@ const WoolHarvestPanel = lazyNamedRoute<
 >(() => import('./WoolHarvestPanel'), 'WoolHarvestPanel', 'Wool & Fiber Panel');
 
 const HERD_PAGE_SIZE = 50;
+const ANIMAL_EDITOR_DRAFT_KEY_PREFIX = 'animal-editor:';
+
+interface PendingAnimalDraft {
+  key: string;
+  animalId: string | null;
+  name: string;
+  species: string;
+}
 
 interface HerdScreenProps {
   store: HerdScreenStore;
@@ -347,6 +356,7 @@ export function HerdScreen({
 
   const [editingAnimal, setEditingAnimal] = useState<Animal | null>(null);
   const [showAnimalModal, setShowAnimalModal] = useState(false);
+  const [pendingAnimalDraft, setPendingAnimalDraft] = useState<PendingAnimalDraft | null>(null);
   // One ask per species per session before the first own animal is written into a herd that still
   // holds sample rows: remove them first (the default) or knowingly keep both.
   const [showSampleBeforeAdd, setShowSampleBeforeAdd] = useState(false);
@@ -357,6 +367,52 @@ export function HerdScreen({
       return;
     }
     setEditingAnimal(null);
+    setShowAnimalModal(true);
+  };
+  const refreshPendingAnimalDraft = useCallback(() => {
+    const keyPrefix = `${ANIMAL_EDITOR_DRAFT_KEY_PREFIX}${speciesProfile.name}:`;
+    const drafts = listFormDrafts<{ version?: number; fields?: unknown[] }>(keyPrefix).filter(
+      (entry) => {
+        const data = entry.data;
+        if (!data || !Array.isArray(data.fields)) return false;
+        if (data.version !== undefined && data.version !== 2) return false;
+        if (data.fields.length !== 38 && data.fields.length !== 31) return false;
+        const idPart = entry.key.slice(keyPrefix.length);
+        return idPart === 'new' || animals.some((animal) => animal.id === idPart);
+      }
+    );
+    const newest = drafts[0];
+    if (!newest) {
+      setPendingAnimalDraft(null);
+      return;
+    }
+    const idPart = newest.key.slice(keyPrefix.length);
+    const animal = idPart === 'new' ? null : animals.find((item) => item.id === idPart) ?? null;
+    const rawName = newest.data.fields?.[1];
+    const storedName = typeof rawName === 'string' ? rawName.trim() : '';
+    setPendingAnimalDraft({
+      key: newest.key,
+      animalId: idPart === 'new' ? null : idPart,
+      name: storedName || animal?.name || '',
+      species: speciesProfile.name,
+    });
+  }, [animals, speciesProfile.name]);
+  useEffect(() => {
+    if (showAnimalModal) return;
+    refreshPendingAnimalDraft();
+  }, [refreshPendingAnimalDraft, showAnimalModal]);
+  const openPendingAnimalDraft = () => {
+    if (!pendingAnimalDraft) return;
+    if (pendingAnimalDraft.animalId === null) {
+      beginAddAnimal();
+      return;
+    }
+    const animal = animals.find((item) => item.id === pendingAnimalDraft.animalId);
+    if (!animal) {
+      refreshPendingAnimalDraft();
+      return;
+    }
+    setEditingAnimal(animal);
     setShowAnimalModal(true);
   };
   // The Home first-animal card asked for this before it opened the screen: open the register form at
@@ -1261,6 +1317,25 @@ export function HerdScreen({
 
   return (
     <div className="space-y-0.5 sm:space-y-5 max-sm:-mt-[15px] max-sm:flex max-sm:flex-col max-sm:gap-2 max-sm:space-y-0">
+      {pendingAnimalDraft && !showAnimalModal && !showSampleBeforeAdd && (
+        <div
+          role="status"
+          className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] text-xs text-[var(--workspace-ink)]"
+        >
+          <span>
+            {pendingAnimalDraft.name
+              ? `Draft waiting: ${pendingAnimalDraft.name} (${pendingAnimalDraft.species}).`
+              : `Draft waiting for your ${pendingAnimalDraft.species}.`}
+          </span>
+          <button
+            type="button"
+            onClick={openPendingAnimalDraft}
+            className="min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold"
+          >
+            Open draft
+          </button>
+        </div>
+      )}
       {/* Dedicated Single Animal Profile View */}
       {activeAnimal ? (
         <AnimalProfileView

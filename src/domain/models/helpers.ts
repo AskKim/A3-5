@@ -1857,6 +1857,61 @@ export function readFormDraft<T>(
   }
 }
 
+export interface StoredFormDraft<T> {
+  key: string;
+  data: T;
+  savedAt: number;
+}
+
+/** Lists live drafts whose key starts with `keyPrefix`, newest first; bad or expired entries are dropped. */
+export function listFormDrafts<T>(
+  keyPrefix: string,
+  storage: FormDraftStorage | null = defaultStorage(),
+  nowMs: number = Date.now()
+): StoredFormDraft<T>[] {
+  if (!storage) return [];
+  const prefix = DRAFT_PREFIX + keyPrefix;
+  const drafts: StoredFormDraft<T>[] = [];
+  try {
+    const count = typeof storage.length === 'number' ? storage.length : 0;
+    const fullKeys: string[] = [];
+    for (let i = 0; i < count; i += 1) {
+      const key = storage.key?.(i);
+      if (key && key.startsWith(prefix)) fullKeys.push(key);
+    }
+    for (const fullKey of fullKeys) {
+      try {
+        const raw = storage.getItem(fullKey);
+        if (!raw) continue;
+        const parsed = JSON.parse(raw) as { v?: unknown; at?: unknown; data?: unknown };
+        if (
+          parsed.v !== 1 ||
+          typeof parsed.at !== 'number' ||
+          nowMs - parsed.at > DRAFT_MAX_AGE_MS
+        ) {
+          storage.removeItem(fullKey);
+          continue;
+        }
+        drafts.push({
+          key: fullKey.slice(DRAFT_PREFIX.length),
+          data: (parsed.data ?? null) as T,
+          savedAt: parsed.at,
+        });
+      } catch {
+        try {
+          storage.removeItem(fullKey);
+        } catch {
+          // Blocked storage: skip this draft.
+        }
+      }
+    }
+  } catch {
+    // Unreadable storage: no drafts can be listed.
+    return [];
+  }
+  return drafts.sort((a, b) => b.savedAt - a.savedAt);
+}
+
 /** Persists `data` as the draft for `key`; oversized or unwritable drafts are skipped. */
 export function writeFormDraft(
   key: string,
