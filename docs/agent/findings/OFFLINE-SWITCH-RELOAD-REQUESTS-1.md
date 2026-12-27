@@ -1,13 +1,32 @@
 SPDX-FileCopyrightText: 2024-2026 AskKim
 SPDX-License-Identifier: AGPL-3.0-or-later
 
-# OFFLINE-FAVICON-1 / OFFLINE-SW-BROWSER-UPDATE-1 — two requests reach the origin on reload with Manual Offline Mode on
+# OFFLINE-FAVICON-1 fixed; OFFLINE-SW-BROWSER-UPDATE-1 known limit — requests on reload with Manual Offline Mode on
 
 **Date:** 2026-12-27
-**Repo:** `AskKim/A3-5`, base `origin/main` `2622ac3da`
+**Repo:** `AskKim/A3-5`, original walk base `origin/main` `2622ac3da`, fix re-walk base `origin/main` `7a4d5685b`
 **Build walked:** production keeper build, entry `assets/index-D0yBAIcQ.js`, `appVersion` `0.1.0-alpha.4`, `builtAt` `2026-12-26T23:58:10.132Z`, `commit` `6692b5ce`, `dev: false`, base `/`, 120 precache entries.
 **Device and screen:** Cloud preview browser, Chrome/158 UA, viewport 390 × 844, fresh profile, one tab, same-origin static server on port 3006 with `Cache-Control: no-store`.
 **Switch on:** at `2026-12-26T23:59:35.217Z` on Developer → Runtime & Sync → Connectivity Governor & Clock Causality; `localStorage["pedigree_manual_offline_v1"] = "true"`, `Status: Manual App Offline Mode`, header pill `Manual Offline — network held, work saved here`, service worker active and controlling, `navigator.onLine = true`.
+
+## Fix and re-walk (current build)
+
+**Change:** `favicon.ico` is no longer in the Workbox `globIgnores` list in `vite.config.ts`. The existing `/favicon.ico` that `index.html` links as the shortcut icon is now in the service-worker precache, so the worker answers the browser's tab-icon request from its cache. No new icon, no design change, no other icon added; the two PNG favicons and the Safari mask icon stay out.
+
+**Build walked:** production keeper build, entry `assets/index-CIOVXElA.js`, `appVersion` `0.1.0-alpha.4`, `builtAt` `2026-12-27T00:18:53.301Z`, `commit` `7a4d5685`, `dev: false`, base `/`, 121 precache entries, 4651.56 KiB. The precache lists `favicon.ico` with revision `1e22637d64ad5cd74d9f3e9260fec5ee`. Viewport 390 × 844, fresh profile, Manual Offline Mode ON (`pedigree_manual_offline_v1 = "true"`, offline marker `1`, header pill `Manual Offline — work saved here`), service worker active and controlling.
+
+**Walk rows:** local static server on port 3006 with a JSON request log; `/sw.js` served with `Cache-Control: public, max-age=3600`, other files `no-store`.
+
+- After switch-on the log held at line 210 across 17 s of quiet. Two earlier reloads during setup showed the same `/sw.js` line (211 at `00:22:36.778Z`, 212 at `00:23:29.354Z`), so the clean pair below starts at line 212.
+- Reload 1 at Home at `00:24:17.250Z`: server log lines 212 → 213. The one new line is `00:24:19.509Z` — `GET /sw.js` `200`, `sec-fetch-dest: serviceworker`, referer `/sw.js`. No `/favicon.ico` line.
+- Reload 2 at Home at `00:24:38.358Z`: server log lines 213 → 214. The one new line is `00:24:40.801Z` — `GET /sw.js` `200`, `sec-fetch-dest: serviceworker`, referer `/sw.js`. No `/favicon.ico` line.
+- On both reloads the page made 36 requests, all answered from the service worker (`fromServiceWorker: true`), with 0 non-worker requests. CDP showed the browser's `/favicon.ico` request answered from the worker: `200`, `fromServiceWorker: true`, `fromDiskCache: true`. The shortcut icon link is still `/favicon.ico`, and the precache copy is `200` `image/x-icon`, 2786 B.
+
+**The server log did not stay flat:** it grew by one line on each reload because the browser still asks the server for `/sw.js`. The `/favicon.ico` request no longer reaches the server, so the `OFFLINE-FAVICON-1` goal is met. The `/sw.js` line is the known limit below, left as instructed.
+
+**Known limit — `OFFLINE-SW-BROWSER-UPDATE-1`:** The browser checks for a new service worker when the page reloads. It fetches `/sw.js` from the server itself. The app cannot stop that check while the worker is registered, so `/sw.js` can still reach the network on reload with Manual Offline Mode on. This is not fixed; it is the known limit of the offline switch.
+
+## Original walk (before the fix)
 
 ## What happens
 
@@ -31,12 +50,12 @@ A manual reload at `/` at `00:08:58.611Z` made 39 browser requests, all answered
 
 A second reload at `/` at `00:11:18.977Z` repeated both requests: `GET /favicon.ico` at `00:11:19.499Z` and `GET /sw.js` at `00:11:21.128Z` (server log lines 284–285). No `/build.json`, `/version.json`, `/status.json`, navigation document or other origin request appeared in either reload.
 
-## Defects
+## Defects (original walk)
 
-- **`OFFLINE-FAVICON-1` — `GET /favicon.ico` reaches the origin on reload while Manual Offline Mode is on.** Started by the browser fetching the shortcut icon linked in `index.html`; the file is not precached and the service worker does not answer it offline. It repeats on every reload because the server sends `Cache-Control: no-store`.
+- **`OFFLINE-FAVICON-1` — `GET /favicon.ico` reaches the origin on reload while Manual Offline Mode is on. Fixed.** Started by the browser fetching the shortcut icon linked in `index.html`; the file was not precached and the service worker did not answer it offline. It repeated on every reload because the server sends `Cache-Control: no-store`. Now precached and answered by the worker; the re-walk above saw no `/favicon.ico` request.
 - **`OFFLINE-SW-BROWSER-UPDATE-1` — `GET /sw.js` reaches the origin on reload while Manual Offline Mode is on.** Started by the browser's service-worker update check for an existing registration on navigation/reload; this confirms the defect named in the 2026-12-20 source walk on the current production build. The app's own update checks are held; the browser-owned worker check is not.
 
-**Next job:** precache or worker-answer `/favicon.ico` under the switch, and either decide how to hold the browser-owned `/sw.js` update check or state that the switch does not cover browser service-worker checks.
+**Status after fix:** `OFFLINE-FAVICON-1` is fixed by precaching the existing `/favicon.ico`. `OFFLINE-SW-BROWSER-UPDATE-1` remains a known limit: the browser owns the service-worker update check and the app cannot stop it while the worker is registered. The switch does not cover that browser check.
 
 ## Checks run
 
