@@ -7,13 +7,13 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 960
+- **Total Non-Test Source Modules:** 961
 - **Reusable Framework (non-content-specific):** 111 (11.6%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 19
-- **Content-Specific Modules:** 849 (88.4%)
-  - Domain Engines (`src/domain/`): 200
+- **Content-Specific Modules:** 850 (88.4%)
+  - Domain Engines (`src/domain/`): 201
   - App Composition & Configs (`src/app/`): 64
   - Storage Adapters & Workers (`src/storage/`): 50
   - Native Bridge (`src/native/`): 1
@@ -164,9 +164,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (849)
+## 2. Content-Specific Modules (850)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (200)
+### Domain Engines & Compatibility Facades (`src/domain/`) (201)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -356,6 +356,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/syncOutbox/conflictTypes.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/syncOutbox/diffing.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/syncOutbox/merge.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/syncOutbox/taskDeleteOperations.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/syncRetention.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/taskListPrint.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/taskMaster.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
