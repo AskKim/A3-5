@@ -16,7 +16,7 @@ import {
   TASK_CSV_TOO_LARGE,
   type TaskCsvImportPlan,
 } from '../../domain/importers/taskCsvImport';
-import { MAX_CSV_TEXT_BYTES } from '../../domain/inputSanitization';
+import { MAX_CSV_TEXT_BYTES, validateUploadFileSize } from '../../domain/inputSanitization';
 
 const TASK_SAVE_FAILURE = 'Could not save the imported tasks; nothing was changed, so try again.';
 const TASK_READ_FAILURE = 'That file could not be read. Pick the Task List Spreadsheet this app exports.';
@@ -74,7 +74,13 @@ export function TasksCsvImportCard({
     setResult(null);
     setPendingPlan(null);
     try {
-      if (file.size > MAX_CSV_TEXT_BYTES) throw new Error(TASK_CSV_TOO_LARGE);
+      const sizeCheck = validateUploadFileSize(
+        file.name,
+        file.size,
+        MAX_CSV_TEXT_BYTES,
+        'the Task List Spreadsheet'
+      );
+      if (!sizeCheck.ok) throw new Error(file.size === 0 ? sizeCheck.error : TASK_CSV_TOO_LARGE);
       const plan = planTaskCsvImport(await file.text(), speciesName, {
         nowIso: new Date().toISOString(),
         newId: () => generateUuid(),

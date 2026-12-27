@@ -77,6 +77,7 @@ import { buildCalendarImportBreedingWriter } from './calendarImportWrite';
 import type { WorkspaceStore } from '../hooks/workspaceStore/storeFacades';
 import { normalizeCalendarImportSettings } from '../domain/calendarImportSettings';
 import { isHerdRosterCsvText } from '../domain/csvExport';
+import { MAX_CSV_TEXT_BYTES, validateUploadFileSize } from '../domain/inputSanitization';
 import { readBlobAsText } from '@utils/es2018Shims';
 import { SampleDataNudges } from './SampleDataNudges';
 
@@ -580,6 +581,16 @@ export function ImportExportHubScreen({
   const handleNativeCsvFilePicked = async (file: File | undefined) => {
     if (!file) return;
     handleExternalImportAttempted();
+    const sizeCheck = validateUploadFileSize(
+      file.name,
+      file.size,
+      MAX_CSV_TEXT_BYTES,
+      'an import table / pedigree file'
+    );
+    if (!sizeCheck.ok) {
+      setImportError(sizeCheck.error);
+      return;
+    }
     let isOwnRoster = false;
     try {
       isOwnRoster = isHerdRosterCsvText(await readBlobAsText(file));

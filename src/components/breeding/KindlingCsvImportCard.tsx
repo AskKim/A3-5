@@ -16,7 +16,7 @@ import {
   planKindlingImport,
   type KindlingImportSkip,
 } from '../../domain/importers/kindlingCsvImport';
-import { MAX_CSV_TEXT_BYTES } from '../../domain/inputSanitization';
+import { MAX_CSV_TEXT_BYTES, validateUploadFileSize } from '../../domain/inputSanitization';
 import { isStorageFullError } from '@engine/storage/storageWatch';
 
 const KINDLING_SAVE_FAILURE =
@@ -115,7 +115,13 @@ export function KindlingCsvImportCard({
     setResult(null);
     setPendingPlan(null);
     try {
-      if (file.size > MAX_CSV_TEXT_BYTES) throw new Error(KINDLING_CSV_TOO_LARGE);
+      const sizeCheck = validateUploadFileSize(
+        file.name,
+        file.size,
+        MAX_CSV_TEXT_BYTES,
+        'the Litter Records Spreadsheet'
+      );
+      if (!sizeCheck.ok) throw new Error(file.size === 0 ? sizeCheck.error : KINDLING_CSV_TOO_LARGE);
       const plan = planKindlingImport(await file.text(), animals, breedings, {
         nowIso: new Date().toISOString(),
         newId: () => generateUuid(),
