@@ -43,7 +43,12 @@ import {
   isVersionError,
   triggerIndexedDbOpfsDump,
 } from './storageProbes';
-import { getAdjustedNowIsoUtc } from './storageProtection';
+import {
+  clearStorageFullKnown,
+  getAdjustedNowIsoUtc,
+  isQuotaExceededError,
+  reportStorageWriteFailure,
+} from './storageProtection';
 import { runTrackedTx } from '@engine/storage/trackedTransaction';
 import { scopeStorageKey } from './storageNamespace';
 
@@ -164,8 +169,9 @@ export function getOrCreateLocalDeviceId(): string {
     const shortId = `dev-${generateUuid().slice(0, 8)}`;
     ls.setItem(DEVICE_ID_LS_KEY, shortId);
     return shortId;
-  } catch {
+  } catch (err) {
     // Capability probe: blocked localStorage falls back to ephemeral device id.
+    if (isQuotaExceededError(err)) reportStorageWriteFailure('save id', err);
     return `dev-${generateUuid().slice(0, 8)}`;
   }
 }
@@ -294,8 +300,10 @@ export async function saveSyncCheckpointToIdb(
           tx.objectStore(STORE_CHECKPOINTS).put(checkpoint);
         }, 'Sync checkpoint aborted')
     );
-  } catch {
+    clearStorageFullKnown();
+  } catch (err) {
     // Non-blocking safeguard
+    if (isQuotaExceededError(err)) reportStorageWriteFailure('save checkpoint', err);
   }
 }
 export async function clearSyncCheckpointFromIdb(taskId: string): Promise<void> {
@@ -320,7 +328,7 @@ export async function appendSyncOperationsToIdb(
   if (ops.length === 0 || !getSafeIndexedDb()) return ops;
   return withCrossTabLock(SYNC_OUTBOX_LOCK_NAME, async () => {
     try {
-      return await withSyncIdb(
+      const written = await withSyncIdb(
         (db) => {
           let writtenOps: SyncOperation[] = ops;
           return runTrackedTx<SyncOperation[]>(db, STORE_OUTBOX, 'readwrite', (tx) => {
@@ -409,8 +417,9 @@ export async function appendSyncOperationsToIdb(
                       counter = Math.max(currentMax, lsMax) + 1;
                       try {
                         ls?.setItem(LOGICAL_COUNTER_LS_KEY, String(counter));
-                      } catch {
+                      } catch (err) {
                         // Non-fatal
+                        if (isQuotaExceededError(err)) reportStorageWriteFailure('save counter', err);
                       }
                     }
                     used.add(counter);
@@ -432,6 +441,8 @@ export async function appendSyncOperationsToIdb(
           }, 'Sync outbox write aborted', { valueAtComplete: () => writtenOps });
         }
       );
+      clearStorageFullKnown();
+      return written;
     } catch (err) {
       const failure = err instanceof Error ? err : new Error(String(err));
       logDiagnosticEvent({
@@ -516,8 +527,10 @@ export function recordExportedSyncOperations(ops: SyncOperation[]): void {
   if (!changed) return;
   try {
     ls.setItem(SYNC_EXPORTED_COUNTERS_LS_KEY, JSON.stringify(counters));
-  } catch {
+    clearStorageFullKnown();
+  } catch (err) {
     // Non-fatal: the outbox simply keeps more than it needs to.
+    if (isQuotaExceededError(err)) reportStorageWriteFailure('save exports', err);
   }
 }
 
@@ -681,8 +694,10 @@ function writeLocalSyncMeta(meta: StoredSyncMeta | null): void {
     } else {
       ls.setItem(BACKUP_SYNC_META_LS_KEY, JSON.stringify(meta));
     }
-  } catch {
+    clearStorageFullKnown();
+  } catch (err) {
     // Non-fatal
+    if (isQuotaExceededError(err)) reportStorageWriteFailure('save settings', err);
   }
 }
 
@@ -712,8 +727,10 @@ async function saveBackupSyncHandleToIdb(
             store.put(rec);
         }, 'Sync handle write aborted')
     );
-  } catch {
+    clearStorageFullKnown();
+  } catch (err) {
     // Non-fatal
+    if (isQuotaExceededError(err)) reportStorageWriteFailure('save handle', err);
   }
 }
 
@@ -999,6 +1016,7 @@ export async function pushBackupPayloadToSyncFolder(
     } finally {
       await safeAwaitOpfsClose(writable);
     }
+    clearStorageFullKnown();
     const prev = readLocalSyncMeta();
     writeLocalSyncMeta({
       folderName: prev?.folderName || record.folderName || 'Backup Sync Folder',
@@ -1010,6 +1028,7 @@ export async function pushBackupPayloadToSyncFolder(
     return { ok: true };
   } catch (err) {
     // Returned { ok: false, error } surfaces folder write failure to caller.
+    if (isQuotaExceededError(err)) reportStorageWriteFailure('save file', err);
     const msg = err instanceof Error ? err.message : 'Folder write failed';
     const prev = readLocalSyncMeta();
     if (prev) {

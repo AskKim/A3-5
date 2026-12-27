@@ -46,7 +46,9 @@ import {
   FRESH_PRECACHE_DONE,
   FRESH_PRECACHE_REQUEST,
   MANUAL_OFFLINE_CACHE_NAME,
+  STORAGE_WRITE_MESSAGE,
 } from './domain/freshShellReloadKeys';
+import { isQuotaExceededError } from '@engine/storage/browserProbes';
 import { isFreshReloadSearch } from './utils/freshShellReload';
 
 interface ServiceWorkerFetchEventLike extends Event {
@@ -105,7 +107,7 @@ const SHARE_INBOX_MAX_TOTAL_BYTES = 300 * 1024 * 1024;
  * reload. Delivery is best-effort by design: the console line is the durable record, and one dead
  * client must not stop the others from hearing about the share.
  */
-async function notifyShareIntake(result: ShareIntakeResult): Promise<void> {
+async function postToClients(message: unknown): Promise<void> {
   const clients = (
     self as unknown as {
       clients?: {
@@ -120,7 +122,7 @@ async function notifyShareIntake(result: ShareIntakeResult): Promise<void> {
     const openClients = await clients.matchAll({ includeUncontrolled: true });
     for (const client of openClients) {
       try {
-        client.postMessage({ type: SHARE_INTAKE_MESSAGE_TYPE, result });
+        client.postMessage(message);
       } catch {
         // A client that went away mid-post is not a reason to lose the share.
       }
@@ -128,6 +130,24 @@ async function notifyShareIntake(result: ShareIntakeResult): Promise<void> {
   } catch {
     // No clients list to read: nothing to notify, nothing to fail.
   }
+}
+
+async function notifyShareIntake(result: ShareIntakeResult): Promise<void> {
+  await postToClients({ type: SHARE_INTAKE_MESSAGE_TYPE, result });
+}
+
+async function notifyStorageWriteFailure(actionLabel: string, err: unknown): Promise<void> {
+  if (!isQuotaExceededError(err)) return;
+  await postToClients({
+    type: STORAGE_WRITE_MESSAGE,
+    ok: false,
+    actionLabel,
+    message: err instanceof Error ? err.message : String(err),
+  });
+}
+
+async function notifyStorageWriteSuccess(): Promise<void> {
+  await postToClients({ type: STORAGE_WRITE_MESSAGE, ok: true });
 }
 
 /**
@@ -275,8 +295,10 @@ async function persistManualOffline(on: boolean): Promise<void> {
   try {
     const cache = await caches.open(MANUAL_OFFLINE_CACHE);
     await cache.put(manualOfflineKey(), new Response(on ? '1' : '0'));
-  } catch {
+    void notifyStorageWriteSuccess();
+  } catch (err) {
     // Cache Storage unavailable: the in-memory flag still answers this worker session.
+    void notifyStorageWriteFailure('save offline setting', err);
   }
 }
 
@@ -290,8 +312,10 @@ async function cacheOfflineHelperMarker(): Promise<void> {
       new URL(OFFLINE_HELPER_MARKER, scopeUrl()).toString(),
       new Response('1')
     );
-  } catch {
+    void notifyStorageWriteSuccess();
+  } catch (err) {
     // Cache Storage unavailable: nothing to record for the page.
+    void notifyStorageWriteFailure('save offline helper marker', err);
   }
 }
 
@@ -337,7 +361,13 @@ self.addEventListener('install', (event) => {
         type: 'install',
         waitUntil: () => undefined,
       } as unknown as PrecacheInstallEvent;
-      await precacheController.install(precacheEvent);
+      try {
+        await precacheController.install(precacheEvent);
+        void notifyStorageWriteSuccess();
+      } catch (err) {
+        void notifyStorageWriteFailure('install offline update', err);
+        throw err;
+      }
     })()
   );
 });
@@ -456,9 +486,11 @@ function cacheFirst(cacheName: string): RouteHandlerCallback {
       try {
         const cache = await caches.open(cacheName);
         await cache.put(request, response.clone());
-      } catch {
+        void notifyStorageWriteSuccess();
+      } catch (err) {
         // NETWORK-GAIN-LOSS-1-K: a full cache (QuotaExceededError) or unavailable Cache Storage
         // must not turn a successful fetch into a failed request; answer with the fetch anyway.
+        void notifyStorageWriteFailure('cache offline file', err);
       }
     }
     return response;

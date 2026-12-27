@@ -22,6 +22,11 @@ import { detectDesktopShellType, type DesktopHostLike } from '@engine/bridge/des
 import { withCrossTabLock } from '@engine/storage/crossTabSync';
 import { logDiagnosticEvent } from './crashLogger';
 import { scopeStorageKey } from './storageNamespace';
+import {
+  clearStorageFullKnown,
+  isQuotaExceededError,
+  reportStorageWriteFailure,
+} from './storageProtection';
 
 interface TauriEventHost {
   __TAURI_INTERNALS__?: { invoke?: (cmd: string, args?: Record<string, unknown>) => Promise<unknown> };
@@ -153,8 +158,10 @@ function persist(state: ReminderPersistedState): ReminderPersistedState {
   if (storage) {
     try {
       storage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch {
+      clearStorageFullKnown();
+    } catch (err) {
       // Quota/private mode: delivery still works for this session, persistence is best effort.
+      if (isQuotaExceededError(err)) reportStorageWriteFailure('save reminder settings', err);
     }
   }
   return state;

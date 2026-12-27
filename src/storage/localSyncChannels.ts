@@ -23,7 +23,12 @@ import { registerFreezeLifecycleListener } from './backgroundFreezeCoordinator';
 import { logDiagnosticEvent } from './crashLogger';
 import { getSafeIndexedDb, getSafeLocalStorage } from './storageProbes';
 import { scopeStorageKey } from './storageNamespace';
-import { getAdjustedNowIsoUtc } from './storageProtection';
+import {
+  clearStorageFullKnown,
+  getAdjustedNowIsoUtc,
+  isQuotaExceededError,
+  reportStorageWriteFailure,
+} from './storageProtection';
 
 import {
   createReadFailureReporter,
@@ -223,8 +228,9 @@ export function allocateNextLogicalCounter(): number {
       const curr = Number(ls.getItem(LOGICAL_COUNTER_LS_KEY) || '0') || 0;
       candidate = curr + 1;
       ls.setItem(LOGICAL_COUNTER_LS_KEY, String(candidate));
-    } catch {
+    } catch (err) {
       // Capability probe: blocked localStorage falls back to wall-clock counter.
+      if (isQuotaExceededError(err)) reportStorageWriteFailure('save count', err);
       candidate = Date.now();
     }
   }
@@ -314,8 +320,10 @@ export async function replaceSyncOperationsInIdb(ops: SyncOperation[]): Promise<
               for (const op of ops) store.put(op);
           }, 'Sync outbox replace aborted')
       );
-    } catch {
+      clearStorageFullKnown();
+    } catch (err) {
       // Ignore
+      if (isQuotaExceededError(err)) reportStorageWriteFailure('save sync', err);
     }
   });
 }
@@ -366,8 +374,10 @@ export async function appendSyncConflictsToIdb(
             };
         }, 'Sync conflicts write aborted')
     );
-  } catch {
+    clearStorageFullKnown();
+  } catch (err) {
     // Ignore
+    if (isQuotaExceededError(err)) reportStorageWriteFailure('save log', err);
   }
   });
 }

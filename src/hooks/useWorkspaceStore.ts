@@ -71,9 +71,12 @@ import {
   getAdjustedNowIsoUtc,
   getEffectiveOnlineStatus,
   isQuotaExceededError,
+  isStorageFullBannerDismissed,
   readStorageFullKnown,
   RollingBackupMeta,
   SafetyBackupFailedError,
+  setPersistenceFailureReporter,
+  setStorageFullClearedHandler,
   STORAGE_FULL_BANNER_MESSAGE,
   StorageProtectionStatus,
   useConnectivityStatus,
@@ -260,7 +263,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     setStatusMessageId((id) => id + 1);
   }, []);
   const [errorMessage, setErrorMessage] = useState<string | null>(() =>
-    readStorageFullKnown() ? STORAGE_FULL_BANNER_MESSAGE : null
+    readStorageFullKnown() && !isStorageFullBannerDismissed() ? STORAGE_FULL_BANNER_MESSAGE : null
   );
   // The newer-database warning sits beside the error rather than inside it: an unrelated error must not
   // overwrite it out of existence, and dismissing the warning must not clear a real error.
@@ -360,7 +363,8 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
       });
       return;
     }
-    const quotaHit = isQuotaExceededError(err);
+    const cause = (err as { cause?: unknown } | null)?.cause;
+    const quotaHit = isQuotaExceededError(err) || isQuotaExceededError(cause);
     const memoryHit = isMemoryLikeError(err);
     logDiagnosticEvent({
       level: 'error',
@@ -399,6 +403,17 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
       setErrorMessage(msg);
     }
   }, []);
+
+  useEffect(() => {
+    setPersistenceFailureReporter(reportPersistenceFailure);
+    setStorageFullClearedHandler(() => {
+      setErrorMessage((prev) => (prev === STORAGE_FULL_BANNER_MESSAGE ? null : prev));
+    });
+    return () => {
+      setPersistenceFailureReporter(null);
+      setStorageFullClearedHandler(null);
+    };
+  }, [reportPersistenceFailure]);
 
   const recordOutboxOps = useCallback(async (ops: SyncOperation[]) => {
     if (ops.length === 0) return;

@@ -53,7 +53,11 @@ import {
   trackActiveIdbConnection,
   trackActiveIdbTransaction,
 } from './storageProbes';
-import { isQuotaExceededError, writeStorageFullKnown } from './storageProtection';
+import {
+  clearStorageFullKnown,
+  isQuotaExceededError,
+  reportStorageWriteFailure,
+} from './storageProtection';
 import { scopeStorageKey } from './storageNamespace';
 
 // ---------------------------------------------------------------------------
@@ -161,8 +165,9 @@ function recordOpfsPruneSyncWarning(
   if (ls) {
     try {
       ls.setItem(OPFS_PRUNE_WARNING_KEY, JSON.stringify(next));
-    } catch {
-      // Non-fatal
+      clearStorageFullKnown();
+    } catch (err) {
+      if (isQuotaExceededError(err)) reportStorageWriteFailure('save sync warning', err);
     }
   }
   logDiagnosticEvent({
@@ -641,6 +646,7 @@ export async function saveOpfsVaultBackup(
     if (preUpgradeMarker) {
       await writeFileToOpfsDir(backupsDir, markerFile, preUpgradeMarker).catch(() => { /* Best-effort pre-upgrade marker write: the backup itself is saved. */ });
     }
+    clearStorageFullKnown();
     return meta;
   });
 }
@@ -663,6 +669,7 @@ export async function importOpfsVaultBackup(
       ...existing.filter((item) => item.key !== meta.key && item.fileName !== meta.fileName),
     ];
     await writeVaultIndex(backupsDir, next);
+    clearStorageFullKnown();
     return meta;
   });
 }
@@ -751,19 +758,20 @@ export async function runOpfsExportCanary(
       return { ok: false, skippedHeavyZip: policy.skipHeavyCanaryZip, reason: verified.reason };
     }
 
+    clearStorageFullKnown();
     const ls = getSafeLocalStorage();
     if (ls) {
       try {
         ls.setItem(CANARY_LAST_RUN_KEY, String(Date.now()));
         ls.removeItem(CANARY_LAST_FAIL_KEY);
-      } catch {
-        // Non-fatal
+      } catch (err) {
+        if (isQuotaExceededError(err)) reportStorageWriteFailure('save canary', err);
       }
     }
     return { ok: true, skippedHeavyZip: policy.skipHeavyCanaryZip };
   } catch (err) {
     recordCanaryFailureTimestamp();
-    if (isQuotaExceededError(err)) writeStorageFullKnown();
+    if (isQuotaExceededError(err)) reportStorageWriteFailure('run canary', err);
     const reason = err instanceof Error ? err.message : 'OPFS canary probe write error';
     logDiagnosticEvent({
       level: 'warn',

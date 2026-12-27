@@ -40,6 +40,7 @@ import {
   triggerIndexedDbOpfsDump,
 } from './storageProbes';
 import { scopeStorageKey } from './storageNamespace';
+import { STORAGE_WRITE_MESSAGE } from '../domain/freshShellReloadKeys';
 
 export { isQuotaExceededError };
 
@@ -60,24 +61,82 @@ export const STORAGE_FULL_BANNER_MESSAGE =
   "This app's storage in this browser is full. Free some space, or export a backup first.";
 /** Scoped marker that lets the known full state survive a reload without ever throwing. */
 export const STORAGE_FULL_MARKER_KEY = scopeStorageKey('sf');
+const STORAGE_FULL_DISMISSED_KEY = scopeStorageKey('sf-d');
+
+type PersistenceFailureReporter = (
+  actionLabel: string,
+  err: unknown,
+  options?: { partial?: boolean }
+) => void;
+
+let persistenceFailureReporter: PersistenceFailureReporter | null = null;
+let storageFullClearedHandler: (() => void) | null = null;
+
+/** Registers the one store path that shows failure sentences; low-level writes route through it. */
+export function setPersistenceFailureReporter(reporter: PersistenceFailureReporter | null): void {
+  persistenceFailureReporter = reporter;
+}
+
+/** Lets a successful low-level write clear the live full banner. */
+export function setStorageFullClearedHandler(handler: (() => void) | null): void {
+  storageFullClearedHandler = handler;
+}
+
+/** Sends a storage write failure through the existing `reportPersistenceFailure` path. */
+export function reportStorageWriteFailure(actionLabel: string, err: unknown): void {
+  if (persistenceFailureReporter) {
+    persistenceFailureReporter(actionLabel, err);
+    return;
+  }
+  if (isQuotaExceededError(err)) writeStorageFullKnown();
+}
 
 /** Reads the persisted full-storage marker; blocked storage reads false and never throws. */
 export function readStorageFullKnown(): boolean {
   return readStored(STORAGE_FULL_MARKER_KEY) === '1';
 }
 
-/** Persists the full-storage marker; blocked storage writes are swallowed and still notify. */
+/** True when the keeper dismissed this full-storage event; the marker stays written. */
+export function isStorageFullBannerDismissed(): boolean {
+  return readStorageFullKnown() && readStored(STORAGE_FULL_DISMISSED_KEY) === '1';
+}
+
+/** Hides the full banner for the current full-store event across reloads. */
+export function dismissStorageFullBanner(): void {
+  if (readStorageFullKnown()) writeStored(STORAGE_FULL_DISMISSED_KEY, '1');
+}
+
+/** Persists the full-storage marker for a new full-store event; blocked writes are swallowed. */
 export function writeStorageFullKnown(): void {
   writeStored(STORAGE_FULL_MARKER_KEY, '1');
+  writeStored(STORAGE_FULL_DISMISSED_KEY);
 }
 
-// Form drafts live in the domain layer; register its quota marker writer when the storage layer loads.
-setFormDraftStorageFullHandler(writeStorageFullKnown);
+// Form drafts live in the domain layer; register their quota and success bridges when storage loads.
+setFormDraftStorageFullHandler((err) =>
+  err === null ? clearStorageFullKnown() : reportStorageWriteFailure('save draft', err)
+);
 
-/** Clears the persisted full-storage marker after a successful save or import commit. */
+/** Clears the persisted full-storage marker after any successful write or commit. */
 export function clearStorageFullKnown(): void {
   writeStored(STORAGE_FULL_MARKER_KEY);
+  writeStored(STORAGE_FULL_DISMISSED_KEY);
+  storageFullClearedHandler?.();
 }
+
+// Worker cache-write notices use the same store path on the page.
+const sw = globalThis.navigator?.serviceWorker;
+sw?.addEventListener?.('message', (event) => {
+  const data = event.data as { type?: string; ok?: boolean; actionLabel?: string; message?: string } | null;
+  if (!data || data.type !== STORAGE_WRITE_MESSAGE) return;
+  if (data.ok) {
+    clearStorageFullKnown();
+    return;
+  }
+  const err = new Error(data.message);
+  err.name = 'QuotaExceededError';
+  reportStorageWriteFailure(data.actionLabel || '', err);
+});
 
 /** Native container metadata re-exported for callers of this module. */
 export type NativeContainerInfo = PlatformContainerInfo;
@@ -419,9 +478,10 @@ export async function saveRollingSnapshotBackup(
     } finally {
       closeDb();
     }
+    clearStorageFullKnown();
     return true;
   } catch (err) {
-    if (isQuotaExceededError(err)) writeStorageFullKnown();
+    if (isQuotaExceededError(err)) reportStorageWriteFailure('save backup', err);
     logDiagnosticEvent({
       level: 'warn',
       category: isQuotaExceededError(err) ? 'memory' : 'storage',

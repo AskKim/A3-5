@@ -31,7 +31,7 @@ import { foldSearchText } from '../domain/inputSanitization';
 import {
   STORAGE_FULL_BANNER_MESSAGE,
   isQuotaExceededError,
-  writeStorageFullKnown,
+  reportStorageWriteFailure,
 } from '../app/ports/storageProtection';
 import {
   BacklogSection,
@@ -177,7 +177,7 @@ const IdeaCaptureComposer = memo(function IdeaCaptureComposer({
         // Surfaced to user via setFormError when still mounted.
         if (!isMountedRef.current) return;
         if (isQuotaExceededError(err)) {
-          writeStorageFullKnown();
+          reportStorageWriteFailure('save idea', err);
           setFormError(STORAGE_FULL_BANNER_MESSAGE);
           return;
         }

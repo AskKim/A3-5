@@ -1774,10 +1774,10 @@ export function defaultStorage(): FormDraftStorage | null {
   }
 }
 
-let formDraftStorageFullHandler: (() => void) | null = null;
+let formDraftStorageFullHandler: ((err: unknown | null) => void) | null = null;
 
-/** Lets the storage layer register the shared full-storage marker without a domain-to-storage import. */
-export function setFormDraftStorageFullHandler(handler: (() => void) | null): void {
+/** Lets the storage layer register the shared full-storage reporter and success clearer. */
+export function setFormDraftStorageFullHandler(handler: ((err: unknown | null) => void) | null): void {
   formDraftStorageFullHandler = handler;
 }
 
@@ -1874,9 +1874,10 @@ export function writeFormDraft(
     const raw = JSON.stringify({ v: 1, at: nowMs, data });
     if (raw.length > DRAFT_MAX_BYTES) return;
     storage.setItem(DRAFT_PREFIX + key, raw);
+    formDraftStorageFullHandler?.(null);
   } catch (err) {
     // A full or blocked store must never break typing in the form.
-    if (isQuotaExceededError(err)) formDraftStorageFullHandler?.();
+    if (isQuotaExceededError(err)) formDraftStorageFullHandler?.(err);
   }
 }
 
