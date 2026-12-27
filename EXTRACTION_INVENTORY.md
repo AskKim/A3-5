@@ -274,6 +274,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/scheduler.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/shareablePedigreeCard.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/runtimeCachePrune.ts` — `pedigree-domain` — Pure planner for pruning the service worker's visit caches against the build's shipped-file list.
+- `src/domain/scopedCacheFilter.ts` — `pedigree-domain` — Pure path-boundary filter for scoped cache clearing and service-worker unregistration (WO-61).
 - `src/domain/showDocuments.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/showResults.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/speciesMemo.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.

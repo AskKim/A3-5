@@ -674,6 +674,17 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     hideNote:
       'Hidden by Kim’s rule of 2026-12-27 for a new feature beyond a small quality-of-life item. No route: while hidden the Developer page omits the Rescue Bundle card, Backup Copies omits the quiet link, and both exports are stubbed out of the keeper build. Assembly is read-only and never writes or deletes stored data.',
   },
+  'scoped-cache-reset': {
+    id: 'scoped-cache-reset',
+    title: 'Scoped Cache Reset',
+    summary:
+      'A path-scoped preview and reset inside the Developer page cache recovery card that lists which browser caches and service workers belong to this deployment path, then clears only those and leaves sibling deployments and herd data alone.',
+    suite: 'src/domain/__tests__/scopedCacheFilter.test.ts',
+    evidence: 'tested',
+    hideEffect: 'launcher',
+    hideNote:
+      'Hidden by Kim’s rule of 2026-12-27 for a new feature beyond a small quality-of-life item. No route: while hidden the Developer page cache recovery card omits the Scoped Cache Reset preview and button, and the panel module is stubbed out of the keeper build. Clearing is path-scoped and never deletes IndexedDB, OPFS or localStorage herd data.',
+  },
 };
 
 /** How each hide effect reads in the chart, and what it means. */
