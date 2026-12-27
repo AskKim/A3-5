@@ -155,6 +155,24 @@ describe('addOptimizedAnimalPhotosAction', () => {
     expect(deps.enqueueStoreMutation).not.toHaveBeenCalled();
   });
 
+  it('refuses a photo add when its animal is gone from the fresh snapshot', async () => {
+    const { deps } = makeDeps();
+    deps.snapshotRef.current = {
+      animals: [],
+      animalPhotos: [],
+      settings: {},
+    } as unknown as WorkspaceSnapshot;
+
+    await expect(addOptimizedAnimalPhotosAction(deps, animal, [payload()])).resolves.toBe(0);
+
+    expect(deps.adapter.saveAnimalPhotosBatch).not.toHaveBeenCalled();
+    expect(deps.rememberPhoto).not.toHaveBeenCalled();
+    expect(deps.recordOutboxOps).not.toHaveBeenCalled();
+    expect(deps.reloadFromAdapter).not.toHaveBeenCalled();
+    expect(deps.notify).not.toHaveBeenCalled();
+    expect(deps.reportPersistenceFailure).not.toHaveBeenCalled();
+  });
+
   it('adds and shows a photo for an animal with no breed and a snapshot with no photo list', async () => {
     const { deps } = makeDeps();
     const sparseAnimal = { id: 'a1', name: 'Doe', species: 'Rabbit' } as Animal;

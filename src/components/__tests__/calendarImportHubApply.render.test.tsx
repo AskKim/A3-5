@@ -139,8 +139,13 @@ type HubProps = React.ComponentProps<typeof ImportExportHubScreen>;
 
 function renderHub() {
   const snap = snapshot();
-  const writeCalendarBreeding: NonNullable<HubProps['writeCalendarBreeding']> = (params) =>
-    logBreedingAction(breedingDeps(snap), params);
+  const writeCalendarBreeding: NonNullable<HubProps['writeCalendarBreeding']> = (params) => {
+    const animals = [...snap.animals];
+    for (const animal of ledger.animals) {
+      if (!animals.some((saved) => saved.id === animal.id)) animals.push(animal);
+    }
+    return logBreedingAction(breedingDeps({ ...snap, animals }), params);
+  };
 
   render(
     <SyncConflictSliceProvider

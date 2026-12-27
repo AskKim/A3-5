@@ -191,9 +191,9 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
                   <div
                     key={b.id}
                     ref={breedingVirtual.measureRowRef(rowIndex)}
-                    className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                    className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 min-w-0"
                   >
-                    <div className="space-y-1">
+                    <div className="space-y-1 min-w-0">
                       <div className="text-sm font-semibold">
                         {formatPairingLabel(b.damName, b.sireName)}{' '}
                         <span className="text-xs font-normal text-[var(--workspace-muted)]">
@@ -237,7 +237,7 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
                             : ''}
                         </ModuleOwned>
                       </div>
-                      {b.notes && <div className="text-xs text-[var(--workspace-muted)]">{b.notes}</div>}
+                      {b.notes && <div className="text-xs text-[var(--workspace-muted)] break-words">{b.notes}</div>}
                       {kindlingResult && (
                         <div
                           role="status"

@@ -206,8 +206,8 @@ describe('Reports Phase 1 — structured fields, migrations, CSV/JSON round-trip
 
     const csv = exportAnimalsCsv(snap.animals, snap.speciesProfiles, snap.settings);
     const [headerLine, rowLine] = csv.split('\r\n');
-    expect(headerLine.endsWith('Ownership,Culled,Cull_Date,Cull_Reason,Sold_Date,Sale_Price,Buyer,Deceased_Date,Death_Cause')).toBe(true);
-    expect(rowLine).toContain('Outside,Yes,2026-10-01,Age,2026-10-05,$95.00,Alex,,');
+    expect(headerLine.endsWith('Ownership,Culled,Cull_Date,Cull_Reason,Sold_Date,Sale_Price,Buyer,Deceased_Date,Death_Cause,Cull_Kind,For_Sale,Asking_Price,Sale_Notes,COI_Percent,COI_3Gen_Ancestors,COI_3Gen_Percent')).toBe(true);
+    expect(rowLine).toContain('Outside,Yes,2026-10-01,Age,2026-10-05,$95.00,Alex,,,Soft,,,,0.00,0,0');
 
     const pdf = buildPdfReadyWorkspaceSnapshot(snap, 'Rabbit');
     expect(pdf.animals[0]?.ownershipType).toBe('Outside');

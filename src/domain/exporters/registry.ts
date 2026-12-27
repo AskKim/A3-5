@@ -123,7 +123,9 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
         snapshot.speciesProfiles,
         snapshot.settings,
         scopedSpecies,
-        snapshot.animalPhotos ?? []
+        snapshot.animalPhotos ?? [],
+        snapshot.shows ?? [],
+        snapshot.careLogs ?? []
       );
       return {
         exporterId: 'clean-csv',

@@ -407,7 +407,10 @@ export function SettingsOverviewTopPanel(props: SettingsOverviewPanelProps) {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
         <div className={`p-2.5 ${CLASSES.n} ${CLASSES.a}`}>
           <span className={`${CLASSES.b} block`}>Farm / Rabbitry Name</span>
-          <span className={`${CLASSES.c} truncate block mt-0.5`}>
+          <span
+            className={`${CLASSES.c} truncate block mt-0.5`}
+            title={workspaceName || 'My Workspace'}
+          >
             {workspaceName || 'My Workspace'}
           </span>
         </div>

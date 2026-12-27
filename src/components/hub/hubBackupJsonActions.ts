@@ -189,7 +189,9 @@ export function createHubBackupJsonActions(params: useHubBackupActionsParams) {
           exportSnapshot.speciesProfiles,
           exportSnapshot.settings,
           undefined,
-          exportSnapshot.animalPhotos ?? []
+          exportSnapshot.animalPhotos ?? [],
+          exportSnapshot.shows ?? [],
+          exportSnapshot.careLogs ?? []
         ),
         'text/csv;charset=utf-8'
       );

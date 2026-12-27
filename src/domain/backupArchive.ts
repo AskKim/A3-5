@@ -494,7 +494,9 @@ export function buildCompleteBackupZipFiles(
         scopedSnapshot.speciesProfiles,
         scopedSnapshot.settings,
         filterSpecies,
-        snapshot.animalPhotos ?? []
+        snapshot.animalPhotos ?? [],
+        snapshot.shows ?? [],
+        snapshot.careLogs ?? []
       )
     ),
     { level: 6 },
@@ -1084,7 +1086,9 @@ export async function streamCompleteBackupZipArchive(
         scopedSnapshot.speciesProfiles,
         scopedSnapshot.settings,
         filterSpecies,
-        snapshot.animalPhotos ?? []
+        snapshot.animalPhotos ?? [],
+        snapshot.shows ?? [],
+        snapshot.careLogs ?? []
       )
     );
 

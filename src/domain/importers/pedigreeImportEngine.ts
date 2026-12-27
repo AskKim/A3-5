@@ -468,6 +468,8 @@ export function createPedigreeImportState(
     const foldConflicts = new Map<string, AnimalImportConflict>();
 
     const pendingCsvParentRows: PendingCsvParentRow[] = [];
+    /** Photo columns read from a roster row, keyed by the imported subject's animal id. */
+    const csvPhotoRefs = new Map<string, string>();
 
     const existingWorkspaceById = new Map<string, Animal>();
     const existingWorkspaceLookup = new Map<string, Animal>();
@@ -546,6 +548,10 @@ export function createPedigreeImportState(
         culled?: boolean;
         cullDateIso?: string;
         cullReason?: string;
+        cullKind?: Animal['cullKind'];
+        forSale?: boolean;
+        askingPriceCents?: number;
+        saleNotes?: string;
         soldDateIso?: string;
         salePriceCents?: number;
         buyerName?: string;
@@ -671,7 +677,8 @@ export function createPedigreeImportState(
             const copyIfBlank = [
               'tattoo', 'notes', 'variety', 'birthDateIso', 'weightGrams',
               'registrationNumber', 'grandChampionNumber', 'rufusLevel', 'ownershipType',
-              'cullDateIso', 'cullReason', 'soldDateIso', 'salePriceCents', 'buyerName',
+              'cullDateIso', 'cullReason', 'cullKind', 'soldDateIso', 'salePriceCents', 'buyerName',
+              'askingPriceCents', 'saleNotes',
               'deceasedDateIso', 'deathCause', 'legsCount', 'cageLocation', 'breederName', 'ownerName',
             ] as const;
             for (const key of copyIfBlank) {
@@ -681,6 +688,7 @@ export function createPedigreeImportState(
             if (existing.archived === undefined && meta.archived !== undefined) existing.archived = meta.archived;
             if (existing.needsAttention === undefined && meta.needsAttention !== undefined) existing.needsAttention = meta.needsAttention;
             if (existing.culled === undefined && meta.culled !== undefined) existing.culled = meta.culled;
+            if (existing.forSale === undefined && meta.forSale !== undefined) existing.forSale = meta.forSale;
             if (!existing.genotypeRaw && meta.genotypeRaw) {
               existing.genotypeRaw = meta.genotypeRaw;
               existing.genotype = parseGenotypeString(meta.genotypeRaw, species);
@@ -786,6 +794,10 @@ export function createPedigreeImportState(
         ...(meta.culled !== undefined ? { culled: meta.culled } : {}),
         ...(meta.cullDateIso ? { cullDateIso: meta.cullDateIso } : {}),
         ...(meta.cullReason ? { cullReason: meta.cullReason } : {}),
+        ...(meta.cullKind ? { cullKind: meta.cullKind } : {}),
+        ...(meta.forSale !== undefined ? { forSale: meta.forSale } : {}),
+        ...(meta.askingPriceCents ? { askingPriceCents: meta.askingPriceCents } : {}),
+        ...(meta.saleNotes ? { saleNotes: meta.saleNotes } : {}),
         ...(meta.soldDateIso ? { soldDateIso: meta.soldDateIso } : {}),
         ...(meta.salePriceCents ? { salePriceCents: meta.salePriceCents } : {}),
         ...(meta.buyerName ? { buyerName: meta.buyerName } : {}),
@@ -863,6 +875,7 @@ export function createPedigreeImportState(
     get placeholderAncestorsCreated() { return placeholderAncestorsCreated; },
     set placeholderAncestorsCreated(v: number) { placeholderAncestorsCreated = v; },
     pendingCsvParentRows,
+    csvPhotoRefs,
     showHintsByAnimalId,
     markShowHint,
     findExistingWorkspaceParent,

@@ -29,10 +29,6 @@ import { getPlatformImporterById } from '../domain/importers/registry';
 import { setCoreClockSkewMs } from '../domain/models/helpers';
 import type { WorkspaceSnapshot } from '../domain/models/ledgerAndModules';
 import type { WorkspaceSettings } from '../domain/models/settingsAndSpecies';
-import {
-  buildSupportBundleZipArchive,
-  type SupportBundleBuildParams,
-} from '../domain/supportBundle';
 import type { SpeciesBackupReason } from '../domain/syncAndExports';
 import { isOpfsSupported } from '@engine/storage/opfsStream';
 import { writeTempOpfsFileStreamed } from './opfsTempStream';
@@ -103,11 +99,6 @@ export type ArchiveWorkerRequest = (
       inputs: RawArchiveInput[];
       existingSnapshot: WorkspaceSnapshot;
       options: ImporterRunOptions;
-    }
-  | {
-      id: string;
-      kind: 'buildSupportBundleZip';
-      params: SupportBundleBuildParams;
     }
   | {
       id: string;
@@ -276,15 +267,6 @@ async function handleWorkerRequest(req: ArchiveWorkerRequest): Promise<void> {
         req.options
       );
       safePostMessage({ id: req.id, ok: true, result });
-      return;
-    }
-
-    if (req.kind === 'buildSupportBundleZip') {
-      const result = buildSupportBundleZipArchive(req.params);
-      safePostMessage(
-        { id: req.id, ok: true, result },
-        [result.bytes.buffer]
-      );
       return;
     }
 

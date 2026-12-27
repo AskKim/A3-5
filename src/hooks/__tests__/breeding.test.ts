@@ -274,6 +274,30 @@ describe('logBreedingAction', () => {
     expect(parents[0].needsAttention).toBe(true);
     expect(deps.notify).toHaveBeenCalledWith(expect.stringContaining('New Buck'));
   });
+
+  it('refuses a pairing when a chosen sire or dam is gone from the fresh snapshot', async () => {
+    for (const [label, presentAnimals] of [
+      ['sire', [dam]],
+      ['dam', [sire]],
+    ] as const) {
+      const deps = makeDeps({ animals: [...presentAnimals] });
+      const ok = await logBreedingAction(deps, {
+        sire,
+        dam,
+        bredDateIso: '2026-02-01',
+        status: 'Bred',
+        notes: '',
+        autoScheduleChores: true,
+      });
+      expect(ok, label).toBe(false);
+      expect(deps.adapter.saveBreeding, label).not.toHaveBeenCalled();
+      expect(deps.adapter.saveAnimalsBatch, label).not.toHaveBeenCalled();
+      expect(deps.adapter.saveTasksBatch, label).not.toHaveBeenCalled();
+      expect(deps.recordOutboxOps, label).not.toHaveBeenCalled();
+      expect(deps.reloadFromAdapter, label).not.toHaveBeenCalled();
+      expect(deps.notify, label).not.toHaveBeenCalled();
+    }
+  });
 });
 
 describe('updateBreedingOutcomeAction', () => {

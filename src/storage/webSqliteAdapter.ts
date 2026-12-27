@@ -114,6 +114,7 @@ import {
   upsertYouthProjectBookRow,
 } from './sqliteRowWriters';
 import {
+  assertSnapshotWriteRowLimits,
   mapAnimalRow,
   queryObjectBatchesFromDb,
   queryObjectsFromDb,
@@ -186,6 +187,17 @@ const SALVAGE_TABLE_NAMES = ['animals', 'species_profiles'] as const;
 const purgePrimaryQuotaCaches = async (): Promise<void> => {
   await purgeOpfsTmp().catch(() => null);
 };
+
+/** A newer copy exists in another tab; this session must reload before it writes. */
+const NEWER_COPY_IN_ANOTHER_TAB_SENTENCE =
+  'A newer copy of your records was saved in another tab but could not be read here. Reload this tab before editing.';
+
+/** Marks an error whose own sentence the keeper should read instead of the generic save line. */
+function keeperMessageError(message: string): Error {
+  const error = new Error(message);
+  (error as Error & { keeperMessage?: boolean }).keeperMessage = true;
+  return error;
+}
 
 
 export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAdapter {
@@ -379,9 +391,7 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
     // Another tab committed a newer copy we cannot read. Advancing the epoch
     // here would arm the next save to overwrite that newer herd with this
     // tab's stale one, so refuse instead and let the caller surface it.
-    throw new Error(
-      'A newer copy of your records was saved in another tab but could not be read here. Reload this tab before editing.'
-    );
+    throw keeperMessageError(NEWER_COPY_IN_ANOTHER_TAB_SENTENCE);
   }
 
   async syncFromPersistedStorageIfStale(): Promise<boolean> {
@@ -490,6 +500,10 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
       await this.replaceSnapshotLocked(snapshot, 'restoreFreshSqliteDb');
       return true;
     } catch (rebuildErr) {
+      if ((rebuildErr as { primaryCommitted?: unknown } | null)?.primaryCommitted === true) {
+        // The rebuilt image is on disk; keep its handle instead of falling back to stale JSON.
+        return true;
+      }
       if (freshDb) {
         try { freshDb.close(); } catch { /* dropped either way */ }
       }
@@ -620,6 +634,7 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
         storeReadPromise,
       ]);
       this.SQL = sqlRuntime;
+      this.loadedEpoch = epochMeta.epoch;
       if (savedBytes && savedBytes.byteLength > 0) {
         hadPrimarySqliteBytes = true;
         // Magic-valid but torn/migration-failing primaries may hold the newest herd and are
@@ -639,7 +654,6 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
           throw new Error(headerCheck.error);
         }
         this.db = new this.SQL.Database(savedBytes);
-        this.loadedEpoch = epochMeta.epoch;
 
         // Automated pre-upgrade OPFS snapshot before migrating older schema versions
         const prevSchemaVer = readSqliteUserVersion(this.db);
@@ -894,6 +908,14 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
       : idbSet(IDB_FALLBACK_SNAPSHOT_KEY, mirror, purgePrimaryQuotaCaches);
   }
 
+  private prepareSqliteBytesForWrite(db: Database): Uint8Array {
+    assertSnapshotWriteRowLimits(db);
+    const bytes = db.export();
+    const fileCheck = validateSqliteFileHeader(bytes, IDB_PRIMARY_KEY);
+    if (!fileCheck.ok) throw new Error(fileCheck.error);
+    return bytes;
+  }
+
   private async persistToDiskLocked(
     preloadedSnapshot?: WorkspaceSnapshot,
     reason?: string,
@@ -913,7 +935,17 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
       return;
     }
 
+    // Refuse a write that would leave a workspace the next open cannot read, before any disk write.
+    const sqliteBytes = this.db ? this.prepareSqliteBytesForWrite(this.db) : null;
+    if (sqliteBytes) recordDatabaseBytesWritten(sqliteBytes.byteLength);
+
     const persisted = await this.readPersistedWriteEpoch();
+    // A whole-image write must not replace a newer copy saved by another tab. Without Web Locks
+    // two tabs can pass their pre-save sync before either writes; this second check at the one
+    // persistence seam makes the later writer refuse instead of dropping the other tab's rows.
+    if (this.loadedEpoch > 0 && persisted.epoch > this.loadedEpoch) {
+      throw keeperMessageError(NEWER_COPY_IN_ANOTHER_TAB_SENTENCE);
+    }
     const nextEpoch = Math.max(persisted.epoch, this.loadedEpoch) + 1;
     const epochMeta: PersistedWriteEpochMeta = {
       epoch: nextEpoch,
@@ -921,9 +953,9 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
       updatedAtIso: getAdjustedNowIsoUtc(),
     };
 
-    // Once the primary image is verified on disk, a failed epoch-meta write
-    // must not throw: callers would roll memory back while disk holds the new
-    // herd, and the next save would silently revert it. Advance and log.
+    // The primary image is already verified on disk when the epoch-meta write runs. A marker
+    // failure is still reported to the keeper as a partial save, and the committed memory state
+    // is kept so the next save cannot roll the new herd back.
     let primaryCommitted = false;
     const writeEpochMeta = async (write: () => Promise<void>) => {
       try {
@@ -936,14 +968,18 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
           message: 'Records saved; the cross-tab write marker could not be updated',
           error: epochErr,
         });
+        const markerErr = new Error(
+          'Records saved; the cross-tab write marker could not be updated'
+        );
+        (markerErr as Error & { primaryCommitted?: boolean; cause?: unknown }).primaryCommitted = true;
+        (markerErr as Error & { cause?: unknown }).cause = epochErr;
+        throw markerErr;
       }
     };
     try {
       if (this.backingStore) {
-        if (this.db) {
-          const bytes = this.db.export();
-          recordDatabaseBytesWritten(bytes.byteLength);
-          await this.backingStore.setItem(IDB_PRIMARY_KEY, bytes);
+        if (sqliteBytes) {
+          await this.backingStore.setItem(IDB_PRIMARY_KEY, sqliteBytes);
           primaryCommitted = true;
           await writeEpochMeta(() =>
             this.backingStore!.setItem(IDB_WRITE_EPOCH_KEY, JSON.stringify(epochMeta))
@@ -961,12 +997,10 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
         if (hasStorageOperation(this.backingStore, 'flush')) {
           await this.backingStore.flush?.();
         }
-      } else if (this.db) {
-        const bytes = this.db.export();
-        recordDatabaseBytesWritten(bytes.byteLength);
+      } else if (sqliteBytes) {
         // The one save path: it writes, reads the file back, compares, and only then reports saved.
         // A save that does not hold throws, and the caller names the failure on screen.
-        await writeDatabaseBytes(bytes, reason ?? 'persistToDisk');
+        await writeDatabaseBytes(sqliteBytes, reason ?? 'persistToDisk');
         primaryCommitted = true;
         await writeEpochMeta(() =>
           idbSetAtomic([{ key: IDB_WRITE_EPOCH_KEY, value: epochMeta }], purgePrimaryQuotaCaches)
@@ -987,6 +1021,11 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
         reason,
       });
     } catch (err) {
+      if ((err as { primaryCommitted?: unknown } | null)?.primaryCommitted === true) {
+        this.mirrorSnapshotCache = null;
+        this.mirrorCacheDb = null;
+        throw err;
+      }
       if (!this.backingStore && !isQuotaExceededError(err) && isIndexedDbBlockedError(err)) {
         this.ephemeralMode = true;
         this.loadedEpoch = nextEpoch;
@@ -1380,7 +1419,9 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
       try {
         await this.persistToDiskLocked(nextSnap, reason);
       } catch (err) {
-        this.fallbackSnapshot = previousFallback;
+        if ((err as { primaryCommitted?: unknown } | null)?.primaryCommitted !== true) {
+          this.fallbackSnapshot = previousFallback;
+        }
         throw err;
       }
       return;
@@ -1403,6 +1444,15 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
         // The old in-memory image is no longer used.
       }
     } catch (err) {
+      if ((err as { primaryCommitted?: unknown } | null)?.primaryCommitted === true) {
+        // The replacement is already on disk; keep nextDb as this tab's live database.
+        try {
+          db.close();
+        } catch {
+          // Ignore close error on the superseded database.
+        }
+        throw err;
+      }
       // Keep the pre-replacement database if the disk write is refused.
       this.db = db;
       try {
@@ -1701,12 +1751,22 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
         }
         return importedSnapshot;
       } catch (err) {
-        this.db = previousDb;
-        this.fallbackSnapshot = previousFallback;
-        try {
-          importedDb.close();
-        } catch {
-          // Ignore close error on the rejected import
+        if ((err as { primaryCommitted?: unknown } | null)?.primaryCommitted === true) {
+          if (previousDb) {
+            try {
+              previousDb.close();
+            } catch {
+              // Ignore close error on the superseded DB
+            }
+          }
+        } else {
+          this.db = previousDb;
+          this.fallbackSnapshot = previousFallback;
+          try {
+            importedDb.close();
+          } catch {
+            // Ignore close error on the rejected import
+          }
         }
         throw err;
       }

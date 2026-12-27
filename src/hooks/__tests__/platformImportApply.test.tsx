@@ -422,14 +422,13 @@ describe('CSV-ROUNDTRIP-1: the app’s own roster export imported back whole', (
   it('matches every column animal by animal after a real 293-animal export merges into an empty workspace', async () => {
     const text = fs.readFileSync(path.join(process.cwd(), 'proof/herd-roster-export.csv'), 'utf8');
     const source = parseDelimitedTable(text);
-    expect(source.headers).toEqual([...HERD_ROSTER_CSV_HEADERS]);
+    // The proof file was exported before the 247 columns were appended; its 41 columns stay valid.
+    expect(source.headers).toEqual([...HERD_ROSTER_CSV_HEADERS.slice(0, 41)]);
     expect(source.rows).toHaveLength(293);
 
     const resolution = resolveCsvColumnAssignments(source.headers, source.rows);
     expect(resolution.unmappedColumns).toEqual([]);
-    expect(resolution.rebuiltColumns.sort()).toEqual(
-      ['Lineage_Potential_Carriers', 'Photo_Count', 'Primary_Photo_File'].sort()
-    );
+    expect(resolution.rebuiltColumns).toEqual(['Lineage_Potential_Carriers']);
 
     const preview = UniversalPedigreeImporter.parse(
       [{ fileName: 'herd-roster-export.csv', bytes: new TextEncoder().encode(text) }],
@@ -448,10 +447,10 @@ describe('CSV-ROUNDTRIP-1: the app’s own roster export imported back whole', (
     expect(stored?.animals.filter((animal) => animal.archived)).toHaveLength(282);
 
     // Re-export the stored herd with the app's own writer and compare every column of every animal
-    // against the file that came in. The three rebuilt columns have their documented values:
-    // lineage is recomputed from the same pedigree, and the photo count/file come from the photo
-    // records, which do not travel in a CSV (the source file had one photo: NZR-301 / 1 /
-    // rabbit-sample-photo.png, so those two cells are the only expected differences).
+    // against the file that came in. The rebuilt lineage is recomputed from the same pedigree,
+    // and the photo count/file come from the photo records, which do not travel in a CSV (the
+    // source file had one photo: NZR-301 / 1 / rabbit-sample-photo.png, so those two cells are the
+    // only expected differences among the original 41 columns).
     const reexported = exportAnimalsCsv(
       stored!.animals,
       stored!.speciesProfiles,
@@ -471,7 +470,7 @@ describe('CSV-ROUNDTRIP-1: the app’s own roster export imported back whole', (
         mismatches.push(`${rowKey(sourceRow)}: missing after merge`);
         continue;
       }
-      for (const header of HERD_ROSTER_CSV_HEADERS) {
+      for (const header of source.headers) {
         const expected =
           header === 'Photo_Count'
             ? '0'
