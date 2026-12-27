@@ -2131,10 +2131,6 @@ html.pedigree-low-power [class*='backdrop-blur'] {
     --workspace-ink: #241e18;
     --workspace-muted: #63584a;
     --workspace-placeholder: #6f6962;
-    --ui-surface: var(--workspace-surface);
-    --ui-subtle: var(--workspace-subtle);
-    --ui-border: var(--workspace-border);
-    --ui-muted: var(--workspace-muted);
   }
 
   * {
@@ -2151,13 +2147,12 @@ html.pedigree-low-power [class*='backdrop-blur'] {
   }
 
   /* Direct Ctrl+P has no print preview: hide the app shell chrome and overlays, remove the shell
-     spacing, and print only the route content. The preview rules below stay scoped to
+     spacing, and print only the route content. The preview rules stay scoped to
      body.print-preview-open so the in-app preview still prints only its sheet. */
   body:not(.print-preview-open) > #root > div > :not(main),
-  body:not(.print-preview-open) .skip-link,
-  body:not(.print-preview-open) #main-content nav,
-  body:not(.print-preview-open) #page-title,
-  body:not(.print-preview-open) #main-content button {
+  body:not(.print-preview-open) :is(.skip-link, #main-content nav, #page-title, #main-content button),
+  body.print-preview-open #root *:not(.print-preview-dialog):not(.print-preview-dialog *):not(:has(.print-preview-dialog)),
+  body.print-preview-open .print-preview-panel > *:not(.print-preview-stage) {
     display: none !important;
   }
 
@@ -2168,21 +2163,15 @@ html.pedigree-low-power [class*='backdrop-blur'] {
     max-width: none !important;
     margin: 0 !important;
     padding: 0 !important;
-    background: #ffffff !important;
-    background-color: #ffffff !important;
   }
 
   /* With the print preview open, print media carries only its sheet: hide the app shell and the
      modal chrome, and show the preview document at full page width with no frame. */
-  body.print-preview-open #root *:not(.print-preview-dialog):not(.print-preview-dialog *):not(:has(.print-preview-dialog)),
-  body.print-preview-open .print-preview-panel > *:not(.print-preview-stage) {
-    display: none !important;
-  }
-
+  body:not(.print-preview-open) > #root > div,
+  body:not(.print-preview-open) #main-content,
   body.print-preview-open #root,
   body.print-preview-open #root *:has(.print-preview-dialog) {
     background: #ffffff !important;
-    background-color: #ffffff !important;
     box-shadow: none !important;
   }
 

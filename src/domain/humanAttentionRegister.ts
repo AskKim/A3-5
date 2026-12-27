@@ -311,7 +311,7 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
           'The rule is written down beside the budget note, and the next feature is measured against it instead of against a ceiling that is already full.',
         tier: 'hard',
         evidence: [
-          { path: 'scripts/chunk-budget.json', contains: '"precacheKiB": 4687' },
+          { path: 'scripts/chunk-budget.json', contains: '"precacheKiB": 4686' },
           { path: 'docs/app/admin/IPHONE_UPDATE_PAGE_NOT_FOUND_2026-12-17.md', contains: 'Kim ruled on 2026-12-17' },
         ],
       },
@@ -1167,7 +1167,7 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         note:
           'HERD-NOBREED-FILTER-1 landed on 2026-12-18; the phone test list is in `AskKim/buffy` `agent/PHONE_TEST_LIST.md` and is not in this repo.',
         evidence: [
-          { path: 'src/components/HerdScreen.tsx', contains: 'No breed (${noBreedCount})' },
+          { path: 'src/components/herd/useHerdViewData.ts', contains: 'No breed (${noBreedCount})' },
           {
             path: 'src/components/__tests__/herdRegistry.render.test.tsx',
             contains: 'HERD-NOBREED-FILTER-1: adds a No breed option',
