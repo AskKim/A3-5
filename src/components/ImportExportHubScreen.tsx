@@ -68,6 +68,8 @@ import { HubBackupPanel } from './hub/HubBackupPanel';
 import { describeImportApplied, HubImportsPanel } from './hub/HubImportsPanel';
 import { RestoreResultCard } from './hub/RestoreResultCard';
 import { useHubBackupActions } from './hub/useHubBackupActions';
+import { clearRestoreDraft, readRestoreDraft } from './hub/hubBackupImportActions';
+import type { RestoreDraft } from './hub/hubBackupActionTypes';
 import { useHubImportActions } from './hub/useHubImportActions';
 import { ColdStoreModal } from './ColdStoreModal';
 import { CalendarImportModal } from './CalendarImportModal';
@@ -297,6 +299,11 @@ export function ImportExportHubScreen({
   // The restore's own summary. It lives here, not in the import panel, so the panel can unmount
   // without taking the keeper's words with it.
   const [restoreResultLines, setRestoreResultLines] = useState<string[] | null>(null);
+  const [restoreDraft, setRestoreDraft] = useState<RestoreDraft | null>(() => readRestoreDraft());
+  const discardRestoreDraft = () => {
+    clearRestoreDraft();
+    setRestoreDraft(null);
+  };
   const restoreResultRef = useRef<HTMLDivElement | null>(null);
   // The result card sits above the panels; after a restore confirm, bring it into view so the
   // keeper sees what was restored without scrolling back up.
@@ -486,6 +493,7 @@ export function ImportExportHubScreen({
     setImportError,
     setImportFeedback,
     onRestoreSummary: setRestoreResultLines,
+    onRestoreDraftChange: setRestoreDraft,
     setPendingHeavyZipExport,
     setPendingLargeRestore,
     setPendingRestoreInspection,
@@ -826,6 +834,8 @@ export function ImportExportHubScreen({
           pendingLargeRestore,
           pendingRestoreInspection,
           pendingRestorePassphrasePrompt,
+          restoreDraft,
+          onDiscardRestoreDraft: discardRestoreDraft,
           platformImporterIds,
           replaceFileRef,
           restoreCommitLock,

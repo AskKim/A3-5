@@ -6,7 +6,8 @@
  * PART 2 — FOR AI / DEVELOPERS: Extracted module; see parent panel/hook for wiring.
  */
 import type { FormEvent } from 'react';
-import type { useHubBackupActionsParams } from './hubBackupActionTypes';
+import type { RestoreDraft, useHubBackupActionsParams } from './hubBackupActionTypes';
+import { clearFormDraft, readFormDraft, writeFormDraft } from '../../domain/models/helpers';
 import {
   tryExtractEncryptedEnvelopeFromZip,
   tryParseEncryptedEnvelopeJson,
@@ -27,6 +28,48 @@ import { readBlobAsArrayBuffer, readBlobAsText } from '@utils/es2018Shims';
 import { describeFailedRestore, describeUnreadableBackup } from './backupSentences';
 import { handleBackupQuotaError, restoredBackupLine, sniffBackupBytes } from './hubBackupMessages';
 
+/** Form-draft key for the restore's file metadata (never its bytes or passphrase). */
+export const RESTORE_DRAFT_KEY = 'backup-restore:pending';
+
+/** Reads the saved restore metadata, dropping a malformed draft. */
+export function readRestoreDraft(): RestoreDraft | null {
+  const raw = readFormDraft<Partial<RestoreDraft>>(RESTORE_DRAFT_KEY);
+  if (
+    !raw ||
+    typeof raw.fileName !== 'string' ||
+    !raw.fileName.trim() ||
+    typeof raw.size !== 'number' ||
+    !Number.isFinite(raw.size) ||
+    typeof raw.lastModified !== 'number' ||
+    !Number.isFinite(raw.lastModified) ||
+    (raw.mode !== 'merge' && raw.mode !== 'replace')
+  ) {
+    return null;
+  }
+  return {
+    fileName: raw.fileName,
+    size: raw.size,
+    lastModified: raw.lastModified,
+    mode: raw.mode,
+  };
+}
+
+/** Stores only what a File cannot keep across a reload: name, size, timestamp and mode. */
+export function writeRestoreDraft(file: File, mode: 'merge' | 'replace'): RestoreDraft {
+  const draft: RestoreDraft = {
+    fileName: file.name,
+    size: file.size,
+    lastModified: file.lastModified,
+    mode,
+  };
+  writeFormDraft(RESTORE_DRAFT_KEY, draft);
+  return draft;
+}
+
+export function clearRestoreDraft(): void {
+  clearFormDraft(RESTORE_DRAFT_KEY);
+}
+
 export function createHubBackupImportActions(params: useHubBackupActionsParams) {
   const {
     activeDeviceTier,
@@ -36,6 +79,7 @@ export function createHubBackupImportActions(params: useHubBackupActionsParams) 
     onImportSqliteBytes,
     onInspectSqliteRestoreBytes,
     onRestoreSummary,
+    onRestoreDraftChange,
     pendingRestoreInspection,
     pendingRestorePassphrasePrompt,
     restoreCommitLock,
@@ -48,7 +92,18 @@ export function createHubBackupImportActions(params: useHubBackupActionsParams) 
     snapshot,
   } = params;
 
+  const rememberRestoreDraft = (file: File, mode: 'merge' | 'replace') => {
+    const draft = writeRestoreDraft(file, mode);
+    onRestoreDraftChange?.(draft);
+  };
+
+  const forgetRestoreDraft = () => {
+    clearRestoreDraft();
+    onRestoreDraftChange?.(null);
+  };
+
   const resetImportState = () => {
+    forgetRestoreDraft();
     setImportError(null);
     setImportFeedback(null);
     setPendingRestorePassphrasePrompt(null);
@@ -119,6 +174,7 @@ export function createHubBackupImportActions(params: useHubBackupActionsParams) 
         setImportError(sizeCheck.error);
         return;
       }
+      rememberRestoreDraft(file, mode);
       if (needsLargeRestoreConfirm(file, skipTierCheck)) {
         setPendingLargeRestore({ file, kind: 'archive', mode });
         return;
@@ -145,6 +201,7 @@ export function createHubBackupImportActions(params: useHubBackupActionsParams) 
       }
     } catch (err) {
       handleBackupQuotaError(err);
+      forgetRestoreDraft();
       // Surfaced to user via setImportError. The sentence is ours, so no parser text reaches a keeper,
       // and the merge input says the same words as the restore input. The error is passed only so a
       // whole file refused for its schema is not called half a backup.
@@ -248,6 +305,7 @@ export function createHubBackupImportActions(params: useHubBackupActionsParams) 
           );
         }
         setPendingRestoreInspection(null);
+        forgetRestoreDraft();
       } catch (err) {
         handleBackupQuotaError(err);
         // Surfaced to user via setImportError. The sentence is ours, so no parser text reaches a keeper.
@@ -270,6 +328,7 @@ export function createHubBackupImportActions(params: useHubBackupActionsParams) 
         setImportError(sizeCheck.error);
         return;
       }
+      rememberRestoreDraft(file, 'replace');
       if (needsLargeRestoreConfirm(file, skipTierCheck)) {
         setPendingLargeRestore({ file, kind: 'sqlite' });
         return;
@@ -297,9 +356,11 @@ export function createHubBackupImportActions(params: useHubBackupActionsParams) 
         });
       } else {
         await onImportSqliteBytes(sqliteBytes);
+        forgetRestoreDraft();
       }
     } catch (err) {
       handleBackupQuotaError(err);
+      forgetRestoreDraft();
       // Surfaced to user via setImportError. The sentence is ours, so no parser text reaches a keeper.
       setImportError(describeUnreadableBackup(file.name, null, err));
     } finally {

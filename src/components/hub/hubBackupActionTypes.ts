@@ -13,6 +13,14 @@ import type { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import type { PendingLargeRestore, PendingRestoreInspection, PendingRestorePassphrasePrompt } from './HubImportsPanel';
 import type { HeavyZipExportGate, TierStoragePolicy, DeviceCapabilityTierNumber } from '@engine/primitives/deviceCapabilityProfile';
 
+/** Metadata for a restore the keeper started; the File bytes and passphrase are never stored. */
+export interface RestoreDraft {
+  fileName: string;
+  size: number;
+  lastModified: number;
+  mode: 'merge' | 'replace';
+}
+
 export interface useHubBackupActionsParams {
   activeDeviceTier: DeviceCapabilityTierNumber;
   activeTierPolicy: TierStoragePolicy;
@@ -41,6 +49,8 @@ export interface useHubBackupActionsParams {
    * pass it, the lines go to `importFeedback` as before, so no caller loses the words.
    */
   onRestoreSummary?: (lines: string[]) => void;
+  /** Keeps the screen's rebuilt restore draft notice in step with saved or cleared metadata. */
+  onRestoreDraftChange?: (draft: RestoreDraft | null) => void;
   setPendingHeavyZipExport: Dispatch<SetStateAction<"complete" | "photos" | null>>;
   setPendingLargeRestore: Dispatch<SetStateAction<PendingLargeRestore>>;
   setPendingRestoreInspection: Dispatch<SetStateAction<PendingRestoreInspection>>;
