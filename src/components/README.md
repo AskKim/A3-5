@@ -82,6 +82,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `AsyncErrorToastHost.tsx` | The non-blocking notice when a background job fails or pauses. |
 | `ShellModals.tsx` | The four app-level lazy dialogs the shell opens: calendar sync, storage recovery, health library and documentation. |
 | `StorageWarningBanner.tsx` | The strip that says storage refused a save or lost a database, and to export a backup. |
+| `ReadOnlySafeModeBanner.tsx` | The persistent top strip while Read-Only Safe Mode is on: the one notice, Export Backup, Open Developer Tools and an inline-confirm Exit Safe Mode (Cancel focused, Escape cancels). Loaded lazily with `ShellBanner` inside the existing shortcuts chunk. |
 | `saveFailureScope.ts` | Which save area a failed save belongs to, from the action label the reporter carries ("save location R-04" -> cages, "save Weight entry" -> care); first match wins, and an area the line never claims falls through to `screen`. Lazy, beside the line, so the boot store keeps only the label. |
 | `SaveFailureNotice.tsx` | The short "Not saved. Open the warning." line, mounted once per save area with that area's `SaveFailureScope`. It sticks to the bottom of its own area, so a keeper scrolled down a long screen still sees it, and its button brings the full message in the banner into view. |
 | `DialogShell.tsx` | The one overlay element every dialog renders: `role="dialog"`, `aria-modal`, the accessible name and backdrop dismissal, with focus trapping left to `useAccessibleDialog`. Scroll bodies put the More above / More below cues in flow so they never cover a field. |
@@ -163,7 +164,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `PdfPrintWarningDialog.tsx` | Names the field, the value and the characters a PDF would lose, and offers go back or print with the marks. |
 | `print-preview/PreviewToolbar.tsx` | Print-preview title row: close, per-export toggles, zoom, share/download/PDF, copy summary, e-mail and print. |
 | `print-preview/PedigreeStylePanel.tsx` | Pedigree export bar: format switch, orientation, colour/border/layout presets, quick styles, genotype/weight switches and the breeder logo. |
-| `print-preview/BinderOptionsPanel.tsx` | Binder bar: cover/signature, species overview, health/litters, shows/kinship, photos, colour mode and archived switch. |
+| `print-preview/BinderOptionsPanel.tsx` | Binder bar: cover/signature, species overview, health/litters, shows/kinship, photos, colour mode and archived switch; also exports the hidden `binder` module's WO-62 controls (divider tabs by breed/sex/cage section and the Ink-Saver black-and-white toggle). |
 | `print-preview/BatchPrintPanel.tsx` | Batch-print bar: layout picker, paper mode, cut lines, genotypes, weights, photos, QR codes and breeder footer. |
 | `print-preview/PreviewNotices.tsx` | Preview notice rows: extra toolbar content, genetics reminder, file-action error and blocked-print banner. |
 | `print-preview/PreviewStage.tsx` | Scrolling viewport, sizer and sandboxed iframe that render the preview document. |
@@ -313,6 +314,7 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `herd/HerdModalSuspenseBoundary.tsx` | The Suspense boundary that keeps a lazy modal from blanking the herd screen. |
 | `development/DestructiveResetLab.tsx` | The developer console's destructive-reset lab section. |
 | `development/DevelopmentHeader.tsx` | The console header: engine and schema badge, back-to-settings, the hub links and the collapse-or-open-everything control. |
+| `development/ReadOnlySafeModePanel.tsx` | The Developer page toggle for Read-Only Safe Mode: on/off status, turn-on button, and an inline-confirm exit (Cancel focused, Escape cancels). Writes the browser-local module override and reason key directly. |
 | `development/HostTelemetryStrip.tsx` | The collapsible host telemetry strip: tier, storage headroom, database footprint and the network/update/outbox counters. |
 | `development/CapabilityMatrix.tsx` | The permanent, non-closeable five-tier capability and memory hierarchy reference with its comparison table. |
 | `development/ConsoleWorkspaceTabs.tsx` | The segmented four-workspace switcher, with the unresolved-conflict count beside its icon. |

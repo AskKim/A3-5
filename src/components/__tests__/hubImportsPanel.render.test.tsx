@@ -400,7 +400,6 @@ describe('HubImportsPanel', () => {
       (input) => input.accept === '.json,.zip,application/json,application/zip'
     );
     expect(mergeInput).toBeTruthy();
-    inspectMock.fn.mockRejectedValueOnce(new SyntaxError('Unexpected token in JSON'));
     fireEvent.change(mergeInput as HTMLInputElement, {
       target: {
         files: [

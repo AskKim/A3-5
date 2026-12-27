@@ -26,6 +26,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `coldStoreNotice.ts` | The one plain line a keeper sees when an older build's saved photos and logs could not be moved into the cold store; both the move and a failed load of the move code show it. |
 | `engineNamePolicy.ts` | The `core` file-name rule `verify:engine-name` applies: a path of ours may not carry the word, and only the third-party OCR file, the two layer folders and `docs/archive/` are exempt. |
 | `onboarding.ts` | The first-run state: pristine, sample-only or real, how many sample records remain, and whether Getting Started should ask at all. |
+| `readOnlySafeMode.ts` | The Read-Only Safe Mode state: the persisted reason key (`pedigree.readOnlySafeMode.reason.v1`), `?safe=1` URL detection, the one keeper sentence, safe localStorage fallback, explicit clear that strips the link parameter, and subscriber notifications. |
 | `binderSections.ts` | The printable binder's page builders and sections — cages with occupancy ratios, per-animal show legs and the reference pages — behind `binder.ts`'s entry point. |
 
 ## Pedigree, genetics and breeding
@@ -114,6 +115,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `pedigreePrintStyles.ts` | Print colors, borders and layout presets. |
 | `pedigreeAncestorCell.ts` | One ancestor table cell for the formal pedigree, binder and batch print: the animal facts, genotype and carrier disclosure, with each exporter's own classes. |
 | `batchPrint.ts` | Many documents (pedigrees, cage cards) in one pass. |
+| `binderDividerTabs.ts` | Groups animals by breed, sex or cage section into printable binder divider tabs (blanks under `Unspecified`, sorted deterministically) and builds the black-on-white divider pages. |
 | `taskListPrint.ts` | The paper copy of a species task list: open chores only, soonest due first, each with a wide tick box and a blank writing line; overdue chores say "3 days late" in words. Letter portrait at today's row size: a short list is one sheet, a longer one breaks onto more sheets with the header and `Page 2 of 3` repeated, and past three pages the preview tells the keeper to split the job. |
 | `stockSheetPrint.ts` | The tick sheet for the animals a keeper ticks in the herd: one portrait Letter page, twelve animals, each line a tick box, the animal as the keeper's naming setting shows it, its number, its birth date, a twelve-character show-class blank and one short note rule. A larger selection prints the first twelve and says so. The field list is one constant, ready for a later "choose which fields show". |
 | `breedingTickSheetPrint.ts` | The tick sheet of recent breedings for the Tasks screen: one portrait Letter page, one line per breeding from the last 35 or 60 days, each a tick box, the sire, the dam, the bred date and the due date. Row height is one rule: a full page of rows reaches the bottom of the page, a short list keeps a comfortable height and stops, and a long list never squeezes below the minimum. |

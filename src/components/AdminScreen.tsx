@@ -38,6 +38,9 @@ import { readBlobAsArrayBuffer, readBlobAsText } from '@utils/es2018Shims';
 import {
   MAX_JSON_BACKUP_BYTES,
   MAX_ZIP_ARCHIVE_BYTES,
+  hasJsonMagic,
+  hasZipMagic,
+  sanitizeFileName,
   validateUploadFileSize,
 } from '../domain/inputSanitization';
 // The operator pages under `src/app/adminDocs/` and the owner register rows ride the compressed
@@ -69,7 +72,7 @@ const StorageStressPage = lazy(() =>
   import('./StorageStressPage').then((module) => ({ default: module.StorageStressPage }))
 );
 import { TeamworkViewerPage } from './TeamworkViewerPage';
-import type { SimulateErrorsPageProps } from './SimulateErrorsPage';
+import { SimulateErrorsPage as BuiltInSimulateErrorsPage, type SimulateErrorsPageProps } from './SimulateErrorsPage';
 
 interface AdminScreenProps {
   onBackToSettings: () => void;
@@ -199,7 +202,7 @@ export function AdminScreen({
   onOpenRoute,
   getDiagnosticsPort,
   crashErrorBoundary,
-  simulateErrorsPage: SimulateErrorsPage,
+  simulateErrorsPage,
 }: AdminScreenProps) {
   const [openDoc, setOpenDoc] = useState<OperatorDocId | null>(null);
   const [showAttentionRegister, setShowAttentionRegister] = useState(false);
@@ -257,11 +260,13 @@ export function AdminScreen({
     setRestoreBusy(true);
     setBackupError(null);
     setBackupFeedback(null);
+    const safeName = sanitizeFileName(file.name);
+    const lower = safeName.toLowerCase();
+    const isArchive = lower.endsWith('.zip') || lower.endsWith('.pedigree');
+    const isJson = lower.endsWith('.json');
     try {
-      const lower = file.name.toLowerCase();
-      const isArchive = lower.endsWith('.zip') || lower.endsWith('.pedigree');
       const sizeCheck = validateUploadFileSize(
-        file.name,
+        safeName,
         file.size,
         isArchive ? MAX_ZIP_ARCHIVE_BYTES : MAX_JSON_BACKUP_BYTES,
         isArchive ? 'a ZIP' : 'a JSON'
@@ -270,28 +275,52 @@ export function AdminScreen({
         setBackupError(`${sizeCheck.error} Nothing in your records was changed.`);
         return;
       }
+      if (!isArchive && !isJson) {
+        setBackupError(
+          `File "${safeName}" is not a .JSON or .ZIP backup file. Pick a .JSON or .ZIP backup this app wrote. Nothing in your records was changed.`
+        );
+        return;
+      }
       if (isArchive) {
+        const head = new Uint8Array(await readBlobAsArrayBuffer(file.slice(0, 64)));
+        if (!hasZipMagic(head)) {
+          setBackupError(
+            `File "${safeName}" is not a valid ZIP backup archive. Pick a .ZIP backup this app wrote. Nothing in your records was changed.`
+          );
+          return;
+        }
         if (!store?.importBackupArchiveBytes) {
           throw new Error('The workspace is not ready to restore a backup yet.');
         }
         const buf = await readBlobAsArrayBuffer(file);
-        const summary = await store.importBackupArchiveBytes(new Uint8Array(buf), file.name, 'replace');
+        const summary = await store.importBackupArchiveBytes(new Uint8Array(buf), safeName, 'replace');
         setBackupFeedback(
-          `Restored ${file.name}${summary?.length ? ` (${summary[0]})` : ''}.`
+          `Restored ${safeName}${summary?.length ? ` (${summary[0]})` : ''}.`
         );
       } else {
+        const head = new Uint8Array(await readBlobAsArrayBuffer(file.slice(0, 64)));
+        if (!hasJsonMagic(head)) {
+          setBackupError(
+            `File "${safeName}" is not a valid JSON backup file. Pick a .JSON backup this app wrote. Nothing in your records was changed.`
+          );
+          return;
+        }
         if (!store?.importJsonBackup) {
           throw new Error('The workspace is not ready to restore a backup yet.');
         }
         const text = await readBlobAsText(file);
         const summary = await store.importJsonBackup(text, 'replace');
         setBackupFeedback(
-          `Restored ${file.name}${summary?.length ? ` (${summary[0]})` : ''}.`
+          `Restored ${safeName}${summary?.length ? ` (${summary[0]})` : ''}.`
         );
       }
     } catch (err: unknown) {
       // The rescue card shows this failure in its alert line; no restore was applied.
-      setBackupError(err instanceof Error ? err.message : 'Could not restore that backup file.');
+      const rawMessage =
+        err instanceof Error ? err.message : 'Could not restore that backup file.';
+      setBackupError(
+        safeName === file.name ? rawMessage : rawMessage.split(file.name).join(safeName)
+      );
     } finally {
       setRestoreBusy(false);
     }
@@ -320,10 +349,11 @@ export function AdminScreen({
     );
   }
 
-  if (showSimulateErrors && getDiagnosticsPort && crashErrorBoundary && SimulateErrorsPage) {
+  const SimulateErrorsPageView = simulateErrorsPage ?? BuiltInSimulateErrorsPage;
+  if (showSimulateErrors && getDiagnosticsPort && crashErrorBoundary) {
     return (
       <Suspense fallback={null}>
-        <SimulateErrorsPage
+        <SimulateErrorsPageView
           React={React}
           CrashErrorBoundary={crashErrorBoundary}
           getDiagnosticsPort={getDiagnosticsPort}

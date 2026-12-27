@@ -20,12 +20,18 @@ import {
 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { DeveloperRescueLink } from './DeveloperRescueLink';
+
+export { DeveloperRescueLink } from './DeveloperRescueLink';
 import { formatByteSizePure } from '../domain/imageOptimizationSpec';
 import {
   MAX_JSON_BACKUP_BYTES,
   MAX_SQLITE_DB_BYTES,
   MAX_ZIP_ARCHIVE_BYTES,
+  hasJsonMagic,
+  hasZipMagic,
   safeUnzipArchiveStrict,
+  sanitizeFileName,
+  validateSqliteFileHeader,
   validateUploadFileSize,
 } from '../domain/inputSanitization';
 import { strFromU8 } from 'fflate';
@@ -237,52 +243,70 @@ export function WipedStorageRecoveryModal({
     setWipedNote(RESTORE_NOTE);
     setBusyAction('upload');
     await afterPaint();
+    const safeName = sanitizeFileName(file.name);
     /** The JSON text as read, so a refusal can say whether the file starts like a backup. */
     let jsonText: string | null = null;
     try {
-      const lower = file.name.toLowerCase();
-      if (lower.endsWith('.json')) {
-        const check = validateUploadFileSize(file.name, file.size, MAX_JSON_BACKUP_BYTES, 'JSON backup');
+      const lower = safeName.toLowerCase();
+      if (lower.endsWith('.json') || lower.endsWith('.zip')) {
+        const isJson = lower.endsWith('.json');
+        const check = validateUploadFileSize(
+          safeName,
+          file.size,
+          isJson ? MAX_JSON_BACKUP_BYTES : MAX_ZIP_ARCHIVE_BYTES,
+          isJson ? 'JSON backup' : 'ZIP backup'
+        );
         if (!check.ok) {
           setErrorMsg(check.error);
           return;
         }
-        jsonText = await readBlobAsText(file);
-        const warning = olderBackupWarning(file.name, jsonText, null);
-        if (warning) {
-          setPendingUpload({ kind: 'json', fileName: file.name, jsonText, warning });
+        const head = new Uint8Array(await readBlobAsArrayBuffer(file.slice(0, 64)));
+        if (isJson ? !hasJsonMagic(head) : !hasZipMagic(head)) {
+          setErrorMsg(describeUnreadableBackup(safeName, null));
           return;
         }
-        await onImportJsonReplace(jsonText);
-      } else if (lower.endsWith('.zip')) {
-        const check = validateUploadFileSize(file.name, file.size, MAX_ZIP_ARCHIVE_BYTES, 'ZIP backup');
-        if (!check.ok) {
-          setErrorMsg(check.error);
-          return;
+        if (isJson) {
+          jsonText = await readBlobAsText(file);
+          const warning = olderBackupWarning(safeName, jsonText, null);
+          if (warning) {
+            setBusyAction(null);
+            setWipedNote(null);
+            setPendingUpload({ kind: 'json', fileName: safeName, jsonText, warning });
+            return;
+          }
+          await onImportJsonReplace(jsonText);
+        } else {
+          const bytes = new Uint8Array(await readBlobAsArrayBuffer(file));
+          const warning = olderBackupWarning(safeName, null, bytes);
+          if (warning) {
+            setBusyAction(null);
+            setWipedNote(null);
+            setPendingUpload({ kind: 'zip', fileName: safeName, bytes, warning });
+            return;
+          }
+          await onImportArchiveReplace(bytes, safeName);
         }
-        const buf = await readBlobAsArrayBuffer(file);
-        const bytes = new Uint8Array(buf);
-        const warning = olderBackupWarning(file.name, null, bytes);
-        if (warning) {
-          setPendingUpload({ kind: 'zip', fileName: file.name, bytes, warning });
-          return;
-        }
-        await onImportArchiveReplace(bytes, file.name);
       } else if (lower.endsWith('.sqlite') || lower.endsWith('.db') || lower.endsWith('.sqlite3')) {
-        const check = validateUploadFileSize(file.name, file.size, MAX_SQLITE_DB_BYTES, 'SQLite database');
+        const check = validateUploadFileSize(safeName, file.size, MAX_SQLITE_DB_BYTES, 'SQLite database');
         if (!check.ok) {
           setErrorMsg(check.error);
           return;
         }
         const buf = await readBlobAsArrayBuffer(file);
-        await onImportSqlite(new Uint8Array(buf));
+        const sqliteBytes = new Uint8Array(buf);
+        const headerCheck = validateSqliteFileHeader(sqliteBytes, safeName);
+        if (!headerCheck.ok) {
+          setErrorMsg(describeUnreadableBackup(safeName, null, new Error(headerCheck.error)));
+          return;
+        }
+        await onImportSqlite(sqliteBytes);
       } else {
         setErrorMsg('Please choose a .JSON, .ZIP, or .SQLITE backup file.');
       }
     } catch (err) {
       // Surfaced to user via setErrorMsg. The same plain sentence the hub's restore doors use, so the
       // parser's own words never reach a keeper on this door either.
-      setErrorMsg(describeUnreadableBackup(file.name, jsonText, err));
+      setErrorMsg(describeUnreadableBackup(safeName, jsonText, err));
     } finally {
       setBusyAction(null);
       setWipedNote(null);
@@ -439,7 +463,11 @@ export function WipedStorageRecoveryModal({
         </div>
 
         {busyAction !== null && wipedNote && (
-          <p role="status" aria-live="polite" className={`text-[11px] ${CL1}`}>
+          <p
+            role={busyAction === 'upload' ? undefined : 'status'}
+            aria-live="polite"
+            className={`text-[11px] ${CL1}`}
+          >
             {wipedNote}
           </p>
         )}

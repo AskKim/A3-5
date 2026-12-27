@@ -80,7 +80,10 @@ vi.mock('@utils/lazyRoute', async (importOriginal) => {
       // The shortcuts dialog is a lazy chunk too, and this suite reads its rows, so it keeps the
       // real component; Settings also loads for real so the shell and the screen's own back
       // control are counted together. Other screen routes stay stubbed.
-      label === 'Keyboard Shortcuts' || label === 'Settings' || label === 'Menu'
+      label === 'Keyboard Shortcuts' ||
+      label === 'Settings' ||
+      label === 'Menu' ||
+      label === 'Shell Banner'
         ? actual.lazyNamedRoute(importer, exportName, label)
         : function RouteStub() {
             return <div data-testid="route-stub" data-label={label} />;

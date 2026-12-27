@@ -146,6 +146,7 @@ import { useRollingBackupActions } from './workspaceStore/useRollingBackupAction
 import { useOpfsColdOffload } from './workspaceStore/useOpfsColdOffload';
 import { useEntityAdapters } from './workspaceStore/useEntityAdapters';
 import { useSyncOutbox } from './workspaceStore/useSyncOutbox';
+import { useStorePersistence } from './workspaceStore/useStorePersistence';
 import { useBreedingAndTasks } from './workspaceStore/useBreedingAndTasks';
 import { useSpeciesProfileActions } from './workspaceStore/useSpeciesProfileActions';
 import { useBackupReminderActions } from './workspaceStore/useBackupReminderActions';
@@ -178,6 +179,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     () => options?.bridge ?? getDefaultPedigreeBridge(),
     [options?.bridge]
   );
+
   const adapterRef = useRef<StorageAdapter | null>(options?.storageAdapter ?? null);
   if (!adapterRef.current) {
     adapterRef.current = createPedigreeDomainStorageAdapter({ bridge: activeBridge });
@@ -315,20 +317,30 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     syncOperationsHydratedRef,
   } = useSyncOutbox({ syncOperationsRef, setSyncOperations, deviceId });
 
-    const enqueueStoreMutation = useCallback(<T,>(task: () => Promise<T>): Promise<T> => {
-    const runQueuedWrite = async () =>
-      runWithLogicalCounterLock(async () => {
-        await syncStaleAndReload(requireAdapter(adapterRef), reloadFromAdapterSilentlyRef.current);
-        return task();
-      });
-    const next = writeQueueRef.current.then(runQueuedWrite, runQueuedWrite);
-    // Keep queue chain alive even if an individual write rejects
-    writeQueueRef.current = next.then(
-      () => undefined,
-      () => undefined
-    );
-    return next;
-  }, []);
+  const [
+    enqueueStoreMutation,
+    reportPersistenceFailure,
+    recordOutboxOps,
+    clearLocalSyncAndBackupReminderState,
+  ] = useStorePersistence(
+    adapterRef,
+    writeQueueRef,
+    reloadFromAdapterSilentlyRef,
+    syncOperationsRef,
+    setSyncOperations,
+    syncConflictsRef,
+    setSyncConflicts,
+    cloudBackgroundTimerRef,
+    scheduleBackgroundCloudSyncRef,
+    setErrorMessage,
+    setStatusMessage,
+    setCloudSyncState,
+    setLocalLastBackupMeta,
+    setLocalSnoozedUntilMs,
+    mergeMaxRevIndex,
+    syncOperationsHydratedRef,
+    clearMaxRevIndex
+  );
 
   const notify = useCallback((msg: string) => {
     setErrorMessage(null);
@@ -341,78 +353,6 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
   // Persistence primitives: revision index, mutation queue, toasts and failure reporting
   // =============================================================================================
 
-  const reportPersistenceFailure = useCallback((actionLabel: string, err: unknown, options?: { partial?: boolean }) => {
-    if (err instanceof BackgroundPausedError || (err as { name?: string })?.name === 'BackgroundPausedError') {
-      const paused = err as BackgroundPausedError;
-      const isSeverity = Boolean(paused.severityIssue);
-      logDiagnosticEvent({
-        level: isSeverity ? 'warn' : 'info',
-        category: 'lifecycle',
-        message: paused.message,
-      });
-      emitAsyncErrorToast({
-        title: isSeverity ? `${paused.taskName} Needs Attention` : `${paused.taskName} Paused`,
-        detail: isSeverity
-          ? `${paused.severityIssue} Tap Resume when ready.`
-          : 'Progress was safely saved before switching apps and will auto-resume.',
-        severity: isSeverity ? 'error' : 'warning',
-        sticky: isSeverity,
-        category: 'lifecycle',
-        canOpenDiagnostics: isSeverity,
-      });
-      return;
-    }
-    const primaryCommitted =
-      (err as { primaryCommitted?: unknown } | null)?.primaryCommitted === true;
-    if (primaryCommitted) {
-      // The main record is on disk; refresh the screen from it while the banner explains the
-      // finishing step that failed.
-      void reloadFromAdapterSilentlyRef.current().catch(() => undefined);
-    }
-    const cause = (err as { cause?: unknown } | null)?.cause;
-    const quotaHit = isQuotaExceededError(err) || isQuotaExceededError(cause);
-    const memoryHit = isMemoryLikeError(err);
-    logDiagnosticEvent({
-      level: 'error',
-      category: memoryHit ? 'memory' : 'storage',
-      message: `${actionLabel} failed`,
-      error: err,
-    });
-    // A restore verification line set just before this failure stays on screen beside the banner.
-    if (!(err instanceof Error && /^Restore.*verification failed/.test(err.message))) {
-      setStatusMessage(null);
-    }
-
-    // Also put a short line where the save was made: on a long screen the banner above it is off
-    // screen, and the keeper walks away thinking the save worked.
-    recordSaveFailure(actionLabel);
-    if (err instanceof SafetyBackupFailedError) {
-      // The typed safety-backup refusal carries its own keeper sentence: nothing changed, and
-      // the two ways out (free space, or download a backup file first).
-      setErrorMessage(err.message);
-    } else if (options?.partial || primaryCommitted) {
-      // The main record is on disk; only a finishing step failed. Never claim nothing was saved.
-      if (quotaHit) writeStorageFullKnown();
-      setErrorMessage(
-        `Partly saved: the main record for ${actionLabel} is saved here, but a finishing step failed. ` +
-          'Check the record before trying again so nothing is entered twice.'
-      );
-    } else if ((err as { keeperMessage?: unknown } | null)?.keeperMessage === true && err instanceof Error) {
-      // A cross-tab refusal carries its own existing reload sentence.
-      setErrorMessage(err.message);
-    } else if (quotaHit) {
-      // The settled sentence for a full browser store: what happened, then the way out.
-      writeStorageFullKnown();
-      setErrorMessage(STORAGE_FULL_BANNER_MESSAGE);
-    } else if (memoryHit) {
-      const msg = `Low memory while trying to ${actionLabel}. Close tabs, or use Settings -> Device Storage, Photos & Memory -> Compact View · 960px.`;
-      setErrorMessage(msg);
-    } else {
-      const msg = `Could not ${actionLabel}. Nothing was saved; try again.`;
-      setErrorMessage(msg);
-    }
-  }, []);
-
   useEffect(() => {
     setStorageWriteHandlers(reportPersistenceFailure, () => {
       setErrorMessage((prev) => (prev === STORAGE_FULL_BANNER_MESSAGE ? null : prev));
@@ -420,63 +360,6 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     return () => setStorageWriteHandlers(null, null);
   }, [reportPersistenceFailure]);
 
-  const recordOutboxOps = useCallback(async (ops: SyncOperation[]) => {
-    if (ops.length === 0) return;
-    // The in-memory queue is a mirror of the durable outbox, so it may only grow when the
-    // transaction committed; otherwise the UI would list peer work that a reload cannot find.
-    const queued = await queueSyncOperations(ops);
-    if (!queued.ok) {
-      reportPersistenceFailure('queue sync operations', queued.error);
-      // The save's own success notice clears `errorMessage`, so the outbox failure needs a
-      // notice of its own: the edit is durable locally, but nothing queued it for a peer.
-      emitAsyncErrorToast({
-        title: 'Could not queue this edit for other devices',
-        detail:
-          'This edit was saved here. Export a backup to move it.',
-        severity: 'error',
-        category: 'storage',
-        sticky: true,
-      });
-      return;
-    }
-    const writtenOps = queued.writtenOps;
-    mergeMaxRevIndex(writtenOps);
-    if (syncOperationsHydratedRef.current) {
-      const nextOps = [...syncOperationsRef.current, ...writtenOps];
-      syncOperationsRef.current = nextOps;
-      setSyncOperations(nextOps);
-    }
-    // Schedule non-blocking background cloud delta sync after local IDB outbox commit succeeds.
-    // Cloud sync errors (including 403/507 quota) never block or roll back IndexedDB writes.
-    try {
-      scheduleBackgroundCloudSyncRef.current();
-    } catch {
-      // Non-blocking safeguard
-    }
-  }, [reportPersistenceFailure]);
-
-  const clearLocalSyncAndBackupReminderState = useCallback(async () => {
-    if (cloudBackgroundTimerRef.current !== null) {
-      clearTimeout(cloudBackgroundTimerRef.current);
-      cloudBackgroundTimerRef.current = null;
-    }
-    await clearAllSyncStateInIdb();
-    const { clearAllVetDocsFolderState } = await import('../storage/vetDocsFolder');
-    await clearAllVetDocsFolderState();
-    clearPausedBackgroundJob('directory_sync');
-    clearAllCloudSyncState();
-    setCloudSyncState(getCloudSyncClientState());
-    clearMaxRevIndex();
-    syncOperationsRef.current = [];
-    setSyncOperations([]);
-    syncConflictsRef.current = [];
-    setSyncConflicts([]);
-    setLocalLastBackupMeta(null);
-    setLocalSnoozedUntilMs(0);
-    clearStoredBackupReminderState();
-    const { clearWeatherForecastCache } = await import('../storage/weatherForecast');
-    clearWeatherForecastCache();
-  }, []);
 
 
   const {

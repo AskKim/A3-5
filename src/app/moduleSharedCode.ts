@@ -135,4 +135,13 @@ export const MODULE_SHARED_CODE: Readonly<Partial<Record<AppModuleId, SharedModu
         'The Module Hider itself (MODULE_STATUS, runtime route filter, Vite omission plugins, and changelog sync) is permanent boot and build infrastructure; it stays active so it can keep admin and other hidden modules turned off.',
       keptBy: ['src/App.tsx', 'src/components/routes/index.tsx', 'vite.config.ts'],
     },
+    'read-only-safe-mode': {
+      reason:
+        'The safe-mode guard lives in the app write path and shell banner. Use the Developer page toggle or the ?safe=1 recovery link to turn it on at runtime without a rebuild; the module status hides the banner by default and has no route, payload or build stub.',
+      keptBy: [
+        'src/components/ShellModals.tsx',
+        'src/components/development/ReadOnlySafeModePanel.tsx',
+        'src/app/pedigreeAppWiring.ts',
+      ],
+    },
   });

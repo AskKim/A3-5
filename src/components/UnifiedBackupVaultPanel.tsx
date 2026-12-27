@@ -29,7 +29,8 @@ import { useRef, useState } from 'react';
 import { VAULT_KIND_LABELS, VaultBackupMetadata } from '../domain/backupVault';
 import type { WorkspaceSnapshot } from '../domain/models';
 import { RescueBundleLink } from './development/RescueBundlePanel';
-import { MAX_ZIP_ARCHIVE_BYTES, validateUploadFileSize } from '../domain/inputSanitization';
+import { MAX_ZIP_ARCHIVE_BYTES, hasZipMagic, sanitizeFileName, validateUploadFileSize } from '../domain/inputSanitization';
+import { readBlobAsArrayBuffer } from '@utils/es2018Shims';
 import {
   DeviceCapabilityTierNumber,
   getTierStoragePolicy,
@@ -42,17 +43,24 @@ import { ConfirmDeletePrompt } from './ConfirmDeletePrompt';
 import { ModuleBadge } from './ModuleBadgeInspector';
 import { importDownloadedOpfsVaultBackupAction } from '../hooks/workspaceStore/importDownloadedBackupCopy';
 
-const SHARED_CLASS_1 = 'min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-base font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1 whitespace-nowrap';
-const SHARED_CLASS_2 = 'min-h-[44px] min-w-[44px] px-2.5 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-center';
-const SHARED_CLASS_3 = 'min-h-[44px] px-3 py-1.5 rounded-lg bg-[var(--workspace-terracotta-button)] text-white text-base font-semibold whitespace-nowrap disabled:opacity-50';
-const SHARED_CLASS_4 = 'min-h-[44px] px-2.5 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-base';
+const MUTED = 'text-[var(--workspace-muted)]';
+const INK = 'text-[var(--workspace-ink)]';
+const B = 'border-[var(--workspace-border)]';
+const S = 'bg-[var(--workspace-surface)]';
+const C = 'bg-[var(--workspace-canvas)]';
+const H = 'hover:bg-[var(--workspace-subtle)]';
+const D = 'disabled:opacity-50';
+const SHARED_CLASS_1 = `min-h-[44px] px-3 py-1.5 rounded-lg border ${B} ${S} text-base font-medium ${H} inline-flex items-center gap-1 whitespace-nowrap`;
+const SHARED_CLASS_2 = `min-h-[44px] min-w-[44px] px-2.5 py-1.5 rounded-lg border ${B} ${S} ${MUTED} hover:text-[var(--workspace-danger)] ${H} inline-flex items-center justify-center`;
+const SHARED_CLASS_3 = `min-h-[44px] px-3 py-1.5 rounded-lg bg-[var(--workspace-terracotta-button)] text-white text-base font-semibold whitespace-nowrap ${D}`;
+const SHARED_CLASS_4 = `min-h-[44px] px-2.5 py-1.5 rounded-lg border ${B} ${S} text-base`;
 const SHARED_CLASS_5 = 'px-3.5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-base';
-const SHARED_CLASS_6 = 'basis-full min-w-0 max-w-full break-words text-base text-[var(--workspace-ink)]';
-const SHARED_CLASS_7 = 'font-medium text-[var(--workspace-ink)] flex flex-wrap items-center gap-x-1.5';
-const SHARED_CLASS_8 = 'text-base text-[var(--workspace-muted)] tabular-nums shrink-0 sm:font-mono';
+const SHARED_CLASS_6 = `basis-full min-w-0 max-w-full break-words text-base ${INK}`;
+const SHARED_CLASS_7 = `font-medium ${INK} flex flex-wrap items-center gap-x-1.5`;
+const SHARED_CLASS_8 = `text-base ${MUTED} tabular-nums shrink-0 sm:font-mono`;
 const SHARED_CLASS_9 = 'flex flex-wrap items-center gap-1.5 max-w-full';
-const SHARED_CLASS_10 = 'text-base font-mono tabular-nums text-[var(--workspace-muted)]';
-const SHARED_CLASS_11 = 'text-base text-[var(--workspace-muted)]';
+const SHARED_CLASS_10 = `text-base font-mono tabular-nums ${MUTED}`;
+const SHARED_CLASS_11 = `text-base ${MUTED}`;
 const SHARED_CLASS_12 = 'flex flex-wrap items-start justify-between gap-2';
 const SHARED_TEXT_1 = 'vault-sync-availability-reason';
 
@@ -172,8 +180,9 @@ export function UnifiedBackupVaultPanel({
   const handleOpenBackupCopyFile = async (file: File | undefined) => {
     if (!file) return;
     setVaultError(null);
+    const safeName = sanitizeFileName(file.name);
     const sizeCheck = validateUploadFileSize(
-      file.name,
+      safeName,
       file.size,
       MAX_ZIP_ARCHIVE_BYTES,
       'a backup'
@@ -184,17 +193,26 @@ export function UnifiedBackupVaultPanel({
     }
     setOpeningBackupFile(true);
     try {
-      const bytes = new Uint8Array(await file.arrayBuffer());
-      const imported = await importDownloadedOpfsVaultBackupAction(bytes, file.name);
+      const head = new Uint8Array(await readBlobAsArrayBuffer(file.slice(0, 64)));
+      if (!safeName.toLowerCase().endsWith('.zip') || !hasZipMagic(head)) {
+        setVaultError(
+          `File "${safeName}" is not a valid Backup Copy .ZIP file. Nothing in your records were changed.`
+        );
+        return;
+      }
+      const bytes = new Uint8Array(await readBlobAsArrayBuffer(file));
+      const imported = await importDownloadedOpfsVaultBackupAction(bytes, safeName);
       setOpenedBackup(imported);
       setConfirmDeleteKey(null);
       setConfirmRestoreKey(`opfs:${imported.key}`);
     } catch (err: unknown) {
       // Surfaced to user via setVaultError.
-      const detail =
+      const rawDetail =
         err instanceof Error && err.message
           ? err.message
           : 'Could not open this Backup Copy from this device. Nothing in your records were changed.';
+      const detail =
+        safeName === file.name ? rawDetail : rawDetail.split(file.name).join(safeName);
       setVaultError(`${detail} Pick another Backup Copy, or try that file again.`);
     } finally {
       setOpeningBackupFile(false);
@@ -222,14 +240,14 @@ export function UnifiedBackupVaultPanel({
   const totalEntries = shownOpfsBackups.length + rollingBackups.length;
 
   return (
-    <div className="bvx space-y-4 border-t border-[var(--workspace-border)] pt-4">
+    <div className={`bvx space-y-4 border-t ${B} pt-4`}>
       <div className={SHARED_CLASS_12}>
         <div>
-          <h3 className="text-base font-semibold text-[var(--workspace-ink)] flex items-center gap-2">
+          <h3 className={`text-base font-semibold ${INK} flex items-center gap-2`}>
             <HardDrive className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
             <span>Local Backups ({totalEntries})</span>
           </h3>
-          <p className="text-base text-[var(--workspace-muted)] mt-0.5">
+          <p className={`text-base ${MUTED} mt-0.5`}>
             {opfsSupported
               ? `Kept in this browser: up to ${tierPolicy.monthlyCap} monthly, ${tierPolicy.preUpgradeCap} before an upgrade and ${tierPolicy.manualCap} manual Backup Copies, plus ${tierPolicy.rollingIdbCap} rolling Backup Copies${tierPolicy.dehydrateMirrorPhotos ? ' without full photos' : ''}.`
               : `This browser has no local file storage; up to ${tierPolicy.rollingIdbCap} IndexedDB fallback Backup Copies are kept. Download a full backup export to keep a copy off this device.`}{' '}
@@ -242,7 +260,7 @@ export function UnifiedBackupVaultPanel({
           <button
             type="button"
             onClick={onOpenColdStoreModal}
-            className="min-h-[44px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-base font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+            className={`min-h-[44px] px-3 py-1.5 rounded-xl border ${B} ${C} text-base font-medium ${H} inline-flex items-center gap-1.5 whitespace-nowrap`}
           >
             <Archive className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
             <span>
@@ -271,7 +289,7 @@ export function UnifiedBackupVaultPanel({
               aria-hidden="true"
             />
             <div className="space-y-1">
-              <div className="font-semibold text-[var(--workspace-ink)]">
+              <div className={`font-semibold ${INK}`}>
                 {pruneSyncWarning.retained
                   ? 'Expiring Local Backups Retained Pending Sync'
                   : 'Aging Local Backups Pruned Without Sync Copy'}
@@ -284,7 +302,7 @@ export function UnifiedBackupVaultPanel({
               type="button"
               onClick={onDismissPruneWarning}
               aria-label="Dismiss prune warning"
-              className="min-h-[44px] min-w-[44px] rounded-lg hover:bg-[var(--workspace-surface)]/70 flex items-center justify-center shrink-0"
+              className={`min-h-[44px] min-w-[44px] rounded-lg hover:bg-[var(--workspace-surface)]/70 flex items-center justify-center shrink-0`}
             >
               <X className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
@@ -293,10 +311,10 @@ export function UnifiedBackupVaultPanel({
       )}
 
       {/* Pre-Prune External Backup Sync Folder */}
-      <div className="p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2 text-base">
+      <div className={`p-3.5 rounded-xl ${C} border ${B} space-y-2 text-base`}>
         <div className={SHARED_CLASS_12}>
           <div className="space-y-0.5 min-w-0 flex-1">
-            <div className="font-semibold text-[var(--workspace-ink)] flex items-center gap-1.5">
+            <div className={`font-semibold ${INK} flex items-center gap-1.5`}>
               <FolderSync className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
               <span>Sync folder for extra backups</span>
             </div>
@@ -312,10 +330,10 @@ export function UnifiedBackupVaultPanel({
             {opfsSupported && backupSyncStatus?.configured && (
               <div
                 aria-live="polite"
-                className="text-base font-mono text-[var(--workspace-muted)] pt-0.5"
+                className={`text-base font-mono ${MUTED} pt-0.5`}
               >
                 Permission:{' '}
-                <span className="text-[var(--workspace-ink)] font-semibold">
+                <span className={`${INK} font-semibold`}>
                   {backupSyncStatus.permissionState === 'granted'
                     ? 'Ready (auto-offload active)'
                     : backupSyncStatus.permissionState === 'prompt'
@@ -346,7 +364,7 @@ export function UnifiedBackupVaultPanel({
                           setSyncBusy(false);
                         }
                       }}
-                      className="min-h-[44px] px-3 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-base font-semibold whitespace-nowrap disabled:opacity-50"
+                      className={`min-h-[44px] px-3 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-base font-semibold whitespace-nowrap ${D}`}
                     >
                       Re-authorize Folder
                     </button>
@@ -363,7 +381,7 @@ export function UnifiedBackupVaultPanel({
                           setSyncBusy(false);
                         }
                       }}
-                      className="min-h-[44px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-base font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1 whitespace-nowrap disabled:opacity-50"
+                      className={`min-h-[44px] px-2.5 py-1 rounded-lg border ${B} ${S} text-base font-medium ${H} inline-flex items-center gap-1 whitespace-nowrap ${D}`}
                     >
                       <RefreshCw className="w-3 h-3" aria-hidden="true" />
                       Sync Backups Now
@@ -381,7 +399,7 @@ export function UnifiedBackupVaultPanel({
                           setSyncBusy(false);
                         }
                       }}
-                      className="min-h-[44px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-base text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] whitespace-nowrap disabled:opacity-50"
+                      className={`min-h-[44px] px-2.5 py-1 rounded-lg border ${B} ${S} text-base ${MUTED} hover:text-[var(--workspace-ink)] whitespace-nowrap ${D}`}
                     >
                       Disconnect
                     </button>
@@ -400,7 +418,7 @@ export function UnifiedBackupVaultPanel({
                         setSyncBusy(false);
                       }
                     }}
-                    className="min-h-[44px] px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-base font-semibold inline-flex items-center gap-1.5 whitespace-nowrap disabled:opacity-50"
+                    className={`min-h-[44px] px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-base font-semibold inline-flex items-center gap-1.5 whitespace-nowrap ${D}`}
                   >
                     <FolderSync className="w-3.5 h-3.5" aria-hidden="true" />
                     Connect Backup Folder
@@ -412,7 +430,7 @@ export function UnifiedBackupVaultPanel({
                 type="button"
                 disabled
                 aria-describedby={SHARED_TEXT_1}
-                className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[var(--workspace-muted)] text-base font-semibold inline-flex items-center gap-1.5 whitespace-nowrap opacity-55 cursor-not-allowed"
+                className={`min-h-[44px] px-3 py-1.5 rounded-lg border ${B} ${S} ${MUTED} text-base font-semibold inline-flex items-center gap-1.5 whitespace-nowrap opacity-55 cursor-not-allowed`}
               >
                 <FolderSync className="w-3.5 h-3.5" aria-hidden="true" />
                 Connect Backup Folder
@@ -432,9 +450,9 @@ export function UnifiedBackupVaultPanel({
             value={noteInput}
             maxLength={120}
             onChange={(e) => setNoteInput(e.target.value)}
-            className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-base"
+            className={`w-full min-h-[44px] px-3 py-2 rounded-xl ${C} border ${B} text-base`}
           />
-          <p className="text-[11px] text-[var(--workspace-muted)] tabular-nums">
+          <p className={`text-[11px] ${MUTED} tabular-nums`}>
             {fieldLengthHint(noteInput, 120)}
           </p>
         </div>
@@ -442,7 +460,7 @@ export function UnifiedBackupVaultPanel({
           type="button"
           disabled={savingVault}
           onClick={() => void handleSaveSnapshot()}
-          className="min-h-[44px] max-w-full px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-base font-semibold hover:opacity-95 disabled:opacity-50 inline-flex items-center justify-center gap-1.5 sm:shrink-0"
+          className={`min-h-[44px] max-w-full px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-base font-semibold hover:opacity-95 ${D} inline-flex items-center justify-center gap-1.5 sm:shrink-0`}
         >
           <Plus className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
           <span>{savingVault ? 'Saving Local Backup...' : 'Save Local Backup Now'}</span>
@@ -467,7 +485,7 @@ export function UnifiedBackupVaultPanel({
           disabled={!opfsSupported || openingBackupFile}
           aria-describedby="open-backup-copy-hint"
           onClick={() => openBackupFileRef.current?.click()}
-          className="min-h-[44px] max-w-full px-4 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-base font-semibold hover:bg-[var(--workspace-subtle)] disabled:opacity-50 inline-flex items-center justify-center gap-1.5 whitespace-nowrap sm:shrink-0"
+          className={`min-h-[44px] max-w-full px-4 py-2 rounded-xl border ${B} ${S} text-base font-semibold ${H} ${D} inline-flex items-center justify-center gap-1.5 whitespace-nowrap sm:shrink-0`}
         >
           <Upload className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
           <span>{openingBackupFile ? 'Checking Backup Copy...' : 'Open Backup Copy from Device'}</span>
@@ -480,19 +498,19 @@ export function UnifiedBackupVaultPanel({
       {vaultError && (
         <div
           role="alert"
-          className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-base text-[var(--workspace-ink)]"
+          className={`p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-base ${INK}`}
         >
           {vaultError}
         </div>
       )}
 
       {totalEntries === 0 ? (
-        <div className="p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-base text-[var(--workspace-muted)]">
+        <div className={`p-4 rounded-xl ${C} border ${B} text-base ${MUTED}`}>
           No local backups saved yet. Save a manual Backup Copy anytime or edit records to trigger
           automatic rolling &amp; monthly Backup Copies.
         </div>
       ) : (
-        <div className="divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-xl bg-[var(--workspace-canvas)] overflow-hidden">
+        <div className={`divide-y divide-[var(--workspace-border)] border ${B} rounded-xl ${C} overflow-hidden`}>
           {shownOpfsBackups.map((item) => {
             const isConfirmRestore = confirmRestoreKey === `opfs:${item.key}`;
             const isConfirmDelete = confirmDeleteKey === `opfs:${item.key}`;
@@ -506,7 +524,7 @@ export function UnifiedBackupVaultPanel({
                 <div className="min-w-0 space-y-0.5">
                   <div className={SHARED_CLASS_7}>
                     <span>{VAULT_KIND_LABELS[item.kind]}</span>
-                    <span className="text-[var(--workspace-muted)]">·</span>
+                    <span className={`${MUTED}`}>·</span>
                     <span className={SHARED_CLASS_8}>
                       {new Date(item.createdAtIso).toLocaleString('en-US')}
                     </span>
@@ -611,7 +629,7 @@ export function UnifiedBackupVaultPanel({
                 <div className="min-w-0 space-y-0.5">
                   <div className={SHARED_CLASS_7}>
                     <span>{ROLLING_BACKUP_KIND_LABEL}</span>
-                    <span className="text-[var(--workspace-muted)]">·</span>
+                    <span className={`${MUTED}`}>·</span>
                     <span className={SHARED_CLASS_8}>
                       {new Date(rb.savedAtIso).toLocaleString('en-US')}
                     </span>

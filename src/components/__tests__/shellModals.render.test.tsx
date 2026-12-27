@@ -135,6 +135,7 @@ function makeShellDeps(overrides: Partial<AppShellModalDeps> = {}): AppShellModa
       startFreshAfterWipedRecovery: vi.fn(),
       startOverEmptyAfterWipedRecovery: vi.fn(),
       selectSpeciesWorkspace: vi.fn(),
+      hydrateSnapshotForExport: vi.fn(async () => snapshot),
     },
   };
   return { ...deps, ...overrides };

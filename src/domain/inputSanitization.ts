@@ -55,6 +55,7 @@ export interface SyncOperation {
 import type { CustomThemeColors } from './themePalette';
 import {
   safeUnzipArchive as engineSafeUnzipArchive,
+  sanitizeSingleLineText,
   type SafeUnzipOptions,
 } from '@engine/primitives/sanitization';
 import {
@@ -92,6 +93,20 @@ export {
   sanitizePlainDictionary,
   slugifySegment,
 } from '@engine/primitives/sanitization';
+
+/** Safe display and storage name: strips control characters and path separators, capped at 180. */
+export function sanitizeFileName(value: unknown): string {
+  return sanitizeSingleLineText(value, 180).replace(/[\\/]+/g, '') || 'selected file';
+}
+
+export function hasZipMagic(bytes: Uint8Array): boolean {
+  return bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 0x03 && bytes[3] === 0x04;
+}
+
+export function hasJsonMagic(bytes: Uint8Array): boolean {
+  const head = new TextDecoder().decode(bytes).trimStart();
+  return /^[{[]/.test(head);
+}
 
 /** One run of characters outside `a-z` and `0-9`, the separator a slug replaces with `-`. */
 export const SLUG_NON_ALNUM_PATTERN = /[^a-z0-9]+/g;

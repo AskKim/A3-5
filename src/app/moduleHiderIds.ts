@@ -82,6 +82,7 @@ export const FRAMEWORK_MODULE_IDS = [
   'hide-module',
   'workflows',
   'development',
+  'read-only-safe-mode',
   'documentation',
 ] as const;
 
@@ -156,6 +157,10 @@ export const MODULE_STATUS: Readonly<Record<AppModuleId, AppModuleStatus>> = Obj
   'hide-module': ACTIVE,
   workflows: ACTIVE,
   development: ACTIVE,
+  // Kim, 2026-12-27 (WO-58): Read-Only Safe Mode is a new feature, so it gets its own module id and
+  // ships hidden by default. The Developer page toggle and the `?safe=1` recovery link turn it on
+  // at runtime through a browser-local override, so no keeper build change is needed to rescue data.
+  'read-only-safe-mode': HIDDEN,
   documentation: HIDDEN,
   // Active content modules kept explicit so scripts/hidden-build-flip.ts can flip them per scenario;
   // hidden content modules (including the 7 route-less panels) inherit from CONTENT_PLUGIN_DEFAULT_STATUS.
@@ -329,11 +334,13 @@ export const MODULE_BUILD_STUBS: Readonly<
     },
   ],
   // The binder option bar is mounted by the shared print preview, so its own id takes the bar while
-  // the binder HTML generator stays for the screens and the archive that print it.
+  // the binder HTML generator stays for the screens and the archive that print it. The binder divider
+  // tab controls, Ink-Saver toggle and print helper (WO-62) belong to the same hidden `binder` module and are stubbed out with it.
   binder: [
     {
       modulePath: 'src/components/print-preview/BinderOptionsPanel',
       exportName: 'BinderOptionsPanel',
+      extraExports: ['Tabs', 'Ink', 'ink'],
     },
   ],
   // The documentation and species guides are not written yet, so the section is a route-less module
