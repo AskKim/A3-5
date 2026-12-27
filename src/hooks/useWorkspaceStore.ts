@@ -1029,6 +1029,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     syncConflicts,
     setSyncConflicts,
     saveConflict: saveSyncConflictInIdb,
+    reportPersistenceFailure,
     nowIsoUtc: getAdjustedNowIsoUtc,
   });
 

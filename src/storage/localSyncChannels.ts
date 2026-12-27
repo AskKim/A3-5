@@ -305,18 +305,14 @@ export async function loadAllSyncOperationsFromIdb(): Promise<SyncOperation[]> {
 export async function replaceSyncOperationsInIdb(ops: SyncOperation[]): Promise<void> {
   if (!getSafeIndexedDb()) return;
   await withCrossTabLock(SYNC_OUTBOX_LOCK_NAME, async () => {
-    try {
-      await withSyncIdb(
-        (db) =>
-          runTrackedTx<void>(db, STORE_OUTBOX, 'readwrite', (tx) => {
-              const store = tx.objectStore(STORE_OUTBOX);
-              store.clear();
-              for (const op of ops) store.put(op);
-          }, 'Sync outbox replace aborted')
-      );
-    } catch {
-      // Ignore
-    }
+    await withSyncIdb(
+      (db) =>
+        runTrackedTx<void>(db, STORE_OUTBOX, 'readwrite', (tx) => {
+            const store = tx.objectStore(STORE_OUTBOX);
+            store.clear();
+            for (const op of ops) store.put(op);
+        }, 'Sync outbox replace aborted')
+    );
   });
 }
 
@@ -327,7 +323,6 @@ export async function appendSyncConflictsToIdb(
   const maxEntries = options?.maxEntries ?? MAX_SYNC_CONFLICT_ENTRIES;
   if (conflicts.length === 0 || !getSafeIndexedDb()) return;
   await withCrossTabLock(SYNC_OUTBOX_LOCK_NAME, async () => {
-  try {
     await withSyncIdb(
       (db) =>
         runTrackedTx<void>(db, STORE_CONFLICTS, 'readwrite', (tx) => {
@@ -366,9 +361,6 @@ export async function appendSyncConflictsToIdb(
             };
         }, 'Sync conflicts write aborted')
     );
-  } catch {
-    // Ignore
-  }
   });
 }
 
