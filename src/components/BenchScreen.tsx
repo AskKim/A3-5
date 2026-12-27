@@ -83,6 +83,7 @@ import { ActionNotice } from './ActionNotice';
 import { BenchQuickAddModal } from './bench/BenchQuickAddModal';
 import { OLD_BODY_CONDITION_NOTE } from '../domain/bodyConditionScale';
 import { listHerdBreeds } from './herd/herdSelectors';
+import { hasVeryLongWord } from '../utils/browserUiHelpers';
 
 const SHARED_CLASS_1 = 'min-h-[44px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5';
 const SHARED_CLASS_2 = 'min-h-[48px] px-4 py-2.5 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1 disabled:opacity-40';
@@ -871,7 +872,7 @@ export function BenchScreen({
             data-testid="bench-working-on"
             className="sticky top-[calc(3.5rem_+_env(safe-area-inset-top,0px))] z-(--z-sticky) -mx-4 sm:-mx-6 -mt-4 sm:-mt-6 px-4 sm:px-6 py-2 rounded-t-2xl bg-[var(--workspace-surface)]/95 backdrop-blur-md border-b border-[var(--workspace-border)] flex flex-wrap items-center justify-between gap-2"
           >
-            <span className="text-xs font-semibold min-w-0 truncate">
+            <span className="text-xs font-semibold min-w-0 truncate" title={activeAnimal.name}>
               Working on <strong>{activeAnimal.name}</strong>
               {hasCagesInUse && activeRow.hasAssignedCage ? ` · ${activeRow.cageLabel.trim()}` : ''}
               <span className="text-[var(--workspace-muted)] font-normal">
@@ -931,12 +932,18 @@ export function BenchScreen({
                   ) : null}
                 </div>
 
-                <h2 className="font-display text-xl sm:text-2xl font-bold truncate">
+                <h2
+                  className="font-display text-xl sm:text-2xl font-bold break-words"
+                  title={activeAnimal.name}
+                >
                   {activeAnimal.name}
                 </h2>
 
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--workspace-muted)]">
-                  <span className="font-mono font-semibold text-[var(--workspace-ink)]">
+                  <span
+                    className="font-mono font-semibold text-[var(--workspace-ink)] min-w-0 max-w-full break-words"
+                    title={activeAnimal.tattoo || 'No ID'}
+                  >
                     {activeAnimal.tattoo || 'No ID'}
                   </span>
                   <span>{formatSexForSpecies(activeAnimal.sex, speciesProfile)}</span>
@@ -1426,10 +1433,16 @@ export function BenchScreen({
                             {row.hasAssignedCage ? row.cageLabel.trim() : 'Unassigned'}
                           </span>
                         )}
-                        <span className="text-xs font-semibold truncate">{row.animal.name}</span>
+                        <span
+                          title={row.animal.name}
+                          className={`text-xs font-semibold ${hasVeryLongWord(row.animal.name) ? 'min-w-0 max-w-full break-words' : 'truncate'}`}
+                        >
+                          {row.animal.name}
+                        </span>
                         {row.animal.tattoo && (
                           <span
-                            className={`text-[11px] font-mono ${
+                            title={row.animal.tattoo}
+                            className={`text-[11px] font-mono min-w-0 max-w-full break-words ${
                               isSelected
                                 ? SHARED_CLASS_22
                                 : SHARED_CLASS_24
