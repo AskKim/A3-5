@@ -333,7 +333,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'Hidden as a scope cut, not by a ruling. One card leaves the hub. The Binder content module and its print preview are separate and stay. The exporter section is stubbed only once every export format is hidden.',
+      'Hidden as a scope cut, not by a ruling. The Printable Binder card leaves the Import/Export hub, so a keeper can no longer export the binder as a standalone .HTM file. The Binder content module and its print preview are separate and stay. The exporter section is stubbed only once every export format is hidden.',
   },
   'report-dto': {
     id: 'report-dto',
@@ -344,7 +344,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'One card leaves the hub. The Reports screen and its own report catalogue are a separate module. The exporter section is stubbed only once every export format is hidden.',
+      'The Normalized Species Report DTO (.JSON) card leaves the Import/Export hub, so a keeper can no longer download the PDF-ready report data. The Reports screen and its own report catalogue are a separate module. The exporter section is stubbed only once every export format is hidden.',
   },
   importExport: {
     id: 'importExport',
@@ -573,7 +573,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'No route: it is a modal gated at three launchers (Settings, the animal page and the species dashboard), and its module is stubbed out of the build at the next build; the reminder engine stays in the shell.',
+      'No route: hiding it removes the Health Library button from Settings, the animal page and the species dashboard, and closes the Health Library modal. Its module is stubbed out of the build at the next build; the reminder engine stays in the shell.',
   },
   binder: {
     id: 'binder',
@@ -584,7 +584,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'No route: a print modal gated on the species dashboard hub block. Nothing is stubbed — the print modal and the binder generator are shared with screens that stay, which `MODULE_SHARED_CODE` records.',
+      'No route: hiding it removes the Binder block from the species dashboard hub and closes its print modal, so a keeper can no longer open the printable per-species reference book from there. Nothing is stubbed — the print modal and the binder generator are shared with screens that stay, which `MODULE_SHARED_CODE` records.',
   },
   'qr-codes': {
     id: 'qr-codes',
