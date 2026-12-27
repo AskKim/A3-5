@@ -29,7 +29,7 @@ import {
   startCloudOAuthPkceRedirect,
   updatePersistedCloudSyncSettings,
   type CloudSyncClientState,
-} from '../../storage/cloudAppFolderSync';
+} from '../../storage/cloudAppFolderSyncClientState';
 
 /** Human label used in every cloud-sync toast. */
 export function cloudSyncProviderLabel(provider: CloudSyncProvider): string {

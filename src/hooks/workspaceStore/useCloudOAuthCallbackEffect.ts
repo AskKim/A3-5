@@ -11,10 +11,9 @@
  */
 import { useEffect, type MutableRefObject } from 'react';
 import {
-  consumeCloudOAuthPkceCallback,
   getCloudSyncClientState,
   type CloudSyncClientState,
-} from '../../storage/cloudAppFolderSync';
+} from '../../storage/cloudAppFolderSyncClientState';
 import {
   subscribeOAuthRedirect,
   type NativeOAuthRedirectResult,
@@ -35,7 +34,8 @@ export function useCloudOAuthCallbackEffect(deps: CloudOAuthCallbackDeps): void 
 
   useEffect(() => {
     const finishCloudOAuthCallback = (nativeResult?: NativeOAuthRedirectResult) => {
-      void consumeCloudOAuthPkceCallback(nativeResult)
+      void import('../../storage/cloudAppFolderSync')
+        .then(({ consumeCloudOAuthPkceCallback }) => consumeCloudOAuthPkceCallback(nativeResult))
         .then((res) => {
           if (!res.handled) return;
           setCloudSyncState(getCloudSyncClientState());

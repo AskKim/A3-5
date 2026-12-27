@@ -86,7 +86,6 @@ import {
   idbSet,
   idbSetAtomic,
   type PersistedWriteEpochMeta,
-  purgeStaleBrowserCaches,
 } from './sqliteIdbPersistence';
 import {
   upsertAnimalPhotoRow,
@@ -141,9 +140,9 @@ import {
 export {
   executeIdbWriteWithQuotaRecovery,
   IDB_WRITE_EPOCH_KEY,
-  purgeStaleBrowserCaches,
   type PersistedWriteEpochMeta,
 };
+export { purgeStaleBrowserCaches } from './browserCachePurge';
 
 import { WebSqliteEntityWrites } from './webSqliteEntityWrites';
 import { recordDatabaseBytesWritten } from './writeAccounting';
