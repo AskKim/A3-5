@@ -34,6 +34,7 @@ import {
   hiddenContentModulesWithoutRoute,
   hiddenRouteIdsFor,
   loadRouteSources,
+  moduleKey,
   offlinePageAnswer,
   parseRouteScreens,
   planHiddenOmission,
@@ -321,7 +322,7 @@ if (!manifest) {
   const precacheUrls = [...serviceWorker.matchAll(/"url":"([^"]+)"/g)].map((match) => match[1]);
 
   for (const screen of manifest.omitted) {
-    const base = path.basename(screen.modulePath);
+    const base = moduleKey(path.basename(screen.modulePath));
     const chunk = assets.find(
       (file) => !file.includes(STUB_CHUNK) && (file === `${base}.js` || file.startsWith(`${base}-`))
     );
@@ -367,7 +368,7 @@ if (!manifest) {
         `hidden-omitted.json records a stub for "${recorded.modulePath}" that MODULE_BUILD_STUBS no longer declares for \`${recorded.id}\` — rebuild.`
       );
     }
-    const base = path.basename(recorded.modulePath).replace(/\.tsx?$/, '');
+    const base = moduleKey(path.basename(recorded.modulePath));
     const chunk = assets.find(
       (file) => !file.includes(STUB_CHUNK) && (file === `${base}.js` || file.startsWith(`${base}-`))
     );

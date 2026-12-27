@@ -1829,7 +1829,7 @@ marker, newest first.
 
 ### 2026-12-21 14:26 CST — chats (chat: freebuff/r8-row17-local-date-2026-12-21)
 
-- Did: R8 row 17: added src/engine/primitives/localDate.ts localDateIsoFromDate(dt), exported from @engine/primitives; csvExporter localDateSlug calls it with new Date() and todayDateIso calls it with new Date(nowEpochMs()), keeping both clocks unchanged; added localDate.test.ts pinning both callers for a fixed local day, the UTC/local day split and zero-padded month and day; inventory, engine README, MODULES, agent reading map and KNOWLEDGE_BASE updated.
+- Did: R8 row 17: added src/engine/primitives/localDate.ts localDateIsoFromDate(dt), exported from @engine/primitives; csvExporter localDateSlug calls it with new Date() and todayDateIso calls it with new Date(nowEpochMs()), keeping both clocks unchanged; added dateAndAgeHelpers.test.ts pinning both callers for a fixed local day, the UTC/local day split and zero-padded month and day; inventory, engine README, MODULES, agent reading map and KNOWLEDGE_BASE updated.
 - Ref: Red test failed before source change (helper missing, caller test passed); focused tests 4 files / 26 pass; full npm test 890 files / 9816 pass / 1 skipped; lint and lint:code 0 errors; verify:gates PASS; verify:bundle-budget PASS with unchanged graph (dev preview base /A3-5/ 115 chunks / 673 edges / boot 23, keeper base / 107 chunks / 627 edges / boot 23).
 - Do not repeat: Nothing waits on another chat; row 17 lands through the Merge Train.
 - Chat: freebuff/r8-row17-local-date-2026-12-21
@@ -3694,7 +3694,7 @@ marker, newest first.
 - Chat: SPECIES-AGE-BOUNDS-1
 ### 2026-12-19 02:02 CST — chats (chat: freebuff/10d6434243caae03996dc973)
 
-- Did: Request WINDOWS-INSTALLER-ICON-1: set NSIS bundle.windows.nsis.installerIcon and uninstallerIcon to icons/icon.ico in desktop-wrapper/src-tauri/tauri.conf.json; app icon.ico is multi-size 48/32/16 and byte-identical to public/favicon.ico; Tauri v2 WiX has no icon key, MSI and installed app already use bundle.icon's icons/icon.ico; admin-test config inherits base; added red-first test src/domain/__tests__/windowsInstallerIcon.test.ts (2 failed / 1 passed on old main, 3 files / 42 tests pass after), tsc, build, verify:chunks, bundle budget, gates and docs audits pass; installer wizard not seen on real Windows.
+- Did: Request WINDOWS-INSTALLER-ICON-1: set NSIS bundle.windows.nsis.installerIcon and uninstallerIcon to icons/icon.ico in desktop-wrapper/src-tauri/tauri.conf.json; app icon.ico is multi-size 48/32/16 and byte-identical to public/favicon.ico; Tauri v2 WiX has no icon key, MSI and installed app already use bundle.icon's icons/icon.ico; admin-test config inherits base; added red-first test src/domain/__tests__/assetAndPlatformChecks.test.ts (2 failed / 1 passed on old main, 3 files / 42 tests pass after), tsc, build, verify:chunks, bundle budget, gates and docs audits pass; installer wizard not seen on real Windows.
 - Ref: Nothing; request work only.
 - Do not repeat: Nothing.
 - Chat: freebuff/10d6434243caae03996dc973

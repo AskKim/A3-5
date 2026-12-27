@@ -205,15 +205,14 @@ export function exportAnimalsCsv(
     ? animals.filter((a) => isSameSpecies(a.species, filterSpecies))
     : animals;
 
-  const rows = [...scoped].sort((a, b) => {
-    const spCmp = (a.species || '').localeCompare(b.species || '');
-    if (spCmp !== 0) return spCmp;
-    const archDiff = (isAnimalArchived(a) ? 1 : 0) - (isAnimalArchived(b) ? 1 : 0);
-    if (archDiff !== 0) return archDiff;
-    const nameCmp = (a.name || '').localeCompare(b.name || '');
-    if (nameCmp !== 0) return nameCmp;
-    return (a.tattoo || '').localeCompare(b.tattoo || '');
-  });
+  const rows = [...scoped].sort(
+    (a, b) =>
+      (a.species || '').localeCompare(b.species || '') ||
+      (isAnimalArchived(a) ? 1 : 0) - (isAnimalArchived(b) ? 1 : 0) ||
+      (a.name || '').localeCompare(b.name || '') ||
+      (a.tattoo || '').localeCompare(b.tattoo || '') ||
+      a.id.localeCompare(b.id)
+  );
 
   const photosByAnimal = new Map<string, AnimalPhoto[]>();
   for (const p of animalPhotos) {
@@ -375,7 +374,8 @@ export function exportBreedingsCsv(breedings: BreedingRecord[], speciesName?: st
     .sort(
       (a, b) =>
         (a.bredDateIso || '').localeCompare(b.bredDateIso || '') ||
-        (a.damName || '').localeCompare(b.damName || '')
+        (a.damName || '').localeCompare(b.damName || '') ||
+        a.id.localeCompare(b.id)
     );
   const lines = [BREEDING_CSV_HEADERS];
   for (const b of rows) {
