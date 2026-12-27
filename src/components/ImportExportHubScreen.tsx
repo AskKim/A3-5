@@ -58,19 +58,15 @@ import { usePlatformBridge } from '@app/PlatformBridgeContext';
 import { supportsPassphraseCrypto } from '../app/ports/passphraseCrypto';
 import { useAsyncKeyedLock, useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { ExportersSection } from './importExport/ExportersSection';
-import { useSyncConflictSlice } from '../hooks/workspaceStore/syncConflictSlice';
-import { useSyncStateSlice } from '../hooks/workspaceStore/syncStateSlice';
-import { useVaultSlice } from '../hooks/workspaceStore/vaultSlice';
+import { useImportExportHub } from './importExport/useImportExportHub';
 import { isAppRouteEnabled } from '@app/ModuleHider';
 import { HubHeader } from './hub/HubHeader';
 import { HubSyncPanel } from './hub/HubSyncPanel';
 import { HubBackupPanel } from './hub/HubBackupPanel';
 import { describeImportApplied, HubImportsPanel } from './hub/HubImportsPanel';
 import { RestoreResultCard } from './hub/RestoreResultCard';
-import { useHubBackupActions } from './hub/useHubBackupActions';
 import { clearRestoreDraft, readRestoreDraft } from './hub/hubBackupImportActions';
 import type { RestoreDraft } from './hub/hubBackupActionTypes';
-import { useHubImportActions } from './hub/useHubImportActions';
 import { ColdStoreModal } from './ColdStoreModal';
 import { CalendarImportModal } from './CalendarImportModal';
 import { buildCalendarImportBreedingWriter } from './calendarImportWrite';
@@ -220,43 +216,6 @@ export function ImportExportHubScreen({
   saveTask,
   deleteTasks,
 }: ImportExportHubScreenProps) {
-  const {
-    syncConflicts: syncConflictsProp,
-    resolveSyncConflict,
-    dismissSyncConflict,
-  } = useSyncConflictSlice();
-  const {
-    opfsSupported,
-    opfsVaultBackups,
-    rollingBackups,
-    coldStoreBundles,
-    onSaveManualOpfsVaultBackup,
-    onCreateVerifiedPreUpgradeBackup,
-    onRestoreOpfsVaultBackup,
-    onDeleteOpfsVaultBackup,
-    onRestoreRollingBackup,
-  } = useVaultSlice();
-  const {
-    backupStatus,
-    syncOperations,
-    backupSyncStatus,
-    pruneSyncWarning,
-    storageStatus,
-    cloudSyncState,
-    cloudSyncBusy,
-    onConnectBackupSync,
-    onReauthorizeBackupSync,
-    onDisconnectBackupSync,
-    onSyncVaultToSyncNow,
-    onDismissPruneWarning,
-    onUpdateCloudSyncSettings,
-    onConnectCloudSyncToken,
-    onDisconnectCloudSync,
-    onStartCloudSyncPkce,
-    onRunManualCloudSyncNow,
-    onResetAndRetryCloudSync,
-    onDismissCloudCircuitBreakerWarning,
-  } = useSyncStateSlice();
   const platformBridge = usePlatformBridge();
   const baseId = useId();
   const [sectionView, setSectionView] = useState<ImportExportHubSection>(initialSection);
@@ -428,8 +387,6 @@ export function ImportExportHubScreen({
   // Inside the Android/iOS wrapper the delta export shares through the native bridge rather than
   // `navigator.share`, so the shell's own share capability has to count here too.
   const nativeShareSupported = platformBridge.getCapabilities().canShareBinary;
-  const unresolvedConflicts = syncConflictsProp.filter((c) => !c.resolved);
-  const totalVaultEntries = opfsVaultBackups.length + rollingBackups.length;
 
   // Keep animal selector synced with exporter species scope
   const scopedExporterAnimals = useMemo(() => {
@@ -466,51 +423,121 @@ export function ImportExportHubScreen({
   // =========================================================================
 
   const {
-    handleDownloadRecordsCsv,
-    handleDownloadTimestampedFullBackup,
-    handleDownloadDatabaseOnlyBackup,
-    handleDownloadCompleteZip,
-    handleDownloadPhotosOnlyZip,
-    handleDownloadSqlite,
-    handleBackupArchiveUpload,
-    handleDecryptAndInspectBackup,
-    handleConfirmPendingRestore,
-    handleSqliteUpload,
-  } = useHubBackupActions({
-    activeDeviceTier,
-    activeTierPolicy,
-    allPhotos,
-    archiveExportLock,
-    backupExportPassphrase,
-    encryptBackupExport,
-    excludeSampleDataFromBackups,
-    heavyZipGate,
-    includeBinders: binderExportEnabled && includeBindersInBackup,
-    pendingRestoreInspection,
-    pendingRestorePassphrasePrompt,
-    restoreCommitLock,
-    setBackupError,
-    setBackupFeedback,
-    setImportError,
-    setImportFeedback,
-    onRestoreSummary: setRestoreResultLines,
-    onRestoreDraftChange: setRestoreDraft,
-    setPendingHeavyZipExport,
-    setPendingLargeRestore,
-    setPendingRestoreInspection,
-    setPendingRestorePassphrasePrompt,
-    setRestoreInspectBusy,
-    setZipExportBusy,
-    sqliteExportLock,
-    onHydrateSnapshotForExport,
-    onInspectSqliteRestoreBytes,
-    onImportBackupArchive,
-    snapshot,
-    onImportSqliteBytes,
-    onImportJson,
-    onExportSqliteBytes,
-    recordBackupExport,
+    syncConflict: { syncConflicts: syncConflictsProp, resolveSyncConflict, dismissSyncConflict },
+    vault: {
+      opfsSupported,
+      opfsVaultBackups,
+      rollingBackups,
+      coldStoreBundles,
+      onSaveManualOpfsVaultBackup,
+      onCreateVerifiedPreUpgradeBackup,
+      onRestoreOpfsVaultBackup,
+      onDeleteOpfsVaultBackup,
+      onRestoreRollingBackup,
+    },
+    syncState: {
+      backupStatus,
+      syncOperations,
+      backupSyncStatus,
+      pruneSyncWarning,
+      storageStatus,
+      cloudSyncState,
+      cloudSyncBusy,
+      onConnectBackupSync,
+      onReauthorizeBackupSync,
+      onDisconnectBackupSync,
+      onSyncVaultToSyncNow,
+      onDismissPruneWarning,
+      onUpdateCloudSyncSettings,
+      onConnectCloudSyncToken,
+      onDisconnectCloudSync,
+      onStartCloudSyncPkce,
+      onRunManualCloudSyncNow,
+      onResetAndRetryCloudSync,
+      onDismissCloudCircuitBreakerWarning,
+    },
+    backup: {
+      handleDownloadRecordsCsv,
+      handleDownloadTimestampedFullBackup,
+      handleDownloadDatabaseOnlyBackup,
+      handleDownloadCompleteZip,
+      handleDownloadPhotosOnlyZip,
+      handleDownloadSqlite,
+      handleBackupArchiveUpload,
+      handleDecryptAndInspectBackup,
+      handleConfirmPendingRestore,
+      handleSqliteUpload,
+    },
+    imports: {
+      handleDeltaFilesUpload,
+      syncContextRef,
+      executeResumeDirectorySync,
+      handleDirectorySync,
+      handleRunExporter,
+    },
+  } = useImportExportHub({
+    backup: {
+      activeDeviceTier,
+      activeTierPolicy,
+      allPhotos,
+      archiveExportLock,
+      backupExportPassphrase,
+      encryptBackupExport,
+      excludeSampleDataFromBackups,
+      heavyZipGate,
+      includeBinders: binderExportEnabled && includeBindersInBackup,
+      pendingRestoreInspection,
+      pendingRestorePassphrasePrompt,
+      restoreCommitLock,
+      setBackupError,
+      setBackupFeedback,
+      setImportError,
+      setImportFeedback,
+      onRestoreSummary: setRestoreResultLines,
+      onRestoreDraftChange: setRestoreDraft,
+      setPendingHeavyZipExport,
+      setPendingLargeRestore,
+      setPendingRestoreInspection,
+      setPendingRestorePassphrasePrompt,
+      setRestoreInspectBusy,
+      setZipExportBusy,
+      sqliteExportLock,
+      onHydrateSnapshotForExport,
+      onInspectSqliteRestoreBytes,
+      onImportBackupArchive,
+      snapshot,
+      onImportSqliteBytes,
+      onImportJson,
+      onExportSqliteBytes,
+      recordBackupExport,
+    },
+    imports: {
+      activeDeviceTier,
+      binderIncludeArchived,
+      deltaUploadLock,
+      encryptOutgoingSync,
+      exporterActionLock,
+      exporterAnimalId,
+      exporterGenerations,
+      exporterSpeciesScope,
+      folderSyncLock,
+      resolvedBinderSpecies,
+      setExporterError,
+      setExporterFeedback,
+      setFolderSyncBusy,
+      setSyncError,
+      setSyncFeedback,
+      setSyncNeutral,
+      settings,
+      syncPassphrase,
+      onHydrateSnapshotForExport,
+      onImportDeltaOperations,
+      deviceId,
+      snapshot,
+    },
   });
+  const unresolvedConflicts = syncConflictsProp.filter((c) => !c.resolved);
+  const totalVaultEntries = opfsVaultBackups.length + rollingBackups.length;
   const incomingUploadRef = useRef({
     archive: handleBackupArchiveUpload,
     sqlite: handleSqliteUpload,
@@ -535,37 +562,6 @@ export function ImportExportHubScreen({
     });
   }, []);
 
-  const {
-    handleDeltaFilesUpload,
-    syncContextRef,
-    executeResumeDirectorySync,
-    handleDirectorySync,
-    handleRunExporter,
-  } = useHubImportActions({
-    activeDeviceTier,
-    binderIncludeArchived,
-    deltaUploadLock,
-    encryptOutgoingSync,
-    exporterActionLock,
-    exporterAnimalId,
-    exporterGenerations,
-    exporterSpeciesScope,
-    folderSyncLock,
-    resolvedBinderSpecies,
-    setExporterError,
-    setExporterFeedback,
-    setFolderSyncBusy,
-    setSyncError,
-    setSyncFeedback,
-    setSyncNeutral,
-    settings,
-    syncOperations,
-    syncPassphrase,
-    onHydrateSnapshotForExport,
-    onImportDeltaOperations,
-    deviceId,
-    snapshot,
-  });
   // The restore door's refusal belongs to its own attempt: a file picked for the external importer
   // starts a new one, and a finished external import answers with its own sentence and counts.
   const handleExternalImportAttempted = () => {

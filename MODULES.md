@@ -7,18 +7,18 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 969
-- **Reusable Framework (non-content-specific):** 111 (11.5%)
+- **Total Non-Test Source Modules:** 970
+- **Reusable Framework (non-content-specific):** 111 (11.4%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 19
-- **Content-Specific Modules:** 858 (88.5%)
+- **Content-Specific Modules:** 859 (88.6%)
   - Domain Engines (`src/domain/`): 204
   - App Composition & Configs (`src/app/`): 64
   - Storage Adapters & Workers (`src/storage/`): 50
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 119
-  - UI Screens & Modals (`src/components/`): 415
+  - UI Screens & Modals (`src/components/`): 416
   - Root Entry & Styles (`src/`): 5
 
 ```bash
@@ -164,7 +164,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (858)
+## 2. Content-Specific Modules (859)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (204)
 
@@ -629,7 +629,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/workspaceStoreConcerns.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceStoreTypes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (415)
+### Content-Specific UI Screens & Modals (`src/components/`) (416)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -864,6 +864,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/HumanAttentionRegisterPage.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/ImageCompressionNotice.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/importExport/ExportersSection.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/importExport/useImportExportHub.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/ImportExportHubScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/importExportHubStoreProps.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/InstallTapNotice.tsx` | Content-specific React screen, panel, or modal component. |
