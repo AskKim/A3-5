@@ -44,7 +44,7 @@ import { eLegsRoute } from './e-legs';
 import { calendarRoute } from './calendar';
 import { suggestionsRoute } from './suggestions';
 import { workflowsRoute } from './workflows';
-import { isAppModuleId, ModuleBadge } from '../ModuleBadgeInspector';
+import { isAppModuleId, ModuleBadge } from '../ModuleBadgeInspectorHost';
 import type { RouteView } from './types';
 
 /**

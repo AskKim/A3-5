@@ -57,7 +57,7 @@ import { downloadBlobDirect } from '@utils/webFileActions';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { DialogShell } from './DialogShell';
-import { ModuleBadge } from './ModuleBadgeInspector';
+import { ModuleBadge } from './ModuleBadgeInspectorHost';
 import { HealthWikiCardsSection } from './settings-sync/HealthReferenceCards';
 
 function fieldLengthHint(value: string, max: number): string {

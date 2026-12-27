@@ -18,6 +18,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { STRESS_SPECIES } from '../../domain/storageStress';
 import { makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
 import type { WorkspaceSnapshot } from '../../domain/models';
+import { buildAdminStorageStressServices } from '../../app/adminViewHost';
 import { StorageStressPage, type StorageStressStorePort } from '../StorageStressPage';
 
 const deps = vi.hoisted(() => ({
@@ -62,7 +63,13 @@ vi.mock('../../app/ports/storageStress', () => {
 
 function renderPage(snapshot: WorkspaceSnapshot = makeEmptySnapshot()) {
   const store = { snapshot } as unknown as StorageStressStorePort;
-  return render(<StorageStressPage onBackToAdmin={() => undefined} store={store} />);
+  return render(
+    <StorageStressPage
+      onBackToAdmin={() => undefined}
+      store={store}
+      services={buildAdminStorageStressServices()}
+    />
+  );
 }
 
 beforeEach(() => {

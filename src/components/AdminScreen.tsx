@@ -43,23 +43,13 @@ import {
   sanitizeFileName,
   validateUploadFileSize,
 } from '../domain/inputSanitization';
-// The operator pages under `src/app/adminDocs/` and the owner register rows ride the compressed
-// `virtual:admin-data` payload (`@app/adminData`): prose and data cost far less in the precache
-// gzipped than as plain strings in this chunk.
-import {
-  AGENT_EXPECTATIONS_MARKDOWN,
-  HUMAN_REGISTER_OPEN_ITEMS,
-  PRE_RELEASE_VERIFICATION_MARKDOWN,
-  PROJECT_RULES_MARKDOWN,
-} from '../app/adminData';
 import { HumanAttentionRegisterPage } from './HumanAttentionRegisterPage';
 import { AdminInstallerBuildsPage } from './AdminInstallerBuildsPage';
 import { RunPage } from './RunPage';
 import { MarkdownLite } from './MarkdownLite';
 import { DialogShell } from './DialogShell';
-import type { WorkspaceSnapshot } from './routes/types';
-import type { WorkspaceStore } from '../hooks/workspaceStore/storeFacades';
-import { saveBackupNowAction } from '../app/backupNowAction';
+import type { WorkspaceSnapshot } from '../domain/models';
+import type { AdminPluginProps, AdminStoreActions } from '../domain/adminPluginTypes';
 // Imported, not lazily split: Lost & Found is a page inside Admin, and Admin is one chunk that a
 // release build drops whole. A lazy page here would buy a separate chunk, a route-shaped edge and a
 // boot-closure entry for a page nobody but the owner opens.
@@ -74,7 +64,7 @@ const StorageStressPage = lazy(() =>
 import { TeamworkViewerPage } from './TeamworkViewerPage';
 import { SimulateErrorsPage as BuiltInSimulateErrorsPage, type SimulateErrorsPageProps } from './SimulateErrorsPage';
 
-interface AdminScreenProps {
+export interface AdminScreenProps extends AdminPluginProps {
   onBackToSettings: () => void;
   onOpenPrompts: () => void;
   onOpenSuggestions: () => void;
@@ -83,13 +73,7 @@ interface AdminScreenProps {
   /** The live workspace, so a Lost & Found demo draws real counts. Absent only in a bare test. */
   snapshot?: WorkspaceSnapshot;
   /** The store handle the Storage Stress page and Back Up / Restore Now write through. Absent only in a bare test. */
-  store?: StorageStressStorePort &
-    Partial<
-      Pick<
-        WorkspaceStore,
-        'hydrateSnapshotForExport' | 'recordBackupExport' | 'importJsonBackup' | 'importBackupArchiveBytes'
-      >
-    >;
+  store?: StorageStressStorePort & Partial<AdminStoreActions>;
   /** Opens one of the routes a Lost & Found row links to. */
   onOpenRoute?: (route: string) => void;
   /** Diagnostics hook the Admin route passes in for the Simulate errors page. */
@@ -171,25 +155,7 @@ function AdminToolCard({
   );
 }
 
-const OPERATOR_DOCS = [
-  {
-    id: 'release' as const,
-    label: 'Pre-release verification',
-    blurb:
-      'The browser and device sweep to run on a preview before merging to release and pinning a version tag.',
-    body: PRE_RELEASE_VERIFICATION_MARKDOWN,
-    icon: ShieldCheck,
-  },
-  {
-    id: 'agents' as const,
-    label: 'Agent expectations',
-    blurb: 'How any agent reports verification, and when it has to push back instead of agreeing.',
-    body: AGENT_EXPECTATIONS_MARKDOWN,
-    icon: FileText,
-  },
-];
-
-type OperatorDocId = (typeof OPERATOR_DOCS)[number]['id'];
+type OperatorDocId = 'release' | 'agents';
 
 export function AdminScreen({
   onBackToSettings,
@@ -203,7 +169,32 @@ export function AdminScreen({
   getDiagnosticsPort,
   crashErrorBoundary,
   simulateErrorsPage,
+  agentExpectationsMarkdown,
+  preReleaseVerificationMarkdown,
+  projectRulesMarkdown,
+  humanRegisterOpenItems,
+  saveBackupNow,
+  storageStress,
+  installerBuilds,
 }: AdminScreenProps) {
+  const operatorDocs = [
+    {
+      id: 'release' as const,
+      label: 'Pre-release verification',
+      blurb:
+        'The browser and device sweep to run on a preview before merging to release and pinning a version tag.',
+      body: preReleaseVerificationMarkdown,
+      icon: ShieldCheck,
+    },
+    {
+      id: 'agents' as const,
+      label: 'Agent expectations',
+      blurb:
+        'How any agent reports verification, and when it has to push back instead of agreeing.',
+      body: agentExpectationsMarkdown,
+      icon: FileText,
+    },
+  ];
   const [openDoc, setOpenDoc] = useState<OperatorDocId | null>(null);
   const [showAttentionRegister, setShowAttentionRegister] = useState(false);
   const [showLostAndFound, setShowLostAndFound] = useState(false);
@@ -217,7 +208,7 @@ export function AdminScreen({
   const [backupFeedback, setBackupFeedback] = useState<string | null>(null);
   const [backupError, setBackupError] = useState<string | null>(null);
   const restoreFileInputRef = useRef<HTMLInputElement | null>(null);
-  const openDocContent = OPERATOR_DOCS.find((doc) => doc.id === openDoc) ?? null;
+  const openDocContent = operatorDocs.find((doc) => doc.id === openDoc) ?? null;
 
   const handleBackupNow = async () => {
     if (backupBusy || restoreBusy) return;
@@ -231,7 +222,7 @@ export function AdminScreen({
         );
       }
       const hydrateSnapshotForExport = store?.hydrateSnapshotForExport;
-      const result = await saveBackupNowAction({
+      const result = await saveBackupNow({
         liveSnapshot: snapshot,
         hydrateSnapshotForExport: hydrateSnapshotForExport
           ? () => hydrateSnapshotForExport(snapshot)
@@ -327,7 +318,12 @@ export function AdminScreen({
   };
 
   if (showInstallerBuilds) {
-    return <AdminInstallerBuildsPage onBackToAdmin={() => setShowInstallerBuilds(false)} />;
+    return (
+      <AdminInstallerBuildsPage
+        onBackToAdmin={() => setShowInstallerBuilds(false)}
+        services={installerBuilds}
+      />
+    );
   }
 
   if (showRunPage) {
@@ -343,6 +339,7 @@ export function AdminScreen({
       <Suspense fallback={null}>
         <StorageStressPage
           store={store as StorageStressStorePort}
+          services={storageStress}
           onBackToAdmin={() => setShowStorageStress(false)}
         />
       </Suspense>
@@ -504,14 +501,14 @@ export function AdminScreen({
             <h3 className="mb-2 font-display text-sm font-bold text-[var(--workspace-ink)]">
               Rules an agent follows
             </h3>
-            <MarkdownLite source={PROJECT_RULES_MARKDOWN} />
+            <MarkdownLite source={projectRulesMarkdown} />
           </div>
           <div className={CARD_CLASS}>
             <h3 className={SECTION_TITLE_CLASS}>
-              Needs the owner ({HUMAN_REGISTER_OPEN_ITEMS.length})
+              Needs the owner ({humanRegisterOpenItems.length})
             </h3>
             <ul className="mt-2 space-y-2">
-              {[...HUMAN_REGISTER_OPEN_ITEMS]
+              {[...humanRegisterOpenItems]
                 .sort((a, b) => (a.tier === b.tier ? 0 : a.tier === 'hard' ? -1 : 1))
                 .slice(0, 3)
                 .map((item) => (
@@ -637,7 +634,7 @@ export function AdminScreen({
           </h2>
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
-          {OPERATOR_DOCS.map((doc) => {
+          {operatorDocs.map((doc) => {
             const Icon = doc.icon;
             return (
               <button
