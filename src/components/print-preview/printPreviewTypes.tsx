@@ -14,6 +14,7 @@ import type { BinderOptions } from '../../domain/binder';
 import type { BatchPrintOptions } from '../../domain/batchPrint';
 import type { PedigreePrintOptions } from '../../domain/syncAndExports';
 import type { AppModuleId } from '../../app/moduleHiderIds';
+import type { PhotoWatermarkOptions } from '../../domain/photoWatermark';
 
 export type PrintPreviewFileActionKind = 'download' | 'share' | 'pdf';
 
@@ -47,6 +48,11 @@ export interface PrintPreviewModalProps {
   batchAnimalCount?: number;
   batchPageCount?: number;
   batchPhotoHydrating?: boolean;
+  watermark?: {
+    options: PhotoWatermarkOptions | null;
+    onChange: (next: PhotoWatermarkOptions) => void;
+    farmName: string;
+  };
   extraToolbarContent?: ReactNode;
   mailtoUrl?: string;
   plainTextSummary?: string;

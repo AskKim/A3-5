@@ -512,6 +512,18 @@ export const MODULE_MOUNTED_PANELS: Readonly<
       exportName: 'ScopedCacheResetPanel',
     },
   ],
+  // WO-64: photo watermark controls and overlay helper belong to the hidden `pedigree-cards`
+  // module that already owns the shareable pedigree card and breeder showcase.
+  'pedigree-cards': [
+    {
+      modulePath: 'src/components/WatermarkPanel',
+      exportName: 'WatermarkPanel',
+    },
+    {
+      modulePath: 'src/domain/photoWatermark',
+      exportName: 'buildCardWatermarkHtml',
+    },
+  ],
 });
 
 // `MODULE_SHARED_CODE` lives in `./moduleSharedCode.ts` so its prose stays out of the boot graph.
