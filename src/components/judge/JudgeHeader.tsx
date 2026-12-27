@@ -101,7 +101,7 @@ export function JudgeHeader({
         aria-label="Filter by year"
         value={yearFilter}
         onChange={(e) => setYearFilter(e.target.value)}
-        className="bg-transparent font-mono text-xs font-semibold focus:outline-none"
+        className="min-h-[24px] bg-transparent font-mono text-xs font-semibold focus:outline-none"
       >
         <option value="all">All Years</option>
         {availableYears.map((y) => (
