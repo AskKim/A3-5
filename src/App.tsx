@@ -23,12 +23,15 @@ import {
   AlertTriangle,
   BookOpen,
   Clock,
+  ArrowLeftRight,
   HelpCircle,
+  Menu,
   RefreshCw,
   Search,
   Settings,
   ShieldAlert,
   ShieldCheck,
+  StickyNote,
   WifiOff,
 } from "lucide-react";
 import {
@@ -147,6 +150,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
 
   const [showHerdSpeciesPicker, setShowHerdSpeciesPicker] = useState(false);
   const [showShortcutsHelp, setShowShortcutsHelp] = useState(false);
+  const [showTopMenu, setShowTopMenu] = useState(false);
   const [firstRunRecoveryOpen, setFirstRunRecoveryOpen] = useState(false);
   // Publishes the on-screen keyboard's covered height as `--kb-inset`; the sheet utilities in
   // `src/index.css` subtract it, because Safari ignores `interactive-widget=resizes-content`.
@@ -771,7 +775,6 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
     isIos,
   );
 
-  const settingsOpen = route === ROUTES.settings;
   const shellModalDeps: AppShellModalDeps = {
     activeSpeciesName,
     calendarModuleEnabled,
@@ -896,47 +899,56 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
               <HelpCircle className="w-4 h-4" />
             </button>
 
-            {/* Sandbox layout test: Admin in the top bar, wired to the existing
-                admin route. Inlined because the module hider stubs the
-                AdminHeaderButton component out of keeper builds. */}
+            {/* Hamburger menu (all widths): Settings, Search sketch, Admin,
+                Developer, Import/Export, Documentation. */}
             <button
               type="button"
-              onClick={() => setRoute("admin")}
-              title="Admin — modules"
-              aria-label="Admin"
-              className="header-admin-button p-1"
+              onClick={() => setShowTopMenu((v) => !v)}
+              aria-expanded={showTopMenu}
+              aria-haspopup="menu"
+              title="Menu"
+              aria-label="Menu"
+              className="min-h-11 min-w-11 rounded-xl border border-(--workspace-border) hover:bg-(--workspace-subtle) inline-flex items-center justify-center shrink-0"
             >
-              <ShieldCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <Menu className="w-5 h-5" aria-hidden="true" />
             </button>
-
-            {/* Sketched placeholder: future global Search, same size as Admin.
-                Dashed outline marks it as not-yet-built; it does nothing yet. */}
-            <button
-              type="button"
-              aria-disabled="true"
-              title="Search (coming soon)"
-              aria-label="Search (coming soon)"
-              className="header-admin-button p-1 opacity-60 cursor-default" style={{ borderStyle: "dashed" }}
-            >
-              <Search className="w-4 h-4 shrink-0" aria-hidden="true" />
-            </button>
-
-            {/* Settings stays labeled Settings on its own page, marked as the current page. It no
-                longer flips into a green Back control: the Settings screen's one way back is its
-                own shared Back to All Species at the top-left of the screen's top bar. Keeping the
-                slot filled means the header keeps its three zones with no gap. */}
-            <button
-              type="button"
-              onClick={() => setRoute(ROUTES.settings)}
-              aria-current={settingsOpen ? "page" : undefined}
-              aria-keyshortcuts="s"
-              title="Settings (Shortcut: S)"
-              aria-label="Settings"
-              className="min-h-11 px-2.5 sm:px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 border border-(--workspace-border) hover:bg-(--workspace-subtle)"
-            >
-              <Settings className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              Settings
-            </button>
+            {showTopMenu && (
+              <>
+                <button type="button" aria-label="Close menu" className="fixed inset-0 z-(--z-chrome) cursor-default" onClick={() => setShowTopMenu(false)} />
+                <div role="menu" className="fixed right-2 top-16 z-(--z-chrome) w-64 rounded-2xl border border-(--workspace-border) bg-(--workspace-surface) shadow-xl p-2 space-y-1">
+                  {[
+                    { label: "Settings", icon: Settings, go: () => setRoute(ROUTES.settings) },
+                    { label: "Developer", icon: ShieldAlert, go: () => setRoute(ROUTES.development) },
+                    { label: "Import / Export", icon: ArrowLeftRight, go: () => setRoute(ROUTES.importExport) },
+                    { label: "Admin", icon: ShieldCheck, go: () => setRoute("admin") },
+                  ].map(({ label, icon: Icon, go }) => (
+                    <button key={label} type="button" role="menuitem" onClick={() => { setShowTopMenu(false); go(); }} className="w-full min-h-11 flex items-center gap-3 rounded-xl px-3 text-left text-sm font-medium hover:bg-(--workspace-subtle)">
+                      <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />{label}
+                    </button>
+                  ))}
+                  {isAppRouteEnabled("memo") && (
+                    <button type="button" role="menuitem" onClick={() => { setShowTopMenu(false); store.openAllSpeciesMemo(); }} className="w-full min-h-11 flex items-center gap-3 rounded-xl px-3 text-left text-sm font-medium hover:bg-(--workspace-subtle)">
+                      <StickyNote className="w-4 h-4 shrink-0" aria-hidden="true" />Memo Pad
+                    </button>
+                  )}
+                  <button type="button" role="menuitem" onClick={() => { setShowTopMenu(false); window.location.reload(); }} className="w-full min-h-11 flex items-center gap-3 rounded-xl px-3 text-left text-sm font-medium hover:bg-(--workspace-subtle)">
+                    <RefreshCw className="w-4 h-4 shrink-0" aria-hidden="true" />Refresh app
+                  </button>
+                  <button type="button" role="menuitem" aria-disabled="true" title="Search (coming soon)" className="w-full min-h-11 flex items-center gap-3 rounded-xl px-3 text-left text-sm font-medium opacity-60 cursor-default" style={{ borderStyle: "dashed" }}>
+                    <Search className="w-4 h-4 shrink-0" aria-hidden="true" />Search (coming soon)
+                  </button>
+                  {isAppRouteEnabled("documentation") ? (
+                    <button type="button" role="menuitem" onClick={() => { setShowTopMenu(false); setShowHelpDocs(true); }} className="w-full min-h-11 flex items-center gap-3 rounded-xl px-3 text-left text-sm font-medium hover:bg-(--workspace-subtle)">
+                      <BookOpen className="w-4 h-4 shrink-0" aria-hidden="true" />Documentation
+                    </button>
+                  ) : (
+                    <button type="button" role="menuitem" aria-disabled="true" title="Documentation (coming soon)" className="w-full min-h-11 flex items-center gap-3 rounded-xl px-3 text-left text-sm font-medium opacity-60 cursor-default">
+                      <BookOpen className="w-4 h-4 shrink-0" aria-hidden="true" />Documentation (coming soon)
+                    </button>
+                  )}
+                </div>
+              </>
+            )}
           </div>
         </header>
 
@@ -944,7 +956,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
         <main
           id="main-content"
           tabIndex={-1}
-          className="flex-1 w-full min-w-0 max-w-7xl mx-auto safe-area-inline pt-5 space-y-5 focus:outline-none"
+          className="flex-1 w-full min-w-0 max-w-7xl mx-auto safe-area-inline pt-5 pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))] md:pb-5 space-y-5 focus:outline-none"
         >
           {/* Actionable Error / Quota / Persistence Failure Recovery Banner */}
           {store.errorMessage && (
