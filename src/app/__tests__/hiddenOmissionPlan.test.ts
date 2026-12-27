@@ -338,12 +338,13 @@ describe('conditional and lazy module stubs', () => {
     );
   });
 
-  it('stubs the binder option bar with its one hidden id', () => {
+  it('stubs the binder option bar and WO-62 extras with the hidden binder id', () => {
     expect(hiddenBuildStubs(['binder'])).toEqual([
       {
         moduleId: 'binder',
         modulePath: 'src/components/print-preview/BinderOptionsPanel',
         exportName: 'BinderOptionsPanel',
+        extraExports: ['Tabs', 'Ink', 'ink'],
       },
     ]);
   });

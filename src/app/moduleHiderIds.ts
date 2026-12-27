@@ -334,11 +334,13 @@ export const MODULE_BUILD_STUBS: Readonly<
     },
   ],
   // The binder option bar is mounted by the shared print preview, so its own id takes the bar while
-  // the binder HTML generator stays for the screens and the archive that print it.
+  // the binder HTML generator stays for the screens and the archive that print it. The binder divider
+  // tab controls, Ink-Saver toggle and print helper (WO-62) belong to the same hidden `binder` module and are stubbed out with it.
   binder: [
     {
       modulePath: 'src/components/print-preview/BinderOptionsPanel',
       exportName: 'BinderOptionsPanel',
+      extraExports: ['Tabs', 'Ink', 'ink'],
     },
   ],
   // The documentation and species guides are not written yet, so the section is a route-less module
