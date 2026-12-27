@@ -297,7 +297,28 @@
       ],
       buttonLabel: 'Launch Fresh App',
       onAction: function () {
-        window.location.href = window.location.pathname + (window.location.hash || '');
+        var btn = this;
+        var loc = window.location;
+        var target = loc.pathname + (loc.hash || '');
+        var offline = function () {
+          btn.previousSibling.textContent =
+            'The app needs the network to reopen. The records on this device are safe. Reconnect and press the button again.';
+        };
+        if (!navigator.onLine) {
+          offline();
+          return;
+        }
+        fetch(target, { cache: 'no-store' })
+          .then(function (res) {
+            return res.text().then(function (body) {
+              if (res.ok && body.includes('pedigree-preflight-guard')) {
+                loc.href = target;
+              } else {
+                offline();
+              }
+            });
+          })
+          .catch(offline);
       }
     });
     window.__PEDIGREE_PREFLIGHT__ = {

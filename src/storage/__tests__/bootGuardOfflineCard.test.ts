@@ -34,6 +34,8 @@ const ONLINE_FOOTER =
   'Next step: Reload now, or open ?emergency_reset=true anytime you need a clean cache reset.';
 const EMERGENCY_ONLINE_FOOTER =
   'Ready when you are: Click below to launch The Free Pedigree Project with clean browser caches.';
+const EMERGENCY_PRESS_OFFLINE_FOOTER =
+  'The app needs the network to reopen. The records on this device are safe. Reconnect and press the button again.';
 const EMERGENCY_OFFLINE_FOOTER =
   'You are offline. The network is needed for this reset. Reconnect, then open the ?emergency_reset=true link again.';
 
@@ -42,7 +44,10 @@ type EmergencyResetMocks = {
   unregister: ReturnType<typeof vi.fn>;
   cacheKeys: ReturnType<typeof vi.fn>;
   cacheDelete: ReturnType<typeof vi.fn>;
+  setOnline: (online: boolean) => void;
 };
+
+const realLocation = window.location;
 
 function loadCrashLoopCard(online: boolean): GuardWindow {
   document.body.innerHTML = [
@@ -88,7 +93,15 @@ function loadEmergencyResetCard(online: boolean): EmergencyResetMocks {
     document,
     fakeNavigator
   );
-  return { getRegistrations, unregister, cacheKeys, cacheDelete };
+  return {
+    getRegistrations,
+    unregister,
+    cacheKeys,
+    cacheDelete,
+    setOnline: (online: boolean) => {
+      fakeNavigator.onLine = online;
+    },
+  };
 }
 
 function cardFooterText(): string {
@@ -102,7 +115,13 @@ function cardFooterText(): string {
 
 afterEach(() => {
   vi.useRealTimers();
+  vi.unstubAllGlobals();
   sessionStorage.clear();
+  Object.defineProperty(window, 'location', {
+    value: realLocation,
+    configurable: true,
+    writable: true,
+  });
   window.history.replaceState({}, '', '/');
   delete (window as unknown as { caches?: unknown }).caches;
   document.body.innerHTML = '';
@@ -251,6 +270,78 @@ describe('boot guard — Emergency Cache Reset card offline and online', () => {
     expect(mocks.getRegistrations).toHaveBeenCalledTimes(1);
     expect(mocks.unregister).toHaveBeenCalledTimes(1);
     expect(cardFooterText()).toBe(EMERGENCY_ONLINE_FOOTER);
+    expect(document.querySelector('#pedigree-preflight-action-btn')?.textContent).toBe(
+      'Launch Fresh App'
+    );
+  });
+
+  it('keeps the card and shows the network sentence when the device is offline at the press', async () => {
+    const mocks = loadEmergencyResetCard(true);
+    await vi.waitFor(() => expect(mocks.cacheDelete).toHaveBeenCalledTimes(1));
+    await vi.waitFor(() => expect(window.location.search).toBe(''));
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    const hrefBefore = window.location.href;
+    mocks.setOnline(false);
+
+    document.getElementById('pedigree-preflight-action-btn')?.click();
+    await Promise.resolve();
+
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(cardFooterText()).toBe(EMERGENCY_PRESS_OFFLINE_FOOTER);
+    expect(document.querySelector('#pedigree-preflight-action-btn')?.textContent).toBe(
+      'Launch Fresh App'
+    );
+    expect(window.location.href).toBe(hrefBefore);
+  });
+
+  it('keeps the card and shows the network sentence when a sign-in page answers the press', async () => {
+    const mocks = loadEmergencyResetCard(true);
+    await vi.waitFor(() => expect(mocks.cacheDelete).toHaveBeenCalledTimes(1));
+    await vi.waitFor(() => expect(window.location.search).toBe(''));
+    const location = { href: '', pathname: '/', hash: '', search: '' };
+    Object.defineProperty(window, 'location', {
+      value: location,
+      configurable: true,
+      writable: true,
+    });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        text: () => Promise.resolve('<html><body>Wi-Fi sign in</body></html>'),
+      })
+    );
+
+    document.getElementById('pedigree-preflight-action-btn')?.click();
+    await vi.waitFor(() => expect(cardFooterText()).toBe(EMERGENCY_PRESS_OFFLINE_FOOTER));
+
+    expect(location.href).toBe('');
+    expect(document.querySelector('#pedigree-preflight-action-btn')?.textContent).toBe(
+      'Launch Fresh App'
+    );
+  });
+
+  it('navigates to a fresh app when the network is still up at the press', async () => {
+    const mocks = loadEmergencyResetCard(true);
+    await vi.waitFor(() => expect(mocks.cacheDelete).toHaveBeenCalledTimes(1));
+    await vi.waitFor(() => expect(window.location.search).toBe(''));
+    const location = { href: '', pathname: '/', hash: '', search: '' };
+    Object.defineProperty(window, 'location', {
+      value: location,
+      configurable: true,
+      writable: true,
+    });
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      text: () => Promise.resolve('<div id="pedigree-preflight-guard"></div>'),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    document.getElementById('pedigree-preflight-action-btn')?.click();
+    await vi.waitFor(() => expect(location.href).toBe('/'));
+
+    expect(fetchMock).toHaveBeenCalledWith('/', { cache: 'no-store' });
     expect(document.querySelector('#pedigree-preflight-action-btn')?.textContent).toBe(
       'Launch Fresh App'
     );
