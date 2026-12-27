@@ -1410,6 +1410,15 @@ describe('runtime cache prune — keep only files the new build still ships', ()
     ]);
   });
 
+  it('clears an ocr-engine entry when the build ships no OCR files', async () => {
+    const worker = await bootWorker();
+    const stale = [{ url: `${APP_ORIGIN}/ocr/worker.min.js` }];
+
+    expect(
+      worker.keepRuntimeCacheEntries('ocr-engine', stale, { ...shipped, 'ocr-engine': [] })
+    ).toEqual([]);
+  });
+
   it('returns an empty keep list when the lazy-name list is missing or unreadable', async () => {
     const worker = await bootWorker();
     const entries = [{ url: `${APP_ORIGIN}/assets/DevelopmentRouteView-new123.js` }];
