@@ -22,6 +22,7 @@ type GuardWindow = Window & {
     blockedReasons: string[];
   };
   __PEDIGREE_PREFLIGHT_BLOCKED__?: boolean;
+  __PEDIGREE_BOOT_OK__?: boolean;
   __PEDIGREE_RECORD_BOOT_CRASH__?: () => void;
   __PEDIGREE_MARK_BOOT_STABLE__?: () => void;
 };
@@ -108,8 +109,98 @@ afterEach(() => {
   const guardWindow = window as unknown as GuardWindow;
   delete guardWindow.__PEDIGREE_PREFLIGHT__;
   delete guardWindow.__PEDIGREE_PREFLIGHT_BLOCKED__;
+  delete guardWindow.__PEDIGREE_BOOT_OK__;
   delete guardWindow.__PEDIGREE_RECORD_BOOT_CRASH__;
   delete guardWindow.__PEDIGREE_MARK_BOOT_STABLE__;
+});
+
+function loadSlowLoadGuard(online = true): GuardWindow {
+  if (!('noModule' in HTMLScriptElement.prototype)) {
+    Object.defineProperty(HTMLScriptElement.prototype, 'noModule', {
+      configurable: true,
+      value: true,
+    });
+  }
+  document.body.innerHTML = [
+    '<div id="root"><div class="pedigree-static-intro">Loading</div></div>',
+    '<div id="pedigree-preflight-guard" style="display:none;"></div>',
+  ].join('\n');
+  const fakeNavigator = { onLine: online };
+  new Function('window', 'document', 'navigator', GUARD_SOURCE)(
+    window,
+    document,
+    fakeNavigator
+  );
+  return window as unknown as GuardWindow;
+}
+
+async function settle(): Promise<void> {
+  await Promise.resolve();
+  await Promise.resolve();
+}
+
+describe('boot guard — slow first load warning and late entry arrival (NET-ROW-77-3)', () => {
+  it('shows a slow-load warning at 30 seconds and boots when the entry arrives later', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-12-20T12:00:00Z'));
+    const guardWindow = loadSlowLoadGuard(true);
+
+    expect(guardWindow.__PEDIGREE_BOOT_OK__).toBe(false);
+    vi.advanceTimersByTime(30000);
+
+    expect(guardWindow.__PEDIGREE_PREFLIGHT_BLOCKED__).toBe(false);
+    expect(
+      document.querySelector('#pedigree-preflight-guard .pedigree-preflight-title')?.textContent
+    ).toBe('App Modules Could Not Finish Loading');
+    expect(
+      document.querySelector('#pedigree-preflight-guard .pedigree-preflight-list li')
+        ?.textContent
+    ).toBe('Your connection is slow and the app is still loading.');
+    expect(cardFooterText()).toBe(
+      'Next step: Reload now, or open ?emergency_reset=true to clear stale browser caches.'
+    );
+    expect(document.getElementById('pedigree-preflight-action-btn')?.textContent).toBe(
+      'Reload App'
+    );
+    expect(document.getElementById('root')?.style.display).toBe('none');
+
+    // The entry module checks the same flag as src/main.tsx and then mounts the app.
+    const root = document.getElementById('root');
+    if (!root) throw new Error('#root missing from the slow-load test shell');
+    expect(guardWindow.__PEDIGREE_PREFLIGHT_BLOCKED__).toBeFalsy();
+    root.replaceChildren();
+    const app = document.createElement('div');
+    app.id = 'app-shell';
+    app.textContent = 'Your herd';
+    root.appendChild(app);
+    guardWindow.__PEDIGREE_BOOT_OK__ = true;
+    await settle();
+
+    expect(document.getElementById('pedigree-preflight-guard')?.style.display).toBe('none');
+    expect(root.style.display).toBe('');
+    expect(root.querySelector('#app-shell')).not.toBeNull();
+  });
+
+  it('keeps the card and its Reload App action when the entry never arrives', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-12-20T12:00:00Z'));
+    const guardWindow = loadSlowLoadGuard(true);
+
+    vi.advanceTimersByTime(30000);
+    vi.advanceTimersByTime(60000);
+
+    expect(guardWindow.__PEDIGREE_BOOT_OK__).toBe(false);
+    expect(
+      document.querySelector('#pedigree-preflight-guard .pedigree-preflight-title')?.textContent
+    ).toBe('App Modules Could Not Finish Loading');
+    expect(
+      document.querySelector('#pedigree-preflight-guard .pedigree-preflight-list li')
+        ?.textContent
+    ).toBe('Your connection is slow and the app is still loading.');
+    expect(document.getElementById('pedigree-preflight-action-btn')?.textContent).toBe(
+      'Reload App'
+    );
+  });
 });
 
 describe('boot guard — Startup Recovery Guard card network words', () => {
