@@ -862,7 +862,6 @@ describe('restore preview and commit', () => {
 
   it('names an Evans .HTM pedigree chart at the backup door, not a generic unreadable file', async () => {
     const onImportJson = vi.fn(async () => undefined);
-    vi.mocked(inspectBackupArchiveOffThread).mockImplementationOnce(inspectWithRealParser);
     renderHub({ initialSection: 'imports', onImportJson });
 
     const chart = '<!DOCTYPE html><html><body><h1>Evans Pedigree</h1><table><tr><td>Invented Buck</td></tr></table></body></html>';
@@ -1141,7 +1140,8 @@ describe('restore preview and commit', () => {
     }));
     renderHub({ initialSection: 'imports', onImportSqliteBytes, onInspectSqliteRestoreBytes });
 
-    const sqliteBytes = new Uint8Array([83, 81, 76, 105, 116, 101, 32, 102, 111, 114, 109, 97, 116, 32, 51]);
+    const sqliteBytes = new Uint8Array(216);
+    sqliteBytes.set(new TextEncoder().encode('SQLite format 3\0'));
     const file = new File([sqliteBytes], 'herd.sqlite', { type: 'application/vnd.sqlite3' });
     const sqliteInput = document.querySelector('input[accept=".sqlite,.db,.sqlite3"]');
     expect(sqliteInput).not.toBeNull();
@@ -1153,6 +1153,46 @@ describe('restore preview and commit', () => {
 
     await waitFor(() => expect(onImportSqliteBytes).toHaveBeenCalledWith(sqliteBytes));
     expect((await screen.findByRole('status')).textContent).toMatch(/Restored SQLite database/);
+  });
+
+  it('refuses a wrong-type JSON backup before inspection and sanitizes its name', async () => {
+    const onImportJson = vi.fn(async () => undefined);
+    renderHub({ initialSection: 'imports', onImportJson });
+
+    const file = new File(['<html>'], 'C:\\temp/bad\u0007.json', { type: 'application/json' });
+    fireEvent.change(firstFileInput(), { target: { files: [file] } });
+
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toContain('C:tempbad.json');
+    expect(alert.textContent).not.toContain('C:\\');
+    expect(inspectBackupArchiveOffThread).not.toHaveBeenCalled();
+    expect(localStorage.getItem(DRAFT_STORAGE_KEY)).toBeNull();
+    expect(onImportJson).not.toHaveBeenCalled();
+  });
+
+  it('refuses a wrong-type SQLite backup before inspection and sanitizes its name', async () => {
+    const onInspectSqliteRestoreBytes = vi.fn(async (_bytes: Uint8Array, fileName?: string) => ({
+      ...inspection,
+      fileName: fileName ?? 'bad.sqlite',
+      sourceFormat: 'sqlite' as const,
+      photoCount: 0,
+      photoBytes: 0,
+    }));
+    const onImportSqliteBytes = vi.fn(async () => undefined);
+    renderHub({ initialSection: 'imports', onInspectSqliteRestoreBytes, onImportSqliteBytes });
+
+    const file = new File(['not sqlite at all'], 'C:\\temp/bad\u0007.sqlite', {
+      type: 'application/vnd.sqlite3',
+    });
+    const sqliteInput = document.querySelector('input[accept=".sqlite,.db,.sqlite3"]');
+    fireEvent.change(sqliteInput as HTMLInputElement, { target: { files: [file] } });
+
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toContain('C:tempbad.sqlite');
+    expect(alert.textContent).not.toContain('C:\\');
+    expect(onInspectSqliteRestoreBytes).not.toHaveBeenCalled();
+    expect(onImportSqliteBytes).not.toHaveBeenCalled();
+    expect(localStorage.getItem(DRAFT_STORAGE_KEY)).toBeNull();
   });
 
   it('OLD-FILE-7: reads a SQLite backup renamed .json at the JSON/ZIP restore door as SQLite', async () => {

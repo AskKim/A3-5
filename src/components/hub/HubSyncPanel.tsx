@@ -28,6 +28,10 @@ import { SaveFailureNotice } from '../SaveFailureNotice';
 import type { Dispatch, RefObject, SetStateAction } from 'react';
 import type { SyncConflictSide } from '../../hooks/workspaceStore/useSyncConflictResolution';
 
+const M = 'text-[var(--workspace-muted)]';
+const I = 'text-[var(--workspace-ink)]';
+const S = 'bg-[var(--workspace-surface)]';
+
 interface HubSyncPanelProps {
   BULK_RESOLVE_LOCK_KEY: string;
   baseId: string;
@@ -145,17 +149,17 @@ export function HubSyncPanel({
         </p>
         <h2
           id={`${baseId}-sync-heading`}
-          className="font-display text-xl sm:text-2xl font-semibold tracking-tight text-[var(--workspace-ink)] text-balance"
+          className={`font-display text-xl sm:text-2xl font-semibold tracking-tight ${I} text-balance`}
         >
           Sync / Multi-Device
         </h2>
-        <p className="text-sm leading-relaxed text-[var(--workspace-ink)]/90">
+        <p className={`text-sm leading-relaxed ${I}/90`}>
           Keep your workspace records up to date across multiple phones, tablets, and computers—built
           for both additional farm workers and family members helping with daily care. Field
           edits merge cleanly without overwriting another person&apos;s changes on a different
           field of the same animal.
         </p>
-        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 pt-0.5 text-xs font-mono tabular-nums text-[var(--workspace-muted)]">
+        <div className={`flex flex-wrap items-center gap-x-2.5 gap-y-1 pt-0.5 text-xs font-mono tabular-nums ${M}`}>
           <span>Device ID: {deviceId}</span>
           <span aria-hidden="true">·</span>
           <span>Pending sync changes: {syncOperations.length}</span>
@@ -169,7 +173,7 @@ export function HubSyncPanel({
           )}
         </div>
       </div>
-      <div className="p-2.5 rounded-xl bg-[var(--workspace-surface)]/90 border border-[var(--workspace-sage)]/30 shrink-0">
+      <div className={`p-2.5 rounded-xl ${S}/90 border border-[var(--workspace-sage)]/30 shrink-0`}>
         <FolderSync className="w-5 h-5 text-[var(--workspace-sage)]" aria-hidden="true" />
       </div>
     </div>
@@ -177,7 +181,7 @@ export function HubSyncPanel({
     {syncError && (
       <div
         role="alert"
-        className={`p-3.5 rounded-xl ${CLASSES.c} text-xs sm:text-sm text-[var(--workspace-ink)] font-medium leading-relaxed`}
+        className={`p-3.5 rounded-xl ${CLASSES.c} text-xs sm:text-sm ${I} font-medium leading-relaxed`}
       >
         {syncError}
       </div>
@@ -187,7 +191,7 @@ export function HubSyncPanel({
       <div
         role="status"
         aria-live="polite"
-        className={`p-3.5 rounded-xl bg-[var(--workspace-surface)]/90 ${CLASSES.a} text-xs sm:text-sm ${CLASSES.N}`}
+        className={`p-3.5 rounded-xl ${S}/90 ${CLASSES.a} text-xs sm:text-sm ${CLASSES.N}`}
       >
         {syncNeutral}
       </div>
@@ -197,7 +201,7 @@ export function HubSyncPanel({
       <div
         role="status"
         aria-live="polite"
-        className={`p-3.5 rounded-xl ${CLASSES.k} text-xs sm:text-sm text-[var(--workspace-ink)] leading-relaxed`}
+        className={`p-3.5 rounded-xl ${CLASSES.k} text-xs sm:text-sm ${I} leading-relaxed`}
       >
         {syncFeedback}
       </div>
@@ -206,7 +210,7 @@ export function HubSyncPanel({
     <SaveFailureNotice scope="sync" />
 
     {peerSyncEnabled && cryptoSupported && (
-      <div className={`p-3.5 sm:p-4 rounded-xl bg-[var(--workspace-surface)]/90 ${CLASSES.a} space-y-2.5`}>
+      <div className={`p-3.5 sm:p-4 rounded-xl ${S}/90 ${CLASSES.a} space-y-2.5`}>
         <div className={CLASSES.s}>
           <label
             htmlFor={`${baseId}-sync-encrypt-toggle`}
@@ -256,7 +260,7 @@ export function HubSyncPanel({
                 )}
               </button>
             </div>
-            <p className="text-xs leading-relaxed text-[var(--workspace-muted)]">
+            <p className={`text-xs leading-relaxed ${M}`}>
               Enter the same passphrase on each farm worker&apos;s or family member&apos;s
               device. Keys remain in memory only and are never saved.
             </p>
@@ -362,8 +366,8 @@ export function HubSyncPanel({
         onClick={() => void handleDirectorySync()}
         className={`min-h-[46px] px-4 py-2.5 rounded-xl ${CLASSES.a} text-xs sm:text-sm font-semibold ${CLASSES.p} gap-2 transition-colors ${
           dirPickerSupported
-            ? 'bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] disabled:opacity-50'
-            : 'bg-[var(--workspace-surface)]/65 text-[var(--workspace-muted)] opacity-65 cursor-not-allowed'
+            ? `${S} hover:bg-[var(--workspace-subtle)] disabled:opacity-50`
+            : `${S}/65 ${M} opacity-65 cursor-not-allowed`
         }`}
       >
         {folderSyncBusy || folderSyncLock.isSubmitting ? (
@@ -384,23 +388,23 @@ export function HubSyncPanel({
     )}
 
     {peerSyncEnabled && (!dirPickerSupported || !shareSheetAvailable) && (
-      <div className="space-y-1 text-xs leading-relaxed text-[var(--workspace-muted)]">
+      <div className={`space-y-1 text-xs leading-relaxed ${M}`}>
         {!dirPickerSupported && (
           <p id={`${baseId}-dirpicker-reason`}>
             Direct local folder picking isn&apos;t supported in this browser (e.g., Safari,
             Firefox, or mobile browsers). Use{' '}
-            <strong className="text-[var(--workspace-ink)]">
+            <strong className={`${I}`}>
               Merge Peer Delta Files (.JSON)
             </strong>{' '}
             and{' '}
-            <strong className="text-[var(--workspace-ink)]">Share / Export Device Delta</strong>{' '}
+            <strong className={`${I}`}>Share / Export Device Delta</strong>{' '}
             instead.
           </p>
         )}
         {!shareSheetAvailable && (
           <p>
             Native Share Sheet is unavailable in this browser—
-            <strong className="text-[var(--workspace-ink)]">Share / Export Device Delta</strong>{' '}
+            <strong className={`${I}`}>Share / Export Device Delta</strong>{' '}
             downloads a ready-to-share <span className="font-mono">.JSON</span> file you can
             send via SyncThing, messaging, or email.
           </p>
@@ -505,7 +509,7 @@ export function HubSyncPanel({
                         dismissSyncConflict(c.conflict_id)
                       )
                     }
-                    className="min-h-[40px] sm:min-h-[36px] px-2.5 py-1.5 text-xs text-[var(--workspace-muted)] underline disabled:opacity-60"
+                    className={`min-h-[40px] sm:min-h-[36px] px-2.5 py-1.5 text-xs ${M} underline disabled:opacity-60`}
                   >
                     Dismiss
                   </button>

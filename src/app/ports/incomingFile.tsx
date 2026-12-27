@@ -34,6 +34,13 @@ import {
 } from '../../domain/shareTargetIntake';
 import { logDiagnosticEvent } from '../../storage/crashLogger';
 import {
+  MAX_JSON_BACKUP_BYTES,
+  MAX_SQLITE_DB_BYTES,
+  MAX_ZIP_ARCHIVE_BYTES,
+  sanitizeFileName,
+  validateUploadFileSize,
+} from '../../domain/inputSanitization';
+import {
   MAX_INCOMING_BASE64_CHARS,
   isIncomingBase64WithinLimit,
   pedigreeBridge,
@@ -89,6 +96,45 @@ function bytesToFile(bytes: Uint8Array, name: string, type: string): File {
   return new File([new Blob([copy.buffer], { type })], name, { type });
 }
 
+function refuseIncoming(
+  safeName: string,
+  message = `An incoming file named "${safeName}" is not the file type its name says`
+): null {
+  logDiagnosticEvent({ level: 'warn', category: 'storage', message });
+  return null;
+}
+
+function incomingSafeName(rawName: string, size: number): string | null {
+  const safeName = sanitizeFileName(rawName);
+  const lower = safeName.toLowerCase();
+  const spec: [number, string] | null = lower.endsWith('.json')
+    ? [MAX_JSON_BACKUP_BYTES, 'a JSON backup file']
+    : lower.endsWith('.zip') || lower.endsWith('.pedigree')
+      ? [MAX_ZIP_ARCHIVE_BYTES, 'a backup .ZIP archive']
+      : lower.endsWith('.sqlite') || lower.endsWith('.sqlite3') || lower.endsWith('.db')
+        ? [MAX_SQLITE_DB_BYTES, 'a SQLite database']
+        : null;
+  if (!spec) return refuseIncoming(safeName);
+  const check = validateUploadFileSize(safeName, size, spec[0], spec[1]);
+  return check.ok ? safeName : refuseIncoming(safeName, check.error);
+}
+
+function validateIncomingBytes(bytes: Uint8Array, rawName: string, type: string): File | null {
+  const safeName = incomingSafeName(rawName, bytes.byteLength);
+  return safeName ? bytesToFile(bytes, safeName, type) : null;
+}
+
+async function validateIncomingWebFile(file: File, rawName: string): Promise<File | null> {
+  const safeName = incomingSafeName(rawName, file.size);
+  if (!safeName) return null;
+  return safeName === file.name
+    ? file
+    : new File([file], safeName, {
+        type: file.type || guessMimeType(safeName),
+        lastModified: file.lastModified,
+      });
+}
+
 /**
  * Decodes a shell-supplied payload only after checking its encoded length. The bridge refuses an
  * envelope over the same ceiling, so this is the second of two guards rather than the only one: a
@@ -128,7 +174,7 @@ export const nativeIncomingFilePort: IncomingFilePort = {
       });
       return null;
     }
-    return bytesToFile(bytes, file.filename, file.mimeType);
+    return validateIncomingBytes(bytes, file.filename, file.mimeType);
   },
 };
 
@@ -188,9 +234,10 @@ function notifyWebHandoff(handoff: IncomingExternalFile): void {
  * faked in jsdom, so tests drive the announcement directly.
  */
 export function deliverLaunchedWebFile(file: File): IncomingExternalFile {
+  const safeName = sanitizeFileName(file.name);
   const handoff: IncomingExternalFile = {
-    filename: file.name,
-    mimeType: file.type || guessMimeType(file.name),
+    filename: safeName,
+    mimeType: file.type || guessMimeType(safeName),
     source: 'view',
     sizeBytes: file.size,
   };
@@ -248,7 +295,15 @@ export async function collectSharedTargetFiles(): Promise<File[]> {
         // and `response.arrayBuffer()` also avoids an extra full-file Blob copy for large shared archives.
         const bytes = await response.arrayBuffer();
         const encodedName = response.headers.get(SHARE_INBOX_NAME_HEADER) ?? '';
-        const name = encodedName ? decodeURIComponent(encodedName) : `shared-${files.length}`;
+        let name: string;
+        try {
+          name = encodedName ? decodeURIComponent(encodedName) : `shared-${files.length}`;
+        } catch {
+          // A malformed parked name can never become a file; remove that stuck cache entry.
+          await cache.delete(key);
+          continue;
+        }
+        name = sanitizeFileName(name);
         const type =
           (response.headers.get('content-type') ?? '').split(';')[0].trim() || 'application/octet-stream';
         files.push(new File([bytes], name, { type }));
@@ -356,7 +411,8 @@ export const webIncomingFilePort: IncomingFilePort = {
   toFile: async (file) => {
     const handedOff = webHandoffs.get(file) ?? null;
     webHandoffs.delete(file);
-    return handedOff;
+    if (!handedOff) return null;
+    return validateIncomingWebFile(handedOff, file.filename || handedOff.name);
   },
 };
 
