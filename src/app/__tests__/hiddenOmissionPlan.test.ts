@@ -164,11 +164,11 @@ describe('hidden module stubs', () => {
   it('follows an owner: hiding admin stubs its mounted panel and no child panel of its own', () => {
     expect(hiddenBuildStubs(['admin'])).toEqual([
       // Admin Quick Add lives in the staying Add Rabbit Record modal while the admin module owns
-      // it, so hiding admin stubs its panel too.
+      // it, so hiding admin stubs its host wrapper too.
       {
         moduleId: 'admin',
-        modulePath: 'src/components/AdminQuickAddPanel',
-        exportName: 'AdminQuickAddPanel',
+        modulePath: 'src/components/AdminQuickAddPanelHost',
+        exportName: 'AdminQuickAddPanelHost',
       },
     ]);
   });
@@ -199,7 +199,7 @@ describe('hidden module stubs', () => {
       'BinderOptionsPanel',
       'HelpDocumentationModal',
       'HubSyncPanel',
-      'AdminQuickAddPanel',
+      'AdminQuickAddPanelHost',
       'CoatExplorerSandbox',
       'PairingComparisonMatrix',
       'GeneticsBreakdownSection',

@@ -128,6 +128,11 @@ A page under `rules/` is never deleted alone: deleting it deletes a rule's expla
 - [`MODULE_KEEP_OFF.md`](./agent/state/MODULE_KEEP_OFF.md) — The keep-off list: the modules that may not quietly come back, the ruling or unproven claim behind each, and defect KOFF-1 with the check that proves it (`npm run verify:keep-off`, in the normal gates).
 - [`REMAINING_WORK.md`](./agent/state/REMAINING_WORK.md) — signpost: plans, work orders and handoffs live in `AskKim/staging` `plans/`; an open plan is claimed on the wire.
 - [`V3_TAG.md`](./agent/V3_TAG.md) — what the V3 tag means now: Kim's 2026-12-14 gate (a friend imports their own herd through CSV, uses the app a day without a dead end, gets data out and in whole; CSV in and out fully at V3), the Evans and Everbreed importers after V3 and before V4, Admin/Developer durability and Back Up Now, the device bar and the 2026-12-19 firm offline-fix tag block with Kim's one phone check not yet done, the testing to the end, and what is already proved and what is not. The tag is cut and published 2026-12-21 on `AskKim/Pedigree` `release` at `baadeb2`; rows that waited for it can start.
+
+#### `findings/` — walk and defect records
+
+- [`PHONE_WIDTH_TAP_TARGETS_AND_CONTRAST_2026-12-27.md`](./agent/findings/PHONE_WIDTH_TAP_TARGETS_AND_CONTRAST_2026-12-27.md) — Shape 21 phone-width walk of the keeper build at 390 × 844 and 360 × 800: 102 distinct enabled controls under 44 px (99 at 390, 102 at 360), 0 contrast failures, and the controls closer than 8 px.
+
 #### `rules/` — the detail behind a one-line rule
 
 - [`AGENT_READING_MAP.md`](./agent/rules/AGENT_READING_MAP.md) — What an assistant should read on a coding task, in what order, what to skip, and where each rule lives.

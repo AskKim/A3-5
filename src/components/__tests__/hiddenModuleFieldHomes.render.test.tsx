@@ -29,7 +29,7 @@ import {
 import {
   resetPreviewHiddenPanelsCache,
   setPreviewHiddenPanelsEnabled,
-} from '../ModuleBadgeInspector';
+} from '../ModuleBadgeInspectorHost';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 import { AnimalEditorOwnershipFields } from '../herd/AnimalEditorSections';
 import { LegEntryButton } from '../herd/LegEntryButton';

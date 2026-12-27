@@ -63,32 +63,19 @@ import {
   type StorageStressPresetId,
   type StorageStressRowSet,
 } from '../domain/storageStress';
-import { removeStressRun, stressRowSetWritten, writeStressRun } from '../app/storageStressRun';
 import type {
   Animal,
   AnimalPhoto,
   BreedingRecord,
   WorkspaceSnapshot,
 } from '../domain/models';
-import type { WorkspaceStoreShellFacade } from '../hooks/workspaceStore/storeFacades';
 import { exportWorkspaceBackupJson } from '../domain/syncAndExports';
-import {
-  STORAGE_STRESS_STORAGE_PORT,
-  getStorageStressAdapter,
-  type StorageStressAdapterPort,
-} from '../app/ports/storageStress';
+import type {
+  AdminStorageStressAdapterPort,
+  AdminStorageStressServices,
+} from '../domain/adminPluginTypes';
 import { downloadTextFile } from '@utils/webFileActions';
-import { getSafeLocalStorage } from '../app/ports/storageProbes';
 import { FactoryResetPanel } from './FactoryResetPanel';
-// Plain content, edited by the owner: the outside storage tools this page only links to. A glob
-// keeps the build working when the lean snapshot omits this file; the page then shows its empty state.
-const STORAGE_STRESS_SITES_FILES = import.meta.glob('../app/adminDocs/storageStressSites.json', {
-  query: '?raw',
-  import: 'default',
-  eager: true,
-}) as Record<string, string>;
-const STORAGE_STRESS_SITES_RAW =
-  Object.values(STORAGE_STRESS_SITES_FILES).find((content) => typeof content === 'string') ?? '';
 
 const CLS_0 = "rounded-xl border border-[var(--workspace-danger)] bg-[var(--workspace-terracotta-tint)] p-3 text-[11px] leading-relaxed text-[var(--workspace-ink)]";
 const CLS_1 = "font-display text-sm font-bold text-[var(--workspace-ink)]";
@@ -103,14 +90,18 @@ const CLS_9 = "flex flex-wrap items-center justify-between gap-2";
 const CLS_10 = "text-[var(--workspace-ink)]";
 const CLS_11 = "h-3.5 w-3.5 shrink-0";
 
-/** The store members this page is allowed to reach, named through the app's store facades. */
-export type StorageStressStorePort = Pick<WorkspaceStoreShellFacade, 'snapshot'>;
+/** The live workspace snapshot this page reads; the host supplies it. */
+export interface StorageStressStorePort {
+  readonly snapshot: WorkspaceSnapshot | null;
+}
 
 interface StorageStressPageProps {
   /** Closes the page and returns to the Admin room. */
   onBackToAdmin: () => void;
   /** Passed from the Admin screen; absent only in a bare render test. */
   store: StorageStressStorePort;
+  /** Host storage port, adapter handle, run helpers and outside-tools content. */
+  services: AdminStorageStressServices;
 }
 
 /** One fixed key: the synchronous record of a run, so a hard crash cannot take it with it. */
@@ -226,9 +217,12 @@ interface LastRunRecord {
  * Writes the record synchronously, so nothing is queued behind the database write that is about to
  * die. Returns false when the browser will not take it: a full or blocked localStorage.
  */
-function writeLastRunRecord(record: LastRunRecord): boolean {
+function writeLastRunRecord(
+  record: LastRunRecord,
+  getLocalStorage: () => Storage | null
+): boolean {
   try {
-    const ls = getSafeLocalStorage();
+    const ls = getLocalStorage();
     if (!ls) return false;
     ls.setItem(LAST_RUN_KEY, JSON.stringify(record));
     return true;
@@ -239,9 +233,9 @@ function writeLastRunRecord(record: LastRunRecord): boolean {
 }
 
 /** Reads the record, or `null` when there is none or it cannot be trusted. */
-function readLastRunRecord(): LastRunRecord | null {
+function readLastRunRecord(getLocalStorage: () => Storage | null): LastRunRecord | null {
   try {
-    const ls = getSafeLocalStorage();
+    const ls = getLocalStorage();
     if (!ls) return null;
     const raw = ls.getItem(LAST_RUN_KEY);
     if (!raw) return null;
@@ -520,7 +514,14 @@ function mergeRows(primary: StressRows, extra: StressRows): StressRows {
   };
 }
 
-export function StorageStressPage({ onBackToAdmin, store }: StorageStressPageProps) {
+export function StorageStressPage({ onBackToAdmin, store, services }: StorageStressPageProps) {
+  const {
+    storagePort,
+    getAdapter,
+    run,
+    getLocalStorage,
+    outsideToolsRaw,
+  } = services;
   const snapshot = store?.snapshot ?? null;
   const mountedRef = useRef(true);
   const lastDatasetRef = useRef<StorageStressRowSet | null>(null);
@@ -553,7 +554,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
   const [pendingPress, setPendingPress] = useState<'detonate' | 'clear' | 'edge' | null>(null);
   /** What the growing run found: the rows and bytes at the refusal, or at its own stop. */
   const [edgeReport, setEdgeReport] = useState<EdgeReport | null>(null);
-  const [lastRun, setLastRun] = useState<LastRunRecord | null>(() => readLastRunRecord());
+  const [lastRun, setLastRun] = useState<LastRunRecord | null>(() => readLastRunRecord(getLocalStorage));
   const [recordRefused, setRecordRefused] = useState(false);
   const rowsWrittenRef = useRef(0);
   const lastHeartbeatRef = useRef(0);
@@ -580,11 +581,11 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
    * The one open adapter, or a named refusal. Never a silent no-op. The handle comes from the page's
    * own port, which reads the registry the store publishes: no store key, no second connection.
    */
-  const requireAdapter = useCallback((): StorageStressAdapterPort => {
-    const adapter = getStorageStressAdapter();
+  const requireAdapter = useCallback((): AdminStorageStressAdapterPort => {
+    const adapter = getAdapter();
     if (!adapter) throw new Error('The local database is not open.');
     return adapter;
-  }, []);
+  }, [getAdapter]);
   const startedAtRef = useRef(0);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
@@ -615,7 +616,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
     return ids.animalIds.length + ids.breedingIds.length + ids.photoIds.length + ids.profileIds.length;
   }, [snapshot]);
 
-  const deviceLine = useMemo(() => STORAGE_STRESS_STORAGE_PORT.describeDevice(), []);
+  const deviceLine = useMemo(() => storagePort.describeDevice(), [storagePort]);
 
   /** The growing sizes and their total, so the question before the press carries real figures. */
   const edgeBatches = useMemo(() => storageStressGrowthBatches(), []);
@@ -635,8 +636,8 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
   }, [edgeBatches]);
 
   const outsideTools = useMemo(
-    () => readOutsideTools(STORAGE_STRESS_SITES_RAW),
-    []
+    () => readOutsideTools(outsideToolsRaw),
+    [outsideToolsRaw]
   );
 
   /**
@@ -657,8 +658,8 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
       elapsedMs: Math.max(0, performance.now() - startedAtRef.current),
       endedAtIso: endedAs === null ? null : nowIso,
       endedAs,
-    });
-  }, []);
+    }, getLocalStorage);
+  }, [getLocalStorage]);
 
   const startTimer = useCallback(() => {
     startedAtRef.current = performance.now();
@@ -704,7 +705,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
   }, []);
 
   const readStorageEstimate = useCallback(
-    () => STORAGE_STRESS_STORAGE_PORT.readUsageBytes(),
+    () => storagePort.readUsageBytes(),
     []
   );
 
@@ -725,7 +726,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
       // Fail fast, in words, before the disk is full: one sentence with the free space, the space
       // needed and the two ways forward. Nothing is written, not even the run record.
       const neededBytes = estimateStorageStressRunBytes(presetId);
-      const storageEstimate = await STORAGE_STRESS_STORAGE_PORT.readStorageEstimate().catch(
+      const storageEstimate = await storagePort.readStorageEstimate().catch(
         () => null
       );
       if (storageEstimate) {
@@ -754,7 +755,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
         elapsedMs: 0,
         endedAtIso: null,
         endedAs: null,
-      });
+      }, getLocalStorage);
       if (!recorded) {
         recordBaseRef.current = null;
         setRecordRefused(true);
@@ -785,13 +786,13 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
       let written = 0;
       let lastProgress = 0;
       try {
-        if (!STORAGE_STRESS_STORAGE_PORT.hasLocalBackupStore()) {
+        if (!storagePort.hasLocalBackupStore()) {
           throw new Error(
             NO_LOCAL_BACKUP_STORE_MESSAGE
           );
         }
         if (snapshot) {
-          await STORAGE_STRESS_STORAGE_PORT.saveRollingBackup(snapshot);
+          await storagePort.saveRollingBackup(snapshot);
         }
         if (!mountedRef.current) return;
         setBackupAt(new Date().toLocaleTimeString());
@@ -802,8 +803,8 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
         setPhase('writing');
         const adapter = requireAdapter();
         // Only the rows count from here: the pre-run backup is not part of what this set cost.
-        STORAGE_STRESS_STORAGE_PORT.resetRunBytesWritten();
-        written = await writeStressRun(adapter, dataset, (done) => {
+        storagePort.resetRunBytesWritten();
+        written = await run.writeRun(adapter, dataset, (done) => {
           lastProgress = done;
           rowsWrittenRef.current = done;
           lastProgressAtRef.current = performance.now();
@@ -813,7 +814,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
 
         setPhase('estimate');
         const bytesOnDisk = await readStorageEstimate();
-        const bytesWritten = STORAGE_STRESS_STORAGE_PORT.readRunBytesWritten();
+        const bytesWritten = storagePort.readRunBytesWritten();
         const elapsed = performance.now() - startedAtRef.current;
         persistRun('finished');
         if (!mountedRef.current) return;
@@ -838,7 +839,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
         // the bar full, the counter frozen and every button greyed with no message.
         stopTimer(elapsed);
         // Only the tables that were saved stay marked, so Clear never names unwritten rows.
-        lastDatasetRef.current = stressRowSetWritten(dataset, lastProgress);
+        lastDatasetRef.current = run.rowSetWritten(dataset, lastProgress);
         setRowsWritten(lastProgress);
         setFailure({
           kind: named.kind,
@@ -898,7 +899,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
       elapsedMs: 0,
       endedAtIso: null,
       endedAs: null,
-    });
+    }, getLocalStorage);
     if (!recorded) {
       recordBaseRef.current = null;
       setRecordRefused(true);
@@ -934,19 +935,19 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
     let capReason: StorageStressGrowthCapReason = null;
 
     try {
-      if (!STORAGE_STRESS_STORAGE_PORT.hasLocalBackupStore()) {
+      if (!storagePort.hasLocalBackupStore()) {
         throw new Error(
           NO_LOCAL_BACKUP_STORE_MESSAGE
         );
       }
       if (snapshot) {
-        await STORAGE_STRESS_STORAGE_PORT.saveRollingBackup(snapshot);
+        await storagePort.saveRollingBackup(snapshot);
       }
       if (!mountedRef.current) return;
       setBackupAt(new Date().toLocaleTimeString());
 
       const adapter = requireAdapter();
-      STORAGE_STRESS_STORAGE_PORT.resetRunBytesWritten();
+      storagePort.resetRunBytesWritten();
       setPhase('writing');
       for (const batch of batches) {
         if (!mountedRef.current) return;
@@ -955,7 +956,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
         // surprise after one more huge write.
         const beforeCap = storageStressGrowthCapReason({
           rowsWritten: written,
-          bytesWritten: STORAGE_STRESS_STORAGE_PORT.readRunBytesWritten(),
+          bytesWritten: storagePort.readRunBytesWritten(),
           nextBatchRows: batch.rows,
         });
         if (beforeCap) {
@@ -967,7 +968,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
         const dataset = buildStorageStressGrowthDataset(batch);
         let batchDone = 0;
         try {
-          const rowsThisBatch = await writeStressRun(adapter, dataset, (done) => {
+          const rowsThisBatch = await run.writeRun(adapter, dataset, (done) => {
             batchDone = done;
             rowsWrittenRef.current = written + done;
             lastProgressAtRef.current = performance.now();
@@ -980,7 +981,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
         } catch (error) {
           // The refusal is the answer: keep the tables this batch already saved and stop growing.
           // The tables it did not save are never marked, counted or named by Clear.
-          const partial = stressRowSetWritten(dataset, batchDone);
+          const partial = run.rowSetWritten(dataset, batchDone);
           if (partial) edgeDatasetsRef.current = [...edgeDatasetsRef.current, partial];
           refused = classifyStorageStressFailure(error);
           refusedBatch = batch;
@@ -988,7 +989,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
         }
         const afterCap = storageStressGrowthCapReason({
           rowsWritten: written,
-          bytesWritten: STORAGE_STRESS_STORAGE_PORT.readRunBytesWritten(),
+          bytesWritten: storagePort.readRunBytesWritten(),
         });
         if (afterCap) {
           capReason = afterCap;
@@ -999,7 +1000,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
       if (!mountedRef.current) return;
       setPhase('estimate');
       const bytesOnDisk = await readStorageEstimate();
-      const bytesWritten = STORAGE_STRESS_STORAGE_PORT.readRunBytesWritten();
+      const bytesWritten = storagePort.readRunBytesWritten();
       const elapsed = performance.now() - startedAtRef.current;
       // A cap stop is a normal end, not a failure; only a real refusal is recorded as failed.
       persistRun(refused ? 'failed' : 'finished');
@@ -1071,7 +1072,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
     }
     const totalRows =
       merged.animals.length + merged.breedings.length + merged.photos.length + profileIds.length;
-    const usageBefore = await STORAGE_STRESS_STORAGE_PORT.readUsageBytes().catch(() => null);
+    const usageBefore = await storagePort.readUsageBytes().catch(() => null);
     setSpaceRefusal(null);
     setClearPlanned(totalRows);
     setClearDone(0);
@@ -1080,8 +1081,8 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
     let removedSoFar = 0;
     try {
       const adapter = requireAdapter();
-      const removed = await removeStressRun(
-        adapter,
+      const removed = await run.removeRun(
+      adapter,
         {
           animalIds: merged.animals.map((row) => row.id),
           breedingIds: merged.breedings.map((row) => row.id),
@@ -1099,8 +1100,8 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
       // The app keeps a second, whole-workspace copy as the JSON fallback mirror, photo text
       // included. Deleting the marked rows leaves its bytes on disk, which is why Clear freed so
       // little; the mirror is regenerated on the next write, so it can go.
-      await STORAGE_STRESS_STORAGE_PORT.releaseStressCopies().catch(() => undefined);
-      const usageAfter = await STORAGE_STRESS_STORAGE_PORT.readUsageBytes().catch(() => null);
+      await storagePort.releaseStressCopies().catch(() => undefined);
+      const usageAfter = await storagePort.readUsageBytes().catch(() => null);
       // Signed on purpose: the whole-site estimate can stay flat or rise while rows are deleted,
       // because the SQLite image keeps its size until later writes reuse the freed pages.
       const estimateChangeBytes =

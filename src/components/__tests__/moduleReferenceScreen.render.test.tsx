@@ -11,6 +11,7 @@
 
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { buildAdminHiderHelperProps } from '../../app/adminViewHost';
 import { ModuleReferenceScreen } from '../ModuleReferenceScreen';
 import { APP_MODULES, CONTENT_MODULE_IDS, FRAMEWORK_MODULE_IDS } from '../../app/ModuleHider';
 import {
@@ -32,7 +33,7 @@ afterEach(() => {
 });
 
 function renderReference() {
-  render(<ModuleReferenceScreen />);
+  render(<ModuleReferenceScreen hiderHelper={buildAdminHiderHelperProps()} />);
 }
 
 /**

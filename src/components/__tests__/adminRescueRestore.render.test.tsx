@@ -15,6 +15,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { AdminScreen } from '../AdminScreen';
+import { buildAdminSubViewPluginProps } from '../../app/adminViewHost';
 import { MAX_JSON_BACKUP_BYTES, MAX_ZIP_ARCHIVE_BYTES } from '../../domain/inputSanitization';
 
 function makeBaseProps(storeOverrides: Record<string, unknown> = {}) {
@@ -24,6 +25,17 @@ function makeBaseProps(storeOverrides: Record<string, unknown> = {}) {
     onOpenSuggestions: vi.fn(),
     onOpenModules: vi.fn(),
     onOpenWorkflows: vi.fn(),
+    projectRulesMarkdown: '',
+    agentExpectationsMarkdown: '',
+    preReleaseVerificationMarkdown: '',
+    humanRegisterOpenItems: [],
+    saveBackupNow: async () => ({
+      filename: 'pedigree-full-backup-test.json',
+      animals: 0,
+      photos: 0,
+      unreadableColdCount: 0,
+    }),
+    ...buildAdminSubViewPluginProps(),
     store: {
       importJsonBackup: vi.fn(async () => ['Restored 3 animals']),
       importBackupArchiveBytes: vi.fn(async () => ['Restored archive']),

@@ -14,6 +14,8 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AdminScreen } from '../AdminScreen';
+import { saveBackupNowAction } from '../../app/backupNowAction';
+import { buildAdminSubViewPluginProps } from '../../app/adminViewHost';
 import { buildEmptyShellSnapshot, type WorkspaceSnapshot } from '../../domain/models';
 import { makeAnimal } from '../../domain/__tests__/testFixtures';
 import { parseWorkspaceBackupJson } from '../../domain/syncAndExports';
@@ -67,6 +69,12 @@ function renderAdmin(snapshot: WorkspaceSnapshot) {
       onOpenModules={vi.fn()}
       onOpenWorkflows={vi.fn()}
       snapshot={snapshot}
+      projectRulesMarkdown=""
+      agentExpectationsMarkdown=""
+      preReleaseVerificationMarkdown=""
+      humanRegisterOpenItems={[]}
+      saveBackupNow={saveBackupNowAction}
+      {...buildAdminSubViewPluginProps()}
     />
   );
 }
