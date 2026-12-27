@@ -312,7 +312,7 @@ export function HerdOverlays({ deps }: { deps: HerdOverlaysDeps }) {
       quickAddSnapshot={snapshot}
       onQuickAddRefresh={() => store.resetDatabaseConnection()}
       onArchive={async (animal) => {
-        setShowAnimalModal(false);
+        closeAnimalEditor();
         await store.archiveAnimals([animal.id], true);
       }}
       onRememberWeightUnit={
