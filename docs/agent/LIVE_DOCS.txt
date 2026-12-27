@@ -138,6 +138,7 @@ docs/agent/findings/AIRPLANE-SAVE-WALK-46.md — live reader: kept finding about
 docs/agent/findings/LONG-NAMES-BIG-NUMBERS-47.md — live reader: kept finding about long names and big numbers at 390 x 844 and 1280 x 900: Home heading, Herd row, Animal profile, Settings, Breeding ledger, Bench and Pedigree spill or cut names, tags and one weight
 docs/agent/state/SHAPE-72-NETWORK-ROWS-2026-12-26.md — live reader: kept shape 72 state page about network rows: drop mid-save, return, drop again; offline queue then restore; hiccup shorter than one retry; one defect NET-ROW-72-1, no saved twice or lost case
 docs/agent/findings/NET-ROW-72-1.md — live reader: kept finding about Developer Sync Outbox showing 0 ops while 11 saved ops are queued, same as QUEUE-STALE-1
+docs/agent/findings/UPDATE-CHAIN-NETWORK-71.md — live reader: kept finding about an update grabbed, network lost, then tab return or device wake starting the new build offline; uncached privacy, notices, print and unlinked static pages fail offline
 
 
 
