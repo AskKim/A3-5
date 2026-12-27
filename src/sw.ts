@@ -300,7 +300,93 @@ function isAppNavigation({ request, url }: { request: Request; url: URL }): bool
  */
 const MANUAL_OFFLINE_CACHE = MANUAL_OFFLINE_CACHE_NAME;
 const RUNTIME_CACHE_NAMES = ['diagnostics-chunks', 'on-demand-chunks', 'ocr-engine'] as const;
+type RuntimeCacheName = (typeof RUNTIME_CACHE_NAMES)[number];
+const RUNTIME_LAZY_NAMES_FILE = 'runtime-lazy-names.json';
 const OFFLINE_HELPER_MARKER = '__offline-helper-downloaded';
+
+/**
+ * Returns the runtime cache entries this build still ships. A missing, malformed or unreadable
+ * shipped-name list keeps nothing, so the caller clears the cache as the old whole-cache delete did.
+ * Only a file name the current build lists may stay.
+ */
+export function keepRuntimeCacheEntries<T extends { readonly url: string }>(
+  cacheName: RuntimeCacheName,
+  entries: readonly T[],
+  shippedNames: unknown
+): T[] {
+  if (shippedNames === null || typeof shippedNames !== 'object' || Array.isArray(shippedNames)) {
+    return [];
+  }
+  const names = (shippedNames as Record<string, unknown>)[cacheName];
+  if (!Array.isArray(names)) return [];
+  const allowed = new Set<string>();
+  for (const name of names) {
+    if (typeof name !== 'string' || name.length === 0) continue;
+    const leaf = name.split('/').pop();
+    if (leaf) allowed.add(leaf);
+  }
+  return entries.filter((entry) => {
+    try {
+      const pathName = new URL(entry.url).pathname;
+      const fileName = pathName.slice(pathName.lastIndexOf('/') + 1);
+      return fileName.length > 0 && allowed.has(fileName);
+    } catch {
+      // An entry whose URL cannot be read is never kept.
+      return false;
+    }
+  });
+}
+
+/** Reads the precached lazy-name list, or null when it is absent or unreadable. */
+async function readRuntimeLazyNames(): Promise<unknown> {
+  try {
+    if (typeof caches === 'undefined' || typeof caches.match !== 'function') return null;
+    const response = await caches.match(new URL(RUNTIME_LAZY_NAMES_FILE, scopeUrl()).toString(), {
+      ignoreSearch: true,
+    });
+    if (!response) return null;
+    const parsed: unknown = JSON.parse(await response.text());
+    if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+    const record = parsed as Record<string, unknown>;
+    return RUNTIME_CACHE_NAMES.every((name) => Array.isArray(record[name])) ? record : null;
+  } catch {
+    // Missing or unreadable list: the caller falls back to clearing the runtime caches whole.
+    return null;
+  }
+}
+
+/**
+ * Prunes each runtime cache to the files this build ships. When the lazy-name list is missing or
+ * unreadable the whole cache is deleted, exactly as the previous activate cleanup did.
+ */
+async function pruneRuntimeCaches(): Promise<void> {
+  if (typeof caches === 'undefined') return;
+  const shippedNames = await readRuntimeLazyNames();
+  await Promise.all(
+    RUNTIME_CACHE_NAMES.map(async (name) => {
+      try {
+        if (shippedNames === null) {
+          if (typeof caches.delete === 'function') await caches.delete(name);
+          return;
+        }
+        const cache = await caches.open(name);
+        const entries = await cache.keys();
+        const keep = new Set(
+          keepRuntimeCacheEntries(name, entries, shippedNames).map((entry) => entry.url)
+        );
+        await Promise.all(
+          entries.filter((entry) => !keep.has(entry.url)).map((entry) => cache.delete(entry))
+        );
+      } catch {
+        try {
+          if (typeof caches.delete === 'function') await caches.delete(name);
+        } catch {
+          // Cache Storage unavailable: nothing to clear.
+        }
+      }
+    })
+  );
+}
 let manualOffline = false;
 let manualOfflineKnown = false;
 
@@ -638,16 +724,11 @@ self.addEventListener('message', (event) => {
 });
 
 // `clientsClaim()` from `workbox-core` is this one listener; written out so the worker does not
-// import a package for it. A new build also drops the runtime caches so old hashed chunks and
-// outdated OCR files do not stay behind; a full wipe remains the only other cleanup for them.
+// import a package for it. A new build prunes the runtime caches against the precached lazy-name
+// list, so an untouched file keeps its cached copy while a changed or removed one is dropped.
 self.addEventListener('activate', (event) => {
   const activateEvent = event as Partial<ServiceWorkerInstallEventLike>;
-  const cleanup =
-    typeof caches !== 'undefined' && typeof caches.delete === 'function'
-      ? Promise.all(RUNTIME_CACHE_NAMES.map((name) => caches.delete(name).catch(() => false))).then(
-          () => undefined
-        )
-      : Promise.resolve();
+  const cleanup = pruneRuntimeCaches();
   if (typeof activateEvent.waitUntil === 'function') activateEvent.waitUntil(cleanup);
   void workerSelf().clients.claim();
 });

@@ -523,6 +523,24 @@ function dropUnreferencedSqliteProxyAssetPlugin(): Plugin {
   };
 }
 
+/** Emitted next to `build.json` and precached so the worker can read it offline. */
+const RUNTIME_LAZY_NAMES_MANIFEST = 'runtime-lazy-names.json';
+
+/** The OCR runtime file names this source tree ships, matching the worker's OCR route. */
+async function runtimeOcrFileNames(): Promise<string[]> {
+  try {
+    const names = await fs.readdir(path.resolve(process.cwd(), 'public/ocr'));
+    return names
+      .filter((name) =>
+        /^(?:worker\.min\.js|tesseract-core-[\w.-]+\.wasm\.js|eng\.traineddata\.gz)$/.test(name)
+      )
+      .sort();
+  } catch {
+    // A source tree without the OCR payload ships no OCR names.
+    return [];
+  }
+}
+
 function buildManifestPlugin(): Plugin {
   return {
     name: 'emit-build-manifest',
@@ -545,6 +563,20 @@ function buildManifestPlugin(): Plugin {
         // version.json is optional here; the stamp falls back to the compiled version.
       }
 
+      const emittedChunks = Object.values(bundle)
+        .filter((output) => output.type === 'chunk')
+        .map((output) => output.fileName);
+      const bareNames = (pattern: RegExp): string[] =>
+        emittedChunks
+          .filter((fileName) => pattern.test(fileName))
+          .map((fileName) => path.basename(fileName))
+          .sort();
+      const runtimeLazyNames = {
+        'diagnostics-chunks': bareNames(/^assets\/(?:improvement-registry|rationales)-[\w-]+\.js$/),
+        'on-demand-chunks': bareNames(/^assets\/DevelopmentRouteView-[\w-]+\.js$/),
+        'ocr-engine': await runtimeOcrFileNames(),
+      };
+
       this.emitFile({
         type: 'asset',
         fileName: 'build.json',
@@ -559,6 +591,11 @@ function buildManifestPlugin(): Plugin {
           null,
           2
         ),
+      });
+      this.emitFile({
+        type: 'asset',
+        fileName: RUNTIME_LAZY_NAMES_MANIFEST,
+        source: JSON.stringify(runtimeLazyNames, null, 2),
       });
     },
   };
@@ -837,12 +874,19 @@ export default defineConfig(() => {
             ),
           ],
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
+          // JSON is outside `globPatterns`, so this one file is listed by name. The worker reads it
+          // offline to prune the runtime caches on activate.
+          additionalManifestEntries: [
+            { url: RUNTIME_LAZY_NAMES_MANIFEST, revision: buildIdentityLabel(identity) },
+          ],
         },
-        // No `includeAssets`: every icon it used to list is matched by `globPatterns` already, so
-        // listing it again put the same six files in the precache twice — 43 KiB of the install
+        // This one name is also listed under `includeAssets` so the hidden-omission gate reads it as
+        // an intended precache file. Every icon is matched by `globPatterns` already, so listing
+        // icons here again put the same six files in the precache twice — 43 KiB of the install
         // budget for a second copy of `icon.svg`, the two app icons and the maskable pair.
         // `includeManifestIcons` does the same for the manifest's four icons (the plugin's default
         // is `true`), so the glob keeps one copy of each and this keeps the second out.
+        includeAssets: ['runtime-lazy-names.json'],
         includeManifestIcons: false,
 
         manifest: {

@@ -83,6 +83,7 @@ interface WorkerBoot {
   skipWaiting: ReturnType<typeof vi.fn>;
   claim: ReturnType<typeof vi.fn>;
   matchAll: ReturnType<typeof vi.fn>;
+  keepRuntimeCacheEntries: typeof import('../sw')['keepRuntimeCacheEntries'];
 }
 
 /** Installs the worker-only members jsdom's `window` does not have. */
@@ -132,7 +133,7 @@ async function bootWorker(): Promise<WorkerBoot> {
     },
   });
 
-  await import('../sw');
+  const workerModule = await import('../sw');
 
   Object.defineProperty(self, 'addEventListener', {
     configurable: true,
@@ -154,6 +155,7 @@ async function bootWorker(): Promise<WorkerBoot> {
     skipWaiting: bootHandles.skipWaiting,
     claim: bootHandles.claim,
     matchAll: bootHandles.matchAll,
+    keepRuntimeCacheEntries: workerModule.keepRuntimeCacheEntries,
   };
 }
 
@@ -1378,6 +1380,49 @@ describe('worker lifecycle messages', () => {
     worker.listenerFor('activate')({} as unknown as Event);
 
     expect(bootHandles.claim).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('runtime cache prune — keep only files the new build still ships', () => {
+  const shipped = {
+    'diagnostics-chunks': ['improvement-registry-new123.js', 'rationales-new123.js'],
+    'on-demand-chunks': ['DevelopmentRouteView-new123.js'],
+    'ocr-engine': ['eng.traineddata.gz', 'tesseract-core-simd-lstm.wasm.js', 'worker.min.js'],
+  };
+
+  it('drops an entry whose hashed name changed and keeps the unchanged entry', async () => {
+    const worker = await bootWorker();
+    const kept = { url: `${APP_ORIGIN}/assets/DevelopmentRouteView-new123.js` };
+    const changed = { url: `${APP_ORIGIN}/assets/DevelopmentRouteView-old999.js` };
+
+    const result = worker.keepRuntimeCacheEntries('on-demand-chunks', [kept, changed], shipped);
+
+    expect(result).toEqual([kept]);
+  });
+
+  it('keeps stable OCR names and drops an OCR entry the list does not name', async () => {
+    const worker = await bootWorker();
+    const workerEntry = { url: `${APP_ORIGIN}/ocr/worker.min.js` };
+    const unknown = { url: `${APP_ORIGIN}/ocr/other-file.js` };
+
+    expect(worker.keepRuntimeCacheEntries('ocr-engine', [workerEntry, unknown], shipped)).toEqual([
+      workerEntry,
+    ]);
+  });
+
+  it('returns an empty keep list when the lazy-name list is missing or unreadable', async () => {
+    const worker = await bootWorker();
+    const entries = [{ url: `${APP_ORIGIN}/assets/DevelopmentRouteView-new123.js` }];
+
+    for (const list of [
+      null,
+      undefined,
+      'not json',
+      {},
+      { 'on-demand-chunks': 'not a list' },
+    ]) {
+      expect(worker.keepRuntimeCacheEntries('on-demand-chunks', entries, list)).toEqual([]);
+    }
   });
 });
 
