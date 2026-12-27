@@ -30,8 +30,9 @@ import {
 } from '../domain/inputSanitization';
 import { strFromU8 } from 'fflate';
 import { BACKUP_UNSEALED_WARNING, checkedBackupPayload } from '../domain/backupIntegrity';
-import { parseWorkspaceBackupHeader } from '../domain/workspaceBackupParsing';
-import { ColdStoreIndexEntry, VAULT_KIND_LABELS } from '../domain/backupVault';
+import { parseWorkspaceBackupHeader } from '../domain/workspaceBackupHeader';
+import type { ColdStoreIndexEntry } from '../domain/backupVault';
+import { VAULT_KIND_LABELS } from '../domain/vaultKindLabels';
 import type { WipedStorageRecoveryContext } from '../app/ports/opfsStorage';
 import type { RollingBackupMeta } from '../app/ports/storageProtection';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';

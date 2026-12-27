@@ -32,7 +32,7 @@
  */
 
 import { Activity, AlertTriangle, ArrowLeft, BookOpen, ClipboardCheck, ClipboardList, Download, FileCode2, FileText, HelpCircle, Layers, LayoutGrid, Lightbulb, ShieldCheck, Upload, X } from 'lucide-react';
-import React, { Suspense, useRef, useState } from 'react';
+import React, { Suspense, lazy, useRef, useState } from 'react';
 import type { ComponentType } from 'react';
 import { readBlobAsArrayBuffer, readBlobAsText } from '@utils/es2018Shims';
 import {
@@ -62,8 +62,12 @@ import { saveBackupNowAction } from '../app/backupNowAction';
 // boot-closure entry for a page nobody but the owner opens.
 import { LostAndFoundPage } from './LostAndFoundPage';
 // An owner tool with a full-page view inside this screen, like Lost & Found: it costs no module id
-// and no route, and it leaves the build whole when this Admin route is stubbed.
-import { StorageStressPage, type StorageStressStorePort } from './StorageStressPage';
+// and no route, and it leaves the build whole when this Admin route is stubbed. The page itself is
+// loaded only when the keeper opens it, so Admin does not carry its table and export code.
+import type { StorageStressStorePort } from './StorageStressPage';
+const StorageStressPage = lazy(() =>
+  import('./StorageStressPage').then((module) => ({ default: module.StorageStressPage }))
+);
 import { TeamworkViewerPage } from './TeamworkViewerPage';
 import type { SimulateErrorsPageProps } from './SimulateErrorsPage';
 
@@ -307,10 +311,12 @@ export function AdminScreen({
 
   if (showStorageStress) {
     return (
-      <StorageStressPage
-        store={store as StorageStressStorePort}
-        onBackToAdmin={() => setShowStorageStress(false)}
-      />
+      <Suspense fallback={null}>
+        <StorageStressPage
+          store={store as StorageStressStorePort}
+          onBackToAdmin={() => setShowStorageStress(false)}
+        />
+      </Suspense>
     );
   }
 

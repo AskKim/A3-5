@@ -1724,7 +1724,7 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         note: 'OWNER-CALLS-2026-12-23 row B3; raised at one-thing-two-names-2026-12-23.md:52; touches src/domain/backupVault.ts:77; src/components/UnifiedBackupVaultPanel.tsx:402',
         evidence: [
           { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| B3 |' },
-          { path: 'src/domain/backupVault.ts', contains: 'Monthly Backup Copy' },
+          { path: 'src/domain/vaultKindLabels.ts', contains: 'Monthly Backup Copy' },
         ],
       },
       {

@@ -13,11 +13,9 @@
  * for a legacy v3/v4 file and a current v5 one, not only the tests.
  */
 
-import { assertSchemaNotFromBefore } from './models';
 import { reconcileCarrierTraitLists } from './carrierGenetics';
-import { formatTagMatches } from './formatTags';
 import { formatGenotypeArray, parseGenotypeString } from './geneticsEngine';
-import { Animal, AnimalPhoto, AnimalReservation, JournalEntry, WorkspaceSettings, WorkspaceTask, BreedingRecord, BreedingStatus, CageLocation, CareLog, CareLogType, ClientContact, assertSchemaNotFromFuture, FeedAllocation, FeedAllocationTargetType, FeedBatch, generateUuid, isAnimalArchived, JudgeAssignment, JudgeClubContact, JudgeExpense, LedgerEntry, MileageLog, readDeclaredSchemaVersion, millisToDateIso, normalizeAnimalStatus, normalizeBiologicalSex, normalizeBreedScheduleOverrides, normalizeCalendarSyncSettings, normalizeCrossbreedSettings, normalizeSpeciesHerdView, normalizeClientKind, normalizeCullKind, normalizeCurrencyCode, normalizeEarNumberUniqueness, normalizeFeedPurgeWindowDays, normalizeHousingUnitType, normalizeIgnoredConflicts, normalizeLedgerCategory, normalizeLedgerEntryType, normalizeLitterWeightMilestones, normalizeOwnershipType, normalizePalpationResult, normalizePeltGrade, normalizePreferredContactMethod, normalizeProcessingStatus, normalizeRecordStillbornOffspring, normalizeReservationStatus, normalizeRufusLevel, normalizeServiceFeeDirection, normalizeTargetWeightCurve, normalizeUltrasoundResult, normalizeWaitlistIntent, normalizeWaitlistStatus, normalizeWeatherForecastSettings, normalizeWeightUnit, normalizeYouthOrgType, normalizeYouthProjectFeedLogs, nowIsoUtc, PREDEFINED_SPECIES_PRESETS, ProcessingLog, YouthProjectBook, ShowEvent, SpeciesProfile, TaskCategory, TaskPriority, todayDateIso, YMD_DATE, WaitlistEntry, WoolHarvest } from './models';
+import { Animal, AnimalPhoto, AnimalReservation, JournalEntry, WorkspaceSettings, WorkspaceTask, BreedingRecord, BreedingStatus, CageLocation, CareLog, CareLogType, ClientContact, FeedAllocation, FeedAllocationTargetType, FeedBatch, generateUuid, isAnimalArchived, JudgeAssignment, JudgeClubContact, JudgeExpense, LedgerEntry, MileageLog, millisToDateIso, normalizeAnimalStatus, normalizeBiologicalSex, normalizeBreedScheduleOverrides, normalizeCalendarSyncSettings, normalizeCrossbreedSettings, normalizeSpeciesHerdView, normalizeClientKind, normalizeCullKind, normalizeCurrencyCode, normalizeEarNumberUniqueness, normalizeFeedPurgeWindowDays, normalizeHousingUnitType, normalizeIgnoredConflicts, normalizeLedgerCategory, normalizeLedgerEntryType, normalizeLitterWeightMilestones, normalizeOwnershipType, normalizePalpationResult, normalizePeltGrade, normalizePreferredContactMethod, normalizeProcessingStatus, normalizeRecordStillbornOffspring, normalizeReservationStatus, normalizeRufusLevel, normalizeServiceFeeDirection, normalizeTargetWeightCurve, normalizeUltrasoundResult, normalizeWaitlistIntent, normalizeWaitlistStatus, normalizeWeatherForecastSettings, normalizeWeightUnit, normalizeYouthOrgType, normalizeYouthProjectFeedLogs, nowIsoUtc, PREDEFINED_SPECIES_PRESETS, ProcessingLog, YouthProjectBook, ShowEvent, SpeciesProfile, TaskCategory, TaskPriority, todayDateIso, YMD_DATE, WaitlistEntry, WoolHarvest } from './models';
 
 import { normalizeCalendarImportSettings } from './calendarImportSettings';import { normalizeJournalEntry } from './journal';
 import { normalizeJudgeAssignment, normalizeJudgeClubContact, normalizeJudgeExpense } from './judgeNotebook';
@@ -25,13 +23,9 @@ import { normalizeMileageLog } from './mileageTaxLog';
 import { normalizeWoolHarvest } from './woolFiber';
 import { mergeEnteredAnimalIdsWithResults, normalizeShowResults } from './showResults';
 import { sanitizeSpeciesMemo } from './speciesMemo';
-import { isSafeRecordKey, MAX_JSON_BACKUP_BYTES, sanitizeColdKey, sanitizeCustomColors, sanitizePlainDictionary, sanitizePlainText, sanitizeSafeRasterImageDataUrl, sanitizeSingleLineText, utf8ByteLengthOverCap, validateUploadFileSize } from './inputSanitization';
-
-/** The parsed document root plus the schema number the file itself declared. */
-interface ParsedWorkspaceBackupHeader {
-  raw: Record<string, unknown>;
-  declaredSchemaVersion: number | null;
-}
+import { isSafeRecordKey, sanitizeColdKey, sanitizeCustomColors, sanitizePlainDictionary, sanitizePlainText, sanitizeSafeRasterImageDataUrl, sanitizeSingleLineText } from './inputSanitization';
+export { parseWorkspaceBackupHeader } from './workspaceBackupHeader';
+export type { ParsedWorkspaceBackupHeader } from './workspaceBackupHeader';
 
   const ts = nowIsoUtc();
   const isObj = (v: unknown): v is Record<string, unknown> =>
@@ -115,100 +109,6 @@ const readLastRestoreMeta = (v: unknown): WorkspaceSettings['lastRestoreMeta'] =
   };
 };
 
-
-/**
- * Validates the document envelope — BOM, size, JSON, format tag, schema version and a known
- * root collection — and returns the parsed root for every reader below.
- *
- * Each top-level collection (animals, speciesProfiles, speciesConfigs, cages, breedings, tasks,
- * careLogs, shows, animalPhotos, feedBatches, feedAllocations, ledgerEntries, processingLogs,
- * youthProjectBooks, woolHarvests, mileageLogs, journalEntries, judgeClubs, judgeAssignments,
- * judgeExpenses, clientContacts, waitlistEntries, animalReservations) is capped at 25,000 entries
- * before any record is mapped. 25,000 is far above a real herd and far below a phone-breaking
- * count: 25,000 mapped records are tens of MB.
- */
-export function parseWorkspaceBackupHeader(jsonText: string): ParsedWorkspaceBackupHeader {
-  const text = jsonText.charCodeAt(0) === 0xfeff ? jsonText.slice(1) : jsonText;
-  const sizeCheck = validateUploadFileSize(
-    'backup.json',
-    utf8ByteLengthOverCap(text, MAX_JSON_BACKUP_BYTES),
-    MAX_JSON_BACKUP_BYTES,
-    'a JSON backup file'
-  );
-  if (!sizeCheck.ok) {
-    throw new Error(sizeCheck.error);
-  }
-  let raw: Record<string, unknown>;
-  try {
-    raw = JSON.parse(text);
-  } catch {
-    // Keep SyntaxError so the UI still calls this a cut-short file, with clear words.
-    throw new SyntaxError('Backup file is not valid JSON.');
-  }
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
-    throw new Error('Backup file is not a valid JSON object.');
-  }
-  // A backup written by a newer build can carry fields this build has never heard of. Parsing it
-  // succeeds, and then the next save writes this build's own field list back — the newer data is
-  // gone with no error to show for it. Refuse it by name while the file is still intact.
-  // `version` is the schema number on a direct payload — including a legacy `pedigree-backup` one —
-  // and the container-format revision on a vault envelope, which this parser refuses just below.
-  const isEnvelopeRoot =
-    formatTagMatches(raw.format, 'pedigree-vault-backup') ||
-    (typeof raw.snapshot === 'object' && raw.snapshot !== null);
-  // A file from another product can carry an `animals` or `settings` key too. A format tag that is
-  // not one this app writes for a backup proves it is not ours, so refuse it before reading rows.
-  const rawFormat = raw.format;
-  if (
-    typeof rawFormat === 'string' &&
-    rawFormat.length > 0 &&
-    !formatTagMatches(rawFormat, 'pedigree-backup') &&
-    !formatTagMatches(rawFormat, 'pedigree-vault-backup')
-  ) {
-    throw new Error(
-      'This backup file has a format this app does not read as a backup, so nothing was imported.'
-    );
-  }
-  const declaredSchemaVersion = readDeclaredSchemaVersion(raw, {
-    legacyVersionField: !isEnvelopeRoot,
-  });
-  assertSchemaNotFromFuture(declaredSchemaVersion, 'backup file');
-  // The other end of the same rule: a v1 or v2 file predates every record shape read below, and
-  // reading it would fill the gaps with defaults. It is refused whole while it is still intact.
-  assertSchemaNotFromBefore(declaredSchemaVersion, 'backup file');
-
-  if (formatTagMatches(raw.format, 'pedigree-vault-backup')) {
-    throw new Error(
-      'This file is a vault backup envelope. Restore it through the backup vault so its SHA-256 checksum is verified.'
-    );
-  }
-
-  const hasKnownRootCollection =
-    Array.isArray(raw.animals) ||
-    Array.isArray(raw.speciesProfiles) ||
-    Array.isArray(raw.speciesConfigs) ||
-    (raw.settings && typeof raw.settings === 'object') ||
-    (raw.profile && typeof raw.profile === 'object');
-  if (!hasKnownRootCollection) {
-    if (formatTagMatches(raw.format, 'pedigree-backup')) {
-      throw new Error(
-        'Backup JSON has no workspace records (missing animals, speciesProfiles, settings or profile collections).'
-      );
-    }
-    throw new Error(
-      'Backup JSON root structure is invalid (missing animals, speciesProfiles, or settings collections).'
-    );
-  }
-
-  for (const [collection, value] of Object.entries(raw)) {
-    if (Array.isArray(value) && value.length > 25_000) {
-      throw new Error(
-        `File "backup.json" holds ${value.length.toLocaleString('en-US')} ${collection} entries, over the 25,000 limit, so it was not imported and nothing was changed. Split the herd or remove old ${collection} records, then export again.`
-      );
-    }
-  }
-  return { raw, declaredSchemaVersion };
-}
 
 /** Normalizes the workspace settings, falling back to the current settings field by field. */
 export function parseWorkspaceBackupSettings(
