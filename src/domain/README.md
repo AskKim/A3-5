@@ -236,3 +236,8 @@ These are re-exported from the module they came out of, so no call site moved.
 | `syncAndExports/thermalCageCard.ts` | The thermal cage card and PDF-ready snapshot builders. |
 | `syncOutbox/diffing.ts` | Turning two workspace snapshots into field-level sync operations. |
 | `syncOutbox/merge.ts` | Replaying a peer delta field by field and recording same-field collisions. |
+| `humanAttentionRegister/callsOther.ts` | Owner-register rows for open owner calls about Breeding Record and task verbs, E-Legs, data exports with no screen, the desktop look, and prompts, engines and standing checks. |
+| `humanAttentionRegister/callsScreens.ts` | Owner-register rows for open owner calls about navigation and Settings doors, the Import/Export hub, Settings sections and weight units, and the animal form and record. |
+| `humanAttentionRegister/releaseAndSecrets.ts` | Owner-register rows for before the release, version and V4, build budget and browsers, first-run and phone wording, repo gates and housekeeping, accounts and secrets, and repository and policy settings. |
+| `humanAttentionRegister/screensAndDevices.ts` | Owner-register rows for Herd and Shows, Tasks, Dashboard hub, Reports and Economics, imports and offline, big-herd performance, pedigree and printing, and device proofs. |
+| `humanAttentionRegister/unassignedDecisions.ts` | Owner-register decision rows carried in the item list but referenced by no register section. |
