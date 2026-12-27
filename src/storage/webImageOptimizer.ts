@@ -438,7 +438,7 @@ export async function validateImageUploadBeforeDecode(
  * re-encoding. Returns null when the container cannot be parsed safely, so callers fall
  * back to the re-encoded image instead of storing the original verbatim.
  */
-function stripImageMetadataBytes(
+export function stripImageMetadataBytes(
   bytes: Uint8Array,
   mimeType: string
 ): Uint8Array | null {
