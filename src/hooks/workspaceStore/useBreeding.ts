@@ -52,6 +52,7 @@ import type {
 } from './breedingTypes';
 export type { BreedingAdapter, BreedingDeps, LogBreedingParams } from './breedingTypes';
 import {
+  buildTaskDeleteOperations,
   createOutboxOperation,
   diffEntityFieldsToOperations,
   type SyncOperation,
@@ -321,20 +322,7 @@ export async function updateBreedingOutcomeAction(
         if (pendingCleanup.length > 0) {
           await deps.adapter.deleteTasksBatch(pendingCleanup.map((t) => t.id));
           clearedTaskCount = pendingCleanup.length;
-          for (const ct of pendingCleanup) {
-            ops.push(
-              createOutboxOperation({
-                entityType: 'task',
-                entityUuid: ct.id,
-                deviceId: deps.deviceId,
-                logicalCounter: deps.allocateNextLogicalCounter(),
-                fieldName: '__delete__',
-                newValue: true,
-                timestamp: ts,
-                recordRev: deps.nextEntityRev(ct.id, ct._rev),
-              })
-            );
-          }
+          ops.push(...buildTaskDeleteOperations(pendingCleanup, deps, ts));
         }
       } else if (patch.status === 'Born' || patch.status === 'Weaned') {
         shiftedTaskCount = await syncBirthTasks(
@@ -597,20 +585,7 @@ export async function completeBreedingTaskWithOutcomeAction(
         );
         if (pendingCleanup.length > 0) {
           await deps.adapter.deleteTasksBatch(pendingCleanup.map((t) => t.id));
-          for (const ct of pendingCleanup) {
-            ops.push(
-              createOutboxOperation({
-                entityType: 'task',
-                entityUuid: ct.id,
-                deviceId: deps.deviceId,
-                logicalCounter: deps.allocateNextLogicalCounter(),
-                fieldName: '__delete__',
-                newValue: true,
-                timestamp: ts,
-                recordRev: deps.nextEntityRev(ct.id, ct._rev),
-              })
-            );
-          }
+          ops.push(...buildTaskDeleteOperations(pendingCleanup, deps, ts));
         }
         await deps.recordOutboxOps(ops);
         await deps.reloadFromAdapter();
