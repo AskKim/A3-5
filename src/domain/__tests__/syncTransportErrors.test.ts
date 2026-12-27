@@ -2,9 +2,8 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * Regression: the peer-wire parser read `operations` from any object and never looked at `kind`, so a
- * payload from a protocol version this app does not speak was applied as if it were v1; and a corrupt
- * pairing code surfaced the raw `JSON.parse` error instead of the pairing-code message.
+ * Grouped sync transport errors: peer wire kind checks, pairing-token errors and cloud HTTP quota
+ * hint narrowing.
  */
 
 import { describe, expect, it } from 'vitest';
@@ -13,6 +12,7 @@ import {
   encodeP2pSignalToken,
   parseP2pWireOrDeltaPayload,
 } from '../p2pSyncProtocol';
+import { classifyCloudHttpResponse } from '../cloudAppFolderSync';
 
 describe('parseP2pWireOrDeltaPayload: the wire kind must be one it speaks', () => {
   it('refuses a delta from a protocol version it does not speak', () => {
@@ -87,5 +87,49 @@ describe('decodeP2pSignalToken: a corrupt code reports a pairing-code error', ()
     expect(() => decodeP2pSignalToken('{"v":2,"type":"offer","sdp":"x"}')).toThrow(
       /Invalid LAN P2P pairing code/
     );
+  });
+});
+
+describe('classifyCloudHttpResponse: 403 quota hints', () => {
+  it('does not treat "workspace" or "namespace" as a storage-quota failure', () => {
+    const workspace = classifyCloudHttpResponse({
+      status: 403,
+      bodyText: '{"error":{"message":"Workspace not found"}}',
+      isWriteOperation: false,
+    });
+    expect(workspace.isQuotaBreakerTrigger).toBe(false);
+    expect(workspace.kind).toBe('forbidden_403_other');
+
+    const namespace = classifyCloudHttpResponse({
+      status: 403,
+      bodyText: '{"error":{"message":"namespace not found"}}',
+      isWriteOperation: false,
+    });
+    expect(namespace.isQuotaBreakerTrigger).toBe(false);
+  });
+
+  it('still trips on the phrases that really mean storage is full', () => {
+    for (const bodyText of [
+      '{"error":{"errors":[{"reason":"storageQuotaExceeded"}]}}',
+      '{"error":{"message":"The user has exceeded their storage quota"}}',
+      '{"error":{"message":"You are out of storage space"}}',
+    ]) {
+      const result = classifyCloudHttpResponse({ status: 403, bodyText, isWriteOperation: false });
+      expect(result.isQuotaBreakerTrigger, bodyText).toBe(true);
+      expect(result.breakerStatusCode).toBe(403);
+    }
+  });
+
+  it('a bare write 403 no longer trips the breaker; scope-deny outcome unchanged (Helium 6.2)', () => {
+    const writeFallback = classifyCloudHttpResponse({ status: 403, bodyText: '', isWriteOperation: true });
+    expect(writeFallback.isQuotaBreakerTrigger).toBe(false);
+
+    const scopeDeny = classifyCloudHttpResponse({
+      status: 403,
+      bodyText: '{"error":{"errors":[{"reason":"insufficientPermissions"}]}}',
+      isWriteOperation: true,
+    });
+    expect(scopeDeny.kind).toBe('forbidden_403_other');
+    expect(scopeDeny.isQuotaBreakerTrigger).toBe(false);
   });
 });
