@@ -72,6 +72,7 @@ const ROUTE_DESCRIPTIONS: Readonly<Record<(typeof DEEP_LINKABLE_ROUTE_NAMES)[num
       'Import records from another system or export a full backup, photos included, with no server involved.',
     settings:
       'Set up the workspace for your barn: species, units, identifier formats, storage, diagnostics and privacy.',
+    development: 'Developer tools.',
   });
 
 export interface RouteHeadMetadata {
