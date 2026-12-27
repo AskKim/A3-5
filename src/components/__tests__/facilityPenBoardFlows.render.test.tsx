@@ -93,6 +93,10 @@ const boardModel = buildFacilityBoardModel({
 
 type BoardProps = Parameters<typeof FacilityPenBoard>[0];
 
+function moduleOn(id: string, defaultOn = false): boolean {
+  return !HIDDEN_MODULES.has(id) && (FORCED_MODULES.has(id) || defaultOn);
+}
+
 function boardProps(over: Partial<BoardProps> = {}): BoardProps {
   return {
     speciesProfile,
@@ -107,6 +111,10 @@ function boardProps(over: Partial<BoardProps> = {}): BoardProps {
     onSaveTask: vi.fn(async () => true),
     onPrintCageCardsForAnimals: vi.fn(),
     feedBatches: [],
+    feedEnabled: moduleOn('feed'),
+    cageCardsEnabled: moduleOn('cage-cards'),
+    qrCodesEnabled: moduleOn('qr-codes'),
+    tasksEnabled: moduleOn('tasks', true),
     ...over,
   };
 }

@@ -181,7 +181,7 @@ const mocks = vi.hoisted(() => {
       state.meta = { ...state.meta, lastBackedUpAtIso: '2026-11-29T09:00:00.000Z' };
       return state.meta;
     }),
-    snooze: vi.fn((_days: number) => {
+    snooze: vi.fn((_days = 7) => {
       state.meta = { ...state.meta, snoozedUntilMs: 1_800_000_000_000 };
       return state.meta;
     }),
@@ -334,11 +334,55 @@ async function waitForPortSettled<T>(
   return value as T;
 }
 
+function vetDocsPort(): React.ComponentProps<typeof HealthReferencePanel>['vetDocs'] {
+  return {
+    getVetDocsFolderStatus: mocks.getStatus,
+    connectVetDocsFolder: mocks.connect,
+    reauthorizeVetDocsFolder: mocks.reauthorize,
+    refreshVetDocsFolderScan: mocks.refresh,
+    disconnectVetDocsFolder: mocks.disconnect,
+    saveVetDocsLocationNote: mocks.saveNote,
+    markVetDocsBackedUpNow: mocks.markBackedUp,
+    snoozeVetDocsBackupReminder: mocks.snooze,
+    setVetDocsReminderIntervalDays: mocks.setIntervalDays,
+    readVetPdfFromHandle: mocks.readPdf,
+    subscribeVetDocsMetaChange: () => () => undefined,
+    subscribeRestrictedWikiSourcesChange: () => () => undefined,
+    subscribePreferredWikiSourcesChange: () => () => undefined,
+    subscribeAllowedWikiLanguagesChange: () => () => undefined,
+    readAllowedWikiLanguages: () => mocks.state.languages,
+    readPreferredWikiSources: () => mocks.state.preferred,
+    readRestrictedWikiSources: () => mocks.state.restricted,
+    addCustomRestrictedWikiSource: mocks.addRestricted,
+    removeCustomRestrictedWikiSource: mocks.removeRestricted,
+    addCustomPreferredWikiSource: mocks.addPreferred,
+    removeCustomPreferredWikiSource: mocks.removePreferred,
+  };
+}
+
+function hostProps() {
+  return {
+    isOnline: navigator.onLine !== false,
+    offlineLinkMessage: 'Turn off Manual Offline Mode to open links.',
+    vetDocs: vetDocsPort(),
+    openExternalUrl: (url: string, purpose: string) =>
+      Boolean(mocks.bridge.openExternalUrl?.(url, purpose)),
+    downloadPdf: (name: string, blob: Blob) => mocks.downloadBlobDirect(name, blob),
+  };
+}
+
 function renderPanel(
   props: Partial<React.ComponentProps<typeof HealthReferencePanel>> = {}
 ) {
   const onStatusNotice = vi.fn();
-  render(<HealthReferencePanel speciesName={speciesName} onStatusNotice={onStatusNotice} {...props} />);
+  render(
+    <HealthReferencePanel
+      speciesName={speciesName}
+      onStatusNotice={onStatusNotice}
+      {...hostProps()}
+      {...props}
+    />
+  );
   return { onStatusNotice };
 }
 
@@ -820,7 +864,12 @@ describe('HealthReferencePanel veterinary PDF folder', () => {
   it('renders only the requested section in the modal and closes by button and backdrop', () => {
     const onClose = vi.fn();
     const { unmount } = render(
-      <HealthReferenceModal speciesName={speciesName} initialSection="pdfs" onClose={onClose} />
+      <HealthReferenceModal
+        speciesName={speciesName}
+        initialSection="pdfs"
+        onClose={onClose}
+        {...hostProps()}
+      />
     );
     expect(
       screen.getByRole('dialog', {
@@ -834,7 +883,7 @@ describe('HealthReferencePanel veterinary PDF folder', () => {
     unmount();
 
     render(
-      <HealthReferenceModal speciesName={speciesName} onClose={onClose} />
+      <HealthReferenceModal speciesName={speciesName} onClose={onClose} {...hostProps()} />
     );
     const dialog = screen.getByRole('dialog');
     fireEvent.mouseDown(dialog.parentElement as HTMLElement);

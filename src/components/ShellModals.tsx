@@ -61,6 +61,13 @@ import {
   isModulePanelOn,
   subscribeSandboxModuleOverrides,
 } from '@app/moduleHiderIds';
+import { usePlatformBridge } from '@app/PlatformBridgeContext';
+import * as vetDocsPort from '../app/ports/vetDocsFolder';
+import {
+  MANUAL_OFFLINE_LINK_MESSAGE,
+  useConnectivityStatus,
+} from '../app/ports/storageProtection';
+import { downloadBlobDirect } from '@utils/webFileActions';
 import { ArrowRight, X } from 'lucide-react';
 import { Suspense, useEffect, useSyncExternalStore } from 'react';
 
@@ -127,6 +134,8 @@ export function AppShellModals({ deps }: { deps: AppShellModalDeps }) {
   } = deps;
   // C15: before setup finishes, the Getting Started wizard owns the screen. Herd from the phone or
   // desktop nav sets the picker flag; close it at once so the picker never stacks over the setup card.
+  const connectivity = useConnectivityStatus();
+  const platformBridge = usePlatformBridge();
   const gettingStartedOpen = evaluateSetupState(snapshot).needsGettingStarted;
   // Hidden by default: the lazy banner mounts only while the read-only-safe-mode module is on, so
   // a keeper build does not even request its chunk until the Developer toggle or ?safe=1 turns it on.
@@ -259,6 +268,13 @@ export function AppShellModals({ deps }: { deps: AppShellModalDeps }) {
               speciesName={activeSpeciesName}
               initialSection={healthReferenceSection}
               onClose={() => setHealthReferenceSection(null)}
+              isOnline={connectivity.navigatorOnline}
+              offlineLinkMessage={MANUAL_OFFLINE_LINK_MESSAGE}
+              vetDocs={vetDocsPort}
+              openExternalUrl={(url, purpose) =>
+                Boolean(platformBridge.openExternalUrl?.(url, purpose))
+              }
+              downloadPdf={(fileName, blob) => downloadBlobDirect(fileName, blob)}
             />
           </Suspense>
         </RouteErrorBoundary>

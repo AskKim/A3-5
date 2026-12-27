@@ -59,6 +59,8 @@ import {
   parseCurrencyInputToCents,
 } from './economics/ledgerDrafts';
 import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
+import { useTabListKeyboard } from '../hooks/useTabListKeyboard';
+import { isAppRouteEnabled } from '@app/ModuleHider';
 import { getImageOptimizerPort } from '../app/ports/imageOptimizer';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { useAsyncKeyedLock, useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
@@ -178,6 +180,10 @@ export function EconomicsLedgerScreen({
   const projectSubmitLock = useAsyncSubmitLock();
   const feedLogSubmitLock = useAsyncSubmitLock();
   const deleteLock = useAsyncKeyedLock();
+  const onTabKeyDown = useTabListKeyboard();
+
+  const youth4hBooksEnabled = isAppRouteEnabled('youth-4h-books');
+  const youthFfaBooksEnabled = isAppRouteEnabled('youth-ffa-books');
 
   // Accessible dialogs
   const ledgerDialogRef = useAccessibleDialog({
@@ -607,6 +613,9 @@ export function EconomicsLedgerScreen({
           activeData,
           settings,
           onBackToHub,
+          youth4hBooksEnabled,
+          youthFfaBooksEnabled,
+          onTabKeyDown,
         }}
       />
 
@@ -698,6 +707,8 @@ export function EconomicsLedgerScreen({
           speciesProfile,
           settings,
           onDeleteYouthProjectBook,
+          youth4hBooksEnabled,
+          youthFfaBooksEnabled,
         }}
       />
 
@@ -754,6 +765,8 @@ export function EconomicsLedgerScreen({
           speciesProfile,
           weightUnit,
           youthProjectBooks,
+          youth4hBooksEnabled,
+          youthFfaBooksEnabled,
         }}
       />
     </div>

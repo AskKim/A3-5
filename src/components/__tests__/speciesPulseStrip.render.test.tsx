@@ -324,7 +324,7 @@ describe('SpeciesPulseStrip all route-gated tiles and counters', () => {
     expect(screen.getByText('0 waitlist · 0 holds')).toBeTruthy();
     expect(screen.getByText('0 entries')).toBeTruthy();
     expect(screen.getByText('0 shows · 0 clubs')).toBeTruthy();
-    expect(screen.getByText('0 ledger · 0 yield · 0 4-H')).toBeTruthy();
+    expect(screen.getByText('0 ledger · 0 yield')).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: new RegExp(`${speciesProfile.name} Herd`) }));
     fireEvent.click(screen.getByRole('button', { name: new RegExp(`${speciesProfile.birthEventLabel}s`) }));
@@ -332,7 +332,7 @@ describe('SpeciesPulseStrip all route-gated tiles and counters', () => {
     fireEvent.click(screen.getByRole('button', { name: /Memo Pad/ }));
     fireEvent.click(screen.getByRole('button', { name: /Personal Journal/ }));
     fireEvent.click(screen.getByRole('button', { name: /Feed & Lot Ledger/ }));
-    fireEvent.click(screen.getByRole('button', { name: /Economics & 4-H Ledger/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Economics & Yields/ }));
     fireEvent.click(screen.getByRole('button', { name: /Client CRM & Deposits/ }));
     fireEvent.click(screen.getByRole('button', { name: /Judge's Notebook/ }));
     fireEvent.click(screen.getByRole('button', { name: /Printable Binder/ }));
@@ -401,11 +401,11 @@ describe('SpeciesPulseStrip all route-gated tiles and counters', () => {
     expect(screen.getByText('0 waitlist · 0 holds')).toBeTruthy();
     expect(screen.getByText('0 entries')).toBeTruthy();
     expect(screen.getByText('0 shows · 0 clubs')).toBeTruthy();
-    expect(screen.getByText('0 ledger · 0 yield · 0 4-H')).toBeTruthy();
+    expect(screen.getByText('0 ledger · 0 yield')).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: /Bench Mode/ }));
     fireEvent.click(screen.getByRole('button', { name: /Feed & Lot Ledger/ }));
-    fireEvent.click(screen.getByRole('button', { name: /Economics & 4-H Ledger/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Economics & Yields/ }));
     fireEvent.click(screen.getByRole('button', { name: /Client CRM & Deposits/ }));
     fireEvent.click(screen.getByRole('button', { name: /Printable Binder/ }));
     fireEvent.click(screen.getByRole('button', { name: /Memo Pad/ }));
@@ -459,6 +459,21 @@ describe('SpeciesPulseStrip all route-gated tiles and counters', () => {
     expect(grid?.className).toContain('auto-fit');
     expect(grid?.className).toContain('minmax(10.5rem,1fr)');
     expect(grid?.className).not.toContain('sm:grid-cols-4');
+  });
+
+  it('names the youth project book count and label only while a youth module is on', () => {
+    enableAllRoutes();
+    renderStrip(vi.fn(), { activeData: activeDataFrom(snapshot, speciesProfile.name) });
+    expect(screen.getByRole('button', { name: /Economics & Yields/ })).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/4-H|FFA/);
+    cleanup();
+
+    ENABLED_ROUTES.add('youth-4h-books');
+    renderStrip(vi.fn(), { activeData: activeDataFrom(snapshot, speciesProfile.name) });
+    expect(screen.getByRole('button', { name: /Economics & 4-H Ledger/ })).toBeTruthy();
+    expect(screen.getByText(/ledger · \d+ yield · \d+ 4-H$/)).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/FFA/);
+    ENABLED_ROUTES.delete('youth-4h-books');
   });
 
   it('hides the health tile when its route is off or its callback is absent', () => {

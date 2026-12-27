@@ -62,7 +62,8 @@ describe('ReportsScreen', () => {
       />
     );
 
-    expect(document.body.textContent).toMatch(/28 reports · Unit: Pounds & Oz/);
+    expect(document.body.textContent).toMatch(/27 reports · Unit: Pounds & Oz/);
+    expect(document.body.textContent).not.toMatch(/4-H|FFA/i);
     expect(document.body.textContent).not.toContain('lbs_oz');
     expect(screen.getAllByText('Rabbit Roster Report').length).toBeGreaterThan(0);
 
@@ -88,7 +89,7 @@ describe('ReportsScreen', () => {
 
         const directory = screen.getByRole('region', { name: `${speciesName} Reports Directory` });
         const rows = within(directory).getAllByRole('button');
-        expect(rows.length).toBe(28);
+        expect(rows.length).toBe(27);
         for (const row of rows) {
           // The row wraps its icon, text and chevron; the text column can wrap below the icon.
           expect(row.className).toContain('flex-wrap');

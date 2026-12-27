@@ -87,11 +87,23 @@ export function ShortcutsHelpDialog({
   const entries = SHORTCUT_HELP_ENTRIES.filter(
     (entry) => entry.route === undefined || isRouteEnabled(entry.route)
   ).map((entry) => {
+    let label = entry.label;
     let desc = entry.desc;
     if (entry.route === 'bench' && !isRouteEnabled('cages')) {
       desc = 'Fast sequential animal entry for weights, BCS & nail trims';
     } else if (entry.route === 'breeding' && !isRouteEnabled('genetics')) {
       desc = 'Log pairings, record births & schedule tasks';
+    } else if (entry.route === 'economics') {
+      const youth4hEnabled = isRouteEnabled('youth-4h-books');
+      const youthFfaEnabled = isRouteEnabled('youth-ffa-books');
+      if (!youth4hEnabled && !youthFfaEnabled) {
+        label = 'Economics & Yields';
+        desc = 'Expenses, receipts, P&L margins, meat/pelt yields & mileage tax';
+      } else if (!(youth4hEnabled && youthFfaEnabled)) {
+        const org = youth4hEnabled ? '4-H' : 'FFA';
+        label = `Economics & ${org} Ledger`;
+        desc = `Expenses, receipts, P&L margins, meat/pelt yields, mileage tax & ${org} books`;
+      }
     } else if (
       entry.route === 'importExport' &&
       !isRouteEnabled('p2p-sync') &&
@@ -101,7 +113,9 @@ export function ShortcutsHelpDialog({
     } else if (entry.route === 'settings' && !isRouteEnabled('calendar')) {
       desc = 'App preferences, appearance & diagnostics';
     }
-    return desc === entry.desc ? entry : { ...entry, desc };
+    return label === entry.label && desc === entry.desc
+      ? entry
+      : { ...entry, label, desc };
   });
   const docsEnabled = isRouteEnabled('documentation');
 

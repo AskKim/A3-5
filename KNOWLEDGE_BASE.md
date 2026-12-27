@@ -124,15 +124,15 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 871 TypeScript/TSX/CSS files, 271,996 lines.
-- **Tests:** 769 test files, 211,511 lines, run by Vitest.
+- **Source files:** 871 TypeScript/TSX/CSS files, 272,271 lines.
+- **Tests:** 769 test files, 211,768 lines, run by Vitest.
 - **Module split:** 970 non-test modules — 111 reusable framework modules (engine, features, reusable utils) and 859 content-specific modules.
 - **npm scripts:** 105 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 416 | 122,523 |
-| `src/domain/` | 204 | 84,513 |
+| `src/components/` | 416 | 122,781 |
+| `src/domain/` | 204 | 84,530 |
 | `src/storage/` | 50 | 25,198 |
 | `src/hooks/` | 119 | 21,590 |
 | `src/app/` | 64 | 9,473 |
@@ -239,7 +239,7 @@ A route that is not deep-linkable is reachable by in-app navigation only: a `?ro
 | `calendar` | Calendar | yes | hidden | `src/components/routes/calendar.tsx` | 46 |
 | `pedigree` | Pedigree Explorer | yes | active | `src/components/routes/pedigree.tsx` | 58 |
 | `feed` | Feed Ledger | no | hidden | `src/components/routes/feed.tsx` | 44 |
-| `economics` | Economics & 4-H Ledger | yes | hidden | `src/components/routes/economics.tsx` | 43 |
+| `economics` | Economics & Yields | yes | hidden | `src/components/routes/economics.tsx` | 43 |
 | `crm` | Client CRM & Waitlist | no | hidden | `src/components/routes/crm.tsx` | 43 |
 | `reports` | Reports | yes | hidden | `src/components/routes/reports.tsx` | 35 |
 | `memo` | Memo Pad | yes | active | `src/components/routes/memo.tsx` | 50 |

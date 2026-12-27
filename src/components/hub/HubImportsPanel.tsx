@@ -23,6 +23,7 @@ import type {
   PlatformImportPreview,
 } from '../../domain/importers/importerTypes';
 import { AnimalPhoto, WorkspaceSnapshot } from '../../domain/models';
+import { isAppRouteEnabled } from '../../app/ModuleHider';
 import { DeviceCapabilityController } from '../../app/ports/deviceCapabilityDetector';
 import { ExternalImporterPanel } from '../ExternalImporterPanel';
 import { SaveFailureNotice } from '../SaveFailureNotice';
@@ -200,6 +201,15 @@ export function HubImportsPanel({
   sqliteFileRef,
   stagedOcrPreview,
 }: HubImportsPanelProps) {
+  const youth4hBooksEnabled = isAppRouteEnabled('youth-4h-books');
+  const youthFfaBooksEnabled = isAppRouteEnabled('youth-ffa-books');
+  const youthBooksEnabled = youth4hBooksEnabled || youthFfaBooksEnabled;
+  const youthBooksLabel = [
+    youth4hBooksEnabled ? '4-H' : null,
+    youthFfaBooksEnabled ? 'FFA' : null,
+  ]
+    .filter((org): org is '4-H' | 'FFA' => org !== null)
+    .join(' / ');
   // A refused file leaves the reason under the keeper's keyboard: the alert takes focus, so the next
   // Tab reaches the Merge and Restore doors instead of jumping back to the top of the page. Focusing
   // only on a change keeps a section switch from stealing focus.
@@ -828,13 +838,17 @@ export function HubImportsPanel({
               restoreInspection.feedAllocationCount > 0 ||
               restoreInspection.ledgerEntryCount > 0 ||
               restoreInspection.processingLogCount > 0 ||
-              restoreInspection.youthProjectBookCount > 0) && (
+              (youthBooksEnabled && restoreInspection.youthProjectBookCount > 0)) && (
               <div className={`${STAT_CARD_CLASS} text-base font-mono tabular-nums ${M} flex flex-wrap gap-x-4 gap-y-1`}>
                 <span>Feed Lots: {restoreInspection.feedBatchCount}</span>
                 <span>Feed Logs: {restoreInspection.feedAllocationCount}</span>
                 <span>Ledger: {restoreInspection.ledgerEntryCount}</span>
                 <span>Processing: {restoreInspection.processingLogCount}</span>
-                <span>4-H / FFA: {restoreInspection.youthProjectBookCount}</span>
+                {youthBooksEnabled && (
+                  <span>
+                    {youthBooksLabel}: {restoreInspection.youthProjectBookCount}
+                  </span>
+                )}
               </div>
             )}
 
