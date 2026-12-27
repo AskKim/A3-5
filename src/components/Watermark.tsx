@@ -84,7 +84,7 @@ export function Watermark(props: PhotoWatermarkPanelProps) {
 function PhotoWatermarkPanelInner({
   farm,
   set,
-  setCard,
+  c: setCard,
 }: NonNullable<PhotoWatermarkPanelProps['mark']>) {
   const baseId = useId();
   const [open, setOpen] = useState(false);
@@ -95,10 +95,7 @@ function PhotoWatermarkPanelInner({
 
   const emitCard = (nextLanguage: PrintCardLanguage) => {
     const labels = getPrintCardLabels(nextLanguage);
-    setCard?.({
-      lang: nextLanguage,
-      localize: (html: string) => applyPrintCardLabels(html, labels, nextLanguage),
-    });
+    setCard?.({ l: (html: string) => applyPrintCardLabels(html, labels, nextLanguage) });
   };
 
   useEffect(() => {

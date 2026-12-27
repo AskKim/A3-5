@@ -91,21 +91,17 @@ describe('Watermark', () => {
     const setCard = vi.fn();
     render(
       <Watermark
-        mark={{ set: onChange, farm: 'Oak Farm', setCard }}
+        mark={{ set: onChange, farm: 'Oak Farm', c: setCard }}
       />
     );
     const select = screen.getByLabelText('Card Language (print only)') as HTMLSelectElement;
     expect(select.value).toBe('en');
-    expect(setCard).toHaveBeenCalledWith(expect.objectContaining({ lang: 'en' }));
+    expect(typeof setCard.mock.calls.at(-1)?.[0]?.l).toBe('function');
 
     fireEvent.change(select, { target: { value: 'es' } });
     expect(select.value).toBe('es');
-    const emitted = setCard.mock.calls.at(-1)?.[0] as {
-      lang: string;
-      localize: (html: string) => string;
-    };
-    expect(emitted.lang).toBe('es');
-    const localized = emitted.localize('<html lang="en"><strong>DOB:</strong> Willow</html>');
+    const emitted = setCard.mock.calls.at(-1)?.[0] as { l: (html: string) => string };
+    const localized = emitted.l('<html lang="en"><strong>DOB:</strong> Willow</html>');
     expect(localized).toContain('<html lang="es">');
     expect(localized).toContain('<strong>F. nac.:</strong>');
     expect(localized).toContain('Willow');

@@ -50,7 +50,7 @@ export interface PrintPreviewModalProps {
   mark?: {
     farm: string;
     set: (html: string) => void;
-    setCard?: (value: { lang: string; localize: (html: string) => string }) => void;
+    c?: (value: { l: (html: string) => string }) => void;
   };
   extraToolbarContent?: ReactNode;
   mailtoUrl?: string;

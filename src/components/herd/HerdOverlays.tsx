@@ -189,8 +189,8 @@ export function HerdOverlays({ deps }: { deps: HerdOverlaysDeps }) {
   });
   const pendingRecoveryPopRef = useRef<(() => void) | null>(null);
   const [watermark, setWatermark] = useState('');
-  const [card, setCard] = useState<{ lang: string; localize: (html: string) => string } | null>(null);
-  const localizeCard = (html: string) => card?.localize(html) || html;
+  const [card, setCard] = useState<{ l: (html: string) => string } | undefined>();
+  const localizeCard = (html: string) => (card ? card.l(html) : html);
   useEffect(
     () => () => {
       if (pendingRecoveryPopRef.current && typeof window !== 'undefined') {
@@ -578,7 +578,7 @@ export function HerdOverlays({ deps }: { deps: HerdOverlaysDeps }) {
             ? {
                 farm: settings.workspaceName || settings.breederName || '',
                 set: setWatermark,
-                setCard,
+                c: setCard,
               }
             : undefined
         }
