@@ -341,11 +341,9 @@ export function buildIcsCalendarForTasks(
   );
   const datedTasks = tasks.filter((t) => dateOk(t.dueDateIso));
   const datedShows = (context?.shows || []).filter((s) => dateOk(s.eventDateIso));
-  if (datedTasks.length === 0 && datedShows.length === 0 && skippedTasks.length === 0) {
-    return null;
-  }
+  if (!datedTasks.length && !datedShows.length && !skippedTasks.length) return null;
   const warnings = skippedTasks.map(
-    (task) => `Skipped "${(task.title || '').trim() || 'Untitled task'}": no next day.`
+    (task) => `Skipped "${(task.title || '').trim() || 'Task'}": no next day.`
   );
   const [hourStr, minStr] = isAllDay ? ['08', '00'] : config.reminderTimeLocal.split(':');
   const startHour = Number(hourStr);
@@ -360,13 +358,12 @@ export function buildIcsCalendarForTasks(
   // One date span rule for every entry in the feed, so a show day is formatted exactly like a chore.
   const formatEventSpan = (dateIso: string): { dtStartLine: string; dtEndLine: string } => {
     const endDateIso = endDayRollover > 0 ? addDaysIso(dateIso, endDayRollover) : dateIso;
-    const allDayEndIso = addDaysIso(dateIso, 1);
     return {
       dtStartLine: isAllDay
         ? `DTSTART;VALUE=DATE:${dateIso.replace(/-/g, '')}`
         : `DTSTART:${formatLocalFloatingDateTime(dateIso, startHour, startMin)}`,
       dtEndLine: isAllDay
-        ? `DTEND;VALUE=DATE:${allDayEndIso.replace(/-/g, '')}`
+        ? `DTEND;VALUE=DATE:${addDaysIso(dateIso, 1).replace(/-/g, '')}`
         : `DTEND:${formatLocalFloatingDateTime(endDateIso, endHour, endMin)}`,
     };
   };

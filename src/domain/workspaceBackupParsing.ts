@@ -831,7 +831,7 @@ export function parseWorkspaceBackupHerdRecords(
     .filter((p: AnimalPhoto | null): p is AnimalPhoto => Boolean(p));
 
   if (invalidDates > 0) {
-    warnings.push(`${invalidDates} invalid date(s) blanked.`);
+    warnings.push(`${invalidDates} invalid date(s).`);
   }
 
   return { cages, breedings, tasks, careLogs, shows, animalPhotos };

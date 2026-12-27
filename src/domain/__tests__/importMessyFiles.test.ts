@@ -153,7 +153,7 @@ describe('restored task, breeding and care-log dates', () => {
     expect(snapshot.careLogs.find((l) => l.id === 'l-bad')?.dateIso).toBe('');
     expect(snapshot.careLogs.find((l) => l.id === 'l-good')?.dateIso).toBe('2026-03-01');
     expect(readWarnings.join(' ')).toContain(
-      '3 invalid date(s) blanked'
+      '3 invalid date(s).'
     );
   });
 });

@@ -15,13 +15,6 @@ import { useEffect, useState, type SetStateAction } from 'react';
 import { useConnectivityStatus } from '../app/ports/storageProtection';
 import { todayDateIso } from '../domain/models';
 
-function msToNextMidnight(): number {
-  const now = Date.now();
-  const midnight = new Date(now);
-  midnight.setHours(24, 0, 0, 0);
-  return midnight.getTime() - now + 50;
-}
-
 /** Today's local date, refreshed at local midnight, on tab visibility, and on a clock-skew change. */
 export function useTodayDateIso(): string {
   useConnectivityStatus();
@@ -31,8 +24,8 @@ export function useTodayDateIso(): string {
     let timer: ReturnType<typeof setTimeout>;
     const sync = () => {
       clearTimeout(timer);
-      if (!document.hidden) setTodayIso(todayDateIso());
-      timer = setTimeout(sync, msToNextMidnight());
+      setTodayIso(todayDateIso());
+      timer = setTimeout(sync, new Date().setHours(24, 0, 0, 0) - Date.now() + 50);
     };
     sync();
     document.addEventListener('visibilitychange', sync);
