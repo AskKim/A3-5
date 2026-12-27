@@ -306,12 +306,12 @@ export function HerdListCard({
                             // `basis-full` gives the name its own line on a phone, so the status
                             // badges cannot squeeze it into a two-character column; from `sm` up the
                             // row is wide enough to keep the one-line layout it had.
-                            className={`hn font-medium text-sm break-words line-clamp-3 basis-full sm:basis-auto sm:line-clamp-1${hasVeryLongWord(a.name) ? ' hlong' : ''}`}
+                            className={`hn font-medium text-sm break-words basis-full sm:basis-auto ${hasVeryLongWord(a.name) ? 'hlong' : 'line-clamp-3 sm:line-clamp-1'}`}
                           >
                             {a.name}
                           </span>
                           {a.tattoo && (
-                            <span className="hg font-mono text-xs text-(--workspace-muted) shrink-0">
+                            <span title={a.tattoo} className="hg font-mono text-xs text-(--workspace-muted) min-w-0 max-w-full break-words">
                               {a.tattoo}
                             </span>
                           )}

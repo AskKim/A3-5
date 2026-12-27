@@ -282,7 +282,7 @@ export function HomeSpeciesScreen({
       {/* Workspace title header. The page title comes first, then the pre-alpha notice. (ALLSPECIES-HEADER-ORDER-1) */}
       <section className="space-y-3.5">
         <div className="space-y-1.5 max-w-2xl">
-          <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-balance pt-1">
+          <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-balance break-words pt-1">
             {snapshot.settings.workspaceName || 'My Workspace'}
           </h2>
           {/* Early-testing warning: always on home, daily use included — never gated
