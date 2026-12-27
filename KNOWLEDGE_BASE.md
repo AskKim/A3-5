@@ -1199,7 +1199,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:keep-off` | `tsx scripts/verify-keep-off-modules.ts` |
 | `npm run verify:fixtures` | `tsx scripts/verify-fixtures.ts` |
 | `npm run verify:active-adapter` | `tsx scripts/verify-active-adapter-imports.ts` |
-| `npm run verify:docs` | `tsx scripts/verify-structure.ts && tsx scripts/verify-licence.ts && tsx scripts/verify-rule-duplication.ts` |
+| `npm run verify:docs` | `tsx scripts/verify-structure.ts && tsx scripts/verify-licence.ts && tsx scripts/verify-rule-duplication.ts && tsx scripts/agent-rules.ts --check` |
 | `npm run audit:docs` | `tsx scripts/audit-docs.ts` |
 | `npm run verify:layers` | `tsx scripts/audit-layers.ts` |
 | `npm run verify:extraction` | `tsx scripts/rehearse-engine-extraction.ts` |

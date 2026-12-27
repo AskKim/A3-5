@@ -32,7 +32,7 @@
     "verify:keep-off": "tsx scripts/verify-keep-off-modules.ts",
     "verify:fixtures": "tsx scripts/verify-fixtures.ts",
     "verify:active-adapter": "tsx scripts/verify-active-adapter-imports.ts",
-    "verify:docs": "tsx scripts/verify-structure.ts && tsx scripts/verify-licence.ts && tsx scripts/verify-rule-duplication.ts",
+    "verify:docs": "tsx scripts/verify-structure.ts && tsx scripts/verify-licence.ts && tsx scripts/verify-rule-duplication.ts && tsx scripts/agent-rules.ts --check",
     "audit:docs": "tsx scripts/audit-docs.ts",
     "verify:layers": "tsx scripts/audit-layers.ts",
     "verify:extraction": "tsx scripts/rehearse-engine-extraction.ts",
