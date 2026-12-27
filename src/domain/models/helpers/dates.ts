@@ -205,6 +205,29 @@ export function parseIsoDateParts(dateIso: string): [number, number, number] | n
   return dateIso.split('-').map(Number) as [number, number, number];
 }
 
+/**
+ * Whole calendar months between two `YYYY-MM-DD` dates, clamped at month ends (Jan 31 → Feb 28 is
+ * one month, not zero). Returns `null` for a malformed date. Use this whenever a rule is written in
+ * calendar months; dividing days by an average month length overshoots real month spans and turns an
+ * exact six-month anniversary into "five and a bit".
+ */
+export function calendarMonthsBetweenIso(earlierIso: string, laterIso: string): number | null {
+  if (!YMD_DATE.test(earlierIso) || !YMD_DATE.test(laterIso)) {
+    return null;
+  }
+  const [y1, m1, d1] = earlierIso.split('-').map(Number);
+  const [y2, m2, d2] = laterIso.split('-').map(Number);
+  const t1 = Date.UTC(y1, m1 - 1, d1);
+  const t2 = Date.UTC(y2, m2 - 1, d2);
+  if (!Number.isFinite(t1) || !Number.isFinite(t2)) return null;
+  let months = (y2 - y1) * 12 + (m2 - m1);
+  // Day-of-month clamping: the later date must have reached the same day, or the month's last day
+  // when the birth date is the 29th-31st and the target month is shorter.
+  const daysInTargetMonth = new Date(Date.UTC(y2, m2, 0)).getUTCDate();
+  if (d2 < Math.min(d1, daysInTargetMonth)) months -= 1;
+  return months;
+}
+
 /** Moves an ISO calendar day by whole months, clamping the day to the target month. */
 function shiftIsoDateByMonths(dateIso: string, months: number): string {
   const parts = parseIsoDateParts(dateIso);

@@ -27,6 +27,7 @@ import {
   YMD_DATE,
 } from './models';
 import { calendarMonthsBetweenIso } from './woolFiber';
+import { showClassCountForBreed } from './arbaBreeds';
 import { defaultHtmlMetaTags, renderHtmlDocument } from '@engine/render/htmlDocument';
 
 export type ShowEntryDivision = 'Open' | 'Youth';
@@ -89,8 +90,13 @@ export function suggestShowClassLabel(
   if (months === null || months < 0) {
     return 'Open / Verify';
   }
-  // Calendar months, not an average-month division: on the exact 3/6/8-month anniversaries the
-  // bracket must already be the older class, since the rule is written in whole months.
+  // Calendar months, not an average-month division: on the exact anniversaries the bracket must
+  // already be the older class, since the ARBA rule is written in whole months.
+  if (showClassCountForBreed(animal.breed) === 4) {
+    if (months >= 6) return 'Senior';
+    if (months >= 3) return 'Junior';
+    return 'Pre-Junior';
+  }
   if (months >= 8) return 'Senior';
   if (months >= 6) return 'Intermediate';
   if (months >= 3) return 'Junior';
