@@ -7,18 +7,18 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 943
-- **Reusable Framework (non-content-specific):** 111 (11.8%)
+- **Total Non-Test Source Modules:** 946
+- **Reusable Framework (non-content-specific):** 111 (11.7%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 19
-- **Content-Specific Modules:** 832 (88.2%)
-  - Domain Engines (`src/domain/`): 195
-  - App Composition & Configs (`src/app/`): 61
+- **Content-Specific Modules:** 835 (88.3%)
+  - Domain Engines (`src/domain/`): 196
+  - App Composition & Configs (`src/app/`): 62
   - Storage Adapters & Workers (`src/storage/`): 50
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 115
-  - UI Screens & Modals (`src/components/`): 405
+  - UI Screens & Modals (`src/components/`): 406
   - Root Entry & Styles (`src/`): 5
 
 ```bash
@@ -164,9 +164,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (832)
+## 2. Content-Specific Modules (835)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (195)
+### Domain Engines & Compatibility Facades (`src/domain/`) (196)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -322,6 +322,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/reportGenerators/reports/stockReports.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/reportGenerators/reports/weightReports.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/reportGenerators/reportTypes.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/rescueBundleManifest.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/routePaths.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/runtimeCachePrune.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/sampleData.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -366,7 +367,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/workspaceBackupParsing.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/workspaceTidy.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 
-### Application Composition & Configs (`src/app/`, `@app/*`) (61)
+### Application Composition & Configs (`src/app/`, `@app/*`) (62)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -419,6 +420,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/app/ports/photoHydration.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/ports/pwaUpdateManager.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/ports/reminders.tsx` | Application-level species/domain configuration or dependency-injection wiring. |
+| `src/app/ports/rescueBundle.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/ports/storageProbes.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/ports/storageProtection.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/ports/storageStress.ts` | Application-level species/domain configuration or dependency-injection wiring. |
@@ -613,7 +615,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/workspaceStoreConcerns.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceStoreTypes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (405)
+### Content-Specific UI Screens & Modals (`src/components/`) (406)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -713,6 +715,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/development/HostTelemetryStrip.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/development/LogsSupportWorkspace.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/development/MaintenanceWorkspace.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/development/RescueBundlePanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/development/runtimeBrowserMatrix.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/development/RuntimeSyncWorkspace.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/development/StorageWorkspace.tsx` | Content-specific React screen, panel, or modal component. |
