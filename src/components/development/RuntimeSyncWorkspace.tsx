@@ -408,6 +408,10 @@ export function RuntimeSyncWorkspace({ deviceId, backupSyncStatus, cloudSyncStat
                         setUpdateCheckFeedback(
                           'Release Gate paused or revoked remote update installation.'
                         );
+                      } else if (res === 'unreachable') {
+                        setUpdateCheckFeedback(
+                          'Could not reach the update server. Showing the last known gate decision.'
+                        );
                       } else {
                         setUpdateCheckFeedback(`Update probe finished with status "${res}".`);
                       }
