@@ -225,13 +225,39 @@ describe('show class age brackets — calendar months, not average months', () =
     expect(calendarMonthsBetweenIso('not-a-date', '2025-01-01')).toBeNull();
   });
 
-  it('promotes on the exact three, six and eight month anniversaries', () => {
+  it('promotes on the exact three, six and eight month anniversaries for a six-class breed', () => {
     expect(bracketOn('2025-12-05', '2026-03-05')).toBe('Junior');
     expect(bracketOn('2025-12-05', '2026-03-04')).toBe('Pre-Junior');
     expect(bracketOn('2025-02-10', '2025-08-10')).toBe('Intermediate');
     expect(bracketOn('2025-02-10', '2025-08-09')).toBe('Junior');
     expect(bracketOn('2025-02-10', '2025-10-10')).toBe('Senior');
     expect(bracketOn('2025-02-10', '2025-10-09')).toBe('Intermediate');
+  });
+
+  it('skips Intermediate for a four-class breed and promotes to Senior at six months', () => {
+    const fourClassOn = (breed: string, birthDateIso: string, showDateIso: string) =>
+      suggestShowClassLabel(makeAnimal('a1', { breed, birthDateIso }), showDateIso);
+
+    expect(fourClassOn('Holland Lop', '2025-12-05', '2026-03-05')).toBe('Junior');
+    expect(fourClassOn('Holland Lop', '2025-12-05', '2026-03-04')).toBe('Pre-Junior');
+    expect(fourClassOn('Holland Lop', '2025-02-10', '2025-08-09')).toBe('Junior');
+    expect(fourClassOn('Holland Lop', '2025-02-10', '2025-08-10')).toBe('Senior');
+    expect(fourClassOn('Holland Lop', '2025-02-10', '2025-10-09')).toBe('Senior');
+    expect(fourClassOn('Mutt - Pet Type', '2025-02-10', '2025-08-10')).toBe('Senior');
+    expect(fourClassOn('Mutt - Wool Type', '2025-02-10', '2025-08-10')).toBe('Senior');
+    expect(fourClassOn('Some Unlisted Breed', '2025-02-10', '2025-08-10')).toBe('Senior');
+  });
+
+  it('keeps six-class rules for six-class breeds and the Meat and Giant mutts', () => {
+    const sixClassOn = (breed: string, birthDateIso: string, showDateIso: string) =>
+      suggestShowClassLabel(makeAnimal('a1', { breed, birthDateIso }), showDateIso);
+
+    expect(sixClassOn('New Zealand', '2025-02-10', '2025-08-10')).toBe('Intermediate');
+    expect(sixClassOn('Flemish Giant', '2025-02-10', '2025-10-10')).toBe('Senior');
+    expect(sixClassOn('Mutt - Meat Type', '2025-02-10', '2025-08-10')).toBe('Intermediate');
+    expect(sixClassOn('Mutt - Giant Type', '2025-02-10', '2025-08-10')).toBe('Intermediate');
+    // A missing breed falls back to six-class, today's behaviour.
+    expect(suggestShowClassLabel(makeAnimal('a1', { breed: '', birthDateIso: '2025-02-10' }), '2025-08-10')).toBe('Intermediate');
   });
 
   it('keeps the older assertions for a mid-month show date', () => {

@@ -13,7 +13,7 @@ import type { SpeciesProfile } from '../settingsAndSpecies';
 import type { Animal } from '../herdRecords';
 import { PREDEFINED_SPECIES_PRESETS } from '../speciesPresets';
 import { nowIsoUtc } from './clockAndIds';
-import { todayDateIso } from './dates';
+import { calendarMonthsBetweenIso, todayDateIso } from './dates';
 import { isSameSpecies } from './displayText';
 
 export function resolveSpeciesProfile(
@@ -115,7 +115,8 @@ export function resolveAgeStatus(
   const birthMs = Date.parse(`${birthDateIso}T00:00:00Z`);
   const refMs = Date.parse(`${referenceDateIso}T00:00:00Z`);
   if (!Number.isFinite(birthMs) || !Number.isFinite(refMs) || refMs < birthMs) return null;
-  const months = (refMs - birthMs) / (86_400_000 * 30.4375);
+  const months = calendarMonthsBetweenIso(birthDateIso, referenceDateIso);
+  if (months === null) return null;
   return months < juniorAgeMonthsForSpecies(profile) ? 'Kit' : 'Junior';
 }
 
