@@ -470,18 +470,10 @@ export async function parseExternalImportOffThread(
   return getPlatformImporterById(platformId).parse(inputs, lightSnapshot, options);
 }
 
-/** Builds the diagnostic support bundle off the main thread. */
+/** Builds the diagnostic support bundle after yielding, keeping its report text out of the archive worker. */
 export async function buildSupportBundleZipOffThread(
   params: SupportBundleBuildParams
 ): Promise<SupportBundleBuildResult> {
-  const workerPromise = runInWorker<SupportBundleBuildResult>((id) => ({
-    id,
-    kind: 'buildSupportBundleZip',
-    params,
-  }));
-  if (workerPromise) {
-    return workerPromise;
-  }
   await yieldToUiFrame();
   const { buildSupportBundleZipArchive } = await import('../domain/supportBundle');
   return buildSupportBundleZipArchive(params);

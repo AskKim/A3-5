@@ -23,8 +23,9 @@ import {
   notifyPageHide,
   resetBackgroundFreezeCoordinatorForTests,
 } from '../../storage/backgroundFreezeCoordinator';
+import { buildEmptyShellSnapshot } from '../models';
 import {
-  buildSupportBundleZipOffThread,
+  buildCompleteBackupZipOffThread,
   resetArchiveWorkerForTests,
   terminateIdleArchiveWorker,
 } from '../../storage/offThreadWorkerClient';
@@ -152,34 +153,7 @@ describe('IMP-053 release readiness — version sync, calendar math, worker free
 
     vi.stubGlobal('Worker', MockWorker);
 
-    const pendingPromise = buildSupportBundleZipOffThread({
-      entries: [],
-      includeData: false,
-      includePhotos: false,
-      summary: {
-        totalEntries: 0,
-        errorCount: 0,
-        memoryWarningCount: 0,
-        crashCount: 0,
-        oldestEntryIso: null,
-        newestEntryIso: null,
-        currentMemory: {
-          usedHeapBytes: null,
-          totalHeapBytes: null,
-          heapLimitBytes: null,
-          heapPercent: null,
-          deviceMemoryGb: null,
-        },
-        config: {
-          verboseEnabled: false,
-          retentionDays: 7,
-          supportEmail: 'support@example.invalid',
-        },
-        sessionId: 'test-session',
-        userAgent: 'vitest',
-        platformInfo: 'node',
-      },
-    });
+    const pendingPromise = buildCompleteBackupZipOffThread(buildEmptyShellSnapshot());
 
     expect(workerInstance).not.toBeNull();
     const firstMsg = postedMessages[0];

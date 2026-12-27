@@ -12,6 +12,7 @@
  */
 
 import type { Animal, BreedingRecord } from '../models';
+import { normalizePalpationResult, normalizeUltrasoundResult } from '../models';
 import { collectSampleManagedAnimalIds, kindlingBeforeParentBirthMessage } from '../models/helpers';
 import { MAX_CSV_ROWS, MAX_CSV_TEXT_BYTES } from '../inputSanitization';
 import { normalizeFlexibleDateIso } from '@engine/codecs/archiveAndCsvUtils';
@@ -32,6 +33,13 @@ interface KindlingImportRow {
   fosteredCount: number;
   weanedCount: number;
   notes: string;
+  projectedCoiPercent: number;
+  ultrasoundProjectedDueIso: string;
+  weanedDateIso: string;
+  ultrasoundResult: BreedingRecord['ultrasoundResult'];
+  ultrasoundFetalCount?: number;
+  palpationResult: BreedingRecord['palpationResult'];
+  palpationDateIso: string;
 }
 
 /** A row the import refused, in words a breeder can act on. */
@@ -152,6 +160,17 @@ function parseKindlingCsv(
     fostered: kindlingHeaderIndex('fostered'),
     weaned: kindlingHeaderIndex('weaned'),
     notes: kindlingHeaderIndex('notes'),
+    coi: kindlingHeaderIndex('coi_percent', 'projected_coi_percent', 'coi'),
+    usProjectedDue: kindlingHeaderIndex(
+      'us_projected_due_date',
+      'ultrasound_projected_due_date',
+      'projected_due_date_us'
+    ),
+    weanedDate: kindlingHeaderIndex('weaned_date', 'weaneddate'),
+    ultrasoundResult: kindlingHeaderIndex('ultrasound_result', 'scan_result'),
+    ultrasoundFetalCount: kindlingHeaderIndex('ultrasound_fetal_count', 'fetal_count'),
+    palpationResult: kindlingHeaderIndex('palpation_result'),
+    palpationDate: kindlingHeaderIndex('palpation_date', 'palpation_date_iso'),
   };
   const findAnimal = (
     ref: string,
@@ -197,19 +216,67 @@ function parseKindlingCsv(
       refuse(`row says species "${rowSpecies}" but the parents are ${dam.species}`); continue;
     }
     const dates = {
-      bred: value(cols.bred), due: value(cols.due), kindled: value(cols.kindled),
+      bred: value(cols.bred),
+      due: value(cols.due),
+      kindled: value(cols.kindled),
+      usProjected: value(cols.usProjectedDue),
+      weanedDate: value(cols.weanedDate),
+      palpationDate: value(cols.palpationDate),
     };
     const iso = {
       bred: normalizeFlexibleDateIso(dates.bred),
       due: normalizeFlexibleDateIso(dates.due),
       kindled: normalizeFlexibleDateIso(dates.kindled),
+      usProjected: normalizeFlexibleDateIso(dates.usProjected),
+      weanedDate: normalizeFlexibleDateIso(dates.weanedDate),
+      palpationDate: normalizeFlexibleDateIso(dates.palpationDate),
+    };
+    const dateLabels: Record<keyof typeof dates, string> = {
+      bred: 'bred',
+      due: 'due',
+      kindled: 'kindled',
+      usProjected: 'ultrasound projected due',
+      weanedDate: 'weaned',
+      palpationDate: 'palpation',
     };
     const badDate = (Object.keys(dates) as Array<keyof typeof dates>).find(
       (k) => dates[k] && !iso[k]
     );
-    if (badDate) { refuse(`${badDate} date "${dates[badDate]}" could not be read`); continue; }
+    if (badDate) { refuse(`${dateLabels[badDate]} date "${dates[badDate]}" could not be read`); continue; }
     if (iso.bred && iso.due && iso.due < iso.bred) { refuse('due date is before the bred date'); continue; }
     if (iso.bred && iso.kindled && iso.kindled < iso.bred) { refuse('kindled date is before the bred date'); continue; }
+    if (iso.bred && iso.usProjected && iso.usProjected < iso.bred) {
+      refuse('ultrasound projected due date is before the bred date');
+      continue;
+    }
+    const coiText = value(cols.coi).replace(/%$/, '').trim();
+    const projectedCoiPercent = coiText ? Number(coiText) : 0;
+    if (coiText && (!Number.isFinite(projectedCoiPercent) || projectedCoiPercent < 0 || projectedCoiPercent > 100)) {
+      refuse(`COI percent "${value(cols.coi)}" is not a number from 0 to 100`);
+      continue;
+    }
+    const fetalText = value(cols.ultrasoundFetalCount);
+    let ultrasoundFetalCount: number | undefined;
+    if (fetalText) {
+      const parsedFetal = kindlingCount(fetalText);
+      if (parsedFetal === null) {
+        refuse(`ultrasound fetal count "${fetalText}" is not a small whole number`);
+        continue;
+      }
+      ultrasoundFetalCount = parsedFetal;
+    }
+    const rawUltrasoundResult = value(cols.ultrasoundResult);
+    const ultrasoundResult = normalizeUltrasoundResult(rawUltrasoundResult);
+    if (rawUltrasoundResult && !ultrasoundResult) {
+      refuse(`ultrasound result "${rawUltrasoundResult}" is not Positive, Negative or Inconclusive`);
+      continue;
+    }
+    const rawPalpationResult = value(cols.palpationResult);
+    const palpationResult = normalizePalpationResult(rawPalpationResult);
+    if (rawPalpationResult && !palpationResult) {
+      refuse(`palpation result "${rawPalpationResult}" is not Probably pregnant, Probably not or Unsure`);
+      continue;
+    }
     const counts = {
       live: kindlingCount(value(cols.live)),
       stillborn: kindlingCount(value(cols.stillborn)),
@@ -248,6 +315,13 @@ function parseKindlingCsv(
       fosteredCount: counts.fostered as number,
       weanedCount: counts.weaned as number,
       notes: value(cols.notes),
+      projectedCoiPercent,
+      ultrasoundProjectedDueIso: iso.usProjected,
+      weanedDateIso: iso.weanedDate,
+      ultrasoundResult,
+      ...(ultrasoundFetalCount !== undefined ? { ultrasoundFetalCount } : {}),
+      palpationResult,
+      palpationDateIso: iso.palpationDate,
     });
   }
   return { rows: parsed, skipped };
@@ -315,7 +389,13 @@ export function planKindlingImport(
       fosteredCount: row.fosteredCount,
       weanedCount: row.weanedCount,
       offspringCreated: false,
-      projectedCoiPercent: 0,
+      projectedCoiPercent: row.projectedCoiPercent,
+      ...(row.ultrasoundProjectedDueIso ? { ultrasoundProjectedDueIso: row.ultrasoundProjectedDueIso } : {}),
+      ...(row.weanedDateIso ? { weanedDateIso: row.weanedDateIso } : {}),
+      ...(row.ultrasoundResult ? { ultrasoundResult: row.ultrasoundResult } : {}),
+      ...(row.ultrasoundFetalCount !== undefined ? { ultrasoundFetalCount: row.ultrasoundFetalCount } : {}),
+      ...(row.palpationResult ? { palpationResult: row.palpationResult } : {}),
+      ...(row.palpationDateIso ? { palpationDateIso: row.palpationDateIso } : {}),
       _rev: 1,
       createdAt: stamp.nowIso,
       updatedAt: stamp.nowIso,

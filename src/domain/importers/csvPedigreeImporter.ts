@@ -27,6 +27,7 @@ import {
   assertSchemaNotFromFuture,
   isAnimalArchived,
   normalizeAnimalStatus,
+  normalizeCullKind,
   normalizeOwnershipType,
   normalizeRufusLevel,
   readDeclaredSchemaVersion,
@@ -439,6 +440,14 @@ function importCsvPedigreeEntryPass1(
       };
       const cullDateIso = otherDate(pickField(row, 'cullDateIso'));
       const cullReason = sanitizeSingleLineText(pickField(row, 'cullReason'), 200);
+      const cullKindRaw = pickField(row, 'cullKind');
+      const cullKind = cullKindRaw ? normalizeCullKind(cullKindRaw) : undefined;
+      const forSale = parseBooleanCell(pickField(row, 'forSale'));
+      const askingPriceCents = parseCurrencyToCents(pickField(row, 'askingPriceCents'));
+      const saleNotes = sanitizePlainText(pickField(row, 'saleNotes'), 2000);
+      const photoCountRaw = pickField(row, 'photoCount');
+      const photoCount = /^\d+$/.test(photoCountRaw) ? Number(photoCountRaw) : 0;
+      const primaryPhotoFile = sanitizeSingleLineText(pickField(row, 'primaryPhotoFile'), 260);
       const soldDateIso = otherDate(pickField(row, 'soldDateIso'));
       const salePriceCents = parseCurrencyToCents(pickField(row, 'salePriceCents'));
       const buyerName = sanitizeSingleLineText(pickField(row, 'buyerName'), 140);
@@ -484,6 +493,10 @@ function importCsvPedigreeEntryPass1(
           culled,
           cullDateIso,
           cullReason,
+          ...(cullKind ? { cullKind } : {}),
+          ...(forSale !== undefined ? { forSale } : {}),
+          ...(askingPriceCents ? { askingPriceCents } : {}),
+          ...(saleNotes ? { saleNotes } : {}),
           soldDateIso,
           salePriceCents,
           buyerName,
@@ -499,6 +512,10 @@ function importCsvPedigreeEntryPass1(
         true,
         true
       );
+
+      if (photoCount > 0 && primaryPhotoFile) {
+        state.csvPhotoRefs.set(subject.id, primaryPhotoFile);
+      }
 
       pendingCsvParentRows.push({
         entryPath: entry.entryPath,
@@ -736,16 +753,9 @@ function stageZipPhotos(
   for (const tag of ambiguousTags) byTag.delete(tag);
   const staged: StagedImportedPhoto[] = [];
   const counts = new Map<string, number>();
-  let left = 0;
-  for (const image of images) {
-    const parts = image.baseName.replace(/\.[^.]+$/, '').split(/[_\s]+/);
-    const owner = parts
-      .map((part) => byTag.get(part.replace(/[^a-z0-9]/gi, '').toLowerCase()))
-      .find((animal) => animal);
-    if (!owner || !image.imageBytes) {
-      left++;
-      continue;
-    }
+  const remaining = [...images];
+  const stagePhoto = (owner: Animal, image: VirtualArchiveEntry) => {
+    if (!image.imageBytes) return;
     const index = counts.get(owner.id) ?? 0;
     counts.set(owner.id, index + 1);
     const already = (existingSnapshot.animalPhotos ?? []).filter((p) => p.animalId === owner.id);
@@ -762,6 +772,36 @@ function stageZipPhotos(
       mimeHint: image.mimeHint || 'image/jpeg',
       bytes: image.imageBytes,
     });
+  };
+
+  // The roster's Primary_Photo_File names a file that may carry no ear tag, so it is staged first.
+  for (const [animalId, wantedFile] of state.csvPhotoRefs) {
+    const owner = state.animalsById.get(animalId);
+    const wanted = wantedFile.trim().toLowerCase();
+    if (!owner || !wanted) continue;
+    const matchIndex = remaining.findIndex(
+      (image) =>
+        image.imageBytes &&
+        (image.baseName.toLowerCase() === wanted ||
+          image.entryPath.toLowerCase() === wanted ||
+          image.entryPath.toLowerCase().endsWith(`/${wanted}`))
+    );
+    if (matchIndex === -1) continue;
+    const [image] = remaining.splice(matchIndex, 1);
+    stagePhoto(owner, image);
+  }
+
+  let left = 0;
+  for (const image of remaining) {
+    const parts = image.baseName.replace(/\.[^.]+$/, '').split(/[_\s]+/);
+    const owner = parts
+      .map((part) => byTag.get(part.replace(/[^a-z0-9]/gi, '').toLowerCase()))
+      .find((animal) => animal);
+    if (!owner || !image.imageBytes) {
+      left++;
+      continue;
+    }
+    stagePhoto(owner, image);
   }
   if (left > 0) {
     state.warnings.push(
