@@ -6,30 +6,18 @@
  * PART 2 — FOR AI / DEVELOPERS: The care-log form concern split out of HerdScreen (R11 cluster A).
  */
 
-import { useEffect, useRef, useState } from 'react';
-import { useConnectivityStatus } from '../../app/ports/storageProtection';
-import { todayDateIso } from '../../domain/models';
+import { useRef, useState } from 'react';
+import { useDefaultDateIso, useTodayDateIso } from '../../hooks/useTodayDateIso';
 import type { CareLogType, UltrasoundResult, WeightUnit } from '../../domain/models';
 
 export function useHerdCareLogForm(effectiveWeightUnit: WeightUnit) {
-  // Subscribe so a load-time clock check that sets the skew refreshes the default date.
-  useConnectivityStatus();
-  const todayIso = todayDateIso();
+  const todayIso = useTodayDateIso();
   const [showLogForm, setShowLogForm] = useState(false);
   const [editingCareLogId, setEditingCareLogId] = useState<string | null>(null);
   const editingCareLogBaseRevRef = useRef<number | null>(null);
   const [logType, setLogType] = useState<CareLogType>('Weight Check');
   const [logTitle, setLogTitle] = useState('');
-  const [logDateIso, setLogDateIso] = useState(todayIso);
-  const lastDefaultLogDateRef = useRef(todayIso);
-  useEffect(() => {
-    const previousDefault = lastDefaultLogDateRef.current;
-    lastDefaultLogDateRef.current = todayIso;
-    // Move the default to the corrected today, but leave a date the keeper already changed alone.
-    if (previousDefault !== todayIso) {
-      setLogDateIso((current) => (current === previousDefault ? todayIso : current));
-    }
-  }, [todayIso]);
+  const [logDateIso, setLogDateIso, resetLogDateIso] = useDefaultDateIso(todayIso);
   const [logWeightInput, setLogWeightInput] = useState('');
   const [logWeightUnitOverride, setLogWeightUnit] = useState<WeightUnit | null>(null);
   const logWeightUnit = logWeightUnitOverride ?? effectiveWeightUnit;
@@ -47,7 +35,7 @@ export function useHerdCareLogForm(effectiveWeightUnit: WeightUnit) {
   const resetLogFields = () => {
     setEditingCareLogId(null);
     setLogType('Weight Check');
-    setLogDateIso(todayDateIso());
+    resetLogDateIso();
     setLogTitle('');
     setLogWeightInput('');
     setLogWeightUnit(null);

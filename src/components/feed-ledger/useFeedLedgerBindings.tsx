@@ -102,7 +102,7 @@ export function useFeedLedgerBindings({
   const [allocCustomLabel, setAllocCustomLabel] = useState('Whole Facility');
   const [allocQty, setAllocQty] = useState('');
   const [allocUnit, setAllocUnit] = useState('lbs');
-  const [allocDateIso, setAllocDateIso] = useState(todayDateIso());
+  const [allocDateIso, setAllocDateIso] = useState<string | null>(null);
   const [allocNotes, setAllocNotes] = useState('');
   const [syncLinkedCageFeed, setSyncLinkedCageFeed] = useState(true);
   const [allocFeedback, setAllocFeedback] = useState<string | null>(null);
@@ -550,7 +550,7 @@ export function useFeedLedgerBindings({
     activeTab,
     allocBatchId,
     allocCustomLabel,
-    allocDateIso,
+    allocDateIso: allocDateIso ?? todayDateIso(),
     allocFeedback,
     allocNotes,
     allocQty,

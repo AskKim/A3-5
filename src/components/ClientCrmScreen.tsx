@@ -111,11 +111,11 @@ export function ClientCrmScreen({
   const [reservationDraft, setReservationDraft] = useState<ReservationFormDraft | null>(null);
   const [paymentModalRes, setPaymentModalRes] = useState<AnimalReservation | null>(null);
   const [paymentAmountInput, setPaymentAmountInput] = useState('');
-  const [paymentDateInput, setPaymentDateInput] = useState(todayIso);
+  const [paymentDateInput, setPaymentDateInput] = useState<string | null>(null);
   const [paymentMethodInput, setPaymentMethodInput] = useState('');
 
   const [completeSaleRes, setCompleteSaleRes] = useState<AnimalReservation | null>(null);
-  const [completeSaleDate, setCompleteSaleDate] = useState(todayIso);
+  const [completeSaleDate, setCompleteSaleDate] = useState<string | null>(null);
   const [completeMarkAnimalSold, setCompleteMarkAnimalSold] = useState(true);
   const [completeRecordLedger, setCompleteRecordLedger] = useState(true);
 
@@ -452,7 +452,7 @@ export function ClientCrmScreen({
           : 0;
     setPaymentModalRes(res);
     setPaymentAmountInput(centsToInputString(defaultPaymentCents));
-    setPaymentDateInput(todayIso);
+    setPaymentDateInput(null);
     setPaymentMethodInput(res.paymentMethod || '');
   };
 
@@ -485,7 +485,7 @@ export function ClientCrmScreen({
 
   const openCompleteSaleModal = (res: AnimalReservation) => {
     setCompleteSaleRes(res);
-    setCompleteSaleDate(todayIso);
+    setCompleteSaleDate(null);
     setCompleteMarkAnimalSold(Boolean(res.animalId));
     setCompleteRecordLedger(true);
   };
@@ -640,13 +640,13 @@ export function ClientCrmScreen({
     setPaymentModalRes,
     paymentAmountInput,
     setPaymentAmountInput,
-    paymentDateInput,
+    paymentDateInput: paymentDateInput ?? todayIso,
     setPaymentDateInput,
     paymentMethodInput,
     setPaymentMethodInput,
     completeSaleRes,
     setCompleteSaleRes,
-    completeSaleDate,
+    completeSaleDate: completeSaleDate ?? todayIso,
     setCompleteSaleDate,
     completeMarkAnimalSold,
     setCompleteMarkAnimalSold,

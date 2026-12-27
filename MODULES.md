@@ -7,17 +7,17 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 962
+- **Total Non-Test Source Modules:** 963
 - **Reusable Framework (non-content-specific):** 111 (11.5%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 19
-- **Content-Specific Modules:** 851 (88.5%)
+- **Content-Specific Modules:** 852 (88.5%)
   - Domain Engines (`src/domain/`): 201
   - App Composition & Configs (`src/app/`): 64
   - Storage Adapters & Workers (`src/storage/`): 50
   - Native Bridge (`src/native/`): 1
-  - State Store Hook (`src/hooks/`): 118
+  - State Store Hook (`src/hooks/`): 119
   - UI Screens & Modals (`src/components/`): 412
   - Root Entry & Styles (`src/`): 5
 
@@ -164,7 +164,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (851)
+## 2. Content-Specific Modules (852)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (201)
 
@@ -502,7 +502,7 @@ npx tsx scripts/list-modules.ts --check
 | --- | --- |
 | `src/native/pedigreeBridge.ts` | Content-specific native Android/iOS WebView container bridge (`pedigreeNative`), consumed via `@engine/bridge` contracts. |
 
-### Content-Specific State Controller Hook (`src/hooks/`) (118)
+### Content-Specific State Controller Hook (`src/hooks/`) (119)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -511,6 +511,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/useRouteChrome.ts` | Content-specific application state hook. |
 | `src/hooks/useSpeciesReset.ts` | Content-specific application state hook. |
 | `src/hooks/useTabListKeyboard.ts` | Content-specific application state hook. |
+| `src/hooks/useTodayDateIso.ts` | Content-specific application state hook. |
 | `src/hooks/useWorkspaceStore.ts` | Content-specific Zustand/React workspace state store orchestrating species isolation, breeding chore cascades, and persistence. |
 | `src/hooks/workspaceStore/animalCrudUnits.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/animalsCrudDeps.ts` | Content-specific application state hook. |

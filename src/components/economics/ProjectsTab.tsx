@@ -63,7 +63,7 @@ interface ProjectsTabProps {
   setConfirmDeleteProjectId: Dispatch<SetStateAction<string | null>>;
   setExpandedFeedProjectId: Dispatch<SetStateAction<string | null>>;
   setFeedLogCost: Dispatch<SetStateAction<string>>;
-  setFeedLogDateIso: Dispatch<SetStateAction<string>>;
+  setFeedLogDateIso: Dispatch<SetStateAction<string | null>>;
   setFeedLogQty: Dispatch<SetStateAction<string>>;
   setFeedLogType: Dispatch<SetStateAction<string>>;
   setFeedLogUnit: Dispatch<SetStateAction<string>>;

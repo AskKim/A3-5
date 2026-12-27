@@ -17,7 +17,6 @@ import {
   countSpeciesNonTestingRecords,
   normalizeFeedPurgeWindowDays,
   normalizeSpeciesHubBlockOrder,
-  todayDateIso,
   type SpeciesHubBlockId,
 } from '../../domain/models';
 import type { SyncConflictEntry } from '../../domain/syncOutbox';
@@ -26,6 +25,7 @@ import {
   type SpeciesDashboardStoreProps,
 } from '../speciesDashboardStoreProps';
 import { useSpeciesDashboardDerived } from './useSpeciesDashboardDerived';
+import { useTodayDateIso } from '../../hooks/useTodayDateIso';
 
 /** Reorderable hub blocks that belong to a module; `tasks` stays a core shell block. */
 const HUB_BLOCK_MODULE_IDS: Partial<Record<SpeciesHubBlockId, string>> = {
@@ -77,7 +77,7 @@ export function useSpeciesDashboardState(
     testingRecordCount,
     totalRecordCount,
   } = activeData;
-  const today = todayDateIso();
+  const today = useTodayDateIso();
   const baseId = useId();
   const feedSummary = useMemo(
     () =>
