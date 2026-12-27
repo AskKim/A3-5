@@ -87,6 +87,66 @@ export type SnapshotReadContext = 'snapshot' | 'live';
  */
 const MAX_SNAPSHOT_TABLE_ROWS = 25_000;
 
+/** The capped tables, in the same order the snapshot reader loads them. */
+const CAPPED_TABLES = [
+  'species_profiles',
+  'animals',
+  'animal_photos',
+  'cages',
+  'breedings',
+  'workspace_tasks',
+  'care_logs',
+  'shows',
+  'feed_batches',
+  'feed_allocations',
+  'ledger_entries',
+  'processing_logs',
+  'youth_project_books',
+  'client_contacts',
+  'waitlist_entries',
+  'animal_reservations',
+  'wool_harvests',
+  'mileage_logs',
+  'journal_entries',
+  'judge_clubs',
+  'judge_assignments',
+  'judge_expenses',
+] as const;
+
+/** The refusal sentence a read shows, shared with the pre-write check so the words match. */
+function snapshotTableRowLimitMessage(
+  table: string,
+  countText: string,
+  context: SnapshotReadContext
+): string {
+  return context === 'live'
+    ? `This herd's ${table} records (${countText}) exceed the ${MAX_SNAPSHOT_TABLE_ROWS.toLocaleString('en-US')} per-collection limit, so it was not opened and nothing was changed. Download a backup or raw database file, then split the herd or remove old ${table} records.`
+    : `File "database.sqlite" holds ${countText} ${table} rows, over the ${MAX_SNAPSHOT_TABLE_ROWS.toLocaleString('en-US')} limit, so it was not opened and nothing was changed. Split the herd or remove old ${table} records, then export again.`;
+}
+
+/** Refuses a write whose working database crossed a capped table, before any byte hits disk. */
+export function assertSnapshotWriteRowLimits(db: Database): void {
+  for (const table of CAPPED_TABLES) {
+    let count = 0;
+    try {
+      const stmt = db.prepare(`SELECT COUNT(*) AS n FROM "${table}"`);
+      try {
+        count = stmt.step() ? Number(stmt.get()[0]) : 0;
+      } finally {
+        stmt.free();
+      }
+    } catch {
+      // Optional legacy tables may not exist; the reader skips them too.
+      continue;
+    }
+    if (count > MAX_SNAPSHOT_TABLE_ROWS) {
+      throw new Error(
+        snapshotTableRowLimitMessage(table, count.toLocaleString('en-US'), 'live')
+      );
+    }
+  }
+}
+
 /** The table a capped read names, from its `FROM` clause; `records` when it cannot be read. */
 function tableNameOf(sql: string): string {
   const match = /\bfrom\s+"?([A-Za-z0-9_]+)"?/i.exec(sql);
@@ -131,11 +191,7 @@ export function queryObjectsFromDb(
           : `over ${MAX_SNAPSHOT_TABLE_ROWS.toLocaleString('en-US')}`;
         // Read-only refusal: nothing was written, and the sentence names the collection, its
         // size, and the way out, instead of a bare "too large" the keeper cannot act on.
-        throw new Error(
-          context === 'live'
-            ? `This herd's ${table} records (${countText}) exceed the ${MAX_SNAPSHOT_TABLE_ROWS.toLocaleString('en-US')} per-collection limit, so it was not opened and nothing was changed. Download a backup or raw database file, then split the herd or remove old ${table} records.`
-            : `File "database.sqlite" holds ${countText} ${table} rows, over the ${MAX_SNAPSHOT_TABLE_ROWS.toLocaleString('en-US')} limit, so it was not opened and nothing was changed. Split the herd or remove old ${table} records, then export again.`
-        );
+        throw new Error(snapshotTableRowLimitMessage(table, countText, context));
       }
       const values = stmt.get();
       const row: Record<string, unknown> = {};
