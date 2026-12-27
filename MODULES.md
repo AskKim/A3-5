@@ -7,18 +7,18 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 964
+- **Total Non-Test Source Modules:** 966
 - **Reusable Framework (non-content-specific):** 111 (11.5%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 19
-- **Content-Specific Modules:** 853 (88.5%)
-  - Domain Engines (`src/domain/`): 202
+- **Content-Specific Modules:** 855 (88.5%)
+  - Domain Engines (`src/domain/`): 203
   - App Composition & Configs (`src/app/`): 64
   - Storage Adapters & Workers (`src/storage/`): 50
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 119
-  - UI Screens & Modals (`src/components/`): 412
+  - UI Screens & Modals (`src/components/`): 413
   - Root Entry & Styles (`src/`): 5
 
 ```bash
@@ -164,9 +164,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (853)
+## 2. Content-Specific Modules (855)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (202)
+### Domain Engines & Compatibility Facades (`src/domain/`) (203)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -332,6 +332,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/sampleDataNudges.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/sampleDataPurge.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/scheduler.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/scopedCacheFilter.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/shareablePedigreeCard.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/shareTargetInbox.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/shareTargetIntake.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -627,7 +628,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/workspaceStoreConcerns.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceStoreTypes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (412)
+### Content-Specific UI Screens & Modals (`src/components/`) (413)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -746,6 +747,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/diagnostics/diagnosticsSupportBundleTypes.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/diagnostics/DiagnosticsSupportExportCard.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/diagnostics/diagnosticsTypes.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/diagnostics/ScopedCacheResetPanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/diagnostics/useDiagnosticsBindings.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/diagnostics/useDiagnosticsLogTransfer.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/diagnostics/useDiagnosticsSupportBundle.ts` | Content-specific React screen, panel, or modal component. |

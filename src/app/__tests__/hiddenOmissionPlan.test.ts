@@ -229,6 +229,9 @@ describe('hidden module stubs', () => {
       'CagesNewCageForm',
       'FacilityPenBoard',
       'AnimalEditorCageField',
+      // Kim, 2026-12-27: Scoped Cache Reset is its own hidden-by-default module inside the
+      // Developer page cache recovery card, so its panel is stubbed out of the keeper build.
+      'ScopedCacheResetPanel',
     ]);
   });
 });
