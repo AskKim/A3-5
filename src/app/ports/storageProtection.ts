@@ -17,6 +17,11 @@ import type { DiagnosticQuotaOperationKind, StorageQuotaEvaluationResult } from 
 import { isOpfsSupported } from '@engine/storage/opfsStream';
 import { logDiagnosticEvent } from '../../storage/crashLogger';
 import {
+  getDatabaseLane,
+  getDatabaseWriteEpoch,
+  readDatabaseBytes,
+} from '../../storage/databaseStore';
+import {
   checkStorageStatus,
   type StorageProtectionStatus,
 } from '../../storage/storageProtection';
@@ -30,6 +35,40 @@ export interface DiagnosticQuotaPreflightResult extends StorageQuotaEvaluationRe
  * Checks OPFS availability and IndexedDB/StorageManager quota headroom before running
  * heavy diagnostic ZIP dumps, photo re-optimization, or cache clearing / DB rebuilds.
  */
+/** Read-only lane and epoch summary for the Rescue Bundle manifest. */
+export interface RescueDatabaseLaneSummary {
+  readonly lane: 'opfs' | 'indexeddb' | 'unknown';
+  readonly laneLabel: string;
+  readonly writeEpoch: number;
+}
+
+/** Lane name, plain label and session write epoch, with no storage write. */
+export function readRescueDatabaseLaneSummary(): RescueDatabaseLaneSummary {
+  const lane = getDatabaseLane();
+  return {
+    lane: lane ?? 'unknown',
+    laneLabel:
+      lane === 'opfs'
+        ? 'OPFS /db'
+        : lane === 'indexeddb'
+          ? 'IndexedDB'
+          : 'Not opened yet',
+    writeEpoch: getDatabaseWriteEpoch(),
+  };
+}
+
+/**
+ * Reads the current database image bytes for the Rescue Bundle, read-only.
+ *
+ * If the store has not resolved its lane yet, this returns null instead of opening or reconciling
+ * the lanes, because reconciliation can migrate or stamp files. A resolved lane is a plain read.
+ */
+export async function readRescueDatabaseImageBytes(): Promise<Uint8Array | null> {
+  if (getDatabaseLane() === null) return null;
+  const bytes = await readDatabaseBytes();
+  return bytes && bytes.byteLength > 0 ? bytes : null;
+}
+
 export async function verifyStorageQuotaForDiagnosticAction(options: {
   operation: DiagnosticQuotaOperationKind;
   operationLabel: string;

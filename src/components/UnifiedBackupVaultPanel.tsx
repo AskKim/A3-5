@@ -27,6 +27,8 @@ import {
 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { VAULT_KIND_LABELS, VaultBackupMetadata } from '../domain/backupVault';
+import type { WorkspaceSnapshot } from '../domain/models';
+import { RescueBundleLink } from './development/RescueBundlePanel';
 import { MAX_ZIP_ARCHIVE_BYTES, validateUploadFileSize } from '../domain/inputSanitization';
 import {
   DeviceCapabilityTierNumber,
@@ -91,6 +93,8 @@ interface UnifiedBackupVaultPanelProps {
   onDisconnectBackupSync?: () => Promise<unknown>;
   onSyncVaultToSyncNow?: () => Promise<unknown>;
   onDismissPruneWarning?: () => void;
+  /** Current workspace snapshot, for the quiet Rescue Bundle link owned by `rescue-bundle`. */
+  snapshot?: WorkspaceSnapshot;
 }
 
 export function UnifiedBackupVaultPanel({
@@ -114,6 +118,7 @@ export function UnifiedBackupVaultPanel({
   onDisconnectBackupSync,
   onSyncVaultToSyncNow,
   onDismissPruneWarning,
+  snapshot,
 }: UnifiedBackupVaultPanelProps) {
   const [noteInput, setNoteInput] = useState('');
   const [savingVault, setSavingVault] = useState(false);
@@ -250,6 +255,9 @@ export function UnifiedBackupVaultPanel({
           </button>
         </div>
       </div>
+
+      {/* Quiet Rescue Bundle link, owned by the hidden `rescue-bundle` module. */}
+      {snapshot && <RescueBundleLink snapshot={snapshot} />}
 
       {/* Unbacked Prune / Sync-Retained Warning Alert */}
       {pruneSyncWarning && (

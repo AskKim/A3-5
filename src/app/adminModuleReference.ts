@@ -652,6 +652,17 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     hideNote:
       'Hidden by Kim’s rule of 2026-12-27 for a new feature beyond a small quality-of-life item. No route: while hidden the Settings Storage section omits the card and the card module is stubbed out of the keeper build. Nothing is deleted automatically, and stored sample history stays in localStorage untouched.',
   },
+  'rescue-bundle': {
+    id: 'rescue-bundle',
+    title: 'Rescue Bundle',
+    summary:
+      'A one-tap Download Rescue Bundle button on the Developer page and a quiet link in Backup Copies that packs the database image, JSON mirror, rolling safety copies, diagnostics, recent error log and storage lane summary into one zip with an honest MANIFEST.txt.',
+    suite: 'src/domain/__tests__/rescueBundleManifest.test.ts',
+    evidence: 'tested',
+    hideEffect: 'launcher',
+    hideNote:
+      'Hidden by Kim’s rule of 2026-12-27 for a new feature beyond a small quality-of-life item. No route: while hidden the Developer page omits the Rescue Bundle card, Backup Copies omits the quiet link, and both exports are stubbed out of the keeper build. Assembly is read-only and never writes or deletes stored data.',
+  },
 };
 
 /** How each hide effect reads in the chart, and what it means. */

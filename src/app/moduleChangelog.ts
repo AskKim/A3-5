@@ -159,6 +159,10 @@ export const MODULE_CHANGELOG_COPY: Readonly<
     label: 'Storage Forecast',
     terms: ['Storage Forecast', 'fill up around', 'fill-up estimate'],
   },
+  'rescue-bundle': {
+    label: 'Rescue Bundle',
+    terms: ['Rescue Bundle', 'Download Rescue Bundle', 'MANIFEST.txt'],
+  },
   cages: {
     label: 'Cages, pens & the facility board',
     terms: ['Cages & Pens', 'Cage Walkthrough', 'Cage / Pen Location', 'Cage Move', 'facility board'],
