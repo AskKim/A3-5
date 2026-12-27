@@ -551,6 +551,7 @@ const NON_ROUTE_MODULE_IDS = [
   'youth-ffa-books',
   'wool',
   'cages',
+  'storage-forecast',
 ];
 
 function readWorkspaceRoutes(): string[] {

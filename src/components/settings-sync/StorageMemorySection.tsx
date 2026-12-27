@@ -8,6 +8,8 @@
 
 import { CLASSES } from './settingsClasses';
 import { HardDrive } from 'lucide-react';
+import { isModulePanelOn } from '@app/ModuleHider';
+import { StorageForecastCard } from './StorageForecastCard';
 
 import {
   formatByteSizePure,
@@ -29,6 +31,7 @@ type StorageMemorySectionProps = Pick<
   | 'baseId'
   | 'deviceCapability'
   | 'imageOptimizationPreset'
+  | 'onOpenImportExportHub'
   | 'onUpdateSettings'
   | 'opfsSupported'
   | 'setAutoOffloadRetiredToOpfs'
@@ -45,7 +48,7 @@ type StorageMemorySectionProps = Pick<
 >;
 
 export function StorageMemorySection(props: StorageMemorySectionProps) {
-  const { allPhotos, autoOffloadRetiredToOpfs, baseId, deviceCapability, imageOptimizationPreset, onUpdateSettings, opfsSupported, setAutoOffloadRetiredToOpfs, setImageOptimizationPreset, settings, storageFullKnown, storageQuotaSummary, storageStatus, subunitOpen, toggleSubunit, totalPhotoSavingsPct, totalStoredPhotoBytes, totalWorkspaceRecords } = props;
+  const { allPhotos, autoOffloadRetiredToOpfs, baseId, deviceCapability, imageOptimizationPreset, onOpenImportExportHub, onUpdateSettings, opfsSupported, setAutoOffloadRetiredToOpfs, setImageOptimizationPreset, settings, storageFullKnown, storageQuotaSummary, storageStatus, subunitOpen, toggleSubunit, totalPhotoSavingsPct, totalStoredPhotoBytes, totalWorkspaceRecords } = props;
   const photoOffNotice = deviceCapability
     ? photoOffNoticeForAssessment(deviceCapability.assessment)
     : null;
@@ -121,6 +124,17 @@ export function StorageMemorySection(props: StorageMemorySectionProps) {
           </p>
         )}
       </div>
+    )}
+
+    {/* Storage Forecast (owned by the hidden-by-default `storage-forecast` module) */}
+    {isModulePanelOn('storage-forecast') && (
+      <StorageForecastCard
+        storageStatus={storageStatus}
+        allPhotos={allPhotos}
+        totalStoredPhotoBytes={totalStoredPhotoBytes}
+        totalWorkspaceRecords={totalWorkspaceRecords}
+        onOpenImportExportHub={onOpenImportExportHub}
+      />
     )}
 
     {/* Photo Compression Profile */}

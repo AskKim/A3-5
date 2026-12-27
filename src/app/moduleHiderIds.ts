@@ -442,6 +442,15 @@ export const MODULE_MOUNTED_PANELS: Readonly<
   // Kim, 2026-12-15: HIDE-CAGES-1 — the Cages module owns the hub's cage block panels, the
   // full-screen facility board and the animal editor's cage assignment field. Staying screens
   // mount them, so the build stubs each one and runtime gates drop them while hidden.
+  // Kim, 2026-12-27: Storage Forecast is a new feature beyond a small quality-of-life item inside
+  // the settings Storage section, so it gets its own module id, hidden by default. The build stubs
+  // this card out of the keeper build and `isModulePanelOn` drops it at runtime.
+  'storage-forecast': [
+    {
+      modulePath: 'src/components/settings-sync/StorageForecastCard',
+      exportName: 'StorageForecastCard',
+    },
+  ],
   cages: [
     {
       modulePath: 'src/components/speciesDashboard/SpeciesCagesHeader',

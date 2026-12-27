@@ -8,9 +8,9 @@
  * Declarative Content-Plugin Manifest (`src/app/contentPluginManifest.ts`).
  *
  * Consolidates metadata (`id`, `kind`, `defaultStatus`, `routePath`, `deepLinkable`, `modulePath`,
- * `exportName`) for all 25 content modules — both the 18 route-backed screens and the 7 route-less
+ * `exportName`) for all 26 content modules — both the 18 route-backed screens and the 8 route-less
  * panels (`healthReference`, `binder`, `qr-codes`, `youth-4h-books`, `youth-ffa-books`, `wool`,
- * `cages`).
+ * `cages`, `storage-forecast`).
  *
  * Kept free of `src/components/` and `moduleHiderIds.ts` imports (reading only `deepLinkRoutes.ts`)
  * so `moduleHiderIds.ts`, route registration, and Node build scripts can read it without layer
@@ -32,6 +32,7 @@ export const ROUTELESS_CONTENT_PLUGIN_IDS = [
   'youth-ffa-books',
   'wool',
   'cages',
+  'storage-forecast',
 ] as const;
 
 type RoutelessContentPluginId = (typeof ROUTELESS_CONTENT_PLUGIN_IDS)[number];
@@ -107,6 +108,7 @@ const RAW_CONTENT_PLUGIN_MANIFEST_ROWS: readonly ManifestRow[] = [
   ['youth-ffa-books', 'panel', 'hidden', null, null, null],
   ['wool', 'panel', 'hidden', null, 'src/components/WoolHarvestPanel', 'WoolHarvestPanel'],
   ['cages', 'panel', 'hidden', null, 'src/components/FacilityPenBoard', 'FacilityPenBoard'],
+  ['storage-forecast', 'panel', 'hidden', null, 'src/components/settings-sync/StorageForecastCard', 'StorageForecastCard'],
 ];
 
 export const CONTENT_PLUGIN_MANIFEST: readonly ContentPluginDescriptor[] = Object.freeze(
