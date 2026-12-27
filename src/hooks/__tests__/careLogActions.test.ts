@@ -218,6 +218,19 @@ describe('addCareLogAction', () => {
 
     expect(h.savedLogs).toHaveLength(0);
   });
+
+  it('refuses a care log when its animal is gone from the fresh snapshot', async () => {
+    const h = createHarness({ weightGrams: 1200 });
+    h.deps.snapshotRef.current = makeEmptySnapshot();
+
+    await expect(addCareLogAction(h.deps, h.draft)).resolves.toBe(false);
+
+    expect(h.savedLogs).toHaveLength(0);
+    expect(h.savedAnimals).toHaveLength(0);
+    expect(h.recordOutboxOps).not.toHaveBeenCalled();
+    expect(h.reloadFromAdapter).not.toHaveBeenCalled();
+    expect(h.notify).not.toHaveBeenCalled();
+  });
 });
 
 describe('commitBenchEntryAction', () => {

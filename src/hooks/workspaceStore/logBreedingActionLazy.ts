@@ -65,17 +65,24 @@ export async function lazyBreeding(
   return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current ?? deps.snapshot;
     if (!currentSnapshot) return false;
-    const targetSpeciesName = params.dam?.species || params.sire?.species || deps.activeSpeciesName;
+    const freshSire = params.sire
+      ? currentSnapshot.animals.find((a) => a.id === params.sire?.id)
+      : undefined;
+    const freshDam = params.dam
+      ? currentSnapshot.animals.find((a) => a.id === params.dam?.id)
+      : undefined;
+    if ((params.sire && !freshSire) || (params.dam && !freshDam)) return false;
+    const targetSpeciesName = freshDam?.species || freshSire?.species || deps.activeSpeciesName;
     const sp = resolveSpeciesProfile(targetSpeciesName, currentSnapshot.speciesProfiles);
     const ts = deps.nowIsoUtc();
 
     const newlyCreatedParents: Animal[] = [];
-    let resolvedSire = params.sire;
+    let resolvedSire = freshSire;
     if (!resolvedSire && params.quickSireName?.trim()) {
       resolvedSire = buildQuickParentAnimal(params.quickSireName, 'Male', sp.name, ts);
       newlyCreatedParents.push(resolvedSire);
     }
-    let resolvedDam = params.dam;
+    let resolvedDam = freshDam;
     if (!resolvedDam && params.quickDamName?.trim()) {
       resolvedDam = buildQuickParentAnimal(params.quickDamName, 'Female', sp.name, ts);
       newlyCreatedParents.push(resolvedDam);

@@ -69,9 +69,12 @@ export async function addOptimizedAnimalPhotosAction(
   if (payloads.length === 0) return 0;
   return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current;
+    if (!currentSnapshot) return 0;
+    const freshAnimal = currentSnapshot.animals.find((a) => a.id === animal.id);
+    if (!freshAnimal) return 0;
     const ts = deps.nowIsoUtc();
-    const existingPhotos = (currentSnapshot?.animalPhotos ?? []).filter(
-      (p) => p.animalId === animal.id
+    const existingPhotos = (currentSnapshot.animalPhotos ?? []).filter(
+      (p) => p.animalId === freshAnimal.id
     );
     const hasPrimary = existingPhotos.some((p) => p.isPrimary);
 
@@ -83,8 +86,8 @@ export async function addOptimizedAnimalPhotosAction(
       storedSum += pay.storedBytes;
       return {
         id: generateUuid(),
-        species: animal.species,
-        animalId: animal.id,
+        species: freshAnimal.species,
+        animalId: freshAnimal.id,
         isPrimary: !hasPrimary && idx === 0,
         sortOrder: existingPhotos.length + idx,
         caption: (pay.caption || '').trim(),
@@ -132,14 +135,14 @@ export async function addOptimizedAnimalPhotosAction(
         localSaveNotice(
           pct > 0
             ? `Added ${records.length} photo${records.length === 1 ? '' : 's'} to ${
-                animal.name
+                freshAnimal.name
               } (${formatByteSizePure(origSum)} → ${formatByteSizePure(storedSum)} · saved ${pct}%).`
-            : `Added ${records.length} photo${records.length === 1 ? '' : 's'} to ${animal.name}.`
+            : `Added ${records.length} photo${records.length === 1 ? '' : 's'} to ${freshAnimal.name}.`
         )
       );
       return totalAfter;
     } catch (err) {
-      deps.reportPersistenceFailure(`save photo(s) for ${animal.name}`, err);
+      deps.reportPersistenceFailure(`save photo(s) for ${freshAnimal.name}`, err);
       throw err;
     } finally {
       await pending.c();
