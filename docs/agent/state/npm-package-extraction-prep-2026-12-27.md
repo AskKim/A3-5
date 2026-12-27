@@ -1,3 +1,6 @@
+SPDX-FileCopyrightText: 2024-2026 AskKim
+SPDX-License-Identifier: AGPL-3.0-or-later
+
 # NPM package extraction prep (2026-12-27)
 
 ## PART 1 — FOR HUMANS

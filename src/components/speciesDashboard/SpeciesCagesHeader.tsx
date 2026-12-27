@@ -15,25 +15,9 @@ import { LayoutGrid, List, Maximize2, Plus, QrCode } from 'lucide-react';
 import { HubCardHeader } from '../HubCardHeader';
 import type { SpeciesProfile } from '../../domain/models';
 
-export interface SpeciesCagesHeaderProps {
-  speciesProfile: SpeciesProfile;
-  cageCount: number;
-  index: number;
-  overCapacityCount: number;
-  shouldShowOverCapacityAlert: boolean;
-  maintenanceDueOrOverdue: number;
-  lowFeedPens: number;
-  totalOccupants: number;
-  viewMode: 'board' | 'list';
-  onChangeViewMode: (mode: 'board' | 'list') => void;
-  onExpandBoard: () => void;
-  onPrintQrCards: () => void;
-  showNewCageForm: boolean;
-  onToggleNewCageForm: () => void;
-  reorderControls: ReactNode;
-  feedEnabled: boolean;
-  qrCodesEnabled: boolean;
-}
+import type { SpeciesCagesHeaderProps } from './SpeciesCagesHeaderPluginProps';
+
+export type { SpeciesCagesHeaderProps } from './SpeciesCagesHeaderPluginProps';
 
 export function SpeciesCagesHeader({
   speciesProfile,

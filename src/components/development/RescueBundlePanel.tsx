@@ -17,19 +17,12 @@ import { useCallback, useState } from 'react';
 import { AlertTriangle, CheckCircle2, Download, Loader2 } from 'lucide-react';
 import { isModulePanelOn } from '../../app/moduleHiderIds';
 import { collectRescueBundle } from '../../app/ports/rescueBundle';
-import type { StorageProtectionStatus } from '../../app/ports/storageProtection';
-import type { WorkspaceSnapshot } from '../../domain/models';
 import { CURRENT_APP_VERSION } from '../../domain/upgradeGate';
 import type { RescueBundleZipResult } from '../../domain/rescueBundleManifest';
 import { formatByteSizePure } from '../../domain/imageOptimizationSpec';
 import { downloadBlobDirect } from '@utils/webFileActions';
 import { runningShellBuildInfo } from '@utils/staleShell';
-
-interface RescueBundleSourceProps {
-  readonly snapshot: WorkspaceSnapshot;
-  readonly storageStatus?: StorageProtectionStatus | null;
-  readonly engineName?: string | null;
-}
+import type { RescueBundleSourceProps } from './RescueBundlePanelPluginProps';
 
 function useRescueBundleDownload({
   snapshot,

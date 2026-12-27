@@ -40,39 +40,9 @@ import { FacilityPenCard } from './facility/FacilityPenCard';
 import type { PendingCageAssignConfirm } from './facility/FacilityPenAssignment';
 import type { CageEditDraft } from './facility/FacilityPenEditDraft';
 
-export interface FacilityPenBoardProps {
-  speciesProfile: SpeciesProfile;
-  cages: CageLocation[];
-  animals: Animal[];
-  assignableAnimals: Animal[];
-  boardModel: FacilityBoardModel;
-  highlightedCageId?: string | null;
-  onClearHighlightedCage?: () => void;
-  onOpenAnimal: (animalId: string) => void;
-  onSaveCage: (
-    draft: Omit<CageLocation, 'id' | 'createdAt' | 'updatedAt'> & { id?: string },
-    baseRev?: number
-  ) => Promise<boolean | void> | void;
-  onDeleteCage: (id: string) => void;
-  onAssignAnimalToCage?: (animalId: string, nextCageLabel: string) => Promise<boolean | void> | void;
-  onSaveTask: (
-    draft: Omit<WorkspaceTask, 'id' | 'createdAt' | 'updatedAt'>
-  ) => Promise<boolean | void> | void;
-  onPrintCageCardsForAnimals: (
-    animals: Animal[],
-    titleContext: string,
-    options?: { qr?: boolean }
-  ) => void;
-  feedBatches?: FeedBatch[];
-  onOpenFeedLedger?: () => void;
-  fullScreen?: boolean;
-  onCloseFullScreen?: () => void;
-  /** Host-supplied module switches instead of reading the app module registry directly. */
-  feedEnabled: boolean;
-  cageCardsEnabled: boolean;
-  qrCodesEnabled: boolean;
-  tasksEnabled: boolean;
-}
+import type { FacilityPenBoardProps } from './FacilityPenBoardPluginProps';
+
+export type { FacilityPenBoardProps } from './FacilityPenBoardPluginProps';
 
 function parseOptionalPosNum(raw: string): number | undefined {
   const n = Number(raw.trim());
