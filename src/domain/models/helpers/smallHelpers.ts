@@ -110,9 +110,28 @@ export function countOpenTasks(tasks: readonly WorkspaceTask[], query: OpenTaskQ
   return selectOpenTasks(tasks, query).length;
 }
 
+/** Keeper-facing refusal when a money field does not hold a plain amount. */
+export const MONEY_INPUT_ERROR = 'Please enter an amount like 15.00.';
+
+/**
+ * True when typed money text is a plain amount: optional leading `$`, digits, optional thousands
+ * commas and one decimal part. Exponent and hex text (`1e5`, `0x10`) are not money.
+ */
+export function isPlainMoneyInput(raw: string): boolean {
+  const text = raw.trim();
+  if (!text) return true;
+  return /^\$?\s*\d[\d,]*(?:\.\d+)?$/.test(text);
+}
+
+/** The refusal message for a money field, or null when the text is a plain amount. */
+export function moneyInputError(raw: string): string | null {
+  return isPlainMoneyInput(raw) ? null : MONEY_INPUT_ERROR;
+}
+
 /** Parses a dollar amount typed by a keeper into whole cents; blank or invalid reads as zero. */
 export function parseDollarsToCents(raw: string): number {
-  const cleaned = raw.replace(/[^0-9.-]/g, '').trim();
+  if (!isPlainMoneyInput(raw)) return 0;
+  const cleaned = raw.replace(/[$,]/g, '').trim();
   const num = Number.parseFloat(cleaned);
   if (!Number.isFinite(num) || num <= 0) return 0;
   return Math.round(num * 100);

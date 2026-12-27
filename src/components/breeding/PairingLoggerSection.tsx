@@ -21,6 +21,7 @@ import {
   formatReadableDate,
   collectSampleManagedAnimalIds,
   getSpeciesParentLabels,
+  moneyInputError,
   ServiceFeeDirection,
 } from '../../domain/models';
 import { SampleParentWarning } from '../SampleParentWarning';
@@ -176,6 +177,14 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
   const actionNotice = useActionNotice({ paused: breedingSubmitLock.isSubmitting });
   const loggerHeadingRef = useRef<HTMLHeadingElement | null>(null);
   const submitPairing = async (event: React.FormEvent) => {
+    if (serviceFeeDirection !== 'none') {
+      const feeError = moneyInputError(serviceFeeInput);
+      if (feeError) {
+        event.preventDefault();
+        actionNotice.showError(feeError);
+        return;
+      }
+    }
     const wasEditing = Boolean(editingPairing);
     const result = await handleLogSubmit(event);
     if (result === true) {
@@ -494,9 +503,8 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
                 >
                   <input
                     id={`${baseId}-fee-amount`}
-                    type="number"
-                    step="0.01"
-                    min="0"
+                    type="text"
+                    inputMode="decimal"
                     placeholder="0.00"
                     value={serviceFeeInput}
                     onChange={(e) => setServiceFeeInput(e.target.value)}

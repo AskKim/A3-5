@@ -18,7 +18,7 @@
 import { ArrowLeft, CheckCircle2, Gavel } from 'lucide-react';
 import { FormEvent, useCallback, useDeferredValue, useId, useMemo, useState } from 'react';
 import { buildJudgeCsvFileName, createJudgeAssignmentDraft, createJudgeClubDraft, createJudgeExpenseDraft, detectJudgeDateConflicts, exportJudgeAssignmentsCsv, exportJudgeExpensesCsv, filterJudgeAssignments, generateJudgeContractHtml, generateJudgeSummaryReportHtml, getAvailableJudgeYears, summarizeJudgeNotebook } from '../domain/judgeNotebook';
-import { WorkspaceSettings, DEFAULT_IRS_MILEAGE_RATE_CENTS, JudgeAssignment, JudgeBidStatus, JudgeClubContact, JudgeContractStatus, JudgeExpense, JudgeExpenseCategory, normalizeCurrencyCode, parseDollarsToCents, todayDateIso } from '../domain/models';
+import { WorkspaceSettings, DEFAULT_IRS_MILEAGE_RATE_CENTS, JudgeAssignment, JudgeBidStatus, JudgeClubContact, JudgeContractStatus, JudgeExpense, JudgeExpenseCategory, moneyInputError, normalizeCurrencyCode, parseDollarsToCents, todayDateIso } from '../domain/models';
 import { foldSearchText } from '../domain/inputSanitization';
 import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
@@ -460,6 +460,13 @@ export function JudgeNotebookScreen({
       setAssignmentError('End date cannot be earlier than the show start date.');
       return;
     }
+    const feeError =
+      moneyInputError(assignmentForm.judgingFeeDollars) ||
+      moneyInputError(assignmentForm.perDiemDollars);
+    if (feeError) {
+      setAssignmentError(feeError);
+      return;
+    }
     setAssignmentError(null);
     await submitLock.runLocked(async () => {
       const rateCents = Math.max(
@@ -571,6 +578,11 @@ export function JudgeNotebookScreen({
     e.preventDefault();
     if (!expenseForm.description.trim()) {
       setExpenseError('Expense description is required.');
+      return;
+    }
+    const amountError = moneyInputError(expenseForm.amountDollars);
+    if (amountError) {
+      setExpenseError(amountError);
       return;
     }
     const amountCents = parseDollarsToCents(expenseForm.amountDollars);

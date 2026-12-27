@@ -93,15 +93,24 @@ export function formatCalendarAlarmSummary(config: CalendarSyncSettings): string
   return offsets.map(formatCalendarAlarmShortLabel).join(' + ');
 }
 
-function formatLocalFloatingDateTime(
-  dateIso: string,
-  hour: number,
-  minute: number
-): string {
-  const compact = dateIso.replace(/-/g, '');
-  const hh = String(hour).padStart(2, '0');
-  const mm = String(minute).padStart(2, '0');
-  return `${compact}T${hh}${mm}00`;
+/** Reads a calendar date plus wall-clock hour/minute as the device's local instant, in epoch ms. */
+function localOccurrenceToUtcMs(dateIso: string, hour: number, minute: number): number {
+  const [year, month, day] = dateIso.split('-').map(Number);
+  return new Date(year, month - 1, day, hour, minute, 0, 0).getTime();
+}
+
+/** Formats an epoch instant as an RFC 5545 UTC DATE-TIME (`YYYYMMDDTHHMMSSZ`). */
+function formatUtcCompactDateTime(ms: number): string {
+  const d = new Date(ms);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}T${pad(
+    d.getUTCHours()
+  )}${pad(d.getUTCMinutes())}${pad(d.getUTCSeconds())}Z`;
+}
+
+/** Formats an epoch instant as an ISO-8601 UTC timestamp with whole seconds (`YYYY-MM-DDTHH:MM:SSZ`). */
+function formatUtcIsoDateTime(ms: number): string {
+  return new Date(ms).toISOString().replace(/\.\d{3}Z$/, 'Z');
 }
 
 /**
@@ -350,21 +359,17 @@ export function buildIcsCalendarForTasks(
   const startMin = Number(minStr);
   const durationMinutes = 30;
 
-  const totalEndMins = startHour * 60 + startMin + durationMinutes;
-  const endDayRollover = Math.floor(totalEndMins / 1440);
-  const endHour = Math.floor((totalEndMins % 1440) / 60);
-  const endMin = totalEndMins % 60;
-
-  // One date span rule for every entry in the feed, so a show day is formatted exactly like a chore.
+  // One UTC span rule for every entry in the feed, so a show day is formatted exactly like a chore.
   const formatEventSpan = (dateIso: string): { dtStartLine: string; dtEndLine: string } => {
-    const endDateIso = endDayRollover > 0 ? addDaysIso(dateIso, endDayRollover) : dateIso;
+    const startMs = localOccurrenceToUtcMs(dateIso, startHour, startMin);
+    const endMs = startMs + durationMinutes * 60_000;
     return {
       dtStartLine: isAllDay
         ? `DTSTART;VALUE=DATE:${dateIso.replace(/-/g, '')}`
-        : `DTSTART:${formatLocalFloatingDateTime(dateIso, startHour, startMin)}`,
+        : `DTSTART:${formatUtcCompactDateTime(startMs)}`,
       dtEndLine: isAllDay
         ? `DTEND;VALUE=DATE:${addDaysIso(dateIso, 1).replace(/-/g, '')}`
-        : `DTEND:${formatLocalFloatingDateTime(endDateIso, endHour, endMin)}`,
+        : `DTEND:${formatUtcCompactDateTime(endMs)}`,
     };
   };
 
@@ -384,6 +389,7 @@ export function buildIcsCalendarForTasks(
     'VERSION:2.0',
     'PRODID:-//pedigree//calendar//EN',
     'CALSCALE:GREGORIAN',
+    'X-WR-TIMEZONE:UTC',
     'METHOD:PUBLISH',
     `X-WR-CALNAME:${escapeIcsText(`${workspaceName || 'pedigree'} Tasks`)}`,
   ];
@@ -597,22 +603,18 @@ function buildTaskCalendarMetadata(
   descriptionText: string;
   taskDeepLink: string;
   startDateIso: string;
-  startTimeHm: string;
   endDateIso: string;
-  endTimeHm: string;
+  startUtcIso: string;
+  endUtcIso: string;
 } {
   const isAllDay = config.reminderTimeLocal === 'VALUE=DATE';
   const [hourStr, minStr] = isAllDay ? ['08', '00'] : config.reminderTimeLocal.split(':');
   const startHour = Number(hourStr);
   const startMin = Number(minStr);
-  const totalEndMins = startHour * 60 + startMin + 30;
-  const endDayRollover = Math.floor(totalEndMins / 1440);
-  const endHour = Math.floor((totalEndMins % 1440) / 60);
-  const endMin = totalEndMins % 60;
+  const startMs = localOccurrenceToUtcMs(task.dueDateIso, startHour, startMin);
+  const endMs = startMs + 30 * 60_000;
 
-  const endDateIso = addDaysIso(task.dueDateIso, isAllDay ? 1 : endDayRollover);
-  const startTimeHm = `${String(startHour).padStart(2, '0')}:${String(startMin).padStart(2, '0')}`;
-  const endTimeHm = `${String(endHour).padStart(2, '0')}:${String(endMin).padStart(2, '0')}`;
+  const endDateIso = isAllDay ? addDaysIso(task.dueDateIso, 1) : task.dueDateIso;
 
   const summaryText = formatExternalCalendarTaskSummary(task, config, context);
   const speciesProfile = context?.speciesProfiles?.find((sp) =>
@@ -651,9 +653,9 @@ function buildTaskCalendarMetadata(
     descriptionText: descParts.join('\n'),
     taskDeepLink,
     startDateIso: task.dueDateIso,
-    startTimeHm,
     endDateIso,
-    endTimeHm,
+    startUtcIso: isAllDay ? '' : formatUtcIsoDateTime(startMs),
+    endUtcIso: isAllDay ? '' : formatUtcIsoDateTime(endMs),
   };
 }
 
@@ -673,7 +675,7 @@ export function buildGoogleCalendarEventPayload(
   const isAllDay = config.reminderTimeLocal === 'VALUE=DATE';
   const meta = buildTaskCalendarMetadata(task, config, workspaceName, context);
   if (!meta.endDateIso) return null;
-  const safeTz = (timeZone || '').trim() || 'UTC';
+  void timeZone; // Reminder times are exported in UTC and labelled UTC, whatever zone the device uses.
   const alarmOffsets = getEffectiveCalendarAlarmOffsets(config);
 
   return {
@@ -683,14 +685,14 @@ export function buildGoogleCalendarEventPayload(
     start: isAllDay
       ? { date: meta.startDateIso }
       : {
-          dateTime: `${meta.startDateIso}T${meta.startTimeHm}:00`,
-          timeZone: safeTz,
+          dateTime: meta.startUtcIso,
+          timeZone: 'UTC',
         },
     end: isAllDay
       ? { date: meta.endDateIso }
       : {
-          dateTime: `${meta.endDateIso}T${meta.endTimeHm}:00`,
-          timeZone: safeTz,
+          dateTime: meta.endUtcIso,
+          timeZone: 'UTC',
         },
     reminders: config.alarmEnabled
       ? {
@@ -733,13 +735,13 @@ export function buildExternalCalendarWebUrls(
 
   const gStart = isAllDay
     ? meta.startDateIso.replace(/-/g, '')
-    : `${meta.startDateIso.replace(/-/g, '')}T${meta.startTimeHm.replace(':', '')}00`;
+    : meta.startUtcIso.replace(/[-:]/g, '');
   const gEnd = isAllDay
     ? meta.endDateIso.replace(/-/g, '')
-    : `${meta.endDateIso.replace(/-/g, '')}T${meta.endTimeHm.replace(':', '')}00`;
+    : meta.endUtcIso.replace(/[-:]/g, '');
   const googleWebUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(
     meta.summaryText
-  )}&dates=${gStart}/${gEnd}&details=${encodeURIComponent(meta.descriptionText)}`;
+  )}&dates=${gStart}/${gEnd}${isAllDay ? '' : '&ctz=UTC'}&details=${encodeURIComponent(meta.descriptionText)}`;
 
   const outlookWebUrl = isAllDay
     ? `https://outlook.live.com/calendar/0/deeplink/compose?path=/calendar/action/compose&rru=addevent&subject=${encodeURIComponent(
@@ -749,10 +751,8 @@ export function buildExternalCalendarWebUrls(
       )}&allday=true&body=${encodeURIComponent(meta.descriptionText)}`
     : `https://outlook.live.com/calendar/0/deeplink/compose?path=/calendar/action/compose&rru=addevent&subject=${encodeURIComponent(
         meta.summaryText
-      )}&startdt=${encodeURIComponent(
-        `${meta.startDateIso}T${meta.startTimeHm}:00`
-      )}&enddt=${encodeURIComponent(
-        `${meta.endDateIso}T${meta.endTimeHm}:00`
+      )}&startdt=${encodeURIComponent(meta.startUtcIso)}&enddt=${encodeURIComponent(
+        meta.endUtcIso
       )}&body=${encodeURIComponent(meta.descriptionText)}`;
 
   return { googleWebUrl, outlookWebUrl };

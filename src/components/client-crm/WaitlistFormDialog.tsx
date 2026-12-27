@@ -24,6 +24,7 @@ export function WaitlistFormDialog({ bindings }: { bindings: Pick<
     CrmBindings,
     | 'activeBreedings'
     | 'clientContacts'
+    | 'crmFormError'
     | 'currencyCode'
     | 'handleSaveWaitlistForm'
     | 'setWaitlistDraft'
@@ -32,7 +33,7 @@ export function WaitlistFormDialog({ bindings }: { bindings: Pick<
     | 'waitlistDraft'
     | 'waitlistSubmitLock'
   > }) {
-  const { activeBreedings, clientContacts, currencyCode, handleSaveWaitlistForm, setWaitlistDraft, speciesProfile, waitlistDialogRef, waitlistDraft, waitlistSubmitLock } = bindings;
+  const { activeBreedings, clientContacts, crmFormError, currencyCode, handleSaveWaitlistForm, setWaitlistDraft, speciesProfile, waitlistDialogRef, waitlistDraft, waitlistSubmitLock } = bindings;
   return (
     <>
         {/* WAITLIST MODAL */}
@@ -62,6 +63,12 @@ export function WaitlistFormDialog({ bindings }: { bindings: Pick<
                   <X className="w-4 h-4" />
                 </button>
               </div>
+
+              {crmFormError && (
+                <div role="alert" className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs font-medium">
+                  {crmFormError}
+                </div>
+              )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                 <CrmClientPicker
@@ -260,9 +267,8 @@ export function WaitlistFormDialog({ bindings }: { bindings: Pick<
                 <label className="space-y-1">
                   <span className="font-semibold">Max Budget ({currencyCode})</span>
                   <input
-                    type="number"
-                    step="0.01"
-                    min={0}
+                    type="text"
+                    inputMode="decimal"
                     value={waitlistDraft.maxBudget}
                     onChange={(e) =>
                       setWaitlistDraft((prev) =>

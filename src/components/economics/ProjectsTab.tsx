@@ -359,9 +359,8 @@ export function ProjectsTab({
                       Cost ({currencyCode})
                     </span>
                     <input
-                      type="number"
-                      step="0.01"
-                      min="0"
+                      type="text"
+                      inputMode="decimal"
                       value={feedLogCost}
                       onChange={(e) => setFeedLogCost(e.target.value)}
                       placeholder="24.50"
