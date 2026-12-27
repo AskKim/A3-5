@@ -6,7 +6,7 @@ AGPL requires that its complete corresponding source be offered to every user of
 service: <https://github.com/AskKim/Pedigree>.
 
 This file lists the packages in the production dependency tree resolved from `package-lock.json`
-(25 packages on 2026-12-24) and the runtime assets distributed outside npm. Each component remains
+(25 packages on 2026-12-27) and the runtime assets distributed outside npm. Each component remains
 under its own licence; nothing here relicenses it.
 
 ## Third-Party Components
@@ -19,7 +19,7 @@ under its own licence; nothing here relicenses it.
 | fflate | 0.8.4 | MIT |
 | idb-keyval | 6.3.0 | Apache-2.0 |
 | is-url | 1.2.4 | MIT |
-| lucide-react | 1.89.0 | ISC |
+| lucide-react | 1.96.0 | ISC |
 | node-fetch | 2.7.0 | MIT |
 | opencollective-postinstall | 2.0.3 | MIT |
 | react | 19.3.1 | MIT |
@@ -50,7 +50,7 @@ under its own licence; nothing here relicenses it.
   (SHA-256 `179b9ead9276152427a51ff88a9e670fb35a13ff432713f9fdf0a4788ecdb3b5`) with no CDN fallback.
 - **tesseract.js-core 7.0.0** (Apache-2.0) ships the OCR worker and WebAssembly assets, loaded only
   when the user runs text recognition on an image.
-- **lucide-react 1.89.0** (ISC) provides the bundled SVG icon set.
+- **lucide-react 1.96.0** (ISC) provides the bundled SVG icon set.
 - **Fraunces**, **Plus Jakarta Sans** and **JetBrains Mono** — the three brand faces, self-hosted as
   latin-subset `woff2` files in `public/fonts/` under the **SIL Open Font License 1.1**. Each font's
   embedded copyright and licence metadata match the copyright notices in `public/fonts/OFL.txt`, and
