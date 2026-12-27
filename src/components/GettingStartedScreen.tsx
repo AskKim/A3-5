@@ -90,7 +90,7 @@ const STEP_LABELS = ['Farm', 'Species', 'Start'] as const;
  * and its helper text support.
  */
 const STEP_ONE_EXPLANATION =
-  'Name your farm so it appears on your dashboard and printed pedigrees, and you can change it any time in Settings.';
+  'Name your farm so it appears on the All Species Home screen and printed pedigrees, and you can change it any time in Settings.';
 
 /** The settled sentence when the browser store has no room for the setup write. */
 const FIRST_RUN_STORAGE_FULL_SENTENCE =

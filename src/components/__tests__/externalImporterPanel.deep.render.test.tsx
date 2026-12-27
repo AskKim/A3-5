@@ -233,6 +233,7 @@ afterEach(() => {
     };
   });
   parseExternalImportMock.mockClear();
+  localStorage.clear();
   resetImageOptimizerPort();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
@@ -1304,5 +1305,110 @@ describe('ExternalImporterPanel commit and diagnostics', () => {
     expect(
       (screen.getByLabelText(/Importer photo compression preset/i) as HTMLSelectElement).value
     ).toBe('compact');
+  });
+});
+
+describe('ExternalImporterPanel review draft and leave guard', () => {
+  const DRAFT_KEY = 'pedigree.formDraft.external-importer:review';
+  const fileBody = 'Name,Species\nBramble,Rabbit\n';
+  const fileSize = new TextEncoder().encode(fileBody).length;
+
+  function reviewPreview(): PlatformImportPreview {
+    const incoming = incomingAnimal();
+    return buildPreview({
+      animals: [incoming],
+      conflicts: [conflictFor(incoming)],
+      csvTables: [
+        {
+          archiveName: 'herd.csv',
+          entryPath: 'herd.csv',
+          rowCount: 1,
+          columns: [
+            {
+              header: 'Ear Tag',
+              normalizedKey: 'eartag',
+              assignedField: '',
+              autoMatchedField: '',
+              isUserOverride: false,
+              sampleValues: ['A1'],
+            },
+          ],
+        },
+      ],
+    });
+  }
+
+  it('restores staged names, sizes, mapping and conflict choices, then clears the draft on commit', async () => {
+    const first = renderPanel();
+    await stageAndPreview(first.container, reviewPreview());
+
+    const mapping = screen.getByRole('region', { name: 'Spreadsheet Column Mapping' });
+    const beforeMap = parseExternalImportMock.mock.calls.length;
+    fireEvent.change(within(mapping).getByLabelText('Ear Tag'), {
+      target: { value: 'tattoo' },
+    });
+    await waitForParseSettled(beforeMap);
+    fireEvent.click(screen.getByRole('button', { name: 'Use All Incoming' }));
+
+    const rawDraft = localStorage.getItem(DRAFT_KEY);
+    expect(rawDraft).toBeTruthy();
+    const stored = JSON.parse(rawDraft ?? '{}') as {
+      data: { stagedFiles: Array<{ fileName: string; byteLength: number }>; bytes?: unknown };
+    };
+    expect(stored.data.stagedFiles).toEqual([{ fileName: 'herd.csv', byteLength: fileSize }]);
+    expect(JSON.stringify(stored.data)).not.toContain('bytes');
+
+    parseExternalImportMock.mockClear();
+    first.unmount();
+    const second = renderPanel();
+    expect(screen.getByText(/Draft restored/i)).toBeTruthy();
+    expect(screen.getByText('herd.csv')).toBeTruthy();
+    expect(screen.getByText(`(${fileSize} B)`)).toBeTruthy();
+    expect(parseExternalImportMock).not.toHaveBeenCalled();
+
+    await stageAndPreview(second.container, reviewPreview());
+    expect(lastParseOptions()?.csvColumnMapping).toEqual({ 'herd.csv::Ear Tag': 'tattoo' });
+    fireEvent.click(screen.getByRole('button', { name: /Merge 1 Animal/ }));
+    await waitFor(() => expect(second.onCommitImport).toHaveBeenCalledTimes(1));
+    expect(second.onCommitImport.mock.calls[0][2]).toEqual({
+      'import-1::name': 'incoming',
+      'import-1::notes': 'incoming',
+    });
+    await waitFor(() => expect(localStorage.getItem(DRAFT_KEY)).toBeNull());
+  });
+
+  it('clears the draft when the keeper cancels staged files', async () => {
+    const { container } = renderPanel();
+    await stageAndPreview(container, reviewPreview());
+    expect(localStorage.getItem(DRAFT_KEY)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Remove all files' }));
+
+    expect(localStorage.getItem(DRAFT_KEY)).toBeNull();
+    expect(screen.queryByText(/Staged Export Archives|Files to import/i)).toBeNull();
+  });
+
+  it('asks before Back drops staged work and keeps editing when asked', async () => {
+    const { container } = renderPanel();
+    await stageAndPreview(container, reviewPreview());
+
+    await act(async () => {
+      window.dispatchEvent(new PopStateEvent('popstate', { state: { pedigreeRoute: 'home' } }));
+    });
+    expect(screen.getByRole('alert').textContent).toContain('Leave without finishing?');
+    expect(screen.getByRole('button', { name: 'Discard changes' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Keep editing' })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Keep editing' }));
+    expect(screen.queryByText(/Leave without finishing/i)).toBeNull();
+    expect(screen.getAllByText('herd.csv').length).toBeGreaterThan(0);
+
+    await act(async () => {
+      window.dispatchEvent(new PopStateEvent('popstate', { state: { pedigreeRoute: 'home' } }));
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Discard changes' }));
+    expect(screen.queryByText(/Leave without finishing/i)).toBeNull();
+    expect(screen.queryByText('herd.csv')).toBeNull();
+    expect(localStorage.getItem(DRAFT_KEY)).toBeNull();
   });
 });

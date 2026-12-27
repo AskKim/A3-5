@@ -48,13 +48,12 @@ function StarterCsvTemplateButton({ onDownload, className }: StarterCsvTemplateB
 type ArchiveStagingSectionProps = Pick<
   ExternalImporterBindings,
   | 'externalOcrPreview'
-  | 'onClearExternalOcrPreview'
   | 'platformImporters'
   | 'setSelectedPlatformId'
-  | 'setConflictSelections'
   | 'stagedArchives'
   | 'setStagedArchives'
-  | 'setParseError'
+  | 'restoredFileSizes'
+  | 'cancelStagedFiles'
   | 'emptyFilesNotice'
   | 'templateNotice'
   | 'setCsvColumnMapping'
@@ -75,7 +74,7 @@ type ArchiveStagingSectionProps = Pick<
   | 'handleDownloadStarterCsvTemplate'
 >;
 export function ArchiveStagingSection(props: ArchiveStagingSectionProps) {
-  const { externalOcrPreview, onClearExternalOcrPreview, platformImporters, setSelectedPlatformId, setConflictSelections, stagedArchives, setStagedArchives, setParseError, emptyFilesNotice, templateNotice, setCsvColumnMapping, csvDateWindowPreset, setCsvDateWindowPreset, csvDateWindowFromIso, setCsvDateWindowFromIso, csvDateWindowToIso, setCsvDateWindowToIso, csvDateWindow, fileInputRef, activePlatformId, importer, handleStageFiles, isParsingArchive, preview, effectiveParseError, handleDownloadStarterCsvTemplate } = props;
+  const { externalOcrPreview, platformImporters, setSelectedPlatformId, stagedArchives, setStagedArchives, restoredFileSizes, cancelStagedFiles, emptyFilesNotice, templateNotice, setCsvColumnMapping, csvDateWindowPreset, setCsvDateWindowPreset, csvDateWindowFromIso, setCsvDateWindowFromIso, csvDateWindowToIso, setCsvDateWindowToIso, csvDateWindow, fileInputRef, activePlatformId, importer, handleStageFiles, isParsingArchive, preview, effectiveParseError, handleDownloadStarterCsvTemplate } = props;
 
   // The button names the format the selected reader takes: only the HerdBoss reader stages export
   // archives, so a ZIP word there, and the table word on the reader that takes single files.
@@ -194,13 +193,7 @@ export function ArchiveStagingSection(props: ArchiveStagingSectionProps) {
           {(stagedArchives.length > 0 || externalOcrPreview) && (
             <button
               type="button"
-              onClick={() => {
-                setStagedArchives([]);
-                setCsvColumnMapping({});
-                setConflictSelections({});
-                setParseError(null);
-                onClearExternalOcrPreview?.();
-              }}
+              onClick={cancelStagedFiles}
               className={`min-h-[44px] px-3 py-2 rounded-xl border ${CLASSES.f} ${CLASSES.M} hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)]`}
             >
               {stagedArchives.length > 0 ? 'Remove all files' : 'Clear Staged OCR Scan'}
@@ -267,7 +260,11 @@ export function ArchiveStagingSection(props: ArchiveStagingSectionProps) {
                       {arch.fileName}
                     </span>
                     <span className={`font-mono ${CLASSES.b} shrink-0`}>
-                      ({formatByteSizePure(arch.bytes.byteLength)})
+                      ({formatByteSizePure(
+                        arch.bytes.byteLength > 0
+                          ? arch.bytes.byteLength
+                          : restoredFileSizes[arch.fileName] ?? 0
+                      )})
                     </span>
                   </div>
                   <button
