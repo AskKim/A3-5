@@ -471,10 +471,10 @@ export const MODULE_MOUNTED_PANELS: Readonly<
   // Kim, 2026-12-27: the Withdrawal Hold wall poster is a new printable feature mounted on the
   // species dashboard, so it gets its own module id, hidden by default. The build stubs the strip
   // and poster code out of the keeper build and `isModulePanelOn` drops it at runtime.
-  'withdrawal-poster': [
+  h: [
     {
-      modulePath: 'src/components/WithdrawalPoster',
-      exportName: 'WithdrawalPoster',
+      modulePath: 'src/components/H',
+      exportName: 'H',
     },
   ],
   cages: [
@@ -501,6 +501,15 @@ export const MODULE_MOUNTED_PANELS: Readonly<
     {
       modulePath: 'src/components/animalEditor/AnimalEditorCageField',
       exportName: 'AnimalEditorCageField',
+    },
+  ],
+  // Kim, 2026-12-27: Scoped Cache Reset is a new safety feature inside the Developer page's cache
+  // recovery card, beyond a small quality-of-life item. It gets its own module id, hidden by
+  // default. The build stubs this panel out of the keeper build and `isModulePanelOn` drops it.
+  'scoped-cache-reset': [
+    {
+      modulePath: 'src/components/diagnostics/ScopedCacheResetPanel',
+      exportName: 'ScopedCacheResetPanel',
     },
   ],
 });

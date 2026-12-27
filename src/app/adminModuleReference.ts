@@ -674,16 +674,27 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     hideNote:
       'Hidden by Kim’s rule of 2026-12-27 for a new feature beyond a small quality-of-life item. No route: while hidden the Developer page omits the Rescue Bundle card, Backup Copies omits the quiet link, and both exports are stubbed out of the keeper build. Assembly is read-only and never writes or deletes stored data.',
   },
-  'withdrawal-poster': {
-    id: 'withdrawal-poster',
+  h: {
+    id: 'h',
     title: 'Withdrawal Hold Poster',
     summary:
-      'A large-print black-and-white barn poster listing every active withdrawal hold with animal name, tattoo or cage, medication and a bold CLEAR ON date; missing clear dates stay pinned first with a loud bold warning.',
+      'A large-print black-and-white barn poster of active withdrawal holds with bold CLEAR ON dates; missing clear dates pin first.',
     suite: 'src/domain/__tests__/withdrawalHoldPoster.test.ts',
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'Hidden by Kim’s rule of 2026-12-27 for a new feature beyond a small quality-of-life item. No route: while hidden the species dashboard omits the withdrawal strip and Print Hold Board button, and the strip plus poster builder are stubbed out of the keeper build. To turn it on, set the `withdrawal-poster` row to ACTIVE in MODULE_STATUS and rebuild; stored care logs are never changed.',
+      'Hidden by Kim’s rule of 2026-12-27. No route: while hidden the dashboard omits the withdrawal strip and Print Hold Board button, and the strip plus poster builder are stubbed from the keeper build. Turn it on with `h` ACTIVE in MODULE_STATUS.',
+  },
+  'scoped-cache-reset': {
+    id: 'scoped-cache-reset',
+    title: 'Scoped Cache Reset',
+    summary:
+      'A path-scoped preview and reset inside the Developer page cache recovery card that lists which browser caches and service workers belong to this deployment path, then clears only those and leaves sibling deployments and herd data alone.',
+    suite: 'src/domain/__tests__/scopedCacheFilter.test.ts',
+    evidence: 'tested',
+    hideEffect: 'launcher',
+    hideNote:
+      'Hidden by Kim’s rule of 2026-12-27 for a new feature beyond a small quality-of-life item. No route: while hidden the Developer page cache recovery card omits the Scoped Cache Reset preview and button, and the panel module is stubbed out of the keeper build. Clearing is path-scoped and never deletes IndexedDB, OPFS or localStorage herd data.',
   },
 };
 
