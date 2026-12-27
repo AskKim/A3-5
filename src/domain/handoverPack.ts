@@ -41,7 +41,10 @@ export function buildHandoverPackFiles(
       snapshot.animals,
       snapshot.speciesProfiles,
       snapshot.settings,
-      scoped
+      scoped,
+      snapshot.animalPhotos ?? [],
+      snapshot.shows ?? [],
+      snapshot.careLogs ?? []
     ),
     'kindling.csv': exportBreedingsCsv(snapshot.breedings, scoped),
     'README.txt': HANDOVER_README,

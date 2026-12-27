@@ -11,6 +11,7 @@ import {
   UTF8_BOM,
 } from '../csvExport';
 import { makeAnimal, makeEmptySnapshot, makeSettings, makeSpeciesProfile } from './testFixtures';
+import { planKindlingImport } from '../importers/kindlingCsvImport';
 
 describe('csvExport — human-readable UTF-8 BOM spreadsheet export', () => {
   it('prepends a UTF-8 BOM and resolves parent UUIDs to readable names and tattoos', () => {
@@ -136,6 +137,68 @@ describe('csvExport — kindling records', () => {
     const cavyOnly = exportBreedingsCsv([breeding({ species: 'Cavia' })], 'Rabbit');
     expect(cavyOnly.slice(UTF8_BOM.length).split('\r\n')).toHaveLength(1);
     expect(exportBreedingsCsv([breeding({ species: 'Cavia' })], 'Cavia')).toContain('Cavia');
+  });
+});
+
+describe('kindling CSV round trip keeps the recorded litter details', () => {
+  const sire = makeAnimal('sire-1', { name: 'Buck', tattoo: 'B-1', sex: 'Male' });
+  const dam = makeAnimal('dam-1', { name: 'Doe', tattoo: 'D-1', sex: 'Female' });
+  const roundTrip = (over: Record<string, unknown>) => {
+    const record = {
+      id: 'b-1',
+      species: 'Rabbit',
+      sireId: sire.id,
+      damId: dam.id,
+      sireName: sire.name,
+      damName: dam.name,
+      bredDateIso: '2026-04-01',
+      expectedDueDateIso: '2026-05-01',
+      actualBirthDateIso: '',
+      status: 'Bred',
+      liveCount: 0,
+      stillbornCount: 0,
+      fosteredCount: 0,
+      weanedCount: 0,
+      notes: '',
+      projectedCoiPercent: 0,
+      createdAt: '2026-04-01T00:00:00.000Z',
+      updatedAt: '2026-04-01T00:00:00.000Z',
+      ...over,
+    } as never;
+    const csv = exportBreedingsCsv([record]);
+    const plan = planKindlingImport(csv, [sire, dam], [], {
+      nowIso: '2026-04-01T00:00:00.000Z',
+      newId: () => 'rec-1',
+    });
+    expect(plan.skipped).toEqual([]);
+    return plan.records[0];
+  };
+
+  it('row 5: keeps the projected COI percent', () => {
+    expect(roundTrip({ projectedCoiPercent: 6.25 }).projectedCoiPercent).toBe(6.25);
+  });
+
+  it('row 8: keeps the ultrasound projected due date', () => {
+    expect(roundTrip({ ultrasoundProjectedDueIso: '2026-05-05' }).ultrasoundProjectedDueIso).toBe(
+      '2026-05-05'
+    );
+  });
+
+  it('row 9: keeps the weaned date', () => {
+    expect(roundTrip({ weanedDateIso: '2026-06-01' }).weanedDateIso).toBe('2026-06-01');
+  });
+
+  it('row 10: keeps the ultrasound and palpation results', () => {
+    const back = roundTrip({
+      ultrasoundResult: 'Positive',
+      ultrasoundFetalCount: 4,
+      palpationResult: 'Probably pregnant',
+      palpationDateIso: '2026-04-20',
+    });
+    expect(back.ultrasoundResult).toBe('Positive');
+    expect(back.ultrasoundFetalCount).toBe(4);
+    expect(back.palpationResult).toBe('Probably pregnant');
+    expect(back.palpationDateIso).toBe('2026-04-20');
   });
 });
 

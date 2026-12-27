@@ -7,7 +7,12 @@
  * the recorded fields survive — the regression that keeps the two column sets in step.
  */
 import { describe, expect, it } from 'vitest';
-import { parseBooleanCell, parseCurrencyToCents } from '@engine/codecs/archiveAndCsvUtils';
+import { strToU8, zipSync } from 'fflate';
+import {
+  parseBooleanCell,
+  parseCurrencyToCents,
+  parseDelimitedTable,
+} from '@engine/codecs/archiveAndCsvUtils';
 import {
   exportAnimalsCsv,
   HERD_ROSTER_CSV_HEADERS,
@@ -95,6 +100,177 @@ describe('the herd CSV the app writes can be read back', () => {
     expect(importedChild!.updatedAt).toBe('2026-11-04T12:34:56.789Z');
   });
 
+  it('row 1: keeps the cull kind through the roster round trip', () => {
+    const animal = makeAnimal('a-1', {
+      name: 'Rowan',
+      tattoo: 'R-1',
+      culled: true,
+      cullKind: 'Hard',
+      cullDateIso: '2026-10-02',
+    });
+    const preview = importExportedCsv(
+      exportAnimalsCsv([animal], [], makeSettings(), undefined, [])
+    );
+    const back = preview.animals.find((a) => a.tattoo === 'R-1');
+    expect(back, 'the exported culled animal is imported').toBeTruthy();
+    expect(back!.culled).toBe(true);
+    expect(back!.cullKind).toBe('Hard');
+  });
+
+  it('row 2: keeps the for-sale flag through the roster round trip', () => {
+    const animal = makeAnimal('a-2', { name: 'Hazel', tattoo: 'H-2', forSale: true });
+    const preview = importExportedCsv(
+      exportAnimalsCsv([animal], [], makeSettings(), undefined, [])
+    );
+    const back = preview.animals.find((a) => a.tattoo === 'H-2');
+    expect(back, 'the exported listed animal is imported').toBeTruthy();
+    expect(back!.forSale).toBe(true);
+  });
+
+  it('row 3: keeps the asking price through the roster round trip', () => {
+    const animal = makeAnimal('a-3', {
+      name: 'Juniper',
+      tattoo: 'J-3',
+      askingPriceCents: 250050,
+    });
+    const preview = importExportedCsv(
+      exportAnimalsCsv([animal], [], makeSettings(), undefined, [])
+    );
+    const back = preview.animals.find((a) => a.tattoo === 'J-3');
+    expect(back, 'the exported animal with an asking price is imported').toBeTruthy();
+    expect(back!.askingPriceCents).toBe(250050);
+  });
+
+  it('row 4: keeps the sale notes through the roster round trip', () => {
+    const notes = 'Listed to a loving home, "ask for Mira"\nPickup only';
+    const animal = makeAnimal('a-4', { name: 'Marlow', tattoo: 'M-4', saleNotes: notes });
+    const preview = importExportedCsv(
+      exportAnimalsCsv([animal], [], makeSettings(), undefined, [])
+    );
+    const back = preview.animals.find((a) => a.tattoo === 'M-4');
+    expect(back, 'the exported animal with sale notes is imported').toBeTruthy();
+    expect(back!.saleNotes).toBe(notes);
+  });
+
+  it('row 6: re-exports the same computed COI and 3-gen completeness after import', () => {
+    const ancestor = makeAnimal('anc', { name: 'Founder', tattoo: 'F-1', sex: 'Male' });
+    const sire = makeAnimal('sire', {
+      name: 'Sire',
+      tattoo: 'S-1',
+      sex: 'Male',
+      sireId: 'anc',
+    });
+    const dam = makeAnimal('dam', {
+      name: 'Dam',
+      tattoo: 'D-1',
+      sex: 'Female',
+      sireId: 'anc',
+    });
+    const kit = makeAnimal('kit', {
+      name: 'Kit',
+      tattoo: 'K-1',
+      sex: 'Female',
+      sireId: 'sire',
+      damId: 'dam',
+    });
+    const csv = exportAnimalsCsv(
+      [ancestor, sire, dam, kit],
+      [],
+      makeSettings(),
+      undefined,
+      []
+    );
+    const source = parseDelimitedTable(csv);
+    const sourceKit = source.rows.find((row) => row.Tattoo_ID === 'K-1')!;
+    expect(Number(sourceKit.COI_Percent)).toBeGreaterThan(0);
+    expect(Number(sourceKit.COI_3Gen_Ancestors)).toBeGreaterThan(0);
+    expect(sourceKit.COI_3Gen_Percent).not.toBe('');
+
+    const preview = importExportedCsv(csv);
+    const reexported = exportAnimalsCsv(
+      preview.animals,
+      [],
+      makeSettings(),
+      undefined,
+      []
+    );
+    const outKit = parseDelimitedTable(reexported).rows.find((row) => row.Tattoo_ID === 'K-1')!;
+    expect(outKit.COI_Percent).toBe(sourceKit.COI_Percent);
+    expect(outKit.COI_3Gen_Ancestors).toBe(sourceKit.COI_3Gen_Ancestors);
+    expect(outKit.COI_3Gen_Percent).toBe(sourceKit.COI_3Gen_Percent);
+  });
+
+  it('row 7: exports effective show legs and keeps them after import', () => {
+    const animal = makeAnimal('a-7', {
+      name: 'Clover',
+      tattoo: 'C-7',
+      legsCount: 0,
+    });
+    const show = {
+      id: 'show-1',
+      species: 'Rabbit',
+      name: 'County Fair',
+      location: '',
+      sanctioningBody: '',
+      eventDateIso: '2026-09-01',
+      entryDeadlineIso: '',
+      enteredAnimalIds: ['a-7'],
+      results: [
+        {
+          animalId: 'a-7',
+          classPlacement: '1st',
+          awards: [],
+          judgeNotes: '',
+          legsEarned: 2,
+          eLegAttachments: [],
+        },
+      ],
+      notes: '',
+      createdAt: '2026-09-01T00:00:00.000Z',
+      updatedAt: '2026-09-01T00:00:00.000Z',
+    };
+    const csv = exportAnimalsCsv(
+      [animal],
+      [],
+      makeSettings(),
+      undefined,
+      [],
+      [show] as never,
+      []
+    );
+    const source = parseDelimitedTable(csv).rows.find((row) => row.Tattoo_ID === 'C-7')!;
+    expect(source.Show_Legs).toBe('2');
+
+    const preview = importExportedCsv(csv);
+    const back = preview.animals.find((a) => a.tattoo === 'C-7');
+    expect(back, 'the exported animal is imported').toBeTruthy();
+    expect(back!.legsCount).toBe(2);
+  });
+
+  it('row 11: stages the named primary photo from the CSV photo manifest', () => {
+    const animal = makeAnimal('a-11', { name: 'Comet', tattoo: 'C-11' });
+    const photos = [
+      { animalId: 'a-11', isPrimary: true, originalFileName: 'cover.jpg' },
+      { animalId: 'a-11', isPrimary: false, originalFileName: 'side.jpg' },
+    ] as never;
+    const csv = exportAnimalsCsv([animal], [], makeSettings(), undefined, photos);
+    const jpeg = Uint8Array.from([0xff, 0xd8, 0xff, 0xd9]);
+    const zip = zipSync({
+      'herd.csv': strToU8(csv),
+      'photos/cover.jpg': jpeg,
+    });
+    const preview = UniversalPedigreeImporter.parse(
+      [{ fileName: 'herd-with-photo.zip', bytes: zip }],
+      makeEmptySnapshot(),
+      { fallbackSpeciesName: 'Rabbit' }
+    );
+    expect(preview.animals).toHaveLength(1);
+    expect(preview.stagedPhotos).toHaveLength(1);
+    expect(preview.stagedPhotos[0].animalId).toBe(preview.animals[0].id);
+    expect(preview.stagedPhotos[0].originalFileName).toBe('cover.jpg');
+    expect(preview.stagedPhotos[0].isPrimary).toBe(true);
+  });
+
   it('PRE-BIRTH-DATE-PARENT-1: keeps the rows and warns when a child birth date is before its dam', () => {
     const dam = makeAnimal('dam-1', {
       name: 'Daisy',
@@ -167,11 +343,16 @@ describe('the herd CSV the app writes can be read back', () => {
     expect(resolution.columns.find((c) => c.header === 'Updated_At_UTC')?.assignedField).toBe(
       'updatedAt'
     );
-    // CSV-ROUNDTRIP-1: the three derived columns are recognised and marked as rebuilt by the app,
-    // not left in the unmapped list.
+    // CSV-ROUNDTRIP-1: the derived columns are recognised and marked as rebuilt by the app,
+    // not left in the unmapped list. Photo columns are now read and matched to ZIP photos.
     expect(resolution.unmappedColumns).toEqual([]);
     expect(resolution.rebuiltColumns.sort()).toEqual(
-      ['Lineage_Potential_Carriers', 'Photo_Count', 'Primary_Photo_File'].sort()
+      [
+        'Lineage_Potential_Carriers',
+        'COI_Percent',
+        'COI_3Gen_Ancestors',
+        'COI_3Gen_Percent',
+      ].sort()
     );
   });
 });
@@ -193,7 +374,7 @@ describe('CSV-ROUNDTRIP-1: every roster export column is imported or explicitly 
       }
     }
     expect(unaccounted).toEqual([]);
-    expect(HERD_ROSTER_CSV_HEADERS).toHaveLength(41);
+    expect(HERD_ROSTER_CSV_HEADERS).toHaveLength(48);
   });
 
   it('fails a new export column that has neither an importer nor a stated rebuild reason', () => {
@@ -333,6 +514,7 @@ describe('K3: a repeat import offers each same-name row as Skip (default) or Imp
 describe('recognising the app\'s own roster export', () => {
   it('recognises the exact roster header set and rejects any other table', () => {
     expect(isHerdRosterCsvHeaders([...HERD_ROSTER_CSV_HEADERS])).toBe(true);
+    expect(isHerdRosterCsvHeaders(HERD_ROSTER_CSV_HEADERS.slice(0, 41))).toBe(true);
     expect(isHerdRosterCsvHeaders(HERD_ROSTER_CSV_HEADERS.slice(0, -1))).toBe(false);
     expect(
       isHerdRosterCsvHeaders([...HERD_ROSTER_CSV_HEADERS.slice(0, -1), 'Extra_Column'])
