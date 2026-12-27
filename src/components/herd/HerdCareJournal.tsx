@@ -284,7 +284,12 @@ export function HerdCareJournal({
             }
           }}
           onSubmit={(event) => {
-            const dateMessage = recordDateRefusalMessage(logDateIso, activeAnimal.birthDateIso);
+            const dateMessage = recordDateRefusalMessage(
+              logDateIso,
+              activeAnimal.birthDateIso,
+              undefined,
+              +logWithdrawalDays
+            );
             if (dateMessage) {
               event.preventDefault();
               setDateRefusal(dateMessage);

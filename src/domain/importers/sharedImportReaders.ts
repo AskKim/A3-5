@@ -101,7 +101,9 @@ export function readImportAnimalName(
   counts: ImportReadCounts,
   countBlankName = true
 ): string {
-  const name = rawName.trim();
+  // Exports prefix a formula-looking name with an apostrophe to keep spreadsheets safe; the
+  // roster import removes that one guard apostrophe again so the animal keeps its real name.
+  const name = rawName.trim().replace(/^'(?=[=+@-])/, '');
   const tag = rawTag.trim();
   if (countBlankName && !name && tag) counts.namelessAnimals += 1;
   return name || tag;

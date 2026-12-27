@@ -327,7 +327,7 @@ export function parseAncestorTextLines(
 
   const displayName = name || tattoo || 'Imported Ancestor';
   return {
-    name: sanitizeSingleLineText(displayName, 180),
+    name: sanitizeSingleLineText(displayName, 2e4),
     tattoo,
     variety,
     breed,

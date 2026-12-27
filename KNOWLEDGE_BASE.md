@@ -124,15 +124,15 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 900 TypeScript/TSX/CSS files, 273,881 lines.
-- **Tests:** 740 test files, 211,876 lines, run by Vitest.
-- **Module split:** 999 non-test modules — 111 reusable framework modules (engine, features, reusable utils) and 888 content-specific modules.
+- **Source files:** 901 TypeScript/TSX/CSS files, 274,446 lines.
+- **Tests:** 741 test files, 212,087 lines, run by Vitest.
+- **Module split:** 1000 non-test modules — 111 reusable framework modules (engine, features, reusable utils) and 889 content-specific modules.
 - **npm scripts:** 105 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 424 | 123,082 |
-| `src/domain/` | 224 | 85,508 |
+| `src/components/` | 424 | 123,131 |
+| `src/domain/` | 225 | 86,024 |
 | `src/storage/` | 50 | 25,198 |
 | `src/hooks/` | 119 | 21,590 |
 | `src/app/` | 65 | 9,795 |
@@ -153,14 +153,14 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Engine foundation (`packages/engine/src/engine/`) | 62 | 6.2% |
 | Non-content features (`packages/engine/src/features/`) | 30 | 3.0% |
 | Reusable utilities (`packages/engine/src/utils/`) | 19 | 1.9% |
-| Domain engines (`src/domain/`) | 224 | 22.4% |
+| Domain engines (`src/domain/`) | 225 | 22.5% |
 | App composition (`src/app/`) | 65 | 6.5% |
 | Storage adapters (`src/storage/`) | 50 | 5.0% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
 | State hooks (`src/hooks/`) | 119 | 11.9% |
 | UI screens (`src/components/`) | 424 | 42.4% |
 | Root entry & styles (`src/`) | 5 | 0.5% |
-| **Total** | 999 | 100% |
+| **Total** | 1000 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
