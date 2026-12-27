@@ -756,9 +756,6 @@ export default defineConfig(() => {
           globIgnores: [
             'screenshots/**',
             'social-card.png',
-            // Browser tab icon only; the offline app never reads it, so it stays out of the
-            // precache to keep the unchanged precache ceiling while weight input ships.
-            'favicon.ico',
             // The static privacy page is opened online from Settings and About; it is not a screen
             // the offline app boots, so keeping it out of the precache leaves the install budget unchanged.
             'privacy.html',
@@ -772,8 +769,10 @@ export default defineConfig(() => {
             // app itself never does, so precaching nine plate-sized PNGs would cost the install
             // budget for a picture the service worker can never serve anything from.
             'splash/**',
-            // PREFLIGHT-WARTS R5 budget trim: favicons and the Safari mask icon are browser-chrome
-            // art fetched when online, never needed for an offline open, so they stay out.
+            // PREFLIGHT-WARTS R5 budget trim: the Safari mask icon and the PNG favicons are
+            // browser-chrome art fetched when online, never needed for an offline open, so they stay
+            // out. `favicon.ico` stays in the precache: the browser asks for it on reload, and
+            // OFFLINE-FAVICON-1 holds that request at the worker while Manual Offline Mode is on.
             'mask-icon.svg',
             'favicon-16x16.png',
             'favicon-32x32.png',

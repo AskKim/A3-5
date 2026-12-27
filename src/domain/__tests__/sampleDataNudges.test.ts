@@ -8,7 +8,9 @@
  */
 
 import { describe, expect, it } from 'vitest';
+import { evaluateSetupState } from '../onboarding';
 import { evaluateSampleDataNudges, formatSampleDataRemoval } from '../sampleDataNudges';
+import { purgeSpeciesTestingDataPure } from '../sampleDataPurge';
 import { makeAnimal, makeEmptySnapshot, makeSpeciesProfile } from './testFixtures';
 
 describe('evaluateSampleDataNudges', () => {
@@ -83,6 +85,31 @@ describe('sample removal counts and words', () => {
       tasks: 0,
       photos: 0,
     });
+  });
+
+  it('does not count a keeper animal with a sample parent, and matches the post-removal count', () => {
+    const snapshot = makeEmptySnapshot({
+      speciesProfiles: [makeSpeciesProfile('Rabbit')],
+      animals: [
+        makeAnimal('seed-rabbit-sire', { species: 'Rabbit' }),
+        makeAnimal('keeper-child', { species: 'Rabbit', sireId: 'seed-rabbit-sire' }),
+      ],
+    });
+
+    const setup = evaluateSetupState(snapshot);
+    const nudges = evaluateSampleDataNudges(snapshot);
+    const result = purgeSpeciesTestingDataPure(snapshot, 'Rabbit');
+
+    expect(setup.sampleAnimalCount).toBe(1);
+    expect(setup.sampleRecordCount).toBe(1);
+    expect(nudges.removalCounts.animals).toBe(1);
+    expect(result.removedAnimals).toBe(setup.sampleAnimalCount);
+    expect(result.removedTotalRecords).toBe(setup.sampleRecordCount);
+
+    const after = evaluateSetupState(result.nextSnapshot);
+    expect(after.sampleAnimalCount).toBe(0);
+    expect(after.sampleRecordCount).toBe(0);
+    expect(evaluateSampleDataNudges(result.nextSnapshot).removalCounts.animals).toBe(0);
   });
 
   it('names every non-empty kind in plain words', () => {

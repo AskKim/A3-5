@@ -21,6 +21,7 @@
  */
 // @vitest-environment jsdom
 
+import 'fake-indexeddb/auto';
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { clearSandboxModuleOverrides, setSandboxModuleOverride } from '../../app/moduleHiderIds';
@@ -38,6 +39,15 @@ import {
   makeSpeciesProfile,
 } from '../../domain/__tests__/testFixtures';
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
+import type { SyncConflictEntry, SyncOperation } from '../../domain/syncOutbox';
+import {
+  appendSyncConflictsToIdb,
+  deleteSyncConflictsFromIdb,
+  loadAllSyncConflictsFromIdb,
+  loadAllSyncOperationsFromIdb,
+  queueSyncOperations,
+  replaceSyncOperationsInIdb,
+} from '../../storage/localSyncChannels';
 import { createBudgetedPhotoCache } from '../workspaceStore/usePhotoCache';
 import {
   addSampleDataForSpeciesAction,
@@ -59,6 +69,7 @@ interface Recorded {
   replaced: WorkspaceSnapshot[];
   reloads: number;
   selectedAnimalId: string | null;
+  outboxOps: SyncOperation[];
 }
 
 function makeDeps(
@@ -73,7 +84,9 @@ function makeDeps(
     nextEntityRev: (_id, rev) => (rev ?? 0) + 1,
     allocateNextLogicalCounter: () => 1,
     nowIsoUtc: () => '2026-11-30T00:00:00.000Z',
-    recordOutboxOps: async () => {},
+    recordOutboxOps: async (ops) => {
+      recorded.outboxOps.push(...ops);
+    },
     reloadFromAdapter: async () => {
       recorded.reloads += 1;
     },
@@ -116,6 +129,7 @@ function recordedState(): Recorded {
     replaced: [],
     reloads: 0,
     selectedAnimalId: 'rabbit-real-1',
+    outboxOps: [],
   };
 }
 
@@ -619,6 +633,30 @@ describe('finishing Getting Started', () => {
     ]);
   });
 
+  it('moves the default species to the first kept profile when the current default is not kept', async () => {
+    const recorded = recordedState();
+    const deps = makeDeps(
+      makeEmptySnapshot({
+        speciesProfiles: [
+          makeSpeciesProfile('Rabbit'),
+          makeSpeciesProfile('Goat'),
+          makeSpeciesProfile('Sheep'),
+        ],
+      }),
+      recorded
+    );
+
+    await completeGettingStartedAction(deps, {
+      workspaceName: '',
+      speciesNames: ['Sheep', 'Goat'],
+      mode: 'empty',
+    });
+
+    const next = recorded.replaced.at(-1)!;
+    expect(next.speciesProfiles.map((p) => p.name)).toEqual(['Goat', 'Sheep']);
+    expect(next.settings.defaultSpecies).toBe('Goat');
+  });
+
   it('seeds the chosen species when the sample herd is the choice', async () => {
     const recorded = recordedState();
     const deps = makeDeps(makeEmptySnapshot(), recorded);
@@ -733,5 +771,134 @@ describe('reloading sample data (audit #1 finding #7)', () => {
     expect(recorded.replaced).toHaveLength(0);
     expect(recorded.failures.map((f) => f.action)).toEqual(['load sample data']);
     expect(recorded.notifications).toEqual([]);
+  });
+
+  it('skips the safety copy when the workspace holds only sample data', async () => {
+    const recorded = recordedState();
+    const deps = makeDeps(makeEmptySnapshot(), recorded);
+
+    await addSampleDataForSpeciesAction(deps, ['Rabbit']);
+    expect(recorded.backups).toHaveLength(0);
+    deps.snapshotRef.current = recorded.replaced.at(-1)!;
+    await addSampleDataForSpeciesAction(deps, ['Rabbit']);
+
+    expect(recorded.replaced).toHaveLength(2);
+    expect(recorded.backups).toHaveLength(0);
+  });
+
+  it('keeps the safety copy when loading over keeper records', async () => {
+    const recorded = recordedState();
+    const deps = makeDeps(mixedRabbitSnapshot(), recorded);
+
+    await addSampleDataForSpeciesAction(deps, ['Rabbit']);
+
+    expect(recorded.backups).toHaveLength(1);
+  });
+});
+
+describe('sample removal sync cleanup (audit #244 finding #2)', () => {
+  it('writes delete ops, queues cleared parent links, drops superseded ops and prunes conflicts', async () => {
+    const snapshot = makeEmptySnapshot({
+      animals: [
+        makeAnimal('seed-rabbit-1', { species: 'Rabbit', name: 'Seed One' }),
+        makeAnimal('seed-rabbit-2', { species: 'Rabbit', name: 'Seed Two' }),
+        makeAnimal('rabbit-real-1', {
+          species: 'Rabbit',
+          name: 'Real One',
+          sireId: 'seed-rabbit-1',
+        }),
+      ],
+    });
+    const oldSeedOp: SyncOperation = {
+      op_id: 'op-old-seed',
+      entity_type: 'animal',
+      entity_uuid: 'seed-rabbit-1',
+      device_id: 'device-peer',
+      timestamp: '2026-01-01T00:00:00.000Z',
+      logical_counter: 1,
+      record_rev: 2,
+      field_name: '__create__',
+      new_value: true,
+    };
+    const pendingKeeperOp: SyncOperation = {
+      op_id: 'op-pending-keeper',
+      entity_type: 'animal',
+      entity_uuid: 'rabbit-real-1',
+      device_id: 'device-peer',
+      timestamp: '2026-01-01T00:00:01.000Z',
+      logical_counter: 2,
+      record_rev: 1,
+      field_name: 'notes',
+      new_value: 'Pending keeper note',
+    };
+    const conflictBase = {
+      entity_type: 'animal' as const,
+      entity_label: 'Animal',
+      field_name: 'sireId',
+      winning_device_id: 'device-a',
+      winning_timestamp: '2026-01-01T00:00:00.000Z',
+      losing_device_id: 'device-b',
+      losing_timestamp: '2026-01-01T00:00:00.000Z',
+      detected_at: '2026-01-01T00:00:00.000Z',
+      resolved: false,
+    };
+    const removedConflict: SyncConflictEntry = {
+      ...conflictBase,
+      conflict_id: 'conflict-removed',
+      entity_uuid: 'seed-rabbit-1',
+      winning_value: 'Seed One',
+      losing_value: 'Seed Two',
+    };
+    const keptConflict: SyncConflictEntry = {
+      ...conflictBase,
+      conflict_id: 'conflict-kept',
+      entity_uuid: 'rabbit-real-1',
+      winning_value: 'seed-rabbit-1',
+      losing_value: '',
+    };
+    await replaceSyncOperationsInIdb([oldSeedOp, pendingKeeperOp]);
+    await appendSyncConflictsToIdb([removedConflict, keptConflict]);
+    const recorded = recordedState();
+    const deps = makeDeps(snapshot, recorded);
+    deps.recordOutboxOps = async (ops) => {
+      recorded.outboxOps.push(...ops);
+      await queueSyncOperations([...ops]);
+    };
+
+    await removeAllSampleDataAction(deps);
+
+    const deletes = recorded.outboxOps.filter((op) => op.field_name === '__delete__');
+    expect(deletes.map((op) => op.entity_uuid).sort()).toEqual([
+      'seed-rabbit-1',
+      'seed-rabbit-2',
+    ]);
+    expect(
+      recorded.outboxOps.some(
+        (op) =>
+          op.entity_uuid === 'rabbit-real-1' &&
+          op.field_name === 'sireId' &&
+          op.new_value === ''
+      )
+    ).toBe(true);
+    const durableOps = await loadAllSyncOperationsFromIdb();
+    expect(durableOps.some((op) => op.op_id === oldSeedOp.op_id)).toBe(false);
+    expect(durableOps.some((op) => op.op_id === pendingKeeperOp.op_id)).toBe(true);
+    expect(
+      durableOps.some(
+        (op) =>
+          op.entity_uuid === 'rabbit-real-1' &&
+          op.field_name === 'sireId' &&
+          op.new_value === ''
+      )
+    ).toBe(true);
+    const conflicts = await loadAllSyncConflictsFromIdb();
+    expect(conflicts.some((c) => c.conflict_id === removedConflict.conflict_id)).toBe(false);
+    expect(conflicts.some((c) => c.conflict_id === keptConflict.conflict_id)).toBe(true);
+
+    await replaceSyncOperationsInIdb([]);
+    const remaining = await loadAllSyncConflictsFromIdb();
+    if (remaining.length > 0) {
+      await deleteSyncConflictsFromIdb(remaining.map((c) => c.conflict_id));
+    }
   });
 });

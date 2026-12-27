@@ -334,7 +334,7 @@ export function HomeSpeciesScreen({
               Welcome — Name Your Farm
             </h2>
             <p className={MUTED_XS}>
-              This name appears on your dashboard and printed pedigrees. You can change it
+              This name appears on the All Species Home screen and printed pedigrees. You can change it
               anytime in Settings.
             </p>
           </div>

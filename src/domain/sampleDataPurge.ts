@@ -12,6 +12,7 @@ import {
   collectSampleManagedAnimalIds,
   isSameSpecies,
   isSampleRecordAnimal,
+  isSampleSpeciesMemo,
   isSampleTestingId,
   nowIsoUtc,
   type Animal,
@@ -130,8 +131,8 @@ function nextShowsAfterPurge(
 }
 
 /**
- * Seed rows of the species drop; the keeper's own rows attached to a removed sample row are kept
- * with the link cleared by `transform`, and counted as kept-attached instead of deleted.
+ * Seed rows of the species drop; keeper rows attached to a removed sample row or parent are kept
+ * with that link cleared by `transform`, and counted as kept-attached instead of deleted.
  */
 function keptAttached<T extends { id: string; species: string }>(
   rows: readonly T[] | undefined,
@@ -189,10 +190,7 @@ export function purgeImportedSpeciesSamplesPure(
     ...realManaged.map((a) => a.id),
   ]);
   for (const speciesName of speciesNames) {
-    const result = purgeSpeciesTestingDataPure(next, speciesName, {
-      sampleManagedIds: managedBefore,
-      excludeAnimalIds,
-    });
+    const result = purgeSpeciesTestingDataPure(next, speciesName, { excludeAnimalIds });
     if (result.removedTotalRecords === 0) continue;
     next = result.nextSnapshot;
     const n = result.removedTotalRecords;
@@ -222,10 +220,9 @@ export function purgeImportedSpeciesSamplesPure(
 }
 
 /**
- * Removes sample rows for every named species in one pass, computing the sample-managed set once
- * from the starting snapshot. Folding the per-species purge without that made a cross-species
- * child of a sample parent survive or vanish depending on species order: purging the parent's
- * species first cleared the child's link, so its own species purge no longer saw it as sample.
+ * Removes sample rows for every named species in one pass. Only `seed-` animals are removed;
+ * keeper animals that point at a removed sample parent stay with that link cleared, so the
+ * result does not depend on species order.
  */
 export function purgeAllSampleDataPure(
   snapshot: WorkspaceSnapshot,
@@ -240,7 +237,6 @@ export function purgeAllSampleDataPure(
   removedEditedAnimals: number;
   removedSpecies: string[];
 } {
-  const sampleManagedIds = collectSampleManagedAnimalIds(snapshot.animals);
   let nextSnapshot = snapshot;
   const removedAnimalIds = new Set<string>();
   const removedSpecies: string[] = [];
@@ -252,7 +248,7 @@ export function purgeAllSampleDataPure(
     removedEditedAnimals: 0,
   };
   for (const speciesName of speciesNames) {
-    const result = purgeSpeciesTestingDataPure(nextSnapshot, speciesName, { sampleManagedIds });
+    const result = purgeSpeciesTestingDataPure(nextSnapshot, speciesName);
     if (result.removedTotalRecords === 0) continue;
     nextSnapshot = result.nextSnapshot;
     removedSpecies.push(speciesName);
@@ -266,6 +262,11 @@ export function purgeAllSampleDataPure(
  * Pure helper: deletes ONLY seeded testing data (`seed-...`) inside `speciesName`,
  * keeping real/imported records in `speciesName` and leaving every other species untouched.
  *
+ * A keeper animal whose sire or dam is a removed sample animal stays, with the parent link cleared.
+ * A keeper breeding between removed sample parents keeps the pairing and stored parent names, with
+ * the removed parent ids cleared. A seeded sample Memo Pad note is cleared, while a keeper-edited
+ * memo stays.
+ *
  * A record the keeper wrote on a sample animal — a chore, a care log, a photo, a feed allocation or
  * a wool harvest — is the keeper's work, not sample data. It is kept, its link to the removed sample
  * row is cleared, and the sample animal's name is kept in the row's own name or note field. Deleting
@@ -275,9 +276,7 @@ export function purgeSpeciesTestingDataPure(
   snapshot: WorkspaceSnapshot,
   speciesName: string,
   options: {
-    /** Precomputed from an earlier snapshot, so cross-species removal is order-independent. */
-    sampleManagedIds?: ReadonlySet<string>;
-    /** Animals never removed by this purge (just-imported rows), even if sample-managed. */
+    /** Animals never removed by this purge (just-imported rows or sample parents kept by the keeper). */
     excludeAnimalIds?: ReadonlySet<string>;
   } = {}
 ): {
@@ -289,8 +288,9 @@ export function purgeSpeciesTestingDataPure(
   clearedParentLinks: number;
   /**
    * Rows the keeper owns that were attached to a removed sample animal, breeding or feed batch: a
-   * chore, a care log, a photo, a feed allocation or a wool harvest. They are kept with the link
-   * cleared, so the notice says how many were kept rather than claiming nothing of theirs changed.
+   * chore, a care log, a photo, a feed allocation, a wool harvest, or a breeding whose sample parent
+   * was removed. They are kept with the link cleared, so the notice says how many were kept rather
+   * than claiming nothing of theirs changed.
    */
   keptAttachedRecords: number;
   /**
@@ -300,7 +300,6 @@ export function purgeSpeciesTestingDataPure(
   removedEditedAnimals: number;
 } {
   const ts = nowIsoUtc();
-  const sampleManagedIds = options.sampleManagedIds ?? collectSampleManagedAnimalIds(snapshot.animals);
   const removedAnimalIds = new Set<string>();
   const removedAnimalNames = new Map<string, string>();
   const removedBreedingIds = new Set<string>();
@@ -313,9 +312,11 @@ export function purgeSpeciesTestingDataPure(
   for (const a of snapshot.animals) {
     if (!isSameSpecies(a.species, speciesName)) continue;
     if (options.excludeAnimalIds?.has(a.id)) continue;
+    // Only built-in sample animals are removed. A keeper animal with a sample parent stays; the
+    // parent-link pass below clears that link so the animal becomes the keeper's own record.
     // Sample animals are always sample animals: an edited seed row is removed too, and counted
     // so the notice can say edits went with it.
-    if (!sampleManagedIds.has(a.id)) continue;
+    if (!isSampleTestingId(a.id)) continue;
     if (isSampleTestingId(a.id) && !isSampleRecordAnimal(a)) removedEditedAnimals++;
     removedAnimalIds.add(a.id);
     removedAnimalNames.set(a.id, (a.name || '').trim());
@@ -345,7 +346,21 @@ export function purgeSpeciesTestingDataPure(
     kept
   );
 
-  const nextBreedings = counted(snapshot.breedings, (b) => removedBreedingIds.has(b.id), counter);
+  // A keeper breeding between sample parents keeps the pairing and stored names; removed parent
+  // ids are cleared so Data Health never sees a dangling sire or dam.
+  const nextBreedings = keptAttached(
+    snapshot.breedings,
+    speciesName,
+    (b) => removedAnimalIds.has(b.sireId) || removedAnimalIds.has(b.damId),
+    (b) => ({
+      ...b,
+      sireId: removedAnimalIds.has(b.sireId) ? '' : b.sireId,
+      damId: removedAnimalIds.has(b.damId) ? '' : b.damId,
+      updatedAt: ts,
+    }),
+    counter,
+    kept
+  );
 
   // The keeper's own chore on a sample animal: kept, unlinked, with the animal's name kept.
   const nextTasks = keptAttached(
@@ -416,6 +431,14 @@ ${note}` : note, updatedAt: ts };
       ...snapshot,
       animals: nextAnimals,
       animalPhotos: nextPhotos,
+      speciesProfiles:
+        counter.n > 0
+          ? snapshot.speciesProfiles.map((sp) =>
+              isSameSpecies(sp.name, speciesName) && isSampleSpeciesMemo(sp.name, sp.memoText)
+                ? { ...sp, memoText: '', memoUpdatedAt: '' }
+                : sp
+            )
+          : snapshot.speciesProfiles,
       ...droppedCollections(snapshot, speciesName, 'seed', counter),
       breedings: nextBreedings,
       tasks: nextTasks,

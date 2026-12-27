@@ -149,7 +149,7 @@ describe('sample counts include an animal with a sample parent', () => {
     ],
   });
 
-  it('shows the child in the banner, cleanup confirmation and backup warning, then drops it', () => {
+  it('shows the child in the banner, cleanup confirmation and backup warning, then stops flagging it', () => {
     const { rerender } = render(
       <SampleDataNotice
         snapshot={snapshot}
@@ -157,13 +157,13 @@ describe('sample counts include an animal with a sample parent', () => {
         onRemoveSpeciesSampleData={vi.fn()}
       />
     );
-    expect(screen.getByText(/Sample data: 2 records across 1 species/)).toBeTruthy();
-    expect(screen.getByText(/2 sample animals/)).toBeTruthy();
+    expect(screen.getByText(/Sample data: 1 records across 1 species/)).toBeTruthy();
+    expect(screen.getByText(/1 sample animals/)).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: /choose a species or all/i }));
     fireEvent.click(screen.getByRole('menuitem', { name: /Remove all sample data/ }));
     expect(
-      screen.getByText(/Remove 2 sample records \(2 sample animals\) across 1 species\?/)
+      screen.getByText(/Remove 1 sample records \(1 sample animals\) across 1 species\?/)
     ).toBeTruthy();
 
     const nudges = render(<SampleDataNudges snapshot={snapshot} variant="export" />);
@@ -178,8 +178,8 @@ describe('sample counts include an animal with a sample parent', () => {
         onRemoveSpeciesSampleData={vi.fn()}
       />
     );
-    expect(screen.queryByText(/Sample data: 2 records/)).toBeNull();
-    expect(screen.queryByText(/2 sample animals/)).toBeNull();
+    expect(screen.queryByText(/Sample data: 1 records/)).toBeNull();
+    expect(screen.queryByText(/1 sample animals/)).toBeNull();
   });
 });
 
