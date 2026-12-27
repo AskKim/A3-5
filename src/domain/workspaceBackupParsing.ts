@@ -591,7 +591,8 @@ export function parseWorkspaceBackupHerdRecords(
   raw: Record<string, unknown>,
   ts: string,
   animalById: Map<string, Animal>,
-  settings: WorkspaceSettings
+  settings: WorkspaceSettings,
+  warnings: string[] = []
 ): {
   cages: CageLocation[];
   breedings: BreedingRecord[];
@@ -600,6 +601,13 @@ export function parseWorkspaceBackupHerdRecords(
   shows: ShowEvent[];
   animalPhotos: AnimalPhoto[];
 } {
+  let invalidDates = 0;
+  const readRestoredDate = (rawDate: unknown, millis: unknown): string => {
+    const declared = validIsoDateOrBlank(rawDate);
+    if (declared) return declared;
+    if (typeof rawDate === 'string' && rawDate.trim()) invalidDates++;
+    return validIsoDateOrBlank(millisToDateIso(backupFiniteNonNeg(millis, 0)));
+  };
   const cages: CageLocation[] = (Array.isArray(raw.cages) ? raw.cages : [])
     .filter(isObj)
     .map((c: Record<string, unknown>) => {
@@ -666,9 +674,7 @@ export function parseWorkspaceBackupHerdRecords(
         bredDateIso:
           (typeof b.bredDateIso === 'string' && b.bredDateIso) ||
           millisToDateIso(backupFiniteNonNeg(b.bredDateMillis, 0)),
-        expectedDueDateIso:
-          (typeof b.expectedDueDateIso === 'string' && b.expectedDueDateIso) ||
-          millisToDateIso(backupFiniteNonNeg(b.expectedDueDateMillis, 0)),
+        expectedDueDateIso: readRestoredDate(b.expectedDueDateIso, b.expectedDueDateMillis),
         actualBirthDateIso:
           (typeof b.actualBirthDateIso === 'string' && b.actualBirthDateIso) ||
           millisToDateIso(backupFiniteNonNeg(b.actualKindleDateMillis, 0)),
@@ -715,9 +721,7 @@ export function parseWorkspaceBackupHerdRecords(
         category: (t.category as TaskCategory) || 'Care',
         priority: (t.priority as TaskPriority) || 'Normal',
         ...(startDateIso ? { startDateIso } : {}),
-        dueDateIso:
-          (typeof t.dueDateIso === 'string' && t.dueDateIso) ||
-          millisToDateIso(backupFiniteNonNeg(t.dueDateMillis, 0)),
+        dueDateIso: readRestoredDate(t.dueDateIso, t.dueDateMillis),
         linkedAnimalId,
         linkedAnimalName: sanitizeSingleLineText(t.linkedAnimalName || '', 140),
         linkedBreedingId:
@@ -747,9 +751,7 @@ export function parseWorkspaceBackupHerdRecords(
         species:
           sanitizeSingleLineText(l.species, 100) || animalById.get(animalId)?.species || 'Rabbit',
         animalId,
-        dateIso:
-          (typeof l.dateIso === 'string' && l.dateIso) ||
-          millisToDateIso(backupFiniteNonNeg(l.dateMillis, 0)),
+        dateIso: readRestoredDate(l.dateIso, l.dateMillis),
         type: (l.type as CareLogType) || 'Weight Check',
         title: sanitizeSingleLineText(l.title || '', 200),
         weightGrams: Math.round(backupFiniteNonNeg(l.weightGrams, 0)),
@@ -837,6 +839,12 @@ export function parseWorkspaceBackupHerdRecords(
       } satisfies AnimalPhoto;
     })
     .filter((p: AnimalPhoto | null): p is AnimalPhoto => Boolean(p));
+
+  if (invalidDates > 0) {
+    warnings.push(
+      `${invalidDates} task, breeding or care-log date(s) could not be read and were left blank. Fill them in later.`
+    );
+  }
 
   return { cages, breedings, tasks, careLogs, shows, animalPhotos };
 }

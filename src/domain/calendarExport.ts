@@ -134,6 +134,11 @@ function isRealIsoCalendarDate(iso: string | undefined): iso is string {
   );
 }
 
+/** All-day events need both the day and a representable next day for DTEND. */
+function isAllDayCalendarDate(iso: string | undefined): iso is string {
+  return isRealIsoCalendarDate(iso) && Boolean(addDaysIso(iso, 1));
+}
+
 function resolveAnimalDisplayToken(
   rawName: string,
   animal: Animal | undefined,
@@ -316,6 +321,7 @@ interface GeneratedCalendarIcs {
   icsContent: string;
   eventCount: number;
   filename: string;
+  warnings: string[];
 }
 
 /**
@@ -331,12 +337,40 @@ export function buildIcsCalendarForTasks(
   filenameHint?: string,
   context?: CalendarExportContext
 ): GeneratedCalendarIcs | null {
-  const datedTasks = tasks.filter((t) => isRealIsoCalendarDate(t.dueDateIso));
-  const datedShows = (context?.shows || []).filter((s) => isRealIsoCalendarDate(s.eventDateIso));
-  if (datedTasks.length === 0 && datedShows.length === 0) return null;
-
   const config = normalizeCalendarSyncSettings(rawConfig);
   const isAllDay = config.reminderTimeLocal === 'VALUE=DATE';
+  const taskDateOk = (iso: string | undefined): iso is string =>
+    isAllDay ? isAllDayCalendarDate(iso) : isRealIsoCalendarDate(iso);
+  const taskWarnings: string[] = [];
+  const skippedAllDayTasks = tasks.filter(
+    (t) => isRealIsoCalendarDate(t.dueDateIso) && !taskDateOk(t.dueDateIso)
+  );
+  for (const task of skippedAllDayTasks) {
+    taskWarnings.push(
+      `Skipped "${(task.title || '').trim() || 'Untitled task'}" because the due date ${task.dueDateIso} cannot be written as an all-day calendar event.`
+    );
+  }
+  const datedTasks = tasks.filter((t) => taskDateOk(t.dueDateIso));
+  const realShows = context?.shows || [];
+  const skippedAllDayShows = realShows.filter(
+    (s) => isRealIsoCalendarDate(s.eventDateIso) && !taskDateOk(s.eventDateIso)
+  );
+  for (const show of skippedAllDayShows) {
+    taskWarnings.push(
+      `Skipped show "${(show.name || '').trim() || 'Show'}" because the date ${show.eventDateIso} cannot be written as an all-day calendar event.`
+    );
+  }
+  const datedShows = realShows.filter(
+    (s) => isRealIsoCalendarDate(s.eventDateIso) && taskDateOk(s.eventDateIso)
+  );
+  if (
+    datedTasks.length === 0 &&
+    datedShows.length === 0 &&
+    skippedAllDayTasks.length === 0 &&
+    skippedAllDayShows.length === 0
+  ) {
+    return null;
+  }
   const [hourStr, minStr] = isAllDay ? ['08', '00'] : config.reminderTimeLocal.split(':');
   const startHour = Number(hourStr);
   const startMin = Number(minStr);
@@ -350,12 +384,13 @@ export function buildIcsCalendarForTasks(
   // One date span rule for every entry in the feed, so a show day is formatted exactly like a chore.
   const formatEventSpan = (dateIso: string): { dtStartLine: string; dtEndLine: string } => {
     const endDateIso = endDayRollover > 0 ? addDaysIso(dateIso, endDayRollover) : dateIso;
+    const allDayEndIso = addDaysIso(dateIso, 1);
     return {
       dtStartLine: isAllDay
         ? `DTSTART;VALUE=DATE:${dateIso.replace(/-/g, '')}`
         : `DTSTART:${formatLocalFloatingDateTime(dateIso, startHour, startMin)}`,
       dtEndLine: isAllDay
-        ? `DTEND;VALUE=DATE:${addDaysIso(dateIso, 1).replace(/-/g, '')}`
+        ? `DTEND;VALUE=DATE:${allDayEndIso.replace(/-/g, '')}`
         : `DTEND:${formatLocalFloatingDateTime(endDateIso, endHour, endMin)}`,
     };
   };
@@ -478,7 +513,12 @@ export function buildIcsCalendarForTasks(
       },
     ];
     // A show without an entry deadline is one calendar day; with one it is two, never zero.
-    if (isRealIsoCalendarDate(show.entryDeadlineIso)) {
+    if (isRealIsoCalendarDate(show.entryDeadlineIso) && !taskDateOk(show.entryDeadlineIso)) {
+      taskWarnings.push(
+        `Skipped the entry deadline for show "${(show.name || '').trim() || 'Show'}" because the date ${show.entryDeadlineIso} cannot be written as an all-day calendar event.`
+      );
+    }
+    if (taskDateOk(show.entryDeadlineIso)) {
       entries.push({
         uid: `pedigree-show-${show.id}-entry@pedigree.local`,
         dateIso: show.entryDeadlineIso,
@@ -552,6 +592,7 @@ export function buildIcsCalendarForTasks(
     icsContent: `${foldIcsContentLines(lines).join('\r\n')}\r\n`,
     eventCount: datedTasks.length + showEventCount,
     filename,
+    warnings: taskWarnings,
   };
 }
 
@@ -663,6 +704,7 @@ export function buildGoogleCalendarEventPayload(
   if (!isRealIsoCalendarDate(task.dueDateIso)) return null;
   const config = normalizeCalendarSyncSettings(rawConfig);
   const isAllDay = config.reminderTimeLocal === 'VALUE=DATE';
+  if (isAllDay && !isAllDayCalendarDate(task.dueDateIso)) return null;
   const meta = buildTaskCalendarMetadata(task, config, workspaceName, context);
   const safeTz = (timeZone || '').trim() || 'UTC';
   const alarmOffsets = getEffectiveCalendarAlarmOffsets(config);
@@ -719,6 +761,7 @@ export function buildExternalCalendarWebUrls(
   if (!isRealIsoCalendarDate(task.dueDateIso)) return null;
   const config = normalizeCalendarSyncSettings(rawConfig);
   const isAllDay = config.reminderTimeLocal === 'VALUE=DATE';
+  if (isAllDay && !isAllDayCalendarDate(task.dueDateIso)) return null;
   const meta = buildTaskCalendarMetadata(task, config, workspaceName, context);
 
   const gStart = isAllDay
@@ -817,7 +860,7 @@ export function buildMultiSpeciesAgenda(params: {
 
   for (const task of params.tasks) {
     if (task.completed) continue;
-    if (!YMD_DATE.test(task.dueDateIso || '')) continue;
+    if (!isRealIsoCalendarDate(task.dueDateIso)) continue;
     const spKey = (task.species || '').trim().toLowerCase();
     if (!addedSpeciesKeys.has(spKey)) continue;
     if (task.dueDateIso > cutoffIso) continue;
@@ -852,7 +895,7 @@ export function buildMultiSpeciesAgenda(params: {
   for (const b of params.breedings) {
     if (!['Planned', 'Bred', 'Palpated Positive'].includes(b.status)) continue;
     if (linkedBirthBreedingIds.has(b.id)) continue;
-    if (!YMD_DATE.test(b.expectedDueDateIso || '')) continue;
+    if (!isRealIsoCalendarDate(b.expectedDueDateIso)) continue;
     const spKey = (b.species || '').trim().toLowerCase();
     if (!addedSpeciesKeys.has(spKey)) continue;
     if (b.damId && archivedIds.has(b.damId)) continue;
@@ -937,10 +980,6 @@ interface FormattedExportIcsDateTime {
   readonly hasZone: boolean;
 }
 
-function addDaysToCompactIsoDate(iso: string, days: number): string {
-  return addDaysIso(iso, days).replace(/-/g, '');
-}
-
 /** Converts an RFC 3339 date-time to compact UTC (Z) or floating local iCalendar form. */
 function formatExportIcsDateTime(raw: string | undefined): FormattedExportIcsDateTime | null {
   const value = (raw || '').trim();
@@ -1011,14 +1050,16 @@ export function buildGenericIcsCalendarFromEvents(
     let startKey: string;
     if (useAllDay) {
       const startIso = allDayStart as string;
+      const nextDayIso = addDaysIso(startIso, 1);
+      if (!nextDayIso) continue;
       const compactStart = startIso.replace(/-/g, '');
       const candidateEnd = isRealIsoCalendarDate(event.endDateIso)
         ? event.endDateIso
-        : addDaysIso(startIso, 1);
+        : nextDayIso;
       const compactEnd =
         candidateEnd > startIso
           ? candidateEnd.replace(/-/g, '')
-          : addDaysToCompactIsoDate(startIso, 1);
+          : nextDayIso.replace(/-/g, '');
       dtStartLine = `DTSTART;VALUE=DATE:${compactStart}`;
       dtEndLine = `DTEND;VALUE=DATE:${compactEnd}`;
       startKey = `D${startIso}`;

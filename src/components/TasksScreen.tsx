@@ -33,6 +33,7 @@ import { NewTaskForm } from './speciesDashboard/NewTaskForm';
 import { SaveFailureNotice } from './SaveFailureNotice';
 import { ActionNotice } from './ActionNotice';
 import { useConnectivityStatus } from '../app/ports/storageProtection';
+import { useTodayDateIso } from '../hooks/useTodayDateIso';
 import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { useVirtualWindow } from '@utils/useVirtualWindow';
 import { useActionNotice } from '@utils/useActionNotice';
@@ -147,7 +148,7 @@ export function TasksScreen({
   const { speciesProfile, tasks, activeAnimals, breedings, herdById } = activeData;
   // Subscribe so a load-time clock check that sets the skew refreshes today's date.
   useConnectivityStatus();
-  const todayIso = todayDateIso();
+  const todayIso = useTodayDateIso();
   const [filter, setFilter] = useState<TaskFilter>('open');
   const [heldDoneTasks, setHeldDoneTasks] = useState<Record<string, WorkspaceTask>>({});
   const [releasedDoneTaskIds, setReleasedDoneTaskIds] = useState<Set<string>>(new Set());

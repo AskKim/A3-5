@@ -140,14 +140,18 @@ export async function saveTaskAction(
           }
         );
         if (!ics) return undefined;
+        const warningText = ics.warnings.join(' ');
+        if (ics.eventCount === 0) return warningText || undefined;
         await downloadTextFile(ics.filename, ics.icsContent, 'text/calendar');
         const offlineGoogle = calConfig.deliveryMode === 'google_calendar' && !isOnline;
-        if (calConfig.alarmEnabled) {
-          return `${
-            offlineGoogle ? 'Offline — downloaded .ICS' : 'Exported to calendar (.ICS)'
-          } with an alarm. ${ALARM_RINGS_NOTE}`;
-        }
-        return offlineGoogle ? 'Offline — downloaded .ICS fallback.' : 'Exported to calendar (.ICS).';
+        const message = calConfig.alarmEnabled
+          ? `${
+              offlineGoogle ? 'Offline — downloaded .ICS' : 'Exported to calendar (.ICS)'
+            } with an alarm. ${ALARM_RINGS_NOTE}`
+          : offlineGoogle
+            ? 'Offline — downloaded .ICS fallback.'
+            : 'Exported to calendar (.ICS).';
+        return warningText ? `${message} ${warningText}` : message;
       },
     },
     taskDraft
