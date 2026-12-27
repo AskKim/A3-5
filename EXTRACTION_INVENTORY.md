@@ -30,7 +30,7 @@ The following startup/entry files are locked during the modularity pass to prese
 
 ---
 
-## 1. `src/engine/` & `src/domain/` File-by-File Inventory (253 Non-Test Files: 61 in `src/engine/`, 192 in `src/domain/`)
+## 1. `src/engine/` & `src/domain/` File-by-File Inventory (254 Non-Test Files: 61 in `src/engine/`, 193 in `src/domain/`)
 
 
 Entry and prose modules are one group bullet per family in §1.3, so adding an improvement entry updates one count and never grows this list.
@@ -123,7 +123,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/snapshotChecksum.ts` — `pedigree-domain` — Canonical snapshot SHA-256 (payload/order normalized) behind restore checksum verification.
 - `src/domain/themePalette.ts` — `pedigree-domain` — Delegates palette math and CSS variable generation to `@engine/primitives/themeColor`.
 
-### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 171 files)
+### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 172 files)
 - `src/domain/adminQuickAdd.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/alerts.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/alternativeCertificates.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
@@ -134,6 +134,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/backupArchive.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/backupIntegrity.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/backupStatus.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/backupTimestampSlug.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/backupVault.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/backupVaultMerge.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/batchPrint.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
@@ -398,7 +399,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 
 ---
 
-## 4. `src/storage/` File-by-File Inventory (48 Non-Test Files — Phase 3 Storage Alignment)
+## 4. `src/storage/` File-by-File Inventory (50 Non-Test Files — Phase 3 Storage Alignment)
 
 All legacy browser/worker storage modules are classified `pedigree-domain` in Phases 1–3 (`storageProbes`, `opfsTempStream`, `passphraseCrypto`, `backgroundFreezeCoordinator`, `p2pLanChannel`, `photoHydration`, `localSyncChannels`, `storageProtection`, `cloudAppFolderSync`, and `weatherForecast` delegate engine primitives to `@engine/storage/*` & `@engine/primitives/*`):
 - `src/storage/activeWorkspaceAdapter.ts` — `pedigree-domain` — The one open adapter handle: the setter the workspace store calls where it builds the adapter, and the getter the Admin Storage Stress port reads. Two importers, enforced by `verify:active-adapter`.
@@ -408,6 +409,8 @@ All legacy browser/worker storage modules are classified `pedigree-domain` in Ph
 - `src/storage/ocrEngineAssets.ts` — `pedigree-domain` — The single `OCR_ENGINE_PATHS` object both tesseract `createWorker` call sites spread, so the engine resolves from the app origin instead of a CDN (IMP-387).
 - `src/storage/capturedIdeasStore.ts` — `pedigree-domain` — Local storage store for captured user ideas.
 - `src/storage/cloudAppFolderSync.ts` — `pedigree-domain` — File System Access API / OAuth cloud folder sync driver.
+- `src/storage/cloudAppFolderSyncClientState.ts` — `pedigree-domain` — Client-state and memory-only OAuth token helpers for optional cloud app-folder sync.
+- `src/storage/browserCachePurge.ts` — `pedigree-domain` — Standalone deployment-scoped browser cache and fallback-snapshot cleanup helper.
 - `src/storage/coldStoreMigration.ts` — `pedigree-domain` — One-time, chunked move of an older build's offloaded bundles into `/cold`, writing the cold index last and deleting the old folder only after the move finishes.
 - `src/storage/bootLog.ts` — `pedigree-domain` — Boot and crash record: one entry per opening and per notice, in a bounded localStorage ring written before the database opens.
 - `src/storage/crashLogger.ts` — `pedigree-domain` — Boot crash loop guard and diagnostic ring buffer.
