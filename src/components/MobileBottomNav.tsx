@@ -42,7 +42,16 @@ export function MobileBottomNav({
       // two navigations on one screen. The grid is a class now, so the breakpoint can hide it.
       className="md:hidden grid fixed bottom-0 left-0 right-0 z-(--z-chrome) safe-area-nav safe-area-bottom safe-area-edges bg-(--workspace-surface)/95 backdrop-blur-md border-t border-(--workspace-border) items-center"
       // One track per rendered button: the bar always fills its width, whatever is hidden.
-      style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}
+      // Inline fixed positioning as belt-and-braces: the bar must dock to the viewport bottom
+      // on every page even if a utility class is ever dropped from the generated CSS.
+      style={{
+        gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))`,
+        position: 'fixed',
+        bottom: 0,
+        left: 0,
+        right: 0,
+        zIndex: 30,
+      }}
     >
       {items.map(([id, label, Icon]) => {
         const active = activeRoute === id;

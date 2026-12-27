@@ -24,11 +24,9 @@ import {
   BookOpen,
   Clock,
   HelpCircle,
+  Menu,
   RefreshCw,
-  Search,
-  Settings,
   ShieldAlert,
-  ShieldCheck,
   WifiOff,
 } from "lucide-react";
 import {
@@ -91,6 +89,7 @@ import { useAsyncSubmitLock } from "./utils/useAsyncSubmitLock";
 import type { ImportExportHubSection } from "./components/ImportExportHubScreen";
 import {
   AppShellModals,
+  TopMenu,
   type AppShellModalDeps,
 } from "./components/ShellModals";
 
@@ -147,6 +146,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
 
   const [showHerdSpeciesPicker, setShowHerdSpeciesPicker] = useState(false);
   const [showShortcutsHelp, setShowShortcutsHelp] = useState(false);
+  const [showTopMenu, setShowTopMenu] = useState(false);
   const [firstRunRecoveryOpen, setFirstRunRecoveryOpen] = useState(false);
   // Publishes the on-screen keyboard's covered height as `--kb-inset`; the sheet utilities in
   // `src/index.css` subtract it, because Safari ignores `interactive-widget=resizes-content`.
@@ -771,7 +771,6 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
     isIos,
   );
 
-  const settingsOpen = route === ROUTES.settings;
   const shellModalDeps: AppShellModalDeps = {
     activeSpeciesName,
     calendarModuleEnabled,
@@ -896,47 +895,34 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
               <HelpCircle className="w-4 h-4" />
             </button>
 
-            {/* Sandbox layout test: Admin in the top bar, wired to the existing
-                admin route. Inlined because the module hider stubs the
-                AdminHeaderButton component out of keeper builds. */}
+            {/* Hamburger menu (all widths): Settings, Search sketch, Admin,
+                Developer, Import/Export, Documentation. */}
             <button
               type="button"
-              onClick={() => setRoute("admin")}
-              title="Admin — modules"
-              aria-label="Admin"
-              className="header-admin-button p-1"
+              onClick={() => setShowTopMenu((v) => !v)}
+              aria-expanded={showTopMenu}
+              aria-haspopup="menu"
+              title="Menu"
+              aria-label="Menu"
+              className="min-h-11 min-w-11 rounded-xl border border-(--workspace-border) hover:bg-(--workspace-subtle) inline-flex items-center justify-center shrink-0"
             >
-              <ShieldCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <Menu className="w-5 h-5" aria-hidden="true" />
             </button>
-
-            {/* Sketched placeholder: future global Search, same size as Admin.
-                Dashed outline marks it as not-yet-built; it does nothing yet. */}
-            <button
-              type="button"
-              aria-disabled="true"
-              title="Search (coming soon)"
-              aria-label="Search (coming soon)"
-              className="header-admin-button p-1 opacity-60 cursor-default" style={{ borderStyle: "dashed" }}
-            >
-              <Search className="w-4 h-4 shrink-0" aria-hidden="true" />
-            </button>
-
-            {/* Settings stays labeled Settings on its own page, marked as the current page. It no
-                longer flips into a green Back control: the Settings screen's one way back is its
-                own shared Back to All Species at the top-left of the screen's top bar. Keeping the
-                slot filled means the header keeps its three zones with no gap. */}
-            <button
-              type="button"
-              onClick={() => setRoute(ROUTES.settings)}
-              aria-current={settingsOpen ? "page" : undefined}
-              aria-keyshortcuts="s"
-              title="Settings (Shortcut: S)"
-              aria-label="Settings"
-              className="min-h-11 px-2.5 sm:px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 border border-(--workspace-border) hover:bg-(--workspace-subtle)"
-            >
-              <Settings className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              Settings
-            </button>
+            {showTopMenu && (
+              <Suspense fallback={null}>
+                <TopMenu
+                  onClose={() => setShowTopMenu(false)}
+                  onSettings={() => setRoute(ROUTES.settings)}
+                  onDeveloper={() => setRoute(ROUTES.development)}
+                  onImportExport={() => setRoute(ROUTES.importExport)}
+                  onAdmin={() => setRoute("admin")}
+                  memoEnabled={isAppRouteEnabled("memo")}
+                  onMemoPad={() => store.openAllSpeciesMemo()}
+                  documentationEnabled={isAppRouteEnabled("documentation")}
+                  onDocumentation={() => setShowHelpDocs(true)}
+                />
+              </Suspense>
+            )}
           </div>
         </header>
 
@@ -944,7 +930,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
         <main
           id="main-content"
           tabIndex={-1}
-          className="flex-1 w-full min-w-0 max-w-7xl mx-auto safe-area-inline pt-5 space-y-5 focus:outline-none"
+          className="flex-1 w-full min-w-0 max-w-7xl mx-auto safe-area-inline pt-5 pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))] md:pb-5 space-y-5 focus:outline-none"
         >
           {/* Actionable Error / Quota / Persistence Failure Recovery Banner */}
           {store.errorMessage && (
