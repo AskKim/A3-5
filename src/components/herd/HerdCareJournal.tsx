@@ -718,7 +718,10 @@ export function HerdCareJournal({
                 {pendingDeleteLogId === log.id ? (
                   <div
                     onKeyDown={(event) => {
-                      if (event.key === 'Escape') cancelCareDelete();
+                      if (event.key === 'Escape') {
+                        event.preventDefault();
+                        cancelCareDelete();
+                      }
                     }}
                     className="basis-full flex flex-wrap items-center gap-2 rounded-lg border border-[var(--workspace-danger)]/60 bg-[var(--workspace-terracotta-tint)]/40 p-2"
                   >
