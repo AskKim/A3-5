@@ -161,13 +161,8 @@ describe('hidden module stubs', () => {
     ]);
   });
 
-  it('follows an owner: hiding admin stubs its header button and no child panel of its own', () => {
+  it('follows an owner: hiding admin stubs its mounted panel and no child panel of its own', () => {
     expect(hiddenBuildStubs(['admin'])).toEqual([
-      {
-        moduleId: 'admin',
-        modulePath: 'src/components/AdminHeaderButton',
-        exportName: 'AdminHeaderButton',
-      },
       // Admin Quick Add lives in the staying Add Rabbit Record modal while the admin module owns
       // it, so hiding admin stubs its panel too.
       {
@@ -204,9 +199,6 @@ describe('hidden module stubs', () => {
       'BinderOptionsPanel',
       'HelpDocumentationModal',
       'HubSyncPanel',
-      // The header Admin button is a door on the shell, so the keeper build stubs it out of the
-      // entry chunk with the hidden `admin` module while the lazy Admin screen is omitted too.
-      'AdminHeaderButton',
       'AdminQuickAddPanel',
       'CoatExplorerSandbox',
       'PairingComparisonMatrix',
