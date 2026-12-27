@@ -328,7 +328,7 @@ export function exportAnimalsCsv(
 
 /** The task list's columns, in the order a keeper checks the chores. */
 export const TASK_CSV_HEADERS =
-  'Species,Title,Category,Priority,Due_Date,Status,Linked_Animal,Linked_Animal_ID,Linked_Breeding_ID,Created_At,Updated_At';
+  'Species,Task,Due,Category,Priority,Status,Animal,Linked_Animal_ID,Linked_Breeding_ID,Created_At,Updated_At';
 
 /** One row per chore — open or done — with its due date, link and status. */
 export function exportTasksCsv(tasks: WorkspaceTask[], speciesName?: string): string {
@@ -364,7 +364,7 @@ export function exportTasksCsv(tasks: WorkspaceTask[], speciesName?: string): st
 
 /** The kindling history's columns, in the order a breeder reads them. */
 export const BREEDING_CSV_HEADERS =
-  'Species,Sire,Dam,Bred_Date,Due_Date,Kindled_Date,Status,Live_Born,Stillborn,Fostered,Weaned,Notes,COI_Percent,US_Projected_Due_Date,Weaned_Date,Ultrasound_Result,Ultrasound_Fetal_Count,Palpation_Result,Palpation_Date';
+  'Species,Dam,Sire,Bred_Date,Due_Date,Kindling_Date,Status,Live_Born,Stillborn,Fostered,Weaned,Notes,COI_Percent,US_Projected_Due_Date,Weaned_Date,Ultrasound_Result,Ultrasound_Fetal_Count,Palpation_Result,Palpation_Date';
 
 /** One row per pairing, so the litter history leaves the app in a file a breeder can keep. */
 export function exportBreedingsCsv(breedings: BreedingRecord[], speciesName?: string): string {
@@ -381,8 +381,8 @@ export function exportBreedingsCsv(breedings: BreedingRecord[], speciesName?: st
   for (const b of rows) {
     const cells: Array<string | number> = [
       b.species,
-      b.sireName,
       b.damName,
+      b.sireName,
       b.bredDateIso || '',
       b.expectedDueDateIso || '',
       b.actualBirthDateIso || '',

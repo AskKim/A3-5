@@ -25,6 +25,16 @@ import type {
   PdfRasterImage,
 } from './pdfPrimitives';
 import { fitPdfTextToBox, resolvePrintPageFill } from './printPageFill';
+
+function formatKeeperBreedingStatus(
+  status: Parameters<typeof formatBreedingStatusForSpecies>[0],
+  sp?: SpeciesProfile
+): string {
+  if (status === 'Planned') return 'Planned pairing';
+  if (status === 'Palpated Positive') return 'Pregnancy check confirmed';
+  if (status === 'Missed') return 'Missed or slipped';
+  return formatBreedingStatusForSpecies(status, sp);
+}
 import {
   Animal,
   BreedingRecord,
@@ -113,7 +123,7 @@ export function buildBreedingCertificatePdfBytes(
             : ''
         }`
       : 'None / On-Site Pairing';
-  const statusDisplay = formatBreedingStatusForSpecies(breeding.status, sp);
+  const statusDisplay = formatKeeperBreedingStatus(breeding.status, sp);
   const outcomeDisplay =
     breeding.actualBirthDateIso || breeding.liveCount > 0 || breeding.stillbornCount > 0
       ? `${breeding.liveCount} Live | ${breeding.stillbornCount} Stillborn | ${breeding.weanedCount} Weaned`

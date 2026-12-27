@@ -178,7 +178,7 @@ export function IdentitySection(props: IdentitySectionProps) {
                     <IdentityField
                       baseId={baseId}
                       field="breederName"
-                      label="Breeder Name (for Pedigrees)"
+                      label="Breeder"
                       value={breederName}
                       onChange={setBreederName}
                       onBlur={saveIdentityPreferences}

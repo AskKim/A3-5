@@ -450,7 +450,7 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
                       : st === 'Planned'
                         ? 'Planned pairing'
                         : st === 'Palpated Positive'
-                          ? 'Pregnancy check / confirmed pregnant'
+                          ? 'Pregnancy check confirmed'
                           : formatBreedingStatusForSpecies(st, speciesProfile)}
                   </option>
                 ))}
