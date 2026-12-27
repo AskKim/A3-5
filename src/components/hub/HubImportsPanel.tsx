@@ -103,6 +103,9 @@ export interface HubImportsPanelProps {
   pendingLargeRestore: PendingLargeRestore;
   pendingRestoreInspection: PendingRestoreInspection;
   pendingRestorePassphrasePrompt: PendingRestorePassphrasePrompt;
+  /** Rebuilt metadata after a reload; the file bytes and passphrase are never stored. */
+  restoreDraft?: { fileName: string; size: number; lastModified: number; mode: "merge" | "replace"; } | null;
+  onDiscardRestoreDraft?: () => void;
   platformImporterIds: string[];
   replaceFileRef: RefObject<HTMLInputElement | null>;
   restoreCommitLock: ReturnType<typeof useAsyncSubmitLock>;
@@ -183,6 +186,8 @@ export function HubImportsPanel({
   pendingLargeRestore,
   pendingRestoreInspection,
   pendingRestorePassphrasePrompt,
+  restoreDraft,
+  onDiscardRestoreDraft,
   platformImporterIds,
   replaceFileRef,
   restoreCommitLock,
@@ -235,7 +240,14 @@ export function HubImportsPanel({
   const cancelInspection = () => {
     const mode = pendingRestoreInspection?.mode;
     setPendingRestoreInspection(null);
+    onDiscardRestoreDraft?.();
     (mode === 'merge' ? mergeButtonRef : replaceButtonRef).current?.focus();
+  };
+  const resumeRestoreDraft = () => {
+    if (!restoreDraft) return;
+    if (restoreDraft.mode === 'merge') mergeFileRef.current?.click();
+    else if (/\.(sqlite|sqlite3|db)$/i.test(restoreDraft.fileName)) sqliteFileRef.current?.click();
+    else replaceFileRef.current?.click();
   };
 
   const droppedAnimals =
@@ -401,11 +413,49 @@ export function HubImportsPanel({
               </button>
               <button
                 type="button"
-                onClick={() => setPendingLargeRestore(null)}
+                onClick={() => {
+                  setPendingLargeRestore(null);
+                  onDiscardRestoreDraft?.();
+                }}
                 className={`min-h-[44px] sm:min-h-[44px] px-3 py-1.5 rounded-lg border ${CLASSES.d} text-base`}
               >
                 Cancel
               </button>
+            </div>
+          </div>
+        )}
+
+        {restoreDraft && !pendingLargeRestore && !pendingRestorePassphrasePrompt && !pendingRestoreInspection && (
+          <div role="status" aria-label="Restore draft" className={`p-3.5 ${CLASSES.m} ${CLASSES.E} space-y-2`}>
+            <div className={HUB_CLASS_6}>
+              Restore draft: &ldquo;{restoreDraft.fileName}&rdquo;
+            </div>
+            <p className={HUB_MUTED_TEXT_CLASS}>
+              {restoreDraft.mode === 'replace' ? 'Restore / Replace' : 'Merge'} ·{' '}
+              {formatByteSizePure(restoreDraft.size)} · Last modified{' '}
+              {new Date(restoreDraft.lastModified).toLocaleString()}
+            </p>
+            <p className={HUB_MUTED_TEXT_CLASS}>
+              The file bytes are not kept on this device. Pick the file again to continue. You will be
+              asked for the passphrase again if it is encrypted.
+            </p>
+            <div className={HUB_CLASS_9}>
+              <button
+                type="button"
+                onClick={resumeRestoreDraft}
+                className={`min-h-[44px] sm:min-h-[44px] px-3 py-1.5 rounded-lg ${CLASSES.r} ${CLASSES.o}`}
+              >
+                Pick file again
+              </button>
+              {onDiscardRestoreDraft && (
+                <button
+                  type="button"
+                  onClick={onDiscardRestoreDraft}
+                  className={`min-h-[44px] sm:min-h-[44px] px-3 py-1.5 rounded-lg border ${CLASSES.d} text-base`}
+                >
+                  Cancel restore draft
+                </button>
+              )}
             </div>
           </div>
         )}
@@ -599,7 +649,10 @@ export function HubImportsPanel({
               </button>
               <button
                 type="button"
-                onClick={() => setPendingRestorePassphrasePrompt(null)}
+                onClick={() => {
+                  setPendingRestorePassphrasePrompt(null);
+                  onDiscardRestoreDraft?.();
+                }}
                 className={`${CLASSES.J} border ${CLASSES.d} text-base`}
               >
                 Cancel

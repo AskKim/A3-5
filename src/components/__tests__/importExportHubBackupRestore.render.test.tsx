@@ -41,6 +41,12 @@ import type { AnimalPhoto } from '../../domain/models';
 import type { SyncOperation } from '../../domain/syncOutbox';
 import { encryptTextWithPassphrase } from '../../storage/passphraseCrypto';
 import { ImportExportHubScreen } from '../ImportExportHubScreen';
+import {
+  RESTORE_DRAFT_KEY,
+  clearRestoreDraft,
+  readRestoreDraft,
+  writeRestoreDraft,
+} from '../hub/hubBackupImportActions';
 
 // These cases drive the shared sync panel, which ships hidden with `p2p-sync` and `cloud-sync`,
 // and the binder-inclusive archive, which ships hidden with `binder-export`.
@@ -266,6 +272,8 @@ function installLocalStorageShim() {
   });
 }
 
+const DRAFT_STORAGE_KEY = `pedigree.formDraft.${RESTORE_DRAFT_KEY}`;
+
 function renderHub(
   overrides: Partial<React.ComponentProps<typeof ImportExportHubScreen>> = {},
   vault: {
@@ -274,9 +282,10 @@ function renderHub(
       fileName: string;
       checksumSha256: string;
     } | null>;
-  } = {}
+  } = {},
+  options: { keepStorage?: boolean } = {}
 ): ReturnType<typeof render> {
-  installLocalStorageShim();
+  if (!options.keepStorage) installLocalStorageShim();
   const snapshot = makeCompactSampleSnapshot();
   return render(
     <SyncConflictSliceProvider
@@ -1235,6 +1244,7 @@ describe('restore preview and commit', () => {
     fireEvent.change(firstFileInput(), { target: { files: [file] } });
 
     const region = await screen.findByRole('region', { name: /Backup check/i });
+    expect(localStorage.getItem(DRAFT_STORAGE_KEY)).not.toBeNull();
     fireEvent.click(within(region).getByRole('button', { name: /^Cancel$/i }));
 
     await waitFor(() =>
@@ -1242,7 +1252,102 @@ describe('restore preview and commit', () => {
         screen.queryByRole('region', { name: /Backup check/i })
       ).toBeNull()
     );
+    expect(localStorage.getItem(DRAFT_STORAGE_KEY)).toBeNull();
     expect(onImportJson).not.toHaveBeenCalled();
+  });
+
+  it('saves the restore draft metadata and never stores the passphrase', async () => {
+    installLocalStorageShim();
+    const file = new File(['{"animals":[]}'], 'draft-meta.json', {
+      type: 'application/json',
+      lastModified: 1_700_000_000_123,
+    });
+    const draft = writeRestoreDraft(file, 'replace');
+    expect(readRestoreDraft()).toEqual(draft);
+    const raw = localStorage.getItem(DRAFT_STORAGE_KEY);
+    expect(raw).toContain('draft-meta.json');
+    expect(raw).not.toContain('passphrase');
+    clearRestoreDraft();
+    expect(readRestoreDraft()).toBeNull();
+
+    renderHub({ initialSection: 'imports' }, {}, { keepStorage: true });
+    const plaintext = '{"animals":[],"settings":{}}';
+    const envelope = await encryptTextWithPassphrase(plaintext, 'never stored', {
+      payloadKind: 'json_backup',
+      iterations: 1_000,
+    });
+    const encryptedFile = new File([JSON.stringify(envelope)], 'encrypted-draft.json', {
+      type: 'application/json',
+      lastModified: 1_700_000_000_456,
+    });
+    fireEvent.change(firstFileInput(), { target: { files: [encryptedFile] } });
+    const passphrase = await screen.findByLabelText(/Encrypted Backup Passphrase/i);
+    fireEvent.change(passphrase, { target: { value: 'never stored' } });
+    const saved = localStorage.getItem(DRAFT_STORAGE_KEY);
+    expect(saved).not.toBeNull();
+    expect(saved).not.toContain('never stored');
+    expect(JSON.parse(saved ?? '{}').data).toEqual({
+      fileName: 'encrypted-draft.json',
+      size: encryptedFile.size,
+      lastModified: 1_700_000_000_456,
+      mode: 'merge',
+    });
+  });
+
+  it('rebuilds the restore draft after a reload and asks for the file again', async () => {
+    const first = renderHub({ initialSection: 'imports' });
+    const file = new File(['{"animals":[]}'], 'reload-backup.json', {
+      type: 'application/json',
+      lastModified: 1_700_000_000_789,
+    });
+    fireEvent.change(firstFileInput(), { target: { files: [file] } });
+    await screen.findByRole('region', { name: /Backup check/i });
+    expect(localStorage.getItem(DRAFT_STORAGE_KEY)).not.toBeNull();
+
+    first.unmount();
+    renderHub({ initialSection: 'imports' }, {}, { keepStorage: true });
+    const notice = screen.getByRole('status', { name: 'Restore draft' });
+    expect(notice.textContent).toContain('reload-backup.json');
+    expect(notice.textContent).toContain('Merge');
+    expect(notice.textContent).toContain('The file bytes are not kept on this device');
+    expect(notice.textContent).toContain('Pick the file again');
+    expect(screen.queryByRole('region', { name: /Backup check/i })).toBeNull();
+    fireEvent.click(within(notice).getByRole('button', { name: 'Cancel restore draft' }));
+    expect(screen.queryByRole('status', { name: 'Restore draft' })).toBeNull();
+    expect(localStorage.getItem(DRAFT_STORAGE_KEY)).toBeNull();
+  });
+
+  it('clears the restore draft when the passphrase prompt is cancelled', async () => {
+    renderHub({ initialSection: 'imports' });
+    const envelope = await encryptTextWithPassphrase('{"animals":[]}', 'cancel pass', {
+      payloadKind: 'json_backup',
+      iterations: 1_000,
+    });
+    const file = new File([JSON.stringify(envelope)], 'cancel-encrypted.json', {
+      type: 'application/json',
+    });
+    fireEvent.change(firstFileInput(), { target: { files: [file] } });
+    const passphrase = await screen.findByLabelText(/Encrypted Backup Passphrase/i);
+    const prompt = passphrase.closest('form') as HTMLFormElement;
+    expect(localStorage.getItem(DRAFT_STORAGE_KEY)).not.toBeNull();
+    fireEvent.click(within(prompt).getByRole('button', { name: /^Cancel$/i }));
+    expect(screen.queryByLabelText(/Encrypted Backup Passphrase/i)).toBeNull();
+    expect(localStorage.getItem(DRAFT_STORAGE_KEY)).toBeNull();
+  });
+
+  it('clears the restore draft after a finished restore', async () => {
+    const onImportJson = vi.fn(async () => undefined);
+    renderHub({ initialSection: 'imports', onImportJson });
+    const file = new File(['{"animals":[],"settings":{}}'], 'finish-backup.json', {
+      type: 'application/json',
+    });
+    fireEvent.change(firstFileInput(), { target: { files: [file] } });
+    const region = await screen.findByRole('region', { name: /Backup check/i });
+    expect(localStorage.getItem(DRAFT_STORAGE_KEY)).not.toBeNull();
+    fireEvent.click(within(region).getByRole('button', { name: /Confirm & Merge Into App Data/i }));
+    await waitFor(() => expect(onImportJson).toHaveBeenCalledWith('{"animals":[],"settings":{}}', 'merge'));
+    await waitFor(() => expect(localStorage.getItem(DRAFT_STORAGE_KEY)).toBeNull());
+    expect(screen.queryByRole('status', { name: 'Restore draft' })).toBeNull();
   });
 });
 
