@@ -5,32 +5,22 @@
  * PART 1 — FOR HUMANS: The Suggestions Backlog route, reached from Admin.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * The lazy backlog screen inside its `DevelopmentErrorBoundary`. Part of `src/components/routes/`, where one module per route keeps screen work out of the boot-locked `src/App.tsx`.
+ * The lazy backlog screen and its host services load together through
+ * `../routeViews/SuggestionsRouteView`. Keep this route thin: no direct `adminViewHost` import.
  */
 
-import type { ComponentProps } from 'react';
-import { DevelopmentErrorBoundary } from '../DevelopmentErrorBoundary';
 import { lazyNamedRoute } from '@utils/lazyRoute';
-import { buildAdminSuggestionsServices } from '../../app/adminViewHost';
 import type { RouteRenderContext, RouteView } from './types';
+import type { SuggestionsRouteViewProps } from '../routeViews/SuggestionsRouteView';
 
-const SuggestionsBacklogScreen = lazyNamedRoute<
-  ComponentProps<typeof import('../SuggestionsBacklogScreen')['SuggestionsBacklogScreen']>
->(() => import('../SuggestionsBacklogScreen'), 'SuggestionsBacklogScreen', 'Suggestion Backlog');
+const SuggestionsRouteView = lazyNamedRoute<SuggestionsRouteViewProps>(
+  () => import('../routeViews/SuggestionsRouteView'),
+  'SuggestionsRouteView',
+  'Suggestion Backlog'
+);
 
 export const suggestionsRoute = {
   id: 'suggestions',
   label: 'Suggestion Backlog',
-  render: ({ navigate, openHubDoor }: RouteRenderContext) => (
-    <DevelopmentErrorBoundary
-      onExitToSettings={() => navigate('settings')}
-      onExitToHome={() => navigate('home')}
-    >
-      <SuggestionsBacklogScreen
-        onBackToAdmin={() => navigate('admin')}
-        onOpenRecoveryBackups={openHubDoor ? () => openHubDoor('backup') : undefined}
-        {...buildAdminSuggestionsServices()}
-      />
-    </DevelopmentErrorBoundary>
-  ),
+  render: (context: RouteRenderContext) => <SuggestionsRouteView context={context} />,
 } as const satisfies RouteView;

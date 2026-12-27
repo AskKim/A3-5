@@ -7,18 +7,18 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 971
+- **Total Non-Test Source Modules:** 976
 - **Reusable Framework (non-content-specific):** 111 (11.4%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 19
-- **Content-Specific Modules:** 860 (88.6%)
+- **Content-Specific Modules:** 865 (88.6%)
   - Domain Engines (`src/domain/`): 204
   - App Composition & Configs (`src/app/`): 65
   - Storage Adapters & Workers (`src/storage/`): 50
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 119
-  - UI Screens & Modals (`src/components/`): 416
+  - UI Screens & Modals (`src/components/`): 421
   - Root Entry & Styles (`src/`): 5
 
 ```bash
@@ -164,7 +164,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (860)
+## 2. Content-Specific Modules (865)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (204)
 
@@ -630,7 +630,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/workspaceStoreConcerns.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceStoreTypes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (416)
+### Content-Specific UI Screens & Modals (`src/components/`) (421)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -957,8 +957,13 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/routes/tasks.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/routes/types.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/routes/workflows.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/routeViews/AdminRouteView.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/routeViews/DevelopmentRouteView.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/routeViews/HiderHelperRouteView.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/routeViews/PromptsRouteView.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/routeViews/SettingsRouteView.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/routeViews/SuggestionsRouteView.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/routeViews/WorkflowsRouteView.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/RunPage.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/SampleDataModuleNote.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/SampleDataNotice.tsx` | Content-specific React screen, panel, or modal component. |

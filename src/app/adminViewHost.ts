@@ -26,6 +26,12 @@ import type {
   AdminWorkflowsData,
 } from '../components/adminPluginTypes';
 import {
+  AGENT_EXPECTATIONS_MARKDOWN,
+  HUMAN_REGISTER_OPEN_ITEMS,
+  PRE_RELEASE_VERIFICATION_MARKDOWN,
+  PROJECT_RULES_MARKDOWN,
+} from './adminData';
+import {
   ADMIN_MODULE_REFERENCE,
   buildAdminModuleChart,
   MODULE_CHART_LEGEND,
@@ -36,6 +42,7 @@ import {
   summarizeAdminModuleChart,
 } from './adminModuleReference';
 import { ADMIN_WORKFLOW_SECTIONS, ADMIN_WORKFLOWS } from './adminWorkflows';
+import { saveBackupNowAction } from './backupNowAction';
 import {
   describeEngineExtraction,
   EXTRACTION_PROOF_GATES,
@@ -223,6 +230,18 @@ export function buildAdminSubViewPluginProps(): Pick<
     hiderHelper: buildAdminHiderHelperProps(),
     workflows: buildAdminWorkflowsData(),
     storageStress: buildAdminStorageStressServices(),
+  };
+}
+
+/** The full Admin plugin prop contract, including the app-only docs and backup action. */
+export function buildAdminPluginProps(): AdminPluginProps {
+  return {
+    agentExpectationsMarkdown: AGENT_EXPECTATIONS_MARKDOWN,
+    preReleaseVerificationMarkdown: PRE_RELEASE_VERIFICATION_MARKDOWN,
+    projectRulesMarkdown: PROJECT_RULES_MARKDOWN,
+    humanRegisterOpenItems: HUMAN_REGISTER_OPEN_ITEMS,
+    saveBackupNow: saveBackupNowAction,
+    ...buildAdminSubViewPluginProps(),
   };
 }
 

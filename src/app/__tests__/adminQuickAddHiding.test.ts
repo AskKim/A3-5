@@ -4,9 +4,9 @@
  *
  * PART 1 — FOR HUMANS: Hidden-build proof for Admin Quick Add: the button and its code leave a
  * keeper build together with the admin module.
- * PART 2 — FOR AI / DEVELOPERS: Admin is hidden at rest and the omission plan stubs AdminScreen;
- * AdminQuickAddPanel is a mounted panel stubbed out of AnimalEditorModal, and everything only it
- * imports leaves with it.
+ * PART 2 — FOR AI / DEVELOPERS: Admin is hidden at rest and the omission plan stubs the lazy
+ * AdminRouteView; AdminQuickAddPanel is a mounted panel stubbed out of AnimalEditorModal, and
+ * everything only it imports leaves with it.
  */
 
 import fs from 'node:fs';
@@ -69,8 +69,8 @@ describe('admin quick-add leaves a keeper build', () => {
 
     const omitted = planHiddenOmission(parsed, hiddenRoutes);
     const admin = omitted.find((screen) => screen.id === 'admin');
-    expect(admin?.modulePath).toBe('../AdminScreen');
-    expect(admin?.exportName).toBe('AdminScreen');
+    expect(admin?.modulePath).toBe('../routeViews/AdminRouteView');
+    expect(admin?.exportName).toBe('AdminRouteView');
 
     expect(importersOf('./AdminQuickAddPanel')).toEqual([
       path.normalize('src/components/AnimalEditorModal.tsx'),
