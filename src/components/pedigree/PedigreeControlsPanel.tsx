@@ -438,7 +438,7 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
                   Type {parentLabels.sire}, {parentLabels.dam} and their parents back 3 generations. It blocks nothing else: herd records, weights, breedings and backups still work.
                 </div>
                 {treeAnalysis.subjectRegistration?.isBlocking && (
-                  <div className="text-[11px] text-[var(--workspace-ink)] font-medium">
+                  <div className="text-[11px] text-[var(--workspace-ink)] font-medium break-words">
                     Subject ({subject.name}):{' '}
                     {treeAnalysis.subjectRegistration.deficiencies.map((d) => d.label).join(' · ')}
                   </div>
