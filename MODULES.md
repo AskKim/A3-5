@@ -7,18 +7,18 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 984
-- **Reusable Framework (non-content-specific):** 111 (11.3%)
+- **Total Non-Test Source Modules:** 999
+- **Reusable Framework (non-content-specific):** 111 (11.1%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 19
-- **Content-Specific Modules:** 873 (88.7%)
-  - Domain Engines (`src/domain/`): 210
+- **Content-Specific Modules:** 888 (88.9%)
+  - Domain Engines (`src/domain/`): 224
   - App Composition & Configs (`src/app/`): 65
   - Storage Adapters & Workers (`src/storage/`): 50
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 119
-  - UI Screens & Modals (`src/components/`): 423
+  - UI Screens & Modals (`src/components/`): 424
   - Root Entry & Styles (`src/`): 5
 
 ```bash
@@ -164,9 +164,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (873)
+## 2. Content-Specific Modules (888)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (210)
+### Domain Engines & Compatibility Facades (`src/domain/`) (224)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -280,6 +280,19 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/models/breedingOutcomePatch.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/models/clientRecords.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/models/helpers.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/models/helpers/animalStatusQueries.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/models/helpers/carrierTraits.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/models/helpers/clockAndIds.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/models/helpers/dates.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/models/helpers/displayText.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/models/helpers/formDrafts.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/models/helpers/sampleData.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/models/helpers/schemaAndSnapshots.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/models/helpers/smallHelpers.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/models/helpers/species.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/models/helpers/speciesRecordCounts.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/models/helpers/statusEnums.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/models/helpers/weights.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/models/herdRecords.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/models/ledgerAndModules.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/models/primitives.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -311,6 +324,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/pedigreeDepthRules.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/pedigreePrintStyles.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/photoMaintenance.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/photoWatermark.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/printPageBox.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/promptsCatalog.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/qrCode.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -636,7 +650,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/workspaceStoreConcerns.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceStoreTypes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (423)
+### Content-Specific UI Screens & Modals (`src/components/`) (424)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -1058,6 +1072,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/TopMenu.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/UiItemSwitchesSection.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/UnifiedBackupVaultPanel.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/Watermark.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/WeightUnitSelect.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/WelcomeBackPanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/WipedStorageRecoveryModal.tsx` | Content-specific React screen, panel, or modal component. |

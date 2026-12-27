@@ -49,7 +49,7 @@ import { HerdBatchPrintPreview } from './HerdBatchPrintPreview';
 import type { HerdScreenStore } from '../herdScreenStoreProps';
 import { HerdLegLightbox } from './HerdLegLightbox';
 import { HerdModalSuspenseBoundary } from './HerdModalSuspenseBoundary';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 
 const AnimalEditorModal = lazyNamedRoute<ComponentProps<typeof import('../AnimalEditorModal')['AnimalEditorModal']>>(() => import('../AnimalEditorModal'), 'AnimalEditorModal', 'Animal Editor');
@@ -188,6 +188,7 @@ export function HerdOverlays({ deps }: { deps: HerdOverlaysDeps }) {
     initialFocusRef: keepBothRef,
   });
   const pendingRecoveryPopRef = useRef<(() => void) | null>(null);
+  const [watermark, setWatermark] = useState('');
   useEffect(
     () => () => {
       if (pendingRecoveryPopRef.current && typeof window !== 'undefined') {
@@ -479,6 +480,7 @@ export function HerdOverlays({ deps }: { deps: HerdOverlaysDeps }) {
                     ...effectivePedigreeOptions,
                     appBaseUrl: appBaseUrl,
                     includeQrCode: Boolean(appBaseUrl),
+                    watermark,
                   }
                 )
               : deps.generateFormalPedigreeHtml(
@@ -525,6 +527,7 @@ export function HerdOverlays({ deps }: { deps: HerdOverlaysDeps }) {
                       appBaseUrl: appBaseUrl,
                       includeQrCode: Boolean(appBaseUrl),
                       woolModuleVisible,
+                      watermark,
                     })
                   : previewDoc.html
         }
@@ -563,6 +566,14 @@ export function HerdOverlays({ deps }: { deps: HerdOverlaysDeps }) {
         pedigreeDocMode={previewDoc.isPedigree ? pedigreeDocMode : undefined}
         onChangePedigreeDocMode={
           previewDoc.isPedigree ? deps.setPedigreeDocMode : undefined
+        }
+        mark={
+          previewDoc.isShowcase || isShareableCard
+            ? {
+                farm: settings.workspaceName || settings.breederName || '',
+                set: setWatermark,
+              }
+            : undefined
         }
         breederLogoDataUrl={previewDoc.isPedigree ? settings.breederLogoDataUrl : undefined}
         onUpdateBreederLogo={
