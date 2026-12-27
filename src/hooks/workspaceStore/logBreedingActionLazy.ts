@@ -243,18 +243,12 @@ export async function lazyBreeding(
                 appBaseUrl,
               }
             );
-            if (ics) {
-              const warningText = ics.warnings.join(' ');
-              if (ics.eventCount === 0) {
-                calendarResultMsg = warningText ? ` ${warningText}` : '';
-              } else {
-                await downloadTextFile(ics.filename, ics.icsContent, 'text/calendar');
-                calendarResultMsg =
-                  (calConfig.deliveryMode === 'google_calendar' && !isOnline
-                    ? ` & downloaded offline .ICS fallback (${ics.eventCount} event(s)).`
-                    : ` & exported ${ics.eventCount} calendar event(s) (.ICS).`) +
-                  (warningText ? ` ${warningText}` : '');
-              }
+            if (ics && ics.eventCount > 0) {
+              await downloadTextFile(ics.filename, ics.icsContent, 'text/calendar');
+              calendarResultMsg =
+                calConfig.deliveryMode === 'google_calendar' && !isOnline
+                  ? ` & downloaded offline .ICS fallback (${ics.eventCount} event(s)).`
+                  : ` & exported ${ics.eventCount} calendar event(s) (.ICS).`;
             }
           }
         }
@@ -312,16 +306,10 @@ export async function lazyDownloadOfflineIcsForTasks(
       appBaseUrl,
     }
   );
-  if (!ics) {
-    notify('Selected task(s) have no due date. Add a due date first.');
+  if (!ics || ics.eventCount === 0) {
+    notify(ics?.warnings.join(' ') || 'Selected task(s) have no due date. Add a due date first.');
     return 0;
   }
-  const warningText = ics.warnings.join(' ');
-  if (ics.eventCount === 0) {
-    notify(warningText || 'Selected task(s) have no due date. Add a due date first.');
-    return 0;
-  }
-  const warningSuffix = warningText ? ` ${warningText}` : '';
   if (options?.useExternalShare) {
     void shareTextFileOrDownload({
       filename: ics.filename,
@@ -336,13 +324,13 @@ export async function lazyDownloadOfflineIcsForTasks(
           return;
         }
         notify(
-          (outcome === 'shared'
+          outcome === 'shared'
             ? `Opened external calendar handoff for ${ics.eventCount} event${
                 ics.eventCount === 1 ? '' : 's'
               }.`
             : `Saved ${ics.eventCount} event${
                 ics.eventCount === 1 ? '' : 's'
-              } (.ICS) — open file to add to Outlook, Apple, or system calendar.`) + warningSuffix
+              } (.ICS) — open file to add to Outlook, Apple, or system calendar.`
         );
       })
       .catch((err) => {
@@ -359,7 +347,7 @@ export async function lazyDownloadOfflineIcsForTasks(
       ics.eventCount === 1 ? '' : 's'
     } (.ICS)${
       calConfig.alarmEnabled ? ` with an alarm. ${'The alarm rings only once you import the file or connect Google Calendar.'}` : '.'
-    }${warningSuffix}`
+    }`
   );
   return ics.eventCount;
 }

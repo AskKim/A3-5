@@ -841,9 +841,7 @@ export function parseWorkspaceBackupHerdRecords(
     .filter((p: AnimalPhoto | null): p is AnimalPhoto => Boolean(p));
 
   if (invalidDates > 0) {
-    warnings.push(
-      `${invalidDates} task, breeding or care-log date(s) could not be read and were left blank. Fill them in later.`
-    );
+    warnings.push(`${invalidDates} invalid date(s) blanked.`);
   }
 
   return { cages, breedings, tasks, careLogs, shows, animalPhotos };

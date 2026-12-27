@@ -139,19 +139,15 @@ export async function saveTaskAction(
             appBaseUrl,
           }
         );
-        if (!ics) return undefined;
-        const warningText = ics.warnings.join(' ');
-        if (ics.eventCount === 0) return warningText || undefined;
+        if (!ics || ics.eventCount === 0) return ics?.warnings.join(' ') || undefined;
         await downloadTextFile(ics.filename, ics.icsContent, 'text/calendar');
         const offlineGoogle = calConfig.deliveryMode === 'google_calendar' && !isOnline;
-        const message = calConfig.alarmEnabled
-          ? `${
-              offlineGoogle ? 'Offline — downloaded .ICS' : 'Exported to calendar (.ICS)'
-            } with an alarm. ${ALARM_RINGS_NOTE}`
-          : offlineGoogle
-            ? 'Offline — downloaded .ICS fallback.'
-            : 'Exported to calendar (.ICS).';
-        return warningText ? `${message} ${warningText}` : message;
+        if (calConfig.alarmEnabled) {
+          return `${
+            offlineGoogle ? 'Offline — downloaded .ICS' : 'Exported to calendar (.ICS)'
+          } with an alarm. ${ALARM_RINGS_NOTE}`;
+        }
+        return offlineGoogle ? 'Offline — downloaded .ICS fallback.' : 'Exported to calendar (.ICS).';
       },
     },
     taskDraft

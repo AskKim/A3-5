@@ -546,12 +546,11 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
         }
       );
 
-      if (!generated || generated.eventCount === 0) {
+      if (!generated) {
         throw new Error(
-          generated?.warnings.join(' ') ||
-            `No open tasks with valid due dates found${
-              scopedSpecies ? ` for ${scopedSpecies}` : ''
-            }.`
+          `No open tasks with valid due dates found${
+            scopedSpecies ? ` for ${scopedSpecies}` : ''
+          }.`
         );
       }
 

@@ -13,20 +13,13 @@
 
 import { useEffect, useState, type SetStateAction } from 'react';
 import { useConnectivityStatus } from '../app/ports/storageProtection';
-import { nowEpochMs, todayDateIso } from '../domain/models';
+import { todayDateIso } from '../domain/models';
 
-function msUntilNextLocalMidnight(nowMs = nowEpochMs()): number {
-  const now = new Date(nowMs);
-  const midnight = new Date(
-    now.getFullYear(),
-    now.getMonth(),
-    now.getDate() + 1,
-    0,
-    0,
-    0,
-    0
-  );
-  return Math.max(1000, midnight.getTime() - nowMs + 50);
+function msToNextMidnight(): number {
+  const now = Date.now();
+  const midnight = new Date(now);
+  midnight.setHours(24, 0, 0, 0);
+  return midnight.getTime() - now + 50;
 }
 
 /** Today's local date, refreshed at local midnight, on tab visibility, and on a clock-skew change. */
@@ -37,25 +30,15 @@ export function useTodayDateIso(): string {
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>;
     const sync = () => {
-      setTodayIso((current) => {
-        const next = todayDateIso();
-        return next === current ? current : next;
-      });
-      schedule();
+      clearTimeout(timer);
+      if (!document.hidden) setTodayIso(todayDateIso());
+      timer = setTimeout(sync, msToNextMidnight());
     };
-    const schedule = () => {
-      if (timer !== undefined) clearTimeout(timer);
-      timer = setTimeout(sync, msUntilNextLocalMidnight());
-    };
-    const onVisibilityChange = () => {
-      if (document.visibilityState === 'visible') sync();
-    };
-
-    schedule();
-    document.addEventListener('visibilitychange', onVisibilityChange);
+    sync();
+    document.addEventListener('visibilitychange', sync);
     return () => {
       clearTimeout(timer);
-      document.removeEventListener('visibilitychange', onVisibilityChange);
+      document.removeEventListener('visibilitychange', sync);
     };
   }, []);
 

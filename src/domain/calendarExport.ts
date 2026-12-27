@@ -134,11 +134,6 @@ function isRealIsoCalendarDate(iso: string | undefined): iso is string {
   );
 }
 
-/** All-day events need both the day and a representable next day for DTEND. */
-function isAllDayCalendarDate(iso: string | undefined): iso is string {
-  return isRealIsoCalendarDate(iso) && Boolean(addDaysIso(iso, 1));
-}
-
 function resolveAnimalDisplayToken(
   rawName: string,
   animal: Animal | undefined,
@@ -339,38 +334,19 @@ export function buildIcsCalendarForTasks(
 ): GeneratedCalendarIcs | null {
   const config = normalizeCalendarSyncSettings(rawConfig);
   const isAllDay = config.reminderTimeLocal === 'VALUE=DATE';
-  const taskDateOk = (iso: string | undefined): iso is string =>
-    isAllDay ? isAllDayCalendarDate(iso) : isRealIsoCalendarDate(iso);
-  const taskWarnings: string[] = [];
-  const skippedAllDayTasks = tasks.filter(
-    (t) => isRealIsoCalendarDate(t.dueDateIso) && !taskDateOk(t.dueDateIso)
+  const dateOk = (iso: string | undefined): iso is string =>
+    isRealIsoCalendarDate(iso) && (!isAllDay || Boolean(addDaysIso(iso, 1)));
+  const skippedTasks = tasks.filter(
+    (t) => isRealIsoCalendarDate(t.dueDateIso) && !dateOk(t.dueDateIso)
   );
-  for (const task of skippedAllDayTasks) {
-    taskWarnings.push(
-      `Skipped "${(task.title || '').trim() || 'Untitled task'}" because the due date ${task.dueDateIso} cannot be written as an all-day calendar event.`
-    );
-  }
-  const datedTasks = tasks.filter((t) => taskDateOk(t.dueDateIso));
-  const realShows = context?.shows || [];
-  const skippedAllDayShows = realShows.filter(
-    (s) => isRealIsoCalendarDate(s.eventDateIso) && !taskDateOk(s.eventDateIso)
-  );
-  for (const show of skippedAllDayShows) {
-    taskWarnings.push(
-      `Skipped show "${(show.name || '').trim() || 'Show'}" because the date ${show.eventDateIso} cannot be written as an all-day calendar event.`
-    );
-  }
-  const datedShows = realShows.filter(
-    (s) => isRealIsoCalendarDate(s.eventDateIso) && taskDateOk(s.eventDateIso)
-  );
-  if (
-    datedTasks.length === 0 &&
-    datedShows.length === 0 &&
-    skippedAllDayTasks.length === 0 &&
-    skippedAllDayShows.length === 0
-  ) {
+  const datedTasks = tasks.filter((t) => dateOk(t.dueDateIso));
+  const datedShows = (context?.shows || []).filter((s) => dateOk(s.eventDateIso));
+  if (datedTasks.length === 0 && datedShows.length === 0 && skippedTasks.length === 0) {
     return null;
   }
+  const warnings = skippedTasks.map(
+    (task) => `Skipped "${(task.title || '').trim() || 'Untitled task'}": no next day.`
+  );
   const [hourStr, minStr] = isAllDay ? ['08', '00'] : config.reminderTimeLocal.split(':');
   const startHour = Number(hourStr);
   const startMin = Number(minStr);
@@ -513,12 +489,7 @@ export function buildIcsCalendarForTasks(
       },
     ];
     // A show without an entry deadline is one calendar day; with one it is two, never zero.
-    if (isRealIsoCalendarDate(show.entryDeadlineIso) && !taskDateOk(show.entryDeadlineIso)) {
-      taskWarnings.push(
-        `Skipped the entry deadline for show "${(show.name || '').trim() || 'Show'}" because the date ${show.entryDeadlineIso} cannot be written as an all-day calendar event.`
-      );
-    }
-    if (taskDateOk(show.entryDeadlineIso)) {
+    if (dateOk(show.entryDeadlineIso)) {
       entries.push({
         uid: `pedigree-show-${show.id}-entry@pedigree.local`,
         dateIso: show.entryDeadlineIso,
@@ -592,7 +563,7 @@ export function buildIcsCalendarForTasks(
     icsContent: `${foldIcsContentLines(lines).join('\r\n')}\r\n`,
     eventCount: datedTasks.length + showEventCount,
     filename,
-    warnings: taskWarnings,
+    warnings,
   };
 }
 
@@ -642,8 +613,7 @@ function buildTaskCalendarMetadata(
   const endHour = Math.floor((totalEndMins % 1440) / 60);
   const endMin = totalEndMins % 60;
 
-  const endDateIso =
-    endDayRollover > 0 ? addDaysIso(task.dueDateIso, endDayRollover) : task.dueDateIso;
+  const endDateIso = addDaysIso(task.dueDateIso, isAllDay ? 1 : endDayRollover);
   const startTimeHm = `${String(startHour).padStart(2, '0')}:${String(startMin).padStart(2, '0')}`;
   const endTimeHm = `${String(endHour).padStart(2, '0')}:${String(endMin).padStart(2, '0')}`;
 
@@ -704,8 +674,8 @@ export function buildGoogleCalendarEventPayload(
   if (!isRealIsoCalendarDate(task.dueDateIso)) return null;
   const config = normalizeCalendarSyncSettings(rawConfig);
   const isAllDay = config.reminderTimeLocal === 'VALUE=DATE';
-  if (isAllDay && !isAllDayCalendarDate(task.dueDateIso)) return null;
   const meta = buildTaskCalendarMetadata(task, config, workspaceName, context);
+  if (!meta.endDateIso) return null;
   const safeTz = (timeZone || '').trim() || 'UTC';
   const alarmOffsets = getEffectiveCalendarAlarmOffsets(config);
 
@@ -720,7 +690,7 @@ export function buildGoogleCalendarEventPayload(
           timeZone: safeTz,
         },
     end: isAllDay
-      ? { date: addDaysIso(meta.startDateIso, 1) }
+      ? { date: meta.endDateIso }
       : {
           dateTime: `${meta.endDateIso}T${meta.endTimeHm}:00`,
           timeZone: safeTz,
@@ -761,14 +731,14 @@ export function buildExternalCalendarWebUrls(
   if (!isRealIsoCalendarDate(task.dueDateIso)) return null;
   const config = normalizeCalendarSyncSettings(rawConfig);
   const isAllDay = config.reminderTimeLocal === 'VALUE=DATE';
-  if (isAllDay && !isAllDayCalendarDate(task.dueDateIso)) return null;
   const meta = buildTaskCalendarMetadata(task, config, workspaceName, context);
+  if (!meta.endDateIso) return null;
 
   const gStart = isAllDay
     ? meta.startDateIso.replace(/-/g, '')
     : `${meta.startDateIso.replace(/-/g, '')}T${meta.startTimeHm.replace(':', '')}00`;
   const gEnd = isAllDay
-    ? addDaysIso(meta.startDateIso, 1).replace(/-/g, '')
+    ? meta.endDateIso.replace(/-/g, '')
     : `${meta.endDateIso.replace(/-/g, '')}T${meta.endTimeHm.replace(':', '')}00`;
   const googleWebUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(
     meta.summaryText
@@ -778,7 +748,7 @@ export function buildExternalCalendarWebUrls(
     ? `https://outlook.live.com/calendar/0/deeplink/compose?path=/calendar/action/compose&rru=addevent&subject=${encodeURIComponent(
         meta.summaryText
       )}&startdt=${encodeURIComponent(meta.startDateIso)}&enddt=${encodeURIComponent(
-        addDaysIso(meta.startDateIso, 1)
+        meta.endDateIso
       )}&allday=true&body=${encodeURIComponent(meta.descriptionText)}`
     : `https://outlook.live.com/calendar/0/deeplink/compose?path=/calendar/action/compose&rru=addevent&subject=${encodeURIComponent(
         meta.summaryText

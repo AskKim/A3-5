@@ -167,8 +167,7 @@ describe('calendar exporters: an impossible due date is not an event', () => {
     expect(ics!.icsContent).not.toContain('Too far chore');
     expect(ics!.icsContent).not.toContain('99991231');
     expect(ics!.icsContent).not.toContain('DTEND;VALUE=DATE:\r\n');
-    expect(ics!.warnings.join(' ')).toContain('Too far chore');
-    expect(ics!.warnings.join(' ')).toContain('9999-12-31');
+    expect(ics!.warnings.join(' ')).toContain('Skipped "Too far chore"');
   });
 
   it('returns only the warning when every all-day task is skipped, and refuses online paths', () => {
