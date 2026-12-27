@@ -80,7 +80,7 @@ const FACTORY_WIPE_OPFS_DIRS = ['db', 'backups', 'cold', 'tmp', LEGACY_COLD_DIR,
  */
 export function isOwnDeploymentStorageName(name: string, prefix: string): boolean {
   if (prefix) return name.startsWith(prefix);
-  return name === 'sf' || /^(pedigree|app[._])/.test(name);
+  return name === 'sf' || /^sf(-d)?$/.test(name) || /^(pedigree|app[._])/.test(name);
 }
 
 /** True when an OPFS root entry belongs to this deployment. */
