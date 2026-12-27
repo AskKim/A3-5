@@ -37,7 +37,10 @@ import {
   MAX_JSON_BACKUP_BYTES,
   MAX_SQLITE_DB_BYTES,
   MAX_ZIP_ARCHIVE_BYTES,
+  hasJsonMagic,
+  hasZipMagic,
   sanitizeFileName,
+  validateSqliteFileHeader,
   validateUploadFileSize,
 } from '../../domain/inputSanitization';
 import {
@@ -96,37 +99,107 @@ function bytesToFile(bytes: Uint8Array, name: string, type: string): File {
   return new File([new Blob([copy.buffer], { type })], name, { type });
 }
 
-function refuseIncoming(
-  safeName: string,
-  message = `An incoming file named "${safeName}" is not the file type its name says`
-): null {
-  logDiagnosticEvent({ level: 'warn', category: 'storage', message });
+type IncomingFileKind = 'json' | 'zip' | 'sqlite';
+
+function incomingKindFromName(name: string): IncomingFileKind | null {
+  const lower = name.toLowerCase();
+  if (lower.endsWith('.json')) return 'json';
+  if (lower.endsWith('.zip') || lower.endsWith('.pedigree')) return 'zip';
+  if (lower.endsWith('.sqlite') || lower.endsWith('.sqlite3') || lower.endsWith('.db')) {
+    return 'sqlite';
+  }
   return null;
 }
 
-function incomingSafeName(rawName: string, size: number): string | null {
-  const safeName = sanitizeFileName(rawName);
-  const lower = safeName.toLowerCase();
-  const spec: [number, string] | null = lower.endsWith('.json')
-    ? [MAX_JSON_BACKUP_BYTES, 'a JSON backup file']
-    : lower.endsWith('.zip') || lower.endsWith('.pedigree')
-      ? [MAX_ZIP_ARCHIVE_BYTES, 'a backup .ZIP archive']
-      : lower.endsWith('.sqlite') || lower.endsWith('.sqlite3') || lower.endsWith('.db')
-        ? [MAX_SQLITE_DB_BYTES, 'a SQLite database']
-        : null;
-  if (!spec) return refuseIncoming(safeName);
-  const check = validateUploadFileSize(safeName, size, spec[0], spec[1]);
-  return check.ok ? safeName : refuseIncoming(safeName, check.error);
+function incomingFileLimit(kind: IncomingFileKind): number {
+  if (kind === 'json') return MAX_JSON_BACKUP_BYTES;
+  if (kind === 'zip') return MAX_ZIP_ARCHIVE_BYTES;
+  return MAX_SQLITE_DB_BYTES;
 }
 
-function validateIncomingBytes(bytes: Uint8Array, rawName: string, type: string): File | null {
-  const safeName = incomingSafeName(rawName, bytes.byteLength);
-  return safeName ? bytesToFile(bytes, safeName, type) : null;
+function incomingFileLabel(kind: IncomingFileKind): string {
+  if (kind === 'json') return 'a JSON backup file';
+  if (kind === 'zip') return 'a backup .ZIP archive';
+  return 'a SQLite database';
+}
+
+function incomingMagicMatches(kind: IncomingFileKind, head: Uint8Array): boolean {
+  if (kind === 'json') return hasJsonMagic(head);
+  if (kind === 'zip') return hasZipMagic(head);
+  return true;
+}
+
+function logIncomingFileRefusal(safeName: string): void {
+  logDiagnosticEvent({
+    level: 'warn',
+    category: 'storage',
+    message: `An incoming file named "${safeName}" was refused because it is not the file type its name says`,
+  });
+}
+
+function validateIncomingBytes(
+  bytes: Uint8Array,
+  rawName: string,
+  type: string
+): File | null {
+  const safeName = sanitizeFileName(rawName);
+  const kind = incomingKindFromName(safeName);
+  if (!kind) {
+    logIncomingFileRefusal(safeName);
+    return null;
+  }
+  const sizeCheck = validateUploadFileSize(
+    safeName,
+    bytes.byteLength,
+    incomingFileLimit(kind),
+    incomingFileLabel(kind)
+  );
+  if (!sizeCheck.ok) {
+    logDiagnosticEvent({ level: 'warn', category: 'storage', message: sizeCheck.error });
+    return null;
+  }
+  if (kind === 'sqlite') {
+    const headerCheck = validateSqliteFileHeader(bytes, safeName);
+    if (!headerCheck.ok) {
+      logDiagnosticEvent({ level: 'warn', category: 'storage', message: headerCheck.error });
+      return null;
+    }
+  } else if (!incomingMagicMatches(kind, bytes.subarray(0, 64))) {
+    logIncomingFileRefusal(safeName);
+    return null;
+  }
+  return bytesToFile(bytes, safeName, type);
 }
 
 async function validateIncomingWebFile(file: File, rawName: string): Promise<File | null> {
-  const safeName = incomingSafeName(rawName, file.size);
-  if (!safeName) return null;
+  const safeName = sanitizeFileName(rawName);
+  const kind = incomingKindFromName(safeName);
+  if (!kind) {
+    logIncomingFileRefusal(safeName);
+    return null;
+  }
+  const sizeCheck = validateUploadFileSize(
+    safeName,
+    file.size,
+    incomingFileLimit(kind),
+    incomingFileLabel(kind)
+  );
+  if (!sizeCheck.ok) {
+    logDiagnosticEvent({ level: 'warn', category: 'storage', message: sizeCheck.error });
+    return null;
+  }
+  if (kind === 'sqlite') {
+    return validateIncomingBytes(
+      new Uint8Array(await file.arrayBuffer()),
+      safeName,
+      file.type || 'application/octet-stream'
+    );
+  }
+  const head = new Uint8Array(await file.slice(0, 64).arrayBuffer());
+  if (!incomingMagicMatches(kind, head)) {
+    logIncomingFileRefusal(safeName);
+    return null;
+  }
   return safeName === file.name
     ? file
     : new File([file], safeName, {
