@@ -20,17 +20,14 @@ import type {
   WorkspaceSnapshot,
   WorkspaceTask,
   BreedingRecord,
-  LitterWeightMilestone,
   PalpationResult,
-  ServiceFeeDirection,
-  UltrasoundResult,
 } from '../../domain/models';
+import type { BreedingOutcomePatch } from '../../domain/models/breedingOutcomePatch';
 import {
   listBreedingLitterKits,
   listBreedingStillbornRecords,
   planLitterKitRecords,
   planLitterStillbornRecords,
-  type LitterOffspringDraft,
 } from '../../domain/animalConflicts';
 import {
   formatReadableDate,
@@ -85,29 +82,6 @@ export type BreedingTaskCheckoffAction = (
   /** The screen shows its own placed notice, so the page-wide banner stays quiet. */
   suppressStatusMessage?: boolean;
 };
-
-interface BreedingOutcomePatch {
-  status: BreedingRecord['status'];
-  actualBirthDateIso: string;
-  liveCount: number;
-  stillbornCount: number;
-  fosteredCount: number;
-  weanedCount: number;
-  weanedDateIso?: string;
-  serviceFeeCents?: number;
-  serviceFeeDirection?: ServiceFeeDirection;
-  ultrasoundDateIso?: string;
-  ultrasoundResult?: UltrasoundResult;
-  ultrasoundFetalCount?: number;
-  ultrasoundProjectedDueIso?: string;
-  litterWeightMilestones?: LitterWeightMilestone[];
-  notes: string;
-  registerJuniorCount: number;
-  /** Total kit records to hold, as decided by survivorCountForLitter. */
-  registerWeanedKitCount?: number;
-  offspringDrafts?: Array<Pick<LitterOffspringDraft, 'name' | 'tattoo' | 'sex'>>;
-  shiftPostBirthTasksToActualDate?: boolean;
-}
 
 /** Log a pairing; the pairing body is lazy so it stays out of the boot closure. */
 export async function logBreedingAction(

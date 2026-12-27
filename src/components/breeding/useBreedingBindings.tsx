@@ -18,8 +18,8 @@ import { useBreedingLoggerForm } from './useBreedingLoggerForm';
 import { useBreedingOutcomeModal } from './useBreedingOutcomeModal';
 import { useBreedingPairingPreview } from './useBreedingPairingPreview';
 import { clearFormDraft, readFormDraft, writeFormDraft } from '../../domain/models/helpers';
-import { LitterOffspringDraft } from '../../domain/animalConflicts';
 import { foldSearchText } from '../../domain/inputSanitization';
+import type { BreedingOutcomePatch } from '../../domain/models/breedingOutcomePatch';
 import {
   Animal,
   BreedingRecord,
@@ -27,13 +27,11 @@ import {
   EDIT_PAIRING_SESSION_KEY,
   isAnimalArchived,
   isAnimalNonAdult,
-  LitterWeightMilestone,
   normalizeCurrencyCode,
   normalizeServiceFeeDirection,
   ServiceFeeDirection,
   TargetWeightPoint,
   todayDateIso,
-  UltrasoundResult,
   WorkspaceSettings,
 } from '../../domain/models';
 import { getSafeSessionStorage } from '../../app/ports/storageProbes';
@@ -79,27 +77,7 @@ export interface BreedingScreenProps {
   onOpenRecoveryBackups?: () => void;
   onUpdateOutcome: (
     existing: BreedingRecord,
-    patch: {
-      status: BreedingStatus;
-      actualBirthDateIso: string;
-      liveCount: number;
-      stillbornCount: number;
-      fosteredCount: number;
-      weanedCount: number;
-      weanedDateIso?: string;
-      serviceFeeCents?: number;
-      serviceFeeDirection?: ServiceFeeDirection;
-      ultrasoundDateIso?: string;
-      ultrasoundResult?: UltrasoundResult;
-      ultrasoundFetalCount?: number;
-      ultrasoundProjectedDueIso?: string;
-      litterWeightMilestones?: LitterWeightMilestone[];
-      notes: string;
-      registerJuniorCount: number;
-      registerWeanedKitCount?: number;
-      offspringDrafts?: Array<Pick<LitterOffspringDraft, 'name' | 'tattoo' | 'sex'>>;
-      shiftPostBirthTasksToActualDate?: boolean;
-    }
+    patch: BreedingOutcomePatch
   ) => Promise<boolean | void> | void;
   onGoToHerd?: () => void;
   onRecalculatePostBirthTasks?: (breedingId: string) => Promise<boolean | void> | void;
