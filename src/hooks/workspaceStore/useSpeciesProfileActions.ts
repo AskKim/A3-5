@@ -25,6 +25,7 @@ import {
   normalizeTargetWeightCurve,
 } from '../../domain/models';
 import { sanitizeSpeciesMemo } from '../../domain/speciesMemo';
+import { renameSpeciesInCalendarImportSettings } from '../../domain/calendarImportSettings';
 import { diffEntityFieldsToOperations } from '../../domain/syncOutbox';
 import { localSaveNotice } from '../../app/localSaveNotice';
 import { runMutation, type SliceCorePorts } from './slicePorts';
@@ -107,6 +108,15 @@ export async function saveSpeciesProfileAction(
                 : currentSnapshot.settings.pinnedLandingSpecies,
               dismissedTaskGroupKeys: nextDismissedTaskGroups,
               dismissedMemoAlertSignatures: nextDismissedMemos,
+              ...(currentSnapshot.settings.calendarImport
+                ? {
+                    calendarImport: renameSpeciesInCalendarImportSettings(
+                      currentSnapshot.settings.calendarImport,
+                      oldName,
+                      newName
+                    ),
+                  }
+                : {}),
               updatedAt: ts,
             },
             speciesProfiles: currentSnapshot.speciesProfiles.map((sp) =>

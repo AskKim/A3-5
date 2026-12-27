@@ -82,7 +82,11 @@ describe('workspace store slice boundary', () => {
   });
 
   it('keeps the wiring shape: every slice call is handed the shared ports', () => {
-    const wiringSources = [STORE, 'src/hooks/workspaceStore/useAnimalAndBreedingActions.ts'];
+    const wiringSources = [
+      STORE,
+      'src/hooks/workspaceStore/useAnimalAndBreedingActions.ts',
+      'src/hooks/workspaceStore/useMemoAndTaskActions.ts',
+    ];
     const wiringCount = wiringSources.reduce((total, source) => {
       const wiringText = fs.readFileSync(path.join(process.cwd(), source), 'utf8');
       return total + (wiringText.match(/\.\.\.sliceCorePorts,/g)?.length ?? 0);
