@@ -360,7 +360,9 @@ export function resolveCareLogWithdrawalClearDateIso(
   const wDays = Number(log.withdrawalDays) || 0;
   const dateIso = typeof log.dateIso === 'string' ? log.dateIso.trim() : '';
   if (wDays > 0 && YMD_DATE.test(dateIso)) {
-    return addDaysIso(dateIso, Math.round(wDays));
+    // An old log whose date sits at the calendar edge cannot hold a clear date past 9999-12-31:
+    // pin it to the last valid date so the withdrawal hold stays active instead of vanishing.
+    return addDaysIso(dateIso, wDays) || dateIso;
   }
   return '';
 }

@@ -75,13 +75,17 @@ export function recordDateUpperBoundIso(): string {
 export function recordDateRefusalMessage(
   recordDateIso: string | undefined,
   birthDateIso: string,
-  todayIso?: string
+  todayIso?: string,
+  withdrawalDays = 0
 ): string | null {
   const boundTodayIso = todayIso ?? recordDateUpperBoundIso();
   const safeRecordDateIso = recordDateIso ?? '';
   const record = isValidYmdIso(safeRecordDateIso) ? safeRecordDateIso : boundTodayIso;
   if (isValidYmdIso(birthDateIso) && record < birthDateIso) {
     return `That date is before this animal's birth date of ${birthDateIso}. Pick a later date.`;
+  }
+  if (withdrawalDays > 0 && !addDaysIso(record, withdrawalDays)) {
+    return `Too late: ${withdrawalDays}-day withdrawal.`;
   }
   if (record > boundTodayIso) {
     return 'That date is after today. Pick today or earlier.';

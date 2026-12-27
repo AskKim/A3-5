@@ -1118,6 +1118,19 @@ export function parseWorkspaceBackupJsonWithStamp(
     judgeAssignments,
     judgeExpenses,
   };
+  for (const key in snapshot) {
+    if (key !== 'settings') {
+      const rows = snapshot[key as keyof WorkspaceSnapshot] as { id: string }[];
+      const byId = new Map(rows.map((row) => [row.id, row]));
+      const duplicateIds = rows.length - byId.size;
+      if (duplicateIds) {
+        readWarnings.push(
+          `${duplicateIds} record id(s) appeared more than once ${key}`
+        );
+      }
+      (snapshot as unknown as Record<string, unknown>)[key] = [...byId.values()];
+    }
+  }
   const unknownFieldWarning = describeUnknownBackupFields(raw, snapshot);
   if (unknownFieldWarning) readWarnings.push(unknownFieldWarning);
   const transferShape = raw.transferShape === 'single-animal' ? 'single-animal' : null;

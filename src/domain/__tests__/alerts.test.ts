@@ -285,6 +285,23 @@ describe('alerts — active medication withdrawal countdowns & safety warnings',
     expect(clearedOnDate.activeLogs).toHaveLength(0);
   });
 
+  it('keeps an old edge-date withdrawal hold active when its stored clear date is empty', () => {
+    const edgeLog = makeHealthLog('l-edge', 'a1', {
+      dateIso: '9999-12-31',
+      withdrawalDays: 10,
+      withdrawalClearDateIso: '',
+    });
+    expect(resolveCareLogWithdrawalClearDateIso(edgeLog)).toBe('9999-12-31');
+    const evaluation = evaluateAnimalActiveWithdrawal([edgeLog], 'a1', {
+      todayIso: '2026-12-27',
+    });
+    expect(evaluation.isActive).toBe(true);
+    expect(evaluation.clearDateIso).toBe('9999-12-31');
+    expect(buildWithdrawalByAnimalMap([edgeLog], { todayIso: '2026-12-27' }).get('a1')?.isActive).toBe(
+      true
+    );
+  });
+
   it('picks the furthest clear date and deduplicates medications across overlapping logs', () => {
     const logs: CareLog[] = [
       makeHealthLog('l1', 'a1', {

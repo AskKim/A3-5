@@ -34,6 +34,10 @@ describe('the animal form refuses what a rabbit cannot be', () => {
     expect(recordDateRefusalMessage('2026-06-01', '2026-06-01', '2026-12-19')).toBeNull();
     expect(recordDateRefusalMessage('2026-12-19', '2026-06-01', '2026-12-19')).toBeNull();
     expect(recordDateRefusalMessage('', '2026-06-01', '2026-12-19')).toBeNull();
+    expect(recordDateRefusalMessage('9999-12-31', '2026-06-01', '9999-12-31', 10)).toBe(
+      'Too late: 10-day withdrawal.'
+    );
+    expect(recordDateRefusalMessage('9999-12-30', '2026-06-01', '9999-12-31', 1)).toBeNull();
   });
 
   it('names the blank fields instead of a silent no-op', () => {
