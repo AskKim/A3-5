@@ -632,8 +632,8 @@ export function parseWorkspaceBackupHerdRecords(
         ...(maintenanceIntervalDays > 0 ? { maintenanceIntervalDays } : {}),
         ...(maintenanceTaskLabel ? { maintenanceTaskLabel } : {}),
         ...(lastMaintenanceDateIso ? { lastMaintenanceDateIso } : {}),
-        createdAt: typeof c.createdAt === 'string' && c.createdAt ? c.createdAt : ts,
-        updatedAt: typeof c.updatedAt === 'string' && c.updatedAt ? c.updatedAt : ts,
+        createdAt: stampOrFileStamp(c.createdAt, ts),
+        updatedAt: stampOrFileStamp(c.updatedAt, ts),
       };
     });
 
@@ -686,8 +686,8 @@ export function parseWorkspaceBackupHerdRecords(
         palpationDateIso: sanitizeSingleLineText(b.palpationDateIso || '', 32),
         litterWeightMilestones: normalizeLitterWeightMilestones(b.litterWeightMilestones),
         notes: sanitizePlainText(b.notes || '', 20_000),
-        createdAt: typeof b.createdAt === 'string' && b.createdAt ? b.createdAt : ts,
-        updatedAt: typeof b.updatedAt === 'string' && b.updatedAt ? b.updatedAt : ts,
+        createdAt: stampOrFileStamp(b.createdAt, ts),
+        updatedAt: stampOrFileStamp(b.updatedAt, ts),
       };
     });
 
@@ -719,8 +719,8 @@ export function parseWorkspaceBackupHerdRecords(
             ? t.linkedBreedingId
             : '',
         completed: Boolean(t.completed),
-        createdAt: typeof t.createdAt === 'string' && t.createdAt ? t.createdAt : ts,
-        updatedAt: typeof t.updatedAt === 'string' && t.updatedAt ? t.updatedAt : ts,
+        createdAt: stampOrFileStamp(t.createdAt, ts),
+        updatedAt: stampOrFileStamp(t.updatedAt, ts),
       };
     });
 
@@ -758,8 +758,8 @@ export function parseWorkspaceBackupHerdRecords(
         ultrasoundResult: normalizeUltrasoundResult(l.ultrasoundResult),
         ultrasoundFetalCount: Math.round(backupFiniteNonNeg(l.ultrasoundFetalCount, 0)),
         notes: sanitizePlainText(l.notes || '', 20_000),
-        createdAt: typeof l.createdAt === 'string' && l.createdAt ? l.createdAt : ts,
-        updatedAt: typeof l.updatedAt === 'string' && l.updatedAt ? l.updatedAt : ts,
+        createdAt: stampOrFileStamp(l.createdAt, ts),
+        updatedAt: stampOrFileStamp(l.updatedAt, ts),
       };
     });
 
@@ -792,8 +792,8 @@ export function parseWorkspaceBackupHerdRecords(
         enteredAnimalIds: mergeEnteredAnimalIdsWithResults(enteredIds, cleanResults),
         results: cleanResults.length > 0 ? cleanResults : undefined,
         notes: sanitizePlainText(s.notes || '', 20_000),
-        createdAt: typeof s.createdAt === 'string' && s.createdAt ? s.createdAt : ts,
-        updatedAt: typeof s.updatedAt === 'string' && s.updatedAt ? s.updatedAt : ts,
+        createdAt: stampOrFileStamp(s.createdAt, ts),
+        updatedAt: stampOrFileStamp(s.updatedAt, ts),
       };
     });
 
