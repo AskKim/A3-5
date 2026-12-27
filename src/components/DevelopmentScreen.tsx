@@ -31,11 +31,10 @@ import { computeSnapshotCollectionFootprint, createDefaultSubunitOpenMap, DEVELO
 import { CapabilityMatrix } from './development/CapabilityMatrix';
 import { ConsoleWorkspaceTabs } from './development/ConsoleWorkspaceTabs';
 import { DevelopmentHeader } from './development/DevelopmentHeader';
-import { RescueBundlePanel } from './development/RescueBundlePanel';
-import { isModulePanelOn } from '../app/moduleHiderIds';
 import { HostTelemetryStrip } from './development/HostTelemetryStrip';
 import { LogsSupportWorkspace } from './development/LogsSupportWorkspace';
 import { MaintenanceWorkspace } from './development/MaintenanceWorkspace';
+import { RescueBundlePanel } from './development/RescueBundlePanel';
 import { RuntimeSyncWorkspace } from './development/RuntimeSyncWorkspace';
 import { buildBrowserMatrixEntries } from './development/runtimeBrowserMatrix';
 import { StorageWorkspace } from './development/StorageWorkspace';
@@ -44,6 +43,7 @@ import { usePlatformBridge } from '@app/PlatformBridgeContext';
 import type { PlatformDiagnosticEvent } from '@engine/bridge/index';
 import { getPausedBackgroundJobs, PausedBackgroundJob, subscribePausedBackgroundJobs } from '../app/ports/backgroundFreezeCoordinator';
 import { getDiagnosticsPort } from '../app/ports/diagnostics';
+import { isModulePanelOn } from '../app/moduleHiderIds';
 import { detectCurrentBrowserCompatibility } from '../app/ports/deviceCapabilityDetector';
 import { getCurrentTabId, loadAllSyncConflictsFromIdb, loadAllSyncOperationsFromIdb } from '../app/ports/localSyncChannels';
 import { terminateIdleArchiveWorker } from '../app/ports/offThreadWorkerClient';
@@ -598,15 +598,6 @@ export function DevelopmentScreen({
         liveResourceSnapshot={liveResourceSnapshot}
       />
 
-      {/* One-tap Rescue Bundle, owned by the hidden `rescue-bundle` module. */}
-      {isModulePanelOn('rescue-bundle') && (
-        <RescueBundlePanel
-          snapshot={snapshot}
-          storageStatus={storageStatus}
-          engineName={engineName}
-        />
-      )}
-
       {/* 4-Column Host Telemetry Strip (Collapsible) */}
       <HostTelemetryStrip
         assessment={assessment}
@@ -643,6 +634,15 @@ export function DevelopmentScreen({
         setLastSingleTab={setLastSingleTab}
         unresolvedConflictCount={unresolvedConflictCount}
       />
+
+      {/* One-tap Rescue Bundle, owned by the hidden `rescue-bundle` module. */}
+      {isModulePanelOn('rescue-bundle') && (
+        <RescueBundlePanel
+          snapshot={snapshot}
+          storageStatus={storageStatus}
+          engineName={engineName}
+        />
+      )}
 
       {/* WORKSPACE 1: STORAGE & OPFS */}
       {showStorageTab && (
