@@ -86,6 +86,7 @@ export const MODULE_TALKS_TO: Readonly<Record<AppModuleId, readonly AppModuleId[
   'hide-module': ['hider-helper'],
   workflows: ['admin'],
   development: [],
+  'read-only-safe-mode': ['development'],
 
   // ── Content: screens ────────────────────────────────────────────────────────────────────────
   dashboard: [

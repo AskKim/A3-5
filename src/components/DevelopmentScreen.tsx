@@ -31,6 +31,7 @@ import { computeSnapshotCollectionFootprint, createDefaultSubunitOpenMap, DEVELO
 import { CapabilityMatrix } from './development/CapabilityMatrix';
 import { ConsoleWorkspaceTabs } from './development/ConsoleWorkspaceTabs';
 import { DevelopmentHeader } from './development/DevelopmentHeader';
+import { ReadOnlySafeModePanel } from './development/ReadOnlySafeModePanel';
 import { HostTelemetryStrip } from './development/HostTelemetryStrip';
 import { LogsSupportWorkspace } from './development/LogsSupportWorkspace';
 import { MaintenanceWorkspace } from './development/MaintenanceWorkspace';
@@ -597,6 +598,8 @@ export function DevelopmentScreen({
         handleToggleAllPanels={handleToggleAllPanels}
         liveResourceSnapshot={liveResourceSnapshot}
       />
+
+      <ReadOnlySafeModePanel />
 
       {/* 4-Column Host Telemetry Strip (Collapsible) */}
       <HostTelemetryStrip

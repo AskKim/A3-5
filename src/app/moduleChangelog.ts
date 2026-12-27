@@ -194,6 +194,10 @@ export const MODULE_CHANGELOG_COPY: Readonly<
     label: 'Documentation & Species Guides',
     terms: ['Documentation & Species Guides', 'species guides', 'Help Guides'],
   },
+  'read-only-safe-mode': {
+    label: 'Read-Only Safe Mode',
+    terms: ['Read-Only Safe Mode', 'safe mode'],
+  },
 });
 
 /** One hidden module as the rule needs it, with its copy already resolved. */

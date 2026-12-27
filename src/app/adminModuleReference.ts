@@ -127,6 +127,17 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     hideEffect: 'screen',
     hideNote: 'Removes the console route, so a link to /development/ says it is switched off.',
   },
+  'read-only-safe-mode': {
+    id: 'read-only-safe-mode',
+    title: 'Read-Only Safe Mode',
+    summary:
+      'Blocks all herd data writes while browsing and exporting stay available, with a persistent top banner and an explicit exit.',
+    suite: 'src/domain/__tests__/readOnlySafeMode.test.ts',
+    evidence: 'tested',
+    hideEffect: 'launcher',
+    hideNote:
+      'No route: ships hidden by default. The shell banner is gated on this module at runtime; the Developer page toggle and the ?safe=1 recovery link set a browser-local override that turns the feature and its banner on without a rebuild. Exiting safe mode clears the override.',
+  },
   documentation: {
     id: 'documentation',
     title: 'Documentation & Species Guides',
