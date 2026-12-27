@@ -11,6 +11,7 @@
 import type { ComponentProps } from 'react';
 import { DevelopmentErrorBoundary } from '../DevelopmentErrorBoundary';
 import { lazyNamedRoute } from '@utils/lazyRoute';
+import { buildAdminSuggestionsServices } from '../../app/adminViewHost';
 import type { RouteRenderContext, RouteView } from './types';
 
 const SuggestionsBacklogScreen = lazyNamedRoute<
@@ -28,6 +29,7 @@ export const suggestionsRoute = {
       <SuggestionsBacklogScreen
         onBackToAdmin={() => navigate('admin')}
         onOpenRecoveryBackups={openHubDoor ? () => openHubDoor('backup') : undefined}
+        {...buildAdminSuggestionsServices()}
       />
     </DevelopmentErrorBoundary>
   ),

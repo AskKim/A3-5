@@ -124,18 +124,18 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 870 TypeScript/TSX/CSS files, 271,951 lines.
-- **Tests:** 769 test files, 211,511 lines, run by Vitest.
-- **Module split:** 969 non-test modules — 111 reusable framework modules (engine, features, reusable utils) and 858 content-specific modules.
+- **Source files:** 872 TypeScript/TSX/CSS files, 272,707 lines.
+- **Tests:** 769 test files, 211,649 lines, run by Vitest.
+- **Module split:** 971 non-test modules — 111 reusable framework modules (engine, features, reusable utils) and 860 content-specific modules.
 - **npm scripts:** 105 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 415 | 122,478 |
+| `src/components/` | 416 | 122,999 |
 | `src/domain/` | 204 | 84,513 |
 | `src/storage/` | 50 | 25,198 |
 | `src/hooks/` | 119 | 21,590 |
-| `src/app/` | 64 | 9,473 |
+| `src/app/` | 65 | 9,708 |
 | `src/utils/` | 12 | 2,490 |
 | `src/index.css/` | 1 | 2,229 |
 | `src/App.tsx/` | 1 | 1,707 |
@@ -153,14 +153,14 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Engine foundation (`packages/engine/src/engine/`) | 62 | 6.4% |
 | Non-content features (`packages/engine/src/features/`) | 30 | 3.1% |
 | Reusable utilities (`packages/engine/src/utils/`) | 19 | 2.0% |
-| Domain engines (`src/domain/`) | 204 | 21.1% |
-| App composition (`src/app/`) | 64 | 6.6% |
-| Storage adapters (`src/storage/`) | 50 | 5.2% |
+| Domain engines (`src/domain/`) | 204 | 21.0% |
+| App composition (`src/app/`) | 65 | 6.7% |
+| Storage adapters (`src/storage/`) | 50 | 5.1% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
 | State hooks (`src/hooks/`) | 119 | 12.3% |
-| UI screens (`src/components/`) | 415 | 42.8% |
+| UI screens (`src/components/`) | 416 | 42.8% |
 | Root entry & styles (`src/`) | 5 | 0.5% |
-| **Total** | 969 | 100% |
+| **Total** | 971 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
@@ -248,10 +248,10 @@ A route that is not deep-linkable is reachable by in-app navigation only: a `?ro
 | `importExport` | Import/Export | yes | active | `src/components/routes/importExport.tsx` | 89 |
 | `settings` | Settings | yes | shell | `src/components/routes/settings.tsx` | 32 |
 | `development` | Development | yes | active | `src/components/routes/development.tsx` | 31 |
-| `prompts` | Prompts Directory | no | active | `src/components/routes/prompts.tsx` | 33 |
-| `suggestions` | Suggestion Backlog | no | active | `src/components/routes/suggestions.tsx` | 35 |
-| `admin` | Admin | no | hidden | `src/components/routes/admin.tsx` | 45 |
-| `workflows` | Workflows | no | active | `src/components/routes/workflows.tsx` | 33 |
+| `prompts` | Prompts Directory | no | active | `src/components/routes/prompts.tsx` | 37 |
+| `suggestions` | Suggestion Backlog | no | active | `src/components/routes/suggestions.tsx` | 37 |
+| `admin` | Admin | no | hidden | `src/components/routes/admin.tsx` | 59 |
+| `workflows` | Workflows | no | active | `src/components/routes/workflows.tsx` | 37 |
 
 Adding a screen is one module in `src/components/routes/` (file name = route id) plus one row in each of
 `ROUTES`, `ROUTE_VIEWS` and `ROUTE_LABELS`; `App.tsx` is never touched. `lazyRoute.tsx` wraps each module

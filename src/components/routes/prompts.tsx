@@ -12,6 +12,7 @@
 import type { ComponentProps } from 'react';
 import { DevelopmentErrorBoundary } from '../DevelopmentErrorBoundary';
 import { lazyNamedRoute } from '@utils/lazyRoute';
+import { buildAdminPromptsServices } from '../../app/adminViewHost';
 import type { RouteRenderContext, RouteView } from './types';
 
 const PromptsDirectoryScreen = lazyNamedRoute<
@@ -26,7 +27,10 @@ export const promptsRoute = {
       onExitToSettings={() => navigate('settings')}
       onExitToHome={() => navigate('home')}
     >
-      <PromptsDirectoryScreen onBackToAdmin={() => navigate('admin')} />
+      <PromptsDirectoryScreen
+        onBackToAdmin={() => navigate('admin')}
+        {...buildAdminPromptsServices()}
+      />
     </DevelopmentErrorBoundary>
   ),
 } as const satisfies RouteView;

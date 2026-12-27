@@ -9,6 +9,7 @@
 
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { buildAdminStorageStressServices } from '../../app/adminViewHost';
 import { StorageStressPage, type StorageStressStorePort } from '../StorageStressPage';
 import { makeAnimal, makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
 
@@ -19,7 +20,13 @@ const store = {
 } as unknown as StorageStressStorePort;
 
 function renderPage() {
-  return render(<StorageStressPage onBackToAdmin={() => undefined} store={store} />);
+  return render(
+    <StorageStressPage
+      onBackToAdmin={() => undefined}
+      store={store}
+      services={buildAdminStorageStressServices()}
+    />
+  );
 }
 
 const sectionIds = (container: HTMLElement) =>
@@ -52,7 +59,11 @@ describe('storage stress page on open', () => {
       snapshot: makeEmptySnapshot({ animals: [keeper] }),
     } as unknown as StorageStressStorePort;
     const { getByText, getByRole } = render(
-      <StorageStressPage onBackToAdmin={() => undefined} store={withKeeper} />
+      <StorageStressPage
+        onBackToAdmin={() => undefined}
+        store={withKeeper}
+        services={buildAdminStorageStressServices()}
+      />
     );
     expect(getByText(/Refused:/)).toBeTruthy();
     for (const name of [/^Small/, /^Medium/, /^Large/, /^Detonate/]) {

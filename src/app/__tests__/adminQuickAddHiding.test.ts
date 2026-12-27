@@ -79,6 +79,8 @@ describe('admin quick-add leaves a keeper build', () => {
       path.normalize('src/app/adminQuickAddPack.ts'),
       path.normalize('src/app/ports/adminQuickAddRun.ts'),
       path.normalize('src/components/AdminQuickAddPanel.tsx'),
+      // Type-only import: erased from the build, so no admin quick-add runtime code moves with it.
+      path.normalize('src/components/adminPluginTypes.ts'),
     ]);
     expect(importersOf('../app/ports/adminQuickAddRun')).toEqual([
       path.normalize('src/components/AdminQuickAddPanel.tsx'),

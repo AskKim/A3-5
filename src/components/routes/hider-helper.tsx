@@ -17,6 +17,7 @@
 import type { ComponentProps } from 'react';
 import { DevelopmentErrorBoundary } from '../DevelopmentErrorBoundary';
 import { lazyNamedRoute } from '@utils/lazyRoute';
+import { buildAdminHiderHelperProps } from '../../app/adminViewHost';
 import type { RouteRenderContext, RouteView } from './types';
 
 const HideModuleHelperPage = lazyNamedRoute<
@@ -31,7 +32,10 @@ export const hiderHelperRoute = {
       onExitToSettings={() => navigate('settings')}
       onExitToHome={() => navigate('home')}
     >
-      <HideModuleHelperPage onBackToAdmin={() => navigate('admin')} />
+      <HideModuleHelperPage
+        onBackToAdmin={() => navigate('admin')}
+        hiderHelper={buildAdminHiderHelperProps()}
+      />
     </DevelopmentErrorBoundary>
   ),
 } as const satisfies RouteView;

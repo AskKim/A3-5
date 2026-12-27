@@ -12,6 +12,7 @@
 import type { ComponentProps } from 'react';
 import { DevelopmentErrorBoundary } from '../DevelopmentErrorBoundary';
 import { lazyNamedRoute } from '@utils/lazyRoute';
+import { buildAdminWorkflowsData } from '../../app/adminViewHost';
 import type { RouteRenderContext, RouteView } from './types';
 
 const AdminWorkflowsScreen = lazyNamedRoute<
@@ -26,7 +27,10 @@ export const workflowsRoute = {
       onExitToSettings={() => navigate('settings')}
       onExitToHome={() => navigate('home')}
     >
-      <AdminWorkflowsScreen onBackToAdmin={() => navigate('admin')} />
+      <AdminWorkflowsScreen
+        onBackToAdmin={() => navigate('admin')}
+        {...buildAdminWorkflowsData()}
+      />
     </DevelopmentErrorBoundary>
   ),
 } as const satisfies RouteView;
