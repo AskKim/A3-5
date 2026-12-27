@@ -64,6 +64,11 @@ const ShortcutsHelpDialog = lazyNamedRoute<{
   isRouteEnabled: (route: string) => boolean;
 }>(() => import('./ShortcutsHelpDialog'), 'ShortcutsHelpDialog', 'Keyboard Shortcuts');
 
+/** The hamburger dropdown, loaded only when the menu opens so its items and icons stay out of boot. */
+export const TopMenu = lazyNamedRoute<
+  ComponentProps<typeof import('./TopMenu')['TopMenu']>
+>(() => import('./TopMenu'), 'TopMenu', 'Menu');
+
 /** The App bindings the shell modals read: their visibility state, refs and handlers. */
 export interface AppShellModalDeps {
   activeSpeciesName: string;
