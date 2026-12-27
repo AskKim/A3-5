@@ -32,25 +32,19 @@
 
 import { useCallback, useMemo, useState } from 'react';
 import { Copy, Eye } from 'lucide-react';
-import {
-  clearSandboxModuleOverrides,
-  CONTENT_MODULE_IDS,
-  FRAMEWORK_MODULE_IDS,
-  MODULE_OWNERS,
-  MODULE_STATUS,
-  setSandboxModuleOverride,
-  type AppModuleId,
-  type AppModuleStatus,
-} from '../app/moduleHiderIds';
+import type {
+  AdminHiderHelperProps,
+  AdminModuleHideEffect,
+  AdminModuleRegistryProps,
+  AdminModuleStatus,
+} from '../domain/adminPluginTypes';
 import {
   useHighlightHeavyPanels,
   useModuleBadgeEnabled,
   usePreviewHiddenPanels,
   useSandboxModuleOverrides,
-} from './ModuleBadgeInspector';
+} from './ModuleBadgeInspectorHost';
 import { ModuleOwnershipInventory } from './ModuleOwnershipInventory';
-import { ADMIN_MODULE_REFERENCE, type ModuleHideEffect } from '../app/adminModuleReference';
-import { uiItemKey } from '../app/uiItemSwitches';
 
 const CARD_CLASS =
   'rounded-2xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-4 sm:p-5';
@@ -77,8 +71,8 @@ export const MODULE_BRACKET_LABELS: Readonly<Record<ModuleBracket, string>> = Ob
  */
 export function moduleBracketFor(
   category: 'framework' | 'content',
-  owner: AppModuleId | undefined,
-  hideEffect: ModuleHideEffect
+  owner: string | undefined,
+  hideEffect: AdminModuleHideEffect
 ): ModuleBracket {
   if (hideEffect === 'none') return 'not-hideable';
   if (category === 'framework' && owner === 'admin') return 'admin';
@@ -87,37 +81,39 @@ export function moduleBracketFor(
 
 /** One registry row as the section renders it. */
 interface ModuleMaintenanceRow {
-  readonly id: AppModuleId;
+  readonly id: string;
   readonly category: 'framework' | 'content';
   /** The live switch word from `MODULE_STATUS`. */
-  readonly status: AppModuleStatus;
+  readonly status: AdminModuleStatus;
   /** The module whose switch also takes this one, when it follows an owner. */
-  readonly owner: AppModuleId | undefined;
+  readonly owner: string | undefined;
   /** Which of the reference's four brackets the row is charted under. */
   readonly bracket: ModuleBracket;
 }
 
-type ModuleStatusFilter = 'all' | AppModuleStatus;
+type ModuleStatusFilter = 'all' | AdminModuleStatus;
 
 /** Every registered module, framework first, in registry order. */
-export function buildModuleStatusRows(): readonly ModuleMaintenanceRow[] {
+export function buildModuleStatusRows(
+  modules: AdminModuleRegistryProps
+): readonly ModuleMaintenanceRow[] {
   const toRow =
     (category: 'framework' | 'content') =>
-    (id: AppModuleId): ModuleMaintenanceRow => {
-      const owner = MODULE_OWNERS[id];
+    (id: string): ModuleMaintenanceRow => {
+      const owner = modules.ownerFor(id);
       return {
         id,
         category,
-        status: MODULE_STATUS[id],
+        status: modules.statusFor(id),
         owner,
-        bracket: moduleBracketFor(category, owner, ADMIN_MODULE_REFERENCE[id].hideEffect),
+        bracket: moduleBracketFor(category, owner, modules.hideEffectFor(id)),
       };
     };
   // Framework before content, and alphabetical by id inside each group, so a long list is found by
   // reading rather than remembered order. The reference chart sorts by title instead; this table is
   // the release-time checklist, where ids are what is scanned and flipped.
-  const framework = [...FRAMEWORK_MODULE_IDS].sort().map(toRow('framework'));
-  const content = [...CONTENT_MODULE_IDS].sort().map(toRow('content'));
+  const framework = [...modules.frameworkIds].sort().map(toRow('framework'));
+  const content = [...modules.contentIds].sort().map(toRow('content'));
   return [...framework, ...content];
 }
 
@@ -127,12 +123,13 @@ export function buildModuleStatusRows(): readonly ModuleMaintenanceRow[] {
  * The owner pastes it over the existing record and flips one word; nothing here writes.
  */
 export function buildModuleStatusSnippet(
-  rows: readonly ModuleMaintenanceRow[] = buildModuleStatusRows()
+  rows: readonly ModuleMaintenanceRow[],
+  keyFor: (id: string) => string
 ): string {
   return [
     '// src/app/moduleHiderIds.ts — paste over MODULE_STATUS, then flip one word to hide a module.',
     'export const MODULE_STATUS: Readonly<Record<AppModuleId, AppModuleStatus>> = Object.freeze({',
-    ...rows.map((row) => `  ${uiItemKey(row.id)}: '${row.status}',`),
+    ...rows.map((row) => `  ${keyFor(row.id)}: '${row.status}',`),
     '});',
   ].join('\n');
 }
@@ -163,7 +160,12 @@ export function StatusBadge({ status }: { status: 'active' | 'hidden' }) {
   );
 }
 
-export function ModuleMaintenanceSection() {
+export function ModuleMaintenanceSection({
+  hiderHelper,
+}: {
+  hiderHelper: AdminHiderHelperProps;
+}) {
+  const { modules, uiItems } = hiderHelper;
   const [badgesEnabled, setBadgesEnabled] = useModuleBadgeEnabled();
   const [previewHidden, setPreviewHidden] = usePreviewHiddenPanels();
   const [highlightHeavy, setHighlightHeavy] = useHighlightHeavyPanels();
@@ -171,13 +173,13 @@ export function ModuleMaintenanceSection() {
   const [filter, setFilter] = useState<ModuleStatusFilter>('all');
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle');
 
-  const baseRows = useMemo(() => buildModuleStatusRows(), []);
+  const baseRows = useMemo(() => buildModuleStatusRows(modules), [modules]);
   const rows = useMemo(
     () =>
       baseRows.map((row) => ({
         ...row,
-        status: sandboxOverrides[row.id] ?? row.status,
-        isOverridden: sandboxOverrides[row.id] !== undefined,
+        status: sandboxOverrides[row.id as keyof typeof sandboxOverrides] ?? row.status,
+        isOverridden: sandboxOverrides[row.id as keyof typeof sandboxOverrides] !== undefined,
       })),
     [baseRows, sandboxOverrides]
   );
@@ -188,7 +190,7 @@ export function ModuleMaintenanceSection() {
     () => (filter === 'all' ? rows : rows.filter((row) => row.status === filter)),
     [filter, rows]
   );
-  const snippet = useMemo(() => buildModuleStatusSnippet(rows), [rows]);
+  const snippet = useMemo(() => buildModuleStatusSnippet(rows, uiItems.uiItemKey), [rows, uiItems.uiItemKey]);
 
   const handleCopy = useCallback(async () => {
     const copied = await copyTextToClipboard(snippet);
@@ -252,7 +254,7 @@ export function ModuleMaintenanceSection() {
           </span>
           <button
             type="button"
-            onClick={() => clearSandboxModuleOverrides()}
+            onClick={() => modules.clearSandboxOverrides()}
             className="min-h-[32px] rounded-lg border border-amber-600/40 bg-[var(--workspace-surface)] px-2.5 py-1 text-[11px] font-semibold text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)]"
           >
             Reset Sandbox Overrides
@@ -260,7 +262,7 @@ export function ModuleMaintenanceSection() {
         </div>
       ) : null}
 
-      <ModuleOwnershipInventory />
+      <ModuleOwnershipInventory hiderHelper={hiderHelper} />
 
       <div
         role="group"
@@ -312,7 +314,7 @@ export function ModuleMaintenanceSection() {
           <tbody>
             {visibleRows.map((row) => {
               const isLocked = row.id === 'hider-helper' || row.id === 'hide-module';
-              const nextStatus: AppModuleStatus = row.status === 'active' ? 'hidden' : 'active';
+              const nextStatus: AdminModuleStatus = row.status === 'active' ? 'hidden' : 'active';
               return (
                 <tr key={row.id} className="border-t border-[var(--workspace-border)]">
                   <th scope="row" data-label="Module" className="px-3 py-2 font-mono text-[11px] font-semibold">
@@ -340,7 +342,7 @@ export function ModuleMaintenanceSection() {
                     ) : (
                       <button
                         type="button"
-                        onClick={() => setSandboxModuleOverride(row.id, nextStatus)}
+                        onClick={() => modules.setSandboxOverride(row.id, nextStatus)}
                         aria-label={`Sandbox toggle ${row.id} to ${nextStatus}`}
                         className="min-h-[36px] rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] px-2.5 py-1 text-[10px] font-semibold text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)]"
                       >

@@ -13,35 +13,35 @@
 
 import { useMemo, useState } from 'react';
 import { Copy } from 'lucide-react';
-import {
-  buildUiItemSwitchesSnippet,
-  listUiItemSwitches,
-  summarizeUiItemSwitches,
-  UI_ITEM_SWITCHES,
-  type UiItemSwitchSpec,
-  type UiItemSwitchStatus,
-} from '../app/uiItemSwitches';
+import type {
+  AdminHiderHelperProps,
+  AdminModuleStatus,
+  AdminUiItemSwitchView,
+} from '../domain/adminPluginTypes';
 import { copyTextToClipboard, StatusBadge } from './ModuleMaintenanceSection';
 
 const CARD_CLASS =
   'rounded-2xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-4 sm:p-5';
-type UiItemStatusFilter = 'all' | UiItemSwitchStatus;
+type UiItemStatusFilter = 'all' | AdminModuleStatus;
 
 export function UiItemSwitchesSection({
-  switches = UI_ITEM_SWITCHES,
+  hiderHelper,
+  switches = hiderHelper.uiItems.switches,
 }: {
-  switches?: Readonly<Record<string, UiItemSwitchSpec>>;
-} = {}) {
+  hiderHelper: AdminHiderHelperProps;
+  switches?: Readonly<Record<string, AdminUiItemSwitchView>>;
+}) {
+  const { uiItems } = hiderHelper;
   const [filter, setFilter] = useState<UiItemStatusFilter>('all');
   const [copyFeedback, setCopyFeedback] = useState<'idle' | 'copied' | 'manual'>('idle');
 
-  const rows = useMemo(() => listUiItemSwitches(switches), [switches]);
-  const counts = useMemo(() => summarizeUiItemSwitches(rows), [rows]);
+  const rows = useMemo(() => uiItems.listRows(switches), [switches, uiItems]);
+  const counts = useMemo(() => uiItems.summarizeRows(rows), [rows, uiItems]);
   const visibleRows = useMemo(
     () => (filter === 'all' ? rows : rows.filter((row) => row.status === filter)),
     [rows, filter]
   );
-  const snippet = useMemo(() => buildUiItemSwitchesSnippet(rows), [rows]);
+  const snippet = useMemo(() => uiItems.buildSnippet(rows), [rows, uiItems]);
 
   const handleCopy = async () => {
     const copied = await copyTextToClipboard(snippet);

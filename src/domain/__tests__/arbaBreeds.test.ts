@@ -12,6 +12,7 @@ import {
   breedSuggestionsForSpecies,
   isBrokenVariety,
   shouldWarnBrokenFromSolidParents,
+  showClassCountForBreed,
   suggestVarietiesForBreed,
 } from '../arbaBreeds';
 
@@ -26,6 +27,46 @@ describe('ARBA breed tables', () => {
   it('offers Standard as the only named variety where ARBA lists one', () => {
     expect(ARBA_RABBIT_BREEDS['American Sable']).toEqual(['Standard']);
     expect(suggestVarietiesForBreed('Rabbits', 'Californian')).toEqual(['Standard']);
+  });
+});
+
+describe('showClassCountForBreed', () => {
+  it('marks the 19 listed rabbit breeds as six-class and the rest as four-class', () => {
+    for (const breed of [
+      'American',
+      'American Chinchilla',
+      'Argente Brun',
+      'Beveren',
+      'Blanc de Hotot',
+      'Californian',
+      "Champagne d'Argent",
+      'Checkered Giant',
+      'Cinnamon',
+      "Creme d'Argent",
+      'English Lop',
+      'Flemish Giant',
+      'French Lop',
+      'Giant Angora',
+      'Giant Chinchilla',
+      'New Zealand',
+      'Palomino',
+      'Satin',
+      'Silver Fox',
+    ]) {
+      expect(showClassCountForBreed(breed), breed).toBe(6);
+    }
+    expect(showClassCountForBreed('Holland Lop')).toBe(4);
+    expect(showClassCountForBreed('Abyssinian')).toBe(4);
+    expect(showClassCountForBreed('Some Unlisted Breed')).toBe(4);
+  });
+
+  it('applies Kim\'s Mutt exceptions and falls back to six-class for a missing breed', () => {
+    expect(showClassCountForBreed('Mutt - Meat Type')).toBe(6);
+    expect(showClassCountForBreed('Mutt - Giant Type')).toBe(6);
+    expect(showClassCountForBreed('Mutt - Pet Type')).toBe(4);
+    expect(showClassCountForBreed('Mutt - Wool Type')).toBe(4);
+    expect(showClassCountForBreed('')).toBe(6);
+    expect(showClassCountForBreed(undefined)).toBe(6);
   });
 });
 

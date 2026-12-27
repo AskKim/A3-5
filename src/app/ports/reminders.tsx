@@ -75,13 +75,14 @@ export const browserRemindersPort: RemindersPort = {
   snooze: snoozeReminderEntry,
   async runDue(params) {
     const state = loadReminderState();
+    // Pass the full schedule (delivered keys included) so delivery can prune old delivered keys
+    // against the current due list before deciding what still needs to be shown.
     const scheduled = buildReminderSchedule({
       nowIso: params.nowIso,
       settings: params.settings,
       tasks: params.tasks,
       milestones: params.milestones,
       snoozes: params.snoozes || state.snoozes,
-      watermark: { deliveredKeys: state.deliveredKeys },
     });
     const result = await deliverDueReminders(scheduled, params.nowIso);
     return { ...result, scheduled };

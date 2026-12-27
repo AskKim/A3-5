@@ -124,18 +124,18 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 906 TypeScript/TSX/CSS files, 273,568 lines.
-- **Tests:** 739 test files, 211,649 lines, run by Vitest.
-- **Module split:** 1005 non-test modules — 111 reusable framework modules (engine, features, reusable utils) and 894 content-specific modules.
+- **Source files:** 933 TypeScript/TSX/CSS files, 275,419 lines.
+- **Tests:** 742 test files, 212,359 lines, run by Vitest.
+- **Module split:** 1032 non-test modules — 111 reusable framework modules (engine, features, reusable utils) and 921 content-specific modules.
 - **npm scripts:** 105 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 431 | 123,019 |
-| `src/domain/` | 224 | 85,572 |
-| `src/storage/` | 50 | 25,198 |
-| `src/hooks/` | 119 | 21,590 |
-| `src/app/` | 64 | 9,481 |
+| `src/components/` | 456 | 123,962 |
+| `src/domain/` | 225 | 86,099 |
+| `src/storage/` | 50 | 25,246 |
+| `src/hooks/` | 119 | 21,608 |
+| `src/app/` | 65 | 9,796 |
 | `src/utils/` | 12 | 2,490 |
 | `src/index.css/` | 1 | 2,238 |
 | `src/App.tsx/` | 1 | 1,707 |
@@ -150,17 +150,17 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 
 | Group | Modules | Share |
 | --- | --- | --- |
-| Engine foundation (`packages/engine/src/engine/`) | 62 | 6.2% |
-| Non-content features (`packages/engine/src/features/`) | 30 | 3.0% |
-| Reusable utilities (`packages/engine/src/utils/`) | 19 | 1.9% |
-| Domain engines (`src/domain/`) | 224 | 22.3% |
-| App composition (`src/app/`) | 64 | 6.4% |
-| Storage adapters (`src/storage/`) | 50 | 5.0% |
+| Engine foundation (`packages/engine/src/engine/`) | 62 | 6.0% |
+| Non-content features (`packages/engine/src/features/`) | 30 | 2.9% |
+| Reusable utilities (`packages/engine/src/utils/`) | 19 | 1.8% |
+| Domain engines (`src/domain/`) | 225 | 21.8% |
+| App composition (`src/app/`) | 65 | 6.3% |
+| Storage adapters (`src/storage/`) | 50 | 4.8% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
-| State hooks (`src/hooks/`) | 119 | 11.8% |
-| UI screens (`src/components/`) | 431 | 42.9% |
+| State hooks (`src/hooks/`) | 119 | 11.5% |
+| UI screens (`src/components/`) | 456 | 44.2% |
 | Root entry & styles (`src/`) | 5 | 0.5% |
-| **Total** | 1005 | 100% |
+| **Total** | 1032 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
@@ -248,10 +248,10 @@ A route that is not deep-linkable is reachable by in-app navigation only: a `?ro
 | `importExport` | Import/Export | yes | active | `src/components/routes/importExport.tsx` | 89 |
 | `settings` | Settings | yes | shell | `src/components/routes/settings.tsx` | 32 |
 | `development` | Development | yes | active | `src/components/routes/development.tsx` | 31 |
-| `prompts` | Prompts Directory | no | active | `src/components/routes/prompts.tsx` | 33 |
+| `prompts` | Prompts Directory | no | active | `src/components/routes/prompts.tsx` | 36 |
 | `suggestions` | Suggestion Backlog | no | active | `src/components/routes/suggestions.tsx` | 35 |
-| `admin` | Admin | no | hidden | `src/components/routes/admin.tsx` | 45 |
-| `workflows` | Workflows | no | active | `src/components/routes/workflows.tsx` | 33 |
+| `admin` | Admin | no | hidden | `src/components/routes/admin.tsx` | 36 |
+| `workflows` | Workflows | no | active | `src/components/routes/workflows.tsx` | 35 |
 
 Adding a screen is one module in `src/components/routes/` (file name = route id) plus one row in each of
 `ROUTES`, `ROUTE_VIEWS` and `ROUTE_LABELS`; `App.tsx` is never touched. `lazyRoute.tsx` wraps each module
@@ -1333,8 +1333,8 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `@askkim/offline-pwa-engine` | `0.1.0-alpha.5` | 3 | Standalone React-free offline PWA engine (`@engine/*`, `@features/*`, and optional `./react/*` hooks) published on npm. |
 | `@sqlite.org/sqlite-wasm` | `3.55.0-build1` | 2 | SQLite compiled to WebAssembly with the OPFS SAH-pool VFS: the S1 pool driver, loaded only through `await import()` inside its capability-probe branch; the wasm binary is served from `public/sqlite-wasm/`, never a CDN. |
 | `fflate` | `0.8.4` | 12 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
-| `lucide-react` | `1.96.0` | 216 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
-| `react` | `19.3.1` | 368 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
+| `lucide-react` | `1.96.0` | 220 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
+| `react` | `19.3.1` | 365 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
 | `react-dom` | `19.3.1` | 3 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
 | `sql.js` | `1.17.0` | 11 | SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes. |
 | `tesseract.js` | `7.0.0` | 4 | The OCR engine for paper pedigrees and feed tags. It is loaded lazily from same-origin files in `public/ocr/`, never from a CDN (IMP-387). |

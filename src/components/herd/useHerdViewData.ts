@@ -38,7 +38,7 @@ import type {
 import { herdListScrollMemory } from './HerdListCard';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 import type { Animal, SpeciesHerdViewMode } from '../../domain/models';
-import { todayDateIso } from '../../domain/models';
+import { useTodayDateIso } from '../../hooks/useTodayDateIso';
 import type { AnimalWithdrawalEvaluation } from '../../domain/alerts';
 import { buildWithdrawalByAnimalMap } from '../../domain/alerts';
 import {
@@ -90,7 +90,7 @@ export function useHerdViewData(
   resetLogFields: () => void,
   setEditingCareLogId: Dispatch<SetStateAction<string | null>>
 ) {
-  const todayIso = todayDateIso();
+  const todayIso = useTodayDateIso();
   const withdrawalByAnimalId = useMemo<Map<string, AnimalWithdrawalEvaluation>>(
     () => buildWithdrawalByAnimalMap(careLogs, { todayIso }),
     [careLogs, todayIso]

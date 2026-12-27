@@ -561,7 +561,7 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
         content: generated.icsContent,
         recordCount: generated.eventCount,
         summary: `Exported ${generated.eventCount} open scheduled task(s) to ${generated.filename}.`,
-        warnings: [],
+        warnings: generated.warnings,
       };
     },
   },

@@ -6,10 +6,9 @@
  * chosen count of random made-up rabbits; Clear removes only the rabbits this tool made.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Admin-owned mounted panel (`AdminQuickAddPanel`). `MODULE_MOUNTED_PANELS.admin` stubs this file
- * to `() => null` in a keeper build, and `ModuleOwned` drops it at runtime while `admin` is hidden.
- * It reaches the open adapter through the existing `getStorageStressAdapter` port and asks the
- * parent to refresh the snapshot after a direct batch write or clear.
+ * Admin-owned mounted panel (`AdminQuickAddPanel`). `MODULE_MOUNTED_PANELS.admin` stubs its host
+ * wrapper to `() => null` in a keeper build, and `ModuleOwned` drops it at runtime while `admin` is
+ * hidden. All app callbacks arrive as `services`; the panel imports no app or storage code.
  */
 
 import { useEffect, useMemo, useState } from 'react';
@@ -24,14 +23,22 @@ import {
   selectAdminQuickAddIds,
   type AdminQuickAddPhoto,
 } from '../domain/adminQuickAdd';
-import { getStorageStressAdapter } from '../app/ports/storageStress';
-import {
-  clearAdminQuickAddIds,
-  writeAdminQuickAddBatch,
-  type AdminQuickAddWriteAdapter,
-} from '../app/ports/adminQuickAddRun';
-import { loadCachedAdminQuickAddPack } from '../app/adminQuickAddPack';
-import type { AdminQuickAddPanelProps } from './AdminQuickAddPluginProps';
+import type { SpeciesProfile, WorkspaceSnapshot } from '../domain/models';
+import type {
+  AdminQuickAddServices,
+  AdminQuickAddWriteAdapter,
+} from '../domain/adminPluginTypes';
+
+export interface AdminQuickAddPanelProps {
+  readonly speciesProfile: SpeciesProfile;
+  readonly snapshot: WorkspaceSnapshot;
+  readonly onRefreshWorkspace?: () => Promise<void> | void;
+  /** Host-supplied adapter, batch write, clear and cached pack callbacks. */
+  readonly services: AdminQuickAddServices;
+  /** Test seam for reproducible batches. */
+  readonly now?: () => number;
+  readonly random?: () => number;
+}
 
 const BUTTON_CLASS = 'min-h-[38px] rounded-lg border px-3 py-1.5 text-xs font-semibold';
 const COUNT_ERROR = 'Enter 1–200.';
@@ -42,11 +49,11 @@ export function AdminQuickAddPanel({
   speciesProfile,
   snapshot,
   onRefreshWorkspace,
-  adapter,
-  loadPack = loadCachedAdminQuickAddPack,
+  services,
   now = Date.now,
   random,
 }: AdminQuickAddPanelProps) {
+  const { getAdapter, writeBatch, clearIds, loadPack } = services;
   const [open, setOpen] = useState(false);
   const [selectedPreset, setSelectedPreset] = useState<number | null>(10);
   const [customCount, setCustomCount] = useState('');
@@ -62,7 +69,7 @@ export function AdminQuickAddPanel({
     let active = true;
     void loadPack().then((loaded) => {
       if (active) {
-        setPackPhotos(loaded.photos);
+        setPackPhotos([...loaded.photos]);
         setPackLoading(false);
       }
     });
@@ -91,8 +98,7 @@ export function AdminQuickAddPanel({
     };
   }, [snapshot, added, cleared]);
   const clearableCount = animalIds.length + photoIds.length;
-  const resolveAdapter = (): AdminQuickAddWriteAdapter | null =>
-    adapter === undefined ? getStorageStressAdapter() : adapter;
+  const resolveAdapter = (): AdminQuickAddWriteAdapter | null => getAdapter();
 
   const handleAdd = async () => {
     setError(null);
@@ -116,7 +122,7 @@ export function AdminQuickAddPanel({
           now: new Date(now()).toISOString(),
           random,
         });
-        await writeAdminQuickAddBatch(writeAdapter, batch);
+        await writeBatch(writeAdapter, batch);
         setAdded((prev) => ({
           a: [...prev.a, ...batch.animals.map((row) => row.id)],
           p: [...prev.p, ...batch.photos.map((row) => row.id)],
@@ -142,7 +148,7 @@ export function AdminQuickAddPanel({
     setBusy(true);
     const ids = { animalIds, photoIds };
     try {
-      await clearAdminQuickAddIds(writeAdapter, ids);
+      await clearIds(writeAdapter, ids);
       setCleared((prev) => ({
         a: [...prev.a, ...animalIds],
         p: [...prev.p, ...photoIds],
