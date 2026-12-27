@@ -126,6 +126,7 @@ store may gain a wiring call and a key, never a body.
 | `useWorkspaceShellEffects.ts` | Shell effects: the diagnostic-route log, the Google Calendar listener (only in `google_calendar` mode), route-gated sync-outbox hydration (`usesSyncOperationsRoute`), theme class and CSS variables, and the five-second status auto-clear. |
 | `useCloudOAuthCallbackEffect.ts` | The OAuth return trip: consumes the PKCE callback once per mount, refreshes the cloud-sync panel, names the connected app folder (or shows the provider's refusal) through `cloudSyncProviderLabel`, and clears the background sync timer on unmount. |
 | `useSyncOutbox.ts` | The outbox's own books: the retention bound applied on every full rewrite, the per-entity revision index (rebuild, merge, one-time hydration from IDB) and `nextEntityRev`. Called first, before any slice, so the index is ready when a write asks for the next revision. |
+| `useStorePersistence.ts` | The persistence primitives moved out of the store body: `enqueueStoreMutation` (the serial write queue), `reportPersistenceFailure` (paused jobs, quota, memory and partial-save messages), `recordOutboxOps` (durable outbox write plus the in-memory mirror) and `clearLocalSyncAndBackupReminderState`. Refs and state setters are passed in; `useSyncOutbox`, `notify`, the `setStorageWriteHandlers` effect and the `useStorageStatus` wiring stay in the store at the same points. |
 | `useSyncActions.ts` | Everything that moves a workspace between devices or brings one back: the delta import and P2P outbox reconcile, cloud app-folder sync and its manual/retry controls, pre-upgrade backup, backup-folder connect, the archived herd bundles and the wiped-storage recovery. |
 | `useBackupRestoreSlice.ts` | The backup, restore and wipe seam: one call that wires `useSyncActions` and `useBackupFileTransfers` with their dependency objects and keeps the `scheduleBackgroundCloudSync` ref current. Same returned names, so the store contract does not move. |
 
@@ -136,11 +137,11 @@ sub-hook was extracted it holds 1,711 lines and nothing else, in five groups.
 
 1. **Store shell** — refs, routing history, notice and selection state, and the memory-pressure
    effect. The state lives here because the return literal exposes it.
-2. **Persistence primitives** — `enqueueStoreMutation`, `recordOutboxOps` (which applies the
-   retention bound through `useSyncOutbox`), toasts and failure reporting, and the local sync-state
-   reset. Every slice's write depends on their ordering, so they are not a slice; the max-rev index
-   and `nextEntityRev` that used to sit beside them now live in `useSyncOutbox.ts`, called at the same
-   point in the sequence.
+2. **Persistence wiring** — the one call into `useStorePersistence.ts`, which now owns
+   `enqueueStoreMutation`, `reportPersistenceFailure`, `recordOutboxOps` (with the retention bound
+   through `useSyncOutbox`) and the local sync-state reset. The store keeps the refs and state those
+   primitives close over, plus `useSyncOutbox`, `notify`, the `setStorageWriteHandlers` effect and
+   the `useStorageStatus` wiring, so ordering is unchanged.
 3. **`sliceCorePorts`** — one memo, built once per render, that every slice is handed. It stays in
    the store because passing it through a slice would make that slice the owner of the bundle's
    order.
