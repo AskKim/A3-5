@@ -94,7 +94,7 @@ const photo = (over: Partial<AnimalPhoto> = {}): AnimalPhoto =>
   }) as AnimalPhoto;
 
 const snapshotWith = (over: Partial<WorkspaceSnapshot> = {}): WorkspaceSnapshot =>
-  makeEmptySnapshot(over);
+  makeEmptySnapshot({ animals: [makeAnimal('a1')], ...over });
 
 const cache = () => new BoundedPhotoDataCache(16, 1 << 20);
 
@@ -257,9 +257,7 @@ describe('photo mutations', () => {
   });
 
   it('adds a first photo as primary and reports the bytes it saved', async () => {
-    const { deps, adapter } = photoDeps({
-      snapshotRef: { current: snapshotWith({ animals: [makeAnimal('a1')] }) },
-    });
+    const { deps, adapter } = photoDeps({ snapshotRef: { current: snapshotWith() } });
     const count = await addOptimizedAnimalPhotosAction(deps, makeAnimal('a1'), [payload]);
 
     expect(count).toBe(1);
@@ -278,12 +276,7 @@ describe('photo mutations', () => {
 
   it('appends after an existing primary without promoting the new photo', async () => {
     const { deps, adapter } = photoDeps({
-      snapshotRef: {
-        current: snapshotWith({
-          animals: [makeAnimal('a1')],
-          animalPhotos: [photo({ id: 'p0', isPrimary: true, sortOrder: 0 })],
-        }),
-      },
+      snapshotRef: { current: snapshotWith({ animalPhotos: [photo({ id: 'p0', isPrimary: true, sortOrder: 0 })] }) },
     });
     await addOptimizedAnimalPhotosAction(deps, makeAnimal('a1'), [{ ...payload, originalBytes: 0, storedBytes: 0 }]);
 
@@ -296,7 +289,6 @@ describe('photo mutations', () => {
   it('reports and rethrows when the photo batch cannot be written', async () => {
     const err = new Error('quota');
     const { deps } = photoDeps({
-      snapshotRef: { current: snapshotWith({ animals: [makeAnimal('a1')] }) },
       adapter: {
         saveAnimalPhotosBatch: vi.fn(async () => Promise.reject(err)),
         saveAnimalPhoto: vi.fn(async () => undefined),
@@ -752,7 +744,7 @@ function vaultDeps(over: Partial<OpfsVaultDeps> = {}) {
     clearPhotoCache: vi.fn(),
     clearLocalSyncAndBackupReminderState: vi.fn(async () => undefined),
     clearWipedRecoveryContext: vi.fn(),
-    getActiveSpeciesName: vi.fn(() => 'Rabbits'),
+    getActiveSpeciesName: () => 'Rabbit',
     setActiveSpeciesName: vi.fn(),
     reloadFromAdapter: vi.fn(async () => undefined),
     refreshVaultAndColdStore: vi.fn(async () => undefined),

@@ -52,6 +52,8 @@ import {
 } from '../workspaceStore/speciesSelectors';
 import {
   moveSpeciesCardAction,
+  moveSpeciesHubBlockAction,
+  reorderSpeciesCardsUnqueued,
   reorderSpeciesHubBlocksAction,
   useSpeciesOrdering,
   type SpeciesOrderingDeps,
@@ -369,11 +371,51 @@ function orderingDeps(
 }
 
 describe('species ordering guards', () => {
+  it('skips the whole reorder when there is no snapshot', async () => {
+    const h = orderingDeps(null);
+    await reorderSpeciesCardsUnqueued(h.deps, ['species-rabbit']);
+    expect(h.saved).toHaveLength(0);
+    expect(h.reportPersistenceFailure).not.toHaveBeenCalled();
+  });
+
+  it('ignores ids that name no profile and appends the profiles the caller left out', async () => {
+    const h = orderingDeps();
+    const profiles = h.deps.snapshotRef.current?.speciesProfiles ?? [];
+    const goat = profiles.find((p) => p.name === 'Goat');
+    expect(goat).toBeTruthy();
+
+    await reorderSpeciesCardsUnqueued(h.deps, ['missing', goat!.id, goat!.id]);
+
+    const saved = h.saved[0];
+    expect(saved.map((p) => p.name)).toEqual(['Goat', 'Rabbit', 'Sheep']);
+    expect(saved.map((p) => p.sortOrder)).toEqual([0, 1, 2]);
+  });
+
+  it('reports a reorder when the adapter is not ready', async () => {
+    const h = orderingDeps();
+    h.deps.adapterRef.current = null;
+
+    await reorderSpeciesCardsUnqueued(h.deps, []);
+
+    expect(h.reportPersistenceFailure).toHaveBeenCalledWith(
+      'reorder species cards',
+      expect.any(Error)
+    );
+    expect(h.reloadFromAdapter).not.toHaveBeenCalled();
+  });
+
   it('no-ops the card and hub-block moves when there is no snapshot', async () => {
     const h = orderingDeps(null);
     await moveSpeciesCardAction(h.deps, 'species-rabbit', 'up');
     await reorderSpeciesHubBlocksAction(h.deps, 'Rabbit', []);
+    await moveSpeciesHubBlockAction(h.deps, 'Rabbit', 'tasks', 'down');
     expect(h.saved).toHaveLength(0);
+    expect(h.updateSettingsInternal).not.toHaveBeenCalled();
+  });
+
+  it('no-ops a hub-block move that would not change the order', async () => {
+    const h = orderingDeps();
+    await moveSpeciesHubBlockAction(h.deps, 'Rabbit', 'tasks', 'up');
     expect(h.updateSettingsInternal).not.toHaveBeenCalled();
   });
 });

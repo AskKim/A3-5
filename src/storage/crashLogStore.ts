@@ -153,7 +153,7 @@ export function setFallbackConsoleError(fn: ((...args: unknown[]) => void) | nul
   fallbackConsoleError = fn;
 }
 
-function reportLoggerSelfFailure(message: string, error?: unknown): void {
+export function reportLoggerSelfFailure(message: string, error?: unknown): void {
   if (reportingFallback || reportedSelfFailures.has(message)) return;
   reportedSelfFailures.add(message);
   reportingFallback = true;

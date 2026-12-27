@@ -49,6 +49,16 @@ const hoisted = vi.hoisted(() => ({
   checkStorageStatus: vi.fn(),
 }));
 
+vi.mock('../../storage/cloudAppFolderSyncClientState', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../storage/cloudAppFolderSyncClientState')>();
+  return {
+    ...actual,
+    getCloudSyncClientState: hoisted.getCloudSyncClientState,
+    resetPersistedCloudCircuitBreaker: hoisted.resetPersistedCloudCircuitBreaker,
+    acknowledgeCloudCircuitBreakerWarning: hoisted.acknowledgeCloudCircuitBreakerWarning,
+  };
+});
+
 vi.mock('../../storage/cloudAppFolderSync', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../storage/cloudAppFolderSync')>();
   return {
@@ -135,7 +145,7 @@ const { useStorageStatus } = await import('../workspaceStore/useStorageStatus');
 const { SyncConflictSliceProvider, useSyncConflictSlice, selectOpenConflicts } = await import(
   '../workspaceStore/syncConflictSlice'
 );
-const { SyncStateSliceProvider, useSyncStateSlice } = await import(
+const { SyncStateSliceProvider, useSyncStateSlice, selectPendingOperationCount } = await import(
   '../workspaceStore/syncStateSlice'
 );
 const { VaultSliceProvider, useVaultSlice } = await import('../workspaceStore/vaultSlice');
@@ -484,6 +494,7 @@ describe('the context slices refuse to be read outside their provider', () => {
     expect(() => renderHook(() => useSyncStateSlice())).toThrow(
       'useSyncStateSlice must be used inside <SyncStateSliceProvider>.'
     );
+    expect(selectPendingOperationCount([op('a'), op('b'), op('c')])).toBe(3);
     expect(() => renderHook(() => useVaultSlice())).toThrow(
       'useVaultSlice must be used inside <VaultSliceProvider>.'
     );
@@ -686,6 +697,36 @@ describe('useSyncActions residual arms', () => {
       'Cloud sync did not run. Check your sign-in and connection, then try sync again.'
     );
     expect(deps.setCloudSyncBusy).toHaveBeenCalledWith(false);
+  });
+
+  it('clears a pending background timer before scheduling the next cloud run', async () => {
+    vi.useFakeTimers();
+    try {
+      hoisted.runCloudAppFolderSync.mockResolvedValue({ ok: true, state: {} });
+      const deps = syncActionDeps();
+      const { result } = renderHook(() => useSyncActions(deps));
+
+      await act(async () => {
+        result.current.scheduleBackgroundCloudSync();
+      });
+      const firstTimer = deps.cloudBackgroundTimerRef.current;
+      expect(firstTimer).not.toBeNull();
+
+      await act(async () => {
+        result.current.scheduleBackgroundCloudSync();
+      });
+      expect(deps.cloudBackgroundTimerRef.current).not.toBe(firstTimer);
+
+      await act(async () => {
+        vi.advanceTimersByTime(1800);
+      });
+      expect(hoisted.runCloudAppFolderSync).toHaveBeenCalledWith(
+        expect.objectContaining({ trigger: 'auto_background', uploadRollingBackup: false })
+      );
+      expect(deps.cloudBackgroundTimerRef.current).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('skips the background schedule when the client state does not allow it', () => {

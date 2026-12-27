@@ -45,6 +45,7 @@ import {
   type BreedingStoragePort,
 } from '../workspaceStore/useBreedingAndTasks';
 import {
+  applyShowLegDeltasAction,
   useShowAndFeedActions,
   type ShowFeedActionsDeps,
 } from '../workspaceStore/useShowAndFeedActions';
@@ -824,6 +825,29 @@ function showFeedHarness(options: ShowFeedHarnessOptions = {}) {
 }
 
 describe('show and feed residuals', () => {
+  it('returns from the leg-delta cascade when nothing moved or no snapshot is given', async () => {
+    const h = showFeedHarness();
+    const ops: never[] = [];
+
+    await applyShowLegDeltasAction(h.deps, [], [], h.crud.snapshotRef.current, TS, ops);
+    expect(ops).toHaveLength(0);
+
+    const earlier = [
+      {
+        animalId: 'a1',
+        classPlacement: '1st',
+        awards: [],
+        judgeName: '',
+        judgeNotes: '',
+        legsEarned: 1,
+        pointsEarned: 0,
+        eLegAttachments: [],
+      },
+    ];
+    await applyShowLegDeltasAction(h.deps, earlier, [], null, TS, ops);
+    expect(ops).toHaveLength(0);
+  });
+
   it('reports a refused feed allocation with the log-allocation label', async () => {
     const h = showFeedHarness({ failSave: ['saveFeedAllocation'] });
     const { result } = renderHook(() => useShowAndFeedActions(h.deps));

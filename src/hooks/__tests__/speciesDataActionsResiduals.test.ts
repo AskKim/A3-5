@@ -490,7 +490,7 @@ describe('purges that clear sample links', () => {
     );
   });
 
-  it('keeps a real animal linked to a sample parent and clears the sample parent link', async () => {
+  it('keeps a real animal linked to a sample parent and clears the parent link', async () => {
     const recorded = emptyRecorded();
     const snapshot = makeEmptySnapshot({
       speciesProfiles: [makeSpeciesProfile('Rabbit')],

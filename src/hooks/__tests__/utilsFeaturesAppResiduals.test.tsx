@@ -24,8 +24,6 @@ import { useWorkspaceStore } from '../../hooks/useWorkspaceStore';
 import { reconcileReloadSelections } from '../../hooks/workspaceStore/useSnapshotReload';
 import type { WorkspaceRoute } from '../../hooks/workspaceStore/workspaceRoutes';
 
-const SANDBOX_MODULE_OVERRIDES_STORAGE_KEY = 'pedigree.dev.moduleStatusOverrides.v1';
-
 const calendarMock = vi.hoisted(() => ({
   storeMode: false,
   callback: { handled: false } as { handled: boolean; user?: { email?: string; displayName?: string } },
@@ -138,6 +136,8 @@ import {
   setSandboxModuleOverride,
   subscribeSandboxModuleOverrides,
 } from '@app/moduleHiderIds';
+
+const SANDBOX_MODULE_OVERRIDES_STORAGE_KEY = 'pedigree.dev.moduleStatusOverrides.v1';
 
 type AnyFn = (...args: unknown[]) => unknown;
 const asFn = (value: unknown): AnyFn => value as AnyFn;
@@ -1698,10 +1698,10 @@ describe('moduleHiderIds', () => {
 
     window.localStorage.setItem(
       SANDBOX_MODULE_OVERRIDES_STORAGE_KEY,
-      JSON.stringify({ herdboss: 'active', nope: 'hidden', bench: 'weird' })
+      JSON.stringify({ herd: 'active', nope: 'hidden', bench: 'weird' })
     );
     resetSandboxModuleOverridesCache();
-    expect(getSandboxModuleOverrides()).toEqual({ herdboss: 'active' });
+    expect(getSandboxModuleOverrides()).toEqual({ herd: 'active' });
   });
 
   it('reports a panel as on only when its module and owner are active', () => {
