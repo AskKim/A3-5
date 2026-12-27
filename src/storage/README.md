@@ -58,6 +58,7 @@ evictable IndexedDB.
 | `localSyncFolderHandles.ts` | Sync IndexedDB core (`pedigree_sync_v1` open/lock, checkpoint and outbox rows), `device_id`/`logical_counter`, delta payload build/parse, persisted `sync_handles` and the File System Access folder sync. |
 | `p2pLanChannel.ts` | LAN WebRTC data channel facade (`@engine/storage/lanWebRtcTransport`) with the `CP-LAN1:` signalling prefix. |
 | `cloudAppFolderSync.ts` | Optional cloud app-folder transport with a memory-only OAuth token store. |
+| `cloudAppFolderSyncClientState.ts` | Optional cloud sync settings and memory-only OAuth tokens, plus the PKCE sign-in start, split out so the boot hook and store do not pull in the whole transport. |
 
 ## Protection, updates and device state
 
@@ -76,6 +77,7 @@ evictable IndexedDB.
 | `vetDocsFolder.ts` | Read-only File System Access folder pointer plus external-backup reminder state. |
 | `weatherForecast.ts` | Opt-in, offline-safe, keyless forecast client with a bounded timeout. |
 | `writeAccounting.ts` | The running total of bytes the database wrote since a reset, fed by the adapter's one persistence seam and read by the Storage Stress page for its per-run figure. |
+| `browserCachePurge.ts` | Clears this deployment's stale PWA caches, unregisters its service worker and drops the fallback snapshot copy without touching the herd database; shared by the maintenance port and the SQLite adapter. |
 
 ## Media and capture
 

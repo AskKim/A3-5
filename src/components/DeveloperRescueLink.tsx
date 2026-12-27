@@ -1,3 +1,14 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The two recovery links shown on a rescue or error screen: open the Developer
+ * page for the help tools, or reopen the app in Read-Only Safe Mode where saves are off.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Shared `DeveloperRescueLink` component, re-exported from `WipedStorageRecoveryModal.tsx` and
+ * lazy-loaded by the crash and development error boundaries. Both links stay on the device.
+ */
 import { routeHrefFor } from '@domain/routePaths';
 
 /** Link from any rescue/recovery screen to the Developer page, where the help tools live. */

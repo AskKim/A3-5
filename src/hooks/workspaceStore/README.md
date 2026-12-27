@@ -61,6 +61,20 @@ store may gain a wiring call and a key, never a body.
 | `storeFacades.ts` | Nine `Pick` facades over the store (shell, animal, photo, backup, sync, species, calendar, husbandry, data) plus a compile-time proof that together they cover every key. |
 | `storePorts.ts` | `createStorePorts()` — the React-free bundle of write queue, monotonic revision allocation, logical counter and snapshot ref that the mutation slices and non-component callers share. |
 | `slicePorts.ts` | The bundle every slice is wired with (queue, snapshot ref, device id, revision and counter allocation, clock, outbox, reload, notify, failure reporting), built once per render, plus the restore bundle (safety backup, cache clear, snapshot replace, sync-state clear, vault refresh) the rolling and OPFS restore paths share and `logBreedingExternalRuntime`, the helper bridge the lazy pairing-save chunk imports through the entry chunk; `slicePorts.test.ts` keeps interfaces, key lists and slice deps in step. |
+| `animalsCrudDeps.ts` | The ports and shared dependency types the animal write slice receives from the store. |
+| `backupExportDeps.ts` | The ports and result types the backup-export slice receives from the store. |
+| `backupFileTransferTypes.ts` | Shared types for backup file transfers — the storage port and the deps the hook takes, so the SQLite and platform-import actions share one type without importing the hook. |
+| `diagnosticsMaintenanceDeps.ts` | The ports and result types the storage housekeeping slice receives from the store. |
+| `entityAdaptersDeps.ts` | The ports the entity-write slice receives from the store. |
+| `opfsVaultDeps.ts` | The shared deps type for the backup vault slice, so the hook and its save and restore actions share one type without importing the hook. |
+| `platformImportApplyTypes.ts` | The type names the platform import apply action uses, re-exported through one small module instead of four. |
+| `snapshotReloadDeps.ts` | The shared types for the reload slice — what a reload reads and which selections it re-checks. |
+| `speciesBackupMigrationTypes.ts` | The shared types for species backup and migration — what the hook and its two actions take. |
+| `speciesDataTypes.ts` | The input list and return shape of the species-wide data actions hook. |
+| `syncActionTypes.ts` | The input list the sync actions hook takes from the store. |
+| `taskCalendarActionDeps.ts` | The shared deps type for the task and calendar slice, so the hook and its write actions share one type without importing the hook. |
+| `workspaceShellEffectsDeps.ts` | The ports the workspace shell effects receive from the store. |
+| `workspaceStoreTypes.ts` | The public types of the main store hook: the options it takes and the shaped species data it returns. |
 
 ### Context slices
 
@@ -131,6 +145,28 @@ store may gain a wiring call and a key, never a body.
 | `useStorePersistence.ts` | The persistence primitives moved out of the store body: `enqueueStoreMutation` (the serial write queue), `reportPersistenceFailure` (paused jobs, quota, memory and partial-save messages), `recordOutboxOps` (durable outbox write plus the in-memory mirror) and `clearLocalSyncAndBackupReminderState`. Refs and state setters are passed in; `useSyncOutbox`, `notify`, the `setStorageWriteHandlers` effect and the `useStorageStatus` wiring stay in the store at the same points. |
 | `useSyncActions.ts` | Everything that moves a workspace between devices or brings one back: the delta import and P2P outbox reconcile, cloud app-folder sync and its manual/retry controls, pre-upgrade backup, backup-folder connect, the archived herd bundles and the wiped-storage recovery. |
 | `useBackupRestoreSlice.ts` | The backup, restore and wipe seam: one call that wires `useSyncActions` and `useBackupFileTransfers` with their dependency objects and keeps the `scheduleBackgroundCloudSync` ref current. Same returned names, so the store contract does not move. |
+| `animalCrudUnits.ts` | Archiving, restoring and deleting animals with one stub left behind for pedigrees; every changed row gets a `_rev` bump and outbox operation, and a delete takes a safety snapshot first. |
+| `backupExportUnits.ts` | Makes a snapshot export-ready by hydrating its photos, and writes the rolling, OPFS and native safety copies. |
+| `backupFileTransferUnits.ts` | The three SQLite file transfer actions: export the database with the empty-file guard, inspect before restore, and restore after a safety rolling backup. |
+| `collectionArchiveBackupImport.ts` | The archive backup import door of the collection actions. |
+| `collectionBackupImportPorts.ts` | The ports both backup import doors share, and the step that puts offloaded animals from a backup back into storage. |
+| `collectionJsonBackupImport.ts` | The JSON backup import door of the collection actions. |
+| `collectionReservationSale.ts` | Completes a reservation sale from the collection actions. |
+| `diagnosticsMaintenanceUnits.ts` | Photo housekeeping: measure the photo footprint, remove orphan photos, re-encode oversized photos and compact full-resolution payloads, each destructive step behind a safety rolling backup. |
+| `entityWriteActions.ts` | The two conflict-alert acknowledgments and moving an animal to a cage label, as revisioned animal writes that also recompute the row's conflict summary. |
+| `opfsVaultUnits.ts` | The vault storage primitives, the lookup-by-key helper and the restore migration note. |
+| `snapshotReloadActions.ts` | The two reload actions — a full reload from the database and a quiet reload after another tab saves — as plain async functions over ports that never write to the adapter. |
+| `speciesBackupMigrationUnits.ts` | Download a dated ZIP backup of one species, hydrated off-thread from the rendered snapshot. |
+| `speciesDataActionUnits.ts` | Actions that load sample herds and finish Getting Started, with pure builders behind dynamic imports. |
+| `syncBackupFolderActions.ts` | The verified pre-upgrade backup and the Backup Sync folder controls. |
+| `syncCloudActions.ts` | The cloud app-folder sync: its schedule, manual run, retry and warning dismissal. |
+| `syncColdStoreActions.ts` | Restoring, downloading and deleting offloaded animal bundles, plus the wiped-storage recovery reset. |
+| `syncDeltaActions.ts` | Applying sync operations that arrive from another device, over LAN or from the cloud folder, and building the local delta file to send. |
+| `taskCalendarUnits.ts` | Ticking off, rescheduling, escalating and deleting chores — each a single task write with its outbox diff. |
+| `useCageLocationActions.ts` | Saving and deleting a cage location through the shared CRUD controller. |
+| `useSnapshotReloadWatchers.ts` | The listeners that keep the open barn in step with other tabs and the file system, and trim memory when the tab hides. |
+| `workspaceShellEffectsUnits.ts` | The route-driven shell effects: the Google Calendar auth listener and the sync outbox hydration/release. |
+| `workspaceStoreConcerns.ts` | Workspace route history: keep the screen address and the phone's Back button in step with the app's own history stack, including opening and closing an animal profile. |
 
 ## What stays in the store
 
