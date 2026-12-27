@@ -75,13 +75,50 @@ declare global {
 function workerSelf(): {
   skipWaiting(): Promise<void>;
   registration: ServiceWorkerRegistration;
-  clients: { claim(): Promise<void> };
+  clients: {
+    claim(): Promise<void>;
+    matchAll(options?: { includeUncontrolled?: boolean }): Promise<
+      Array<{ postMessage(message: unknown): void }>
+    >;
+  };
 } {
   return self as unknown as {
     skipWaiting(): Promise<void>;
     registration: ServiceWorkerRegistration;
-    clients: { claim(): Promise<void> };
+    clients: {
+    claim(): Promise<void>;
+    matchAll(options?: { includeUncontrolled?: boolean }): Promise<
+      Array<{ postMessage(message: unknown): void }>
+    >;
   };
+  };
+}
+
+const STORAGE_WRITE_MESSAGE = 'PEDIGREE_STORAGE_WRITE';
+
+function isQuotaCacheError(err: unknown): boolean {
+  const candidate = err as { name?: unknown; message?: unknown } | null;
+  return (
+    Boolean(candidate) &&
+    (candidate?.name === 'QuotaExceededError' ||
+      (typeof candidate?.message === 'string' && /quota/i.test(candidate.message)))
+  );
+}
+
+async function notifyStorageWriteFailure(actionLabel: string, err: unknown): Promise<void> {
+  if (!isQuotaCacheError(err)) return;
+  try {
+    const clients = await workerSelf().clients.matchAll({ includeUncontrolled: true });
+    for (const client of clients) {
+      client.postMessage({
+        type: STORAGE_WRITE_MESSAGE,
+        actionLabel,
+        message: String((err as { message?: unknown } | null)?.message ?? err),
+      });
+    }
+  } catch {
+    // No clients list to notify: the failure stays in the worker's own cache path.
+  }
 }
 
 let inboxBaseUrl = '';
@@ -275,7 +312,8 @@ async function persistManualOffline(on: boolean): Promise<void> {
   try {
     const cache = await caches.open(MANUAL_OFFLINE_CACHE);
     await cache.put(manualOfflineKey(), new Response(on ? '1' : '0'));
-  } catch {
+  } catch (err) {
+    await notifyStorageWriteFailure('save offline setting', err);
     // Cache Storage unavailable: the in-memory flag still answers this worker session.
   }
 }
@@ -290,7 +328,8 @@ async function cacheOfflineHelperMarker(): Promise<void> {
       new URL(OFFLINE_HELPER_MARKER, scopeUrl()).toString(),
       new Response('1')
     );
-  } catch {
+  } catch (err) {
+    await notifyStorageWriteFailure('save offline helper marker', err);
     // Cache Storage unavailable: nothing to record for the page.
   }
 }
@@ -337,7 +376,12 @@ self.addEventListener('install', (event) => {
         type: 'install',
         waitUntil: () => undefined,
       } as unknown as PrecacheInstallEvent;
-      await precacheController.install(precacheEvent);
+      try {
+        await precacheController.install(precacheEvent);
+      } catch (err) {
+        await notifyStorageWriteFailure('save offline files', err);
+        throw err;
+      }
     })()
   );
 });
@@ -456,7 +500,8 @@ function cacheFirst(cacheName: string): RouteHandlerCallback {
       try {
         const cache = await caches.open(cacheName);
         await cache.put(request, response.clone());
-      } catch {
+      } catch (err) {
+        await notifyStorageWriteFailure('save offline file', err);
         // NETWORK-GAIN-LOSS-1-K: a full cache (QuotaExceededError) or unavailable Cache Storage
         // must not turn a successful fetch into a failed request; answer with the fetch anyway.
       }

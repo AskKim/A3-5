@@ -1284,6 +1284,8 @@ describe('runtime caches — the files kept out of the precache stay usable offl
       throw new DOMException('The quota has been exceeded.', 'QuotaExceededError');
     });
     stubCaches({ open: async () => ({ put, match: async () => undefined }) });
+    const client = { postMessage: vi.fn() };
+    bootHandles = installWorkerSelf({ clients: [client] });
     vi.stubGlobal(
       'fetch',
       vi.fn(async () => new Response('fresh diagnostics chunk', { status: 200 }))
@@ -1297,6 +1299,12 @@ describe('runtime caches — the files kept out of the precache stay usable offl
     expect(response.status).toBe(200);
     await expect(response.text()).resolves.toBe('fresh diagnostics chunk');
     expect(put).toHaveBeenCalledTimes(1);
+    expect(bootHandles.matchAll).toHaveBeenCalledWith({ includeUncontrolled: true });
+    expect(client.postMessage).toHaveBeenCalledWith({
+      type: 'PEDIGREE_STORAGE_WRITE',
+      actionLabel: 'save offline file',
+      message: 'The quota has been exceeded.',
+    });
   });
 
   it('falls back to the network when reading the cache fails (NETWORK-GAIN-LOSS-1-K)', async () => {
