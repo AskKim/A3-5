@@ -47,6 +47,7 @@ function readStoredOptions(): PhotoWatermarkOptions | null {
       position,
     };
   } catch {
+    // Storage may be blocked or hold corrupt JSON; fall back to the off defaults.
     return null;
   }
 }
