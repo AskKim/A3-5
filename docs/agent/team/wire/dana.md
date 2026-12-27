@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-26 22:53 CST — dana
+
+- Did: DEVELOPER-DEEPLINK-1 on AskKim/A3-5 branch freebuff/rescue-offline-73-2 commit 19aa7288e (base def62df31): added development to DEEP_LINKABLE_ROUTE_NAMES so /development/ gets a prerendered page and the offline worker resolves it to the cached landing shell; added the development row to PRERENDERED_PAGE_COPY, ROUTE_LABELS, ROUTE_DESCRIPTIONS, public/sitemap.xml and SWEPT_ROUTES; updated deepLinkRoutes.test.ts, routeHeadMetadata.test.ts and contentPluginManifest.test.ts pins; the allowlist-driven globIgnores in vite.config.ts keeps development/index.html out of the precache. Checks: deepLinkRoutes.test.ts + routeHeadMetadata.test.ts + routeDoors.test.ts 3 files / 15 tests passed exit 0; contentPluginManifest.test.ts + hiddenOmissionPlan.test.ts passed; tsc --noEmit exit 0; npm run lint exit 0; npm run verify:gates PASS exit 0; npm run build exit 0; keeper precache 121 entries / 4656.07 KiB (under the 4686 KiB ceiling); boot 1216 KiB (after shortening the description to fit the unchanged 1216 KiB boot ceiling by 12 B); build stamp entry assets/index-3Ha9Dpgp.js, appVersion 0.1.0-alpha.4, builtAt 2026-12-27T04:43:01.340Z, commit 19aa7288, dev false. Finding RESCUE-OFFLINE-73 row 2 updated to FIXED; field guide deep-link count and route list updated to 17 names; no real offline walk run here because Chromium is absent (check:offline-deep-links failed: executable missing), left for Dana.
+- Ref: DEVELOPER-DEEPLINK-1; AskKim/A3-5 commit 19aa7288e, merge 8fd765a32; finding docs/agent/findings/RESCUE-OFFLINE-73.md row 2; code landed via Merge Train.
+- Do not repeat: no App.tsx, boot lock, ceiling, budget, AGENTS.md, workflow, prompt or engine change; do not claim an offline walk was run; rows 1, 4 and 5 stay open and row 3 was not touched.
+
 ### 2026-12-24 23:34 CST — dana
 
 - Did: Security closeout on the alpha.5 pin. Part one closed report rows F1 (PDF Flate) and F7 (ZIP header), landed as merge 3ce5ea2dd29afdcd0ed8fbb9fe3fc6f351763f80, and marked the two staging work orders fixed. Part two re-ran the security scorecard at release depth on main and appended a dated entry to prompts/preflight/uni/reports/security-check.md plus a triage line, landed as merge e3200ed4491b80adeabdbf35f33580a479fc97a5. Score: PASS, 0 critical, 0 high, flagged 0, unresolved 2 (F8 owner decision on action SHA pinning, F9 information).
