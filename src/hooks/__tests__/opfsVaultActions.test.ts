@@ -235,7 +235,7 @@ describe('saveManualOpfsVaultBackupAction', () => {
       expect(INTERRUPTED_ACTION_NOTICES.backup).toBe(
         'Your last backup did not finish. Nothing was changed. Open Recovery & Backups and save again.'
       );
-      expect(localStorage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY)).toBeNull();
+      expect(localStorage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY)).not.toBeNull();
     } finally {
       vi.unstubAllGlobals();
     }

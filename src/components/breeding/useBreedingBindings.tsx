@@ -99,8 +99,7 @@ export type BreedingScreenDeps = ReturnType<typeof useBreedingBindings>;
 export type BreedingBindings = BreedingScreenDeps;
 
 export const focusHeading = (id: string) => {
-  const heading = document.getElementById(id);
-  if (heading) heading.focus();
+  document.getElementById(id)?.focus();
 };
 
 export function useBreedingBindings(props: BreedingScreenProps) {

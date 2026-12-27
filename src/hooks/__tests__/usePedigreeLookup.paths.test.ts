@@ -81,7 +81,7 @@ describe('pedigree lookup path edges', () => {
   it('replaces cached entries from a hydrated archive and trims the cache to its limit', async () => {
     const archived = [
       makeAnimal('arch-0'),
-      makeAnimal('dupe', { name: 'dupe archive copy' }),
+      makeAnimal('dupe', { name: 'dupe backup copy' }),
       ...Array.from({ length: 257 }, (_, index) => makeAnimal(`arch-${index + 1}`)),
     ];
     vi.mocked(loadOpfsColdBundle).mockResolvedValueOnce({

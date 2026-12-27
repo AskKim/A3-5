@@ -138,7 +138,10 @@ describe('pendingKeeperAction guard paths', () => {
       INTERRUPTED_ACTION_NOTICES.save
     );
     expect(localStorage.getItem(KEY)).toBe(otherMark);
-    expect(localStorage.getItem(ownKeys[0][0])).toBeNull();
+    expect(JSON.parse(localStorage.getItem(ownKeys[0][0]) ?? 'null')).toMatchObject({
+      v: 1,
+      action: 'save',
+    });
   });
 
   it('returns quietly when the storage probe itself throws', async () => {

@@ -32,6 +32,7 @@ import {
   describeExternalImportFailure,
   type ExternalImportReceipt,
 } from './externalImporterMessages';
+import { loadPendingKeeperAction } from '../../hooks/workspaceStore/pendingKeeperActionLazy';
 
 export function useExternalImporterCommit(
   snapshot: WorkspaceSnapshot,
@@ -82,7 +83,10 @@ export function useExternalImporterCommit(
     if (typeof document !== 'undefined') {
       document.documentElement.dataset.pedigreeImporting = '1';
     }
+    let pendingAction: Awaited<ReturnType<typeof loadPendingKeeperAction>> | null = null;
     try {
+      pendingAction = await loadPendingKeeperAction();
+      await pendingAction.b('import', snapshot);
       let optimizedPhotos: AnimalPhoto[] = [];
       if (importAndOptimizePhotos && preview.stagedPhotos.length > 0) {
         setPhotoProgress({
@@ -156,6 +160,7 @@ export function useExternalImporterCommit(
         describeExternalImportFailure('commit', stagedArchives[0]?.fileName ?? '', err)
       );
     } finally {
+      if (pendingAction) await pendingAction.c();
       if (typeof document !== 'undefined') {
         delete document.documentElement.dataset.pedigreeImporting;
       }

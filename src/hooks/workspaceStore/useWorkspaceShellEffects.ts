@@ -20,8 +20,9 @@
  * `workspaceShellOutboxEffect.ts`; this file keeps the route, theme and status-banner effects in
  * their original order.
  */
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { isInterruptedActionNotice } from '../../domain/interruptedActionNotice';
+import { loadPendingKeeperAction } from './pendingKeeperActionLazy';
 import { resolveThemeCssVariables } from '../../domain/themePalette';
 import { setCurrentDiagnosticRoute } from '../../storage/crashLogger';
 import { syncThemeColorMeta } from '../../storage/themeColorSync';
@@ -69,11 +70,20 @@ export function useWorkspaceShellEffects(deps: WorkspaceShellEffectsDeps): void 
     }
   }, [snapshot]);
 
+  const statusMessageRef = useRef<string | null>(null);
+
   // Auto-clear transient status banner after 5s. A repeated identical notice gets a new id,
   // so it restarts this timer instead of inheriting the first notice's remaining time.
   useEffect(() => {
-    if (!statusMessage) return;
-    // The interrupted-action line stays until the keeper presses Dismiss.
+    const previous = statusMessageRef.current;
+    statusMessageRef.current = statusMessage;
+    if (!statusMessage) {
+      // The interrupted-action line was dismissed: clear its pending-action mark.
+      if (isInterruptedActionNotice(previous)) {
+        void loadPendingKeeperAction().then((m) => m.c());
+      }
+      return;
+    }
     if (isInterruptedActionNotice(statusMessage)) return;
     const timer = setTimeout(() => setStatusMessage(null), STATUS_MESSAGE_DURATION_MS);
     return () => clearTimeout(timer);

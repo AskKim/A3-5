@@ -69,7 +69,10 @@ export function NewTaskForm({
                     <form
                       onSubmit={submitTask}
                       onKeyDown={(event) => {
-                        if (event.key === 'Escape' && !taskTitle) onCancel();
+                        if (event.key === 'Escape' && !taskTitle) {
+                          event.preventDefault();
+                          onCancel();
+                        }
                       }}
                       className="k border-t border-b border-[var(--workspace-border)] py-4 space-y-3"
                     >
