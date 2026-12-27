@@ -65,6 +65,11 @@ const ShortcutsHelpDialog = lazyNamedRoute<{
 }>(() => import('./ShortcutsHelpDialog'), 'ShortcutsHelpDialog', 'Keyboard Shortcuts');
 
 /** The hamburger dropdown, loaded only when the menu opens so its items and icons stay out of boot. */
+/** The install offer, loaded only when it will show so it stays out of boot. */
+export const PwaInstallBanner = lazyNamedRoute<
+  ComponentProps<typeof import('./PwaInstallBanner')['PwaInstallBanner']>
+>(() => import('./PwaInstallBanner'), 'PwaInstallBanner', 'Install Offer');
+
 export const TopMenu = lazyNamedRoute<
   ComponentProps<typeof import('./TopMenu')['TopMenu']>
 >(() => import('./TopMenu'), 'TopMenu', 'Menu');

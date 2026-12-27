@@ -113,6 +113,7 @@ function IdentityField({
 
 export function IdentitySection(props: IdentitySectionProps) {
   const { baseId, breederAddress, breederCountry, breederEmail, breederLocation, breederLogoDataUrl, breederName, breederPhone, breederWebsite, breederZip, handleClearBreederLogo, handleUploadBreederLogo, logoClearing = false, logoError, logoInputRef, logoUploading, safeBreederLogoDataUrl, saveIdentityPreferences, setBreederAddress, setBreederCountry, setBreederEmail, setBreederLocation, setBreederName, setBreederPhone, setBreederWebsite, setBreederZip, setShowcaseTagline, setWorkspaceName, showcaseTagline, subunitOpen, toggleSubunit, workspaceName } = props;
+  const identitySummary = `${workspaceName || 'e.g. Willow Creek Rabbitry'}${breederName ? ` · ${breederName}` : ''}${breederLogoDataUrl ? ' · Logo set' : ''}`;
 
   return (
     <>
@@ -137,10 +138,11 @@ export function IdentitySection(props: IdentitySectionProps) {
                       <Sliders className={`w-4 h-4 ${CLASSES.q}`} aria-hidden="true" />
                       <span>Farm &amp; Breeder Identity</span>
                     </h2>
-                    <span className={`font-mono ${CLASSES.b} truncate`}>
-                      {workspaceName || 'e.g. Willow Creek Rabbitry'}
-                      {breederName ? ` · ${breederName}` : ''}
-                      {breederLogoDataUrl ? ' · Logo set' : ''}
+                    <span
+                      className={`font-mono ${CLASSES.b} truncate`}
+                      title={identitySummary}
+                    >
+                      {identitySummary}
                     </span>
                   </div>
                   <p className={`${CLASSES.E} mt-0.5`}>

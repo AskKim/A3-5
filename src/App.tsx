@@ -46,7 +46,6 @@ import { AsyncErrorToastHost } from "./components/AsyncErrorToastHost";
 import { DevBuildBanner } from "./components/DevBuildBanner";
 import { PrimaryNav } from "./components/PrimaryNav";
 import { MobileBottomNav } from "./components/MobileBottomNav";
-import { PwaInstallBanner } from "./components/PwaInstallBanner";
 import { RouteHeading } from "./components/RouteHeading";
 import { EmptyWorkspaceNotice } from "./components/EmptyWorkspaceNotice";
 import { ActiveSpeciesSwitcher } from "./components/ActiveSpeciesSwitcher";
@@ -89,6 +88,7 @@ import { useAsyncSubmitLock } from "./utils/useAsyncSubmitLock";
 import type { ImportExportHubSection } from "./components/ImportExportHubScreen";
 import {
   AppShellModals,
+  PwaInstallBanner,
   TopMenu,
   type AppShellModalDeps,
 } from "./components/ShellModals";
@@ -1206,12 +1206,16 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                 ))}
 
               {/* Home Screen Install & Storage Eviction Defense Prompt */}
-              <PwaInstallBanner
-                visible={showInstallReminder}
-                isIos={isIos}
-                canPromptInstall={canPromptInstall}
-                onInstall={() => void promptInstall()}
-              />
+              {showInstallReminder && (
+                <Suspense fallback={null}>
+                  <PwaInstallBanner
+                    visible={showInstallReminder}
+                    isIos={isIos}
+                    canPromptInstall={canPromptInstall}
+                    onInstall={() => void promptInstall()}
+                  />
+                </Suspense>
+              )}
 
               {/* Idle Export Canary Warning Banner (IMP-018) */}
               {store.exportCanaryWarning && (

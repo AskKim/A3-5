@@ -134,6 +134,10 @@ export abstract class WebSqliteEntityWrites {
         mirrorPatch
       );
     } catch (err) {
+      if ((err as { primaryCommitted?: unknown } | null)?.primaryCommitted === true) {
+        // The modified rows are on disk; keep memory matching them so a retry cannot revert them.
+        throw err;
+      }
       if (beforeFallback) {
         this.fallbackSnapshot = beforeFallback;
       } else if (mutated && this.db) {

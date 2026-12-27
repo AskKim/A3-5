@@ -581,7 +581,10 @@ export function AnimalProfileView({ deps }: { deps: AnimalProfileViewDeps }) {
         legs clear the bottom bar; md: restores the side-by-side header and full row of facts. */}
     <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-2 md:gap-4 md:items-start border-b border-[var(--workspace-border)] pb-4 sm:pb-5">
       <div className="order-1 md:col-start-1 md:row-start-1 space-y-0.5 sm:space-y-1">
-        <div className="text-xs text-[var(--workspace-muted)] font-mono">
+        <div
+          className="text-xs text-[var(--workspace-muted)] font-mono break-words"
+          title={activeAnimal.tattoo || undefined}
+        >
           {activeAnimal.tattoo || 'No ID'} · {activeAnimal.species} ·{' '}
           {activeAnimal.status}
           {normalizeOwnershipType(activeAnimal.ownershipType) !== 'Owned'
@@ -593,7 +596,7 @@ export function AnimalProfileView({ deps }: { deps: AnimalProfileViewDeps }) {
             ? ` · ${activeAnimal.cageLocation}`
             : ''}
         </div>
-        <h2 ref={detailHeadingRef} tabIndex={-1} className="font-display text-2xl sm:text-3xl font-semibold focus:outline-none">
+        <h2 ref={detailHeadingRef} tabIndex={-1} className="font-display text-2xl sm:text-3xl font-semibold focus:outline-none break-words">
           {activeAnimal.name}
         </h2>
         <p className="text-sm text-[var(--workspace-muted)]">
@@ -800,7 +803,7 @@ export function AnimalProfileView({ deps }: { deps: AnimalProfileViewDeps }) {
       <div className="order-2 md:order-3 md:col-span-2 md:row-start-2 grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-2 sm:gap-4 text-xs">
         <div>
         <div className={SHARED_CLASS_4}>Weight</div>
-        <div className={SHARED_CLASS_16}>
+        <div className={`${SHARED_CLASS_16} break-words`}>
           {formatWeight(activeAnimal.weightGrams, effectiveWeightUnit)}
         </div>
       </div>
@@ -981,7 +984,7 @@ export function AnimalProfileView({ deps }: { deps: AnimalProfileViewDeps }) {
           )}
         </div>
         {doeBreedings.length === 0 ? (
-          <p className="text-xs text-[var(--workspace-muted)]">
+          <p className="text-xs text-[var(--workspace-muted)] break-words">
             {offspring.length > 0
               ? `No breeding event for ${activeAnimal.name}; ${offspring.length} linked by parent fields.`
               : `No breeding recorded for ${activeAnimal.name} yet. Use Start a breeding to log a pairing.`}

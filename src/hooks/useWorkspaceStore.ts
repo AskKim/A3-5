@@ -360,6 +360,13 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
       });
       return;
     }
+    const primaryCommitted =
+      (err as { primaryCommitted?: unknown } | null)?.primaryCommitted === true;
+    if (primaryCommitted) {
+      // The main record is on disk; refresh the screen from it while the banner explains the
+      // finishing step that failed.
+      void reloadFromAdapterSilentlyRef.current().catch(() => undefined);
+    }
     const quotaHit = isQuotaExceededError(err);
     const memoryHit = isMemoryLikeError(err);
     logDiagnosticEvent({
@@ -380,13 +387,16 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
       // The typed safety-backup refusal carries its own keeper sentence: nothing changed, and
       // the two ways out (free space, or download a backup file first).
       setErrorMessage(err.message);
-    } else if (options?.partial) {
+    } else if (options?.partial || primaryCommitted) {
       // The main record is on disk; only a finishing step failed. Never claim nothing was saved.
       if (quotaHit) writeStorageFullKnown();
       setErrorMessage(
         `Partly saved: the main record for ${actionLabel} is saved here, but a finishing step failed. ` +
           'Check the record before trying again so nothing is entered twice.'
       );
+    } else if ((err as { keeperMessage?: unknown } | null)?.keeperMessage === true && err instanceof Error) {
+      // A cross-tab refusal carries its own existing reload sentence.
+      setErrorMessage(err.message);
     } else if (quotaHit) {
       // The settled sentence for a full browser store: what happened, then the way out.
       writeStorageFullKnown();

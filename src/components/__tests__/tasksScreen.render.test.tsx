@@ -743,7 +743,7 @@ describe('Tasks screen', () => {
     expect(nav).toMatch(/min-h-11 min-w-11 inline-flex items-center justify-center py-1/);
     expect(fs.readFileSync('src/components/ActiveSpeciesSwitcher.tsx', 'utf8')).toContain('min-h-11 min-w-0');
     const app = fs.readFileSync('src/App.tsx', 'utf8');
-    expect(app).toMatch(/aria-label="Settings"[\s\S]{0,700}min-h-11/);
+    expect(app).toMatch(/aria-label="Menu"[\s\S]{0,700}min-h-11|min-h-11[\s\S]{0,700}aria-label="Menu"/);
     expect(app).toMatch(/aria-label="Dismiss save notice"[\s\S]{0,700}min-h-11 min-w-11/);
     expect(app).toMatch(/const APP_FOOTER_LINK =[\s\S]{0,700}min-h-11/);
     expect(app).toMatch(/const APP_ALERT_BUTTON =[\s\S]{0,700}min-h-11 px-2\.5/);

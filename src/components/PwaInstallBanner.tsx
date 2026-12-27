@@ -21,7 +21,6 @@
  * offer again next launch; it never throws at boot.
  */
 import { useState } from 'react';
-import { isDesktopTauriShell } from '@engine/bridge/desktopBridgeAdapter';
 import { getSafeLocalStorage } from '../app/ports/storageProbes';
 import {
   ANDROID_INSTALL_MENU_LINE,
@@ -77,7 +76,13 @@ export function PwaInstallBanner({
   const [dismissed, setDismissed] = useState(isInstallOfferDismissed);
   const [tapLine, setTapLine] = useState<string | null>(null);
   // The Tauri desktop shell is an installed app: the web install offer is a dead end there.
-  if (isDesktopTauriShell() || !visible || dismissed) return null;
+  // Inline Tauri detection (same globals the engine adapter checks): importing the adapter
+  // here split it into an unlisted boot chunk once this banner went lazy.
+  const inTauriShell =
+    typeof window !== 'undefined' &&
+    Boolean((window as unknown as { __TAURI__?: unknown; __TAURI_INTERNALS__?: unknown }).__TAURI__ ||
+      (window as unknown as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__);
+  if (inTauriShell || !visible || dismissed) return null;
 
   const dismiss = () => {
     rememberInstallOfferDismissed();
@@ -95,22 +100,22 @@ export function PwaInstallBanner({
 
   return (
     <>
-      {/* Phone: informative Alpha-style bar — why installing protects records, kept short. */}
+      {/* Phone: informative Alpha-style bar — why installing helps records, kept short. */}
       <div className="t sm:hidden bg-(--workspace-surface) border border-(--workspace-border) rounded-xl px-3 py-2 text-xs">
         <div className="space-y-1">
           <p className="text-[11px] leading-snug text-(--workspace-ink)">
-            <strong>Install the app to help protect your records.</strong> Browsers can clear
-            site data; installed, your herd is kept safer and works offline. Still keep backups.
+            <strong>Install the app for your records.</strong> Browsers can clear site data;
+            installed, this browser is likelier to keep your herd, and it works offline. Still keep backups.
           </p>
           <div className="flex items-center gap-3">
             {canPromptInstall ? (
-              <button type="button" onClick={() => { setTapLine(ANDROID_INSTALL_PROMPT_LINE); onInstall(); }} title={hint} className="min-h-11 px-2.5 rounded-lg bg-(--workspace-sage) text-(--workspace-on-sage) text-[11px] font-semibold">Install app</button>
+              <button type="button" onClick={() => { setTapLine(ANDROID_INSTALL_PROMPT_LINE); onInstall(); }} title={hint} className="min-h-11 px-2.5 truncate rounded-lg bg-(--workspace-sage) text-(--workspace-on-sage) text-[11px] font-semibold">Install app</button>
             ) : isIos ? (
               <p className="text-[11px] font-semibold" title={hint}>Share → Add to Home Screen</p>
             ) : (
-              <button type="button" onClick={() => setTapLine(ANDROID_INSTALL_MENU_LINE)} title={hint} className="min-h-11 px-2.5 rounded-lg bg-(--workspace-sage) text-(--workspace-on-sage) text-[11px] font-semibold">Menu → Install app</button>
+              <button type="button" onClick={() => setTapLine(ANDROID_INSTALL_MENU_LINE)} title={hint} className="min-h-11 px-2.5 truncate rounded-lg bg-(--workspace-sage) text-(--workspace-on-sage) text-[11px] font-semibold">Menu → Install app</button>
             )}
-            <button type="button" onClick={dismiss} className="min-h-11 px-1 text-[11px] text-(--workspace-muted) underline">Dismiss</button>
+            <button type="button" aria-label="Dismiss install offer" onClick={dismiss} className="min-h-11 px-1 text-[11px] text-(--workspace-muted) underline">Dismiss</button>
           </div>
         </div>
       </div>
@@ -133,6 +138,7 @@ export function PwaInstallBanner({
           )}
           <button
             type="button"
+            aria-label="Dismiss install offer"
             onClick={dismiss}
             className="h-11 min-w-11 px-2 text-[11px] text-(--workspace-muted) underline"
           >

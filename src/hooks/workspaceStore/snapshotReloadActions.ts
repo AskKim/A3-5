@@ -159,5 +159,7 @@ export async function syncStaleAndReload(
   reload: () => Promise<void>
 ): Promise<void> {
   const sync = adapter.syncFromPersistedStorageIfStale;
-  if (sync && (await sync.call(adapter).catch(() => false))) await reload();
+  // A failed sync must stop the queued write: treating it as "nothing newer" lets a stale
+  // snapshot overwrite the newer copy on disk.
+  if (sync && (await sync.call(adapter))) await reload();
 }
