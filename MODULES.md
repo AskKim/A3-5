@@ -7,18 +7,18 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 966
+- **Total Non-Test Source Modules:** 967
 - **Reusable Framework (non-content-specific):** 111 (11.5%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 19
-- **Content-Specific Modules:** 855 (88.5%)
+- **Content-Specific Modules:** 856 (88.5%)
   - Domain Engines (`src/domain/`): 203
   - App Composition & Configs (`src/app/`): 64
   - Storage Adapters & Workers (`src/storage/`): 50
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 119
-  - UI Screens & Modals (`src/components/`): 413
+  - UI Screens & Modals (`src/components/`): 414
   - Root Entry & Styles (`src/`): 5
 
 ```bash
@@ -164,7 +164,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (855)
+## 2. Content-Specific Modules (856)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (203)
 
@@ -628,7 +628,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/workspaceStoreConcerns.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceStoreTypes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (413)
+### Content-Specific UI Screens & Modals (`src/components/`) (414)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -699,6 +699,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/client-crm/ClientFormDialog.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/client-crm/ClientsTab.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/client-crm/CompleteSaleDialog.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/client-crm/CrmClientPicker.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/client-crm/CrmOptionList.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/client-crm/crmSelectors.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/client-crm/crmTypes.ts` | Content-specific React screen, panel, or modal component. |
