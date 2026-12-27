@@ -84,6 +84,8 @@ export async function importSqliteBytesAction(
   const { snapshotRef } = deps;
   return runMutation(deps, async () => {
     const currentSnapshot = snapshotRef.current;
+    const pending = await loadPendingKeeperAction();
+    await pending.b('restore', currentSnapshot);
     try {
       invalidateSpeciesSelectorCache();
       if (currentSnapshot && hasWorkspaceDataToProtect(currentSnapshot)) {
@@ -149,6 +151,8 @@ export async function importSqliteBytesAction(
     } catch (err) {
       deps.reportPersistenceFailure('load SQLite database file', err);
       throw err;
+    } finally {
+      await pending.c();
     }
   });
 }
