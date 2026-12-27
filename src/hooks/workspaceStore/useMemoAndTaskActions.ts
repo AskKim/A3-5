@@ -1,6 +1,13 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Opens the all-species memo page and routes between screens, clearing the memo
+ * scope on a normal route change, and hands back the store's task and calendar actions.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Composes memo navigation helpers with `useTaskCalendarActions` for `useWorkspaceStore`, returning
+ * `[openAllSpeciesMemo, setRouteWithMemoReset, task]` as a tuple.
  */
 import { useCallback, type Dispatch, type MutableRefObject, type SetStateAction } from 'react';
 import type { WorkspaceSnapshot } from '../../domain/models';
