@@ -38,7 +38,7 @@ This is a hand-kept index of `decisions.json` for reading.
 - 2026-12-04-verdict-line-and-required-pushback : A run reports one verdict line and pushes back on wrong premises.
 - 2026-12-04-decisions-json-build-excluded-ledger : Settled choices are logged as ledger rows and checked by a gate.
 - 2026-12-04-sync-by-merge-never-force-push : A rejected push merges main and re-runs gates, never forces or resets.
-- 2026-12-04-master-prompt-core-directives : The core prompt keeps its protection, close-out, pushback and owner-only release rules.
+- 2026-12-04-master-prompt-core-directives : The core prompt keeps its protection, close-out and pushback rules; the React-only rule, boot lock and owner-only releases live in GUARDRAILS.
 - 2026-12-04-archived-master-prompts-stay-marked : Superseded master prompt copies keep their do-not-remove flag and archived banner.
 - 2026-12-04-operational-prompts-and-mission-goals-pins : Operational prompts keep their protection flag, work-order scan and decision-ledger pointer.
 - 2026-12-04-preflight-launcher-and-release-wart-gate : The PreFlight launcher keeps its phase markers; an open wart blocks release.
