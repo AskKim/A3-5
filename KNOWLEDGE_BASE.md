@@ -124,15 +124,15 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 839 TypeScript/TSX/CSS files, 267,268 lines.
-- **Tests:** 759 test files, 209,121 lines, run by Vitest.
-- **Module split:** 839 non-test modules — 12 reusable framework modules (engine, features, reusable utils) and 827 content-specific modules.
+- **Source files:** 840 TypeScript/TSX/CSS files, 267,500 lines.
+- **Tests:** 760 test files, 209,227 lines, run by Vitest.
+- **Module split:** 840 non-test modules — 12 reusable framework modules (engine, features, reusable utils) and 828 content-specific modules.
 - **npm scripts:** 105 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
 | `src/components/` | 405 | 120,553 |
-| `src/domain/` | 192 | 82,919 |
+| `src/domain/` | 193 | 83,057 |
 | `src/storage/` | 48 | 24,988 |
 | `src/hooks/` | 115 | 21,496 |
 | `src/app/` | 61 | 8,744 |
@@ -140,7 +140,7 @@ claim to be current.
 | `src/index.css/` | 1 | 2,192 |
 | `src/App.tsx/` | 1 | 1,707 |
 | `src/native/` | 1 | 1,399 |
-| `src/sw.ts/` | 1 | 654 |
+| `src/sw.ts/` | 1 | 748 |
 | `src/main.tsx/` | 1 | 88 |
 | `src/virtualModules.d.ts/` | 1 | 38 |
 
@@ -153,14 +153,14 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Engine foundation (`packages/engine/src/engine/`) | 0 | 0.0% |
 | Non-content features (`packages/engine/src/features/`) | 0 | 0.0% |
 | Reusable utilities (`packages/engine/src/utils/`) | 12 | 1.4% |
-| Domain engines (`src/domain/`) | 192 | 22.9% |
+| Domain engines (`src/domain/`) | 193 | 23.0% |
 | App composition (`src/app/`) | 61 | 7.3% |
 | Storage adapters (`src/storage/`) | 48 | 5.7% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
 | State hooks (`src/hooks/`) | 115 | 13.7% |
-| UI screens (`src/components/`) | 405 | 48.3% |
+| UI screens (`src/components/`) | 405 | 48.2% |
 | Root entry & styles (`src/`) | 5 | 0.6% |
-| **Total** | 839 | 100% |
+| **Total** | 840 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
@@ -1362,7 +1362,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `tailwindcss` | `^4.3.3` | 1 | The Tailwind v4 engine loaded by the Vite plugin; not imported by app code. |
 | `tsx` | `^4.23.16` | 5 | Runs the TypeScript gates and generators under `scripts/` without a separate build step. |
 | `typescript` | `^7.1.2` | 2 | The typechecker behind `npm run lint`, `verify:engine` and the isolated extraction rehearsal. |
-| `vite` | `^8.4.6` | 13 | Dev server and production bundler (Rolldown-backed in Vite 8), with the custom plugins in `vite.config.ts`. |
+| `vite` | `^8.4.6` | 14 | Dev server and production bundler (Rolldown-backed in Vite 8), with the custom plugins in `vite.config.ts`. |
 | `vite-plugin-pwa` | `^2.0.0` | 2 | PWA manifest, service-worker packaging (`injectManifest`) and precache injection. |
 | `vitest` | `^5.1.0` | 6 | The test runner for the suite under `src/**/__tests__`. |
 
