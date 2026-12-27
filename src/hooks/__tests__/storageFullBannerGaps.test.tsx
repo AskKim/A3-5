@@ -13,11 +13,13 @@ import { makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
 import { writeFormDraft } from '../../domain/models/helpers';
 import {
   clearStorageFullKnown,
+  isStorageFullBannerDismissed,
   readStorageFullKnown,
   STORAGE_FULL_BANNER_MESSAGE,
   STORAGE_FULL_MARKER_KEY,
   writeStorageFullKnown,
 } from '../../storage/storageProtection';
+import { recordExportedSyncOperations } from '../../storage/localSyncChannels';
 import { setPwaUpdatePolicy } from '../../storage/pwaUpdateManager';
 import { useWorkspaceStore } from '../useWorkspaceStore';
 import { createMemoryStorageAdapter } from './support/memoryStorageAdapter';
@@ -83,6 +85,46 @@ describe('storage-full banner gaps', () => {
     expect(hook.result.current.errorMessage).toBe(STORAGE_FULL_BANNER_MESSAGE);
     expect(readStorageFullKnown()).toBe(true);
     expect(window.localStorage.getItem(STORAGE_FULL_MARKER_KEY)).toBe('1');
+    hook.unmount();
+  });
+
+  it('shows the full-storage sentence for a thread-state quota failure and clears dismissal', async () => {
+    writeStorageFullKnown();
+    const hook = await mountStore();
+    expect(hook.result.current.errorMessage).toBe(STORAGE_FULL_BANNER_MESSAGE);
+
+    act(() => {
+      hook.result.current.clearErrorMessage();
+    });
+    expect(isStorageFullBannerDismissed()).toBe(true);
+
+    const originalSetItem = Storage.prototype.setItem;
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (
+      this: Storage,
+      key: string,
+      value: string
+    ) {
+      if (key.includes('syncExportedCounters')) throw quotaError();
+      return originalSetItem.call(this, key, value);
+    });
+    act(() => {
+      recordExportedSyncOperations([
+        {
+          op_id: 'op-1',
+          entity_type: 'animal',
+          entity_uuid: 'animal-1',
+          device_id: 'test-device',
+          timestamp: '2026-12-27T00:00:00.000Z',
+          logical_counter: 1,
+          field_name: 'weightGrams',
+          new_value: 1,
+        },
+      ]);
+    });
+
+    expect(hook.result.current.errorMessage).toBe(STORAGE_FULL_BANNER_MESSAGE);
+    expect(readStorageFullKnown()).toBe(true);
+    expect(isStorageFullBannerDismissed()).toBe(false);
     hook.unmount();
   });
 

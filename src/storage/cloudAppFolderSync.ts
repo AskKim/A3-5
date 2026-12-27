@@ -45,6 +45,7 @@ import type { NativeOAuthRedirectResult } from '@engine/bridge/nativeOAuth';
 import { toBase64Url } from '@engine/binaryEncoding';
 
 /** Mirrors the Android wrapper's custom scheme; `npm run verify:android` checks all copies agree. */
+const JSON_CONTENT_TYPE = 'Content-Type: application/json; charset=UTF-8';
 const NATIVE_OAUTH_REDIRECT_URI = 'org.askkim.wrapper.oauth:/oauth2redirect';
 import type { DeviceCapabilityTierNumber } from '../domain/deviceCapability';
 import { isValidSyncOperation, MAX_DELTA_JSON_BYTES } from '../domain/inputSanitization';
@@ -473,11 +474,11 @@ export function createGoogleDriveAppFolderTransport(
       });
       const multipartBody = [
         `--${boundary}`,
-        'Content-Type: application/json; charset=UTF-8',
+        JSON_CONTENT_TYPE,
         '',
         metadata,
         `--${boundary}`,
-        'Content-Type: application/json; charset=UTF-8',
+        JSON_CONTENT_TYPE,
         '',
         jsonText,
         `--${boundary}--`,
