@@ -133,6 +133,7 @@ docs/agent/state/windows-shell-phase2-2026-12-21.md — live reader: src/domain/
 docs/decisions/INDEX.md — live reader: short index of the decision ledger, one line per row; kept in A3-5 by the no-reader-docs plan Tier 2
 docs/agent/findings/RESTORE-REPLACE-NONANIMAL-LOSS-UNNAMED-1.md — live reader: kept finding about the Import / Export replace warning that names dropped animals and not dropped breedings, tasks, photos or shows
 docs/agent/findings/HOME-UPDATE-READY-TWICE-1.md — live reader: kept finding about Home showing two App Update Ready notices after Manual Offline Mode turns off, fixed 2026-12-26 so the app-wide notice is the one owner
+docs/agent/findings/OFFLINE-SWITCH-RELOAD-REQUESTS-1.md — live reader: kept finding about GET /favicon.ico and GET /sw.js reaching the origin on reload while Manual Offline Mode is on
 
 
 
