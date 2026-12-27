@@ -1148,7 +1148,7 @@ Wording and behavior choices for the Import/Export hub and backups.
 - **note:** OWNER-CALLS-2026-12-23 row B3; raised at one-thing-two-names-2026-12-23.md:52; touches src/domain/backupVault.ts:77; src/components/UnifiedBackupVaultPanel.tsx:402
 - **evidence:**
   - `docs/agent/state/OWNER-CALLS-2026-12-23.md` :: | B3 |
-  - `src/domain/backupVault.ts` :: Monthly Backup Copy
+  - `src/domain/vaultKindLabels.ts` :: Monthly Backup Copy
 
 ### Choose one name for the Litter Records CSV
 
