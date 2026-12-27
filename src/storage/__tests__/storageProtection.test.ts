@@ -48,8 +48,8 @@ import {
   usePWAInstall,
   saveRollingSnapshotBackup,
   setManualOfflineMode,
-  verifyStorageQuotaForDiagnosticAction,
 } from '../storageProtection';
+import { verifyStorageQuotaForDiagnosticAction } from '../../app/ports/storageProtection';
 import type { WorkspaceSnapshot } from '../../domain/models';
 
 const ROLLING_DB = 'pedigree_rolling_backups';

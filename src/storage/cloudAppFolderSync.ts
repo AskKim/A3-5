@@ -60,9 +60,12 @@ import { getSafeLocalStorage, getSafeSessionStorage } from './storageProbes';
 import { scopeStorageKey } from './storageNamespace';
 import {
   checkStorageStatus,
+  clearStorageFullKnown,
   getAdjustedNowIsoUtc,
   getEffectiveOnlineStatus,
+  isQuotaExceededError,
   recordAcceptedResponseDateSkew,
+  reportStorageWriteFailure,
   StorageProtectionStatus,
 } from './storageProtection';
 
@@ -177,9 +180,11 @@ function writePersistedCloudSyncState(state: CloudSyncPersistedState): void {
     const ls = getSafeLocalStorage();
     if (!ls) return;
     ls.setItem(CLOUD_SYNC_STATE_LS_KEY, JSON.stringify(state));
+    clearStorageFullKnown();
   } catch (err) {
     // Private mode and quota-full localStorage refuse the write; without this entry the app
-    // reads as "not connected" after a reload and nothing explains why.
+    // reads as "not connected" after a reload.
+    if (isQuotaExceededError(err)) reportStorageWriteFailure('save cloud sync state', err);
     logDiagnosticEvent({
       level: 'warn',
       category: 'storage',

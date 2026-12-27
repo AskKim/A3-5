@@ -23,7 +23,12 @@ import {
 import { sanitizeSingleLineText } from '../domain/inputSanitization';
 import { nowEpochMs, nowIsoUtc } from '../domain/models';
 import { getSafeLocalStorage } from './storageProbes';
-import { getConnectivitySnapshot } from './storageProtection';
+import {
+  clearStorageFullKnown,
+  getConnectivitySnapshot,
+  isQuotaExceededError,
+  reportStorageWriteFailure,
+} from './storageProtection';
 
 const WEATHER_CACHE_LS_KEY = 'pedigree.weatherForecast.cache.v1';
 const WEATHER_REQUEST_TIMEOUT_MS = 6000;
@@ -100,8 +105,10 @@ function writeCachedWeatherForecast(bundle: WeatherForecastBundle): void {
   if (!ls) return;
   try {
     ls.setItem(WEATHER_CACHE_LS_KEY, JSON.stringify(bundle));
-  } catch {
+    clearStorageFullKnown();
+  } catch (err) {
     // Non-fatal in private browsing or tight quota
+    if (isQuotaExceededError(err)) reportStorageWriteFailure('save weather cache', err);
   }
 }
 

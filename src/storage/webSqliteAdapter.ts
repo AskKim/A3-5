@@ -134,6 +134,7 @@ import {
   isQuotaExceededError,
   listRollingSnapshotBackups,
   loadRollingSnapshotBackup,
+  reportStorageWriteFailure,
   saveRollingSnapshotBackup,
 } from './storageProtection';
 
@@ -676,8 +677,9 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
                 note: `Automatic pre-upgrade snapshot (SQLite schema v${prevSchemaVer} → v${SQLITE_SCHEMA_VERSION})`,
               });
             }
-          } catch {
+          } catch (err) {
             // Non-blocking pre-upgrade snapshot
+            if (isQuotaExceededError(err)) reportStorageWriteFailure('save', err);
           }
         }
 
@@ -883,8 +885,9 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
         message: `Stores unavailable; initialized ${seedMode === 'sample' ? 'sample starter snapshot' : 'an empty workspace'} (${seeded.animals.length} animals)`,      });
       try {
         await this.persistToDiskLocked(seeded, 'initializeFallbackEmptyShell');
-      } catch {
-        // Keep in-memory fallback even if quota is full
+      } catch (err) {
+        // Keep in-memory fallback even if quota is full.
+        if (isQuotaExceededError(err)) reportStorageWriteFailure('save', err);
       }
       return finalizeSnapshot(seeded);
     }
@@ -1087,8 +1090,9 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
           dehydratePhotos: policy.dehydrateMirrorPhotos,
         }).catch(() => { /* Non-fatal background rolling backup: the mirror save already runs. */ });
       }
-    } catch {
+    } catch (err) {
       // Non-fatal background mirror error
+      if (isQuotaExceededError(err)) reportStorageWriteFailure('save', err);
     }
   }
 

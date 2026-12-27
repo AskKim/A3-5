@@ -52,6 +52,7 @@ import {
 } from './sqliteIdbPersistence';
 import { validateSqliteFileHeader } from '../domain/inputSanitization';
 import { beginDatabaseWrite, publishDatabaseChange, type DatabaseLane } from './databaseChange';
+import { clearStorageFullKnown } from './storageProtection';
 
 // A reader imports the event from `./databaseChange` directly, so this module stays out of the
 // boot chunk; this re-export keeps one name for every caller.
@@ -544,6 +545,7 @@ async function writeDatabaseBytesNow(
     );
   }
   await stampLaneWrite(onLane, dir ?? (await openDatabaseDir()));
+  clearStorageFullKnown();
   emit('write', bytes.byteLength, reason);
   return { lane: onLane, bytes: bytes.byteLength, reason, epoch };
 }
