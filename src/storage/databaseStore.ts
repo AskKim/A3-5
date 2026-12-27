@@ -150,6 +150,11 @@ export function getDatabaseLane(): DatabaseLane | null {
   return lane;
 }
 
+/** The write epoch this session has reached, or 0 before the first committed write. */
+export function getDatabaseWriteEpoch(): number {
+  return epoch;
+}
+
 /** The device card's line, so an old device is never a surprise. */
 export function describeDatabaseLane(forLane: DatabaseLane | null = lane): string {
   return forLane === 'opfs'

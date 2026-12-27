@@ -280,11 +280,15 @@ export function checkStorageStatus(): Promise<StorageProtectionStatus> {
 }
 
 
-function openRollingIdb(): Promise<IDBDatabase> {
-  return openRollingIdbNamed(ROLLING_IDB_NAME);
+function openRollingIdb(options?: { createIfMissing?: boolean }): Promise<IDBDatabase> {
+  return openRollingIdbNamed(ROLLING_IDB_NAME, options);
 }
 
-function openRollingIdbNamed(dbName: string): Promise<IDBDatabase> {
+function openRollingIdbNamed(
+  dbName: string,
+  options: { createIfMissing?: boolean } = {}
+): Promise<IDBDatabase> {
+  const createIfMissing = options.createIfMissing !== false;
   return new Promise((resolve, reject) => {
     const idb = getSafeIndexedDb();
     if (!idb) {
@@ -313,6 +317,16 @@ function openRollingIdbNamed(dbName: string): Promise<IDBDatabase> {
     try {
       const req = idb.open(dbName, 1);
       req.onupgradeneeded = () => {
+        if (!createIfMissing) {
+          // Read-only callers never create the rolling store just to find it empty.
+          try {
+            req.transaction?.abort();
+          } catch {
+            // The rejection below is the answer; a failed abort changes nothing.
+          }
+          rejectRollingBackupDb(new Error('Rolling backup store is absent.'));
+          return;
+        }
         try {
           const db = req.result;
           if (!db.objectStoreNames.contains(ROLLING_STORE_NAME)) {
@@ -468,10 +482,12 @@ export async function saveRollingSnapshotBackup(
 }
 
 /** Lists rolling backups, newest first. */
-export async function listRollingSnapshotBackups(): Promise<RollingBackupMeta[]> {
+export async function listRollingSnapshotBackups(
+  options: { createIfMissing?: boolean } = {}
+): Promise<RollingBackupMeta[]> {
   if (!getSafeIndexedDb()) return [];
   try {
-    const db = await openRollingIdb();
+    const db = await openRollingIdb(options);
     const untrackDb = trackActiveIdbConnection(db);
     try {
       return await runTrackedTx<RollingBackupMeta[]>(
@@ -529,11 +545,12 @@ export async function listRollingSnapshotBackups(): Promise<RollingBackupMeta[]>
 
 /** Loads one rolling backup by key, or `null` when it is gone. */
 export async function loadRollingSnapshotBackup(
-  key: string
+  key: string,
+  options: { createIfMissing?: boolean } = {}
 ): Promise<WorkspaceSnapshot | null> {
   if (!getSafeIndexedDb()) return null;
   try {
-    const db = await openRollingIdb();
+    const db = await openRollingIdb(options);
     const untrackDb = trackActiveIdbConnection(db);
     try {
       return await runTrackedTx<WorkspaceSnapshot | null>(

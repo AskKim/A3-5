@@ -31,6 +31,8 @@ import { computeSnapshotCollectionFootprint, createDefaultSubunitOpenMap, DEVELO
 import { CapabilityMatrix } from './development/CapabilityMatrix';
 import { ConsoleWorkspaceTabs } from './development/ConsoleWorkspaceTabs';
 import { DevelopmentHeader } from './development/DevelopmentHeader';
+import { RescueBundlePanel } from './development/RescueBundlePanel';
+import { isModulePanelOn } from '../app/moduleHiderIds';
 import { HostTelemetryStrip } from './development/HostTelemetryStrip';
 import { LogsSupportWorkspace } from './development/LogsSupportWorkspace';
 import { MaintenanceWorkspace } from './development/MaintenanceWorkspace';
@@ -595,6 +597,15 @@ export function DevelopmentScreen({
         handleToggleAllPanels={handleToggleAllPanels}
         liveResourceSnapshot={liveResourceSnapshot}
       />
+
+      {/* One-tap Rescue Bundle, owned by the hidden `rescue-bundle` module. */}
+      {isModulePanelOn('rescue-bundle') && (
+        <RescueBundlePanel
+          snapshot={snapshot}
+          storageStatus={storageStatus}
+          engineName={engineName}
+        />
+      )}
 
       {/* 4-Column Host Telemetry Strip (Collapsible) */}
       <HostTelemetryStrip

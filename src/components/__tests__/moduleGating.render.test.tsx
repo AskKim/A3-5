@@ -552,6 +552,7 @@ const NON_ROUTE_MODULE_IDS = [
   'wool',
   'cages',
   'storage-forecast',
+  'rescue-bundle',
 ];
 
 function readWorkspaceRoutes(): string[] {

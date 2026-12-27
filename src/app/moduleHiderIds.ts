@@ -451,6 +451,16 @@ export const MODULE_MOUNTED_PANELS: Readonly<
       exportName: 'StorageForecastCard',
     },
   ],
+  // Kim, 2026-12-27: Rescue Bundle is a new feature beyond a small quality-of-life item, mounted on
+  // the Developer page and inside Backup Copies. It gets its own module id, hidden by default. The
+  // build stubs both exports out of the keeper build and `isModulePanelOn` drops the panel at runtime.
+  'rescue-bundle': [
+    {
+      modulePath: 'src/components/development/RescueBundlePanel',
+      exportName: 'RescueBundlePanel',
+      extraExports: ['RescueBundleLink'],
+    },
+  ],
   cages: [
     {
       modulePath: 'src/components/speciesDashboard/SpeciesCagesHeader',
