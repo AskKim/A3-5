@@ -124,15 +124,15 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 879 TypeScript/TSX/CSS files, 273,035 lines.
+- **Source files:** 885 TypeScript/TSX/CSS files, 273,149 lines.
 - **Tests:** 771 test files, 211,950 lines, run by Vitest.
-- **Module split:** 978 non-test modules — 111 reusable framework modules (engine, features, reusable utils) and 867 content-specific modules.
+- **Module split:** 984 non-test modules — 111 reusable framework modules (engine, features, reusable utils) and 873 content-specific modules.
 - **npm scripts:** 105 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 422 | 122,791 |
-| `src/domain/` | 205 | 84,965 |
+| `src/components/` | 423 | 122,836 |
+| `src/domain/` | 210 | 85,034 |
 | `src/storage/` | 50 | 25,198 |
 | `src/hooks/` | 119 | 21,590 |
 | `src/app/` | 65 | 9,792 |
@@ -151,16 +151,16 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Group | Modules | Share |
 | --- | --- | --- |
 | Engine foundation (`packages/engine/src/engine/`) | 62 | 6.3% |
-| Non-content features (`packages/engine/src/features/`) | 30 | 3.1% |
+| Non-content features (`packages/engine/src/features/`) | 30 | 3.0% |
 | Reusable utilities (`packages/engine/src/utils/`) | 19 | 1.9% |
-| Domain engines (`src/domain/`) | 205 | 21.0% |
+| Domain engines (`src/domain/`) | 210 | 21.3% |
 | App composition (`src/app/`) | 65 | 6.6% |
 | Storage adapters (`src/storage/`) | 50 | 5.1% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
-| State hooks (`src/hooks/`) | 119 | 12.2% |
-| UI screens (`src/components/`) | 422 | 43.1% |
+| State hooks (`src/hooks/`) | 119 | 12.1% |
+| UI screens (`src/components/`) | 423 | 43.0% |
 | Root entry & styles (`src/`) | 5 | 0.5% |
-| **Total** | 978 | 100% |
+| **Total** | 984 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
