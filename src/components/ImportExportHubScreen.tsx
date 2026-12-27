@@ -73,7 +73,7 @@ import { buildCalendarImportBreedingWriter } from './calendarImportWrite';
 import type { WorkspaceStore } from '../hooks/workspaceStore/storeFacades';
 import { normalizeCalendarImportSettings } from '../domain/calendarImportSettings';
 import { isHerdRosterCsvText } from '../domain/csvExport';
-import { MAX_CSV_TEXT_BYTES, validateUploadFileSize } from '../domain/inputSanitization';
+import { MAX_CSV_TEXT_BYTES, sanitizeFileName, validateUploadFileSize } from '../domain/inputSanitization';
 import { readBlobAsText } from '@utils/es2018Shims';
 import { SampleDataNudges } from './SampleDataNudges';
 
@@ -577,8 +577,9 @@ export function ImportExportHubScreen({
   const handleNativeCsvFilePicked = async (file: File | undefined) => {
     if (!file) return;
     handleExternalImportAttempted();
+    const safeName = sanitizeFileName(file.name);
     const sizeCheck = validateUploadFileSize(
-      file.name,
+      safeName,
       file.size,
       MAX_CSV_TEXT_BYTES,
       'an import table / pedigree file'
@@ -595,13 +596,13 @@ export function ImportExportHubScreen({
     }
     if (!isOwnRoster) {
       setImportError(
-        `"${file.name}" belongs in section 2B below if it is the 15-column starter template or another program's spreadsheet. Import Herd (.CSV) in 2A takes only the 41-column Herd export this app writes in 01 · System Backup. Nothing in your records was changed.`
+        `"${safeName}" belongs in section 2B below if it is the 15-column starter template or another program's spreadsheet. Import Herd (.CSV) in 2A takes only the 41-column Herd export this app writes in 01 · System Backup. Nothing in your records was changed.`
       );
       return;
     }
     nativeCsvSeedSeqRef.current += 1;
     setNativeCsvSeed({
-      key: `native-roster-csv-${nativeCsvSeedSeqRef.current}-${file.name}`,
+      key: `native-roster-csv-${nativeCsvSeedSeqRef.current}-${safeName}`,
       file,
     });
     if (typeof document !== 'undefined') {

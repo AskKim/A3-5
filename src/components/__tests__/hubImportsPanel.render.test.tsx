@@ -13,7 +13,7 @@ import { describe, expect, it } from 'vitest';
 import { button, fileInputs, renderHub } from './support/hubFixture';
 import type { PreRestoreArchiveInspection } from '../../domain/archiveInspector';
 import { HERD_ROSTER_CSV_HEADERS } from '../../domain/csvExport';
-import { MAX_CSV_TEXT_BYTES } from '../../domain/inputSanitization';
+import { MAX_CSV_TEXT_BYTES, sanitizeFileName } from '../../domain/inputSanitization';
 import { buildStarterCsvTemplate } from '../../domain/importers/csvStarterTemplate';
 import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 import type { PlatformImportPreview } from '../../domain/importers/importerTypes';
@@ -334,6 +334,21 @@ describe('HubImportsPanel', () => {
       )
     );
     expect(text).not.toHaveBeenCalled();
+  });
+
+  it('sanitizes and caps the picked herd CSV name in the 2B refusal', async () => {
+    renderHub({ section: 'imports' });
+    const nativeCsvInput = fileInputs().find((input) => input.accept === '.csv,text/csv');
+    expect(nativeCsvInput).toBeTruthy();
+    const rawName = `folder/sub/${'x'.repeat(220)}.csv`;
+    fireEvent.change(nativeCsvInput as HTMLInputElement, {
+      target: {
+        files: [new File(['Name,Species\nBramble,Rabbit\n'], rawName, { type: 'text/csv' })],
+      },
+    });
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toContain(`"${sanitizeFileName(rawName)}" belongs in section 2B below`);
+    expect(alert.textContent).not.toContain('folder/sub/');
   });
 
   it('hides the 2B lines when the staged file is the app’s own roster CSV', async () => {
