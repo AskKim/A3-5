@@ -228,11 +228,13 @@
       footer.appendChild(typeof part === 'string' ? document.createTextNode(part) : part);
     });
     card.appendChild(footer);
-    var actionBtn = makeEl('button', 'pedigree-preflight-btn', opts.buttonLabel);
-    actionBtn.type = 'button';
-    actionBtn.id = 'pedigree-preflight-action-btn';
-    actionBtn.onclick = opts.onAction;
-    card.appendChild(actionBtn);
+    if (opts.buttonLabel) {
+      var actionBtn = makeEl('button', 'pedigree-preflight-btn', opts.buttonLabel);
+      actionBtn.type = 'button';
+      actionBtn.id = 'pedigree-preflight-action-btn';
+      actionBtn.onclick = opts.onAction;
+      card.appendChild(actionBtn);
+    }
     wrap.appendChild(card);
     guardEl.appendChild(wrap);
   }
@@ -241,6 +243,28 @@
   var isEmergencyReset = /(?:^|[?&])emergency_reset=true(?:&|$)/i.test(searchStr);
 
   if (isEmergencyReset) {
+    var isEmergencyOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
+    if (isEmergencyOffline) {
+      renderNoticeCard({
+        badge: 'Emergency Cache Reset',
+        title: 'Network Needed for Emergency Cache Reset',
+        intro:
+          'The Free Pedigree Project detected ?emergency_reset=true. This reset needs the network to load fresh app files, so nothing was cleared while you are offline.',
+        bullets: [
+          'Your IndexedDB / SQLite herd records and animal photos stay as they are.',
+          'The current app and its caches stay as they are.'
+        ],
+        footer: [
+          'You are offline. The network is needed for this reset. Reconnect, then open the ?emergency_reset=true link again.'
+        ]
+      });
+      window.__PEDIGREE_PREFLIGHT__ = {
+        passed: false,
+        wasmSupported: false,
+        blockedReasons: ['Emergency cache reset requested via ?emergency_reset=true']
+      };
+      return;
+    }
     clearBootMarkers();
     purgeSwAndCachesPreservingDb(function () {
       try {
