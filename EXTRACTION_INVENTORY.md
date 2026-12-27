@@ -247,6 +247,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/printPageBox.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/promptsCatalog.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/releaseCopyAudit.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/rescueBundleManifest.ts` — `pedigree-domain` — Read-only Rescue Bundle manifest, text redaction and deterministic zip builder (WO-57).
 - `src/domain/reportCatalog.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/reportGenerators.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/reportGenerators/exportFormats.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
@@ -373,7 +374,8 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/app/ports/imageOptimizer.ts` — `pedigree-domain` — Image-optimization capability port: owns the `webImageOptimizer` import so the animal editor, photo gallery, importer panel, print preview and three screens call `getImageOptimizerPort()` instead of compressing through a storage module (IMP-154).
 - `src/app/ports/storageStress.ts` — `pedigree-domain` — Storage facts for the Admin Storage Stress page: owns the `storageProtection`, `storageProbes` and `deviceCapabilityDetector` edges for its pre-run backup, bytes-on-disk report and device line.
 - `src/app/ports/adminQuickAddRun.ts` — `pedigree-domain` — Admin Quick Add write path: saves generated `qadd-` animals then photos and clears only the supplied `qadd-` photo and animal ids through the Storage Stress adapter shape.
-- `src/app/ports/storageProtection.ts` — `pedigree-domain` — Persistent-storage, connectivity and PWA install capability port; owns the `src/storage/storageProtection` edge for the settings, calendar, health, cloud-folder, crash and diagnostics surfaces (IMP-156).
+- `src/app/ports/storageProtection.ts` — `pedigree-domain` — Persistent-storage, connectivity and PWA install capability port; owns the `src/storage/storageProtection` edge for the settings, calendar, health, cloud-folder, crash and diagnostics surfaces, plus read-only database lane and image helpers for the Rescue Bundle (IMP-156, WO-57).
+- `src/app/ports/rescueBundle.ts` — `pedigree-domain` — Read-only Rescue Bundle collector: gathers database image, support report, logs, rolling backup, workspace mirror and storage lane summary without writes (WO-57).
 - `src/app/ports/localSyncChannels.ts` — `pedigree-domain` — Cross-tab/local sync channel capability port for the scheduler, species dashboard, backup vault and hub screens (IMP-156).
 - `src/app/ports/offThreadWorkerClient.ts` — `pedigree-domain` — Off-main-thread worker capability port for the developer console, import hub and external importer (IMP-156).
 - `src/app/ports/opfsStorage.ts` — `pedigree-domain` — OPFS cold store/vault storage capability port for the developer console, import hub and backup vault (IMP-156).
