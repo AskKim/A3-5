@@ -677,12 +677,11 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
   'withdrawal-poster': {
     id: 'withdrawal-poster',
     title: 'Withdrawal Hold Poster',
-    summary: 'Active withdrawal hold barn poster with bold clear dates.',
+    summary: 'Active withdrawal hold barn poster.',
     suite: 'src/domain/__tests__/withdrawalHoldPoster.test.ts',
     evidence: 'tested',
     hideEffect: 'launcher',
-    hideNote:
-      'Hidden by Kim’s rule of 2026-12-27; no route. Turn `withdrawal-poster` ACTIVE in MODULE_STATUS.',
+    hideNote: 'Hidden by Kim’s rule; no route. Set `withdrawal-poster` ACTIVE.',
   },
   'scoped-cache-reset': {
     id: 'scoped-cache-reset',
