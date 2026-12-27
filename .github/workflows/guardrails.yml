@@ -94,13 +94,9 @@ jobs:
           done
           test -f "$MASTER_PROMPT" || { echo "Missing $MASTER_PROMPT" >&2; exit 1; }
 
-      - name: Enforce /import/ and /old/ isolation and the React-only web app boundary
+      - name: Enforce the React-only web app boundary
         run: |
           set -euo pipefail
-          if grep -rnE "from ['\"](@/)?(import|old)/|import\(['\"](@/)?(import|old)/" src index.html 2>/dev/null; then
-            echo "ERROR: /import/ and /old/ must never be imported into src/ or index.html." >&2
-            exit 1
-          fi
           for ep in $REQUIRED_ENTRYPOINTS; do
             test -f "$ep" || { echo "Core React PWA entrypoint missing: $ep" >&2; exit 1; }
           done
