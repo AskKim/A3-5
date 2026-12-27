@@ -101,15 +101,16 @@ function readRule(rule: { path: string; role: string }): { path: string; text: s
   }
 }
 
-function load(): number {
-  const loaded: { path: string; text: string }[] = [];
+function load(printFull: boolean): number {
+  const loaded: { path: string; role: string; text: string }[] = [];
+  console.log('[rules:load] REQUIRED READING — open and follow all five binding rule files:');
   for (const rule of RULES) {
     const file = readRule(rule);
     if (file === undefined) return 1;
-    loaded.push(file);
+    loaded.push({ ...file, role: rule.role });
     const bytes = Buffer.byteLength(file.text, 'utf8');
     console.log(
-      `[rules:load] ${rule.path} — ${bytes} B, sha256 ${sha256(file.text).slice(0, 12)}`
+      `[rules:load]   ${rule.path} — ${bytes} B, sha256 ${sha256(file.text).slice(0, 12)} (${rule.role})`
     );
   }
 
@@ -120,6 +121,12 @@ function load(): number {
   };
   fs.writeFileSync(RECEIPT_PATH, `${JSON.stringify(receipt, null, 2)}\n`, 'utf8');
 
+  if (printFull) {
+    for (const file of loaded) {
+      console.log(`\n===== BEGIN ${file.path} =====\n${file.text.trimEnd()}\n===== END ${file.path} =====`);
+    }
+  }
+
   console.log('[rules:load] The rules that bite in the first few tool calls:');
   for (const line of CORE) console.log(`  - ${line}`);
   console.log(
@@ -129,19 +136,26 @@ function load(): number {
   console.log('[rules:load] Output protocol these documents require, on every coding reply:');
   for (const line of PROTOCOL) console.log(`  ${line}`);
   console.log(
-    `[rules:load] Receipt written to ${RECEIPT_PATH}; \`npm run verify:agent-config\` compares it against the files.`
+    `[rules:load] Receipt written to ${RECEIPT_PATH}; \`npm run land\` and \`npm run verify:docs\` enforce this receipt against all five files.`
   );
   console.log(
-    '[rules:load] Loaded — these lines summarize the files above and never replace them; follow every rule in them for this session.'
+    '[rules:load] Loaded — these lines summarize the five files above and NEVER replace reading them (pass `--print` to dump full text); follow every rule in them for this session.'
   );
   return 0;
 }
 
-function check(): number {
+function check(requireReceipt: boolean): number {
   let receiptText: string;
   try {
     receiptText = fs.readFileSync(RECEIPT_PATH, 'utf8');
   } catch {
+    if (requireReceipt) {
+      console.error(
+        `[rules:load] FAIL — no session receipt at ${RECEIPT_PATH}. Run \`npm run rules:load\` and read all five required rule files before landing:`
+      );
+      for (const rule of RULES) console.error(`  - ${rule.path} (${rule.role})`);
+      return 1;
+    }
     console.log(
       `[rules:load] NO RECEIPT at ${RECEIPT_PATH} — this sandbox has not loaded the rules yet, so there is nothing to compare (a fresh CI checkout never has one).`
     );
@@ -172,13 +186,15 @@ function check(): number {
   if (stale.length > 0) {
     console.error('[rules:load] FAIL — the loaded rules no longer match the tree:');
     for (const line of stale) console.error(`  - ${line}`);
-    console.error('[rules:load] Re-run `npm run rules:load` before working further.');
+    console.error('[rules:load] Re-run `npm run rules:load` and read any changed file before working or landing.');
     return 1;
   }
 
-  console.log('[rules:load] PASS — the loaded rules match the tree.');
+  console.log('[rules:load] PASS — all five binding rule files match the session receipt.');
   return 0;
 }
 
 const wantsLoad = process.argv.includes('--load');
-process.exitCode = wantsLoad ? load() : check();
+const wantsPrint = process.argv.includes('--print');
+const requireReceipt = process.argv.includes('--require');
+process.exitCode = wantsLoad ? load(wantsPrint) : check(requireReceipt);
