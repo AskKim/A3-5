@@ -1,7 +1,7 @@
 <!-- DO_NOT_REMOVE_WITHOUT_CONFIRMATION: true -->
 # Agent Instructions: The Free Pedigree Project
 
-**Last-Edited Timestamp:** 2026-12-26
+**Last-Edited Timestamp:** 2026-12-27
 
 <SYSTEM_RULES_DIRECTIVE>
 Before reading code, answering questions, or proposing edits, the runner loads this file. Read `prompts/master_system_prompt.md` in full, plus `docs/user-terms/USER_TERMS.md`, `docs/user-terms/HOUSEKEEPING.md` and `npm run rules:load` when not in a lean AI Studio repo (`.ai-studio-slim-meta.json` absent). Follow every rule, token-spend limit and coding invariant in them.
@@ -192,9 +192,3 @@ Trigger: an architecture pass or a multi-round audit — "what is broken, what i
 ## Receipts
 
 Trigger: `receipts`, "use receipts", or "receipts on" in a prompt. Report the non-blocking 5-line block (`RECEIPTS:` / `Compaction:` / `Read:` / `Gaps:` / `Impact:`) right after `STATUS:`, once per reply, with `Need from you:` still last. Full spec: [`docs/RECEIPTS_SKILL.md`](docs/RECEIPTS_SKILL.md).
-
----
-
-## Reports, not screenshots
-
-Reports, not screenshots. A walk or audit writes a report that lists only findings that can be fixed. Remove a finding from the report when it is fixed. A walk that finds fixable items also writes one work order under `AskKim/staging` `plans/reports/` and adds one row for it to `AskKim/staging` `plans/suggestions-backlog.md`. Do not take or commit screenshots, and do not run a script that saves them, unless the work order or the user asks for them.
