@@ -24,7 +24,7 @@ import type { OpfsPruneSyncWarning } from '../../storage/opfsStorage';
 import type { StorageProtectionStatus } from '../../storage/storageProtection';
 
 /** Outbox rows are unwritten operations, so the pending count is the array length. */
-function selectPendingOperationCount(syncOperations: SyncOperation[]): number {
+export function selectPendingOperationCount(syncOperations: SyncOperation[]): number {
   return syncOperations.length;
 }
 

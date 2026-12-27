@@ -75,7 +75,7 @@ export const projectBook = (o: Partial<YouthProjectBook> & Pick<YouthProjectBook
   ...o,
 });
 
-function workspace(): {
+export function workspace(): {
   activeData: ActiveSpeciesData;
   settings: WorkspaceSettings;
   snapshot: WorkspaceSnapshot;
