@@ -501,3 +501,29 @@ describe('pedigree graph queries', () => {
     expect(Object.values(answers).every(Boolean)).toBe(true);
   });
 });
+
+describe('write row-limit guard', () => {
+  it('refuses a snapshot replace that crosses 25,000 animals before writing anything', async () => {
+    const kv = installInMemoryIdb();
+    const adapter = new WebSqliteAdapter(`write-limit-guard-${++tabCounter}`);
+    await adapter.initialize({ lightweightPhotos: true });
+    await adapter.replaceSnapshot(
+      makeEmptySnapshot({ animals: [makeAnimal('kept-animal')] })
+    );
+    const before = kv.get('pedigree_master.sqlite') as Uint8Array;
+    const animals = Array.from({ length: 25_001 }, (_, index) => makeAnimal(`over-${index}`));
+
+    await expect(
+      adapter.replaceSnapshot(makeEmptySnapshot({ animals }))
+    ).rejects.toThrow(
+      "This herd's animals records (25,001) exceed the 25,000 per-collection limit, so it was not opened and nothing was changed. Download a backup or raw database file, then split the herd or remove old animals records."
+    );
+
+    expect(await adapter.loadSnapshot({ lightweightPhotos: true })).toMatchObject({
+      animals: [expect.objectContaining({ id: 'kept-animal' })],
+    });
+    expect(Buffer.from(kv.get('pedigree_master.sqlite') as Uint8Array)).toEqual(
+      Buffer.from(before)
+    );
+  });
+});
