@@ -28,6 +28,7 @@ import { omitHiddenPayloadsPlugin } from './scripts/vite-plugin-omit-hidden-payl
 import { minifyBootAssetsPlugin } from './scripts/vite-plugin-minify-boot-assets.ts';
 import { bootMapPlugin } from './scripts/vite-plugin-boot-map.ts';
 import { promptsProsePlugin } from './scripts/vite-plugin-prompts-prose.ts';
+import { runtimeCacheManifestPlugin } from './scripts/vite-plugin-runtime-cache-manifest.ts';
 import { teamworkDocsPlugin } from './scripts/vite-plugin-teamwork-docs.ts';
 import { VITE_HMR_CLIENT_STUB_SOURCE } from './src/app/devHmrClientStub.ts';
 import { buildPromptsCatalogManifest } from './src/domain/promptsCatalog.ts';
@@ -523,37 +524,10 @@ function dropUnreferencedSqliteProxyAssetPlugin(): Plugin {
   };
 }
 
-/** Emitted next to `build.json` and precached so the worker can read it offline. */
-const RUNTIME_LAZY_NAMES_MANIFEST = 'runtime-lazy-names.json';
-
-/** The OCR runtime file names the final built output ships, matching the worker's OCR route. */
-async function runtimeOcrFileNames(outDir: string): Promise<string[]> {
-  try {
-    const names = await fs.readdir(path.join(outDir, 'ocr'));
-    return names
-      .filter((name) =>
-        /^(?:worker\.min\.js|tesseract-core-[\w.-]+\.wasm\.js|eng\.traineddata\.gz)$/.test(name)
-      )
-      .sort();
-  } catch {
-    // A build without the OCR payload ships no OCR names.
-    return [];
-  }
-}
-
 function buildManifestPlugin(): Plugin {
-  let outDir = path.resolve('dist');
-  let runtimeLazyNames: {
-    'diagnostics-chunks': string[];
-    'on-demand-chunks': string[];
-    'ocr-engine': string[];
-  } | null = null;
   return {
     name: 'emit-build-manifest',
     apply: 'build',
-    configResolved(config) {
-      outDir = path.resolve(config.root, config.build.outDir);
-    },
     async generateBundle(_options, bundle) {
       const entry = Object.values(bundle).find(
         (output) => output.type === 'chunk' && output.isEntry
@@ -572,21 +546,6 @@ function buildManifestPlugin(): Plugin {
         // version.json is optional here; the stamp falls back to the compiled version.
       }
 
-      const emittedChunks = Object.values(bundle)
-        .filter((output) => output.type === 'chunk')
-        .map((output) => output.fileName);
-      const bareNames = (pattern: RegExp): string[] =>
-        emittedChunks
-          .filter((fileName) => pattern.test(fileName))
-          .map((fileName) => path.basename(fileName))
-          .sort();
-      runtimeLazyNames = {
-        'diagnostics-chunks': bareNames(/^assets\/(?:improvement-registry|rationales)-[\w-]+\.js$/),
-        'on-demand-chunks': bareNames(/^assets\/DevelopmentRouteView-[\w-]+\.js$/),
-        // Filled from the final built `dist/ocr` in `closeBundle` after hidden payloads are removed.
-        'ocr-engine': [],
-      };
-
       this.emitFile({
         type: 'asset',
         fileName: 'build.json',
@@ -602,20 +561,6 @@ function buildManifestPlugin(): Plugin {
           2
         ),
       });
-      this.emitFile({
-        type: 'asset',
-        fileName: RUNTIME_LAZY_NAMES_MANIFEST,
-        source: JSON.stringify(runtimeLazyNames, null, 2),
-      });
-    },
-    async closeBundle() {
-      const current = runtimeLazyNames;
-      if (!current) return;
-      const ocrNames = await runtimeOcrFileNames(outDir);
-      await fs.writeFile(
-        path.join(outDir, RUNTIME_LAZY_NAMES_MANIFEST),
-        JSON.stringify({ ...current, 'ocr-engine': ocrNames }, null, 2)
-      );
     },
   };
 }
@@ -781,6 +726,7 @@ export default defineConfig(() => {
       omitHiddenScreensPlugin({ devPreview }),
       omitHiddenPayloadsPlugin(),
       buildManifestPlugin(),
+      runtimeCacheManifestPlugin(),
       dropUnreferencedSqliteProxyAssetPlugin(),
       // Records which source files each chunk holds, outside `dist/`, for `verify:hidden-boot`.
       bootMapPlugin(),
@@ -807,7 +753,9 @@ export default defineConfig(() => {
         filename: 'sw.ts',
         injectManifest: {
           rollupFormat: 'iife',
-          globPatterns: ['**/*.{js,css,html,ico,png,svg,wasm,woff,woff2}'],
+          // The worker reads `runtime-cache-names.json` from the precache at activate so the prune
+          // works offline; one tiny entry buys per-entry retention of the visit caches.
+          globPatterns: ['**/*.{js,css,html,ico,png,svg,wasm,woff,woff2}', 'runtime-cache-names.json'],
           // Install-UI screenshots are shipped but never fetched by the app, so they are not precached.
           globIgnores: [
             'screenshots/**',
@@ -893,19 +841,12 @@ export default defineConfig(() => {
             ),
           ],
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
-          // JSON is outside `globPatterns`, so this one file is listed by name. The worker reads it
-          // offline to prune the runtime caches on activate.
-          additionalManifestEntries: [
-            { url: RUNTIME_LAZY_NAMES_MANIFEST, revision: buildIdentityLabel(identity) },
-          ],
         },
-        // This one name is also listed under `includeAssets` so the hidden-omission gate reads it as
-        // an intended precache file. Every icon is matched by `globPatterns` already, so listing
-        // icons here again put the same six files in the precache twice — 43 KiB of the install
+        // No `includeAssets`: every icon it used to list is matched by `globPatterns` already, so
+        // listing it again put the same six files in the precache twice — 43 KiB of the install
         // budget for a second copy of `icon.svg`, the two app icons and the maskable pair.
         // `includeManifestIcons` does the same for the manifest's four icons (the plugin's default
         // is `true`), so the glob keeps one copy of each and this keeps the second out.
-        includeAssets: ['runtime-lazy-names.json'],
         includeManifestIcons: false,
 
         manifest: {
