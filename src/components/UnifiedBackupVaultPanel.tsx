@@ -40,7 +40,7 @@ import { BackupSyncStatus } from '../app/ports/localSyncChannels';
 import type { OpfsPruneSyncWarning } from '../app/ports/opfsStorage';
 import type { RollingBackupMeta } from '../app/ports/storageProtection';
 import { ConfirmDeletePrompt } from './ConfirmDeletePrompt';
-import { ModuleBadge } from './ModuleBadgeInspector';
+import { ModuleBadge } from './ModuleBadgeInspectorHost';
 import { importDownloadedOpfsVaultBackupAction } from '../hooks/workspaceStore/importDownloadedBackupCopy';
 
 const MUTED = 'text-[var(--workspace-muted)]';

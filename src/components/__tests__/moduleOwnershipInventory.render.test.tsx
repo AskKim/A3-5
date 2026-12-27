@@ -6,6 +6,7 @@
 
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { buildAdminHiderHelperProps } from '../../app/adminViewHost';
 import { ModuleOwnershipInventory, summarizeDomOwnership } from '../ModuleOwnershipInventory';
 
 describe('ModuleOwnershipInventory', () => {
@@ -21,7 +22,7 @@ describe('ModuleOwnershipInventory', () => {
       </div>
     `;
 
-    const summary = summarizeDomOwnership(fragment);
+    const summary = summarizeDomOwnership(fragment, buildAdminHiderHelperProps().modules);
     expect(summary.totalElements).toBe(12);
     expect(summary.rows.map((r) => [r.ownerId, r.status, r.count])).toEqual([
       ['genetics', 'hidden', 6],
@@ -31,7 +32,7 @@ describe('ModuleOwnershipInventory', () => {
   });
 
   it('renders the read-only inventory card with Refresh button and release-build note', () => {
-    render(<ModuleOwnershipInventory />);
+    render(<ModuleOwnershipInventory hiderHelper={buildAdminHiderHelperProps()} />);
     expect(screen.getByText(/This screen's module ownership/i)).toBeTruthy();
     expect(screen.getByRole('button', { name: /Refresh/i })).toBeTruthy();
     expect(screen.getByText(/a release build stubs them to null/i)).toBeTruthy();

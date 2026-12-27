@@ -21,14 +21,11 @@
  * and the rows keep the report module's order.
  */
 
-import { useSandboxModuleOverrides } from './ModuleBadgeInspector';
-import {
-  describeEngineExtraction,
-  EXTRACTION_PROOF_GATES,
-  EXTRACTION_SURFACES,
-  summarizeEngineExtraction,
-  type ExtractionSurface,
-} from '../app/engineExtractionReport';
+import { useSandboxModuleOverrides } from './ModuleBadgeInspectorHost';
+import type {
+  AdminEngineExtractionProps,
+  AdminExtractionSurfaceView,
+} from '../domain/adminPluginTypes';
 
 const CARD_CLASS =
   'rounded-2xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-4 sm:p-5';
@@ -47,7 +44,7 @@ function Stat({ label, value }: { label: string; value: number }) {
   );
 }
 
-function SurfaceRow({ surface }: { surface: ExtractionSurface }) {
+function SurfaceRow({ surface }: { surface: AdminExtractionSurfaceView }) {
   return (
     <tr className="align-top">
       <th
@@ -66,10 +63,16 @@ function SurfaceRow({ surface }: { surface: ExtractionSurface }) {
   );
 }
 
-export function EngineExtractionSection() {
+export function EngineExtractionSection({
+  engineExtraction,
+}: {
+  engineExtraction: AdminEngineExtractionProps;
+}) {
   const sandboxOverrides = useSandboxModuleOverrides();
-  const summary = summarizeEngineExtraction(sandboxOverrides);
-  const sentences = describeEngineExtraction(sandboxOverrides);
+  const summary = engineExtraction.summarize(sandboxOverrides);
+  const sentences = engineExtraction.describe(sandboxOverrides);
+  const surfaces = engineExtraction.surfaces;
+  const proofGates = engineExtraction.proofGates;
 
   return (
     <div className="space-y-4">
@@ -117,7 +120,7 @@ export function EngineExtractionSection() {
             </tr>
           </thead>
           <tbody className="divide-y divide-[var(--workspace-border)]/70">
-            {EXTRACTION_SURFACES.map((surface) => (
+            {surfaces.map((surface) => (
               <SurfaceRow key={surface.path} surface={surface} />
             ))}
           </tbody>
@@ -132,7 +135,7 @@ export function EngineExtractionSection() {
           rather than trusting a row here.
         </p>
         <ul className="space-y-1">
-          {EXTRACTION_PROOF_GATES.map((gate) => (
+          {proofGates.map((gate) => (
             <li key={gate}>
               <code className="font-mono text-[11px] text-[var(--workspace-ink)]">{gate}</code>
             </li>

@@ -41,7 +41,7 @@ import {
 } from '../domain/breedSpelling';
 import type { ShowEvent, WorkspaceSnapshot } from '../domain/models';
 import { ModuleOwned } from './ModuleOwned';
-import { AdminQuickAddPanel } from './AdminQuickAddPanel';
+import { AdminQuickAddPanelHost } from './AdminQuickAddPanelHost';
 import {
   deceasedBeforeBirthDateMessage,
   duplicateTattooMessage,
@@ -612,7 +612,7 @@ export function AnimalEditorModal({
           </div>
           {!isEditing && quickAddSnapshot && !pendingOffloadPrompt && !deletedNotice && (
             <ModuleOwned moduleId="admin" label="Admin Quick Add">
-              <AdminQuickAddPanel
+              <AdminQuickAddPanelHost
                 speciesProfile={speciesProfile}
                 snapshot={quickAddSnapshot}
                 onRefreshWorkspace={onQuickAddRefresh}
