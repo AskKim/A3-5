@@ -87,6 +87,7 @@ store may gain a wiring call and a key, never a body.
 | `startupSchemaNotice.ts` | The one banner slot's precedence rule: a live error wins, the newer-database warning returns when it clears, and one Dismiss press clears only what is on screen. |
 | `useAlertDismissals.ts` | Ignore task ids, clear one species' alert group, dismiss the species memo. |
 | `useSpeciesDataActions.ts` | Whole-snapshot species actions that are not backup or migration: seeding, the three purges, clear-keeping-species and factory reset. |
+| `useMemoAndTaskActions.ts` | The memo and task wiring cluster moved out of the store body: `openAllSpeciesMemo`, `setRouteWithMemoReset` and `useTaskCalendarActions` behind one positional call returning `[openAllSpeciesMemo, setRouteWithMemoReset, task]`; the store reads `task.*` in its return literal. |
 | `useTaskCalendarActions.ts` | Chore writes, .ICS export and Google Calendar connect/sync/fallback. |
 | `useCloudSyncActions.ts` | Cloud app-folder settings patch, token adoption, disconnect, PKCE start. |
 | `importDownloadedBackupCopy.ts` | Lazy device-file opener for Local Backups: verifies a whole `.vault.zip` checksum before storing bytes under their own name; refuses cut, edited or wrong-kind files in one plain sentence; kept out of boot so the entry chunk stays under its ceiling. |

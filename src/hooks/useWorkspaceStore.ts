@@ -108,7 +108,6 @@ import { useCareLogActions } from './workspaceStore/useCareLogActions';
 import { useSpeciesOrdering } from './workspaceStore/useSpeciesOrdering';
 import { useSettingsActions } from './workspaceStore/useSettingsActions';
 import { useSpeciesDataActions } from './workspaceStore/useSpeciesDataActions';
-import { useTaskCalendarActions } from './workspaceStore/useTaskCalendarActions';
 import { useShowAndFeedActions } from './workspaceStore/useShowAndFeedActions';
 import { useDiagnosticsMaintenance } from './workspaceStore/useDiagnosticsMaintenance';
 import { useSpeciesSelection } from './workspaceStore/useSpeciesSelection';
@@ -144,6 +143,7 @@ import { useRollingBackupActions } from './workspaceStore/useRollingBackupAction
 import { useOpfsColdOffload } from './workspaceStore/useOpfsColdOffload';
 import { useSyncOutbox } from './workspaceStore/useSyncOutbox';
 import { useAnimalAndBreedingActions } from './workspaceStore/useAnimalAndBreedingActions';
+import { useMemoAndTaskActions } from './workspaceStore/useMemoAndTaskActions';
 import { useStorePersistence } from './workspaceStore/useStorePersistence';
 import { useSpeciesProfileActions } from './workspaceStore/useSpeciesProfileActions';
 import { useBackupReminderActions } from './workspaceStore/useBackupReminderActions';
@@ -468,18 +468,6 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     []
   );
 
-  /** Opens the shared All species memo pad directly, from Home or the memo scope dropdown. */
-  const openAllSpeciesMemo = useCallback(() => {
-    setMemoScope('all');
-    setRoute('memo');
-  }, []);
-
-  /** Shell navigation always returns the memo pad to the active species pad. */
-  const setRouteWithMemoReset = useCallback((next: WorkspaceRoute) => {
-    setMemoScope('species');
-    setRoute(next);
-  }, []);
-
   const { baseSpeciesData, conflictsBySpeciesAnimalId, coiByAnimalId } = useSpeciesSelection({
     snapshot,
     activeSpeciesName,
@@ -746,33 +734,11 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
   );
   const entityCrudPorts = entity.entityCrudPorts;
 
-  const {
-    exportTasksToCalendar,
-    connectGoogleCalendar,
-    disconnectGoogleCalendar,
-    refreshGoogleCalendars,
-    confirmGoogleCalendarSync,
-    fallbackPendingCalendarSyncToIcs,
-    cancelPendingCalendarSync,
-    copyTaskAppLink,
-    toggleTaskCompleted,
-    rescheduleTask,
-    applySmartTaskEscalations,
-    deleteTask,
-    deleteTasks,
-  } = useTaskCalendarActions({
-    ...sliceCorePorts,
-    entityCrudPorts,
-    adapterRef,
-    snapshot,
-    pendingCalendarSync,
-    setPendingCalendarSync,
-    setGoogleSyncBusy,
-    setGoogleAuthConnected,
-    setGoogleUserEmail,
-    setGoogleCalendars,
-    setErrorMessage,
-  });
+  const [openAllSpeciesMemo, setRouteWithMemoReset, task] = useMemoAndTaskActions(
+    sliceCorePorts, entityCrudPorts, adapterRef, snapshot, pendingCalendarSync,
+    setPendingCalendarSync, setGoogleSyncBusy, setGoogleAuthConnected, setGoogleUserEmail,
+    setGoogleCalendars, setErrorMessage, setMemoScope, setRoute
+  );
 
   // =============================================================================================
   // Care logs
@@ -1226,8 +1192,8 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     completeBreedingTaskWithOutcome: breeding.completeBreedingTaskWithOutcome,
     deleteBreeding: breeding.deleteBreeding,
     saveTask: breeding.saveTask,
-    exportTasksToCalendar,
-    copyTaskAppLink,
+    exportTasksToCalendar: task.exportTasksToCalendar,
+    copyTaskAppLink: task.copyTaskAppLink,
     highlightedTaskId,
     setHighlightedTaskId,
     highlightedCageId,
@@ -1238,17 +1204,17 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     googleSyncBusy,
     pendingCalendarSync,
     setPendingCalendarSync,
-    connectGoogleCalendar,
-    disconnectGoogleCalendar,
-    refreshGoogleCalendars,
-    confirmGoogleCalendarSync,
-    fallbackPendingCalendarSyncToIcs,
-    cancelPendingCalendarSync,
-    toggleTaskCompleted,
-    rescheduleTask,
-    applySmartTaskEscalations,
-    deleteTask,
-    deleteTasks,
+    connectGoogleCalendar: task.connectGoogleCalendar,
+    disconnectGoogleCalendar: task.disconnectGoogleCalendar,
+    refreshGoogleCalendars: task.refreshGoogleCalendars,
+    confirmGoogleCalendarSync: task.confirmGoogleCalendarSync,
+    fallbackPendingCalendarSyncToIcs: task.fallbackPendingCalendarSyncToIcs,
+    cancelPendingCalendarSync: task.cancelPendingCalendarSync,
+    toggleTaskCompleted: task.toggleTaskCompleted,
+    rescheduleTask: task.rescheduleTask,
+    applySmartTaskEscalations: task.applySmartTaskEscalations,
+    deleteTask: task.deleteTask,
+    deleteTasks: task.deleteTasks,
     addCareLog,
     updateCareLog,
     commitBenchEntry,
