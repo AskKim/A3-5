@@ -7,13 +7,13 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 935
+- **Total Non-Test Source Modules:** 936
 - **Reusable Framework (non-content-specific):** 111 (11.9%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 19
-- **Content-Specific Modules:** 824 (88.1%)
-  - Domain Engines (`src/domain/`): 191
+- **Content-Specific Modules:** 825 (88.1%)
+  - Domain Engines (`src/domain/`): 192
   - App Composition & Configs (`src/app/`): 61
   - Storage Adapters & Workers (`src/storage/`): 48
   - Native Bridge (`src/native/`): 1
@@ -164,9 +164,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (824)
+## 2. Content-Specific Modules (825)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (191)
+### Domain Engines & Compatibility Facades (`src/domain/`) (192)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -321,6 +321,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/reportGenerators/reports/weightReports.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/reportGenerators/reportTypes.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/routePaths.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/runtimeCachePrune.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/sampleData.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/sampleDataNudges.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/sampleDataPurge.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |

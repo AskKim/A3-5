@@ -28,6 +28,7 @@ import { omitHiddenPayloadsPlugin } from './scripts/vite-plugin-omit-hidden-payl
 import { minifyBootAssetsPlugin } from './scripts/vite-plugin-minify-boot-assets.ts';
 import { bootMapPlugin } from './scripts/vite-plugin-boot-map.ts';
 import { promptsProsePlugin } from './scripts/vite-plugin-prompts-prose.ts';
+import { runtimeCacheManifestPlugin } from './scripts/vite-plugin-runtime-cache-manifest.ts';
 import { teamworkDocsPlugin } from './scripts/vite-plugin-teamwork-docs.ts';
 import { VITE_HMR_CLIENT_STUB_SOURCE } from './src/app/devHmrClientStub.ts';
 import { buildPromptsCatalogManifest } from './src/domain/promptsCatalog.ts';
@@ -725,6 +726,7 @@ export default defineConfig(() => {
       omitHiddenScreensPlugin({ devPreview }),
       omitHiddenPayloadsPlugin(),
       buildManifestPlugin(),
+      runtimeCacheManifestPlugin(),
       dropUnreferencedSqliteProxyAssetPlugin(),
       // Records which source files each chunk holds, outside `dist/`, for `verify:hidden-boot`.
       bootMapPlugin(),
@@ -751,7 +753,9 @@ export default defineConfig(() => {
         filename: 'sw.ts',
         injectManifest: {
           rollupFormat: 'iife',
-          globPatterns: ['**/*.{js,css,html,ico,png,svg,wasm,woff,woff2}'],
+          // The worker reads `runtime-cache-names.json` from the precache at activate so the prune
+          // works offline; one tiny entry buys per-entry retention of the visit caches.
+          globPatterns: ['**/*.{js,css,html,ico,png,svg,wasm,woff,woff2}', 'runtime-cache-names.json'],
           // Install-UI screenshots are shipped but never fetched by the app, so they are not precached.
           globIgnores: [
             'screenshots/**',
