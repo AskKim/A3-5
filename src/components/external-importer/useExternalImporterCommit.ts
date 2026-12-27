@@ -56,7 +56,8 @@ export function useExternalImporterCommit(
   setArchiveOverrides: (value: Record<string, boolean>) => void,
   setSampleParentChoice: (value: SampleParentImportChoice) => void,
   setShowImportLifecycleList: (value: boolean) => void,
-  setShowDiagnostics: (value: boolean) => void
+  setShowDiagnostics: (value: boolean) => void,
+  onReviewCleared: () => void
 ) {
   const [importReceipt, setImportReceipt] = useState<ExternalImportReceipt | null>(null);
   const dismissImportReceipt = () => setImportReceipt(null);
@@ -146,6 +147,7 @@ export function useExternalImporterCommit(
       setSampleParentChoice('keep-mine');
       setShowImportLifecycleList(false);
       setShowDiagnostics(false);
+      onReviewCleared();
       onClearExternalOcrPreview?.();
       onImportCommitted?.(summary ?? null);
     } catch (err: unknown) {
