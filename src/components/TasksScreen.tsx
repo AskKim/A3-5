@@ -27,6 +27,8 @@ import { countOpenTasks, formatReadableDate, isTaskOpen, linkedAnimalStatusLabel
 import { selectOutdatedTasks } from '../domain/taskMaster';
 import { BreedingTickSheetPrintButton } from './breeding/BreedingTickSheetPrintButton';
 import { TasksPrintButton } from './tasks/TasksPrintButton';
+import { TasksCsvImportCard } from './tasks/TasksCsvImportCard';
+import { formatPairingLabel } from '../domain/pairingLabel';
 import { NewTaskForm } from './speciesDashboard/NewTaskForm';
 import { SaveFailureNotice } from './SaveFailureNotice';
 import { ActionNotice } from './ActionNotice';
@@ -45,7 +47,9 @@ interface TasksScreenProps {
   onBackToHub: () => void;
   onOpenAnimal: (animalId: string) => void;
   onSaveTask: (
-    draft: Omit<WorkspaceTask, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
+    draft:
+      | (Omit<WorkspaceTask, 'id' | 'createdAt' | 'updatedAt'> & { id?: string })
+      | WorkspaceTask[]
   ) => Promise<boolean>;
   onToggleTaskCompleted: (task: WorkspaceTask) => Promise<boolean> | boolean | void;
   onDeleteTask: (taskId: string) => Promise<void> | void;
@@ -319,6 +323,12 @@ export function TasksScreen({
     });
     setNoticeTaskId(null);
   }, [actionNotice.notice, noticeTaskId]);
+  const breedingById = useMemo(() => new Map(breedings.map((b) => [b.id, b])), [breedings]);
+  const linkedBreedingLabelFor = (task: WorkspaceTask) => {
+    if (!task.linkedBreedingId) return '';
+    const breeding = breedingById.get(task.linkedBreedingId);
+    return breeding ? formatPairingLabel(breeding.damName, breeding.sireName) : task.linkedBreedingId;
+  };
   const linkedStatusFor = (task: WorkspaceTask) =>
     linkedAnimalStatusLabel(task.linkedAnimalId ? herdById.get(task.linkedAnimalId) : undefined);
   const inactiveLinkedOpenCount = sorted.filter(
@@ -511,6 +521,11 @@ export function TasksScreen({
         </div>
       </header>
 
+      <TasksCsvImportCard
+        speciesName={speciesProfile.name}
+        onSave={(tasks) => onSaveTask(tasks)}
+      />
+
       {inactiveLinkedOpenCount > 0 && (
         <p className="text-[11px] text-[var(--workspace-muted)]">
           {inactiveLinkedOpenCount === 1
@@ -676,6 +691,7 @@ export function TasksScreen({
           {windowedTasks.map((baseTask) => {
             const task = heldDoneTasks[baseTask.id] ?? baseTask;
             const linkedStatus = linkedStatusFor(task);
+            const linkedBreedingLabel = linkedBreedingLabelFor(task);
             const statusWord = statusWordFor(task, todayIso);
             return (
             <div key={task.id} className="p-3 sm:px-4 flex flex-wrap items-start gap-2.5">
@@ -755,6 +771,14 @@ export function TasksScreen({
                   {linkedStatus && (
                     <span className="px-1.5 py-0.5 rounded bg-[var(--workspace-subtle)] border border-[var(--workspace-border)] text-[var(--workspace-muted)] font-semibold">
                       {linkedStatus}
+                    </span>
+                  )}
+                  {linkedBreedingLabel && (
+                    <span
+                      aria-label={`Linked breeding ${linkedBreedingLabel}`}
+                      className="max-w-full break-words px-1.5 py-0.5 rounded bg-[var(--workspace-subtle)] border border-[var(--workspace-border)] text-[var(--workspace-muted)]"
+                    >
+                      {linkedBreedingLabel}
                     </span>
                   )}
                 </div>

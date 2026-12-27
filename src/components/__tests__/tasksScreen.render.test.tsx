@@ -55,6 +55,12 @@ function renderScreen(
   return { activeData, ...handlers };
 }
 
+function fileWithText(text: string): File {
+  const file = new File([text], 'tasks.csv', { type: 'text/csv' });
+  Object.defineProperty(file, 'text', { value: async () => text });
+  return file;
+}
+
 const task = (overrides: Partial<WorkspaceTask>): WorkspaceTask => ({
   id: 'task-1',
   species: 'Rabbit',
@@ -146,6 +152,53 @@ describe('Tasks screen', () => {
     expect(css).toMatch(/\[data-back-control\]\s*\{[^}]*min-height:\s*44px/);
     expect(css).toMatch(/\.tick-window\s*\{[^}]*flex:\s*1 1 100%/);
     expect(css).toMatch(/#breeding-tick-sheet-window\s*\{[^}]*min-height:\s*44px/);
+  });
+
+  it('shows the linked breeding label on the task row', () => {
+    renderScreen({
+      tasks: [task({ id: 'bred-1', title: 'Palpate litter', linkedBreedingId: 'seed-rabbit-breeding-active' })],
+    });
+    expect(screen.getByText('Copper Creek Crimson Clover × Copper Creek Firestorm')).toBeTruthy();
+  });
+
+  it('previews an imported task CSV and saves it only after confirm, then reports the count', async () => {
+    const { onSaveTask } = renderScreen({ tasks: [] });
+    const csv = [
+      'Species,Task,Due,Category,Priority,Status,Animal,Linked_Animal_ID,Linked_Breeding_ID,Created_At,Updated_At',
+      'Rabbit,Import me,2026-12-20,Care,Normal,Open,Clover,rabbit-1,seed-rabbit-breeding-active,2026-01-01T00:00:00.000Z,2026-01-02T00:00:00.000Z',
+    ].join('\r\n');
+
+    fireEvent.change(screen.getByLabelText(/Choose Task List Spreadsheet/), {
+      target: { files: [fileWithText(csv)] },
+    });
+    await waitFor(() => expect(screen.getByRole('group', { name: 'Task import preview' })).toBeTruthy());
+    expect(onSaveTask).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Import these tasks' }));
+    await waitFor(() => expect(screen.getByRole('status').textContent).toContain('Imported 1 task.'));
+    expect(onSaveTask).toHaveBeenCalledTimes(1);
+    const imported = (onSaveTask as unknown as { mock: { calls: [WorkspaceTask[]][] } }).mock
+      .calls[0][0];
+    expect(imported[0]).toMatchObject({
+      title: 'Import me',
+      dueDateIso: '2026-12-20',
+      linkedAnimalId: 'rabbit-1',
+      linkedAnimalName: 'Clover',
+      linkedBreedingId: 'seed-rabbit-breeding-active',
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: '2026-01-02T00:00:00.000Z',
+    });
+  });
+
+  it('refuses a bad task CSV with one clear alert and imports nothing', async () => {
+    const { onSaveTask } = renderScreen({ tasks: [] });
+    fireEvent.change(screen.getByLabelText(/Choose Task List Spreadsheet/), {
+      target: { files: [fileWithText('Species,Due\r\nRabbit,2026-12-20')] },
+    });
+    await waitFor(() =>
+      expect(screen.getByRole('alert').textContent).toContain('missing the Task column')
+    );
+    expect(onSaveTask).not.toHaveBeenCalled();
   });
 
   it('ticks, deletes and opens the animal a chore belongs to through its props', () => {
