@@ -124,15 +124,15 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 872 TypeScript/TSX/CSS files, 272,336 lines.
+- **Source files:** 878 TypeScript/TSX/CSS files, 272,450 lines.
 - **Tests:** 772 test files, 211,787 lines, run by Vitest.
-- **Module split:** 971 non-test modules — 111 reusable framework modules (engine, features, reusable utils) and 860 content-specific modules.
+- **Module split:** 977 non-test modules — 111 reusable framework modules (engine, features, reusable utils) and 866 content-specific modules.
 - **npm scripts:** 105 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 416 | 122,714 |
-| `src/domain/` | 205 | 84,650 |
+| `src/components/` | 417 | 122,759 |
+| `src/domain/` | 210 | 84,719 |
 | `src/storage/` | 50 | 25,198 |
 | `src/hooks/` | 119 | 21,590 |
 | `src/app/` | 64 | 9,485 |
@@ -150,17 +150,17 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 
 | Group | Modules | Share |
 | --- | --- | --- |
-| Engine foundation (`packages/engine/src/engine/`) | 62 | 6.4% |
+| Engine foundation (`packages/engine/src/engine/`) | 62 | 6.3% |
 | Non-content features (`packages/engine/src/features/`) | 30 | 3.1% |
-| Reusable utilities (`packages/engine/src/utils/`) | 19 | 2.0% |
-| Domain engines (`src/domain/`) | 205 | 21.1% |
+| Reusable utilities (`packages/engine/src/utils/`) | 19 | 1.9% |
+| Domain engines (`src/domain/`) | 210 | 21.5% |
 | App composition (`src/app/`) | 64 | 6.6% |
 | Storage adapters (`src/storage/`) | 50 | 5.1% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
-| State hooks (`src/hooks/`) | 119 | 12.3% |
-| UI screens (`src/components/`) | 416 | 42.8% |
+| State hooks (`src/hooks/`) | 119 | 12.2% |
+| UI screens (`src/components/`) | 417 | 42.7% |
 | Root entry & styles (`src/`) | 5 | 0.5% |
-| **Total** | 971 | 100% |
+| **Total** | 977 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
@@ -1199,7 +1199,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:keep-off` | `tsx scripts/verify-keep-off-modules.ts` |
 | `npm run verify:fixtures` | `tsx scripts/verify-fixtures.ts` |
 | `npm run verify:active-adapter` | `tsx scripts/verify-active-adapter-imports.ts` |
-| `npm run verify:docs` | `tsx scripts/verify-structure.ts && tsx scripts/verify-licence.ts && tsx scripts/verify-rule-duplication.ts` |
+| `npm run verify:docs` | `tsx scripts/verify-structure.ts && tsx scripts/verify-licence.ts && tsx scripts/verify-rule-duplication.ts && tsx scripts/agent-rules.ts --check` |
 | `npm run audit:docs` | `tsx scripts/audit-docs.ts` |
 | `npm run verify:layers` | `tsx scripts/audit-layers.ts` |
 | `npm run verify:extraction` | `tsx scripts/rehearse-engine-extraction.ts` |
