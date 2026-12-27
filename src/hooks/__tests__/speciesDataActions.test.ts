@@ -619,6 +619,30 @@ describe('finishing Getting Started', () => {
     ]);
   });
 
+  it('moves the default species to the first kept profile when the current default is not kept', async () => {
+    const recorded = recordedState();
+    const deps = makeDeps(
+      makeEmptySnapshot({
+        speciesProfiles: [
+          makeSpeciesProfile('Rabbit'),
+          makeSpeciesProfile('Goat'),
+          makeSpeciesProfile('Sheep'),
+        ],
+      }),
+      recorded
+    );
+
+    await completeGettingStartedAction(deps, {
+      workspaceName: '',
+      speciesNames: ['Sheep', 'Goat'],
+      mode: 'empty',
+    });
+
+    const next = recorded.replaced.at(-1)!;
+    expect(next.speciesProfiles.map((p) => p.name)).toEqual(['Goat', 'Sheep']);
+    expect(next.settings.defaultSpecies).toBe('Goat');
+  });
+
   it('seeds the chosen species when the sample herd is the choice', async () => {
     const recorded = recordedState();
     const deps = makeDeps(makeEmptySnapshot(), recorded);

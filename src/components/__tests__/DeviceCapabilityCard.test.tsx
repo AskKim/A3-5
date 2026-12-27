@@ -168,7 +168,7 @@ describe('DeviceCapabilityCard', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Details' }));
     expect(
       screen.getByText(
-        'Low-memory protection active (Photos off · 3-Gen default)',
+        'Low-memory protection active (Photos off · 5-Gen default)',
       ),
     ).toBeTruthy();
     expect(
