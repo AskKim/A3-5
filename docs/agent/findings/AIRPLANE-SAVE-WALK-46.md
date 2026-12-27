@@ -3,6 +3,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Shape 46 — airplane mode in the middle of nine saves: no action loses typed data and every save succeeds
 
+## PART 1 — FOR HUMANS
+
+Shape 46 walked nine keeper saves while airplane mode cut the network in the middle. No action lost typed data, every save succeeded, and every record stayed after a reload.
+
+## PART 2 — FOR AI / DEVELOPERS
+
 **Date:** 2026-12-27
 **Repo:** `AskKim/A3-5`, base `origin/main` `46ff0a652`
 **Build walked:** production keeper build, entry `assets/index-CVsEnHKD.js`, `appVersion` `0.1.0-alpha.4`, `builtAt` `2026-12-27T00:32:22.506Z`, `commit` `46ff0a65`, `dev: false`, base `/`, 121 precache entries.

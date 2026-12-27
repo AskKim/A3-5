@@ -3,6 +3,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Shape 74 — slow 3G and captive portal: saves stay local and finish; no new defect
 
+## PART 1 — FOR HUMANS
+
+Shape 74 ran saves and screen opens on slow 3G and behind a captive portal. Saves stayed local and finished, records survived reload, and no new defect was found; a cached app behind a portal showed no warning.
+
+## PART 2 — FOR AI / DEVELOPERS
+
 **Date:** 2026-12-27
 **Repo:** `AskKim/A3-5`, base `origin/main` `c76c8a803`
 **Build walked:** production keeper build, entry `assets/index-CDps9dGc.js`, `appVersion` `0.1.0-alpha.4`, `builtAt` `2026-12-27T04:03:03.332Z`, `commit` `21acc226`, `dev: false`, base `/`, 121 precache entries.

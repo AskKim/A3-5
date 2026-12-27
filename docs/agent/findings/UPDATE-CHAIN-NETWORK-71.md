@@ -3,6 +3,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Shape 71 — update grabbed, network lost, then tab return or device wake starts the new build offline
 
+## PART 1 — FOR HUMANS
+
+Shape 71 grabs an app update, then loses the network before it applies. It records what happens when tab return or device wake starts the new build offline.
+
+## PART 2 — FOR AI / DEVELOPERS
+
 **Date:** 2026-12-27
 **Repo:** `AskKim/A3-5`, base `origin/main` `c97f70b92`
 **Build walked (A):** production keeper build, entry `assets/index-BvuK8Wdp.js`, `appVersion` `0.1.0-alpha.4`, `builtAt` `2026-12-27T02:17:57.332Z`, `commit` `c97f70b9`, `dev: false`, base `/`, 121 precache entries; `/sw.js` SHA-256 `34bdf8140ecf0f50…`.

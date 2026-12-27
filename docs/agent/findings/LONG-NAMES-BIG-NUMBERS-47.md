@@ -3,6 +3,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Shape 47 — long names and big numbers: several names, tags and one weight spill or are cut off
 
+## PART 1 — FOR HUMANS
+
+Shape 47 typed very long names, huge weights, far dates and a 300-animal herd at phone and desktop widths. Several names, tags and one weight spilled or were cut off; those places are fixed and the rest are clean.
+
+## PART 2 — FOR AI / DEVELOPERS
+
 **Date:** 2026-12-27
 **Repo:** `AskKim/A3-5`, base `origin/main` `5126136c0`
 **Build walked:** production keeper build, entry `assets/index-DAtC1w8j.js`, `appVersion` `0.1.0-alpha.4`, `builtAt` `2026-12-27T00:57:30.072Z`, `commit` `5126136c`, `dev: false`, base `/`, 121 precache entries, 4652.34 KiB.

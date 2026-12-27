@@ -3,6 +3,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # OFFLINE-FAVICON-1 fixed; OFFLINE-SW-BROWSER-UPDATE-1 known limit — requests on reload with Manual Offline Mode on
 
+## PART 1 — FOR HUMANS
+
+With Manual Offline Mode on, a reload made no app network requests except the browser's own check for a new service worker. The favicon request is fixed by precaching it; the browser's service-worker check remains a known limit.
+
+## PART 2 — FOR AI / DEVELOPERS
+
 **Date:** 2026-12-27
 **Repo:** `AskKim/A3-5`, original walk base `origin/main` `2622ac3da`, fix re-walk base `origin/main` `7a4d5685b`
 **Build walked:** production keeper build, entry `assets/index-D0yBAIcQ.js`, `appVersion` `0.1.0-alpha.4`, `builtAt` `2026-12-26T23:58:10.132Z`, `commit` `6692b5ce`, `dev: false`, base `/`, 120 precache entries.

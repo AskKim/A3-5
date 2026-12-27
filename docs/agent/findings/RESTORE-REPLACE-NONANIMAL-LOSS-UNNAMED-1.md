@@ -3,6 +3,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # RESTORE-REPLACE-NONANIMAL-LOSS-UNNAMED-1 — replace warning names dropped animals only
 
+## PART 1 — FOR HUMANS
+
+The Restore / Replace warning named dropped animals but did not name dropped breedings, tasks, photos and shows. The follow-up fix adds those counts and names.
+
+## PART 2 — FOR AI / DEVELOPERS
+
 **Date:** 2026-12-26
 **Repo:** `AskKim/A3-5`, base `origin/main` `ddd0ac37a`
 **Build walked:** dev preview build (`DEV_PAGES_REPO=AskKim/A3-5`, `GITHUB_REPOSITORY=AskKim/A3-5`), entry `assets/index-BCKWZUZn.js`, `builtAt` `2026-12-26T18:29:17.014Z`, `commit` `ddd0ac37`, `dev: false`.
