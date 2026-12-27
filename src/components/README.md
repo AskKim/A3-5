@@ -102,13 +102,15 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 
 | File | Owns |
 | --- | --- |
-| `HerdScreen.tsx` | The herd page's composition shell: it owns the state, handlers and effects, and composes the panels, list and overlays below. |
+| `HerdScreen.tsx` | The herd page's composition shell: it owns the remaining state, handlers and effects, and composes the panels, list and overlays below. |
 
 | `herd/herdSelectors.ts` | The herd list's derivation maths — filter-tab counts, the filter+sort pass, the virtual-window slice, the carrier-lineage maps and the COI map — as pure functions the screen memoises. |
 | `herd/useHerdFilterState.ts` | The herd list's state — search query, filter tab, sort order, carrier filters, ticked ids and the batch-delete flag — as one action-typed reducer with memoised setters that still accept a value or an updater. |
 | `herd/useHerdBreedFilters.ts` | The herd list's breed, sex and age filter state plus the breed-menu refs, split out of `HerdScreen`. |
 | `herd/useHerdCareLogForm.ts` | The quick cage-side care and weight log form state and its reset helper, split out of `HerdScreen`. |
 | `herd/useHerdPrintState.ts` | The herd screen's print preview, certificate and batch print form state, split out of `HerdScreen`. |
+| `herd/useHerdViewData.ts` | The herd screen's derived view data — withdrawal and whole-herd counts, genetics and carrier derivations, filtered and breed-scoped lists, visible facet counts, active-animal logs and show summary, wool and weight points, offspring, allele and carrier analysis, virtual-window slice, COI and carrier maps, checked-id sets — plus the e-leg lightbox and visible-care-log state with their locks and the selection, care-log-reset and scroll effects, split out of `HerdScreen`. |
+| `herd/useHerdPhotoHydration.ts` | The herd screen's photo-hydration effects — the print preview's pedigree or birth-certificate photo, the family portrait's family photos, the batch-print photos and the breeder showcase photos, split out of `HerdScreen`. |
 | `herd/HerdListCard.tsx` | The herd list card — the header row, virtualised animal rows with their tick boxes, withdrawal and conflict chips, the footer count and the taught empty state. |
 | `herd/HerdBulkActionBar.tsx` | The bulk action bar shown while animals are ticked: batch print, growth compare, archive/restore, species migration, the two-step delete and clear. |
 | `herd/HerdCarrierFilter.tsx` | The list's carrier finder — disclosure-mode select, trait search with its datalist, the match count and the clear button. |

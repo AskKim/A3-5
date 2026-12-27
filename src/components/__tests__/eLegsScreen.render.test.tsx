@@ -405,9 +405,16 @@ describe('ELegsScreen leg ledger', () => {
   });
 
   it('brings the Add certificate panel into view, focuses its first field, and returns to the row after saving', async () => {
-    const originalScrollIntoView = Element.prototype.scrollIntoView;
+    const originalScrollIntoView = Object.getOwnPropertyDescriptor(
+      HTMLElement.prototype,
+      'scrollIntoView'
+    );
     const scrollIntoView = vi.fn();
-    Element.prototype.scrollIntoView = scrollIntoView;
+    Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', {
+      configurable: true,
+      writable: true,
+      value: scrollIntoView,
+    });
     try {
       setImageOptimizerPort(fakeOptimizer());
       setSandboxModuleOverride('e-legs', 'active');
@@ -433,11 +440,17 @@ describe('ELegsScreen leg ledger', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Save certificate' }));
 
       await waitFor(() => expect(onSaveShow).toHaveBeenCalledTimes(1));
+      await waitFor(() =>
+        expect(screen.queryByRole('region', { name: 'Add an E-Leg certificate' })).toBeNull()
+      );
       await waitFor(() => expect(document.activeElement).toBe(addButton));
       await waitFor(() => expect(scrollIntoView.mock.contexts).toContain(addButton));
-      expect(screen.queryByRole('region', { name: 'Add an E-Leg certificate' })).toBeNull();
     } finally {
-      Element.prototype.scrollIntoView = originalScrollIntoView;
+      if (originalScrollIntoView) {
+        Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', originalScrollIntoView);
+      } else {
+        Reflect.deleteProperty(HTMLElement.prototype, 'scrollIntoView');
+      }
     }
   }, 15_000);
 

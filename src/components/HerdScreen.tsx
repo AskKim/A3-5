@@ -33,6 +33,8 @@ import {
 import { useHerdBreedFilters } from './herd/useHerdBreedFilters';
 import { useHerdCareLogForm } from './herd/useHerdCareLogForm';
 import { useHerdPrintState } from './herd/useHerdPrintState';
+import { useHerdViewData } from './herd/useHerdViewData';
+import { useHerdPhotoHydration } from './herd/useHerdPhotoHydration';
 import {
   HERD_AGE_BRACKETS,
   HerdAgeGroup,
@@ -165,7 +167,6 @@ const WoolHarvestPanel = lazyNamedRoute<
   ComponentProps<typeof import('./WoolHarvestPanel')['WoolHarvestPanel']>
 >(() => import('./WoolHarvestPanel'), 'WoolHarvestPanel', 'Wool & Fiber Panel');
 
-const HERD_PAGE_SIZE = 50;
 const ANIMAL_EDITOR_DRAFT_KEY_PREFIX = 'animal-editor:';
 
 interface PendingAnimalDraft {
@@ -447,6 +448,7 @@ export function HerdScreen({
   // The ear-number collision dialog sends the keeper here to change the species' uniqueness level.
   const [showSpeciesSettings, setShowSpeciesSettings] = useState(false);
 
+  const printState = useHerdPrintState(settings);
   const [
     pedigreeDocMode, setPedigreeDocMode, pedigreePrintOptions, setPedigreePrintOptions,
     previewDoc, setPreviewDoc, showcaseOptions, setShowcaseOptions, showcaseHydratedPhotos,
@@ -456,231 +458,17 @@ export function HerdScreen({
     hydratedPedigreePhoto, setHydratedPedigreePhoto, batchPrintSubjects, setBatchPrintSubjects,
     batchPrintOptions, setBatchPrintOptions, batchHydratedPhotos, setBatchHydratedPhotos,
     batchPhotoHydrating, setBatchPhotoHydrating,
-  ] = useHerdPrintState(settings);
+  ] = printState;
 
-  useEffect(() => {
-    const photoSubject = previewDoc?.pedigreeSubject ?? previewDoc?.birthCertSubject;
-    const shouldIncludePhoto = previewDoc?.pedigreeSubject
-      ? pedigreeIncludePhotoOverride
-      : previewDoc?.birthCertSubject
-        ? birthCertOptions.includePrimaryPhoto
-        : false;
-    if (!photoSubject || !shouldIncludePhoto) {
-      if (hydratedPedigreePhoto !== null) {
-        setHydratedPedigreePhoto(null);
-      }
-      return;
-    }
-    const primary = primaryPhotoByAnimalId.get(photoSubject.id);
-    if (!primary || primary.dataUrl || !store.loadAnimalPhotoDataUrl) return;
-    if (hydratedPedigreePhoto?.photoId === primary.id) return;
-    let cancelled = false;
-    void store.loadAnimalPhotoDataUrl(primary.id).then((resolved) => {
-      if (!cancelled && resolved) {
-        setHydratedPedigreePhoto({ photoId: primary.id, dataUrl: resolved });
-      }
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [
-    previewDoc,
-    pedigreeIncludePhotoOverride,
-    birthCertOptions.includePrimaryPhoto,
+  useHerdPhotoHydration(
+    printState,
+    store,
     primaryPhotoByAnimalId,
-    store.loadAnimalPhotoDataUrl,
-    hydratedPedigreePhoto,
-  ]);
-
-  useEffect(() => {
-    if (
-      !previewDoc?.isPedigree ||
-      !previewDoc.pedigreeSubject ||
-      pedigreePrintOptions.layoutPreset !== 'family_portrait'
-    ) {
-      setFamilyPortraitPhotosByAnimalId((prev) => (Object.keys(prev).length === 0 ? prev : {}));
-      return;
-    }
-    const animalById = new Map<string, Animal>(allAnimals.map((a) => [a.id, a]));
-    const subj = previewDoc.pedigreeSubject;
-    const sire = subj.sireId ? animalById.get(subj.sireId) : undefined;
-    const dam = subj.damId ? animalById.get(subj.damId) : undefined;
-    const familyIds = [
-      subj.id,
-      sire?.id,
-      dam?.id,
-      sire?.sireId,
-      sire?.damId,
-      dam?.sireId,
-      dam?.damId,
-    ].filter((id): id is string => Boolean(id));
-
-    const nextImmediate: Record<string, string> = {};
-    const photoIdsToHydrate: Array<{ animalId: string; photoId: string }> = [];
-    for (const animalId of familyIds) {
-      const rec = primaryPhotoByAnimalId.get(animalId);
-      if (!rec) continue;
-      if (rec.dataUrl) {
-        nextImmediate[animalId] = rec.dataUrl;
-      } else {
-        if (rec.thumbnailDataUrl) nextImmediate[animalId] = rec.thumbnailDataUrl;
-        photoIdsToHydrate.push({ animalId, photoId: rec.id });
-      }
-    }
-    setFamilyPortraitPhotosByAnimalId(nextImmediate);
-
-    if (photoIdsToHydrate.length === 0) return;
-    let cancelled = false;
-    void store.loadAnimalPhotoDataUrlsBatch(photoIdsToHydrate.map((x) => x.photoId)).then((loadedMap) => {
-      if (cancelled) return;
-      setFamilyPortraitPhotosByAnimalId((prev) => {
-        const merged = { ...prev };
-        for (const item of photoIdsToHydrate) {
-          if (loadedMap[item.photoId]) {
-            merged[item.animalId] = loadedMap[item.photoId];
-          }
-        }
-        return merged;
-      });
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [
-    previewDoc,
-    pedigreePrintOptions.layoutPreset,
     allAnimals,
-    primaryPhotoByAnimalId,
-    store.loadAnimalPhotoDataUrlsBatch,
-  ]);
-
-  useEffect(() => {
-    if (!batchPrintSubjects || batchPrintSubjects.length === 0 || !batchPrintOptions.includePhotos) {
-      setBatchPhotoHydrating(false);
-      return;
-    }
-    const layoutSpec = getBatchPrintLayoutSpec(batchPrintOptions.layout);
-    if (!layoutSpec.prefersFullResPhotos) {
-      setBatchPhotoHydrating(false);
-      return;
-    }
-
-    const missingPhotoIds: string[] = [];
-    for (const animal of batchPrintSubjects) {
-      if (missingPhotoIds.length >= 40) break;
-      const primary = primaryPhotoByAnimalId.get(animal.id);
-      if (primary && !primary.dataUrl && !(primary.id in batchHydratedPhotos)) {
-        missingPhotoIds.push(primary.id);
-      }
-    }
-    if (missingPhotoIds.length === 0) {
-      setBatchPhotoHydrating(false);
-      return;
-    }
-
-    let cancelled = false;
-    setBatchPhotoHydrating(true);
-
-    const hydrate = async () => {
-      try {
-        const nextEntries: Record<string, string> = {};
-        if (store.loadAnimalPhotoDataUrlsBatch) {
-          const loaded = await store.loadAnimalPhotoDataUrlsBatch(missingPhotoIds);
-          for (const photoId of missingPhotoIds) {
-            nextEntries[photoId] = loaded[photoId] || '';
-          }
-        } else if (store.loadAnimalPhotoDataUrl) {
-          for (const photoId of missingPhotoIds) {
-            if (cancelled) return;
-            const url = await store.loadAnimalPhotoDataUrl(photoId);
-            nextEntries[photoId] = url || '';
-          }
-        }
-        if (!cancelled && Object.keys(nextEntries).length > 0) {
-          setBatchHydratedPhotos((prev) => ({ ...prev, ...nextEntries }));
-        }
-      } catch {
-        // Fall back cleanly to thumbnails when full-res hydration fails
-      } finally {
-        if (!cancelled) {
-          setBatchPhotoHydrating(false);
-        }
-      }
-    };
-
-    void hydrate();
-    return () => {
-      cancelled = true;
-    };
-  }, [
-    batchPrintSubjects,
-    batchPrintOptions.includePhotos,
-    batchPrintOptions.layout,
-    primaryPhotoByAnimalId,
-    batchHydratedPhotos,
-    store.loadAnimalPhotoDataUrlsBatch,
-    store.loadAnimalPhotoDataUrl,
-  ]);
-
-  useEffect(() => {
-    if (!previewDoc?.isShowcase || !showcaseOptions.includePhotos || isConstrainedDevice) {
-      return;
-    }
-    const missingIds: string[] = [];
-    const targetAnimals = snapshot.animals.filter(
-      (a) =>
-        isAnimalAvailableForSale(a) &&
-        (showcaseOptions.scopeAllSpecies || a.species === speciesProfile.name)
-    );
-    const targetAnimalIdSet = new Set(targetAnimals.map((a) => a.id));
-    for (const p of snapshot.animalPhotos) {
-      if (missingIds.length >= 40) break;
-      if (!targetAnimalIdSet.has(p.animalId)) continue;
-      if (!p.dataUrl && !(p.id in showcaseHydratedPhotos)) {
-        missingIds.push(p.id);
-      }
-    }
-    if (missingIds.length === 0) return;
-
-    let cancelled = false;
-    const hydrateShowcasePhotos = async () => {
-      try {
-        if (store.loadAnimalPhotoDataUrlsBatch) {
-          const loaded = await store.loadAnimalPhotoDataUrlsBatch(missingIds);
-          if (!cancelled && Object.keys(loaded).length > 0) {
-            setShowcaseHydratedPhotos((prev) => ({ ...prev, ...loaded }));
-          }
-        } else if (store.loadAnimalPhotoDataUrl) {
-          const entries: Record<string, string> = {};
-          for (const pid of missingIds) {
-            if (cancelled) return;
-            const url = await store.loadAnimalPhotoDataUrl(pid);
-            if (url) entries[pid] = url;
-          }
-          if (!cancelled && Object.keys(entries).length > 0) {
-            setShowcaseHydratedPhotos((prev) => ({ ...prev, ...entries }));
-          }
-        }
-      } catch {
-        // Keep thumbnails cleanly if hydration fails
-      }
-    };
-    void hydrateShowcasePhotos();
-    return () => {
-      cancelled = true;
-    };
-  }, [
-    previewDoc?.isShowcase,
-    showcaseOptions.includePhotos,
-    showcaseOptions.scopeAllSpecies,
     isConstrainedDevice,
-    snapshot.animals,
-    snapshot.animalPhotos,
-    speciesProfile.name,
-    showcaseHydratedPhotos,
-    store.loadAnimalPhotoDataUrlsBatch,
-    store.loadAnimalPhotoDataUrl,
-  ]);
+    snapshot,
+    speciesProfile
+  );
 
   // Quick Cage-Side Care/Weight Log state
   const [
@@ -694,150 +482,21 @@ export function HerdScreen({
     setLogUltrasoundFetalCount, resetLogFields,
   ] = useHerdCareLogForm(effectiveWeightUnit);
 
-  const todayIso = todayDateIso();
-  const withdrawalByAnimalId = useMemo<Map<string, AnimalWithdrawalEvaluation>>(
-    () => buildWithdrawalByAnimalMap(careLogs, { todayIso }),
-    [careLogs, todayIso]
-  );
-
-  // Whole-herd status totals for the sentence that names what the Active scope leaves out.
-  const {
-    archivedCount,
-    cullCount: wholeHerdCullCount,
-  } = useMemo(
-    () =>
-      countHerdFilterTabCounts(
-        animals,
-        withdrawalByAnimalId,
-        statusFilter,
-        speciesProfile,
-        todayIso
-      ),
-    [animals, withdrawalByAnimalId, statusFilter, speciesProfile, todayIso]
-  );
-
-  // The Active scope is the working herd, so it says what it leaves out instead of only counting
-  // what it keeps. Empty when nothing is hidden, and only printed while Active is selected.
-  const hiddenFromActiveLabel = useMemo(() => {
-    if (statusFilter !== 'Active') return '';
-    // Every record outside Active is either in the Archived tab or waiting on a cull, and the
-    // sentence below names those two states with the words the filters use.
-    const parts = [
-      archivedCount ? `${archivedCount} archived` : '',
-      wholeHerdCullCount ? `${wholeHerdCullCount} cull-pending` : '',
-    ].filter(Boolean);
-    return parts.length > 0 ? `Active hides ${parts.join(', ')}.` : '';
-  }, [statusFilter, archivedCount, wholeHerdCullCount]);
-
-  const speciesGeneticsSpec = useMemo(
-    () => getGeneticsSpecForSpecies(speciesProfile.name),
-    [speciesProfile.name]
-  );
-
-  const carrierSuggestions = useMemo(
-    () => getCarrierTraitSuggestionsForSpecies(speciesProfile.name),
-    [speciesProfile.name]
-  );
-
-  const deferredCarrierTraitQuery = React.useDeferredValue(carrierTraitQuery);
-  const hasCarrierFilter =
-    isModulePanelOn('genetics') &&
-    (carrierFilterMode !== 'all' || deferredCarrierTraitQuery.trim().length > 0);
-
-  const fullCarrierAnalysisById = useMemo(
-    () => buildFullCarrierAnalysisById(animals, herdById, hasCarrierFilter),
-    [animals, herdById, hasCarrierFilter]
-  );
-
-  const deferredQuery = React.useDeferredValue(query);
-
-  const filteredAnimals = useMemo(
-    () =>
-      filterAndSortHerdAnimals({
-        animals,
-        query: deferredQuery,
-        statusFilter,
-        filterKey,
-        sortBy,
-        breedFilter,
-        sexFilter,
-        ageFilter,
-        speciesProfile,
-        todayIso,
-        hasCarrierFilter,
-        carrierFilterMode,
-        carrierTraitQuery: deferredCarrierTraitQuery,
-        fullCarrierAnalysisById,
-        conflictsByAnimalId,
-        withdrawalByAnimalId,
-        sampleManagedIds,
-      }),
-    [
-      animals,
-      sampleManagedIds,
-      deferredQuery,
-      statusFilter,
-      filterKey,
-      sortBy,
-      breedFilter,
-      sexFilter,
-      ageFilter,
-      speciesProfile,
-      todayIso,
-      hasCarrierFilter,
-      carrierFilterMode,
-      deferredCarrierTraitQuery,
-      fullCarrierAnalysisById,
-      conflictsByAnimalId,
-      withdrawalByAnimalId,
-    ]
-  );
-
-  // Every count beside a filter follows the other active filters, so the count the keeper reads
-  // beside the chosen option matches the rows in the list and the footer.
-  const facetInputs = useMemo(
-    () => ({
-      animals,
-      sampleManagedIds,
-      query: deferredQuery,
-      statusFilter,
-      filterKey,
-      sortBy: 'default' as const,
-      breedFilter,
-      sexFilter,
-      ageFilter,
-      speciesProfile,
-      todayIso,
-      hasCarrierFilter,
-      carrierFilterMode,
-      carrierTraitQuery: deferredCarrierTraitQuery,
-      fullCarrierAnalysisById,
-      conflictsByAnimalId,
-      withdrawalByAnimalId,
-    }),
-    [
-      animals,
-      sampleManagedIds,
-      deferredQuery,
-      statusFilter,
-      filterKey,
-      breedFilter,
-      sexFilter,
-      ageFilter,
-      speciesProfile,
-      todayIso,
-      hasCarrierFilter,
-      carrierFilterMode,
-      deferredCarrierTraitQuery,
-      fullCarrierAnalysisById,
-      conflictsByAnimalId,
-      withdrawalByAnimalId,
-    ]
-  );
-  const {
+  const [
+    withdrawalByAnimalId,
+    hiddenFromActiveLabel,
+    speciesGeneticsSpec,
+    carrierSuggestions,
+    filteredAnimals,
+    breedScopedAnimals,
+    herdBreeds,
+    noBreedCount,
+    breedGroupCount,
+    breedChoiceLabel,
+    ageCountByGroup,
     activeCount,
     cullCount,
-    archivedCount: archivedOptionCount,
+    archivedOptionCount,
     maleCount,
     femaleCount,
     kitCount,
@@ -849,248 +508,39 @@ export function HerdScreen({
     needsAttentionCount,
     needsFixCount,
     conflictsCount,
-  } = useMemo(() => countHerdVisibleFacets(facetInputs), [facetInputs]);
-  // The breed counts follow every other active filter, so each chip counts the rows it can show.
-  const breedScopedAnimals = useMemo(
-    () =>
-      filterAndSortHerdAnimals({
-        ...facetInputs,
-        breedFilter: '',
-      }),
-    [facetInputs]
+    activeAnimal,
+    activeAnimalLogs,
+    activeAnimalWithdrawal,
+    activeAnimalShowSummary,
+    woolModuleVisible,
+    activeAnimalWoolHarvests,
+    eLegLightbox,
+    setELegLightbox,
+    closeELegLightbox,
+    eLegLightboxRef,
+    editingAnimalCareLogs,
+    visibleCareLogCount,
+    setVisibleCareLogCount,
+    careLogSubmitLock,
+    inlineAnimalLock,
+    weightPoints,
+    offspring,
+    alleleInference,
+    activeAlleleProvenance,
+    activeCarriers,
+    herdVirtual,
+    visibleAnimals,
+    carrierAnalysisById,
+    activeLineageAnalysis,
+    visibleCoiByAnimalId,
+    checkedIdSet,
+    visibleCheckedIds,
+    allShownChecked,
+    toggleChecked,
+    toggleSelectAllShown,
+  ] = useHerdViewData(
+    careLogs, shows, woolHarvests, animals, herdById, coiByAnimalId, conflictsByAnimalId, sampleManagedIds, speciesProfile, statusFilter, filterKey, sortBy, breedFilter, sexFilter, ageFilter, query, carrierFilterMode, carrierTraitQuery, herdViewMode, setBreedMenuOpen, selectedAnimalId, editingAnimal, checkedIds, confirmBatchDelete, isConstrainedDevice, setCheckedIds, setConfirmBatchDelete, showLogForm, setShowLogForm, resetLogFields, setEditingCareLogId
   );
-  const herdBreeds = useMemo(() => listHerdBreeds(breedScopedAnimals), [breedScopedAnimals]);
-  const noBreedCount = useMemo(
-    () => countHerdNoBreedAnimals(breedScopedAnimals),
-    [breedScopedAnimals]
-  );
-  // The picker needs at least two groups to choose between: named breeds plus the no-breed group.
-  const breedGroupCount = herdBreeds.length + (noBreedCount > 0 ? 1 : 0);
-  const selectedBreedGroup = breedFilter
-    ? herdBreeds.find((group) => group.breed === breedFilter)
-    : undefined;
-  const breedChoiceLabel = breedFilter
-    ? breedFilter === HERD_NO_BREED_FILTER
-      ? `No breed (${noBreedCount})`
-      : selectedBreedGroup
-        ? `${selectedBreedGroup.breed} (${selectedBreedGroup.count})`
-        : breedFilter
-    : `All breeds (${breedScopedAnimals.length})`;
-  const ageCountByGroup: Record<HerdAgeGroup, number> = {
-    Adult: adultCount,
-    Junior: juniorCount,
-    Kit: kitCount,
-  };
-
-  useEffect(() => {
-    if (herdViewMode !== 'by-breed' || breedGroupCount <= 1) setBreedMenuOpen(false);
-  }, [herdViewMode, breedGroupCount]);
-
-  // Only show dedicated Animal Page when user explicitly opened an animal (`selectedAnimalId`)
-  const activeAnimal = useMemo(() => {
-    if (selectedAnimalId && herdById.has(selectedAnimalId)) {
-      return herdById.get(selectedAnimalId) ?? null;
-    }
-    return null;
-  }, [selectedAnimalId, herdById]);
-
-  const activeAnimalLogs = useMemo(
-    () => (activeAnimal ? careLogs.filter((l) => l.animalId === activeAnimal.id) : []),
-    [careLogs, activeAnimal]
-  );
-
-  const activeAnimalWithdrawal = useMemo(
-    () => (activeAnimal ? withdrawalByAnimalId.get(activeAnimal.id) ?? null : null),
-    [activeAnimal, withdrawalByAnimalId]
-  );
-
-  const activeAnimalShowSummary = useMemo(
-    () => (activeAnimal ? computeAnimalShowSummary(activeAnimal, shows, careLogs) : null),
-    [activeAnimal, shows, careLogs]
-  );
-
-  const woolModuleVisible = isModulePanelOn('wool');
-
-  const activeAnimalWoolHarvests = useMemo(
-    () =>
-      activeAnimal && woolModuleVisible
-        ? woolHarvests.filter((wh) => wh.animalId === activeAnimal.id)
-        : [],
-    [activeAnimal, woolHarvests, woolModuleVisible]
-  );
-
-  const [eLegLightbox, setELegLightbox] = useState<{
-    imageUrl: string;
-    title: string;
-    subtitle?: string;
-  } | null>(null);
-  const closeELegLightbox = useCallback(() => setELegLightbox(null), []);
-  const eLegLightboxRef = useAccessibleDialog({
-    isOpen: Boolean(eLegLightbox),
-    onClose: closeELegLightbox,
-  });
-
-  const editingAnimalCareLogs = useMemo(
-    () => (editingAnimal ? careLogs.filter((l) => l.animalId === editingAnimal.id) : []),
-    [careLogs, editingAnimal]
-  );
-
-  const [visibleCareLogCount, setVisibleCareLogCount] = useState(30);
-  const careLogSubmitLock = useAsyncSubmitLock({ postSettleCooldownMs: 250 });
-  const inlineAnimalLock = useAsyncKeyedLock();
-
-  useEffect(() => {
-    setVisibleCareLogCount(30);
-  }, [activeAnimal?.id]);
-
-  const weightPoints = useMemo(
-    () =>
-      [...activeAnimalLogs]
-        .filter((l) => l.weightGrams > 0)
-        .sort((a, b) => a.dateIso.localeCompare(b.dateIso)),
-    [activeAnimalLogs]
-  );
-
-  const offspring = useMemo(
-    () =>
-      activeAnimal
-        ? animals.filter((a) => a.sireId === activeAnimal.id || a.damId === activeAnimal.id)
-        : [],
-    [animals, activeAnimal]
-  );
-
-  const alleleInference = useMemo(
-    () =>
-      activeAnimal
-        ? inferHiddenAlleles(activeAnimal, herdById, animals, speciesProfile.name)
-        : null,
-    [activeAnimal, herdById, animals, speciesProfile.name]
-  );
-
-  const activeAlleleProvenance = useMemo(
-    () =>
-      activeAnimal
-        ? analyzeAlleleProvenance(activeAnimal, herdById, animals, speciesProfile.name, {
-            includeInferred: true,
-          })
-        : null,
-    [activeAnimal, herdById, animals, speciesProfile.name]
-  );
-
-  const activeCarriers = useMemo(
-    () => getAnimalCarrierDisclosures(activeAnimal),
-    [activeAnimal]
-  );
-
-  const herdVirtual = useVirtualWindow({
-    itemCount: filteredAnimals.length,
-    estimateSize: 80,
-    overscan: isConstrainedDevice ? 3 : 8,
-    initialFallbackCount: isConstrainedDevice ? 20 : HERD_PAGE_SIZE,
-    // The whole page is the single scroll: the list grows to its full height and windows rows
-    // against the viewport, so a phone drag never scrolls a nested box under the bottom bar.
-    scrollTarget: 'window',
-    resetKey: `${speciesProfile.name}::${statusFilter}::${filterKey}::${sortBy}::${query}::${carrierFilterMode}::${carrierTraitQuery}::${breedFilter}::${sexFilter}::${ageFilter}`,
-  });
-
-  const visibleAnimals = useMemo(
-    () =>
-      sliceVisibleHerdAnimals(
-        filteredAnimals,
-        herdVirtual.windowRange.startIndex,
-        herdVirtual.windowRange.endIndex
-      ),
-    [
-      filteredAnimals,
-      herdVirtual.windowRange.startIndex,
-      herdVirtual.windowRange.endIndex,
-    ]
-  );
-
-  const carrierAnalysisById = useMemo(
-    () =>
-      buildCarrierAnalysisById(
-        hasCarrierFilter,
-        fullCarrierAnalysisById,
-        activeAnimal,
-        visibleAnimals,
-        herdById
-      ),
-    [hasCarrierFilter, fullCarrierAnalysisById, activeAnimal, visibleAnimals, herdById]
-  );
-  const activeLineageAnalysis = useMemo(
-    () => (activeAnimal ? carrierAnalysisById.get(activeAnimal.id) ?? null : null),
-    [activeAnimal, carrierAnalysisById]
-  );
-
-  const visibleCoiByAnimalId = useMemo(
-    () =>
-      buildVisibleCoiByAnimalId(activeAnimal, visibleAnimals, coiByAnimalId, herdById),
-    [activeAnimal, visibleAnimals, coiByAnimalId, herdById]
-  );
-  const checkedIdSet = useMemo(() => new Set(checkedIds), [checkedIds]);
-  const filteredIds = useMemo(() => filteredAnimals.map((a) => a.id), [filteredAnimals]);
-  const filteredIdSet = useMemo(() => new Set(filteredIds), [filteredIds]);
-  const visibleCheckedIds = useMemo(
-    () => checkedIds.filter((id) => filteredIdSet.has(id)),
-    [checkedIds, filteredIdSet]
-  );
-  const allShownChecked =
-    filteredIds.length > 0 && filteredIds.every((id) => checkedIdSet.has(id));
-
-  const toggleChecked = (id: string) => {
-    setConfirmBatchDelete(false);
-    setCheckedIds((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    );
-  };
-
-  const toggleSelectAllShown = () => {
-    setConfirmBatchDelete(false);
-    if (allShownChecked) {
-      setCheckedIds([]);
-    } else {
-      setCheckedIds((prev) => Array.from(new Set([...prev, ...filteredIds])));
-    }
-  };
-
-  useEffect(() => {
-    setCheckedIds((prev) => {
-      const next = prev.filter((id) => filteredIdSet.has(id));
-      return next.length === prev.length ? prev : next;
-    });
-  }, [filteredIdSet, setCheckedIds]);
-
-  useEffect(() => {
-    if (confirmBatchDelete && checkedIds.some((id) => !filteredIdSet.has(id))) {
-      setConfirmBatchDelete(false);
-    }
-  }, [checkedIds, confirmBatchDelete, filteredIdSet, setConfirmBatchDelete]);
-
-  useEffect(() => {
-    setShowLogForm(false);
-    resetLogFields();
-  }, [speciesProfile.id, selectedAnimalId]);
-
-  // Opening a record or tapping a parent/offspring swaps the animal on the same /herd/ route,
-  // so the window would keep the herd list's scroll offset and show the record mid-page.
-  // Start every animal record at the top so the ear tattoo, name and actions are on screen;
-  // clearing the record puts the herd list back at the row it was opened from.
-  useEffect(() => {
-    if (selectedAnimalId) {
-      scrollTo({ top: 0, left: 0, behavior: 'auto' });
-      return;
-    }
-    const savedTop = herdListScrollMemory.top;
-    if (savedTop) {
-      herdListScrollMemory.top = 0;
-      scrollTo({ top: savedTop, left: 0, behavior: 'auto' });
-    }
-  }, [selectedAnimalId]);
-
-  useEffect(() => {
-    if (!showLogForm) setEditingCareLogId(null);
-  }, [showLogForm]);
 
   const startEditCareLog = (log: CareLog) => {
     setEditingCareLogId(log.id);

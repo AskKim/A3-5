@@ -869,7 +869,7 @@ These cannot be proven in a preview: they need an installed build, a real phone,
 - **done when:** Kim says the No breed option shows the right count and lists only the no-breed animals on her phone.
 - **note:** HERD-NOBREED-FILTER-1 landed on 2026-12-18; the phone test list is in `AskKim/buffy` `agent/PHONE_TEST_LIST.md` and is not in this repo.
 - **evidence:**
-  - `src/components/HerdScreen.tsx` :: No breed (${noBreedCount})
+  - `src/components/herd/useHerdViewData.ts` :: No breed (${noBreedCount})
   - `src/components/__tests__/herdRegistry.render.test.tsx` :: HERD-NOBREED-FILTER-1: adds a No breed option
 
 ### Run the iPhone 15 checks on the dev site
