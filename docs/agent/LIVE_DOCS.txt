@@ -136,3 +136,4 @@ docs/decisions/INDEX.md — live reader: short index of the decision ledger, one
 
 
 
+docs/agent/findings/PHONE_WIDTH_TAP_TARGETS_AND_CONTRAST_2026-12-27.md — live reader: kept shape 21 finding about phone-width tap targets and contrast at 390 x 844 and 360 x 800 on the keeper build
