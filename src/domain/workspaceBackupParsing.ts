@@ -397,8 +397,8 @@ export function parseWorkspaceBackupSpeciesProfiles(
               recordStillbornOffspring: normalizeRecordStillbornOffspring(
                 item.recordStillbornOffspring
               ),
-              createdAt: typeof item.createdAt === 'string' && item.createdAt ? item.createdAt : ts,
-              updatedAt: typeof item.updatedAt === 'string' && item.updatedAt ? item.updatedAt : ts,
+              createdAt: stampOrFileStamp(item.createdAt, ts),
+              updatedAt: stampOrFileStamp(item.updatedAt, ts),
             };
           })
           .sort(
@@ -913,8 +913,8 @@ export function parseWorkspaceBackupOperations(
         ...(f.recallFlagged ? { recallFlagged: true } : {}),
         ...(f.recallNote ? { recallNote: sanitizePlainText(f.recallNote, 1000) } : {}),
         ...(typeof f._rev === 'number' && Number.isFinite(f._rev) ? { _rev: Math.floor(f._rev) } : {}),
-        createdAt: typeof f.createdAt === 'string' && f.createdAt ? f.createdAt : ts,
-        updatedAt: typeof f.updatedAt === 'string' && f.updatedAt ? f.updatedAt : ts,
+        createdAt: stampOrFileStamp(f.createdAt, ts),
+        updatedAt: stampOrFileStamp(f.updatedAt, ts),
       } satisfies FeedBatch;
     });
 
@@ -942,8 +942,8 @@ export function parseWorkspaceBackupOperations(
         unit: sanitizeSingleLineText(fa.unit || 'lbs', 30) || 'lbs',
         notes: sanitizePlainText(fa.notes || '', 5000),
         ...(typeof fa._rev === 'number' && Number.isFinite(fa._rev) ? { _rev: Math.floor(fa._rev) } : {}),
-        createdAt: typeof fa.createdAt === 'string' && fa.createdAt ? fa.createdAt : ts,
-        updatedAt: typeof fa.updatedAt === 'string' && fa.updatedAt ? fa.updatedAt : ts,
+        createdAt: stampOrFileStamp(fa.createdAt, ts),
+        updatedAt: stampOrFileStamp(fa.updatedAt, ts),
       } satisfies FeedAllocation;
     });
 
@@ -986,8 +986,8 @@ export function parseWorkspaceBackupOperations(
           : {}),
         notes: sanitizePlainText(le.notes || '', 5000),
         ...(typeof le._rev === 'number' && Number.isFinite(le._rev) ? { _rev: Math.floor(le._rev) } : {}),
-        createdAt: typeof le.createdAt === 'string' && le.createdAt ? le.createdAt : ts,
-        updatedAt: typeof le.updatedAt === 'string' && le.updatedAt ? le.updatedAt : ts,
+        createdAt: stampOrFileStamp(le.createdAt, ts),
+        updatedAt: stampOrFileStamp(le.updatedAt, ts),
       } satisfies LedgerEntry;
     });
 
@@ -1037,8 +1037,8 @@ export function parseWorkspaceBackupOperations(
           : {}),
         notes: sanitizePlainText(pl.notes || '', 5000),
         ...(typeof pl._rev === 'number' && Number.isFinite(pl._rev) ? { _rev: Math.floor(pl._rev) } : {}),
-        createdAt: typeof pl.createdAt === 'string' && pl.createdAt ? pl.createdAt : ts,
-        updatedAt: typeof pl.updatedAt === 'string' && pl.updatedAt ? pl.updatedAt : ts,
+        createdAt: stampOrFileStamp(pl.createdAt, ts),
+        updatedAt: stampOrFileStamp(pl.updatedAt, ts),
       } satisfies ProcessingLog;
     });
 
@@ -1074,8 +1074,8 @@ export function parseWorkspaceBackupOperations(
         showAndCommunityNotes: sanitizePlainText(yp.showAndCommunityNotes || '', 10_000),
         notes: sanitizePlainText(yp.notes || '', 5000),
         ...(typeof yp._rev === 'number' && Number.isFinite(yp._rev) ? { _rev: Math.floor(yp._rev) } : {}),
-        createdAt: typeof yp.createdAt === 'string' && yp.createdAt ? yp.createdAt : ts,
-        updatedAt: typeof yp.updatedAt === 'string' && yp.updatedAt ? yp.updatedAt : ts,
+        createdAt: stampOrFileStamp(yp.createdAt, ts),
+        updatedAt: stampOrFileStamp(yp.updatedAt, ts),
       } satisfies YouthProjectBook;
     });
 
@@ -1162,8 +1162,8 @@ export function parseWorkspaceBackupClientRegisters(
         : [],
       notes: sanitizePlainText(cc.notes || '', 5000),
       ...(typeof cc._rev === 'number' && Number.isFinite(cc._rev) ? { _rev: Math.floor(cc._rev) } : {}),
-      createdAt: typeof cc.createdAt === 'string' && cc.createdAt ? cc.createdAt : ts,
-      updatedAt: typeof cc.updatedAt === 'string' && cc.updatedAt ? cc.updatedAt : ts,
+      createdAt: stampOrFileStamp(cc.createdAt, ts),
+      updatedAt: stampOrFileStamp(cc.updatedAt, ts),
     }));
 
   const waitlistEntries: WaitlistEntry[] = (
@@ -1201,8 +1201,8 @@ export function parseWorkspaceBackupClientRegisters(
           : {}),
         notes: sanitizePlainText(wl.notes || '', 5000),
         ...(typeof wl._rev === 'number' && Number.isFinite(wl._rev) ? { _rev: Math.floor(wl._rev) } : {}),
-        createdAt: typeof wl.createdAt === 'string' && wl.createdAt ? wl.createdAt : ts,
-        updatedAt: typeof wl.updatedAt === 'string' && wl.updatedAt ? wl.updatedAt : ts,
+        createdAt: stampOrFileStamp(wl.createdAt, ts),
+        updatedAt: stampOrFileStamp(wl.updatedAt, ts),
       };
     });
 
@@ -1251,8 +1251,8 @@ export function parseWorkspaceBackupClientRegisters(
         healthGuaranteeNotes: sanitizePlainText(ar.healthGuaranteeNotes || '', 5000),
         notes: sanitizePlainText(ar.notes || '', 5000),
         ...(typeof ar._rev === 'number' && Number.isFinite(ar._rev) ? { _rev: Math.floor(ar._rev) } : {}),
-        createdAt: typeof ar.createdAt === 'string' && ar.createdAt ? ar.createdAt : ts,
-        updatedAt: typeof ar.updatedAt === 'string' && ar.updatedAt ? ar.updatedAt : ts,
+        createdAt: stampOrFileStamp(ar.createdAt, ts),
+        updatedAt: stampOrFileStamp(ar.updatedAt, ts),
       };
     });
 
