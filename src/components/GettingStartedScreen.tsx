@@ -399,6 +399,7 @@ export function GettingStartedScreen({
         try {
           window.history.back();
         } catch {
+          // History call blocked: keep the step change already made.
           pendingHistoryBackRef.current = false;
         }
         return true;

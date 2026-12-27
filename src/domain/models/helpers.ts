@@ -1906,6 +1906,7 @@ export function listFormDrafts<T>(
       }
     }
   } catch {
+    // Unreadable storage: no drafts can be listed.
     return [];
   }
   return drafts.sort((a, b) => b.savedAt - a.savedAt);
