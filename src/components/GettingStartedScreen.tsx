@@ -770,7 +770,7 @@ export function GettingStartedScreen({
               </label>
             </fieldset>
             <p className={SHARED_CLASS_4}>
-              You can add or remove sample data at any time from Home or Settings.
+              You can remove sample data at any time from Home or Settings.
             </p>
           </div>
         )}

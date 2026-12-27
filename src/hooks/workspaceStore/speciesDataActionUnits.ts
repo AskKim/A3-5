@@ -265,6 +265,13 @@ export async function completeGettingStartedAction(
     try {
       const { buildSetupCompletionPatch, selectPresetSpeciesProfiles } = await loadOnboarding();
       const ts = deps.nowIsoUtc();
+      const speciesProfiles = selectPresetSpeciesProfiles(
+        currentSnapshot,
+        choice.speciesNames
+      );
+      const defaultSpeciesKept = speciesProfiles.some((profile) =>
+        isSameSpecies(profile.name, currentSnapshot.settings.defaultSpecies)
+      );
       const settings: WorkspaceSettings = {
         ...currentSnapshot.settings,
         ...buildSetupCompletionPatch({
@@ -272,12 +279,11 @@ export async function completeGettingStartedAction(
           mode: choice.mode,
           completedAtIso: ts,
         }),
+        defaultSpecies: defaultSpeciesKept
+          ? currentSnapshot.settings.defaultSpecies
+          : speciesProfiles[0]?.name ?? currentSnapshot.settings.defaultSpecies,
         updatedAt: ts,
       };
-      const speciesProfiles = selectPresetSpeciesProfiles(
-        currentSnapshot,
-        choice.speciesNames
-      );
       let nextSnapshot: WorkspaceSnapshot = {
         ...currentSnapshot,
         settings,
