@@ -74,7 +74,7 @@ function makeHandlers() {
 function renderPanel(
   props: Partial<ComponentProps<typeof UnifiedBackupVaultPanel>> = {}
 ) {
-  const handlers = { ...makeHandlers(), ...props };
+  const handlers = makeHandlers();
   render(
     <UnifiedBackupVaultPanel
       opfsSupported
@@ -83,6 +83,7 @@ function renderPanel(
       coldBundlesCount={0}
       archivedAnimalsCount={0}
       {...handlers}
+      {...props}
     />
   );
   return handlers;

@@ -12,9 +12,11 @@ import { useMemo, useState } from 'react';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SpeciesHubBlockMap, type SpeciesHubBlockDeps } from '../SpeciesHubBlocks';
-import { makeCompactSampleSnapshot, makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
+import { makeAnimal, makeCompactSampleSnapshot, makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
 import { evaluateFeedInventorySummary } from '../../domain/feedInventory';
-import type { BreedingRecord, WorkspaceTask } from '../../domain/models';
+import { evaluateSpeciesCagesOccupancy } from '../../domain/alerts';
+import { buildFacilityBoardModel } from '../../domain/facilityBoard';
+import type { BreedingRecord, CageLocation, WorkspaceTask } from '../../domain/models';
 
 const { ENABLED } = vi.hoisted(() => ({ ENABLED: new Set<string>(['tasks', 'cages', 'shows', 'feed', 'pics', 'ics-calendar', 'p2p-sync', 'qr-codes', 'cage-cards']) }));
 
@@ -67,7 +69,11 @@ function task(overrides: Partial<WorkspaceTask> & Pick<WorkspaceTask, 'id' | 'ti
   };
 }
 
-function makeDeps(overrides: Partial<SpeciesHubBlockDeps> = {}): SpeciesHubBlockDeps {
+type LooseDeps = Partial<Omit<SpeciesHubBlockDeps, 'store'>> & {
+  store?: Partial<SpeciesHubBlockDeps['store']>;
+};
+
+function makeDeps(overrides: LooseDeps = {}): SpeciesHubBlockDeps {
   const tasks = overrides.tasks ?? [];
   const base: Record<string, unknown> = {
     orderedBlockIds: ['tasks'],
@@ -134,7 +140,7 @@ function makeDeps(overrides: Partial<SpeciesHubBlockDeps> = {}): SpeciesHubBlock
   }) as unknown as SpeciesHubBlockDeps;
 }
 
-function renderTasks(deps: Partial<SpeciesHubBlockDeps>, blockIds: Parameters<typeof SpeciesHubBlockMap>[0]['blockIds'] = ['tasks']) {
+function renderTasks(deps: LooseDeps, blockIds: Parameters<typeof SpeciesHubBlockMap>[0]['blockIds'] = ['tasks']) {
   return render(<SpeciesHubBlockMap deps={makeDeps(deps)} blockIds={blockIds} />);
 }
 
@@ -142,7 +148,7 @@ function HubStateHarness({
   overrides,
   blockIds = ['tasks'],
 }: {
-  overrides: Partial<SpeciesHubBlockDeps>;
+  overrides: LooseDeps;
   blockIds?: Parameters<typeof SpeciesHubBlockMap>[0]['blockIds'];
 }) {
   const [activeBirthCheckoffTaskId, setActiveBirthCheckoffTaskId] = useState<string | null>(null);
@@ -189,7 +195,7 @@ function HubStateHarness({
   return <SpeciesHubBlockMap deps={deps} blockIds={blockIds} />;
 }
 
-function renderStatefulTasks(overrides: Partial<SpeciesHubBlockDeps>) {
+function renderStatefulTasks(overrides: LooseDeps) {
   return render(<HubStateHarness overrides={overrides} />);
 }
 
@@ -236,7 +242,7 @@ describe('SpeciesHubBlockMap views, reorder and empty states', () => {
     const shows = sections[1]!;
     // Already the drag target: dragOver must not re-set it, and a leave from another block keeps it.
     renderTasks(
-      { blockIds: ['shows'], orderedBlockIds: ['shows'], draggedBlockId: 'tasks', dragOverBlockId: 'shows', setDragOverBlockId, setDraggedBlockId },
+      { orderedBlockIds: ['shows'], draggedBlockId: 'tasks', dragOverBlockId: 'shows', setDragOverBlockId, setDraggedBlockId },
       ['shows']
     );
     const showsWithTarget = document.querySelectorAll('section')[document.querySelectorAll('section').length - 1]!;
@@ -570,7 +576,28 @@ describe('SpeciesHubBlockMap task completion and checkoff trays', () => {
   it('renders the cages header, prints QR cards and cancels the new-cage form', () => {
     const handlePrintCageCardsForAnimals = vi.fn();
     const setShowNewCageForm = vi.fn();
-    const emptyOccupancy = { totalOverCapacityCount: 0, shouldShowOverCapacityAlert: false };
+    const emptyOccupancy = evaluateSpeciesCagesOccupancy([], [], speciesProfile.name);
+    const pen: CageLocation = {
+      id: 'pen-1',
+      species: speciesProfile.name,
+      label: 'R-1',
+      section: 'Row A',
+      capacity: 2,
+      notes: '',
+      ...timestamps,
+    };
+    const cagedDam = makeAnimal('housed-1', {
+      species: speciesProfile.name,
+      status: 'Active',
+      cageLocation: pen.label,
+    });
+    const facilityBoardModel = buildFacilityBoardModel({
+      cages: [pen],
+      animals: [cagedDam],
+      tasks: [],
+      speciesName: speciesProfile.name,
+      todayIso: '2026-12-27',
+    });
     renderTasks(
       {
         orderedBlockIds: ['cages'],
@@ -585,10 +612,7 @@ describe('SpeciesHubBlockMap task completion and checkoff trays', () => {
         showNewCageForm: true,
         setShowNewCageForm,
         handlePrintCageCardsForAnimals,
-        facilityBoardModel: {
-          totals: { maintenanceDueOrOverdue: 0, lowFeedPens: 0, totalOccupants: 1 },
-          sections: [{ pens: [{ occupancy: { occupants: [dam] } }] }],
-        },
+        facilityBoardModel,
         cageLabel: '',
         cageCapacity: '',
         cageSection: '',
@@ -601,13 +625,17 @@ describe('SpeciesHubBlockMap task completion and checkoff trays', () => {
         cageFeedStockUnit: '',
         cageFeedLowThreshold: '',
         showCageAdvancedFields: false,
-        cageSubmitLock: { isSubmitting: false },
+        cageSubmitLock: {
+          isSubmitting: false,
+          isLockedNow: () => false,
+          runLocked: async <T,>(fn: () => Promise<T> | T) => ({ skipped: false, value: await fn() }),
+        },
         submitCage: vi.fn(),
       },
       ['cages']
     );
     fireEvent.click(screen.getByRole('button', { name: /QR Cards/ }));
-    expect(handlePrintCageCardsForAnimals).toHaveBeenCalledWith([dam], expect.stringContaining('Facility'));
+    expect(handlePrintCageCardsForAnimals).toHaveBeenCalledWith([cagedDam], expect.stringContaining('Facility'));
     fireEvent.click(screen.getAllByRole('button', { name: 'Cancel' })[0]!);
     expect(setShowNewCageForm).toHaveBeenCalledWith(false);
   });

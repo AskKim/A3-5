@@ -169,7 +169,7 @@ describe('SpeciesHubBlockMap task refusal and cancel paths', () => {
     };
     render(
       <SpeciesHubBlockMap
-        deps={makeDeps({ orderedBlockIds: ['tasks'], blockIds: ['tasks'], tasks: [outdated], visibleTasks: [outdated], store: store as never })}
+        deps={makeDeps({ orderedBlockIds: ['tasks'], tasks: [outdated], visibleTasks: [outdated], store: store as never })}
         blockIds={['tasks']}
       />
     );

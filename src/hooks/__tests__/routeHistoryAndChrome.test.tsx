@@ -238,7 +238,7 @@ function makeNoticeDeps() {
     workspace: [] as Array<[string, WorkspaceRoute | undefined]>,
   };
   const deps = {
-    errorMessage: 'Write failed',
+    errorMessage: 'Write failed' as string | null,
     startupSchemaNotice: 'Newer database',
     schemaNoticeDismissed: false,
     setStatusMessage: ((value: SetStateAction<string | null>) =>

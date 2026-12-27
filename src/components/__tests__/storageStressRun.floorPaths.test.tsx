@@ -177,9 +177,9 @@ describe('Storage Stress run floor paths', () => {
     const base = makeEmptySnapshot();
     const snapshot = makeEmptySnapshot({
       speciesProfiles: [...base.speciesProfiles, dataset!.speciesProfile],
-      animals: dataset!.animals,
-      breedings: dataset!.breedings,
-      animalPhotos: dataset!.photos,
+      animals: [...dataset!.animals],
+      breedings: [...dataset!.breedings],
+      animalPhotos: [...dataset!.photos],
     });
     renderPage(snapshot);
 

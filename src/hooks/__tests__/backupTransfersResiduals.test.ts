@@ -358,6 +358,8 @@ describe('hook wrappers the earlier suites never called', () => {
       replaceSnapshot: vi.fn(async () => {}),
       clearLocalSyncAndBackupReminderState: vi.fn(async () => {}),
       clearWipedRecoveryContext: vi.fn(),
+      getActiveSpeciesName: vi.fn(() => 'Rabbits'),
+      setActiveSpeciesName: vi.fn(),
       reloadFromAdapter: vi.fn(async () => {}),
       refreshVaultAndColdStore,
       enqueueStoreMutation: async (task) => task(),

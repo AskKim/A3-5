@@ -205,7 +205,7 @@ describe('SuggestionsBacklogScreen captured idea actions', () => {
   });
 
   it('reports a restricted clipboard and accepts execCommand as a copy', async () => {
-    vi.mocked(copyTextWithFallback).mockResolvedValueOnce('unavailable');
+    vi.mocked(copyTextWithFallback).mockResolvedValueOnce('unsupported');
     renderScreen(makePort());
     await screen.findByText(IDEA.text);
 

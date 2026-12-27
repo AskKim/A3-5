@@ -70,7 +70,9 @@ function startUpdater(): void {
 describe('deployed build check', () => {
   it('offers the update when the deployed build entry differs from the running shell', async () => {
     vi.useFakeTimers();
-    const fetchMock = vi.fn(async () => jsonResponse({ entry: 'index-next.js' }));
+    const fetchMock = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) =>
+      jsonResponse({ entry: 'index-next.js' })
+    );
     vi.stubGlobal('fetch', fetchMock);
     startUpdater();
 
@@ -199,7 +201,9 @@ describe('refreshPrecacheThroughServiceWorker', () => {
     });
 
     await expect(refreshPrecacheThroughServiceWorker(200)).resolves.toBe(3);
-    const controller = navigator.serviceWorker.controller as { postMessage: ReturnType<typeof vi.fn> };
+    const controller = navigator.serviceWorker.controller as unknown as {
+      postMessage: ReturnType<typeof vi.fn>;
+    };
     expect(controller.postMessage).toHaveBeenCalledWith(
       { type: FRESH_PRECACHE_REQUEST },
       [expect.anything()]

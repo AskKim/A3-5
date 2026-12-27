@@ -44,7 +44,7 @@ beforeEach(() => {
   clearSandboxModuleOverrides();
   resetSandboxModuleOverridesCache();
   saveBackupMock.mockReset();
-  saveBackupMock.mockResolvedValue(undefined);
+  saveBackupMock.mockResolvedValue({ filename: 'pedigree-full-backup-test.json' });
 });
 
 afterEach(() => {
@@ -121,7 +121,7 @@ describe('ReadOnlySafeModeBanner', () => {
     await waitFor(() => expect(saveBackupMock).toHaveBeenCalledTimes(2));
     expect(screen.getByRole('region', { name: 'Read-Only Safe Mode' })).toBeTruthy();
 
-    saveBackupMock.mockResolvedValueOnce(undefined);
+    saveBackupMock.mockResolvedValueOnce({ filename: 'pedigree-full-backup-test.json' });
     fireEvent.click(screen.getByRole('button', { name: 'Export Backup' }));
     await waitFor(() => expect(saveBackupMock).toHaveBeenCalledTimes(3));
   });
