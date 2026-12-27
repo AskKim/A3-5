@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-27 14:33 CST — dana
+
+- Did: Coverage floors: tests added for src/app and src/utils. app statements 92.26% (floor 89), lines 94.97 (89), branches 83.52 (76), functions 94.07 (87); utils statements 97.31% (floor 92), lines 98.06 (93), branches 89.66 (83), functions 97.45. Five new test files, 47 tests (7,680 -> 7,727); rescueBundle happy path plus per-piece failures and read-only rule, readOnlySafeModeBackup and gate paths, webFileActions download/share failures, es2018Shims install and restore; no production change. Full verify:coverage still fails only the four other areas (domain, storage, components, hooks); commit 991ff64, merge a3f61fe.
+- Ref: Nothing.
+- Do not repeat: Nothing.
+
 ### 2026-12-27 13:54 CST — dana
 
 - Did: R10(a) third file landed: src/components/StorageStressPage.tsx split 1755 -> 193 lines into 20 files under src/components/storageStress/ (useStorageStressRun hook, pure helpers, ConfirmPress and 12 panels), exports and the host services prop kept; dev preview precache measured 5018 KiB under the unchanged 5021 KiB ceiling, so no budget re-record was needed after main's admin host-props refactor; keeper 4687 KiB unchanged; commit 681de6c, merge d09e5c0.
