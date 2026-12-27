@@ -32,17 +32,6 @@ export function economicsReport(ctx: ReportContext, helpers: ReportBodyHelpers):
     isSameSpecies(pl.species, speciesProfile.name)
   );
 
-  const econSummary = evaluateSpeciesEconomicsSummary({
-    animals: speciesAnimals,
-    breedings: speciesBreedings,
-    ledgerEntries: speciesLedger,
-    feedBatches: speciesFeedBatches,
-    processingLogs: speciesProcessing,
-    currencyCode,
-    dateFromIso,
-    dateToIso,
-  });
-
   const filteredLedger = speciesLedger
     .filter((e) => {
       if (!isIsoWithinRange(e.dateIso, dateFromIso, dateToIso)) return false;
@@ -52,6 +41,18 @@ export function economicsReport(ctx: ReportContext, helpers: ReportBodyHelpers):
       return filter === 'All';
     })
     .sort((a, b) => (b.dateIso || '').localeCompare(a.dateIso || ''));
+  const filteredAnimals = speciesAnimals.filter((a) => matchesFilter(a));
+
+  const econSummary = evaluateSpeciesEconomicsSummary({
+    animals: filteredAnimals,
+    breedings: speciesBreedings,
+    ledgerEntries: filteredLedger,
+    feedBatches: speciesFeedBatches,
+    processingLogs: speciesProcessing,
+    currencyCode,
+    dateFromIso,
+    dateToIso,
+  });
 
   const rows: ReportRow[] = filteredLedger.map((e) => {
     const linkedAnimal = e.linkedAnimalId ? animalById.get(e.linkedAnimalId) : undefined;
@@ -74,7 +75,7 @@ export function economicsReport(ctx: ReportContext, helpers: ReportBodyHelpers):
 
   // Also append computed animal P&L highlights when no manual ledger entries matched
   const animalMargins = computeAnimalProfitMargins({
-    animals: speciesAnimals.filter((a) => matchesFilter(a)),
+    animals: filteredAnimals,
     breedings: speciesBreedings,
     ledgerEntries: speciesLedger,
     feedBatches: speciesFeedBatches,

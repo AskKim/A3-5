@@ -69,7 +69,6 @@ import {
 import { StorageAdapter } from '../storage/storageAdapter';
 import {
   getAdjustedNowIsoUtc,
-  getEffectiveOnlineStatus,
   isQuotaExceededError,
   isStorageFullBannerDismissed,
   readStorageFullKnown,
@@ -98,7 +97,6 @@ import type { PendingGoogleCalendarSync } from '../domain/calendarExport';
 import {
   clearPhotoCache,
   forgetPhoto,
-  rememberPhoto,
   usePhotoCache,
 } from './workspaceStore/usePhotoCache';
 import {
@@ -110,7 +108,6 @@ import { useCareLogActions } from './workspaceStore/useCareLogActions';
 import { useSpeciesOrdering } from './workspaceStore/useSpeciesOrdering';
 import { useSettingsActions } from './workspaceStore/useSettingsActions';
 import { useSpeciesDataActions } from './workspaceStore/useSpeciesDataActions';
-import { useTaskCalendarActions } from './workspaceStore/useTaskCalendarActions';
 import { useShowAndFeedActions } from './workspaceStore/useShowAndFeedActions';
 import { useDiagnosticsMaintenance } from './workspaceStore/useDiagnosticsMaintenance';
 import { useSpeciesSelection } from './workspaceStore/useSpeciesSelection';
@@ -144,10 +141,10 @@ import { useSyncConflictDismissal } from './workspaceStore/useSyncConflictDismis
 import { useSyncConflictResolution } from './workspaceStore/useSyncConflictResolution';
 import { useRollingBackupActions } from './workspaceStore/useRollingBackupActions';
 import { useOpfsColdOffload } from './workspaceStore/useOpfsColdOffload';
-import { useEntityAdapters } from './workspaceStore/useEntityAdapters';
 import { useSyncOutbox } from './workspaceStore/useSyncOutbox';
+import { useAnimalAndBreedingActions } from './workspaceStore/useAnimalAndBreedingActions';
+import { useMemoAndTaskActions } from './workspaceStore/useMemoAndTaskActions';
 import { useStorePersistence } from './workspaceStore/useStorePersistence';
-import { useBreedingAndTasks } from './workspaceStore/useBreedingAndTasks';
 import { useSpeciesProfileActions } from './workspaceStore/useSpeciesProfileActions';
 import { useBackupReminderActions } from './workspaceStore/useBackupReminderActions';
 import {
@@ -471,18 +468,6 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     []
   );
 
-  /** Opens the shared All species memo pad directly, from Home or the memo scope dropdown. */
-  const openAllSpeciesMemo = useCallback(() => {
-    setMemoScope('all');
-    setRoute('memo');
-  }, []);
-
-  /** Shell navigation always returns the memo pad to the active species pad. */
-  const setRouteWithMemoReset = useCallback((next: WorkspaceRoute) => {
-    setMemoScope('species');
-    setRoute(next);
-  }, []);
-
   const { baseSpeciesData, conflictsBySpeciesAnimalId, coiByAnimalId } = useSpeciesSelection({
     snapshot,
     activeSpeciesName,
@@ -742,90 +727,18 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     setRoute,
   });
 
-  // =============================================================================================
-  // Entity adapters: animals, photos, cages and shared CRUD
-  // =============================================================================================
+  const [entity, breeding] = useAnimalAndBreedingActions(
+    sliceCorePorts, adapterRef, snapshot, activeSpeciesName, reloadFromAdapterSilently,
+    photoCacheRef, saveSafetyRollingBackup, selectedAnimalId, pedigreeAnimalId,
+    setSelectedAnimalId, setPedigreeAnimalId, offloadAnimalsRef, setPendingCalendarSync
+  );
+  const entityCrudPorts = entity.entityCrudPorts;
 
-  const {
-    saveAnimal,
-    archiveAnimals,
-    deleteAnimalsBatch,
-    deleteAnimal,
-    addOptimizedAnimalPhotos,
-    setPrimaryAnimalPhoto,
-    updateAnimalPhotoCaption,
-    deleteAnimalPhoto,
-    entityCrudPorts,
-    saveCage,
-    deleteCage,
-    assignAnimalToCage,
-    ignoreAnimalConflicts,
-    restoreAnimalConflictAlert,
-  } = useEntityAdapters({
-    ...sliceCorePorts,
-    adapterRef,
-    snapshot,
-    reloadFromAdapterSilently,
-    rememberPhoto: (photoId, dataUrl) => rememberPhoto(photoCacheRef, photoId, dataUrl),
-    forgetPhoto: (photoId) => forgetPhoto(photoCacheRef, photoId),
-    saveSafetyRollingBackup,
-    selectedAnimalId,
-    pedigreeAnimalId,
-    setSelectedAnimalId,
-    setPedigreeAnimalId,
-    isOpfsSupported: () => isOpfsSupported(),
-    getOffloadAnimals: () => offloadAnimalsRef.current,
-  });
-
-  // =============================================================================================
-  // Breeding and tasks
-  // =============================================================================================
-
-  const {
-    logBreedingWithCascade,
-    updateBreedingOutcome,
-    saveImportedBreedings,
-    recalculateBreedingPostBirthTasks,
-    completeBreedingTaskWithOutcome,
-    deleteBreeding,
-    saveTask,
-  } = useBreedingAndTasks({
-    ...sliceCorePorts,
-    snapshot,
-    activeSpeciesName,
-    adapterRef,
-    entityCrudPorts,
-    isOnline: getEffectiveOnlineStatus,
-    setPendingCalendarSync: (payload) => setPendingCalendarSync(payload),
-  });
-
-  const {
-    exportTasksToCalendar,
-    connectGoogleCalendar,
-    disconnectGoogleCalendar,
-    refreshGoogleCalendars,
-    confirmGoogleCalendarSync,
-    fallbackPendingCalendarSyncToIcs,
-    cancelPendingCalendarSync,
-    copyTaskAppLink,
-    toggleTaskCompleted,
-    rescheduleTask,
-    applySmartTaskEscalations,
-    deleteTask,
-    deleteTasks,
-  } = useTaskCalendarActions({
-    ...sliceCorePorts,
-    entityCrudPorts,
-    adapterRef,
-    snapshot,
-    pendingCalendarSync,
-    setPendingCalendarSync,
-    setGoogleSyncBusy,
-    setGoogleAuthConnected,
-    setGoogleUserEmail,
-    setGoogleCalendars,
-    setErrorMessage,
-  });
+  const [openAllSpeciesMemo, setRouteWithMemoReset, task] = useMemoAndTaskActions(
+    sliceCorePorts, entityCrudPorts, adapterRef, snapshot, pendingCalendarSync,
+    setPendingCalendarSync, setGoogleSyncBusy, setGoogleAuthConnected, setGoogleUserEmail,
+    setGoogleCalendars, setErrorMessage, setMemoScope, setRoute
+  );
 
   // =============================================================================================
   // Care logs
@@ -1248,13 +1161,13 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     moveSpeciesHubBlock,
     deleteSpeciesProfile,
     exportTimestampedSpeciesBackup,
-    saveAnimal,
-    ignoreAnimalConflicts,
-    restoreAnimalConflictAlert,
-    archiveAnimals,
-    deleteAnimalsBatch,
+    saveAnimal: entity.saveAnimal,
+    ignoreAnimalConflicts: entity.ignoreAnimalConflicts,
+    restoreAnimalConflictAlert: entity.restoreAnimalConflictAlert,
+    archiveAnimals: entity.archiveAnimals,
+    deleteAnimalsBatch: entity.deleteAnimalsBatch,
     migrateAnimalsSpecies,
-    addOptimizedAnimalPhotos,
+    addOptimizedAnimalPhotos: entity.addOptimizedAnimalPhotos,
     loadAnimalPhotoDataUrl,
     loadAnimalPhotoDataUrlsBatch,
     // Drops one photo's payload from the cache. The herd screen calls it when a profile is left, so a
@@ -1265,22 +1178,22 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     hydrateSnapshotForExport,
     loadPedigreeNeighborhood,
     checkPedigreeBranchesHaveAncestors,
-    setPrimaryAnimalPhoto,
-    updateAnimalPhotoCaption,
-    deleteAnimalPhoto,
-    deleteAnimal,
-    saveCage,
-    deleteCage,
-    assignAnimalToCage,
-    logBreedingWithCascade,
-    updateBreedingOutcome,
-    saveImportedBreedings,
-    recalculateBreedingPostBirthTasks,
-    completeBreedingTaskWithOutcome,
-    deleteBreeding,
-    saveTask,
-    exportTasksToCalendar,
-    copyTaskAppLink,
+    setPrimaryAnimalPhoto: entity.setPrimaryAnimalPhoto,
+    updateAnimalPhotoCaption: entity.updateAnimalPhotoCaption,
+    deleteAnimalPhoto: entity.deleteAnimalPhoto,
+    deleteAnimal: entity.deleteAnimal,
+    saveCage: entity.saveCage,
+    deleteCage: entity.deleteCage,
+    assignAnimalToCage: entity.assignAnimalToCage,
+    logBreedingWithCascade: breeding.logBreedingWithCascade,
+    updateBreedingOutcome: breeding.updateBreedingOutcome,
+    saveImportedBreedings: breeding.saveImportedBreedings,
+    recalculateBreedingPostBirthTasks: breeding.recalculateBreedingPostBirthTasks,
+    completeBreedingTaskWithOutcome: breeding.completeBreedingTaskWithOutcome,
+    deleteBreeding: breeding.deleteBreeding,
+    saveTask: breeding.saveTask,
+    exportTasksToCalendar: task.exportTasksToCalendar,
+    copyTaskAppLink: task.copyTaskAppLink,
     highlightedTaskId,
     setHighlightedTaskId,
     highlightedCageId,
@@ -1291,17 +1204,17 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     googleSyncBusy,
     pendingCalendarSync,
     setPendingCalendarSync,
-    connectGoogleCalendar,
-    disconnectGoogleCalendar,
-    refreshGoogleCalendars,
-    confirmGoogleCalendarSync,
-    fallbackPendingCalendarSyncToIcs,
-    cancelPendingCalendarSync,
-    toggleTaskCompleted,
-    rescheduleTask,
-    applySmartTaskEscalations,
-    deleteTask,
-    deleteTasks,
+    connectGoogleCalendar: task.connectGoogleCalendar,
+    disconnectGoogleCalendar: task.disconnectGoogleCalendar,
+    refreshGoogleCalendars: task.refreshGoogleCalendars,
+    confirmGoogleCalendarSync: task.confirmGoogleCalendarSync,
+    fallbackPendingCalendarSyncToIcs: task.fallbackPendingCalendarSyncToIcs,
+    cancelPendingCalendarSync: task.cancelPendingCalendarSync,
+    toggleTaskCompleted: task.toggleTaskCompleted,
+    rescheduleTask: task.rescheduleTask,
+    applySmartTaskEscalations: task.applySmartTaskEscalations,
+    deleteTask: task.deleteTask,
+    deleteTasks: task.deleteTasks,
     addCareLog,
     updateCareLog,
     commitBenchEntry,

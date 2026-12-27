@@ -27,8 +27,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | Id | Screen | Keeper sentence / gap | Status |
 | --- | --- | --- | --- |
 | `SLOW-FIRST-LOAD-STUCK-74` | First load (`/`) | "On a cold first load when the app files time out, I only see `Loading… please wait.` forever; no error card and no button to recover." | Open, not fixed. |
-| `SLOW-UPDATE-FALSE-VERIFIED-74` | Development → Runtime & Sync → App Update Policy & Release Gate Inspector | "After 21 seconds it says `Verified remote version.json & status.json manifests.` while the header says `No Internet` and the panel says `Status: Unreachable / Captive Portal`." | Open, not fixed. |
-| `CAPTIVE-PORTAL-NO-WARNING-74` | Home (`/`) and Herd (`/herd/`) | "On a Wi-Fi sign-in portal the cached app opens and shows no warning that the network is captive or unreachable." | Open, not fixed. |
+| `SLOW-UPDATE-FALSE-VERIFIED-74` | Development → Runtime & Sync → App Update Policy & Release Gate Inspector | "After 21 seconds it says `Verified remote version.json & status.json manifests.` while the header says `No Internet` and the panel says `Status: Unreachable / Captive Portal`." | Fixed. |
+| `CAPTIVE-PORTAL-NO-WARNING-74` | Home (`/`) and Herd (`/herd/`) | "On a Wi-Fi sign-in portal the cached app opens and shows no warning that the network is captive or unreachable." | Fixed. |
 
 ## Cause notes, no fix in this run
 

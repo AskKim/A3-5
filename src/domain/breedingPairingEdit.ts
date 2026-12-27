@@ -20,7 +20,7 @@ import {
 } from './taskMaster';
 import { buildSpeciesHerdMap, calculatePairingCoi } from './pedigreeCalculator';
 import {
-  createOutboxOperation,
+  buildTaskDeleteOperations,
   diffEntityFieldsToOperations,
   STALE_RECORD_SAVE_NOTICE,
   type SyncOperation,
@@ -334,20 +334,13 @@ export default async function updateBreedingPairingAction(
       if (choreSync.removedTaskIds.length > 0) {
         await deps.adapter.deleteTasksBatch(choreSync.removedTaskIds);
         const removedIds = new Set(choreSync.removedTaskIds);
-        for (const ct of (currentSnapshot.tasks ?? []).filter((t) => removedIds.has(t.id))) {
-          ops.push(
-            createOutboxOperation({
-              entityType: 'task',
-              entityUuid: ct.id,
-              deviceId: deps.deviceId,
-              logicalCounter: deps.allocateNextLogicalCounter(),
-              fieldName: '__delete__',
-              newValue: true,
-              timestamp: ts,
-              recordRev: deps.nextEntityRev(ct.id, ct._rev),
-            })
-          );
-        }
+        ops.push(
+          ...buildTaskDeleteOperations(
+            (currentSnapshot.tasks ?? []).filter((t) => removedIds.has(t.id)),
+            deps,
+            ts
+          )
+        );
       }
 
       await deps.recordOutboxOps(ops);

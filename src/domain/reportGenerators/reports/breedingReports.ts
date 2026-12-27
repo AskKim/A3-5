@@ -12,17 +12,8 @@
  */
 import { ReportRow } from '../reportTypes';
 import { AnimalCarrierLineageAnalysis, analyzeAnimalCarrierLineage, analyzePairingCarrierRisksFromAnalyses } from '../../carrierGenetics';
-import { Animal, formatBreedingStatusForSpecies, formatCurrencyCents, formatReadableDate, formatWeight, isAnimalAvailableForBreeding } from '../../models';
-
-function formatKeeperBreedingStatus(
-  status: Parameters<typeof formatBreedingStatusForSpecies>[0],
-  sp?: Parameters<typeof formatBreedingStatusForSpecies>[1]
-): string {
-  if (status === 'Planned') return 'Planned pairing';
-  if (status === 'Palpated Positive') return 'Pregnancy check confirmed';
-  if (status === 'Missed') return 'Missed or slipped';
-  return formatBreedingStatusForSpecies(status, sp);
-}
+import { Animal, formatCurrencyCents, formatReadableDate, formatWeight, isAnimalAvailableForBreeding } from '../../models';
+import { formatKeeperBreedingStatus } from '../../pairingLabel';
 import { evaluateLitterSurvivalAndMilestones } from '../../growthAnalytics';
 import { createSpeciesCoiEvaluator } from '../../pedigreeCalculator';
 import { isIsoWithinRange, formatAnimalRef, formatWeightRatePerDay } from '../reportHelpers';

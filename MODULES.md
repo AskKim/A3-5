@@ -7,18 +7,18 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 955
-- **Reusable Framework (non-content-specific):** 111 (11.6%)
+- **Total Non-Test Source Modules:** 966
+- **Reusable Framework (non-content-specific):** 111 (11.5%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 19
-- **Content-Specific Modules:** 844 (88.4%)
-  - Domain Engines (`src/domain/`): 199
+- **Content-Specific Modules:** 855 (88.5%)
+  - Domain Engines (`src/domain/`): 203
   - App Composition & Configs (`src/app/`): 64
   - Storage Adapters & Workers (`src/storage/`): 50
   - Native Bridge (`src/native/`): 1
-  - State Store Hook (`src/hooks/`): 116
-  - UI Screens & Modals (`src/components/`): 409
+  - State Store Hook (`src/hooks/`): 119
+  - UI Screens & Modals (`src/components/`): 413
   - Root Entry & Styles (`src/`): 5
 
 ```bash
@@ -164,9 +164,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (844)
+## 2. Content-Specific Modules (855)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (199)
+### Domain Engines & Compatibility Facades (`src/domain/`) (203)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -271,6 +271,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/models.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/models/animalEditorGuards.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/models/breedingDateRules.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/models/breedingOutcomePatch.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/models/clientRecords.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/models/helpers.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/models/herdRecords.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -356,6 +357,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/syncOutbox/conflictTypes.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/syncOutbox/diffing.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/syncOutbox/merge.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/syncOutbox/taskDeleteOperations.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/syncRetention.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/taskListPrint.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/taskMaster.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -365,8 +367,10 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/themePaletteGoogle.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/themePalettePrint.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/upgradeGate.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/vaultKindLabels.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/withdrawalHoldPoster.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/woolFiber.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/workspaceBackupHeader.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/workspaceBackupParsing.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/workspaceTidy.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 
@@ -500,7 +504,7 @@ npx tsx scripts/list-modules.ts --check
 | --- | --- |
 | `src/native/pedigreeBridge.ts` | Content-specific native Android/iOS WebView container bridge (`pedigreeNative`), consumed via `@engine/bridge` contracts. |
 
-### Content-Specific State Controller Hook (`src/hooks/`) (116)
+### Content-Specific State Controller Hook (`src/hooks/`) (119)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -509,6 +513,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/useRouteChrome.ts` | Content-specific application state hook. |
 | `src/hooks/useSpeciesReset.ts` | Content-specific application state hook. |
 | `src/hooks/useTabListKeyboard.ts` | Content-specific application state hook. |
+| `src/hooks/useTodayDateIso.ts` | Content-specific application state hook. |
 | `src/hooks/useWorkspaceStore.ts` | Content-specific Zustand/React workspace state store orchestrating species isolation, breeding chore cascades, and persistence. |
 | `src/hooks/workspaceStore/animalCrudUnits.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/animalsCrudDeps.ts` | Content-specific application state hook. |
@@ -573,6 +578,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/taskCalendarActionDeps.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/taskCalendarUnits.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useAlertDismissals.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/useAnimalAndBreedingActions.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useAnimalsCrud.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useBackupExports.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useBackupFileTransfers.ts` | Content-specific application state hook. |
@@ -588,6 +594,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/useDiagnosticsMaintenance.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useEntityAdapters.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useIdleMaintenance.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/useMemoAndTaskActions.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useOpfsColdOffload.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useOpfsVaultActions.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/usePedigreeLookup.ts` | Content-specific application state hook. |
@@ -621,7 +628,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/workspaceStoreConcerns.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceStoreTypes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (409)
+### Content-Specific UI Screens & Modals (`src/components/`) (413)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -811,7 +818,10 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/herd/useHerdBreedFilters.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/herd/useHerdCareLogForm.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/herd/useHerdFilterState.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/herd/useHerdPhotoHydration.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/herd/useHerdPrintState.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/herd/useHerdScreenInteraction.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/herd/useHerdViewData.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/herd/WeightTrendSvg.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/HerdScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/herdScreenStoreProps.ts` | Content-specific React screen, panel, or modal component. |
@@ -904,6 +914,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/print-preview/PreviewStage.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/print-preview/PreviewToolbar.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/print-preview/printPreviewTypes.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/PrintPreviewButton.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/printPreviewGestures.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/PrintPreviewModal.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/PromptsDirectoryScreen.tsx` | Content-specific React screen, panel, or modal component. |

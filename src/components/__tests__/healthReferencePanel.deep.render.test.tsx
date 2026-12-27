@@ -718,12 +718,26 @@ describe('HealthReferencePanel veterinary PDF folder', () => {
         ],
       },
     });
-    expect(screen.getByText('Showing 1 PDF')).toBeTruthy();
+    await waitFor(() => expect(screen.getByText('Showing 1 PDF')).toBeTruthy());
     expect(screen.getByRole('alert').textContent).toMatch(/notes\.txt \(not a PDF\)/);
 
     fireEvent.click(screen.getByRole('button', { name: 'Open PDF' }));
     expect(await screen.findByTitle('PDF preview: picked.pdf')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Close PDF preview' }));
+  });
+
+  it('refuses a .pdf without %PDF bytes and sanitizes the skipped name', async () => {
+    renderPanel();
+    const input = screen.getByLabelText('Open local veterinary PDF files directly');
+    fireEvent.change(input, {
+      target: {
+        files: [new File(['not a pdf'], 'C:\\secret\\notes.pdf', { type: 'application/pdf' })],
+      },
+    });
+    await waitFor(() =>
+      expect(screen.getByRole('alert').textContent).toContain('C:secretnotes.pdf (not a PDF)')
+    );
+    expect(screen.queryByText('Showing 1 PDF')).toBeNull();
   });
 
   it('saves and clears the cross-browser folder location note', async () => {

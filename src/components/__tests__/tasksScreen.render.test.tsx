@@ -803,12 +803,15 @@ describe('Tasks screen', () => {
       ).toContain('min-h-11');
     }
 
-    const print = fs.readFileSync('src/components/tasks/TasksPrintButton.tsx', 'utf8');
-    expect(print).toMatch(/min-h-11 px-3 py-1 rounded-xl[\s\S]{0,700}Print task list/);
+    const print = fs.readFileSync('src/components/PrintPreviewButton.tsx', 'utf8');
+    expect(print).toMatch(/min-h-11 px-3 py-1 rounded-xl[\s\S]{0,1500}<span>\{label\}<\/span>/);
+    expect(fs.readFileSync('src/components/tasks/TasksPrintButton.tsx', 'utf8')).toMatch(
+      /label="Print task list"/
+    );
     const tick = fs.readFileSync('src/components/breeding/BreedingTickSheetPrintButton.tsx', 'utf8');
     expect(tick).toMatch(/tick-window min-h-11/);
     expect(tick).toMatch(/min-h-11 bg-transparent/);
-    expect(tick).toMatch(/min-h-11 px-3 py-1 rounded-xl[\s\S]{0,700}Breeding Tick Sheet/);
+    expect(tick).toMatch(/label="Breeding Tick Sheet"/);
     const nav = fs.readFileSync('src/components/PrimaryNav.tsx', 'utf8');
     expect(nav).toMatch(/min-h-11 min-w-11 inline-flex items-center justify-center py-1/);
     expect(fs.readFileSync('src/components/ActiveSpeciesSwitcher.tsx', 'utf8')).toContain('min-h-11 min-w-0');

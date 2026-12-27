@@ -36,8 +36,9 @@ import {
 } from '../domain/inputSanitization';
 import { strFromU8 } from 'fflate';
 import { BACKUP_UNSEALED_WARNING, checkedBackupPayload } from '../domain/backupIntegrity';
-import { parseWorkspaceBackupHeader } from '../domain/workspaceBackupParsing';
-import { ColdStoreIndexEntry, VAULT_KIND_LABELS } from '../domain/backupVault';
+import { parseWorkspaceBackupHeader } from '../domain/workspaceBackupHeader';
+import type { ColdStoreIndexEntry } from '../domain/backupVault';
+import { VAULT_KIND_LABELS } from '../domain/vaultKindLabels';
 import type { WipedStorageRecoveryContext } from '../app/ports/opfsStorage';
 import type { RollingBackupMeta } from '../app/ports/storageProtection';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
@@ -268,6 +269,8 @@ export function WipedStorageRecoveryModal({
           jsonText = await readBlobAsText(file);
           const warning = olderBackupWarning(safeName, jsonText, null);
           if (warning) {
+            setBusyAction(null);
+            setWipedNote(null);
             setPendingUpload({ kind: 'json', fileName: safeName, jsonText, warning });
             return;
           }
@@ -276,6 +279,8 @@ export function WipedStorageRecoveryModal({
           const bytes = new Uint8Array(await readBlobAsArrayBuffer(file));
           const warning = olderBackupWarning(safeName, null, bytes);
           if (warning) {
+            setBusyAction(null);
+            setWipedNote(null);
             setPendingUpload({ kind: 'zip', fileName: safeName, bytes, warning });
             return;
           }
@@ -458,7 +463,11 @@ export function WipedStorageRecoveryModal({
         </div>
 
         {busyAction !== null && wipedNote && (
-          <p role="status" aria-live="polite" className={`text-[11px] ${CL1}`}>
+          <p
+            role={busyAction === 'upload' ? undefined : 'status'}
+            aria-live="polite"
+            className={`text-[11px] ${CL1}`}
+          >
             {wipedNote}
           </p>
         )}

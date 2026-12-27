@@ -191,6 +191,56 @@ export function computeFeedAllocationCostCents(
 }
 
 /**
+ * Allocates whole cents for every feed allocation of each batch, giving the remainder to the last
+ * allocation row so one batch's rows add back to the batch cost to the cent.
+ */
+function buildFeedAllocationCostById(
+  feedAllocations: readonly FeedAllocation[],
+  batchById: Map<string, FeedBatch>
+): Map<string, number> {
+  const allocationsByBatch = new Map<string, FeedAllocation[]>();
+  for (const alloc of feedAllocations) {
+    const list = allocationsByBatch.get(alloc.feedBatchId);
+    if (list) list.push(alloc);
+    else allocationsByBatch.set(alloc.feedBatchId, [alloc]);
+  }
+  const costById = new Map<string, number>();
+  for (const batchAllocs of allocationsByBatch.values()) {
+    const batch = batchById.get(batchAllocs[0].feedBatchId);
+    const totalCost = batch ? safeCents(batch.totalCostCents) : 0;
+    const validBatch =
+      batch !== undefined &&
+      totalCost > 0 &&
+      Number.isFinite(batch.totalQuantity) &&
+      batch.totalQuantity > 0;
+    const pricedAllocs = validBatch
+      ? batchAllocs.filter(
+          (alloc) => Number.isFinite(alloc.quantity) && alloc.quantity > 0
+        )
+      : [];
+    const batchQty = batch?.totalQuantity ?? 0;
+    const allocatedQty = pricedAllocs.reduce((sum, alloc) => sum + alloc.quantity, 0);
+    const rowsTotalCents =
+      validBatch && batchQty > 0
+        ? Math.round((totalCost * allocatedQty) / batchQty)
+        : 0;
+    let allocatedCents = 0;
+    pricedAllocs.forEach((alloc, index) => {
+      const cents =
+        index === pricedAllocs.length - 1
+          ? rowsTotalCents - allocatedCents
+          : Math.ceil((totalCost * alloc.quantity) / batchQty);
+      allocatedCents += cents;
+      costById.set(alloc.id, cents);
+    });
+    for (const alloc of batchAllocs) {
+      if (!costById.has(alloc.id)) costById.set(alloc.id, 0);
+    }
+  }
+  return costById;
+}
+
+/**
  * Computes net profit/loss margins per individual animal within a species.
  */
 function isDateInRange(d: string | undefined, from: string, to: string): boolean {
@@ -218,6 +268,7 @@ export function computeAnimalProfitMargins(params: {
   const inRange = (d: string | undefined) => isDateInRange(d, from, to);
 
   const batchById = new Map(feedBatches.map((b) => [b.id, b]));
+  const feedAllocationCostById = buildFeedAllocationCostById(feedAllocations, batchById);
   const rows: AnimalProfitMarginRow[] = [];
 
   for (const animal of animals) {
@@ -264,7 +315,7 @@ export function computeAnimalProfitMargins(params: {
     for (const alloc of feedAllocations) {
       if (alloc.targetType !== 'animal' || alloc.targetId !== animal.id) continue;
       if (!inRange(alloc.dateIso)) continue;
-      allocatedFeedCostCents += computeFeedAllocationCostCents(alloc, batchById);
+      allocatedFeedCostCents += feedAllocationCostById.get(alloc.id) ?? 0;
     }
 
     let processingRevenueCents = 0;
@@ -341,6 +392,7 @@ export function computeLitterProfitMargins(params: {
   const inRange = (d: string | undefined) => isDateInRange(d, from, to);
 
   const batchById = new Map(feedBatches.map((b) => [b.id, b]));
+  const feedAllocationCostById = buildFeedAllocationCostById(feedAllocations, batchById);
   const rows: LitterProfitMarginRow[] = [];
 
   // Index once by breeding so each litter reads only its own rows, not the whole herd,
@@ -412,7 +464,7 @@ export function computeLitterProfitMargins(params: {
     let allocatedFeedCostCents = 0;
     for (const alloc of feedAllocsByBreeding.get(b.id) ?? []) {
       if (!inRange(alloc.dateIso)) continue;
-      allocatedFeedCostCents += computeFeedAllocationCostCents(alloc, batchById);
+      allocatedFeedCostCents += feedAllocationCostById.get(alloc.id) ?? 0;
     }
 
     let processingRevenueCents = 0;
@@ -595,17 +647,27 @@ export function evaluateSpeciesEconomicsSummary(params: {
       ? Math.round(((netProfitCents / totalRevenueCents) * 100) * 10) / 10
       : null;
 
-  const expenseBreakdown: ExpenseCategoryBreakdownItem[] = Array.from(expenseByCat.entries())
+  const expenseRows = Array.from(expenseByCat.entries())
     .map(([categoryKey, info]) => ({
       categoryKey,
       label: info.label,
       amountCents: info.amountCents,
-      sharePercent:
+      shareTenths:
         totalExpenseCents > 0
-          ? Math.round(((info.amountCents / totalExpenseCents) * 100) * 10) / 10
+          ? Math.round((info.amountCents / totalExpenseCents) * 1000)
           : 0,
     }))
     .sort((a, b) => b.amountCents - a.amountCents);
+  if (totalExpenseCents > 0 && expenseRows.length > 0) {
+    const totalTenths = expenseRows.reduce((sum, item) => sum + item.shareTenths, 0);
+    expenseRows[0].shareTenths += 1000 - totalTenths;
+  }
+  const expenseBreakdown: ExpenseCategoryBreakdownItem[] = expenseRows.map(
+    ({ shareTenths, ...item }) => ({
+      ...item,
+      sharePercent: shareTenths / 10,
+    })
+  );
 
   return {
     currencyCode,

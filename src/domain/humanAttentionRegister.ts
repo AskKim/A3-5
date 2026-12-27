@@ -1167,7 +1167,7 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         note:
           'HERD-NOBREED-FILTER-1 landed on 2026-12-18; the phone test list is in `AskKim/buffy` `agent/PHONE_TEST_LIST.md` and is not in this repo.',
         evidence: [
-          { path: 'src/components/HerdScreen.tsx', contains: 'No breed (${noBreedCount})' },
+          { path: 'src/components/herd/useHerdViewData.ts', contains: 'No breed (${noBreedCount})' },
           {
             path: 'src/components/__tests__/herdRegistry.render.test.tsx',
             contains: 'HERD-NOBREED-FILTER-1: adds a No breed option',
@@ -1724,7 +1724,7 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         note: 'OWNER-CALLS-2026-12-23 row B3; raised at one-thing-two-names-2026-12-23.md:52; touches src/domain/backupVault.ts:77; src/components/UnifiedBackupVaultPanel.tsx:402',
         evidence: [
           { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| B3 |' },
-          { path: 'src/domain/backupVault.ts', contains: 'Monthly Backup Copy' },
+          { path: 'src/domain/vaultKindLabels.ts', contains: 'Monthly Backup Copy' },
         ],
       },
       {

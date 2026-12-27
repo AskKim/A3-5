@@ -52,7 +52,7 @@ export function rosterReport(ctx: ReportContext, helpers: ReportBodyHelpers): Re
   const nonAdultCount = roster.length - adultCount;
   // The roster lists the working herd only. Name that scope and what it hides in the Herd
   // screen's own words, so `Filter: All` cannot read as every animal in the species.
-  const activeCount = speciesAnimals.filter((a) => isAnimalActive(a)).length;
+  const activeCount = speciesAnimals.filter((a) => isAnimalActive(a) && matchesFilter(a)).length;
   const hiddenFromActive = describeAnimalsHiddenFromActive(speciesAnimals);
   const scopeNote = [`Active (${activeCount})`, hiddenFromActive].filter(Boolean).join(' · ');
 

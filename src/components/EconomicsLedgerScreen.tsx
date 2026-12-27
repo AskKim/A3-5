@@ -31,7 +31,7 @@ import {
   getLedgerCategoryLabel,
 } from '../domain/economicsLedger';
 
-import { SLUG_NON_ALNUM_PATTERN, foldSearchText, sanitizeSafeRasterImageDataUrl } from '../domain/inputSanitization';
+import { SLUG_NON_ALNUM_PATTERN, foldSearchText, isImageFileLike, sanitizeSafeRasterImageDataUrl } from '../domain/inputSanitization';
 import {
   WorkspaceSettings,
   generateUuid,
@@ -159,7 +159,7 @@ export function EconomicsLedgerScreen({
   const [projectError, setProjectError] = useState<string | null>(null);
   const [confirmDeleteProjectId, setConfirmDeleteProjectId] = useState<string | null>(null);
   const [expandedFeedProjectId, setExpandedFeedProjectId] = useState<string | null>(null);
-  const [feedLogDateIso, setFeedLogDateIso] = useState(todayDateIso());
+  const [feedLogDateIso, setFeedLogDateIso] = useState<string | null>(null);
   const [feedLogType, setFeedLogType] = useState('');
   const [feedLogQty, setFeedLogQty] = useState('');
   const [feedLogUnit, setFeedLogUnit] = useState('lbs');
@@ -362,6 +362,10 @@ export function EconomicsLedgerScreen({
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
+    if (!isImageFileLike(file)) {
+      setLedgerError('Please choose a receipt image (JPG, PNG, or WebP).');
+      return;
+    }
     setLedgerError(null);
     setReceiptBusy(true);
     try {
@@ -672,7 +676,7 @@ export function EconomicsLedgerScreen({
           deleteLock,
           expandedFeedProjectId,
           feedLogCost,
-          feedLogDateIso,
+          feedLogDateIso: feedLogDateIso ?? todayDateIso(),
           feedLogQty,
           feedLogSubmitLock,
           feedLogType,

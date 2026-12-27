@@ -52,9 +52,7 @@ import {
   showLegsEntryMessage,
 } from '../domain/models/animalEditorGuards';
 import { hasShowWithJudgeResult } from '../domain/showResults';
-import {
-  todayDateIso,
-} from '../domain/models/helpers';
+import { useTodayDateIso } from '../hooks/useTodayDateIso';
 import {
   AnimalSaveDraft,
   ConcurrentEditConflictError,
@@ -177,6 +175,18 @@ export function AnimalEditorModal({
   onOpenRecoveryBackups,
   onClose,
 }: AnimalEditorModalProps) {
+  const todayIso = useTodayDateIso();
+  const lastTodayRef = useRef(todayIso);
+  useEffect(() => {
+    const previousToday = lastTodayRef.current;
+    lastTodayRef.current = todayIso;
+    // A new animal's auto-filled status date follows the corrected today until the keeper edits it.
+    if (!initialAnimal && previousToday !== todayIso) {
+      for (const setDate of [setSoldDateIso, setDeceasedDateIso, setCullDateIso]) {
+        setDate((current: string) => (current === previousToday ? todayIso : current));
+      }
+    }
+  }, [todayIso, initialAnimal]);
   const modalState = useAnimalEditorModalState({
     a: initialAnimal,
     b: workspaceRestoreAtIso,
@@ -320,6 +330,12 @@ export function AnimalEditorModal({
         (status === 'Sold' || status === 'Deceased') &&
         !wasRetired &&
         !initialAnimal?.offloadedColdKey;
+      const statusClearsArchived =
+        Boolean(initialAnimal && initialAnimal.status !== status) &&
+        (status === 'Active' ||
+          status === 'Junior' ||
+          status === 'Kit' ||
+          status === 'Retired');
 
       let savedResult: string | null | void = undefined;
       try {
@@ -336,7 +352,7 @@ export function AnimalEditorModal({
             variety: variety.trim(),
             sex,
             status,
-            archived,
+            archived: statusClearsArchived ? false : archived,
             needsAttention,
             // Add anyway sets the marker; editing the number is what clears it.
             needsFixLater:
@@ -474,7 +490,7 @@ export function AnimalEditorModal({
       nameInputRef.current?.focus();
       return;
     }
-    const futureBirthError = futureBirthDateMessage(birthDateIso, todayDateIso());
+    const futureBirthError = futureBirthDateMessage(birthDateIso, todayIso);
     if (futureBirthError || birthDateError) {
       setSubmitGuardError(futureBirthError);
       birthMonthInputRef.current?.focus();

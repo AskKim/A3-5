@@ -40,6 +40,7 @@ import type { ShareablePedigreeCardOptions } from '../../domain/shareablePedigre
 import type { SpeciesMigrationOptions } from '../../domain/speciesMigration';
 import type { ThermalCageCardOptions } from '../../domain/syncAndExports/thermalCageCard';
 import { generatePetBirthCertificateHtml } from '../../domain/alternativeCertificates';
+import { useTodayDateIso } from '../../hooks/useTodayDateIso';
 
 type PetBirthCertificateOptions = NonNullable<Parameters<typeof generatePetBirthCertificateHtml>[4]>;
 type Setter<T> = (value: T | ((prev: T) => T)) => void;
@@ -147,6 +148,7 @@ export interface HerdOverlaysDeps {
 export type HerdOverlaysProps = HerdOverlaysDeps;
 
 export function HerdOverlays({ deps }: { deps: HerdOverlaysDeps }) {
+  useTodayDateIso();
   const {
     previewDoc,
     settings,

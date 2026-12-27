@@ -68,8 +68,8 @@ export function DevelopmentHeader({ engineName, onBackToSettings, onOpenImportEx
             </button>
           </div>
           <p className={`${CLASSES.A} leading-relaxed max-w-3xl`}>
-            Isolated operational diagnostics, OPFS namespace &amp; quota telemetry, connectivity/clock
-            governors, browser capability matrix, sync outbox inspection, and phrase-gated resets.
+            Diagnostics, OPFS quota telemetry, connectivity/clock governors, browser capability,
+            sync outbox and phrase-gated resets.
           </p>
         </div>
 

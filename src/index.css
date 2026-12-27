@@ -850,7 +850,7 @@ body:has([data-g]) [aria-label='Settings'] {
 .bc-opts > input {
   flex: 1 1 100%;
   min-height: 44px;
-  padding-inline: 0.25rem;
+  padding-inline: 0.625rem;
 }
 
 /* 320 px pedigree canvas: one card column snaps so neither viewport edge rests cutting a card
@@ -1022,7 +1022,7 @@ body:has([data-g]) [aria-label='Settings'] {
   }
 
   .bc-opts {
-    margin-inline: -0.75rem;
+    margin-inline: 0;
   }
 
   .print-preview-panel > * {
@@ -1405,17 +1405,13 @@ body:has([data-g]) [aria-label='Settings'] {
 
 @media (max-width: 15rem) {
   .ped-toolbar {
-    margin-inline: -0.5rem;
+    margin-inline: 0;
   }
 }
 
 @media (max-width: 8rem) {
   .ped-toolbar {
-    margin-inline: -0.75rem;
-  }
-
-  #pedigree-subject-select {
-    font-size: 2.8px !important;
+    margin-inline: 0;
   }
 }
 
@@ -2122,6 +2118,15 @@ html.pedigree-low-power [class*='backdrop-blur'] {
     background: #ffffff !important;
     background-color: #ffffff !important;
     color: #000000 !important;
+    /* Print uses the light workspace palette even when dark mode is on. */
+    --workspace-canvas: #f2e9da;
+    --workspace-surface: #faf5eb;
+    --workspace-subtle: #e6dac6;
+    --workspace-border: #cfc0a8;
+    --workspace-control-border: #81796f;
+    --workspace-ink: #241e18;
+    --workspace-muted: #63584a;
+    --workspace-placeholder: #6f6962;
   }
 
   * {
@@ -2137,17 +2142,32 @@ html.pedigree-low-power [class*='backdrop-blur'] {
     print-color-adjust: exact !important;
   }
 
-  /* With the print preview open, print media carries only its sheet: hide the app shell and the
-     modal chrome, and show the preview document at full page width with no frame. */
+  /* Direct Ctrl+P has no print preview: hide the app shell chrome and overlays, remove the shell
+     spacing, and print only the route content. The preview rules stay scoped to
+     body.print-preview-open so the in-app preview still prints only its sheet. */
+  body:not(.print-preview-open) > #root > div > :not(main),
+  body:not(.print-preview-open) :is(.skip-link, #main-content nav, #page-title, #main-content button),
   body.print-preview-open #root *:not(.print-preview-dialog):not(.print-preview-dialog *):not(:has(.print-preview-dialog)),
   body.print-preview-open .print-preview-panel > *:not(.print-preview-stage) {
     display: none !important;
   }
 
+  body:not(.print-preview-open) > #root > div,
+  body:not(.print-preview-open) #main-content {
+    display: block !important;
+    min-height: 0 !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  /* With the print preview open, print media carries only its sheet: hide the app shell and the
+     modal chrome, and show the preview document at full page width with no frame. */
+  body:not(.print-preview-open) > #root > div,
+  body:not(.print-preview-open) #main-content,
   body.print-preview-open #root,
   body.print-preview-open #root *:has(.print-preview-dialog) {
     background: #ffffff !important;
-    background-color: #ffffff !important;
     box-shadow: none !important;
   }
 

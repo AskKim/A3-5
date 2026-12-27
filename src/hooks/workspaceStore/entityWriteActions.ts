@@ -10,6 +10,7 @@
  * path.
  */
 import { analyzeWorkspaceAnimalConflicts } from '../../domain/animalConflicts';
+import { normalizeCageLabelKey } from '../../domain/alerts';
 import {
   type Animal,
   type AnimalConflictKind,
@@ -132,7 +133,7 @@ export async function assignAnimalToCageAction(
     const target = currentSnapshot?.animals.find((a) => a.id === animalId);
     if (!target || target.offloadedColdKey) return false;
     const cleanLabel = nextCageLabel.trim();
-    if (target.cageLocation.trim() === cleanLabel) return true;
+    if (normalizeCageLabelKey(target.cageLocation) === normalizeCageLabelKey(cleanLabel)) return true;
     const ts = deps.nowIsoUtc();
     const rev = deps.nextEntityRev(target.id, target._rev);
     const updated: Animal = {
