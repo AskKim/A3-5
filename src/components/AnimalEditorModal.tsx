@@ -81,7 +81,7 @@ import {
 import {
   parseWeightInputToGrams,
 } from '../domain/models/weightInput';
-import { clearFormDraft, readFormDraft, writeFormDraft } from '../domain/models/helpers';
+import { animalEditorDraftKey, clearFormDraft, readFormDraft, writeFormDraft } from '../domain/models/helpers';
 import {
   ANIMAL_EDITOR_DRAFT_FIELD_COUNT,
   ANIMAL_EDITOR_LEGACY_DRAFT_FIELD_COUNT,
@@ -250,7 +250,11 @@ export function AnimalEditorModal({
   const openedSnapshotRef = useRef(typedSnapshot);
   // Draft recovery: typed fields persist on this device across a refresh or interruption, and
   // come back with a notice. Saving or discarding clears the draft; photos are not drafted.
-  const draftKey = `animal-editor:${speciesProfile.name}:${initialAnimal?.id ?? 'new'}`;
+  const draftKey = animalEditorDraftKey(
+    workspaceRestoreAtIso,
+    speciesProfile.name,
+    initialAnimal?.id ?? 'new'
+  );
   const [draftRestored, setDraftRestored] = useState(false);
   const draftCheckedRef = useRef(false);
   useEffect(() => {

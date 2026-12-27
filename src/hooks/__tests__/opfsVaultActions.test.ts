@@ -88,6 +88,7 @@ function makeDeps(over: Partial<OpfsVaultDeps> = {}) {
       calls.push('syncState');
     }),
     clearWipedRecoveryContext: vi.fn(),
+    getActiveSpeciesName: () => 'Rabbit',
     setActiveSpeciesName: vi.fn(),
     reloadFromAdapter: vi.fn(async () => {
       calls.push('reload');
@@ -356,6 +357,20 @@ describe('restoreOpfsVaultBackupAction', () => {
     expect(replaced.settings.lastBackupMeta).toBeUndefined();
     expect(deps.setActiveSpeciesName).toHaveBeenCalledWith('Guinea Pig');
     expect(deps.clearWipedRecoveryContext).toHaveBeenCalledTimes(1);
+  });
+
+  it('puts the old species back when verification fails', async () => {
+    const { deps } = makeDeps({
+      getActiveSpeciesName: () => 'Old Species',
+      readCommittedSnapshot: vi.fn(async () => snapshotOf(1)),
+    });
+
+    await expect(restoreOpfsVaultBackupAction(deps, 'k')).rejects.toThrow(
+      /Restore.*verification failed/
+    );
+
+    expect(deps.setActiveSpeciesName).toHaveBeenCalledWith('Old Species');
+    expect(deps.reloadFromAdapter).toHaveBeenCalled();
   });
 
   it('notes a schema migration in the toast', async () => {

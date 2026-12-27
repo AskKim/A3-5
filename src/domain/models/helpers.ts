@@ -151,6 +151,7 @@ export {
 } from './helpers/carrierTraits';
 
 export {
+  animalEditorDraftKey,
   clearFormDraft,
   defaultStorage,
   listFormDrafts,

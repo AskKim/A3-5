@@ -65,7 +65,8 @@ import { HerdBulkActionBar } from './herd/HerdBulkActionBar';
 import { isModulePanelOn } from '../app/moduleHiderIds';
 import { ModuleOwned } from './ModuleOwned';
 import { HerdCarrierFilter } from './herd/HerdCarrierFilter';
-import { HerdListCard, herdListScrollMemory } from './herd/HerdListCard';
+import { HerdListCard } from './herd/HerdListCard';
+import { herdListScrollMemory } from '../hooks/workspaceStore/speciesSelectors';
 import { SaveFailureNotice } from './SaveFailureNotice';
 import { HerdOverlays } from './herd/HerdOverlays';
 
@@ -349,7 +350,13 @@ export function HerdScreen({
     showSampleBeforeAdd, setShowSampleBeforeAdd, beginAddAnimal, openPendingAnimalDraft,
     finishSampleAsk, showColdStoreModal, setShowColdStoreModal, showSpeciesSettings,
     setShowSpeciesSettings,
-  ] = useHerdScreenInteraction(store, animals, speciesProfile, speciesSampleRecordCount);
+  ] = useHerdScreenInteraction(
+    store,
+    animals,
+    speciesProfile,
+    speciesSampleRecordCount,
+    settings.lastRestoreMeta?.restoredAtIso
+  );
 
   const printState = useHerdPrintState(settings);
   const [

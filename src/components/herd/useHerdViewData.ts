@@ -35,7 +35,7 @@ import type {
   HerdSortOption,
   HerdStatusFilter,
 } from './useHerdFilterState';
-import { herdListScrollMemory } from './HerdListCard';
+import { herdListScrollMemory } from '../../hooks/workspaceStore/speciesSelectors';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 import type { Animal, SpeciesHerdViewMode } from '../../domain/models';
 import { useTodayDateIso } from '../../hooks/useTodayDateIso';

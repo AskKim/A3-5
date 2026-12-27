@@ -1329,7 +1329,7 @@ describe('HerdScreen sample data', () => {
   });
 
   it('shows a saved draft notice and reopens the matching draft', async () => {
-    const draftKey = 'pedigree.formDraft.animal-editor:Rabbit:new';
+    const draftKey = 'pedigree.formDraft.animal-editor:initial|Rabbit|new';
     const fields = Array<unknown>(31).fill('');
     fields[1] = 'Draft Willow';
     fields[4] = 'Female';
