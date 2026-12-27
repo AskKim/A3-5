@@ -57,7 +57,7 @@ export interface ShareablePedigreeCardOptions extends PedigreePrintOptions {
   /** Embed a QR link into the app on this device when `appBaseUrl` is provided (default: false). */
   includeQrCode?: boolean;
   /** Prebuilt overlay-only watermark for the portrait; omitted leaves the HTML unchanged. */
-  watermarkHtml?: string;
+  watermark?: string;
 }
 
 export function buildShareablePedigreeCardFileName(subject: Animal): string {
@@ -328,7 +328,7 @@ export function generateShareablePedigreeCardHtml(
     <p class="depth-note">${escapeSafeHtml(describeDocumentDepth(resolvedDepth))}</p>
 
     <section class="hero">
-      ${safePhoto ? `<div style="position:relative;flex-shrink:0"><img class="portrait" src="${safePhoto}" alt="${escapeSafeHtml(subject.name)}" />${options?.watermarkHtml || ''}</div>` : ''}
+      ${safePhoto ? `<div style="position:relative"><img class="portrait" src="${safePhoto}" alt="${escapeSafeHtml(subject.name)}" />${options?.watermark || ''}</div>` : ''}
       <div class="hero-main">
         <h1 class="subj-name">${escapeSafeHtml(subject.name)}</h1>
         <div class="subj-id">${escapeSafeHtml(subject.tattoo || 'Unmarked ID')} &middot; ${escapeSafeHtml([subject.breed, subject.variety].filter(Boolean).join(' — ') || 'Unspecified Breed/Variety')}</div>

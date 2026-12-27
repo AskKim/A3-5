@@ -11,6 +11,7 @@ import { useEffect, useId, useState, useSyncExternalStore } from 'react';
 import {
   DEFAULT_PHOTO_WATERMARK_OPTIONS,
   PHOTO_WATERMARK_POSITIONS,
+  buildCardWatermarkHtml,
   buildWatermarkLabel,
   sanitizeWatermarkText,
   type PhotoWatermarkOptions,
@@ -27,7 +28,7 @@ import type { PrintPreviewModalProps } from './print-preview/printPreviewTypes';
 const STORAGE_KEY = 'pedigree-photo-watermark-v1';
 const POSITIONS = PHOTO_WATERMARK_POSITIONS.map((entry) => entry.value);
 
-type PhotoWatermarkPanelProps = Pick<PrintPreviewModalProps, 'watermark'>;
+type PhotoWatermarkPanelProps = Pick<PrintPreviewModalProps, 'mark'>;
 
 function readStoredOptions(): PhotoWatermarkOptions | null {
   try {
@@ -59,44 +60,45 @@ function writeStoredOptions(options: PhotoWatermarkOptions): void {
   }
 }
 
-export function WatermarkPanel(props: PhotoWatermarkPanelProps) {
+export function Watermark(props: PhotoWatermarkPanelProps) {
   useSyncExternalStore(
     subscribeSandboxModuleOverrides,
     getSandboxModuleOverrides,
     getSandboxModuleOverrides
   );
-  if (!isModulePanelOn('pedigree-cards') || !props.watermark) return null;
+  if (!isModulePanelOn('pedigree-cards') || !props.mark) return null;
   return (
     <ModuleOwned moduleId="pedigree-cards" label="Photo Watermark">
-      <PhotoWatermarkPanelInner {...props.watermark} />
+      <PhotoWatermarkPanelInner {...props.mark} />
     </ModuleOwned>
   );
 }
 
 function PhotoWatermarkPanelInner({
-  options,
-  onChange,
-  farmName,
-}: NonNullable<PhotoWatermarkPanelProps['watermark']>) {
+  farm,
+  set,
+}: NonNullable<PhotoWatermarkPanelProps['mark']>) {
   const baseId = useId();
   const [open, setOpen] = useState(false);
-  const current = options ?? DEFAULT_PHOTO_WATERMARK_OPTIONS;
+  const [current, setCurrent] = useState<PhotoWatermarkOptions>(
+    () => readStoredOptions() ?? DEFAULT_PHOTO_WATERMARK_OPTIONS
+  );
 
   useEffect(() => {
-    const stored = readStoredOptions();
-    if (stored) onChange(stored);
-    // Read once when the panel mounts for a preview; later edits persist immediately.
+    set(buildCardWatermarkHtml(current, farm) || '');
+    // Emit the stored card overlay once on mount; later edits emit immediately.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const update = (patch: Partial<PhotoWatermarkOptions>) => {
     const next = { ...current, ...patch };
+    setCurrent(next);
     writeStoredOptions(next);
-    onChange(next);
+    set(buildCardWatermarkHtml(next, farm) || '');
   };
 
   const label = buildWatermarkLabel({
-    farmName,
+    farmName: farm,
     customText: current.customText,
     includeYear: current.includeYear,
   });
@@ -162,7 +164,7 @@ function PhotoWatermarkPanelInner({
             type="text"
             value={current.customText}
             maxLength={48}
-            placeholder={farmName || 'Farm name'}
+            placeholder={farm || 'Farm name'}
             onChange={(event) => update({ customText: sanitizeWatermarkText(event.target.value) })}
             className="min-h-11 w-44 min-w-0 px-2 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs text-[var(--workspace-ink)] placeholder:text-[var(--workspace-muted)]"
           />

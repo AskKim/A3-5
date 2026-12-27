@@ -1050,7 +1050,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/TopMenu.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/UiItemSwitchesSection.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/UnifiedBackupVaultPanel.tsx` | Content-specific React screen, panel, or modal component. |
-| `src/components/WatermarkPanel.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/Watermark.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/WeightUnitSelect.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/WelcomeBackPanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/WipedStorageRecoveryModal.tsx` | Content-specific React screen, panel, or modal component. |

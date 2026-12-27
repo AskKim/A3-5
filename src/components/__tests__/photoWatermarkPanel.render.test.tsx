@@ -5,14 +5,13 @@
  */
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { WatermarkPanel } from '../WatermarkPanel';
+import { Watermark } from '../Watermark';
 import {
   resetSandboxModuleOverridesCache,
   setSandboxModuleOverride,
 } from '../../app/moduleHiderIds';
-import { DEFAULT_PHOTO_WATERMARK_OPTIONS } from '../../domain/photoWatermark';
 
-describe('PhotoWatermarkPanel', () => {
+describe('Watermark', () => {
   beforeEach(() => {
     localStorage.clear();
     resetSandboxModuleOverridesCache();
@@ -28,8 +27,8 @@ describe('PhotoWatermarkPanel', () => {
   it('stays absent by default and returns when the pedigree-cards override is active', () => {
     const onChange = vi.fn();
     const { rerender } = render(
-      <WatermarkPanel
-        watermark={{ options: DEFAULT_PHOTO_WATERMARK_OPTIONS, onChange, farmName: 'Oak Farm' }}
+      <Watermark
+        mark={{ set: onChange, farm: 'Oak Farm' }}
       />
     );
     expect(screen.queryByRole('button', { name: /watermark/i })).toBeNull();
@@ -37,8 +36,8 @@ describe('PhotoWatermarkPanel', () => {
     setSandboxModuleOverride('pedigree-cards', 'active');
     resetSandboxModuleOverridesCache();
     rerender(
-      <WatermarkPanel
-        watermark={{ options: DEFAULT_PHOTO_WATERMARK_OPTIONS, onChange, farmName: 'Oak Farm' }}
+      <Watermark
+        mark={{ set: onChange, farm: 'Oak Farm' }}
       />
     );
     expect(screen.getByRole('button', { name: /watermark/i })).toBeTruthy();
@@ -49,8 +48,8 @@ describe('PhotoWatermarkPanel', () => {
     resetSandboxModuleOverridesCache();
     const onChange = vi.fn();
     render(
-      <WatermarkPanel
-        watermark={{ options: DEFAULT_PHOTO_WATERMARK_OPTIONS, onChange, farmName: 'Oak Farm' }}
+      <Watermark
+        mark={{ set: onChange, farm: 'Oak Farm' }}
       />
     );
     fireEvent.click(screen.getByRole('button', { name: /watermark/i }));
@@ -62,7 +61,8 @@ describe('PhotoWatermarkPanel', () => {
     expect(screen.getByLabelText('Position')).toBeTruthy();
 
     fireEvent.click(enable);
-    expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ enabled: true }));
+    expect(onChange).toHaveBeenCalledWith(expect.stringContaining('class="photo-watermark"'));
+    expect(onChange.mock.calls.at(-1)?.[0]).toContain('Oak Farm');
     expect(localStorage.getItem('pedigree-photo-watermark-v1')).toContain('"enabled":true');
   });
 
@@ -75,15 +75,12 @@ describe('PhotoWatermarkPanel', () => {
     resetSandboxModuleOverridesCache();
     const onChange = vi.fn();
     render(
-      <WatermarkPanel
-        watermark={{ options: DEFAULT_PHOTO_WATERMARK_OPTIONS, onChange, farmName: 'Oak Farm' }}
+      <Watermark
+        mark={{ set: onChange, farm: 'Oak Farm' }}
       />
     );
-    expect(onChange).toHaveBeenCalledWith({
-      enabled: true,
-      customText: 'Clover',
-      includeYear: false,
-      position: 'bottom-left',
-    });
+    expect(onChange).toHaveBeenCalledWith(expect.stringContaining('Clover'));
+    expect(onChange.mock.calls.at(-1)?.[0]).not.toContain('2026');
+    expect(onChange.mock.calls.at(-1)?.[0]).toContain('left:6px');
   });
 });

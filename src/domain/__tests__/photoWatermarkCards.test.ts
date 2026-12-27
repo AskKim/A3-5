@@ -53,12 +53,12 @@ describe('photo watermark card overlays', () => {
         },
       ],
     });
-    const watermarkHtml = buildCardWatermarkHtml(
+    const watermark = buildCardWatermarkHtml(
       { enabled: true, customText: '', includeYear: false, position: 'bottom-right' },
       'Briar Patch Homestead'
     );
 
-    const html = generateBreederShowcaseHtml(snapshot, { todayIso: '2026-11-23', watermarkHtml });
+    const html = generateBreederShowcaseHtml(snapshot, { todayIso: '2026-11-23', watermark });
     expect(html).toContain('class="photo-watermark"');
     expect(html).toContain('Briar Patch Homestead');
     expect(html).toContain(VALID_PNG_DATA_URL);
@@ -74,7 +74,7 @@ describe('photo watermark card overlays', () => {
       sex: 'Female',
       tattoo: 'WLW-1',
     });
-    const watermarkHtml = buildCardWatermarkHtml(
+    const watermark = buildCardWatermarkHtml(
       { enabled: true, customText: 'Clover', includeYear: false, position: 'bottom-right' },
       'Meadowbrook Rabbitry'
     );
@@ -86,7 +86,7 @@ describe('photo watermark card overlays', () => {
       makeSettings({ workspaceName: 'Meadowbrook Rabbitry' }),
       3,
       VALID_PNG_DATA_URL,
-      { watermarkHtml }
+      { watermark }
     );
     expect(html).toContain('class="photo-watermark"');
     expect(html).toContain('Clover');

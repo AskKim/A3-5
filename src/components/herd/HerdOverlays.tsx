@@ -27,7 +27,6 @@ import type {
 import type { AnimalSaveDraft } from '../../domain/animalConflicts';
 import type { BatchPrintOptions } from '../../domain/batchPrint';
 import type { BreederShowcaseLayoutMode } from '../../domain/breederShowcase';
-import { buildCardWatermarkHtml, type PhotoWatermarkOptions } from '../../domain/photoWatermark';
 import { generateBreederShowcaseHtml } from '../../domain/breederShowcase';
 
 type BreederShowcaseOptions = NonNullable<Parameters<typeof generateBreederShowcaseHtml>[1]>;
@@ -189,7 +188,7 @@ export function HerdOverlays({ deps }: { deps: HerdOverlaysDeps }) {
     initialFocusRef: keepBothRef,
   });
   const pendingRecoveryPopRef = useRef<(() => void) | null>(null);
-  const [watermarkOptions, setWatermarkOptions] = useState<PhotoWatermarkOptions | null>(null);
+  const [watermark, setWatermark] = useState('');
   useEffect(
     () => () => {
       if (pendingRecoveryPopRef.current && typeof window !== 'undefined') {
@@ -442,8 +441,6 @@ export function HerdOverlays({ deps }: { deps: HerdOverlaysDeps }) {
   const showcaseSpeciesFilter = showcaseOptions.scopeAllSpecies
     ? undefined
     : speciesProfile.name;
-  const watermarkFarm = settings.workspaceName || settings.breederName || '';
-  const watermarkHtml = buildCardWatermarkHtml(watermarkOptions, watermarkFarm);
   return (
     <HerdModalSuspenseBoundary
       routeKey="herd-print-preview"
@@ -483,7 +480,7 @@ export function HerdOverlays({ deps }: { deps: HerdOverlaysDeps }) {
                     ...effectivePedigreeOptions,
                     appBaseUrl: appBaseUrl,
                     includeQrCode: Boolean(appBaseUrl),
-                    watermarkHtml,
+                    watermark,
                   }
                 )
               : deps.generateFormalPedigreeHtml(
@@ -530,7 +527,7 @@ export function HerdOverlays({ deps }: { deps: HerdOverlaysDeps }) {
                       appBaseUrl: appBaseUrl,
                       includeQrCode: Boolean(appBaseUrl),
                       woolModuleVisible,
-                      watermarkHtml,
+                      watermark,
                     })
                   : previewDoc.html
         }
@@ -570,12 +567,11 @@ export function HerdOverlays({ deps }: { deps: HerdOverlaysDeps }) {
         onChangePedigreeDocMode={
           previewDoc.isPedigree ? deps.setPedigreeDocMode : undefined
         }
-        watermark={
+        mark={
           previewDoc.isShowcase || isShareableCard
             ? {
-                options: watermarkOptions,
-                onChange: setWatermarkOptions,
-                farmName: watermarkFarm,
+                farm: settings.workspaceName || settings.breederName || '',
+                set: setWatermark,
               }
             : undefined
         }

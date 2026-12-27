@@ -237,8 +237,7 @@ describe('hidden module stubs', () => {
       'ScopedCacheResetPanel',
       // WO-64: Photo Watermark controls and their overlay helper follow the hidden `pedigree-cards`
       // module that already owns the shareable card and breeder showcase.
-      'WatermarkPanel',
-      'buildCardWatermarkHtml',
+      'Watermark',
     ]);
   });
 });

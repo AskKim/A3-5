@@ -516,12 +516,8 @@ export const MODULE_MOUNTED_PANELS: Readonly<
   // module that already owns the shareable pedigree card and breeder showcase.
   'pedigree-cards': [
     {
-      modulePath: 'src/components/WatermarkPanel',
-      exportName: 'WatermarkPanel',
-    },
-    {
-      modulePath: 'src/domain/photoWatermark',
-      exportName: 'buildCardWatermarkHtml',
+      modulePath: 'src/components/Watermark',
+      exportName: 'Watermark',
     },
   ],
 });

@@ -103,7 +103,7 @@ interface BreederShowcaseOptions {
   /** Whether the hidden-by-default wool module is on; off omits every wool line. */
   woolModuleVisible?: boolean;
   /** Prebuilt overlay-only watermark for sale-card photos; omitted leaves the HTML unchanged. */
-  watermarkHtml?: string;
+  watermark?: string;
 }
 
 interface BreederShowcaseResult {
@@ -482,7 +482,7 @@ export function buildBreederShowcaseResult(
       const sexClass = a.sex === 'Male' ? 'male' : a.sex === 'Female' ? 'female' : 'neutral';
 
       const mediaHtml = entry.photoUrl
-        ? `<div class="photo-wrap"><img class="animal-photo" src="${entry.photoUrl}" alt="${escapeSafeHtml(a.name)}" loading="lazy" />${options.watermarkHtml || ''}</div>`
+        ? `<div class="photo-wrap"><img class="animal-photo" src="${entry.photoUrl}" alt="${escapeSafeHtml(a.name)}" loading="lazy" />${options.watermark || ''}</div>`
         : `<div class="photo-wrap placeholder" aria-hidden="true"><span>${initialLetter}</span></div>`;
 
       const pedigreeHtml = includePedigreeSummary

@@ -101,6 +101,11 @@ Note: `src/engine/` now lives in `AskKim/offline-pwa-engine`, so these numbers d
 ### 1.2 Alpha 2 Compatibility Facades in `src/domain/` (`pedigree-domain` — 21 files)
 
 - `src/domain/humanAttentionRegister.ts` — `pedigree-domain` — The owner's attention register: 62 rows across thirteen sections, each anchored to the file and substring that make it true. Consumed by `HumanAttentionRegisterPage` and gated by `scripts/verify-human-register.ts`.
+- `src/domain/humanAttentionRegister/callsOther.ts` — `pedigree-domain` — Register row literals: calls about breeding, E-Legs, exports, desktop look and prompts/engines.
+- `src/domain/humanAttentionRegister/callsScreens.ts` — `pedigree-domain` — Register row literals: calls about navigation, Import/Export hub, Settings and the animal form.
+- `src/domain/humanAttentionRegister/releaseAndSecrets.ts` — `pedigree-domain` — Register row literals: release, version/V4, build budget, first run, repo gates, accounts and settings.
+- `src/domain/humanAttentionRegister/screensAndDevices.ts` — `pedigree-domain` — Register row literals: herd/shows, tasks, dashboard, reports, imports/offline, performance, pedigree print and devices.
+- `src/domain/humanAttentionRegister/unassignedDecisions.ts` — `pedigree-domain` — Owner decision row literals carried in the item list but not referenced by any section.
 
 These files preserve 100% of Alpha 2 public exports and domain defaults while delegating engine algorithms to `@engine/primitives/*`:
 - `src/domain/archiveInspector.ts` — `pedigree-domain` — Delegates set impact math to `@engine/primitives/genericSync`.
