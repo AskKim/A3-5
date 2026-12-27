@@ -31,6 +31,7 @@ import {
 import { invalidateSpeciesSelectorCache } from './speciesSelectors';
 import type { ReloadSelections } from './snapshotReloadDeps';
 import { selectionClearedAfterReload, SELECTION_CLEARED_NOTICE } from './snapshotReloadActions';
+import { loadPendingKeeperAction } from './pendingKeeperActionLazy';
 
 export { stripRestoredBackupBookkeeping } from '../../domain/backupStatus';
 
@@ -113,6 +114,8 @@ async function runDestructiveRestoreInner<P extends RestorePayload>(
   load: () => Promise<P | null>
 ): Promise<P | null> {
   const currentSnapshot = deps.snapshotRef.current;
+  const pending = await loadPendingKeeperAction();
+  await pending.b('restore', currentSnapshot);
   let speciesBeforeRestore = '';
   const beforeSelection = deps.getSelection?.();
   const putBack = async (previous: WorkspaceSnapshot) => {
@@ -216,5 +219,7 @@ async function runDestructiveRestoreInner<P extends RestorePayload>(
   } catch (err) {
     deps.reportPersistenceFailure(plan.action, err);
     throw err;
+  } finally {
+    await pending.c();
   }
 }

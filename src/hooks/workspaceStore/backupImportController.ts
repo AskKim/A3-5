@@ -31,6 +31,7 @@ import {
 } from '../../domain/backupStatus';
 import { resolveSpeciesProfile } from '../../domain/models/helpers';
 import { loadSyncAndExports } from './slicePorts';
+import { loadPendingKeeperAction } from './pendingKeeperActionLazy';
 
 type BackupImportMode = 'merge' | 'replace';
 
@@ -98,6 +99,9 @@ export async function installImportedSnapshot(
 ): Promise<ImportedSnapshotResult | null> {
   const currentSnapshot = ports.snapshotRef.current;
   if (!currentSnapshot) return null;
+  const pending = await loadPendingKeeperAction();
+  await pending.b(params.mode === 'replace' ? 'restore' : 'import', currentSnapshot);
+  try {
   // The offloaded fields travel with the animal; callers rebuild its cold-store bundle before
   // this install so the animal returns under Offloaded animals, not as an ordinary Archived one.
   const restoredIncoming = params.incoming;
@@ -232,4 +236,7 @@ export async function installImportedSnapshot(
       photosMerged: merged.photosMerged,
     },
   };
+  } finally {
+    await pending.c();
+  }
 }

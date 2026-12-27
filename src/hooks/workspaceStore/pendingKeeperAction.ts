@@ -34,7 +34,7 @@ export const PENDING_KEEPER_ACTION_STORAGE_KEY = scopeStorageKey(
 
 type PendingSaveImportMark = {
   v: 1;
-  action: 'save' | 'import';
+  action: 'save' | 'import' | 'restore' | 'wipe';
   startedAtIso: string;
   beforeFingerprint: string;
   tabId?: string;
@@ -47,6 +47,7 @@ type PendingBackupMark = {
   beforeBackupSignature: string;
   tabId?: string;
 };
+
 
 /**
  * A fresh mark from another tab is that tab's in-flight action, not an interrupted one:
@@ -174,7 +175,7 @@ function pendingKeyForWrite(storage: Storage): string {
 }
 
 export function beginPendingKeeperAction(
-  action: InterruptedActionKind,
+  action: Exclude<InterruptedActionKind, 'wipe'>,
   snapshot: WorkspaceSnapshot | null
 ): void {
   const storage = safeStorage();
@@ -234,11 +235,12 @@ function parseMark(raw: string): PendingKeeperActionMark | null {
   const record = parsed as Record<string, unknown>;
   if (record.v !== 1) return null;
   if (typeof record.startedAtIso !== 'string') return null;
-  if (record.action === 'save' || record.action === 'import') {
+  if (['save', 'import', 'restore', 'wipe'].includes(record.action as string)) {
     if (typeof record.beforeFingerprint !== 'string') return null;
+    const action = record.action as 'save' | 'import' | 'restore' | 'wipe';
     return {
       v: 1,
-      action: record.action,
+      action,
       startedAtIso: record.startedAtIso,
       beforeFingerprint: record.beforeFingerprint,
       ...(typeof record.tabId === 'string' ? { tabId: record.tabId } : {}),
@@ -258,11 +260,13 @@ function parseMark(raw: string): PendingKeeperActionMark | null {
 }
 
 /**
- * Reads the mark once. Returns the notice when the old state is still present; returns null when the
- * new state landed or the mark is unreadable. A readable mark is always removed before returning.
+ * Reads the mark against the current state. Returns the notice while the old state is still present
+ * and keeps the mark until the user dismisses it. Returns null and removes the mark once the new
+ * state landed, the mark is unreadable, or a non-wipe mark is left on a wiped-storage boot.
  */
 export async function readInterruptedActionNotice(
-  snapshot: WorkspaceSnapshot
+  snapshot: WorkspaceSnapshot,
+  wiped = false
 ): Promise<string | null> {
   const storage = safeStorage();
   if (!storage) return null;
@@ -294,19 +298,23 @@ export async function readInterruptedActionNotice(
   try {
     const mark = parseMark(raw);
     if (mark) {
-      if (mark.action === 'backup') {
-        const current = backupSignature(readStoredLastBackupMeta());
-        if (current === mark.beforeBackupSignature) {
-          notice = INTERRUPTED_ACTION_NOTICES.backup;
+      if (mark.action === 'wipe') {
+        notice = INTERRUPTED_ACTION_NOTICES.wipe;
+      } else if (!wiped) {
+        if (mark.action === 'backup') {
+          if (backupSignature(readStoredLastBackupMeta()) === mark.beforeBackupSignature) {
+            notice = INTERRUPTED_ACTION_NOTICES.backup;
+          }
+        } else if (backupContentFingerprint(snapshot) === mark.beforeFingerprint) {
+          notice = INTERRUPTED_ACTION_NOTICES[mark.action];
         }
-      } else if (backupContentFingerprint(snapshot) === mark.beforeFingerprint) {
-        notice = INTERRUPTED_ACTION_NOTICES[mark.action];
       }
     }
   } catch {
     // Unreadable mark or fingerprint failure: show nothing rather than a wrong line.
     notice = null;
-  } finally {
+  }
+  if (notice === null) {
     try {
       storage.removeItem(rawKey);
     } catch {

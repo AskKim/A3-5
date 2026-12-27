@@ -39,7 +39,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { FormEvent, useCallback, useDeferredValue, useId, useMemo, useRef, useState } from 'react';
+import { FormEvent, useCallback, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { ConfirmDeletePrompt } from './ConfirmDeletePrompt';
 import {
   createJournalEntryDraft,
@@ -251,6 +251,12 @@ export function JournalScreen({
   });
 
   const stats = useMemo(() => summarizeJournalStats(journalEntries), [journalEntries]);
+
+  useEffect(() => {
+    if (activeMonthFilter !== 'all' && !stats.monthKeys.includes(activeMonthFilter)) {
+      setActiveMonthFilter('all');
+    }
+  }, [activeMonthFilter, stats.monthKeys]);
 
   const deferredQuery = useDeferredValue(query);
 
