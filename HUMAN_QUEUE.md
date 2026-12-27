@@ -170,7 +170,7 @@ Choices about build behavior, the space a new feature may take, and which browse
 - **action:** Say what the rule should be: a cut somewhere else before a feature lands, a lower ceiling that every feature must fit inside, or a stated size of room a feature may take. No agent can pick this, because each answer changes what the app promises offline.
 - **done when:** The rule is written down beside the budget note, and the next feature is measured against it instead of against a ceiling that is already full.
 - **evidence:**
-  - `scripts/chunk-budget.json` :: "precacheKiB": 4687
+  - `scripts/chunk-budget.json` :: "precacheKiB": 4688
   - `docs/app/admin/IPHONE_UPDATE_PAGE_NOT_FOUND_2026-12-17.md` :: Kim ruled on 2026-12-17
 
 ## First-run and phone wording
@@ -445,18 +445,6 @@ Choices about which reports show, what they say, and how Economics and youth-pro
   - `src/domain/reportCatalog.ts` :: buildReportCatalogForSpecies
   - `docs/app/admin/KEEPER_WALK_REPORTS_ECONOMICS_2026-12-15.md` :: Reports catalogue hidden-module policy
 
-### Decide whether the ledger modal still offers a hidden 4-H / FFA project-book field
-
-- **id:** `decision-reports-ledger-project-book-field`
-- **tier:** `soft`
-- **summary:** On Economics → Add Expense / Income at 390, with both youth modules off the ledger entry modal still shows “Link 4-H / FFA Project Book (optional)” with only None in the select. It also lists every saved project book without filtering by `youth-4h-books` or `youth-ffa-books`, so a book from a hidden organization would still be offered.
-- **action:** Decide whether the modal hides the project-book field when both youth modules are off, and whether its options are filtered by the active youth organization.
-- **done when:** The ledger entry modal shows only the active youth organizations’ books, or hides the field when neither youth module is on.
-- **note:** Raised by the 2026-12-15 Reports and Economics keeper walk.
-- **evidence:**
-  - `src/components/economics/EconomicsModals.tsx` :: Link 4-H / FFA Project Book (optional)
-  - `docs/app/admin/KEEPER_WALK_REPORTS_ECONOMICS_2026-12-15.md` :: Ledger modal project-book field
-
 ### Decide how a failed Mileage tax export tells the keeper
 
 - **id:** `decision-reports-mileage-export-error-presentation`
@@ -480,18 +468,6 @@ Choices about which reports show, what they say, and how Economics and youth-pro
 - **evidence:**
   - `src/components/economics/ProcessingTab.tsx` :: Scheduled: {formatReadableDate(log.scheduledDateIso)}
   - `docs/app/admin/KEEPER_WALK_REPORTS_ECONOMICS_2026-12-15.md` :: Processed-harvest scheduled date
-
-### Decide whether the Rabbit hub card names 4-H while the youth modules are hidden
-
-- **id:** `decision-reports-hub-card-hidden-module-naming`
-- **tier:** `soft`
-- **summary:** On the Rabbit hub at 390 and 1280, the Economics card still reads “Economics & 4-H Ledger” and counts “0 4-H” while the youth modules are hidden (observed as “Economics & 4-H Ledger · 4 ledger · 1 yield · 0 4-H”).
-- **action:** Decide whether the hub card’s 4-H word and count are gated on `youth-4h-books` and `youth-ffa-books`.
-- **done when:** The Rabbit hub card names or counts 4-H only when a youth module is on.
-- **note:** Raised by the 2026-12-15 Reports and Economics keeper walk.
-- **evidence:**
-  - `src/components/speciesDashboard/SpeciesPulseStrip.tsx` :: Economics &amp; 4-H Ledger
-  - `docs/app/admin/KEEPER_WALK_REPORTS_ECONOMICS_2026-12-15.md` :: Hub card hidden-module naming
 
 ### Decide the empty sentence Reports shows for each report
 
@@ -1721,17 +1697,17 @@ Contrast and control-size choices for desktop widths.
 
 Choices about prompt claims, standing checks and the engine repo.
 
-### Decide whether the prompt purge claim or the write path changes
+### Decide whether the old prompt purge claim or the write path changes
 
 - **id:** `call-e1-prompt-purge-claim`
 - **tier:** `soft`
-- **summary:** The prompt says to purge `/tmp` and non-essential caches, but the write path purges `/tmp` only — approve the prompt correction, or add a cache purge to the write path?
+- **summary:** The prompt rule that said to purge `/tmp` and non-essential caches is now the OPFS invariant in GUARDRAILS, while the write path purges `/tmp` only — approve closing the call (Correction), or add a cache purge to the write path (Purge)?
 - **action:** Reply with one word: `Correction` or `Purge`. Then the affected screens follow your answer.
 - **done when:** You have answered E1 with one word, and the affected screens match your answer.
-- **note:** OWNER-CALLS-2026-12-23 row E1; raised at PROMPT_CLAIMS_CHECK_2026-12-22.md:15-20; touches prompts/master_system_prompt.md:48; src/storage/sqliteIdbPersistence.ts:149-177, :210-246; src/storage/webSqliteAdapter.ts:174-176; packages/engine/src/engine/storage/opfsStream.ts:651-668, :708
+- **note:** OWNER-CALLS-2026-12-23 row E1; raised at PROMPT_CLAIMS_CHECK_2026-12-22.md:15-20; touches docs/agent/rules/GUARDRAILS.md; src/storage/sqliteIdbPersistence.ts:149-177, :210-246; src/storage/webSqliteAdapter.ts:174-176; packages/engine/src/engine/storage/opfsStream.ts:651-668, :708
 - **evidence:**
   - `docs/agent/state/OWNER-CALLS-2026-12-23.md` :: | E1 |
-  - `prompts/master_system_prompt.md` :: /tmp
+  - `docs/agent/rules/GUARDRAILS.md` :: Keep the IndexedDB, OPFS and memory invariants.
 
 ### Decide whether verify:audit-budget --build leaves the standing run
 

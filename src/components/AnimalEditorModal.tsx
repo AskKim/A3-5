@@ -41,7 +41,7 @@ import {
 } from '../domain/breedSpelling';
 import type { ShowEvent, WorkspaceSnapshot } from '../domain/models';
 import { ModuleOwned } from './ModuleOwned';
-import { AdminQuickAddPanel } from './AdminQuickAddPanel';
+import { AdminQuickAddPanelHost } from './AdminQuickAddPanelHost';
 import {
   deceasedBeforeBirthDateMessage,
   duplicateTattooMessage,
@@ -75,13 +75,15 @@ import {
   BiologicalSex,
   CageLocation,
   CareLog,
+  isPlainMoneyInput,
+  moneyInputError,
   SpeciesProfile,
   WeightUnit,
 } from '../domain/models';
 import {
   parseWeightInputToGrams,
 } from '../domain/models/weightInput';
-import { clearFormDraft, readFormDraft, writeFormDraft } from '../domain/models/helpers';
+import { animalEditorDraftKey, clearFormDraft, readFormDraft, writeFormDraft } from '../domain/models/helpers';
 import {
   ANIMAL_EDITOR_DRAFT_FIELD_COUNT,
   ANIMAL_EDITOR_LEGACY_DRAFT_FIELD_COUNT,
@@ -97,7 +99,8 @@ import {
 } from './herd/AnimalEditorSections';
 
 export const parseMoneyToCents = (raw: string): number => {
-  const parsed = Number.parseFloat(raw.trim());
+  if (!isPlainMoneyInput(raw)) return 0;
+  const parsed = Number.parseFloat(raw.replace(/[$,]/g, '').trim());
   if (!Number.isFinite(parsed) || parsed <= 0) return 0;
   return Math.round(parsed * 100);
 };
@@ -250,7 +253,11 @@ export function AnimalEditorModal({
   const openedSnapshotRef = useRef(typedSnapshot);
   // Draft recovery: typed fields persist on this device across a refresh or interruption, and
   // come back with a notice. Saving or discarding clears the draft; photos are not drafted.
-  const draftKey = `animal-editor:${speciesProfile.name}:${initialAnimal?.id ?? 'new'}`;
+  const draftKey = animalEditorDraftKey(
+    workspaceRestoreAtIso,
+    speciesProfile.name,
+    initialAnimal?.id ?? 'new'
+  );
   const [draftRestored, setDraftRestored] = useState(false);
   const draftCheckedRef = useRef(false);
   useEffect(() => {
@@ -550,6 +557,14 @@ export function AnimalEditorModal({
       setSubmitGuardError(sexChangeMismatchError);
       return;
     }
+    const moneyError =
+      moneyInputError(purchaseCostInput) ||
+      moneyInputError(askingPriceInput) ||
+      (status === 'Sold' ? moneyInputError(salePriceInput) : null);
+    if (moneyError) {
+      setSubmitGuardError(moneyError);
+      return;
+    }
     const dispositionWarning = evaluateWithdrawalDispositionWarning(activeWithdrawal, {
       animalName: name.trim() || initialAnimal?.name || '',
       isNewlySold: status === 'Sold' && initialAnimal?.status !== 'Sold',
@@ -612,7 +627,7 @@ export function AnimalEditorModal({
           </div>
           {!isEditing && quickAddSnapshot && !pendingOffloadPrompt && !deletedNotice && (
             <ModuleOwned moduleId="admin" label="Admin Quick Add">
-              <AdminQuickAddPanel
+              <AdminQuickAddPanelHost
                 speciesProfile={speciesProfile}
                 snapshot={quickAddSnapshot}
                 onRefreshWorkspace={onQuickAddRefresh}

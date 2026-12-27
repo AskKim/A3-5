@@ -10,10 +10,8 @@
  * windowing, the ticked-id set and the row handlers; this module renders the same element tree and
  * keeps the same guards and formatting.
  */
-/** List scroll offset saved when a herd row opens its animal record, restored on Back. */
-export const herdListScrollMemory = { top: 0 };
-
 import React, { useEffect, useState } from 'react';
+import { herdListScrollMemory } from '../../hooks/workspaceStore/speciesSelectors';
 import { AlertTriangle, ShieldAlert, Tag } from 'lucide-react';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 import { useVirtualWindow } from '@utils/useVirtualWindow';
@@ -127,6 +125,9 @@ export function HerdListCard({
   return (
     <>
   <div className="max-sm:order-4 bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl overflow-hidden">
+    <h2 id="hl" tabIndex={-1} className="sr-only">
+      Herd list
+    </h2>
     {filteredAnimals.length === 0 ? (
       <div className="p-8 text-center space-y-3">
         <p className="text-sm text-(--workspace-muted)">

@@ -128,14 +128,12 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
 
       // A Kit past its species' junior age is a Junior now, with the reason on its own record.
       const loaded = result.snapshot;
-      // Consume the cut-off action mark once, against the pre-promotion old state. A wiped-storage
-      // recovery shows no interrupted line and clears the mark instead.
-      let interruptedActionNotice: string | null = null;
-      if (result.wiped) {
-        await (await loadPendingKeeperAction()).c();
-      } else {
-        interruptedActionNotice = await (await loadPendingKeeperAction()).r(loaded);
-      }
+      // Read the cut-off action mark against the pre-promotion old state. A wiped-storage recovery
+      // keeps only a factory-wipe mark; older action marks are cleared quietly.
+      const interruptedActionNotice = await (await loadPendingKeeperAction()).r(
+        loaded,
+        Boolean(result.wiped)
+      );
       const [initial, promotedCount] = promoteLoadedWorkspace(loaded);
       if (!mounted) return;
       snapshotRef.current = initial;

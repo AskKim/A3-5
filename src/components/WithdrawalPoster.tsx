@@ -18,17 +18,13 @@ import {
   buildWithdrawalHoldPosterRows,
 } from '../domain/withdrawalHoldPoster';
 import { lazyNamedRoute } from '@utils/lazyRoute';
-import type { SpeciesDashboardState } from './speciesDashboard/useSpeciesDashboardState';
+import type { WithdrawalPosterPluginProps } from './WithdrawalPosterPluginProps';
 
 const PrintPreviewModal = lazyNamedRoute<
   ComponentProps<typeof import('./PrintPreviewModal')['PrintPreviewModal']>
 >(() => import('./PrintPreviewModal'), 'PrintPreviewModal', 'Withdrawal hold board preview');
 
-export function WithdrawalPoster({
-  state,
-}: {
-  state: Pick<SpeciesDashboardState, 'activeData' | 'settings' | 'today'>;
-}) {
+export function WithdrawalPoster({ state }: WithdrawalPosterPluginProps) {
   const { activeData, settings, today } = state;
   const [previewOpen, setPreviewOpen] = useState(false);
   const speciesName = activeData.speciesProfile.name;

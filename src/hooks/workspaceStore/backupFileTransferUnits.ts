@@ -84,6 +84,8 @@ export async function importSqliteBytesAction(
   const { snapshotRef } = deps;
   return runMutation(deps, async () => {
     const currentSnapshot = snapshotRef.current;
+    const pending = await loadPendingKeeperAction();
+    await pending.b('restore', currentSnapshot);
     try {
       invalidateSpeciesSelectorCache();
       if (currentSnapshot && hasWorkspaceDataToProtect(currentSnapshot)) {
@@ -107,10 +109,36 @@ export async function importSqliteBytesAction(
         snapshotRef.current = snap;
         deps.setSnapshot(snap);
         deps.setWipedRecoveryContext(null);
+        const before = deps.getSelection?.();
+        let cleared = false;
+        if (before) {
+          const animalIds = new Set(snap.animals.map((x) => x.id));
+          const taskIds = new Set(snap.tasks.map((x) => x.id));
+          const keep = (id: string | null, ids: Set<string>) =>
+            id && !ids.has(id) ? null : id;
+          const selectedAnimalId = keep(before.selectedAnimalId, animalIds);
+          const pedigreeAnimalId = keep(before.pedigreeAnimalId, animalIds);
+          const highlightedTaskId = keep(before.highlightedTaskId, taskIds);
+          const speciesName = before.activeSpeciesName;
+          const activeSpeciesName = snap.speciesProfiles.some(
+            (sp) => sp.name.trim().toLowerCase() === speciesName.trim().toLowerCase()
+          )
+            ? speciesName
+            : snap.speciesProfiles[0]?.name || snap.settings.defaultSpecies || speciesName;
+          cleared =
+            selectedAnimalId !== before.selectedAnimalId ||
+            pedigreeAnimalId !== before.pedigreeAnimalId ||
+            highlightedTaskId !== before.highlightedTaskId ||
+            activeSpeciesName !== speciesName;
+          deps.setSelectedAnimalId?.(selectedAnimalId);
+          deps.setPedigreeAnimalId?.(pedigreeAnimalId);
+          deps.setHighlightedTaskId?.(highlightedTaskId);
+          deps.setActiveSpeciesName(activeSpeciesName);
+        }
         void deps.refreshStorageStatus();
         void deps.refreshVaultAndColdStore();
         deps.notify(
-          `Loaded SQLite database (${snap.animals.length} animal${snap.animals.length === 1 ? '' : 's'}, ${(snap.animalPhotos ?? []).length} photo${(snap.animalPhotos ?? []).length === 1 ? '' : 's'}).`
+          `Loaded SQLite database (${snap.animals.length} animal${snap.animals.length === 1 ? '' : 's'}, ${(snap.animalPhotos ?? []).length} photo${(snap.animalPhotos ?? []).length === 1 ? '' : 's'}).${cleared ? ' The previous selection is not in the restored data, so the selection was cleared.' : ''}`
         );
       } catch (err) {
         if (currentSnapshot) {
@@ -123,6 +151,8 @@ export async function importSqliteBytesAction(
     } catch (err) {
       deps.reportPersistenceFailure('load SQLite database file', err);
       throw err;
+    } finally {
+      await pending.c();
     }
   });
 }

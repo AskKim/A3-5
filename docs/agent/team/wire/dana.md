@@ -18,6 +18,24 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-27 15:37 CST — dana
+
+- Did: Closed the domain and storage coverage floors with real tests (domain 94.15% statements / 96.35% lines; storage 92.21% / 94.30%, branches 80.40%, functions 91.89%); 7,889 tests pass.
+- Ref: Nothing.
+- Do not repeat: Nothing.
+
+### 2026-12-27 14:33 CST — dana
+
+- Did: Coverage floors: tests added for src/app and src/utils. app statements 92.26% (floor 89), lines 94.97 (89), branches 83.52 (76), functions 94.07 (87); utils statements 97.31% (floor 92), lines 98.06 (93), branches 89.66 (83), functions 97.45. Five new test files, 47 tests (7,680 -> 7,727); rescueBundle happy path plus per-piece failures and read-only rule, readOnlySafeModeBackup and gate paths, webFileActions download/share failures, es2018Shims install and restore; no production change. Full verify:coverage still fails only the four other areas (domain, storage, components, hooks); commit 991ff64, merge a3f61fe.
+- Ref: Nothing.
+- Do not repeat: Nothing.
+
+### 2026-12-27 13:54 CST — dana
+
+- Did: R10(a) third file landed: src/components/StorageStressPage.tsx split 1755 -> 193 lines into 20 files under src/components/storageStress/ (useStorageStressRun hook, pure helpers, ConfirmPress and 12 panels), exports and the host services prop kept; dev preview precache measured 5018 KiB under the unchanged 5021 KiB ceiling, so no budget re-record was needed after main's admin host-props refactor; keeper 4687 KiB unchanged; commit 681de6c, merge d09e5c0.
+- Ref: Nothing.
+- Do not repeat: Nothing.
+
 ### 2026-12-27 12:14 CST — dana
 
 - Did: R10(a) second file: split src/domain/models/helpers.ts into a re-export barrel plus 13 concern files under src/domain/models/helpers/. Declared exports 110 before and after (106 runtime values + 4 types); runtime export-name and data JSON before vs after is byte-identical (empty diff): the 6 status/category/priority/care-log/sanction lists, CURRENT_BACKUP_SCHEMA_VERSION, NEWER_DATABASE_RELOAD_SENTENCE, BACKUP_ENVELOPE_FORMAT_VERSION, APP_SCHEMA_BUILD_TAG and ADAPTER_NOT_READY_MESSAGE keep the same values. Line counts: helpers.ts 1933 -> 161; helpers/statusEnums.ts 75, clockAndIds.ts 76, dates.ts 231, speciesRecordCounts.ts 177, displayText.ts 262, species.ts 142, weights.ts 109, animalStatusQueries.ts 232, schemaAndSnapshots.ts 198, sampleData.ts 93, carrierTraits.ts 136, smallHelpers.ts 148, formDrafts.ts 197. Bodies, comments and constants moved verbatim; module state coreClockSkewMs stays with its readers/writers in clockAndIds.ts and formDraftStorageFullHandler with its readers/writers in formDrafts.ts; submodules never import the barrel (no cycle). No other production file changed and no import path changed; the two source-scanning checks that name the old file followed the moved declarations: scripts/verify-versions.ts reads CURRENT_BACKUP_SCHEMA_VERSION from helpers/schemaAndSnapshots.ts, and src/domain/__tests__/duplicateCodeSingletons.test.ts expects the date and species-count declarations under helpers/dates.ts and helpers/speciesRecordCounts.ts. No behaviour change, no new dependency, no as any or @ts-ignore, no test added. MODULES.md regenerated (990 total: 111 framework, 879 content; domain 223); EXTRACTION_INVENTORY.md top and section counts refreshed and 13 new domain bullets added; KNOWLEDGE_BASE.md and AGENT_READING_MAP.md refreshed by render. Landed as commit a0f69fce1, merge 013d87b1a on base 3cece0c87 (first landing attempt b1a4e5a failed preflight because local origin/main was stale and the real main had moved). Checks: npx tsc --noEmit exit 0; focused tests (modelsHelpers, modelsNormalizers, carrierGenetics, weightUnitSingleSource, openTaskRule, duplicateCodeSingletons, localDate) 7 files / 273 tests pass; verify:gates PASS; verify:test-baseline PASS (7652 tests, none failed).

@@ -10,6 +10,7 @@
 
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { buildAdminPromptsServices } from '../../app/adminViewHost';
 import { PromptsDirectoryScreen } from '../PromptsDirectoryScreen';
 import type { PromptCatalogEntry, PromptsCatalogManifest } from '../../domain/promptsCatalog';
 
@@ -82,7 +83,7 @@ afterEach(() => {
 
 describe('PromptsDirectoryScreen — catalogue, search and source preview', () => {
   it('renders the header, breadcrumb, totals and both sections from the bundled snapshot', () => {
-    render(<PromptsDirectoryScreen onBackToAdmin={vi.fn()} />);
+    render(<PromptsDirectoryScreen onBackToAdmin={vi.fn()} {...buildAdminPromptsServices()} />);
 
     expect(screen.getByRole('heading', { name: 'Repository Prompts Directory' })).toBeTruthy();
     expect(screen.getByLabelText('Prompt folder file structure breadcrumb')).toBeTruthy();
@@ -104,13 +105,13 @@ describe('PromptsDirectoryScreen — catalogue, search and source preview', () =
 
   it('calls back when the breeder leaves the directory', () => {
     const onBack = vi.fn();
-    render(<PromptsDirectoryScreen onBackToAdmin={onBack} />);
+    render(<PromptsDirectoryScreen onBackToAdmin={onBack} {...buildAdminPromptsServices()} />);
     fireEvent.click(screen.getByRole('button', { name: /Back to Admin/ }));
     expect(onBack).toHaveBeenCalledTimes(1);
   });
 
   it('filters by filename, title, summary and when-to-use, and reports the shown count', () => {
-    render(<PromptsDirectoryScreen onBackToAdmin={vi.fn()} />);
+    render(<PromptsDirectoryScreen onBackToAdmin={vi.fn()} {...buildAdminPromptsServices()} />);
     const search = screen.getByLabelText('Filter prompts by filename or description');
 
     fireEvent.change(search, { target: { value: 'master_system_prompt_old_v1' } });
@@ -127,7 +128,7 @@ describe('PromptsDirectoryScreen — catalogue, search and source preview', () =
   });
 
   it('shows a no-match sentence in each section when the search matches nothing', () => {
-    render(<PromptsDirectoryScreen onBackToAdmin={vi.fn()} />);
+    render(<PromptsDirectoryScreen onBackToAdmin={vi.fn()} {...buildAdminPromptsServices()} />);
     const search = screen.getByLabelText('Filter prompts by filename or description');
     fireEvent.change(search, { target: { value: 'zzz-no-such-prompt' } });
 
@@ -136,7 +137,7 @@ describe('PromptsDirectoryScreen — catalogue, search and source preview', () =
   });
 
   it('opens and closes a prompt source preview from its own toggle', () => {
-    render(<PromptsDirectoryScreen onBackToAdmin={vi.fn()} />);
+    render(<PromptsDirectoryScreen onBackToAdmin={vi.fn()} {...buildAdminPromptsServices()} />);
     const viewButtons = screen.getAllByRole('button', { name: /View Source/ });
     expect(viewButtons.length).toBeGreaterThan(0);
 
@@ -153,7 +154,7 @@ describe('PromptsDirectoryScreen — catalogue, search and source preview', () =
   });
 
   it('labels an archived card and its protection state', () => {
-    render(<PromptsDirectoryScreen onBackToAdmin={vi.fn()} />);
+    render(<PromptsDirectoryScreen onBackToAdmin={vi.fn()} {...buildAdminPromptsServices()} />);
     expect(screen.getAllByText('Archived (Reference Only)').length).toBeGreaterThan(0);
     expect(
       screen.getAllByText('DO_NOT_REMOVE_WITHOUT_CONFIRMATION').length
@@ -165,7 +166,7 @@ describe('PromptsDirectoryScreen — folder scan refresh', () => {
   it('shows the scanning state while the manifest request is in flight', async () => {
     const { fetchMock, responsePromise, resolve } = stubDeferredFetch();
 
-    render(<PromptsDirectoryScreen onBackToAdmin={vi.fn()} />);
+    render(<PromptsDirectoryScreen onBackToAdmin={vi.fn()} {...buildAdminPromptsServices()} />);
     fireEvent.click(screen.getByRole('button', { name: /Refresh \/ Check for New Prompts/ }));
 
     const busy = screen.getByRole('button', { name: /Scanning \/prompts/ });
@@ -188,7 +189,7 @@ describe('PromptsDirectoryScreen — folder scan refresh', () => {
       ])
     );
 
-    render(<PromptsDirectoryScreen onBackToAdmin={vi.fn()} />);
+    render(<PromptsDirectoryScreen onBackToAdmin={vi.fn()} {...buildAdminPromptsServices()} />);
     fireEvent.click(screen.getByRole('button', { name: /Refresh \/ Check for New Prompts/ }));
 
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
@@ -216,7 +217,7 @@ describe('PromptsDirectoryScreen — folder scan refresh', () => {
       ])
     );
 
-    render(<PromptsDirectoryScreen onBackToAdmin={vi.fn()} />);
+    render(<PromptsDirectoryScreen onBackToAdmin={vi.fn()} {...buildAdminPromptsServices()} />);
     fireEvent.click(screen.getByRole('button', { name: /Refresh \/ Check for New Prompts/ }));
 
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
@@ -232,7 +233,7 @@ describe('PromptsDirectoryScreen — folder scan refresh', () => {
     const entries = [makeEntry({ title: 'Stable Prompt', filename: 'stable.md', relativePath: 'prompts/stable.md' })];
     const { fetchMock, manifestRead } = stubManifestFetch(manifestOf(entries));
 
-    render(<PromptsDirectoryScreen onBackToAdmin={vi.fn()} />);
+    render(<PromptsDirectoryScreen onBackToAdmin={vi.fn()} {...buildAdminPromptsServices()} />);
     fireEvent.click(screen.getByRole('button', { name: /Refresh \/ Check for New Prompts/ }));
 
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
@@ -259,7 +260,7 @@ describe('PromptsDirectoryScreen — folder scan refresh', () => {
   it('falls back to the bundled snapshot when the endpoint answers non-OK', async () => {
     const { fetchMock } = stubManifestFetch({}, false, 404);
 
-    render(<PromptsDirectoryScreen onBackToAdmin={vi.fn()} />);
+    render(<PromptsDirectoryScreen onBackToAdmin={vi.fn()} {...buildAdminPromptsServices()} />);
     fireEvent.click(screen.getByRole('button', { name: /Refresh \/ Check for New Prompts/ }));
 
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
@@ -273,7 +274,7 @@ describe('PromptsDirectoryScreen — folder scan refresh', () => {
   it('falls back when the manifest body is not a manifest at all', async () => {
     const { fetchMock, manifestRead } = stubManifestFetch({ nope: true });
 
-    render(<PromptsDirectoryScreen onBackToAdmin={vi.fn()} />);
+    render(<PromptsDirectoryScreen onBackToAdmin={vi.fn()} {...buildAdminPromptsServices()} />);
     fireEvent.click(screen.getByRole('button', { name: /Refresh \/ Check for New Prompts/ }));
 
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
@@ -286,7 +287,7 @@ describe('PromptsDirectoryScreen — folder scan refresh', () => {
   it('falls back when the request itself rejects', async () => {
     const { fetchMock, responsePromise, reject } = stubDeferredFetch();
 
-    render(<PromptsDirectoryScreen onBackToAdmin={vi.fn()} />);
+    render(<PromptsDirectoryScreen onBackToAdmin={vi.fn()} {...buildAdminPromptsServices()} />);
     fireEvent.click(screen.getByRole('button', { name: /Refresh \/ Check for New Prompts/ }));
 
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));

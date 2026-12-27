@@ -13,37 +13,10 @@
 import type { FormEvent } from 'react';
 import { Loader2 } from 'lucide-react';
 import { HOUSING_UNIT_TYPES, type HousingUnitType } from '../../domain/models';
-import { isAppRouteEnabled } from '../../app/ModuleHider';
 
-interface CagesNewCageFormProps {
-  cageLabel: string;
-  cageCapacity: string;
-  cageSection: string;
-  cageUnitType: HousingUnitType | '';
-  showCageAdvancedFields: boolean;
-  cageFeedLotName: string;
-  cageDailyRationNote: string;
-  cageFeedStockRemaining: string;
-  cageFeedStockUnit: string;
-  cageFeedLowThreshold: string;
-  cageMaintLabel: string;
-  cageMaintIntervalDays: string;
-  setCageLabel: (value: string) => void;
-  setCageCapacity: (value: string) => void;
-  setCageSection: (value: string) => void;
-  setCageUnitType: (value: HousingUnitType | '') => void;
-  setCageFeedLotName: (value: string) => void;
-  setCageDailyRationNote: (value: string) => void;
-  setCageFeedStockRemaining: (value: string) => void;
-  setCageFeedStockUnit: (value: string) => void;
-  setCageFeedLowThreshold: (value: string) => void;
-  setCageMaintLabel: (value: string) => void;
-  setCageMaintIntervalDays: (value: string) => void;
-  onToggleAdvanced: () => void;
-  cageSubmitLock: { isSubmitting: boolean };
-  onSubmit: (e: FormEvent) => void;
-  onCancel: () => void;
-}
+import type { CagesNewCageFormProps } from './CagesNewCageFormPluginProps';
+
+export type { CagesNewCageFormProps } from './CagesNewCageFormPluginProps';
 
 export function CagesNewCageForm({
   cageLabel,
@@ -73,8 +46,8 @@ export function CagesNewCageForm({
   cageSubmitLock,
   onSubmit,
   onCancel,
+  feedEnabled,
 }: CagesNewCageFormProps) {
-  const feedEnabled = isAppRouteEnabled('feed');
   return (
     <form
       onSubmit={onSubmit}

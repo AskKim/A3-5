@@ -142,19 +142,7 @@ export async function restoreOpfsVaultBackupUnqueued(
 ): Promise<void> {
   const { snapshotRef } = deps;
   await runDestructiveRestore(
-    {
-      snapshotRef: snapshotRef,
-      wipedRecoveryDetected: deps.wipedRecoveryDetected,
-      saveSafetyRollingBackup: deps.saveSafetyRollingBackup,
-      clearPhotoCache: deps.clearPhotoCache,
-      replaceSnapshot: deps.replaceSnapshot,
-      clearLocalSyncAndBackupReminderState: deps.clearLocalSyncAndBackupReminderState,
-      clearWipedRecoveryContext: deps.clearWipedRecoveryContext,
-      reloadFromAdapter: deps.reloadFromAdapter,
-      readCommittedSnapshot: deps.readCommittedSnapshot,
-      notify: deps.notify,
-      reportPersistenceFailure: deps.reportPersistenceFailure,
-    },
+    deps,
     {
       action: 'restore backup',
       missingMessage: 'Could not verify that backup file. Pick another backup.',

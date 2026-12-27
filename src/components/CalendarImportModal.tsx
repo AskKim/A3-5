@@ -73,7 +73,7 @@ import { parseIcsEntries } from '@features/ics-calendar/icsReader';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { sanitizeFileName } from '../domain/inputSanitization';
 import { DialogShell } from './DialogShell';
-import { ModuleBadge } from './ModuleBadgeInspector';
+import { ModuleBadge } from './ModuleBadgeInspectorHost';
 
 const MUTED_11 = 'text-[11px] text-[var(--workspace-muted)]';
 const SEMIBOLD_11 = 'text-[11px] font-semibold text-[var(--workspace-ink)]';

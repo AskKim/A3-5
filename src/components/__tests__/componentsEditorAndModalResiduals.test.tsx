@@ -23,11 +23,12 @@ import {
   resolveElementOwnership,
   setModuleBadgeEnabled,
   useModuleBadgeEnabled,
-} from '../ModuleBadgeInspector';
+} from '../ModuleBadgeInspectorHost';
 import { EconomicsLedgerScreen } from '../EconomicsLedgerScreen';
 import { AnimalPhotoGallery } from '../AnimalPhotoGallery';
 import { FounderAndHeritabilityPanel } from '../FounderAndHeritabilityPanel';
 import { HealthReferencePanel } from '../HealthReferencePanel';
+import * as vetDocsPort from '../../app/ports/vetDocsFolder';
 import { activeDataFrom } from './activeSpeciesDataFixture';
 import { workspace } from './support/economicsFixture';
 import type { AnimalPhoto, BreedingRecord, FeedBatch } from '../../domain/models';
@@ -347,7 +348,7 @@ const healthMocks = vi.hoisted(() => {
     hasHardwareBackNavigation: false,
     hasNfc: false,
   });
-  const openExternalUrl = vi.fn(async () => true);
+  const openExternalUrl = vi.fn(async (_url: string, _purpose?: string) => true);
   const downloadBlobDirect = vi.fn(async (_name: string, _blob: Blob) => undefined);
   const readPdf = vi.fn(async (_handle: unknown, name: string) => ({
     blob: new Blob(['%PDF-1.4'], { type: 'application/pdf' }),
@@ -427,7 +428,17 @@ vi.mock('@utils/webFileActions', async (importOriginal) => {
 });
 
 function renderHealthPanel() {
-  return render(<HealthReferencePanel speciesName={speciesProfile.name} onStatusNotice={vi.fn()} />);
+  return render(
+    <HealthReferencePanel
+      speciesName={speciesProfile.name}
+      onStatusNotice={vi.fn()}
+      isOnline
+      offlineLinkMessage="Turn off Manual Offline Mode to open links."
+      vetDocs={vetDocsPort}
+      openExternalUrl={(url, purpose) => Boolean(healthMocks.openExternalUrl(url, purpose))}
+      downloadPdf={(name, blob) => healthMocks.downloadBlobDirect(name, blob)}
+    />
+  );
 }
 
 describe('HealthReferencePanel residual arms', () => {

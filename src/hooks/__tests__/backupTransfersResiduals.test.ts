@@ -361,6 +361,8 @@ describe('hook wrappers the earlier suites never called', () => {
       reloadFromAdapter: vi.fn(async () => {}),
       refreshVaultAndColdStore,
       enqueueStoreMutation: async (task) => task(),
+      getActiveSpeciesName: () => 'Rabbit',
+      setActiveSpeciesName: vi.fn(),
       storage,
     };
     const { result } = renderHook(() => useRollingBackupActions(deps));

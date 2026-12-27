@@ -98,6 +98,10 @@ export interface BreedingScreenProps {
 export type BreedingScreenDeps = ReturnType<typeof useBreedingBindings>;
 export type BreedingBindings = BreedingScreenDeps;
 
+export const focusHeading = (id: string) => {
+  document.getElementById(id)?.focus();
+};
+
 export function useBreedingBindings(props: BreedingScreenProps) {
   const {
     activeData,
@@ -306,6 +310,7 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     setServiceFeeInput('');
     setNotes('');
     setAutoCascade(true);
+    focusHeading('bl');
   }, [males.length, females.length]);
 
   const consumedPreselectedBreedingRef = useRef(false);
@@ -325,7 +330,8 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     const target = breedings.find((b) => b.id === targetId);
     if (!target) return;
     loadPairingIntoLogger(target);
-    scrollLoggerIntoView()
+    scrollLoggerIntoView();
+    focusHeading('pl');
   }, [breedings, loadPairingIntoLogger]);
 
   useEffect(() => {

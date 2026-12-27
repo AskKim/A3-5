@@ -136,6 +136,7 @@ export function useBackupFileTransfers(deps: BackupFileTransfersDeps): BackupFil
       deps.setWipedRecoveryContext,
       deps.setImportConflictAlert,
       deps.setActiveSpeciesName,
+      deps.getSelection,
     ]
   );
 

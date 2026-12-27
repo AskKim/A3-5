@@ -294,6 +294,7 @@ export function TasksScreen({
     setHeldDoneTasks({});
     setNoticeTaskId(null);
     actionNotice.dismiss();
+    scrollTo(0, 0);
   }, [filter, actionNotice.dismiss]);
   // The row stays until its confirmation has been seen (or dismissed).
   useEffect(() => {

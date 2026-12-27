@@ -744,6 +744,7 @@ function vaultDeps(over: Partial<OpfsVaultDeps> = {}) {
     clearPhotoCache: vi.fn(),
     clearLocalSyncAndBackupReminderState: vi.fn(async () => undefined),
     clearWipedRecoveryContext: vi.fn(),
+    getActiveSpeciesName: () => 'Rabbit',
     setActiveSpeciesName: vi.fn(),
     reloadFromAdapter: vi.fn(async () => undefined),
     refreshVaultAndColdStore: vi.fn(async () => undefined),

@@ -42,6 +42,7 @@ import {
   MILEAGE_TRIP_PURPOSES,
   MileageLog,
   MileageTripPurpose,
+  moneyInputError,
   normalizeCurrencyCode,
   parseDollarsToCents,
   todayDateIso,
@@ -266,6 +267,11 @@ export function MileageTaxPanel({
     }
     if (!form.destination.trim()) {
       setFormError('Please enter a trip destination.');
+      return;
+    }
+    const parkingError = moneyInputError(form.parkingAndTolls);
+    if (parkingError) {
+      setFormError(parkingError);
       return;
     }
     setFormError(null);
@@ -993,9 +999,8 @@ export function MileageTaxPanel({
                   </label>
                   <input
                     id={`${baseId}-tolls`}
-                    type="number"
-                    step="0.01"
-                    min="0"
+                    type="text"
+                    inputMode="decimal"
                     placeholder="0.00"
                     value={form.parkingAndTolls}
                     onChange={(e) => setForm((p) => ({ ...p, parkingAndTolls: e.target.value }))}

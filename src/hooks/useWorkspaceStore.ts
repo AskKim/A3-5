@@ -522,6 +522,14 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
         clearPhotoCache: () => clearPhotoCache(photoCacheRef),
         clearLocalSyncAndBackupReminderState,
         clearWipedRecoveryContext: () => setWipedRecoveryContext(null),
+        getActiveSpeciesName: () => activeSpeciesNameRef.current,
+        setActiveSpeciesName,
+        getSelection: () => ({
+          selectedAnimalId,
+          pedigreeAnimalId,
+          highlightedTaskId,
+          activeSpeciesName,
+        }),
         refreshVaultAndColdStore,
       }),
     [
@@ -529,6 +537,11 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
       clearLocalSyncAndBackupReminderState,
       refreshVaultAndColdStore,
       wipedRecoveryContext,
+      selectedAnimalId,
+      pedigreeAnimalId,
+      highlightedTaskId,
+      activeSpeciesName,
+      setActiveSpeciesName,
     ]
   );
 
@@ -890,7 +903,6 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     opfsVaultBackups,
     hydrateSnapshotForExport,
     mirrorToNativeVault: (snap) => mirrorSnapshotToNativeVaultIfWrapped(snap, 'manual'),
-    setActiveSpeciesName,
     refreshStorageStatus,
     recordBackupExport,
     readCommittedSnapshot: () =>
@@ -984,6 +996,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     setRoute,
     setSelectedAnimalId,
     setPedigreeAnimalId,
+    setHighlightedTaskId,
     setActiveSpeciesName,
     setSnapshot,
     setSyncConflicts,
@@ -993,6 +1006,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     writeQueueRef,
     saveSafetyRollingBackup,
     setImportConflictAlert,
+    getSelection: restorePorts.getSelection,
   });
 
 

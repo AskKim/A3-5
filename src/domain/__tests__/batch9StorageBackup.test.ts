@@ -159,6 +159,8 @@ describe('batch9 4.4 restore order', () => {
       clearPhotoCache: vi.fn(), replaceSnapshot: vi.fn(async (s: { animals: unknown[] }) => { calls.push(`replace:${s.animals.length}`); }),
       clearLocalSyncAndBackupReminderState: vi.fn(async () => { calls.push('sync'); }),
       clearWipedRecoveryContext: vi.fn(() => calls.push('wiped')),
+      getActiveSpeciesName: () => 'Rabbit',
+      setActiveSpeciesName: vi.fn(),
       reloadFromAdapter: vi.fn(async () => { calls.push('reload'); }),
       readCommittedSnapshot: vi.fn(async () => snapOf(1)),
       notify: vi.fn(), reportPersistenceFailure: vi.fn(),

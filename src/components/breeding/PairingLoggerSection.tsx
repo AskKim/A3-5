@@ -9,7 +9,7 @@
  * stays in the screen's bindings hook, and this panel takes a `Pick<BreedingBindings, …>` slice.
  */
 
-import { useRef, useSyncExternalStore } from 'react';
+import { useSyncExternalStore } from 'react';
 import { Loader2, UserPlus } from 'lucide-react';
 import { ActionNotice } from '../ActionNotice';
 import { useActionNotice } from '@utils/useActionNotice';
@@ -21,6 +21,7 @@ import {
   formatReadableDate,
   collectSampleManagedAnimalIds,
   getSpeciesParentLabels,
+  moneyInputError,
   ServiceFeeDirection,
 } from '../../domain/models';
 import { SampleParentWarning } from '../SampleParentWarning';
@@ -33,7 +34,7 @@ import {
   subscribeSandboxModuleOverrides,
 } from '../../app/moduleHiderIds';
 
-import type { BreedingBindings } from './useBreedingBindings';
+import { focusHeading, type BreedingBindings } from './useBreedingBindings';
 import { RecordField } from '../RecordField';
 
 const SPREAD_ROW = 'flex items-center justify-between gap-2';
@@ -174,13 +175,20 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
     females.find((female) => female.id === damId)?.name ??
     (archivedDamSelection?.id === damId ? archivedDamSelection.name : '');
   const actionNotice = useActionNotice({ paused: breedingSubmitLock.isSubmitting });
-  const loggerHeadingRef = useRef<HTMLHeadingElement | null>(null);
   const submitPairing = async (event: React.FormEvent) => {
+    if (serviceFeeDirection !== 'none') {
+      const feeError = moneyInputError(serviceFeeInput);
+      if (feeError) {
+        event.preventDefault();
+        actionNotice.showError(feeError);
+        return;
+      }
+    }
     const wasEditing = Boolean(editingPairing);
     const result = await handleLogSubmit(event);
     if (result === true) {
       // The cleared form disables Save, which would drop focus to <body>; land on the heading.
-      loggerHeadingRef.current?.focus({ preventScroll: true });
+      focusHeading('pl');
       const sireName = usingQuickSire ? quickSireName.trim() : selectedSireName;
       const damName = usingQuickDam ? quickDamName.trim() : selectedDamName;
       if (wasEditing) {
@@ -235,7 +243,7 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
       >
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
-            <h2 ref={loggerHeadingRef} tabIndex={-1} className="font-display text-xl font-semibold focus:outline-none">
+            <h2 id="pl" tabIndex={-1} className="font-display text-xl font-semibold focus:outline-none">
               {speciesProfile.name} Breeding Record
             </h2>
             <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
@@ -262,7 +270,16 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
           )}
         </div>
 
-        <form onSubmit={submitPairing} className="space-y-4">
+        <form
+          onSubmit={submitPairing}
+          onKeyDown={(event) => {
+            if (event.key === 'Escape' && editingPairing) {
+              event.preventDefault();
+              cancelEditPairing();
+            }
+          }}
+          className="k space-y-4"
+        >
           {breedingDraftRestored && (
             <p role="status" className="p-3 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/50 text-xs font-medium text-[var(--workspace-ink)]">
               Draft restored — your half-typed pairing is back.
@@ -488,9 +505,8 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
                 >
                   <input
                     id={`${baseId}-fee-amount`}
-                    type="number"
-                    step="0.01"
-                    min="0"
+                    type="text"
+                    inputMode="decimal"
                     placeholder="0.00"
                     value={serviceFeeInput}
                     onChange={(e) => setServiceFeeInput(e.target.value)}

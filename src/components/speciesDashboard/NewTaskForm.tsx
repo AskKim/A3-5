@@ -23,6 +23,8 @@ import {
 } from '../../domain/models';
 
 const TASK_FIELD_LABEL_CLASS = 'block text-xs font-medium text-[var(--workspace-muted)] mb-1';
+const TASK_INPUT_CLASS = 'block w-full min-h-11 px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs';
+const TASK_SELECT_CLASS = 'block w-full min-h-11 px-2.5 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs';
 
 interface NewTaskFormProps {
   speciesProfile: SpeciesProfile;
@@ -66,7 +68,13 @@ export function NewTaskForm({
   return (
                     <form
                       onSubmit={submitTask}
-                      className="border-t border-b border-[var(--workspace-border)] py-4 space-y-3"
+                      onKeyDown={(event) => {
+                        if (event.key === 'Escape' && !taskTitle) {
+                          event.preventDefault();
+                          onCancel();
+                        }
+                      }}
+                      className="k border-t border-b border-[var(--workspace-border)] py-4 space-y-3"
                     >
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <label className={TASK_FIELD_LABEL_CLASS}>
@@ -83,7 +91,7 @@ export function NewTaskForm({
                               setTaskTitle(e.target.value);
                               if (setTaskTitleError) setTaskTitleError(false);
                             }}
-                            className="block w-full min-h-11 px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
+                            className={TASK_INPUT_CLASS}
                           />
                         </label>
                         <label className={TASK_FIELD_LABEL_CLASS}>
@@ -92,7 +100,7 @@ export function NewTaskForm({
                             type="date"
                             value={taskDueIso}
                             onChange={(e) => setTaskDueIso(e.target.value)}
-                            className="block w-full min-h-11 px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-mono"
+                            className={`${TASK_INPUT_CLASS} font-mono`}
                           />
                         </label>
                       </div>
@@ -107,7 +115,7 @@ export function NewTaskForm({
                           <select
                             value={taskCategory}
                             onChange={(e) => setTaskCategory(e.target.value as TaskCategory)}
-                            className="block w-full min-h-11 px-2.5 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
+                            className={TASK_SELECT_CLASS}
                           >
                             {TASK_CATEGORIES.map((c) => (
                               <option key={c} value={c}>
@@ -121,7 +129,7 @@ export function NewTaskForm({
                           <select
                             value={taskPriority}
                             onChange={(e) => setTaskPriority(e.target.value as TaskPriority)}
-                            className="block w-full min-h-11 px-2.5 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
+                            className={TASK_SELECT_CLASS}
                           >
                             {TASK_PRIORITIES.map((p) => (
                               <option key={p} value={p}>
@@ -135,7 +143,7 @@ export function NewTaskForm({
                           <select
                             value={taskAnimalId}
                             onChange={(e) => setTaskAnimalId(e.target.value)}
-                            className="block w-full min-h-11 px-2.5 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
+                            className={TASK_SELECT_CLASS}
                           >
                             <option value="">No linked animal</option>
                             {activeAnimals.map((a) => (

@@ -14,7 +14,7 @@ import { resetSandboxModuleOverridesCache } from '../../app/moduleHiderIds';
 import {
   resetModuleBadgeCache,
   setModuleBadgeEnabled,
-} from '../ModuleBadgeInspector';
+} from '../ModuleBadgeInspectorHost';
 
 /** Module ids this file switches off; the real predicate decides every other id. */
 const { HIDDEN_MODULES, FORCED_MODULES } = vi.hoisted(() => ({

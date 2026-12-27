@@ -37,6 +37,7 @@ import {
   generateUuid,
   LedgerEntry,
   MileageLog,
+  moneyInputError,
   normalizeCurrencyCode,
   ProcessingLog,
   ProcessingStatus,
@@ -59,6 +60,8 @@ import {
   parseCurrencyInputToCents,
 } from './economics/ledgerDrafts';
 import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
+import { useTabListKeyboard } from '../hooks/useTabListKeyboard';
+import { isAppRouteEnabled } from '@app/ModuleHider';
 import { getImageOptimizerPort } from '../app/ports/imageOptimizer';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { useAsyncKeyedLock, useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
@@ -178,6 +181,10 @@ export function EconomicsLedgerScreen({
   const projectSubmitLock = useAsyncSubmitLock();
   const feedLogSubmitLock = useAsyncSubmitLock();
   const deleteLock = useAsyncKeyedLock();
+  const onTabKeyDown = useTabListKeyboard();
+
+  const youth4hBooksEnabled = isAppRouteEnabled('youth-4h-books');
+  const youthFfaBooksEnabled = isAppRouteEnabled('youth-ffa-books');
 
   // Accessible dialogs
   const ledgerDialogRef = useAccessibleDialog({
@@ -400,6 +407,11 @@ export function EconomicsLedgerScreen({
       setLedgerError('Please enter a description or item title.');
       return;
     }
+    const amountError = moneyInputError(ledgerDraft.amount);
+    if (amountError) {
+      setLedgerError(amountError);
+      return;
+    }
     if (amountCents <= 0) {
       setLedgerError('Please enter an amount greater than 0.');
       return;
@@ -452,6 +464,14 @@ export function EconomicsLedgerScreen({
       setProcError('Scheduled processing entries require a scheduled butcher date.');
       return;
     }
+    const procMoneyError =
+      moneyInputError(procDraft.processingCost) ||
+      moneyInputError(procDraft.meatValue) ||
+      moneyInputError(procDraft.peltValue);
+    if (procMoneyError) {
+      setProcError(procMoneyError);
+      return;
+    }
     setProcError(null);
     const liveWeightGrams = parseWeightInputToGrams(
       procDraft.liveWeightInput,
@@ -500,6 +520,13 @@ export function EconomicsLedgerScreen({
       setProjectError('Please enter a project title.');
       return;
     }
+    const projectMoneyError =
+      moneyInputError(projectDraft.startingInventoryValue) ||
+      moneyInputError(projectDraft.endingInventoryValue);
+    if (projectMoneyError) {
+      setProjectError(projectMoneyError);
+      return;
+    }
     setProjectError(null);
     const existingBook = projectDraft.id
       ? youthProjectBooks.find((p) => p.id === projectDraft.id)
@@ -540,6 +567,11 @@ export function EconomicsLedgerScreen({
     const costCents = parseCurrencyInputToCents(feedLogCost);
     if (!feedType) {
       setActionNotice('Please enter a feed or ration description for the project feed log.');
+      return;
+    }
+    const feedMoneyError = moneyInputError(feedLogCost);
+    if (feedMoneyError) {
+      setActionNotice(feedMoneyError);
       return;
     }
     const newEntry: YouthProjectFeedLogEntry = {
@@ -607,6 +639,9 @@ export function EconomicsLedgerScreen({
           activeData,
           settings,
           onBackToHub,
+          youth4hBooksEnabled,
+          youthFfaBooksEnabled,
+          onTabKeyDown,
         }}
       />
 
@@ -698,6 +733,8 @@ export function EconomicsLedgerScreen({
           speciesProfile,
           settings,
           onDeleteYouthProjectBook,
+          youth4hBooksEnabled,
+          youthFfaBooksEnabled,
         }}
       />
 
@@ -754,6 +791,8 @@ export function EconomicsLedgerScreen({
           speciesProfile,
           weightUnit,
           youthProjectBooks,
+          youth4hBooksEnabled,
+          youthFfaBooksEnabled,
         }}
       />
     </div>

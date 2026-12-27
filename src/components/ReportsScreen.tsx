@@ -136,10 +136,15 @@ export function ReportsScreen({
     );
   }, [speciesProfiles, selectedSpeciesName, activeSpeciesName]);
 
+  const youth4hBooksEnabled = isAppRouteEnabled('youth-4h-books');
+  const youthFfaBooksEnabled = isAppRouteEnabled('youth-ffa-books');
   const catalogEntries = useMemo(() => {
     if (!selectedSpeciesProfile) return [];
-    return buildReportCatalogForSpecies(selectedSpeciesProfile);
-  }, [selectedSpeciesProfile]);
+    return buildReportCatalogForSpecies(selectedSpeciesProfile, {
+      youth4hBooksEnabled,
+      youthFfaBooksEnabled,
+    });
+  }, [selectedSpeciesProfile, youth4hBooksEnabled, youthFfaBooksEnabled]);
 
   const categories = useMemo(() => {
     const set = new Set<string>();

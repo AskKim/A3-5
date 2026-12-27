@@ -24,7 +24,7 @@ import { P_GOOGLE_BLUE, P_GOOGLE_GREEN, P_GOOGLE_RED, P_GOOGLE_YELLOW } from '..
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { DialogShell } from './DialogShell';
 import { GoogleSignInNotice } from './ActionNotice';
-import { ModuleBadge } from './ModuleBadgeInspector';
+import { ModuleBadge } from './ModuleBadgeInspectorHost';
 
 function SignInWithGoogleButton({
   onClick,
@@ -187,17 +187,18 @@ export function CalendarSyncConfirmModal({
           >
             {datedTasks.map((t) => {
               const title = formatExternalCalendarTaskSummary(t, config, context);
+              const taskWebUrls =
+                datedTasks.length > 1 && isOnline
+                  ? buildExternalCalendarWebUrls(t, config, workspaceName, context)
+                  : null;
               return (
                 <div key={t.id} className="px-3.5 py-2.5 flex items-center justify-between gap-3 cal-sync-row">
                   <span className="font-medium text-[var(--workspace-ink)] min-w-0 break-words cal-sync-title">
                     {title}
                   </span>
-                  {datedTasks.length > 1 && isOnline && (
+                  {taskWebUrls && (
                     <a
-                      href={
-                        buildExternalCalendarWebUrls(t, config, workspaceName, context)!
-                          .googleWebUrl
-                      }
+                      href={taskWebUrls.googleWebUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="underline cal-sync-link"

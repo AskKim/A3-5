@@ -14,6 +14,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { HealthReferencePanel } from '../HealthReferencePanel';
 import { SettingsAndSyncScreen } from '../SettingsAndSyncScreen';
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
+import {
+  createDefaultVetDocsFolderMeta,
+  DEFAULT_ALLOWED_WIKI_LANGUAGES,
+  DEFAULT_PREFERRED_WIKI_SOURCES,
+  DEFAULT_RESTRICTED_WIKI_SOURCES,
+  evaluateVetDocsBackupReminder,
+} from '../../domain/healthReference';
 import type { BackupStatusEvaluation } from '../../domain/backupStatus';
 import type { StorageProtectionStatus } from '../../storage/storageProtection';
 import {
@@ -52,6 +59,52 @@ const backupStatus: BackupStatusEvaluation = {
   latestChangeLabel: 'Yesterday',
 };
 
+function healthPanelHostProps() {
+  const meta = createDefaultVetDocsFolderMeta();
+  const status = {
+    supported: false,
+    hasDirectoryHandle: false,
+    permissionState: 'unsupported' as const,
+    meta,
+    reminder: evaluateVetDocsBackupReminder(meta, Date.now(), false),
+  };
+  const preferred = [...DEFAULT_PREFERRED_WIKI_SOURCES];
+  const restricted = [...DEFAULT_RESTRICTED_WIKI_SOURCES];
+  return {
+    isOnline: true,
+    offlineLinkMessage: 'Turn off Manual Offline Mode to open links.',
+    vetDocs: {
+      getVetDocsFolderStatus: async () => status,
+      connectVetDocsFolder: async () => {
+        throw new Error('Directory picker is unsupported.');
+      },
+      reauthorizeVetDocsFolder: async () => ({ status, scan: null }),
+      refreshVetDocsFolderScan: async () => ({ status, scan: null }),
+      disconnectVetDocsFolder: async () => status,
+      saveVetDocsLocationNote: () => meta,
+      markVetDocsBackedUpNow: () => meta,
+      snoozeVetDocsBackupReminder: () => meta,
+      setVetDocsReminderIntervalDays: () => meta,
+      readVetPdfFromHandle: async () => {
+        throw new Error('PDF preview is unavailable.');
+      },
+      subscribeVetDocsMetaChange: () => () => undefined,
+      subscribeRestrictedWikiSourcesChange: () => () => undefined,
+      subscribePreferredWikiSourcesChange: () => () => undefined,
+      subscribeAllowedWikiLanguagesChange: () => () => undefined,
+      readAllowedWikiLanguages: () => [...DEFAULT_ALLOWED_WIKI_LANGUAGES],
+      readPreferredWikiSources: () => preferred,
+      readRestrictedWikiSources: () => restricted,
+      addCustomRestrictedWikiSource: () => restricted,
+      removeCustomRestrictedWikiSource: () => restricted,
+      addCustomPreferredWikiSource: () => preferred,
+      removeCustomPreferredWikiSource: () => preferred,
+    },
+    openExternalUrl: () => true,
+    downloadPdf: async () => undefined,
+  };
+}
+
 afterEach(() => {
   cleanup();
   resetConnectivityStateForTests();
@@ -82,7 +135,7 @@ function renderSettings(overrides: Partial<React.ComponentProps<typeof SettingsA
 
 describe('HealthReferencePanel', () => {
   it('lists the species guides and widens the filter to every species', () => {
-    render(<HealthReferencePanel speciesName={speciesName} />);
+    render(<HealthReferencePanel speciesName={speciesName} {...healthPanelHostProps()} />);
 
     expect(screen.getByText('Health Reference Wikis & Offline Veterinary PDFs')).toBeTruthy();
     expect(screen.getByText(`Rabbit & General (4)`)).toBeTruthy();
@@ -95,7 +148,14 @@ describe('HealthReferencePanel', () => {
 
   it('opens and closes the preferred-source editor', () => {
     const onStatusNotice = vi.fn();
-    render(<HealthReferencePanel speciesName={speciesName} initialSection="all" onStatusNotice={onStatusNotice} />);
+    render(
+      <HealthReferencePanel
+        speciesName={speciesName}
+        initialSection="all"
+        onStatusNotice={onStatusNotice}
+        {...healthPanelHostProps()}
+      />
+    );
 
     const toggle = screen.getByRole('button', { name: /Preferred Wiki Sources/ });
     fireEvent.click(toggle);
@@ -105,7 +165,13 @@ describe('HealthReferencePanel', () => {
   });
 
   it('renders only the offline PDF folder pointer when asked for that section', () => {
-    render(<HealthReferencePanel speciesName={speciesName} initialSection="pdfs" />);
+    render(
+      <HealthReferencePanel
+        speciesName={speciesName}
+        initialSection="pdfs"
+        {...healthPanelHostProps()}
+      />
+    );
 
     expect(screen.getByText('Local Veterinary PDF Folder Pointer (Offline)')).toBeTruthy();
     expect(screen.queryByText('Curated Health Reference Wikis')).toBeNull();

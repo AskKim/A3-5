@@ -36,6 +36,7 @@ import { downloadTextFile } from '@utils/webFileActions';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 import type { SyncOperation } from '../../domain/syncOutbox';
 import type { SnapshotWritePatch } from './snapshotWritePatch';
+import type { ReloadSelections } from './snapshotReloadDeps';
 
 /** Capabilities every slice shares. */
 export interface SliceCorePorts {
@@ -159,6 +160,9 @@ export interface SliceRestorePorts {
   clearPhotoCache: () => void;
   clearLocalSyncAndBackupReminderState: () => Promise<void>;
   clearWipedRecoveryContext: () => void;
+  getActiveSpeciesName: () => string;
+  setActiveSpeciesName: (name: string) => void;
+  getSelection?: () => ReloadSelections;
   refreshVaultAndColdStore: () => Promise<void>;
 }
 

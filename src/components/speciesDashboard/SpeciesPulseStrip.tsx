@@ -94,6 +94,17 @@ export function SpeciesPulseStrip({
   settings,
 }: SpeciesPulseStripProps) {
   const cagesEnabled = isAppRouteEnabled('cages');
+  const youth4hBooksEnabled = isAppRouteEnabled('youth-4h-books');
+  const youthFfaBooksEnabled = isAppRouteEnabled('youth-ffa-books');
+  const youthBooksEnabled = youth4hBooksEnabled || youthFfaBooksEnabled;
+  const youthBooksLabel = youth4hBooksEnabled
+    ? youthFfaBooksEnabled
+      ? '4-H / FFA'
+      : '4-H'
+    : 'FFA';
+  const visibleYouthBookCount = activeData.youthProjectBooks.filter((book) =>
+    book.organization === '4-H' ? youth4hBooksEnabled : youthFfaBooksEnabled
+  ).length;
   return (
     <>
       {/* Compact 4-Metric Species Pulse Strip + Memo Pad Link */}
@@ -269,10 +280,13 @@ export function SpeciesPulseStrip({
                 </span>
                 <span className="min-w-0">
                   <span className={SPECIES_PULSE_TITLE_CLASS}>
-                    Economics &amp; 4-H Ledger
+                    {youthBooksEnabled
+                      ? `Economics & ${youthBooksLabel} Ledger`
+                      : 'Economics & Yields'}
                   </span>
                   <span className={SPECIES_PULSE_MONO_LABEL_CLASS}>
-                    {activeData.ledgerEntries.length} ledger · {activeData.processingLogs.length} yield · {activeData.youthProjectBooks.length} 4-H
+                    {activeData.ledgerEntries.length} ledger · {activeData.processingLogs.length} yield
+                    {youthBooksEnabled ? ` · ${visibleYouthBookCount} ${youthBooksLabel}` : ''}
                   </span>
                 </span>
               </span>

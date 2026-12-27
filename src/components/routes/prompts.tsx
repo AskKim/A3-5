@@ -5,28 +5,31 @@
  * PART 1 — FOR HUMANS: The Prompts Directory route, reached from Admin.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * The lazy prompt catalog inside its `DevelopmentErrorBoundary`, returning to Admin, its only entry
- * point since IMP-296. Part of `src/components/routes/`.
+ * The lazy prompt catalog and its host services load together through
+ * `../routeViews/PromptsRouteView`, returning to Admin, its only entry point since IMP-296.
+ * Keep this route thin: no direct `adminViewHost` import.
  */
 
-import type { ComponentProps } from 'react';
 import { DevelopmentErrorBoundary } from '../DevelopmentErrorBoundary';
 import { lazyNamedRoute } from '@utils/lazyRoute';
 import type { RouteRenderContext, RouteView } from './types';
+import type { PromptsRouteViewProps } from '../routeViews/PromptsRouteView';
 
-const PromptsDirectoryScreen = lazyNamedRoute<
-  ComponentProps<typeof import('../PromptsDirectoryScreen')['PromptsDirectoryScreen']>
->(() => import('../PromptsDirectoryScreen'), 'PromptsDirectoryScreen', 'Prompts Directory');
+const PromptsRouteView = lazyNamedRoute<PromptsRouteViewProps>(
+  () => import('../routeViews/PromptsRouteView'),
+  'PromptsRouteView',
+  'Prompts Directory'
+);
 
 export const promptsRoute = {
   id: 'prompts',
   label: 'Prompts Directory',
-  render: ({ navigate }: RouteRenderContext) => (
+  render: (context: RouteRenderContext) => (
     <DevelopmentErrorBoundary
-      onExitToSettings={() => navigate('settings')}
-      onExitToHome={() => navigate('home')}
+      onExitToSettings={() => context.navigate('settings')}
+      onExitToHome={() => context.navigate('home')}
     >
-      <PromptsDirectoryScreen onBackToAdmin={() => navigate('admin')} />
+      <PromptsRouteView context={context} />
     </DevelopmentErrorBoundary>
   ),
 } as const satisfies RouteView;

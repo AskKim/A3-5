@@ -20,15 +20,11 @@
 
 import { ArrowLeft, ClipboardList, Info, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import {
-  ADMIN_WORKFLOW_SECTIONS,
-  ADMIN_WORKFLOWS,
-  type AdminWorkflowEntry,
-} from '../app/adminWorkflows';
+import type { AdminWorkflowsData, AdminWorkflowEntryView } from '../domain/adminPluginTypes';
 import { DialogShell } from './DialogShell';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 
-interface AdminWorkflowsScreenProps {
+interface AdminWorkflowsScreenProps extends AdminWorkflowsData {
   onBackToAdmin: () => void;
 }
 
@@ -47,16 +43,23 @@ function readWorkflowHash(): string {
 }
 
 /** A workflow by its file path, its bare file name, or its title. */
-function findWorkflow(id: string): AdminWorkflowEntry | null {
+function findWorkflow(
+  workflows: readonly AdminWorkflowEntryView[],
+  id: string
+): AdminWorkflowEntryView | null {
   if (!id) return null;
   return (
-    ADMIN_WORKFLOWS.find(
+    workflows.find(
       (entry) => entry.file === id || entry.file.endsWith(`/${id}`) || entry.name === id
     ) ?? null
   );
 }
 
-export function AdminWorkflowsScreen({ onBackToAdmin }: AdminWorkflowsScreenProps) {
+export function AdminWorkflowsScreen({
+  onBackToAdmin,
+  workflows,
+  sections,
+}: AdminWorkflowsScreenProps) {
   const [openFile, setOpenFile] = useState<string | null>(null);
   const [hashId, setHashId] = useState(readWorkflowHash);
   useEffect(() => {
@@ -69,9 +72,9 @@ export function AdminWorkflowsScreen({ onBackToAdmin }: AdminWorkflowsScreenProp
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
-  const hashEntry = findWorkflow(hashId);
-  const openEntry: AdminWorkflowEntry | null =
-    ADMIN_WORKFLOWS.find((entry) => entry.file === openFile) ?? hashEntry;
+  const hashEntry = findWorkflow(workflows, hashId);
+  const openEntry: AdminWorkflowEntryView | null =
+    workflows.find((entry) => entry.file === openFile) ?? hashEntry;
   // An id that names nothing is said out loud, not left as a blank panel.
   const missingId = hashId && !hashEntry ? hashId : null;
   const closeSummary = () => {
@@ -97,7 +100,7 @@ export function AdminWorkflowsScreen({ onBackToAdmin }: AdminWorkflowsScreenProp
             </h1>
           </div>
           <p className="text-xs text-[var(--workspace-muted)] max-w-2xl leading-relaxed">
-            {ADMIN_WORKFLOWS.length} GitHub workflows from{' '}
+            {workflows.length} GitHub workflows from{' '}
             <span className="font-mono">.github/workflows</span>, grouped by the work they do. Open
             a row&apos;s info button for its own summary.
           </p>
@@ -131,7 +134,7 @@ export function AdminWorkflowsScreen({ onBackToAdmin }: AdminWorkflowsScreenProp
         </p>
       )}
 
-      {ADMIN_WORKFLOW_SECTIONS.map((section) => (
+      {sections.map((section) => (
         <section key={section.group} className="space-y-3" aria-labelledby={`workflows-${section.group}`}>
           <div className="flex items-center gap-2">
             <h2

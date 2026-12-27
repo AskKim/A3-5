@@ -10,9 +10,10 @@
 
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { IdeasBacklogPortProvider, type IdeasBacklogPort } from '../../app/ports/ideasBacklog';
+import type { IdeasBacklogPort } from '../../app/ports/ideasBacklog';
 import type { CapturedIdeaEntry } from '../../domain/suggestionsBacklog';
 import { SuggestionsBacklogScreen } from '../SuggestionsBacklogScreen';
+import { buildAdminSuggestionsServices } from '../../app/adminViewHost';
 
 const mocks = vi.hoisted(() => ({
   download: vi.fn(async (..._args: unknown[]) => undefined),
@@ -26,31 +27,28 @@ vi.mock('@utils/webFileActions', () => ({
 
 /**
  * The shipped backlog is empty by design (an empty list is its resting state), so the section
- * rendering can only be exercised against a backlog document. This replaces the bundled raw
- * document content, not any screen or parser logic.
+ * rendering can only be exercised against a backlog document passed to the screen.
  */
-vi.mock('/docs/plans/suggestions-backlog.md?raw', () => ({
-  default: [
-    '# The Free Pedigree Project — Saved Suggestions Backlog',
-    '',
-    '> Audit note (2026-12-03): fixture backlog for the section and filter tests.',
-    '',
-    '---',
-    '',
-    '## Current App Suggestions & Remediation List (2 Remaining)',
-    '',
-    '### Critical Queue',
-    '',
-    '1. **First idea title** (`AlphaFeature.tsx`)',
-    '   - **Impact:** Blocks the release checks.',
-    '',
-    '### Later Queue',
-    '',
-    '1. **Second idea title**',
-    '   - Plain detail for the later queue.',
-    '',
-  ].join('\n'),
-}));
+const BACKLOG_MARKDOWN = [
+  '# The Free Pedigree Project — Saved Suggestions Backlog',
+  '',
+  '> Audit note (2026-12-03): fixture backlog for the section and filter tests.',
+  '',
+  '---',
+  '',
+  '## Current App Suggestions & Remediation List (2 Remaining)',
+  '',
+  '### Critical Queue',
+  '',
+  '1. **First idea title** (`AlphaFeature.tsx`)',
+  '   - **Impact:** Blocks the release checks.',
+  '',
+  '### Later Queue',
+  '',
+  '1. **Second idea title**',
+  '   - Plain detail for the later queue.',
+  '',
+].join('\n');
 
 const IDEA: CapturedIdeaEntry = {
   id: 'idea-1',
@@ -66,12 +64,11 @@ const buildPort = (over: Partial<IdeasBacklogPort> = {}): IdeasBacklogPort => ({
   ...over,
 });
 
+const suggestionsServices = (port: IdeasBacklogPort, backlogMarkdown = BACKLOG_MARKDOWN) =>
+  buildAdminSuggestionsServices({ ideasBacklog: port, backlogMarkdown });
+
 const renderScreen = (port: IdeasBacklogPort) =>
-  render(
-    <IdeasBacklogPortProvider value={port}>
-      <SuggestionsBacklogScreen onBackToAdmin={() => {}} />
-    </IdeasBacklogPortProvider>
-  );
+  render(<SuggestionsBacklogScreen onBackToAdmin={() => {}} {...suggestionsServices(port)} />);
 
 const openComposer = () => fireEvent.click(screen.getByRole('button', { name: 'New Idea' }));
 
@@ -154,18 +151,15 @@ describe('SuggestionsBacklogScreen bundled backlog', () => {
   });
 
   it('explains that the bundled backlog is empty when it carries no items', async () => {
-    vi.resetModules();
-    vi.doMock('/docs/plans/suggestions-backlog.md?raw', () => ({ default: '' }));
-    const { SuggestionsBacklogScreen: Fresh } = await import('../SuggestionsBacklogScreen');
     render(
-      <IdeasBacklogPortProvider value={buildPort({ load: vi.fn(async () => []) })}>
-        <Fresh onBackToAdmin={() => {}} />
-      </IdeasBacklogPortProvider>
+      <SuggestionsBacklogScreen
+        onBackToAdmin={() => {}}
+        {...suggestionsServices(buildPort({ load: vi.fn(async () => []) }), '')}
+      />
     );
 
     await screen.findByText(/No Backlog Items Found/);
     expect(screen.getByText(/No pending ideas captured yet/)).toBeTruthy();
-    vi.doUnmock('/docs/plans/suggestions-backlog.md?raw');
   });
 });
 
@@ -384,11 +378,7 @@ describe('SuggestionsBacklogScreen pending-idea actions', () => {
 
   it('returns to the admin room from the header', async () => {
     const onBack = vi.fn();
-    render(
-      <IdeasBacklogPortProvider value={buildPort()}>
-        <SuggestionsBacklogScreen onBackToAdmin={onBack} />
-      </IdeasBacklogPortProvider>
-    );
+    render(<SuggestionsBacklogScreen onBackToAdmin={onBack} {...suggestionsServices(buildPort())} />);
     await screen.findByText(IDEA.text);
 
     // Owned by Admin since IMP-296: the crumb and the back control both name Admin.

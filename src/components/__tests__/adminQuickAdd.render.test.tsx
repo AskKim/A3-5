@@ -13,6 +13,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AnimalEditorModal } from '../AnimalEditorModal';
 import { AdminQuickAddPanel } from '../AdminQuickAddPanel';
+import { buildAdminQuickAddServices } from '../../app/adminViewHost';
 import {
   clearSandboxModuleOverrides,
   setSandboxModuleOverride,
@@ -70,6 +71,20 @@ function makeSnapshot(): WorkspaceSnapshot {
       makePhoto('qadd-p-old-1', qadd.id, `${ADMIN_QUICK_ADD_TAG} | old.jpg`),
       makePhoto('keeper-photo', keeper.id, 'keeper photo'),
     ],
+  });
+}
+
+function panelServices(
+  adapter: {
+    saveAnimalsBatch: (rows: Animal[]) => Promise<void>;
+    saveAnimalPhotosBatch: (rows: AnimalPhoto[]) => Promise<void>;
+    deleteAnimalsBatch: (ids: string[]) => Promise<void>;
+    deleteAnimalPhotosBatch?: (ids: string[]) => Promise<void>;
+  } | null
+) {
+  return buildAdminQuickAddServices({
+    getAdapter: () => adapter,
+    loadPack: async () => ({ photos: [], source: 'none' }),
   });
 }
 
@@ -166,8 +181,7 @@ describe('Admin Quick Add panel', () => {
       <AdminQuickAddPanel
         speciesProfile={makeSpeciesProfile('Rabbit')}
         snapshot={makeSnapshot()}
-        adapter={null}
-        loadPack={async () => ({ photos: [], source: 'none' })}
+        services={panelServices(null)}
       />
     );
     fireEvent.click(screen.getByRole('button', { name: /^Admin Quick Add$/i }));
@@ -194,8 +208,7 @@ describe('Admin Quick Add panel', () => {
       <AdminQuickAddPanel
         speciesProfile={makeSpeciesProfile('Rabbit')}
         snapshot={snapshot}
-        adapter={adapter}
-        loadPack={async () => ({ photos: [], source: 'none' })}
+        services={panelServices(adapter)}
       />
     );
     fireEvent.click(screen.getByRole('button', { name: /^Admin Quick Add$/i }));
@@ -227,8 +240,7 @@ describe('Admin Quick Add panel', () => {
       <AdminQuickAddPanel
         speciesProfile={makeSpeciesProfile('Rabbit')}
         snapshot={snapshot}
-        adapter={adapter}
-        loadPack={async () => ({ photos: [], source: 'none' })}
+        services={panelServices(adapter)}
       />
     );
     fireEvent.click(screen.getByRole('button', { name: /^Admin Quick Add$/i }));
@@ -257,9 +269,8 @@ describe('Admin Quick Add panel', () => {
       <AdminQuickAddPanel
         speciesProfile={makeSpeciesProfile('Rabbit')}
         snapshot={snapshot}
-        adapter={adapter}
+        services={panelServices(adapter)}
         onRefreshWorkspace={onRefreshWorkspace}
-        loadPack={async () => ({ photos: [], source: 'none' })}
       />
     );
 

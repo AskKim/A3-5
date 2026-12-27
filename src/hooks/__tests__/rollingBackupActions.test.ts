@@ -41,6 +41,8 @@ function makeDeps(over: Partial<RollingBackupDeps> = {}) {
       calls.push('syncState');
     }),
     clearWipedRecoveryContext: vi.fn(() => calls.push('clearWiped')),
+    getActiveSpeciesName: () => 'Rabbit',
+    setActiveSpeciesName: vi.fn(),
     reloadFromAdapter: vi.fn(async () => {
       calls.push('reload');
     }),

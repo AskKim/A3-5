@@ -1623,7 +1623,7 @@ describe('useFeedLedgerBindings — batch, allocation and recall writes', () => 
     await act(async () => {
       await result.current.handleSubmitAllocation({ preventDefault: vi.fn() } as unknown as FormEvent);
     });
-    expect(result.current.allocFeedback).toContain('Choose a cage');
+    expect(result.current.allocFeedback).toContain('Choose a target or switch target type to Whole Facility.');
     expect(props.onLogFeedAllocation).not.toHaveBeenCalled();
   });
 

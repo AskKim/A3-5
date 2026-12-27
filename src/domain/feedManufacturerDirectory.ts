@@ -191,7 +191,7 @@ export const FEED_MANUFACTURER_DIRECTORY: ReadonlyArray<FeedManufacturerContact>
     qualityReportUrl: 'https://www.safetyreporting.hhs.gov/',
     recallWatchUrl: 'https://www.fda.gov/animal-veterinary/safety-health/recalls-withdrawals',
     communityWatchNote:
-      'Submit adverse livestock feed events directly to FDA CVM with your indexed lot number, mill code, bag photos, and affected pen records.',
+      'Submit adverse livestock feed events directly to FDA CVM with your indexed lot number, mill code, bag photos, and affected housing records.',
     lotCodeHint:
       'Have Manufacturer, Product Name, Lot/Batch Code, Purchase Date, and Vet/Mortality notes ready before filing.',
     speciesFocus: ['Rabbit', 'Goat', 'Sheep', 'Swine / Pig', 'Cattle', 'Guinea Pig', 'Chinchilla', 'Ferret', 'Alpaca', 'Dog', 'Cat'],
@@ -207,7 +207,7 @@ export const FEED_MANUFACTURER_DIRECTORY: ReadonlyArray<FeedManufacturerContact>
     qualityReportUrl: 'https://arba.net/',
     recallWatchUrl: 'https://www.fda.gov/animal-veterinary/recalls-withdrawals/animal-feed-recalls',
     communityWatchNote:
-      'Cross-check regional mill alerts with local breeders, freeze a 1 lb labeled retain sample from suspect lots, and flag the lot in your ledger to trace exposed cages & litters.',
+      'Cross-check regional mill alerts with local breeders, freeze a 1 lb labeled retain sample from suspect lots, and flag the lot in your ledger so it can be traced to litters and animals.',
     lotCodeHint:
       'Always log both the mill code and lot string so multi-facility growers can compare exact plant/shift batches.',
     speciesFocus: ['Rabbit', 'Guinea Pig', 'Goat', 'Sheep'],
