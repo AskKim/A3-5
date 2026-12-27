@@ -30,7 +30,7 @@ The following startup/entry files are locked during the modularity pass to prese
 
 ---
 
-## 1. `src/engine/` & `src/domain/` File-by-File Inventory (254 Non-Test Files: 62 in `src/engine/`, 193 in `src/domain/`)
+## 1. `src/engine/` & `src/domain/` File-by-File Inventory (255 Non-Test Files: 62 in `src/engine/`, 193 in `src/domain/`)
 
 
 Entry and prose modules are one group bullet per family in §1.3, so adding an improvement entry updates one count and never grows this list.
