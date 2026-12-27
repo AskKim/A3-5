@@ -66,17 +66,17 @@ export function parseWorkspaceBackupHeader(jsonText: string): ParsedWorkspaceBac
   // gone with no error to show for it. Refuse it by name while the file is still intact.
   // `version` is the schema number on a direct payload — including a legacy `pedigree-backup` one —
   // and the container-format revision on a vault envelope, which this parser refuses just below.
-  const isEnvelopeRoot =
-    formatTagMatches(raw.format, 'pedigree-vault-backup') ||
-    (typeof raw.snapshot === 'object' && raw.snapshot !== null);
+  const isBackupFormat = formatTagMatches(raw.format, 'pedigree-backup');
+  const isVaultEnvelope = formatTagMatches(raw.format, 'pedigree-vault-backup');
+  const isEnvelopeRoot = isVaultEnvelope || (typeof raw.snapshot === 'object' && raw.snapshot !== null);
   // A file from another product can carry an `animals` or `settings` key too. A format tag that is
   // not one this app writes for a backup proves it is not ours, so refuse it before reading rows.
   const rawFormat = raw.format;
   if (
     typeof rawFormat === 'string' &&
     rawFormat.length > 0 &&
-    !formatTagMatches(rawFormat, 'pedigree-backup') &&
-    !formatTagMatches(rawFormat, 'pedigree-vault-backup')
+    !isBackupFormat &&
+    !isVaultEnvelope
   ) {
     throw new Error(
       'This backup file has a format this app does not read as a backup, so nothing was imported.'
@@ -90,7 +90,7 @@ export function parseWorkspaceBackupHeader(jsonText: string): ParsedWorkspaceBac
   // reading it would fill the gaps with defaults. It is refused whole while it is still intact.
   assertSchemaNotFromBefore(declaredSchemaVersion, 'backup file');
 
-  if (formatTagMatches(raw.format, 'pedigree-vault-backup')) {
+  if (isVaultEnvelope) {
     throw new Error(
       'This file is a vault backup envelope. Restore it through the backup vault so its SHA-256 checksum is verified.'
     );
@@ -103,7 +103,7 @@ export function parseWorkspaceBackupHeader(jsonText: string): ParsedWorkspaceBac
     (raw.settings && typeof raw.settings === 'object') ||
     (raw.profile && typeof raw.profile === 'object');
   if (!hasKnownRootCollection) {
-    if (formatTagMatches(raw.format, 'pedigree-backup')) {
+    if (isBackupFormat) {
       throw new Error(
         'Backup JSON has no workspace records (missing animals, speciesProfiles, settings or profile collections).'
       );
