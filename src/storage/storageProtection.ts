@@ -1190,4 +1190,8 @@ export function usePWAInstall() {
   };
 }
 
+// One probe at start and on every reload: a warm cached app behind a sign-in portal
+// marks the network unreachable and shows the banner without the keeper doing anything.
+if (import.meta.env.MODE !== 'test' && !manualOfflineState) void probeNetworkConnectivity();
+
 

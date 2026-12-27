@@ -697,6 +697,22 @@ describe('CalendarImportModal', () => {
     expect(screen.queryByText(/Reading long-export\.ics/)).toBeNull();
   });
 
+  it('refuses a non-.ics pick before reading and sanitizes its name', async () => {
+    render(<Harness />);
+    openFromTheButton();
+    await screen.findByRole('dialog');
+    const input = screen.getByLabelText(/Calendar file \(\.ics\)/) as HTMLInputElement;
+    const file = new File([ICS], 'C:\\secret\\notes.txt', { type: 'text/plain' });
+    const read = vi.spyOn(file, 'text');
+    fireEvent.change(input, { target: { files: [file] } });
+    expect(
+      await screen.findByText(
+        '“C:secretnotes.txt” is not a calendar .ics file.'
+      )
+    ).toBeTruthy();
+    expect(read).not.toHaveBeenCalled();
+  });
+
   it('says a file that is not a calendar export, instead of going blank', async () => {
     render(<Harness />);
     openFromTheButton();

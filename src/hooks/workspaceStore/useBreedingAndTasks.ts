@@ -179,44 +179,8 @@ export function useBreedingAndTasks(deps: BreedingAndTasksDeps): BreedingAndTask
   const { adapterRef, snapshot, activeSpeciesName, entityCrudPorts } = deps;
   const { isOnline, setPendingCalendarSync } = deps;
 
-  const ports = useMemo<BreedingAndTasksDeps>(
-    () => ({
-      enqueueStoreMutation: deps.enqueueStoreMutation,
-      snapshotRef: deps.snapshotRef,
-      deviceId: deps.deviceId,
-      nextEntityRev: deps.nextEntityRev,
-      allocateNextLogicalCounter: deps.allocateNextLogicalCounter,
-      nowIsoUtc: deps.nowIsoUtc,
-      recordOutboxOps: deps.recordOutboxOps,
-      reloadFromAdapter: deps.reloadFromAdapter,
-      notify: deps.notify,
-      reportPersistenceFailure: deps.reportPersistenceFailure,
-      snapshot,
-      activeSpeciesName,
-      adapterRef,
-      entityCrudPorts,
-      isOnline,
-      setPendingCalendarSync,
-    }),
-    [
-      deps.enqueueStoreMutation,
-      deps.snapshotRef,
-      deps.deviceId,
-      deps.nextEntityRev,
-      deps.allocateNextLogicalCounter,
-      deps.nowIsoUtc,
-      deps.recordOutboxOps,
-      deps.reloadFromAdapter,
-      deps.notify,
-      deps.reportPersistenceFailure,
-      snapshot,
-      activeSpeciesName,
-      adapterRef,
-      entityCrudPorts,
-      isOnline,
-      setPendingCalendarSync,
-    ]
-  );
+  // Same one-dependency-per-capability memo as `useTaskCalendarActions`.
+  const ports = useMemo<BreedingAndTasksDeps>(() => deps, Object.values(deps));
 
   // Stable adapter facade so the breeding callbacks keep their identity across renders.
   const breedingAdapter = useMemo<BreedingAdapter>(() => {

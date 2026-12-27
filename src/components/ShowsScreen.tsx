@@ -19,6 +19,7 @@ import { ArrowLeft } from 'lucide-react';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { isModulePanelOn } from '../app/moduleHiderIds';
+import { isImageFileLike, sanitizeFileName } from '../domain/inputSanitization';
 import { DialogScrollBody, DialogShell } from './DialogShell';
 import { PrintPreviewModal } from './PrintPreviewModal';
 import { SpeciesShowsHeader } from './speciesDashboard/SpeciesShowsHeader';
@@ -83,6 +84,10 @@ export interface ShowsScreenProps {
   onSaveShow: SpeciesDashboardStore['saveShow'];
   onDeleteShow: SpeciesDashboardStore['deleteShow'];
 }
+
+const SHOW_FIELD_LABEL_CLASS = 'text-base font-semibold uppercase tracking-wide text-[var(--workspace-muted)]';
+const SHOW_INPUT_44_CLASS =
+  'min-h-[44px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-base';
 
 export function ShowsScreen({
   shows,
@@ -378,16 +383,20 @@ export function ShowsScreen({
       return;
     }
 
+    const selected = Array.from(files).filter(isImageFileLike).slice(0, remainingSlots);
+    if (selected.length === 0) {
+      setShowPhotoError('Please choose a certificate image (JPG, PNG, or WebP).');
+      return;
+    }
     setShowPhotoBusyAnimalId(animalId);
     setShowPhotoError(null);
     const addedAttachments: ShowELegAttachment[] = [];
     try {
-      const selected = Array.from(files).slice(0, remainingSlots);
       for (const file of selected) {
         const optimized = await getImageOptimizerPort().optimizeImageFile(file, settings.imageOptimizationPreset);
         addedAttachments.push({
           id: `eleg-${nowEpochMs().toString(36)}-${randomHexToken(3)}`,
-          fileName: optimized.originalFileName || file.name || 'e-leg-certificate',
+          fileName: optimized.originalFileName || sanitizeFileName(file.name) || 'e-leg-certificate',
           mimeType: optimized.mimeType,
           width: optimized.width,
           height: optimized.height,
@@ -672,7 +681,7 @@ export function ShowsScreen({
           extraToolbarContent={
             <div className="w-full flex flex-wrap items-end gap-2 pt-2 border-t border-[var(--workspace-border)] text-base">
               <label className="flex flex-col gap-0.5">
-                <span className="text-base font-semibold uppercase tracking-wide text-[var(--workspace-muted)]">
+                <span className={SHOW_FIELD_LABEL_CLASS}>
                   Document
                 </span>
                 <select
@@ -687,7 +696,7 @@ export function ShowsScreen({
                         : prev
                     )
                   }
-                  className="min-h-[44px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-base"
+                  className={SHOW_INPUT_44_CLASS}
                 >
                   <option value="entry_form">Show Entry Form</option>
                   <option value="remark_cards">Show Remark Cards</option>
@@ -695,7 +704,7 @@ export function ShowsScreen({
               </label>
 
               <label className="flex flex-col gap-0.5">
-                <span className="text-base font-semibold uppercase tracking-wide text-[var(--workspace-muted)]">
+                <span className={SHOW_FIELD_LABEL_CLASS}>
                   Division
                 </span>
                 <select
@@ -707,7 +716,7 @@ export function ShowsScreen({
                         : prev
                     )
                   }
-                  className="min-h-[44px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-base"
+                  className={SHOW_INPUT_44_CLASS}
                 >
                   <option value="Open">Open</option>
                   <option value="Youth">Youth</option>
@@ -715,7 +724,7 @@ export function ShowsScreen({
               </label>
 
               <label className="flex flex-col gap-0.5">
-                <span className="text-base font-semibold uppercase tracking-wide text-[var(--workspace-muted)]">
+                <span className={SHOW_FIELD_LABEL_CLASS}>
                   Exhibitor
                 </span>
                 <input
@@ -727,14 +736,14 @@ export function ShowsScreen({
                     )
                   }
                   placeholder="Exhibitor Name"
-                  className="min-h-[44px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-base w-36"
+                  className={`${SHOW_INPUT_44_CLASS} w-36`}
                 />
               </label>
 
               {showDocPreview.kind === 'entry_form' ? (
                 <>
                   <label className="flex flex-col gap-0.5">
-                    <span className="text-base font-semibold uppercase tracking-wide text-[var(--workspace-muted)]">
+                    <span className={SHOW_FIELD_LABEL_CLASS}>
                       Secretary Email
                     </span>
                     <input
@@ -746,11 +755,11 @@ export function ShowsScreen({
                         )
                       }
                       placeholder="secretary@example.org"
-                      className="min-h-[44px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-base w-44"
+                      className={`${SHOW_INPUT_44_CLASS} w-44`}
                     />
                   </label>
                   <label className="flex flex-col gap-0.5">
-                    <span className="text-base font-semibold uppercase tracking-wide text-[var(--workspace-muted)]">
+                    <span className={SHOW_FIELD_LABEL_CLASS}>
                       Fee / Animal ($)
                     </span>
                     <input
@@ -762,7 +771,7 @@ export function ShowsScreen({
                         )
                       }
                       placeholder="e.g. 5.00"
-                      className="min-h-[44px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-base w-24"
+                      className={`${SHOW_INPUT_44_CLASS} w-24`}
                     />
                   </label>
                   {woolModuleVisible && (
@@ -782,7 +791,7 @@ export function ShowsScreen({
                 </>
               ) : (
                 <label className="flex flex-col gap-0.5">
-                  <span className="text-base font-semibold uppercase tracking-wide text-[var(--workspace-muted)]">
+                  <span className={SHOW_FIELD_LABEL_CLASS}>
                     Card Layout
                   </span>
                   <select
@@ -794,7 +803,7 @@ export function ShowsScreen({
                           : prev
                       )
                     }
-                    className="min-h-[44px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-base"
+                    className={SHOW_INPUT_44_CLASS}
                   >
                     <option value="4up">4-Up Letter Sheet</option>
                     <option value="1up">1-Up (4x6 Index / Thermal)</option>

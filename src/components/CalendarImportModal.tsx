@@ -71,6 +71,7 @@ import {
 import type { CalendarImportSettings } from '../domain/calendarImportSettings';
 import { parseIcsEntries } from '@features/ics-calendar/icsReader';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
+import { sanitizeFileName } from '../domain/inputSanitization';
 import { DialogShell } from './DialogShell';
 import { ModuleBadge } from './ModuleBadgeInspector';
 
@@ -84,6 +85,8 @@ const WC = 'bg-[var(--workspace-canvas)]';
 const T11 = 'text-[11px]';
 const FS = 'font-semibold';
 const IC = 'items-center';
+const SAGE_BUTTON = `inline-flex ${IC} min-h-11 px-3 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs ${FS} disabled:opacity-60`;
+const ROW_BETWEEN = `flex flex-wrap ${IC} justify-between gap-2`;
 
 /** A calendar entry from a fetched account, shaped like one VEVENT so both paths match alike. */
 export interface CalendarImportSourceEvent {
@@ -115,16 +118,8 @@ const MAX_ICS_FILE_BYTES = 2 * 1024 * 1024;
 const MAX_ICS_LINES = 10_000;
 const MAX_ICS_EVENTS = 1_000;
 
-function icsFileSizeRefusal(fileName: string): string {
-  return `“${fileName}” is over the 2 MB calendar file limit. Pick a smaller .ics calendar file.`;
-}
-
-function icsLineRefusal(fileName: string): string {
-  return `“${fileName}” has over 10,000 lines, so it was not opened. Pick a smaller .ics calendar file.`;
-}
-
-function icsEventRefusal(fileName: string): string {
-  return `“${fileName}” has over 1,000 events, so it was not opened. Pick a smaller .ics calendar file.`;
+function icsRefusal(fileName: string, problem: string): string {
+  return `“${fileName}” ${problem} Pick a smaller .ics file.`;
 }
 
 function icsTextCapRefusal(text: string, fileName: string): string | null {
@@ -138,12 +133,12 @@ function icsTextCapRefusal(text: string, fileName: string): string | null {
     if (!atEnd && code !== 10 && code !== 13) continue;
     if (text.slice(lineStart, i).trim().toUpperCase() === 'BEGIN:VEVENT') {
       events += 1;
-      if (events > MAX_ICS_EVENTS) return icsEventRefusal(fileName);
+      if (events > MAX_ICS_EVENTS) return icsRefusal(fileName, 'has over 1,000 events, so it was not opened.');
     }
     if (atEnd) break;
     if (code === 13 && text.charCodeAt(i + 1) === 10) i += 1;
     lines += 1;
-    if (lines > MAX_ICS_LINES) return icsLineRefusal(fileName);
+    if (lines > MAX_ICS_LINES) return icsRefusal(fileName, 'has over 10,000 lines, so it was not opened.');
     lineStart = i + 1;
   }
   return null;
@@ -259,10 +254,10 @@ export function CalendarImportModal({
   const seedRefusal = (() => {
     if (!seedLabel) return null;
     if (initialIcsText) {
-      if (initialIcsText.length > MAX_ICS_FILE_BYTES) return icsFileSizeRefusal(seedLabel);
+      if (initialIcsText.length > MAX_ICS_FILE_BYTES) return icsRefusal(seedLabel, 'is over the 2 MB calendar file limit.');
       return icsTextCapRefusal(initialIcsText, seedLabel);
     }
-    if (initialEvents && initialEvents.length > MAX_ICS_EVENTS) return icsEventRefusal(seedLabel);
+    if (initialEvents && initialEvents.length > MAX_ICS_EVENTS) return icsRefusal(seedLabel, 'has over 1,000 events, so it was not opened.');
     return null;
   })();
 
@@ -670,18 +665,24 @@ export function CalendarImportModal({
   const readFile = async (file: File | undefined) => {
     if (!file) return;
     const requestId = ++readRequestId.current;
-    setFileName(file.name);
+    const safeName = sanitizeFileName(file.name);
+    setFileName(safeName);
     setPicks({});
     setChoices({});
     setClearMessage('');
     setEmptyCalendarKind(null);
     setSourceEvents([]);
-    if (file.size > MAX_ICS_FILE_BYTES) {
+    if (!/\.ics$/i.test(file.name) && !/^text\/calendar$/i.test(file.type.trim())) {
       setReadBusy(null);
-      setReadError(icsFileSizeRefusal(file.name));
+      setReadError(`“${safeName}” is not a calendar .ics file.`);
       return;
     }
-    setReadBusy(file.name);
+    if (file.size > MAX_ICS_FILE_BYTES) {
+      setReadBusy(null);
+      setReadError(icsRefusal(safeName, 'is over the 2 MB calendar file limit.'));
+      return;
+    }
+    setReadBusy(safeName);
     setReadError(null);
     let timedOut = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -698,8 +699,8 @@ export function CalendarImportModal({
       if (requestId !== readRequestId.current) return;
       const refusal =
         text.length > MAX_ICS_FILE_BYTES
-          ? icsFileSizeRefusal(file.name)
-          : icsTextCapRefusal(text, file.name);
+          ? icsRefusal(safeName, 'is over the 2 MB calendar file limit.')
+          : icsTextCapRefusal(text, safeName);
       if (refusal) {
         setReadError(refusal);
         setSourceEvents([]);
@@ -714,8 +715,8 @@ export function CalendarImportModal({
       if (requestId !== readRequestId.current) return;
       setReadError(
         timedOut
-          ? `“${file.name}” took too long to read. Choose the calendar file again.`
-          : `Could not read “${file.name}”. Choose another calendar file, or check that this one is a .ics export.`
+          ? `“${safeName}” took too long to read. Choose the calendar file again.`
+          : `Could not read “${safeName}”. Choose another calendar file, or check that this one is a .ics export.`
       );
     } finally {
       if (timer !== undefined) clearTimeout(timer);
@@ -840,7 +841,7 @@ export function CalendarImportModal({
             </details>
           )}
           <div className={`rounded-lg border ${WB} ${WS} p-2.5 space-y-2`}>
-            <div className={`flex flex-wrap ${IC} justify-between gap-2`}>
+            <div className={ROW_BETWEEN}>
               <p className={MUTED_11}>
                 {outdatedTasks.length === 0
                   ? 'No outdated open tasks (due before today).'
@@ -909,7 +910,7 @@ export function CalendarImportModal({
             type="button"
             onClick={() => fileInputRef.current?.click()}
             disabled={Boolean(readBusy)}
-            className={`inline-flex ${IC} min-h-11 px-3 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs ${FS} disabled:opacity-60`}
+            className={SAGE_BUTTON}
           >
             Choose calendar file
           </button>
@@ -949,7 +950,7 @@ export function CalendarImportModal({
         {rows.length > 0 && (
           <div className="space-y-2">
             <div className={`space-y-1 ${T11} ${WM}`}>
-              <div className={`flex flex-wrap ${IC} justify-between gap-2`}>
+              <div className={ROW_BETWEEN}>
                 <span>
                   {pendingRows.length === 0
                     ? `Read ${rows.length} entr${rows.length === 1 ? 'y' : 'ies'}${fileName ? ` in ${fileName}` : ''} — no breeding pairings ready.`
@@ -1156,7 +1157,7 @@ export function CalendarImportModal({
                   type="button"
                   onClick={() => void applyConfirmed()}
                   disabled={applyBusy || pendingRows.length === 0}
-                  className={`inline-flex ${IC} min-h-11 px-3 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs ${FS} disabled:opacity-60`}
+                  className={SAGE_BUTTON}
                 >
                   {applyBusy
                     ? 'Creating…'

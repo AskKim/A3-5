@@ -31,7 +31,7 @@ import {
   getLedgerCategoryLabel,
 } from '../domain/economicsLedger';
 
-import { SLUG_NON_ALNUM_PATTERN, foldSearchText, sanitizeSafeRasterImageDataUrl } from '../domain/inputSanitization';
+import { SLUG_NON_ALNUM_PATTERN, foldSearchText, isImageFileLike, sanitizeSafeRasterImageDataUrl } from '../domain/inputSanitization';
 import {
   WorkspaceSettings,
   generateUuid,
@@ -362,6 +362,10 @@ export function EconomicsLedgerScreen({
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
+    if (!isImageFileLike(file)) {
+      setLedgerError('Please choose a receipt image (JPG, PNG, or WebP).');
+      return;
+    }
     setLedgerError(null);
     setReceiptBusy(true);
     try {

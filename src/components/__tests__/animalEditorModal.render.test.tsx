@@ -616,16 +616,30 @@ describe('AnimalEditorModal photos', () => {
 
     const alert = await screen.findByRole('alert', {}, { timeout: 5_000 });
     expect(alert.textContent).toBe(
-      'Could not prepare "broken.jpg" as a photo. Choose a JPG, PNG, or WebP image and try again.'
+      'Could not prepare "broken.jpg" as a photo. Choose a JPG or PNG image.'
     );
     expect(screen.queryByText(/Staged/)).toBeNull();
+  });
+
+  it('filters a non-image before the optimizer and sanitizes its name in the failure', async () => {
+    optimizer.optimizeImageFile.mockImplementation(async (file: File) => optimizedPhoto(file.name));
+    const { view } = renderEditor();
+    const file = new File(['notes'], 'C:\\secret\\notes.txt', { type: 'text/plain' });
+
+    fireEvent.change(photoInput(view), { target: { files: [file] } });
+
+    const alert = await screen.findByRole('alert', {}, { timeout: 5_000 });
+    expect(alert.textContent).toBe(
+      'Could not prepare "C:secretnotes.txt" as a photo. Choose a JPG or PNG image.'
+    );
+    expect(optimizer.optimizeImageFile).not.toHaveBeenCalled();
   });
 
   it('shows the too-large refusal and keeps the type sentence for a text file', async () => {
     optimizer.optimizeImageFile.mockImplementation(async (file: File) => {
       if (file.name === 'huge-dims-16385.png') {
         throw new Error(
-          'This photo is too large to add. Choose a smaller photo, or resize it and try again.'
+          'This photo is too large to add. Resize it and try again.'
         );
       }
       throw new Error(`Unsupported or unreadable image format (${file.name}). Try JPG, PNG, or WebP.`);
@@ -636,13 +650,13 @@ describe('AnimalEditorModal photos', () => {
       target: { files: [fileOf('huge-dims-16385.png', 55_392)] },
     });
     expect((await screen.findByRole('alert', {}, { timeout: 5_000 })).textContent).toBe(
-      'This photo is too large to add. Choose a smaller photo, or resize it and try again.'
+      'This photo is too large to add. Resize it and try again.'
     );
 
     fireEvent.change(photoInput(view), { target: { files: [fileOf('notes.txt', 64)] } });
     await waitFor(() =>
       expect(screen.getByRole('alert').textContent).toBe(
-        'Could not prepare "notes.txt" as a photo. Choose a JPG, PNG, or WebP image and try again.'
+        'Could not prepare "notes.txt" as a photo. Choose a JPG or PNG image.'
       )
     );
   });

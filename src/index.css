@@ -2122,6 +2122,19 @@ html.pedigree-low-power [class*='backdrop-blur'] {
     background: #ffffff !important;
     background-color: #ffffff !important;
     color: #000000 !important;
+    /* Print uses the light workspace palette even when dark mode is on. */
+    --workspace-canvas: #f2e9da;
+    --workspace-surface: #faf5eb;
+    --workspace-subtle: #e6dac6;
+    --workspace-border: #cfc0a8;
+    --workspace-control-border: #81796f;
+    --workspace-ink: #241e18;
+    --workspace-muted: #63584a;
+    --workspace-placeholder: #6f6962;
+    --ui-surface: var(--workspace-surface);
+    --ui-subtle: var(--workspace-subtle);
+    --ui-border: var(--workspace-border);
+    --ui-muted: var(--workspace-muted);
   }
 
   * {
@@ -2135,6 +2148,28 @@ html.pedigree-low-power [class*='backdrop-blur'] {
   #workspace-print-stage[data-preserve-accent-ink="true"] * {
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
+  }
+
+  /* Direct Ctrl+P has no print preview: hide the app shell chrome and overlays, remove the shell
+     spacing, and print only the route content. The preview rules below stay scoped to
+     body.print-preview-open so the in-app preview still prints only its sheet. */
+  body:not(.print-preview-open) > #root > div > :not(main),
+  body:not(.print-preview-open) .skip-link,
+  body:not(.print-preview-open) #main-content nav,
+  body:not(.print-preview-open) #page-title,
+  body:not(.print-preview-open) #main-content button {
+    display: none !important;
+  }
+
+  body:not(.print-preview-open) > #root > div,
+  body:not(.print-preview-open) #main-content {
+    display: block !important;
+    min-height: 0 !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    background-color: #ffffff !important;
   }
 
   /* With the print preview open, print media carries only its sheet: hide the app shell and the
