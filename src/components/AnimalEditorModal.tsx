@@ -320,6 +320,12 @@ export function AnimalEditorModal({
         (status === 'Sold' || status === 'Deceased') &&
         !wasRetired &&
         !initialAnimal?.offloadedColdKey;
+      const statusClearsArchived =
+        Boolean(initialAnimal && initialAnimal.status !== status) &&
+        (status === 'Active' ||
+          status === 'Junior' ||
+          status === 'Kit' ||
+          status === 'Retired');
 
       let savedResult: string | null | void = undefined;
       try {
@@ -336,7 +342,7 @@ export function AnimalEditorModal({
             variety: variety.trim(),
             sex,
             status,
-            archived,
+            archived: statusClearsArchived ? false : archived,
             needsAttention,
             // Add anyway sets the marker; editing the number is what clears it.
             needsFixLater:

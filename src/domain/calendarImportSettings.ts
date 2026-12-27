@@ -165,6 +165,30 @@ export function calendarImportFallbackSpecies(
   return speciesNames.length === 1 ? speciesNames[0] : '';
 }
 
+/**
+ * Moves a species' calendar-import code and no-code default from its old name to its new name.
+ * Key matching is the same trimmed, case-insensitive match the readers use.
+ */
+export function renameSpeciesInCalendarImportSettings(
+  settings: CalendarImportSettings,
+  oldName: string,
+  newName: string
+): CalendarImportSettings {
+  const oldKey = normalizeSpeciesCodeKey(oldName).toLowerCase();
+  const cleanNew = normalizeSpeciesCodeKey(newName);
+  if (!oldKey || !cleanNew) return settings;
+  const speciesCodes: Record<string, string> = {};
+  for (const [name, code] of Object.entries(settings.speciesCodes)) {
+    const nextName = normalizeSpeciesCodeKey(name).toLowerCase() === oldKey ? cleanNew : name;
+    speciesCodes[nextName] = code;
+  }
+  const defaultSpeciesName =
+    normalizeSpeciesCodeKey(settings.defaultSpeciesName).toLowerCase() === oldKey
+      ? cleanNew
+      : settings.defaultSpeciesName;
+  return normalizeCalendarImportSettings({ ...settings, speciesCodes, defaultSpeciesName });
+}
+
 /** Returns the map with one species' code set (or cleared), re-normalizing the whole block. */
 export function withSpeciesCalendarCode(
   raw: unknown,
