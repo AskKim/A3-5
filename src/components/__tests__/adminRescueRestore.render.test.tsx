@@ -87,12 +87,32 @@ describe('AdminScreen rescue restore (D2)', () => {
     render(<AdminScreen {...props} />);
 
     const input = screen.getByLabelText(/restore backup file/i) as HTMLInputElement;
-    const file = new File(['bad'], 'broken.json', { type: 'application/json' });
+    const file = new File(['{"bad":true}'], 'broken.json', { type: 'application/json' });
 
     fireEvent.change(input, { target: { files: [file] } });
 
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toMatch(/Corrupt backup JSON/i);
+  });
+
+  it('refuses a wrong-type rescue file before the store and sanitizes its name', async () => {
+    const props = makeBaseProps();
+    render(<AdminScreen {...props} />);
+
+    const input = screen.getByLabelText(/restore backup file/i) as HTMLInputElement;
+    const file = new File(['not a zip'], 'C:\\temp/bad\u0007.zip', { type: 'application/zip' });
+    fireEvent.change(input, { target: { files: [file] } });
+
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toContain('C:tempbad.zip');
+    expect(alert.textContent).not.toContain('C:\\');
+    expect(alert.textContent).toMatch(/not a valid ZIP backup archive/i);
+    expect(
+      (props.store as { importBackupArchiveBytes: ReturnType<typeof vi.fn> }).importBackupArchiveBytes
+    ).not.toHaveBeenCalled();
+    expect(
+      (props.store as { importJsonBackup: ReturnType<typeof vi.fn> }).importJsonBackup
+    ).not.toHaveBeenCalled();
   });
 
   const oversizedCases: Array<[string, string, number, RegExp]> = [

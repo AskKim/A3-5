@@ -16,6 +16,7 @@ import type { PreRestoreArchiveInspection } from '../../domain/archiveInspector'
 import { hasWorkspaceDataToProtect } from '../../domain/backupStatus';
 import { EncryptedPayloadEnvelope } from '../../domain/encryptedExport';
 import { formatByteSizePure } from '../../domain/imageOptimizationSpec';
+import { sanitizeFileName } from '../../domain/inputSanitization';
 import type { ConflictSelectionMap } from '../../domain/importers/conflictResolver';
 import type {
   PlatformImportApplySummary,
@@ -61,16 +62,15 @@ export type PendingRestorePassphrasePrompt =
 
 const HUB_CLASS_1 =
   `${CLASSES.H} border ${CLASSES.g} text-base ${CLASSES.P} disabled:opacity-55 disabled:cursor-not-allowed ${CLASSES.p} gap-1.5`;
-const HUB_CLASS_2 =
-  'font-mono font-semibold tabular-nums text-[var(--workspace-ink)]';
-const HUB_CLASS_3 =
-  'text-[var(--workspace-muted)]';
+const M = 'text-[var(--workspace-muted)]';
+const I = 'text-[var(--workspace-ink)]';
+const HUB_CLASS_2 = `font-mono font-semibold tabular-nums ${I}`;
+const HUB_CLASS_3 = M;
 const HUB_CLASS_6 =
   CLASSES.h;
 const HUB_CLASS_7 =
   'text-[11px] font-mono font-semibold uppercase tracking-wider text-[var(--workspace-sage)]';
-const HUB_CLASS_8 =
-  'text-[var(--workspace-ink)]';
+const HUB_CLASS_8 = I;
 const HUB_CLASS_9 =
   'flex flex-wrap items-center gap-2';
 const HUB_CLASS_10 =
@@ -388,7 +388,7 @@ export function HubImportsPanel({
               Large Restore Warning ({formatByteSizePure(pendingLargeRestore.file.size)})
             </div>
             <p className={HUB_MUTED_TEXT_CLASS}>
-              &ldquo;{pendingLargeRestore.file.name}&rdquo; is large for this device.
+              &ldquo;{sanitizeFileName(pendingLargeRestore.file.name)}&rdquo; is large for this device.
               Close other browser tabs first, or continue anyway.
             </p>
             <div className={HUB_CLASS_9}>
@@ -428,7 +428,7 @@ export function HubImportsPanel({
         {restoreDraft && !pendingLargeRestore && !pendingRestorePassphrasePrompt && !pendingRestoreInspection && (
           <div role="status" aria-label="Restore draft" className={`p-3.5 ${CLASSES.m} ${CLASSES.E} space-y-2`}>
             <div className={HUB_CLASS_6}>
-              Restore draft: &ldquo;{restoreDraft.fileName}&rdquo;
+              Restore draft: &ldquo;{sanitizeFileName(restoreDraft.fileName)}&rdquo;
             </div>
             <p className={HUB_MUTED_TEXT_CLASS}>
               {restoreDraft.mode === 'replace' ? 'Restore / Replace' : 'Merge'} ·{' '}
@@ -526,7 +526,7 @@ export function HubImportsPanel({
               onClick={() => sqliteFileRef.current?.click()}
               className={`${CLASSES.H} border ${CLASSES.f} font-medium ${CLASSES.p} gap-1.5 ${
                 isSqliteUnavailable || restoreInspectBusy || restoreCommitLock.isSubmitting
-                  ? 'bg-[var(--workspace-canvas)] text-[var(--workspace-muted)] opacity-55 cursor-not-allowed'
+                  ? `bg-[var(--workspace-canvas)] ${M} opacity-55 cursor-not-allowed`
                   : 'bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)]'
               }`}
             >
@@ -607,7 +607,7 @@ export function HubImportsPanel({
             <div className={`flex items-center gap-2 ${CLASSES.h}`}>
               <Lock className={HUB_SAGE_ICON_CLASS} aria-hidden="true" />
               <span>
-                Unlock Encrypted Backup &ldquo;{pendingRestorePassphrasePrompt.fileName}&rdquo;
+                Unlock Encrypted Backup &ldquo;{sanitizeFileName(pendingRestorePassphrasePrompt.fileName)}&rdquo;
               </span>
             </div>
             <p className={HUB_MUTED_TEXT_CLASS}>
@@ -676,7 +676,7 @@ export function HubImportsPanel({
                     aria-hidden="true"
                   />
                   <span>
-                    Backup check: {restoreInspection.fileName}
+                    Backup check: {sanitizeFileName(restoreInspection.fileName)}
                   </span>
                   <span className={`px-1.5 py-0.5 rounded bg-[var(--workspace-surface)] ${CLASSES.a} font-mono text-[10px] uppercase`}>
                     {restoreInspection.sourceFormat}
@@ -731,7 +731,7 @@ export function HubImportsPanel({
                   These dates fall before an animal&apos;s birth date. The backup is not blocked.
                   Check the dates; the rows stay as written.
                 </p>
-                <ul className="list-disc pl-4 space-y-0.5 text-[var(--workspace-ink)]">
+                <ul className={`list-disc pl-4 space-y-0.5 ${I}`}>
                   {restoreInspection.preBirthDateWarnings.map((warning, idx) => (
                     <li key={`${idx}-${warning}`}>{warning}</li>
                   ))}
@@ -809,7 +809,7 @@ export function HubImportsPanel({
                   <div>{`Health issues: ${restoreInspection.healthIssueCount}`}</div>
                   {restoreInspection.healthIssueCount > 0 &&
                     (restoreInspection.healthIssueLines ?? []).length > 0 && (
-                      <div className="space-y-0.5 text-[var(--workspace-muted)]">
+                      <div className={`space-y-0.5 ${M}`}>
                         {(restoreInspection.healthIssueLines ?? []).slice(0, 2).map((line) => (
                           <div key={line}>&middot; {line}</div>
                         ))}
@@ -829,7 +829,7 @@ export function HubImportsPanel({
               restoreInspection.ledgerEntryCount > 0 ||
               restoreInspection.processingLogCount > 0 ||
               restoreInspection.youthProjectBookCount > 0) && (
-              <div className={`${STAT_CARD_CLASS} text-base font-mono tabular-nums text-[var(--workspace-muted)] flex flex-wrap gap-x-4 gap-y-1`}>
+              <div className={`${STAT_CARD_CLASS} text-base font-mono tabular-nums ${M} flex flex-wrap gap-x-4 gap-y-1`}>
                 <span>Feed Lots: {restoreInspection.feedBatchCount}</span>
                 <span>Feed Logs: {restoreInspection.feedAllocationCount}</span>
                 <span>Ledger: {restoreInspection.ledgerEntryCount}</span>
@@ -840,7 +840,7 @@ export function HubImportsPanel({
 
             {restoreInspection.speciesBreakdown.length > 0 && (
               <div className={`${STAT_CARD_CLASS} space-y-1 text-base`}>
-                <div className="font-semibold text-[var(--workspace-muted)]">
+                <div className={`font-semibold ${M}`}>
                   Species in this backup file
                 </div>
                 <div className="flex flex-wrap gap-x-4 gap-y-1 font-mono tabular-nums">
@@ -908,7 +908,7 @@ export function HubImportsPanel({
                     </button>
                   )}
                   {showAllDroppedAnimals && droppedAnimalNames.length > 0 && (
-                    <p className="text-[var(--workspace-muted)] break-words">
+                    <p className={`${M} break-words`}>
                       {droppedAnimalNames.join(', ')}.
                     </p>
                   )}
@@ -952,7 +952,7 @@ export function HubImportsPanel({
                     </button>
                   )}
                   {showAllMatchedPhotos && matchedPhotoNames.length > 0 && (
-                    <p className="text-[var(--workspace-muted)] break-words">
+                    <p className={`${M} break-words`}>
                       {matchedPhotoNames.join(', ')}.
                     </p>
                   )}

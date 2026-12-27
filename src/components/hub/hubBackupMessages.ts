@@ -7,6 +7,7 @@
  */
 import type { PreRestoreArchiveInspection } from '../../domain/archiveInspector';
 import { isQuotaExceededError, reportStorageWriteFailure } from '../../app/ports/storageProtection';
+import { hasJsonMagic, hasZipMagic, sanitizeFileName } from '../../domain/inputSanitization';
 
 export const ENCRYPTION_PASSPHRASE_MIN_MESSAGE =
   'Enter an encryption passphrase of at least 8 characters before exporting an encrypted backup.';
@@ -45,7 +46,7 @@ export function restoredBackupLine(
   const archived = `${archivedCount.toLocaleString()} archived`;
   const offloaded = `${offloadedCount.toLocaleString()} offloaded`;
   const photos = `${photoCount.toLocaleString()} photo${photoCount === 1 ? '' : 's'}`;
-  return `Restored ${kind} "${fileName}" — ${animals} (${active}, ${archived}${offloadedCount > 0 ? `, ${offloaded}` : ''}) and ${photos}.`;
+  return `Restored ${kind} "${sanitizeFileName(fileName)}" — ${animals} (${active}, ${archived}${offloadedCount > 0 ? `, ${offloaded}` : ''}) and ${photos}.`;
 }
 
 export function skippedPhotoNote(count: number | undefined): string {
@@ -60,23 +61,8 @@ export function sniffBackupBytes(bytes: Uint8Array): 'sqlite' | 'zip' | 'json' |
   if (bytes.length >= 16 && decoder.decode(bytes.subarray(0, 16)) === 'SQLite format 3\0') {
     return 'sqlite';
   }
-  if (
-    bytes.length >= 4 &&
-    bytes[0] === 0x50 &&
-    bytes[1] === 0x4b &&
-    (bytes[2] === 3 || bytes[2] === 5 || bytes[2] === 7) &&
-    (bytes[3] === 4 || bytes[3] === 6 || bytes[3] === 8)
-  ) {
-    return 'zip';
-  }
-  try {
-    return decoder.decode(bytes.subarray(0, 64)).replace(/^\uFEFF/, '').trimStart().startsWith('{')
-      ? 'json'
-      : '';
-  } catch {
-    // Absence is the answer: bytes that do not decode as UTF-8 are not a JSON backup.
-    return '';
-  }
+  if (hasZipMagic(bytes)) return 'zip';
+  return hasJsonMagic(bytes.subarray(0, 64)) ? 'json' : '';
 }
 
 /**
