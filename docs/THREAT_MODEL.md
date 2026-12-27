@@ -65,11 +65,13 @@ Every origin the shipped app may contact. Anything not on this list is a finding
 | `graph.microsoft.com`, `outlook.live.com`, `login.microsoftonline.com` | Outlook / Microsoft Graph calendar, mail links and Microsoft sign-in | the owner, explicitly connected |
 | `calendar.google.com` | "add to calendar" web links | the owner, clicking a link |
 | `geocoding-api.open-meteo.com`, `api.open-meteo.com` | local weather for the chore planner, after the owner enters a location | the owner, in the weather panel |
-| `www.fda.gov`, `www.aphis.usda.gov`, `www.merckvetmanual.com`, `rabbit.org`, `extension.psu.edu`, `www.wormx.info`, `veterinarypartner.vin.com` | reference links inside help and health content | the owner, clicking a title, then navigating |
-| `arba.net`, `blueseal.com`, `kentfeeds.com`, `mazuri.com`, `www.admanimalnutrition.com`, `www.kalmbachfeeds.com`, `www.mannapro.com`, `www.nutrenaworld.com`, `www.purinamills.com`, `www.safetyreporting.hhs.gov`, `www.standleeforage.com`, `www.tractorsupply.com` | manufacturer quality-report, contact and recall reference links | the owner, clicking a link in the feed manufacturer directory |
+| `www.aphis.usda.gov`, `www.merckvetmanual.com`, `rabbit.org`, `extension.psu.edu`, `www.wormx.info`, `veterinarypartner.vin.com` | reference links inside help and health content from `src/domain/healthReference.ts` | the owner, clicking a title, then navigating |
+| `www.fda.gov`, `arba.net`, `blueseal.com`, `kentfeeds.com`, `mazuri.com`, `www.admanimalnutrition.com`, `www.kalmbachfeeds.com`, `www.mannapro.com`, `www.nutrenaworld.com`, `www.purinamills.com`, `www.safetyreporting.hhs.gov`, `www.standleeforage.com`, `www.tractorsupply.com` | manufacturer quality-report, contact and recall reference links from `src/domain/feedManufacturerDirectory.ts` | the owner, clicking a link in the feed manufacturer directory |
 | `askkim.github.io` | the canonical project URL and source link | static metadata |
-| `github.com` | project source and release links in About, Settings, the Admin installer pages, `index.html` and `public/privacy.html` | the owner, clicking a source, release or build link; static project metadata |
+| `github.com` | project source and release links in `src/app/installerBuilds.ts`, About, Settings, the Admin installer pages, `index.html` and `public/privacy.html` | the owner, clicking a source, release or build link; static project metadata |
 | `api.github.com` | Admin → Installer builds reads public workflow runs and artifacts | the owner, opening the Admin installer pages, or a release check |
+
+These named reference hosts are content links only: no request reaches them until the owner clicks one.
 
 **No font, script, style, image or analytics origin is allowed.** The brand faces are self-hosted
 (`public/fonts/`, IMP-376); a `fonts.googleapis.com` or `fonts.gstatic.com` reference anywhere in the
@@ -79,12 +81,15 @@ tracked tree is a blocker, not a note. Synthetic placeholder hosts (`example.org
 and `wur.nl`) are not egress; the app contacts a host only when the owner opens one of its reference
 links.
 
-**Accepted risk — vendored OCR worker fallback (2026-12-27, re-check by 2027-03-27):**
-`public/ocr/worker.min.js` keeps tesseract.js's baked-in `cdn.jsdelivr.net` URLs for the core and
-language data. Both callers (`src/storage/pedigreeOcrScanner.ts`, `src/storage/feedTagOcr.ts`) spread
-`OCR_ENGINE_PATHS` from `src/storage/ocrEngineAssets.ts`, which sets same-origin `workerPath`,
-`corePath` and `langPath`, so no request is made to that host. Keep the call-site guard and its test;
-the vendored file is not edited.
+### Accepted risk — dormant OCR worker fallback (2026-12-27, re-check by 2027-03-27)
+
+`public/ocr/worker.min.js` keeps tesseract.js's dormant `cdn.jsdelivr.net` fallback string for the
+core and language data. Every current caller (`src/storage/pedigreeOcrScanner.ts`,
+`src/storage/feedTagOcr.ts`) passes the same-origin `OCR_ENGINE_PATHS` from
+`src/storage/ocrEngineAssets.ts`, which sets `workerPath`, `corePath` and `langPath`, so no request
+reaches that host. The risk is accepted on 2026-12-27 for that reason, with re-check by 2027-03-27.
+No check enforces this today; adding one is a gate change that waits on Kim. Keep the call-site guard
+and its test; the vendored file is not edited.
 
 ## 5. HTML sinks — budget
 
