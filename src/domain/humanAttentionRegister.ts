@@ -211,10 +211,8 @@ const REGISTER_SECTION_DEFS: readonly {
       'Choices about which reports show, what they say, and how Economics and youth-project screens read.',
     itemIds: [
       'decision-reports-catalogue-hidden-modules',
-      'decision-reports-ledger-project-book-field',
       'decision-reports-mileage-export-error-presentation',
       'decision-reports-processed-harvest-scheduled-date',
-      'decision-reports-hub-card-hidden-module-naming',
       'decision-reports-empty-copy',
       'decision-reports-projects-tab-youth-wording',
     ],

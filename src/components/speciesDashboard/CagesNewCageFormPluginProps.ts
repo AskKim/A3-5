@@ -38,4 +38,5 @@ export interface CagesNewCageFormProps {
   cageSubmitLock: { isSubmitting: boolean };
   onSubmit: (e: FormEvent) => void;
   onCancel: () => void;
+  feedEnabled: boolean;
 }

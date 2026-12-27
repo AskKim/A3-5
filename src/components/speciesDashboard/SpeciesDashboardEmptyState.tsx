@@ -47,6 +47,14 @@ export function SpeciesDashboardEmptyState({
   onOpenHealthReference,
   speciesSettingsSection,
 }: SpeciesDashboardEmptyStateProps) {
+  const youth4hBooksEnabled = isAppRouteEnabled('youth-4h-books');
+  const youthFfaBooksEnabled = isAppRouteEnabled('youth-ffa-books');
+  const youthBooksEnabled = youth4hBooksEnabled || youthFfaBooksEnabled;
+  const youthBooksLabel = youth4hBooksEnabled
+    ? youthFfaBooksEnabled
+      ? '4-H / FFA'
+      : '4-H'
+    : 'FFA';
   const routeButtons = [
     { route: 'genetics' as const, icon: Dna, label: 'Genetics Lab' },
     { route: 'tasks' as const, icon: ListChecks, label: 'Tasks' },
@@ -55,7 +63,13 @@ export function SpeciesDashboardEmptyState({
       icon: BookOpen,
       label: `Personal Journal (${activeData.journalEntries.length})`,
     },
-    { route: 'economics' as const, icon: DollarSign, label: 'Economics, Yields & 4-H Books' },
+    {
+      route: 'economics' as const,
+      icon: DollarSign,
+      label: youthBooksEnabled
+        ? `Economics, Yields & ${youthBooksLabel} Books`
+        : 'Economics & Yields',
+    },
     {
       route: 'judge' as const,
       icon: Gavel,

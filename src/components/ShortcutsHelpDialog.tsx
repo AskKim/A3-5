@@ -60,7 +60,7 @@ const SHORTCUT_HELP_ENTRIES: ReadonlyArray<{
   { key: 'B', label: 'Breeding Record', desc: 'COI pairing check, Punnett predictions & births', route: 'breeding' },
   { key: 'P', label: 'Pedigree Explorer', desc: 'Interactive 3–8 generation ancestry tree', route: 'pedigree' },
   { key: 'F', label: 'Feed & Lot Ledger', desc: 'Feed purchases, tag OCR lot indexing & biosecurity purge', route: 'feed' },
-  { key: 'E', label: 'Economics & 4-H Ledger', desc: 'Expenses, receipts, P&L margins, meat/pelt yields, mileage tax & 4-H/FFA books', route: 'economics' },
+  { key: 'E', label: 'Economics & Yields', desc: 'Expenses, receipts, P&L margins, meat/pelt yields & mileage tax', route: 'economics' },
   { key: 'C', label: 'Client CRM & Waitlist', desc: 'Buyer contacts, ranked waitlist matching, deposits & sales agreements', route: 'crm' },
   { key: 'J', label: 'Personal Journal', desc: 'Date-organized journal with rich notes, color tags, ratings & search', route: 'journal' },
   { key: 'G', label: "The Judge's Notebook", desc: 'Optional show judge schedule, bids, contracts, club directory & travel expenses', route: 'judge' },

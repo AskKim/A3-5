@@ -43,4 +43,9 @@ export interface FacilityPenBoardProps {
   onOpenFeedLedger?: () => void;
   fullScreen?: boolean;
   onCloseFullScreen?: () => void;
+  /** Host-supplied module switches instead of reading the app module registry directly. */
+  feedEnabled: boolean;
+  cageCardsEnabled: boolean;
+  qrCodesEnabled: boolean;
+  tasksEnabled: boolean;
 }

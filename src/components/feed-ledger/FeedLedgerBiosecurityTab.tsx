@@ -39,6 +39,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 
+import { isAppRouteEnabled } from '@app/ModuleHider';
 import type { FeedLedgerBindings } from './useFeedLedgerBindings';
 
 type FeedLedgerBiosecurityTabProps = Pick<
@@ -98,6 +99,7 @@ export function FeedLedgerBiosecurityTab({
   summary,
 }: FeedLedgerBiosecurityTabProps) {
   const [confirmingPurge, setConfirmingPurge] = useState(false);
+  const cagesEnabled = isAppRouteEnabled('cages');
   return (
     <>
       {/* TAB 3: BIOSECURITY, LOT TRACEABILITY & MANUFACTURER DIRECTORY */}
@@ -242,8 +244,9 @@ export function FeedLedgerBiosecurityTab({
                 Lot Traceability &amp; Recall Exposure Lookup
               </h2>
               <p className="text-xs text-[var(--workspace-muted)]">
-                Enter any mill lot number, plant code, or feed brand to immediately locate every
-                cage, pen, active litter, and animal fed from that lot.
+                Enter any mill lot number, plant code, or feed brand to immediately locate every{' '}
+                {cagesEnabled ? 'cage, pen, active litter, and animal' : 'active litter and animal'} fed
+                from that lot.
               </p>
             </div>
 
@@ -282,7 +285,9 @@ export function FeedLedgerBiosecurityTab({
               <p className="text-xs text-[var(--workspace-muted)]">
                 {lotTraceQuery.trim()
                   ? `No batches matched "${lotTraceQuery.trim()}".`
-                  : 'No recall-flagged lots right now. Type or tap a lot code above to trace exposed cages & litters.'}
+                  : cagesEnabled
+                    ? 'No recall-flagged lots right now. Type or tap a lot code above to trace exposed cages & litters.'
+                    : 'No recall-flagged lots right now. Type or tap a lot code above to trace exposed litters.'}
               </p>
             ) : (
               <div className="space-y-3">
@@ -317,24 +322,26 @@ export function FeedLedgerBiosecurityTab({
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-2 pt-1">
-                      <div className="rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] p-2.5">
-                        <div className="font-semibold text-[var(--workspace-ink)] mb-1">
-                          Cages / Pens ({trace.linkedCages.length})
+                    <div className={`grid grid-cols-1 ${cagesEnabled ? 'md:grid-cols-3' : 'md:grid-cols-2'} gap-2 pt-1`}>
+                      {cagesEnabled && (
+                        <div className="rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] p-2.5">
+                          <div className="font-semibold text-[var(--workspace-ink)] mb-1">
+                            Cages / Pens ({trace.linkedCages.length})
+                          </div>
+                          {trace.linkedCages.length === 0 ? (
+                            <span className="text-[var(--workspace-muted)]">None linked</span>
+                          ) : (
+                            <ul className="space-y-0.5 text-[var(--workspace-muted)]">
+                              {trace.linkedCages.map((c) => (
+                                <li key={c.id}>
+                                  {c.label}
+                                  {c.section ? ` (${c.section})` : ''}
+                                </li>
+                              ))}
+                            </ul>
+                          )}
                         </div>
-                        {trace.linkedCages.length === 0 ? (
-                          <span className="text-[var(--workspace-muted)]">None linked</span>
-                        ) : (
-                          <ul className="space-y-0.5 text-[var(--workspace-muted)]">
-                            {trace.linkedCages.map((c) => (
-                              <li key={c.id}>
-                                {c.label}
-                                {c.section ? ` (${c.section})` : ''}
-                              </li>
-                            ))}
-                          </ul>
-                        )}
-                      </div>
+                      )}
 
                       <div className="rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] p-2.5">
                         <div className="font-semibold text-[var(--workspace-ink)] mb-1">

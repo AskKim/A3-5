@@ -10,10 +10,13 @@
  * lose a typed field.
  */
 
+import type { FormEvent } from 'react';
 import { Loader2 } from 'lucide-react';
 import { HOUSING_UNIT_TYPES, type HousingUnitType } from '../../domain/models';
-import { isAppRouteEnabled } from '../../app/ModuleHider';
+
 import type { CagesNewCageFormProps } from './CagesNewCageFormPluginProps';
+
+export type { CagesNewCageFormProps } from './CagesNewCageFormPluginProps';
 
 export function CagesNewCageForm({
   cageLabel,
@@ -43,8 +46,8 @@ export function CagesNewCageForm({
   cageSubmitLock,
   onSubmit,
   onCancel,
+  feedEnabled,
 }: CagesNewCageFormProps) {
-  const feedEnabled = isAppRouteEnabled('feed');
   return (
     <form
       onSubmit={onSubmit}

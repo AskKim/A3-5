@@ -15,16 +15,14 @@ import { Loader2, Plus, Scissors, Trash2 } from 'lucide-react';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   formatReadableDate,
+  IagarbScorecard,
   safeNonNegNumber,
+  SpeciesProfile,
   todayDateIso,
   WOOL_HARVEST_METHODS,
-} from '../domain/models';
-import type {
-  IagarbScorecard,
-  SpeciesProfile,
-  WeightUnit,
   WoolHarvest,
   WoolHarvestMethod,
+  WeightUnit,
 } from '../domain/models';
 import { getWeightInputMeta, parseWeightInputToGrams } from '../domain/models/weightInput';
 import {
@@ -37,7 +35,10 @@ import {
 } from '../domain/woolFiber';
 import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { WeightField } from './WeightUnitSelect';
+
 import type { WoolHarvestPanelProps } from './WoolHarvestPanelPluginProps';
+
+export type { WoolHarvestPanelProps } from './WoolHarvestPanelPluginProps';
 
 function makeEmptyIagarbScorecard(): IagarbScorecard {
   return {

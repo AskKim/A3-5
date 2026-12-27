@@ -32,16 +32,6 @@ const REPORTS_ECONOMICS_DECISION_ROWS = [
       'The Reports catalogue and its descriptions agree with the module switches, and the findings page records the policy.',
   },
   {
-    id: 'decision-reports-ledger-project-book-field',
-    title: 'Decide whether the ledger modal still offers a hidden 4-H / FFA project-book field',
-    summary:
-      'On Economics → Add Expense / Income at 390, with both youth modules off the ledger entry modal still shows “Link 4-H / FFA Project Book (optional)” with only None in the select. It also lists every saved project book without filtering by `youth-4h-books` or `youth-ffa-books`, so a book from a hidden organization would still be offered.',
-    action:
-      'Decide whether the modal hides the project-book field when both youth modules are off, and whether its options are filtered by the active youth organization.',
-    doneWhen:
-      'The ledger entry modal shows only the active youth organizations’ books, or hides the field when neither youth module is on.',
-  },
-  {
     id: 'decision-reports-mileage-export-error-presentation',
     title: 'Decide how a failed Mileage tax export tells the keeper',
     summary:
@@ -60,15 +50,6 @@ const REPORTS_ECONOMICS_DECISION_ROWS = [
       'Decide whether a processed harvest hides the Scheduled line or the scheduled date default is required or blanked.',
     doneWhen:
       'A processed harvest row no longer shows a later Scheduled date, or the findings page records the chosen data rule.',
-  },
-  {
-    id: 'decision-reports-hub-card-hidden-module-naming',
-    title: 'Decide whether the Rabbit hub card names 4-H while the youth modules are hidden',
-    summary:
-      'On the Rabbit hub at 390 and 1280, the Economics card still reads “Economics & 4-H Ledger” and counts “0 4-H” while the youth modules are hidden (observed as “Economics & 4-H Ledger · 4 ledger · 1 yield · 0 4-H”).',
-    action:
-      'Decide whether the hub card’s 4-H word and count are gated on `youth-4h-books` and `youth-ffa-books`.',
-    doneWhen: 'The Rabbit hub card names or counts 4-H only when a youth module is on.',
   },
   {
     id: 'decision-reports-empty-copy',

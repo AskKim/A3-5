@@ -9,7 +9,6 @@
  * owns every handler, lock and piece of state; this module renders the same element tree in the
  * same order and keeps the same guards and formatting.
  */
-import { isAppRouteEnabled } from '@app/ModuleHider';
 import {
   Camera,
   Check,
@@ -48,8 +47,10 @@ import { DialogShell } from '../DialogShell';
 import type { Dispatch, RefObject, SetStateAction } from 'react';
 import type { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import type { Animal, BreedingRecord, FeedBatch, SpeciesProfile } from '../../domain/models';
+import { formatYouthBooksLabel } from './EconomicsHeaderBar';
+import type { Youth4hBooksProps, YouthFfaBooksProps } from './EconomicsHeaderBar';
 
-interface EconomicsModalsProps {
+export interface EconomicsModalsProps extends Youth4hBooksProps, YouthFfaBooksProps {
   animals: Animal[];
   breedings: BreedingRecord[];
   currencyCode: string;
@@ -135,7 +136,19 @@ export function EconomicsModals({
   speciesProfile,
   weightUnit,
   youthProjectBooks,
+  youth4hBooksEnabled,
+  youthFfaBooksEnabled,
 }: EconomicsModalsProps) {
+  const youthBooksLabel = formatYouthBooksLabel(youth4hBooksEnabled, youthFfaBooksEnabled);
+  const visibleYouthBooks = youthProjectBooks.filter((book) =>
+    book.organization === '4-H' ? youth4hBooksEnabled : youthFfaBooksEnabled
+  );
+  const projectOrgFieldLabel =
+    youth4hBooksEnabled && youthFfaBooksEnabled
+      ? 'Club / FFA Chapter'
+      : youthFfaBooksEnabled
+        ? 'FFA Chapter'
+        : 'Club / Chapter';
   const liveWeightUnit = procDraft.liveWeightUnit ?? weightUnit;
   const dressedWeightUnit = procDraft.dressedWeightUnit ?? weightUnit;
   const liveWeightMeta = getWeightInputMeta(liveWeightUnit);
@@ -347,23 +360,25 @@ export function EconomicsModals({
           </select>
         </label>
 
-        <label className="block space-y-1">
-          <span className="font-semibold">Link 4-H / FFA Project Book (optional)</span>
-          <select
-            value={ledgerDraft.linkedProjectId}
-            onChange={(e) =>
-              setLedgerDraft((prev) => ({ ...prev, linkedProjectId: e.target.value }))
-            }
-            className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
-          >
-            <option value="">None</option>
-            {youthProjectBooks.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.organization} — {p.projectTitle} ({p.projectYear})
-              </option>
-            ))}
-          </select>
-        </label>
+        {youthBooksLabel && (
+          <label className="block space-y-1">
+            <span className="font-semibold">Link {youthBooksLabel} Project Book (optional)</span>
+            <select
+              value={ledgerDraft.linkedProjectId}
+              onChange={(e) =>
+                setLedgerDraft((prev) => ({ ...prev, linkedProjectId: e.target.value }))
+              }
+              className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
+            >
+              <option value="">None</option>
+              {visibleYouthBooks.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.organization} — {p.projectTitle} ({p.projectYear})
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
       </div>
 
       {/* Compressed Receipt Photo Attachment */}
@@ -850,7 +865,7 @@ export function EconomicsModals({
     >
       <div className="flex items-center justify-between gap-2">
         <h2 id="project-modal-title" className="text-base font-bold">
-          {projectDraft.id ? 'Edit 4-H / FFA Project Book' : 'Create 4-H / FFA Project Book'}
+          {`${projectDraft.id ? 'Edit' : 'Create'} ${youthBooksLabel ? `${youthBooksLabel} ` : ''}Project Book`}
         </h2>
         <button
           type="button"
@@ -886,9 +901,7 @@ export function EconomicsModals({
             className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
           >
             {YOUTH_ORG_OPTIONS.filter((opt) =>
-              opt.value === '4-H'
-                ? isAppRouteEnabled('youth-4h-books')
-                : isAppRouteEnabled('youth-ffa-books')
+              opt.value === '4-H' ? youth4hBooksEnabled : youthFfaBooksEnabled
             ).map((opt) => (
               <option key={opt.value} value={opt.value}>
                 {opt.label}
@@ -953,7 +966,7 @@ export function EconomicsModals({
         </label>
 
         <label className="block space-y-1">
-          <span className="font-semibold">Club / FFA Chapter</span>
+          <span className="font-semibold">{projectOrgFieldLabel}</span>
           <input
             type="text"
             value={projectDraft.clubOrChapter}

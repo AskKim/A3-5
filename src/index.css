@@ -649,6 +649,25 @@ body:has([data-g]) [aria-label='Settings'] {
     height: calc(92dvh - min(var(--kb-inset, 0px), 45dvh));
   }
 
+  /*
+   * Inline forms with the keyboard open: reserve the covered height after the form so the page can
+   * scroll its last field and button clear of the keyboard. The inset is 0 with the keyboard down,
+   * so the resting layout is unchanged.
+   */
+  .k {
+    margin-bottom: var(--kb-inset, 0px);
+  }
+
+  .l {
+    bottom: calc(var(--l, 5rem) + var(--kb-inset, 0px));
+  }
+
+  @media (min-width: 48rem) {
+    .l {
+      --l: 1rem;
+    }
+  }
+
 
   /*
    * The scrim every sheet is centred in. It replaces the old `p-*` utilities on the overlay so the

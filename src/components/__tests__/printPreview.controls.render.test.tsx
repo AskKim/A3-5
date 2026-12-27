@@ -37,6 +37,11 @@ import {
 } from '../../app/ports/imageOptimizer';
 import { PrintPreviewModal } from '../PrintPreviewModal';
 import { BatchPrintPanel } from '../print-preview/BatchPrintPanel';
+import {
+  clearSandboxModuleOverrides,
+  resetSandboxModuleOverridesCache,
+  setSandboxModuleOverride,
+} from '../../app/moduleHiderIds';
 
 // `pedigree-cards` (share card & breeder showcase) is off in the shipped build, so this suite forces
 // it back on to drive the format button it owns.
@@ -273,6 +278,8 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  clearSandboxModuleOverrides();
+  resetSandboxModuleOverridesCache();
   resetDiagnosticsPort();
   resetImageOptimizerPort();
   vi.restoreAllMocks();
@@ -425,6 +432,7 @@ describe('PrintPreviewModal option rails', () => {
   });
 
   it('switches the binder colour mode, archive scope, depth and sections', () => {
+    setSandboxModuleOverride('binder', 'active');
     render(<ModalHarness binderArchivedCount={4} />);
 
     const inkSaver = screen.getByRole('button', { name: 'Ink Saver (B&W)' });
@@ -632,6 +640,10 @@ describe('PrintPreviewModal file actions', () => {
   });
 });
 
+function batchModuleOn(id: string, defaultOn = false): boolean {
+  return !HIDDEN_MODULES.has(id) && (FORCED_MODULES.has(id) || defaultOn);
+}
+
 function renderBatchPanel() {
   return render(
     <BatchPrintPanel
@@ -640,6 +652,8 @@ function renderBatchPanel() {
       batchPhotoHydrating={false}
       batchPrintOptions={DEFAULT_BATCH}
       onChangeBatchPrintOptions={vi.fn()}
+      cageCardsEnabled={batchModuleOn('cage-cards')}
+      qrCodesEnabled={batchModuleOn('qr-codes')}
     />
   );
 }
@@ -679,6 +693,8 @@ describe('BatchPrintPanel module gates', () => {
           batchPhotoHydrating={false}
           batchPrintOptions={{ ...DEFAULT_BATCH, layout: 'qr_cards', includeQrCodes: true }}
           onChangeBatchPrintOptions={vi.fn()}
+          cageCardsEnabled={batchModuleOn('cage-cards')}
+          qrCodesEnabled={batchModuleOn('qr-codes')}
         />
       );
       const qrSheet = screen.getByRole('button', { name: 'QR Cards (8-Up)' });

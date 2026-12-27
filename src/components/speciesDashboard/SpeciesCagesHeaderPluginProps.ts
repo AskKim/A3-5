@@ -26,4 +26,6 @@ export interface SpeciesCagesHeaderProps {
   showNewCageForm: boolean;
   onToggleNewCageForm: () => void;
   reorderControls: ReactNode;
+  feedEnabled: boolean;
+  qrCodesEnabled: boolean;
 }

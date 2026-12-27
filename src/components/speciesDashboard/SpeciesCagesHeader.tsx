@@ -10,10 +10,14 @@
  * the header cannot reset state that lives in the screen.
  */
 
+import type { ReactNode } from 'react';
 import { LayoutGrid, List, Maximize2, Plus, QrCode } from 'lucide-react';
 import { HubCardHeader } from '../HubCardHeader';
-import { isAppRouteEnabled } from '../../app/ModuleHider';
+import type { SpeciesProfile } from '../../domain/models';
+
 import type { SpeciesCagesHeaderProps } from './SpeciesCagesHeaderPluginProps';
+
+export type { SpeciesCagesHeaderProps } from './SpeciesCagesHeaderPluginProps';
 
 export function SpeciesCagesHeader({
   speciesProfile,
@@ -31,6 +35,8 @@ export function SpeciesCagesHeader({
   showNewCageForm,
   onToggleNewCageForm,
   reorderControls,
+  feedEnabled,
+  qrCodesEnabled,
 }: SpeciesCagesHeaderProps) {
   return (
     <HubCardHeader
@@ -81,7 +87,7 @@ export function SpeciesCagesHeader({
             <Maximize2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             <span className="hidden sm:inline">Expand</span>
           </button>
-          {totalOccupants > 0 && isAppRouteEnabled('qr-codes') && (
+          {totalOccupants > 0 && qrCodesEnabled && (
             <button
               type="button"
               onClick={onPrintQrCards}
@@ -113,7 +119,7 @@ export function SpeciesCagesHeader({
         </span>
       </div>
       <p className="text-xs text-[var(--workspace-muted)]">
-        {`Visual hutch-row board${isAppRouteEnabled('feed') ? ', feedlot links' : ''}${isAppRouteEnabled('qr-codes') ? ' & QR cage cards' : ''}`}
+        {`Visual hutch-row board${feedEnabled ? ', feedlot links' : ''}${qrCodesEnabled ? ' & QR cage cards' : ''}`}
         {shouldShowOverCapacityAlert && (
           <span className="ml-1.5 font-semibold text-[var(--workspace-danger)] font-mono tabular-nums">
             · {overCapacityCount} over capacity
@@ -124,7 +130,7 @@ export function SpeciesCagesHeader({
             · {maintenanceDueOrOverdue} maint due
           </span>
         )}
-        {isAppRouteEnabled('feed') && lowFeedPens > 0 && (
+        {feedEnabled && lowFeedPens > 0 && (
           <span className="ml-1.5 font-semibold text-[var(--workspace-terracotta)] font-mono tabular-nums">
             · {lowFeedPens} low feed
           </span>

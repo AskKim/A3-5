@@ -14,33 +14,35 @@
  */
 
 import { Package, Plus, Printer, QrCode, X } from 'lucide-react';
-import { isAppRouteEnabled } from '../app/ModuleHider';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   evaluateCageAssignmentCapacityWarning,
 } from '../domain/alerts';
-import { buildCageMaintenanceTaskDraft, matchesFacilityBoardFilter } from '../domain/facilityBoard';
-import type {
+import {
+  buildCageMaintenanceTaskDraft,
   FacilityBoardFilter,
   FacilityBoardModel,
   FacilityPenCardModel,
+  matchesFacilityBoardFilter,
 } from '../domain/facilityBoard';
-import { todayDateIso } from '../domain/models';
-import type {
+import {
   Animal,
+  WorkspaceTask,
   CageLocation,
   FeedBatch,
   SpeciesProfile,
-  WorkspaceTask,
+  todayDateIso,
 } from '../domain/models';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { useAsyncKeyedLock } from '@utils/useAsyncSubmitLock';
-import { useSpeciesReset } from '../hooks/useSpeciesReset';
 import { DialogShell } from './DialogShell';
 import { FacilityPenCard } from './facility/FacilityPenCard';
 import type { PendingCageAssignConfirm } from './facility/FacilityPenAssignment';
 import type { CageEditDraft } from './facility/FacilityPenEditDraft';
+
 import type { FacilityPenBoardProps } from './FacilityPenBoardPluginProps';
+
+export type { FacilityPenBoardProps } from './FacilityPenBoardPluginProps';
 
 function parseOptionalPosNum(raw: string): number | undefined {
   const n = Number(raw.trim());
@@ -72,6 +74,10 @@ export function FacilityPenBoard({
   onOpenFeedLedger,
   fullScreen = false,
   onCloseFullScreen,
+  feedEnabled,
+  cageCardsEnabled,
+  qrCodesEnabled,
+  tasksEnabled,
 }: FacilityPenBoardProps) {
   const [filter, setFilter] = useState<FacilityBoardFilter>('all');
   const [selectedSectionKey, setSelectedSectionKey] = useState<string>('all');
@@ -83,15 +89,18 @@ export function FacilityPenBoard({
 
   const actionLock = useAsyncKeyedLock();
   const highlightScrolledRef = useRef<string | null>(null);
-  const feedEnabled = isAppRouteEnabled('feed');
 
-  useSpeciesReset(speciesProfile.name, () => {
+  const resetForSpeciesRef = useRef<() => void>(() => {});
+  resetForSpeciesRef.current = () => {
     setFilter('all');
     setSelectedSectionKey('all');
     setEditingCageId(null);
     setEditDraft(null);
     setPendingCageAssignConfirm(null);
-  });
+  };
+  useEffect(() => {
+    resetForSpeciesRef.current();
+  }, [speciesProfile.name]);
 
   useEffect(() => {
     if (!highlightedCageId || highlightScrolledRef.current === highlightedCageId) return;
@@ -293,6 +302,10 @@ export function FacilityPenBoard({
       handleQuickAssign={handleQuickAssign}
       confirmPenCageAssign={confirmPenCageAssign}
       savePenEditedCage={savePenEditedCage}
+      feedEnabled={feedEnabled}
+      cageCardsEnabled={cageCardsEnabled}
+      qrCodesEnabled={qrCodesEnabled}
+      tasksEnabled={tasksEnabled}
     />
   );
 
@@ -370,7 +383,7 @@ export function FacilityPenBoard({
             </select>
           )}
 
-          {allOccupiedAnimals.length > 0 && isAppRouteEnabled('cage-cards') && (
+          {allOccupiedAnimals.length > 0 && cageCardsEnabled && (
             <button
               type="button"
               onClick={() =>
@@ -388,7 +401,7 @@ export function FacilityPenBoard({
             </button>
           )}
 
-          {allOccupiedAnimals.length > 0 && isAppRouteEnabled('qr-codes') && (
+          {allOccupiedAnimals.length > 0 && qrCodesEnabled && (
             <button
               type="button"
               onClick={() =>
@@ -558,7 +571,7 @@ export function FacilityPenBoard({
                     </span>
                   )}
                 </div>
-                {sec.occupantAnimals.length > 0 && isAppRouteEnabled('cage-cards') && (
+                {sec.occupantAnimals.length > 0 && cageCardsEnabled && (
                   <button
                     type="button"
                     onClick={() =>
@@ -575,7 +588,7 @@ export function FacilityPenBoard({
                     Print Row Cards ({sec.occupantAnimals.length})
                   </button>
                 )}
-                {sec.occupantAnimals.length > 0 && isAppRouteEnabled('qr-codes') && (
+                {sec.occupantAnimals.length > 0 && qrCodesEnabled && (
                   <button
                     type="button"
                     onClick={() =>

@@ -124,20 +124,20 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 933 TypeScript/TSX/CSS files, 275,419 lines.
-- **Tests:** 742 test files, 212,359 lines, run by Vitest.
+- **Source files:** 933 TypeScript/TSX/CSS files, 275,727 lines.
+- **Tests:** 742 test files, 212,679 lines, run by Vitest.
 - **Module split:** 1032 non-test modules — 111 reusable framework modules (engine, features, reusable utils) and 921 content-specific modules.
 - **npm scripts:** 105 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 456 | 123,962 |
-| `src/domain/` | 225 | 86,099 |
+| `src/components/` | 456 | 124,279 |
+| `src/domain/` | 225 | 86,071 |
 | `src/storage/` | 50 | 25,246 |
 | `src/hooks/` | 119 | 21,608 |
 | `src/app/` | 65 | 9,796 |
 | `src/utils/` | 12 | 2,490 |
-| `src/index.css/` | 1 | 2,238 |
+| `src/index.css/` | 1 | 2,257 |
 | `src/App.tsx/` | 1 | 1,707 |
 | `src/native/` | 1 | 1,399 |
 | `src/sw.ts/` | 1 | 748 |
@@ -239,7 +239,7 @@ A route that is not deep-linkable is reachable by in-app navigation only: a `?ro
 | `calendar` | Calendar | yes | hidden | `src/components/routes/calendar.tsx` | 46 |
 | `pedigree` | Pedigree Explorer | yes | active | `src/components/routes/pedigree.tsx` | 58 |
 | `feed` | Feed Ledger | no | hidden | `src/components/routes/feed.tsx` | 44 |
-| `economics` | Economics & 4-H Ledger | yes | hidden | `src/components/routes/economics.tsx` | 43 |
+| `economics` | Economics & Yields | yes | hidden | `src/components/routes/economics.tsx` | 43 |
 | `crm` | Client CRM & Waitlist | no | hidden | `src/components/routes/crm.tsx` | 43 |
 | `reports` | Reports | yes | hidden | `src/components/routes/reports.tsx` | 35 |
 | `memo` | Memo Pad | yes | active | `src/components/routes/memo.tsx` | 50 |
@@ -1334,7 +1334,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `@sqlite.org/sqlite-wasm` | `3.55.0-build1` | 2 | SQLite compiled to WebAssembly with the OPFS SAH-pool VFS: the S1 pool driver, loaded only through `await import()` inside its capability-probe branch; the wasm binary is served from `public/sqlite-wasm/`, never a CDN. |
 | `fflate` | `0.8.4` | 12 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
 | `lucide-react` | `1.96.0` | 220 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
-| `react` | `19.3.1` | 365 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
+| `react` | `19.3.1` | 367 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
 | `react-dom` | `19.3.1` | 3 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
 | `sql.js` | `1.17.0` | 11 | SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes. |
 | `tesseract.js` | `7.0.0` | 4 | The OCR engine for paper pedigrees and feed tags. It is loaded lazily from same-origin files in `public/ocr/`, never from a CDN (IMP-387). |

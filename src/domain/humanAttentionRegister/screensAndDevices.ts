@@ -137,28 +137,6 @@ export const SCREENS_AND_DEVICES_REGISTER_ITEMS = [
         ],
       },
       {
-        id: 'decision-reports-ledger-project-book-field',
-        title: 'Decide whether the ledger modal still offers a hidden 4-H / FFA project-book field',
-        summary:
-          'On Economics → Add Expense / Income at 390, with both youth modules off the ledger entry modal still shows “Link 4-H / FFA Project Book (optional)” with only None in the select. It also lists every saved project book without filtering by `youth-4h-books` or `youth-ffa-books`, so a book from a hidden organization would still be offered.',
-        action:
-          'Decide whether the modal hides the project-book field when both youth modules are off, and whether its options are filtered by the active youth organization.',
-        doneWhen:
-          'The ledger entry modal shows only the active youth organizations’ books, or hides the field when neither youth module is on.',
-        tier: 'soft',
-        note: 'Raised by the 2026-12-15 Reports and Economics keeper walk.',
-        evidence: [
-          {
-            path: 'src/components/economics/EconomicsModals.tsx',
-            contains: 'Link 4-H / FFA Project Book (optional)',
-          },
-          {
-            path: 'docs/app/admin/KEEPER_WALK_REPORTS_ECONOMICS_2026-12-15.md',
-            contains: 'Ledger modal project-book field',
-          },
-        ],
-      },
-      {
         id: 'decision-reports-mileage-export-error-presentation',
         title: 'Decide how a failed Mileage tax export tells the keeper',
         summary:
@@ -199,27 +177,6 @@ export const SCREENS_AND_DEVICES_REGISTER_ITEMS = [
           {
             path: 'docs/app/admin/KEEPER_WALK_REPORTS_ECONOMICS_2026-12-15.md',
             contains: 'Processed-harvest scheduled date',
-          },
-        ],
-      },
-      {
-        id: 'decision-reports-hub-card-hidden-module-naming',
-        title: 'Decide whether the Rabbit hub card names 4-H while the youth modules are hidden',
-        summary:
-          'On the Rabbit hub at 390 and 1280, the Economics card still reads “Economics & 4-H Ledger” and counts “0 4-H” while the youth modules are hidden (observed as “Economics & 4-H Ledger · 4 ledger · 1 yield · 0 4-H”).',
-        action:
-          'Decide whether the hub card’s 4-H word and count are gated on `youth-4h-books` and `youth-ffa-books`.',
-        doneWhen: 'The Rabbit hub card names or counts 4-H only when a youth module is on.',
-        tier: 'soft',
-        note: 'Raised by the 2026-12-15 Reports and Economics keeper walk.',
-        evidence: [
-          {
-            path: 'src/components/speciesDashboard/SpeciesPulseStrip.tsx',
-            contains: 'Economics &amp; 4-H Ledger',
-          },
-          {
-            path: 'docs/app/admin/KEEPER_WALK_REPORTS_ECONOMICS_2026-12-15.md',
-            contains: 'Hub card hidden-module naming',
           },
         ],
       },

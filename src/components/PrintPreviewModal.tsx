@@ -26,6 +26,7 @@ import {
   MIN_READABLE_BLANK_PRINT_SCALE,
 } from '../domain/printPageBox';
 import { usePlatformBridge } from '@app/PlatformBridgeContext';
+import { isAppRouteEnabled } from '@app/ModuleHider';
 import {
   clampPreviewZoom,
   detectDocumentPrintOrientation,
@@ -1004,7 +1005,12 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
         <PedigreeStylePanel {...props} {...controller} />
         <BinderOptionsPanel {...props} {...controller} />
         <Watermark {...props} />
-        <BatchPrintPanel {...props} {...controller} />
+        <BatchPrintPanel
+          {...props}
+          {...controller}
+          cageCardsEnabled={isAppRouteEnabled('cage-cards')}
+          qrCodesEnabled={isAppRouteEnabled('qr-codes')}
+        />
         <PreviewNotices {...props} {...controller} />
         <PreviewStage {...props} {...controller} />
       </div>

@@ -32,6 +32,7 @@ import {
   Download,
 } from 'lucide-react';
 
+import { isAppRouteEnabled } from '@app/ModuleHider';
 import type { FeedLedgerBindings } from './useFeedLedgerBindings';
 
 type FeedLedgerHeaderProps = Pick<
@@ -70,6 +71,7 @@ export function FeedLedgerHeader({
   stockSummaryText,
   summary,
 }: FeedLedgerHeaderProps) {
+  const cagesEnabled = isAppRouteEnabled('cages');
   return (
     <>
       {/* Top Bar */}
@@ -87,7 +89,9 @@ export function FeedLedgerHeader({
             {speciesProfile.name} Feed Inventory &amp; Lot Ledger
           </h1>
           <p className="text-xs sm:text-sm text-[var(--workspace-muted)]">
-            Track purchased feed lots, allocate intake to pens or litters, scan mill lot stamps
+            {cagesEnabled
+              ? 'Track purchased feed lots, allocate intake to pens or litters, scan mill lot stamps'
+              : 'Track purchased feed lots, allocate intake to litters, animals or the whole facility, scan mill lot stamps'}{' '}
             before compression, and auto-purge tag photos after indexing.
           </p>
         </div>
@@ -146,7 +150,7 @@ export function FeedLedgerHeader({
             }}
             className="min-h-[44px] px-3 py-1.5 rounded-xl bg-[var(--workspace-danger)] text-white text-xs font-semibold shrink-0"
           >
-            Trace Exposed Pens &amp; Litters
+            {cagesEnabled ? 'Trace Exposed Pens & Litters' : 'Trace Exposed Litters'}
           </button>
         </section>
       )}

@@ -1109,6 +1109,8 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                     showNewCageForm={showNewCageForm}
                     onToggleNewCageForm={() => setShowNewCageForm((v) => !v)}
                     reorderControls={renderReorderControls()}
+                    feedEnabled={isAppRouteEnabled('feed')}
+                    qrCodesEnabled={isAppRouteEnabled('qr-codes')}
                   />
 
                   {showNewCageForm && (
@@ -1140,6 +1142,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                       cageSubmitLock={cageSubmitLock}
                       onSubmit={submitCage}
                       onCancel={() => setShowNewCageForm(false)}
+                      feedEnabled={isAppRouteEnabled('feed')}
                     />
                   )}
 
@@ -1160,6 +1163,10 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                       onPrintCageCardsForAnimals={handlePrintCageCardsForAnimals}
                       feedBatches={feedBatches}
                       onOpenFeedLedger={() => onNavigate('feed')}
+                      feedEnabled={isAppRouteEnabled('feed')}
+                      cageCardsEnabled={isAppRouteEnabled('cage-cards')}
+                      qrCodesEnabled={isAppRouteEnabled('qr-codes')}
+                      tasksEnabled={isAppRouteEnabled('tasks')}
                     />
                   ) : (
                     <SpeciesCagesList
