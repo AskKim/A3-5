@@ -370,14 +370,18 @@ describe('web file launch port', () => {
       new File(['<html>'], 'not-a-backup.txt', { type: 'text/plain' })
     );
     expect(await webIncomingFilePort.toFile(wrongType)).toBeNull();
+    const wrongMagic = deliverLaunchedWebFile(
+      new File(['<html>'], 'fake.json', { type: 'application/json' })
+    );
+    expect(await webIncomingFilePort.toFile(wrongMagic)).toBeNull();
     const huge = new File(['{}'], 'huge.json', { type: 'application/json' });
     Object.defineProperty(huge, 'size', { value: MAX_JSON_BACKUP_BYTES + 1 });
     const hugeHandoff = deliverLaunchedWebFile(huge);
     expect(await webIncomingFilePort.toFile(hugeHandoff)).toBeNull();
     expect(
       await nativeIncomingFilePort.toFile({
-        filename: 'fake.txt',
-        mimeType: 'text/plain',
+        filename: 'fake.json',
+        mimeType: 'application/json',
         source: 'view',
         base64Data: 'aGVsbG8=',
       })
