@@ -139,6 +139,30 @@ describe('KindlingCsvImportCard', () => {
     expect(onOpenRecoveryBackups).toHaveBeenCalledTimes(1);
   });
 
+  it('refuses an empty kindling CSV before reading its text', async () => {
+    const animals = [
+      makeAnimal('buck', { species: 'Rabbit', name: 'Buck', sex: 'Male' }),
+      makeAnimal('doe', { species: 'Rabbit', name: 'Doe', sex: 'Female' }),
+    ];
+    const onSave = vi.fn(async (_records: BreedingRecord[]) => {});
+    const text = vi.fn(async () => '');
+    const file = new File([], 'empty-kindling.csv', { type: 'text/csv' });
+    Object.defineProperty(file, 'text', { value: text });
+
+    render(<KindlingCsvImportCard animals={animals} breedings={[]} onSave={onSave} />);
+    fireEvent.change(screen.getByLabelText(/Choose Litter Records Spreadsheet/), {
+      target: { files: [file] },
+    });
+
+    await waitFor(() =>
+      expect(screen.getByRole('alert').textContent).toContain(
+        'File "empty-kindling.csv" is empty (0 bytes). Pick another file.'
+      )
+    );
+    expect(text).not.toHaveBeenCalled();
+    expect(onSave).not.toHaveBeenCalled();
+  });
+
   it('refuses an oversized kindling CSV before reading its text', async () => {
     const animals = [
       makeAnimal('buck', { species: 'Rabbit', name: 'Buck', sex: 'Male' }),

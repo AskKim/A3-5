@@ -13,6 +13,7 @@ import { describe, expect, it } from 'vitest';
 import { button, fileInputs, renderHub } from './support/hubFixture';
 import type { PreRestoreArchiveInspection } from '../../domain/archiveInspector';
 import { HERD_ROSTER_CSV_HEADERS } from '../../domain/csvExport';
+import { MAX_CSV_TEXT_BYTES } from '../../domain/inputSanitization';
 import { buildStarterCsvTemplate } from '../../domain/importers/csvStarterTemplate';
 import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 import type { PlatformImportPreview } from '../../domain/importers/importerTypes';
@@ -299,6 +300,40 @@ describe('HubImportsPanel', () => {
     expect(screen.getByText(/Import from a calendar file/)).toBeTruthy();
     // No writer was injected, so the dialog offers no apply button at all.
     expect(screen.queryByText(/^Create \d+ pairing/)).toBeNull();
+  });
+
+  it('refuses an empty or oversized herd CSV before reading it', async () => {
+    parseExternalImportMock.fn.mockClear();
+    renderHub({ section: 'imports' });
+    const nativeCsvInput = fileInputs().find((input) => input.accept === '.csv,text/csv');
+    expect(nativeCsvInput).toBeTruthy();
+    const text = vi.fn(async () => 'Name,Species\nBramble,Rabbit\n');
+    const huge = new File(['x'], 'huge-roster.csv', { type: 'text/csv' });
+    Object.defineProperty(huge, 'size', { value: MAX_CSV_TEXT_BYTES + 1 });
+    Object.defineProperty(huge, 'text', { value: text });
+
+    fireEvent.change(nativeCsvInput as HTMLInputElement, {
+      target: { files: [huge] },
+    });
+    const hugeAlert = await screen.findByRole('alert');
+    expect(hugeAlert.textContent).toContain('File "huge-roster.csv" is');
+    expect(hugeAlert.textContent).toContain(
+      'over the 50 MB limit for an import table / pedigree file'
+    );
+    expect(text).not.toHaveBeenCalled();
+    expect(parseExternalImportMock.fn).not.toHaveBeenCalled();
+
+    fireEvent.change(nativeCsvInput as HTMLInputElement, {
+      target: {
+        files: [new File([], 'empty-roster.csv', { type: 'text/csv' })],
+      },
+    });
+    await waitFor(() =>
+      expect(screen.getByRole('alert').textContent).toContain(
+        'File "empty-roster.csv" is empty (0 bytes). Pick another file.'
+      )
+    );
+    expect(text).not.toHaveBeenCalled();
   });
 
   it('hides the 2B lines when the staged file is the app’s own roster CSV', async () => {

@@ -190,6 +190,23 @@ describe('Tasks screen', () => {
     });
   });
 
+  it('refuses an empty task CSV before reading it', async () => {
+    const { onSaveTask } = renderScreen({ tasks: [] });
+    const text = vi.fn(async () => '');
+    const file = new File([], 'empty-tasks.csv', { type: 'text/csv' });
+    Object.defineProperty(file, 'text', { value: text });
+    fireEvent.change(screen.getByLabelText(/Choose Task List Spreadsheet/), {
+      target: { files: [file] },
+    });
+    await waitFor(() =>
+      expect(screen.getByRole('alert').textContent).toContain(
+        'File "empty-tasks.csv" is empty (0 bytes). Pick another file.'
+      )
+    );
+    expect(text).not.toHaveBeenCalled();
+    expect(onSaveTask).not.toHaveBeenCalled();
+  });
+
   it('refuses a bad task CSV with one clear alert and imports nothing', async () => {
     const { onSaveTask } = renderScreen({ tasks: [] });
     fireEvent.change(screen.getByLabelText(/Choose Task List Spreadsheet/), {
