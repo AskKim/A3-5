@@ -573,7 +573,10 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
 
           {sampleParentSelected && <SampleParentWarning subject="offspring" />}
 
-          <div className="sticky bottom-20 md:bottom-4 z-(--z-sticky) rounded-xl bg-[var(--workspace-surface)]/95 backdrop-blur-sm p-1 shadow-md">
+          {/* In-flow, not sticky: `sticky bottom-*` floated this button above the
+              mobile nav, then let it travel up and off the page while scrolling —
+              it looked escaped from the form. It belongs at the end of the form. */}
+          <div className="rounded-xl p-1">
           <button
             type="submit"
             disabled={!canSubmitBreeding || breedingSubmitLock.isSubmitting}

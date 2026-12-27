@@ -379,16 +379,18 @@ export function SampleDataNotice({
     );
     if (slim) {
       return (
-        <section aria-label="Sample data" className="bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] rounded-xl px-3 py-1.5 space-y-2">
+        <section aria-label="Sample data" className="bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] rounded-xl px-3 py-1 space-y-2">
           <div className="flex items-center justify-between gap-2">
             <p className="text-xs font-semibold text-[var(--workspace-ink)]">Sample herd added.</p>
             {canRemove && (
               <button ref={menuButtonRef} type="button" disabled={busy} aria-haspopup="menu" aria-expanded={menuOpen} aria-controls="sample-data-removal-menu"
                 onClick={() => { menuOpenFocusRef.current = 'first'; setMenuOpen((open) => !open); }}
                 onKeyDown={(event) => { if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { event.preventDefault(); menuOpenFocusRef.current = event.key === 'ArrowUp' ? 'last' : 'first'; setMenuOpen(true); } }}
-                className="min-h-[36px] px-3 py-1 rounded-lg bg-[var(--workspace-terracotta-button)] text-white text-[11px] font-semibold hover:opacity-95 disabled:opacity-50 inline-flex items-center gap-1.5">
-                <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />Delete
-                <ChevronDown className={`w-3.5 h-3.5 transition-transform ${menuOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
+                className="h-11 -my-3 rounded-lg text-white text-[11px] font-semibold disabled:opacity-50 inline-flex items-center group">
+                <span className="h-7 px-3 rounded-lg bg-[var(--workspace-terracotta-button)] inline-flex items-center gap-1.5 group-hover:opacity-95">
+                  <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />Delete
+                  <ChevronDown className={`w-3.5 h-3.5 transition-transform ${menuOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
+                </span>
               </button>
             )}
           </div>

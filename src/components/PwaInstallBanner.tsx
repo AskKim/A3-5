@@ -20,7 +20,6 @@
  * iOS guide dialog into the first paint. A storage failure (private browsing, quota) shows the
  * offer again next launch; it never throws at boot.
  */
-import { Download, X } from 'lucide-react';
 import { useState } from 'react';
 import { isDesktopTauriShell } from '@engine/bridge/desktopBridgeAdapter';
 import { getSafeLocalStorage } from '../app/ports/storageProbes';
@@ -96,44 +95,24 @@ export function PwaInstallBanner({
 
   return (
     <>
-      {/* Phone: one line, 44 px touch targets from the shell rule in `src/index.css`. */}
-      <div className="t sm:hidden flex items-center gap-2 bg-(--workspace-surface) border border-(--workspace-border) rounded-xl px-2.5 py-1 text-xs">
-        <Download className="w-4 h-4 shrink-0 text-(--workspace-sage)" aria-hidden="true" />
-        {canPromptInstall ? (
-          <button
-            type="button"
-            onClick={() => {
-              setTapLine(ANDROID_INSTALL_PROMPT_LINE);
-              onInstall();
-            }}
-            title={hint}
-            className="flex-1 min-w-0 h-11 rounded-lg text-left text-[11px] font-semibold text-(--workspace-ink) truncate"
-          >
-            Install app
-          </button>
-        ) : isIos ? (
-          <span className="flex-1 min-w-0 truncate text-[11px]" title={hint}>
-            Share → Add to Home Screen
-          </span>
-        ) : (
-          <button
-            type="button"
-            onClick={() => setTapLine(ANDROID_INSTALL_MENU_LINE)}
-            title={hint}
-            className="flex-1 min-w-0 h-11 rounded-lg text-left text-[11px] truncate"
-          >
-            Menu → Install app
-          </button>
-        )}
-        <button
-          type="button"
-          onClick={dismiss}
-          aria-label="Dismiss install offer"
-          title="Dismiss install offer"
-          className="shrink-0 size-11 p-2 rounded-lg text-(--workspace-muted) hover:bg-(--workspace-subtle) flex items-center justify-center"
-        >
-          <X className="w-4 h-4" aria-hidden="true" />
-        </button>
+      {/* Phone: informative Alpha-style bar — why installing protects records, kept short. */}
+      <div className="t sm:hidden bg-(--workspace-surface) border border-(--workspace-border) rounded-xl px-3 py-2 text-xs">
+        <div className="space-y-1">
+          <p className="text-[11px] leading-snug text-(--workspace-ink)">
+            <strong>Install the app to help protect your records.</strong> Browsers can clear
+            site data; installed, your herd is kept safer and works offline. Still keep backups.
+          </p>
+          <div className="flex items-center gap-3">
+            {canPromptInstall ? (
+              <button type="button" onClick={() => { setTapLine(ANDROID_INSTALL_PROMPT_LINE); onInstall(); }} title={hint} className="min-h-11 px-2.5 rounded-lg bg-(--workspace-sage) text-(--workspace-on-sage) text-[11px] font-semibold">Install app</button>
+            ) : isIos ? (
+              <p className="text-[11px] font-semibold" title={hint}>Share → Add to Home Screen</p>
+            ) : (
+              <button type="button" onClick={() => setTapLine(ANDROID_INSTALL_MENU_LINE)} title={hint} className="min-h-11 px-2.5 rounded-lg bg-(--workspace-sage) text-(--workspace-on-sage) text-[11px] font-semibold">Menu → Install app</button>
+            )}
+            <button type="button" onClick={dismiss} className="min-h-11 px-1 text-[11px] text-(--workspace-muted) underline">Dismiss</button>
+          </div>
+        </div>
       </div>
 
       {/* `sm` and up: the full line, with the same two controls. */}
