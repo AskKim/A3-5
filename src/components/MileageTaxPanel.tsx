@@ -205,10 +205,11 @@ export function MileageTaxPanel({
   }, [mileageLogs, yearFilter, purposeFilter, deferredSearchQuery, showById, clientById]);
 
   const draftPreviewBreakdown = useMemo(() => {
-    const miles = Number.parseFloat(form.miles);
+    const rawMiles = Number.parseFloat(form.miles);
+    const miles = Number.isFinite(rawMiles) && rawMiles > 0 ? Number(rawMiles.toFixed(1)) : 0;
     const rate = Number.parseInt(form.rateCentsPerMile, 10);
     return computeMileageLogDeductionCents({
-      miles: Number.isFinite(miles) && miles > 0 ? miles : 0,
+      miles,
       rateCentsPerMile: Number.isFinite(rate) && rate >= 0 ? rate : DEFAULT_IRS_MILEAGE_RATE_CENTS,
       parkingAndTollsCents: parseDollarsToCents(form.parkingAndTolls),
       taxDeductible: form.taxDeductible,
@@ -252,7 +253,8 @@ export function MileageTaxPanel({
 
   const submitMileageEntry = async (e: FormEvent) => {
     e.preventDefault();
-    const miles = Number.parseFloat(form.miles);
+    const rawMiles = Number.parseFloat(form.miles);
+    const miles = Number.isFinite(rawMiles) ? Number(rawMiles.toFixed(1)) : NaN;
     if (!Number.isFinite(miles) || miles <= 0) {
       setFormError('Please enter miles driven greater than 0.');
       return;
