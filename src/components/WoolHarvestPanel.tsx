@@ -74,7 +74,7 @@ export function WoolHarvestPanel({
   );
 
   const [showWoolForm, setShowWoolForm] = useState(false);
-  const [woolDateIso, setWoolDateIso] = useState(() => todayDateIso());
+  const [woolDateIso, setWoolDateIso] = useState<string | null>(null);
   const [woolIntervalDays, setWoolIntervalDays] = useState('90');
   const [woolPrimeGrams, setWoolPrimeGrams] = useState('');
   const [woolPrimeUnit, setWoolPrimeUnit] = useState<WeightUnit>('grams');
@@ -91,7 +91,7 @@ export function WoolHarvestPanel({
   const woolSubmitLock = useAsyncSubmitLock({ postSettleCooldownMs: 250 });
 
   const resetWoolFields = () => {
-    setWoolDateIso(todayDateIso());
+    setWoolDateIso(null);
     setWoolIntervalDays('90');
     setWoolPrimeGrams('');
     setWoolPrimeUnit('grams');
@@ -229,7 +229,7 @@ export function WoolHarvestPanel({
               <input
                 type="date"
                 required
-                value={woolDateIso}
+                value={woolDateIso ?? todayDateIso()}
                 onChange={(e) => {
                   const nextDate = e.target.value;
                   setWoolDateIso(nextDate);

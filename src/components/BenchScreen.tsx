@@ -184,7 +184,7 @@ export function BenchScreen({
   const [breedFilter, setBreedFilter] = useState<string>('');
   const [focusMode, setFocusMode] = useState<BenchFocusMode>('all');
   const [autoAdvance, setAutoAdvance] = useState<boolean>(true);
-  const [entryDateIso, setEntryDateIso] = useState<string>(() => todayDateIso());
+  const [entryDateIso, setEntryDateIso] = useState<string | null>(null);
 
   // Session progress & active bench cursor
   const [activeAnimalId, setActiveAnimalId] = useState<string | null>(null);
@@ -595,8 +595,8 @@ export function BenchScreen({
               id={`${baseId}-entry-date`}
               type="date"
               min={activeRow?.animal.birthDateIso}
-              value={entryDateIso}
-              onChange={(e) => setEntryDateIso(e.target.value || todayDateIso())}
+              value={entryDateIso ?? todayDateIso()}
+              onChange={(e) => setEntryDateIso(e.target.value)}
               className="min-h-[38px] px-2.5 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-mono"
             />
             {Object.keys(loggedSessionMap).length > 0 && (

@@ -25,7 +25,6 @@ import {
   FeedPurgeWindowDays,
   WorkspaceSettings,
   WorkspaceSnapshot,
-  todayDateIso,
 } from '../../domain/models';
 import {
   ActiveSpeciesData,
@@ -98,7 +97,7 @@ export function makeEmptyBatchDraft(): BatchFormDraft {
     lotNumber: '',
     millCode: '',
     manufactureDateIso: '',
-    purchaseDateIso: todayDateIso(),
+    purchaseDateIso: '',
     bagCount: '1',
     bagWeightValue: '50',
     bagWeightUnit: 'lbs',
