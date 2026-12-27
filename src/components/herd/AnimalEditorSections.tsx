@@ -327,6 +327,13 @@ export function AnimalEditorSexAndStatusFields({
                   if (next === 'Deceased' || next === 'Sold' || next === 'Archived') {
                     setArchived(true);
                     setForSale(false);
+                  } else if (
+                    next === 'Active' ||
+                    next === 'Junior' ||
+                    next === 'Kit' ||
+                    next === 'Retired'
+                  ) {
+                    setArchived(false);
                   }
                   if (next === 'Sold' && !soldDateIso) {
                     setSoldDateIso(todayDateIso());
