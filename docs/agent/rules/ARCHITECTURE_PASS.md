@@ -357,7 +357,7 @@ a show entry form, so a judge and the keeper's spreadsheet do not match names.
 
 `src/domain/models/helpers.ts:195` is the canonical one (it answers `''` for a non-finite offset, per
 the ruled-out entry IMP-588). `src/domain/calendarImportSample.ts:85` carries a private copy. Tests
-import the canonical helper (for example `src/domain/__tests__/addDaysIsoNonFiniteOffset.test.ts:11`).
+import the canonical helper (for example `src/domain/__tests__/dateAndAgeHelpers.test.ts`).
 
 **Cost:** small today, medium the day one copy learns a new guard.
 

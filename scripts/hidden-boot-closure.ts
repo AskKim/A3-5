@@ -157,23 +157,28 @@ function normalise(value: string): string {
   return value.toLowerCase().replace(/[^a-z0-9]/g, '');
 }
 
+/** Source and compiled module extensions, plus `.d.ts`, dropped before comparing module keys. */
+const MODULE_EXTENSION_RE = /(?:\.d\.ts|\.tsx?|\.jsx?|\.mjs|\.cjs)$/;
+
 /**
  * True when one source module belongs to a hidden id.
  *
- * A folder named for the module (`src/domain/genetics/`) is owned code by construction. Otherwise
- * the id owns only the files the registry declares it owns, so nothing outside them can be claimed
- * by the id without an exemption.
+ * A folder named for the module (`src/domain/genetics/`, `node_modules/@askkim/wool/`) is owned code
+ * by construction. Otherwise the id owns only the files the registry declares it owns, so nothing
+ * outside them can be claimed by the id without an exemption. Compiled package files carry `.js`
+ * beside a `.d.ts`, so both strip to the same key as the declared module.
  *
  * @param modulePath Source path as the build map writes it, e.g. `src/components/JudgeNotebookScreen.tsx`
+ * or `node_modules/@askkim/wool/dist/WoolHarvestPanel.js`
  * @param id The module id being asked about
- * @param ownedFiles Declared files per id, without their `.ts` / `.tsx` extension
+ * @param ownedFiles Declared files per id, without their module extension
  */
 function belongsToModule(
   modulePath: string,
   id: string,
   ownedFiles: ReadonlyMap<string, readonly string[]>
 ): boolean {
-  const withoutExtension = modulePath.replace(/\.tsx?$/, '');
+  const withoutExtension = modulePath.replace(MODULE_EXTENSION_RE, '');
   const folder = withoutExtension.split('/').slice(0, -1).map(normalise);
   if (folder.includes(normalise(id))) return true;
   return ownedFiles.get(id)?.includes(withoutExtension) ?? false;

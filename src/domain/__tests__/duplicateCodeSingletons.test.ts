@@ -74,7 +74,7 @@ describe('R1 duplicate code singletons', () => {
       'countSpeciesNonTestingRecords',
       'countSpeciesRecordBreakdown',
     ]) {
-      expect(declaring(name), name).toEqual(['src/domain/models/helpers.ts']);
+      expect(declaring(name), name).toEqual(['src/domain/models/helpers/speciesRecordCounts.ts']);
     }
     const speciesRecordBreakdown = sources.find(
       (file) => file.path === 'src/domain/speciesRecordBreakdown.ts'
@@ -88,7 +88,7 @@ describe('R1 duplicate code singletons', () => {
     expect(declaring('createMissingSpeciesProfile')).toEqual([
       'src/domain/importers/herdBossNormalization.ts',
     ]);
-    expect(declaring('isValidYmdIso')).toEqual(['src/domain/models/helpers.ts']);
+    expect(declaring('isValidYmdIso')).toEqual(['src/domain/models/helpers/dates.ts']);
 
     const dayDiffAdapters = [
       { file: 'src/domain/alerts.ts', name: 'calendarDaysBetweenOrNaN' },
@@ -97,7 +97,7 @@ describe('R1 duplicate code singletons', () => {
       { file: 'src/domain/reportGenerators/reportHelpers.ts', name: 'diffDaysIso' },
     ];
     expect(declaring('diffYmdDays')).toEqual([]);
-    expect(declaring('diffCalendarDaysIso')).toEqual(['src/domain/models/helpers.ts']);
+    expect(declaring('diffCalendarDaysIso')).toEqual(['src/domain/models/helpers/dates.ts']);
     expect(declaring('calendarDaysBetweenOrNaN')).toEqual(['src/domain/alerts.ts']);
     for (const { file, name } of dayDiffAdapters) {
       const source = sources.find((candidate) => candidate.path === file);
@@ -110,14 +110,14 @@ describe('R1 duplicate code singletons', () => {
       expect(body, `${file}:${name}`).toContain('diffCalendarDaysIso');
     }
     const canonicalDayDiff = functionBody(
-      sources.find((file) => file.path === 'src/domain/models/helpers.ts')!.text,
+      sources.find((file) => file.path === 'src/domain/models/helpers/dates.ts')!.text,
       'diffCalendarDaysIso'
     );
     expect(canonicalDayDiff).toContain('parseIsoUtcMs(');
 
     expect(declaring('padIsoPart')).toEqual([]);
-    expect(declaring('parseIsoDateParts')).toEqual(['src/domain/models/helpers.ts']);
-    expect(declaring('shiftIsoDateByMonths')).toEqual(['src/domain/models/helpers.ts']);
+    expect(declaring('parseIsoDateParts')).toEqual(['src/domain/models/helpers/dates.ts']);
+    expect(declaring('shiftIsoDateByMonths')).toEqual(['src/domain/models/helpers/dates.ts']);
     expect(declaring('shiftCsvDateByMonths')).toEqual([]);
     const calendarImportMatching = sources.find(
       (file) => file.path === 'src/domain/calendarImportMatching.ts'
@@ -285,7 +285,7 @@ describe('R1 duplicate code singletons', () => {
       'src/domain/showResults.ts',
       'src/domain/facilityBoard.ts',
       'src/domain/models/animalEditorGuards.ts',
-      'src/domain/models/helpers.ts',
+      'src/domain/models/helpers/dates.ts',
       'src/domain/judgeNotebook.ts',
       'src/domain/taskMaster.ts',
       'src/domain/workspaceBackupParsing.ts',

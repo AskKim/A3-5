@@ -52,6 +52,7 @@ import {
 import { BinderOptionsPanel, Ink, ink } from './print-preview/BinderOptionsPanel';
 import { BatchPrintPanel } from './print-preview/BatchPrintPanel';
 import { PedigreeStylePanel } from './print-preview/PedigreeStylePanel';
+import { Watermark } from './Watermark';
 import { PreviewNotices } from './print-preview/PreviewNotices';
 import { PreviewStage } from './print-preview/PreviewStage';
 import { PreviewToolbar } from './print-preview/PreviewToolbar';
@@ -1003,6 +1004,7 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
         <Ink frame={iframeRef} />
         <PedigreeStylePanel {...props} {...controller} />
         <BinderOptionsPanel {...props} {...controller} />
+        <Watermark {...props} />
         <BatchPrintPanel
           {...props}
           {...controller}
