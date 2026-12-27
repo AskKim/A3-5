@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-27 07:30 CST — dana
+
+- Did: R10(g) first item, unused param interfaces: deleted the four unused declarations AnimalEditorConflictStateParams (src/components/animalEditor/useAnimalEditorConflictState.ts), AnimalEditorFieldInputsParams (src/components/animalEditor/useAnimalEditorFieldInputs.ts), AnimalEditorCloseGuardParams and AnimalEditorPhotoPickerParams (both in src/components/animalEditor/useAnimalEditorModalUnits.ts). Declarations only; no other line in the three files changed. Whole-repo name count 4 -> 0. The pre-commit render refreshed the generated KNOWLEDGE_BASE.md footprint for the 35 fewer component lines. updateBreedingPairingAction in src/domain/breedingPairingEdit.ts was not touched. Landed as commit b3c7a0b26, merge a4a784430. Checks: npx tsc --noEmit exit 0; focused vitest 12 animalEditor test files / 153 tests passed; pre-commit verify:decisions PASS. No tests added.
+- Ref: R10(g) first item of plans/workorder-full-sweep-findings-2026-12-27.yaml; AskKim/A3-5 commit b3c7a0b26 (merge a4a784430).
+- Do not repeat: Do not redo the four deleted param interfaces or remove updateBreedingPairingAction (re-exported by src/domain/syncAndExports.ts:1231); the shared outbox task-delete helper and shared print button in R10(g) stay open.
+
 ### 2026-12-27 07:14 CST — dana
 
 - Did: R10(h) duplicate formatKeeperBreedingStatus removed: deleted the five local copies in src/domain/alternativeCertificates.ts, src/domain/binderSections.ts, src/domain/pdf/breedingCertificatePdf.ts, src/domain/reportGenerators/reports/birthCalendarReports.ts and src/domain/reportGenerators/reports/breedingReports.ts, and imported the canonical one from src/domain/pairingLabel.ts:21 at the same call sites with the same arguments; output strings unchanged. Local definitions 5 -> 0 (a grep for 'function formatKeeperBreedingStatus' now finds only the canonical export). The pre-commit render refreshed the generated KNOWLEDGE_BASE.md footprint (source lines 270,866 -> 270,818; src/domain/ 84,038 -> 83,990). Landed as commit 86d75de82, merge 664989e28. Checks: npx tsc --noEmit exit 0; focused vitest 11 files / 74 tests passed (alternativeCertificates, binder, binderDividerTabs, birthCalendarReportsEdges, reportGenerators, pairingLabel, pdfExporter, pdfExporterByteIdentity, duplicateCodeSingletons, reportGeneratorDispatchTable, reportModules); pre-commit verify:decisions PASS. No tests added; no docs added beyond this wire entry.
