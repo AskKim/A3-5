@@ -223,7 +223,7 @@ describe('hidden module stubs', () => {
       'RescueBundlePanel',
       // Kim, 2026-12-27: Withdrawal Hold Poster is its own hidden-by-default module on the species
       // dashboard, so its strip and poster builder are stubbed out of the keeper build.
-      'H',
+      'WithdrawalPoster',
       // Kim, 2026-12-15 (HIDE-CAGES-1): the Cages module owns the hub cage-block panels, the
       // facility board and the editor cage field, so their stubs leave the keeper build.
       'SpeciesCagesHeader',

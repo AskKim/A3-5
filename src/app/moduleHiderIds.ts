@@ -471,10 +471,10 @@ export const MODULE_MOUNTED_PANELS: Readonly<
   // Kim, 2026-12-27: the Withdrawal Hold wall poster is a new printable feature mounted on the
   // species dashboard, so it gets its own module id, hidden by default. The build stubs the strip
   // and poster code out of the keeper build and `isModulePanelOn` drops it at runtime.
-  h: [
+  'withdrawal-poster': [
     {
-      modulePath: 'src/components/H',
-      exportName: 'H',
+      modulePath: 'src/components/WithdrawalPoster',
+      exportName: 'WithdrawalPoster',
     },
   ],
   cages: [

@@ -13,7 +13,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SpeciesDashboardScreen } from '../SpeciesDashboardScreen';
-import { H } from '../H';
+import { WithdrawalPoster } from '../WithdrawalPoster';
 import { buildDashboardStoreStub } from './support/dashboardStoreStub';
 import { activeDataFrom } from './activeSpeciesDataFixture';
 import { makeAnimal, makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
@@ -93,7 +93,7 @@ afterEach(() => {
 });
 
 describe('Withdrawal Hold Poster on the species dashboard', () => {
-  it('stays hidden by default and returns when the h override is active', () => {
+  it('stays hidden by default and returns when the withdrawal-poster override is active', () => {
     const snapshot = makeCompactSampleSnapshot();
     const species = snapshot.speciesProfiles[0];
     const base = activeDataFrom(snapshot, species.name);
@@ -124,7 +124,7 @@ describe('Withdrawal Hold Poster on the species dashboard', () => {
 
     window.localStorage.setItem(
       'pedigree.dev.moduleStatusOverrides.v1',
-      JSON.stringify({ h: 'active' })
+      JSON.stringify({ 'withdrawal-poster': 'active' })
     );
     resetSandboxModuleOverridesCache();
     const viewSnapshot = renderDashboard(activeData);
@@ -156,8 +156,8 @@ describe('Withdrawal Hold Poster on the species dashboard', () => {
     const species = snapshot.speciesProfiles[0];
     const base = activeDataFrom(snapshot, species.name);
     render(
-      <H
-        s={{
+      <WithdrawalPoster
+        state={{
           activeData: { ...base, careLogs: [] },
           settings: snapshot.settings,
           today: todayDateIso(),

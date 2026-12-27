@@ -5,7 +5,7 @@
  * PART 1 — FOR HUMANS: The small withdrawal strip on the species dashboard. It says how many active
  * medication holds the species has, or that there are none today, and offers Print Hold Board to
  * open the large-print black-and-white barn poster.
- * PART 2 — FOR AI / DEVELOPERS: Mounted only while the hidden `h` module is on.
+ * PART 2 — FOR AI / DEVELOPERS: Mounted only while the hidden `withdrawal-poster` module is on.
  * Owns the poster preview's open state so the dashboard carries none of it. The poster builder and
  * the lazy print modal leave the keeper build with this module's stub.
  */
@@ -24,10 +24,12 @@ const PrintPreviewModal = lazyNamedRoute<
   ComponentProps<typeof import('./PrintPreviewModal')['PrintPreviewModal']>
 >(() => import('./PrintPreviewModal'), 'PrintPreviewModal', 'Withdrawal hold board preview');
 
-type WithdrawalPosterProps = Pick<SpeciesDashboardState, 'activeData' | 'settings' | 'today'>;
-
-export function H({ s }: { s: WithdrawalPosterProps }) {
-  const { activeData, settings, today } = s;
+export function WithdrawalPoster({
+  state,
+}: {
+  state: Pick<SpeciesDashboardState, 'activeData' | 'settings' | 'today'>;
+}) {
+  const { activeData, settings, today } = state;
   const [previewOpen, setPreviewOpen] = useState(false);
   const speciesName = activeData.speciesProfile.name;
   const animals = activeData.activeAnimals;
@@ -98,7 +100,7 @@ export function H({ s }: { s: WithdrawalPosterProps }) {
             title={document.title}
             filename={document.filename}
             htmlContent={document.html}
-            moduleBadgeId="h"
+            moduleBadgeId="withdrawal-poster"
             onClose={() => setPreviewOpen(false)}
           />
         </Suspense>

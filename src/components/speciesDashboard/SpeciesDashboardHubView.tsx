@@ -18,7 +18,7 @@ import { EDIT_PAIRING_SESSION_KEY } from '../../domain/models';
 import { SpeciesHubBlockMap, type SpeciesHubBlockDeps } from '../SpeciesHubBlocks';
 import type { SpeciesDashboardStoreProps } from '../speciesDashboardStoreProps';
 import { SpeciesAttentionAlerts } from './SpeciesAttentionAlerts';
-import { H } from '../H';
+import { WithdrawalPoster } from '../WithdrawalPoster';
 import {
   SpeciesDashboardOverlays,
   type SpeciesDashboardOverlayDeps,
@@ -136,7 +136,7 @@ export function SpeciesDashboardHubView({
         settings={settings}
       />
 
-      {isModulePanelOn('h') && <H s={state} />}
+      {isModulePanelOn('withdrawal-poster') && <WithdrawalPoster state={state} />}
 
       <SpeciesAttentionAlerts
         speciesProfile={speciesProfile}

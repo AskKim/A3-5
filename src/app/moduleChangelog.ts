@@ -163,7 +163,7 @@ export const MODULE_CHANGELOG_COPY: Readonly<
     label: 'Rescue Bundle',
     terms: ['Rescue Bundle', 'Download Rescue Bundle', 'MANIFEST.txt'],
   },
-  h: {
+  'withdrawal-poster': {
     label: 'Withdrawal Hold Poster',
     terms: ['Withdrawal Hold Board', 'Print Hold Board', 'CLEAR DATE MISSING — HOLD'],
   },
