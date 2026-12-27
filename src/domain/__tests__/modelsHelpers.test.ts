@@ -398,6 +398,20 @@ describe('the Kit to Junior line', () => {
     expect(resolveAgeStatus('2026-01-01', rabbit, '2026-12-12')).toBe('Junior');
   });
 
+  it('counts calendar months on the birth day number, clamped to short months', () => {
+    const rabbit = { name: 'Rabbit', juniorAgeMonths: 6 };
+    const cavy = { name: 'Guinea Pig' };
+    // Jan 31 reaches six months on Jul 31, not a day earlier.
+    expect(resolveAgeStatus('2026-01-31', rabbit, '2026-07-31')).toBe('Junior');
+    expect(resolveAgeStatus('2026-01-31', rabbit, '2026-07-30')).toBe('Kit');
+    // Feb 29 reaches six months on Aug 29.
+    expect(resolveAgeStatus('2024-02-29', rabbit, '2024-08-29')).toBe('Junior');
+    expect(resolveAgeStatus('2024-02-29', rabbit, '2024-08-28')).toBe('Kit');
+    // Oct 31 reaches four months for a cavy on Feb 29 (clamped to the short month).
+    expect(resolveAgeStatus('2023-10-31', cavy, '2024-02-29')).toBe('Junior');
+    expect(resolveAgeStatus('2023-10-31', cavy, '2024-02-28')).toBe('Kit');
+  });
+
   it('uses 6 months for a rabbit and 4 for a cavy unless the profile says otherwise', () => {
     expect(juniorAgeMonthsForSpecies({ name: 'Rabbit' })).toBe(6);
     expect(juniorAgeMonthsForSpecies({ name: 'Guinea Pig' })).toBe(4);

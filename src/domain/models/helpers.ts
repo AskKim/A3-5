@@ -38,6 +38,7 @@ export {
 export {
   addDaysIso,
   calendarDateWindowPreset,
+  calendarMonthsBetweenIso,
   collectPreBirthDateWarnings,
   diffCalendarDaysIso,
   isValidYmdIso,
