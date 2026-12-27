@@ -124,14 +124,14 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 901 TypeScript/TSX/CSS files, 274,528 lines.
+- **Source files:** 921 TypeScript/TSX/CSS files, 275,200 lines.
 - **Tests:** 742 test files, 212,278 lines, run by Vitest.
-- **Module split:** 1000 non-test modules — 111 reusable framework modules (engine, features, reusable utils) and 889 content-specific modules.
+- **Module split:** 1020 non-test modules — 111 reusable framework modules (engine, features, reusable utils) and 909 content-specific modules.
 - **npm scripts:** 105 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 424 | 123,132 |
+| `src/components/` | 444 | 123,804 |
 | `src/domain/` | 225 | 86,038 |
 | `src/storage/` | 50 | 25,246 |
 | `src/hooks/` | 119 | 21,608 |
@@ -150,17 +150,17 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 
 | Group | Modules | Share |
 | --- | --- | --- |
-| Engine foundation (`packages/engine/src/engine/`) | 62 | 6.2% |
-| Non-content features (`packages/engine/src/features/`) | 30 | 3.0% |
+| Engine foundation (`packages/engine/src/engine/`) | 62 | 6.1% |
+| Non-content features (`packages/engine/src/features/`) | 30 | 2.9% |
 | Reusable utilities (`packages/engine/src/utils/`) | 19 | 1.9% |
-| Domain engines (`src/domain/`) | 225 | 22.5% |
-| App composition (`src/app/`) | 65 | 6.5% |
-| Storage adapters (`src/storage/`) | 50 | 5.0% |
+| Domain engines (`src/domain/`) | 225 | 22.1% |
+| App composition (`src/app/`) | 65 | 6.4% |
+| Storage adapters (`src/storage/`) | 50 | 4.9% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
-| State hooks (`src/hooks/`) | 119 | 11.9% |
-| UI screens (`src/components/`) | 424 | 42.4% |
+| State hooks (`src/hooks/`) | 119 | 11.7% |
+| UI screens (`src/components/`) | 444 | 43.5% |
 | Root entry & styles (`src/`) | 5 | 0.5% |
-| **Total** | 1000 | 100% |
+| **Total** | 1020 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
@@ -1333,8 +1333,8 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `@askkim/offline-pwa-engine` | `0.1.0-alpha.5` | 3 | Standalone React-free offline PWA engine (`@engine/*`, `@features/*`, and optional `./react/*` hooks) published on npm. |
 | `@sqlite.org/sqlite-wasm` | `3.55.0-build1` | 2 | SQLite compiled to WebAssembly with the OPFS SAH-pool VFS: the S1 pool driver, loaded only through `await import()` inside its capability-probe branch; the wasm binary is served from `public/sqlite-wasm/`, never a CDN. |
 | `fflate` | `0.8.4` | 12 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
-| `lucide-react` | `1.96.0` | 216 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
-| `react` | `19.3.1` | 363 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
+| `lucide-react` | `1.96.0` | 220 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
+| `react` | `19.3.1` | 365 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
 | `react-dom` | `19.3.1` | 3 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
 | `sql.js` | `1.17.0` | 11 | SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes. |
 | `tesseract.js` | `7.0.0` | 4 | The OCR engine for paper pedigrees and feed tags. It is loaded lazily from same-origin files in `public/ocr/`, never from a CDN (IMP-387). |
