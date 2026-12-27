@@ -10,7 +10,6 @@
  * same order and keeps the same guards and formatting.
  */
 import type { useAsyncKeyedLock, useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
-import { isAppRouteEnabled } from '@app/ModuleHider';
 import { ConfirmDeletePrompt } from '../ConfirmDeletePrompt';
 import {
   Award,
@@ -43,9 +42,13 @@ import {
 import type { Dispatch, SetStateAction } from 'react';
 type YouthProjectSummary = ReturnType<typeof evaluateYouthProjectSummary>;
 import type { SpeciesProfile } from '../../domain/models';
-import { formatYouthBooksLabel } from './EconomicsHeaderBar';
+import {
+  formatYouthBooksLabel,
+  type Youth4hBooksProps,
+  type YouthFfaBooksProps,
+} from './EconomicsHeaderBar';
 
-interface ProjectsTabProps {
+export interface ProjectsTabProps extends Youth4hBooksProps, YouthFfaBooksProps {
   activeTab: EconomicsTab;
   confirmDeleteProjectId: string | null;
   currencyCode: string;
@@ -105,10 +108,12 @@ export function ProjectsTab({
   setProjectModalOpen,
   setReportPreview,
   speciesProfile,
+  youth4hBooksEnabled,
+  youthFfaBooksEnabled,
 }: ProjectsTabProps) {
   // Each book organization has its own switch; hiding one drops its cards from the list.
-  const youth4hEnabled = isAppRouteEnabled('youth-4h-books');
-  const youthFfaEnabled = isAppRouteEnabled('youth-ffa-books');
+  const youth4hEnabled = youth4hBooksEnabled;
+  const youthFfaEnabled = youthFfaBooksEnabled;
   const visibleProjectSummaries = projectSummaries.filter((summary) =>
     summary.project.organization === '4-H' ? youth4hEnabled : youthFfaEnabled
   );

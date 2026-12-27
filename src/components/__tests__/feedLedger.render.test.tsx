@@ -9,8 +9,13 @@
  */
 
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FeedLedgerScreen } from '../FeedLedgerScreen';
+import {
+  clearSandboxModuleOverrides,
+  resetSandboxModuleOverridesCache,
+  setSandboxModuleOverride,
+} from '../../app/moduleHiderIds';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 import type {
   WorkspaceSnapshot,
@@ -213,12 +218,34 @@ function renderFeed(
   return { ...spies, ...utils };
 }
 
+beforeEach(() => {
+  setSandboxModuleOverride('cages', 'active');
+});
+
 afterEach(() => {
   cleanup();
+  clearSandboxModuleOverrides();
+  resetSandboxModuleOverridesCache();
   vi.restoreAllMocks();
 });
 
 describe('FeedLedgerScreen inventory', () => {
+  it('leaves out cage and pen controls and copy while cages are hidden', () => {
+    clearSandboxModuleOverrides();
+    resetSandboxModuleOverridesCache();
+    renderFeed();
+
+    expect(document.body.textContent).not.toMatch(/\bcages?\b|\bpens?\b/i);
+    fireEvent.click(screen.getByRole('tab', { name: 'Intake Allocations (2)' }));
+    expect(document.body.textContent).not.toMatch(/\bcages?\b|\bpens?\b/i);
+    expect(screen.queryByRole('option', { name: /Cage/i })).toBeNull();
+    fireEvent.click(
+      screen.getByRole('tab', { name: 'Biosecurity, Lot Trace & Manufacturers' })
+    );
+    expect(document.body.textContent).not.toMatch(/\bcages?\b/i);
+    expect(screen.queryByText(/Cage \/ Pen|Cages \/ Pens|Trace Exposed Pens/)).toBeNull();
+  });
+
   it('renders the empty ledger with zeroed KPIs and no export', () => {
     renderFeed({ feedBatches: [], feedAllocations: [] });
 

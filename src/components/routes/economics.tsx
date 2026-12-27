@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The Economics & 4-H Ledger route.
+ * PART 1 — FOR HUMANS: The Economics & Yields route.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * The lazy economics screen and the props the shell hands it. Part of `src/components/routes/`, where one module per route keeps screen work out of the boot-locked `src/App.tsx`.
@@ -14,11 +14,11 @@ import type { RouteRenderContext, RouteView } from './types';
 
 const EconomicsLedgerScreen = lazyNamedRoute<
   ComponentProps<typeof import('../EconomicsLedgerScreen')['EconomicsLedgerScreen']>
->(() => import('../EconomicsLedgerScreen'), 'EconomicsLedgerScreen', 'Economics & 4-H Ledger');
+>(() => import('../EconomicsLedgerScreen'), 'EconomicsLedgerScreen', 'Economics & Yields');
 
 export const economicsRoute = {
   id: 'economics',
-  label: 'Economics & 4-H Ledger',
+  label: 'Economics & Yields',
   render: ({ store, snapshot, activeSpeciesData, navigate }: RouteRenderContext) => (
     <EconomicsLedgerScreen
       activeData={activeSpeciesData}

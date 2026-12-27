@@ -32,6 +32,7 @@ import {
   captureFeedTagWithPreCompressionOcr,
   FeedTagCaptureResult,
 } from '../../app/ports/feedTagOcr';
+import { isAppRouteEnabled } from '@app/ModuleHider';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { useSpeciesReset } from '../../hooks/useSpeciesReset';
 import { useAsyncKeyedLock, useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
@@ -97,7 +98,9 @@ export function useFeedLedgerBindings({
 
   // Allocation Form state
   const [allocBatchId, setAllocBatchId] = useState('');
-  const [allocTargetType, setAllocTargetType] = useState<FeedAllocationTargetType>('cage');
+  const [allocTargetType, setAllocTargetType] = useState<FeedAllocationTargetType>(() =>
+    isAppRouteEnabled('cages') ? 'cage' : 'litter'
+  );
   const [allocTargetId, setAllocTargetId] = useState('');
   const [allocCustomLabel, setAllocCustomLabel] = useState('Whole Facility');
   const [allocQty, setAllocQty] = useState('');
@@ -465,7 +468,7 @@ export function useFeedLedgerBindings({
     if (allocTargetType === 'cage') {
       const cage = cages.find((c) => c.id === allocTargetId);
       if (!cage) {
-        setAllocFeedback('Choose a cage / pen or switch target type to Whole Facility.');
+        setAllocFeedback('Choose a target or switch target type to Whole Facility.');
         return;
       }
       resolvedTargetId = cage.id;

@@ -621,6 +621,10 @@ export function SpeciesDashboardOverlays({ deps }: { deps: SpeciesDashboardOverl
             setShowFullFacilityBoard(false);
             onNavigate('feed');
           }}
+          feedEnabled={isAppRouteEnabled('feed')}
+          cageCardsEnabled={isAppRouteEnabled('cage-cards')}
+          qrCodesEnabled={isAppRouteEnabled('qr-codes')}
+          tasksEnabled={isAppRouteEnabled('tasks')}
         />
       )}
 

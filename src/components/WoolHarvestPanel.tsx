@@ -36,7 +36,7 @@ import {
 import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { WeightField } from './WeightUnitSelect';
 
-interface WoolHarvestPanelProps {
+export interface WoolHarvestPanelProps {
   speciesProfile: SpeciesProfile;
   animalId: string;
   animalWoolHarvests: WoolHarvest[];
