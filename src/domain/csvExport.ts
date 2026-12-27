@@ -347,9 +347,9 @@ export function exportTasksCsv(tasks: WorkspaceTask[], speciesName?: string): st
     const cells: Array<string | number> = [
       task.species,
       task.title || '',
+      task.dueDateIso || '',
       task.category || '',
       task.priority || 'Normal',
-      task.dueDateIso || '',
       task.completed ? 'Completed' : 'Open',
       task.linkedAnimalName || '',
       task.linkedAnimalId || '',
