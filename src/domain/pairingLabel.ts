@@ -1,6 +1,14 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The one "Dam × Sire" pairing label and the keeper's words for each breeding
+ * status, so every screen, report and print says the same thing.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Pairing and breeding-status wording (`src/domain/pairingLabel.ts`): `formatPairingLabel` falls back
+ * to the Unknown Dam / Unknown Sire labels, and `formatKeeperBreedingStatus` maps Born to the
+ * species' birth-event verb (Kindled, Kidded, and so on).
  */
 
 export const UNKNOWN_DAM_LABEL = 'Unknown Dam';
