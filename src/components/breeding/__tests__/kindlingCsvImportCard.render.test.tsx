@@ -17,7 +17,7 @@ import type { BreedingRecord } from '../../../domain/models';
 import { MAX_CSV_TEXT_BYTES } from '../../../domain/inputSanitization';
 
 const HEADER =
-  'Species,Sire,Dam,Bred_Date,Due_Date,Kindled_Date,Status,Live_Born,Stillborn,Fostered,Weaned,Notes';
+  'Species,Dam,Sire,Bred_Date,Due_Date,Kindling_Date,Status,Live_Born,Stillborn,Fostered,Weaned,Notes';
 
 afterEach(() => {
   cleanup();
@@ -39,8 +39,8 @@ describe('KindlingCsvImportCard', () => {
     const onSave = vi.fn(async (_records: BreedingRecord[]) => {});
     const csv = [
       HEADER,
-      'Rabbit,Buck,Doe,2025-08-01,2025-09-01,2025-09-03,Born,5,1,0,4,',
-      'Rabbit,Rocket,Doe,2025-10-01,2025-11-01,,Bred,0,0,0,0,',
+      'Rabbit,Doe,Buck,2025-08-01,2025-09-01,2025-09-03,Born,5,1,0,4,',
+      'Rabbit,Doe,Rocket,2025-10-01,2025-11-01,,Bred,0,0,0,0,',
     ].join('\r\n');
 
     render(
@@ -74,7 +74,7 @@ describe('KindlingCsvImportCard', () => {
     const onSave = vi.fn(() => saveGate);
     const csv = [
       HEADER,
-      'Rabbit,Buck,Doe,2025-08-01,2025-09-01,2025-09-03,Born,5,1,0,4,',
+      'Rabbit,Doe,Buck,2025-08-01,2025-09-01,2025-09-03,Born,5,1,0,4,',
     ].join('\r\n');
 
     render(<KindlingCsvImportCard animals={animals} breedings={[]} onSave={onSave} />);
@@ -109,7 +109,7 @@ describe('KindlingCsvImportCard', () => {
     const onOpenRecoveryBackups = vi.fn();
     const csv = [
       HEADER,
-      'Rabbit,Buck,Doe,2025-08-01,2025-09-01,2025-09-03,Born,5,1,0,4,',
+      'Rabbit,Doe,Buck,2025-08-01,2025-09-01,2025-09-03,Born,5,1,0,4,',
     ].join('\r\n');
 
     render(
@@ -170,7 +170,7 @@ describe('KindlingCsvImportCard', () => {
     const onSave = vi.fn(async (_records: BreedingRecord[]) => {});
     const csv = [
       HEADER,
-      'Rabbit,Buck,Doe,2025-08-01,2025-09-01,2025-09-03,Born,5,1,0,4,',
+      'Rabbit,Doe,Buck,2025-08-01,2025-09-01,2025-09-03,Born,5,1,0,4,',
     ].join('\r\n');
 
     render(
@@ -200,8 +200,8 @@ describe('KindlingCsvImportCard sample-parent rows', () => {
     const onSave = vi.fn(async (_records: BreedingRecord[]) => {});
     const csv = [
       HEADER,
-      'Rabbit,Sample Sire,Doe,2025-08-01,2025-09-01,2025-09-03,Born,5,1,0,4,',
-      'Rabbit,Buck,Doe,2025-10-01,2025-11-01,2025-11-03,Born,4,0,0,4,',
+      'Rabbit,Doe,Sample Sire,2025-08-01,2025-09-01,2025-09-03,Born,5,1,0,4,',
+      'Rabbit,Doe,Buck,2025-10-01,2025-11-01,2025-11-03,Born,4,0,0,4,',
     ].join('\r\n');
 
     render(<KindlingCsvImportCard animals={animals} breedings={[]} onSave={onSave} />);

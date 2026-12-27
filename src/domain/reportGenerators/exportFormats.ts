@@ -139,7 +139,7 @@ export function buildPrintableReportHtml(
   <div class="header">
     <div>
       <div class="title">${escapeHtml(report.title)}</div>
-      <div class="sub">${escapeHtml(workspaceTitle)}${breeder ? ` &middot; Breeder: ${escapeHtml(breeder)}` : ''} &middot; Species: ${escapeHtml(report.speciesName)} Only${report.scopeNote ? ` &middot; ${escapeHtml(report.scopeNote)}` : ''} &middot; Sex &amp; Age: ${escapeHtml(report.audienceFilter)}</div>
+      <div class="sub">${escapeHtml(workspaceTitle)}${breeder ? ` &middot; Breeder: ${escapeHtml(breeder)}` : ''} &middot; ${escapeHtml(report.speciesName)} Only &middot; ${escapeHtml(report.category)} &middot; Sex &amp; Age: ${escapeHtml(report.audienceFilter)}${report.scopeNote ? ` &middot; ${escapeHtml(report.scopeNote)}` : ''}</div>
     </div>
     <div class="meta-right">
       <div>Category: ${escapeHtml(report.category)}</div>

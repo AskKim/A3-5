@@ -2186,7 +2186,7 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         note: 'OWNER-CALLS-2026-12-23 row R1; raised at one-thing-two-names-2026-12-23.md:76; touches src/components/breeding/PairingLoggerSection.tsx:418; src/components/breeding/BreedingLedgerSection.tsx:33, :120-123',
         evidence: [
           { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| R1 |' },
-          { path: 'src/components/breeding/PairingLoggerSection.tsx', contains: 'Pregnancy check / confirmed pregnant' },
+          { path: 'src/components/breeding/PairingLoggerSection.tsx', contains: 'Pregnancy check confirmed' },
         ],
       },
       {
@@ -2201,7 +2201,7 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
         note: 'OWNER-CALLS-2026-12-23 row R2; raised at one-thing-two-names-2026-12-23.md:77; touches src/components/speciesDashboard/TaskCheckoffTray.tsx:167; src/components/breeding/BreedingLedgerSection.tsx:34, :120-123',
         evidence: [
           { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| R2 |' },
-          { path: 'src/components/speciesDashboard/TaskCheckoffTray.tsx', contains: 'Missed / False' },
+          { path: 'src/components/speciesDashboard/TaskCheckoffTray.tsx', contains: 'Missed or slipped' },
         ],
       },
       {

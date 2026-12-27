@@ -29,7 +29,7 @@ import {
   normalizeCalendarSyncSettings,
   YMD_DATE,
 } from '../../domain/models';
-import { downloadTextFile, shareTextFileOrDownload } from '@utils/webFileActions';
+import { downloadTextFile } from '@utils/webFileActions';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 import { saveEntityRecord, type EntityCrudPorts } from './entityCrudController';
 import { loadCalendarExport, type SliceCorePorts } from './slicePorts';
@@ -83,9 +83,11 @@ const ALARM_RINGS_NOTE =
  * Save one chore. A brand-new chore with a due date also triggers the calendar hand-off configured
  * in settings: Google Calendar when the workspace is online, otherwise an `.ICS` download.
  */
+type TaskDraft = Omit<WorkspaceTask, 'id' | 'createdAt' | 'updatedAt'> & { id?: string };
+
 export async function saveTaskAction(
   deps: BreedingAndTasksDeps,
-  taskDraft: Omit<WorkspaceTask, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
+  taskDraft: TaskDraft
 ): Promise<boolean> {
   const saved = await saveEntityRecord(
     deps.entityCrudPorts,
@@ -160,78 +162,12 @@ export async function downloadOfflineIcsForTasksAction(
   filenameHint?: string,
   options?: TaskCalendarExportOptions
 ): Promise<number> {
-  const { snapshot, notify, reportPersistenceFailure } = deps;
-  if (!snapshot) return 0;
-  const calConfig = normalizeCalendarSyncSettings(snapshot.settings.calendarSync);
-  const appBaseUrl =
-    typeof window !== 'undefined' ? `${window.location.origin}${window.location.pathname}` : '';
-  const { buildIcsCalendarForTasks } = await loadCalendarExport();
-  const ics = buildIcsCalendarForTasks(
-    tasksToExport,
-    calConfig,
-    snapshot.settings.workspaceName,
-    filenameHint,
-    {
-      animals: snapshot.animals,
-      breedings: snapshot.breedings,
-      speciesProfiles: snapshot.speciesProfiles,
-      appBaseUrl,
-    }
-  );
-  if (!ics) {
-    notify('Selected task(s) have no due date. Add a due date first.');
-    return 0;
-  }
-
-  if (options?.useExternalShare) {
-    void shareTextFileOrDownload({
-      filename: ics.filename,
-      content: ics.icsContent,
-      mimeType: 'text/calendar',
-      title: filenameHint || `${snapshot.settings.workspaceName} Tasks`,
-      text: 'Import task into your calendar app',
-    })
-      .then((outcome) => {
-        if (outcome === 'cancelled') {
-          notify('Calendar share canceled.');
-          return;
-        }
-        notify(
-          outcome === 'shared'
-            ? `Opened external calendar handoff for ${ics.eventCount} event${
-                ics.eventCount === 1 ? '' : 's'
-              }.`
-            : `Saved ${ics.eventCount} event${
-                ics.eventCount === 1 ? '' : 's'
-              } (.ICS) — open file to add to Outlook, Apple, or system calendar.`
-        );
-      })
-      .catch((err) => {
-        reportPersistenceFailure('share .ICS calendar file', err);
-      });
-    return ics.eventCount;
-  }
-
-  void downloadTextFile(ics.filename, ics.icsContent, 'text/calendar').catch((err) => {
-    reportPersistenceFailure('download .ICS calendar file', err);
-  });
-  const prefix = options?.fallbackPrefix ? `${options.fallbackPrefix} ` : '';
-  notify(
-    `${prefix}Downloaded ${ics.eventCount} calendar event${
-      ics.eventCount === 1 ? '' : 's'
-    } (.ICS)${
-      calConfig.alarmEnabled
-        ? ` with an alarm. ${ALARM_RINGS_NOTE}`
-        : '.'
-    }`
-  );
-  return ics.eventCount;
+  const { lazyDownloadOfflineIcsForTasks } = await import('./logBreedingActionLazy');
+  return lazyDownloadOfflineIcsForTasks(deps, tasksToExport, filenameHint, options);
 }
 
 interface BreedingAndTasks extends Breeding {
-  saveTask: (
-    taskDraft: Omit<WorkspaceTask, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
-  ) => Promise<boolean>;
+  saveTask: (taskDraft: TaskDraft | WorkspaceTask[]) => Promise<boolean>;
   downloadOfflineIcsForTasks: (
     tasksToExport: WorkspaceTask[],
     filenameHint?: string,
@@ -317,8 +253,12 @@ export function useBreedingAndTasks(deps: BreedingAndTasksDeps): BreedingAndTask
   } = useBreeding({ ...ports, adapter: breedingAdapter });
 
   const saveTask = useCallback(
-    (taskDraft: Omit<WorkspaceTask, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }) =>
-      saveTaskAction(ports, taskDraft),
+    (taskDraft: TaskDraft | WorkspaceTask[]) =>
+      Array.isArray(taskDraft)
+        ? import('./logBreedingActionLazy').then(({ lazySaveImportedTasks }) =>
+            lazySaveImportedTasks(ports, taskDraft)
+          )
+        : saveTaskAction(ports, taskDraft),
     [ports]
   );
 

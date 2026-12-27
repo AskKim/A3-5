@@ -153,7 +153,7 @@ function parseKindlingCsv(
     dam: kindlingHeaderIndex('dam'),
     bred: kindlingHeaderIndex('bred_date', 'bred'),
     due: kindlingHeaderIndex('due_date', 'due'),
-    kindled: kindlingHeaderIndex('kindled_date', 'kindled'),
+    kindled: kindlingHeaderIndex('kindling_date', 'kindled_date', 'kindled'),
     status: kindlingHeaderIndex('status'),
     live: kindlingHeaderIndex('live_born', 'live'),
     stillborn: kindlingHeaderIndex('stillborn'),

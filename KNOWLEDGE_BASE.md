@@ -124,23 +124,23 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 836 TypeScript/TSX/CSS files, 266,341 lines.
-- **Tests:** 755 test files, 208,484 lines, run by Vitest.
-- **Module split:** 836 non-test modules — 12 reusable framework modules (engine, features, reusable utils) and 824 content-specific modules.
+- **Source files:** 839 TypeScript/TSX/CSS files, 267,134 lines.
+- **Tests:** 759 test files, 209,016 lines, run by Vitest.
+- **Module split:** 839 non-test modules — 12 reusable framework modules (engine, features, reusable utils) and 827 content-specific modules.
 - **npm scripts:** 105 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 403 | 120,169 |
-| `src/domain/` | 191 | 82,618 |
-| `src/storage/` | 48 | 24,897 |
-| `src/hooks/` | 115 | 21,432 |
-| `src/app/` | 61 | 8,692 |
+| `src/components/` | 405 | 120,419 |
+| `src/domain/` | 192 | 82,919 |
+| `src/storage/` | 48 | 24,988 |
+| `src/hooks/` | 115 | 21,496 |
+| `src/app/` | 61 | 8,744 |
 | `src/utils/` | 12 | 2,490 |
 | `src/index.css/` | 1 | 2,192 |
-| `src/App.tsx/` | 1 | 1,717 |
+| `src/App.tsx/` | 1 | 1,707 |
 | `src/native/` | 1 | 1,399 |
-| `src/sw.ts/` | 1 | 609 |
+| `src/sw.ts/` | 1 | 654 |
 | `src/main.tsx/` | 1 | 88 |
 | `src/virtualModules.d.ts/` | 1 | 38 |
 
@@ -153,14 +153,14 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Engine foundation (`packages/engine/src/engine/`) | 0 | 0.0% |
 | Non-content features (`packages/engine/src/features/`) | 0 | 0.0% |
 | Reusable utilities (`packages/engine/src/utils/`) | 12 | 1.4% |
-| Domain engines (`src/domain/`) | 191 | 22.8% |
+| Domain engines (`src/domain/`) | 192 | 22.9% |
 | App composition (`src/app/`) | 61 | 7.3% |
 | Storage adapters (`src/storage/`) | 48 | 5.7% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
-| State hooks (`src/hooks/`) | 115 | 13.8% |
-| UI screens (`src/components/`) | 403 | 48.2% |
+| State hooks (`src/hooks/`) | 115 | 13.7% |
+| UI screens (`src/components/`) | 405 | 48.3% |
 | Root entry & styles (`src/`) | 5 | 0.6% |
-| **Total** | 836 | 100% |
+| **Total** | 839 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
@@ -221,7 +221,7 @@ and `?route=` deep link all disappear together.
 
 **Route table (generated).**
 
-The table below is generated from `src/components/routes/index.tsx` (the ids), each route module's `label`, `src/domain/deepLinkRoutes.ts` and `MODULE_STATUS`. 25 routes exist; 15 accept an outside `?route=` link.
+The table below is generated from `src/components/routes/index.tsx` (the ids), each route module's `label`, `src/domain/deepLinkRoutes.ts` and `MODULE_STATUS`. 25 routes exist; 16 accept an outside `?route=` link.
 
 A route that is not deep-linkable is reachable by in-app navigation only: a `?route=` for it (or for an id that does not exist) resolves to the dashboard. A `hidden` module loses its route, navigation item, shortcut and deep link together, and the build stops emitting its screen module.
 
@@ -247,7 +247,7 @@ A route that is not deep-linkable is reachable by in-app navigation only: a `?ro
 | `judge` | Judge's Notebook | no | hidden | `src/components/routes/judge.tsx` | 40 |
 | `importExport` | Import/Export | yes | active | `src/components/routes/importExport.tsx` | 89 |
 | `settings` | Settings | yes | shell | `src/components/routes/settings.tsx` | 32 |
-| `development` | Development | no | active | `src/components/routes/development.tsx` | 31 |
+| `development` | Development | yes | active | `src/components/routes/development.tsx` | 31 |
 | `prompts` | Prompts Directory | no | active | `src/components/routes/prompts.tsx` | 33 |
 | `suggestions` | Suggestion Backlog | no | active | `src/components/routes/suggestions.tsx` | 35 |
 | `admin` | Admin | no | hidden | `src/components/routes/admin.tsx` | 59 |
@@ -1334,7 +1334,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `@sqlite.org/sqlite-wasm` | `3.55.0-build1` | 2 | SQLite compiled to WebAssembly with the OPFS SAH-pool VFS: the S1 pool driver, loaded only through `await import()` inside its capability-probe branch; the wasm binary is served from `public/sqlite-wasm/`, never a CDN. |
 | `fflate` | `0.8.4` | 11 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
 | `lucide-react` | `1.96.0` | 214 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
-| `react` | `19.3.1` | 351 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
+| `react` | `19.3.1` | 352 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
 | `react-dom` | `19.3.1` | 3 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
 | `sql.js` | `1.17.0` | 11 | SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes. |
 | `tesseract.js` | `7.0.0` | 4 | The OCR engine for paper pedigrees and feed tags. It is loaded lazily from same-origin files in `public/ocr/`, never from a CDN (IMP-387). |
@@ -1347,7 +1347,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | --- | --- | --- | --- |
 | `@tailwindcss/vite` | `^4.3.5` | 2 | Tailwind CSS v4 as a Vite plugin: the utility classes every screen uses, with no PostCSS config to maintain. |
 | `@testing-library/dom` | `^10.4.2` | 1 | DOM queries for the component test suite. |
-| `@testing-library/react` | `^16.3.3` | 1 | Renders real components under Vitest/jsdom. |
+| `@testing-library/react` | `^16.3.3` | 2 | Renders real components under Vitest/jsdom. |
 | `@types/node` | `^22.20.8` | 1 | Node types for the build config and the `scripts/` gates. |
 | `@types/react` | `^19.3.4` | 1 | React type definitions. |
 | `@types/react-dom` | `^19.3.0` | 1 | React DOM type definitions. |
@@ -1364,7 +1364,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `typescript` | `^7.1.2` | 2 | The typechecker behind `npm run lint`, `verify:engine` and the isolated extraction rehearsal. |
 | `vite` | `^8.4.6` | 13 | Dev server and production bundler (Rolldown-backed in Vite 8), with the custom plugins in `vite.config.ts`. |
 | `vite-plugin-pwa` | `^2.0.0` | 2 | PWA manifest, service-worker packaging (`injectManifest`) and precache injection. |
-| `vitest` | `^5.1.0` | 5 | The test runner for the suite under `src/**/__tests__`. |
+| `vitest` | `^5.1.0` | 6 | The test runner for the suite under `src/**/__tests__`. |
 
 `tesseract.js` shows a low file count because the app does not import its bundle directly: the engine is served from `public/ocr/` and reached through `src/storage/ocrEngineAssets.ts`, while the package remains the source of those files and the type surface for the parser.
 

@@ -12,6 +12,10 @@
 import { verifyDownloadedVaultBackupZip, type VaultBackupMetadata } from '../../domain/backupVault';
 import type { WorkspaceSettings } from '../../domain/models';
 import { importOpfsVaultBackup } from '../../storage/opfsStorage';
+import {
+  isQuotaExceededError,
+  reportStorageWriteFailure,
+} from '../../storage/storageProtection';
 
 interface DownloadedBackupCopyImportOptions {
   settings?: WorkspaceSettings;
@@ -24,7 +28,13 @@ export async function importDownloadedOpfsVaultBackupAction(
   options: DownloadedBackupCopyImportOptions = {}
 ): Promise<VaultBackupMetadata> {
   const verified = verifyDownloadedVaultBackupZip(bytes, fileName, options.settings);
-  const saved = await (options.importBackup ?? importOpfsVaultBackup)(bytes, verified.meta);
+  let saved;
+  try {
+    saved = await (options.importBackup ?? importOpfsVaultBackup)(bytes, verified.meta);
+  } catch (err) {
+    if (isQuotaExceededError(err)) reportStorageWriteFailure('save Backup Copy', err);
+    throw err;
+  }
   if (!saved) {
     throw new Error(
       'Could not save this Backup Copy in Local Backups. Nothing in your records were changed.'

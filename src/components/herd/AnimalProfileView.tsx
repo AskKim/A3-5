@@ -32,7 +32,6 @@ import type {
 import {
   doesAnimalNeedAttention,
   formatBreedVariety,
-  formatBreedingStatusForSpecies,
   formatCurrencyCents,
   formatIsoDateForDisplay,
   formatReadableDate,
@@ -48,7 +47,7 @@ import {
   todayDateIso,
 } from '../../domain/models';
 import { formatGenotypeArray } from '../../domain/geneticsEngine';
-import { formatPairingLabel } from '../../domain/pairingLabel';
+import { formatKeeperBreedingStatus, formatPairingLabel } from '../../domain/pairingLabel';
 import type { AnimalCarrierLineageAnalysis } from '../../domain/carrierGenetics';
 import { formatClearedProofBadge, getAnimalCarrierDisclosures } from '../../domain/carrierGenetics';
 import type { AnimalWithdrawalEvaluation } from '../../domain/alerts';
@@ -1001,7 +1000,7 @@ export function AnimalProfileView({ deps }: { deps: AnimalProfileViewDeps }) {
                     {formatPairingLabel(breed.damName, breed.sireName)}
                   </span>
                   <span className="px-2 py-0.5 rounded-lg bg-[var(--workspace-sage-tint)] text-[var(--workspace-sage)] font-semibold">
-                    {formatBreedingStatusForSpecies(breed.status, speciesProfile)}
+                    {formatKeeperBreedingStatus(breed.status, speciesProfile)}
                   </span>
                 </div>
                 <div className={SHARED_CLASS_15}>

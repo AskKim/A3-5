@@ -19,13 +19,12 @@ import {
   weaningBeforeKindlingError,
 } from '../../domain/models/breedingDateRules';
 import { litterKitCountMessage } from '../../domain/litterKitCount';
-import { formatPairingLabel } from '../../domain/pairingLabel';
+import { formatKeeperBreedingStatus, formatPairingLabel } from '../../domain/pairingLabel';
 import {
   BiologicalSex,
   collectSampleManagedAnimalIds,
   BREEDING_STATUSES,
   BreedingStatus,
-  formatBreedingStatusForSpecies,
   formatReadableDate,
   formatSexForSpecies,
   formatWeight,
@@ -1004,7 +1003,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
               </p>
               <p className={mutedSmall}>
                 Nothing has been saved yet. It will be recorded as{' '}
-                {formatBreedingStatusForSpecies('Born', speciesProfile)} with 0 live and 0 stillborn. If
+                {formatKeeperBreedingStatus('Born', speciesProfile)} with 0 live and 0 stillborn. If
                 that is wrong, go back and type the counts.
               </p>
               <div className="flex flex-wrap justify-end gap-2">

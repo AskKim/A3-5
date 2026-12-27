@@ -419,7 +419,7 @@ describe('SettingsAndSyncScreen preference flows', () => {
     const { onUpdateSettings } = renderScreen();
     openSection('Farm & Breeder Identity');
 
-    const breederNameInput = screen.getByLabelText(/Breeder Name/);
+    const breederNameInput = screen.getByLabelText(/^Breeder$/);
     fireEvent.change(breederNameInput, { target: { value: 'Ada Lane' } });
     fireEvent.blur(breederNameInput);
 

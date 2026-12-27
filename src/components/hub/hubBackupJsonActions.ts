@@ -23,6 +23,7 @@ import {
   unreadableColdStoreNote,
 } from './hubBackupMessages';
 import { applySampleBackupChoice, includeColdStoreForExport } from './hubBackupExportSnapshot';
+import { clearStorageFullKnown } from '../../app/ports/storageProtection';
 
 const EMPTY_HERD_BACKUP_MESSAGE =
   'The backup was not saved because the app could not read the herd records in memory. Wait for pending saves, or reload the page, then try again.';
@@ -76,6 +77,7 @@ export function createHubBackupJsonActions(params: useHubBackupActionsParams) {
       );
       await downloadTextFile(filename, outputJson, 'application/json');
       void recordBackupExport('json', filename);
+      clearStorageFullKnown();
       return [filename, true] as const;
     }
     await downloadTextChunks(
@@ -84,6 +86,7 @@ export function createHubBackupJsonActions(params: useHubBackupActionsParams) {
       'application/json'
     );
     void recordBackupExport('json', baseFilename);
+    clearStorageFullKnown();
     return [baseFilename, false] as const;
   };
 
@@ -152,6 +155,7 @@ export function createHubBackupJsonActions(params: useHubBackupActionsParams) {
         const filename = `pedigree-${stampSlug}.sqlite`;
         await downloadBinaryFile(filename, bytes, 'application/x-sqlite3');
         void recordBackupExport('sqlite', filename);
+        clearStorageFullKnown();
         setBackupFeedback(`Saved raw SQLite database to your browser's Downloads folder (${filename}).`);
       } catch (err: unknown) {
         handleBackupQuotaError(err);
@@ -191,6 +195,7 @@ export function createHubBackupJsonActions(params: useHubBackupActionsParams) {
         ),
         'text/csv;charset=utf-8'
       );
+      clearStorageFullKnown();
       setBackupFeedback(
         `Saved ${filename} to your browser's Downloads folder — ${exportSnapshot.animals.length} animal row(s) as a spreadsheet. A CSV opens in any spreadsheet app but cannot restore the workspace; keep a .JSON or .ZIP backup for that.${unreadableColdStoreNote(unreadableColdCount)}`
       );

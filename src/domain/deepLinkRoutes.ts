@@ -30,6 +30,7 @@ export const DEEP_LINKABLE_ROUTE_NAMES = [
   'journal',
   'importExport',
   'settings',
+  'development',
 ] as const;
 
 export type DeepLinkableRouteName = (typeof DEEP_LINKABLE_ROUTE_NAMES)[number];

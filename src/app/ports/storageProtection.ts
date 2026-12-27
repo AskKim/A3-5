@@ -12,3 +12,54 @@
  * the components.
  */
 export * from '../../storage/storageProtection';
+
+import type { DiagnosticQuotaOperationKind, StorageQuotaEvaluationResult } from '../../domain/developmentGuardrails';
+import { isOpfsSupported } from '@engine/storage/opfsStream';
+import { logDiagnosticEvent } from '../../storage/crashLogger';
+import {
+  checkStorageStatus,
+  type StorageProtectionStatus,
+} from '../../storage/storageProtection';
+
+/** Quota preflight result with the operation label and verdict. */
+export interface DiagnosticQuotaPreflightResult extends StorageQuotaEvaluationResult {
+  statusSnapshot: StorageProtectionStatus;
+}
+
+/**
+ * Checks OPFS availability and IndexedDB/StorageManager quota headroom before running
+ * heavy diagnostic ZIP dumps, photo re-optimization, or cache clearing / DB rebuilds.
+ */
+export async function verifyStorageQuotaForDiagnosticAction(options: {
+  operation: DiagnosticQuotaOperationKind;
+  operationLabel: string;
+  estimatedRequiredBytes: number;
+  requiresOpfsPreferred?: boolean;
+}): Promise<DiagnosticQuotaPreflightResult> {
+  const [{ evaluateStorageQuotaForOperation }, statusSnapshot] = await Promise.all([
+    import('../../domain/developmentGuardrails'),
+    checkStorageStatus(),
+  ]);
+  const opfsSupported = isOpfsSupported();
+  const evalResult = evaluateStorageQuotaForOperation({
+    operation: options.operation,
+    operationLabel: options.operationLabel,
+    estimatedRequiredBytes: options.estimatedRequiredBytes,
+    storageStatus: statusSnapshot,
+    opfsSupported,
+    requiresOpfsPreferred: options.requiresOpfsPreferred,
+  });
+
+  if (evalResult.level !== 'ok') {
+    logDiagnosticEvent({
+      level: evalResult.level === 'blocked' ? 'error' : 'warn',
+      category: 'storage',
+      message: `${evalResult.headline}: ${evalResult.detail}`,
+    });
+  }
+
+  return {
+    ...evalResult,
+    statusSnapshot,
+  };
+}

@@ -40,8 +40,10 @@ import {
 import { runTrackedTx } from '@engine/storage/trackedTransaction';
 import {
   capturedIdeasBackingStore,
+  clearStorageFullKnown,
   configureCapturedIdeasBackingStore,
   isQuotaExceededError,
+  reportStorageWriteFailure,
 } from './storageProtection';
 import { readBlobAsText } from '@utils/es2018Shims';
 import { scopeStorageKey } from './storageNamespace';
@@ -378,7 +380,8 @@ export async function saveCapturedIdea(rawText: string): Promise<{
 
   const nextIdeas = sortIdeasNewestFirst([entry, ...existing]).slice(0, MAX_CAPTURED_IDEAS_COUNT);
 
-  await withQuotaRetry(async () => {
+  try {
+    await withQuotaRetry(async () => {
     let persistedAnywhere = false;
     let lastQuotaError: unknown = null;
 
@@ -426,7 +429,12 @@ export async function saveCapturedIdea(rawText: string): Promise<{
       }
       throw new Error('Could not persist captured idea to offline browser storage.');
     }
-  });
+    });
+  } catch (err) {
+    if (isQuotaExceededError(err)) reportStorageWriteFailure('save idea', err);
+    throw err;
+  }
+  clearStorageFullKnown();
 
   return {
     entry,
@@ -465,6 +473,7 @@ export async function deleteCapturedIdea(id: string): Promise<CapturedIdeaEntry[
   } catch {
     // Non-fatal fallback
   }
+  clearStorageFullKnown();
 
   return nextIdeas;
 }
@@ -496,5 +505,6 @@ export async function clearCapturedIdeas(): Promise<CapturedIdeaEntry[]> {
   } catch {
     // Non-fatal fallback
   }
+  clearStorageFullKnown();
   return [];
 }

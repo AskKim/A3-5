@@ -26,6 +26,7 @@ import {
   unreadableColdStoreNote,
 } from './hubBackupMessages';
 import { applySampleBackupChoice, includeColdStoreForExport } from './hubBackupExportSnapshot';
+import { clearStorageFullKnown } from '../../app/ports/storageProtection';
 
 export function createHubBackupArchiveActions(params: useHubBackupActionsParams) {
   const {
@@ -137,6 +138,7 @@ export function createHubBackupArchiveActions(params: useHubBackupActionsParams)
             completeSavedLine(baseFilename, archive, archive.byteSize, false, unreadableColdCount)
           );
         }
+        clearStorageFullKnown();
       } catch (err: unknown) {
         handleBackupQuotaError(err);
         // Surfaced to user via setBackupError.
@@ -181,6 +183,7 @@ export function createHubBackupArchiveActions(params: useHubBackupActionsParams)
             `Saved ${baseFilename} to your browser's Downloads folder (${archive.photoCount} organized image files across ${archive.animalCount} animals · ${formatByteSizePure(archive.byteSize)}${skippedPhotoNote(archive.skippedPhotoCount)}${unreadableColdStoreNote(unreadableColdCount)}).${archive.oversizeWarning ? ` ${archive.oversizeWarning}` : ''}`
           );
         }
+        clearStorageFullKnown();
       } catch (err: unknown) {
         handleBackupQuotaError(err);
         // Surfaced to user via setBackupError.

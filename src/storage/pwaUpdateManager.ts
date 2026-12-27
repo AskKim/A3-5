@@ -49,11 +49,14 @@ import {
 import { getSafeLocalStorage } from './storageProbes';
 import { clearDeploymentWorkerAndCaches, scopeStorageKey } from './storageNamespace';
 import {
+  clearStorageFullKnown,
   getAdjustedNowIsoUtc,
   getConnectivitySnapshot,
   getEffectiveOnlineStatus,
+  isQuotaExceededError,
   markNetworkUnreachable,
   recordAcceptedResponseDateSkew,
+  reportStorageWriteFailure,
 } from './storageProtection';
 
 export type PwaUpdatePolicy = 'auto' | 'notify' | 'pinned';
@@ -181,9 +184,11 @@ export function setPwaUpdatePolicy(policy: PwaUpdatePolicy): void {
     const ls = getSafeLocalStorage();
     if (ls) {
       ls.setItem(PWA_UPDATE_POLICY_KEY, policy);
+      clearStorageFullKnown();
     }
-  } catch {
+  } catch (err) {
     // Ignore storage restriction
+    if (isQuotaExceededError(err)) reportStorageWriteFailure('save update settings', err);
   }
   setState({
     policy,

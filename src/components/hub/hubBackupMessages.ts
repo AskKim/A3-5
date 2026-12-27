@@ -6,7 +6,7 @@
  * PART 2 — FOR AI / DEVELOPERS: Extracted module; see parent panel/hook for wiring.
  */
 import type { PreRestoreArchiveInspection } from '../../domain/archiveInspector';
-import { isQuotaExceededError, writeStorageFullKnown } from '../../app/ports/storageProtection';
+import { isQuotaExceededError, reportStorageWriteFailure } from '../../app/ports/storageProtection';
 
 export const ENCRYPTION_PASSPHRASE_MIN_MESSAGE =
   'Enter an encryption passphrase of at least 8 characters before exporting an encrypted backup.';
@@ -22,7 +22,7 @@ export function backupPassphraseMissing(
 }
 
 export function handleBackupQuotaError(err: unknown): void {
-  if (isQuotaExceededError(err)) writeStorageFullKnown();
+  if (isQuotaExceededError(err)) reportStorageWriteFailure('save backup file', err);
 }
 
 export function embeddedPhotosNote(count: number): string {

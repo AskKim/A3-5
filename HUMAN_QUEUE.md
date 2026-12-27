@@ -1546,7 +1546,7 @@ Wording choices for breeding statuses, task verbs and Breeding Record.
 - **note:** OWNER-CALLS-2026-12-23 row R1; raised at one-thing-two-names-2026-12-23.md:76; touches src/components/breeding/PairingLoggerSection.tsx:418; src/components/breeding/BreedingLedgerSection.tsx:33, :120-123
 - **evidence:**
   - `docs/agent/state/OWNER-CALLS-2026-12-23.md` :: | R1 |
-  - `src/components/breeding/PairingLoggerSection.tsx` :: Pregnancy check / confirmed pregnant
+  - `src/components/breeding/PairingLoggerSection.tsx` :: Pregnancy check confirmed
 
 ### Choose one name for the Missed breeding outcome
 
@@ -1558,7 +1558,7 @@ Wording choices for breeding statuses, task verbs and Breeding Record.
 - **note:** OWNER-CALLS-2026-12-23 row R2; raised at one-thing-two-names-2026-12-23.md:77; touches src/components/speciesDashboard/TaskCheckoffTray.tsx:167; src/components/breeding/BreedingLedgerSection.tsx:34, :120-123
 - **evidence:**
   - `docs/agent/state/OWNER-CALLS-2026-12-23.md` :: | R2 |
-  - `src/components/speciesDashboard/TaskCheckoffTray.tsx` :: Missed / False
+  - `src/components/speciesDashboard/TaskCheckoffTray.tsx` :: Missed or slipped
 
 ### Choose one name for the Planned pairing status
 

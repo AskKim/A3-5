@@ -45,6 +45,7 @@ import type { NativeOAuthRedirectResult } from '@engine/bridge/nativeOAuth';
 import { toBase64Url } from '@engine/binaryEncoding';
 
 /** Mirrors the Android wrapper's custom scheme; `npm run verify:android` checks all copies agree. */
+const JSON_CONTENT_TYPE = 'Content-Type: application/json; charset=UTF-8';
 const NATIVE_OAUTH_REDIRECT_URI = 'org.askkim.wrapper.oauth:/oauth2redirect';
 import type { DeviceCapabilityTierNumber } from '../domain/deviceCapability';
 import { isValidSyncOperation, MAX_DELTA_JSON_BYTES } from '../domain/inputSanitization';
@@ -60,9 +61,12 @@ import { getSafeLocalStorage, getSafeSessionStorage } from './storageProbes';
 import { scopeStorageKey } from './storageNamespace';
 import {
   checkStorageStatus,
+  clearStorageFullKnown,
   getAdjustedNowIsoUtc,
   getEffectiveOnlineStatus,
+  isQuotaExceededError,
   recordAcceptedResponseDateSkew,
+  reportStorageWriteFailure,
   StorageProtectionStatus,
 } from './storageProtection';
 
@@ -177,9 +181,11 @@ function writePersistedCloudSyncState(state: CloudSyncPersistedState): void {
     const ls = getSafeLocalStorage();
     if (!ls) return;
     ls.setItem(CLOUD_SYNC_STATE_LS_KEY, JSON.stringify(state));
+    clearStorageFullKnown();
   } catch (err) {
     // Private mode and quota-full localStorage refuse the write; without this entry the app
-    // reads as "not connected" after a reload and nothing explains why.
+    // reads as "not connected" after a reload.
+    if (isQuotaExceededError(err)) reportStorageWriteFailure('save cloud sync state', err);
     logDiagnosticEvent({
       level: 'warn',
       category: 'storage',
@@ -468,11 +474,11 @@ export function createGoogleDriveAppFolderTransport(
       });
       const multipartBody = [
         `--${boundary}`,
-        'Content-Type: application/json; charset=UTF-8',
+        JSON_CONTENT_TYPE,
         '',
         metadata,
         `--${boundary}`,
-        'Content-Type: application/json; charset=UTF-8',
+        JSON_CONTENT_TYPE,
         '',
         jsonText,
         `--${boundary}--`,

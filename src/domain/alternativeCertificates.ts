@@ -37,6 +37,16 @@ import {
   SpeciesProfile,
 } from './models';
 import { PedigreeColorPresetId, resolvePedigreePrintTheme } from './pedigreePrintStyles';
+
+function formatKeeperBreedingStatus(
+  status: Parameters<typeof formatBreedingStatusForSpecies>[0],
+  sp?: SpeciesProfile
+): string {
+  if (status === 'Planned') return 'Planned pairing';
+  if (status === 'Palpated Positive') return 'Pregnancy check confirmed';
+  if (status === 'Missed') return 'Missed or slipped';
+  return formatBreedingStatusForSpecies(status, sp);
+}
 import { defaultHtmlMetaTags, renderHtmlDocument } from '@engine/render/htmlDocument';
 
 /** One rule for the placeholder, shared with every screen that prefills a name. */
@@ -296,7 +306,7 @@ export function generateBreedingCertificateHtml(
     cleanCertificateName(options?.damOwnerName) ||
     cleanCertificateName(dam?.ownerName) ||
     workspaceDisplayName;
-  const statusDisplay = formatBreedingStatusForSpecies(breeding.status, speciesProfile);
+  const statusDisplay = formatKeeperBreedingStatus(breeding.status, speciesProfile);
   const parentLabels = getSpeciesParentLabels(speciesProfile);
   const currency = normalizeCurrencyCode(settings.currencyCode, 'USD');
   const serviceFeeDisplay =
