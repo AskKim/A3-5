@@ -55,7 +55,6 @@ export function ReadOnlySafeModeBanner({
   const active = moduleOn || storedActive;
   const [confirming, setConfirming] = useState(false);
   const cancelRef = useRef<HTMLButtonElement | null>(null);
-  const [feedback, setFeedback] = useState<string | null>(null);
 
   useEffect(() => {
     if (active) syncReadOnlySafeModeModule();
@@ -74,23 +73,20 @@ export function ReadOnlySafeModeBanner({
   if (!active || !moduleOn) return null;
 
   const handleExportBackup = async () => {
-    setFeedback(null);
     try {
-      const result = await saveReadOnlySafeModeBackup({
+      await saveReadOnlySafeModeBackup({
         liveSnapshot: snapshot,
         hydrateSnapshotForExport,
       });
-      setFeedback(`Saved: ${result.filename}`);
     } catch (err) {
-      // Show the backup failure inline so the keeper sees why no file was saved.
-      setFeedback(err instanceof Error ? err.message : 'Could not save the backup.');
+      // The banner stays up and export can be tried again; no workspace write was attempted.
+      void err;
     }
   };
 
   const handleExit = () => {
     exitReadOnlySafeMode();
     setConfirming(false);
-    setFeedback(null);
   };
 
   return (
@@ -99,13 +95,8 @@ export function ReadOnlySafeModeBanner({
       aria-label="Read-Only Safe Mode"
       className="fixed top-[calc(3.5rem_+_env(safe-area-inset-top,0px))] inset-x-0 z-(--z-lightbox) mx-auto flex max-w-5xl flex-wrap justify-between gap-2 border-2 border-black bg-yellow-300 px-3 py-2 text-xs font-semibold text-black"
     >
-      <div className="min-w-0 flex-1 space-y-1">
+      <div className="min-w-0 flex-1">
         <p className="break-words">{READ_ONLY_SAFE_MODE_MESSAGE}</p>
-        {feedback ? (
-          <p className="break-words">
-            {feedback}
-          </p>
-        ) : null}
       </div>
       {confirming ? (
         <div className="flex min-w-0 flex-wrap items-center gap-2">

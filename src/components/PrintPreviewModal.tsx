@@ -48,7 +48,7 @@ import {
   SHARE_SHEET_MAX_FILE_BYTES,
   shareTextFileOrDownload,
 } from '@utils/webFileActions';
-import { BinderOptionsPanel } from './print-preview/BinderOptionsPanel';
+import { BinderOptionsPanel, Ink, ink } from './print-preview/BinderOptionsPanel';
 import { BatchPrintPanel } from './print-preview/BatchPrintPanel';
 import { PedigreeStylePanel } from './print-preview/PedigreeStylePanel';
 import { PreviewNotices } from './print-preview/PreviewNotices';
@@ -688,6 +688,7 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
 
     const parsedFallback = new DOMParser().parseFromString(htmlContent, 'text/html');
     const sourceDoc = iframeRef.current?.contentDocument ?? parsedFallback;
+    const nativeHtml = ink(htmlContent, sourceDoc) || htmlContent;
     const bodyHtml = sourceDoc.body?.innerHTML || parsedFallback.body?.innerHTML || '';
     const docTitle = sourceDoc.title || parsedFallback.title || title;
 
@@ -722,7 +723,7 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
         .printDocument({
           title: docTitle,
           orientation,
-          htmlContent,
+          htmlContent: nativeHtml,
         })
         .then((dispatched) => {
           if (!dispatched) {
@@ -869,7 +870,7 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
       const printRequest = platformBridge.printDocument({
         title: docTitle,
         orientation,
-        htmlContent,
+        htmlContent: nativeHtml,
       });
       if (platformBridge.shellType === 'desktop-tauri') {
         // The Tauri bridge prints from its own hidden window and its own copy of the HTML, so the
@@ -991,6 +992,7 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
       <div className="print-preview-panel relative bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-5xl h-full max-h-full flex flex-col overflow-auto shadow-2xl">
         {moduleBadgeId ? <ModuleBadge moduleId={moduleBadgeId} /> : null}
         <PreviewToolbar {...props} {...controller} />
+        <Ink frame={iframeRef} />
         <PedigreeStylePanel {...props} {...controller} />
         <BinderOptionsPanel {...props} {...controller} />
         <BatchPrintPanel {...props} {...controller} />

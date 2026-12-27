@@ -164,7 +164,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `PdfPrintWarningDialog.tsx` | Names the field, the value and the characters a PDF would lose, and offers go back or print with the marks. |
 | `print-preview/PreviewToolbar.tsx` | Print-preview title row: close, per-export toggles, zoom, share/download/PDF, copy summary, e-mail and print. |
 | `print-preview/PedigreeStylePanel.tsx` | Pedigree export bar: format switch, orientation, colour/border/layout presets, quick styles, genotype/weight switches and the breeder logo. |
-| `print-preview/BinderOptionsPanel.tsx` | Binder bar: cover/signature, species overview, health/litters, shows/kinship, photos, colour mode and archived switch. |
+| `print-preview/BinderOptionsPanel.tsx` | Binder bar: cover/signature, species overview, health/litters, shows/kinship, photos, colour mode and archived switch; also exports the hidden `binder` module's WO-62 controls (divider tabs by breed/sex/cage section and the Ink-Saver black-and-white toggle). |
 | `print-preview/BatchPrintPanel.tsx` | Batch-print bar: layout picker, paper mode, cut lines, genotypes, weights, photos, QR codes and breeder footer. |
 | `print-preview/PreviewNotices.tsx` | Preview notice rows: extra toolbar content, genetics reminder, file-action error and blocked-print banner. |
 | `print-preview/PreviewStage.tsx` | Scrolling viewport, sizer and sandboxed iframe that render the preview document. |
