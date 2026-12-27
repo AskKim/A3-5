@@ -677,13 +677,12 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
   'withdrawal-poster': {
     id: 'withdrawal-poster',
     title: 'Withdrawal Hold Poster',
-    summary:
-      'A large-print black-and-white barn poster of active withdrawal holds with bold CLEAR ON dates; missing clear dates pin first.',
+    summary: 'Active withdrawal hold barn poster with bold clear dates.',
     suite: 'src/domain/__tests__/withdrawalHoldPoster.test.ts',
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'Hidden by Kim’s rule of 2026-12-27. No route: while hidden the dashboard omits the withdrawal strip and Print Hold Board button, and the strip plus poster builder are stubbed from the keeper build. Turn it on with `withdrawal-poster` ACTIVE in MODULE_STATUS.',
+      'Hidden by Kim’s rule of 2026-12-27; no route. Turn `withdrawal-poster` ACTIVE in MODULE_STATUS.',
   },
   'scoped-cache-reset': {
     id: 'scoped-cache-reset',
