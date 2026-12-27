@@ -18,9 +18,9 @@ the wire, in the box or in the job's page.
 
 The per-chat wake card was retired on 2026-12-20. That card lived in this folder as
 `<chat-label>.md` and held three lines — `Wire mark:`, `Next step:` and `Proof line:` — replaced in
-place. It never woke a seat, and this folder holds no cards now. `TEMPLATE.md` beside this page
-belongs to that dead card shape. I kept it only because the repo's `npm run verify:wake-cards` gate
-still requires it for the retired shape; this page does not use it.
+place. It never woke a seat, and this folder holds no cards now. [`TEMPLATE.md`](./TEMPLATE.md) beside
+this page belongs to that dead card shape. I kept it only because the repo's
+`npm run verify:wake-cards` gate still requires it for the retired shape; this page does not use it.
 
 Watcher setup, done by each seat for its own file: GitHub app event **Repository Content Changed**,
 account `AskKim`, `repo` `buffy`, `path` `agent/team/wake/<your seat>.md`, `ref` `main`; label it
