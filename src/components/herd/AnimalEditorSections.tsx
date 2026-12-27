@@ -420,9 +420,8 @@ export function AnimalEditorOwnershipFields({
               >
                 <input
                   id={`${baseId}-purchase-cost`}
-                  type="number"
-                  step="0.01"
-                  min="0"
+                  type="text"
+                  inputMode="decimal"
                   placeholder="0.00"
                   value={purchaseCostInput}
                   onChange={(e) => setPurchaseCostInput(e.target.value)}
@@ -477,9 +476,8 @@ export function AnimalEditorSaleDetails({
                 >
                   <input
                     id={`${baseId}-sale-price`}
-                    type="number"
-                    step="0.01"
-                    min="0"
+                    type="text"
+                    inputMode="decimal"
                     placeholder="0.00"
                     value={salePriceInput}
                     onChange={(e) => setSalePriceInput(e.target.value)}
@@ -710,9 +708,8 @@ export function AnimalEditorShowcasePanel({
                       >
                         <input
                           id={`${baseId}-asking-price`}
-                          type="number"
-                          step="0.01"
-                          min="0"
+                          type="text"
+                          inputMode="decimal"
                           placeholder="Leave blank for Inquire"
                           value={askingPriceInput}
                           onChange={(e) => setAskingPriceInput(e.target.value)}

@@ -75,6 +75,8 @@ import {
   BiologicalSex,
   CageLocation,
   CareLog,
+  isPlainMoneyInput,
+  moneyInputError,
   SpeciesProfile,
   WeightUnit,
 } from '../domain/models';
@@ -97,7 +99,8 @@ import {
 } from './herd/AnimalEditorSections';
 
 export const parseMoneyToCents = (raw: string): number => {
-  const parsed = Number.parseFloat(raw.trim());
+  if (!isPlainMoneyInput(raw)) return 0;
+  const parsed = Number.parseFloat(raw.replace(/[$,]/g, '').trim());
   if (!Number.isFinite(parsed) || parsed <= 0) return 0;
   return Math.round(parsed * 100);
 };
@@ -552,6 +555,14 @@ export function AnimalEditorModal({
     }
     if (sexChangeMismatchError) {
       setSubmitGuardError(sexChangeMismatchError);
+      return;
+    }
+    const moneyError =
+      moneyInputError(purchaseCostInput) ||
+      moneyInputError(askingPriceInput) ||
+      (status === 'Sold' ? moneyInputError(salePriceInput) : null);
+    if (moneyError) {
+      setSubmitGuardError(moneyError);
       return;
     }
     const dispositionWarning = evaluateWithdrawalDispositionWarning(activeWithdrawal, {

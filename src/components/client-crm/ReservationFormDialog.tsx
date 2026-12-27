@@ -25,6 +25,7 @@ export function ReservationFormDialog({ bindings }: { bindings: Pick<
     | 'availableAnimals'
     | 'breedings'
     | 'clientContacts'
+    | 'crmFormError'
     | 'currencyCode'
     | 'handleSaveReservationForm'
     | 'herdById'
@@ -33,7 +34,7 @@ export function ReservationFormDialog({ bindings }: { bindings: Pick<
     | 'reservationSubmitLock'
     | 'setReservationDraft'
   > }) {
-  const { availableAnimals, breedings, clientContacts, currencyCode, handleSaveReservationForm, herdById, reservationDialogRef, reservationDraft, reservationSubmitLock, setReservationDraft } = bindings;
+  const { availableAnimals, breedings, clientContacts, crmFormError, currencyCode, handleSaveReservationForm, herdById, reservationDialogRef, reservationDraft, reservationSubmitLock, setReservationDraft } = bindings;
   return (
     <>
         {/* RESERVATION MODAL */}
@@ -63,6 +64,12 @@ export function ReservationFormDialog({ bindings }: { bindings: Pick<
                   <X className="w-4 h-4" />
                 </button>
               </div>
+
+              {crmFormError && (
+                <div role="alert" className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs font-medium">
+                  {crmFormError}
+                </div>
+              )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                 <label className="space-y-1">
@@ -198,9 +205,8 @@ export function ReservationFormDialog({ bindings }: { bindings: Pick<
                 <label className="space-y-1">
                   <span className="font-semibold">Total Price ({currencyCode})</span>
                   <input
-                    type="number"
-                    step="0.01"
-                    min={0}
+                    type="text"
+                    inputMode="decimal"
                     value={reservationDraft.totalPrice}
                     onChange={(e) =>
                       setReservationDraft((prev) =>
@@ -214,9 +220,8 @@ export function ReservationFormDialog({ bindings }: { bindings: Pick<
                 <label className="space-y-1">
                   <span className="font-semibold">Deposit Required ({currencyCode})</span>
                   <input
-                    type="number"
-                    step="0.01"
-                    min={0}
+                    type="text"
+                    inputMode="decimal"
                     value={reservationDraft.depositRequired}
                     onChange={(e) =>
                       setReservationDraft((prev) =>
@@ -230,9 +235,8 @@ export function ReservationFormDialog({ bindings }: { bindings: Pick<
                 <label className="space-y-1">
                   <span className="font-semibold">Deposit / Payments Paid ({currencyCode})</span>
                   <input
-                    type="number"
-                    step="0.01"
-                    min={0}
+                    type="text"
+                    inputMode="decimal"
                     value={reservationDraft.depositPaid}
                     onChange={(e) =>
                       setReservationDraft((prev) =>

@@ -107,6 +107,41 @@ describe('a keeper file with one wrong thing', () => {
     expect(describeSkippedImportedAnimals(skipped.length)).toContain('needs a name or a tattoo');
   });
 
+  it('cleans bad parent links on restore and reports the count with the same warnings as CSV import', () => {
+    const json = JSON.stringify({
+      format: 'pedigree-backup',
+      _schemaVersion: 6,
+      exportedAtIsoUtc: '2026-12-12T05:09:47.535Z',
+      animals: [
+        { id: 'self', name: 'Self Link', species: 'Rabbit', sex: 'Female', sireId: 'self' },
+        {
+          id: 'same',
+          name: 'Same Parent',
+          species: 'Rabbit',
+          sex: 'Female',
+          sireId: 'parent',
+          damId: 'parent',
+        },
+        { id: 'parent', name: 'Parent', species: 'Rabbit', sex: 'Male' },
+        { id: 'cyc-a', name: 'Cycle A', species: 'Rabbit', sex: 'Female', sireId: 'cyc-b' },
+        { id: 'cyc-b', name: 'Cycle B', species: 'Rabbit', sex: 'Male', sireId: 'cyc-a' },
+      ],
+    });
+
+    const { snapshot, readWarnings } = parseWorkspaceBackupJsonWithStamp(json, makeSettings());
+    const byId = new Map(snapshot.animals.map((a) => [a.id, a]));
+    const warning = readWarnings.join(' ');
+
+    expect(byId.get('self')?.sireId).toBe('');
+    expect(byId.get('same')?.damId).toBe('');
+    expect(byId.get('same')?.sireId).toBe('parent');
+    expect(byId.get('cyc-a')?.sireId).not.toBe('cyc-b');
+    expect(warning).toContain('3 bad parent link(s) cleared from this backup.');
+    expect(warning).toContain('names itself as a parent');
+    expect(warning).toContain('same animal as sire and dam');
+    expect(warning).toContain('pedigree cycle');
+  });
+
   it('dates a row that carries no stamp by its own file, never by the moment of import', () => {
     const fileStamp = '2020-01-01T00:00:00.000Z';
     const json = JSON.stringify({

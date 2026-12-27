@@ -33,6 +33,8 @@ import {
   chartXAt,
   requireAdapter,
   isValidYmdIso,
+  MONEY_INPUT_ERROR,
+  moneyInputError,
   parseDollarsToCents,
   isSampleRecordAnimal,
   applyAnimalNamePrefix,
@@ -476,6 +478,16 @@ describe('shared W7 helpers — money, dates and chart x positions', () => {
     expect(parseDollarsToCents('')).toBe(0);
     expect(parseDollarsToCents('abc')).toBe(0);
     expect(parseDollarsToCents('-5')).toBe(0);
+  });
+
+  it('refuses exponent and hex money text with the keeper-facing message', () => {
+    expect(parseDollarsToCents('1e5')).toBe(0);
+    expect(parseDollarsToCents('0x10')).toBe(0);
+    expect(moneyInputError('1e5')).toBe(MONEY_INPUT_ERROR);
+    expect(moneyInputError('0x10')).toBe(MONEY_INPUT_ERROR);
+    expect(MONEY_INPUT_ERROR).toBe('Please enter an amount like 15.00.');
+    expect(moneyInputError('15.00')).toBeNull();
+    expect(moneyInputError('$15.00')).toBeNull();
   });
 
   it('accepts only real YYYY-MM-DD calendar days after trimming', () => {

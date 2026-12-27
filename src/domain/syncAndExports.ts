@@ -35,6 +35,7 @@ import {
 } from './models';
 
 import { collectPreBirthDateWarnings } from './models/helpers';
+import { sanitizeImportedPedigreeLinks } from './importers/conflictResolver';
 import { sanitizeSpeciesMemo } from './speciesMemo';
 import {
   canonicalJsonValue,
@@ -1130,6 +1131,19 @@ export function parseWorkspaceBackupJsonWithStamp(
       }
       (snapshot as unknown as Record<string, unknown>)[key] = [...byId.values()];
     }
+  }
+  const countParentLinks = (rows: WorkspaceSnapshot['animals']): number =>
+    rows.reduce((total, animal) => total + (animal.sireId ? 1 : 0) + (animal.damId ? 1 : 0), 0);
+  const linksBeforeCleanup = countParentLinks(snapshot.animals);
+  const pedigreeWarnings = sanitizeImportedPedigreeLinks(snapshot.animals, snapshot.animals);
+  const clearedParentLinks = linksBeforeCleanup - countParentLinks(snapshot.animals);
+  if (pedigreeWarnings.length > 0) {
+    if (clearedParentLinks > 0) {
+      readWarnings.push(
+        `${clearedParentLinks} bad parent link(s) cleared from this backup.`
+      );
+    }
+    readWarnings.push(...pedigreeWarnings);
   }
   const unknownFieldWarning = describeUnknownBackupFields(raw, snapshot);
   if (unknownFieldWarning) readWarnings.push(unknownFieldWarning);

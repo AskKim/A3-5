@@ -34,7 +34,11 @@ import {
   YouthOrgType,
   YouthProjectBook,
 } from '../../domain/models';
-import { getWeightInputError, getWeightInputMeta } from '../../domain/models/weightInput';
+import {
+  getWeightInputError,
+  getWeightInputMeta,
+  parseWeightInputToGrams,
+} from '../../domain/models/weightInput';
 import { WeightField } from '../WeightUnitSelect';
 import type {
   LedgerFormDraft,
@@ -155,6 +159,12 @@ export function EconomicsModals({
   const dressedWeightMeta = getWeightInputMeta(dressedWeightUnit);
   const liveWeightError = getWeightInputError(procDraft.liveWeightInput, liveWeightUnit);
   const dressedWeightError = getWeightInputError(procDraft.dressedWeightInput, dressedWeightUnit);
+  const liveWeightGrams = parseWeightInputToGrams(procDraft.liveWeightInput, liveWeightUnit);
+  const dressedWeightGrams = parseWeightInputToGrams(
+    procDraft.dressedWeightInput,
+    dressedWeightUnit
+  );
+  const dressedExceedsLive = liveWeightGrams > 0 && dressedWeightGrams > liveWeightGrams;
   const ledgerReceiptPreview = sanitizeSafeRasterImageDataUrl(
     ledgerDraft.receiptPhotoThumbnailDataUrl || ledgerDraft.receiptPhotoDataUrl
   );
@@ -265,9 +275,8 @@ export function EconomicsModals({
         <label className="block space-y-1">
           <span className="font-semibold">Amount ({currencyCode}) *</span>
           <input
-            type="number"
-            step="0.01"
-            min="0.01"
+            type="text"
+            inputMode="decimal"
             required
             value={ledgerDraft.amount}
             onChange={(e) =>
@@ -693,6 +702,37 @@ export function EconomicsModals({
           )}
         </div>
 
+        {dressedExceedsLive && (
+          <div
+            id="proc-dressed-above-live-warning"
+            role="alert"
+            className="sm:col-span-2 rounded-xl border border-[var(--workspace-terracotta)] bg-[var(--workspace-terracotta-tint)] px-3 py-2 text-xs space-y-2"
+          >
+            <p className="font-medium">
+              Dressed weight is greater than live weight. Check the two weights; you can still save.
+            </p>
+            <button
+              type="button"
+              onClick={() =>
+                setProcDraft((prev) => {
+                  const liveUnit = prev.liveWeightUnit ?? weightUnit;
+                  const dressedUnit = prev.dressedWeightUnit ?? weightUnit;
+                  return {
+                    ...prev,
+                    liveWeightInput: prev.dressedWeightInput,
+                    dressedWeightInput: prev.liveWeightInput,
+                    liveWeightUnit: dressedUnit,
+                    dressedWeightUnit: liveUnit,
+                  };
+                })
+              }
+              className="min-h-[36px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] font-semibold"
+            >
+              Swap live and dressed weights
+            </button>
+          </div>
+        )}
+
         <label className="block space-y-1">
           <span className="font-semibold">Pelts Saved Count</span>
           <input
@@ -776,9 +816,8 @@ export function EconomicsModals({
         <label className="block space-y-1">
           <span className="font-semibold">Processing Cost ({currencyCode})</span>
           <input
-            type="number"
-            step="0.01"
-            min="0"
+            type="text"
+            inputMode="decimal"
             value={procDraft.processingCost}
             onChange={(e) =>
               setProcDraft((prev) => ({ ...prev, processingCost: e.target.value }))
@@ -792,9 +831,8 @@ export function EconomicsModals({
           <label className="block space-y-1">
             <span className="font-semibold">Meat Value ({currencyCode})</span>
             <input
-              type="number"
-              step="0.01"
-              min="0"
+              type="text"
+              inputMode="decimal"
               value={procDraft.meatValue}
               onChange={(e) =>
                 setProcDraft((prev) => ({ ...prev, meatValue: e.target.value }))
@@ -806,9 +844,8 @@ export function EconomicsModals({
           <label className="block space-y-1">
             <span className="font-semibold">Pelt Value ({currencyCode})</span>
             <input
-              type="number"
-              step="0.01"
-              min="0"
+              type="text"
+              inputMode="decimal"
               value={procDraft.peltValue}
               onChange={(e) =>
                 setProcDraft((prev) => ({ ...prev, peltValue: e.target.value }))
@@ -1017,9 +1054,8 @@ export function EconomicsModals({
         <label className="block space-y-1">
           <span className="font-semibold">Starting Inventory Value ({currencyCode})</span>
           <input
-            type="number"
-            step="0.01"
-            min="0"
+            type="text"
+            inputMode="decimal"
             value={projectDraft.startingInventoryValue}
             onChange={(e) =>
               setProjectDraft((prev) => ({
@@ -1035,9 +1071,8 @@ export function EconomicsModals({
         <label className="block space-y-1">
           <span className="font-semibold">Ending Inventory Value ({currencyCode})</span>
           <input
-            type="number"
-            step="0.01"
-            min="0"
+            type="text"
+            inputMode="decimal"
             value={projectDraft.endingInventoryValue}
             onChange={(e) =>
               setProjectDraft((prev) => ({
