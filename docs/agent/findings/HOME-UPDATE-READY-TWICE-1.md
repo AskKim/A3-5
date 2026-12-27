@@ -3,6 +3,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # HOME-UPDATE-READY-TWICE-1 — Home shows two App Update Ready notices after Manual Offline Mode turns off
 
+## PART 1 — FOR HUMANS
+
+Home showed two App Update Ready notices at once after Manual Offline Mode turned off, because Home ran its own update check beside the app-wide one. The fix removes Home's duplicate check and banner.
+
+## PART 2 — FOR AI / DEVELOPERS
+
 **Date:** 2026-12-26
 **Status:** fixed 2026-12-26.
 **Repo:** `AskKim/A3-5`, base `origin/main` `c76c8a803`

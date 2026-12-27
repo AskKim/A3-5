@@ -3,6 +3,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # NETWORK-WHAT-ELSE-77 — fresh-mind network walk across the keeper's screens
 
+## PART 1 — FOR HUMANS
+
+Shape 77 is a fresh-mind network walk across the keeper's screens. It records three new network cases, and all three are fixed.
+
+## PART 2 — FOR AI / DEVELOPERS
+
 **Date:** 2026-12-27
 **Status:** closed, all 3 new cases fixed; NET-ROW-77-1 fixed in b943269 (merge 4fc494364), NET-ROW-77-2 fixed in 33c7a99f5 (merge 9941fb2b5), NET-ROW-77-3 fixed.
 **Repo:** `AskKim/A3-5`, base `origin/main` `b2aac743d`

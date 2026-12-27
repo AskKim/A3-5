@@ -3,6 +3,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Shape 74 rewalk — slow/timeout network and captive portal: three open findings
 
+## PART 1 — FOR HUMANS
+
+Shape 74 rewalk tested slow and timed-out networks and a captive portal. It records three findings: two are fixed, and a first load that stalls with only `Loading… please wait.` remains open.
+
+## PART 2 — FOR AI / DEVELOPERS
+
 **Date:** 2026-12-27
 **Status:** open, not fixed.
 **Repo:** `AskKim/A3-5`, base `origin/main` `dda13255a`
