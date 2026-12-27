@@ -139,6 +139,7 @@ docs/agent/findings/LONG-NAMES-BIG-NUMBERS-47.md — live reader: kept finding a
 docs/agent/state/SHAPE-72-NETWORK-ROWS-2026-12-26.md — live reader: kept shape 72 state page about network rows: drop mid-save, return, drop again; offline queue then restore; hiccup shorter than one retry; one defect NET-ROW-72-1, no saved twice or lost case
 docs/agent/findings/NET-ROW-72-1.md — live reader: kept finding about Developer Sync Outbox showing 0 ops while 11 saved ops are queued, same as QUEUE-STALE-1
 docs/agent/findings/UPDATE-CHAIN-NETWORK-71.md — live reader: kept finding about an update grabbed, network lost, then tab return or device wake starting the new build offline; uncached privacy, notices, print and unlinked static pages fail offline
+docs/agent/findings/SLOW-CAPTIVE-NETWORK-74.md — live reader: kept shape 74 finding about slow 3G and captive portal: both saves show Saving and finish locally at 390 x 844 and 1280 x 900; cached app opens with no captive warning; no new defect
 
 
 
