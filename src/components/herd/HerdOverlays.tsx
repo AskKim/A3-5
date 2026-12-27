@@ -189,6 +189,8 @@ export function HerdOverlays({ deps }: { deps: HerdOverlaysDeps }) {
   });
   const pendingRecoveryPopRef = useRef<(() => void) | null>(null);
   const [watermark, setWatermark] = useState('');
+  const [card, setCard] = useState<{ l: (html: string) => string } | undefined>();
+  const localizeCard = (html: string) => (card ? card.l(html) : html);
   useEffect(
     () => () => {
       if (pendingRecoveryPopRef.current && typeof window !== 'undefined') {
@@ -469,19 +471,21 @@ export function HerdOverlays({ deps }: { deps: HerdOverlaysDeps }) {
         htmlContent={
           resolvedPedigreeSubject
             ? isShareableCard
-              ? deps.generateShareablePedigreeCardHtml(
-                  resolvedPedigreeSubject,
-                  allAnimals,
-                  speciesProfiles,
-                  settings,
-                  settings.defaultGenerations,
-                  resolvedPedigreePhoto,
-                  {
-                    ...effectivePedigreeOptions,
-                    appBaseUrl: appBaseUrl,
-                    includeQrCode: Boolean(appBaseUrl),
-                    watermark,
-                  }
+              ? localizeCard(
+                  deps.generateShareablePedigreeCardHtml(
+                    resolvedPedigreeSubject,
+                    allAnimals,
+                    speciesProfiles,
+                    settings,
+                    settings.defaultGenerations,
+                    resolvedPedigreePhoto,
+                    {
+                      ...effectivePedigreeOptions,
+                      appBaseUrl: appBaseUrl,
+                      includeQrCode: Boolean(appBaseUrl),
+                      watermark,
+                    }
+                  )
                 )
               : deps.generateFormalPedigreeHtml(
                   resolvedPedigreeSubject,
@@ -516,19 +520,21 @@ export function HerdOverlays({ deps }: { deps: HerdOverlaysDeps }) {
                     }
                   )
                 : showcaseSnapshot
-                  ? deps.generateBreederShowcaseHtml(showcaseSnapshot, {
-                      speciesName: showcaseSpeciesFilter,
-                      includePhotos: showcaseOptions.includePhotos,
-                      preferThumbnails: deps.isConstrainedDevice,
-                      includePedigreeSummary: true,
-                      includeGenotypes: showcaseOptions.includeGenotypes,
-                      includeContactInfo: true,
-                      layoutMode: showcaseOptions.layoutMode,
-                      appBaseUrl: appBaseUrl,
-                      includeQrCode: Boolean(appBaseUrl),
-                      woolModuleVisible,
-                      watermark,
-                    })
+                  ? localizeCard(
+                      deps.generateBreederShowcaseHtml(showcaseSnapshot, {
+                        speciesName: showcaseSpeciesFilter,
+                        includePhotos: showcaseOptions.includePhotos,
+                        preferThumbnails: deps.isConstrainedDevice,
+                        includePedigreeSummary: true,
+                        includeGenotypes: showcaseOptions.includeGenotypes,
+                        includeContactInfo: true,
+                        layoutMode: showcaseOptions.layoutMode,
+                        appBaseUrl: appBaseUrl,
+                        includeQrCode: Boolean(appBaseUrl),
+                        woolModuleVisible,
+                        watermark,
+                      })
+                    )
                   : previewDoc.html
         }
         includePrimaryPhoto={
@@ -572,6 +578,7 @@ export function HerdOverlays({ deps }: { deps: HerdOverlaysDeps }) {
             ? {
                 farm: settings.workspaceName || settings.breederName || '',
                 set: setWatermark,
+                c: setCard,
               }
             : undefined
         }

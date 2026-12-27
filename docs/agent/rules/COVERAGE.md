@@ -1102,8 +1102,6 @@ By uncovered statements, `src/App.tsx` first (162 dark, boot-locked — out of s
   re-exports. They cannot gain coverage. Record the reason; do not write a test.
 - **Boot-locked files.** `src/main.tsx`, `src/App.tsx` and `index.html` are SHA-256 locked in
   `src/domain/bootEntryLocks.ts`. They stay dark by design.
-- **Read-only staging.** `/import/`, `/export/`, `/upload/` and `/old/` are never executed,
-  tested, served or bundled.
 - **`android-wrapper/`.** Kotlin, checked by `verify:android`, not by Vitest coverage.
 - **CLI scripts.** A `scripts/*.ts` entry point runs its work on import, so testing it would mean
   a refactor. Only `scripts/lib/**` pure modules are fair game.

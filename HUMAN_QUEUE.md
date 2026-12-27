@@ -1697,17 +1697,17 @@ Contrast and control-size choices for desktop widths.
 
 Choices about prompt claims, standing checks and the engine repo.
 
-### Decide whether the prompt purge claim or the write path changes
+### Decide whether the old prompt purge claim or the write path changes
 
 - **id:** `call-e1-prompt-purge-claim`
 - **tier:** `soft`
-- **summary:** The prompt says to purge `/tmp` and non-essential caches, but the write path purges `/tmp` only — approve the prompt correction, or add a cache purge to the write path?
+- **summary:** The prompt rule that said to purge `/tmp` and non-essential caches is now the OPFS invariant in GUARDRAILS, while the write path purges `/tmp` only — approve closing the call (Correction), or add a cache purge to the write path (Purge)?
 - **action:** Reply with one word: `Correction` or `Purge`. Then the affected screens follow your answer.
 - **done when:** You have answered E1 with one word, and the affected screens match your answer.
-- **note:** OWNER-CALLS-2026-12-23 row E1; raised at PROMPT_CLAIMS_CHECK_2026-12-22.md:15-20; touches prompts/master_system_prompt.md:48; src/storage/sqliteIdbPersistence.ts:149-177, :210-246; src/storage/webSqliteAdapter.ts:174-176; packages/engine/src/engine/storage/opfsStream.ts:651-668, :708
+- **note:** OWNER-CALLS-2026-12-23 row E1; raised at PROMPT_CLAIMS_CHECK_2026-12-22.md:15-20; touches docs/agent/rules/GUARDRAILS.md; src/storage/sqliteIdbPersistence.ts:149-177, :210-246; src/storage/webSqliteAdapter.ts:174-176; packages/engine/src/engine/storage/opfsStream.ts:651-668, :708
 - **evidence:**
   - `docs/agent/state/OWNER-CALLS-2026-12-23.md` :: | E1 |
-  - `prompts/master_system_prompt.md` :: /tmp
+  - `docs/agent/rules/GUARDRAILS.md` :: Keep the IndexedDB, OPFS and memory invariants.
 
 ### Decide whether verify:audit-budget --build leaves the standing run
 
