@@ -336,6 +336,30 @@ export function resolveScreenPath(root: string, importer: string, modulePath: st
     : path.resolve(root, modulePath.replace(/^\.?\//, ''));
 }
 
+/** Extensions a module file can carry: host source first, then compiled package output. */
+const MODULE_EXTENSIONS = ['.tsx', '.ts', '.js', '.jsx', '.mjs', '.cjs'] as const;
+
+/** Type-only declaration suffix: it names a module but is never the runtime file. */
+const TYPE_DECLARATION_SUFFIX = '.d.ts';
+
+/**
+ * The match key one module file and its import specifier share: the path without its extension.
+ *
+ * `src/components/X.tsx` reads `src/components/X`; a compiled package file reads
+ * `node_modules/@askkim/wool/dist/index` for `index.js`, and a `.d.ts` declaration reads the same
+ * key as the runtime module it describes.
+ *
+ * @param file Path of a module file
+ * @returns The path without its module or declaration extension
+ */
+export function moduleKey(file: string): string {
+  if (file.endsWith(TYPE_DECLARATION_SUFFIX)) {
+    return file.slice(0, -TYPE_DECLARATION_SUFFIX.length);
+  }
+  const extension = MODULE_EXTENSIONS.find((candidate) => file.endsWith(candidate));
+  return extension === undefined ? file : file.slice(0, -extension.length);
+}
+
 /** A declared module stub resolved against the tree. */
 interface ResolvedStubModule {
   /** Absolute path without its extension — the key an import specifier resolves to. */
@@ -348,19 +372,26 @@ interface ResolvedStubModule {
  * Resolves a `MODULE_BUILD_STUBS` entry to a real file.
  *
  * The plugin's `resolveId` hook sees an extensionless path (`./PedigreeOcrScannerPanel`), so the key it
- * matches is the resolved path without `.tsx`/`.ts`. `null` means nothing is at that path, which the
- * plugin turns into a build error: a stub that names no file would silently stub nothing.
+ * matches is the resolved path without its extension. A package under `node_modules/@askkim/*`
+ * ships compiled `.js`/`.mjs`/`.cjs` beside its `.d.ts`, so those files and `index.*` entries are
+ * candidates too, and a declared `.d.ts` path resolves to the runtime module beside it. `null` means
+ * nothing is at that path, which the plugin turns into a build error: a stub that names no file
+ * would silently stub nothing.
  *
  * @param root Project root
  * @param modulePath Path from the project root, extension optional
  * @returns The match key and the file, or `null`
  */
 export function resolveStubModule(root: string, modulePath: string): ResolvedStubModule | null {
-  const base = path.resolve(root, modulePath);
-  const candidates = [base, `${base}.tsx`, `${base}.ts`, path.join(base, 'index.tsx')];
+  const base = path.resolve(root, moduleKey(modulePath));
+  const candidates = [
+    base,
+    ...MODULE_EXTENSIONS.map((extension) => `${base}${extension}`),
+    ...MODULE_EXTENSIONS.map((extension) => path.join(base, `index${extension}`)),
+  ];
   const file = candidates.find(
     (candidate) => fs.existsSync(candidate) && fs.statSync(candidate).isFile()
   );
   if (file === undefined) return null;
-  return { key: file.replace(/\.tsx?$/, ''), file };
+  return { key: moduleKey(file), file };
 }

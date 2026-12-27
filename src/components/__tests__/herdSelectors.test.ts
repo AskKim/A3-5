@@ -402,7 +402,7 @@ describe('filterAndSortHerdAnimals', () => {
     ).toEqual(['a-buck', 'a-doe', 'a-kin', 'a-junior']);
   });
 
-  it('keeps the default order stable for equal keys', () => {
+  it('breaks equal keys by id so the order is stable', () => {
     const twins = [
       makeAnimal('twin-b', { name: 'Aster', tattoo: '' }),
       makeAnimal('twin-a', { name: 'Aster', tattoo: '' }),
@@ -410,7 +410,7 @@ describe('filterAndSortHerdAnimals', () => {
     const result = filterAndSortHerdAnimals(
       filterInputs({ animals: twins, sortBy: 'tattoo' })
     );
-    expect(ids(result)).toEqual(['twin-b', 'twin-a']);
+    expect(ids(result)).toEqual(['twin-a', 'twin-b']);
   });
 
   it('sorts by breed A–Z and puts an empty breed last', () => {
