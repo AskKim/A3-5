@@ -332,6 +332,23 @@ label:has(> input[type='checkbox']) {
 }
 
 /*
+ * Import/Export hub controls keep the same 44 px minimum height as Settings and Developer, and
+ * `.t` text areas and button-style links share the `.t` floor beside its buttons, inputs and
+ * selects. Unlayered on purpose: it beats the smaller layered `min-h-[…]` utilities.
+ */
+.import-export-screen button,
+.import-export-screen input:not([type='file']),
+.import-export-screen select,
+.import-export-screen textarea,
+.import-export-screen summary,
+.import-export-screen a[href],
+.t textarea,
+.t a[href] {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+/*
  * The reports open button keeps its compact look, but its hit area is 44 x 44 px through an
  * invisible overlay so every desktop control meets the 44 px floor.
  */
