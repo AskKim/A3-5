@@ -496,37 +496,39 @@ export function filterAndSortHerdAnimals(inputs: HerdFilterAndSortInputs): Anima
 
   if (sortBy === 'default') return filtered;
 
+  const byName = (a: Animal, b: Animal) => a.name.localeCompare(b.name);
+  const byId = (a: Animal, b: Animal) => a.id.localeCompare(b.id);
   return [...filtered].sort((a, b) => {
     if (sortBy === 'conflicts_first') {
       const pa = getConflictSortPriority(conflictsByAnimalId.get(a.id));
       const pb = getConflictSortPriority(conflictsByAnimalId.get(b.id));
       if (pa !== pb) return pa - pb;
-      return a.name.localeCompare(b.name);
+      return byName(a, b) || byId(a, b);
     }
     if (sortBy === 'withdrawal_soonest') {
       const wa = withdrawalByAnimalId.get(a.id)?.daysRemaining ?? Number.POSITIVE_INFINITY;
       const wb = withdrawalByAnimalId.get(b.id)?.daysRemaining ?? Number.POSITIVE_INFINITY;
       if (wa !== wb) return wa - wb;
-      return a.name.localeCompare(b.name);
+      return byName(a, b) || byId(a, b);
     }
     if (sortBy === 'breed') {
       const ba = (a.breed || '').trim().toLowerCase();
       const bb = (b.breed || '').trim().toLowerCase();
       // A record with no breed text sorts after the named breeds rather than ahead of them.
       if (!ba !== !bb) return ba ? -1 : 1;
-      return ba.localeCompare(bb) || a.name.localeCompare(b.name);
+      return ba.localeCompare(bb) || byName(a, b) || byId(a, b);
     }
     if (sortBy === 'name') {
-      return a.name.localeCompare(b.name);
+      return byName(a, b) || byId(a, b);
     }
     if (sortBy === 'tattoo') {
       const ta = (a.tattoo || '').trim();
       const tb = (b.tattoo || '').trim();
       if (!ta !== !tb) return ta ? -1 : 1;
-      return ta.localeCompare(tb) || a.name.localeCompare(b.name);
+      return ta.localeCompare(tb) || byName(a, b) || byId(a, b);
     }
     if (sortBy === 'newest_dob') {
-      return (b.birthDateIso || '').localeCompare(a.birthDateIso || '') || a.name.localeCompare(b.name);
+      return (b.birthDateIso || '').localeCompare(a.birthDateIso || '') || byName(a, b) || byId(a, b);
     }
     return 0;
   });
