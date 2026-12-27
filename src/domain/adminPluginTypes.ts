@@ -6,7 +6,7 @@
  * Admin does not reach into app or hook code on its own.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Props boundary for `AdminScreen` (`@components/adminPluginTypes`).
+ * Props boundary for `AdminScreen` (`@domain/adminPluginTypes`).
  *
  * `AdminPluginProps` names the app-owned markdown pages, owner-register rows and backup action the
  * host route passes into the Admin screen. `AdminStoreActions` is the minimal store surface the
@@ -17,10 +17,10 @@ import type {
   AdminQuickAddBatch,
   AdminQuickAddIds,
   AdminQuickAddPhoto,
-} from '../domain/adminQuickAdd';
-import type { Animal, AnimalPhoto, WorkspaceSnapshot } from '../domain/models';
-import type { CapturedIdeaEntry } from '../domain/suggestionsBacklog';
-import type { StorageStressRowSet } from '../domain/storageStress';
+} from './adminQuickAdd';
+import type { Animal, AnimalPhoto, WorkspaceSnapshot } from './models';
+import type { CapturedIdeaEntry } from './suggestionsBacklog';
+import type { StorageStressRowSet } from './storageStress';
 
 /** One owner-register row shown on the Admin project-state card. */
 export interface AdminAttentionItem {
@@ -220,6 +220,8 @@ export interface AdminPluginProps {
   readonly workflows: AdminWorkflowsData;
   /** Storage Stress host port, run helpers and content. */
   readonly storageStress: AdminStorageStressServices;
+  /** Installer builds page host reader, formatters and quick-add pack cache. */
+  readonly installerBuilds: AdminInstallerBuildsPageServices;
 }
 
 /** Minimal workspace-store members the Admin backup and restore cards use. */
@@ -383,6 +385,10 @@ export interface AdminQuickAddPackServices {
     readonly text: string;
   } | null>;
 }
+
+/** Full host service slice for the Admin Installer builds page. */
+export interface AdminInstallerBuildsPageServices
+  extends AdminInstallerBuildsServices, AdminQuickAddPackServices {}
 
 /** Storage facts and adapter handle `StorageStressPage` gets from the host. */
 export interface AdminStorageStressAdapterPort {

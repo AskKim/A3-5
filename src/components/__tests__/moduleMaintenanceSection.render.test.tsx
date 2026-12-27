@@ -24,7 +24,7 @@ import {
   MODULE_BADGE_STORAGE_KEY,
   ModuleBadge,
   resetModuleBadgeCache,
-} from '../ModuleBadgeInspector';
+} from '../ModuleBadgeInspectorHost';
 import {
   CONTENT_MODULE_IDS,
   FRAMEWORK_MODULE_IDS,

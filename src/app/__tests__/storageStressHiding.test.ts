@@ -90,6 +90,9 @@ describe('storage stress leaves a hidden build', () => {
       './ports/storageStress',
       './ports/ideasBacklog',
       './uiItemSwitches',
+      './adminQuickAddPack',
+      './installerBuilds',
+      './ports/adminQuickAddRun',
     ]) {
       expect(importersOf(adminDataModule)).toEqual([
         path.normalize('src/app/adminViewHost.ts'),
@@ -109,13 +112,12 @@ describe('storage stress leaves a hidden build', () => {
       path.normalize('src/app/ports/storageStress.ts'),
       path.normalize('src/app/storageStressRun.ts'),
       path.normalize('src/components/StorageStressPage.tsx'),
-      // Type-only import: erased from the build, so no storage stress runtime code moves with it.
-      path.normalize('src/components/adminPluginTypes.ts'),
     ]);
-    // The page takes the storage port and run helpers as props from the host adapter, so the
-    // direct port importer from components stays the Admin quick-add panel only.
-    expect(importersOf('../app/ports/storageStress')).toEqual([
-      path.normalize('src/components/AdminQuickAddPanel.tsx'),
+    // The page takes the storage port and run helpers as props from the host adapter, so no
+    // component imports the app storage port directly.
+    expect(importersOf('../app/ports/storageStress')).toEqual([]);
+    expect(importersOf('./ports/storageStress')).toEqual([
+      path.normalize('src/app/adminViewHost.ts'),
     ]);
   });
 

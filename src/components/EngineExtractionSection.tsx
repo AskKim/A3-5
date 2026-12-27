@@ -21,11 +21,11 @@
  * and the rows keep the report module's order.
  */
 
-import { useSandboxModuleOverrides } from './ModuleBadgeInspector';
+import { useSandboxModuleOverrides } from './ModuleBadgeInspectorHost';
 import type {
   AdminEngineExtractionProps,
   AdminExtractionSurfaceView,
-} from './adminPluginTypes';
+} from '../domain/adminPluginTypes';
 
 const CARD_CLASS =
   'rounded-2xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-4 sm:p-5';

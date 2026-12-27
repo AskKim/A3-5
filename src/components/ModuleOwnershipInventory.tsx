@@ -21,7 +21,7 @@ import type {
   AdminHiderHelperProps,
   AdminModuleRegistryProps,
   AdminModuleStatus,
-} from './adminPluginTypes';
+} from '../domain/adminPluginTypes';
 
 interface OwnershipInventoryRow {
   readonly ownerId: string;

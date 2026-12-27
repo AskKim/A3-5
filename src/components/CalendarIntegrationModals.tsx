@@ -24,7 +24,7 @@ import { P_GOOGLE_BLUE, P_GOOGLE_GREEN, P_GOOGLE_RED, P_GOOGLE_YELLOW } from '..
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { DialogShell } from './DialogShell';
 import { GoogleSignInNotice } from './ActionNotice';
-import { ModuleBadge } from './ModuleBadgeInspector';
+import { ModuleBadge } from './ModuleBadgeInspectorHost';
 
 function SignInWithGoogleButton({
   onClick,

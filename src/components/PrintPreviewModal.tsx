@@ -41,7 +41,7 @@ import { getDiagnosticsPort } from '../app/ports/diagnostics';
 import { getImageOptimizerPort } from '../app/ports/imageOptimizer';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { DialogShell } from './DialogShell';
-import { ModuleBadge } from './ModuleBadgeInspector';
+import { ModuleBadge } from './ModuleBadgeInspectorHost';
 import {
   canShareHtmlDocument,
   downloadTextFile,

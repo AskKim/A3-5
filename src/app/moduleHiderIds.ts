@@ -377,10 +377,11 @@ export const MODULE_MOUNTED_PANELS: Readonly<
   // The lazy Admin screen is omitted separately; only its mounted panels are listed here.
   admin: [
     // Admin Quick Add lives in the staying Add Rabbit Record modal while the admin module owns it;
-    // hidden, this panel is replaced with `() => null` so its button, generator and pack code leave.
+    // hidden, its host wrapper is replaced with `() => null` so its button, host props, generator
+    // and pack code leave.
     {
-      modulePath: 'src/components/AdminQuickAddPanel',
-      exportName: 'AdminQuickAddPanel',
+      modulePath: 'src/components/AdminQuickAddPanelHost',
+      exportName: 'AdminQuickAddPanelHost',
     },
   ],
   genetics: [

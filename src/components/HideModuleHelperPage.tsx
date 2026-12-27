@@ -39,7 +39,7 @@
 import { ArrowLeft, ChevronDown, Layers } from 'lucide-react';
 import { routeHrefFor } from '../domain/routePaths';
 import { useState } from 'react';
-import type { AdminHiderHelperProps } from './adminPluginTypes';
+import type { AdminHiderHelperProps } from '../domain/adminPluginTypes';
 import { ModuleReferenceScreen } from './ModuleReferenceScreen';
 import { ModuleMaintenanceSection } from './ModuleMaintenanceSection';
 import { UiItemSwitchesSection } from './UiItemSwitchesSection';

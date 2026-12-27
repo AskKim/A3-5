@@ -17,7 +17,7 @@ import type {
   AdminHiderHelperProps,
   AdminModuleStatus,
   AdminUiItemSwitchView,
-} from './adminPluginTypes';
+} from '../domain/adminPluginTypes';
 import { copyTextToClipboard, StatusBadge } from './ModuleMaintenanceSection';
 
 const CARD_CLASS =

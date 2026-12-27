@@ -27,7 +27,7 @@ import {
 } from 'lucide-react';
 import React, { memo, useCallback, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { foldSearchText } from '../domain/inputSanitization';
-import type { AdminSuggestionsServices } from './adminPluginTypes';
+import type { AdminSuggestionsServices } from '../domain/adminPluginTypes';
 import {
   BacklogSection,
   buildCapturedIdeasJsonExport,

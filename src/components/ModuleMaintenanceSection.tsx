@@ -37,13 +37,13 @@ import type {
   AdminModuleHideEffect,
   AdminModuleRegistryProps,
   AdminModuleStatus,
-} from './adminPluginTypes';
+} from '../domain/adminPluginTypes';
 import {
   useHighlightHeavyPanels,
   useModuleBadgeEnabled,
   usePreviewHiddenPanels,
   useSandboxModuleOverrides,
-} from './ModuleBadgeInspector';
+} from './ModuleBadgeInspectorHost';
 import { ModuleOwnershipInventory } from './ModuleOwnershipInventory';
 
 const CARD_CLASS =

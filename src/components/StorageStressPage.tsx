@@ -73,7 +73,7 @@ import { exportWorkspaceBackupJson } from '../domain/syncAndExports';
 import type {
   AdminStorageStressAdapterPort,
   AdminStorageStressServices,
-} from './adminPluginTypes';
+} from '../domain/adminPluginTypes';
 import { downloadTextFile } from '@utils/webFileActions';
 import { FactoryResetPanel } from './FactoryResetPanel';
 

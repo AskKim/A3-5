@@ -8,7 +8,7 @@
  *
  * Host adapters for `AdminPluginProps` (`@app/adminViewHost`). Each builder reads an app-owned
  * registry, port or callback and returns the plain props contract declared in
- * `@components/adminPluginTypes`. Host routes and tests call these builders; the Admin components
+ * `@domain/adminPluginTypes`. Host routes and tests call these builders; the Admin components
  * only receive the returned values.
  */
 
@@ -16,15 +16,18 @@ import type {
   AdminEngineExtractionProps,
   AdminEngineExtractionSummary,
   AdminHiderHelperProps,
+  AdminInstallerBuildsPageServices,
   AdminModuleRegistryProps,
   AdminModuleStatus,
   AdminPluginProps,
   AdminPromptsServices,
+  AdminQuickAddPackServices,
+  AdminQuickAddServices,
   AdminStorageStressServices,
   AdminSuggestionsServices,
   AdminUiItemSwitchesProps,
   AdminWorkflowsData,
-} from '../components/adminPluginTypes';
+} from '../domain/adminPluginTypes';
 import {
   AGENT_EXPECTATIONS_MARKDOWN,
   HUMAN_REGISTER_OPEN_ITEMS,
@@ -41,8 +44,24 @@ import {
   MODULE_HIDE_EFFECT_LABELS,
   summarizeAdminModuleChart,
 } from './adminModuleReference';
+import {
+  ADMIN_QUICK_ADD_PACK_FILENAME,
+  adminQuickAddPackUrl,
+  fetchAndCacheAdminQuickAddPack,
+  loadCachedAdminQuickAddPack,
+  readCachedAdminQuickAddPack,
+} from './adminQuickAddPack';
 import { ADMIN_WORKFLOW_SECTIONS, ADMIN_WORKFLOWS } from './adminWorkflows';
 import { saveBackupNowAction } from './backupNowAction';
+import {
+  daysUntil,
+  fetchInstallerBuilds,
+  formatBytes,
+  formatUtc,
+  INSTALLER_REPO,
+  plainRunStatus,
+  shortSha,
+} from './installerBuilds';
 import {
   describeEngineExtraction,
   EXTRACTION_PROOF_GATES,
@@ -62,6 +81,7 @@ import {
   type AppModuleId,
   type AppModuleStatus,
 } from './moduleHiderIds';
+import { clearAdminQuickAddIds, writeAdminQuickAddBatch } from './ports/adminQuickAddRun';
 import { getDiagnosticsPort } from './ports/diagnostics';
 import { browserIdeasBacklogPort } from './ports/ideasBacklog';
 import {
@@ -204,6 +224,49 @@ export function buildAdminWorkflowsData(): AdminWorkflowsData {
   };
 }
 
+/** Adapter, batch writes, clear and cached pack reader for Admin Quick Add. */
+export function buildAdminQuickAddServices(
+  overrides: Partial<AdminQuickAddServices> = {}
+): AdminQuickAddServices {
+  return {
+    getAdapter: getStorageStressAdapter,
+    writeBatch: writeAdminQuickAddBatch,
+    clearIds: clearAdminQuickAddIds,
+    loadPack: loadCachedAdminQuickAddPack,
+    ...overrides,
+  };
+}
+
+/** Quick-add pack filename, URL, cache reader and downloader for the Installer builds page. */
+export function buildAdminQuickAddPackServices(): AdminQuickAddPackServices {
+  const packUrl = adminQuickAddPackUrl(import.meta.env.BASE_URL);
+  return {
+    filename: ADMIN_QUICK_ADD_PACK_FILENAME,
+    packUrl,
+    readCached: async () => {
+      const cached = await readCachedAdminQuickAddPack();
+      return cached && cached.photos.length > 0
+        ? { photos: cached.photos, source: 'cache' }
+        : null;
+    },
+    fetchAndCache: () => fetchAndCacheAdminQuickAddPack({ url: packUrl }),
+  };
+}
+
+/** Installer build reader, formatters and quick-add pack cache for the Installer builds page. */
+export function buildAdminInstallerBuildsPageServices(): AdminInstallerBuildsPageServices {
+  return {
+    repo: INSTALLER_REPO,
+    fetchBuilds: fetchInstallerBuilds,
+    shortSha,
+    formatUtc,
+    formatBytes,
+    daysUntil,
+    plainRunStatus,
+    ...buildAdminQuickAddPackServices(),
+  };
+}
+
 /** Storage port, adapter handle, run helpers and outside-tools content for Storage Stress. */
 export function buildAdminStorageStressServices(): AdminStorageStressServices {
   return {
@@ -219,10 +282,10 @@ export function buildAdminStorageStressServices(): AdminStorageStressServices {
   };
 }
 
-/** The five Admin sub-view prop slices the host passes into `AdminPluginProps`. */
+/** The Admin sub-view prop slices the host passes into `AdminPluginProps`. */
 export function buildAdminSubViewPluginProps(): Pick<
   AdminPluginProps,
-  'prompts' | 'suggestions' | 'hiderHelper' | 'workflows' | 'storageStress'
+  'prompts' | 'suggestions' | 'hiderHelper' | 'workflows' | 'storageStress' | 'installerBuilds'
 > {
   return {
     prompts: buildAdminPromptsServices(),
@@ -230,6 +293,7 @@ export function buildAdminSubViewPluginProps(): Pick<
     hiderHelper: buildAdminHiderHelperProps(),
     workflows: buildAdminWorkflowsData(),
     storageStress: buildAdminStorageStressServices(),
+    installerBuilds: buildAdminInstallerBuildsPageServices(),
   };
 }
 

@@ -49,7 +49,7 @@ import { RunPage } from './RunPage';
 import { MarkdownLite } from './MarkdownLite';
 import { DialogShell } from './DialogShell';
 import type { WorkspaceSnapshot } from '../domain/models';
-import type { AdminPluginProps, AdminStoreActions } from './adminPluginTypes';
+import type { AdminPluginProps, AdminStoreActions } from '../domain/adminPluginTypes';
 // Imported, not lazily split: Lost & Found is a page inside Admin, and Admin is one chunk that a
 // release build drops whole. A lazy page here would buy a separate chunk, a route-shaped edge and a
 // boot-closure entry for a page nobody but the owner opens.
@@ -175,6 +175,7 @@ export function AdminScreen({
   humanRegisterOpenItems,
   saveBackupNow,
   storageStress,
+  installerBuilds,
 }: AdminScreenProps) {
   const operatorDocs = [
     {
@@ -317,7 +318,12 @@ export function AdminScreen({
   };
 
   if (showInstallerBuilds) {
-    return <AdminInstallerBuildsPage onBackToAdmin={() => setShowInstallerBuilds(false)} />;
+    return (
+      <AdminInstallerBuildsPage
+        onBackToAdmin={() => setShowInstallerBuilds(false)}
+        services={installerBuilds}
+      />
+    );
   }
 
   if (showRunPage) {

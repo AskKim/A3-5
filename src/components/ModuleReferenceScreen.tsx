@@ -33,7 +33,7 @@ import type {
   AdminModuleCheckAuthor,
   AdminModuleEvidence,
   AdminModuleHideEffect,
-} from './adminPluginTypes';
+} from '../domain/adminPluginTypes';
 
 const SHARED_CLASS_1 = 'min-h-[36px] px-3 py-1 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5';
 const SHARED_CLASS_2 = 'font-display text-xs font-bold uppercase tracking-wider text-[var(--workspace-muted)]';

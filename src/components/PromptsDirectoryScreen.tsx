@@ -44,7 +44,7 @@ import {
   PromptsCatalogManifest,
 } from '../domain/promptsCatalog';
 import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
-import type { AdminPromptsServices } from './adminPluginTypes';
+import type { AdminPromptsServices } from '../domain/adminPluginTypes';
 
 import bundledPromptsGzip from 'virtual:prompts-prose';
 

@@ -5,8 +5,8 @@
  * PART 1 — FOR HUMANS: Hidden-build proof for Admin Quick Add: the button and its code leave a
  * keeper build together with the admin module.
  * PART 2 — FOR AI / DEVELOPERS: Admin is hidden at rest and the omission plan stubs the lazy
- * AdminRouteView; AdminQuickAddPanel is a mounted panel stubbed out of AnimalEditorModal, and
- * everything only it imports leaves with it.
+ * AdminRouteView; AdminQuickAddPanelHost is a mounted panel stubbed out of AnimalEditorModal, and
+ * everything only it imports leaves with it. AdminQuickAddPanel itself receives host props.
  */
 
 import fs from 'node:fs';
@@ -47,18 +47,28 @@ function importersOf(specifier: string): string[] {
     .sort();
 }
 
+function importedFrom(specifier: string): string[] {
+  const needles = [`from '${specifier}'`, `from "${specifier}"`];
+  return sourceFiles('src')
+    .filter((file) => {
+      const source = fs.readFileSync(path.join(ROOT, file), 'utf8');
+      return needles.some((needle) => source.includes(needle));
+    })
+    .sort();
+}
+
 describe('admin quick-add leaves a keeper build', () => {
   it('is hidden with the admin module and stubbed as a mounted panel', () => {
     expect(HIDDEN_MODULE_IDS).toContain('admin');
     expect(isModulePanelOn('admin')).toBe(false);
     expect(MODULE_MOUNTED_PANELS.admin).toContainEqual({
-      modulePath: 'src/components/AdminQuickAddPanel',
-      exportName: 'AdminQuickAddPanel',
+      modulePath: 'src/components/AdminQuickAddPanelHost',
+      exportName: 'AdminQuickAddPanelHost',
     });
     expect(hiddenBuildStubs(HIDDEN_MODULE_IDS)).toContainEqual({
       moduleId: 'admin',
-      modulePath: 'src/components/AdminQuickAddPanel',
-      exportName: 'AdminQuickAddPanel',
+      modulePath: 'src/components/AdminQuickAddPanelHost',
+      exportName: 'AdminQuickAddPanelHost',
     });
   });
 
@@ -72,21 +82,31 @@ describe('admin quick-add leaves a keeper build', () => {
     expect(admin?.modulePath).toBe('../routeViews/AdminRouteView');
     expect(admin?.exportName).toBe('AdminRouteView');
 
-    expect(importersOf('./AdminQuickAddPanel')).toEqual([
+    expect(importersOf('./AdminQuickAddPanelHost')).toEqual([
       path.normalize('src/components/AnimalEditorModal.tsx'),
     ]);
+    expect(importedFrom('./AdminQuickAddPanel')).toEqual([
+      path.normalize('src/components/AdminQuickAddPanelHost.tsx'),
+    ]);
+    expect(importedFrom('../app/adminViewHost')).toEqual([
+      path.normalize('src/components/AdminQuickAddPanelHost.tsx'),
+    ]);
+    expect(importedFrom('../app/ports/adminQuickAddRun')).toEqual([]);
+    expect(importedFrom('../app/adminQuickAddPack')).toEqual([]);
+    expect(importersOf('./ports/adminQuickAddRun')).toEqual([
+      path.normalize('src/app/adminViewHost.ts'),
+    ]);
+    expect(importersOf('./adminQuickAddPack')).toEqual([
+      path.normalize('src/app/adminViewHost.ts'),
+    ]);
+    const panelSource = fs.readFileSync(
+      path.join(ROOT, 'src/components/AdminQuickAddPanel.tsx'),
+      'utf8'
+    );
+    expect(panelSource).not.toMatch(/from ['"]\.\.\/app\//);
     expect(importersOf('../domain/adminQuickAdd')).toEqual([
       path.normalize('src/app/adminQuickAddPack.ts'),
       path.normalize('src/app/ports/adminQuickAddRun.ts'),
-      path.normalize('src/components/AdminQuickAddPanel.tsx'),
-      // Type-only import: erased from the build, so no admin quick-add runtime code moves with it.
-      path.normalize('src/components/adminPluginTypes.ts'),
-    ]);
-    expect(importersOf('../app/ports/adminQuickAddRun')).toEqual([
-      path.normalize('src/components/AdminQuickAddPanel.tsx'),
-    ]);
-    expect(importersOf('../app/adminQuickAddPack')).toEqual([
-      path.normalize('src/components/AdminInstallerBuildsPage.tsx'),
       path.normalize('src/components/AdminQuickAddPanel.tsx'),
     ]);
   });
