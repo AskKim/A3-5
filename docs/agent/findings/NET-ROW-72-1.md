@@ -3,6 +3,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # NET-ROW-72-1 — Developer Sync Outbox says 0 ops while queued ops exist
 
+## PART 1 — FOR HUMANS
+
+After the network came back and work was queued offline, Developer's Sync Outbox showed 0 ops while 11 ops were waiting. Reload Sync Outbox State then showed the 11 ops. This is open and not fixed.
+
+## PART 2 — FOR AI / DEVELOPERS
+
 **Date:** 2026-12-27
 **Status:** open, not fixed.
 **Repo:** `AskKim/A3-5`, base `origin/main` `1ad7b214b`

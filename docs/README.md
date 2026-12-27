@@ -127,8 +127,23 @@ A page under `rules/` is never deleted alone: deleting it deletes a rule's expla
 - [`MODULE_KEEP_OFF.md`](./agent/state/MODULE_KEEP_OFF.md) — The keep-off list: the modules that may not quietly come back, the ruling or unproven claim behind each, and defect KOFF-1 with the check that proves it (`npm run verify:keep-off`, in the normal gates).
 - [`REMAINING_WORK.md`](./agent/state/REMAINING_WORK.md) — signpost: plans, work orders and handoffs live in `AskKim/staging` `plans/`; an open plan is claimed on the wire.
 - [`V3_TAG.md`](./agent/V3_TAG.md) — what the V3 tag means now: Kim's 2026-12-14 gate (a friend imports their own herd through CSV, uses the app a day without a dead end, gets data out and in whole; CSV in and out fully at V3), the Evans and Everbreed importers after V3 and before V4, Admin/Developer durability and Back Up Now, the device bar and the 2026-12-19 firm offline-fix tag block with Kim's one phone check not yet done, the testing to the end, and what is already proved and what is not. The tag is cut and published 2026-12-21 on `AskKim/Pedigree` `release` at `baadeb2`; rows that waited for it can start.
+- [`SHAPE-72-NETWORK-ROWS-2026-12-26.md`](./agent/state/SHAPE-72-NETWORK-ROWS-2026-12-26.md) — Shape 72 network rows walk: drop, return and drop; a queue; a short hiccup. Records open defect `NET-ROW-72-1`.
 
+#### `findings/` — walk and defect records
 
+- [`AIRPLANE-SAVE-WALK-46.md`](./agent/findings/AIRPLANE-SAVE-WALK-46.md) — Shape 46 airplane-mode walk of nine saves: no typed data lost and every save succeeded.
+- [`HOME-UPDATE-READY-TWICE-1.md`](./agent/findings/HOME-UPDATE-READY-TWICE-1.md) — Home showed two App Update Ready notices after Manual Offline Mode turned off; fixed 2026-12-26.
+- [`LONG-NAMES-BIG-NUMBERS-47.md`](./agent/findings/LONG-NAMES-BIG-NUMBERS-47.md) — Shape 47 long names and big numbers: layout spill and cut-off places recorded and fixed.
+- [`NET-ROW-72-1.md`](./agent/findings/NET-ROW-72-1.md) — Developer Sync Outbox says 0 ops while queued ops exist; open, same as `QUEUE-STALE-1`.
+- [`NETWORK-WHAT-ELSE-77.md`](./agent/findings/NETWORK-WHAT-ELSE-77.md) — Shape 77 fresh-mind network walk across keeper screens; three new cases, all fixed.
+- [`OFFLINE-FIXED-CASES-75.md`](./agent/findings/OFFLINE-FIXED-CASES-75.md) — Shape 75 re-run of earlier offline fixes: four shape 71 cases reopened, the rest hold.
+- [`OFFLINE-SWITCH-RELOAD-REQUESTS-1.md`](./agent/findings/OFFLINE-SWITCH-RELOAD-REQUESTS-1.md) — Offline favicon request fixed; browser service-worker update check remains a known limit.
+- [`QUEUE-RETURN-48.md`](./agent/findings/QUEUE-RETURN-48.md) — Shape 48 network-back-after-queue walk: duplicate and loss cases; one new case recorded.
+- [`RESCUE-OFFLINE-73.md`](./agent/findings/RESCUE-OFFLINE-73.md) — Shape 73 rescue and recovery pages under a network cut: five defects, two fixed and three open.
+- [`RESTORE-REPLACE-NONANIMAL-LOSS-UNNAMED-1.md`](./agent/findings/RESTORE-REPLACE-NONANIMAL-LOSS-UNNAMED-1.md) — Restore / Replace warning named dropped animals only; follow-up fixed 2026-12-26.
+- [`SLOW-CAPTIVE-NETWORK-74-REWALK.md`](./agent/findings/SLOW-CAPTIVE-NETWORK-74-REWALK.md) — Shape 74 rewalk of slow, timed-out and captive networks: three findings, two fixed and one open.
+- [`SLOW-CAPTIVE-NETWORK-74.md`](./agent/findings/SLOW-CAPTIVE-NETWORK-74.md) — Shape 74 slow 3G and captive portal walk: saves stayed local and finished, no new defect.
+- [`UPDATE-CHAIN-NETWORK-71.md`](./agent/findings/UPDATE-CHAIN-NETWORK-71.md) — Shape 71 update chain: network loss with tab return or device wake starts the new build offline.
 
 #### `rules/` — the detail behind a one-line rule
 

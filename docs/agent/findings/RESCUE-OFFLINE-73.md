@@ -3,6 +3,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # RESCUE-OFFLINE-73 — rescue and recovery pages under a network cut
 
+## PART 1 — FOR HUMANS
+
+Shape 73 opened the rescue and recovery pages with the network cut. It records five defects: two are fixed and three remain open.
+
+## PART 2 — FOR AI / DEVELOPERS
+
 **Date:** 2026-12-27
 **Status:** open, none fixed.
 **Repo:** `AskKim/A3-5`, base `origin/main` `915411cc2` (contains `72abfe697`)

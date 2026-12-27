@@ -13,6 +13,7 @@
  */
 
 import type { CrmBindings } from './crmTypes';
+import { CrmClientPicker } from './CrmClientPicker';
 import { CrmOptionList } from './CrmOptionList';
 import { RESERVATION_STATUSES, ReservationStatus } from '../../domain/models';
 import { DialogShell } from '../DialogShell';
@@ -23,7 +24,6 @@ export function ReservationFormDialog({ bindings }: { bindings: Pick<
     CrmBindings,
     | 'availableAnimals'
     | 'breedings'
-    | 'clientById'
     | 'clientContacts'
     | 'currencyCode'
     | 'handleSaveReservationForm'
@@ -33,7 +33,7 @@ export function ReservationFormDialog({ bindings }: { bindings: Pick<
     | 'reservationSubmitLock'
     | 'setReservationDraft'
   > }) {
-  const { availableAnimals, breedings, clientById, clientContacts, currencyCode, handleSaveReservationForm, herdById, reservationDialogRef, reservationDraft, reservationSubmitLock, setReservationDraft } = bindings;
+  const { availableAnimals, breedings, clientContacts, currencyCode, handleSaveReservationForm, herdById, reservationDialogRef, reservationDraft, reservationSubmitLock, setReservationDraft } = bindings;
   return (
     <>
         {/* RESERVATION MODAL */}
@@ -98,31 +98,22 @@ export function ReservationFormDialog({ bindings }: { bindings: Pick<
                   </select>
                 </label>
 
-                <label className="space-y-1">
-                  <span className="font-semibold">Saved Client</span>
-                  <select
-                    value={reservationDraft.clientId}
-                    onChange={(e) => {
-                      const selected = clientById.get(e.target.value);
-                      setReservationDraft((prev) =>
-                        prev
-                          ? {
-                              ...prev,
-                              clientId: e.target.value,
-                              clientName: selected?.fullName || prev.clientName,
-                            }
-                          : prev
-                      );
-                    }}
-                    className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
-                  >
-                    <CrmOptionList
-                      kind="client"
-                      emptyLabel="-- Enter buyer name directly --"
-                      records={clientContacts}
-                    />
-                  </select>
-                </label>
+                <CrmClientPicker
+                  value={reservationDraft.clientId}
+                  emptyLabel="-- Enter buyer name directly --"
+                  records={clientContacts}
+                  onSelect={(clientId, clientName) =>
+                    setReservationDraft((prev) =>
+                      prev
+                        ? {
+                            ...prev,
+                            clientId,
+                            clientName: clientName || prev.clientName,
+                          }
+                        : prev
+                    )
+                  }
+                />
 
                 <label className="space-y-1">
                   <span className="font-semibold">Buyer Name *</span>

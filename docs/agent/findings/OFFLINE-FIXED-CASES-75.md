@@ -3,6 +3,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Shape 75 — offline defects fixed earlier re-run as fixed cases on the current build
 
+## PART 1 — FOR HUMANS
+
+Shape 75 re-ran offline defects fixed earlier on the current build. Four shape 71 update-chain cases are still open; the shape 47, tab-close, clock and file-name fixes hold.
+
+## PART 2 — FOR AI / DEVELOPERS
+
 **Date:** 2026-12-27
 **Repo:** `AskKim/A3-5`, base `origin/main` `19d0a1a0d`
 **Build walked:** production keeper build from `npm run build` (`dist/` served by `vite preview`), entry `assets/index-DLTW0I6L.js`, `appVersion` `0.1.0-alpha.4`, `builtAt` `2026-12-27T04:29:46.730Z`, `commit` `19d0a1a0`, `dev: false`, base `/`, 121 precache entries, 4655.96 KiB.

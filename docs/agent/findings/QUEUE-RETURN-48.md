@@ -3,6 +3,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # QUEUE-RETURN-48 — network back after a queue: duplicate and loss cases in the keeper build
 
+## PART 1 — FOR HUMANS
+
+Shape 48 looks at what happens when the network returns after work was queued offline: anything that arrives twice or is lost. It records one new case, a save whose queue entry can be lost if the app is killed mid-save, and two unproven hidden-path cases.
+
+## PART 2 — FOR AI / DEVELOPERS
+
 **Date:** 2026-12-27
 **Status:** open, 1 new case recorded; no fix.
 **Repo:** `AskKim/A3-5`, base `origin/main` `19d0a1a0d184606faa33d9bf4f306e66af98c0ee`
