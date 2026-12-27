@@ -10,6 +10,15 @@
  */
 @source "./**/*.{ts,tsx}";
 /*
+ * The admin package and its seven route-less plugin packages install from npm under
+ * `node_modules/@askkim/*` and ship compiled JavaScript. `source(none)` turns off Tailwind's own
+ * tree walk, and that walk skips `node_modules` anyway, so the scope is named here. The glob covers
+ * every `@askkim` package whatever its package name, plus the compiled output beside each `.d.ts`.
+ * A class missing from the bundle after an extraction means this path is wrong — widen it here,
+ * never add a safelist.
+ */
+@source "../node_modules/@askkim/*/**/*.{js,mjs,cjs}";
+/*
  * Tests render no UI: several assert on the stdout of a gate and quote a bracketed summary such as a
  * `verify:` line, which is a candidate but never a class. Nothing under `__tests__` can add a rule a
  * screen needs, so it is the one path this allowlist leaves out.

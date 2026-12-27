@@ -229,7 +229,7 @@ function buildFeedAllocationCostById(
       const cents =
         index === pricedAllocs.length - 1
           ? rowsTotalCents - allocatedCents
-          : Math.ceil((totalCost * alloc.quantity) / batchQty);
+          : Math.round((totalCost * alloc.quantity) / batchQty);
       allocatedCents += cents;
       costById.set(alloc.id, cents);
     });
@@ -271,6 +271,29 @@ export function computeAnimalProfitMargins(params: {
   const feedAllocationCostById = buildFeedAllocationCostById(feedAllocations, batchById);
   const rows: AnimalProfitMarginRow[] = [];
 
+  // Index once by animal so each animal reads only its own rows.
+  const addToIndex = <T>(map: Map<string, T[]>, key: unknown, item: T) => {
+    if (typeof key !== 'string') return;
+    const list = map.get(key);
+    if (list) list.push(item);
+    else map.set(key, [item]);
+  };
+  const breedingsByAnimalId = new Map<string, BreedingRecord[]>();
+  for (const b of breedings) {
+    addToIndex(breedingsByAnimalId, b.sireId, b);
+    if (b.damId !== b.sireId) addToIndex(breedingsByAnimalId, b.damId, b);
+  }
+  const ledgerByAnimalId = new Map<string, LedgerEntry[]>();
+  for (const e of ledgerEntries) addToIndex(ledgerByAnimalId, e.linkedAnimalId, e);
+  const feedAllocsByAnimalId = new Map<string, FeedAllocation[]>();
+  for (const a of feedAllocations) {
+    if (a.targetType === 'animal') addToIndex(feedAllocsByAnimalId, a.targetId, a);
+  }
+  const processingByAnimalId = new Map<string, ProcessingLog[]>();
+  for (const l of processingLogs) {
+    if (l.status !== 'Cancelled') addToIndex(processingByAnimalId, l.linkedAnimalId, l);
+  }
+
   for (const animal of animals) {
     const directSaleCents =
       (animal.status === 'Sold' || (animal.salePriceCents || 0) > 0) &&
@@ -286,7 +309,7 @@ export function computeAnimalProfitMargins(params: {
 
     let studFeesEarnedCents = 0;
     let studFeesPaidCents = 0;
-    for (const b of breedings) {
+    for (const b of breedingsByAnimalId.get(animal.id) ?? []) {
       if (!inRange(b.actualBirthDateIso || b.bredDateIso)) continue;
       const fee = safeCents(b.serviceFeeCents);
       if (fee <= 0) continue;
@@ -300,8 +323,7 @@ export function computeAnimalProfitMargins(params: {
 
     let ledgerIncomeCents = 0;
     let ledgerExpenseCents = 0;
-    for (const entry of ledgerEntries) {
-      if (entry.linkedAnimalId !== animal.id) continue;
+    for (const entry of ledgerByAnimalId.get(animal.id) ?? []) {
       if (!inRange(entry.dateIso)) continue;
       const amt = safeCents(entry.amountCents);
       if (entry.entryType === 'income') {
@@ -312,16 +334,14 @@ export function computeAnimalProfitMargins(params: {
     }
 
     let allocatedFeedCostCents = 0;
-    for (const alloc of feedAllocations) {
-      if (alloc.targetType !== 'animal' || alloc.targetId !== animal.id) continue;
+    for (const alloc of feedAllocsByAnimalId.get(animal.id) ?? []) {
       if (!inRange(alloc.dateIso)) continue;
       allocatedFeedCostCents += feedAllocationCostById.get(alloc.id) ?? 0;
     }
 
     let processingRevenueCents = 0;
     let processingCostCents = 0;
-    for (const log of processingLogs) {
-      if (log.linkedAnimalId !== animal.id || log.status === 'Cancelled') continue;
+    for (const log of processingByAnimalId.get(animal.id) ?? []) {
       if (!inRange(log.harvestDateIso || log.scheduledDateIso)) continue;
       processingCostCents += safeCents(log.processingCostCents);
       if (log.status === 'Processed') {
