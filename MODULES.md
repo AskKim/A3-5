@@ -7,13 +7,13 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 978
-- **Reusable Framework (non-content-specific):** 111 (11.3%)
+- **Total Non-Test Source Modules:** 991
+- **Reusable Framework (non-content-specific):** 111 (11.2%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 19
-- **Content-Specific Modules:** 867 (88.7%)
-  - Domain Engines (`src/domain/`): 211
+- **Content-Specific Modules:** 880 (88.8%)
+  - Domain Engines (`src/domain/`): 224
   - App Composition & Configs (`src/app/`): 64
   - Storage Adapters & Workers (`src/storage/`): 50
   - Native Bridge (`src/native/`): 1
@@ -164,9 +164,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (867)
+## 2. Content-Specific Modules (880)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (211)
+### Domain Engines & Compatibility Facades (`src/domain/`) (224)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -279,6 +279,19 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/models/breedingOutcomePatch.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/models/clientRecords.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/models/helpers.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/models/helpers/animalStatusQueries.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/models/helpers/carrierTraits.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/models/helpers/clockAndIds.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/models/helpers/dates.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/models/helpers/displayText.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/models/helpers/formDrafts.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/models/helpers/sampleData.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/models/helpers/schemaAndSnapshots.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/models/helpers/smallHelpers.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/models/helpers/species.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/models/helpers/speciesRecordCounts.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/models/helpers/statusEnums.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/models/helpers/weights.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/models/herdRecords.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/models/ledgerAndModules.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/models/primitives.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
