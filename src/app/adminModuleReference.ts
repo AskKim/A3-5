@@ -641,6 +641,17 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     hideNote:
       'Hidden by Kim’s WOOL-HIDE-1 ruling (2026-12-15): wool has many problems and is a specialty she is not qualified to assess, so the module ships hidden until it is proved right. No route: while hidden the animal-profile panel and its save/delete controls are stubbed out of the build and do not mount, the IAGARB layout leaves the pedigree print panel, and wool lines, sections and Fur/Wool document columns are omitted. Stored wool records, backups and restores stay untouched.',
   },
+  'storage-forecast': {
+    id: 'storage-forecast',
+    title: 'Storage Forecast',
+    summary:
+      'A card inside Device Storage that shows quota used, recent growth, an honest fill-up window when history supports one, and the top space contributors with safe trim links.',
+    suite: 'src/domain/__tests__/storageForecast.test.ts',
+    evidence: 'tested',
+    hideEffect: 'launcher',
+    hideNote:
+      'Hidden by Kim’s rule of 2026-12-27 for a new feature beyond a small quality-of-life item. No route: while hidden the Settings Storage section omits the card and the card module is stubbed out of the keeper build. Nothing is deleted automatically, and stored sample history stays in localStorage untouched.',
+  },
 };
 
 /** How each hide effect reads in the chart, and what it means. */

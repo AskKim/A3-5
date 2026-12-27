@@ -155,6 +155,10 @@ export const MODULE_CHANGELOG_COPY: Readonly<
     label: 'Wool & fiber harvests and IAGARB scoring',
     terms: ['Wool / Fiber', 'Wool & Fiber', 'wool harvest', 'IAGARB', 'fiber harvest'],
   },
+  'storage-forecast': {
+    label: 'Storage Forecast',
+    terms: ['Storage Forecast', 'fill up around', 'fill-up estimate'],
+  },
   cages: {
     label: 'Cages, pens & the facility board',
     terms: ['Cages & Pens', 'Cage Walkthrough', 'Cage / Pen Location', 'Cage Move', 'facility board'],
