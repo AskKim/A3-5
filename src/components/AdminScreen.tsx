@@ -73,15 +73,10 @@ const StorageStressPage = lazy(() =>
 );
 import { TeamworkViewerPage } from './TeamworkViewerPage';
 import { SimulateErrorsPage as BuiltInSimulateErrorsPage, type SimulateErrorsPageProps } from './SimulateErrorsPage';
+import type { AdminScreenPluginProps } from './AdminScreenPluginProps';
 
-interface AdminScreenProps {
-  onBackToSettings: () => void;
-  onOpenPrompts: () => void;
-  onOpenSuggestions: () => void;
-  onOpenModules: () => void;
-  onOpenWorkflows: () => void;
-  /** The live workspace, so a Lost & Found demo draws real counts. Absent only in a bare test. */
-  snapshot?: WorkspaceSnapshot;
+/** Test seams and the store port stay at the Admin screen; the package contract is the rest. */
+interface AdminScreenProps extends AdminScreenPluginProps {
   /** The store handle the Storage Stress page and Back Up / Restore Now write through. Absent only in a bare test. */
   store?: StorageStressStorePort &
     Partial<
@@ -90,8 +85,6 @@ interface AdminScreenProps {
         'hydrateSnapshotForExport' | 'recordBackupExport' | 'importJsonBackup' | 'importBackupArchiveBytes'
       >
     >;
-  /** Opens one of the routes a Lost & Found row links to. */
-  onOpenRoute?: (route: string) => void;
   /** Diagnostics hook the Admin route passes in for the Simulate errors page. */
   getDiagnosticsPort?: SimulateErrorsPageProps['getDiagnosticsPort'];
   /** Real CrashErrorBoundary the Admin route passes in for the boot panic tile. */

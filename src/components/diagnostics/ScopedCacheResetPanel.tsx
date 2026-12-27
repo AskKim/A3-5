@@ -21,11 +21,7 @@ import {
   isServiceWorkerInScope,
   partitionCachesForDeployment,
 } from '../../domain/scopedCacheFilter';
-
-interface ScopedCacheResetPanelProps {
-  readonly onRefreshStorageStatus?: () => void | Promise<unknown>;
-  readonly refreshDiagnostics?: () => Promise<void>;
-}
+import type { ScopedCacheResetPanelProps } from './ScopedCacheResetPanelPluginProps';
 
 interface ScopePreview {
   readonly cacheStorageAvailable: boolean;

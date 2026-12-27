@@ -24,30 +24,14 @@ import {
   selectAdminQuickAddIds,
   type AdminQuickAddPhoto,
 } from '../domain/adminQuickAdd';
-import type { SpeciesProfile, WorkspaceSnapshot } from '../domain/models';
 import { getStorageStressAdapter } from '../app/ports/storageStress';
 import {
   clearAdminQuickAddIds,
   writeAdminQuickAddBatch,
   type AdminQuickAddWriteAdapter,
 } from '../app/ports/adminQuickAddRun';
-import {
-  loadCachedAdminQuickAddPack,
-  type AdminQuickAddPackLoad,
-} from '../app/adminQuickAddPack';
-
-interface AdminQuickAddPanelProps {
-  readonly speciesProfile: SpeciesProfile;
-  readonly snapshot: WorkspaceSnapshot;
-  readonly onRefreshWorkspace?: () => Promise<void> | void;
-  /** Test seam: real screens use the open adapter from the Storage Stress port. */
-  readonly adapter?: AdminQuickAddWriteAdapter | null;
-  /** Test seam: real screens read the device cache only. */
-  readonly loadPack?: () => Promise<AdminQuickAddPackLoad>;
-  /** Test seam for reproducible batches. */
-  readonly now?: () => number;
-  readonly random?: () => number;
-}
+import { loadCachedAdminQuickAddPack } from '../app/adminQuickAddPack';
+import type { AdminQuickAddPanelProps } from './AdminQuickAddPluginProps';
 
 const BUTTON_CLASS = 'min-h-[38px] rounded-lg border px-3 py-1.5 text-xs font-semibold';
 const COUNT_ERROR = 'Enter 1–200.';

@@ -10,29 +10,10 @@
  * the header cannot reset state that lives in the screen.
  */
 
-import type { ReactNode } from 'react';
 import { LayoutGrid, List, Maximize2, Plus, QrCode } from 'lucide-react';
 import { HubCardHeader } from '../HubCardHeader';
-import type { SpeciesProfile } from '../../domain/models';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
-
-interface SpeciesCagesHeaderProps {
-  speciesProfile: SpeciesProfile;
-  cageCount: number;
-  index: number;
-  overCapacityCount: number;
-  shouldShowOverCapacityAlert: boolean;
-  maintenanceDueOrOverdue: number;
-  lowFeedPens: number;
-  totalOccupants: number;
-  viewMode: 'board' | 'list';
-  onChangeViewMode: (mode: 'board' | 'list') => void;
-  onExpandBoard: () => void;
-  onPrintQrCards: () => void;
-  showNewCageForm: boolean;
-  onToggleNewCageForm: () => void;
-  reorderControls: ReactNode;
-}
+import type { SpeciesCagesHeaderProps } from './SpeciesCagesHeaderPluginProps';
 
 export function SpeciesCagesHeader({
   speciesProfile,

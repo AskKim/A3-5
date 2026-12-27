@@ -34,9 +34,11 @@ import {
   filterAndSortVetPdfEntries,
   findMatchingRestrictedWikiSource,
   getHealthWikiLinksForSpecies,
-  HealthWikiReference,
   isPdfFileName,
   MAX_VET_PDF_PREVIEW_BYTES,
+} from '../domain/healthReference';
+import type {
+  HealthWikiReference,
   PreferredWikiSource,
   RestrictedWikiSource,
   VetDocFileEntry,
@@ -70,14 +72,18 @@ import {
   subscribePreferredWikiSourcesChange,
   subscribeRestrictedWikiSourcesChange,
   subscribeVetDocsMetaChange,
-  VetDocsFolderStatus,
 } from '../app/ports/vetDocsFolder';
+import type { VetDocsFolderStatus } from '../app/ports/vetDocsFolder';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { downloadBlobDirect } from '@utils/webFileActions';
 import { DialogShell } from './DialogShell';
 import { ModuleBadge } from './ModuleBadgeInspector';
 import { HealthWikiCardsSection } from './settings-sync/HealthReferenceCards';
+import type {
+  HealthReferenceModalProps,
+  HealthReferencePanelProps,
+} from './HealthReferencePanelPluginProps';
 
 function fieldLengthHint(value: string, max: number): string {
   const remaining = Math.max(0, max - value.length);
@@ -93,12 +99,6 @@ interface ActivePdfPreview {
   sizeBytes: number;
   objectUrl: string;
   blob: Blob;
-}
-
-interface HealthReferencePanelProps {
-  speciesName: string;
-  initialSection?: 'all' | 'wikis' | 'pdfs';
-  onStatusNotice?: (msg: string) => void;
 }
 
 export function HealthReferencePanel({
@@ -1067,13 +1067,6 @@ export function HealthReferencePanel({
       )}
     </div>
   );
-}
-
-interface HealthReferenceModalProps {
-  speciesName: string;
-  initialSection?: 'all' | 'wikis' | 'pdfs';
-  onStatusNotice?: (msg: string) => void;
-  onClose: () => void;
 }
 
 export function HealthReferenceModal({

@@ -28,18 +28,12 @@ import { nowIsoUtc } from '../../domain/models';
 import { getSafeLocalStorage } from '../../app/ports/storageProbes';
 import { routeHrefFor } from '@domain/routePaths';
 import type { AnimalPhoto } from '../../domain/models';
-import type { StorageProtectionStatus } from '../../app/ports/storageProtection';
 import { CLASSES } from './settingsClasses';
+import type { StorageForecastCardProps } from './StorageForecastCardPluginProps';
+
+export type { StorageForecastCardProps } from './StorageForecastCardPluginProps';
 
 const STORAGE_FORECAST_SAMPLES_KEY = 'pedigree.storageForecast.samples.v1';
-
-export interface StorageForecastCardProps {
-  readonly storageStatus: StorageProtectionStatus | null;
-  readonly allPhotos: readonly AnimalPhoto[];
-  readonly totalStoredPhotoBytes: number;
-  readonly totalWorkspaceRecords: number;
-  readonly onOpenImportExportHub?: (section?: 'backup') => void;
-}
 
 function readForecastSamples(): StorageForecastSample[] {
   const ls = getSafeLocalStorage();
