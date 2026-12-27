@@ -114,6 +114,7 @@ import {
   upsertYouthProjectBookRow,
 } from './sqliteRowWriters';
 import {
+  assertSnapshotWriteRowLimits,
   mapAnimalRow,
   queryObjectBatchesFromDb,
   queryObjectsFromDb,
@@ -890,6 +891,14 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
       : idbSet(IDB_FALLBACK_SNAPSHOT_KEY, mirror, purgePrimaryQuotaCaches);
   }
 
+  private prepareSqliteBytesForWrite(db: Database): Uint8Array {
+    assertSnapshotWriteRowLimits(db);
+    const bytes = db.export();
+    const fileCheck = validateSqliteFileHeader(bytes, IDB_PRIMARY_KEY);
+    if (!fileCheck.ok) throw new Error(fileCheck.error);
+    return bytes;
+  }
+
   private async persistToDiskLocked(
     preloadedSnapshot?: WorkspaceSnapshot,
     reason?: string,
@@ -908,6 +917,10 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
       });
       return;
     }
+
+    // Refuse a write that would leave a workspace the next open cannot read, before any disk write.
+    const sqliteBytes = this.db ? this.prepareSqliteBytesForWrite(this.db) : null;
+    if (sqliteBytes) recordDatabaseBytesWritten(sqliteBytes.byteLength);
 
     const persisted = await this.readPersistedWriteEpoch();
     const nextEpoch = Math.max(persisted.epoch, this.loadedEpoch) + 1;
@@ -936,10 +949,8 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
     };
     try {
       if (this.backingStore) {
-        if (this.db) {
-          const bytes = this.db.export();
-          recordDatabaseBytesWritten(bytes.byteLength);
-          await this.backingStore.setItem(IDB_PRIMARY_KEY, bytes);
+        if (sqliteBytes) {
+          await this.backingStore.setItem(IDB_PRIMARY_KEY, sqliteBytes);
           primaryCommitted = true;
           await writeEpochMeta(() =>
             this.backingStore!.setItem(IDB_WRITE_EPOCH_KEY, JSON.stringify(epochMeta))
@@ -957,12 +968,10 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
         if (hasStorageOperation(this.backingStore, 'flush')) {
           await this.backingStore.flush?.();
         }
-      } else if (this.db) {
-        const bytes = this.db.export();
-        recordDatabaseBytesWritten(bytes.byteLength);
+      } else if (sqliteBytes) {
         // The one save path: it writes, reads the file back, compares, and only then reports saved.
         // A save that does not hold throws, and the caller names the failure on screen.
-        await writeDatabaseBytes(bytes, reason ?? 'persistToDisk');
+        await writeDatabaseBytes(sqliteBytes, reason ?? 'persistToDisk');
         primaryCommitted = true;
         await writeEpochMeta(() =>
           idbSetAtomic([{ key: IDB_WRITE_EPOCH_KEY, value: epochMeta }], purgePrimaryQuotaCaches)

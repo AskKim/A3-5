@@ -32,7 +32,7 @@ import {
   Sprout,
   Upload,
 } from 'lucide-react';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { type WorkspaceSettings, type WorkspaceSnapshot } from '../domain/models';
 import { SLUG_NON_ALNUM_PATTERN } from '../domain/inputSanitization';
 import {
@@ -43,6 +43,7 @@ import {
 import { clearFormDraft, readFormDraft, writeFormDraft } from '../domain/models/helpers';
 import type { DeviceCapabilityController } from '../app/ports/deviceCapabilityDetector';
 import { isAppRouteEnabled } from '../app/ModuleHider';
+import { usePlatformBridge } from '../app/PlatformBridgeContext';
 import { UI_YIELD_MS } from '@utils/timingConstants';
 import { DeviceCapabilityCard } from './DeviceCapabilityCard';
 import { WelcomeBackPanel } from './WelcomeBackPanel';
@@ -147,6 +148,10 @@ export function GettingStartedScreen({
   const nameInputId = useId();
   const headingRef = useRef<HTMLHeadingElement | null>(null);
   const sectionRef = useRef<HTMLElement | null>(null);
+  const activeBridge = usePlatformBridge();
+  const isNativeBridge = activeBridge.getCapabilities().hasNativeBridge;
+  const setupHistoryInitializedRef = useRef(false);
+  const pendingHistoryBackRef = useRef(false);
 
   const profiles = snapshot.speciesProfiles;
 
@@ -330,6 +335,104 @@ export function GettingStartedScreen({
     writeFormDraft('getting-started', { step, workspaceName, selected, mode });
   }, [step, workspaceName, selected, mode]);
 
+  const pushSetupHistoryEntry = useCallback(
+    (targetStep: 1 | 2 | 3) => {
+      if (isNativeBridge || typeof window === 'undefined') return;
+      try {
+        const currentState =
+          window.history.state && typeof window.history.state === 'object'
+            ? (window.history.state as Record<string, unknown>)
+            : {};
+        window.history.pushState(
+          { ...currentState, pedigreeSetupStep: targetStep },
+          '',
+          window.location.href
+        );
+      } catch {
+        // Ignore history restriction; the Back button still moves one step.
+      }
+    },
+    [isNativeBridge]
+  );
+
+  // A restored draft on step 2 or 3 gets one history entry for each step above 1, so browser
+  // Back always has somewhere to land inside the wizard. A reload already holds those entries.
+  useEffect(() => {
+    if (setupHistoryInitializedRef.current) return;
+    setupHistoryInitializedRef.current = true;
+    if (isNativeBridge || typeof window === 'undefined') return;
+    const currentState =
+      window.history.state && typeof window.history.state === 'object'
+        ? (window.history.state as Record<string, unknown>)
+        : {};
+    const recordedStep = currentState.pedigreeSetupStep;
+    if (step > 1 && recordedStep === step) return;
+    if ('pedigreeSetupStep' in currentState) {
+      const nextState = { ...currentState };
+      delete nextState.pedigreeSetupStep;
+      try {
+        window.history.replaceState(nextState, '', window.location.href);
+      } catch {
+        // Ignore history restriction.
+      }
+    }
+    for (let next = 2; next <= step; next += 1) {
+      pushSetupHistoryEntry(next as 1 | 2 | 3);
+    }
+  }, [isNativeBridge, pushSetupHistoryEntry, step]);
+
+  const advanceToStep = (targetStep: 1 | 2 | 3) => {
+    if (targetStep <= step) return;
+    setStep(targetStep);
+    pushSetupHistoryEntry(targetStep);
+  };
+
+  const stepBack = useCallback((): boolean => {
+    if (busy) return true;
+    if (step <= 1) return false;
+    const previousStep = (step - 1) as 1 | 2 | 3;
+    if (!isNativeBridge && typeof window !== 'undefined') {
+      const state = window.history.state as { pedigreeSetupStep?: unknown } | null;
+      if (state && state.pedigreeSetupStep === step) {
+        setStep(previousStep);
+        pendingHistoryBackRef.current = true;
+        try {
+          window.history.back();
+        } catch {
+          // History call blocked: keep the step change already made.
+          pendingHistoryBackRef.current = false;
+        }
+        return true;
+      }
+    }
+    setStep(previousStep);
+    return true;
+  }, [busy, isNativeBridge, step]);
+
+  useEffect(() => {
+    if (isNativeBridge || typeof window === 'undefined') return;
+    const onSetupPopState = (event: PopStateEvent) => {
+      if (pendingHistoryBackRef.current) {
+        pendingHistoryBackRef.current = false;
+        return;
+      }
+      const state = event.state as { pedigreeSetupStep?: unknown } | null;
+      const nextStep = state?.pedigreeSetupStep;
+      if (nextStep === 2 || nextStep === 3) {
+        setStep(nextStep);
+        return;
+      }
+      setStep((current) => (current === 1 ? current : 1));
+    };
+    window.addEventListener('popstate', onSetupPopState);
+    return () => window.removeEventListener('popstate', onSetupPopState);
+  }, [isNativeBridge]);
+
+  useEffect(() => {
+    if (step <= 1) return;
+    return activeBridge.registerBackHandler(() => stepBack(), 20);
+  }, [activeBridge, step, stepBack]);
+
   const finishOnboarding = async (chosenMode: 'sample' | 'empty' | 'import') => {
     if (busy) return;
     setBusy(true);
@@ -357,13 +460,13 @@ export function GettingStartedScreen({
     if (step === 1) {
       // Accept the default name and move on; the species and start cards are untouched.
       setWorkspaceName('');
-      setStep(2);
+      advanceToStep(2);
       return;
     }
     if (step === 2) {
       // Accept the default species and move on; the farm name and start mode are untouched.
       setSelected(defaultSpeciesNames(profiles));
-      setStep(3);
+      advanceToStep(3);
       return;
     }
     if (estimatesPending || selected.length === 0) return;
@@ -667,7 +770,7 @@ export function GettingStartedScreen({
               </label>
             </fieldset>
             <p className={SHARED_CLASS_4}>
-              You can add or remove sample data at any time from Home or Settings.
+              You can remove sample data at any time from Home or Settings.
             </p>
           </div>
         )}
@@ -675,7 +778,9 @@ export function GettingStartedScreen({
         <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
           <button
             type="button"
-            onClick={() => setStep((prev) => (prev === 1 ? 1 : ((prev - 1) as 1 | 2 | 3)))}
+            onClick={() => {
+              stepBack();
+            }}
             disabled={step === 1 || busy}
             className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-40"
           >
@@ -685,7 +790,7 @@ export function GettingStartedScreen({
           {step < 3 ? (
             <button
               type="button"
-              onClick={() => setStep((prev) => ((prev + 1) as 1 | 2 | 3))}
+              onClick={() => advanceToStep((step + 1) as 1 | 2 | 3)}
               disabled={step === 2 && selected.length === 0}
               className={SHARED_CLASS_1}
             >

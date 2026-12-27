@@ -70,8 +70,12 @@ function countNonSeedIds(rows: readonly { id: string }[] | undefined): number {
  */
 export function evaluateSetupState(snapshot: WorkspaceSnapshot): SetupState {
   const sampleManagedIds = collectSampleManagedAnimalIds(snapshot.animals);
-  const sampleAnimalCount = snapshot.animals.filter(
-    (animal) => isSampleTestingId(animal.id) || sampleManagedIds.has(animal.id)
+  const managedSampleAnimalCount = snapshot.animals.filter((animal) =>
+    sampleManagedIds.has(animal.id)
+  ).length;
+  // Banner and confirmation counts match the rows sample cleanup removes: only `seed-` animals.
+  const sampleAnimalCount = snapshot.animals.filter((animal) =>
+    isSampleTestingId(animal.id)
   ).length;
 
   const sampleSpeciesNames = snapshot.speciesProfiles
@@ -98,7 +102,7 @@ export function evaluateSetupState(snapshot: WorkspaceSnapshot): SetupState {
 
   const realRecordCount =
     snapshot.animals.length -
-    sampleAnimalCount +
+    managedSampleAnimalCount +
     countNonSeedIds(snapshot.breedings) +
     countNonSeedIds(snapshot.cages) +
     countNonSeedIds(snapshot.tasks) +

@@ -19,6 +19,18 @@ import { loadOnboarding, loadSampleData, loadSyncAndExports, runMutation } from 
 import type { WorkspaceRoute } from './workspaceRoutes';
 import type { GettingStartedChoice, GettingStartedSaveOutcome, SpeciesDataActionsDeps } from './speciesDataTypes';
 import { resolveOpeningPreviewGenerations } from '../../domain/pedigreeDepthRules';
+import { hasNonTestingWorkspaceData } from '../../domain/backupStatus';
+import {
+  diffSnapshotsToSyncOperations,
+  type SyncConflictEntry,
+  type SyncOperation,
+} from '../../domain/syncOutbox';
+import {
+  deleteSyncConflictsFromIdb,
+  loadAllSyncConflictsFromIdb,
+  loadAllSyncOperationsFromIdb,
+  replaceSyncOperationsInIdb,
+} from '../../storage/localSyncChannels';
 import { clearPhotoCache, forgetPhoto } from './usePhotoCache';
 
 type SampleBundle = NonNullable<
@@ -121,8 +133,9 @@ async function writeSampleLoad(
 ): Promise<void> {
   try {
     const settings = sampleLoadSettings(deps, current, bundles, allSpecies);
-    // Safety backup first; it throws when copies were needed and none landed, stopping the load.
-    await deps.saveSafetyRollingBackup(current);
+    // A sample-only workspace holds nothing a keeper needs to recover, so loading again skips the
+    // extra safety copy. Keeper records still need the backup first; it throws when none landed.
+    if (hasNonTestingWorkspaceData(current)) await deps.saveSafetyRollingBackup(current);
     const next = await mergeSampleBundles({ ...current, settings }, bundles, includeFeed);
     await requireAdapter(deps.adapterRef).replaceSnapshot(next);
     await deps.reloadFromAdapter();
@@ -252,6 +265,13 @@ export async function completeGettingStartedAction(
     try {
       const { buildSetupCompletionPatch, selectPresetSpeciesProfiles } = await loadOnboarding();
       const ts = deps.nowIsoUtc();
+      const speciesProfiles = selectPresetSpeciesProfiles(
+        currentSnapshot,
+        choice.speciesNames
+      );
+      const defaultSpeciesKept = speciesProfiles.some((profile) =>
+        isSameSpecies(profile.name, currentSnapshot.settings.defaultSpecies)
+      );
       const settings: WorkspaceSettings = {
         ...currentSnapshot.settings,
         ...buildSetupCompletionPatch({
@@ -259,12 +279,11 @@ export async function completeGettingStartedAction(
           mode: choice.mode,
           completedAtIso: ts,
         }),
+        defaultSpecies: defaultSpeciesKept
+          ? currentSnapshot.settings.defaultSpecies
+          : speciesProfiles[0]?.name ?? currentSnapshot.settings.defaultSpecies,
         updatedAt: ts,
       };
-      const speciesProfiles = selectPresetSpeciesProfiles(
-        currentSnapshot,
-        choice.speciesNames
-      );
       let nextSnapshot: WorkspaceSnapshot = {
         ...currentSnapshot,
         settings,
@@ -274,7 +293,9 @@ export async function completeGettingStartedAction(
       if (choice.mode === 'sample') {
         const { bundles } = await buildFilteredSampleBundles(currentSnapshot, speciesProfiles);
         if (bundles.length > 0) {
-          await deps.saveSafetyRollingBackup(currentSnapshot);
+          if (hasNonTestingWorkspaceData(currentSnapshot)) {
+            await deps.saveSafetyRollingBackup(currentSnapshot);
+          }
           nextSnapshot = await mergeSampleBundles(
             nextSnapshot,
             bundles,
@@ -483,7 +504,99 @@ export function clearSelectionForRemovedAnimals(
   }
 }
 
-/** Safety backup, one write, photo/selection cleanup and the toast — every purge door's ending. */
+function syncEntityKey(op: Pick<SyncOperation, 'entity_type' | 'entity_uuid'>): string {
+  return `${op.entity_type}::${op.entity_uuid}`;
+}
+
+function snapshotRecordIds(snapshot: WorkspaceSnapshot): Set<string> {
+  const ids = new Set<string>();
+  for (const value of Object.values(snapshot)) {
+    if (!Array.isArray(value)) continue;
+    for (const row of value) {
+      if (row && typeof row === 'object' && typeof (row as { id?: unknown }).id === 'string') {
+        ids.add((row as { id: string }).id);
+      }
+    }
+  }
+  return ids;
+}
+
+function mentionsAnyId(value: unknown, ids: ReadonlySet<string>): boolean {
+  if (typeof value === 'string') return ids.has(value);
+  if (Array.isArray(value)) return value.some((item) => mentionsAnyId(item, ids));
+  if (value && typeof value === 'object') {
+    return Object.values(value as Record<string, unknown>).some((item) =>
+      mentionsAnyId(item, ids)
+    );
+  }
+  return false;
+}
+
+function conflictOnlyMentionsRemovedIds(
+  conflict: SyncConflictEntry,
+  removedIds: ReadonlySet<string>,
+  keptIds: ReadonlySet<string>
+): boolean {
+  const mentionsRemoved =
+    removedIds.has(conflict.entity_uuid) ||
+    mentionsAnyId(conflict.winning_value, removedIds) ||
+    mentionsAnyId(conflict.losing_value, removedIds);
+  if (!mentionsRemoved) return false;
+  const mentionsKept =
+    keptIds.has(conflict.entity_uuid) ||
+    mentionsAnyId(conflict.winning_value, keptIds) ||
+    mentionsAnyId(conflict.losing_value, keptIds);
+  return !mentionsKept;
+}
+
+/**
+ * Reconciles the sync outbox and conflict review log with a purge: new delete and cleared-link ops
+ * are queued, old create/edit ops for removed rows are dropped, and conflict rows that only mention
+ * removed records are pruned. Pending ops for kept records are never dropped.
+ */
+async function reconcilePurgeSyncState(
+  deps: SpeciesDataActionsDeps,
+  current: WorkspaceSnapshot,
+  next: WorkspaceSnapshot
+): Promise<void> {
+  const ops = diffSnapshotsToSyncOperations({
+    previous: current,
+    next,
+    deviceId: deps.deviceId,
+    nextCounter: deps.allocateNextLogicalCounter,
+    timestamp: deps.nowIsoUtc(),
+  });
+  if (ops.length === 0) return;
+  const deleteOps = ops.filter((op) => op.field_name === '__delete__');
+  const removedKeys = new Set(deleteOps.map(syncEntityKey));
+  const removedIds = new Set(deleteOps.map((op) => op.entity_uuid));
+
+  // Recording the new delete and field ops also advances the max-rev index for every touched row.
+  await deps.recordOutboxOps(ops);
+
+  const opIds = new Set(ops.map((op) => op.op_id));
+  const durableOps = await loadAllSyncOperationsFromIdb();
+  const landedOps = durableOps.filter((op) => opIds.has(op.op_id));
+  if (landedOps.length === ops.length) {
+    const keptOps = durableOps.filter(
+      (op) => !opIds.has(op.op_id) && !removedKeys.has(syncEntityKey(op))
+    );
+    if (keptOps.length !== durableOps.length - landedOps.length) {
+      await replaceSyncOperationsInIdb([...keptOps, ...landedOps]);
+    }
+  }
+
+  if (removedIds.size > 0) {
+    const keptIds = snapshotRecordIds(next);
+    const conflicts = await loadAllSyncConflictsFromIdb();
+    const pruneIds = conflicts
+      .filter((conflict) => conflictOnlyMentionsRemovedIds(conflict, removedIds, keptIds))
+      .map((conflict) => conflict.conflict_id);
+    if (pruneIds.length > 0) await deleteSyncConflictsFromIdb(pruneIds);
+  }
+}
+
+/** Safety backup, one write, sync cleanup, photo/selection cleanup and the toast — every purge door's ending. */
 export async function writePurgedSnapshot(
   deps: SpeciesDataActionsDeps,
   current: WorkspaceSnapshot,
@@ -494,6 +607,7 @@ export async function writePurgedSnapshot(
   try {
     await deps.saveSafetyRollingBackup(current);
     await requireAdapter(deps.adapterRef).replaceSnapshot(result.nextSnapshot);
+    await reconcilePurgeSyncState(deps, current, result.nextSnapshot);
     forgetRemovedPhotos(deps, current, result.nextSnapshot);
     clearSelectionForRemovedAnimals(deps, result.removedAnimalIds);
     await deps.reloadFromAdapter();

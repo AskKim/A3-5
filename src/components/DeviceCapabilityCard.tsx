@@ -663,8 +663,8 @@ export function DeviceCapabilityCard({
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/60 text-[11px] font-semibold text-[var(--workspace-ink)]">
               <CheckCircle2 className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
               {photoOffNotice
-                ? 'Low-memory protection active (Photos off · 3-Gen default)'
-                : 'Low-memory protection active (Compact photos · 3-Gen default)'}
+                ? 'Low-memory protection active (Photos off · 5-Gen default)'
+                : 'Low-memory protection active (Compact photos · 5-Gen default)'}
             </span>
           )}
 

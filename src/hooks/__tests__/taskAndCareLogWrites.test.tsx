@@ -238,11 +238,12 @@ describe('Care log writes', () => {
     expect(view.result.current.statusMessage).toBe('Weight Check logged.');
   });
 
-  it('logs an entry for an animal that is no longer in the barn without touching animals', async () => {
-    const { view } = await bootStore();
+  it('refuses an entry for an animal that is no longer in the barn and saves nothing', async () => {
+    const { view, adapter } = await bootStore();
+    let ok = true;
 
     await act(async () => {
-      await view.result.current.addCareLog({
+      ok = await view.result.current.addCareLog({
         species: 'Rabbit',
         animalId: 'ghost-animal',
         dateIso: '2026-02-02',
@@ -254,9 +255,11 @@ describe('Care log writes', () => {
       });
     });
 
-    expect(view.result.current.snapshot?.careLogs).toHaveLength(1);
+    expect(ok).toBe(false);
+    expect(adapter.read().careLogs).toHaveLength(0);
+    expect(view.result.current.snapshot?.careLogs).toHaveLength(0);
     expect(view.result.current.snapshot?.animals).toHaveLength(0);
-    expect(view.result.current.statusMessage).toBe('Health / Vet logged.');
+    expect(view.result.current.statusMessage ?? '').not.toContain('logged');
   });
 
   it('reports a refused care-log write without adding the entry', async () => {

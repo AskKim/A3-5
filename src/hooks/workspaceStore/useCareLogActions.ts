@@ -96,7 +96,8 @@ export async function addCareLogAction(
     const adapter = deps.adapterRef.current;
     if (!currentSnapshot || !adapter) return false;
     const animal = currentSnapshot.animals.find((a) => a.id === draft.animalId);
-    if (animal && recordDateRefusalMessage(draft.dateIso, animal.birthDateIso)) {
+    if (!animal) return false;
+    if (recordDateRefusalMessage(draft.dateIso, animal.birthDateIso)) {
       return false;
     }
     const ts = getAdjustedNowIsoUtc();
@@ -111,7 +112,7 @@ export async function addCareLogAction(
     try {
       await pending.b('save', currentSnapshot);
       let nextAnimal: Animal | undefined;
-      if (animal && draft.weightGrams > 0) {
+      if (draft.weightGrams > 0) {
         const animalRev = deps.nextEntityRev(animal.id, animal._rev);
         // A logged show leg stays in its CareLog only: `computeAnimalShowSummary` is the one rule
         // that counts it beside show results, so `Animal.legsCount` is never incremented here.
@@ -149,7 +150,7 @@ export async function addCareLogAction(
         recordRev: 1,
       });
 
-      if (animal && nextAnimal) {
+      if (nextAnimal) {
         ops.push(
           ...diffEntityFieldsToOperations({
             entityType: 'animal',
