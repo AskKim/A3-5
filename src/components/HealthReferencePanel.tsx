@@ -47,6 +47,13 @@ import {
 import { formatByteSizePure } from '../domain/imageOptimizationSpec';
 import { sanitizeFileName, validateUploadFileSize } from '../domain/inputSanitization';
 import { formatIsoDateForDisplay } from '../domain/models';
+import { usePlatformBridge } from '@app/PlatformBridgeContext';
+import * as vetDocsPort from '../app/ports/vetDocsFolder';
+import {
+  MANUAL_OFFLINE_LINK_MESSAGE,
+  useConnectivityStatus,
+} from '../app/ports/storageProtection';
+import { downloadBlobDirect } from '@utils/webFileActions';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { DialogShell } from './DialogShell';
@@ -1122,7 +1129,10 @@ export function HealthReferencePanel({
   );
 }
 
-export interface HealthReferenceModalProps extends HealthReferencePanelProps {
+export interface HealthReferenceModalProps {
+  speciesName: string;
+  initialSection?: 'all' | 'wikis' | 'pdfs';
+  onStatusNotice?: (msg: string) => void;
   onClose: () => void;
 }
 
@@ -1130,13 +1140,10 @@ export function HealthReferenceModal({
   speciesName,
   initialSection = 'all',
   onStatusNotice,
-  isOnline,
-  offlineLinkMessage,
-  vetDocs,
-  openExternalUrl,
-  downloadPdf,
   onClose,
 }: HealthReferenceModalProps) {
+  const connectivity = useConnectivityStatus();
+  const platformBridge = usePlatformBridge();
   const dialogRef = useAccessibleDialog<HTMLDivElement>({
     isOpen: true,
     onClose,
@@ -1174,11 +1181,13 @@ export function HealthReferenceModal({
           speciesName={speciesName}
           initialSection={initialSection}
           onStatusNotice={onStatusNotice}
-          isOnline={isOnline}
-          offlineLinkMessage={offlineLinkMessage}
-          vetDocs={vetDocs}
-          openExternalUrl={openExternalUrl}
-          downloadPdf={downloadPdf}
+          isOnline={connectivity.navigatorOnline}
+          offlineLinkMessage={MANUAL_OFFLINE_LINK_MESSAGE}
+          vetDocs={vetDocsPort}
+          openExternalUrl={(url, purpose) =>
+            Boolean(platformBridge.openExternalUrl?.(url, purpose))
+          }
+          downloadPdf={(fileName, blob) => downloadBlobDirect(fileName, blob)}
         />
       </DialogShell>
     </div>

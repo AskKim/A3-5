@@ -864,12 +864,7 @@ describe('HealthReferencePanel veterinary PDF folder', () => {
   it('renders only the requested section in the modal and closes by button and backdrop', () => {
     const onClose = vi.fn();
     const { unmount } = render(
-      <HealthReferenceModal
-        speciesName={speciesName}
-        initialSection="pdfs"
-        onClose={onClose}
-        {...hostProps()}
-      />
+      <HealthReferenceModal speciesName={speciesName} initialSection="pdfs" onClose={onClose} />
     );
     expect(
       screen.getByRole('dialog', {
@@ -882,9 +877,7 @@ describe('HealthReferencePanel veterinary PDF folder', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
     unmount();
 
-    render(
-      <HealthReferenceModal speciesName={speciesName} onClose={onClose} {...hostProps()} />
-    );
+    render(<HealthReferenceModal speciesName={speciesName} onClose={onClose} />);
     const dialog = screen.getByRole('dialog');
     fireEvent.mouseDown(dialog.parentElement as HTMLElement);
     expect(onClose).toHaveBeenCalledTimes(2);
