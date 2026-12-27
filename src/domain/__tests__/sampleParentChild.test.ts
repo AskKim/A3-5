@@ -36,14 +36,14 @@ function linkedSnapshot() {
 }
 
 describe('sample-managed child of a sample parent', () => {
-  it('counts the linked child as sample data and leaves it out of real counts before cleanup', () => {
+  it('counts only seed rows for removal and keeps the linked child in sample-managed checks', () => {
     const snapshot = linkedSnapshot();
 
-    expect(countSpeciesTestingAnimals(snapshot, 'Rabbit')).toBe(4);
-    expect(countSpeciesTestingRecords(snapshot, 'Rabbit')).toBe(4);
+    expect(countSpeciesTestingAnimals(snapshot, 'Rabbit')).toBe(2);
+    expect(countSpeciesTestingRecords(snapshot, 'Rabbit')).toBe(2);
     const setup = evaluateSetupState(snapshot);
-    expect(setup.sampleAnimalCount).toBe(4);
-    expect(setup.sampleRecordCount).toBe(4);
+    expect(setup.sampleAnimalCount).toBe(2);
+    expect(setup.sampleRecordCount).toBe(2);
     expect(setup.realRecordCount).toBe(1);
 
     const nudges = evaluateSampleDataNudges(snapshot);
@@ -56,7 +56,7 @@ describe('sample-managed child of a sample parent', () => {
     });
 
     const testing = countSpeciesRecordBreakdown(snapshot, 'Rabbit', 'testing');
-    expect(testing.animals).toBe(4);
+    expect(testing.animals).toBe(2);
     expect(countSpeciesRecordBreakdown(snapshot, 'Rabbit', 'non-testing').animals).toBe(1);
   });
 
@@ -139,8 +139,8 @@ describe('sample-managed child of a sample parent', () => {
       ],
     });
 
-    expect(countSpeciesTestingAnimals(snapshot, 'Rabbit')).toBe(6);
-    expect(evaluateSetupState(snapshot).sampleAnimalCount).toBe(6);
+    expect(countSpeciesTestingAnimals(snapshot, 'Rabbit')).toBe(1);
+    expect(evaluateSetupState(snapshot).sampleAnimalCount).toBe(1);
     expect(evaluateSampleDataNudges(snapshot).sampleAnimalCount).toBe(6);
 
     const excluded = JSON.parse(

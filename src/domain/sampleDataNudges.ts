@@ -124,7 +124,7 @@ export function evaluateSampleDataNudges(snapshot: WorkspaceSnapshot): SampleDat
   const seedCount = (items: readonly { id: string }[] | undefined) =>
     (items || []).filter((row) => isSampleTestingId(row.id)).length;
   const removalCounts = {
-    animals: sampleManagedIds.size,
+    animals: seedCount(snapshot.animals),
     breedings: seedCount(snapshot.breedings),
     tasks: seedCount(snapshot.tasks),
     photos: seedCount(snapshot.animalPhotos),

@@ -425,23 +425,19 @@ function sumBreakdownCounts(counts: Omit<SpeciesRecordBreakdown, 'total'>): numb
 function buildSpeciesRecordBreakdowns(
   snapshot: WorkspaceSnapshot,
   speciesName: string
-): { all: SpeciesRecordBreakdown; testing: SpeciesRecordBreakdown } {
+): {
+  all: SpeciesRecordBreakdown;
+  testing: SpeciesRecordBreakdown;
+  nonTesting: SpeciesRecordBreakdown;
+} {
   const sampleManagedIds = collectSampleManagedAnimalIds(snapshot.animals);
-  const seedAnimalIds = new Set(
-    snapshot.animals
-      .filter((a) => isSameSpecies(a.species, speciesName) && sampleManagedIds.has(a.id))
-      .map((a) => a.id)
-  );
-  const seedBreedingIds = new Set(
-    snapshot.breedings
-      .filter((b) => isSameSpecies(b.species, speciesName) && isSampleTestingId(b.id))
-      .map((b) => b.id)
-  );
-  const seedFeedBatchIds = new Set(
-    (snapshot.feedBatches ?? [])
-      .filter((f) => isSameSpecies(f.species, speciesName) && isSampleTestingId(f.id))
-      .map((f) => f.id)
-  );
+  // Keeper animals still linked to a sample parent survive both sample and non-testing purges.
+  const managedNonSeedAnimals = snapshot.animals.filter(
+    (a) =>
+      isSameSpecies(a.species, speciesName) &&
+      !isSampleTestingId(a.id) &&
+      sampleManagedIds.has(a.id)
+  ).length;
   const ofSpecies = (items?: readonly { species?: string }[]) =>
     (items ?? []).filter((item) => isSameSpecies(item.species, speciesName)).length;
   const ofTesting = (items?: readonly { id?: string; species?: string }[]) =>
@@ -477,90 +473,45 @@ function buildSpeciesRecordBreakdowns(
     'judgeExpenses',
   ] as const;
   const allCounts = {} as Omit<SpeciesRecordBreakdown, 'total'>;
+  const testingCounts = {} as Omit<SpeciesRecordBreakdown, 'total'>;
+  const nonTestingCounts = {} as Omit<SpeciesRecordBreakdown, 'total'>;
   for (const key of allKeys) {
     const field = key === 'chores' ? 'tasks' : key === 'photos' ? 'animalPhotos' : key;
     allCounts[key] = ofSpecies(source[field]);
-  }
-
-  const testingCounts = {
-    // Only the sample animals the purge will actually remove: an animal the keeper has saved is
-    // theirs, so it is not counted here and the "Remove N sample records" number stays true.
-    animals: seedAnimalIds.size,
-    breedings: seedBreedingIds.size,
-    chores: snapshot.tasks.filter(
-      (t) =>
-        isSameSpecies(t.species, speciesName) &&
-        (isSampleTestingId(t.id) ||
-          seedAnimalIds.has(t.linkedAnimalId) ||
-          seedBreedingIds.has(t.linkedBreedingId))
-    ).length,
-    photos: (snapshot.animalPhotos ?? []).filter(
-      (p) =>
-        isSameSpecies(p.species, speciesName) &&
-        (isSampleTestingId(p.id) || seedAnimalIds.has(p.animalId))
-    ).length,
-    careLogs: (snapshot.careLogs ?? []).filter(
-      (l) =>
-        isSameSpecies(l.species, speciesName) &&
-        (isSampleTestingId(l.id) || seedAnimalIds.has(l.animalId))
-    ).length,
-    feedBatches: seedFeedBatchIds.size,
-    feedAllocations: (snapshot.feedAllocations ?? []).filter(
-      (fa) =>
-        isSameSpecies(fa.species, speciesName) &&
-        (isSampleTestingId(fa.id) || seedFeedBatchIds.has(fa.feedBatchId))
-    ).length,
-  } as unknown as Omit<SpeciesRecordBreakdown, 'total'>;
-
-  for (const key of [
-    'cages',
-    'shows',
-    'ledgerEntries',
-    'processingLogs',
-    'youthProjectBooks',
-    'clientContacts',
-    'waitlistEntries',
-    'animalReservations',
-    'woolHarvests',
-    'mileageLogs',
-    'journalEntries',
-    'judgeClubs',
-    'judgeAssignments',
-    'judgeExpenses',
-  ] as const) {
-    (testingCounts as Record<string, number>)[key] = ofTesting(source[key]);
+    // Only `seed-` rows are removed by the sample purge; keeper rows attached to them stay.
+    testingCounts[key] = ofTesting(source[field]);
+    const nonTesting = Math.max(0, allCounts[key] - testingCounts[key]);
+    nonTestingCounts[key] =
+      key === 'animals' ? Math.max(0, nonTesting - managedNonSeedAnimals) : nonTesting;
   }
 
   return {
     all: { ...allCounts, total: sumBreakdownCounts(allCounts) },
     testing: { ...testingCounts, total: sumBreakdownCounts(testingCounts) },
+    nonTesting: { ...nonTestingCounts, total: sumBreakdownCounts(nonTestingCounts) },
   };
 }
 
 /**
- * Breaks down the records of one species by plain-word kind, for `all`, `testing` (sample) or
- * `non-testing` (keeper / imported) records. Non-testing counts are strictly complementary to the
- * sample counts, so the parts always add up to the total.
+ * Breaks down the records of one species by plain-word kind, for `all`, `testing` (sample rows the
+ * sample purge removes) or `non-testing` (keeper / imported rows the non-testing purge removes).
+ * A keeper animal still linked to a sample parent survives both purges, so neither removal count
+ * includes it.
  */
 export function countSpeciesRecordBreakdown(
   snapshot: WorkspaceSnapshot,
   speciesName: string,
   mode: SpeciesRecordBreakdownMode = 'all'
 ): SpeciesRecordBreakdown {
-  const { all, testing } = buildSpeciesRecordBreakdowns(snapshot, speciesName);
+  const { all, testing, nonTesting } = buildSpeciesRecordBreakdowns(snapshot, speciesName);
   if (mode === 'all') return all;
   if (mode === 'testing') return testing;
-  const nonTestingCounts = Object.fromEntries(
-    (Object.keys(testing) as (keyof SpeciesRecordBreakdown)[])
-      .filter((key) => key !== 'total')
-      .map((key) => [key, Math.max(0, (all[key] as number) - (testing[key] as number))])
-  ) as unknown as Omit<SpeciesRecordBreakdown, 'total'>;
-  return { ...nonTestingCounts, total: sumBreakdownCounts(nonTestingCounts) };
+  return nonTesting;
 }
 
 /**
- * Counts how many seeded sample/testing records currently exist for `speciesName`
- * (including any photos, care logs, or chores attached to seeded animals/breedings).
+ * Counts the seeded `seed-` rows sample cleanup removes for `speciesName`. Keeper rows that stay,
+ * even when attached to a sample row, are not counted here.
  */
 export function countSpeciesTestingRecords(
   snapshot: WorkspaceSnapshot,
@@ -570,16 +521,15 @@ export function countSpeciesTestingRecords(
 }
 
 /**
- * Counts the sample animals for `speciesName` (edited ones included) — the animal part of
- * `countSpeciesTestingRecords`, so a sentence can say how many records are animals.
+ * Counts the seeded sample animals sample cleanup removes for `speciesName` (edited ones included)
+ * — the animal part of `countSpeciesTestingRecords`.
  */
 export function countSpeciesTestingAnimals(
   snapshot: WorkspaceSnapshot,
   speciesName: string
 ): number {
-  const sampleManagedIds = collectSampleManagedAnimalIds(snapshot.animals);
   return snapshot.animals.filter(
-    (a) => isSameSpecies(a.species, speciesName) && sampleManagedIds.has(a.id)
+    (a) => isSameSpecies(a.species, speciesName) && isSampleTestingId(a.id)
   ).length;
 }
 

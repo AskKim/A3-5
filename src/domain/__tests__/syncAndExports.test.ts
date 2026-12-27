@@ -259,9 +259,9 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
   });
 
   it('purges non-testing species records while keeping sample testing records and other species intact', () => {
-    // SAMPLE-PARENT-CHILD-TAG-1: a real animal with a sample parent is sample-managed (Kim's
-    // ruling), so it counts as testing and survives the non-testing purge. Only a plain real
-    // animal, with no sample parent, is counted and purged as non-testing.
+    // SAMPLE-PARENT-CHILD-TAG-1: a real animal with a sample parent survives the non-testing
+    // purge. Only the seed row counts as sample removal, and only the plain real animal counts as
+    // non-testing removal; the linked child is in neither removal count.
     const snap = makeEmptySnapshot({
       animals: [
         makeAnimal('seed-rabbit-sire', { name: 'Sample Buck', species: 'Rabbit' }),
@@ -275,7 +275,7 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
       ],
     });
 
-    expect(countSpeciesTestingRecords(snap, 'Rabbit')).toBe(2);
+    expect(countSpeciesTestingRecords(snap, 'Rabbit')).toBe(1);
     expect(countSpeciesNonTestingRecords(snap, 'Rabbit')).toBe(1);
 
     const purged = purgeSpeciesNonTestingDataPure(snap, 'Rabbit');
