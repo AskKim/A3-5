@@ -23,7 +23,7 @@ import {
   formatReadableDate,
 } from '../../domain/models';
 
-import type { BreedingBindings } from './useBreedingBindings';
+import { focusHeading, type BreedingBindings } from './useBreedingBindings';
 
 const SAGE_ICON = 'w-3.5 h-3.5 text-[var(--workspace-sage)]';
 const MUTED_BODY = 'text-sm text-[var(--workspace-muted)]';
@@ -80,7 +80,11 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
     {/* Species Breeding & Litter History Ledger */}
     <section className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-6 space-y-4">
       <div className="flex flex-wrap flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <h2 className="font-display text-lg font-semibold">
+        <h2
+          id="bl"
+          tabIndex={-1}
+          className="font-display text-lg font-semibold"
+        >
           {speciesProfile.name} Breeding &amp; {speciesProfile.birthEventLabel} Ledger (
           {filteredBreedings.length}
           {filteredBreedings.length !== breedings.length ? ` of ${breedings.length}` : ''})
@@ -358,6 +362,7 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
                             returnFocusBreedingIdRef.current = null;
                             setPendingDeleteBreedingId(null);
                             onDeleteBreeding(b.id);
+                            focusHeading('bl');
                           }}
                           onCancel={() => {
                             returnFocusBreedingIdRef.current = b.id;

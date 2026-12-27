@@ -235,7 +235,7 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
       >
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
-            <h2 ref={loggerHeadingRef} tabIndex={-1} className="font-display text-xl font-semibold focus:outline-none">
+            <h2 id="pl" ref={loggerHeadingRef} tabIndex={-1} className="font-display text-xl font-semibold focus:outline-none">
               {speciesProfile.name} Breeding Record
             </h2>
             <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
@@ -262,7 +262,13 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
           )}
         </div>
 
-        <form onSubmit={submitPairing} className="space-y-4">
+        <form
+          onSubmit={submitPairing}
+          onKeyDown={(event) => {
+            if (event.key === 'Escape' && editingPairing) cancelEditPairing();
+          }}
+          className="k space-y-4"
+        >
           {breedingDraftRestored && (
             <p role="status" className="p-3 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/50 text-xs font-medium text-[var(--workspace-ink)]">
               Draft restored — your half-typed pairing is back.
