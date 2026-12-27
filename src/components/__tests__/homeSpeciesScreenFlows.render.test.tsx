@@ -592,9 +592,9 @@ describe('HomeSpeciesScreen — Week Ahead calendar buttons', () => {
     renderHome({
       store: { setPendingCalendarSync } as unknown as NonNullable<HomeProps['store']>,
     });
-    expect(screen.queryByRole('button', { name: 'Google Calendar (2)' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Send to Google Calendar (2)' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /Week Ahead/ }));
-    const google = screen.getByRole('button', { name: 'Google Calendar (2)' });
+    const google = screen.getByRole('button', { name: 'Send to Google Calendar (2)' });
     expect(google.parentElement?.textContent).toContain('Export .ICS (2)');
     fireEvent.click(google);
     expect(setPendingCalendarSync).toHaveBeenCalledWith({
@@ -611,7 +611,7 @@ describe('HomeSpeciesScreen — Week Ahead calendar buttons', () => {
       store: { setPendingCalendarSync } as unknown as NonNullable<HomeProps['store']>,
     });
     fireEvent.click(screen.getByRole('button', { name: /Week Ahead/ }));
-    const google = screen.getByRole('button', { name: 'Google Calendar (0)' });
+    const google = screen.getByRole('button', { name: 'Send to Google Calendar (0)' });
     expect(google).toHaveProperty('disabled', true);
     fireEvent.click(google);
     expect(setPendingCalendarSync).not.toHaveBeenCalled();
