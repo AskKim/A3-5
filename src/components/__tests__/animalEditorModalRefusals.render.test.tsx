@@ -503,7 +503,7 @@ describe('AnimalEditorModal delete message and unreadable-photo edges', () => {
 
     const alert = await screen.findByRole('alert', {}, { timeout: 5_000 });
     expect(alert.textContent).toBe(
-      'Could not prepare "odd.jpg" as a photo. Choose a JPG, PNG, or WebP image and try again.'
+      'Could not prepare "odd.jpg" as a photo. Choose a JPG or PNG image.'
     );
     expect(screen.queryByText(/Staged/)).toBeNull();
   });

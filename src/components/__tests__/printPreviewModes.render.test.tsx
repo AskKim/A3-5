@@ -1018,7 +1018,7 @@ describe('PrintPreviewModal remaining option rails', () => {
 
     expect(await screen.findByText('Could Not Load Farm Logo')).toBeTruthy();
     expect(screen.getByRole('alert').textContent).toContain(
-      'Could not use the selected logo image. Choose a JPG, PNG, or WebP image and try again.'
+      'Choose a JPG or PNG logo image.'
     );
   });
 

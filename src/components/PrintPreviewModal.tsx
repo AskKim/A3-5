@@ -20,7 +20,7 @@ import {
   getPendingPdfPrintWarning,
   subscribePdfPrintWarning,
 } from '../app/pdfPrintWarningStore';
-import { sanitizeSafeRasterImageDataUrl } from '../domain/inputSanitization';
+import { isImageFileLike, sanitizeSafeRasterImageDataUrl } from '../domain/inputSanitization';
 import {
   computePrintFitScale,
   MIN_READABLE_BLANK_PRINT_SCALE,
@@ -598,6 +598,20 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
     e.target.value = '';
     if (!file || !onChangePedigreePrintOptions || !pedigreePrintOptions) return;
     dismissFileActionError();
+    const showLogoError = () => {
+      if (isMountedRef.current) {
+        setFileActionError({
+          action: 'download',
+          title: 'Could Not Load Farm Logo',
+          detail:
+            'Choose a JPG or PNG logo image.',
+        });
+      }
+    };
+    if (!isImageFileLike(file)) {
+      showLogoError();
+      return;
+    }
     setLogoUploading(true);
     try {
       const optimized = await getImageOptimizerPort().optimizeImageFile(file, 'compact');
@@ -615,14 +629,7 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
       });
     } catch {
       // Surfaced to user via setFileActionError when still mounted.
-      if (isMountedRef.current) {
-        setFileActionError({
-          action: 'download',
-          title: 'Could Not Load Farm Logo',
-          detail:
-            'Could not use the selected logo image. Choose a JPG, PNG, or WebP image and try again.',
-        });
-      }
+      showLogoError();
     } finally {
       if (isMountedRef.current) {
         setLogoUploading(false);
