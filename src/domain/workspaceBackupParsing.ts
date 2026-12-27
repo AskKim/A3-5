@@ -561,16 +561,6 @@ export function parseWorkspaceBackupAnimals(
       return animal;
     });
 
-  // Two rows with the same id inside one file: the database keeps the last one, so the import
-  // must count one record and say so, not report two and store one.
-  const byId = new Map<string, Animal>();
-  for (const animal of animals) byId.set(animal.id, animal);
-  const duplicateIds = animals.length - byId.size;
-  if (duplicateIds > 0) {
-    warnings.push(
-      `${duplicateIds} record id(s) appeared more than once in the file; the last copy of each was kept. Check them after restore.`
-    );
-  }
   if (invalidDates > 0) {
     warnings.push(
       `${invalidDates} birth date(s) could not be read and were left blank. Fill them in later.`
@@ -583,7 +573,7 @@ export function parseWorkspaceBackupAnimals(
     warnings.push(`${unreadableWeights} weight(s) were not numbers and were set to 0. Type them again later.`);
   }
 
-  return Array.from(byId.values());
+  return animals;
 }
 
 /** Housing, breeding, task, care, show and photo records, linked through `animalById`. */

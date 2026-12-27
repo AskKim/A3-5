@@ -216,17 +216,17 @@ export const CALLS_OTHER_REGISTER_ITEMS = [
       },
       {
         id: 'call-e1-prompt-purge-claim',
-        title: 'Decide whether the prompt purge claim or the write path changes',
+        title: 'Decide whether the old prompt purge claim or the write path changes',
         summary:
-          'The prompt says to purge `/tmp` and non-essential caches, but the write path purges `/tmp` only — approve the prompt correction, or add a cache purge to the write path?',
+          'The prompt rule that said to purge `/tmp` and non-essential caches is now the OPFS invariant in GUARDRAILS, while the write path purges `/tmp` only — approve closing the call (Correction), or add a cache purge to the write path (Purge)?',
         action:
           'Reply with one word: `Correction` or `Purge`. Then the affected screens follow your answer.',
         doneWhen: 'You have answered E1 with one word, and the affected screens match your answer.',
         tier: 'soft',
-        note: 'OWNER-CALLS-2026-12-23 row E1; raised at PROMPT_CLAIMS_CHECK_2026-12-22.md:15-20; touches prompts/master_system_prompt.md:48; src/storage/sqliteIdbPersistence.ts:149-177, :210-246; src/storage/webSqliteAdapter.ts:174-176; packages/engine/src/engine/storage/opfsStream.ts:651-668, :708',
+        note: 'OWNER-CALLS-2026-12-23 row E1; raised at PROMPT_CLAIMS_CHECK_2026-12-22.md:15-20; touches docs/agent/rules/GUARDRAILS.md; src/storage/sqliteIdbPersistence.ts:149-177, :210-246; src/storage/webSqliteAdapter.ts:174-176; packages/engine/src/engine/storage/opfsStream.ts:651-668, :708',
         evidence: [
           { path: 'docs/agent/state/OWNER-CALLS-2026-12-23.md', contains: '| E1 |' },
-          { path: 'prompts/master_system_prompt.md', contains: '/tmp' },
+          { path: 'docs/agent/rules/GUARDRAILS.md', contains: 'Keep the IndexedDB, OPFS and memory invariants.' },
         ],
       },
       {

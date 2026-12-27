@@ -133,6 +133,18 @@ describe('UniversalPedigreeImporter — JSON trees and deeper generations', () =
     expect(preview.warnings).toHaveLength(0);
   });
 
+  it('keeps a long JSON pedigree name whole up to the stored limit', () => {
+    const longName = 'A'.repeat(400);
+    const payload = JSON.stringify({
+      animals: [{ name: longName, earTag: 'LONG-1', species: 'Rabbit' }],
+    });
+    const preview = UniversalPedigreeImporter.parse([file('long.json', payload)], makeEmptySnapshot(), {
+      fallbackSpeciesName: 'Rabbit',
+    });
+
+    expect(preview.animals[0]?.name).toBe(longName);
+  });
+
   it('warns when a JSON file holds no animal-shaped objects at all', () => {
     const preview = UniversalPedigreeImporter.parse(
       [file('settings.json', JSON.stringify([{ junk: 1 }, { alsoJunk: true }]))],

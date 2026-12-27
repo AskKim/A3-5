@@ -45,6 +45,40 @@ describe('a keeper file with one wrong thing', () => {
     expect(readWarnings.join(' ')).toContain('1 record id(s) appeared more than once');
   });
 
+  it('keeps the last copy of repeated ids in every collection and names each one', () => {
+    const json = JSON.stringify({
+      format: 'pedigree-backup',
+      _schemaVersion: 6,
+      exportedAtIsoUtc: '2026-12-12T05:09:47.535Z',
+      animals: [{ id: 'a1', name: 'Doe', species: 'Rabbit' }],
+      tasks: [
+        { id: 'dup', title: 'First task' },
+        { id: 'dup', title: 'Second task' },
+      ],
+      careLogs: [
+        { id: 'dup', animalId: 'a1', dateIso: '2026-01-01', type: 'Weight Check', title: 'First log' },
+        { id: 'dup', animalId: 'a1', dateIso: '2026-01-01', type: 'Weight Check', title: 'Second log' },
+      ],
+      breedings: [
+        { id: 'dup', species: 'Rabbit', bredDateIso: '2026-01-01', notes: 'First breeding' },
+        { id: 'dup', species: 'Rabbit', bredDateIso: '2026-01-01', notes: 'Second breeding' },
+      ],
+    });
+    const { snapshot, readWarnings } = parseWorkspaceBackupJsonWithStamp(json, makeSettings());
+    const warning = readWarnings.join(' ');
+
+    expect(snapshot.tasks).toHaveLength(1);
+    expect(snapshot.tasks[0]?.title).toBe('Second task');
+    expect(snapshot.careLogs).toHaveLength(1);
+    expect(snapshot.careLogs[0]?.title).toBe('Second log');
+    expect(snapshot.breedings).toHaveLength(1);
+    expect(snapshot.breedings[0]?.notes).toBe('Second breeding');
+    expect(warning).toContain('1 record id(s) appeared more than once');
+    expect(warning).toContain('tasks');
+    expect(warning).toContain('careLogs');
+    expect(warning).toContain('breedings');
+  });
+
   it('blanks a 0000-00-00 birth date instead of storing a date that never existed', () => {
     const { snapshot, readWarnings } = parseFixture('14-zero-date.json');
     const animal = snapshot.animals.find((a) => a.id === 'zero-date');
