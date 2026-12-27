@@ -133,7 +133,7 @@ function importJsonPedigreeEntry(
         const t = (v: unknown) => (v == null ? '' : String(v));
         const rawName = sanitizeSingleLineText(
           t(f.name ?? f.animalname ?? f.registeredname ?? f.callname),
-          180
+          2e4
         );
         const tagSource = f.tattoo ?? f.eartag ?? f.tag ?? f.id;
         const rawTag = sanitizeSingleLineText(t(tagSource), 80);
