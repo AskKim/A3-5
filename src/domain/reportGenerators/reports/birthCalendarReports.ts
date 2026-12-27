@@ -12,6 +12,16 @@
  */
 import { ReportRow } from '../reportTypes';
 import { formatBreedingStatusForSpecies, formatReadableDate } from '../../models';
+
+function formatKeeperBreedingStatus(
+  status: Parameters<typeof formatBreedingStatusForSpecies>[0],
+  sp?: Parameters<typeof formatBreedingStatusForSpecies>[1]
+): string {
+  if (status === 'Planned') return 'Planned pairing';
+  if (status === 'Palpated Positive') return 'Pregnancy check confirmed';
+  if (status === 'Missed') return 'Missed or slipped';
+  return formatBreedingStatusForSpecies(status, sp);
+}
 import { diffDaysIso, isIsoWithinRange, formatAnimalRef } from '../reportHelpers';
 import type { ReportBody, ReportBodyHelpers, ReportContext } from '../reportContext';
 
@@ -56,7 +66,7 @@ export function birthCalendarMarksReport(ctx: ReportContext, helpers: ReportBody
         sireName: formatAnimalRef(sire, b.sireName),
         bredDate: formatReadableDate(b.bredDateIso),
         dueDate: formatReadableDate(projected),
-        status: formatBreedingStatusForSpecies(b.status, speciesProfile),
+        status: formatKeeperBreedingStatus(b.status, speciesProfile),
         ultrasound: usSummary,
         housing: dam?.cageLocation || 'Unassigned',
       },

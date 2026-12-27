@@ -23,7 +23,7 @@ export const HANDOVER_README = [
   '  Sire Resolved, Ear Tag / Ear Number, Reg #, GC #, Legs, Date of Birth, Status, Notes.',
   '',
   'kindling.csv',
-  '  One row per pairing. Columns: Species, Sire, Dam, Bred_Date, Due_Date, Kindled_Date, Status,',
+  '  One row per pairing. Columns: Species, Dam, Sire, Bred_Date, Due_Date, Kindling_Date, Status,',
   '  Live_Born, Stillborn, Fostered, Weaned, Notes.',
   '',
   'Both files are UTF-8 CSV with a byte-order mark, so Excel opens them with the accents intact.',

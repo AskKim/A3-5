@@ -15,11 +15,10 @@ import { ConfirmDeletePrompt } from '../ConfirmDeletePrompt';
 import { ModuleOwned } from '../ModuleOwned';
 import { listBreedingLitterKits } from '../../domain/animalConflicts';
 import { litterKitCount, litterKitCountMessage } from '../../domain/litterKitCount';
-import { formatPairingLabel } from '../../domain/pairingLabel';
+import { formatKeeperBreedingStatus, formatPairingLabel } from '../../domain/pairingLabel';
 import {
   BREEDING_STATUSES,
   BreedingStatus,
-  formatBreedingStatusForSpecies,
   formatCurrencyCents,
   formatReadableDate,
 } from '../../domain/models';
@@ -32,11 +31,9 @@ const SPIN_ICON = 'w-3.5 h-3.5 animate-spin';
 
 export function keeperBreedingStatus(
   status: BreedingStatus,
-  speciesProfile: Parameters<typeof formatBreedingStatusForSpecies>[1]
+  speciesProfile: Parameters<typeof formatKeeperBreedingStatus>[1]
 ): string {
-  if (status === 'Palpated Positive') return 'Pregnancy check confirmed';
-  if (status === 'Missed') return 'Missed or slipped';
-  return formatBreedingStatusForSpecies(status, speciesProfile);
+  return formatKeeperBreedingStatus(status, speciesProfile);
 }
 
 const sageButton =

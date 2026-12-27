@@ -21,6 +21,16 @@ import {
   getAnimalCarrierDisclosures,
 } from './carrierGenetics';
 import { renderPedigreeAncestorCell } from './pedigreeAncestorCell';
+
+function formatKeeperBreedingStatus(
+  status: Parameters<typeof formatBreedingStatusForSpecies>[0],
+  sp?: SpeciesProfile
+): string {
+  if (status === 'Planned') return 'Planned pairing';
+  if (status === 'Palpated Positive') return 'Pregnancy check confirmed';
+  if (status === 'Missed') return 'Missed or slipped';
+  return formatBreedingStatusForSpecies(status, sp);
+}
 import { formatGenotypeArray } from './geneticsEngine';
 import {
   formatBreedingStatusForSpecies,
@@ -874,7 +884,7 @@ export function buildBinderAnimalDossiersHtml(ctx: BinderSectionContext): string
                               <td><strong>${escapeHtml(rolePrefix + mateLabel)}</strong></td>
                               <td class="mono">${escapeHtml(formatReadableDate(b.bredDateIso))}</td>
                               <td class="mono">Due ${escapeHtml(formatReadableDate(b.expectedDueDateIso))}${b.actualBirthDateIso ? `<br />Born ${escapeHtml(formatReadableDate(b.actualBirthDateIso))}` : ''}</td>
-                              <td>${escapeHtml(formatBreedingStatusForSpecies(b.status, sp))}</td>
+                              <td>${escapeHtml(formatKeeperBreedingStatus(b.status, sp))}</td>
                               <td class="mono">${escapeHtml(countsStr)}</td>
                               <td class="mono">${b.projectedCoiPercent.toFixed(2)}%</td>
                               <td>${b.notes ? escapeMultilineHtml(b.notes) : '—'}</td>
