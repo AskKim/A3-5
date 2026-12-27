@@ -82,6 +82,7 @@ export const FRAMEWORK_MODULE_IDS = [
   'hide-module',
   'workflows',
   'development',
+  'read-only-safe-mode',
   'documentation',
 ] as const;
 
@@ -156,6 +157,10 @@ export const MODULE_STATUS: Readonly<Record<AppModuleId, AppModuleStatus>> = Obj
   'hide-module': ACTIVE,
   workflows: ACTIVE,
   development: ACTIVE,
+  // Kim, 2026-12-27 (WO-58): Read-Only Safe Mode is a new feature, so it gets its own module id and
+  // ships hidden by default. The Developer page toggle and the `?safe=1` recovery link turn it on
+  // at runtime through a browser-local override, so no keeper build change is needed to rescue data.
+  'read-only-safe-mode': HIDDEN,
   documentation: HIDDEN,
   // Active content modules kept explicit so scripts/hidden-build-flip.ts can flip them per scenario;
   // hidden content modules (including the 7 route-less panels) inherit from CONTENT_PLUGIN_DEFAULT_STATUS.

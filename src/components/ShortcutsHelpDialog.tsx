@@ -21,6 +21,30 @@
 import { ArrowRight, BookOpen, X } from 'lucide-react';
 import React from 'react';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
+import { ReadOnlySafeModeBanner } from './ReadOnlySafeModeBanner';
+import type { WorkspaceSnapshot } from '../domain/models';
+
+// One lazy entry for the safe-mode banner, hosted in this existing chunk so the shell spends no
+// boot bytes or extra chunks on it.
+type ShellBannerProps = {
+  kind: 'safe';
+  snapshot: WorkspaceSnapshot;
+  hydrateSnapshotForExport?: (
+    targetSnapshot?: WorkspaceSnapshot,
+    filterSpecies?: string
+  ) => Promise<WorkspaceSnapshot>;
+  onOpenDeveloperTools: () => void;
+};
+
+export function ShellBanner(props: ShellBannerProps) {
+  return (
+    <ReadOnlySafeModeBanner
+      snapshot={props.snapshot}
+      hydrateSnapshotForExport={props.hydrateSnapshotForExport}
+      onOpenDeveloperTools={props.onOpenDeveloperTools}
+    />
+  );
+}
 
 /** The sixteen rows the dialog prints; a route row is dropped while that screen is hidden. */
 const SHORTCUT_HELP_ENTRIES: ReadonlyArray<{
