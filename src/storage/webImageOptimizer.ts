@@ -42,6 +42,7 @@ import {
 import { isFileReaderSupported, readBlobAsArrayBuffer } from '@utils/es2018Shims';
 import {
   isSvgImageInput,
+  sanitizeFileName,
   MAX_IMAGE_PIXEL_DIMENSION,
   MAX_IMAGE_TOTAL_PIXELS,
   MAX_PHOTO_UPLOAD_BYTES,
@@ -272,7 +273,7 @@ async function blobToDataUrl(blob: Blob): Promise<string> {
 
 const MAX_IMAGE_HEADER_BYTES = 64 * 1024;
 const PHOTO_TOO_LARGE_ERROR =
-  'This photo is too large to add. Choose a smaller photo, or resize it and try again.';
+  'This photo is too large to add. Resize it and try again.';
 
 interface ImageHeaderDimensions {
   width: number;
@@ -412,8 +413,9 @@ export async function validateImageUploadBeforeDecode(
   blob: Blob,
   originalFileName: string
 ): Promise<void> {
+  const safeName = originalFileName || 'photo';
   const sizeCheck = validateUploadFileSize(
-    originalFileName || 'photo',
+    safeName,
     blob.size,
     MAX_PHOTO_UPLOAD_BYTES,
     'a photo upload'
@@ -423,9 +425,7 @@ export async function validateImageUploadBeforeDecode(
     await readBlobAsArrayBuffer(blob.slice(0, MAX_IMAGE_HEADER_BYTES))
   );
   if (isSvgImageInput(blob.type, originalFileName, headBytes)) {
-    throw new Error(
-      `SVG image "${originalFileName || 'image.svg'}" cannot be imported as a raster animal photo. Please upload a JPG, PNG, WebP, or GIF image.`
-    );
+    throw new Error(`SVG image "${safeName}" cannot be imported as a raster image.`);
   }
   const headerDimensions = readImageDimensionsFromHeader(headBytes);
   if (headerDimensions) {
@@ -549,18 +549,19 @@ export async function optimizeImageBlob(
   originalFileName: string,
   presetId?: ImageOptimizationPresetId
 ): Promise<OptimizedImagePayload> {
-  await validateImageUploadBeforeDecode(blob, originalFileName);
+  const safeName = sanitizeFileName(originalFileName || 'photo');
+  await validateImageUploadBeforeDecode(blob, safeName);
 
   const preset = resolveImageOptimizationPreset(presetId);
   const originalBytes = blob.size;
   const decoded = await decodeBlobToCanvasSource(blob, {
     buildError: () => {
       const isHeic =
-        /heic|heif/i.test(blob.type || '') || /\.(heic|heif)$/i.test(originalFileName);
+        /heic|heif/i.test(blob.type || '') || /\.(heic|heif)$/i.test(safeName);
       return new Error(
         isHeic
-          ? `Cannot decode iPhone HEIC/HEIF photo "${originalFileName || 'image'}" in this browser. Change iPhone Camera Format to "Most Compatible" (JPEG) or export as JPG/PNG first.`
-          : `Unsupported or unreadable image format${originalFileName ? ` (${originalFileName})` : ''}. Try JPG, PNG, or WebP.`
+          ? `Cannot decode iPhone HEIC/HEIF photo "${safeName}". Export it as JPG or PNG first.`
+          : `Unsupported image format (${safeName}). Try JPG or PNG.`
       );
     },
   });
@@ -591,7 +592,7 @@ export async function optimizeImageBlob(
         logDiagnosticEvent({
           level: 'warn',
           category: 'media',
-          message: `Corrective action: Image canvas encode for "${originalFileName || 'photo'}" fell back to Compact 960px preset`,
+          message: `Image canvas encode for "${safeName}" fell back to Compact 960px preset`,
           error: renderErr,
         });
         activePreset = resolveImageOptimizationPreset('compact');
@@ -652,7 +653,7 @@ export async function optimizeImageBlob(
     );
 
     return {
-      originalFileName,
+      originalFileName: safeName,
       mimeType: mainEncoded.mimeType,
       width: mainDims.width,
       height: mainDims.height,

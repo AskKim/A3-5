@@ -27,6 +27,7 @@ import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { isAppRouteEnabled } from '@app/ModuleHider';
 import { getImageOptimizerPort } from '@app/ports/imageOptimizer';
+import { isImageFileLike, sanitizeFileName } from '../domain/inputSanitization';
 import { randomHexToken } from '@engine/primitives/randomToken';
 import { nowEpochMs } from '../domain/models/helpers';
 import { CertificateLightbox } from './speciesDashboard/CertificateLightbox';
@@ -311,11 +312,16 @@ export function ELegsScreen({
       );
       return;
     }
+    const selected = Array.from(files).filter(isImageFileLike).slice(0, free);
+    if (selected.length === 0) {
+      setUploadError('Please choose a certificate image (JPG, PNG, or WebP).');
+      return;
+    }
     setUploadBusy(true);
     setUploadError(null);
     const added: PendingCertificate[] = [];
     try {
-      for (const file of Array.from(files).slice(0, free)) {
+      for (const file of selected) {
         const optimized = await getImageOptimizerPort().optimizeImageFile(
           file,
           settings.imageOptimizationPreset
@@ -324,7 +330,7 @@ export function ELegsScreen({
           showId: uploadShowId,
           attachment: {
             id: `eleg-${nowEpochMs().toString(36)}-${randomHexToken(3)}`,
-            fileName: optimized.originalFileName || file.name || 'e-leg-certificate',
+            fileName: optimized.originalFileName || sanitizeFileName(file.name) || 'e-leg-certificate',
             mimeType: optimized.mimeType,
             width: optimized.width,
             height: optimized.height,

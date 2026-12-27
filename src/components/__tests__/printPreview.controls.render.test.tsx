@@ -375,6 +375,20 @@ describe('PrintPreviewModal option rails', () => {
     expect(await screen.findByRole('button', { name: 'Change Logo' })).toBeTruthy();
   });
 
+  it('filters a non-image logo before the optimizer', async () => {
+    render(<ModalHarness modalProps={{ onUpdateBreederLogo: vi.fn() }} />);
+    const fileInput = screen.getByLabelText(
+      'Upload breeder logo for pedigree header'
+    ) as HTMLInputElement;
+
+    fireEvent.change(fileInput, {
+      target: { files: [new File(['notes'], 'notes.txt', { type: 'text/plain' })] },
+    });
+
+    expect(await screen.findByText('Could Not Load Farm Logo')).toBeTruthy();
+    expect(optimizeImageFile).not.toHaveBeenCalled();
+  });
+
   it('reports a logo that cannot be processed and dismisses the banner', async () => {
     optimizeImageFile.mockRejectedValueOnce(new Error('Unsupported logo image'));
     render(<ModalHarness modalProps={{ onUpdateBreederLogo: vi.fn() }} />);
@@ -388,7 +402,7 @@ describe('PrintPreviewModal option rails', () => {
 
     expect(await screen.findByText('Could Not Load Farm Logo')).toBeTruthy();
     expect(screen.getByRole('alert').textContent).toContain(
-      'Could not use the selected logo image. Choose a JPG, PNG, or WebP image and try again.'
+      'Choose a JPG or PNG logo image.'
     );
     expect(screen.getByRole('alert').textContent).not.toContain('Unsupported logo image');
 

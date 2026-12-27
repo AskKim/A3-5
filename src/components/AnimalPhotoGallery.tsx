@@ -32,8 +32,11 @@ import {
   resolveImageOptimizationPreset,
 } from '../domain/imageOptimizationSpec';
 import {
+  isImageFileLike,
   MAX_PHOTO_BATCH_COUNT,
   MAX_PHOTO_UPLOAD_BYTES,
+  rasterMimeTypeFromBytes,
+  sanitizeFileName,
   validateUploadFileSize,
 } from '../domain/inputSanitization';
 import { Animal, AnimalPhoto } from '../domain/models';
@@ -349,9 +352,7 @@ export function AnimalPhotoGallery({
     const pickedFiles = Array.from(fileList ?? []).filter((f): f is File => Boolean(f));
     try {
       await uploadLock.runLocked(async () => {
-        const files = pickedFiles.filter(
-          (f) => f.type.startsWith('image/') || /\.(jpe?g|png|webp|avif|gif|bmp|heic|heif)$/i.test(f.name)
-        );
+        const files = pickedFiles.filter(isImageFileLike);
         if (files.length === 0) {
           setUploadError('Please choose one or more image files (JPG, PNG, WebP, AVIF, GIF, BMP, HEIC, HEIF).');
           return;
@@ -385,6 +386,11 @@ export function AnimalPhotoGallery({
         try {
           for (let i = 0; i < files.length; i++) {
             setOptimizeStatus(`Optimizing ${i + 1} of ${files.length} (${preset.maxDimension}px)...`);
+            const head = new Uint8Array(await files[i].slice(0, 16).arrayBuffer());
+            if (!rasterMimeTypeFromBytes(head)) {
+              failedNames.push(sanitizeFileName(files[i].name));
+              continue;
+            }
             try {
               const result = await getImageOptimizerPort().optimizeImageFile(files[i], preset.id);
               optimizedBatch.push(result);
@@ -394,7 +400,7 @@ export function AnimalPhotoGallery({
               if (reason.includes('too large to add')) {
                 failedReasons.push(reason);
               } else {
-                failedNames.push(files[i].name);
+                failedNames.push(sanitizeFileName(files[i].name));
               }
             }
           }
@@ -415,7 +421,7 @@ export function AnimalPhotoGallery({
             setUploadError(
               failedReasons.slice(0, 3).join(' ') +
                 (failedNames.length > 0
-                  ? `${failedReasons.length > 0 ? ' ' : ''}Could not decode ${failedNames.length} file(s): ${failedNames.slice(0, 3).join(', ')}. ${failedNames.length === 1 ? 'This file is not an image' : 'These files are not images'} the app can read.`
+                  ? `${failedReasons.length > 0 ? ' ' : ''}Could not decode ${failedNames.length} file(s): ${failedNames.slice(0, 3).join(', ')}. ${failedNames.length === 1 ? 'This file is not a readable image.' : 'These files are not readable images.'}`
                   : '')
             );
           }

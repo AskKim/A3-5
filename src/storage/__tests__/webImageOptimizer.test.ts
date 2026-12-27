@@ -50,6 +50,7 @@ vi.mock('../../domain/inputSanitization', () => ({
   MAX_IMAGE_TOTAL_PIXELS: 100_000_000,
   MAX_PHOTO_UPLOAD_BYTES: 50_000_000,
   sanitizeSingleLineText: (value: string) => value,
+  sanitizeFileName: (value: string) => value.replace(/[\\/]+/g, '') || 'selected file',
 }));
 
 vi.mock('../deviceCapabilityDetector', () => ({
@@ -240,7 +241,7 @@ describe('optimizeImageBlob guards', () => {
     await expect(
       optimizeImageBlob(new Blob([png], { type: 'image/png' }), 'bomb.png')
     ).rejects.toThrow(
-      'This photo is too large to add. Choose a smaller photo, or resize it and try again.'
+      'This photo is too large to add. Resize it and try again.'
     );
     expect(mocks.decode).not.toHaveBeenCalled();
   });
@@ -257,7 +258,7 @@ describe('optimizeImageBlob guards', () => {
   it('rejects dimensions past the safe pixel limit', async () => {
     decodedAs(25_000, 4);
     await expect(optimizeImageBlob(blob(), 'huge.jpg')).rejects.toThrow(
-      'This photo is too large to add. Choose a smaller photo, or resize it and try again.'
+      'This photo is too large to add. Resize it and try again.'
     );
   });
 });

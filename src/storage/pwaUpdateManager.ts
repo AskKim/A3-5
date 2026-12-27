@@ -548,7 +548,8 @@ async function fetchJsonNoStore(
       });
       if (!res.ok) return null;
       const contentType = res.headers?.get?.('content-type') || '';
-      if (contentType && !/json|text\/plain/i.test(contentType)) return null;
+      // A sign-in page or other HTML answer where JSON was expected is not a usable network.
+      if (contentType && !/json|text\/plain/i.test(contentType)) throw 0;
       const json = await res.json();
       recordAcceptedResponseDateSkew(res);
       return json;
