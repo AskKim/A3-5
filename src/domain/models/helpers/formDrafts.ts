@@ -71,6 +71,15 @@ export function readFormDraft<T>(
   }
 }
 
+/** Keys an animal editor draft to the dataset restore stamp, species and animal id. */
+export function animalEditorDraftKey(
+  restoreAtIso: string | undefined,
+  speciesName: string,
+  animalId: string
+): string {
+  return `animal-editor:${restoreAtIso?.trim() || 'initial'}|${speciesName}|${animalId}`;
+}
+
 export interface StoredFormDraft<T> {
   key: string;
   data: T;
