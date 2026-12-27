@@ -142,6 +142,7 @@ docs/agent/findings/UPDATE-CHAIN-NETWORK-71.md — live reader: kept finding abo
 docs/agent/findings/SLOW-CAPTIVE-NETWORK-74.md — live reader: kept shape 74 finding about slow 3G and captive portal: both saves show Saving and finish locally at 390 x 844 and 1280 x 900; cached app opens with no captive warning; no new defect
 docs/agent/findings/RESCUE-OFFLINE-73.md — live reader: kept finding about rescue and recovery pages under a network cut: blank Admin rescue page, Developer rescue link on 404, emergency cache reset failing offline, and uncached privacy and notices pages
 docs/agent/findings/NETWORK-WHAT-ELSE-77.md — live reader: kept fresh-mind network walk across keeper screens: 24 rows, three new cases NET-ROW-77-1 to NET-ROW-77-3, ruled-out rows and two unproven rows
+docs/agent/findings/OFFLINE-FIXED-CASES-75.md — live reader: kept shape 75 finding re-running the offline defects fixed earlier on the current build: shape 71 update-chain cases reopened, shape 47 long-name cases hold, tab-close notice and form marks hold, shape 62 clock and file-name fixes hold
 
 
 
