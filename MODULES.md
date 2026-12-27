@@ -7,13 +7,13 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 954
+- **Total Non-Test Source Modules:** 956
 - **Reusable Framework (non-content-specific):** 111 (11.6%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 19
-- **Content-Specific Modules:** 843 (88.4%)
-  - Domain Engines (`src/domain/`): 198
+- **Content-Specific Modules:** 845 (88.4%)
+  - Domain Engines (`src/domain/`): 200
   - App Composition & Configs (`src/app/`): 64
   - Storage Adapters & Workers (`src/storage/`): 50
   - Native Bridge (`src/native/`): 1
@@ -164,9 +164,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (843)
+## 2. Content-Specific Modules (845)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (198)
+### Domain Engines & Compatibility Facades (`src/domain/`) (200)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -365,7 +365,9 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/themePaletteGoogle.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/themePalettePrint.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/upgradeGate.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/vaultKindLabels.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/woolFiber.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/workspaceBackupHeader.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/workspaceBackupParsing.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/workspaceTidy.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 

@@ -124,15 +124,15 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 855 TypeScript/TSX/CSS files, 270,562 lines.
+- **Source files:** 857 TypeScript/TSX/CSS files, 270,603 lines.
 - **Tests:** 765 test files, 210,474 lines, run by Vitest.
-- **Module split:** 855 non-test modules — 12 reusable framework modules (engine, features, reusable utils) and 843 content-specific modules.
+- **Module split:** 857 non-test modules — 12 reusable framework modules (engine, features, reusable utils) and 845 content-specific modules.
 - **npm scripts:** 105 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 408 | 121,719 |
-| `src/domain/` | 198 | 83,999 |
+| `src/components/` | 408 | 121,721 |
+| `src/domain/` | 200 | 84,038 |
 | `src/storage/` | 50 | 25,177 |
 | `src/hooks/` | 117 | 21,558 |
 | `src/app/` | 64 | 9,395 |
@@ -153,14 +153,14 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Engine foundation (`packages/engine/src/engine/`) | 0 | 0.0% |
 | Non-content features (`packages/engine/src/features/`) | 0 | 0.0% |
 | Reusable utilities (`packages/engine/src/utils/`) | 12 | 1.4% |
-| Domain engines (`src/domain/`) | 198 | 23.2% |
+| Domain engines (`src/domain/`) | 200 | 23.3% |
 | App composition (`src/app/`) | 64 | 7.5% |
 | Storage adapters (`src/storage/`) | 50 | 5.8% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
 | State hooks (`src/hooks/`) | 117 | 13.7% |
-| UI screens (`src/components/`) | 408 | 47.7% |
+| UI screens (`src/components/`) | 408 | 47.6% |
 | Root entry & styles (`src/`) | 5 | 0.6% |
-| **Total** | 855 | 100% |
+| **Total** | 857 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
@@ -250,7 +250,7 @@ A route that is not deep-linkable is reachable by in-app navigation only: a `?ro
 | `development` | Development | yes | active | `src/components/routes/development.tsx` | 31 |
 | `prompts` | Prompts Directory | no | active | `src/components/routes/prompts.tsx` | 33 |
 | `suggestions` | Suggestion Backlog | no | active | `src/components/routes/suggestions.tsx` | 35 |
-| `admin` | Admin | no | hidden | `src/components/routes/admin.tsx` | 59 |
+| `admin` | Admin | no | hidden | `src/components/routes/admin.tsx` | 45 |
 | `workflows` | Workflows | no | active | `src/components/routes/workflows.tsx` | 33 |
 
 Adding a screen is one module in `src/components/routes/` (file name = route id) plus one row in each of
