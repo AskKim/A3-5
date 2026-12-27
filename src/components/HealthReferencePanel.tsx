@@ -43,7 +43,7 @@ import {
   VetDocsReminderIntervalDays,
 } from '../domain/healthReference';
 import { formatByteSizePure } from '../domain/imageOptimizationSpec';
-import { validateUploadFileSize } from '../domain/inputSanitization';
+import { sanitizeFileName, validateUploadFileSize } from '../domain/inputSanitization';
 import { formatIsoDateForDisplay } from '../domain/models';
 import { usePlatformBridge } from '@app/PlatformBridgeContext';
 import type { SyncFileHandleLike } from '../app/ports/localSyncChannels';
@@ -450,7 +450,7 @@ export function HealthReferencePanel({
     );
   };
 
-  const handlePickedPdfFiles = (files: FileList | null) => {
+  const handlePickedPdfFiles = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
     setPanelError(null);
     const added: VetDocFileEntry[] = [];
@@ -458,12 +458,13 @@ export function HealthReferencePanel({
 
     for (let i = 0; i < files.length; i += 1) {
       const f = files[i];
+      const safeName = sanitizeFileName(f.name);
       if (!isPdfFileName(f.name, f.type)) {
-        skipped.push(`${f.name} (not a PDF)`);
+        skipped.push(`${safeName} (not a PDF)`);
         continue;
       }
       const sizeCheck = validateUploadFileSize(
-        f.name,
+        safeName,
         f.size,
         MAX_VET_PDF_PREVIEW_BYTES,
         'a veterinary PDF'
@@ -472,13 +473,23 @@ export function HealthReferencePanel({
         skipped.push(sizeCheck.error);
         continue;
       }
-      const id = `picked:${f.name}:${f.size}:${f.lastModified}`;
+      let head = new Uint8Array(0);
+      try {
+        head = new Uint8Array(await f.slice(0, 4).arrayBuffer());
+      } catch {
+        // An unreadable pick is reported with the same non-PDF sentence below.
+      }
+      if (!(head[0] === 0x25 && head[1] === 0x50 && head[2] === 0x44 && head[3] === 0x46)) {
+        skipped.push(`${safeName} (not a PDF)`);
+        continue;
+      }
+      const id = `picked:${safeName}:${f.size}:${f.lastModified}`;
       pickedFileMapRef.current.set(id, f);
       if (!pickedEntries.some((item) => item.id === id) && !added.some((item) => item.id === id)) {
         added.push({
           id,
-          name: f.name,
-          relativePath: f.name,
+          name: safeName,
+          relativePath: safeName,
           sizeBytes: f.size,
           lastModifiedMs: f.lastModified || 0,
           source: 'picked_file',
@@ -773,7 +784,7 @@ export function HealthReferencePanel({
                 accept="application/pdf,.pdf"
                 multiple
                 aria-label="Open local veterinary PDF files directly"
-                onChange={(e) => handlePickedPdfFiles(e.target.files)}
+                onChange={(e) => void handlePickedPdfFiles(e.target.files)}
                 className="hidden"
               />
               <button

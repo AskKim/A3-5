@@ -99,6 +99,11 @@ export function sanitizeFileName(value: unknown): string {
   return sanitizeSingleLineText(value, 180).replace(/[\\/]+/g, '') || 'selected file';
 }
 
+/** True when a picked file claims an image by MIME type or extension. */
+export function isImageFileLike(file: { name: string; type: string }): boolean {
+  return file.type.startsWith('image/') || /\.(jpe?g|png|webp|avif|gif|bmp|heic|heif)$/i.test(file.name);
+}
+
 export function hasZipMagic(bytes: Uint8Array): boolean {
   return bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 0x03 && bytes[3] === 0x04;
 }
