@@ -7,18 +7,18 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 961
-- **Reusable Framework (non-content-specific):** 111 (11.6%)
+- **Total Non-Test Source Modules:** 962
+- **Reusable Framework (non-content-specific):** 111 (11.5%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 19
-- **Content-Specific Modules:** 850 (88.4%)
+- **Content-Specific Modules:** 851 (88.5%)
   - Domain Engines (`src/domain/`): 201
   - App Composition & Configs (`src/app/`): 64
   - Storage Adapters & Workers (`src/storage/`): 50
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 118
-  - UI Screens & Modals (`src/components/`): 411
+  - UI Screens & Modals (`src/components/`): 412
   - Root Entry & Styles (`src/`): 5
 
 ```bash
@@ -164,7 +164,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (850)
+## 2. Content-Specific Modules (851)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (201)
 
@@ -625,7 +625,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/workspaceStoreConcerns.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceStoreTypes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (411)
+### Content-Specific UI Screens & Modals (`src/components/`) (412)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -911,6 +911,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/print-preview/PreviewStage.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/print-preview/PreviewToolbar.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/print-preview/printPreviewTypes.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/PrintPreviewButton.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/printPreviewGestures.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/PrintPreviewModal.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/PromptsDirectoryScreen.tsx` | Content-specific React screen, panel, or modal component. |
