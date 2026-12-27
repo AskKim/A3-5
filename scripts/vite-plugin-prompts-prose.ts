@@ -38,6 +38,7 @@ import {
   HUMAN_REGISTER_REVIEWED_ON,
   HUMAN_REGISTER_SECTIONS,
 } from '../src/domain/humanAttentionRegister.ts';
+import { ADMIN_WORKFLOWS } from '../src/app/adminWorkflows.ts';
 
 /** The module id the Prompts Directory imports. */
 const PROMPTS_PROSE_MODULE_ID = 'virtual:prompts-prose';
@@ -155,6 +156,10 @@ export function promptsProsePlugin(): Plugin {
             item.evidence.map((evidence) => indexOfPath(evidence.path)),
           ]),
         }));
+        const readOptional = (relativePath: string): string => {
+          const filePath = path.join(root, relativePath);
+          return existsSync(filePath) ? readFileSync(filePath, 'utf8') : '';
+        };
         const json = JSON.stringify({
           humanAttentionRegister: {
             reviewedOn: HUMAN_REGISTER_REVIEWED_ON,
@@ -162,6 +167,9 @@ export function promptsProsePlugin(): Plugin {
             sections,
           },
           adminDocs,
+          workflows: ADMIN_WORKFLOWS,
+          suggestionsBacklog: readOptional('docs/plans/suggestions-backlog.md'),
+          storageStressSites: readOptional('src/app/adminDocs/storageStressSites.json'),
         });
         const payload = gzipSync(Buffer.from(json, 'utf8'), { level: 9 }).toString('base64');
         return `export default ${JSON.stringify(payload)};`;

@@ -10,6 +10,7 @@
  * the boot closure and a keeper build.
  */
 
+import { DevelopmentErrorBoundary } from '../DevelopmentErrorBoundary';
 import { lazyNamedRoute } from '@utils/lazyRoute';
 import type { RouteRenderContext, RouteView } from './types';
 import type { AdminRouteViewProps } from '../routeViews/AdminRouteView';
@@ -23,5 +24,12 @@ const AdminRouteView = lazyNamedRoute<AdminRouteViewProps>(
 export const adminRoute = {
   id: 'admin',
   label: 'Admin',
-  render: (context: RouteRenderContext) => <AdminRouteView context={context} />,
+  render: (context: RouteRenderContext) => (
+    <DevelopmentErrorBoundary
+      onExitToSettings={() => context.navigate('settings')}
+      onExitToHome={() => context.navigate('home')}
+    >
+      <AdminRouteView context={context} />
+    </DevelopmentErrorBoundary>
+  ),
 } as const satisfies RouteView;

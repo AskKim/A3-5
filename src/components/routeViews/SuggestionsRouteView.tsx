@@ -9,7 +9,6 @@
  * and inside the hidden-stubbed Admin cluster.
  */
 
-import { DevelopmentErrorBoundary } from '../DevelopmentErrorBoundary';
 import { buildAdminSuggestionsServices } from '../../app/adminViewHost';
 import { SuggestionsBacklogScreen } from '../SuggestionsBacklogScreen';
 import type { RouteRenderContext } from '../routes/types';
@@ -21,17 +20,12 @@ export interface SuggestionsRouteViewProps {
 
 export function SuggestionsRouteView({ context }: SuggestionsRouteViewProps) {
   return (
-    <DevelopmentErrorBoundary
-      onExitToSettings={() => context.navigate('settings')}
-      onExitToHome={() => context.navigate('home')}
-    >
-      <SuggestionsBacklogScreen
-        onBackToAdmin={() => context.navigate('admin')}
-        onOpenRecoveryBackups={
-          context.openHubDoor ? () => context.openHubDoor?.('backup') : undefined
-        }
-        {...buildAdminSuggestionsServices()}
-      />
-    </DevelopmentErrorBoundary>
+    <SuggestionsBacklogScreen
+      onBackToAdmin={() => context.navigate('admin')}
+      onOpenRecoveryBackups={
+        context.openHubDoor ? () => context.openHubDoor?.('backup') : undefined
+      }
+      {...buildAdminSuggestionsServices()}
+    />
   );
 }

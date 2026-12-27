@@ -29,10 +29,14 @@ import type {
   AdminWorkflowsData,
 } from '../domain/adminPluginTypes';
 import {
+  ADMIN_WORKFLOWS,
+  ADMIN_WORKFLOW_SECTIONS,
   AGENT_EXPECTATIONS_MARKDOWN,
   HUMAN_REGISTER_OPEN_ITEMS,
   PRE_RELEASE_VERIFICATION_MARKDOWN,
   PROJECT_RULES_MARKDOWN,
+  STORAGE_STRESS_SITES_RAW,
+  SUGGESTIONS_BACKLOG_MARKDOWN,
 } from './adminData';
 import {
   ADMIN_MODULE_REFERENCE,
@@ -51,7 +55,6 @@ import {
   loadCachedAdminQuickAddPack,
   readCachedAdminQuickAddPack,
 } from './adminQuickAddPack';
-import { ADMIN_WORKFLOW_SECTIONS, ADMIN_WORKFLOWS } from './adminWorkflows';
 import { saveBackupNowAction } from './backupNowAction';
 import {
   daysUntil,
@@ -105,32 +108,6 @@ const MODULE_ID_SET: ReadonlySet<string> = new Set([
   ...CONTENT_MODULE_IDS,
 ]);
 
-const BACKLOG_FILES = import.meta.glob('/docs/plans/suggestions-backlog.md', {
-  query: '?raw',
-  import: 'default',
-  eager: true,
-}) as Record<string, string>;
-
-function readBacklogMarkdown(): string {
-  for (const content of Object.values(BACKLOG_FILES)) {
-    if (typeof content === 'string') return content;
-  }
-  return '';
-}
-
-const STORAGE_STRESS_SITES_FILES = import.meta.glob('./adminDocs/storageStressSites.json', {
-  query: '?raw',
-  import: 'default',
-  eager: true,
-}) as Record<string, string>;
-
-function readStorageStressSitesRaw(): string {
-  for (const content of Object.values(STORAGE_STRESS_SITES_FILES)) {
-    if (typeof content === 'string') return content;
-  }
-  return '';
-}
-
 function toModuleOverrides(
   overrides: Readonly<Record<string, AdminModuleStatus | undefined>>
 ): Partial<Record<AppModuleId, AppModuleStatus>> {
@@ -161,7 +138,7 @@ export function buildAdminSuggestionsServices(
 ): AdminSuggestionsServices {
   return {
     ideasBacklog: browserIdeasBacklogPort,
-    backlogMarkdown: readBacklogMarkdown(),
+    backlogMarkdown: SUGGESTIONS_BACKLOG_MARKDOWN,
     storageFullBannerMessage: STORAGE_FULL_BANNER_MESSAGE,
     isQuotaExceededError,
     reportStorageWriteFailure,
@@ -278,7 +255,7 @@ export function buildAdminStorageStressServices(): AdminStorageStressServices {
       rowSetWritten: stressRowSetWritten,
     },
     getLocalStorage: getSafeLocalStorage,
-    outsideToolsRaw: readStorageStressSitesRaw(),
+    outsideToolsRaw: STORAGE_STRESS_SITES_RAW,
   };
 }
 

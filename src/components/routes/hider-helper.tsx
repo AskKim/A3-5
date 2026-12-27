@@ -14,6 +14,7 @@
  * keeps a single door and this page keeps a single title.
  */
 
+import { DevelopmentErrorBoundary } from '../DevelopmentErrorBoundary';
 import { lazyNamedRoute } from '@utils/lazyRoute';
 import type { RouteRenderContext, RouteView } from './types';
 import type { HiderHelperRouteViewProps } from '../routeViews/HiderHelperRouteView';
@@ -27,5 +28,12 @@ const HiderHelperRouteView = lazyNamedRoute<HiderHelperRouteViewProps>(
 export const hiderHelperRoute = {
   id: 'hider-helper',
   label: 'Hide Module Helper',
-  render: (context: RouteRenderContext) => <HiderHelperRouteView context={context} />,
+  render: (context: RouteRenderContext) => (
+    <DevelopmentErrorBoundary
+      onExitToSettings={() => context.navigate('settings')}
+      onExitToHome={() => context.navigate('home')}
+    >
+      <HiderHelperRouteView context={context} />
+    </DevelopmentErrorBoundary>
+  ),
 } as const satisfies RouteView;

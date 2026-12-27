@@ -83,7 +83,6 @@ describe('storage stress leaves a hidden build', () => {
     for (const adminDataModule of [
       './adminData',
       './backupNowAction',
-      './adminWorkflows',
       './adminModuleReference',
       './engineExtractionReport',
       './storageStressRun',

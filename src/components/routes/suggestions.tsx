@@ -9,6 +9,7 @@
  * `../routeViews/SuggestionsRouteView`. Keep this route thin: no direct `adminViewHost` import.
  */
 
+import { DevelopmentErrorBoundary } from '../DevelopmentErrorBoundary';
 import { lazyNamedRoute } from '@utils/lazyRoute';
 import type { RouteRenderContext, RouteView } from './types';
 import type { SuggestionsRouteViewProps } from '../routeViews/SuggestionsRouteView';
@@ -22,5 +23,12 @@ const SuggestionsRouteView = lazyNamedRoute<SuggestionsRouteViewProps>(
 export const suggestionsRoute = {
   id: 'suggestions',
   label: 'Suggestion Backlog',
-  render: (context: RouteRenderContext) => <SuggestionsRouteView context={context} />,
+  render: (context: RouteRenderContext) => (
+    <DevelopmentErrorBoundary
+      onExitToSettings={() => context.navigate('settings')}
+      onExitToHome={() => context.navigate('home')}
+    >
+      <SuggestionsRouteView context={context} />
+    </DevelopmentErrorBoundary>
+  ),
 } as const satisfies RouteView;

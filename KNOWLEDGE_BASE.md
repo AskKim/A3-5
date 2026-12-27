@@ -124,18 +124,18 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 900 TypeScript/TSX/CSS files, 273,876 lines.
-- **Tests:** 740 test files, 211,877 lines, run by Vitest.
+- **Source files:** 900 TypeScript/TSX/CSS files, 273,881 lines.
+- **Tests:** 740 test files, 211,876 lines, run by Vitest.
 - **Module split:** 999 non-test modules — 111 reusable framework modules (engine, features, reusable utils) and 888 content-specific modules.
 - **npm scripts:** 105 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 424 | 123,072 |
+| `src/components/` | 424 | 123,082 |
 | `src/domain/` | 224 | 85,508 |
 | `src/storage/` | 50 | 25,198 |
 | `src/hooks/` | 119 | 21,590 |
-| `src/app/` | 65 | 9,800 |
+| `src/app/` | 65 | 9,795 |
 | `src/utils/` | 12 | 2,490 |
 | `src/index.css/` | 1 | 2,238 |
 | `src/App.tsx/` | 1 | 1,707 |
@@ -248,10 +248,10 @@ A route that is not deep-linkable is reachable by in-app navigation only: a `?ro
 | `importExport` | Import/Export | yes | active | `src/components/routes/importExport.tsx` | 89 |
 | `settings` | Settings | yes | shell | `src/components/routes/settings.tsx` | 32 |
 | `development` | Development | yes | active | `src/components/routes/development.tsx` | 31 |
-| `prompts` | Prompts Directory | no | active | `src/components/routes/prompts.tsx` | 28 |
-| `suggestions` | Suggestion Backlog | no | active | `src/components/routes/suggestions.tsx` | 27 |
-| `admin` | Admin | no | hidden | `src/components/routes/admin.tsx` | 28 |
-| `workflows` | Workflows | no | active | `src/components/routes/workflows.tsx` | 27 |
+| `prompts` | Prompts Directory | no | active | `src/components/routes/prompts.tsx` | 36 |
+| `suggestions` | Suggestion Backlog | no | active | `src/components/routes/suggestions.tsx` | 35 |
+| `admin` | Admin | no | hidden | `src/components/routes/admin.tsx` | 36 |
+| `workflows` | Workflows | no | active | `src/components/routes/workflows.tsx` | 35 |
 
 Adding a screen is one module in `src/components/routes/` (file name = route id) plus one row in each of
 `ROUTES`, `ROUTE_VIEWS` and `ROUTE_LABELS`; `App.tsx` is never touched. `lazyRoute.tsx` wraps each module

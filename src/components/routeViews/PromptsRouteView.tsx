@@ -9,7 +9,6 @@
  * and inside the hidden-stubbed Admin cluster.
  */
 
-import { DevelopmentErrorBoundary } from '../DevelopmentErrorBoundary';
 import { buildAdminPromptsServices } from '../../app/adminViewHost';
 import { PromptsDirectoryScreen } from '../PromptsDirectoryScreen';
 import type { RouteRenderContext } from '../routes/types';
@@ -21,14 +20,9 @@ export interface PromptsRouteViewProps {
 
 export function PromptsRouteView({ context }: PromptsRouteViewProps) {
   return (
-    <DevelopmentErrorBoundary
-      onExitToSettings={() => context.navigate('settings')}
-      onExitToHome={() => context.navigate('home')}
-    >
-      <PromptsDirectoryScreen
-        onBackToAdmin={() => context.navigate('admin')}
-        {...buildAdminPromptsServices()}
-      />
-    </DevelopmentErrorBoundary>
+    <PromptsDirectoryScreen
+      onBackToAdmin={() => context.navigate('admin')}
+      {...buildAdminPromptsServices()}
+    />
   );
 }

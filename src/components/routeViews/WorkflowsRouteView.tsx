@@ -9,7 +9,6 @@
  * and inside the hidden-stubbed Admin cluster.
  */
 
-import { DevelopmentErrorBoundary } from '../DevelopmentErrorBoundary';
 import { buildAdminWorkflowsData } from '../../app/adminViewHost';
 import { AdminWorkflowsScreen } from '../AdminWorkflowsScreen';
 import type { RouteRenderContext } from '../routes/types';
@@ -21,14 +20,9 @@ export interface WorkflowsRouteViewProps {
 
 export function WorkflowsRouteView({ context }: WorkflowsRouteViewProps) {
   return (
-    <DevelopmentErrorBoundary
-      onExitToSettings={() => context.navigate('settings')}
-      onExitToHome={() => context.navigate('home')}
-    >
-      <AdminWorkflowsScreen
-        onBackToAdmin={() => context.navigate('admin')}
-        {...buildAdminWorkflowsData()}
-      />
-    </DevelopmentErrorBoundary>
+    <AdminWorkflowsScreen
+      onBackToAdmin={() => context.navigate('admin')}
+      {...buildAdminWorkflowsData()}
+    />
   );
 }

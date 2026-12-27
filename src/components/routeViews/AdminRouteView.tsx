@@ -11,7 +11,6 @@
  */
 
 import { CrashErrorBoundary } from '../CrashErrorBoundary';
-import { DevelopmentErrorBoundary } from '../DevelopmentErrorBoundary';
 import { getDiagnosticsPort } from '../../app/ports/diagnostics';
 import { buildAdminPluginProps } from '../../app/adminViewHost';
 import { AdminScreen } from '../AdminScreen';
@@ -24,25 +23,20 @@ export interface AdminRouteViewProps {
 
 export function AdminRouteView({ context }: AdminRouteViewProps) {
   return (
-    <DevelopmentErrorBoundary
-      onExitToSettings={() => context.navigate('settings')}
-      onExitToHome={() => context.navigate('home')}
-    >
-      <AdminScreen
-        onBackToSettings={() => context.navigate('settings')}
-        onOpenPrompts={() => context.navigate('prompts')}
-        onOpenSuggestions={() => context.navigate('suggestions')}
-        onOpenModules={() => context.navigate('hider-helper')}
-        onOpenWorkflows={() => context.navigate('workflows')}
-        snapshot={context.snapshot}
-        store={context.store}
-        onOpenRoute={(route) =>
-          context.navigate(route as Parameters<typeof context.navigate>[0])
-        }
-        crashErrorBoundary={CrashErrorBoundary}
-        getDiagnosticsPort={getDiagnosticsPort}
-        {...buildAdminPluginProps()}
-      />
-    </DevelopmentErrorBoundary>
+    <AdminScreen
+      onBackToSettings={() => context.navigate('settings')}
+      onOpenPrompts={() => context.navigate('prompts')}
+      onOpenSuggestions={() => context.navigate('suggestions')}
+      onOpenModules={() => context.navigate('hider-helper')}
+      onOpenWorkflows={() => context.navigate('workflows')}
+      snapshot={context.snapshot}
+      store={context.store}
+      onOpenRoute={(route) =>
+        context.navigate(route as Parameters<typeof context.navigate>[0])
+      }
+      crashErrorBoundary={CrashErrorBoundary}
+      getDiagnosticsPort={getDiagnosticsPort}
+      {...buildAdminPluginProps()}
+    />
   );
 }

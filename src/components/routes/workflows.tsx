@@ -9,6 +9,7 @@
  * `../routeViews/WorkflowsRouteView`. Keep this route thin: no direct `adminViewHost` import.
  */
 
+import { DevelopmentErrorBoundary } from '../DevelopmentErrorBoundary';
 import { lazyNamedRoute } from '@utils/lazyRoute';
 import type { RouteRenderContext, RouteView } from './types';
 import type { WorkflowsRouteViewProps } from '../routeViews/WorkflowsRouteView';
@@ -22,5 +23,12 @@ const WorkflowsRouteView = lazyNamedRoute<WorkflowsRouteViewProps>(
 export const workflowsRoute = {
   id: 'workflows',
   label: 'Workflows',
-  render: (context: RouteRenderContext) => <WorkflowsRouteView context={context} />,
+  render: (context: RouteRenderContext) => (
+    <DevelopmentErrorBoundary
+      onExitToSettings={() => context.navigate('settings')}
+      onExitToHome={() => context.navigate('home')}
+    >
+      <WorkflowsRouteView context={context} />
+    </DevelopmentErrorBoundary>
+  ),
 } as const satisfies RouteView;

@@ -10,6 +10,7 @@
  * Keep this route thin: no direct `adminViewHost` import.
  */
 
+import { DevelopmentErrorBoundary } from '../DevelopmentErrorBoundary';
 import { lazyNamedRoute } from '@utils/lazyRoute';
 import type { RouteRenderContext, RouteView } from './types';
 import type { PromptsRouteViewProps } from '../routeViews/PromptsRouteView';
@@ -23,5 +24,12 @@ const PromptsRouteView = lazyNamedRoute<PromptsRouteViewProps>(
 export const promptsRoute = {
   id: 'prompts',
   label: 'Prompts Directory',
-  render: (context: RouteRenderContext) => <PromptsRouteView context={context} />,
+  render: (context: RouteRenderContext) => (
+    <DevelopmentErrorBoundary
+      onExitToSettings={() => context.navigate('settings')}
+      onExitToHome={() => context.navigate('home')}
+    >
+      <PromptsRouteView context={context} />
+    </DevelopmentErrorBoundary>
+  ),
 } as const satisfies RouteView;

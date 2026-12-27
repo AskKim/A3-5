@@ -9,7 +9,6 @@
  * route and inside the hidden-stubbed Admin cluster.
  */
 
-import { DevelopmentErrorBoundary } from '../DevelopmentErrorBoundary';
 import { buildAdminHiderHelperProps } from '../../app/adminViewHost';
 import { HideModuleHelperPage } from '../HideModuleHelperPage';
 import type { RouteRenderContext } from '../routes/types';
@@ -21,14 +20,9 @@ export interface HiderHelperRouteViewProps {
 
 export function HiderHelperRouteView({ context }: HiderHelperRouteViewProps) {
   return (
-    <DevelopmentErrorBoundary
-      onExitToSettings={() => context.navigate('settings')}
-      onExitToHome={() => context.navigate('home')}
-    >
-      <HideModuleHelperPage
-        onBackToAdmin={() => context.navigate('admin')}
-        hiderHelper={buildAdminHiderHelperProps()}
-      />
-    </DevelopmentErrorBoundary>
+    <HideModuleHelperPage
+      onBackToAdmin={() => context.navigate('admin')}
+      hiderHelper={buildAdminHiderHelperProps()}
+    />
   );
 }
