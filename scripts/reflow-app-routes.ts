@@ -68,7 +68,7 @@ const AUDIT_MODULE_OVERRIDES: Readonly<Record<string, 'active'>> = Object.freeze
   genetics: 'active',
   calendar: 'active',
   // The Admin cluster needs the same word, or the sweep cannot open the room it is about: its four
-  // doors (Admin itself, Prompts directory, Suggestion backlog, Workflows) render only while `admin`
+  // doors (Admin itself, Prompts Directory, Suggestion Backlog, Workflows) render only while `admin`
   // reads `active`, and the audit build ships their code without switching them on. This is the
   // measuring build only — the switch in `src/app/moduleHiderIds.ts` and every keeper build keep
   // `admin` hidden, and `prompts`, `suggestions` and `workflows` are already `active` modules whose
@@ -117,12 +117,12 @@ export const APP_ROUTE_PLANS: readonly AppRoutePlan[] = [
   { route: 'admin', steps: [{ key: 's' }, { text: /^Admin$/ }], uses: 'no record — a tool screen' },
   {
     route: 'prompts',
-    steps: [{ key: 's' }, { text: /^Admin$/ }, { text: /^Prompts directory/ }],
+    steps: [{ key: 's' }, { text: /^Admin$/ }, { text: /^Prompts Directory/ }],
     uses: 'no record — a tool screen',
   },
   {
     route: 'suggestions',
-    steps: [{ key: 's' }, { text: /^Admin$/ }, { text: /^Suggestion backlog/ }],
+    steps: [{ key: 's' }, { text: /^Admin$/ }, { text: /^Suggestion Backlog/ }],
     uses: 'no record — a tool screen',
   },
   {
@@ -207,7 +207,7 @@ const seedWorkspace = async (page: Page, origin: string, fixture: string = SEED_
   await finishGettingStarted(page);
   const input = page.locator('input[type="file"][accept*=".json"]').first();
   await input.setInputFiles(fixture, { timeout: 15_000 });
-  const confirm = page.getByRole('button', { name: /Confirm & Merge Into Workspace/i }).first();
+  const confirm = page.getByRole('button', { name: /Confirm & Merge Into App Data/i }).first();
   await confirm.click({ timeout: 15_000 });
   // The banner is a courtesy, not the contract: the door's own title check proves the merge landed.
   await page
