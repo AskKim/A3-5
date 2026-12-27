@@ -22,6 +22,12 @@ import {
   isModulePanelOn,
   subscribeSandboxModuleOverrides,
 } from '../app/moduleHiderIds';
+import {
+  PRINT_CARD_LOCALES,
+  applyPrintCardLabels,
+  getPrintCardLabels,
+  type PrintCardLanguage,
+} from '../domain/printCardTranslations';
 import { ModuleOwned } from './ModuleOwned';
 import type { PrintPreviewModalProps } from './print-preview/printPreviewTypes';
 
@@ -78,16 +84,27 @@ export function Watermark(props: PhotoWatermarkPanelProps) {
 function PhotoWatermarkPanelInner({
   farm,
   set,
+  setCard,
 }: NonNullable<PhotoWatermarkPanelProps['mark']>) {
   const baseId = useId();
   const [open, setOpen] = useState(false);
+  const [language, setLanguage] = useState<PrintCardLanguage>('en');
   const [current, setCurrent] = useState<PhotoWatermarkOptions>(
     () => readStoredOptions() ?? DEFAULT_PHOTO_WATERMARK_OPTIONS
   );
 
+  const emitCard = (nextLanguage: PrintCardLanguage) => {
+    const labels = getPrintCardLabels(nextLanguage);
+    setCard?.({
+      lang: nextLanguage,
+      localize: (html: string) => applyPrintCardLabels(html, labels, nextLanguage),
+    });
+  };
+
   useEffect(() => {
     set(buildCardWatermarkHtml(current, farm) || '');
-    // Emit the stored card overlay once on mount; later edits emit immediately.
+    emitCard(language);
+    // Emit the stored card overlay and default card language once on mount.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -103,6 +120,7 @@ function PhotoWatermarkPanelInner({
     customText: current.customText,
     includeYear: current.includeYear,
   });
+  const languageId = `${baseId}-language`;
   const enableId = `${baseId}-enable`;
   const textId = `${baseId}-text`;
   const yearId = `${baseId}-year`;
@@ -114,6 +132,27 @@ function PhotoWatermarkPanelInner({
       aria-label="Photo watermark"
       className="border-b border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/75"
     >
+      <div className="px-3 sm:px-5 py-1 flex flex-wrap items-center gap-2 text-xs">
+        <label htmlFor={languageId} className="min-h-11 inline-flex items-center gap-2 text-[var(--workspace-muted)]">
+          Card Language (print only)
+        </label>
+        <select
+          id={languageId}
+          value={language}
+          onChange={(event) => {
+            const next = event.target.value as PrintCardLanguage;
+            setLanguage(next);
+            emitCard(next);
+          }}
+          className="min-h-11 px-2 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs text-[var(--workspace-ink)]"
+        >
+          {PRINT_CARD_LOCALES.map((entry) => (
+            <option key={entry.value} value={entry.value}>
+              {entry.label}
+            </option>
+          ))}
+        </select>
+      </div>
       <button
         type="button"
         aria-expanded={open}

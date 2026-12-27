@@ -7,13 +7,13 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 977
-- **Reusable Framework (non-content-specific):** 111 (11.4%)
+- **Total Non-Test Source Modules:** 978
+- **Reusable Framework (non-content-specific):** 111 (11.3%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 19
-- **Content-Specific Modules:** 866 (88.6%)
-  - Domain Engines (`src/domain/`): 210
+- **Content-Specific Modules:** 867 (88.7%)
+  - Domain Engines (`src/domain/`): 211
   - App Composition & Configs (`src/app/`): 64
   - Storage Adapters & Workers (`src/storage/`): 50
   - Native Bridge (`src/native/`): 1
@@ -164,9 +164,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (866)
+## 2. Content-Specific Modules (867)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (210)
+### Domain Engines & Compatibility Facades (`src/domain/`) (211)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -311,6 +311,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/pedigreePrintStyles.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/photoMaintenance.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/photoWatermark.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/printCardTranslations.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/printPageBox.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/promptsCatalog.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/qrCode.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
