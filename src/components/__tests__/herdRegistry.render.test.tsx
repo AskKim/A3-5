@@ -1181,6 +1181,23 @@ describe('HerdScreen animal page care log', () => {
     );
   });
 
+  it('moves focus into the care delete confirmation, closes on Escape and returns focus', () => {
+    const harness = renderHerd({ selectedAnimalId: 'a-doe' });
+    const deleteButton = screen.getAllByLabelText(/^Delete .* entry from /)[0];
+    deleteButton.focus();
+    fireEvent.click(deleteButton);
+    const keep = screen.getByRole('button', { name: 'Keep' });
+    expect(document.activeElement).toBe(keep);
+    fireEvent.keyDown(keep, { key: 'Escape' });
+    expect(screen.queryByRole('button', { name: 'Keep' })).toBeNull();
+    expect(document.activeElement).toBe(screen.getAllByLabelText(/^Delete .* entry from /)[0]);
+
+    fireEvent.click(screen.getAllByLabelText(/^Delete .* entry from /)[0]);
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, delete' }));
+    expect(harness.onDeleteCareLog).toHaveBeenCalledTimes(1);
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: /Log weight or care/ }));
+  });
+
   it('cancels the form and deletes an existing care log', () => {
     const harness = renderHerd({ selectedAnimalId: 'a-doe' });
     openLogForm();

@@ -52,6 +52,9 @@ import { HerdModalSuspenseBoundary } from './HerdModalSuspenseBoundary';
 import { useEffect, useRef, useState } from 'react';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 
+const SHOWCASE_CHECK_LABEL = 'inline-flex items-center gap-1.5 cursor-pointer';
+const SHOWCASE_CHECKBOX = 'accent-[var(--workspace-sage)]';
+
 const AnimalEditorModal = lazyNamedRoute<ComponentProps<typeof import('../AnimalEditorModal')['AnimalEditorModal']>>(() => import('../AnimalEditorModal'), 'AnimalEditorModal', 'Animal Editor');
 const PrintPreviewModal = lazyNamedRoute<ComponentProps<typeof import('../PrintPreviewModal')['PrintPreviewModal']>>(() => import('../PrintPreviewModal'), 'PrintPreviewModal', 'Print Preview');
 const ColdStoreModal = lazyNamedRoute<ComponentProps<typeof import('../ColdStoreModal')['ColdStoreModal']>>(() => import('../ColdStoreModal'), 'ColdStoreModal', 'Offloaded animals');
@@ -197,6 +200,14 @@ export function HerdOverlays({ deps }: { deps: HerdOverlaysDeps }) {
     },
     []
   );
+  // When the animal editor's opener is gone (deleted row or a row that left the filter), the dialog
+  // hook has nothing connected to restore, so land on the herd list heading instead of <body>.
+  const closeAnimalEditor = () => {
+    setShowAnimalModal(false);
+    queueMicrotask(() => {
+      document.getElementById('hl')?.focus();
+    });
+  };
   const openRecoveryBackups = () => {
     if (!onOpenImportExportHub) return;
     const openHub = () => onOpenImportExportHub('backup');
@@ -264,7 +275,7 @@ export function HerdOverlays({ deps }: { deps: HerdOverlaysDeps }) {
   <HerdModalSuspenseBoundary
     routeKey="herd-animal-editor"
     label="Animal Editor"
-    onClose={() => setShowAnimalModal(false)}
+    onClose={closeAnimalEditor}
   >
     <AnimalEditorModal
       initialAnimal={deps.editingAnimal}
@@ -317,7 +328,7 @@ export function HerdOverlays({ deps }: { deps: HerdOverlaysDeps }) {
         setShowSpeciesSettings(true);
       }}
       onOpenRecoveryBackups={onOpenImportExportHub ? openRecoveryBackups : undefined}
-      onClose={() => setShowAnimalModal(false)}
+      onClose={closeAnimalEditor}
     />
   </HerdModalSuspenseBoundary>
 )}
@@ -651,7 +662,7 @@ export function HerdOverlays({ deps }: { deps: HerdOverlaysDeps }) {
             </div>
           ) : previewDoc.isShowcase ? (
             <div className="flex flex-wrap items-center gap-3 text-xs">
-              <label className="inline-flex items-center gap-1.5 cursor-pointer">
+              <label className={SHOWCASE_CHECK_LABEL}>
                 <input
                   type="checkbox"
                   checked={showcaseOptions.scopeAllSpecies}
@@ -661,11 +672,11 @@ export function HerdOverlays({ deps }: { deps: HerdOverlaysDeps }) {
                       scopeAllSpecies: e.target.checked,
                     }))
                   }
-                  className="accent-[var(--workspace-sage)]"
+                  className={SHOWCASE_CHECKBOX}
                 />
                 <span>Include all species</span>
               </label>
-              <label className="inline-flex items-center gap-1.5 cursor-pointer">
+              <label className={SHOWCASE_CHECK_LABEL}>
                 <input
                   type="checkbox"
                   checked={showcaseOptions.includeGenotypes}
@@ -675,7 +686,7 @@ export function HerdOverlays({ deps }: { deps: HerdOverlaysDeps }) {
                       includeGenotypes: e.target.checked,
                     }))
                   }
-                  className="accent-[var(--workspace-sage)]"
+                  className={SHOWCASE_CHECKBOX}
                 />
                 <span>Show genotypes</span>
               </label>

@@ -127,6 +127,9 @@ export function HerdListCard({
   return (
     <>
   <div className="max-sm:order-4 bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl overflow-hidden">
+    <h2 id="hl" tabIndex={-1} className="sr-only">
+      Herd list
+    </h2>
     {filteredAnimals.length === 0 ? (
       <div className="p-8 text-center space-y-3">
         <p className="text-sm text-(--workspace-muted)">
