@@ -50,12 +50,11 @@ export function SpeciesDashboardEmptyState({
   const youth4hBooksEnabled = isAppRouteEnabled('youth-4h-books');
   const youthFfaBooksEnabled = isAppRouteEnabled('youth-ffa-books');
   const youthBooksEnabled = youth4hBooksEnabled || youthFfaBooksEnabled;
-  const youthBooksLabel = [
-    youth4hBooksEnabled ? '4-H' : null,
-    youthFfaBooksEnabled ? 'FFA' : null,
-  ]
-    .filter((org): org is '4-H' | 'FFA' => org !== null)
-    .join(' / ');
+  const youthBooksLabel = youth4hBooksEnabled
+    ? youthFfaBooksEnabled
+      ? '4-H / FFA'
+      : '4-H'
+    : 'FFA';
   const routeButtons = [
     { route: 'genetics' as const, icon: Dna, label: 'Genetics Lab' },
     { route: 'tasks' as const, icon: ListChecks, label: 'Tasks' },

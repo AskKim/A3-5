@@ -546,12 +546,7 @@ export function SpeciesMigrationModal({
                       {previewResult.splitLinkedRecordsCount > 0 && (
                         <p>
                           <strong>{previewResult.splitLinkedRecordsCount}</strong> linked record(s)
-                          (
-                          {isAppRouteEnabled('youth-4h-books') ||
-                          isAppRouteEnabled('youth-ffa-books')
-                            ? 'ledger, feed, journal or project book'
-                            : 'ledger, feed or journal'}
-                          ) name animals on both sides. Each stays whole with its main animal;
+                          (ledger, feed or journal) name animals on both sides. Each stays whole with its main animal;
                           journal notes are copied to both
                           species naming only that species' animals.
                         </p>

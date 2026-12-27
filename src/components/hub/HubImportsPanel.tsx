@@ -204,12 +204,11 @@ export function HubImportsPanel({
   const youth4hBooksEnabled = isAppRouteEnabled('youth-4h-books');
   const youthFfaBooksEnabled = isAppRouteEnabled('youth-ffa-books');
   const youthBooksEnabled = youth4hBooksEnabled || youthFfaBooksEnabled;
-  const youthBooksLabel = [
-    youth4hBooksEnabled ? '4-H' : null,
-    youthFfaBooksEnabled ? 'FFA' : null,
-  ]
-    .filter((org): org is '4-H' | 'FFA' => org !== null)
-    .join(' / ');
+  const youthBooksLabel = youth4hBooksEnabled
+    ? youthFfaBooksEnabled
+      ? '4-H / FFA'
+      : '4-H'
+    : 'FFA';
   // A refused file leaves the reason under the keeper's keyboard: the alert takes focus, so the next
   // Tab reaches the Merge and Restore doors instead of jumping back to the top of the page. Focusing
   // only on a change keeps a section switch from stealing focus.

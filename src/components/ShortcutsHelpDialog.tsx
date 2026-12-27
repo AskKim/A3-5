@@ -60,7 +60,7 @@ const SHORTCUT_HELP_ENTRIES: ReadonlyArray<{
   { key: 'B', label: 'Breeding Record', desc: 'COI pairing check, Punnett predictions & births', route: 'breeding' },
   { key: 'P', label: 'Pedigree Explorer', desc: 'Interactive 3–8 generation ancestry tree', route: 'pedigree' },
   { key: 'F', label: 'Feed & Lot Ledger', desc: 'Feed purchases, tag OCR lot indexing & biosecurity purge', route: 'feed' },
-  { key: 'E', label: 'Economics & 4-H Ledger', desc: 'Expenses, receipts, P&L margins, meat/pelt yields, mileage tax & 4-H/FFA books', route: 'economics' },
+  { key: 'E', label: 'Economics & Yields', desc: 'Expenses, receipts, P&L margins, meat/pelt yields & mileage tax', route: 'economics' },
   { key: 'C', label: 'Client CRM & Waitlist', desc: 'Buyer contacts, ranked waitlist matching, deposits & sales agreements', route: 'crm' },
   { key: 'J', label: 'Personal Journal', desc: 'Date-organized journal with rich notes, color tags, ratings & search', route: 'journal' },
   { key: 'G', label: "The Judge's Notebook", desc: 'Optional show judge schedule, bids, contracts, club directory & travel expenses', route: 'judge' },
@@ -87,23 +87,11 @@ export function ShortcutsHelpDialog({
   const entries = SHORTCUT_HELP_ENTRIES.filter(
     (entry) => entry.route === undefined || isRouteEnabled(entry.route)
   ).map((entry) => {
-    let label = entry.label;
     let desc = entry.desc;
     if (entry.route === 'bench' && !isRouteEnabled('cages')) {
       desc = 'Fast sequential animal entry for weights, BCS & nail trims';
     } else if (entry.route === 'breeding' && !isRouteEnabled('genetics')) {
       desc = 'Log pairings, record births & schedule tasks';
-    } else if (entry.route === 'economics') {
-      const youth4hEnabled = isRouteEnabled('youth-4h-books');
-      const youthFfaEnabled = isRouteEnabled('youth-ffa-books');
-      if (!youth4hEnabled && !youthFfaEnabled) {
-        label = 'Economics & Yields';
-        desc = 'Expenses, receipts, P&L margins, meat/pelt yields & mileage tax';
-      } else if (!(youth4hEnabled && youthFfaEnabled)) {
-        const org = youth4hEnabled ? '4-H' : 'FFA';
-        label = `Economics & ${org} Ledger`;
-        desc = `Expenses, receipts, P&L margins, meat/pelt yields, mileage tax & ${org} books`;
-      }
     } else if (
       entry.route === 'importExport' &&
       !isRouteEnabled('p2p-sync') &&
@@ -113,9 +101,7 @@ export function ShortcutsHelpDialog({
     } else if (entry.route === 'settings' && !isRouteEnabled('calendar')) {
       desc = 'App preferences, appearance & diagnostics';
     }
-    return label === entry.label && desc === entry.desc
-      ? entry
-      : { ...entry, label, desc };
+    return desc === entry.desc ? entry : { ...entry, desc };
   });
   const docsEnabled = isRouteEnabled('documentation');
 
