@@ -124,18 +124,18 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 836 TypeScript/TSX/CSS files, 266,567 lines.
-- **Tests:** 757 test files, 208,808 lines, run by Vitest.
+- **Source files:** 836 TypeScript/TSX/CSS files, 266,569 lines.
+- **Tests:** 757 test files, 208,815 lines, run by Vitest.
 - **Module split:** 836 non-test modules — 12 reusable framework modules (engine, features, reusable utils) and 824 content-specific modules.
 - **npm scripts:** 105 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
 | `src/components/` | 403 | 120,177 |
-| `src/domain/` | 191 | 82,619 |
+| `src/domain/` | 191 | 82,620 |
 | `src/storage/` | 48 | 24,988 |
 | `src/hooks/` | 115 | 21,462 |
-| `src/app/` | 61 | 8,743 |
+| `src/app/` | 61 | 8,744 |
 | `src/utils/` | 12 | 2,490 |
 | `src/index.css/` | 1 | 2,192 |
 | `src/App.tsx/` | 1 | 1,717 |
@@ -221,7 +221,7 @@ and `?route=` deep link all disappear together.
 
 **Route table (generated).**
 
-The table below is generated from `src/components/routes/index.tsx` (the ids), each route module's `label`, `src/domain/deepLinkRoutes.ts` and `MODULE_STATUS`. 25 routes exist; 15 accept an outside `?route=` link.
+The table below is generated from `src/components/routes/index.tsx` (the ids), each route module's `label`, `src/domain/deepLinkRoutes.ts` and `MODULE_STATUS`. 25 routes exist; 16 accept an outside `?route=` link.
 
 A route that is not deep-linkable is reachable by in-app navigation only: a `?route=` for it (or for an id that does not exist) resolves to the dashboard. A `hidden` module loses its route, navigation item, shortcut and deep link together, and the build stops emitting its screen module.
 
@@ -247,7 +247,7 @@ A route that is not deep-linkable is reachable by in-app navigation only: a `?ro
 | `judge` | Judge's Notebook | no | hidden | `src/components/routes/judge.tsx` | 40 |
 | `importExport` | Import/Export | yes | active | `src/components/routes/importExport.tsx` | 89 |
 | `settings` | Settings | yes | shell | `src/components/routes/settings.tsx` | 32 |
-| `development` | Development | no | active | `src/components/routes/development.tsx` | 31 |
+| `development` | Development | yes | active | `src/components/routes/development.tsx` | 31 |
 | `prompts` | Prompts Directory | no | active | `src/components/routes/prompts.tsx` | 33 |
 | `suggestions` | Suggestion Backlog | no | active | `src/components/routes/suggestions.tsx` | 35 |
 | `admin` | Admin | no | hidden | `src/components/routes/admin.tsx` | 59 |

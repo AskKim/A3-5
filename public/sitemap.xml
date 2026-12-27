@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <!-- Seventeen indexable URLs: the landing page plus one page per deep-linkable screen (the build
+  <!-- Eighteen indexable URLs: the landing page plus one page per deep-linkable screen (the build
        rewrites this count when a hidden module drops a screen). The `?route=` form is the app's
        permanent alias, not a second page: it canonicalises to the path, so it is deliberately absent
        from this list.
@@ -72,6 +72,10 @@
   </url>
   <url>
     <loc>%SITE_URL%settings/</loc>
+    <lastmod>%SITE_LASTMOD%</lastmod>
+  </url>
+  <url>
+    <loc>%SITE_URL%development/</loc>
     <lastmod>%SITE_LASTMOD%</lastmod>
   </url>
 </urlset>

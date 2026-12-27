@@ -25,6 +25,8 @@ describe('deep link routes', () => {
   it('never advertises a route that needs a preselected record', () => {
     // These screens are reached through `animalId` / `cageId` / `taskId`, not by name.
     expect(DEEP_LINKABLE_ROUTE_NAMES).not.toContain('home');
-    expect(DEEP_LINKABLE_ROUTE_NAMES).not.toContain('development');
+    // RESCUE-OFFLINE-73-2: the rescue cards' `Open the Developer page` link points at
+    // `/development/`, so the Developer screen now has its own path and is deep-linkable.
+    expect(DEEP_LINKABLE_ROUTE_NAMES).toContain('development');
   });
 });

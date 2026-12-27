@@ -53,7 +53,7 @@ export interface PrerenderPageCopy {
   readonly paragraphs: readonly [string, ...string[]];
 }
 
-/** Copy for the sixteen deep-linkable screens; the landing page keeps its own. */
+/** Copy for the seventeen deep-linkable screens; the landing page keeps its own. */
 export const PRERENDERED_PAGE_COPY: Readonly<Record<DeepLinkableRouteName, PrerenderPageCopy>> =
   Object.freeze({
     dashboard: {
@@ -200,6 +200,14 @@ export const PRERENDERED_PAGE_COPY: Readonly<Record<DeepLinkableRouteName, Prere
         'Everything here changes behavior on this device only; there is no remote account and no setting that sends herd data anywhere.',
       ],
     },
+    development: {
+      title: 'Development',
+      description: 'Developer tools.',
+      paragraphs: [
+        'The Development screen holds the help tools: storage and OPFS status, runtime and sync checks, logs and support actions, and maintenance controls.',
+        'It reads and changes only this device, so the rescue links on the 404 and recovery pages open it offline.',
+      ],
+    },
   });
 
 /** The landing page's own copy, kept identical to the authored `index.html` introduction. */
@@ -233,6 +241,7 @@ const ROUTE_LABELS: Readonly<Record<DeepLinkableRouteName, string>> = Object.fre
   journal: 'Journal',
   importExport: 'Files',
   settings: 'Settings',
+  development: 'Development',
 });
 
 const INTRO_START = '<!-- PRERENDER_INTRO_START -->';
