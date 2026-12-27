@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-24 — header refreshed to the extracted engine and current catalog counts  
 **Target Architecture:** Alpha 3 Three-Layer Modularity (`@engine/*`, `@features/*`, `@app/*`) — baseline lock  
-**Status:** 100% non-test file classification across `src/domain/`, `src/features/`, `src/app/`, `src/storage/`, and `src/utils/`; boot-entry lock verified; zero domain terms in shared/reusable modules; zero component→storage runtime edges; the engine, features and utils now live in `packages/engine/` (extracted to `AskKim/offline-pwa-engine` at `c169fd1`, published as npm `0.1.0-alpha.5`), and they name no domain/app/storage/hooks/components code in sources or tests. The tree it classifies is the one `npx tsx scripts/list-modules.ts --check` renders: 111 framework/non-content modules and 856 content-specific ones (967 total), all accounted for here and in `MODULES.md`.
+**Status:** 100% non-test file classification across `src/domain/`, `src/features/`, `src/app/`, `src/storage/`, and `src/utils/`; boot-entry lock verified; zero domain terms in shared/reusable modules; zero component→storage runtime edges; the engine, features and utils now live in `packages/engine/` (extracted to `AskKim/offline-pwa-engine` at `c169fd1`, published as npm `0.1.0-alpha.5`), and they name no domain/app/storage/hooks/components code in sources or tests. The tree it classifies is the one `npx tsx scripts/list-modules.ts --check` renders: 111 framework/non-content modules and 858 content-specific ones (969 total), all accounted for here and in `MODULES.md`.
 
 ---
 
@@ -30,7 +30,7 @@ The following startup/entry files are locked during the modularity pass to prese
 
 ---
 
-## 1. `src/engine/` & `src/domain/` File-by-File Inventory (257 Non-Test Files: 62 in `src/engine/`, 195 in `src/domain/`)
+## 1. `src/engine/` & `src/domain/` File-by-File Inventory (258 Non-Test Files: 62 in `src/engine/`, 196 in `src/domain/`)
 
 
 Entry and prose modules are one group bullet per family in §1.3, so adding an improvement entry updates one count and never grows this list.
@@ -124,7 +124,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/snapshotChecksum.ts` — `pedigree-domain` — Canonical snapshot SHA-256 (payload/order normalized) behind restore checksum verification.
 - `src/domain/themePalette.ts` — `pedigree-domain` — Delegates palette math and CSS variable generation to `@engine/primitives/themeColor`.
 
-### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 174 files)
+### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 175 files)
 - `src/domain/adminQuickAdd.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/alerts.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/alternativeCertificates.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
@@ -307,6 +307,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/workspaceBackupHeader.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/workspaceBackupParsing.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/workspaceTidy.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/withdrawalHoldPoster.ts` — `pedigree-domain` — Large-print withdrawal hold wall poster rows and HTML builder.
 ## 2. `src/features/` File-by-File Inventory (30 Non-Test Files — All `extractable-feature`)
 
 - `src/features/index.ts` — `extractable-feature` — Features layer barrel export.
@@ -349,7 +350,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/app/appConfig.interface.ts` — `pedigree-domain` — Re-exports the sterilized `IAppConfiguration` contract from `@engine/primitives/appConfig`, keeps `AppRuntimeServices`, and adds the `IPedigreeAppConfiguration` domain fields.
 - `src/app/backupNowAction.ts` — `pedigree-domain` — Admin rescue Back Up Now action: hydrates the snapshot, merges OPFS cold-store bundles, blocks an empty export over a non-empty live herd, and streams the existing full workspace backup through the local save with no network.
 - `src/app/adminData.ts` — `pedigree-domain` — Unpacks the build-compressed Admin payload (`virtual:admin-data`): the owner register rows with their reviewed-on stamp and the operator markdown pages, inflated once when the lazy Admin chunk loads.
-- `src/app/contentPluginManifest.ts` — `pedigree-domain` — Dependency-free declarative metadata manifest (`id`, `kind`, `defaultStatus`, `routePath`, `deepLinkable`, `modulePath`, `exportName`) for all 25 content modules (18 route-backed screens and 7 route-less panels).
+- `src/app/contentPluginManifest.ts` — `pedigree-domain` — Dependency-free declarative metadata manifest (`id`, `kind`, `defaultStatus`, `routePath`, `deepLinkable`, `modulePath`, `exportName`) for all 29 content modules (18 route-backed screens and 11 route-less panels).
 - `src/app/moduleHiderIds.ts` — `pedigree-domain` — Dependency-free leaf: framework/content module ids, the `MODULE_STATUS` hide switch, `HIDDEN_MODULE_IDS` for the build plugin, the ownership map and the shared visibility rule.
 - `src/app/moduleCrosstalk.ts` — `pedigree-domain` — `MODULE_TALKS_TO`: for each registered module, the other modules it mounts, reads records from or hands data to, shown as the reference chart's "Talks to" column. Read only by the Admin chart, so the edges stay out of the boot graph.
 - `src/app/engineExtractionReport.ts` — `pedigree-domain` — Read-only data behind the “Engine extraction readiness” panel: `EXTRACTION_SURFACES` for the extractable `@engine`/`@features` packages with their proving gate, `moduleExtractionTier` splitting the chart into reusable, app-shell and content, and `summarizeEngineExtraction`/`describeEngineExtraction` counting it from `MODULE_STATUS`. No `fs`, no storage, no screen.

@@ -674,6 +674,15 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     hideNote:
       'Hidden by Kim’s rule of 2026-12-27 for a new feature beyond a small quality-of-life item. No route: while hidden the Developer page omits the Rescue Bundle card, Backup Copies omits the quiet link, and both exports are stubbed out of the keeper build. Assembly is read-only and never writes or deletes stored data.',
   },
+  'withdrawal-poster': {
+    id: 'withdrawal-poster',
+    title: 'Withdrawal Hold Poster',
+    summary: 'Active withdrawal hold barn poster.',
+    suite: 'src/domain/__tests__/withdrawalHoldPoster.test.ts',
+    evidence: 'tested',
+    hideEffect: 'launcher',
+    hideNote: 'Hidden by Kim’s rule; no route. Set `withdrawal-poster` ACTIVE.',
+  },
   'scoped-cache-reset': {
     id: 'scoped-cache-reset',
     title: 'Scoped Cache Reset',

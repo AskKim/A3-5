@@ -8,9 +8,9 @@
  * Declarative Content-Plugin Manifest (`src/app/contentPluginManifest.ts`).
  *
  * Consolidates metadata (`id`, `kind`, `defaultStatus`, `routePath`, `deepLinkable`, `modulePath`,
- * `exportName`) for all 28 content modules — both the 18 route-backed screens and the 10 route-less
+ * `exportName`) for all 29 content modules — both the 18 route-backed screens and the 11 route-less
  * panels (`healthReference`, `binder`, `qr-codes`, `youth-4h-books`, `youth-ffa-books`, `wool`,
- * `cages`, `storage-forecast`, `rescue-bundle`, `scoped-cache-reset`).
+ * `cages`, `storage-forecast`, `rescue-bundle`, `withdrawal-poster`, `scoped-cache-reset`).
  *
  * Kept free of `src/components/` and `moduleHiderIds.ts` imports (reading only `deepLinkRoutes.ts`)
  * so `moduleHiderIds.ts`, route registration, and Node build scripts can read it without layer
@@ -34,6 +34,7 @@ export const ROUTELESS_CONTENT_PLUGIN_IDS = [
   'cages',
   'storage-forecast',
   'rescue-bundle',
+  'withdrawal-poster',
   'scoped-cache-reset',
 ] as const;
 
@@ -112,6 +113,7 @@ const RAW_CONTENT_PLUGIN_MANIFEST_ROWS: readonly ManifestRow[] = [
   ['cages', 'panel', 'hidden', null, 'src/components/FacilityPenBoard', 'FacilityPenBoard'],
   ['storage-forecast', 'panel', 'hidden', null, 'src/components/settings-sync/StorageForecastCard', 'StorageForecastCard'],
   ['rescue-bundle', 'panel', 'hidden', null, 'src/components/development/RescueBundlePanel', 'RescueBundlePanel'],
+  ['withdrawal-poster', 'panel', 'hidden', null, 'src/components/WithdrawalPoster', 'WithdrawalPoster'],
   ['scoped-cache-reset', 'panel', 'hidden', null, 'src/components/diagnostics/ScopedCacheResetPanel', 'ScopedCacheResetPanel'],
 ];
 

@@ -134,6 +134,8 @@ export const MODULE_TALKS_TO: Readonly<Record<AppModuleId, readonly AppModuleId[
   'storage-forecast': [],
   // The Rescue Bundle panel is mounted on the Developer page and its quiet link inside Backup Copies.
   'rescue-bundle': ['development', 'importExport'],
+  // The Withdrawal Hold wall poster strip is mounted on the species dashboard and reads its care logs.
+  'withdrawal-poster': ['dashboard'],
   // The cages module owns the species hub's cage block, the animal profile/editor cage fields and
   // the Bench cage walkthrough; while hidden those surfaces omit cages and stored data stays.
   cages: ['dashboard', 'herd', 'bench', 'breeding'],

@@ -124,18 +124,18 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 868 TypeScript/TSX/CSS files, 271,492 lines.
-- **Tests:** 767 test files, 211,071 lines, run by Vitest.
-- **Module split:** 967 non-test modules — 111 reusable framework modules (engine, features, reusable utils) and 856 content-specific modules.
+- **Source files:** 870 TypeScript/TSX/CSS files, 271,951 lines.
+- **Tests:** 769 test files, 211,511 lines, run by Vitest.
+- **Module split:** 969 non-test modules — 111 reusable framework modules (engine, features, reusable utils) and 858 content-specific modules.
 - **npm scripts:** 105 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 414 | 122,364 |
-| `src/domain/` | 203 | 84,194 |
+| `src/components/` | 415 | 122,478 |
+| `src/domain/` | 204 | 84,513 |
 | `src/storage/` | 50 | 25,198 |
 | `src/hooks/` | 119 | 21,590 |
-| `src/app/` | 64 | 9,447 |
+| `src/app/` | 64 | 9,473 |
 | `src/utils/` | 12 | 2,490 |
 | `src/index.css/` | 1 | 2,229 |
 | `src/App.tsx/` | 1 | 1,707 |
@@ -153,14 +153,14 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Engine foundation (`packages/engine/src/engine/`) | 62 | 6.4% |
 | Non-content features (`packages/engine/src/features/`) | 30 | 3.1% |
 | Reusable utilities (`packages/engine/src/utils/`) | 19 | 2.0% |
-| Domain engines (`src/domain/`) | 203 | 21.0% |
+| Domain engines (`src/domain/`) | 204 | 21.1% |
 | App composition (`src/app/`) | 64 | 6.6% |
 | Storage adapters (`src/storage/`) | 50 | 5.2% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
 | State hooks (`src/hooks/`) | 119 | 12.3% |
-| UI screens (`src/components/`) | 414 | 42.8% |
+| UI screens (`src/components/`) | 415 | 42.8% |
 | Root entry & styles (`src/`) | 5 | 0.5% |
-| **Total** | 967 | 100% |
+| **Total** | 969 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
@@ -1333,8 +1333,8 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `@askkim/offline-pwa-engine` | `0.1.0-alpha.5` | 3 | Standalone React-free offline PWA engine (`@engine/*`, `@features/*`, and optional `./react/*` hooks) published on npm. |
 | `@sqlite.org/sqlite-wasm` | `3.55.0-build1` | 2 | SQLite compiled to WebAssembly with the OPFS SAH-pool VFS: the S1 pool driver, loaded only through `await import()` inside its capability-probe branch; the wasm binary is served from `public/sqlite-wasm/`, never a CDN. |
 | `fflate` | `0.8.4` | 12 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
-| `lucide-react` | `1.96.0` | 215 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
-| `react` | `19.3.1` | 366 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
+| `lucide-react` | `1.96.0` | 216 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
+| `react` | `19.3.1` | 367 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
 | `react-dom` | `19.3.1` | 3 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
 | `sql.js` | `1.17.0` | 11 | SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes. |
 | `tesseract.js` | `7.0.0` | 4 | The OCR engine for paper pedigrees and feed tags. It is loaded lazily from same-origin files in `public/ocr/`, never from a CDN (IMP-387). |

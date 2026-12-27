@@ -163,6 +163,10 @@ export const MODULE_CHANGELOG_COPY: Readonly<
     label: 'Rescue Bundle',
     terms: ['Rescue Bundle', 'Download Rescue Bundle', 'MANIFEST.txt'],
   },
+  'withdrawal-poster': {
+    label: 'Withdrawal Hold Poster',
+    terms: ['Withdrawal Hold Board', 'Print Hold Board', 'CLEAR DATE MISSING — HOLD'],
+  },
   cages: {
     label: 'Cages, pens & the facility board',
     terms: ['Cages & Pens', 'Cage Walkthrough', 'Cage / Pen Location', 'Cage Move', 'facility board'],
