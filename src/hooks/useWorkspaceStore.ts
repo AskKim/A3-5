@@ -59,7 +59,7 @@ import {
   clearAllCloudSyncState,
   CloudSyncClientState,
   getCloudSyncClientState,
-} from '../storage/cloudAppFolderSync';
+} from '../storage/cloudAppFolderSyncClientState';
 import { BackgroundPausedError, clearPausedBackgroundJob } from '../storage/backgroundFreezeCoordinator';
 import {
   emitAsyncErrorToast,

@@ -76,6 +76,15 @@ vi.mock('../../storage/cloudAppFolderSync', async (importOriginal) => {
   return {
     ...actual,
     runCloudAppFolderSync: (...args: unknown[]) => cloud.run(...args),
+  };
+});
+
+vi.mock('../../storage/cloudAppFolderSyncClientState', async (importOriginal) => {
+  const actual = await importOriginal<
+    typeof import('../../storage/cloudAppFolderSyncClientState')
+  >();
+  return {
+    ...actual,
     getCloudSyncClientState: () => cloud.state(),
     resetPersistedCloudCircuitBreaker: () => cloud.reset(),
     acknowledgeCloudCircuitBreakerWarning: () => cloud.acknowledge(),
