@@ -53,7 +53,7 @@ interface SharedMockIdbEnv {
   keyPathStores: Map<string, Map<string, Record<string, any>>>;
 }
 
-function installSharedIdbAndWebLocks(options?: { withBroadcastChannel?: boolean }) {
+function installSharedIdbAndWebLocks(options?: { withBroadcastChannel?: boolean; withWebLocks?: boolean }) {
   const env: SharedMockIdbEnv = {
     kvStores: new Map([
       ['sqlite_files', new Map()],
@@ -304,7 +304,7 @@ function installSharedIdbAndWebLocks(options?: { withBroadcastChannel?: boolean 
   vi.stubGlobal('indexedDB', indexedDbMock);
   vi.stubGlobal('localStorage', lsMock);
   vi.stubGlobal('window', winMock);
-  vi.stubGlobal('navigator', { locks: locksMock });
+  vi.stubGlobal('navigator', options?.withWebLocks === false ? {} : { locks: locksMock });
   if (options?.withBroadcastChannel === false) {
     vi.stubGlobal('BroadcastChannel', undefined);
   } else {
@@ -408,6 +408,31 @@ describe('Cross-Tab Web Locks, Stale WASM Reload & Silent Commit Sync', () => {
     expect(epochMeta.epoch).toBe(3);
     expect(epochMeta.writerTabId).toBe('tab-b');
     expect(maxConcurrency.get('pedigree_db_write_v1')).toBe(1);
+  });
+
+  it('without Web Locks refuses a stale whole-snapshot write and keeps the newer tab rows', async () => {
+    installSharedIdbAndWebLocks({ withWebLocks: false });
+    const adapterA = new WebSqliteAdapter('tab-no-locks-a');
+    const adapterB = new WebSqliteAdapter('tab-no-locks-b');
+    await adapterA.initialize({ lightweightPhotos: true });
+    await adapterB.initialize({ lightweightPhotos: true });
+
+    await adapterA.saveAnimal(makeTestAnimal('no-locks-a', 'From Tab A'));
+    await expect(
+      adapterB.replaceSnapshot(makeEmptySnapshot({ animals: [makeTestAnimal('no-locks-b', 'From Tab B')] }))
+    ).rejects.toThrow(/A newer copy of your records was saved in another tab.*Reload this tab before editing/);
+
+    const afterRefusal = await adapterA.loadSnapshot({ lightweightPhotos: true });
+    expect(afterRefusal.animals.map((a) => a.id)).toContain('no-locks-a');
+
+    // A reload reads the newer epoch; the retry then goes through.
+    const reloadedB = new WebSqliteAdapter('tab-no-locks-b-reloaded');
+    await reloadedB.initialize({ lightweightPhotos: true });
+    await reloadedB.replaceSnapshot(
+      makeEmptySnapshot({ animals: [makeTestAnimal('no-locks-b', 'From Tab B')] })
+    );
+    const afterRetry = await adapterA.loadSnapshot({ lightweightPhotos: true });
+    expect(afterRetry.animals.map((a) => a.id)).toContain('no-locks-b');
   });
 
   it('refuses a stale tab save after a factory wipe in another tab (audit #1 finding 6)', async () => {
