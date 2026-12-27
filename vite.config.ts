@@ -526,25 +526,34 @@ function dropUnreferencedSqliteProxyAssetPlugin(): Plugin {
 /** Emitted next to `build.json` and precached so the worker can read it offline. */
 const RUNTIME_LAZY_NAMES_MANIFEST = 'runtime-lazy-names.json';
 
-/** The OCR runtime file names this source tree ships, matching the worker's OCR route. */
-async function runtimeOcrFileNames(): Promise<string[]> {
+/** The OCR runtime file names the final built output ships, matching the worker's OCR route. */
+async function runtimeOcrFileNames(outDir: string): Promise<string[]> {
   try {
-    const names = await fs.readdir(path.resolve(process.cwd(), 'public/ocr'));
+    const names = await fs.readdir(path.join(outDir, 'ocr'));
     return names
       .filter((name) =>
         /^(?:worker\.min\.js|tesseract-core-[\w.-]+\.wasm\.js|eng\.traineddata\.gz)$/.test(name)
       )
       .sort();
   } catch {
-    // A source tree without the OCR payload ships no OCR names.
+    // A build without the OCR payload ships no OCR names.
     return [];
   }
 }
 
 function buildManifestPlugin(): Plugin {
+  let outDir = path.resolve('dist');
+  let runtimeLazyNames: {
+    'diagnostics-chunks': string[];
+    'on-demand-chunks': string[];
+    'ocr-engine': string[];
+  } | null = null;
   return {
     name: 'emit-build-manifest',
     apply: 'build',
+    configResolved(config) {
+      outDir = path.resolve(config.root, config.build.outDir);
+    },
     async generateBundle(_options, bundle) {
       const entry = Object.values(bundle).find(
         (output) => output.type === 'chunk' && output.isEntry
@@ -571,10 +580,11 @@ function buildManifestPlugin(): Plugin {
           .filter((fileName) => pattern.test(fileName))
           .map((fileName) => path.basename(fileName))
           .sort();
-      const runtimeLazyNames = {
+      runtimeLazyNames = {
         'diagnostics-chunks': bareNames(/^assets\/(?:improvement-registry|rationales)-[\w-]+\.js$/),
         'on-demand-chunks': bareNames(/^assets\/DevelopmentRouteView-[\w-]+\.js$/),
-        'ocr-engine': await runtimeOcrFileNames(),
+        // Filled from the final built `dist/ocr` in `closeBundle` after hidden payloads are removed.
+        'ocr-engine': [],
       };
 
       this.emitFile({
@@ -597,6 +607,15 @@ function buildManifestPlugin(): Plugin {
         fileName: RUNTIME_LAZY_NAMES_MANIFEST,
         source: JSON.stringify(runtimeLazyNames, null, 2),
       });
+    },
+    async closeBundle() {
+      const current = runtimeLazyNames;
+      if (!current) return;
+      const ocrNames = await runtimeOcrFileNames(outDir);
+      await fs.writeFile(
+        path.join(outDir, RUNTIME_LAZY_NAMES_MANIFEST),
+        JSON.stringify({ ...current, 'ocr-engine': ocrNames }, null, 2)
+      );
     },
   };
 }
