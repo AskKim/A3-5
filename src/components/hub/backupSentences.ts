@@ -18,7 +18,6 @@ import {
   SQLITE_BACKUP_SEAL_MISMATCH_ERROR,
 } from '../../domain/backupIntegrity';
 import { isStorageFullError } from '@engine/storage/storageWatch';
-import { sanitizeFileName } from '../../domain/inputSanitization';
 
 /** The same promise without the next step, shared so the refusal sentences stay one copy. */
 const NOTHING_CHANGED_TEXT = ' Nothing in your records was changed.';
@@ -143,7 +142,6 @@ export function describeUnreadableBackup(
   jsonText: string | null,
   cause?: unknown
 ): string {
-  fileName = sanitizeFileName(fileName);
   if (
     cause instanceof Error &&
     (cause.message === BACKUP_MISMATCH_REFUSAL ||
@@ -211,7 +209,6 @@ export function isStorageFullRestoreSentence(message: string | null | undefined)
 }
 
 export function describeFailedRestore(fileName: string, cause?: unknown): string {
-  fileName = sanitizeFileName(fileName);
   if (isStorageFullError(cause)) {
     return `"${fileName}" could not be restored because storage is full. Nothing in your records was changed. Free some space, then try that file again.`;
   }

@@ -99,95 +99,49 @@ function bytesToFile(bytes: Uint8Array, name: string, type: string): File {
   return new File([new Blob([copy.buffer], { type })], name, { type });
 }
 
-type IncomingFileKind = 'json' | 'zip' | 'sqlite';
+type IncomingKind = 'json' | 'zip' | 'sqlite';
 
-function incomingKindFromName(name: string): IncomingFileKind | null {
-  const lower = name.toLowerCase();
-  if (lower.endsWith('.json')) return 'json';
-  if (lower.endsWith('.zip') || lower.endsWith('.pedigree')) return 'zip';
-  if (lower.endsWith('.sqlite') || lower.endsWith('.sqlite3') || lower.endsWith('.db')) {
-    return 'sqlite';
-  }
+function refuseIncoming(
+  safeName: string,
+      message = `Incoming file "${safeName}" was refused`
+): null {
+  logDiagnosticEvent({ level: 'warn', category: 'storage', message });
   return null;
 }
 
-function incomingFileLimit(kind: IncomingFileKind): number {
-  if (kind === 'json') return MAX_JSON_BACKUP_BYTES;
-  if (kind === 'zip') return MAX_ZIP_ARCHIVE_BYTES;
-  return MAX_SQLITE_DB_BYTES;
-}
-
-function incomingFileLabel(kind: IncomingFileKind): string {
-  if (kind === 'json') return 'a JSON backup file';
-  if (kind === 'zip') return 'a backup .ZIP archive';
-  return 'a SQLite database';
-}
-
-function incomingMagicMatches(kind: IncomingFileKind, head: Uint8Array): boolean {
-  if (kind === 'json') return hasJsonMagic(head);
-  if (kind === 'zip') return hasZipMagic(head);
-  return true;
-}
-
-function logIncomingFileRefusal(safeName: string): void {
-  logDiagnosticEvent({
-    level: 'warn',
-    category: 'storage',
-    message: `An incoming file named "${safeName}" was refused because it is not the file type its name says`,
-  });
-}
-
-function validateIncomingBytes(
-  bytes: Uint8Array,
-  rawName: string,
-  type: string
-): File | null {
+function incomingSafeName(rawName: string, size: number): [string, IncomingKind] | null {
   const safeName = sanitizeFileName(rawName);
-  const kind = incomingKindFromName(safeName);
-  if (!kind) {
-    logIncomingFileRefusal(safeName);
-    return null;
-  }
-  const sizeCheck = validateUploadFileSize(
-    safeName,
-    bytes.byteLength,
-    incomingFileLimit(kind),
-    incomingFileLabel(kind)
-  );
-  if (!sizeCheck.ok) {
-    logDiagnosticEvent({ level: 'warn', category: 'storage', message: sizeCheck.error });
-    return null;
-  }
+  const lower = safeName.toLowerCase();
+  const spec: [number, string, IncomingKind] | null = lower.endsWith('.json')
+    ? [MAX_JSON_BACKUP_BYTES, 'a JSON backup file', 'json']
+    : lower.endsWith('.zip') || lower.endsWith('.pedigree')
+      ? [MAX_ZIP_ARCHIVE_BYTES, 'a backup .ZIP archive', 'zip']
+      : /\.(sqlite3?|db)$/.test(lower)
+        ? [MAX_SQLITE_DB_BYTES, 'a SQLite database', 'sqlite']
+        : null;
+  if (!spec) return refuseIncoming(safeName);
+  const check = validateUploadFileSize(safeName, size, spec[0], spec[1]);
+  return check.ok ? [safeName, spec[2]] : refuseIncoming(safeName, check.error);
+}
+
+function validateIncomingBytes(bytes: Uint8Array, rawName: string, type: string): File | null {
+  const checked = incomingSafeName(rawName, bytes.byteLength);
+  if (!checked) return null;
+  const [safeName, kind] = checked;
   if (kind === 'sqlite') {
     const headerCheck = validateSqliteFileHeader(bytes, safeName);
-    if (!headerCheck.ok) {
-      logDiagnosticEvent({ level: 'warn', category: 'storage', message: headerCheck.error });
-      return null;
-    }
-  } else if (!incomingMagicMatches(kind, bytes.subarray(0, 64))) {
-    logIncomingFileRefusal(safeName);
-    return null;
+    if (!headerCheck.ok) return refuseIncoming(safeName, headerCheck.error);
+  } else {
+    const head = bytes.subarray(0, 64);
+    if (kind === 'json' ? !hasJsonMagic(head) : !hasZipMagic(head)) return refuseIncoming(safeName);
   }
   return bytesToFile(bytes, safeName, type);
 }
 
 async function validateIncomingWebFile(file: File, rawName: string): Promise<File | null> {
-  const safeName = sanitizeFileName(rawName);
-  const kind = incomingKindFromName(safeName);
-  if (!kind) {
-    logIncomingFileRefusal(safeName);
-    return null;
-  }
-  const sizeCheck = validateUploadFileSize(
-    safeName,
-    file.size,
-    incomingFileLimit(kind),
-    incomingFileLabel(kind)
-  );
-  if (!sizeCheck.ok) {
-    logDiagnosticEvent({ level: 'warn', category: 'storage', message: sizeCheck.error });
-    return null;
-  }
+  const checked = incomingSafeName(rawName, file.size);
+  if (!checked) return null;
+  const [safeName, kind] = checked;
   if (kind === 'sqlite') {
     return validateIncomingBytes(
       new Uint8Array(await file.arrayBuffer()),
@@ -196,10 +150,7 @@ async function validateIncomingWebFile(file: File, rawName: string): Promise<Fil
     );
   }
   const head = new Uint8Array(await file.slice(0, 64).arrayBuffer());
-  if (!incomingMagicMatches(kind, head)) {
-    logIncomingFileRefusal(safeName);
-    return null;
-  }
+  if (kind === 'json' ? !hasJsonMagic(head) : !hasZipMagic(head)) return refuseIncoming(safeName);
   return safeName === file.name
     ? file
     : new File([file], safeName, {

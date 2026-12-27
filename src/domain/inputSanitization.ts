@@ -96,12 +96,7 @@ export {
 
 /** Safe display and storage name: strips control characters and path separators, capped at 180. */
 export function sanitizeFileName(value: unknown): string {
-  const cleaned = sanitizeSingleLineText(value, 180)
-    .replace(/[\\/]+/g, '')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .slice(0, 180);
-  return cleaned || 'selected file';
+  return sanitizeSingleLineText(value, 180).replace(/[\\/]+/g, '') || 'selected file';
 }
 
 /** True when a picked file claims an image by MIME type or extension. */
@@ -110,23 +105,12 @@ export function isImageFileLike(file: { name: string; type: string }): boolean {
 }
 
 export function hasZipMagic(bytes: Uint8Array): boolean {
-  return (
-    bytes.byteLength >= 4 &&
-    bytes[0] === 0x50 &&
-    bytes[1] === 0x4b &&
-    bytes[2] === 0x03 &&
-    bytes[3] === 0x04
-  );
+  return bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 0x03 && bytes[3] === 0x04;
 }
 
 export function hasJsonMagic(bytes: Uint8Array): boolean {
-  try {
-    const head = new TextDecoder('utf-8').decode(bytes).replace(/^\uFEFF/, '').trimStart();
-    return head.startsWith('{') || head.startsWith('[');
-  } catch {
-    // Absence of decodable text is not JSON magic.
-    return false;
-  }
+  const head = new TextDecoder().decode(bytes).replace(/^\uFEFF/, '').trimStart();
+  return /^[{[]/.test(head);
 }
 
 /** One run of characters outside `a-z` and `0-9`, the separator a slug replaces with `-`. */

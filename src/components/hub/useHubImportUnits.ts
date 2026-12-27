@@ -62,26 +62,11 @@ export function createHubDeltaUpload({
             setSyncError(check.error);
             return;
           }
-          if (!safeName.toLowerCase().endsWith('.json')) {
-            setSyncError(
-              `File "${safeName}" is not a delta sync JSON file. Pick a .JSON delta file exported by this app.`
-            );
-            return;
-          }
-          let head: Uint8Array;
-          try {
-            head = new Uint8Array(await readBlobAsArrayBuffer(file.slice(0, 64)));
-          } catch {
-            // A slice that cannot be read has no proven JSON magic, so refuse it with the plain sentence.
-            setSyncError(
-              `File "${safeName}" could not be read as a delta sync JSON file.`
-            );
-            return;
-          }
-          if (!hasJsonMagic(head)) {
-            setSyncError(
-              `File "${safeName}" is not valid JSON, so it is not a delta sync file. Pick a .JSON delta file exported by this app.`
-            );
+          const head = new Uint8Array(
+            await readBlobAsArrayBuffer(file.slice(0, 64)).catch(() => new ArrayBuffer(0))
+          );
+          if (!safeName.toLowerCase().endsWith('.json') || !hasJsonMagic(head)) {
+            setSyncError(`File "${safeName}" is not a delta sync JSON file.`);
             return;
           }
           totalBytes += file.size;

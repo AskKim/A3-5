@@ -181,7 +181,6 @@ export function UnifiedBackupVaultPanel({
     if (!file) return;
     setVaultError(null);
     const safeName = sanitizeFileName(file.name);
-    const lower = safeName.toLowerCase();
     const sizeCheck = validateUploadFileSize(
       safeName,
       file.size,
@@ -192,18 +191,12 @@ export function UnifiedBackupVaultPanel({
       setVaultError(`${sizeCheck.error} Nothing in your records was changed.`);
       return;
     }
-    if (!lower.endsWith('.zip')) {
-      setVaultError(
-        `File "${safeName}" is not a Backup Copy .ZIP file. Pick the .zip file this app wrote. Nothing in your records was changed.`
-      );
-      return;
-    }
     setOpeningBackupFile(true);
     try {
       const head = new Uint8Array(await readBlobAsArrayBuffer(file.slice(0, 64)));
-      if (!hasZipMagic(head)) {
+      if (!safeName.toLowerCase().endsWith('.zip') || !hasZipMagic(head)) {
         setVaultError(
-          `File "${safeName}" is not a valid Backup Copy .ZIP file. Pick the .zip file this app wrote. Nothing in your records was changed.`
+          `File "${safeName}" is not a valid Backup Copy .ZIP file. Nothing in your records were changed.`
         );
         return;
       }
