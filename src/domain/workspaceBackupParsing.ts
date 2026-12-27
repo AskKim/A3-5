@@ -397,8 +397,8 @@ export function parseWorkspaceBackupSpeciesProfiles(
               recordStillbornOffspring: normalizeRecordStillbornOffspring(
                 item.recordStillbornOffspring
               ),
-              createdAt: typeof item.createdAt === 'string' && item.createdAt ? item.createdAt : ts,
-              updatedAt: typeof item.updatedAt === 'string' && item.updatedAt ? item.updatedAt : ts,
+              createdAt: stampOrFileStamp(item.createdAt, ts),
+              updatedAt: stampOrFileStamp(item.updatedAt, ts),
             };
           })
           .sort(
@@ -581,7 +581,8 @@ export function parseWorkspaceBackupHerdRecords(
   raw: Record<string, unknown>,
   ts: string,
   animalById: Map<string, Animal>,
-  settings: WorkspaceSettings
+  settings: WorkspaceSettings,
+  warnings: string[] = []
 ): {
   cages: CageLocation[];
   breedings: BreedingRecord[];
@@ -590,6 +591,13 @@ export function parseWorkspaceBackupHerdRecords(
   shows: ShowEvent[];
   animalPhotos: AnimalPhoto[];
 } {
+  let invalidDates = 0;
+  const readRestoredDate = (rawDate: unknown, millis: unknown): string => {
+    const declared = validIsoDateOrBlank(rawDate);
+    if (declared) return declared;
+    if (typeof rawDate === 'string' && rawDate.trim()) invalidDates++;
+    return validIsoDateOrBlank(millisToDateIso(backupFiniteNonNeg(millis, 0)));
+  };
   const cages: CageLocation[] = (Array.isArray(raw.cages) ? raw.cages : [])
     .filter(isObj)
     .map((c: Record<string, unknown>) => {
@@ -624,8 +632,8 @@ export function parseWorkspaceBackupHerdRecords(
         ...(maintenanceIntervalDays > 0 ? { maintenanceIntervalDays } : {}),
         ...(maintenanceTaskLabel ? { maintenanceTaskLabel } : {}),
         ...(lastMaintenanceDateIso ? { lastMaintenanceDateIso } : {}),
-        createdAt: typeof c.createdAt === 'string' && c.createdAt ? c.createdAt : ts,
-        updatedAt: typeof c.updatedAt === 'string' && c.updatedAt ? c.updatedAt : ts,
+        createdAt: stampOrFileStamp(c.createdAt, ts),
+        updatedAt: stampOrFileStamp(c.updatedAt, ts),
       };
     });
 
@@ -656,9 +664,7 @@ export function parseWorkspaceBackupHerdRecords(
         bredDateIso:
           (typeof b.bredDateIso === 'string' && b.bredDateIso) ||
           millisToDateIso(backupFiniteNonNeg(b.bredDateMillis, 0)),
-        expectedDueDateIso:
-          (typeof b.expectedDueDateIso === 'string' && b.expectedDueDateIso) ||
-          millisToDateIso(backupFiniteNonNeg(b.expectedDueDateMillis, 0)),
+        expectedDueDateIso: readRestoredDate(b.expectedDueDateIso, b.expectedDueDateMillis),
         actualBirthDateIso:
           (typeof b.actualBirthDateIso === 'string' && b.actualBirthDateIso) ||
           millisToDateIso(backupFiniteNonNeg(b.actualKindleDateMillis, 0)),
@@ -680,8 +686,8 @@ export function parseWorkspaceBackupHerdRecords(
         palpationDateIso: sanitizeSingleLineText(b.palpationDateIso || '', 32),
         litterWeightMilestones: normalizeLitterWeightMilestones(b.litterWeightMilestones),
         notes: sanitizePlainText(b.notes || '', 20_000),
-        createdAt: typeof b.createdAt === 'string' && b.createdAt ? b.createdAt : ts,
-        updatedAt: typeof b.updatedAt === 'string' && b.updatedAt ? b.updatedAt : ts,
+        createdAt: stampOrFileStamp(b.createdAt, ts),
+        updatedAt: stampOrFileStamp(b.updatedAt, ts),
       };
     });
 
@@ -705,9 +711,7 @@ export function parseWorkspaceBackupHerdRecords(
         category: (t.category as TaskCategory) || 'Care',
         priority: (t.priority as TaskPriority) || 'Normal',
         ...(startDateIso ? { startDateIso } : {}),
-        dueDateIso:
-          (typeof t.dueDateIso === 'string' && t.dueDateIso) ||
-          millisToDateIso(backupFiniteNonNeg(t.dueDateMillis, 0)),
+        dueDateIso: readRestoredDate(t.dueDateIso, t.dueDateMillis),
         linkedAnimalId,
         linkedAnimalName: sanitizeSingleLineText(t.linkedAnimalName || '', 140),
         linkedBreedingId:
@@ -715,8 +719,8 @@ export function parseWorkspaceBackupHerdRecords(
             ? t.linkedBreedingId
             : '',
         completed: Boolean(t.completed),
-        createdAt: typeof t.createdAt === 'string' && t.createdAt ? t.createdAt : ts,
-        updatedAt: typeof t.updatedAt === 'string' && t.updatedAt ? t.updatedAt : ts,
+        createdAt: stampOrFileStamp(t.createdAt, ts),
+        updatedAt: stampOrFileStamp(t.updatedAt, ts),
       };
     });
 
@@ -737,9 +741,7 @@ export function parseWorkspaceBackupHerdRecords(
         species:
           sanitizeSingleLineText(l.species, 100) || animalById.get(animalId)?.species || 'Rabbit',
         animalId,
-        dateIso:
-          (typeof l.dateIso === 'string' && l.dateIso) ||
-          millisToDateIso(backupFiniteNonNeg(l.dateMillis, 0)),
+        dateIso: readRestoredDate(l.dateIso, l.dateMillis),
         type: (l.type as CareLogType) || 'Weight Check',
         title: sanitizeSingleLineText(l.title || '', 200),
         weightGrams: Math.round(backupFiniteNonNeg(l.weightGrams, 0)),
@@ -756,8 +758,8 @@ export function parseWorkspaceBackupHerdRecords(
         ultrasoundResult: normalizeUltrasoundResult(l.ultrasoundResult),
         ultrasoundFetalCount: Math.round(backupFiniteNonNeg(l.ultrasoundFetalCount, 0)),
         notes: sanitizePlainText(l.notes || '', 20_000),
-        createdAt: typeof l.createdAt === 'string' && l.createdAt ? l.createdAt : ts,
-        updatedAt: typeof l.updatedAt === 'string' && l.updatedAt ? l.updatedAt : ts,
+        createdAt: stampOrFileStamp(l.createdAt, ts),
+        updatedAt: stampOrFileStamp(l.updatedAt, ts),
       };
     });
 
@@ -790,8 +792,8 @@ export function parseWorkspaceBackupHerdRecords(
         enteredAnimalIds: mergeEnteredAnimalIdsWithResults(enteredIds, cleanResults),
         results: cleanResults.length > 0 ? cleanResults : undefined,
         notes: sanitizePlainText(s.notes || '', 20_000),
-        createdAt: typeof s.createdAt === 'string' && s.createdAt ? s.createdAt : ts,
-        updatedAt: typeof s.updatedAt === 'string' && s.updatedAt ? s.updatedAt : ts,
+        createdAt: stampOrFileStamp(s.createdAt, ts),
+        updatedAt: stampOrFileStamp(s.updatedAt, ts),
       };
     });
 
@@ -827,6 +829,10 @@ export function parseWorkspaceBackupHerdRecords(
       } satisfies AnimalPhoto;
     })
     .filter((p: AnimalPhoto | null): p is AnimalPhoto => Boolean(p));
+
+  if (invalidDates > 0) {
+    warnings.push(`${invalidDates} invalid date(s).`);
+  }
 
   return { cages, breedings, tasks, careLogs, shows, animalPhotos };
 }
@@ -907,8 +913,8 @@ export function parseWorkspaceBackupOperations(
         ...(f.recallFlagged ? { recallFlagged: true } : {}),
         ...(f.recallNote ? { recallNote: sanitizePlainText(f.recallNote, 1000) } : {}),
         ...(typeof f._rev === 'number' && Number.isFinite(f._rev) ? { _rev: Math.floor(f._rev) } : {}),
-        createdAt: typeof f.createdAt === 'string' && f.createdAt ? f.createdAt : ts,
-        updatedAt: typeof f.updatedAt === 'string' && f.updatedAt ? f.updatedAt : ts,
+        createdAt: stampOrFileStamp(f.createdAt, ts),
+        updatedAt: stampOrFileStamp(f.updatedAt, ts),
       } satisfies FeedBatch;
     });
 
@@ -936,8 +942,8 @@ export function parseWorkspaceBackupOperations(
         unit: sanitizeSingleLineText(fa.unit || 'lbs', 30) || 'lbs',
         notes: sanitizePlainText(fa.notes || '', 5000),
         ...(typeof fa._rev === 'number' && Number.isFinite(fa._rev) ? { _rev: Math.floor(fa._rev) } : {}),
-        createdAt: typeof fa.createdAt === 'string' && fa.createdAt ? fa.createdAt : ts,
-        updatedAt: typeof fa.updatedAt === 'string' && fa.updatedAt ? fa.updatedAt : ts,
+        createdAt: stampOrFileStamp(fa.createdAt, ts),
+        updatedAt: stampOrFileStamp(fa.updatedAt, ts),
       } satisfies FeedAllocation;
     });
 
@@ -980,8 +986,8 @@ export function parseWorkspaceBackupOperations(
           : {}),
         notes: sanitizePlainText(le.notes || '', 5000),
         ...(typeof le._rev === 'number' && Number.isFinite(le._rev) ? { _rev: Math.floor(le._rev) } : {}),
-        createdAt: typeof le.createdAt === 'string' && le.createdAt ? le.createdAt : ts,
-        updatedAt: typeof le.updatedAt === 'string' && le.updatedAt ? le.updatedAt : ts,
+        createdAt: stampOrFileStamp(le.createdAt, ts),
+        updatedAt: stampOrFileStamp(le.updatedAt, ts),
       } satisfies LedgerEntry;
     });
 
@@ -1031,8 +1037,8 @@ export function parseWorkspaceBackupOperations(
           : {}),
         notes: sanitizePlainText(pl.notes || '', 5000),
         ...(typeof pl._rev === 'number' && Number.isFinite(pl._rev) ? { _rev: Math.floor(pl._rev) } : {}),
-        createdAt: typeof pl.createdAt === 'string' && pl.createdAt ? pl.createdAt : ts,
-        updatedAt: typeof pl.updatedAt === 'string' && pl.updatedAt ? pl.updatedAt : ts,
+        createdAt: stampOrFileStamp(pl.createdAt, ts),
+        updatedAt: stampOrFileStamp(pl.updatedAt, ts),
       } satisfies ProcessingLog;
     });
 
@@ -1068,8 +1074,8 @@ export function parseWorkspaceBackupOperations(
         showAndCommunityNotes: sanitizePlainText(yp.showAndCommunityNotes || '', 10_000),
         notes: sanitizePlainText(yp.notes || '', 5000),
         ...(typeof yp._rev === 'number' && Number.isFinite(yp._rev) ? { _rev: Math.floor(yp._rev) } : {}),
-        createdAt: typeof yp.createdAt === 'string' && yp.createdAt ? yp.createdAt : ts,
-        updatedAt: typeof yp.updatedAt === 'string' && yp.updatedAt ? yp.updatedAt : ts,
+        createdAt: stampOrFileStamp(yp.createdAt, ts),
+        updatedAt: stampOrFileStamp(yp.updatedAt, ts),
       } satisfies YouthProjectBook;
     });
 
@@ -1156,8 +1162,8 @@ export function parseWorkspaceBackupClientRegisters(
         : [],
       notes: sanitizePlainText(cc.notes || '', 5000),
       ...(typeof cc._rev === 'number' && Number.isFinite(cc._rev) ? { _rev: Math.floor(cc._rev) } : {}),
-      createdAt: typeof cc.createdAt === 'string' && cc.createdAt ? cc.createdAt : ts,
-      updatedAt: typeof cc.updatedAt === 'string' && cc.updatedAt ? cc.updatedAt : ts,
+      createdAt: stampOrFileStamp(cc.createdAt, ts),
+      updatedAt: stampOrFileStamp(cc.updatedAt, ts),
     }));
 
   const waitlistEntries: WaitlistEntry[] = (
@@ -1195,8 +1201,8 @@ export function parseWorkspaceBackupClientRegisters(
           : {}),
         notes: sanitizePlainText(wl.notes || '', 5000),
         ...(typeof wl._rev === 'number' && Number.isFinite(wl._rev) ? { _rev: Math.floor(wl._rev) } : {}),
-        createdAt: typeof wl.createdAt === 'string' && wl.createdAt ? wl.createdAt : ts,
-        updatedAt: typeof wl.updatedAt === 'string' && wl.updatedAt ? wl.updatedAt : ts,
+        createdAt: stampOrFileStamp(wl.createdAt, ts),
+        updatedAt: stampOrFileStamp(wl.updatedAt, ts),
       };
     });
 
@@ -1245,8 +1251,8 @@ export function parseWorkspaceBackupClientRegisters(
         healthGuaranteeNotes: sanitizePlainText(ar.healthGuaranteeNotes || '', 5000),
         notes: sanitizePlainText(ar.notes || '', 5000),
         ...(typeof ar._rev === 'number' && Number.isFinite(ar._rev) ? { _rev: Math.floor(ar._rev) } : {}),
-        createdAt: typeof ar.createdAt === 'string' && ar.createdAt ? ar.createdAt : ts,
-        updatedAt: typeof ar.updatedAt === 'string' && ar.updatedAt ? ar.updatedAt : ts,
+        createdAt: stampOrFileStamp(ar.createdAt, ts),
+        updatedAt: stampOrFileStamp(ar.updatedAt, ts),
       };
     });
 

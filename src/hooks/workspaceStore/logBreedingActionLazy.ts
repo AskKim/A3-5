@@ -243,7 +243,7 @@ export async function lazyBreeding(
                 appBaseUrl,
               }
             );
-            if (ics) {
+            if (ics && ics.eventCount > 0) {
               await downloadTextFile(ics.filename, ics.icsContent, 'text/calendar');
               calendarResultMsg =
                 calConfig.deliveryMode === 'google_calendar' && !isOnline
@@ -306,8 +306,8 @@ export async function lazyDownloadOfflineIcsForTasks(
       appBaseUrl,
     }
   );
-  if (!ics) {
-    notify('Selected task(s) have no due date. Add a due date first.');
+  if (!ics || ics.eventCount === 0) {
+    notify(ics?.warnings.join(' ') || 'Selected task(s) have no due date. Add a due date first.');
     return 0;
   }
   if (options?.useExternalShare) {
