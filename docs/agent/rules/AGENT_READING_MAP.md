@@ -34,9 +34,9 @@ larger than every source file in the project:
 
 | File | Bytes | Ask it this way instead |
 | --- | --- | --- |
-| `EXTRACTION_INVENTORY.md` | 80,151 | grep the file path you care about |
-| `MODULES.md` | 112,068 | `npm run list:modules` |
-| `KNOWLEDGE_BASE.md` | 152,150 | `rg` it for one answer — never read the whole render; the prose lives in `docs/knowledge/01-system-overview.md` onward |
+| `EXTRACTION_INVENTORY.md` | 81,914 | grep the file path you care about |
+| `MODULES.md` | 114,099 | `npm run list:modules` |
+| `KNOWLEDGE_BASE.md` | 152,191 | `rg` it for one answer — never read the whole render; the prose lives in `docs/knowledge/01-system-overview.md` onward |
 | `docs/decisions/decisions.json` | 145,190 | grep the decision id you need; `docs/decisions/INDEX.md` lists the ids — measure it, never open the whole file |
 
 Also skip unless the task names them: `import/` and `old/` (never imported, never built), `export/`,

@@ -2,14 +2,17 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Keeps a screen's "today" in step with the local calendar day after midnight.
+ * PART 1 — FOR HUMANS: Shared today-date hooks. They keep "today" current after midnight, after
+ * the clock check returns, and let editable date fields keep following today until edited.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Re-renders when the local date changes, with a timer set to the next local midnight and a
- * `visibilitychange` check for a tab that wakes after its timer was throttled.
+ * `useTodayDateIso` re-renders when the local date changes: a timer set to the next local midnight,
+ * a `visibilitychange` check for a tab that wakes after throttling, and the connectivity snapshot
+ * for a load-time clock-skew change. `useDefaultDateIso` keeps a default current until edited.
  */
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type SetStateAction } from 'react';
+import { useConnectivityStatus } from '../app/ports/storageProtection';
 import { nowEpochMs, todayDateIso } from '../domain/models';
 
 function msUntilNextLocalMidnight(nowMs = nowEpochMs()): number {
@@ -26,7 +29,9 @@ function msUntilNextLocalMidnight(nowMs = nowEpochMs()): number {
   return Math.max(1000, midnight.getTime() - nowMs + 50);
 }
 
+/** Today's local date, refreshed at local midnight, on tab visibility, and on a clock-skew change. */
 export function useTodayDateIso(): string {
+  useConnectivityStatus();
   const [todayIso, setTodayIso] = useState(todayDateIso);
 
   useEffect(() => {
@@ -55,4 +60,12 @@ export function useTodayDateIso(): string {
   }, []);
 
   return todayIso;
+}
+
+/** An editable date that follows the latest default until the keeper enters a date of their own. */
+export function useDefaultDateIso(defaultIso: string) {
+  const [typed, setTyped] = useState<string | null>(null);
+  const set = (next: SetStateAction<string>) =>
+    setTyped((prev) => (typeof next === 'function' ? next(prev ?? defaultIso) : next));
+  return [typed ?? defaultIso, set, () => setTyped(null)] as const;
 }

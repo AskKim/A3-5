@@ -180,7 +180,7 @@ export function ELegsScreen({
   const baseId = useId();
   const [lightbox, setLightbox] = useState<LegLightbox | null>(null);
   const [loggingAnimalId, setLoggingAnimalId] = useState<string | null>(null);
-  const [legDateIso, setLegDateIso] = useState(today);
+  const [legDateIso, setLegDateIso] = useState<string | null>(null);
   const [legNote, setLegNote] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
   const logSubmitLock = useAsyncSubmitLock({ postSettleCooldownMs: 250 });
@@ -238,7 +238,7 @@ export function ELegsScreen({
 
   const openLogForm = (animalId: string) => {
     setLoggingAnimalId(animalId);
-    setLegDateIso(today);
+    setLegDateIso(null);
     setLegNote('');
     setFormError(null);
   };
@@ -249,7 +249,8 @@ export function ELegsScreen({
   };
 
   const submitLeg = async (animal: Animal) => {
-    if (!legDateIso) {
+    const effectiveDate = legDateIso ?? today;
+    if (!effectiveDate) {
       setFormError('Pick the show date first.');
       return;
     }
@@ -257,7 +258,7 @@ export function ELegsScreen({
       onLogCareEntry({
         species: speciesProfile.name,
         animalId: animal.id,
-        dateIso: legDateIso,
+        dateIso: effectiveDate,
         type: 'Show / Leg',
         title: legNote.trim() || `Show leg — ${animal.name}`,
         weightGrams: 0,
@@ -568,7 +569,7 @@ export function ELegsScreen({
                         Show date
                         <input
                           type="date"
-                          value={legDateIso}
+                          value={legDateIso ?? today}
                           onChange={(event) => setLegDateIso(event.target.value)}
                           aria-invalid={formError === 'Pick the show date first.' || undefined}
                           aria-describedby={formError ? `${panelId}-error` : undefined}

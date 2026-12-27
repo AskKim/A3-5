@@ -23,7 +23,7 @@ import { CheckCircle2, Circle, Edit3, ListChecks, Trash2 } from 'lucide-react';
 import { BackControl } from './BackControl';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
-import { countOpenTasks, formatReadableDate, isTaskOpen, linkedAnimalStatusLabel, todayDateIso, type TaskCategory, type TaskPriority, type WorkspaceSettings, type WorkspaceTask } from '../domain/models';
+import { countOpenTasks, formatReadableDate, isTaskOpen, linkedAnimalStatusLabel, type TaskCategory, type TaskPriority, type WorkspaceSettings, type WorkspaceTask } from '../domain/models';
 import { selectOutdatedTasks } from '../domain/taskMaster';
 import { BreedingTickSheetPrintButton } from './breeding/BreedingTickSheetPrintButton';
 import { TasksPrintButton } from './tasks/TasksPrintButton';
@@ -32,8 +32,7 @@ import { formatPairingLabel } from '../domain/pairingLabel';
 import { NewTaskForm } from './speciesDashboard/NewTaskForm';
 import { SaveFailureNotice } from './SaveFailureNotice';
 import { ActionNotice } from './ActionNotice';
-import { useConnectivityStatus } from '../app/ports/storageProtection';
-import { useTodayDateIso } from '../hooks/useTodayDateIso';
+import { useDefaultDateIso, useTodayDateIso } from '../hooks/useTodayDateIso';
 import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { useVirtualWindow } from '@utils/useVirtualWindow';
 import { useActionNotice } from '@utils/useActionNotice';
@@ -146,8 +145,6 @@ export function TasksScreen({
   onDeleteTasks,
 }: TasksScreenProps) {
   const { speciesProfile, tasks, activeAnimals, breedings, herdById } = activeData;
-  // Subscribe so a load-time clock check that sets the skew refreshes today's date.
-  useConnectivityStatus();
   const todayIso = useTodayDateIso();
   const [filter, setFilter] = useState<TaskFilter>('open');
   const [heldDoneTasks, setHeldDoneTasks] = useState<Record<string, WorkspaceTask>>({});
@@ -207,16 +204,7 @@ export function TasksScreen({
   const [taskTitleError, setTaskTitleError] = useState(false);
   const [taskCategory, setTaskCategory] = useState<TaskCategory>('Care');
   const [taskPriority, setTaskPriority] = useState<TaskPriority>('Normal');
-  const [taskDueIso, setTaskDueIso] = useState(todayIso);
-  const lastDefaultTaskDueRef = useRef(todayIso);
-  useEffect(() => {
-    const previousDefault = lastDefaultTaskDueRef.current;
-    lastDefaultTaskDueRef.current = todayIso;
-    // Move the default to the corrected today, but leave a date the keeper already changed alone.
-    if (previousDefault !== todayIso) {
-      setTaskDueIso((current) => (current === previousDefault ? todayIso : current));
-    }
-  }, [todayIso]);
+  const [taskDueIso, setTaskDueIso, resetTaskDueIso] = useDefaultDateIso(todayIso);
   const [taskAnimalId, setTaskAnimalId] = useState('');
 
   const sorted = useMemo(
@@ -495,7 +483,7 @@ export function TasksScreen({
         if (!editingTask) {
           setTaskTitle('');
           setTaskAnimalId('');
-          setTaskDueIso(todayDateIso());
+          resetTaskDueIso();
         }
         closeTaskForm();
         bringSavedTaskBannerIntoView(title);
@@ -583,7 +571,7 @@ export function TasksScreen({
             setEditingTaskId(null);
             setTaskTitle('');
             setTaskAnimalId('');
-            setTaskDueIso(todayDateIso());
+            resetTaskDueIso();
             setShowForm(true);
           }}
           className="min-h-11 px-3 py-1 rounded-xl border border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5 sm:ml-auto"

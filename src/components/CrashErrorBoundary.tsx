@@ -44,6 +44,9 @@ import { downloadTextFile, shareBinaryFileOrDownload } from '@utils/webFileActio
 import { KeeperActionField, readKeeperAction } from '@utils/keeperActionField';
 
 const SHARE_CANCELLED_MESSAGE = 'Share sheet canceled — no file was saved.';
+const CRASH_RESET_OFFLINE_MESSAGE =
+  'This reset needs the network and the records on this device are safe, so reconnect and try again.';
+const isNavigatorOffline = (): boolean => navigator.onLine === false;
 const CN0 = 'bg-(--workspace-canvas,#f2e9da)';
 const CN1 = 'disabled:opacity-50';
 const CN2 = 'font-semibold';
@@ -353,7 +356,7 @@ export class CrashErrorBoundary extends React.Component<
                 Something interrupted this screen
               </h1>
               <p className={`text-xs ${CL1}`}>
-                Your saved offline herd and photos stay safe in browser storage.              </p>
+                Your saved herd and photos stay safe on this device.              </p>
             </div>
           </div>
 
@@ -418,12 +421,27 @@ export class CrashErrorBoundary extends React.Component<
               type="button"
               disabled={busy}
               onClick={async () => {
-                this.setState({ busy: true });
+                const showOffline = () =>
+                  this.setState({ busy: false, feedback: CRASH_RESET_OFFLINE_MESSAGE });
+                if (isNavigatorOffline()) {
+                  showOffline();
+                  return;
+                }
+                this.setState({ busy: true, feedback: null });
                 try {
                   await purgeStaleBrowserCaches();
                 } finally {
-                  getDiagnosticsPort().markCleanSessionExit();
-                  window.location.href = `${window.location.pathname}?emergency_reset=true`;
+                  if (isNavigatorOffline()) {
+                    showOffline();
+                  } else {
+                    getDiagnosticsPort().markCleanSessionExit();
+                    try {
+                      window.location.href = `${window.location.pathname}?emergency_reset=true`;
+                    } catch {
+                      // Navigation can fail while the network is gone; keep the card up with the sentence.
+                      showOffline();
+                    }
+                  }
                 }
               }}
               className={`min-h-[42px] px-3.5 py-2 rounded-xl border ${CL0} text-xs font-medium inline-flex ${CN3} gap-1.5 ${CN1}`}

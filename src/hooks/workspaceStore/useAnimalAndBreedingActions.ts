@@ -1,6 +1,13 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Wires together the store's animal editing actions and its breeding and task
+ * actions, so the workspace store gets both from one call.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Composes `useEntityAdapters` and `useBreedingAndTasks` for `useWorkspaceStore`, returning the
+ * entity adapter bundle and the breeding/task bundle as a tuple; the store owns the state.
  */
 import type { MutableRefObject } from 'react';
 import type { WorkspaceSnapshot } from '../../domain/models';

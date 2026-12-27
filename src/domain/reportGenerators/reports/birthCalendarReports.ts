@@ -11,17 +11,8 @@
  * `ReportBody`, so `buildReportBody`'s one-line-per-case dispatch is untouched.
  */
 import { ReportRow } from '../reportTypes';
-import { formatBreedingStatusForSpecies, formatReadableDate } from '../../models';
-
-function formatKeeperBreedingStatus(
-  status: Parameters<typeof formatBreedingStatusForSpecies>[0],
-  sp?: Parameters<typeof formatBreedingStatusForSpecies>[1]
-): string {
-  if (status === 'Planned') return 'Planned pairing';
-  if (status === 'Palpated Positive') return 'Pregnancy check confirmed';
-  if (status === 'Missed') return 'Missed or slipped';
-  return formatBreedingStatusForSpecies(status, sp);
-}
+import { formatReadableDate } from '../../models';
+import { formatKeeperBreedingStatus } from '../../pairingLabel';
 import { diffDaysIso, isIsoWithinRange, formatAnimalRef } from '../reportHelpers';
 import type { ReportBody, ReportBodyHelpers, ReportContext } from '../reportContext';
 

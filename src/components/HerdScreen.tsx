@@ -35,6 +35,7 @@ import { useHerdCareLogForm } from './herd/useHerdCareLogForm';
 import { useHerdPrintState } from './herd/useHerdPrintState';
 import { useHerdViewData } from './herd/useHerdViewData';
 import { useHerdPhotoHydration } from './herd/useHerdPhotoHydration';
+import { useHerdScreenInteraction } from './herd/useHerdScreenInteraction';
 import {
   HERD_AGE_BRACKETS,
   HerdAgeGroup,
@@ -57,8 +58,6 @@ import { useSpeciesReset } from '../hooks/useSpeciesReset';
 import { bindHerdScreenActions } from './herdScreenStoreProps';
 import type { HerdScreenStore } from './herdScreenStoreProps';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
-import { FIRST_ANIMAL_DOOR_KEY } from '../domain/models';
-import { getSafeSessionStorage } from '../app/ports/storageProbes';
 import { AnimalProfileView } from './herd/AnimalProfileView';
 import type { ShowLegRecordResult } from './herd/HerdCareJournal';
 import { LegEntryButton } from './herd/LegEntryButton';
@@ -73,7 +72,6 @@ import { HerdOverlays } from './herd/HerdOverlays';
 import { useAsyncKeyedLock, useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { useVirtualWindow } from '@utils/useVirtualWindow';
 import { evaluateSetupState } from '../domain/onboarding';
-import { listFormDrafts } from '../domain/models/helpers';
 import { NEW_BODY_CONDITION_SCALE } from '../domain/bodyConditionScale';
 
 import {
@@ -166,15 +164,6 @@ const SpeciesMigrationModal = lazyNamedRoute<
 const WoolHarvestPanel = lazyNamedRoute<
   ComponentProps<typeof import('./WoolHarvestPanel')['WoolHarvestPanel']>
 >(() => import('./WoolHarvestPanel'), 'WoolHarvestPanel', 'Wool & Fiber Panel');
-
-const ANIMAL_EDITOR_DRAFT_KEY_PREFIX = 'animal-editor:';
-
-interface PendingAnimalDraft {
-  key: string;
-  animalId: string | null;
-  name: string;
-  species: string;
-}
 
 interface HerdScreenProps {
   store: HerdScreenStore;
@@ -355,98 +344,12 @@ export function HerdScreen({
     }
   }, [requestedWithdrawalFocusNonce, onConsumeWithdrawalFocus]);
 
-  const [editingAnimal, setEditingAnimal] = useState<Animal | null>(null);
-  const [showAnimalModal, setShowAnimalModal] = useState(false);
-  const [pendingAnimalDraft, setPendingAnimalDraft] = useState<PendingAnimalDraft | null>(null);
-  // One ask per species per session before the first own animal is written into a herd that still
-  // holds sample rows: remove them first (the default) or knowingly keep both.
-  const [showSampleBeforeAdd, setShowSampleBeforeAdd] = useState(false);
-  const [sampleAddDecided, setSampleAddDecided] = useState<Record<string, boolean>>({});
-  const beginAddAnimal = () => {
-    if (speciesSampleRecordCount > 0 && !sampleAddDecided[speciesProfile.name]) {
-      setShowSampleBeforeAdd(true);
-      return;
-    }
-    setEditingAnimal(null);
-    setShowAnimalModal(true);
-  };
-  const refreshPendingAnimalDraft = useCallback(() => {
-    const keyPrefix = `${ANIMAL_EDITOR_DRAFT_KEY_PREFIX}${speciesProfile.name}:`;
-    const drafts = listFormDrafts<{ version?: number; fields?: unknown[] }>(keyPrefix).filter(
-      (entry) => {
-        const data = entry.data;
-        if (!data || !Array.isArray(data.fields)) return false;
-        if (data.version !== undefined && data.version !== 2) return false;
-        if (data.fields.length !== 38 && data.fields.length !== 31) return false;
-        const idPart = entry.key.slice(keyPrefix.length);
-        return idPart === 'new' || animals.some((animal) => animal.id === idPart);
-      }
-    );
-    const newest = drafts[0];
-    if (!newest) {
-      setPendingAnimalDraft(null);
-      return;
-    }
-    const idPart = newest.key.slice(keyPrefix.length);
-    const animal = idPart === 'new' ? null : animals.find((item) => item.id === idPart) ?? null;
-    const rawName = newest.data.fields?.[1];
-    const storedName = typeof rawName === 'string' ? rawName.trim() : '';
-    setPendingAnimalDraft({
-      key: newest.key,
-      animalId: idPart === 'new' ? null : idPart,
-      name: storedName || animal?.name || '',
-      species: speciesProfile.name,
-    });
-  }, [animals, speciesProfile.name]);
-  useEffect(() => {
-    if (showAnimalModal) return;
-    refreshPendingAnimalDraft();
-  }, [refreshPendingAnimalDraft, showAnimalModal]);
-  const openPendingAnimalDraft = () => {
-    if (!pendingAnimalDraft) return;
-    if (pendingAnimalDraft.animalId === null) {
-      beginAddAnimal();
-      return;
-    }
-    const animal = animals.find((item) => item.id === pendingAnimalDraft.animalId);
-    if (!animal) {
-      refreshPendingAnimalDraft();
-      return;
-    }
-    setEditingAnimal(animal);
-    setShowAnimalModal(true);
-  };
-  // The Home first-animal card asked for this before it opened the screen: open the register form at
-  // once, so the keeper types the animal instead of pressing a second Register button. The ask is
-  // read on arrival only and removed as it is read, so a later visit to an empty herd keeps its own
-  // door (keeper walk finding 2, 2026-12-14).
-  const firstAnimalAskReadRef = useRef(false);
-  useEffect(() => {
-    if (firstAnimalAskReadRef.current) return;
-    firstAnimalAskReadRef.current = true;
-    let ask: string | null = null;
-    try {
-      const ss = getSafeSessionStorage();
-      ask = ss?.getItem(FIRST_ANIMAL_DOOR_KEY) ?? null;
-      if (ask !== null) ss?.removeItem(FIRST_ANIMAL_DOOR_KEY);
-    } catch {
-      // Blocked storage is the answer, not a failure: no ask was written, so this visit is a plain
-      // one and the empty herd keeps its own Register button.
-      ask = null;
-    }
-    if (ask && ask === speciesProfile.name) beginAddAnimal();
-  }, []);
-
-  const finishSampleAsk = async (removeFirst: boolean) => {
-    setShowSampleBeforeAdd(false);
-    setSampleAddDecided((prev) => ({ ...prev, [speciesProfile.name]: true }));
-    if (removeFirst) await store.deleteSpeciesTestingData(speciesProfile.name);
-    setEditingAnimal(null);
-    setShowAnimalModal(true);
-  };
-  const [showColdStoreModal, setShowColdStoreModal] = useState(false);
-  // The ear-number collision dialog sends the keeper here to change the species' uniqueness level.
-  const [showSpeciesSettings, setShowSpeciesSettings] = useState(false);
+  const [
+    editingAnimal, setEditingAnimal, showAnimalModal, setShowAnimalModal, pendingAnimalDraft,
+    showSampleBeforeAdd, setShowSampleBeforeAdd, beginAddAnimal, openPendingAnimalDraft,
+    finishSampleAsk, showColdStoreModal, setShowColdStoreModal, showSpeciesSettings,
+    setShowSpeciesSettings,
+  ] = useHerdScreenInteraction(store, animals, speciesProfile, speciesSampleRecordCount);
 
   const printState = useHerdPrintState(settings);
   const [

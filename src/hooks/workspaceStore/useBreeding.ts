@@ -20,17 +20,14 @@ import type {
   WorkspaceSnapshot,
   WorkspaceTask,
   BreedingRecord,
-  LitterWeightMilestone,
   PalpationResult,
-  ServiceFeeDirection,
-  UltrasoundResult,
 } from '../../domain/models';
+import type { BreedingOutcomePatch } from '../../domain/models/breedingOutcomePatch';
 import {
   listBreedingLitterKits,
   listBreedingStillbornRecords,
   planLitterKitRecords,
   planLitterStillbornRecords,
-  type LitterOffspringDraft,
 } from '../../domain/animalConflicts';
 import {
   formatReadableDate,
@@ -52,6 +49,7 @@ import type {
 } from './breedingTypes';
 export type { BreedingAdapter, BreedingDeps, LogBreedingParams } from './breedingTypes';
 import {
+  buildTaskDeleteOperations,
   createOutboxOperation,
   diffEntityFieldsToOperations,
   type SyncOperation,
@@ -84,29 +82,6 @@ export type BreedingTaskCheckoffAction = (
   /** The screen shows its own placed notice, so the page-wide banner stays quiet. */
   suppressStatusMessage?: boolean;
 };
-
-interface BreedingOutcomePatch {
-  status: BreedingRecord['status'];
-  actualBirthDateIso: string;
-  liveCount: number;
-  stillbornCount: number;
-  fosteredCount: number;
-  weanedCount: number;
-  weanedDateIso?: string;
-  serviceFeeCents?: number;
-  serviceFeeDirection?: ServiceFeeDirection;
-  ultrasoundDateIso?: string;
-  ultrasoundResult?: UltrasoundResult;
-  ultrasoundFetalCount?: number;
-  ultrasoundProjectedDueIso?: string;
-  litterWeightMilestones?: LitterWeightMilestone[];
-  notes: string;
-  registerJuniorCount: number;
-  /** Total kit records to hold, as decided by survivorCountForLitter. */
-  registerWeanedKitCount?: number;
-  offspringDrafts?: Array<Pick<LitterOffspringDraft, 'name' | 'tattoo' | 'sex'>>;
-  shiftPostBirthTasksToActualDate?: boolean;
-}
 
 /** Log a pairing; the pairing body is lazy so it stays out of the boot closure. */
 export async function logBreedingAction(
@@ -321,20 +296,7 @@ export async function updateBreedingOutcomeAction(
         if (pendingCleanup.length > 0) {
           await deps.adapter.deleteTasksBatch(pendingCleanup.map((t) => t.id));
           clearedTaskCount = pendingCleanup.length;
-          for (const ct of pendingCleanup) {
-            ops.push(
-              createOutboxOperation({
-                entityType: 'task',
-                entityUuid: ct.id,
-                deviceId: deps.deviceId,
-                logicalCounter: deps.allocateNextLogicalCounter(),
-                fieldName: '__delete__',
-                newValue: true,
-                timestamp: ts,
-                recordRev: deps.nextEntityRev(ct.id, ct._rev),
-              })
-            );
-          }
+          ops.push(...buildTaskDeleteOperations(pendingCleanup, deps, ts));
         }
       } else if (patch.status === 'Born' || patch.status === 'Weaned') {
         shiftedTaskCount = await syncBirthTasks(
@@ -597,20 +559,7 @@ export async function completeBreedingTaskWithOutcomeAction(
         );
         if (pendingCleanup.length > 0) {
           await deps.adapter.deleteTasksBatch(pendingCleanup.map((t) => t.id));
-          for (const ct of pendingCleanup) {
-            ops.push(
-              createOutboxOperation({
-                entityType: 'task',
-                entityUuid: ct.id,
-                deviceId: deps.deviceId,
-                logicalCounter: deps.allocateNextLogicalCounter(),
-                fieldName: '__delete__',
-                newValue: true,
-                timestamp: ts,
-                recordRev: deps.nextEntityRev(ct.id, ct._rev),
-              })
-            );
-          }
+          ops.push(...buildTaskDeleteOperations(pendingCleanup, deps, ts));
         }
         await deps.recordOutboxOps(ops);
         await deps.reloadFromAdapter();

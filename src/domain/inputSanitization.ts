@@ -109,7 +109,7 @@ export function hasZipMagic(bytes: Uint8Array): boolean {
 }
 
 export function hasJsonMagic(bytes: Uint8Array): boolean {
-  const head = new TextDecoder().decode(bytes).trimStart();
+  const head = new TextDecoder().decode(bytes).replace(/^\uFEFF/, '').trimStart();
   return /^[{[]/.test(head);
 }
 

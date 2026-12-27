@@ -25,22 +25,12 @@ import type {
   PdfRasterImage,
 } from './pdfPrimitives';
 import { fitPdfTextToBox, resolvePrintPageFill } from './printPageFill';
-
-function formatKeeperBreedingStatus(
-  status: Parameters<typeof formatBreedingStatusForSpecies>[0],
-  sp?: SpeciesProfile
-): string {
-  if (status === 'Planned') return 'Planned pairing';
-  if (status === 'Palpated Positive') return 'Pregnancy check confirmed';
-  if (status === 'Missed') return 'Missed or slipped';
-  return formatBreedingStatusForSpecies(status, sp);
-}
+import { formatKeeperBreedingStatus } from '../pairingLabel';
 import {
   Animal,
   BreedingRecord,
   WorkspaceSettings,
   isDeletedAnimalStub,
-  formatBreedingStatusForSpecies,
   formatCurrencyCents,
   formatReadableDate,
   getSpeciesParentLabels,

@@ -215,13 +215,13 @@ export interface CrmBindings {
   paymentAmountInput: string;
   setPaymentAmountInput: Dispatch<SetStateAction<string>>;
   paymentDateInput: string;
-  setPaymentDateInput: Dispatch<SetStateAction<string>>;
+  setPaymentDateInput: Dispatch<SetStateAction<string | null>>;
   paymentMethodInput: string;
   setPaymentMethodInput: Dispatch<SetStateAction<string>>;
   completeSaleRes: AnimalReservation | null;
   setCompleteSaleRes: Dispatch<SetStateAction<AnimalReservation | null>>;
   completeSaleDate: string;
-  setCompleteSaleDate: Dispatch<SetStateAction<string>>;
+  setCompleteSaleDate: Dispatch<SetStateAction<string | null>>;
   completeMarkAnimalSold: boolean;
   setCompleteMarkAnimalSold: Dispatch<SetStateAction<boolean>>;
   completeRecordLedger: boolean;

@@ -440,7 +440,7 @@ export function FeedLedgerBatchModal({
                   <span className="text-xs font-medium text-[var(--workspace-muted)]">Purchase Date</span>
                   <input
                     type="date"
-                    value={batchDraft.purchaseDateIso}
+                    value={batchDraft.purchaseDateIso || todayDateIso()}
                     onChange={(e) =>
                       setBatchDraft({ ...batchDraft, purchaseDateIso: e.target.value })
                     }

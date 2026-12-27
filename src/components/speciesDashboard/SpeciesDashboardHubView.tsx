@@ -11,13 +11,14 @@
  */
 
 import type { ComponentProps, ReactNode } from 'react';
-import { isAppRouteEnabled } from '@app/ModuleHider';
+import { isAppRouteEnabled, isModulePanelOn } from '@app/ModuleHider';
 import { lazyNamedRoute } from '@utils/lazyRoute';
 import { getSafeSessionStorage } from '../../app/ports/storageProbes';
 import { EDIT_PAIRING_SESSION_KEY } from '../../domain/models';
 import { SpeciesHubBlockMap, type SpeciesHubBlockDeps } from '../SpeciesHubBlocks';
 import type { SpeciesDashboardStoreProps } from '../speciesDashboardStoreProps';
 import { SpeciesAttentionAlerts } from './SpeciesAttentionAlerts';
+import { WithdrawalPoster } from '../WithdrawalPoster';
 import {
   SpeciesDashboardOverlays,
   type SpeciesDashboardOverlayDeps,
@@ -134,6 +135,8 @@ export function SpeciesDashboardHubView({
         activeData={activeData}
         settings={settings}
       />
+
+      {isModulePanelOn('withdrawal-poster') && <WithdrawalPoster state={state} />}
 
       <SpeciesAttentionAlerts
         speciesProfile={speciesProfile}
