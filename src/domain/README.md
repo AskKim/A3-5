@@ -79,6 +79,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | File | Owns |
 | --- | --- |
 | `backupArchive.ts` | Packing the whole barn (photos included) into a zip or JSON file and unpacking it; parsing follows the file's contents (ZIP magic or JSON start), not its extension (`OLD-FILE-7`). |
+| `backupTimestampSlug.ts` | The date-and-random stamp used in download file names (`formatTimestampedBackupSlug`), split out of `syncAndExports.ts` so `supportBundle.ts` can name its file without loading the backup modules. |
 | `backupVault.ts` | Generational snapshot vault, older-format upgrades and readability checks. |
 | `backupVaultMerge.ts` | Pure SHA-256 helper, export canary round-trip, and archived-herd bundle packager/merger extracted from `backupVault.ts`. |
 | `backupStatus.ts` | Last-backup tracking and the next reminder. |
@@ -87,16 +88,23 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `archiveInspector.ts` | Dry-run inspection of a backup before a restore. |
 | `encryptedExport.ts` | Password-protected export envelopes. |
 | `workspaceBackupParsing.ts` | Readers that normalize a JSON backup one entity family at a time; `syncAndExports.ts` keeps the entry point. |
+| `workspaceBackupHeader.ts` | Checks a JSON backup's envelope — size, JSON syntax, format tag, schema version and a known root collection — before the full backup reader loads. |
 | `syncAndExports.ts` | Multi-device merging and the export formats. |
 | `syncExportBuilders.ts` | Pure HTML formal pedigree and blank-template export builders extracted from `syncAndExports.ts`. |
 | `syncOutbox.ts` | The pending-change queue and field-level collision settlement. |
 | `breedingPairingEdit.ts` | Edit an existing pairing: update the same record, recompute due date and COI, and reconcile pending linked chores without duplicates. Loaded on demand through the existing `syncAndExports` chunk. |
 | `syncOutbox/conflictTypes.ts` | The recorded collision row — the interface `merge.ts` names without importing the barrel that re-exports it. |
 | `syncOutbox/diffing.ts` | The diff-envelope builder — per-field operations with their own logical counters, extracted from the outbox module. |
+| `syncOutbox/taskDeleteOperations.ts` | Builds the task `__delete__` outbox operations that tell other devices a task was deleted, in one place shared by the breeding save and pairing-edit paths. |
 | `syncConflictExpiry.ts` | When old sync conflicts leave the review log. |
 | `syncRetention.ts` | Trimming the sync log. |
 | `p2pSyncProtocol.ts` | The rules two devices follow when exchanging changes on a LAN. |
 | `cloudAppFolderSync.ts` | The optional cloud app-folder transport, including a clean stop on quota refused. |
+| `vaultKindLabels.ts` | Display labels for each kind of Backup Copy the app writes, shared by screens that show a kind without loading the backup vault. |
+| `rescueBundleManifest.ts` | Builds the plain-English `MANIFEST.txt` and JSON summary inside a Rescue Bundle, lists what was included, missing or unreadable, and redacts token-like strings before any text enters the bundle. |
+| `runtimeCachePrune.ts` | The pure half of the per-entry runtime-cache prune: parses the build's shipped-file list and decides which cached entries may stay, with a full delete when the list is unusable. |
+| `scopedCacheFilter.ts` | Splits browser cache names and service-worker scopes into this deployment's own entries and skipped siblings, so a reset never wipes another deployment on the same origin. |
+| `storageForecast.ts` | Turns a short history of browser storage readings into an honest forecast of free space, growth rate and a possible fill-up date, or says there is not enough history yet. |
 | `csvExport.ts` | Writing the herd out as a readable spreadsheet. |
 | `handoverPack.ts` | The handover pack: the herd CSV, the kindling CSV and a short README in one zip, so a breeder has one thing to keep or send. |
 | `imageOptimizationSpec.ts` | Photo dimensions and quality per device budget. |
@@ -195,6 +203,7 @@ These are re-exported from the module they came out of, so no call site moved.
 | `models/animalEditorGuards.ts` | Pure editor guards: identity refusal, Grand Champion and show-legs refusals, duplicate-tattoo warning, and the future-birth-date sentence helper. |
 | `models/speciesAgeBounds.ts` | Generous per-species maximum plausible age table and the non-blocking birth-date age warning. |
 | `models/breedingDateRules.ts` | Refusals for the breeding dates: a kindling before its breeding, and a due date before the bred date. |
+| `models/breedingOutcomePatch.ts` | The one shared type-only shape of a litter outcome edit, from the outcome dialog to the store. |
 | `models/primitives.ts` | Core primitive types, locales, units, and shared record normalisers. |
 | `models/settingsAndSpecies.ts` | Workspace, calendar, weather, and species configuration types. |
 | `models/herdRecords.ts` | Animal, cage, breeding, task, care, show, photo, and feed record shapes. |

@@ -1,6 +1,16 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The store's saving and recovery helpers: queue a write behind earlier writes,
+ * report when a save did not hold, record edits waiting for other devices, and clear local sync
+ * state after a reset.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Persistence hooks for `useWorkspaceStore`: `enqueueStoreMutation` serializes writes through the
+ * write queue, `reportPersistenceFailure` raises the save-failure notice, `recordOutboxOps` commits
+ * queued sync operations to the outbox and schedules cloud sync, and
+ * `clearLocalSyncAndBackupReminderState` wipes local sync and reminder state.
  */
 import {
   useCallback,

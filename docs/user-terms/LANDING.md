@@ -17,6 +17,10 @@ A branch that conflicts or fails the gates is parked as `failed-*` with its comm
 The cleanup workflow deletes a `failed-*` branch when all its changes are already on current `origin/main`, including one that landed in another form and shows no `+` line in `git cherry` (for example a merge-only branch whose content is on main); any branch with a `+` line, a fetch or ref error, the two named branches, or younger than the grace period stays.
 A quarantined `failed-*` branch is not dead: the chat compares its work with current `main`, resubmits any part still needed on a fresh `queue-*` branch, lands it, then deletes its own `failed-*` branch; the cleanup workflow still handles chats that vanish mid-failure.
 The fix is to repair that gate on your branch, commit, and land again.
+**After you queue.** The train runs every 15 minutes (`*/15 * * * *`). A branch can wait for the next run, and longer when other branches are ahead of it. Waiting is normal: queue once and do not push a second copy.
+When your branch lands, the train deletes its `queue-*` branch, but only after it proves your commit is an ancestor of `main`. A queue branch that vanishes while `main` has moved is usually a success.
+When your branch is quarantined, the train pushes `failed-<id>` at your commit and then deletes the `queue-*` branch. A vanished queue branch with no `failed-*` twin and a commit not on `main` means the branch was deleted before the train drained it; the train skips it and does not report it as landed.
+To watch a public repository with no push credentials, `git ls-remote https://github.com/AskKim/A3-5 'refs/heads/*'` lists `main`, `queue-*` and `failed-*` without a login. Confirm the landing with the `Checking a landing` commands below, and check about once per train run rather than in a tight loop.
 A green run on your own machine can still fail in the train: the train measures the merged tree, not your branch.
 `npm run verify:landing-merge` runs on every landing and catches the older defect where a landing merge silently dropped files.
 It compares only the landing merge with its two parents and names what vanished, including a file kept in an older version.
@@ -88,7 +92,7 @@ to repair that gate on your branch, commit, and land again.
 
 #### PART 2 — FOR AI / DEVELOPERS
 
-The ruleset `Main` blocks direct pushes, so the only writer of `main` is `askkim-merge-train[bot]`. If the shell has no push credentials, your platform file gives the push method.
+The ruleset `Main` blocks direct pushes, so the only writer of `main` is `askkim-merge-train[bot]`. If the shell has no push credentials, your platform file gives the push method. Reading needs no login on a public repository: `git ls-remote` and `git fetch` work without credentials, so a chat with no push access can still watch `main` and the `queue-*` branches.
 The pieces:
 
 - **`npm run land`** (`scripts/land.ts`) refuses a dirty tree and a tree carrying `<<<<<<<` markers,
@@ -128,6 +132,11 @@ The pieces:
   in place, the run names it as `unverified`, and the next drain retries it (the same failure
   repeats until the branch is deleted or renamed shorter). An empty merge with no proof the commit
   is on `main` is also left queued as `unverified`.
+  After a landing the train deletes the
+  `queue-*` ref, but only once the commit is proved an ancestor of the `origin/main` tip this run
+  fetched, or once `main` already holds the commit (`already-landed`). After a quarantine it
+  pushes `failed-<id>` first and deletes the `queue-*` ref second. So a `queue-*` branch that
+  disappears is never the only sign: check `failed-*` and `main`.
 - **A clean tree is part of the landing, not a nicety.** `npm run land` pushes whatever the working
   tree holds and never goes through a pull request, so the repo guard's `**/*.zip` ban is not in that
   path. An ignored folder (`backups/`, `shots/`) protects nothing on its own. The rule is a gate now:
@@ -178,6 +187,10 @@ git fetch origin main
 git merge-base --is-ancestor <your-commit> origin/main && echo landed
 git rev-parse --short origin/main
 ```
+
+On a public repository these commands need no credentials. Check once per train run (`*/15 * * * *`),
+not in a tight loop: the train only drains on its schedule. A `queue-*` branch disappears when the
+train lands it (after proving the commit is on `main`) or quarantines it (after pushing `failed-<id>`).
 
 A quarantine prints the failing gate and `failed-<id>`; the automatic cleanup run keeps that branch
 until it proves all its changes are already on current `origin/main` (fresh fetch; `git cherry` shows no
