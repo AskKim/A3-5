@@ -1,3 +1,13 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Runs one optional cloud app-folder sync cycle and finishes the OAuth sign-in callback, keeping local data safe when the cloud fails or the account is over quota.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * `runCloudAppFolderSync` executes an AppFolder/AppRoot sync cycle inside a cross-tab lock with delta chunks, rolling backups and a quota circuit breaker; `consumeCloudOAuthPkceCallback` finishes the OAuth PKCE redirect from the browser URL or the Android wrapper's `OAUTH_RESULT`.
+ */
+
 import {
   CloudDeltaChunkBundle,
   CloudQuotaCircuitBreakerState,

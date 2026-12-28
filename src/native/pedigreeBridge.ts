@@ -3,6 +3,9 @@
  * Copyright (C) 2026 Pedigree Contributors
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
+ * PART 1 — FOR HUMANS: The public native-wrapper bridge barrel: lists the native container details and exposes the bridge, its factory, the OAuth redirect helper and the platform adapter.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
  * Public barrel for the native wrapper bridge. Concerns live under `src/native/pedigreeBridge/`:
  * - `shared.ts`: types, constants and helper functions
  * - `bridge.ts`: the `PedigreeBridge` class
