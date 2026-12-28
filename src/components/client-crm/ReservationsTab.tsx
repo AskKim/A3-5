@@ -99,9 +99,9 @@ export function ReservationsTab({ bindings }: { bindings: Pick<
 
                           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--workspace-muted)]">
                             <span>
-                              Buyer: <strong className="text-[var(--workspace-ink)]">{client?.fullName || res.clientName}</strong>
+                              Buyer: <strong className="privacy-sensitive text-[var(--workspace-ink)]">{client?.fullName || res.clientName}</strong>
                             </span>
-                            {client?.phone && <span>{client.phone}</span>}
+                            {client?.phone && <span className="privacy-sensitive">{client.phone}</span>}
                             <span>Reserved {formatReadableDate(res.reservedDateIso)}</span>
                             {res.pickupScheduledDateIso && (
                               <span>Pickup: {formatReadableDate(res.pickupScheduledDateIso)}</span>
@@ -123,12 +123,12 @@ export function ReservationsTab({ bindings }: { bindings: Pick<
                         </div>
 
                         <div className="text-right font-mono tabular-nums space-y-0.5">
-                          <div className="text-sm font-bold">
+                          <div className="privacy-sensitive text-sm font-bold">
                             {formatCurrencyCents(fin.totalPriceCents, currencyCode)}
                           </div>
                           <div className="text-[11px] text-[var(--workspace-muted)]">
-                            Paid {formatCurrencyCents(fin.depositPaidCents, currencyCode)} · Bal{' '}
-                            <strong className="text-[var(--workspace-ink)]">
+                            Paid <span className="privacy-sensitive">{formatCurrencyCents(fin.depositPaidCents, currencyCode)}</span> · Bal{' '}
+                            <strong className="privacy-sensitive text-[var(--workspace-ink)]">
                               {formatCurrencyCents(fin.balanceRemainingCents, currencyCode)}
                             </strong>
                           </div>
@@ -139,8 +139,8 @@ export function ReservationsTab({ bindings }: { bindings: Pick<
                       <div className="space-y-1">
                         <div className="flex items-center justify-between text-[11px] text-[var(--workspace-muted)]">
                           <span>
-                            Deposit {formatCurrencyCents(fin.depositPaidCents, currencyCode)} /{' '}
-                            {formatCurrencyCents(fin.depositRequiredCents, currencyCode)} required (
+                            Deposit <span className="privacy-sensitive">{formatCurrencyCents(fin.depositPaidCents, currencyCode)}</span> /{' '}
+                            <span className="privacy-sensitive">{formatCurrencyCents(fin.depositRequiredCents, currencyCode)}</span> required (
                             {fin.depositCoveragePercent}%)
                           </span>
                           <span>{fin.totalPaidPercent}% of total price paid</span>

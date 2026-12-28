@@ -814,6 +814,10 @@ export default defineConfig(() => {
             // PRECACHE-DEDUP-1: the shared archive worker imports the backup archive chunk, so it
             // must be precached once for offline backup build, parse and import to work. It stays
             // a lazy chunk for the page but joins the worker's static offline dependency graph.
+            // WO-72 Before & After photo compare: the dialog is reached only through a dynamic
+            // `import()` when Compare 2 Photos is pressed, so it stays out of the precache and is
+            // fetched on first use; the gallery shows a plain message if that first load is offline.
+            'assets/PhotoCompareDialog-*.js',
             // The Admin Simulate errors page is a dev-preview-only test tool, loaded lazily from
             // AdminScreen and never part of a keeper build. It is precached so the screen opens
             // cold offline in the dev preview; a keeper build omits the chunk whole.

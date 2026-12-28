@@ -333,7 +333,7 @@ export function ColdStoreModal({
                           {a.buyerName && (
                             <>
                               <span>·</span>
-                              <span>Buyer: {a.buyerName}</span>
+                              <span className="privacy-sensitive">Buyer: {a.buyerName}</span>
                             </>
                           )}
                           {a.deathCause && (

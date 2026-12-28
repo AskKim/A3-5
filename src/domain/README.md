@@ -122,6 +122,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `grandChampionLabel.ts` | One Grand Champion string — the stored number normalized once, for both the HTML sheet and the PDF. |
 | `pedigreePrintStyles.ts` | Print colors, borders and layout presets. |
 | `photoWatermark.ts` | Optional watermark label and overlay markup for shared cards: custom label or herd name, optional year, three positions and sanitized text; never changes stored photo bytes. |
+| `printCardTranslations.ts` | Static print-only labels for shareable pedigree and sale cards in English, Spanish, French and German, with safe label replacement; stored records and the app UI are never translated. |
 | `pedigreeAncestorCell.ts` | One ancestor table cell for the formal pedigree, binder and batch print: the animal facts, genotype and carrier disclosure, with each exporter's own classes. |
 | `batchPrint.ts` | Many documents (pedigrees, cage cards) in one pass. |
 | `binderDividerTabs.ts` | Groups animals by breed, sex or cage section into printable binder divider tabs (blanks under `Unspecified`, sorted deterministically) and builds the black-on-white divider pages. |
@@ -177,6 +178,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `arbaBreeds.ts` | ARBA breed and variety seed data (53 rabbit, 13 cavy) with the four mutt types, `Broken <base>` offers, and a warn-only Broken-from-solid-parents predicate. |
 | `milestones.ts` | Release milestones and what each must deliver. |
 | `storageStress.ts` | The deterministic Admin storage-stress generator: four named sizes of animal, breeding, weigh-in and photo rows, the growing batches of `Find the edge` (thirteen sizes from 200 to 25,973 animals, 93,031 rows in all, capped at 100,000 rows or 2 GiB written by the run; each batch's ids continue where the last stopped), the `stress-` marker that Clear trusts, the safety count that refuses a species holding keeper rows, and the failure naming used on screen. |
+| `adminPluginTypes.ts` | The props boundary for `AdminScreen`: the app-owned markdown pages, owner-register rows, backup action, module-chart views and service ports the host route passes in, so Admin imports no app or hook types. |
 | `adminQuickAdd.ts` | Admin Quick Add's generator and strict row ownership: fresh random `qadd-a-` rabbits with varied names, breeds, dates, weights, tattoos, notes and edge cases, optional `qadd-p-` photos from the cached pack, the `admin-quick-add` tag, count presets/custom clamp, and predicates/selection that never match keeper, `seed-` or `stress-` rows. |
 | `humanAttentionRegister.data.json` | Owner-register rows, section definitions and reviewed-on stamp read by `humanAttentionRegister.ts`; one row per line. |
 | `humanAttentionRegister.ts` | The owner's attention register logic and types; rows and sections live in `humanAttentionRegister.data.json`, anchored to the files that keep them true and checked by `verify:human-register`. |
@@ -213,6 +215,12 @@ These are re-exported from the module they came out of, so no call site moved.
 | `models/speciesPresets.ts` | Predefined livestock species presets and starter care milestone templates. |
 | `models/speciesPack.interface.ts` | Species pack plugin contract and runtime pack registry (`ISpeciesPackPlugin`). |
 | `models/helpers.ts` | Pure domain helpers: IDs, dates, weights, species resolution, snapshots, and carrier traits. |
+| `models/helpers/animalStatusQueries.ts` | Animal status, herd membership, cull, sale and availability queries and normalization, re-exported from `models/helpers.ts`. |
+| `models/helpers/carrierTraits.ts` | Carrier trait list normalization and suspected/confirmed/cleared reconciliation, re-exported from `models/helpers.ts`. |
+| `models/helpers/clockAndIds.ts` | UUID generation, the device clock-skew offset, epoch/ISO timestamps and record stamp normalization, re-exported from `models/helpers.ts`. |
+| `models/helpers/displayText.ts` | Display and label helpers: sex and breeding labels, breed/variety text, species names, name prefixes, identifier labels and date display, re-exported from `models/helpers.ts`. |
+| `models/helpers/formDrafts.ts` | Local form-draft storage: versioned slots, expiry, listing, write, clear and sweep, re-exported from `models/helpers.ts`. |
+| `models/helpers/schemaAndSnapshots.ts` | Backup schema version constants, schema guards, fallback settings, empty animal and empty shell snapshot builders, re-exported from `models/helpers.ts`. |
 | `models/weightInput.ts` | Weight entry helpers kept out of the boot chunk: box fill, unit examples, the ounces-15 inline message and `parseWeightInputToGrams`. |
 | `reportGenerators/reportTypes.ts` | The report, column and row shapes the generators and serialisers share. |
 | `reportGenerators/exportFormats.ts` | CSV and printable-HTML report serialisers. |

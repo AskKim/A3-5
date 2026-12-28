@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-28 02:07 CST — bo
+
+- Did: Cleanup pass on remote failed-* heads against origin/main aaae23117 with the GitHub compare API: checked 13 heads, deleted 9 whose work was already on main or superseded (wire sampleData entry, iOS missing-bridge warning, Co-Ownership, audit-303-304, rescue merge, older SchedulerGantt split), kept 4 with unique work (WO-71 bulk herd actions, WO-72 photo compare, WO-73 sale-ready showcase sheet, SchedulerGantt split e9a85bd), and added docs/agent/findings/KEPT_HEADS_REVIEW_2026-12-28.md with README and LIVE_DOCS rows.
+- Ref: Kept heads review docs/agent/findings/KEPT_HEADS_REVIEW_2026-12-28.md; branch deletions on AskKim/A3-5
+- Do not repeat: Nothing; docs-only landing, no code, prompts, scorecard, deploy or budget changed.
+
 ### 2026-12-27 18:16 CST — bo
 
 - Did: Resolved quarantined failed-1798411915244-b33bfd4: reproduced the Merge Train rejection as an add/add conflict on src/domain/__tests__/suggestionsBacklog.test.ts against main 1b9058a62 (not a ceiling; scripts/chunk-budget.json unchanged); found origin/main already contains b33bfd4bf as an ancestor via 057be26c0 (bf7ce3774 merge plus c594952dd precache fix) and all 97 added paths present, so discarded the duplicate local reconstruction and added state page docs/agent/state/failed-1798411915244-b33bfd4-2026-12-27.md. Checks on main 057be26c0: tsc exit 0, bun run test 858 files / 9740 tests passed, verify:gates 31 gates PASS, verify:chunks PASS (104 chunks, 120 precache entries / 4688 KiB), main CI 52190079424 success.
