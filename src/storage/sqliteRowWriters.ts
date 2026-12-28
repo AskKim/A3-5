@@ -204,6 +204,7 @@ export function upsertSpeciesRow(db: Database, sp: SpeciesProfile): void {
       sp.updatedAt,
     ]
   );
+  saveUnknownFields(db, 'species_profiles', sp);
 }
 
 export function upsertAnimalRow(db: Database, a: Animal): void {
@@ -318,6 +319,7 @@ export function upsertAnimalPhotoRow(db: Database, p: AnimalPhoto): void {
       p.updatedAt,
     ]
   );
+  saveUnknownFields(db, 'animal_photos', p);
 }
 
 export function upsertCageRow(db: Database, c: CageLocation): void {
@@ -351,6 +353,7 @@ export function upsertCageRow(db: Database, c: CageLocation): void {
       c.updatedAt,
     ]
   );
+  saveUnknownFields(db, 'cages', c);
 }
 
 export function upsertBreedingRow(db: Database, b: BreedingRecord): void {
@@ -392,6 +395,7 @@ export function upsertBreedingRow(db: Database, b: BreedingRecord): void {
       b.updatedAt,
     ]
   );
+  saveUnknownFields(db, 'breedings', b);
 }
 
 export function upsertTaskRow(db: Database, t: WorkspaceTask): void {
@@ -415,6 +419,7 @@ export function upsertTaskRow(db: Database, t: WorkspaceTask): void {
       t.updatedAt,
     ]
   );
+  saveUnknownFields(db, 'workspace_tasks', t);
 }
 
 export function upsertCareLogRow(db: Database, l: CareLog): void {
@@ -449,6 +454,7 @@ export function upsertCareLogRow(db: Database, l: CareLog): void {
       l.updatedAt,
     ]
   );
+  saveUnknownFields(db, 'care_logs', l);
 }
 
 export function upsertShowRow(db: Database, s: ShowEvent): void {
@@ -473,6 +479,7 @@ export function upsertShowRow(db: Database, s: ShowEvent): void {
       s.updatedAt,
     ]
   );
+  saveUnknownFields(db, 'shows', s);
 }
 
 export function upsertFeedBatchRow(db: Database, f: FeedBatch): void {
@@ -545,6 +552,7 @@ export function upsertFeedBatchRow(db: Database, f: FeedBatch): void {
       f.updatedAt,
     ]
   );
+  saveUnknownFields(db, 'feed_batches', f);
 }
 
 export function upsertFeedAllocationRow(db: Database, fa: FeedAllocation): void {
@@ -567,6 +575,7 @@ export function upsertFeedAllocationRow(db: Database, fa: FeedAllocation): void 
       fa.updatedAt,
     ]
   );
+  saveUnknownFields(db, 'feed_allocations', fa);
 }
 
 export function upsertLedgerEntryRow(db: Database, le: LedgerEntry): void {
@@ -620,6 +629,7 @@ export function upsertLedgerEntryRow(db: Database, le: LedgerEntry): void {
       le.updatedAt,
     ]
   );
+  saveUnknownFields(db, 'ledger_entries', le);
 }
 
 export function upsertProcessingLogRow(db: Database, pl: ProcessingLog): void {
@@ -665,6 +675,7 @@ export function upsertProcessingLogRow(db: Database, pl: ProcessingLog): void {
       pl.updatedAt,
     ]
   );
+  saveUnknownFields(db, 'processing_logs', pl);
 }
 
 export function upsertYouthProjectBookRow(db: Database, yp: YouthProjectBook): void {
@@ -702,6 +713,7 @@ export function upsertYouthProjectBookRow(db: Database, yp: YouthProjectBook): v
       yp.updatedAt,
     ]
   );
+  saveUnknownFields(db, 'youth_project_books', yp);
 }
 
 export function upsertClientContactRow(db: Database, cc: ClientContact): void {
@@ -726,6 +738,7 @@ export function upsertClientContactRow(db: Database, cc: ClientContact): void {
       cc.updatedAt,
     ]
   );
+  saveUnknownFields(db, 'client_contacts', cc);
 }
 
 export function upsertWaitlistEntryRow(db: Database, wl: WaitlistEntry): void {
@@ -759,6 +772,7 @@ export function upsertWaitlistEntryRow(db: Database, wl: WaitlistEntry): void {
       wl.updatedAt,
     ]
   );
+  saveUnknownFields(db, 'waitlist_entries', wl);
 }
 
 export function upsertAnimalReservationRow(db: Database, ar: AnimalReservation): void {
@@ -803,6 +817,7 @@ export function upsertAnimalReservationRow(db: Database, ar: AnimalReservation):
       ar.updatedAt,
     ]
   );
+  saveUnknownFields(db, 'animal_reservations', ar);
 }
 
 export function upsertWoolHarvestRow(db: Database, wh: WoolHarvest): void {
@@ -844,6 +859,7 @@ export function upsertWoolHarvestRow(db: Database, wh: WoolHarvest): void {
       wh.updatedAt,
     ]
   );
+  saveUnknownFields(db, 'wool_harvests', wh);
 }
 
 export function upsertMileageLogRow(db: Database, ml: MileageLog): void {
@@ -899,6 +915,7 @@ export function upsertMileageLogRow(db: Database, ml: MileageLog): void {
       ml.updatedAt,
     ]
   );
+  saveUnknownFields(db, 'mileage_logs', ml);
 }
 
 export function upsertJournalEntryRow(db: Database, je: JournalEntry): void {
@@ -921,6 +938,7 @@ export function upsertJournalEntryRow(db: Database, je: JournalEntry): void {
       je.updatedAt,
     ]
   );
+  saveUnknownFields(db, 'journal_entries', je);
 }
 
 export function upsertJudgeClubRow(db: Database, jc: JudgeClubContact): void {
@@ -945,6 +963,7 @@ export function upsertJudgeClubRow(db: Database, jc: JudgeClubContact): void {
       clean.updatedAt,
     ]
   );
+  saveUnknownFields(db, 'judge_clubs', jc, clean.id);
 }
 
 export function upsertJudgeAssignmentRow(db: Database, ja: JudgeAssignment): void {
@@ -987,6 +1006,7 @@ export function upsertJudgeAssignmentRow(db: Database, ja: JudgeAssignment): voi
       clean.updatedAt,
     ]
   );
+  saveUnknownFields(db, 'judge_assignments', ja, clean.id);
 }
 
 export function upsertJudgeExpenseRow(db: Database, jx: JudgeExpense): void {
@@ -1013,6 +1033,7 @@ export function upsertJudgeExpenseRow(db: Database, jx: JudgeExpense): void {
       clean.updatedAt,
     ]
   );
+  saveUnknownFields(db, 'judge_expenses', jx, clean.id);
 }
 
 
@@ -1041,15 +1062,57 @@ export const isKnownAnimalField = (key: string): boolean =>
 export const isKnownSettingsField = (key: string): boolean =>
   isAllowedSyncField('settings', key) || SETTINGS_KNOWN_EXTRA.has(key);
 
+const knownColumnsCache = new Map<string, ReadonlySet<string>>();
+
+/** Domain field names for a table's column names: snake_case and `_json` suffixes become camelCase. */
+export function knownFieldsFromColumns(columns: Iterable<string>): ReadonlySet<string> {
+  const known = new Set(['_rev']);
+  for (const column of columns) {
+    if (!/^(?:unknown|extra)_(?:settings_)?json$/.test(column)) {
+      known.add(column.replace(/_json$/, '').replace(/_([a-z0-9])/g, (_, ch: string) => ch.toUpperCase()));
+    }
+  }
+  return known;
+}
+
+function knownFieldsForTable(db: Database, table: string): ReadonlySet<string> {
+  let known = knownColumnsCache.get(table);
+  if (!known) {
+    const columns = (db.exec(`PRAGMA table_info(${table});`)[0]?.values ?? []).map((row) =>
+      String(row[1])
+    );
+    known = knownFieldsFromColumns(columns);
+    knownColumnsCache.set(table, known);
+  }
+  return known;
+}
+
+/** Stores unknown fields in the row's reserved column without dropping them or failing on them. */
+function saveUnknownFields(db: Database, table: string, record: object, id?: string): void {
+  const json = JSON.stringify(extractUnknownFields(record, knownFieldsForTable(db, table)));
+  if (json !== '{}') {
+    db.run(`UPDATE ${table} SET unknown_json = ? WHERE id = ?`, [
+      json,
+      String(id ?? (record as { id?: unknown }).id ?? ''),
+    ]);
+  }
+}
+
+const isKnownKey = (
+  isKnown: ReadonlySet<string> | ((key: string) => boolean)
+): ((key: string) => boolean) =>
+  typeof isKnown === 'function' ? isKnown : (key: string) => isKnown.has(key);
+
 /** Fields on `record` that are not known, skipping unsafe keys and undefined values. */
 export function extractUnknownFields(
   record: unknown,
-  isKnown: (key: string) => boolean
+  isKnown: ReadonlySet<string> | ((key: string) => boolean)
 ): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   if (!record || typeof record !== 'object' || Array.isArray(record)) return out;
+  const known = isKnownKey(isKnown);
   for (const [key, value] of Object.entries(record as Record<string, unknown>)) {
-    if (isKnown(key) || UNSAFE_UNKNOWN_KEYS.has(key) || value === undefined) continue;
+    if (known(key) || UNSAFE_UNKNOWN_KEYS.has(key) || value === undefined) continue;
     out[key] = value;
   }
   return out;
@@ -1059,7 +1122,7 @@ export function extractUnknownFields(
 export function attachUnknownFields<T extends object>(
   record: T,
   source: unknown,
-  isKnown: (key: string) => boolean
+  isKnown: ReadonlySet<string> | ((key: string) => boolean)
 ): T {
   return Object.assign(record, extractUnknownFields(source, isKnown));
 }

@@ -70,30 +70,6 @@ export function mergeByIdAndTimestamp<T extends MergeableRecord>(
   return { merged, added, updated, kept };
 }
 
-/** Names unknown fields in backup records that have fixed columns and cannot keep them. */
-export function describeUnknownBackupFields(
-  raw: Record<string, unknown>,
-  snapshot: WorkspaceSnapshot
-): string | null {
-  const known = new Set(['_rev']);
-  const parsed = snapshot as unknown as Record<string, unknown>;
-  const found: string[] = [];
-  for (const key in raw) {
-    if (key === 'settings' || key === 'animals') continue;
-    const rows = raw[key];
-    const shape = parsed[key];
-    if (!Array.isArray(rows) || !Array.isArray(shape)) continue;
-    for (const row of shape) if (row && typeof row === 'object') for (const k in row) known.add(k);
-    for (const row of rows) {
-      if (!row || typeof row !== 'object') continue;
-      for (const k in row) if (!known.has(k)) found.push(`${key}.${k}`);
-    }
-  }
-  return found.length
-    ? `Some fields in the backup are not known to this version and were not kept: ${[...new Set(found)].sort().join(', ')}.`
-    : null;
-}
-
 export function countOrphanPhotos(
   animals: WorkspaceSnapshot['animals'],
   photos: AnimalPhoto[]

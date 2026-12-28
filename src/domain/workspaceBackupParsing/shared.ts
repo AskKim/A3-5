@@ -7,25 +7,47 @@
  *
  * Shared helpers and stamp/meta readers moved verbatim out of `src/domain/workspaceBackupParsing.ts` (R10(a)); submodules import from here, never from the barrel.
  */
-import { WorkspaceSettings, YMD_DATE, generateUuid, nowIsoUtc } from '../models';
+import { WorkspaceSettings, YMD_DATE, generateUuid } from '../models';
 import { isSafeRecordKey, sanitizeSingleLineText } from '../inputSanitization';
 
 /** Read-only legacy backup field names; restore maps them to current fields and never writes them back. */
 export const LEGACY_BACKUP_WORKSPACE_FIELD = 'barnName';
 export const LEGACY_BACKUP_OFFLOADED_KEY_FIELD = ['offloaded', 'ArchiveKey'].join('');
 
-  const ts = nowIsoUtc();
-  export const isObj = (v: unknown): v is Record<string, unknown> =>
+const BACKUP_CONSUMED_ALIASES = new Set(
+  'warrenName earTag birthDateMillis bredDateMillis expectedDueDateMillis actualKindleDateMillis dueDateMillis dateMillis eventDateMillis entryDeadlineMillis'.split(
+    ' '
+  )
+);
+const UNSAFE_BACKUP_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
+/** Copies raw fields this reader does not know onto the parsed record, so newer-build fields survive. */
+export function keepUnknownRawFields<T extends object>(record: T, raw: Record<string, unknown>): T {
+  for (const key of Object.keys(raw)) {
+    if (
+      key in record ||
+      BACKUP_CONSUMED_ALIASES.has(key) ||
+      UNSAFE_BACKUP_KEYS.has(key) ||
+      raw[key] === undefined
+    ) {
+      continue;
+    }
+    (record as Record<string, unknown>)[key] = raw[key];
+  }
+  return record;
+}
+
+export const isObj = (v: unknown): v is Record<string, unknown> =>
     Boolean(v) && typeof v === 'object' && !Array.isArray(v);
-  export const backupFiniteNum = (v: unknown, fb = 0): number => {
+export const backupFiniteNum = (v: unknown, fb = 0): number => {
     const n = Number(v);
     return Number.isFinite(n) ? n : fb;
   };
-  export const backupFiniteNonNeg = (v: unknown, fb = 0): number => {
+export const backupFiniteNonNeg = (v: unknown, fb = 0): number => {
     const n = Number(v);
     return Number.isFinite(n) && n >= 0 ? n : fb;
   };
-  export const safeId = (v: unknown): string => {
+export const safeId = (v: unknown): string => {
     if (typeof v !== 'string') return generateUuid();
     const clean = sanitizeSingleLineText(v, 140);
     return clean && isSafeRecordKey(clean) ? clean : generateUuid();
