@@ -18,6 +18,17 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-28 15:19 CST — bo
+
+- Did: Moved the existing OPFS namespace and canary concern modules from src/storage/opfsNamespaceAndCanary/ into src/storage/opfs/ (canary.ts 170 lines, inspection.ts 171, namespaceLock.ts 92, pruneWarning.ts 157, rawDump.ts 483, shared.ts 88, vault.ts 486) and added src/storage/opfs/index.ts (65 lines) re-exporting the same 27 public names; src/storage/opfsNamespaceAndCanary.ts is now a 12-line re-export of that barrel so no caller changed. No rename of an imported name, no behaviour, error text or storage key change; no test import paths needed changing. MODULES.md regenerated and the storage-sqlite chunk regex in vite.config.ts now groups src/storage/opfs/.
+- Ref: Checks confirmed: npx tsc --noEmit PASS, npm run build PASS, npm run verify:gates PASS, 16 opfs and storage test files / 297 tests PASS. Branch commit c74e805b5. No report or findings file added.
+- Do not repeat: Nothing; merge through the Merge Train on green.
+### 2026-12-28 15:47 CST — bo
+
+- Did: Second dead-export pass on A3-5 main: un-exported 20 internal names across 10 files in three area commits (5bcb3e9f7 bench, backup and layout helpers; 1d8328584 domain type helpers; 2caa9cb98 first-run backup card helpers). Removed only the export keyword from types, count parameter and helpers still used inside their own files, including extensionForMime in the backupArchive photo entry export list. Skipped storage opfs, sqlite row writers, storageProtection, storage probes and the exporter registry.
+- Ref: Checks confirmed: npx tsc --noEmit PASS, npm run build PASS, npm run verify:gates PASS, focused tests for every touched area PASS (11 domain test files 95 tests, dashboardGuidanceCards 5 tests). No report or findings file added.
+- Do not repeat: Nothing; 146 candidates remain for a later bounded pass.
+
 ### 2026-12-28 14:57 CST — bo
 
 - Did: Dead-export cleanup on current A3-5 main: removed 20 exported names across 15 files in four area commits (64d226802 batch print and thermal labels, c751c34c6 animal and task helpers, 7bf42a92d pref and pack helpers, ed7043f3a route and import helpers). Deleted the dead PhotoCardPaperMode type and getThermalLabelPreset function, and removed only the export keyword from 18 declarations still used inside their own files. Skipped the exporter registry split, precache, Gantt/sample builder and Tasks screen files. Kept every name read by imports, re-exports, registry tables, dynamic import, require or tests, including storage and engine surface re-exports.
