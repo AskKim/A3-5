@@ -7,13 +7,13 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1097
-- **Reusable Framework (non-content-specific):** 111 (10.1%)
+- **Total Non-Test Source Modules:** 1105
+- **Reusable Framework (non-content-specific):** 111 (10.0%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 19
-- **Content-Specific Modules:** 986 (89.9%)
-  - Domain Engines (`src/domain/`): 248
+- **Content-Specific Modules:** 994 (90.0%)
+  - Domain Engines (`src/domain/`): 256
   - App Composition & Configs (`src/app/`): 65
   - Storage Adapters & Workers (`src/storage/`): 58
   - Native Bridge (`src/native/`): 1
@@ -164,9 +164,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (986)
+## 2. Content-Specific Modules (994)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (248)
+### Domain Engines & Compatibility Facades (`src/domain/`) (256)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -387,6 +387,14 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/supportBundleText.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/swNavigationPlan.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/syncAndExports.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/syncAndExports/backupEnvelope.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/syncAndExports/backupFileNames.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/syncAndExports/merge.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/syncAndExports/parseBackup.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/syncAndExports/platformImport.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/syncAndExports/shared.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/syncAndExports/singleAnimalTransfer.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/syncAndExports/speciesBackup.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/syncAndExports/thermalCageCard.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/syncConflictExpiry.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/syncExportBuilders.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
