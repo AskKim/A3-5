@@ -528,12 +528,13 @@ export function DevelopmentScreen({
       // One paint before the wipe: it is a heavy write, and a phone must see this note first.
       await afterPaint();
       try {
-        await onClearAllRecords();
+        if ((await onClearAllRecords()) === false) throw 0;
         setWipePhrase('');
         await onRefreshStorageStatus();
         setLabFeedback('All animal, breeding, cage, task, care log, and show records cleared.');
       } catch (err) {
         // Surfaced to user via setLabError.
+        setLabFeedback(null);
         setLabError(err instanceof Error ? err.message : 'Failed to clear workspace records.');
       }
     });
@@ -554,12 +555,13 @@ export function DevelopmentScreen({
       // One paint before the rebuild: it is one long write, and a phone must see this note first.
       await afterPaint();
       try {
-        await onRestoreFactoryDefaults();
+        if ((await onRestoreFactoryDefaults()) === false) throw 0;
         setFactoryResetPhrase('');
         await onRefreshStorageStatus();
         setLabFeedback('App restored to factory defaults and sample herds reloaded.');
       } catch (err) {
         // Surfaced to user via setLabError.
+        setLabFeedback(null);
         setLabError(err instanceof Error ? err.message : 'Failed to restore factory defaults.');
       }
     });

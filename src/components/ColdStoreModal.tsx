@@ -100,21 +100,32 @@ export function ColdStoreModal({
 
   if (!isOpen) return null;
 
-  const handleRestore = async (coldKey: string, restoreToActiveStatus: boolean) => {
+  const runArchiveAction = async (
+    coldKey: string,
+    run: (key: string) => Promise<void>,
+    error: string,
+    done?: () => void
+  ) => {
+    if (busyKey) return;
     setActionError(null);
     setBusyKey(coldKey);
     try {
-      await onRestoreArchive(coldKey, {
-        restoreToActiveStatus,
-        deleteColdBundleAfterRestore: true,
-      });
+      await run(coldKey);
+      done?.();
     } catch {
-      // Surfaced to user via setActionError.
-      setActionError('Could not restore the archived herd. Check device storage, then try again.');
+      // Surfaced to user via setActionError; a delete prompt stays open so the keeper can retry.
+      setActionError(error);
     } finally {
       setBusyKey(null);
     }
   };
+
+  const handleRestore = (coldKey: string, restoreToActiveStatus: boolean) =>
+    runArchiveAction(
+      coldKey,
+      (key) => onRestoreArchive(key, { restoreToActiveStatus, deleteColdBundleAfterRestore: true }),
+      'Could not restore the archived herd. Check device storage, then try again.'
+    );
 
   return (
     <DialogShell
@@ -267,10 +278,7 @@ export function ColdStoreModal({
                           <ConfirmDeletePrompt
                             message={`Delete the offloaded animals from ${new Date(bundle.createdAtIso).toLocaleDateString('en-US')}? Their ${bundle.photoCount} photo${bundle.photoCount === 1 ? '' : 's'} and ${bundle.careLogCount} care log${bundle.careLogCount === 1 ? '' : 's'} go with them. This cannot be undone.`}
                             busy={isBusy}
-                            onConfirm={() => {
-                              setConfirmDeleteKey(null);
-                              void onDeleteArchive(bundle.coldKey);
-                            }}
+                            onConfirm={() => void runArchiveAction(bundle.coldKey, onDeleteArchive, 'Could not delete the archived herd. Try again.', () => setConfirmDeleteKey(null))}
                             onCancel={() => setConfirmDeleteKey(null)}
                           />
                         ) : (
@@ -294,7 +302,9 @@ export function ColdStoreModal({
                             </button>
                             <button
                               type="button"
-                              onClick={() => void onDownloadArchive(bundle.coldKey)}
+                              disabled={isBusy}
+                              aria-busy={isBusy}
+                              onClick={() => void runArchiveAction(bundle.coldKey, onDownloadArchive, 'Could not download the archived herd. Try again.')}
                               aria-label={`Download ${bundle.fileName}`}
                               className="min-h-[44px] min-w-[44px] px-2.5 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-center"
                             >
@@ -303,6 +313,7 @@ export function ColdStoreModal({
                             </button>
                             <button
                               type="button"
+                              disabled={isBusy}
                               onClick={() => setConfirmDeleteKey(bundle.coldKey)}
                               aria-label={`Delete offloaded animals ${bundle.fileName}`}
                               className="min-h-[44px] min-w-[44px] px-2.5 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-center"
