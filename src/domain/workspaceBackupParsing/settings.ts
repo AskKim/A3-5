@@ -24,7 +24,12 @@ import {
   sanitizeSafeRasterImageDataUrl,
   sanitizeSingleLineText,
 } from '../inputSanitization';
-import { isObj, readLastBackupMeta, readLastRestoreMeta } from './shared';
+import {
+  LEGACY_BACKUP_WORKSPACE_FIELD,
+  isObj,
+  readLastBackupMeta,
+  readLastRestoreMeta,
+} from './shared';
 
 /** Normalizes the workspace settings, falling back to the current settings field by field. */
 export function parseWorkspaceBackupSettings(
@@ -33,12 +38,16 @@ export function parseWorkspaceBackupSettings(
   ts: string
 ): WorkspaceSettings {
   const rawSettingsCand = raw.settings ?? raw.profile;
-  const rawSettings = isObj(rawSettingsCand) ? rawSettingsCand : {};
+  const { [LEGACY_BACKUP_WORKSPACE_FIELD]: legacyWorkspaceName, ...rawSettings } = isObj(
+    rawSettingsCand
+  )
+    ? rawSettingsCand
+    : {};
   const settings: WorkspaceSettings = {
     id: 'workspace_settings',
     workspaceName:
       sanitizeSingleLineText(
-        rawSettings.workspaceName || rawSettings.barnName || rawSettings.warrenName,
+        rawSettings.workspaceName || legacyWorkspaceName || rawSettings.warrenName,
         160
       ) ||
       fallbackSettings.workspaceName ||
@@ -224,7 +233,7 @@ export function parseWorkspaceBackupSettings(
 
   // A field written by a newer build stays on the settings object, so a save keeps it.
   for (const key of Object.keys(rawSettings)) {
-    if (key in settings || key === '_rev' || key === 'barnName' || key === 'warrenName' || key === '__proto__' || key === 'constructor' || key === 'prototype') continue;
+    if (key in settings || key === '_rev' || key === 'warrenName' || key === '__proto__' || key === 'constructor' || key === 'prototype') continue;
     if (rawSettings[key] !== undefined) (settings as unknown as Record<string, unknown>)[key] = rawSettings[key];
   }
   return settings;

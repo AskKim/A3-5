@@ -497,8 +497,8 @@ export function EconomicsModals({
   >
     <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl max-w-3xl w-full p-4 space-y-3">
       <div className="flex items-center justify-between gap-2">
-        <div className="min-w-0">
-          <h3 className="text-sm font-bold truncate">{lightboxEntry.title}</h3>
+        <div className="min-w-0 flex-1">
+          <h3 className="text-sm font-bold truncate" title={lightboxEntry.title}>{lightboxEntry.title}</h3>
           <p className="text-[11px] text-[var(--workspace-muted)]">
             {formatReadableDate(lightboxEntry.dateIso)} ·{' '}
             {formatCurrencyCents(lightboxEntry.amountCents, currencyCode)}
@@ -508,7 +508,7 @@ export function EconomicsModals({
           type="button"
           onClick={() => setLightboxEntry(null)}
           aria-label="Close receipt viewer"
-          className="min-h-[36px] min-w-[36px] rounded-lg hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
+          className="min-h-[36px] min-w-[36px] rounded-lg hover:bg-[var(--workspace-subtle)] flex items-center justify-center shrink-0"
         >
           <X className="w-4 h-4" />
         </button>
@@ -1105,7 +1105,7 @@ export function EconomicsModals({
               return (
                 <label
                   key={a.id}
-                  className="inline-flex items-center gap-2 cursor-pointer select-none"
+                  className="inline-flex items-center gap-2 min-w-0 max-w-full cursor-pointer select-none"
                 >
                   <input
                     type="checkbox"
@@ -1118,9 +1118,12 @@ export function EconomicsModals({
                           : prev.linkedAnimalIds.filter((x) => x !== a.id),
                       }));
                     }}
-                    className="rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
+                    className="rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)] shrink-0"
                   />
-                  <span className="truncate">
+                  <span
+                    className="min-w-0 truncate"
+                    title={`${a.name}${a.tattoo ? ` (${a.tattoo})` : ''}`}
+                  >
                     {a.name} {a.tattoo ? `(${a.tattoo})` : ''}
                   </span>
                 </label>

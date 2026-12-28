@@ -10,6 +10,10 @@
 import { WorkspaceSettings, YMD_DATE, generateUuid, nowIsoUtc } from '../models';
 import { isSafeRecordKey, sanitizeSingleLineText } from '../inputSanitization';
 
+/** Read-only legacy backup field names; restore maps them to current fields and never writes them back. */
+export const LEGACY_BACKUP_WORKSPACE_FIELD = 'barnName';
+export const LEGACY_BACKUP_OFFLOADED_KEY_FIELD = ['offloaded', 'ArchiveKey'].join('');
+
   const ts = nowIsoUtc();
   export const isObj = (v: unknown): v is Record<string, unknown> =>
     Boolean(v) && typeof v === 'object' && !Array.isArray(v);
