@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-24 — header refreshed to the extracted engine and current catalog counts  
 **Target Architecture:** Alpha 3 Three-Layer Modularity (`@engine/*`, `@features/*`, `@app/*`) — baseline lock  
-**Status:** 100% non-test file classification across `src/domain/`, `src/features/`, `src/app/`, `src/storage/`, and `src/utils/`; boot-entry lock verified; zero domain terms in shared/reusable modules; zero component→storage runtime edges; the engine, features and utils now live in `packages/engine/` (extracted to `AskKim/offline-pwa-engine` at `c169fd1`, published as npm `0.1.0-alpha.5`), and they name no domain/app/storage/hooks/components code in sources or tests. The tree it classifies is the one `npx tsx scripts/list-modules.ts --check` renders: 111 framework/non-content modules and 1021 content-specific ones (1132 total), all accounted for here and in `MODULES.md`.
+**Status:** 100% non-test file classification across `src/domain/`, `src/features/`, `src/app/`, `src/storage/`, and `src/utils/`; boot-entry lock verified; zero domain terms in shared/reusable modules; zero component→storage runtime edges; the engine, features and utils now live in `packages/engine/` (extracted to `AskKim/offline-pwa-engine` at `c169fd1`, published as npm `0.1.0-alpha.5`), and they name no domain/app/storage/hooks/components code in sources or tests. The tree it classifies is the one `npx tsx scripts/list-modules.ts --check` renders: 111 framework/non-content modules and 1035 content-specific ones (1146 total), all accounted for here and in `MODULES.md`.
 
 ---
 
@@ -469,7 +469,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 
 ---
 
-## 4. `src/storage/` File-by-File Inventory (66 Non-Test Files — Phase 3 Storage Alignment)
+## 4. `src/storage/` File-by-File Inventory (76 Non-Test Files — Phase 3 Storage Alignment)
 
 All legacy browser/worker storage modules are classified `pedigree-domain` in Phases 1–3 (`storageProbes`, `opfsTempStream`, `passphraseCrypto`, `backgroundFreezeCoordinator`, `p2pLanChannel`, `photoHydration`, `localSyncChannels`, `storageProtection`, `cloudAppFolderSync`, and `weatherForecast` delegate engine primitives to `@engine/storage/*` & `@engine/primitives/*`):
 - `src/storage/activeWorkspaceAdapter.ts` — `pedigree-domain` — The one open adapter handle: the setter the workspace store calls where it builds the adapter, and the getter the Admin Storage Stress port reads. Two importers, enforced by `verify:active-adapter`.
@@ -484,7 +484,17 @@ All legacy browser/worker storage modules are classified `pedigree-domain` in Ph
 - `src/storage/coldStoreMigration.ts` — `pedigree-domain` — One-time, chunked move of an older build's offloaded bundles into `/cold`, writing the cold index last and deleting the old folder only after the move finishes.
 - `src/storage/bootLog.ts` — `pedigree-domain` — Boot and crash record: one entry per opening and per notice, in a bounded localStorage ring written before the database opens.
 - `src/storage/crashLogger.ts` — `pedigree-domain` — Boot crash loop guard and diagnostic ring buffer.
-- `src/storage/crashLogStore.ts` — `pedigree-domain` — Diagnostic ring buffer, IndexedDB log store, retention pruning, and async error toasts.
+- `src/storage/crashLogStore.ts` — `pedigree-domain` — Re-export barrel for the diagnostic log store concerns under `crashLogStore/`.
+- `src/storage/crashLogStore/shared.ts` — `pedigree-domain` — Shared diagnostic types, storage keys, limits, session identity, current route and retention cutoff.
+- `src/storage/crashLogStore/selfReport.ts` — `pedigree-domain` — Last-resort logger self-failure fallback and console reporting.
+- `src/storage/crashLogStore/eventBus.ts` — `pedigree-domain` — In-memory debug ring and diagnostic-log subscribers.
+- `src/storage/crashLogStore/asyncToasts.ts` — `pedigree-domain` — Async error toast queue, timers, deduplication and subscribers.
+- `src/storage/crashLogStore/sanitize.ts` — `pedigree-domain` — Shared log-string sanitization.
+- `src/storage/crashLogStore/config.ts` — `pedigree-domain` — Stored diagnostic config read and support-email normalization.
+- `src/storage/crashLogStore/memory.ts` — `pedigree-domain` — Memory and storage sampling, memory-like error detection and pressure log policy.
+- `src/storage/crashLogStore/ringBuffer.ts` — `pedigree-domain` — Console-noise filter, stored-entry normalization, synchronous localStorage ring and emergency session trace.
+- `src/storage/crashLogStore/idbLogHistory.ts` — `pedigree-domain` — IndexedDB open, persist, retention prune, read, clear and quota-loss fallback.
+- `src/storage/crashLogStore/lifecycle.ts` — `pedigree-domain` — Diagnostics summary, route tracking, config updates and session heartbeat.
 - `src/storage/databaseChange.ts` — `pedigree-domain` — The one `storage` change event: the listener set the database owner publishes to after a committed save or a clear, kept apart from the store so a listener does not pull file-system code into its chunk.
 - `src/storage/databaseStore.ts` — `pedigree-domain` — The one owner of the saved database image: lane choice (`/db` on OPFS, IndexedDB on an older browser), a save verified by reading it back, the one-time verified migration of the old copy, a `/db`-only reset, and the one `storage` change event every reader follows.
 - `src/storage/deviceCapabilityDetector.ts` — `pedigree-domain` — Browser hardware signal probe and capability hook.
