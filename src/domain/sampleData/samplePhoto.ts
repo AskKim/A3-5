@@ -2,6 +2,9 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
+ * PART 1 — FOR HUMANS: Holds the small placeholder photo that every example animal uses, as inline PNG data with its size.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
  * Inline sample photo file: a 96×128 PNG data URL and its byte size.
  */
 

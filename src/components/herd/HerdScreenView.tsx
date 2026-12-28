@@ -996,6 +996,8 @@ export function renderHerdScreenView(
               compareTriggerRef.current = triggerEl ?? null;
               setComparePair([firstId, secondId]);
             },
+            animals,
+            weightUnit: effectiveWeightUnit,
             }}
           />
 

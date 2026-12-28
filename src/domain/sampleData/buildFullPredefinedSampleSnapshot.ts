@@ -2,6 +2,9 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
+ * PART 1 — FOR HUMANS: Builds the starting workspace snapshot filled with example data for every predefined species.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
  * Builds the full initial workspace snapshot seeded with every predefined species.
  */
 
