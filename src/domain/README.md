@@ -28,6 +28,9 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `onboarding.ts` | The first-run state: pristine, sample-only or real, how many sample records remain, and whether Getting Started should ask at all. |
 | `readOnlySafeMode.ts` | The Read-Only Safe Mode state: the persisted reason key (`pedigree.readOnlySafeMode.reason.v1`), `?safe=1` URL detection, the one keeper sentence, safe localStorage fallback, explicit clear that strips the link parameter, and subscriber notifications. |
 | `binderSections.ts` | The printable binder's page builders and sections — cages with occupancy ratios, per-animal show legs and the reference pages — behind `binder.ts`'s entry point. |
+| `binderSections/animalDossiers.ts` | Printable per-animal binder dossiers — pedigree, profile and genetics, health and litters, shows, photos and notes; moved out of `binderSections.ts`. |
+| `binderSections/coverPage.ts` | Printable binder cover page — herd totals, workspace standards, breeder transfer certification and signature block; moved out of `binderSections.ts`. |
+| `binderSections/emptyDossierFallback.ts` | Printable binder empty-scope notice when the selected scope holds no animals; moved out of `binderSections.ts`. |
 
 ## Pedigree, genetics and breeding
 
@@ -79,6 +82,11 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | File | Owns |
 | --- | --- |
 | `backupArchive.ts` | Packing the whole barn (photos included) into a zip or JSON file and unpacking it; parsing follows the file's contents (ZIP magic or JSON start), not its extension (`OLD-FILE-7`). |
+| `backupArchive/archiveBuilders.ts` | Builds the photos-only and complete workspace ZIP backups in memory; moved out of `backupArchive.ts`. |
+| `backupArchive/archiveShared.ts` | Small helpers shared by the archive builders and the streaming writer — safe folder names, species scoping and the oversize warning; moved out of `backupArchive.ts`. |
+| `backupArchive/parseMerge.ts` | Reads a backup `.json` or `.zip` back into records and photos, and merges a photos-only archive onto the local herd; moved out of `backupArchive.ts`. |
+| `backupArchive/photoEntries.ts` | Chooses the photos an archive carries and places each one in its species and animal folder; moved out of `backupArchive.ts`. |
+| `backupArchive/streamingZip.ts` | Streams a photos-only or complete backup ZIP chunk by chunk, so a large archive never sits whole in memory; moved out of `backupArchive.ts`. |
 | `backupTimestampSlug.ts` | The date-and-random stamp used in download file names (`formatTimestampedBackupSlug`), split out of `syncAndExports.ts` so `supportBundle.ts` can name its file without loading the backup modules. |
 | `backupVault.ts` | Generational snapshot vault, older-format upgrades and readability checks. |
 | `backupVaultMerge.ts` | Pure SHA-256 helper, export canary round-trip, and archived-herd bundle packager/merger extracted from `backupVault.ts`. |
@@ -124,7 +132,10 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `photoWatermark.ts` | Optional watermark label and overlay markup for shared cards: custom label or herd name, optional year, three positions and sanitized text; never changes stored photo bytes. |
 | `printCardTranslations.ts` | Static print-only labels for shareable pedigree and sale cards in English, Spanish, French and German, with safe label replacement; stored records and the app UI are never translated. |
 | `pedigreeAncestorCell.ts` | One ancestor table cell for the formal pedigree, binder and batch print: the animal facts, genotype and carrier disclosure, with each exporter's own classes. |
-| `batchPrint.ts` | Many documents (pedigrees, cage cards) in one pass. |
+| `batchPrint/` | Many documents (pedigrees, cage cards, QR and photo cards) in one pass: layouts, options, file names, document builders, the HTML generator and its barrel. |
+| `batchPrint/fileName.ts` | The batch-print download file name — workspace, species, layout, animal count and date stamp. |
+| `batchPrint/layouts.ts` | The batch-print layout ids and their specs — page counts, supported options and labels. |
+| `batchPrint/options.ts` | Batch-print options — defaults from settings, page count and species-scoped animal selection. |
 | `binderDividerTabs.ts` | Groups animals by breed, sex or cage section into printable binder divider tabs (blanks under `Unspecified`, sorted deterministically) and builds the black-on-white divider pages. |
 | `taskListPrint.ts` | The paper copy of a species task list: open chores only, soonest due first, each with a wide tick box and a blank writing line; overdue chores say "3 days late" in words. Letter portrait at today's row size: a short list is one sheet, a longer one breaks onto more sheets with the header and `Page 2 of 3` repeated, and past three pages the preview tells the keeper to split the job. |
 | `stockSheetPrint.ts` | The tick sheet for the animals a keeper ticks in the herd: one portrait Letter page, twelve animals, each line a tick box, the animal as the keeper's naming setting shows it, its number, its birth date, a twelve-character show-class blank and one short note rule. A larger selection prints the first twelve and says so. The field list is one constant, ready for a later "choose which fields show". |
