@@ -1,3 +1,11 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The bridge class that relays requests and replies between the app and the native Android, iOS and desktop shells.
+ * PART 2 — FOR AI / DEVELOPERS: `PedigreeBridge` implementation: request/reply envelopes, back-navigation stack, native print hand-off, backup-vault delegation, file-import delivery and OAuth redirect results; helpers live in `./shared`.
+ */
+
 import { toUint8Array, bytesToBase64Pure } from '@engine/binaryEncoding';
 import { MAX_JSON_BACKUP_BYTES } from '@engine/primitives/sanitization';
 import type { NativeOAuthOutcome } from '@engine/bridge/nativeOAuth';

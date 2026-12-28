@@ -2,7 +2,8 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * Async error toast queue, timers, deduplication and subscribers.
+ * PART 1 — FOR HUMANS: The queue of error notices that pop up while the app runs: timers, duplicate suppression and who listens for them.
+ * PART 2 — FOR AI / DEVELOPERS: Async error toast queue, timers, deduplication and subscribers.
  */
 
 import type { AsyncErrorNotice, DiagnosticCategory } from './shared';

@@ -1,6 +1,9 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Builds the batch-print documents: cage cards, stacked pedigrees, mini pedigrees, photo cards and compact ancestor tables.
+ * PART 2 — FOR AI / DEVELOPERS: HTML document builders for the batch print layouts; called by `generate.ts`.
  */
 
 import { buildPedigreeSubjectGenetics, formatCompactCarrierDisclosure } from '../carrierGenetics';

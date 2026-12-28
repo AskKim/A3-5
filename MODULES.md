@@ -7,17 +7,17 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1288
-- **Reusable Framework (non-content-specific):** 112 (8.7%)
+- **Total Non-Test Source Modules:** 1295
+- **Reusable Framework (non-content-specific):** 112 (8.6%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 20
-- **Content-Specific Modules:** 1176 (91.3%)
-  - Domain Engines (`src/domain/`): 332
+- **Content-Specific Modules:** 1183 (91.4%)
+  - Domain Engines (`src/domain/`): 338
   - App Composition & Configs (`src/app/`): 67
   - Storage Adapters & Workers (`src/storage/`): 101
   - Native Bridge (`src/native/`): 4
-  - State Store Hook (`src/hooks/`): 122
+  - State Store Hook (`src/hooks/`): 123
   - UI Screens & Modals (`src/components/`): 545
   - Root Entry & Styles (`src/`): 5
 
@@ -165,9 +165,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1176)
+## 2. Content-Specific Modules (1183)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (332)
+### Domain Engines & Compatibility Facades (`src/domain/`) (338)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -232,6 +232,12 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/carrierGenetics.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/carrierTestCandidates.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/clientCrm.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/clientCrm/agreement.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/clientCrm/csv.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/clientCrm/reminders.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/clientCrm/reservations.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/clientCrm/shared.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/clientCrm/waitlist.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/cloneLittermateDraft.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/cloudAppFolderSync.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/coldStoreGlossary.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -691,7 +697,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/native/pedigreeBridge/factory.ts` | App-specific native wrapper bridge adapter. |
 | `src/native/pedigreeBridge/shared.ts` | App-specific native wrapper bridge adapter. |
 
-### Content-Specific State Controller Hook (`src/hooks/`) (122)
+### Content-Specific State Controller Hook (`src/hooks/`) (123)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -742,6 +748,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/photoCacheBudget.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/platformImportApplyTypes.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/restoreOrchestrator.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/showAndFeedActionUnits.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/slicePorts.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/snapshotReloadActions.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/snapshotReloadDeps.ts` | Content-specific application state hook. |

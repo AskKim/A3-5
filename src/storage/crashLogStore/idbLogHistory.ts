@@ -2,7 +2,8 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * IndexedDB open, persist, retention prune, read, clear and quota-loss fallback for diagnostics.
+ * PART 1 — FOR HUMANS: Saves the diagnostic log in the browser database, trims old entries, reads and clears it, and falls back when storage is full.
+ * PART 2 — FOR AI / DEVELOPERS: IndexedDB open, persist, retention prune, read, clear and quota-loss fallback for diagnostics.
  */
 
 import type { DiagnosticLogEntry } from './shared';

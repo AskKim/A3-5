@@ -1,6 +1,9 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Builds the download file name for a batch print: workspace, species, layout, animal count and date.
+ * PART 2 — FOR AI / DEVELOPERS: File-name builder for batch print.
  */
 
 import { todayDateIso } from '../models';

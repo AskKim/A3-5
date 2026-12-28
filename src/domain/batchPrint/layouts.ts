@@ -1,6 +1,9 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The batch-print layout ids and their specs: page counts, supported options and labels.
+ * PART 2 — FOR AI / DEVELOPERS: Layout catalog and specs for `batchPrint/`.
  */
 
 export type BatchPrintLayout =

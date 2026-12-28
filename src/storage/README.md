@@ -79,6 +79,8 @@ evictable IndexedDB.
 | `cloudAppFolderSync.ts` | Optional cloud app-folder transport with a memory-only OAuth token store. |
 | `cloudAppFolderSync/httpHelpers.ts` | Shared HTTP helpers for optional cloud app-folder sync: timeout, response and token checks, paged file listing and uploaded operation ids. |
 | `cloudAppFolderSync/transports.ts` | Google Drive AppFolder and OneDrive AppRoot transport builders for optional cloud app-folder sync. |
+| `cloudAppFolderSync/runner.ts` | Cloud app-folder sync runner: rolling backups, incremental delta chunks, uploads, quota circuit breaker and the OAuth PKCE callback. |
+| `cloudAppFolderSync/shared.ts` | Shared re-exports for cloud app-folder sync: delta bundles, backup names, HTTP classification and persistence helpers. |
 | `cloudAppFolderSyncClientState.ts` | Optional cloud sync settings and memory-only OAuth tokens, plus the PKCE sign-in start, split out so the boot hook and store do not pull in the whole transport. |
 
 ## Protection, updates and device state
@@ -102,6 +104,16 @@ evictable IndexedDB.
 | `bootLog.ts` | The boot and crash record: one entry per opening (rows found, seconds, outcome) and one per notice or crash, in a 20-entry localStorage ring written before the database opens. |
 | `crashLogger.ts` | Uncaught-error capture, global handlers, and diagnostic event logging. |
 | `crashLogStore.ts` | Diagnostic ring buffer, IndexedDB log store, retention pruning, memory sampling, and async error toasts. |
+| `crashLogStore/asyncToasts.ts` | Async error toast queue, timers, deduplication and subscribers; moved out of `crashLogStore.ts`. |
+| `crashLogStore/config.ts` | Stored diagnostic config read and support-email normalization; moved out of `crashLogStore.ts`. |
+| `crashLogStore/eventBus.ts` | In-memory debug ring and diagnostic-log subscribers; moved out of `crashLogStore.ts`. |
+| `crashLogStore/idbLogHistory.ts` | IndexedDB open, persist, retention prune, read, clear and quota-loss fallback; moved out of `crashLogStore.ts`. |
+| `crashLogStore/lifecycle.ts` | Diagnostics summary, route tracking, config updates and session heartbeat; moved out of `crashLogStore.ts`. |
+| `crashLogStore/memory.ts` | Memory and storage sampling, memory-like error detection and pressure log policy; moved out of `crashLogStore.ts`. |
+| `crashLogStore/ringBuffer.ts` | Console-noise filter, stored-entry normalization, synchronous localStorage ring and emergency session trace; moved out of `crashLogStore.ts`. |
+| `crashLogStore/sanitize.ts` | Log-string sanitization shared by toasts, the ring buffer and the emergency trace; moved out of `crashLogStore.ts`. |
+| `crashLogStore/selfReport.ts` | Last-resort writer for the crash log store's own storage failures; moved out of `crashLogStore.ts`. |
+| `crashLogStore/shared.ts` | Shared diagnostic types, constants, session identity and current route; moved out of `crashLogStore.ts`. |
 | `reminderScheduler.ts` | Persisted reminder opt-in (`pedigree.reminders.v1`), OS notification permission mapping, snoozes, the delivered-key watermark and delivery of the due batch. |
 | `vetDocsFolder.ts` | Read-only File System Access folder pointer plus external-backup reminder state. |
 | `weatherForecast.ts` | Opt-in, offline-safe, keyless forecast client with a bounded timeout. |
