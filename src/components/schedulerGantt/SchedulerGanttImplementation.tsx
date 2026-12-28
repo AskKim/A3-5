@@ -73,6 +73,7 @@ import {
   SHARED_CLASS_8,
   SHARED_CLASS_9,
   SHARED_CLASS_10,
+  type ActiveDragState,
 } from './shared';
 import { renderSchedulerGanttP2pDrawer } from './SchedulerGanttP2pDrawer';
 
@@ -109,14 +110,6 @@ interface SchedulerGanttProps {
   onResolveSyncConflict: (conflictId: string, useSide: 'winning' | 'losing') => Promise<void>;
   onDismissSyncConflict: (conflictId: string) => Promise<void>;
   onBuildLocalDeltaJson: () => { filename: string; content: string; markExported?: () => void };
-}
-
-interface ActiveDragState {
-  task: WorkspaceTask;
-  mode: 'move' | 'resize-start';
-  startClientX: number;
-  trackWidthPx: number;
-  deltaDays: number;
 }
 
 export function SchedulerGantt({
