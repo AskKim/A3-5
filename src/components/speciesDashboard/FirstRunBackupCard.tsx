@@ -27,9 +27,9 @@ import type { BackupSyncStatus } from '../../storage/localSyncFolderHandles';
 
 export const FIRST_RUN_BACKUP_STORAGE_KEY = 'pedigree.firstRunBackupReminder.v1';
 
-export type FirstRunBackupVariant = 'none' | 'unverified' | 'failed';
+type FirstRunBackupVariant = 'none' | 'unverified' | 'failed';
 
-export interface FirstRunBackupEligibility {
+interface FirstRunBackupEligibility {
   show: boolean;
   isSampleMode: boolean;
   totalRealAnimals: number;
@@ -37,7 +37,7 @@ export interface FirstRunBackupEligibility {
   variant: FirstRunBackupVariant;
 }
 
-export function loadFirstRunBackupDismissed(): boolean {
+function loadFirstRunBackupDismissed(): boolean {
   try {
     if (typeof localStorage === 'undefined') return false;
     const raw = localStorage.getItem(FIRST_RUN_BACKUP_STORAGE_KEY);
