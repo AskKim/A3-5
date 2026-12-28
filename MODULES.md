@@ -7,12 +7,12 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1055
-- **Reusable Framework (non-content-specific):** 110 (10.4%)
-  - Engine Foundation (`src/engine/`): 61
+- **Total Non-Test Source Modules:** 1056
+- **Reusable Framework (non-content-specific):** 111 (10.5%)
+  - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 19
-- **Content-Specific Modules:** 945 (89.6%)
+- **Content-Specific Modules:** 945 (89.5%)
   - Domain Engines (`src/domain/`): 239
   - App Composition & Configs (`src/app/`): 65
   - Storage Adapters & Workers (`src/storage/`): 51
@@ -34,9 +34,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 1. Reusable Framework / Non-Content-Specific Modules (110)
+## 1. Reusable Framework / Non-Content-Specific Modules (111)
 
-### Engine Foundation (`packages/engine/src/engine/`, `@engine/*`) (61)
+### Engine Foundation (`packages/engine/src/engine/`, `@engine/*`) (62)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -72,6 +72,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/engine/primitives/pdfDocumentExtractor.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/primitives/qrCodec.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/primitives/qrDecoder.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
+| `src/engine/primitives/qrMask.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/primitives/qrPayloadBudget.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/primitives/randomToken.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/primitives/sanitization.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
