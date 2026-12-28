@@ -17,7 +17,7 @@ export const DASHBOARD_PRESET_STORAGE_KEY_PREFIX = 'pedigree.dashboardPreset.v1.
 export type DashboardPresetId = 'daily-chores' | 'show-season' | 'minimal' | 'custom';
 export type SelectableDashboardPresetId = Exclude<DashboardPresetId, 'custom'>;
 
-export interface DashboardPresetDefinition {
+interface DashboardPresetDefinition {
   id: SelectableDashboardPresetId;
   label: string;
   blocks: readonly SpeciesHubBlockId[];

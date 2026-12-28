@@ -11,7 +11,7 @@
 import type { AnimalCarrierLineageAnalysis } from './carrierGenetics';
 import { isAnimalArchived, type Animal } from './models';
 
-export interface CarrierTestCandidate {
+interface CarrierTestCandidate {
   animalId: string;
   name: string;
   tattoo: string;

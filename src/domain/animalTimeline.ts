@@ -12,7 +12,7 @@ import { formatWeight } from './models';
 
 export type TimelineCategory = 'life' | 'weights' | 'health' | 'breeding' | 'show';
 
-export interface TimelineEvent {
+interface TimelineEvent {
   id: string;
   dateIso: string;
   category: TimelineCategory;

@@ -12,7 +12,7 @@
  */
 
 /** Optional life-stage hint computed strictly from caller-provided species thresholds. */
-export type AgeStageHint = 'nestbox' | 'junior' | 'adult' | 'senior';
+type AgeStageHint = 'nestbox' | 'junior' | 'adult' | 'senior';
 
 /** Displayable age badge with both compact visual text and spoken screen-reader label. */
 export interface BreederAgeBadge {

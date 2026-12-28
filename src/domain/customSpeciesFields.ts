@@ -18,7 +18,7 @@ export interface CustomFieldDefinition {
   choices?: string[];
 }
 
-export type CustomFieldValue = string | number | boolean;
+type CustomFieldValue = string | number | boolean;
 export type AnimalCustomFieldsMap = Record<string, CustomFieldValue>;
 
 export const MAX_CUSTOM_FIELDS_PER_SPECIES = 5;
