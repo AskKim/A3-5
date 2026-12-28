@@ -135,6 +135,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `herd/HerdBulkActionBar.tsx` | The bulk action bar shown while animals are ticked: batch print, growth compare, archive/restore, species migration, the two-step delete and clear. |
 | `herd/HerdBulkActionDialogs.tsx` | The three small dialogs behind the herd bulk bar — assign a cage, set a status or For Sale flag, and log one care or weight entry — each with a count preview, inline validation and a keyboard-safe close; the bar owns the store writes. |
 | `herd/HerdSaleSheetModal.tsx` | The herd's Sale Sheet dialog — options, a sandboxed preview of the sheet and the offline `.html` download. |
+| `herd/ThermalLabelPresetChips.tsx` | Three one-tap buttons in the cage card print preview to switch between Big-Print, QR Barn Card and Show Carrier Tag layouts. |
 | `herd/HerdCarrierFilter.tsx` | The list's carrier finder — disclosure-mode select, trait search with its datalist, the match count and the clear button. |
 | `herd/HerdSavedViewsBar.tsx` | Saved 1-tap filter view chips above the Herd filter tabs, plus an inline "+ Save View" form and inline delete confirmation. |
 | `herd/CompareTwoAnimalsModal.tsx` | Read-only side-by-side comparison table for two selected animals to help pick holdbacks without editing either record. |
@@ -204,6 +205,9 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | File | Owns |
 | --- | --- |
 | `PedigreeScreen.tsx` | The pedigree explorer (three to eight generations). |
+| `pedigree/EmergencySummaryDialog.tsx` | Print-ready Emergency Print Herd Summary dialog listing each animal's name, tag, sex, parents, birth date and status without extra downloads. |
+| `pedigree/PedigreeGapFinderModal.tsx` | Lists active animals closest to a full 3-generation pedigree so keepers can fill the highest-payoff missing ancestor records first. |
+| `pedigree/TransferPacketExportDialog.tsx` | Exports one animal and its 3- or 4-generation pedigree as an offline `.pedigree-transfer.json` file with no private seller data. |
 | `Descendants.tsx` | The Descendant Poster button on the Pedigree offspring strip: shows child, grandchild and descendant counts, opens a printable descendant chart, and has an Active only box; owned by the hidden-by-default `descendants` module and stubbed in the keeper build. |
 | `LinebreedingMap.tsx` | The optional Linebreeding Map layer on the Pedigree canvas: letter badges and counts on repeated ancestors, a legend with Sire and Dam counts, and tap-to-highlight with dimmed copies and Escape to clear; owned by the hidden-by-default `linebreeding-map` module and stubbed in the keeper build. |
 | `PrintPreviewModal.tsx` | Sandboxed print preview of pedigrees and cage cards, and the one place a PDF download asks about characters the font cannot print. |
