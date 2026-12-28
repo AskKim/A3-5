@@ -108,6 +108,9 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/encryptedExport.ts` — `pedigree-domain` — Delegates envelope validation, ZIP wrapping, and extraction to `@engine/primitives/crypto`.
 - `src/domain/exporters/exporterTypes.ts` — `pedigree-domain` — Binds `GenericExporterDescriptor` to Pedigree snapshot payloads.
 - `src/domain/exporters/registry.ts` — `pedigree-domain` — Delegates exporter catalog/registry mechanics to `@engine/primitives/genericRegistries`.
+- `src/domain/exporters/registry/shared.ts` — `pedigree-domain` — Pure helpers (`getLocalDateSlug`, `buildCsvDocument`) and shared types for the exporter registry split.
+- `src/domain/exporters/registry/builtinExporters.ts` — `pedigree-domain` — Built-in non-native exporter descriptor data table (`BUILTIN_NON_NATIVE_EXPORTERS`, `PLANNED_EXTERNAL_SCHEMA_TARGETS`).
+- `src/domain/exporters/registry/catalog.ts` — `pedigree-domain` — Exporter catalog, plugin descriptors, and run helpers (`buildExporterCatalog`, `EXTERNAL_EXPORTERS`, `getExternalExporterById`, etc.).
 - `src/domain/importers/importerTypes.ts` — `pedigree-domain` — Binds `GenericPlatformImporter` to Pedigree import previews.
 - `src/domain/importers/pdfScanExtractor.ts` — `pedigree-domain` — Delegates PDF extraction to `@engine/primitives/pdfDocumentExtractor`.
 - `src/domain/importers/registry.ts` — `pedigree-domain` — Delegates importer registry mechanics to `@engine/primitives/genericRegistries`.

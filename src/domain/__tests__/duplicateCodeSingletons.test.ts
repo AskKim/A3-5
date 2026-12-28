@@ -144,7 +144,7 @@ describe('R1 duplicate code singletons', () => {
       expect(declaring(name), name).toEqual([]);
     }
     for (const { file, alias } of [
-      { file: 'src/domain/exporters/registry.ts', alias: 'slugifySegment as sanitizeFileSlug' },
+      { file: 'src/domain/exporters/registry/builtinExporters.ts', alias: 'slugifySegment as sanitizeFileSlug' },
       { file: 'src/domain/breederShowcase.ts', alias: 'slugifySegment as sanitizeShowcaseFileSlug' },
     ]) {
       const source = sources.find((candidate) => candidate.path === file);
