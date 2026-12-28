@@ -1144,6 +1144,8 @@ export function HerdScreen({
             openStockSheetPreview,
             onDeleteAnimalsBatch,
             setMigrationModalState,
+            animals,
+            weightUnit: effectiveWeightUnit,
             }}
           />
 
