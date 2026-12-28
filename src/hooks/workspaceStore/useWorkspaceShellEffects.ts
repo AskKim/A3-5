@@ -24,14 +24,7 @@ import { useEffect, useRef } from 'react';
 import { isInterruptedActionNotice } from '../../domain/interruptedActionNotice';
 import { loadPendingKeeperAction } from './pendingKeeperActionLazy';
 import { resolveThemeCssVariables } from '../../domain/themePalette';
-import { applyPrivacyBlurToDocument, loadDisplayPrefs } from '../../domain/displayPrefs';
 import { setCurrentDiagnosticRoute } from '../../storage/crashLogger';
-import {
-  DISPLAY_PREFS_CHANGE_EVENT,
-  applyDisplayPrefsToDocument,
-  getScopedDisplayPrefsStorageKey,
-  readDisplayPrefs,
-} from '../../storage/displayPrefsStorage';
 import { syncThemeColorMeta } from '../../storage/themeColorSync';
 import { STATUS_MESSAGE_DURATION_MS } from '@utils/timingConstants';
 import type { WorkspaceShellEffectsDeps } from './workspaceShellEffectsDeps';
@@ -39,9 +32,6 @@ import {
   useWorkspaceShellCalendarEffect,
   useWorkspaceShellOutboxEffect,
 } from './workspaceShellEffectsUnits';
-
-// Apply the saved Privacy Blur display pref as soon as the shell loads; visual only.
-applyPrivacyBlurToDocument(loadDisplayPrefs().privacyBlur);
 
 export type { WorkspaceShellEffectsDeps } from './workspaceShellEffectsDeps';
 export {
@@ -63,41 +53,50 @@ export function useWorkspaceShellEffects(deps: WorkspaceShellEffectsDeps): void 
   // Sync light/dark class, resolved warm/custom CSS variables, and display readability prefs on <html>
   useEffect(() => {
     const root = document.documentElement;
-    if (!snapshot) {
-      const initialPrefs = readDisplayPrefs();
-      if (initialPrefs.barnSunlight) {
-        root.classList.remove('dark');
+    let cancelled = false;
+    let removeListeners = () => {};
+    if (snapshot) {
+      const vars = resolveThemeCssVariables(
+        snapshot.settings.themeMode,
+        snapshot.settings.customColors
+      );
+      for (const [prop, val] of Object.entries(vars)) {
+        root.style.setProperty(prop, val);
       }
-      applyDisplayPrefsToDocument(initialPrefs, document);
-      return;
+      root.classList.toggle('dark', snapshot.settings.themeMode === 'dark');
     }
-    const vars = resolveThemeCssVariables(
-      snapshot.settings.themeMode,
-      snapshot.settings.customColors
-    );
-    for (const [prop, val] of Object.entries(vars)) {
-      root.style.setProperty(prop, val);
-    }
-    const applyDisplayAndChrome = () => {
-      const displayPrefs = readDisplayPrefs();
-      // Pause `.dark` while Barn Sunlight is ON so `dark:*` utilities never paint pale ink on white paper.
-      root.classList.toggle('dark', snapshot.settings.themeMode === 'dark' && !displayPrefs.barnSunlight);
-      // Restore the mode's theme-color first; applyDisplayPrefsToDocument overrides to white when Sunlight is ON.
-      syncThemeColorMeta(snapshot.settings.themeMode);
-      applyDisplayPrefsToDocument(displayPrefs, document);
-    };
-    applyDisplayAndChrome();
-    const prefsKey = getScopedDisplayPrefsStorageKey();
-    const handleStorage = (event: StorageEvent) => {
-      if (event.key === null || event.key === prefsKey) {
-        applyDisplayAndChrome();
-      }
-    };
-    window.addEventListener(DISPLAY_PREFS_CHANGE_EVENT, applyDisplayAndChrome);
-    window.addEventListener('storage', handleStorage);
+    void import('../../storage/displayPrefsStorage').then((prefsModule) => {
+      if (cancelled) return;
+      const applyDisplayAndChrome = () => {
+        const displayPrefs = prefsModule.readDisplayPrefs();
+        if (snapshot) {
+          // Pause `.dark` while Barn Sunlight is ON so `dark:*` utilities never paint pale ink on white paper.
+          root.classList.toggle(
+            'dark',
+            snapshot.settings.themeMode === 'dark' && !displayPrefs.barnSunlight
+          );
+          // Restore the mode's theme-color first; applyDisplayPrefsToDocument overrides to white when Sunlight is ON.
+          syncThemeColorMeta(snapshot.settings.themeMode);
+        } else if (displayPrefs.barnSunlight) {
+          root.classList.remove('dark');
+        }
+        prefsModule.applyDisplayPrefsToDocument(displayPrefs, document);
+      };
+      applyDisplayAndChrome();
+      const prefsKey = prefsModule.getScopedDisplayPrefsStorageKey();
+      const handleStorage = (event: StorageEvent) => {
+        if (event.key === null || event.key === prefsKey) applyDisplayAndChrome();
+      };
+      window.addEventListener(prefsModule.DISPLAY_PREFS_CHANGE_EVENT, applyDisplayAndChrome);
+      window.addEventListener('storage', handleStorage);
+      removeListeners = () => {
+        window.removeEventListener(prefsModule.DISPLAY_PREFS_CHANGE_EVENT, applyDisplayAndChrome);
+        window.removeEventListener('storage', handleStorage);
+      };
+    });
     return () => {
-      window.removeEventListener(DISPLAY_PREFS_CHANGE_EVENT, applyDisplayAndChrome);
-      window.removeEventListener('storage', handleStorage);
+      cancelled = true;
+      removeListeners();
     };
   }, [snapshot]);
 
