@@ -104,7 +104,7 @@ export function JudgeContractsTab({
                 </td>
                 <td className="py-3 px-4 font-mono tabular-nums">
                   <div>
-                    {formatCurrencyCents(a.judgingFeeCents + a.perDiemCents, currencyCode)}
+                    <span className="privacy-sensitive">{formatCurrencyCents(a.judgingFeeCents + a.perDiemCents, currencyCode)}</span>
                   </div>
                   <div className="text-[11px] text-[var(--workspace-muted)]">
                     {a.feePaid

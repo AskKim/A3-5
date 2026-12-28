@@ -7,18 +7,18 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1123
-- **Reusable Framework (non-content-specific):** 111 (9.9%)
+- **Total Non-Test Source Modules:** 1129
+- **Reusable Framework (non-content-specific):** 111 (9.8%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 19
-- **Content-Specific Modules:** 1012 (90.1%)
-  - Domain Engines (`src/domain/`): 258
+- **Content-Specific Modules:** 1018 (90.2%)
+  - Domain Engines (`src/domain/`): 260
   - App Composition & Configs (`src/app/`): 65
   - Storage Adapters & Workers (`src/storage/`): 73
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 119
-  - UI Screens & Modals (`src/components/`): 491
+  - UI Screens & Modals (`src/components/`): 495
   - Root Entry & Styles (`src/`): 5
 
 ```bash
@@ -164,9 +164,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1012)
+## 2. Content-Specific Modules (1018)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (258)
+### Domain Engines & Compatibility Facades (`src/domain/`) (260)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -226,6 +226,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/descendantTree.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/developmentGuardrails.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/deviceCapability.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/displayPrefs.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/economicsLedger.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/encryptedExport.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/engineNamePolicy.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -333,6 +334,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/pedigreeCalculator.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/pedigreeDepthRules.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/pedigreePrintStyles.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/photoCompare.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/photoMaintenance.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/photoWatermark.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/printCardTranslations.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -707,7 +709,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/workspaceStoreConcerns.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceStoreTypes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (491)
+### Content-Specific UI Screens & Modals (`src/components/`) (495)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -1029,6 +1031,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/pedigree/usePedigreeZoom.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/PedigreeOcrScannerPanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/PedigreeScreen.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/PhotoCompareDialog.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/PrimaryNav.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/print-preview/BatchPrintPanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/print-preview/BinderOptionsPanel.tsx` | Content-specific React screen, panel, or modal component. |
@@ -1160,6 +1163,9 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/speciesEditor/useSpeciesEditorForm.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/SpeciesEditorModal.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/SpeciesHubBlocks.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/speciesHubBlocks/otherBlocks.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/speciesHubBlocks/shared.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/speciesHubBlocks/tasksBlock.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/SpeciesMemoScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/SpeciesMigrationModal.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/storageStress/classNames.ts` | Content-specific React screen, panel, or modal component. |
