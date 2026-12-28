@@ -37,6 +37,7 @@ export type WorkspaceStoreShellFacade = Pick<
   | 'appConfig'
   | 'deviceId'
   | 'isLoading'
+  | 'retryStartup'
   | 'engineName'
   | 'snapshot'
   | 'activeSpeciesName'

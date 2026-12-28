@@ -40,7 +40,7 @@ const HelpDocumentationModal = lazyNamedRoute<
 >(() => import('./HelpDocumentationModal'), 'HelpDocumentationModal', 'Documentation & Species Guides');
 
 // Both shell banners share one lazy entry in the existing shortcuts-dialog chunk, out of boot.
-const ShellBanner = lazyNamedRoute<
+const ShellBanner = retryableLazyNamedRoute<
   ComponentProps<typeof import('./ShortcutsHelpDialog')['ShellBanner']>
 >(() => import('./ShortcutsHelpDialog'), 'ShellBanner', 'Shell Banner');
 
@@ -54,7 +54,12 @@ import type {
   WorkspaceStore,
   WorkspaceStoreShellOverlayFacade,
 } from '../hooks/workspaceStore/storeFacades';
-import { RouteErrorBoundary, RouteLoadingFallback } from '@utils/lazyRoute';
+import {
+  InlineChunkBoundary,
+  RouteErrorBoundary,
+  RouteLoadingFallback,
+  retryableLazyNamedRoute,
+} from '@utils/lazyRoute';
 
 import { isAppRouteEnabled } from '@app/ModuleHider';
 import { QUICK_JUMP_OPEN_EVENT } from '@utils/quickJumpTrigger';
@@ -80,11 +85,11 @@ const QuickJumpHost = lazyNamedRoute<
 
 /** The hamburger dropdown, loaded only when the menu opens so its items and icons stay out of boot. */
 /** The install offer, loaded only when it will show so it stays out of boot. */
-export const PwaInstallBanner = lazyNamedRoute<
+export const PwaInstallBanner = retryableLazyNamedRoute<
   ComponentProps<typeof import('./PwaInstallBanner')['PwaInstallBanner']>
 >(() => import('./PwaInstallBanner'), 'PwaInstallBanner', 'Install Offer');
 
-export const TopMenu = lazyNamedRoute<
+export const TopMenu = retryableLazyNamedRoute<
   ComponentProps<typeof import('./TopMenu')['TopMenu']>
 >(() => import('./TopMenu'), 'TopMenu', 'Menu');
 
@@ -203,14 +208,16 @@ export function AppShellModals({ deps }: { deps: AppShellModalDeps }) {
         }
       />
       {(safeModeModuleOn || safeModeRequested) && (
-        <Suspense fallback={null}>
-          <ShellBanner
-            kind="safe"
-            snapshot={snapshot}
-            hydrateSnapshotForExport={store.hydrateSnapshotForExport}
-            onOpenDeveloperTools={() => setRoute(ROUTES.development)}
-          />
-        </Suspense>
+        <InlineChunkBoundary label="the safe mode banner">
+          <Suspense fallback={null}>
+            <ShellBanner
+              kind="safe"
+              snapshot={snapshot}
+              hydrateSnapshotForExport={store.hydrateSnapshotForExport}
+              onOpenDeveloperTools={() => setRoute(ROUTES.development)}
+            />
+          </Suspense>
+        </InlineChunkBoundary>
       )}
 {/* Online Google Calendar Confirmation + Automatic Offline .ICS Fallback */}
       {calendarModuleEnabled && store.pendingCalendarSync && (

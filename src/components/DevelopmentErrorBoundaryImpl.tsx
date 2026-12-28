@@ -16,11 +16,12 @@ import { AlertTriangle, Download, Home, RefreshCw, Settings, ShieldAlert } from 
 import React from 'react';
 
 // Reuses the recovery-modal lazy chunk so the rescue link stays out of boot.
-const DeveloperRescueLink = React.lazy(() =>
+const DeveloperRescueLink = retryableLazy<Record<string, never>>(() =>
   import('./WipedStorageRecoveryModal').then((module) => ({ default: module.DeveloperRescueLink }))
 );
 import { getDiagnosticsPort } from '../app/ports/diagnostics';
-import { RouteChunkError } from '@utils/lazyRoute';
+import { InlineChunkBoundary, RouteChunkError, retryableLazy } from '@utils/lazyRoute';
+import { routeHrefFor } from '@domain/routePaths';
 import { runningShellBuildInfo } from '@utils/staleShell';
 import { downloadTextFile } from '@utils/webFileActions';
 import { KeeperActionField, readKeeperAction } from '@utils/keeperActionField';
@@ -155,9 +156,24 @@ export class DevelopmentErrorBoundaryImpl extends React.Component<
           {message}
         </div>
 
-        <React.Suspense fallback={null}>
-          <DeveloperRescueLink />
-        </React.Suspense>
+        <InlineChunkBoundary
+          label="the developer rescue links"
+          fallback={() => (
+            <p className="text-xs space-y-1">
+              <a
+                href={routeHrefFor('development', import.meta.env.BASE_URL || '/')}
+                className="underline font-semibold inline-flex min-h-11 items-center"
+              >
+                Open the Developer page
+              </a>{' '}
+              — the extra rescue links did not load. Reload the app to try again.
+            </p>
+          )}
+        >
+          <React.Suspense fallback={null}>
+            <DeveloperRescueLink />
+          </React.Suspense>
+        </InlineChunkBoundary>
         <KeeperActionField />
 
         <div className="flex flex-wrap items-center gap-2">

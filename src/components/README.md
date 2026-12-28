@@ -124,6 +124,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `herd/HerdListCard.tsx` | The herd list card — the header row, virtualised animal rows with their tick boxes, withdrawal and conflict chips, the footer count and the taught empty state. |
 | `herd/HerdBulkActionBar.tsx` | The bulk action bar shown while animals are ticked: batch print, growth compare, archive/restore, species migration, the two-step delete and clear. |
 | `herd/HerdBulkActionDialogs.tsx` | The three small dialogs behind the herd bulk bar — assign a cage, set a status or For Sale flag, and log one care or weight entry — each with a count preview, inline validation and a keyboard-safe close; the bar owns the store writes. |
+| `herd/HerdSaleSheetModal.tsx` | The herd's Sale Sheet dialog — options, a sandboxed preview of the sheet and the offline `.html` download. |
 | `herd/HerdCarrierFilter.tsx` | The list's carrier finder — disclosure-mode select, trait search with its datalist, the match count and the clear button. |
 | `herd/AnimalProfileView.tsx` | The full animal profile page — header and actions, vital cards, genetics, pedigree, photos, care journal, shows and sales panels. |
 | `herd/animalProfile/AnimalProfileBreeding.tsx` | The animal profile's doe breeding and litter section: Start a breeding, each breeding event and the litter outcome rows; moved out of `AnimalProfileView`. |
@@ -225,6 +226,8 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `WeightUnitSelect.tsx` | Shared weight field (number box and unit drop-down) used by every screen that types a weight: Bench, Quick Add, Care Journal, the animal editor, litter milestones, goal curves, wool harvests and processing logs. Compact unit labels (lb/oz, lb#oz, lb, kg, g) keep both 44px targets on one line with a 16px gap at 200% phone width. |
 | `SchedulerGantt.tsx` | The drag-and-drop barn timeline, priority warnings and device reconciliation. |
 | `schedulerGantt/SchedulerGanttImplementation.tsx` | The scheduler gantt component itself — the drag-and-drop timeline, priority warnings and device reconciliation panel; re-exported by `SchedulerGantt.tsx`. |
+| `schedulerGantt/SchedulerGanttChart.tsx` | The scheduler gantt chart render — the day grid, task lane rows and drag/resize bars; state and handlers stay in `SchedulerGanttImplementation`. |
+| `schedulerGantt/SchedulerGanttP2pDrawer.tsx` | The collapsible Local P2P / LAN outbox reconciliation drawer — pairing tokens, status, sync conflicts and manual reconcile controls; state and handlers stay in `SchedulerGanttImplementation`. |
 | `JournalScreen.tsx` | The private, date-organised journal per species. |
 | `journal/JournalEditorActions.tsx` | The Journal editor Cancel and Save/Create action buttons, moved from `JournalScreen`. |
 | `journal/JournalEditorAttachments.tsx` | The Journal editor's tags input with preview chips and linked-animal checkboxes, moved from `JournalScreen`. |
@@ -548,6 +551,16 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `storageStress/LastNumbersPanel.tsx` | The Storage Stress Last numbers panel — the live counter and its time, kept until the keeper presses Dismiss; moved out of `StorageStressPage`. |
 | `storageStress/LastRunPanel.tsx` | The Storage Stress Last run panel — the record a hard crash could not take with it; moved out of `StorageStressPage`. |
 | `storageStress/OutsideToolsPanel.tsx` | The Storage Stress Tools on other sites panel — the hand-back warning and the outside links; moved out of `StorageStressPage`. |
+| `storageStress/ProgressPanel.tsx` | The Storage Stress progress panel — phase word, live row count, elapsed time and the progress bar; moved out of `StorageStressPage`. |
+| `storageStress/RemoveSetPanel.tsx` | The Storage Stress Remove the set panel — the Clear button and its confirm question; moved out of `StorageStressPage`. |
+| `storageStress/StorageStressHeader.tsx` | The Storage Stress header — title, plain description and the Back to Admin control; moved out of `StorageStressPage`. |
+| `storageStress/WorkspacePanel.tsx` | The Storage Stress workspace panel — the stress species, the marked row count and the refusal messages; moved out of `StorageStressPage`. |
+| `storageStress/WriteSetPanel.tsx` | The Storage Stress Write a set panel — the four sizes, Detonate and Find the edge questions, and Export; moved out of `StorageStressPage`. |
+| `storageStress/classNames.ts` | The shared Tailwind class strings for the Storage Stress page and its panels, kept in one table the 24px target-size gate can read; moved out of `StorageStressPage`. |
+| `storageStress/lastRunRecord.ts` | The synchronous last-run record — fixed storage key, heartbeat and stall constants, write and read; moved out of `StorageStressPage`. |
+| `storageStress/outsideTools.ts` | The outside storage tools row type and the parser that shows no rows for a broken content file; moved out of `StorageStressPage`. |
+| `storageStress/stressRows.ts` | Gather and merge the Storage Stress rows from the snapshot, the last fixed run and every growth batch; moved out of `StorageStressPage`. |
+| `storageStress/useStorageStressRun.ts` | The Storage Stress run hook — state, the fixed-size write and growing edge run loops, Clear, Export, timer and run record; moved out of `StorageStressPage`. |
 
 - `SyncConflictHarnessPanel.tsx` — development-only panel that runs the sync conflict harness; renders only with `?devHarness=1`.
 - `dev/syncConflictHarness.ts` — development-only harness: fabricates a second device that edits the same `weightGrams` field on up to 2,500 animals and calls the real `mergeDeltaOperations`. It exercises op validation, field-level replay and the conflict rule; it does not exercise transport, the resolution UI or persisting the merged copy.

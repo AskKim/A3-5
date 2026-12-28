@@ -126,6 +126,11 @@ function partitionTestProjects(scanRoots: string | string[]): TestProjectConfigu
         environment: candidate.environment,
         isolate: candidate.isolate,
         include: candidate.include,
+        // jsdom-isolated suites mock modules, replace globals or load fake-indexeddb, and several
+        // of them render large screens; a generous per-test timeout keeps a CPU-starved runner
+        // from turning a slow (but passing) render into a red build. The 15s root default is too
+        // tight for these under a full four-project parallel suite.
+        ...(candidate.name === 'jsdom-isolated' ? { testTimeout: 30000 } : {}),
         // Shared jsdom workers reuse one document, so one file's leftover markup is the next
         // file's stray element; this unmounts it after every test (see vitest.setup.jsdom.ts).
         ...(candidate.environment === 'jsdom' ? { setupFiles: [JSDOM_SETUP] } : {}),
