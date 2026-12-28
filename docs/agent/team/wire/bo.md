@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-28 16:16 CST — bo
+
+- Did: Split src/hooks/useWorkspaceStore.ts (1327 lines) by job into five part files under src/hooks/workspaceStore/ (useWorkspaceStoreState.ts 301 lines, useWorkspaceStorePersistence.ts 178 lines, useWorkspaceStoreStartup.ts 90 lines, useWorkspaceStoreSpeciesView.ts 134 lines, useWorkspaceStoreDataAccess.ts 228 lines) plus index.ts (16 lines) re-exporting exactly the six old exports; src/hooks/useWorkspaceStore.ts is now 961 lines and keeps the adapter writer import, sliceCorePorts, the 17 slice wiring calls, idle maintenance, notices and the contract return literal; code moved as it is, no renamed import, behaviour, error text or storage key changed, and no test import path changed.
+- Ref: Checks confirmed: npx tsc --noEmit PASS, npm run build PASS, npm run verify:gates PASS, 42 hook test files / 406 tests PASS including storeSliceBoundary and storeContract. MODULES.md and wire/INDEX.md left for the Merge Train hook to rebuild. No report or findings file added.
+- Do not repeat: Nothing; merge through the Merge Train on green.
+
 ### 2026-12-28 15:19 CST — bo
 
 - Did: Moved the existing OPFS namespace and canary concern modules from src/storage/opfsNamespaceAndCanary/ into src/storage/opfs/ (canary.ts 170 lines, inspection.ts 171, namespaceLock.ts 92, pruneWarning.ts 157, rawDump.ts 483, shared.ts 88, vault.ts 486) and added src/storage/opfs/index.ts (65 lines) re-exporting the same 27 public names; src/storage/opfsNamespaceAndCanary.ts is now a 12-line re-export of that barrel so no caller changed. No rename of an imported name, no behaviour, error text or storage key change; no test import paths needed changing. MODULES.md regenerated and the storage-sqlite chunk regex in vite.config.ts now groups src/storage/opfs/.
