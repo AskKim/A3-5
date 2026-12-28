@@ -13,7 +13,7 @@ import { escapeSafeHtml as escapeHtml } from '../inputSanitization';
 import type { Animal } from '../models';
 import { formatReadableDate, formatSexForSpecies, localDayIso } from '../models';
 import { sanitizeSpeciesMemo } from '../speciesMemo';
-import { escapeMultilineHtml } from './helpers';
+import { escapeMultilineHtml } from './shared';
 import type { BinderSectionContext } from './types';
 
 /** 2. Species overview: herd index, care milestones, species memo, cage directory and shows. */

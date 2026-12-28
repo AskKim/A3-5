@@ -20,7 +20,7 @@ export { buildBinderCoverPageHtml } from './binderSections/coverPage';
 export { buildBinderSpeciesOverviewHtml } from './binderSections/speciesOverview';
 export { buildBinderAnimalDossiersHtml } from './binderSections/animalDossiers';
 export { buildBinderEmptyDossierFallback } from './binderSections/emptyDossierFallback';
-export { escapeHtml, renderBinderDocumentStyles } from './binderSections/helpers';
+export { escapeHtml, renderBinderDocumentStyles } from './binderSections/shared';
 export type {
   AnimalKinshipSummary,
   BinderColorMode,

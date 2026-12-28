@@ -10,7 +10,7 @@
 
 import { escapeSafeHtml as escapeHtml } from '../inputSanitization';
 import { localDayIso } from '../models';
-import { UNIT_LABELS } from './helpers';
+import { UNIT_LABELS } from './shared';
 import type { BinderSectionContext } from './types';
 
 /** 1. Cover page, herd totals and the breeder transfer certification. */
