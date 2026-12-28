@@ -2,8 +2,10 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * Read-only Source Breeders directory aggregated from `Animal.breederName` (WO-51).
- * Never creates CRM contacts and never mixes in `ownerName` / `buyerName`.
+ * PART 1 — FOR HUMANS: Read-only Source Breeders tab in Clients & CRM: groups the animals you have by breeder name so you can search and expand each farm's animals.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Read-only Source Breeders directory aggregated from `Animal.breederName` (WO-51). Uses `buildSourceBreederDirectory` and `filterSourceBreeders`, with per-farm expand and show-all state. Never creates CRM contacts and never mixes in `ownerName` / `buyerName`.
  */
 
 import { ChevronDown, ChevronRight, ExternalLink, Search, Sprout } from 'lucide-react';

@@ -10,3 +10,4 @@ export name; callers do not change. Behaviour, wording, ids and test selectors s
 | `SpeciesEditorRulesSection.tsx` | The form sections for the custom Master Task List milestones and the per-breed schedule overrides. |
 | `SpeciesEditorFooter.tsx` | The delete confirmation panel and the footer with Cancel and Save. |
 | `speciesEditorClasses.ts` | The shared Tailwind class strings used by the split parts. |
+| `SpeciesCustomFieldsSection.tsx` | Optional collapsible editor for up to 5 extra species fields (Text, Number, Dropdown list or Yes / No), collapsed by default with inline validation. |

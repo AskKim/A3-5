@@ -2,9 +2,10 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * Pure deterministic matcher for the 3-step guided variety identifier.
- * Zero DOM/React imports. Scores only against caller-supplied species presets
- * so unsupported/custom species always yield `[]` and rabbit rules never leak.
+ * PART 1 — FOR HUMANS: Scores the species' variety list against the keeper's three answers (coat shade, pattern and details) and returns up to 8 suggested varieties with a note.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Pure deterministic `suggestMatchingVarieties`. Zero DOM/React imports. Scores only against caller-supplied `VarietyPresetInput` presets, so unsupported or custom species always yield `[]` and rabbit rules never leak; returns up to 8 `VarietySuggestion` rows with an optional conservative genotype hint.
  */
 
 export type KitBaseShade =

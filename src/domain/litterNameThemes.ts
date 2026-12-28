@@ -2,8 +2,10 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * Pure, offline helper for generating optional litter naming themes.
- * Zero DOM/React imports so it can be unit-tested and reused cleanly.
+ * PART 1 — FOR HUMANS: Optional litter name ideas from ready-made themes, letters or a custom prefix, with numbers as a fallback when names run out and no repeats of names already used in the species.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Pure offline litter naming helpers. Zero DOM/React imports: `LITTER_NAME_THEMES`, `LITTER_ALPHABET`, `collectExistingSpeciesAnimalNames`, `generateLitterThemeNames` (case-insensitive dedupe, numbered fallback, cap 200) and `fillBlankLitterNames`.
  */
 
 import { isSameSpecies } from './models';

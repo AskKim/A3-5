@@ -28,6 +28,7 @@ which column is a tattoo, how a sire link is resolved, what counts as a contradi
 | `importerTypes.ts` | The rules every import format has to follow. |
 | `pdfScanExtractor.ts` | The older entry point for reading a scanned pedigree, kept so existing code still works. |
 | `pedigreeImportEngine.ts` | What the pedigree reader shares: the import state, species resolution, parent links, the ancestor-cell parser and the preview builder. |
+| `pedigreeImportEngine/textParsing.ts` | Text helpers for the pedigree import engine: the likely same-name herd match sentence (never merges), ancestor cell lines read into fields (show name and award, headings, dates, weight), and loose sex or species detection from text. |
 | `pedigreeOcrParser.ts` | Turns the text read from a paper pedigree into records, and places them in a queue for you to check. |
 | `pedigreeOcrLayoutAndPreview.ts` | Where each name sits on the scan: the 2D word-box columns, the line heuristics, and the review-queue preview built from the edited slots. |
 | `registry.ts` | The list of import formats, so a new source can be added without touching the screens. |

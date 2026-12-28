@@ -2,8 +2,10 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * Pure selector ranking active breeding stock with unconfirmed (`suspected`) carrier traits
- * by direct offspring count. Zero DOM/React imports; never mutates animal/genotype records.
+ * PART 1 — FOR HUMANS: Ranks active breeding animals that carry an unconfirmed (suspected) carrier trait by how many offspring they have, so keepers can choose who to test first.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Pure selector `rankCarrierTestCandidates`: skips archived, deleted, offloaded and deceased animals, counts live offspring by sire and dam id, keeps only animals with suspected traits and sorts by offspring count. Zero DOM/React imports; never mutates animal or genotype records.
  */
 
 import type { AnimalCarrierLineageAnalysis } from './carrierGenetics';

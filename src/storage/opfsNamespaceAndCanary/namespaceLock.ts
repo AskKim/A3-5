@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Runs storage work one step at a time per folder so two saves cannot collide, picks the storage limits for this device and logs a file that the index lists but cannot be read.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * OPFS namespace lock and storage policy: `withOpfsNamespaceLock` serializes tasks per namespace; `resolveEffectiveStoragePolicy` applies a tier policy and optional override; `reportLostOpfsRead` logs an unreadable indexed file without throwing.
  */
 
 import type { VaultBackupKind, VaultBackupMetadata } from '../../domain/backupVault';
