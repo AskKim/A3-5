@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-28 17:06 CST — bo
+
+- Did: Reduced import fan-out in the three highest-fan-out screens on A3-5 main: HerdScreenView.tsx 39 to 32 direct modules, AnimalEditorModal.tsx 38 to 29, DevelopmentScreen.tsx 35 to 27. Added three small local re-export modules beside them (herd/herdScreenViewPrintImports.ts, animalEditorModalDomainRules.ts, developmentScreenPorts.ts) and pointed the existing imports at them; every export and imported name is kept, no rename, no behaviour change, no lazy-chunk boundary moved, and no other screen or component changed. MODULES.md regenerated.
+- Ref: Checks confirmed: npx tsc --noEmit PASS, npm run build PASS, npm run verify:gates PASS, npm run verify:bundle-budget PASS in both directions, focused tests for the touched screens PASS (10 files, 129 tests). No report or findings file added.
+- Do not repeat: Nothing; merge through the Merge Train on green.
+
 ### 2026-12-28 16:45 CST — bo
 
 - Did: Third dead-export pass on A3-5 main: un-exported 20 internal names across 17 files in four area commits (19f7517dd app report and installer types, 94121194a component props types, 664c9f00d domain helper types, 4d589b814 workspace store types). Removed only the export keyword from types still used inside their own files; skipped storage opfs, sqlite row writers, storageProtection, storage probes and the exporter registry.

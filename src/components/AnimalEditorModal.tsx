@@ -32,7 +32,25 @@ import {
   customFieldsToDraftMap,
   type CustomFieldDraftMap,
 } from './animalEditor/AnimalEditorCustomFieldsSection';
-import { sanitizeAnimalCustomFields } from '../domain/customSpeciesFields';
+import {
+  sanitizeAnimalCustomFields,
+  resolveHerdBreedSpelling,
+  buildLittermateDraft,
+  isValidCalendarIsoDate,
+  deceasedBeforeBirthDateMessage,
+  duplicateTattooMessage,
+  futureBirthDateMessage,
+  parentBirthOrderMessage,
+  grandChampionEntryMessage,
+  missingIdentityMessage,
+  showLegsEntryMessage,
+  hasShowWithJudgeResult,
+  ConcurrentEditConflictError,
+  evaluateWithdrawalDispositionWarning,
+  reconcileCarrierTraitLists,
+  parseGenotypeString,
+} from './animalEditorModalDomainRules';
+import type { AnimalSaveDraft } from './animalEditorModalDomainRules';
 import {
   AnimalEditorOptionalDetailsFields,
   AnimalEditorDetailsFields,
@@ -43,38 +61,10 @@ import {
 } from './animalEditor/AnimalEditorBasicFields';
 import { AnimalEditorFooter } from './animalEditor/AnimalEditorFooter';
 import { AnimalEditorSaveFeedback } from './animalEditor/AnimalEditorSaveFeedback';
-import {
-  resolveHerdBreedSpelling,
-} from '../domain/breedSpelling';
-import { buildLittermateDraft } from '../domain/cloneLittermateDraft';
 import type { ShowEvent, WorkspaceSnapshot } from '../domain/models';
-import { isValidCalendarIsoDate } from '../domain/animalTimeline';
 import { ModuleOwned } from './ModuleOwned';
 import { AdminQuickAddPanelHost } from './AdminQuickAddPanelHost';
-import {
-  deceasedBeforeBirthDateMessage,
-  duplicateTattooMessage,
-  futureBirthDateMessage,
-  parentBirthOrderMessage,
-  grandChampionEntryMessage,
-  missingIdentityMessage,
-  showLegsEntryMessage,
-} from '../domain/models/animalEditorGuards';
-import { hasShowWithJudgeResult } from '../domain/showResults';
 import { useTodayDateIso } from '../hooks/useTodayDateIso';
-import {
-  AnimalSaveDraft,
-  ConcurrentEditConflictError,
-} from '../domain/animalConflicts';
-import {
-  evaluateWithdrawalDispositionWarning,
-} from '../domain/alerts';
-import {
-  reconcileCarrierTraitLists,
-} from '../domain/carrierGenetics';
-import {
-  parseGenotypeString,
-} from '../domain/geneticsEngine';
 import {
   ImageOptimizationPresetId,
   OptimizedImagePayload,
