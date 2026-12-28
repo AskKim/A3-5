@@ -42,6 +42,7 @@ import { resolvePedigreePrintTheme } from './pedigreePrintStyles';
 import { buildAnimalProfileDeepLink, renderQrSvg } from './qrCode';
 import { computeAnimalShowSummary, formatLegCount } from './showResults';
 import { formatGrandChampionNumber } from './grandChampionLabel';
+import { ownershipLine as animalOwnershipLine } from './ownershipAttribution';
 import type { PedigreePrintOptions } from './syncAndExports';
 import {
   AnimalWoolSummary,
@@ -106,6 +107,7 @@ export function generateShareablePedigreeCardHtml(
   const safeLogo = showBreederLogo ? sanitizeSafeRasterImageDataUrl(rawLogoUrl) : '';
   const safePhoto = sanitizeSafeRasterImageDataUrl(primaryPhotoDataUrl);
   const effectiveWeightUnit = resolveSpeciesWeightUnit(sp, settings);
+  const ownershipLine = animalOwnershipLine(subject);
 
   const slotMap = new Map<string, PedigreeSlot>();
   for (const sl of slots) {
@@ -339,6 +341,7 @@ export function generateShareablePedigreeCardHtml(
           ${subjectWoolLine ? `<div><strong>Wool / Fiber:</strong> ${escapeSafeHtml(subjectWoolLine)}</div>` : ''}
           ${showGenotypes && subjectGeno ? `<div><strong>Genotype:</strong> <code>${escapeSafeHtml(subjectGeno)}</code></div>` : ''}
         </div>
+        ${ownershipLine ? `<p class="notice">${escapeSafeHtml(ownershipLine)}</p>` : ''}
       </div>
       ${
         qrSvg

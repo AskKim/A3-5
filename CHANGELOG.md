@@ -63,6 +63,8 @@ Earlier alpha releases predate this file; `IMPROVEMENTS.md` carries the full eng
 - Rescue Bundle is not in this build (`rescue-bundle` is switched off for now).
 - Veterinary Visit Packet is not in this build (`vet-visit-packet` is switched off for now).
 - Linebreeding Map is not in this build (`linebreeding-map` is switched off for now).
+- Co-Ownership / Lease Attribution is not in this build (`ownership-attribution` is switched off for now).
+- Ownership is not in this build (`ownership` is switched off for now).
 
 ## v0.1.0-alpha.3 - 2026-11-28
 

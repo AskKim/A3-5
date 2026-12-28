@@ -183,6 +183,10 @@ export const MODULE_CHANGELOG_COPY: Readonly<
     label: 'Linebreeding Map',
     terms: ['Linebreeding Map', 'linebreeding map', 'shared ancestor map'],
   },
+  ownership: {
+    label: 'Ownership',
+    terms: ['Co-Ownership', 'co-owned', 'stud service'],
+  },
   // The Admin cluster. Hiding `admin` takes these four with it (`MODULE_OWNERS`), so each needs its
   // own words: a bare `workflow` would fire on every release note about CI, and `admin` alone would
   // miss the Prompts Directory line.
