@@ -198,7 +198,7 @@
 }
 
 :root[data-contrast="sunlight"] :focus-visible,
-:root[data-contrast="sunlight"] input[type='date']:focus-within:not(:focus-visible) {
+:root[data-contrast="sunlight"] input[type='date']:focus-within {
   outline: 3px solid #003fcc !important;
   outline-offset: 2px;
   --tw-ring-color: transparent !important;
@@ -223,7 +223,7 @@
 }
 
 :root[data-calm="on"] :focus-visible,
-:root[data-calm="on"] input[type='date']:focus-within:not(:focus-visible) {
+:root[data-calm="on"] input[type='date']:focus-within {
   outline: 3px solid var(--workspace-sage);
   outline-offset: 2px;
   --tw-ring-color: transparent;

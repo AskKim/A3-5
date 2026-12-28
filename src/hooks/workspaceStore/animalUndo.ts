@@ -20,7 +20,7 @@ export async function restoreAnimalsForUndoAction(
   return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current;
     if (!currentSnapshot) {
-      return { ok: false, reason: 'Storage is not ready yet. Nothing was undone.' };
+      return { ok: false, reason: 'Storage is not ready yet. Nothing was undone. Wait a moment, then try again.' };
     }
     const ts = deps.nowIsoUtc();
     const updatedBatch: Animal[] = [];

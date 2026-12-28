@@ -777,9 +777,11 @@ export function CalendarSection(props: CalendarSectionProps) {
                     </div>
 
                     <div className={`p-3.5 ${CLASSES.j} ${CLASSES.a} space-y-3 sm:col-span-2`}>
-                      <p role="status" aria-live="polite" className="sr-only">
-                        {quietHoursAnnouncement}
-                      </p>
+                      {quietHoursAnnouncement && (
+                        <p role="status" aria-live="polite" className="sr-only">
+                          {quietHoursAnnouncement}
+                        </p>
+                      )}
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div className="min-w-0 flex-1 space-y-1">
                           <label
@@ -857,7 +859,7 @@ export function CalendarSection(props: CalendarSectionProps) {
                             htmlFor={digestToggleId}
                             className={`block text-xs ${CLASSES.c} cursor-pointer`}
                           >
-                            Bundle into morning digest
+                            Include in morning digest
                           </label>
                           <p className={CLASSES.b}>
                             Marks local and exported calendar reminder times to group in the morning.

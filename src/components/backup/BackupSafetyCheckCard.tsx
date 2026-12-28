@@ -142,7 +142,7 @@ export function BackupSafetyCheckCard({
               <FreshnessIcon freshness={row.freshness} />
               <span className="break-words">{row.label}</span>
             </span>
-            <span className={`text-sm tabular-nums ${statusTextClass(row.freshness)}`}>
+            <span className={`text-sm ${statusTextClass(row.freshness)}`}>
               {row.statusText}
             </span>
           </li>

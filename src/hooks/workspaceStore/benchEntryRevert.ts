@@ -31,7 +31,7 @@ export async function revertBenchEntryAction(
     const currentSnapshot = deps.snapshotRef.current ?? deps.snapshot;
     const adapter = deps.adapterRef.current;
     if (!currentSnapshot || !adapter) {
-      return { ok: false, reason: 'Storage is not ready yet. Nothing was undone.' };
+      return { ok: false, reason: 'Storage is not ready yet. Nothing was undone. Wait a moment, then try again.' };
     }
     for (const created of token.createdCareLogs) {
       const currentLog = currentSnapshot.careLogs.find((l) => l.id === created.id);

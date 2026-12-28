@@ -123,7 +123,7 @@ export function validateELegAttachmentIntegrity(
   if (normalizedDeclared && normalizedDeclared !== detectedMime) {
     return {
       valid: false,
-      reason: `Certificate photo format mismatch (declared ${declaredMime}, actual ${detectedMime}).`,
+      reason: `Certificate photo format mismatch (declared ${declaredMime}, actual ${detectedMime}). Choose a new photo and try again.`,
     };
   }
 
@@ -133,7 +133,7 @@ export function validateELegAttachmentIntegrity(
   if (normalizedDataUrlMime && normalizedDataUrlMime !== detectedMime) {
     return {
       valid: false,
-      reason: `Certificate photo format mismatch (declared ${rawDataUrlMime}, actual ${detectedMime}).`,
+      reason: `Certificate photo format mismatch (declared ${rawDataUrlMime}, actual ${detectedMime}). Choose a new photo and try again.`,
     };
   }
 

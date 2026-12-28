@@ -727,11 +727,11 @@ export function renderHerdScreenView(
                     {`No Photo Yet (${missingPhotoCount})`}
                   </button>
                 )}
-                <span aria-live="polite" className="sr-only">
-                  {missingPhotoOnly
-                    ? `Showing ${filteredAnimals.length} ${filteredAnimals.length === 1 ? 'animal' : 'animals'} with no photo yet.`
-                    : ''}
-                </span>
+                {missingPhotoOnly && (
+                  <span aria-live="polite" className="sr-only">
+                    {`Showing ${filteredAnimals.length} ${filteredAnimals.length === 1 ? 'animal' : 'animals'} with no photo yet.`}
+                  </span>
+                )}
                 {(pendingPedigreeCount > 0 || pendingPedigreeOnly) && (
                   <button
                     type="button"

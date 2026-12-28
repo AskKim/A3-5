@@ -10,6 +10,7 @@
  */
 
 import { isValidYmdIso, type CareLog, type WeightUnit } from './models';
+import { GRAMS_PER_OUNCE } from '@engine/primitives/weightUnits';
 
 export interface BenchLastEntryTemplate {
   notes?: string;
@@ -28,7 +29,6 @@ export interface BenchSessionSnapshot {
 }
 
 export const BENCH_SESSION_KEY_PREFIX = 'pedigree.benchSession.v1.';
-const GRAMS_PER_OUNCE = 28.349523125;
 const VALID_WEIGHT_UNITS: ReadonlySet<string> = new Set<WeightUnit>([
   'lbs_oz',
   'lbs_oz_hash',

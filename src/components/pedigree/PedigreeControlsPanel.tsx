@@ -198,12 +198,12 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
                       return (
                         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-mono tabular-nums text-[var(--workspace-muted)]">
                           <span className="inline-flex items-center gap-1">
-                            <span>Inbreeding (COI):</span>
-                            <GlossaryTermButton termId="coi" />
+                            <span>Inbreeding (COI):</span>{' '}
                           </span>
                           <strong className="text-[var(--workspace-ink)]">
                             {coi?.hasPedigreeCycle ? '—' : `${(coi?.coiPercent ?? 0).toFixed(2)}%`}
                           </strong>
+                          <GlossaryTermButton termId="coi" />
                           <span
                             className={`inline-flex items-center gap-1 ${
                               coi?.hasPedigreeCycle ? 'text-[var(--workspace-danger)] font-semibold' : ''

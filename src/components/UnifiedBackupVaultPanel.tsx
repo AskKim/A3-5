@@ -64,8 +64,8 @@ import {
 } from '../app/ports/storageProtection';
 import { ConfirmDeletePrompt } from './ConfirmDeletePrompt';
 import { ModuleBadge } from './ModuleBadgeInspectorHost';
-import { BackupCompareModal } from './vault/BackupCompareModal';
-import { BackupSafetyCheckCard } from './vault/BackupSafetyCheckCard';
+import { BackupCompareModal } from './backup/BackupCompareModal';
+import { BackupSafetyCheckCard } from './backup/BackupSafetyCheckCard';
 import { importDownloadedOpfsVaultBackupAction } from '../hooks/workspaceStore/importDownloadedBackupCopy';
 
 const MUTED = 'text-[var(--workspace-muted)]';

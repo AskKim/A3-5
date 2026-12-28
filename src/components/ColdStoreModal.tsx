@@ -149,14 +149,14 @@ export function ColdStoreModal({
       const unpacked = await onPeekArchive(coldKey);
       if (!mountedRef.current || peekRequestIdRef.current !== requestId) return;
       if (!unpacked) {
-        setPeekError('Could not open this offloaded bundle. It may be missing or unreadable.');
+        setPeekError('Could not open this offloaded archive. It may be missing or unreadable.');
         return;
       }
       setPeekBundle(unpacked);
     } catch {
       // The failure is shown to the user in this panel's error message.
       if (!mountedRef.current || peekRequestIdRef.current !== requestId) return;
-      setPeekError('Could not read inside this offloaded bundle. Try again or download it.');
+      setPeekError('Could not read inside this offloaded archive. Try again or download it.');
     } finally {
       if (mountedRef.current && peekRequestIdRef.current === requestId) {
         setPeekLoading(false);
@@ -170,9 +170,9 @@ export function ColdStoreModal({
     setEditingTagKey(null);
     setTagDraft('');
     if (ok) {
-      setTagStatusMessage(nextTags[coldKey] ? 'Bundle tag saved.' : 'Bundle tag removed.');
+      setTagStatusMessage(nextTags[coldKey] ? 'Archive tag saved.' : 'Archive tag removed.');
     } else {
-      setTagStatusMessage('Could not save bundle tag in this browser.');
+      setTagStatusMessage('Could not save archive tag in this browser.');
     }
   };
 
@@ -256,7 +256,7 @@ export function ColdStoreModal({
     } catch {
       // The failure is shown to the user in this panel's error message.
       if (mountedRef.current) {
-        setActionError('Could not delete the offloaded bundle. Check device storage, then try again.');
+        setActionError('Could not delete the offloaded archive. Check device storage, then try again.');
       }
     } finally {
       if (mountedRef.current) {
@@ -630,7 +630,7 @@ export function ColdStoreModal({
                 className="font-display text-lg font-semibold flex items-center gap-2"
               >
                 <Eye className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
-                <span>Peek inside bundle (read-only)</span>
+                <span>Peek inside archived herd (read-only)</span>
               </h3>
               {peekBundleEntry && (
                 <p className="text-sm text-[var(--workspace-muted)] break-words">
@@ -648,7 +648,7 @@ export function ColdStoreModal({
             <button
               type="button"
               onClick={closePeek}
-              aria-label="Close bundle peek dialog"
+              aria-label="Close archive peek dialog"
               className="min-h-11 min-w-11 rounded-lg hover:bg-[var(--workspace-subtle)] flex items-center justify-center shrink-0"
             >
               <X className="w-5 h-5" />
@@ -658,7 +658,7 @@ export function ColdStoreModal({
           <DialogScrollBody className="p-5" contentClassName="space-y-3">
             {peekLoading ? (
               <p role="status" aria-live="polite" className="text-sm text-[var(--workspace-muted)]">
-                Reading offloaded bundle...
+                Reading offloaded archive...
               </p>
             ) : peekError ? (
               <div
@@ -671,7 +671,7 @@ export function ColdStoreModal({
               <>
                 <div>
                   <label htmlFor={`${baseId}-peek-search`} className="block text-xs font-medium text-[var(--workspace-muted)] mb-1">
-                    Filter animals in this bundle
+                    Filter animals in this archive
                   </label>
                   <input
                     id={`${baseId}-peek-search`}
@@ -684,7 +684,7 @@ export function ColdStoreModal({
                 </div>
                 {filteredPeekAnimals.items.length === 0 ? (
                   <p className="text-sm text-[var(--workspace-muted)]">
-                    No animals in this bundle match your search.
+                    No animals in this archive match your search.
                   </p>
                 ) : (
                   <div className="divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-xl bg-[var(--workspace-canvas)] overflow-hidden">

@@ -210,8 +210,8 @@ describe('quietHours (WO-23)', () => {
       'America/Chicago',
       { quietHours: quietPrefs }
     );
-    expect(gPayload?.start.dateTime).toBe('2026-12-28T06:30:00');
-    expect(gPayload?.end.dateTime).toBe('2026-12-28T07:00:00');
+    expect(gPayload?.start.dateTime).toBe('2026-12-28T06:30:00Z');
+    expect(gPayload?.end.dateTime).toBe('2026-12-28T07:00:00Z');
 
     const webUrls = buildExternalCalendarWebUrls(
       sampleTask,
@@ -219,7 +219,7 @@ describe('quietHours (WO-23)', () => {
       'pedigree',
       { quietHours: quietPrefs }
     );
-    expect(webUrls?.googleWebUrl).toContain('dates=20261228T063000/20261228T070000');
+    expect(webUrls?.googleWebUrl).toContain('dates=20261228T063000Z/20261228T070000Z');
     expect(webUrls?.outlookWebUrl).toContain('2026-12-28T06%3A30%3A00');
 
     const allDayIcs = buildIcsCalendarForTasks(

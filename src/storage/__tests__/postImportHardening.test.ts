@@ -143,6 +143,7 @@ describe('IMP-052 — Atomic version-gated SQLite migrations', () => {
         .filter((sql) => sql.trim().startsWith('ALTER TABLE'));
       expect(alterCallsLegacy).toEqual([
         "ALTER TABLE workspace_tasks ADD COLUMN start_date_iso TEXT NOT NULL DEFAULT '';",
+        "ALTER TABLE workspace_tasks ADD COLUMN assignee_zone TEXT NOT NULL DEFAULT '';",
         "ALTER TABLE workspace_tasks ADD COLUMN unknown_json TEXT NOT NULL DEFAULT '{}';",
       ]);
       const beginCalls = legacyRunSpy.mock.calls.filter(([sql]) =>

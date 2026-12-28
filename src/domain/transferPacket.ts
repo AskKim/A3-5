@@ -316,7 +316,7 @@ export function buildAnimalTransferPacket(
 ): PedigreeTransferPacketV1 {
   const subject = snapshot.animals.find((a) => a.id === subjectAnimalId);
   if (!subject) {
-    throw new Error('Selected animal was not found in this herd.');
+    throw new Error('Selected animal was not found in this herd. Refresh the herd list and choose the animal again.');
   }
   const maxGenerations: 3 | 4 = options.maxGenerations === 4 ? 4 : 3;
   const herdById = buildSpeciesHerdMap(snapshot.animals, subject.species);

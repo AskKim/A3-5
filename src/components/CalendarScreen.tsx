@@ -175,13 +175,14 @@ export function CalendarScreen({
   const tasksOpen = isAppRouteEnabled('tasks');
   const breedingOpen = isAppRouteEnabled('breeding');
 
-  const enabledCategories = useMemo<Array<{ id: CalendarCategoryId; label: string }>>(() => {
-    const list: Array<{ id: CalendarCategoryId; label: string }> = [];
-    if (showsOpen) list.push({ id: 'shows', label: 'Shows' });
-    if (tasksOpen) list.push({ id: 'tasks', label: 'Tasks' });
-    if (breedingOpen) list.push({ id: 'breedings', label: 'Breedings' });
-    return list;
-  }, [showsOpen, tasksOpen, breedingOpen]);
+  const enabledCategories = useMemo<Array<{ id: CalendarCategoryId; label: string }>>(
+    () => [
+      { id: 'shows', label: 'Shows' },
+      { id: 'tasks', label: 'Tasks' },
+      { id: 'breedings', label: 'Breedings' },
+    ],
+    []
+  );
 
   const [disabledCategories, setDisabledCategories] = useState<Set<CalendarCategoryId>>(() =>
     loadDisabledCalendarCategories()
@@ -408,21 +409,15 @@ export function CalendarScreen({
         <span className="px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
           Events: <strong>{visibleCounts.eventCount}</strong>
         </span>
-        {showsOpen && (
-          <span className="px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
-            Shows: <strong>{visibleCounts.showCount}</strong>
-          </span>
-        )}
-        {tasksOpen && (
-          <span className="px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
-            Tasks: <strong>{visibleCounts.taskCount}</strong>
-          </span>
-        )}
-        {breedingOpen && (
-          <span className="px-2.5 py-1 rounded-lg bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)]/40 text-[var(--workspace-terracotta)]">
-            Due: <strong>{visibleCounts.dueCount}</strong>
-          </span>
-        )}
+        <span className="px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+          Shows: <strong>{visibleCounts.showCount}</strong>
+        </span>
+        <span className="px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+          Tasks: <strong>{visibleCounts.taskCount}</strong>
+        </span>
+        <span className="px-2.5 py-1 rounded-lg bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)]/40 text-[var(--workspace-terracotta)]">
+          Due: <strong>{visibleCounts.dueCount}</strong>
+        </span>
       </div>
 
       {enabledCategories.length > 0 && (

@@ -211,5 +211,8 @@
   "updateCloudSyncSettings",
   "updateSettings",
   "updateSpeciesTargetWeightCurve",
-  "wipedRecoveryContext"
+  "wipedRecoveryContext",
+  "restoreAnimalsForUndo",
+  "revertBenchEntry",
+  "rollbackImportBatch"
 ]

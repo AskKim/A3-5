@@ -173,9 +173,11 @@ export function AppearanceSection(props: AppearanceSectionProps) {
               open={subunitOpen.appearance}
               onToggle={() => toggleSubunit('appearance')}
             >
-    <p role="status" aria-live="polite" className="sr-only">
-      {displayAnnouncement}
-    </p>
+    {displayAnnouncement && (
+      <p role="status" aria-live="polite" className="sr-only">
+        {displayAnnouncement}
+      </p>
+    )}
 
     {/* Text Size & Outdoor High Contrast */}
     <div className="space-y-4">
@@ -184,26 +186,20 @@ export function AppearanceSection(props: AppearanceSectionProps) {
           Text Size
         </span>
         <div
-          role="radiogroup"
+          role="group"
           aria-label="Text size"
           className={`grid grid-cols-2 sm:grid-cols-4 gap-2 p-1 ${CLASSES.j} ${CLASSES.a}`}
         >
-          {TEXT_SCALE_PRESETS.map((preset, index) => {
+          {TEXT_SCALE_PRESETS.map((preset) => {
             const isSelected = displayPrefs.textScale === preset;
             return (
               <button
                 key={preset}
-                ref={(el) => {
-                  scaleRadioRefs.current[index] = el;
-                }}
                 type="button"
-                role="radio"
-                aria-checked={isSelected}
-                tabIndex={isSelected ? 0 : -1}
+                aria-pressed={isSelected}
                 aria-disabled={blockedThemeKey === `textScale:${preset}`}
                 aria-busy={blockedThemeKey === `textScale:${preset}`}
                 onClick={() => handleTextScaleSelect(preset)}
-                onKeyDown={(event) => handleTextScaleKeyDown(event, index)}
                 className={`min-h-11 min-w-11 px-3 py-2 rounded-xl text-xs font-semibold transition-colors inline-flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--workspace-sage)] aria-disabled:opacity-55 ${
                   isSelected
                     ? 'border-2 border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] text-[var(--workspace-ink)] underline underline-offset-4'

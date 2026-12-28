@@ -390,7 +390,7 @@ export function SettingsAndSyncScreen(props: SettingsAndSyncScreenProps) {
     ? `Showing ${matchedSearchIds.length} matching settings ${matchedSearchIds.length === 1 ? 'section' : 'sections'}`
     : showTroubleshootingMatch
     ? 'Showing matching troubleshooting tools'
-    : 'No matching settings sections';
+    : 'No matching settings sections. Try a different search.';
 
   const renderSectionById = (sectionId: SearchSettingsSectionId) => {
     switch (sectionId) {
@@ -458,13 +458,11 @@ export function SettingsAndSyncScreen(props: SettingsAndSyncScreenProps) {
             </button>
           )}
         </div>
-        <div
-          role="status"
-          aria-live="polite"
-          className={isSearching ? 'text-xs text-[var(--workspace-muted)]' : 'sr-only'}
-        >
-          {liveSearchAnnouncement}
-        </div>
+        {liveSearchAnnouncement && (
+          <div role="status" aria-live="polite" className="text-xs text-[var(--workspace-muted)]">
+            {liveSearchAnnouncement}
+          </div>
+        )}
       </div>
 
       {/* Workspace Data: sample-data visibility and its one-click lifecycle */}

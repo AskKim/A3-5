@@ -92,7 +92,7 @@ export function ExternalImporterPanel(props: ExternalImporterPanelProps) {
       }
     } catch {
       // The failure is shown to the user in this panel's error message.
-      setUndoError('Could not undo this import. Your safety backup copy was left untouched.');
+      setUndoError('Could not undo this import. Your safety backup copy was left untouched. Try again.');
     } finally {
       setBusyBatchId(null);
     }

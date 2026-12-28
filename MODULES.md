@@ -827,6 +827,8 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/AnimalPhotoGallery.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/AsyncErrorToastHost.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/BackControl.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/backup/BackupCompareModal.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/backup/BackupSafetyCheckCard.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/bench/benchClasses.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/bench/BenchEmptyQueue.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/bench/BenchEntryCard.tsx` | Content-specific React screen, panel, or modal component. |
@@ -1320,8 +1322,6 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/TopMenu.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/UiItemSwitchesSection.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/UnifiedBackupVaultPanel.tsx` | Content-specific React screen, panel, or modal component. |
-| `src/components/vault/BackupCompareModal.tsx` | Content-specific React screen, panel, or modal component. |
-| `src/components/vault/BackupSafetyCheckCard.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/VetPacketButton.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/Watermark.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/WeightUnitSelect.tsx` | Content-specific React screen, panel, or modal component. |

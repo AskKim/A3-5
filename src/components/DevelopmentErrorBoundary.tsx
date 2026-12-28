@@ -13,16 +13,16 @@ interface Props {
 const Inner = lazy(() =>
   import('./DevelopmentErrorBoundaryImpl').then((m) => ({ default: m.DevelopmentErrorBoundaryImpl })),
 );
-export class DevelopmentErrorBoundary extends Component<Props, { failed: boolean }> {
-  state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
+export class DevelopmentErrorBoundary extends Component<Props, { failed: boolean; error?: Error }> {
+  state: { failed: boolean; error?: Error } = { failed: false };
+  static getDerivedStateFromError(error: Error) {
+    return { failed: true, error };
   }
   render() {
     if (!this.state.failed) return this.props.children;
     return (
       <Suspense fallback={null}>
-        <Inner {...this.props} />
+        <Inner {...this.props} caughtError={this.state.error} />
       </Suspense>
     );
   }

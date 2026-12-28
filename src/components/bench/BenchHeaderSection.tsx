@@ -206,15 +206,20 @@ export function renderBenchHeaderSection([
             onChange={(e) => setEntryDateIso(e.target.value)}
             className="min-h-[38px] px-2.5 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-mono"
           />
-          {Object.keys(loggedSessionMap).length > 0 && !confirmClearSession && (
+          {Object.keys(loggedSessionMap).length > 0 && (
             <button
               {...BUTTON_PROPS}
-              onClick={() => setConfirmClearSession(true)}
+              onClick={() => {
+                setLoggedSessionMap({});
+                actionNotice.dismiss();
+                undoToast.dismiss();
+                clearBenchSessionFn(speciesProfile.name);
+              }}
               title="Clear green session checkmarks (saved records remain untouched)"
               className="min-h-11 min-w-11 px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
             >
               <RotateCcw className="w-3.5 h-3.5" {...ICON_PROPS} />
-              <span>Clear Session</span>
+              <span>Reset Sheet</span>
             </button>
           )}
         </div>

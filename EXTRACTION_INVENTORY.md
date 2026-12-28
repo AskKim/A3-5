@@ -702,3 +702,56 @@ and the layer READMEs in `src/engine/`, `src/features/`, `src/storage/`, `src/ho
   `src/engine`, `src/features` or `src/utils` — tests included — imports from `src/domain`,
   `src/app`, `src/storage`, `src/hooks` or `src/components`: the reach-back `tsc` cannot see, because
   it skips `__tests__`.
+
+### 8.8 AI Studio sync domain additions
+
+- `src/domain/animalTimeline.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/rebreedPrefill.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/backupSafetyCheck.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/parentProductionScorecard.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/litterNameThemes.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/breedingRestWindow.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/mobileNavPrefs.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/ageBadge.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/nestboxPlanner.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/eLegFilters.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/quickJumpIndex.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/geneticGoalFinder.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/dataHealthFixers.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/varietyIdentifier.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/cloneLittermateDraft.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/plainEnglishGlossary.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/customSpeciesFields.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/carrierTestCandidates.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/taskZoneFilter.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/duplicateAnimalHint.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/dashboardPresets.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/adjacentAnimalNav.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/memoTemplates.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/sourceBreederDirectory.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/quietHours.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/transferPacket.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/qrCardDeepLink.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/compareTwoAnimals.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/seasonalTaskPacks.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/calendarFilters.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/feedRecallImpact.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/benchSession.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/taskSnooze.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/savedViews.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/growoutSpaceCalc.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/pedigreeGapFinder.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/sequentialTattooId.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/dashboardQuickActions.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/speciesDueCounts.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/coldStorePeek.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/snapshotCompare.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/settingsSearchIndex.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/importers/csvMappingRecipes.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/importers/importBatchHistory.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/syncAndExports/thermalLabelPresetTypes.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/syncAndExports/thermalLabelPresets.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/app/speciesDueCountsStore.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/app/displayPrefsPort.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/storage/displayPrefsStorage.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/utils/quickJumpTrigger.ts` — `extractable-ui-util` — Reusable UI/runtime utility from AI Studio sync.
