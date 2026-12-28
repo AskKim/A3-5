@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-28 17:29 CST — bo
+
+- Did: Split the remaining src/components/breeding/litterOutcome/LitterOutcomeModal.tsx (1146 lines) by job into six part files in the same litterOutcome/ folder: LitterOutcomeDateFields.tsx, LitterOutcomeCountsPanel.tsx, LitterOutcomeHerdToggle.tsx, LitterOutcomeOffspringPanel.tsx, LitterOutcomeGrowoutPanel.tsx and LitterOutcomeFooter.tsx, plus index.ts re-exporting only LitterOutcomeModal. The dialog file is now 454 lines and the public barrel src/components/breeding/LitterOutcomeModal.tsx keeps its path and export name. Code moved as it is, no renamed imported name, no behaviour, wording or storage key change, no test changed, no lazy-chunk boundary moved, and no other component touched. MODULES.md regenerated.
+- Ref: Checks confirmed: npx tsc --noEmit PASS, npm run build PASS, npm run verify:gates PASS, LitterOutcomeModal.paths.test.tsx (6) and componentsBindingBacklogResiduals.test.tsx (85) PASS. No report or findings file added.
+- Do not repeat: Nothing; merge through the Merge Train on green.
+
 ### 2026-12-28 17:06 CST — bo
 
 - Did: Reduced import fan-out in the three highest-fan-out screens on A3-5 main: HerdScreenView.tsx 39 to 32 direct modules, AnimalEditorModal.tsx 38 to 29, DevelopmentScreen.tsx 35 to 27. Added three small local re-export modules beside them (herd/herdScreenViewPrintImports.ts, animalEditorModalDomainRules.ts, developmentScreenPorts.ts) and pointed the existing imports at them; every export and imported name is kept, no rename, no behaviour change, no lazy-chunk boundary moved, and no other screen or component changed. MODULES.md regenerated.
