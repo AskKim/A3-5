@@ -9,9 +9,9 @@
  */
 
 import { spawnSync } from 'node:child_process';
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { delimiter, dirname, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   type CommitStatusUpdate,
@@ -414,15 +414,28 @@ describe('merge-train FIFO queue drainer', () => {
     );
     chmodSync(hookPath, 0o755);
 
-    const summary = await drainQueue({
-      cwd: fx.train,
-      skipNpmInstall: true,
-      skipRulesLoad: true,
-      runChecks: () => ({ ok: true, detail: 'ok' }),
-      setCommitStatus: async (u) => {
-        fx.statuses.push(u);
-      },
-    });
+    // The failed proof retries `git fetch` with `sleep 2` between attempts; a no-op sleep on PATH
+    // exercises the same retries without waiting four real seconds.
+    const fakeBin = mkdtempSync(join(tmpdir(), 'merge-train-bin-'));
+    writeFileSync(join(fakeBin, 'sleep'), '#!/bin/sh\nexit 0\n', 'utf8');
+    chmodSync(join(fakeBin, 'sleep'), 0o755);
+    const originalPath = process.env.PATH;
+    process.env.PATH = `${fakeBin}${delimiter}${originalPath ?? ''}`;
+    let summary: Awaited<ReturnType<typeof drainQueue>>;
+    try {
+      summary = await drainQueue({
+        cwd: fx.train,
+        skipNpmInstall: true,
+        skipRulesLoad: true,
+        runChecks: () => ({ ok: true, detail: 'ok' }),
+        setCommitStatus: async (u) => {
+          fx.statuses.push(u);
+        },
+      });
+    } finally {
+      process.env.PATH = originalPath;
+      rmSync(fakeBin, { recursive: true, force: true });
+    }
 
     expect(summary.landed).toBe(0);
     expect(summary.processed.some((item) => item.outcome === 'landed')).toBe(false);
