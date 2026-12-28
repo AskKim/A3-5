@@ -2254,3 +2254,5 @@ html.pedigree-low-power [class*='backdrop-blur'] {
     box-shadow: none !important;
   }
 }
+
+[data-privacy-blur=true] .privacy-sensitive{filter:blur(.45em)}

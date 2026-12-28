@@ -330,7 +330,7 @@ export function HerdListCard({
                             </span>
                           )}
                           {isAnimalAvailableForSale(a) && (
-                            <span className="text-[11px] font-semibold text-[var(--workspace-sage)] inline-flex items-center gap-1 shrink-0 font-mono tabular-nums">
+                            <span className="privacy-sensitive text-[11px] font-semibold text-[var(--workspace-sage)] inline-flex items-center gap-1 shrink-0 font-mono tabular-nums">
                               · <Tag className="w-3 h-3" aria-hidden="true" />
                               For Sale
                               {(a.askingPriceCents ?? 0) > 0
