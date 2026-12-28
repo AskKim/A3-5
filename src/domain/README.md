@@ -51,6 +51,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `geneticsEngine.ts` | Coat-color gene maths facade re-exporting `genetics/` (`speciesSpecs.ts`, `genotypeParsing.ts`, `alleleInference.ts`, `pairingSimulation.ts`; still marked under development). |
 | `pairingMatrix.ts` | One candidate compared against several partners. |
 | `geneticGoalFinder.ts` | Ranks active male × female pairings to work backward from a target coat variety, COI limit and carrier-free filter. |
+| `varietyIdentifier.ts` | Deterministic matcher for the 3-step guided variety identifier, scoring only against the supplied species presets so unsupported or custom species yield no matches. |
 | `breedingCalendar.ts` | Breeding dates, moon phases, holidays and seasonal markers. |
 | `nestboxPlanner.ts` | Groups this month's expected births into weekly buckets and compares them to the optional available nestbox count so shortages show clearly in plain words. |
 | `breedingRestWindow.ts` | A species' minimum breeding rest window (14, 21 or 30 days) and the soft advisory status under the dam picker when logging a pairing. |
@@ -67,6 +68,8 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `calendarFilters.ts` | Turns Shows, Tasks and Breedings on or off on the Calendar and remembers what was hidden; only disabled categories are stored, so new categories start on. |
 | `scheduler.ts` | The barn timeline and priority ordering of upcoming jobs. |
 | `taskMaster.ts` | The master task list and chore chaining when a chore completes. |
+| `taskSnooze.ts` | Snoozes tasks by whole calendar days and lists overdue tasks accurately across month, year and leap-year boundaries; impossible calendar dates are rejected. |
+| `taskZoneFilter.ts` | Optional Zone / Person tags on barn chores so helpers can filter and print just their own building or assignment sheet. |
 | `bench.ts` | The fast-entry queue behind the bench screen. |
 | `benchSession.ts` | Keeps the Bench walk-through checkmarks and "Repeat last" template saved across reloads per species, and computes weight changes since the previous weigh-in. |
 | `bodyConditionScale.ts` | Body-condition score scale labels: new scores 1–9, old untagged scores 1–5, the quiet old-scale note, and formatting that never renumbers a stored value. |
@@ -89,6 +92,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `growoutSpaceCalc.ts` | Calculates separate male, female and unknown-sex growout pen counts so known males and females are never planned in the same pen. |
 | `journal.ts` | Private, date-organised journal entries. |
 | `alerts.ts` | Which alerts a species shows: overdue breedings, low feed, chores due. |
+| `speciesDueCounts.ts` | Counts overdue and due-today chores for each species so the species switcher shows which barn needs attention first, with no clutter when nothing is due. |
 | `seasonalTaskPacks.ts` | Ready-made seasonal barn-prep chore packs (Winter Freeze, Summer Heat, Show Season Kickoff, Spring Sanitize) that preview before adding and skip open duplicates. |
 | `bulkHerdUpdates.ts` | Exact field changes for the bulk herd actions — assign a cage, set a status or the For Sale flag, and log one care or weight entry — so a batch update changes only what the keeper chose. |
 | `ownershipAttribution.ts` | Builds the one ownership line a pedigree card shows when an animal is co-owned, leased or at stud service; a custom line always wins. |
@@ -128,6 +132,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `coldStorePeek.ts` | Tags offloaded animal bundles with short personal notes and searches inside a bundle before restoring; the tag map is prototype-safe and wrapped in try/catch. |
 | `backupStatus.ts` | Last-backup tracking and the next reminder. |
 | `backupSafetyCheck.ts` | Pure helpers for the 3-2-1 backup safety check card — vault check date, downloaded file honesty message, and the keeper-logged USB/SD copy date. |
+| `snapshotCompare.ts` | Read-only comparison between the live herd and a saved backup, plus health-drill summary wording; compares strictly by animal id and never mutates either snapshot. |
 | `interruptedActionNotice.ts` | The exact three lines shown after a cut-off save, import or ZIP backup reopens in the old state. |
 | `freshShellReloadKeys.ts` | The app's stored session key and precache message names for the stale-shell recovery reload; the shared helper in `src/utils/freshShellReload.ts` carries no app name. |
 | `archiveInspector.ts` | Dry-run inspection of a backup before a restore. |
@@ -143,6 +148,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `syncAndExports/platformImport.ts` | Counts what one platform import added and writes the sentence a keeper reads; moved out of `syncAndExports.ts`. |
 | `syncAndExports/singleAnimalTransfer.ts` | Builds the single-animal transfer file; moved out of `syncAndExports.ts`. |
 | `syncAndExports/speciesBackup.ts` | Species backup reasons and the transfer-file memo move helper; moved out of `syncAndExports.ts`. |
+| `transferPacket.ts` | Builds and checks single-animal offline transfer files (`.pedigree-transfer.json`) so one animal and its 3- or 4-generation pedigree can move between devices with no cloud and no private seller data. |
 | `syncExportBuilders.ts` | Pure HTML formal pedigree and blank-template export builders extracted from `syncAndExports.ts`. |
 | `syncOutbox.ts` | The pending-change queue and field-level collision settlement. |
 | `breedingPairingEdit.ts` | Edit an existing pairing: update the same record, recompute due date and COI, and reconcile pending linked chores without duplicates. Loaded on demand through the existing `syncAndExports` chunk. |
@@ -215,6 +221,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `lostAndFound.ts` | The Admin Lost & Found list as data: each row's door (a route, the 404 document, or a panel demo), the 30-day window arithmetic, and the rule that shows the newer of the committed log and the browser's own. |
 | `mileageTaxLog.ts` | Business mileage and the tax-ready report. |
 | `clientCrm.ts` | Buyers, waitlists, reservations and sales agreements. |
+| `sourceBreederDirectory.ts` | Read-only directory built from `Animal.breederName`, without creating CRM contacts or mixing in owner or buyer names. |
 | `judgeNotebook.ts` | Judge assignments, contacts, travel, expenses, bids and printable forms. |
 | `woolFiber.ts` | Wool/fiber harvest figures and the German Angora judging scale. |
 
@@ -238,6 +245,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `dashboardQuickActions.ts` | Settings and slot-swapping logic for the 4-button quick-action thumb bar on the species dashboard. |
 | `mobileNavPrefs.ts` | Preferences helper for the customizable mobile bottom bar (up to 4 pinned route shortcuts) and the More drawer holding every remaining enabled screen; disabled slots are backfilled and an enabled route is never orphaned. |
 | `quickJumpIndex.ts` | Search matcher for the Quick-Jump Finder (`/` or `Ctrl/Cmd+K`): matches screens, animals, open tasks and memo notes offline, literal and case-insensitive, with exact matches first. |
+| `settingsSearchIndex.ts` | Keyword index behind the Search settings box: everyday words (like "backup", "photo", "unit") and rescue terms (like "error log", "developer") open the right settings sections, case- and diacritic-insensitive, with title matches first. |
 | `plainEnglishGlossary.ts` | Plain-English explanations and short farm examples for technical breeding, pedigree and barn measurement terms, available fully offline. |
 | `upgradeGate.ts` | Evaluating the published version/status manifests before an update installs. |
 | `sampleData.ts` | Example animals for trying the app safely. |
