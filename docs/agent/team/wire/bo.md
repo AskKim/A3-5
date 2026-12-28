@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-28 12:52 CST — bo
+
+- Did: Confirmed the Settings privacy link in src/components/SettingsAndSyncScreen.tsx stays a plain div inside main with no footer role, so the App shell keeps the one contentinfo footer outside main; added regression assertions to src/components/__tests__/privacyLinks.render.test.tsx that the Settings privacy link has no footer ancestor and the screen adds no contentinfo landmark. No other screen, styling, palette colour or aria-sort changed; no report page or findings file added.
+- Ref: Checks confirmed: npx vitest run src/components/__tests__/privacyLinks.render.test.tsx 1 passed, tsc --noEmit PASS, npm run build PASS, npm run verify:gates PASS, REFLOW_AUDIT=1 reflow audit 33 measurements PASS, Settings at 320 px and 200% zoom clean, npm run verify:print-pages PASS, invalid form submit PASS, seeded pedigree canvas PASS.
+- Do not repeat: Nothing; no follow-up needed.
+
 ### 2026-12-28 12:29 CST — bo
 
 - Did: Checked for reports/scripts-lint.md and reports/ai-baseline.md on A3-5 main; neither file exists because preflight run outputs were removed and prompts/preflight/uni/reports/ is gitignored, so no stale lint line was edited and no report was added. No source, prompt, deploy file or other page changed.
