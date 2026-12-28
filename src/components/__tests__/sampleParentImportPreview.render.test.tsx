@@ -91,6 +91,8 @@ describe('ImportPreviewSection sample-parent choice', () => {
       createPlaceholdersForUnlinked: true,
       setCreatePlaceholdersForUnlinked: vi.fn(),
       showDiagnostics: false,
+      markNewPedigreePending: false,
+      setMarkNewPedigreePending: vi.fn(),
       setShowDiagnostics: vi.fn(),
       copiedReport: false,
       manualCopyDiagnostic: false,

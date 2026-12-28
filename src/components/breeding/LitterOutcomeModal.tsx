@@ -10,7 +10,7 @@
  * state is the ultrasound disclosure's open flag, derived from the record it opens on.
  */
 
-import { useEffect, useRef, useState, type FocusEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FocusEvent } from 'react';
 import { AlertTriangle, ChevronDown, FileText, Loader2, Plus, Trash2, X } from 'lucide-react';
 import {
   dueBeforeBredError,
@@ -20,6 +20,19 @@ import {
 } from '../../domain/models/breedingDateRules';
 import { litterKitCountMessage } from '../../domain/litterKitCount';
 import { formatKeeperBreedingStatus, formatPairingLabel } from '../../domain/pairingLabel';
+import {
+  calculateSplitSexGrowout,
+  countOffspringDraftSexes,
+  sanitizeMaxPerPen,
+} from '../../domain/growoutSpaceCalc';
+import {
+  LITTER_ALPHABET,
+  LITTER_NAME_THEMES,
+  collectExistingSpeciesAnimalNames,
+  fillBlankLitterNames,
+  isFillableLitterDraftName,
+  sanitizeCustomLitterPrefix,
+} from '../../domain/litterNameThemes';
 import {
   BiologicalSex,
   collectSampleManagedAnimalIds,
@@ -43,7 +56,11 @@ import { ModuleOwned } from '../ModuleOwned';
 import { SampleParentWarning } from '../SampleParentWarning';
 
 import type { BreedingBindings } from './useBreedingBindings';
-import { juniorAgeMonthsForSpecies, nowEpochMs } from '../../domain/models/helpers';
+import {
+  applyAnimalNamePrefix,
+  juniorAgeMonthsForSpecies,
+  nowEpochMs,
+} from '../../domain/models/helpers';
 import { keeperBreedingStatus as keeperKindlingStatus } from './BreedingLedgerSection';
 import { RecordField } from '../RecordField';
 
@@ -333,6 +350,68 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
   const editingRecordId = editingRecord?.id ?? '';
   const [outcomeTriedToSave, setOutcomeTriedToSave] = useState(false);
   const [birthDateTouched, setBirthDateTouched] = useState(false);
+  const [themeHelperOpen, setThemeHelperOpen] = useState(false);
+  const [selectedThemeId, setSelectedThemeId] = useState<string>('herbs');
+  const [selectedThemeLetter, setSelectedThemeLetter] = useState<string>('A');
+  const [customThemePrefix, setCustomThemePrefix] = useState<string>('');
+  const [themeFillStatus, setThemeFillStatus] = useState<string>('');
+  const themePanelId = `${baseId}-name-theme-panel`;
+  const themeSelectId = `${baseId}-name-theme-select`;
+  const themeLetterId = `${baseId}-name-theme-letter`;
+  const themeCustomId = `${baseId}-name-theme-custom`;
+  const [growoutMaxPerPenInput, setGrowoutMaxPerPenInput] = useState<string>('4');
+  const [previewMaleInput, setPreviewMaleInput] = useState<string>('0');
+  const [previewFemaleInput, setPreviewFemaleInput] = useState<string>('0');
+  const [previewUnknownInput, setPreviewUnknownInput] = useState<string>('0');
+  const growoutMaxPerPenId = `${baseId}-growout-max-per-pen`;
+  const growoutPreviewMaleId = `${baseId}-growout-preview-male`;
+  const growoutPreviewFemaleId = `${baseId}-growout-preview-female`;
+  const growoutPreviewUnknownId = `${baseId}-growout-preview-unknown`;
+  const parsePreviewCount = (raw: string): number => {
+    const trimmed = raw.trim();
+    if (!trimmed) return 0;
+    const parsed = Number(trimmed);
+    return Number.isFinite(parsed) && parsed > 0 ? Math.min(999, Math.floor(parsed)) : 0;
+  };
+  const parsedMaxPerPen = growoutMaxPerPenInput.trim()
+    ? Math.min(999, sanitizeMaxPerPen(Number(growoutMaxPerPenInput)))
+    : 4;
+  const parsedPreviewMale = parsePreviewCount(previewMaleInput);
+  const parsedPreviewFemale = parsePreviewCount(previewFemaleInput);
+  const parsedPreviewUnknown = parsePreviewCount(previewUnknownInput);
+  const usingDraftSexes = outOffspringDrafts.length > 0;
+  const growoutResult = useMemo(() => {
+    const counts = usingDraftSexes
+      ? countOffspringDraftSexes(outOffspringDrafts)
+      : {
+          maleCount: parsedPreviewMale,
+          femaleCount: parsedPreviewFemale,
+          unknownCount: parsedPreviewUnknown,
+        };
+    return calculateSplitSexGrowout(
+      {
+        ...counts,
+        maxPerPen: parsedMaxPerPen,
+      },
+      {
+        maleSingular: speciesProfile.maleLabel,
+        malePlural: pluralizeSpeciesLabel(speciesProfile.maleLabel),
+        femaleSingular: speciesProfile.femaleLabel,
+        femalePlural: pluralizeSpeciesLabel(speciesProfile.femaleLabel),
+        offspringPlural: pluralizeSpeciesLabel(speciesProfile.offspringLabel),
+      }
+    );
+  }, [
+    usingDraftSexes,
+    outOffspringDrafts,
+    parsedPreviewMale,
+    parsedPreviewFemale,
+    parsedPreviewUnknown,
+    parsedMaxPerPen,
+    speciesProfile.maleLabel,
+    speciesProfile.femaleLabel,
+    speciesProfile.offspringLabel,
+  ]);
   // A birth far from the projected due date is usually a typo in one of the two dates. It is a
   // warning, never a block: a keeper with a genuinely early or late litter keeps their date.
   const dueDateIso = editingRecord?.expectedDueDateIso ?? '';
@@ -394,6 +473,12 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
   useEffect(() => {
     setOutcomeTriedToSave(false);
     setBirthDateTouched(false);
+    setThemeHelperOpen(false);
+    setThemeFillStatus('');
+    setGrowoutMaxPerPenInput('4');
+    setPreviewMaleInput('0');
+    setPreviewFemaleInput('0');
+    setPreviewUnknownInput('0');
   }, [editingRecordId]);
   useEffect(() => {
     zeroKitsConfirmedRef.current = false;
@@ -415,6 +500,40 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
   const updateOutcomeDraft = (idx: number, patch: Partial<LitterOutcomeModalProps['outOffspringDrafts'][number]>) => {
     setOutOffspringDrafts((prev) =>
       prev.map((r, rIdx) => (rIdx === idx ? { ...r, ...patch } : r))
+    );
+  };
+  const handleFillBlankNames = () => {
+    if (!editingRecord) return;
+    // Dedupe against all active and archived names for this species (skip tombstones).
+    const existingSpeciesNames = collectExistingSpeciesAnimalNames(animals, speciesProfile.name);
+    const result = fillBlankLitterNames({
+      rows: outOffspringDrafts,
+      isSlotFillable: (row) =>
+        isFillableLitterDraftName({
+          currentName: row.name,
+          defaultPlaceholderName: applyAnimalNamePrefix(
+            `${editingRecord.damName} ${speciesProfile.offspringLabel} #${row.index + 1}`,
+            speciesProfile.defaultAnimalPrefix
+          ),
+          isExistingSavedKit: row.index < outExistingLitterKitCount,
+        }),
+      existingNames: existingSpeciesNames,
+      themeId: selectedThemeId,
+      letter: selectedThemeLetter,
+      customPrefix: customThemePrefix,
+    });
+    if (result.filledCount > 0) {
+      setOutOffspringDrafts(result.rows);
+    }
+    const offspringSingular = speciesProfile.offspringLabel.toLowerCase() || 'kit';
+    const nameNoun =
+      result.filledCount === 1
+        ? `${offspringSingular} name`
+        : `${offspringSingular} names`;
+    setThemeFillStatus(
+      result.filledCount > 0
+        ? `Filled ${result.filledCount} blank ${nameNoun}.`
+        : `Filled 0 blank ${offspringSingular} names — typed and saved names stayed untouched.`
     );
   };
 
@@ -838,6 +957,121 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                     Go to the Herd page
                   </button>
                 )}
+                <div className="rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-2.5 space-y-2">
+                  <button
+                    type="button"
+                    onClick={() => setThemeHelperOpen((open) => !open)}
+                    aria-expanded={themeHelperOpen}
+                    aria-controls={themePanelId}
+                    className="w-full min-h-11 px-2 flex items-center justify-between gap-2 text-left text-xs font-semibold text-[var(--workspace-ink)] rounded-md hover:bg-[var(--workspace-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--workspace-sage)]"
+                  >
+                    <span>Name Theme Helper (optional)</span>
+                    <ChevronDown
+                      className={`w-4 h-4 shrink-0 motion-safe:transition-transform ${
+                        themeHelperOpen ? 'rotate-180' : ''
+                      }`}
+                      aria-hidden="true"
+                    />
+                  </button>
+                  <div id={themePanelId} hidden={!themeHelperOpen} className="space-y-2.5 pt-1">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      <RecordField
+                        className="min-w-0"
+                        htmlFor={themeSelectId}
+                        labelClassName={mutedLabel}
+                        label={<>Name Theme</>}
+                      >
+                        <select
+                          id={themeSelectId}
+                          value={selectedThemeId}
+                          onChange={(e) => {
+                            setSelectedThemeId(e.target.value);
+                            setThemeFillStatus('');
+                          }}
+                          className="w-full min-w-0 min-h-11 px-2.5 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--workspace-sage)]"
+                        >
+                          {LITTER_NAME_THEMES.map((theme) => (
+                            <option key={theme.id} value={theme.id}>
+                              {theme.label}
+                            </option>
+                          ))}
+                        </select>
+                      </RecordField>
+
+                      {selectedThemeId === 'letter' && (
+                        <RecordField
+                          className="min-w-0"
+                          htmlFor={themeLetterId}
+                          labelClassName={mutedLabel}
+                          label={<>Starting Letter</>}
+                        >
+                          <select
+                            id={themeLetterId}
+                            value={selectedThemeLetter}
+                            onChange={(e) => {
+                              setSelectedThemeLetter(e.target.value);
+                              setThemeFillStatus('');
+                            }}
+                            className="w-full min-w-0 min-h-11 px-2.5 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--workspace-sage)]"
+                          >
+                            {LITTER_ALPHABET.map((letter) => (
+                              <option key={letter} value={letter}>
+                                {letter}-Litter
+                              </option>
+                            ))}
+                          </select>
+                        </RecordField>
+                      )}
+
+                      {selectedThemeId === 'custom' && (
+                        <RecordField
+                          className="min-w-0"
+                          htmlFor={themeCustomId}
+                          labelClassName={mutedLabel}
+                          label={<>Custom Prefix</>}
+                        >
+                          <input
+                            id={themeCustomId}
+                            type="text"
+                            maxLength={32}
+                            placeholder="e.g., Meadow or OR-"
+                            value={customThemePrefix}
+                            onChange={(e) => {
+                              setCustomThemePrefix(e.target.value);
+                              setThemeFillStatus('');
+                            }}
+                            className="w-full min-w-0 min-h-11 px-2.5 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--workspace-sage)]"
+                          />
+                        </RecordField>
+                      )}
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={handleFillBlankNames}
+                        disabled={selectedThemeId === 'custom' && !sanitizeCustomLitterPrefix(customThemePrefix)}
+                        className="min-h-11 px-4 py-2 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-[var(--workspace-sage)]"
+                      >
+                        Fill blank names
+                      </button>
+                      <span className={mutedSmall}>
+                        {selectedThemeId === 'custom' && !sanitizeCustomLitterPrefix(customThemePrefix)
+                          ? 'Type a prefix above to fill blank names.'
+                          : 'Existing typed and saved names stay untouched.'}
+                      </span>
+                    </div>
+
+                    <p
+                      role={themeFillStatus ? 'status' : undefined}
+                      aria-live="polite"
+                      className="text-[11px] font-medium text-[var(--workspace-ink)] min-h-4"
+                    >
+                      {themeFillStatus}
+                    </p>
+                  </div>
+                </div>
+
                 <div className="space-y-2 max-h-56 overflow-y-auto pr-0.5 scrollbar-themed">
                   {outOffspringDrafts.map((row, idx) => {
                     const rowConflict = litterTattooConflicts.find((c) => c.rowIndex === idx);
@@ -982,6 +1216,109 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
               </div>
             )}
           </div>
+
+          {outStatus !== 'Missed' && (
+          <section
+            aria-label="Growout Space Estimate"
+            className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-3 space-y-2.5"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className={inkSemibold}>Growout Space Estimate</div>
+              <div className="flex items-center gap-2">
+                <label
+                  htmlFor={growoutMaxPerPenId}
+                  className="text-xs font-medium text-[var(--workspace-ink)] whitespace-nowrap"
+                >
+                  Max per pen
+                </label>
+                <input
+                  id={growoutMaxPerPenId}
+                  type="number"
+                  min={1}
+                  max={999}
+                  step={1}
+                  inputMode="numeric"
+                  value={growoutMaxPerPenInput}
+                  onChange={(e) => setGrowoutMaxPerPenInput(e.target.value)}
+                  onBlur={() => setGrowoutMaxPerPenInput(String(parsedMaxPerPen))}
+                  className="w-20 min-h-11 px-2.5 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-sm text-[var(--workspace-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--workspace-sage)]"
+                />
+              </div>
+            </div>
+            <p className="text-sm font-medium text-[var(--workspace-ink)]">
+              {growoutResult.summaryText}
+            </p>
+            <p className="text-xs text-[var(--workspace-muted)]">
+              {usingDraftSexes
+                ? `Counts come from the ${pluralizeSpeciesLabel(speciesProfile.offspringLabel).toLowerCase()} above. Known ${pluralizeSpeciesLabel(speciesProfile.maleLabel).toLowerCase()}, ${pluralizeSpeciesLabel(speciesProfile.femaleLabel).toLowerCase()}, and unknown-sex ${pluralizeSpeciesLabel(speciesProfile.offspringLabel).toLowerCase()} are counted in separate pens.`
+                : 'Optional preview only — nothing here is saved with the litter.'}
+            </p>
+            {!usingDraftSexes && (
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <div>
+                  <label
+                    htmlFor={growoutPreviewMaleId}
+                    className="block text-xs font-medium text-[var(--workspace-ink)] mb-1"
+                  >
+                    {pluralizeSpeciesLabel(speciesProfile.maleLabel)}
+                  </label>
+                  <input
+                    id={growoutPreviewMaleId}
+                    type="number"
+                    min={0}
+                    max={999}
+                    step={1}
+                    inputMode="numeric"
+                    value={previewMaleInput}
+                    onChange={(e) => setPreviewMaleInput(e.target.value)}
+                    onBlur={() => setPreviewMaleInput(String(parsedPreviewMale))}
+                    className="w-full min-h-11 px-2.5 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-sm text-[var(--workspace-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--workspace-sage)]"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor={growoutPreviewFemaleId}
+                    className="block text-xs font-medium text-[var(--workspace-ink)] mb-1"
+                  >
+                    {pluralizeSpeciesLabel(speciesProfile.femaleLabel)}
+                  </label>
+                  <input
+                    id={growoutPreviewFemaleId}
+                    type="number"
+                    min={0}
+                    max={999}
+                    step={1}
+                    inputMode="numeric"
+                    value={previewFemaleInput}
+                    onChange={(e) => setPreviewFemaleInput(e.target.value)}
+                    onBlur={() => setPreviewFemaleInput(String(parsedPreviewFemale))}
+                    className="w-full min-h-11 px-2.5 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-sm text-[var(--workspace-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--workspace-sage)]"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor={growoutPreviewUnknownId}
+                    className="block text-xs font-medium text-[var(--workspace-ink)] mb-1"
+                  >
+                    Unknown sex
+                  </label>
+                  <input
+                    id={growoutPreviewUnknownId}
+                    type="number"
+                    min={0}
+                    max={999}
+                    step={1}
+                    inputMode="numeric"
+                    value={previewUnknownInput}
+                    onChange={(e) => setPreviewUnknownInput(e.target.value)}
+                    onBlur={() => setPreviewUnknownInput(String(parsedPreviewUnknown))}
+                    className="w-full min-h-11 px-2.5 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-sm text-[var(--workspace-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--workspace-sage)]"
+                  />
+                </div>
+              </div>
+            )}
+          </section>
+          )}
 
           <textarea
             rows={4}

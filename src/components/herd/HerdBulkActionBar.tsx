@@ -12,7 +12,7 @@
  */
 import { useState } from 'react';
 import type React from 'react';
-import { Archive, ArchiveRestore, ArrowRightLeft, FileText, Printer, Trash2, TrendingUp } from 'lucide-react';
+import { Archive, ArchiveRestore, ArrowRightLeft, Columns2, FileText, Printer, Trash2, TrendingUp } from 'lucide-react';
 import { SALE_SHEET_MAX_ANIMALS, SALE_SHEET_MIN_ANIMALS } from '../../domain/saleSheetExport';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 import type { Animal, WeightUnit } from '../../domain/models';
@@ -20,6 +20,9 @@ import type { BulkHerdUpdateResult } from '../../domain/bulkHerdUpdates';
 import type { HerdScreenStore } from '../herdScreenStoreProps';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 import { SaveFailureNotice } from '../SaveFailureNotice';
+import { useUndoToast } from '../../hooks/useUndoToast';
+import { UndoToastBanner } from '../common/UndoToastBanner';
+import type { ArchiveUndoRecord } from '../../hooks/workspaceStore/useAnimalsCrud';
 import {
   BulkAssignCageDialog,
   BulkLogGroupCareDialog,
@@ -50,6 +53,11 @@ interface HerdBulkActionBarProps {
   animals?: readonly Animal[];
   /** The active weight unit shown in the Log Group Care dialog. */
   weightUnit?: WeightUnit;
+  onCompareTwo?: (
+    firstId: string,
+    secondId: string,
+    triggerEl?: HTMLButtonElement | null
+  ) => void;
 }
 
 type AppliedAnimalResult = Extract<
@@ -88,7 +96,9 @@ export function HerdBulkActionBar({
   setMigrationModalState,
   animals = [],
   weightUnit = 'lbs_oz',
+  onCompareTwo,
 }: HerdBulkActionBarProps) {
+  const undoToast = useUndoToast(8000);
   const saleSheetTooMany = checkedIds.length > SALE_SHEET_MAX_ANIMALS;
   const saleSheetReady =
     checkedIds.length >= SALE_SHEET_MIN_ANIMALS && !saleSheetTooMany;
@@ -258,6 +268,17 @@ export function HerdBulkActionBar({
             Tick Sheet (up to 12)
           </button>
 
+          {checkedIds.length === 2 && onCompareTwo && (
+            <button
+              type="button"
+              onClick={(e) => onCompareTwo(checkedIds[0], checkedIds[1], e.currentTarget)}
+              className={SHARED_CLASS_1}
+            >
+              <Columns2 className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
+              Compare 2
+            </button>
+          )}
+
           <button
             type="button"
             onClick={openSaleSheetPreview}
@@ -295,7 +316,26 @@ export function HerdBulkActionBar({
                   key={text}
                   type="button"
                   onClick={() => {
-                    store.archiveAnimals(checkedIds, to);
+                    const count = checkedIds.length;
+                    void store.archiveAnimals(
+                      checkedIds,
+                      to,
+                      (records: ArchiveUndoRecord[]) => {
+                        if (records.length === 0) return;
+                        const label = to
+                          ? `Archived ${records.length} ${speciesProfile.name}${records.length === 1 ? '' : 's'}`
+                          : `Restored ${records.length} ${speciesProfile.name}${records.length === 1 ? '' : 's'}`;
+                        undoToast.showUndo(label, async () => {
+                          const res = await store.restoreAnimalsForUndo(records);
+                          if (!res.ok) {
+                            throw new Error(
+                              res.reason ||
+                                `Could not undo change for ${count} ${speciesProfile.name}${count === 1 ? '' : 's'}.`
+                            );
+                          }
+                        });
+                      }
+                    );
                     setCheckedIds([]);
                     setConfirmBatchDelete(false);
                   }}
@@ -451,6 +491,13 @@ export function HerdBulkActionBar({
       </div>
     )}
     <SaveFailureNotice scope="herd" />
+    <UndoToastBanner
+      action={undoToast.current}
+      error={undoToast.error}
+      onUndo={undoToast.triggerUndo}
+      onDismiss={undoToast.dismiss}
+      onDismissError={undoToast.dismissError}
+    />
     </>
   );
 }

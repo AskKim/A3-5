@@ -51,6 +51,10 @@ export interface Animal {
    * and listed for a later fix; editing its ear number clears the marker.
    */
   needsFixLater?: boolean;
+  /** True while waiting on a paper pedigree for this animal (WO-44). */
+  pedigreePending?: boolean;
+  /** Optional YYYY-MM-DD date when the paper pedigree was requested (WO-44). */
+  pedigreeRequestedDate?: string;
   birthDateIso: string; // YYYY-MM-DD or ""
   /** The day this animal was weaned, when its litter recorded one. */
   weanedDateIso?: string; // YYYY-MM-DD or ""
@@ -96,6 +100,10 @@ export interface Animal {
    */
   importShowName?: string;
   importShowAward?: string;
+  /** Optional batch ID stamped on newly imported animals so a bad import can be rolled back safely. */
+  importBatchId?: string;
+  /** Optional per-species custom field values keyed by field ID (WO-05). */
+  customFields?: import('../customSpeciesFields').AnimalCustomFieldsMap;
   offloadedColdKey?: string;
   offloadedAtIso?: string;
   _rev?: number;
@@ -276,6 +284,8 @@ export interface WorkspaceTask {
   linkedAnimalId: string;
   linkedAnimalName: string;
   linkedBreedingId: string;
+  /** Optional building, zone, or helper name for filtered chore lists (WO-45). */
+  assigneeZone?: string;
   completed: boolean;
   _rev?: number;
   createdAt: string;

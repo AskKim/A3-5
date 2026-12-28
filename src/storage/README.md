@@ -56,6 +56,11 @@ evictable IndexedDB.
 | --- | --- |
 | `localSyncChannels.ts` | `sync_conflicts` review log, outbox read/replace, cross-tab commit bus and the public sync API. Re-exports the storage core, delta files and folder handles from `localSyncFolderHandles.ts`. |
 | `localSyncFolderHandles.ts` | Sync IndexedDB core (`pedigree_sync_v1` open/lock, checkpoint and outbox rows), `device_id`/`logical_counter`, delta payload build/parse, persisted `sync_handles` and the File System Access folder sync. |
+| `localSyncFolderHandles/deltaFiles.ts` | Builds and reads the delta files that peers exchange during local sync; moved out of `localSyncFolderHandles.ts`. |
+| `localSyncFolderHandles/deviceId.ts` | Creates and remembers this device's local sync id; moved out of `localSyncFolderHandles.ts`. |
+| `localSyncFolderHandles/folderHandles.ts` | Picks, saves, loads and checks the remembered local sync folder handle; moved out of `localSyncFolderHandles.ts`. |
+| `localSyncFolderHandles/folderSync.ts` | Pushes backups and syncs delta files into the remembered local folder; moved out of `localSyncFolderHandles.ts`. |
+| `localSyncFolderHandles/indexedDb.ts` | Opens the sync IndexedDB and saves checkpoints and outbox operations in it; moved out of `localSyncFolderHandles.ts`. |
 | `p2pLanChannel.ts` | LAN WebRTC data channel facade (`@engine/storage/lanWebRtcTransport`) with the `CP-LAN1:` signalling prefix. |
 | `cloudAppFolderSync.ts` | Optional cloud app-folder transport with a memory-only OAuth token store. |
 | `cloudAppFolderSyncClientState.ts` | Optional cloud sync settings and memory-only OAuth tokens, plus the PKCE sign-in start, split out so the boot hook and store do not pull in the whole transport. |

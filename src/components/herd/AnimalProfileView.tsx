@@ -12,6 +12,8 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { getCullKind } from '../../domain/models';
+import { getAdjacentAnimalIds, resolveSwipeDirection } from '../../domain/adjacentAnimalNav';
+import { ParentScorecardCard } from './ParentScorecardCard';
 import { hasVeryLongWord } from '../../utils/browserUiHelpers';
 import type { AnimalProfileViewDeps } from './animalProfile/types';
 import { renderAnimalProfileTop } from './animalProfile/AnimalProfileTop';
@@ -36,10 +38,97 @@ export function AnimalProfileView({ deps }: { deps: AnimalProfileViewDeps }) {
   // the first screen. This door in the header opens the same full-size viewer on the primary photo.
   const [inspectPhotoRequest, setInspectPhotoRequest] = useState<{ photoId: string; token: number } | null>(null);
   const detailHeadingRef = useRef<HTMLHeadingElement | null>(null);
+  const swipeStartRef = useRef<{ x: number; y: number; active: boolean } | null>(null);
+  const steppedViaNavRef = useRef(false);
+  const [navAnnouncement, setNavAnnouncement] = useState('');
+  const adjacentNav = useMemo(
+    () => getAdjacentAnimalIds(deps.orderedAnimalIds ?? [], activeAnimal.id),
+    [deps.orderedAnimalIds, activeAnimal.id]
+  );
+  const showAdjacentNav = adjacentNav.index !== -1 && adjacentNav.total > 1;
   // Opening an animal announces it: focus lands on its name heading, not on <body>.
   useEffect(() => {
     detailHeadingRef.current?.focus({ preventScroll: true });
   }, [activeAnimal.id]);
+
+  useEffect(() => {
+    if (steppedViaNavRef.current && adjacentNav.index !== -1 && adjacentNav.total > 1) {
+      setNavAnnouncement(
+        `Showing ${activeAnimal.name || 'animal'}, ${adjacentNav.index + 1} of ${adjacentNav.total}.`
+      );
+      steppedViaNavRef.current = false;
+    }
+  }, [activeAnimal.id, activeAnimal.name, adjacentNav.index, adjacentNav.total]);
+
+  const navigateAdjacentAnimal = (targetId: string | null) => {
+    if (!targetId) return;
+    steppedViaNavRef.current = true;
+    store.setSelectedAnimalId(targetId);
+  };
+
+  const isSwipeGestureAllowed = (target: EventTarget | null): boolean => {
+    if (!(target instanceof Element)) return false;
+    if (
+      target.closest(
+        'input, textarea, select, button, a, [contenteditable="true"], [role="slider"], .overflow-x-auto'
+      )
+    ) {
+      return false;
+    }
+    let node: Element | null = target;
+    while (node && node !== document.body) {
+      if (node.scrollWidth > node.clientWidth + 2) {
+        const overflowX =
+          typeof window !== 'undefined' ? window.getComputedStyle(node).overflowX : '';
+        if (overflowX === 'auto' || overflowX === 'scroll') {
+          return false;
+        }
+      }
+      node = node.parentElement;
+    }
+    return true;
+  };
+
+  const handleProfileTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (!showAdjacentNav || e.touches.length !== 1) {
+      swipeStartRef.current = null;
+      return;
+    }
+    if (typeof window !== 'undefined' && window.getSelection()?.toString()) {
+      swipeStartRef.current = null;
+      return;
+    }
+    if (!isSwipeGestureAllowed(e.target)) {
+      swipeStartRef.current = null;
+      return;
+    }
+    const touch = e.touches[0];
+    swipeStartRef.current = { x: touch.clientX, y: touch.clientY, active: true };
+  };
+
+  const handleProfileTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (e.touches.length > 1) {
+      swipeStartRef.current = null;
+    }
+  };
+
+  const handleProfileTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
+    const start = swipeStartRef.current;
+    swipeStartRef.current = null;
+    if (!start || !start.active || !showAdjacentNav || e.changedTouches.length !== 1) {
+      return;
+    }
+    if (typeof window !== 'undefined' && window.getSelection()?.toString()) {
+      return;
+    }
+    const touch = e.changedTouches[0];
+    const direction = resolveSwipeDirection(touch.clientX - start.x, touch.clientY - start.y);
+    if (direction === 'prev') {
+      navigateAdjacentAnimal(adjacentNav.prevId);
+    } else if (direction === 'next') {
+      navigateAdjacentAnimal(adjacentNav.nextId);
+    }
+  };
   const doeBreedings = useMemo(
     () =>
       activeAnimal.sex === 'Female'
@@ -49,11 +138,34 @@ export function AnimalProfileView({ deps }: { deps: AnimalProfileViewDeps }) {
   );
   return (
     <>
-<div className="space-y-2 sm:space-y-4">
-  {renderAnimalProfileTop(deps, cullKind, activeAnimal, store, speciesProfile, conflictsByAnimalId, inlineAnimalLock, onSaveAnimal, setEditingAnimal, setShowAnimalModal)}
+<div
+  className="space-y-2 sm:space-y-4"
+  onTouchStart={handleProfileTouchStart}
+  onTouchMove={handleProfileTouchMove}
+  onTouchEnd={handleProfileTouchEnd}
+  onTouchCancel={() => {
+    swipeStartRef.current = null;
+  }}
+>
+  {navAnnouncement && (
+    <p role="status" aria-live="polite" className="sr-only">
+      {navAnnouncement}
+    </p>
+  )}
+  {renderAnimalProfileTop(deps, cullKind, activeAnimal, store, speciesProfile, conflictsByAnimalId, inlineAnimalLock, onSaveAnimal, setEditingAnimal, setShowAnimalModal, showAdjacentNav, adjacentNav, navigateAdjacentAnimal)}
 
   <div className={`hd bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 pt-3 sm:p-6 space-y-4 sm:space-y-6${hasVeryLongWord(activeAnimal.name) ? ' hhlong' : ''}`}>
     {renderAnimalProfileHeader(deps, cullKind, detailHeadingRef, confirmFinishHardCull, setConfirmFinishHardCull, setInspectPhotoRequest, activeAnimal, activeAnimalShowSummary, effectiveWeightUnit, setEditingAnimal, setShowAnimalModal, speciesProfile, store)}
+
+    {(activeAnimal.sex === 'Female' || activeAnimal.sex === 'Male') && (
+      <ParentScorecardCard
+        key={activeAnimal.id}
+        animalId={activeAnimal.id}
+        role={activeAnimal.sex === 'Female' ? 'dam' : 'sire'}
+        breedings={breedings}
+        speciesKey={speciesProfile.id || speciesProfile.name}
+      />
+    )}
 
     {renderAnimalProfileGallery(deps, inspectPhotoRequest, activeAnimal, store)}
 

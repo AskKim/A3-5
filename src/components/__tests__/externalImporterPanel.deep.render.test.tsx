@@ -957,9 +957,9 @@ describe('ExternalImporterPanel spreadsheet review', () => {
     fireEvent.click(review);
 
     const list = screen.getByText(/Animals marked deceased, sold, retired, or only in the pedigree/i)
-      .closest('div')?.parentElement;
+      .closest('div.space-y-2\\.5');
     expect(list).toBeTruthy();
-    const checkboxes = screen.getAllByRole('checkbox');
+    const checkboxes = within(list as HTMLElement).getAllByRole('checkbox');
     expect(checkboxes).toHaveLength(2);
     expect((checkboxes[0] as HTMLInputElement).checked).toBe(true);
 

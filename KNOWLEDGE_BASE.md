@@ -124,21 +124,21 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 1066 TypeScript/TSX/CSS files, 282,831 lines.
-- **Tests:** 1012 test files, 307,963 lines, run by Vitest.
-- **Module split:** 1165 non-test modules — 111 reusable framework modules (engine, features, reusable utils) and 1054 content-specific modules.
+- **Source files:** 1153 TypeScript/TSX/CSS files, 308,936 lines.
+- **Tests:** 1071 test files, 317,129 lines, run by Vitest.
+- **Module split:** 1252 non-test modules — 112 reusable framework modules (engine, features, reusable utils) and 1140 content-specific modules.
 - **npm scripts:** 105 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 506 | 129,132 |
-| `src/domain/` | 273 | 87,331 |
-| `src/storage/` | 82 | 25,690 |
-| `src/hooks/` | 119 | 21,799 |
-| `src/app/` | 65 | 9,945 |
-| `src/utils/` | 12 | 2,636 |
-| `src/index.css/` | 1 | 2,259 |
-| `src/App.tsx/` | 1 | 1,722 |
+| `src/components/` | 540 | 143,928 |
+| `src/domain/` | 319 | 97,536 |
+| `src/storage/` | 83 | 25,845 |
+| `src/hooks/` | 122 | 22,505 |
+| `src/app/` | 67 | 10,015 |
+| `src/utils/` | 13 | 2,713 |
+| `src/index.css/` | 1 | 2,349 |
+| `src/App.tsx/` | 1 | 1,728 |
 | `src/native/` | 4 | 1,441 |
 | `src/sw.ts/` | 1 | 750 |
 | `src/main.tsx/` | 1 | 88 |
@@ -150,17 +150,17 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 
 | Group | Modules | Share |
 | --- | --- | --- |
-| Engine foundation (`packages/engine/src/engine/`) | 62 | 5.3% |
-| Non-content features (`packages/engine/src/features/`) | 30 | 2.6% |
-| Reusable utilities (`packages/engine/src/utils/`) | 19 | 1.6% |
-| Domain engines (`src/domain/`) | 273 | 23.4% |
-| App composition (`src/app/`) | 65 | 5.6% |
-| Storage adapters (`src/storage/`) | 82 | 7.0% |
+| Engine foundation (`packages/engine/src/engine/`) | 62 | 5.0% |
+| Non-content features (`packages/engine/src/features/`) | 30 | 2.4% |
+| Reusable utilities (`packages/engine/src/utils/`) | 20 | 1.6% |
+| Domain engines (`src/domain/`) | 319 | 25.5% |
+| App composition (`src/app/`) | 67 | 5.4% |
+| Storage adapters (`src/storage/`) | 83 | 6.6% |
 | Native bridge (`src/native/`) | 4 | 0.3% |
-| State hooks (`src/hooks/`) | 119 | 10.2% |
-| UI screens (`src/components/`) | 506 | 43.4% |
+| State hooks (`src/hooks/`) | 122 | 9.7% |
+| UI screens (`src/components/`) | 540 | 43.1% |
 | Root entry & styles (`src/`) | 5 | 0.4% |
-| **Total** | 1165 | 100% |
+| **Total** | 1252 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
@@ -230,13 +230,13 @@ A route that is not deep-linkable is reachable by in-app navigation only: a `?ro
 | `home` | All Species | no | shell | `src/components/routes/home.tsx` | 104 |
 | `dashboard` | Species Dashboard | yes | active | `src/components/routes/dashboard.tsx` | 50 |
 | `herd` | Herd Registry | yes | active | `src/components/routes/herd.tsx` | 58 |
-| `bench` | Bench | yes | active | `src/components/routes/bench.tsx` | 43 |
+| `bench` | Bench | yes | active | `src/components/routes/bench.tsx` | 44 |
 | `breeding` | Breeding Record | yes | active | `src/components/routes/breeding.tsx` | 47 |
 | `growth` | Growth & Survival Lab | yes | hidden | `src/components/routes/growth.tsx` | 35 |
-| `genetics` | Genetics Lab | no | hidden | `src/components/routes/genetics.tsx` | 36 |
+| `genetics` | Genetics Lab | no | hidden | `src/components/routes/genetics.tsx` | 40 |
 | `tasks` | Tasks | yes | active | `src/components/routes/tasks.tsx` | 42 |
 | `shows` | Shows & Events | yes | hidden | `src/components/routes/shows.tsx` | 48 |
-| `calendar` | Calendar | yes | hidden | `src/components/routes/calendar.tsx` | 48 |
+| `calendar` | Calendar | yes | hidden | `src/components/routes/calendar.tsx` | 49 |
 | `pedigree` | Pedigree Explorer | yes | active | `src/components/routes/pedigree.tsx` | 59 |
 | `feed` | Feed Ledger | no | hidden | `src/components/routes/feed.tsx` | 44 |
 | `economics` | Economics & Yields | yes | hidden | `src/components/routes/economics.tsx` | 43 |
@@ -290,7 +290,7 @@ directly instead of going through a facade.
 **The store.** `src/hooks/useWorkspaceStore.ts` is the one public state surface — a flat object of
 state plus actions with **207 frozen keys**, checked by `verify:contract` against
 `src/hooks/__tests__/storeContract.keys.json` and documented in `docs/contracts/store-contract.md`.
-Its internals are 112 modules under `src/hooks/workspaceStore/`, split by concern rather
+Its internals are 114 modules under `src/hooks/workspaceStore/`, split by concern rather
 than by feature: pure policy (`backupReminder`, `photoCacheBudget`, `speciesSelectors`), controllers
 (`entityCrudController`, `backupImportController`, `restoreOrchestrator`), ports and slice plumbing
 (`slicePorts`, `storePorts`, `collectionActionDeps`), context slices (`syncStateSlice`,
@@ -1310,9 +1310,9 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `@askkim/offline-pwa-engine` | `0.1.0-alpha.5` | 3 | Standalone React-free offline PWA engine (`@engine/*`, `@features/*`, and optional `./react/*` hooks) published on npm. |
 | `@sqlite.org/sqlite-wasm` | `3.55.0-build1` | 2 | SQLite compiled to WebAssembly with the OPFS SAH-pool VFS: the S1 pool driver, loaded only through `await import()` inside its capability-probe branch; the wasm binary is served from `public/sqlite-wasm/`, never a CDN. |
 | `fflate` | `0.8.4` | 15 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
-| `lucide-react` | `1.96.0` | 241 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
-| `react` | `19.3.1` | 401 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
-| `react-dom` | `19.3.1` | 4 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
+| `lucide-react` | `1.96.0` | 273 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
+| `react` | `19.3.1` | 443 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
+| `react-dom` | `19.3.1` | 6 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
 | `sql.js` | `1.17.0` | 15 | SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes. |
 | `tesseract.js` | `7.0.0` | 4 | The OCR engine for paper pedigrees and feed tags. It is loaded lazily from same-origin files in `public/ocr/`, never from a CDN (IMP-387). |
 | `workbox-precaching` | `7.4.1` | 2 | Precache of the built shell from `self.__WB_MANIFEST`, plus outdated-cache cleanup. |
@@ -1341,7 +1341,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `typescript` | `^7.1.2` | 2 | The typechecker behind `npm run lint`, `verify:engine` and the isolated extraction rehearsal. |
 | `vite` | `^8.4.6` | 15 | Dev server and production bundler (Rolldown-backed in Vite 8), with the custom plugins in `vite.config.ts`. |
 | `vite-plugin-pwa` | `^2.0.0` | 2 | PWA manifest, service-worker packaging (`injectManifest`) and precache injection. |
-| `vitest` | `^5.1.0` | 6 | The test runner for the suite under `src/**/__tests__`. |
+| `vitest` | `^5.1.0` | 9 | The test runner for the suite under `src/**/__tests__`. |
 
 `tesseract.js` shows a low file count because the app does not import its bundle directly: the engine is served from `public/ocr/` and reached through `src/storage/ocrEngineAssets.ts`, while the package remains the source of those files and the type surface for the parser.
 

@@ -23,6 +23,7 @@ import {
   normalizeYouthProjectFeedLogs,
 } from '../../domain/models';
 import { sanitizeSpeciesMemo } from '../../domain/speciesMemo';
+import { normalizeTaskZone } from '../../domain/taskZoneFilter';
 import { normalizeIagarbScorecard } from '../../domain/woolFiber';
 import {
   normalizeSqliteTaskCategory,
@@ -195,6 +196,7 @@ export function mapJournalEntryRow(
 }
 
 export function mapTaskRow(r: Record<string, unknown>): WorkspaceTask {
+  const assigneeZone = normalizeTaskZone(r.assignee_zone);
   return {
     id: String(r.id),
     species: String(r.species),
@@ -208,6 +210,7 @@ export function mapTaskRow(r: Record<string, unknown>): WorkspaceTask {
     linkedAnimalId: String(r.linked_animal_id),
     linkedAnimalName: String(r.linked_animal_name),
     linkedBreedingId: String(r.linked_breeding_id),
+    ...(assigneeZone ? { assigneeZone } : {}),
     completed: Number(r.completed) === 1,
     createdAt: String(r.created_at),
     updatedAt: String(r.updated_at),

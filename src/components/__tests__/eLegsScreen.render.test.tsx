@@ -318,8 +318,8 @@ describe('ELegsScreen leg ledger', () => {
               eLegAttachments: [
                 {
                   id: 'att-1',
-                  fileName: 'cert.webp',
-                  mimeType: 'image/webp',
+                  fileName: 'cert.png',
+                  mimeType: 'image/png',
                   width: 10,
                   height: 10,
                   storedBytes: 900,
@@ -488,8 +488,8 @@ describe('ELegsScreen leg ledger', () => {
               eLegAttachments: [
                 {
                   id: 'att-header-1',
-                  fileName: 'cert.webp',
-                  mimeType: 'image/webp',
+                  fileName: 'cert.png',
+                  mimeType: 'image/png',
                   width: 10,
                   height: 10,
                   storedBytes: 900,

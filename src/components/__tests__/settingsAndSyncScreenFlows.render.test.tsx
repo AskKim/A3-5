@@ -958,7 +958,9 @@ describe('SettingsAndSyncScreen calendar connection', () => {
     renderScreen();
     openSection('Calendar Integration & Task Alarms');
 
-    const radios = screen.getAllByRole('radio') as HTMLInputElement[];
+    const radios = screen
+      .getAllByRole('radio')
+      .filter((radio) => radio.getAttribute('name') === 'calendar-delivery-mode') as HTMLInputElement[];
     expect(radios[0].getAttribute('name')).toBe('calendar-delivery-mode');
     expect(radios[0].checked).toBe(true);
     expect(radios[0].closest('label')?.textContent).toContain('Google Calendar Web Links + .ICS Fallback');

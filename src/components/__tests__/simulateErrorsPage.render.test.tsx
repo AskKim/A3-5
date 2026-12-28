@@ -256,8 +256,9 @@ describe('Simulate errors page', () => {
       </DevelopmentErrorBoundary>
     );
 
+    const faultButton = await screen.findByRole('button', { name: /Unhandled render error/i });
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: /Unhandled render error/i }));
+      fireEvent.click(faultButton);
     });
 
     expect(await screen.findByRole('heading', { name: /Diagnostic Panel Hit an Isolated Error/i })).toBeTruthy();

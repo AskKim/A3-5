@@ -24,7 +24,6 @@ import { useEffect, useRef } from 'react';
 import { isInterruptedActionNotice } from '../../domain/interruptedActionNotice';
 import { loadPendingKeeperAction } from './pendingKeeperActionLazy';
 import { resolveThemeCssVariables } from '../../domain/themePalette';
-import { applyPrivacyBlurToDocument, loadDisplayPrefs } from '../../domain/displayPrefs';
 import { setCurrentDiagnosticRoute } from '../../storage/crashLogger';
 import { syncThemeColorMeta } from '../../storage/themeColorSync';
 import { STATUS_MESSAGE_DURATION_MS } from '@utils/timingConstants';
@@ -33,9 +32,6 @@ import {
   useWorkspaceShellCalendarEffect,
   useWorkspaceShellOutboxEffect,
 } from './workspaceShellEffectsUnits';
-
-// Apply the saved Privacy Blur display pref as soon as the shell loads; visual only.
-applyPrivacyBlurToDocument(loadDisplayPrefs().privacyBlur);
 
 export type { WorkspaceShellEffectsDeps } from './workspaceShellEffectsDeps';
 export {
@@ -54,24 +50,33 @@ export function useWorkspaceShellEffects(deps: WorkspaceShellEffectsDeps): void 
   useWorkspaceShellCalendarEffect(deps);
   useWorkspaceShellOutboxEffect(deps);
 
-  // Sync light/dark class and resolved warm/custom CSS variables on <html>
+  // Sync light/dark class, resolved warm/custom CSS variables, and display readability prefs on <html>
   useEffect(() => {
-    if (!snapshot) return;
     const root = document.documentElement;
-    if (snapshot.settings.themeMode === 'dark') {
-      root.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
+    let cancelled = false;
+    let removeListeners = () => {};
+    if (snapshot) {
+      const vars = resolveThemeCssVariables(
+        snapshot.settings.themeMode,
+        snapshot.settings.customColors
+      );
+      for (const [prop, val] of Object.entries(vars)) {
+        root.style.setProperty(prop, val);
+      }
+      root.classList.toggle('dark', snapshot.settings.themeMode === 'dark');
     }
-    // The chrome (status bar, installed window) follows the app's own choice, not the OS preference.
-    syncThemeColorMeta(snapshot.settings.themeMode);
-    const vars = resolveThemeCssVariables(
-      snapshot.settings.themeMode,
-      snapshot.settings.customColors
-    );
-    for (const [prop, val] of Object.entries(vars)) {
-      root.style.setProperty(prop, val);
-    }
+    void import('../../storage/displayPrefsStorage').then((prefsModule) => {
+      if (cancelled) return;
+      removeListeners = prefsModule.bindDisplayPrefsToDocument(
+        root,
+        snapshot ? snapshot.settings.themeMode : null,
+        syncThemeColorMeta
+      );
+    });
+    return () => {
+      cancelled = true;
+      removeListeners();
+    };
   }, [snapshot]);
 
   const statusMessageRef = useRef<string | null>(null);

@@ -455,7 +455,7 @@ describe('AnimalEditorModal draft recovery', () => {
         data?: { version?: number; fields?: unknown[] };
       };
       expect(stored.data?.version).toBe(2);
-      expect(stored.data?.fields).toHaveLength(38);
+      expect(stored.data?.fields).toHaveLength(40);
       expect(stored.data?.fields?.[37]).toBe('Reference');
     });
 

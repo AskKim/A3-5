@@ -35,6 +35,7 @@ import {
 import { useSpeciesEditorForm } from './speciesEditor/useSpeciesEditorForm';
 import { SpeciesEditorFormFields } from './speciesEditor/SpeciesEditorFormFields';
 import { SpeciesEditorRulesSection } from './speciesEditor/SpeciesEditorRulesSection';
+import { SpeciesCustomFieldsSection } from './speciesEditor/SpeciesCustomFieldsSection';
 import { SpeciesEditorFooter } from './speciesEditor/SpeciesEditorFooter';
 
 interface SpeciesEditorModalProps {
@@ -227,6 +228,8 @@ export function SpeciesEditorModal({
               </span>
             </label>
           </fieldset>
+
+            <SpeciesCustomFieldsSection form={form} />
 
             <SpeciesEditorRulesSection form={form} />
 

@@ -1,3 +1,4 @@
+import { Suspense, lazy } from 'react';
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
@@ -13,6 +14,7 @@ import { routeHrefFor } from '../domain/routePaths';
 import { resolveActiveNavRoute } from '../app/activeNavParent';
 import { ROUTES } from './routes';
 import type { WorkspaceRoute } from '../hooks/workspaceStore/workspaceRoutes';
+const PrimaryNavEnhanced = lazy(() => import('./PrimaryNavEnhanced'));
 
 const PRIMARY_NAV_ITEMS = [
   [ROUTES.home, 'All Species', 'h'],
@@ -26,7 +28,15 @@ const PRIMARY_NAV_ITEMS = [
   [ROUTES.reports, 'Reports', 'o'],
 ] as const;
 
-export function PrimaryNav({
+export function PrimaryNav(props: { route: WorkspaceRoute; onNavigate: (route: WorkspaceRoute) => void }) {
+  return (
+    <Suspense fallback={<PrimaryNavFallback {...props} />}>
+      <PrimaryNavEnhanced {...props} />
+    </Suspense>
+  );
+}
+
+function PrimaryNavFallback({
   route,
   onNavigate,
 }: {

@@ -14,9 +14,12 @@
  * - Optional primary animal photo embedding in exported formal `.HTM` / PDF pedigrees
  */
 
+import { useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   FileText,
+  ListChecks,
+  Package,
   Printer,
   RotateCcw,
   Share2,
@@ -43,11 +46,16 @@ import {
 
 import { AlleleProvenanceLegend } from './../ColoredGenotypeDisplay';
 import { BackControl } from '../BackControl';
+import { GlossaryTermButton } from '../common/GlossaryTermButton';
 import { SearchableParentPicker } from '../SearchableParentPicker';
 import { ColorGeneticsNotice } from './../ColorGeneticsNotice';
 
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 
+import { EmergencySummaryDialog } from './EmergencySummaryDialog';
+import { PedigreeGapFinderModal } from './PedigreeGapFinderModal';
+import { TransferPacketExportDialog } from './TransferPacketExportDialog';
+import { findBiggestPayoffPedigreeGaps } from '../../domain/pedigreeGapFinder';
 import type { PedigreeScreenModel } from './pedigreeTypes';
 import {
   MAX_DRAWN_PEDIGREE_GENERATIONS,
@@ -77,9 +85,11 @@ type PedigreeControlsPanelProps = Pick<
   | 'hasVisibleGenotypes'
   | 'herdById'
   | 'historyAnimals'
+  | 'hydratedSubjectPhoto'
   | 'isArbaFlagOverlayActive'
   | 'onChangeGenerations'
   | 'onIgnoreConflicts'
+  | 'onLoadFullPhoto'
   | 'onOpenAnimalInHerd'
   | 'onRestoreConflictAlert'
   | 'onToggleIncludePhotoOnPedigree'
@@ -95,7 +105,23 @@ type PedigreeControlsPanelProps = Pick<
 >;
 
 export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
-  const { animals, coi, compact, conflictsByAnimalId, generations, handleJumpToHistoryIndex, handleOpenBlankTemplateModal, handleOpenPrintModal, handleSelectRootFromDropdown, hasVisibleGenotypes, herdById, historyAnimals, isArbaFlagOverlayActive, onChangeGenerations, onIgnoreConflicts, onOpenAnimalInHerd, onRestoreConflictAlert, onToggleIncludePhotoOnPedigree, printHydrating, settings, slots, speciesProfile, subject, subjectPrimaryPhoto, subjectShowSummary, treeAnalysis, zoom } = props;
+  const { animals, coi, compact, conflictsByAnimalId, generations, handleJumpToHistoryIndex, handleOpenBlankTemplateModal, handleOpenPrintModal, handleSelectRootFromDropdown, hasVisibleGenotypes, herdById, historyAnimals, hydratedSubjectPhoto, isArbaFlagOverlayActive, onChangeGenerations, onIgnoreConflicts, onLoadFullPhoto, onOpenAnimalInHerd, onRestoreConflictAlert, onToggleIncludePhotoOnPedigree, printHydrating, settings, slots, speciesProfile, subject, subjectPrimaryPhoto, subjectShowSummary, treeAnalysis, zoom } = props;
+  const [transferExportOpen, setTransferExportOpen] = useState(false);
+  const [emergencySummaryOpen, setEmergencySummaryOpen] = useState(false);
+  const [gapFinderOpen, setGapFinderOpen] = useState(false);
+  const transferBtnRef = useRef<HTMLButtonElement | null>(null);
+  const summaryBtnRef = useRef<HTMLButtonElement | null>(null);
+  const gapFinderBtnRef = useRef<HTMLButtonElement | null>(null);
+  const selectedFromGapFinderRef = useRef(false);
+  const gapReport = useMemo(
+    () =>
+      findBiggestPayoffPedigreeGaps(animals, {
+        speciesName: speciesProfile.name,
+        speciesProfile,
+        herdById,
+      }),
+    [animals, herdById, speciesProfile]
+  );
   const parentLabels = getSpeciesParentLabels(speciesProfile);
   const drawnGenerations = resolveDrawnPedigreeGenerations(generations);
   const generationOptions: PedigreeGenerationDepth[] = Array.from(
@@ -161,19 +187,38 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
                 const showShowTerms = settings.showShowBreederTerms !== false;
                 return (
                   <>
-                    {showShowTerms && (
-                    <div className="text-xs font-mono tabular-nums text-[var(--workspace-muted)]">
-                      Inbreeding (COI):{' '}
-                      <strong className="text-[var(--workspace-ink)]">
-{coi?.hasPedigreeCycle ? '—' : `${(coi?.coiPercent ?? 0).toFixed(2)}%`}
-                      </strong>{' '}
-                      <span className={coi?.hasPedigreeCycle ? 'text-[var(--workspace-danger)] font-semibold' : ''}>
-                        ({coi?.risk.label || 'Outcross'})
-                      </span>{' '}
-                      · Known 3-Gen: {coi?.knownAncestorsIn3Gen ?? 0}/14
-                      {comp ? ` (${comp.percent3Gen}%)` : ''}
-                    </div>
-                    )}
+                    {showShowTerms && (() => {
+                      const riskLabel = coi?.risk.label || 'Outcross';
+                      const normalizedRisk = riskLabel.toLowerCase();
+                      const riskTermId = normalizedRisk.includes('linebreeding')
+                        ? 'linebreeding'
+                        : normalizedRisk === 'outcross'
+                          ? 'outcross'
+                          : null;
+                      return (
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-mono tabular-nums text-[var(--workspace-muted)]">
+                          <span className="inline-flex items-center gap-1">
+                            <span>Inbreeding (COI):</span>{' '}
+                          </span>
+                          <strong className="text-[var(--workspace-ink)]">
+                            {coi?.hasPedigreeCycle ? '—' : `${(coi?.coiPercent ?? 0).toFixed(2)}%`}
+                          </strong>
+                          <GlossaryTermButton termId="coi" />
+                          <span
+                            className={`inline-flex items-center gap-1 ${
+                              coi?.hasPedigreeCycle ? 'text-[var(--workspace-danger)] font-semibold' : ''
+                            }`.trim()}
+                          >
+                            <span>({riskLabel})</span>
+                            {riskTermId && <GlossaryTermButton termId={riskTermId} />}
+                          </span>
+                          <span className="inline-flex items-center">
+                            Known 3-Gen: {coi?.knownAncestorsIn3Gen ?? 0}/14
+                            {comp ? ` (${comp.percent3Gen}%)` : ''}
+                          </span>
+                        </div>
+                      );
+                    })()}
                     {coi?.hasPedigreeCycle && (
                       <div role="alert" className="text-[11px] font-medium text-[var(--workspace-danger)]">
                         {coi.risk.guidance}
@@ -290,9 +335,90 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
               <Printer className="w-3.5 h-3.5" aria-hidden="true" />
               Blank Template
             </button>
+            <button
+              ref={transferBtnRef}
+              type="button"
+              onClick={() => setTransferExportOpen(true)}
+              title="Export one animal and its 3–4 generation pedigree as an offline .pedigree-transfer.json file"
+              className="min-h-11 min-w-11 px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--workspace-sage)]"
+            >
+              <Package className="w-4 h-4 text-[var(--workspace-sage)]" aria-hidden="true" />
+              Transfer Packet
+            </button>
+            <button
+              ref={summaryBtnRef}
+              type="button"
+              onClick={() => setEmergencySummaryOpen(true)}
+              title="Open a lightweight emergency print list of your animals"
+              className="min-h-11 min-w-11 px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--workspace-sage)]"
+            >
+              <Printer className="w-4 h-4 text-[var(--workspace-muted)]" aria-hidden="true" />
+              Emergency Summary
+            </button>
+            {gapReport.totalWithGaps > 0 ? (
+              <button
+                ref={gapFinderBtnRef}
+                type="button"
+                onClick={() => setGapFinderOpen(true)}
+                title="Find active animals closest to a complete 3-generation pedigree"
+                className="min-h-11 min-w-11 px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--workspace-sage)]"
+              >
+                <ListChecks className="w-4 h-4 text-[var(--workspace-sage)]" aria-hidden="true" />
+                Gap Finder ({gapReport.totalWithGaps})
+              </button>
+            ) : gapReport.completeCount > 0 ? (
+              <span className="text-xs text-[var(--workspace-muted)] px-1">
+                All active pedigrees complete
+              </span>
+            ) : null}
             <ColorGeneticsNotice compact />
           </div>
         </div>
+
+        <TransferPacketExportDialog
+          open={transferExportOpen}
+          onClose={() => {
+            setTransferExportOpen(false);
+            queueMicrotask(() => transferBtnRef.current?.focus());
+          }}
+          subject={subject}
+          animals={animals}
+          subjectPrimaryPhoto={subjectPrimaryPhoto}
+          hydratedPhotoDataUrl={
+            subjectPrimaryPhoto && hydratedSubjectPhoto?.photoId === subjectPrimaryPhoto.id
+              ? hydratedSubjectPhoto.dataUrl
+              : null
+          }
+          onLoadFullPhoto={onLoadFullPhoto}
+        />
+
+        <EmergencySummaryDialog
+          open={emergencySummaryOpen}
+          onClose={() => {
+            setEmergencySummaryOpen(false);
+            queueMicrotask(() => summaryBtnRef.current?.focus());
+          }}
+          speciesName={speciesProfile.name}
+          animals={animals}
+        />
+
+        <PedigreeGapFinderModal
+          open={gapFinderOpen}
+          onClose={() => {
+            const picked = selectedFromGapFinderRef.current;
+            selectedFromGapFinderRef.current = false;
+            setGapFinderOpen(false);
+            if (!picked) {
+              queueMicrotask(() => gapFinderBtnRef.current?.focus());
+            }
+          }}
+          report={gapReport}
+          speciesName={speciesProfile.name}
+          onSelectAnimalId={(id) => {
+            selectedFromGapFinderRef.current = true;
+            handleSelectRootFromDropdown(id);
+          }}
+        />
 
         {drawnGenerations >= 6 && (
           <div className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] px-3 py-2 text-[11px] text-[var(--workspace-muted)]">

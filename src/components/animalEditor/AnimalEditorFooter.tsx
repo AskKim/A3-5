@@ -54,6 +54,8 @@ interface AnimalEditorFooterProps {
   ds?: () => WorkspaceSnapshot;
   oa?: (animal: Animal) => Promise<void> | void;
   sdn: (message: string) => void;
+  onSaveAndClone?: () => void;
+  onSaveClick?: () => void;
 }
 
 export function AnimalEditorFooter({
@@ -75,6 +77,8 @@ export function AnimalEditorFooter({
   ds,
   oa,
   sdn,
+  onSaveAndClone,
+  onSaveClick,
 }: AnimalEditorFooterProps): React.ReactElement {
   // Keep it closes the delete ask in place; return focus to the Delete Animal button that opened it.
   const deleteTriggerRef = useRef<HTMLButtonElement | null>(null);
@@ -190,16 +194,27 @@ export function AnimalEditorFooter({
                 type="button"
                 disabled={sl.isSubmitting}
                 onClick={rc}
-                className="min-h-[48px] px-4 py-2 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] disabled:opacity-55"
+                className="min-h-11 px-4 py-2 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] disabled:opacity-55"
               >
                 Cancel
               </button>
+              {!ie && onSaveAndClone && (
+                <button
+                  type="button"
+                  disabled={sl.isSubmitting}
+                  onClick={onSaveAndClone}
+                  className="min-h-11 px-4 py-2 rounded-lg border border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] text-[var(--workspace-ink)] text-xs font-semibold hover:bg-[var(--workspace-subtle)] disabled:opacity-55"
+                >
+                  Save &amp; Add Littermate
+                </button>
+              )}
               <button
                 type="submit"
                 disabled={sl.isSubmitting}
                 aria-busy={sl.isSubmitting}
                 aria-label={`Save ${sn}`}
-                className="min-h-[48px] px-5 py-2 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 disabled:opacity-60 inline-flex items-center justify-center gap-1.5"
+                onClick={onSaveClick}
+                className="min-h-11 px-5 py-2 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 disabled:opacity-60 inline-flex items-center justify-center gap-1.5"
               >
                 {sl.isSubmitting && (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />

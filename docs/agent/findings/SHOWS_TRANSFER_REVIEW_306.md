@@ -1,5 +1,19 @@
 # Shows transfer review (audit 306)
 
+## PART 1 — FOR HUMANS
+
+Read-only review of the shows transfer file and backup restore after the show transfer fix. It
+lists twelve findings in the export file shape, import handling, backup restore, round trip, and
+half-write or stale view.
+
+The fix pass on this landing adds plain messages, counts real duplicates by id, keeps failed rows
+visible with their names, adds per-row notes and strips the internal revision field from the export.
+Six rows are listed to fix first. Kim's answers are needed on three points: the wording for skip
+reasons, whether import updates a row with the same id, and whether a partial failure rolls back or
+continues.
+
+## PART 2 — FOR AI / DEVELOPERS
+
 Scope: read-only review of commit 1681e2e4b / merge 652d579e3. Files reviewed: src/domain/showsTransfer.ts, src/components/shows/ShowsTransferCard.tsx, src/domain/workspaceBackupParsing/herdRecords.ts (show + care-log restore), src/domain/showResults.ts.
 
 ## 1. Export file shape

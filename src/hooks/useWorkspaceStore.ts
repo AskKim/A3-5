@@ -18,7 +18,7 @@
  * Wiring: docs/WIRING_GUIDE.md § 1 — receives the adapter and bridge, hands each slice its ports.
  */
 
-import { requireAdapter } from '../domain/models/helpers';
+import { requireAdapter, todayDateIso } from '../domain/models/helpers';
 
 import {
   useCallback,
@@ -482,6 +482,22 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     selectedAnimalId,
   });
 
+  useEffect(() => {
+    const tasks = snapshot?.tasks;
+    const todayIso = todayDateIso();
+    let cancelled = false;
+    void (async () => {
+      const [{ computeDueCountsBySpecies }, { publishSpeciesDueCounts }] = await Promise.all([
+        import('../domain/speciesDueCounts'),
+        import('../app/speciesDueCountsStore'),
+      ]);
+      if (!cancelled) publishSpeciesDueCounts(tasks ? computeDueCountsBySpecies(tasks, todayIso) : {});
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [snapshot?.tasks]);
+
   const activeSpeciesData: ActiveSpeciesData | null = useMemo(() => {
     if (!baseSpeciesData) return null;
     return {
@@ -763,7 +779,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
   // Care logs
   // =============================================================================================
 
-  const { addCareLog, updateCareLog, commitBenchEntry, deleteCareLog } = useCareLogActions({
+  const { addCareLog, updateCareLog, commitBenchEntry, revertBenchEntry, deleteCareLog } = useCareLogActions({
     ...sliceCorePorts,
     adapterRef,
     snapshot,
@@ -970,6 +986,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     startFreshAfterWipedRecovery,
     startOverEmptyAfterWipedRecovery,
     applyPlatformImportPreview,
+    rollbackImportBatch,
     exportSqliteBytes,
     inspectSqliteRestoreBytes,
     importSqliteBytes,
@@ -1186,6 +1203,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     ignoreAnimalConflicts: entity.ignoreAnimalConflicts,
     restoreAnimalConflictAlert: entity.restoreAnimalConflictAlert,
     archiveAnimals: entity.archiveAnimals,
+    restoreAnimalsForUndo: entity.restoreAnimalsForUndo,
     deleteAnimalsBatch: entity.deleteAnimalsBatch,
     migrateAnimalsSpecies,
     addOptimizedAnimalPhotos: entity.addOptimizedAnimalPhotos,
@@ -1239,6 +1257,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     addCareLog,
     updateCareLog,
     commitBenchEntry,
+    revertBenchEntry,
     deleteCareLog,
     saveShow,
     deleteShow,
@@ -1286,6 +1305,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     importJsonBackup,
     importBackupArchiveBytes,
     applyPlatformImportPreview,
+    rollbackImportBatch,
     exportSqliteBytes,
     inspectSqliteRestoreBytes,
     importSqliteBytes,

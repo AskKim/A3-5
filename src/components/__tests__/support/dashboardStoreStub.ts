@@ -43,6 +43,7 @@ export function buildDashboardStoreStub(
     reconcileP2pOutboxOps: vi.fn(),
     reorderSpeciesHubBlocks: vi.fn(),
     rescheduleTask: vi.fn(),
+    saveAnimal: vi.fn(async () => null),
     saveCage: vi.fn(async () => true),
     saveShow: vi.fn(async () => true),
     saveSpeciesProfile: vi.fn(),

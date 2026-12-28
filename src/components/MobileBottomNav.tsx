@@ -1,3 +1,4 @@
+import { Suspense, lazy } from 'react';
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
@@ -13,6 +14,7 @@ import { isAppRouteEnabled } from '@app/ModuleHider';
 import { resolveActiveNavRoute } from '../app/activeNavParent';
 import { ROUTES } from './routes';
 import type { WorkspaceRoute } from '../hooks/workspaceStore/workspaceRoutes';
+const MobileBottomNavEnhanced = lazy(() => import('./MobileBottomNavEnhanced'));
 
 const MOBILE_NAV_ITEMS = [
   [ROUTES.home, 'All Species', Home],
@@ -23,7 +25,15 @@ const MOBILE_NAV_ITEMS = [
   [ROUTES.reports, 'Reports', FileBarChart2],
 ] as const;
 
-export function MobileBottomNav({
+export function MobileBottomNav(props: { route: WorkspaceRoute; onNavigate: (route: WorkspaceRoute) => void }) {
+  return (
+    <Suspense fallback={<MobileBottomNavFallback {...props} />}>
+      <MobileBottomNavEnhanced {...props} />
+    </Suspense>
+  );
+}
+
+function MobileBottomNavFallback({
   route,
   onNavigate,
 }: {
