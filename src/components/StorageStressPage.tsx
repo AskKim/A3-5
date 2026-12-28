@@ -2,6 +2,9 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
+ * PART 1 — FOR HUMANS: The Admin Storage Stress page: buttons that write fake herd data to find where a small device runs out of room, and a Clear button that removes only the rows this tool made.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
  * Admin Storage Stress page (`StorageStressPage`): buttons write named amounts of fake herd data
  * into their own species to find where a tight device breaks, and Clear removes only what this tool
  * made. Mounted by `AdminScreen` as a full-page admin-cluster view (no module id or route, imported

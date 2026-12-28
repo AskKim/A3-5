@@ -3,6 +3,9 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
+ * PART 1 — FOR HUMANS: Lands finished work from the queue branches onto `main`, one at a time in arrival order. It rebuilds the generated files, and if a branch conflicts or fails a check it parks that branch safely instead of breaking `main`.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
  * Single-writer Merge Train engine (`scripts/merge-train.ts`). Drains `queue-*` branches onto `main`
  * FIFO (oldest first), rebuilds generated files, and quarantines a conflict/red gate intact to
  * `failed-<id>` without touching `main` or losing commits; after a drain it sends one dev Pages
