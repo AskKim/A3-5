@@ -41,11 +41,11 @@ function getDefaultStorage(): TattooPatternStorageAdapter | null {
   }
 }
 
-export function normalizeTattooPatternSpeciesKey(speciesKey: string): string {
+function normalizeTattooPatternSpeciesKey(speciesKey: string): string {
   return String(speciesKey || '').trim().toLowerCase();
 }
 
-export function getTattooPatternStorageKey(speciesKey: string): string {
+function getTattooPatternStorageKey(speciesKey: string): string {
   return `${DEFAULT_TATTOO_PATTERN_PREFIX}${normalizeTattooPatternSpeciesKey(speciesKey)}`;
 }
 

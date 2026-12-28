@@ -13,8 +13,8 @@ export interface AdjacentAnimalNav {
   total: number;
 }
 
-export const SWIPE_NAV_MIN_DX_PX = 72;
-export const SWIPE_NAV_HORIZONTAL_RATIO = 1.8;
+const SWIPE_NAV_MIN_DX_PX = 72;
+const SWIPE_NAV_HORIZONTAL_RATIO = 1.8;
 
 export function getAdjacentAnimalIds(
   orderedIds: readonly string[],
