@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-28 16:45 CST — bo
+
+- Did: Third dead-export pass on A3-5 main: un-exported 20 internal names across 17 files in four area commits (19f7517dd app report and installer types, 94121194a component props types, 664c9f00d domain helper types, 4d589b814 workspace store types). Removed only the export keyword from types still used inside their own files; skipped storage opfs, sqlite row writers, storageProtection, storage probes and the exporter registry.
+- Ref: Checks confirmed: npx tsc --noEmit PASS, npm run build PASS, npm run verify:gates PASS, focused tests for every touched area PASS (17 test files, 145 tests). No report or findings file added.
+- Do not repeat: Nothing; about 121 candidates remain for a later bounded pass.
+
 ### 2026-12-28 16:16 CST — bo
 
 - Did: Split src/hooks/useWorkspaceStore.ts (1327 lines) by job into five part files under src/hooks/workspaceStore/ (useWorkspaceStoreState.ts 301 lines, useWorkspaceStorePersistence.ts 178 lines, useWorkspaceStoreStartup.ts 90 lines, useWorkspaceStoreSpeciesView.ts 134 lines, useWorkspaceStoreDataAccess.ts 228 lines) plus index.ts (16 lines) re-exporting exactly the six old exports; src/hooks/useWorkspaceStore.ts is now 961 lines and keeps the adapter writer import, sliceCorePorts, the 17 slice wiring calls, idle maintenance, notices and the contract return literal; code moved as it is, no renamed import, behaviour, error text or storage key changed, and no test import path changed.
