@@ -43,6 +43,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `pedigreeAnalysis.ts` | Linebreeding checks and breed registration rules. |
 | `linebreedingMap.ts` | Finds ancestors that appear more than once in a pedigree tree up to 8 generations deep, gives each a letter badge (A, B, C...) with Sire-side and Dam-side counts, and skips a loop in the stored parent links. |
 | `descendantTree.ts` | Builds a cycle-safe descendant chart from one foundation animal down through sons and daughters, and formats it as a printable poster. |
+| `pedigreeGapFinder.ts` | Ranks active animals closest to a full 3-generation pedigree and names only the highest-level missing ancestors, so the keeper knows which paper pedigrees unlock the most lineage. |
 | `pedigreeAnalytics.ts` | Founder contribution and trait heritability. |
 | `carrierGenetics.ts` | Which carrier traits an animal has and how they pass down. |
 | `carrierTestCandidates.ts` | Ranks active breeding stock with unconfirmed (`suspected`) carrier traits by direct offspring count; never mutates animal or genotype records. |
@@ -51,9 +52,13 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `pairingMatrix.ts` | One candidate compared against several partners. |
 | `geneticGoalFinder.ts` | Ranks active male × female pairings to work backward from a target coat variety, COI limit and carrier-free filter. |
 | `breedingCalendar.ts` | Breeding dates, moon phases, holidays and seasonal markers. |
+| `nestboxPlanner.ts` | Groups this month's expected births into weekly buckets and compares them to the optional available nestbox count so shortages show clearly in plain words. |
 | `breedingRestWindow.ts` | A species' minimum breeding rest window (14, 21 or 30 days) and the soft advisory status under the dam picker when logging a pairing. |
+| `parentProductionScorecard.ts` | Summarizes confirmed litters, survival rate, weaning stats and days since the last litter for a dam or sire profile card. |
+| `rebreedPrefill.ts` | Checks whether both parents from a past litter are still available to breed again and lists helpful heads-ups (archived, sample, already pending, or rest window); never auto-saves a breeding. |
 | `pairingLabel.ts` | One "Dam × Sire" name for every screen that prints a pairing, with "Unknown Sire" when the father was never recorded. |
 | `calendarExport.ts` | RFC 5545 calendar export of tasks and breeding dates. |
+| `quietHours.ts` | Optional Quiet Hours window (default 21:00–06:30) and Morning Digest preference for local and exported calendar task reminder times; never shifts All-Day events. |
 | `calendarImportApply.ts` | The keeper's three answers per calendar row (herd, create, skip) become the pairings to save and a named skip list; a title's verb sets the breeding status. |
 | `calendarImportTasks.ts` | The chores a calendar breeding implies (the same generator the Breeding page uses), split into the ones to add and the ones already on that animal and day. |
 | `calendarImportSettings.ts` | Species calendar codes (2–3 characters, case-insensitive, one species each), the identifier field and the pair order the importer reads. |
@@ -84,12 +89,15 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `growoutSpaceCalc.ts` | Calculates separate male, female and unknown-sex growout pen counts so known males and females are never planned in the same pen. |
 | `journal.ts` | Private, date-organised journal entries. |
 | `alerts.ts` | Which alerts a species shows: overdue breedings, low feed, chores due. |
+| `seasonalTaskPacks.ts` | Ready-made seasonal barn-prep chore packs (Winter Freeze, Summer Heat, Show Season Kickoff, Spring Sanitize) that preview before adding and skip open duplicates. |
 | `bulkHerdUpdates.ts` | Exact field changes for the bulk herd actions — assign a cage, set a status or the For Sale flag, and log one care or weight entry — so a batch update changes only what the keeper chose. |
 | `ownershipAttribution.ts` | Builds the one ownership line a pedigree card shows when an animal is co-owned, leased or at stud service; a custom line always wins. |
 | `adjacentAnimalNav.ts` | Steps to the previous or next animal in the current herd list without going back to the list screen. |
 | `ageBadge.ts` | Turns a birth date into a short readable age badge (days, weeks, or years and months) plus a full spoken description for screen readers; rejects malformed, impossible and future dates. |
 | `animalTimeline.ts` | Merges one animal's dated life milestones, weights, breeding records, health notes and show honors into one chronological timeline; never invents a blank or invalid date. |
 | `compareTwoAnimals.ts` | Builds the side-by-side comparison rows for two selected animals, marks differences case-insensitively and uses '—' for missing or blank values. |
+| `savedViews.ts` | Remembers the last list filter and saves named 1-tap views (like "For Sale" or "Active Withdrawal") per species, keeping sample herd views separate. |
+| `sequentialTattooId.ts` | Remembers an optional per-species tattoo or ear-tag pattern (like WC26-01) and suggests the first unused number in that species. |
 | `reportCatalog.ts` | The report list per species, with titles and descriptions. |
 | `reportGenerators.ts` | Building each species report from stored records. |
 | `binder.ts` | A printable herd binder for one species; `binderSections.ts` holds its page sections — the cage capacity table, show placements, judge notes and E-Leg pages — which `binder.ts` assembles into one printable document. |
@@ -185,6 +193,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `shareablePedigreeCard.ts` | A stand-alone pedigree card as one file. |
 | `qrCode.ts` | Offline QR generation and the record-transfer links inside them. |
 | `deepLinkRoutes.ts` | Which workspaces an outside `?route=` link may open, for QR links, app shortcuts and the Android shell. |
+| `qrCardDeepLink.ts` | Checks that a scanned cage-card QR code points to an animal or cage inside this app, and blocks unsafe or outside links. |
 | `routePaths.ts` | The path each deep-linkable screen is prerendered at, and the reverse lookup the boot resolver and the offline worker share. |
 | `swNavigationPlan.ts` | What the offline worker answers for a path: the landing page, a screen this build emits, or the not-found page. |
 | `shareTargetInbox.ts` | The cache layout where a share-sheet POST parks a file until the import hub collects it. |
@@ -227,6 +236,9 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `displayPrefs.ts` | Local display preferences that change how screens look without changing saved records, including the Privacy Blur mask for screenshots and screen shares. |
 | `dashboardPresets.ts` | Saved dashboard layout presets ("Daily Chores", "Show Season", "Minimal") that temporarily hide quiet hub blocks without deleting records or changing block order. |
 | `dashboardQuickActions.ts` | Settings and slot-swapping logic for the 4-button quick-action thumb bar on the species dashboard. |
+| `mobileNavPrefs.ts` | Preferences helper for the customizable mobile bottom bar (up to 4 pinned route shortcuts) and the More drawer holding every remaining enabled screen; disabled slots are backfilled and an enabled route is never orphaned. |
+| `quickJumpIndex.ts` | Search matcher for the Quick-Jump Finder (`/` or `Ctrl/Cmd+K`): matches screens, animals, open tasks and memo notes offline, literal and case-insensitive, with exact matches first. |
+| `plainEnglishGlossary.ts` | Plain-English explanations and short farm examples for technical breeding, pedigree and barn measurement terms, available fully offline. |
 | `upgradeGate.ts` | Evaluating the published version/status manifests before an update installs. |
 | `sampleData.ts` | Example animals for trying the app safely. |
 | `sampleData/buildFullPredefinedSampleSnapshot.ts` | Builds the starting workspace snapshot filled with example data for every predefined species. |
