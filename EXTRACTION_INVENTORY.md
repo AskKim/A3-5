@@ -576,6 +576,12 @@ All legacy browser/worker storage modules are classified `pedigree-domain` in Ph
 - `src/storage/sqliteRowMappers/judgeRows.ts` — `pedigree-domain` — Judge club, judge assignment and judge expense row mappers.
 - `src/storage/sqliteMutationHelpers.ts` — `pedigree-domain` — Transaction envelope plus generic batch-write and multi-row delete helpers (`runSqliteTransaction`, `writeRowsInTransaction`, `deleteRowsForIds`) shared by every `WebSqliteAdapter` write path.
 - `src/storage/sqliteRowWriters.ts` — `pedigree-domain` — SQLite row upsert/delete writers (`upsertSettingsRow`, `upsertAnimalRow`, …) that bind barn models to statements inside `WebSqliteAdapter` transactions.
+- `src/storage/sqliteRowWriters/shared.ts` — `pedigree-domain` — Shared imports/types and `queryExistingImageColumnValue` for the SQLite row-writer split.
+- `src/storage/sqliteRowWriters/herdRows.ts` — `pedigree-domain` — Settings, species, animal, animal photo and cage upsert writers.
+- `src/storage/sqliteRowWriters/breedingAndCareRows.ts` — `pedigree-domain` — Breeding, task, care log, show and journal entry upsert writers.
+- `src/storage/sqliteRowWriters/feedRows.ts` — `pedigree-domain` — Feed batch, feed allocation, ledger entry, processing log and youth project book upsert writers.
+- `src/storage/sqliteRowWriters/clientsRows.ts` — `pedigree-domain` — Client contact, waitlist entry, animal reservation, wool harvest and mileage log upsert writers.
+- `src/storage/sqliteRowWriters/judgeRows.ts` — `pedigree-domain` — Judge club, judge assignment and judge expense upsert writers plus `isKnownAnimalField` and unknown-field helpers.
 - `src/storage/sqliteSnapshotReaders.ts` — `pedigree-domain` — Snapshot row readers (`readSnapshotFromDatabase`, `queryObjectsFromDb`, `mapAnimalRow`) that rebuild every barn table into a `WorkspaceSnapshot` for `WebSqliteAdapter`.
 - `src/storage/sqliteSchema.ts` — `pedigree-domain` — Canonical SQLite schema DDL (`PEDIGREE_SQLITE_SCHEMA`) shared across SQLite adapters.
 - `src/storage/storageAdapter.ts` — `pedigree-domain` — Alpha 2 `StorageAdapter` contract.
