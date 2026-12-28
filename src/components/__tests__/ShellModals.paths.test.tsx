@@ -196,11 +196,11 @@ describe('AppShellModals paths', () => {
     expect(deps.store.importJsonBackup).toHaveBeenCalledWith('{"a":1}', 'replace');
   });
 
-  it('loads the lazy install banner entry', async () => {
+  it('does not show the install banner in the shell after setup', () => {
     const view = render(
-      <PwaInstallBanner visible={false} isIos={false} canPromptInstall={false} onInstall={vi.fn()} />
+      <PwaInstallBanner visible isIos={false} canPromptInstall onInstall={vi.fn()} />
     );
-    await waitFor(() => expect(view.container.textContent).toBe(''));
+    expect(view.container.textContent).toBe('');
   });
 
   it.each([
