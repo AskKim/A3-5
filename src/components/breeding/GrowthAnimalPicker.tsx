@@ -41,6 +41,8 @@ interface GrowthAnimalPickerProps {
   applyPresetSelection: (preset: 'multi' | 'juniors' | 'littermates' | 'clear') => void;
   toggleAnimalSelection: (id: string) => void;
   unit: WeightUnit;
+  onGoToHerd?: () => void;
+  onOpenHerd?: () => void;
 }
 
 export function GrowthAnimalPicker(props: GrowthAnimalPickerProps): ReactElement {
@@ -63,6 +65,7 @@ export function GrowthAnimalPicker(props: GrowthAnimalPickerProps): ReactElement
     toggleAnimalSelection,
     unit,
   } = props;
+  const openHerd = props.onGoToHerd ?? props.onOpenHerd;
   return (
             <div className="space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -167,12 +170,23 @@ export function GrowthAnimalPicker(props: GrowthAnimalPickerProps): ReactElement
 
               <div className="max-h-64 overflow-y-auto overflow-x-hidden divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-xl bg-[var(--workspace-canvas)] scrollbar-themed">
                 {candidateAnimals.length === 0 ? (
-                  <div className="p-4 text-xs text-[var(--workspace-muted)] text-center">
+                  <div className="p-4 text-xs text-[var(--workspace-muted)] text-center space-y-2">
                     {animals.length === 0
                       ? `No ${speciesProfile.name.toLowerCase()}s in your herd yet. Add one in the Herd Registry to compare growth.`
                       : growthPickerFilterActive
                         ? `No ${speciesProfile.name.toLowerCase()} records match this filter. Clear the search or choose All Sexes to see every ${speciesProfile.name.toLowerCase()}.`
                         : `No active ${speciesProfile.name.toLowerCase()} records to compare yet. Turn on Include Archived / Sold / Past Stock or add one in the Herd Registry.`}
+                    {openHerd && (
+                      <div className="flex justify-center">
+                        <button
+                          type="button"
+                          onClick={openHerd}
+                          className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5"
+                        >
+                          Open Herd
+                        </button>
+                      </div>
+                    )}
                   </div>
                 ) : (
                   candidateAnimals.map((a) => {

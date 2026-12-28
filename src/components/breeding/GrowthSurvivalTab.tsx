@@ -56,6 +56,8 @@ interface GrowthSurvivalTabProps {
   careLogs: CareLog[];
   unit: WeightUnit;
   onOpenBreedingOutcome?: (record: BreedingRecord) => void;
+  onGoToHerd?: () => void;
+  onOpenHerd?: () => void;
   survivalRole: SurvivalRole;
   setSurvivalRole: Dispatch<SetStateAction<SurvivalRole>>;
   seasonFilter: string;
@@ -75,6 +77,8 @@ export function GrowthSurvivalTab(props: GrowthSurvivalTabProps): ReactElement {
     careLogs,
     unit,
     onOpenBreedingOutcome,
+    onGoToHerd,
+    onOpenHerd,
     survivalRole,
     setSurvivalRole,
     seasonFilter,
@@ -196,6 +200,7 @@ export function GrowthSurvivalTab(props: GrowthSurvivalTabProps): ReactElement {
 
   const { wrapperRef: seasonChartRef, positionedHits: seasonHitTargets } =
     useSpreadChartHits(seasonHitPoints, true);
+  const openHerd = onGoToHerd ?? onOpenHerd;
   return (
         <div className="space-y-5">
           {/* Controls + KPI Strip */}
@@ -544,10 +549,21 @@ export function GrowthSurvivalTab(props: GrowthSurvivalTabProps): ReactElement {
 
           {/* Per-Dam / Per-Sire Performance Ranking Table + Drilldown */}
           {parentSummaries.length === 0 ? (
-            <div className="p-6 text-center rounded-xl border border-[var(--workspace-border)] text-xs text-[var(--workspace-muted)]">
+            <div className="p-6 text-center rounded-xl border border-[var(--workspace-border)] text-xs text-[var(--workspace-muted)] space-y-2">
               No settled {speciesProfile.name.toLowerCase()} litters recorded yet for{' '}
               {roleLabel.toLowerCase()}s. A breeding settles once its status is past Planned in the
               Breeding Record — record an outcome there to see this ranking.
+              {openHerd && (
+                <div className="flex justify-center">
+                  <button
+                    type="button"
+                    onClick={openHerd}
+                    className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5"
+                  >
+                    Open Herd
+                  </button>
+                </div>
+              )}
             </div>
           ) : (
             <SurvivalParentPerformancePanel

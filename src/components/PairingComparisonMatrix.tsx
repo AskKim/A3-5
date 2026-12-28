@@ -48,6 +48,10 @@ interface PairingComparisonMatrixProps {
   activeSireId?: string;
   activeDamId?: string;
   onLoadPairingInLogger: (sireId: string, damId: string) => void;
+  onGoToHerd?: () => void;
+  onOpenHerd?: () => void;
+  onAddRabbit?: () => void;
+  onAddAnimal?: () => void;
 }
 
 export function PairingComparisonMatrix({
@@ -58,7 +62,13 @@ export function PairingComparisonMatrix({
   activeSireId,
   activeDamId,
   onLoadPairingInLogger,
+  onGoToHerd,
+  onOpenHerd,
+  onAddRabbit,
+  onAddAnimal,
 }: PairingComparisonMatrixProps) {
+  const openHerd = onGoToHerd ?? onOpenHerd;
+  const addRabbit = onAddRabbit ?? onAddAnimal;
   const baseId = useId();
   const [anchorRole, setAnchorRole] = useState<PairingAnchorRole>('dam');
   const [anchorId, setAnchorId] = useState<string>('');
@@ -324,10 +334,18 @@ export function PairingComparisonMatrix({
       </div>
 
       {males.length === 0 || females.length === 0 ? (
-        <div className="p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs text-[var(--workspace-muted)]">
+        <div className="p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs text-[var(--workspace-muted)] space-y-2">
           Add at least one {speciesProfile.maleLabel} and one {speciesProfile.femaleLabel} in your{' '}
           {speciesProfile.name} Herd (or enable &ldquo;Include Archived&rdquo; above) to compare
           pairings side by side.
+          <div className="flex flex-wrap items-center gap-2">
+            {openHerd && (
+              <button type="button" onClick={openHerd} className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5">Open Herd</button>
+            )}
+            {addRabbit && (
+              <button type="button" onClick={addRabbit} className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--workspace-sage)] text-white text-xs font-semibold inline-flex items-center gap-1.5">Add Rabbit</button>
+            )}
+          </div>
         </div>
       ) : (
         <>

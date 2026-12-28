@@ -82,6 +82,8 @@ interface ReportsScreenProps {
   speciesProfiles: SpeciesProfile[];
   onSelectSpecies?: (speciesName: string) => void;
   onOpenAnimal?: (animalId: string) => void;
+  onGoToHerd?: () => void;
+  onOpenHerd?: () => void;
 }
 
 export function ReportsScreen({
@@ -90,7 +92,10 @@ export function ReportsScreen({
   speciesProfiles,
   onSelectSpecies,
   onOpenAnimal,
+  onGoToHerd,
+  onOpenHerd,
 }: ReportsScreenProps) {
+  const openHerd = onGoToHerd ?? onOpenHerd;
   const [selectedSpeciesName, setSelectedSpeciesName] = useState<string>(activeSpeciesName);
   const [selectedReportId, setSelectedReportId] = useState<string>('roster-report');
   const [mobileView, setMobileView] = useState<'catalog' | 'preview'>('catalog');
@@ -662,11 +667,21 @@ export function ReportsScreen({
               </div>
 
               <div className="rpt-x flex flex-wrap items-center gap-2 max-w-full">
+                {openHerd && (
+                  <button
+                    type="button"
+                    onClick={openHerd}
+                    className="min-h-[44px] max-w-full px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5 transition-colors"
+                  >
+                    Open Herd
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={handleDownloadCsv}
+                  disabled={displayedRows.length === 0}
                   aria-describedby={csvError ? 'report-csv-error' : undefined}
-                  className="min-h-[44px] max-w-full px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5 transition-colors"
+                  className="min-h-[44px] max-w-full px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5 transition-colors disabled:opacity-45 disabled:cursor-not-allowed"
                 >
                   <Download className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>Download CSV</span>
@@ -674,7 +689,8 @@ export function ReportsScreen({
                 <button
                   type="button"
                   onClick={handleOpenPrintPreview}
-                  className="min-h-[44px] max-w-full px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] hover:opacity-95 text-xs font-semibold inline-flex items-center gap-1.5 transition-opacity"
+                  disabled={displayedRows.length === 0}
+                  className="min-h-[44px] max-w-full px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] hover:opacity-95 text-xs font-semibold inline-flex items-center gap-1.5 transition-opacity disabled:opacity-45 disabled:cursor-not-allowed"
                 >
                   <Printer className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>Print / Save PDF</span>
