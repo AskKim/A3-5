@@ -34,7 +34,7 @@ export function photoCompareUtcDay(iso: string | null | undefined): number | nul
 }
 
 /** The UTC day a photo is dated with, or null when the record carries no readable date. */
-export function photoCompareDay(photo: Pick<AnimalPhoto, 'createdAt'>): number | null {
+function photoCompareDay(photo: Pick<AnimalPhoto, 'createdAt'>): number | null {
   return photoCompareUtcDay(photo.createdAt);
 }
 

@@ -89,7 +89,7 @@ function normalizeSpeciesKey(speciesKey: string): string {
   return typeof speciesKey === 'string' ? speciesKey.trim().toLowerCase() : '';
 }
 
-export function getDashboardPresetStorageKey(speciesKey: string): string {
+function getDashboardPresetStorageKey(speciesKey: string): string {
   return `${DASHBOARD_PRESET_STORAGE_KEY_PREFIX}${normalizeSpeciesKey(speciesKey)}`;
 }
 

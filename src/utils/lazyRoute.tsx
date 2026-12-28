@@ -272,7 +272,7 @@ export function resetFailedRouteChunksForTests(): void {
 }
 
 /** Lets an explicit Try again press request a failed panel chunk once more. */
-export function allowRouteChunkRetry(routeLabel: string, exportName: string): void {
+function allowRouteChunkRetry(routeLabel: string, exportName: string): void {
   failedRouteChunks.delete(`${routeLabel}::${exportName}`);
 }
 

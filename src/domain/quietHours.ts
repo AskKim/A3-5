@@ -48,7 +48,7 @@ export function parseTimeMinutes(raw: unknown): number | null {
 /**
  * Normalizes untrusted input per-field against `DEFAULT_QUIET_HOURS_PREFS`.
  */
-export function normalizeQuietHoursPrefs(raw: unknown): QuietHoursPrefs {
+function normalizeQuietHoursPrefs(raw: unknown): QuietHoursPrefs {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
     return { ...DEFAULT_QUIET_HOURS_PREFS };
   }
