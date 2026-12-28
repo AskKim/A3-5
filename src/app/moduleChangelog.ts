@@ -179,6 +179,10 @@ export const MODULE_CHANGELOG_COPY: Readonly<
     label: 'Veterinary Visit Packet',
     terms: ['Vet Visit Packet', 'veterinary visit packet', 'vet visit packet'],
   },
+  'linebreeding-map': {
+    label: 'Linebreeding Map',
+    terms: ['Linebreeding Map', 'linebreeding map', 'shared ancestor map'],
+  },
   // The Admin cluster. Hiding `admin` takes these four with it (`MODULE_OWNERS`), so each needs its
   // own words: a bare `workflow` would fire on every release note about CI, and `admin` alone would
   // miss the Prompts Directory line.

@@ -36,6 +36,7 @@ import {
 
 
 import { ColoredGenotypeDisplay } from './../ColoredGenotypeDisplay';
+import { LinebreedingMap } from '../LinebreedingMap';
 
 import { MAX_TREE_ZOOM, MIN_TREE_ZOOM, pedigreeGenerationLabel } from './pedigreeTypes';
 import type { PedigreeScreenModel } from './pedigreeTypes';
@@ -453,6 +454,13 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
 
   return (
     <>
+      <LinebreedingMap
+        slots={slots}
+        nodeCoords={nodeCoords}
+        stageRef={stageRef}
+        cardWidth={cardWidth}
+        cardHeight={cardHeight}
+      />
       {/* Scrollable Pinch-to-Zoom & Pan Bezier Pedigree Canvas */}
       <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl overflow-hidden">
         <div className="px-3 sm:px-4 py-2 border-b border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/55 flex flex-wrap items-center justify-between gap-2">
@@ -511,8 +519,8 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
               onClick={() => setDimUniqueAncestors((v) => !v)}
               title={
                 treeAnalysis?.hasConvergentAncestors
-                  ? 'Gray out unique (non-convergent) ancestors to spotlight repeated linebred ancestors'
-                  : 'No repeated linebred ancestors in this chart (will automatically dim unique ancestors when convergence exists)'
+                  ? 'Dim unique ancestors'
+                  : 'No repeated ancestors in this chart'
               }
               className={`min-h-[34px] px-2.5 rounded-lg border text-xs font-medium whitespace-nowrap transition-colors pbtn ${
                 isConvergenceDimmingActive
@@ -530,7 +538,7 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
                 type="button"
                 aria-pressed={showRegistrationFlags}
                 onClick={() => setShowRegistrationFlags((v) => !v)}
-                title="Highlight Gen 0–3 nodes in red when missing ARBA registration fields (tattoo, breed, variety, weight, DOB, or 3-gen lineage)"
+                title="Highlight Gen 0–3 nodes missing ARBA registration fields"
                 className={`min-h-[34px] px-2.5 rounded-lg border text-xs font-medium whitespace-nowrap transition-colors ${
                   showRegistrationFlags
                     ? treeAnalysis.blockingNodeCount > 0

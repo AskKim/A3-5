@@ -62,6 +62,7 @@ Earlier alpha releases predate this file; `IMPROVEMENTS.md` carries the full eng
 - Scoped Cache Reset is not in this build (`scoped-cache-reset` is switched off for now).
 - Rescue Bundle is not in this build (`rescue-bundle` is switched off for now).
 - Veterinary Visit Packet is not in this build (`vet-visit-packet` is switched off for now).
+- Linebreeding Map is not in this build (`linebreeding-map` is switched off for now).
 
 ## v0.1.0-alpha.3 - 2026-11-28
 
