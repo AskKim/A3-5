@@ -69,6 +69,7 @@ export const FRAMEWORK_MODULE_IDS = [
   'cage-cards',
   'binder-export',
   'report-dto',
+  'vet-visit-packet',
   'backup-vault',
   'ics-calendar',
   'ocr-parser',
@@ -139,6 +140,8 @@ export const MODULE_STATUS: Readonly<Record<AppModuleId, AppModuleStatus>> = Obj
   'cage-cards': HIDDEN,
   'binder-export': HIDDEN,
   'report-dto': HIDDEN,
+  // WO-66: Veterinary Visit Packet gets its own module id and ships hidden by default.
+  'vet-visit-packet': HIDDEN,
   'backup-vault': ACTIVE,
   'ics-calendar': ACTIVE,
   'ocr-parser': HIDDEN,
@@ -511,6 +514,14 @@ export const MODULE_MOUNTED_PANELS: Readonly<
     {
       modulePath: 'src/components/diagnostics/ScopedCacheResetPanel',
       exportName: 'ScopedCacheResetPanel',
+    },
+  ],
+  // WO-66: the Veterinary Visit Packet button and its builder leave the keeper build with this
+  // module's stub; `isModulePanelOn` drops the button at runtime while the module is hidden.
+  'vet-visit-packet': [
+    {
+      modulePath: 'src/components/VetPacketButton',
+      exportName: 'VetPacketButton',
     },
   ],
   // WO-64: photo watermark controls and overlay helper belong to the hidden `pedigree-cards`

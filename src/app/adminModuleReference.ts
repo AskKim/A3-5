@@ -694,6 +694,17 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     hideNote:
       'Hidden by Kim’s rule of 2026-12-27 for a new feature beyond a small quality-of-life item. No route: while hidden the Developer page cache recovery card omits the Scoped Cache Reset preview and button, and the panel module is stubbed out of the keeper build. Clearing is path-scoped and never deletes IndexedDB, OPFS or localStorage herd data.',
   },
+  'vet-visit-packet': {
+    id: 'vet-visit-packet',
+    title: 'Veterinary Visit Packet',
+    summary:
+      'A one-page printable vet summary on the animal profile with signalment, recent weights, active withdrawal holds and the last 14 days of care notes.',
+    suite: 'src/domain/__tests__/vetVisitPacket.test.ts',
+    evidence: 'tested',
+    hideEffect: 'launcher',
+    hideNote:
+      'Hidden by Kim’s rule; no route. Set `vet-visit-packet` ACTIVE in src/app/moduleHiderIds.ts. While hidden the profile omits the Vet Visit Packet button and the panel module is stubbed out of the keeper build.',
+  },
 };
 
 /** How each hide effect reads in the chart, and what it means. */
