@@ -74,7 +74,7 @@ describe('HerdSaleSheetModal', () => {
     expect(first).toContain('Briar Patch Homestead — Available Animals');
     expect(first).toContain('$150.00');
     expect(first).toContain('COI ');
-    expect(first).toContain('Kim · kim@example.org · (555) 234-5678');
+    expect(first).toContain('Kim · (555) 234-5678 · kim@example.org');
     expect(first).not.toContain('PRIVATE BARN NOTE');
 
     fireEvent.click(screen.getByLabelText('Include price'));
