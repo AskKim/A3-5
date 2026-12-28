@@ -57,7 +57,9 @@ export {
 
 export type ExternalImporterBindings = ReturnType<typeof useExternalImporterBindings>;
 
-const EXTERNAL_IMPORTER_DRAFT_KEY = 'external-importer:review';
+function externalImporterDraftKey(restoreAtIso: string | undefined): string {
+  return `external-importer:${restoreAtIso?.trim() || 'initial'}|review`;
+}
 
 interface ExternalImporterStagedFileMeta {
   fileName: string;
@@ -78,8 +80,8 @@ function isPlainRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 }
 
-function readExternalImporterReviewDraft(): ExternalImporterReviewDraft | null {
-  const raw = readFormDraft<unknown>(EXTERNAL_IMPORTER_DRAFT_KEY);
+function readExternalImporterReviewDraft(draftKey: string): ExternalImporterReviewDraft | null {
+  const raw = readFormDraft<unknown>(draftKey);
   if (!isPlainRecord(raw) || raw.version !== 1) return null;
   const stagedFiles = Array.isArray(raw.stagedFiles)
     ? raw.stagedFiles.flatMap((file) => {
@@ -175,7 +177,8 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
   ] = useExternalImporterSetup(snapshot, activeSpeciesName, availablePlatformIds);
 
   const platformBridge = usePlatformBridge();
-  const [restoredDraft] = useState(() => readExternalImporterReviewDraft());
+  const reviewDraftKey = externalImporterDraftKey(snapshot.settings.lastRestoreMeta?.restoredAtIso);
+  const [restoredDraft] = useState(() => readExternalImporterReviewDraft(reviewDraftKey));
   const [restoredFileSizes] = useState<Record<string, number>>(() =>
     Object.fromEntries(
       (restoredDraft?.stagedFiles ?? []).map((file) => [file.fileName, file.byteLength])
@@ -252,7 +255,7 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
     pendingLeaveKindRef.current = null;
     pendingBackStateRef.current = null;
     leaveApprovedRef.current = false;
-    clearFormDraft(EXTERNAL_IMPORTER_DRAFT_KEY);
+    clearFormDraft(reviewDraftKey);
     setDraftRestored(false);
     setStagedArchives([]);
     clearTableState();
@@ -521,7 +524,7 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
     setShowImportLifecycleList,
     setShowDiagnostics,
     () => {
-      clearFormDraft(EXTERNAL_IMPORTER_DRAFT_KEY);
+      clearFormDraft(reviewDraftKey);
       setDraftRestored(false);
       setLeaveWarningOpen(false);
     }
@@ -536,7 +539,7 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
 
   useEffect(() => {
     if (stagedArchives.length === 0) {
-      clearFormDraft(EXTERNAL_IMPORTER_DRAFT_KEY);
+      clearFormDraft(reviewDraftKey);
       return;
     }
     const stagedFiles = stagedArchives
@@ -548,7 +551,7 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
             : restoredFileSizes[archive.fileName] ?? 0,
       }))
       .filter((file) => file.fileName.length > 0);
-    writeFormDraft(EXTERNAL_IMPORTER_DRAFT_KEY, {
+    writeFormDraft(reviewDraftKey, {
       version: 1,
       stagedFiles,
       csvColumnMapping,
@@ -638,7 +641,7 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
     setLeaveWarningOpen(false);
     leaveApprovedRef.current = true;
     hasStagedWorkRef.current = false;
-    clearFormDraft(EXTERNAL_IMPORTER_DRAFT_KEY);
+    clearFormDraft(reviewDraftKey);
     setDraftRestored(false);
     setStagedArchives([]);
     clearTableState();

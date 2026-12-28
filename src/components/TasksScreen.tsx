@@ -330,9 +330,22 @@ export function TasksScreen({
 
   const toggleTask = async (task: WorkspaceTask) => {
     const wasDone = task.completed;
+    const liveTask = wasDone ? tasks.find((row) => row.id === task.id) : task;
+    if (wasDone && !liveTask) {
+      setHeldDoneTasks((prev) => {
+        if (!(task.id in prev)) return prev;
+        const next = { ...prev };
+        delete next[task.id];
+        return next;
+      });
+      setNoticeTaskId((prev) => (prev === task.id ? null : prev));
+      actionNotice.dismiss();
+      return;
+    }
+    const targetTask = liveTask ?? task;
     setBusyTaskId(task.id);
     try {
-      const res = await onToggleTaskCompleted(task);
+      const res = await onToggleTaskCompleted(targetTask);
       if (res === false) {
         setNoticeTaskId(task.id);
         actionNotice.showError(

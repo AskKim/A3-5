@@ -181,7 +181,8 @@ export function useBreedingBindings(props: BreedingScreenProps) {
   ] = useBreedingLoggerForm(males.length === 0, females.length === 0);
   const resolvedCurrency = normalizeCurrencyCode(settings?.currencyCode, 'USD');
   // Draft recovery for a half-typed pairing (not for editing a saved record).
-  const breedingDraftKey = `breeding-logger:${speciesProfile.name}`;
+  const restoreStamp = settings?.lastRestoreMeta?.restoredAtIso?.trim() || 'initial';
+  const breedingDraftKey = `breeding-logger:${restoreStamp}|${speciesProfile.name}`;
   const [breedingDraftRestored, setBreedingDraftRestored] = useState(false);
   const breedingDraftCheckedRef = useRef(false);
   useEffect(() => {

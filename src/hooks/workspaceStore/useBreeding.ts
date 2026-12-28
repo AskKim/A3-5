@@ -22,7 +22,7 @@ import type {
   BreedingRecord,
   PalpationResult,
 } from '../../domain/models';
-import type { BreedingOutcomePatch } from '../../domain/models/breedingOutcomePatch';
+import type { BreedingOutcomePatch, BreedingTaskOutcomeUndo } from '../../domain/models/breedingOutcomePatch';
 import {
   listBreedingLitterKits,
   listBreedingStillbornRecords,
@@ -78,6 +78,7 @@ export type BreedingTaskCheckoffAction = (
       weanedCount: number;
       notes?: string;
     }
+  | { kind: 'undo_recorded'; previous: BreedingTaskOutcomeUndo }
 ) & {
   /** The screen shows its own placed notice, so the page-wide banner stays quiet. */
   suppressStatusMessage?: boolean;
@@ -422,6 +423,63 @@ export async function completeBreedingTaskWithOutcomeAction(
     const notify = (message: string) => {
       if (!outcome.suppressStatusMessage) deps.notify(message);
     };
+
+    if (outcome.kind === 'undo_recorded') {
+      const currentTask = currentSnapshot.tasks.find((row) => row.id === task.id);
+      if (!currentTask) return true;
+      try {
+        const taskRev = deps.nextEntityRev(currentTask.id, currentTask._rev);
+        const reopenedTask: WorkspaceTask = {
+          ...currentTask,
+          completed: false,
+          _rev: taskRev,
+          updatedAt: ts,
+        };
+        await deps.adapter.saveTask(reopenedTask);
+        ops.push(
+          ...diffEntityFieldsToOperations({
+            entityType: 'task',
+            previous: currentTask,
+            next: reopenedTask,
+            deviceId: deps.deviceId,
+            nextCounter: deps.allocateNextLogicalCounter,
+            timestamp: ts,
+            recordRev: taskRev,
+          })
+        );
+        const linkedBreeding = currentTask.linkedBreedingId
+          ? currentSnapshot.breedings.find((b) => b.id === currentTask.linkedBreedingId)
+          : undefined;
+        if (linkedBreeding) {
+          const breedingRev = deps.nextEntityRev(linkedBreeding.id, linkedBreeding._rev);
+          const revertedBreeding: BreedingRecord = {
+            ...linkedBreeding,
+            ...outcome.previous,
+            _rev: breedingRev,
+            updatedAt: ts,
+          };
+          await deps.adapter.saveBreeding(revertedBreeding);
+          ops.push(
+            ...diffEntityFieldsToOperations({
+              entityType: 'breeding',
+              previous: linkedBreeding,
+              next: revertedBreeding,
+              deviceId: deps.deviceId,
+              nextCounter: deps.allocateNextLogicalCounter,
+              timestamp: ts,
+              recordRev: breedingRev,
+            })
+          );
+        }
+        await deps.recordOutboxOps(ops);
+        await deps.reloadFromAdapter();
+        notify(localSaveNotice('Task reopened.'));
+        return true;
+      } catch (err) {
+        deps.reportPersistenceFailure('revert breeding outcome task', err);
+        return false;
+      }
+    }
 
     try {
       const breeding = task.linkedBreedingId

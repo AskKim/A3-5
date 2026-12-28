@@ -11,8 +11,22 @@
  */
 
 import type { LitterOffspringDraft } from '../animalConflicts';
-import type { LitterWeightMilestone } from './herdRecords';
+import type { BreedingRecord, LitterWeightMilestone } from './herdRecords';
 import type { BreedingStatus, ServiceFeeDirection, UltrasoundResult } from './primitives';
+
+/** Outcome fields captured before a breeding-linked quick checkoff, for Undo. */
+export type BreedingTaskOutcomeUndo = Pick<
+  BreedingRecord,
+  | 'status'
+  | 'palpationResult'
+  | 'palpationDateIso'
+  | 'actualBirthDateIso'
+  | 'liveCount'
+  | 'stillbornCount'
+  | 'fosteredCount'
+  | 'weanedCount'
+  | 'weanedDateIso'
+>;
 
 /** Patch applied to a breeding record when a litter outcome is saved. */
 export interface BreedingOutcomePatch {

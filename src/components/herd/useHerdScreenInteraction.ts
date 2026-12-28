@@ -11,7 +11,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { FIRST_ANIMAL_DOOR_KEY } from '../../domain/models';
 import type { Animal } from '../../domain/models';
-import { animalEditorDraftKey, listFormDrafts } from '../../domain/models/helpers';
+import { animalEditorDraftKey, clearFormDraft, listFormDrafts } from '../../domain/models/helpers';
 import { getSafeSessionStorage } from '../../app/ports/storageProbes';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 import type { HerdScreenStore } from '../herdScreenStoreProps';
@@ -55,7 +55,14 @@ export function useHerdScreenInteraction(
         if (data.version !== undefined && data.version !== 2) return false;
         if (data.fields.length !== 38 && data.fields.length !== 31) return false;
         const idPart = entry.key.slice(keyPrefix.length);
-        return idPart === 'new' || animals.some((animal) => animal.id === idPart);
+        if (idPart === 'new') return true;
+        const animal = animals.find((item) => item.id === idPart);
+        if (!animal) return false;
+        if (animal.deletedAtIso) {
+          clearFormDraft(entry.key);
+          return false;
+        }
+        return true;
       }
     );
     const newest = drafts[0];
@@ -85,7 +92,8 @@ export function useHerdScreenInteraction(
       return;
     }
     const animal = animals.find((item) => item.id === pendingAnimalDraft.animalId);
-    if (!animal) {
+    if (!animal || animal.deletedAtIso) {
+      if (animal?.deletedAtIso) clearFormDraft(pendingAnimalDraft.key);
       refreshPendingAnimalDraft();
       return;
     }
