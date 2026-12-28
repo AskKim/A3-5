@@ -190,6 +190,5 @@ export {
   archivePhotoPlacement,
   buildArchivePhotoEntries,
   decodeArchivePhotoPayload,
-  extensionForMime,
   selectArchivePhotos,
 };

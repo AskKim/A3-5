@@ -20,7 +20,7 @@ export interface BenchLastEntryTemplate {
   savedAt: string;
 }
 
-export interface BenchSessionSnapshot {
+interface BenchSessionSnapshot {
   version: 1;
   species: string;
   dateKey: string; // Local YYYY-MM-DD
@@ -28,7 +28,7 @@ export interface BenchSessionSnapshot {
   lastEntry?: BenchLastEntryTemplate;
 }
 
-export const BENCH_SESSION_KEY_PREFIX = 'pedigree.benchSession.v1.';
+const BENCH_SESSION_KEY_PREFIX = 'pedigree.benchSession.v1.';
 const VALID_WEIGHT_UNITS: ReadonlySet<string> = new Set<WeightUnit>([
   'lbs_oz',
   'lbs_oz_hash',
@@ -45,7 +45,7 @@ export function getBenchSessionStorageKey(species: string): string {
   return `${BENCH_SESSION_KEY_PREFIX}${normalizeSpeciesKey(species)}`;
 }
 
-export function createEmptyBenchSession(species: string, dateKey: string): BenchSessionSnapshot {
+function createEmptyBenchSession(species: string, dateKey: string): BenchSessionSnapshot {
   return {
     version: 1,
     species: species.trim(),
@@ -81,7 +81,7 @@ function sanitizeLastEntry(raw: unknown): BenchLastEntryTemplate | undefined {
   return template;
 }
 
-export interface LoadedBenchSession {
+interface LoadedBenchSession {
   snapshot: BenchSessionSnapshot;
   isPriorDayPrompt: boolean;
   storedDateKey: string | null;
@@ -260,7 +260,7 @@ export function computeWeightDeltaSummary(
   };
 }
 
-export interface PreviousWeightEntry {
+interface PreviousWeightEntry {
   weightGrams: number;
   dateIso: string;
   sameDay: boolean;

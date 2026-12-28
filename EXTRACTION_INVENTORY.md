@@ -549,14 +549,15 @@ All legacy browser/worker storage modules are classified `pedigree-domain` in Ph
 
 - `src/storage/offThreadWorkerClient.ts` — `pedigree-domain` — Main-thread Web Worker RPC client with fallback.
 - `src/storage/opfsStorage.ts` — `pedigree-domain` — OPFS `/tmp`, `/backups`, `/cold` vault manager and IDB rescue dumps.
-- `src/storage/opfsNamespaceAndCanary.ts` — `pedigree-domain` — Re-export barrel for the OPFS namespace lock, vault index, export canary, rescue dump and inspection concerns under `opfsNamespaceAndCanary/`.
-- `src/storage/opfsNamespaceAndCanary/shared.ts` — `pedigree-domain` — Shared helpers (UTF-8 byte length, compact stamp, ISO date validation, sort).
-- `src/storage/opfsNamespaceAndCanary/pruneWarning.ts` — `pedigree-domain` — Backup-sync prune warning state.
-- `src/storage/opfsNamespaceAndCanary/namespaceLock.ts` — `pedigree-domain` — OPFS namespace lock and effective storage policy.
-- `src/storage/opfsNamespaceAndCanary/vault.ts` — `pedigree-domain` — Vault index, retention, save and import.
-- `src/storage/opfsNamespaceAndCanary/canary.ts` — `pedigree-domain` — Idle background export canary.
-- `src/storage/opfsNamespaceAndCanary/rawDump.ts` — `pedigree-domain` — IndexedDB rescue dumps.
-- `src/storage/opfsNamespaceAndCanary/inspection.ts` — `pedigree-domain` — Read-only namespace inspection.
+- `src/storage/opfsNamespaceAndCanary.ts` — `pedigree-domain` — Re-export barrel for the OPFS namespace lock, vault index, export canary, rescue dump and inspection concerns under `opfs/`.
+- `src/storage/opfs/index.ts` — `pedigree-domain` — Public barrel re-exporting the OPFS namespace lock, vault index, export canary, rescue dump and inspection concerns.
+- `src/storage/opfs/shared.ts` — `pedigree-domain` — Shared helpers (UTF-8 byte length, compact stamp, ISO date validation, sort).
+- `src/storage/opfs/pruneWarning.ts` — `pedigree-domain` — Backup-sync prune warning state.
+- `src/storage/opfs/namespaceLock.ts` — `pedigree-domain` — OPFS namespace lock and effective storage policy.
+- `src/storage/opfs/vault.ts` — `pedigree-domain` — Vault index, retention, save and import.
+- `src/storage/opfs/canary.ts` — `pedigree-domain` — Idle background export canary.
+- `src/storage/opfs/rawDump.ts` — `pedigree-domain` — IndexedDB rescue dumps.
+- `src/storage/opfs/inspection.ts` — `pedigree-domain` — Read-only namespace inspection.
 - `src/storage/opfsTempStream.ts` — `pedigree-domain` — Streaming OPFS temporary export writer facade over `@engine/storage/opfsStream`.
 - `src/storage/p2pLanChannel.ts` — `pedigree-domain` — WebRTC DataChannel peer sync facade over `@engine/storage/lanWebRtcTransport`.
 - `src/storage/passphraseCrypto.ts` — `pedigree-domain` — WebCrypto PBKDF2 + AES-256-GCM passphrase encryption facade over `@engine/primitives/crypto`.
