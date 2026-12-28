@@ -144,8 +144,8 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
                   value={subject.id}
                   candidates={animals}
                   groups={subjectGroups}
-                  emptySearchHint="Check the spelling or clear the search to see your chart again."
-                  placeholder="Search name or ear ID..."
+                  emptySearchHint="Check the spelling or clear the search."
+                  placeholder="Search name or ID..."
                   onChange={handleSelectRootFromDropdown}
                 />
               </div>
@@ -402,7 +402,7 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
         })()}
 
         <p className="text-[11px] text-[var(--workspace-muted)] sm:text-xs">
-          Set an animal's own parents in Herd → the animal → Edit → Parents → {parentLabels.sire} / {parentLabels.dam} → Save {speciesProfile.name} (above "More details (optional) — genetics, registry numbers and notes"); a logged breeding fills the parents of the kits it creates at kindling, never the adult's own.
+          Set an animal's own parents in Herd → the animal → Edit → Parents → {parentLabels.sire} / {parentLabels.dam} → Save {speciesProfile.name} "More details (optional) — genetics, registry numbers and notes"; a logged breeding fills the parents of the kits it creates at kindling, never the adult's own.
         </p>
 
         {/*

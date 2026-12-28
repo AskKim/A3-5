@@ -7,18 +7,18 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1105
+- **Total Non-Test Source Modules:** 1107
 - **Reusable Framework (non-content-specific):** 111 (10.0%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 19
-- **Content-Specific Modules:** 994 (90.0%)
-  - Domain Engines (`src/domain/`): 256
+- **Content-Specific Modules:** 996 (90.0%)
+  - Domain Engines (`src/domain/`): 257
   - App Composition & Configs (`src/app/`): 65
   - Storage Adapters & Workers (`src/storage/`): 58
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 119
-  - UI Screens & Modals (`src/components/`): 490
+  - UI Screens & Modals (`src/components/`): 491
   - Root Entry & Styles (`src/`): 5
 
 ```bash
@@ -164,9 +164,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (994)
+## 2. Content-Specific Modules (996)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (256)
+### Domain Engines & Compatibility Facades (`src/domain/`) (257)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -223,6 +223,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/csvExport.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/dataHealthCheck.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/deepLinkRoutes.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/descendantTree.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/developmentGuardrails.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/deviceCapability.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/economicsLedger.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -690,7 +691,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/workspaceStoreConcerns.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceStoreTypes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (490)
+### Content-Specific UI Screens & Modals (`src/components/`) (491)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -788,6 +789,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/ColorGeneticsNotice.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/ConfirmDeletePrompt.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/CrashErrorBoundary.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/Descendants.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/dev/syncConflictHarness.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/DevBuildBanner.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/DeveloperRescueLink.tsx` | Content-specific React screen, panel, or modal component. |

@@ -183,6 +183,10 @@ export const MODULE_CHANGELOG_COPY: Readonly<
     label: 'Linebreeding Map',
     terms: ['Linebreeding Map', 'linebreeding map', 'shared ancestor map'],
   },
+  descendants: {
+    label: 'Descendants',
+    terms: ['Descendant Poster'],
+  },
   ownership: {
     label: 'Ownership',
     terms: ['Co-Ownership', 'co-owned', 'stud service'],
