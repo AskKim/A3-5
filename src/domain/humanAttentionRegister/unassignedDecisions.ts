@@ -71,7 +71,7 @@ export const UNASSIGNED_DECISION_REGISTER_ITEMS = [
         action: 'Choose tombstone retention, field-level snapshot merge, delete-vs-edit rule, and confirm smallest-spelling breed folding.',
         doneWhen: 'Deleted records stay deleted across snapshot merges and delete/edit collisions have a keeper-visible rule.',
         tier: 'soft',
-        evidence: [{ path: 'src/domain/syncAndExports.ts', contains: 'compareMergeRecords' }],
+        evidence: [{ path: 'src/domain/syncAndExports/shared.ts', contains: 'compareMergeRecords' }],
       },
       {
         id: 'decision-sync-retention-unexported-cap',
