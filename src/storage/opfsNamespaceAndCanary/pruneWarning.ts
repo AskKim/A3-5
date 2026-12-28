@@ -147,12 +147,6 @@ export function recordOpfsPruneSyncWarning(
       if (isQuotaExceededError(err)) reportStorageWriteFailure('save sync warning', err);
     }
   }
-  logDiagnosticEvent({
-    level: 'warn',
-    category: 'storage',
-    message: retained
-      ? `Retained ${newCount} expiring OPFS backup(s) locally after Backup Sync offload failed (${reason}): ${lastItem.fileName}`
-      : `Pruned ${newCount} expiring OPFS backup(s) without sync offload (${reason}): ${lastItem.fileName}`,
-  });
+  logDiagnosticEvent({ level: 'warn', category: 'storage', message: retained ? `Retained ${newCount} expiring OPFS backup(s) locally after Backup Sync offload failed (${reason}): ${lastItem.fileName}` : `Pruned ${newCount} expiring OPFS backup(s) without sync offload (${reason}): ${lastItem.fileName}` });
 }
 
