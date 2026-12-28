@@ -42,7 +42,7 @@ const CORE_FILES_THAT_MUST_NAME_BOTH_FIELDS = [
   'src/domain/models/herdRecords.ts',
   'src/storage/sqliteRowWriters.ts',
   'src/domain/workspaceBackupParsing.ts',
-  'src/components/herd/AnimalProfileView.tsx',
+  'src/components/herd/animalProfile/AnimalProfileHeader.tsx',
 ] as const;
 
 /**
