@@ -30,6 +30,7 @@ import { SpeciesShowResultsEditor } from './speciesDashboard/SpeciesShowResultsE
 import { SpeciesShowFieldsGrid } from './speciesDashboard/SpeciesShowFieldsGrid';
 import { SpeciesShowFooter } from './speciesDashboard/SpeciesShowFooter';
 import { CertificateLightbox } from './speciesDashboard/CertificateLightbox';
+import { ShowsTransferCard } from './shows/ShowsTransferCard';
 import {
   AnimalWithdrawalEvaluation,
   buildWithdrawalByAnimalMap,
@@ -544,6 +545,15 @@ export function ShowsScreen({
           Back to {speciesProfile.name} Hub
         </button>
       </div>
+
+      <ShowsTransferCard
+        shows={shows}
+        animals={animals}
+        speciesName={speciesProfile.name}
+        workspaceName={settings.workspaceName}
+        today={today}
+        onSaveShow={onSaveShow}
+      />
 
       <section className="shw bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-5 space-y-4">
         <SpeciesShowsHeader

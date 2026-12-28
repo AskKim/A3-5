@@ -128,14 +128,14 @@ export function sanitizeShowELegAttachment(raw: unknown): ShowELegAttachment | n
 
   return {
     id: rawId && isSafeRecordKey(rawId) ? rawId : generateUuid(),
-    fileName: sanitizeSingleLineText(obj.fileName || 'e-leg-certificate', 260) || 'e-leg-certificate',
-    mimeType: sanitizeSingleLineText(obj.mimeType || 'image/webp', 80) || 'image/webp',
+    fileName: sanitizeSingleLineText(obj.fileName, 260) || 'e-leg-certificate',
+    mimeType: sanitizeSingleLineText(obj.mimeType, 80) || 'image/webp',
     width: finiteNonNegInt(obj.width, 32_768),
     height: finiteNonNegInt(obj.height, 32_768),
     storedBytes: finiteNonNegInt(obj.storedBytes, 50_000_000),
     thumbnailDataUrl: resolvedThumb,
     dataUrl: resolvedDataUrl,
-    caption: sanitizeSingleLineText(obj.caption || '', 240) || undefined,
+    caption: sanitizeSingleLineText(obj.caption, 240) || undefined,
     addedAtIso:
       typeof obj.addedAtIso === 'string' && obj.addedAtIso.trim()
         ? sanitizeSingleLineText(obj.addedAtIso, 48)
@@ -153,7 +153,7 @@ function hasMeaningfulShowResult(result: ShowAnimalResult): boolean {
       result.legsEarned > 0 ||
       (result.pointsEarned ?? 0) > 0 ||
       (result.legCertificateNumber || '').trim() ||
-      (result.awardNotes || '').trim() ||
+      (result.importShowName || result.importShowAward || result.awardNotes || '').trim() ||
       result.eLegAttachments.length > 0
   );
 }
@@ -187,19 +187,23 @@ export function normalizeShowResults(
     }
 
     const points = finiteNonNegPoints(obj.pointsEarned);
-    const judgeName = sanitizeSingleLineText(obj.judgeName || '', 120);
-    const certNo = sanitizeSingleLineText(obj.legCertificateNumber || '', 80);
-    const awardNotes = sanitizeSingleLineText(obj.awardNotes || '', 240);
+    const judgeName = sanitizeSingleLineText(obj.judgeName, 120);
+    const certNo = sanitizeSingleLineText(obj.legCertificateNumber, 80);
+    const awardNotes = sanitizeSingleLineText(obj.awardNotes, 240);
+    const importShowName = sanitizeSingleLineText(obj.importShowName, 160) || undefined;
+    const importShowAward = sanitizeSingleLineText(obj.importShowAward, 160) || undefined;
 
     const normalized: ShowAnimalResult = {
       animalId,
-      classPlacement: sanitizeSingleLineText(obj.classPlacement || '', 120),
+      classPlacement: sanitizeSingleLineText(obj.classPlacement, 120),
       awards: normalizeShowAwards(obj.awards),
       judgeName: judgeName || undefined,
-      judgeNotes: sanitizePlainText(obj.judgeNotes || '', 4_000).trim(),
+      judgeNotes: sanitizePlainText(obj.judgeNotes, 4_000).trim(),
       legsEarned: finiteNonNegInt(obj.legsEarned, 20),
       pointsEarned: points > 0 ? points : undefined,
       legCertificateNumber: certNo || undefined,
+      importShowName,
+      importShowAward,
       ...(awardNotes ? { awardNotes } : {}),
       eLegAttachments,
     };
@@ -244,25 +248,21 @@ export function computeShowLegDeltas(
   prevResults: ShowAnimalResult[] | undefined,
   nextResults: ShowAnimalResult[] | undefined
 ): Map<string, number> {
-  const prevByAnimal = new Map<string, number>();
-  for (const r of prevResults ?? []) {
-    if (!r.animalId) continue;
-    prevByAnimal.set(r.animalId, (prevByAnimal.get(r.animalId) || 0) + finiteNonNegInt(r.legsEarned, 20));
-  }
-
-  const nextByAnimal = new Map<string, number>();
-  for (const r of nextResults ?? []) {
-    if (!r.animalId) continue;
-    nextByAnimal.set(r.animalId, (nextByAnimal.get(r.animalId) || 0) + finiteNonNegInt(r.legsEarned, 20));
-  }
-
-  const allIds = new Set<string>([...prevByAnimal.keys(), ...nextByAnimal.keys()]);
-  const deltas = new Map<string, number>();
-  for (const animalId of allIds) {
-    const delta = (nextByAnimal.get(animalId) || 0) - (prevByAnimal.get(animalId) || 0);
-    if (delta !== 0) {
-      deltas.set(animalId, delta);
+  const countLegs = (rows?: ShowAnimalResult[]) => {
+    const byAnimal = new Map<string, number>();
+    for (const r of rows ?? []) {
+      if (r.animalId) {
+        byAnimal.set(r.animalId, (byAnimal.get(r.animalId) || 0) + finiteNonNegInt(r.legsEarned, 20));
+      }
     }
+    return byAnimal;
+  };
+  const prevByAnimal = countLegs(prevResults);
+  const nextByAnimal = countLegs(nextResults);
+  const deltas = new Map<string, number>();
+  for (const animalId of new Set([...prevByAnimal.keys(), ...nextByAnimal.keys()])) {
+    const delta = (nextByAnimal.get(animalId) || 0) - (prevByAnimal.get(animalId) || 0);
+    if (delta !== 0) deltas.set(animalId, delta);
   }
   return deltas;
 }
