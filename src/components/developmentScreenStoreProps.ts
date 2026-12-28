@@ -102,11 +102,7 @@ export function buildDevelopmentScreenProps(
     onSeedAllSpecies: () => {
       void store.addSampleData(PREDEFINED_SPECIES_PRESETS.map((preset) => preset.name));
     },
-    onClearAllRecords: () => {
-      void store.clearAllRecordsKeepSpecies();
-    },
-    onRestoreFactoryDefaults: () => {
-      void store.restoreFactoryDefaults();
-    },
+    onClearAllRecords: () => store.clearAllRecordsKeepSpecies(),
+    onRestoreFactoryDefaults: () => store.restoreFactoryDefaults(),
   };
 }

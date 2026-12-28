@@ -216,7 +216,7 @@ Wording and field choices on the Herd screen and the Shows and E-Legs screens.
 - **done when:** The hint, the accessible name and the matched fields agree, and the no-match state offers a clear path for every active filter.
 - **note:** Raised by the 2026-12-15 Herd screen keeper walk; the missing visible label is already in the 2026-12-15 keyboard pass finding.
 - **evidence:**
-  - `src/components/HerdScreen.tsx` :: Search ${speciesProfile.name} by name
+  - `src/components/herd/HerdScreenView.tsx` :: Search ${speciesProfile.name} by name
   - `docs/app/admin/KEEPER_WALK_HERD_2026-12-15.md` :: decision-herd-search-copy
 
 ### Settle what earns Grand Champion status and what the award words mean

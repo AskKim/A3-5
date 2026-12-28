@@ -168,7 +168,9 @@ describe('Wiped-recovery actions', () => {
     };
 
     await act(async () => {
-      await view.result.current.startFreshAfterWipedRecovery();
+      await expect(view.result.current.startFreshAfterWipedRecovery()).rejects.toThrow(
+        'database locked'
+      );
     });
 
     adapter.initialize = original;
