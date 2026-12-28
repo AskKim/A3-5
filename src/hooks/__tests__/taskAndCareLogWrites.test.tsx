@@ -23,31 +23,11 @@ import 'fake-indexeddb/auto';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { CareLog, WorkspaceTask } from '../../domain/models';
-import { makeAnimal, makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
+import { makeAnimal, makeEmptySnapshot, makeTask} from '../../domain/__tests__/testFixtures';
 import { useWorkspaceStore } from '../useWorkspaceStore';
 import { createMemoryStorageAdapter } from './support/memoryStorageAdapter';
 
 const TS = '2026-01-15T12:00:00.000Z';
-
-function makeTask(overrides: Partial<WorkspaceTask> = {}): WorkspaceTask {
-  return {
-    id: 'task-1',
-    species: 'Rabbit',
-    title: 'Clean nestbox',
-    category: 'Nestbox',
-    priority: 'Normal',
-    startDateIso: '',
-    dueDateIso: '2026-12-01',
-    linkedAnimalId: '',
-    linkedAnimalName: '',
-    linkedBreedingId: '',
-    completed: false,
-    _rev: 1,
-    createdAt: TS,
-    updatedAt: TS,
-    ...overrides,
-  };
-}
 
 function makeCareLog(overrides: Partial<CareLog> = {}): CareLog {
   return {

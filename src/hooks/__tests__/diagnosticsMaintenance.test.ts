@@ -2,7 +2,7 @@
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { AnimalPhoto, WorkspaceSnapshot } from '../../domain/models';
-import { makeAnimal, makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
+import { makeAnimal, makeEmptySnapshot, makePhoto} from '../../domain/__tests__/testFixtures';
 import { BoundedPhotoDataCache } from '../../storage/photoHydration';
 import { createSliceCorePorts, type SliceCorePorts } from '../workspaceStore/slicePorts';
 import {
@@ -33,28 +33,6 @@ vi.mock('../../storage/crashLogger', async (importOriginal) => {
 afterEach(() => cleanup());
 
 const TS = '2026-02-01T00:00:00.000Z';
-
-function makePhoto(id: string, animalId: string, overrides: Partial<AnimalPhoto> = {}): AnimalPhoto {
-  return {
-    id,
-    species: 'Rabbit',
-    animalId,
-    isPrimary: false,
-    sortOrder: 0,
-    caption: '',
-    originalFileName: `${id}.jpg`,
-    mimeType: 'image/jpeg',
-    width: 100,
-    height: 100,
-    originalBytes: 1000,
-    storedBytes: 400,
-    thumbnailDataUrl: 'data:image/jpeg;base64,AAAA',
-    dataUrl: 'data:image/jpeg;base64,AAAA',
-    createdAt: TS,
-    updatedAt: TS,
-    ...overrides,
-  };
-}
 
 function createDeps(snapshot: WorkspaceSnapshot | null) {
   const notices: string[] = [];
