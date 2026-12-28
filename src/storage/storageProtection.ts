@@ -75,6 +75,36 @@ export function clearStorageFullKnown(): void {
   writeStored(STORAGE_FULL_MARKER_KEY);
 }
 
+/**
+ * Keeper-facing warning for an iPhone shell with no native storage port: the browser store is the
+ * only durable-ish copy and iOS may erase it. Plain words so the keeper understands the risk.
+ */
+export const IOS_STORAGE_BRIDGE_MISSING_MESSAGE =
+  'Saved data on this iPhone can be erased by iOS at any time. Keep an export or a backup copy.';
+
+/** Scoped marker so the iOS missing-bridge warning survives a reload without throwing. */
+const IOS_STORAGE_BRIDGE_MISSING_MARKER_KEY = scopeStorageKey('ios_storage_bridge_missing');
+
+/** Reads the persisted iOS missing-bridge marker; blocked storage reads false and never throws. */
+export function readIosStorageBridgeMissingKnown(): boolean {
+  return readStored(IOS_STORAGE_BRIDGE_MISSING_MARKER_KEY) === '1';
+}
+
+/** Persists the iOS missing-bridge marker; blocked storage writes are swallowed. */
+export function writeIosStorageBridgeMissingKnown(): void {
+  writeStored(IOS_STORAGE_BRIDGE_MISSING_MARKER_KEY, '1');
+}
+
+/** Clears the persisted iOS missing-bridge marker. */
+export function clearIosStorageBridgeMissingKnown(): void {
+  writeStored(IOS_STORAGE_BRIDGE_MISSING_MARKER_KEY);
+}
+
+/** Resets the in-memory and persisted iOS missing-bridge state for tests. */
+export function resetIosStorageBridgeMissingForTests(): void {
+  clearIosStorageBridgeMissingKnown();
+}
+
 /** Native container metadata re-exported for callers of this module. */
 export type NativeContainerInfo = PlatformContainerInfo;
 
