@@ -237,6 +237,8 @@ describe('hidden module stubs', () => {
       'ScopedCacheResetPanel',
       // WO-66: the Veterinary Visit Packet button is stubbed out of the keeper build.
       'VetPacketButton',
+      // WO-67: the Linebreeding Map layer is stubbed out of the keeper build.
+      'LinebreedingMap',
       // WO-64: Photo Watermark controls and their overlay helper follow the hidden `pedigree-cards`
       // module that already owns the shareable card and breeder showcase.
       'Watermark',
