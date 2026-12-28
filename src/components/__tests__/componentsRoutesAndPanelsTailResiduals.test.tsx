@@ -203,6 +203,26 @@ const judgeProps = (overrides: Partial<JudgeShowsTabProps> = {}): JudgeShowsTabP
     runKeyLocked: async (_key: string, fn: () => unknown) => ({ skipped: false, value: await fn() }),
   } as unknown as JudgeShowsTabProps['actionLock'],
   activeTab: 'assignments',
+  quickFilterCounts: { all: 1, pendingContract: 0, unpaidFee: 0 },
+  summary: {
+    yearLabel: '2026',
+    totalAssignments: 1,
+    upcomingAssignmentsCount: 0,
+    pendingBidsCount: 0,
+    unsignedContractsCount: 0,
+    completedShowsCount: 0,
+    totalClubsCount: 0,
+    totalMiles: 0,
+    mileageAllowanceCents: 0,
+    grossFeesCents: 0,
+    totalExpensesCents: 0,
+    pendingReimbursementCents: 0,
+    unpaidFeesCents: 0,
+    taxDeductibleExpensesCents: 0,
+    netJudgingEarningsCents: 0,
+  },
+  quickFilterMode: 'all',
+  setQuickFilterMode: vi.fn(),
   bidStatusFilter: 'all',
   confirmDeleteAssignmentId: null,
   contractStatusFilter: 'all',
@@ -355,7 +375,7 @@ describe('HerdBulkActionBar refusals', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Move to Archived/ }));
 
-    expect(spy.archiveAnimals).toHaveBeenCalledWith(['a-1', 'a-2'], true);
+    expect(spy.archiveAnimals).toHaveBeenCalledWith(['a-1', 'a-2'], true, expect.any(Function));
     expect(spy.setCheckedIds).toHaveBeenCalledWith([]);
     // Otherwise the next selection opens with a red "Confirm Delete" one click away.
     expect(spy.setConfirmBatchDelete).toHaveBeenCalledWith(false);

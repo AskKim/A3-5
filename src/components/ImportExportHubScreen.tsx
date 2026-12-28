@@ -126,6 +126,13 @@ interface ImportExportHubScreenProps {
     optimizedPhotos?: AnimalPhoto[],
     conflictSelections?: ConflictSelectionMap
   ) => Promise<PlatformImportApplySummary | void>;
+  onRollbackImportBatch?: (batchId: string) => Promise<{
+    ok: boolean;
+    removedCount: number;
+    keptBecauseReferenced: Array<{ id: string; name: string; reason: string }>;
+    alreadyUndone?: boolean;
+    error?: string;
+  }>;
   /** Resolves with the import summary lines, when the import produced them. */
   onImportJson: (jsonText: string, mode: 'merge' | 'replace') => Promise<string[] | undefined>;
   onImportBackupArchive: (
@@ -185,6 +192,7 @@ export function ImportExportHubScreen({
   recordBackupExport,
   onUpdateSettings,
   onApplyPlatformImport,
+  onRollbackImportBatch,
   onImportJson,
   onImportBackupArchive,
   onImportDeltaOperations,
@@ -586,6 +594,8 @@ export function ImportExportHubScreen({
           activeSpeciesName,
           deviceCapability,
           onApplyPlatformImport,
+          onRollbackImportBatch,
+          snapshot,
         }}
       />
       {/* =================================================================== */}
@@ -626,6 +636,11 @@ export function ImportExportHubScreen({
           if (onDeleteColdStoreBundle) {
             await onDeleteColdStoreBundle(coldKey);
           }
+        }}
+        onPeekArchive={async (coldKey) => {
+          const { loadOpfsColdBundle } = await import('../app/ports/opfsStorage');
+          const loaded = await loadOpfsColdBundle(coldKey, settings);
+          return loaded?.unpacked ?? null;
         }}
       />
 

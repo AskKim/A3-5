@@ -21,7 +21,7 @@
  * hidden.
  */
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { Award, Loader2, Plus, Upload } from 'lucide-react';
+import { Award, Check, Loader2, Plus, Upload } from 'lucide-react';
 import { HubPageHeader } from './HubPageHeader';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
@@ -46,6 +46,14 @@ import {
   MAX_SHOW_ELEG_ATTACHMENTS_PER_RESULT,
   type AnimalELegVaultItem,
 } from '../domain/showResults';
+import {
+  countELegVaultFilterRows,
+  rowMatchesELegVaultFilter,
+  validateELegAttachmentIntegrity,
+  type ELegAttachmentCheckResult,
+  type ELegCheckable,
+  type ELegVaultFilter,
+} from '../domain/eLegFilters';
 
 export interface ELegsScreenProps {
   animals: Animal[];
@@ -78,6 +86,8 @@ interface LegRow {
   judgeNames: string[];
   certificateNumbers: string[];
   attachments: AnimalELegVaultItem[];
+  legChecks: ELegCheckable[];
+  attachmentChecks: Record<string, ELegAttachmentCheckResult>;
 }
 
 /** True for one word that looks like a certificate number (for example `E-48219`). */
@@ -102,16 +112,37 @@ function splitJudgeOrCertificate(raw: string): {
   return { judgeName: judgeWords.join(' '), certificateNumbers };
 }
 
+const attachmentCheckCache = new WeakMap<ShowELegAttachment, ELegAttachmentCheckResult>();
+
+function checkAttachmentIntegrityOnce(att: ShowELegAttachment): ELegAttachmentCheckResult {
+  const cached = attachmentCheckCache.get(att);
+  if (cached) return cached;
+  const result = validateELegAttachmentIntegrity(att);
+  attachmentCheckCache.set(att, result);
+  return result;
+}
+
 function buildLegRows(
   animals: Animal[],
   shows: ShowEvent[],
   careLogs: CareLog[]
 ): LegRow[] {
+  const showLegLogsByAnimal = new Map<string, CareLog[]>();
+  for (const log of careLogs) {
+    if (!log.showLegEarned || log.type !== 'Show / Leg') continue;
+    const list = showLegLogsByAnimal.get(log.animalId);
+    if (list) list.push(log);
+    else showLegLogsByAnimal.set(log.animalId, [log]);
+  }
+
   return animals.map((animal) => {
     const summary = computeAnimalShowSummary(animal, shows, careLogs);
     const judgeNames: string[] = [];
     const judgeSeen = new Set<string>();
     const certificateNumbers: string[] = [];
+    const certSeen = new Set<string>();
+    const legChecks: ELegCheckable[] = [];
+    const attachmentChecks: Record<string, ELegAttachmentCheckResult> = {};
     for (const entry of summary.entries) {
       const judge = (entry.result?.judgeName || '').trim();
       if (judge) {
@@ -121,30 +152,67 @@ function buildLegRows(
           judgeNames.push(judge);
         }
       }
-      const cert = (entry.result?.legCertificateNumber || '').trim();
-      if (cert && !certificateNumbers.includes(cert)) {
+      const rawCert = entry.result?.legCertificateNumber ?? '';
+      const cert = rawCert.trim();
+      if (cert && !certSeen.has(cert)) {
+        certSeen.add(cert);
         certificateNumbers.push(cert);
+      }
+      if (entry.result) {
+        const atts = entry.result.eLegAttachments ?? [];
+        let validPhotoCount = 0;
+        for (const att of atts) {
+          const check = checkAttachmentIntegrityOnce(att);
+          attachmentChecks[`${entry.showId}-${att.id}`] = check;
+          if (check.valid) validPhotoCount += 1;
+        }
+        const isEarnedOrDocumented =
+          entry.result.legsEarned > 0 || atts.length > 0 || Boolean(cert);
+        if (isEarnedOrDocumented) {
+          const slotCount = Math.max(1, Math.min(20, Math.floor(entry.result.legsEarned || 0)));
+          for (let slot = 0; slot < slotCount; slot += 1) {
+            legChecks.push({
+              certificateNumber: rawCert,
+              hasValidPhoto: slot < validPhotoCount,
+            });
+          }
+        }
       }
     }
     // A leg logged on this screen keeps its typed judge or certificate number in the leg entry's
     // title, never its note; read that title here so the row shows it beside show-result values.
-    for (const log of careLogs) {
-      if (log.animalId !== animal.id || !log.showLegEarned || log.type !== 'Show / Leg') continue;
+    const animalLegLogs = showLegLogsByAnimal.get(animal.id) ?? [];
+    for (const log of animalLegLogs) {
       const label = (log.title || '').trim();
-      if (!label || label === 'Show leg' || label === `Show leg — ${animal.name}`) continue;
-      const { judgeName, certificateNumbers: legCerts } = splitJudgeOrCertificate(label);
-      if (judgeName) {
-        const key = judgeName.toLowerCase();
-        if (!judgeSeen.has(key)) {
-          judgeSeen.add(key);
-          judgeNames.push(judgeName);
+      let legCerts: string[] = [];
+      if (label && label !== 'Show leg' && label !== `Show leg — ${animal.name}`) {
+        const parsed = splitJudgeOrCertificate(label);
+        legCerts = parsed.certificateNumbers;
+        if (parsed.judgeName) {
+          const key = parsed.judgeName.toLowerCase();
+          if (!judgeSeen.has(key)) {
+            judgeSeen.add(key);
+            judgeNames.push(parsed.judgeName);
+          }
+        }
+        for (const cert of legCerts) {
+          if (cert && !certSeen.has(cert)) {
+            certSeen.add(cert);
+            certificateNumbers.push(cert);
+          }
         }
       }
-      for (const cert of legCerts) {
-        if (cert && !certificateNumbers.includes(cert)) {
-          certificateNumbers.push(cert);
-        }
-      }
+      legChecks.push({
+        certificateNumber: legCerts[0] ?? '',
+        hasValidPhoto: false,
+      });
+    }
+    // Account for imported legs not yet backed by a show result or care log entry.
+    for (let i = legChecks.length; i < summary.effectiveLegs; i += 1) {
+      legChecks.push({
+        certificateNumber: '',
+        hasValidPhoto: false,
+      });
     }
     return {
       animal,
@@ -155,6 +223,8 @@ function buildLegRows(
       judgeNames,
       certificateNumbers,
       attachments: summary.eLegAttachments,
+      legChecks,
+      attachmentChecks,
     };
   });
 }
@@ -178,6 +248,8 @@ export function ELegsScreen({
   onLogCareEntry,
 }: ELegsScreenProps) {
   const baseId = useId();
+  const [vaultFilter, setVaultFilter] = useState<ELegVaultFilter>('all');
+  const [filterAnnouncement, setFilterAnnouncement] = useState('');
   const [lightbox, setLightbox] = useState<LegLightbox | null>(null);
   const [loggingAnimalId, setLoggingAnimalId] = useState<string | null>(null);
   const [legDateIso, setLegDateIso] = useState<string | null>(null);
@@ -231,6 +303,36 @@ export function ELegsScreen({
           b.effectiveLegs - a.effectiveLegs || a.animal.name.localeCompare(b.animal.name)
       ),
     [animals, shows, careLogs]
+  );
+
+  const filterCounts = useMemo(
+    () => countELegVaultFilterRows(rows.map((row) => row.legChecks)),
+    [rows]
+  );
+
+  const filteredRows = useMemo(
+    () => rows.filter((row) => rowMatchesELegVaultFilter(row.legChecks, vaultFilter)),
+    [rows, vaultFilter]
+  );
+
+  const selectVaultFilter = useCallback(
+    (next: ELegVaultFilter) => {
+      setVaultFilter(next);
+      const count =
+        next === 'missing-photo'
+          ? filterCounts.missingPhoto
+          : next === 'missing-cert'
+          ? filterCounts.missingCert
+          : filterCounts.all;
+      const label =
+        next === 'missing-photo'
+          ? 'missing a certificate photo'
+          : next === 'missing-cert'
+          ? 'missing a certificate number'
+          : 'in total';
+      setFilterAnnouncement(`Showing ${count} ${count === 1 ? 'animal' : 'animals'} ${label}.`);
+    },
+    [filterCounts]
   );
 
   const gcCount = rows.filter((row) => row.effectiveLegs >= row.legsTarget).length;
@@ -427,14 +529,71 @@ export function ELegsScreen({
           No animals yet for {speciesProfile.name}. Add one in the herd first.
         </p>
       ) : (
-        <section
-          aria-label="Leg ledger"
-          className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl divide-y divide-[var(--workspace-border)]"
-        >
-          {rows.map((row) => {
-            const panelId = `${baseId}-log-${row.animal.id}`;
-            return (
-              <article key={row.animal.id} className="p-3 sm:px-4 space-y-2">
+        <div className="space-y-3">
+          <div className="sr-only" role="status" aria-live="polite">
+            {filterAnnouncement}
+          </div>
+          <div
+            role="group"
+            aria-label="Filter legs by missing details"
+            className="flex flex-wrap items-center gap-2 max-w-full"
+          >
+            {(
+              [
+                ['all', `All (${filterCounts.all})`],
+                ['missing-photo', `Missing Photo (${filterCounts.missingPhoto})`],
+                ['missing-cert', `Missing Cert # (${filterCounts.missingCert})`],
+              ] as const
+            ).map(([mode, label]) => {
+              const active = vaultFilter === mode;
+              return (
+                <button
+                  key={mode}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => selectVaultFilter(mode)}
+                  className={`min-h-11 min-w-11 px-3 py-1.5 rounded-xl border text-xs font-medium inline-flex items-center gap-1.5 tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--workspace-sage)] focus-visible:ring-offset-1 ${
+                    active
+                      ? 'border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] text-[var(--workspace-ink)] font-semibold'
+                      : 'border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
+                  }`}
+                >
+                  {active && (
+                    <Check
+                      className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span>{label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          {filteredRows.length === 0 ? (
+            <div className="p-5 bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl flex flex-wrap items-center justify-between gap-3">
+              <p className="text-sm text-[var(--workspace-muted)]">
+                {vaultFilter === 'missing-photo'
+                  ? 'All logged legs have a certificate photo attached.'
+                  : 'All logged legs have a certificate number.'}
+              </p>
+              <button
+                type="button"
+                onClick={() => selectVaultFilter('all')}
+                className="min-h-11 min-w-11 px-3.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--workspace-sage)] focus-visible:ring-offset-1"
+              >
+                Show all
+              </button>
+            </div>
+          ) : (
+            <section
+              aria-label="Leg ledger"
+              className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl divide-y divide-[var(--workspace-border)]"
+            >
+              {filteredRows.map((row) => {
+                const panelId = `${baseId}-log-${row.animal.id}`;
+                return (
+                  <article key={row.animal.id} className="p-3 sm:px-4 space-y-2">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="min-w-0">
                     <button
@@ -503,39 +662,53 @@ export function ELegsScreen({
                       No E-Leg certificates stored.
                     </span>
                   ) : (
-                    row.attachments.map((attachment) => (
-                      <button
-                        key={`${attachment.showId}-${attachment.id}`}
-                        type="button"
-                        onClick={() =>
-                          setLightbox({
-                            imageUrl: attachment.dataUrl,
-                            title: `${row.animal.name} — ${attachment.showName}`,
-                            subtitle: [
-                              attachment.legCertificateNumber
-                                ? `Cert #${attachment.legCertificateNumber}`
-                                : '',
-                              attachment.eventDateIso
-                                ? formatReadableDate(attachment.eventDateIso)
-                                : '',
-                            ]
-                              .filter(Boolean)
-                              .join(' · '),
-                          })
-                        }
-                        className="min-h-[56px] min-w-[56px] rounded-lg border border-[var(--workspace-border)] overflow-hidden"
-                        aria-label={`View E-Leg certificate for ${row.animal.name} at ${attachment.showName}`}
-                      >
-                        {/* DEFECT "NO ALT": this certificate thumbnail was the one image in the app
-                            with no alt text; the button's aria-label still names the action, and
-                            this names the picture it opens. */}
-                        <img
-                          src={attachment.thumbnailDataUrl}
-                          alt={`${row.animal.name} E-Leg certificate, ${attachment.showName}`}
-                          className="w-14 h-14 object-cover"
-                        />
-                      </button>
-                    ))
+                    row.attachments.map((attachment) => {
+                      const checkKey = `${attachment.showId}-${attachment.id}`;
+                      const check = row.attachmentChecks[checkKey];
+                      if (check && !check.valid) {
+                        return (
+                          <div
+                            key={checkKey}
+                            className="px-2.5 py-1.5 rounded-lg border border-[var(--workspace-terracotta)] bg-[var(--workspace-terracotta-tint)] text-[11px] text-[var(--workspace-terracotta)] max-w-full break-words"
+                          >
+                            {attachment.fileName}: {check.reason ?? 'Invalid certificate photo.'}
+                          </div>
+                        );
+                      }
+                      return (
+                        <button
+                          key={checkKey}
+                          type="button"
+                          onClick={() =>
+                            setLightbox({
+                              imageUrl: attachment.dataUrl || attachment.thumbnailDataUrl,
+                              title: `${row.animal.name} — ${attachment.showName}`,
+                              subtitle: [
+                                attachment.legCertificateNumber
+                                  ? `Cert #${attachment.legCertificateNumber}`
+                                  : '',
+                                attachment.eventDateIso
+                                  ? formatReadableDate(attachment.eventDateIso)
+                                  : '',
+                              ]
+                                .filter(Boolean)
+                                .join(' · '),
+                            })
+                          }
+                          className="min-h-[56px] min-w-[56px] rounded-lg border border-[var(--workspace-border)] overflow-hidden"
+                          aria-label={`View E-Leg certificate for ${row.animal.name} at ${attachment.showName}`}
+                        >
+                          {/* DEFECT "NO ALT": this certificate thumbnail was the one image in the app
+                              with no alt text; the button's aria-label still names the action, and
+                              this names the picture it opens. */}
+                          <img
+                            src={attachment.thumbnailDataUrl}
+                            alt={`${row.animal.name} E-Leg certificate, ${attachment.showName}`}
+                            className="w-14 h-14 object-cover"
+                          />
+                        </button>
+                      );
+                    })
                   )}
                   {vaultViewsOpen && (
                     <div className="flex flex-wrap items-center gap-1.5">
@@ -617,9 +790,11 @@ export function ELegsScreen({
                   </div>
                 )}
               </article>
-            );
-          })}
-        </section>
+                );
+              })}
+            </section>
+          )}
+        </div>
       )}
 
       {uploadAnimalId && uploadShow && (

@@ -794,6 +794,25 @@ export function buildPedigreeSlots(
   return slots;
 }
 
+/**
+ * Counts filled ancestor slots in generations 1–3 (total 14) using `buildPedigreeSlots`
+ * so linebred repeats, cycles, and dangling IDs match the rendered pedigree chart identically.
+ */
+export function countThreeGenKnownSlots(
+  animal: Animal,
+  herdById: Map<string, Animal>,
+  speciesProfile?: SpeciesProfile
+): { known: number; total: 14 } {
+  const slots = buildPedigreeSlots(animal, herdById, 3, speciesProfile);
+  let known = 0;
+  for (const slot of slots) {
+    if (slot.generation >= 1 && slot.generation <= 3 && slot.animal !== null) {
+      known += 1;
+    }
+  }
+  return { known, total: 14 };
+}
+
 /** Branch summary used by the 3-generation viewport. */
 interface PedigreeGen3BranchSummary {
   branchIndex: number; // 0..7 corresponding to generation 3 slotIndex

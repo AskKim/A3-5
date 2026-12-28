@@ -30,6 +30,7 @@ import {
 } from '../app/moduleHiderIds';
 import { useBreedingBindings } from './breeding/useBreedingBindings';
 import { KindlingCsvImportCard } from './breeding/KindlingCsvImportCard';
+import { NestboxPlannerStrip } from './breeding/NestboxPlannerStrip';
 import type { BreedingScreenDeps, BreedingScreenProps } from './breeding/useBreedingBindings';
 
 export function BreedingScreen(props: BreedingScreenProps) {
@@ -153,6 +154,8 @@ export function BreedingScreen(props: BreedingScreenProps) {
         tasks={tasks}
         usingQuickDam={usingQuickDam}
         usingQuickSire={usingQuickSire}
+        rebreedNotice={bindings.rebreedNotice}
+        breedings={breedings}
       />
       <ModuleOwned moduleId="genetics" label="Wright COI & Punnett Breakdown">
         <GeneticsBreakdownSection
@@ -192,6 +195,7 @@ export function BreedingScreen(props: BreedingScreenProps) {
           <span>Breeding Calendar</span>
         </button>
       </div>
+      <NestboxPlannerStrip breedings={breedings} speciesName={speciesProfile.name} />
       <BreedingLabsPanels
         activeData={bindings.activeData}
         animals={animals}
@@ -229,6 +233,7 @@ export function BreedingScreen(props: BreedingScreenProps) {
         notes={notes}
         onDeleteBreeding={bindings.onDeleteBreeding}
         onGoToHerd={props.onGoToHerd}
+        onRebreedPair={bindings.handleRebreedPair}
         onRecalculatePostBirthTasks={bindings.onRecalculatePostBirthTasks}
         openOutcomeModal={bindings.openOutcomeModal}
         pendingDeleteBreedingId={bindings.pendingDeleteBreedingId}

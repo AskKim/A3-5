@@ -17,7 +17,7 @@
 
 import { ArrowLeft, CheckCircle2, Gavel } from 'lucide-react';
 import { FormEvent, useCallback, useDeferredValue, useId, useMemo, useState } from 'react';
-import { buildJudgeCsvFileName, createJudgeAssignmentDraft, createJudgeClubDraft, createJudgeExpenseDraft, detectJudgeDateConflicts, exportJudgeAssignmentsCsv, exportJudgeExpensesCsv, filterJudgeAssignments, generateJudgeContractHtml, generateJudgeSummaryReportHtml, getAvailableJudgeYears, summarizeJudgeNotebook } from '../domain/judgeNotebook';
+import { buildJudgeCsvFileName, countJudgeQuickFilters, createJudgeAssignmentDraft, createJudgeClubDraft, createJudgeExpenseDraft, detectJudgeDateConflicts, exportJudgeAssignmentsCsv, exportJudgeExpensesCsv, filterJudgeAssignments, generateJudgeContractHtml, generateJudgeSummaryReportHtml, getAvailableJudgeYears, matchesJudgeQuickFilter, summarizeJudgeNotebook, type JudgeQuickFilterMode } from '../domain/judgeNotebook';
 import { WorkspaceSettings, DEFAULT_IRS_MILEAGE_RATE_CENTS, JudgeAssignment, JudgeBidStatus, JudgeClubContact, JudgeContractStatus, JudgeExpense, JudgeExpenseCategory, moneyInputError, normalizeCurrencyCode, parseDollarsToCents, todayDateIso } from '../domain/models';
 import { foldSearchText } from '../domain/inputSanitization';
 import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
@@ -242,6 +242,7 @@ export function JudgeNotebookScreen({
   const [timeframeFilter, setTimeframeFilter] = useState<'all' | 'upcoming' | 'past' | 'unpaid'>(
     'all'
   );
+  const [quickFilterMode, setQuickFilterMode] = useState<JudgeQuickFilterMode>('all');
   const [clubSearch, setClubSearch] = useState('');
   const [expenseSearch, setExpenseSearch] = useState('');
   const [expenseCategoryFilter, setExpenseCategoryFilter] = useState<'all' | JudgeExpenseCategory>(
@@ -343,6 +344,16 @@ export function JudgeNotebookScreen({
   const scopedAssignmentsForReport = useMemo(
     () => filterJudgeAssignments(judgeAssignments, { year: yearFilter }),
     [judgeAssignments, yearFilter]
+  );
+
+  const quickFilterCounts = useMemo(
+    () => countJudgeQuickFilters(scopedAssignmentsForReport),
+    [scopedAssignmentsForReport]
+  );
+
+  const quickFilteredAssignments = useMemo(
+    () => filteredAssignments.filter((a) => matchesJudgeQuickFilter(a, quickFilterMode)),
+    [filteredAssignments, quickFilterMode]
   );
 
   const assignmentById = useMemo(
@@ -772,20 +783,25 @@ export function JudgeNotebookScreen({
           confirmDeleteAssignmentId,
           contractStatusFilter,
           currencyCode,
-          filteredAssignments,
+          filteredAssignments: quickFilteredAssignments,
           handleOpenEditAssignment,
           handleOpenNewAssignment,
           handleOpenNewExpense,
           handleQuickAssignmentPatch,
           mileageLogById,
+          onOpenEconomics,
+          quickFilterCounts,
+          quickFilterMode,
           searchQuery,
           setActiveTab,
           setBidStatusFilter,
           setConfirmDeleteAssignmentId,
           setContractStatusFilter,
           setPreviewContractAssignmentId,
+          setQuickFilterMode,
           setSearchQuery,
           setTimeframeFilter,
+          summary,
           timeframeFilter,
           getBidStatusToneClass,
           judgeExpenses,

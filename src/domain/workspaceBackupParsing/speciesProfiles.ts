@@ -19,6 +19,7 @@ import {
   normalizeTargetWeightCurve,
 } from '../models';
 import { sanitizeSpeciesMemo } from '../speciesMemo';
+import { sanitizeCustomFieldDefinitions } from '../customSpeciesFields';
 import { sanitizeSingleLineText } from '../inputSanitization';
 import { backupFiniteNonNeg, backupFiniteNum, isObj, safeId, stampOrFileStamp } from './shared';
 
@@ -105,6 +106,10 @@ export function parseWorkspaceBackupSpeciesProfiles(
               recordStillbornOffspring: normalizeRecordStillbornOffspring(
                 item.recordStillbornOffspring
               ),
+              ...(() => {
+                const parsedCustomFields = sanitizeCustomFieldDefinitions(item.customFields);
+                return parsedCustomFields.length > 0 ? { customFields: parsedCustomFields } : {};
+              })(),
               createdAt: stampOrFileStamp(item.createdAt, ts),
               updatedAt: stampOrFileStamp(item.updatedAt, ts),
             };

@@ -10,6 +10,7 @@
 
 import type { Database } from 'sql.js';
 import { normalizeJournalTags } from '../domain/journal';
+import { normalizeTaskZone } from '../domain/taskZoneFilter';
 import {
   normalizeJudgeAssignment,
   normalizeJudgeClubContact,
@@ -401,8 +402,8 @@ export function upsertBreedingRow(db: Database, b: BreedingRecord): void {
 export function upsertTaskRow(db: Database, t: WorkspaceTask): void {
   db.run(
     `INSERT OR REPLACE INTO workspace_tasks
-     (id, species, title, category, priority, start_date_iso, due_date_iso, linked_animal_id, linked_animal_name, linked_breeding_id, completed, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+     (id, species, title, category, priority, start_date_iso, due_date_iso, linked_animal_id, linked_animal_name, linked_breeding_id, assignee_zone, completed, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       t.id,
       t.species,
@@ -414,6 +415,7 @@ export function upsertTaskRow(db: Database, t: WorkspaceTask): void {
       t.linkedAnimalId,
       t.linkedAnimalName,
       t.linkedBreedingId,
+      normalizeTaskZone(t.assigneeZone) || '',
       t.completed ? 1 : 0,
       t.createdAt,
       t.updatedAt,

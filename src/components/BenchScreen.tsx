@@ -13,8 +13,25 @@
  * with automatic advance and zero modal switching.
  */
 
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { type ComponentProps, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { isAppRouteEnabled } from '@app/ModuleHider';
+import { lazyNamedRoute } from '@utils/lazyRoute';
+import { resolveAnimalAgeBadge } from '../domain/ageBadge';
+import { useUndoToast } from '../hooks/useUndoToast';
+import type {
+  BenchCommitUndoToken,
+  BenchRevertResult,
+} from '../hooks/workspaceStore/useCareLogActions';
+import { UndoToastBanner } from './common/UndoToastBanner';
+import {
+  clearBenchSession,
+  computeWeightDeltaSummary,
+  describeRepeatLastTemplate,
+  findPreviousWeightEntry,
+  loadBenchSession,
+  saveBenchSession,
+  type BenchLastEntryTemplate,
+} from '../domain/benchSession';
 import {
   buildWithdrawalByAnimalMap,
   evaluateCageAssignmentCapacityWarning,
@@ -57,12 +74,23 @@ import { renderBenchEntryCard } from './bench/BenchEntryCard';
 import { renderBenchQueueList } from './bench/BenchQueueList';
 import { listHerdBreeds } from './herd/herdSelectors';
 
+const QrCardScannerModal = lazyNamedRoute<
+  ComponentProps<typeof import('./common/QrCardScannerModal')['QrCardScannerModal']>
+>(() => import('./common/QrCardScannerModal'), 'QrCardScannerModal', 'QR Card Scanner');
+
 interface BenchScreenProps {
   activeData: ActiveSpeciesData;
   settings: WorkspaceSettings;
   onCommitEntry: (
     draft: BenchBatchEntryDraft
-  ) => Promise<{ ok: boolean; animalId: string; summary: string[]; reason?: string }>;
+  ) => Promise<{
+    ok: boolean;
+    animalId: string;
+    summary: string[];
+    reason?: string;
+    undoToken?: BenchCommitUndoToken;
+  }>;
+  onRevertEntry?: (token: BenchCommitUndoToken) => Promise<BenchRevertResult>;
   onOpenAnimal: (animalId: string) => void;
   onOpenPedigree?: (animalId: string) => void;
   onQuickAddAnimal?: (draft: AnimalSaveDraft) => Promise<string | null>;
@@ -74,6 +102,7 @@ export function BenchScreen({
   activeData,
   settings,
   onCommitEntry,
+  onRevertEntry,
   onOpenAnimal,
   onOpenPedigree,
   onQuickAddAnimal,
@@ -81,6 +110,12 @@ export function BenchScreen({
   onBackToHub,
 }: BenchScreenProps) {
   const { speciesProfile, animals, breedings, cages, careLogs, primaryPhotoByAnimalId } = activeData;
+  const qrCodesEnabled = isAppRouteEnabled('qr-codes');
+  const [qrScannerOpen, setQrScannerOpen] = useState(false);
+  const qrTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const undoToast = useUndoToast(8000);
+  const activeSpeciesNameRef = useRef<string>(speciesProfile.name);
+  activeSpeciesNameRef.current = speciesProfile.name;
   // The Cages module owns the walkthrough's cage lane. Hidden, Bench runs its non-cage lane over
   // the same animals and never reads or writes stored cage locations.
   const cagesEnabled = isAppRouteEnabled('cages');
@@ -112,9 +147,35 @@ export function BenchScreen({
   const [autoAdvance, setAutoAdvance] = useState<boolean>(true);
   const [entryDateIso, setEntryDateIso] = useState<string | null>(null);
 
-  // Session progress & active bench cursor
+  // Session progress & active bench cursor (persisted per species — WO-08)
   const [activeAnimalId, setActiveAnimalId] = useState<string | null>(null);
-  const [loggedSessionMap, setLoggedSessionMap] = useState<Record<string, string[]>>({});
+  const todayKey = useMemo(() => todayDateIso(), []);
+  const initialBenchSession = useMemo(
+    () => loadBenchSession(speciesProfile.name, todayKey),
+    // Only recompute on initial mount; species switches are handled explicitly below.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  );
+  const [loggedSessionMap, setLoggedSessionMap] = useState<Record<string, string[]>>(
+    () => (initialBenchSession.isPriorDayPrompt ? {} : initialBenchSession.snapshot.loggedMap)
+  );
+  const [pendingPriorDaySession, setPendingPriorDaySession] = useState<{
+    dateKey: string;
+    loggedMap: Record<string, string[]>;
+  } | null>(() =>
+    initialBenchSession.isPriorDayPrompt
+      ? {
+          dateKey: initialBenchSession.snapshot.dateKey,
+          loggedMap: initialBenchSession.snapshot.loggedMap,
+        }
+      : null
+  );
+  const [lastEntryTemplate, setLastEntryTemplate] = useState<BenchLastEntryTemplate | undefined>(
+    () => initialBenchSession.snapshot.lastEntry
+  );
+  const [confirmClearSession, setConfirmClearSession] = useState<boolean>(false);
+  const cancelClearSessionRef = useRef<HTMLButtonElement | null>(null);
+  const [repeatAnnouncement, setRepeatAnnouncement] = useState<string>('');
 
   // Per-animal bench input draft
   const [weightInput, setWeightInput] = useState<string>('');
@@ -132,14 +193,42 @@ export function BenchScreen({
   // on the same row scroll again, and the first render never scrolls the page.
   const [entryRevealNonce, setEntryRevealNonce] = useState(0);
 
-  // Reset species-specific session filters when switching active species
+  // Focus Cancel and handle Escape when confirming Clear Session
+  useEffect(() => {
+    if (!confirmClearSession) return;
+    cancelClearSessionRef.current?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setConfirmClearSession(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [confirmClearSession]);
+
+  // Reset species-specific session filters and load that species' persisted session
   useSpeciesReset(speciesProfile.name, () => {
     setSectionFilter(BENCH_SECTION_ALL);
     setStatusFilter('housing');
     setSearchQuery('');
     setBreedFilter('');
     setActiveAnimalId(null);
-    setLoggedSessionMap({});
+    setConfirmClearSession(false);
+    setRepeatAnnouncement('');
+    const nextLoaded = loadBenchSession(speciesProfile.name, todayDateIso());
+    if (nextLoaded.isPriorDayPrompt) {
+      setLoggedSessionMap({});
+      setPendingPriorDaySession({
+        dateKey: nextLoaded.snapshot.dateKey,
+        loggedMap: nextLoaded.snapshot.loggedMap,
+      });
+    } else {
+      setLoggedSessionMap(nextLoaded.snapshot.loggedMap);
+      setPendingPriorDaySession(null);
+    }
+    setLastEntryTemplate(nextLoaded.snapshot.lastEntry);
+    undoToast.dismiss();
     actionNotice.dismiss();
   });
 
@@ -354,7 +443,42 @@ export function BenchScreen({
   const progressPercent =
     queue.length > 0 ? Math.min(100, Math.round((loggedInQueueCount / queue.length) * 100)) : 0;
 
+  const activeWeightDelta = useMemo(() => {
+    if (!activeAnimal || !activeAnimal.weightGrams || activeAnimal.weightGrams <= 0) return null;
+    const prev = findPreviousWeightEntry(
+      careLogs,
+      activeAnimal.id,
+      activeAnimal.weightGrams,
+      todayKey
+    );
+    if (!prev) return null;
+    return computeWeightDeltaSummary(
+      activeAnimal.weightGrams,
+      prev.weightGrams,
+      prev.dateIso,
+      weightUnit,
+      { sameDay: prev.sameDay }
+    );
+  }, [activeAnimal, careLogs, todayKey, weightUnit]);
+
+  const currentInputsBlank =
+    weightInput.trim() === '' &&
+    notesInput.trim() === '' &&
+    !nailTrimDone &&
+    selectedBcs === null &&
+    customBcsInput.trim() === '';
+
   const activeWithdrawal = activeAnimal ? withdrawalByAnimalId.get(activeAnimal.id) : undefined;
+  const activeAgeBadge = useMemo(
+    () => (activeAnimal ? resolveAnimalAgeBadge(activeAnimal, todayIso) : null),
+    [
+      activeAnimal?.birthDateIso,
+      activeAnimal?.status,
+      activeAnimal?.deceasedDateIso,
+      activeAnimal?.deletedAtIso,
+      todayIso,
+    ]
+  );
   const activeThumb = activeAnimal
     ? primaryPhotoByAnimalId.get(activeAnimal.id)?.thumbnailDataUrl
     : undefined;
@@ -432,11 +556,81 @@ export function BenchScreen({
       return;
     }
 
+    const nextTemplate: BenchLastEntryTemplate = {
+      savedAt: new Date().toISOString(),
+      ...(notesInput.trim() ? { notes: notesInput.trim() } : {}),
+      ...(weightInput.trim() ? { weightValue: weightInput.trim(), weightUnit } : {}),
+      ...(nailTrimDone ? { actionTag: 'Nail trim' } : {}),
+    };
+    const nextDateKey = todayDateIso();
+    setPendingPriorDaySession(null);
+    setLastEntryTemplate(nextTemplate);
+    setRepeatAnnouncement('');
+    const addedSummaries = result.summary;
+    const prevAnimalSummaries = loggedSessionMap[currentAnimalId] || [];
+    const undoToken = result.undoToken;
+    const savedSpeciesName = speciesProfile.name;
     setLoggedSessionMap((prev) => {
       const existing = prev[currentAnimalId] || [];
-      const merged = Array.from(new Set([...existing, ...result.summary]));
-      return { ...prev, [currentAnimalId]: merged };
+      const merged = Array.from(new Set([...existing, ...addedSummaries]));
+      const nextMap = { ...prev, [currentAnimalId]: merged };
+      saveBenchSession({
+        version: 1,
+        species: savedSpeciesName,
+        dateKey: nextDateKey,
+        loggedMap: nextMap,
+        lastEntry: nextTemplate,
+      });
+      return nextMap;
     });
+    if (onRevertEntry && undoToken) {
+      const addedOnly = addedSummaries.filter((item) => !prevAnimalSummaries.includes(item));
+      undoToast.showUndo(`Saved for ${currentAnimalName}`, async () => {
+        const revert = await onRevertEntry(undoToken);
+        if (!revert.ok) {
+          const message =
+            revert.reason ||
+            `Could not undo the entry for ${currentAnimalName}. Please check the current record.`;
+          actionNotice.showError(message);
+          throw new Error(message);
+        }
+        const removeAddedFromMap = (prev: Record<string, string[]>) => {
+          const existing = prev[currentAnimalId] || [];
+          const remaining = existing.filter((item) => !addedOnly.includes(item));
+          const nextMap = { ...prev };
+          if (remaining.length > 0) nextMap[currentAnimalId] = remaining;
+          else delete nextMap[currentAnimalId];
+          return nextMap;
+        };
+        if (activeSpeciesNameRef.current === savedSpeciesName) {
+          setLoggedSessionMap((prev) => {
+            const nextMap = removeAddedFromMap(prev);
+            saveBenchSession({
+              version: 1,
+              species: savedSpeciesName,
+              dateKey: nextDateKey,
+              loggedMap: nextMap,
+              lastEntry: nextTemplate,
+            });
+            return nextMap;
+          });
+        } else {
+          // Keeper switched species during the 8s window: update the original species' persisted
+          // session directly so the newly active species' in-memory map is never overwritten.
+          const originalSession = loadBenchSession(savedSpeciesName, nextDateKey);
+          if (!originalSession.isPriorDayPrompt) {
+            saveBenchSession({
+              version: 1,
+              species: savedSpeciesName,
+              dateKey: originalSession.snapshot.dateKey,
+              loggedMap: removeAddedFromMap(originalSession.snapshot.loggedMap),
+              lastEntry: originalSession.snapshot.lastEntry,
+            });
+          }
+        }
+        actionNotice.showSuccess(`Undid Bench save for ${currentAnimalName}.`);
+      });
+    }
     const savedNotice = localSaveNotice(`Saved ${currentAnimalName}.`);
     if (!advanceAfter) {
       actionNotice.showSuccess(savedNotice);
@@ -514,6 +708,19 @@ export function BenchScreen({
         setAutoAdvance,
         loggedInQueueCount,
         progressPercent,
+        qrCodesEnabled,
+        qrScannerOpen,
+        setQrScannerOpen,
+        qrTriggerRef,
+        confirmClearSession,
+        setConfirmClearSession,
+        cancelClearSessionRef,
+        pendingPriorDaySession,
+        setPendingPriorDaySession,
+        lastEntryTemplate,
+        undoToast,
+        saveBenchSession,
+        clearBenchSession,
       ])}
 
       {/* Empty Queue State */}
@@ -588,6 +795,12 @@ export function BenchScreen({
           cageCapacityWarning,
           confirmOverCapacity,
           setConfirmOverCapacity,
+          activeAgeBadge,
+          activeWeightDelta,
+          lastEntryTemplate,
+          currentInputsBlank,
+          repeatAnnouncement,
+          setRepeatAnnouncement,
         ])
       )}
 
@@ -620,6 +833,29 @@ export function BenchScreen({
             setSearchQuery('');
             setActiveAnimalId(newId);
           }}
+          onOpenExistingAnimal={(animalId) => {
+            setQuickAddOpen(false);
+            setActiveAnimalId(animalId);
+          }}
+        />
+      )}
+      <UndoToastBanner
+        action={undoToast.current}
+        error={undoToast.error}
+        onUndo={undoToast.triggerUndo}
+        onDismiss={undoToast.dismiss}
+        onDismissError={undoToast.dismissError}
+      />
+      {qrCodesEnabled && qrScannerOpen && (
+        <QrCardScannerModal
+          open={qrScannerOpen}
+          onClose={() => {
+            setQrScannerOpen(false);
+            queueMicrotask(() => qrTriggerRef.current?.focus());
+          }}
+          animals={animals}
+          cages={cagesEnabled ? cages : []}
+          onSelectAnimal={(animalId) => onOpenAnimal(animalId)}
         />
       )}
     </div>

@@ -78,6 +78,7 @@
 }
 
 :root {
+  font-size: calc(100% * var(--app-text-scale, 1));
   /* Decision 2026-12-24-restore-alpha-1-warm-palette-and-picker: v0.1.0-alpha.1 warm tones. */
   --workspace-canvas: #f2e9da;
   --workspace-surface: #faf5eb;
@@ -145,6 +146,93 @@
   --workspace-slate-tint: #1d3240;
   --workspace-danger: #f28b82;
   --workspace-on-danger: #0d2616;
+}
+
+/* Barn Sunlight high-contrast outdoor mode (WO-01). Uses !important on palette tokens so it
+   temporarily pauses inline custom theme variables set on <html> without erasing saved colors. */
+:root[data-contrast="sunlight"] {
+  color-scheme: light !important;
+  --workspace-canvas: #ffffff !important;
+  --workspace-surface: #ffffff !important;
+  --workspace-subtle: #f5f5f5 !important;
+  --workspace-border: #333333 !important;
+  --workspace-control-border: #333333 !important;
+  --workspace-ink: #111111 !important;
+  --workspace-muted: #2d2d2d !important;
+  --workspace-placeholder: #2d2d2d !important;
+  --workspace-sage: #0b4f3a !important;
+  --workspace-on-sage: #ffffff !important;
+  --workspace-sage-tint: #ebf4f0 !important;
+  --workspace-accent-fill: #8a3b00 !important;
+  --workspace-accent-on-fill: #ffffff !important;
+  --workspace-terracotta-button: #8a3b00 !important;
+  --workspace-terracotta: #8a3b00 !important;
+  --workspace-terracotta-tint: #fdf5ee !important;
+  --workspace-slate: #003fcc !important;
+  --workspace-slate-tint: #ebf1ff !important;
+  --workspace-danger: #990000 !important;
+  --workspace-on-danger: #ffffff !important;
+}
+
+:root[data-contrast="sunlight"] .border,
+:root[data-contrast="sunlight"] [class*="border-[var(--workspace-border)]"],
+:root[data-contrast="sunlight"] [class*="border-[var(--workspace-control-border)]"],
+:root[data-contrast="sunlight"] [class*="border-(--workspace-border)"],
+:root[data-contrast="sunlight"] [class*="border-(--workspace-control-border)"] {
+  border-color: #333333;
+}
+
+:root[data-contrast="sunlight"] button.border,
+:root[data-contrast="sunlight"] .rounded-xl.border,
+:root[data-contrast="sunlight"] .rounded-2xl.border,
+:root[data-contrast="sunlight"] .rounded-3xl.border {
+  border-width: 1.5px;
+  border-color: #333333;
+}
+
+:root[data-contrast="sunlight"] input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+:root[data-contrast="sunlight"] select,
+:root[data-contrast="sunlight"] textarea {
+  border-width: 2px;
+  border-color: #333333;
+}
+
+:root[data-contrast="sunlight"] :focus-visible,
+:root[data-contrast="sunlight"] input[type='date']:focus-within:not(:focus-visible) {
+  outline: 3px solid #003fcc !important;
+  outline-offset: 2px;
+  --tw-ring-color: transparent !important;
+}
+
+:root[data-contrast="sunlight"] .overflow-y-auto button:focus-visible,
+:root[data-contrast="sunlight"] [role='region']:focus-visible,
+:root[data-contrast="sunlight"] .safe-area-nav button:focus-visible {
+  outline-offset: -3px;
+}
+
+/* Calm Interface accessibility toggle (WO-22): disables non-essential motion and thickens focus rings.
+   Stacks cleanly with :root[data-contrast="sunlight"] whose AAA focus color keeps higher precedence. */
+:root[data-calm="on"],
+:root[data-calm="on"] *,
+:root[data-calm="on"] *::before,
+:root[data-calm="on"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+:root[data-calm="on"] :focus-visible,
+:root[data-calm="on"] input[type='date']:focus-within:not(:focus-visible) {
+  outline: 3px solid var(--workspace-sage);
+  outline-offset: 2px;
+  --tw-ring-color: transparent;
+}
+
+:root[data-calm="on"] .overflow-y-auto button:focus-visible,
+:root[data-calm="on"] [role='region']:focus-visible,
+:root[data-calm="on"] .safe-area-nav button:focus-visible {
+  outline-offset: -3px;
 }
 
 
@@ -1082,7 +1170,7 @@ body:has([data-g]) [aria-label='Settings'] {
   }
 
   #pedigree-subject-select {
-    padding-left: 1.25rem;
+    padding-left: 2.25rem;
     padding-right: 0.25rem;
   }
 
@@ -1170,7 +1258,7 @@ body:has([data-g]) [aria-label='Settings'] {
   /* 200% and 400% zoom: one-column form grids keep each value readable. Match only the
      grid column utilities the form screens use, never `flex-col` or the calendar's `grid-cols-7`
      tracks. */
-  [class*='grid-cols-']:not(.grid-cols-7),
+  [class*='grid-cols-']:not(.grid-cols-7):not(.quick-action-thumb-grid),
   [class*='col-span-'] {
     grid-template-columns: 1fr;
     grid-column: 1;
@@ -1193,7 +1281,7 @@ body:has([data-g]) [aria-label='Settings'] {
 }
 
 .hs-head > div:first-child {
-  min-width: 4.5rem;
+  min-width: min(8rem, 100%);
 }
 
 /* Home hub species cards at true high zoom (200% of a 390 px phone and narrower; 195 px and
@@ -2142,6 +2230,8 @@ html.pedigree-low-power [class*='backdrop-blur'] {
   html,
   body,
   #root {
+    --app-text-scale: 1 !important;
+    font-size: 100% !important;
     color-scheme: light only !important;
     background: #ffffff !important;
     background-color: #ffffff !important;

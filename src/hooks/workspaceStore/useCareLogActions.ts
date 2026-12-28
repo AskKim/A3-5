@@ -55,12 +55,32 @@ export interface CareLogAdapterPort {
   deleteCareLog(id: string): Promise<void>;
 }
 
+/** Snapshot needed to atomically revert a Bench save only if nothing changed since. */
+export interface BenchCommitUndoToken {
+  animalId: string;
+  animalName: string;
+  previousAnimal?: {
+    weightGrams: number;
+    cageLocation: string;
+  };
+  animalExpectedRev?: number;
+  createdCareLogs: Array<{ id: string; expectedRev: number | undefined }>;
+  summaryParts: string[];
+}
+
+export interface BenchRevertResult {
+  ok: boolean;
+  conflict?: boolean;
+  reason?: string;
+}
+
 /** The outcome a Bench save reports back to its screen. */
-interface BenchCommitResult {
+export interface BenchCommitResult {
   ok: boolean;
   animalId: string;
   summary: string[];
   reason?: string;
+  undoToken?: BenchCommitUndoToken;
 }
 
 export interface CareLogActionDeps {
@@ -315,8 +335,10 @@ export async function commitBenchEntryAction(
         }
       }
 
+      let updatedAnimalRev: number | undefined;
       if (plan.updatedAnimal) {
         const animalRev = deps.nextEntityRev(animal.id, animal._rev);
+        updatedAnimalRev = animalRev;
         const nextAnimal: Animal = {
           ...plan.updatedAnimal,
           _rev: animalRev,
@@ -340,7 +362,25 @@ export async function commitBenchEntryAction(
           localSaveNotice(`${animal.name}: ${plan.summaryParts.join(' · ')} saved.`)
         );
       }
-      return { ok: true, animalId: animal.id, summary: plan.summaryParts };
+      const undoToken: BenchCommitUndoToken = {
+        animalId: animal.id,
+        animalName: animal.name,
+        ...(updatedAnimalRev !== undefined
+          ? {
+              previousAnimal: {
+                weightGrams: animal.weightGrams,
+                cageLocation: animal.cageLocation,
+              },
+              animalExpectedRev: updatedAnimalRev,
+            }
+          : {}),
+        createdCareLogs: plan.careLogs.map((log) => ({
+          id: log.id,
+          expectedRev: log._rev,
+        })),
+        summaryParts: plan.summaryParts,
+      };
+      return { ok: true, animalId: animal.id, summary: plan.summaryParts, undoToken };
     } catch (err) {
       deps.reportPersistenceFailure(`save Bench entry for ${animal.name}`, err);
       return { ok: false, animalId: animal.id, summary: [] };
@@ -408,6 +448,88 @@ export async function deleteCareLogAction(deps: CareLogActionDeps, id: string): 
   });
 }
 
+/** Atomically revert a Bench save only if every created care log and animal rev still match. */
+export async function revertBenchEntryAction(
+  deps: CareLogActionDeps,
+  token: BenchCommitUndoToken
+): Promise<BenchRevertResult> {
+  return runMutation(deps, async () => {
+    const currentSnapshot = deps.snapshotRef.current ?? deps.snapshot;
+    const adapter = deps.adapterRef.current;
+    if (!currentSnapshot || !adapter) {
+      return { ok: false, reason: 'Storage is not ready yet. Nothing was undone.' };
+    }
+    for (const created of token.createdCareLogs) {
+      const currentLog = currentSnapshot.careLogs.find((l) => l.id === created.id);
+      if (!currentLog || currentLog._rev !== created.expectedRev) {
+        const message =
+          'A care log changed or was removed in another tab. Nothing was undone.';
+        deps.notify(message);
+        return { ok: false, conflict: true, reason: message };
+      }
+    }
+    let currentAnimal: Animal | undefined;
+    if (token.previousAnimal && token.animalExpectedRev !== undefined) {
+      currentAnimal = currentSnapshot.animals.find((a) => a.id === token.animalId);
+      if (!currentAnimal || currentAnimal._rev !== token.animalExpectedRev) {
+        const message =
+          `${token.animalName} changed or was removed in another tab. Nothing was undone.`;
+        deps.notify(message);
+        return { ok: false, conflict: true, reason: message };
+      }
+    }
+
+    const ts = getAdjustedNowIsoUtc();
+    try {
+      const ops: SyncOperation[] = [];
+      for (const created of token.createdCareLogs) {
+        await adapter.deleteCareLog(created.id);
+        ops.push(
+          createOutboxOperation({
+            entityType: 'careLog',
+            entityUuid: created.id,
+            deviceId: deps.deviceId,
+            logicalCounter: deps.allocateNextLogicalCounter(),
+            fieldName: '__delete__',
+            newValue: true,
+            timestamp: ts,
+            recordRev: deps.nextEntityRev(created.id, created.expectedRev),
+          })
+        );
+      }
+      if (currentAnimal && token.previousAnimal) {
+        const nextRev = deps.nextEntityRev(currentAnimal.id, currentAnimal._rev);
+        const restoredAnimal: Animal = {
+          ...currentAnimal,
+          weightGrams: token.previousAnimal.weightGrams,
+          cageLocation: token.previousAnimal.cageLocation,
+          _rev: nextRev,
+          updatedAt: ts,
+        };
+        await adapter.saveAnimal(restoredAnimal);
+        ops.push(
+          ...diffEntityFieldsToOperations({
+            entityType: 'animal',
+            previous: currentAnimal,
+            next: restoredAnimal,
+            ...outboxMeta(deps, ts),
+            recordRev: nextRev,
+          })
+        );
+      }
+      await deps.recordOutboxOps(ops);
+      await deps.reloadFromAdapter();
+      return { ok: true };
+    } catch (err) {
+      deps.reportPersistenceFailure(`undo Bench entry for ${token.animalName}`, err);
+      return {
+        ok: false,
+        reason: `Could not undo the entry for ${token.animalName}. Please check the current record.`,
+      };
+    }
+  });
+}
+
 interface CareLogActions {
   addCareLog: (draft: Omit<CareLog, 'id' | 'createdAt' | 'updatedAt'>) => Promise<boolean>;
   updateCareLog: (
@@ -418,6 +540,7 @@ interface CareLogActions {
     draft: BenchBatchEntryDraft,
     options?: { suppressStatusMessage?: boolean }
   ) => Promise<BenchCommitResult>;
+  revertBenchEntry: (token: BenchCommitUndoToken) => Promise<BenchRevertResult>;
   deleteCareLog: (id: string) => Promise<void>;
 }
 
@@ -474,7 +597,12 @@ export function useCareLogActions(deps: CareLogActionDeps): CareLogActions {
     [ports]
   );
 
+  const revertBenchEntry = useCallback(
+    (token: BenchCommitUndoToken) => revertBenchEntryAction(ports, token),
+    [ports]
+  );
+
   const deleteCareLog = useCallback((id: string) => deleteCareLogAction(ports, id), [ports]);
 
-  return { addCareLog, updateCareLog, commitBenchEntry, deleteCareLog };
+  return { addCareLog, updateCareLog, commitBenchEntry, revertBenchEntry, deleteCareLog };
 }

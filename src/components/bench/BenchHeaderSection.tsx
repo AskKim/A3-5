@@ -10,8 +10,14 @@
  * Markup moved verbatim from `src/components/BenchScreen.tsx`; state stays in the host.
  */
 
-import type { Dispatch, SetStateAction } from 'react';
-import { ClipboardCheck, Plus, RotateCcw, Search } from 'lucide-react';
+import type { Dispatch, RefObject, SetStateAction } from 'react';
+import { ClipboardCheck, Plus, QrCode, RotateCcw, Search } from 'lucide-react';
+import { useUndoToast } from '../../hooks/useUndoToast';
+import {
+  clearBenchSession,
+  saveBenchSession,
+  type BenchLastEntryTemplate,
+} from '../../domain/benchSession';
 import { BackControl } from '../BackControl';
 import {
   BENCH_SECTION_ALL,
@@ -73,6 +79,19 @@ type BenchHeaderSectionArgs = readonly [
   Dispatch<SetStateAction<boolean>>,
   number,
   number,
+  boolean,
+  boolean,
+  Dispatch<SetStateAction<boolean>>,
+  RefObject<HTMLButtonElement | null>,
+  boolean,
+  Dispatch<SetStateAction<boolean>>,
+  RefObject<HTMLButtonElement | null>,
+  { dateKey: string; loggedMap: Record<string, string[]> } | null,
+  Dispatch<SetStateAction<{ dateKey: string; loggedMap: Record<string, string[]> } | null>>,
+  BenchLastEntryTemplate | undefined,
+  ReturnType<typeof useUndoToast>,
+  typeof saveBenchSession,
+  typeof clearBenchSession,
 ];
 
 
@@ -113,6 +132,19 @@ export function renderBenchHeaderSection([
   setAutoAdvance,
   loggedInQueueCount,
   progressPercent,
+  qrCodesEnabled,
+  ,
+  setQrScannerOpen,
+  qrTriggerRef,
+  confirmClearSession,
+  setConfirmClearSession,
+  cancelClearSessionRef,
+  pendingPriorDaySession,
+  setPendingPriorDaySession,
+  lastEntryTemplate,
+  undoToast,
+  saveBenchSessionFn,
+  clearBenchSessionFn,
 ]: BenchHeaderSectionArgs) {
   return (
     <section className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 sm:p-5 space-y-4">
@@ -139,6 +171,17 @@ export function renderBenchHeaderSection([
         </div>
 
         <div className={CLASSES.r}>
+          {qrCodesEnabled && (
+            <button
+              ref={qrTriggerRef}
+              type="button"
+              onClick={() => setQrScannerOpen(true)}
+              className={CLASSES.a}
+            >
+              <QrCode className="w-4 h-4" {...ICON_PROPS} />
+              <span>Scan Card</span>
+            </button>
+          )}
           {onQuickAddAnimal && (queue.length > 0 || benchFiltersActive) && (
             <button
               {...BUTTON_PROPS}
@@ -163,22 +206,115 @@ export function renderBenchHeaderSection([
             onChange={(e) => setEntryDateIso(e.target.value)}
             className="min-h-[38px] px-2.5 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-mono"
           />
-          {Object.keys(loggedSessionMap).length > 0 && (
+          {Object.keys(loggedSessionMap).length > 0 && !confirmClearSession && (
             <button
               {...BUTTON_PROPS}
-              onClick={() => {
-                setLoggedSessionMap({});
-                actionNotice.dismiss();
-              }}
+              onClick={() => setConfirmClearSession(true)}
               title="Clear green session checkmarks (saved records remain untouched)"
-              className="min-h-[38px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
+              className="min-h-11 min-w-11 px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
             >
               <RotateCcw className="w-3.5 h-3.5" {...ICON_PROPS} />
-              <span>Reset Sheet</span>
+              <span>Clear Session</span>
             </button>
           )}
         </div>
       </div>
+
+      {pendingPriorDaySession && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="p-3 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-sm"
+        >
+          <span>
+            Resume yesterday&apos;s checks ({pendingPriorDaySession.dateKey},{' '}
+            {Object.keys(pendingPriorDaySession.loggedMap).length} logged) or Start fresh?
+          </span>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                const resumedDate = todayDateIso();
+                setLoggedSessionMap(pendingPriorDaySession.loggedMap);
+                setPendingPriorDaySession(null);
+                saveBenchSessionFn({
+                  version: 1,
+                  species: speciesProfile.name,
+                  dateKey: resumedDate,
+                  loggedMap: pendingPriorDaySession.loggedMap,
+                  ...(lastEntryTemplate ? { lastEntry: lastEntryTemplate } : {}),
+                });
+              }}
+              className="min-h-11 min-w-11 px-3.5 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold"
+            >
+              Resume checks
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                const freshDate = todayDateIso();
+                setLoggedSessionMap({});
+                setPendingPriorDaySession(null);
+                clearBenchSessionFn(speciesProfile.name);
+                if (lastEntryTemplate) {
+                  saveBenchSessionFn({
+                    version: 1,
+                    species: speciesProfile.name,
+                    dateKey: freshDate,
+                    loggedMap: {},
+                    lastEntry: lastEntryTemplate,
+                  });
+                }
+              }}
+              className="min-h-11 min-w-11 px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold"
+            >
+              Start fresh
+            </button>
+          </div>
+        </div>
+      )}
+
+      {confirmClearSession && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="p-3 rounded-xl border border-[var(--workspace-terracotta)] bg-[var(--workspace-terracotta-tint)] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-sm"
+        >
+          <span>Clear session checkmarks for {speciesProfile.name}? Saved records stay untouched.</span>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              ref={cancelClearSessionRef}
+              type="button"
+              onClick={() => setConfirmClearSession(false)}
+              className="min-h-11 min-w-11 px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setLoggedSessionMap({});
+                setConfirmClearSession(false);
+                clearBenchSessionFn(speciesProfile.name);
+                if (lastEntryTemplate) {
+                  saveBenchSessionFn({
+                    version: 1,
+                    species: speciesProfile.name,
+                    dateKey: todayDateIso(),
+                    loggedMap: {},
+                    lastEntry: lastEntryTemplate,
+                  });
+                }
+                undoToast.dismiss();
+                actionNotice.dismiss();
+              }}
+              className="min-h-11 min-w-11 px-3.5 py-2 rounded-xl bg-[var(--workspace-terracotta-button)] text-white text-xs font-semibold"
+            >
+              Clear checkmarks
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Row / Section Filter Bar + Status + Search */}
       <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5">

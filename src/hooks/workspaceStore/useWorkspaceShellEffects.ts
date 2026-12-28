@@ -26,6 +26,12 @@ import { loadPendingKeeperAction } from './pendingKeeperActionLazy';
 import { resolveThemeCssVariables } from '../../domain/themePalette';
 import { applyPrivacyBlurToDocument, loadDisplayPrefs } from '../../domain/displayPrefs';
 import { setCurrentDiagnosticRoute } from '../../storage/crashLogger';
+import {
+  DISPLAY_PREFS_CHANGE_EVENT,
+  applyDisplayPrefsToDocument,
+  getScopedDisplayPrefsStorageKey,
+  readDisplayPrefs,
+} from '../../storage/displayPrefsStorage';
 import { syncThemeColorMeta } from '../../storage/themeColorSync';
 import { STATUS_MESSAGE_DURATION_MS } from '@utils/timingConstants';
 import type { WorkspaceShellEffectsDeps } from './workspaceShellEffectsDeps';
@@ -54,17 +60,17 @@ export function useWorkspaceShellEffects(deps: WorkspaceShellEffectsDeps): void 
   useWorkspaceShellCalendarEffect(deps);
   useWorkspaceShellOutboxEffect(deps);
 
-  // Sync light/dark class and resolved warm/custom CSS variables on <html>
+  // Sync light/dark class, resolved warm/custom CSS variables, and display readability prefs on <html>
   useEffect(() => {
-    if (!snapshot) return;
     const root = document.documentElement;
-    if (snapshot.settings.themeMode === 'dark') {
-      root.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
+    if (!snapshot) {
+      const initialPrefs = readDisplayPrefs();
+      if (initialPrefs.barnSunlight) {
+        root.classList.remove('dark');
+      }
+      applyDisplayPrefsToDocument(initialPrefs, document);
+      return;
     }
-    // The chrome (status bar, installed window) follows the app's own choice, not the OS preference.
-    syncThemeColorMeta(snapshot.settings.themeMode);
     const vars = resolveThemeCssVariables(
       snapshot.settings.themeMode,
       snapshot.settings.customColors
@@ -72,6 +78,27 @@ export function useWorkspaceShellEffects(deps: WorkspaceShellEffectsDeps): void 
     for (const [prop, val] of Object.entries(vars)) {
       root.style.setProperty(prop, val);
     }
+    const applyDisplayAndChrome = () => {
+      const displayPrefs = readDisplayPrefs();
+      // Pause `.dark` while Barn Sunlight is ON so `dark:*` utilities never paint pale ink on white paper.
+      root.classList.toggle('dark', snapshot.settings.themeMode === 'dark' && !displayPrefs.barnSunlight);
+      // Restore the mode's theme-color first; applyDisplayPrefsToDocument overrides to white when Sunlight is ON.
+      syncThemeColorMeta(snapshot.settings.themeMode);
+      applyDisplayPrefsToDocument(displayPrefs, document);
+    };
+    applyDisplayAndChrome();
+    const prefsKey = getScopedDisplayPrefsStorageKey();
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key === null || event.key === prefsKey) {
+        applyDisplayAndChrome();
+      }
+    };
+    window.addEventListener(DISPLAY_PREFS_CHANGE_EVENT, applyDisplayAndChrome);
+    window.addEventListener('storage', handleStorage);
+    return () => {
+      window.removeEventListener(DISPLAY_PREFS_CHANGE_EVENT, applyDisplayAndChrome);
+      window.removeEventListener('storage', handleStorage);
+    };
   }, [snapshot]);
 
   const statusMessageRef = useRef<string | null>(null);

@@ -111,7 +111,10 @@ const ALTER_STATEMENTS: readonly string[] = [
       "last_maintenance_date_iso TEXT NOT NULL DEFAULT ''",
     ]),
     ...alterTable('shows', ["results_json TEXT NOT NULL DEFAULT '[]'"]),
-    ...alterTable('workspace_tasks', ["start_date_iso TEXT NOT NULL DEFAULT ''"]),
+    ...alterTable('workspace_tasks', [
+      "start_date_iso TEXT NOT NULL DEFAULT ''",
+      "assignee_zone TEXT NOT NULL DEFAULT ''",
+    ]),
     ...alterTable('species_profiles', ["ear_number_uniqueness TEXT NOT NULL DEFAULT 'Sex'"]),
     ...alterTable('animals', [
       "needs_fix_later INTEGER NOT NULL DEFAULT 0",
@@ -233,11 +236,6 @@ export function applySchemaMigrations(
   db: Database,
   options?: { force?: boolean }
 ): boolean {
-  const currentVersion = readSqliteUserVersion(db);
-  if (!options?.force && currentVersion >= SQLITE_SCHEMA_VERSION) {
-    return false;
-  }
-
   const tableColumnsCache = new Map<string, Set<string>>();
   const getTableColumns = (tableName: string): Set<string> => {
     let cols = tableColumnsCache.get(tableName);
@@ -251,6 +249,19 @@ export function applySchemaMigrations(
     }
     return cols;
   };
+
+  const currentVersion = readSqliteUserVersion(db);
+  if (!options?.force && currentVersion >= SQLITE_SCHEMA_VERSION) {
+    if (currentVersion === SQLITE_SCHEMA_VERSION) {
+      const taskCols = getTableColumns('workspace_tasks');
+      if (taskCols.size > 0 && !taskCols.has('assignee_zone')) {
+        db.run("ALTER TABLE workspace_tasks ADD COLUMN assignee_zone TEXT NOT NULL DEFAULT '';");
+        taskCols.add('assignee_zone');
+        return true;
+      }
+    }
+    return false;
+  }
 
   let inTransaction = false;
   try {

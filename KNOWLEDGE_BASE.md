@@ -124,20 +124,20 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 1029 TypeScript/TSX/CSS files, 278,107 lines.
-- **Tests:** 1007 test files, 306,609 lines, run by Vitest.
-- **Module split:** 1128 non-test modules — 111 reusable framework modules (engine, features, reusable utils) and 1017 content-specific modules.
+- **Source files:** 1108 TypeScript/TSX/CSS files, 303,768 lines.
+- **Tests:** 1066 test files, 315,755 lines, run by Vitest.
+- **Module split:** 1207 non-test modules — 112 reusable framework modules (engine, features, reusable utils) and 1095 content-specific modules.
 - **npm scripts:** 105 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 495 | 127,149 |
-| `src/domain/` | 260 | 85,209 |
-| `src/storage/` | 72 | 25,412 |
-| `src/hooks/` | 119 | 21,703 |
-| `src/app/` | 65 | 9,945 |
-| `src/utils/` | 12 | 2,490 |
-| `src/index.css/` | 1 | 2,259 |
+| `src/components/` | 525 | 141,692 |
+| `src/domain/` | 305 | 95,356 |
+| `src/storage/` | 73 | 25,538 |
+| `src/hooks/` | 120 | 22,369 |
+| `src/app/` | 66 | 10,015 |
+| `src/utils/` | 13 | 2,509 |
+| `src/index.css/` | 1 | 2,349 |
 | `src/App.tsx/` | 1 | 1,665 |
 | `src/native/` | 1 | 1,399 |
 | `src/sw.ts/` | 1 | 750 |
@@ -150,17 +150,17 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 
 | Group | Modules | Share |
 | --- | --- | --- |
-| Engine foundation (`packages/engine/src/engine/`) | 62 | 5.5% |
-| Non-content features (`packages/engine/src/features/`) | 30 | 2.7% |
-| Reusable utilities (`packages/engine/src/utils/`) | 19 | 1.7% |
-| Domain engines (`src/domain/`) | 260 | 23.0% |
-| App composition (`src/app/`) | 65 | 5.8% |
-| Storage adapters (`src/storage/`) | 72 | 6.4% |
+| Engine foundation (`packages/engine/src/engine/`) | 62 | 5.1% |
+| Non-content features (`packages/engine/src/features/`) | 30 | 2.5% |
+| Reusable utilities (`packages/engine/src/utils/`) | 20 | 1.7% |
+| Domain engines (`src/domain/`) | 305 | 25.3% |
+| App composition (`src/app/`) | 66 | 5.5% |
+| Storage adapters (`src/storage/`) | 73 | 6.0% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
-| State hooks (`src/hooks/`) | 119 | 10.5% |
-| UI screens (`src/components/`) | 495 | 43.9% |
+| State hooks (`src/hooks/`) | 120 | 9.9% |
+| UI screens (`src/components/`) | 525 | 43.5% |
 | Root entry & styles (`src/`) | 5 | 0.4% |
-| **Total** | 1128 | 100% |
+| **Total** | 1207 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
@@ -230,13 +230,13 @@ A route that is not deep-linkable is reachable by in-app navigation only: a `?ro
 | `home` | All Species | no | shell | `src/components/routes/home.tsx` | 104 |
 | `dashboard` | Species Dashboard | yes | active | `src/components/routes/dashboard.tsx` | 50 |
 | `herd` | Herd Registry | yes | active | `src/components/routes/herd.tsx` | 58 |
-| `bench` | Bench | yes | active | `src/components/routes/bench.tsx` | 43 |
+| `bench` | Bench | yes | active | `src/components/routes/bench.tsx` | 44 |
 | `breeding` | Breeding Record | yes | active | `src/components/routes/breeding.tsx` | 47 |
 | `growth` | Growth & Survival Lab | yes | hidden | `src/components/routes/growth.tsx` | 34 |
-| `genetics` | Genetics Lab | no | hidden | `src/components/routes/genetics.tsx` | 34 |
+| `genetics` | Genetics Lab | no | hidden | `src/components/routes/genetics.tsx` | 38 |
 | `tasks` | Tasks | yes | active | `src/components/routes/tasks.tsx` | 42 |
 | `shows` | Shows & Events | yes | hidden | `src/components/routes/shows.tsx` | 48 |
-| `calendar` | Calendar | yes | hidden | `src/components/routes/calendar.tsx` | 46 |
+| `calendar` | Calendar | yes | hidden | `src/components/routes/calendar.tsx` | 48 |
 | `pedigree` | Pedigree Explorer | yes | active | `src/components/routes/pedigree.tsx` | 58 |
 | `feed` | Feed Ledger | no | hidden | `src/components/routes/feed.tsx` | 44 |
 | `economics` | Economics & Yields | yes | hidden | `src/components/routes/economics.tsx` | 43 |
@@ -1310,9 +1310,9 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `@askkim/offline-pwa-engine` | `0.1.0-alpha.5` | 3 | Standalone React-free offline PWA engine (`@engine/*`, `@features/*`, and optional `./react/*` hooks) published on npm. |
 | `@sqlite.org/sqlite-wasm` | `3.55.0-build1` | 2 | SQLite compiled to WebAssembly with the OPFS SAH-pool VFS: the S1 pool driver, loaded only through `await import()` inside its capability-probe branch; the wasm binary is served from `public/sqlite-wasm/`, never a CDN. |
 | `fflate` | `0.8.4` | 15 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
-| `lucide-react` | `1.96.0` | 238 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
-| `react` | `19.3.1` | 392 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
-| `react-dom` | `19.3.1` | 4 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
+| `lucide-react` | `1.96.0` | 269 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
+| `react` | `19.3.1` | 430 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
+| `react-dom` | `19.3.1` | 6 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
 | `sql.js` | `1.17.0` | 15 | SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes. |
 | `tesseract.js` | `7.0.0` | 4 | The OCR engine for paper pedigrees and feed tags. It is loaded lazily from same-origin files in `public/ocr/`, never from a CDN (IMP-387). |
 | `workbox-precaching` | `7.4.1` | 2 | Precache of the built shell from `self.__WB_MANIFEST`, plus outdated-cache cleanup. |
@@ -1341,7 +1341,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `typescript` | `^7.1.2` | 2 | The typechecker behind `npm run lint`, `verify:engine` and the isolated extraction rehearsal. |
 | `vite` | `^8.4.6` | 14 | Dev server and production bundler (Rolldown-backed in Vite 8), with the custom plugins in `vite.config.ts`. |
 | `vite-plugin-pwa` | `^2.0.0` | 2 | PWA manifest, service-worker packaging (`injectManifest`) and precache injection. |
-| `vitest` | `^5.1.0` | 6 | The test runner for the suite under `src/**/__tests__`. |
+| `vitest` | `^5.1.0` | 9 | The test runner for the suite under `src/**/__tests__`. |
 
 `tesseract.js` shows a low file count because the app does not import its bundle directly: the engine is served from `public/ocr/` and reached through `src/storage/ocrEngineAssets.ts`, while the package remains the source of those files and the type surface for the parser.
 

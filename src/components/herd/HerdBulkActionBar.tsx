@@ -11,11 +11,14 @@
  * and keeps the same guards, so nothing about the flow moved.
  */
 import type React from 'react';
-import { Archive, ArchiveRestore, ArrowRightLeft, Printer, Trash2, TrendingUp } from 'lucide-react';
+import { Archive, ArchiveRestore, ArrowRightLeft, Columns2, Printer, Trash2, TrendingUp } from 'lucide-react';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 import type { HerdScreenStore } from '../herdScreenStoreProps';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 import { SaveFailureNotice } from '../SaveFailureNotice';
+import { useUndoToast } from '../../hooks/useUndoToast';
+import { UndoToastBanner } from '../common/UndoToastBanner';
+import type { ArchiveUndoRecord } from '../../hooks/workspaceStore/useAnimalsCrud';
 
 const SHARED_CLASS_1 = 'min-h-11 px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap';
 
@@ -34,6 +37,11 @@ interface HerdBulkActionBarProps {
   setMigrationModalState: React.Dispatch<
     React.SetStateAction<{ mode: 'single' | 'multi-select'; animalIds: string[] } | null>
   >;
+  onCompareTwo?: (
+    firstId: string,
+    secondId: string,
+    triggerEl?: HTMLButtonElement | null
+  ) => void;
 }
 
 export function HerdBulkActionBar({
@@ -48,7 +56,9 @@ export function HerdBulkActionBar({
   openStockSheetPreview,
   onDeleteAnimalsBatch,
   setMigrationModalState,
+  onCompareTwo,
 }: HerdBulkActionBarProps) {
+  const undoToast = useUndoToast(8000);
   return (
     <>
   {checkedIds.length > 0 && (
@@ -80,6 +90,17 @@ export function HerdBulkActionBar({
             Tick Sheet (up to 12)
           </button>
 
+          {checkedIds.length === 2 && onCompareTwo && (
+            <button
+              type="button"
+              onClick={(e) => onCompareTwo(checkedIds[0], checkedIds[1], e.currentTarget)}
+              className={SHARED_CLASS_1}
+            >
+              <Columns2 className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
+              Compare 2
+            </button>
+          )}
+
           {isAppRouteEnabled('growth') && store.openGrowthCompareForAnimals && (
             <button
               type="button"
@@ -101,7 +122,26 @@ export function HerdBulkActionBar({
                   key={text}
                   type="button"
                   onClick={() => {
-                    store.archiveAnimals(checkedIds, to);
+                    const count = checkedIds.length;
+                    void store.archiveAnimals(
+                      checkedIds,
+                      to,
+                      (records: ArchiveUndoRecord[]) => {
+                        if (records.length === 0) return;
+                        const label = to
+                          ? `Archived ${records.length} ${speciesProfile.name}${records.length === 1 ? '' : 's'}`
+                          : `Restored ${records.length} ${speciesProfile.name}${records.length === 1 ? '' : 's'}`;
+                        undoToast.showUndo(label, async () => {
+                          const res = await store.restoreAnimalsForUndo(records);
+                          if (!res.ok) {
+                            throw new Error(
+                              res.reason ||
+                                `Could not undo change for ${count} ${speciesProfile.name}${count === 1 ? '' : 's'}.`
+                            );
+                          }
+                        });
+                      }
+                    );
                     setCheckedIds([]);
                     setConfirmBatchDelete(false);
                   }}
@@ -181,6 +221,13 @@ export function HerdBulkActionBar({
 
     {/* Outside the ticked-row guard: a failed archive clears the selection, and the line must stay. */}
     <SaveFailureNotice scope="herd" />
+    <UndoToastBanner
+      action={undoToast.current}
+      error={undoToast.error}
+      onUndo={undoToast.triggerUndo}
+      onDismiss={undoToast.dismiss}
+      onDismissError={undoToast.dismissError}
+    />
     </>
   );
 }

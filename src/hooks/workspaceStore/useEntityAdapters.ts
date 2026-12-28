@@ -119,7 +119,7 @@ export function useEntityAdapters(deps: EntityAdaptersDeps): EntityAdapters {
     [adapterRef]
   );
 
-  const { saveAnimal, archiveAnimals, deleteAnimalsBatch, deleteAnimal } = useAnimalsCrud({
+  const { saveAnimal, archiveAnimals, restoreAnimalsForUndo, deleteAnimalsBatch, deleteAnimal } = useAnimalsCrud({
     ...ports,
     fallbackSnapshot: snapshot,
     adapter: animalsCrudAdapter,
@@ -182,6 +182,7 @@ export function useEntityAdapters(deps: EntityAdaptersDeps): EntityAdapters {
     entityCrudPorts,
     saveAnimal,
     archiveAnimals,
+    restoreAnimalsForUndo,
     deleteAnimalsBatch,
     deleteAnimal,
     addOptimizedAnimalPhotos,
