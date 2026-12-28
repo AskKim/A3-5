@@ -529,8 +529,13 @@ function buildManifestPlugin(): Plugin {
     name: 'emit-build-manifest',
     apply: 'build',
     async generateBundle(_options, bundle) {
+      // The archive worker is emitted as a second entry chunk (PRECACHE-DEDUP-1), so match the
+      // app entry by its `assets/index-*.js` name instead of taking the first entry in bundle order.
       const entry = Object.values(bundle).find(
-        (output) => output.type === 'chunk' && output.isEntry
+        (output) =>
+          output.type === 'chunk' &&
+          output.isEntry &&
+          /^assets\/index-[\w-]+\.js$/.test(output.fileName)
       );
       if (!entry || entry.type !== 'chunk') return;
 
@@ -623,6 +628,31 @@ function devBuildManifestPlugin(identity: BuildIdentity): Plugin {
           );
         })();
       });
+    },
+  };
+}
+
+/**
+ * Builds the archive worker as a normal app chunk instead of a second, self-contained worker build.
+ * The worker then imports the same shared ES chunks as the rest of the app (fflate, the import
+ * engine, species specs and archive/CSV helpers) instead of inlining a second copy in its bundle.
+ * In the dev server and tests `archiveWorkerUrl.ts` keeps its plain source URL.
+ */
+function archiveWorkerUrlPlugin(): Plugin {
+  const sourceId = path.resolve(import.meta.dirname, 'src/storage/archiveWorkerUrl.ts');
+  const workerId = path.resolve(import.meta.dirname, 'src/storage/archiveAndImport.worker.ts');
+  return {
+    name: 'pedigree:archive-worker-url',
+    apply: 'build',
+    enforce: 'pre',
+    load(id) {
+      if (path.resolve(id) !== sourceId) return null;
+      const referenceId = this.emitFile({
+        type: 'chunk',
+        id: workerId,
+        name: 'archiveAndImport.worker',
+      });
+      return `export default import.meta.ROLLDOWN_FILE_URL_${referenceId};`;
     },
   };
 }
@@ -723,6 +753,7 @@ export default defineConfig(() => {
       tailwindcss(),
       importFolderGuardPlugin(),
       oldFolderGuardPlugin(),
+      archiveWorkerUrlPlugin(),
       omitHiddenScreensPlugin({ devPreview }),
       omitHiddenPayloadsPlugin(),
       buildManifestPlugin(),
@@ -758,6 +789,9 @@ export default defineConfig(() => {
           globPatterns: ['**/*.{js,css,html,ico,png,svg,wasm,woff,woff2}', 'runtime-cache-names.json'],
           // Install-UI screenshots are shipped but never fetched by the app, so they are not precached.
           globIgnores: [
+            // PRECACHE-DEDUP-1 (2026-12-28): the archive worker is a normal entry in the main build
+            // and imports the shared backupArchive chunk statically, so that chunk must stay in the
+            // precache for offline backup ZIP build/parse and cold worker startup.
             'screenshots/**',
             'social-card.png',
             // The static privacy page is opened online from Settings and About; it is not a screen
@@ -807,11 +841,6 @@ export default defineConfig(() => {
             // `assets/sqlite3-*` names, so they stay out of the precache too.
             'assets/sqlite3-*.wasm',
             'assets/sqlite3-opfs-async-proxy-*.js',
-            // KEEPER-PRECACHE-TRIM-1 (owner budget call, 2026-12-22): the backup archive chunk is
-            // reached only through the archive worker or a dynamic `import()` on the backup and
-            // .ZIP export path, so it stays out of the precache and is fetched on first use. The
-            // ceiling stays 4,639 KiB; the boot closure is unchanged.
-            'assets/backupArchive-*.js',
             // The Admin Simulate errors page is a dev-preview-only test tool, loaded lazily from
             // AdminScreen and never part of a keeper build. It is precached so the screen opens
             // cold offline in the dev preview; a keeper build omits the chunk whole.
@@ -1045,9 +1074,46 @@ export default defineConfig(() => {
                 // rides in `offThreadWorkerClient`, which it already imports for the support
                 // bundle, so the split costs no chunk and boot gains nothing.
                 name: 'offThreadWorkerClient',
-                test: /[\\/]src[\\/]storage[\\/](offThreadWorkerClient|crashLogger|crashLogStore|backgroundFreezeCoordinator)\.ts$|[\\/]src[\\/]app[\\/]ports[\\/]diagnostics\.ts$|[\\/]src[\\/]engine[\\/]primitives[\\/]canvasAreaClamp\.ts$/,
+                test: /[\\/]src[\\/]storage[\\/](offThreadWorkerClient|crashLogger|crashLogStore|backgroundFreezeCoordinator)\.ts$|[\\/]src[\\/]app[\\/]ports[\\/]diagnostics\.ts$|[\\/]src[\\/]engine[\\/]primitives[\\/]canvasAreaClamp\.ts$|[\\/]src[\\/]domain[\\/](?:alerts|imageOptimizationSpec|pedigreeDepthRules|themePalette|speciesMemo)\.ts$|[\\/]src[\\/]utils[\\/]es2018Shims\.ts$|[\\/]@?engine[\\/]primitives[\\/]crypto\.ts$/,
                 includeDependenciesRecursively: true,
                 priority: 26,
+              },
+              {
+                // Keep the small shared boot chunks that rolldown created automatically before the
+                // archive worker joined the app graph; without explicit groups the second entry
+                // folded them into `offThreadWorkerClient` and changed the boot chunk list.
+                name: 'showResults',
+                test: /[\\/]src[\\/]domain[\\/]showResults\.ts$/,
+                includeDependenciesRecursively: false,
+                priority: 27,
+              },
+              {
+                name: 'crypto',
+                test: /[\\/]@?engine[\\/]primitives[\\/]crypto\.ts$/,
+                includeDependenciesRecursively: false,
+                priority: 27,
+              },
+              {
+                name: 'es2018Shims',
+                test: /[\\/]src[\\/]utils[\\/]es2018Shims\.ts$/,
+                includeDependenciesRecursively: false,
+                priority: 27,
+              },
+              {
+                name: 'speciesMemo',
+                test: /[\\/]src[\\/]domain[\\/]speciesMemo\.ts$/,
+                includeDependenciesRecursively: false,
+                priority: 27,
+              },
+              {
+                // These modules made the automatic `pedigreeAppWiring` boot chunk before the archive
+                // worker joined the app graph. The second entry changed rolldown's automatic
+                // chunking and merged them into `index`; this explicit group keeps the original boot
+                // chunk and keeps `index` under its largest-chunk ceiling.
+                name: 'pedigreeAppWiring',
+                test: /[\\/]src[\\/]app[\\/]pedigreeAppWiring\.ts$|[\\/]src[\\/]native[\\/]pedigreeBridge\.ts$|[\\/]src[\\/]storage[\\/]pwaUpdateManager\.ts$|[\\/]src[\\/]domain[\\/](?:freshShellReloadKeys|upgradeGate)\.ts$|[\\/]src[\\/]utils[\\/](?:freshShellReload|lazyRoute|staleShell|keeperActionField)\.tsx?$|[\\/]@?engine[\\/]bridge[\\/](?:desktopBridgeAdapter|nativeOAuth|platformBridge)\.ts$|[\\/]@?engine[\\/]storage[\\/](?:nativeBridgeStorageAdapter|storageKeyFilter)\.ts$/,
+                includeDependenciesRecursively: false,
+                priority: 24,
               },
               {
                 name: 'vendor-icons',
@@ -1111,7 +1177,7 @@ export default defineConfig(() => {
                 // lives in and keeps the boot chunk count unchanged.
                 // The engine part matches both its physical path and `@engine/*` outside `src/engine/`,
                 // so an extracted framework package stays in this chunk (V4 B7).
-                test: /[\\/]src[\\/]storage[\\/](databaseStore|databaseChange|writeAccounting|webSqliteAdapter(?:\/[A-Za-z0-9]+)?|webSqliteEntityWrites|webSqlitePhotoReads|webSqliteRuntime|webSqliteSchema|opfsStorage|opfsNamespaceAndCanary|opfsTempStream|sqliteIdbPersistence|sqliteMutationHelpers|sqliteRowMappers(?:\/[A-Za-z0-9]+)?|sqliteRowWriters|sqliteSchema|sqliteSnapshotReaders)\.ts$|(?:^|[\\/])@?engine[\\/]storage[\\/]storageAdapter\.interface\.ts$/,
+                test: /[\\/]src[\\/]storage[\\/](databaseStore|databaseChange|writeAccounting|webSqliteAdapter(?:\/[A-Za-z0-9]+)?|webSqliteEntityWrites|webSqlitePhotoReads|webSqliteRuntime|webSqliteSchema|opfsStorage|opfsNamespaceAndCanary|opfsTempStream|sqliteIdbPersistence|sqliteMutationHelpers|sqliteRowMappers(?:\/[A-Za-z0-9]+)?|sqliteRowWriters|sqliteSchema|sqliteSnapshotReaders)\.ts$|[\\/]src[\\/]domain[\\/]syncOutbox(?:[\\/][A-Za-z0-9]+)?\.ts$|(?:^|[\\/])@?engine[\\/]storage[\\/]storageAdapter\.interface\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 14,
               },
@@ -1129,9 +1195,11 @@ export default defineConfig(() => {
               },
               {
                 name: 'domain-backups',
-                // The backup file transfer unit loads lazily from the store; it rides with the backup
-                // domain chunk so it adds no chunk, no precache entry and no boot byte.
-                test: /[\\/]src[\\/]hooks[\\/]workspaceStore[\\/]backupFileTransferUnits\.ts$|[\\/]src[\\/]domain[\\/](syncAndExports(?:[\\/](?!thermalCageCard\.ts$)[A-Za-z0-9]+)?|syncExportBuilders|backupVault|backupVaultMerge)\.ts$/,
+                // PRECACHE-DEDUP-1: the backup domain chunk is now part of the archive worker's
+                // static graph. Keep the store-only backup file transfer hook out of it: that hook
+                // imports index-chunk store modules, which would pull the DOM app entry into the
+                // worker and break worker startup with `document is not defined`.
+                test: /[\\/]src[\\/]domain[\\/](syncAndExports(?:[\\/](?!thermalCageCard\.ts$)[A-Za-z0-9]+)?|syncExportBuilders|backupVault|backupVaultMerge)\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 12,
               },
@@ -1324,21 +1392,6 @@ export default defineConfig(() => {
           },
         },
       },
-    },
-    worker: {
-      format: 'es' as const,
-      // The archive/import worker is a second build, and rolldown keeps legal and JSDoc comments in
-      // its output by default (`comments` is `true`), where the app bundle strips them. That left
-      // 47 KiB of `@license` / PART 1 + PART 2 headers inside every emitted worker — comments in a
-      // file nobody reads, counted by `verify:audit-budget` and by the precache budget. The shipped
-      // bytes are smaller; the readable source keeps every header for the next person to edit.
-      rolldownOptions: {
-        output: { comments: false },
-      },
-      // Vite gives a worker build only the plugins declared here, never the app's own list, so the
-      // hidden-module redirects need a second instance: without it the archive/import worker keeps
-      // a hidden format reader (HerdBoss) that the app bundle has already stubbed away.
-      plugins: () => [omitHiddenScreensPlugin({ devPreview })],
     },
     server: {
       host: '0.0.0.0',

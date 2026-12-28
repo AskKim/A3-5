@@ -41,6 +41,7 @@ import type {
   ArchiveWorkerResponse,
   OpfsTempZipBuildResult,
 } from './archiveAndImport.worker';
+import archiveWorkerUrl from './archiveWorkerUrl';
 import { UI_YIELD_MS } from '@utils/timingConstants';
 import { registerFreezeLifecycleListener } from './backgroundFreezeCoordinator';
 import { logDiagnosticEvent } from './crashLogger';
@@ -150,7 +151,7 @@ function getOrCreateWorker(): Worker | null {
     return activeWorker;
   }
   try {
-    const worker = new Worker(new URL('./archiveAndImport.worker.ts', import.meta.url), {
+    const worker = new Worker(archiveWorkerUrl, {
       type: 'module',
     });
     worker.onmessage = (event: MessageEvent<ArchiveWorkerResponse>) => {

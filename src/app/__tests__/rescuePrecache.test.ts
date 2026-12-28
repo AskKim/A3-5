@@ -64,9 +64,11 @@ describe('ADMIN-DEV-BULLETPROOF-1 rescue precache list', () => {
     }
   });
 
-  it('keeps the backup archive chunk out of the precache, fetched on first backup or ZIP export (KEEPER-PRECACHE-TRIM-1)', () => {
+  it('keeps the backup archive chunk in the precache so the shared archive worker can start offline (PRECACHE-DEDUP-1)', () => {
     const ignores = configList(config, 'globIgnores');
-    expect(ignores).toContain('assets/backupArchive-*.js');
+    // The archive worker imports the shared backupArchive chunk statically now; excluding it
+    // would break offline backup ZIP build and parse when the worker starts cold.
+    expect(ignores).not.toContain('assets/backupArchive-*.js');
     // The owner's offline-rescue ruling holds these two, so they stay in the precache.
     expect(ignores).not.toContain('assets/sql-wasm-*.wasm');
     expect(ignores).not.toContain('assets/DevelopmentRouteView-*.js');
