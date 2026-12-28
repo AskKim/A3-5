@@ -7,13 +7,13 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1259
+- **Total Non-Test Source Modules:** 1264
 - **Reusable Framework (non-content-specific):** 112 (8.9%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 20
-- **Content-Specific Modules:** 1147 (91.1%)
-  - Domain Engines (`src/domain/`): 319
+- **Content-Specific Modules:** 1152 (91.1%)
+  - Domain Engines (`src/domain/`): 324
   - App Composition & Configs (`src/app/`): 67
   - Storage Adapters & Workers (`src/storage/`): 90
   - Native Bridge (`src/native/`): 4
@@ -165,9 +165,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1147)
+## 2. Content-Specific Modules (1152)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (319)
+### Domain Engines & Compatibility Facades (`src/domain/`) (324)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -303,6 +303,11 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/importers/kindlingCsvImport.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/pdfScanExtractor.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/pedigreeImportEngine.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/importers/pedigreeImportEngine/preview.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/importers/pedigreeImportEngine/shared.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/importers/pedigreeImportEngine/state.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/importers/pedigreeImportEngine/textParsing.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/importers/pedigreeImportEngine/types.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/pedigreeOcrLayoutAndPreview.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/pedigreeOcrParser.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/registry.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |

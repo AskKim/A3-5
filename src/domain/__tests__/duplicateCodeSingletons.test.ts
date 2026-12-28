@@ -136,7 +136,7 @@ describe('R1 duplicate code singletons', () => {
     expect(calendarImportMatching.text).not.toContain('padIsoPart');
 
     expect(declaring('normalizeSexLoose')).toEqual([
-      'src/domain/importers/pedigreeImportEngine.ts',
+      'src/domain/importers/pedigreeImportEngine/textParsing.ts',
     ]);
     expect(declaring('isZipMagicBytes')).toEqual(['src/domain/inputSanitization.ts']);
 
