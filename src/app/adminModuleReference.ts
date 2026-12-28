@@ -694,6 +694,16 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     hideNote:
       'Hidden by Kim’s rule of 2026-12-27 for a new feature beyond a small quality-of-life item. No route: while hidden the Developer page cache recovery card omits the Scoped Cache Reset preview and button, and the panel module is stubbed out of the keeper build. Clearing is path-scoped and never deletes IndexedDB, OPFS or localStorage herd data.',
   },
+  'linebreeding-map': {
+    id: 'linebreeding-map',
+    title: 'Linebreeding Map',
+    summary: 'Repeated-ancestor badges, exact Sire and Dam counts, and branch highlighting on the Pedigree canvas.',
+    suite: 'src/domain/__tests__/linebreedingMap.test.ts',
+    evidence: 'tested',
+    hideEffect: 'launcher',
+    hideNote:
+      'Hidden by Kim’s rule; no route. Set `linebreeding-map` ACTIVE in src/app/moduleHiderIds.ts. While hidden the Pedigree canvas omits the map controls and overlay, and the panel module is stubbed out of the keeper build.',
+  },
   'vet-visit-packet': {
     id: 'vet-visit-packet',
     title: 'Veterinary Visit Packet',
