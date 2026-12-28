@@ -20,7 +20,7 @@ import {
   resolveCareLogWithdrawalClearDateIso,
 } from '../alerts';
 import { WorkspaceTask, BreedingRecord, CageLocation, CareLog } from '../models';
-import { makeAnimal, makeSpeciesProfile } from './testFixtures';
+import { makeAnimal, makeSpeciesProfile, makeBreeding} from './testFixtures';
 
 function makeTask(id: string, overrides: Partial<WorkspaceTask> = {}): WorkspaceTask {
   return {
@@ -36,31 +36,6 @@ function makeTask(id: string, overrides: Partial<WorkspaceTask> = {}): Workspace
     completed: false,
     createdAt: '2026-11-01T10:00:00.000Z',
     updatedAt: '2026-11-01T10:00:00.000Z',
-    ...overrides,
-  };
-}
-
-function makeBreeding(id: string, overrides: Partial<BreedingRecord> = {}): BreedingRecord {
-  return {
-    id,
-    species: 'Rabbit',
-    sireId: 's1',
-    damId: 'd1',
-    sireName: 'Buck One',
-    damName: 'Doe One',
-    bredDateIso: '2026-10-16',
-    expectedDueDateIso: '2026-11-16',
-    actualBirthDateIso: '',
-    projectedCoiPercent: 0,
-    liveCount: 0,
-    stillbornCount: 0,
-    fosteredCount: 0,
-    weanedCount: 0,
-    offspringCreated: false,
-    status: 'Bred',
-    notes: '',
-    createdAt: '2026-10-16T10:00:00.000Z',
-    updatedAt: '2026-10-16T10:00:00.000Z',
     ...overrides,
   };
 }
@@ -582,5 +557,4 @@ describe('alerts — cage / pen occupancy & capacity welfare warnings', () => {
     ).toBeNull();
   });
 });
-
 
