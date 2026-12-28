@@ -84,10 +84,15 @@ const QuickJumpHost = lazy(() =>
 );
 
 /** The hamburger dropdown, loaded only when the menu opens so its items and icons stay out of boot. */
-/** The install offer, loaded only when it will show so it stays out of boot. */
-export const PwaInstallBanner = retryableLazyNamedRoute<
-  ComponentProps<typeof import('./PwaInstallBanner')['PwaInstallBanner']>
->(() => import('./PwaInstallBanner'), 'PwaInstallBanner', 'Install Offer');
+/**
+ * The install offer moved to the Getting Started three-card step, so the shell no longer shows it
+ * on Home. This stays a no-op export because `src/App.tsx` is boot-locked and still mounts it.
+ */
+export function PwaInstallBanner(
+  _props: ComponentProps<typeof import('./PwaInstallBanner')['PwaInstallBanner']>
+) {
+  return null;
+}
 
 export const TopMenu = retryableLazyNamedRoute<
   ComponentProps<typeof import('./TopMenu')['TopMenu']>
