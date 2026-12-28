@@ -16,7 +16,7 @@ import type { BrowserMatrixEntry, DevelopmentScreenProps, LiveResourceSnapshot }
 import { PausedBackgroundJob, resumePausedBackgroundJob } from '../../app/ports/backgroundFreezeCoordinator';
 import { detectCurrentBrowserCompatibility } from '../../app/ports/deviceCapabilityDetector';
 import { PwaUpdatePolicy, usePwaUpdateStatus } from '../../app/ports/pwaUpdateManager';
-import { CLOCK_DRIFT_WARNING_THRESHOLD_MS, formatClockSkewHuman, getAdjustedNowIsoUtc, useConnectivityStatus } from '../../app/ports/storageProtection';
+import { CLOCK_DRIFT_WARNING_THRESHOLD_MS, formatClockSkewHuman, getAdjustedNowIsoUtc, getEffectiveOnlineStatus, useConnectivityStatus } from '../../app/ports/storageProtection';
 import { CURRENT_BACKUP_SCHEMA_VERSION } from '../../domain/backupVault';
 import { DeveloperConsoleSubunitId } from '../../domain/developmentGuardrails';
 import { CURRENT_APP_VERSION } from '../../domain/upgradeGate';
@@ -398,7 +398,9 @@ export function RuntimeSyncWorkspace({ deviceId, backupSyncStatus, cloudSyncStat
                       const res = await pwaUpdate.checkNow(true);
                       if (res === 'checked') {
                         setUpdateCheckFeedback(
-                          'Verified remote version.json & status.json manifests.'
+                          getEffectiveOnlineStatus()
+                            ? 'Verified remote version.json & status.json manifests.'
+                            : 'Could not reach the update server. Reconnect and try again.'
                         );
                       } else if (res === 'offline') {
                         setUpdateCheckFeedback(
