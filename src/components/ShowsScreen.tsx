@@ -745,7 +745,7 @@ export function ShowsScreen({
                     )
                   }
                   placeholder="Exhibitor Name"
-                  className={`${SHOW_INPUT_44_CLASS} w-36`}
+                  className={`${SHOW_INPUT_44_CLASS} w-36 privacy-sensitive`}
                 />
               </label>
 

@@ -425,7 +425,7 @@ export function AnimalEditorOwnershipFields({
                   placeholder="0.00"
                   value={purchaseCostInput}
                   onChange={(e) => setPurchaseCostInput(e.target.value)}
-                  className="w-full min-h-11 px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono tabular-nums"
+                  className="privacy-sensitive w-full min-h-11 px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono tabular-nums"
                 />
               </RecordField>
             </ModuleOwned>
@@ -481,7 +481,7 @@ export function AnimalEditorSaleDetails({
                     placeholder="0.00"
                     value={salePriceInput}
                     onChange={(e) => setSalePriceInput(e.target.value)}
-                    className="w-full min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-sm font-mono tabular-nums"
+                    className="privacy-sensitive w-full min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-sm font-mono tabular-nums"
                   />
                 </RecordField>
                 <RecordField
@@ -495,7 +495,7 @@ export function AnimalEditorSaleDetails({
                     placeholder="Buyer / Farm name"
                     value={buyerName}
                     onChange={(e) => setBuyerName(e.target.value)}
-                    className={EDITOR_INPUT40_CLASS}
+                    className={`${EDITOR_INPUT40_CLASS} privacy-sensitive`}
                   />
                 </RecordField>
               </div>
@@ -713,7 +713,7 @@ export function AnimalEditorShowcasePanel({
                           placeholder="Leave blank for Inquire"
                           value={askingPriceInput}
                           onChange={(e) => setAskingPriceInput(e.target.value)}
-                          className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-sm font-mono tabular-nums"
+                          className="privacy-sensitive w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-sm font-mono tabular-nums"
                         />
                       </RecordField>
                       <RecordField

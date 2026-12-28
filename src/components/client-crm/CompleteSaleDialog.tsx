@@ -57,7 +57,7 @@ export function CompleteSaleDialog({ bindings }: { bindings: Pick<
                     Complete Handoff &amp; Sale
                   </h2>
                   <p className="text-xs text-[var(--workspace-muted)]">
-                    {completeSaleRes.agreementNumber} · {completeSaleRes.clientName}
+                    {completeSaleRes.agreementNumber} · <span className="privacy-sensitive">{completeSaleRes.clientName}</span>
                   </p>
                 </div>
                 <button
@@ -117,7 +117,7 @@ export function CompleteSaleDialog({ bindings }: { bindings: Pick<
                     className="rounded border-[var(--workspace-border)]"
                   />
                   <span>
-                    Record {formatCurrencyCents(Math.max(completeSaleRes.totalPriceCents, completeSaleRes.depositPaidCents), currencyCode)} income entry in Economics Ledger
+                    Record <span className="privacy-sensitive">{formatCurrencyCents(Math.max(completeSaleRes.totalPriceCents, completeSaleRes.depositPaidCents), currencyCode)}</span> income entry in Economics Ledger
                   </span>
                 </label>
               </div>

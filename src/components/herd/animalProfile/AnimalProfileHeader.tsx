@@ -85,14 +85,14 @@ export function renderAnimalProfileHeader(
           </p>
         )}
         <p className="text-xs text-[var(--workspace-muted)] pt-0.5">
-          <span>Breeder: {activeAnimal.breederName || 'Not recorded'}</span>
+          <span className="privacy-sensitive">Breeder: {activeAnimal.breederName || 'Not recorded'}</span>
           {' · '}
-          <span>Owner: {activeAnimal.ownerName || 'Not recorded'}</span>
+          <span className="privacy-sensitive">Owner: {activeAnimal.ownerName || 'Not recorded'}</span>
         </p>
         {isAnimalAvailableForSale(activeAnimal) && (
           <p className="text-xs font-medium text-[var(--workspace-sage)] font-mono tabular-nums pt-0.5 flex flex-wrap items-center gap-1.5">
             <Tag className="w-3.5 h-3.5 shrink-0" {...ICON_PROPS} />
-            <span>
+            <span className="privacy-sensitive">
               Listed For Sale
               {(activeAnimal.askingPriceCents ?? 0) > 0
                 ? ` · ${formatCurrencyCents(activeAnimal.askingPriceCents, deps.settings.currencyCode)}`
@@ -108,7 +108,7 @@ export function renderAnimalProfileHeader(
         {(activeAnimal.culled ||
           activeAnimal.status === 'Sold' ||
           activeAnimal.status === 'Deceased') && (
-          <p className="text-xs text-[var(--workspace-muted)] font-mono tabular-nums pt-0.5">
+          <p className="privacy-sensitive text-xs text-[var(--workspace-muted)] font-mono tabular-nums pt-0.5">
             {[
               cullKind
                 ? `${cullKind === 'Hard' ? 'Hard cull — terminal' : 'Soft cull — to be sold'}${
