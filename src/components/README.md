@@ -560,6 +560,7 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `storageStress/lastRunRecord.ts` | The synchronous last-run record — fixed storage key, heartbeat and stall constants, write and read; moved out of `StorageStressPage`. |
 | `storageStress/outsideTools.ts` | The outside storage tools row type and the parser that shows no rows for a broken content file; moved out of `StorageStressPage`. |
 | `storageStress/stressRows.ts` | Gather and merge the Storage Stress rows from the snapshot, the last fixed run and every growth batch; moved out of `StorageStressPage`. |
+| `storageStress/useStorageStressRun.ts` | The Storage Stress run hook — state, the fixed-size write and growing edge run loops, Clear, Export, timer and run record; moved out of `StorageStressPage`. |
 
 - `SyncConflictHarnessPanel.tsx` — development-only panel that runs the sync conflict harness; renders only with `?devHarness=1`.
 - `dev/syncConflictHarness.ts` — development-only harness: fabricates a second device that edits the same `weightGrams` field on up to 2,500 animals and calls the real `mergeDeltaOperations`. It exercises op validation, field-level replay and the conflict rule; it does not exercise transport, the resolution UI or persisting the merged copy.
