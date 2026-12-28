@@ -14,9 +14,9 @@ import { Printer } from 'lucide-react';
 import { ComponentProps, Suspense, useMemo, useState } from 'react';
 import type { SpeciesProfile, WorkspaceSettings, WorkspaceTask } from '../../domain/models';
 import { buildTaskListPrintHtml } from '../../domain/taskListPrint';
-import { lazyNamedRoute } from '@utils/lazyRoute';
+import { InlineChunkBoundary, retryableLazyNamedRoute } from '@utils/lazyRoute';
 
-const PrintPreviewModal = lazyNamedRoute<
+const PrintPreviewModal = retryableLazyNamedRoute<
   ComponentProps<typeof import('../PrintPreviewModal')['PrintPreviewModal']>
 >(() => import('../PrintPreviewModal'), 'PrintPreviewModal', 'Task list print preview');
 
@@ -57,14 +57,16 @@ export function SpeciesTaskListPrintButton({
         <span>Print list</span>
       </button>
       {document && (
-        <Suspense fallback={null}>
-          <PrintPreviewModal
-            title={document.title}
-            filename={document.filename}
-            htmlContent={document.html}
-            onClose={() => setPreviewOpen(false)}
-          />
-        </Suspense>
+        <InlineChunkBoundary label="the task list print preview">
+          <Suspense fallback={null}>
+            <PrintPreviewModal
+              title={document.title}
+              filename={document.filename}
+              htmlContent={document.html}
+              onClose={() => setPreviewOpen(false)}
+            />
+          </Suspense>
+        </InlineChunkBoundary>
       )}
     </>
   );

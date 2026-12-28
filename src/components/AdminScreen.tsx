@@ -32,7 +32,7 @@
  */
 
 import { Activity, AlertTriangle, ArrowLeft, BookOpen, ClipboardCheck, ClipboardList, Download, FileCode2, FileText, HelpCircle, Layers, LayoutGrid, Lightbulb, ShieldCheck, Upload, X } from 'lucide-react';
-import React, { Suspense, lazy, useRef, useState } from 'react';
+import React, { Suspense, useRef, useState } from 'react';
 import type { ComponentType } from 'react';
 import { readBlobAsArrayBuffer, readBlobAsText } from '@utils/es2018Shims';
 import {
@@ -58,9 +58,10 @@ import { LostAndFoundPage } from './LostAndFoundPage';
 // and no route, and it leaves the build whole when this Admin route is stubbed. The page itself is
 // loaded only when the keeper opens it, so Admin does not carry its table and export code.
 import type { StorageStressStorePort } from './StorageStressPage';
-const StorageStressPage = lazy(() =>
-  import('./StorageStressPage').then((module) => ({ default: module.StorageStressPage }))
-);
+import { InlineChunkBoundary, retryableLazy } from '@utils/lazyRoute';
+const StorageStressPage = retryableLazy<
+  React.ComponentProps<typeof import('./StorageStressPage')['StorageStressPage']>
+>(() => import('./StorageStressPage').then((module) => ({ default: module.StorageStressPage })));
 import { TeamworkViewerPage } from './TeamworkViewerPage';
 import { SimulateErrorsPage as BuiltInSimulateErrorsPage, type SimulateErrorsPageProps } from './SimulateErrorsPage';
 
@@ -336,28 +337,32 @@ export function AdminScreen({
 
   if (showStorageStress) {
     return (
-      <Suspense fallback={null}>
-        <StorageStressPage
-          store={store as StorageStressStorePort}
-          services={storageStress}
-          onBackToAdmin={() => setShowStorageStress(false)}
-        />
-      </Suspense>
+      <InlineChunkBoundary label="the Storage Stress page">
+        <Suspense fallback={null}>
+          <StorageStressPage
+            store={store as StorageStressStorePort}
+            services={storageStress}
+            onBackToAdmin={() => setShowStorageStress(false)}
+          />
+        </Suspense>
+      </InlineChunkBoundary>
     );
   }
 
   const SimulateErrorsPageView = simulateErrorsPage ?? BuiltInSimulateErrorsPage;
   if (showSimulateErrors && getDiagnosticsPort && crashErrorBoundary) {
     return (
-      <Suspense fallback={null}>
-        <SimulateErrorsPageView
-          React={React}
-          CrashErrorBoundary={crashErrorBoundary}
-          getDiagnosticsPort={getDiagnosticsPort}
-          onBackToAdmin={() => setShowSimulateErrors(false)}
-          onOpenRoute={onOpenRoute}
-        />
-      </Suspense>
+      <InlineChunkBoundary label="the Simulate errors page">
+        <Suspense fallback={null}>
+          <SimulateErrorsPageView
+            React={React}
+            CrashErrorBoundary={crashErrorBoundary}
+            getDiagnosticsPort={getDiagnosticsPort}
+            onBackToAdmin={() => setShowSimulateErrors(false)}
+            onOpenRoute={onOpenRoute}
+          />
+        </Suspense>
+      </InlineChunkBoundary>
     );
   }
 

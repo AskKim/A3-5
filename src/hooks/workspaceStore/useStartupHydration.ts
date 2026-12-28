@@ -18,7 +18,7 @@
  * 3. The landing screen is a pure decision (`resolveStartupLanding`): scanned deep link first (animal,
  *    cage, chore, species, then route hint), then the pinned landing species, then the default.
  */
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { resolveOpeningPreviewGenerations } from '../../domain/pedigreeDepthRules';
 import {
   parseAppDeepLinkParams,
@@ -45,12 +45,23 @@ export { resolveStartupLanding, loadStartupWorkspace };
 const SLOW_BOOT_MS = 3000;
 const LARGE_WORKSPACE_ROWS = 5000;
 
-export function useStartupHydration(deps: StartupHydrationDeps): void {
+export function useStartupHydration(deps: StartupHydrationDeps): {
+  retryStartup: () => void;
+} {
   const depsRef = useRef(deps);
   depsRef.current = deps;
+  const [attempt, setAttempt] = useState(0);
 
-  /** Set by the first effect run and never cleared: a mount boots once, whatever its deps do. */
+  /** Set by the boot effect run and cleared only on cleanup or an explicit retry. */
   const bootStartedRef = useRef(false);
+
+  const retryStartup = useCallback(() => {
+    const current = depsRef.current;
+    bootStartedRef.current = false;
+    current.setErrorMessage(null);
+    current.setIsLoading(true);
+    setAttempt((value) => value + 1);
+  }, []);
 
   useEffect(() => {
     const {
@@ -88,7 +99,7 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
     let deferredTimerId: ReturnType<typeof setTimeout> | null = null;
     const isMounted = () => mounted;
 
-    (async () => {
+    const runStartup = async () => {
       const adapter = adapterRef.current;
       if (!adapter) return;
       const result = await loadStartupWorkspace(adapter, { refreshVaultAndColdStore });
@@ -318,19 +329,53 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
           isMounted
         );
       }, 0);
-    })();
+    };
+
+    void runStartup().catch((startupError: unknown) => {
+      if (!mounted) return;
+      const detail =
+        startupError instanceof Error && startupError.message.trim()
+          ? startupError.message.trim()
+          : 'The app could not finish opening.';
+      logDiagnosticEvent({
+        level: 'error',
+        category: 'runtime',
+        message: 'Startup did not finish',
+        error: startupError,
+      });
+      recordBootEntry({
+        kind: 'crash',
+        raised: 'startup-failed',
+        message: detail,
+        screen: 'startup',
+      });
+      finishBoot(boot.id, {
+        workspaceEmpty: false,
+        rowCount: 0,
+        seconds: Math.max(0, Date.now() - bootStartedAtMs) / 1000,
+        outcome: 'crashed',
+      });
+      snapshotRef.current = null;
+      setSnapshot(null);
+      setWipedRecoveryContext(null);
+      setErrorMessage(
+        `The app could not finish opening. ${detail} Your saved records on this device stay safe.`
+      );
+      setIsLoading(false);
+    });
 
     return () => {
       mounted = false;
-      // The pass ends with the mount. A remount may boot again; a re-render never does, because an
-      // empty dependency list means this effect is torn down only when the component goes away.
+      // The pass ends with the mount. A remount or an explicit retry may boot again; a re-render
+      // never does, because this effect depends only on the retry attempt.
       bootStartedRef.current = false;
       if (deferredTimerId !== null) {
         clearTimeout(deferredTimerId);
       }
     };
-    // Empty on purpose: the boot reads the deps above once, at mount. Every one of them is a stable
-    // setter or a callback the store builds once, so a new identity can only ever start a second
-    // `adapter.initialize` — the one thing this effect must never do.
-  }, []);
+    // Only an explicit Try again changes the attempt. Every dep above is a stable setter or callback
+    // the store builds once, so a new identity can never start a second `adapter.initialize`.
+  }, [attempt]);
+
+  return { retryStartup };
 }

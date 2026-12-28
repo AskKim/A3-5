@@ -59,7 +59,7 @@ import {
 import { markCleanSessionExit } from "./storage/crashLogger";
 import { isDatabaseWritePending, subscribeDatabaseWriteState } from "./storage/databaseChange";
 import { getSafeLocalStorage } from "./storage/storageProbes";
-import { RouteErrorBoundary, RouteLoadingFallback } from "./utils/lazyRoute";
+import { InlineChunkBoundary, RouteErrorBoundary, RouteLoadingFallback } from "./utils/lazyRoute";
 import { GettingStartedView } from "./components/routes/home";
 import { evaluateSetupState } from "./domain/onboarding";
 import { shouldShowFirstRunWizard } from "./hooks/workspaceStore/workspaceRoutes";
@@ -637,6 +637,13 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
+              onClick={() => store.retryStartup()}
+              className="min-h-10 px-4 py-2 rounded-xl bg-(--workspace-sage) text-(--workspace-on-sage) text-xs font-semibold"
+            >
+              Try again
+            </button>
+            <button
+              type="button"
               disabled={reconnectDbLock.isSubmitting}
               aria-busy={reconnectDbLock.isSubmitting}
               onClick={() =>
@@ -644,7 +651,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                   store.resetDatabaseConnection(),
                 )
               }
-              className="min-h-10 px-4 py-2 rounded-xl bg-(--workspace-sage) text-(--workspace-on-sage) text-xs font-semibold disabled:opacity-60"
+              className="min-h-10 px-4 py-2 rounded-xl border border-(--workspace-border) text-xs font-medium disabled:opacity-60"
             >
               {reconnectDbLock.isSubmitting
                 ? "Reconnecting..."
@@ -900,19 +907,24 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
               <Menu className="w-5 h-5" aria-hidden="true" />
             </button>
             {showTopMenu && (
-              <Suspense fallback={null}>
-                <TopMenu
-                  onClose={closeTopMenu}
-                  onSettings={() => setRoute(ROUTES.settings)}
-                  onDeveloper={() => setRoute(ROUTES.development)}
-                  onImportExport={() => setRoute(ROUTES.importExport)}
-                  onAdmin={() => setRoute("admin")}
-                  memoEnabled={isAppRouteEnabled("memo")}
-                  onMemoPad={() => store.openAllSpeciesMemo()}
-                  documentationEnabled={isAppRouteEnabled("documentation")}
-                  onDocumentation={() => setShowHelpDocs(true)}
-                />
-              </Suspense>
+              <InlineChunkBoundary
+                label="the menu"
+                className="fixed right-2 top-16 z-(--z-chrome) w-64 shadow-xl"
+              >
+                <Suspense fallback={null}>
+                  <TopMenu
+                    onClose={closeTopMenu}
+                    onSettings={() => setRoute(ROUTES.settings)}
+                    onDeveloper={() => setRoute(ROUTES.development)}
+                    onImportExport={() => setRoute(ROUTES.importExport)}
+                    onAdmin={() => setRoute("admin")}
+                    memoEnabled={isAppRouteEnabled("memo")}
+                    onMemoPad={() => store.openAllSpeciesMemo()}
+                    documentationEnabled={isAppRouteEnabled("documentation")}
+                    onDocumentation={() => setShowHelpDocs(true)}
+                  />
+                </Suspense>
+              </InlineChunkBoundary>
             )}
           </div>
         </header>
@@ -959,24 +971,26 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
           )}
 
           {showGettingStarted ? (
-            <Suspense
-              fallback={<RouteLoadingFallback label="Getting Started" />}
-            >
-              <GettingStartedView
-                snapshot={snapshot}
-                errorMessage={store.errorMessage}
-                deviceCapability={deviceCapability}
-                onComplete={(choice) => store.completeGettingStarted(choice)}
-                onOpenImport={() => {
-                  setFirstRunRecoveryOpen(true);
-                  openImportExportHub("imports");
-                }}
-                onApplyLowMemorySettings={(patch) => {
-                  void store.updateSettings(patch, { silent: true });
-                }}
-                onOpenSettings={() => setRoute(ROUTES.settings)}
-              />
-            </Suspense>
+            <InlineChunkBoundary label="Getting Started">
+              <Suspense
+                fallback={<RouteLoadingFallback label="Getting Started" />}
+              >
+                <GettingStartedView
+                  snapshot={snapshot}
+                  errorMessage={store.errorMessage}
+                  deviceCapability={deviceCapability}
+                  onComplete={(choice) => store.completeGettingStarted(choice)}
+                  onOpenImport={() => {
+                    setFirstRunRecoveryOpen(true);
+                    openImportExportHub("imports");
+                  }}
+                  onApplyLowMemorySettings={(patch) => {
+                    void store.updateSettings(patch, { silent: true });
+                  }}
+                  onOpenSettings={() => setRoute(ROUTES.settings)}
+                />
+              </Suspense>
+            </InlineChunkBoundary>
           ) : (
             <>
               {/* A deep link with no workspace yet: the page keeps its own heading and says why it is empty. */}
@@ -1197,14 +1211,16 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
 
               {/* Home Screen Install & Storage Eviction Defense Prompt */}
               {showInstallReminder && (
-                <Suspense fallback={null}>
-                  <PwaInstallBanner
-                    visible={showInstallReminder}
-                    isIos={isIos}
-                    canPromptInstall={canPromptInstall}
-                    onInstall={() => void promptInstall()}
-                  />
-                </Suspense>
+                <InlineChunkBoundary label="the install offer">
+                  <Suspense fallback={null}>
+                    <PwaInstallBanner
+                      visible={showInstallReminder}
+                      isIos={isIos}
+                      canPromptInstall={canPromptInstall}
+                      onInstall={() => void promptInstall()}
+                    />
+                  </Suspense>
+                </InlineChunkBoundary>
               )}
 
               {/* Idle Export Canary Warning Banner (IMP-018) */}
