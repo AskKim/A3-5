@@ -23,10 +23,9 @@ export function normalizeDisplayPrefs(raw: unknown): DisplayPrefs {
 }
 
 function getStorage(): Storage | null {
-  const g = globalThis as unknown as { window?: { localStorage?: Storage }; localStorage?: Storage };
+  const g = globalThis as unknown as { localStorage?: Storage };
   try {
-    const w = g.window;
-    return (w && w.localStorage) || g.localStorage || null;
+    return g.localStorage || null;
   } catch {
     // Blocked storage access is a capability answer: no storage, so defaults apply.
     return null;
@@ -37,8 +36,7 @@ export function loadDisplayPrefs(): DisplayPrefs {
   try {
     const st = getStorage();
     const raw = st && st.getItem(DISPLAY_PREFS_STORAGE_KEY);
-    const parsed: unknown = raw ? JSON.parse(raw) : null;
-    return { privacyBlur: !!parsed && (parsed as { privacyBlur?: unknown }).privacyBlur === true };
+    return raw ? normalizeDisplayPrefs(JSON.parse(raw)) : DEFAULT_DISPLAY_PREFS;
   } catch {
     // Unreadable or blocked prefs must not break the screen: default Privacy Blur to off.
     return DEFAULT_DISPLAY_PREFS;
@@ -46,10 +44,7 @@ export function loadDisplayPrefs(): DisplayPrefs {
 }
 
 export function saveDisplayPrefs(patch: Partial<DisplayPrefs>): DisplayPrefs {
-  const prev = loadDisplayPrefs();
-  const next: DisplayPrefs = {
-    privacyBlur: patch.privacyBlur === undefined ? prev.privacyBlur : patch.privacyBlur === true,
-  };
+  const next = normalizeDisplayPrefs(patch);
   try {
     const st = getStorage();
     if (st) st.setItem(DISPLAY_PREFS_STORAGE_KEY, JSON.stringify(next));
@@ -60,14 +55,12 @@ export function saveDisplayPrefs(patch: Partial<DisplayPrefs>): DisplayPrefs {
 }
 
 export function applyPrivacyBlurToDocument(enabled: boolean): void {
-  const g = globalThis as unknown as { document?: { documentElement?: Element } };
-  const d = g.document;
-  const root = d && d.documentElement;
+  const root = (globalThis as unknown as { document?: { documentElement?: Element } }).document?.documentElement;
   if (!root) return;
   enabled ? root.setAttribute('data-privacy-blur', 'true') : root.removeAttribute('data-privacy-blur');
 }
 
 /** Masks a plain-text string with dots when Privacy Blur is on; empty text stays empty. */
 export function maskIfPrivate(text: string, enabled: boolean): string {
-  return enabled && text.trim().length > 0 ? '••••' : text;
+  return enabled && text.trim() ? '••••' : text;
 }

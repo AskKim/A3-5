@@ -119,8 +119,7 @@ export function StorageMemorySection(props: StorageMemorySectionProps) {
 
         {storageStatus.percentUsed >= 75 && (
           <p className="text-[11px] text-[var(--workspace-terracotta)] font-medium">
-            Storage is above {Math.round(storageStatus.percentUsed)}% of quota. Consider
-            exporting a Complete .ZIP backup or choosing a smaller photo optimization preset.
+            Storage is above {Math.round(storageStatus.percentUsed)}% of quota. Export a Complete .ZIP backup or choose a smaller photo preset.
           </p>
         )}
       </div>
@@ -201,7 +200,7 @@ export function StorageMemorySection(props: StorageMemorySectionProps) {
             Auto-offload Sold &amp; Deceased animals in this browser
           </span>
           <span className={`${CLASSES.b} block mt-0.5`}>
-            Moves their photos and care logs out of your active herd in this browser to save memory, while keeping all lineage data intact.
+            Moves their photos and care logs out of this browser to save memory.
           </span>
         </span>
       </label>
