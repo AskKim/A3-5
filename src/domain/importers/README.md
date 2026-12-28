@@ -13,11 +13,13 @@ which column is a tattoo, how a sire link is resolved, what counts as a contradi
 | --- | --- |
 | `conflictResolver.ts` | When an import matches an animal you already have, it works out whether the two records agree and asks before overwriting. It also holds the sample-parent guard every door shares: imported animals a sample parent would make sample data are flagged by name in the preview, and the keeper keeps them as theirs, keeps them as sample data, or skips them — never silently deleted. |
 | `csvColumnMapper.ts` | Lets you match the columns in a spreadsheet to the fields the app uses. |
+| `csvMappingRecipes.ts` | Saves and re-applies named spreadsheet column-mapping recipes so repeat imports restore every matching column override in one tap. |
 | `csvDateWindow.ts` | The past-to-future birth-date window a spreadsheet import can keep, with the calendar import's recent and wider presets. |
 | `csvPedigreeImporter.ts` | The spreadsheet/JSON reader: turns wide CSV/TSV/pipe tables and generic JSON trees into records. Its own module so hiding this format drops the reader alone. |
 | `kindlingCsvImport.ts` | Reads the kindling spreadsheet this app exports back in: dam and sire by name then ear ID, and a row whose parent is not in the herd is refused with its line, never skipped quietly. |
 | `taskCsvImport.ts` | Reads the Task List Spreadsheet this app exports back in: carried columns stay on the task, and a file that cannot be read cleanly is refused as a whole with one sentence naming the row and reason. |
 | `csvStarterTemplate.ts` | Generates a blank spreadsheet with the right headings, so an import has something correct to start from. |
+| `importBatchHistory.ts` | Keeps the last 10 spreadsheet imports and plans an undo that leaves animals that already existed, were edited, or have family or care records tied to them. |
 | `herdBossImporter.ts` | Reads the files another pedigree program exports, and turns them into records here: the platform entry and the pass order. |
 | `herdBossNormalization.ts` | The HerdBoss importer's pure vocabulary: species names, sexes, statuses, table classification and invented species profiles. |
 | `herdBossRunState.ts` | The first half of a HerdBoss import: opens the export, sorts what is a table, a photo or an attachment, and allocates the lists the later passes fill. |
