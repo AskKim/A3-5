@@ -146,10 +146,10 @@ those files are backlog, not listed here.
 
 | File | Line(s) / member | Why no honest test reaches it |
 | --- | --- | --- |
-| `src/components/schedulerGantt/SchedulerGanttImplementation.tsx` | 326, the `if (!updated) return` guard in the nudge handler | `Start -1d` and `Move -1d` always produce a new date for a rendered bar, and a chore whose dates cannot resolve is never selectable. |
-| `src/components/schedulerGantt/SchedulerGanttImplementation.tsx` | 349, `return sessionRef.current` in `ensureLanSession` | Both callers close and null the session before asking, so the early return cannot see a session. |
-| `src/components/schedulerGantt/SchedulerGanttImplementation.tsx` | 476, the "Complete the LAN P2P pairing first." guard | `connected` is only set by a live session, so `sessionRef.current` is never null at that point. |
-| `src/components/schedulerGantt/SchedulerGanttImplementation.tsx` | 524, the blank-input guard in the manual merge | The Merge button is disabled while the input is blank. |
+| `src/components/schedulerGantt/SchedulerGanttImplementation.tsx` | 320, the `if (!updated) return` guard in the nudge handler | `Start -1d` and `Move -1d` always produce a new date for a rendered bar, and a chore whose dates cannot resolve is never selectable. |
+| `src/components/schedulerGantt/SchedulerGanttImplementation.tsx` | 343, `return sessionRef.current` in `ensureLanSession` | Both callers close and null the session before asking, so the early return cannot see a session. |
+| `src/components/schedulerGantt/SchedulerGanttImplementation.tsx` | 469-470, the "Complete the LAN P2P pairing first." guard | `connected` is only set by a live session, so `sessionRef.current` is never null at that point. |
+| `src/components/schedulerGantt/SchedulerGanttImplementation.tsx` | 518, the blank-input guard in the manual merge | The Merge button is disabled while the input is blank. |
 | `src/components/SpeciesDashboardScreen.tsx` | 431, `typeof window === 'undefined'` | The suite runs in jsdom, where `window` and `window.location` always exist; the guard is for a worker or SSR host. |
 | `src/components/SpeciesDashboardScreen.tsx` | 518, the empty-list guard before cage-card printing | The print buttons are hidden for a pen with no occupants. |
 | `src/components/SpeciesDashboardScreen.tsx` | 705, 707, the `!animalId` / `!animal` guards in quick-assign | The picker offers only assignable animals, so both are already real. |
