@@ -147,6 +147,7 @@ export function SearchableParentPicker({
 }: SearchableParentPickerProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const listboxRef = useRef<HTMLDivElement | null>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
   const listboxId = useId();
   const [query, setQuery] = useState('');
   const deferredQuery = useDeferredValue(query);
@@ -311,6 +312,7 @@ export function SearchableParentPicker({
           aria-hidden="true"
         />
         <input
+          ref={inputRef}
           id={id}
           type="search"
           role="combobox"
@@ -366,12 +368,12 @@ export function SearchableParentPicker({
         {query && (
           <button
             type="button"
-            tabIndex={-1}
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => {
               setQuery('');
               setActiveIndex(-1);
               openList();
+              inputRef.current?.focus();
             }}
             aria-label="Clear search query"
             className="absolute right-1 top-1/2 inline-flex min-h-[44px] min-w-[44px] -translate-y-1/2 items-center justify-center rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]"

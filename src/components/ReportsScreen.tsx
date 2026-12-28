@@ -14,7 +14,7 @@
  * white-paper PDF printing via `PrintPreviewModal`.
  */
 
-import { useDeferredValue, useEffect, useMemo, useState } from 'react';
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -109,6 +109,10 @@ export function ReportsScreen({
     filename: string;
     html: string;
   } | null>(null);
+  const previewBackButtonRef = useRef<HTMLButtonElement | null>(null);
+  const catalogSectionRef = useRef<HTMLElement | null>(null);
+  const catalogReportButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const reportToRefocusRef = useRef<string | null>(null);
 
   useEffect(() => {
     const matchesActive = speciesProfiles.some((sp) => sp.name === activeSpeciesName);
@@ -259,6 +263,28 @@ export function ReportsScreen({
     setCsvError(null);
     setMobileView('preview');
   };
+
+  useEffect(() => {
+    if (mobileView === 'preview') {
+      // On phones the chosen catalog button is now display:none, so focus would fall to
+      // <body>. Move it to the first control in the preview instead of losing the position.
+      const active = document.activeElement;
+      const catalogSection = catalogSectionRef.current;
+      if (
+        !active ||
+        active === document.body ||
+        (catalogSection?.contains(active) && catalogSection.getClientRects().length === 0)
+      ) {
+        previewBackButtonRef.current?.focus();
+      }
+      return;
+    }
+    const reportId = reportToRefocusRef.current;
+    reportToRefocusRef.current = null;
+    if (reportId) {
+      catalogReportButtonRefs.current[reportId]?.focus();
+    }
+  }, [mobileView]);
 
   const handleDownloadCsv = async () => {
     if (!activeReport) return;
@@ -526,6 +552,7 @@ export function ReportsScreen({
         <div className="grid grid-cols-1 lg:grid-cols-[340px_minmax(0,1fr)] gap-4 items-start">
           {/* Left Column: Searchable Report Directory */}
           <section
+            ref={catalogSectionRef}
             aria-label={`${selectedSpeciesProfile.name} Reports Directory`}
             className={`${
               mobileView === 'preview' ? 'hidden lg:block' : 'block'
@@ -556,10 +583,13 @@ export function ReportsScreen({
                   return (
                     <li key={entry.id}>
                       <button
+                        ref={(node) => {
+                          catalogReportButtonRefs.current[entry.id] = node;
+                        }}
                         type="button"
                         onClick={() => handleSelectReport(entry.id)}
                         aria-current={isActive ? 'true' : undefined}
-                        className={`text-left px-2 py-3 flex flex-wrap items-center justify-between gap-3 transition-colors ${
+                        className={`text-left px-2 py-3 flex flex-wrap items-center justify-between gap-3 transition-colors focus-visible:outline-offset-[-2px] ${
                           isActive
                             ? 'bg-[var(--workspace-sage-tint)] text-[var(--workspace-ink)]'
                             : 'hover:bg-[var(--workspace-canvas)]/70'
@@ -623,8 +653,12 @@ export function ReportsScreen({
             {/* Mobile Back-to-Catalog Bar */}
             <div className="rpt-b lg:hidden px-3.5 py-2.5 border-b border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/70 flex items-center justify-between gap-2">
               <button
+                ref={previewBackButtonRef}
                 type="button"
-                onClick={() => setMobileView('catalog')}
+                onClick={() => {
+                  reportToRefocusRef.current = selectedReportId;
+                  setMobileView('catalog');
+                }}
                 className="rpt-k min-h-[44px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium inline-flex items-center gap-1.5"
               >
                 <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />

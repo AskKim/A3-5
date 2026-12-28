@@ -899,6 +899,7 @@ export function CalendarImportModal({
             id="calendar-import-file"
             type="file"
             accept=".ics,text/calendar"
+            tabIndex={-1}
             onChange={(event) => {
               const file = event.target.files?.[0];
               event.target.value = '';

@@ -106,17 +106,24 @@ export function TasksCsvImportCard({
           Load the Task List Spreadsheet from Exporters. Columns are matched by their exported
           headings; missing optional columns use safe defaults.
         </p>
-        <label className="inline-flex min-h-[44px] cursor-pointer items-center rounded-lg border border-[var(--workspace-border)] px-3 py-1.5 text-xs font-medium hover:opacity-80">
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => inputRef.current?.click()}
+          className="inline-flex min-h-[44px] cursor-pointer items-center rounded-lg border border-[var(--workspace-border)] px-3 py-1.5 text-xs font-medium hover:opacity-80 disabled:cursor-default disabled:opacity-60"
+        >
           {busy ? 'Reading the file...' : 'Choose Task List Spreadsheet'}
-          <input
-            ref={inputRef}
-            type="file"
-            accept=".csv,text/csv"
-            disabled={busy}
-            onChange={(e) => void handleFile(e.target.files?.[0])}
-            className="sr-only"
-          />
-        </label>
+        </button>
+        <input
+          ref={inputRef}
+          type="file"
+          accept=".csv,text/csv"
+          disabled={busy}
+          tabIndex={-1}
+          aria-label="Choose Task List Spreadsheet"
+          onChange={(e) => void handleFile(e.target.files?.[0])}
+          className="sr-only"
+        />
       </div>
       {pendingPlan && (
         <div role="group" aria-label="Task import preview" className="space-y-2 pt-2 text-xs">
