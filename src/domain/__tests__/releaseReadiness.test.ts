@@ -29,7 +29,7 @@ import {
   resetArchiveWorkerForTests,
   terminateIdleArchiveWorker,
 } from '../../storage/offThreadWorkerClient';
-import { executeIdbWriteWithQuotaRecovery } from '../../storage/webSqliteAdapter';
+import { executeIdbWriteWithQuotaRecovery } from '../../storage/sqliteIdbPersistence';
 
 const ROOT_DIR = process.cwd();
 

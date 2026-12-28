@@ -10,11 +10,8 @@ import {
   resolveSpeciesWeightUnit,
 } from '../models';
 import { parseWeightInputToGrams } from '../models/weightInput';
-import {
-  countSpeciesNonTestingRecords,
-  countSpeciesTestingRecords,
-  purgeSpeciesNonTestingDataPure,
-} from '../sampleData';
+import { countSpeciesNonTestingRecords, countSpeciesTestingRecords } from '../models';
+import { purgeSpeciesNonTestingDataPure } from '../sampleDataPurge';
 import {
   buildBlankPedigreeTemplateFileName,
   buildCleanBackupFileName,

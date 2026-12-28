@@ -50,11 +50,11 @@ import {
   makeWool,
   makeYouthBook,
 } from './support/collectionFixtures';
+import { WebSqliteAdapter } from '../webSqliteAdapter';
 import {
   SQLITE_SCHEMA_VERSION,
-  WebSqliteAdapter,
   applySchemaMigrations,
-} from '../webSqliteAdapter';
+} from '../webSqliteSchema';
 import {
   IDB_FALLBACK_SNAPSHOT_KEY,
   IDB_PRIMARY_KEY,

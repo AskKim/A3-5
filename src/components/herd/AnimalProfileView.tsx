@@ -13,7 +13,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { getCullKind } from '../../domain/models';
 import { hasVeryLongWord } from '../../utils/browserUiHelpers';
-import type { AnimalProfileViewDeps, AnimalProfileViewProps } from './animalProfile/types';
+import type { AnimalProfileViewDeps } from './animalProfile/types';
 import { renderAnimalProfileTop } from './animalProfile/AnimalProfileTop';
 import { renderAnimalProfileHeader } from './animalProfile/AnimalProfileHeader';
 import { renderAnimalProfileGallery } from './animalProfile/AnimalProfileGallery';
@@ -22,8 +22,6 @@ import { renderAnimalProfileBreeding } from './animalProfile/AnimalProfileBreedi
 import { renderAnimalProfileShows } from './animalProfile/AnimalProfileShows';
 import { renderAnimalProfileGenetics } from './animalProfile/AnimalProfileGenetics';
 import { renderAnimalProfileCare } from './animalProfile/AnimalProfileCare';
-
-export type { AnimalProfileViewDeps, AnimalProfileViewProps };
 
 // Owner-register evidence anchors still scan this host file; the moved profile sections hold the JSX:
 // "Registration / GC", "One parent is missing — use Edit Details or Pedigree to add or link one.",

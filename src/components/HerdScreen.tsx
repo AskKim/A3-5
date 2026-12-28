@@ -2,18 +2,9 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The herd list for one species, and the full profile page for a single animal.
- * PART 2 — FOR AI / DEVELOPERS:
- *
- * Species-Isolated Herd Registry & Dedicated Single-Animal Profile Screen (`Herd`).
- *
- * Strictly displays ONLY animals where `animal.species === activeData.speciesProfile.name`.
- * Features:
- * - Multi-select checkboxes + Bulk actions (Move to Archived, Restore to Active, Move Species, Delete)
- * - A status dropdown (Active by default, or Archived) that scopes the list, with live (N) counts
- *   on the category tabs inside it (Males, Females, Juniors, For Sale, and the alert tabs)
- * - Dedicated full-width Animal Page when inspecting/editing a specific animal
- * - Option to embed primary animal photo on printed .HTM / PDF pedigrees
+ * Herd registry and single-animal profile screen for one species: multi-select and bulk actions,
+ * status-filtered counts, the dedicated profile page, and the primary-photo print option.
+ * Strictly shows ONLY animals where `animal.species === activeData.speciesProfile.name`.
  */
 
 import {

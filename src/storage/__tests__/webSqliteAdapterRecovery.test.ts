@@ -33,7 +33,8 @@ import { IDB_FALLBACK_SNAPSHOT_KEY, IDB_PRIMARY_KEY } from '../sqliteIdbPersiste
 import * as crashLogger from '../crashLogger';
 import * as storageProtection from '../storageProtection';
 import * as sqliteIdbPersistence from '../sqliteIdbPersistence';
-import { SQLITE_SCHEMA_VERSION, WebSqliteAdapter } from '../webSqliteAdapter';
+import { SQLITE_SCHEMA_VERSION } from '../webSqliteSchema';
+import { WebSqliteAdapter } from '../webSqliteAdapter';
 
 interface MockRequest<T = unknown> {
   result: T | null;

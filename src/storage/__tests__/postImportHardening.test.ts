@@ -32,8 +32,8 @@ import {
   applySchemaMigrations,
   readSqliteUserVersion,
   SQLITE_SCHEMA_VERSION,
-  WebSqliteAdapter,
-} from '../webSqliteAdapter';
+} from '../webSqliteSchema';
+import { WebSqliteAdapter } from '../webSqliteAdapter';
 
 const ORIGINAL_WINDOW = globalThis.window;
 const ORIGINAL_NAVIGATOR = globalThis.navigator;
