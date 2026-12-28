@@ -2,9 +2,10 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * 3-step guided variety identifier modal (WO-53).
- * Never auto-saves or overwrites genotypeRaw — invokes `onSelectVariety(variety)`
- * only when the keeper explicitly clicks `Use "<variety>"`.
+ * PART 1 — FOR HUMANS: 3-step guided helper that suggests a variety from coat shade, pattern and details; it never saves on its own and fills the variety only when you click Use.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * 3-step guided variety identifier modal (WO-53). Never auto-saves or overwrites genotypeRaw — invokes `onSelectVariety(variety)` only when the keeper explicitly clicks `Use "<variety>"`. Resets the step and choices when it opens or the species changes.
  */
 
 import { Check, ChevronLeft, HelpCircle, RotateCcw, X } from 'lucide-react';

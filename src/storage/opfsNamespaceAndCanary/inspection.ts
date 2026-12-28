@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Shows what the app's private browser storage holds in its temporary, backup and cold folders: file count, total size and each entry, without changing anything.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Read-only OPFS namespace inspection: `inspectOpfsNamespaces` reads `/tmp`, `/backups` and `/cold`, sizes each file, sorts entries by size then name, and registers the IndexedDB-to-OPFS rescue dumper.
  */
 
 import type { VaultBackupKind, VaultBackupMetadata } from '../../domain/backupVault';

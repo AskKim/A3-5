@@ -2,7 +2,10 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * Lazy Quick-Jump host: owns the global "/" and Ctrl/Cmd+K triggers and renders the lazy finder.
+ * PART 1 — FOR HUMANS: Owns the global "/" and Ctrl/Cmd+K Find shortcuts and opens the Quick-Jump Finder only when it is needed, so the finder stays out of the first download.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Lazy Quick-Jump host: subscribes to `quickJumpTrigger`, loads `QuickJumpDialog` through `lazyNamedRoute` inside `RouteErrorBoundary`, and routes the chosen screen, animal or task through the store or `setRoute`.
  */
 import { type ComponentProps, useSyncExternalStore } from 'react';
 import {
