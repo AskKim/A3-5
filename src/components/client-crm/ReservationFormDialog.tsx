@@ -133,7 +133,7 @@ export function ReservationFormDialog({ bindings }: { bindings: Pick<
                         prev ? { ...prev, clientName: e.target.value } : prev
                       )
                     }
-                    className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
+                    className="privacy-sensitive w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                   />
                 </label>
 
@@ -213,7 +213,7 @@ export function ReservationFormDialog({ bindings }: { bindings: Pick<
                         prev ? { ...prev, totalPrice: e.target.value } : prev
                       )
                     }
-                    className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
+                    className="privacy-sensitive w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                   />
                 </label>
 
@@ -228,7 +228,7 @@ export function ReservationFormDialog({ bindings }: { bindings: Pick<
                         prev ? { ...prev, depositRequired: e.target.value } : prev
                       )
                     }
-                    className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
+                    className="privacy-sensitive w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                   />
                 </label>
 
@@ -243,7 +243,7 @@ export function ReservationFormDialog({ bindings }: { bindings: Pick<
                         prev ? { ...prev, depositPaid: e.target.value } : prev
                       )
                     }
-                    className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
+                    className="privacy-sensitive w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                   />
                 </label>
 

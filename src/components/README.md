@@ -21,6 +21,11 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `routes/types.ts` | `RouteRenderContext` and `RouteView`: the read-only contract every route module implements. |
 | `routeViews/SettingsRouteView.tsx` | The Settings screen with its props builder, loaded lazily by `routes/settings.tsx` so the builder stays out of the boot chunk. |
 | `routeViews/DevelopmentRouteView.tsx` | The developer console with its error boundary and props builder, loaded lazily by `routes/development.tsx`. |
+| `routeViews/AdminRouteView.tsx` | The Admin screen with its plugin props builder, loaded lazily by `routes/admin.tsx` so `adminViewHost` and admin-only app data stay out of the boot chunk. |
+| `routeViews/HiderHelperRouteView.tsx` | The Hide Module Helper page with its host data, loaded lazily by `routes/hider-helper.tsx`. |
+| `routeViews/PromptsRouteView.tsx` | The Prompts Directory with its host services, loaded lazily by `routes/prompts.tsx`. |
+| `routeViews/SuggestionsRouteView.tsx` | The Suggestions Backlog with its host services, loaded lazily by `routes/suggestions.tsx`. |
+| `routeViews/WorkflowsRouteView.tsx` | The Workflows screen with its host data, loaded lazily by `routes/workflows.tsx`. |
 | `routes/admin.tsx` | The Admin route: module ownership, prompts and backlog entry points. |
 | `routes/bench.tsx` | The Bench route: fast sequential weights, BCS, trims and moves. |
 | `routes/breeding.tsx` | The Breeding Lab route: COI checks, Punnett predictions and births. |
