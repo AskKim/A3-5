@@ -36,6 +36,16 @@ export const BREEDING_STATUSES: BreedingStatus[] = [
   'Missed',
 ];
 
+/** Pre-birth breeding statuses that still count as an active gestation. */
+export const ACTIVE_PREBIRTH_STATUSES: ReadonlySet<BreedingStatus> = new Set(
+  BREEDING_STATUSES.slice(0, 3)
+);
+
+/** Active gestation statuses that include a live `Born` litter. */
+export const ACTIVE_PREBIRTH_AND_BORN_STATUSES: ReadonlySet<BreedingStatus> = new Set(
+  BREEDING_STATUSES.slice(0, 4)
+);
+
 /** All task categories. */
 export const TASK_CATEGORIES: TaskCategory[] = [
   'Care',

@@ -24,11 +24,12 @@
  */
 import { execFileSync } from 'node:child_process';
 import { findCoreNameHits } from '../src/domain/engineNamePolicy';
+import { CHILD_PROCESS_MAX_BUFFER_BYTES } from './lib/processCommand';
 
 const root = process.cwd();
 const files = execFileSync('git', ['ls-files', '-z'], {
   cwd: root,
-  maxBuffer: 64 * 1024 * 1024,
+  maxBuffer: CHILD_PROCESS_MAX_BUFFER_BYTES,
 })
   .toString('utf8')
   .split('\0')

@@ -36,6 +36,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { CHILD_PROCESS_MAX_BUFFER_BYTES } from './lib/processCommand';
 
 export interface CommentSpan {
   start: number;
@@ -185,7 +186,7 @@ export function scanSource(source: string): CatchClause[] {
 function trackedSourceFiles(): string[] {
   const listed = execFileSync('git', ['ls-files', '-z', '--', ...SOURCE_PREFIXES], {
     cwd: ROOT,
-    maxBuffer: 64 * 1024 * 1024,
+    maxBuffer: CHILD_PROCESS_MAX_BUFFER_BYTES,
   })
     .toString('utf8')
     .split('\0')

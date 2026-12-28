@@ -15,6 +15,7 @@
  */
 
 import {
+  ACTIVE_PREBIRTH_STATUSES,
   addDaysIso,
   Animal,
   WorkspaceTask,
@@ -131,8 +132,6 @@ export function formatArrivalTimingLabel(daysUntilDue: number): string {
   const overdue = Math.abs(daysUntilDue);
   return `${overdue} day${overdue === 1 ? '' : 's'} past due date`;
 }
-
-const ACTIVE_PREBIRTH_STATUSES = new Set(['Planned', 'Bred', 'Palpated Positive']);
 
 /**
  * Evaluates active breedings where gestation is nearly complete (babies about to arrive)

@@ -792,9 +792,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
           Skip to main content
         </a>
 
-        {/* 3-Zone Top Navigation Bar */}
         <header className="sticky top-0 z-(--z-chrome) min-h-14 safe-area-top safe-area-header w-full bg-(--workspace-surface)/95 backdrop-blur-md border-b border-(--workspace-border) flex items-center justify-between gap-2 md:gap-3 lg:gap-6 overflow-x-clip">
-          {/* Zone 1: Double-stacked Brand Wordmark (left block, centered text) */}
           <a
             href={routeHrefFor("home", import.meta.env.BASE_URL)}
             onClick={(event) => {
@@ -821,10 +819,8 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
             </span>
           </a>
 
-          {/* Zone 2: Concise Single-Line Navigation Links */}
           <PrimaryNav route={route} onNavigate={handlePrimaryNavClick} />
 
-          {/* Zone 3: Quick Reload, Offline Status, Light/Dark Toggle & Settings */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {!isOnline && (
               <button
@@ -890,7 +886,6 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
           </div>
         </header>
 
-        {/* Main Content Container */}
         <main
           id="main-content"
           tabIndex={-1}
@@ -1552,7 +1547,6 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                 onSwitchSpeciesHome={() => setRoute(ROUTES.home)}
               />
 
-              {/* Active Screen Viewport */}
               {route === ROUTES.home ? (
                 <RouteErrorBoundary
                   routeKey={`${route}:${activeSpeciesName}`}

@@ -16,6 +16,7 @@
  */
 
 import {
+  ACTIVE_PREBIRTH_AND_BORN_STATUSES,
   Animal,
   SpeciesProfile,
   WorkspaceSnapshot,
@@ -225,7 +226,7 @@ export function buildPdfReadyWorkspaceSnapshot(
     totalAnimals: scopedAnimals.length,
     openTasksCount: countOpenTasks(scopedTasks),
     activeBreedingsCount: scopedBreedings.filter((b) =>
-      ['Planned', 'Bred', 'Palpated Positive', 'Born'].includes(b.status)
+      ACTIVE_PREBIRTH_AND_BORN_STATUSES.has(b.status)
     ).length,
     animals: scopedAnimals.map((a) => {
       const { sp, herdMap, evalCoi } = getSpeciesCtx(a.species);

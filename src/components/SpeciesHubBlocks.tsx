@@ -204,7 +204,6 @@ function outcomeBeforeCheckoff(breeding: BreedingRecord): BreedingTaskOutcomeUnd
   };
 }
 
-/** Renders one `<section>` per hub block id, in the given order. */
 export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDeps; blockIds: readonly SpeciesHubBlockId[] }) {
   // The task block is the `tasks` module's hub surface: hiding that module drops it here, while the
   // task records stay for breeding check-offs and the calendar export.
