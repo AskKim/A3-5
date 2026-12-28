@@ -17,9 +17,9 @@ export const REST_WINDOW_PRESETS = [14, 21, 30] as const;
 export const DEFAULT_REST_WINDOW_DAYS = 21;
 export const REST_WINDOW_STORAGE_PREFIX = 'pedigree.breedingRestDays.v1.';
 
-export type DamRestStatusKind = 'rested' | 'resting' | 'no-history';
+type DamRestStatusKind = 'rested' | 'resting' | 'no-history';
 
-export interface DamRestStatus {
+interface DamRestStatus {
   status: DamRestStatusKind;
   daysSince: number | null;
   daysRemaining: number;

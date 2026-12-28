@@ -11,7 +11,7 @@ import { escapeSafeHtml } from './inputSanitization';
 
 export type BinderDividerGroupBy = 'breed' | 'sex' | 'cageSection';
 
-export interface BinderDividerAnimal {
+interface BinderDividerAnimal {
   readonly id?: string;
   readonly name?: string;
   readonly breed?: string;
@@ -20,7 +20,7 @@ export interface BinderDividerAnimal {
   readonly cageSection?: string;
 }
 
-export interface BinderDividerGroup {
+interface BinderDividerGroup {
   readonly key: string;
   readonly label: string;
   readonly count: number;

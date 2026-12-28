@@ -13,7 +13,7 @@ export type BatchPrintLayout =
   | 'mini_pedigree_4up'
   | 'photo_cards_4x6';
 
-export interface BatchPrintLayoutSpec {
+interface BatchPrintLayoutSpec {
   id: BatchPrintLayout;
   label: string;
   shortLabel: string;
