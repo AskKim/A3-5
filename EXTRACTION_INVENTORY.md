@@ -225,6 +225,11 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/importers/herdBossTables.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/importers/kindlingCsvImport.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/importers/pedigreeImportEngine.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/importers/pedigreeImportEngine/shared.ts` — `pedigree-domain` — Shared imports for the pedigree import engine concerns.
+- `src/domain/importers/pedigreeImportEngine/textParsing.ts` — `pedigree-domain` — Text parsing helpers (name match, show lines, ancestor cells, sex, species).
+- `src/domain/importers/pedigreeImportEngine/types.ts` — `pedigree-domain` — IDs and shared types (entity id, parsed cell meta, scope, state).
+- `src/domain/importers/pedigreeImportEngine/state.ts` — `pedigree-domain` — Import state factory and parent-link bookkeeping.
+- `src/domain/importers/pedigreeImportEngine/preview.ts` — `pedigree-domain` — Preview builders and merge.
 - `src/domain/importers/pedigreeOcrLayoutAndPreview.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/importers/pedigreeOcrParser.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/importers/sharedImportReaders.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
