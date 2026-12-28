@@ -89,6 +89,8 @@ export function useWorkspaceShellEffects(deps: WorkspaceShellEffectsDeps): void 
       return;
     }
     if (isInterruptedActionNotice(statusMessage)) return;
+    // A failed background reload keeps its Retry action until the keeper retries or dismisses it.
+    if (statusMessage.startsWith('Could not reload ')) return;
     const timer = setTimeout(() => setStatusMessage(null), STATUS_MESSAGE_DURATION_MS);
     return () => clearTimeout(timer);
   }, [statusMessage, statusMessageId, setStatusMessage]);

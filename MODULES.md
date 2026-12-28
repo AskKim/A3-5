@@ -7,18 +7,18 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1129
+- **Total Non-Test Source Modules:** 1136
 - **Reusable Framework (non-content-specific):** 111 (9.8%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 19
-- **Content-Specific Modules:** 1018 (90.2%)
+- **Content-Specific Modules:** 1025 (90.2%)
   - Domain Engines (`src/domain/`): 260
   - App Composition & Configs (`src/app/`): 65
   - Storage Adapters & Workers (`src/storage/`): 72
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 119
-  - UI Screens & Modals (`src/components/`): 496
+  - UI Screens & Modals (`src/components/`): 503
   - Root Entry & Styles (`src/`): 5
 
 ```bash
@@ -164,7 +164,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1018)
+## 2. Content-Specific Modules (1025)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (260)
 
@@ -708,7 +708,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/workspaceStoreConcerns.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceStoreTypes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (496)
+### Content-Specific UI Screens & Modals (`src/components/`) (503)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -779,6 +779,9 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/BreedingScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/BreedPicker.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/calendar/MonthGrid.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/calendarImport/CalendarImportSections.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/calendarImport/shared.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/calendarImport/tasks.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/CalendarImportModal.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/calendarImportWrite.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/CalendarIntegrationModals.tsx` | Content-specific React screen, panel, or modal component. |
@@ -1093,6 +1096,10 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/SaveFailureNotice.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/saveFailureScope.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/SchedulerGantt.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/schedulerGantt/SchedulerGanttChart.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/schedulerGantt/SchedulerGanttImplementation.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/schedulerGantt/SchedulerGanttP2pDrawer.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/schedulerGantt/shared.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/SearchableParentPicker.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/settings-sync/AppearanceSection.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/settings-sync/BackupInstallShortcutsSection.tsx` | Content-specific React screen, panel, or modal component. |

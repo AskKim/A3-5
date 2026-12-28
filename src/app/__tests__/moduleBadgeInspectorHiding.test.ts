@@ -77,7 +77,6 @@ describe('module badge inspector keeps app imports behind its host wrapper', () 
 
   it('staying screens consume the bound host API', () => {
     const consumers = [
-      'src/components/CalendarImportModal.tsx',
       'src/components/CalendarIntegrationModals.tsx',
       'src/components/EngineExtractionSection.tsx',
       'src/components/HealthReferencePanel.tsx',
@@ -86,6 +85,7 @@ describe('module badge inspector keeps app imports behind its host wrapper', () 
       'src/components/PedigreeOcrScannerPanel.tsx',
       'src/components/PrintPreviewModal.tsx',
       'src/components/UnifiedBackupVaultPanel.tsx',
+      'src/components/calendarImport/CalendarImportSections.tsx',
       'src/components/routes/index.tsx',
     ].map((file) => path.normalize(file));
     expect(
