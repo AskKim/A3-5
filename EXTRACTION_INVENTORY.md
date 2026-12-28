@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-24 — header refreshed to the extracted engine and current catalog counts  
 **Target Architecture:** Alpha 3 Three-Layer Modularity (`@engine/*`, `@features/*`, `@app/*`) — baseline lock  
-**Status:** 100% non-test file classification across `src/domain/`, `src/features/`, `src/app/`, `src/storage/`, and `src/utils/`; boot-entry lock verified; zero domain terms in shared/reusable modules; zero component→storage runtime edges; the engine, features and utils now live in `packages/engine/` (extracted to `AskKim/offline-pwa-engine` at `c169fd1`, published as npm `0.1.0-alpha.5`), and they name no domain/app/storage/hooks/components code in sources or tests. The tree it classifies is the one `npx tsx scripts/list-modules.ts --check` renders: 111 framework/non-content modules and 1037 content-specific ones (1148 total), all accounted for here and in `MODULES.md`.
+**Status:** 100% non-test file classification across `src/domain/`, `src/features/`, `src/app/`, `src/storage/`, and `src/utils/`; boot-entry lock verified; zero domain terms in shared/reusable modules; zero component→storage runtime edges; the engine, features and utils now live in `packages/engine/` (extracted to `AskKim/offline-pwa-engine` at `c169fd1`, published as npm `0.1.0-alpha.5`), and they name no domain/app/storage/hooks/components code in sources or tests. The tree it classifies is the one `npx tsx scripts/list-modules.ts --check` renders: 111 framework/non-content modules and 1044 content-specific ones (1155 total), all accounted for here and in `MODULES.md`.
 
 ---
 
@@ -566,7 +566,14 @@ All legacy browser/worker storage modules are classified `pedigree-domain` in Ph
 - `src/storage/storageAdapter.ts` — `pedigree-domain` — Alpha 2 `StorageAdapter` contract.
 - `src/storage/sampleSeedSnapshot.ts` — `pedigree-domain` — The one lazy door to the sample-herd builder for storage callers (IMP-469).
 - `src/storage/storageProbes.ts` — `pedigree-domain` — Browser storage quota and probe facade over `@engine/storage/browserProbes`.
-- `src/storage/storageProtection.ts` — `pedigree-domain` — Persistent storage request and eviction guardrails (decoupled via `configureStorageProtectionBridge` and `@engine/storage/browserProbes`).
+- `src/storage/storageProtection.ts` — `pedigree-domain` — Re-export barrel for the full-state, platform bridge, connectivity, storage status, rolling backup and PWA install modules under `storageProtection/`.
+- `src/storage/storageProtection/shared.ts` — `pedigree-domain` — Guarded `readStored` and `writeStored` localStorage helpers that never throw when storage is blocked.
+- `src/storage/storageProtection/fullState.ts` — `pedigree-domain` — Full-storage banner message and markers, write-failure handlers, the form-draft quota bridge and the iOS missing-bridge warning marker.
+- `src/storage/storageProtection/platformBridge.ts` — `pedigree-domain` — Native platform bridge slot, container info query and the captured-ideas backing store seam.
+- `src/storage/storageProtection/connectivity.ts` — `pedigree-domain` — Manual Offline Mode toggle, timed connectivity probe, clock-skew recording, connectivity snapshot and React hooks.
+- `src/storage/storageProtection/storageStatus.ts` — `pedigree-domain` — Persistent-storage request and quota status reads over `navigator.storage`.
+- `src/storage/storageProtection/rollingBackups.ts` — `pedigree-domain` — Rolling IndexedDB backup snapshots: size estimate, save with retention pruning, list, load and delete.
+- `src/storage/storageProtection/pwaInstall.ts` — `pedigree-domain` — iOS and Android browser detection, install-reminder rule, standalone detection and the PWA install prompt hook.
 - `src/storage/themeColorSync.ts` — `pedigree-domain` — Pins the `theme-color` meta to the app’s own light/dark setting by collapsing the two pre-script `prefers-color-scheme` copies into one (IMP-491).
 - `src/storage/vetDocsFolder.ts` — `pedigree-domain` — Local vet document attachment folder storage.
 - `src/storage/weatherForecast.ts` — `pedigree-domain` — Local weather advisory cache.

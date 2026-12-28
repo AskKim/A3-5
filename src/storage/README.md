@@ -74,7 +74,14 @@ evictable IndexedDB.
 
 | File | Owns |
 | --- | --- |
-| `storageProtection.ts` | Persistent-storage requests, quota guardrails, rolling local backups, PWA install state. |
+| `storageProtection.ts` | Persistent-storage requests, quota guardrails, rolling local backups, PWA install state; re-exports the concern modules under `storageProtection/`. |
+| `storageProtection/shared.ts` | Guarded localStorage read/write helpers; moved out of `storageProtection.ts`. |
+| `storageProtection/fullState.ts` | Full-storage banner markers and write-failure handlers, form-draft quota bridge, iOS missing-bridge warning marker; moved out of `storageProtection.ts`. |
+| `storageProtection/platformBridge.ts` | Native platform bridge slot, container info query and captured-ideas backing store seam; moved out of `storageProtection.ts`. |
+| `storageProtection/connectivity.ts` | Manual Offline Mode toggle, connectivity probe, clock skew and connectivity React hooks; moved out of `storageProtection.ts`. |
+| `storageProtection/storageStatus.ts` | Persistent-storage request and quota status reads; moved out of `storageProtection.ts`. |
+| `storageProtection/rollingBackups.ts` | Rolling IndexedDB backup snapshots: save, list, load, delete and size estimate; moved out of `storageProtection.ts`. |
+| `storageProtection/pwaInstall.ts` | iOS and Android browser detection, standalone check and PWA install prompt hook; moved out of `storageProtection.ts`. |
 | `storageProbes.ts` | Restricted-browser probes and the lifecycle resource registry (engine-delegated). |
 | `storageNamespace.ts` | BASE_URL storage key and OPFS namespace wrapper over `@engine/storage/storageNamespace` (keeps `/` and `/Pedigree/` unprefixed). |
 | `pwaUpdateManager.ts` | Manual service-worker update governor (`auto` / `notify` / `pinned`), uncached upgrade gate, single-reload handshake. |
