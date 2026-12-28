@@ -17,7 +17,7 @@ import { todayDateIso } from '../domain/models';
 
 /** Today's local date, refreshed at local midnight, on tab visibility, and on a clock-skew change. */
 export function useTodayDateIso(): string {
-  useConnectivityStatus();
+  const { clockSkewMs } = useConnectivityStatus();
   const [todayIso, setTodayIso] = useState(todayDateIso);
 
   useEffect(() => {
@@ -33,7 +33,7 @@ export function useTodayDateIso(): string {
       clearTimeout(timer);
       document.removeEventListener('visibilitychange', sync);
     };
-  }, []);
+  }, [clockSkewMs]);
 
   return todayIso;
 }
