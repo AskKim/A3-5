@@ -14,7 +14,7 @@
  * white-paper PDF printing via `PrintPreviewModal`.
  */
 
-import { useDeferredValue, useEffect, useMemo, useState } from 'react';
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -114,6 +114,8 @@ export function ReportsScreen({
     filename: string;
     html: string;
   } | null>(null);
+  const previewBackButtonRef = useRef<HTMLButtonElement | null>(null);
+  const reportToRefocusRef = useRef<string | null>(null);
 
   useEffect(() => {
     const matchesActive = speciesProfiles.some((sp) => sp.name === activeSpeciesName);
@@ -264,6 +266,17 @@ export function ReportsScreen({
     setCsvError(null);
     setMobileView('preview');
   };
+
+  useEffect(() => {
+    if (mobileView === 'preview') {
+      // On phones the chosen catalog button is now display:none, so focus falls to <body>.
+      if (document.activeElement === document.body) previewBackButtonRef.current?.focus();
+      return;
+    }
+    const reportId = reportToRefocusRef.current;
+    reportToRefocusRef.current = null;
+    if (reportId) document.getElementById(`report-option-${reportId}`)?.focus();
+  }, [mobileView]);
 
   const handleDownloadCsv = async () => {
     if (!activeReport) return;
@@ -561,10 +574,11 @@ export function ReportsScreen({
                   return (
                     <li key={entry.id}>
                       <button
+                        id={`report-option-${entry.id}`}
                         type="button"
                         onClick={() => handleSelectReport(entry.id)}
                         aria-current={isActive ? 'true' : undefined}
-                        className={`text-left px-2 py-3 flex flex-wrap items-center justify-between gap-3 transition-colors ${
+                        className={`text-left px-2 py-3 flex flex-wrap items-center justify-between gap-3 transition-colors focus-visible:outline-offset-[-2px] ${
                           isActive
                             ? 'bg-[var(--workspace-sage-tint)] text-[var(--workspace-ink)]'
                             : 'hover:bg-[var(--workspace-canvas)]/70'
@@ -628,8 +642,12 @@ export function ReportsScreen({
             {/* Mobile Back-to-Catalog Bar */}
             <div className="rpt-b lg:hidden px-3.5 py-2.5 border-b border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/70 flex items-center justify-between gap-2">
               <button
+                ref={previewBackButtonRef}
                 type="button"
-                onClick={() => setMobileView('catalog')}
+                onClick={() => {
+                  reportToRefocusRef.current = selectedReportId;
+                  setMobileView('catalog');
+                }}
                 className="rpt-k min-h-[44px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium inline-flex items-center gap-1.5"
               >
                 <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />

@@ -2,6 +2,9 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
+ * PART 1 — FOR HUMANS: The private journal screen: dated entries with notes, checklists, colours, stars and tags, with search and export to Markdown, CSV or print.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
  * Species-isolated private journal screen: date-organized entries with plain-text rich notes and
  * checklists, color categories, 0–5 stars, pinning, normalized #tags, full-text search, and
  * Markdown/CSV/print exports. State and handlers live here; section pieces live under

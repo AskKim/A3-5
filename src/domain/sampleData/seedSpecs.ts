@@ -2,6 +2,9 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
+ * PART 1 — FOR HUMANS: Names the sample species, breeds, varieties, animal names and fixed seed IDs used to build the example herds.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
  * Sample herd seed specifications: species, breeds, varieties, names and deterministic seed IDs.
  */
 

@@ -737,7 +737,9 @@ describe('prune warning and herd archives', () => {
     expect(opfs.clearWarning).toHaveBeenCalledTimes(1);
     expect(h.setPruneSyncWarning).toHaveBeenCalledWith(null);
 
-    await h.actions.downloadColdStoreBundle('missing-key');
+    await expect(h.actions.downloadColdStoreBundle('missing-key')).rejects.toThrow(
+      'Could not find the saved offload file. Reload and try again.'
+    );
     expect(h.notify).toHaveBeenCalledWith('Could not find the saved offload file. Reload and try again.');
     expect(files.downloadBlob).not.toHaveBeenCalled();
   });
@@ -821,11 +823,12 @@ describe('wiped-storage recovery', () => {
     failing.adapter.rebuildCleanDatabase = async () => {
       throw new Error('database locked');
     };
-    await failing.actions.startFreshAfterWipedRecovery();
+    await expect(failing.actions.startFreshAfterWipedRecovery()).rejects.toThrow('database locked');
     expect(failing.reportPersistenceFailure).toHaveBeenCalledWith(
       'reload sample starter herds',
       expect.any(Error)
     );
+    expect(failing.setWipedRecoveryContext).toHaveBeenCalledWith(null);
     expect(failing.setSnapshot).not.toHaveBeenCalled();
   });
 });

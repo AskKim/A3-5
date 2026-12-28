@@ -221,6 +221,7 @@ export function IdentitySection(props: IdentitySectionProps) {
                           accept="image/png,image/jpeg,image/webp,image/gif"
                           onChange={handleUploadBreederLogo}
                           className="sr-only"
+                          tabIndex={-1}
                           aria-label="Upload farm or rabbitry logo"
                         />
                         <button

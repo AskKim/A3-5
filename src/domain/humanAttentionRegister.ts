@@ -2,6 +2,9 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
+ * PART 1 — FOR HUMANS: Holds the owner's open to-do rows and their rules, read from `humanAttentionRegister.data.json` and checked by the verify gate.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
  * Human Attention Register: logic and types over `humanAttentionRegister.data.json`. `HUMAN_QUEUE.md`
  * is the one source of the owner's queue and the place to edit a row; the verify gate fails on any
  * row, field, tier or evidence mismatch. Dependency-free and DOM-free.

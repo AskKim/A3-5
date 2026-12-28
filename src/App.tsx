@@ -94,6 +94,10 @@ const APP_ALERT_BUTTON =
   "min-h-11 px-2.5 py-1 rounded-lg border border-(--workspace-border) bg-(--workspace-surface) text-[11px] font-medium hover:bg-(--workspace-subtle) whitespace-nowrap";
 const APP_TERRACOTTA_ROW_BANNER =
   "bg-(--workspace-terracotta-tint) border border-(--workspace-terracotta) text-(--workspace-ink) rounded-xl px-4 py-3 text-xs flex flex-wrap items-center justify-between gap-3";
+const VET_BANNER_BTN = 'min-h-11 max-w-full px-3 py-1 rounded-lg bg-(--workspace-sage) text-(--workspace-on-sage) text-[11px] font-semibold disabled:opacity-50 disabled:cursor-not-allowed';
+const FIELD_COL = 'w-full md:w-auto md:min-w-0 md:flex-1 space-y-1';
+const MUTED_NOTE = 'text-[11px] leading-relaxed text-(--workspace-muted)';
+
 const APP_LINK_BUTTON =
   "min-h-11 px-2 text-[11px] underline";
 const APP_FOOTER_LINK =
@@ -134,6 +138,11 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
   const [showHerdSpeciesPicker, setShowHerdSpeciesPicker] = useState(false);
   const [showShortcutsHelp, setShowShortcutsHelp] = useState(false);
   const [showTopMenu, setShowTopMenu] = useState(false);
+  const topMenuButtonRef = useRef<HTMLButtonElement | null>(null);
+  const closeTopMenu = () => {
+    setShowTopMenu(false);
+    topMenuButtonRef.current?.focus();
+  };
   const [firstRunRecoveryOpen, setFirstRunRecoveryOpen] = useState(false);
   // Publishes the on-screen keyboard's covered height as `--kb-inset`; the sheet utilities in
   // `src/index.css` subtract it, because Safari ignores `interactive-widget=resizes-content`.
@@ -178,6 +187,10 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
   const [healthReferenceSection, setHealthReferenceSection] = useState<
     "all" | "wikis" | "pdfs" | null
   >(null);
+  const [vetDocsActionBusy, setVetDocsActionBusy] = useState<
+    "mark" | "snooze" | null
+  >(null);
+  const [vetErr, setVetErr] = useState<string | null>(null);
   const [vetDocsMeta, setVetDocsMeta] = useState<VetDocsFolderMeta>(() => {
     const ls = getSafeLocalStorage();
     if (!ls) return createDefaultVetDocsFolderMeta();
@@ -231,6 +244,23 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
   }, []);
 
   const vetDocsReminder = evaluateVetDocsBackupReminder(vetDocsMeta);
+
+  const runVetDocsReminderAction = async (kind: "mark" | "snooze") => {
+    if (vetDocsActionBusy) return;
+    setVetDocsActionBusy(kind);
+    setVetErr(null);
+    try {
+      await import("./storage/vetDocsFolder").then((mod) => {
+        if (kind === "mark") mod.markVetDocsBackedUpNow();
+        else mod.snoozeVetDocsBackupReminder(7);
+      });
+    } catch {
+      // The banner below reports the failed update.
+      setVetErr("Could not update the vet PDF reminder. Try again.");
+    } finally {
+      setVetDocsActionBusy(null);
+    }
+  };
 
   const openImportExportHub = useCallback(
     (section: ImportExportHubSection = "all") => {
@@ -858,6 +888,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
             {/* Hamburger menu (all widths): Settings, Search sketch, Admin,
                 Developer, Import/Export, Documentation. */}
             <button
+              ref={topMenuButtonRef}
               type="button"
               onClick={() => setShowTopMenu((v) => !v)}
               aria-expanded={showTopMenu}
@@ -871,7 +902,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
             {showTopMenu && (
               <Suspense fallback={null}>
                 <TopMenu
-                  onClose={() => setShowTopMenu(false)}
+                  onClose={closeTopMenu}
                   onSettings={() => setRoute(ROUTES.settings)}
                   onDeveloper={() => setRoute(ROUTES.development)}
                   onImportExport={() => setRoute(ROUTES.importExport)}
@@ -1086,7 +1117,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                         type="button"
                         disabled={hasOpenModal || databaseWritePending || pwaUpdate.applying}
                         onClick={() => void applyPwaUpdate()}
-                        className="min-h-11 max-w-full px-3 py-1 rounded-lg bg-(--workspace-sage) text-(--workspace-on-sage) text-[11px] font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+                        className={VET_BANNER_BTN}
                       >
                         {pwaUpdate.applying
                           ? "Applying Update..."
@@ -1145,7 +1176,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                             ? "Close the active editor dialog first to protect unsaved changes"
                             : "Activate waiting update and reload cleanly"
                         }
-                        className="min-h-11 max-w-full px-3 py-1 rounded-lg bg-(--workspace-sage) text-(--workspace-on-sage) text-[11px] font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+                        className={VET_BANNER_BTN}
                       >
                         {pwaUpdate.applying
                           ? "Applying Update..."
@@ -1278,11 +1309,11 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                     role="status"
                     className={APP_TERRACOTTA_STACK_BANNER}
                   >
-                    <div className="w-full md:w-auto md:min-w-0 md:flex-1 space-y-1">
+                    <div className={FIELD_COL}>
                       <div className="font-semibold leading-snug">
                         {store.backupStatus.headline}
                       </div>
-                      <div className="text-[11px] leading-relaxed text-(--workspace-muted)">
+                      <div className={MUTED_NOTE}>
                         {store.backupStatus.detail}
                       </div>
                     </div>
@@ -1335,25 +1366,28 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                     role="status"
                     className={APP_TERRACOTTA_STACK_BANNER}
                   >
-                    <div className="w-full md:w-auto md:min-w-0 md:flex-1 space-y-1">
+                    <div className={FIELD_COL}>
                       <div className="font-semibold leading-snug">
                         {vetDocsReminder.headline}
                       </div>
-                      <div className="text-[11px] leading-relaxed text-(--workspace-muted)">
+                      <div className={MUTED_NOTE}>
                         {vetDocsReminder.detail}
                       </div>
+                      {vetErr && (
+                        <div role="alert" className="text-[11px] font-medium text-(--workspace-danger)">
+                          {vetErr}
+                        </div>
+                      )}
                     </div>
                     <div className={APP_FLEX_ACTION_ROW}>
                       <button
                         type="button"
-                        onClick={() => {
-                          void import("./storage/vetDocsFolder").then((mod) => {
-                            mod.markVetDocsBackedUpNow();
-                          });
-                        }}
-                        className="min-h-11 px-3 py-1 rounded-lg bg-(--workspace-sage) text-(--workspace-on-sage) text-[11px] font-semibold whitespace-nowrap"
+                        disabled={vetDocsActionBusy !== null}
+                        aria-busy={vetDocsActionBusy === "mark"}
+                        onClick={() => void runVetDocsReminderAction("mark")}
+                        className="min-h-11 px-3 py-1 rounded-lg bg-(--workspace-sage) text-(--workspace-on-sage) text-[11px] font-semibold whitespace-nowrap disabled:opacity-50"
                       >
-                        Mark Backed Up Today
+                        {vetDocsActionBusy === "mark" ? "Saving…" : "Mark Backed Up Today"}
                       </button>
                       <button
                         type="button"
@@ -1364,14 +1398,12 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                       </button>
                       <button
                         type="button"
-                        onClick={() => {
-                          void import("./storage/vetDocsFolder").then((mod) => {
-                            mod.snoozeVetDocsBackupReminder(7);
-                          });
-                        }}
-                        className={APP_ALERT_BUTTON}
+                        disabled={vetDocsActionBusy !== null}
+                        aria-busy={vetDocsActionBusy === "snooze"}
+                        onClick={() => void runVetDocsReminderAction("snooze")}
+                        className={`${APP_ALERT_BUTTON} disabled:opacity-50`}
                       >
-                        Snooze 7d
+                        {vetDocsActionBusy === "snooze" ? "Saving…" : "Snooze 7d"}
                       </button>
                     </div>
                   </div>
@@ -1473,6 +1505,15 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                   <span className="min-w-0 flex-1 break-words">
                     {store.statusMessage}
                   </span>
+                  {store.statusMessage.startsWith("Could not reload ") && (
+                    <button
+                      type="button"
+                      onClick={() => window.location.reload()}
+                      className={APP_LINK_BUTTON}
+                    >
+                      Retry
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={store.clearStatusMessage}

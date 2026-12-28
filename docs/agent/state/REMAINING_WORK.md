@@ -19,7 +19,7 @@ This is a hand-written map of where remaining work lives. It is a pointer, not a
 
 ## Pre-v4 open items — Kim's list (2026-12-25)
 
-Kim clears this list before she tags v4. Owners: Kim 13, Bea 1, Nora 1, chats 10.
+Kim clears this list before she tags v4. Owners: Kim 13, Bea 1, Nora 1, chats 9.
 
 One row per open item. This list pulls only what the records call open, empty or unresolved. It
 invents no owner and no reason. Owners are as the record names them; `chats` is the wire chat at
@@ -50,7 +50,7 @@ invents no owner and no reason. Owners are as the record names them; `chats` is 
 | A11Y F3 Add Task blank submit test | chats | Add a rendered test that pins the alert and the two ARIA attributes. | `docs/agent/team/wire/chats.md:41` |
 | A11Y F4 hidden file inputs test | chats | Add a rendered test for the four hidden input names. | `docs/agent/team/wire/chats.md:775` |
 | `TEN_MINUTES R4` Economics sentence test | chats | Add a test that pins the absence of the Economics sentence. | `docs/agent/team/wire/chats.md:1159` |
-| `COUNT-S12-01` due-soon card `+N more` test | chats | Add a test that pins the `+N more` line. | `docs/agent/team/wire/chats.md:350` |
+| `COUNT-S12-01` due-soon card `+N more` test — CLOSED 2026-12-28: test landed on main, code `11eaf4e20`, merge `329123471` | chats | Add a test that pins the `+N more` line. | `docs/agent/team/wire/chats.md:350` |
 | Security F6 PBKDF2 floor test | chats | Add a test that reads `DEFAULT_PBKDF2_ITERATIONS`. | `AskKim/staging` `plans/completed/workorder-sec-fix-pbkdf2-floor.yaml:25-26` |
 | Shape 62 remaining locale and clock assumptions | chats | Take the remaining shape 62 items not fixed by `38b5b6e7f` and `f8e7d262d`: unlabelled local/UTC file names and build-stamp zone (`src/domain/syncAndExports.ts:1142`, `src/components/AdminBuildStamp.tsx:144-150`), and the en-US 12-hour, US slash-order and English month/day/holiday displays in C and D; ask Kim first for any keeper-visible wording or format call. The engine CSV date-slug fix is a human queue row. | shape 62 locale sweep on base `28fd49a75`; UTC-day defects fixed in `38b5b6e7f`, raw-clock fixes in `f8e7d262d` |
 
