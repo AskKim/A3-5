@@ -307,6 +307,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/sampleData/filterSampleBundleForReload.ts` — `pedigree-domain` — Filter for reloading a sample bundle without overwriting edited seed rows; keeps a keeper memo.
 - `src/domain/sampleData/sampleAncestors.ts` — `pedigree-domain` — Sample animal parameters, seed bundle shape and the archived ancestor builder.
 - `src/domain/sampleData/samplePhoto.ts` — `pedigree-domain` — Inline 96×128 PNG sample photo data URL and its byte size.
+- `src/domain/saleSheetExport.ts` — `pedigree-domain` — Offline sale-ready showcase sheet HTML builder for 2 to 8 selected animals (WO-73).
 - `src/domain/sampleData/seedSpecs.ts` — `pedigree-domain` — Sample herd seed specifications: species, breeds, varieties, names and deterministic seed IDs.
 - `src/domain/sampleDataNudges.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/sampleDataPurge.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
