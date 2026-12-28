@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Small shared helpers for the database adapter: the newer-copy notice, a tagged error the keeper can read, and a schema repair step that logs one line.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Shared helpers for `WebSqliteAdapter`: `NEWER_COPY_IN_ANOTHER_TAB_SENTENCE`, `keeperMessageError` and `repairSchemaAndLog`.
  */
 import type { Database } from 'sql.js';
 import { logDiagnosticEvent } from '../crashLogger';

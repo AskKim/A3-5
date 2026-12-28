@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Replaces all saved records with one whole snapshot, and keeps the old database in memory if the save is refused.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Snapshot replacement seam for `WebSqliteAdapter`: `replaceSnapshot` and `replaceSnapshotLocked` rebuild rows in one transaction on a copy of the database, persist under the write lock, and refuse writes from an older build via `assertDatabaseNotNewerForWrite`.
  */
 
 import type { Database } from 'sql.js';
