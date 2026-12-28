@@ -61,6 +61,16 @@ import { LEGACY_COLD_DIR } from '../domain/coldStoreNotice';
 /** Every database name this app has ever opened, after the deploy-path prefix is applied. */
 const PENDING_WIPE_ACTION_KEY = scopeStorageKey('pedigree.pendingKeeperAction.v1');
 
+/** Form drafts use raw keys; prefixed deployments also write the stamped copy. */
+const FORM_DRAFT_STORAGE_PREFIX = 'pedigree.formDraft.';
+
+function isOwnFormDraftStorageName(name: string, prefix: string): boolean {
+  return (
+    name.startsWith(FORM_DRAFT_STORAGE_PREFIX) ||
+    (prefix !== '' && name.startsWith(prefix + FORM_DRAFT_STORAGE_PREFIX))
+  );
+}
+
 export const FACTORY_WIPE_DATABASE_NAMES = [
   'pedigree_local_db',
   'pedigree_diagnostics_v1',
@@ -186,7 +196,7 @@ function clearStorageArea(storage: Storage | null, prefix: string): [number, boo
         key === null ||
         key === WIPE_TOMBSTONE_STORAGE_KEY ||
         key === PENDING_WIPE_ACTION_KEY ||
-        !isOwnDeploymentStorageName(key, prefix)
+        (!isOwnDeploymentStorageName(key, prefix) && !isOwnFormDraftStorageName(key, prefix))
       ) {
         continue;
       }

@@ -75,9 +75,18 @@ function renderScreen(
   const withBulk = overrides.withoutBulkDelete
     ? handlers
     : { ...handlers, onDeleteTasks: vi.fn(overrides.onDeleteTasks ?? (() => undefined)) };
-  render(<TasksScreen activeData={activeData} settings={makeSettings()} {...withBulk} />);
+  const baseTasks = overrides.tasks ?? activeData.tasks;
+  const renderWithTasks = (nextTasks: WorkspaceTask[]) => (
+    <TasksScreen
+      activeData={activeDataFrom(snapshot, undefined, { tasks: nextTasks })}
+      settings={makeSettings()}
+      {...withBulk}
+    />
+  );
+  const view = render(renderWithTasks(baseTasks));
   return {
     activeData,
+    rerenderWithTasks: (nextTasks: WorkspaceTask[]) => view.rerender(renderWithTasks(nextTasks)),
     ...handlers,
     onDeleteTasks: 'onDeleteTasks' in withBulk ? withBulk.onDeleteTasks : undefined,
   };
@@ -103,10 +112,7 @@ describe('TasksScreen paths', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Undo Fill water bottles' }));
     await waitFor(() => expect(onToggleTaskCompleted).toHaveBeenCalledTimes(2));
-    expect(onToggleTaskCompleted.mock.calls[1]?.[0]).toMatchObject({
-      id: 'open-1',
-      completed: true,
-    });
+    expect(onToggleTaskCompleted.mock.calls[1]?.[0]).toBe(openTask);
     expect(screen.queryByText('Done: Fill water bottles.')).toBeNull();
 
     // Tick again to show the success notice and dismiss it, which releases the held row.
@@ -115,6 +121,31 @@ describe('TasksScreen paths', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
     await waitFor(() => expect(screen.queryByText('Fill water bottles')).toBeNull());
+  });
+
+  it('undos on the current edited row and does nothing when that row was deleted', async () => {
+    const openTask = task({ id: 'undo-2', title: 'Fresh hay' });
+    const { onToggleTaskCompleted, rerenderWithTasks } = renderScreen({ tasks: [openTask] });
+
+    fireEvent.click(screen.getByRole('button', { name: /^Complete Fresh hay/ }));
+    expect(await screen.findByText('Done: Fresh hay.')).toBeTruthy();
+    const editedDone = { ...openTask, title: 'Fresh hay edited', completed: true };
+    rerenderWithTasks([editedDone]);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Undo Fresh hay' }));
+    await waitFor(() => expect(onToggleTaskCompleted).toHaveBeenCalledTimes(2));
+    expect(onToggleTaskCompleted.mock.calls[1]?.[0]).toBe(editedDone);
+    cleanup();
+
+    const deletedTask = task({ id: 'undo-3', title: 'Gone chore' });
+    const second = renderScreen({ tasks: [deletedTask] });
+    fireEvent.click(screen.getByRole('button', { name: /^Complete Gone chore/ }));
+    expect(await screen.findByText('Done: Gone chore.')).toBeTruthy();
+    second.rerenderWithTasks([]);
+    fireEvent.click(screen.getByRole('button', { name: 'Undo Gone chore' }));
+    await waitFor(() => expect(screen.queryByText('Done: Gone chore.')).toBeNull());
+    expect(second.onToggleTaskCompleted).toHaveBeenCalledTimes(1);
+    cleanup();
   });
 
   it('releases a held row when the success notice times out', async () => {

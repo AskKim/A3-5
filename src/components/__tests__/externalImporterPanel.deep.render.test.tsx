@@ -1322,7 +1322,7 @@ describe('ExternalImporterPanel commit and diagnostics', () => {
 });
 
 describe('ExternalImporterPanel review draft and leave guard', () => {
-  const DRAFT_KEY = 'pedigree.formDraft.external-importer:review';
+  const DRAFT_KEY = 'pedigree.formDraft.external-importer:initial|review';
   const fileBody = 'Name,Species\nBramble,Rabbit\n';
   const fileSize = new TextEncoder().encode(fileBody).length;
 
@@ -1388,6 +1388,24 @@ describe('ExternalImporterPanel review draft and leave guard', () => {
       'import-1::notes': 'incoming',
     });
     await waitFor(() => expect(localStorage.getItem(DRAFT_KEY)).toBeNull());
+  });
+
+  it('ignores a review draft saved before a workspace restore', async () => {
+    const first = renderPanel();
+    await stageAndPreview(first.container, reviewPreview());
+    expect(localStorage.getItem(DRAFT_KEY)).toBeTruthy();
+    first.unmount();
+
+    renderPanel({
+      snapshot: {
+        ...SNAPSHOT,
+        settings: {
+          ...SNAPSHOT.settings,
+          lastRestoreMeta: { restoredAtIso: '2026-12-01T10:00:00.000Z' },
+        },
+      },
+    });
+    expect(screen.queryByText(/Draft restored/i)).toBeNull();
   });
 
   it('clears the draft when the keeper cancels staged files', async () => {

@@ -94,7 +94,7 @@ afterEach(() => {
 
 describe('useBreedingBindings paths', () => {
   it('restores a saved pairing draft', () => {
-    writeFormDraft(`breeding-logger:${speciesName}`, {
+    writeFormDraft(`breeding-logger:initial|${speciesName}`, {
       sireId: 'sire-1',
       damId: 'dam-1',
       quickSireName: '',
