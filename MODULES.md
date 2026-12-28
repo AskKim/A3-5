@@ -7,13 +7,13 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1061
-- **Reusable Framework (non-content-specific):** 111 (10.5%)
+- **Total Non-Test Source Modules:** 1067
+- **Reusable Framework (non-content-specific):** 111 (10.4%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 19
-- **Content-Specific Modules:** 950 (89.5%)
-  - Domain Engines (`src/domain/`): 233
+- **Content-Specific Modules:** 956 (89.6%)
+  - Domain Engines (`src/domain/`): 239
   - App Composition & Configs (`src/app/`): 65
   - Storage Adapters & Workers (`src/storage/`): 51
   - Native Bridge (`src/native/`): 1
@@ -164,9 +164,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (950)
+## 2. Content-Specific Modules (956)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (233)
+### Domain Engines & Compatibility Facades (`src/domain/`) (239)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -357,6 +357,12 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/routePaths.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/runtimeCachePrune.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/sampleData.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/sampleData/buildFullPredefinedSampleSnapshot.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/sampleData/buildSampleDataForSpecies.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/sampleData/filterSampleBundleForReload.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/sampleData/sampleAncestors.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/sampleData/samplePhoto.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/sampleData/seedSpecs.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/sampleDataNudges.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/sampleDataPurge.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/scheduler.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
