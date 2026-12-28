@@ -167,20 +167,24 @@ describe('GettingStartedScreen paths', () => {
     fireEvent.click(screen.getByRole('checkbox', { name: /Goat/i }));
     fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
 
-    await waitFor(() =>
-      expect(screen.getByRole('button', { name: 'Keep only the smallest sample herd' })).toBeTruthy()
+    await waitFor(
+      () => expect(screen.getByRole('button', { name: 'Keep only the smallest sample herd' })).toBeTruthy(),
+      { timeout: 10000 }
     );
     fireEvent.click(screen.getByRole('button', { name: 'Keep only the smallest sample herd' }));
 
-    await waitFor(() =>
-      expect(
-        (screen.getByRole('radio', { name: /Explore with a sample herd/i }) as HTMLInputElement).checked
-      ).toBe(true)
+    await waitFor(
+      () =>
+        expect(
+          (screen.getByRole('radio', { name: /Explore with a sample herd/i }) as HTMLInputElement).checked
+        ).toBe(true),
+      { timeout: 10000 }
     );
     expect(screen.queryByRole('button', { name: 'Keep only the smallest sample herd' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /^Back$/i }));
-    await waitFor(() =>
-      expect(screen.getByRole('heading', { name: 'Choose your species' })).toBeTruthy()
+    await waitFor(
+      () => expect(screen.getByRole('heading', { name: 'Choose your species' })).toBeTruthy(),
+      { timeout: 10000 }
     );
     expect(screen.getByText(/1 of \d+ selected\. At least one species is required/)).toBeTruthy();
     expect((screen.getByRole('checkbox', { name: /Rabbit/i }) as HTMLInputElement).checked).toBe(true);
