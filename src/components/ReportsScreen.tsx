@@ -698,7 +698,13 @@ export function ReportsScreen({
                   type="button"
                   onClick={handleDownloadCsv}
                   disabled={displayedRows.length === 0}
-                  aria-describedby={csvError ? 'report-csv-error' : undefined}
+                  aria-describedby={
+                    displayedRows.length === 0
+                      ? 'report-export-disabled-reason'
+                      : csvError
+                      ? 'report-csv-error'
+                      : undefined
+                  }
                   className="min-h-[44px] max-w-full px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5 transition-colors disabled:opacity-45 disabled:cursor-not-allowed"
                 >
                   <Download className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -708,11 +714,22 @@ export function ReportsScreen({
                   type="button"
                   onClick={handleOpenPrintPreview}
                   disabled={displayedRows.length === 0}
+                  aria-describedby={
+                    displayedRows.length === 0 ? 'report-export-disabled-reason' : undefined
+                  }
                   className="min-h-[44px] max-w-full px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] hover:opacity-95 text-xs font-semibold inline-flex items-center gap-1.5 transition-opacity disabled:opacity-45 disabled:cursor-not-allowed"
                 >
                   <Printer className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>Print / Save PDF</span>
                 </button>
+                {displayedRows.length === 0 && (
+                  <p
+                    id="report-export-disabled-reason"
+                    className="text-xs text-[var(--workspace-muted)]"
+                  >
+                    Export is off because this report has no rows.
+                  </p>
+                )}
               </div>
             </div>
 
