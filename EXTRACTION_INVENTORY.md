@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-24 — header refreshed to the extracted engine and current catalog counts  
 **Target Architecture:** Alpha 3 Three-Layer Modularity (`@engine/*`, `@features/*`, `@app/*`) — baseline lock  
-**Status:** 100% non-test file classification across `src/domain/`, `src/features/`, `src/app/`, `src/storage/`, and `src/utils/`; boot-entry lock verified; zero domain terms in shared/reusable modules; zero component→storage runtime edges; the engine, features and utils now live in `packages/engine/` (extracted to `AskKim/offline-pwa-engine` at `c169fd1`, published as npm `0.1.0-alpha.5`), and they name no domain/app/storage/hooks/components code in sources or tests. The tree it classifies is the one `npx tsx scripts/list-modules.ts --check` renders: 111 framework/non-content modules and 958 content-specific ones (1069 total), all accounted for here and in `MODULES.md`.
+**Status:** 100% non-test file classification across `src/domain/`, `src/features/`, `src/app/`, `src/storage/`, and `src/utils/`; boot-entry lock verified; zero domain terms in shared/reusable modules; zero component→storage runtime edges; the engine, features and utils now live in `packages/engine/` (extracted to `AskKim/offline-pwa-engine` at `c169fd1`, published as npm `0.1.0-alpha.5`), and they name no domain/app/storage/hooks/components code in sources or tests. The tree it classifies is the one `npx tsx scripts/list-modules.ts --check` renders: 111 framework/non-content modules and 965 content-specific ones (1076 total), all accounted for here and in `MODULES.md`.
 
 ---
 
@@ -448,7 +448,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 
 ---
 
-## 4. `src/storage/` File-by-File Inventory (51 Non-Test Files — Phase 3 Storage Alignment)
+## 4. `src/storage/` File-by-File Inventory (58 Non-Test Files — Phase 3 Storage Alignment)
 
 All legacy browser/worker storage modules are classified `pedigree-domain` in Phases 1–3 (`storageProbes`, `opfsTempStream`, `passphraseCrypto`, `backgroundFreezeCoordinator`, `p2pLanChannel`, `photoHydration`, `localSyncChannels`, `storageProtection`, `cloudAppFolderSync`, and `weatherForecast` delegate engine primitives to `@engine/storage/*` & `@engine/primitives/*`):
 - `src/storage/activeWorkspaceAdapter.ts` — `pedigree-domain` — The one open adapter handle: the setter the workspace store calls where it builds the adapter, and the getter the Admin Storage Stress port reads. Two importers, enforced by `verify:active-adapter`.
@@ -483,6 +483,13 @@ All legacy browser/worker storage modules are classified `pedigree-domain` in Ph
 - `src/storage/storageNamespace.ts` — `pedigree-domain` — BASE_URL storage key and OPFS namespace wrapper over `@engine/storage/storageNamespace`.
 - `src/storage/sqliteIdbPersistence.ts` — `pedigree-domain` — IndexedDB persistence, quota recovery, and browser cache purge helpers for `WebSqliteAdapter`.
 - `src/storage/sqliteRowMappers.ts` — `pedigree-domain` — SQLite row-to-domain mappers (`mapSettingsRow`, `mapSqliteAnimalRow`, `mapCageRow`, …) that rebuild barn models from query rows for `WebSqliteAdapter`.
+- `src/storage/sqliteRowMappers/context.ts` — `pedigree-domain` — Row mapper context, numeric counters and the four fixed-choice sanitizers.
+- `src/storage/sqliteRowMappers/settingsRows.ts` — `pedigree-domain` — Workspace settings and species profile row mappers.
+- `src/storage/sqliteRowMappers/animalRows.ts` — `pedigree-domain` — Animal, photo, cage, breeding, care-log and show row mappers.
+- `src/storage/sqliteRowMappers/feedAndLedgerRows.ts` — `pedigree-domain` — Feed batch, feed allocation, ledger entry and processing log row mappers.
+- `src/storage/sqliteRowMappers/recordRows.ts` — `pedigree-domain` — Youth project book, wool harvest, mileage log, journal entry and task row mappers.
+- `src/storage/sqliteRowMappers/crmRows.ts` — `pedigree-domain` — Client contact, waitlist entry and animal reservation row mappers.
+- `src/storage/sqliteRowMappers/judgeRows.ts` — `pedigree-domain` — Judge club, judge assignment and judge expense row mappers.
 - `src/storage/sqliteMutationHelpers.ts` — `pedigree-domain` — Transaction envelope plus generic batch-write and multi-row delete helpers (`runSqliteTransaction`, `writeRowsInTransaction`, `deleteRowsForIds`) shared by every `WebSqliteAdapter` write path.
 - `src/storage/sqliteRowWriters.ts` — `pedigree-domain` — SQLite row upsert/delete writers (`upsertSettingsRow`, `upsertAnimalRow`, …) that bind barn models to statements inside `WebSqliteAdapter` transactions.
 - `src/storage/sqliteSnapshotReaders.ts` — `pedigree-domain` — Snapshot row readers (`readSnapshotFromDatabase`, `queryObjectsFromDb`, `mapAnimalRow`) that rebuild every barn table into a `WorkspaceSnapshot` for `WebSqliteAdapter`.

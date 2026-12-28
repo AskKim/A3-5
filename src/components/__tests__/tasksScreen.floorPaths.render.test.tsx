@@ -78,7 +78,7 @@ describe('Tasks screen floor paths', () => {
     fireEvent.click(undo);
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Undo Fill water bottles' })).toBeNull());
     expect(onToggleTaskCompleted).toHaveBeenCalledWith(
-      expect.objectContaining({ id: 'open-1', completed: true })
+      expect.objectContaining({ id: 'open-1', completed: false })
     );
     expect(await screen.findByRole('button', { name: /Complete Fill water bottles/i })).toBeTruthy();
   });

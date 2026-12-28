@@ -74,7 +74,7 @@ afterEach(() => {
 describe('useBreedingBindings draft and parent cleanup', () => {
   it('restores a half-typed pairing draft and clears ghost parents', () => {
     window.localStorage.setItem(
-      'pedigree.formDraft.breeding-logger:Rabbit',
+      'pedigree.formDraft.breeding-logger:initial|Rabbit',
       JSON.stringify({
         v: 1,
         at: Date.now(),
@@ -95,6 +95,34 @@ describe('useBreedingBindings draft and parent cleanup', () => {
     renderScreen();
     expect(screen.getByDisplayValue('restored draft note')).toBeTruthy();
     expect(screen.getByDisplayValue('2026-05-01')).toBeTruthy();
+  });
+
+  it('ignores a breeding draft saved before a workspace restore', () => {
+    window.localStorage.setItem(
+      'pedigree.formDraft.breeding-logger:initial|Rabbit',
+      JSON.stringify({
+        v: 1,
+        at: Date.now(),
+        data: {
+          sireId: '',
+          damId: '',
+          quickSireName: '',
+          quickDamName: '',
+          bredDateIso: '2026-05-01',
+          status: 'Bred',
+          notes: 'old restored note',
+          serviceFeeDirection: 'none',
+          serviceFeeInput: '',
+          autoCascade: true,
+        },
+      })
+    );
+    renderScreen({
+      settings: makeSettings({
+        lastRestoreMeta: { restoredAtIso: '2026-12-01T10:00:00.000Z' },
+      }),
+    });
+    expect(screen.queryByDisplayValue('old restored note')).toBeNull();
   });
 
   it('hands a preselected archived doe into the dam slot and consumes the request', () => {
