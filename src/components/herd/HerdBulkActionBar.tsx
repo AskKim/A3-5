@@ -11,13 +11,15 @@
  * and keeps the same guards, so nothing about the flow moved.
  */
 import type React from 'react';
-import { Archive, ArchiveRestore, ArrowRightLeft, Printer, Trash2, TrendingUp } from 'lucide-react';
+import { Archive, ArchiveRestore, ArrowRightLeft, FileText, Printer, Trash2, TrendingUp } from 'lucide-react';
+import { SALE_SHEET_MAX_ANIMALS, SALE_SHEET_MIN_ANIMALS } from '../../domain/saleSheetExport';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 import type { HerdScreenStore } from '../herdScreenStoreProps';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 import { SaveFailureNotice } from '../SaveFailureNotice';
 
 const SHARED_CLASS_1 = 'min-h-11 px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap';
+const SALE_SHEET_BUTTON_CLASS = `${SHARED_CLASS_1} disabled:opacity-50 disabled:cursor-not-allowed`;
 
 interface HerdBulkActionBarProps {
   checkedIds: string[];
@@ -30,6 +32,8 @@ interface HerdBulkActionBarProps {
   openBatchPrintPreview: () => void;
   /** The tick sheet: one portrait page, one line per animal, twelve to a sheet. */
   openStockSheetPreview: () => void;
+  /** The sale-ready showcase page: one offline .html sheet for 2 to 8 selected animals. */
+  openSaleSheetPreview: () => void;
   onDeleteAnimalsBatch: (animalIds: string[]) => void;
   setMigrationModalState: React.Dispatch<
     React.SetStateAction<{ mode: 'single' | 'multi-select'; animalIds: string[] } | null>
@@ -46,9 +50,13 @@ export function HerdBulkActionBar({
   store,
   openBatchPrintPreview,
   openStockSheetPreview,
+  openSaleSheetPreview,
   onDeleteAnimalsBatch,
   setMigrationModalState,
 }: HerdBulkActionBarProps) {
+  const saleSheetTooMany = checkedIds.length > SALE_SHEET_MAX_ANIMALS;
+  const saleSheetReady =
+    checkedIds.length >= SALE_SHEET_MIN_ANIMALS && !saleSheetTooMany;
   return (
     <>
   {checkedIds.length > 0 && (
@@ -78,6 +86,22 @@ export function HerdBulkActionBar({
           >
             <Printer className="w-3.5 h-3.5" aria-hidden="true" />
             Tick Sheet (up to 12)
+          </button>
+
+          <button
+            type="button"
+            onClick={openSaleSheetPreview}
+            disabled={!saleSheetReady}
+            aria-describedby={saleSheetTooMany ? 'sale-sheet-limit-hint' : undefined}
+            title={
+              saleSheetTooMany
+                ? `Sale Sheet fits ${SALE_SHEET_MIN_ANIMALS} to ${SALE_SHEET_MAX_ANIMALS} animals`
+                : `Build one offline .html sale sheet for ${SALE_SHEET_MIN_ANIMALS} to ${SALE_SHEET_MAX_ANIMALS} selected animals`
+            }
+            className={SALE_SHEET_BUTTON_CLASS}
+          >
+            <FileText className="w-3.5 h-3.5" aria-hidden="true" />
+            Sale Sheet
           </button>
 
           {isAppRouteEnabled('growth') && store.openGrowthCompareForAnimals && (
@@ -168,6 +192,15 @@ export function HerdBulkActionBar({
           </button>
         </div>
       </div>
+      {saleSheetTooMany && (
+        <p
+          id="sale-sheet-limit-hint"
+          className="text-xs text-[var(--workspace-muted)]"
+        >
+          Sale Sheet fits {SALE_SHEET_MIN_ANIMALS} to {SALE_SHEET_MAX_ANIMALS} animals. Select{' '}
+          {SALE_SHEET_MAX_ANIMALS} or fewer to prepare one.
+        </p>
+      )}
       {confirmBatchDelete && (
         <p
           role="alert"

@@ -53,6 +53,7 @@ import { AnimalProfileView } from './herd/AnimalProfileView';
 import type { ShowLegRecordResult } from './herd/HerdCareJournal';
 import { LegEntryButton } from './herd/LegEntryButton';
 import { HerdBulkActionBar } from './herd/HerdBulkActionBar';
+import { HerdSaleSheetModal } from './herd/HerdSaleSheetModal';
 import { isModulePanelOn } from '../app/moduleHiderIds';
 import { ModuleOwned } from './ModuleOwned';
 import { HerdCarrierFilter } from './herd/HerdCarrierFilter';
@@ -668,6 +669,13 @@ export function HerdScreen({
     setPreviewDoc({ title: sheet.title, filename: sheet.filename, html: sheet.html });
   };
 
+  /** Sale-ready showcase sheet: an offline .html page for 2 to 8 ticked animals. */
+  const [saleSheetOpen, setSaleSheetOpen] = useState(false);
+  const openSaleSheetPreview = () => {
+    if (visibleCheckedIds.length < 2 || visibleCheckedIds.length > 8) return;
+    setSaleSheetOpen(true);
+  };
+
   const appBaseUrl =
     typeof window !== 'undefined' ? `${window.location.origin}${window.location.pathname}` : '';
 
@@ -1142,6 +1150,7 @@ export function HerdScreen({
             store,
             openBatchPrintPreview,
             openStockSheetPreview,
+            openSaleSheetPreview,
             onDeleteAnimalsBatch,
             setMigrationModalState,
             }}
@@ -1256,6 +1265,13 @@ export function HerdScreen({
             store,
         }}
       />
+      {saleSheetOpen && (
+        <HerdSaleSheetModal
+          snapshot={snapshot}
+          selectedIds={visibleCheckedIds}
+          onClose={() => setSaleSheetOpen(false)}
+        />
+      )}
     </div>
   );
 }
