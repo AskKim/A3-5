@@ -4,6 +4,15 @@
  */
 
 import type { GanttBarItem } from '../../domain/scheduler';
+import type { WorkspaceTask } from '../../domain/models';
+
+export interface ActiveDragState {
+  task: WorkspaceTask;
+  mode: 'move' | 'resize-start';
+  startClientX: number;
+  trackWidthPx: number;
+  deltaDays: number;
+}
 
 export const SHARED_CLASS_1 = 'flex-1 min-w-0 min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono text-[11px]';
 export const SHARED_CLASS_2 = 'min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] font-mono text-[11px]';

@@ -7,19 +7,25 @@ import React from 'react';
 import { formatSystemTaskTitle } from '../../domain/calendarExport';
 import { buildGanttTimeline } from '../../domain/scheduler';
 import type { GanttWindowDays } from '../../domain/scheduler';
-import type { Animal, WorkspaceSettings, WorkspaceTask, SpeciesProfile } from '../../domain/models';
-import { getBarToneClasses } from './shared';
+import type {
+  Animal,
+  BreedingRecord,
+  WorkspaceSettings,
+  WorkspaceTask,
+  SpeciesProfile,
+} from '../../domain/models';
+import { getBarToneClasses, type ActiveDragState } from './shared';
 
 interface SchedulerGanttChartProps {
   timeline: ReturnType<typeof buildGanttTimeline>;
   windowDays: GanttWindowDays;
   timelineGridRef: React.RefObject<HTMLDivElement | null>;
-  dragState: any;
+  dragState: ActiveDragState | null;
   selectedTaskId: string | null;
   setSelectedTaskId: (id: string | null) => void;
   handleNudgeTaskDays: (task: WorkspaceTask, deltaDays: number, mode: 'move' | 'resize-start') => Promise<void>;
   rescheduleBusyId: string | null;
-  taskTitleContext: { animals: Animal[]; breedings: any[]; speciesProfiles: SpeciesProfile[] };
+  taskTitleContext: { animals: Animal[]; breedings: BreedingRecord[]; speciesProfiles: SpeciesProfile[] };
   settings: WorkspaceSettings;
   speciesProfile: SpeciesProfile;
   onOpenAnimal: (animalId: string) => void;

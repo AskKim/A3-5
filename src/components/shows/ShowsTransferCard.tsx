@@ -61,15 +61,23 @@ export function ShowsTransferCard({
     try {
       const plan = planShowsTransferImport(await file.text(), shows, animals);
       let added = 0;
+      const failedNames: string[] = [];
       for (const show of plan.shows) {
         const saved = await onSaveShow(show);
         if (saved !== false) added += 1;
+        else failedNames.push(show.name);
       }
-      const kept = plan.rowsRead - added;
-      setStatus(
-        `Rows read: ${plan.rowsRead}. Rows added: ${added}.` +
-          (kept > 0 ? ` ${kept} row(s) already here.` : '')
-      );
+      const failed = failedNames.length;
+      const lines = [
+        `Rows read: ${plan.rowsRead}. Rows added: ${added}. Already here: ${plan.existing}. Failed: ${failed}.`,
+      ];
+      if (failedNames.length > 0) {
+        lines.push(`Failed shows: ${failedNames.join(', ')}.`);
+      }
+      if (plan.notes.length > 0) {
+        lines.push(...plan.notes);
+      }
+      setStatus(lines.join(' '));
     } catch (err) {
       // Shown to the keeper in the inline alert; nothing else is logged here.
       setError(err instanceof Error ? err.message : 'Could not import shows.');
