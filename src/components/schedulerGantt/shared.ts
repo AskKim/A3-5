@@ -1,6 +1,9 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Shared drag state and layout class constants for the barn timeline.
+ * PART 2 — FOR AI / DEVELOPERS: Shared types and style constants for the `schedulerGantt/` components.
  */
 
 import type { GanttBarItem } from '../../domain/scheduler';

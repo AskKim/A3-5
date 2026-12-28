@@ -1,6 +1,9 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Generates the HTML for a batch print job from the chosen layout, options and selected animals.
+ * PART 2 — FOR AI / DEVELOPERS: Batch-print HTML entry point; delegates each layout to `documents.ts`.
  */
 
 import { Animal, WorkspaceSettings, isSameSpecies, resolveSpeciesProfile, resolveSpeciesWeightUnit, SpeciesProfile } from '../models';

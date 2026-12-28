@@ -1,6 +1,9 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The collapsible Local P2P / LAN reconciliation drawer: pairing tokens, status, sync conflicts and manual reconcile controls.
+ * PART 2 — FOR AI / DEVELOPERS: The P2P reconciliation drawer for the scheduler gantt; state and handlers stay in `SchedulerGanttImplementation`.
  */
 
 import React from 'react';

@@ -1,3 +1,11 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Shared props and small types for the Tasks screen.
+ * PART 2 — FOR AI / DEVELOPERS: Props boundary and shared types for `tasksScreen/`; the screen imports these instead of concrete store types.
+ */
+
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 import type { WorkspaceSettings, WorkspaceTask, TaskCategory, TaskPriority } from '../../domain/models';
 import { formatReadableDate } from '../../domain/models';

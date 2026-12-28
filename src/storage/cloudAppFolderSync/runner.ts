@@ -1,3 +1,11 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Runs optional cloud app-folder sync: rolling backups, incremental delta chunks, uploads, the quota circuit breaker and sign-in completion.
+ * PART 2 — FOR AI / DEVELOPERS: Cloud App-Folder Sync runner (`runCloudAppFolderSync`) and the OAuth PKCE callback handler (`consumeCloudOAuthPkceCallback`).
+ */
+
 import {
   CloudDeltaChunkBundle,
   CloudQuotaCircuitBreakerState,

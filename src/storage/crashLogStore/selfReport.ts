@@ -2,7 +2,8 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * Last-resort writer for the crash log store's own storage failures.
+ * PART 1 — FOR HUMANS: Writes a last-resort notice when the crash log store itself cannot save.
+ * PART 2 — FOR AI / DEVELOPERS: Last-resort writer for the crash log store's own storage failures.
  */
 
 /**

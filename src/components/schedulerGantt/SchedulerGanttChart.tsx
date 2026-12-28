@@ -1,6 +1,9 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Draws the drag-and-drop barn timeline: the day grid, task lane rows and drag/resize bars.
+ * PART 2 — FOR AI / DEVELOPERS: Chart render for the scheduler gantt; state and handlers stay in `SchedulerGanttImplementation`.
  */
 
 import React from 'react';

@@ -3,7 +3,8 @@
  * Copyright (C) 2026 Pedigree Contributors
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * Public barrel for the native wrapper bridge. Concerns live under `src/native/pedigreeBridge/`:
+ * PART 1 — FOR HUMANS: The bridge that lets the Android and iOS shells talk to the app: it receives native messages, sends replies, handles back navigation, printing, backups, file imports and sign-in results.
+ * PART 2 — FOR AI / DEVELOPERS: Public barrel for the native wrapper bridge. Concerns live under `src/native/pedigreeBridge/`:
  * - `shared.ts`: types, constants and helper functions
  * - `bridge.ts`: the `PedigreeBridge` class
  * - `factory.ts`: factory, singleton and OAuth redirect subscription

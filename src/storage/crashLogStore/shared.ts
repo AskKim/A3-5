@@ -2,7 +2,8 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * Shared diagnostic types, constants, session identity and current route for the crash log store.
+ * PART 1 — FOR HUMANS: Shared diagnostic types, settings and helpers for the crash log store, plus the session identity and current route.
+ * PART 2 — FOR AI / DEVELOPERS: Shared diagnostic types, constants, session identity and current route for the crash log store.
  */
 
 import { randomHexToken } from '@engine/primitives/randomToken';

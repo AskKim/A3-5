@@ -1,4 +1,12 @@
-/** Android wrapper redirect URI 'org.askkim.wrapper.oauth:/oauth2redirect' lives in ./cloudAppFolderSyncClientState.ts. */
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Public entry for optional cloud app-folder sync: settings, sign-in start, transports and the sync runner.
+ * PART 2 — FOR AI / DEVELOPERS: Barrel for optional Cloud App-Folder Sync; re-exports client state, HTTP helpers, provider transports and the runner.
+ *
+ * Android wrapper redirect URI 'org.askkim.wrapper.oauth:/oauth2redirect' lives in ./cloudAppFolderSyncClientState.ts.
+ */
 export type { CloudSyncClientState } from './cloudAppFolderSyncClientState';
 export {
   acknowledgeCloudCircuitBreakerWarning,
