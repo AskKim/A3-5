@@ -11,7 +11,8 @@
 
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { AnimalProfileView, type AnimalProfileViewProps } from '../AnimalProfileView';
+import { AnimalProfileView } from '../AnimalProfileView';
+import type { AnimalProfileViewProps } from '../animalProfile/types';
 import { buildHerdStoreStub } from '../../__tests__/support/herdStoreStub';
 import { clearSandboxModuleOverrides, setSandboxModuleOverride } from '../../../app/moduleHiderIds';
 import {

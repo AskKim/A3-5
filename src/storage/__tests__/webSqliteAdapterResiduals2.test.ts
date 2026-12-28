@@ -38,7 +38,8 @@ vi.mock('../webSqliteSchema', async (importOriginal) => {
 import type { IStorageAdapter } from '@engine/storage/storageAdapter.interface';
 import type { WorkspaceSnapshot } from '../../domain/models';
 import { makeAnimal, makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
-import { SQLITE_SCHEMA_VERSION, WebSqliteAdapter, applySchemaMigrations } from '../webSqliteAdapter';
+import { WebSqliteAdapter } from '../webSqliteAdapter';
+import { SQLITE_SCHEMA_VERSION, applySchemaMigrations } from '../webSqliteSchema';
 import {
   IDB_FALLBACK_SNAPSHOT_KEY,
   IDB_PRIMARY_KEY,

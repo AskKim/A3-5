@@ -2,20 +2,13 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Everything that waits on a person, in one list: release checks, owner
- * decisions, accounts and secrets, repository settings, and device proofs. Each row is marked
- * hard (work stops or breaks without it) or soft (a decision or proof that never blocks a build).
- * PART 2 — FOR AI / DEVELOPERS:
+ * Human Attention Register: logic and types over `humanAttentionRegister.data.json`. `HUMAN_QUEUE.md`
+ * is the one source of the owner's queue and the place to edit a row; the verify gate fails on any
+ * row, field, tier or evidence mismatch. Dependency-free and DOM-free.
  *
- * Human Attention Register (`@domain/humanAttentionRegister.ts`): logic and types over the rows in
- * `humanAttentionRegister.data.json`. `HUMAN_QUEUE.md` is the one source of the owner's queue and
- * the place to edit a row; the verify gate fails when the markdown and JSON data disagree in any
- * row, field, tier or evidence anchor. The module is dependency-free and DOM-free.
- *
- * The queue is open-only: every row is unfinished work, and a finished row is deleted in the run
- * that finishes it. `hard` blocks or risks a lockout; `soft` is a non-blocking decision or proof.
- * Each row's `evidence` names a file and anchor that keep the claim true; `plan` tracks an open
- * plan step. `HUMAN_REGISTER_REVIEWED_ON` is a reader stamp, not a deadline.
+ * Open-only queue: finished rows are deleted. `hard` blocks or risks a lockout; `soft` never blocks
+ * a build. `evidence` anchors keep rows true; `plan` tracks an open plan step;
+ * `HUMAN_REGISTER_REVIEWED_ON` is a reader stamp, not a deadline.
  */
 
 import registerData from './humanAttentionRegister.data.json' with { type: 'json' };

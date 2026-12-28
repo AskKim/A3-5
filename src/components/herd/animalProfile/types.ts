@@ -5,7 +5,7 @@
  * PART 1 — FOR HUMANS: The public prop and dependency types for the animal profile view, split out so profile sections can read them without importing the host back.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Public types for `src/components/herd/AnimalProfileView.tsx`, re-exported unchanged by the host.
+ * Public types for `src/components/herd/AnimalProfileView.tsx` and its profile sections.
  */
 
 import type { ComponentProps, ComponentType, Dispatch, FormEvent, LazyExoticComponent, SetStateAction } from 'react';

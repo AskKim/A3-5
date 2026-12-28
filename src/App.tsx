@@ -2,21 +2,9 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * Project Name: The Free Pedigree Project
- * App Name: The Free Pedigree Project
- * Package Name: Pedigree
- *
- * Root Cross-Platform PWA Shell.
- * Screen ownership lives in `src/components/routes/` (one module per route); this file mounts
- * `ROUTE_VIEWS[route]` and never names a screen itself.
- * Connects the offline-first local IndexedDB / SQLite store (`useWorkspaceStore`) to:
- * - Multi-Species Workspace Home (`home`)
- * - Species Selector for Herd navigation from Home (`showHerdSpeciesPicker`)
- * - Strictly Species-Isolated Workspace Dashboard (`dashboard`) + Species Hub Settings
- * - Strictly Species-Isolated Herd Multi-Select & Dedicated Animal Pages (`herd`)
- * - Strictly Species-Isolated Breeding, COI & Master Task List Lab (`breeding`)
- * - Strictly Species-Isolated 3/4/5/6-Gen Pinch-Zoom Pedigree Explorer (`pedigree`)
- * - Workspace Preferences, PWA Storage Defense, Zero-Cloud Sync & Importers (`settings`)
+ * Root cross-platform PWA shell: mounts `ROUTE_VIEWS[route]` and connects the offline-first local
+ * IndexedDB/SQLite store (`useWorkspaceStore`) to each route. Screen ownership lives in
+ * `src/components/routes/` (one module per route); this file never names a screen itself.
  */
 
 import {
@@ -43,7 +31,6 @@ import { getDefaultPedigreeBridge } from "@app/pedigreeAppWiring";
 import { PlatformBridgeProvider } from "@app/PlatformBridgeContext";
 import type { IPlatformBridge } from "@engine/bridge/index";
 import { AsyncErrorToastHost } from "./components/AsyncErrorToastHost";
-import { DevBuildBanner } from "./components/DevBuildBanner";
 import { PrimaryNav } from "./components/PrimaryNav";
 import { MobileBottomNav } from "./components/MobileBottomNav";
 import { RouteHeading } from "./components/RouteHeading";
@@ -119,7 +106,7 @@ const APP_SMALL_MUTED = "text-[11px] text-(--workspace-muted)";
 const APP_CENTER_SHELL = "min-h-dvh bg-(--workspace-canvas) text-(--workspace-ink) flex items-center justify-center p-6";
 const APP_FLEX_ACTION_ROW = "flex flex-wrap items-center gap-2 w-full md:w-auto md:shrink-0";
 
-export interface AppProps {
+interface AppProps {
   bridge?: IPlatformBridge;
   storageAdapter?: StorageAdapter;
 }
@@ -805,10 +792,6 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
           Skip to main content
         </a>
 
-      {/* Dev only: a build behind the working tree says so. Vite folds this to `false` in a
-          production build, so the strip and its text leave the bundle. */}
-      {import.meta.env.DEV && <DevBuildBanner />}
-
         {/* 3-Zone Top Navigation Bar */}
         <header className="sticky top-0 z-(--z-chrome) min-h-14 safe-area-top safe-area-header w-full bg-(--workspace-surface)/95 backdrop-blur-md border-b border-(--workspace-border) flex items-center justify-between gap-2 md:gap-3 lg:gap-6 overflow-x-clip">
           {/* Zone 1: Double-stacked Brand Wordmark (left block, centered text) */}
@@ -862,25 +845,6 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                   : unreachable
                     ? "No Internet"
                     : "Offline Ready"}
-              </button>
-            )}
-
-            {/* A development preview control, not a keeper's tool: it needs the dev server (a reload
-              that stays in the installed app) and rides the admin module the rest of the toolkit
-              follows. A production build has no such button at all — `import.meta.env.DEV` is a
-              compile-time false there, so the branch and its label leave the bundle. */}
-            {import.meta.env.DEV && isAppRouteEnabled("admin") && (
-              <button
-                type="button"
-                onClick={() => {
-                  markCleanSessionExit();
-                  window.location.reload();
-                }}
-                title="Reload app preview (stays in full screen)"
-                aria-label="Reload app preview"
-                className="hidden sm:flex min-h-11 min-w-11 rounded-xl border border-(--workspace-border) hover:bg-(--workspace-subtle) items-center justify-center transition-colors text-(--workspace-muted) hover:text-(--workspace-ink)"
-              >
-                <RefreshCw className="w-4 h-4" aria-hidden="true" />
               </button>
             )}
 
