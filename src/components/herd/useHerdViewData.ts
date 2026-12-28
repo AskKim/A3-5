@@ -340,7 +340,9 @@ export function useHerdViewData(
     scrollTarget: 'window',
     resetKey: herdListResetKey,
   });
-  useEffect(() => scrollTo(0, 0), [herdListResetKey]);
+  useEffect(() => {
+    scrollTo(0, 0);
+  }, [herdListResetKey]);
 
   const visibleAnimals = useMemo(
     () =>
