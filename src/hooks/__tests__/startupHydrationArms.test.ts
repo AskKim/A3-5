@@ -477,6 +477,20 @@ describe('startup hydration — boot result arms', () => {
     expect(replaceSpy).toHaveBeenCalledWith({ pendingSetupRoute: 'herd' }, '', '/herd/');
     expect(setters.setIsLoading).toHaveBeenCalledWith(false);
   });
+
+  it('keeps the screen path when the deep link also carries a conflicting route alias', async () => {
+    window.history.replaceState({}, '', '/herd/?route=dashboard');
+    const replaceSpy = vi.spyOn(window.history, 'replaceState').mockImplementation(() => {});
+    const adapter = makeAdapter();
+    const { deps, setters } = makeDeps(adapter);
+
+    renderHook(() => useStartupHydration(deps));
+
+    await waitFor(() => expect(replaceSpy).toHaveBeenCalled());
+    expect(replaceSpy).toHaveBeenCalledWith({ pendingSetupRoute: 'herd' }, '', '/herd/');
+    expect(setters.setRoute).toHaveBeenCalledWith('home');
+    expect(setters.setIsLoading).toHaveBeenCalledWith(false);
+  });
 });
 
 describe('startup hydration — deferred probes and their failures', () => {
