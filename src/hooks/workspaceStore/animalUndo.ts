@@ -2,7 +2,10 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * Lazy archive/restore undo action: loaded only when Undo is pressed on an archive batch.
+ * PART 1 — FOR HUMANS: Takes back a bulk archive or restore in one step when every affected animal is still unchanged, and says so plainly if another tab changed or removed one.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Lazy archive/restore undo action, loaded only when Undo is pressed on an archive batch. `restoreAnimalsForUndoAction` checks each animal's expected `_rev`, writes the restored archive and status, records outbox ops, reloads and reports the result through `runMutation`.
  */
 import type { Animal } from '../../domain/models';
 import { diffEntityFieldsToOperations, type SyncOperation } from '../../domain/syncOutbox';

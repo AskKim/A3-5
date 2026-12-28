@@ -2,9 +2,10 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * Pure builder for feed batch recall exposure impact summaries.
- * Zero DOM/React imports. Joins strictly by `alloc.feedBatchId === batch.id`
- * so batches with blank `lotNumber` still trace every linked cage, litter, animal, and buyer.
+ * PART 1 — FOR HUMANS: Builds the exposure list for a recalled feed batch: every cage, litter, animal and buyer linked to it, plus copyable text and printable HTML.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Pure feed recall impact builder. Zero DOM/React imports. `buildFeedRecallExposure` joins strictly by `alloc.feedBatchId === batch.id` so batches with blank `lotNumber` still trace every linked cage, litter, animal and buyer; `formatRecallExposureText` writes plain text; `buildRecallExposurePrintHtml` escapes every value.
  */
 
 import { escapeSafeHtml } from '@engine/primitives/index';

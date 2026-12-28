@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Reads pedigree text: finds a likely same-name animal in the herd, turns ancestor cell lines into fields, and guesses sex and species from loose wording.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Pedigree text helpers: `findLikelyNameMatch` writes the keeper match sentence without merging; `parseAncestorTextLines` splits show name and award, headings, dates and weights; `normalizeSexLoose` and `detectSpeciesFromText` handle loose values.
  */
 
 import type { ParsedCellMeta } from './types';

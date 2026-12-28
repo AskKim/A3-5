@@ -2,8 +2,10 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * Pure read-only aggregator building a Source Breeder directory from `Animal.breederName`.
- * Zero DOM/React imports; never creates CRM contacts or mixes in `ownerName`/`buyerName`.
+ * PART 1 — FOR HUMANS: Groups your animals by the breeder they came from into a read-only Source Breeders list, with search and active, archived and ancestor counts.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Pure read-only aggregator building a Source Breeder directory from `Animal.breederName`. Zero DOM/React imports; `normalizeSourceBreederKey` trims and lowercases without fuzzy merging, `buildSourceBreederDirectory` excludes sample-managed animals by default, and `filterSourceBreeders` filters by query. Never creates CRM contacts or mixes in `ownerName`/`buyerName`.
  */
 
 import {

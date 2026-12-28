@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The shared shapes for the pedigree import engine: the parsed cell record, the import scope and the helper that makes a stable animal id.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Types for the pedigree import engine: `ParsedCellMeta`, `PedigreeImportScope` (`tables` or `formal-pedigree-html`) and `pedigreeImportEntityId` via `fnv1a32Base36` and `slugifySegment`.
  */
 
 import {

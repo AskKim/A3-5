@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Builds the review screen for a pedigree import: the animals and family links it read, what already exists, conflicts and warnings, and how two previews from one drop merge into one.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Pedigree import preview: `buildPedigreeImportPreview` turns `PedigreeImportState` into a `PlatformImportPreview` with warnings, matches, conflicts and show hints; `mergePedigreeImportPreviews` unions rows by id, sums counts and fills blanks for the same animal arriving twice.
  */
 
 import {
