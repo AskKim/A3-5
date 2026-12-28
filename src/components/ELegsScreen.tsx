@@ -64,6 +64,10 @@ export interface ELegsScreenProps {
   today: string;
   onBackToHub: () => void;
   onOpenAnimal: (animalId: string) => void;
+  onGoToHerd?: () => void;
+  onOpenHerd?: () => void;
+  onAddRabbit?: () => void;
+  onAddAnimal?: () => void;
   /** Saves one show with its results: the only way a certificate photo is stored. */
   onSaveShow: (
     draft: Omit<ShowEvent, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
@@ -244,9 +248,15 @@ export function ELegsScreen({
   today,
   onBackToHub,
   onOpenAnimal,
+  onGoToHerd,
+  onOpenHerd,
+  onAddRabbit,
+  onAddAnimal,
   onSaveShow,
   onLogCareEntry,
 }: ELegsScreenProps) {
+  const openHerd = onGoToHerd ?? onOpenHerd;
+  const addRabbit = onAddRabbit ?? onAddAnimal;
   const baseId = useId();
   const [vaultFilter, setVaultFilter] = useState<ELegVaultFilter>('all');
   const [filterAnnouncement, setFilterAnnouncement] = useState('');
@@ -525,9 +535,29 @@ export function ELegsScreen({
       />
 
       {rows.length === 0 ? (
-        <p className="p-5 bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl text-sm text-[var(--workspace-muted)]">
-          No animals yet for {speciesProfile.name}. Add one in the herd first.
-        </p>
+        <div className="p-5 bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl text-sm text-[var(--workspace-muted)] space-y-3">
+          <p>No animals yet for {speciesProfile.name}. Add one in the herd first.</p>
+          <div className="flex flex-wrap items-center gap-2">
+            {openHerd && (
+              <button
+                type="button"
+                onClick={openHerd}
+                className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5"
+              >
+                Open Herd
+              </button>
+            )}
+            {animals.length === 0 && addRabbit && (
+              <button
+                type="button"
+                onClick={addRabbit}
+                className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--workspace-sage)] text-white text-xs font-semibold inline-flex items-center gap-1.5"
+              >
+                Add Rabbit
+              </button>
+            )}
+          </div>
+        </div>
       ) : (
         <div className="space-y-3">
           <div className="sr-only" role="status" aria-live="polite">

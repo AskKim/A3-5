@@ -124,16 +124,16 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 1126 TypeScript/TSX/CSS files, 305,831 lines.
+- **Source files:** 1136 TypeScript/TSX/CSS files, 306,295 lines.
 - **Tests:** 1068 test files, 316,390 lines, run by Vitest.
-- **Module split:** 1225 non-test modules — 112 reusable framework modules (engine, features, reusable utils) and 1113 content-specific modules.
+- **Module split:** 1235 non-test modules — 112 reusable framework modules (engine, features, reusable utils) and 1123 content-specific modules.
 - **npm scripts:** 105 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 538 | 143,194 |
+| `src/components/` | 538 | 143,434 |
 | `src/domain/` | 307 | 95,715 |
-| `src/storage/` | 73 | 25,549 |
+| `src/storage/` | 83 | 25,773 |
 | `src/hooks/` | 122 | 22,476 |
 | `src/app/` | 67 | 10,029 |
 | `src/utils/` | 13 | 2,538 |
@@ -150,17 +150,17 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 
 | Group | Modules | Share |
 | --- | --- | --- |
-| Engine foundation (`packages/engine/src/engine/`) | 62 | 5.1% |
+| Engine foundation (`packages/engine/src/engine/`) | 62 | 5.0% |
 | Non-content features (`packages/engine/src/features/`) | 30 | 2.4% |
 | Reusable utilities (`packages/engine/src/utils/`) | 20 | 1.6% |
-| Domain engines (`src/domain/`) | 307 | 25.1% |
-| App composition (`src/app/`) | 67 | 5.5% |
-| Storage adapters (`src/storage/`) | 73 | 6.0% |
+| Domain engines (`src/domain/`) | 307 | 24.9% |
+| App composition (`src/app/`) | 67 | 5.4% |
+| Storage adapters (`src/storage/`) | 83 | 6.7% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
-| State hooks (`src/hooks/`) | 122 | 10.0% |
-| UI screens (`src/components/`) | 538 | 43.9% |
+| State hooks (`src/hooks/`) | 122 | 9.9% |
+| UI screens (`src/components/`) | 538 | 43.6% |
 | Root entry & styles (`src/`) | 5 | 0.4% |
-| **Total** | 1225 | 100% |
+| **Total** | 1235 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
@@ -232,16 +232,16 @@ A route that is not deep-linkable is reachable by in-app navigation only: a `?ro
 | `herd` | Herd Registry | yes | active | `src/components/routes/herd.tsx` | 58 |
 | `bench` | Bench | yes | active | `src/components/routes/bench.tsx` | 44 |
 | `breeding` | Breeding Record | yes | active | `src/components/routes/breeding.tsx` | 47 |
-| `growth` | Growth & Survival Lab | yes | hidden | `src/components/routes/growth.tsx` | 34 |
-| `genetics` | Genetics Lab | no | hidden | `src/components/routes/genetics.tsx` | 38 |
+| `growth` | Growth & Survival Lab | yes | hidden | `src/components/routes/growth.tsx` | 35 |
+| `genetics` | Genetics Lab | no | hidden | `src/components/routes/genetics.tsx` | 40 |
 | `tasks` | Tasks | yes | active | `src/components/routes/tasks.tsx` | 42 |
 | `shows` | Shows & Events | yes | hidden | `src/components/routes/shows.tsx` | 48 |
-| `calendar` | Calendar | yes | hidden | `src/components/routes/calendar.tsx` | 48 |
-| `pedigree` | Pedigree Explorer | yes | active | `src/components/routes/pedigree.tsx` | 58 |
+| `calendar` | Calendar | yes | hidden | `src/components/routes/calendar.tsx` | 49 |
+| `pedigree` | Pedigree Explorer | yes | active | `src/components/routes/pedigree.tsx` | 59 |
 | `feed` | Feed Ledger | no | hidden | `src/components/routes/feed.tsx` | 44 |
 | `economics` | Economics & Yields | yes | hidden | `src/components/routes/economics.tsx` | 43 |
 | `crm` | Client CRM & Waitlist | no | hidden | `src/components/routes/crm.tsx` | 43 |
-| `reports` | Reports | yes | hidden | `src/components/routes/reports.tsx` | 35 |
+| `reports` | Reports | yes | hidden | `src/components/routes/reports.tsx` | 36 |
 | `memo` | Memo Pad | yes | active | `src/components/routes/memo.tsx` | 50 |
 | `journal` | Personal Journal | yes | hidden | `src/components/routes/journal.tsx` | 37 |
 | `judge` | Judge's Notebook | no | hidden | `src/components/routes/judge.tsx` | 40 |

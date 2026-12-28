@@ -57,9 +57,19 @@ interface CalendarScreenProps {
   today: string;
   onBackToHub: () => void;
   onOpenShow: () => void;
-  onOpenTask?: ((taskId: string) => void) | undefined;
-  onOpenBreeding?: ((breedingId: string) => void) | undefined;
+  onOpenTask?: ((taskId?: string) => void) | undefined;
+  onOpenBreeding?: ((breedingId?: string) => void) | undefined;
   onAddTaskForDate?: ((dateIso: string) => void) | undefined;
+  onOpenShowScreen?: () => void;
+  onAddShow?: () => void;
+  onOpenTasks?: () => void;
+  onAddTask?: () => void;
+  onOpenTasksScreen?: () => void;
+  onAddBreeding?: () => void;
+  onOpenBreedings?: () => void;
+  onOpenBreedingScreen?: () => void;
+  onGoToHerd?: () => void;
+  onOpenHerd?: () => void;
 }
 
 type CalendarView = 'month' | 'agenda';
@@ -112,7 +122,22 @@ export function CalendarScreen({
   onOpenTask,
   onOpenBreeding,
   onAddTaskForDate,
+  onOpenShowScreen,
+  onAddShow,
+  onOpenTasks,
+  onAddTask,
+  onOpenTasksScreen,
+  onAddBreeding,
+  onOpenBreedings,
+  onOpenBreedingScreen,
+  onGoToHerd,
+  onOpenHerd,
 }: CalendarScreenProps) {
+  const openShow = onOpenShow ?? onOpenShowScreen ?? onAddShow;
+  const openTask = onOpenTasks ?? onOpenTask ?? onAddTask ?? onOpenTasksScreen;
+  const openBreeding = onOpenBreeding ?? onAddBreeding ?? onOpenBreedings ?? onOpenBreedingScreen;
+  const openHerd = onGoToHerd ?? onOpenHerd;
+  void openHerd;
   const todayMonthKey = today.slice(0, 7);
   const [monthKey, setMonthKey] = useState(todayMonthKey);
   const [selectedDateIso, setSelectedDateIso] = useState(today);
@@ -499,6 +524,19 @@ export function CalendarScreen({
                         Show all
                       </button>
                     )}
+                    {!allCategoriesOff && (
+                      <div className="flex flex-wrap items-center gap-2">
+                        {openTask && (
+                          <button type="button" onClick={() => openTask()} className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5">Add Task</button>
+                        )}
+                        {openShow && (
+                          <button type="button" onClick={() => openShow()} className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5">Add Show</button>
+                        )}
+                        {openBreeding && (
+                          <button type="button" onClick={() => openBreeding()} className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5">Add Breeding</button>
+                        )}
+                      </div>
+                    )}
                   </div>
                 ) : (
                   <div className="space-y-1.5">
@@ -555,6 +593,19 @@ export function CalendarScreen({
                 >
                   Show all
                 </button>
+              )}
+              {!allCategoriesOff && (
+                <div className="flex flex-wrap items-center gap-2">
+                  {openTask && (
+                    <button type="button" onClick={() => openTask()} className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5">Add Task</button>
+                  )}
+                  {openShow && (
+                    <button type="button" onClick={() => openShow()} className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5">Add Show</button>
+                  )}
+                  {openBreeding && (
+                    <button type="button" onClick={() => openBreeding()} className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5">Add Breeding</button>
+                  )}
+                </div>
               )}
             </div>
           ) : (

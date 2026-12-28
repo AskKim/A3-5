@@ -60,13 +60,17 @@ type FeedLedgerBiosecurityTabProps = Pick<
   | 'onUpdateSettings'
   | 'purgeSubmitLock'
   | 'purgeWindowDays'
+  | 'setActiveTab'
   | 'setDirCategory'
   | 'setDirSearch'
   | 'setDirSpeciesOnly'
   | 'setLotTraceQuery'
   | 'speciesProfile'
   | 'summary'
->;
+> & {
+  onOpenInventory?: () => void;
+  onGoToInventory?: () => void;
+};
 
 /**
  * PART 1 — FOR HUMANS: the biosecurity tab: the tag-photo auto-purge policy, the lot traceability lookup and the offline manufacturer emergency directory.
@@ -95,9 +99,13 @@ export function FeedLedgerBiosecurityTab({
   setDirSearch,
   setDirSpeciesOnly,
   setLotTraceQuery,
+  setActiveTab,
+  onOpenInventory,
+  onGoToInventory,
   speciesProfile,
   summary,
 }: FeedLedgerBiosecurityTabProps) {
+  const openInventory = onOpenInventory ?? onGoToInventory ?? (setActiveTab ? () => setActiveTab('inventory') : undefined);
   const [confirmingPurge, setConfirmingPurge] = useState(false);
   const cagesEnabled = isAppRouteEnabled('cages');
   return (
@@ -282,13 +290,26 @@ export function FeedLedgerBiosecurityTab({
             </div>
 
             {lotTraces.length === 0 ? (
-              <p className="text-xs text-[var(--workspace-muted)]">
-                {lotTraceQuery.trim()
-                  ? `No batches matched "${lotTraceQuery.trim()}".`
-                  : cagesEnabled
-                    ? 'No recall-flagged lots right now. Type or tap a lot code above to trace exposed cages & litters.'
-                    : 'No recall-flagged lots right now. Type or tap a lot code above to trace exposed litters.'}
-              </p>
+              <div className="text-xs text-[var(--workspace-muted)] space-y-2">
+                <p>
+                  {lotTraceQuery.trim()
+                    ? `No batches matched "${lotTraceQuery.trim()}".`
+                    : cagesEnabled
+                      ? 'No recall-flagged lots right now. Type or tap a lot code above to trace exposed cages & litters.'
+                      : 'No recall-flagged lots right now. Type or tap a lot code above to trace exposed litters.'}
+                </p>
+                {openInventory && (
+                  <div>
+                    <button
+                      type="button"
+                      onClick={openInventory}
+                      className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5"
+                    >
+                      Open Inventory
+                    </button>
+                  </div>
+                )}
+              </div>
             ) : (
               <div className="space-y-3">
                 {lotTraces.map((trace) => (

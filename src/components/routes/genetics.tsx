@@ -32,6 +32,8 @@ export const geneticsRoute = {
         store.setSelectedAnimalId(animalId);
         navigate('herd');
       }}
+      onGoToHerd={() => navigate('herd')}
+      onAddRabbit={() => navigate('herd')}
     />
   ),
 } as const satisfies RouteView;

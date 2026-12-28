@@ -43,6 +43,8 @@ export const eLegsRoute = {
         store.setSelectedAnimalId(animalId);
         navigate('herd');
       }}
+      onGoToHerd={() => navigate('herd')}
+      onAddRabbit={() => navigate('herd')}
       onSaveShow={store.saveShow}
       onLogCareEntry={store.addCareLog}
     />
