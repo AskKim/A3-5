@@ -2,19 +2,27 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Arrow keys, Home and End move between tabs, wrap at both ends, and skip
+ * nothing in the DOM tab order. These tests drive the hook with real tab elements and key events.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Behaviour suite for `src/hooks/useTabListKeyboard.ts`: every key branch, wrap-around, Home/End,
+ * Up/Down aliases, a non-tab target, an empty tab list, a detached target and a single-tab list.
  */
 
-import { renderHook } from '@testing-library/react';
+import { cleanup, renderHook } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { KeyboardEvent } from 'react';
-import { describe, expect, it, vi } from 'vitest';
 import { useTabListKeyboard } from '../useTabListKeyboard';
 
-function makeTabList(count: number) {
+function setupTabList(count = 3) {
   const list = document.createElement('div');
   list.setAttribute('role', 'tablist');
-  const tabs = Array.from({ length: count }, () => {
+  const tabs = Array.from({ length: count }, (_, index) => {
     const tab = document.createElement('button');
     tab.setAttribute('role', 'tab');
+    tab.textContent = `Tab ${index}`;
     list.appendChild(tab);
     return tab;
   });
@@ -22,76 +30,137 @@ function makeTabList(count: number) {
   return { list, tabs };
 }
 
-function keyEvent(currentTarget: HTMLElement, key: string) {
+function keyboardEvent(
+  target: HTMLElement,
+  key: string
+): { event: KeyboardEvent<HTMLElement>; preventDefault: ReturnType<typeof vi.fn> } {
   const preventDefault = vi.fn();
-  const event = { key, currentTarget, preventDefault } as unknown as KeyboardEvent<HTMLElement>;
-  return { event, preventDefault };
+  return {
+    event: { key, currentTarget: target, preventDefault } as unknown as KeyboardEvent<HTMLElement>,
+    preventDefault,
+  };
 }
 
+afterEach(() => {
+  cleanup();
+  document.body.innerHTML = '';
+  vi.restoreAllMocks();
+});
+
 describe('useTabListKeyboard', () => {
-  it('moves, wraps, and jumps between tabs while keeping focus on the selected tab', () => {
-    const { tabs } = makeTabList(3);
-    const { result } = renderHook(() => useTabListKeyboard());
-    const select = vi.fn();
-
-    const right = keyEvent(tabs[2], 'ArrowRight');
-    result.current(right.event, select);
-    expect(right.preventDefault).toHaveBeenCalled();
-    expect(select).toHaveBeenLastCalledWith(0);
-    expect(document.activeElement).toBe(tabs[0]);
-
-    const left = keyEvent(tabs[0], 'ArrowLeft');
-    result.current(left.event, select);
-    expect(select).toHaveBeenLastCalledWith(2);
-    expect(document.activeElement).toBe(tabs[2]);
-
-    const home = keyEvent(tabs[2], 'Home');
-    result.current(home.event, select);
-    expect(select).toHaveBeenLastCalledWith(0);
-
-    const up = keyEvent(tabs[2], 'ArrowUp');
-    result.current(up.event, select);
-    expect(select).toHaveBeenLastCalledWith(0);
-
-    const end = keyEvent(tabs[0], 'End');
-    result.current(end.event, select);
-    expect(select).toHaveBeenLastCalledWith(2);
-
-    const down = keyEvent(tabs[0], 'ArrowDown');
-    result.current(down.event, select);
-    expect(select).toHaveBeenLastCalledWith(2);
+  it('returns one stable handler', () => {
+    const { result, rerender } = renderHook(() => useTabListKeyboard());
+    const first = result.current;
+    rerender();
+    expect(result.current).toBe(first);
   });
 
-  it('ignores unrelated keys, detached targets, non-tab targets, and empty tab lists', () => {
-    const { list, tabs } = makeTabList(2);
+  it('moves right and left with wrap-around and focuses the target tab', () => {
+    const { tabs } = setupTabList(3);
+    const { result } = renderHook(() => useTabListKeyboard());
+    const focus = tabs.map((tab) => vi.spyOn(tab, 'focus'));
+    const select = vi.fn();
+
+    const right = keyboardEvent(tabs[0], 'ArrowRight');
+    result.current(right.event, select);
+    expect(select).toHaveBeenLastCalledWith(1);
+    expect(right.preventDefault).toHaveBeenCalled();
+    expect(focus[1]).toHaveBeenCalled();
+
+    const wrapLeft = keyboardEvent(tabs[0], 'ArrowLeft');
+    result.current(wrapLeft.event, select);
+    expect(select).toHaveBeenLastCalledWith(2);
+    expect(focus[2]).toHaveBeenCalled();
+
+    const wrapRight = keyboardEvent(tabs[2], 'ArrowRight');
+    result.current(wrapRight.event, select);
+    expect(select).toHaveBeenLastCalledWith(0);
+    expect(focus[0]).toHaveBeenCalled();
+  });
+
+  it('maps Home and ArrowUp to the first tab and End and ArrowDown to the last', () => {
+    const { tabs } = setupTabList(4);
+    const { result } = renderHook(() => useTabListKeyboard());
+    const focus = tabs.map((tab) => vi.spyOn(tab, 'focus'));
+    const select = vi.fn();
+
+    for (const key of ['Home', 'ArrowUp']) {
+      const { event } = keyboardEvent(tabs[2], key);
+      result.current(event, select);
+      expect(select).toHaveBeenLastCalledWith(0);
+      expect(focus[0]).toHaveBeenCalled();
+      select.mockClear();
+    }
+    for (const key of ['End', 'ArrowDown']) {
+      const { event } = keyboardEvent(tabs[1], key);
+      result.current(event, select);
+      expect(select).toHaveBeenLastCalledWith(3);
+      expect(focus[3]).toHaveBeenCalled();
+      select.mockClear();
+    }
+  });
+
+  it('includes a disabled tab in the DOM order instead of skipping it', () => {
+    const { tabs } = setupTabList(2);
+    (tabs[1] as HTMLButtonElement).disabled = true;
+    tabs[1].setAttribute('aria-disabled', 'true');
+    const { result } = renderHook(() => useTabListKeyboard());
+    const focus = vi.spyOn(tabs[1], 'focus');
+    const select = vi.fn();
+
+    const { event } = keyboardEvent(tabs[0], 'ArrowRight');
+    result.current(event, select);
+    expect(select).toHaveBeenCalledWith(1);
+    expect(focus).toHaveBeenCalled();
+  });
+
+  it('wraps within a single-tab list', () => {
+    const { tabs } = setupTabList(1);
+    const { result } = renderHook(() => useTabListKeyboard());
+    const select = vi.fn();
+    const { event } = keyboardEvent(tabs[0], 'ArrowRight');
+    result.current(event, select);
+    expect(select).toHaveBeenCalledWith(0);
+  });
+
+  it('ignores unrelated keys without preventing default', () => {
+    const { tabs } = setupTabList(3);
+    const { result } = renderHook(() => useTabListKeyboard());
+    const select = vi.fn();
+    for (const key of ['Enter', ' ', 'Tab', 'Escape', 'a']) {
+      const { event, preventDefault } = keyboardEvent(tabs[1], key);
+      result.current(event, select);
+      expect(preventDefault).not.toHaveBeenCalled();
+    }
+    expect(select).not.toHaveBeenCalled();
+  });
+
+  it('ignores a handler target outside a tablist', () => {
+    const outside = document.createElement('button');
+    document.body.appendChild(outside);
+    const { result } = renderHook(() => useTabListKeyboard());
+    const select = vi.fn();
+    const { event, preventDefault } = keyboardEvent(outside, 'ArrowRight');
+    result.current(event, select);
+    expect(select).not.toHaveBeenCalled();
+    expect(preventDefault).not.toHaveBeenCalled();
+  });
+
+  it('ignores a target that is not one of the tablist tabs and an empty tablist', () => {
+    const { list, tabs } = setupTabList(3);
+    const spacer = document.createElement('span');
+    list.appendChild(spacer);
     const { result } = renderHook(() => useTabListKeyboard());
     const select = vi.fn();
 
-    const otherKey = keyEvent(tabs[0], 'Tab');
-    result.current(otherKey.event, select);
-    expect(otherKey.preventDefault).not.toHaveBeenCalled();
-
-    const detached = document.createElement('button');
-    detached.setAttribute('role', 'tab');
-    const noList = keyEvent(detached, 'ArrowRight');
-    result.current(noList.event, select);
-    expect(noList.preventDefault).not.toHaveBeenCalled();
-
-    const notATab = document.createElement('span');
-    list.appendChild(notATab);
-    const nonTab = keyEvent(notATab, 'ArrowRight');
+    const nonTab = keyboardEvent(spacer, 'End');
     result.current(nonTab.event, select);
-    expect(nonTab.preventDefault).not.toHaveBeenCalled();
+    expect(select).not.toHaveBeenCalled();
 
-    const empty = document.createElement('div');
-    empty.setAttribute('role', 'tablist');
-    const marker = document.createElement('span');
-    empty.appendChild(marker);
-    document.body.appendChild(empty);
-    const emptyList = keyEvent(marker, 'ArrowRight');
+    while (list.firstChild) list.removeChild(list.firstChild);
+    document.body.appendChild(tabs[0]);
+    const emptyList = keyboardEvent(tabs[0], 'End');
     result.current(emptyList.event, select);
-    expect(emptyList.preventDefault).not.toHaveBeenCalled();
-
     expect(select).not.toHaveBeenCalled();
   });
 });

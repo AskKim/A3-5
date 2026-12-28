@@ -170,6 +170,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | --- | --- |
 | `PedigreeScreen.tsx` | The pedigree explorer (three to eight generations). |
 | `PrintPreviewModal.tsx` | Sandboxed print preview of pedigrees and cage cards, and the one place a PDF download asks about characters the font cannot print. |
+| `Watermark.tsx` | Optional watermark panel in the print preview: enable, custom label, year and position controls for shared cards, with saved preferences; hidden when the `pedigree-cards` module is off. |
 | `PrintPreviewButton.tsx` | The Print button and the print preview it opens, shared by the Breeding Tick Sheet and task-list print buttons; each caller builds its document and keeps its own filter state. |
 | `PdfPrintWarningDialog.tsx` | Names the field, the value and the characters a PDF would lose, and offers go back or print with the marks. |
 | `print-preview/PreviewToolbar.tsx` | Print-preview title row: close, per-export toggles, zoom, share/download/PDF, copy summary, e-mail and print. |

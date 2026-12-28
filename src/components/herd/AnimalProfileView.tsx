@@ -73,6 +73,7 @@ import { ColorGeneticsNotice } from '../ColorGeneticsNotice';
 import { ColoredGenotypeDisplay } from '../ColoredGenotypeDisplay';
 import { ModuleOwned } from '../ModuleOwned';
 import { HerdCareJournal, type ShowLegRecordResult } from './HerdCareJournal';
+import { VetPacketButton } from '../VetPacketButton';
 import { SaveFailureNotice } from '../SaveFailureNotice';
 import { hasVeryLongWord } from '../../utils/browserUiHelpers';
 
@@ -295,9 +296,9 @@ export function AnimalProfileView({ deps }: { deps: AnimalProfileViewDeps }) {
       {isAnimalArchived(activeAnimal) && (
         <p className="basis-full text-[11px] text-[var(--workspace-muted)]">
           {cullKind === 'Hard'
-            ? 'This animal is archived after a hard cull. It is finished and cannot return to breeding.'
+            ? 'Archived after a hard cull; it cannot return to breeding.'
             : cullKind === 'Soft'
-            ? 'This animal is archived after a soft cull. It was marked for sale, so Restore to Active moves it back to the Active Herd.'
+            ? 'Archived after a soft cull. Restore to Active moves it back to the Active Herd.'
             : 'This animal is archived. Restore to Active moves it back to the Active Herd. A deleted animal comes back without its cleared details.'}
         </p>
       )}
@@ -533,7 +534,7 @@ export function AnimalProfileView({ deps }: { deps: AnimalProfileViewDeps }) {
       <div className="space-y-0.5 min-w-0">
         <div className="font-semibold text-[var(--workspace-ink)] flex items-center gap-1.5">
           <Archive className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
-          <span>Offloaded animal (photos and care logs kept in this browser)</span>
+          <span>Offloaded animal (photos and care logs kept here)</span>
         </div>
         <p className={SHARED_CLASS_4}>
           Full-resolution photos and historical care logs were offloaded
@@ -727,12 +728,13 @@ export function AnimalProfileView({ deps }: { deps: AnimalProfileViewDeps }) {
           <button
             type="button"
             onClick={() => deps.openBirthCertificatePreview(activeAnimal)}
-            title="Print keepsake Birth Certificate (omits breeder contact & sale pricing)"
+            title="Print Birth Certificate"
             className={SHARED_CLASS_1}
           >
             <Award className={SHARED_CLASS_18} aria-hidden="true" />
             Birth Certificate
           </button>
+          <VetPacketButton deps={deps} />
           {isAppRouteEnabled('pedigree-cards') && isAnimalAvailableForSale(activeAnimal) && (
             <button
               type="button"
@@ -764,7 +766,7 @@ export function AnimalProfileView({ deps }: { deps: AnimalProfileViewDeps }) {
                 setConfirmFinishHardCull(false);
                 void store.archiveAnimals([activeAnimal.id], true);
               }}
-              title="Terminal cull: archives this animal and keeps its cull record for the pedigree tree"
+              title="Cull and archive animal"
               className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-terracotta)] bg-[var(--workspace-terracotta-tint)]/60 text-xs font-semibold text-[var(--workspace-terracotta)] hover:brightness-105 inline-flex items-center gap-1.5 whitespace-nowrap"
             >
               <Archive className="w-3.5 h-3.5" aria-hidden="true" />
