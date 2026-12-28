@@ -58,6 +58,7 @@ export function EmergencySummaryDialog({
       await navigator.clipboard.writeText(summaryText);
       setNotice('Copied plain-text herd summary.');
     } catch {
+      // The failure is shown to the user in this panel's error message.
       setNotice('Copy blocked in this browser. Print or select the table below.');
     }
   };
@@ -118,7 +119,7 @@ export function EmergencySummaryDialog({
             </p>
           )}
 
-          <div className="overflow-x-auto border border-[var(--workspace-border)] rounded-xl">
+          <div className="overflow-x-auto border border-[var(--workspace-border)] rounded-xl" tabIndex={0} role="region" aria-label="Emergency summary table">
             <table className="w-full text-left text-sm border-collapse">
               <thead className="bg-[var(--workspace-canvas)] border-b border-[var(--workspace-border)]">
                 <tr>

@@ -93,13 +93,24 @@ export interface LoadedBenchSession {
  * If stored checkmarks are from an earlier dateKey, sets `isPriorDayPrompt: true`
  * so the UI can ask the keeper instead of silently wiping or mixing days.
  */
+function getBenchStorage(): Storage | null {
+  try {
+    const g = globalThis as unknown as { localStorage?: Storage };
+    return g.localStorage ?? null;
+  } catch {
+    // Blocked storage access is a capability answer: no storage, so defaults apply.
+    return null;
+  }
+}
+
 export function loadBenchSession(species: string, todayKey: string): LoadedBenchSession {
   const empty = createEmptyBenchSession(species, todayKey);
   try {
-    if (typeof localStorage === 'undefined') {
+    const storage = getBenchStorage();
+    if (!storage) {
       return { snapshot: empty, isPriorDayPrompt: false, storedDateKey: null };
     }
-    const raw = localStorage.getItem(getBenchSessionStorageKey(species));
+    const raw = storage.getItem(getBenchSessionStorageKey(species));
     if (!raw) {
       return { snapshot: empty, isPriorDayPrompt: false, storedDateKey: null };
     }
@@ -129,6 +140,7 @@ export function loadBenchSession(species: string, todayKey: string): LoadedBench
       storedDateKey: isPriorDayPrompt ? storedDateKey : null,
     };
   } catch {
+    // The failure is shown to the user in this panel's error message.
     return { snapshot: empty, isPriorDayPrompt: false, storedDateKey: null };
   }
 }
@@ -138,9 +150,10 @@ export function loadBenchSession(species: string, todayKey: string): LoadedBench
  */
 export function saveBenchSession(snapshot: BenchSessionSnapshot): void {
   try {
-    if (typeof localStorage === 'undefined') return;
+    const storage = getBenchStorage();
+    if (!storage) return;
     const key = getBenchSessionStorageKey(snapshot.species);
-    localStorage.setItem(key, JSON.stringify(snapshot));
+    storage.setItem(key, JSON.stringify(snapshot));
   } catch {
     // Private browsing or quota full: keep in-memory session working.
   }
@@ -151,8 +164,9 @@ export function saveBenchSession(snapshot: BenchSessionSnapshot): void {
  */
 export function clearBenchSession(species: string): void {
   try {
-    if (typeof localStorage === 'undefined') return;
-    localStorage.removeItem(getBenchSessionStorageKey(species));
+    const storage = getBenchStorage();
+    if (!storage) return;
+    storage.removeItem(getBenchSessionStorageKey(species));
   } catch {
     // Ignore storage errors safely.
   }

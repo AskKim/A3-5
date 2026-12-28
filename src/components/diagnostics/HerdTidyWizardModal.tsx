@@ -208,6 +208,7 @@ export function HerdTidyWizardModal({
         `Saved ${savedWhat} for ${step.animalName || 'animal'}. ${remainingAfter} left.`
       );
     } catch (err: unknown) {
+      // The failure is shown to the user in this panel's error message.
       if (!isMountedRef.current) return;
       setRowErrors((prev) => ({
         ...prev,
@@ -289,6 +290,7 @@ export function HerdTidyWizardModal({
           : `Cleared broken ${roleLabel} link for ${step.animalName || 'animal'}. ${remainingAfter} left.`
       );
     } catch (err: unknown) {
+      // The failure is shown to the user in this panel's error message.
       if (!isMountedRef.current) return;
       setRowErrors((prev) => ({
         ...prev,

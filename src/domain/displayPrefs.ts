@@ -124,6 +124,7 @@ export function parseDisplayPrefsJson(raw: string | null | undefined): DisplayPr
   try {
     return normalizeDisplayPrefs(JSON.parse(raw));
   } catch {
+    // Missing or corrupt saved data falls back to the empty/default value.
     return { ...DEFAULT_DISPLAY_PREFS };
   }
 }

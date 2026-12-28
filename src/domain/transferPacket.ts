@@ -453,6 +453,7 @@ export function validateTransferPacket(raw: unknown): TransferPacketValidationRe
     try {
       parsed = JSON.parse(raw);
     } catch {
+      // The failure is returned to the caller as an explicit error/warning.
       return {
         ok: false,
         error: 'This file is not valid JSON. Pick a .pedigree-transfer.json file.',
@@ -471,6 +472,7 @@ export function validateTransferPacket(raw: unknown): TransferPacketValidationRe
         };
       }
     } catch {
+      // The failure is returned to the caller as an explicit error/warning.
       return { ok: false, error: 'This transfer packet could not be read.' };
     }
     parsed = raw;

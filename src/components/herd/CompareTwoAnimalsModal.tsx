@@ -194,7 +194,7 @@ export function CompareTwoAnimalsModal({
             </div>
           </div>
 
-          <div className="overflow-x-auto rounded-xl border border-[var(--workspace-border)]">
+          <div className="overflow-x-auto rounded-xl border border-[var(--workspace-border)]" tabIndex={0} role="region" aria-label="Animal comparison table">
             <table className="w-full border-collapse text-sm">
               <thead className="bg-[var(--workspace-canvas)]">
                 <tr>

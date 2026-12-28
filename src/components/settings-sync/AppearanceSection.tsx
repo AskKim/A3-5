@@ -25,7 +25,7 @@ import {
   getScopedDisplayPrefsStorageKey,
   readDisplayPrefs,
   updateDisplayPrefs,
-} from '../../storage/displayPrefsStorage';
+} from '../../app/displayPrefsPort';
 
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import type { SettingsSyncBindings } from './useSettingsSyncBindings';

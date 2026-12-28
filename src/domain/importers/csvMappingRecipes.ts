@@ -58,6 +58,7 @@ function resolveStorage(explicit?: StorageLike | null): StorageLike | null {
   try {
     return typeof localStorage !== 'undefined' ? localStorage : null;
   } catch {
+    // Storage probe or corrupt saved value: no value is available, so the default applies.
     return null;
   }
 }
@@ -149,6 +150,7 @@ export function loadMappingRecipes(storage?: StorageLike | null): CsvMappingReci
     }
     return result;
   } catch {
+    // The failure is shown to the user in this panel's error message.
     return [];
   }
 }
@@ -167,6 +169,7 @@ export function saveMappingRecipes(
     );
     return true;
   } catch {
+    // Storage is blocked or the write failed; callers treat false as not saved.
     return false;
   }
 }

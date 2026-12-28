@@ -98,6 +98,7 @@ function getDefaultStorage(): MobileNavStorageLike | null {
     if (typeof globalThis === 'undefined' || !('localStorage' in globalThis)) return null;
     return globalThis.localStorage ?? null;
   } catch {
+    // Storage probe or corrupt saved value: no value is available, so the default applies.
     return null;
   }
 }
@@ -113,6 +114,7 @@ export function loadMobileNavSlots(storage?: MobileNavStorageLike | null): strin
     if (!Array.isArray(parsed)) return null;
     return parsed.filter((item): item is string => typeof item === 'string');
   } catch {
+    // The failure is shown to the user in this panel's error message.
     return null;
   }
 }
@@ -128,6 +130,7 @@ export function saveMobileNavSlots(
     target.setItem(MOBILE_NAV_SLOTS_STORAGE_KEY, JSON.stringify([...slots]));
     return true;
   } catch {
+    // Storage is blocked or the write failed; callers treat false as not saved.
     return false;
   }
 }

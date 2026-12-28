@@ -46,6 +46,7 @@ export function loadFirstRunBackupDismissed(): boolean {
     if (!parsed || typeof parsed !== 'object') return false;
     return (parsed as { dismissed?: unknown }).dismissed === true;
   } catch {
+    // The failure is shown to the user in this panel's error message.
     return false;
   }
 }

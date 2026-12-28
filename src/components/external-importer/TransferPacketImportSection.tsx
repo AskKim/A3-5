@@ -101,6 +101,7 @@ export function TransferPacketImportSection({
       setPacket(validated.packet);
       setPlan(planned);
     } catch {
+      // The failure is shown to the user in this panel's error message.
       setError('Could not read the selected transfer packet file.');
     }
   };
@@ -132,6 +133,7 @@ export function TransferPacketImportSection({
       );
       resetSelection();
     } catch (err) {
+      // The failure is shown to the user in this panel's error message.
       setError(
         err instanceof Error ? err.message : 'Could not save this transfer packet.'
       );

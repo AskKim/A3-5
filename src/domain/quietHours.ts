@@ -116,6 +116,7 @@ function getDefaultStorage(): QuietHoursStorageAdapter | null {
     }
     return null;
   } catch {
+    // Storage probe or corrupt saved value: no value is available, so the default applies.
     return null;
   }
 }
@@ -132,6 +133,7 @@ export function loadQuietHoursPrefs(storage?: QuietHoursStorageAdapter): QuietHo
     if (!raw) return { ...DEFAULT_QUIET_HOURS_PREFS };
     return normalizeQuietHoursPrefs(JSON.parse(raw));
   } catch {
+    // Missing or corrupt saved data falls back to the empty/default value.
     return { ...DEFAULT_QUIET_HOURS_PREFS };
   }
 }

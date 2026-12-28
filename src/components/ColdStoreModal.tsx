@@ -154,6 +154,7 @@ export function ColdStoreModal({
       }
       setPeekBundle(unpacked);
     } catch {
+      // The failure is shown to the user in this panel's error message.
       if (!mountedRef.current || peekRequestIdRef.current !== requestId) return;
       setPeekError('Could not read inside this offloaded bundle. Try again or download it.');
     } finally {
@@ -249,6 +250,7 @@ export function ColdStoreModal({
         setTags(nextTags);
       }
     } catch {
+      // The failure is shown to the user in this panel's error message.
       if (mountedRef.current) {
         setActionError('Could not delete the offloaded bundle. Check device storage, then try again.');
       }

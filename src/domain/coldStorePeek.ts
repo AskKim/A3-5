@@ -44,6 +44,7 @@ export function parseColdStoreTagMap(rawJson: string | null): Record<string, str
     }
     return result;
   } catch {
+    // Return the result built so far; partial data is kept when the read fails.
     return result;
   }
 }
@@ -52,6 +53,7 @@ function getDefaultStorage(): Pick<Storage, 'getItem' | 'setItem'> | undefined {
   try {
     return typeof localStorage !== 'undefined' ? localStorage : undefined;
   } catch {
+    // Storage probe: unavailable storage means the default applies.
     return undefined;
   }
 }
@@ -63,6 +65,7 @@ export function loadColdStoreTags(
   try {
     return parseColdStoreTagMap(storage.getItem(COLD_STORE_TAGS_STORAGE_KEY));
   } catch {
+    // Missing or corrupt saved data falls back to the empty/default value.
     return createEmptyTagMap();
   }
 }
@@ -94,6 +97,7 @@ export function saveColdStoreTag(
     storage.setItem(COLD_STORE_TAGS_STORAGE_KEY, JSON.stringify(next));
     return { ok: true, tags: next };
   } catch {
+    // Storage or input failure returns the explicit error result.
     return { ok: false, tags: next };
   }
 }

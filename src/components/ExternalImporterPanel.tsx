@@ -91,6 +91,7 @@ export function ExternalImporterPanel(props: ExternalImporterPanelProps) {
         setUndoAnnouncement('Import already undone.');
       }
     } catch {
+      // The failure is shown to the user in this panel's error message.
       setUndoError('Could not undo this import. Your safety backup copy was left untouched.');
     } finally {
       setBusyBatchId(null);

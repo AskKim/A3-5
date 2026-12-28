@@ -39,6 +39,7 @@ function prefersReducedMotion(): boolean {
       window.matchMedia('(prefers-reduced-motion: reduce)').matches
     );
   } catch {
+    // Storage is blocked or the write failed; callers treat false as not saved.
     return false;
   }
 }

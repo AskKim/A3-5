@@ -7,10 +7,12 @@
  */
 
 import type { ThermalCageCardOptions } from './thermalCageCard';
+import type { ThermalLabelPresetId } from './thermalLabelPresetTypes';
+
+export type { ThermalLabelPresetId } from './thermalLabelPresetTypes';
 
 export const THERMAL_LABEL_PRESET_STORAGE_KEY = 'pedigree.thermalLabelPreset.v1';
 
-export type ThermalLabelPresetId = 'minimal-big-print' | 'qr-barn-card' | 'show-carrier-tag';
 
 export interface ThermalLabelPreset {
   id: ThermalLabelPresetId;
@@ -68,6 +70,7 @@ function getDefaultStorage(): Pick<Storage, 'getItem' | 'setItem'> | undefined {
   try {
     return typeof localStorage !== 'undefined' ? localStorage : undefined;
   } catch {
+    // The failure is shown to the user in this panel's error message.
     return undefined;
   }
 }
@@ -84,6 +87,7 @@ export function loadThermalLabelPreset(
     const parsed: unknown = JSON.parse(trimmed);
     return isThermalLabelPresetId(parsed) ? parsed : null;
   } catch {
+    // The failure is shown to the user in this panel's error message.
     return null;
   }
 }
@@ -97,6 +101,7 @@ export function saveThermalLabelPreset(
     storage.setItem(THERMAL_LABEL_PRESET_STORAGE_KEY, id);
     return true;
   } catch {
+    // The failure is shown to the user in this panel's error message.
     return false;
   }
 }

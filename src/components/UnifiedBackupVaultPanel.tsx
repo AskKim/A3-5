@@ -415,6 +415,7 @@ export function UnifiedBackupVaultPanel({
         });
       }
     } catch (err: unknown) {
+      // The failure is shown to the user in this panel's error message.
       if (!isMountedRef.current) return;
       setVaultError(
         err instanceof Error && err.message

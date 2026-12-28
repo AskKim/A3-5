@@ -85,6 +85,7 @@ function getDefaultStorage(): MemoPinStorageAdapter | null {
     const ls = (globalThis as { localStorage?: MemoPinStorageAdapter }).localStorage;
     return ls && typeof ls.getItem === 'function' && typeof ls.setItem === 'function' ? ls : null;
   } catch {
+    // Storage probe or corrupt saved value: no value is available, so the default applies.
     return null;
   }
 }
@@ -108,6 +109,7 @@ export function loadMemoPinPreference(
   try {
     return adapter.getItem(getMemoPinStorageKey(key)) === 'true';
   } catch {
+    // The failure is shown to the user in this panel's error message.
     return false;
   }
 }
@@ -125,6 +127,7 @@ export function saveMemoPinPreference(
     adapter.setItem(getMemoPinStorageKey(key), pinned ? 'true' : 'false');
     return true;
   } catch {
+    // Storage is blocked or the write failed; callers treat false as not saved.
     return false;
   }
 }

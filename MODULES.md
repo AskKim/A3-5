@@ -7,14 +7,14 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1207
+- **Total Non-Test Source Modules:** 1209
 - **Reusable Framework (non-content-specific):** 112 (9.3%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 20
-- **Content-Specific Modules:** 1095 (90.7%)
-  - Domain Engines (`src/domain/`): 305
-  - App Composition & Configs (`src/app/`): 66
+- **Content-Specific Modules:** 1097 (90.7%)
+  - Domain Engines (`src/domain/`): 306
+  - App Composition & Configs (`src/app/`): 67
   - Storage Adapters & Workers (`src/storage/`): 73
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 120
@@ -165,9 +165,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1095)
+## 2. Content-Specific Modules (1097)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (305)
+### Domain Engines & Compatibility Facades (`src/domain/`) (306)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -442,6 +442,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/syncAndExports/speciesBackup.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/syncAndExports/thermalCageCard.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/syncAndExports/thermalLabelPresets.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/syncAndExports/thermalLabelPresetTypes.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/syncConflictExpiry.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/syncExportBuilders.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/syncOutbox.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -477,7 +478,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/workspaceBackupParsing/speciesProfiles.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/workspaceTidy.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 
-### Application Composition & Configs (`src/app/`, `@app/*`) (66)
+### Application Composition & Configs (`src/app/`, `@app/*`) (67)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -494,6 +495,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/app/backupNowAction.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/contentPluginManifest.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/devHmrClientStub.ts` | Application-level species/domain configuration or dependency-injection wiring. |
+| `src/app/displayPrefsPort.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/engineExtractionReport.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/index.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/installerBuilds.ts` | Application-level species/domain configuration or dependency-injection wiring. |

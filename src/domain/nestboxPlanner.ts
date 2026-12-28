@@ -144,8 +144,10 @@ export function buildMonthlyNestboxPlan(
 function resolveDefaultStorage(storage?: StorageLike): StorageLike | null {
   if (storage) return storage;
   try {
-    return typeof window !== 'undefined' && window.localStorage ? window.localStorage : null;
+    const g = globalThis as unknown as { localStorage?: StorageLike };
+    return g.localStorage ?? null;
   } catch {
+    // Storage probe or corrupt saved value: no value is available, so the default applies.
     return null;
   }
 }
@@ -167,6 +169,7 @@ export function loadAvailableNestboxes(
     const parsed = Number(raw.trim());
     return sanitizeAvailable(parsed);
   } catch {
+    // Storage probe or corrupt saved value: no value is available, so the default applies.
     return null;
   }
 }
@@ -188,6 +191,7 @@ export function saveAvailableNestboxes(
     }
     return true;
   } catch {
+    // Storage is blocked or the write failed; callers treat false as not saved.
     return false;
   }
 }

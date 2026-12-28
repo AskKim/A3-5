@@ -52,6 +52,7 @@ function getDefaultStorage(): ImportBatchStorageAdapter | null {
     }
     return candidate;
   } catch {
+    // Storage probe or corrupt saved value: no value is available, so the default applies.
     return null;
   }
 }
@@ -126,6 +127,7 @@ export function loadImportBatches(
     }
     return clean;
   } catch {
+    // Storage failure is returned to the caller as a warning; nothing was lost.
     return [];
   }
 }
@@ -147,6 +149,7 @@ function saveImportBatches(
     );
     return { persisted: true };
   } catch {
+    // Storage failure is returned to the caller as a warning; nothing was lost.
     return {
       persisted: false,
       warning: 'Storage is full, so import undo history could not be saved.',

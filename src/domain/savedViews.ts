@@ -67,6 +67,7 @@ function getDefaultStorage(): SavedViewsStorageAdapter | null {
     if (typeof localStorage === 'undefined') return null;
     return localStorage;
   } catch {
+    // The failure is shown to the user in this panel's error message.
     return null;
   }
 }
@@ -152,6 +153,7 @@ export function loadSavedViews<TFilter>(
   try {
     rawText = target.getItem(key);
   } catch {
+    // Missing or corrupt saved data falls back to the empty/default value.
     return createEmptySavedViewsStore<TFilter>();
   }
   if (!rawText) return createEmptySavedViewsStore<TFilter>();
@@ -160,6 +162,7 @@ export function loadSavedViews<TFilter>(
   try {
     parsed = JSON.parse(rawText);
   } catch {
+    // Missing or corrupt saved data falls back to the empty/default value.
     return createEmptySavedViewsStore<TFilter>();
   }
 
@@ -226,6 +229,7 @@ export function persistSavedViews<TFilter>(
     warnedStorageKeys.delete(key);
     return { ok: true, quotaExceeded: false };
   } catch (err) {
+    // Storage failure is returned to the caller as a warning; nothing was lost.
     const quota = isQuotaError(err);
     const shouldWarn = !warnedStorageKeys.has(key);
     if (shouldWarn) {

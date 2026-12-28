@@ -67,6 +67,7 @@ export async function checkQrCameraSupport(): Promise<QrCameraSupport> {
     }
     return { supported: true, ctor: maybeCtor };
   } catch {
+    // Camera support or start failure is reported to the user as a fallback message.
     return {
       supported: false,
       reason: 'Could not start camera scanning. Paste the card link below instead.',
@@ -278,6 +279,7 @@ export function QrCardScannerModal({
         setCameraStatus('Point the camera at a printed cage or animal QR card.');
         scheduleScan();
       } catch {
+        // The failure is shown to the user in this panel's error message.
         if (!activeRef.current) return;
         stopCamera();
         setMode('manual');

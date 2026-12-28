@@ -33,6 +33,7 @@ function resolveStorage(explicit?: StorageLike | null): StorageLike | null {
   try {
     return typeof localStorage !== 'undefined' ? localStorage : null;
   } catch {
+    // Storage probe or corrupt saved value: no value is available, so the default applies.
     return null;
   }
 }
@@ -54,6 +55,7 @@ function sanitizeRestDays(raw: unknown): number | null {
       if (typeof parsed !== 'number') return null;
       num = parsed;
     } catch {
+      // Storage probe or corrupt saved value: no value is available, so the default applies.
       return null;
     }
   } else {
@@ -74,6 +76,7 @@ export function loadRestWindowDays(
     const raw = store.getItem(storageKeyForSpecies(speciesKey));
     return sanitizeRestDays(raw) ?? DEFAULT_REST_WINDOW_DAYS;
   } catch {
+    // Best-effort local helper: a failed read/write keeps the current value.
     return DEFAULT_REST_WINDOW_DAYS;
   }
 }
@@ -92,6 +95,7 @@ export function saveRestWindowDays(
     store.setItem(storageKeyForSpecies(speciesKey), String(clean));
     return true;
   } catch {
+    // Storage is blocked or the write failed; callers treat false as not saved.
     return false;
   }
 }

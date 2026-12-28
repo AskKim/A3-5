@@ -36,6 +36,7 @@ function getDefaultStorage(): TattooPatternStorageAdapter | null {
     const ls = (globalThis as { localStorage?: TattooPatternStorageAdapter }).localStorage;
     return ls && typeof ls.getItem === 'function' && typeof ls.setItem === 'function' ? ls : null;
   } catch {
+    // Storage probe or corrupt saved value: no value is available, so the default applies.
     return null;
   }
 }
@@ -81,6 +82,7 @@ export function loadTattooPattern(
     if (!raw) return null;
     return sanitizeTattooPatternConfig(JSON.parse(raw));
   } catch {
+    // Storage probe or corrupt saved value: no value is available, so the default applies.
     return null;
   }
 }
@@ -100,6 +102,7 @@ export function saveTattooPattern(
     adapter.setItem(getTattooPatternStorageKey(key), JSON.stringify(clean));
     return true;
   } catch {
+    // Storage is blocked or the write failed; callers treat false as not saved.
     return false;
   }
 }
@@ -120,6 +123,7 @@ export function clearTattooPattern(
     }
     return true;
   } catch {
+    // Storage is blocked or the write failed; callers treat false as not saved.
     return false;
   }
 }

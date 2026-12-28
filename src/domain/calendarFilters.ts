@@ -59,6 +59,7 @@ function getDefaultStorage(): Storage | null {
   try {
     return typeof localStorage !== 'undefined' ? localStorage : null;
   } catch {
+    // Storage probe or corrupt saved value: no value is available, so the default applies.
     return null;
   }
 }
@@ -80,6 +81,7 @@ export function loadDisabledCalendarCategories(
       }
     }
   } catch {
+    // Missing or corrupt saved data falls back to the empty/default value.
     return new Set<CalendarCategoryId>();
   }
   return disabled;
@@ -114,6 +116,7 @@ export function saveCalendarFilterPrefs(
     storage.setItem(CALENDAR_FILTERS_STORAGE_KEY, JSON.stringify(payload));
     return true;
   } catch {
+    // Storage is blocked or the write failed; callers treat false as not saved.
     return false;
   }
 }

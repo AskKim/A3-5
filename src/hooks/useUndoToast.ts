@@ -130,6 +130,7 @@ export function useUndoToast(durationMs = DEFAULT_DURATION_MS): UseUndoToastResu
     try {
       await active.onUndo();
     } catch (err) {
+      // The failure is shown to the user in this panel's error message.
       const detail =
         err instanceof Error && err.message.trim()
           ? err.message.trim()

@@ -10,7 +10,15 @@
  * React imports. Every `routeId` matches an exact `WorkspaceRoute` string from
  * `src/hooks/workspaceStore/workspaceRoutes.ts`.
  */
-import type { WorkspaceRoute } from '../hooks/workspaceStore/workspaceRoutes';
+export type DashboardQuickActionRouteId =
+  | 'bench'
+  | 'herd'
+  | 'breeding'
+  | 'pedigree'
+  | 'tasks'
+  | 'memo'
+  | 'reports'
+  | 'calendar';
 
 export const DASHBOARD_QUICK_ACTIONS_STORAGE_KEY = 'pedigree.dashboardQuickActions.v1';
 export const MAX_QUICK_ACTIONS = 4;
@@ -28,7 +36,7 @@ export type DashboardQuickActionId =
 export interface DashboardQuickActionDef {
   id: DashboardQuickActionId;
   label: string;
-  routeId: WorkspaceRoute;
+  routeId: DashboardQuickActionRouteId;
 }
 
 export const ALL_DASHBOARD_QUICK_ACTIONS: readonly DashboardQuickActionDef[] = [
@@ -144,6 +152,7 @@ function getDefaultStorage(): QuickActionStorageLike | null {
     if (typeof localStorage === 'undefined') return null;
     return localStorage;
   } catch {
+    // Storage probe or corrupt saved value: no value is available, so the default applies.
     return null;
   }
 }
@@ -158,6 +167,7 @@ export function loadDashboardQuickActionIds(
     const parsed: unknown = JSON.parse(raw);
     return Array.isArray(parsed) ? parsed : [];
   } catch {
+    // Missing or corrupt saved data falls back to the empty/default value.
     return [];
   }
 }
@@ -180,6 +190,7 @@ export function saveDashboardQuickActionIds(
     storage.setItem(DASHBOARD_QUICK_ACTIONS_STORAGE_KEY, JSON.stringify(sanitized));
     return true;
   } catch {
+    // Storage is blocked or the write failed; callers treat false as not saved.
     return false;
   }
 }

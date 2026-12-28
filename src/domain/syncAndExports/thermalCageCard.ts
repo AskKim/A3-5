@@ -38,7 +38,7 @@ import { buildSpeciesHerdMap, createSpeciesCoiEvaluator } from '../pedigreeCalcu
 import { buildAnimalProfileDeepLink, renderQrSvg } from '../qrCode';
 import { escapeSafeHtml as escapeHtml } from '../inputSanitization';
 import { defaultHtmlMetaTags, renderHtmlDocument } from '@engine/render/htmlDocument';
-import type { ThermalLabelPresetId } from './thermalLabelPresets';
+import type { ThermalLabelPresetId } from './thermalLabelPresetTypes';
 
 export interface ThermalCageCardOptions {
   /** Embed a scannable QR code jumping straight to the animal's local PWA profile. */

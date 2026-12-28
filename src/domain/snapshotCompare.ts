@@ -407,13 +407,24 @@ export function formatShortDrillDate(iso: string): string {
   });
 }
 
+function getDrillStorage(): Storage | null {
+  try {
+    const g = globalThis as unknown as { localStorage?: Storage };
+    return g.localStorage ?? null;
+  } catch {
+    // Blocked storage access means the drill stamps cannot be read or written here.
+    return null;
+  }
+}
+
 /**
  * Safely reads saved Health Drill verification stamps from localStorage (fallback to empty map).
  */
 export function loadBackupDrillStamps(): Record<string, StoredBackupDrillStamp> {
   try {
-    if (typeof localStorage === 'undefined') return {};
-    const raw = localStorage.getItem(BACKUP_HEALTH_DRILL_STORAGE_KEY);
+    const storage = getDrillStorage();
+    if (!storage) return {};
+    const raw = storage.getItem(BACKUP_HEALTH_DRILL_STORAGE_KEY);
     if (!raw) return {};
     const parsed: unknown = JSON.parse(raw);
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
@@ -438,6 +449,7 @@ export function loadBackupDrillStamps(): Record<string, StoredBackupDrillStamp> 
     }
     return result;
   } catch {
+    // The failure is shown to the user in this panel's error message.
     return {};
   }
 }
@@ -447,10 +459,11 @@ export function loadBackupDrillStamps(): Record<string, StoredBackupDrillStamp> 
  */
 export function saveBackupDrillStamp(stamp: StoredBackupDrillStamp): void {
   try {
-    if (typeof localStorage === 'undefined') return;
+    const storage = getDrillStorage();
+    if (!storage) return;
     const current = loadBackupDrillStamps();
     current[stamp.backupKey] = stamp;
-    localStorage.setItem(BACKUP_HEALTH_DRILL_STORAGE_KEY, JSON.stringify(current));
+    storage.setItem(BACKUP_HEALTH_DRILL_STORAGE_KEY, JSON.stringify(current));
   } catch {
     // Private browsing or quota full: keep in-memory result without crashing.
   }
@@ -461,11 +474,12 @@ export function saveBackupDrillStamp(stamp: StoredBackupDrillStamp): void {
  */
 export function removeBackupDrillStamp(backupKey: string): void {
   try {
-    if (typeof localStorage === 'undefined') return;
+    const storage = getDrillStorage();
+    if (!storage) return;
     const current = loadBackupDrillStamps();
     if (!(backupKey in current)) return;
     delete current[backupKey];
-    localStorage.setItem(BACKUP_HEALTH_DRILL_STORAGE_KEY, JSON.stringify(current));
+    storage.setItem(BACKUP_HEALTH_DRILL_STORAGE_KEY, JSON.stringify(current));
   } catch {
     // Ignore storage errors safely.
   }

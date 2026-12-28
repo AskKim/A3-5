@@ -421,6 +421,7 @@ export function TasksScreen({
         actionNotice.showError(`Could not move ${task.title}. Try again.`);
       }
     } catch {
+      // The failure is shown to the user in this panel's error message.
       actionNotice.showError(`Could not move ${task.title}. Try again.`);
     } finally {
       setBusyTaskId(null);
@@ -445,6 +446,7 @@ export function TasksScreen({
       }
       setPushOverdueMessage(`Moved ${moved} tasks to ${tomorrowReadable}.`);
     } catch {
+      // The failure is shown to the user in this panel's error message.
       setPushOverdueMessage(
         `Moved ${moved} of ${targets.length} tasks. Could not update the remaining tasks.`
       );

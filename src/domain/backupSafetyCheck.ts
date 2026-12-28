@@ -34,6 +34,7 @@ function resolveStorage(explicit?: StorageLike | null): StorageLike | null {
   try {
     return typeof localStorage !== 'undefined' ? localStorage : null;
   } catch {
+    // Storage probe or corrupt saved value: no value is available, so the default applies.
     return null;
   }
 }
@@ -140,6 +141,7 @@ export function loadExternalBackupDate(storage?: StorageLike | null): string | n
     if (!/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return null;
     return parseIsoUtcMs(trimmed) === null ? null : trimmed;
   } catch {
+    // Storage probe or corrupt saved value: no value is available, so the default applies.
     return null;
   }
 }
@@ -158,6 +160,7 @@ export function saveExternalBackupDate(
     store.setItem(EXTERNAL_BACKUP_DATE_KEY, trimmed);
     return true;
   } catch {
+    // Storage is blocked or the write failed; callers treat false as not saved.
     return false;
   }
 }
@@ -170,6 +173,7 @@ export function clearExternalBackupDate(storage?: StorageLike | null): boolean {
     store.removeItem(EXTERNAL_BACKUP_DATE_KEY);
     return true;
   } catch {
+    // Storage is blocked or the write failed; callers treat false as not saved.
     return false;
   }
 }

@@ -52,6 +52,7 @@ export function parseAppQrDeepLink(rawValue: string, expectedOrigin?: string): P
     try {
       url = new URL(trimmed);
     } catch {
+      // The failure is returned to the caller as an explicit error/warning.
       return { kind: 'invalid', reason: INVALID_LINK_REASON };
     }
     if (url.username || url.password) {
@@ -72,6 +73,7 @@ export function parseAppQrDeepLink(rawValue: string, expectedOrigin?: string): P
   try {
     decodedSearch = decodeURIComponent(search.replace(/\+/g, ' '));
   } catch {
+    // The failure is returned to the caller as an explicit error/warning.
     return { kind: 'invalid', reason: INVALID_LINK_REASON };
   }
   if (CONTROL_CHAR_PATTERN.test(decodedSearch)) {

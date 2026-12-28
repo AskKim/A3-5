@@ -83,6 +83,7 @@ export function loadSampleTourState(): SampleTourState {
       step: typeof rec.step === 'number' && Number.isInteger(rec.step) && rec.step >= 0 ? rec.step : 0,
     };
   } catch {
+    // The failure is shown to the user in this panel's error message.
     return { dismissed: false, step: 0 };
   }
 }

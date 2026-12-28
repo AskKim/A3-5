@@ -257,6 +257,7 @@ function getDefaultStorage(): DashboardPresetStorageLike | null {
     if (typeof localStorage === 'undefined') return null;
     return localStorage;
   } catch {
+    // The failure is shown to the user in this panel's error message.
     return null;
   }
 }
@@ -283,6 +284,7 @@ export function loadDashboardHiddenBlocks(
     }
     return valid;
   } catch {
+    // Missing or corrupt saved data falls back to the empty/default value.
     return [];
   }
 }
@@ -307,6 +309,7 @@ export function saveDashboardHiddenBlocks(
     storage.setItem(getDashboardPresetStorageKey(normalized), JSON.stringify(sanitized));
     return true;
   } catch {
+    // Storage is blocked or the write failed; callers treat false as not saved.
     return false;
   }
 }

@@ -628,6 +628,7 @@ export async function rollbackImportBatchAction(
         `Safety copy before undoing ${batch.platformName} import`
       );
     } catch {
+      // The failure is returned to the caller as an explicit error/warning.
       return {
         ok: false,
         removedCount: 0,

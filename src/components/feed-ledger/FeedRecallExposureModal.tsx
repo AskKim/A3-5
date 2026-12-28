@@ -81,6 +81,7 @@ export function FeedRecallExposureModal({
       setShowCopyFallback(false);
       setCopyStatus('Summary copied to clipboard.');
     } catch {
+      // The failure is shown to the user in this panel's error message.
       setShowCopyFallback(true);
       setCopyStatus('Automatic copy blocked — select and copy the summary text below.');
     }
