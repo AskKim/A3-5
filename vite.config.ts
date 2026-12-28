@@ -845,11 +845,10 @@ export default defineConfig(() => {
             'assets/sample-tools-*.js',
             'assets/economicsLedger-*.js',
             'assets/closeKindlingCheckChoresLazy-*.js',
-            // The Tasks Gantt chart (`SchedulerGantt` and its shared sub-chunk) opens only when the
-            // user switches the Tasks block to Gantt; the Tasks list and every other screen open
-            // offline from the precache, and the chart loads through a dynamic import with its own
-            // route boundary when first opened.
-            'assets/SchedulerGantt-*.js',
+            // The Tasks Gantt chart (`SchedulerGantt-*.js`, two entries, about 44 KiB) stays IN the
+            // precache: Tasks is a main-nav screen, and the Gantt toggle must open offline on a
+            // fresh install without a prior online visit. It stays lazy-loaded; only its precache
+            // came back.
             // WO-72 Before & After photo compare: the dialog is reached only through a dynamic
             // `import()` when Compare 2 Photos is pressed, so it stays out of the precache and is
             // fetched on first use; the gallery shows a plain message if that first load is offline.
