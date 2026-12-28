@@ -2,6 +2,10 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
+import type { Database } from 'sql.js';
+import { logDiagnosticEvent } from '../crashLogger';
+import { repairSchemaGaps } from '../webSqliteSchema';
+
 
 /** A newer copy exists in another tab; this session must reload before it writes. */
 export const NEWER_COPY_IN_ANOTHER_TAB_SENTENCE =
@@ -14,3 +18,15 @@ export function keeperMessageError(message: string): Error {
   return error;
 }
 
+
+/** Repairs a half-created current-version database on open and logs one line when it does. */
+export function repairSchemaAndLog(db: Database): void {
+  const repaired = repairSchemaGaps(db);
+  if (repaired) {
+    logDiagnosticEvent({
+      level: 'warn',
+      category: 'storage',
+      message: `Repaired incomplete SQLite schema: missing ${repaired}`,
+    });
+  }
+}

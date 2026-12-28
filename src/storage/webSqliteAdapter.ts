@@ -80,6 +80,7 @@ import {
   reportObservedDatabaseUserVersion,
 } from './databaseChange';
 import { WebSqliteAdapterRawBytes } from './webSqliteAdapter/rawBytes';
+import { repairSchemaAndLog } from './webSqliteAdapter/shared';
 
 export class WebSqliteAdapter extends WebSqliteAdapterRawBytes implements StorageAdapter {
   protected SQL: SqlJsStatic | null = null;
@@ -330,6 +331,7 @@ export class WebSqliteAdapter extends WebSqliteAdapterRawBytes implements Storag
 
         try {
           applySchemaMigrations(this.db);
+          repairSchemaAndLog(this.db);
         } catch (migErr) {
           let salvagedSnapshot: WorkspaceSnapshot | null = null;
           try {
