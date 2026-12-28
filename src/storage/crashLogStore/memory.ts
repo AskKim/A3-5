@@ -2,7 +2,8 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * Memory and storage sampling, memory-like error detection and pressure log policy.
+ * PART 1 — FOR HUMANS: Samples memory and storage use, spots memory-like errors and limits how often pressure warnings are logged.
+ * PART 2 — FOR AI / DEVELOPERS: Memory and storage sampling, memory-like error detection and pressure log policy.
  */
 
 import type { MemorySample } from './shared';

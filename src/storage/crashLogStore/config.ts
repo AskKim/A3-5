@@ -2,7 +2,8 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * Stored diagnostic config read and support-email normalization.
+ * PART 1 — FOR HUMANS: Reads the saved diagnostics settings and tidies the support e-mail address.
+ * PART 2 — FOR AI / DEVELOPERS: Stored diagnostic config read and support-email normalization.
  */
 
 import type { DiagnosticConfig } from './shared';

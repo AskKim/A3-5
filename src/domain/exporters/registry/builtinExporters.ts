@@ -1,3 +1,11 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The built-in export formats and their settings, plus the planned external schema targets.
+ * PART 2 — FOR AI / DEVELOPERS: `BUILTIN_NON_NATIVE_EXPORTERS` and `PLANNED_EXTERNAL_SCHEMA_TARGETS` split out of `registry.ts`; the barrel re-exports them.
+ */
+
 import { buildHandoverPackZip } from '../../handoverPack';
 import { strToU8, zipSync } from 'fflate';
 import {

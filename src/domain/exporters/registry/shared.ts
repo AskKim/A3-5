@@ -1,3 +1,11 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Small shared helpers for the exporter registry: the keeper's local date slug, a CSV document builder and the plugin descriptor type.
+ * PART 2 — FOR AI / DEVELOPERS: Shared helpers and types for `exporters/registry/`.
+ */
+
 import {
   escapeCsvCell,
   UTF8_BOM,

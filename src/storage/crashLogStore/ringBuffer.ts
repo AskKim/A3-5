@@ -2,7 +2,8 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * Console-noise filter, stored-entry normalization, synchronous localStorage ring and emergency
+ * PART 1 — FOR HUMANS: Filters console noise, tidies saved log entries and keeps a small synchronous log and emergency session trace.
+ * PART 2 — FOR AI / DEVELOPERS: Console-noise filter, stored-entry normalization, synchronous localStorage ring and emergency
  * session trace.
  */
 

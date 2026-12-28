@@ -2,7 +2,8 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * In-memory debug ring and diagnostic-log subscribers for the crash log store.
+ * PART 1 — FOR HUMANS: Holds the newest debug messages in memory and tells listeners when the diagnostic log changes.
+ * PART 2 — FOR AI / DEVELOPERS: In-memory debug ring and diagnostic-log subscribers for the crash log store.
  */
 
 import type { DiagnosticLogEntry } from './shared';
