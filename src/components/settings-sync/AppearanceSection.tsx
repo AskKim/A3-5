@@ -186,7 +186,7 @@ export function AppearanceSection(props: AppearanceSectionProps) {
           Text Size
         </span>
         <div
-          role="group"
+          role="radiogroup"
           aria-label="Text size"
           className={`grid grid-cols-2 sm:grid-cols-4 gap-2 p-1 ${CLASSES.j} ${CLASSES.a}`}
         >
@@ -195,10 +195,16 @@ export function AppearanceSection(props: AppearanceSectionProps) {
             return (
               <button
                 key={preset}
+                ref={(el) => {
+                  scaleRadioRefs.current[TEXT_SCALE_PRESETS.indexOf(preset)] = el;
+                }}
                 type="button"
-                aria-pressed={isSelected}
+                role="radio"
+                aria-checked={isSelected}
+                tabIndex={isSelected ? 0 : -1}
                 aria-disabled={blockedThemeKey === `textScale:${preset}`}
                 aria-busy={blockedThemeKey === `textScale:${preset}`}
+                onKeyDown={(event) => handleTextScaleKeyDown(event, TEXT_SCALE_PRESETS.indexOf(preset))}
                 onClick={() => handleTextScaleSelect(preset)}
                 className={`min-h-11 min-w-11 px-3 py-2 rounded-xl text-xs font-semibold transition-colors inline-flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--workspace-sage)] aria-disabled:opacity-55 ${
                   isSelected
