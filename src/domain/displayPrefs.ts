@@ -25,7 +25,7 @@ export interface DisplayAccessibilityPrefs {
 }
 
 /** Combined display preferences: readability options plus Privacy Blur. */
-export interface DisplayPrefs extends DisplayAccessibilityPrefs {
+interface DisplayPrefs extends DisplayAccessibilityPrefs {
   readonly privacyBlur: boolean;
 }
 

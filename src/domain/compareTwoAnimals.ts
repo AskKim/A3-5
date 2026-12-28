@@ -14,14 +14,14 @@ import type { Animal } from './models';
 
 export const COMPARE_NOTES_MAX_CODEPOINTS = 120;
 
-export interface AnimalComparisonRow {
+interface AnimalComparisonRow {
   label: string;
   left: string;
   right: string;
   isDifferent: boolean;
 }
 
-export interface CompareTwoAnimalsOptions {
+interface CompareTwoAnimalsOptions {
   ageA?: string;
   ageB?: string;
   weightA?: string;

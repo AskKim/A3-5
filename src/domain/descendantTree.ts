@@ -59,7 +59,7 @@ interface DescendantTreeTotals {
   readonly totalDescendants: number;
 }
 
-export interface DescendantTree {
+interface DescendantTree {
   readonly root: DescendantNode;
   readonly totals: DescendantTreeTotals;
   readonly cycleGuardTriggered: boolean;
@@ -71,7 +71,7 @@ export interface DescendantTree {
   readonly truncated: boolean;
 }
 
-export interface DescendantPosterDocument {
+interface DescendantPosterDocument {
   readonly title: string;
   readonly filename: string;
   readonly html: string;
