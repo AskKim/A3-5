@@ -150,6 +150,7 @@
   "restoreLatestOpfsOnWipedRecovery",
   "restoreOpfsVaultBackup",
   "restoreRollingBackupByKey",
+  "retryStartup",
   "rollingBackups",
   "route",
   "runFeedTagBiosecurityAutoPurge",

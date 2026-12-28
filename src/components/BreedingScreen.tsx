@@ -14,6 +14,7 @@
 import { CalendarDays, TrendingUp } from 'lucide-react';
 import { useState, useSyncExternalStore } from 'react';
 import { PrintPreviewModal } from './PrintPreviewModal';
+import { InlineChunkBoundary } from '@utils/lazyRoute';
 import { buildBreedingCertificateFileName, generateBreedingCertificateHtml } from '../domain/alternativeCertificates';
 import { BreedingCalendarModal } from './breeding/BreedingCalendarModal';
 import { BreedingLabsPanels } from './breeding/BreedingLabsPanels';
@@ -311,8 +312,9 @@ export function BreedingScreen(props: BreedingScreenProps) {
         weightInputMeta={bindings.weightInputMeta}
       />
       {breedingCertPreview && (
-        <PrintPreviewModal
-          title={`Breeding Certificate — ${breedingCertPreview.breeding.damName} × ${breedingCertPreview.breeding.sireName}`}
+        <InlineChunkBoundary label="the breeding certificate preview">
+          <PrintPreviewModal
+            title={`Breeding Certificate — ${breedingCertPreview.breeding.damName} × ${breedingCertPreview.breeding.sireName}`}
           filename={buildBreedingCertificateFileName(breedingCertPreview.breeding)}
           htmlContent={buildCertificateHtml(breedingCertPreview)}
           onDownloadPdf={async () => {
@@ -361,8 +363,9 @@ export function BreedingScreen(props: BreedingScreenProps) {
               />
             </div>
           }
-          onClose={() => setBreedingCertPreview(null)}
-        />
+            onClose={() => setBreedingCertPreview(null)}
+          />
+        </InlineChunkBoundary>
       )}
     </div>
   );
