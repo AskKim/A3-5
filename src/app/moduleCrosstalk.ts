@@ -140,6 +140,8 @@ export const MODULE_TALKS_TO: Readonly<Record<AppModuleId, readonly AppModuleId[
   'vet-visit-packet': ['herd'],
   // The Linebreeding Map layer is mounted on the Pedigree canvas and reads its tree slots.
   'linebreeding-map': ['pedigree'],
+  // The Descendant Poster button is mounted on the Pedigree offspring strip and reads herd records.
+  descendants: ['pedigree'],
   // The Co-Ownership / Lease fields are mounted in the animal editor, and the pedigree card
   // carries the attribution line.
   ownership: ['herd', 'pedigree'],
