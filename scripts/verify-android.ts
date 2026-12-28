@@ -293,9 +293,23 @@ check('Native bridge name matches the TypeScript contract', () => {
   if (props === null) return `missing ${WRAPPER_PROPERTIES}`;
   const bridgeName = props.match(/^pedigree\.wrapper\.bridgeObjectName=(.+)$/m)?.[1]?.trim();
   if (!bridgeName) return 'pedigree.wrapper.bridgeObjectName is not set';
-  const bridgeTs = read('src/native/pedigreeBridge.ts');
-  if (bridgeTs === null) return 'missing src/native/pedigreeBridge.ts';
-  return bridgeTs.includes(bridgeName) ? null : `src/native/pedigreeBridge.ts never references "${bridgeName}"`;
+  const bridgeParts: string[] = [];
+  const barrel = read('src/native/pedigreeBridge.ts');
+  if (barrel !== null) bridgeParts.push(barrel);
+  const dir = path.join(ROOT, 'src', 'native', 'pedigreeBridge');
+  if (fs.existsSync(dir)) {
+    for (const entry of fs.readdirSync(dir)) {
+      if (entry.endsWith('.ts') || entry.endsWith('.tsx')) {
+        const content = read('src/native/pedigreeBridge/' + entry);
+        if (content !== null) bridgeParts.push(content);
+      }
+    }
+  }
+  if (bridgeParts.length === 0) return 'missing src/native/pedigreeBridge.ts';
+  return bridgeParts.some((part) => part.includes(bridgeName))
+    ? null
+    : `src/native/pedigreeBridge never references "${bridgeName}"`;
+
 });
 
 /**
