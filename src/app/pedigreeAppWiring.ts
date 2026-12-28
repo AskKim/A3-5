@@ -73,6 +73,7 @@ import {
   configureCapturedIdeasBackingStore,
   configureStorageProtectionBridge,
   getBrowserOnlineStatus,
+  writeIosStorageBridgeMissingKnown,
   getEffectiveOnlineStatus,
   isIosBrowser,
   isStandalonePwa,
@@ -104,6 +105,35 @@ const PEDIGREE_VAULT_FORMAT_TAG = 'pedigree-vault-v1';
 let cachedDefaultPedigreeBridge: IPlatformBridge | null = null;
 let runtimeDefaultsInitialized = false;
 let bridgeDiagnosticsUnsubscribe: (() => void) | null = null;
+let iosStorageBridgeMissingDiagnosticRecorded = false;
+
+/**
+ * Records (once per boot) that an iOS shell has no usable native storage port: writes the
+ * keeper-facing marker and emits the `IOS_STORAGE_BRIDGE_MISSING` diagnostic. The app keeps
+ * running on the durable browser store; the warning is what tells the keeper the risk.
+ */
+export function recordIosStorageBridgeMissing(bridge: IPlatformBridge): void {
+  writeIosStorageBridgeMissingKnown();
+  if (iosStorageBridgeMissingDiagnosticRecorded) return;
+  iosStorageBridgeMissingDiagnosticRecorded = true;
+  const message =
+    'iOS WKWebView requires a working native SQLite storage bridge; the iPhone shell has no native storage port, iOS may erase the browser store, and the herd can vanish on the next reload (7-day WebKit eviction).';
+  try {
+    bridge.logDiagnostic('error', 'IOS_STORAGE_BRIDGE_MISSING', message);
+  } catch {
+    // A bridge without a diagnostic sink must not break boot.
+  }
+  logDiagnosticEvent({
+    level: 'error',
+    category: 'storage',
+    message: `[IOS_STORAGE_BRIDGE_MISSING] ${message}`,
+  });
+}
+
+/** Resets the once-per-boot diagnostic guard for tests. */
+export function resetIosStorageBridgeMissingDiagnosticForTests(): void {
+  iosStorageBridgeMissingDiagnosticRecorded = false;
+}
 
 export interface GoogleCalendarClientHooks {
   onDiagnosticEvent?: (entry: {
@@ -230,6 +260,9 @@ export function initializePedigreeRuntimeDefaults(bridge?: IPlatformBridge): IPl
     );
   } else {
     configureCapturedIdeasBackingStore(null);
+    if (caps.requiresIosStorageBridge) {
+      recordIosStorageBridgeMissing(activeBridge);
+    }
   }
   // The engine bridge buffers its own diagnostics because `@engine` may not import the app's crash
   // logger. Forward them here so a failed OPFS, IndexedDB or share call reaches the diagnostics
@@ -280,6 +313,9 @@ export function createPedigreeDomainStorageAdapter(options: {
       );
       adapter = new WebSqliteAdapter(undefined, nativeBacking);
     } else {
+      if (caps.requiresIosStorageBridge) {
+        recordIosStorageBridgeMissing(activeBridge);
+      }
       adapter = new WebSqliteAdapter();
     }
   }
