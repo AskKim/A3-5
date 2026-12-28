@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-27 18:16 CST — bo
+
+- Did: Resolved quarantined failed-1798411915244-b33bfd4: reproduced the Merge Train rejection as an add/add conflict on src/domain/__tests__/suggestionsBacklog.test.ts against main 1b9058a62 (not a ceiling; scripts/chunk-budget.json unchanged); found origin/main already contains b33bfd4bf as an ancestor via 057be26c0 (bf7ce3774 merge plus c594952dd precache fix) and all 97 added paths present, so discarded the duplicate local reconstruction and added state page docs/agent/state/failed-1798411915244-b33bfd4-2026-12-27.md. Checks on main 057be26c0: tsc exit 0, bun run test 858 files / 9740 tests passed, verify:gates 31 gates PASS, verify:chunks PASS (104 chunks, 120 precache entries / 4688 KiB), main CI 52190079424 success.
+- Ref: The quarantined branch is fully superseded by main; no branch code was landed from this chat; this state page and wire entry are docs-only.
+- Do not repeat: Bo deletes failed-1798411915244-b33bfd4; nothing else waits.
+
 ### 2026-12-26 14:00 CST — bo
 
 - Did: Rescued branch freebuff/793a84fc0c75bce7c84e20f9 (6982700ac) onto fresh origin/main after packages/engine submodule init: rebased the 28-cluster hook split, kept main's newer behavior for conflicts (deferred feed-ledger and pedigree link searches, narrow 320px pedigree card columns, orphan-photo notes, SQLite seal warning, quiet sample toast, interrupted-notice guard), dropped the four clusters main already split in 2fcb83b67 (breeding bindings, external-importer bindings, hub backup actions, startup hydration), and moved the OpfsVaultStoragePort type to opfsVaultDeps to break a cycle.
