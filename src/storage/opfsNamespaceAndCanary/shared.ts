@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Small shared helpers for the browser storage code: measure text size in bytes, make a short date stamp, check an ISO date and sort backups newest first.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Shared helpers for `opfsNamespaceAndCanary`: `measureUtf8ByteLength`, `compactStamp`, `isValidIsoDateString` and `compareCreatedAtIsoDesc`.
  */
 
 import type { VaultBackupKind, VaultBackupMetadata } from '../../domain/backupVault';

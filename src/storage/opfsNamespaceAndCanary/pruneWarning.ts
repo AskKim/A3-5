@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Remembers a Backup Sync warning when an old local backup could not be copied off the device or was rolled off without a sync copy, so the app can tell the keeper to reconnect or export a manual backup.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Backup-sync prune warning state in local storage (`pedigree.opfsPruneWarning.v1`): `readOpfsPruneSyncWarning`, `clearOpfsPruneSyncWarning` and `recordOpfsPruneSyncWarning` keep the count, last file, reason code, retained flag and keeper message.
  */
 
 import type { VaultBackupKind, VaultBackupMetadata } from '../../domain/backupVault';

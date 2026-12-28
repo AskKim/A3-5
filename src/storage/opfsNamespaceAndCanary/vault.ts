@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Keeps the list of saved local backups in the browser's backup folder, saves and restores them, rolls old ones off by device limits and cleans up empty leftover files.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * OPFS vault index and lifecycle: `readVaultIndex`/`writeVaultIndex`, `enforceVaultRetention` with an optional pre-prune offload handler, `sweepOrphanedZeroByteVaultFilesOnBoot`, `saveOpfsVaultBackup` and `importOpfsVaultBackup`, all under the `backups` namespace lock.
  */
 
 import type { VaultBackupKind, VaultBackupMetadata } from '../../domain/backupVault';

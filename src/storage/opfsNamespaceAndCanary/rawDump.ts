@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Rescues what it can from the local database into a recovery file in the backup folder when an upgrade or database error stops the app opening normally, before any reset.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * IndexedDB rescue dumps under OPFS `/backups/recovery-pre-reset-*.json`: `dumpRawRecordsToOpfsRecoveryBackup` falls back from the vault snapshot to batched raw stores, `dumpIndexedDbDatabaseToOpfs` opens version-less with a timeout, and `isVersionError` is re-exported from `storageProbes`.
  */
 
 import type { VaultBackupKind, VaultBackupMetadata } from '../../domain/backupVault';

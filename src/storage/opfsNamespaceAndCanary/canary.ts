@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Quietly checks in the background that the browser can still write and read back a small storage probe, at most every 12 hours and with a 1-hour cooldown after a failure.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Idle OPFS export canary: `shouldRunExportCanary` checks visibility, interval and failure cooldown; `runOpfsExportCanary` writes a lightweight `canary-probe.json` to `/tmp`, verifies the round trip, records last-run and last-fail keys, and removes the probe in `finally`.
  */
 
 import type { VaultBackupKind, VaultBackupMetadata } from '../../domain/backupVault';
