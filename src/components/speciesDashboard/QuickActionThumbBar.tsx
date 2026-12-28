@@ -246,9 +246,11 @@ export function QuickActionThumbBar({ onNavigate }: QuickActionThumbBarProps) {
         </div>
       )}
 
-      <p role="status" aria-live="polite" className="sr-only">
-        {statusMessage}
-      </p>
+      {statusMessage && (
+        <p role="status" aria-live="polite" className="sr-only">
+          {statusMessage}
+        </p>
+      )}
     </section>
   );
 }

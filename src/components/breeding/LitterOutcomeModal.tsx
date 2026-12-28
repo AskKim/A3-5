@@ -1063,7 +1063,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                     </div>
 
                     <p
-                      role="status"
+                      role={themeFillStatus ? 'status' : undefined}
                       aria-live="polite"
                       className="text-[11px] font-medium text-[var(--workspace-ink)] min-h-4"
                     >
@@ -1245,11 +1245,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                 />
               </div>
             </div>
-            <p
-              role="status"
-              aria-live="polite"
-              className="text-sm font-medium text-[var(--workspace-ink)]"
-            >
+            <p className="text-sm font-medium text-[var(--workspace-ink)]">
               {growoutResult.summaryText}
             </p>
             <p className="text-xs text-[var(--workspace-muted)]">

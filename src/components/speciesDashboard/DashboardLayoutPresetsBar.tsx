@@ -107,9 +107,11 @@ export function DashboardLayoutPresetsBar({
         )}
       </div>
 
-      <p role="status" aria-live="polite" className="sr-only">
-        {statusMessage}
-      </p>
+      {statusMessage && (
+        <p role="status" aria-live="polite" className="sr-only">
+          {statusMessage}
+        </p>
+      )}
     </div>
   );
 }

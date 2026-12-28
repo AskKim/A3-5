@@ -1019,17 +1019,11 @@ export function TasksScreen({
         </div>
       )}
 
-      <p
-        role="status"
-        aria-live="polite"
-        className={
-          seasonalMessage
-            ? 'text-xs font-medium text-[var(--workspace-ink)]'
-            : 'sr-only'
-        }
-      >
-        {seasonalMessage}
-      </p>
+      {seasonalMessage && (
+        <p role="status" aria-live="polite" className="text-xs font-medium text-[var(--workspace-ink)]">
+          {seasonalMessage}
+        </p>
+      )}
 
       {snoozableOverdueTasks.length >= 2 && tomorrowIso && (
         <div className="flex flex-wrap items-center gap-2">

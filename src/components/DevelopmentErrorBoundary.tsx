@@ -1,27 +1,29 @@
+/** @license SPDX-License-Identifier: AGPL-3.0-or-later */
 /**
- * @license
- * SPDX-License-Identifier: AGPL-3.0-or-later
- *
- * Lazy wrapper for the Developer error boundary: route stubs import this tiny boot module and
- * the boundary implementation loads on demand with the Developer/Admin screen.
+ * Tiny boot-safe boundary: children render synchronously so route tests and Admin see their
+ * content at once; the full recovery UI loads only after an error is caught.
  */
-import { Suspense, lazy, type ReactNode } from 'react';
+import { Component, Suspense, lazy, type ReactNode } from 'react';
 
-interface DevelopmentErrorBoundaryProps {
-  onExitToSettings?: () => void;
-  onExitToHome?: () => void;
+interface Props {
   children: ReactNode;
+  onExitToSettings: () => void;
+  onExitToHome: () => void;
 }
-
-const Inner = lazy(async () => ({ default: (await import('./DevelopmentErrorBoundaryImpl')).DevelopmentErrorBoundaryImpl }));
-const noop = () => {};
-
-export function DevelopmentErrorBoundary(p: DevelopmentErrorBoundaryProps) {
-  return (
-    <Suspense fallback={null}>
-      <Inner onExitToSettings={p.onExitToSettings ?? noop} onExitToHome={p.onExitToHome ?? noop}>
-        {p.children}
-      </Inner>
-    </Suspense>
-  );
+const Inner = lazy(async () => ({
+  default: (await import('./DevelopmentErrorBoundaryImpl')).DevelopmentErrorBoundaryImpl,
+}));
+export class DevelopmentErrorBoundary extends Component<Props, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return (
+      <Suspense fallback={null}>
+        <Inner {...this.props}>{this.props.children}</Inner>
+      </Suspense>
+    );
+  }
 }

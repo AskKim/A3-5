@@ -103,9 +103,11 @@ export function ExternalImporterPanel(props: ExternalImporterPanelProps) {
       id="external-platform-importer"
       className="bg-[var(--workspace-surface)] border border-[var(--workspace-sage)]/50 rounded-2xl p-6 space-y-4"
     >
-      <div className="sr-only" role="status" aria-live="polite">
-        {undoAnnouncement}
-      </div>
+      {undoAnnouncement && (
+        <div className="sr-only" role="status" aria-live="polite">
+          {undoAnnouncement}
+        </div>
+      )}
 
       <ExternalImporterHeader importer={importer} isOwnExport={isOwnExport} />
 

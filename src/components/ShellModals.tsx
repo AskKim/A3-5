@@ -68,7 +68,7 @@ import {
   subscribeSandboxModuleOverrides,
 } from '@app/moduleHiderIds';
 import { ArrowRight, X } from 'lucide-react';
-import { Suspense, useEffect, useSyncExternalStore } from 'react';
+import { Suspense, lazy, useEffect, useSyncExternalStore } from 'react';
 
 const MODAL_OVERLAY = 'fixed inset-0 kb-overlay z-(--z-modal) bg-black/60 backdrop-blur-xs flex items-center justify-center';
 
@@ -79,9 +79,9 @@ const ShortcutsHelpDialog = lazyNamedRoute<{
   isRouteEnabled: (route: string) => boolean;
 }>(() => import('./ShortcutsHelpDialog'), 'ShortcutsHelpDialog', 'Keyboard Shortcuts');
 
-const QuickJumpHost = lazyNamedRoute<
-  ComponentProps<typeof import('./QuickJumpHost')['QuickJumpHost']>
->(() => import('./QuickJumpHost'), 'QuickJumpHost', 'Quick-Jump Finder');
+const QuickJumpHost = lazy(() =>
+  import('./QuickJumpHost').then((m) => ({ default: m.QuickJumpHost }))
+);
 
 /** The hamburger dropdown, loaded only when the menu opens so its items and icons stay out of boot. */
 /** The install offer, loaded only when it will show so it stays out of boot. */

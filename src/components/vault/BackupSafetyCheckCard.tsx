@@ -168,13 +168,11 @@ export function BackupSafetyCheckCard({
         )}
       </div>
 
-      <p
-        role="status"
-        aria-live="polite"
-        className={notice ? 'text-sm text-[var(--workspace-ink)]' : 'sr-only'}
-      >
-        {notice ?? ''}
-      </p>
+      {notice && (
+        <p role="status" aria-live="polite" className="text-sm text-[var(--workspace-ink)]">
+          {notice}
+        </p>
+      )}
 
       <div>
         <button

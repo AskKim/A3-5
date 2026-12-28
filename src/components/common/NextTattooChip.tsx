@@ -128,9 +128,11 @@ export function NextTattooChip({
 
   return (
     <div className="mt-1.5 space-y-2">
-      <div className="sr-only" role="status" aria-live="polite">
-        {announcement}
-      </div>
+      {announcement && (
+        <div className="sr-only" role="status" aria-live="polite">
+          {announcement}
+        </div>
+      )}
 
       {showControls && !editing && (
         <div className="flex flex-wrap items-center gap-2">
