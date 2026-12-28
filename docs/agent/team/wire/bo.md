@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-28 13:27 CST — bo
+
+- Did: Expanded npm run check:worker-update to cover seven update-set items and fail when any is missing, while keeping its passing output unchanged: the landing route / (this repo builds at / and has no /app/), /index.html, /sw.js, /manifest.webmanifest, /404.html (this repo's offline fallback in place of offline.html), the app shell entry chunk read from the second build's build.json, and the workbox precache cache name workbox-precache-v2-<origin>/. Changed only scripts/check-worker-update.ts, scripts/lib/worker-update.ts and src/app/__tests__/workerUpdate.test.ts; no app code, prompt, AGENTS.md, deploy file, report file or findings file changed.
+- Ref: Checks confirmed: npx vitest run src/app/__tests__/workerUpdate.test.ts 14 passed, npx tsc --noEmit PASS, npm run check:worker-update PASS (workbox-precache-v2-http://127.0.0.1:47831/, 105 entries, 1 shell revision, 10 of 10 offline routes on the second build), npm run verify:gates PASS.
+- Do not repeat: Nothing; no follow-up needed.
+
 ### 2026-12-28 13:12 CST — bo
 
 - Did: Checked public/404.html and public/sitemap.xml on A3-5 main and confirmed the requested state already holds: the 404 onward link carries location.search and location.hash from the inline script while keeping the no-redirect design and the visible text unchanged, and the sitemap comment states Eighteen indexable URLs for 18 <url> entries with no URL changed. No further edit to either public file was needed; the fix came from commit 2b234f2cf, and this wire entry is the only change in this branch.

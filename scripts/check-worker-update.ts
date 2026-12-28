@@ -45,6 +45,7 @@ import {
 import {
   isSecondBuild,
   markSecondBuild,
+  missingUpdateSetItems,
   precacheCacheNames,
   renderTable,
   landingShellRevisions,
@@ -74,6 +75,20 @@ function run(command: string, args: string[], cwd: string): void {
     // The build's own output is silent above; the exit code is the fact a reader acts on.
     fail(1, `${command} ${args.join(' ')} failed in ${cwd}: ${firstReadableLine(error)}`);
   }
+}
+
+/** The app shell entry chunk the second build names in its own `build.json`. */
+function shellEntryFrom(distDir: string): string {
+  try {
+    const parsed: unknown = JSON.parse(fs.readFileSync(path.join(distDir, 'build.json'), 'utf8'));
+    if (parsed && typeof parsed === 'object' && 'entry' in parsed) {
+      const entry = (parsed as { entry?: unknown }).entry;
+      if (typeof entry === 'string') return entry;
+    }
+  } catch {
+    // A missing or unreadable build.json is a missing shell entry, reported by the update-set row.
+  }
+  return '';
 }
 
 /** A copy of the current tree with one visible word changed: the second build. */
@@ -146,6 +161,7 @@ async function main(): Promise<void> {
   const rows: Parameters<typeof updateRows>[0] = {
     headingsAfterUpdate: [],
     precacheRevisionsOfShell: 0,
+    missingUpdateEntries: [],
     offlineRoutesOpen: 0,
     offlineRoutesTried: 0,
     offlineOnSecondBuild: false,
@@ -188,9 +204,27 @@ async function main(): Promise<void> {
   await context.setOffline(true);
   // The landing page's heading says which build's shell the worker is serving now, so the route
   // results below are tied to a build instead of guessed from a screen that has no marker.
-  await page.goto(`${origin}/`, { waitUntil: 'load', timeout: 30_000 }).catch(() => undefined);
+  const landingResponse = await page
+    .goto(`${origin}/`, { waitUntil: 'load', timeout: 30_000 })
+    .catch(() => null);
   const offlineLanding = await pageIdentity(page);
-  rows.offlineOnSecondBuild = isSecondBuild(offlineLanding.heading);
+  rows.offlineOnSecondBuild = landingResponse !== null && isSecondBuild(offlineLanding.heading);
+  const controllerScriptUrl = await page.evaluate(
+    () => navigator.serviceWorker?.controller?.scriptURL ?? ''
+  );
+  rows.missingUpdateEntries = missingUpdateSetItems({
+    origin,
+    basePath: '/',
+    shellEntry: shellEntryFrom(path.join(secondTree, 'dist')),
+    precacheEntryUrls: entries,
+    cacheNames: Object.keys(cachesAfter),
+    controllerScriptUrl,
+    landingRouteOpened: rows.offlineOnSecondBuild,
+    workerFilePresent: fs.existsSync(path.join(secondTree, 'dist', 'sw.js')),
+  });
+  if (rows.missingUpdateEntries.length > 0) {
+    log(`update set missing: ${rows.missingUpdateEntries.join(', ')}`);
+  }
   for (const route of routes) {
     rows.offlineRoutesTried += 1;
     const response = await page
