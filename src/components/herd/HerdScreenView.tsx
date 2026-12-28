@@ -727,7 +727,7 @@ export function renderHerdScreenView(
                     {`No Photo Yet (${missingPhotoCount})`}
                   </button>
                 )}
-                <span role="status" aria-live="polite" className="sr-only">
+                <span aria-live="polite" className="sr-only">
                   {missingPhotoOnly
                     ? `Showing ${filteredAnimals.length} ${filteredAnimals.length === 1 ? 'animal' : 'animals'} with no photo yet.`
                     : ''}
@@ -747,7 +747,7 @@ export function renderHerdScreenView(
                   </button>
                 )}
                 {pendingPedigreeOnly && (
-                  <span role="status" aria-live="polite" className="sr-only">
+                  <span aria-live="polite" className="sr-only">
                     {`Showing ${filteredAnimals.length} ${filteredAnimals.length === 1 ? 'animal' : 'animals'} waiting on a paper pedigree.`}
                   </span>
                 )}

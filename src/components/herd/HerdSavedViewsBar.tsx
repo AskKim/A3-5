@@ -166,7 +166,7 @@ export function HerdSavedViewsBar({
 
   return (
     <div className="max-sm:order-2 w-full max-w-full space-y-2">
-      <div className="sr-only" role="status" aria-live="polite">
+      <div className="sr-only" aria-live="polite">
         <span key={announcement.seq}>{announcement.text}</span>
       </div>
 
