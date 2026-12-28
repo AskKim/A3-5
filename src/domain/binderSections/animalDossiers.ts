@@ -19,7 +19,7 @@ import { escapeSafeHtml as escapeHtml } from '../inputSanitization';
 import { formatReadableDate, formatSexForSpecies, formatWeight } from '../models';
 import { formatKeeperBreedingStatus } from '../pairingLabel';
 import { computeAnimalShowSummary, formatLegCount } from '../showResults';
-import { binderPhotoUrl, escapeMultilineHtml, renderPedigreeTableHtml } from './helpers';
+import { binderPhotoUrl, escapeMultilineHtml, renderPedigreeTableHtml } from './shared';
 import type { BinderRelatedAnimalEntry, BinderSectionContext } from './types';
 
 /** 3. Per-animal multi-page dossiers: pedigree, profile/genetics, health/litters and shows/photos. */

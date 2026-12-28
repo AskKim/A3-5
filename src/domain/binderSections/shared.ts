@@ -2,10 +2,10 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Shared pure binder helpers: photo payload pick, multiline HTML escaping, weight unit labels, pedigree table HTML and the printable document stylesheet.
+ * PART 1 — FOR HUMANS: Shared binder code used by more than one section: photo payload pick, multiline HTML escaping, weight unit labels, pedigree table HTML and the printable document stylesheet.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Moved verbatim out of `src/domain/binderSections.ts` (R10(a), fifth file); the barrel re-exports `escapeHtml` and `renderBinderDocumentStyles`, and the builders import the shared helpers.
+ * Moved verbatim out of `src/domain/binderSections.ts` (R10(a), fifth file); the barrel re-exports `escapeHtml` and `renderBinderDocumentStyles`, and the section builders import the shared helpers from here.
  */
 
 import { buildPedigreeSubjectGenetics } from '../carrierGenetics';

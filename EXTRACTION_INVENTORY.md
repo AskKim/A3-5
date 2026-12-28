@@ -158,7 +158,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/binderSections/animalDossiers.ts` — `pedigree-domain` — Per-animal binder dossiers: pedigree, profile and genetics, health and litters, shows, photos and notes.
 - `src/domain/binderSections/coverPage.ts` — `pedigree-domain` — Binder cover page: herd totals, workspace standards and breeder transfer certification.
 - `src/domain/binderSections/emptyDossierFallback.ts` — `pedigree-domain` — Binder empty-scope notice when the selected scope holds no animals.
-- `src/domain/binderSections/helpers.ts` — `pedigree-domain` — Shared binder helpers: photo payload pick, multiline HTML escape, unit labels, pedigree table HTML and document stylesheet.
+- `src/domain/binderSections/shared.ts` — `pedigree-domain` — Shared binder code used by more than one section: photo payload pick, multiline HTML escape, unit labels, pedigree table HTML and document stylesheet.
 - `src/domain/binderSections/speciesOverview.ts` — `pedigree-domain` — Binder species overview: herd index, care milestones, species memo, cage directory and shows.
 - `src/domain/binderSections/types.ts` — `pedigree-domain` — Public binder section types: paper mode, options, resolved palette, related-animal entries, kinship summary and context.
 - `src/domain/bodyConditionScale.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
