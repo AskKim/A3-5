@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Holds the working notes for one pedigree import while it runs: animals read, warnings, species found, parent links, tables and matched existing records, before the final preview is built.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * `createPedigreeImportState` initialises the mutable `PedigreeImportState`: warnings, diagnostics, working species profiles, animals by id, conflicts, likely matches, tag collisions, parent links, CSV tables and show hints.
  */
 
 import {

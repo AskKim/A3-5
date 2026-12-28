@@ -2,8 +2,10 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * Shared imports for the pedigree import engine concerns under
- * `src/domain/importers/pedigreeImportEngine/`.
+ * PART 1 — FOR HUMANS: One place the pedigree import helpers share: text cleanup, date and weight readers, species presets, conflict checks and import types.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Shared imports for the pedigree import engine concerns under `src/domain/importers/pedigreeImportEngine/`: re-exports engine, model, codec and sibling importer helpers so concern files import one path.
  */
 
 export { fnv1a32Base36 } from '@engine/primitives/crypto';
