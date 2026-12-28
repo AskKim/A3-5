@@ -20,6 +20,11 @@ import { CURRENT_BACKUP_SCHEMA_VERSION, type Animal, type AnimalPhoto } from '..
 import { ExternalImporterPanel } from '../ExternalImporterPanel';
 import { strToU8, zipSync } from 'fflate';
 
+// Build the sample workspace once and hand each test its own copy; the full sample builder is the
+// expensive part, and no test may see another test's mutations.
+const sampleSnapshot = buildFullPredefinedSampleSnapshot();
+const cloneSampleSnapshot = () => structuredClone(sampleSnapshot);
+
 const routeState = vi.hoisted(() => ({ ocrScannerEnabled: false }));
 
 vi.mock('../../app/ModuleHider', async (importOriginal) => {
@@ -124,7 +129,7 @@ async function waitForParseFailed(callsBefore: number): Promise<void> {
 }
 
 function renderPanel(overrides: Partial<React.ComponentProps<typeof ExternalImporterPanel>> = {}) {
-  const snapshot = buildFullPredefinedSampleSnapshot();
+  const snapshot = cloneSampleSnapshot();
   const onCommitImport = vi.fn(
     async (
       _preview: PlatformImportPreview,
@@ -172,7 +177,7 @@ describe('ExternalImporterPanel', () => {
   });
 
   it('stages an uploaded file, shows the parsed preview, then merges it into the workspace', async () => {
-    const snapshot = buildFullPredefinedSampleSnapshot();
+    const snapshot = cloneSampleSnapshot();
     const incoming: Animal = {
       ...snapshot.animals[0],
       id: 'incoming-import-1',
@@ -225,7 +230,7 @@ describe('ExternalImporterPanel', () => {
   });
 
   it('names the repeat row that joined an earlier row, so the receipt counts add up', async () => {
-    const snapshot = buildFullPredefinedSampleSnapshot();
+    const snapshot = cloneSampleSnapshot();
     const duplicateBody = [
       'Name,Tattoo,Sex,Notes',
       'Mixed Bramble,MB-1,Doe,first copy',
@@ -259,7 +264,7 @@ describe('ExternalImporterPanel', () => {
   });
 
   it('reads in keeper order: came in, matched, new, left out, then starter records removed', async () => {
-    const snapshot = buildFullPredefinedSampleSnapshot();
+    const snapshot = cloneSampleSnapshot();
     const incomingA: Animal = {
       ...snapshot.animals[0],
       id: 'matched-a',
@@ -326,7 +331,7 @@ describe('ExternalImporterPanel', () => {
   });
 
   it('says plainly that a refused row is not in the receipt file-row total', async () => {
-    const snapshot = buildFullPredefinedSampleSnapshot();
+    const snapshot = cloneSampleSnapshot();
     const mixedBody = [
       'Name,Tattoo,Sex,Breed,DOB,Notes',
       'Mixed Maple,MM-1,Doe,New Zealand Red,2024-01-01,ok',
@@ -368,7 +373,7 @@ describe('ExternalImporterPanel', () => {
   });
 
   it('K3: shows a same-name likely match on Skip and imports only the row the keeper picks', async () => {
-    const snapshot = buildFullPredefinedSampleSnapshot();
+    const snapshot = cloneSampleSnapshot();
     const incoming = {
       ...snapshot.animals[0],
       id: 'new-b478',
@@ -414,7 +419,7 @@ describe('ExternalImporterPanel', () => {
   });
 
   it('names an app .SQLITE backup at the CSV reader and points to the Replace Workspace door', async () => {
-    const snapshot = buildFullPredefinedSampleSnapshot();
+    const snapshot = cloneSampleSnapshot();
     const sqliteBytes = new Uint8Array(4096);
     sqliteBytes.set(new TextEncoder().encode('SQLite format 3\0'), 0);
     const preview = UniversalPedigreeImporter.parse(
@@ -442,7 +447,7 @@ describe('ExternalImporterPanel', () => {
   });
 
   it('names PDF and Excel files at the CSV reader and points each to its real door', async () => {
-    const snapshot = buildFullPredefinedSampleSnapshot();
+    const snapshot = cloneSampleSnapshot();
     const pdfBytes = new TextEncoder().encode('%PDF-1.4');
     const xlsxBytes = new Uint8Array([0x50, 0x4b, 0x03, 0x04, 0x14, 0x00, 0x00, 0x00]);
     const unknownBytes = new Uint8Array([0x01, 0x02, 0x03, 0x04]);
@@ -485,7 +490,7 @@ describe('ExternalImporterPanel', () => {
 
   it('keeps the scanner sentence when the scanner is enabled', async () => {
     routeState.ocrScannerEnabled = true;
-    const snapshot = buildFullPredefinedSampleSnapshot();
+    const snapshot = cloneSampleSnapshot();
     const pdfBytes = new TextEncoder().encode('%PDF-1.4');
     parseExternalImportMock.mockImplementation(async (_id, inputs, existing, options) =>
       UniversalPedigreeImporter.parse(inputs, existing, options)
@@ -513,7 +518,7 @@ describe('ExternalImporterPanel', () => {
 
   it('gives a CSV way out when the scanner is hidden', async () => {
     routeState.ocrScannerEnabled = false;
-    const snapshot = buildFullPredefinedSampleSnapshot();
+    const snapshot = cloneSampleSnapshot();
     const pdfBytes = new TextEncoder().encode('%PDF-1.4');
     parseExternalImportMock.mockImplementation(async (_id, inputs, existing, options) =>
       UniversalPedigreeImporter.parse(inputs, existing, options)
@@ -541,7 +546,7 @@ describe('ExternalImporterPanel', () => {
   });
 
   it('opens the app’s own roster CSV under the spreadsheet reader from the 2A door', async () => {
-    const snapshot = buildFullPredefinedSampleSnapshot();
+    const snapshot = cloneSampleSnapshot();
     const incoming: Animal = {
       ...snapshot.animals[0],
       id: 'native-csv-import-1',
@@ -568,7 +573,7 @@ describe('ExternalImporterPanel', () => {
   });
 
   it('W2: names the app’s own roster CSV Herd (.CSV) in the commit and receipt', async () => {
-    const snapshot = buildFullPredefinedSampleSnapshot();
+    const snapshot = cloneSampleSnapshot();
     const incoming: Animal = {
       ...snapshot.animals[0],
       id: 'own-csv-import-1',
@@ -628,7 +633,7 @@ describe('ExternalImporterPanel', () => {
   });
 
   it('counts the weights the preview carries under Weights and care, not a care-log zero', async () => {
-    const snapshot = buildFullPredefinedSampleSnapshot();
+    const snapshot = cloneSampleSnapshot();
     const base = snapshot.animals[0];
     const weighted: Animal[] = [
       { ...base, id: 'incoming-weight-1', name: 'Maple', weightGrams: 3742 },
@@ -660,7 +665,7 @@ describe('ExternalImporterPanel', () => {
   });
 
   it('SHAPE-24-PNG-2B-NO-SENTENCE-1: a PNG given to the 2B preview refuses with a plain sentence and leaves the herd unchanged', async () => {
-    const snapshot = buildFullPredefinedSampleSnapshot();
+    const snapshot = cloneSampleSnapshot();
     const herdCountBefore = snapshot.animals.length;
     const pngBytes = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]);
     parseExternalImportMock.mockImplementation(async (_id, inputs, existing, options) =>
@@ -693,7 +698,7 @@ describe('ExternalImporterPanel', () => {
   });
 
   it('SHAPE-24-NEWER-BACKUP-2B-UNREFUSED-1: a newer-schema backup ZIP refuses in the 2B preview and leaves the herd unchanged', async () => {
-    const snapshot = buildFullPredefinedSampleSnapshot();
+    const snapshot = cloneSampleSnapshot();
     const herdCountBefore = snapshot.animals.length;
     const newerVersion = CURRENT_BACKUP_SCHEMA_VERSION + 1;
     const backupJson = JSON.stringify({

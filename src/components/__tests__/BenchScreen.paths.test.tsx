@@ -65,18 +65,29 @@ function renderBench(
   return { ...view, onCommitEntry, snapshot };
 }
 
-const nativeScrollIntoView = Element.prototype.scrollIntoView;
+const nativeScrollIntoView = Object.getOwnPropertyDescriptor(
+  Element.prototype,
+  'scrollIntoView'
+);
 
 beforeEach(() => {
   setSandboxModuleOverride('cages', 'active');
-  Element.prototype.scrollIntoView = vi.fn();
+  Object.defineProperty(Element.prototype, 'scrollIntoView', {
+    configurable: true,
+    writable: true,
+    value: vi.fn(),
+  });
 });
 
 afterEach(() => {
   cleanup();
   clearSandboxModuleOverrides();
   resetSandboxModuleOverridesCache();
-  Element.prototype.scrollIntoView = nativeScrollIntoView;
+  if (nativeScrollIntoView) {
+    Object.defineProperty(Element.prototype, 'scrollIntoView', nativeScrollIntoView);
+  } else {
+    Reflect.deleteProperty(Element.prototype, 'scrollIntoView');
+  }
   vi.restoreAllMocks();
 });
 

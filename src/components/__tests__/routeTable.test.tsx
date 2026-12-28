@@ -30,6 +30,11 @@ import { activeDataFrom } from './activeSpeciesDataFixture';
 
 afterEach(cleanup);
 
+// The full sample snapshot is the expensive part of a mount; build it once and give each store its
+// own copy so the two mounts share no mutable state.
+const sampleSnapshot = buildFullPredefinedSampleSnapshot();
+const cloneSampleSnapshot = (): WorkspaceSnapshot => structuredClone(sampleSnapshot);
+
 interface MountedWorkspace {
   store: WorkspaceStore;
   snapshot: WorkspaceSnapshot;
@@ -42,7 +47,7 @@ interface MountedWorkspace {
 async function mountWorkspace(): Promise<MountedWorkspace> {
   const view = renderHook(() =>
     useWorkspaceStore({
-      storageAdapter: createMemoryStorageAdapter(buildFullPredefinedSampleSnapshot()),
+      storageAdapter: createMemoryStorageAdapter(cloneSampleSnapshot()),
     })
   );
   await waitFor(() => expect(view.result.current.isLoading).toBe(false), { timeout: 10_000 });
