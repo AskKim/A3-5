@@ -26,7 +26,7 @@
 import type { WorkspaceSnapshot } from '../../domain/models';
 import type { SyncOperation } from '../../domain/inputSanitization';
 
-import { mergeDeltaOperations } from '../../domain/syncOutbox';
+import { mergeDeltaOperations } from '../../domain/syncOutbox/merge';
 import { nextPaint } from '../../hooks/workspaceStore/paintBeforeWrite';
 
 const HARNESS_SECOND_DEVICE = 'dev-harness-b';

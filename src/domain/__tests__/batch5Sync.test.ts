@@ -7,7 +7,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import { makeAnimal, makeEmptySnapshot, makeSettings, makeSpeciesProfile } from './testFixtures';
-import { diffSnapshotsToSyncOperations, mergeDeltaOperations } from '../syncOutbox';
+import { diffSnapshotsToSyncOperations } from '../syncOutbox';
+import { mergeDeltaOperations } from '../syncOutbox/merge';
 import type { SyncOperation } from '../inputSanitization';
 import { mergeWorkspaceSnapshots } from '../syncAndExports';
 import { planSyncOperationRetention } from '../syncRetention';

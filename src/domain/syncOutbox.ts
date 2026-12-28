@@ -58,4 +58,3 @@ export {
   stripPhotoBlobsForSync,
 } from './syncOutbox/diffing';
 export { buildTaskDeleteOperations } from './syncOutbox/taskDeleteOperations';
-export { mergeDeltaOperations } from './syncOutbox/merge';

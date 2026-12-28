@@ -104,8 +104,8 @@ vi.mock('../../storage/crashLogger', async (importOriginal) => {
   return { ...actual, logDiagnosticEvent: hoisted.logDiagnosticEvent };
 });
 
-vi.mock('../../domain/syncOutbox', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../domain/syncOutbox')>();
+vi.mock('../../domain/syncOutbox/merge', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../domain/syncOutbox/merge')>();
   return { ...actual, mergeDeltaOperations: hoisted.mergeDeltaOperations };
 });
 

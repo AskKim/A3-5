@@ -26,8 +26,6 @@ import { appPerfTimings } from '@utils/perfTiming';
 import { clearStorageFullKnown } from '../../storage/storageProtection';
 import type { WorkspaceSnapshot } from '../../domain/models';
 import { nextPaint } from './paintBeforeWrite';
-import {
-  computeSnapshotChecksum, snapshotStatedValuesSurvived } from '../../domain/snapshotChecksum';
 import { invalidateSpeciesSelectorCache } from './speciesSelectors';
 import type { ReloadSelections } from './snapshotReloadDeps';
 import { selectionClearedAfterReload, SELECTION_CLEARED_NOTICE } from './snapshotReloadActions';
@@ -150,7 +148,11 @@ async function runDestructiveRestoreInner<P extends RestorePayload>(
       payload.snapshot,
       buildRestoreMeta(plan.restore)
     );
-    const expectedChecksum = plan.verifyChecksum ? computeSnapshotChecksum(replacedSnapshot) : null;
+    // Checksum verification runs only on a destructive restore, so its hasher loads with the restore.
+    const checksum = plan.verifyChecksum
+      ? await import('../../domain/snapshotChecksum')
+      : null;
+    const expectedChecksum = checksum ? checksum.computeSnapshotChecksum(replacedSnapshot) : null;
     if (plan.busyMessage) {
       deps.notify(plan.busyMessage(payload));
       // Paint the note before the write takes the main thread.
@@ -172,7 +174,8 @@ async function runDestructiveRestoreInner<P extends RestorePayload>(
         // Compare on the values the loaded backup states: the SQLite reader fills writer defaults
         // (`ownershipType: 'Owned'`, `0`, `''`, `[]`) that the file never carried, and hashing those
         // as differences rejected every OPFS vault restore.
-        const checksumOk = !expectedChecksum || snapshotStatedValuesSurvived(replacedSnapshot, committed);
+        const checksumOk =
+          !expectedChecksum || checksum!.snapshotStatedValuesSurvived(replacedSnapshot, committed);
         if (!countsOk || !checksumOk) {
           if (currentSnapshot) { rolledBack = true; await putBack(currentSnapshot); }
           const detail = checksumOk
