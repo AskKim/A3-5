@@ -69,6 +69,7 @@ export const FRAMEWORK_MODULE_IDS = [
   'cage-cards',
   'binder-export',
   'report-dto',
+  'linebreeding-map',
   'vet-visit-packet',
   'backup-vault',
   'ics-calendar',
@@ -140,6 +141,8 @@ export const MODULE_STATUS: Readonly<Record<AppModuleId, AppModuleStatus>> = Obj
   'cage-cards': HIDDEN,
   'binder-export': HIDDEN,
   'report-dto': HIDDEN,
+  // WO-67: Linebreeding Map gets its own module id and ships hidden by default.
+  'linebreeding-map': HIDDEN,
   // WO-66: Veterinary Visit Packet gets its own module id and ships hidden by default.
   'vet-visit-packet': HIDDEN,
   'backup-vault': ACTIVE,
@@ -522,6 +525,14 @@ export const MODULE_MOUNTED_PANELS: Readonly<
     {
       modulePath: 'src/components/VetPacketButton',
       exportName: 'VetPacketButton',
+    },
+  ],
+  // WO-67: the Linebreeding Map controls and overlay leave the keeper build with this stub;
+  // `isModulePanelOn` drops them at runtime while the module is hidden.
+  'linebreeding-map': [
+    {
+      modulePath: 'src/components/LinebreedingMap',
+      exportName: 'LinebreedingMap',
     },
   ],
   // WO-64: photo watermark controls and overlay helper belong to the hidden `pedigree-cards`
