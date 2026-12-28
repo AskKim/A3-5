@@ -1120,7 +1120,7 @@ describe('QUOTA-MESSAGE-1: quota pause toast keeper text', () => {
   it('names the problem and a way out, not a code', async () => {
     const fs = await import('node:fs');
     const path = await import('node:path');
-    const source = fs.readFileSync(path.join(process.cwd(), 'src/storage/cloudAppFolderSync.ts'), 'utf8');
+    const source = fs.readFileSync(path.join(process.cwd(), 'src/storage/cloudAppFolderSync/runner.ts'), 'utf8');
     const titleMatch = source.match(/title:\s*`([^`]*)`/);
     expect(titleMatch).not.toBeNull();
     const title = titleMatch![1];
