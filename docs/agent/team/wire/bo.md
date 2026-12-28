@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-28 12:29 CST — bo
+
+- Did: Checked for reports/scripts-lint.md and reports/ai-baseline.md on A3-5 main; neither file exists because preflight run outputs were removed and prompts/preflight/uni/reports/ is gitignored, so no stale lint line was edited and no report was added. No source, prompt, deploy file or other page changed.
+- Ref: Checks confirmed: npm run -s preflight:lint printed PREFLIGHT_LINT_OK on the current tree; verify:docs PASS.
+- Do not repeat: Owner needs to decide whether preflight reports should be tracked again; a full rearm treats them as run outputs and removes them.
+
 ### 2026-12-28 12:22 CST — bo
 
 - Did: Added one rotation line to SECURITY.md (signing keys and store credentials must be rotated if committed by mistake). Checked .gitignore: all six secret patterns (*.pem, *.p12, *.pfx, *.key, keystore.properties, google-services.json) were already present, so no .gitignore line changed. git check-ignore -v desktop-wrapper/updater-signing.key reports .gitignore:66:*.key; the file does not exist and is not tracked on origin/main, so no negation was added.
