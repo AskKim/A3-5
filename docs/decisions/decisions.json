@@ -865,7 +865,7 @@
       "why": "The QR print opened on the `cage_cards` layout, so once `cage-cards` was hidden the picker filtered the selected layout out from under the preview: no button was pressed, and the sheet on screen had no layout it owned.",
       "level": "rule",
       "status": "active",
-      "where": "src/domain/batchPrint.ts"
+      "where": "src/domain/batchPrint/index.ts"
     },
     {
       "id": "2026-12-08-pen-board-prints-plain-cards-too",
