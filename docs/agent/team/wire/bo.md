@@ -18,6 +18,18 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-28 12:29 CST — bo
+
+- Did: Checked for reports/scripts-lint.md and reports/ai-baseline.md on A3-5 main; neither file exists because preflight run outputs were removed and prompts/preflight/uni/reports/ is gitignored, so no stale lint line was edited and no report was added. No source, prompt, deploy file or other page changed.
+- Ref: Checks confirmed: npm run -s preflight:lint printed PREFLIGHT_LINT_OK on the current tree; verify:docs PASS.
+- Do not repeat: Owner needs to decide whether preflight reports should be tracked again; a full rearm treats them as run outputs and removes them.
+
+### 2026-12-28 12:22 CST — bo
+
+- Did: Added one rotation line to SECURITY.md (signing keys and store credentials must be rotated if committed by mistake). Checked .gitignore: all six secret patterns (*.pem, *.p12, *.pfx, *.key, keystore.properties, google-services.json) were already present, so no .gitignore line changed. git check-ignore -v desktop-wrapper/updater-signing.key reports .gitignore:66:*.key; the file does not exist and is not tracked on origin/main, so no negation was added.
+- Ref: Checks confirmed: verify:docs PASS, tsc --noEmit PASS, build PASS, verify:gates PASS.
+- Do not repeat: A human must decide whether desktop-wrapper/updater-signing.key should stay ignored or be tracked; the existing .gitignore line /desktop-wrapper/updater-signing.key says never commit it and no such file is tracked.
+
 ### 2026-12-28 12:13 CST — bo
 
 - Did: Split src/storage/storageProtection.ts (1227 lines) into a re-export barrel (86 lines) plus seven concern modules under src/storage/storageProtection/: shared.ts (35 lines), fullState.ts (121), platformBridge.ts (58), connectivity.ts (407), storageStatus.ts (88), rollingBackups.ts (437) and pwaInstall.ts (162, the new largest file); all existing names and types stay at src/storage/storageProtection.ts, no call sites changed, no new dynamic imports or top-level await, and no vite.config entry or bundle entry edited. Added the seven files to EXTRACTION_INVENTORY.md and src/storage/README.md. Landed on A3-5 main in merge commit 286b5c48ca385ffb30d017854fc6319f212eeb31 (branch commits 922bb393e and 97285e445, queue branch queue-1798480412700-375e977d9).
