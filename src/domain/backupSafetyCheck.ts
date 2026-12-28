@@ -16,7 +16,7 @@ export const EXTERNAL_BACKUP_DATE_KEY = 'pedigree.externalBackupDate.v1';
 
 export type BackupFreshness = 'recent' | 'aging' | 'overdue' | 'none';
 
-export interface SafetyCheckRow {
+interface SafetyCheckRow {
   id: 'vault' | 'download' | 'external';
   label: string;
   dateIso: string | null;
