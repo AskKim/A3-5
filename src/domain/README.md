@@ -142,6 +142,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `breederShowcase.ts` | A stand-alone breeder/for-sale page with no server. |
 | `showDocuments.ts` | Show entry forms and remark cards. |
 | `showResults.ts` | Show results, awards and grand-championship progress. |
+| `showsTransfer.ts` | Show JSON export/import file: kind, version, dated filename, and an import plan reporting rows read and rows added through the shared backup show parser. |
 
 ## Money, people and fiber
 
