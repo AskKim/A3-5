@@ -2,7 +2,10 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * Lazy Bench-entry revert action: loaded only when Undo is pressed on a Bench save.
+ * PART 1 — FOR HUMANS: Takes back a saved Barn Bench entry in one step when the new care logs and the animal are still unchanged, and says so plainly if another tab changed or removed them.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Lazy Bench-entry revert action, loaded only when Undo is pressed on a Bench save. `revertBenchEntryAction` checks every created care log and animal `_rev` from `BenchCommitUndoToken`, then deletes the logs, restores weight and cage, records outbox ops and reloads through `runMutation`.
  */
 import type { Animal } from '../../domain/models';
 import {
