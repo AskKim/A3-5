@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-28 14:22 CST — bo
+
+- Did: Fixed the docs audit failure on A3-5 main: audit:docs -- --check reported 44 findings, 32 code files without the PART 1 / PART 2 header and 12 src modules no README names. Added the PART 1 / PART 2 header comment to the 32 files (components barrels and gantt, tasks and litter-outcome concerns, batchPrint, economicsLedger feed and summaries, native pedigreeBridge barrel, bridge and factory, storage cloudAppFolderSync barrel, runner and shared, and 10 crashLogStore concerns) and added the missing catalog rows to src/native/README.md and src/storage/README.md. No logic, check, allowlist, gate or prompt changed, and this wire entry is the only docs file change after it.
+- Ref: Checks confirmed: npm run audit:docs -- --check 0 findings PASS, npm run verify:docs PASS, npm run verify:gates PASS. Branch commit ce1d2f0af. Headers and README rows only, no source logic changed.
+- Do not repeat: Nothing; no follow-up needed.
+
 ### 2026-12-28 13:41 CST — bo
 
 - Did: Checked A3-5 main for the three long switch dispatchers named in the order: src/components/animalEditor/useAnimalEditorForm.ts, src/domain/reportGenerators.ts and src/domain/syncOutbox/merge.ts. All three already use typed handler tables with all branches and defaults kept: the form reducer table (ANIMAL_EDITOR_FORM_HANDLERS) from commit 600104427, the report body table (REPORT_BODY_HANDLERS) from commit e71d2a9dc and the sync entity table (applyEntityHandlers) from commit 23f127257. No long switch remains in any of the three files, so no code change was made and this wire entry is the only change in this branch.
