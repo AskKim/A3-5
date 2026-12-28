@@ -2,35 +2,18 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The Admin Storage Stress page. Four buttons write named amounts of fake herd
- * data into their own species so the owner can find where a tight device breaks, one Detonate button
- * does it in one go, and Clear removes exactly what this tool made.
- * PART 2 — FOR AI / DEVELOPERS:
+ * Admin Storage Stress page (`StorageStressPage`): buttons write named amounts of fake herd data
+ * into their own species to find where a tight device breaks, and Clear removes only what this tool
+ * made. Mounted by `AdminScreen` as a full-page admin-cluster view (no module id or route, imported
+ * only by AdminScreen, so it leaves the build when `admin` is hidden — see `storageStressHiding.test.ts`).
  *
- * Admin Storage Stress page (`StorageStressPage`).
- *
- * Mounted by `AdminScreen` as a full-page view inside the admin cluster, like
- * `LostAndFoundPage` and `HumanAttentionRegisterPage`: it costs no module id and no route, it is
- * imported only by `AdminScreen`, and it therefore leaves the build when `admin` is hidden (the
- * admin route screen is stubbed whole). `src/app/__tests__/storageStressHiding.test.ts` holds that
- * line.
- *
- * The page is the only importer of `@domain/storageStress`, so nothing is generated at boot, on a
- * timer, or in the sample-data path.
- *
- * Safety rules this file must keep:
- * - It writes only into `STRESS_SPECIES`, its own workspace, and only rows carrying the marker.
- * - Before writing it refuses when that species already holds a keeper row, and shows the count.
- * - Before writing it takes a local backup through the app's own rolling-vault path, and refuses
- *   when that path is unavailable. It says on screen when the backup finished.
- * - It never catches a failure silently: every failure is named and shown with its numbers.
- *
- * Writes go through `runStorageStressBatch`, the store's one passthrough to the open adapter, so the
- * page never opens a second database connection.
- *
- * The page is a composition: the run state and the run loop live in
- * `storageStress/useStorageStressRun`, the pure helpers and types sit beside it, and each panel
- * lives in its own file under `storageStress/`. This file keeps the order and the exact markup.
+ * Safety rules: write only into `STRESS_SPECIES`, its own workspace, and marker rows; refuse and
+ * show the count when that species holds a keeper row; take a local backup through the app's
+ * rolling-vault path first and refuse when it is unavailable, saying on screen when it finished;
+ * never catch a failure silently — name every failure with its numbers. Writes go through
+ * `runStorageStressBatch`, the store's one passthrough to the open adapter, so it never opens a
+ * second database connection. The run state/loop live in `storageStress/useStorageStressRun`, pure
+ * helpers/types beside it, panels under `storageStress/`; this file keeps the order/exact markup.
  */
 
 import { useMemo } from 'react';

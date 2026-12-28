@@ -24,6 +24,7 @@ import {
 } from './animalEditor/animalEditorClasses';
 import { EarNumberCollisionDialog } from './animalEditor/EarNumberCollisionDialog';
 import { AnimalEditorOffloadPrompt } from './animalEditor/AnimalEditorOffloadPrompt';
+import { Ownership, save } from './animalEditor/Ownership';
 import { AnimalEditorPhotoSection } from './animalEditor/AnimalEditorPhotoSection';
 import { AnimalEditorSpeciesFields } from './animalEditor/AnimalEditorSpeciesFields';
 import {
@@ -382,6 +383,7 @@ export function AnimalEditorModal({
             breederName: breederName.trim(),
             ownerName: ownerName.trim(),
             ownershipType,
+            ...(save(baseId, initialAnimal) ?? {}),
             culled,
             cullKind: culled ? cullKind : undefined,
             cullDateIso: culled ? cullDateIso : '',
@@ -796,6 +798,8 @@ export function AnimalEditorModal({
             p={speciesProfile}
             n="Rabbit Note"
           />
+
+          <Ownership p={[baseId, initialAnimal]} />
 
           <AnimalEditorPhotoSection
             inputRef={photoInputRef}

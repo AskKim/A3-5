@@ -80,7 +80,7 @@ export function animalEditorDraftKey(
   return `animal-editor:${restoreAtIso?.trim() || 'initial'}|${speciesName}|${animalId}`;
 }
 
-export interface StoredFormDraft<T> {
+interface StoredFormDraft<T> {
   key: string;
   data: T;
   savedAt: number;

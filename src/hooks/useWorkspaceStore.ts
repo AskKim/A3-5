@@ -70,7 +70,9 @@ import { StorageAdapter } from '../storage/storageAdapter';
 import {
   getAdjustedNowIsoUtc,
   isQuotaExceededError,
+  IOS_STORAGE_BRIDGE_MISSING_MESSAGE,
   isStorageFullBannerDismissed,
+  readIosStorageBridgeMissingKnown,
   readStorageFullKnown,
   RollingBackupMeta,
   SafetyBackupFailedError,
@@ -261,7 +263,11 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     setStatusMessageId((id) => id + 1);
   }, []);
   const [errorMessage, setErrorMessage] = useState<string | null>(() =>
-    readStorageFullKnown() && !isStorageFullBannerDismissed() ? STORAGE_FULL_BANNER_MESSAGE : null
+    readIosStorageBridgeMissingKnown()
+      ? IOS_STORAGE_BRIDGE_MISSING_MESSAGE
+      : readStorageFullKnown() && !isStorageFullBannerDismissed()
+        ? STORAGE_FULL_BANNER_MESSAGE
+        : null
   );
   // The newer-database warning sits beside the error rather than inside it: an unrelated error must not
   // overwrite it out of existence, and dismissing the warning must not clear a real error.

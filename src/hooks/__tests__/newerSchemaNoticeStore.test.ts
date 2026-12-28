@@ -23,7 +23,7 @@ vi.mock('sql.js/dist/sql-wasm.wasm?url', () => ({
   default: path.resolve(process.cwd(), 'node_modules/sql.js/dist/sql-wasm.wasm'),
 }));
 
-import { SQLITE_SCHEMA_VERSION } from '../../storage/webSqliteAdapter';
+import { SQLITE_SCHEMA_VERSION } from '../../storage/webSqliteSchema';
 import { useWorkspaceStore } from '../useWorkspaceStore';
 import { bootAdapter } from './support/newerSchemaDatabase';
 

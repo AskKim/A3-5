@@ -1111,7 +1111,7 @@ export default defineConfig(() => {
                 // lives in and keeps the boot chunk count unchanged.
                 // The engine part matches both its physical path and `@engine/*` outside `src/engine/`,
                 // so an extracted framework package stays in this chunk (V4 B7).
-                test: /[\\/]src[\\/]storage[\\/](databaseStore|databaseChange|writeAccounting|webSqliteAdapter|webSqliteEntityWrites|webSqlitePhotoReads|webSqliteRuntime|webSqliteSchema|opfsStorage|opfsNamespaceAndCanary|opfsTempStream|sqliteIdbPersistence|sqliteMutationHelpers|sqliteRowMappers|sqliteRowWriters|sqliteSchema|sqliteSnapshotReaders)\.ts$|(?:^|[\\/])@?engine[\\/]storage[\\/]storageAdapter\.interface\.ts$/,
+                test: /[\\/]src[\\/]storage[\\/](databaseStore|databaseChange|writeAccounting|webSqliteAdapter|webSqliteEntityWrites|webSqlitePhotoReads|webSqliteRuntime|webSqliteSchema|opfsStorage|opfsNamespaceAndCanary|opfsTempStream|sqliteIdbPersistence|sqliteMutationHelpers|sqliteRowMappers(?:\/[A-Za-z0-9]+)?|sqliteRowWriters|sqliteSchema|sqliteSnapshotReaders)\.ts$|(?:^|[\\/])@?engine[\\/]storage[\\/]storageAdapter\.interface\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 14,
               },
@@ -1123,7 +1123,7 @@ export default defineConfig(() => {
                 name: 'storage-sync',
                 // The engine cross-tab lock matches its physical path and `@engine/*` outside `src/engine/`
                 // (V4 B7), so extraction cannot rebuild the storage chunk cycle.
-                test: /[\\/]src[\\/]storage[\\/](?:localSyncChannels|localSyncFolderHandles|cloudAppFolderSyncClientState|browserCachePurge|passphraseCrypto)\.ts$|(?:^|[\\/])@?engine[\\/]storage[\\/]crossTabSync\.ts$/,
+                test: /[\\/]src[\\/]storage[\\/](?:localSyncChannels|localSyncFolderHandles(?:[\\/][A-Za-z0-9]+)?|cloudAppFolderSyncClientState|browserCachePurge|passphraseCrypto)\.ts$|(?:^|[\\/])@?engine[\\/]storage[\\/]crossTabSync\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 13,
               },
@@ -1131,7 +1131,7 @@ export default defineConfig(() => {
                 name: 'domain-backups',
                 // The backup file transfer unit loads lazily from the store; it rides with the backup
                 // domain chunk so it adds no chunk, no precache entry and no boot byte.
-                test: /[\\/]src[\\/]hooks[\\/]workspaceStore[\\/]backupFileTransferUnits\.ts$|[\\/]src[\\/]domain[\\/](syncAndExports|syncExportBuilders|backupVault|backupVaultMerge)\.ts$/,
+                test: /[\\/]src[\\/]hooks[\\/]workspaceStore[\\/]backupFileTransferUnits\.ts$|[\\/]src[\\/]domain[\\/](syncAndExports(?:[\\/](?!thermalCageCard\.ts$)[A-Za-z0-9]+)?|syncExportBuilders|backupVault|backupVaultMerge)\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 12,
               },
@@ -1217,11 +1217,13 @@ export default defineConfig(() => {
               {
                 // The sample herd and its purge tool: lazy-only code. Every door to them is an
                 // `await import()` (Getting Started, Reload Sample Data), so this chunk loads only
-                // when a keeper opens one of those screens. The database health analyzer is NOT
-                // here: restore inspection calls only `analyzeWorkspaceDataHealth`, so it rides
-                // with the lazy `archiveInspector` chunk instead of the sample herd.
+                // when a keeper opens one of those screens. The sample herd lives in sampleData.ts
+                // and its concern files under sampleData/; all of them join this chunk so the
+                // split adds no second chunk, no cycle and no precache entry. The database health
+                // analyzer is NOT here: restore inspection calls only `analyzeWorkspaceDataHealth`,
+                // so it rides with the lazy `archiveInspector` chunk instead of the sample herd.
                 name: 'sample-tools',
-                test: /[\\/]src[\\/]domain[\\/](sampleData|sampleDataPurge)\.ts$/,
+                test: /[\\/]src[\\/]domain[\\/](?:sampleData(?:[\\/].*)?|sampleDataPurge)\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 12,
               },

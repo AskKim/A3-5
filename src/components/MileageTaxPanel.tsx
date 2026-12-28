@@ -66,6 +66,7 @@ interface MileageTaxPanelProps {
 
 interface MileageFormState {
   id?: string;
+  _rev?: number;
   dateIso: string;
   purpose: MileageTripPurpose;
   origin: string;
@@ -107,6 +108,7 @@ function makeEmptyForm(): MileageFormState {
 function logToFormState(log: MileageLog): MileageFormState {
   return {
     id: log.id,
+    ...(log._rev !== undefined ? { _rev: log._rev } : {}),
     dateIso: log.dateIso,
     purpose: log.purpose,
     origin: log.origin,
@@ -305,6 +307,7 @@ export function MileageTaxPanel({
     const res = await submitLock.runLocked(async () => {
       const saved = await onSaveMileageLog({
         ...(form.id ? { id: form.id } : {}),
+        ...(form._rev !== undefined ? { _rev: form._rev } : {}),
         species: normalized.species,
         dateIso: normalized.dateIso,
         purpose: normalized.purpose,

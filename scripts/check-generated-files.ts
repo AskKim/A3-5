@@ -32,6 +32,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { CHILD_PROCESS_MAX_BUFFER_BYTES } from './lib/processCommand';
 
 export interface GeneratedCheckSpec {
   id: string;
@@ -116,7 +117,7 @@ function runCmd(cmd: string, args: string[], cwd: string, extraEnv?: Record<stri
     cwd,
     encoding: 'utf8',
     env: extraEnv ? { ...process.env, ...extraEnv } : process.env,
-    maxBuffer: 64 * 1024 * 1024,
+    maxBuffer: CHILD_PROCESS_MAX_BUFFER_BYTES,
   });
   return {
     status: res.status ?? 1,

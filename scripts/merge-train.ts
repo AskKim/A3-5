@@ -3,40 +3,21 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Drains all `queue-*` branches onto `main` one at a time in FIFO order
- * (oldest timestamp first). Generated files are rebuilt from the merged sources, and any branch
- * with a real conflict or red gate
- * is quarantined intact to `failed-<id>` without ever touching `main` or losing commits. After the
- * drain it asks for one dev GitHub Pages publish, on the tip `main` ended at, unless every landing
- * in the drain changed only docs and other non-bundled files.
- * PART 2 — FOR AI / DEVELOPERS:
- *
- * Dev Pages publish: one "run workflow" request per drain, sent in a `finally` so a failed branch
- * cannot skip it, retried, and annotated plus marked on the commit when it is refused. It was one
- * request per landing before 2026-12-11, which made each landing cancel the build its predecessor
- * had just asked for, and a refusal was only a warning on a green run.
- *
- * Single-writer Merge Train engine (`scripts/merge-train.ts`).
- *
- * Designed to run both inside `.github/workflows/land-queue.yml` and against throwaway local bare
- * `origin` repositories in `src/domain/__tests__/mergeTrain.test.ts` via exported `drainQueue()`.
+ * Single-writer Merge Train engine (`scripts/merge-train.ts`). Drains `queue-*` branches onto `main`
+ * FIFO (oldest first), rebuilds generated files, and quarantines a conflict/red gate intact to
+ * `failed-<id>` without touching `main` or losing commits; after a drain it sends one dev Pages
+ * publish on the tip `main` ended at unless every landing was docs/non-bundled. The publish is sent
+ * in a `finally`, retried, and annotated/marked on the commit on refusal (one per landing before
+ * 2026-12-11 cancelled the predecessor's build and only warned). Runs in `land-queue.yml` and local
+ * bare-origin tests through `drainQueue()`.
  *
  * Hard guardrails:
- *   - Zero `-s ours` / `-X ours` on real files; only `scripts/merge-integrity.json#regeneratedPaths`
- *     may be reset to `origin/main` before regeneration.
- *   - A conflict in `docs/README.md` or `docs/agent/README.md` may resolve only by concatenating
- *     complete table rows added by both sides inside an existing Markdown table. Any edit or
- *     deletion of an existing line, non-row text, malformed row, or other file quarantines.
- *   - `refs/heads/queue-<id>` is deleted ONLY after (a) `<incoming_sha>` is confirmed an ancestor
- *     of `origin/main`, OR (b) `refs/heads/failed-<id>` is pushed at `<incoming_sha>`.
- *   - Never `--force` push to `main`.
- *   - A `merge-train` `success` status is written ONLY after `<incoming_sha>` is proved an ancestor
- *     of the `origin/main` this run just fetched. There is no fallback to the local `HEAD`; when the
- *     proof cannot be made, the run ends non-green instead of claiming a landing.
- *   - An empty merge state is not a failure: a branch whose commit `main` already holds is reported
- *     as already landed and deleted, never quarantined for "nothing to commit".
- *   - A run that quarantined a branch, or that ends with a queue branch it neither landed nor
- *     parked as `failed-*`, exits non-zero and prints one line per branch naming it and why.
+ * - A `merge-train` `success` status is written ONLY after `<incoming_sha>` is proved an ancestor of
+ *   the fetched `origin/main`; no local `HEAD` fallback, and no proof ends non-green.
+ * - An empty merge state is not failure: a branch already held by `main` is reported landed and
+ *   deleted, never quarantined for "nothing to commit".
+ * - A run that quarantined a branch, or ends with a queue branch neither landed nor parked as
+ *   `failed-*`, exits non-zero and prints one line per branch naming it and why.
  */
 
 import { spawnSync } from 'node:child_process';
@@ -596,7 +577,7 @@ export function isNonBundlePath(relPath: string): boolean {
   return !normalized.includes('/') && normalized.endsWith('.md');
 }
 
-export interface CheckStep {
+interface CheckStep {
   label: string;
   cmd: string;
   args: string[];
@@ -892,7 +873,7 @@ async function defaultGetPreflightState(sha: string): Promise<'success' | 'failu
   }
 }
 
-export interface MainCiRunRow {
+interface MainCiRunRow {
   name?: string;
   status?: string;
   conclusion?: string | null;

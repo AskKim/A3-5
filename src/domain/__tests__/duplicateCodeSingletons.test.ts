@@ -173,7 +173,7 @@ describe('R1 duplicate code singletons', () => {
     expect(declaring('escapeHtml')).toEqual([]);
     for (const file of [
       'src/domain/syncExportBuilders.ts',
-      'src/domain/binderSections.ts',
+      'src/domain/binderSections/shared.ts',
       'src/domain/batchPrint.ts',
       'src/domain/syncAndExports/thermalCageCard.ts',
     ]) {
@@ -182,14 +182,14 @@ describe('R1 duplicate code singletons', () => {
       expect(source!.text, file).toContain('escapeSafeHtml as escapeHtml');
     }
     expect(
-      sources.find((candidate) => candidate.path === 'src/domain/binderSections.ts')?.text
+      sources.find((candidate) => candidate.path === 'src/domain/binderSections/shared.ts')?.text
     ).toContain('export { escapeHtml }');
 
     // Group 12: one shared pedigree ancestor-cell renderer.
     expect(declaring('renderPedigreeAncestorCell')).toEqual(['src/domain/pedigreeAncestorCell.ts']);
     for (const file of [
       'src/domain/syncExportBuilders.ts',
-      'src/domain/binderSections.ts',
+      'src/domain/binderSections/shared.ts',
       'src/domain/batchPrint.ts',
     ]) {
       const source = sources.find((candidate) => candidate.path === file);
@@ -232,7 +232,7 @@ describe('R1 duplicate code singletons', () => {
     expect(declaring('buildPedigreeSubjectGenetics')).toEqual(['src/domain/carrierGenetics.ts']);
     for (const file of [
       'src/domain/syncExportBuilders.ts',
-      'src/domain/binderSections.ts',
+      'src/domain/binderSections/shared.ts',
       'src/domain/batchPrint.ts',
       'src/domain/shareablePedigreeCard.ts',
       'src/domain/pdf/pedigreePdf.ts',
@@ -288,7 +288,7 @@ describe('R1 duplicate code singletons', () => {
       'src/domain/models/helpers/dates.ts',
       'src/domain/judgeNotebook.ts',
       'src/domain/taskMaster.ts',
-      'src/domain/workspaceBackupParsing.ts',
+      'src/domain/workspaceBackupParsing/shared.ts',
     ]) {
       const source = sources.find((candidate) => candidate.path === file);
       expect(source, file).toBeDefined();

@@ -7,9 +7,9 @@
  * PART 2 — FOR AI / DEVELOPERS: IMP-597, the bindings hook behind `SettingsAndSyncScreen`.
  */
 
-import React, { useCallback, useEffect, useId, useState } from 'react';
+import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 
-import { normalizeCurrencyCode, selectOpenTasks } from '../../domain/models';
+import { selectOpenTasks } from '../../domain/models';
 import type { SettingsAndSyncScreenProps, SettingsSectionId, SettingsSubunitId } from './settingsSyncTypes';
 import {
   SETTINGS_SECTION_IDS,
@@ -201,28 +201,15 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     }
   }, [openAddSpeciesOnMount, onConsumedOpenAddSpecies]);
 
+  // Keep the form's unsaved edits when another tab changes settings, and tell the user to reload.
+  const prevSettingsRef = useRef(settings);
   useEffect(() => {
-    setWorkspaceName(settings.workspaceName);
-    setBreederName(settings.breederName);
-    setBreederEmail(settings.breederEmail || '');
-    setBreederPhone(settings.breederPhone || '');
-    setBreederAddress(settings.breederAddress || '');
-    setBreederLocation(settings.breederLocation || '');
-    setBreederZip(settings.breederZip || '');
-    setBreederCountry(settings.breederCountry || '');
-    setBreederWebsite(settings.breederWebsite || '');
-    setShowcaseTagline(settings.showcaseTagline || '');
-    setPreferredUnit(settings.preferredUnit);
-    setCurrencyCode(normalizeCurrencyCode(settings.currencyCode, 'USD'));
-    setDefaultSpecies(settings.defaultSpecies);
-    setPinnedLandingSpecies(settings.pinnedLandingSpecies);
-    setDefaultGenerations(settings.defaultGenerations);
-    setImageOptimizationPreset(settings.imageOptimizationPreset || 'balanced');
-    setIncludePhotoOnPedigree(Boolean(settings.includePhotoOnPedigree));
-    setShowShowBreederTerms(settings.showShowBreederTerms !== false);
-    setBreederLogoDataUrl(safeSettingsLogoDataUrl);
-    setAutoOffloadRetiredToOpfs(Boolean(settings.autoOffloadRetiredToOpfs));
-    setEnableJudgeNotebook(Boolean(settings.enableJudgeNotebook));
+    const prevSettings = prevSettingsRef.current;
+    prevSettingsRef.current = settings;
+    if (prevSettings !== settings && !savedNotice) {
+      setSavedNotice(null);
+      setSavedError('Settings changed in another tab. Reload to see the latest values.');
+    }
   }, [settings]);
 
   useEffect(() => {

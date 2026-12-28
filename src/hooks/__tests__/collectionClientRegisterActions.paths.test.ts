@@ -142,6 +142,32 @@ const reservationDraft = (
   }) as Omit<AnimalReservation, 'id' | 'createdAt' | 'updatedAt'>;
 
 describe('collection client register failure and cascade edges', () => {
+  it('refuses stale and deleted client register records without writing', async () => {
+    const h = makeHarness({
+      clientContacts: [{ id: 'client-1', _rev: 2 } as ClientContact],
+      waitlistEntries: [{ id: 'wait-1', _rev: 2 } as WaitlistEntry],
+      animalReservations: [{ id: 'res-1', _rev: 2 } as AnimalReservation],
+    });
+
+    await expect(
+      h.actions.saveClientContact({ ...clientDraft(), id: 'client-1', _rev: 1 })
+    ).resolves.toBeNull();
+    await expect(
+      h.actions.saveWaitlistEntry({ ...waitlistDraft(), id: 'wait-1', _rev: 1 })
+    ).resolves.toBeNull();
+    await expect(
+      h.actions.saveAnimalReservation({ ...reservationDraft(), id: 'res-1', _rev: 1 })
+    ).resolves.toBeNull();
+    await expect(
+      h.actions.saveClientContact({ ...clientDraft(), id: 'deleted-client', _rev: 1 })
+    ).resolves.toBeNull();
+
+    expect(h.saved).toHaveLength(0);
+    expect(h.notify).toHaveBeenCalledWith(
+      'Not saved: this record changed in another tab. Reload and try again.'
+    );
+  });
+
   it('reports a failed client contact save with its failure label', async () => {
     const h = makeHarness();
     h.failing.add('saveClientContact');

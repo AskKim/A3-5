@@ -420,6 +420,7 @@ export function EconomicsLedgerScreen({
     const res = await ledgerSubmitLock.runLocked(() =>
       onSaveLedgerEntry({
         ...(ledgerDraft.id ? { id: ledgerDraft.id } : {}),
+        ...(ledgerDraft._rev !== undefined ? { _rev: ledgerDraft._rev } : {}),
         species: speciesProfile.name,
         dateIso: ledgerDraft.dateIso || todayDateIso(),
         entryType: ledgerDraft.entryType,
@@ -488,6 +489,7 @@ export function EconomicsLedgerScreen({
     const res = await procSubmitLock.runLocked(() =>
       onSaveProcessingLog({
         ...(procDraft.id ? { id: procDraft.id } : {}),
+        ...(procDraft._rev !== undefined ? { _rev: procDraft._rev } : {}),
         species: speciesProfile.name,
         title,
         status: procDraft.status,
@@ -535,6 +537,7 @@ export function EconomicsLedgerScreen({
     const res = await projectSubmitLock.runLocked(() =>
       onSaveYouthProjectBook({
         ...(projectDraft.id ? { id: projectDraft.id } : {}),
+        ...(projectDraft._rev !== undefined ? { _rev: projectDraft._rev } : {}),
         species: speciesProfile.name,
         organization: projectDraft.organization,
         projectTitle,

@@ -2,18 +2,9 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The herd list for one species, and the full profile page for a single animal.
- * PART 2 — FOR AI / DEVELOPERS:
- *
- * Species-Isolated Herd Registry & Dedicated Single-Animal Profile Screen (`Herd`).
- *
- * Strictly displays ONLY animals where `animal.species === activeData.speciesProfile.name`.
- * Features:
- * - Multi-select checkboxes + Bulk actions (Move to Archived, Restore to Active, Move Species, Delete)
- * - A status dropdown (Active by default, or Archived) that scopes the list, with live (N) counts
- *   on the category tabs inside it (Males, Females, Juniors, For Sale, and the alert tabs)
- * - Dedicated full-width Animal Page when inspecting/editing a specific animal
- * - Option to embed primary animal photo on printed .HTM / PDF pedigrees
+ * Herd registry and single-animal profile screen for one species: multi-select and bulk actions,
+ * status-filtered counts, the dedicated profile page, and the primary-photo print option.
+ * Strictly shows ONLY animals where `animal.species === activeData.speciesProfile.name`.
  */
 
 import {
@@ -380,7 +371,6 @@ export function HerdScreen({
     speciesProfile
   );
 
-  // Quick Cage-Side Care/Weight Log state
   const [
     showLogForm, setShowLogForm, editingCareLogId, setEditingCareLogId, editingCareLogBaseRevRef,
     logType, setLogType, logTitle, setLogTitle, logDateIso, setLogDateIso, logWeightInput,
@@ -702,7 +692,6 @@ export function HerdScreen({
           </button>
         </div>
       )}
-      {/* Dedicated Single Animal Profile View */}
       {activeAnimal ? (
         <AnimalProfileView
           deps={{
@@ -795,7 +784,6 @@ export function HerdScreen({
           }}
         />
       ) : (
-        /* Species-Isolated Herd List View with Multi-Select */
         <>
           <div className="max-sm:contents flex flex-col lg:flex-row lg:flex-wrap lg:items-center justify-between gap-2 lg:gap-3">
             <div className="herd-search max-sm:order-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 flex-1 min-w-[220px]">
@@ -1122,7 +1110,6 @@ export function HerdScreen({
             </div>
           </div>
 
-          {/* Sort and herd-view preferences save from the row above. */}
           <SaveFailureNotice scope="settings" />
 
           {hiddenFromActiveLabel && (
@@ -1131,7 +1118,6 @@ export function HerdScreen({
             </p>
           )}
 
-          {/* Carrier Trait Screening & Finder Strip */}
           <ModuleOwned moduleId="genetics" label="Herd Carrier Filter">
             <HerdCarrierFilter
               {...{
@@ -1145,7 +1131,6 @@ export function HerdScreen({
             />
           </ModuleOwned>
 
-          {/* Multi-Select Bulk Action Bar */}
           <HerdBulkActionBar
             {...{
             checkedIds: visibleCheckedIds,
@@ -1162,7 +1147,6 @@ export function HerdScreen({
             }}
           />
 
-          {/* Herd List Card */}
           <HerdListCard
             {...{
             allShownChecked,

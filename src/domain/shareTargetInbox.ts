@@ -15,14 +15,16 @@
  * animal or pedigree vocabulary here; it is generic hand-off plumbing.
  */
 
-/** Cache storage holding shared files until the app collects them. */
-export const SHARE_INBOX_CACHE = 'pedigree-share-inbox';
+export { SHARE_INBOX_CACHE } from './runtimeCacheNames';
 /** Key prefix; a suffix of 0..SHARE_INBOX_SLOTS-1 addresses one shared file. */
 export const SHARE_INBOX_PREFIX = '__shared-file-';
 /** A share sheet can hand over several files; more than this is truncated rather than rejected. */
 export const SHARE_INBOX_SLOTS = 3;
 /** Header carrying the percent-encoded original file name (a Cache key cannot hold it). */
 export const SHARE_INBOX_NAME_HEADER = 'x-shared-file-name';
+/** Caps for the share inbox, shared by the worker handler and the intake parser. */
+export const SHARE_INBOX_MAX_FILE_BYTES = 150 * 1024 * 1024;
+export const SHARE_INBOX_MAX_TOTAL_BYTES = 300 * 1024 * 1024;
 
 /** Absolute cache key for one slot; both sides must resolve it against the same base URL. */
 export function shareInboxKey(slot: number, baseUrl: string): string {

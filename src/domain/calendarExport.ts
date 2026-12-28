@@ -25,6 +25,7 @@ import {
   slugifySegment,
 } from '@engine/primitives/sanitization';
 import {
+  ACTIVE_PREBIRTH_STATUSES,
   addDaysIso,
   Animal,
   WorkspaceTask,
@@ -860,7 +861,7 @@ export function buildMultiSpeciesAgenda(params: {
   }
 
   for (const b of params.breedings) {
-    if (!['Planned', 'Bred', 'Palpated Positive'].includes(b.status)) continue;
+    if (!ACTIVE_PREBIRTH_STATUSES.has(b.status)) continue;
     if (linkedBirthBreedingIds.has(b.id)) continue;
     if (!isRealIsoCalendarDate(b.expectedDueDateIso)) continue;
     const spKey = (b.species || '').trim().toLowerCase();
