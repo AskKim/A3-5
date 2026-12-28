@@ -57,10 +57,6 @@ export {
 
 export type ExternalImporterBindings = ReturnType<typeof useExternalImporterBindings>;
 
-function externalImporterDraftKey(restoreAtIso: string | undefined): string {
-  return `external-importer:${restoreAtIso?.trim() || 'initial'}|review`;
-}
-
 interface ExternalImporterStagedFileMeta {
   fileName: string;
   byteLength: number;
@@ -177,7 +173,7 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
   ] = useExternalImporterSetup(snapshot, activeSpeciesName, availablePlatformIds);
 
   const platformBridge = usePlatformBridge();
-  const reviewDraftKey = externalImporterDraftKey(snapshot.settings.lastRestoreMeta?.restoredAtIso);
+  const reviewDraftKey = `external-importer:${snapshot.settings.lastRestoreMeta?.restoredAtIso?.trim() || 'initial'}|review`;
   const [restoredDraft] = useState(() => readExternalImporterReviewDraft(reviewDraftKey));
   const [restoredFileSizes] = useState<Record<string, number>>(() =>
     Object.fromEntries(

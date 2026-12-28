@@ -23,7 +23,6 @@ export type BreedingTaskOutcomeUndo = Pick<
   | 'actualBirthDateIso'
   | 'liveCount'
   | 'stillbornCount'
-  | 'fosteredCount'
   | 'weanedCount'
   | 'weanedDateIso'
 >;

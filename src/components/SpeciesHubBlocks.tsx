@@ -199,7 +199,6 @@ function outcomeBeforeCheckoff(breeding: BreedingRecord): BreedingTaskOutcomeUnd
     actualBirthDateIso: breeding.actualBirthDateIso,
     liveCount: breeding.liveCount,
     stillbornCount: breeding.stillbornCount,
-    fosteredCount: breeding.fosteredCount,
     weanedCount: breeding.weanedCount,
     weanedDateIso: breeding.weanedDateIso,
   };
@@ -214,9 +213,29 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
   );
   const { taskFilter, taskViewMode, taskToggleLock, visibleTasks, tasks, today, store } = deps;
   const [heldDoneTasks, setHeldDoneTasks] = useState<Record<string, SpeciesHubBlockDeps['visibleTasks'][number]>>({});
-  const [heldUndoOutcomes, setHeldUndoOutcomes] = useState<Record<string, BreedingTaskOutcomeUndo>>({});
+  const heldUndoOutcomesRef = useRef<Record<string, BreedingTaskOutcomeUndo>>({});
   const [releasedDoneTaskIds, setReleasedDoneTaskIds] = useState<Set<string>>(new Set());
   const [taskNoticeTaskId, setTaskNoticeTaskId] = useState<string | null>(null);
+  const dropHeldTask = (taskId: string) => {
+    setHeldDoneTasks((prev) => {
+      const next = { ...prev };
+      delete next[taskId];
+      return next;
+    });
+    delete heldUndoOutcomesRef.current[taskId];
+  };
+  const holdCompletedTask = (
+    task: SpeciesHubBlockDeps['visibleTasks'][number],
+    previousOutcome?: BreedingTaskOutcomeUndo
+  ) => {
+    setReleasedDoneTaskIds((prev) => {
+      const next = new Set(prev);
+      next.delete(task.id);
+      return next;
+    });
+    setHeldDoneTasks((prev) => ({ ...prev, [task.id]: { ...task, completed: true } }));
+    if (previousOutcome) heldUndoOutcomesRef.current[task.id] = previousOutcome;
+  };
   const [palpationChoiceTaskId, setPalpationChoiceTaskId] = useState<string | null>(null);
   const heldDoneTasksRef = useRef(heldDoneTasks);
   heldDoneTasksRef.current = heldDoneTasks;
@@ -264,7 +283,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
       });
     }
     setHeldDoneTasks({});
-    setHeldUndoOutcomes({});
+    heldUndoOutcomesRef.current = {};
     setTaskNoticeTaskId(null);
     setPalpationChoiceTaskId(null);
     taskNotice.dismiss();
@@ -278,12 +297,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
       delete next[taskNoticeTaskId];
       return next;
     });
-    setHeldUndoOutcomes((prev) => {
-      if (!(taskNoticeTaskId in prev)) return prev;
-      const next = { ...prev };
-      delete next[taskNoticeTaskId];
-      return next;
-    });
+    delete heldUndoOutcomesRef.current[taskNoticeTaskId];
     setReleasedDoneTaskIds((prev) => {
       if (prev.has(taskNoticeTaskId)) return prev;
       const next = new Set(prev);
@@ -785,24 +799,13 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                                       ? tasks.find((row) => row.id === t.id)
                                       : t;
                                     if (wasDone && !liveTask) {
-                                      setHeldDoneTasks((prev) => {
-                                        if (!(t.id in prev)) return prev;
-                                        const next = { ...prev };
-                                        delete next[t.id];
-                                        return next;
-                                      });
-                                      setHeldUndoOutcomes((prev) => {
-                                        if (!(t.id in prev)) return prev;
-                                        const next = { ...prev };
-                                        delete next[t.id];
-                                        return next;
-                                      });
+                                      dropHeldTask(t.id);
                                       setTaskNoticeTaskId((prev) => (prev === t.id ? null : prev));
                                       taskNotice.dismiss();
                                       return;
                                     }
                                     const targetTask = liveTask ?? t;
-                                    const heldOutcome = wasDone ? heldUndoOutcomes[t.id] : undefined;
+                                    const heldOutcome = wasDone ? heldUndoOutcomesRef.current[t.id] : undefined;
                                     const res = heldOutcome
                                       ? await store.completeBreedingTaskWithOutcome(targetTask, {
                                           kind: 'undo_recorded',
@@ -818,17 +821,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                                       return;
                                     }
                                     if (wasDone) {
-                                      setHeldDoneTasks((prev) => {
-                                        const next = { ...prev };
-                                        delete next[t.id];
-                                        return next;
-                                      });
-                                      setHeldUndoOutcomes((prev) => {
-                                        if (!(t.id in prev)) return prev;
-                                        const next = { ...prev };
-                                        delete next[t.id];
-                                        return next;
-                                      });
+                                      dropHeldTask(t.id);
                                       setReleasedDoneTaskIds((prev) => {
                                         if (!prev.has(t.id)) return prev;
                                         const next = new Set(prev);
@@ -839,22 +832,8 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                                       taskNotice.dismiss();
                                       return;
                                     }
-                                    setHeldUndoOutcomes((prev) => {
-                                      if (!(t.id in prev)) return prev;
-                                      const next = { ...prev };
-                                      delete next[t.id];
-                                      return next;
-                                    });
-                                    setReleasedDoneTaskIds((prev) => {
-                                      if (!prev.has(t.id)) return prev;
-                                      const next = new Set(prev);
-                                      next.delete(t.id);
-                                      return next;
-                                    });
-                                    setHeldDoneTasks((prev) => ({
-                                      ...prev,
-                                      [t.id]: { ...t, completed: true },
-                                    }));
+                                    delete heldUndoOutcomesRef.current[t.id];
+                                    holdCompletedTask(t);
                                     setTaskNoticeTaskId(t.id);
                                     taskNotice.showSuccess(
                                       localSaveNotice(`Done: ${displayTitle}.`)
@@ -896,20 +875,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                                           });
                                           if (res !== false) {
                                             setPalpationChoiceTaskId(null);
-                                            setReleasedDoneTaskIds((prev) => {
-                                              if (!prev.has(t.id)) return prev;
-                                              const next = new Set(prev);
-                                              next.delete(t.id);
-                                              return next;
-                                            });
-                                            setHeldDoneTasks((prev) => ({
-                                              ...prev,
-                                              [t.id]: { ...t, completed: true },
-                                            }));
-                                            setHeldUndoOutcomes((prev) => ({
-                                              ...prev,
-                                              [t.id]: previousOutcome,
-                                            }));
+                                            holdCompletedTask(t, previousOutcome);
                                             setTaskNoticeTaskId(t.id);
                                             const prior =
                                               previous && previous !== result
@@ -1035,22 +1001,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                                       0,
                                       Math.round(Number(quickStillbornCount) || 0)
                                     );
-                                    setReleasedDoneTaskIds((prev) => {
-                                      if (!prev.has(t.id)) return prev;
-                                      const next = new Set(prev);
-                                      next.delete(t.id);
-                                      return next;
-                                    });
-                                    setHeldDoneTasks((prev) => ({
-                                      ...prev,
-                                      [t.id]: { ...t, completed: true },
-                                    }));
-                                    if (previousOutcome) {
-                                      setHeldUndoOutcomes((prev) => ({
-                                        ...prev,
-                                        [t.id]: previousOutcome,
-                                      }));
-                                    }
+                                    holdCompletedTask(t, previousOutcome);
                                     setTaskNoticeTaskId(t.id);
                                     taskNotice.showSuccess(
                                       localSaveNotice(
@@ -1096,22 +1047,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                                     });
                                     if (res !== false) {
                                       setActiveWeanCheckoffTaskId(null);
-                                      setReleasedDoneTaskIds((prev) => {
-                                        if (!prev.has(t.id)) return prev;
-                                        const next = new Set(prev);
-                                        next.delete(t.id);
-                                        return next;
-                                      });
-                                      setHeldDoneTasks((prev) => ({
-                                        ...prev,
-                                        [t.id]: { ...t, completed: true },
-                                      }));
-                                      if (previousOutcome) {
-                                        setHeldUndoOutcomes((prev) => ({
-                                          ...prev,
-                                          [t.id]: previousOutcome,
-                                        }));
-                                      }
+                                      holdCompletedTask(t, previousOutcome);
                                       setTaskNoticeTaskId(t.id);
                                       taskNotice.showSuccess(
                                         localSaveNotice(

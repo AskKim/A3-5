@@ -57,12 +57,8 @@ export function useHerdScreenInteraction(
         const idPart = entry.key.slice(keyPrefix.length);
         if (idPart === 'new') return true;
         const animal = animals.find((item) => item.id === idPart);
-        if (!animal) return false;
-        if (animal.deletedAtIso) {
-          clearFormDraft(entry.key);
-          return false;
-        }
-        return true;
+        if (animal?.deletedAtIso) clearFormDraft(entry.key);
+        return Boolean(animal && !animal.deletedAtIso);
       }
     );
     const newest = drafts[0];
@@ -93,7 +89,7 @@ export function useHerdScreenInteraction(
     }
     const animal = animals.find((item) => item.id === pendingAnimalDraft.animalId);
     if (!animal || animal.deletedAtIso) {
-      if (animal?.deletedAtIso) clearFormDraft(pendingAnimalDraft.key);
+      if (animal) clearFormDraft(pendingAnimalDraft.key);
       refreshPendingAnimalDraft();
       return;
     }

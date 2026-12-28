@@ -600,7 +600,6 @@ function clearRemovedAnimalDrafts(
   current: WorkspaceSnapshot,
   removedAnimalIds: ReadonlySet<string>
 ): void {
-  if (removedAnimalIds.size === 0) return;
   const restoreAtIso = current.settings.lastRestoreMeta?.restoredAtIso;
   for (const animal of current.animals) {
     if (removedAnimalIds.has(animal.id)) {
