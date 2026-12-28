@@ -51,7 +51,7 @@ export function emptyCalendarKindFor(text: string): EmptyCalendarKind {
   return /\bBEGIN:VCALENDAR\b/i.test(text) ? 'calendar-no-events' : 'not-calendar';
 }
 
-export function formatCalendarAnimalLabel(animal: Animal | undefined): string {
+function formatCalendarAnimalLabel(animal: Animal | undefined): string {
   if (!animal) return '';
   const tattoo = animal.tattoo ? ` · ${animal.tattoo}` : '';
   return `${animal.name || '(unnamed)'}${tattoo}`;

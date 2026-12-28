@@ -84,7 +84,7 @@ export const stampOrFileStamp = (v: unknown, fileStamp: string): string =>
   typeof v === 'string' && v.trim() ? v.trim() : fileStamp;
 
 /** Reads a backup format tag only when it is one the app writes. */
-export const readBackupFormat = (v: unknown): 'zip' | 'sqlite' | 'json' | undefined =>
+const readBackupFormat = (v: unknown): 'zip' | 'sqlite' | 'json' | undefined =>
   v === 'zip' || v === 'sqlite' || v === 'json' ? v : undefined;
 
 /** Validates `lastBackupMeta` from a backup file; an invalid shape is ignored, not invented. */

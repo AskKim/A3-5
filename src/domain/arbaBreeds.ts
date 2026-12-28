@@ -21,7 +21,7 @@
 const ARBA_BROKEN_PREFIX = 'Broken';
 
 /** ARBA show class counts: a four-class breed has Pre-Junior, Junior and Senior; a six-class breed adds Intermediate. */
-export type ShowClassCount = 4 | 6;
+type ShowClassCount = 4 | 6;
 
 /**
  * The 19 six-class rabbit breeds in the ARBA Official Breed ID Guide (January 2026), "Four or Six

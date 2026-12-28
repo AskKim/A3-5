@@ -19,11 +19,11 @@ const SHARED_CLASS_3 = 'text-[var(--workspace-muted)] hover:text-[var(--workspac
 const SHARED_CLASS_4 = 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] font-semibold';
 
 /** The `qr-codes` plugin's host switch: the QR layout and QR toggle in the batch print bar. */
-export interface QrCodesProps {
+interface QrCodesProps {
   readonly qrCodesEnabled: boolean;
 }
 
-export interface BatchPrintPanelProps extends QrCodesProps {
+interface BatchPrintPanelProps extends QrCodesProps {
   batchAnimalCount?: number;
   batchPageCount?: number;
   batchPhotoHydrating?: boolean;

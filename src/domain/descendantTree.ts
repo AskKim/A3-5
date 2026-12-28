@@ -25,12 +25,12 @@ import {
 import { buildPrintFileName } from './printPageBox';
 
 /** Deepest descendant generation the chart will follow below the root. */
-export const MAX_DESCENDANT_DEPTH = 4;
+const MAX_DESCENDANT_DEPTH = 4;
 
 /** Most descendant nodes the printed poster shows before it adds the honest total note. */
-export const MAX_PRINTED_DESCENDANT_NODES = 100;
+const MAX_PRINTED_DESCENDANT_NODES = 100;
 
-export interface DescendantTreeOptions {
+interface DescendantTreeOptions {
   /** Generations below the root, clamped to 1–4. Default 4. */
   readonly maxDepth?: number;
   /** Keep archived, sold and deceased descendants (default true). */
@@ -52,7 +52,7 @@ export interface DescendantNode {
   readonly children: DescendantNode[];
 }
 
-export interface DescendantTreeTotals {
+interface DescendantTreeTotals {
   readonly children: number;
   readonly grandchildren: number;
   /** Every descendant node in the counted tree, across all generations. */
@@ -78,7 +78,7 @@ export interface DescendantPosterDocument {
   readonly tree: DescendantTree;
 }
 
-export interface DescendantPosterOptions extends DescendantTreeOptions {
+interface DescendantPosterOptions extends DescendantTreeOptions {
   readonly workspaceName?: string;
   readonly speciesName?: string;
   readonly printedOnIso?: string;

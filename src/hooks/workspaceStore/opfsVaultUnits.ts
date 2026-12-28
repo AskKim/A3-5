@@ -22,7 +22,7 @@ import { runMutation } from './slicePorts';
 
 export type { OpfsVaultStoragePort };
 
-export const OPFS_VAULT_STORAGE_PORT: OpfsVaultStoragePort = {
+const OPFS_VAULT_STORAGE_PORT: OpfsVaultStoragePort = {
   isOpfsSupported,
   saveRollingSnapshotBackup,
   saveOpfsVaultBackup,

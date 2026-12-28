@@ -32,7 +32,7 @@ import {
 export { READ_ONLY_SAFE_MODE_MESSAGE };
 
 /** The feature's own module id; it ships `hidden` in `MODULE_STATUS`. */
-export const READ_ONLY_SAFE_MODE_MODULE_ID = 'read-only-safe-mode' as const;
+const READ_ONLY_SAFE_MODE_MODULE_ID = 'read-only-safe-mode' as const;
 
 /** Thrown when a guarded write is refused because Read-Only Safe Mode is active. */
 export class ReadOnlySafeModeError extends Error {

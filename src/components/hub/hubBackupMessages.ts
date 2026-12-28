@@ -9,7 +9,7 @@ import type { PreRestoreArchiveInspection } from '../../domain/archiveInspector'
 import { isQuotaExceededError, reportStorageWriteFailure } from '../../app/ports/storageProtection';
 import { hasJsonMagic, hasZipMagic, sanitizeFileName } from '../../domain/inputSanitization';
 
-export const ENCRYPTION_PASSPHRASE_MIN_MESSAGE =
+const ENCRYPTION_PASSPHRASE_MIN_MESSAGE =
   'Enter an encryption passphrase of at least 8 characters before exporting an encrypted backup.';
 
 export function backupPassphraseMissing(

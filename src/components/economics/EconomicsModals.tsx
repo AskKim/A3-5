@@ -54,7 +54,7 @@ import type { Animal, BreedingRecord, FeedBatch, SpeciesProfile } from '../../do
 import { formatYouthBooksLabel } from './EconomicsHeaderBar';
 import type { Youth4hBooksProps, YouthFfaBooksProps } from './EconomicsHeaderBar';
 
-export interface EconomicsModalsProps extends Youth4hBooksProps, YouthFfaBooksProps {
+interface EconomicsModalsProps extends Youth4hBooksProps, YouthFfaBooksProps {
   animals: Animal[];
   breedings: BreedingRecord[];
   currencyCode: string;

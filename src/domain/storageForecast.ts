@@ -19,7 +19,7 @@
  */
 
 export const STORAGE_FORECAST_MAX_SAMPLES = 30;
-export const STORAGE_FORECAST_TOP_CONTRIBUTORS = 5;
+const STORAGE_FORECAST_TOP_CONTRIBUTORS = 5;
 export const STORAGE_FORECAST_QUOTA_UNAVAILABLE_LABEL =
   'Storage quota unavailable in this browser. Use Backup Copies to free space.';
 export const STORAGE_FORECAST_NOT_ENOUGH_HISTORY_LABEL = 'Not enough growth history yet';
@@ -70,7 +70,7 @@ export interface StorageForecast {
 }
 
 /** Input to `computeStorageForecast`. */
-export interface StorageForecastInput {
+interface StorageForecastInput {
   readonly samples: readonly StorageForecastSample[];
   readonly quotaBytes: number;
   readonly nowIso: string;

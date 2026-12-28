@@ -28,7 +28,7 @@ export const STALE_RECORD_SAVE_NOTICE =
   'Not saved: this record changed in another tab. Reload and try again.';
 
 /** The stored row fields a revision guard compares. */
-export interface RevisionGuardRecord {
+interface RevisionGuardRecord {
   _rev?: number;
 }
 

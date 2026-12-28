@@ -45,12 +45,12 @@ export const browserIdeasBacklogPort: IdeasBacklogPort = {
 const IdeasBacklogContext = createContext<IdeasBacklogPort>(browserIdeasBacklogPort);
 
 /** Reads the port; the injected provider wins, otherwise the offline browser store is used. */
-export function useIdeasBacklogPort(): IdeasBacklogPort {
+function useIdeasBacklogPort(): IdeasBacklogPort {
   return useContext(IdeasBacklogContext);
 }
 
 /** Injects a different captured-ideas backlog (tests, alternate host shells). */
-export function IdeasBacklogPortProvider({
+function IdeasBacklogPortProvider({
   value,
   children,
 }: {

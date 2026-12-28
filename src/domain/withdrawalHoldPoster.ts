@@ -53,7 +53,7 @@ export interface WithdrawalHoldPosterRow {
   readonly statusLabel: string;
 }
 
-export interface WithdrawalHoldPosterInput {
+interface WithdrawalHoldPosterInput {
   readonly animals: readonly Animal[];
   readonly careLogs: readonly CareLog[];
   readonly speciesName: string;
@@ -64,7 +64,7 @@ export interface WithdrawalHoldPosterInput {
   readonly appName?: string;
 }
 
-export interface WithdrawalHoldPosterDocument {
+interface WithdrawalHoldPosterDocument {
   readonly title: string;
   readonly filename: string;
   readonly html: string;
