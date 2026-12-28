@@ -28,6 +28,8 @@ export const geneticsRoute = {
       activeData={activeSpeciesData}
       onBackToHub={() => navigate('dashboard')}
       onOpenBreeding={() => navigate('breeding')}
+      onGoToHerd={() => navigate('herd')}
+      onAddRabbit={() => navigate('herd')}
     />
   ),
 } as const satisfies RouteView;

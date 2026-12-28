@@ -76,6 +76,8 @@ interface GrowthAndSurvivalLabProps {
     curve: TargetWeightPoint[]
   ) => Promise<boolean> | boolean;
   onOpenBreedingOutcome?: (record: BreedingRecord) => void;
+  onGoToHerd?: () => void;
+  onOpenHerd?: () => void;
 }
 
 type LabTab = 'growth' | 'survival';
@@ -88,7 +90,10 @@ export function GrowthAndSurvivalLab({
   onConsumePreselectedAnimalIds,
   onSaveTargetWeightCurve,
   onOpenBreedingOutcome,
+  onGoToHerd,
+  onOpenHerd,
 }: GrowthAndSurvivalLabProps) {
+  const openHerd = onGoToHerd ?? onOpenHerd;
   const { speciesProfile, animals, breedings, careLogs } = activeData;
   const sectionRef = useRef<HTMLElement | null>(null);
   const baseId = useId();
@@ -652,6 +657,7 @@ export function GrowthAndSurvivalLab({
               applyPresetSelection={applyPresetSelection}
               toggleAnimalSelection={toggleAnimalSelection}
               unit={unit}
+              onGoToHerd={openHerd}
             />
 
             <GrowthTargetCurveEditor
@@ -739,6 +745,7 @@ export function GrowthAndSurvivalLab({
               growthHitTargets={growthHitTargets}
               showTargetCurve={showTargetCurve}
               cohortBenchmarkOn={cohortBenchmarkOn}
+              onGoToHerd={openHerd}
             />
 
             {(seriesWithoutBirthDate.length > 0 || seriesWithNoWeights.length > 0) && (
@@ -785,6 +792,7 @@ export function GrowthAndSurvivalLab({
           careLogs={careLogs}
           unit={unit}
           onOpenBreedingOutcome={onOpenBreedingOutcome}
+          onGoToHerd={openHerd}
           survivalRole={survivalRole}
           setSurvivalRole={setSurvivalRole}
           seasonFilter={seasonFilter}
