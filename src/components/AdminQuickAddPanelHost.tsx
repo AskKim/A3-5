@@ -15,7 +15,7 @@ import { buildAdminQuickAddServices } from '../app/adminViewHost';
 import { AdminQuickAddPanel } from './AdminQuickAddPanel';
 import type { AdminQuickAddPanelProps } from './AdminQuickAddPanel';
 
-export type AdminQuickAddPanelHostProps = Omit<AdminQuickAddPanelProps, 'services'>;
+type AdminQuickAddPanelHostProps = Omit<AdminQuickAddPanelProps, 'services'>;
 
 const ADMIN_QUICK_ADD_SERVICES = buildAdminQuickAddServices();
 

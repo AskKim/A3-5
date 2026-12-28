@@ -14,7 +14,7 @@
  * cache on the origin.
  */
 
-export interface DeploymentCachePartition {
+interface DeploymentCachePartition {
   readonly matching: string[];
   readonly skipped: string[];
 }

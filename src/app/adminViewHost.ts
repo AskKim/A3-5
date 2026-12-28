@@ -215,7 +215,7 @@ export function buildAdminQuickAddServices(
 }
 
 /** Quick-add pack filename, URL, cache reader and downloader for the Installer builds page. */
-export function buildAdminQuickAddPackServices(): AdminQuickAddPackServices {
+function buildAdminQuickAddPackServices(): AdminQuickAddPackServices {
   const packUrl = adminQuickAddPackUrl(import.meta.env.BASE_URL);
   return {
     filename: ADMIN_QUICK_ADD_PACK_FILENAME,
@@ -287,7 +287,7 @@ export function buildAdminPluginProps(): AdminPluginProps {
 }
 
 /** Test helper for resetting the host module overrides before a render. */
-export function resetAdminHiderHelperOverridesForTest(): void {
+function resetAdminHiderHelperOverridesForTest(): void {
   clearSandboxModuleOverrides();
   resetSandboxModuleOverridesCache();
 }

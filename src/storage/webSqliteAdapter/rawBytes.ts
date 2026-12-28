@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Exports, inspects and imports the whole local database file as bytes, with a seal check, and can reset the connection or rebuild the database empty.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Raw byte seam for `WebSqliteAdapter`: sealed SQLite export, validated preview, import with rollback on write failure, duplicate-mirror release, connection reset and clean rebuild.
  */
 
 import {

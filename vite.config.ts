@@ -1173,7 +1173,10 @@ export default defineConfig(() => {
               },
               {
                 name: 'domain-backups',
-                test: /[\\/]src[\\/]domain[\\/](syncAndExports(?:[\\/](?!thermalCageCard\.ts$)[A-Za-z0-9]+)?|syncExportBuilders|backupVault|backupVaultMerge)\.ts$/,
+                // The backup parser joins this chunk: the Shows transfer planner reads shows through
+                // the same parser, and left alone that second importer split the parser into an
+                // extra chunk.
+                test: /[\\/]src[\\/]domain[\\/](syncAndExports(?:[\\/](?!thermalCageCard\.ts$)[A-Za-z0-9]+)?|syncExportBuilders|backupVault|backupVaultMerge|workspaceBackupParsing(?:[\\/][A-Za-z0-9]+)?)\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 12,
               },

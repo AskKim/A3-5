@@ -356,7 +356,7 @@ export function getPrintCardLabels(locale?: string | PrintCardLanguage | null): 
   return out;
 }
 
-export interface PrintCardLocalizationInput {
+interface PrintCardLocalizationInput {
   readonly lang?: string | null;
   readonly labels?: Partial<PrintCardLabels> | null;
 }

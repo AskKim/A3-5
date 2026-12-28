@@ -19,23 +19,23 @@ import type { Animal, AnimalStatus, CareLog, CareLogType, WeightUnit } from './m
 import { ANIMAL_STATUSES, CARE_LOG_TYPES } from './models';
 import { getWeightInputError, parseWeightInputToGrams } from './models/weightInput';
 
-export type BulkHerdUpdateAction = 'assignCage' | 'setStatus' | 'logGroupWeightOrCare';
+type BulkHerdUpdateAction = 'assignCage' | 'setStatus' | 'logGroupWeightOrCare';
 
 /** The only animal fields a bulk update may ever change. */
-export type BulkAnimalChanges = Partial<
+type BulkAnimalChanges = Partial<
   Pick<Animal, 'cageLocation' | 'status' | 'forSale'>
 >;
 
 /** A care-log draft in the exact shape the existing single-entry care writer accepts. */
-export type BulkCareLogDraft = Omit<CareLog, 'id' | 'createdAt' | 'updatedAt'>;
+type BulkCareLogDraft = Omit<CareLog, 'id' | 'createdAt' | 'updatedAt'>;
 
-export interface BulkAnimalPatch {
+interface BulkAnimalPatch {
   animalId: string;
   animalName: string;
   changes: BulkAnimalChanges;
 }
 
-export interface BulkCareLogPatch {
+interface BulkCareLogPatch {
   animalId: string;
   animalName: string;
   draft: BulkCareLogDraft;
@@ -46,19 +46,19 @@ interface BulkSelectionInput {
   animalIds: readonly string[];
 }
 
-export interface BulkCageUpdateInput extends BulkSelectionInput {
+interface BulkCageUpdateInput extends BulkSelectionInput {
   action: 'assignCage';
   cageLocation: string;
 }
 
-export interface BulkStatusUpdateInput extends BulkSelectionInput {
+interface BulkStatusUpdateInput extends BulkSelectionInput {
   action: 'setStatus';
   status: AnimalStatus;
   /** `undefined` leaves the For Sale flag alone. */
   forSale?: boolean | undefined;
 }
 
-export interface BulkCareLogInput extends BulkSelectionInput {
+interface BulkCareLogInput extends BulkSelectionInput {
   action: 'logGroupWeightOrCare';
   species?: string | undefined;
   type: CareLogType;
@@ -69,7 +69,7 @@ export interface BulkCareLogInput extends BulkSelectionInput {
   notes?: string | undefined;
 }
 
-export type BulkHerdUpdateInput =
+type BulkHerdUpdateInput =
   | BulkCageUpdateInput
   | BulkStatusUpdateInput
   | BulkCareLogInput;

@@ -11,7 +11,7 @@ import type { BackupSyncStatus } from '../../app/ports/localSyncChannels';
 import type { LanP2pSessionController, LanP2pSessionState } from '../../app/ports/p2pLanChannel';
 import { SHARED_CLASS_1, SHARED_CLASS_3, SHARED_CLASS_6, SHARED_CLASS_7, SHARED_CLASS_8, SHARED_CLASS_9, SHARED_CLASS_10 } from './shared';
 
-export interface SchedulerGanttP2pDrawerProps {
+interface SchedulerGanttP2pDrawerProps {
   p2pSyncEnabled: boolean;
   showP2pDrawer: boolean;
   setShowP2pDrawer: (v: boolean | ((prev: boolean) => boolean)) => void;

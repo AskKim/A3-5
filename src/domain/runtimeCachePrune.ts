@@ -26,24 +26,24 @@ export const RUNTIME_CACHE_NAMES = [
   'ocr-engine',
 ] as const;
 
-export type RuntimeCacheName = (typeof RUNTIME_CACHE_NAMES)[number];
+type RuntimeCacheName = (typeof RUNTIME_CACHE_NAMES)[number];
 
 /** `null` means the name itself carries the build hash; a string is the expected SHA-256. */
-export type RuntimeCacheShipped = Readonly<Record<string, string | null>>;
+type RuntimeCacheShipped = Readonly<Record<string, string | null>>;
 
 export interface RuntimeCacheManifest {
   readonly version: 1;
   readonly caches: Readonly<Record<RuntimeCacheName, RuntimeCacheShipped>>;
 }
 
-export interface RuntimeCacheEntry {
+interface RuntimeCacheEntry {
   /** Path relative to the worker scope, e.g. `assets/DevelopmentRouteView-a1b2.js`. */
   readonly name: string;
   /** SHA-256 of the cached response body, needed only for content-checked (OCR) entries. */
   readonly contentHash?: string | null;
 }
 
-export interface RuntimeCachePrunePlan {
+interface RuntimeCachePrunePlan {
   /** True when the list was unusable: delete the whole cache, as before per-entry pruning. */
   readonly deleteAll: boolean;
   readonly keep: readonly string[];

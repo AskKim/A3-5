@@ -109,13 +109,13 @@ export const MODULE_SHARED_CODE: Readonly<Partial<Record<AppModuleId, SharedModu
     'qr-codes': {
       reason:
         'The QR matrix and the animal deep-link payload are rendered inside the cage-card, pedigree and binder documents, so the QR launchers leave while the shared codec and payload stay.',
-      keptBy: ['src/domain/batchPrint.ts', 'src/domain/syncAndExports/thermalCageCard.ts'],
+      keptBy: ['src/domain/batchPrint/index.ts', 'src/domain/syncAndExports/thermalCageCard.ts'],
     },
     'cage-cards': {
       reason:
         'The cage, hutch and pen card builders are the batch-print and print-preview document code the pedigree sheets also use — and the QR card buttons keep printing through them on `qr-codes` — so the plain launchers leave while the builders stay.',
       keptBy: [
-        'src/domain/batchPrint.ts',
+        'src/domain/batchPrint/index.ts',
         'src/domain/syncAndExports/thermalCageCard.ts',
         'src/components/print-preview/BatchPrintPanel.tsx',
       ],

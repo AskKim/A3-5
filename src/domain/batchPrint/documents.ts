@@ -1,34 +1,18 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
- *
- * PART 1 — FOR HUMANS: Builds many printable documents in one pass - pedigrees, cage cards - as files you can print or save as PDF.
- * PART 2 — FOR AI / DEVELOPERS:
- *
- * Pure TypeScript Batch Print Engine (`src/domain/batchPrint.ts`).
- *
- * Generates single-pass, self-contained printable `.HTM` / Print-to-PDF documents from
- * multi-selected herd animals across four breeder-ready formats:
- *   1. `cage_cards`        — 8-Up US Letter Kennel / Cage Cards (2x4 grid, optional cut guides)
- *   2. `stacked_pedigrees` — Stacked Formal Pedigrees (1 per landscape page, 3–6G)
- *   3. `mini_pedigree_4up` — 1/4-Page (4-Up) Compact 3-Generation Mini Pedigree Sheets (2x2)
- *   4. `photo_cards_4x6`   — 3-Generation 4x6 Photo Cards (2-Up Letter cardstock or Direct 4x6)
- *
- * CROSS-PLATFORM MIGRATION GUARDRAIL:
- * 100% pure TypeScript string builder with zero browser DOM (`window`, `document`) calls
- * so identical printable HTML documents run on Web PWA, Android WebView, and React Native / Expo.
  */
 
-import { buildPedigreeSubjectGenetics, formatCompactCarrierDisclosure } from './carrierGenetics';
-import { renderPedigreeAncestorCell } from './pedigreeAncestorCell';
-import { formatGenotypeArray } from './geneticsEngine';
-import { formatGrandChampionNumber } from './grandChampionLabel';
-import { formatLegCount } from './showResults';
+import { buildPedigreeSubjectGenetics, formatCompactCarrierDisclosure } from '../carrierGenetics';
+import { renderPedigreeAncestorCell } from '../pedigreeAncestorCell';
+import { formatGenotypeArray } from '../geneticsEngine';
+import { formatGrandChampionNumber } from '../grandChampionLabel';
+import { formatLegCount } from '../showResults';
 import {
   escapeSafeHtml as escapeHtml,
   sanitizeSafeRasterImageDataUrl,
   slugifySegment,
-} from './inputSanitization';
+} from '../inputSanitization';
 import {
   Animal,
   WorkspaceSettings,
@@ -44,249 +28,21 @@ import {
   SpeciesProfile,
   todayDateIso,
   WeightUnit,
-} from './models';
+} from '../models';
 import {
   buildPedigreeSlots,
   buildSpeciesHerdMap,
   createSpeciesCoiEvaluator,
   PedigreeSlot,
-} from './pedigreeCalculator';
-import { buildAnimalProfileDeepLink, renderQrSvg } from './qrCode';
+} from '../pedigreeCalculator';
+import { buildAnimalProfileDeepLink, renderQrSvg } from '../qrCode';
 import { defaultHtmlMetaTags, renderHtmlDocument } from '@engine/render/htmlDocument';
 
-type BatchPrintLayout =
-  | 'cage_cards'
-  | 'qr_cards'
-  | 'stacked_pedigrees'
-  | 'mini_pedigree_4up'
-  | 'photo_cards_4x6';
-
-type PhotoCardPaperMode = 'letter_2up' | 'photo_4x6';
-
-interface BatchPrintLayoutSpec {
-  id: BatchPrintLayout;
-  label: string;
-  shortLabel: string;
-  description: string;
-  itemsPerPage: number;
-  supportsGenerations: boolean;
-  supportsCutLines: boolean;
-  supportsPaperMode: boolean;
-  supportsBreederFooter: boolean;
-  supportsQrCode: boolean;
-  prefersFullResPhotos: boolean;
-}
-
-export const BATCH_PRINT_LAYOUTS: ReadonlyArray<BatchPrintLayoutSpec> = [
-  {
-    id: 'cage_cards',
-    label: 'Cage / Kennel Cards (8-Up)',
-    shortLabel: 'Cage Cards (8-Up)',
-    description: '8 kennel/hutch cards per Letter page (2×4 grid) with optional scannable QR profile codes.',
-    itemsPerPage: 8,
-    supportsGenerations: false,
-    supportsCutLines: true,
-    supportsPaperMode: false,
-    supportsBreederFooter: false,
-    supportsQrCode: true,
-    prefersFullResPhotos: false,
-  },
-  {
-    id: 'qr_cards',
-    label: 'QR Cage Cards (8-Up)',
-    shortLabel: 'QR Cards (8-Up)',
-    description: '8 scannable QR cards per Letter page (2×4 grid); the QR code is always on for this layout.',
-    itemsPerPage: 8,
-    supportsGenerations: false,
-    supportsCutLines: true,
-    supportsPaperMode: false,
-    supportsBreederFooter: false,
-    supportsQrCode: true,
-    prefersFullResPhotos: false,
-  },
-  {
-    id: 'mini_pedigree_4up',
-    label: '1/4-Page Mini Pedigrees (4-Up)',
-    shortLabel: '4-Up Mini Sheets',
-    description: '4 compact 3-generation pedigrees per landscape sheet for auctions & sale folders.',
-    itemsPerPage: 4,
-    supportsGenerations: false,
-    supportsCutLines: true,
-    supportsPaperMode: false,
-    supportsBreederFooter: true,
-    supportsQrCode: false,
-    prefersFullResPhotos: false,
-  },
-  {
-    id: 'photo_cards_4x6',
-    label: '3-Gen 4×6 Photo Cards',
-    shortLabel: '4×6 Photo Cards',
-    description: 'Portrait + 3-generation pedigree cards sized 6"×4" (2-up Letter or direct 4×6).',
-    itemsPerPage: 2,
-    supportsGenerations: false,
-    supportsCutLines: true,
-    supportsPaperMode: true,
-    supportsBreederFooter: true,
-    supportsQrCode: false,
-    prefersFullResPhotos: true,
-  },
-  {
-    id: 'stacked_pedigrees',
-    label: 'Stacked Formal Pedigrees (1-Up)',
-    shortLabel: 'Stacked Pedigrees',
-    description: 'Full formal multi-generation pedigrees (3–6G), one landscape page per animal.',
-    itemsPerPage: 1,
-    supportsGenerations: true,
-    supportsCutLines: false,
-    supportsPaperMode: false,
-    supportsBreederFooter: true,
-    supportsQrCode: false,
-    prefersFullResPhotos: true,
-  },
-];
-
-export interface BatchPrintOptions {
-  layout: BatchPrintLayout;
-  /** Pedigree depth for `stacked_pedigrees` (compact formats always use 3 generations). */
-  generations: 3 | 4 | 5 | 6;
-  /** Embed animal primary photos when available. */
-  includePhotos: boolean;
-  /** Display animal and ancestor weights in species weight unit. */
-  showWeights: boolean;
-  /** Display coat color genotypes (triggers unverified / in-dev notice). */
-  showGenotypes: boolean;
-  /** Display breeder signature / contact footer on pedigree formats. */
-  showBreederFooter: boolean;
-  /** Optional breeder phone, email, or website line. */
-  breederContactLine: string;
-  /** Draw dashed cut / trim guides around cards on multi-up sheets. */
-  includeCutLines: boolean;
-  /** Embed scannable QR profile links on printed cage cards. */
-  includeQrCodes: boolean;
-  /** Paper layout for 4x6 photo cards: 2 cards on US Letter portrait or 1 card per 6"x4" sheet. */
-  photoCardPaperMode: PhotoCardPaperMode;
-}
-
-export function getBatchPrintLayoutSpec(layout: BatchPrintLayout): BatchPrintLayoutSpec {
-  return BATCH_PRINT_LAYOUTS.find((item) => item.id === layout) ?? BATCH_PRINT_LAYOUTS[0];
-}
-
-export function buildDefaultBatchPrintOptions(
-  settings: WorkspaceSettings,
-  overrides?: Partial<BatchPrintOptions>
-): BatchPrintOptions {
-  const inheritedGen =
-    settings.defaultGenerations === 4 ||
-    settings.defaultGenerations === 5 ||
-    settings.defaultGenerations === 6
-      ? settings.defaultGenerations
-      : 3;
-
-  return {
-    layout: overrides?.layout ?? 'cage_cards',
-    generations: overrides?.generations ?? inheritedGen,
-    includePhotos: overrides?.includePhotos ?? true,
-    showWeights: overrides?.showWeights ?? true,
-    showGenotypes: overrides?.showGenotypes ?? false,
-    showBreederFooter: overrides?.showBreederFooter ?? true,
-    breederContactLine: overrides?.breederContactLine ?? '',
-    includeCutLines: overrides?.includeCutLines ?? true,
-    includeQrCodes: overrides?.includeQrCodes ?? true,
-    photoCardPaperMode: overrides?.photoCardPaperMode ?? 'letter_2up',
-  };
-}
-
-export function computeBatchPrintPageCount(
-  animalCount: number,
-  options: Pick<BatchPrintOptions, 'layout' | 'photoCardPaperMode'>
-): number {
-  const safeCount = Math.max(0, Math.floor(animalCount));
-  if (safeCount === 0) return 0;
-  if (options.layout === 'cage_cards' || options.layout === 'qr_cards') return Math.ceil(safeCount / 8);
-  if (options.layout === 'mini_pedigree_4up') return Math.ceil(safeCount / 4);
-  if (options.layout === 'photo_cards_4x6') {
-    return options.photoCardPaperMode === 'photo_4x6'
-      ? safeCount
-      : Math.ceil(safeCount / 2);
-  }
-  return safeCount;
-}
-
-/**
- * Resolves checked animal IDs into a deduplicated, strictly species-scoped ordered array.
- * Preserves the caller's visible/sorted list order first, then appends any additional
- * checked IDs that still belong to the active species (e.g., if a filter narrowed the view).
- */
-export function resolveBatchPrintAnimals(
-  checkedIds: readonly string[],
-  visibleAnimals: readonly Animal[],
-  allSpeciesAnimals: readonly Animal[],
-  speciesName: string
-): Animal[] {
-  if (checkedIds.length === 0) return [];
-  const checkedSet = new Set(checkedIds);
-  const seen = new Set<string>();
-  const ordered: Animal[] = [];
-
-  for (const animal of visibleAnimals) {
-    if (
-      checkedSet.has(animal.id) &&
-      !seen.has(animal.id) &&
-      isSameSpecies(animal.species, speciesName)
-    ) {
-      seen.add(animal.id);
-      ordered.push(animal);
-    }
-  }
-
-  if (ordered.length < checkedSet.size) {
-    const byId = new Map<string, Animal>();
-    for (const animal of allSpeciesAnimals) {
-      if (isSameSpecies(animal.species, speciesName)) {
-        byId.set(animal.id, animal);
-      }
-    }
-    for (const id of checkedIds) {
-      if (seen.has(id)) continue;
-      const found = byId.get(id);
-      if (found) {
-        seen.add(id);
-        ordered.push(found);
-      }
-    }
-  }
-
-  return ordered;
-}
+import { BatchPrintLayout } from './layouts';
+import { BatchPrintOptions } from './options';
 
 
-export function buildBatchPrintFileName(
-  workspaceName: string | undefined,
-  speciesName: string,
-  layout: BatchPrintLayout,
-  animalCount: number,
-  dateSlug?: string
-): string {
-  const trimmed = (workspaceName || '').trim();
-  const isDefault = !trimmed || trimmed.toLowerCase() === 'my workspace';
-  const prefix = isDefault ? 'pedigree' : slugifySegment(trimmed, 'pedigree');
-  const spSlug = slugifySegment(speciesName, 'species');
-  const layoutSlug =
-    layout === 'cage_cards'
-      ? 'cage-cards'
-      : layout === 'qr_cards'
-      ? 'qr-cards'
-      : layout === 'mini_pedigree_4up'
-      ? 'mini-pedigrees-4up'
-      : layout === 'photo_cards_4x6'
-      ? 'photo-cards-4x6'
-      : 'stacked-pedigrees';
-  const stamp = dateSlug || todayDateIso();
-  const count = Math.max(0, Math.floor(animalCount));
-  return `${prefix}-${spSlug}-${layoutSlug}-${count}-${stamp}.htm`;
-}
-
-function resolveSafePhoto(
+export function resolveSafePhoto(
   animalId: string,
   includePhotos: boolean,
   photoDataUrlByAnimalId?: Readonly<Record<string, string | undefined>>
@@ -295,7 +51,7 @@ function resolveSafePhoto(
   return sanitizeSafeRasterImageDataUrl(photoDataUrlByAnimalId[animalId]);
 }
 
-function formatWeightIfEnabled(
+export function formatWeightIfEnabled(
   weightGrams: number,
   unit: WeightUnit,
   showWeights: boolean
@@ -304,7 +60,7 @@ function formatWeightIfEnabled(
   return formatWeight(weightGrams, unit);
 }
 
-function buildCompact3GenTableHtml(params: {
+export function buildCompact3GenTableHtml(params: {
   subject: Animal;
   herdById: Map<string, Animal>;
   sp: SpeciesProfile;
@@ -400,7 +156,7 @@ function buildCompact3GenTableHtml(params: {
   return { tableHtml, hasGenotypeOrRufus };
 }
 
-function buildCageCardsDocument(params: {
+export function buildCageCardsDocument(params: {
   subjects: Animal[];
   herdById: Map<string, Animal>;
   sp: SpeciesProfile;
@@ -578,7 +334,7 @@ ${pagesHtml}
   });
 }
 
-function buildStackedPedigreesDocument(params: {
+export function buildStackedPedigreesDocument(params: {
   subjects: Animal[];
   herdById: Map<string, Animal>;
   sp: SpeciesProfile;
@@ -766,7 +522,7 @@ ${pagesHtml}
   });
 }
 
-function buildMiniPedigree4UpDocument(params: {
+export function buildMiniPedigree4UpDocument(params: {
   subjects: Animal[];
   herdById: Map<string, Animal>;
   sp: SpeciesProfile;
@@ -925,7 +681,7 @@ ${pagesHtml}
   });
 }
 
-function buildPhotoCards4x6Document(params: {
+export function buildPhotoCards4x6Document(params: {
   subjects: Animal[];
   herdById: Map<string, Animal>;
   sp: SpeciesProfile;
@@ -1104,81 +860,4 @@ ${pagesHtml}
 `,
     metaTags: defaultHtmlMetaTags(),
   });
-}
-
-/**
- * Generates a single self-contained printable `.HTM` document for a multi-selected batch
- * of animals within one species using the requested layout and print options.
- */
-export function generateBatchPrintHtml(params: {
-  subjects: readonly Animal[];
-  allAnimals: Animal[];
-  speciesProfiles: SpeciesProfile[];
-  settings: WorkspaceSettings;
-  speciesName: string;
-  options?: Partial<BatchPrintOptions>;
-  photoDataUrlByAnimalId?: Readonly<Record<string, string | undefined>>;
-  appBaseUrl?: string;
-}): string {
-  const {
-    subjects,
-    allAnimals,
-    speciesProfiles,
-    settings,
-    speciesName,
-    photoDataUrlByAnimalId,
-    appBaseUrl,
-  } = params;
-  const resolvedOptions = buildDefaultBatchPrintOptions(settings, params.options);
-  const sp = resolveSpeciesProfile(speciesName, speciesProfiles);
-  const weightUnit = resolveSpeciesWeightUnit(sp, settings, speciesProfiles);
-  const herdById = buildSpeciesHerdMap(allAnimals, sp.name);
-
-  const seen = new Set<string>();
-  const scopedSubjects: Animal[] = [];
-  for (const animal of subjects) {
-    if (!animal || !animal.id || seen.has(animal.id)) continue;
-    if (!isSameSpecies(animal.species, sp.name)) continue;
-    seen.add(animal.id);
-    scopedSubjects.push(animal);
-    if (!herdById.has(animal.id)) {
-      herdById.set(animal.id, animal);
-    }
-  }
-
-  if (scopedSubjects.length === 0) {
-    return renderHtmlDocument({
-      title: `Batch Print - No Animals Selected`,
-      styles: `
-  :root, html, body { color-scheme: light only; background: #ffffff; color: #111111; font-family: Arial, Helvetica, sans-serif; padding: 24px; }
-`,
-      body: `
-  <p>No ${escapeHtml(sp.name)} animals are selected for batch printing.</p>
-`,
-      metaTags: defaultHtmlMetaTags(),
-    });
-  }
-
-  const shared = {
-    subjects: scopedSubjects,
-    herdById,
-    sp,
-    settings,
-    weightUnit,
-    options: resolvedOptions,
-    photoDataUrlByAnimalId,
-    appBaseUrl,
-  };
-
-  switch (resolvedOptions.layout) {
-    case 'cage_cards':
-    case 'qr_cards':
-      return buildCageCardsDocument(shared);
-    case 'stacked_pedigrees':
-      return buildStackedPedigreesDocument(shared);
-    case 'mini_pedigree_4up':
-      return buildMiniPedigree4UpDocument(shared);
-    case 'photo_cards_4x6':
-      return buildPhotoCards4x6Document(shared);
-  }
 }

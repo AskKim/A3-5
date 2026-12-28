@@ -13,7 +13,7 @@
 import type { SyncOperation } from '../inputSanitization';
 import { createOutboxOperation } from './diffing';
 
-export interface TaskDeleteOperationDeps {
+interface TaskDeleteOperationDeps {
   deviceId: string;
   allocateNextLogicalCounter: () => number;
   nextEntityRev: (entityUuid: string, currentRev?: number) => number;

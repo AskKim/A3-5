@@ -16,7 +16,7 @@ import type { AnimalPhoto } from './models';
 
 const DAY_MS = 86_400_000;
 
-export interface PhotoCompareGap {
+interface PhotoCompareGap {
   /** Whole UTC days from Before to After (negative when After is the older photo); null if a date is missing. */
   days: number | null;
   label: string;

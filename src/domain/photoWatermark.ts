@@ -22,7 +22,7 @@ export interface PhotoWatermarkOptions {
   position: PhotoWatermarkPosition;
 }
 
-export interface WatermarkLabelInput {
+interface WatermarkLabelInput {
   farmName?: string;
   includeYear?: boolean;
   year?: number | string;

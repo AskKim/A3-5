@@ -26,7 +26,7 @@ interface TaskImportResult {
   error?: string;
 }
 
-export function describeTaskImportResult(result: TaskImportResult): string {
+function describeTaskImportResult(result: TaskImportResult): string {
   if (result.imported > 0) return `Imported ${formatCountNoun(result.imported, 'task')}.`;
   return 'No tasks imported.';
 }

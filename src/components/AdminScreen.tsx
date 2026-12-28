@@ -65,7 +65,7 @@ const StorageStressPage = retryableLazy<
 import { TeamworkViewerPage } from './TeamworkViewerPage';
 import { SimulateErrorsPage as BuiltInSimulateErrorsPage, type SimulateErrorsPageProps } from './SimulateErrorsPage';
 
-export interface AdminScreenProps extends AdminPluginProps {
+interface AdminScreenProps extends AdminPluginProps {
   onBackToSettings: () => void;
   onOpenPrompts: () => void;
   onOpenSuggestions: () => void;
