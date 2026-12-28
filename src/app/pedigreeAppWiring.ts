@@ -351,7 +351,6 @@ export function withReadOnlySafeModeGuard(adapter: StorageAdapter): StorageAdapt
       return value;
     },
   });
->>>>>>> origin/main
 }
 
 export async function createPedigreeStorageRuntime(options: {
