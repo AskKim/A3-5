@@ -7,13 +7,13 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1124
+- **Total Non-Test Source Modules:** 1125
 - **Reusable Framework (non-content-specific):** 111 (9.9%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 19
-- **Content-Specific Modules:** 1013 (90.1%)
-  - Domain Engines (`src/domain/`): 259
+- **Content-Specific Modules:** 1014 (90.1%)
+  - Domain Engines (`src/domain/`): 260
   - App Composition & Configs (`src/app/`): 65
   - Storage Adapters & Workers (`src/storage/`): 72
   - Native Bridge (`src/native/`): 1
@@ -164,9 +164,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1013)
+## 2. Content-Specific Modules (1014)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (259)
+### Domain Engines & Compatibility Facades (`src/domain/`) (260)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -226,6 +226,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/descendantTree.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/developmentGuardrails.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/deviceCapability.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/displayPrefs.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/economicsLedger.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/encryptedExport.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/engineNamePolicy.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
