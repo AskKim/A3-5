@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-28 13:41 CST — bo
+
+- Did: Checked A3-5 main for the three long switch dispatchers named in the order: src/components/animalEditor/useAnimalEditorForm.ts, src/domain/reportGenerators.ts and src/domain/syncOutbox/merge.ts. All three already use typed handler tables with all branches and defaults kept: the form reducer table (ANIMAL_EDITOR_FORM_HANDLERS) from commit 600104427, the report body table (REPORT_BODY_HANDLERS) from commit e71d2a9dc and the sync entity table (applyEntityHandlers) from commit 23f127257. No long switch remains in any of the three files, so no code change was made and this wire entry is the only change in this branch.
+- Ref: Checks confirmed: npx tsc --noEmit PASS, npm run verify:gates PASS, focused tests animalEditorFormDispatchTable.test.tsx, reportGeneratorDispatchTable.test.ts and syncOutboxMergeDispatchTable.test.ts PASS; verified none of the three files contains a switch statement (only one comment in src/domain/syncOutbox/merge.ts still describes the old apply switch). No prompt, AGENTS.md, deploy file, report or findings file changed.
+- Do not repeat: Nothing; no follow-up needed.
+
 ### 2026-12-28 13:25 CST — bo
 
 - Did: Recorded the red-gate fix in commit 8f508b07728: it put healthReference back into the boot closure so the hidden-boot gate stops failing. The commit changed 12 files: src/App.tsx, src/domain/healthReference.ts, src/domain/bootEntryLocks.ts, src/domain/README.md, EXTRACTION_INVENTORY.md, MODULES.md, docs/agent/rules/AGENT_READING_MAP.md, and the five moved files src/domain/healthReferenceConcerns/shared.ts, vetDocsFolder.ts, vetDocsReminder.ts, wikiReferences.ts and wikiSources.ts (renamed from src/domain/healthReference/). This wire entry is the only change in this branch.
