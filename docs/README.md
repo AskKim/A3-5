@@ -132,6 +132,7 @@ A page under `rules/` is never deleted alone: deleting it deletes a rule's expla
 #### `findings/` — walk and defect records
 
 - [`PHONE_WIDTH_TAP_TARGETS_AND_CONTRAST_2026-12-27.md`](./agent/findings/PHONE_WIDTH_TAP_TARGETS_AND_CONTRAST_2026-12-27.md) — Shape 21 phone-width walk of the keeper build at 390 × 844 and 360 × 800: 102 distinct enabled controls under 44 px (99 at 390, 102 at 360), 0 contrast failures, and the controls closer than 8 px.
+- [`STARTUP_PATH_ALIAS_REWRITE_REGRESSION_2026-12-28.md`](./agent/findings/STARTUP_PATH_ALIAS_REWRITE_REGRESSION_2026-12-28.md) — Shape 19 follow-up: FRESH_EYES row 3 came back in `b476bdefe`; a path plus conflicting `?route=` alias rewrote the address to the alias and a refresh could open the wrong screen. Fixed by restoring the path-wins branch.
 
 #### `rules/` — the detail behind a one-line rule
 
