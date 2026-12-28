@@ -3,6 +3,8 @@
 Row: `release-offline-reload` (Owner Kim, pre-v4 open items in `docs/agent/state/REMAINING_WORK.md`).
 Shape: 47, offline cold boot, `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`.
 
+## PART 1 — FOR HUMANS
+
 ## Build and provenance
 
 - Walked tree: code build stamp `76f3465d`, app version `0.1.0-alpha.4`, entry
@@ -64,6 +66,8 @@ point. The print dialog belongs to the shape 47 done rule, not to this row.
 
 Load the deployed app online once, switch to airplane mode, reload, and confirm it opens. Then close
 `release-offline-reload`.
+
+## PART 2 — FOR AI / DEVELOPERS
 
 ## Check notes
 
