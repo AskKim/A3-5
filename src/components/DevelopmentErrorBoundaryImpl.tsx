@@ -33,7 +33,7 @@ interface DevelopmentErrorBoundaryImplProps {
   children: React.ReactNode;
   onExitToSettings: () => void;
   onExitToHome: () => void;
-  caughtError?: Error;
+  e?: Error;
 }
 
 interface DevelopmentErrorBoundaryImplState {
@@ -45,15 +45,15 @@ interface DevelopmentErrorBoundaryImplState {
   exportFeedback: string | null;
 }
 
-export class DevelopmentErrorBoundaryImpl extends React.Component<
+export class Impl extends React.Component<
   DevelopmentErrorBoundaryImplProps,
   DevelopmentErrorBoundaryImplState
 > {
   constructor(props: DevelopmentErrorBoundaryImplProps) {
     super(props);
     this.state = {
-      hasError: Boolean(props.caughtError),
-      error: props.caughtError ?? null,
+      hasError: Boolean(props.e),
+      error: props.e ?? null,
       componentStack: '',
       showDetails: false,
       exportBusy: false,
@@ -70,7 +70,7 @@ export class DevelopmentErrorBoundaryImpl extends React.Component<
   }
 
   componentDidMount(): void {
-    const caught = this.props.caughtError;
+    const caught = this.props.e;
     if (caught && !(caught instanceof RouteChunkError)) {
       getDiagnosticsPort().recordReactCrash(caught, caught.stack ?? '');
     }
@@ -260,3 +260,4 @@ export class DevelopmentErrorBoundaryImpl extends React.Component<
     );
   }
 }
+export { Impl as DevelopmentErrorBoundaryImpl };
