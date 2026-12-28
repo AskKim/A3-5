@@ -13,12 +13,14 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | File | Owns |
 | --- | --- |
 | `models.ts` | The core record shapes — animals, litters, housing, health, settings — the shared id/date helpers, and the one species parent-label helper (`getSpeciesParentLabels`). |
+| `customSpeciesFields.ts` | Lets each species add up to 5 optional extra fields (like Horn Status or Fleece Micron) without changing species that do not need them. |
 | `arbaIdentity.ts` | The two fields Kim ruled are identity, not layout — the ARBA registration number and the Grand Champion number — and the rule that hiding may remove their row and nothing else; the guard is `src/domain/__tests__/arbaIdentityFields.test.ts`. |
 | `inputSanitization.ts` | Cleaning and refusal of anything arriving from a file or form: oversize payloads, prototype keys, zip-slip paths, CSV/HTML escaping. |
 | `importedAnimalCompleteness.ts` | The gate an imported animal record must pass: a name or a tattoo, so nothing anonymous reaches the herd and shows up as "Unnamed". |
 | `snapshotChecksum.ts` | The snapshot fingerprint a restore uses to prove it brought back exactly what was saved. |
 | `backupIntegrity.ts` | The JSON backup seal (`_backupByteLength`, `_backupSha256`) and the exact mismatch refusal and older-file warning sentences. |
 | `dataHealthCheck.ts` | Database inspection and the safe subset of repair that never destroys good records. |
+| `dataHealthFixers.ts` | Turns herd health checks into a calm step-by-step tidy list with plain-English wording, inline quick fixes and pedigree cycle protection. |
 | `moduleCatalog.ts` | Which modules are generic and which are animal-specific; read by the modularity gates. |
 | `bootEntryLocks.ts` | The SHA-256 lock on `src/main.tsx`, `src/App.tsx` and `index.html`, re-pinned only by `npm run relock:boot -- --write`. |
 | `namingPolicy.ts` | The retired-brand rule `verify:naming` applies, including its three exemptions; unit-tested so the gate cannot be widened by accident. |
@@ -43,10 +45,13 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `descendantTree.ts` | Builds a cycle-safe descendant chart from one foundation animal down through sons and daughters, and formats it as a printable poster. |
 | `pedigreeAnalytics.ts` | Founder contribution and trait heritability. |
 | `carrierGenetics.ts` | Which carrier traits an animal has and how they pass down. |
+| `carrierTestCandidates.ts` | Ranks active breeding stock with unconfirmed (`suspected`) carrier traits by direct offspring count; never mutates animal or genotype records. |
 | `formatTags.ts` | Persisted format tags: writers and readers share the canonical `pedigree-*` spelling through one matcher. |
 | `geneticsEngine.ts` | Coat-color gene maths facade re-exporting `genetics/` (`speciesSpecs.ts`, `genotypeParsing.ts`, `alleleInference.ts`, `pairingSimulation.ts`; still marked under development). |
 | `pairingMatrix.ts` | One candidate compared against several partners. |
+| `geneticGoalFinder.ts` | Ranks active male × female pairings to work backward from a target coat variety, COI limit and carrier-free filter. |
 | `breedingCalendar.ts` | Breeding dates, moon phases, holidays and seasonal markers. |
+| `breedingRestWindow.ts` | A species' minimum breeding rest window (14, 21 or 30 days) and the soft advisory status under the dam picker when logging a pairing. |
 | `pairingLabel.ts` | One "Dam × Sire" name for every screen that prints a pairing, with "Unknown Sire" when the father was never recorded. |
 | `calendarExport.ts` | RFC 5545 calendar export of tasks and breeding dates. |
 | `calendarImportApply.ts` | The keeper's three answers per calendar row (herd, create, skip) become the pairings to save and a named skip list; a title's verb sets the breeding status. |
@@ -54,36 +59,50 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `calendarImportSettings.ts` | Species calendar codes (2–3 characters, case-insensitive, one species each), the identifier field and the pair order the importer reads. |
 | `calendarImportMatching.ts` | Reads `RAB - bred Buck x Dam` titles against the herd, suggesting the closest animal and never dropping an entry. |
 | `calendarImportSample.ts` | Builds the walk-through sample calendar from the keeper's own herd: one match, one misspelt name, one unknown code, one non-pairing. |
+| `calendarFilters.ts` | Turns Shows, Tasks and Breedings on or off on the Calendar and remembers what was hidden; only disabled categories are stored, so new categories start on. |
 | `scheduler.ts` | The barn timeline and priority ordering of upcoming jobs. |
 | `taskMaster.ts` | The master task list and chore chaining when a chore completes. |
 | `bench.ts` | The fast-entry queue behind the bench screen. |
+| `benchSession.ts` | Keeps the Bench walk-through checkmarks and "Repeat last" template saved across reloads per species, and computes weight changes since the previous weigh-in. |
 | `bodyConditionScale.ts` | Body-condition score scale labels: new scores 1–9, old untagged scores 1–5, the quiet old-scale note, and formatting that never renumbers a stored value. |
 | `animalConflicts.ts` | Import clashes — duplicate tattoos, contradictory records — flagged instead of overwritten. |
+| `duplicateAnimalHint.ts` | Checks whether a new animal's name or ear/tattoo ID looks like an animal already in the records. |
 | `litterKitCount.ts` | One rule for how many kit records a litter holds, the missing-kit prompt, and counting Deceased litter records. |
+| `cloneLittermateDraft.ts` | Builds a clean next-littermate form draft that keeps shared litter fields — species, breed, variety, birth date, sire, dam, cage, breeder — and clears unique identity fields. |
+| `litterNameThemes.ts` | Optional offline litter naming themes — pool, letter and custom — for naming a litter. |
 | `animalUsage.ts` | Every place an animal is used — breedings, pedigrees, litters, shows, care records, photos — counted exactly before a delete, plus the stub left in its place so no pedigree breaks. |
 | `breedSpelling.ts` | One herd, one spelling per breed key: adopts the herd's existing spelling for the same trimmed-lowercase breed text on save, without adding an alias table. |
 | `speciesMigration.ts` | Moving animals and linked records between species. |
 | `speciesMemo.ts` | Per-species scratch-pad tidying and formatting. |
+| `memoTemplates.ts` | Ready-made plain-text templates for each species memo pad, plus the helper that pins a short safe preview to that species' dashboard. |
 
 ## Herd, housing and daily work
 
 | File | Owns |
 | --- | --- |
 | `facilityBoard.ts` | Cages, hutches and pastures grouped by barn row, with occupancy. |
+| `growoutSpaceCalc.ts` | Calculates separate male, female and unknown-sex growout pen counts so known males and females are never planned in the same pen. |
 | `journal.ts` | Private, date-organised journal entries. |
 | `alerts.ts` | Which alerts a species shows: overdue breedings, low feed, chores due. |
 | `bulkHerdUpdates.ts` | Exact field changes for the bulk herd actions — assign a cage, set a status or the For Sale flag, and log one care or weight entry — so a batch update changes only what the keeper chose. |
+| `ownershipAttribution.ts` | Builds the one ownership line a pedigree card shows when an animal is co-owned, leased or at stud service; a custom line always wins. |
+| `adjacentAnimalNav.ts` | Steps to the previous or next animal in the current herd list without going back to the list screen. |
+| `ageBadge.ts` | Turns a birth date into a short readable age badge (days, weeks, or years and months) plus a full spoken description for screen readers; rejects malformed, impossible and future dates. |
+| `animalTimeline.ts` | Merges one animal's dated life milestones, weights, breeding records, health notes and show honors into one chronological timeline; never invents a blank or invalid date. |
+| `compareTwoAnimals.ts` | Builds the side-by-side comparison rows for two selected animals, marks differences case-insensitively and uses '—' for missing or blank values. |
 | `reportCatalog.ts` | The report list per species, with titles and descriptions. |
 | `reportGenerators.ts` | Building each species report from stored records. |
 | `binder.ts` | A printable herd binder for one species; `binderSections.ts` holds its page sections — the cage capacity table, show placements, judge notes and E-Leg pages — which `binder.ts` assembles into one printable document. |
 | `growthAnalytics.ts` | Weight gain, comparative weights and litter survival. |
 | `feedInventory.ts` | Feed stock, lot numbers read from a tag photo, expiry clearing. |
 | `feedManufacturerDirectory.ts` | An on-device feed-manufacturer contact directory for recalls. |
+| `feedRecallImpact.ts` | Builds feed batch recall exposure impact summaries, tracing every linked cage, litter, animal and buyer by feed batch id even when the lot number is blank. |
 | `healthReference.ts` | Health reading links, the vet-PDF folder pointer and its backup reminder. |
 | `healthReference/vetDocsFolder.ts` | Vet PDF folder metadata normalization and PDF list filtering; moved out of `healthReference.ts`. |
 | `healthReference/vetDocsReminder.ts` | The external vet PDF backup reminder schedule and messages; moved out of `healthReference.ts`. |
 | `healthReference/wikiReferences.ts` | Curated health reading links, with filtering and per-species matching; moved out of `healthReference.ts`. |
 | `healthReference/wikiSources.ts` | Built-in health wiki source policy — restricted and preferred source catalogs, plus the domain, URL and language rules that match them; moved out of `healthReference.ts`. |
+| `vetVisitPacket.ts` | Builds a one-page Veterinary Visit Packet from records the app already holds — signalment, age, body condition score, recent weights, active withdrawal holds and the last 14 days of care notes; missing fields print "Not recorded". |
 
 ## Backups, sync and storage policy
 
@@ -98,14 +117,24 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `backupTimestampSlug.ts` | The date-and-random stamp used in download file names (`formatTimestampedBackupSlug`), split out of `syncAndExports.ts` so `supportBundle.ts` can name its file without loading the backup modules. |
 | `backupVault.ts` | Generational snapshot vault, older-format upgrades and readability checks. |
 | `backupVaultMerge.ts` | Pure SHA-256 helper, export canary round-trip, and archived-herd bundle packager/merger extracted from `backupVault.ts`. |
+| `coldStorePeek.ts` | Tags offloaded animal bundles with short personal notes and searches inside a bundle before restoring; the tag map is prototype-safe and wrapped in try/catch. |
 | `backupStatus.ts` | Last-backup tracking and the next reminder. |
+| `backupSafetyCheck.ts` | Pure helpers for the 3-2-1 backup safety check card — vault check date, downloaded file honesty message, and the keeper-logged USB/SD copy date. |
 | `interruptedActionNotice.ts` | The exact three lines shown after a cut-off save, import or ZIP backup reopens in the old state. |
 | `freshShellReloadKeys.ts` | The app's stored session key and precache message names for the stale-shell recovery reload; the shared helper in `src/utils/freshShellReload.ts` carries no app name. |
 | `archiveInspector.ts` | Dry-run inspection of a backup before a restore. |
 | `encryptedExport.ts` | Password-protected export envelopes. |
 | `workspaceBackupParsing.ts` | Readers that normalize a JSON backup one entity family at a time; `syncAndExports.ts` keeps the entry point. |
+| `workspaceBackupParsing/clientRegisters.ts` | Reads client contacts, waitlist entries and animal reservations from a backup; moved out of `workspaceBackupParsing.ts`. |
+| `workspaceBackupParsing/speciesProfiles.ts` | Reads the species profile list from a backup, or the shipped presets when none exist; moved out of `workspaceBackupParsing.ts`. |
 | `workspaceBackupHeader.ts` | Checks a JSON backup's envelope — size, JSON syntax, format tag, schema version and a known root collection — before the full backup reader loads. |
 | `syncAndExports.ts` | Multi-device merging and the export formats. |
+| `syncAndExports/backupEnvelope.ts` | Builds the JSON backup envelope, strips sample data and streams backup chunks; moved out of `syncAndExports.ts`. |
+| `syncAndExports/backupFileNames.ts` | Builds the clean, timestamped names for backup files; moved out of `syncAndExports.ts`. |
+| `syncAndExports/parseBackup.ts` | Reads a JSON backup into a workspace snapshot and reports its schema stamp; moved out of `syncAndExports.ts`. |
+| `syncAndExports/platformImport.ts` | Counts what one platform import added and writes the sentence a keeper reads; moved out of `syncAndExports.ts`. |
+| `syncAndExports/singleAnimalTransfer.ts` | Builds the single-animal transfer file; moved out of `syncAndExports.ts`. |
+| `syncAndExports/speciesBackup.ts` | Species backup reasons and the transfer-file memo move helper; moved out of `syncAndExports.ts`. |
 | `syncExportBuilders.ts` | Pure HTML formal pedigree and blank-template export builders extracted from `syncAndExports.ts`. |
 | `syncOutbox.ts` | The pending-change queue and field-level collision settlement. |
 | `breedingPairingEdit.ts` | Edit an existing pairing: update the same record, recompute due date and COI, and reconcile pending linked chores without duplicates. Loaded on demand through the existing `syncAndExports` chunk. |
@@ -120,11 +149,13 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `rescueBundleManifest.ts` | Builds the plain-English `MANIFEST.txt` and JSON summary inside a Rescue Bundle, lists what was included, missing or unreadable, and redacts token-like strings before any text enters the bundle. |
 | `runtimeCachePrune.ts` | The pure half of the per-entry runtime-cache prune: parses the build's shipped-file list and decides which cached entries may stay, with a full delete when the list is unusable. |
 | `scopedCacheFilter.ts` | Splits browser cache names and service-worker scopes into this deployment's own entries and skipped siblings, so a reset never wipes another deployment on the same origin. |
+| `runtimeCacheNames.ts` | Cache names shared by the app, the worker and the storage layer, kept identical so each reads the same cache without importing the layout modules. |
 | `storageForecast.ts` | Turns a short history of browser storage readings into an honest forecast of free space, growth rate and a possible fill-up date, or says there is not enough history yet. |
 | `csvExport.ts` | Writing the herd out as a readable spreadsheet. |
 | `handoverPack.ts` | The handover pack: the herd CSV, the kindling CSV and a short README in one zip, so a breeder has one thing to keep or send. |
 | `imageOptimizationSpec.ts` | Photo dimensions and quality per device budget. |
 | `photoMaintenance.ts` | Photo footprint measurement and orphan detection. |
+| `photoCompare.ts` | Pure helpers behind the Before & After photo compare view — oldest-to-newest photo order, the UTC day gap and honest labels when a date is missing. |
 | `deviceCapability.ts` | How much this device can hold, from what it reports. |
 
 ## Printing, shows and documents
@@ -159,9 +190,13 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `shareTargetInbox.ts` | The cache layout where a share-sheet POST parks a file until the import hub collects it. |
 | `shareTargetIntake.ts` | What a share-target POST keeps, why the rest was refused, and the one sentence the worker logs and the page records. |
 | `breederShowcase.ts` | A stand-alone breeder/for-sale page with no server. |
+| `saleSheetExport.ts` | Builds one stand-alone "Available Animals" page for 2 to 8 ticked animals, offline and with no scripts, sharing the herd's COI and pedigree helpers with `breederShowcase.ts`. |
 | `showDocuments.ts` | Show entry forms and remark cards. |
 | `showResults.ts` | Show results, awards and grand-championship progress. |
 | `showsTransfer.ts` | Show JSON export/import file: kind, version, dated filename, and an import plan reporting rows read and rows added through the shared backup show parser. |
+| `eLegFilters.ts` | Filter and attachment-integrity checks for the E-Legs screen ("All", "Missing Photo", "Missing Cert #"), evaluated strictly per leg. |
+| `syncAndExports/thermalLabelPresetTypes.ts` | The names of the ready-made thermal cage card presets, shared so the card builder and the preset list do not import each other. |
+| `syncAndExports/thermalLabelPresets.ts` | Ready-made layout presets for thermal cage cards — big print for quick barn reads, QR barn cards and show carrier tags. |
 
 ## Money, people and fiber
 
@@ -190,8 +225,16 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `themePalettePrint.ts` | Fixed pedigree print preset colours. |
 | `styleTokens.ts` | Shared pixel breakpoints and media-query strings for the app and generated pages (audit 93). |
 | `displayPrefs.ts` | Local display preferences that change how screens look without changing saved records, including the Privacy Blur mask for screenshots and screen shares. |
+| `dashboardPresets.ts` | Saved dashboard layout presets ("Daily Chores", "Show Season", "Minimal") that temporarily hide quiet hub blocks without deleting records or changing block order. |
+| `dashboardQuickActions.ts` | Settings and slot-swapping logic for the 4-button quick-action thumb bar on the species dashboard. |
 | `upgradeGate.ts` | Evaluating the published version/status manifests before an update installs. |
 | `sampleData.ts` | Example animals for trying the app safely. |
+| `sampleData/buildFullPredefinedSampleSnapshot.ts` | Builds the starting workspace snapshot filled with example data for every predefined species. |
+| `sampleData/buildSampleDataForSpecies.ts` | Builds the example herd for one species: animals, cages, breedings, chores, logs and a show. |
+| `sampleData/filterSampleBundleForReload.ts` | Makes an example herd safe to load again: drops seeded rows already in the workspace and keeps the keeper's own species memo. |
+| `sampleData/sampleAncestors.ts` | Holds the shapes for sample herd data and builds the earlier ancestors in an example animal's family tree. |
+| `sampleData/samplePhoto.ts` | Holds the small placeholder photo that every example animal uses, as inline PNG data with its size. |
+| `sampleData/seedSpecs.ts` | Names the sample species, breeds, varieties, animal names and fixed seed IDs used to build the example herds. |
 | `sampleDataPurge.ts` | Pure species-scoped purge helpers (`seed-*`, non-testing, or all records) extracted from `sampleData.ts`; a sample purge also clears a kept animal's sample sire/dam links and reports the count. |
 | `sampleDataNudges.ts` | Pure sample-data nudge evaluation: which species hold real records beside sample animals, the workspace sample-animal count, and a dismissal key that changes when the counts do. |
 | `workspaceTidy.ts` | Pure tidy rules: which old finished chores and stale task reminder ids may go, keep counts for animals/breedings/care logs/photos, and the repeating four-month Tidy app data chore. |
