@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-28 14:57 CST — bo
+
+- Did: Dead-export cleanup on current A3-5 main: removed 20 exported names across 15 files in four area commits (64d226802 batch print and thermal labels, c751c34c6 animal and task helpers, 7bf42a92d pref and pack helpers, ed7043f3a route and import helpers). Deleted the dead PhotoCardPaperMode type and getThermalLabelPreset function, and removed only the export keyword from 18 declarations still used inside their own files. Skipped the exporter registry split, precache, Gantt/sample builder and Tasks screen files. Kept every name read by imports, re-exports, registry tables, dynamic import, require or tests, including storage and engine surface re-exports.
+- Ref: Checks confirmed: npx tsc --noEmit PASS, npm run build PASS, npm run verify:gates PASS, focused tests for every touched area PASS. No report or findings file added.
+- Do not repeat: Nothing; 166 candidates remain for a later bounded pass.
+
 ### 2026-12-28 13:41 CST — bo
 
 - Did: Checked A3-5 main for the three long switch dispatchers named in the order: src/components/animalEditor/useAnimalEditorForm.ts, src/domain/reportGenerators.ts and src/domain/syncOutbox/merge.ts. All three already use typed handler tables with all branches and defaults kept: the form reducer table (ANIMAL_EDITOR_FORM_HANDLERS) from commit 600104427, the report body table (REPORT_BODY_HANDLERS) from commit e71d2a9dc and the sync entity table (applyEntityHandlers) from commit 23f127257. No long switch remains in any of the three files, so no code change was made and this wire entry is the only change in this branch.
