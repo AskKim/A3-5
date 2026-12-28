@@ -288,7 +288,7 @@ describe('R1 duplicate code singletons', () => {
       'src/domain/models/helpers/dates.ts',
       'src/domain/judgeNotebook.ts',
       'src/domain/taskMaster.ts',
-      'src/domain/workspaceBackupParsing.ts',
+      'src/domain/workspaceBackupParsing/shared.ts',
     ]) {
       const source = sources.find((candidate) => candidate.path === file);
       expect(source, file).toBeDefined();
