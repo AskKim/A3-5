@@ -18,7 +18,7 @@
  *    for future external platform schemas.
  */
 
-import { Suspense, lazy, useEffect, useId, useMemo, useRef } from 'react';
+import { Suspense, useEffect, useId, useMemo, useRef } from 'react';
 import type { PreRestoreArchiveInspection } from '../domain/archiveInspector';
 import {
   getHeavyZipExportGate,
@@ -43,7 +43,10 @@ import {
 } from '../app/ports/deviceCapabilityDetector';
 // Development only: the panel reads `?devHarness=1`, so it stays in its own chunk and a normal
 // Production visit never downloads it.
-const SyncConflictHarnessPanel = lazy(() =>
+import { InlineChunkBoundary, retryableLazy } from '@utils/lazyRoute';
+const SyncConflictHarnessPanel = retryableLazy<
+  React.ComponentProps<typeof import('./SyncConflictHarnessPanel')['SyncConflictHarnessPanel']>
+>(() =>
   import('./SyncConflictHarnessPanel').then((mod) => ({ default: mod.SyncConflictHarnessPanel }))
 );
 import { supportsDirectoryPicker } from '../app/ports/localSyncChannels';
@@ -464,9 +467,11 @@ export function ImportExportHubScreen({
         />
       )}
       {new URLSearchParams(window.location.search).get('devHarness') === '1' && (
-        <Suspense fallback={null}>
-          <SyncConflictHarnessPanel snapshot={snapshot} />
-        </Suspense>
+        <InlineChunkBoundary label="the sync conflict test panel">
+          <Suspense fallback={null}>
+            <SyncConflictHarnessPanel snapshot={snapshot} />
+          </Suspense>
+        </InlineChunkBoundary>
       )}
       {/* One panel region: the section tabs above control it, whichever section (or all of them)
           it holds, and it is named by the tab that is selected. */}

@@ -48,6 +48,7 @@ docs/agent/rules/DOC_INDEX_ROWS.md — poll: docs/agent/rules/READING_CYCLE.md n
 docs/agent/rules/ENGINE_DIGEST.md — check: verify:agent-config compares its generated primer; AGENTS.md §1 names it
 docs/agent/rules/ENGINE_REPO_SETUP.md — poll: docs/agent/rules/READING_CYCLE.md names it
 docs/agent/rules/FRIEND_TEST_KIT.md — poll: docs/agent/rules/READING_CYCLE.md names it
+docs/agent/rules/GUARDRAILS.md — check: scripts/agent-rules.ts RULES lists it and rules:load loads it
 docs/user-terms/FULL_SWEEP_RUNBOOK.md — poll: docs/agent/rules/READING_CYCLE.md names it
 docs/agent/rules/HIDE_MODULE.md — poll: docs/agent/rules/READING_CYCLE.md names it
 docs/agent/rules/IOS_STORAGE_ROUTING.md — poll: docs/agent/rules/READING_CYCLE.md names it

@@ -17,10 +17,10 @@ import {
   buildWithdrawalHoldPosterHtml,
   buildWithdrawalHoldPosterRows,
 } from '../domain/withdrawalHoldPoster';
-import { lazyNamedRoute } from '@utils/lazyRoute';
+import { InlineChunkBoundary, retryableLazyNamedRoute } from '@utils/lazyRoute';
 import type { WithdrawalPosterPluginProps } from './WithdrawalPosterPluginProps';
 
-const PrintPreviewModal = lazyNamedRoute<
+const PrintPreviewModal = retryableLazyNamedRoute<
   ComponentProps<typeof import('./PrintPreviewModal')['PrintPreviewModal']>
 >(() => import('./PrintPreviewModal'), 'PrintPreviewModal', 'Withdrawal hold board preview');
 
@@ -91,15 +91,17 @@ export function WithdrawalPoster({ state }: WithdrawalPosterPluginProps) {
         </button>
       </section>
       {document && (
-        <Suspense fallback={null}>
-          <PrintPreviewModal
-            title={document.title}
-            filename={document.filename}
-            htmlContent={document.html}
-            moduleBadgeId="withdrawal-poster"
-            onClose={() => setPreviewOpen(false)}
-          />
-        </Suspense>
+        <InlineChunkBoundary label="the withdrawal hold board preview">
+          <Suspense fallback={null}>
+            <PrintPreviewModal
+              title={document.title}
+              filename={document.filename}
+              htmlContent={document.html}
+              moduleBadgeId="withdrawal-poster"
+              onClose={() => setPreviewOpen(false)}
+            />
+          </Suspense>
+        </InlineChunkBoundary>
       )}
     </>
   );

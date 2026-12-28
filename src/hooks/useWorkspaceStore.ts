@@ -414,7 +414,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
 
 
   // Initialize local SQLite / IndexedDB store for fast first paint; defer non-critical probes & auto-repair
-  useStartupHydration({
+  const { retryStartup } = useStartupHydration({
     adapterRef,
     snapshotRef,
     setSnapshot,
@@ -1084,6 +1084,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     appConfig: PEDIGREE_APP_CONFIG,
     deviceId,
     isLoading,
+    retryStartup,
     engineName: adapterRef.current?.engineName ?? 'SQLite WASM + IndexedDB',
     snapshot,
     activeSpeciesName,
