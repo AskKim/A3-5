@@ -135,10 +135,10 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
   const [showShortcutsHelp, setShowShortcutsHelp] = useState(false);
   const [showTopMenu, setShowTopMenu] = useState(false);
   const topMenuButtonRef = useRef<HTMLButtonElement | null>(null);
-  const closeTopMenu = useCallback(() => {
+  const closeTopMenu = () => {
     setShowTopMenu(false);
     topMenuButtonRef.current?.focus();
-  }, []);
+  };
   const [firstRunRecoveryOpen, setFirstRunRecoveryOpen] = useState(false);
   // Publishes the on-screen keyboard's covered height as `--kb-inset`; the sheet utilities in
   // `src/index.css` subtract it, because Safari ignores `interactive-widget=resizes-content`.

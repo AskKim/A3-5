@@ -110,8 +110,6 @@ export function ReportsScreen({
     html: string;
   } | null>(null);
   const previewBackButtonRef = useRef<HTMLButtonElement | null>(null);
-  const catalogSectionRef = useRef<HTMLElement | null>(null);
-  const catalogReportButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const reportToRefocusRef = useRef<string | null>(null);
 
   useEffect(() => {
@@ -266,24 +264,13 @@ export function ReportsScreen({
 
   useEffect(() => {
     if (mobileView === 'preview') {
-      // On phones the chosen catalog button is now display:none, so focus would fall to
-      // <body>. Move it to the first control in the preview instead of losing the position.
-      const active = document.activeElement;
-      const catalogSection = catalogSectionRef.current;
-      if (
-        !active ||
-        active === document.body ||
-        (catalogSection?.contains(active) && catalogSection.getClientRects().length === 0)
-      ) {
-        previewBackButtonRef.current?.focus();
-      }
+      // On phones the chosen catalog button is now display:none, so focus falls to <body>.
+      if (document.activeElement === document.body) previewBackButtonRef.current?.focus();
       return;
     }
     const reportId = reportToRefocusRef.current;
     reportToRefocusRef.current = null;
-    if (reportId) {
-      catalogReportButtonRefs.current[reportId]?.focus();
-    }
+    if (reportId) document.getElementById(`report-option-${reportId}`)?.focus();
   }, [mobileView]);
 
   const handleDownloadCsv = async () => {
@@ -552,7 +539,6 @@ export function ReportsScreen({
         <div className="grid grid-cols-1 lg:grid-cols-[340px_minmax(0,1fr)] gap-4 items-start">
           {/* Left Column: Searchable Report Directory */}
           <section
-            ref={catalogSectionRef}
             aria-label={`${selectedSpeciesProfile.name} Reports Directory`}
             className={`${
               mobileView === 'preview' ? 'hidden lg:block' : 'block'
@@ -583,9 +569,7 @@ export function ReportsScreen({
                   return (
                     <li key={entry.id}>
                       <button
-                        ref={(node) => {
-                          catalogReportButtonRefs.current[entry.id] = node;
-                        }}
+                        id={`report-option-${entry.id}`}
                         type="button"
                         onClick={() => handleSelectReport(entry.id)}
                         aria-current={isActive ? 'true' : undefined}

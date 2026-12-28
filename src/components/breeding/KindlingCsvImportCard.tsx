@@ -142,6 +142,7 @@ export function KindlingCsvImportCard({
     }
   };
 
+  const fileLabel = busy ? 'Reading the file...' : 'Choose Litter Records Spreadsheet';
   return (
     <details className="rounded-2xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] px-4 py-3">
       <summary className="cursor-pointer text-sm font-semibold min-h-[44px] leading-6">
@@ -155,9 +156,9 @@ export function KindlingCsvImportCard({
           type="button"
           disabled={busy}
           onClick={() => inputRef.current?.click()}
-          className="inline-flex min-h-[44px] cursor-pointer items-center rounded-lg border border-[var(--workspace-border)] px-3 py-1.5 text-xs font-medium hover:opacity-80 disabled:cursor-default disabled:opacity-60"
+          className="inline-flex min-h-[44px] items-center rounded-lg border border-[var(--workspace-border)] px-3 py-1.5 text-xs font-medium hover:opacity-80"
         >
-          {busy ? 'Reading the file...' : 'Choose Litter Records Spreadsheet'}
+          {fileLabel}
         </button>
         <input
           ref={inputRef}
@@ -165,7 +166,7 @@ export function KindlingCsvImportCard({
           accept=".csv,text/csv"
           disabled={busy}
           tabIndex={-1}
-          aria-label="Choose Litter Records Spreadsheet"
+          aria-label={fileLabel}
           onChange={(e) => void handleFile(e.target.files?.[0])}
           className="sr-only"
         />

@@ -264,7 +264,7 @@ export function SpeciesShowResultsEditor({
                                 res.eLegAttachments.length >= MAX_SHOW_ELEG_ATTACHMENTS_PER_RESULT
                               }
                               onClick={() => eLegInputRefs.current[animalId]?.click()}
-                              className="min-h-[44px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-base font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:cursor-default disabled:opacity-60"
+                              className="min-h-[44px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-base font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                             >
                               {isUploading ? (
                                 <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />

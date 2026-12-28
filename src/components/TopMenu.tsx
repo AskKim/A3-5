@@ -12,7 +12,7 @@
  * menu, closes on Escape, and focuses the first enabled item when it opens.
  */
 
-import { useEffect, useRef, type KeyboardEvent } from 'react';
+import type { KeyboardEvent } from 'react';
 import {
   ArrowLeftRight,
   BookOpen,
@@ -42,8 +42,6 @@ const MENU_ICON = 'w-4 h-4 shrink-0';
 const MENU_ITEM_DISABLED =
   'w-full min-h-11 flex items-center gap-3 rounded-xl px-3 text-left text-sm font-medium opacity-60 cursor-default';
 
-const ENABLED_MENU_ITEM = '[role="menuitem"]:not([aria-disabled="true"]):not([disabled])';
-
 export function TopMenu({
   onClose,
   onSettings,
@@ -55,43 +53,41 @@ export function TopMenu({
   documentationEnabled,
   onDocumentation,
 }: TopMenuProps) {
-  const menuRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    const firstItem = menuRef.current?.querySelector<HTMLButtonElement>(ENABLED_MENU_ITEM);
-    (firstItem ?? menuRef.current)?.focus();
-  }, []);
-
   const handleMenuKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === 'Escape') {
+    if (event.key === 'Escape') onClose();
+    else if (event.key === 'Tab') {
+      const items = event.currentTarget.children;
+      const last = items[documentationEnabled ? items.length - 1 : items.length - 3] as HTMLElement;
+      const first = items[0] as HTMLElement;
+      const edge = event.shiftKey ? first : last;
+      if (document.activeElement !== edge) return;
       event.preventDefault();
-      event.stopPropagation();
-      onClose();
-      return;
+      (event.shiftKey ? last : first).focus();
     }
-    if (event.key !== 'Tab') return;
-
-    const items = Array.from(
-      menuRef.current?.querySelectorAll<HTMLButtonElement>(ENABLED_MENU_ITEM) ?? []
-    );
-    if (items.length === 0) return;
-
-    event.preventDefault();
-    const currentIndex = items.indexOf(document.activeElement as HTMLButtonElement);
-    const nextIndex = event.shiftKey
-      ? currentIndex <= 0
-        ? items.length - 1
-        : currentIndex - 1
-      : currentIndex === -1 || currentIndex === items.length - 1
-        ? 0
-        : currentIndex + 1;
-    items[nextIndex]?.focus();
   };
 
   const go = (action: () => void) => () => {
     onClose();
     action();
   };
+  const items: Array<{
+    label: string;
+    icon: typeof Settings;
+    action?: () => void;
+    disabled?: boolean;
+    dashed?: boolean;
+  }> = [
+    { label: 'Settings', icon: Settings, action: onSettings },
+    { label: 'Developer', icon: ShieldAlert, action: onDeveloper },
+    { label: 'Import / Export', icon: ArrowLeftRight, action: onImportExport },
+    { label: 'Admin', icon: ShieldCheck, action: onAdmin },
+    ...(memoEnabled ? [{ label: 'Memo Pad', icon: StickyNote, action: onMemoPad }] : []),
+    { label: 'Refresh app', icon: RefreshCw, action: () => window.location.reload() },
+    { label: 'Search (coming soon)', icon: Search, disabled: true, dashed: true },
+    documentationEnabled
+      ? { label: 'Documentation', icon: BookOpen, action: onDocumentation }
+      : { label: 'Documentation (coming soon)', icon: BookOpen, disabled: true },
+  ];
   return (
     <>
       <button
@@ -102,57 +98,25 @@ export function TopMenu({
         onClick={onClose}
       />
       <div
-        ref={menuRef}
         role="menu"
-        tabIndex={-1}
         onKeyDown={handleMenuKeyDown}
         className="fixed right-2 top-16 z-(--z-chrome) w-64 rounded-2xl border border-(--workspace-border) bg-(--workspace-surface) shadow-xl p-2 space-y-1"
       >
-        {[
-          { label: 'Settings', icon: Settings, action: onSettings },
-          { label: 'Developer', icon: ShieldAlert, action: onDeveloper },
-          { label: 'Import / Export', icon: ArrowLeftRight, action: onImportExport },
-          { label: 'Admin', icon: ShieldCheck, action: onAdmin },
-        ].map(({ label, icon: Icon, action }) => (
-          <button key={label} type="button" role="menuitem" onClick={go(action)} className={MENU_ITEM}>
+        {items.map(({ label, icon: Icon, action, disabled, dashed }, index) => (
+          <button
+            key={label}
+            type="button"
+            role="menuitem"
+            disabled={disabled}
+            autoFocus={index === 0}
+            title={disabled ? label : undefined}
+            style={dashed ? { borderStyle: 'dashed' } : undefined}
+            onClick={action ? go(action) : undefined}
+            className={disabled ? MENU_ITEM_DISABLED : MENU_ITEM}
+          >
             <Icon className={MENU_ICON} aria-hidden="true" />{label}
           </button>
         ))}
-        {memoEnabled && (
-          <button type="button" role="menuitem" onClick={go(onMemoPad)} className={MENU_ITEM}>
-            <StickyNote className={MENU_ICON} aria-hidden="true" />Memo Pad
-          </button>
-        )}
-        <button type="button" role="menuitem" onClick={go(() => window.location.reload())} className={MENU_ITEM}>
-          <RefreshCw className={MENU_ICON} aria-hidden="true" />Refresh app
-        </button>
-        <button
-          type="button"
-          role="menuitem"
-          tabIndex={-1}
-          aria-disabled="true"
-          title="Search (coming soon)"
-          className={MENU_ITEM_DISABLED}
-          style={{ borderStyle: 'dashed' }}
-        >
-          <Search className={MENU_ICON} aria-hidden="true" />Search (coming soon)
-        </button>
-        {documentationEnabled ? (
-          <button type="button" role="menuitem" onClick={go(onDocumentation)} className={MENU_ITEM}>
-            <BookOpen className={MENU_ICON} aria-hidden="true" />Documentation
-          </button>
-        ) : (
-          <button
-            type="button"
-            role="menuitem"
-            tabIndex={-1}
-            aria-disabled="true"
-            title="Documentation (coming soon)"
-            className={MENU_ITEM_DISABLED}
-          >
-            <BookOpen className={MENU_ICON} aria-hidden="true" />Documentation (coming soon)
-          </button>
-        )}
       </div>
     </>
   );
