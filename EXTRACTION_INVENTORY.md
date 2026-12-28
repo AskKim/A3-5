@@ -14,7 +14,7 @@
 ### 0.2 Boot-Entry Lock Baseline (Read-Only Checksums)
 The following startup/entry files are locked during the modularity pass to preserve active boot testing and ES2018 boot stability:
 - `src/main.tsx` — SHA-256: `b77239b90e2ab0ca96469ccd8692531d17fddc73267cc9aab3a3638a49a663dc`
-- `src/App.tsx` — SHA-256: `54db0482d5b79e18262fe4b4a3bab56cf8204546065821c70310b21bfcb8a37a`
+- `src/App.tsx` — SHA-256: `0af2d26c5f63213678b0c7d89940058c70f714ad1289d778f484440a4e19805e`
 - `index.html` — SHA-256: `f1315fbddec105706f5aa28cccb939499e606b475bc0e91fdda43d6b79f041c2`
 ### 0.3 Build & Test Configuration Parity Audit (Read-Only Verified)
 - `tsconfig.json`: `"target": "ES2018"`, `"lib": ["ES2018", ...]`, `"exclude": ["dist", "import"]`, path aliases `@engine/*`, `@features/*`, `@app/*` active.
@@ -30,7 +30,7 @@ The following startup/entry files are locked during the modularity pass to prese
 
 ---
 
-## 1. `src/engine/` & `src/domain/` File-by-File Inventory (316 Non-Test Files: 62 in `src/engine/`, 254 in `src/domain/`)
+## 1. `src/engine/` & `src/domain/` File-by-File Inventory (319 Non-Test Files: 62 in `src/engine/`, 257 in `src/domain/`)
 
 
 Entry and prose modules are one group bullet per family in §1.3, so adding an improvement entry updates one count and never grows this list.
@@ -330,7 +330,15 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/supportBundle.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/supportBundleText.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/swNavigationPlan.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
-- `src/domain/syncAndExports.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/syncAndExports.ts` — `pedigree-domain` — Re-export barrel for the merge, import-count, file-name, backup-envelope, parse and transfer modules under `syncAndExports/`.
+- `src/domain/syncAndExports/backupEnvelope.ts` — `pedigree-domain` — Backup envelope summary, sample-data strip, JSON export and chunk streaming generator.
+- `src/domain/syncAndExports/backupFileNames.ts` — `pedigree-domain` — Clean workspace, species safety and species ZIP backup filename builders.
+- `src/domain/syncAndExports/merge.ts` — `pedigree-domain` — Snapshot merge engine with future-stamp clamp and breed spelling fold.
+- `src/domain/syncAndExports/parseBackup.ts` — `pedigree-domain` — JSON backup parse door and schema-stamp reader.
+- `src/domain/syncAndExports/platformImport.ts` — `pedigree-domain` — Platform import gained counts, added-record counting and completion sentences.
+- `src/domain/syncAndExports/shared.ts` — `pedigree-domain` — Shared snapshot merge types and helpers (`compareMergeRecords`, `mergeByIdAndTimestamp`, unknown-field and orphan-photo helpers, photo blob merge).
+- `src/domain/syncAndExports/singleAnimalTransfer.ts` — `pedigree-domain` — Single-animal transfer JSON builder.
+- `src/domain/syncAndExports/speciesBackup.ts` — `pedigree-domain` — Species backup reason type and transfer-file species memo move helper.
 - `src/domain/syncAndExports/thermalCageCard.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/syncExportBuilders.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/syncOutbox/conflictTypes.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
