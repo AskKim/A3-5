@@ -24,6 +24,7 @@ import {
   assertDatabaseNotFromFuture,
 } from '../webSqliteSchema';
 import { WebSqliteAdapterSnapshotReplacement } from './snapshotReplacement';
+import { repairSchemaAndLog } from './shared';
 
 const SQLITE_WASM_UNAVAILABLE_MESSAGE = 'SQLite WebAssembly engine is not available in this browser.';
 
@@ -68,6 +69,7 @@ export abstract class WebSqliteAdapterRawBytes extends WebSqliteAdapterSnapshotR
       assertDatabaseNotFromFuture(tempDb);
       assertDatabaseIsAppBackup(tempDb);
       applySchemaMigrations(tempDb);
+      repairSchemaAndLog(tempDb);
       const inspected = readSnapshotFromDatabase(tempDb, options, this.snapshotReaderDeps());
       // The pre-import preview is a lightweight snapshot like any other: the restore screen must
       // not materialise one preview per photo of a 500-photo database it has not accepted yet.
@@ -116,6 +118,7 @@ export abstract class WebSqliteAdapterRawBytes extends WebSqliteAdapterSnapshotR
       }
       try {
         applySchemaMigrations(importedDb);
+        repairSchemaAndLog(importedDb);
       } catch (migErr) {
         try { importedDb.close(); } catch { /* dropped either way */ }
         throw migErr;
