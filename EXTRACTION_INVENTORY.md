@@ -30,7 +30,7 @@ The following startup/entry files are locked during the modularity pass to prese
 
 ---
 
-## 1. `src/engine/` & `src/domain/` File-by-File Inventory (273 Non-Test Files: 62 in `src/engine/`, 211 in `src/domain/`)
+## 1. `src/engine/` & `src/domain/` File-by-File Inventory (274 Non-Test Files: 62 in `src/engine/`, 212 in `src/domain/`)
 
 
 Entry and prose modules are one group bullet per family in §1.3, so adding an improvement entry updates one count and never grows this list.
@@ -329,6 +329,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/workspaceBackupParsing.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/workspaceTidy.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/withdrawalHoldPoster.ts` — `pedigree-domain` — Large-print withdrawal hold wall poster rows and HTML builder.
+- `src/domain/vetVisitPacket.ts` — `pedigree-domain` — Veterinary Visit Packet builder and safe one-page print HTML renderer (WO-66).
 ## 2. `src/features/` File-by-File Inventory (30 Non-Test Files — All `extractable-feature`)
 
 - `src/features/index.ts` — `extractable-feature` — Features layer barrel export.

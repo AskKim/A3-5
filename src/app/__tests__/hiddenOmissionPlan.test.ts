@@ -235,6 +235,8 @@ describe('hidden module stubs', () => {
       // Kim, 2026-12-27: Scoped Cache Reset is its own hidden-by-default module inside the
       // Developer page cache recovery card, so its panel is stubbed out of the keeper build.
       'ScopedCacheResetPanel',
+      // WO-66: the Veterinary Visit Packet button is stubbed out of the keeper build.
+      'VetPacketButton',
       // WO-64: Photo Watermark controls and their overlay helper follow the hidden `pedigree-cards`
       // module that already owns the shareable card and breeder showcase.
       'Watermark',
