@@ -64,6 +64,7 @@ export function HerdSaleSheetModal({ snapshot, selectedIds, onClose }: HerdSaleS
         error: '',
       };
     } catch (error) {
+      // Build failures are shown in the modal alert through the returned error message.
       return {
         result: null,
         error: error instanceof Error ? error.message : 'Could not build the sale sheet.',
@@ -86,6 +87,7 @@ export function HerdSaleSheetModal({ snapshot, selectedIds, onClose }: HerdSaleS
     try {
       await downloadTextFile(sheet.result.filename, sheet.result.html, 'text/html');
     } catch {
+      // Download failures are shown in the modal alert through downloadError; the user sees the message.
       setDownloadError(`Could not download ${sheet.result.filename}. Check device storage and try again.`);
     }
   };
