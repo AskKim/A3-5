@@ -31,6 +31,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `binderSections/animalDossiers.ts` | Printable per-animal binder dossiers — pedigree, profile and genetics, health and litters, shows, photos and notes; moved out of `binderSections.ts`. |
 | `binderSections/coverPage.ts` | Printable binder cover page — herd totals, workspace standards, breeder transfer certification and signature block; moved out of `binderSections.ts`. |
 | `binderSections/emptyDossierFallback.ts` | Printable binder empty-scope notice when the selected scope holds no animals; moved out of `binderSections.ts`. |
+| `binderSections/speciesOverview.ts` | Printable binder species overview — herd index, care milestones, species memo, cage directory and shows; moved out of `binderSections.ts`. |
 
 ## Pedigree, genetics and breeding
 
@@ -38,6 +39,8 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | --- | --- |
 | `pedigreeCalculator.ts` | Family-tree walking and the inbreeding coefficient. |
 | `pedigreeAnalysis.ts` | Linebreeding checks and breed registration rules. |
+| `linebreedingMap.ts` | Finds ancestors that appear more than once in a pedigree tree up to 8 generations deep, gives each a letter badge (A, B, C...) with Sire-side and Dam-side counts, and skips a loop in the stored parent links. |
+| `descendantTree.ts` | Builds a cycle-safe descendant chart from one foundation animal down through sons and daughters, and formats it as a printable poster. |
 | `pedigreeAnalytics.ts` | Founder contribution and trait heritability. |
 | `carrierGenetics.ts` | Which carrier traits an animal has and how they pass down. |
 | `formatTags.ts` | Persisted format tags: writers and readers share the canonical `pedigree-*` spelling through one matcher. |
@@ -69,6 +72,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `facilityBoard.ts` | Cages, hutches and pastures grouped by barn row, with occupancy. |
 | `journal.ts` | Private, date-organised journal entries. |
 | `alerts.ts` | Which alerts a species shows: overdue breedings, low feed, chores due. |
+| `bulkHerdUpdates.ts` | Exact field changes for the bulk herd actions — assign a cage, set a status or the For Sale flag, and log one care or weight entry — so a batch update changes only what the keeper chose. |
 | `reportCatalog.ts` | The report list per species, with titles and descriptions. |
 | `reportGenerators.ts` | Building each species report from stored records. |
 | `binder.ts` | A printable herd binder for one species; `binderSections.ts` holds its page sections — the cage capacity table, show placements, judge notes and E-Leg pages — which `binder.ts` assembles into one printable document. |
@@ -76,6 +80,10 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `feedInventory.ts` | Feed stock, lot numbers read from a tag photo, expiry clearing. |
 | `feedManufacturerDirectory.ts` | An on-device feed-manufacturer contact directory for recalls. |
 | `healthReference.ts` | Health reading links, the vet-PDF folder pointer and its backup reminder. |
+| `healthReference/vetDocsFolder.ts` | Vet PDF folder metadata normalization and PDF list filtering; moved out of `healthReference.ts`. |
+| `healthReference/vetDocsReminder.ts` | The external vet PDF backup reminder schedule and messages; moved out of `healthReference.ts`. |
+| `healthReference/wikiReferences.ts` | Curated health reading links, with filtering and per-species matching; moved out of `healthReference.ts`. |
+| `healthReference/wikiSources.ts` | Built-in health wiki source policy — restricted and preferred source catalogs, plus the domain, URL and language rules that match them; moved out of `healthReference.ts`. |
 
 ## Backups, sync and storage policy
 
@@ -181,6 +189,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `themePaletteGoogle.ts` | Google sign-in mark colours. |
 | `themePalettePrint.ts` | Fixed pedigree print preset colours. |
 | `styleTokens.ts` | Shared pixel breakpoints and media-query strings for the app and generated pages (audit 93). |
+| `displayPrefs.ts` | Local display preferences that change how screens look without changing saved records, including the Privacy Blur mask for screenshots and screen shares. |
 | `upgradeGate.ts` | Evaluating the published version/status manifests before an update installs. |
 | `sampleData.ts` | Example animals for trying the app safely. |
 | `sampleDataPurge.ts` | Pure species-scoped purge helpers (`seed-*`, non-testing, or all records) extracted from `sampleData.ts`; a sample purge also clears a kept animal's sample sire/dam links and reports the count. |
@@ -233,6 +242,9 @@ These are re-exported from the module they came out of, so no call site moved.
 | `models/helpers/displayText.ts` | Display and label helpers: sex and breeding labels, breed/variety text, species names, name prefixes, identifier labels and date display, re-exported from `models/helpers.ts`. |
 | `models/helpers/formDrafts.ts` | Local form-draft storage: versioned slots, expiry, listing, write, clear and sweep, re-exported from `models/helpers.ts`. |
 | `models/helpers/schemaAndSnapshots.ts` | Backup schema version constants, schema guards, fallback settings, empty animal and empty shell snapshot builders, re-exported from `models/helpers.ts`. |
+| `models/helpers/smallHelpers.ts` | Adapter guard and quick-parent builder, small numeric/text/task helpers, open-task query, input parsing and chart position; re-exported from `models/helpers.ts`. |
+| `models/helpers/speciesRecordCounts.ts` | Per-species record counts and their all/testing/non-testing breakdown types; re-exported from `models/helpers.ts`. |
+| `models/helpers/statusEnums.ts` | Fixed status, category, priority, care-log and sanction lists used by forms, filters and exports; re-exported from `models/helpers.ts`. |
 | `models/weightInput.ts` | Weight entry helpers kept out of the boot chunk: box fill, unit examples, the ounces-15 inline message and `parseWeightInputToGrams`. |
 | `reportGenerators/reportTypes.ts` | The report, column and row shapes the generators and serialisers share. |
 | `reportGenerators/exportFormats.ts` | CSV and printable-HTML report serialisers. |

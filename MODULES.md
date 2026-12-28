@@ -7,16 +7,16 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1249
-- **Reusable Framework (non-content-specific):** 112 (9.0%)
+- **Total Non-Test Source Modules:** 1252
+- **Reusable Framework (non-content-specific):** 112 (8.9%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 20
-- **Content-Specific Modules:** 1137 (91.0%)
+- **Content-Specific Modules:** 1140 (91.1%)
   - Domain Engines (`src/domain/`): 319
   - App Composition & Configs (`src/app/`): 67
   - Storage Adapters & Workers (`src/storage/`): 83
-  - Native Bridge (`src/native/`): 1
+  - Native Bridge (`src/native/`): 4
   - State Store Hook (`src/hooks/`): 122
   - UI Screens & Modals (`src/components/`): 540
   - Root Entry & Styles (`src/`): 5
@@ -165,7 +165,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1137)
+## 2. Content-Specific Modules (1140)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (319)
 
@@ -651,11 +651,14 @@ npx tsx scripts/list-modules.ts --check
 | `src/storage/webSqliteSchema.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
 | `src/storage/writeAccounting.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
 
-### Content-Specific Native Shell Bridge (`src/native/`) (1)
+### Content-Specific Native Shell Bridge (`src/native/`) (4)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
 | `src/native/pedigreeBridge.ts` | Content-specific native Android/iOS WebView container bridge (`pedigreeNative`), consumed via `@engine/bridge` contracts. |
+| `src/native/pedigreeBridge/bridge.ts` | App-specific native wrapper bridge adapter. |
+| `src/native/pedigreeBridge/factory.ts` | App-specific native wrapper bridge adapter. |
+| `src/native/pedigreeBridge/shared.ts` | App-specific native wrapper bridge adapter. |
 
 ### Content-Specific State Controller Hook (`src/hooks/`) (122)
 
