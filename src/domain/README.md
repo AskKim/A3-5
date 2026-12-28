@@ -80,10 +80,10 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `feedInventory.ts` | Feed stock, lot numbers read from a tag photo, expiry clearing. |
 | `feedManufacturerDirectory.ts` | An on-device feed-manufacturer contact directory for recalls. |
 | `healthReference.ts` | Health reading links, the vet-PDF folder pointer and its backup reminder. |
-| `healthReference/vetDocsFolder.ts` | Vet PDF folder metadata normalization and PDF list filtering; moved out of `healthReference.ts`. |
-| `healthReference/vetDocsReminder.ts` | The external vet PDF backup reminder schedule and messages; moved out of `healthReference.ts`. |
-| `healthReference/wikiReferences.ts` | Curated health reading links, with filtering and per-species matching; moved out of `healthReference.ts`. |
-| `healthReference/wikiSources.ts` | Built-in health wiki source policy — restricted and preferred source catalogs, plus the domain, URL and language rules that match them; moved out of `healthReference.ts`. |
+| `healthReferenceConcerns/vetDocsFolder.ts` | Vet PDF folder metadata normalization and PDF list filtering; moved out of `healthReference.ts`. |
+| `healthReferenceConcerns/vetDocsReminder.ts` | The external vet PDF backup reminder schedule and messages; moved out of `healthReference.ts`. |
+| `healthReferenceConcerns/wikiReferences.ts` | Curated health reading links, with filtering and per-species matching; moved out of `healthReference.ts`. |
+| `healthReferenceConcerns/wikiSources.ts` | Built-in health wiki source policy — restricted and preferred source catalogs, plus the domain, URL and language rules that match them; moved out of `healthReference.ts`. |
 
 ## Backups, sync and storage policy
 
