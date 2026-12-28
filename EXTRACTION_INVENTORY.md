@@ -467,7 +467,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 
 ---
 
-## 4. `src/storage/` File-by-File Inventory (66 Non-Test Files — Phase 3 Storage Alignment)
+## 4. `src/storage/` File-by-File Inventory (72 Non-Test Files — Phase 3 Storage Alignment)
 
 All legacy browser/worker storage modules are classified `pedigree-domain` in Phases 1–3 (`storageProbes`, `opfsTempStream`, `passphraseCrypto`, `backgroundFreezeCoordinator`, `p2pLanChannel`, `photoHydration`, `localSyncChannels`, `storageProtection`, `cloudAppFolderSync`, and `weatherForecast` delegate engine primitives to `@engine/storage/*` & `@engine/primitives/*`):
 - `src/storage/activeWorkspaceAdapter.ts` — `pedigree-domain` — The one open adapter handle: the setter the workspace store calls where it builds the adapter, and the getter the Admin Storage Stress port reads. Two importers, enforced by `verify:active-adapter`.
@@ -533,6 +533,12 @@ All legacy browser/worker storage modules are classified `pedigree-domain` in Ph
 - `src/storage/imageMetadataStrip.ts` — `pedigree-domain` — Pure byte-level EXIF/XMP/polyglot metadata strippers shared by the image optimizer and its tests.
 - `src/storage/webImageOptimizer.ts` — `pedigree-domain` — Offscreen/Canvas WebP/JPEG image compressor.
 - `src/storage/webSqliteAdapter.ts` — `pedigree-domain` — Alpha 2 SQLite WASM + IndexedDB barn database engine with optional `IStorageAdapter` backing store seam for iOS `WKWebView`.
+- `src/storage/webSqliteAdapter/shared.ts` — `pedigree-domain` — Shared SQLite adapter keeper-error helper and newer-copy sentence.
+- `src/storage/webSqliteAdapter/diskPersistence.ts` — `pedigree-domain` — Disk/OPFS persistence, quota recovery and cache cleanup for the SQLite adapter.
+- `src/storage/webSqliteAdapter/loads.ts` — `pedigree-domain` — Snapshot load methods and photo data-URL readers for the SQLite adapter.
+- `src/storage/webSqliteAdapter/rawBytes.ts` — `pedigree-domain` — Sealed backup byte read/write, SQLite header checks and IndexedDB fallback byte handling.
+- `src/storage/webSqliteAdapter/recoverySync.ts` — `pedigree-domain` — Wiped-storage recovery, fallback snapshot and recovery-sync paths for the SQLite adapter.
+- `src/storage/webSqliteAdapter/snapshotReplacement.ts` — `pedigree-domain` — Transactional snapshot replacement writes for the SQLite adapter.
 - `src/storage/webSqliteEntityWrites.ts` — `pedigree-domain` — The abstract base class for the adapter's entity writes: every `save*`/`delete*` method, the shared write helpers and the fallback snapshot mergers (IMP-555).
 - `src/storage/webSqliteSchema.ts` — `pedigree-domain` — The schema version, the forward-only `ALTER TABLE ... ADD COLUMN` ladder, `applySchemaMigrations`, `readSqliteUserVersion` and the newer-build guard, re-exported through the adapter (IMP-552).
 - `src/storage/webSqliteRuntime.ts` — `pedigree-domain` — The memoized lazy `sql.js` runtime and WASM URL loader the adapter opens on its first storage call (IMP-552).
@@ -612,7 +618,7 @@ here so the inventory keeps matching the tree without rewriting the sections abo
 
 ### 8.2 `src/storage/` split (`pedigree-domain`, browser implementation)
 
-`webSqliteAdapter.ts` now delegates to ten modules that carry no UI concerns of their own:
+`webSqliteAdapter.ts` now delegates to sixteen modules that carry no UI concerns of their own:
 `sqliteSchema.ts` (canonical DDL, shared with the native wrappers), `sqliteIdbPersistence.ts`
 (persistence, quota recovery, cache cleanup), `sqliteRowMappers.ts` (row → domain),
 `sqliteSnapshotReaders.ts` (SELECTs + snapshot assembly), `sqliteRowWriters.ts` (domain → row),
