@@ -68,7 +68,7 @@ export function JudgeExpensesTab({
       <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 space-y-1">
         <div className="text-[11px] text-[var(--workspace-muted)] uppercase">Total Expenses</div>
         <div className="font-mono text-lg font-bold tabular-nums">
-          {formatCurrencyCents(summary.totalExpensesCents, currencyCode)}
+          <span className="privacy-sensitive">{formatCurrencyCents(summary.totalExpensesCents, currencyCode)}</span>
         </div>
       </div>
       <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 space-y-1">
@@ -76,7 +76,7 @@ export function JudgeExpensesTab({
           Pending Club Reimbursement
         </div>
         <div className="font-mono text-lg font-bold tabular-nums">
-          {formatCurrencyCents(summary.pendingReimbursementCents, currencyCode)}
+          <span className="privacy-sensitive">{formatCurrencyCents(summary.pendingReimbursementCents, currencyCode)}</span>
         </div>
       </div>
       <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 space-y-1">
@@ -84,7 +84,7 @@ export function JudgeExpensesTab({
           Unreimbursed Tax-Deductible
         </div>
         <div className="font-mono text-lg font-bold tabular-nums">
-          {formatCurrencyCents(summary.taxDeductibleExpensesCents, currencyCode)}
+          <span className="privacy-sensitive">{formatCurrencyCents(summary.taxDeductibleExpensesCents, currencyCode)}</span>
         </div>
       </div>
     </div>
@@ -204,7 +204,7 @@ export function JudgeExpensesTab({
 
               <div className="flex flex-wrap items-center gap-2 shrink-0">
                 <span className="font-mono text-sm font-bold tabular-nums mr-1">
-                  {formatCurrencyCents(exp.amountCents, currencyCode)}
+                  <span className="privacy-sensitive">{formatCurrencyCents(exp.amountCents, currencyCode)}</span>
                 </span>
                 {exp.reimbursable && (
                   <button

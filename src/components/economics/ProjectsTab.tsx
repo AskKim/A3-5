@@ -176,9 +176,9 @@ export function ProjectsTab({
                   </h2>
                 </div>
                 <div className="text-xs text-[var(--workspace-muted)] flex flex-wrap gap-x-3 gap-y-0.5">
-                  {project.memberName && <span>Member: {project.memberName}</span>}
-                  {project.clubOrChapter && <span>Club/Chapter: {project.clubOrChapter}</span>}
-                  {project.leaderOrAdvisor && <span>Advisor: {project.leaderOrAdvisor}</span>}
+                  {project.memberName && <span className="privacy-sensitive">Member: {project.memberName}</span>}
+                  {project.clubOrChapter && <span className="privacy-sensitive">Club/Chapter: {project.clubOrChapter}</span>}
+                  {project.leaderOrAdvisor && <span className="privacy-sensitive">Advisor: {project.leaderOrAdvisor}</span>}
                   <span>
                     {sum.enrolledAnimals.length} animal
                     {sum.enrolledAnimals.length === 1 ? '' : 's'} · {sum.enrolledBreedings.length}{' '}
@@ -262,7 +262,7 @@ export function ProjectsTab({
                   Project Income
                 </div>
                 <div className="font-mono font-bold text-sm mt-0.5 text-[var(--workspace-sage)]">
-                  {formatCurrencyCents(sum.totalIncomeCents, currencyCode)}
+                  <span className="privacy-sensitive">{formatCurrencyCents(sum.totalIncomeCents, currencyCode)}</span>
                 </div>
               </div>
               <div className="rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] p-3">
@@ -270,7 +270,7 @@ export function ProjectsTab({
                   Feed &amp; Expenses
                 </div>
                 <div className="font-mono font-bold text-sm mt-0.5">
-                  {formatCurrencyCents(sum.totalExpenseCents, currencyCode)}
+                  <span className="privacy-sensitive">{formatCurrencyCents(sum.totalExpenseCents, currencyCode)}</span>
                 </div>
               </div>
               <div className="rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] p-3">
@@ -278,7 +278,7 @@ export function ProjectsTab({
                   Inventory Change
                 </div>
                 <div className="font-mono font-bold text-sm mt-0.5">
-                  {formatCurrencyCents(sum.inventoryDeltaCents, currencyCode)}
+                  <span className="privacy-sensitive">{formatCurrencyCents(sum.inventoryDeltaCents, currencyCode)}</span>
                 </div>
               </div>
               <div className="rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] p-3">
@@ -292,7 +292,7 @@ export function ProjectsTab({
                       : 'text-[var(--workspace-terracotta)]'
                   }`}
                 >
-                  {formatCurrencyCents(sum.netProjectProfitCents, currencyCode)}
+                  <span className="privacy-sensitive">{formatCurrencyCents(sum.netProjectProfitCents, currencyCode)}</span>
                 </div>
               </div>
             </div>
@@ -304,7 +304,7 @@ export function ProjectsTab({
                   <h3 className="text-xs font-bold text-[var(--workspace-ink)]">
                     Project Ration &amp; Feed Record Log ({sum.feedLogCount} · Total{' '}
                     {sum.totalFeedQuantity} units ·{' '}
-                    {formatCurrencyCents(sum.totalFeedLogCostCents, currencyCode)})
+                    <span className="privacy-sensitive">{formatCurrencyCents(sum.totalFeedLogCostCents, currencyCode)}</span>)
                   </h3>
                 </div>
 
@@ -395,7 +395,7 @@ export function ProjectsTab({
                           </span>
                         </div>
                         <div className="flex items-center gap-2 shrink-0">
-                          <span className="font-mono tabular-nums font-semibold">
+                          <span className="privacy-sensitive font-mono tabular-nums font-semibold">
                             {formatCurrencyCents(fl.costCents, currencyCode)}
                           </span>
                           <button

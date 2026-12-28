@@ -202,7 +202,7 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
                           {b.projectedCoiPercent.toFixed(2)}%
                         </span>
                       </div>
-                      <div className="text-xs text-[var(--workspace-muted)] font-mono tabular-nums">
+                      <div className="privacy-sensitive text-xs text-[var(--workspace-muted)] font-mono tabular-nums">
                         Bred {formatReadableDate(b.bredDateIso)} · Due{' '}
                         {formatReadableDate(b.ultrasoundProjectedDueIso || b.expectedDueDateIso)}
                         {b.ultrasoundProjectedDueIso ? ' (US est.)' : ''}

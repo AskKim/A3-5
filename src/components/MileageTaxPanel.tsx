@@ -454,7 +454,7 @@ export function MileageTaxPanel({
             Parking &amp; Tolls
           </div>
           <div className="text-lg sm:text-xl font-bold font-mono tabular-nums">
-            {formatCurrencyCents(summary.parkingAndTollsCents, currencyCode)}
+            <span className="privacy-sensitive">{formatCurrencyCents(summary.parkingAndTollsCents, currencyCode)}</span>
           </div>
           <div className="text-[11px] text-[var(--workspace-muted)]">Added to mileage deduction</div>
         </div>
@@ -464,9 +464,9 @@ export function MileageTaxPanel({
             Total Tax Deduction
           </div>
           <div className="text-lg sm:text-xl font-bold font-mono tabular-nums text-[var(--workspace-sage)]">
-            {formatCurrencyCents(summary.totalDeductibleCents, currencyCode)}
+            <span className="privacy-sensitive">{formatCurrencyCents(summary.totalDeductibleCents, currencyCode)}</span>
           </div>
-          <div className="text-[11px] text-[var(--workspace-muted)]">
+          <div className="privacy-sensitive text-[11px] text-[var(--workspace-muted)]">
             Mileage: {formatCurrencyCents(summary.mileageDeductionCents, currencyCode)}
           </div>
         </div>
@@ -504,7 +504,7 @@ export function MileageTaxPanel({
                       {row.deductibleMiles.toFixed(1)} mi
                     </td>
                     <td className="py-2 pl-2 text-right font-mono font-bold tabular-nums text-[var(--workspace-sage)]">
-                      {formatCurrencyCents(row.deductibleCents, currencyCode)}
+                      <span className="privacy-sensitive">{formatCurrencyCents(row.deductibleCents, currencyCode)}</span>
                     </td>
                   </tr>
                 ))}
@@ -604,12 +604,12 @@ export function MileageTaxPanel({
 
                     <div className="text-[11px] text-[var(--workspace-muted)] flex flex-wrap items-center gap-x-3 gap-y-0.5 font-mono tabular-nums">
                       <span>{formatReadableDate(log.dateIso)}</span>
-                      <span>
+                      <span className="privacy-sensitive">
                         {bd.miles.toFixed(1)} mi ×{' '}
                         {formatCurrencyCents(bd.rateCentsPerMile, currencyCode)}/mi
                       </span>
                       {bd.parkingAndTollsCents > 0 && (
-                        <span>
+                        <span className="privacy-sensitive">
                           +{formatCurrencyCents(bd.parkingAndTollsCents, currencyCode)} tolls/pkg
                         </span>
                       )}
@@ -624,14 +624,14 @@ export function MileageTaxPanel({
                       <div className="text-[11px] text-[var(--workspace-muted)] flex flex-wrap items-center gap-x-3 gap-y-0.5">
                         {log.vehicleLabel && <span>Vehicle: {log.vehicleLabel}</span>}
                         {linkedShow && <span>Show: {linkedShow.name}</span>}
-                        {linkedClient && <span>Client: {linkedClient.fullName}</span>}
+                        {linkedClient && <span className="privacy-sensitive">Client: {linkedClient.fullName}</span>}
                         {log.notes && <span className="break-words">{log.notes}</span>}
                       </div>
                     )}
                   </div>
 
                   <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2 shrink-0">
-                    <span className="text-sm font-bold font-mono tabular-nums text-[var(--workspace-sage)]">
+                    <span className="privacy-sensitive text-sm font-bold font-mono tabular-nums text-[var(--workspace-sage)]">
                       {formatCurrencyCents(bd.deductibleCents, currencyCode)}
                     </span>
 
@@ -1078,11 +1078,11 @@ export function MileageTaxPanel({
 
             {/* Live Deduction Summary */}
             <div className="p-3 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/50 flex items-center justify-between gap-2 text-xs">
-              <span className="font-medium text-[var(--workspace-ink)]">
+              <span className="privacy-sensitive font-medium text-[var(--workspace-ink)]">
                 Calculated Deduction ({draftPreviewBreakdown.miles.toFixed(1)} mi ×{' '}
                 {formatCurrencyCents(draftPreviewBreakdown.rateCentsPerMile, currencyCode)} + tolls)
               </span>
-              <span className="font-mono font-bold text-sm text-[var(--workspace-sage)]">
+              <span className="privacy-sensitive font-mono font-bold text-sm text-[var(--workspace-sage)]">
                 {formatCurrencyCents(draftPreviewBreakdown.deductibleCents, currencyCode)}
               </span>
             </div>

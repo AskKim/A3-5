@@ -19,6 +19,7 @@ import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 import type { BackupStatusEvaluation } from '../../domain/backupStatus';
 import { DEFAULT_CALENDAR_SYNC_SETTINGS, type WorkspaceSnapshot } from '../../domain/models';
 import { WARM_THEME_PRESETS } from '../../domain/themePalette';
+import { DISPLAY_PREFS_STORAGE_KEY } from '../../domain/displayPrefs';
 import type { StorageProtectionStatus } from '../../app/ports/storageProtection';
 import { resetCloudQuotaCircuitBreaker } from '../../domain/cloudAppFolderSync';
 import type { CloudSyncClientState } from '../../app/ports/cloudAppFolderSync';
@@ -1289,6 +1290,51 @@ describe('SettingsAndSyncScreen calendar connection', () => {
   });
 });
 
+
+describe('SettingsAndSyncScreen Privacy Blur preference', () => {
+  afterEach(() => {
+    window.localStorage.clear();
+    document.documentElement.removeAttribute('data-privacy-blur');
+  });
+
+  it('toggles Privacy Blur with a labelled switch, persists it, and restores at once', () => {
+    window.localStorage.clear();
+    document.documentElement.removeAttribute('data-privacy-blur');
+    const first = renderScreen();
+    openSection('Appearance & Custom Color Studio');
+
+    const privacySwitch = screen.getByRole('switch', { name: /Privacy Blur/ });
+    expect(privacySwitch.getAttribute('aria-checked')).toBe('false');
+    expect(privacySwitch.className).toContain('min-h-11');
+    const label = document.querySelector(`label[for="${privacySwitch.id}"]`);
+    expect(label?.textContent).toContain('Privacy Blur');
+    expect(document.documentElement.hasAttribute('data-privacy-blur')).toBe(false);
+    expect(screen.queryByText(/Privacy Blur is on/)).toBeNull();
+
+    fireEvent.click(privacySwitch);
+    expect(privacySwitch.getAttribute('aria-checked')).toBe('true');
+    expect(document.documentElement.getAttribute('data-privacy-blur')).toBe('true');
+    expect(JSON.parse(window.localStorage.getItem(DISPLAY_PREFS_STORAGE_KEY) || '{}').privacyBlur).toBe(true);
+    expect(screen.getByText('Privacy Blur is on')).toBeTruthy();
+    const onStatus = screen
+      .getAllByRole('status')
+      .find((node) => /Privacy Blur is on/.test(node.textContent || ''));
+    expect(onStatus?.getAttribute('aria-live')).toBe('polite');
+
+    first.container.remove();
+    renderScreen();
+    openSection('Appearance & Custom Color Studio');
+    const reloadedSwitch = screen.getByRole('switch', { name: /Privacy Blur/ });
+    expect(reloadedSwitch.getAttribute('aria-checked')).toBe('true');
+    expect(document.documentElement.getAttribute('data-privacy-blur')).toBe('true');
+
+    fireEvent.click(reloadedSwitch);
+    expect(reloadedSwitch.getAttribute('aria-checked')).toBe('false');
+    expect(document.documentElement.hasAttribute('data-privacy-blur')).toBe(false);
+    expect(JSON.parse(window.localStorage.getItem(DISPLAY_PREFS_STORAGE_KEY) || '{}').privacyBlur).toBe(false);
+    expect(screen.queryByText('Privacy Blur is on')).toBeNull();
+  });
+});
 
 describe('SettingsAndSyncScreen zoom reflow at 390 px', () => {
   it('ZOOM-SETTINGS-1: keeps Settings hints and selects readable at 390 px and 200%', () => {
