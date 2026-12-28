@@ -364,7 +364,7 @@ Choices about which tasks show and how a task row behaves.
 - **note:** Raised by the 2026-12-22 Tasks screen keeper walk (WALK-TASKS-1).
 - **evidence:**
   - `src/index.css` :: @media (hover: none)
-  - `src/components/tasksScreen/TasksScreen.tsx` :: min-h-11 min-w-11
+  - `src/components/tasksScreen/TaskListPanel.tsx` :: min-h-11 min-w-11
 
 ### Decide the empty sentence when every task is done
 
@@ -375,7 +375,7 @@ Choices about which tasks show and how a task row behaves.
 - **done when:** The Open filter says why it is empty in wording you chose, or the findings page records that the sentence is accepted.
 - **note:** Raised by the 2026-12-22 Tasks screen keeper walk (WALK-TASKS-1).
 - **evidence:**
-  - `src/components/tasksScreen/TasksScreen.tsx` :: 'No tasks yet — press Add Task above to add one.'
+  - `src/components/tasksScreen/TaskListPanel.tsx` :: 'No tasks yet — press Add Task above to add one.'
 
 ### Decide whether deleting a task shows a notice
 
