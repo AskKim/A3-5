@@ -289,7 +289,7 @@ Wording and field choices on the Herd screen and the Shows and E-Legs screens.
 - **evidence:**
   - `src/domain/litterKitCount.ts` :: countValue(bornCount) - countValue(stillbornCount)
   - `src/components/breeding/BreedingLedgerSection.tsx` :: ${b.liveCount} live / ${b.stillbornCount} stillborn
-  - `src/domain/growthAnalytics.ts` :: liveCount / totalBorn
+  - `src/domain/growthAnalytics/survival.ts` :: liveCount / totalBorn
 
 ### Decide whether a doe already in an open pairing gets a warning
 
