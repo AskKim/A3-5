@@ -1217,11 +1217,13 @@ export default defineConfig(() => {
               {
                 // The sample herd and its purge tool: lazy-only code. Every door to them is an
                 // `await import()` (Getting Started, Reload Sample Data), so this chunk loads only
-                // when a keeper opens one of those screens. The database health analyzer is NOT
-                // here: restore inspection calls only `analyzeWorkspaceDataHealth`, so it rides
-                // with the lazy `archiveInspector` chunk instead of the sample herd.
+                // when a keeper opens one of those screens. The sample herd lives in sampleData.ts
+                // and its concern files under sampleData/; all of them join this chunk so the
+                // split adds no second chunk, no cycle and no precache entry. The database health
+                // analyzer is NOT here: restore inspection calls only `analyzeWorkspaceDataHealth`,
+                // so it rides with the lazy `archiveInspector` chunk instead of the sample herd.
                 name: 'sample-tools',
-                test: /[\\/]src[\\/]domain[\\/](sampleData|sampleDataPurge)\.ts$/,
+                test: /[\\/]src[\\/]domain[\\/](?:sampleData(?:[\\/].*)?|sampleDataPurge)\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 12,
               },
