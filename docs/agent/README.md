@@ -32,7 +32,6 @@ Only the standing state pages remain, each listed with its reason in [`docs/READ
 - [`SITE_FIELD_GUIDE.md`](./state/SITE_FIELD_GUIDE.md)
 - [`MODULE_KEEP_OFF.md`](./state/MODULE_KEEP_OFF.md)
 - [`REMAINING_WORK.md`](./state/REMAINING_WORK.md)
-- [`repeat-questions-2026-12-16.md`](./state/repeat-questions-2026-12-16.md)
 
 
 ### rules/ — the detail behind a one-line rule

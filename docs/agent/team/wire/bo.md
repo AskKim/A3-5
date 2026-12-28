@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-28 11:09 CST — bo
+
+- Did: Removed retired docs on A3-5 main per decision 2026-12-25-retired-docs-stay-retired: deleted 7 pages (findings KEPT_HEADS_REVIEW_2026-12-28.md, OFFLINE_COLD_BOOT_KEEPER_2026-12-28.md, PHONE_WIDTH_TAP_TARGETS_AND_CONTRAST_2026-12-27.md, SHOWS_TRANSFER_REVIEW_306.md, STARTUP_PATH_ALIAS_REWRITE_REGRESSION_2026-12-28.md, TEAM_DOCS_BUNDLE_AUDIT_307.md; state repeat-questions-2026-12-16.md); kept OWNER-CALLS-2026-12-23.md and windows-shell-phase2-2026-12-21.md because gates verify:human-register and verify:decisions read them, and kept MODULE_KEEP_OFF.md, REMAINING_WORK.md and SITE_FIELD_GUIDE.md; removed the matching rows from docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt (SHOWS_TRANSFER_REVIEW_306.md and TEAM_DOCS_BUNDLE_AUDIT_307.md had no LIVE_DOCS row).
+- Ref: checks confirmed: verify:docs PASS, build PASS and npm run verify:gates PASS on this branch.
+- Do not repeat: Nothing; reports come back as chat text, not files.
+
 ### 2026-12-28 03:39 CST — bo
 
 - Did: Landed PRECACHE-DEDUP-1 on A3-5 main: code commit 7b4be6b10, branch head 75c2527f5 (merge of origin/main e24141f16, vite.config.ts conflict resolved by keeping the PRECACHE-DEDUP-1 globIgnores change plus main WO-72 PhotoCompareDialog ignore), landing merge db22dde5a, main tip 0af0b4fb1. New scripts/vite-plugin-shared-archive-worker.ts emits src/storage/archiveAndImport.worker.ts as a second Vite entry chunk archiveAndImport.worker that imports shared page chunks instead of duplicating them, rewrites the worker URL in offThreadWorkerClient, keeps existing boot chunk names via crypto/es2018Shims/speciesMemo/showResults/pedigreeAppWiring groups, removes assets/backupArchive-*.js from globIgnores so the worker can load it offline, and moves backupFileTransferUnits.ts from domain-backups to speciesMigration so the worker closure (30 chunks) never imports the page index entry chunk. No state page added per the plan report rule; no ceiling, dependency, workflow, prompt, AGENTS, deploy or src/App.tsx change.
