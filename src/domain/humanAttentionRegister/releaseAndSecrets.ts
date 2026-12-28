@@ -209,7 +209,7 @@ export const RELEASE_AND_SECRETS_REGISTER_ITEMS = [
           'The rule is written down beside the budget note, and the next feature is measured against it instead of against a ceiling that is already full.',
         tier: 'hard',
         evidence: [
-          { path: 'scripts/chunk-budget.json', contains: '"precacheKiB": 4688' },
+          { path: 'scripts/chunk-budget.json', contains: '"precacheKiB": 4689' },
           { path: 'docs/app/admin/IPHONE_UPDATE_PAGE_NOT_FOUND_2026-12-17.md', contains: 'Kim ruled on 2026-12-17' },
         ],
       },
