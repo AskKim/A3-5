@@ -12,10 +12,7 @@
  * quota-full storage can never break a save, import, backup or boot.
  */
 import type { LastBackupMeta } from '../../domain/backupStatus';
-import {
-  INTERRUPTED_ACTION_NOTICES,
-  type InterruptedActionKind,
-} from '../../domain/interruptedActionNotice';
+import { INTERRUPTED_ACTION_NOTICES } from '../../domain/interruptedActionNotice';
 import type { WorkspaceSnapshot } from '../../domain/models';
 import {
   getSafeLocalStorage,
@@ -38,6 +35,8 @@ type PendingSaveImportMark = {
   startedAtIso: string;
   beforeFingerprint: string;
   tabId?: string;
+  photoAnimalId?: string;
+  expectedPhotos?: number;
 };
 
 type PendingBackupMark = {
@@ -175,8 +174,9 @@ function pendingKeyForWrite(storage: Storage): string {
 }
 
 export function beginPendingKeeperAction(
-  action: Exclude<InterruptedActionKind, 'wipe'>,
-  snapshot: WorkspaceSnapshot | null
+  action: 'save' | 'import' | 'backup' | 'restore',
+  snapshot: WorkspaceSnapshot | null,
+  pendingPhotoSave?: { animalId: string; count: number }
 ): void {
   const storage = safeStorage();
   if (!storage) return;
@@ -195,12 +195,23 @@ export function beginPendingKeeperAction(
       return;
     }
     if (!snapshot) return;
+    const photoFields =
+      action === 'save' && pendingPhotoSave && pendingPhotoSave.count > 0
+        ? {
+            photoAnimalId: pendingPhotoSave.animalId,
+            expectedPhotos:
+              (snapshot.animalPhotos ?? []).filter(
+                (photo) => photo.animalId === pendingPhotoSave.animalId
+              ).length + pendingPhotoSave.count,
+          }
+        : {};
     const mark: PendingSaveImportMark = {
       v: 1,
       action,
       startedAtIso,
       beforeFingerprint: backupContentFingerprint(snapshot),
       tabId: currentTabId(),
+      ...photoFields,
     };
     storage.setItem(key, JSON.stringify(mark));
   } catch {
@@ -244,6 +255,9 @@ function parseMark(raw: string): PendingKeeperActionMark | null {
       startedAtIso: record.startedAtIso,
       beforeFingerprint: record.beforeFingerprint,
       ...(typeof record.tabId === 'string' ? { tabId: record.tabId } : {}),
+      ...(typeof record.photoAnimalId === 'string' && typeof record.expectedPhotos === 'number'
+        ? { photoAnimalId: record.photoAnimalId, expectedPhotos: record.expectedPhotos }
+        : {}),
     };
   }
   if (record.action === 'backup') {
@@ -307,6 +321,14 @@ export async function readInterruptedActionNotice(
           }
         } else if (backupContentFingerprint(snapshot) === mark.beforeFingerprint) {
           notice = INTERRUPTED_ACTION_NOTICES[mark.action];
+        } else if (
+          mark.action === 'save' &&
+          mark.photoAnimalId &&
+          mark.expectedPhotos !== undefined &&
+          (snapshot.animalPhotos ?? []).filter((photo) => photo.animalId === mark.photoAnimalId)
+            .length < mark.expectedPhotos
+        ) {
+          notice = INTERRUPTED_ACTION_NOTICES.savePhotos;
         }
       }
     }
