@@ -2,6 +2,9 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
+ * PART 1 — FOR HUMANS: Holds the shapes for sample herd data and builds the earlier ancestors in an example animal's family tree.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
  * Sample animal parameters, species seed bundle shape and the archived ancestor builder.
  */
 

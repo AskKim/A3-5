@@ -70,6 +70,7 @@ import {
   mapYouthProjectBookRow,
   type SafeParseSqliteJsonFn,
 } from './sqliteRowMappers';
+import { attachUnknownFields, knownFieldsFromColumns } from './sqliteRowWriters';
 import type { SnapshotLoadOptions } from './storageAdapter';
 
 export interface SnapshotReaderDeps {
@@ -254,6 +255,20 @@ export function readSnapshotFromDatabase(
 ): WorkspaceSnapshot {
   const runQuery = (sql: string) => queryObjectsFromDb(db, sql, context);
   const ctx = createSqliteRowMapperContext(deps.safeParseJson);
+  const mapRows = <T>(
+    rows: Record<string, unknown>[],
+    fn: (row: Record<string, unknown>, index: number) => T
+  ): T[] =>
+    rows.map((row, index) => {
+      const mapped = fn(row, index);
+      const raw = row.unknown_json;
+      if (!mapped || typeof raw !== 'string' || !raw || raw === '{}') return mapped;
+      return attachUnknownFields(
+        mapped as object,
+        ctx.safeParseJson<Record<string, unknown>>(raw, {}, 'row.unknown_json'),
+        knownFieldsFromColumns(Object.keys(row))
+      ) as T;
+    });
 
   const safeTableQuery = (tableName: string, sql: string): Record<string, unknown>[] => {
     let exists = false;
@@ -281,9 +296,10 @@ export function readSnapshotFromDatabase(
     enableJudgeNotebook: Boolean(mappedSettings.enableJudgeNotebook),
   };
 
-  const speciesProfiles: SpeciesProfile[] = runQuery(
-    'SELECT * FROM species_profiles ORDER BY sort_order ASC, name ASC'
-  ).map((r, idx) => mapSpeciesProfileRow(r, idx, ctx));
+  const speciesProfiles: SpeciesProfile[] = mapRows(
+    runQuery('SELECT * FROM species_profiles ORDER BY sort_order ASC, name ASC'),
+    (r, idx) => mapSpeciesProfileRow(r, idx, ctx)
+  );
 
   const animals: Animal[] = runQuery('SELECT * FROM animals ORDER BY name ASC').map((r) =>
     mapAnimalRow(r, deps.safeParseJson, ctx.finiteNonNeg, ctx.safeArray)
@@ -297,32 +313,37 @@ export function readSnapshotFromDatabase(
                      WHEN length(thumbnail_data_url) > 0 THEN thumbnail_data_url
                      WHEN length(data_url) > 0 THEN data_url
                      ELSE '' END AS thumbnail_data_url,
-                '' AS data_url, created_at, updated_at
+                '' AS data_url, created_at, updated_at, unknown_json
          FROM animal_photos ORDER BY is_primary DESC, sort_order ASC, created_at ASC`
     : 'SELECT * FROM animal_photos ORDER BY is_primary DESC, sort_order ASC, created_at ASC';
 
-  const animalPhotos: AnimalPhoto[] = runQuery(photoQuerySql).map((r) =>
+  const animalPhotos: AnimalPhoto[] = mapRows(runQuery(photoQuerySql), (r) =>
     mapAnimalPhotoRow(r, ctx, options?.lightweightPhotos)
   );
 
-  const cages: CageLocation[] = runQuery('SELECT * FROM cages ORDER BY label ASC').map((r) =>
-    mapCageRow(r, ctx)
+  const cages: CageLocation[] = mapRows(
+    runQuery('SELECT * FROM cages ORDER BY label ASC'),
+    (r) => mapCageRow(r, ctx)
   );
 
-  const breedings: BreedingRecord[] = runQuery(
-    'SELECT * FROM breedings ORDER BY bred_date_iso DESC'
-  ).map((r) => mapBreedingRow(r, ctx));
-
-  const tasks: WorkspaceTask[] = runQuery(
-    'SELECT * FROM workspace_tasks ORDER BY completed ASC, due_date_iso ASC'
-  ).map((r) => mapTaskRow(r));
-
-  const careLogs: CareLog[] = runQuery('SELECT * FROM care_logs ORDER BY date_iso DESC').map((r) =>
-    mapCareLogRow(r, ctx)
+  const breedings: BreedingRecord[] = mapRows(
+    runQuery('SELECT * FROM breedings ORDER BY bred_date_iso DESC'),
+    (r) => mapBreedingRow(r, ctx)
   );
 
-  const shows: ShowEvent[] = runQuery('SELECT * FROM shows ORDER BY event_date_iso ASC').map((r) =>
-    mapShowRow(r, ctx)
+  const tasks: WorkspaceTask[] = mapRows(
+    runQuery('SELECT * FROM workspace_tasks ORDER BY completed ASC, due_date_iso ASC'),
+    (r) => mapTaskRow(r)
+  );
+
+  const careLogs: CareLog[] = mapRows(
+    runQuery('SELECT * FROM care_logs ORDER BY date_iso DESC'),
+    (r) => mapCareLogRow(r, ctx)
+  );
+
+  const shows: ShowEvent[] = mapRows(
+    runQuery('SELECT * FROM shows ORDER BY event_date_iso ASC'),
+    (r) => mapShowRow(r, ctx)
   );
 
   const feedBatchQuerySql = options?.lightweightPhotos
@@ -337,18 +358,22 @@ export function readSnapshotFromDatabase(
                      ELSE '' END AS tag_photo_thumbnail_data_url,
                 tag_photo_mime_type, tag_photo_bytes, tag_photo_captured_date_iso,
                 tag_photo_purged_at_iso, tag_photo_bytes_reclaimed, ocr_raw_text, ocr_confidence,
-                ocr_manual_override, recall_flagged, recall_note, created_at, updated_at
+                ocr_manual_override, recall_flagged, recall_note, created_at, updated_at, unknown_json
          FROM feed_batches ORDER BY purchase_date_iso DESC, created_at DESC`
     : 'SELECT * FROM feed_batches ORDER BY purchase_date_iso DESC, created_at DESC';
 
-  const feedBatches: FeedBatch[] = safeTableQuery('feed_batches', feedBatchQuerySql).map((r) =>
-    mapFeedBatchRow(r, ctx, options?.lightweightPhotos)
+  const feedBatches: FeedBatch[] = mapRows(
+    safeTableQuery('feed_batches', feedBatchQuerySql),
+    (r) => mapFeedBatchRow(r, ctx, options?.lightweightPhotos)
   );
 
-  const feedAllocations: FeedAllocation[] = safeTableQuery(
-    'feed_allocations',
-    'SELECT * FROM feed_allocations ORDER BY date_iso DESC, created_at DESC'
-  ).map((r) => mapFeedAllocationRow(r, ctx));
+  const feedAllocations: FeedAllocation[] = mapRows(
+    safeTableQuery(
+      'feed_allocations',
+      'SELECT * FROM feed_allocations ORDER BY date_iso DESC, created_at DESC'
+    ),
+    (r) => mapFeedAllocationRow(r, ctx)
+  );
 
   const ledgerEntryQuerySql = options?.lightweightPhotos
     ? `SELECT id, species, date_iso, entry_type, category, amount_cents, title, vendor_or_party,
@@ -359,74 +384,102 @@ export function readSnapshotFromDatabase(
                      WHEN length(receipt_photo_thumbnail_data_url) > 0 THEN receipt_photo_thumbnail_data_url
                      WHEN length(receipt_photo_data_url) > 0 THEN receipt_photo_data_url
                      ELSE '' END AS receipt_photo_thumbnail_data_url,
-                receipt_photo_mime_type, receipt_photo_bytes, notes, created_at, updated_at
+                receipt_photo_mime_type, receipt_photo_bytes, notes, created_at, updated_at, unknown_json
          FROM ledger_entries ORDER BY date_iso DESC, created_at DESC`
     : 'SELECT * FROM ledger_entries ORDER BY date_iso DESC, created_at DESC';
 
-  const ledgerEntries: LedgerEntry[] = safeTableQuery('ledger_entries', ledgerEntryQuerySql).map(
+  const ledgerEntries: LedgerEntry[] = mapRows(
+    safeTableQuery('ledger_entries', ledgerEntryQuerySql),
     (r) => mapLedgerEntryRow(r, ctx, options?.lightweightPhotos)
   );
 
-  const processingLogs: ProcessingLog[] = safeTableQuery(
-    'processing_logs',
-    'SELECT * FROM processing_logs ORDER BY harvest_date_iso DESC, scheduled_date_iso DESC, created_at DESC'
-  ).map((r) => mapProcessingLogRow(r, ctx));
+  const processingLogs: ProcessingLog[] = mapRows(
+    safeTableQuery(
+      'processing_logs',
+      'SELECT * FROM processing_logs ORDER BY harvest_date_iso DESC, scheduled_date_iso DESC, created_at DESC'
+    ),
+    (r) => mapProcessingLogRow(r, ctx)
+  );
 
-  const youthProjectBooks: YouthProjectBook[] = safeTableQuery(
-    'youth_project_books',
-    'SELECT * FROM youth_project_books ORDER BY project_year DESC, start_date_iso DESC, created_at DESC'
-  ).map((r) => mapYouthProjectBookRow(r, ctx));
+  const youthProjectBooks: YouthProjectBook[] = mapRows(
+    safeTableQuery(
+      'youth_project_books',
+      'SELECT * FROM youth_project_books ORDER BY project_year DESC, start_date_iso DESC, created_at DESC'
+    ),
+    (r) => mapYouthProjectBookRow(r, ctx)
+  );
 
-  const clientContacts: ClientContact[] = safeTableQuery(
-    'client_contacts',
-    'SELECT * FROM client_contacts ORDER BY full_name ASC, created_at DESC'
-  ).map((r) => mapClientContactRow(r, ctx));
+  const clientContacts: ClientContact[] = mapRows(
+    safeTableQuery(
+      'client_contacts',
+      'SELECT * FROM client_contacts ORDER BY full_name ASC, created_at DESC'
+    ),
+    (r) => mapClientContactRow(r, ctx)
+  );
 
-  const waitlistEntries: WaitlistEntry[] = safeTableQuery(
-    'waitlist_entries',
-    'SELECT * FROM waitlist_entries ORDER BY priority_rank ASC, inquiry_date_iso ASC, created_at ASC'
-  ).map((r) => mapWaitlistEntryRow(r, ctx));
+  const waitlistEntries: WaitlistEntry[] = mapRows(
+    safeTableQuery(
+      'waitlist_entries',
+      'SELECT * FROM waitlist_entries ORDER BY priority_rank ASC, inquiry_date_iso ASC, created_at ASC'
+    ),
+    (r) => mapWaitlistEntryRow(r, ctx)
+  );
 
-  const animalReservations: AnimalReservation[] = safeTableQuery(
-    'animal_reservations',
-    'SELECT * FROM animal_reservations ORDER BY reserved_date_iso DESC, created_at DESC'
-  ).map((r) => mapAnimalReservationRow(r, ctx));
+  const animalReservations: AnimalReservation[] = mapRows(
+    safeTableQuery(
+      'animal_reservations',
+      'SELECT * FROM animal_reservations ORDER BY reserved_date_iso DESC, created_at DESC'
+    ),
+    (r) => mapAnimalReservationRow(r, ctx)
+  );
 
-  const woolHarvests: WoolHarvest[] = safeTableQuery(
-    'wool_harvests',
-    'SELECT * FROM wool_harvests ORDER BY harvest_date_iso DESC, created_at DESC'
-  ).map((r) => mapWoolHarvestRow(r, ctx));
+  const woolHarvests: WoolHarvest[] = mapRows(
+    safeTableQuery(
+      'wool_harvests',
+      'SELECT * FROM wool_harvests ORDER BY harvest_date_iso DESC, created_at DESC'
+    ),
+    (r) => mapWoolHarvestRow(r, ctx)
+  );
 
-  const mileageLogs: MileageLog[] = safeTableQuery(
-    'mileage_logs',
-    'SELECT * FROM mileage_logs ORDER BY date_iso DESC, created_at DESC'
-  ).map((r) => mapMileageLogRow(r, ctx));
+  const mileageLogs: MileageLog[] = mapRows(
+    safeTableQuery(
+      'mileage_logs',
+      'SELECT * FROM mileage_logs ORDER BY date_iso DESC, created_at DESC'
+    ),
+    (r) => mapMileageLogRow(r, ctx)
+  );
 
-  const journalEntries: JournalEntry[] = safeTableQuery(
-    'journal_entries',
-    'SELECT * FROM journal_entries ORDER BY entry_date_iso DESC, pinned DESC, created_at DESC'
-  ).map((r) => mapJournalEntryRow(r, ctx));
+  const journalEntries: JournalEntry[] = mapRows(
+    safeTableQuery(
+      'journal_entries',
+      'SELECT * FROM journal_entries ORDER BY entry_date_iso DESC, pinned DESC, created_at DESC'
+    ),
+    (r) => mapJournalEntryRow(r, ctx)
+  );
 
-  const judgeClubs: JudgeClubContact[] = safeTableQuery(
-    'judge_clubs',
-    'SELECT * FROM judge_clubs ORDER BY club_name ASC, created_at DESC'
-  )
-    .map((r) => mapJudgeClubRow(r))
-    .filter((c): c is JudgeClubContact => Boolean(c));
+  const judgeClubs: JudgeClubContact[] = mapRows(
+    safeTableQuery(
+      'judge_clubs',
+      'SELECT * FROM judge_clubs ORDER BY club_name ASC, created_at DESC'
+    ),
+    (r) => mapJudgeClubRow(r)
+  ).filter((c): c is JudgeClubContact => Boolean(c));
 
-  const judgeAssignments: JudgeAssignment[] = safeTableQuery(
-    'judge_assignments',
-    'SELECT * FROM judge_assignments ORDER BY show_date_iso ASC, created_at DESC'
-  )
-    .map((r) => mapJudgeAssignmentRow(r, ctx))
-    .filter((a): a is JudgeAssignment => Boolean(a));
+  const judgeAssignments: JudgeAssignment[] = mapRows(
+    safeTableQuery(
+      'judge_assignments',
+      'SELECT * FROM judge_assignments ORDER BY show_date_iso ASC, created_at DESC'
+    ),
+    (r) => mapJudgeAssignmentRow(r, ctx)
+  ).filter((a): a is JudgeAssignment => Boolean(a));
 
-  const judgeExpenses: JudgeExpense[] = safeTableQuery(
-    'judge_expenses',
-    'SELECT * FROM judge_expenses ORDER BY date_iso DESC, created_at DESC'
-  )
-    .map((r) => mapJudgeExpenseRow(r, ctx))
-    .filter((e): e is JudgeExpense => Boolean(e));
+  const judgeExpenses: JudgeExpense[] = mapRows(
+    safeTableQuery(
+      'judge_expenses',
+      'SELECT * FROM judge_expenses ORDER BY date_iso DESC, created_at DESC'
+    ),
+    (r) => mapJudgeExpenseRow(r, ctx)
+  ).filter((e): e is JudgeExpense => Boolean(e));
 
   const sanitizedNumericCount = ctx.getSanitizedNumericCount();
   if (sanitizedNumericCount > 0) {

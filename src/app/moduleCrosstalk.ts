@@ -17,7 +17,7 @@
  *   - `src/components/ImportExportHubScreen.tsx` mounts the importer panel, the OCR scanner, the
  *     backup panel and the sync panel, and its `EXPORTER_MODULE_IDS` / `IMPORTER_MODULE_FLAGS`
  *     constants name the format modules whose cards it renders (`isAppRouteEnabled` calls beside them);
- *   - `src/components/SpeciesHubBlocks.tsx` passes `isAppRouteEnabled('p2p-sync')` into its sync
+ *   - `src/components/speciesHubBlocks/tasksBlock.tsx` passes `isAppRouteEnabled('p2p-sync')` into its sync
  *     control, and the dashboard's launchers read `isAppRouteEnabled` for genetics, journal, judge,
  *     economics and healthReference;
  *   - `src/components/HerdScreen.tsx` and `src/components/pedigree/usePedigreeScreenBindings.tsx`

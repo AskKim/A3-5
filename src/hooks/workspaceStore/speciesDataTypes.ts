@@ -80,6 +80,6 @@ export interface SpeciesDataActions {
   deleteSpeciesTestingData: (speciesName: string) => Promise<void>;
   deleteSpeciesNonTestingData: (speciesName: string) => Promise<void>;
   deleteAllSpeciesRecords: (speciesName: string) => Promise<void>;
-  clearAllRecordsKeepSpecies: () => Promise<void>;
-  restoreFactoryDefaults: () => Promise<void>;
+  clearAllRecordsKeepSpecies: () => Promise<boolean>;
+  restoreFactoryDefaults: () => Promise<boolean>;
 }

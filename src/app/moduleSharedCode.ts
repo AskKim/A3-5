@@ -64,7 +64,7 @@ export const MODULE_SHARED_CODE: Readonly<Partial<Record<AppModuleId, SharedModu
     'p2p-sync': {
       reason:
         'The hub panel is stubbed out of the release, but the delta outbox and the All Species Gantt keep driving the protocol facades, so that code stays for the store and the scheduler.',
-      keptBy: ['src/components/SchedulerGantt.tsx', 'src/domain/syncOutbox.ts'],
+      keptBy: ['src/components/schedulerGantt/SchedulerGanttImplementation.tsx', 'src/domain/syncOutbox.ts'],
     },
     healthReference: {
       reason:

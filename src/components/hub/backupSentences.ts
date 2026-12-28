@@ -81,7 +81,7 @@ function describeCutShortSqliteRefusal(fileName: string, message: string): strin
  * the file could not be read and should be tried again.
  */
 function describeDamagedSqliteRefusal(fileName: string, message: string): string | null {
-  if (!/disk image is (malformed|corrupt)|file is not a database|SQLITE_(CORRUPT|NOTADB)/i.test(message)) {
+  if (!/disk image is (malformed|corrupt)|malformed database schema|invalid rootpage|file is not a database|SQLITE_(CORRUPT|NOTADB)/i.test(message)) {
     return null;
   }
   return `"${fileName}" is cut short or damaged, so it cannot be read as a complete SQLite backup.${PICK_COMPLETE}${NOTHING_CHANGED_TEXT}`;

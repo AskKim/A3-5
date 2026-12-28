@@ -62,8 +62,8 @@ export interface DevelopmentScreenProps extends DiagnosticsHandlerProps {
     fileName: string;
   } | null>;
   onSeedAllSpecies: () => Promise<void> | void;
-  onClearAllRecords: () => Promise<void> | void;
-  onRestoreFactoryDefaults: () => Promise<void> | void;
+  onClearAllRecords: () => Promise<boolean | void> | boolean | void;
+  onRestoreFactoryDefaults: () => Promise<boolean | void> | boolean | void;
 }
 
 /**
