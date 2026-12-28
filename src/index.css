@@ -258,13 +258,11 @@ body {
 }
 
 /*
- * Square icon-only buttons in the top header: the Admin button beside Settings and the
- * keyboard-shortcuts help button. One shared rule keeps their outline, radius, size and hover
- * treatment identical to each other and to Settings while keeping the duplicate utility strings
- * out of the entry chunk. Admin is 44 px on phones and 38 px from sm; help is 44 px at both
- * sizes and hidden on phones by the button's own hidden / sm:inline-flex utilities.
+ * Square icon-only button in the top header: the keyboard-shortcuts help button. One shared rule
+ * keeps its outline, radius, size and hover treatment identical to Settings while keeping the
+ * duplicate utility strings out of the entry chunk. Help is 44 px at both sizes and hidden on
+ * phones by the button's own hidden / sm:inline-flex utilities.
  */
-.header-admin-button,
 .header-icon-button {
   width: 2.75rem;
   height: 2.75rem;
@@ -279,20 +277,6 @@ body {
   transition-duration: 0.15s;
 }
 
-@media (min-width: 40rem) {
-  .header-admin-button {
-    width: 38px;
-    height: 38px;
-  }
-}
-
-.header-admin-button {
-  display: grid;
-  place-items: center;
-}
-
-
-.header-admin-button:hover,
 .header-icon-button:hover {
   background-color: var(--workspace-subtle);
 }
@@ -390,7 +374,6 @@ input[type='date']:focus-within:not(:focus-visible) {
  * Tailwind v4 emits either spelling — `border-[var(--workspace-border)]` or the shorthand
  * `border-(--workspace-border)` — so the shared class token is matched here.
  */
-.header-admin-button:not(:hover),
 .header-icon-button:not(:hover),
 button[class*='var(--workspace-border)']:not(:hover),
 button[class*='border-(--workspace-border)']:not(:hover),
@@ -1301,8 +1284,6 @@ body:has([data-g]) [aria-label='Settings'] {
   .hs-head,
   .hs-actions,
   .hs-alert,
-  .hs-memo,
-  .hs-memo-actions,
   .hs-reorder {
     flex-wrap: wrap;
     min-width: 0;
@@ -1312,15 +1293,12 @@ body:has([data-g]) [aria-label='Settings'] {
   .hs-allmemo,
   .hs-head > div:first-child,
   .hs-actions,
-  .hs-alert > div:first-child,
-  .hs-memo > div:first-child,
-  .hs-memo-actions {
+  .hs-alert > div:first-child {
     flex: 1 1 100%;
   }
 
   .hs-actions button,
   .hs-alert > button,
-  .hs-memo-actions button,
   .hs-reorder button {
     min-width: 44px;
     min-height: 44px;
@@ -1559,11 +1537,13 @@ body:has([data-g]) [aria-label='Settings'] {
     overflow-wrap: break-word;
   }
 
-  .clr {
+  .clr,
+  .care-journal-head {
     flex-wrap: wrap;
   }
 
-  .clr > :first-child {
+  .clr > :first-child,
+  .care-journal-head > div:last-child {
     flex: 1 1 100%;
     min-width: 0;
   }
@@ -1581,15 +1561,6 @@ body:has([data-g]) [aria-label='Settings'] {
   .photo-dropzone .text-xs {
     font-size: 10px;
     line-height: 1.3;
-  }
-
-  .care-journal-head {
-    flex-wrap: wrap;
-  }
-
-  .care-journal-head > div:last-child {
-    flex: 1 1 100%;
-    min-width: 0;
   }
 
   .care-journal-head button {
