@@ -1134,8 +1134,10 @@ export default defineConfig(() => {
               {
                 name: 'domain-backups',
                 // The backup file transfer unit loads lazily from the store; it rides with the backup
-                // domain chunk so it adds no chunk, no precache entry and no boot byte.
-                test: /[\\/]src[\\/]hooks[\\/]workspaceStore[\\/]backupFileTransferUnits\.ts$|[\\/]src[\\/]domain[\\/](syncAndExports(?:[\\/](?!thermalCageCard\.ts$)[A-Za-z0-9]+)?|syncExportBuilders|backupVault|backupVaultMerge)\.ts$/,
+                // domain chunk so it adds no chunk, no precache entry and no boot byte. The backup
+                // parser joins it too: the Shows transfer planner reads shows through the same parser,
+                // and left alone that second importer split the parser into an extra chunk.
+                test: /[\\/]src[\\/]hooks[\\/]workspaceStore[\\/]backupFileTransferUnits\.ts$|[\\/]src[\\/]domain[\\/](syncAndExports(?:[\\/](?!thermalCageCard\.ts$)[A-Za-z0-9]+)?|syncExportBuilders|backupVault|backupVaultMerge|workspaceBackupParsing(?:[\\/][A-Za-z0-9]+)?)\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 12,
               },
