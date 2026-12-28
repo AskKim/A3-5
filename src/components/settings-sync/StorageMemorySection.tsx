@@ -92,7 +92,7 @@ export function StorageMemorySection(props: StorageMemorySectionProps) {
         </div>
 
         <p className={CLASSES.b}>
-          This is the browser&apos;s estimate for this whole site; it includes the app&apos;s files, caches and local Backup Copies, and the browser can move it on its own.
+          This is the browser&apos;s estimate for this whole site; it includes your herd data, the app&apos;s files, caches and local Backup Copies, and the browser can move it on its own. A restore first saves a local Backup Copy of the herd and leaves it in this browser, so this figure can rise after a restore even when no records are lost.
         </p>
 
         {storageStatus.quotaBytes > 0 && (
