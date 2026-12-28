@@ -28,7 +28,7 @@ const NOT_RECORDED = 'Not recorded';
 const CARE_WINDOW_DAYS = 14;
 const MAX_RECENT_WEIGHTS = 6;
 
-export interface VetVisitPacketSignalment {
+interface VetVisitPacketSignalment {
   readonly animalId: string;
   readonly name: string;
   readonly tattoo: string;
@@ -45,7 +45,7 @@ export interface VetVisitPacketSignalment {
   readonly status: string;
 }
 
-export interface VetVisitPacketWeight {
+interface VetVisitPacketWeight {
   readonly id: string;
   readonly dateIso: string;
   readonly date: string;
@@ -54,7 +54,7 @@ export interface VetVisitPacketWeight {
   readonly notes: string;
 }
 
-export interface VetVisitPacketWithdrawal {
+interface VetVisitPacketWithdrawal {
   readonly id: string;
   readonly dateIso: string;
   readonly date: string;
@@ -66,7 +66,7 @@ export interface VetVisitPacketWithdrawal {
   readonly daysRemaining: number;
 }
 
-export interface VetVisitPacketCareNote {
+interface VetVisitPacketCareNote {
   readonly id: string;
   readonly dateIso: string;
   readonly date: string;

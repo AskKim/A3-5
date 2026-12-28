@@ -36,7 +36,7 @@ import {
   FacilityPenEditDraft,
 } from './FacilityPenEditDraft';
 
-export interface FacilityPenCardProps {
+interface FacilityPenCardProps {
   pen: FacilityPenCardModel;
   highlightedCageId?: string | null;
   onClearHighlightedCage?: () => void;

@@ -222,7 +222,7 @@ export async function applyPlatformImportPreviewAction(
   });
 }
 
-export interface PlatformImportCompletion {
+interface PlatformImportCompletion {
   finalSnapshot: WorkspaceSnapshot;
   conflictCard: ReturnType<typeof describeImportConflictCard>;
   activeSpeciesName: string | undefined;
@@ -331,7 +331,7 @@ export async function completePlatformImportPlan(input: {
   };
 }
 
-export interface PlatformImportIncomingPlan {
+interface PlatformImportIncomingPlan {
   localAdjustedSnapshot: WorkspaceSnapshot;
   incoming: WorkspaceSnapshot;
   resolvedAnimals: WorkspaceSnapshot['animals'];

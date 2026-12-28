@@ -72,7 +72,7 @@ export function presetPhotoBytes(presetId: StorageStressPresetId): number | null
 }
 
 /** The base64 text plus thumbnails one preset stores for its photos, counted the way the estimator does. */
-export function storedPhotoTextBytes(counts: StorageStressCounts): number {
+function storedPhotoTextBytes(counts: StorageStressCounts): number {
   return counts.photos * (Math.ceil(counts.photoBytes / 3) * 4 + 2048);
 }
 

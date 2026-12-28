@@ -45,7 +45,7 @@ export interface ReportCatalogEntrySpec {
  * Removes hardcoded livestock/species jargon (`Herd`, `Kidding`, `Buck`, `Doe`, `Kid`, `FAMACHA`)
  * in favor of Male / Female / Non-Adults (Male & Female) and the added species' own identifiers.
  */
-export interface ReportCatalogModuleOptions {
+interface ReportCatalogModuleOptions {
   /** When false, the 4-H organization's youth project report is omitted. Defaults to true. */
   readonly youth4hBooksEnabled?: boolean;
   /** When false, the FFA organization's youth project report is omitted. Defaults to true. */

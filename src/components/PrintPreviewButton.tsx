@@ -16,7 +16,7 @@ import { useState } from 'react';
 import { PrintPreviewModal } from './PrintPreviewModal';
 
 /** The printable document shape a sheet builder returns: title, filename and HTML. */
-export interface PrintPreviewDocument {
+interface PrintPreviewDocument {
   readonly title: string;
   readonly filename: string;
   readonly html: string;

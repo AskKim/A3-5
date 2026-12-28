@@ -39,7 +39,7 @@ import {
   type StorageProtectionStatus,
 } from './storageProtection';
 
-export interface CollectRescueBundleParams {
+interface CollectRescueBundleParams {
   readonly snapshot: WorkspaceSnapshot;
   readonly storageStatus: StorageProtectionStatus | null;
   readonly engineName?: string | null;

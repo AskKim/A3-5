@@ -58,7 +58,7 @@ export interface SampleAnimalParams {
   notes: string;
 }
 
-export interface SampleAncestorParams {
+interface SampleAncestorParams {
   rootId: string;
   branchKey: string;
   branchCode: string;

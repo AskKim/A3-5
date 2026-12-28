@@ -112,7 +112,7 @@ let iosStorageBridgeMissingDiagnosticRecorded = false;
  * keeper-facing marker and emits the `IOS_STORAGE_BRIDGE_MISSING` diagnostic. The app keeps
  * running on the durable browser store; the warning is what tells the keeper the risk.
  */
-export function recordIosStorageBridgeMissing(bridge: IPlatformBridge): void {
+function recordIosStorageBridgeMissing(bridge: IPlatformBridge): void {
   writeIosStorageBridgeMissingKnown();
   if (iosStorageBridgeMissingDiagnosticRecorded) return;
   iosStorageBridgeMissingDiagnosticRecorded = true;

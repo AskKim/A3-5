@@ -19,7 +19,7 @@ import { isImageFileLike, sanitizeSafeRasterImageDataUrl } from '../../domain/in
 import { getImageOptimizerPort } from '../../app/ports/imageOptimizer';
 import type { SettingsAndSyncScreenProps } from './settingsSyncTypes';
 
-export type SettingsAppearanceBindingsInput = [
+type SettingsAppearanceBindingsInput = [
   settings: SettingsAndSyncScreenProps['snapshot']['settings'],
   breederLogoDataUrl: string,
   setBreederLogoDataUrl: Dispatch<SetStateAction<string>>,

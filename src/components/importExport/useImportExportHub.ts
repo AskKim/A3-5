@@ -23,7 +23,7 @@ import {
   type useHubImportActionsParams,
 } from '../hub/useHubImportActions';
 
-export interface UseImportExportHubParams {
+interface UseImportExportHubParams {
   backup: useHubBackupActionsParams;
   imports: Omit<useHubImportActionsParams, 'syncOperations'>;
 }

@@ -29,7 +29,7 @@ export interface StressRows {
   readonly photos: readonly AnimalPhoto[];
 }
 
-export function rowsFromDataset(dataset: StorageStressRowSet): StressRows {
+function rowsFromDataset(dataset: StorageStressRowSet): StressRows {
   return {
     animals: dataset.animals.filter(isStorageStressAnimal),
     breedings: dataset.breedings.filter(isStorageStressBreeding),
@@ -38,7 +38,7 @@ export function rowsFromDataset(dataset: StorageStressRowSet): StressRows {
 }
 
 /** Rows the live snapshot already holds for this tool, gathered for Export and Clear. */
-export function rowsFromSnapshot(snapshot: WorkspaceSnapshot | null): StressRows {
+function rowsFromSnapshot(snapshot: WorkspaceSnapshot | null): StressRows {
   if (!snapshot) return { animals: [], breedings: [], photos: [] };
   return {
     animals: snapshot.animals.filter(isStorageStressAnimal),
@@ -80,7 +80,7 @@ export function gatherStressProfileIds(
   return ids;
 }
 
-export function mergeRows(primary: StressRows, extra: StressRows): StressRows {
+function mergeRows(primary: StressRows, extra: StressRows): StressRows {
   const seenAnimals = new Set(primary.animals.map((row) => row.id));
   const seenBreedings = new Set(primary.breedings.map((row) => row.id));
   const seenPhotos = new Set(primary.photos.map((row) => row.id));

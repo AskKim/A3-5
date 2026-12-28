@@ -23,7 +23,7 @@ import type { CapturedIdeaEntry } from './suggestionsBacklog';
 import type { StorageStressRowSet } from './storageStress';
 
 /** One owner-register row shown on the Admin project-state card. */
-export interface AdminAttentionItem {
+interface AdminAttentionItem {
   readonly id: string;
   readonly title: string;
   readonly tier: 'hard' | 'soft';
@@ -31,7 +31,7 @@ export interface AdminAttentionItem {
 }
 
 /** Result of the host app's Back Up Now action. */
-export interface AdminBackupNowResult {
+interface AdminBackupNowResult {
   readonly filename: string;
   readonly animals: number;
   readonly photos: number;
@@ -39,13 +39,13 @@ export interface AdminBackupNowResult {
 }
 
 /** Arguments the host app's Back Up Now action takes. */
-export interface AdminBackupNowDeps {
+interface AdminBackupNowDeps {
   readonly liveSnapshot: WorkspaceSnapshot;
   readonly hydrateSnapshotForExport?: (() => Promise<WorkspaceSnapshot>) | undefined;
 }
 
 /** Host app action that writes a full workspace backup file from local data. */
-export type AdminSaveBackupNow = (deps: AdminBackupNowDeps) => Promise<AdminBackupNowResult>;
+type AdminSaveBackupNow = (deps: AdminBackupNowDeps) => Promise<AdminBackupNowResult>;
 
 /** Diagnostics warning callback supplied by the host for the Prompts Directory. */
 export interface AdminPromptsServices {
@@ -79,7 +79,7 @@ export type AdminModuleEvidence = 'tested' | 'untested' | 'nothing';
 export type AdminModuleCheckAuthor = 'ai' | 'human';
 
 /** One outside-suite check shown in the module chart. */
-export interface AdminModuleCheckView {
+interface AdminModuleCheckView {
   readonly by: AdminModuleCheckAuthor;
   readonly who: string;
   readonly on: string;
@@ -144,7 +144,7 @@ export interface AdminUiItemSwitchView {
 }
 
 /** One UI item switch row with its id. */
-export interface AdminUiItemSwitchRowView extends AdminUiItemSwitchView {
+interface AdminUiItemSwitchRowView extends AdminUiItemSwitchView {
   readonly id: string;
 }
 
@@ -286,7 +286,7 @@ export interface AdminWorkflowEntryView {
 }
 
 /** One grouped section the Workflows screen renders. */
-export interface AdminWorkflowSectionView {
+interface AdminWorkflowSectionView {
   readonly group: string;
   readonly entries: readonly AdminWorkflowEntryView[];
 }
@@ -306,7 +306,7 @@ export interface AdminInstallerArtifactView {
 }
 
 /** Workflow metadata used by `AdminInstallerBuildsPage`. */
-export interface AdminInstallerWorkflowSpec {
+interface AdminInstallerWorkflowSpec {
   readonly id: 'android' | 'windows';
   readonly label: string;
   readonly workflowFile: string;
@@ -314,7 +314,7 @@ export interface AdminInstallerWorkflowSpec {
 }
 
 /** GitHub run fields used by `AdminInstallerBuildsPage`. */
-export interface AdminInstallerRun {
+interface AdminInstallerRun {
   readonly id: number;
   readonly status: string;
   readonly conclusion: string | null;
@@ -358,12 +358,12 @@ export interface AdminInstallerBuildsSuccess {
 }
 
 /** Snapshot returned by the host installer build reader. */
-export type AdminInstallerBuildsSnapshot =
+type AdminInstallerBuildsSnapshot =
   | AdminInstallerBuildsSuccess
   | AdminInstallerBuildsFailure;
 
 /** Host-supplied installer builds reader and formatting helpers. */
-export interface AdminInstallerBuildsServices {
+interface AdminInstallerBuildsServices {
   readonly repo: string;
   readonly fetchBuilds: (
     options?: { readonly signal?: AbortSignal }
@@ -407,7 +407,7 @@ export interface AdminStorageStressAdapterPort {
 }
 
 /** Host storage port the Storage Stress page asks for device and backup facts. */
-export interface AdminStorageStressStoragePort {
+interface AdminStorageStressStoragePort {
   hasLocalBackupStore(): boolean;
   saveRollingBackup(snapshot: WorkspaceSnapshot): Promise<void>;
   readUsageBytes(): Promise<number | null>;
@@ -419,7 +419,7 @@ export interface AdminStorageStressStoragePort {
 }
 
 /** Write, clear and row-set helpers the Storage Stress page uses. */
-export interface AdminStorageStressRunServices {
+interface AdminStorageStressRunServices {
   readonly writeRun: (
     adapter: AdminStorageStressAdapterPort,
     dataset: StorageStressRowSet,

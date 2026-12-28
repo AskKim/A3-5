@@ -28,7 +28,7 @@ export interface BackupFileTransferStoragePort {
 }
 
 /** The banner the store raises when an import left animals that need a human decision. */
-export interface ImportConflictAlertDetail {
+interface ImportConflictAlertDetail {
   message: string;
   speciesNames: string[];
   conflictedCount: number;

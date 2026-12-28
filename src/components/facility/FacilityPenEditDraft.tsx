@@ -60,7 +60,7 @@ export function buildEditDraftFromCage(cage: CageLocation): CageEditDraft {
   };
 }
 
-export interface FacilityPenEditDraftProps {
+interface FacilityPenEditDraftProps {
   cage: CageLocation;
   editDraft: CageEditDraft;
   setEditDraft: Dispatch<SetStateAction<CageEditDraft | null>>;
