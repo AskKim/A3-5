@@ -242,7 +242,7 @@ interface PlatformImportCompletion {
   importBatches: ImportBatchSummary[];
 }
 
-export async function completePlatformImportPlan(input: {
+async function completePlatformImportPlan(input: {
   preview: PlatformImportPreview;
   currentSnapshot: WorkspaceSnapshot;
   plan: PlatformImportIncomingPlan;
@@ -556,7 +556,7 @@ export async function resolvePlatformImportIncoming(
   };
 }
 
-export async function runPlatformImportSafetyBackup(
+async function runPlatformImportSafetyBackup(
   deps: Pick<BackupFileTransfersDeps, 'saveSafetyRollingBackup'>,
   preview: PlatformImportPreview,
   currentSnapshot: WorkspaceSnapshot
