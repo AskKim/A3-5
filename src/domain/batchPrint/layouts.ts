@@ -10,8 +10,6 @@ export type BatchPrintLayout =
   | 'mini_pedigree_4up'
   | 'photo_cards_4x6';
 
-export type PhotoCardPaperMode = 'letter_2up' | 'photo_4x6';
-
 export interface BatchPrintLayoutSpec {
   id: BatchPrintLayout;
   label: string;

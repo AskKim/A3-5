@@ -42,7 +42,7 @@ import { BatchPrintLayout } from './layouts';
 import { BatchPrintOptions } from './options';
 
 
-export function resolveSafePhoto(
+function resolveSafePhoto(
   animalId: string,
   includePhotos: boolean,
   photoDataUrlByAnimalId?: Readonly<Record<string, string | undefined>>
@@ -51,7 +51,7 @@ export function resolveSafePhoto(
   return sanitizeSafeRasterImageDataUrl(photoDataUrlByAnimalId[animalId]);
 }
 
-export function formatWeightIfEnabled(
+function formatWeightIfEnabled(
   weightGrams: number,
   unit: WeightUnit,
   showWeights: boolean
@@ -60,7 +60,7 @@ export function formatWeightIfEnabled(
   return formatWeight(weightGrams, unit);
 }
 
-export function buildCompact3GenTableHtml(params: {
+function buildCompact3GenTableHtml(params: {
   subject: Animal;
   herdById: Map<string, Animal>;
   sp: SpeciesProfile;
