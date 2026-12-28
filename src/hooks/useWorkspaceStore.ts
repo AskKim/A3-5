@@ -39,8 +39,6 @@ import { PEDIGREE_PREVIEW_DEFAULT_GENERATIONS } from '../domain/pedigreeDepthRul
 
 import { PEDIGREE_APP_CONFIG } from '../app/ModuleHider';
 import { clearSaveFailureNotice, recordSaveFailure } from '../app/saveFailureNoticeStore';
-import { publishSpeciesDueCounts } from '../app/speciesDueCountsStore';
-import { computeDueCountsBySpecies } from '../domain/speciesDueCounts';
 import { LastBackupMeta } from '../domain/backupStatus';
 import type {
   ColdStoreIndexEntry,
@@ -484,16 +482,21 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     selectedAnimalId,
   });
 
-  const dueTodayIso = todayDateIso();
-  const snapshotTasks = snapshot?.tasks;
-  const speciesDueCounts = useMemo(
-    () => (snapshotTasks ? computeDueCountsBySpecies(snapshotTasks, dueTodayIso) : {}),
-    [snapshotTasks, dueTodayIso]
-  );
-
   useEffect(() => {
-    publishSpeciesDueCounts(speciesDueCounts);
-  }, [speciesDueCounts]);
+    const tasks = snapshot?.tasks;
+    const todayIso = todayDateIso();
+    let cancelled = false;
+    void (async () => {
+      const [{ computeDueCountsBySpecies }, { publishSpeciesDueCounts }] = await Promise.all([
+        import('../domain/speciesDueCounts'),
+        import('../app/speciesDueCountsStore'),
+      ]);
+      if (!cancelled) publishSpeciesDueCounts(tasks ? computeDueCountsBySpecies(tasks, todayIso) : {});
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [snapshot?.tasks]);
 
   const activeSpeciesData: ActiveSpeciesData | null = useMemo(() => {
     if (!baseSpeciesData) return null;

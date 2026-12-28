@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import {
   Suspense,
+  lazy,
   useCallback,
   useEffect,
   useMemo,
@@ -35,7 +36,6 @@ import { PrimaryNav } from "./components/PrimaryNav";
 import { MobileBottomNav } from "./components/MobileBottomNav";
 import { RouteHeading } from "./components/RouteHeading";
 import { EmptyWorkspaceNotice } from "./components/EmptyWorkspaceNotice";
-import { ActiveSpeciesSwitcher } from "./components/ActiveSpeciesSwitcher";
 import { routeHrefFor, staticFileHrefFor } from "./domain/routePaths";
 import {
   createDefaultVetDocsFolderMeta,
@@ -71,6 +71,10 @@ import {
   useAccessibleDialog,
 } from "./utils/useAccessibleDialog";
 import { useAsyncSubmitLock } from "./utils/useAsyncSubmitLock";
+
+const ActiveSpeciesSwitcher = lazy(() =>
+  import("./components/ActiveSpeciesSwitcher").then((m) => ({ default: m.ActiveSpeciesSwitcher }))
+);
 
 import type { ImportExportHubSection } from "./components/ImportExportHubScreen";
 import {
@@ -1593,16 +1597,18 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
               )}
 
               {/* Contextual Species Switcher Bar inside any Species Workspace */}
-              <ActiveSpeciesSwitcher
-                route={route}
-                activeSpeciesName={activeSpeciesName}
-                speciesProfiles={snapshot.speciesProfiles}
-                profile={activeSpeciesData.speciesProfile}
-                onSelectSpecies={(name) =>
-                  store.selectSpeciesWorkspace(name, route)
-                }
-                onSwitchSpeciesHome={() => setRoute(ROUTES.home)}
-              />
+              <Suspense fallback={null}>
+                <ActiveSpeciesSwitcher
+                  route={route}
+                  activeSpeciesName={activeSpeciesName}
+                  speciesProfiles={snapshot.speciesProfiles}
+                  profile={activeSpeciesData.speciesProfile}
+                  onSelectSpecies={(name) =>
+                    store.selectSpeciesWorkspace(name, route)
+                  }
+                  onSwitchSpeciesHome={() => setRoute(ROUTES.home)}
+                />
+              </Suspense>
 
               {route === ROUTES.home ? (
                 <RouteErrorBoundary

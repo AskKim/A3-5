@@ -62,13 +62,12 @@ import {
 } from '@utils/lazyRoute';
 
 import { isAppRouteEnabled } from '@app/ModuleHider';
-import { QUICK_JUMP_OPEN_EVENT } from '@utils/quickJumpTrigger';
 import {
   isModulePanelOn,
   subscribeSandboxModuleOverrides,
 } from '@app/moduleHiderIds';
 import { ArrowRight, X } from 'lucide-react';
-import { Suspense, useEffect, useState, useSyncExternalStore } from 'react';
+import { Suspense, useEffect, useSyncExternalStore } from 'react';
 
 const MODAL_OVERLAY = 'fixed inset-0 kb-overlay z-(--z-modal) bg-black/60 backdrop-blur-xs flex items-center justify-center';
 
@@ -139,50 +138,14 @@ export function AppShellModals({ deps }: { deps: AppShellModalDeps }) {
   // C15: before setup finishes, the Getting Started wizard owns the screen. Herd from the phone or
   // desktop nav sets the picker flag; close it at once so the picker never stacks over the setup card.
   const gettingStartedOpen = evaluateSetupState(snapshot).needsGettingStarted;
-  const [showQuickJump, setShowQuickJump] = useState(false);
-  useEffect(() => {
-    if (gettingStartedOpen && showQuickJump) setShowQuickJump(false);
-  }, [gettingStartedOpen, showQuickJump]);
-  useEffect(() => {
-    const editable = (t: EventTarget | null) =>
-      t instanceof HTMLElement &&
-      (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable || Boolean(t.closest('[role="textbox"],[role="combobox"],[role="listbox"],[role="menu"],[role="slider"],[role="application"],[contenteditable="true"]')));
-    const blocked = () =>
-      gettingStartedOpen ||
-      Boolean(store.wipedRecoveryContext?.detected) ||
-      showHerdSpeciesPicker ||
-      showShortcutsHelp ||
-      showHelpDocs ||
-      healthReferenceSection !== null ||
-      Boolean(store.pendingCalendarSync) ||
-      Boolean(document.querySelector('[role="dialog"], [aria-modal="true"]'));
-    const onKey = (event: KeyboardEvent) => {
-      if (event.isComposing || event.defaultPrevented || event.repeat) return;
-      const modK = (event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 'k';
-      if (showQuickJump && modK) {
-        event.preventDefault();
-        setShowQuickJump(false);
-        return;
-      }
-      if (blocked() || editable(event.target)) return;
-      if (event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey) {
-        event.preventDefault();
-        setShowQuickJump(true);
-      } else if (modK) {
-        event.preventDefault();
-        setShowQuickJump(true);
-      }
-    };
-    const onOpen = () => {
-      if (!blocked()) setShowQuickJump(true);
-    };
-    window.addEventListener('keydown', onKey);
-    window.addEventListener(QUICK_JUMP_OPEN_EVENT, onOpen);
-    return () => {
-      window.removeEventListener('keydown', onKey);
-      window.removeEventListener(QUICK_JUMP_OPEN_EVENT, onOpen);
-    };
-  }, [gettingStartedOpen, healthReferenceSection, showHelpDocs, showHerdSpeciesPicker, showQuickJump, showShortcutsHelp, store.pendingCalendarSync, store.wipedRecoveryContext?.detected]);
+  const quickJumpDisabled =
+    gettingStartedOpen ||
+    Boolean(store.wipedRecoveryContext?.detected) ||
+    showHerdSpeciesPicker ||
+    showShortcutsHelp ||
+    showHelpDocs ||
+    healthReferenceSection !== null ||
+    Boolean(store.pendingCalendarSync);
 
   // Hidden by default: the lazy banner mounts only while the read-only-safe-mode module is on, so
   // a keeper build does not even request its chunk until the Developer toggle or ?safe=1 turns it on.
@@ -425,8 +388,7 @@ export function AppShellModals({ deps }: { deps: AppShellModalDeps }) {
 
       <Suspense fallback={null}>
         <QuickJumpHost
-          open={showQuickJump && !gettingStartedOpen}
-          onClose={() => setShowQuickJump(false)}
+          disabled={quickJumpDisabled}
           snapshot={snapshot}
           activeSpeciesName={activeSpeciesName}
           store={store}
