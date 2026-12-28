@@ -550,7 +550,6 @@ export function SchedulerGantt({
 
   return (
     <div className="space-y-4">
-      {/* Smart Priority Escalation Banner */}
       {(timeline.summary.escalatedCount > 0 || timeline.summary.criticalNestboxOrBirthCount > 0) && (
         <div
           role="status"
@@ -607,7 +606,6 @@ export function SchedulerGantt({
         </div>
       )}
 
-      {/* Scheduler Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
         <div className="flex flex-wrap items-center gap-1.5">
           <div className={SHARED_CLASS_4}>
@@ -702,7 +700,6 @@ export function SchedulerGantt({
         )}
       </div>
 
-      {/* Collapsible P2P / LAN Outbox Reconciliation Drawer */}
       {p2pSyncEnabled && showP2pDrawer && (
         <div className="p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-4 text-xs">
           <div className="flex flex-wrap items-start justify-between gap-2">
@@ -766,7 +763,6 @@ export function SchedulerGantt({
             </div>
           )}
 
-          {/* Direct WebRTC Pairing (Host / Join) */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div className={SHARED_CLASS_6}>
               <div className={SHARED_CLASS_7}>
@@ -892,7 +888,6 @@ export function SchedulerGantt({
             </div>
           )}
 
-          {/* Shared LAN Folder & Manual Delta Fallback */}
           <div className="p-3 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className={SHARED_CLASS_7}>
@@ -942,7 +937,6 @@ export function SchedulerGantt({
             </div>
           </div>
 
-          {/* Unresolved Field Collisions */}
           {unresolvedConflicts.length > 0 && (
             <div className="space-y-2">
               <div className="font-semibold text-[var(--workspace-terracotta)]">
@@ -996,7 +990,6 @@ export function SchedulerGantt({
         </div>
       )}
 
-      {/* Interactive Gantt Chart Grid */}
       {timeline.lanes.length === 0 ? (
         <div className="p-6 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-center text-xs text-[var(--workspace-muted)]">
           No {speciesProfile.name.toLowerCase()} tasks to show on the timeline yet. Press Add Task above to add one.
@@ -1004,7 +997,6 @@ export function SchedulerGantt({
       ) : (
         <div className="border border-[var(--workspace-border)] rounded-xl bg-[var(--workspace-canvas)] overflow-x-auto">
           <div className="min-w-[720px]">
-            {/* Header Row */}
             <div className="flex border-b border-[var(--workspace-border)] bg-[var(--workspace-subtle)]">
               <div className="w-44 shrink-0 px-3 py-2 text-[11px] font-semibold text-[var(--workspace-muted)] border-r border-[var(--workspace-border)]">
                 Lane / Target
@@ -1033,7 +1025,6 @@ export function SchedulerGantt({
               </div>
             </div>
 
-            {/* Lane Rows */}
             <div className="divide-y divide-[var(--workspace-border)]">
               {timeline.lanes.map((lane) => {
                 const barsToShow = lane.bars.filter((b) => b.isInWindow);
@@ -1060,7 +1051,6 @@ export function SchedulerGantt({
                     </div>
 
                     <div className="flex-1 py-2 px-0.5 space-y-1.5 relative">
-                      {/* Background Day Columns */}
                       <div
                         className="absolute inset-0 grid pointer-events-none"
                         style={{ gridTemplateColumns: `repeat(${windowDays}, minmax(0, 1fr))` }}
@@ -1199,7 +1189,6 @@ export function SchedulerGantt({
         </div>
       )}
 
-      {/* Selected Task Keyboard/Touch Inspector & Quick Actions */}
       {selectedTask && (
         <div className="p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
           <div className="min-w-0 space-y-0.5">
@@ -1263,7 +1252,6 @@ export function SchedulerGantt({
         </div>
       )}
 
-      {/* Unscheduled Tasks Strip */}
       {timeline.unscheduledTasks.length > 0 && (
         <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2 text-xs">
           <div className="font-semibold text-[var(--workspace-muted)] flex items-center gap-1.5">

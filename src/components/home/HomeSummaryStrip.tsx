@@ -9,7 +9,11 @@
  */
 
 import React, { useMemo } from 'react';
-import { countOpenTasks, type WorkspaceSnapshot } from '../../domain/models';
+import {
+  ACTIVE_PREBIRTH_STATUSES,
+  countOpenTasks,
+  type WorkspaceSnapshot,
+} from '../../domain/models';
 import type { HomeSpeciesScreenProps } from './homeScreenProps';
 
 const HOME_SUMMARY_CELL_CLASS =
@@ -43,7 +47,7 @@ export function HomeSummaryStrip({ v }: { v: HomeSummaryStripProps }): React.Rea
   const activeGestationRecords = useMemo(
     () =>
       snapshot.breedings.filter((b) =>
-        ['Planned', 'Bred', 'Palpated Positive'].includes(b.status)
+        ACTIVE_PREBIRTH_STATUSES.has(b.status)
       ),
     [snapshot.breedings]
   );

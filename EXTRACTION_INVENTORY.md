@@ -14,7 +14,7 @@
 ### 0.2 Boot-Entry Lock Baseline (Read-Only Checksums)
 The following startup/entry files are locked during the modularity pass to preserve active boot testing and ES2018 boot stability:
 - `src/main.tsx` — SHA-256: `b77239b90e2ab0ca96469ccd8692531d17fddc73267cc9aab3a3638a49a663dc`
-- `src/App.tsx` — SHA-256: `0af2d26c5f63213678b0c7d89940058c70f714ad1289d778f484440a4e19805e`
+- `src/App.tsx` — SHA-256: `52f504652ddee6a69154bdfaadbb40136adcae85ed7c7b89d60420cd1980262b`
 - `index.html` — SHA-256: `f1315fbddec105706f5aa28cccb939499e606b475bc0e91fdda43d6b79f041c2`
 ### 0.3 Build & Test Configuration Parity Audit (Read-Only Verified)
 - `tsconfig.json`: `"target": "ES2018"`, `"lib": ["ES2018", ...]`, `"exclude": ["dist", "import"]`, path aliases `@engine/*`, `@features/*`, `@app/*` active.
@@ -30,7 +30,7 @@ The following startup/entry files are locked during the modularity pass to prese
 
 ---
 
-## 1. `src/engine/` & `src/domain/` File-by-File Inventory (319 Non-Test Files: 62 in `src/engine/`, 257 in `src/domain/`)
+## 1. `src/engine/` & `src/domain/` File-by-File Inventory (315 Non-Test Files: 62 in `src/engine/`, 253 in `src/domain/`)
 
 
 Entry and prose modules are one group bullet per family in §1.3, so adding an improvement entry updates one count and never grows this list.
@@ -177,7 +177,6 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/csvExport.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/dataHealthCheck.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/developmentGuardrails.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
-- `src/domain/descendantTree.ts` — `pedigree-domain` — Cycle-safe descendant tree builder and printable poster HTML with a 100-node print cap (WO-68).
 - `src/domain/economicsLedger.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/engineNamePolicy.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/exporters/exporterLabels.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
@@ -283,6 +282,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/promptsCatalog.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/readOnlySafeMode.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/releaseCopyAudit.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/descendantTree.ts` — `pedigree-domain` — Builds the bounded descendant tree and print poster document for one animal.
 - `src/domain/rescueBundleManifest.ts` — `pedigree-domain` — Read-only Rescue Bundle manifest, text redaction and deterministic zip builder (WO-57).
 - `src/domain/reportCatalog.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/reportGenerators.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
@@ -310,6 +310,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/sampleDataPurge.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/scheduler.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/shareablePedigreeCard.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/runtimeCacheNames.ts` — `pedigree-domain` — Shared cache names used by the app, service worker and storage layer.
 - `src/domain/runtimeCachePrune.ts` — `pedigree-domain` — Pure planner for pruning the service worker's visit caches against the build's shipped-file list.
 - `src/domain/scopedCacheFilter.ts` — `pedigree-domain` — Pure path-boundary filter for scoped cache clearing and service-worker unregistration (WO-61).
 - `src/domain/showDocuments.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
@@ -325,15 +326,15 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/supportBundle.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/supportBundleText.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/swNavigationPlan.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
-- `src/domain/syncAndExports.ts` — `pedigree-domain` — Re-export barrel for the merge, import-count, file-name, backup-envelope, parse and transfer modules under `syncAndExports/`.
-- `src/domain/syncAndExports/backupEnvelope.ts` — `pedigree-domain` — Backup envelope summary, sample-data strip, JSON export and chunk streaming generator.
-- `src/domain/syncAndExports/backupFileNames.ts` — `pedigree-domain` — Clean workspace, species safety and species ZIP backup filename builders.
-- `src/domain/syncAndExports/merge.ts` — `pedigree-domain` — Snapshot merge engine with future-stamp clamp and breed spelling fold.
-- `src/domain/syncAndExports/parseBackup.ts` — `pedigree-domain` — JSON backup parse door and schema-stamp reader.
-- `src/domain/syncAndExports/platformImport.ts` — `pedigree-domain` — Platform import gained counts, added-record counting and completion sentences.
-- `src/domain/syncAndExports/shared.ts` — `pedigree-domain` — Shared snapshot merge types and helpers (`compareMergeRecords`, `mergeByIdAndTimestamp`, unknown-field and orphan-photo helpers, photo blob merge).
-- `src/domain/syncAndExports/singleAnimalTransfer.ts` — `pedigree-domain` — Single-animal transfer JSON builder.
-- `src/domain/syncAndExports/speciesBackup.ts` — `pedigree-domain` — Species backup reason type and transfer-file species memo move helper.
+- `src/domain/syncAndExports.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/syncAndExports/backupEnvelope.ts` — `pedigree-domain` — Builds and streams workspace backup JSON envelopes, stripping sample data when asked.
+- `src/domain/syncAndExports/backupFileNames.ts` — `pedigree-domain` — Builds clean workspace, species safety and species zip backup file names.
+- `src/domain/syncAndExports/merge.ts` — `pedigree-domain` — Merges workspace snapshots record by record, keeping newer rows and preserved photos.
+- `src/domain/syncAndExports/parseBackup.ts` — `pedigree-domain` — Parses workspace backup JSON with optional backup stamps and clear refusal messages.
+- `src/domain/syncAndExports/platformImport.ts` — `pedigree-domain` — Counts platform import gains and describes the import receipt line.
+- `src/domain/syncAndExports/shared.ts` — `pedigree-domain` — Shared merge, orphan-photo and unknown-field helpers for import and export paths.
+- `src/domain/syncAndExports/singleAnimalTransfer.ts` — `pedigree-domain` — Builds the single-animal transfer JSON payload from one workspace snapshot.
+- `src/domain/syncAndExports/speciesBackup.ts` — `pedigree-domain` — Species backup types and transfer-memo migration helper.
 - `src/domain/syncAndExports/thermalCageCard.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/syncExportBuilders.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/syncOutbox/conflictTypes.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.

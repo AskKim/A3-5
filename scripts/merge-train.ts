@@ -12,14 +12,6 @@
  * bare-origin tests through `drainQueue()`.
  *
  * Hard guardrails:
- * - Zero `-s ours` / `-X ours` on real files; only `merge-integrity.json#regeneratedPaths` may reset
- *   to `origin/main` before regeneration.
- * - `docs/README.md` / `docs/agent/README.md` conflicts resolve only by concatenating complete table
- *   rows added by both sides inside an existing Markdown table; any edit/deletion of an existing
- *   line, non-row text, malformed row or other file quarantines.
- * - `refs/heads/queue-<id>` is deleted ONLY after `<incoming_sha>` is proved an ancestor of
- *   `origin/main`, or `refs/heads/failed-<id>` is pushed at `<incoming_sha>`.
- * - Never `--force` push to `main`.
  * - A `merge-train` `success` status is written ONLY after `<incoming_sha>` is proved an ancestor of
  *   the fetched `origin/main`; no local `HEAD` fallback, and no proof ends non-green.
  * - An empty merge state is not failure: a branch already held by `main` is reported landed and

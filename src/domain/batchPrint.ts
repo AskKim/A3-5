@@ -1123,7 +1123,6 @@ export function generateBatchPrintHtml(params: {
   const weightUnit = resolveSpeciesWeightUnit(sp, settings, speciesProfiles);
   const herdById = buildSpeciesHerdMap(allAnimals, sp.name);
 
-  // Deduplicate & strictly enforce active species isolation
   const seen = new Set<string>();
   const scopedSubjects: Animal[] = [];
   for (const animal of subjects) {
