@@ -102,15 +102,12 @@ export function ActiveSpeciesSwitcher({
 
   return (
     <div
-      className={`bg-(--workspace-surface) border border-(--workspace-border) rounded-2xl px-4 py-1.5 sm:py-2.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5${
-        route === 'herd' ? ' max-sm:-mt-[18px] max-sm:py-1' : ''
+      className={`bg-(--workspace-surface) border border-(--workspace-border) rounded-2xl px-4 py-0 sm:py-2.5 flex items-center justify-between gap-3 ass${
+        route === 'herd' ? ' max-sm:-mt-[18px] max-sm:py-0.5' : ''
       }`}
     >
-      <div className="flex flex-nowrap items-center gap-3 min-w-0 max-w-full">
-        <label
-          htmlFor="active-species-switcher"
-          className="text-xs text-(--workspace-muted) shrink-0"
-        >
+      <div className="flex flex-nowrap items-center gap-3 min-w-0">
+        <label htmlFor="active-species-switcher" className="text-xs text-(--workspace-muted)">
           Species:
         </label>
         <select
@@ -125,7 +122,7 @@ export function ActiveSpeciesSwitcher({
             }
             onSelectSpecies(e.target.value);
           }}
-          className="min-h-11 min-w-0 max-w-full px-3 py-1.5 rounded-lg bg-(--workspace-canvas) border border-(--workspace-border) text-xs font-semibold tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--workspace-sage) focus-visible:ring-offset-1"
+          className="min-h-11 min-w-0 px-3 py-1.5 rounded-lg bg-(--workspace-canvas) border border-(--workspace-border) text-xs font-semibold"
         >
           {speciesProfiles.map((sp) => (
             <option key={sp.id} value={sp.name}>
@@ -135,7 +132,7 @@ export function ActiveSpeciesSwitcher({
           <option value={ALL_SPECIES_OPTION}>All Species — choose another…</option>
         </select>
 
-        <span className="text-xs text-(--workspace-muted) hidden md:inline shrink-0">
+        <span className="text-xs text-(--workspace-muted) hidden md:inline">
           {profile.maleLabel} / {profile.femaleLabel} / {profile.offspringLabel} ·{' '}
           {profile.gestationDays}d gestation
         </span>

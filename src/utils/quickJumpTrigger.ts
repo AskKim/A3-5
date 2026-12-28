@@ -10,8 +10,71 @@
  * `QuickJumpDialog` mounted inside `AppShellModals` without editing the boot-locked `src/App.tsx`.
  */
 
-export const QUICK_JUMP_OPEN_EVENT = 'pedigree:open-quick-jump';
+let open = false;
+let disabled = false;
+const listeners = new Set<() => void>();
+const emit = () => listeners.forEach((listener) => listener());
+
+export function subscribeQuickJumpOpen(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+export function getQuickJumpOpen(): boolean {
+  return open;
+}
+
+export function setQuickJumpDisabled(next: boolean): void {
+  disabled = next;
+}
+
+export function closeQuickJump(): void {
+  if (!open) return;
+  open = false;
+  emit();
+}
 
 export function requestQuickJumpOpen(): void {
-  globalThis.window?.dispatchEvent(new CustomEvent(QUICK_JUMP_OPEN_EVENT));
+  if (disabled || open) return;
+  open = true;
+  emit();
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('keydown', (event) => {
+    if (event.isComposing || event.defaultPrevented || event.repeat) return;
+    const modK =
+      (event.ctrlKey || event.metaKey) &&
+      !event.altKey &&
+      !event.shiftKey &&
+      event.key.toLowerCase() === 'k';
+    if (open && modK) {
+      event.preventDefault();
+      closeQuickJump();
+      return;
+    }
+    if (disabled) return;
+    const target = event.target;
+    if (
+      target instanceof HTMLElement &&
+      (target.tagName === 'INPUT' ||
+        target.tagName === 'TEXTAREA' ||
+        target.tagName === 'SELECT' ||
+        target.isContentEditable ||
+        Boolean(
+          target.closest(
+            '[role="textbox"],[role="combobox"],[role="listbox"],[role="menu"],[role="slider"],[role="application"],[contenteditable="true"]'
+          )
+        ))
+    ) {
+      return;
+    }
+    if (document.querySelector('[role="dialog"], [aria-modal="true"]')) return;
+    if ((event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey) || modK) {
+      event.preventDefault();
+      requestQuickJumpOpen();
+    }
+  });
 }

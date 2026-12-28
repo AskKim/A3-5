@@ -4,8 +4,12 @@
  *
  * Lazy Quick-Jump host: owns the global "/" and Ctrl/Cmd+K triggers and renders the lazy finder.
  */
-import { type ComponentProps, useEffect, useState } from 'react';
-import { QUICK_JUMP_OPEN_EVENT } from '@utils/quickJumpTrigger';
+import { type ComponentProps, useSyncExternalStore } from 'react';
+import {
+  closeQuickJump,
+  getQuickJumpOpen,
+  subscribeQuickJumpOpen,
+} from '@utils/quickJumpTrigger';
 import { lazyNamedRoute } from '@utils/lazyRoute';
 import { RouteErrorBoundary } from '@utils/lazyRoute';
 import { isAppRouteEnabled } from '@app/ModuleHider';
@@ -21,50 +25,15 @@ const QuickJumpDialog = lazyNamedRoute<
 >(() => import('./QuickJumpDialog'), 'QuickJumpDialog', 'Quick-Jump Finder');
 
 interface QuickJumpHostProps {
-  disabled?: boolean;
   activeSpeciesName: string;
   setRoute: (next: WorkspaceRoute) => void;
   snapshot: NonNullable<WorkspaceStore['snapshot']>;
   store: WorkspaceStoreShellOverlayFacade;
 }
 
-export function QuickJumpHost({ disabled = false, activeSpeciesName, setRoute, snapshot, store }: QuickJumpHostProps) {
-  const [open, setOpen] = useState(false);
-  const onClose = () => setOpen(false);
-  useEffect(() => {
-    if (disabled && open) setOpen(false);
-  }, [disabled, open]);
-  useEffect(() => {
-    const editable = (t: EventTarget | null) =>
-      t instanceof HTMLElement &&
-      (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable || Boolean(t.closest('[role="textbox"],[role="combobox"],[role="listbox"],[role="menu"],[role="slider"],[role="application"],[contenteditable="true"]')));
-    const blocked = () =>
-      disabled ||
-      Boolean(document.querySelector('[role="dialog"], [aria-modal="true"]'));
-    const onKey = (event: KeyboardEvent) => {
-      if (event.isComposing || event.defaultPrevented || event.repeat) return;
-      const modK = (event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 'k';
-      if (open && modK) {
-        event.preventDefault();
-        setOpen(false);
-        return;
-      }
-      if (blocked() || editable(event.target)) return;
-      if ((event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey) || modK) {
-        event.preventDefault();
-        setOpen(true);
-      }
-    };
-    const onOpen = () => {
-      if (!blocked()) setOpen(true);
-    };
-    window.addEventListener('keydown', onKey);
-    window.addEventListener(QUICK_JUMP_OPEN_EVENT, onOpen);
-    return () => {
-      window.removeEventListener('keydown', onKey);
-      window.removeEventListener(QUICK_JUMP_OPEN_EVENT, onOpen);
-    };
-  }, [disabled, open]);
+export function QuickJumpHost({ activeSpeciesName, setRoute, snapshot, store }: QuickJumpHostProps) {
+  const open = useSyncExternalStore(subscribeQuickJumpOpen, getQuickJumpOpen, getQuickJumpOpen);
+  const onClose = closeQuickJump;
   if (!open) return null;
   return (
     <RouteErrorBoundary

@@ -62,6 +62,7 @@ import {
 } from '@utils/lazyRoute';
 
 import { isAppRouteEnabled } from '@app/ModuleHider';
+import { setQuickJumpDisabled } from '@utils/quickJumpTrigger';
 import {
   isModulePanelOn,
   subscribeSandboxModuleOverrides,
@@ -138,14 +139,15 @@ export function AppShellModals({ deps }: { deps: AppShellModalDeps }) {
   // C15: before setup finishes, the Getting Started wizard owns the screen. Herd from the phone or
   // desktop nav sets the picker flag; close it at once so the picker never stacks over the setup card.
   const gettingStartedOpen = evaluateSetupState(snapshot).needsGettingStarted;
-  const quickJumpDisabled =
+  setQuickJumpDisabled(
     gettingStartedOpen ||
-    Boolean(store.wipedRecoveryContext?.detected) ||
-    showHerdSpeciesPicker ||
-    showShortcutsHelp ||
-    showHelpDocs ||
-    healthReferenceSection !== null ||
-    Boolean(store.pendingCalendarSync);
+      Boolean(store.wipedRecoveryContext?.detected) ||
+      showHerdSpeciesPicker ||
+      showShortcutsHelp ||
+      showHelpDocs ||
+      healthReferenceSection !== null ||
+      Boolean(store.pendingCalendarSync)
+  );
 
   // Hidden by default: the lazy banner mounts only while the read-only-safe-mode module is on, so
   // a keeper build does not even request its chunk until the Developer toggle or ?safe=1 turns it on.
@@ -388,7 +390,6 @@ export function AppShellModals({ deps }: { deps: AppShellModalDeps }) {
 
       <Suspense fallback={null}>
         <QuickJumpHost
-          disabled={quickJumpDisabled}
           snapshot={snapshot}
           activeSpeciesName={activeSpeciesName}
           store={store}
