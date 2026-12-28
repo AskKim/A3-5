@@ -48,6 +48,7 @@ export function ShowsTransferCard({
       );
       setStatus(`Exported ${rowsForSpecies.length} show row(s) to ${filename}.`);
     } catch (err) {
+      // Shown to the keeper in the inline alert; nothing else is logged here.
       setError(err instanceof Error ? err.message : 'Could not export shows.');
     }
   };
@@ -70,6 +71,7 @@ export function ShowsTransferCard({
           (kept > 0 ? ` ${kept} row(s) already here.` : '')
       );
     } catch (err) {
+      // Shown to the keeper in the inline alert; nothing else is logged here.
       setError(err instanceof Error ? err.message : 'Could not import shows.');
     } finally {
       setBusy(false);
