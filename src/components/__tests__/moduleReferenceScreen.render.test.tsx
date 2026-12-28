@@ -163,9 +163,14 @@ describe('ModuleReferenceScreen', () => {
 
   it('quick-jumps to the framework and content groups it names', () => {
     const scrollIntoView = vi.fn();
-    const original = Element.prototype.scrollIntoView;
-    Element.prototype.scrollIntoView = scrollIntoView;
-    renderReference();
+    const original = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollIntoView');
+    Object.defineProperty(Element.prototype, 'scrollIntoView', {
+      configurable: true,
+      writable: true,
+      value: scrollIntoView,
+    });
+    try {
+      renderReference();
 
     const frameworkJump = screen.getByRole('button', { name: /Framework modules \(\d+\)/i });
     const contentJump = screen.getByRole('button', { name: /Content modules \(\d+\)/i });
@@ -185,8 +190,13 @@ describe('ModuleReferenceScreen', () => {
     expect(scrollIntoView).toHaveBeenCalledTimes(2);
     expect(scrollIntoView.mock.instances[1]).toBe(document.getElementById(contentId as string));
 
-    Element.prototype.scrollIntoView =
-      typeof original === 'function' ? original : () => {};
+    } finally {
+      if (original) {
+        Object.defineProperty(Element.prototype, 'scrollIntoView', original);
+      } else {
+        Reflect.deleteProperty(Element.prototype, 'scrollIntoView');
+      }
+    }
   });
 
   it('shows a sandbox-hidden module and counts it in the summary, matching the switch list', () => {

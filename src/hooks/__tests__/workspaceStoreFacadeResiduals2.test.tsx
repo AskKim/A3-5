@@ -160,6 +160,7 @@ describe('feed tag-photo auto-purge effect', () => {
   });
 
   it('purges an unpurged tag photo once the delay has passed', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     const snapshot = makeCompactSampleSnapshot({ feedBatches: [makeFeedBatch()] });
     const adapter = createMemoryStorageAdapter(snapshot);
     const purged: FeedBatch[] = [];
@@ -167,8 +168,15 @@ describe('feed tag-photo auto-purge effect', () => {
       purged.push(...structuredClone(batches));
     };
     const view = renderHook(() => useWorkspaceStore({ storageAdapter: adapter }));
-    await waitFor(() => expect(view.result.current.isLoading).toBe(false), { timeout: 10_000 });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(view.result.current.isLoading).toBe(false);
 
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2500);
+    });
+    vi.useRealTimers();
     await waitFor(() => expect(purged.length).toBeGreaterThan(0), { timeout: 8_000 });
     expect(purged[0].id).toBe('feed-1');
     expect(purged[0].tagPhotoPurgedAtIso).toBeTruthy();
@@ -186,10 +194,17 @@ describe('feed tag-photo auto-purge effect', () => {
     adapter.saveFeedBatchesBatch = async (batches: FeedBatch[]) => {
       purged.push(...structuredClone(batches));
     };
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     const view = renderHook(() => useWorkspaceStore({ storageAdapter: adapter }));
-    await waitFor(() => expect(view.result.current.isLoading).toBe(false), { timeout: 10_000 });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(view.result.current.isLoading).toBe(false);
 
-    await new Promise((resolve) => setTimeout(resolve, 3_200));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(3_200);
+    });
+    vi.useRealTimers();
     expect(purged).toHaveLength(0);
   });
 });

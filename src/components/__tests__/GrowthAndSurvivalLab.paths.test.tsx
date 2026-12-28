@@ -105,8 +105,12 @@ afterEach(() => {
 describe('GrowthAndSurvivalLab remaining paths', () => {
   it('handles zero-weight logs, unchecking/reselecting, tab keys, chart mode reset and preselected scroll', () => {
     const scrollIntoView = vi.fn();
-    const original = Element.prototype.scrollIntoView;
-    Element.prototype.scrollIntoView = scrollIntoView;
+    const original = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollIntoView');
+    Object.defineProperty(Element.prototype, 'scrollIntoView', {
+      configurable: true,
+      writable: true,
+      value: scrollIntoView,
+    });
 
     try {
       const onConsume = vi.fn();
@@ -148,7 +152,11 @@ describe('GrowthAndSurvivalLab remaining paths', () => {
         screen.getByRole('button', { name: /Weight at Age/ }).getAttribute('aria-pressed')
       ).toBe('true');
     } finally {
-      Element.prototype.scrollIntoView = original;
+      if (original) {
+        Object.defineProperty(Element.prototype, 'scrollIntoView', original);
+      } else {
+        Reflect.deleteProperty(Element.prototype, 'scrollIntoView');
+      }
     }
   });
 

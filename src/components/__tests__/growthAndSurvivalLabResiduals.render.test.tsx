@@ -292,16 +292,23 @@ describe('GrowthAndSurvivalLab residuals', () => {
 
   it('scrolls a preselected comparison into view', () => {
     const scrollIntoView = vi.fn();
-    const original = Element.prototype.scrollIntoView;
-    Element.prototype.scrollIntoView = scrollIntoView;
+    const original = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollIntoView');
+    Object.defineProperty(Element.prototype, 'scrollIntoView', {
+      configurable: true,
+      writable: true,
+      value: scrollIntoView,
+    });
     try {
       renderLab({ preselectedAnimalIds: [bella.id, thumper.id] });
 
       expect(scrollIntoView).toHaveBeenCalledTimes(1);
       expect(screen.getByText('Select Rabbits to Compare (2/8)')).toBeTruthy();
     } finally {
-      Element.prototype.scrollIntoView =
-        typeof original === 'function' ? original : () => {};
+      if (original) {
+        Object.defineProperty(Element.prototype, 'scrollIntoView', original);
+      } else {
+        Reflect.deleteProperty(Element.prototype, 'scrollIntoView');
+      }
     }
   });
 
