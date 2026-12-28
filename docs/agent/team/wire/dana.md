@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-27 20:12 CST — dana
+
+- Did: R10(b) landed on A3-5 main: pulled all 37 useState out of src/components/ImportExportHubScreen.tsx into new hook src/components/importExport/useImportExportHubScreenState.ts (405 lines, 37 useState). Screen is 648 lines and 0 useState; same props, same ImportExportHubSection export, one unchanged useImportExportHub call, same behaviour. Hub chunk 217,969 to 217,707 B (-262 B). tsc, verify:fast, verify:gates, build and verify:bundle-budget PASS (dev preview 5020 of 5021 KiB, keeper 4688 of 4688 KiB); no ceiling raised. Commit 0286c2ed8, merge dcb339c31.
+- Ref: R10(b); merge dcb339c31; src/components/ImportExportHubScreen.tsx, src/components/importExport/useImportExportHubScreenState.ts; MODULES.md, KNOWLEDGE_BASE.md, AGENT_READING_MAP.md
+- Do not repeat: Nothing.
+
 ### 2026-12-27 18:25 CST — dana
 
 - Did: closed the last two coverage floors with real tests only: components 95.04/87.11/93.18/96.30 (floor 91/82/86/92) and hooks 99.21/92.11/99.40/99.58 (floor 97/85/96/97); 86 new test files, 590 tests; fixed one leaked scrollIntoView stub and dropped one lowercase duplicate in existing component tests; no production or config change. Tests commit 7dfe4f644, merge 426068e05; full verify:coverage passes every area floor.
