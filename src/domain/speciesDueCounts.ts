@@ -51,10 +51,11 @@ export function computeDueCountsBySpecies(
 /** Formats one `<option>` label for the native species switcher `<select>`. */
 export function formatSpeciesOptionLabel(speciesName: string, summary?: SpeciesDueSummary): string {
   if (!summary || summary.totalAttention <= 0) return speciesName;
-  const parts: string[] = [];
-  if (summary.overdue > 0) parts.push(`${summary.overdue} overdue`);
-  if (summary.dueToday > 0) parts.push(`${summary.dueToday} due`);
-  return parts.length ? `${speciesName} (${parts.join(', ')})` : speciesName;
+  const text = [
+    summary.overdue > 0 ? `${summary.overdue} overdue` : '',
+    summary.dueToday > 0 ? `${summary.dueToday} due` : '',
+  ].filter(Boolean).join(', ');
+  return text ? `${speciesName} (${text})` : speciesName;
 }
 
 const own = (map: Readonly<Record<string, SpeciesDueSummary>>, key: string) =>
@@ -97,8 +98,9 @@ export function formatOtherSpeciesAttentionNote(
     overdue += s.overdue;
     due += s.dueToday;
   }
-  const parts: string[] = [];
-  if (overdue > 0) parts.push(`${overdue} overdue`);
-  if (due > 0) parts.push(`${due} due`);
-  return parts.length ? `Other species: ${parts.join(', ')}` : '';
+  const text = [
+    overdue > 0 ? `${overdue} overdue` : '',
+    due > 0 ? `${due} due` : '',
+  ].filter(Boolean).join(', ');
+  return text ? `Other species: ${text}` : '';
 }

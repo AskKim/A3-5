@@ -141,12 +141,12 @@ export function AppShellModals({ deps }: { deps: AppShellModalDeps }) {
   const gettingStartedOpen = evaluateSetupState(snapshot).needsGettingStarted;
   setQuickJumpDisabled(
     gettingStartedOpen ||
-      Boolean(store.wipedRecoveryContext?.detected) ||
+      !!store.wipedRecoveryContext?.detected ||
       showHerdSpeciesPicker ||
       showShortcutsHelp ||
       showHelpDocs ||
       healthReferenceSection !== null ||
-      Boolean(store.pendingCalendarSync)
+      !!store.pendingCalendarSync
   );
 
   // Hidden by default: the lazy banner mounts only while the read-only-safe-mode module is on, so

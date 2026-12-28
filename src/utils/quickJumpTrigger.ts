@@ -31,20 +31,22 @@ export function setQuickJumpDisabled(next: boolean): void {
 }
 
 export function closeQuickJump(): void {
-  if (!open) return;
-  open = false;
-  emit();
+  if (open) {
+    open = false;
+    emit();
+  }
 }
 
 export function requestQuickJumpOpen(): void {
-  if (disabled || open) return;
-  open = true;
-  emit();
+  if (!disabled && !open) {
+    open = true;
+    emit();
+  }
 }
 
 if (typeof window !== 'undefined') {
   window.addEventListener('keydown', (event) => {
-    if (event.isComposing || event.defaultPrevented || event.repeat) return;
+    if (event.defaultPrevented) return;
     const modK =
       (event.ctrlKey || event.metaKey) &&
       !event.altKey &&
@@ -59,19 +61,13 @@ if (typeof window !== 'undefined') {
     const target = event.target;
     if (
       target instanceof HTMLElement &&
-      (target.tagName === 'INPUT' ||
-        target.tagName === 'TEXTAREA' ||
-        target.tagName === 'SELECT' ||
-        target.isContentEditable ||
-        Boolean(
-          target.closest(
-            '[role="textbox"],[role="combobox"],[role="listbox"],[role="menu"],[role="slider"],[role="application"],[contenteditable="true"]'
-          )
-        ))
+      target.closest(
+        'input,textarea,select,[contenteditable=true],[role=textbox],[role=combobox],[role=listbox]'
+      )
     ) {
       return;
     }
-    if (document.querySelector('[role="dialog"], [aria-modal="true"]')) return;
+    if (document.querySelector('[role=dialog],[aria-modal=true]')) return;
     if ((event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey) || modK) {
       event.preventDefault();
       requestQuickJumpOpen();
