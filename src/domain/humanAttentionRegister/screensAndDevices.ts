@@ -80,7 +80,7 @@ export const SCREENS_AND_DEVICES_REGISTER_ITEMS = [
         note: 'Found by the 2026-12-15 animal-field audit; no stored data was deleted.',
         evidence: [
           { path: 'src/domain/models/herdRecords.ts', contains: 'importShowName' },
-          { path: 'src/domain/workspaceBackupParsing.ts', contains: 'importShowName' },
+          { path: 'src/domain/workspaceBackupParsing/animals.ts', contains: 'importShowName' },
         ],
       },
       {

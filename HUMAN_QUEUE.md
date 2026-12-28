@@ -519,7 +519,7 @@ Calls about imported data, repeated imports, sweep campaigns and how offline mod
 - **note:** Found by the 2026-12-15 animal-field audit; no stored data was deleted.
 - **evidence:**
   - `src/domain/models/herdRecords.ts` :: importShowName
-  - `src/domain/workspaceBackupParsing.ts` :: importShowName
+  - `src/domain/workspaceBackupParsing/animals.ts` :: importShowName
 
 ### Decide what the keeper build does with the offline outbox
 
