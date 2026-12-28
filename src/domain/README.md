@@ -121,6 +121,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `pdfPrintability.ts` | Which fields of a pedigree or certificate the built-in font cannot print, named in plain words before the file is made. |
 | `grandChampionLabel.ts` | One Grand Champion string — the stored number normalized once, for both the HTML sheet and the PDF. |
 | `pedigreePrintStyles.ts` | Print colors, borders and layout presets. |
+| `photoWatermark.ts` | Optional watermark label and overlay markup for shared cards: custom label or herd name, optional year, three positions and sanitized text; never changes stored photo bytes. |
 | `pedigreeAncestorCell.ts` | One ancestor table cell for the formal pedigree, binder and batch print: the animal facts, genotype and carrier disclosure, with each exporter's own classes. |
 | `batchPrint.ts` | Many documents (pedigrees, cage cards) in one pass. |
 | `binderDividerTabs.ts` | Groups animals by breed, sex or cage section into printable binder divider tabs (blanks under `Unspecified`, sorted deterministically) and builds the black-on-white divider pages. |
