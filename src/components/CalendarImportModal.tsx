@@ -956,7 +956,7 @@ export function CalendarImportModal({
                     ? `Read ${rows.length} entr${rows.length === 1 ? 'y' : 'ies'}${fileName ? ` in ${fileName}` : ''} — no breeding pairings ready.`
                     : `${rows.length} entr${rows.length === 1 ? 'y' : 'ies'}${fileName ? ` in ${fileName}` : ''} · ${matchedCount} matched · ${pendingRows.length} ready · ${skippedRows.length} skipped`}
                 </span>
-                <label className={`inline-flex ${IC} gap-1.5`}>
+                <label className={`min-h-11 inline-flex ${IC} gap-1.5`}>
                   <input
                     type="checkbox"
                     checked={showAll}
