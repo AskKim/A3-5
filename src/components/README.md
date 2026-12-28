@@ -97,6 +97,10 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `RecordField.tsx` | The one-label-above-control field row shared by the animal editor, litter outcome and pairing logger forms. |
 | `DuplicateAnimalHint.tsx` | Quiet, non-blocking reminder shown while adding an animal if another record has a similar name or the same ID; never blocks saving or steals focus. |
 | `GlossaryTermButton.tsx` | A small "?" button that opens a plain-English explanation and short farm example for a technical breeding or barn term, with no internet required; the dialog uses a body portal and returns focus to the trigger on close. |
+| `common/NextTattooChip.tsx` | Optional 1-tap "Use next" tattoo/ear-tag chip for new animals, with a compact inline editor for each species' ID pattern; never overwrites typed values or existing records. |
+| `common/QrCardScannerModal.tsx` | Scans a printed cage or animal QR card with the camera when supported, or lets the keeper paste the card link by hand; uses the native `BarcodeDetector` only and stops camera tracks and timers on close. |
+| `common/UndoToastBanner.tsx` | The small bottom bar offering a one-tap Undo button after a reversible change, or a plain message if Undo could not run; never steals focus on appear. |
+| `common/VarietyIdentifierModal.tsx` | 3-step guided variety identifier modal; never auto-saves or overwrites the genotype and only fills the variety when the keeper presses Use. |
 | `PrimaryNav.tsx` | The desktop primary navigation: real anchors, filtered once, and the parent route lit for a nested screen. |
 | `PrimaryNavEnhanced.tsx` | The row of screen links in the top bar on a wide screen: real anchors keep prerendered screens crawlable, in-app clicks stay instant, a nested route lights its parent, and it renders nothing when no entry is enabled. |
 | `MobileBottomNav.tsx` | The phone bottom bar: one grid track per rendered button, safe-area and 44px targets from the shell CSS, parent lit for a nested screen. |
@@ -132,7 +136,11 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `herd/HerdBulkActionDialogs.tsx` | The three small dialogs behind the herd bulk bar — assign a cage, set a status or For Sale flag, and log one care or weight entry — each with a count preview, inline validation and a keyboard-safe close; the bar owns the store writes. |
 | `herd/HerdSaleSheetModal.tsx` | The herd's Sale Sheet dialog — options, a sandboxed preview of the sheet and the offline `.html` download. |
 | `herd/HerdCarrierFilter.tsx` | The list's carrier finder — disclosure-mode select, trait search with its datalist, the match count and the clear button. |
+| `herd/HerdSavedViewsBar.tsx` | Saved 1-tap filter view chips above the Herd filter tabs, plus an inline "+ Save View" form and inline delete confirmation. |
+| `herd/CompareTwoAnimalsModal.tsx` | Read-only side-by-side comparison table for two selected animals to help pick holdbacks without editing either record. |
+| `herd/ParentScorecardCard.tsx` | Compact read-only scorecard showing confirmed litters, live born, weaned, survival rate, best litter, average weaned, days since last litter and dam rest status; hidden when there are no litters. |
 | `herd/AnimalProfileView.tsx` | The full animal profile page — header and actions, vital cards, genetics, pedigree, photos, care journal, shows and sales panels. |
+| `herd/AnimalTimelineSection.tsx` | Chronological "Lifetime Highlights" timeline inside an animal's profile, with category filter chips, newest/oldest sort toggle and Show more pagination. |
 | `herd/animalProfile/AnimalProfileBreeding.tsx` | The animal profile's doe breeding and litter section: Start a breeding, each breeding event and the litter outcome rows; moved out of `AnimalProfileView`. |
 | `herd/animalProfile/AnimalProfileCare.tsx` | The animal profile's weight sparkline, care journal, wool harvests and notes section; moved out of `AnimalProfileView`. |
 | `herd/animalProfile/AnimalProfileGallery.tsx` | The animal profile's multi-photo gallery section; moved out of `AnimalProfileView`. |
@@ -313,6 +321,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `diagnostics/useDiagnosticsLogTransfer.ts` | Downloading the support log text or JSON, and copying the support text. |
 | `diagnostics/useDiagnosticsSupportBundle.ts` | The support bundle builder — include options, heavy-bundle and quota warnings, the built bundle share or download, and the mailto link to attach it. |
 | `diagnostics/useDiagnosticsSupportLogActions.ts` | The support text and log helpers — retry and retention settings, the support email field, downloading or copying the log text and JSON, and the copied notice timer. |
+| `diagnostics/HerdTidyWizardModal.tsx` | Calm step-by-step "Clean Up My Herd" card for fixing missing birth dates, ear tags and sex without hunting through profiles; species-isolated with inline validation and concurrent-edit re-checks. |
 | `PromptsDirectoryScreen.tsx` | The prompt inventory and what each prompt is for. |
 | `AdminBuildStamp.tsx` | The admin-owned stamp at the top of Settings: the version, the running build's reference and, when `/build.json` names a different entry chunk, an "Outdated copy" line with a Reload. Hidden with the `admin` module. |
 | `LostAndFoundPage.tsx` | The owner's pre-release look at the screens, dialogs and error states nobody sees for months: one row each, a link or a Show me panel that renders the real component, a Mark as seen control, and a 30-day summary. Drawn inside the Admin chunk; the seen log is the browser's own copy plus `src/domain/adminSeenLog.json`. |
@@ -482,6 +491,7 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `settings-sync/useSettingsStorageSummary.ts` | The Settings storage summary and the sanitised breeder logo for the view. |
 | `settings-sync/HealthReferenceCards.tsx` | The health reference wiki cards section (condition cards, treatment protocols, and species-specific health guidance) extracted from `HealthReferencePanel`. |
 | `feed-ledger/FeedLedgerHeader.tsx` | The feed ledger header: back-to-hub link, title block, export and recall actions, the biosecurity recall banner, the KPI strip and the three section tabs. |
+| `feed-ledger/FeedRecallExposureModal.tsx` | Printable and copyable exposure impact modal for recall-flagged feed batches; joins by feed batch id even when the lot number is blank and never auto-emails buyers. |
 | `feed-ledger/FeedLedgerInventoryTab.tsx` | The inventory tab: search, filter chips, feed batch cards with mill lot rows, stock progress, tag-photo lifecycle status, the inline recall editor and the card actions. |
 | `feed-ledger/FeedLedgerAllocationsTab.tsx` | The intake allocations tab: the allocation form with cage-feed sync and the allocation history table with its delete confirmations. |
 | `feed-ledger/FeedLedgerBiosecurityTab.tsx` | The biosecurity tab: the tag-photo auto-purge policy, the lot traceability lookup and the offline manufacturer emergency directory. |
@@ -540,6 +550,8 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `external-importer/useExternalImporterDiagnostics.ts` | Diagnostic copy and starter-template download actions for the external importer. |
 | `external-importer/useExternalImporterSetup.ts` | Platform, species and CSV date-window state for the external importer. |
 | `external-importer/ownHerdRosterExport.ts` | Shared detector for the app's own Herd Records Spreadsheet preview, used by the review header, the 2B lines and the own-export block. |
+| `external-importer/ImportBatchHistorySection.tsx` | Lets keepers undo a recent spreadsheet import and see the last 10 imports, explaining which animals will be removed and which are kept safe. |
+| `external-importer/TransferPacketImportSection.tsx` | Lets the keeper import a single-animal `.pedigree-transfer.json` packet safely, showing what will come in and requiring confirmation before saving. |
 | `hub/hubBackupActionTypes.ts` | Parameter contract shared by the hub backup and restore action units. |
 | `hub/hubBackupArchiveActions.ts` | Complete and photos-only ZIP export handlers for the Import/Export hub. |
 | `hub/hubBackupExportSnapshot.ts` | Cold-store and sample-data preparation shared by the hub backup export handlers. |
