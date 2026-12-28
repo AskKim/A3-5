@@ -17,6 +17,7 @@ import { X } from 'lucide-react';
 import type { Animal, AnimalStatus, CareLogType, WeightUnit } from '../../domain/models';
 import { ANIMAL_STATUSES, CARE_LOG_TYPES, todayDateIso } from '../../domain/models';
 import { getWeightInputMeta } from '../../domain/models/weightInput';
+import { WeightField } from '../WeightUnitSelect';
 import {
   buildBulkHerdUpdate,
   parseBulkCareWeight,
@@ -318,6 +319,7 @@ export function BulkLogGroupCareDialog({
   const [type, setType] = useState<CareLogType>('Weight Check');
   const [dateIso, setDateIso] = useState(() => todayDateIso());
   const [weightInput, setWeightInput] = useState('');
+  const [unit, setUnit] = useState<WeightUnit>(weightUnit);
   const [title, setTitle] = useState('');
   const [notes, setNotes] = useState('');
   const [attempted, setAttempted] = useState(false);
@@ -325,9 +327,9 @@ export function BulkLogGroupCareDialog({
   const [busy, setBusy] = useState(false);
   const { targets } = resolveBulkHerdTargets(animals, checkedIds);
   const count = targets.length;
-  const weightMeta = getWeightInputMeta(weightUnit);
+  const weightMeta = getWeightInputMeta(unit);
 
-  const weightCheck = parseBulkCareWeight(weightInput, weightUnit, type);
+  const weightCheck = parseBulkCareWeight(weightInput, unit, type);
   const liveWeightError =
     weightInput.trim() && !weightCheck.ok
       ? weightCheck.error
@@ -350,7 +352,7 @@ export function BulkLogGroupCareDialog({
       dateIso,
       title,
       weightInput,
-      weightUnit,
+      weightUnit: unit,
       notes,
     });
     if (!result.ok || result.action !== 'logGroupWeightOrCare') {
@@ -416,21 +418,21 @@ export function BulkLogGroupCareDialog({
         </div>
         <div>
           <label htmlFor={weightId} className={LABEL_CLASS}>
-            Weight ({weightMeta.shortUnit})
+            Weight
           </label>
-          <input
+          <WeightField
             id={weightId}
-            type="text"
-            inputMode="decimal"
             value={weightInput}
+            unit={unit}
             placeholder={weightMeta.placeholder}
-            onChange={(event) => {
-              setWeightInput(event.target.value);
+            onValueChange={(value) => {
+              setWeightInput(value);
               if (error) setError(null);
             }}
-            aria-invalid={shownError ? true : undefined}
-            aria-describedby={shownError ? errorId : undefined}
-            className={FIELD_CLASS}
+            onUnitChange={setUnit}
+            ariaInvalid={Boolean(shownError)}
+            ariaDescribedBy={shownError ? errorId : undefined}
+            ariaLabel={`Weight (${weightMeta.unitLabel})`}
           />
           <p className="mt-1 text-[11px] text-[var(--workspace-muted)]">
             Decimals and # lb/oz are accepted (for example 9.5 or 9#5). Leave blank for care entries
