@@ -19,16 +19,11 @@ const MAX_INLINE_LINES = 80;
 /** The one block the plan keeps inline: every wiring call spreads it, so it cannot move into a slice. */
 const BOUNDARY_BLOCKS = new Set(['sliceCorePorts']);
 /**
- * Blocks that must stay in the store (the port bundle and the persistence primitives beside it).
- * Naming them guards this scanner better than a count: a refactor that moves one of these out has to
- * say so here, while a broken pattern can no longer pass by measuring nothing.
+ * Blocks that must stay in the store: the port bundle every wiring call spreads. The persistence
+ * primitives now live in `useStorePersistence.ts`; naming what stays guards this scanner better
+ * than a count, while a broken pattern can no longer pass by measuring nothing.
  */
-const REQUIRED_INLINE_BLOCKS = [
-  'sliceCorePorts',
-  'enqueueStoreMutation',
-  'recordOutboxOps',
-  'reportPersistenceFailure',
-];
+const REQUIRED_INLINE_BLOCKS = ['sliceCorePorts'];
 const HOOK_CALL = /^\s*(?:const\s+(\w+)\s*=\s*)?(useEffect|useMemo|useCallback)\s*(?:<[^<>]*>)?\s*\(/;
 
 interface HookBlock {
@@ -87,7 +82,16 @@ describe('workspace store slice boundary', () => {
   });
 
   it('keeps the wiring shape: every slice call is handed the shared ports', () => {
-    expect(text.match(/\.\.\.sliceCorePorts,/g)?.length ?? 0).toBeGreaterThanOrEqual(20);
+    const wiringSources = [
+      STORE,
+      'src/hooks/workspaceStore/useAnimalAndBreedingActions.ts',
+      'src/hooks/workspaceStore/useMemoAndTaskActions.ts',
+    ];
+    const wiringCount = wiringSources.reduce((total, source) => {
+      const wiringText = fs.readFileSync(path.join(process.cwd(), source), 'utf8');
+      return total + (wiringText.match(/\.\.\.sliceCorePorts,/g)?.length ?? 0);
+    }, 0);
+    expect(wiringCount).toBeGreaterThanOrEqual(20);
     expect(text).toContain('const sliceCorePorts = useMemo<SliceCorePorts>(');
   });
 });

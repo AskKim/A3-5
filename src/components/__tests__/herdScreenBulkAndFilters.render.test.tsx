@@ -921,8 +921,7 @@ describe('HerdScreen first screen at phone width (C1)', () => {
       .previousElementSibling as HTMLElement;
 
     // jsdom has no layout: this is the class contract that puts a two-line first row above the
-    // phone's bottom bar at 390 x 844. The measured 390-wide Herd list walk is in
-    // `docs/agent/state/TAP-AND-CONTRAST-2026-12-21.md`.
+    // phone's bottom bar at 390 x 844. The measured 390-wide Herd list walk is archived.
     expect(root.className).toContain('space-y-0.5');
     expect(root.className).toContain('sm:space-y-5');
     expect(root.className).toContain('max-sm:-mt-[15px]');
@@ -1005,9 +1004,9 @@ describe('HERD-FIRST-ROW-FAR-1 first herd row at phone width', () => {
     expect(helperLine.parentElement?.className).toContain('hidden');
     expect(helperLine.parentElement?.className).toContain('sm:flex');
     // Every filter-row control stays at the 44 px touch floor.
-    expect(status.className).toContain('min-h-[44px]');
-    expect(screen.getByLabelText('Sex').className).toContain('min-h-[44px]');
-    expect(screen.getByLabelText('Age').className).toContain('min-h-[44px]');
+    expect(status.className).toContain('min-h-11');
+    expect(screen.getByLabelText('Sex').className).toContain('min-h-11');
+    expect(screen.getByLabelText('Age').className).toContain('min-h-11');
   });
 
   it('keeps the filter bar before the sort row in desktop visual order so Tab does not jump back up', () => {
@@ -1045,7 +1044,7 @@ describe('HERD-ADD-BELOW-LIST-1 Add Rabbit on a phone', () => {
     expect(sortControls.className).toContain('max-sm:order-3');
     expect(sortRow.className).toContain('max-sm:contents');
     expect(addButton.textContent?.trim()).toBe('Add Rabbit');
-    expect(addButton.className).toContain('min-h-[42px]');
+    expect(addButton.className).toContain('min-h-11');
     expect(screen.getAllByRole('button', { name: 'Add Rabbit' })).toHaveLength(1);
   });
 

@@ -1036,7 +1036,7 @@ describe('hub upload finished arms', () => {
     });
     // T7: the thrown text is replaced by the shared plain sentence for a file that cannot be read.
     expect(params.setImportError).toHaveBeenCalledWith(
-      '"small.sqlite" could not be read as a backup: no backup header or workspace records were found. Nothing in your records was changed. Try that file again, or pick another backup.'
+      '"small.sqlite" is only 3 bytes, too small to be a complete SQLite backup. Pick the complete backup file. Nothing in your records was changed.'
     );
     expect(params.setImportError).not.toHaveBeenCalledWith('inspection failed');
   });
@@ -1135,7 +1135,7 @@ describe('hub folder resume arms', () => {
 
   it('refuses a delta batch whose combined size passes the mobile limit', async () => {
     const files = [0, 1, 2].map((i) => {
-      const file = new File([new Uint8Array(1)], `delta-${i}.json`, { type: 'application/json' });
+      const file = new File(['{"operations":[]}'], `delta-${i}.json`, { type: 'application/json' });
       Object.defineProperty(file, 'size', { value: 40 * 1024 * 1024 });
       return file;
     });

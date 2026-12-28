@@ -7,8 +7,10 @@
  */
 
 import fs from 'node:fs';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createPlatformBridge, type IPlatformBridge } from '@engine/bridge/index';
+import { PlatformBridgeProvider } from '../../app/PlatformBridgeContext';
 import { buildEmptyShellSnapshot } from '../../domain/models';
 import type { DeviceCapabilityController } from '../../app/ports/deviceCapabilityDetector';
 import {
@@ -19,11 +21,14 @@ import {
   GettingStartedScreen,
   type GettingStartedChoice,
 } from '../GettingStartedScreen';
+import type { GettingStartedSaveOutcome } from '../../domain/onboarding';
 
-type CompleteFn = (choice: GettingStartedChoice) => void | Promise<void>;
+type CompleteFn = (
+  choice: GettingStartedChoice
+) => GettingStartedSaveOutcome | Promise<GettingStartedSaveOutcome>;
 
 const STEP_ONE_EXPLANATION =
-  'Name your farm so it appears on your dashboard and printed pedigrees, and you can change it any time in Settings.';
+  'Name your farm so it appears on the All Species Home screen and printed pedigrees, and you can change it any time in Settings.';
 
 function renderScreen(
   overrides: {
@@ -31,12 +36,13 @@ function renderScreen(
     onOpenImport?: () => void;
     errorMessage?: string | null;
     deviceCapability?: DeviceCapabilityController;
+    bridge?: IPlatformBridge;
   } = {}
 ) {
   const onComplete: CompleteFn & ReturnType<typeof vi.fn> =
-    overrides.onComplete ?? vi.fn(async () => undefined);
+    overrides.onComplete ?? vi.fn(async () => 'saved' as const);
   const onOpenImport = overrides.onOpenImport ?? vi.fn();
-  render(
+  const screenView = (
     <GettingStartedScreen
       snapshot={buildEmptyShellSnapshot()}
       errorMessage={overrides.errorMessage}
@@ -44,6 +50,13 @@ function renderScreen(
       onComplete={onComplete}
       onOpenImport={onOpenImport}
     />
+  );
+  render(
+    overrides.bridge ? (
+      <PlatformBridgeProvider bridge={overrides.bridge}>{screenView}</PlatformBridgeProvider>
+    ) : (
+      screenView
+    )
   );
   return { onComplete, onOpenImport };
 }
@@ -72,6 +85,7 @@ function capabilityWithBudget(maxRecommendedRecords: number): DeviceCapabilityCo
 }
 
 beforeEach(() => {
+  localStorage.removeItem('pedigree.formDraft.getting-started');
   // jsdom has no layout and no scrollIntoView; the step-change effect calls it, so every test
   // gets a no-op. The scroll test below replaces it with its own spy.
   Object.defineProperty(Element.prototype, 'scrollIntoView', {
@@ -175,6 +189,74 @@ describe('GettingStartedScreen', () => {
     expect(screen.getAllByRole('heading')).toHaveLength(1);
     expect((screen.getByLabelText(/^Name$/i) as HTMLInputElement).value).toBe('Copper Creek');
     expect(onComplete).not.toHaveBeenCalled();
+  });
+
+  it('keeps every saved answer after Back from the welcome-back step and forward again', async () => {
+    renderScreen();
+    fireEvent.change(screen.getByLabelText(/^Name$/i), {
+      target: { value: 'Copper Creek' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /Goat/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
+    fireEvent.click(screen.getByRole('radio', { name: /Add your first animal/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Back$/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Back$/i }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Been here before?' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+
+    expect((screen.getByLabelText(/^Name$/i) as HTMLInputElement).value).toBe('Copper Creek');
+    fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
+    expect((screen.getByRole('checkbox', { name: /Rabbit/i }) as HTMLInputElement).checked).toBe(true);
+    expect((screen.getByRole('checkbox', { name: /Goat/i }) as HTMLInputElement).checked).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
+    expect(
+      (screen.getByRole('radio', { name: /Add your first animal/i }) as HTMLInputElement).checked
+    ).toBe(true);
+  });
+
+  it('moves one setup step on browser Back and keeps the typed name', async () => {
+    renderScreen();
+    fireEvent.change(screen.getByLabelText(/^Name$/i), {
+      target: { value: 'Copper Creek' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
+    expect(screen.getByRole('heading', { name: 'Choose your species' })).toBeTruthy();
+    await waitFor(() => expect(window.history.state?.pedigreeSetupStep).toBe(2));
+
+    await act(async () => {
+      window.history.back();
+      await new Promise((resolve) => setTimeout(resolve, 25));
+    });
+
+    await waitFor(() => expect(screen.getByText(STEP_ONE_EXPLANATION)).toBeTruthy());
+    expect((screen.getByLabelText(/^Name$/i) as HTMLInputElement).value).toBe('Copper Creek');
+  });
+
+  it('moves one setup step on Android Back and keeps the typed name', async () => {
+    const base = createPlatformBridge();
+    const bridge = new Proxy(base, {
+      get(target, prop) {
+        if (prop === 'getCapabilities') {
+          return () => ({ ...target.getCapabilities(), hasNativeBridge: true });
+        }
+        const value = Reflect.get(target, prop, target);
+        return typeof value === 'function' ? value.bind(target) : value;
+      },
+    });
+    renderScreen({ bridge });
+    fireEvent.change(screen.getByLabelText(/^Name$/i), {
+      target: { value: 'Copper Creek' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
+    expect(screen.getByRole('heading', { name: 'Choose your species' })).toBeTruthy();
+
+    await act(async () => {
+      expect(await bridge.dispatchBackPress()).toBe(true);
+    });
+    expect(screen.getByText(STEP_ONE_EXPLANATION)).toBeTruthy();
+    expect((screen.getByLabelText(/^Name$/i) as HTMLInputElement).value).toBe('Copper Creek');
   });
 
   it('reaches the backup-file loader from the file answer', async () => {
@@ -314,8 +396,8 @@ describe('GettingStartedScreen', () => {
     let release: () => void = () => undefined;
     const onComplete = vi.fn(
       () =>
-        new Promise<void>((resolve) => {
-          release = resolve;
+        new Promise<GettingStartedSaveOutcome>((resolve) => {
+          release = () => resolve('saved');
         })
     );
     renderScreen({ onComplete });
@@ -340,6 +422,28 @@ describe('GettingStartedScreen', () => {
     renderScreen({ errorMessage: 'Could not finish workspace setup: The save did not hold.' });
     const alert = screen.getByRole('alert');
     expect(alert.textContent).toMatch(/Not saved\.\s*Open the warning/);
+  });
+
+  it('shows the storage-full alert and recovery door on step 3 when Finish setup is refused', async () => {
+    const onComplete = vi.fn(async () => 'storage-full' as const);
+    const { onOpenImport } = renderScreen({ onComplete });
+
+    fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
+    fireEvent.click(screen.getByRole('radio', { name: /Add your first animal/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Finish setup/i }));
+
+    await waitFor(() => expect(onComplete).toHaveBeenCalledTimes(1));
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toBe(
+      'Could not save your workspace to browser storage — storage is full. Free some space, or export a backup, then try again.'
+    );
+    expect(screen.getByRole('heading', { name: 'Choose how to start' })).toBeTruthy();
+    expect(
+      (screen.getByRole('radio', { name: /Add your first animal/i }) as HTMLInputElement).checked
+    ).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Open Recovery & Backups' }));
+    expect(onOpenImport).toHaveBeenCalledTimes(1);
   });
 
   it('describes the import option in plain words without a HerdBoss name', async () => {
@@ -372,8 +476,8 @@ describe('GettingStartedScreen', () => {
     expect(onOpenImport).toHaveBeenCalledTimes(1);
   });
 
-  // The measured browser proof for these controls being above the fold at 390 × 844 is in
-  // `docs/agent/state/getting-started-defaults-2026-12-15.md`. jsdom has no layout, so here the
+  // The measured browser proof for these controls being above the fold at 390 × 844 is archived.
+  // jsdom has no layout, so here the
   // control must sit in the card's heading row and before every optional input.
   it('puts an accept-default control at the top of each card at 390 × 844 before the optional choices', async () => {
     Object.defineProperty(window, 'innerWidth', { configurable: true, value: 390 });

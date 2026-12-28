@@ -17,7 +17,11 @@ import {
   type InterruptedActionKind,
 } from '../../domain/interruptedActionNotice';
 import type { WorkspaceSnapshot } from '../../domain/models';
-import { getSafeLocalStorage } from '../../storage/storageProbes';
+import {
+  getSafeLocalStorage,
+  getSafeSessionStorage,
+  getSafeWebLocks,
+} from '../../storage/storageProbes';
 import { scopeStorageKey } from '../../storage/storageNamespace';
 import {
   backupContentFingerprint,
@@ -30,9 +34,10 @@ export const PENDING_KEEPER_ACTION_STORAGE_KEY = scopeStorageKey(
 
 type PendingSaveImportMark = {
   v: 1;
-  action: 'save' | 'import';
+  action: 'save' | 'import' | 'restore' | 'wipe';
   startedAtIso: string;
   beforeFingerprint: string;
+  tabId?: string;
 };
 
 type PendingBackupMark = {
@@ -40,7 +45,105 @@ type PendingBackupMark = {
   action: 'backup';
   startedAtIso: string;
   beforeBackupSignature: string;
+  tabId?: string;
 };
+
+
+/**
+ * A fresh mark from another tab is that tab's in-flight action, not an interrupted one:
+ * booting or finishing here must neither consume nor clear it. Only this tab's mark (or a
+ * legacy mark with no tab, or one stale enough that its tab is surely gone) is read/cleared.
+ * When Web Locks is available, a mark whose writer tab no longer holds its tab lock is treated
+ * as interrupted at once, because a closed tab's locked session also lost its tab id.
+ */
+const STALE_OTHER_TAB_MARK_MS = 15 * 60_000;
+const TAB_ID_STORAGE_KEY = scopeStorageKey('pedigree.pendingKeeperAction.tab.v1');
+let cachedTabId: string | null = null;
+let livenessClaimedTabId: string | null = null;
+
+function tabAliveLockName(tabId: string): string {
+  return scopeStorageKey(`pedigree.pendingKeeperAction.tabAlive.v1.${tabId}`);
+}
+
+/** Holds an exclusive lock for this tab's lifetime; the browser releases it when the tab closes. */
+function claimTabLiveness(tabId: string): void {
+  if (livenessClaimedTabId === tabId) return;
+  livenessClaimedTabId = tabId;
+  const locks = getSafeWebLocks();
+  if (!locks) return;
+  try {
+    void locks
+      .request(tabAliveLockName(tabId), { mode: 'exclusive' }, () => new Promise<void>(() => {}))
+      .catch(() => {
+        // Refused lock request: treat the claim as not made so a later mark can try again.
+        if (livenessClaimedTabId === tabId) livenessClaimedTabId = null;
+      });
+  } catch {
+    // Restricted Web Locks: liveness cannot be claimed, so allow a retry on the next mark.
+    livenessClaimedTabId = null;
+  }
+}
+
+/**
+ * True when the mark's writer tab still holds its lock, false when the lock is free (the tab is
+ * gone), and null when Web Locks is unavailable so the caller keeps the old fresh-tab rule.
+ */
+async function writerTabIsAlive(tabId: string): Promise<boolean | null> {
+  const locks = getSafeWebLocks();
+  if (!locks) return null;
+  try {
+    let free = false;
+    await locks.request(
+      tabAliveLockName(tabId),
+      { mode: 'exclusive', ifAvailable: true },
+      async (lock) => {
+        free = Boolean(lock);
+      }
+    );
+    return !free;
+  } catch {
+    // Restricted or refused lock probe: unknown liveness, so keep the old fresh-tab quiet rule.
+    return null;
+  }
+}
+
+function currentTabId(): string {
+  try {
+    const session = getSafeSessionStorage();
+    if (session) {
+      const existing = session.getItem(TAB_ID_STORAGE_KEY);
+      if (existing) {
+        cachedTabId = existing;
+        claimTabLiveness(existing);
+        return existing;
+      }
+      const fresh =
+        typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+          ? crypto.randomUUID()
+          : `tab-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+      session.setItem(TAB_ID_STORAGE_KEY, fresh);
+      cachedTabId = fresh;
+      claimTabLiveness(fresh);
+      return fresh;
+    }
+  } catch {
+    // Blocked session storage: a per-load tab id still scopes this tab's mark.
+  }
+  if (cachedTabId) {
+    claimTabLiveness(cachedTabId);
+    return cachedTabId;
+  }
+  cachedTabId = `tab-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+  claimTabLiveness(cachedTabId);
+  return cachedTabId;
+}
+
+function isOwnOrStaleMark(mark: PendingKeeperActionMark | null): boolean {
+  if (!mark || !mark.tabId) return true;
+  if (mark.tabId === currentTabId()) return true;
+  const startedMs = Date.parse(mark.startedAtIso);
+  return !Number.isFinite(startedMs) || Date.now() - startedMs > STALE_OTHER_TAB_MARK_MS;
+}
 
 type PendingKeeperActionMark = PendingSaveImportMark | PendingBackupMark;
 
@@ -59,22 +162,36 @@ export function backupSignature(meta: LastBackupMeta | null): string {
 }
 
 /** Writes the mark for the action that is about to start. Synchronous and safe when storage fails. */
+function pendingKeyForWrite(storage: Storage): string {
+  try {
+    const existingRaw = storage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY);
+    if (existingRaw && !isOwnOrStaleMark(parseMark(existingRaw))) {
+      return `${PENDING_KEEPER_ACTION_STORAGE_KEY}.${currentTabId()}`;
+    }
+  } catch {
+    // Unreadable slot: fall through to the shared key.
+  }
+  return PENDING_KEEPER_ACTION_STORAGE_KEY;
+}
+
 export function beginPendingKeeperAction(
-  action: InterruptedActionKind,
+  action: Exclude<InterruptedActionKind, 'wipe'>,
   snapshot: WorkspaceSnapshot | null
 ): void {
   const storage = safeStorage();
   if (!storage) return;
   try {
     const startedAtIso = new Date().toISOString();
+    const key = pendingKeyForWrite(storage);
     if (action === 'backup') {
       const mark: PendingBackupMark = {
         v: 1,
         action,
         startedAtIso,
         beforeBackupSignature: backupSignature(readStoredLastBackupMeta()),
+        tabId: currentTabId(),
       };
-      storage.setItem(PENDING_KEEPER_ACTION_STORAGE_KEY, JSON.stringify(mark));
+      storage.setItem(key, JSON.stringify(mark));
       return;
     }
     if (!snapshot) return;
@@ -83,8 +200,9 @@ export function beginPendingKeeperAction(
       action,
       startedAtIso,
       beforeFingerprint: backupContentFingerprint(snapshot),
+      tabId: currentTabId(),
     };
-    storage.setItem(PENDING_KEEPER_ACTION_STORAGE_KEY, JSON.stringify(mark));
+    storage.setItem(key, JSON.stringify(mark));
   } catch {
     // Blocked or quota-full storage: the action must still run.
   }
@@ -95,7 +213,11 @@ export function clearPendingKeeperAction(): void {
   const storage = safeStorage();
   if (!storage) return;
   try {
-    storage.removeItem(PENDING_KEEPER_ACTION_STORAGE_KEY);
+    storage.removeItem(`${PENDING_KEEPER_ACTION_STORAGE_KEY}.${currentTabId()}`);
+    const raw = storage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY);
+    if (!raw || isOwnOrStaleMark(parseMark(raw))) {
+      storage.removeItem(PENDING_KEEPER_ACTION_STORAGE_KEY);
+    }
   } catch {
     // Blocked storage: nothing to clear.
   }
@@ -113,13 +235,15 @@ function parseMark(raw: string): PendingKeeperActionMark | null {
   const record = parsed as Record<string, unknown>;
   if (record.v !== 1) return null;
   if (typeof record.startedAtIso !== 'string') return null;
-  if (record.action === 'save' || record.action === 'import') {
+  if (['save', 'import', 'restore', 'wipe'].includes(record.action as string)) {
     if (typeof record.beforeFingerprint !== 'string') return null;
+    const action = record.action as 'save' | 'import' | 'restore' | 'wipe';
     return {
       v: 1,
-      action: record.action,
+      action,
       startedAtIso: record.startedAtIso,
       beforeFingerprint: record.beforeFingerprint,
+      ...(typeof record.tabId === 'string' ? { tabId: record.tabId } : {}),
     };
   }
   if (record.action === 'backup') {
@@ -129,21 +253,42 @@ function parseMark(raw: string): PendingKeeperActionMark | null {
       action: 'backup',
       startedAtIso: record.startedAtIso,
       beforeBackupSignature: record.beforeBackupSignature,
+      ...(typeof record.tabId === 'string' ? { tabId: record.tabId } : {}),
     };
   }
   return null;
 }
 
 /**
- * Reads the mark once. Returns the notice when the old state is still present; returns null when the
- * new state landed or the mark is unreadable. A readable mark is always removed before returning.
+ * Reads the mark against the current state. Returns the notice while the old state is still present
+ * and keeps the mark until the user dismisses it. Returns null and removes the mark once the new
+ * state landed, the mark is unreadable, or a non-wipe mark is left on a wiped-storage boot.
  */
-export function readInterruptedActionNotice(snapshot: WorkspaceSnapshot): string | null {
+export async function readInterruptedActionNotice(
+  snapshot: WorkspaceSnapshot,
+  wiped = false
+): Promise<string | null> {
   const storage = safeStorage();
   if (!storage) return null;
   let raw: string | null = null;
+  let rawKey = PENDING_KEEPER_ACTION_STORAGE_KEY;
   try {
-    raw = storage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY);
+    const ownKey = `${PENDING_KEEPER_ACTION_STORAGE_KEY}.${currentTabId()}`;
+    raw = storage.getItem(ownKey);
+    if (raw) {
+      rawKey = ownKey;
+    } else {
+      raw = storage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY);
+      if (raw && !isOwnOrStaleMark(parseMark(raw))) {
+        const mark = parseMark(raw);
+        if (mark?.tabId) {
+          const alive = await writerTabIsAlive(mark.tabId);
+          if (alive !== false) return null;
+        } else {
+          return null;
+        }
+      }
+    }
   } catch {
     // Blocked storage: no mark can be read, so boot stays quiet.
     return null;
@@ -153,21 +298,25 @@ export function readInterruptedActionNotice(snapshot: WorkspaceSnapshot): string
   try {
     const mark = parseMark(raw);
     if (mark) {
-      if (mark.action === 'backup') {
-        const current = backupSignature(readStoredLastBackupMeta());
-        if (current === mark.beforeBackupSignature) {
-          notice = INTERRUPTED_ACTION_NOTICES.backup;
+      if (mark.action === 'wipe') {
+        notice = INTERRUPTED_ACTION_NOTICES.wipe;
+      } else if (!wiped) {
+        if (mark.action === 'backup') {
+          if (backupSignature(readStoredLastBackupMeta()) === mark.beforeBackupSignature) {
+            notice = INTERRUPTED_ACTION_NOTICES.backup;
+          }
+        } else if (backupContentFingerprint(snapshot) === mark.beforeFingerprint) {
+          notice = INTERRUPTED_ACTION_NOTICES[mark.action];
         }
-      } else if (backupContentFingerprint(snapshot) === mark.beforeFingerprint) {
-        notice = INTERRUPTED_ACTION_NOTICES[mark.action];
       }
     }
   } catch {
     // Unreadable mark or fingerprint failure: show nothing rather than a wrong line.
     notice = null;
-  } finally {
+  }
+  if (notice === null) {
     try {
-      storage.removeItem(PENDING_KEEPER_ACTION_STORAGE_KEY);
+      storage.removeItem(rawKey);
     } catch {
       // Blocked storage: nothing to remove.
     }

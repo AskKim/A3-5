@@ -18,7 +18,7 @@ import { DialogScrollBody, DialogShell } from '../DialogShell';
  * The modal adds its open/close pair to exactly the props it hands the panel; the Pick keeps the
  * two lists one declaration, so a prop the panel gains is not silently added to the modal's surface.
  */
-export interface BreedingCalendarModalProps
+interface BreedingCalendarModalProps
   extends Pick<
     BreedingCalendarPanelProps,
     'speciesProfile' | 'breedings' | 'tasks' | 'shows' | 'animals' | 'settings' | 'onUpdateSettings'

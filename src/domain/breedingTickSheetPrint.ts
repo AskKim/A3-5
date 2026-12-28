@@ -20,7 +20,7 @@
  * cramped either: the clamp stops the share at the minimum.
  */
 
-import { escapeSafeHtml, slugifySegment } from '@engine/primitives/index';
+import { escapeSafeHtml } from '@engine/primitives/index';
 import { defaultHtmlMetaTags, renderHtmlDocument } from '@engine/render/htmlDocument';
 import {
   addDaysIso,
@@ -30,7 +30,7 @@ import {
   type Animal,
   type BreedingRecord,
 } from './models';
-import { computePrintPageBox } from './printPageBox';
+import { buildPrintFileName, computePrintPageBox } from './printPageBox';
 
 /** The app name in the footer, so a page found later can be dated and traced. */
 const BREEDING_TICK_SHEET_APP_NAME = 'The Free Pedigree Project';
@@ -175,17 +175,6 @@ export function buildBreedingTickSheetRows(
     }));
 }
 
-/** File name for the printed sheet, e.g. `meadowbrook-rabbitry-rabbit-breeding-tick-sheet-2026-12-14.htm`. */
-function buildBreedingTickSheetFileName(
-  workspaceName: string | undefined,
-  speciesName: string,
-  printedOnIso: string
-): string {
-  const workspaceSlug = slugifySegment((workspaceName || '').trim(), 'pedigree');
-  const speciesSlug = slugifySegment(speciesName, 'species');
-  return `${workspaceSlug}-${speciesSlug}-breeding-tick-sheet-${printedOnIso}.htm`;
-}
-
 /** One line: tick box, sire, dam, bred date, due date. */
 function renderBreedingTickSheetRow(row: BreedingTickSheetRow): string {
   return `<tr class="breeding-row" data-breeding-id="${escapeSafeHtml(row.id)}">
@@ -225,10 +214,10 @@ export function buildBreedingTickSheetPrintHtml(
   const rowsHtml =
     rows.length > 0
       ? rows.map(renderBreedingTickSheetRow).join('\n')
-      : `<tr><td colspan="5" class="empty-note">No breedings in the last ${windowDays} days.</td></tr>`;
+      : `<tr><td colspan="5" class="empty-note">No breedings in the last ${windowDays} days. Record a breeding in Breeding, then print the sheet again.</td></tr>`;
 
   const html = renderHtmlDocument({
-    title: `${speciesName} Breeding Tick Sheet - ${workspaceName}`,
+    title: escapeSafeHtml(`${speciesName} Breeding Tick Sheet - ${workspaceName}`),
     styles: `
   @page { size: letter portrait; margin: ${BREEDING_TICK_SHEET_MARGIN_MM}mm; }
   :root, html, body { color-scheme: light only; background: #ffffff; color: #000000; }
@@ -294,7 +283,7 @@ export function buildBreedingTickSheetPrintHtml(
 
   return {
     title: `${speciesName} Breeding Tick Sheet`,
-    filename: buildBreedingTickSheetFileName(workspaceName, speciesName, printedOnIso),
+    filename: buildPrintFileName(workspaceName, speciesName, 'breeding-tick-sheet', printedOnIso),
     html,
     rows,
     printedOnIso,

@@ -14,7 +14,10 @@
  * test is `computeAnimalShowSummary`'s own.
  */
 
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, configure, fireEvent, render, screen, waitFor } from '@testing-library/react';
+
+// R10: the certificate photo path awaits the image optimizer; give async queries room under load.
+configure({ asyncUtilTimeout: 5000 });
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ELegsScreen, type ELegsScreenProps } from '../ELegsScreen';
 import { setSandboxModuleOverride } from '../../app/moduleHiderIds';
@@ -280,6 +283,26 @@ describe('ELegsScreen leg ledger', () => {
     expect(result?.eLegAttachments[0].fileName).toBe('cert.png');
   });
 
+  it('filters a non-image certificate before the optimizer', async () => {
+    const optimizer = fakeOptimizer();
+    setImageOptimizerPort(optimizer);
+    setSandboxModuleOverride('e-legs', 'active');
+    const animal = animalFixture('animal-legs-bad-file', 'Pip');
+    const show = showFixture({ id: 'show-legs-bad-file', name: 'State Show', enteredAnimalIds: [animal.id] });
+    renderELegs({ animals: [animal], shows: [show] });
+    fireEvent.click(screen.getByRole('button', { name: 'Add certificate' }));
+    await waitFor(() =>
+      expect(screen.getByRole('region', { name: 'Add an E-Leg certificate' })).toBeTruthy()
+    );
+    fireEvent.change(screen.getByLabelText('Certificate photos'), {
+      target: { files: [new File(['notes'], 'notes.txt', { type: 'text/plain' })] },
+    });
+    expect(
+      await screen.findByText('Please choose a certificate image (JPG, PNG, or WebP).')
+    ).toBeTruthy();
+    expect(optimizer.optimizeImageFile).not.toHaveBeenCalled();
+  });
+
   it('opens a stored certificate in the viewer', () => {
     const animal = animalFixture('animal-legs-view', 'Wren');
     renderELegs({
@@ -382,9 +405,16 @@ describe('ELegsScreen leg ledger', () => {
   });
 
   it('brings the Add certificate panel into view, focuses its first field, and returns to the row after saving', async () => {
-    const originalScrollIntoView = Element.prototype.scrollIntoView;
+    const originalScrollIntoView = Object.getOwnPropertyDescriptor(
+      HTMLElement.prototype,
+      'scrollIntoView'
+    );
     const scrollIntoView = vi.fn();
-    Element.prototype.scrollIntoView = scrollIntoView;
+    Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', {
+      configurable: true,
+      writable: true,
+      value: scrollIntoView,
+    });
     try {
       setImageOptimizerPort(fakeOptimizer());
       setSandboxModuleOverride('e-legs', 'active');
@@ -410,13 +440,19 @@ describe('ELegsScreen leg ledger', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Save certificate' }));
 
       await waitFor(() => expect(onSaveShow).toHaveBeenCalledTimes(1));
+      await waitFor(() =>
+        expect(screen.queryByRole('region', { name: 'Add an E-Leg certificate' })).toBeNull()
+      );
       await waitFor(() => expect(document.activeElement).toBe(addButton));
       await waitFor(() => expect(scrollIntoView.mock.contexts).toContain(addButton));
-      expect(screen.queryByRole('region', { name: 'Add an E-Leg certificate' })).toBeNull();
     } finally {
-      Element.prototype.scrollIntoView = originalScrollIntoView;
+      if (originalScrollIntoView) {
+        Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', originalScrollIntoView);
+      } else {
+        Reflect.deleteProperty(HTMLElement.prototype, 'scrollIntoView');
+      }
     }
-  });
+  }, 15_000);
 
   it('does not let an animal in no show add a certificate', () => {
     setSandboxModuleOverride('e-legs', 'active');

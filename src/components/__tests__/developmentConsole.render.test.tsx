@@ -99,7 +99,7 @@ describe('DevelopmentScreen', () => {
     renderConsole();
 
     expect(screen.getByRole('heading', { name: 'Development' })).toBeTruthy();
-    expect(screen.getAllByText(/Host Telemetry Summary/i).length).toBeGreaterThan(0);
+    expect(screen.getByRole('heading', { level: 2, name: /Host Telemetry Summary/i })).toBeTruthy();
     expect(screen.getAllByText(/Device Tier & Memory Hierarchy Guidelines/i).length).toBeGreaterThan(
       0
     );

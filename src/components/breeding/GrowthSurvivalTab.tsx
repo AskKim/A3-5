@@ -24,6 +24,7 @@ import {
   type SpeciesProfile,
   type WeightUnit,
 } from '../../domain/models';
+import { P_GROWTH_SAGE, P_GROWTH_TERRA } from '../../domain/themePalette';
 import { SurvivalParentPerformancePanel } from './GrowthSurvivalPanels';
 import { nearestChartHit, useSpreadChartHits } from './growthChartHits';
 
@@ -47,7 +48,7 @@ export interface InspectedSeasonPoint {
 }
 
 
-export interface GrowthSurvivalTabProps {
+interface GrowthSurvivalTabProps {
   baseId: string;
   speciesProfile: SpeciesProfile;
   animals: Animal[];
@@ -194,7 +195,7 @@ export function GrowthSurvivalTab(props: GrowthSurvivalTabProps): ReactElement {
   );
 
   const { wrapperRef: seasonChartRef, positionedHits: seasonHitTargets } =
-    useSpreadChartHits(seasonHitPoints);
+    useSpreadChartHits(seasonHitPoints, true);
   return (
         <div className="space-y-5">
           {/* Controls + KPI Strip */}
@@ -208,7 +209,7 @@ export function GrowthSurvivalTab(props: GrowthSurvivalTabProps): ReactElement {
                 }}
                 // Same chip rule on the survival tab: the chosen parent role is announced.
                 aria-pressed={survivalRole === 'dam'}
-                className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-medium whitespace-nowrap ${
+                className={`min-h-[44px] px-3 py-1 rounded-lg text-xs font-medium whitespace-nowrap ${
                   survivalRole === 'dam'
                     ? SURFACE_ROW
                     : MUTED_HOVER_INK
@@ -223,7 +224,7 @@ export function GrowthSurvivalTab(props: GrowthSurvivalTabProps): ReactElement {
                   setExpandedParentKey(null);
                 }}
                 aria-pressed={survivalRole === 'sire'}
-                className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-medium whitespace-nowrap ${
+                className={`min-h-[44px] px-3 py-1 rounded-lg text-xs font-medium whitespace-nowrap ${
                   survivalRole === 'sire'
                     ? SURFACE_ROW
                     : MUTED_HOVER_INK
@@ -244,7 +245,7 @@ export function GrowthSurvivalTab(props: GrowthSurvivalTabProps): ReactElement {
                 id={`${baseId}-season-filter`}
                 value={seasonFilter}
                 onChange={(e) => setSeasonFilter(e.target.value)}
-                className="min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
+                className="min-h-[44px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
               >
                 <option value="all">
                   All Seasons ({fullSurvivalEval.seasonalSummaries.length})
@@ -261,7 +262,7 @@ export function GrowthSurvivalTab(props: GrowthSurvivalTabProps): ReactElement {
                   type="button"
                   onClick={() => setSeasonFilter('all')}
                   aria-label="Reset season filter"
-                  className="min-h-[34px] px-2 py-1 rounded-lg border border-[var(--workspace-border)] text-xs hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1"
+                  className="min-h-[44px] px-2 py-1 rounded-lg border border-[var(--workspace-border)] text-xs hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1"
                 >
                   <RotateCcw className="w-3 h-3" aria-hidden="true" />
                   All
@@ -331,11 +332,11 @@ export function GrowthSurvivalTab(props: GrowthSurvivalTabProps): ReactElement {
               </h3>
               <div className="flex items-center gap-4 text-[11px] text-[var(--workspace-muted)]">
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="w-3.5 h-0.5 bg-[#2d5a3d]" />
+                  <span className="w-3.5 h-0.5" style={{ backgroundColor: P_GROWTH_SAGE }} />
                   Live Birth %
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="w-3.5 h-0.5 bg-[#b85d3b]" />
+                  <span className="w-3.5 h-0.5" style={{ backgroundColor: P_GROWTH_TERRA }} />
                   Weaning Survival %
                 </span>
               </div>
@@ -343,8 +344,8 @@ export function GrowthSurvivalTab(props: GrowthSurvivalTabProps): ReactElement {
 
             {seasonChartGeom.seasons.length === 0 ? (
               <div className="py-10 text-center text-xs text-[var(--workspace-muted)]">
-                Log litter birth/weaning outcomes in the Breeding Ledger below to chart seasonal
-                survival trends.
+                Log litter birth/weaning outcomes in the Breeding Record to chart seasonal survival
+                trends.
               </div>
             ) : (
               <div ref={seasonChartRef} className="relative">
@@ -385,7 +386,7 @@ export function GrowthSurvivalTab(props: GrowthSurvivalTabProps): ReactElement {
                 {seasonChartGeom.seasons.filter((s) => s.liveBirthRatePct !== null).length >= 2 && (
                   <polyline
                     fill="none"
-                    stroke="#2d5a3d"
+                    stroke={P_GROWTH_SAGE}
                     strokeWidth="2.5"
                     points={seasonChartGeom.seasons
                       .map((s, idx) =>
@@ -405,7 +406,7 @@ export function GrowthSurvivalTab(props: GrowthSurvivalTabProps): ReactElement {
                   2 && (
                   <polyline
                     fill="none"
-                    stroke="#b85d3b"
+                    stroke={P_GROWTH_TERRA}
                     strokeWidth="2.5"
                     points={seasonChartGeom.seasons
                       .map((s, idx) =>
@@ -439,7 +440,7 @@ export function GrowthSurvivalTab(props: GrowthSurvivalTabProps): ReactElement {
                           cx={x}
                           cy={seasonChartGeom.yPct(s.liveBirthRatePct)}
                           r="4.5"
-                          fill="#2d5a3d"
+                          fill={P_GROWTH_SAGE}
                           stroke="var(--workspace-surface)"
                           strokeWidth="1.5"
                           aria-hidden="true"
@@ -451,7 +452,7 @@ export function GrowthSurvivalTab(props: GrowthSurvivalTabProps): ReactElement {
                           cx={x}
                           cy={seasonChartGeom.yPct(s.weaningSurvivalRatePct)}
                           r="4.5"
-                          fill="#b85d3b"
+                          fill={P_GROWTH_TERRA}
                           stroke="var(--workspace-surface)"
                           strokeWidth="1.5"
                           aria-hidden="true"
@@ -533,7 +534,7 @@ export function GrowthSurvivalTab(props: GrowthSurvivalTabProps): ReactElement {
                   type="button"
                   onClick={() => setInspectedSeason(null)}
                                       aria-label="Clear season readout"
-                    className="text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] inline-flex items-center justify-center min-h-[24px] min-w-[24px]"
+                    className="text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] inline-flex items-center justify-center min-h-[44px] min-w-[44px]"
                 >
                   <X className="w-3.5 h-3.5" aria-hidden="true" />
                 </button>
@@ -546,7 +547,7 @@ export function GrowthSurvivalTab(props: GrowthSurvivalTabProps): ReactElement {
             <div className="p-6 text-center rounded-xl border border-[var(--workspace-border)] text-xs text-[var(--workspace-muted)]">
               No settled {speciesProfile.name.toLowerCase()} litters recorded yet for{' '}
               {roleLabel.toLowerCase()}s. A breeding settles once its status is past Planned in the
-              Breeding Ledger — record an outcome there to see this ranking.
+              Breeding Record — record an outcome there to see this ranking.
             </div>
           ) : (
             <SurvivalParentPerformancePanel

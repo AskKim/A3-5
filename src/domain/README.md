@@ -26,6 +26,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `coldStoreNotice.ts` | The one plain line a keeper sees when an older build's saved photos and logs could not be moved into the cold store; both the move and a failed load of the move code show it. |
 | `engineNamePolicy.ts` | The `core` file-name rule `verify:engine-name` applies: a path of ours may not carry the word, and only the third-party OCR file, the two layer folders and `docs/archive/` are exempt. |
 | `onboarding.ts` | The first-run state: pristine, sample-only or real, how many sample records remain, and whether Getting Started should ask at all. |
+| `readOnlySafeMode.ts` | The Read-Only Safe Mode state: the persisted reason key (`pedigree.readOnlySafeMode.reason.v1`), `?safe=1` URL detection, the one keeper sentence, safe localStorage fallback, explicit clear that strips the link parameter, and subscriber notifications. |
 | `binderSections.ts` | The printable binder's page builders and sections — cages with occupancy ratios, per-animal show legs and the reference pages — behind `binder.ts`'s entry point. |
 
 ## Pedigree, genetics and breeding
@@ -78,6 +79,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | File | Owns |
 | --- | --- |
 | `backupArchive.ts` | Packing the whole barn (photos included) into a zip or JSON file and unpacking it; parsing follows the file's contents (ZIP magic or JSON start), not its extension (`OLD-FILE-7`). |
+| `backupTimestampSlug.ts` | The date-and-random stamp used in download file names (`formatTimestampedBackupSlug`), split out of `syncAndExports.ts` so `supportBundle.ts` can name its file without loading the backup modules. |
 | `backupVault.ts` | Generational snapshot vault, older-format upgrades and readability checks. |
 | `backupVaultMerge.ts` | Pure SHA-256 helper, export canary round-trip, and archived-herd bundle packager/merger extracted from `backupVault.ts`. |
 | `backupStatus.ts` | Last-backup tracking and the next reminder. |
@@ -86,16 +88,23 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `archiveInspector.ts` | Dry-run inspection of a backup before a restore. |
 | `encryptedExport.ts` | Password-protected export envelopes. |
 | `workspaceBackupParsing.ts` | Readers that normalize a JSON backup one entity family at a time; `syncAndExports.ts` keeps the entry point. |
+| `workspaceBackupHeader.ts` | Checks a JSON backup's envelope — size, JSON syntax, format tag, schema version and a known root collection — before the full backup reader loads. |
 | `syncAndExports.ts` | Multi-device merging and the export formats. |
 | `syncExportBuilders.ts` | Pure HTML formal pedigree and blank-template export builders extracted from `syncAndExports.ts`. |
 | `syncOutbox.ts` | The pending-change queue and field-level collision settlement. |
 | `breedingPairingEdit.ts` | Edit an existing pairing: update the same record, recompute due date and COI, and reconcile pending linked chores without duplicates. Loaded on demand through the existing `syncAndExports` chunk. |
 | `syncOutbox/conflictTypes.ts` | The recorded collision row — the interface `merge.ts` names without importing the barrel that re-exports it. |
 | `syncOutbox/diffing.ts` | The diff-envelope builder — per-field operations with their own logical counters, extracted from the outbox module. |
+| `syncOutbox/taskDeleteOperations.ts` | Builds the task `__delete__` outbox operations that tell other devices a task was deleted, in one place shared by the breeding save and pairing-edit paths. |
 | `syncConflictExpiry.ts` | When old sync conflicts leave the review log. |
 | `syncRetention.ts` | Trimming the sync log. |
 | `p2pSyncProtocol.ts` | The rules two devices follow when exchanging changes on a LAN. |
 | `cloudAppFolderSync.ts` | The optional cloud app-folder transport, including a clean stop on quota refused. |
+| `vaultKindLabels.ts` | Display labels for each kind of Backup Copy the app writes, shared by screens that show a kind without loading the backup vault. |
+| `rescueBundleManifest.ts` | Builds the plain-English `MANIFEST.txt` and JSON summary inside a Rescue Bundle, lists what was included, missing or unreadable, and redacts token-like strings before any text enters the bundle. |
+| `runtimeCachePrune.ts` | The pure half of the per-entry runtime-cache prune: parses the build's shipped-file list and decides which cached entries may stay, with a full delete when the list is unusable. |
+| `scopedCacheFilter.ts` | Splits browser cache names and service-worker scopes into this deployment's own entries and skipped siblings, so a reset never wipes another deployment on the same origin. |
+| `storageForecast.ts` | Turns a short history of browser storage readings into an honest forecast of free space, growth rate and a possible fill-up date, or says there is not enough history yet. |
 | `csvExport.ts` | Writing the herd out as a readable spreadsheet. |
 | `handoverPack.ts` | The handover pack: the herd CSV, the kindling CSV and a short README in one zip, so a breeder has one thing to keep or send. |
 | `imageOptimizationSpec.ts` | Photo dimensions and quality per device budget. |
@@ -112,10 +121,13 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `pdfPrintability.ts` | Which fields of a pedigree or certificate the built-in font cannot print, named in plain words before the file is made. |
 | `grandChampionLabel.ts` | One Grand Champion string — the stored number normalized once, for both the HTML sheet and the PDF. |
 | `pedigreePrintStyles.ts` | Print colors, borders and layout presets. |
+| `photoWatermark.ts` | Optional watermark label and overlay markup for shared cards: custom label or herd name, optional year, three positions and sanitized text; never changes stored photo bytes. |
 | `pedigreeAncestorCell.ts` | One ancestor table cell for the formal pedigree, binder and batch print: the animal facts, genotype and carrier disclosure, with each exporter's own classes. |
 | `batchPrint.ts` | Many documents (pedigrees, cage cards) in one pass. |
+| `binderDividerTabs.ts` | Groups animals by breed, sex or cage section into printable binder divider tabs (blanks under `Unspecified`, sorted deterministically) and builds the black-on-white divider pages. |
 | `taskListPrint.ts` | The paper copy of a species task list: open chores only, soonest due first, each with a wide tick box and a blank writing line; overdue chores say "3 days late" in words. Letter portrait at today's row size: a short list is one sheet, a longer one breaks onto more sheets with the header and `Page 2 of 3` repeated, and past three pages the preview tells the keeper to split the job. |
 | `stockSheetPrint.ts` | The tick sheet for the animals a keeper ticks in the herd: one portrait Letter page, twelve animals, each line a tick box, the animal as the keeper's naming setting shows it, its number, its birth date, a twelve-character show-class blank and one short note rule. A larger selection prints the first twelve and says so. The field list is one constant, ready for a later "choose which fields show". |
+| `withdrawalHoldPoster.ts` | The large-print black-and-white barn poster of active medication withdrawal holds: animal, tattoo, cage, medication, text HOLD status and bold CLEAR ON date. Expired holds drop off, a hold clearing today stays, and a missing clear date is pinned first with CLEAR DATE MISSING — HOLD in bold. Empty state names the as-of date. |
 | `breedingTickSheetPrint.ts` | The tick sheet of recent breedings for the Tasks screen: one portrait Letter page, one line per breeding from the last 35 or 60 days, each a tick box, the sire, the dam, the bred date and the due date. Row height is one rule: a full page of rows reaches the bottom of the page, a short list keeps a comfortable height and stops, and a long list never squeezes below the minimum. |
 | `tasksScreenPrint.ts` | The paper copy of the tasks the Tasks screen is showing: the same filtered and sorted rows, in order, each a tick box, title, due date, category, priority and linked animal. Letter portrait, black ink on white; rows never split across a page and the table header repeats on each printed page. |
 | `alternativeCertificates.ts` | Printable certificates for cases the standard form does not cover. |
@@ -152,6 +164,9 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `supportBundle.ts` | Packing logs (and optionally data) into one support file. |
 | `supportBundleText.ts` | Pure text, JSON, e-mail and build-stamp strings for the support report; keeps the backup archive import off the Developer route. |
 | `themePalette.ts` | The colour palette and custom-colour maths. |
+| `themePaletteBinder.ts` | Fixed binder print colours. |
+| `themePaletteGoogle.ts` | Google sign-in mark colours. |
+| `themePalettePrint.ts` | Fixed pedigree print preset colours. |
 | `styleTokens.ts` | Shared pixel breakpoints and media-query strings for the app and generated pages (audit 93). |
 | `upgradeGate.ts` | Evaluating the published version/status manifests before an update installs. |
 | `sampleData.ts` | Example animals for trying the app safely. |
@@ -189,6 +204,7 @@ These are re-exported from the module they came out of, so no call site moved.
 | `models/animalEditorGuards.ts` | Pure editor guards: identity refusal, Grand Champion and show-legs refusals, duplicate-tattoo warning, and the future-birth-date sentence helper. |
 | `models/speciesAgeBounds.ts` | Generous per-species maximum plausible age table and the non-blocking birth-date age warning. |
 | `models/breedingDateRules.ts` | Refusals for the breeding dates: a kindling before its breeding, and a due date before the bred date. |
+| `models/breedingOutcomePatch.ts` | The one shared type-only shape of a litter outcome edit, from the outcome dialog to the store. |
 | `models/primitives.ts` | Core primitive types, locales, units, and shared record normalisers. |
 | `models/settingsAndSpecies.ts` | Workspace, calendar, weather, and species configuration types. |
 | `models/herdRecords.ts` | Animal, cage, breeding, task, care, show, photo, and feed record shapes. |
@@ -221,3 +237,8 @@ These are re-exported from the module they came out of, so no call site moved.
 | `syncAndExports/thermalCageCard.ts` | The thermal cage card and PDF-ready snapshot builders. |
 | `syncOutbox/diffing.ts` | Turning two workspace snapshots into field-level sync operations. |
 | `syncOutbox/merge.ts` | Replaying a peer delta field by field and recording same-field collisions. |
+| `humanAttentionRegister/callsOther.ts` | Owner-register rows for open owner calls about Breeding Record and task verbs, E-Legs, data exports with no screen, the desktop look, and prompts, engines and standing checks. |
+| `humanAttentionRegister/callsScreens.ts` | Owner-register rows for open owner calls about navigation and Settings doors, the Import/Export hub, Settings sections and weight units, and the animal form and record. |
+| `humanAttentionRegister/releaseAndSecrets.ts` | Owner-register rows for before the release, version and V4, build budget and browsers, first-run and phone wording, repo gates and housekeeping, accounts and secrets, and repository and policy settings. |
+| `humanAttentionRegister/screensAndDevices.ts` | Owner-register rows for Herd and Shows, Tasks, Dashboard hub, Reports and Economics, imports and offline, big-herd performance, pedigree and printing, and device proofs. |
+| `humanAttentionRegister/unassignedDecisions.ts` | Owner-register decision rows carried in the item list but referenced by no register section. |

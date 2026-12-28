@@ -80,7 +80,10 @@ vi.mock('@utils/lazyRoute', async (importOriginal) => {
       // The shortcuts dialog is a lazy chunk too, and this suite reads its rows, so it keeps the
       // real component; Settings also loads for real so the shell and the screen's own back
       // control are counted together. Other screen routes stay stubbed.
-      label === 'Keyboard Shortcuts' || label === 'Settings'
+      label === 'Keyboard Shortcuts' ||
+      label === 'Settings' ||
+      label === 'Menu' ||
+      label === 'Shell Banner'
         ? actual.lazyNamedRoute(importer, exportName, label)
         : function RouteStub() {
             return <div data-testid="route-stub" data-label={label} />;
@@ -319,33 +322,24 @@ describe('module gating in the shell', () => {
     expect(mocks.clearStatusMessage).toHaveBeenCalledTimes(1);
   });
 
-  it('shows the header Admin button only while admin is active, and pressing it opens Admin', () => {
-    render(<App />);
-    expect(
-      within(screen.getByRole('banner')).queryByRole('button', { name: 'Admin' })
-    ).toBeNull();
-    cleanup();
-
-    FORCED_ENABLED.add('admin');
+  it('shows Admin in the hamburger menu even while the admin module is hidden, and pressing it opens Admin', async () => {
+    HIDDEN_MODULES.add('admin');
     try {
-      mocks.setRoute.mockClear();
       render(<App />);
-      const admin = within(screen.getByRole('banner')).getByRole('button', { name: 'Admin' });
-      expect(admin.getAttribute('title')).toBe('Admin — modules');
+      fireEvent.click(within(screen.getByRole('banner')).getByRole('button', { name: 'Menu' }));
+      const admin = await screen.findByRole('menuitem', { name: /Admin/ });
+      mocks.setRoute.mockClear();
       fireEvent.click(admin);
       expect(mocks.setRoute).toHaveBeenCalledWith('admin');
     } finally {
-      FORCED_ENABLED.delete('admin');
+      HIDDEN_MODULES.delete('admin');
     }
   });
 
-  it('keeps the header Admin button beside Settings as one set at 390 x 844 and 1280 x 900', () => {
+  it('keeps Settings, Search sketch and Admin in the hamburger menu at 390 x 844 and 1280 x 900', async () => {
     FORCED_ENABLED.add('admin');
     try {
-      for (const [width, height] of [
-        [390, 844],
-        [1280, 900],
-      ] as const) {
+      for (const [width, height] of [[390, 844], [1280, 900]] as const) {
         const originalWidth = window.innerWidth;
         const originalHeight = window.innerHeight;
         Object.defineProperty(window, 'innerWidth', { configurable: true, value: width });
@@ -353,35 +347,14 @@ describe('module gating in the shell', () => {
         try {
           render(<App />);
           const header = screen.getByRole('banner');
-          const admin = within(header).getByRole('button', { name: 'Admin' });
-          const settings = within(header).getByRole('button', { name: 'Settings' });
-
-          // Immediately to the left of Settings: the next sibling in the header's right zone.
-          expect(admin.nextElementSibling).toBe(settings);
-          // Settings keeps its Tailwind outline tokens; Admin uses the shared header CSS class
-          // that carries the same 44/38 px square, radius, border, hover and transition.
-          for (const token of [
-            'rounded-xl',
-            'border border-(--workspace-border)',
-            'hover:bg-(--workspace-subtle)',
-            'min-h-11',
-            'sm:min-h-[38px]',
-          ]) {
-            expect(settings.className).toContain(token);
-          }
-          expect(admin.className).toContain('header-admin-button');
-          expect(admin.className).toContain('p-1');
-          for (const icon of [admin.querySelector('svg'), settings.querySelector('svg')]) {
-            expect(icon?.getAttribute('class')).toContain('w-3.5 h-3.5 shrink-0');
-          }
-
-          // The rest of the header row keeps its shrink protection and single-line title.
-          const brand = within(header).getByRole('link', { name: 'The Free Pedigree Project' });
-          expect(brand.className).toContain('shrink-0');
-          expect(brand.className).toContain('whitespace-nowrap');
-          expect(header.className).toContain('flex items-center justify-between');
-          expect(settings.parentElement?.className).toContain('shrink-0');
-          expect(settings.parentElement?.className).not.toContain('flex-wrap');
+          const menu = within(header).getByRole('button', { name: 'Menu' });
+          expect(menu.className).toContain('min-h-11');
+          fireEvent.click(menu);
+          expect(await screen.findByRole('menuitem', { name: /Settings/ })).toBeTruthy();
+          expect(screen.getByRole('menuitem', { name: /Search/ })).toBeTruthy();
+          expect(screen.getByRole('menuitem', { name: /Admin/ })).toBeTruthy();
+          const brand = within(header).getByRole('link', { name: /The Free Pedigree ?Project/ });
+          expect(brand.textContent).toContain('The Free Pedigree');
         } finally {
           Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalWidth });
           Object.defineProperty(window, 'innerHeight', { configurable: true, value: originalHeight });
@@ -416,13 +389,9 @@ describe('module gating in the shell', () => {
     expect(screen.getAllByRole('button', { name: /^Back(\s|$)/ })).toHaveLength(1);
 
     // The shell header (the screen has its own `<header>` card, so pick the shell bar by its brand link).
-    const banner = screen.getByRole('link', { name: 'The Free Pedigree Project' }).closest('header') as HTMLElement;
+    const banner = screen.getByRole('link', { name: /The Free Pedigree ?Project/ }).closest('header') as HTMLElement;
     expect(within(banner).queryByRole('button', { name: /^Back(\s|$)/ })).toBeNull();
-    // No gap where the shell Back was: the slot stays in place, labeled Settings and marked current.
-    const settings = within(banner).getByRole('button', { name: 'Settings' });
-    expect(settings.getAttribute('aria-current')).toBe('page');
-    expect(settings.textContent).toBe('Settings');
-    expect(settings.className).not.toContain('bg-(--workspace-sage)');
+    expect(within(banner).getByRole('button', { name: 'Menu' })).toBeTruthy();
 
     mocks.route = HIDDEN_MODULE_ID;
   });
@@ -585,6 +554,10 @@ const NON_ROUTE_MODULE_IDS = [
   'youth-ffa-books',
   'wool',
   'cages',
+  'storage-forecast',
+  'rescue-bundle',
+  'withdrawal-poster',
+  'scoped-cache-reset',
 ];
 
 function readWorkspaceRoutes(): string[] {
@@ -623,7 +596,9 @@ describe('module registry gating coverage', () => {
     ).toEqual([]);
   });
 
-  it.each(MODULE_ROUTE_IDS)(
+  // Admin is the one exemption: the top-bar Admin button must open it even while the
+  // admin module is hidden (keeper builds drop Admin via the hide-module step instead).
+  it.each(MODULE_ROUTE_IDS.filter((id) => id !== 'admin'))(
     'mounts %s as All Species and rewinds the stored route when it is hidden',
     (moduleId) => {
       HIDDEN_MODULES.add(moduleId);
@@ -637,6 +612,17 @@ describe('module registry gating coverage', () => {
       expect(mocks.setRoute).not.toHaveBeenCalledWith(moduleId);
     }
   );
+
+  it('mounts Admin and does not rewind the stored route when the admin module is hidden', () => {
+    HIDDEN_MODULES.add('admin');
+    mocks.route = 'admin';
+
+    render(<App />);
+
+    expect(screen.getAllByTestId('route-stub')).toHaveLength(1);
+    expect(screen.getByTestId('route-stub').dataset.label).toBe('Admin');
+    expect(mocks.setRoute).not.toHaveBeenCalledWith('home');
+  });
 
   it('accepts the growth deep link while its module is visible', () => {
     expect(resolveDeepLinkableRouteName('growth')).toBe('growth');

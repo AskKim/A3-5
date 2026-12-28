@@ -11,7 +11,7 @@
  * `ReportBody`, so `buildReportBody`'s one-line-per-case dispatch is untouched.
  */
 import { ReportRow, ReportSummaryMetric } from '../reportTypes';
-import { formatCurrencyCents, formatReadableDate, formatSexForSpecies, formatWeight, isAnimalActive, isAnimalNonAdult, normalizeOwnershipType } from '../../models';
+import { formatCurrencyCents, formatReadableDate, formatSexForSpecies, formatWeight, isAnimalActive, isAnimalNonAdult, localDayIso, normalizeOwnershipType } from '../../models';
 import { createSpeciesCoiEvaluator } from '../../pedigreeCalculator';
 import { computeAnimalShowSummary, formatLegCount } from '../../showResults';
 import { formatGrandChampionNumber } from '../../grandChampionLabel';
@@ -313,7 +313,7 @@ export function cullReport(ctx: ReportContext, helpers: ReportBodyHelpers): Repo
         Boolean(a.cullReason?.trim());
       if (!isCull || !matchesFilter(a)) return false;
       return isIsoWithinRange(
-        a.cullDateIso || a.updatedAt.slice(0, 10),
+        a.cullDateIso || localDayIso(a.updatedAt),
         dateFromIso,
         dateToIso
       );

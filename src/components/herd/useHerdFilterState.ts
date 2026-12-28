@@ -13,6 +13,7 @@
  */
 
 import { useMemo, useReducer } from 'react';
+import { resolveStateUpdate as resolve } from '@utils/browserUiHelpers';
 import { HerdCarrierFilterMode } from '../../domain/carrierGenetics';
 
 /**
@@ -88,10 +89,6 @@ type HerdFilterAction =
   | { type: 'carrierTraitQuery'; value: string | ((prev: string) => string) }
   | { type: 'checkedIds'; value: string[] | ((prev: string[]) => string[]) }
   | { type: 'confirmBatchDelete'; value: boolean | ((prev: boolean) => boolean) };
-
-function resolve<T>(prev: T, value: T | ((p: T) => T)): T {
-  return typeof value === 'function' ? (value as (p: T) => T)(prev) : value;
-}
 
 function herdFilterReducer(state: HerdFilterState, action: HerdFilterAction): HerdFilterState {
   switch (action.type) {

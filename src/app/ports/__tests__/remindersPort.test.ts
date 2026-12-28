@@ -7,10 +7,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   browserRemindersPort,
-  getRemindersPort,
   resetRemindersPort,
-  setRemindersPort,
-  type RemindersPort,
 } from '../reminders';
 import {
   loadReminderState,

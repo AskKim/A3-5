@@ -10,7 +10,7 @@
 
 import 'fake-indexeddb/auto';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { parseWorkspaceBackupJson } from '../../domain/syncAndExports';
 import { setOpfsRootResolverForTest } from '../../storage/opfsStorage';
 import { useWorkspaceStore } from '../useWorkspaceStore';
@@ -76,6 +76,7 @@ async function bootStore() {
 afterEach(() => {
   // Unmount before jsdom teardown so deferred React work cannot run without a window.
   cleanup();
+  vi.restoreAllMocks();
   setOpfsRootResolverForTest(null);
 });
 
@@ -212,6 +213,36 @@ describe('workspace store mutations', () => {
       expect(api().goBack()).toBe(false);
     });
     expect(api().route).toBe('home');
+  });
+
+  it('opens an animal from another screen with one history entry and one Back to the source', async () => {
+    const { view, snapshot } = await bootStore();
+    const api = () => view.result.current;
+    const animalId = snapshot.animals[0].id;
+
+    await act(async () => {
+      api().setRoute('tasks');
+    });
+    await waitFor(() => expect(api().route).toBe('tasks'));
+
+    const pushSpy = vi.spyOn(window.history, 'pushState');
+    await act(async () => {
+      api().setSelectedAnimalId(animalId);
+      api().setRoute('herd');
+    });
+    await waitFor(() => expect(api().route).toBe('herd'));
+    expect(api().selectedAnimalId).toBe(animalId);
+    expect(pushSpy).toHaveBeenCalledTimes(1);
+    expect(window.history.state).toMatchObject({
+      pedigreeRoute: 'herd',
+      pedigreeAnimalDetail: animalId,
+    });
+
+    await act(async () => {
+      window.dispatchEvent(new PopStateEvent('popstate', { state: { pedigreeRoute: 'tasks' } }));
+    });
+    await waitFor(() => expect(api().route).toBe('tasks'));
+    expect(api().selectedAnimalId).toBeNull();
   });
 
   it('switches species, clears the selection and states the new workspace', async () => {

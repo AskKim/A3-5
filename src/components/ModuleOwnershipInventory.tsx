@@ -17,13 +17,15 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { RefreshCw } from 'lucide-react';
-import type { AppModuleId, AppModuleStatus } from '../app/moduleHiderIds';
-import { getEffectiveModuleStatus } from '../app/moduleHiderIds';
-import { isAppModuleId } from './ModuleBadgeInspector';
+import type {
+  AdminHiderHelperProps,
+  AdminModuleRegistryProps,
+  AdminModuleStatus,
+} from '../domain/adminPluginTypes';
 
 interface OwnershipInventoryRow {
   readonly ownerId: string;
-  readonly status: AppModuleStatus | 'untagged';
+  readonly status: AdminModuleStatus | 'untagged';
   readonly count: number;
   readonly percent: number;
 }
@@ -37,7 +39,10 @@ interface OwnershipInventorySummary {
  * Groups all elements under `root` by their nearest `[data-module-owner]` ancestor.
  * Named owners are sorted by count descending (tie-broken alphabetically); `untagged` is always last.
  */
-export function summarizeDomOwnership(root: ParentNode | null): OwnershipInventorySummary {
+export function summarizeDomOwnership(
+  root: ParentNode | null,
+  modules?: Pick<AdminModuleRegistryProps, 'isModuleId' | 'effectiveStatusFor'>
+): OwnershipInventorySummary {
   if (!root) return { totalElements: 0, rows: [] };
 
   const counts = new Map<string, number>();
@@ -68,7 +73,10 @@ export function summarizeDomOwnership(root: ParentNode | null): OwnershipInvento
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
     .map(([ownerId, count]) => ({
       ownerId,
-      status: isAppModuleId(ownerId) ? getEffectiveModuleStatus(ownerId as AppModuleId) : 'active',
+      status:
+        modules?.isModuleId(ownerId) === true
+          ? modules.effectiveStatusFor(ownerId)
+          : 'active',
       count,
       percent: toPercent(count),
     }));
@@ -100,7 +108,9 @@ function readSectionLabel(el: Element, ownerId: string): string {
   const explicit = el.getAttribute('data-module-label')?.trim();
   if (explicit) return explicit;
   const heading = el.querySelector('h1, h2, h3, h4')?.textContent?.trim();
-  if (heading) return heading.length > 44 ? `${heading.slice(0, 43)}…` : heading;
+  if (heading) {
+    return heading.length > 44 ? `${Array.from(heading).slice(0, 43).join('')}…` : heading;
+  }
   return ownerId;
 }
 
@@ -147,7 +157,12 @@ export function summarizeHeavySections(root: ParentNode | null): readonly HeavyS
   return rows.sort((a, b) => b.nodeCount - a.nodeCount || b.heightPx - a.heightPx);
 }
 
-export function ModuleOwnershipInventory() {
+export function ModuleOwnershipInventory({
+  hiderHelper,
+}: {
+  hiderHelper: AdminHiderHelperProps;
+}) {
+  const { modules } = hiderHelper;
   const [summary, setSummary] = useState<OwnershipInventorySummary>(() => ({
     totalElements: 0,
     rows: [],
@@ -156,9 +171,9 @@ export function ModuleOwnershipInventory() {
 
   const refresh = useCallback(() => {
     const root = typeof document !== 'undefined' ? document.body : null;
-    setSummary(summarizeDomOwnership(root));
+    setSummary(summarizeDomOwnership(root, modules));
     setHeavySections(summarizeHeavySections(root));
-  }, []);
+  }, [modules]);
 
   useEffect(() => {
     refresh();
@@ -180,7 +195,7 @@ export function ModuleOwnershipInventory() {
         <button
           type="button"
           onClick={refresh}
-          className="inline-flex min-h-[32px] items-center gap-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] px-2.5 py-1 text-xs font-semibold text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)]"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] px-2.5 py-1 text-xs font-semibold text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] sm:min-h-[32px]"
         >
           <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Refresh</span>

@@ -10,8 +10,8 @@
  */
 
 import { useState } from 'react';
-import { cleanup, createEvent, fireEvent, render, screen, within } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { act, cleanup, createEvent, fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BreedPicker } from '../BreedPicker';
 
 const SUGGESTIONS = ['Holland Lop', 'Mini Rex', 'Netherland Dwarf'] as const;
@@ -192,5 +192,29 @@ describe('BreedPicker', () => {
     expect(screen.getByRole('listbox')).toBeTruthy();
     fireEvent.pointerDown(document.body);
     expect(screen.queryByRole('listbox')).toBeNull();
+  });
+
+  it('announces the match count only after typing pauses', () => {
+    vi.useFakeTimers();
+    try {
+      const { container } = render(<Harness />);
+      const input = screen.getByRole('combobox', { name: 'Breed' });
+      const live = container.querySelector('[aria-live="polite"]')!;
+      fireEvent.focus(input);
+      fireEvent.change(input, { target: { value: 'net' } });
+      expect(live.textContent).toBe('');
+      act(() => {
+        vi.advanceTimersByTime(399);
+      });
+      expect(live.textContent).toBe('');
+      act(() => {
+        vi.advanceTimersByTime(1);
+      });
+      expect(live.textContent).toBe('1 breed match');
+      fireEvent.keyDown(input, { key: 'Escape' });
+      expect(live.textContent).toBe('');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

@@ -502,8 +502,8 @@ describe('calendar import date window', () => {
     expect(countCalendarImportEventsLeftOut(events, dateWindow)).toBe(3);
   });
 
-  // Cheap unit check for CALENDAR-PICKER-COPY-1, from the finding page
-  // docs/agent/state/open-filter-and-calendar-picker-2026-12-16.md. Fetched Google entries carry an
+  // Cheap unit check for CALENDAR-PICKER-COPY-1, from the archived finding page.
+  // Fetched Google entries carry an
   // ISO date-time (2026-12-04T09:30:00Z); the day-window check once rejected the whole string and
   // the dialog said "The date window left out 1 entry." This catches that in the domain suite,
   // without a render.

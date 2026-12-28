@@ -53,7 +53,11 @@ import {
   trackActiveIdbConnection,
   trackActiveIdbTransaction,
 } from './storageProbes';
-import { isQuotaExceededError } from './storageProtection';
+import {
+  clearStorageFullKnown,
+  isQuotaExceededError,
+  reportStorageWriteFailure,
+} from './storageProtection';
 import { scopeStorageKey } from './storageNamespace';
 
 // ---------------------------------------------------------------------------
@@ -161,8 +165,8 @@ function recordOpfsPruneSyncWarning(
   if (ls) {
     try {
       ls.setItem(OPFS_PRUNE_WARNING_KEY, JSON.stringify(next));
-    } catch {
-      // Non-fatal
+    } catch (err) {
+      if (isQuotaExceededError(err)) reportStorageWriteFailure('save sync warning', err);
     }
   }
   logDiagnosticEvent({
@@ -250,16 +254,52 @@ export function reportLostOpfsRead(message: string, error: unknown): void {
   logDiagnosticEvent({ level: 'error', category: 'storage', message, error });
 }
 
+export function isValidIsoDateString(value: unknown): value is string {
+  return (
+    typeof value === 'string' && value.trim().length > 0 && !Number.isNaN(Date.parse(value))
+  );
+}
+
+export function compareCreatedAtIsoDesc(
+  a: { createdAtIso?: unknown },
+  b: { createdAtIso?: unknown }
+): number {
+  const aMs = typeof a.createdAtIso === 'string' ? Date.parse(a.createdAtIso) : NaN;
+  const bMs = typeof b.createdAtIso === 'string' ? Date.parse(b.createdAtIso) : NaN;
+  const aValid = Number.isFinite(aMs);
+  const bValid = Number.isFinite(bMs);
+  if (aValid && bValid) return bMs - aMs;
+  if (aValid) return -1;
+  if (bValid) return 1;
+  return 0;
+}
+
+function isUsableVaultIndexRow(item: unknown): item is VaultBackupMetadata {
+  if (!item || typeof item !== 'object' || Array.isArray(item)) return false;
+  const row = item as Record<string, unknown>;
+  if (typeof row.key !== 'string' || !row.key.trim()) return false;
+  if (typeof row.fileName !== 'string' || !row.fileName.trim()) return false;
+  if (typeof row.kind !== 'string' || !row.kind.trim()) return false;
+  if (!isValidIsoDateString(row.createdAtIso)) return false;
+  const isFiniteNumber = (value: unknown): value is number =>
+    typeof value === 'number' && Number.isFinite(value);
+  return (
+    isFiniteNumber(row.schemaVersion) &&
+    isFiniteNumber(row.animalCount) &&
+    isFiniteNumber(row.photoCount) &&
+    isFiniteNumber(row.byteSize)
+  );
+}
+
 export async function readVaultIndex(backupsDir: OpfsDirectoryHandle): Promise<VaultBackupMetadata[]> {
   const indexText = await readOpfsFileText(backupsDir, VAULT_INDEX_FILE);
   if (indexText) {
     try {
       const parsed = JSON.parse(indexText);
       if (Array.isArray(parsed)) {
-        return parsed.filter(
-          (item): item is VaultBackupMetadata =>
-            Boolean(item && typeof item === 'object' && typeof item.key === 'string' && typeof item.fileName === 'string')
-        );
+        return parsed
+          .filter(isUsableVaultIndexRow)
+          .sort(compareCreatedAtIsoDesc);
       }
     } catch (error) {
       // Unreadable vault index: treat it as absent and self-heal from the backups directory below, never as an empty backup list
@@ -338,7 +378,7 @@ export async function readVaultIndex(backupsDir: OpfsDirectoryHandle): Promise<V
       // Skip malformed entry safely
     }
   }
-  rebuilt.sort((a, b) => b.createdAtIso.localeCompare(a.createdAtIso));
+  rebuilt.sort(compareCreatedAtIsoDesc);
   if (rebuilt.length > 0) {
     try {
       await writeFileToOpfsDir(backupsDir, VAULT_INDEX_FILE, JSON.stringify(rebuilt, null, 2));
@@ -353,7 +393,7 @@ export async function writeVaultIndex(
   backupsDir: OpfsDirectoryHandle,
   items: VaultBackupMetadata[]
 ): Promise<void> {
-  const sorted = [...items].sort((a, b) => b.createdAtIso.localeCompare(a.createdAtIso));
+  const sorted = [...items].sort(compareCreatedAtIsoDesc);
   await writeFileToOpfsDir(backupsDir, VAULT_INDEX_FILE, JSON.stringify(sorted, null, 2));
 }
 
@@ -390,7 +430,7 @@ export async function enforceVaultRetention(
   }
 
   for (const [kind, list] of grouped.entries()) {
-    list.sort((a, b) => b.createdAtIso.localeCompare(a.createdAtIso));
+    list.sort(compareCreatedAtIsoDesc);
     const cap = byKindCap[kind];
     list.forEach((item, idx) => {
       if (idx < cap) {
@@ -458,7 +498,7 @@ export async function enforceVaultRetention(
 
   return items
     .filter((i) => keepSet.has(i.key))
-    .sort((a, b) => b.createdAtIso.localeCompare(a.createdAtIso));
+    .sort(compareCreatedAtIsoDesc);
 }
 const ORPHANED_ZERO_BYTE_VAULT_FILE = /^(manual-vault|pre-upgrade)-.*\.vault\.zip$/;
 
@@ -568,6 +608,13 @@ export async function saveOpfsVaultBackup(
     if (!builtResult) {
       throw new Error('Vault backup was not written.');
     }
+    // Read back before retention prunes anything: a torn new copy must not
+    // be the reason older copies are deleted.
+    const readBack = await readOpfsFileBytes(backupsDir, fileName);
+    if (!readBack || readBack.byteLength !== builtResult.byteSize) {
+      await removeOpfsEntrySafe(backupsDir, fileName);
+      throw new Error('Vault backup could not be read back whole, so older copies were kept.');
+    }
     const { envelope, byteSize } = builtResult;
 
     const meta: VaultBackupMetadata = {
@@ -598,6 +645,7 @@ export async function saveOpfsVaultBackup(
     if (preUpgradeMarker) {
       await writeFileToOpfsDir(backupsDir, markerFile, preUpgradeMarker).catch(() => { /* Best-effort pre-upgrade marker write: the backup itself is saved. */ });
     }
+    clearStorageFullKnown();
     return meta;
   });
 }
@@ -620,6 +668,7 @@ export async function importOpfsVaultBackup(
       ...existing.filter((item) => item.key !== meta.key && item.fileName !== meta.fileName),
     ];
     await writeVaultIndex(backupsDir, next);
+    clearStorageFullKnown();
     return meta;
   });
 }
@@ -713,13 +762,14 @@ export async function runOpfsExportCanary(
       try {
         ls.setItem(CANARY_LAST_RUN_KEY, String(Date.now()));
         ls.removeItem(CANARY_LAST_FAIL_KEY);
-      } catch {
-        // Non-fatal
+      } catch (err) {
+        if (isQuotaExceededError(err)) reportStorageWriteFailure('save canary', err);
       }
     }
     return { ok: true, skippedHeavyZip: policy.skipHeavyCanaryZip };
   } catch (err) {
     recordCanaryFailureTimestamp();
+    if (isQuotaExceededError(err)) reportStorageWriteFailure('run canary', err);
     const reason = err instanceof Error ? err.message : 'OPFS canary probe write error';
     logDiagnosticEvent({
       level: 'warn',
@@ -1156,11 +1206,7 @@ export async function dumpIndexedDbDatabaseToOpfs(
   }
 }
 
-export function isVersionError(err: unknown): boolean {
-  if (!err || typeof err !== 'object') return false;
-  const e = err as { name?: string; message?: string };
-  return e.name === 'VersionError' || /version/i.test(String(e.message || ''));
-}
+export { isVersionError } from './storageProbes';
 
 // ---------------------------------------------------------------------------
 // 6. Read-Only Namespace Inspection (`/tmp`, `/backups`, `/cold`)

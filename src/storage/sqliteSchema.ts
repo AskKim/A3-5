@@ -103,6 +103,7 @@ export const PEDIGREE_SQLITE_SCHEMA = `
     offloaded_cold_key TEXT NOT NULL DEFAULT '',
     offloaded_at_iso TEXT NOT NULL DEFAULT '',
     deleted_at_iso TEXT NOT NULL DEFAULT '',
+    extra_json TEXT NOT NULL DEFAULT '{}',
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL
   );

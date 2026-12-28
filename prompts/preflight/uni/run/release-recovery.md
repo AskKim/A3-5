@@ -1,6 +1,6 @@
 # Release Recovery: Rollback Anchors, Hotfix And Backport
 
-**Last Updated:** December 2, 2026 **Execution & Standalone Mode:** release track, step 5 of 6 (Anti-Gravity / local CLI) \[REUSABLE\] in `pf-release-uni.md`; runnable standalone.
+**Last Updated:** December 2, 2026 **Execution & Standalone Mode:** release track, step 4 of 5 (Anti-Gravity / local CLI) \[REUSABLE\] in `pf-launcher.md`; runnable standalone.
 
 - **Step ID:** release-recovery
 - **Track & Lifecycle:** release track (antigravity / freebuff) \[REUSABLE\]; it is a **read-only plan**, and it is deliberately **not** a human gate: it computes the way back and lists the irreversible actions for the owner instead of blocking the cut

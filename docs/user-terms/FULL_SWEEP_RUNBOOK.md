@@ -29,8 +29,10 @@ gates, the Git/repo environment, and the agent environment (browser, static anal
 report artifact). Report only: never change source, auto-fix, commit, push, upgrade
 dependencies, or weaken a gate to make it pass. The launcher's own run record is the
 sweep's output, not a source edit: `docs/preflight-state.json`, the step reports under
-`prompts/preflight/uni/reports/`, and the launcher's single-use line rewrites are written
-by the run and never by hand, while nothing under `src/` is touched. Run every step even
+`prompts/preflight/uni/reports/`, are written by the run and never by hand, while nothing under
+`src/` is touched. The launcher never rewrites itself: every step line stays armed. A full rearm
+(`preflight-reset.mjs --full`) clears both the ledger and the reports, so a freshly rearmed tree
+has never been run. Run every step even
 when an earlier one fails, so one run reports the whole picture.
 
 ### Phase 1 — The repo's own gates

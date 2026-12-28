@@ -24,10 +24,13 @@ import {
   BiologicalSex,
   ClearedCarrierRecord,
   WorkspaceSnapshot,
+  assertSchemaNotFromFuture,
   isAnimalArchived,
   normalizeAnimalStatus,
+  normalizeCullKind,
   normalizeOwnershipType,
   normalizeRufusLevel,
+  readDeclaredSchemaVersion,
 } from '../models';
 import {
   extractVirtualEntries,
@@ -43,6 +46,7 @@ import {
   importDateWarning,
   readImportAnimalName,
   readImportBirthDate,
+  readImportLegs,
   readImportWeight,
 } from './sharedImportReaders';
 import { resolveCsvColumnAssignments } from './csvColumnMapper';
@@ -109,6 +113,8 @@ function importJsonPedigreeEntry(
       // One shared reader keeps the weight and blank-name rules the same on every import door.
       const readCounts = createImportReadCounts();
       let badDates = 0;
+      let stringParents = 0;
+      let truncatedDepth = 0;
 
       const ingestTreeNode = (
         node: unknown,
@@ -116,7 +122,8 @@ function importJsonPedigreeEntry(
         depth: number,
         seed: string
       ): Animal | null => {
-        if (depth > 8 || !node || typeof node !== 'object' || Array.isArray(node)) return null;
+        if (depth > 8) { truncatedDepth++; return null; }
+        if (!node || typeof node !== 'object' || Array.isArray(node)) return null;
         const obj = node as Record<string, unknown>;
         const f: Record<string, unknown> = {};
         for (const key in obj) {
@@ -126,7 +133,7 @@ function importJsonPedigreeEntry(
         const t = (v: unknown) => (v == null ? '' : String(v));
         const rawName = sanitizeSingleLineText(
           t(f.name ?? f.animalname ?? f.registeredname ?? f.callname),
-          180
+          2e4
         );
         const tagSource = f.tattoo ?? f.eartag ?? f.tag ?? f.id;
         const rawTag = sanitizeSingleLineText(t(tagSource), 80);
@@ -157,7 +164,7 @@ function importJsonPedigreeEntry(
               100
             ),
             grandChampionNumber: sanitizeSingleLineText(t(f.grandchampionnumber ?? f.gc), 100),
-            legsCount: Math.max(0, Number(f.legscount ?? f.legs) || 0),
+            legsCount: readImportLegs(f.legscount ?? f.legs, readCounts),
             genotypeRaw: sanitizeSingleLineText(t(f.genotyperaw ?? f.genotype), 200),
             sex: normalizeSexLoose(t(f.sex ?? f.gender), fallbackSex),
             notes: sanitizePlainText(t(f.notes), 10_000),
@@ -171,6 +178,8 @@ function importJsonPedigreeEntry(
           true
         );
 
+        if (typeof f.sire === 'string' && f.sire.trim()) stringParents++;
+        if (typeof f.dam === 'string' && f.dam.trim()) stringParents++;
         if (f.sire && typeof f.sire === 'object') {
           const sireNode = ingestTreeNode(f.sire, 'Male', depth + 1, `${seed}-s`);
           if (sireNode) linkParentSafe(animal, 'sire', sireNode);
@@ -212,6 +221,16 @@ function importJsonPedigreeEntry(
       if (badDates > 0) {
         warnings.push(
           `${badDates} birth date(s) could not be read and were left blank. Fill them in later.`
+        );
+      }
+      if (stringParents > 0) {
+        warnings.push(
+          `${stringParents} parent link(s) in "${entry.baseName}" named a sire/dam as plain text, which this reader cannot link; those parents were not imported. Use nested sire/dam objects or a CSV with Sire/Dam columns.`
+        );
+      }
+      if (truncatedDepth > 0) {
+        warnings.push(
+          `Ancestors deeper than 8 generations in "${entry.baseName}" were truncated (${truncatedDepth} branch(es) left out).`
         );
       }
       void sp;
@@ -348,6 +367,7 @@ function importCsvPedigreeEntryPass1(
     // A non-empty Sex cell the reader cannot match is kept as Unknown (like a bad weight or date),
     // but the keeper is told in one sentence per file so it is never a silent guess.
     let unreadableSexValues = 0;
+    let unreadableOtherDates = 0;
     /** Rows that carried a name or a tag, so the preview can say whether a review list exists. */
     let animalsRead = 0;
     /** Rows that named nobody and were left behind, so the counts are not short by stealth. A
@@ -402,7 +422,7 @@ function importCsvPedigreeEntryPass1(
       );
       const regNum = pickField(row, 'registrationNumber');
       const gcNum = pickField(row, 'grandChampionNumber');
-      const legs = Math.max(0, Number(pickField(row, 'legsCount')) || 0);
+      const legs = readImportLegs(pickField(row, 'legsCount'), readCounts);
       const genotypeRaw = pickField(row, 'genotypeRaw');
       const rawStatus = pickField(row, 'status');
       const status = rawStatus ? normalizeAnimalStatus(rawStatus) : 'Active';
@@ -413,12 +433,25 @@ function importCsvPedigreeEntryPass1(
       const archivedCell = parseBooleanCell(pickField(row, 'archived'));
       const needsAttention = parseBooleanCell(pickField(row, 'needsAttention'));
       const culled = parseBooleanCell(pickField(row, 'culled'));
-      const cullDateIso = normalizeFlexibleDateIso(pickField(row, 'cullDateIso'));
+      const otherDate = (raw: string) => {
+        const iso = normalizeFlexibleDateIso(raw);
+        if (raw && !iso) unreadableOtherDates++;
+        return iso;
+      };
+      const cullDateIso = otherDate(pickField(row, 'cullDateIso'));
       const cullReason = sanitizeSingleLineText(pickField(row, 'cullReason'), 200);
-      const soldDateIso = normalizeFlexibleDateIso(pickField(row, 'soldDateIso'));
+      const cullKindRaw = pickField(row, 'cullKind');
+      const cullKind = cullKindRaw ? normalizeCullKind(cullKindRaw) : undefined;
+      const forSale = parseBooleanCell(pickField(row, 'forSale'));
+      const askingPriceCents = parseCurrencyToCents(pickField(row, 'askingPriceCents'));
+      const saleNotes = sanitizePlainText(pickField(row, 'saleNotes'), 2000);
+      const photoCountRaw = pickField(row, 'photoCount');
+      const photoCount = /^\d+$/.test(photoCountRaw) ? Number(photoCountRaw) : 0;
+      const primaryPhotoFile = sanitizeSingleLineText(pickField(row, 'primaryPhotoFile'), 260);
+      const soldDateIso = otherDate(pickField(row, 'soldDateIso'));
       const salePriceCents = parseCurrencyToCents(pickField(row, 'salePriceCents'));
       const buyerName = sanitizeSingleLineText(pickField(row, 'buyerName'), 140);
-      const deceasedDateIso = normalizeFlexibleDateIso(pickField(row, 'deceasedDateIso'));
+      const deceasedDateIso = otherDate(pickField(row, 'deceasedDateIso'));
       const deathCause = sanitizeSingleLineText(pickField(row, 'deathCause'), 200);
       const cageLocation = sanitizeSingleLineText(pickField(row, 'cageLocation'), 100);
       const breederName = sanitizeSingleLineText(pickField(row, 'breederName'), 160);
@@ -460,6 +493,10 @@ function importCsvPedigreeEntryPass1(
           culled,
           cullDateIso,
           cullReason,
+          ...(cullKind ? { cullKind } : {}),
+          ...(forSale !== undefined ? { forSale } : {}),
+          ...(askingPriceCents ? { askingPriceCents } : {}),
+          ...(saleNotes ? { saleNotes } : {}),
           soldDateIso,
           salePriceCents,
           buyerName,
@@ -475,6 +512,10 @@ function importCsvPedigreeEntryPass1(
         true,
         true
       );
+
+      if (photoCount > 0 && primaryPhotoFile) {
+        state.csvPhotoRefs.set(subject.id, primaryPhotoFile);
+      }
 
       pendingCsvParentRows.push({
         entryPath: entry.entryPath,
@@ -515,6 +556,11 @@ function importCsvPedigreeEntryPass1(
 
     if (readCounts.blankedDates || readCounts.guessedDates) {
       warnings.push(importDateWarning(entry.baseName, readCounts.blankedDates, readCounts.guessedDates));
+    }
+    if (unreadableOtherDates > 0) {
+      warnings.push(
+        `In "${entry.baseName}", ${unreadableOtherDates} cull/sold/deceased date(s) could not be read and were left blank.`
+      );
     }
 
     if (unreadableSexValues > 0) {
@@ -679,27 +725,6 @@ function resolveCsvParentLinksPass2(
       }
     }
 
-    const warned = new Set<string>();
-    for (const item of pendingCsvParentRows) {
-      const child = animalsById.get(item.subject.id);
-      if (!child?.birthDateIso) continue;
-      for (const [role, parentId] of [
-        ['Dam', child.damId],
-        ['Sire', child.sireId],
-      ] as const) {
-        const parent = parentId
-          ? animalsById.get(parentId) ?? existingWorkspaceById.get(parentId)
-          : undefined;
-        if (!parent?.birthDateIso || parent.birthDateIso <= child.birthDateIso) continue;
-        const key = `${child.id}|${role}|${parent.id}`;
-        if (warned.has(key)) continue;
-        warned.add(key);
-        warnings.push(
-          `"${child.name}" (born ${child.birthDateIso}) is born before its ${role} "${parent.name}" (born ${parent.birthDateIso}). One of the two birth dates is wrong.`
-        );
-      }
-    }
-
 }
 
 const UNIVERSAL_IMPORTER_META = {
@@ -718,22 +743,19 @@ function stageZipPhotos(
   existingSnapshot: WorkspaceSnapshot
 ): StagedImportedPhoto[] {
   const byTag = new Map<string, Animal>();
+  const ambiguousTags = new Set<string>();
   for (const animal of state.animalsById.values()) {
     const tag = animal.tattoo.replace(/[^a-z0-9]/gi, '').toLowerCase();
-    if (tag && !byTag.has(tag)) byTag.set(tag, animal);
+    if (!tag) continue;
+    if (byTag.has(tag)) ambiguousTags.add(tag);
+    else byTag.set(tag, animal);
   }
+  for (const tag of ambiguousTags) byTag.delete(tag);
   const staged: StagedImportedPhoto[] = [];
   const counts = new Map<string, number>();
-  let left = 0;
-  for (const image of images) {
-    const parts = image.baseName.replace(/\.[^.]+$/, '').split(/[_\s]+/);
-    const owner = parts
-      .map((part) => byTag.get(part.replace(/[^a-z0-9]/gi, '').toLowerCase()))
-      .find((animal) => animal);
-    if (!owner || !image.imageBytes) {
-      left++;
-      continue;
-    }
+  const remaining = [...images];
+  const stagePhoto = (owner: Animal, image: VirtualArchiveEntry) => {
+    if (!image.imageBytes) return;
     const index = counts.get(owner.id) ?? 0;
     counts.set(owner.id, index + 1);
     const already = (existingSnapshot.animalPhotos ?? []).filter((p) => p.animalId === owner.id);
@@ -750,13 +772,71 @@ function stageZipPhotos(
       mimeHint: image.mimeHint || 'image/jpeg',
       bytes: image.imageBytes,
     });
+  };
+
+  // The roster's Primary_Photo_File names a file that may carry no ear tag, so it is staged first.
+  for (const [animalId, wantedFile] of state.csvPhotoRefs) {
+    const owner = state.animalsById.get(animalId);
+    const wanted = wantedFile.trim().toLowerCase();
+    if (!owner || !wanted) continue;
+    const matchIndex = remaining.findIndex(
+      (image) =>
+        image.imageBytes &&
+        (image.baseName.toLowerCase() === wanted ||
+          image.entryPath.toLowerCase() === wanted ||
+          image.entryPath.toLowerCase().endsWith(`/${wanted}`))
+    );
+    if (matchIndex === -1) continue;
+    const [image] = remaining.splice(matchIndex, 1);
+    stagePhoto(owner, image);
+  }
+
+  let left = 0;
+  for (const image of remaining) {
+    const parts = image.baseName.replace(/\.[^.]+$/, '').split(/[_\s]+/);
+    const owner = parts
+      .map((part) => byTag.get(part.replace(/[^a-z0-9]/gi, '').toLowerCase()))
+      .find((animal) => animal);
+    if (!owner || !image.imageBytes) {
+      left++;
+      continue;
+    }
+    stagePhoto(owner, image);
   }
   if (left > 0) {
     state.warnings.push(
-      `${left} photo(s) in "${images[0]?.archiveName || 'the ZIP'}" carry no ear tag the herd knows and were left in the ZIP.`
+      `${left} photo(s) in "${images[0]?.archiveName || 'the ZIP'}" carry no ear tag the herd knows${ambiguousTags.size ? ' (or a tag two animals share)' : ''} and were left in the ZIP.`
     );
   }
   return staged;
+}
+
+/**
+ * A backup file from a newer app version can carry fields this build never learned. The 2B door
+ * reads a ZIP bundle's CSV/JSON as a spreadsheet, so refuse the whole preview when an unpacked
+ * entry is an app backup stamped above this build's schema ceiling, before any row is read.
+ */
+function assertNoNewerBackupEntry(entries: VirtualArchiveEntry[]): void {
+  for (const entry of entries) {
+    if (entry.isMediaOrBinary || !entry.textContent) continue;
+    const trimmed = entry.textContent.trim();
+    if (!trimmed.startsWith('{')) continue;
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(trimmed);
+    } catch {
+      // Absence is the answer: a non-JSON entry is read as text/CSV by the loop below.
+      continue;
+    }
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) continue;
+    const record = parsed as Record<string, unknown>;
+    const isVaultEnvelope = record.format === 'pedigree-vault-backup';
+    if (!isVaultEnvelope && record.format !== 'pedigree-backup') continue;
+    const isEnvelopeRoot =
+      isVaultEnvelope || (typeof record.snapshot === 'object' && record.snapshot !== null);
+    const declared = readDeclaredSchemaVersion(record, { legacyVersionField: !isEnvelopeRoot });
+    assertSchemaNotFromFuture(declared, 'backup file');
+  }
 }
 
 function parseTablePedigreeFiles(
@@ -772,6 +852,7 @@ function parseTablePedigreeFiles(
   const entries = extractVirtualEntries(inputs, 2, {
     onEmptyFile: (fileName) => emptyFileNames.push(fileName),
   });
+  assertNoNewerBackupEntry(entries);
   const state = createPedigreeImportState(existingSnapshot, options);
   const pendingImages: VirtualArchiveEntry[] = [];
   for (const emptyFileName of emptyFileNames) {
@@ -830,12 +911,28 @@ function parseTablePedigreeFiles(
     existingSnapshot,
     archiveNames
   );
-  if (stagedPhotos.length === 0) return preview;
-  return {
-    ...preview,
-    stagedPhotos,
-    stagedPhotosRawBytes: stagedPhotos.reduce((sum, photo) => sum + photo.bytes.byteLength, 0),
-  };
+  const finalPreview: PlatformImportPreview = stagedPhotos.length === 0
+    ? preview
+    : {
+        ...preview,
+        stagedPhotos,
+        stagedPhotosRawBytes: stagedPhotos.reduce((sum, photo) => sum + photo.bytes.byteLength, 0),
+      };
+  // A standalone photo or an empty archive used to reach the 2B preview as a silent zero-row file,
+  // which offered Merge 0 Animals. Refuse it in the same parse path as a newer backup; files that
+  // already carry an actionable skip warning keep that warning as their preview explanation.
+  if (
+    finalPreview.animals.length === 0 &&
+    finalPreview.stagedPhotos.length === 0 &&
+    finalPreview.breedings.length === 0 &&
+    finalPreview.careLogs.length === 0 &&
+    finalPreview.cages.length === 0 &&
+    finalPreview.tasks.length === 0 &&
+    finalPreview.warnings.length === 0
+  ) {
+    throw new Error('Not a table, JSON pedigree or CSV file');
+  }
+  return finalPreview;
 }
 
 /**

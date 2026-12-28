@@ -146,6 +146,9 @@ describe('WipedStorageRecoveryModal report actions', () => {
   it('downloads a TXT report before any recovery choice, with version/build and no workspace data', async () => {
     const handlers = renderWiped();
 
+    expect(
+      screen.getByLabelText('Choose a backup file to recover from').getAttribute('accept')
+    ).toBe('.json,.zip,.sqlite,.db,.sqlite3,application/json,application/zip');
     expect(screen.getByText(/Browser Storage Cleared/i)).toBeTruthy();
     expect(screen.getByRole('button', { name: /Download Error Logs \(\.TXT\)/ })).toBeTruthy();
     expect(screen.getByText(/No workspace data or animal photos are included/)).toBeTruthy();

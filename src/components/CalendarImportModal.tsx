@@ -71,11 +71,22 @@ import {
 import type { CalendarImportSettings } from '../domain/calendarImportSettings';
 import { parseIcsEntries } from '@features/ics-calendar/icsReader';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
+import { sanitizeFileName } from '../domain/inputSanitization';
 import { DialogShell } from './DialogShell';
-import { ModuleBadge } from './ModuleBadgeInspector';
+import { ModuleBadge } from './ModuleBadgeInspectorHost';
 
 const MUTED_11 = 'text-[11px] text-[var(--workspace-muted)]';
 const SEMIBOLD_11 = 'text-[11px] font-semibold text-[var(--workspace-ink)]';
+const WB = 'border-[var(--workspace-border)]';
+const WI = 'text-[var(--workspace-ink)]';
+const WM = 'text-[var(--workspace-muted)]';
+const WS = 'bg-[var(--workspace-surface)]';
+const WC = 'bg-[var(--workspace-canvas)]';
+const T11 = 'text-[11px]';
+const FS = 'font-semibold';
+const IC = 'items-center';
+const SAGE_BUTTON = `inline-flex ${IC} min-h-11 px-3 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs ${FS} disabled:opacity-60`;
+const ROW_BETWEEN = `flex flex-wrap ${IC} justify-between gap-2`;
 
 /** A calendar entry from a fetched account, shaped like one VEVENT so both paths match alike. */
 export interface CalendarImportSourceEvent {
@@ -107,16 +118,8 @@ export const MAX_ICS_FILE_BYTES = 2 * 1024 * 1024;
 const MAX_ICS_LINES = 10_000;
 export const MAX_ICS_EVENTS = 1_000;
 
-function icsFileSizeRefusal(fileName: string): string {
-  return `“${fileName}” is over the 2 MB calendar file limit. Pick a smaller .ics calendar file.`;
-}
-
-function icsLineRefusal(fileName: string): string {
-  return `“${fileName}” has over 10,000 lines, so it was not opened. Pick a smaller .ics calendar file.`;
-}
-
-function icsEventRefusal(fileName: string): string {
-  return `“${fileName}” has over 1,000 events, so it was not opened. Pick a smaller .ics calendar file.`;
+function icsRefusal(fileName: string, problem: string): string {
+  return `“${fileName}” ${problem} Pick a smaller .ics file.`;
 }
 
 function icsTextCapRefusal(text: string, fileName: string): string | null {
@@ -130,12 +133,12 @@ function icsTextCapRefusal(text: string, fileName: string): string | null {
     if (!atEnd && code !== 10 && code !== 13) continue;
     if (text.slice(lineStart, i).trim().toUpperCase() === 'BEGIN:VEVENT') {
       events += 1;
-      if (events > MAX_ICS_EVENTS) return icsEventRefusal(fileName);
+      if (events > MAX_ICS_EVENTS) return icsRefusal(fileName, 'has over 1,000 events, so it was not opened.');
     }
     if (atEnd) break;
     if (code === 13 && text.charCodeAt(i + 1) === 10) i += 1;
     lines += 1;
-    if (lines > MAX_ICS_LINES) return icsLineRefusal(fileName);
+    if (lines > MAX_ICS_LINES) return icsRefusal(fileName, 'has over 10,000 lines, so it was not opened.');
     lineStart = i + 1;
   }
   return null;
@@ -251,10 +254,10 @@ export function CalendarImportModal({
   const seedRefusal = (() => {
     if (!seedLabel) return null;
     if (initialIcsText) {
-      if (initialIcsText.length > MAX_ICS_FILE_BYTES) return icsFileSizeRefusal(seedLabel);
+      if (initialIcsText.length > MAX_ICS_FILE_BYTES) return icsRefusal(seedLabel, 'is over the 2 MB calendar file limit.');
       return icsTextCapRefusal(initialIcsText, seedLabel);
     }
-    if (initialEvents && initialEvents.length > MAX_ICS_EVENTS) return icsEventRefusal(seedLabel);
+    if (initialEvents && initialEvents.length > MAX_ICS_EVENTS) return icsRefusal(seedLabel, 'has over 1,000 events, so it was not opened.');
     return null;
   })();
 
@@ -662,18 +665,24 @@ export function CalendarImportModal({
   const readFile = async (file: File | undefined) => {
     if (!file) return;
     const requestId = ++readRequestId.current;
-    setFileName(file.name);
+    const safeName = sanitizeFileName(file.name);
+    setFileName(safeName);
     setPicks({});
     setChoices({});
     setClearMessage('');
     setEmptyCalendarKind(null);
     setSourceEvents([]);
-    if (file.size > MAX_ICS_FILE_BYTES) {
+    if (!/\.ics$/i.test(file.name) && !/^text\/calendar$/i.test(file.type.trim())) {
       setReadBusy(null);
-      setReadError(icsFileSizeRefusal(file.name));
+      setReadError(`“${safeName}” is not a calendar .ics file.`);
       return;
     }
-    setReadBusy(file.name);
+    if (file.size > MAX_ICS_FILE_BYTES) {
+      setReadBusy(null);
+      setReadError(icsRefusal(safeName, 'is over the 2 MB calendar file limit.'));
+      return;
+    }
+    setReadBusy(safeName);
     setReadError(null);
     let timedOut = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -690,8 +699,8 @@ export function CalendarImportModal({
       if (requestId !== readRequestId.current) return;
       const refusal =
         text.length > MAX_ICS_FILE_BYTES
-          ? icsFileSizeRefusal(file.name)
-          : icsTextCapRefusal(text, file.name);
+          ? icsRefusal(safeName, 'is over the 2 MB calendar file limit.')
+          : icsTextCapRefusal(text, safeName);
       if (refusal) {
         setReadError(refusal);
         setSourceEvents([]);
@@ -706,8 +715,8 @@ export function CalendarImportModal({
       if (requestId !== readRequestId.current) return;
       setReadError(
         timedOut
-          ? `“${file.name}” took too long to read. Choose the calendar file again.`
-          : `Could not read “${file.name}”. Choose another calendar file, or check that this one is a .ics export.`
+          ? `“${safeName}” took too long to read. Choose the calendar file again.`
+          : `Could not read “${safeName}”. Choose another calendar file, or check that this one is a .ics export.`
       );
     } finally {
       if (timer !== undefined) clearTimeout(timer);
@@ -731,20 +740,20 @@ export function CalendarImportModal({
   return (
     <DialogShell
       dialogRef={dialogRef}
-      className="fixed inset-0 z-(--z-modal) flex items-center justify-center p-4 bg-black/50"
+      className={`fixed inset-0 z-(--z-modal) flex ${IC} justify-center p-4 bg-black/50`}
       ariaLabelledBy="calendar-import-title"
     >
-      <div className="relative w-full max-w-3xl max-h-[85vh] overflow-y-auto rounded-2xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] p-5 space-y-4 scrollbar-themed">
+      <div className={`relative w-full max-w-3xl max-h-[85vh] overflow-y-auto rounded-2xl ${WS} border ${WB} p-5 space-y-4 scrollbar-themed`}>
         <ModuleBadge moduleId="ics-calendar" />
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <h2
               id="calendar-import-title"
-              className="text-base font-bold text-[var(--workspace-ink)]"
+              className={`text-base font-bold ${WI}`}
             >
               Import from a calendar file
             </h2>
-            <p className="text-[11px] text-[var(--workspace-muted)] mt-1 leading-relaxed">
+            <p className={`${T11} ${WM} mt-1 leading-relaxed`}>
               Only pairing titles — like <code>RAB - bred Buck x Dam</code>,{' '}
               <code>Bred - Dam x Sire</code>, <code>Due - Dam x Sire</code> or{' '}
               <code>T033 - Due (Jake)</code> — can become breeding records. Other dated titles —
@@ -757,7 +766,7 @@ export function CalendarImportModal({
           <button
             type="button"
             onClick={onClose}
-            className="shrink-0 min-h-[36px] px-3 rounded-lg border border-[var(--workspace-border)] text-xs font-semibold"
+            className={`shrink-0 min-h-11 px-3 rounded-lg border ${WB} text-xs ${FS}`}
           >
             Close
           </button>
@@ -766,16 +775,16 @@ export function CalendarImportModal({
         {notice && (
           <p
             role="status"
-            className="rounded-xl border border-[var(--workspace-terracotta)]/40 bg-[var(--workspace-canvas)] p-3 text-[11px] leading-relaxed text-[var(--workspace-ink)]"
+            className={`rounded-xl border border-[var(--workspace-terracotta)]/40 ${WC} p-3 ${T11} leading-relaxed ${WI}`}
           >
             {notice}
           </p>
         )}
 
-        <div className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-3 space-y-2.5">
+        <div className={`rounded-xl border ${WB} ${WC} p-3 space-y-2.5`}>
           <div>
-            <h3 className="text-xs font-semibold text-[var(--workspace-ink)]">Date window</h3>
-            <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)]">
+            <h3 className={`text-xs ${FS} ${WI}`}>Date window</h3>
+            <p className={`${T11} leading-relaxed ${WM}`}>
               Only entries dated from {dateWindow.fromIso || 'the first date'} to{' '}
               {dateWindow.toIso || 'the last date'} come into the review. Entries outside the window,
               and entries with no date, are left out.
@@ -793,7 +802,7 @@ export function CalendarImportModal({
                   dateWindow.fromIso === preset.fromIso && dateWindow.toIso === preset.toIso
                 }
                 onClick={() => setDateWindow(preset)}
-                className="min-h-[36px] px-3 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold text-[var(--workspace-ink)]"
+                className={`min-h-11 px-3 rounded-lg border ${WB} ${WS} text-xs ${FS} ${WI}`}
               >
                 {label}
               </button>
@@ -801,7 +810,7 @@ export function CalendarImportModal({
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {(['fromIso', 'toIso'] as const).map((key) => (
-              <label key={key} className="text-[11px] font-semibold text-[var(--workspace-muted)]">
+              <label key={key} className={`${T11} ${FS} ${WM}`}>
                 {key === 'fromIso' ? 'From date' : 'To date'}
                 <input
                   type="date"
@@ -809,7 +818,7 @@ export function CalendarImportModal({
                   onChange={(event) =>
                     setDateWindow((current) => ({ ...current, [key]: event.target.value }))
                   }
-                  className="mt-1 w-full min-h-[36px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs text-[var(--workspace-ink)]"
+                  className={`mt-1 w-full min-h-11 px-2 rounded-lg border ${WB} ${WS} text-xs ${WI}`}
                 />
               </label>
             ))}
@@ -819,7 +828,7 @@ export function CalendarImportModal({
           )}
           {leftOutEvents.length > 0 && (
             <details className={MUTED_11}>
-              <summary className="cursor-pointer font-semibold text-[var(--workspace-ink)]">
+              <summary className={`cursor-pointer ${FS} ${WI}`}>
                 Entries left out by the date window ({leftOutEvents.length})
               </summary>
               <ul className="mt-1 space-y-0.5">
@@ -831,8 +840,8 @@ export function CalendarImportModal({
               </ul>
             </details>
           )}
-          <div className="rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-2.5 space-y-2">
-            <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className={`rounded-lg border ${WB} ${WS} p-2.5 space-y-2`}>
+            <div className={ROW_BETWEEN}>
               <p className={MUTED_11}>
                 {outdatedTasks.length === 0
                   ? 'No outdated open tasks (due before today).'
@@ -842,7 +851,7 @@ export function CalendarImportModal({
                 type="button"
                 onClick={() => setClearConfirmOpen(true)}
                 disabled={outdatedTasks.length === 0 || (!onDeleteTask && !onDeleteTasks) || clearBusy}
-                className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-semibold text-[var(--workspace-ink)] disabled:opacity-50"
+                className={`min-h-11 px-3 py-1.5 rounded-lg border ${WB} text-xs ${FS} ${WI} disabled:opacity-50`}
               >
                 Clear outdated and overdue tasks
               </button>
@@ -851,9 +860,9 @@ export function CalendarImportModal({
               <div
                 role="group"
                 aria-label="Confirm clear outdated and overdue tasks"
-                className="rounded-lg border border-[var(--workspace-terracotta)]/40 bg-[var(--workspace-canvas)] p-2 space-y-2"
+                className={`rounded-lg border border-[var(--workspace-terracotta)]/40 ${WC} p-2 space-y-2`}
               >
-                <p className="text-[11px] text-[var(--workspace-ink)]">
+                <p className={`${T11} ${WI}`}>
                   {`Clear ${outdatedTasks.length} outdated (overdue) ${outdatedTasks.length === 1 ? 'task' : 'tasks'}? ${outdatedTasks.length === 1 ? 'It' : 'They'} will be deleted.`}
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -861,14 +870,14 @@ export function CalendarImportModal({
                     type="button"
                     onClick={() => void clearCalendarOutdatedTasks()}
                     disabled={clearBusy}
-                    className="min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--workspace-terracotta-button)] text-white text-xs font-semibold disabled:opacity-60"
+                    className={`min-h-11 px-3 py-1.5 rounded-lg bg-[var(--workspace-terracotta-button)] text-white text-xs ${FS} disabled:opacity-60`}
                   >
                     {clearBusy ? 'Clearing…' : `Clear ${outdatedTasks.length} ${outdatedTasks.length === 1 ? 'task' : 'tasks'}`}
                   </button>
                   <button
                     type="button"
                     onClick={() => setClearConfirmOpen(false)}
-                    className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-semibold"
+                    className={`min-h-11 px-3 py-1.5 rounded-lg border ${WB} text-xs ${FS}`}
                   >
                     Keep tasks
                   </button>
@@ -881,7 +890,7 @@ export function CalendarImportModal({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className={`flex flex-wrap ${IC} gap-2`}>
           <label htmlFor="calendar-import-file" className="sr-only">
             Calendar file (.ics)
           </label>
@@ -901,7 +910,7 @@ export function CalendarImportModal({
             type="button"
             onClick={() => fileInputRef.current?.click()}
             disabled={Boolean(readBusy)}
-            className="inline-flex items-center min-h-[40px] px-3 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold disabled:opacity-60"
+            className={SAGE_BUTTON}
           >
             Choose calendar file
           </button>
@@ -940,14 +949,14 @@ export function CalendarImportModal({
 
         {rows.length > 0 && (
           <div className="space-y-2">
-            <div className="space-y-1 text-[11px] text-[var(--workspace-muted)]">
-              <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className={`space-y-1 ${T11} ${WM}`}>
+              <div className={ROW_BETWEEN}>
                 <span>
                   {pendingRows.length === 0
                     ? `Read ${rows.length} entr${rows.length === 1 ? 'y' : 'ies'}${fileName ? ` in ${fileName}` : ''} — no breeding pairings ready.`
                     : `${rows.length} entr${rows.length === 1 ? 'y' : 'ies'}${fileName ? ` in ${fileName}` : ''} · ${matchedCount} matched · ${pendingRows.length} ready · ${skippedRows.length} skipped`}
                 </span>
-                <label className="inline-flex items-center gap-1.5">
+                <label className={`inline-flex ${IC} gap-1.5`}>
                   <input
                     type="checkbox"
                     checked={showAll}
@@ -966,7 +975,7 @@ export function CalendarImportModal({
               )}
               {unknownAnimalNames.length > 0 && (
                 <details className={MUTED_11}>
-                  <summary className="cursor-pointer font-semibold text-[var(--workspace-ink)]">
+                  <summary className={`cursor-pointer ${FS} ${WI}`}>
                     Names not in your herd ({unknownAnimalNames.length})
                   </summary>
                   <p className="mt-1">
@@ -1006,7 +1015,7 @@ export function CalendarImportModal({
                     }`}
                   >
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <span className="text-xs font-semibold text-[var(--workspace-ink)]">
+                      <span className={`text-xs ${FS} ${WI}`}>
                         {rowLabel(row)}
                       </span>
                       <span className={MUTED_11}>
@@ -1024,14 +1033,14 @@ export function CalendarImportModal({
                       </p>
                     )}
                     {choice !== 'skip' && rowSampleParentNames(row).length > 0 && (
-                      <p className="text-[11px] text-[var(--workspace-terracotta)]">
+                      <p className={`${T11} text-[var(--workspace-terracotta)]`}>
                         Sample parent warning: {rowSampleParentNames(row).join(', ')}{' '}
                         {rowSampleParentNames(row).length === 1 ? 'is a sample animal' : 'are sample animals'}
                         , so offspring will be sample data too. Pick another animal, Skip, or import knowingly.
                       </p>
                     )}
                     {savedDate && (
-                      <p className="text-[11px] text-[var(--workspace-terracotta)]">
+                      <p className={`${T11} text-[var(--workspace-terracotta)]`}>
                         Already saved as a breeding for {savedDate}. Starts on Skip; choose Use an
                         animal in the herd or Create the animals the title names to import it again.
                       </p>
@@ -1044,7 +1053,7 @@ export function CalendarImportModal({
                       {(['herd', 'create', 'skip'] as const).map((option) => (
                         <label
                           key={option}
-                          className="min-h-[44px] inline-flex items-center gap-1.5 px-2 text-[11px] text-[var(--workspace-ink)]"
+                          className={`min-h-11 inline-flex ${IC} gap-1.5 px-2 ${T11} ${WI}`}
                         >
                           <input
                             type="radio"
@@ -1118,7 +1127,7 @@ export function CalendarImportModal({
                                 <select
                                   value={side === 'sireId' ? rowSire(row) : rowDam(row)}
                                   onChange={(event) => setPick(row, side, event.target.value)}
-                                  className="mt-1 w-full min-h-[36px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs"
+                                  className={`mt-1 w-full min-h-11 px-2 rounded-lg border ${WB} ${WC} text-xs`}
                                 >
                                   <option value="">Choose an animal…</option>
                                   {speciesAnimals.map((animal) => (
@@ -1143,12 +1152,12 @@ export function CalendarImportModal({
             )}
 
             {onCreateBreedings ? (
-              <div className="space-y-2 border-t border-[var(--workspace-border)] pt-2">
+              <div className={`space-y-2 border-t ${WB} pt-2`}>
                 <button
                   type="button"
                   onClick={() => void applyConfirmed()}
                   disabled={applyBusy || pendingRows.length === 0}
-                  className="inline-flex items-center min-h-[40px] px-3 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold disabled:opacity-60"
+                  className={SAGE_BUTTON}
                 >
                   {applyBusy
                     ? 'Creating…'
@@ -1166,7 +1175,7 @@ export function CalendarImportModal({
                         key={skipped.eventId}
                         className={MUTED_11}
                       >
-                        Skipped <span className="font-semibold">{skipped.summary || 'Entry with no title'}</span> —{' '}
+                        Skipped <span className={`${FS}`}>{skipped.summary || 'Entry with no title'}</span> —{' '}
                         {skipped.reason}
                       </li>
                     ))}
@@ -1179,7 +1188,7 @@ export function CalendarImportModal({
                 )}
               </div>
             ) : (
-              <p className="text-[11px] text-[var(--workspace-muted)] border-t border-[var(--workspace-border)] pt-2">
+              <p className={`${T11} ${WM} border-t ${WB} pt-2`}>
                 Creating pairings from these rows is the next step; nothing is written here
                 until you press Clear.
               </p>

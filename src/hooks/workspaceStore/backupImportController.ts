@@ -26,9 +26,12 @@ import {
   buildRestoreMeta,
   hasWorkspaceDataToProtect,
   stripRestoredBackupBookkeeping,
+  countOrphanAnimalPhotos,
+  describeOrphanPhotoNote,
 } from '../../domain/backupStatus';
 import { resolveSpeciesProfile } from '../../domain/models/helpers';
 import { loadSyncAndExports } from './slicePorts';
+import { loadPendingKeeperAction } from './pendingKeeperActionLazy';
 
 type BackupImportMode = 'merge' | 'replace';
 
@@ -77,7 +80,9 @@ interface ImportedSnapshotResult {
  * Installs `incoming` into the live workspace.
  *
  * `replace` is destructive: it takes a safety snapshot first, resets sync bookkeeping and the
- * wiped-recovery context. `merge` folds the file into the current snapshot and leaves both alone.
+ * wiped-recovery context. `merge` folds the file into the current snapshot and leaves both
+ * alone, but still takes the safety snapshot first: a merge can overwrite local rows, so a
+ * failed safety copy stops it before anything moves, exactly as on the replace door.
  * Returns `null` when the store has no snapshot loaded yet.
  */
 export async function installImportedSnapshot(
@@ -94,6 +99,9 @@ export async function installImportedSnapshot(
 ): Promise<ImportedSnapshotResult | null> {
   const currentSnapshot = ports.snapshotRef.current;
   if (!currentSnapshot) return null;
+  const pending = await loadPendingKeeperAction();
+  await pending.b(params.mode === 'replace' ? 'restore' : 'import', currentSnapshot);
+  try {
   // The offloaded fields travel with the animal; callers rebuild its cold-store bundle before
   // this install so the animal returns under Offloaded animals, not as an ordinary Archived one.
   const restoredIncoming = params.incoming;
@@ -156,21 +164,29 @@ export async function installImportedSnapshot(
       ...stripRestoredBackupBookkeeping(restoredIncoming, buildRestoreMeta(params.restore)),
       animals: flagRes.animals,
     });
+    const orphanPhotoNote = describeOrphanPhotoNote(countOrphanAnimalPhotos(nextSnapshot));
     await ports.replaceSnapshot(nextSnapshot);
     try {
+      await ports.reloadFromAdapter();
       await ports.clearLocalSyncAndBackupReminderState();
       ports.clearWipedRecoveryContext();
-      await ports.reloadFromAdapter();
-      const replaceNotes = joinNotes(flagRes.alertMessage, skippedNote, warningNote);
-      surfaceConflictAlert(flagRes, joinNotes(skippedNote, warningNote));
+      const replaceNotes = joinNotes(flagRes.alertMessage, skippedNote, warningNote, orphanPhotoNote);
+      surfaceConflictAlert(flagRes, joinNotes(skippedNote, warningNote, orphanPhotoNote));
       return { snapshot: nextSnapshot, alertMessage: replaceNotes };
     } catch (err) {
-      await ports.replaceSnapshot(currentSnapshot);
-      await ports.reloadFromAdapter();
+      try {
+        await ports.replaceSnapshot(currentSnapshot);
+        await ports.reloadFromAdapter();
+      } catch {
+        throw err;
+      }
       throw new Error(`${err};put back`);
     }
   }
 
+  if (hasWorkspaceDataToProtect(currentSnapshot)) {
+    await ports.saveSafetyRollingBackup(currentSnapshot, params.safetyNote);
+  }
   const { mergeWorkspaceSnapshots } = await loadSyncAndExports();
   const { kept: identifiableAnimals, skipped } = partitionIdentifiableImportedAnimals(
     restoredIncoming.animals
@@ -181,10 +197,21 @@ export async function installImportedSnapshot(
   const importedIds = new Set(identifiableAnimals.map((animal) => animal.id));
   const flagRes = applyImportConflictAttentionFlags(merged.snapshot.animals, importedIds);
   const nextSnapshot: WorkspaceSnapshot = withSpeciesHubs({ ...merged.snapshot, animals: flagRes.animals });
+  const orphanPhotoNote = describeOrphanPhotoNote(countOrphanAnimalPhotos(nextSnapshot));
   await ports.replaceSnapshot(nextSnapshot);
-  await ports.reloadFromAdapter();
+  try {
+    await ports.reloadFromAdapter();
+  } catch (err) {
+    try {
+      await ports.replaceSnapshot(currentSnapshot);
+      await ports.reloadFromAdapter();
+    } catch {
+      throw err;
+    }
+    throw new Error(`${err};put back`);
+  }
   const skippedMessage = describeSkippedImportedAnimals(skipped.length);
-  const notes = joinNotes(skippedMessage, warningNote);
+  const notes = joinNotes(skippedMessage, warningNote, orphanPhotoNote);
   surfaceConflictAlert(flagRes, notes, skipped.length);
   return {
     snapshot: nextSnapshot,
@@ -209,4 +236,7 @@ export async function installImportedSnapshot(
       photosMerged: merged.photosMerged,
     },
   };
+  } finally {
+    await pending.c();
+  }
 }

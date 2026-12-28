@@ -160,9 +160,9 @@ export function SpeciesEditorModal({
                       <span className={`block text-xs font-semibold ${INK_TEXT_CLASS}`}>
                         {level}
                         {isDefault && (
-                          <span className={`ml-1 font-normal ${MUTED_TEXT_CLASS}`}>
+                          <>{' '}<span className={`font-normal ${MUTED_TEXT_CLASS}`}>
                             (default)
-                          </span>
+                          </span></>
                         )}
                       </span>
                       <span className={`block ${MUTED_11_CLASS} leading-relaxed`}>

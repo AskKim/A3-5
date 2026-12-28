@@ -30,6 +30,7 @@ export const DEEP_LINKABLE_ROUTE_NAMES = [
   'journal',
   'importExport',
   'settings',
+  'development',
 ] as const;
 
 export type DeepLinkableRouteName = (typeof DEEP_LINKABLE_ROUTE_NAMES)[number];
@@ -57,4 +58,25 @@ export function resolveDeepLinkableRouteName(
     return null;
   }
   return isRouteEnabled && !isRouteEnabled(match) ? null : match;
+}
+
+export interface AppDeepLinkTarget {
+  taskId: string; animalId: string; cageId: string; species: string; route: string;
+  emergencyReset: boolean; hasDeepLink: boolean; isHandoff: boolean;
+}
+
+/** Startup deep-link parser with caps: at most 32 pairs, no control chars, bounded fields. */
+export function parseAppDeepLinkParams(search: string | undefined | null): AppDeepLinkTarget {
+  const capped = (search || '').replace(/^\?/, '').split('&').slice(0, 32).join('&');
+  const map = new URLSearchParams(capped);
+  const clean = (key: string, max: number) =>
+    (map.get(key) || '').replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, max);
+  const taskId = clean('taskId', 128), animalId = clean('animalId', 128);
+  const cageId = clean('cageId', 128), species = clean('species', 80), route = clean('route', 64);
+  return {
+    taskId, animalId, cageId, species, route,
+    emergencyReset: map.get('emergency_reset') === 'true',
+    hasDeepLink: Boolean(taskId || animalId || cageId || species || route),
+    isHandoff: Boolean(animalId && route === 'herd'),
+  };
 }

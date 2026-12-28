@@ -8,7 +8,6 @@
 
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -29,6 +28,7 @@ import { omitHiddenPayloadsPlugin } from './scripts/vite-plugin-omit-hidden-payl
 import { minifyBootAssetsPlugin } from './scripts/vite-plugin-minify-boot-assets.ts';
 import { bootMapPlugin } from './scripts/vite-plugin-boot-map.ts';
 import { promptsProsePlugin } from './scripts/vite-plugin-prompts-prose.ts';
+import { runtimeCacheManifestPlugin } from './scripts/vite-plugin-runtime-cache-manifest.ts';
 import { teamworkDocsPlugin } from './scripts/vite-plugin-teamwork-docs.ts';
 import { VITE_HMR_CLIENT_STUB_SOURCE } from './src/app/devHmrClientStub.ts';
 import { buildPromptsCatalogManifest } from './src/domain/promptsCatalog.ts';
@@ -47,10 +47,17 @@ function previewAllowedHosts(): string[] {
   const fromEnv = process.env.PREVIEW_ALLOWED_HOSTS?.trim();
   const text =
     fromEnv ?? (existsSync('.preview-hosts') ? readFileSync('.preview-hosts', 'utf8') : '');
-  return text
+  const hosts = text
     .split(/[\s,]+/)
     .map((host) => host.trim())
     .filter(Boolean);
+  // Lean AI Studio dev repos carry `.ai-studio-slim-meta.json`; admitting `.run.app` here lets
+  // first boot serve the preview iframe without a manual `.preview-hosts` file, while keeping the
+  // home repo unchanged and preserving the array shape for `__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS`.
+  if (existsSync('.ai-studio-slim-meta.json') && !hosts.includes('.run.app')) {
+    hosts.push('.run.app');
+  }
+  return hosts;
 }
 
 async function collectPromptFiles(
@@ -65,6 +72,9 @@ async function collectPromptFiles(
       const fullPath = path.join(dir, entry.name);
       const relativePath = `${relativePrefix}/${entry.name}`;
       if (entry.isDirectory()) {
+        // The preflight step library (and its gitignored sweep reports) is tooling for a sweep,
+        // not published keeper prompts: it stays out of the Prompts Directory manifest.
+        if (relativePath === 'prompts/preflight/uni') return;
         await collectPromptFiles(fullPath, relativePath, filesByPath);
         return;
       }
@@ -501,9 +511,13 @@ function dropUnreferencedSqliteProxyAssetPlugin(): Plugin {
     generateBundle(_options, bundle) {
       const chunks = Object.values(bundle).filter((item) => item.type === 'chunk');
       for (const [fileName, output] of Object.entries(bundle)) {
-        if (output.type !== 'asset' || !/^assets\/sqlite3-opfs-async-proxy-.*\.js$/.test(fileName)) {
-          continue;
-        }
+        if (output.type !== 'asset') continue;
+        const unreferencedProxy = /^assets\/sqlite3-opfs-async-proxy-.*\.js$/.test(fileName);
+        // PREFLIGHT-WARTS R5: the unreferenced hashed @sqlite.org/sqlite-wasm binary is emitted as a
+        // side effect too; the same-origin copy under `sqlite-wasm/` is the only one served, so an
+        // unreferenced hashed copy is dead weight in the gzip total.
+        const unreferencedWasm = /^assets\/sqlite3-.*\.wasm$/.test(fileName);
+        if (!unreferencedProxy && !unreferencedWasm) continue;
         if (!chunks.some((chunk) => chunk.code.includes(fileName))) delete bundle[fileName];
       }
     },
@@ -558,15 +572,6 @@ function buildManifestPlugin(): Plugin {
  * unresolved mismatch next to a deployed copy. This names the same identity a deployment does and
  * flags `dev: true`, so the stamp can label the surface instead of guessing.
  */
-/** Git's answer, or '' when git is unavailable (a packed bundle, a CI image without git). */
-function readGit(...args: string[]): string {
-  try {
-    return execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
-  } catch {
-    return '';
-  }
-}
-
 function devBuildManifestPlugin(identity: BuildIdentity): Plugin {
   return {
     name: 'serve-dev-build-manifest',
@@ -593,6 +598,7 @@ function devBuildManifestPlugin(identity: BuildIdentity): Plugin {
           } catch {
             // version.json is optional here; the stamp falls back to the compiled version.
           }
+          const current = readBuildIdentity();
           res.statusCode = 200;
           res.setHeader('Content-Type', 'application/json; charset=utf-8');
           res.setHeader('Cache-Control', 'no-store');
@@ -604,11 +610,12 @@ function devBuildManifestPlugin(identity: BuildIdentity): Plugin {
                 appVersion,
                 builtAt: new Date().toISOString(),
                 commit: buildIdentityLabel(identity),
-                // The repo as it stands right now, asked of git at request time. The banner in the
-                // shell compares this with the commit compiled into the page, so a working tree
-                // that moved on since the page was built shows "+dirty" instead of looking current.
-                repoHead: readGit('rev-parse', '--short', 'HEAD'),
-                repoDirty: readGit('status', '--porcelain').trim() !== '',
+                // The repo as it stands right now, read by the same helper as the page stamp so both
+                // sides use the same 8-character identity. The banner in the shell compares this
+                // with the commit compiled into the page, so a working tree that moved on since the
+                // page was built shows "+dirty" instead of looking current.
+                repoHead: current.commit,
+                repoDirty: current.dirty,
               },
               null,
               2
@@ -719,6 +726,7 @@ export default defineConfig(() => {
       omitHiddenScreensPlugin({ devPreview }),
       omitHiddenPayloadsPlugin(),
       buildManifestPlugin(),
+      runtimeCacheManifestPlugin(),
       dropUnreferencedSqliteProxyAssetPlugin(),
       // Records which source files each chunk holds, outside `dist/`, for `verify:hidden-boot`.
       bootMapPlugin(),
@@ -745,14 +753,13 @@ export default defineConfig(() => {
         filename: 'sw.ts',
         injectManifest: {
           rollupFormat: 'iife',
-          globPatterns: ['**/*.{js,css,html,ico,png,svg,wasm,woff,woff2}'],
+          // The worker reads `runtime-cache-names.json` from the precache at activate so the prune
+          // works offline; one tiny entry buys per-entry retention of the visit caches.
+          globPatterns: ['**/*.{js,css,html,ico,png,svg,wasm,woff,woff2}', 'runtime-cache-names.json'],
           // Install-UI screenshots are shipped but never fetched by the app, so they are not precached.
           globIgnores: [
             'screenshots/**',
             'social-card.png',
-            // Browser tab icon only; the offline app never reads it, so it stays out of the
-            // precache to keep the unchanged precache ceiling while weight input ships.
-            'favicon.ico',
             // The static privacy page is opened online from Settings and About; it is not a screen
             // the offline app boots, so keeping it out of the precache leaves the install budget unchanged.
             'privacy.html',
@@ -766,6 +773,13 @@ export default defineConfig(() => {
             // app itself never does, so precaching nine plate-sized PNGs would cost the install
             // budget for a picture the service worker can never serve anything from.
             'splash/**',
+            // PREFLIGHT-WARTS R5 budget trim: the Safari mask icon and the PNG favicons are
+            // browser-chrome art fetched when online, never needed for an offline open, so they stay
+            // out. `favicon.ico` stays in the precache: the browser asks for it on reload, and
+            // OFFLINE-FAVICON-1 holds that request at the worker while Manual Offline Mode is on.
+            'mask-icon.svg',
+            'favicon-16x16.png',
+            'favicon-32x32.png',
             // ADMIN-DEV-BULLETPROOF-1: Kim ruled on 2026-12-17 that Admin and Developer have to be
             // reachable even offline and after an update, because a rescue is impossible without
             // them. Her ruling overrides the earlier online-only rule for the Admin cluster
@@ -1069,10 +1083,11 @@ export default defineConfig(() => {
                 // migration, already a lazy chunk the entry reaches by dynamic import, and one whose
                 // static imports already include both the OPFS helpers and the bundle runtime. Same
                 // bytes, no chunk, no edge, no precache entry. The migrator returns without touching
-                // a file unless an older build left bundles behind. The half-write notice core and its
-                // three sentences ride here too, so the notice adds no chunk, precache entry or edge.
+                // a file unless an older build left bundles behind. The half-write notice core rides
+                // here too, so the notice adds no chunk, precache entry or edge. The three sentences
+                // live in `domain-foundations` because the shell's Dismiss-only guard checks them.
                 name: 'speciesMigration',
-                test: /[\\/]src[\\/]domain[\\/](?:speciesMigration|interruptedActionNotice)\.ts$|[\\/]src[\\/]storage[\\/]coldStoreMigration\.ts$|[\\/]src[\\/]hooks[\\/]workspaceStore[\\/]pendingKeeperAction\.ts$/,
+                test: /[\\/]src[\\/]domain[\\/]speciesMigration\.ts$|[\\/]src[\\/]storage[\\/]coldStoreMigration\.ts$|[\\/]src[\\/]hooks[\\/]workspaceStore[\\/]pendingKeeperAction\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 14,
               },
@@ -1108,13 +1123,31 @@ export default defineConfig(() => {
                 name: 'storage-sync',
                 // The engine cross-tab lock matches its physical path and `@engine/*` outside `src/engine/`
                 // (V4 B7), so extraction cannot rebuild the storage chunk cycle.
-                test: /[\\/]src[\\/]storage[\\/](?:localSyncChannels|localSyncFolderHandles|cloudAppFolderSync|passphraseCrypto)\.ts$|(?:^|[\\/])@?engine[\\/]storage[\\/]crossTabSync\.ts$/,
+                test: /[\\/]src[\\/]storage[\\/](?:localSyncChannels|localSyncFolderHandles|cloudAppFolderSyncClientState|browserCachePurge|passphraseCrypto)\.ts$|(?:^|[\\/])@?engine[\\/]storage[\\/]crossTabSync\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 13,
               },
               {
                 name: 'domain-backups',
-                test: /[\\/]src[\\/]domain[\\/](syncAndExports|syncExportBuilders|backupVault|backupVaultMerge)\.ts$/,
+                // The backup file transfer unit loads lazily from the store; it rides with the backup
+                // domain chunk so it adds no chunk, no precache entry and no boot byte.
+                test: /[\\/]src[\\/]hooks[\\/]workspaceStore[\\/]backupFileTransferUnits\.ts$|[\\/]src[\\/]domain[\\/](syncAndExports|syncExportBuilders|backupVault|backupVaultMerge)\.ts$/,
+                includeDependenciesRecursively: false,
+                priority: 12,
+              },
+              {
+                // Restore inspection calls only `analyzeWorkspaceDataHealth`; it rides with the lazy
+                // `archiveInspector` chunk instead of the sample herd and purge modules.
+                name: 'archiveInspector',
+                test: /[\\/]src[\\/]domain[\\/](?:archiveInspector|dataHealthCheck)\.ts$/,
+                includeDependenciesRecursively: false,
+                priority: 12,
+              },
+              {
+                // The support bundle builder, its text half and the tiny timestamp slug ride in one
+                // lazy chunk, so a bundle with no data loads neither backup chunk.
+                name: 'supportBundle',
+                test: /[\\/]src[\\/]domain[\\/](?:supportBundle|supportBundleText|backupTimestampSlug)\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 12,
               },
@@ -1171,20 +1204,24 @@ export default defineConfig(() => {
                 // `SampleParentWarning` rides here too: five lazy creation doors import it, and left
                 // alone it is its own chunk and precache entry for under a KiB of warning. Every
                 // door already loads this chunk, so grouping adds no chunk, entry or boot byte.
+                // `settings-sync/settingsClasses.ts` is imported by `SettingsRouteView`,
+                // `HealthReferencePanel` and the entry chunk, so left alone rolldown makes a
+                // standalone `settingsClasses` chunk (+1 audit chunk over the 138 ceiling). All
+                // three importers already load `DialogShell`, so grouping it here adds no chunk,
+                // no precache entry and no static edge.
                 name: 'DialogShell',
-                test: /[\\/]src[\\/]components[\\/](?:DialogShell|SampleParentWarning)\.tsx$|[\\/]src[\\/]app[\\/]ports[\\/]storageStress\.ts$|[\\/]src[\\/]app[\\/]adminQuickAddPack\.ts$|[\\/]src[\\/]domain[\\/]storageStress\.ts$/,
+                test: /[\\/]src[\\/]components[\\/](?:DialogShell|SampleParentWarning|TopMenu|PwaInstallBanner|InstallTapNotice)\.tsx$|[\\/]src[\\/]components[\\/]settings-sync[\\/]settingsClasses\.ts$|[\\/]src[\\/]app[\\/]ports[\\/]storageStress\.ts$|[\\/]src[\\/]app[\\/]adminQuickAddPack\.ts$|[\\/]src[\\/]domain[\\/]storageStress\.ts$$/,
                 includeDependenciesRecursively: false,
                 priority: 13,
               },
               {
-                // The sample herd, its purge tool and the database health analyzer: lazy-only code.
-                // Every door to them is an `await import()` (Getting Started, Reload Sample Data,
-                // Diagnostics, the pre-restore inspector), so this chunk loads only when a keeper
-                // opens one of those screens. Before this split the three modules rode in the booted
-                // `domain-foundations` chunk, which left the boot ceiling with no room for new sample
-                // content; after it boot pays nothing for them.
+                // The sample herd and its purge tool: lazy-only code. Every door to them is an
+                // `await import()` (Getting Started, Reload Sample Data), so this chunk loads only
+                // when a keeper opens one of those screens. The database health analyzer is NOT
+                // here: restore inspection calls only `analyzeWorkspaceDataHealth`, so it rides
+                // with the lazy `archiveInspector` chunk instead of the sample herd.
                 name: 'sample-tools',
-                test: /[\\/]src[\\/]domain[\\/](sampleData|sampleDataPurge|dataHealthCheck)\.ts$/,
+                test: /[\\/]src[\\/]domain[\\/](sampleData|sampleDataPurge)\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 12,
               },
@@ -1249,7 +1286,21 @@ export default defineConfig(() => {
                 // edges and one boot chunk after SEAM-11-2 routed every GC display through it.
                 // The engine modules match both their physical path and `@engine/*` outside `src/engine/`
                 // (V4 B7), so extraction cannot hoist extra boot chunks.
-                test: /(?:^|[\\/])src[\\/]domain[\\/](models|pedigreeCalculator|animalConflicts|taskMaster|journal|judgeNotebook|mileageTaxLog|backupStatus|cloudAppFolderSync|grandChampionLabel|deepLinkRoutes)\.ts$|(?:^|[\\/])src[\\/]utils[\\/]loopbackOAuthRedirect\.ts$|(?:^|[\\/])@?engine[\\/]render[\\/]htmlDocument\.ts$|(?:^|[\\/])@?engine[\\/]primitives[\\/](?:appConfig|genericSync)\.ts$|(?:^|[\\/])@?engine[\\/]binaryEncoding\.ts$|(?:^|[\\/])src[\\/]app[\\/](?:ModuleHider|moduleHiderIds|contentPluginManifest|appConfig\.interface)\.ts$/, 
+                // `domain/routePaths` joins its dependency `domain/deepLinkRoutes` here: adding
+                // `staticFileHrefFor` to the footer and `DeveloperRescueLink` made rolldown hoist
+                // the 812 B helper into its own boot chunk (`routePaths`), even though boot already
+                // loads `deepLinkRoutes` in this chunk. Grouping adds zero bytes and removes 1 chunk.
+                // `domain/interruptedActionNotice` joins because the shell's Dismiss-only guard
+                // checks the notice sentences; grouping here keeps the exact check chunk-free.
+                // `domain/backupIntegrity` joins because the lazy backup-file-transfer unit and the
+                // statically loaded syncAndExports both read its seal check; left alone it hoisted
+                // into a 19th boot chunk for bytes boot already loads.
+                // `domain/workspaceBackupHeader` and `domain/vaultKindLabels` join so the recovery
+                // modal's small header and kind-label helpers share this chunk instead of loading
+                // the full backup reader or vault, and without adding a chunk or edge.
+                // `domain/formatTags` joins because both the boot chunk and the backup reader now
+                // read the format-tag matcher; left alone it became a shared boot chunk.
+                test: /(?:^|[\\/])src[\\/]domain[\\/](models|pedigreeCalculator|animalConflicts|taskMaster|journal|judgeNotebook|mileageTaxLog|backupStatus|backupIntegrity|interruptedActionNotice|cloudAppFolderSync|vaultKindLabels|workspaceBackupHeader|formatTags|grandChampionLabel|deepLinkRoutes|routePaths)\.ts$|(?:^|[\\/])src[\\/]utils[\\/]loopbackOAuthRedirect\.ts$|(?:^|[\\/])@?engine[\\/]render[\\/]htmlDocument\.ts$|(?:^|[\\/])@?engine[\\/]primitives[\\/](?:appConfig|genericSync)\.ts$|(?:^|[\\/])@?engine[\\/]binaryEncoding\.ts$|(?:^|[\\/])src[\\/]app[\\/](?:ModuleHider|moduleHiderIds|contentPluginManifest|appConfig\.interface)\.ts$/, 
                 includeDependenciesRecursively: false,
                 priority: 11,
               },

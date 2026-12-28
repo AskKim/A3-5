@@ -20,11 +20,9 @@
  *   and armed multi-step phrase-gated destructive operations (`destructiveArmed`).
  */
 
-/** One paint before a heavy write, so a phone shows the busy note instead of a frozen screen. */
-const afterPaint = () =>
-  new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
-
+import { CLASSES } from './development/developmentClasses';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { afterPaint } from '@utils/browserUiHelpers';
 import { evaluateWorkloadForTier, getTierStoragePolicy } from '../domain/deviceCapability';
 import { formatByteSizePure } from '../domain/imageOptimizationSpec';
 import { formatTimestampedBackupSlug, generateWorkspaceBackupJsonChunks } from '../domain/syncAndExports';
@@ -33,9 +31,11 @@ import { computeSnapshotCollectionFootprint, createDefaultSubunitOpenMap, DEVELO
 import { CapabilityMatrix } from './development/CapabilityMatrix';
 import { ConsoleWorkspaceTabs } from './development/ConsoleWorkspaceTabs';
 import { DevelopmentHeader } from './development/DevelopmentHeader';
+import { ReadOnlySafeModePanel } from './development/ReadOnlySafeModePanel';
 import { HostTelemetryStrip } from './development/HostTelemetryStrip';
 import { LogsSupportWorkspace } from './development/LogsSupportWorkspace';
 import { MaintenanceWorkspace } from './development/MaintenanceWorkspace';
+import { RescueBundlePanel } from './development/RescueBundlePanel';
 import { RuntimeSyncWorkspace } from './development/RuntimeSyncWorkspace';
 import { buildBrowserMatrixEntries } from './development/runtimeBrowserMatrix';
 import { StorageWorkspace } from './development/StorageWorkspace';
@@ -44,8 +44,9 @@ import { usePlatformBridge } from '@app/PlatformBridgeContext';
 import type { PlatformDiagnosticEvent } from '@engine/bridge/index';
 import { getPausedBackgroundJobs, PausedBackgroundJob, subscribePausedBackgroundJobs } from '../app/ports/backgroundFreezeCoordinator';
 import { getDiagnosticsPort } from '../app/ports/diagnostics';
+import { isModulePanelOn } from '../app/moduleHiderIds';
 import { detectCurrentBrowserCompatibility } from '../app/ports/deviceCapabilityDetector';
-import { getCurrentTabId, loadAllSyncConflictsFromIdb, loadAllSyncOperationsFromIdb } from '../app/ports/localSyncChannels';
+import { getCurrentTabId, loadAllSyncConflictsFromIdb, loadAllSyncOperationsFromIdb, subscribeCrossTabDbCommits } from '../app/ports/localSyncChannels';
 import { terminateIdleArchiveWorker } from '../app/ports/offThreadWorkerClient';
 import type {
   OpfsNamespacesInspectionReport,
@@ -58,6 +59,7 @@ import { getTrackedActiveResourceCounts, probeBroadcastChannelSupport, probeLoca
 import { DiagnosticQuotaPreflightResult, isStandalonePwa, useConnectivityStatus, verifyStorageQuotaForDiagnosticAction } from '../app/ports/storageProtection';
 import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { downloadTextChunks } from '@utils/webFileActions';
+import { staticFileHrefFor } from '@domain/routePaths';
 
 
 export function DevelopmentScreen({
@@ -240,22 +242,39 @@ export function DevelopmentScreen({
   }, [refreshOpfsInspector, opfsVaultBackups.length]);
 
   useEffect(() => {
-    if (syncOperationsProp !== undefined) {
+    if (syncOperationsProp && syncOperationsProp.length > 0) {
       setLiveSyncOps(syncOperationsProp);
     }
-    if (syncConflictsProp !== undefined) {
+    if (syncConflictsProp && syncConflictsProp.length > 0) {
       setLiveSyncConflicts(syncConflictsProp);
     }
   }, [syncOperationsProp, syncConflictsProp]);
 
   useEffect(() => {
-    if (
-      (activeTab === 'runtime' || activeTab === 'all' || subunitOpen.sync_outbox) &&
-      (liveSyncOps === null || liveSyncConflicts === null)
-    ) {
+    void refreshSyncCounters();
+    const timers: number[] = [];
+    const refresh = () => {
+      void refreshSyncCounters();
+    };
+    const refreshAfterCommit = () => {
+      refresh();
+      // The outbox append trails the database commit event; read again after it settles.
+      timers.push(window.setTimeout(refresh, 400));
+    };
+    const unsubscribe = subscribeCrossTabDbCommits(refreshAfterCommit);
+    window.addEventListener('focus', refresh);
+    return () => {
+      unsubscribe();
+      window.removeEventListener('focus', refresh);
+      timers.forEach((timer) => window.clearTimeout(timer));
+    };
+  }, [refreshSyncCounters]);
+
+  useEffect(() => {
+    if (activeTab === 'runtime' || activeTab === 'all' || subunitOpen.sync_outbox) {
       void refreshSyncCounters();
     }
-  }, [activeTab, liveSyncOps, liveSyncConflicts, refreshSyncCounters, subunitOpen.sync_outbox]);
+  }, [activeTab, subunitOpen.sync_outbox, refreshSyncCounters]);
 
   useEffect(() => {
     const unsubJobs = subscribePausedBackgroundJobs((jobs) => setPausedJobs(jobs));
@@ -583,7 +602,7 @@ export function DevelopmentScreen({
   };
 
   return (
-    <div className="space-y-5 min-w-0 max-w-full">
+    <div className="t space-y-5 min-w-0 max-w-full">
       {/* Top Console Header (no redundant link cards duplicated below) */}
       <DevelopmentHeader
         engineName={engineName}
@@ -596,6 +615,8 @@ export function DevelopmentScreen({
         handleToggleAllPanels={handleToggleAllPanels}
         liveResourceSnapshot={liveResourceSnapshot}
       />
+
+      <ReadOnlySafeModePanel />
 
       {/* 4-Column Host Telemetry Strip (Collapsible) */}
       <HostTelemetryStrip
@@ -633,6 +654,15 @@ export function DevelopmentScreen({
         setLastSingleTab={setLastSingleTab}
         unresolvedConflictCount={unresolvedConflictCount}
       />
+
+      {/* One-tap Rescue Bundle, owned by the hidden `rescue-bundle` module. */}
+      {isModulePanelOn('rescue-bundle') && (
+        <RescueBundlePanel
+          snapshot={snapshot}
+          storageStatus={storageStatus}
+          engineName={engineName}
+        />
+      )}
 
       {/* WORKSPACE 1: STORAGE & OPFS */}
       {showStorageTab && (
@@ -753,22 +783,36 @@ export function DevelopmentScreen({
       )}
 
       {/* Extensible External Schema Registry */}
-      <div className="border-t border-[var(--workspace-border)] pt-4 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className={`${CLASSES.p} pt-4 space-y-3`}>
+        <div className={`flex flex-wrap ${CLASSES.r} gap-2`}>
           <div>
-            <h3 className="text-xs font-semibold text-[var(--workspace-ink)]">
+            <h3 className={`text-xs ${CLASSES.e}`}>
               Extensible External Schema Registry
             </h3>
-            <p className="text-[11px] text-[var(--workspace-muted)]">
+            <p className={CLASSES.c}>
               Pure TypeScript descriptors in{' '}
               <code className="font-mono">src/domain/exporters/registry.ts</code> allow future
               external platform templates to drop in with zero UI rewrites.
             </p>
           </div>
-          <span className="font-mono text-[11px] text-[var(--workspace-muted)]">
+          <span className={`font-mono ${CLASSES.c}`}>
             All built-in schemas ready
           </span>
         </div>
+      </div>
+
+      {/* Privacy Policy box — footer-like, at page bottom; tidy into Developer cleanup later. */}
+      <div className="rounded-2xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-4">
+        <h3 className="text-sm font-bold text-[var(--workspace-ink)]">Privacy Policy</h3>
+        <p className="mt-1 text-xs text-[var(--workspace-muted)]">
+          Your records stay on your device. What we do with data, in plain language.
+        </p>
+        <a
+          href={staticFileHrefFor('privacy.html', import.meta.env.BASE_URL || '/')}
+          className="mt-2 inline-flex items-center min-h-[44px] text-sm font-semibold text-[var(--workspace-ink)] underline underline-offset-2"
+        >
+          Read the Privacy Policy
+        </a>
       </div>
     </div>
   );

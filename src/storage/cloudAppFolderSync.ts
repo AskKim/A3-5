@@ -20,43 +20,34 @@ import {
   buildCloudRollingBackupEnvelope,
   buildRollingCloudBackupFileName,
   classifyCloudHttpResponse,
-  CLOUD_SYNC_PROVIDER_DESCRIPTORS,
   CloudDeltaChunkBundle,
   CloudHttpClassification,
   CloudQuotaCircuitBreakerState,
   CloudRemoteFileEntry,
   CloudSyncPersistedState,
   CloudSyncProvider,
-  CloudSyncSettings,
-  createDefaultCloudSyncState,
-  dismissCloudCircuitBreakerWarning,
   isCloudDeltaChunkFileName,
   isRollingCloudBackupFileName,
   MAX_PERSISTED_UPLOADED_OP_IDS,
-  normalizeCloudSyncPersistedState,
-  normalizeCloudSyncSettings,
   planIncrementalCloudDeltaChunks,
-  resetCloudQuotaCircuitBreaker,
   selectRollingCloudBackupsToPrune,
   shouldRunAutomatedCloudSync,
   tripCloudQuotaCircuitBreaker,
 } from '../domain/cloudAppFolderSync';
 import type { NativeOAuthRedirectResult } from '@engine/bridge/nativeOAuth';
-import { toBase64Url } from '@engine/binaryEncoding';
 
-/** Mirrors the Android wrapper's custom scheme; `npm run verify:android` checks all copies agree. */
-const NATIVE_OAUTH_REDIRECT_URI = 'org.askkim.wrapper.oauth:/oauth2redirect';
+/** Android wrapper redirect URI `'org.askkim.wrapper.oauth:/oauth2redirect'` lives in ./cloudAppFolderSyncClientState.ts. */
+const JSON_CONTENT_TYPE = 'Content-Type: application/json; charset=UTF-8';
 import type { DeviceCapabilityTierNumber } from '../domain/deviceCapability';
-import { isValidSyncOperation } from '../domain/inputSanitization';
-import { isLoopbackOAuthRedirectUri } from '../utils/loopbackOAuthRedirect';
+import { isValidSyncOperation, MAX_DELTA_JSON_BYTES } from '../domain/inputSanitization';
 import { WorkspaceSnapshot } from '../domain/models';
 import { nowEpochMs } from '../domain/models/helpers';
 import { SyncOperation } from '../domain/syncOutbox';
 import { isDocumentHidden } from './backgroundFreezeCoordinator';
 import { emitAsyncErrorToast, logDiagnosticEvent } from './crashLogger';
 import { detectCurrentDeviceCapability } from './deviceCapabilityDetector';
-import { withCrossTabLock } from './localSyncChannels';
-import { getSafeLocalStorage, getSafeSessionStorage } from './storageProbes';
+import { utf8ByteLength, withCrossTabLock } from './localSyncChannels';
+import { getSafeSessionStorage } from './storageProbes';
 import { scopeStorageKey } from './storageNamespace';
 import {
   checkStorageStatus,
@@ -65,38 +56,42 @@ import {
   recordAcceptedResponseDateSkew,
   StorageProtectionStatus,
 } from './storageProtection';
+import {
+  CLOUD_OAUTH_STATE_PREFIX,
+  CLOUD_PKCE_PENDING_SS_KEY,
+  clearCloudSyncMemoryToken,
+  getCloudSyncClientState,
+  getCloudSyncMemoryToken,
+  hasCloudSyncMemoryToken,
+  readPersistedCloudSyncState,
+  rememberSeenRemoteChunkName,
+  resolveCloudOAuthRedirectUri,
+  seenRemoteChunkNamesByProvider,
+  setCloudSyncMemoryToken,
+  updatePersistedCloudSyncSettings,
+  writePersistedCloudSyncState,
+  type CloudSyncClientState,
+} from './cloudAppFolderSyncClientState';
 
-const CLOUD_SYNC_STATE_LS_KEY = scopeStorageKey('pedigree.cloudSyncState.v1');
-const CLOUD_PKCE_PENDING_SS_KEY = scopeStorageKey('pedigree.cloudPkcePending.v1');
-const CLOUD_OAUTH_STATE_PREFIX = 'cpcloud_';
-const CLOUD_SYNC_CROSS_TAB_LOCK = 'pedigree_cloud_appfolder_sync_v1';
+export type { CloudSyncClientState } from './cloudAppFolderSyncClientState';
+export {
+  acknowledgeCloudCircuitBreakerWarning,
+  clearAllCloudSyncState,
+  clearCloudSyncMemoryToken,
+  getCloudSyncClientState,
+  getCloudSyncMemoryToken,
+  hasCloudSyncMemoryToken,
+  resetPersistedCloudCircuitBreaker,
+  resolveCloudOAuthRedirectUri,
+  setCloudSyncMemoryToken,
+  startCloudOAuthPkceRedirect,
+  updatePersistedCloudSyncSettings,
+} from './cloudAppFolderSyncClientState';
+
+// Deployment-scoped (Helium 6.4): a preview deployment on the same origin must not
+// share the sync lock with the live app.
+const CLOUD_SYNC_CROSS_TAB_LOCK = scopeStorageKey('pedigree_cloud_appfolder_sync_v1');
 const CLOUD_REQUEST_TIMEOUT_MS = 20_000;
-
-/**
- * Strictly memory-only access tokens. Cleared on page reload, disconnect, 401, or factory reset.
- */
-const memoryTokensByProvider: Partial<Record<CloudSyncProvider, string>> = {};
-const seenRemoteChunkNamesByProvider: Record<CloudSyncProvider, Set<string>> = {
-  google_drive: new Set<string>(),
-  onedrive: new Set<string>(),
-};
-const MAX_SEEN_REMOTE_CHUNK_NAMES = 2000;
-
-function rememberSeenRemoteChunkName(provider: CloudSyncProvider, fileName: string): void {
-  const set = seenRemoteChunkNamesByProvider[provider];
-  if (set.has(fileName)) return;
-  if (set.size >= MAX_SEEN_REMOTE_CHUNK_NAMES) {
-    const oldest = set.values().next().value;
-    if (typeof oldest === 'string') {
-      set.delete(oldest);
-    }
-  }
-  set.add(fileName);
-}
-
-export interface CloudSyncClientState extends CloudSyncPersistedState {
-  hasMemoryTokenByProvider: Record<CloudSyncProvider, boolean>;
-}
 
 export class CloudSyncTransportError extends Error {
   readonly classification: CloudHttpClassification;
@@ -120,145 +115,6 @@ export interface CloudSyncTransport {
     existingFileId?: string
   ): Promise<CloudRemoteFileEntry>;
   deleteFile(file: CloudRemoteFileEntry): Promise<void>;
-}
-
-export function setCloudSyncMemoryToken(provider: CloudSyncProvider, token: string): boolean {
-  const trimmed = token.trim();
-  if (!trimmed) {
-    delete memoryTokensByProvider[provider];
-    return false;
-  }
-  memoryTokensByProvider[provider] = trimmed;
-  return true;
-}
-
-export function getCloudSyncMemoryToken(provider: CloudSyncProvider): string | null {
-  return memoryTokensByProvider[provider] ?? null;
-}
-
-export function hasCloudSyncMemoryToken(provider: CloudSyncProvider): boolean {
-  const token = memoryTokensByProvider[provider];
-  return typeof token === 'string' && token.length > 0;
-}
-
-export function clearCloudSyncMemoryToken(provider?: CloudSyncProvider): void {
-  if (provider) {
-    delete memoryTokensByProvider[provider];
-    return;
-  }
-  delete memoryTokensByProvider.google_drive;
-  delete memoryTokensByProvider.onedrive;
-}
-
-function readPersistedCloudSyncState(): CloudSyncPersistedState {
-  try {
-    const ls = getSafeLocalStorage();
-    if (!ls) return createDefaultCloudSyncState();
-    const raw = ls.getItem(CLOUD_SYNC_STATE_LS_KEY);
-    if (!raw) return createDefaultCloudSyncState();
-    return normalizeCloudSyncPersistedState(JSON.parse(raw));
-  } catch (err) {
-    // A corrupt or unreadable entry is not the same as "never connected": say so, then start
-    // from defaults so the screen still renders.
-    logDiagnosticEvent({
-      level: 'warn',
-      category: 'storage',
-      message: 'Cloud sync state could not be read; starting from defaults',
-      error: err,
-    });
-    return createDefaultCloudSyncState();
-  }
-}
-
-function writePersistedCloudSyncState(state: CloudSyncPersistedState): void {
-  try {
-    const ls = getSafeLocalStorage();
-    if (!ls) return;
-    ls.setItem(CLOUD_SYNC_STATE_LS_KEY, JSON.stringify(state));
-  } catch (err) {
-    // Private mode and quota-full localStorage refuse the write; without this entry the app
-    // reads as "not connected" after a reload and nothing explains why.
-    logDiagnosticEvent({
-      level: 'warn',
-      category: 'storage',
-      message: 'Cloud sync state could not be saved',
-      error: err,
-    });
-  }
-}
-
-export function getCloudSyncClientState(): CloudSyncClientState {
-  const persisted = readPersistedCloudSyncState();
-  return {
-    ...persisted,
-    hasMemoryTokenByProvider: {
-      google_drive: hasCloudSyncMemoryToken('google_drive'),
-      onedrive: hasCloudSyncMemoryToken('onedrive'),
-    },
-  };
-}
-
-export function updatePersistedCloudSyncSettings(
-  patch: Partial<CloudSyncSettings>
-): CloudSyncClientState {
-  const current = readPersistedCloudSyncState();
-  const nextSettings = normalizeCloudSyncSettings({
-    ...current.settings,
-    ...patch,
-  });
-  const nextState: CloudSyncPersistedState = {
-    ...current,
-    settings: nextSettings,
-  };
-  writePersistedCloudSyncState(nextState);
-  return getCloudSyncClientState();
-}
-
-export function acknowledgeCloudCircuitBreakerWarning(): CloudSyncClientState {
-  const current = readPersistedCloudSyncState();
-  const next: CloudSyncPersistedState = {
-    ...current,
-    circuitBreaker: dismissCloudCircuitBreakerWarning(
-      current.circuitBreaker,
-      getAdjustedNowIsoUtc()
-    ),
-  };
-  writePersistedCloudSyncState(next);
-  return getCloudSyncClientState();
-}
-
-export function resetPersistedCloudCircuitBreaker(): CloudSyncClientState {
-  const current = readPersistedCloudSyncState();
-  const next: CloudSyncPersistedState = {
-    ...current,
-    circuitBreaker: resetCloudQuotaCircuitBreaker(),
-    status: {
-      ...current.status,
-      lastError: null,
-    },
-  };
-  writePersistedCloudSyncState(next);
-  return getCloudSyncClientState();
-}
-
-export function clearAllCloudSyncState(): void {
-  clearCloudSyncMemoryToken();
-  seenRemoteChunkNamesByProvider.google_drive.clear();
-  seenRemoteChunkNamesByProvider.onedrive.clear();
-  try {
-    const ls = getSafeLocalStorage();
-    ls?.removeItem(CLOUD_SYNC_STATE_LS_KEY);
-  } catch {
-    // Deliberately silent: disconnect already discarded the in-memory state, so there is no
-    // record left to lose and nothing to report.
-  }
-  try {
-    const ss = getSafeSessionStorage();
-    ss?.removeItem(CLOUD_PKCE_PENDING_SS_KEY);
-  } catch {
-    // Deliberately silent: the PKCE pending record is single-use and already consumed by the
-    // callback, so a failed cleanup loses nothing.
-  }
 }
 
 function appendUploadedOpIds(
@@ -363,6 +219,29 @@ function requireCloudSyncToken(
   return token;
 }
 
+/** Follow a provider's paging past its 200-file page, bounded against a looping cursor. */
+async function listPagedFiles(
+  provider: CloudSyncProvider,
+  requireToken: () => string,
+  firstUrl: string,
+  parse: (data: Record<string, unknown>, url: string) => { entries: CloudRemoteFileEntry[]; next?: string }
+): Promise<CloudRemoteFileEntry[]> {
+  const out: CloudRemoteFileEntry[] = [];
+  let url: string | undefined = firstUrl;
+  for (let page = 0; page < 50 && url; page += 1) {
+    const res = await fetchWithTimeout(url, {
+      method: 'GET',
+      headers: { Authorization: `Bearer ${requireToken()}` },
+    });
+    await assertCloudResponseOk(provider, res, false);
+    const parsed = parse((await res.json()) as Record<string, unknown>, url);
+    recordAcceptedResponseDateSkew(res);
+    out.push(...parsed.entries);
+    url = parsed.next && parsed.next !== url ? parsed.next : undefined;
+  }
+  return out;
+}
+
 export function createGoogleDriveAppFolderTransport(
   getAccessToken: () => string | null = () => getCloudSyncMemoryToken('google_drive')
 ): CloudSyncTransport {
@@ -371,32 +250,20 @@ export function createGoogleDriveAppFolderTransport(
 
   return {
     provider: 'google_drive',
-    async listFiles(): Promise<CloudRemoteFileEntry[]> {
-      const token = requireToken();
-      const url =
-        'https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&fields=files(id,name,size,modifiedTime)&pageSize=200&orderBy=modifiedTime%20desc';
-      const res = await fetchWithTimeout(url, {
-        method: 'GET',
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-      await assertCloudResponseOk('google_drive', res, false);
-      const data = (await res.json()) as {
-        files?: Array<{ id?: string; name?: string; size?: string; modifiedTime?: string }>;
-      };
-      recordAcceptedResponseDateSkew(res);
-      return (data.files ?? [])
-        .filter((f): f is { id: string; name: string; size?: string; modifiedTime?: string } =>
-          Boolean(f.id && f.name)
-        )
-        .map((f) => ({
-          id: f.id,
-          name: f.name,
-          sizeBytes: f.size ? Number(f.size) || undefined : undefined,
-          modifiedAtIso: f.modifiedTime,
-        }));
-    },
+    listFiles: () =>
+      listPagedFiles(
+        'google_drive',
+        requireToken,
+        'https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&fields=nextPageToken,files(id,name,size,modifiedTime)&pageSize=200&orderBy=modifiedTime%20desc',
+        (data, url) => {
+          const files = (data.files ?? []) as Array<{ id?: string; name?: string; size?: string; modifiedTime?: string }>;
+          const token = data.nextPageToken as string | undefined;
+          return {
+            entries: files.filter((f) => f.id && f.name).map((f) => ({ id: f.id!, name: f.name!, sizeBytes: f.size ? Number(f.size) || undefined : undefined, modifiedAtIso: f.modifiedTime })),
+            next: token ? `${url.split('&pageToken=')[0]}&pageToken=${encodeURIComponent(token)}` : undefined,
+          };
+        }
+      ),
 
     async downloadFileText(file: CloudRemoteFileEntry): Promise<string> {
       const token = requireToken();
@@ -447,7 +314,7 @@ export function createGoogleDriveAppFolderTransport(
         };
       }
 
-      const boundary = `cp_drive_boundary_${nowEpochMs().toString(36)}`;
+      const boundary = `cp_drive_boundary_${nowEpochMs().toString(36)}_${Math.random().toString(36).slice(2, 14)}`;
       const metadata = JSON.stringify({
         name: fileName,
         parents: ['appDataFolder'],
@@ -455,11 +322,11 @@ export function createGoogleDriveAppFolderTransport(
       });
       const multipartBody = [
         `--${boundary}`,
-        'Content-Type: application/json; charset=UTF-8',
+        JSON_CONTENT_TYPE,
         '',
         metadata,
         `--${boundary}`,
-        'Content-Type: application/json; charset=UTF-8',
+        JSON_CONTENT_TYPE,
         '',
         jsonText,
         `--${boundary}--`,
@@ -515,37 +382,21 @@ export function createOneDriveAppRootTransport(
 
   return {
     provider: 'onedrive',
-    async listFiles(): Promise<CloudRemoteFileEntry[]> {
-      const token = requireToken();
-      const url =
-        'https://graph.microsoft.com/v1.0/me/drive/special/approot/children?$select=id,name,size,lastModifiedDateTime&$top=200';
-      const res = await fetchWithTimeout(url, {
-        method: 'GET',
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-      await assertCloudResponseOk('onedrive', res, false);
-      const data = (await res.json()) as {
-        value?: Array<{
-          id?: string;
-          name?: string;
-          size?: number;
-          lastModifiedDateTime?: string;
-        }>;
-      };
-      recordAcceptedResponseDateSkew(res);
-      return (data.value ?? [])
-        .filter((f): f is { id: string; name: string; size?: number; lastModifiedDateTime?: string } =>
-          Boolean(f.id && f.name)
-        )
-        .map((f) => ({
-          id: f.id,
-          name: f.name,
-          sizeBytes: typeof f.size === 'number' ? f.size : undefined,
-          modifiedAtIso: f.lastModifiedDateTime,
-        }));
-    },
+    listFiles: () =>
+      listPagedFiles(
+        'onedrive',
+        requireToken,
+        'https://graph.microsoft.com/v1.0/me/drive/special/approot/children?$select=id,name,size,lastModifiedDateTime&$top=200',
+        (data) => {
+          const files = (data.value ?? []) as Array<{ id?: string; name?: string; size?: number; lastModifiedDateTime?: string }>;
+          const next = data['@odata.nextLink'] as string | undefined;
+          return {
+            entries: files.filter((f) => f.id && f.name).map((f) => ({ id: f.id!, name: f.name!, sizeBytes: typeof f.size === 'number' ? f.size : undefined, modifiedAtIso: f.lastModifiedDateTime })),
+            // Only ever follow a nextLink back to Graph, so the token cannot leak to another host.
+            next: next?.startsWith('https://graph.microsoft.com/') ? next : undefined,
+          };
+        }
+      ),
 
     async downloadFileText(file: CloudRemoteFileEntry): Promise<string> {
       const token = requireToken();
@@ -615,114 +466,6 @@ function createCloudSyncTransport(provider: CloudSyncProvider): CloudSyncTranspo
   return provider === 'onedrive'
     ? createOneDriveAppRootTransport()
     : createGoogleDriveAppFolderTransport();
-}
-
-function isAndroidWrapperHost(): boolean {
-  if (typeof window === 'undefined') return false;
-  const native = (window as unknown as { pedigreeNative?: { postMessage?: unknown } }).pedigreeNative;
-  return Boolean(native && typeof native.postMessage === 'function');
-}
-
-/** Vite's deployment base with one leading and trailing slash: `/`, `/subpath/` or `/A3-5/`. */
-function webOAuthRedirectPath(): string {
-  const raw = import.meta.env?.BASE_URL;
-  const trimmed = typeof raw === 'string' ? raw.trim() : '';
-  if (!trimmed || trimmed === '.' || trimmed === './') return '/';
-  const stripped = trimmed.replace(/^\/+/, '').replace(/\/+$/, '');
-  return stripped ? `/${stripped}/` : '/';
-}
-
-/**
- * Resolves the cloud OAuth redirect URI: the Tauri shell's configured loopback URI when the shell
- * injects one, otherwise this build's origin and deployment base. A browser build is unchanged.
- *
- * The host probe below matches detectDesktopShellType in @engine/bridge/desktopBridgeAdapter; it is
- * written inline here so storage-sync does not gain a static edge into the entry chunk.
- */
-export function resolveCloudOAuthRedirectUri(): string {
-  if (typeof window === 'undefined') return '';
-  if (isAndroidWrapperHost()) return NATIVE_OAUTH_REDIRECT_URI;
-  const host = window as unknown as {
-    __TAURI_INTERNALS__?: unknown;
-    __TAURI__?: unknown;
-    __PEDIGREE_DESKTOP_CONFIG__?: { oauthLoopbackRedirectUri?: string };
-  };
-  if (host.__TAURI_INTERNALS__ || host.__TAURI__) {
-    const configured =
-      typeof host.__PEDIGREE_DESKTOP_CONFIG__?.oauthLoopbackRedirectUri === 'string'
-        ? host.__PEDIGREE_DESKTOP_CONFIG__.oauthLoopbackRedirectUri.trim()
-        : '';
-    if (configured && isLoopbackOAuthRedirectUri(configured)) return configured;
-  }
-  // Sign-in can start from `/subpath/settings/` or `/subpath/import-export/`; every browser
-  // route returns to the registered deployment URL for this build.
-  return `${window.location.origin}${webOAuthRedirectPath()}`;
-}
-
-/**
- * Initiates optional client-side OAuth2 PKCE redirect (no popups / window.open,
- * no Firebase, no embedded client secret) using user-supplied OAuth Client ID.
- */
-export async function startCloudOAuthPkceRedirect(
-  provider: CloudSyncProvider,
-  clientId: string
-): Promise<void> {
-  const cleanClientId = clientId.trim();
-  if (!cleanClientId) {
-    throw new Error('Enter your OAuth Client ID first, or paste a memory-only access token.');
-  }
-  if (typeof window === 'undefined' || !window.crypto?.subtle) {
-    throw new Error('Browser WebCrypto PKCE is unavailable; paste a memory-only access token instead.');
-  }
-
-  const verifierBytes = new Uint8Array(32);
-  window.crypto.getRandomValues(verifierBytes);
-  const codeVerifier = toBase64Url(verifierBytes);
-  const digest = await window.crypto.subtle.digest(
-    'SHA-256',
-    new TextEncoder().encode(codeVerifier)
-  );
-  const codeChallenge = toBase64Url(new Uint8Array(digest));
-  const stateBytes = new Uint8Array(16);
-  window.crypto.getRandomValues(stateBytes);
-  const state = `${CLOUD_OAUTH_STATE_PREFIX}${toBase64Url(stateBytes)}`;
-  const redirectUri = resolveCloudOAuthRedirectUri();
-
-  try {
-    const ss = getSafeSessionStorage();
-    if (!ss) {
-      throw new Error('Session storage unavailable');
-    }
-    ss.setItem(
-      CLOUD_PKCE_PENDING_SS_KEY,
-      JSON.stringify({ provider, clientId: cleanClientId, codeVerifier, state, redirectUri })
-    );
-  } catch {
-    throw new Error('Session storage is blocked in this browser; paste a memory-only access token instead.');
-  }
-
-  const scope = CLOUD_SYNC_PROVIDER_DESCRIPTORS[provider].scope;
-  const authBase =
-    provider === 'onedrive'
-      ? 'https://login.microsoftonline.com/common/oauth2/v2.0/authorize'
-      : 'https://accounts.google.com/o/oauth2/v2/auth';
-  const params = new URLSearchParams({
-    client_id: cleanClientId,
-    redirect_uri: redirectUri,
-    response_type: 'code',
-    scope,
-    state,
-    code_challenge: codeChallenge,
-    code_challenge_method: 'S256',
-  });
-  const authUrl = `${authBase}?${params.toString()}`;
-  const desktopStart = (
-    window as unknown as {
-      __pOAuth?: (url: string, pendingKey: string) => Promise<boolean>;
-    }
-  ).__pOAuth;
-  if (await desktopStart?.(authUrl, CLOUD_PKCE_PENDING_SS_KEY)) return;
-  window.location.assign(authUrl);
 }
 
 /**
@@ -1055,8 +798,28 @@ export async function runCloudAppFolderSync(
     }
   }
 
-  return withCrossTabLock(CLOUD_SYNC_CROSS_TAB_LOCK, async () => {
+  try {
+    return await withCrossTabLock(CLOUD_SYNC_CROSS_TAB_LOCK, async () => {
     let workingState = readPersistedCloudSyncState();
+    // Re-check inside the lock (Helium 6.5): another tab may have disabled sync or
+    // tripped the quota breaker while this run waited its turn.
+    if (!workingState.settings.enabled || workingState.circuitBreaker.tripped || workingState.circuitBreaker.pausedAutomatedSync) {
+      return {
+        ok: false,
+        skipped: true,
+        skipReason: workingState.settings.enabled
+          ? 'Quota circuit breaker is active. Reset the circuit breaker before retrying.'
+          : 'Enable Optional Cloud App-Folder Sync first.',
+        circuitBreakerTripped: workingState.circuitBreaker.tripped,
+        prunedRollingCount: 0,
+        pulledOpsCount: 0,
+        uploadedOpsCount: 0,
+        uploadedChunksCount: 0,
+        uploadedRollingBackupName: null,
+        chunkStrategy: workingState.status.lastChunkStrategy,
+        state: getCloudSyncClientState(),
+      };
+    }
     const activeProvider = workingState.settings.provider;
     const transport = params.transport ?? createCloudSyncTransport(activeProvider);
     const attemptIso = nowFn();
@@ -1100,18 +863,30 @@ export async function runCloudAppFolderSync(
 
       const remoteDeltaFiles = remoteFilesSnapshot.filter((f) => isCloudDeltaChunkFileName(f.name));
       const collectedRemoteOps: SyncOperation[] = [];
+      const collectedChunkNames: string[] = [];
 
       for (const file of remoteDeltaFiles) {
+        // Exact device segment + timestamp: dev-1 must not claim dev-10's chunks.
         const isOwnChunk =
           safeLocalDeviceSlug.length > 0 &&
-          file.name.startsWith(`cp-delta-${safeLocalDeviceSlug}-`);
+          new RegExp(`^cp-delta-${safeLocalDeviceSlug}-\\d{8}T\\d{6}Z-c\\d+\\.json$`).test(file.name);
         if (isOwnChunk && localOps.length > 0) {
           continue;
         }
-        if (seenNames.has(file.name)) {
+        if (seenNames.has(file.name) || collectedChunkNames.includes(file.name)) {
+          continue;
+        }
+        if (typeof file.sizeBytes === 'number' && file.sizeBytes > MAX_DELTA_JSON_BYTES) {
+          logDiagnosticEvent({ level: 'warn', category: 'storage', message: `Skipped oversized remote delta chunk ${file.name} (${file.sizeBytes} bytes).` });
+          rememberSeenRemoteChunkName(activeProvider, file.name);
           continue;
         }
         const rawText = await transport.downloadFileText(file);
+        if (utf8ByteLength(rawText) > MAX_DELTA_JSON_BYTES) {
+          logDiagnosticEvent({ level: 'warn', category: 'storage', message: `Skipped oversized remote delta chunk ${file.name} after download.` });
+          rememberSeenRemoteChunkName(activeProvider, file.name);
+          continue;
+        }
         try {
           const parsed = JSON.parse(rawText) as Partial<CloudDeltaChunkBundle>;
           if (Array.isArray(parsed.operations)) {
@@ -1121,15 +896,21 @@ export async function runCloudAppFolderSync(
               }
             }
           }
-          rememberSeenRemoteChunkName(activeProvider, file.name);
+          collectedChunkNames.push(file.name); // seen only after merge succeeds
         } catch {
-          // Skip malformed remote JSON without crashing local DB or remaining chunks
+          // Poisoned chunk: log and mark seen so it is not re-downloaded every sync.
+          logDiagnosticEvent({ level: 'warn', category: 'storage', message: `Skipped malformed remote delta chunk ${file.name}; it will not be retried this session.` });
+          rememberSeenRemoteChunkName(activeProvider, file.name);
         }
       }
 
+      if (collectedRemoteOps.length === 0) {
+        collectedChunkNames.forEach((n) => rememberSeenRemoteChunkName(activeProvider, n));
+      }
       if (collectedRemoteOps.length > 0) {
         pulledOpsCount = collectedRemoteOps.length;
         await params.onMergeRemoteOperations(collectedRemoteOps);
+        collectedChunkNames.forEach((n) => rememberSeenRemoteChunkName(activeProvider, n));
         workingState = appendUploadedOpIds(
           workingState,
           activeProvider,
@@ -1250,10 +1031,7 @@ export async function runCloudAppFolderSync(
             // Best-effort only
           }
         }
-        const existingRollingCount = remoteFilesSnapshot.filter((f) =>
-          isRollingCloudBackupFileName(f.name)
-        ).length;
-        const keepAfterQuota = existingRollingCount > 1 ? 1 : 0;
+        const keepAfterQuota = 1; // never prune the last cloud backup, whatever the error
         prunedRollingCount = await pruneOldestRollingBackupsBestEffort(
           transport,
           remoteFilesSnapshot,
@@ -1351,5 +1129,25 @@ export async function runCloudAppFolderSync(
         state: getCloudSyncClientState(),
       };
     }
-  });
+  }, { timeoutMs: CLOUD_REQUEST_TIMEOUT_MS + 5_000 });
+  } catch (err) {
+    // Lock not granted in time: another tab is syncing. Skip, never run unlocked.
+    if (err instanceof Error && err.name === 'CrossTabLockError') {
+      const state = readPersistedCloudSyncState();
+      return {
+        ok: false,
+        skipped: true,
+        skipReason: 'Another tab is already syncing; this run was skipped.',
+        circuitBreakerTripped: state.circuitBreaker.tripped,
+        prunedRollingCount: 0,
+        pulledOpsCount: 0,
+        uploadedOpsCount: 0,
+        uploadedChunksCount: 0,
+        uploadedRollingBackupName: null,
+        chunkStrategy: state.status.lastChunkStrategy,
+        state: getCloudSyncClientState(),
+      };
+    }
+    throw err;
+  }
 }

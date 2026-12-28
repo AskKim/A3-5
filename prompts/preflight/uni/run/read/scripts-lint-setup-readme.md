@@ -24,4 +24,4 @@ This readme is **dual-audience**: **Part 1** explains the step in plain English 
 - **Writes:** no repository file; `reports/scripts-lint.md` on every run.
 - **Pass signal:** `OK [scripts-lint-setup] files=<count> report=reports/scripts-lint.md`.
 - **Fail signal:** `STEP_BLOCKED [scripts-lint-setup]: ...`.
-- **Notes:** The linter skips its mate-link check when `run/read/` is absent and its prefix check when `templates/pf-launcher-uni-clean.md` is absent - both still print `PREFLIGHT_LINT_OK`. Treat a silent skip as a failure and say which input was missing.
+- **Notes:** The linter skips its mate-link check when `run/read/` is absent and its prefix check when `templates/pf-launcher-clean.md` is absent - both still print `PREFLIGHT_LINT_OK`. Treat a silent skip as a failure and say which input was missing.

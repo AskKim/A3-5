@@ -12,7 +12,7 @@
  */
 
 import 'fake-indexeddb/auto';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   detectCurrentBrowserCompatibility,
@@ -38,6 +38,7 @@ const portState = vi.hoisted(() => ({
   setManualOffline: vi.fn(),
   probeNow: vi.fn(async () => ({})),
   loadSyncOps: vi.fn(async () => []),
+  syncCommitHandlers: [] as Array<() => void>,
   verifyQuota: vi.fn(),
 }));
 
@@ -140,6 +141,13 @@ vi.mock('../../app/ports/localSyncChannels', async (importOriginal) => ({
   loadAllSyncOperationsFromIdb: portState.loadSyncOps,
   loadAllSyncConflictsFromIdb: async () => [],
   getCurrentTabId: () => 'tab-abcdef1234567890',
+  subscribeCrossTabDbCommits: (handler: () => void) => {
+    portState.syncCommitHandlers.push(handler);
+    return () => {
+      const index = portState.syncCommitHandlers.indexOf(handler);
+      if (index >= 0) portState.syncCommitHandlers.splice(index, 1);
+    };
+  },
 }));
 
 vi.mock('../../app/ports/storageProtection', async (importOriginal) => ({
@@ -316,6 +324,9 @@ afterEach(() => {
 });
 
 beforeEach(() => {
+  portState.syncCommitHandlers.length = 0;
+  portState.loadSyncOps.mockReset();
+  portState.loadSyncOps.mockResolvedValue([]);
   portState.verifyQuota.mockReset();
   portState.verifyQuota.mockResolvedValue(quotaProbeResult());
   portState.inspectOpfs.mockResolvedValue(opfsReport());
@@ -549,7 +560,8 @@ describe('DevelopmentScreen runtime workspaces', () => {
   });
 
   it('lists the paused freeze queue, resumes a job and reloads the sync counters', async () => {
-    renderConsole();
+    const onOpenImportExportHub = vi.fn();
+    renderConsole({ onOpenImportExportHub });
     openWorkspace(/Runtime & Sync/);
 
     expect(screen.getByText(/Photo re-optimization/)).toBeTruthy();
@@ -565,6 +577,33 @@ describe('DevelopmentScreen runtime workspaces', () => {
       expect(portState.loadSyncOps.mock.calls.length).toBeGreaterThan(before)
     );
     expect(screen.getByText(/No native WebView bridge events recorded in this session/)).toBeTruthy();
+
+    const openHub = screen.getByRole('button', { name: 'Open Import/Export Hub' });
+    expect(screen.queryByRole('button', { name: /Open Sync & Delta Channel UI/ })).toBeNull();
+    fireEvent.click(openHub);
+    expect(onOpenImportExportHub).toHaveBeenCalledWith('sync');
+  });
+
+  it('loads queued outbox ops on open and refreshes when a save commits', async () => {
+    const queued = [{ op_id: 'op-1' }, { op_id: 'op-2' }] as never;
+    portState.loadSyncOps.mockResolvedValue(queued);
+    renderConsole({ syncOperations: [] });
+    openWorkspace(/Runtime & Sync/);
+
+    await waitFor(() =>
+      expect(screen.getAllByText(/2 ops · 0 conflicts/).length).toBeGreaterThan(0)
+    );
+    portState.loadSyncOps.mockResolvedValue([
+      { op_id: 'op-1' },
+      { op_id: 'op-2' },
+      { op_id: 'op-3' },
+    ] as never);
+    act(() => {
+      for (const handler of [...portState.syncCommitHandlers]) handler();
+    });
+    await waitFor(() =>
+      expect(screen.getAllByText(/3 ops · 0 conflicts/).length).toBeGreaterThan(0)
+    );
   });
 
   it('rejects a short diagnostic message and then records a validated event', async () => {
@@ -603,6 +642,9 @@ describe('DevelopmentScreen runtime workspaces', () => {
   it('seeds sample testing herds without arming the destructive lab', async () => {
     const { onSeedAllSpecies } = renderConsole();
     openWorkspace(/Logs & Support/);
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Testing Fixture Generator' })
+    ).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Seed Sample Testing Data' }));
     await waitFor(() => expect(onSeedAllSpecies).toHaveBeenCalledTimes(1));

@@ -110,8 +110,12 @@ export function simulatePairingGenetics(
     }
 
     if (locusDef?.inheritanceMode === 'x_linked') {
-      const sX = s.allele1 || '_';
-      const dGametes = [d.allele1 || '_', d.allele2 || '_'];
+      // Normalize first: an unnormalized sire record {Y, O} is OY, and 'Y'
+      // must never be read as the X allele he passes to daughters.
+      const sNorm = normalizePairWithSpec(locusDef, s.allele1, s.allele2);
+      const dNorm = normalizePairWithSpec(locusDef, d.allele1, d.allele2);
+      const sX = sNorm.allele1 === 'Y' ? '_' : sNorm.allele1 || '_';
+      const dGametes = [dNorm.allele1 || '_', dNorm.allele2 || '_'].map((a) => (a === 'Y' ? '_' : a));
       if (sX === '_' || dGametes.includes('_')) {
         hasUnknownAlleles = true;
         uncertainLociNotes.push(
@@ -157,7 +161,7 @@ export function simulatePairingGenetics(
         locusName: locusDef.name,
         inheritanceMode: 'x_linked',
         sirePair: `${sX}Y`,
-        damPair: `${d.allele1 || '_'}${d.allele2 || '_'}`,
+        damPair: `${dGametes[0]}${dGametes[1]}`,
         outcomes: combinedOutcomes,
         sexSplitOutcomes: {
           male: maleOutcomes,
@@ -171,8 +175,10 @@ export function simulatePairingGenetics(
       continue;
     }
 
-    const sGametes = [s.allele1 || '_', s.allele2 || '_'];
-    const dGametes = [d.allele1 || '_', d.allele2 || '_'];
+    const sNormA = normalizePairWithSpec(locusDef, s.allele1, s.allele2);
+    const dNormA = normalizePairWithSpec(locusDef, d.allele1, d.allele2);
+    const sGametes = [sNormA.allele1, sNormA.allele2];
+    const dGametes = [dNormA.allele1, dNormA.allele2];
     const hasBlank = sGametes.includes('_') || dGametes.includes('_');
     if (hasBlank) {
       hasUnknownAlleles = true;
@@ -236,10 +242,28 @@ export function simulatePairingGenetics(
 
   const hasXLinkedActive = activeBreakdowns.some((b) => b.inheritanceMode === 'x_linked');
 
+  // Core loci recorded on neither parent (or only one) cannot be simulated.
+  // The phenotype label then rests on the recorded loci only — say so, and
+  // mark every row uncertain, instead of presenting a dominant-looking
+  // variety at a precise 100%.
+  const unrecordedCoreLoci = coreLoci.filter(
+    (l) => !activeBreakdowns.some((b) => b.locus === l)
+  );
+  if (unrecordedCoreLoci.length > 0) {
+    hasUnknownAlleles = true;
+    uncertainLociNotes.push(
+      `Core loci not recorded on both parents (${unrecordedCoreLoci.join(', ')}): varieties cover recorded loci only.`
+    );
+  }
+
   type ComboAcc = { map: Record<string, string>; prob: number; hasUncertain: boolean };
 
-  const computePhenotypesForSex = (targetSex?: BiologicalSex): PredictedPhenotypeRow[] => {
+  const MAX_PHENOTYPE_COMBINATIONS = 4096;
+  const computePhenotypesForSex = (
+    targetSex?: BiologicalSex
+  ): { rows: PredictedPhenotypeRow[]; droppedPercent: number } => {
     let combinations: ComboAcc[] = [{ map: {}, prob: 1, hasUncertain: false }];
+    let droppedProb = 0;
 
     for (const b of activeBreakdowns) {
       const outcomesForRun =
@@ -259,6 +283,15 @@ export function simulatePairingGenetics(
             prob: existing.prob * (out.probabilityPercent / 100),
             hasUncertain: existing.hasUncertain || out.hasUnknownCarrier,
           });
+        }
+      }
+      if (next.length > MAX_PHENOTYPE_COMBINATIONS) {
+        // Bound the multi-locus cross (pairing matrices call this per mate):
+        // keep the likeliest combinations and carry the pruned mass into the
+        // Other row so percentages still account for the whole litter.
+        next.sort((x, y) => y.prob - x.prob);
+        for (const pruned of next.splice(MAX_PHENOTYPE_COMBINATIONS)) {
+          droppedProb += pruned.prob;
         }
       }
       combinations = next;
@@ -289,28 +322,45 @@ export function simulatePairingGenetics(
     }
 
     const scale = hasXLinkedActive && targetSex ? 0.5 : 1;
-    return Array.from(phenotypeMap.entries()).map(([label, info]) => ({
-      label,
-      genotypeSummary: info.sampleGenotype,
-      probabilityPercent: Math.round(info.prob * scale * 1000) / 10,
-      hasUnknownCarrier: info.hasUnknownCarrier,
-      sexGroup: targetSex === 'Male' || targetSex === 'Female' ? targetSex : undefined,
-    }));
+    return {
+      rows: Array.from(phenotypeMap.entries()).map(([label, info]) => ({
+        label,
+        genotypeSummary: info.sampleGenotype,
+        probabilityPercent: Math.round(info.prob * scale * 1000) / 10,
+        hasUnknownCarrier: info.hasUnknownCarrier || unrecordedCoreLoci.length > 0,
+        sexGroup: targetSex === 'Male' || targetSex === 'Female' ? targetSex : undefined,
+      })),
+      droppedPercent: Math.round(droppedProb * scale * 1000) / 10,
+    };
   };
 
-  let predictedPhenotypes: PredictedPhenotypeRow[] = [];
-  if (hasXLinkedActive) {
-    predictedPhenotypes = [
-      ...computePhenotypesForSex('Female'),
-      ...computePhenotypesForSex('Male'),
-    ]
-      .sort((a, b) => b.probabilityPercent - a.probabilityPercent)
-      .slice(0, 8);
-  } else {
-    predictedPhenotypes = computePhenotypesForSex(undefined)
-      .sort((a, b) => b.probabilityPercent - a.probabilityPercent)
-      .slice(0, 6);
-  }
+  // Truncating to the top rows without an Other row made the visible
+  // percentages silently sum to less than the litter.
+  const withOtherRow = (
+    parts: { rows: PredictedPhenotypeRow[]; droppedPercent: number }[],
+    limit: number
+  ): PredictedPhenotypeRow[] => {
+    const all = parts
+      .flatMap((part) => part.rows)
+      .sort((a, b) => b.probabilityPercent - a.probabilityPercent);
+    const kept = all.slice(0, limit);
+    const remainder =
+      all.slice(limit).reduce((sum, r) => sum + r.probabilityPercent, 0) +
+      parts.reduce((sum, part) => sum + part.droppedPercent, 0);
+    if (remainder >= 0.05) {
+      kept.push({
+        label: 'Other (all remaining varieties)',
+        genotypeSummary: '',
+        probabilityPercent: Math.round(remainder * 10) / 10,
+        hasUnknownCarrier: unrecordedCoreLoci.length > 0,
+      });
+    }
+    return kept;
+  };
+
+  const predictedPhenotypes = hasXLinkedActive
+    ? withOtherRow([computePhenotypesForSex('Female'), computePhenotypesForSex('Male')], 8)
+    : withOtherRow([computePhenotypesForSex(undefined)], 6);
 
   return {
     speciesName: spec.displayName,
@@ -422,7 +472,7 @@ function evaluateSingleAnimalHealthAlerts(
   } else if (spec.speciesKey === 'ferret') {
     const pa = lociMap['Pa'] || '';
     const bl = lociMap['Bl'] || '';
-    if ((pa && !pa.includes('papa') && !pa.includes('__')) || (bl && !bl.includes('blbl') && !bl.includes('__'))) {
+    if (pa.includes('Pa') || bl.includes('Bl')) {
       alerts.push({
         severity: 'warning',
         title: 'Waardenburg Syndrome / Deafness Marker (Blaze / Panda)',

@@ -73,8 +73,9 @@ describe('sample animals stay sample after editing', () => {
       ['Sheep', 'Rabbit'],
     ]) {
       const result = purgeAllSampleDataPure(snapshot, order);
-      expect(result.nextSnapshot.animals.map((a) => a.id)).toEqual(['sheep-own']);
-      expect(result.removedAnimalIds.has('sheep-child')).toBe(true);
+      expect(result.nextSnapshot.animals.map((a) => a.id)).toEqual(['sheep-child', 'sheep-own']);
+      expect(result.removedAnimalIds.has('sheep-child')).toBe(false);
+      expect(result.nextSnapshot.animals.find((a) => a.id === 'sheep-child')?.sireId).toBe('');
     }
   });
 });

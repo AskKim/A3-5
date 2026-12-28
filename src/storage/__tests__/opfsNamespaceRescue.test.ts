@@ -221,21 +221,27 @@ function backupsFiles(mock: OpfsMock): string[] {
  * flushed, so the wait is on readable JSON, not on the file name.
  */
 async function waitForRecoveryDump(mock: OpfsMock): Promise<string[]> {
-  for (let attempt = 0; attempt < 50; attempt += 1) {
-    const names = backupsFiles(mock).filter((name) => name.startsWith('recovery-pre-reset-'));
-    for (const name of names) {
-      const text = await readDumpText(mock, name);
-      if (!text) continue;
-      try {
-        JSON.parse(text);
-        return [name];
-      } catch {
-        // Still being written: wait one more turn.
-      }
-    }
-    await new Promise((resolve) => setTimeout(resolve, 10));
+  try {
+    return await vi.waitFor(
+      async () => {
+        const names = backupsFiles(mock).filter((name) => name.startsWith('recovery-pre-reset-'));
+        for (const name of names) {
+          const text = await readDumpText(mock, name);
+          if (!text) continue;
+          try {
+            JSON.parse(text);
+            return [name];
+          } catch {
+            // Still being written: try again on the next poll.
+          }
+        }
+        throw new Error('recovery dump is not readable yet');
+      },
+      { timeout: 2_000 }
+    );
+  } catch {
+    return [];
   }
-  return [];
 }
 
 let mock: OpfsMock;
@@ -626,7 +632,7 @@ describe('inspection and canary guards on a hostile browser', () => {
       clear: () => undefined,
     });
 
-    expect(shouldRunExportCanary(Date.now())).toBe(true);
+    expect(shouldRunExportCanary(Date.parse('2026-12-13T06:00:00.000Z'))).toBe(true);
   });
 
   it('reports a failed canary with nowhere to record the failure', async () => {

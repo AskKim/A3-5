@@ -7,7 +7,7 @@
  * state, per-row withdrawal and conflict notes), the full animal profile view and the overlay stack
  * (here: the animal editor opened from the screen).
  */
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { HerdScreen } from '../HerdScreen';
 import { buildHerdStoreStub } from './support/herdStoreStub';
@@ -105,6 +105,19 @@ describe('herd list card', () => {
     }
   });
 
+  it('announces the filtered herd count only after typing pauses', async () => {
+    const { container } = renderHerd();
+    const input = screen.getByLabelText(
+      'Search Rabbit by name, Ear Number, registration, GC number, breed, variety, notes'
+    );
+    const live = container.querySelector('[aria-live="polite"]')!;
+    expect(live.textContent).toBe('');
+    fireEvent.change(input, { target: { value: 'Willow' } });
+    expect(live.textContent).toBe('');
+    expect(container.textContent).toContain('1 animal');
+    await waitFor(() => expect(live.textContent).toBe('1 animal'), { timeout: 1500 });
+  });
+
   it('shows the taught empty state when nothing matches', () => {
     renderHerd();
     fireEvent.change(
@@ -167,5 +180,19 @@ describe('herd overlays', () => {
     renderHerd();
     fireEvent.click(screen.getByRole('button', { name: /Add Rabbit/ }));
     await waitFor(() => expect(screen.getByRole('dialog')).toBeTruthy(), { timeout: 5_000 });
+  });
+
+  it('falls back to the herd list heading when the editor opener is gone', async () => {
+    renderHerd();
+    const addButton = screen.getByRole('button', { name: /Add Rabbit/ });
+    addButton.focus();
+    fireEvent.click(addButton);
+    const dialog = await screen.findByRole('dialog', { name: /Add Rabbit/ }, { timeout: 5_000 });
+    addButton.remove();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Close modal' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    await waitFor(() =>
+      expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Herd list' }))
+    );
   });
 });

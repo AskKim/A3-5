@@ -108,37 +108,48 @@ export function measureSnapshotThumbnailChars(snapshot: WorkspaceSnapshot): numb
 }
 
 /**
- * Walks one media list in its stored order and blanks every preview the shared budget no longer
- * covers. Primary photos come first in the query order, so the herd's main avatars survive.
+ * Blanks every preview the shared budget no longer covers, keeping the ones a
+ * keeper is likeliest to see: primary photos first, then the most recently
+ * updated, then stored order (batch 11 — stored order alone stripped the
+ * herd list's avatars at scale while old gallery previews survived). The
+ * list's own order never changes; only which previews survive does.
  */
 function trimThumbnailsToBudget<T>(
   items: T[],
   read: (item: T) => string | undefined,
   write: (item: T, next: string) => T,
-  state: { usedChars: number; dropped: number },
+  priority: (item: T) => readonly [number, string],
   budgetChars: number
 ): T[] {
-  let changed = false;
-  const next = items.map((item) => {
-    const value = read(item);
-    if (!value) return item;
-    if (state.usedChars + value.length <= budgetChars) {
-      state.usedChars += value.length;
-      return item;
+  const ranked = items
+    .map((item, index) => ({ item, index, value: read(item) }))
+    .filter((entry) => !!entry.value)
+    .sort((a, b) => {
+      const [aTier, aStamp] = priority(a.item);
+      const [bTier, bStamp] = priority(b.item);
+      return aTier - bTier || bStamp.localeCompare(aStamp) || a.index - b.index;
+    });
+  const keep = new Set<number>();
+  let usedChars = 0;
+  for (const entry of ranked) {
+    const length = entry.value!.length;
+    if (usedChars + length <= budgetChars) {
+      usedChars += length;
+      keep.add(entry.index);
     }
-    state.dropped += 1;
-    changed = true;
-    return write(item, '');
-  });
-  return changed ? next : items;
+  }
+  if (keep.size === ranked.length) return items;
+  return items.map((item, index) =>
+    read(item) && !keep.has(index) ? write(item, '') : item
+  );
 }
 
 /**
  * Caps the total preview memory a snapshot retains, dropping the previews that do not fit.
  *
  * The budget is split fairly across the lists that hold previews (water-filled, so an absent list
- * cannot starve a present one) and each list is trimmed in its stored order — primary photos first,
- * because the reader sorts them that way. A dropped preview is not a lost photo: the gallery loads
+ * cannot starve a present one) and each list keeps its most visible previews — primary photos,
+ * then recent updates. A dropped preview is not a lost photo: the gallery loads
  * the full payload on demand, and the list avatar falls back to the record's initials.
  */
 export function capSnapshotThumbnails(
@@ -161,21 +172,21 @@ export function capSnapshotThumbnails(
     photos,
     (photo) => photo.thumbnailDataUrl,
     (photo, next) => ({ ...photo, thumbnailDataUrl: next }),
-    { usedChars: 0, dropped: 0 },
+    (photo) => [photo.isPrimary ? 0 : 1, photo.updatedAt || photo.createdAt || ''],
     shares[0]
   );
   const nextFeedBatches = trimThumbnailsToBudget(
     feedBatches,
     (feed) => feed.tagPhotoThumbnailDataUrl,
     (feed, next) => ({ ...feed, tagPhotoThumbnailDataUrl: next }),
-    { usedChars: 0, dropped: 0 },
+    (feed) => [0, feed.updatedAt || feed.createdAt || ''],
     shares[1]
   );
   const nextLedgerEntries = trimThumbnailsToBudget(
     ledgerEntries,
     (entry) => entry.receiptPhotoThumbnailDataUrl,
     (entry, next) => ({ ...entry, receiptPhotoThumbnailDataUrl: next }),
-    { usedChars: 0, dropped: 0 },
+    (entry) => [0, entry.updatedAt || entry.createdAt || ''],
     shares[2]
   );
 
@@ -278,7 +289,10 @@ export async function hydrateSnapshotWithPhotoDataUrls(
   const defaultBatch = options?.isConstrained
     ? CONSTRAINED_PHOTO_HYDRATION_BATCH_SIZE
     : DEFAULT_PHOTO_HYDRATION_BATCH_SIZE;
-  const batchSize = Math.max(1, Math.floor(options?.batchSize ?? defaultBatch));
+  const batchSize =
+    Number.isFinite(options?.batchSize) && (options?.batchSize as number) > 0
+      ? Math.max(1, Math.floor(options?.batchSize as number))
+      : defaultBatch;
 
   const photos = snapshot.animalPhotos ?? [];
   let nextPhotos = photos;
@@ -320,6 +334,7 @@ export async function hydrateSnapshotWithPhotoDataUrls(
           const val = chunkResult[id];
           if (val) {
             fetched[id] = val;
+            cache?.set(id, val);
           }
         }
       }

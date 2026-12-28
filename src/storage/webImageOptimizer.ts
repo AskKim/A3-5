@@ -42,6 +42,7 @@ import {
 import { isFileReaderSupported, readBlobAsArrayBuffer } from '@utils/es2018Shims';
 import {
   isSvgImageInput,
+  sanitizeFileName,
   MAX_IMAGE_PIXEL_DIMENSION,
   MAX_IMAGE_TOTAL_PIXELS,
   MAX_PHOTO_UPLOAD_BYTES,
@@ -53,6 +54,7 @@ import {
   detectCurrentDeviceCapability,
   probeWebpEncodeSupport,
 } from './deviceCapabilityDetector';
+import { stripImageMetadataBytes } from './imageMetadataStrip';
 
 export { releaseCanvas, type ReleasableCanvas } from '@utils/canvasUtils';
 
@@ -77,9 +79,8 @@ export function probeOffscreenCanvas2dSupport(): boolean {
 }
 
 /** The detected device tier, so the photo surfaces can apply the photo-off policy. */
-export function detectCurrentDeviceTier(): ReturnType<typeof detectCurrentDeviceCapability>['tier'] {
-  return detectCurrentDeviceCapability().tier;
-}
+export const detectCurrentDeviceCapabilityTier = (): ReturnType<typeof detectCurrentDeviceCapability>['tier'] =>
+  detectCurrentDeviceCapability().tier;
 
 /** True when the device is on a constrained canvas tier. */
 function isConstrainedCanvasTier(): boolean {
@@ -121,16 +122,15 @@ function renderToMainThreadCanvasDataUrl(
   const canvas = document.createElement('canvas');
   let jpegCanvas: HTMLCanvasElement | null = null;
   try {
-    const dpr = getEffectiveCanvasDevicePixelRatio(isConstrained);
-    // Apply DPR scaling to backing store dimensions
-    canvas.width = Math.max(1, Math.round(safeDims.width * dpr));
-    canvas.height = Math.max(1, Math.round(safeDims.height * dpr));
+    // Encoded photos are stored records, not screen paint: backing store is exactly the
+    // target pixels on every device. DPR scaling quadrupled bytes on HiDPI phones and
+    // made recorded dimensions lie.
+    canvas.width = Math.max(1, safeDims.width);
+    canvas.height = Math.max(1, safeDims.height);
     const ctx = canvas.getContext('2d');
     if (!ctx) {
       throw new Error('2D Canvas context unavailable for image optimization.');
     }
-    // Scale drawing to logical size
-    ctx.scale(dpr, dpr);
 
 
     ctx.imageSmoothingEnabled = true;
@@ -153,7 +153,7 @@ function renderToMainThreadCanvasDataUrl(
     if (!jCtx) {
       throw new Error('2D Canvas JPEG fallback context unavailable.');
     }
-    jCtx.fillStyle = '#F7F2E7';
+    jCtx.fillStyle = 'rgb(247,242,231)';
     jCtx.fillRect(0, 0, safeDims.width, safeDims.height);
     jCtx.drawImage(canvas, 0, 0);
     const jpegUrl = jpegCanvas.toDataURL('image/jpeg', quality);
@@ -198,7 +198,7 @@ async function renderToOffscreenWorkerDataUrl(
       if (!jCtx) {
         throw new Error('OffscreenCanvas 2D JPEG fallback context unavailable.');
       }
-      jCtx.fillStyle = '#F7F2E7';
+      jCtx.fillStyle = 'rgb(247,242,231)';
       jCtx.fillRect(0, 0, safeDims.width, safeDims.height);
       jCtx.drawImage(canvas, 0, 0);
       const jpegBlob = await jpegCanvas.convertToBlob({ type: 'image/jpeg', quality });
@@ -264,14 +264,17 @@ async function blobToDataUrl(blob: Blob): Promise<string> {
   for (let i = 0; i < bytes.length; i += CHUNK) {
     binary += String.fromCharCode(...bytes.subarray(i, i + CHUNK));
   }
-  const base64 = typeof btoa === 'function' ? btoa(binary) : '';
+  if (typeof btoa !== 'function') {
+    throw new Error('Base64 encoding is unavailable in this browser; the photo was not saved.');
+  }
+  const base64 = btoa(binary);
   const mime = blob.type || 'application/octet-stream';
   return `data:${mime};base64,${base64}`;
 }
 
 const MAX_IMAGE_HEADER_BYTES = 64 * 1024;
 const PHOTO_TOO_LARGE_ERROR =
-  'This photo is too large to add. Choose a smaller photo, or resize it and try again.';
+  'This photo is too large to add. Resize it and try again.';
 
 interface ImageHeaderDimensions {
   width: number;
@@ -404,6 +407,34 @@ function assertImageDimensionsWithinLimits(width: number, height: number): void 
 }
 
 /**
+ * Pre-decode upload guard shared by photo doors: size, SVG/XML, and header-dimension
+ * bomb checks run before any decoder touches the bytes. Throws with a keeper sentence.
+ */
+export async function validateImageUploadBeforeDecode(
+  blob: Blob,
+  originalFileName: string
+): Promise<void> {
+  const safeName = originalFileName || 'photo';
+  const sizeCheck = validateUploadFileSize(
+    safeName,
+    blob.size,
+    MAX_PHOTO_UPLOAD_BYTES,
+    'a photo upload'
+  );
+  if (!sizeCheck.ok) throw new Error(sizeCheck.error);
+  const headBytes = new Uint8Array(
+    await readBlobAsArrayBuffer(blob.slice(0, MAX_IMAGE_HEADER_BYTES))
+  );
+  if (isSvgImageInput(blob.type, originalFileName, headBytes)) {
+    throw new Error(`SVG image "${safeName}" cannot be imported as a raster image.`);
+  }
+  const headerDimensions = readImageDimensionsFromHeader(headBytes);
+  if (headerDimensions) {
+    assertImageDimensionsWithinLimits(headerDimensions.width, headerDimensions.height);
+  }
+}
+
+/**
  * Optimizes a browser `Blob` or `File` into a compact full-view `dataUrl` + tiny `thumbnailDataUrl`.
  */
 export async function optimizeImageBlob(
@@ -411,36 +442,19 @@ export async function optimizeImageBlob(
   originalFileName: string,
   presetId?: ImageOptimizationPresetId
 ): Promise<OptimizedImagePayload> {
-  const sizeCheck = validateUploadFileSize(
-    originalFileName || 'photo',
-    blob.size,
-    MAX_PHOTO_UPLOAD_BYTES,
-    'a photo upload'
-  );
-  if (!sizeCheck.ok) {
-    throw new Error(sizeCheck.error);
-  }
-  const headBytes = new Uint8Array(await readBlobAsArrayBuffer(blob.slice(0, MAX_IMAGE_HEADER_BYTES)));
-  if (isSvgImageInput(blob.type, originalFileName, headBytes)) {
-    throw new Error(
-      `SVG image "${originalFileName || 'image.svg'}" cannot be imported as a raster animal photo. Please upload a JPG, PNG, WebP, or GIF image.`
-    );
-  }
-  const headerDimensions = readImageDimensionsFromHeader(headBytes);
-  if (headerDimensions) {
-    assertImageDimensionsWithinLimits(headerDimensions.width, headerDimensions.height);
-  }
+  const safeName = sanitizeFileName(originalFileName || 'photo');
+  await validateImageUploadBeforeDecode(blob, safeName);
 
   const preset = resolveImageOptimizationPreset(presetId);
   const originalBytes = blob.size;
   const decoded = await decodeBlobToCanvasSource(blob, {
     buildError: () => {
       const isHeic =
-        /heic|heif/i.test(blob.type || '') || /\.(heic|heif)$/i.test(originalFileName);
+        /heic|heif/i.test(blob.type || '') || /\.(heic|heif)$/i.test(safeName);
       return new Error(
         isHeic
-          ? `Cannot decode iPhone HEIC/HEIF photo "${originalFileName || 'image'}" in this browser. Change iPhone Camera Format to "Most Compatible" (JPEG) or export as JPG/PNG first.`
-          : `Unsupported or unreadable image format${originalFileName ? ` (${originalFileName})` : ''}. Try JPG, PNG, or WebP.`
+          ? `Cannot decode iPhone HEIC/HEIF photo "${safeName}". Export it as JPG or PNG first.`
+          : `Unsupported image format (${safeName}). Try JPG or PNG.`
       );
     },
   });
@@ -471,7 +485,7 @@ export async function optimizeImageBlob(
         logDiagnosticEvent({
           level: 'warn',
           category: 'media',
-          message: `Corrective action: Image canvas encode for "${originalFileName || 'photo'}" fell back to Compact 960px preset`,
+          message: `Image canvas encode for "${safeName}" fell back to Compact 960px preset`,
           error: renderErr,
         });
         activePreset = resolveImageOptimizationPreset('compact');
@@ -492,7 +506,30 @@ export async function optimizeImageBlob(
         throw renderErr;
       }
     }
-    const storedBytes = estimateDataUrlByteLength(mainEncoded.dataUrl);
+    let storedBytes = estimateDataUrlByteLength(mainEncoded.dataUrl);
+
+    // Never-Inflate Guard: if input was already a compact JPEG/WebP within target dimensions
+    // and smaller than re-encoded output, keep the smaller original bytes!
+    const isAlreadyCompactWebFormat =
+      blob.type === 'image/jpeg' || blob.type === 'image/webp';
+    if (
+      !mainDims.wasResized &&
+      isAlreadyCompactWebFormat &&
+      originalBytes > 0 &&
+      originalBytes < storedBytes
+    ) {
+      // Never store the original verbatim: EXIF/GPS and appended bytes come off first,
+      // and an unparseable container keeps the re-encoded image instead.
+      const original = new Uint8Array(await readBlobAsArrayBuffer(blob));
+      const stripped = stripImageMetadataBytes(original, blob.type);
+      if (stripped && stripped.length > 0 && stripped.length < storedBytes) {
+        const passthroughUrl = await blobToDataUrl(
+          new Blob([stripped.buffer as ArrayBuffer], { type: blob.type })
+        );
+        mainEncoded = { dataUrl: passthroughUrl, mimeType: blob.type };
+        storedBytes = stripped.length;
+      }
+    }
 
     const thumbDims = computeScaledDimensions(
       decoded.width,
@@ -509,7 +546,7 @@ export async function optimizeImageBlob(
     );
 
     return {
-      originalFileName,
+      originalFileName: safeName,
       mimeType: mainEncoded.mimeType,
       width: mainDims.width,
       height: mainDims.height,
@@ -619,8 +656,13 @@ export async function optimizeStagedImporterPhotos(
             updatedAt: ts,
           };
           return { ok: true as const, record };
-        } catch {
-          // Returned { ok: false, fileName } reports failed image batch item.
+        } catch (err) {
+          logDiagnosticEvent({
+            level: 'warn',
+            category: 'media',
+            message: `Imported photo "${item.entryPath}" could not be optimized and was skipped`,
+            error: err,
+          });
           return { ok: false as const, fileName: item.entryPath };
         }
       })

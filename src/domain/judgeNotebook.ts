@@ -15,7 +15,7 @@
  */
 
 import { CSV_UTF8_BOM as UTF8_BOM, escapeCsvCell } from '@engine/codecs/textFormats';
-import { SLUG_NON_ALNUM_PATTERN, escapeSafeHtml, sanitizePlainText, sanitizeSingleLineText } from './inputSanitization';
+import { SLUG_NON_ALNUM_PATTERN, escapeSafeHtml, foldSearchText, sanitizePlainText, sanitizeSingleLineText } from './inputSanitization';
 import {
   WorkspaceSettings,
   DEFAULT_IRS_MILEAGE_RATE_CENTS,
@@ -33,6 +33,7 @@ import {
   normalizeJudgeContractStatus,
   normalizeJudgeExpenseCategory,
   normalizeRecordStamps,
+  nonNegInt,
   nowIsoUtc,
   todayDateIso,
   YMD_DATE,
@@ -82,10 +83,6 @@ export function normalizeJudgeAssignment(raw: unknown): JudgeAssignment | null {
   const rawEnd = cleanDateIso(obj.endDateIso, '');
   const endDateIso = rawEnd && rawEnd >= showDateIso ? rawEnd : '';
 
-  const nonNegInt = (val: unknown, fallback = 0): number => {
-    const n = Number(val);
-    return Number.isFinite(n) && n >= 0 ? Math.round(n) : fallback;
-  };
   const nonNegMiles = (val: unknown): number => {
     const n = Number(val);
     return Number.isFinite(n) && n >= 0 ? Number(n.toFixed(1)) : 0;
@@ -552,7 +549,7 @@ export function filterJudgeAssignments(
   assignments: JudgeAssignment[],
   filter: JudgeAssignmentFilter = {}
 ): JudgeAssignment[] {
-  const q = (filter.query || '').trim().toLowerCase();
+  const q = foldSearchText(filter.query || '');
   const today = filter.todayIso || todayDateIso();
 
   return assignments
@@ -595,20 +592,20 @@ export function filterJudgeAssignments(
       }
 
       if (!q) return true;
-      const haystack = [
-        a.showName,
-        a.clubName,
-        a.sanctioningBody,
-        a.location,
-        a.assignmentRole,
-        a.breedsAssigned,
-        a.contractNumber,
-        a.bidStatus,
-        a.contractStatus,
-        a.notes,
-      ]
-        .join(' ')
-        .toLowerCase();
+      const haystack = foldSearchText(
+        [
+          a.showName,
+          a.clubName,
+          a.sanctioningBody,
+          a.location,
+          a.assignmentRole,
+          a.breedsAssigned,
+          a.contractNumber,
+          a.bidStatus,
+          a.contractStatus,
+          a.notes,
+        ].join(' ')
+      );
       return haystack.includes(q);
     })
     .slice()

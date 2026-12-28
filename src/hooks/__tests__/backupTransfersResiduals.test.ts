@@ -114,7 +114,9 @@ function transferDeps(overrides: Partial<BackupFileTransfersDeps> = {}) {
 describe('exportSqliteBytesAction residual arms', () => {
   it('still exports when the write queue rejected and no live snapshot is loaded', async () => {
     const { deps, adapter } = transferDeps();
-    deps.writeQueueRef.current = Promise.reject(new Error('pending save failed'));
+    const failedSave = Promise.reject(new Error('pending save failed'));
+    failedSave.catch(() => undefined);
+    deps.writeQueueRef.current = failedSave;
     deps.snapshotRef.current = null;
     const inspect = vi.fn(async () => makeEmptySnapshot());
     adapter.inspectRawSqliteBytes = inspect;
@@ -359,6 +361,8 @@ describe('hook wrappers the earlier suites never called', () => {
       reloadFromAdapter: vi.fn(async () => {}),
       refreshVaultAndColdStore,
       enqueueStoreMutation: async (task) => task(),
+      getActiveSpeciesName: () => 'Rabbit',
+      setActiveSpeciesName: vi.fn(),
       storage,
     };
     const { result } = renderHook(() => useRollingBackupActions(deps));

@@ -49,6 +49,16 @@ const hoisted = vi.hoisted(() => ({
   checkStorageStatus: vi.fn(),
 }));
 
+vi.mock('../../storage/cloudAppFolderSyncClientState', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../storage/cloudAppFolderSyncClientState')>();
+  return {
+    ...actual,
+    getCloudSyncClientState: hoisted.getCloudSyncClientState,
+    resetPersistedCloudCircuitBreaker: hoisted.resetPersistedCloudCircuitBreaker,
+    acknowledgeCloudCircuitBreakerWarning: hoisted.acknowledgeCloudCircuitBreakerWarning,
+  };
+});
+
 vi.mock('../../storage/cloudAppFolderSync', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../storage/cloudAppFolderSync')>();
   return {

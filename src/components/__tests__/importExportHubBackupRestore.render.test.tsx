@@ -27,11 +27,8 @@ import { SyncConflictSliceProvider } from '../../hooks/workspaceStore/syncConfli
 import { VaultSliceProvider } from '../../hooks/workspaceStore/vaultSlice';
 import { SyncStateSliceProvider } from '../../hooks/workspaceStore/syncStateSlice';
 import {
-  buildCompleteBackupZipOffThread,
   buildCompleteBackupZipToOpfsTmpOffThread,
   buildImporterWorkerSnapshot,
-  buildPhotosOnlyZipOffThread,
-  buildPhotosOnlyZipToOpfsTmpOffThread,
   inspectBackupArchiveOffThread,
 } from '../../app/ports/offThreadWorkerClient';
 import {
@@ -42,13 +39,14 @@ import {
 import { BackgroundPausedError } from '../../app/ports/backgroundFreezeCoordinator';
 import type { AnimalPhoto } from '../../domain/models';
 import type { SyncOperation } from '../../domain/syncOutbox';
-import {
-  downloadBinaryFile,
-  downloadTempOpfsExport,
-  downloadTextChunks,
-} from '@utils/webFileActions';
 import { encryptTextWithPassphrase } from '../../storage/passphraseCrypto';
 import { ImportExportHubScreen } from '../ImportExportHubScreen';
+import {
+  RESTORE_DRAFT_KEY,
+  clearRestoreDraft,
+  readRestoreDraft,
+  writeRestoreDraft,
+} from '../hub/hubBackupImportActions';
 
 // These cases drive the shared sync panel, which ships hidden with `p2p-sync` and `cloud-sync`,
 // and the binder-inclusive archive, which ships hidden with `binder-export`.
@@ -274,6 +272,8 @@ function installLocalStorageShim() {
   });
 }
 
+const DRAFT_STORAGE_KEY = `pedigree.formDraft.${RESTORE_DRAFT_KEY}`;
+
 function renderHub(
   overrides: Partial<React.ComponentProps<typeof ImportExportHubScreen>> = {},
   vault: {
@@ -282,9 +282,10 @@ function renderHub(
       fileName: string;
       checksumSha256: string;
     } | null>;
-  } = {}
+  } = {},
+  options: { keepStorage?: boolean } = {}
 ): ReturnType<typeof render> {
-  installLocalStorageShim();
+  if (!options.keepStorage) installLocalStorageShim();
   const snapshot = makeCompactSampleSnapshot();
   return render(
     <SyncConflictSliceProvider
@@ -371,7 +372,7 @@ describe('backup downloads', () => {
       AsyncIterable<string>,
       string
     ];
-    expect(fileName).toMatch(/^pedigree-full-backup-[\d-]+\.json$/);
+    expect(fileName).toMatch(/^pedigree-full-backup-[\da-z-]+\.json$/);
     expect(chunks).toBeTruthy();
     expect(mimeType).toBe('application/json');
     await waitFor(() => expect(recordBackupExport).toHaveBeenCalledWith('json', fileName));
@@ -408,7 +409,7 @@ describe('backup downloads', () => {
 
     await waitFor(() => expect(downloaded.textChunks).toHaveLength(1));
     const [fileName] = downloaded.textChunks[0] as [string];
-    expect(fileName).toMatch(/^pedigree-records-only-[\d-]+\.json$/);
+    expect(fileName).toMatch(/^pedigree-records-only-[\da-z-]+\.json$/);
     expect((await screen.findByRole('status')).textContent).toMatch(/records-only JSON/);
   });
 
@@ -427,7 +428,7 @@ describe('backup downloads', () => {
     await waitFor(() => expect(downloaded.temp).toHaveLength(1));
     expect(vi.mocked(buildCompleteBackupZipToOpfsTmpOffThread)).toHaveBeenCalledTimes(1);
     const [fileName, archive, mimeType] = downloaded.temp[0] as [string, { byteSize: number }, string];
-    expect(fileName).toMatch(/^pedigree-archive-[\d-]+\.zip$/);
+    expect(fileName).toMatch(/^pedigree-archive-[\da-z-]+\.zip$/);
     expect(archive.byteSize).toBe(3);
     expect(mimeType).toBe('application/zip');
     await waitFor(() => expect(recordBackupExport).toHaveBeenCalledWith('zip', fileName));
@@ -464,7 +465,7 @@ describe('backup downloads', () => {
 
     await waitFor(() => expect(downloaded.binary).toHaveLength(1));
     const [fileName, bytes, mimeType] = downloaded.binary[0] as [string, Uint8Array, string];
-    expect(fileName).toMatch(/^pedigree-[\d-]+\.sqlite$/);
+    expect(fileName).toMatch(/^pedigree-[\da-z-]+\.sqlite$/);
     expect(Array.from(bytes)).toEqual([9, 9, 9]);
     expect(mimeType).toBe('application/x-sqlite3');
   });
@@ -624,6 +625,7 @@ describe('restore preview and commit', () => {
         currentPhotoCount: 7,
         netAnimalDelta: -6,
         currentAnimalsNotInIncoming: 6,
+        lost: [3, 7, 1, 2],
         droppedAnimals: [],
       },
     };
@@ -640,6 +642,9 @@ describe('restore preview and commit', () => {
     expect(region.textContent).toMatch(/6 fewer animals/);
     expect(region.textContent).not.toContain('net -');
     expect(region.textContent).toMatch(/6\s+existing local animals are not in this backup/);
+    expect(region.textContent).toMatch(
+      /3 breedings, 7 tasks, 1 photo and 2 shows are not in this backup\./
+    );
     expect(region.textContent).toMatch(
       /A Backup Copy of your current workspace is saved first in Local Backups, under Section 01\. Restore it from there\./
     );
@@ -684,6 +689,37 @@ describe('restore preview and commit', () => {
     expect(region.textContent).toMatch(/Willow \(NZR-504\)/);
     expect(region.textContent).toMatch(/Clover/);
     expect(region.textContent).not.toMatch(/Clover \(\)/);
+    expect(onImportJson).not.toHaveBeenCalled();
+  });
+
+  it('RESTORE-REPLACE-SINGULAR-WARNING-1: says one existing local animal is not in this backup', async () => {
+    const onImportJson = vi.fn(async () => undefined);
+    inspectionOverride = {
+      ...inspection,
+      fileName: 'old-phone-backup.json',
+      replaceImpact: {
+        currentAnimalCount: 2,
+        currentActiveAnimalCount: 2,
+        currentArchivedAnimalCount: 0,
+        currentPhotoCount: 0,
+        netAnimalDelta: -1,
+        currentAnimalsNotInIncoming: 1,
+        lost: [0, 0, 0, 1],
+        droppedAnimals: [{ id: 'drop-1', name: 'Dropped Doe', registrationNumber: '' }],
+      },
+    };
+    renderHub({ initialSection: 'imports', onImportJson });
+
+    const file = new File(['{"animals":[],"settings":{}}'], 'old-phone-backup.json', {
+      type: 'application/json',
+    });
+    const inputs = document.querySelectorAll('input[type="file"]');
+    fireEvent.change(inputs[1] as HTMLInputElement, { target: { files: [file] } });
+
+    const region = await screen.findByRole('region', { name: /Backup check/i });
+    expect(region.textContent).toMatch(/1\s+existing local animal is not in this backup/);
+    expect(region.textContent).not.toMatch(/1\s+existing local animals/);
+    expect(region.textContent).toMatch(/1 show is not in this backup\./);
     expect(onImportJson).not.toHaveBeenCalled();
   });
 
@@ -826,7 +862,6 @@ describe('restore preview and commit', () => {
 
   it('names an Evans .HTM pedigree chart at the backup door, not a generic unreadable file', async () => {
     const onImportJson = vi.fn(async () => undefined);
-    vi.mocked(inspectBackupArchiveOffThread).mockImplementationOnce(inspectWithRealParser);
     renderHub({ initialSection: 'imports', onImportJson });
 
     const chart = '<!DOCTYPE html><html><body><h1>Evans Pedigree</h1><table><tr><td>Invented Buck</td></tr></table></body></html>';
@@ -1105,7 +1140,8 @@ describe('restore preview and commit', () => {
     }));
     renderHub({ initialSection: 'imports', onImportSqliteBytes, onInspectSqliteRestoreBytes });
 
-    const sqliteBytes = new Uint8Array([83, 81, 76, 105, 116, 101, 32, 102, 111, 114, 109, 97, 116, 32, 51]);
+    const sqliteBytes = new Uint8Array(216);
+    sqliteBytes.set(new TextEncoder().encode('SQLite format 3\0'));
     const file = new File([sqliteBytes], 'herd.sqlite', { type: 'application/vnd.sqlite3' });
     const sqliteInput = document.querySelector('input[accept=".sqlite,.db,.sqlite3"]');
     expect(sqliteInput).not.toBeNull();
@@ -1117,6 +1153,46 @@ describe('restore preview and commit', () => {
 
     await waitFor(() => expect(onImportSqliteBytes).toHaveBeenCalledWith(sqliteBytes));
     expect((await screen.findByRole('status')).textContent).toMatch(/Restored SQLite database/);
+  });
+
+  it('refuses a wrong-type JSON backup before inspection and sanitizes its name', async () => {
+    const onImportJson = vi.fn(async () => undefined);
+    renderHub({ initialSection: 'imports', onImportJson });
+
+    const file = new File(['<html>'], 'C:\\temp/bad\u0007.json', { type: 'application/json' });
+    fireEvent.change(firstFileInput(), { target: { files: [file] } });
+
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toContain('C:tempbad.json');
+    expect(alert.textContent).not.toContain('C:\\');
+    expect(inspectBackupArchiveOffThread).not.toHaveBeenCalled();
+    expect(localStorage.getItem(DRAFT_STORAGE_KEY)).toBeNull();
+    expect(onImportJson).not.toHaveBeenCalled();
+  });
+
+  it('refuses a wrong-type SQLite backup before inspection and sanitizes its name', async () => {
+    const onInspectSqliteRestoreBytes = vi.fn(async (_bytes: Uint8Array, fileName?: string) => ({
+      ...inspection,
+      fileName: fileName ?? 'bad.sqlite',
+      sourceFormat: 'sqlite' as const,
+      photoCount: 0,
+      photoBytes: 0,
+    }));
+    const onImportSqliteBytes = vi.fn(async () => undefined);
+    renderHub({ initialSection: 'imports', onInspectSqliteRestoreBytes, onImportSqliteBytes });
+
+    const file = new File(['not sqlite at all'], 'C:\\temp/bad\u0007.sqlite', {
+      type: 'application/vnd.sqlite3',
+    });
+    const sqliteInput = document.querySelector('input[accept=".sqlite,.db,.sqlite3"]');
+    fireEvent.change(sqliteInput as HTMLInputElement, { target: { files: [file] } });
+
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toContain('C:tempbad.sqlite');
+    expect(alert.textContent).not.toContain('C:\\');
+    expect(onInspectSqliteRestoreBytes).not.toHaveBeenCalled();
+    expect(onImportSqliteBytes).not.toHaveBeenCalled();
+    expect(localStorage.getItem(DRAFT_STORAGE_KEY)).toBeNull();
   });
 
   it('OLD-FILE-7: reads a SQLite backup renamed .json at the JSON/ZIP restore door as SQLite', async () => {
@@ -1208,6 +1284,7 @@ describe('restore preview and commit', () => {
     fireEvent.change(firstFileInput(), { target: { files: [file] } });
 
     const region = await screen.findByRole('region', { name: /Backup check/i });
+    expect(localStorage.getItem(DRAFT_STORAGE_KEY)).not.toBeNull();
     fireEvent.click(within(region).getByRole('button', { name: /^Cancel$/i }));
 
     await waitFor(() =>
@@ -1215,7 +1292,102 @@ describe('restore preview and commit', () => {
         screen.queryByRole('region', { name: /Backup check/i })
       ).toBeNull()
     );
+    expect(localStorage.getItem(DRAFT_STORAGE_KEY)).toBeNull();
     expect(onImportJson).not.toHaveBeenCalled();
+  });
+
+  it('saves the restore draft metadata and never stores the passphrase', async () => {
+    installLocalStorageShim();
+    const file = new File(['{"animals":[]}'], 'draft-meta.json', {
+      type: 'application/json',
+      lastModified: 1_700_000_000_123,
+    });
+    const draft = writeRestoreDraft(file, 'replace');
+    expect(readRestoreDraft()).toEqual(draft);
+    const raw = localStorage.getItem(DRAFT_STORAGE_KEY);
+    expect(raw).toContain('draft-meta.json');
+    expect(raw).not.toContain('passphrase');
+    clearRestoreDraft();
+    expect(readRestoreDraft()).toBeNull();
+
+    renderHub({ initialSection: 'imports' }, {}, { keepStorage: true });
+    const plaintext = '{"animals":[],"settings":{}}';
+    const envelope = await encryptTextWithPassphrase(plaintext, 'never stored', {
+      payloadKind: 'json_backup',
+      iterations: 1_000,
+    });
+    const encryptedFile = new File([JSON.stringify(envelope)], 'encrypted-draft.json', {
+      type: 'application/json',
+      lastModified: 1_700_000_000_456,
+    });
+    fireEvent.change(firstFileInput(), { target: { files: [encryptedFile] } });
+    const passphrase = await screen.findByLabelText(/Encrypted Backup Passphrase/i);
+    fireEvent.change(passphrase, { target: { value: 'never stored' } });
+    const saved = localStorage.getItem(DRAFT_STORAGE_KEY);
+    expect(saved).not.toBeNull();
+    expect(saved).not.toContain('never stored');
+    expect(JSON.parse(saved ?? '{}').data).toEqual({
+      fileName: 'encrypted-draft.json',
+      size: encryptedFile.size,
+      lastModified: 1_700_000_000_456,
+      mode: 'merge',
+    });
+  });
+
+  it('rebuilds the restore draft after a reload and asks for the file again', async () => {
+    const first = renderHub({ initialSection: 'imports' });
+    const file = new File(['{"animals":[]}'], 'reload-backup.json', {
+      type: 'application/json',
+      lastModified: 1_700_000_000_789,
+    });
+    fireEvent.change(firstFileInput(), { target: { files: [file] } });
+    await screen.findByRole('region', { name: /Backup check/i });
+    expect(localStorage.getItem(DRAFT_STORAGE_KEY)).not.toBeNull();
+
+    first.unmount();
+    renderHub({ initialSection: 'imports' }, {}, { keepStorage: true });
+    const notice = screen.getByRole('status', { name: 'Restore draft' });
+    expect(notice.textContent).toContain('reload-backup.json');
+    expect(notice.textContent).toContain('Merge');
+    expect(notice.textContent).toContain('The file bytes are not kept on this device');
+    expect(notice.textContent).toContain('Pick the file again');
+    expect(screen.queryByRole('region', { name: /Backup check/i })).toBeNull();
+    fireEvent.click(within(notice).getByRole('button', { name: 'Cancel restore draft' }));
+    expect(screen.queryByRole('status', { name: 'Restore draft' })).toBeNull();
+    expect(localStorage.getItem(DRAFT_STORAGE_KEY)).toBeNull();
+  });
+
+  it('clears the restore draft when the passphrase prompt is cancelled', async () => {
+    renderHub({ initialSection: 'imports' });
+    const envelope = await encryptTextWithPassphrase('{"animals":[]}', 'cancel pass', {
+      payloadKind: 'json_backup',
+      iterations: 1_000,
+    });
+    const file = new File([JSON.stringify(envelope)], 'cancel-encrypted.json', {
+      type: 'application/json',
+    });
+    fireEvent.change(firstFileInput(), { target: { files: [file] } });
+    const passphrase = await screen.findByLabelText(/Encrypted Backup Passphrase/i);
+    const prompt = passphrase.closest('form') as HTMLFormElement;
+    expect(localStorage.getItem(DRAFT_STORAGE_KEY)).not.toBeNull();
+    fireEvent.click(within(prompt).getByRole('button', { name: /^Cancel$/i }));
+    expect(screen.queryByLabelText(/Encrypted Backup Passphrase/i)).toBeNull();
+    expect(localStorage.getItem(DRAFT_STORAGE_KEY)).toBeNull();
+  });
+
+  it('clears the restore draft after a finished restore', async () => {
+    const onImportJson = vi.fn(async () => undefined);
+    renderHub({ initialSection: 'imports', onImportJson });
+    const file = new File(['{"animals":[],"settings":{}}'], 'finish-backup.json', {
+      type: 'application/json',
+    });
+    fireEvent.change(firstFileInput(), { target: { files: [file] } });
+    const region = await screen.findByRole('region', { name: /Backup check/i });
+    expect(localStorage.getItem(DRAFT_STORAGE_KEY)).not.toBeNull();
+    fireEvent.click(within(region).getByRole('button', { name: /Confirm & Merge Into App Data/i }));
+    await waitFor(() => expect(onImportJson).toHaveBeenCalledWith('{"animals":[],"settings":{}}', 'merge'));
+    await waitFor(() => expect(localStorage.getItem(DRAFT_STORAGE_KEY)).toBeNull());
+    expect(screen.queryByRole('status', { name: 'Restore draft' })).toBeNull();
   });
 });
 
@@ -1264,7 +1436,7 @@ describe('encrypted exports and archive guards', () => {
 
     await waitFor(() => expect(downloaded.text).toHaveLength(1));
     const [fileName, content, mimeType] = downloaded.text[0] as [string, string, string];
-    expect(fileName).toMatch(/^pedigree-full-backup-[\d-]+-encrypted\.json$/);
+    expect(fileName).toMatch(/^pedigree-full-backup-[\da-z-]+-encrypted\.json$/);
     expect(mimeType).toBe('application/json');
     const envelope = JSON.parse(content) as {
       format: string;
@@ -1292,7 +1464,7 @@ describe('encrypted exports and archive guards', () => {
 
     await waitFor(() => expect(downloaded.text).toHaveLength(1));
     const [fileName, content] = downloaded.text[0] as [string, string];
-    expect(fileName).toMatch(/^pedigree-records-only-[\d-]+-encrypted\.json$/);
+    expect(fileName).toMatch(/^pedigree-records-only-[\da-z-]+-encrypted\.json$/);
     expect((JSON.parse(content) as { payloadKind: string }).payloadKind).toBe('json_backup');
     expect((await screen.findByRole('status')).textContent).toMatch(
       /Saved encrypted lightweight records-only JSON to your browser's Downloads folder/
@@ -1309,7 +1481,7 @@ describe('encrypted exports and archive guards', () => {
 
     await waitFor(() => expect(downloaded.binary).toHaveLength(1));
     const [fileName, bytes, mimeType] = downloaded.binary[0] as [string, Uint8Array, string];
-    expect(fileName).toMatch(/^pedigree-archive-[\d-]+-encrypted\.zip$/);
+    expect(fileName).toMatch(/^pedigree-archive-[\da-z-]+-encrypted\.zip$/);
     expect(mimeType).toBe('application/zip');
     expect(bytes.byteLength).toBeGreaterThan(4);
     await waitFor(() => expect(recordBackupExport).toHaveBeenCalledWith('zip', fileName));
@@ -1333,7 +1505,7 @@ describe('encrypted exports and archive guards', () => {
       { photoCount: number },
       string
     ];
-    expect(fileName).toMatch(/^pedigree-photos-[\d-]+\.zip$/);
+    expect(fileName).toMatch(/^pedigree-photos-[\da-z-]+\.zip$/);
     expect(archive.photoCount).toBe(1);
     expect(mimeType).toBe('application/zip');
     expect((await screen.findByRole('status')).textContent).toMatch(/Saved pedigree-photos-/);
@@ -1351,7 +1523,7 @@ describe('encrypted exports and archive guards', () => {
 
     await waitFor(() => expect(downloaded.binary).toHaveLength(1));
     const [fileName, bytes, mimeType] = downloaded.binary[0] as [string, Uint8Array, string];
-    expect(fileName).toMatch(/^pedigree-photos-[\d-]+-encrypted\.zip$/);
+    expect(fileName).toMatch(/^pedigree-photos-[\da-z-]+-encrypted\.zip$/);
     expect(bytes.byteLength).toBeGreaterThan(4);
     expect(mimeType).toBe('application/zip');
     expect((await screen.findByRole('status')).textContent).toMatch(

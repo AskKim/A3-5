@@ -22,6 +22,15 @@ import { ModuleOwned } from '../ModuleOwned';
 import type { PrintPreviewBindings } from './printPreviewTypes';
 import { DESKTOP_MEDIA_QUERY } from '../../domain/styleTokens';
 
+const SHARED_CLASS_1 = 'min-h-[44px]! inline-flex items-center gap-1.5 cursor-pointer select-none whitespace-nowrap';
+const SHARED_CLASS_2 = 'min-h-[44px] px-2 py-0.5 rounded-md border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium';
+const SHARED_CLASS_3 = 'rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]';
+const SHARED_CLASS_4 = 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] font-semibold';
+const SHARED_CLASS_5 = 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]';
+const SHARED_CLASS_6 = 'inline-flex items-center p-0.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)]';
+const SHARED_CLASS_7 = 'text-[11px] font-medium text-[var(--workspace-muted)]';
+const SHARED_CLASS_8 = 'inline-flex items-center gap-1.5 whitespace-nowrap';
+
 const DESKTOP_QUERY = DESKTOP_MEDIA_QUERY;
 
 export type PedigreeStylePanelProps = Pick<
@@ -165,7 +174,7 @@ export function PedigreeStylePanel(props: PedigreeStylePanelProps) {
               <div
                 role="group"
                 aria-label="Pedigree export format"
-                className="inline-flex items-center p-0.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)]"
+                className={SHARED_CLASS_6}
               >
                 <button
                   type="button"
@@ -173,8 +182,8 @@ export function PedigreeStylePanel(props: PedigreeStylePanelProps) {
                   onClick={() => onChangePedigreeDocMode('formal_certificate')}
                   className={`min-h-[44px] px-2.5 py-0.5 rounded-md font-medium transition-colors whitespace-nowrap ${
                     pedigreeDocMode === 'formal_certificate'
-                      ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] font-semibold'
-                      : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
+                      ? SHARED_CLASS_4
+                      : SHARED_CLASS_5
                   }`}
                 >
                   Formal Certificate
@@ -185,8 +194,8 @@ export function PedigreeStylePanel(props: PedigreeStylePanelProps) {
                   onClick={() => onChangePedigreeDocMode('shareable_card')}
                   className={`min-h-[44px] px-2.5 py-0.5 rounded-md font-medium transition-colors whitespace-nowrap ${
                     pedigreeDocMode === 'shareable_card'
-                      ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] font-semibold'
-                      : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
+                      ? SHARED_CLASS_4
+                      : SHARED_CLASS_5
                   }`}
                 >
                   Shareable Card (.HTML)
@@ -198,7 +207,7 @@ export function PedigreeStylePanel(props: PedigreeStylePanelProps) {
               <div
                 role="group"
                 aria-label="Page orientation"
-                className="inline-flex items-center p-0.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)]"
+                className={SHARED_CLASS_6}
               >
                 <button
                   type="button"
@@ -211,8 +220,8 @@ export function PedigreeStylePanel(props: PedigreeStylePanelProps) {
                   }
                   className={`min-h-[44px] px-2.5 py-0.5 rounded-md font-medium transition-colors whitespace-nowrap ${
                     (pedigreePrintOptions.orientation ?? 'landscape') === 'landscape'
-                      ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] font-semibold'
-                      : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
+                      ? SHARED_CLASS_4
+                      : SHARED_CLASS_5
                   }`}
                 >
                   Landscape (11&times;8.5)
@@ -228,8 +237,8 @@ export function PedigreeStylePanel(props: PedigreeStylePanelProps) {
                   }
                   className={`min-h-[44px] px-2.5 py-0.5 rounded-md font-medium transition-colors whitespace-nowrap ${
                     pedigreePrintOptions.orientation === 'portrait'
-                      ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] font-semibold'
-                      : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
+                      ? SHARED_CLASS_4
+                      : SHARED_CLASS_5
                   }`}
                 >
                   Portrait (8.5&times;11)
@@ -237,8 +246,8 @@ export function PedigreeStylePanel(props: PedigreeStylePanelProps) {
               </div>
             )}
 
-            <label className="inline-flex items-center gap-1.5 whitespace-nowrap">
-              <span className="text-[11px] font-medium text-[var(--workspace-muted)]">Colors:</span>
+            <label className={SHARED_CLASS_8}>
+              <span className={SHARED_CLASS_7}>Colors:</span>
               <select
                 aria-label="Pedigree print color preset"
                 value={pedigreePrintOptions.colorPreset ?? 'classic_sage'}
@@ -248,7 +257,7 @@ export function PedigreeStylePanel(props: PedigreeStylePanelProps) {
                     colorPreset: e.target.value as PedigreeColorPresetId,
                   })
                 }
-                className="min-h-[44px] px-2 py-0.5 rounded-md border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium"
+                className={SHARED_CLASS_2}
               >
                 {PEDIGREE_COLOR_PRESETS.map((preset) => (
                   <option key={preset.id} value={preset.id}>
@@ -258,8 +267,8 @@ export function PedigreeStylePanel(props: PedigreeStylePanelProps) {
               </select>
             </label>
 
-            <label className="inline-flex items-center gap-1.5 whitespace-nowrap">
-              <span className="text-[11px] font-medium text-[var(--workspace-muted)]">Border:</span>
+            <label className={SHARED_CLASS_8}>
+              <span className={SHARED_CLASS_7}>Border:</span>
               <select
                 aria-label="Pedigree border style"
                 value={pedigreePrintOptions.borderStyle ?? 'classic_rule'}
@@ -269,7 +278,7 @@ export function PedigreeStylePanel(props: PedigreeStylePanelProps) {
                     borderStyle: e.target.value as PedigreeBorderStyleId,
                   })
                 }
-                className="min-h-[44px] px-2 py-0.5 rounded-md border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium"
+                className={SHARED_CLASS_2}
               >
                 {PEDIGREE_BORDER_STYLES.map((styleSpec) => (
                   <option key={styleSpec.id} value={styleSpec.id}>
@@ -280,8 +289,8 @@ export function PedigreeStylePanel(props: PedigreeStylePanelProps) {
             </label>
 
             {pedigreeDocMode !== 'shareable_card' && (
-              <label className="inline-flex items-center gap-1.5 whitespace-nowrap">
-                <span className="text-[11px] font-medium text-[var(--workspace-muted)]">Layout:</span>
+              <label className={SHARED_CLASS_8}>
+                <span className={SHARED_CLASS_7}>Layout:</span>
                 <select
                   aria-label="Pedigree layout preset"
                   value={effectiveLayoutPreset}
@@ -291,7 +300,7 @@ export function PedigreeStylePanel(props: PedigreeStylePanelProps) {
                       layoutPreset: e.target.value as PedigreeLayoutPresetId,
                     })
                   }
-                  className="min-h-[44px] px-2 py-0.5 rounded-md border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium"
+                  className={SHARED_CLASS_2}
                 >
                   {layoutPresets.map((layoutSpec) => (
                     <option key={layoutSpec.id} value={layoutSpec.id}>
@@ -333,7 +342,7 @@ export function PedigreeStylePanel(props: PedigreeStylePanelProps) {
               })}
             </div>
 
-            <label className="min-h-[44px]! inline-flex items-center gap-1.5 cursor-pointer select-none whitespace-nowrap">
+            <label className={SHARED_CLASS_1}>
               <input
                 type="checkbox"
                 checked={pedigreePrintOptions.showWeights ?? true}
@@ -343,7 +352,7 @@ export function PedigreeStylePanel(props: PedigreeStylePanelProps) {
                     showWeights: e.target.checked,
                   })
                 }
-                className="rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
+                className={SHARED_CLASS_3}
               />
               <span>Show Weights</span>
             </label>
@@ -351,7 +360,7 @@ export function PedigreeStylePanel(props: PedigreeStylePanelProps) {
             {(pedigreePrintOptions.showWeights ?? true) && (
               <label
                 title="Show weights as pounds and ounces (for example 10.04)"
-                className="min-h-[44px]! inline-flex items-center gap-1.5 cursor-pointer select-none whitespace-nowrap"
+                className={SHARED_CLASS_1}
               >
                 <input
                   type="checkbox"
@@ -362,14 +371,14 @@ export function PedigreeStylePanel(props: PedigreeStylePanelProps) {
                       arbaLbsOzDotNotation: e.target.checked,
                     })
                   }
-                  className="rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
+                  className={SHARED_CLASS_3}
                 />
                 <span>Pounds &amp; ounces (10.04)</span>
               </label>
             )}
 
             <ModuleOwned moduleId="genetics" label="Include Coat Genotypes">
-              <label className="min-h-[44px]! inline-flex items-center gap-1.5 cursor-pointer select-none whitespace-nowrap">
+              <label className={SHARED_CLASS_1}>
                 <input
                   type="checkbox"
                   checked={pedigreePrintOptions.showGenotypes ?? false}
@@ -379,7 +388,7 @@ export function PedigreeStylePanel(props: PedigreeStylePanelProps) {
                       showGenotypes: e.target.checked,
                     })
                   }
-                  className="rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
+                  className={SHARED_CLASS_3}
                 />
                 <span>Include Coat Genotypes (Unverified · Under Dev)</span>
               </label>
@@ -395,7 +404,7 @@ export function PedigreeStylePanel(props: PedigreeStylePanelProps) {
             />
             {effectiveBreederLogoUrl ? (
               <div className="inline-flex items-center gap-1.5">
-                <label className="min-h-[44px]! inline-flex items-center gap-1.5 cursor-pointer select-none whitespace-nowrap">
+                <label className={SHARED_CLASS_1}>
                   <input
                     type="checkbox"
                     checked={pedigreePrintOptions.showBreederLogo ?? true}
@@ -405,7 +414,7 @@ export function PedigreeStylePanel(props: PedigreeStylePanelProps) {
                         showBreederLogo: e.target.checked,
                       })
                     }
-                    className="rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
+                    className={SHARED_CLASS_3}
                   />
                   <span>Show Farm Logo</span>
                 </label>
@@ -451,7 +460,7 @@ export function PedigreeStylePanel(props: PedigreeStylePanelProps) {
               )
             )}
 
-            <label className="min-h-[44px]! inline-flex items-center gap-1.5 cursor-pointer select-none whitespace-nowrap">
+            <label className={SHARED_CLASS_1}>
               <input
                 type="checkbox"
                 checked={pedigreePrintOptions.showBreederFooter ?? true}
@@ -461,7 +470,7 @@ export function PedigreeStylePanel(props: PedigreeStylePanelProps) {
                     showBreederFooter: e.target.checked,
                   })
                 }
-                className="rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
+                className={SHARED_CLASS_3}
               />
               <span>Breeder Signature Footer</span>
             </label>

@@ -236,6 +236,21 @@ describe('the wipe is scoped to this deployment (audit #1 finding 5)', () => {
     expect(isOwnDeploymentStorageName('pedigree_local_db', '')).toBe(true);
     expect(isOwnDeploymentStorageName('a3-5__pedigree_local_db', '')).toBe(false);
     expect(isOwnDeploymentStorageName('someone-elses-db', '')).toBe(false);
+    expect(isOwnDeploymentStorageName('sf-d', '')).toBe(true);
+    expect(isOwnDeploymentStorageName('sf-d', 'a3-5__')).toBe(false);
+    expect(isOwnDeploymentStorageName('someone-elses-sf-d', '')).toBe(false);
+  });
+
+  it('unprefixed wipe removes sf, sf-d and pedigree_local_db keys', async () => {
+    localStorage.setItem('sf', '1');
+    localStorage.setItem('sf-d', '1');
+    localStorage.setItem('pedigree_local_db', '1');
+
+    await wipeAppOriginStorage();
+
+    expect(localStorage.getItem('sf')).toBeNull();
+    expect(localStorage.getItem('sf-d')).toBeNull();
+    expect(localStorage.getItem('pedigree_local_db')).toBeNull();
   });
 
   it('sibling prefixed database, keys, OPFS entries, cache and worker survive; own data is gone', async () => {

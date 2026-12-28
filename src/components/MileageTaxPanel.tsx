@@ -33,6 +33,7 @@ import {
   MILEAGE_RATE_PRESETS,
   normalizeMileageLog,
 } from '../domain/mileageTaxLog';
+import { foldSearchText } from '../domain/inputSanitization';
 import {
   WorkspaceSettings,
   DEFAULT_IRS_MILEAGE_RATE_CENTS,
@@ -41,6 +42,7 @@ import {
   MILEAGE_TRIP_PURPOSES,
   MileageLog,
   MileageTripPurpose,
+  moneyInputError,
   normalizeCurrencyCode,
   parseDollarsToCents,
   todayDateIso,
@@ -181,7 +183,7 @@ export function MileageTaxPanel({
   const deferredSearchQuery = useDeferredValue(searchQuery);
 
   const filteredLogs = useMemo(() => {
-    const q = deferredSearchQuery.trim().toLowerCase();
+    const q = foldSearchText(deferredSearchQuery);
     return mileageLogs.filter((log) => {
       if (yearFilter !== 'all' && !log.dateIso.startsWith(`${yearFilter}-`)) return false;
       if (purposeFilter !== 'all' && log.purpose !== purposeFilter) return false;
@@ -191,23 +193,24 @@ export function MileageTaxPanel({
         ? clientById.get(log.linkedClientId)?.fullName || ''
         : '';
       return (
-        log.origin.toLowerCase().includes(q) ||
-        log.destination.toLowerCase().includes(q) ||
-        log.purpose.toLowerCase().includes(q) ||
-        (log.vehicleLabel || '').toLowerCase().includes(q) ||
-        (log.notes || '').toLowerCase().includes(q) ||
-        showName.toLowerCase().includes(q) ||
-        clientName.toLowerCase().includes(q) ||
-        log.dateIso.includes(q)
+        foldSearchText(log.origin).includes(q) ||
+        foldSearchText(log.destination).includes(q) ||
+        foldSearchText(log.purpose).includes(q) ||
+        foldSearchText(log.vehicleLabel).includes(q) ||
+        foldSearchText(log.notes).includes(q) ||
+        foldSearchText(showName).includes(q) ||
+        foldSearchText(clientName).includes(q) ||
+        foldSearchText(log.dateIso).includes(q)
       );
     });
   }, [mileageLogs, yearFilter, purposeFilter, deferredSearchQuery, showById, clientById]);
 
   const draftPreviewBreakdown = useMemo(() => {
-    const miles = Number.parseFloat(form.miles);
+    const rawMiles = Number.parseFloat(form.miles);
+    const miles = Number.isFinite(rawMiles) && rawMiles > 0 ? Number(rawMiles.toFixed(1)) : 0;
     const rate = Number.parseInt(form.rateCentsPerMile, 10);
     return computeMileageLogDeductionCents({
-      miles: Number.isFinite(miles) && miles > 0 ? miles : 0,
+      miles,
       rateCentsPerMile: Number.isFinite(rate) && rate >= 0 ? rate : DEFAULT_IRS_MILEAGE_RATE_CENTS,
       parkingAndTollsCents: parseDollarsToCents(form.parkingAndTolls),
       taxDeductible: form.taxDeductible,
@@ -251,7 +254,8 @@ export function MileageTaxPanel({
 
   const submitMileageEntry = async (e: FormEvent) => {
     e.preventDefault();
-    const miles = Number.parseFloat(form.miles);
+    const rawMiles = Number.parseFloat(form.miles);
+    const miles = Number.isFinite(rawMiles) ? Number(rawMiles.toFixed(1)) : NaN;
     if (!Number.isFinite(miles) || miles <= 0) {
       setFormError('Please enter miles driven greater than 0.');
       return;
@@ -263,6 +267,11 @@ export function MileageTaxPanel({
     }
     if (!form.destination.trim()) {
       setFormError('Please enter a trip destination.');
+      return;
+    }
+    const parkingError = moneyInputError(form.parkingAndTolls);
+    if (parkingError) {
+      setFormError(parkingError);
       return;
     }
     setFormError(null);
@@ -700,6 +709,7 @@ export function MileageTaxPanel({
 
             {formError && (
               <div
+                id={`${baseId}-form-error`}
                 role="alert"
                 className="p-2.5 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs font-semibold text-[var(--workspace-danger)]"
               >
@@ -797,6 +807,17 @@ export function MileageTaxPanel({
                   placeholder="County Fairgrounds / Feed Mill"
                   value={form.destination}
                   onChange={(e) => setForm((p) => ({ ...p, destination: e.target.value }))}
+                  aria-invalid={
+                    (formError === 'Please enter a trip destination.' ||
+                      formError === 'Unable to validate trip entry.') ||
+                    undefined
+                  }
+                  aria-describedby={
+                    formError === 'Please enter a trip destination.' ||
+                    formError === 'Unable to validate trip entry.'
+                      ? `${baseId}-form-error`
+                      : undefined
+                  }
                   className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                 />
               </div>
@@ -811,7 +832,7 @@ export function MileageTaxPanel({
                 <button
                   type="button"
                   onClick={handleApplyOdometerDelta}
-                  className="min-h-[28px] px-2.5 py-0.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-medium inline-flex items-center gap-1"
+                  className="min-h-11 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] px-2.5 py-0.5 text-[11px] font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1 sm:min-h-[28px]"
                 >
                   <Calculator className="w-3 h-3" aria-hidden="true" />
                   Use Odometer Delta
@@ -833,6 +854,12 @@ export function MileageTaxPanel({
                     placeholder="Optional"
                     value={form.odometerStart}
                     onChange={(e) => setForm((p) => ({ ...p, odometerStart: e.target.value }))}
+                    aria-invalid={formError === 'Enter a valid starting and higher ending odometer reading.' || undefined}
+                    aria-describedby={
+                      formError === 'Enter a valid starting and higher ending odometer reading.'
+                        ? `${baseId}-form-error`
+                        : undefined
+                    }
                     className="w-full min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono"
                   />
                 </div>
@@ -851,6 +878,12 @@ export function MileageTaxPanel({
                     placeholder="Optional"
                     value={form.odometerEnd}
                     onChange={(e) => setForm((p) => ({ ...p, odometerEnd: e.target.value }))}
+                    aria-invalid={formError === 'Enter a valid starting and higher ending odometer reading.' || undefined}
+                    aria-describedby={
+                      formError === 'Enter a valid starting and higher ending odometer reading.'
+                        ? `${baseId}-form-error`
+                        : undefined
+                    }
                     className="w-full min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono"
                   />
                 </div>
@@ -870,6 +903,17 @@ export function MileageTaxPanel({
                     placeholder="0.0"
                     value={form.miles}
                     onChange={(e) => setForm((p) => ({ ...p, miles: e.target.value }))}
+                    aria-invalid={
+                      (formError === 'Please enter miles driven greater than 0.' ||
+                        formError === 'Unable to validate trip entry.') ||
+                      undefined
+                    }
+                    aria-describedby={
+                      formError === 'Please enter miles driven greater than 0.' ||
+                      formError === 'Unable to validate trip entry.'
+                        ? `${baseId}-form-error`
+                        : undefined
+                    }
                     className="w-full min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono font-semibold"
                   />
                 </div>
@@ -932,6 +976,17 @@ export function MileageTaxPanel({
                     step="1"
                     value={form.rateCentsPerMile}
                     onChange={(e) => setForm((p) => ({ ...p, rateCentsPerMile: e.target.value }))}
+                    aria-invalid={
+                      (formError === 'Please enter a valid IRS mileage rate in cents per mile.' ||
+                        formError === 'Unable to validate trip entry.') ||
+                      undefined
+                    }
+                    aria-describedby={
+                      formError === 'Please enter a valid IRS mileage rate in cents per mile.' ||
+                      formError === 'Unable to validate trip entry.'
+                        ? `${baseId}-form-error`
+                        : undefined
+                    }
                     className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono"
                   />
                 </div>
@@ -944,9 +999,8 @@ export function MileageTaxPanel({
                   </label>
                   <input
                     id={`${baseId}-tolls`}
-                    type="number"
-                    step="0.01"
-                    min="0"
+                    type="text"
+                    inputMode="decimal"
                     placeholder="0.00"
                     value={form.parkingAndTolls}
                     onChange={(e) => setForm((p) => ({ ...p, parkingAndTolls: e.target.value }))}

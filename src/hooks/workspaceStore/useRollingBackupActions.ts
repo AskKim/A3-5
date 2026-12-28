@@ -55,19 +55,7 @@ async function restoreRollingBackupUnqueued(
   key: string
 ): Promise<void> {
   await runDestructiveRestore(
-    {
-      snapshotRef: deps.snapshotRef,
-      wipedRecoveryDetected: deps.wipedRecoveryDetected,
-      saveSafetyRollingBackup: deps.saveSafetyRollingBackup,
-      clearPhotoCache: deps.clearPhotoCache,
-      replaceSnapshot: deps.replaceSnapshot,
-      clearLocalSyncAndBackupReminderState: deps.clearLocalSyncAndBackupReminderState,
-      clearWipedRecoveryContext: deps.clearWipedRecoveryContext,
-      reloadFromAdapter: deps.reloadFromAdapter,
-      readCommittedSnapshot: deps.readCommittedSnapshot,
-      notify: deps.notify,
-      reportPersistenceFailure: deps.reportPersistenceFailure,
-    },
+    deps,
     {
       action: 'restore rolling snapshot',
       missingMessage: 'Could not load that Backup Copy. Try again.',
@@ -109,63 +97,13 @@ interface RollingBackupActions {
 }
 
 export function useRollingBackupActions(deps: RollingBackupDeps): RollingBackupActions {
-  const {
-    notify,
-    reportPersistenceFailure,
-    snapshotRef,
-    wipedRecoveryDetected,
-    saveSafetyRollingBackup,
-    clearPhotoCache,
-    replaceSnapshot,
-    clearLocalSyncAndBackupReminderState,
-    clearWipedRecoveryContext,
-    reloadFromAdapter,
-    refreshVaultAndColdStore,
-    enqueueStoreMutation,
-    readCommittedSnapshot,
-    storage,
-  } = deps;
-
-  const actionDeps: RollingBackupDeps = {
-    notify,
-    reportPersistenceFailure,
-    snapshotRef,
-    wipedRecoveryDetected,
-    saveSafetyRollingBackup,
-    clearPhotoCache,
-    replaceSnapshot,
-    clearLocalSyncAndBackupReminderState,
-    clearWipedRecoveryContext,
-    reloadFromAdapter,
-    refreshVaultAndColdStore,
-    enqueueStoreMutation,
-    readCommittedSnapshot,
-    storage,
-  };
-
   const restoreRollingBackupByKey = useCallback(
-    (key: string) => restoreRollingBackupAction(actionDeps, key),
-    [
-      enqueueStoreMutation,
-      snapshotRef,
-      wipedRecoveryDetected,
-      saveSafetyRollingBackup,
-      clearPhotoCache,
-      replaceSnapshot,
-      clearLocalSyncAndBackupReminderState,
-      clearWipedRecoveryContext,
-      reloadFromAdapter,
-      notify,
-      reportPersistenceFailure,
-      readCommittedSnapshot,
-      storage,
-    ]
+    (key: string) => restoreRollingBackupAction(deps, key),
+    [deps]
   );
-
   const deleteRollingIdbBackupByKey = useCallback(
-    (key: string) => deleteRollingBackupAction(actionDeps, key),
-    [refreshVaultAndColdStore, notify, storage]
+    (key: string) => deleteRollingBackupAction(deps, key),
+    [deps]
   );
-
   return { restoreRollingBackupByKey, deleteRollingIdbBackupByKey };
 }

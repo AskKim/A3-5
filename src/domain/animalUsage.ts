@@ -28,7 +28,7 @@
  */
 
 import type { Animal, WorkspaceSnapshot } from './models';
-import { isAnimalArchived, selectOpenTasks } from './models';
+import { isAnimalArchived, isSameSpecies, selectOpenTasks } from './models';
 
 /** Every place one animal is used, as an exact count per row. */
 export interface AnimalUsage {
@@ -85,22 +85,34 @@ export function countAnimalUsage(
   snapshot: WorkspaceSnapshot,
   animalId: string
 ): AnimalUsage {
-  const breedings = (snapshot.breedings ?? []).filter(
-    (b) => b.sireId === animalId || b.damId === animalId
-  );
   const byId = new Map(snapshot.animals.map((a) => [a.id, a]));
-  const subjects = descendantIds(snapshot.animals, animalId)
+  const subjectSpecies = byId.get(animalId)?.species;
+  const inSpecies = (species: string | undefined): boolean =>
+    !subjectSpecies || !species || isSameSpecies(species, subjectSpecies);
+  const breedings = (snapshot.breedings ?? []).filter(
+    (b) => inSpecies(b.species) && (b.sireId === animalId || b.damId === animalId)
+  );
+  const subjects = descendantIds(
+    snapshot.animals.filter((a) => a.id === animalId || inSpecies(a.species)),
+    animalId
+  )
     .map((id) => byId.get(id))
     .filter((a): a is Animal => Boolean(a));
-  const careLogs = (snapshot.careLogs ?? []).filter((log) => log.animalId === animalId);
-  const showResults = (snapshot.shows ?? []).flatMap((show) =>
-    (show.results ?? []).filter((result) => result.animalId === animalId)
+  const careLogs = (snapshot.careLogs ?? []).filter(
+    (log) => inSpecies(log.species) && log.animalId === animalId
   );
+  const showResults = (snapshot.shows ?? [])
+    .filter((show) => inSpecies(show.species))
+    .flatMap((show) => (show.results ?? []).filter((result) => result.animalId === animalId));
   // The stored total wins over the records when it is higher, so the screen cannot print fewer legs
   // than the animal's own Show legs won field.
   const legsFromRecords =
     careLogs.filter((log) => log.showLegEarned).length +
-    showResults.reduce((total, result) => total + (result.legsEarned || 0), 0);
+    showResults.reduce(
+      (total, result) =>
+        total + (Number.isFinite(result.legsEarned) ? Math.max(0, result.legsEarned as number) : 0),
+      0
+    );
 
   return {
     breedingRecords: breedings.length,
@@ -109,10 +121,21 @@ export function countAnimalUsage(
     activePedigrees: subjects.filter((a) => !isAnimalArchived(a)).length,
     archivedPedigrees: subjects.filter((a) => isAnimalArchived(a)).length,
     showRecords: showResults.length,
-    legs: Math.max(byId.get(animalId)?.legsCount ?? 0, legsFromRecords),
+    legs: Math.max(
+      Number.isFinite(byId.get(animalId)?.legsCount)
+        ? Math.max(0, byId.get(animalId)?.legsCount as number)
+        : 0,
+      legsFromRecords
+    ),
     careRecords: careLogs.length,
-    photos: (snapshot.animalPhotos ?? []).filter((photo) => photo.animalId === animalId).length,
-    ledgerEntries: (snapshot.ledgerEntries ?? []).filter((e) => e.linkedAnimalId === animalId).length,
-    openTasks: selectOpenTasks(snapshot.tasks ?? []).filter((t) => t.linkedAnimalId === animalId).length,
+    photos: (snapshot.animalPhotos ?? []).filter(
+      (photo) => inSpecies(photo.species) && photo.animalId === animalId
+    ).length,
+    ledgerEntries: (snapshot.ledgerEntries ?? []).filter(
+      (e) => inSpecies(e.species) && e.linkedAnimalId === animalId
+    ).length,
+    openTasks: selectOpenTasks(snapshot.tasks ?? []).filter(
+      (t) => inSpecies(t.species) && t.linkedAnimalId === animalId
+    ).length,
   };
 }

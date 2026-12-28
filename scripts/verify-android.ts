@@ -22,9 +22,10 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { ENGINE_DIR } from './lib/framework-paths';
+import { ENGINE_DIR, requireEngineSubmodule } from './lib/framework-paths';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
+requireEngineSubmodule('[verify:android]', ROOT);
 const WRAPPER = path.join(ROOT, 'android-wrapper');
 
 const failures: string[] = [];

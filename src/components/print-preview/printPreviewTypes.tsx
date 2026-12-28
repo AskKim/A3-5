@@ -47,6 +47,11 @@ export interface PrintPreviewModalProps {
   batchAnimalCount?: number;
   batchPageCount?: number;
   batchPhotoHydrating?: boolean;
+  mark?: {
+    farm: string;
+    set: (html: string) => void;
+    c?: (value: { l: (html: string) => string }) => void;
+  };
   extraToolbarContent?: ReactNode;
   mailtoUrl?: string;
   plainTextSummary?: string;

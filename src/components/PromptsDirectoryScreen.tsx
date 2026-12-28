@@ -32,6 +32,7 @@ import {
 } from 'lucide-react';
 import { useCallback, useDeferredValue, useId, useMemo, useState } from 'react';
 import { formatByteSizePure } from '../domain/imageOptimizationSpec';
+import { foldSearchText } from '../domain/inputSanitization';
 import {
   buildPromptsCatalogManifest,
   isValidPromptsManifest,
@@ -43,9 +44,18 @@ import {
   PromptsCatalogManifest,
 } from '../domain/promptsCatalog';
 import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
-import { getDiagnosticsPort } from '../app/ports/diagnostics';
+import type { AdminPromptsServices } from '../domain/adminPluginTypes';
 
 import bundledPromptsGzip from 'virtual:prompts-prose';
+
+const SHARED_CLASS_1 = 'bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-5 sm:p-6 space-y-4';
+const SHARED_CLASS_2 = 'p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs text-[var(--workspace-muted)]';
+const SHARED_CLASS_3 = 'font-mono text-[var(--workspace-ink)]';
+const SHARED_CLASS_4 = 'flex flex-wrap items-baseline justify-between gap-2';
+const SHARED_CLASS_5 = 'text-xs text-[var(--workspace-muted)] mt-0.5';
+const SHARED_CLASS_6 = 'text-[var(--workspace-sage)] font-semibold';
+const SHARED_CLASS_7 = 'text-[var(--workspace-ink)] font-semibold';
+const SHARED_CLASS_8 = 'text-[var(--workspace-ink)]';
 
 /**
  * Inflates the gzipped prompt corpus the build put in `virtual:prompts-prose`.
@@ -79,11 +89,14 @@ function buildBundledSnapshot(): PromptsCatalogManifest {
   return buildPromptsCatalogManifest(BUNDLED_PROMPT_FILES, new Date().toISOString(), true);
 }
 
-interface PromptsDirectoryScreenProps {
+interface PromptsDirectoryScreenProps extends AdminPromptsServices {
   onBackToAdmin: () => void;
 }
 
-export function PromptsDirectoryScreen({ onBackToAdmin }: PromptsDirectoryScreenProps) {
+export function PromptsDirectoryScreen({
+  onBackToAdmin,
+  logDiagnosticWarn,
+}: PromptsDirectoryScreenProps) {
   const searchId = useId();
   const refreshLock = useAsyncSubmitLock({ postSettleCooldownMs: 250 });
 
@@ -115,11 +128,7 @@ export function PromptsDirectoryScreen({ onBackToAdmin }: PromptsDirectoryScreen
         });
 
         if (!response.ok) {
-          getDiagnosticsPort().logDiagnosticEvent({
-            level: 'warn',
-            category: 'runtime',
-            message: `Prompts folder request failed (HTTP ${response.status}).`,
-          });
+          logDiagnosticWarn(`Prompts folder request failed (HTTP ${response.status}).`);
           throw new Error('The prompts folder could not be found. Check the folder path.');
         }
 
@@ -169,19 +178,19 @@ export function PromptsDirectoryScreen({ onBackToAdmin }: PromptsDirectoryScreen
         });
       }
     });
-  }, [manifest.entries, refreshLock]);
+  }, [logDiagnosticWarn, manifest.entries, refreshLock]);
 
   const deferredSearchQuery = useDeferredValue(searchQuery);
 
   const filteredEntries = useMemo(() => {
-    const q = deferredSearchQuery.trim().toLowerCase();
+    const q = foldSearchText(deferredSearchQuery);
     if (!q) return manifest.entries;
     return manifest.entries.filter(
       (entry) =>
-        entry.filename.toLowerCase().includes(q) ||
-        entry.title.toLowerCase().includes(q) ||
-        entry.summary.toLowerCase().includes(q) ||
-        entry.whenToUse.toLowerCase().includes(q)
+        foldSearchText(entry.filename).includes(q) ||
+        foldSearchText(entry.title).includes(q) ||
+        foldSearchText(entry.summary).includes(q) ||
+        foldSearchText(entry.whenToUse).includes(q)
     );
   }, [manifest.entries, deferredSearchQuery]);
 
@@ -232,7 +241,7 @@ export function PromptsDirectoryScreen({ onBackToAdmin }: PromptsDirectoryScreen
                 className={
                   isArchived
                     ? 'text-[var(--workspace-muted)] font-medium'
-                    : 'text-[var(--workspace-sage)] font-semibold'
+                    : SHARED_CLASS_6
                 }
               >
                 {isArchived ? 'Archived (Reference Only)' : 'Active Prompt'}
@@ -285,7 +294,7 @@ export function PromptsDirectoryScreen({ onBackToAdmin }: PromptsDirectoryScreen
 
         <p className="text-xs text-[var(--workspace-ink)] leading-relaxed">{entry.summary}</p>
         <p className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
-          <strong className="text-[var(--workspace-ink)]">When to use:</strong> {entry.whenToUse}
+          <strong className={SHARED_CLASS_8}>When to use:</strong> {entry.whenToUse}
         </p>
 
         {isExpanded && typeof entry.rawContent === 'string' && (
@@ -305,7 +314,7 @@ export function PromptsDirectoryScreen({ onBackToAdmin }: PromptsDirectoryScreen
   return (
     <div className="prompts-directory space-y-6">
       {/* Top Header, Breadcrumb & Refresh Action */}
-      <header className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-5 sm:p-6 space-y-4">
+      <header className={SHARED_CLASS_1}>
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-1.5 min-w-0 flex-1">
             {/* Workspace & Repository File-Structure Breadcrumb Tidbit */}
@@ -316,17 +325,17 @@ export function PromptsDirectoryScreen({ onBackToAdmin }: PromptsDirectoryScreen
               <FileCode2 className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
               <span>Admin</span>
               <span aria-hidden="true">/</span>
-              <span className="text-[var(--workspace-ink)] font-semibold">Prompts Directory</span>
+              <span className={SHARED_CLASS_7}>Prompts Directory</span>
               <span aria-hidden="true">·</span>
               <span>File Location:</span>
               {PROMPTS_FILE_STRUCTURE_BREADCRUMB.map((segment, idx) => (
                 <span key={segment} className="inline-flex items-center gap-1.5">
                   {idx > 0 && <span aria-hidden="true">/</span>}
-                  <code className="text-[var(--workspace-ink)] font-semibold">{segment}</code>
+                  <code className={SHARED_CLASS_7}>{segment}</code>
                 </span>
               ))}
               <span aria-hidden="true">/</span>
-              <code className="text-[var(--workspace-sage)] font-semibold">**/*.md</code>
+              <code className={SHARED_CLASS_6}>**/*.md</code>
             </nav>
 
             <h1 id="page-title" className="font-display text-2xl font-semibold text-[var(--workspace-ink)]">
@@ -334,12 +343,12 @@ export function PromptsDirectoryScreen({ onBackToAdmin }: PromptsDirectoryScreen
             </h1>
             <p className="text-xs text-[var(--workspace-muted)] max-w-3xl leading-relaxed">
               Central catalog of system and workflow prompts stored under{' '}
-              <code className="font-mono text-[var(--workspace-ink)]">{PROMPTS_FOLDER_PATH}/</code>,
+              <code className={SHARED_CLASS_3}>{PROMPTS_FOLDER_PATH}/</code>,
               including every preflight step prompt in{' '}
-              <code className="font-mono text-[var(--workspace-ink)]">{PROMPTS_FOLDER_PATH}/preflight/</code>.
+              <code className={SHARED_CLASS_3}>{PROMPTS_FOLDER_PATH}/preflight/</code>.
               Active prompts are separated from archived historical versions, and every protected
               file carries a{' '}
-              <code className="font-mono text-[var(--workspace-ink)]">
+              <code className={SHARED_CLASS_3}>
                 DO_NOT_REMOVE_WITHOUT_CONFIRMATION
               </code>{' '}
               guard flag.
@@ -378,7 +387,7 @@ export function PromptsDirectoryScreen({ onBackToAdmin }: PromptsDirectoryScreen
         <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[var(--workspace-border)]/70">
           <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--workspace-muted)] tabular-nums">
             <span>
-              <strong className="text-[var(--workspace-ink)]">{manifest.entries.length}</strong> total
+              <strong className={SHARED_CLASS_8}>{manifest.entries.length}</strong> total
               files
             </span>
             <span aria-hidden="true">·</span>
@@ -387,7 +396,7 @@ export function PromptsDirectoryScreen({ onBackToAdmin }: PromptsDirectoryScreen
             </span>
             <span aria-hidden="true">·</span>
             <span>
-              <strong className="text-[var(--workspace-ink)]">{totalCounts.archived.length}</strong>{' '}
+              <strong className={SHARED_CLASS_8}>{totalCounts.archived.length}</strong>{' '}
               archived
             </span>
             <span aria-hidden="true">·</span>
@@ -436,16 +445,16 @@ export function PromptsDirectoryScreen({ onBackToAdmin }: PromptsDirectoryScreen
       {/* Section 1: Active Prompts */}
       <section
         aria-label="Active Prompts"
-        className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-5 sm:p-6 space-y-4"
+        className={SHARED_CLASS_1}
       >
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <div className={SHARED_CLASS_4}>
           <div>
             <h2 className="font-display text-xl font-semibold text-[var(--workspace-ink)]">
               Active Prompts
             </h2>
-            <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
+            <p className={SHARED_CLASS_5}>
               Current operational instructions and automated task workflows living in{' '}
-              <code className="font-mono text-[var(--workspace-ink)]">{PROMPTS_FOLDER_PATH}/</code>.
+              <code className={SHARED_CLASS_3}>{PROMPTS_FOLDER_PATH}/</code>.
             </p>
           </div>
           <span className="font-mono text-xs tabular-nums text-[var(--workspace-sage)] font-semibold">
@@ -454,7 +463,7 @@ export function PromptsDirectoryScreen({ onBackToAdmin }: PromptsDirectoryScreen
         </div>
 
         {activePrompts.length === 0 ? (
-          <div className="p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs text-[var(--workspace-muted)]">
+          <div className={SHARED_CLASS_2}>
             {searchQuery.trim()
               ? `No active prompts match "${searchQuery.trim()}".`
               : `No active prompt files were found in ${PROMPTS_FOLDER_PATH}/, so there are no current prompts to show. Use Refresh / Check for New Prompts above to scan the folder again.`}
@@ -467,17 +476,17 @@ export function PromptsDirectoryScreen({ onBackToAdmin }: PromptsDirectoryScreen
       {/* Section 2: Old / Archived Prompts */}
       <section
         aria-label="Archived and Old Prompts"
-        className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-5 sm:p-6 space-y-4"
+        className={SHARED_CLASS_1}
       >
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <div className={SHARED_CLASS_4}>
           <div>
             <h2 className="font-display text-xl font-semibold text-[var(--workspace-ink)] flex items-center gap-2">
               <Archive className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
               <span>Old &amp; Archived Prompts (Reference Only)</span>
             </h2>
-            <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
+            <p className={SHARED_CLASS_5}>
               Superseded Master System Prompt versions retained in{' '}
-              <code className="font-mono text-[var(--workspace-ink)]">{PROMPTS_FOLDER_PATH}/</code>{' '}
+              <code className={SHARED_CLASS_3}>{PROMPTS_FOLDER_PATH}/</code>{' '}
               strictly for historical audit and comparison. Do not use these as active rules.
             </p>
           </div>
@@ -487,7 +496,7 @@ export function PromptsDirectoryScreen({ onBackToAdmin }: PromptsDirectoryScreen
         </div>
 
         {archivedPrompts.length === 0 ? (
-          <div className="p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs text-[var(--workspace-muted)]">
+          <div className={SHARED_CLASS_2}>
             {searchQuery.trim()
               ? `No archived prompts match "${searchQuery.trim()}".`
               : `No archived prompts were detected in ${PROMPTS_FOLDER_PATH}/, so there are no old versions to compare. Use Refresh / Check for New Prompts above to scan the folder again.`}

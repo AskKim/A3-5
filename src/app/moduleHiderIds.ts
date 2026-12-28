@@ -69,6 +69,7 @@ export const FRAMEWORK_MODULE_IDS = [
   'cage-cards',
   'binder-export',
   'report-dto',
+  'vet-visit-packet',
   'backup-vault',
   'ics-calendar',
   'ocr-parser',
@@ -82,6 +83,7 @@ export const FRAMEWORK_MODULE_IDS = [
   'hide-module',
   'workflows',
   'development',
+  'read-only-safe-mode',
   'documentation',
 ] as const;
 
@@ -138,6 +140,8 @@ export const MODULE_STATUS: Readonly<Record<AppModuleId, AppModuleStatus>> = Obj
   'cage-cards': HIDDEN,
   'binder-export': HIDDEN,
   'report-dto': HIDDEN,
+  // WO-66: Veterinary Visit Packet gets its own module id and ships hidden by default.
+  'vet-visit-packet': HIDDEN,
   'backup-vault': ACTIVE,
   'ics-calendar': ACTIVE,
   'ocr-parser': HIDDEN,
@@ -156,6 +160,10 @@ export const MODULE_STATUS: Readonly<Record<AppModuleId, AppModuleStatus>> = Obj
   'hide-module': ACTIVE,
   workflows: ACTIVE,
   development: ACTIVE,
+  // Kim, 2026-12-27 (WO-58): Read-Only Safe Mode is a new feature, so it gets its own module id and
+  // ships hidden by default. The Developer page toggle and the `?safe=1` recovery link turn it on
+  // at runtime through a browser-local override, so no keeper build change is needed to rescue data.
+  'read-only-safe-mode': HIDDEN,
   documentation: HIDDEN,
   // Active content modules kept explicit so scripts/hidden-build-flip.ts can flip them per scenario;
   // hidden content modules (including the 7 route-less panels) inherit from CONTENT_PLUGIN_DEFAULT_STATUS.
@@ -298,7 +306,7 @@ export const MODULE_BUILD_STUBS: Readonly<
     {
       modulePath: 'src/components/ExternalImporterPanel',
       exportName: 'ExternalImporterPanel',
-      whenAllHidden: ['herdboss'],
+      whenAllHidden: ['herdboss', 'evans'],
     },
     {
       modulePath: 'src/domain/importers/csvPedigreeImporter',
@@ -310,7 +318,7 @@ export const MODULE_BUILD_STUBS: Readonly<
     {
       modulePath: 'src/components/importExport/ExportersSection',
       exportName: 'ExportersSection',
-      whenAllHidden: ['pedigree-print', 'pedigree-cards', 'binder-export', 'report-dto'],
+      whenAllHidden: ['pedigree-print', 'pedigree-cards', 'binder-export', 'report-dto', 'evans'],
     },
   ],
   // Lazy panels of a route-less module: `ShellModals` imports each of these dynamically, and a
@@ -329,11 +337,13 @@ export const MODULE_BUILD_STUBS: Readonly<
     },
   ],
   // The binder option bar is mounted by the shared print preview, so its own id takes the bar while
-  // the binder HTML generator stays for the screens and the archive that print it.
+  // the binder HTML generator stays for the screens and the archive that print it. The binder divider
+  // tab controls, Ink-Saver toggle and print helper (WO-62) belong to the same hidden `binder` module and are stubbed out with it.
   binder: [
     {
       modulePath: 'src/components/print-preview/BinderOptionsPanel',
       exportName: 'BinderOptionsPanel',
+      extraExports: ['Tabs', 'Ink', 'ink'],
     },
   ],
   // The documentation and species guides are not written yet, so the section is a route-less module
@@ -367,18 +377,14 @@ export const MODULE_BUILD_STUBS: Readonly<
 export const MODULE_MOUNTED_PANELS: Readonly<
   Partial<Record<AppModuleId, readonly HiddenBuildStubSpec[]>>
 > = Object.freeze({
-  // The header's Admin button is a door on a staying screen (the shell), so it leaves the keeper
-  // build and the entry chunk with the `admin` module; the lazy Admin screen is omitted separately.
+  // The lazy Admin screen is omitted separately; only its mounted panels are listed here.
   admin: [
-    {
-      modulePath: 'src/components/AdminHeaderButton',
-      exportName: 'AdminHeaderButton',
-    },
     // Admin Quick Add lives in the staying Add Rabbit Record modal while the admin module owns it;
-    // hidden, this panel is replaced with `() => null` so its button, generator and pack code leave.
+    // hidden, its host wrapper is replaced with `() => null` so its button, host props, generator
+    // and pack code leave.
     {
-      modulePath: 'src/components/AdminQuickAddPanel',
-      exportName: 'AdminQuickAddPanel',
+      modulePath: 'src/components/AdminQuickAddPanelHost',
+      exportName: 'AdminQuickAddPanelHost',
     },
   ],
   genetics: [
@@ -447,6 +453,34 @@ export const MODULE_MOUNTED_PANELS: Readonly<
   // Kim, 2026-12-15: HIDE-CAGES-1 — the Cages module owns the hub's cage block panels, the
   // full-screen facility board and the animal editor's cage assignment field. Staying screens
   // mount them, so the build stubs each one and runtime gates drop them while hidden.
+  // Kim, 2026-12-27: Storage Forecast is a new feature beyond a small quality-of-life item inside
+  // the settings Storage section, so it gets its own module id, hidden by default. The build stubs
+  // this card out of the keeper build and `isModulePanelOn` drops it at runtime.
+  'storage-forecast': [
+    {
+      modulePath: 'src/components/settings-sync/StorageForecastCard',
+      exportName: 'StorageForecastCard',
+    },
+  ],
+  // Kim, 2026-12-27: Rescue Bundle is a new feature beyond a small quality-of-life item, mounted on
+  // the Developer page and inside Backup Copies. It gets its own module id, hidden by default. The
+  // build stubs both exports out of the keeper build and `isModulePanelOn` drops the panel at runtime.
+  'rescue-bundle': [
+    {
+      modulePath: 'src/components/development/RescueBundlePanel',
+      exportName: 'RescueBundlePanel',
+      extraExports: ['RescueBundleLink'],
+    },
+  ],
+  // Kim, 2026-12-27: the Withdrawal Hold wall poster is a new printable feature mounted on the
+  // species dashboard, so it gets its own module id, hidden by default. The build stubs the strip
+  // and poster code out of the keeper build and `isModulePanelOn` drops it at runtime.
+  'withdrawal-poster': [
+    {
+      modulePath: 'src/components/WithdrawalPoster',
+      exportName: 'WithdrawalPoster',
+    },
+  ],
   cages: [
     {
       modulePath: 'src/components/speciesDashboard/SpeciesCagesHeader',
@@ -473,6 +507,31 @@ export const MODULE_MOUNTED_PANELS: Readonly<
       exportName: 'AnimalEditorCageField',
     },
   ],
+  // Kim, 2026-12-27: Scoped Cache Reset is a new safety feature inside the Developer page's cache
+  // recovery card, beyond a small quality-of-life item. It gets its own module id, hidden by
+  // default. The build stubs this panel out of the keeper build and `isModulePanelOn` drops it.
+  'scoped-cache-reset': [
+    {
+      modulePath: 'src/components/diagnostics/ScopedCacheResetPanel',
+      exportName: 'ScopedCacheResetPanel',
+    },
+  ],
+  // WO-66: the Veterinary Visit Packet button and its builder leave the keeper build with this
+  // module's stub; `isModulePanelOn` drops the button at runtime while the module is hidden.
+  'vet-visit-packet': [
+    {
+      modulePath: 'src/components/VetPacketButton',
+      exportName: 'VetPacketButton',
+    },
+  ],
+  // WO-64: photo watermark controls and overlay helper belong to the hidden `pedigree-cards`
+  // module that already owns the shareable pedigree card and breeder showcase.
+  'pedigree-cards': [
+    {
+      modulePath: 'src/components/Watermark',
+      exportName: 'Watermark',
+    },
+  ],
 });
 
 // `MODULE_SHARED_CODE` lives in `./moduleSharedCode.ts` so its prose stays out of the boot graph.
@@ -494,6 +553,19 @@ export const MODULE_OWNERS: Readonly<Partial<Record<AppModuleId, AppModuleId>>> 
   workflows: 'admin',
   growth: 'breeding',
 });
+
+/** Every owner above `id`, nearest first, cycle-safe: a grandchild follows its grandparent too. */
+export function ownerChainOf(id: string): readonly AppModuleId[] {
+  const chain: AppModuleId[] = [];
+  const seen = new Set<string>([id]);
+  let current = MODULE_OWNERS[id as AppModuleId];
+  while (current !== undefined && !seen.has(current)) {
+    chain.push(current);
+    seen.add(current);
+    current = MODULE_OWNERS[current];
+  }
+  return Object.freeze(chain);
+}
 
 /**
  * The hidden ids plus every module that follows one of them.
@@ -536,7 +608,7 @@ export function hiddenModuleIdsWithOwners(hiddenIds: readonly string[]): readonl
  */
 export function isAdminOwnedRoute(routeId: string): boolean {
   if (routeId === 'admin') return true;
-  return MODULE_OWNERS[routeId as AppModuleId] === 'admin';
+  return ownerChainOf(routeId).includes('admin');
 }
 
 /** One panel a hidden module owns alone: the module and the named export its importer uses. */
@@ -591,16 +663,28 @@ export function isRouteVisibleWithHidden(
   const activeIds = maybeRouteId === undefined ? [] : (routeIdOrActiveIds as readonly string[]);
   const routeId = maybeRouteId === undefined ? (routeIdOrActiveIds as string) : maybeRouteId;
   const isHidden = (id: string) => hiddenIds.includes(id) && !activeIds.includes(id);
-  const owner = MODULE_OWNERS[routeId as AppModuleId];
-  if (owner !== undefined && isHidden(owner)) return false;
+  if (ownerChainOf(routeId).some((owner) => isHidden(owner))) return false;
   return SHELL_ROUTE_IDS.includes(routeId) || !isHidden(routeId);
 }
 
-export const SANDBOX_MODULE_OVERRIDES_STORAGE_KEY = 'pedigree.dev.moduleStatusOverrides.v1';
+const SANDBOX_MODULE_OVERRIDES_STORAGE_KEY = 'pedigree.dev.moduleStatusOverrides.v1';
 
 type SandboxOverrideListener = () => void;
 const sandboxOverrideListeners = new Set<SandboxOverrideListener>();
 let cachedSandboxOverrides: Partial<Record<AppModuleId, AppModuleStatus>> | null = null;
+let sandboxStorageListenerInstalled = false;
+
+/** Another tab changed the overrides: drop the cache and tell subscribers. */
+function ensureSandboxStorageListener(): void {
+  if (sandboxStorageListenerInstalled || typeof window === 'undefined') return;
+  if (typeof window.addEventListener !== 'function') return;
+  sandboxStorageListenerInstalled = true;
+  window.addEventListener('storage', (event: StorageEvent) => {
+    if (event.key !== null && event.key !== SANDBOX_MODULE_OVERRIDES_STORAGE_KEY) return;
+    cachedSandboxOverrides = null;
+    for (const listener of sandboxOverrideListeners) listener();
+  });
+}
 const EMPTY_SANDBOX_OVERRIDES: Readonly<Partial<Record<AppModuleId, AppModuleStatus>>> = Object.freeze({});
 
 function isValidAppModuleId(id: string): id is AppModuleId {
@@ -630,6 +714,7 @@ function readSandboxOverridesFromStorage(): Partial<Record<AppModuleId, AppModul
 /** Current browser-local module status overrides (empty in Node/SSR or when unset). */
 export function getSandboxModuleOverrides(): Readonly<Partial<Record<AppModuleId, AppModuleStatus>>> {
   if (typeof window === 'undefined') return EMPTY_SANDBOX_OVERRIDES;
+  ensureSandboxStorageListener();
   if (cachedSandboxOverrides === null) {
     cachedSandboxOverrides = Object.freeze(readSandboxOverridesFromStorage());
   }
@@ -706,8 +791,9 @@ export function getEffectiveModuleStatus(moduleId: AppModuleId): AppModuleStatus
  * @returns `true` when the owning module is `'active'` (and any parent owner is `'active'`)
  */
 export function isModulePanelOn(moduleId: AppModuleId): boolean {
-  const owner = MODULE_OWNERS[moduleId];
-  if (owner !== undefined && getEffectiveModuleStatus(owner) !== 'active') return false;
+  if (ownerChainOf(moduleId).some((owner) => getEffectiveModuleStatus(owner) !== 'active')) {
+    return false;
+  }
   return getEffectiveModuleStatus(moduleId) === 'active';
 }
 

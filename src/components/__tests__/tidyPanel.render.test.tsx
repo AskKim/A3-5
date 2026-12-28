@@ -8,7 +8,7 @@
  * PART 2 — FOR AI / DEVELOPERS: Render coverage for `TidyPanel` inside the real Import / Export hub.
  */
 import 'fake-indexeddb/auto';
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
 import type { WorkspaceSnapshot, WorkspaceTask } from '../../domain/models';
@@ -57,7 +57,7 @@ describe('the Tidy step on the System Backup screen', () => {
       props: { snapshot, deleteTasks, saveTask },
     });
 
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await act(async () => {});
 
     expect(saveTask).not.toHaveBeenCalled();
     expect(deleteTasks).not.toHaveBeenCalled();

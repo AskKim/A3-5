@@ -117,21 +117,18 @@ export function evaluateTaskPriorityEscalation(
 ): TaskEscalationEvaluation {
   const storedPriority: TaskPriority = task.priority || 'Normal';
 
+  const calm = (daysUntilDue: number | null): TaskEscalationEvaluation => ({
+    taskId: task.id, storedPriority, effectivePriority: storedPriority,
+    isEscalated: false, isOverdue: false, daysUntilDue,
+    isCriticalTimeWindow: false, reason: '',
+    urgencyScore: PRIORITY_RANK[storedPriority] * 10,
+  });
   if (task.completed || !isValidYmdIso(task.dueDateIso)) {
-    return {
-      taskId: task.id,
-      storedPriority,
-      effectivePriority: storedPriority,
-      isEscalated: false,
-      isOverdue: false,
-      daysUntilDue: isValidYmdIso(task.dueDateIso) ? diffCalendarDaysIso(todayIso, task.dueDateIso) : null,
-      isCriticalTimeWindow: false,
-      reason: '',
-      urgencyScore: PRIORITY_RANK[storedPriority] * 10,
-    };
+    return calm(isValidYmdIso(task.dueDateIso) ? diffCalendarDaysIso(todayIso, task.dueDateIso) : null);
   }
-
-  const daysUntilDue = diffCalendarDaysIso(todayIso, task.dueDateIso) ?? 0;
+  // An unreadable "today" must not read as "due today" and escalate.
+  const daysUntilDue = diffCalendarDaysIso(todayIso, task.dueDateIso);
+  if (daysUntilDue === null) return calm(null);
   const isOverdue = daysUntilDue < 0;
   const overdueDays = isOverdue ? Math.abs(daysUntilDue) : 0;
 
@@ -261,9 +258,11 @@ export function shiftTaskDatesByDays(
   if (!span) return null;
   const cleanDelta = Math.round(deltaDays);
   const nextDue = addDaysIso(span.dueDateIso, cleanDelta);
+  if (!nextDue) return null;
   const nextStart = isValidYmdIso(task.startDateIso)
     ? addDaysIso(span.startDateIso, cleanDelta)
     : undefined;
+  if (isValidYmdIso(task.startDateIso) && !nextStart) return null;
 
   return {
     ...task,
@@ -288,6 +287,7 @@ export function resizeTaskStartDateByDays(
   if (!span) return null;
   const cleanDelta = Math.round(deltaStartDays);
   let nextStart = addDaysIso(span.startDateIso, cleanDelta);
+  if (!nextStart) return null;
   if (nextStart > span.dueDateIso) {
     nextStart = span.dueDateIso;
   }
@@ -486,8 +486,13 @@ export function buildGanttTimeline(params: {
   const lanes = Array.from(laneMap.values()).sort((a, b) => {
     if (a.hasOverdueTask !== b.hasOverdueTask) return a.hasOverdueTask ? -1 : 1;
     if (a.hasEscalatedTask !== b.hasEscalatedTask) return a.hasEscalatedTask ? -1 : 1;
-    const aEarliest = a.bars[0]?.effectiveDueIso || '9999-99-99';
-    const bEarliest = b.bars[0]?.effectiveDueIso || '9999-99-99';
+    const earliestDue = (lane: typeof a) =>
+      lane.bars.reduce(
+        (min, bar) => (bar.effectiveDueIso < min ? bar.effectiveDueIso : min),
+        '9999-99-99'
+      );
+    const aEarliest = earliestDue(a);
+    const bEarliest = earliestDue(b);
     return aEarliest.localeCompare(bEarliest) || a.label.localeCompare(b.label);
   });
 

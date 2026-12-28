@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Animal, AnimalPhoto, WorkspaceSnapshot } from '../../domain/models';
 import {
   addOptimizedAnimalPhotosAction,
@@ -8,6 +8,44 @@ import {
   type PhotoMutationDeps,
 } from '../workspaceStore/usePhotoMutations';
 import { selectSpeciesPhotoIndex } from '../workspaceStore/speciesSelectors';
+import { scopeStorageKey } from '../../storage/storageNamespace';
+
+const PENDING_KEY = scopeStorageKey('pedigree.pendingKeeperAction.v1');
+
+function stubPendingActionBrowser() {
+  const makeStorage = () => {
+    const store = new Map<string, string>();
+    return {
+      store,
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, value: string) => {
+        store.set(key, String(value));
+      },
+      removeItem: (key: string) => {
+        store.delete(key);
+      },
+      clear: () => store.clear(),
+    };
+  };
+  const local = makeStorage();
+  const session = makeStorage();
+  vi.stubGlobal('localStorage', local);
+  vi.stubGlobal('sessionStorage', session);
+  vi.stubGlobal('navigator', {
+    locks: {
+      request: async (
+        name: string,
+        _options: unknown,
+        callback: (lock: { name: string }) => Promise<unknown>
+      ): Promise<unknown> => callback({ name }),
+    },
+  });
+  return { local };
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 const animal = { id: 'a1', name: 'Doe', species: 'Rabbit' } as Animal;
 
@@ -117,6 +155,24 @@ describe('addOptimizedAnimalPhotosAction', () => {
     expect(deps.enqueueStoreMutation).not.toHaveBeenCalled();
   });
 
+  it('refuses a photo add when its animal is gone from the fresh snapshot', async () => {
+    const { deps } = makeDeps();
+    deps.snapshotRef.current = {
+      animals: [],
+      animalPhotos: [],
+      settings: {},
+    } as unknown as WorkspaceSnapshot;
+
+    await expect(addOptimizedAnimalPhotosAction(deps, animal, [payload()])).resolves.toBe(0);
+
+    expect(deps.adapter.saveAnimalPhotosBatch).not.toHaveBeenCalled();
+    expect(deps.rememberPhoto).not.toHaveBeenCalled();
+    expect(deps.recordOutboxOps).not.toHaveBeenCalled();
+    expect(deps.reloadFromAdapter).not.toHaveBeenCalled();
+    expect(deps.notify).not.toHaveBeenCalled();
+    expect(deps.reportPersistenceFailure).not.toHaveBeenCalled();
+  });
+
   it('adds and shows a photo for an animal with no breed and a snapshot with no photo list', async () => {
     const { deps } = makeDeps();
     const sparseAnimal = { id: 'a1', name: 'Doe', species: 'Rabbit' } as Animal;
@@ -161,13 +217,54 @@ describe('addOptimizedAnimalPhotosAction', () => {
     await expect(addOptimizedAnimalPhotosAction(deps, animal, [payload()])).rejects.toThrow('quota');
     expect(deps.reportPersistenceFailure).toHaveBeenCalledWith('save photo(s) for Doe', expect.any(Error));
   });
+
+  it('writes a save pending mark during the photo write and clears it after success', async () => {
+    const { local } = stubPendingActionBrowser();
+    const { deps } = makeDeps();
+    let releaseWrite!: () => void;
+    (deps.adapter.saveAnimalPhotosBatch as unknown as ReturnType<typeof vi.fn>).mockImplementationOnce(
+      () => new Promise<void>((resolve) => { releaseWrite = resolve; })
+    );
+    const pending = addOptimizedAnimalPhotosAction(deps, animal, [payload()]);
+    await vi.waitFor(() => expect(releaseWrite).toBeTypeOf('function'));
+    const raw = local.store.get(PENDING_KEY);
+    expect(raw).toBeTruthy();
+    expect(JSON.parse(raw ?? '{}')).toMatchObject({ v: 1, action: 'save' });
+    expect(typeof JSON.parse(raw ?? '{}').tabId).toBe('string');
+
+    releaseWrite();
+    await expect(pending).resolves.toBe(1);
+    expect([...local.store.keys()].filter((key) => key.includes('pendingKeeperAction'))).toEqual([]);
+  });
+
+  it('clears the save pending mark when the photo write fails', async () => {
+    const { local } = stubPendingActionBrowser();
+    const { deps } = makeDeps();
+    (deps.adapter.saveAnimalPhotosBatch as unknown as ReturnType<typeof vi.fn>).mockRejectedValueOnce(
+      new Error('quota')
+    );
+    await expect(addOptimizedAnimalPhotosAction(deps, animal, [payload()])).rejects.toThrow('quota');
+    expect([...local.store.keys()].filter((key) => key.includes('pendingKeeperAction'))).toEqual([]);
+  });
 });
 
 describe('setPrimaryAnimalPhotoAction', () => {
   it('makes exactly one photo primary and bumps every sibling revision', async () => {
+    const { local } = stubPendingActionBrowser();
     const { deps } = makeDeps([photo({ id: 'p1', isPrimary: true }), photo({ id: 'p2', sortOrder: 1 })]);
+    let releaseWrite!: () => void;
+    (deps.adapter.saveAnimalPhotosBatch as unknown as ReturnType<typeof vi.fn>).mockImplementationOnce(
+      () => new Promise<void>((resolve) => { releaseWrite = resolve; })
+    );
 
-    await setPrimaryAnimalPhotoAction(deps, 'a1', 'p2');
+    const pending = setPrimaryAnimalPhotoAction(deps, 'a1', 'p2');
+    await vi.waitFor(() => expect(releaseWrite).toBeTypeOf('function'));
+    const raw = local.store.get(PENDING_KEY);
+    expect(raw).toBeTruthy();
+    expect(JSON.parse(raw ?? '{}')).toMatchObject({ v: 1, action: 'save' });
+    releaseWrite();
+    await pending;
+    expect([...local.store.keys()].filter((key) => key.includes('pendingKeeperAction'))).toEqual([]);
 
     const updated = (deps.adapter.saveAnimalPhotosBatch as unknown as ReturnType<typeof vi.fn>).mock
       .calls[0][0] as AnimalPhoto[];
@@ -202,9 +299,21 @@ describe('setPrimaryAnimalPhotoAction', () => {
 
 describe('updateAnimalPhotoCaptionAction', () => {
   it('trims the caption and writes a metadata-only op', async () => {
+    const { local } = stubPendingActionBrowser();
     const { deps } = makeDeps([photo()]);
+    let releaseWrite!: () => void;
+    (deps.adapter.saveAnimalPhoto as unknown as ReturnType<typeof vi.fn>).mockImplementationOnce(
+      () => new Promise<void>((resolve) => { releaseWrite = resolve; })
+    );
 
-    await updateAnimalPhotoCaptionAction(deps, 'p1', '  Best doe  ');
+    const pending = updateAnimalPhotoCaptionAction(deps, 'p1', '  Best doe  ');
+    await vi.waitFor(() => expect(releaseWrite).toBeTypeOf('function'));
+    const raw = local.store.get(PENDING_KEY);
+    expect(raw).toBeTruthy();
+    expect(JSON.parse(raw ?? '{}')).toMatchObject({ v: 1, action: 'save' });
+    releaseWrite();
+    await pending;
+    expect([...local.store.keys()].filter((key) => key.includes('pendingKeeperAction'))).toEqual([]);
 
     const saved = (deps.adapter.saveAnimalPhoto as unknown as ReturnType<typeof vi.fn>).mock
       .calls[0][0] as AnimalPhoto;
@@ -238,13 +347,25 @@ describe('updateAnimalPhotoCaptionAction', () => {
 
 describe('deleteAnimalPhotoAction', () => {
   it('promotes the next sibling when the primary is deleted', async () => {
+    const { local } = stubPendingActionBrowser();
     const { deps } = makeDeps([
       photo({ id: 'p1', isPrimary: true, sortOrder: 0 }),
       photo({ id: 'p2', sortOrder: 1 }),
       photo({ id: 'p3', sortOrder: 2 }),
     ]);
+    let releaseWrite!: () => void;
+    (deps.adapter.deleteAnimalPhoto as unknown as ReturnType<typeof vi.fn>).mockImplementationOnce(
+      () => new Promise<void>((resolve) => { releaseWrite = resolve; })
+    );
 
-    await deleteAnimalPhotoAction(deps, 'p1');
+    const pending = deleteAnimalPhotoAction(deps, 'p1');
+    await vi.waitFor(() => expect(releaseWrite).toBeTypeOf('function'));
+    const raw = local.store.get(PENDING_KEY);
+    expect(raw).toBeTruthy();
+    expect(JSON.parse(raw ?? '{}')).toMatchObject({ v: 1, action: 'save' });
+    releaseWrite();
+    await pending;
+    expect([...local.store.keys()].filter((key) => key.includes('pendingKeeperAction'))).toEqual([]);
 
     expect(deps.adapter.deleteAnimalPhoto).toHaveBeenCalledWith('p1');
     expect(deps.forgetPhoto).toHaveBeenCalledWith('p1');

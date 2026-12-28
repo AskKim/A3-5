@@ -18,16 +18,17 @@
  * tick-back path exists (Kim settled this).
  */
 
-import { escapeSafeHtml, slugifySegment } from '@engine/primitives/index';
+import { escapeSafeHtml } from '@engine/primitives/index';
 import { defaultHtmlMetaTags, renderHtmlDocument } from '@engine/render/htmlDocument';
 import {
+  chunkArray,
   formatReadableDate,
   isTaskOpen,
   todayDateIso,
   type TaskPriority,
   type WorkspaceTask,
 } from './models';
-import { computePrintPageBox } from './printPageBox';
+import { buildPrintFileName, computePrintPageBox } from './printPageBox';
 
 /** The app name in the footer, so a page found later can be dated and traced. */
 const TASK_LIST_PRINT_APP_NAME = 'The Free Pedigree Project';
@@ -178,27 +179,6 @@ function buildTaskListPrintLongListNote(pageCount: number): string {
   return `This list runs to ${pages} pages. Tick tasks off and print again for a shorter list to carry to the barn.`;
 }
 
-function chunkTaskListRows(
-  rows: readonly TaskListPrintRow[],
-  rowsPerPage: number
-): TaskListPrintRow[][] {
-  const size = Math.max(1, rowsPerPage);
-  const pages: TaskListPrintRow[][] = [];
-  for (let i = 0; i < rows.length; i += size) pages.push(rows.slice(i, i + size));
-  return pages.length > 0 ? pages : [[]];
-}
-
-/** File name for the printed list, e.g. `meadowbrook-rabbitry-rabbit-task-list-2026-12-14.htm`. */
-function buildTaskListPrintFileName(
-  workspaceName: string | undefined,
-  speciesName: string,
-  printedOnIso: string
-): string {
-  const workspaceSlug = slugifySegment((workspaceName || '').trim(), 'pedigree');
-  const speciesSlug = slugifySegment(speciesName, 'species');
-  return `${workspaceSlug}-${speciesSlug}-task-list-${printedOnIso}.htm`;
-}
-
 /** One printed row: a wide tick box, title, animal once, due date, and the writing line. */
 function renderTaskListPrintRow(row: TaskListPrintRow): string {
   const metaBits = [
@@ -303,7 +283,8 @@ export function buildTaskListPrintHtml(input: TaskListPrintInput): TaskListPrint
     ${renderTaskListPrintFooter(appName, printedLabel)}
   </div>`;
 
-  const multiPageBody = chunkTaskListRows(rows, rowsPerPage)
+  const rowChunks = chunkArray(rows, rowsPerPage);
+  const multiPageBody = (rowChunks.length > 0 ? rowChunks : [[]])
     .map((pageRows, index) => {
       const pageRowsHtml =
         pageRows.length > 0
@@ -332,7 +313,7 @@ export function buildTaskListPrintHtml(input: TaskListPrintInput): TaskListPrint
   ];
 
   const html = renderHtmlDocument({
-    title: `Tasks — ${speciesName} - ${workspaceName}`,
+    title: escapeSafeHtml(`Tasks — ${speciesName} - ${workspaceName}`),
     styles: `
   @page { size: letter portrait; margin: ${TASK_LIST_PRINT_MARGIN_MM}mm; }
   :root, html, body { color-scheme: light only; background: #ffffff; color: #000000; }
@@ -374,7 +355,7 @@ export function buildTaskListPrintHtml(input: TaskListPrintInput): TaskListPrint
 
   return {
     title: `Tasks — ${speciesName}`,
-    filename: buildTaskListPrintFileName(workspaceName, speciesName, printedOnIso),
+    filename: buildPrintFileName(workspaceName, speciesName, 'task-list', printedOnIso),
     html,
     rows,
     printedOnIso,

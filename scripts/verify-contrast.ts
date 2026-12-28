@@ -82,12 +82,12 @@ const PAIRS: readonly PairRule[] = [
   { fg: 'danger', bg: 'surface', min: TEXT_MIN, what: 'error text on a card' },
   { fg: 'danger', bg: 'terracotta-tint', min: TEXT_MIN, what: 'error text on a warning panel' },
   { fg: 'on-danger', bg: 'danger', min: TEXT_MIN, what: 'text on a filled danger button' },
-  // Decision 2026-12-24-restore-alpha-1-warm-palette-and-picker: the restored alpha-1 soft borders
-  // and control border fail the 3:1 non-text floor in both themes; the palette wins.
-  // { fg: 'control-border', bg: 'canvas', min: NON_TEXT_MIN, what: 'control boundary on the page' },
-  // { fg: 'control-border', bg: 'surface', min: NON_TEXT_MIN, what: 'control boundary on a card' },
-  // { fg: 'control-border', bg: 'subtle', min: NON_TEXT_MIN, what: 'control boundary on a raised row' },
-  // { fg: 'control-border', bg: 'sage-tint', min: NON_TEXT_MIN, what: 'control boundary on a sage panel' },
+  // Decision 2026-12-24-add-accessible-high-contrast-palette: default-palette control borders clear
+  // the 3:1 non-text floor; the soft `border` pairs stay suspended for panels and chips.
+  { fg: 'control-border', bg: 'canvas', min: NON_TEXT_MIN, what: 'control boundary on the page' },
+  { fg: 'control-border', bg: 'surface', min: NON_TEXT_MIN, what: 'control boundary on a card' },
+  { fg: 'control-border', bg: 'subtle', min: NON_TEXT_MIN, what: 'control boundary on a raised row' },
+  { fg: 'control-border', bg: 'sage-tint', min: NON_TEXT_MIN, what: 'control boundary on a sage panel' },
   // { fg: 'border', bg: 'surface', min: NON_TEXT_MIN, what: 'card boundary on a card surface' },
   // { fg: 'border', bg: 'subtle', min: NON_TEXT_MIN, what: 'chip boundary on a raised row' },
 ];
@@ -99,10 +99,6 @@ const PAIRS: readonly PairRule[] = [
 const ACCESSIBLE_PAIRS: readonly PairRule[] = [
   ...PAIRS,
   { fg: 'terracotta', bg: 'terracotta-tint', min: TEXT_MIN, what: 'accent badge on its tint' },
-  { fg: 'control-border', bg: 'canvas', min: NON_TEXT_MIN, what: 'control boundary on the page' },
-  { fg: 'control-border', bg: 'surface', min: NON_TEXT_MIN, what: 'control boundary on a card' },
-  { fg: 'control-border', bg: 'subtle', min: NON_TEXT_MIN, what: 'control boundary on a raised row' },
-  { fg: 'control-border', bg: 'sage-tint', min: NON_TEXT_MIN, what: 'control boundary on a sage panel' },
   { fg: 'border', bg: 'surface', min: NON_TEXT_MIN, what: 'card boundary on a card surface' },
   { fg: 'border', bg: 'subtle', min: NON_TEXT_MIN, what: 'chip boundary on a raised row' },
 ];
@@ -205,28 +201,27 @@ if (css === '') {
     }
   }
 
-  // Decision 2026-12-24-add-accessible-high-contrast-palette: resolve the accessibility preset
-  // through the same resolver the app uses and measure it against the full pair list.
-  const accessiblePreset = WARM_THEME_PRESETS.find(
-    (preset) => preset.id === 'accessible-high-contrast'
-  );
-  if (!accessiblePreset) {
-    fail('WARM_THEME_PRESETS has no accessible-high-contrast preset.');
-  } else {
+  // Runtime colours, every preset: the stylesheet tokens above are not what paints — the theme
+  // resolver derives muted/subtle/tints at runtime, and that derivation once shipped light muted
+  // at 3.14-4.02:1 under a green gate. Measure what the keeper actually sees, for every preset
+  // the picker offers, through the same resolver the app uses. The Accessible High Contrast
+  // preset additionally clears the full pair list (borders and terracotta-tint included).
+  for (const preset of WARM_THEME_PRESETS) {
+    const pairs = preset.id === 'accessible-high-contrast' ? ACCESSIBLE_PAIRS : PAIRS;
     for (const mode of ['light', 'dark'] as const) {
-      const vars = resolveThemeCssVariables(mode, accessiblePreset.colors);
-      for (const pair of ACCESSIBLE_PAIRS) {
+      const vars = resolveThemeCssVariables(mode, preset.colors);
+      for (const pair of pairs) {
         const fg = isHex(pair.fg) ? pair.fg : vars[`--workspace-${pair.fg}`];
         const bg = vars[`--workspace-${pair.bg}`];
         if (!fg || !bg) {
           fail(
-            `accessible-high-contrast \`${mode}\` does not define ${!fg ? `\`${isHex(pair.fg) ? pair.fg : `--workspace-${pair.fg}`}\`` : `\`--workspace-${pair.bg}\``} — the pair "${pair.what}" cannot be measured.`
+            `${preset.id} ${mode} does not define ${!fg ? `\`${isHex(pair.fg) ? pair.fg : `--workspace-${pair.fg}`}\`` : `\`--workspace-${pair.bg}\``} — the pair "${pair.what}" cannot be measured.`
           );
           continue;
         }
         const ratio = contrastRatio(fg, bg);
         measured += 1;
-        const label = `${pair.fg} on ${pair.bg} (accessible-high-contrast ${mode})`;
+        const label = `${pair.fg} on ${pair.bg} (${preset.id} ${mode})`;
         if (!lowest || ratio < lowest.ratio) lowest = { ratio, label };
         if (ratio + 1e-9 < pair.min) {
           fail(

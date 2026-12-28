@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The landing screen's Week Ahead agenda card: the next 7 or 14 days of tasks and expected births, with the horizon switch, species filter and calendar export buttons.
+ * PART 1 — FOR HUMANS: The landing screen's Week Ahead agenda card: the next 7, 14 or 31 days of tasks and expected births, with the horizon switch, species filter and calendar export buttons.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Presentational agenda card of `HomeSpeciesScreen`. The screen keeps the open flag, horizon and species filter state and the guard that mounts the card; the memos and JSX here are the block cut out of the screen unchanged.
@@ -20,7 +20,7 @@ import { AGENDA_SAGE, AGENDA_SURFACE, ICON_MUTED, ICON_SAGE, ROW_GAP } from './h
 const AGENDA_EXPORT_BUTTON_CLASS =
   'min-h-[32px] px-2 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-[11px] font-semibold inline-flex items-center gap-1.5 disabled:opacity-45 whitespace-nowrap';
 
-export type HomeWeekAheadAgendaProps = readonly [
+type HomeWeekAheadAgendaProps = readonly [
   snapshot: WorkspaceSnapshot,
   store: WorkspaceStore | undefined,
   breedingEnabled: boolean,
@@ -28,8 +28,8 @@ export type HomeWeekAheadAgendaProps = readonly [
   today: string,
   agendaOpen: boolean,
   setAgendaOpen: React.Dispatch<React.SetStateAction<boolean>>,
-  agendaHorizonDays: 7 | 14,
-  setAgendaHorizonDays: React.Dispatch<React.SetStateAction<7 | 14>>,
+  agendaHorizonDays: 7 | 14 | 31,
+  setAgendaHorizonDays: React.Dispatch<React.SetStateAction<7 | 14 | 31>>,
   agendaSpeciesFilter: string,
   setAgendaSpeciesFilter: React.Dispatch<React.SetStateAction<string>>,
   onOpenSpecies: HomeSpeciesScreenProps['onOpenSpecies'],
@@ -105,18 +105,23 @@ export function HomeWeekAheadAgenda({ v }: { v: HomeWeekAheadAgendaProps }): Rea
               onClick={() => setAgendaOpen((prev) => !prev)}
               aria-expanded={agendaOpen}
               aria-label={`Week Ahead — Next ${agendaHorizonDays} Days`}
-              className="w-full flex items-start gap-2 text-left min-w-0 min-h-6"
+              className="w-full flex items-center gap-2 text-left min-w-0 min-h-11"
             >
               <CalendarDays className={ICON_SAGE} aria-hidden="true" />
               <span className="flex flex-1 min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
                 <span className="text-xs sm:text-sm font-semibold text-[var(--workspace-ink)] whitespace-nowrap">
                   Week Ahead<span className="hidden sm:inline"> &mdash; Next {agendaHorizonDays} Days</span>
                 </span>
-                <span className="text-[11px] font-mono tabular-nums text-[var(--workspace-ink)] whitespace-nowrap">
+                <span className="text-[11px] font-mono tabular-nums text-[var(--workspace-ink)]">
                   {agenda.items.length === 0
                     ? 'Clear'
                     : `${agenda.overdueCount > 0 ? `${agenda.overdueCount} overdue · ` : ''}${agenda.todayCount} today · ${agenda.upcomingCount} upcoming`}
                 </span>
+                {!agendaOpen && agenda.items.length === 0 && (
+                  <span className="basis-full text-[11px] leading-snug text-[var(--workspace-muted)]">
+                    Nothing in the next 7 days. Expand for Next 14 Days.
+                  </span>
+                )}
               </span>
               {agendaOpen ? (
                 <ChevronUp className={ICON_MUTED} aria-hidden="true" />
@@ -153,7 +158,7 @@ export function HomeWeekAheadAgenda({ v }: { v: HomeWeekAheadAgendaProps }): Rea
                       className={AGENDA_EXPORT_BUTTON_CLASS}
                     >
                       <CalendarDays className="w-3.5 h-3.5" aria-hidden="true" />
-                      Google Calendar ({exportableCount})
+                      Send to Google Calendar ({exportableCount})
                     </button>
                   )}
                 </div>
@@ -184,6 +189,18 @@ export function HomeWeekAheadAgenda({ v }: { v: HomeWeekAheadAgendaProps }): Rea
                   >
                     Next 14 Days
                   </button>
+                  <button
+                    type="button"
+                    onClick={() => setAgendaHorizonDays(31)}
+                    aria-pressed={agendaHorizonDays === 31}
+                    className={`min-h-[30px] px-2.5 py-1 rounded-lg text-[11px] font-medium border ${
+                      agendaHorizonDays === 31
+                        ? AGENDA_SAGE
+                        : AGENDA_SURFACE
+                    }`}
+                  >
+                    Next 31 Days
+                  </button>
                 </div>
 
                 {snapshot.speciesProfiles.length > 1 && (
@@ -205,9 +222,9 @@ export function HomeWeekAheadAgenda({ v }: { v: HomeWeekAheadAgendaProps }): Rea
 
               {agenda.items.length === 0 ? (
                 <div className="py-4 text-center text-xs text-[var(--workspace-muted)]">
-                  {agendaHorizonDays === 7
-                    ? 'No tasks or expected births scheduled within the next 7 days. Switch to Next 14 Days above, or add a task in Tasks.'
-                    : 'No tasks or expected births scheduled within the next 14 days. Add a task in Tasks to see it here.'}
+                  {agendaHorizonDays === 31
+                    ? 'No tasks or expected births scheduled within the next 31 days. Add a task in Tasks to see it here.'
+                    : `No tasks or expected births scheduled within the next ${agendaHorizonDays} days. Switch to a longer horizon above, or add a task in Tasks.`}
                 </div>
               ) : (
                 <ul className="divide-y divide-[var(--workspace-border)]/70 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] overflow-hidden">
@@ -239,7 +256,7 @@ export function HomeWeekAheadAgenda({ v }: { v: HomeWeekAheadAgendaProps }): Rea
                           </div>
                           <div className="text-[11px] text-[var(--workspace-ink)]">
                             <span
-                              className={`font-mono font-medium mr-1.5 ${
+                              className={`font-mono font-medium ${
                                 item.isOverdue
                                   ? 'text-[var(--workspace-danger)]'
                                   : item.isDueToday
@@ -254,7 +271,7 @@ export function HomeWeekAheadAgenda({ v }: { v: HomeWeekAheadAgendaProps }): Rea
                                   ? ' (Today)'
                                   : ''}
                             </span>
-                            &middot; {item.subtitle}
+                            {' '}&middot; {item.subtitle}
                           </div>
                         </div>
                       </div>

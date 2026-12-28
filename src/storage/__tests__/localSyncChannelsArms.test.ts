@@ -245,13 +245,15 @@ describe('a sync read that fails', () => {
 });
 
 describe('a conflict review log over its cap', () => {
-  it('drops the oldest rows and returns the newest 200 from a seeded store of 202 conflicts', async () => {
+  it('drops the oldest resolved rows and returns the newest 200 from a seeded store of 202 conflicts', async () => {
     await clearAllSyncStateInIdb();
-    const rows: SyncConflictEntry[] = Array.from({ length: 201 }, (_, index) =>
-      conflictEntry(index + 1)
-    );
+    const rows: SyncConflictEntry[] = Array.from({ length: 201 }, (_, index) => ({
+      ...conflictEntry(index + 1),
+      resolved: true,
+    }));
     rows.push({
       ...conflictEntry(202),
+      resolved: true,
       detected_at: '2025-12-31T23:59:59.000Z',
     });
     await appendSyncConflictsToIdb(rows, { maxEntries: 1000 });

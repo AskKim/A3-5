@@ -11,16 +11,7 @@
  */
 
 import { X } from 'lucide-react';
-import type { Animal } from '../../domain/models';
-
-interface CageOccupantChipsProps {
-  occupants: Animal[];
-  cageId: string;
-  cageLabel: string;
-  isUnassignBusy: (animalId: string) => boolean;
-  onOpenAnimal: (animalId: string) => void;
-  onUnassign: (cageId: string, animalId: string) => void;
-}
+import type { CageOccupantChipsProps } from './CageOccupantChipsPluginProps';
 
 export function CageOccupantChips({
   occupants,

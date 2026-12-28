@@ -92,7 +92,10 @@ describe('HubBackupPanel', () => {
 
   it('brings a backup failure alert fully into view when it appears', async () => {
     const scrolled: HTMLElement[] = [];
-    const original = HTMLElement.prototype.scrollIntoView;
+    const originalDescriptor = Object.getOwnPropertyDescriptor(
+      HTMLElement.prototype,
+      'scrollIntoView'
+    );
     HTMLElement.prototype.scrollIntoView = function (this: HTMLElement) {
       scrolled.push(this);
     } as typeof HTMLElement.prototype.scrollIntoView;
@@ -106,7 +109,14 @@ describe('HubBackupPanel', () => {
       );
       await waitFor(() => expect(scrolled).toContain(alert));
     } finally {
-      HTMLElement.prototype.scrollIntoView = original;
+      // Restore the own property only if it existed; assigning `undefined` here would leave an
+      // own property that shadows Element.prototype.scrollIntoView for later files in the shared
+      // jsdom worker (R10: broke eLegsScreen's scrollIntoView mock under full load).
+      if (originalDescriptor) {
+        Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', originalDescriptor);
+      } else {
+        Reflect.deleteProperty(HTMLElement.prototype, 'scrollIntoView');
+      }
     }
   });
 

@@ -115,7 +115,7 @@ vi.mock('../../app/ports/imageOptimizer', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../app/ports/imageOptimizer')>();
   return {
     ...actual,
-    detectCurrentDeviceTier: () => 5,
+    detectCurrentDeviceTierForPhotos: () => 5,
     getImageOptimizerPort: () => ({ optimizeImageFile: optimizerState.optimizeImageFile }),
   };
 });
@@ -419,7 +419,7 @@ describe('SettingsAndSyncScreen preference flows', () => {
     const { onUpdateSettings } = renderScreen();
     openSection('Farm & Breeder Identity');
 
-    const breederNameInput = screen.getByLabelText(/Breeder Name/);
+    const breederNameInput = screen.getByLabelText(/^Breeder$/);
     fireEvent.change(breederNameInput, { target: { value: 'Ada Lane' } });
     fireEvent.blur(breederNameInput);
 
@@ -762,6 +762,21 @@ describe('SettingsAndSyncScreen logo handling', () => {
     expect(screen.getByText('Logo uploaded and saved.')).toBeTruthy();
   });
 
+  it('filters a non-image logo before the optimizer', () => {
+    renderScreen();
+    openSection('Farm & Breeder Identity');
+    const optimizerCalls = optimizerState.optimizeImageFile.mock.calls.length;
+    fireEvent.change(screen.getByLabelText('Upload farm or rabbitry logo'), {
+      target: { files: [new File(['notes'], 'notes.txt', { type: 'text/plain' })] },
+    });
+    expect(
+      screen.getByText(
+        'Choose a JPG or PNG logo image.'
+      )
+    ).toBeTruthy();
+    expect(optimizerState.optimizeImageFile.mock.calls.length).toBe(optimizerCalls);
+  });
+
   it('reports an optimizer failure beside the upload control', async () => {
     optimizerState.optimizeImageFile.mockRejectedValue(new Error('That image is 40 MB.'));
     const { onUpdateSettings } = renderScreen();
@@ -776,7 +791,7 @@ describe('SettingsAndSyncScreen logo handling', () => {
     await waitForPortSettled(optimizerState.optimizeImageFile, optimizerCalls, 'rejected');
     expect(
       screen.getByText(
-        'Could not use the selected logo image. Choose a JPG, PNG, or WebP image and try again.'
+        'Choose a JPG or PNG logo image.'
       )
     ).toBeTruthy();
     expect(screen.queryByText('That image is 40 MB.')).toBeNull();
@@ -799,7 +814,7 @@ describe('SettingsAndSyncScreen logo handling', () => {
     await waitForPortSettled(optimizerState.optimizeImageFile, optimizerCalls);
     expect(
       screen.getByText(
-        'Could not use the selected logo image. Choose a JPG, PNG, or WebP image and try again.'
+        'Choose a JPG or PNG logo image.'
       )
     ).toBeTruthy();
   });

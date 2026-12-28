@@ -42,8 +42,8 @@ import {
   FRAMEWORK_MODULE_IDS,
   getEffectiveModuleStatus,
   getSandboxModuleOverrides,
-  MODULE_OWNERS,
   MODULE_STATUS,
+  ownerChainOf,
   SHELL_ROUTE_IDS,
 } from './moduleHiderIds';
 import { createDefaultAppMetadata } from './appConfig.interface';
@@ -64,6 +64,7 @@ export {
   MODULE_MOUNTED_PANELS,
   MODULE_OWNERS,
   MODULE_STATUS,
+  ownerChainOf,
   moduleStatusForBuild,
 } from './moduleHiderIds';
 export type { AppModuleId, AppModuleStatus } from './moduleHiderIds';
@@ -164,8 +165,7 @@ export const PEDIGREE_APP_CONFIG: IPedigreeAppConfiguration = Object.freeze({
  * @returns `true` when the screen may be opened
  */
 export function isRouteVisibleIn(config: IPedigreeAppConfiguration, routeId: string): boolean {
-  const owner = MODULE_OWNERS[routeId as AppModuleId];
-  if (owner !== undefined && !isModuleEnabled(config, owner)) return false;
+  if (ownerChainOf(routeId).some((owner) => !isModuleEnabled(config, owner))) return false;
   return SHELL_ROUTE_IDS.includes(routeId) || isModuleEnabled(config, routeId);
 }
 
@@ -186,11 +186,10 @@ export function isAppRouteEnabled(routeId: string): boolean {
   if (Object.prototype.hasOwnProperty.call(MODULE_STATUS, routeId)) {
     const overrides = getSandboxModuleOverrides();
     const id = routeId as AppModuleId;
-    const owner = MODULE_OWNERS[id];
+    const owners = ownerChainOf(id);
     const effective = overrides[id];
-    const ownerEffective = owner !== undefined ? overrides[owner] : undefined;
-    if (effective !== undefined || ownerEffective !== undefined) {
-      if (owner !== undefined && (ownerEffective ?? getEffectiveModuleStatus(owner)) !== 'active') {
+    if (effective !== undefined || owners.some((owner) => overrides[owner] !== undefined)) {
+      if (owners.some((owner) => getEffectiveModuleStatus(owner) !== 'active')) {
         return false;
       }
       return (effective ?? getEffectiveModuleStatus(id)) === 'active';

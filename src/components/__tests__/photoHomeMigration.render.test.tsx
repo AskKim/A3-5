@@ -16,6 +16,7 @@ import { AnimalPhotoGallery } from '../AnimalPhotoGallery';
 import { HomeSpeciesScreen } from '../HomeSpeciesScreen';
 import { SpeciesMigrationModal } from '../SpeciesMigrationModal';
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
+import { makeAnimal, makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
 import type { AnimalPhoto } from '../../domain/models';
 
 const snapshot = buildFullPredefinedSampleSnapshot();
@@ -163,5 +164,33 @@ describe('SpeciesMigrationModal', () => {
     expect(screen.getByText(new RegExp(`Move .* to Another Species`))).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Review & Confirm Migration/ }));
     expect(screen.getByText('Confirm Cross-Species Migration')).toBeTruthy();
+  });
+
+  it('uses singular nouns for one animal, one photo and one breeding record', () => {
+    const only = makeAnimal('rabbit-only', { name: 'Solo', species: 'Rabbit', sex: 'Female' });
+    const small = makeEmptySnapshot({
+      animals: [only],
+      animalPhotos: [{ ...makePhoto('photo-only', true), animalId: only.id, species: 'Rabbit' }],
+    });
+    render(
+      <SpeciesMigrationModal
+        snapshot={small}
+        sourceSpecies="Rabbit"
+        directAnimalIds={[only.id]}
+        mode="single"
+        onConfirmMigrate={vi.fn()}
+        onClose={vi.fn()}
+      />
+    );
+
+    const preview = screen.getByText(/Ready to review migration to/);
+    expect(preview.textContent).toContain('1 animal');
+    expect(preview.textContent).toContain('1 photo');
+    expect(preview.textContent).not.toMatch(/1 (animals|photos)/);
+
+    fireEvent.click(screen.getByRole('button', { name: /Review & Confirm Migration/ }));
+    const moving = screen.getByText(/Linked records moving:/).closest('li');
+    expect(moving?.textContent).toContain('1 photo');
+    expect(moving?.textContent).not.toMatch(/1 (photos|tasks|breeding records|show entries)/);
   });
 });

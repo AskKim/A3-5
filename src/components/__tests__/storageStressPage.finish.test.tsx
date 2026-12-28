@@ -11,6 +11,7 @@
 
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { buildAdminStorageStressServices } from '../../app/adminViewHost';
 import { StorageStressPage, type StorageStressStorePort } from '../StorageStressPage';
 import { makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
 
@@ -55,7 +56,13 @@ vi.mock('../../app/ports/storageStress', () => {
 const store = { snapshot: makeEmptySnapshot() } as unknown as StorageStressStorePort;
 
 function renderPage() {
-  return render(<StorageStressPage onBackToAdmin={() => undefined} store={store} />);
+  return render(
+    <StorageStressPage
+      onBackToAdmin={() => undefined}
+      store={store}
+      services={buildAdminStorageStressServices()}
+    />
+  );
 }
 
 beforeEach(() => {
@@ -81,7 +88,7 @@ describe('storage stress page when a run ends', () => {
     expect(screen.getByText(/^361 rows in \d+\.\d+ seconds$/)).toBeTruthy();
     expect(screen.getByText(/rows per second\./)).toBeTruthy();
     // The site figure is named as the whole site's footprint, and the run's own cost has its own line.
-    expect(screen.getByText(/Space this app uses in this browser:/)).toBeTruthy();
+    expect(screen.getByText(/Space this site uses in this browser:/)).toBeTruthy();
     expect(screen.getByText(/whole site's footprint, not this set's/)).toBeTruthy();
     expect(screen.getByText(/Bytes written by this run \(includes rewrites\):/)).toBeTruthy();
     expect(

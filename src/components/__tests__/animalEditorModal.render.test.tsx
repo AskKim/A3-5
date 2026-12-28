@@ -21,6 +21,10 @@ import type { AnimalSaveDraft } from '../../domain/animalConflicts';
 import type { OptimizedImagePayload } from '../../domain/imageOptimizationSpec';
 import { getSpeciesVarietyPresets } from '../../domain/geneticsEngine';
 import { makeAnimal, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
+import {
+  buildAnimalEditorFormState,
+  getAnimalEditorSavedFields,
+} from '../animalEditor/useAnimalEditorForm';
 
 // The optimizer is a module-level port, so the suite swaps it for a fake and never touches a canvas.
 const optimizer = vi.hoisted(() => ({ optimizeImageFile: vi.fn() }));
@@ -29,7 +33,7 @@ vi.mock('../../app/ports/imageOptimizer', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../app/ports/imageOptimizer')>();
   return {
     ...actual,
-    detectCurrentDeviceTier: () => 5,
+    detectCurrentDeviceTierForPhotos: () => 5,
     getImageOptimizerPort: () => ({ optimizeImageFile: optimizer.optimizeImageFile }),
   };
 });
@@ -97,6 +101,7 @@ function renderEditor(options: {
   onRememberWeightUnit?: (unit: string) => void | Promise<void>;
   onOpenRecoveryBackups?: () => void;
   preferredUnit?: 'lbs_oz' | 'lbs_oz_hash' | 'lbs' | 'grams' | 'kg';
+  workspaceRestoreAtIso?: string;
 } = {}) {
   const onSave = vi.fn(async (_draft: AnimalSaveDraft, _pendingPhotos?: OptimizedImagePayload[]) => {
     const behaviour = options.save ?? { kind: 'ok' };
@@ -108,6 +113,7 @@ function renderEditor(options: {
   const view = render(
     <AnimalEditorModal
       initialAnimal={options.animal ?? null}
+      workspaceRestoreAtIso={options.workspaceRestoreAtIso}
       speciesProfile={speciesProfile}
       speciesAnimals={[doe]}
       speciesCages={[]}
@@ -128,6 +134,7 @@ function renderEditor(options: {
 
 afterEach(() => {
   cleanup();
+  window.localStorage.clear();
   vi.restoreAllMocks();
   optimizer.optimizeImageFile.mockReset();
 });
@@ -297,7 +304,7 @@ describe('AnimalEditorModal weight unit', () => {
     const { onSave } = renderEditor();
     const input = screen.getByLabelText('Weight') as HTMLInputElement;
     expect(input.type).toBe('text');
-    expect(input.getAttribute('inputmode')).toBe('text');
+    expect(input.getAttribute('inputmode')).toBe('decimal');
     expect(input.placeholder).toMatch(/10#5/);
     expect(input.placeholder).toMatch(/10\.5/);
     expect(input.placeholder).not.toContain('/');
@@ -340,7 +347,7 @@ describe('AnimalEditorModal weight unit', () => {
   it('WEIGHT-UNITS-ENTRY-1: reads a bare number in grams and shows the grams example', async () => {
     const { onSave } = renderEditor({ preferredUnit: 'grams' });
     const input = screen.getByLabelText('Weight') as HTMLInputElement;
-    expect(input.getAttribute('inputmode')).toBe('text');
+    expect(input.getAttribute('inputmode')).toBe('decimal');
     expect(input.placeholder).toMatch(/450/);
     fireEvent.change(screen.getByLabelText(/Animal Name/), { target: { value: 'Gram Doe' } });
     fireEvent.change(input, { target: { value: '450' } });
@@ -435,7 +442,108 @@ describe('AnimalEditorModal breed picker', () => {
   });
 });
 
+describe('AnimalEditorModal draft recovery', () => {
+  const DRAFT_KEY = 'pedigree.formDraft.animal-editor:initial|Rabbit|a-doe';
+
+  it('drafts every saved field, guards a new-field change, and restores it later', async () => {
+    const { view, onClose } = renderEditor({ animal: doe });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Reference' }));
+
+    await waitFor(() => {
+      const stored = JSON.parse(window.localStorage.getItem(DRAFT_KEY) ?? '{}') as {
+        data?: { version?: number; fields?: unknown[] };
+      };
+      expect(stored.data?.version).toBe(2);
+      expect(stored.data?.fields).toHaveLength(38);
+      expect(stored.data?.fields?.[37]).toBe('Reference');
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.getByText(/Close without saving\?/)).toBeTruthy();
+    expect(onClose).not.toHaveBeenCalled();
+
+    view.unmount();
+    const second = renderEditor({ animal: doe });
+    expect(await screen.findByText(/Draft restored/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
+    await waitFor(() => expect(second.onSave).toHaveBeenCalledTimes(1));
+    expect(second.onSave.mock.calls[0][0].ownershipType).toBe('Reference');
+  });
+
+  it('does not apply a draft from before a workspace restore to a restored record', async () => {
+    const oldKey =
+      'pedigree.formDraft.animal-editor:2026-01-01T00:00:00.000Z|Rabbit|a-doe';
+    window.localStorage.setItem(
+      oldKey,
+      JSON.stringify({ v: 1, at: Date.now(), data: { fields: Array(31).fill('') } })
+    );
+
+    renderEditor({ animal: doe, workspaceRestoreAtIso: '2026-02-02T00:00:00.000Z' });
+
+    expect((screen.getByLabelText(/Animal Name/) as HTMLInputElement).value).toBe(doe.name);
+    expect(screen.queryByText(/Draft restored/)).toBeNull();
+  });
+
+  it('fills new draft fields from the record when restoring a legacy 31-field draft', async () => {
+    const record = makeAnimal('a-doe', {
+      ...doe,
+      rufusLevel: 'High',
+      suspectedCarrierOf: ['CVM'],
+      confirmedCarrierOf: ['ELB'],
+      clearedCarrierOf: [{ trait: 'FGF5', proofType: 'dna_tested' }],
+      grandChampionNumber: 'GC-REC',
+      ownershipType: 'Reference',
+    });
+    const initial = buildAnimalEditorFormState({
+      initialAnimal: record,
+      speciesProfile,
+      speciesAnimals: [doe],
+      defaultPrefix: '',
+      defaultBreederName: 'Breeder',
+      defaultOwnerName: 'Owner',
+      preferredUnit: 'lbs_oz',
+    });
+    const legacy = getAnimalEditorSavedFields(initial).slice(0, 31);
+    legacy[1] = 'Draft Name';
+    legacy[30] = 'Legacy draft note';
+    window.localStorage.setItem(
+      DRAFT_KEY,
+      JSON.stringify({ v: 1, at: Date.now(), data: { fields: legacy } })
+    );
+
+    const { onSave } = renderEditor({ animal: record });
+    expect(await screen.findByText(/Draft restored/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
+    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+    expect(onSave.mock.calls[0][0]).toEqual(
+      expect.objectContaining({
+        name: 'Draft Name',
+        notes: 'Legacy draft note',
+        rufusLevel: initial.rufusLevel,
+        suspectedCarrierOf: initial.suspectedCarrierOf,
+        confirmedCarrierOf: initial.confirmedCarrierOf,
+        clearedCarrierOf: initial.clearedCarrierOf,
+        grandChampionNumber: initial.grandChampionNumber,
+        ownershipType: initial.ownershipType,
+      })
+    );
+  });
+});
+
 describe('AnimalEditorModal photos', () => {
+  it('asks before closing when only staged photos changed', async () => {
+    optimizer.optimizeImageFile.mockImplementation(async (file: File) => optimizedPhoto(file.name));
+    const { view, onClose } = renderEditor({ animal: doe });
+
+    chooseLiveFiles(photoInput(view), [fileOf('willow-a.jpg', 400_000)]);
+    await screen.findByText(/Staged 1 photo/, {}, { timeout: 5_000 });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.getByText(/Close without saving\?/)).toBeTruthy();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
   it('stages and saves every picked photo when the browser clears the file input', async () => {
     optimizer.optimizeImageFile.mockImplementation(async (file: File) => optimizedPhoto(file.name));
     const { onSave, view } = renderEditor({ animal: doe });
@@ -524,16 +632,30 @@ describe('AnimalEditorModal photos', () => {
 
     const alert = await screen.findByRole('alert', {}, { timeout: 5_000 });
     expect(alert.textContent).toBe(
-      'Could not prepare "broken.jpg" as a photo. Choose a JPG, PNG, or WebP image and try again.'
+      'Could not prepare "broken.jpg" as a photo. Choose a JPG or PNG image.'
     );
     expect(screen.queryByText(/Staged/)).toBeNull();
+  });
+
+  it('filters a non-image before the optimizer and sanitizes its name in the failure', async () => {
+    optimizer.optimizeImageFile.mockImplementation(async (file: File) => optimizedPhoto(file.name));
+    const { view } = renderEditor();
+    const file = new File(['notes'], 'C:\\secret\\notes.txt', { type: 'text/plain' });
+
+    fireEvent.change(photoInput(view), { target: { files: [file] } });
+
+    const alert = await screen.findByRole('alert', {}, { timeout: 5_000 });
+    expect(alert.textContent).toBe(
+      'Could not prepare "C:secretnotes.txt" as a photo. Choose a JPG or PNG image.'
+    );
+    expect(optimizer.optimizeImageFile).not.toHaveBeenCalled();
   });
 
   it('shows the too-large refusal and keeps the type sentence for a text file', async () => {
     optimizer.optimizeImageFile.mockImplementation(async (file: File) => {
       if (file.name === 'huge-dims-16385.png') {
         throw new Error(
-          'This photo is too large to add. Choose a smaller photo, or resize it and try again.'
+          'This photo is too large to add. Resize it and try again.'
         );
       }
       throw new Error(`Unsupported or unreadable image format (${file.name}). Try JPG, PNG, or WebP.`);
@@ -544,13 +666,13 @@ describe('AnimalEditorModal photos', () => {
       target: { files: [fileOf('huge-dims-16385.png', 55_392)] },
     });
     expect((await screen.findByRole('alert', {}, { timeout: 5_000 })).textContent).toBe(
-      'This photo is too large to add. Choose a smaller photo, or resize it and try again.'
+      'This photo is too large to add. Resize it and try again.'
     );
 
     fireEvent.change(photoInput(view), { target: { files: [fileOf('notes.txt', 64)] } });
     await waitFor(() =>
       expect(screen.getByRole('alert').textContent).toBe(
-        'Could not prepare "notes.txt" as a photo. Choose a JPG, PNG, or WebP image and try again.'
+        'Could not prepare "notes.txt" as a photo. Choose a JPG or PNG image.'
       )
     );
   });
@@ -636,7 +758,11 @@ describe('AnimalEditorModal save failures', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Open Recovery & Backups' }));
       expect(onOpenRecoveryBackups).toHaveBeenCalledTimes(1);
     } finally {
-      HTMLElement.prototype.scrollIntoView = original;
+      if (original) {
+        HTMLElement.prototype.scrollIntoView = original;
+      } else {
+        Reflect.deleteProperty(HTMLElement.prototype, 'scrollIntoView');
+      }
     }
   });
 });

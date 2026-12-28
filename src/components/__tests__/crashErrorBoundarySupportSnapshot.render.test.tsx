@@ -115,7 +115,7 @@ describe('crash screen support snapshot', () => {
       })
     );
 
-    const bundle = buildSupportBundleZipArchive({
+    const bundle = await buildSupportBundleZipArchive({
       entries: ENTRIES,
       summary: SUMMARY,
       snapshot: result.snapshot,
@@ -169,7 +169,7 @@ describe('crash screen support snapshot', () => {
     expect(mocks.loadRolling).toHaveBeenCalledWith('rolling-1');
     expect(logDiagnosticEvent).not.toHaveBeenCalled();
 
-    const bundle = buildSupportBundleZipArchive({
+    const bundle = await buildSupportBundleZipArchive({
       entries: ENTRIES,
       summary: SUMMARY,
       snapshot: result.snapshot,

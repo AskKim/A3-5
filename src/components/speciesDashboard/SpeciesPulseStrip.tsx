@@ -36,6 +36,13 @@ import type { ActiveSpeciesData, WorkspaceRoute } from '../../hooks/workspaceSto
 import type { evaluateCrmFollowUpReminders } from '../../domain/clientCrm';
 import type { evaluateFeedInventorySummary } from '../../domain/feedInventory';
 
+const SHARED_CLASS_1 = 'text-left min-h-[44px] min-w-0 px-3 py-1.5 rounded-lg hover:bg-[var(--workspace-subtle)] transition-colors flex items-center justify-between gap-2';
+const SHARED_CLASS_2 = 'text-left min-w-0 px-3 py-1.5 rounded-lg hover:bg-[var(--workspace-subtle)] transition-colors flex items-center justify-between gap-2';
+const SHARED_CLASS_3 = 'text-xs text-[var(--workspace-muted)] break-words leading-snug';
+const SHARED_CLASS_4 = 'font-mono text-xs font-semibold tabular-nums whitespace-nowrap';
+const SHARED_CLASS_5 = 'w-4 h-4 text-[var(--workspace-sage)] shrink-0';
+const SHARED_CLASS_6 = 'font-mono text-xs font-semibold tabular-nums';
+
 const SPECIES_PULSE_ACTION_CLASS =
   'bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 max-w-full transition-colors';
 const SPECIES_PULSE_ICON_CLASS =
@@ -87,6 +94,17 @@ export function SpeciesPulseStrip({
   settings,
 }: SpeciesPulseStripProps) {
   const cagesEnabled = isAppRouteEnabled('cages');
+  const youth4hBooksEnabled = isAppRouteEnabled('youth-4h-books');
+  const youthFfaBooksEnabled = isAppRouteEnabled('youth-ffa-books');
+  const youthBooksEnabled = youth4hBooksEnabled || youthFfaBooksEnabled;
+  const youthBooksLabel = youth4hBooksEnabled
+    ? youthFfaBooksEnabled
+      ? '4-H / FFA'
+      : '4-H'
+    : 'FFA';
+  const visibleYouthBookCount = activeData.youthProjectBooks.filter((book) =>
+    book.organization === '4-H' ? youth4hBooksEnabled : youthFfaBooksEnabled
+  ).length;
   return (
     <>
       {/* Compact 4-Metric Species Pulse Strip + Memo Pad Link */}
@@ -97,12 +115,12 @@ export function SpeciesPulseStrip({
               <button
                 type="button"
                 onClick={() => onNavigate('herd')}
-                className="text-left min-w-0 px-3 py-1.5 rounded-lg hover:bg-[var(--workspace-subtle)] transition-colors flex items-center justify-between gap-2"
+                className={SHARED_CLASS_2}
               >
-                <span className="text-xs text-[var(--workspace-muted)] break-words leading-snug">
+                <span className={SHARED_CLASS_3}>
                   {speciesProfile.name} Herd
                 </span>
-                <span className="font-mono text-xs font-semibold tabular-nums whitespace-nowrap">
+                <span className={SHARED_CLASS_4}>
                   {animals.length} ({activeHerdCount} active)
                 </span>
               </button>
@@ -112,12 +130,12 @@ export function SpeciesPulseStrip({
               <button
                 type="button"
                 onClick={() => onNavigate('breeding')}
-                className="text-left min-w-0 px-3 py-1.5 rounded-lg hover:bg-[var(--workspace-subtle)] transition-colors flex items-center justify-between gap-2"
+                className={SHARED_CLASS_2}
               >
-                <span className="text-xs text-[var(--workspace-muted)] break-words leading-snug">
+                <span className={SHARED_CLASS_3}>
                   {speciesProfile.birthEventLabel}s
                 </span>
-                <span className="font-mono text-xs font-semibold tabular-nums whitespace-nowrap">
+                <span className={SHARED_CLASS_4}>
                   {activeGestations.length} active
                 </span>
               </button>
@@ -127,10 +145,10 @@ export function SpeciesPulseStrip({
               <button
                 type="button"
                 onClick={() => onNavigate('tasks')}
-                className="text-left min-h-[44px] min-w-0 px-3 py-1.5 rounded-lg hover:bg-[var(--workspace-subtle)] transition-colors flex items-center justify-between gap-2"
+                className={SHARED_CLASS_1}
               >
-                <span className="text-xs text-[var(--workspace-muted)] break-words leading-snug">Open Tasks</span>
-                <span className="font-mono text-xs font-semibold tabular-nums">
+                <span className={SHARED_CLASS_3}>Open Tasks</span>
+                <span className={SHARED_CLASS_6}>
                   {openTasksCount}
                 </span>
               </button>
@@ -140,12 +158,12 @@ export function SpeciesPulseStrip({
               <button
                 type="button"
                 onClick={() => onNavigate('shows')}
-                className="text-left min-h-[44px] min-w-0 px-3 py-1.5 rounded-lg hover:bg-[var(--workspace-subtle)] transition-colors flex items-center justify-between gap-2"
+                className={SHARED_CLASS_1}
               >
-                <span className="text-xs text-[var(--workspace-muted)] break-words leading-snug">
+                <span className={SHARED_CLASS_3}>
                   {cagesEnabled ? 'Cages / Shows' : 'Shows'}
                 </span>
-                <span className="font-mono text-xs font-semibold tabular-nums">
+                <span className={SHARED_CLASS_6}>
                   {cagesEnabled ? `${cages.length} / ${upcomingShows.length}` : upcomingShows.length}
                 </span>
               </button>
@@ -174,7 +192,7 @@ export function SpeciesPulseStrip({
                   </span>
                 </span>
               </span>
-              <ArrowRight className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+              <ArrowRight className={SHARED_CLASS_5} aria-hidden="true" />
             </button>
             )}
 
@@ -192,12 +210,12 @@ export function SpeciesPulseStrip({
                   <span className={SPECIES_PULSE_TITLE_CLASS}>
                     Memo Pad
                   </span>
-                  <span className={SPECIES_PULSE_LABEL_CLASS}>
+                  <span className={SPECIES_PULSE_TITLE_CLASS}>
                     Open the permanent Memo Pad
                   </span>
                 </span>
               </span>
-              <ArrowRight className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+              <ArrowRight className={SHARED_CLASS_5} aria-hidden="true" />
             </button>
             )}
 
@@ -262,10 +280,13 @@ export function SpeciesPulseStrip({
                 </span>
                 <span className="min-w-0">
                   <span className={SPECIES_PULSE_TITLE_CLASS}>
-                    Economics &amp; 4-H Ledger
+                    {youthBooksEnabled
+                      ? `Economics & ${youthBooksLabel} Ledger`
+                      : 'Economics & Yields'}
                   </span>
                   <span className={SPECIES_PULSE_MONO_LABEL_CLASS}>
-                    {activeData.ledgerEntries.length} ledger · {activeData.processingLogs.length} yield · {activeData.youthProjectBooks.length} 4-H
+                    {activeData.ledgerEntries.length} ledger · {activeData.processingLogs.length} yield
+                    {youthBooksEnabled ? ` · ${visibleYouthBookCount} ${youthBooksLabel}` : ''}
                   </span>
                 </span>
               </span>

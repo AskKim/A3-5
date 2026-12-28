@@ -379,7 +379,9 @@ describe('pwaUpdateManager governor', () => {
         await checkForPwaUpdateNow({ fetchImpl: manifestFetch({ contentType: 'text/html' }) })
       ).toBe('unavailable');
       expect(getPwaUpdateState().gateDecision).toBeNull();
+      expect(getConnectivitySnapshot().reason).toBe('captive_or_unreachable');
 
+      resetConnectivityStateForTests();
       expect(await checkForPwaUpdateNow({ fetchImpl: manifestFetch({ status: 503 }) })).toBe(
         'unavailable'
       );
@@ -465,7 +467,9 @@ describe('pwaUpdateManager governor', () => {
         })
       ).toBe('unavailable');
       expect(getRecordedClockSkewMs()).toBeNull();
+      expect(getConnectivitySnapshot().reason).toBe('captive_or_unreachable');
 
+      resetConnectivityStateForTests();
       expect(
         await checkForPwaUpdateNow({ fetchImpl: manifestFetch({ status: 503, dateHeader: skewed }) })
       ).toBe('unavailable');
@@ -538,6 +542,39 @@ describe('pwaUpdateManager governor', () => {
       firstClaimListeners[0]();
       firstClaimListeners[0]();
       expect(firstReload).toHaveBeenCalledTimes(1);
+    });
+
+    it('defers an old tab takeover reload while that tab has a dialog open', async () => {
+      const dom = createDomHost();
+      const documentHost = globalThis.document as unknown as {
+        querySelector: (selector: string) => unknown;
+      };
+      let dialogOpen = true;
+      documentHost.querySelector = vi.fn((selector: string) =>
+        selector === '[role="dialog"]' && dialogOpen ? {} : null
+      );
+
+      initPwaUpdater(() => vi.fn(async () => {}));
+      const listeners: Array<() => void> = [];
+      const reload = vi.fn();
+      attachControllerChangeReloadGuard(
+        {
+          controller: { state: 'activated' },
+          addEventListener: (_event: 'controllerchange', fn: () => void) => {
+            listeners.push(fn);
+          },
+        },
+        reload
+      );
+
+      listeners[0]();
+      expect(reload).not.toHaveBeenCalled();
+      expect(dom.reload).not.toHaveBeenCalled();
+
+      dialogOpen = false;
+      await vi.waitFor(() => expect(reload).toHaveBeenCalledTimes(1));
+      listeners[0]();
+      expect(reload).toHaveBeenCalledTimes(1);
     });
 
     it('applies at most one swap when two presses race the same waiting update', async () => {

@@ -26,6 +26,7 @@ import {
   formatReadableDate,
   formatWeight,
   LEDGER_CATEGORY_OPTIONS,
+  localDateOfTimestamp,
   LedgerCategory,
   LedgerEntry,
   normalizeCurrencyCode,
@@ -144,6 +145,16 @@ export function getLedgerCategoryLabel(category: LedgerCategory | string): strin
 }
 
 /**
+ * Money from records is untrusted arithmetic input: `Infinity`/`NaN`/negative
+ * cents become 0 instead of poisoning every total they touch.
+ */
+function safeCents(value: number | undefined): number {
+  return typeof value === 'number' && Number.isFinite(value)
+    ? Math.max(0, Math.round(value))
+    : 0;
+}
+
+/**
  * Computes live-to-dressed carcass yield percentage rounded to 1 decimal place.
  */
 export function calculateDressOutPercent(
@@ -170,10 +181,63 @@ export function computeFeedAllocationCostCents(
   batchById: Map<string, FeedBatch>
 ): number {
   const batch = batchById.get(allocation.feedBatchId);
-  if (!batch || !batch.totalCostCents || batch.totalCostCents <= 0) return 0;
-  if (!batch.totalQuantity || batch.totalQuantity <= 0) return 0;
-  if (!allocation.quantity || allocation.quantity <= 0) return 0;
-  return Math.round((batch.totalCostCents * allocation.quantity) / batch.totalQuantity);
+  if (!batch) return 0;
+  const totalCost = safeCents(batch.totalCostCents);
+  if (totalCost <= 0) return 0;
+  if (!Number.isFinite(batch.totalQuantity) || batch.totalQuantity <= 0) return 0;
+  if (!Number.isFinite(allocation.quantity) || allocation.quantity <= 0) return 0;
+  const cost = Math.round((totalCost * allocation.quantity) / batch.totalQuantity);
+  return Number.isFinite(cost) ? cost : 0;
+}
+
+/**
+ * Allocates whole cents for every feed allocation of each batch, giving the remainder to the last
+ * allocation row so one batch's rows add back to the batch cost to the cent.
+ */
+function buildFeedAllocationCostById(
+  feedAllocations: readonly FeedAllocation[],
+  batchById: Map<string, FeedBatch>
+): Map<string, number> {
+  const allocationsByBatch = new Map<string, FeedAllocation[]>();
+  for (const alloc of feedAllocations) {
+    const list = allocationsByBatch.get(alloc.feedBatchId);
+    if (list) list.push(alloc);
+    else allocationsByBatch.set(alloc.feedBatchId, [alloc]);
+  }
+  const costById = new Map<string, number>();
+  for (const batchAllocs of allocationsByBatch.values()) {
+    const batch = batchById.get(batchAllocs[0].feedBatchId);
+    const totalCost = batch ? safeCents(batch.totalCostCents) : 0;
+    const validBatch =
+      batch !== undefined &&
+      totalCost > 0 &&
+      Number.isFinite(batch.totalQuantity) &&
+      batch.totalQuantity > 0;
+    const pricedAllocs = validBatch
+      ? batchAllocs.filter(
+          (alloc) => Number.isFinite(alloc.quantity) && alloc.quantity > 0
+        )
+      : [];
+    const batchQty = batch?.totalQuantity ?? 0;
+    const allocatedQty = pricedAllocs.reduce((sum, alloc) => sum + alloc.quantity, 0);
+    const rowsTotalCents =
+      validBatch && batchQty > 0
+        ? Math.round((totalCost * allocatedQty) / batchQty)
+        : 0;
+    let allocatedCents = 0;
+    pricedAllocs.forEach((alloc, index) => {
+      const cents =
+        index === pricedAllocs.length - 1
+          ? rowsTotalCents - allocatedCents
+          : Math.round((totalCost * alloc.quantity) / batchQty);
+      allocatedCents += cents;
+      costById.set(alloc.id, cents);
+    });
+    for (const alloc of batchAllocs) {
+      if (!costById.has(alloc.id)) costById.set(alloc.id, 0);
+    }
+  }
+  return costById;
 }
 
 /**
@@ -204,26 +268,50 @@ export function computeAnimalProfitMargins(params: {
   const inRange = (d: string | undefined) => isDateInRange(d, from, to);
 
   const batchById = new Map(feedBatches.map((b) => [b.id, b]));
+  const feedAllocationCostById = buildFeedAllocationCostById(feedAllocations, batchById);
   const rows: AnimalProfitMarginRow[] = [];
+
+  // Index once by animal so each animal reads only its own rows.
+  const addToIndex = <T>(map: Map<string, T[]>, key: unknown, item: T) => {
+    if (typeof key !== 'string') return;
+    const list = map.get(key);
+    if (list) list.push(item);
+    else map.set(key, [item]);
+  };
+  const breedingsByAnimalId = new Map<string, BreedingRecord[]>();
+  for (const b of breedings) {
+    addToIndex(breedingsByAnimalId, b.sireId, b);
+    if (b.damId !== b.sireId) addToIndex(breedingsByAnimalId, b.damId, b);
+  }
+  const ledgerByAnimalId = new Map<string, LedgerEntry[]>();
+  for (const e of ledgerEntries) addToIndex(ledgerByAnimalId, e.linkedAnimalId, e);
+  const feedAllocsByAnimalId = new Map<string, FeedAllocation[]>();
+  for (const a of feedAllocations) {
+    if (a.targetType === 'animal') addToIndex(feedAllocsByAnimalId, a.targetId, a);
+  }
+  const processingByAnimalId = new Map<string, ProcessingLog[]>();
+  for (const l of processingLogs) {
+    if (l.status !== 'Cancelled') addToIndex(processingByAnimalId, l.linkedAnimalId, l);
+  }
 
   for (const animal of animals) {
     const directSaleCents =
       (animal.status === 'Sold' || (animal.salePriceCents || 0) > 0) &&
-      inRange(animal.soldDateIso || animal.updatedAt.slice(0, 10))
-        ? Math.max(0, Math.round(animal.salePriceCents || 0))
+      inRange(animal.soldDateIso || localDateOfTimestamp(animal.updatedAt))
+        ? safeCents(animal.salePriceCents)
         : 0;
 
     const purchaseCostCents =
       (animal.purchaseCostCents || 0) > 0 &&
-      inRange(animal.birthDateIso || animal.createdAt.slice(0, 10))
-        ? Math.max(0, Math.round(animal.purchaseCostCents || 0))
+      inRange(animal.birthDateIso || localDateOfTimestamp(animal.createdAt))
+        ? safeCents(animal.purchaseCostCents)
         : 0;
 
     let studFeesEarnedCents = 0;
     let studFeesPaidCents = 0;
-    for (const b of breedings) {
+    for (const b of breedingsByAnimalId.get(animal.id) ?? []) {
       if (!inRange(b.actualBirthDateIso || b.bredDateIso)) continue;
-      const fee = Math.max(0, Math.round(b.serviceFeeCents || 0));
+      const fee = safeCents(b.serviceFeeCents);
       if (fee <= 0) continue;
       if (b.sireId === animal.id && b.serviceFeeDirection !== 'paid') {
         studFeesEarnedCents += fee;
@@ -235,10 +323,9 @@ export function computeAnimalProfitMargins(params: {
 
     let ledgerIncomeCents = 0;
     let ledgerExpenseCents = 0;
-    for (const entry of ledgerEntries) {
-      if (entry.linkedAnimalId !== animal.id) continue;
+    for (const entry of ledgerByAnimalId.get(animal.id) ?? []) {
       if (!inRange(entry.dateIso)) continue;
-      const amt = Math.max(0, Math.round(entry.amountCents || 0));
+      const amt = safeCents(entry.amountCents);
       if (entry.entryType === 'income') {
         ledgerIncomeCents += amt;
       } else {
@@ -247,22 +334,20 @@ export function computeAnimalProfitMargins(params: {
     }
 
     let allocatedFeedCostCents = 0;
-    for (const alloc of feedAllocations) {
-      if (alloc.targetType !== 'animal' || alloc.targetId !== animal.id) continue;
+    for (const alloc of feedAllocsByAnimalId.get(animal.id) ?? []) {
       if (!inRange(alloc.dateIso)) continue;
-      allocatedFeedCostCents += computeFeedAllocationCostCents(alloc, batchById);
+      allocatedFeedCostCents += feedAllocationCostById.get(alloc.id) ?? 0;
     }
 
     let processingRevenueCents = 0;
     let processingCostCents = 0;
-    for (const log of processingLogs) {
-      if (log.linkedAnimalId !== animal.id || log.status === 'Cancelled') continue;
+    for (const log of processingByAnimalId.get(animal.id) ?? []) {
       if (!inRange(log.harvestDateIso || log.scheduledDateIso)) continue;
-      processingCostCents += Math.max(0, Math.round(log.processingCostCents || 0));
+      processingCostCents += safeCents(log.processingCostCents);
       if (log.status === 'Processed') {
         processingRevenueCents +=
-          Math.max(0, Math.round(log.meatValueCents || 0)) +
-          Math.max(0, Math.round(log.peltValueCents || 0));
+          safeCents(log.meatValueCents) +
+          safeCents(log.peltValueCents);
       }
     }
 
@@ -327,35 +412,68 @@ export function computeLitterProfitMargins(params: {
   const inRange = (d: string | undefined) => isDateInRange(d, from, to);
 
   const batchById = new Map(feedBatches.map((b) => [b.id, b]));
+  const feedAllocationCostById = buildFeedAllocationCostById(feedAllocations, batchById);
   const rows: LitterProfitMarginRow[] = [];
+
+  // Index once by breeding so each litter reads only its own rows, not the whole herd,
+  // ledger, feed allocation list and processing list.
+  const offspringByKey = new Map<string, Animal[]>();
+  for (const a of animals) {
+    const birth = (a.birthDateIso || '').trim();
+    if (!birth) continue;
+    const key = `${a.sireId}\u0000${a.damId}\u0000${birth}`;
+    const list = offspringByKey.get(key);
+    if (list) list.push(a);
+    else offspringByKey.set(key, [a]);
+  }
+  const ledgerByBreeding = new Map<string, LedgerEntry[]>();
+  for (const entry of ledgerEntries) {
+    const key = entry.linkedBreedingId;
+    if (typeof key !== 'string') continue;
+    const list = ledgerByBreeding.get(key);
+    if (list) list.push(entry);
+    else ledgerByBreeding.set(key, [entry]);
+  }
+  const feedAllocsByBreeding = new Map<string, FeedAllocation[]>();
+  for (const alloc of feedAllocations) {
+    if (alloc.targetType !== 'litter' || typeof alloc.targetId !== 'string') continue;
+    const list = feedAllocsByBreeding.get(alloc.targetId);
+    if (list) list.push(alloc);
+    else feedAllocsByBreeding.set(alloc.targetId, [alloc]);
+  }
+  const processingByBreeding = new Map<string, ProcessingLog[]>();
+  for (const log of processingLogs) {
+    if (log.status === 'Cancelled') continue;
+    const key = log.linkedBreedingId;
+    if (typeof key !== 'string') continue;
+    const list = processingByBreeding.get(key);
+    if (list) list.push(log);
+    else processingByBreeding.set(key, [log]);
+  }
 
   for (const b of breedings) {
     const birthDate = (b.actualBirthDateIso || '').trim();
     if (!inRange(birthDate || b.bredDateIso)) continue;
 
     const matchedOffspring = birthDate
-      ? animals.filter(
-          (a) =>
-            a.sireId === b.sireId &&
-            a.damId === b.damId &&
-            (a.birthDateIso || '').trim() === birthDate
-        )
+      ? offspringByKey.get(`${b.sireId}\u0000${b.damId}\u0000${birthDate}`) ?? []
       : [];
 
     const offspringSalesCents = matchedOffspring.reduce((sum, child) => {
       if (child.status !== 'Sold' && (child.salePriceCents || 0) <= 0) return sum;
-      return sum + Math.max(0, Math.round(child.salePriceCents || 0));
+      if (!inRange(child.soldDateIso || birthDate)) return sum;
+      return sum + safeCents(child.salePriceCents);
     }, 0);
 
-    const fee = Math.max(0, Math.round(b.serviceFeeCents || 0));
+    const fee = safeCents(b.serviceFeeCents);
     const studFeesEarnedCents = b.serviceFeeDirection === 'paid' ? 0 : fee;
     const studFeesPaidCents = b.serviceFeeDirection === 'paid' ? fee : 0;
 
     let ledgerIncomeCents = 0;
     let ledgerExpenseCents = 0;
-    for (const entry of ledgerEntries) {
-      if (entry.linkedBreedingId !== b.id) continue;
-      const amt = Math.max(0, Math.round(entry.amountCents || 0));
+    for (const entry of ledgerByBreeding.get(b.id) ?? []) {
+      if (!inRange(entry.dateIso)) continue;
+      const amt = safeCents(entry.amountCents);
       if (entry.entryType === 'income') {
         ledgerIncomeCents += amt;
       } else {
@@ -364,20 +482,20 @@ export function computeLitterProfitMargins(params: {
     }
 
     let allocatedFeedCostCents = 0;
-    for (const alloc of feedAllocations) {
-      if (alloc.targetType !== 'litter' || alloc.targetId !== b.id) continue;
-      allocatedFeedCostCents += computeFeedAllocationCostCents(alloc, batchById);
+    for (const alloc of feedAllocsByBreeding.get(b.id) ?? []) {
+      if (!inRange(alloc.dateIso)) continue;
+      allocatedFeedCostCents += feedAllocationCostById.get(alloc.id) ?? 0;
     }
 
     let processingRevenueCents = 0;
     let processingCostCents = 0;
-    for (const log of processingLogs) {
-      if (log.linkedBreedingId !== b.id || log.status === 'Cancelled') continue;
-      processingCostCents += Math.max(0, Math.round(log.processingCostCents || 0));
+    for (const log of processingByBreeding.get(b.id) ?? []) {
+      if (!inRange(log.harvestDateIso || log.scheduledDateIso)) continue;
+      processingCostCents += safeCents(log.processingCostCents);
       if (log.status === 'Processed') {
         processingRevenueCents +=
-          Math.max(0, Math.round(log.meatValueCents || 0)) +
-          Math.max(0, Math.round(log.peltValueCents || 0));
+          safeCents(log.meatValueCents) +
+          safeCents(log.peltValueCents);
       }
     }
 
@@ -449,15 +567,15 @@ export function evaluateSpeciesEconomicsSummary(params: {
   for (const a of params.animals) {
     if (
       (a.status === 'Sold' || (a.salePriceCents || 0) > 0) &&
-      inRange(a.soldDateIso || a.updatedAt.slice(0, 10))
+      inRange(a.soldDateIso || localDateOfTimestamp(a.updatedAt))
     ) {
-      animalSalesRevenueCents += Math.max(0, Math.round(a.salePriceCents || 0));
+      animalSalesRevenueCents += safeCents(a.salePriceCents);
     }
     if (
       (a.purchaseCostCents || 0) > 0 &&
-      inRange(a.birthDateIso || a.createdAt.slice(0, 10))
+      inRange(a.birthDateIso || localDateOfTimestamp(a.createdAt))
     ) {
-      animalPurchaseCostsCents += Math.max(0, Math.round(a.purchaseCostCents || 0));
+      animalPurchaseCostsCents += safeCents(a.purchaseCostCents);
     }
   }
 
@@ -465,7 +583,7 @@ export function evaluateSpeciesEconomicsSummary(params: {
   let studFeesPaidCents = 0;
   for (const b of params.breedings) {
     if (!inRange(b.actualBirthDateIso || b.bredDateIso)) continue;
-    const fee = Math.max(0, Math.round(b.serviceFeeCents || 0));
+    const fee = safeCents(b.serviceFeeCents);
     if (fee <= 0) continue;
     if (b.serviceFeeDirection === 'paid') {
       studFeesPaidCents += fee;
@@ -495,7 +613,7 @@ export function evaluateSpeciesEconomicsSummary(params: {
     if (entry.receiptPhotoDataUrl || entry.receiptPhotoThumbnailDataUrl) {
       receiptAttachedCount += 1;
     }
-    const amt = Math.max(0, Math.round(entry.amountCents || 0));
+    const amt = safeCents(entry.amountCents);
     if (entry.entryType === 'income') {
       ledgerIncomeCents += amt;
     } else {
@@ -511,7 +629,7 @@ export function evaluateSpeciesEconomicsSummary(params: {
   for (const batch of params.feedBatches) {
     if (linkedFeedBatchIdsInLedger.has(batch.id)) continue;
     if (!inRange(batch.purchaseDateIso)) continue;
-    const cost = Math.max(0, Math.round(batch.totalCostCents || 0));
+    const cost = safeCents(batch.totalCostCents);
     if (cost > 0) {
       unlinkedFeedBatchCostCents += cost;
     }
@@ -525,12 +643,12 @@ export function evaluateSpeciesEconomicsSummary(params: {
   for (const log of params.processingLogs) {
     if (log.status === 'Cancelled') continue;
     if (!inRange(log.harvestDateIso || log.scheduledDateIso)) continue;
-    const pCost = Math.max(0, Math.round(log.processingCostCents || 0));
+    const pCost = safeCents(log.processingCostCents);
     processingCostCents += pCost;
     if (log.status === 'Processed') {
       processingRevenueCents +=
-        Math.max(0, Math.round(log.meatValueCents || 0)) +
-        Math.max(0, Math.round(log.peltValueCents || 0));
+        safeCents(log.meatValueCents) +
+        safeCents(log.peltValueCents);
     }
   }
   addCatExpense('processing', 'Butcher & Pelt Processing', processingCostCents);
@@ -549,17 +667,27 @@ export function evaluateSpeciesEconomicsSummary(params: {
       ? Math.round(((netProfitCents / totalRevenueCents) * 100) * 10) / 10
       : null;
 
-  const expenseBreakdown: ExpenseCategoryBreakdownItem[] = Array.from(expenseByCat.entries())
+  const expenseRows = Array.from(expenseByCat.entries())
     .map(([categoryKey, info]) => ({
       categoryKey,
       label: info.label,
       amountCents: info.amountCents,
-      sharePercent:
+      shareTenths:
         totalExpenseCents > 0
-          ? Math.round(((info.amountCents / totalExpenseCents) * 100) * 10) / 10
+          ? Math.round((info.amountCents / totalExpenseCents) * 1000)
           : 0,
     }))
     .sort((a, b) => b.amountCents - a.amountCents);
+  if (totalExpenseCents > 0 && expenseRows.length > 0) {
+    const totalTenths = expenseRows.reduce((sum, item) => sum + item.shareTenths, 0);
+    expenseRows[0].shareTenths += 1000 - totalTenths;
+  }
+  const expenseBreakdown: ExpenseCategoryBreakdownItem[] = expenseRows.map(
+    ({ shareTenths, ...item }) => ({
+      ...item,
+      sharePercent: shareTenths / 10,
+    })
+  );
 
   return {
     currencyCode,
@@ -596,6 +724,8 @@ export function evaluateProcessingSummary(
   let totalAnimalsProcessed = 0;
   let totalLiveWeightGrams = 0;
   let totalDressedWeightGrams = 0;
+  let pairedLiveWeightGrams = 0;
+  let pairedDressedWeightGrams = 0;
   let totalPelts = 0;
   const peltGradeCounts: Record<string, number> = {};
   let totalMeatValueCents = 0;
@@ -617,22 +747,28 @@ export function evaluateProcessingSummary(
       continue;
     }
     processedCount += 1;
-    totalAnimalsProcessed += Math.max(1, Math.round(log.animalCount || 1));
-    if (log.liveWeightGrams > 0 && log.dressedWeightGrams > 0) {
-      totalLiveWeightGrams += Math.round(log.liveWeightGrams);
-      totalDressedWeightGrams += Math.round(log.dressedWeightGrams);
-    } else if (log.dressedWeightGrams > 0) {
-      totalDressedWeightGrams += Math.round(log.dressedWeightGrams);
+    totalAnimalsProcessed += Math.max(1, safeCents(log.animalCount) || 1);
+    const live = Number.isFinite(log.liveWeightGrams) ? Math.max(0, Math.round(log.liveWeightGrams)) : 0;
+    const dressed = Number.isFinite(log.dressedWeightGrams)
+      ? Math.max(0, Math.round(log.dressedWeightGrams))
+      : 0;
+    totalLiveWeightGrams += live;
+    totalDressedWeightGrams += dressed;
+    if (live > 0 && dressed > 0) {
+      // Dress-out percent is a matched-pair ratio: dressed weight with no
+      // live weight must not inflate it past 100%.
+      pairedLiveWeightGrams += live;
+      pairedDressedWeightGrams += dressed;
     }
-    const pCount = Math.max(0, Math.round(log.peltCount || 0));
+    const pCount = safeCents(log.peltCount);
     totalPelts += pCount;
     const gradeKey: PeltGrade | 'Unspecified' = log.peltGrade || 'Unspecified';
-    if (pCount > 0 || log.peltGrade) {
-      peltGradeCounts[gradeKey] = (peltGradeCounts[gradeKey] || 0) + Math.max(1, pCount);
+    if (pCount > 0) {
+      peltGradeCounts[gradeKey] = (peltGradeCounts[gradeKey] || 0) + pCount;
     }
-    totalMeatValueCents += Math.max(0, Math.round(log.meatValueCents || 0));
-    totalPeltValueCents += Math.max(0, Math.round(log.peltValueCents || 0));
-    totalProcessingCostCents += Math.max(0, Math.round(log.processingCostCents || 0));
+    totalMeatValueCents += safeCents(log.meatValueCents);
+    totalPeltValueCents += safeCents(log.peltValueCents);
+    totalProcessingCostCents += safeCents(log.processingCostCents);
   }
 
   upcomingScheduledLogs.sort((a, b) =>
@@ -643,8 +779,8 @@ export function evaluateProcessingSummary(
   );
 
   const averageDressOutPercent = calculateDressOutPercent(
-    totalLiveWeightGrams,
-    totalDressedWeightGrams
+    pairedLiveWeightGrams,
+    pairedDressedWeightGrams
   ) ?? null;
 
   return {
@@ -688,9 +824,12 @@ export function evaluateYouthProjectSummary(
     .sort((a, b) => (b.dateIso || '').localeCompare(a.dateIso || ''));
 
   const feedLogs = project.feedLogs ?? [];
-  const totalFeedQuantity = feedLogs.reduce((s, f) => s + (f.quantity || 0), 0);
+  const totalFeedQuantity = feedLogs.reduce(
+    (s, f) => s + (Number.isFinite(f.quantity) ? Math.max(0, f.quantity) : 0),
+    0
+  );
   const totalFeedLogCostCents = feedLogs.reduce(
-    (s, f) => s + Math.max(0, Math.round(f.costCents || 0)),
+    (s, f) => s + safeCents(f.costCents),
     0
   );
 
@@ -698,7 +837,7 @@ export function evaluateYouthProjectSummary(
   let ledgerExpenseCents = 0;
   const animalsWithLedgerSale = new Set<string>();
   for (const e of linkedLedgerEntries) {
-    const amt = Math.max(0, Math.round(e.amountCents || 0));
+    const amt = safeCents(e.amountCents);
     if (e.entryType === 'income') {
       ledgerIncomeCents += amt;
       if (e.linkedAnimalId && e.category === 'animal_sale') {
@@ -712,12 +851,10 @@ export function evaluateYouthProjectSummary(
   let enrolledAnimalSalesCents = 0;
   let enrolledAnimalPurchaseCents = 0;
   for (const a of enrolledAnimals) {
-    if (!animalsWithLedgerSale.has(a.id) && (a.salePriceCents || 0) > 0) {
-      enrolledAnimalSalesCents += Math.round(a.salePriceCents || 0);
+    if (!animalsWithLedgerSale.has(a.id)) {
+      enrolledAnimalSalesCents += safeCents(a.salePriceCents);
     }
-    if ((a.purchaseCostCents || 0) > 0) {
-      enrolledAnimalPurchaseCents += Math.round(a.purchaseCostCents || 0);
-    }
+    enrolledAnimalPurchaseCents += safeCents(a.purchaseCostCents);
   }
 
   const totalIncomeCents = ledgerIncomeCents + enrolledAnimalSalesCents;
@@ -725,8 +862,8 @@ export function evaluateYouthProjectSummary(
     totalFeedLogCostCents + ledgerExpenseCents + enrolledAnimalPurchaseCents;
   const cashNetCents = totalIncomeCents - totalExpenseCents;
   const inventoryDeltaCents =
-    Math.round(project.endingInventoryValueCents || 0) -
-    Math.round(project.startingInventoryValueCents || 0);
+    safeCents(project.endingInventoryValueCents) -
+    safeCents(project.startingInventoryValueCents);
   const netProjectProfitCents = cashNetCents + inventoryDeltaCents;
 
   return {

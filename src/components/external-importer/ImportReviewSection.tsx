@@ -5,6 +5,7 @@
  * PART 1 — FOR HUMANS: review archived animals, custom species, conflicts and photos before merging.
  * PART 2 — FOR AI / DEVELOPERS: the lifecycle list, species card, conflict resolver, photo optimisation media notices and progress bar.
  */
+import { CLASSES } from '../hub/hubClasses';
 import {
   AlertTriangle,
   Camera,
@@ -63,8 +64,8 @@ type ImportReviewSectionProps = Pick<
   | 'setAllChoicesForAnimal'
   | 'setAllChoicesBulk'
 > & { replacingSampleData?: boolean };
-const LABEL_CLASS = 'block text-base text-[var(--workspace-muted)] mb-0.5';
-const SEMIBOLD_INK = 'font-semibold text-[var(--workspace-ink)]';
+const LABEL_CLASS = `block ${CLASSES.b} mb-0.5`;
+const SEMIBOLD_INK = CLASSES.h;
 
 export function ImportReviewSection(props: ImportReviewSectionProps) {
   const { baseId, conflictSelections, likelyMatchChoices, setLikelyMatchChoice, expandedConflictIds, setExpandedConflictIds, archiveOverrides, setArchiveOverrides, showImportLifecycleList, setShowImportLifecycleList, importAndOptimizePhotos, setImportAndOptimizePhotos, importPreset, setImportPreset, photoProgress, notePhotoFilenames, setNotePhotoFilenames, preview, rawStagedPhotoBytes, totalContradictingFieldsCount, updateCustomSpeciesField, setFieldChoice, setAllChoicesForAnimal, setAllChoicesBulk, replacingSampleData = false } = props;
@@ -84,15 +85,15 @@ export function ImportReviewSection(props: ImportReviewSectionProps) {
             );
             const effectiveActiveCount = preview.animals.length - effectiveArchived.length;
             return (
-              <div className="p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2.5 text-base">
-                <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className={`p-3.5 ${CLASSES.m} ${CLASSES.a} space-y-2.5 text-base`}>
+                <div className={CLASSES.s}>
                   <div>
                     <div className={SEMIBOLD_INK}>
                       {`Active and archived animals: ${preview.animals.length} animal${
                         preview.animals.length === 1 ? '' : 's'
                       } · ${effectiveActiveCount} active · ${effectiveArchived.length} archived`}
                     </div>
-                    <p className="text-base text-[var(--workspace-muted)] mt-0.5">
+                    <p className={`${CLASSES.b} mt-0.5`}>
                       Animals marked deceased, sold, retired, or only in the pedigree are saved as
                       Archived. They stay in pedigrees and are left out of active tasks.
                     </p>
@@ -101,7 +102,7 @@ export function ImportReviewSection(props: ImportReviewSectionProps) {
                     type="button"
                     aria-expanded={showImportLifecycleList}
                     onClick={() => setShowImportLifecycleList((v) => !v)}
-                    className="min-h-[44px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-base font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1 whitespace-nowrap"
+                    className={`${CLASSES.G} border ${CLASSES.d} ${CLASSES.v} ${CLASSES.y} gap-1 whitespace-nowrap`}
                   >
                     {showImportLifecycleList ? 'Hide' : 'Review'} Active / Archived (
                     {preview.animals.length} animal{preview.animals.length === 1 ? '' : 's'})
@@ -109,7 +110,7 @@ export function ImportReviewSection(props: ImportReviewSectionProps) {
                 </div>
 
                 {showImportLifecycleList && (
-                  <div className="max-h-56 overflow-y-auto divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-xl bg-[var(--workspace-surface)] scrollbar-themed">
+                  <div className={`max-h-56 overflow-y-auto divide-y divide-[var(--workspace-border)] ${CLASSES.a} ${CLASSES.O} scrollbar-themed`}>
                     {preview.animals.map((a) => {
                       const isArch =
                         a.id in archiveOverrides
@@ -124,12 +125,12 @@ export function ImportReviewSection(props: ImportReviewSectionProps) {
                             <div className="font-medium truncate">
                               {a.name}{' '}
                               {a.tattoo && (
-                                <span className="font-mono text-base text-[var(--workspace-muted)]">
+                                <span className={`font-mono ${CLASSES.b}`}>
                                   ({a.tattoo})
                                 </span>
                               )}
                             </div>
-                            <div className="text-base text-[var(--workspace-muted)]">
+                            <div className={CLASSES.b}>
                               {a.species} · Status: {a.status}
                             </div>
                           </div>
@@ -143,10 +144,10 @@ export function ImportReviewSection(props: ImportReviewSectionProps) {
                                   [a.id]: e.target.checked,
                                 }))
                               }
-                              className="rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
+                              className={CLASSES.t}
                             />
                             <span
-                              className={`text-base font-medium ${
+                              className={`${CLASSES.v} ${
                                 isArch ? 'text-[var(--workspace-terracotta)]' : 'text-[var(--workspace-sage)]'
                               }`}
                             >
@@ -164,10 +165,10 @@ export function ImportReviewSection(props: ImportReviewSectionProps) {
 
           {/* New Non-Predefined / Custom Species Schedule Customization Card */}
           {preview.newSpeciesProfiles.length > 0 && (
-            <div className="p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-sage)]/60 space-y-3 text-base">
+            <div className={`p-3.5 ${CLASSES.m} border border-[var(--workspace-sage)]/60 space-y-3 text-base`}>
               <div className="flex items-start gap-2.5">
                 <SlidersHorizontal
-                  className="w-4 h-4 text-[var(--workspace-sage)] shrink-0 mt-0.5"
+                  className={`w-4 h-4 ${CLASSES.n} mt-0.5`}
                   aria-hidden="true"
                 />
                 <div className="space-y-0.5">
@@ -188,11 +189,11 @@ export function ImportReviewSection(props: ImportReviewSectionProps) {
                 {preview.newSpeciesProfiles.map((newSp, spIdx) => (
                   <div
                     key={newSp.id}
-                    className="p-3 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] space-y-2.5"
+                    className={`p-3 ${CLASSES.O} ${CLASSES.a} space-y-2.5`}
                   >
                     <div className="font-semibold text-base flex items-center justify-between">
                       <span>{newSp.name} Biological Schedule</span>
-                      <span className="text-base font-mono text-[var(--workspace-muted)]">
+                      <span className={`text-base ${CLASSES.I}`}>
                         Auto-cascades tasks &amp; due dates
                       </span>
                     </div>
@@ -216,7 +217,7 @@ export function ImportReviewSection(props: ImportReviewSectionProps) {
                               gestationDays: Math.max(1, Number(e.target.value) || 1),
                             })
                           }
-                          className="w-full min-h-[44px] px-2 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-base font-mono"
+                          className={`${CLASSES.w} border ${CLASSES.f} font-mono`}
                         />
                       </div>
                       <div>
@@ -237,7 +238,7 @@ export function ImportReviewSection(props: ImportReviewSectionProps) {
                               weanDaysAfterBirth: Math.max(1, Number(e.target.value) || 1),
                             })
                           }
-                          className="w-full min-h-[44px] px-2 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-base font-mono"
+                          className={`${CLASSES.w} border ${CLASSES.f} font-mono`}
                         />
                       </div>
                       <div>
@@ -258,7 +259,7 @@ export function ImportReviewSection(props: ImportReviewSectionProps) {
                               rebreedDaysAfterBirth: Math.max(1, Number(e.target.value) || 1),
                             })
                           }
-                          className="w-full min-h-[44px] px-2 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-base font-mono"
+                          className={`${CLASSES.w} border ${CLASSES.f} font-mono`}
                         />
                       </div>
                     </div>
@@ -278,7 +279,7 @@ export function ImportReviewSection(props: ImportReviewSectionProps) {
                           onChange={(e) =>
                             updateCustomSpeciesField(newSp.name, { maleLabel: e.target.value })
                           }
-                          className="w-full min-h-[44px] px-2 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-base"
+                          className={`${CLASSES.w} border ${CLASSES.f}`}
                         />
                       </div>
                       <div>
@@ -295,7 +296,7 @@ export function ImportReviewSection(props: ImportReviewSectionProps) {
                           onChange={(e) =>
                             updateCustomSpeciesField(newSp.name, { femaleLabel: e.target.value })
                           }
-                          className="w-full min-h-[44px] px-2 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-base"
+                          className={`${CLASSES.w} border ${CLASSES.f}`}
                         />
                       </div>
                       <div>
@@ -312,7 +313,7 @@ export function ImportReviewSection(props: ImportReviewSectionProps) {
                           onChange={(e) =>
                             updateCustomSpeciesField(newSp.name, { offspringLabel: e.target.value })
                           }
-                          className="w-full min-h-[44px] px-2 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-base"
+                          className={`${CLASSES.w} border ${CLASSES.f}`}
                         />
                       </div>
                       <div>
@@ -331,7 +332,7 @@ export function ImportReviewSection(props: ImportReviewSectionProps) {
                               birthEventLabel: e.target.value,
                             })
                           }
-                          className="w-full min-h-[44px] px-2 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-base"
+                          className={`${CLASSES.w} border ${CLASSES.f}`}
                         />
                       </div>
                     </div>
@@ -343,7 +344,7 @@ export function ImportReviewSection(props: ImportReviewSectionProps) {
 
           {/* Same-name rows: the keeper chooses Skip (the start choice) or Import as a new animal. */}
           {preview.likelyMatches && preview.likelyMatches.length > 0 && (
-            <div className="p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-sage)]/60 space-y-2 text-base">
+            <div className={`p-3.5 ${CLASSES.m} border border-[var(--workspace-sage)]/60 space-y-2 text-base`}>
               <div className="font-semibold">
                 Likely matches already in your herd ({preview.likelyMatches.length} row{preview.likelyMatches.length === 1 ? '' : 's'})
               </div>
@@ -353,16 +354,16 @@ export function ImportReviewSection(props: ImportReviewSectionProps) {
                   return (
                     <li
                       key={m.animalId}
-                      className="rounded-lg border border-[var(--workspace-border)] p-2.5 mt-2"
+                      className={`rounded-lg ${CLASSES.a} p-2.5 mt-2`}
                     >
-                      <div className="text-base text-[var(--workspace-muted)] break-words">
+                      <div className={`${CLASSES.b} break-words`}>
                         {m.reason}
                       </div>
                       <div className="flex flex-wrap gap-3 mt-1.5">
                         {(['skip', 'import'] as const).map((value) => (
                           <label
                             key={value}
-                            className="min-h-[44px] inline-flex items-center gap-1.5 px-2 text-base text-[var(--workspace-ink)]"
+                            className={`min-h-[44px] inline-flex items-center gap-1.5 px-2 ${CLASSES.x}`}
                           >
                             <input
                               type="radio"
@@ -390,8 +391,8 @@ export function ImportReviewSection(props: ImportReviewSectionProps) {
             preview.conflicts.length === 0 && (() => {
               const newAnimalCount = preview.animals.length - preview.matchedExistingAnimalsCount;
               return (
-                <div className="p-3 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/50 text-base flex items-center gap-2">
-                  <Check className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+                <div className={`p-3 ${CLASSES.u} border-[var(--workspace-sage)]/50 text-base flex items-center gap-2`}>
+                  <Check className={`w-4 h-4 ${CLASSES.n}`} aria-hidden="true" />
                   <span>
                     Matched <strong>{preview.matchedExistingAnimalsCount}</strong> existing animal
                     {preview.matchedExistingAnimalsCount === 1 ? '' : 's'} already in this workspace
@@ -406,8 +407,8 @@ export function ImportReviewSection(props: ImportReviewSectionProps) {
 
           {/* Conflict resolver UI: saved-animal clashes or two rows in the file */}
           {preview.conflicts.length > 0 && (
-            <div className="p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-terracotta)] space-y-3 text-base">
-              <div className="flex flex-wrap items-start justify-between gap-2.5">
+            <div className={`p-4 ${CLASSES.m} border border-[var(--workspace-terracotta)] space-y-3 text-base`}>
+              <div className={`${CLASSES.L} gap-2.5`}>
                 <div className="flex items-start gap-2.5 max-w-xl">
                   <AlertTriangle
                     className="w-4 h-4 text-[var(--workspace-terracotta)] shrink-0 mt-0.5"
@@ -448,7 +449,7 @@ export function ImportReviewSection(props: ImportReviewSectionProps) {
                       key={value}
                       type="button"
                       onClick={() => setAllChoicesBulk(value)}
-                      className="min-h-[44px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-base font-medium whitespace-nowrap"
+                      className={`${CLASSES.G} border ${CLASSES.d} hover:bg-[var(--workspace-subtle)] ${CLASSES.v} whitespace-nowrap`}
                     >
                       {label}
                     </button>
@@ -463,9 +464,9 @@ export function ImportReviewSection(props: ImportReviewSectionProps) {
                   return (
                     <div
                       key={conflict.animalId}
-                      className="rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] overflow-hidden"
+                      className={`${CLASSES.O} ${CLASSES.a} overflow-hidden`}
                     >
-                      <div className="px-3 py-2.5 flex flex-wrap items-center justify-between gap-2 bg-[var(--workspace-subtle)]/40">
+                      <div className={`px-3 py-2.5 ${CLASSES.s} bg-[var(--workspace-subtle)]/40`}>
                         <button
                           type="button"
                           aria-expanded={isExpanded}
@@ -487,11 +488,11 @@ export function ImportReviewSection(props: ImportReviewSectionProps) {
                               {conflict.displayName}
                             </span>
                             {conflict.displayTag && (
-                              <span className="ml-1.5 font-mono text-base text-[var(--workspace-muted)]">
+                              <span className={`ml-1.5 font-mono ${CLASSES.b}`}>
                                 ({conflict.displayTag})
                               </span>
                             )}
-                            <span className="ml-2 text-base text-[var(--workspace-muted)]">
+                            <span className={`ml-2 ${CLASSES.b}`}>
                               {conflict.species} · Matched by {conflict.matchedBy} ·{' '}
                               {conflict.contradictions.length} conflict
                               {conflict.contradictions.length === 1 ? '' : 's'}
@@ -514,7 +515,7 @@ export function ImportReviewSection(props: ImportReviewSectionProps) {
                               key={value}
                               type="button"
                               onClick={() => setAllChoicesForAnimal(conflict.animalId, value)}
-                              className="min-h-[44px] px-2 py-0.5 rounded-md border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-base font-medium hover:bg-[var(--workspace-subtle)]"
+                              className={`min-h-[44px] px-2 py-0.5 rounded-md border ${CLASSES.g} text-base ${CLASSES.B}`}
                             >
                               {label}
                             </button>
@@ -535,7 +536,7 @@ export function ImportReviewSection(props: ImportReviewSectionProps) {
                                 key={item.field}
                                 className="py-2.5 first:pt-0 last:pb-0 space-y-1.5"
                               >
-                                <div className="flex flex-wrap items-center gap-2 text-base font-semibold text-[var(--workspace-muted)]">
+                                <div className={`flex flex-wrap items-center gap-2 ${CLASSES.o} text-[var(--workspace-muted)]`}>
                                   <span>{item.label}</span>
                                   {(item.field === 'genotypeRaw' || item.field === 'rufusLevel') && (
                                     <ModuleOwned moduleId="genetics" label="Coat Genetics Notice">
@@ -594,7 +595,7 @@ export function ImportReviewSection(props: ImportReviewSectionProps) {
                                           >
                                             {opt.label}
                                           </div>
-                                          <div className="text-base font-medium break-words mt-0.5">
+                                          <div className={`${CLASSES.v} break-words mt-0.5`}>
                                             {opt.text}
                                           </div>
                                         </div>
@@ -619,17 +620,17 @@ export function ImportReviewSection(props: ImportReviewSectionProps) {
 
           {/* Auto-Optimize Incoming Animal Photos Panel */}
           {preview.stagedPhotos.length > 0 && (
-            <div className="p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-sage)]/50 space-y-3 text-base">
+            <div className={`p-3.5 ${CLASSES.m} border border-[var(--workspace-sage)]/50 space-y-3 text-base`}>
               <div className="flex items-start gap-2.5">
                 <Camera
-                  className="w-4 h-4 text-[var(--workspace-sage)] shrink-0 mt-0.5"
+                  className={`w-4 h-4 ${CLASSES.n} mt-0.5`}
                   aria-hidden="true"
                 />
                 <div className="space-y-1 min-w-0 flex-1">
                   <div className={SEMIBOLD_INK}>
                     Incoming Animal Photos Ready to Optimize ({preview.stagedPhotos.length})
                   </div>
-                  <p className="text-[var(--workspace-muted)] leading-relaxed">
+                  <p className={CLASSES.N}>
                     Matched{' '}
                     <strong className="font-mono text-[var(--workspace-ink)]">
                       {preview.stagedPhotos.length}
@@ -653,26 +654,26 @@ export function ImportReviewSection(props: ImportReviewSectionProps) {
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                <label className="flex items-center gap-2 cursor-pointer select-none text-base font-medium text-[var(--workspace-ink)]">
+                <label className={`flex items-center gap-2 cursor-pointer select-none text-base ${CLASSES.R}`}>
                   <input
                     type="checkbox"
                     checked={importAndOptimizePhotos}
                     onChange={(e) => setImportAndOptimizePhotos(e.target.checked)}
-                    className="rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
+                    className={CLASSES.t}
                   />
                   <span>Optimize &amp; import matched animal photos</span>
                 </label>
 
                 {importAndOptimizePhotos && (
                   <div className="flex items-center gap-2">
-                    <span className="text-base text-[var(--workspace-muted)]">Compression:</span>
+                    <span className={CLASSES.b}>Compression:</span>
                     <select
                       value={importPreset}
                       onChange={(e) =>
                         setImportPreset(e.target.value as ImageOptimizationPresetId)
                       }
                       aria-label="Importer photo compression preset"
-                      className="min-h-[44px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-base font-medium"
+                      className={`min-h-[44px] px-2.5 py-1 ${CLASSES.A} border ${CLASSES.f} font-medium`}
                     >
                       {Object.values(IMAGE_OPTIMIZATION_PRESETS).map((preset) => (
                         <option key={preset.id} value={preset.id}>
@@ -722,7 +723,7 @@ export function ImportReviewSection(props: ImportReviewSectionProps) {
 
           {/* Unmatched or Non-Image Media Notice */}
           {preview.deferredMediaCount > 0 && (
-            <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2 text-base">
+            <div className={`p-3 ${CLASSES.m} ${CLASSES.a} space-y-2 text-base`}>
               <div className="flex items-start gap-2">
                 <ImageOff
                   className="w-4 h-4 text-[var(--workspace-muted)] shrink-0 mt-0.5"
@@ -738,12 +739,12 @@ export function ImportReviewSection(props: ImportReviewSectionProps) {
                 </p>
               </div>
 
-              <label className="flex items-start gap-2 cursor-pointer select-none text-base text-[var(--workspace-muted)]">
+              <label className={`flex items-start gap-2 cursor-pointer select-none ${CLASSES.b}`}>
                 <input
                   type="checkbox"
                   checked={notePhotoFilenames}
                   onChange={(e) => setNotePhotoFilenames(e.target.checked)}
-                  className="mt-0.5 rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
+                  className={`mt-0.5 ${CLASSES.t}`}
                 />
                 <span>
                   Append original archive photo filenames to animal text notes as a reference
@@ -764,7 +765,7 @@ export function ImportReviewSection(props: ImportReviewSectionProps) {
             .map((w) => (
               <div
                 key={w}
-                className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-base"
+                className={`p-3 rounded-xl ${CLASSES.c} text-base`}
               >
                 {w}
               </div>

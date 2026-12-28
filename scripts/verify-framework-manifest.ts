@@ -32,7 +32,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { frameworkRoot, UTILS_DIR } from './lib/framework-paths.ts';
+import { frameworkRoot, requireEngineSubmodule, UTILS_DIR } from './lib/framework-paths.ts';
 
 const ROOT_DIR = process.cwd();
 const FRAMEWORK_BASE = frameworkRoot();
@@ -153,6 +153,7 @@ function exportedFiles(manifest: Manifest): { file: string; reactEntry: boolean 
 }
 
 function main(): void {
+  requireEngineSubmodule('[verify:framework-manifest]', ROOT_DIR);
   const manifest = readManifest();
   const exportsMap = manifest.exports ?? {};
 

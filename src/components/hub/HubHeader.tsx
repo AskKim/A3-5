@@ -9,6 +9,7 @@
  * owns every handler, lock and piece of state; this module renders the same element tree in the
  * same order and keeps the same guards and formatting.
  */
+import { CLASSES } from './hubClasses';
 import { BackControl } from '../BackControl';
 import { ModuleOwned } from '../ModuleOwned';
 import { PrintableReportsButton } from './PrintableReportsButton';
@@ -20,11 +21,11 @@ import { RollingBackupMeta } from '../../app/ports/storageProtection';
 import type { Dispatch, KeyboardEvent, SetStateAction } from 'react';
 
 const HUB_CLASS_1 =
-  'p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]';
+  `p-3 ${CLASSES.m} ${CLASSES.a}`;
 const HUB_CLASS_2 =
-  'text-base font-mono text-[var(--workspace-muted)] mt-0.5 break-words';
-export const HUB_MUTED_TEXT_CLASS = 'text-base text-[var(--workspace-muted)]';
-export const HUB_SAGE_ICON_CLASS = 'w-4 h-4 text-[var(--workspace-sage)] shrink-0';
+  `text-base ${CLASSES.I} mt-0.5 break-words`;
+export const HUB_MUTED_TEXT_CLASS = CLASSES.b;
+export const HUB_SAGE_ICON_CLASS = `w-4 h-4 ${CLASSES.n}`;
 export const HUB_SHRINK_ICON_CLASS = 'w-4 h-4 shrink-0';
 const HUB_CLASS_4 =
   'font-mono font-semibold tabular-nums mt-0.5 break-words';
@@ -115,11 +116,11 @@ export function HubHeader({
   return (
     <>
 {/* Page Header & Quick Route Controls */}
-<div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-5 sm:p-6 space-y-4">
+<div className={`bg-[var(--workspace-surface)] ${CLASSES.a} rounded-2xl p-5 sm:p-6 space-y-4`}>
   <BackControl place="Settings" onBack={onOpenSettings} />
-  <div className="flex flex-wrap items-start justify-between gap-4">
+  <div className={`${CLASSES.L} gap-4`}>
     <div className="space-y-1.5 min-w-0 max-w-2xl">
-      <p className="text-base text-[var(--workspace-muted)] font-mono">
+      <p className={`${CLASSES.b} font-mono`}>
         Offline-First Local Ownership · Engine: {engineName}
       </p>
       <h1
@@ -128,7 +129,7 @@ export function HubHeader({
       >
         Import/<wbr />Export
       </h1>
-      <p className="text-base sm:text-base text-[var(--workspace-muted)] leading-relaxed">
+      <p className={`text-base sm:text-base ${CLASSES.N}`}>
         Collaborate across multiple devices with zero-cloud sync, safeguard your records with
         redundant system backups, restore or import pedigree files, and export open formats.
       </p>
@@ -146,7 +147,7 @@ export function HubHeader({
   </div>
 
   {/* Live Telemetry Summary Strip */}
-  <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 text-base">
+  <div className="hub-telemetry grid grid-cols-2 lg:grid-cols-4 gap-2.5 text-base">
     <div className={HUB_CLASS_1}>
       <div className={HUB_MUTED_TEXT_CLASS}>All Records</div>
       <div className={HUB_CLASS_4}>
@@ -236,7 +237,7 @@ export function HubHeader({
               : 'bg-[var(--workspace-canvas)] border-[var(--workspace-border)] text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)]'
           }`}
         >
-          <div className="text-base font-semibold break-words">{tab.label}</div>
+          <div className={`${CLASSES.o} break-words`}>{tab.label}</div>
           <div
             className={`text-base break-words ${
               active ? 'opacity-90' : 'text-[var(--workspace-muted)]'

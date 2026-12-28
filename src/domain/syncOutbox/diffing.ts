@@ -176,6 +176,8 @@ export function diffSnapshotsToSyncOperations(params: {
         ? ['dataUrl', 'thumbnailDataUrl']
         : entityType === 'ledgerEntry'
         ? ['receiptPhotoDataUrl', 'receiptPhotoThumbnailDataUrl']
+        : entityType === 'feedBatch'
+        ? ['tagPhotoDataUrl', 'tagPhotoThumbnailDataUrl']
         : undefined;
 
     for (const nextItem of nextList) {
@@ -189,10 +191,18 @@ export function diffSnapshotsToSyncOperations(params: {
               receiptPhotoDataUrl: '',
               receiptPhotoThumbnailDataUrl: '',
             } as unknown as T)
+          : !prevItem && entityType === 'feedBatch'
+          ? ({
+              ...(nextItem as unknown as Record<string, unknown>),
+              tagPhotoDataUrl: '',
+              tagPhotoThumbnailDataUrl: '',
+            } as unknown as T)
           : nextItem;
+      // A changed record whose _rev was never bumped must still outrank the previous
+      // copy on the peer, or the edit loses to the stale field op it replaces.
       const rev =
         typeof nextItem._rev === 'number' && Number.isFinite(nextItem._rev)
-          ? Math.floor(nextItem._rev)
+          ? Math.max(Math.floor(nextItem._rev), prevItem ? bumpRecordRevision(prevItem) : 0)
           : bumpRecordRevision(prevItem);
 
       ops.push(

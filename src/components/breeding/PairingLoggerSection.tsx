@@ -21,6 +21,7 @@ import {
   formatReadableDate,
   collectSampleManagedAnimalIds,
   getSpeciesParentLabels,
+  moneyInputError,
   ServiceFeeDirection,
 } from '../../domain/models';
 import { SampleParentWarning } from '../SampleParentWarning';
@@ -33,7 +34,7 @@ import {
   subscribeSandboxModuleOverrides,
 } from '../../app/moduleHiderIds';
 
-import type { BreedingBindings } from './useBreedingBindings';
+import { focusHeading, type BreedingBindings } from './useBreedingBindings';
 import { RecordField } from '../RecordField';
 
 const SPREAD_ROW = 'flex items-center justify-between gap-2';
@@ -54,6 +55,7 @@ type PairingLoggerSectionProps = Pick<
   | 'autoCascade'
   | 'baseId'
   | 'bredDateIso'
+  | 'breedingDraftRestored'
   | 'breedingSubmitLock'
   | 'canSubmitBreeding'
   | 'cancelEditPairing'
@@ -141,7 +143,7 @@ function buildChorePreviewHint(args: {
 }
 
 export function PairingLoggerSection(props: PairingLoggerSectionProps) {
-  const { animals, archivedCount, archivedDamSelection, archivedSireSelection, autoCascade, baseId, bredDateIso, breedingSubmitLock, canSubmitBreeding, cancelEditPairing, damId, editingPairing, females, geneticsPanelOn, handleLogSubmit, includeArchivedParents, loggerSectionRef, males, notes, previewTasks, quickDamName, quickSireName, resolvedCurrency, resolvedSchedule, serviceFeeDirection, serviceFeeInput, setAutoCascade, setBredDateIso, setDamId, setIncludeArchivedParents, setNotes, setQuickAddDam, setQuickAddSire, setQuickDamName, setQuickSireName, setServiceFeeDirection, setServiceFeeInput, setSireId, setStatus, sireId, speciesProfile, status, usingQuickDam, usingQuickSire } = props;
+  const { animals, archivedCount, archivedDamSelection, archivedSireSelection, autoCascade, baseId, bredDateIso, breedingDraftRestored, breedingSubmitLock, canSubmitBreeding, cancelEditPairing, damId, editingPairing, females, geneticsPanelOn, handleLogSubmit, includeArchivedParents, loggerSectionRef, males, notes, previewTasks, quickDamName, quickSireName, resolvedCurrency, resolvedSchedule, serviceFeeDirection, serviceFeeInput, setAutoCascade, setBredDateIso, setDamId, setIncludeArchivedParents, setNotes, setQuickAddDam, setQuickAddSire, setQuickDamName, setQuickSireName, setServiceFeeDirection, setServiceFeeInput, setSireId, setStatus, sireId, speciesProfile, status, usingQuickDam, usingQuickSire } = props;
   // A browser sandbox override must re-gate the genetics panel live; one subscription here covers
   // the check below, the same way `ModuleOwned` does it.
   useSyncExternalStore(
@@ -174,9 +176,19 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
     (archivedDamSelection?.id === damId ? archivedDamSelection.name : '');
   const actionNotice = useActionNotice({ paused: breedingSubmitLock.isSubmitting });
   const submitPairing = async (event: React.FormEvent) => {
+    if (serviceFeeDirection !== 'none') {
+      const feeError = moneyInputError(serviceFeeInput);
+      if (feeError) {
+        event.preventDefault();
+        actionNotice.showError(feeError);
+        return;
+      }
+    }
     const wasEditing = Boolean(editingPairing);
     const result = await handleLogSubmit(event);
     if (result === true) {
+      // The cleared form disables Save, which would drop focus to <body>; land on the heading.
+      focusHeading('pl');
       const sireName = usingQuickSire ? quickSireName.trim() : selectedSireName;
       const damName = usingQuickDam ? quickDamName.trim() : selectedDamName;
       if (wasEditing) {
@@ -231,7 +243,7 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
       >
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
-            <h2 className="font-display text-xl font-semibold">
+            <h2 id="pl" tabIndex={-1} className="font-display text-xl font-semibold focus:outline-none">
               {speciesProfile.name} Breeding Record
             </h2>
             <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
@@ -258,7 +270,21 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
           )}
         </div>
 
-        <form onSubmit={submitPairing} className="space-y-4">
+        <form
+          onSubmit={submitPairing}
+          onKeyDown={(event) => {
+            if (event.key === 'Escape' && editingPairing) {
+              event.preventDefault();
+              cancelEditPairing();
+            }
+          }}
+          className="k space-y-4"
+        >
+          {breedingDraftRestored && (
+            <p role="status" className="p-3 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/50 text-xs font-medium text-[var(--workspace-ink)]">
+              Draft restored — your half-typed pairing is back.
+            </p>
+          )}
           {editingPairing && (
             <div className="flex flex-wrap items-start justify-between gap-2 rounded-xl border border-[var(--workspace-sage)]/50 bg-[var(--workspace-sage-tint)] px-3 py-2 text-xs text-[var(--workspace-ink)]">
               <span>
@@ -441,7 +467,7 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
                       : st === 'Planned'
                         ? 'Planned pairing'
                         : st === 'Palpated Positive'
-                          ? 'Pregnancy check / confirmed pregnant'
+                          ? 'Pregnancy check confirmed'
                           : formatBreedingStatusForSpecies(st, speciesProfile)}
                   </option>
                 ))}
@@ -479,9 +505,8 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
                 >
                   <input
                     id={`${baseId}-fee-amount`}
-                    type="number"
-                    step="0.01"
-                    min="0"
+                    type="text"
+                    inputMode="decimal"
                     placeholder="0.00"
                     value={serviceFeeInput}
                     onChange={(e) => setServiceFeeInput(e.target.value)}
@@ -564,11 +589,16 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
 
           {sampleParentSelected && <SampleParentWarning subject="offspring" />}
 
+          {/* In-flow, not sticky: `sticky bottom-*` floated this button above the
+              mobile nav, then let it travel up and off the page while scrolling —
+              it looked escaped from the form. It belongs at the end of the form. */}
+          <div className="rounded-xl p-1">
           <button
             type="submit"
             disabled={!canSubmitBreeding || breedingSubmitLock.isSubmitting}
             aria-busy={breedingSubmitLock.isSubmitting}
-            className="w-full min-h-[46px] px-5 py-2.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-sm font-semibold hover:opacity-95 disabled:opacity-45 disabled:pointer-events-none transition-opacity inline-flex items-center justify-center gap-2"
+            aria-describedby={!canSubmitBreeding ? 'log-breeding-disabled-reason' : undefined}
+            className="w-full min-h-[48px] px-5 py-2.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-sm font-semibold hover:opacity-95 disabled:opacity-45 disabled:pointer-events-none transition-opacity inline-flex items-center justify-center gap-2"
           >
             {breedingSubmitLock.isSubmitting && (
               <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
@@ -579,6 +609,12 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
                 ? 'Save Pairing Changes'
                 : `Log ${speciesProfile.name} Breeding`}
           </button>
+          </div>
+          {!canSubmitBreeding && (
+            <p id="log-breeding-disabled-reason" className="text-[11px] text-[var(--workspace-muted)]">
+              Pick both parents and the bred date to log this breeding.
+            </p>
+          )}
           <ActionNotice notice={actionNotice.notice} onDismiss={actionNotice.dismiss} />
         </form>
       </section>

@@ -34,7 +34,7 @@ const CHECKS: ReadonlyArray<{ file: string; control: string; pattern: RegExp }> 
   {
     file: 'src/components/home/HomeWeekAheadAgenda.tsx',
     control: 'Week Ahead toggle',
-    pattern: /aria-label=\{`Week Ahead[\s\S]{0,160}className="[^"]*min-h-6[^"]*"/,
+    pattern: /aria-label=\{`Week Ahead[\s\S]{0,160}className="[^"]*min-h-11[^"]*"/,
   },
   {
     file: 'src/components/speciesDashboard/TaskRowChrome.tsx',
@@ -52,19 +52,19 @@ const CHECKS: ReadonlyArray<{ file: string; control: string; pattern: RegExp }> 
     pattern: /onClick=\{\(\) => handleSelect\(''\)\}[\s\S]{0,120}className="[^"]*min-h-\[44px\][^"]*"/,
   },
   {
-    file: 'src/components/AnimalEditorModal.tsx',
+    file: 'src/components/animalEditor/AnimalEditorBasicFields.tsx',
     control: 'Birth month',
-    pattern: /aria-label="Birth month"[\s\S]{0,300}className="[^"]*min-h-6[^"]*min-w-6[^"]*"/,
+    pattern: /aria-label="Birth month"[\s\S]{0,300}className="[^"]*min-h-11[^"]*min-w-11[^"]*"/,
   },
   {
-    file: 'src/components/AnimalEditorModal.tsx',
+    file: 'src/components/animalEditor/AnimalEditorBasicFields.tsx',
     control: 'Birth day',
-    pattern: /aria-label="Birth day"[\s\S]{0,300}className="[^"]*min-h-6[^"]*min-w-6[^"]*"/,
+    pattern: /aria-label="Birth day"[\s\S]{0,300}className="[^"]*min-h-11[^"]*min-w-11[^"]*"/,
   },
   {
-    file: 'src/components/AnimalEditorModal.tsx',
+    file: 'src/components/animalEditor/AnimalEditorBasicFields.tsx',
     control: 'Birth year',
-    pattern: /aria-label="Birth year"[\s\S]{0,300}className="[^"]*min-h-6[^"]*"/,
+    pattern: /aria-label="Birth year"[\s\S]{0,300}className="[^"]*min-h-11[^"]*"/,
   },
 ];
 
@@ -78,7 +78,7 @@ describe('desktop 24 px target sizes (A11Y-P2-DESKTOP-TARGETS-1)', () => {
   it('keeps the shared footer link class at 24 px', () => {
     const app = read('src/App.tsx');
     expect(app).toMatch(/const APP_FOOTER_LINK =[\s\S]{0,120}min-h-11/);
-    expect(app.match(/className=\{APP_FOOTER_LINK\}/g) ?? []).toHaveLength(2);
+    expect(app.match(/className=\{APP_FOOTER_LINK\}/g) ?? []).toHaveLength(3);
   });
 
   it('keeps the high-zoom min-width reset off controls with their own min-w floor', () => {

@@ -29,6 +29,9 @@ import { nextPaint } from './paintBeforeWrite';
 import {
   computeSnapshotChecksum, snapshotStatedValuesSurvived } from '../../domain/snapshotChecksum';
 import { invalidateSpeciesSelectorCache } from './speciesSelectors';
+import type { ReloadSelections } from './snapshotReloadDeps';
+import { selectionClearedAfterReload, SELECTION_CLEARED_NOTICE } from './snapshotReloadActions';
+import { loadPendingKeeperAction } from './pendingKeeperActionLazy';
 
 export { stripRestoredBackupBookkeeping } from '../../domain/backupStatus';
 
@@ -45,6 +48,9 @@ export interface DestructiveRestoreDeps {
   replaceSnapshot: (snapshot: WorkspaceSnapshot) => Promise<void>;
   clearLocalSyncAndBackupReminderState: () => Promise<void>;
   clearWipedRecoveryContext: () => void;
+  getActiveSpeciesName: () => string;
+  setActiveSpeciesName: (name: string) => void;
+  getSelection?: () => ReloadSelections;
   reloadFromAdapter: () => Promise<void>;
   /** Reads back what the adapter actually holds; enables post-replace verification. */
   readCommittedSnapshot?: () => Promise<WorkspaceSnapshot | null>;
@@ -108,8 +114,13 @@ async function runDestructiveRestoreInner<P extends RestorePayload>(
   load: () => Promise<P | null>
 ): Promise<P | null> {
   const currentSnapshot = deps.snapshotRef.current;
+  const pending = await loadPendingKeeperAction();
+  await pending.b('restore', currentSnapshot);
+  let speciesBeforeRestore = '';
+  const beforeSelection = deps.getSelection?.();
   const putBack = async (previous: WorkspaceSnapshot) => {
     await deps.replaceSnapshot(previous);
+    if (speciesBeforeRestore) deps.setActiveSpeciesName(speciesBeforeRestore);
     invalidateSpeciesSelectorCache();
     await deps.reloadFromAdapter();
   };
@@ -145,13 +156,12 @@ async function runDestructiveRestoreInner<P extends RestorePayload>(
       // Paint the note before the write takes the main thread.
       await nextPaint();
     }
+    speciesBeforeRestore = deps.getActiveSpeciesName();
     await deps.replaceSnapshot(replacedSnapshot);
+    let rolledBack = false;
     try {
       // The restored rows may carry the same ids and revisions as the dataset they replace.
       invalidateSpeciesSelectorCache();
-      await deps.clearLocalSyncAndBackupReminderState();
-      deps.clearWipedRecoveryContext();
-      plan.afterReplace?.(payload);
 
       if ((plan.verifyRowCounts || expectedChecksum) && deps.readCommittedSnapshot) {
         const committed = await deps.readCommittedSnapshot();
@@ -164,7 +174,7 @@ async function runDestructiveRestoreInner<P extends RestorePayload>(
         // as differences rejected every OPFS vault restore.
         const checksumOk = !expectedChecksum || snapshotStatedValuesSurvived(replacedSnapshot, committed);
         if (!countsOk || !checksumOk) {
-          if (currentSnapshot) await putBack(currentSnapshot);
+          if (currentSnapshot) { rolledBack = true; await putBack(currentSnapshot); }
           const detail = checksumOk
             ? `${actual ? `${actual.animals} / ${actual.photos}` : 'nothing'} rows`
             : 'the committed records do not match the file checksum';
@@ -181,19 +191,35 @@ async function runDestructiveRestoreInner<P extends RestorePayload>(
         }
       }
 
+      // Sync/recovery state clears only after verification passes: a failed
+      // restore that rolls back must keep the state that described the old herd.
+      await deps.clearLocalSyncAndBackupReminderState();
+      deps.clearWipedRecoveryContext();
+      plan.afterReplace?.(payload);
       await deps.reloadFromAdapter();
     } catch (err) {
-      if (currentSnapshot && !/put back/i.test(`${err}`)) {
-        await putBack(currentSnapshot);
+      if (currentSnapshot && !rolledBack) {
+        try {
+          await putBack(currentSnapshot);
+        } catch {
+          // Rollback failure must not mask the original restore failure.
+          throw err;
+        }
         throw new Error(`${err};put back`);
       }
       throw err;
     }
     clearStorageFullKnown();
-    deps.notify(plan.successMessage(payload));
+    const selectionCleared =
+      beforeSelection && selectionClearedAfterReload(replacedSnapshot, beforeSelection);
+    deps.notify(
+      plan.successMessage(payload) + (selectionCleared ? ` ${SELECTION_CLEARED_NOTICE}` : '')
+    );
     return payload;
   } catch (err) {
     deps.reportPersistenceFailure(plan.action, err);
     throw err;
+  } finally {
+    await pending.c();
   }
 }

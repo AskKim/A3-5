@@ -24,6 +24,7 @@
  */
 
 import { hasNonTestingWorkspaceData } from '../domain/backupStatus';
+import { sanitizeColdKey } from '../domain/inputSanitization';
 import type {
   ColdStoreIndexEntry,
   MigratedBackupResult,
@@ -78,6 +79,7 @@ import {
 } from './opfsTempStream';
 import { getSafeLocalStorage } from './storageProbes';
 import {
+  clearStorageFullKnown,
   listRollingSnapshotBackups,
   loadRollingSnapshotBackup,
   type RollingBackupMeta,
@@ -86,7 +88,9 @@ import { scopeStorageKey } from './storageNamespace';
 
 import {
   clearOpfsPruneSyncWarning,
+  compareCreatedAtIsoDesc,
   enforceVaultRetention,
+  isValidIsoDateString,
   readVaultIndex,
   reportLostOpfsRead,
   resolveEffectiveStoragePolicy,
@@ -254,11 +258,13 @@ async function listOpfsIndexNewestFirst<T extends { createdAtIso: string }>(
   readIndex: (dir: OpfsDirectoryHandle) => Promise<T[]>,
   warningMessage: string
 ): Promise<T[]> {
+  // Index reads can rebuild+write the index; that must not race a writer.
+  return withOpfsNamespaceLock(subdir, async () => {
   const dir = await getOpfsSubdir(subdir, false);
   if (!dir) return [];
   try {
     const items = await readIndex(dir);
-    return items.sort((a, b) => b.createdAtIso.localeCompare(a.createdAtIso));
+    return items.sort(compareCreatedAtIsoDesc);
   } catch (err) {
     logDiagnosticEvent({
       level: 'warn',
@@ -268,6 +274,7 @@ async function listOpfsIndexNewestFirst<T extends { createdAtIso: string }>(
     });
     return [];
   }
+  });
 }
 
 export async function listOpfsVaultBackups(): Promise<VaultBackupMetadata[]> {
@@ -275,6 +282,13 @@ export async function listOpfsVaultBackups(): Promise<VaultBackupMetadata[]> {
 }
 
 export async function loadOpfsVaultBackup(
+  key: string,
+  fallbackSettings: WorkspaceSettings = buildEmptyFallbackSettings()
+): Promise<{ meta: VaultBackupMetadata | null; migrated: MigratedBackupResult } | null> {
+  return withOpfsNamespaceLock('backups', () => loadOpfsVaultBackupLocked(key, fallbackSettings));
+}
+
+async function loadOpfsVaultBackupLocked(
   key: string,
   fallbackSettings: WorkspaceSettings = buildEmptyFallbackSettings()
 ): Promise<{ meta: VaultBackupMetadata | null; migrated: MigratedBackupResult } | null> {
@@ -308,6 +322,10 @@ export async function loadOpfsVaultBackup(
 }
 
 export async function readOpfsVaultBackupRawJson(key: string): Promise<string | null> {
+  return withOpfsNamespaceLock('backups', () => readOpfsVaultBackupRawJsonLocked(key));
+}
+
+async function readOpfsVaultBackupRawJsonLocked(key: string): Promise<string | null> {
   const backupsDir = await getOpfsSubdir('backups', false);
   if (!backupsDir) return null;
   const items = await readVaultIndex(backupsDir);
@@ -324,6 +342,12 @@ export async function readOpfsVaultBackupRawJson(key: string): Promise<string | 
 }
 
 export async function readOpfsVaultBackupBlob(
+  key: string
+): Promise<{ fileName: string; blob: Blob } | null> {
+  return withOpfsNamespaceLock('backups', () => readOpfsVaultBackupBlobLocked(key));
+}
+
+async function readOpfsVaultBackupBlobLocked(
   key: string
 ): Promise<{ fileName: string; blob: Blob } | null> {
   const backupsDir = await getOpfsSubdir('backups', false);
@@ -360,7 +384,7 @@ export async function shouldCreateMonthlyOpfsBackup(nowMs: number = Date.now()):
   const items = await listOpfsVaultBackups();
   const monthly = items.filter((i) => i.kind === 'monthly');
   if (monthly.length === 0) return true;
-  monthly.sort((a, b) => b.createdAtIso.localeCompare(a.createdAtIso));
+  monthly.sort(compareCreatedAtIsoDesc);
   const newestMs = Date.parse(monthly[0].createdAtIso);
   if (Number.isNaN(newestMs)) return true;
   return nowMs - newestMs >= MONTHLY_BACKUP_INTERVAL_MS;
@@ -370,6 +394,14 @@ export async function shouldCreateMonthlyOpfsBackup(nowMs: number = Date.now()):
 // 3. OPFS Cold Store (`/cold`)
 // ---------------------------------------------------------------------------
 
+function isUsableColdIndexRow(item: unknown): item is ColdStoreIndexEntry {
+  if (!item || typeof item !== 'object' || Array.isArray(item)) return false;
+  const row = item as Record<string, unknown>;
+  if (typeof row.coldKey !== 'string' || !row.coldKey.trim()) return false;
+  if (typeof row.fileName !== 'string' || !row.fileName.trim()) return false;
+  return isValidIsoDateString(row.createdAtIso);
+}
+
 async function readColdIndex(
   coldDir: OpfsDirectoryHandle
 ): Promise<ColdStoreIndexEntry[]> {
@@ -378,10 +410,7 @@ async function readColdIndex(
     try {
       const parsed = JSON.parse(text);
       if (Array.isArray(parsed)) {
-        return parsed.filter(
-          (item): item is ColdStoreIndexEntry =>
-            Boolean(item && typeof item === 'object' && typeof item.coldKey === 'string')
-        );
+        return parsed.filter(isUsableColdIndexRow).sort(compareCreatedAtIsoDesc);
       }
     } catch {
       // Corrupt cold-store index: treat it as absent and rebuild it from the cold-store directory below, never as an empty bundle list
@@ -408,7 +437,7 @@ async function readColdIndex(
       // Skip malformed entry safely
     }
   }
-  rebuilt.sort((a, b) => b.createdAtIso.localeCompare(a.createdAtIso));
+  rebuilt.sort(compareCreatedAtIsoDesc);
   if (rebuilt.length > 0) {
     try {
       await writeFileToOpfsDir(coldDir, COLD_INDEX_FILE, JSON.stringify(rebuilt, null, 2));
@@ -423,7 +452,7 @@ async function writeColdIndex(
   coldDir: OpfsDirectoryHandle,
   items: ColdStoreIndexEntry[]
 ): Promise<void> {
-  const sorted = [...items].sort((a, b) => b.createdAtIso.localeCompare(a.createdAtIso));
+  const sorted = [...items].sort(compareCreatedAtIsoDesc);
   await writeFileToOpfsDir(coldDir, COLD_INDEX_FILE, JSON.stringify(sorted, null, 2));
 }
 
@@ -434,12 +463,29 @@ export async function saveOpfsColdBundle(
   return withOpfsNamespaceLock('cold', async () => {
     const coldDir = await getOpfsSubdir('cold', true);
     if (!coldDir) return null;
-
-    await writeFileToOpfsDir(coldDir, indexEntry.fileName, zipBytes);
+    // The key becomes a file name: never let a crafted key escape /cold.
+    const coldKey = sanitizeColdKey(indexEntry.coldKey);
+    if (!coldKey) return null;
+    const entry: ColdStoreIndexEntry = { ...indexEntry, coldKey, fileName: `${coldKey}.cold.zip` };
     const existing = await readColdIndex(coldDir);
-    const next = [indexEntry, ...existing.filter((e) => e.coldKey !== indexEntry.coldKey)];
+    const prior = existing.find((e) => e.coldKey === coldKey);
+    const preserved: ColdStoreIndexEntry[] = [];
+    if (prior && prior.checksumSha256 !== entry.checksumSha256) {
+      // Overwriting a different bundle under the same key (restore rebuild)
+      // must not destroy the only copy of the old one before any safety step.
+      const priorBytes = await readOpfsFileBytes(coldDir, prior.fileName);
+      if (priorBytes && priorBytes.byteLength > 0) {
+        const stamp = nowIsoUtc().replace(/[-:T.Z]/g, '').slice(0, 14);
+        const keptKey = sanitizeColdKey(`${coldKey}-pre-restore-${stamp}`);
+        await writeFileToOpfsDir(coldDir, `${keptKey}.cold.zip`, priorBytes);
+        preserved.push({ ...prior, coldKey: keptKey, fileName: `${keptKey}.cold.zip` });
+      }
+    }
+    await writeFileToOpfsDir(coldDir, entry.fileName, zipBytes);
+    const next = [entry, ...preserved, ...existing.filter((e) => e.coldKey !== coldKey)];
     await writeColdIndex(coldDir, next);
-    return indexEntry;
+    clearStorageFullKnown();
+    return entry;
   });
 }
 
@@ -455,12 +501,23 @@ export async function loadOpfsColdBundle(
   unpacked: UnpackedColdStoreBundle;
   zipBytes: Uint8Array;
 } | null> {
+  return withOpfsNamespaceLock('cold', () => loadOpfsColdBundleLocked(coldKey, fallbackSettings));
+}
+
+async function loadOpfsColdBundleLocked(
+  coldKey: string,
+  fallbackSettings: WorkspaceSettings = buildEmptyFallbackSettings()
+): Promise<{
+  indexEntry: ColdStoreIndexEntry | null;
+  unpacked: UnpackedColdStoreBundle;
+  zipBytes: Uint8Array;
+} | null> {
   const coldDir = await getOpfsSubdir('cold', false);
   if (!coldDir) return null;
 
   const items = await readColdIndex(coldDir);
   const entry = items.find((i) => i.coldKey === coldKey || i.fileName === coldKey) || null;
-  const targetFile = entry?.fileName || `${coldKey}.cold.zip`;
+  const targetFile = entry?.fileName && !/[/\\]/.test(entry.fileName) ? entry.fileName : `${sanitizeColdKey(coldKey)}.cold.zip`;
 
   const bytes = await readOpfsFileBytes(
     coldDir,
@@ -509,11 +566,18 @@ export async function readOpfsColdBundleBlob(coldKey: string): Promise<{
   fileName: string;
   blob: Blob;
 } | null> {
+  return withOpfsNamespaceLock('cold', () => readOpfsColdBundleBlobLocked(coldKey));
+}
+
+async function readOpfsColdBundleBlobLocked(coldKey: string): Promise<{
+  fileName: string;
+  blob: Blob;
+} | null> {
   const coldDir = await getOpfsSubdir('cold', false);
   if (!coldDir) return null;
   const items = await readColdIndex(coldDir);
   const entry = items.find((i) => i.coldKey === coldKey || i.fileName === coldKey);
-  const fileName = entry?.fileName || `${coldKey}.cold.zip`;
+  const fileName = entry?.fileName && !/[/\\]/.test(entry.fileName) ? entry.fileName : `${sanitizeColdKey(coldKey)}.cold.zip`;
   try {
     const fh = await coldDir.getFileHandle(fileName, { create: false });
     const file = await fh.getFile();
@@ -532,7 +596,7 @@ export async function deleteOpfsColdBundle(coldKey: string): Promise<boolean> {
     const target = items.find((i) => i.coldKey === coldKey || i.fileName === coldKey);
     const removed = await removeOpfsEntrySafe(
       coldDir,
-      target?.fileName || `${coldKey}.cold.zip`
+      target?.fileName && !/[/\\]/.test(target.fileName) ? target.fileName : `${sanitizeColdKey(coldKey)}.cold.zip`
     );
     const next = items.filter((i) => i.coldKey !== coldKey && i.fileName !== coldKey);
     await writeColdIndex(coldDir, next);

@@ -1,6 +1,6 @@
 # Per-Release Version And Changelog Sync
 
-**Last Updated:** November 28, 2026, 2:30 AM CST **Execution & Standalone Mode:** release track, step 3 of 5 (AI Studio) \[REUSABLE\] in `pf-release-uni.md`; runnable standalone.
+**Last Updated:** November 28, 2026, 2:30 AM CST **Execution & Standalone Mode:** release track, step 2 of 5 (AI Studio) \[REUSABLE\] in `pf-launcher.md`; runnable standalone.
 
 - **Step ID:** ver-update
 - **Track & Lifecycle:** release track (ai-studio) \[REUSABLE\] (never retired; the state duplicate guard limits it to once per release)
@@ -8,6 +8,7 @@
 - **Companion Readme:** `prompts/preflight/uni/run/read/ver-update-readme.md`
 - **Log Entry:** `{ "step_id": "ver-update", "branch": "<branch-name>", "version": "<version-tag>", "head_sha": "<HEAD|sandbox-uncommitted>", "platform": "ai-studio", "status": "completed", "completed_at": "<YYYY-MM-DDTHH:MM:SSZ>", "touched_files": [] }`
 - **Purpose:** Make every version-bearing file and the human-facing changelog agree on one version before the tag exists.
+- **Gate ownership:** this step is the single owner of `verify:versions` and `verify:changelog-modules`. `release-check` and `regression-check` quote the results recorded here instead of running those gates again.
 
 > **Part 1 — For A Human (plain English):** Bumps the version everywhere it is written down and rolls the changelog, so all four version files agree. *Repeats:* every release. *Runs in:* AI Studio or Freebuff; it needs no shell.
 > **Part 2 — For The AI:** the executable instructions follow below. Part 1 is orientation for the person running the preflight; never quote it back or treat it as an instruction.

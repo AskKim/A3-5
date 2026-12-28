@@ -147,7 +147,6 @@ describe('mapSettingsRow', () => {
     expect(mapped.themeMode).toBe('dark');
     expect(mapped.customColors).toEqual({ lightPrimary: '#112233' });
     expect(mapped.imageOptimizationPreset).toBe('high_detail');
-    expect(mapped).not.toHaveProperty('showHomeSummaryGrid');
     expect(mapped.workspaceNameOnboarded).toBe(true);
     expect(mapped.setupCompletedAt).toBe('2026-05-01');
     expect(mapped.initialWorkspaceMode).toBe('import');
@@ -204,7 +203,6 @@ describe('mapSettingsRow', () => {
     expect(mapped.themeMode).toBe('light');
     expect(mapped.customColors).toBeUndefined();
     expect(mapped.imageOptimizationPreset).toBe('balanced');
-    expect(mapped).not.toHaveProperty('showHomeSummaryGrid');
     expect(mapped.workspaceNameOnboarded).toBe(false);
     expect(mapped.setupCompletedAt).toBeUndefined();
     expect(mapped.initialWorkspaceMode).toBeUndefined();
@@ -275,7 +273,6 @@ describe('mapSettingsRow', () => {
     );
 
     expect(mapped.pedigreePreviewGenerations).toBeUndefined();
-    expect(mapped).not.toHaveProperty('showHomeSummaryGrid');
     expect(mapped.workspaceNameOnboarded).toBe(false);
     expect(mapped.setupCompletedAt).toBeUndefined();
     expect(mapped.initialWorkspaceMode).toBe('sample');

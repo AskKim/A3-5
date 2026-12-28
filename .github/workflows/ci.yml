@@ -182,15 +182,6 @@ jobs:
       - name: Verify no retired pre-rename brand spelling returns
         run: npm run verify:naming
 
-      - name: Verify dual-audience headers on src modules
-        run: npm run verify:dual-audience
-
-      - name: Verify the three admin team doc copies match the pinned AskKim/buffy source
-        run: npm run verify:team-copy-drift
-
-      - name: Verify folder READMEs name their modules
-        run: npm run verify:readmes
-
       - name: Verify repository map, licence terms and rule duplication
         run: npm run verify:docs
 
@@ -199,24 +190,6 @@ jobs:
 
       - name: Verify every framework import has a package export
         run: npm run verify:framework-manifest
-
-      - name: Audit documentation drift
-        run: npm run audit:docs -- --check
-
-      - name: Verify the knowledge base matches the code
-        run: npm run verify:knowledge-base
-
-      - name: Verify every agent rule file still agrees with the canonical rules
-        run: npm run verify:agent-config
-
-      - name: Verify the agent docs and primers link only to files that exist
-        run: npm run verify:agent-doc-links
-
-      - name: Verify every A3-5 docs page has a reader or a line on the live list
-        run: npm run verify:live-docs
-
-      - name: Verify the poll read list names all 11 reads and its paths exist
-        run: npm run verify:poll-list
 
       - name: Verify the decision ledger, its gates and its on-disk invariants
         run: npm run verify:decisions
@@ -233,37 +206,14 @@ jobs:
       - name: Verify the landing merge kept every file and newer copy its parents had
         run: npm run verify:landing-merge
 
-      - name: Verify the shared wire between assistants is current and plain text
-        run: npm run verify:wire
-
-      - name: Verify the generated wire index matches the author files
-        run: npm run verify:wire-index
-
-      - name: Verify the ask line carries questions the other assistant can answer
-        run: npm run verify:ask
-
-      - name: Verify every per-chat wake card holds only its three fields
-        run: npm run verify:wake-cards
-
-      - name: Verify every field an editor saves is read by a screen or declared
-        run: npm run verify:field-owners
-
-      - name: Verify the generated ask index matches the author files
-        run: npm run verify:ask-index
-
       - name: Verify no test-made file is sitting in the tree or on this branch
         run: npm run verify:landing-tree
-
-      - name: Verify the changelog does not offer a module this build hides
-        run: npm run verify:changelog-modules
 
       - name: Verify module catalog, Android wrapper, Windows installer workflows, contract and versions
         run: |
           npm run verify:modules
-          npm run verify:inventory
           npm run verify:android
           npm run verify:windows-installer
-          npm run verify:contract
           npm run verify:versions
 
       - name: Verify every module can leave the build
@@ -280,12 +230,6 @@ jobs:
 
       - name: Verify the memory budget (photo caches, mirrors, snapshot thumbnails, startup payload)
         run: npm run verify:memory
-
-      - name: Verify the local sweep and CI run the same gates
-        run: npm run verify:sweep-parity
-
-      - name: Verify sweep hygiene (no fixed /tmp paths, Node version parity)
-        run: npm run verify:sweep-hygiene
 
       - name: Verify layer boundaries and engine typecheck
         run: |

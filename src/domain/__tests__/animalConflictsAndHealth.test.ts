@@ -301,6 +301,37 @@ describe('animalConflicts & dataHealthCheck — conflict detection, override gua
     expect(conflictRes.status).toBe('conflict');
     expect(conflictRes.conflictingFields.map((f) => f.field)).toEqual(['notes']);
   });
+
+  it('9.2: merges the four formerly omitted fields, rev-only changes, key order and cleared cold key', () => {
+    const base = makeAnimal('multi-2', {
+      notes: 'Original', cageLocation: 'A-1', offloadedColdKey: 'cold-1',
+      offloadedAtIso: '2026-06-01T09:00:00.000Z',
+      updatedAt: '2026-06-01T10:00:00.000Z', _rev: 1,
+    });
+    const remote = { ...base, cageLocation: 'B-4', offloadedColdKey: undefined,
+      offloadedAtIso: undefined, updatedAt: '2026-06-01T10:02:00.000Z', _rev: 2 };
+    const local = { ...base, deletedAtIso: '2026-06-01T10:01:00.000Z', needsFixLater: true,
+      weanedDateIso: '2026-05-20', cullKind: 'Soft' as const, _rev: 3 };
+    const res = mergeConcurrentAnimalEdit({ base, remote, local });
+    expect(res.status).toBe('merged');
+    expect(res.mergedAnimal).toMatchObject({ cageLocation: 'B-4', needsFixLater: true,
+      weanedDateIso: '2026-05-20', cullKind: 'Soft',
+      deletedAtIso: '2026-06-01T10:01:00.000Z' });
+    expect(res.mergedAnimal.offloadedColdKey).toBeUndefined();
+    // Same-ms remote edit: base has no _rev, remote does, updatedAt ties.
+    const noRevBase = { ...base, _rev: undefined };
+    const revOnly = mergeConcurrentAnimalEdit({ base: noRevBase,
+      remote: { ...noRevBase, notes: 'Remote', _rev: 5 },
+      local: { ...noRevBase, cageLocation: 'C-1', _rev: 6 } });
+    expect(revOnly.status).toBe('merged');
+    expect(revOnly.mergedAnimal.notes).toBe('Remote');
+    // Object field differing only in key order is not a change/conflict.
+    const objBase = { ...base, ignoredConflicts: { a: 1, b: 2 } as never };
+    const objRes = mergeConcurrentAnimalEdit({ base: objBase,
+      remote: { ...objBase, notes: 'Remote', _rev: 2, updatedAt: '2026-06-01T10:02:00.000Z' },
+      local: { ...objBase, ignoredConflicts: { b: 2, a: 1 } as never, _rev: 3 } });
+    expect(objRes.status).toBe('merged');
+  });
 });
 
 describe('survivorCountForLitter — one rule for kit records', () => {

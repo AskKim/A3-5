@@ -285,17 +285,16 @@ describe('archive ZIP bundles — the stamp survives the synthetic root', () => 
     );
   });
 
-  it('still restores a legacy bundle that carries no stamp and no checksum', () => {
-    const { built, entries, bundle, snapshot } = buildBundle();
+  it('refuses a bundle that carries no stamp and no checksum', () => {
+    const { entries, bundle, snapshot } = buildBundle();
     const legacy: Record<string, unknown> = { ...bundle };
     delete legacy._schemaVersion;
     delete legacy.checksumSha256;
 
-    const unpacked = unpackColdStoreBundle(zipWithBundle(entries, legacy), snapshot.settings);
-
-    expect(unpacked.animals.length).toBeGreaterThan(0);
-    // Without a stamp the bundle is reported as this build's schema, never as a newer one.
-    expect(unpacked.schemaVersion).toBe(CURRENT_BACKUP_SCHEMA_VERSION);
+    // Stripping stamp and checksum must not dodge verification (checksum downgrade).
+    expect(() => unpackColdStoreBundle(zipWithBundle(entries, legacy), snapshot.settings)).toThrow(
+      /missing its SHA-256 checksum/i
+    );
   });
 
   it('accepts a same-schema bundle whose checksum is correct and unchanged', () => {

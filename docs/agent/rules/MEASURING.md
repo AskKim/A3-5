@@ -50,7 +50,6 @@ table, and a difference between the two means one of them is stale.
 | Every keeper number, measured on the dev preview build | `npm run verify:bundle-budget` | `/<repo>/` | dev preview | `scripts/chunk-budget.json` → `devPreview.*` | The Merge Train builds and checks both directions before it pushes, keeper and dev preview, and either ceiling can stop a landing; the keeper numbers are what a keeper actually downloads. |
 | All-modules total JavaScript | `npm run verify:audit-budget -- --build` | `/` | all modules (audit build) | `scripts/chunk-budget.json` → `auditBuild.totalJsKiB`, `releaseTotalJsKiB`, `chunkCount`, `largestChunkKiB` | The audit build ships every module the keeper build hides, so its total is always the larger number; it is the build the hidden-build scenarios and the audit reflow read. Its total ceiling is derived from the release total plus the stated allowance, so this command builds both. |
 | Test count | `npm run verify:coverage` | — | no build | `coverage/vitest-report.json` | A test count does not depend on a build, so the base and direction are not part of it; what changes it is the tree, which is why a plan quoting a count goes stale and a plan quoting this command does not. |
-| Heap at each step of use (the memory map) | `npm run build && node docs/agent/memory-map/measure.mjs 390`<br>`npm run build && node docs/agent/memory-map/measure.mjs 1280` | `/` | keeper | `docs/agent/memory-map/measure-390.json, measure-1280.json` | Heap is read from a keeper build served as static files, because the dev preview’s Admin screens would be loaded and counted as if a keeper had opened them. |
 
 **Which gate owns a hidden module in boot.** `npm run verify:hidden-boot` reads the keeper build at
 base `/` and fails when a module whose status is `hidden` puts a chunk into the boot closure. It names
@@ -150,19 +149,6 @@ Bea's ask: `docs/agent/team/ask/bo.md` 2026-12-14 06:22 CST; question
 
 ### Rows that needed a fix before they could run
 
-- **Heap** — this row was broken twice and is fixed. First it copied a seed profile out of the scratch
-  folder, so a clean checkout could not run it at all. Then the seed imported the herd through the
-  Import / Export hub's CSV control, which the keeper build can take off the page with the importer
-  module, so the run stopped with `the Import / Export hub showed no Select CSV control`. Now
-  `docs/agent/memory-map/seed-backup.ts` writes the herd as one backup `.JSON` in Node and `seed.mjs`
-  writes that JSON into the app's own IndexedDB fallback record on the app origin before the first
-  boot, so the keeper build's boot recovery builds its SQLite image with no click and no app change;
-  `measure.mjs` starts the preview server on port 3001 itself and needs the keeper build in `dist/`;
-  run `npm run build` first. Ran from a clean state on 2026-12-14:
-  `rm -rf /tmp/mm-seed /tmp/mm-run-390 && npm run build && node docs/agent/memory-map/measure.mjs 390` printed all
-  eight steps, and the same for 1280, and both JSONs were rewritten. The stored shape was proved
-  against one real `Restore / Replace` first; the proof and the numbers are in
-  `docs/agent/state/MEMORY_MAP.md`.
 - Everything else on this page ran on the tree that landed it, on 2026-12-13, and printed a number. What
   each printed is in that day's wire entry, with the base and the direction beside it; the page keeps no
   measured figures on purpose, because a figure on a page goes stale and a command does not.
@@ -198,7 +184,7 @@ inventory of every entry in `scripts/gates.json` and where each one gets the fac
 | `verify:keep-off` | Imports `moduleStatusForBuild(false)`; reads the `MODULE_KEEP_OFF.md` table | config-loaded + text-with-a-reason | The keep-off page is the policy artefact. |
 | `verify:fixtures` | Reads the import-samples README table and folder | not a shipped fact | Fixture provenance only. |
 | `verify:active-adapter` | Comment-stripped `src/` and `scripts/` source scanned for import specifiers | text-with-a-reason | The one-adapter import boundary is a source rule; regex import scans can miss a re-export hop. |
-| `audit:docs -- --check` | Reads READMEs, docs rows, `package.json` scripts | not a shipped fact | Documentation audit. |
+| `audit:docs -- --check` | Reads READMEs, docs rows, `package.json` scripts | not a shipped fact | Documentation audit; restored 2026-12-26 as a manual check, not in `verify:gates`. |
 | `verify:inventory` | Reads `EXTRACTION_INVENTORY.md` and `MODULES.md`, compares heading and `**Status:**` sentence counts with `moduleCatalog`, and checks the Status engine pin against the `packages/engine` submodule commit | not a shipped fact | Documentation counts. |
 | `verify:readmes` | Walks folders, reads README text | not a shipped fact | README coverage. |
 | `verify:structure` | Reads `.github/structure.txt` and lists `.github/**` | not a shipped fact | Repository map. |
@@ -225,7 +211,7 @@ inventory of every entry in `scripts/gates.json` and where each one gets the fac
 | `verify:agent-config` | Reads rule files, prompts, `package.json`, metadata and receipts | not a shipped fact | Instruction and process files. |
 | `verify:rule-duplication` | Reads `AGENTS.md` and `docs/agent/**` rule text | not a shipped fact | Docs only. |
 | `verify:agent-doc-links` | Reads doc Markdown links and anchors | not a shipped fact | Docs only. |
-| `verify:live-docs` | Reads `LIVE_DOCS.txt` and docs text | not a shipped fact | Docs policy. |
+| `verify:live-docs` | Reads `LIVE_DOCS.txt` and docs text; restored 2026-12-26 as a manual check, not in `verify:gates` | not a shipped fact | Docs policy. |
 | `verify:poll-list` | Reads `POLL_LIST.md` | not a shipped fact | Agent process docs. |
 | `verify:silent-catches` | Scans tracked `src/` and `scripts/` `.ts(x)` for silent catches without a written reason, plus a JSON baseline | text-with-a-reason | The catch body and its comment are the rule. |
 | `verify:landing-merge` | `JSON.parse` of `merge-integrity.json` plus git merge history | not a shipped fact | Process and history. |
@@ -234,7 +220,7 @@ inventory of every entry in `scripts/gates.json` and where each one gets the fac
 | `verify:wire-index` | Regenerates and compares the wire `INDEX.md` | not a shipped fact | Generated docs index. |
 | `verify:ask` | Reads and parses `docs/agent/team/ask/*.md` | not a shipped fact | Team questions. |
 | `verify:ask-index` | Regenerates and compares the ask `INDEX.md` | not a shipped fact | Generated docs index. |
-| `verify:agent-index` | Reads state/findings pages, README tables and rule pages | not a shipped fact | Documentation index. |
+| `verify:agent-index` | Reads state pages, `docs/README.md` entries and rule pages | not a shipped fact | Documentation index. |
 | `verify:workflows-catalog` | Parses workflow YAML comment paragraphs and compares generated `src/app/adminWorkflows.ts` | text-with-a-reason | The workflow YAML comments are the source of the shipped Admin catalog text; there is no build-derived source for the prose. |
 | `verify:wake-cards` | Parses wake card fields | not a shipped fact | Agent process docs. |
 | `verify:field-owners` | Brace-scans `AnimalEditorModal.tsx` save payload and regex-scans component `.tsx` field reads | text-with-a-reason | The shipped screens are the artefact; a destructured, spread or aliased save payload can read as a finding. |

@@ -23,9 +23,11 @@
  * them — the newer date wins, per item — so the page, the summary line and the exported block can
  * never disagree.
  *
- * This module is dependency-free and DOM-free (`@domain` rule): no routes, no React, no storage
- * calls. A route id is a plain string here; the page resolves it against `ROUTES`.
+ * This module is DOM-free (`@domain` rule): no routes, no React, no storage calls. It imports only
+ * the pure clock helper `nowEpochMs`. A route id is a plain string here; the page resolves it
+ * against `ROUTES`.
  */
+import { nowEpochMs } from './models/helpers';
 
 /** A panel the Lost & Found page can draw in place, for an item that has no address of its own. */
 export type LostAndFoundDemo = 'structured-data' | 'offline' | 'storage-stress';
@@ -198,8 +200,11 @@ export interface LostAndFoundSeenEntry {
 
 /** The committed log file's shape. `schema` exists so a future change can be told apart. */
 
-/** The calendar day of an instant, as `YYYY-MM-DD`, in the reader's own time zone. */
-export function todayIso(now: Date = new Date()): string {
+/**
+ * The calendar day of an instant, as `YYYY-MM-DD`, in the reader's own time zone. Without an
+ * explicit Date it uses the clock-skew-adjusted clock, like the rest of the app's local day.
+ */
+export function todayIso(now: Date = new Date(nowEpochMs())): string {
   const year = now.getFullYear().toString().padStart(4, '0');
   const month = (now.getMonth() + 1).toString().padStart(2, '0');
   const day = now.getDate().toString().padStart(2, '0');

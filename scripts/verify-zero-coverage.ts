@@ -20,7 +20,7 @@ export interface SummaryEntry {
 }
 
 /** Repo-relative paths of src/ files that are large and entirely uncovered. */
-export function findZeroCovered(summary: Record<string, SummaryEntry>, root: string): string[] {
+function findZeroCovered(summary: Record<string, SummaryEntry>, root: string): string[] {
   const out: string[] = [];
   for (const [key, entry] of Object.entries(summary)) {
     if (key === 'total' || !entry.statements) continue;

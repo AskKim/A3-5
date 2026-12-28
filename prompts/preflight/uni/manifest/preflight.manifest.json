@@ -66,7 +66,7 @@
       "type": "REUSABLE",
       "phase": "A",
       "runners": ["ai-studio", "freebuff"],
-      "instruction": "static layer/cycle/boundary audit; run the gates only if a shell exists, otherwise record `deferred_gates` (via `--deferred-gates`) for `ci-guide` to run",
+      "instruction": "static layer/cycle/boundary audit; the single owner of `verify:layers`, `verify:engine`, `verify:extraction` and `npm run lint`; run those gates only if a shell exists, otherwise record `deferred_gates` (via `--deferred-gates`) for the owning step or `ci-guide` (fallback) to run",
       "description": "Layer, cycle and boundary audit.",
       "report": "reports/modularity-audit.md"
     },
@@ -106,7 +106,7 @@
       "type": "REUSABLE",
       "phase": "A",
       "runners": ["ai-studio", "freebuff"],
-      "instruction": "static duplication/parameterisation/portability audit; run the gates only if a shell exists, otherwise record `deferred_gates` (via `--deferred-gates`) for `ci-guide` to run",
+      "instruction": "static duplication/parameterisation/portability audit; the single owner of `scan:duplicate-helpers`; run that gate only if a shell exists, otherwise record `deferred_gates` (via `--deferred-gates`) for the owning step or `ci-guide` (fallback) to run",
       "description": "Duplication, parameterisation and portability audit.",
       "report": "reports/reusability-audit.md"
     },
@@ -162,12 +162,12 @@
     },
     {
       "id": "release-check-p1",
-      "file": "run/release-check.md",
+      "file": "run/release-check-p1.md",
       "type": "REUSABLE",
       "phase": "A",
       "runners": ["ai-studio", "freebuff"],
       "track": "release",
-      "instruction": "read ONLY `<!-- RELEASE_CHECK_1_START -->` through `<!-- RELEASE_CHECK_1_END -->`",
+      "instruction": "version alignment, release notes, state, scope, hygiene and contract checks; shell-free half of the release check",
       "description": "Phase-A release sanity check.",
       "report": "reports/release-check-p1.md"
     },
@@ -198,7 +198,7 @@
       "type": "FIRST_TIME",
       "phase": "B",
       "runners": ["antigravity", "freebuff"],
-      "instruction": "record the local environment baseline once: git, node, npm, `npm ci`, `tsc`, dev-server isolation",
+      "instruction": "record the local environment baseline once: git, node, npm, `npm ci`, dev-server isolation, and quote `modularity-check`'s typecheck result",
       "description": "Baseline environment checks.",
       "report": "reports/ai-baseline.md"
     },
@@ -274,13 +274,12 @@
     },
     {
       "id": "release-check-p2",
-      "file": "run/release-check.md",
+      "file": "run/release-check-p2.md",
       "type": "REUSABLE",
       "phase": "B",
       "runners": ["antigravity", "freebuff"],
       "track": "release",
-      "human_signoff": true,
-      "instruction": "read ONLY `<!-- RELEASE_CHECK_2_START -->` through `<!-- RELEASE_CHECK_2_END -->`; its post-merge smoke is human-assisted",
+      "instruction": "sweep freshness, full verify, build, chunks, crawl, bundle and tag-mechanics checks; machine half of the release check",
       "description": "Phase-B release sanity check.",
       "report": "reports/release-check-p2.md"
     },
@@ -312,7 +311,6 @@
       "phase": "B",
       "runners": ["antigravity", "freebuff"],
       "track": "release",
-      "human_signoff": true,
       "instruction": "release cut, post-deploy smoke test, human-only sign-off that is listed rather than performed",
       "description": "Final release plan and sign-off.",
       "report": "reports/release-plan.md"
@@ -358,8 +356,8 @@
       "verify:audit-budget": "Build-only, and it needs two builds: the all-modules bundle and the release bundle whose own total sets the ceiling. `verify:hidden-builds` runs it in `--build` form, so no preflight step pays for a second pair.",
       "verify:dev-preview-admin": "Runs as part of verify:gates on every landing, which the merge train always runs. The preflight launcher does not run it a second time because it would rebuild the dev-preview bundle for the same answer.",
       "verify:hidden-boot": "Build-only: it needs the keeper build, and it runs where landings happen — the CI build job after verify:chunks — so no preflight step pays for a second build.",
-      "verify:done-plan-paths": "Not wired into scripts/gates.json yet: it fails on today's AskKim/staging plans until the [DONE] rows naming missing paths are corrected, so it runs only by hand with --plans.",
-      "verify:claims": "Reads AskKim/staging claims/, another repository, so it is not in scripts/gates.json and no preflight step runs it; run it by hand with --dir <staging checkout>/claims."
+      "audit:docs": "Documentation drift audit restored on 2026-12-26 as a manual check (not in scripts/gates.json or CI); no preflight step runs it, so it is listed here with its reason.",
+      "verify:live-docs": "Live-docs allowlist check restored on 2026-12-26 as a manual check (not in scripts/gates.json or CI); no preflight step runs it, so it is listed here with its reason."
     }
   }
 }

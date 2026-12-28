@@ -27,7 +27,7 @@ import {
   resetLazyRouteDefaults,
   routeChunkSentence,
 } from '../lazyRoute';
-import { FRESH_RELOAD_PARAM } from '../freshShellReload';
+import { FRESH_RELOAD_PARAM, freshReloadNowMs } from '../freshShellReload';
 import { FRESH_RELOAD_STORAGE_KEY } from '../../domain/freshShellReloadKeys';
 import { markShellStale, resetStaleShellForTests } from '../staleShell';
 
@@ -147,7 +147,7 @@ describe('a route chunk the deploy removed (IMP-618)', () => {
       configurable: true,
     });
     window.sessionStorage.clear();
-    window.sessionStorage.setItem(FRESH_RELOAD_STORAGE_KEY, String(Date.now()));
+    window.sessionStorage.setItem(FRESH_RELOAD_STORAGE_KEY, String(freshReloadNowMs()));
 
     const loader = vi.fn(async () => {
       throw new TypeError(MISSING_CHUNK_MESSAGE);
@@ -169,7 +169,7 @@ describe('a route chunk the deploy removed (IMP-618)', () => {
       configurable: true,
     });
     window.sessionStorage.clear();
-    window.sessionStorage.setItem(FRESH_RELOAD_STORAGE_KEY, String(Date.now()));
+    window.sessionStorage.setItem(FRESH_RELOAD_STORAGE_KEY, String(freshReloadNowMs()));
 
     const SettingsRouteView = () => null;
     await expect(
@@ -240,7 +240,6 @@ describe('a route chunk the deploy removed (IMP-618)', () => {
     await expect(
       loadWithSingleRetry(loader, 'AdminScreen', 'Admin', 0)
     ).rejects.toBeInstanceOf(RouteChunkError);
-    await new Promise((resolve) => setTimeout(resolve, 30));
 
     expect(onRefreshPrecache).not.toHaveBeenCalled();
     expect(replaced).toHaveLength(0);

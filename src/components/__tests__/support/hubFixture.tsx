@@ -19,9 +19,9 @@ import { ImportExportHubScreen } from '../../ImportExportHubScreen';
 import type { ColdStoreIndexEntry } from '../../../domain/backupVault';
 import type { HubSectionId } from './hubSectionTypes';
 
-export type HubMount = ReturnType<typeof render>;
+type HubMount = ReturnType<typeof render>;
 
-export interface HubOverrides {
+interface HubOverrides {
   section?: HubSectionId;
   conflicts?: boolean;
   coldStoreBundles?: ColdStoreIndexEntry[];

@@ -219,6 +219,29 @@ describe('reminder delivery', () => {
     expect(showNotification).toHaveBeenCalledTimes(3);
   });
 
+  it('shows a due reminder once when two deliveries run at the same time', async () => {
+    stubNotification('granted');
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const showNotification = vi.fn(async () => {
+      await gate;
+    });
+    stubServiceWorker(showNotification);
+    setRemindersEnabled(true);
+
+    const first = deliverDueReminders([entry('once')], NOW);
+    const second = deliverDueReminders([entry('once')], NOW);
+    release();
+    const [a, b] = await Promise.all([first, second]);
+
+    expect(showNotification).toHaveBeenCalledTimes(1);
+    expect(a.delivered).toEqual(['once']);
+    expect(b.delivered).toEqual([]);
+    expect(loadReminderState().deliveredKeys).toEqual(['once']);
+  });
+
   it('keeps going when one notification fails', async () => {
     stubNotification('granted');
     const showNotification = vi
@@ -231,6 +254,45 @@ describe('reminder delivery', () => {
     expect(result.delivered).toEqual(['b']);
     expect(result.skipped).toBe(1);
     expect(loadReminderState().deliveredKeys).toEqual(['b']);
+  });
+
+  it('keeps an old delivered key past 200 later reminders, so it cannot re-fire', async () => {
+    stubNotification('granted');
+    const showNotification = vi.fn(async () => undefined);
+    stubServiceWorker(showNotification);
+    setRemindersEnabled(true);
+    const oldKey = 'oldest@2026-03-01#0';
+    const deliveredKeys = [oldKey, ...Array.from({ length: 249 }, (_, index) => `recent-${index}`)];
+    const deliveredAt = Object.fromEntries(deliveredKeys.map((key) => [key, NOW]));
+    saveReminderState({ deliveredKeys, deliveredAt });
+    const nextKey = 'newer@2026-03-01#0';
+    const entries = [...deliveredKeys.map((key) => entry(key)), entry(nextKey)];
+
+    const result = await deliverDueReminders(entries, NOW);
+
+    expect(result.delivered).toEqual([nextKey]);
+    expect(showNotification).toHaveBeenCalledTimes(1);
+    expect(loadReminderState().deliveredKeys).toContain(oldKey);
+    expect(loadReminderState().deliveredKeys).toHaveLength(251);
+  });
+
+  it('prunes delivered keys that are absent from the current schedule', async () => {
+    stubNotification('granted');
+    stubServiceWorker(vi.fn(async () => undefined));
+    setRemindersEnabled(true);
+    saveReminderState({
+      deliveredKeys: ['stale', 'still-scheduled'],
+      deliveredAt: { stale: '2026-02-01T10:00:00.000Z', 'still-scheduled': NOW },
+    });
+
+    const result = await deliverDueReminders(
+      [entry('still-scheduled', '2026-03-02T09:00:00.000Z'), entry('new-due')],
+      NOW
+    );
+
+    expect(result.delivered).toEqual(['new-due']);
+    expect(loadReminderState().deliveredKeys).toEqual(['still-scheduled', 'new-due']);
+    expect(loadReminderState().deliveredAt?.['new-due']).toBe(NOW);
   });
 
   it('reports nothing delivered when the service worker is unavailable', async () => {

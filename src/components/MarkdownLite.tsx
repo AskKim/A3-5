@@ -44,7 +44,7 @@ const RULE_PATTERN = /^(-{3,}|\*{3,}|_{3,})$/;
 
 const CODE_CLASS =
   'rounded bg-[var(--workspace-subtle)] px-1 py-0.5 font-mono text-[0.92em] text-[var(--workspace-ink)]';
-const LINK_CLASS = 'text-[var(--workspace-sage)] underline underline-offset-2 break-words';
+const LINK_CLASS = 'inline-block min-h-[24px] leading-6 text-[var(--workspace-sage)] underline underline-offset-2 break-words';
 
 /**
  * The link targets the operator pages may produce: an `https`/`http` address, a `mailto` address, an

@@ -74,9 +74,16 @@ function baseSnapshot(): WorkspaceSnapshot {
   };
 }
 
-/** One millisecond is enough for `Date.now()` to hand the next save a distinct key. */
-function tick(): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, 3));
+/** A controlled clock that moves only when the test advances it. */
+function fixedClock(startMs: number): { spy: ReturnType<typeof vi.spyOn>; advance: (ms?: number) => void } {
+  let current = startMs;
+  const spy = vi.spyOn(Date, 'now').mockImplementation(() => current);
+  return {
+    spy,
+    advance: (ms = 1_000) => {
+      current += ms;
+    },
+  };
 }
 
 function deleteRollingDatabase(): Promise<void> {
@@ -146,22 +153,27 @@ describe('rolling snapshot backups', () => {
     });
 
     it('keeps only the newest backups and prunes the oldest by saved time', async () => {
-      const snapshot = baseSnapshot();
-      const keys: string[] = [];
-      for (let i = 0; i < 3; i++) {
-        await saveRollingSnapshotBackup(snapshot, { dehydratePhotos: false, maxRollingBackups: 2 });
-        const [newest] = await listRollingSnapshotBackups();
-        keys.push(newest.key);
-        await tick();
-      }
+      const clock = fixedClock(Date.UTC(2026, 11, 18, 12, 0, 0));
+      try {
+        const snapshot = baseSnapshot();
+        const keys: string[] = [];
+        for (let i = 0; i < 3; i++) {
+          await saveRollingSnapshotBackup(snapshot, { dehydratePhotos: false, maxRollingBackups: 2 });
+          const [newest] = await listRollingSnapshotBackups();
+          keys.push(newest.key);
+          clock.advance();
+        }
 
-      const kept = await listRollingSnapshotBackups();
-      expect(kept).toHaveLength(2);
-      expect(kept.map((m) => m.key)).toEqual([keys[2], keys[1]]);
-      expect(kept[0].savedAtIso.localeCompare(kept[1].savedAtIso)).toBeGreaterThan(0);
-      expect(await loadRollingSnapshotBackup(keys[0])).toBeNull();
-      expect(await loadRollingSnapshotBackup(keys[1])).not.toBeNull();
-      expect(await loadRollingSnapshotBackup(keys[2])).not.toBeNull();
+        const kept = await listRollingSnapshotBackups();
+        expect(kept).toHaveLength(2);
+        expect(kept.map((m) => m.key)).toEqual([keys[2], keys[1]]);
+        expect(kept[0].savedAtIso.localeCompare(kept[1].savedAtIso)).toBeGreaterThan(0);
+        expect(await loadRollingSnapshotBackup(keys[0])).toBeNull();
+        expect(await loadRollingSnapshotBackup(keys[1])).not.toBeNull();
+        expect(await loadRollingSnapshotBackup(keys[2])).not.toBeNull();
+      } finally {
+        clock.spy.mockRestore();
+      }
     });
 
     it('keeps the just-written backup and lists it newest when the clock moves backward (NETWORK-GAIN-LOSS-1-Y)', async () => {
@@ -198,22 +210,27 @@ describe('rolling snapshot backups', () => {
     });
 
     it('dehydrates photo payloads for the mirror tier but keeps a thumbnail to show', async () => {
-      const snapshot = baseSnapshot();
-      await saveRollingSnapshotBackup(snapshot, { dehydratePhotos: false, maxRollingBackups: 2 });
-      const [withPayload] = await listRollingSnapshotBackups();
-      await tick();
+      const clock = fixedClock(Date.UTC(2026, 11, 18, 12, 0, 0));
+      try {
+        const snapshot = baseSnapshot();
+        await saveRollingSnapshotBackup(snapshot, { dehydratePhotos: false, maxRollingBackups: 2 });
+        const [withPayload] = await listRollingSnapshotBackups();
+        clock.advance();
 
-      await saveRollingSnapshotBackup(snapshot, { dehydratePhotos: true, maxRollingBackups: 2 });
-      const [dehydrated] = await listRollingSnapshotBackups();
-      expect(dehydrated.key).not.toBe(withPayload.key);
+        await saveRollingSnapshotBackup(snapshot, { dehydratePhotos: true, maxRollingBackups: 2 });
+        const [dehydrated] = await listRollingSnapshotBackups();
+        expect(dehydrated.key).not.toBe(withPayload.key);
 
-      const restored = await loadRollingSnapshotBackup(dehydrated.key);
-      expect(restored?.animalPhotos).toHaveLength(1);
-      expect(restored?.animalPhotos[0].dataUrl).toBe('');
-      expect(restored?.animalPhotos[0].thumbnailDataUrl).toBe(THUMB_DATA_URL);
-      // The estimate follows the dehydrated payload, so the quota UI does not over-report megabytes.
-      expect(dehydrated.byteSize).toBeLessThan(withPayload.byteSize - FULL_PHOTO_DATA_URL.length / 2);
-      expect(withPayload.byteSize - dehydrated.byteSize).toBeGreaterThan(THUMB_DATA_URL.length * 4);
+        const restored = await loadRollingSnapshotBackup(dehydrated.key);
+        expect(restored?.animalPhotos).toHaveLength(1);
+        expect(restored?.animalPhotos[0].dataUrl).toBe('');
+        expect(restored?.animalPhotos[0].thumbnailDataUrl).toBe(THUMB_DATA_URL);
+        // The estimate follows the dehydrated payload, so the quota UI does not over-report megabytes.
+        expect(dehydrated.byteSize).toBeLessThan(withPayload.byteSize - FULL_PHOTO_DATA_URL.length / 2);
+        expect(withPayload.byteSize - dehydrated.byteSize).toBeGreaterThan(THUMB_DATA_URL.length * 4);
+      } finally {
+        clock.spy.mockRestore();
+      }
     });
 
     it('skips an empty workspace unless a caller explicitly allows one', async () => {
@@ -230,23 +247,28 @@ describe('rolling snapshot backups', () => {
     });
 
     it('sizes a larger herd bigger than a smaller one', async () => {
-      const one = baseSnapshot();
-      await saveRollingSnapshotBackup(one, { dehydratePhotos: false });
-      const [small] = await listRollingSnapshotBackups();
-      await tick();
+      const clock = fixedClock(Date.UTC(2026, 11, 18, 12, 0, 0));
+      try {
+        const one = baseSnapshot();
+        await saveRollingSnapshotBackup(one, { dehydratePhotos: false });
+        const [small] = await listRollingSnapshotBackups();
+        clock.advance();
 
-      const many: WorkspaceSnapshot = {
-        ...one,
-        animals: Array.from({ length: 40 }, (_, idx) => ({
-          ...one.animals[0],
-          id: `animal-bulk-${idx}`,
-          name: `Bulk ${idx}`,
-        })),
-      };
-      await saveRollingSnapshotBackup(many, { dehydratePhotos: false, maxRollingBackups: 1 });
-      const [large] = await listRollingSnapshotBackups();
-      expect(large.animalCount).toBe(40);
-      expect(large.byteSize).toBeGreaterThan(small.byteSize + 30 * 650);
+        const many: WorkspaceSnapshot = {
+          ...one,
+          animals: Array.from({ length: 40 }, (_, idx) => ({
+            ...one.animals[0],
+            id: `animal-bulk-${idx}`,
+            name: `Bulk ${idx}`,
+          })),
+        };
+        await saveRollingSnapshotBackup(many, { dehydratePhotos: false, maxRollingBackups: 1 });
+        const [large] = await listRollingSnapshotBackups();
+        expect(large.animalCount).toBe(40);
+        expect(large.byteSize).toBeGreaterThan(small.byteSize + 30 * 650);
+      } finally {
+        clock.spy.mockRestore();
+      }
     });
 
     it('reports fallbacks for a legacy record that predates the stored metadata', async () => {
@@ -285,20 +307,25 @@ describe('rolling snapshot backups', () => {
     });
 
     it('deletes one backup without touching the others, and tolerates an absent key', async () => {
-      const snapshot = baseSnapshot();
-      await saveRollingSnapshotBackup(snapshot, { dehydratePhotos: false });
-      const [first] = await listRollingSnapshotBackups();
-      await tick();
-      await saveRollingSnapshotBackup(snapshot, { dehydratePhotos: false });
-      const [second] = await listRollingSnapshotBackups();
+      const clock = fixedClock(Date.UTC(2026, 11, 18, 12, 0, 0));
+      try {
+        const snapshot = baseSnapshot();
+        await saveRollingSnapshotBackup(snapshot, { dehydratePhotos: false });
+        const [first] = await listRollingSnapshotBackups();
+        clock.advance();
+        await saveRollingSnapshotBackup(snapshot, { dehydratePhotos: false });
+        const [second] = await listRollingSnapshotBackups();
 
-      expect(await deleteRollingSnapshotBackup(first.key)).toBe(true);
-      expect(await loadRollingSnapshotBackup(first.key)).toBeNull();
-      expect(await loadRollingSnapshotBackup(second.key)).not.toBeNull();
-      expect((await listRollingSnapshotBackups()).map((m) => m.key)).toEqual([second.key]);
+        expect(await deleteRollingSnapshotBackup(first.key)).toBe(true);
+        expect(await loadRollingSnapshotBackup(first.key)).toBeNull();
+        expect(await loadRollingSnapshotBackup(second.key)).not.toBeNull();
+        expect((await listRollingSnapshotBackups()).map((m) => m.key)).toEqual([second.key]);
 
-      expect(await deleteRollingSnapshotBackup('rolling-never-existed')).toBe(true);
-      expect((await listRollingSnapshotBackups()).map((m) => m.key)).toEqual([second.key]);
+        expect(await deleteRollingSnapshotBackup('rolling-never-existed')).toBe(true);
+        expect((await listRollingSnapshotBackups()).map((m) => m.key)).toEqual([second.key]);
+      } finally {
+        clock.spy.mockRestore();
+      }
     });
 
     it('degrades to no backup when the browser exposes no IndexedDB', async () => {

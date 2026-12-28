@@ -34,6 +34,14 @@ import { HubCardHeader as HubCardHeader } from './HubCardHeader';
 import React, { Suspense as Suspense, useEffect as useEffect, useMemo as useMemo, useRef as useRef, useState as useState } from 'react';
 import type { SyncConflictEntry } from '../domain/syncOutbox';
 
+const SHARED_CLASS_1 = 'min-h-[44px] min-w-[44px] rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition-colors';
+const SHARED_CLASS_2 = 'text-[11px] font-mono text-[var(--workspace-muted)] tabular-nums shrink-0';
+const SHARED_CLASS_3 = 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] font-semibold';
+const SHARED_CLASS_4 = 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]';
+const SHARED_CLASS_5 = 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]';
+const SHARED_CLASS_6 = 'font-display text-lg font-semibold truncate';
+const SHARED_CLASS_7 = 'text-xs text-[var(--workspace-muted)]';
+
 /** The screen bindings the hub block map reads: its state, derived values and handlers. */
 
 export interface SpeciesHubBlockDeps {
@@ -425,7 +433,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                   onClick={() => onMoveHubBlock(blockId, 'up')}
                   title={`Move ${blockLabelMap[blockId]} up`}
                   aria-label={`Move ${blockLabelMap[blockId]} up`}
-                  className="min-h-[44px] min-w-[44px] rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition-colors"
+                  className={SHARED_CLASS_1}
                 >
                   <ArrowUp className="w-3.5 h-3.5" />
                 </button>
@@ -435,7 +443,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                   onClick={() => onMoveHubBlock(blockId, 'down')}
                   title={`Move ${blockLabelMap[blockId]} down`}
                   aria-label={`Move ${blockLabelMap[blockId]} down`}
-                  className="min-h-[44px] min-w-[44px] rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition-colors"
+                  className={SHARED_CLASS_1}
                 >
                   <ArrowDown className="w-3.5 h-3.5" />
                 </button>
@@ -494,8 +502,8 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                             title="Compact Task Checklist"
                             className={`min-h-[44px] px-2 py-0.5 rounded-md text-[11px] font-medium inline-flex items-center gap-1 whitespace-nowrap ${
                               taskViewMode === 'list'
-                                ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] font-semibold'
-                                : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
+                                ? SHARED_CLASS_3
+                                : SHARED_CLASS_5
                             }`}
                           >
                             <List className="w-3.5 h-3.5" aria-hidden="true" />
@@ -505,11 +513,15 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                             type="button"
                             onClick={() => setTaskViewMode('gantt')}
                             aria-pressed={taskViewMode === 'gantt'}
-                            title="Interactive Scheduler Gantt & LAN P2P Sync"
+                            title={
+                              isAppRouteEnabled('p2p-sync')
+                                ? 'Interactive Scheduler Gantt & LAN P2P Sync'
+                                : 'Interactive Scheduler Gantt'
+                            }
                             className={`min-h-[44px] px-2 py-0.5 rounded-md text-[11px] font-medium inline-flex items-center gap-1 whitespace-nowrap ${
                               taskViewMode === 'gantt'
-                                ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] font-semibold'
-                                : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
+                                ? SHARED_CLASS_3
+                                : SHARED_CLASS_5
                             }`}
                           >
                             <GanttChart className="w-3.5 h-3.5" aria-hidden="true" />
@@ -537,7 +549,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                               onClick={() => setTaskFilter('open')}
                               className={`min-h-[44px] px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
                                 taskFilter === 'open'
-                                  ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
+                                  ? SHARED_CLASS_4
                                   : 'text-[var(--workspace-muted)]'
                               }`}
                             >
@@ -549,7 +561,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                               onClick={() => setTaskFilter('completed')}
                               className={`min-h-[44px] px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
                                 taskFilter === 'completed'
-                                  ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
+                                  ? SHARED_CLASS_4
                                   : 'text-[var(--workspace-muted)]'
                               }`}
                             >
@@ -571,14 +583,14 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                     }
                   >
                     <div className="flex items-center gap-1.5">
-                      <h2 className="font-display text-lg font-semibold truncate">
+                      <h2 className="font-display text-lg font-semibold break-words whitespace-normal">
                         Tasks — {speciesProfile.name}
                       </h2>
-                      <span className="text-[11px] font-mono text-[var(--workspace-muted)] tabular-nums shrink-0">
+                      <span className={SHARED_CLASS_2}>
                         #{index + 1}
                       </span>
                     </div>
-                    <p className="text-xs text-[var(--workspace-muted)]">
+                    <p className={SHARED_CLASS_7}>
                       {isAppRouteEnabled('cages')
                         ? 'Tap any checkbox cage-side to mark completed'
                         : 'Tap any checkbox to mark completed'}
@@ -728,7 +740,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                                 : ''
                             }`}
                           >
-                            <div className="hub-task-row flex items-start justify-between gap-2 sm:gap-3">
+                            <div className="hub-task-row flex flex-col sm:flex-row items-stretch sm:items-start justify-between gap-2 sm:gap-3">
                               <TaskRowHeader
                                 task={t}
                                 displayTitle={displayTitle}
@@ -1097,6 +1109,8 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                     showNewCageForm={showNewCageForm}
                     onToggleNewCageForm={() => setShowNewCageForm((v) => !v)}
                     reorderControls={renderReorderControls()}
+                    feedEnabled={isAppRouteEnabled('feed')}
+                    qrCodesEnabled={isAppRouteEnabled('qr-codes')}
                   />
 
                   {showNewCageForm && (
@@ -1128,6 +1142,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                       cageSubmitLock={cageSubmitLock}
                       onSubmit={submitCage}
                       onCancel={() => setShowNewCageForm(false)}
+                      feedEnabled={isAppRouteEnabled('feed')}
                     />
                   )}
 
@@ -1148,6 +1163,10 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                       onPrintCageCardsForAnimals={handlePrintCageCardsForAnimals}
                       feedBatches={feedBatches}
                       onOpenFeedLedger={() => onNavigate('feed')}
+                      feedEnabled={isAppRouteEnabled('feed')}
+                      cageCardsEnabled={isAppRouteEnabled('cage-cards')}
+                      qrCodesEnabled={isAppRouteEnabled('qr-codes')}
+                      tasksEnabled={isAppRouteEnabled('tasks')}
                     />
                   ) : (
                     <SpeciesCagesList
@@ -1193,14 +1212,14 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5">
-                        <h2 className="font-display text-lg font-semibold truncate">
+                        <h2 className={SHARED_CLASS_6}>
                           Shows &amp; Events
                         </h2>
-                        <span className="text-[11px] font-mono text-[var(--workspace-muted)] tabular-nums shrink-0">
+                        <span className={SHARED_CLASS_2}>
                           #{index + 1}
                         </span>
                       </div>
-                      <p className="text-xs text-[var(--workspace-muted)]">
+                      <p className={SHARED_CLASS_7}>
                         {upcomingShows} upcoming · {shows.length} recorded for{' '}
                         {speciesProfile.name}
                       </p>

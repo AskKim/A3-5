@@ -6,7 +6,10 @@
  * PART 2 — FOR AI / DEVELOPERS: IMP-597; the bindings slice this panel reads is its props type.
  */
 
+import { CLASSES } from './settingsClasses';
 import { HardDrive } from 'lucide-react';
+import { isModulePanelOn } from '@app/ModuleHider';
+import { StorageForecastCard } from './StorageForecastCard';
 
 import {
   formatByteSizePure,
@@ -28,6 +31,7 @@ type StorageMemorySectionProps = Pick<
   | 'baseId'
   | 'deviceCapability'
   | 'imageOptimizationPreset'
+  | 'onOpenImportExportHub'
   | 'onUpdateSettings'
   | 'opfsSupported'
   | 'setAutoOffloadRetiredToOpfs'
@@ -44,7 +48,7 @@ type StorageMemorySectionProps = Pick<
 >;
 
 export function StorageMemorySection(props: StorageMemorySectionProps) {
-  const { allPhotos, autoOffloadRetiredToOpfs, baseId, deviceCapability, imageOptimizationPreset, onUpdateSettings, opfsSupported, setAutoOffloadRetiredToOpfs, setImageOptimizationPreset, settings, storageFullKnown, storageQuotaSummary, storageStatus, subunitOpen, toggleSubunit, totalPhotoSavingsPct, totalStoredPhotoBytes, totalWorkspaceRecords } = props;
+  const { allPhotos, autoOffloadRetiredToOpfs, baseId, deviceCapability, imageOptimizationPreset, onOpenImportExportHub, onUpdateSettings, opfsSupported, setAutoOffloadRetiredToOpfs, setImageOptimizationPreset, settings, storageFullKnown, storageQuotaSummary, storageStatus, subunitOpen, toggleSubunit, totalPhotoSavingsPct, totalStoredPhotoBytes, totalWorkspaceRecords } = props;
   const photoOffNotice = deviceCapability
     ? photoOffNoticeForAssessment(deviceCapability.assessment)
     : null;
@@ -65,30 +69,30 @@ export function StorageMemorySection(props: StorageMemorySectionProps) {
             >
     {/* Storage Quota Meter */}
     {storageStatus && storageStatus.supported && (
-      <div className="p-4 rounded-2xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2">
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-          <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--workspace-ink)]">
+      <div className={`p-4 ${CLASSES.j} ${CLASSES.a} space-y-2`}>
+        <div className={`flex flex-wrap ${CLASSES.m} gap-2 text-xs`}>
+          <span className={`${CLASSES.g} gap-1.5 ${CLASSES.c}`}>
             <HardDrive className="w-4 h-4 text-[var(--workspace-slate)]" aria-hidden="true" />
-            <span>Space the app uses in this browser</span>
+            <span>Space this site uses in this browser</span>
             {storageStatus.persisted ? (
               <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--workspace-sage-tint)] text-[var(--workspace-sage)] border border-[var(--workspace-sage)]/40">
                 Protected
               </span>
             ) : (
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-[var(--workspace-canvas)] text-[var(--workspace-muted)] border border-[var(--workspace-border)]">
+              <span className={`px-2 py-0.5 rounded-full text-[10px] font-medium bg-[var(--workspace-canvas)] text-[var(--workspace-muted)] ${CLASSES.a}`}>
                 Standard
               </span>
             )}
           </span>
-          <span className="font-mono tabular-nums text-[11px] text-[var(--workspace-muted)]">
+          <span className={`font-mono tabular-nums ${CLASSES.b}`}>
             {storageStatus.quotaBytes > 0
               ? `${formatByteSizePure(storageStatus.usageBytes)} of ${formatByteSizePure(storageStatus.quotaBytes)} the browser allows (${storageStatus.percentUsed}%)`
               : `${formatByteSizePure(storageStatus.usageBytes)} used`}
           </span>
         </div>
 
-        <p className="text-[11px] text-[var(--workspace-muted)]">
-          Counts the app&apos;s own files, copies and Backup Copies. Your records alone are smaller.
+        <p className={CLASSES.b}>
+          This is the browser&apos;s estimate for this whole site; it includes the app&apos;s files, caches and local Backup Copies, and the browser can move it on its own.
         </p>
 
         {storageStatus.quotaBytes > 0 && (
@@ -122,12 +126,23 @@ export function StorageMemorySection(props: StorageMemorySectionProps) {
       </div>
     )}
 
+    {/* Storage Forecast (owned by the hidden-by-default `storage-forecast` module) */}
+    {isModulePanelOn('storage-forecast') && (
+      <StorageForecastCard
+        storageStatus={storageStatus}
+        allPhotos={allPhotos}
+        totalStoredPhotoBytes={totalStoredPhotoBytes}
+        totalWorkspaceRecords={totalWorkspaceRecords}
+        onOpenImportExportHub={onOpenImportExportHub}
+      />
+    )}
+
     {/* Photo Compression Profile */}
     <div className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className={`flex flex-wrap ${CLASSES.m} gap-2`}>
         <label
           htmlFor={`${baseId}-imageOptimizationPreset`}
-          className="block text-xs font-semibold text-[var(--workspace-ink)]"
+          className={`block text-xs ${CLASSES.c}`}
         >
           Image Optimization Profile
         </label>
@@ -150,7 +165,7 @@ export function StorageMemorySection(props: StorageMemorySectionProps) {
             onChange={(e) =>
               setImageOptimizationPreset(e.target.value as ImageOptimizationPresetId)
             }
-            className="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-medium"
+            className={`w-full min-h-[44px] px-3.5 py-2 ${CLASSES.n} ${CLASSES.a} text-sm font-medium`}
           >
             {Object.values(IMAGE_OPTIMIZATION_PRESETS).map((preset) => (
               <option
@@ -163,7 +178,7 @@ export function StorageMemorySection(props: StorageMemorySectionProps) {
             ))}
           </select>
 
-          <p className="text-[11px] text-[var(--workspace-muted)]">
+          <p className={CLASSES.b}>
             {IMAGE_OPTIMIZATION_PRESETS[imageOptimizationPreset].description}
           </p>
 
@@ -173,7 +188,7 @@ export function StorageMemorySection(props: StorageMemorySectionProps) {
     </div>
 
     {/* OPFS Retired Animals Auto-Offload */}
-    <div className="pt-2 border-t border-[var(--workspace-border)] text-xs">
+    <div className={`pt-2 ${CLASSES.f} text-xs`}>
       <label className="flex items-start gap-2.5 cursor-pointer">
         <input
           type="checkbox"
@@ -185,7 +200,7 @@ export function StorageMemorySection(props: StorageMemorySectionProps) {
           <span className="font-medium text-[var(--workspace-ink)] block">
             Auto-offload Sold &amp; Deceased animals in this browser
           </span>
-          <span className="text-[11px] text-[var(--workspace-muted)] block mt-0.5">
+          <span className={`${CLASSES.b} block mt-0.5`}>
             Moves their photos and care logs out of your active herd in this browser to save memory, while keeping all lineage data intact.
           </span>
         </span>
@@ -194,7 +209,7 @@ export function StorageMemorySection(props: StorageMemorySectionProps) {
 
     {/* Device Capability & Tier Governor */}
     {deviceCapability && (
-      <div className="pt-2 border-t border-[var(--workspace-border)]">
+      <div className={`pt-2 ${CLASSES.f}`}>
         <DeviceCapabilityCard
           location="settings"
           controller={deviceCapability}

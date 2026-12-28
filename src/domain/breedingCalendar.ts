@@ -333,6 +333,7 @@ export function computeMoonPhaseForDateIso(dateIso: string): MoonPhaseInfo {
  * Computes Gregorian Easter Sunday (Meeus/Jones/Butcher computus algorithm).
  */
 export function computeGregorianEasterDateIso(year: number): string {
+  if (!Number.isFinite(year)) return '';
   const y = Math.floor(year);
   const a = y % 19;
   const b = Math.floor(y / 100);
@@ -373,6 +374,7 @@ function getNthWeekdayOfMonthIso(
  * Computes standard US/general holidays and seasonal equinox/solstice markers for `year`.
  */
 export function getHolidaysForYear(year: number): CalendarHolidayMarker[] {
+  if (!Number.isFinite(year)) return [];
   const y = Math.floor(year);
   const easterIso = computeGregorianEasterDateIso(y);
   const list: CalendarHolidayMarker[] = [
@@ -439,8 +441,16 @@ export function describeWmoWeatherCode(code: number): { label: string; iconEmoji
 export function normalizeWeatherForecastBundle(raw: unknown): WeatherForecastBundle | null {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
   const obj = raw as Record<string, unknown>;
-  const lat = Number(obj.latitude);
-  const lon = Number(obj.longitude);
+  // Only real numbers (or numeric strings) count: Number(null/' '/false) is 0,
+  // which used to fabricate a forecast at 0,0 with 0-degree days.
+  const strictNum = (v: unknown): number =>
+    typeof v === 'number'
+      ? v
+      : typeof v === 'string' && v.trim() !== ''
+        ? Number(v)
+        : Number.NaN;
+  const lat = strictNum(obj.latitude);
+  const lon = strictNum(obj.longitude);
   if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
   const rawDays = Array.isArray(obj.days) ? obj.days : [];
   const days: WeatherForecastDay[] = [];
@@ -448,15 +458,15 @@ export function normalizeWeatherForecastBundle(raw: unknown): WeatherForecastBun
     if (!item || typeof item !== 'object' || Array.isArray(item)) continue;
     const d = item as Record<string, unknown>;
     const dateIso = typeof d.dateIso === 'string' && isValidYmdIso(d.dateIso) ? d.dateIso : '';
-    const tempMaxC = Number(d.tempMaxC);
-    const tempMinC = Number(d.tempMinC);
+    const tempMaxC = strictNum(d.tempMaxC);
+    const tempMinC = strictNum(d.tempMinC);
     if (!dateIso || !Number.isFinite(tempMaxC) || !Number.isFinite(tempMinC)) continue;
-    const precipRaw = d.precipitationProbabilityMax;
-    const precipitationProbabilityMax =
-      precipRaw === null || precipRaw === undefined || !Number.isFinite(Number(precipRaw))
-        ? null
-        : Math.max(0, Math.min(100, Math.round(Number(precipRaw))));
-    const weatherCode = Number.isFinite(Number(d.weatherCode)) ? Math.round(Number(d.weatherCode)) : 0;
+    const precipNum = strictNum(d.precipitationProbabilityMax);
+    const precipitationProbabilityMax = Number.isFinite(precipNum)
+      ? Math.max(0, Math.min(100, Math.round(precipNum)))
+      : null;
+    const codeNum = strictNum(d.weatherCode);
+    const weatherCode = Number.isFinite(codeNum) ? Math.round(codeNum) : 0;
     const described = describeWmoWeatherCode(weatherCode);
     days.push({
       dateIso,
@@ -519,7 +529,9 @@ function formatMonthKey(year: number, month: number): string {
 
 export function shiftMonthKey(monthKey: string, deltaMonths: number): string {
   const { year, month } = parseMonthKey(monthKey);
+  if (!Number.isFinite(deltaMonths)) return formatMonthKey(year, month);
   const dt = new Date(Date.UTC(year, month - 1 + Math.round(deltaMonths), 1));
+  if (Number.isNaN(dt.getTime())) return formatMonthKey(year, month);
   return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}`;
 }
 

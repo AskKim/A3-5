@@ -39,6 +39,11 @@ const HelpDocumentationModal = lazyNamedRoute<
   ComponentProps<typeof import('./HelpDocumentationModal')['HelpDocumentationModal']>
 >(() => import('./HelpDocumentationModal'), 'HelpDocumentationModal', 'Documentation & Species Guides');
 
+// Both shell banners share one lazy entry in the existing shortcuts-dialog chunk, out of boot.
+const ShellBanner = lazyNamedRoute<
+  ComponentProps<typeof import('./ShortcutsHelpDialog')['ShellBanner']>
+>(() => import('./ShortcutsHelpDialog'), 'ShellBanner', 'Shell Banner');
+
 import { ROUTES } from './routes';
 import { normalizeCalendarSyncSettings } from '../domain/models';
 import { evaluateSetupState } from '../domain/onboarding';
@@ -52,8 +57,12 @@ import type {
 import { RouteErrorBoundary, RouteLoadingFallback } from '@utils/lazyRoute';
 
 import { isAppRouteEnabled } from '@app/ModuleHider';
+import {
+  isModulePanelOn,
+  subscribeSandboxModuleOverrides,
+} from '@app/moduleHiderIds';
 import { ArrowRight, X } from 'lucide-react';
-import { Suspense, useEffect } from 'react';
+import { Suspense, useEffect, useSyncExternalStore } from 'react';
 
 const MODAL_OVERLAY = 'fixed inset-0 kb-overlay z-(--z-modal) bg-black/60 backdrop-blur-xs flex items-center justify-center';
 
@@ -63,6 +72,16 @@ const ShortcutsHelpDialog = lazyNamedRoute<{
   onOpenHelpDocs: () => void;
   isRouteEnabled: (route: string) => boolean;
 }>(() => import('./ShortcutsHelpDialog'), 'ShortcutsHelpDialog', 'Keyboard Shortcuts');
+
+/** The hamburger dropdown, loaded only when the menu opens so its items and icons stay out of boot. */
+/** The install offer, loaded only when it will show so it stays out of boot. */
+export const PwaInstallBanner = lazyNamedRoute<
+  ComponentProps<typeof import('./PwaInstallBanner')['PwaInstallBanner']>
+>(() => import('./PwaInstallBanner'), 'PwaInstallBanner', 'Install Offer');
+
+export const TopMenu = lazyNamedRoute<
+  ComponentProps<typeof import('./TopMenu')['TopMenu']>
+>(() => import('./TopMenu'), 'TopMenu', 'Menu');
 
 /** The App bindings the shell modals read: their visibility state, refs and handlers. */
 export interface AppShellModalDeps {
@@ -109,12 +128,38 @@ export function AppShellModals({ deps }: { deps: AppShellModalDeps }) {
   // C15: before setup finishes, the Getting Started wizard owns the screen. Herd from the phone or
   // desktop nav sets the picker flag; close it at once so the picker never stacks over the setup card.
   const gettingStartedOpen = evaluateSetupState(snapshot).needsGettingStarted;
+  // Hidden by default: the lazy banner mounts only while the read-only-safe-mode module is on, so
+  // a keeper build does not even request its chunk until the Developer toggle or ?safe=1 turns it on.
+  const safeModeModuleOn = useSyncExternalStore(
+    subscribeSandboxModuleOverrides,
+    () => isModulePanelOn('read-only-safe-mode'),
+    () => false
+  );
+  // A `?safe=1` link opens the banner once; its effect stores the reason and module override.
+  const safeModeRequested =
+    typeof window !== 'undefined' && /[?&]safe=1(?:&|$)/.test(window.location.search);
   useEffect(() => {
     if (gettingStartedOpen && showHerdSpeciesPicker) setShowHerdSpeciesPicker(false);
   }, [gettingStartedOpen, showHerdSpeciesPicker, setShowHerdSpeciesPicker]);
   return (
     <>
-      <StorageWarningBanner />
+      <StorageWarningBanner
+        onOpenRecoveryBackups={
+          isAppRouteEnabled(ROUTES.importExport)
+            ? () => setRoute(ROUTES.importExport)
+            : undefined
+        }
+      />
+      {(safeModeModuleOn || safeModeRequested) && (
+        <Suspense fallback={null}>
+          <ShellBanner
+            kind="safe"
+            snapshot={snapshot}
+            hydrateSnapshotForExport={store.hydrateSnapshotForExport}
+            onOpenDeveloperTools={() => setRoute(ROUTES.development)}
+          />
+        </Suspense>
+      )}
 {/* Online Google Calendar Confirmation + Automatic Offline .ICS Fallback */}
       {calendarModuleEnabled && store.pendingCalendarSync && (
         <RouteErrorBoundary

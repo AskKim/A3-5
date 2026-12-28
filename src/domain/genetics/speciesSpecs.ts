@@ -391,6 +391,9 @@ function classifyCatPhenotype(loci: Record<string, string>, sex?: BiologicalSex)
       ? isDilute
         ? 'Fawn'
         : 'Cinnamon'
+      : b === 'b1_'
+      ? // b1 is recessive to b: b1_ may be b1b (chocolate) or b1b1 (cinnamon).
+        'Cinnamon or Chocolate (unverified)'
       : b.startsWith('b') && b !== 'Bb1' && !b.startsWith('B')
       ? isDilute
         ? 'Lilac'
@@ -803,7 +806,7 @@ const SPECIES_GENETICS_SPECS: SpeciesGeneticsSpec[] = [
     corePhenotypeLoci: ['A', 'K', 'E', 'B', 'D', 'M', 'S', 'I'],
     varietyPresets: [
       { variety: 'Black & Tan', conservativeGenotype: 'atat kyky E_ B_ D_ mm S_' },
-      { variety: 'Recessive Red / Yellow', conservativeGenotype: 'A_ K_ ee B_ D_ mm S_' },
+      { variety: 'Recessive Red / Yellow', conservativeGenotype: '__ __ ee B_ D_ mm S_' },
       { variety: 'Blue Merle', conservativeGenotype: 'A_ KB_ E_ B_ D_ Mm S_' },
       { variety: 'Solid Black', conservativeGenotype: 'A_ KB_ E_ B_ D_ mm S_' },
     ],
@@ -977,23 +980,16 @@ const SPECIES_GENETICS_SPECS: SpeciesGeneticsSpec[] = [
       const alerts: BreedingGeneticAlert[] = [];
       const pa = byLocus.get('Pa');
       const bl = byLocus.get('Bl');
-      const paRisk =
-        pa &&
-        pa.sirePair.toLowerCase().includes('pa') &&
-        !pa.sirePair.includes('papa') &&
-        pa.damPair.toLowerCase().includes('pa') &&
-        !pa.damPair.includes('papa');
-      const blRisk =
-        bl &&
-        bl.sirePair.toLowerCase().includes('bl') &&
-        !bl.sirePair.includes('blbl') &&
-        bl.damPair.toLowerCase().includes('bl') &&
-        !bl.damPair.includes('blbl');
-      const crossPatternRisk =
-        ((pa && !pa.sirePair.includes('papa')) || (bl && !bl.sirePair.includes('blbl'))) &&
-        ((pa && !pa.damPair.includes('papa')) || (bl && !bl.damPair.includes('blbl')));
-
-      if (paRisk || blRisk || crossPatternRisk) {
+      // Waardenburg risk needs an explicit dominant pattern allele (`Pa`/`Bl`,
+      // case-sensitive). Unknown `__`, `pa_` or `bl_` slots prove nothing and
+      // must not fire a deafness warning.
+      const sirePattern = Boolean(
+        (pa && pa.sirePair.includes('Pa')) || (bl && bl.sirePair.includes('Bl'))
+      );
+      const damPattern = Boolean(
+        (pa && pa.damPair.includes('Pa')) || (bl && bl.damPair.includes('Bl'))
+      );
+      if (sirePattern || damPattern) {
         alerts.push({
           severity: 'warning',
           title: 'Waardenburg Syndrome / Deafness Risk (Blaze / Panda Cross)',

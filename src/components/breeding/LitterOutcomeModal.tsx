@@ -19,13 +19,12 @@ import {
   weaningBeforeKindlingError,
 } from '../../domain/models/breedingDateRules';
 import { litterKitCountMessage } from '../../domain/litterKitCount';
-import { formatPairingLabel } from '../../domain/pairingLabel';
+import { formatKeeperBreedingStatus, formatPairingLabel } from '../../domain/pairingLabel';
 import {
   BiologicalSex,
   collectSampleManagedAnimalIds,
   BREEDING_STATUSES,
   BreedingStatus,
-  formatBreedingStatusForSpecies,
   formatReadableDate,
   formatSexForSpecies,
   formatWeight,
@@ -154,6 +153,7 @@ function LitterMilestonesPanel({
     id: string,
     patch: Partial<LitterOutcomeModalProps['outMilestones'][number]>
   ) => setOutMilestones((prev) => prev.map((m) => (m.id === id ? { ...m, ...patch } : m)));
+  const young = pluralizeSpeciesLabel(speciesProfile.offspringLabel).toLowerCase();
   const newMilestoneRow = (id: string, ageDaysInput: string, label: string): LitterOutcomeModalProps['outMilestones'][number] => ({
     id,
     ageDaysInput,
@@ -213,6 +213,12 @@ function LitterMilestonesPanel({
         </p>
       ) : (
         <div className="space-y-2">
+          <div className="grid grid-cols-12 gap-1.5 text-[11px] text-[var(--workspace-muted)]" aria-hidden="true">
+            <span className="col-span-2">Age (days)</span>
+            <span className="col-span-7">Label</span>
+            <span className="col-span-2">Count ({young})</span>
+            <span className="col-span-1" />
+          </div>
           {outMilestones.map((row, idx) => {
             const rowWeightMeta = getWeightInputMeta(row.weightUnit);
             const parsedGrams = parseWeightInputToGrams(row.weightInput, row.weightUnit);
@@ -997,7 +1003,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
               </p>
               <p className={mutedSmall}>
                 Nothing has been saved yet. It will be recorded as{' '}
-                {formatBreedingStatusForSpecies('Born', speciesProfile)} with 0 live and 0 stillborn. If
+                {formatKeeperBreedingStatus('Born', speciesProfile)} with 0 live and 0 stillborn. If
                 that is wrong, go back and type the counts.
               </p>
               <div className="flex flex-wrap justify-end gap-2">

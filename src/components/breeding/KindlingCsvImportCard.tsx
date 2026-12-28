@@ -9,13 +9,18 @@
  */
 
 import { useRef, useState } from 'react';
-import { generateUuid, type Animal, type BreedingRecord } from '../../domain/models';
+import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
+import { formatCountNoun, generateUuid, type Animal, type BreedingRecord } from '../../domain/models';
 import {
   KINDLING_CSV_TOO_LARGE,
   planKindlingImport,
   type KindlingImportSkip,
 } from '../../domain/importers/kindlingCsvImport';
-import { MAX_CSV_TEXT_BYTES } from '../../domain/inputSanitization';
+import { MAX_CSV_TEXT_BYTES, validateUploadFileSize } from '../../domain/inputSanitization';
+import { isStorageFullError } from '@engine/storage/storageWatch';
+
+const KINDLING_SAVE_FAILURE =
+  'Could not save the imported rows; nothing was changed, so try again.';
 
 interface KindlingImportResult {
   imported: number;
@@ -23,24 +28,24 @@ interface KindlingImportResult {
   skipped: KindlingImportSkip[];
   sampleParentRecords?: number;
   error?: string;
+  errorIsStorageFull?: boolean;
 }
-
-const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
 
 /** The one short line a breeder reads after an import. Never empty. */
 export function describeKindlingImport(result: KindlingImportResult): string {
   const { imported, existing } = result;
+  const sampleParents = result.sampleParentRecords ?? 0;
   const sampleNote =
-    result.sampleParentRecords && result.sampleParentRecords > 0
-      ? ` ${plural(result.sampleParentRecords, 'imported litter')} had a sample parent — offspring will be sample data too.`
+    sampleParents > 0
+      ? ` ${formatCountNoun(sampleParents, 'imported litter')} had a sample parent — offspring will be sample data too.`
       : '';
   if (imported > 0 && existing > 0) {
-    return `Imported ${plural(imported, 'row')}. ${existing} already here.${sampleNote}`;
+    return `Imported ${formatCountNoun(imported, 'row')}. ${existing} already here.${sampleNote}`;
   }
-  if (imported > 0) return `Imported ${plural(imported, 'row')}.${sampleNote}`;
+  if (imported > 0) return `Imported ${formatCountNoun(imported, 'row')}.${sampleNote}`;
   if (existing > 0) return `No new rows - these ${existing} are already here.`;
   if (result.skipped.length > 0) {
-    return `No rows imported. ${plural(result.skipped.length, 'row')} skipped. Check the listed rows, then try again.`;
+    return `No rows imported. ${formatCountNoun(result.skipped.length, 'row')} skipped. Check the listed rows, then try again.`;
   }
   return 'No rows in that file. Pick a file with birth records.';
 }
@@ -49,26 +54,31 @@ export function KindlingCsvImportCard({
   animals,
   breedings,
   onSave,
+  onOpenRecoveryBackups,
 }: {
   animals: Animal[];
   breedings: BreedingRecord[];
   onSave: (records: BreedingRecord[]) => Promise<void>;
+  onOpenRecoveryBackups?: () => void;
 }) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [result, setResult] = useState<KindlingImportResult | null>(null);
   const [busy, setBusy] = useState(false);
+  const saveSubmitLock = useAsyncSubmitLock({ postSettleCooldownMs: 250 });
   // A plan with sample-parent rows waits here for the keeper's choice; nothing is saved yet.
   const [pendingPlan, setPendingPlan] = useState<ReturnType<typeof planKindlingImport> | null>(
     null
   );
 
   // The failure is shown to the keeper below; nothing else is logged here.
-  const fail = (err: unknown) => {
+  const failKindlingImport = (err: unknown, fromSave = false) => {
+    const message = err instanceof Error && err.message ? err.message : null;
     setResult({
       imported: 0,
       existing: 0,
       skipped: [],
-      error: err instanceof Error && err.message ? err.message : 'Could not save kindling CSV.',
+      error: fromSave || !message ? KINDLING_SAVE_FAILURE : message,
+      errorIsStorageFull: fromSave && isStorageFullError(err),
     });
     setPendingPlan(null);
   };
@@ -81,20 +91,22 @@ export function KindlingCsvImportCard({
     const records = skipSampleParentRows
       ? plan.records.filter((record) => !sampleIds.has(record.id))
       : plan.records;
-    try {
-      await onSave(records);
-    } catch (err) {
-      // Shown to the keeper by fail(); nothing else is logged here.
-      fail(err);
-      return;
-    }
-    setResult({
-      imported: records.length,
-      existing: plan.existing,
-      skipped: plan.skipped,
-      sampleParentRecords: skipSampleParentRows ? 0 : plan.sampleParentRecords,
+    await saveSubmitLock.runLocked(async () => {
+      try {
+        await onSave(records);
+      } catch (err) {
+        // Shown to the keeper by failKindlingImport(); nothing else is logged here.
+        failKindlingImport(err, true);
+        return;
+      }
+      setResult({
+        imported: records.length,
+        existing: plan.existing,
+        skipped: plan.skipped,
+        sampleParentRecords: skipSampleParentRows ? 0 : plan.sampleParentRecords,
+      });
+      setPendingPlan(null);
     });
-    setPendingPlan(null);
   };
 
   const handleFile = async (file: File | undefined) => {
@@ -103,21 +115,27 @@ export function KindlingCsvImportCard({
     setResult(null);
     setPendingPlan(null);
     try {
-      if (file.size > MAX_CSV_TEXT_BYTES) throw new Error(KINDLING_CSV_TOO_LARGE);
+      const sizeCheck = validateUploadFileSize(
+        file.name,
+        file.size,
+        MAX_CSV_TEXT_BYTES,
+        'the Litter Records Spreadsheet'
+      );
+      if (!sizeCheck.ok) throw new Error(file.size === 0 ? sizeCheck.error : KINDLING_CSV_TOO_LARGE);
       const plan = planKindlingImport(await file.text(), animals, breedings, {
         nowIso: new Date().toISOString(),
         newId: () => generateUuid(),
       });
-      if (plan.sampleParentRecords > 0) {
-        // Flagged before anything is written: the keeper chooses, instead of the file pick
-        // silently landing litters whose offspring will be sample data.
+      if (plan.records.length > 0) {
+        // Preview before anything is written: choosing the file is not the
+        // commit. The keeper sees counts and refusals, then confirms.
         setPendingPlan(plan);
         return;
       }
       await savePlan(plan, false);
     } catch (err) {
-      // Shown to the keeper by fail(); nothing else is logged here.
-      fail(err);
+      // Shown to the keeper by failKindlingImport(); nothing else is logged here.
+      failKindlingImport(err);
     } finally {
       setBusy(false);
       if (inputRef.current) inputRef.current.value = '';
@@ -148,26 +166,49 @@ export function KindlingCsvImportCard({
       {pendingPlan && (
         <div
           role="group"
-          aria-label="Sample parent choice"
+          aria-label="Kindling import preview"
           className="space-y-2 pt-2 text-xs"
         >
           <p>
-            <strong>Sample parent warning:</strong> {pendingPlan.sampleParentRecords} imported{' '}
-            {pendingPlan.sampleParentRecords === 1 ? 'litter has' : 'litters have'} a sample
-            parent — offspring will be sample data too. Nothing saved yet — choose:
+            <strong>Preview:</strong> {formatCountNoun(pendingPlan.records.length, 'new litter row')}
+            {pendingPlan.existing > 0 ? `, ${pendingPlan.existing} already here` : ''}
+            {pendingPlan.skipped.length > 0
+              ? `, ${formatCountNoun(pendingPlan.skipped.length, 'row')} refused`
+              : ''}
+            . Nothing saved yet — choose:
           </p>
+          {pendingPlan.skipped.length > 0 && (
+            <ul className="list-disc pl-4 text-[11px] text-[var(--workspace-muted)]">
+              {pendingPlan.skipped.map((skip) => (
+                <li key={`${skip.line}-${skip.reason}`}>
+                  Row {skip.line}: {skip.reason}.
+                </li>
+              ))}
+            </ul>
+          )}
+          {pendingPlan.sampleParentRecords > 0 && (
+            <p>
+              <strong>Sample parent warning:</strong> {pendingPlan.sampleParentRecords} imported{' '}
+              {pendingPlan.sampleParentRecords === 1 ? 'litter has' : 'litters have'} a sample
+              parent — offspring will be sample data too.
+            </p>
+          )}
           <div className="flex flex-wrap gap-2">
             {(
               [
-                ['Skip the sample-parent rows', () => void savePlan(pendingPlan, true)],
-                ['Import them as sample data', () => void savePlan(pendingPlan, false)],
+                ...(pendingPlan.sampleParentRecords > 0
+                  ? ([
+                      ['Skip the sample-parent rows', () => void savePlan(pendingPlan, true)],
+                      ['Import them as sample data', () => void savePlan(pendingPlan, false)],
+                    ] as const)
+                  : ([['Import these rows', () => void savePlan(pendingPlan, false)]] as const)),
                 ['Cancel — save nothing', () => setPendingPlan(null)],
               ] as const
             ).map(([label, onClick]) => (
               <button
                 key={label}
                 type="button"
-                disabled={busy}
+                disabled={busy || saveSubmitLock.isSubmitting}
                 onClick={onClick}
                 className="min-h-[44px] rounded-lg border px-3 py-1.5 text-xs font-medium"
               >
@@ -180,9 +221,18 @@ export function KindlingCsvImportCard({
       {result && (
         <div
           role={result.error ? 'alert' : 'status'}
-          className={`space-y-1 pt-2 text-xs${result.error ? ' text-[var(--workspace-danger)]' : ''}`}
+          className={`space-y-2 pt-2 text-xs${result.error ? ' text-[var(--workspace-danger)]' : ''}`}
         >
           <p>{result.error || describeKindlingImport(result)}</p>
+          {result.errorIsStorageFull && onOpenRecoveryBackups && (
+            <button
+              type="button"
+              onClick={onOpenRecoveryBackups}
+              className="min-h-11 sm:min-h-[30px] max-w-full px-2.5 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold"
+            >
+              Open Recovery &amp; Backups
+            </button>
+          )}
           {!result.error && result.skipped.length > 0 && (
             <ul className="list-disc pl-4 text-[11px] text-[var(--workspace-muted)]">
               {result.skipped.map((skip) => (

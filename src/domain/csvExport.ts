@@ -24,7 +24,8 @@ import {
   getAnimalCarrierDisclosures,
 } from './carrierGenetics';
 import { formatGenotypeArray } from './geneticsEngine';
-import { buildSpeciesHerdMap } from './pedigreeCalculator';
+import { buildSpeciesHerdMap, createSpeciesCoiEvaluator } from './pedigreeCalculator';
+import { computeAnimalShowSummary } from './showResults';
 import { formatGrandChampionNumber } from './grandChampionLabel';
 import { slugifySegment } from '@engine/primitives/sanitization';
 import { CSV_UTF8_BOM, escapeCsvCell } from '@engine/codecs/textFormats';
@@ -32,10 +33,13 @@ import {
   Animal,
   AnimalPhoto,
   BreedingRecord,
+  CareLog,
+  ShowEvent,
   WorkspaceSettings,
   formatCurrencyCents,
   formatSexForSpecies,
   formatWeight,
+  getCullKind,
   isAnimalArchived,
   isSameSpecies,
   normalizeCurrencyCode,
@@ -139,17 +143,30 @@ export const HERD_ROSTER_CSV_HEADERS = [
   'Buyer',
   'Deceased_Date',
   'Death_Cause',
+  'Cull_Kind',
+  'For_Sale',
+  'Asking_Price',
+  'Sale_Notes',
+  'COI_Percent',
+  'COI_3Gen_Ancestors',
+  'COI_3Gen_Percent',
 ] as const;
+
+/** Files exported before the 247 round-trip columns were added still open as the app's own roster. */
+const LEGACY_HERD_ROSTER_CSV_HEADERS = HERD_ROSTER_CSV_HEADERS.slice(0, 41);
 
 /**
  * True when the header row is the app's own herd-roster export, in any column order.
  * Used only by the preview UI to recognize its own file; column matching still uses the mapper.
  */
 export function isHerdRosterCsvHeaders(headers: readonly string[]): boolean {
-  if (headers.length !== HERD_ROSTER_CSV_HEADERS.length) return false;
-  const expected = new Set<string>(HERD_ROSTER_CSV_HEADERS);
-  const seen = new Set(headers);
-  return seen.size === expected.size && [...seen].every((header) => expected.has(header));
+  const matches = (expectedHeaders: readonly string[]) => {
+    if (headers.length !== expectedHeaders.length) return false;
+    const expected = new Set<string>(expectedHeaders);
+    const seen = new Set(headers);
+    return seen.size === expected.size && [...seen].every((header) => expected.has(header));
+  };
+  return matches(HERD_ROSTER_CSV_HEADERS) || matches(LEGACY_HERD_ROSTER_CSV_HEADERS);
 }
 
 /**
@@ -157,7 +174,11 @@ export function isHerdRosterCsvHeaders(headers: readonly string[]): boolean {
  * can refuse another product's spreadsheet before it opens the 2B mapping review.
  */
 export function isHerdRosterCsvText(rawText: string): boolean {
-  return rawText.split('\n')[0].trim() === HERD_ROSTER_CSV_HEADERS.join(',');
+  const firstLine = rawText.split('\n')[0].trim();
+  return (
+    firstLine === HERD_ROSTER_CSV_HEADERS.join(',') ||
+    firstLine === LEGACY_HERD_ROSTER_CSV_HEADERS.join(',')
+  );
 }
 
 /**
@@ -169,7 +190,9 @@ export function exportAnimalsCsv(
   speciesProfiles: SpeciesProfile[],
   settings: WorkspaceSettings,
   filterSpecies?: string,
-  animalPhotos: AnimalPhoto[] = []
+  animalPhotos: AnimalPhoto[] = [],
+  shows: ShowEvent[] = [],
+  careLogs: CareLog[] = []
 ): string {
   const animalById = new Map<string, Animal>();
   for (const a of animals) {
@@ -182,15 +205,14 @@ export function exportAnimalsCsv(
     ? animals.filter((a) => isSameSpecies(a.species, filterSpecies))
     : animals;
 
-  const rows = [...scoped].sort((a, b) => {
-    const spCmp = (a.species || '').localeCompare(b.species || '');
-    if (spCmp !== 0) return spCmp;
-    const archDiff = (isAnimalArchived(a) ? 1 : 0) - (isAnimalArchived(b) ? 1 : 0);
-    if (archDiff !== 0) return archDiff;
-    const nameCmp = (a.name || '').localeCompare(b.name || '');
-    if (nameCmp !== 0) return nameCmp;
-    return (a.tattoo || '').localeCompare(b.tattoo || '');
-  });
+  const rows = [...scoped].sort(
+    (a, b) =>
+      (a.species || '').localeCompare(b.species || '') ||
+      (isAnimalArchived(a) ? 1 : 0) - (isAnimalArchived(b) ? 1 : 0) ||
+      (a.name || '').localeCompare(b.name || '') ||
+      (a.tattoo || '').localeCompare(b.tattoo || '') ||
+      a.id.localeCompare(b.id)
+  );
 
   const photosByAnimal = new Map<string, AnimalPhoto[]>();
   for (const p of animalPhotos) {
@@ -211,6 +233,16 @@ export function exportAnimalsCsv(
     }
     return map;
   };
+  const coiEvaluatorsBySpecies = new Map<string, ReturnType<typeof createSpeciesCoiEvaluator>>();
+  const getCoiEvaluator = (speciesName: string) => {
+    const key = (speciesName || '').trim().toLowerCase();
+    let evaluator = coiEvaluatorsBySpecies.get(key);
+    if (!evaluator) {
+      evaluator = createSpeciesCoiEvaluator(getHerdMap(speciesName));
+      coiEvaluatorsBySpecies.set(key, evaluator);
+    }
+    return evaluator;
+  };
 
   const lines = [headers.join(',')];
   for (const a of rows) {
@@ -222,6 +254,9 @@ export function exportAnimalsCsv(
 
     const carriers = getAnimalCarrierDisclosures(a);
     const lineage = analyzeAnimalCarrierLineage(a, getHerdMap(a.species));
+    const coi = getCoiEvaluator(a.species).calculateAnimalCoi(a);
+    const known3Gen = Math.max(0, Math.min(14, coi.knownAncestorsIn3Gen || 0));
+    const effectiveLegs = computeAnimalShowSummary(a, shows, careLogs).effectiveLegs;
     const clearedText = [
       ...carriers.cleared.map((c) => `${c.trait} (${formatClearedProofBadge(c)})`),
       ...lineage.genotypeCleared.map((g) => `${g.trait} (${g.pair})`),
@@ -254,7 +289,7 @@ export function exportAnimalsCsv(
       lineageText,
       a.registrationNumber,
       formatGrandChampionNumber(a.grandChampionNumber),
-      a.legsCount,
+      effectiveLegs,
       a.cageLocation,
       a.breederName,
       a.ownerName,
@@ -274,6 +309,15 @@ export function exportAnimalsCsv(
       a.buyerName || '',
       a.deceasedDateIso || '',
       a.deathCause || '',
+      getCullKind(a) || a.cullKind || '',
+      a.forSale === true ? 'Yes' : a.forSale === false ? 'No' : '',
+      a.askingPriceCents && a.askingPriceCents > 0
+        ? formatCurrencyCents(a.askingPriceCents, normalizeCurrencyCode(settings.currencyCode))
+        : '',
+      a.saleNotes || '',
+      coi.coiPercent.toFixed(2),
+      known3Gen,
+      Math.round((known3Gen / 14) * 100),
     ];
     lines.push(cells.map(escapeCsvCell).join(','));
   }
@@ -283,7 +327,7 @@ export function exportAnimalsCsv(
 
 /** The task list's columns, in the order a keeper checks the chores. */
 export const TASK_CSV_HEADERS =
-  'Species,Title,Category,Priority,Due_Date,Status,Linked_Animal,Linked_Animal_ID,Linked_Breeding_ID,Created_At,Updated_At';
+  'Species,Task,Due,Category,Priority,Status,Animal,Linked_Animal_ID,Linked_Breeding_ID,Created_At,Updated_At';
 
 /** One row per chore — open or done — with its due date, link and status. */
 export function exportTasksCsv(tasks: WorkspaceTask[], speciesName?: string): string {
@@ -302,9 +346,9 @@ export function exportTasksCsv(tasks: WorkspaceTask[], speciesName?: string): st
     const cells: Array<string | number> = [
       task.species,
       task.title || '',
+      task.dueDateIso || '',
       task.category || '',
       task.priority || 'Normal',
-      task.dueDateIso || '',
       task.completed ? 'Completed' : 'Open',
       task.linkedAnimalName || '',
       task.linkedAnimalId || '',
@@ -319,7 +363,7 @@ export function exportTasksCsv(tasks: WorkspaceTask[], speciesName?: string): st
 
 /** The kindling history's columns, in the order a breeder reads them. */
 export const BREEDING_CSV_HEADERS =
-  'Species,Sire,Dam,Bred_Date,Due_Date,Kindled_Date,Status,Live_Born,Stillborn,Fostered,Weaned,Notes';
+  'Species,Dam,Sire,Bred_Date,Due_Date,Kindling_Date,Status,Live_Born,Stillborn,Fostered,Weaned,Notes,COI_Percent,US_Projected_Due_Date,Weaned_Date,Ultrasound_Result,Ultrasound_Fetal_Count,Palpation_Result,Palpation_Date';
 
 /** One row per pairing, so the litter history leaves the app in a file a breeder can keep. */
 export function exportBreedingsCsv(breedings: BreedingRecord[], speciesName?: string): string {
@@ -330,14 +374,15 @@ export function exportBreedingsCsv(breedings: BreedingRecord[], speciesName?: st
     .sort(
       (a, b) =>
         (a.bredDateIso || '').localeCompare(b.bredDateIso || '') ||
-        (a.damName || '').localeCompare(b.damName || '')
+        (a.damName || '').localeCompare(b.damName || '') ||
+        a.id.localeCompare(b.id)
     );
   const lines = [BREEDING_CSV_HEADERS];
   for (const b of rows) {
     const cells: Array<string | number> = [
       b.species,
-      b.sireName,
       b.damName,
+      b.sireName,
       b.bredDateIso || '',
       b.expectedDueDateIso || '',
       b.actualBirthDateIso || '',
@@ -347,6 +392,13 @@ export function exportBreedingsCsv(breedings: BreedingRecord[], speciesName?: st
       b.fosteredCount,
       b.weanedCount,
       b.notes || '',
+      Number.isFinite(b.projectedCoiPercent) ? b.projectedCoiPercent : 0,
+      b.ultrasoundProjectedDueIso || '',
+      b.weanedDateIso || '',
+      b.ultrasoundResult || '',
+      b.ultrasoundFetalCount ?? '',
+      b.palpationResult || '',
+      b.palpationDateIso || '',
     ];
     lines.push(cells.map(escapeCsvCell).join(','));
   }

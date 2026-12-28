@@ -12,8 +12,8 @@
  * so nothing else reaches these branches.
  *
  * Covered here: the invalid-message guard, clock-skew propagation, all four ZIP kinds (including the
- * streamed in-memory path because jsdom has no OPFS), backup parsing, external import, support bundle,
- * archive inspection, the unsupported-kind reply and the thrown-error reply. The OPFS-staged stream
+ * streamed in-memory path because jsdom has no OPFS), backup parsing, external import, archive
+ * inspection, the unsupported-kind reply and the thrown-error reply. The OPFS-staged stream
  * path needs module mocks and lives in `archiveAndImportWorkerOpfs.test.ts`.
  */
 
@@ -27,7 +27,6 @@ import {
   type WorkspaceSnapshot,
 } from '../../domain/models';
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
-import type { DiagnosticSummary } from '../../domain/supportBundle';
 
 // Node has no `self`, and the worker registers `self.onmessage` as it loads: hoisted so a
 // worker-like scope exists before `../archiveAndImport.worker` is evaluated.
@@ -48,26 +47,6 @@ interface PostedReply {
 
 const scope = self as unknown as WorkerTestScope;
 const posted: PostedReply[] = [];
-
-const SUMMARY: DiagnosticSummary = {
-  totalEntries: 0,
-  errorCount: 0,
-  memoryWarningCount: 0,
-  crashCount: 0,
-  oldestEntryIso: null,
-  newestEntryIso: null,
-  currentMemory: {
-    usedHeapBytes: null,
-    totalHeapBytes: null,
-    heapLimitBytes: null,
-    heapPercent: null,
-    deviceMemoryGb: null,
-  },
-  config: { verboseEnabled: true, retentionDays: 7, supportEmail: 'support@example.org' },
-  sessionId: 'worker-harness',
-  userAgent: 'vitest',
-  platformInfo: 'jsdom',
-};
 
 const snapshot: WorkspaceSnapshot = (() => {
   const full = buildFullPredefinedSampleSnapshot();
@@ -124,7 +103,8 @@ describe('archiveAndImport worker message kinds', () => {
     dispatch(null);
     dispatch({});
     dispatch({ id: '' });
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await Promise.resolve();
+    await Promise.resolve();
     expect(posted).toHaveLength(0);
   });
 
@@ -234,26 +214,6 @@ describe('archiveAndImport worker message kinds', () => {
     });
     const preview = okResult(reply) as { animals: { name: string }[] };
     expect(preview.animals.some((animal) => animal.name === 'Bramble')).toBe(true);
-  });
-
-  it('builds a diagnostics support bundle and transfers its buffer', async () => {
-    const reply = await send({
-      id: 'support',
-      kind: 'buildSupportBundleZip',
-      params: {
-        entries: [],
-        summary: SUMMARY,
-        snapshot: null,
-        snapshotOmissionReason: 'not requested',
-        includeData: false,
-        includePhotos: false,
-      },
-    });
-    const result = okResult(reply) as { bytes: Uint8Array; filename: string };
-    expect(result.bytes.byteLength).toBeGreaterThan(0);
-    expect(result.filename).toContain('error-logs');
-    expect(result.filename.endsWith('.zip')).toBe(true);
-    expect(reply.transfer).toEqual([result.bytes.buffer]);
   });
 
   it('inspects a backup archive against the current snapshot and flags encryption', async () => {

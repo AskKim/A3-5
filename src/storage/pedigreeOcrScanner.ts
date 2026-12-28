@@ -41,6 +41,7 @@ import {
   validateUploadFileSize,
 } from '../domain/inputSanitization';
 import { WeightUnit } from '../domain/models';
+import { getEffectiveOnlineStatus, MANUAL_OFFLINE_OCR_MESSAGE } from './storageProtection';
 import { readBlobAsArrayBuffer } from '@utils/es2018Shims';
 import {
   buildContrastGrayscaleCanvas,
@@ -48,7 +49,7 @@ import {
   releaseCanvas,
 } from '@utils/canvasUtils';
 
-export type PedigreeScanStatus =
+type PedigreeScanStatus =
   | 'detected'
   | 'partial'
   | 'no_text_found'
@@ -56,7 +57,7 @@ export type PedigreeScanStatus =
   | 'pdf_unsupported'
   | 'invalid_file';
 
-export type PedigreeScanEngine =
+type PedigreeScanEngine =
   | 'pdf-vector-text'
   | 'native-text-detector'
   | 'tesseract-js'
@@ -203,12 +204,16 @@ async function runTesseractBoxesWithTimeout(
     instance: null,
   };
   let timer: ReturnType<typeof setTimeout> | null = null;
+  let cancelled = false;
 
   const workPromise = (async () => {
     onProgress?.('Starting local OCR engine...', 22);
     // NETWORK-GAIN-LOSS-1: load the OCR chunk inside the timed race, so a flaky signal cannot
     // hang the scan before the shared OCR timeout even starts.
     const { createWorker } = await import('tesseract.js');
+    if (cancelled) {
+      throw new Error(`Pedigree OCR timed out after ${OCR_WORKER_TIMEOUT_MS / 1000}s. Review or type slots manually.`);
+    }
     const createdWorker = await createWorker('eng', 1, {
       // Same-origin worker/core/data: tesseract's jsDelivr defaults are never used.
       ...OCR_ENGINE_PATHS,
@@ -219,6 +224,10 @@ async function runTesseractBoxesWithTimeout(
       },
     });
     workerHolder.instance = createdWorker;
+    if (cancelled) {
+      await createdWorker.terminate().catch(() => undefined);
+      throw new Error(`Pedigree OCR timed out after ${OCR_WORKER_TIMEOUT_MS / 1000}s. Review or type slots manually.`);
+    }
 
     const res = await createdWorker.recognize(canvas, undefined, {
       text: true,
@@ -262,8 +271,12 @@ async function runTesseractBoxesWithTimeout(
     }, OCR_WORKER_TIMEOUT_MS);
   });
 
+  void workPromise.catch(() => undefined);
   try {
     return await Promise.race([workPromise, timeoutPromise]);
+  } catch (err) {
+    cancelled = true;
+    throw err;
   } finally {
     if (timer) clearTimeout(timer);
     if (workerHolder.instance) {
@@ -339,6 +352,18 @@ async function scanRasterBlobForPedigree(params: {
       words = nativeRes.words;
       confidence = 86;
       engine = 'native-text-detector';
+    } else if (!getEffectiveOnlineStatus()) {
+      // Manual Offline Mode: native detector already had its chance; do not reach for
+      // the (possibly uncached) tesseract assets.
+      if (nativeRes.rawText.trim()) {
+        rawText = nativeRes.rawText;
+        words = nativeRes.words;
+        confidence = 68;
+        engine = 'native-text-detector';
+      } else {
+        offlineErrored = true;
+        offlineReason = MANUAL_OFFLINE_OCR_MESSAGE;
+      }
     } else {
       try {
         const tessRes = await runTesseractBoxesWithTimeout(canvas, params.onProgress);
@@ -564,63 +589,92 @@ export async function scanPedigreeDocumentFile(
 
     for (let i = 0; i < pdfRes.pages.length; i++) {
       const page = pdfRes.pages[i];
-      if (page.kind === 'vector_text') {
-        const words: OcrWordBox[] = (page.words ?? []).map((w) => ({
-          text: w.text,
-          x0: w.x0,
-          y0: w.y0,
-          x1: w.x1,
-          y1: w.y1,
-          confidence: 98,
-        }));
-        const parsed = parsePedigreeOcrResult(
-          {
+      try {
+        if (page.kind === 'vector_text') {
+          const words: OcrWordBox[] = (page.words ?? []).map((w) => ({
+            text: w.text,
+            x0: w.x0,
+            y0: w.y0,
+            x1: w.x1,
+            y1: w.y1,
+            confidence: 98,
+          }));
+          const parsed = parsePedigreeOcrResult(
+            {
+              pageIndex: page.pageIndex,
+              sourceFileName: safeName,
+              rawText: page.rawText || '',
+              imageWidth: page.width,
+              imageHeight: page.height,
+              words,
+              confidence: 98,
+              engine: 'pdf-vector-text',
+            },
+            { fallbackSpecies, preferredUnit }
+          );
+          scannedPages.push({
             pageIndex: page.pageIndex,
-            sourceFileName: safeName,
-            rawText: page.rawText || '',
+            sourceLabel: `PDF Page ${page.pageIndex + 1} (Searchable Text)`,
+            engine: 'pdf-vector-text',
+            confidence: 98,
+            rawText: parsed.sanitizedRawText,
             imageWidth: page.width,
             imageHeight: page.height,
-            words,
-            confidence: 98,
-            engine: 'pdf-vector-text',
-          },
-          { fallbackSpecies, preferredUnit }
+            parseResult: parsed,
+            previewBlob: null,
+          });
+        } else if (page.jpegBytes && page.jpegBytes.byteLength > 0) {
+          options?.onProgress?.(
+            `Running local OCR on PDF page ${i + 1} of ${pdfRes.pages.length}...`,
+            Math.round(20 + (i / Math.max(1, pdfRes.pages.length)) * 70)
+          );
+          const pageJpegCopy = new Uint8Array(page.jpegBytes);
+          const jpegBlob = new Blob([pageJpegCopy], { type: 'image/jpeg' });
+          const scanned = await scanRasterBlobForPedigree({
+            blob: jpegBlob,
+            rawBytes: pageJpegCopy,
+            fileName: `${safeName.replace(/\.pdf$/i, '')}-page-${page.pageIndex + 1}.jpg`,
+            mimeHint: 'image/jpeg',
+            pageIndex: page.pageIndex,
+            sourceLabel: `PDF Page ${page.pageIndex + 1} (Scanned Image)`,
+            fallbackSpecies,
+            preferredUnit,
+            maxDimensionPx: maxDim,
+            onProgress: options?.onProgress,
+          });
+          scannedPages.push(scanned.pageResult);
+          if (scanned.offlineErrored) {
+            anyOfflineError = true;
+            firstOfflineReason = firstOfflineReason || scanned.offlineReason;
+          }
+        }
+      } catch (err) {
+        // One corrupt page must not discard the pages that already read cleanly.
+        anyOfflineError = true;
+        firstOfflineReason =
+          firstOfflineReason || (err instanceof Error ? err.message : 'page could not be read');
+        warnings.push(
+          `PDF page ${page.pageIndex + 1} could not be read (${err instanceof Error ? err.message : 'unknown error'}); the other pages are kept and this page can be entered manually.`
         );
         scannedPages.push({
           pageIndex: page.pageIndex,
-          sourceLabel: `PDF Page ${page.pageIndex + 1} (Searchable Text)`,
-          engine: 'pdf-vector-text',
-          confidence: 98,
-          rawText: parsed.sanitizedRawText,
-          imageWidth: page.width,
-          imageHeight: page.height,
-          parseResult: parsed,
+          sourceLabel: `PDF Page ${page.pageIndex + 1} (Unreadable)`,
+          engine: 'none',
+          confidence: 0,
+          rawText: '',
+          imageWidth: page.width ?? 0,
+          imageHeight: page.height ?? 0,
+          parseResult: {
+            slots: createEmptyPedigreeOcrSlots(''),
+            detectedSpecies: fallbackSpecies,
+            detectedBreed: '',
+            sanitizedRawText: '',
+            layoutMode: 'manual_empty',
+            populatedSlotCount: 0,
+            warnings: [],
+          },
           previewBlob: null,
         });
-      } else if (page.jpegBytes && page.jpegBytes.byteLength > 0) {
-        options?.onProgress?.(
-          `Running local OCR on PDF page ${i + 1} of ${pdfRes.pages.length}...`,
-          Math.round(20 + (i / Math.max(1, pdfRes.pages.length)) * 70)
-        );
-        const pageJpegCopy = new Uint8Array(page.jpegBytes);
-        const jpegBlob = new Blob([pageJpegCopy], { type: 'image/jpeg' });
-        const scanned = await scanRasterBlobForPedigree({
-          blob: jpegBlob,
-          rawBytes: pageJpegCopy,
-          fileName: `${safeName.replace(/\.pdf$/i, '')}-page-${page.pageIndex + 1}.jpg`,
-          mimeHint: 'image/jpeg',
-          pageIndex: page.pageIndex,
-          sourceLabel: `PDF Page ${page.pageIndex + 1} (Scanned Image)`,
-          fallbackSpecies,
-          preferredUnit,
-          maxDimensionPx: maxDim,
-          onProgress: options?.onProgress,
-        });
-        scannedPages.push(scanned.pageResult);
-        if (scanned.offlineErrored) {
-          anyOfflineError = true;
-          firstOfflineReason = firstOfflineReason || scanned.offlineReason;
-        }
       }
     }
 

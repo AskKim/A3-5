@@ -31,6 +31,7 @@ import {
   AnimalImportConflict,
   buildAnimalContradictions,
   sampleParentImpactFor,
+  sanitizeImportedPedigreeLinks,
 } from './conflictResolver';
 import {
   PlatformImportPreview,
@@ -70,7 +71,9 @@ function importWeightRows(
   table: HerdBossImportRunState['classifiedTables'][number]['table'],
   usedCols: Set<string>
 ): void {
-  const { animalsById, careLogs, findAnimalByAnyToken, ts } = state;
+  const { animalsById, careLogs, findAnimalByAnyToken, ts, warnings } = state;
+  let skippedWeightRows = 0;
+  const latestWeightDateByAnimal = new Map<string, string>();
         table.rows.forEach((row, idx) => {
           const rawSpecies = pickCell(row, table.normHeaderMap, usedCols, ['species', 'animaltype']);
           const animalToken = pickCell(row, table.normHeaderMap, usedCols, [
@@ -85,18 +88,13 @@ function importWeightRows(
             'animalname',
           ]);
           const matchedAnimal = findAnimalByAnyToken(animalToken, rawSpecies);
-          if (!matchedAnimal) return;
+          if (!matchedAnimal) { skippedWeightRows++; return; }
 
-          const dateIso =
-            normalizeFlexibleDateIso(
-              pickCell(row, table.normHeaderMap, usedCols, [
-                'weighdate',
-                'weightdate',
-                'date',
-                'recordedat',
-                'createdat',
-              ])
-            ) || todayDateIso();
+          const rawDate = pickCell(row, table.normHeaderMap, usedCols, [
+            'weighdate', 'weightdate', 'date', 'recordedat', 'createdat',
+          ]);
+          const dateIso = normalizeFlexibleDateIso(rawDate) || (rawDate ? '' : todayDateIso());
+          if (!dateIso) { skippedWeightRows++; return; }
           const unitCol = pickCell(row, table.normHeaderMap, usedCols, ['unit', 'units', 'weightunit']);
           const weightVal = pickCell(row, table.normHeaderMap, usedCols, [
             'weight',
@@ -106,7 +104,7 @@ function importWeightRows(
             'amount',
           ]);
           const grams = parseFlexibleWeightToGrams(weightVal, unitCol);
-          if (grams <= 0) return;
+          if (grams <= 0) { skippedWeightRows++; return; }
 
           const label =
             pickCell(row, table.normHeaderMap, usedCols, ['type', 'stage', 'label', 'title']) ||
@@ -136,12 +134,19 @@ function importWeightRows(
             updatedAt: ts,
           });
 
-          // Keep the animal's primary weightGrams synced with latest weigh-in
+          // Keep the animal's primary weightGrams synced with the latest
+          // weigh-in by date, not whichever row the file listed last.
           const mutableAnimal = animalsById.get(matchedAnimal.id);
-          if (mutableAnimal) {
+          if (mutableAnimal && dateIso >= (latestWeightDateByAnimal.get(matchedAnimal.id) ?? '')) {
+            latestWeightDateByAnimal.set(matchedAnimal.id, dateIso);
             mutableAnimal.weightGrams = grams;
           }
         });
+  if (skippedWeightRows > 0) {
+    warnings.push(
+      `${skippedWeightRows} weight row(s) in "${table.baseName}" named no animal the herd knows, or carried an unreadable date/weight, and were left out.`
+    );
+  }
 }
 
 function importTreatmentRows(
@@ -320,30 +325,23 @@ function importBreedingRows(
           const effectiveDueIso =
             dueDateRaw || addDaysIso(effectiveBredIso, spProfile.gestationDays);
 
-          const liveCount =
-            Number(
-              pickCell(row, table.normHeaderMap, usedCols, [
-                'livecount',
-                'bornalive',
-                'liveborn',
-                'live',
-                'offspringcount',
-                'kidcount',
-                'lambcount',
-                'kitcount',
-              ])
-            ) || 0;
-          const stillbornCount =
-            Number(
-              pickCell(row, table.normHeaderMap, usedCols, [
-                'stillborncount',
-                'stillborn',
-                'borndead',
-                'dead',
-              ])
-            ) || 0;
-          const weanedCount =
-            Number(pickCell(row, table.normHeaderMap, usedCols, ['weanedcount', 'weaned'])) || 0;
+          const countCell = (names: string[]) => {
+            const raw = pickCell(row, table.normHeaderMap, usedCols, names);
+            if (!raw) return 0;
+            const n = Number(raw);
+            return Number.isInteger(n) && n >= 0 && n <= 1000 ? n : null;
+          };
+          const liveCount = countCell([
+            'livecount', 'bornalive', 'liveborn', 'live', 'offspringcount', 'kidcount', 'lambcount', 'kitcount',
+          ]);
+          const stillbornCount = countCell(['stillborncount', 'stillborn', 'borndead', 'dead']);
+          const weanedCount = countCell(['weanedcount', 'weaned']);
+          if (liveCount === null || stillbornCount === null || weanedCount === null) {
+            state.warnings.push(
+              `A breeding row in "${table.baseName}" carried a count that is not a small whole number and was left out.`
+            );
+            return;
+          }
 
           const rawStatus = pickCell(row, table.normHeaderMap, usedCols, [
             'status',
@@ -369,6 +367,19 @@ function importBreedingRows(
           ]);
 
           if (!matchedDam && !matchedSire && !damToken && !sireToken) return;
+          if (matchedDam && matchedSire && matchedDam.id === matchedSire.id) {
+            state.warnings.push(
+              `A breeding row in "${table.baseName}" names the same animal as sire and dam and was left out.`
+            );
+            return;
+          }
+          if (matchedDam && matchedSire &&
+              matchedDam.species.trim().toLowerCase() !== matchedSire.species.trim().toLowerCase()) {
+            state.warnings.push(
+              `A breeding row in "${table.baseName}" pairs a ${matchedSire.species} sire with a ${matchedDam.species} dam and was left out.`
+            );
+            return;
+          }
 
           const damId =
             matchedDam?.id ||
@@ -817,6 +828,14 @@ if (animalsById.size === 0 && breedings.length === 0 && careLogs.length === 0 &&
         `Detected ${missingPhotoZipRefsCount} animal photo reference(s) in your CSV data, but no image files are staged yet. Add the companion HerdBoss Photos .ZIP above if you'd like to import & optimize those photos automatically.`
       );
     }
+warnings.push(
+      ...sanitizeImportedPedigreeLinks(Array.from(animalsById.values()), existingSnapshot.animals)
+    );
+    const actualParentLinks = Array.from(animalsById.values()).reduce(
+      (n, a) => n + (a.sireId ? 1 : 0) + (a.damId ? 1 : 0),
+      0
+    );
+    void parentLinksResolved;
 const sampleParentImpact = sampleParentImpactFor(
       existingSnapshot.animals,
       animalsById.values(),
@@ -859,7 +878,7 @@ return {
       animals: Array.from(animalsById.values()),
       matchedExistingAnimalsCount: matchedExistingByAnimalId.size,
       conflicts,
-      parentLinksResolved,
+      parentLinksResolved: actualParentLinks,
       placeholderAncestorsCreated,
       cages: Array.from(cagesByKey.values()),
       breedings,

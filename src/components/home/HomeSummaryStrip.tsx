@@ -13,9 +13,9 @@ import { countOpenTasks, type WorkspaceSnapshot } from '../../domain/models';
 import type { HomeSpeciesScreenProps } from './homeScreenProps';
 
 const HOME_SUMMARY_CELL_CLASS =
-  'grow min-h-[28px] px-1 sm:px-2.5 py-1 rounded-lg flex items-center justify-between gap-0.5 sm:gap-1.5 text-left hover:bg-[var(--workspace-subtle)] focus-visible:outline-2 focus-visible:outline-[var(--workspace-sage)]';
+  'grow min-h-11 px-1 sm:px-2.5 py-1 rounded-lg flex items-center justify-between gap-0.5 sm:gap-1.5 text-left hover:bg-[var(--workspace-subtle)] focus-visible:outline-2 focus-visible:outline-[var(--workspace-sage)]';
 
-export type HomeSummaryStripProps = readonly [
+type HomeSummaryStripProps = readonly [
   snapshot: WorkspaceSnapshot,
   breedingEnabled: boolean,
   tasksEnabled: boolean,

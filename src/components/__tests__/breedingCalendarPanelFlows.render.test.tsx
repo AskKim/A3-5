@@ -9,7 +9,7 @@
  */
 
 import { useState } from 'react';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BreedingCalendarPanel } from '../BreedingCalendarPanel';
 import {
@@ -679,7 +679,7 @@ describe('BreedingCalendarPanel weather drawer', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     expect(await screen.findByText('Live 7-day forecast updated.')).toBeTruthy();
-    await new Promise((resolve) => setTimeout(resolve, 25));
+    await act(async () => {});
     expect(weatherMocks.fetchForecast).toHaveBeenCalledTimes(1);
   });
 
@@ -703,7 +703,7 @@ describe('BreedingCalendarPanel weather drawer', () => {
     fireEvent.click(await screen.findByText('Anytown, ST'));
 
     expect(await screen.findByText('Live 7-day forecast updated.')).toBeTruthy();
-    await new Promise((resolve) => setTimeout(resolve, 25));
+    await act(async () => {});
     expect(weatherMocks.fetchForecast).toHaveBeenCalledTimes(1);
   });
 

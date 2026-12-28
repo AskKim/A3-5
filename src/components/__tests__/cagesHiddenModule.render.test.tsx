@@ -254,6 +254,20 @@ describe('HIDE-CAGES-1: species hub while cages are hidden', () => {
     expect(screen.getByRole('button', { name: /Review Cages/i })).toBeTruthy();
     expect(screen.getByText(/Cage \/ Pen Over Capacity/i)).toBeTruthy();
   });
+
+  it('drops the LAN P2P Sync words from the Gantt toggle title while p2p-sync is hidden and shows them when on', () => {
+    renderHub();
+    expect(screen.getByRole('button', { name: 'Gantt' }).getAttribute('title')).toBe(
+      'Interactive Scheduler Gantt'
+    );
+
+    cleanup();
+    setSandboxModuleOverride('p2p-sync', 'active');
+    renderHub();
+    expect(screen.getByRole('button', { name: 'Gantt' }).getAttribute('title')).toBe(
+      'Interactive Scheduler Gantt & LAN P2P Sync'
+    );
+  });
 });
 
 describe('HIDE-CAGES-1: cage fields on the animal profile and editor while hidden', () => {
@@ -305,6 +319,36 @@ describe('HIDE-CAGES-1: cage fields on the animal profile and editor while hidde
     );
     expect(document.body.textContent).toMatch(/cage-row entry/i);
     unmountActive();
+  });
+
+  it('describes the keeper build shortcuts truly: 3–8 generations and no hidden sync, Punnett or calendar features', () => {
+    const keeperRoutes = new Set([
+      'home',
+      'dashboard',
+      'herd',
+      'bench',
+      'breeding',
+      'pedigree',
+      'importExport',
+      'settings',
+    ]);
+    const { unmount } = render(
+      <ShortcutsHelpDialog
+        dialogRef={{ current: null }}
+        onClose={vi.fn()}
+        onOpenHelpDocs={vi.fn()}
+        isRouteEnabled={(route) => keeperRoutes.has(route)}
+      />
+    );
+    const text = document.body.textContent ?? '';
+    expect(text).toContain('Interactive 3–8 generation ancestry tree');
+    expect(text).not.toContain('3–6 generation');
+    expect(text).not.toMatch(/Punnett/);
+    expect(text).toMatch(/record births/);
+    expect(text).not.toMatch(/native restores, sync/);
+    expect(text).toMatch(/native restores & external exporters/);
+    expect(text).not.toMatch(/calendar sync/);
+    unmount();
   });
 
   it('moves focus into the shortcuts dialog and closes it on Escape even with an empty shell ref', async () => {

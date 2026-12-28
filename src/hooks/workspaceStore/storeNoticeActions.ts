@@ -58,6 +58,8 @@ interface LocateConflictsDeps {
   clearSelectedAnimal: () => void;
   requestHerdConflictView: () => void;
   navigateToHerd: () => void;
+  /** Full species switch (clears cage/growth/pedigree selection); preferred when switching. */
+  selectSpeciesWorkspace?: (speciesName: string, targetRoute: 'herd') => void;
 }
 
 /** Jumps from a conflict report to the herd view, optionally switching species first. */
@@ -65,6 +67,11 @@ export function createLocateConflictsInHerd(
   deps: LocateConflictsDeps
 ): (speciesName?: string) => void {
   return (speciesName?: string) => {
+    if (speciesName && deps.selectSpeciesWorkspace) {
+      deps.selectSpeciesWorkspace(speciesName, 'herd');
+      deps.requestHerdConflictView();
+      return;
+    }
     if (speciesName) {
       deps.setActiveSpeciesName(speciesName);
     }

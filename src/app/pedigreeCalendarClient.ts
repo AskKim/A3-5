@@ -15,7 +15,7 @@
  */
 
 import { detectDesktopShellType, type DesktopHostLike } from '@engine/bridge/desktopBridgeAdapter';
-import { isLoopbackOAuthRedirectUri } from '../utils/loopbackOAuthRedirect';
+import { isLoopbackOAuthRedirectUri, webOAuthRedirectPath } from '../utils/loopbackOAuthRedirect';
 import {
   createGoogleCalendarTransport,
   GOOGLE_CALENDAR_OAUTH_SCOPES,
@@ -23,8 +23,6 @@ import {
   type GoogleCalendarDataSnapshot,
   type GoogleCalendarEventRecord,
   type GoogleCalendarEventSummary,
-  type GoogleCalendarOAuthCallbackResult,
-  type GoogleCalendarOAuthOptions,
   type GoogleCalendarOption,
   type GoogleCalendarPushResult,
   type GoogleCalendarUser,
@@ -94,21 +92,9 @@ export type {
   GoogleCalendarDataSnapshot,
   GoogleCalendarEventRecord,
   GoogleCalendarEventSummary,
-  GoogleCalendarOAuthCallbackResult,
-  GoogleCalendarOAuthOptions,
   GoogleCalendarOption,
-  GoogleCalendarPushResult,
   GoogleCalendarUser,
 };
-
-/** Vite's deployment base with one leading and trailing slash: `/`, `/subpath/` or `/A3-5/`. */
-function webOAuthRedirectPath(): string {
-  const raw = import.meta.env?.BASE_URL;
-  const trimmed = typeof raw === 'string' ? raw.trim() : '';
-  if (!trimmed || trimmed === '.' || trimmed === './') return '/';
-  const stripped = trimmed.replace(/^\/+/, '').replace(/\/+$/, '');
-  return stripped ? `/${stripped}/` : '/';
-}
 
 /**
  * Resolves the OAuth redirect URI: the Tauri shell's configured loopback URI when the shell
@@ -138,17 +124,12 @@ function resolveGoogleCalendarRedirectUri(
   return hooks.resolveOAuthRedirectUri ? hooks.resolveOAuthRedirectUri(webRedirectUri) : webRedirectUri;
 }
 
-/** The URI Google returns to: the shell loopback URI in desktop, the Android scheme in the wrapper, this page in a browser. */
-export function getGoogleCalendarRedirectUri(): string {
-  return resolveGoogleCalendarRedirectUri();
-}
-
 /**
  * The OAuth client this build ships, so an end user never has to create one. A client ID is public by
  * design — it travels in every consent URL — so carrying it in the bundle is normal; it is never a
  * secret and never grants anything by itself.
  */
-export function getShippedGoogleCalendarClientId(): string {
+function getShippedGoogleCalendarClientId(): string {
   const raw = import.meta.env?.VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID;
   return typeof raw === 'string' ? raw.trim() : '';
 }

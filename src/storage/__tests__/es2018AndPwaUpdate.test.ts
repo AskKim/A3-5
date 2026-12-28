@@ -396,20 +396,26 @@ describe('storageProtection — manual offline toggle & captive-portal connectiv
     expect(captiveSnap.isEffectivelyOnline).toBe(false);
 
     // Valid live version.json clears captive failure and captures Date clock skew
-    const liveJsonFetch = vi.fn(async () => {
-      return new Response(JSON.stringify({ appVersion: '0.1.0-alpha.3' }), {
-        status: 200,
-        headers: {
-          'content-type': 'application/json',
-          date: new Date(Date.now() + 60_000).toUTCString(),
-        },
-      });
-    }) as unknown as typeof fetch;
+    const fixedNow = Date.parse('2026-12-13T06:00:00.000Z');
+    const nowSpy = vi.spyOn(Date, 'now').mockReturnValue(fixedNow);
+    try {
+      const liveJsonFetch = vi.fn(async () => {
+        return new Response(JSON.stringify({ appVersion: '0.1.0-alpha.3' }), {
+          status: 200,
+          headers: {
+            'content-type': 'application/json',
+            date: new Date(fixedNow + 60_000).toUTCString(),
+          },
+        });
+      }) as unknown as typeof fetch;
 
-    const liveSnap = await probeNetworkConnectivity({ fetchImpl: liveJsonFetch });
-    expect(liveSnap.probeStatus).toBe('reachable');
-    expect(liveSnap.isEffectivelyOnline).toBe(true);
-    expect(typeof liveSnap.clockSkewMs).toBe('number');
+      const liveSnap = await probeNetworkConnectivity({ fetchImpl: liveJsonFetch });
+      expect(liveSnap.probeStatus).toBe('reachable');
+      expect(liveSnap.isEffectivelyOnline).toBe(true);
+      expect(liveSnap.clockSkewMs).toBe(60_000);
+    } finally {
+      nowSpy.mockRestore();
+    }
 
     resetConnectivityStateForTests();
   });

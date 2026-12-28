@@ -31,12 +31,13 @@ import {
   getLedgerCategoryLabel,
 } from '../domain/economicsLedger';
 
-import { SLUG_NON_ALNUM_PATTERN, sanitizeSafeRasterImageDataUrl } from '../domain/inputSanitization';
+import { SLUG_NON_ALNUM_PATTERN, foldSearchText, isImageFileLike, sanitizeSafeRasterImageDataUrl } from '../domain/inputSanitization';
 import {
   WorkspaceSettings,
   generateUuid,
   LedgerEntry,
   MileageLog,
+  moneyInputError,
   normalizeCurrencyCode,
   ProcessingLog,
   ProcessingStatus,
@@ -59,6 +60,8 @@ import {
   parseCurrencyInputToCents,
 } from './economics/ledgerDrafts';
 import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
+import { useTabListKeyboard } from '../hooks/useTabListKeyboard';
+import { isAppRouteEnabled } from '@app/ModuleHider';
 import { getImageOptimizerPort } from '../app/ports/imageOptimizer';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { useAsyncKeyedLock, useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
@@ -159,7 +162,7 @@ export function EconomicsLedgerScreen({
   const [projectError, setProjectError] = useState<string | null>(null);
   const [confirmDeleteProjectId, setConfirmDeleteProjectId] = useState<string | null>(null);
   const [expandedFeedProjectId, setExpandedFeedProjectId] = useState<string | null>(null);
-  const [feedLogDateIso, setFeedLogDateIso] = useState(todayDateIso());
+  const [feedLogDateIso, setFeedLogDateIso] = useState<string | null>(null);
   const [feedLogType, setFeedLogType] = useState('');
   const [feedLogQty, setFeedLogQty] = useState('');
   const [feedLogUnit, setFeedLogUnit] = useState('lbs');
@@ -178,6 +181,10 @@ export function EconomicsLedgerScreen({
   const projectSubmitLock = useAsyncSubmitLock();
   const feedLogSubmitLock = useAsyncSubmitLock();
   const deleteLock = useAsyncKeyedLock();
+  const onTabKeyDown = useTabListKeyboard();
+
+  const youth4hBooksEnabled = isAppRouteEnabled('youth-4h-books');
+  const youthFfaBooksEnabled = isAppRouteEnabled('youth-ffa-books');
 
   // Accessible dialogs
   const ledgerDialogRef = useAccessibleDialog({
@@ -275,7 +282,7 @@ export function EconomicsLedgerScreen({
   );
 
   const filteredLedgerEntries = useMemo(() => {
-    const q = ledgerSearch.trim().toLowerCase();
+    const q = foldSearchText(ledgerSearch);
     return ledgerEntries.filter((entry) => {
       if (ledgerTypeFilter !== 'all' && entry.entryType !== ledgerTypeFilter) return false;
       if (ledgerCategoryFilter !== 'all' && entry.category !== ledgerCategoryFilter) return false;
@@ -283,17 +290,18 @@ export function EconomicsLedgerScreen({
       if (dateToIso && entry.dateIso > dateToIso) return false;
       if (!q) return true;
       const linkedAnimal = entry.linkedAnimalId ? herdById.get(entry.linkedAnimalId) : undefined;
-      const hay = [
-        entry.title,
-        entry.vendorOrParty,
-        getLedgerCategoryLabel(entry.category),
-        entry.notes,
-        linkedAnimal?.name,
-        linkedAnimal?.tattoo,
-      ]
-        .filter(Boolean)
-        .join(' ')
-        .toLowerCase();
+      const hay = foldSearchText(
+        [
+          entry.title,
+          entry.vendorOrParty,
+          getLedgerCategoryLabel(entry.category),
+          entry.notes,
+          linkedAnimal?.name,
+          linkedAnimal?.tattoo,
+        ]
+          .filter(Boolean)
+          .join(' ')
+      );
       return hay.includes(q);
     });
   }, [
@@ -361,6 +369,10 @@ export function EconomicsLedgerScreen({
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
+    if (!isImageFileLike(file)) {
+      setLedgerError('Please choose a receipt image (JPG, PNG, or WebP).');
+      return;
+    }
     setLedgerError(null);
     setReceiptBusy(true);
     try {
@@ -393,6 +405,11 @@ export function EconomicsLedgerScreen({
     const amountCents = parseCurrencyInputToCents(ledgerDraft.amount);
     if (!title) {
       setLedgerError('Please enter a description or item title.');
+      return;
+    }
+    const amountError = moneyInputError(ledgerDraft.amount);
+    if (amountError) {
+      setLedgerError(amountError);
       return;
     }
     if (amountCents <= 0) {
@@ -447,6 +464,14 @@ export function EconomicsLedgerScreen({
       setProcError('Scheduled processing entries require a scheduled butcher date.');
       return;
     }
+    const procMoneyError =
+      moneyInputError(procDraft.processingCost) ||
+      moneyInputError(procDraft.meatValue) ||
+      moneyInputError(procDraft.peltValue);
+    if (procMoneyError) {
+      setProcError(procMoneyError);
+      return;
+    }
     setProcError(null);
     const liveWeightGrams = parseWeightInputToGrams(
       procDraft.liveWeightInput,
@@ -495,6 +520,13 @@ export function EconomicsLedgerScreen({
       setProjectError('Please enter a project title.');
       return;
     }
+    const projectMoneyError =
+      moneyInputError(projectDraft.startingInventoryValue) ||
+      moneyInputError(projectDraft.endingInventoryValue);
+    if (projectMoneyError) {
+      setProjectError(projectMoneyError);
+      return;
+    }
     setProjectError(null);
     const existingBook = projectDraft.id
       ? youthProjectBooks.find((p) => p.id === projectDraft.id)
@@ -535,6 +567,11 @@ export function EconomicsLedgerScreen({
     const costCents = parseCurrencyInputToCents(feedLogCost);
     if (!feedType) {
       setActionNotice('Please enter a feed or ration description for the project feed log.');
+      return;
+    }
+    const feedMoneyError = moneyInputError(feedLogCost);
+    if (feedMoneyError) {
+      setActionNotice(feedMoneyError);
       return;
     }
     const newEntry: YouthProjectFeedLogEntry = {
@@ -602,6 +639,9 @@ export function EconomicsLedgerScreen({
           activeData,
           settings,
           onBackToHub,
+          youth4hBooksEnabled,
+          youthFfaBooksEnabled,
+          onTabKeyDown,
         }}
       />
 
@@ -671,7 +711,7 @@ export function EconomicsLedgerScreen({
           deleteLock,
           expandedFeedProjectId,
           feedLogCost,
-          feedLogDateIso,
+          feedLogDateIso: feedLogDateIso ?? todayDateIso(),
           feedLogQty,
           feedLogSubmitLock,
           feedLogType,
@@ -693,6 +733,8 @@ export function EconomicsLedgerScreen({
           speciesProfile,
           settings,
           onDeleteYouthProjectBook,
+          youth4hBooksEnabled,
+          youthFfaBooksEnabled,
         }}
       />
 
@@ -749,6 +791,8 @@ export function EconomicsLedgerScreen({
           speciesProfile,
           weightUnit,
           youthProjectBooks,
+          youth4hBooksEnabled,
+          youthFfaBooksEnabled,
         }}
       />
     </div>

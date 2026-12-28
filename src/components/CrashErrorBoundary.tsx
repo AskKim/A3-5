@@ -22,6 +22,11 @@ import {
   Share2,
 } from 'lucide-react';
 import React from 'react';
+
+// Kept in the existing recovery-modal lazy chunk so the rescue link does not spend boot bytes.
+const DeveloperRescueLink = React.lazy(() =>
+  import('./WipedStorageRecoveryModal').then((module) => ({ default: module.DeveloperRescueLink }))
+);
 import type { WorkspaceSnapshot } from '../domain/models';
 import {
   getDiagnosticsPort,
@@ -39,6 +44,9 @@ import { downloadTextFile, shareBinaryFileOrDownload } from '@utils/webFileActio
 import { KeeperActionField, readKeeperAction } from '@utils/keeperActionField';
 
 const SHARE_CANCELLED_MESSAGE = 'Share sheet canceled — no file was saved.';
+const CRASH_RESET_OFFLINE_MESSAGE =
+  'This reset needs the network and the records on this device are safe, so reconnect and try again.';
+const isNavigatorOffline = (): boolean => navigator.onLine === false;
 const CN0 = 'bg-(--workspace-canvas,#f2e9da)';
 const CN1 = 'disabled:opacity-50';
 const CN2 = 'font-semibold';
@@ -126,14 +134,28 @@ export async function loadBestAvailableSnapshotForSupport(
     const adapter = createPedigreeDomainStorageAdapter();
     const initPromise = adapter.initialize({ lightweightPhotos: !includePhotos });
     let initTimeoutId: ReturnType<typeof setTimeout> | undefined;
+    let timedOut = false;
     const timeoutPromise = new Promise<never>((_, reject) => {
-      initTimeoutId = setTimeout(
-        () => reject(new Error('Support snapshot adapter init timeout')),
-        8000
-      );
+      initTimeoutId = setTimeout(() => {
+        timedOut = true;
+        reject(new Error('Support snapshot adapter init timeout'));
+      }, 8000);
     });
+    // Late settlement after a timeout: swallow the rejection (no sticky toast on the
+    // crash screen) and close the handle the late init opened.
+    void initPromise.then(
+      () => {
+        if (timedOut) adapter.close?.();
+      },
+      () => undefined
+    );
     try {
-      return { snapshot: await Promise.race([initPromise, timeoutPromise]), omissionReason: null };
+      const snapshot = await Promise.race([initPromise, timeoutPromise]);
+      adapter.close?.();
+      return { snapshot, omissionReason: null };
+    } catch (err) {
+      if (!timedOut) adapter.close?.();
+      throw err;
     } finally {
       if (initTimeoutId !== undefined) clearTimeout(initTimeoutId);
     }
@@ -334,7 +356,7 @@ export class CrashErrorBoundary extends React.Component<
                 Something interrupted this screen
               </h1>
               <p className={`text-xs ${CL1}`}>
-                Your saved offline herd and photos stay safe in browser storage.              </p>
+                Your saved herd and photos stay safe on this device.              </p>
             </div>
           </div>
 
@@ -399,12 +421,27 @@ export class CrashErrorBoundary extends React.Component<
               type="button"
               disabled={busy}
               onClick={async () => {
-                this.setState({ busy: true });
+                const showOffline = () =>
+                  this.setState({ busy: false, feedback: CRASH_RESET_OFFLINE_MESSAGE });
+                if (isNavigatorOffline()) {
+                  showOffline();
+                  return;
+                }
+                this.setState({ busy: true, feedback: null });
                 try {
                   await purgeStaleBrowserCaches();
                 } finally {
-                  getDiagnosticsPort().markCleanSessionExit();
-                  window.location.href = `${window.location.pathname}?emergency_reset=true`;
+                  if (isNavigatorOffline()) {
+                    showOffline();
+                  } else {
+                    getDiagnosticsPort().markCleanSessionExit();
+                    try {
+                      window.location.href = `${window.location.pathname}?emergency_reset=true`;
+                    } catch {
+                      // Navigation can fail while the network is gone; keep the card up with the sentence.
+                      showOffline();
+                    }
+                  }
                 }
               }}
               className={`min-h-[42px] px-3.5 py-2 rounded-xl border ${CL0} text-xs font-medium inline-flex ${CN3} gap-1.5 ${CN1}`}
@@ -412,6 +449,9 @@ export class CrashErrorBoundary extends React.Component<
               Clear Cache and Reset
             </button>
           </div>
+          <React.Suspense fallback={null}>
+            <DeveloperRescueLink />
+          </React.Suspense>
 
           <div className={`border-t ${CL0} pt-4 space-y-3`}>
             <div className={`text-xs ${CN2}`}>

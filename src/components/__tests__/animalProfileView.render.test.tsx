@@ -319,7 +319,7 @@ function buildProps(overrides: Partial<AnimalProfileViewProps> = {}): AnimalProf
 
 function renderView(overrides: Partial<AnimalProfileViewProps> = {}) {
   const props = buildProps(overrides);
-  render(<AnimalProfileView {...props} />);
+  render(<AnimalProfileView deps={props} />);
   return props;
 }
 

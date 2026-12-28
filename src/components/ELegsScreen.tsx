@@ -27,6 +27,7 @@ import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { isAppRouteEnabled } from '@app/ModuleHider';
 import { getImageOptimizerPort } from '@app/ports/imageOptimizer';
+import { isImageFileLike, sanitizeFileName } from '../domain/inputSanitization';
 import { randomHexToken } from '@engine/primitives/randomToken';
 import { nowEpochMs } from '../domain/models/helpers';
 import { CertificateLightbox } from './speciesDashboard/CertificateLightbox';
@@ -179,7 +180,7 @@ export function ELegsScreen({
   const baseId = useId();
   const [lightbox, setLightbox] = useState<LegLightbox | null>(null);
   const [loggingAnimalId, setLoggingAnimalId] = useState<string | null>(null);
-  const [legDateIso, setLegDateIso] = useState(today);
+  const [legDateIso, setLegDateIso] = useState<string | null>(null);
   const [legNote, setLegNote] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
   const logSubmitLock = useAsyncSubmitLock({ postSettleCooldownMs: 250 });
@@ -237,7 +238,7 @@ export function ELegsScreen({
 
   const openLogForm = (animalId: string) => {
     setLoggingAnimalId(animalId);
-    setLegDateIso(today);
+    setLegDateIso(null);
     setLegNote('');
     setFormError(null);
   };
@@ -248,7 +249,8 @@ export function ELegsScreen({
   };
 
   const submitLeg = async (animal: Animal) => {
-    if (!legDateIso) {
+    const effectiveDate = legDateIso ?? today;
+    if (!effectiveDate) {
       setFormError('Pick the show date first.');
       return;
     }
@@ -256,7 +258,7 @@ export function ELegsScreen({
       onLogCareEntry({
         species: speciesProfile.name,
         animalId: animal.id,
-        dateIso: legDateIso,
+        dateIso: effectiveDate,
         type: 'Show / Leg',
         title: legNote.trim() || `Show leg — ${animal.name}`,
         weightGrams: 0,
@@ -311,11 +313,16 @@ export function ELegsScreen({
       );
       return;
     }
+    const selected = Array.from(files).filter(isImageFileLike).slice(0, free);
+    if (selected.length === 0) {
+      setUploadError('Please choose a certificate image (JPG, PNG, or WebP).');
+      return;
+    }
     setUploadBusy(true);
     setUploadError(null);
     const added: PendingCertificate[] = [];
     try {
-      for (const file of Array.from(files).slice(0, free)) {
+      for (const file of selected) {
         const optimized = await getImageOptimizerPort().optimizeImageFile(
           file,
           settings.imageOptimizationPreset
@@ -324,7 +331,7 @@ export function ELegsScreen({
           showId: uploadShowId,
           attachment: {
             id: `eleg-${nowEpochMs().toString(36)}-${randomHexToken(3)}`,
-            fileName: optimized.originalFileName || file.name || 'e-leg-certificate',
+            fileName: optimized.originalFileName || sanitizeFileName(file.name) || 'e-leg-certificate',
             mimeType: optimized.mimeType,
             width: optimized.width,
             height: optimized.height,
@@ -562,8 +569,10 @@ export function ELegsScreen({
                         Show date
                         <input
                           type="date"
-                          value={legDateIso}
+                          value={legDateIso ?? today}
                           onChange={(event) => setLegDateIso(event.target.value)}
+                          aria-invalid={formError === 'Pick the show date first.' || undefined}
+                          aria-describedby={formError ? `${panelId}-error` : undefined}
                           className="min-h-[34px] px-2 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]"
                         />
                       </label>
@@ -573,12 +582,17 @@ export function ELegsScreen({
                           type="text"
                           value={legNote}
                           onChange={(event) => setLegNote(event.target.value)}
+                          aria-describedby={formError ? `${panelId}-error` : undefined}
                           className="min-h-[34px] px-2 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]"
                         />
                       </label>
                     </div>
                     {formError && (
-                      <p role="alert" className="text-[11px] text-[var(--workspace-danger)]">
+                      <p
+                        id={`${panelId}-error`}
+                        role="alert"
+                        className="text-[11px] text-[var(--workspace-danger)]"
+                      >
                         {formError}
                       </p>
                     )}
@@ -648,6 +662,8 @@ export function ELegsScreen({
             accept="image/*"
             multiple
             aria-label="Certificate photos"
+            aria-invalid={Boolean(uploadError) || undefined}
+            aria-describedby={uploadError ? `${baseId}-cert-error` : undefined}
             disabled={uploadBusy || remainingSlots - pendingCertificates.length <= 0}
             onChange={(event) => void handleUploadFiles(event.target.files)}
             className="text-xs block w-full max-w-full min-w-0 sm:w-auto min-h-[44px]"
@@ -682,7 +698,11 @@ export function ELegsScreen({
             </div>
           )}
           {uploadError && (
-            <p role="alert" className="text-[11px] text-[var(--workspace-danger)]">
+            <p
+              id={`${baseId}-cert-error`}
+              role="alert"
+              className="text-[11px] text-[var(--workspace-danger)]"
+            >
               {uploadError}
             </p>
           )}

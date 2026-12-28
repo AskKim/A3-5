@@ -39,9 +39,8 @@ import {
   makeEmptyProcessingDraft,
   makeEmptyProjectDraft,
 } from './ledgerDrafts';
-import { isAppRouteEnabled } from '@app/ModuleHider';
 
-import type { Dispatch, SetStateAction } from 'react';
+import type { Dispatch, KeyboardEvent, SetStateAction } from 'react';
 import type { SpeciesProfile } from '../../domain/models';
 
 type ProcessingSummary = ReturnType<typeof evaluateProcessingSummary>;
@@ -56,7 +55,18 @@ export function formatYouthBooksLabel(youth4hEnabled: boolean, youthFfaEnabled: 
     .join(' / ');
 }
 
-interface EconomicsHeaderBarProps {
+/** Host switch for the `youth-4h-books` plugin. */
+export interface Youth4hBooksProps {
+  readonly youth4hBooksEnabled: boolean;
+}
+
+/** Host switch for the `youth-ffa-books` plugin. */
+export interface YouthFfaBooksProps {
+  readonly youthFfaBooksEnabled: boolean;
+}
+
+export interface EconomicsHeaderBarProps extends Youth4hBooksProps, YouthFfaBooksProps {
+  onTabKeyDown: (event: KeyboardEvent<HTMLElement>, select: (index: number) => void) => void;
   actionNotice: string | null;
   activeTab: EconomicsTab;
   handleExportLedgerCsv: () => Promise<void>;
@@ -106,16 +116,26 @@ export function EconomicsHeaderBar({
   setProjectModalOpen,
   speciesProfile,
   youthProjectBooks,
+  youth4hBooksEnabled,
+  youthFfaBooksEnabled,
+  onTabKeyDown,
 }: EconomicsHeaderBarProps) {
   // 4-H and FFA books are separate switches; each one lists only its own organization, and the tab
   // disappears when neither is on.
-  const youth4hEnabled = isAppRouteEnabled('youth-4h-books');
-  const youthFfaEnabled = isAppRouteEnabled('youth-ffa-books');
+  const youth4hEnabled = youth4hBooksEnabled;
+  const youthFfaEnabled = youthFfaBooksEnabled;
   const youthBooksEnabled = youth4hEnabled || youthFfaEnabled;
   const youthBooksLabel = formatYouthBooksLabel(youth4hEnabled, youthFfaEnabled);
   const visibleYouthBooks = youthProjectBooks.filter((book) =>
     book.organization === '4-H' ? youth4hEnabled : youthFfaEnabled
   );
+  const visibleTabOrder: EconomicsTab[] = youthBooksEnabled
+    ? ['ledger', 'processing', 'youth', 'mileage']
+    : ['ledger', 'processing', 'mileage'];
+  const selectTabAt = (index: number) => {
+    const tab = visibleTabOrder[index];
+    if (tab) setActiveTab(tab);
+  };
 
   return (
     <>
@@ -245,6 +265,8 @@ export function EconomicsHeaderBar({
     type="button"
     role="tab"
     aria-selected={activeTab === 'ledger'}
+    tabIndex={activeTab === 'ledger' ? 0 : -1}
+    onKeyDown={(event) => onTabKeyDown(event, selectTabAt)}
     onClick={() => setActiveTab('ledger')}
     className={`min-h-[40px] px-4 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-2 transition-colors ${
       activeTab === 'ledger'
@@ -260,6 +282,8 @@ export function EconomicsHeaderBar({
     type="button"
     role="tab"
     aria-selected={activeTab === 'processing'}
+    tabIndex={activeTab === 'processing' ? 0 : -1}
+    onKeyDown={(event) => onTabKeyDown(event, selectTabAt)}
     onClick={() => setActiveTab('processing')}
     className={`min-h-[40px] px-4 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-2 transition-colors ${
       activeTab === 'processing'
@@ -281,6 +305,8 @@ export function EconomicsHeaderBar({
     type="button"
     role="tab"
     aria-selected={activeTab === 'youth'}
+    tabIndex={activeTab === 'youth' ? 0 : -1}
+    onKeyDown={(event) => onTabKeyDown(event, selectTabAt)}
     onClick={() => setActiveTab('youth')}
     className={`min-h-[40px] px-4 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-2 transition-colors ${
       activeTab === 'youth'
@@ -297,6 +323,8 @@ export function EconomicsHeaderBar({
     type="button"
     role="tab"
     aria-selected={activeTab === 'mileage'}
+    tabIndex={activeTab === 'mileage' ? 0 : -1}
+    onKeyDown={(event) => onTabKeyDown(event, selectTabAt)}
     onClick={() => setActiveTab('mileage')}
     className={`min-h-[40px] px-4 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-2 transition-colors ${
       activeTab === 'mileage'

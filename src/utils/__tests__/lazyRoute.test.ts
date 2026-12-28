@@ -116,8 +116,7 @@ describe('lazyRoute chunk loader', () => {
       ).toBe(true);
       // A missing chunk after a deploy means the page runs an older build than the origin, so the
       // reload has to follow the update check — reloading first only re-reads the same stale index.
-      await new Promise((resolve) => setTimeout(resolve, 30));
-      expect(order).toEqual(['update-check', 'reload']);
+      await vi.waitFor(() => expect(order).toEqual(['update-check', 'reload']));
     } finally {
       resetLazyRouteDefaults();
       vi.unstubAllGlobals();
@@ -187,8 +186,7 @@ describe('lazyRoute chunk loader', () => {
           },
         })
       ).toBe(true);
-      await new Promise((resolve) => setTimeout(resolve, 20));
-      expect(reload).toHaveBeenCalledTimes(1);
+      await vi.waitFor(() => expect(reload).toHaveBeenCalledTimes(1));
     } finally {
       resetLazyRouteDefaults();
       vi.unstubAllGlobals();

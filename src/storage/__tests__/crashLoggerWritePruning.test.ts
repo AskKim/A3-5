@@ -20,7 +20,7 @@
  */
 
 import 'fake-indexeddb/auto';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DiagnosticLogEntry } from '../../domain/supportBundle';
 import { clearAllDiagnosticLogs, logDiagnosticEvent } from '../crashLogger';
 
@@ -88,24 +88,36 @@ async function readStoredIds(): Promise<string[]> {
   }
 }
 
-/** Logs one entry and lets its IndexedDB write settle before the next one. */
+async function readStoredMessages(): Promise<string[]> {
+  const db = await openLogsDb();
+  try {
+    return await new Promise<string[]>((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, 'readonly');
+      const req = tx.objectStore(STORE_NAME).getAll();
+      req.onsuccess = () =>
+        resolve((req.result as DiagnosticLogEntry[]).map((entry) => entry.message));
+      req.onerror = () => reject(req.error);
+    });
+  } finally {
+    db.close();
+  }
+}
+
+/** Logs one entry and waits until its IndexedDB write is readable. */
 async function logAndSettle(message: string): Promise<void> {
   logDiagnosticEvent({ level: 'error', category: 'runtime', message });
-  await new Promise((resolve) => setTimeout(resolve, 15));
+  await vi.waitFor(
+    async () => {
+      expect(await readStoredMessages()).toContain(message);
+    },
+    { timeout: 3_000 }
+  );
 }
 
 async function logWrites(count: number, prefix: string): Promise<void> {
   for (let index = 0; index < count; index += 1) {
     await logAndSettle(`${prefix} ${index}`);
   }
-}
-
-async function waitFor(check: () => Promise<boolean>, label: string): Promise<void> {
-  for (let attempt = 0; attempt < 200; attempt += 1) {
-    if (await check()) return;
-    await new Promise((resolve) => setTimeout(resolve, 10));
-  }
-  throw new Error(`Timed out waiting for ${label}`);
 }
 
 beforeEach(async () => {
@@ -116,41 +128,56 @@ beforeEach(async () => {
 
 describe('crashLogger in-session retention pruning', () => {
   it('prunes the IndexedDB store back to the 500-entry cap while the app stays open', async () => {
-    const now = Date.now();
-    const seeded = Array.from({ length: 520 }, (_, index) =>
-      storedEntry(`seed-${index}`, `seeded ${index}`, now - (520 - index) * 1000)
-    );
-    await seedStore(seeded);
-    expect(await readStoredIds()).toHaveLength(520);
+    const now = Date.parse('2026-12-13T06:00:00.000Z');
+    let clock = now;
+    const nowSpy = vi.spyOn(Date, 'now').mockImplementation(() => (clock += 1));
+    try {
+      const seeded = Array.from({ length: 520 }, (_, index) =>
+        storedEntry(`seed-${index}`, `seeded ${index}`, now - (520 - index) * 1000)
+      );
+      await seedStore(seeded);
+      expect(await readStoredIds()).toHaveLength(520);
 
-    await logWrites(WRITES_BETWEEN_PRUNES, 'in-session');
-    await waitFor(async () => (await readStoredIds()).length <= 500, 'the entry cap to be applied');
+      await logWrites(WRITES_BETWEEN_PRUNES, 'in-session');
+      await vi.waitFor(
+        async () => expect((await readStoredIds()).length).toBeLessThanOrEqual(500),
+        { timeout: 5_000 }
+      );
 
-    const remaining = await readStoredIds();
-    expect(remaining).toHaveLength(500);
-    // 520 seeded + 25 new = 545, so the 45 oldest seeded entries go and the new writes stay.
-    const keptSeeds = remaining.filter((id) => id.startsWith('seed-'));
-    expect(keptSeeds).toHaveLength(520 - 45);
-    expect(remaining).not.toContain('seed-0');
-    expect(remaining).not.toContain('seed-44');
-    expect(remaining).toContain('seed-45');
+      const remaining = await readStoredIds();
+      expect(remaining).toHaveLength(500);
+      // 520 seeded + 25 new = 545, so the 45 oldest seeded entries go and the new writes stay.
+      const keptSeeds = remaining.filter((id) => id.startsWith('seed-'));
+      expect(keptSeeds).toHaveLength(520 - 45);
+      expect(remaining).not.toContain('seed-0');
+      expect(remaining).not.toContain('seed-44');
+      expect(remaining).toContain('seed-45');
+    } finally {
+      nowSpy.mockRestore();
+    }
   });
 
   it('drops entries older than the retention window without waiting for a restart', async () => {
-    const now = Date.now();
-    await seedStore([
-      storedEntry('expired', 'older than the window', now - 30 * DAY_MS),
-      storedEntry('recent', 'inside the window', now - 60_000),
-    ]);
+    const now = Date.parse('2026-12-13T06:00:00.000Z');
+    let clock = now;
+    const nowSpy = vi.spyOn(Date, 'now').mockImplementation(() => (clock += 1));
+    try {
+      await seedStore([
+        storedEntry('expired', 'older than the window', now - 30 * DAY_MS),
+        storedEntry('recent', 'inside the window', now - 60_000),
+      ]);
 
-    await logWrites(WRITES_BETWEEN_PRUNES, 'after-expiry');
-    await waitFor(
-      async () => !(await readStoredIds()).includes('expired'),
-      'the retention window to be applied'
-    );
+      await logWrites(WRITES_BETWEEN_PRUNES, 'after-expiry');
+      await vi.waitFor(
+        async () => expect(await readStoredIds()).not.toContain('expired'),
+        { timeout: 5_000 }
+      );
 
-    const remaining = await readStoredIds();
-    expect(remaining).toContain('recent');
-    expect(remaining).toHaveLength(WRITES_BETWEEN_PRUNES + 1);
+      const remaining = await readStoredIds();
+      expect(remaining).toContain('recent');
+      expect(remaining).toHaveLength(WRITES_BETWEEN_PRUNES + 1);
+    } finally {
+      nowSpy.mockRestore();
+    }
   });
 });

@@ -20,10 +20,10 @@ import {
   type WeightUnit,
 } from '../../domain/models';
 
-const FILTER_CONTROL = 'min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)] whitespace-nowrap';
+const FILTER_CONTROL = 'min-h-[44px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)] whitespace-nowrap';
 const FILTER_HELP_ID = 'growth-filter-help';
 
-export interface GrowthAnimalPickerProps {
+interface GrowthAnimalPickerProps {
   speciesProfile: SpeciesProfile;
   selectedAnimalIds: string[];
   selectedIdSet: Set<string>;
@@ -65,7 +65,7 @@ export function GrowthAnimalPicker(props: GrowthAnimalPickerProps): ReactElement
   } = props;
   return (
             <div className="space-y-2">
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="text-xs font-semibold text-[var(--workspace-muted)]">
                   Select {speciesProfile.name}s to Compare ({selectedAnimalIds.length}/8)
                 </h3>
@@ -73,7 +73,8 @@ export function GrowthAnimalPicker(props: GrowthAnimalPickerProps): ReactElement
                   <button
                     type="button"
                     onClick={() => applyPresetSelection('clear')}
-                    className="text-[11px] font-medium text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] underline"
+                    style={{ whiteSpace: 'nowrap' }}
+                    className="text-[11px] font-medium text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] underline inline-flex items-center justify-center min-h-[44px] min-w-[44px]"
                   >
                     Clear Selection
                   </button>
@@ -136,7 +137,7 @@ export function GrowthAnimalPicker(props: GrowthAnimalPickerProps): ReactElement
                     placeholder="Filter name, ID, breed..."
                     value={animalSearch}
                     onChange={(e) => setAnimalSearch(e.target.value)}
-                    className="w-full min-h-[36px] pl-8 pr-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
+                    className="w-full min-h-[44px] pl-8 pr-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
                   />
                 </div>
                 <select
@@ -146,7 +147,7 @@ export function GrowthAnimalPicker(props: GrowthAnimalPickerProps): ReactElement
                   onChange={(e) =>
                     setAnimalSexFilter(e.target.value as 'all' | 'Male' | 'Female')
                   }
-                  className="min-h-[36px] px-2 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
+                  className="min-h-[44px] px-2 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
                 >
                   <option value="all">All Sexes</option>
                   <option value="Male">{speciesProfile.maleLabel}</option>
@@ -154,7 +155,7 @@ export function GrowthAnimalPicker(props: GrowthAnimalPickerProps): ReactElement
                 </select>
               </div>
 
-              <label className="inline-flex items-center gap-1.5 text-[11px] text-[var(--workspace-muted)] cursor-pointer">
+              <label className="inline-flex items-center gap-1.5 min-h-[44px]! text-[11px] text-[var(--workspace-muted)] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={includeArchivedAnimals}
@@ -164,13 +165,13 @@ export function GrowthAnimalPicker(props: GrowthAnimalPickerProps): ReactElement
                 Include Archived / Sold / Past Stock
               </label>
 
-              <div className="max-h-64 overflow-y-auto divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-xl bg-[var(--workspace-canvas)] scrollbar-themed">
+              <div className="max-h-64 overflow-y-auto overflow-x-hidden divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-xl bg-[var(--workspace-canvas)] scrollbar-themed">
                 {candidateAnimals.length === 0 ? (
                   <div className="p-4 text-xs text-[var(--workspace-muted)] text-center">
                     {animals.length === 0
                       ? `No ${speciesProfile.name.toLowerCase()}s in your herd yet. Add one in the Herd Registry to compare growth.`
                       : growthPickerFilterActive
-                        ? `No ${speciesProfile.name.toLowerCase()} records match this filter.`
+                        ? `No ${speciesProfile.name.toLowerCase()} records match this filter. Clear the search or choose All Sexes to see every ${speciesProfile.name.toLowerCase()}.`
                         : `No active ${speciesProfile.name.toLowerCase()} records to compare yet. Turn on Include Archived / Sold / Past Stock or add one in the Herd Registry.`}
                   </div>
                 ) : (
@@ -186,13 +187,13 @@ export function GrowthAnimalPicker(props: GrowthAnimalPickerProps): ReactElement
                     return (
                       <label
                         key={a.id}
-                        className={`flex items-center justify-between gap-2 px-3 py-2 text-xs cursor-pointer transition-colors ${
+                        className={`flex items-center justify-between gap-2 min-h-[44px] px-3 py-2 text-xs cursor-pointer transition-colors ${
                           isSelected
                             ? 'bg-[var(--workspace-sage-tint)]/65'
                             : 'hover:bg-[var(--workspace-subtle)]/40'
                         }`}
                       >
-                        <div className="flex items-center gap-2 min-w-0">
+                        <div className="flex flex-1 items-center gap-2 min-w-0">
                           <input
                             type="checkbox"
                             checked={isSelected}
@@ -207,7 +208,7 @@ export function GrowthAnimalPicker(props: GrowthAnimalPickerProps): ReactElement
                             />
                           )}
                           <div className="min-w-0">
-                            <div className="font-medium truncate">{a.name}</div>
+                            <div className="font-medium break-words">{a.name}</div>
                             <div className="text-[10.5px] text-[var(--workspace-muted)] truncate">
                               {a.tattoo ? `${a.tattoo} · ` : ''}
                               {formatSexForSpecies(a.sex, speciesProfile)}

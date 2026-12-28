@@ -49,16 +49,6 @@ export interface DocCheckSpec {
 
 const DOC_CHECKS: readonly DocCheckSpec[] = [
   {
-    id: 'check:doc-claims',
-    command: 'npm run check:doc-claims',
-    args: ['run', '--silent', 'check:doc-claims'],
-  },
-  {
-    id: 'verify:agent-doc-links',
-    command: 'npm run verify:agent-doc-links',
-    args: ['run', '--silent', 'verify:agent-doc-links'],
-  },
-  {
     id: 'audit:docs',
     command: 'npm run audit:docs -- --check',
     args: ['run', '--silent', 'audit:docs', '--', '--check'],
@@ -138,7 +128,7 @@ function singleLine(text: string): string {
 /** Parse `npm run check:doc-claims`: `[check:doc-claims] file:line — kind claim "x": why`. */
 export function parseCheckDocClaims(status: number, out: string): DocCheckSummary {
   const id: DocCheckId = 'check:doc-claims';
-  const command = DOC_CHECKS[0].command;
+  const command = 'npm run check:doc-claims';
   const tag = '[check:doc-claims]';
   const findings: string[] = [];
   let verdict = '';
@@ -164,7 +154,7 @@ export function parseCheckDocClaims(status: number, out: string): DocCheckSummar
 /** Parse `npm run verify:agent-doc-links`: FAIL header plus `- file:line -> target — reason`. */
 export function parseAgentDocLinks(status: number, out: string): DocCheckSummary {
   const id: DocCheckId = 'verify:agent-doc-links';
-  const command = DOC_CHECKS[1].command;
+  const command = 'npm run verify:agent-doc-links';
   const tag = '[verify:agent-doc-links]';
   const findings: string[] = [];
   let verdict = '';
@@ -192,7 +182,7 @@ export function parseAgentDocLinks(status: number, out: string): DocCheckSummary
 /** Parse `npm run audit:docs -- --check`: section headings plus `- finding` lines and summary. */
 export function parseAuditDocs(status: number, out: string): DocCheckSummary {
   const id: DocCheckId = 'audit:docs';
-  const command = DOC_CHECKS[2].command;
+  const command = 'npm run audit:docs -- --check';
   const tag = '[audit:docs]';
   const findings: string[] = [];
   let verdict = '';

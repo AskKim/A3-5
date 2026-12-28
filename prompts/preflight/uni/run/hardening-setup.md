@@ -4,8 +4,8 @@
 **Last-Edited Timestamp:** 2026-12-01
 **Prompt Reusability:** Tuned to this repository (paths, live origins, sink budget); reuse elsewhere by
 replacing §2's inventories with the target tree's own measurements
-**Preflight Lifecycle:** `[FIRST-TIME-SINGLE-USE]` — Phase A of `prompts/preflight/uni/pf-launcher-uni.md`;
-retires via `AGENT_SKIP_LINE` once `docs/THREAT_MODEL.md` exists and is accurate
+**Preflight Lifecycle:** `[FIRST-TIME-SINGLE-USE]` — Phase A of `prompts/preflight/uni/pf-launcher.md`;
+recorded once per branch and version in `docs/preflight-state.json` once `docs/THREAT_MODEL.md` exists and is accurate; the launcher never rewrites itself
 
 - **Step ID:** hardening-setup
 - **Phase & Lifecycle:** Phase A (ai-studio / freebuff) \[FIRST-TIME-SINGLE-USE\]; static inspection only, needs no shell, browser or dev server

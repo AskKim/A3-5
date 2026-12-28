@@ -55,6 +55,8 @@ export interface SpeciesMigrationResult {
   splitParentLinksCount: number;
   /** Breedings left in the source species because one parent was migrated and the other parent was not. */
   splitBreedingsCount: number;
+  /** Linked records whose secondary link (breeding, feed batch, cage, youth book) stayed in another species. */
+  splitLinkedRecordsCount: number;
   /** Total records of any type remaining in `sourceSpecies` after this migration. */
   remainingSourceRecordsCount: number;
   /** Animals remaining in `sourceSpecies` after this migration. */
@@ -414,10 +416,7 @@ export function migrateAnimalsToSpecies(
     const sireInTarget = !sire || isSameSpecies(sire.species, targetName);
     const damInTarget = !dam || isSameSpecies(dam.species, targetName);
 
-    if (
-      ((sireInTarget && damInTarget) || fullSpeciesBreeding) &&
-      !isSameSpecies(b.species, targetName)
-    ) {
+    if (sireInTarget && damInTarget && !isSameSpecies(b.species, targetName)) {
       breedingsMigrated++;
       migratedBreedingIds.add(b.id);
       return { ...b, species: targetName, _rev: bumpRecordRevision(b), updatedAt: ts };
@@ -434,10 +433,13 @@ export function migrateAnimalsToSpecies(
       t.linkedBreedingId && migratedBreedingIds.has(t.linkedBreedingId)
     );
     const fullSpeciesTask = isFullSpeciesFromSource(t.species);
-    if (
-      (linkedToMovedAnimal || linkedToMovedBreeding || fullSpeciesTask) &&
-      !isSameSpecies(t.species, targetName)
-    ) {
+    // Primary link decides: a chore for a staying animal stays, even if its breeding moved.
+    const taskMoves = t.linkedAnimalId
+      ? linkedToMovedAnimal
+      : t.linkedBreedingId
+        ? linkedToMovedBreeding
+        : fullSpeciesTask;
+    if (taskMoves && !isSameSpecies(t.species, targetName)) {
       tasksMigrated++;
       return { ...t, species: targetName, _rev: bumpRecordRevision(t), updatedAt: ts };
     }
@@ -458,7 +460,7 @@ export function migrateAnimalsToSpecies(
     const rawLabel = moved?.cageLocation.trim();
     if (!moved || !rawLabel) continue;
     const origSource = animalsToMove.find((a) => a.id === id)?.species || '';
-    movedCageLabelsBySource.set(`${origSource.toLowerCase()}::${rawLabel.toLowerCase()}`, {
+    movedCageLabelsBySource.set(`${origSource.trim().toLowerCase()}::${rawLabel.toLowerCase()}`, {
       sourceSpecies: origSource,
       label: rawLabel,
     });
@@ -466,19 +468,30 @@ export function migrateAnimalsToSpecies(
 
   const cagesToAppend: CageLocation[] = [];
   const nextCages: CageLocation[] = [];
+  // Cage id -> surviving target cage id, for feed allocations pointing at a deduped/moved cage.
+  const cageRemapToTarget = new Map<string, string>();
+  const targetCageIdByLabel = new Map(
+    snapshot.cages
+      .filter((c) => isSameSpecies(c.species, targetName))
+      .map((c) => [c.label.trim().toLowerCase(), c.id])
+  );
+  let splitLinkedRecordsCount = 0;
 
   for (const c of snapshot.cages) {
     const labelKey = c.label.trim().toLowerCase();
-    const pairKey = `${c.species.toLowerCase()}::${labelKey}`;
+    const pairKey = `${c.species.trim().toLowerCase()}::${labelKey}`;
     const fullSpeciesCage = isFullSpeciesFromSource(c.species) && !isSameSpecies(c.species, targetName);
 
     if (fullSpeciesCage) {
       if (!usedCageKeysInTarget.has(labelKey)) {
         usedCageKeysInTarget.add(labelKey);
+        targetCageIdByLabel.set(labelKey, c.id);
         cagesMigratedOrAdded++;
         nextCages.push({ ...c, species: targetName, _rev: bumpRecordRevision(c), updatedAt: ts });
       }
-      // If target already had a cage with identical label, omit the duplicate source cage cleanly
+      // Duplicate source cage is omitted; allocations pointing at it remap to the surviving cage.
+      const surviving = targetCageIdByLabel.get(labelKey);
+      if (surviving) cageRemapToTarget.set(c.id, surviving);
       continue;
     }
 
@@ -494,6 +507,8 @@ export function migrateAnimalsToSpecies(
 
     if (!stillUsedInSource && !usedCageKeysInTarget.has(labelKey)) {
       usedCageKeysInTarget.add(labelKey);
+      targetCageIdByLabel.set(labelKey, c.id);
+      cageRemapToTarget.set(c.id, c.id);
       cagesMigratedOrAdded++;
       nextCages.push({ ...c, species: targetName, _rev: bumpRecordRevision(c), updatedAt: ts });
       continue;
@@ -560,29 +575,60 @@ export function migrateAnimalsToSpecies(
     ? [...snapshot.speciesProfiles, targetProfile]
     : snapshot.speciesProfiles;
 
-  const nextLedgerEntries = (snapshot.ledgerEntries ?? []).map((le) => {
-    const linkedAnimalMoved = Boolean(le.linkedAnimalId && actuallyMovingIds.has(le.linkedAnimalId));
-    const linkedBreedingMoved = Boolean(le.linkedBreedingId && migratedBreedingIds.has(le.linkedBreedingId));
-    const fullSpecies = isFullSpeciesFromSource(le.species);
-    if ((linkedAnimalMoved || linkedBreedingMoved || fullSpecies) && !isSameSpecies(le.species, targetName)) {
-      return { ...le, species: targetName, _rev: bumpRecordRevision(le), updatedAt: ts };
-    }
-    return le;
-  });
+  // Primary-link rule for records naming both an animal and a breeding: the animal decides
+  // which species the record lives in; a disagreeing secondary link is counted as split so
+  // the keeper is told, instead of the record silently splitting its links either way.
+  const nextBreedingById = new Map(nextBreedings.map((b) => [b.id, b]));
+  const animalInTarget = (id?: string): boolean | null => {
+    if (!id) return null;
+    const a = nextAnimalById.get(id);
+    return a ? isSameSpecies(a.species, targetName) : null;
+  };
+  const breedingInTarget = (id?: string): boolean | null => {
+    if (!id) return null;
+    const b = nextBreedingById.get(id);
+    return b ? isSameSpecies(b.species, targetName) : null;
+  };
+  const moveByPrimaryLink = (
+    species: string,
+    animalId?: string,
+    breedingId?: string
+  ): boolean => {
+    if (isSameSpecies(species, targetName)) return false;
+    const aIn = animalInTarget(animalId);
+    const bIn = breedingInTarget(breedingId);
+    if (aIn !== null && bIn !== null && aIn !== bIn) splitLinkedRecordsCount++;
+    if (aIn !== null) return aIn;
+    if (bIn !== null) return bIn;
+    return isFullSpeciesFromSource(species);
+  };
 
-  const nextProcessingLogs = (snapshot.processingLogs ?? []).map((pl) => {
-    const linkedAnimalMoved = Boolean(pl.linkedAnimalId && actuallyMovingIds.has(pl.linkedAnimalId));
-    const linkedBreedingMoved = Boolean(pl.linkedBreedingId && migratedBreedingIds.has(pl.linkedBreedingId));
-    const fullSpecies = isFullSpeciesFromSource(pl.species);
-    if ((linkedAnimalMoved || linkedBreedingMoved || fullSpecies) && !isSameSpecies(pl.species, targetName)) {
-      return { ...pl, species: targetName, _rev: bumpRecordRevision(pl), updatedAt: ts };
-    }
-    return pl;
-  });
+  const nextLedgerEntries = (snapshot.ledgerEntries ?? []).map((le) =>
+    moveByPrimaryLink(le.species, le.linkedAnimalId, le.linkedBreedingId)
+      ? { ...le, species: targetName, _rev: bumpRecordRevision(le), updatedAt: ts }
+      : le
+  );
+
+  const nextProcessingLogs = (snapshot.processingLogs ?? []).map((pl) =>
+    moveByPrimaryLink(pl.species, pl.linkedAnimalId, pl.linkedBreedingId)
+      ? { ...pl, species: targetName, _rev: bumpRecordRevision(pl), updatedAt: ts }
+      : pl
+  );
 
   const nextYouthBooks = (snapshot.youthProjectBooks ?? []).map((yp) => {
-    const fullSpecies = isFullSpeciesFromSource(yp.species);
-    if (fullSpecies && !isSameSpecies(yp.species, targetName)) {
+    if (isSameSpecies(yp.species, targetName)) return yp;
+    const linkStates = [
+      ...yp.linkedAnimalIds.map((id) => animalInTarget(id)),
+      ...yp.linkedBreedingIds.map((id) => breedingInTarget(id)),
+    ].filter((v): v is boolean => v !== null);
+    const anyIn = linkStates.some(Boolean);
+    const anyOut = linkStates.some((v) => !v);
+    if (anyIn && anyOut) {
+      // Partial: the book (and its inventory values) stays whole in the source species.
+      splitLinkedRecordsCount++;
+      return yp;
+    }
+    if (anyIn || isFullSpeciesFromSource(yp.species)) {
       return { ...yp, species: targetName, _rev: bumpRecordRevision(yp), updatedAt: ts };
     }
     return yp;
@@ -601,23 +647,31 @@ export function migrateAnimalsToSpecies(
   });
 
   let feedAllocationsMigrated = 0;
+  const nextFeedBatchById = new Map(nextFeedBatches.map((fb) => [fb.id, fb]));
   const nextFeedAllocations = (snapshot.feedAllocations ?? []).map((fa) => {
-    const linkedBatchMoved = Boolean(fa.feedBatchId && migratedFeedBatchIds.has(fa.feedBatchId));
-    const linkedAnimalMoved = Boolean(
-      fa.targetType === 'animal' && fa.targetId && actuallyMovingIds.has(fa.targetId)
-    );
-    const linkedBreedingMoved = Boolean(
-      fa.targetType === 'litter' && fa.targetId && migratedBreedingIds.has(fa.targetId)
-    );
-    const fullSpecies = isFullSpeciesFromSource(fa.species);
-    if (
-      (linkedBatchMoved || linkedAnimalMoved || linkedBreedingMoved || fullSpecies) &&
-      !isSameSpecies(fa.species, targetName)
-    ) {
-      feedAllocationsMigrated++;
-      return { ...fa, species: targetName, _rev: bumpRecordRevision(fa), updatedAt: ts };
+    if (isSameSpecies(fa.species, targetName)) return fa;
+    const batch = fa.feedBatchId ? nextFeedBatchById.get(fa.feedBatchId) : undefined;
+    const batchInTarget = batch ? isSameSpecies(batch.species, targetName) : null;
+    const cageRemap =
+      fa.targetType === 'cage' && fa.targetId ? cageRemapToTarget.get(fa.targetId) : undefined;
+    let targetIn: boolean | null = null;
+    if (cageRemap) targetIn = true;
+    else if (fa.targetType === 'animal') targetIn = animalInTarget(fa.targetId);
+    else if (fa.targetType === 'litter') targetIn = breedingInTarget(fa.targetId);
+    const moves =
+      targetIn !== null ? targetIn : batchInTarget !== null ? batchInTarget : isFullSpeciesFromSource(fa.species);
+    if (targetIn !== null && batchInTarget !== null && targetIn !== batchInTarget) {
+      splitLinkedRecordsCount++;
     }
-    return fa;
+    if (!moves) return fa;
+    feedAllocationsMigrated++;
+    return {
+      ...fa,
+      ...(cageRemap ? { targetId: cageRemap } : {}),
+      species: targetName,
+      _rev: bumpRecordRevision(fa),
+      updatedAt: ts,
+    };
   });
 
   const nextClientContacts = (snapshot.clientContacts ?? []).map((cc) => {
@@ -639,15 +693,11 @@ export function migrateAnimalsToSpecies(
     return wl;
   });
 
-  const nextAnimalReservations = (snapshot.animalReservations ?? []).map((ar) => {
-    const linkedAnimalMoved = Boolean(ar.animalId && actuallyMovingIds.has(ar.animalId));
-    const linkedBreedingMoved = Boolean(ar.breedingId && migratedBreedingIds.has(ar.breedingId));
-    const fullSpecies = isFullSpeciesFromSource(ar.species);
-    if ((linkedAnimalMoved || linkedBreedingMoved || fullSpecies) && !isSameSpecies(ar.species, targetName)) {
-      return { ...ar, species: targetName, _rev: bumpRecordRevision(ar), updatedAt: ts };
-    }
-    return ar;
-  });
+  const nextAnimalReservations = (snapshot.animalReservations ?? []).map((ar) =>
+    moveByPrimaryLink(ar.species, ar.animalId, ar.breedingId)
+      ? { ...ar, species: targetName, _rev: bumpRecordRevision(ar), updatedAt: ts }
+      : ar
+  );
 
   const nextWoolHarvests = (snapshot.woolHarvests ?? []).map((wh) => {
     const linkedAnimalMoved = Boolean(wh.animalId && actuallyMovingIds.has(wh.animalId));
@@ -666,12 +716,32 @@ export function migrateAnimalsToSpecies(
     return ml;
   });
 
+  const journalToAppend: typeof snapshot.journalEntries = [];
   const nextJournalEntries = (snapshot.journalEntries ?? []).map((je) => {
-    const linkedAnimalMoved = Boolean(
-      je.linkedAnimalIds?.some((id) => actuallyMovingIds.has(id))
-    );
-    const fullSpecies = isFullSpeciesFromSource(je.species);
-    if ((linkedAnimalMoved || fullSpecies) && !isSameSpecies(je.species, targetName)) {
+    if (isSameSpecies(je.species, targetName)) return je;
+    const linked = je.linkedAnimalIds ?? [];
+    const movedIds = linked.filter((id) => animalInTarget(id) === true);
+    const stayingIds = linked.filter((id) => animalInTarget(id) === false);
+    if (movedIds.length > 0 && stayingIds.length > 0) {
+      // Split like shows: each species keeps the note naming only its own animals.
+      splitLinkedRecordsCount++;
+      journalToAppend.push({
+        ...je,
+        id: generateUuid(),
+        species: targetName,
+        linkedAnimalIds: movedIds,
+        _rev: 1,
+        createdAt: ts,
+        updatedAt: ts,
+      });
+      return {
+        ...je,
+        linkedAnimalIds: stayingIds,
+        _rev: bumpRecordRevision(je),
+        updatedAt: ts,
+      };
+    }
+    if (movedIds.length > 0 || isFullSpeciesFromSource(je.species)) {
       return { ...je, species: targetName, _rev: bumpRecordRevision(je), updatedAt: ts };
     }
     return je;
@@ -718,7 +788,7 @@ export function migrateAnimalsToSpecies(
     animalReservations: nextAnimalReservations,
     woolHarvests: nextWoolHarvests,
     mileageLogs: nextMileageLogs,
-    journalEntries: nextJournalEntries,
+    journalEntries: [...nextJournalEntries, ...journalToAppend],
     judgeClubs: nextJudgeClubs,
     judgeAssignments: nextJudgeAssignments,
     judgeExpenses: nextJudgeExpenses,
@@ -747,6 +817,7 @@ export function migrateAnimalsToSpecies(
     createdTargetProfile,
     splitParentLinksCount,
     splitBreedingsCount,
+    splitLinkedRecordsCount,
     remainingSourceRecordsCount,
     remainingSourceAnimalsCount,
   };

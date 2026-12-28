@@ -14,15 +14,37 @@
 
 import type { Database } from 'sql.js';
 
-/** Runs `work` inside one transaction, rolling back before rethrowing on failure. */
+let savepointSeq = 0;
+
+/**
+ * Runs `work` inside one transaction, rolling back before rethrowing on failure.
+ *
+ * Nested calls join through a SAVEPOINT instead of failing on a second BEGIN:
+ * an entity save wraps its whole mutation in one envelope (batch 11), and the
+ * batch writers inside it keep their own all-or-nothing boundary. An inner
+ * failure rolls back only the inner work; the outer envelope decides the rest.
+ */
 export function runSqliteTransaction(db: Database, work: (txDb: Database) => void): void {
-  db.run('BEGIN TRANSACTION;');
+  let savepoint: string | null = null;
+  try {
+    db.run('BEGIN TRANSACTION;');
+  } catch {
+    // Already inside a transaction: join it through a savepoint instead.
+    savepointSeq += 1;
+    savepoint = `pedigree_tx_${savepointSeq}`;
+    db.run(`SAVEPOINT ${savepoint};`);
+  }
   try {
     work(db);
-    db.run('COMMIT;');
+    db.run(savepoint ? `RELEASE ${savepoint};` : 'COMMIT;');
   } catch (e) {
     try {
-      db.run('ROLLBACK;');
+      if (savepoint) {
+        db.run(`ROLLBACK TO ${savepoint};`);
+        db.run(`RELEASE ${savepoint};`);
+      } else {
+        db.run('ROLLBACK;');
+      }
     } catch {
       // Ignore rollback error so root exception surfaces cleanly
     }

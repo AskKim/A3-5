@@ -11,26 +11,9 @@
  * Mounted by `AnimalEditorSpeciesFields`, which gates it on `isAppRouteEnabled('cages')`.
  * `MODULE_MOUNTED_PANELS.cages` stubs this file out of the keeper build while hidden.
  */
-import React from 'react';
 import { AlertTriangle } from 'lucide-react';
-import type {
-  CageAssignmentCapacityWarning,
-  CageOccupancyEvaluation,
-} from '../../domain/alerts';
-import type { CageLocation } from '../../domain/models';
-
-interface AnimalEditorCageFieldProps {
-  baseId: string;
-  speciesCages: CageLocation[];
-  cagesOccupancySummary: ReturnType<typeof import('../../domain/alerts').evaluateSpeciesCagesOccupancy>;
-  matchedCageEval: CageOccupancyEvaluation | null;
-  liveCageCapacityWarning: CageAssignmentCapacityWarning | null;
-  cageLocation: string;
-  setCageLocation: React.Dispatch<React.SetStateAction<string>>;
-  setPendingCapacityWarning: React.Dispatch<
-    React.SetStateAction<CageAssignmentCapacityWarning | null>
-  >;
-}
+import { FIELD_INPUT_MONO_CLASS, FIELD_LABEL_CLASS } from './animalEditorClasses';
+import type { AnimalEditorCageFieldProps } from './AnimalEditorCageFieldPluginProps';
 
 export function AnimalEditorCageField({
   baseId,
@@ -46,7 +29,7 @@ export function AnimalEditorCageField({
     <div>
       <label
         htmlFor={`${baseId}-cage`}
-        className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
+        className={FIELD_LABEL_CLASS}
       >
         Cage / Pen Location
       </label>
@@ -60,7 +43,7 @@ export function AnimalEditorCageField({
           setCageLocation(e.target.value);
           setPendingCapacityWarning(null);
         }}
-        className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono"
+        className={FIELD_INPUT_MONO_CLASS}
       />
       <datalist id="cage-suggestions">
         {speciesCages.map((c) => {

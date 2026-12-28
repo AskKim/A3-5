@@ -67,7 +67,7 @@ export function GeneticsBreakdownSection(props: GeneticsBreakdownSectionProps) {
                     Projected Offspring Inbreeding Coefficient
                   </div>
                   <div className="font-mono text-3xl font-semibold tabular-nums mt-0.5">
-                    {coiAnalysis.coiPercent.toFixed(2)}%
+                    {coiAnalysis.hasPedigreeCycle ? '—' : `${coiAnalysis.coiPercent.toFixed(2)}%`}
                   </div>
                   <div
                     role={coiAnalysis.hasPedigreeCycle ? 'alert' : undefined}
@@ -103,7 +103,9 @@ export function GeneticsBreakdownSection(props: GeneticsBreakdownSectionProps) {
                     Shared Ancestor Path Contributions
                   </h3>
                   <span className="text-[11px] text-[var(--workspace-muted)]">
-                    Evaluated to depth of 8 generations
+{coiAnalysis.breakdownTruncated
+                      ? 'Evaluated to depth of 8 generations — deeper shared ancestors may be missing from this breakdown'
+                      : 'Evaluated to depth of 8 generations'}
                   </span>
                 </div>
                 <div className="divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-xl text-xs">
@@ -293,18 +295,18 @@ export function GeneticsBreakdownSection(props: GeneticsBreakdownSectionProps) {
                       >
                         <div className="min-w-0">
                           {ph.sexGroup && (
-                            <span className="font-mono text-[11px] text-[var(--workspace-slate)] mr-1.5">
+                            <><span className="font-mono text-[11px] text-[var(--workspace-slate)]">
                               [{ph.sexGroup}]
-                            </span>
+                            </span>{' '}</>
                           )}
-                          <span className="font-medium">{ph.label}</span>
-                          <span className="font-mono text-[var(--workspace-muted)] ml-2">
+                          <span className="font-medium">{ph.label}</span>{' '}
+                          <span className="font-mono text-[var(--workspace-muted)]">
                             {ph.genotypeSummary}
                           </span>
                           {ph.hasUnknownCarrier && (
-                            <span className="text-[11px] text-[var(--workspace-terracotta)] ml-2">
+                            <>{' '}<span className="text-[11px] text-[var(--workspace-terracotta)]">
                               (provisional &lsquo;_&rsquo;)
-                            </span>
+                            </span></>
                           )}
                         </div>
                         <span className="font-mono font-semibold tabular-nums shrink-0">

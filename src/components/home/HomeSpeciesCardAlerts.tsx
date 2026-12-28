@@ -8,7 +8,7 @@
  * Presentational alert block of `HomeSpeciesCard`: the screen still computes every alert row, and the JSX here is cut out of the card unchanged.
  */
 
-import { AlertCircle, AlertTriangle, Baby, ShieldAlert, StickyNote, X } from 'lucide-react';
+import { AlertCircle, AlertTriangle, Baby, ShieldAlert, X } from 'lucide-react';
 import React from 'react';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 import { formatSystemTaskTitle } from '../../domain/calendarExport';
@@ -41,7 +41,7 @@ export function HomeSpeciesCardAlerts(
   onIgnoreTaskAlerts: HomeSpeciesScreenProps['onIgnoreTaskAlerts'],
   onOpenWithdrawalHerd: HomeSpeciesScreenProps['onOpenWithdrawalHerd'] | undefined,
   onDismissWithdrawalAlert: HomeSpeciesScreenProps['onDismissWithdrawalAlert'] | undefined,
-  onDismissMemoAlert: HomeSpeciesScreenProps['onDismissMemoAlert'] | undefined,
+  _onDismissMemoAlert: HomeSpeciesScreenProps['onDismissMemoAlert'] | undefined,
 ): React.ReactElement {
   const {
     sp,
@@ -52,7 +52,7 @@ export function HomeSpeciesCardAlerts(
     arrivingAlert,
     attentionAlert,
     withdrawalAlert,
-    memoAlert,
+
     cagesOccupancy,
   } = row;
   return (
@@ -135,15 +135,15 @@ export function HomeSpeciesCardAlerts(
                                 : pluralizeSpeciesLabel(damWord)}{' '}
                               Due Soon
                             </div>
-                            <div className={ALERT_TEXT}>
-                              {arrivingAlert.items
-                                .slice(0, 2)
-                                .map((item) => `${item.breeding.damName} (${item.timingLabel})`)
-                                .join(' · ')}
-                              {arrivingAlert.items.length > 2
-                                ? ` +${arrivingAlert.items.length - 2} more`
-                                : ''}
-                            </div>
+                            <ul className="mt-1 space-y-0.5 border-l-2 border-[var(--workspace-sage)]/60 pl-2 text-[11px] text-[var(--workspace-muted)]">
+                              {arrivingAlert.items.slice(0, 2).map((item) => (
+                                <li key={item.breeding.id} className="truncate">
+                                  <span className="font-semibold text-[var(--workspace-ink)]">{item.breeding.damName}</span>
+                                  {' — '}{item.timingLabel}
+                                </li>
+                              ))}
+                              {arrivingAlert.items.length > 2 ? <li>+{arrivingAlert.items.length - 2} more</li> : null}
+                            </ul>
                           </div>
                         </div>
                         <button
@@ -151,7 +151,7 @@ export function HomeSpeciesCardAlerts(
                           onClick={() => onOpenSpecies(sp.name, 'breeding')}
                           className="min-h-[32px] px-2.5 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold whitespace-nowrap shrink-0"
                         >
-                          View Breeding Record
+                          View Breeding
                         </button>
                       </div>
                     </div>
@@ -248,98 +248,89 @@ export function HomeSpeciesCardAlerts(
                           className={ALERT_ICON}
                           aria-hidden="true"
                         />
-                        <div className="min-w-0">
-                          <div className={ALERT_TITLE}>
-                            {dueTasks.length} Due / Overdue Task
-                            {dueTasks.length === 1 ? '' : 's'}
-                          </div>
-                          <div className={ALERT_TEXT}>
-                            {dueTasks
-                              .slice(0, 2)
-                              .map((t) => {
-                                const linkedAnimal = t.linkedAnimalId
-                                  ? snapshot.animals.find((a) => a.id === t.linkedAnimalId)
-                                  : undefined;
-                                const status = linkedAnimalStatusLabel(linkedAnimal);
-                                const label = formatSystemTaskTitle(
-                                  t,
-                                  snapshot.settings.calendarSync,
-                                  {
-                                    animals: snapshot.animals,
-                                    breedings: snapshot.breedings,
-                                    speciesProfiles: snapshot.speciesProfiles,
-                                  }
-                                );
-                                return status ? `${label} (${status})` : label;
-                              })
-                              .join(' · ')}
-                            {dueTasks.length > 2 ? ` +${dueTasks.length - 2} more` : ''}
-                          </div>
-                        </div>
-                      </div>
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => onOpenSpecies(sp.name, 'tasks')}
-                          className="min-h-[32px] px-2.5 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold whitespace-nowrap"
-                        >
-                          Do Tasks
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            onClearTaskAlertGroup(sp.name, dueAlert.groupSignature)
-                          }
-                          className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)] whitespace-nowrap"
-                        >
-                          Clear Alert
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => onIgnoreTaskAlerts(dueTaskIds)}
-                          className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] whitespace-nowrap"
-                        >
-                          Ignore Permanently
-                        </button>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Subtle Memo Pad Notes Reminder (closable; returns automatically when memo text is edited) */}
-                  {memoAlert.shouldShow && (
-                    <div className="hs-box p-2.5 rounded-xl bg-[var(--workspace-canvas)]/70 border border-[var(--workspace-border)] text-xs">
-                      <div className="hs-memo flex items-start justify-between gap-2">
-                        <div className={ALERT_ROW}>
-                          <StickyNote
-                            className="w-3.5 h-3.5 text-[var(--workspace-muted)] mt-0.5 shrink-0"
-                            aria-hidden="true"
-                          />
-                          <div className="min-w-0">
-                            <div className="font-medium text-[var(--workspace-ink)]">
-                              Memo Pad
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center justify-between gap-2 min-w-0">
+                            <div className={`${ALERT_TITLE} min-w-0 truncate`}>
+                              {dueTasks.length} Due / Overdue Task
+                              {dueTasks.length === 1 ? '' : 's'}
                             </div>
-                            <div className={ALERT_TEXT}>
-                              {memoAlert.previewText}
-                            </div>
+                            <button
+                              type="button"
+                              onClick={() => onOpenSpecies(sp.name, 'tasks')}
+                              aria-label={`Go to ${sp.name} tasks`}
+                              className="min-h-[28px] px-2.5 py-0.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-bold whitespace-nowrap shrink-0"
+                            >
+                              Tasks →
+                            </button>
                           </div>
-                        </div>
-                        <div className="hs-memo-actions flex items-center gap-1 shrink-0">
-                          <button
-                            type="button"
-                            onClick={() => onOpenSpecies(sp.name, 'memo')}
-                            className="min-h-[28px] px-2 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] whitespace-nowrap"
-                          >
-                            Open Memo Pad
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => onDismissMemoAlert?.(sp.name, memoAlert.signature)}
-                            title="Close memo reminder (reappears if memo pad is edited)"
-                            aria-label={`Close ${sp.name} memo reminder`}
-                            className="min-h-[28px] min-w-[28px] rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-center"
-                          >
-                            <X className="w-3.5 h-3.5" aria-hidden="true" />
-                          </button>
+                          {/* One line per task on mobile: the animal matters most, so it leads
+                              and never truncates first; the (possibly keeper-written, wildly
+                              long) task title takes the ellipsis. Animal shows by ear number
+                              when the keeper's calendar setting says so, else by name. */}
+                          <div className="mt-1 space-y-0.5 border-l-2 border-[var(--workspace-terracotta)]/70 pl-2 text-[11px] text-[var(--workspace-muted)]">
+                            {dueTasks.slice(0, 2).map((t) => {
+                              const linkedAnimal = t.linkedAnimalId
+                                ? snapshot.animals.find((a) => a.id === t.linkedAnimalId)
+                                : undefined;
+                              const status = linkedAnimalStatusLabel(linkedAnimal);
+                              const label = formatSystemTaskTitle(
+                                t,
+                                snapshot.settings.calendarSync,
+                                {
+                                  animals: snapshot.animals,
+                                  breedings: snapshot.breedings,
+                                  speciesProfiles: snapshot.speciesProfiles,
+                                }
+                              );
+                              const cal = snapshot.settings.calendarSync;
+                              const ear = (linkedAnimal?.tattoo || '').trim();
+                              let animalToken =
+                                cal?.includeAnimalName === false && ear
+                                  ? ear
+                                  : (linkedAnimal?.name || t.linkedAnimalName || '').trim();
+                              const prefix = (sp.defaultAnimalPrefix || '').trim();
+                              if (
+                                animalToken &&
+                                cal?.includeAnimalPrefix === false &&
+                                prefix &&
+                                animalToken.toLowerCase().startsWith(prefix.toLowerCase())
+                              ) {
+                                animalToken = animalToken.slice(prefix.length).trim();
+                              }
+                              let shortTitle = label;
+                              for (const raw of [linkedAnimal?.name, t.linkedAnimalName, ear]) {
+                                if (raw?.trim()) {
+                                  shortTitle = shortTitle.split(raw.trim()).join(' ');
+                                }
+                              }
+                              shortTitle = shortTitle
+                                .replace(/\s+/g, ' ')
+                                .replace(/^[\s:·—-]+|[\s:·—-]+$/g, '')
+                                .trim();
+                              const full = status ? `${label} (${status})` : label;
+                              return (
+                                <div
+                                  key={t.id}
+                                  title={full}
+                                  className="flex items-baseline gap-1.5 whitespace-nowrap overflow-hidden"
+                                >
+                                  {animalToken && (
+                                    <span className="font-semibold text-[var(--workspace-ink)] shrink-0 max-w-[60%] truncate">
+                                      {animalToken}
+                                      {status ? ` (${status})` : ''}
+                                    </span>
+                                  )}
+                                  <span className="min-w-0 truncate">
+                                    {animalToken && shortTitle ? '— ' : ''}
+                                    {shortTitle || (!animalToken ? label : '')}
+                                  </span>
+                                </div>
+                              );
+                            })}
+                            {dueTasks.length > 2 ? (
+                              <div>+{dueTasks.length - 2} more</div>
+                            ) : null}
+                          </div>
                         </div>
                       </div>
                     </div>

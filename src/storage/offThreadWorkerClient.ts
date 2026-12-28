@@ -27,6 +27,7 @@ import type {
 import {
   type WorkspaceSnapshot,
   type WorkspaceSettings,
+  generateUuid,
   getCoreClockSkewMs,
   nowEpochMs,
 } from '../domain/models';
@@ -168,8 +169,7 @@ function getOrCreateWorker(): Worker | null {
       }
       scheduleIdleTerminateIfEmpty();
     };
-    worker.onerror = (ev) => {
-      const message = ev?.message || 'Web Worker runtime failure';
+    const handleWorkerFailure = (message: string) => {
       consecutiveWorkerFailures++;
       if (consecutiveWorkerFailures >= MAX_TRANSIENT_WORKER_FAILURES) {
         workerDisabled = true;
@@ -182,6 +182,13 @@ function getOrCreateWorker(): Worker | null {
         }`,
       });
       rejectAndResetWorker(message);
+    };
+    worker.onerror = (ev) => {
+      handleWorkerFailure(ev?.message || 'Web Worker runtime failure');
+    };
+    worker.onmessageerror = () => {
+      // A reply that cannot be deserialized would otherwise hang the job to timeout.
+      handleWorkerFailure('Archive worker reply could not be read (messageerror)');
     };
     activeWorker = worker;
     return worker;
@@ -210,7 +217,7 @@ function runInWorker<TResult>(
   const worker = getOrCreateWorker();
   if (!worker) return null;
 
-  const id = `job-${++jobCounter}-${nowEpochMs().toString(36)}`;
+  const id = `job-${++jobCounter}-${nowEpochMs().toString(36)}-${generateUuid().slice(0, 8)}`;
   const payload: ArchiveWorkerRequest = {
     ...buildPayload(id),
     clockSkewMs: getCoreClockSkewMs(),
@@ -221,6 +228,10 @@ function runInWorker<TResult>(
       // Do NOT delete this job first: `rejectAndResetWorker` is what rejects every pending job, so
       // removing the timed-out one here leaves its promise unsettled forever and the caller's
       // spinner up for good. It terminates the worker and rejects this job with the same reason.
+      consecutiveWorkerFailures++;
+      if (consecutiveWorkerFailures >= MAX_TRANSIENT_WORKER_FAILURES) {
+        workerDisabled = true;
+      }
       rejectAndResetWorker(
         'Archive operation timed out in background worker. Try a smaller batch or ZIP.'
       );
@@ -284,6 +295,7 @@ async function runStreamedZipMainThreadFallback(
         binderCount: staged.meta.binderCount,
         totalImageBinaryBytes: staged.meta.totalImageBinaryBytes,
         skippedPhotoCount: staged.meta.skippedPhotoCount,
+        oversizeWarning: staged.meta.oversizeWarning ?? null,
       };
     }
   }
@@ -309,6 +321,7 @@ async function runStreamedZipMainThreadFallback(
     binderCount: meta.binderCount,
     totalImageBinaryBytes: meta.totalImageBinaryBytes,
     skippedPhotoCount: meta.skippedPhotoCount,
+    oversizeWarning: meta.oversizeWarning ?? null,
   };
 }
 
@@ -457,18 +470,10 @@ export async function parseExternalImportOffThread(
   return getPlatformImporterById(platformId).parse(inputs, lightSnapshot, options);
 }
 
-/** Builds the diagnostic support bundle off the main thread. */
+/** Builds the diagnostic support bundle after yielding, keeping its report text out of the archive worker. */
 export async function buildSupportBundleZipOffThread(
   params: SupportBundleBuildParams
 ): Promise<SupportBundleBuildResult> {
-  const workerPromise = runInWorker<SupportBundleBuildResult>((id) => ({
-    id,
-    kind: 'buildSupportBundleZip',
-    params,
-  }));
-  if (workerPromise) {
-    return workerPromise;
-  }
   await yieldToUiFrame();
   const { buildSupportBundleZipArchive } = await import('../domain/supportBundle');
   return buildSupportBundleZipArchive(params);

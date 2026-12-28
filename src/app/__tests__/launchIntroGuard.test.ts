@@ -55,7 +55,8 @@ function runIntroGuard(): void {
 
 /** Lets jsdom deliver the MutationObserver records for the mutations just made. */
 async function settle(): Promise<void> {
-  await new Promise((resolve) => setTimeout(resolve, 0));
+  await Promise.resolve();
+  await Promise.resolve();
 }
 
 function introPanel(): Element | null {

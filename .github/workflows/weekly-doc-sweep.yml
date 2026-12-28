@@ -1,9 +1,8 @@
 # SPDX-FileCopyrightText: 2024-2026 AskKim
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
-# PART 1 — FOR HUMANS: Runs once a week on the newest `main`: runs the full doc checks
-#   (`check:doc-claims`, `verify:agent-doc-links` and `audit:docs -- --check`) over the whole tree
-#   instead of Nightly Upkeep's one-of-28 slice per night, and writes the findings with file paths
+# PART 1 — FOR HUMANS: Runs once a week on the newest `main`: runs `audit:docs -- --check` over
+#   the whole tree and writes the findings with file paths
 #   to one rolling GitHub issue labelled `weekly-doc-sweep`. A clean run updates the same issue
 #   with a short clean result. It never edits a repository file, never pushes to `main` and never
 #   opens a pull request.

@@ -36,6 +36,7 @@ import { downloadTextFile } from '@utils/webFileActions';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 import type { SyncOperation } from '../../domain/syncOutbox';
 import type { SnapshotWritePatch } from './snapshotWritePatch';
+import type { ReloadSelections } from './snapshotReloadDeps';
 
 /** Capabilities every slice shares. */
 export interface SliceCorePorts {
@@ -48,7 +49,7 @@ export interface SliceCorePorts {
   recordOutboxOps: (operations: SyncOperation[]) => Promise<void>;
   reloadFromAdapter: (patch?: SnapshotWritePatch) => Promise<void>;
   notify: (message: string) => void;
-  reportPersistenceFailure: (action: string, error: unknown) => void;
+  reportPersistenceFailure: (action: string, error: unknown, options?: { partial?: boolean }) => void;
 }
 
 /** The keys `createSliceCorePorts` owns; a slice must not be asked to supply one itself. */
@@ -159,6 +160,9 @@ export interface SliceRestorePorts {
   clearPhotoCache: () => void;
   clearLocalSyncAndBackupReminderState: () => Promise<void>;
   clearWipedRecoveryContext: () => void;
+  getActiveSpeciesName: () => string;
+  setActiveSpeciesName: (name: string) => void;
+  getSelection?: () => ReloadSelections;
   refreshVaultAndColdStore: () => Promise<void>;
 }
 

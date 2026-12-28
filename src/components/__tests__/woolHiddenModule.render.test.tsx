@@ -156,7 +156,7 @@ describe('WOOL-HIDE-1 — wool activity behind its own hidden module', () => {
     const activeData = renderHerd();
     // Let any lazy chunk settle: on the old tree the real panel mounted here.
     await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 50));
+      for (let tick = 0; tick < 5; tick += 1) await Promise.resolve();
     });
 
     expect(screen.queryByText(/Wool \/ Fiber Harvests/i)).toBeNull();

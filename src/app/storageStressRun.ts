@@ -55,6 +55,24 @@ interface StressRunRowIds {
   readonly profileIds: readonly string[];
 }
 
+/** The live reader's per-collection row cap, repeated here so this pure module imports no storage code. */
+const MAX_STRESS_COLLECTION_ROWS = 25_000;
+
+function assertStressRunWithinReadLimits(dataset: StorageStressRowSet): void {
+  const collections: ReadonlyArray<readonly [string, number]> = [
+    ['animals', dataset.animals.length],
+    ['breedings', dataset.breedings.length],
+    ['animal_photos', dataset.photos.length],
+  ];
+  for (const [table, count] of collections) {
+    if (count > MAX_STRESS_COLLECTION_ROWS) {
+      throw new Error(
+        `This herd's ${table} records (${count.toLocaleString('en-US')}) exceed the ${MAX_STRESS_COLLECTION_ROWS.toLocaleString('en-US')} per-collection limit, so it was not opened and nothing was changed. Download a backup or raw database file, then split the herd or remove old ${table} records.`
+      );
+    }
+  }
+}
+
 /**
  * Writes one dataset. Four writes at any size, so the cost of a row does not grow with the set.
  * Returns the rows written, which is the same total the page promised before the run.
@@ -67,6 +85,7 @@ export async function writeStressRun(
   dataset: StorageStressRowSet,
   onProgress?: StressRunProgress
 ): Promise<number> {
+  assertStressRunWithinReadLimits(dataset);
   let done = 0;
   const step = (rows: number) => {
     done += rows;

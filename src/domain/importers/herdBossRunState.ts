@@ -259,9 +259,21 @@ const registerLookupToken = (
       const clean = (token || '').trim().toLowerCase();
       if (!clean) return;
       const key = `${species.trim().toLowerCase()}::${clean}`;
-      if (overwrite || !animalLookup.has(key)) {
+      const existing = animalLookup.get(key);
+      if (existing === undefined) {
         animalLookup.set(key, animalId);
+      } else if (existing !== animalId && existing !== '') {
+        // Two animals answer to this token: mark it ambiguous (empty) so a
+        // parent/weight/photo reference is left unlinked instead of silently
+        // attaching to whichever row registered last.
+        animalLookup.set(key, '');
+        if (overwrite) {
+          warnings.push(
+            `"${(token || "").trim()}" is shared by more than one ${species} in this import, so references to it were left unlinked — check which animal you meant.`
+          );
+        }
       }
+      void overwrite;
     };
 // Also index existing workspace animals so cross-archive or incremental imports can link to existing stock!
     for (const existingAnimal of existingSnapshot.animals) {
@@ -307,10 +319,13 @@ const resolveOrCreateAncestor = (
       const cleanRef = refRaw.trim();
       if (!cleanRef || /^(?:unknown|none|n\/a|na|null|-|0)$/i.test(cleanRef)) return '';
 
-      const existingId = animalLookup.get(`${species.toLowerCase()}::${cleanRef.toLowerCase()}`);
-      if (existingId && existingId !== disallowSelfId) {
-        return existingId;
+      const lookupKey = `${species.toLowerCase()}::${cleanRef.toLowerCase()}`;
+      const existingId = animalLookup.get(lookupKey);
+      if (existingId) {
+        // Self-reference is not a missing ancestor to synthesize.
+        return existingId === disallowSelfId ? '' : existingId;
       }
+      if (existingId === '') return ''; // ambiguous token: leave unlinked
 
       // Synthesize a clean Reference / Foundation Ancestor so zero pedigree history is lost
       const ancId = herdBossEntityId('ancestor', species, `${expectedSex}-${cleanRef}`);

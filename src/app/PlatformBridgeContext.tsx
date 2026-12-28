@@ -20,7 +20,7 @@ import {
 
 const PlatformBridgeContext = createContext<IPlatformBridge | null>(null);
 
-export interface PlatformBridgeProviderProps {
+interface PlatformBridgeProviderProps {
   bridge: IPlatformBridge;
   children: React.ReactNode;
 }

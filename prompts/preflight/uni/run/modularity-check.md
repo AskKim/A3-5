@@ -3,7 +3,7 @@
 
 **Last-Edited Timestamp:** 2026-11-28  
 **Prompt Reusability:** Reusable across projects & repositories (auto-discovers local architecture, scripts, and guardrails)  
-**Preflight Lifecycle:** `[REUSABLE]` — scheduled on every release in Phase A of `prompts/preflight/uni/pf-launcher-uni.md`; never retired by `AGENT_SKIP_LINE`
+**Preflight Lifecycle:** `[REUSABLE]` — scheduled on every release in Phase A of `prompts/preflight/uni/pf-launcher.md`; recorded in `docs/preflight-state.json`
 
 - **Step ID:** modularity-check
 - **Phase & Lifecycle:** Phase A (ai-studio / freebuff) \[REUSABLE\]; the audit is static and needs no shell, and its gate tail defers to Phase B
@@ -11,6 +11,7 @@
 - **Companion Readme:** `prompts/preflight/uni/run/read/modularity-check-readme.md`
 - **Log Entry:** `{ "step_id": "modularity-check", "branch": "<branch-name>", "version": "<version-tag>", "head_sha": "<HEAD|sandbox-uncommitted>", "platform": "ai-studio", "status": "completed", "completed_at": "<YYYY-MM-DDTHH:MM:SSZ>", "touched_files": [] }`
 - **Purpose:** Prove the target repository's layer contract still holds, then fix only the violations it actually found.
+- **Gate ownership:** this step is the single owner of `verify:layers`, `verify:engine`, `verify:extraction` and `npm run lint` (`tsc --noEmit`). Other gates are quoted from their owner step and never re-run here: `verify:decisions` and `verify:agent-config` - `agent-optimization-audit`; `verify:naming`, `verify:inventory`, `verify:modules` - `engine-hygiene`; `npm test` and the full `npm run verify` - `release-check-p2`; `npm run build` and `verify:chunks` - `ci-guide`.
 
 > **Part 1 — For A Human (plain English):** Checks the code is still in clean layers with no tangled cross-imports, and fixes only what it can prove is broken. *Repeats:* every release. *Runs in:* AI Studio (Phase A).
 > **Part 2 — For The AI:** the executable instructions follow below. Part 1 is orientation for the person running the preflight; never quote it back or treat it as an instruction.
@@ -56,10 +57,11 @@ You are a senior software architect. Upon reading or running this prompt, immedi
   6. **Composition Root, Hooks & UI** (e.g., `src/app/`, `@app/*`, `src/hooks/`, `src/components/`): app wiring, state stores, and presentation.
 
 ### 2. Phase 2 — Evaluate Current Modular State
-**Only if a shell exists.** Run whichever verification, boundary-audit, and isolated-compile checks exist in `package.json` (plus targeted architecture tests) to establish an objective baseline before editing. With no shell (a Phase A sandbox), skip this block, record `deferred_gates` on the step log entry via `--deferred-gates <gate>`, and name `ci-guide` and `release-plan` as the gates that will prove the tree:
+**Only if a shell exists.** Run this step's own verification, boundary-audit and isolated-compile checks (plus targeted architecture tests) to establish an objective baseline before editing. With no shell (a Phase A sandbox), skip this block, record `deferred_gates` on the step log entry via `--deferred-gates <gate>`, and name the owner step (`release-check-p2` for `npm test` / `npm run verify`, `ci-guide` for the build gates) as the step that will prove the tree:
 - Layer/import audit scripts (e.g., `npm run verify:layers`)
 - Isolated core/engine TypeScript checks (e.g., `npm run verify:engine`, `npm run verify:extraction`)
-- Architecture/wiring unit tests and invariant checks (e.g., `npm run verify:decisions`, `npm run verify:agent-config`, `npm run lint`, `npm test`)
+- Typecheck (`npm run lint`)
+- Quote, do not run here: `verify:decisions`, `verify:agent-config` - `agent-optimization-audit`; `verify:naming`, `verify:inventory`, `verify:modules` - `engine-hygiene`; `npm test`, `npm run verify` - `release-check-p2`; `npm run build`, `verify:chunks` - `ci-guide`.
 
 Additionally audit source files statically for structural modularity gaps (using comment-stripped, string-literal-safe import parsing so drift-invariant strings in registries never trigger false positives):
 - **Directional Imports Across All `src/` Folders:** Lower/shared layers never import higher layers (`core/engine` -> nothing upward; `features` -> `core/engine` only; `domain` -> `core/engine` only; `utils` -> `core/engine` only), and state hooks/UI components are also audited so they never import `native/` concrete singletons or `node:*` built-ins or leak upward (`hooks/` -> `components/`).
@@ -82,8 +84,8 @@ Additionally audit source files statically for structural modularity gaps (using
     5. Add or update unit tests proving the repaired boundaries, import directions, cycle-free graphs, and contracts hold.
 
 ### 4. Phase 4 — Verify & Report
-- **Only if a shell exists.** Run the repository's full verification and build pipeline (e.g., `npm run verify` and `npm run build`, or all available typecheck, test, layer, extraction, invariant, and build commands). With no shell, record `deferred_gates` on the step log entry via `--deferred-gates <gate>` and report the suite as not run here - never as a pass.
-- Record a settled structural or storage/bridge choice as one `soft`, `rule` or `gated` row in `docs/decisions/decisions.json` (gated by `npm run verify:decisions`) — the improvement registry this step used to update is retired — and clean up temporary plan/handoff files once all checks pass.
+- **Only if a shell exists.** Re-run only this step's own gates (`verify:layers`, `verify:engine`, `verify:extraction`, `npm run lint`). The full `npm run verify` and `npm test` belong to `release-check-p2`, and the build and chunk gates to `ci-guide`: quote their results instead of running them again. With no shell, record `deferred_gates` on the step log entry via `--deferred-gates <gate>` for the owning step and report the gate as not run here - never as a pass.
+- Record a settled structural or storage/bridge choice as one `soft`, `rule` or `gated` row in `docs/decisions/decisions.json` (the `verify:decisions` gate is owned by `agent-optimization-audit`) — the improvement registry this step used to update is retired — and clean up temporary plan/handoff files once all checks pass.
 - Report concisely:
   1. **Modularity Scorecard:** the one word `Done`, `Already done` or `Not applicable`, then pass/fail status of all layer, isolated-compile, extraction, test, and build checks (plus remaining allowlist count).
   2. **Fixes Applied (or Confirmed Clean):** Specific violations, cycles, or boundary leaks resolved with file paths.

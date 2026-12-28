@@ -21,12 +21,16 @@
  * once at import; a script that needs a non-default root calls `frameworkDir(layer, root)` instead.
  */
 
+import fs from 'node:fs';
 import path from 'node:path';
 
 /** The three trees that leave with the engine. `src/utils` travels as support, not as a package. */
 export const FRAMEWORK_LAYERS = Object.freeze(['engine', 'features', 'utils'] as const);
 
 export type FrameworkLayer = (typeof FRAMEWORK_LAYERS)[number];
+
+/** Command a fresh clone needs before any gate can read the engine submodule. */
+export const ENGINE_SUBMODULE_FIX = 'git submodule update --init packages/engine';
 
 /** Repository-relative root the framework trees hang under. Defaults to the `packages/engine/` submodule. */
 export function frameworkRoot(): string {
@@ -53,6 +57,24 @@ export const FRAMEWORK_ALIAS_DIRS: Readonly<Record<string, string>> = Object.fre
 
 /** Every framework tree, in the order the ledgers list them. */
 export const FRAMEWORK_DIRS: readonly string[] = Object.freeze([ENGINE_DIR, FEATURES_DIR, UTILS_DIR]);
+
+/** True when the engine submodule directory exists but holds no checked-out engine source. */
+export function isEngineSubmoduleMissing(root: string = process.cwd()): boolean {
+  const base = frameworkRoot();
+  if (!base) return false;
+  const engineDir = path.join(root, base, 'src', 'engine');
+  return !fs.existsSync(engineDir) || fs.readdirSync(engineDir).length === 0;
+}
+
+/** Stop a gate with one clear line when the engine submodule is not checked out. */
+export function requireEngineSubmodule(prefix: string, root: string = process.cwd()): void {
+  if (!isEngineSubmoduleMissing(root)) return;
+  const base = frameworkRoot().replace(/\/$/, '') || 'packages/engine';
+  console.error(
+    `${prefix} FAIL — ${base} is empty (the engine submodule is not checked out). Run: ${ENGINE_SUBMODULE_FIX}`
+  );
+  process.exit(1);
+}
 
 /** Whether a repository-relative path sits inside one of the framework trees. */
 export function isFrameworkPath(relPath: string): boolean {

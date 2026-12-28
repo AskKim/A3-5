@@ -2,16 +2,20 @@
 
 # Project & Work Order Rules
 
-Before reading code, answering questions, or proposing edits, run `npm run rules:load` and follow all binding rules in `AGENTS.md`, `GEMINI.md` and `prompts/master_system_prompt.md`. **Canonical source:** `AGENTS.md`, which this platform loads on its own; this file adds only the Gemini / AI Studio / Antigravity delta, and when it and `AGENTS.md` disagree, `AGENTS.md` wins and this file is wrong.
+Before reading code, answering questions, or proposing edits, follow all binding rules in `AGENTS.md`, `GEMINI.md` and `prompts/master_system_prompt.md`. On the full repo (when `.ai-studio-slim-meta.json` is absent), run `npm run rules:load`; on a lean AI Studio dev repo (`.ai-studio-slim-meta.json` present), skip `npm run rules:load` and any stripped `docs/*` files. **Canonical source:** `AGENTS.md`, which this platform loads on its own; this file adds only the Gemini / AI Studio / Antigravity delta, and when it and `AGENTS.md` disagree, `AGENTS.md` wins and this file is wrong.
 
-Read [`docs/user-terms/WORK_ORDER_PROTOCOL.md`](docs/user-terms/WORK_ORDER_PROTOCOL.md) before any plan, work order, resume or clear request, and at the startup of a coding or work-order task — skip it, and `docs/agent/rules/AGENT_READING_MAP.md`, on a pure read-only Q&A round (it holds the `PLANS:` line, claim, sync and landing-window rules, the work-order YAML schema, and the decision-ledger milestone). Home repo, **development copy** and framework-split caveat: [`AGENTS.md` §1 *Canonical Repository Home*](AGENTS.md#1-system-rules-directive--canonical-references).
+Read [`docs/user-terms/WORK_ORDER_PROTOCOL.md`](docs/user-terms/WORK_ORDER_PROTOCOL.md) before any plan, work order, resume or clear request, and at the startup of a coding or work-order task — skip it, and `docs/agent/rules/AGENT_READING_MAP.md`, on a pure read-only Q&A round or inside a lean AI Studio dev repo (where `aistudio-io/WO-COMMON.md` governs work orders). Home repo, **development copy** and framework-split caveat: [`AGENTS.md` §1 *Canonical Repository Home*](AGENTS.md#1-system-rules-directive--canonical-references).
 
 - **Status lines get their own line:** Put a blank line before each opener line (`ALIGNED`, `PLANS:`, `EXISTING INCOMPLETE:`, `STATUS:`) and before each of `Verified:`, `Landed:`, and `Need from you:`, so each renders on its own line instead of wrapping into one paragraph.
 
 ## AI Studio Platform Rules (lean dev repo only)
 
-Moved out of `AGENTS.md` §0, which is capped: these bind **ONLY when `.ai-studio-slim-meta.json` exists in the repository root** — inactive on the main repo, where that file is absent. On the lean AI Studio dev repo both are mandatory:
+Moved out of `AGENTS.md` §0, which is capped: these bind **ONLY when `.ai-studio-slim-meta.json` exists in the repository root** — inactive on the main repo, where that file is absent. On the lean AI Studio dev repo all three are mandatory:
 
+- **Import Fast-Boot (no feature edits requested):** This repo is already a pre-normalized React + Vite + TypeScript PWA on Node 22 + npm (`vite.config.ts` binds `0.0.0.0:3000` and auto-allows `.run.app` preview hosts when `.ai-studio-slim-meta.json` exists). On initial GitHub import with no feature request:
+  1. Skip full import-migration audits, package installs, `npm run rules:load`, and missing `docs/*` reads; never edit boot-locked files (`src/main.tsx`, `src/App.tsx`, `index.html`).
+  2. Ensure `.ai-studio-commit-count.json` matches `.ai-studio-slim-meta.json`'s `sourceSha` (create/reset with `count: 0` only if missing or mismatched), confirm `http://127.0.0.1:3000/` returns `200` (restart dev server only if unreachable), and read the Central clock (`TZ=America/Chicago date '+%Y-%m-%d %H:%M %Z'`).
+  3. Reply ONLY with the three fast-boot lines (`ALIGNED` / `Ready: The Free Pedigree Project (port 3000).` / `NOW: <YYYY-MM-DD HH:MM CST|CDT>`) followed by `AI Studio Commit Count: <count> / 50`.
 - **Protect `.ai-studio-slim-meta.json`:** NEVER delete, rename, move, or modify `.ai-studio-slim-meta.json`. The sync-back workflow depends on its `sourceSha` field to anchor true 3-way merges.
 - **Additive Commit Counter (`.ai-studio-commit-count.json`):**
   - **Initial Load / Auto-Reset:** When the site is initially loaded in AI Studio — or if `.ai-studio-commit-count.json` does not exist at the repo root, or its recorded `sourceSha` does not match `sourceSha` inside `.ai-studio-slim-meta.json` — create (or overwrite) `.ai-studio-commit-count.json` with `{"sourceSha": "<sourceSha from .ai-studio-slim-meta.json>", "count": 0}`.

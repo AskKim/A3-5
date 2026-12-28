@@ -103,7 +103,7 @@ export async function applyShowLegDeltasAction(
   }
 }
 
-export async function saveShowAction(
+async function saveShowAction(
   deps: ShowFeedActionsDeps,
   draft: Omit<ShowEvent, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
 ): Promise<boolean> {

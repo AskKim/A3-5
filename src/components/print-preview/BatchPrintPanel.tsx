@@ -3,25 +3,34 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * PART 1 — FOR HUMANS: The batch-print bar: layout picker, paper mode, cut lines, genotypes, weights, photos, QR codes and the breeder footer.
- * PART 2 — FOR AI / DEVELOPERS: A `Pick` of `PrintPreviewBindings` over the modal's untouched batch options markup; the layout spec is resolved here from the same `getBatchPrintLayoutSpec` the modal used.
+ * PART 2 — FOR AI / DEVELOPERS: The batch options markup behind `BatchPrintPanelProps` and `QrCodesProps`; the layout spec is resolved here from the same `getBatchPrintLayoutSpec` the modal used.
  */
 import { Loader2 } from 'lucide-react';
 import {
   BATCH_PRINT_LAYOUTS,
   getBatchPrintLayoutSpec,
+  type BatchPrintOptions,
 } from '../../domain/batchPrint';
-import { isAppRouteEnabled } from '../../app/ModuleHider';
 import { ModuleOwned } from '../ModuleOwned';
-import type { PrintPreviewBindings } from './printPreviewTypes';
 
-type BatchPrintPanelProps = Pick<
-  PrintPreviewBindings,
-  | 'batchAnimalCount'
-  | 'batchPageCount'
-  | 'batchPhotoHydrating'
-  | 'batchPrintOptions'
-  | 'onChangeBatchPrintOptions'
->;
+const SHARED_CLASS_1 = 'inline-flex items-center gap-1.5 cursor-pointer select-none whitespace-nowrap';
+const SHARED_CLASS_2 = 'rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]';
+const SHARED_CLASS_3 = 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]';
+const SHARED_CLASS_4 = 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] font-semibold';
+
+/** The `qr-codes` plugin's host switch: the QR layout and QR toggle in the batch print bar. */
+export interface QrCodesProps {
+  readonly qrCodesEnabled: boolean;
+}
+
+export interface BatchPrintPanelProps extends QrCodesProps {
+  batchAnimalCount?: number;
+  batchPageCount?: number;
+  batchPhotoHydrating?: boolean;
+  batchPrintOptions?: BatchPrintOptions;
+  onChangeBatchPrintOptions?: (next: BatchPrintOptions) => void;
+  cageCardsEnabled: boolean;
+}
 
 export function BatchPrintPanel(props: BatchPrintPanelProps) {
   const {
@@ -30,6 +39,8 @@ export function BatchPrintPanel(props: BatchPrintPanelProps) {
     batchPhotoHydrating,
     batchPrintOptions,
     onChangeBatchPrintOptions,
+    cageCardsEnabled,
+    qrCodesEnabled,
   } = props;
 
   if (!batchPrintOptions || !onChangeBatchPrintOptions) {
@@ -40,8 +51,8 @@ export function BatchPrintPanel(props: BatchPrintPanelProps) {
   // `qr-codes`. The QR path always opens with its own layout, so the picker never rests on a layout
   // whose module is hidden.
   const availableLayouts = BATCH_PRINT_LAYOUTS.filter((spec) => {
-    if (spec.id === 'cage_cards') return isAppRouteEnabled('cage-cards');
-    if (spec.id === 'qr_cards') return isAppRouteEnabled('qr-codes');
+    if (spec.id === 'cage_cards') return cageCardsEnabled;
+    if (spec.id === 'qr_cards') return qrCodesEnabled;
     return true;
   });
   const activeSpec = getBatchPrintLayoutSpec(batchPrintOptions.layout);
@@ -75,7 +86,7 @@ export function BatchPrintPanel(props: BatchPrintPanelProps) {
                       className={`min-h-[30px] px-2.5 py-1 rounded-md font-medium transition-colors whitespace-nowrap ${
                         batchPrintOptions.layout === spec.id
                           ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] font-semibold'
-                          : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
+                          : SHARED_CLASS_3
                       }`}
                     >
                       {spec.shortLabel}
@@ -119,7 +130,7 @@ export function BatchPrintPanel(props: BatchPrintPanelProps) {
                         className={`min-h-[26px] px-2 py-0.5 rounded-md font-mono text-[11px] font-semibold transition-colors ${
                           batchPrintOptions.generations === g
                             ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
-                            : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
+                            : SHARED_CLASS_3
                         }`}
                       >
                         {g}G
@@ -145,8 +156,8 @@ export function BatchPrintPanel(props: BatchPrintPanelProps) {
                       }
                       className={`min-h-[26px] px-2 py-0.5 rounded-md text-[11px] font-medium transition-colors whitespace-nowrap ${
                         batchPrintOptions.photoCardPaperMode === 'letter_2up'
-                          ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] font-semibold'
-                          : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
+                          ? SHARED_CLASS_4
+                          : SHARED_CLASS_3
                       }`}
                     >
                       2-Up Letter Sheet
@@ -162,8 +173,8 @@ export function BatchPrintPanel(props: BatchPrintPanelProps) {
                       }
                       className={`min-h-[26px] px-2 py-0.5 rounded-md text-[11px] font-medium transition-colors whitespace-nowrap ${
                         batchPrintOptions.photoCardPaperMode === 'photo_4x6'
-                          ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] font-semibold'
-                          : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
+                          ? SHARED_CLASS_4
+                          : SHARED_CLASS_3
                       }`}
                     >
                       Direct 4×6 Paper
@@ -171,7 +182,7 @@ export function BatchPrintPanel(props: BatchPrintPanelProps) {
                   </div>
                 )}
 
-                <label className="inline-flex items-center gap-1.5 cursor-pointer select-none whitespace-nowrap">
+                <label className={SHARED_CLASS_1}>
                   <input
                     type="checkbox"
                     checked={batchPrintOptions.includePhotos}
@@ -181,12 +192,12 @@ export function BatchPrintPanel(props: BatchPrintPanelProps) {
                         includePhotos: e.target.checked,
                       })
                     }
-                    className="rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
+                    className={SHARED_CLASS_2}
                   />
                   <span>Include Photos</span>
                 </label>
 
-                <label className="inline-flex items-center gap-1.5 cursor-pointer select-none whitespace-nowrap">
+                <label className={SHARED_CLASS_1}>
                   <input
                     type="checkbox"
                     checked={batchPrintOptions.showWeights}
@@ -196,15 +207,15 @@ export function BatchPrintPanel(props: BatchPrintPanelProps) {
                         showWeights: e.target.checked,
                       })
                     }
-                    className="rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
+                    className={SHARED_CLASS_2}
                   />
                   <span>Show Weights</span>
                 </label>
 
                 {activeSpec.supportsQrCode &&
                   batchPrintOptions.layout !== 'qr_cards' &&
-                  isAppRouteEnabled('qr-codes') && (
-                  <label className="inline-flex items-center gap-1.5 cursor-pointer select-none whitespace-nowrap">
+                  qrCodesEnabled && (
+                  <label className={SHARED_CLASS_1}>
                     <input
                       type="checkbox"
                       checked={batchPrintOptions.includeQrCodes}
@@ -214,14 +225,14 @@ export function BatchPrintPanel(props: BatchPrintPanelProps) {
                           includeQrCodes: e.target.checked,
                         })
                       }
-                      className="rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
+                      className={SHARED_CLASS_2}
                     />
                     <span>QR Profile Codes</span>
                   </label>
                 )}
 
                 {showCutLinesToggle && (
-                  <label className="inline-flex items-center gap-1.5 cursor-pointer select-none whitespace-nowrap">
+                  <label className={SHARED_CLASS_1}>
                     <input
                       type="checkbox"
                       checked={batchPrintOptions.includeCutLines}
@@ -231,14 +242,14 @@ export function BatchPrintPanel(props: BatchPrintPanelProps) {
                           includeCutLines: e.target.checked,
                         })
                       }
-                      className="rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
+                      className={SHARED_CLASS_2}
                     />
                     <span>Cut Guides</span>
                   </label>
                 )}
 
                 <ModuleOwned moduleId="genetics" label="Include Coat Genotypes">
-                  <label className="inline-flex items-center gap-1.5 cursor-pointer select-none whitespace-nowrap">
+                  <label className={SHARED_CLASS_1}>
                     <input
                       type="checkbox"
                       checked={batchPrintOptions.showGenotypes}
@@ -248,7 +259,7 @@ export function BatchPrintPanel(props: BatchPrintPanelProps) {
                           showGenotypes: e.target.checked,
                         })
                       }
-                      className="rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
+                      className={SHARED_CLASS_2}
                     />
                     <span>Include Coat Genotypes (Unverified · Under Dev)</span>
                   </label>
@@ -256,7 +267,7 @@ export function BatchPrintPanel(props: BatchPrintPanelProps) {
 
                 {activeSpec.supportsBreederFooter && (
                   <>
-                    <label className="inline-flex items-center gap-1.5 cursor-pointer select-none whitespace-nowrap">
+                    <label className={SHARED_CLASS_1}>
                       <input
                         type="checkbox"
                         checked={batchPrintOptions.showBreederFooter}
@@ -266,7 +277,7 @@ export function BatchPrintPanel(props: BatchPrintPanelProps) {
                             showBreederFooter: e.target.checked,
                           })
                         }
-                        className="rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
+                        className={SHARED_CLASS_2}
                       />
                       <span>Breeder Footer</span>
                     </label>

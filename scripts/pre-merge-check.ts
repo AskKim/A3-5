@@ -267,7 +267,6 @@ const RENDERED_PATHS = new Set([
 function rebuildRenders(cwd: string, env: NodeJS.ProcessEnv): void {
   const renders: { label: string; command: string; args: string[] }[] = [
     { label: 'module list', command: 'npx', args: ['tsx', 'scripts/list-modules.ts', '--write'] },
-    { label: 'inventory counts', command: 'npx', args: ['tsx', 'scripts/verify-inventory.ts', '--write'] },
     { label: 'knowledge base', command: 'npm', args: ['run', 'knowledge:write'] },
     { label: 'agent config', command: 'npm', args: ['run', '--silent', 'regen:agent-config'] },
     { label: 'rules receipt', command: 'npm', args: ['run', '--silent', 'rules:load'] },
@@ -336,8 +335,8 @@ try {
         1,
         `the commits being landed carry stale renders: ${staleHead.join(', ')}.\n` +
           '    The render pass rebuilt them here, so the gates would pass on a tree no commit carries.\n' +
-          '    Run `npx tsx scripts/list-modules.ts --write`, `npx tsx scripts/verify-inventory.ts --write`\n' +
-          '    `npm run knowledge:write` and `npm run regen:agent-config`, then commit the result before pushing.'
+          '    Run `npx tsx scripts/list-modules.ts --write`, `npm run knowledge:write` and `npm run regen:agent-config`,\n' +
+          '    then commit the result before pushing.'
       );
     }
     spawnSync('git', ['reset', '--hard', 'HEAD'], { cwd: worktree, encoding: 'utf8' });

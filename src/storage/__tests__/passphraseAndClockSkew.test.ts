@@ -109,6 +109,15 @@ describe('Stage B storage & network resilience (IMP-023)', () => {
       }
     });
 
+    it('gives two backups in the same second different readable names', () => {
+      const date = new Date('2026-12-26T14:30:12');
+      const first = formatTimestampedBackupSlug(date);
+      const second = formatTimestampedBackupSlug(date);
+      expect(first).toMatch(/^2026-12-26-143012-[0-9a-z]{4}$/);
+      expect(second).toMatch(/^2026-12-26-143012-[0-9a-z]{4}$/);
+      expect(first).not.toBe(second);
+    });
+
     it('keeps clockDriftWarning false when drift is under 5 minutes', () => {
       const localFixedNow = Date.parse('2026-06-01T12:00:00.000Z');
       recordServerDateHeaderSkew('Mon, 01 Jun 2026 12:02:00 GMT', localFixedNow);

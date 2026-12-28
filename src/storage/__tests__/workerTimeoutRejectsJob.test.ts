@@ -36,6 +36,7 @@ describe('background worker timeout settles the job it timed out', () => {
 
   afterEach(() => {
     vi.useRealTimers();
+    vi.restoreAllMocks();
     vi.unstubAllGlobals();
     resetArchiveWorkerForTests();
   });
@@ -56,6 +57,50 @@ describe('background worker timeout settles the job it timed out', () => {
     await vi.advanceTimersByTimeAsync(90_001);
     const results = await both;
     expect(results.map((r) => r.status)).toEqual(['rejected', 'rejected']);
+  });
+
+  it('gives a job a new id after a module reload in the same millisecond', async () => {
+    vi.useRealTimers();
+    const workers: Array<{ sent: Array<{ id: string }> }> = [];
+    class CapturingWorker {
+      onmessage: ((event: { data: unknown }) => void) | null = null;
+      onerror: ((event: { message?: string }) => void) | null = null;
+      sent: Array<{ id: string }> = [];
+      constructor() {
+        workers.push(this);
+      }
+      postMessage(payload: { id: string }): void {
+        this.sent.push(payload);
+        this.onmessage?.({ data: { id: payload.id, ok: true, result: {} } });
+      }
+      terminate(): void {}
+    }
+    vi.stubGlobal('Worker', CapturingWorker);
+    vi.spyOn(Date, 'now').mockReturnValue(1_700_000_000_000);
+    let tick = 0;
+    vi.stubGlobal('crypto', {
+      getRandomValues: (bytes: Uint8Array) => {
+        for (let i = 0; i < bytes.length; i += 1) {
+          tick = (tick + 13) & 0xff;
+          bytes[i] = tick;
+        }
+        return bytes;
+      },
+    });
+
+    await buildCompleteBackupZipOffThread(makeCompactSampleSnapshot());
+    resetArchiveWorkerForTests();
+    const firstId = workers[0]?.sent[0]?.id;
+
+    vi.resetModules();
+    const reloaded = await import('../offThreadWorkerClient');
+    await reloaded.buildCompleteBackupZipOffThread(makeCompactSampleSnapshot());
+    const secondId = workers[1]?.sent[0]?.id;
+    reloaded.resetArchiveWorkerForTests();
+
+    expect(firstId).toMatch(/^job-/);
+    expect(secondId).toMatch(/^job-/);
+    expect(secondId).not.toBe(firstId);
   });
 
   it('rejects the jobs it holds when the worker is reset between sessions', async () => {

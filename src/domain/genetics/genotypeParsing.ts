@@ -205,11 +205,13 @@ export function parseGenotypeStringWithUnmatchedTokens(
 
     if (token === '__' || token === '_') {
       const positional = knownTokens[index];
-      result.push({
-        locus: positional ? positional.locus : `L${index + 1}`,
-        allele1: '_',
-        allele2: '_',
-      });
+      if (!positional) {
+        // Past the spec's loci there is no locus to attach this to; hand it
+        // back as unmatched instead of inventing an `L<n>` locus.
+        unmatchedTokens.push(token);
+        return;
+      }
+      result.push({ locus: positional.locus, allele1: '_', allele2: '_' });
       return;
     }
 

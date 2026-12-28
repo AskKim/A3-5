@@ -26,13 +26,20 @@ import {
   type ModuleSubCategory,
   verifyNoContentNamesInReusableModules,
 } from '../src/domain/moduleCatalog';
-import { ENGINE_DIR, FEATURES_DIR, UTILS_DIR, frameworkRoot } from './lib/framework-paths';
+import {
+  ENGINE_DIR,
+  FEATURES_DIR,
+  UTILS_DIR,
+  frameworkRoot,
+  requireEngineSubmodule,
+} from './lib/framework-paths';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const SRC_DIR = path.join(ROOT, 'src');
 const MODULES_MD_PATH = path.join(ROOT, 'MODULES.md');
 const FRAMEWORK_BASE = frameworkRoot();
 const FRAMEWORK_DIRS = [ENGINE_DIR, FEATURES_DIR, UTILS_DIR];
+requireEngineSubmodule('[list:modules]', ROOT);
 
 function normalizeModulePath(relPath: string): string {
   return FRAMEWORK_BASE && relPath.startsWith(FRAMEWORK_BASE)

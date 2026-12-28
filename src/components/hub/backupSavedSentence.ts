@@ -30,6 +30,8 @@ interface CompleteArchiveSavedLineInput {
   readonly skippedPhotoNote: string;
   /** True when the download was encrypted, which the line names first. */
   readonly encrypted?: boolean;
+  /** Set when the archive passes the restore size cap; appended so the keeper hears it now. */
+  readonly oversizeWarning?: string | null;
 }
 
 function binderFileWord(count: number): string {
@@ -53,6 +55,7 @@ export function buildCompleteArchiveSavedLine(input: CompleteArchiveSavedLineInp
     sizeText,
     skippedPhotoNote,
     encrypted = false,
+    oversizeWarning = null,
   } = input;
 
   const animalWord = `${animalCount} animal${animalCount === 1 ? '' : 's'}`;
@@ -61,5 +64,6 @@ export function buildCompleteArchiveSavedLine(input: CompleteArchiveSavedLineInp
   if (binderExportEnabled && binderCount > 0) parts.push(binderFileWord(binderCount));
   parts.push(sizeText);
 
-  return `Saved ${encrypted ? 'encrypted ' : ''}${filename} to your browser's Downloads folder (${parts.join(' · ')}${skippedPhotoNote}).`;
+  const saved = `Saved ${encrypted ? 'encrypted ' : ''}${filename} to your browser's Downloads folder (${parts.join(' · ')}${skippedPhotoNote}).`;
+  return oversizeWarning ? `${saved} ${oversizeWarning}` : saved;
 }

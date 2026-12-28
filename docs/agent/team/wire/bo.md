@@ -18,6 +18,125 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-27 18:16 CST — bo
+
+- Did: Resolved quarantined failed-1798411915244-b33bfd4: reproduced the Merge Train rejection as an add/add conflict on src/domain/__tests__/suggestionsBacklog.test.ts against main 1b9058a62 (not a ceiling; scripts/chunk-budget.json unchanged); found origin/main already contains b33bfd4bf as an ancestor via 057be26c0 (bf7ce3774 merge plus c594952dd precache fix) and all 97 added paths present, so discarded the duplicate local reconstruction and added state page docs/agent/state/failed-1798411915244-b33bfd4-2026-12-27.md. Checks on main 057be26c0: tsc exit 0, bun run test 858 files / 9740 tests passed, verify:gates 31 gates PASS, verify:chunks PASS (104 chunks, 120 precache entries / 4688 KiB), main CI 52190079424 success.
+- Ref: The quarantined branch is fully superseded by main; no branch code was landed from this chat; this state page and wire entry are docs-only.
+- Do not repeat: Bo deletes failed-1798411915244-b33bfd4; nothing else waits.
+
+### 2026-12-26 14:00 CST — bo
+
+- Did: Rescued branch freebuff/793a84fc0c75bce7c84e20f9 (6982700ac) onto fresh origin/main after packages/engine submodule init: rebased the 28-cluster hook split, kept main's newer behavior for conflicts (deferred feed-ledger and pedigree link searches, narrow 320px pedigree card columns, orphan-photo notes, SQLite seal warning, quiet sample toast, interrupted-notice guard), dropped the four clusters main already split in 2fcb83b67 (breeding bindings, external-importer bindings, hub backup actions, startup hydration), and moved the OpfsVaultStoragePort type to opfsVaultDeps to break a cycle.
+- Ref: tsc --noEmit exit 0; build exit 0; verify:gates PASS (31 gates); 68 focused test files 683 tests pass; human register and queue anchors moved to useAnimalEditorModalUnits.ts; MODULES.md and KNOWLEDGE_BASE.md regenerated.
+- Do not repeat: Nothing from the owner unless the Merge Train refuses.
+
+### 2026-12-26 13:40 CST — bo
+
+- Did: Re-implemented two lost layout fixes on fresh origin/main 86dd99b2e as one composite branch: the animal editor ownership row now uses a wrapping flex group with self-sized buttons (min-h-11 kept) in AnimalEditorSections.tsx, and the 320 px pedigree cards get the narrow card column media query in usePedigreeScreenBindings.tsx, a ped-bottom class in PedigreeCanvas.tsx, and the 320 px card padding and 9.5px/1.15 px ped-id and ped-bottom trim in index.css; 390 px and 195/98 px layouts unchanged.
+- Ref: tsc --noEmit exit 0; build exit 0; 8 focused pedigree and animal-editor render test files 177 tests pass; verify:gates PASS; only the four named files plus this wire entry changed.
+- Do not repeat: Nothing from the owner unless the Merge Train refuses.
+
+### 2026-12-26 11:19 CST — bo
+
+- Did: Removed the five retired report pages on fresh origin/main efe15453b after submodule init (KEEPER_WALK_PHOTO_VIEWER_2026-12-26.md, KEEPER_WALK_SMALL_DIALOGS_2026-12-26.md, SHAPE-30-TAB-CLOSE-MID-WRITE-2026-12-26.md, SHAPE-37-CORRUPT-BACKUP-2026-12-26.md, SHAPE-62-LOCALE-AND-CLOCK-2026-12-26.md), removed their rows from docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt, and retargeted the four human queue rows that named the findings pages in HUMAN_QUEUE.md and src/domain/humanAttentionRegister.ts; the remaining shape 62 raw-clock and locale display items now live in docs/agent/state/REMAINING_WORK.md.
+- Ref: audit:docs exits 0 with only the 29 pre-existing findings; verify:human-register PASS (141 rows, 237 evidence anchors); tsc --noEmit exit 0; build exit 0; verify:gates PASS. Every open row was already covered in the human queue (photo viewer header, Cover/Primary wording, shortcuts phone door, delete-animal Escape, 44 px desktop controls call-k2); SHAPE-30 defects were fixed in ab741ec53 and its test row is REMAINING_WORK row 72; SHAPE-37 found 0 defects; shape 62 UTC-day defects were fixed in 38b5b6e7f.
+- Do not repeat: Nothing from the owner unless the Merge Train refuses; no check or test guards report pages.
+
+### 2026-12-26 10:09 CST — bo
+
+- Did: Removed the decision-binder-default-in-backup row from HUMAN_QUEUE.md and src/domain/humanAttentionRegister.ts on fresh origin/main 41ebed4b2 after packages/engine submodule init, per Kim's 2026-12-26 ruling that the Binder module is hidden; no replacement row, note page or tombstone added and no other row changed.
+- Ref: verify:human-register PASS (141 rows), owner:queue PASS, owner-register and page tests 18 passed, tsc --noEmit exit 0, build exit 0, verify:gates PASS, preflight --check PASS, verify:landing-tree PASS; no verify script named the row so no check changed; only HUMAN_QUEUE.md, src/domain/humanAttentionRegister.ts and the bo wire entry changed.
+- Do not repeat: Nothing from the owner unless the Merge Train refuses; the wire index was rebuilt by wire:append.
+
+### 2026-12-26 09:25 CST — bo
+
+- Did: Retired docs cleanup on branch cleanup/retired-docs-2026-12-26 after submodule init: removed 48 retired items (9 findings pages, 29 dated state pages, 6 image folders, ARCHIVE.md and MEMORY_MAP.md) and removed their rows from docs/README.md, docs/agent/README.md, docs/agent/LIVE_DOCS.txt and docs/repo/README.md; verify:live-docs PASS, tsc and build pass, verify:gates PASS.
+- Ref: Kept 4 gate-read pages (verify:human-register evidence anchors in src/domain/humanAttentionRegister.ts: OWNER-CALLS-2026-12-23.md, windows-shell-phase2-2026-12-21.md, findings/KEEPER_WALK_PHOTO_VIEWER_2026-12-26.md, findings/KEEPER_WALK_SMALL_DIALOGS_2026-12-26.md) plus the 4 standing rule pages (MODULE_KEEP_OFF.md, REMAINING_WORK.md, SITE_FIELD_GUIDE.md, repeat-questions-2026-12-16.md); audit:docs --check still fails for unrelated pre-existing findings: 17 src modules unnamed in a README and 12 src code files without PART 1/PART 2 headers.
+- Do not repeat: Nothing from the owner unless the Merge Train refuses; the unrelated audit:docs code-header and README findings wait for another job.
+### 2026-12-26 10:47 CST — bo
+
+- Did: Checked the setup-first-animal walk rows 2-21 on AskKim/A3-5 fresh origin/main c5de5b1b5 after git submodule update --init packages/engine: none reproduce. Rows 2, 3, 4 and 20 are already fixed by 3e30337d2 (honest device card controls and closed details visibility); row 10 by e81a74650; row 5 by 98b935350 and 36f4a9871; rows 5-9, 11-19 and 21 by 4f305d5c5 (44 px tap targets); row 1 was skipped as already fixed in 31eb0c8f3. Current source shows the removed onboarding settings button, the setup reopen strip, Not measured ladder rows, hidden closed details fields, and 44 px targets on every listed control. Changed no app code or tests; no per-row commits were needed.
+- Ref: tsc --noEmit exit 0; 10 focused test files 239 tests pass; npm run build exit 0; verify:gates PASS; no prompt, scorecard, deploy file, budget, keep-off list, hidden module or dependency touched; wire entry only.
+- Do not repeat: Nothing from the owner unless the Merge Train refuses; the wire commit lands through the Merge Train on green origin/main.
+
+### 2026-12-26 07:59 CST — bo
+
+- Did: Fixed row 1 of the setup keeper walk on fresh origin/main fe869ba68: the Welcome back panel now has a Back control in the same bordered style as the other setup steps, returning to setup without resetting the form; measured 81 x 48 at 390 x 844 and 81 x 44 at 1280 x 800, and the typed name, ticked species and chosen start mode stay after Back and forward again.
+- Ref: Red-first tests in src/components/__tests__/welcomeBack.render.test.tsx (Back control) and src/components/__tests__/gettingStarted.render.test.tsx (kept answers) failed on the old panel then passed; tsc, build and verify:gates pass; no prompt, scorecard, deploy file, budget, keep-off list or dependency changed.
+- Do not repeat: Nothing from the owner unless the Merge Train refuses; the named findings page docs/agent/findings/KEEPER_WALK_SETUP_FIRST_ANIMAL_2026-12-26.md was absent from origin/main, so the row was reproduced directly from the brief.
+
+### 2026-12-26 07:30 CST — bo
+
+- Did: Deduped shouldMaskFlip on fresh origin/main 7d39bd1d8: packages/engine qrDecoder and qrCodec copies moved to one qrMask owner (engine branch freebuff/c3a9b79c8022064ac0b318da commit 5e0758a); left escapeCsvCell and gfMultiply open because their copies differ (20,000 vs 32,000 cap; table lookup vs bit loop).
+- Ref: shouldMaskFlip owner is packages/engine/src/engine/primitives/qrMask.ts; engine submodule now pinned to 5e0758a.
+- Do not repeat: EscapeCsvCell and gfMultiply need an owner decision; engine branch may need owner merge/publish.
+### 2026-12-26 08:43 CST — bo
+
+- Did: Walked the Species Dashboard as a keeper on fresh origin/main 0bb474ab2 after submodule init, at 390x844 touch on and 1280x800 keeper build with an empty workspace, a small herd of 3 rabbits of two species (all unweighed), the sample Rabbit herd, a 76-character custom species name empty and with one animal; wrote docs/agent/findings/KEEPER_WALK_SPECIES_DASHBOARD_2026-12-26.md with the state page, README rows, LIVE_DOCS lines and 42 screenshots under docs/agent/state/keeper-walk-species-dashboard-2026-12-26/.
+- Ref: 16 numbered rows: fixed 3 cheap copy/label rows, one commit each (e37a1bed5 Gantt toggle title drops hidden LAN P2P Sync words, red-first test in cagesHiddenModule.render.test.tsx; c4603e511 Tasks heading wraps a long species name, browser-measured at 390 and 1280; c32150b66 Migrate preview/confirm singular nouns, test in photoHomeMigration.render.test.tsx); 8 open design/data-model/existing-call rows (Kindlings 2 active vs Gestations 1, closed species select and pulse strip for a long name, phone Gantt lane labels, Migrate dialog heading clip, Hub/Dashboard naming, Tasks filter memory, task delete notice); 5 pass rows (no-weights species, every door and 44 px controls, empty states, numbers, 0 silent failures); every door opened, tsc, 71 focused tests, build and verify:gates pass.
+- Do not repeat: Nothing from the owner unless the Merge Train refuses; open design, data-model and existing-decision rows wait for the owner's call.
+
+### 2026-12-26 06:38 CST — bo
+
+- Did: Retry keeper walk of Home and the litters list on AskKim/A3-5 fresh origin/main 7dd878249 after submodule init, at 390x844 touch on and 1280x800 with an empty workspace, a small own herd (3 rabbits, 1 pairing) and the sample Rabbit herd; 14 numbered rows in docs/agent/findings/KEEPER_WALK_HOME_AND_LITTERS_2026-12-26.md with the state page, README rows, LIVE_DOCS lines and 71 screenshots under docs/agent/state/keeper-walk-home-litters-2026-12-26/.
+- Ref: 7 cheap copy/reachability fixes replayed cleanly, one commit each (aecf12069 sample card removable at any time, 54ddda121 Home drag words, 4e78d0bbe hub drag words, 3592397dd Week Ahead collapsed 14-day copy, 6c2e10eef 5 live kits, 9952e6538 litter sample note real controls, f221f636b certificate placeholder), 7 open design/behaviour rows (sample memo after removal, desktop controls under 44, Week Ahead Open Rabbit doors both to Hub, calendar grid 390, ledger scroll window, sticky submit bar, kindling terms); every card, row and button opened in empty/small/sample states with 0 silent failures; tsc, focused tests, build and verify:gates pass.
+- Do not repeat: Nothing from the owner unless the Merge Train refuses; open design and behaviour rows wait for the owner's call.
+
+### 2026-12-26 05:40 CST — bo
+
+- Did: Walked the Growth & Survival Lab as a keeper on fresh origin/main 441d32e5c with browser-local admin+growth override, empty workspace and small herd (4 rabbits + 4 kits, two weight logs on Maple, one Willow x Juniper litter) at 390x844 and 1280x900; checked all doors; wrote docs/agent/findings/KEEPER_WALK_GROWTH_2026-12-26.md with 12 numbered rows and 19 screenshots under docs/agent/state/keeper-walk-growth-2026-12-26/; fixed 7 cheap copy/reachability/silent-failure rows, one commit each with red-first tests in growthAndSurvivalLab.deep.render.test.tsx (f3dd68e62 44 px controls, b85e1ae12 empty goal-curve save, 21f2e8a76 preset no-match notice, 3d57b0bb4 survival empty copy, 25109c13a chart empty copy, 836df9ab0 picker filtered empty copy, 28f505371 Workspace Cohort Avg); left 5 design/wiring rows open.
+- Ref: Findings page plus docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt rows; red run 7 failed / 23 passed then focused file 30 passed; tsc exit 0, build exit 0 (precache 121 entries / 4682.70 KiB), verify:gates PASS every gate green; no dependency, deploy file, budget, keep-off row, scorecard or master prompt touched.
+- Do not repeat: Nothing from the owner unless the Merge Train refuses; the open rows (outcome button wiring, Survival table phone layout, chart axis text size, ADG unit choice, phone nav slot) wait on Kim.
+### 2026-12-26 03:23 CST — bo
+
+- Did: Walked three small keeper surfaces no walk covered at 390 x 844 touch and 1280 x 800 on origin/main 9bb6c74a7 (keeper build entry assets/index-CE3XGG7V.js): the keyboard shortcuts dialog, the delete-animal ask and the restore inspector. Wrote docs/agent/findings/KEEPER_WALK_SMALL_DIALOGS_2026-12-26.md with 8 numbered rows and 11 screenshots under docs/agent/state/keeper-walk-small-dialogs-2026-12-26/. Fixed shortcuts copy 5fc2f5927 (Pedigree says 3-8 generations; Breeding, Import/Export and Settings descriptions follow isRouteEnabled so hidden Punnett, sync and calendar-sync words leave the keeper dialog) and Keep it focus 87965fb93 (focus returns to Delete Animal when the ask closes in place), each with a red-first test and an after-fix look on rebuilt entry assets/index-BKQPrUOx.js commit 87965fb9.
+- Ref: State page docs/agent/state/KEEPER_WALK_SMALL_DIALOGS_2026-12-26.md plus docs/README.md, docs/agent/README.md and LIVE_DOCS rows; open rows left for the missing 390 shortcuts door (same as DESK-WALK-1), pointer-fine controls under 44 px at 1280 (owner decision) and Escape on delete confirm closing the whole editor (behaviour choice); restore inspector, shortcuts focus/Escape and delete layout/copy pass; tsc, build and verify:gates pass; no prompt, scorecard, deploy file, budget, keep-off list or dependency changed.
+- Do not repeat: Nothing from the owner unless the Merge Train refuses; open design and behaviour rows wait for the owner's call.
+### 2026-12-26 03:24 CST — bo
+
+- Did: Keeper walk of the photo viewer on fresh origin/main e12ed6e44 after submodule init, at 390x844 and 1280x800 on keeper build assets/index-DLbSF0yO.js: added Juniper with two photos, opened the viewer from Herd list -> record header View photo and from the gallery Inspect door, tried every control; five numbered rows in docs/agent/findings/KEEPER_WALK_PHOTO_VIEWER_2026-12-26.md with 42 screenshots under docs/agent/state/photo-viewer-2026-12-26/.
+- Ref: Three rows fixed red-first, one commit each: 94b063cd1 primary prompt now says thumbnail tap previews and Set Primary picks the printed photo; d7862b45a gallery/viewer controls raised to 44 px at 1280 desktop (390 touch was 48); 129824f7a full-size read failure shown inside the open viewer. Two open rows: 390 viewer header clips a long caption and hides position/size (design call); Cover vs Primary terms on one card (terms call).
+- Do not repeat: Nothing from the owner unless the Merge Train refuses; main must stay green for landing.
+
+### 2026-12-26 01:56 CST — bo
+
+- Did: Cluster E import fan-out: measured hook fan-out at threshold 20, split useStartupHydration (24 to 13), useHubBackupActions (22 to 5), useExternalImporterBindings (21 to 13) and useBreedingBindings (21 to 13) into same-folder units; kept useWorkspaceStore (66) on its documented closed boundary; public names/return shapes and callers unchanged; trimmed split build to 4683.05 KiB precache below pre-E ~4683.17 KiB; tsc, focused tests (22 files/331), verify:test-baseline (7414), verify:gates, build and verify:chunks (4686 of 4686, boot 1216) pass; state page PREFLIGHT-WARTS-R11-E-2026-12-26.md.
+- Ref: R11 cluster E done; whole preflight-warts order R1 to R12 is finished.
+- Do not repeat: nothing
+
+### 2026-12-26 00:58 CST — bo
+
+- Did: Dead style sweep on A3-5 2cc7a80dd: parsed 304 CSS selector rules in src/index.css and public/boot/first-paint.css, checked all 159 class selectors plus runtime-built, data- and ID hooks, and deleted 4 dead selector rules/arms (212 bytes saved: .settings-screen .line-clamp-1, the [class~='inline-grid'] arm and the [class~='px-8']/[class~='py-5'] arms in the 98 px fallback); 303 rules kept with reasons, ass left as a run-time built class; Home, Herd and Settings looked at at 390 px and 1280 px.
+- Ref: Page docs/agent/findings/DEAD_STYLE_SWEEP_2026-12-26.md plus docs/README.md and docs/agent/README.md rows; tsc, 20 CSS-reading test files (519 tests), verify:chunks, verify:gates (after submodule init) and bun run build pass; no vendor prefix, print/media/forced-colors block, budget, keep-off, AGENTS.md, prompt, deploy file or packages/engine file changed.
+- Do not repeat: Nothing from the owner unless the Merge Train refuses; main is green with verify:gates PASS.
+### 2026-12-26 00:24 CST — bo
+
+- Did: Added the two restored manual checks audit:docs and verify:live-docs to prompts/preflight/uni/manifest/preflight.manifest.json coverage.excludedGates with reasons, because preflight:lint refuses a gate-like script no step prompt runs.
+- Ref: preflight:lint PASS, gen-preflight --check PASS; findings page updated; no master prompt, gate list, workflow or app code changed.
+- Do not repeat: Nothing; re-land through the Merge Train.
+
+### 2026-12-26 00:15 CST — bo
+
+- Did: Restored the removed verify:live-docs and audit:docs npm scripts and their script files from 78c9839bf^, corrected live docs claims to manual checks, removed 22 stale scripts/README rows so audit:docs runs green, and added the dated findings page.
+- Ref: docs/agent/findings/2026-12-26-removed-docs-commands.md lists every mention with its decision; on a clean clone verify:live-docs PASS 145 pages, audit:docs -- --check 0 findings, tsc 0; verify:gates reports 8 of 31 red only because packages/engine is empty; no app code, gate, workflow, AGENTS.md, prompt or packages/engine changed.
+- Do not repeat: Nothing; land through the Merge Train while origin/main is green.
+### 2026-12-26 00:15 CST — bo
+
+- Did: Did: Landed unused-import lean-out: removed 131 provably unused import bindings from 29 files under src/ by import-line edits only, no rename, move, reformat, side-effect import, src/engine content, packages/engine content, gate, prompt, scorecard, deploy, budget or keep-off change; tsc --noEmit, verify:gates, verify:chunks and bun run build pass, 21 test files / 256 tests pass.
+- Ref: Ref: base 2cc7a80dd; findings page docs/agent/findings/UNUSED_IMPORTS_LEAN_OUT_2026-12-26.md with docs/README.md and docs/agent/README.md rows; bun run build precache 121 entries / 4682.75 KiB, verify:chunks 107 chunks / 575 static edges / 0 cycles, largest 367 KiB of 373, precache 121 entries / 4685 KiB of 133 entries / 4686 KiB, boot 18 chunks / 1216 KiB of 29 / 1216; wire signed bo.
+- Do not repeat: Do not repeat: the two architecture tests failed only before git submodule update --init packages/engine on this cloud checkout; initialize the submodule before verify:gates, and never edit packages/engine.
+### 2026-12-26 00:22 CST — bo
+
+- Did: R11 cluster D dead exports: re-ran the Babel AST census on main 2cc7a80dd and found 24 runtime exports with no identifier read in another file; checked each for dynamic-import, glob, registry, string-path, test-double and source-string readers; deleted getGoogleCalendarRedirectUri and selectShellFacade (no reader), un-exported 21 internal-only names, and kept PEDIGREE_QR_GENERATIONS because the open owner-register row at humanAttentionRegister.ts:826 asks whether it applies or is retired; candidate count after is 1 kept, 0 removable.
+- Ref: State page docs/agent/state/PREFLIGHT-WARTS-R11-D-2026-12-26.md; measured tsc PASS, touched tests 25 files / 370 tests PASS, verify:test-baseline PASS (7414), verify:gates PASS, build PASS (precache 121 entries / 4682.58 KiB), verify:chunks PASS (107 chunks, 575 static edges, largest code chunk 367 KiB, precache 121 entries / 4685 KiB of 4686 KiB, boot 18 chunks / 1216 KiB); landed merge hash is reported in the AR round.
+- Do not repeat: Nothing from the owner unless the Merge Train refuses; no prompt, scorecard, deploy file, budget, keep-off list, AGENTS.md or packages/engine file was touched.
+
+### 2026-12-25 23:44 CST — bo
+
+- Did: R11 cluster C prop plumbing: BreedingScreen now reads the 139-field BreedingScreenDeps object directly, HerdScreen passes one 72-field HerdOverlaysDeps object and one 86-field AnimalProfileViewDeps object instead of repeating the flat prop lists; all field names and values stay the same, the pairs have zero matching 8-line windows, and the two large receivers bind hot fields locally so keeper precache stays inside budget.
+- Ref: State page docs/agent/state/PREFLIGHT-WARTS-R11-C-2026-12-26.md; measured tsc PASS, touched tests 16 files / 324 tests PASS, verify:test-baseline PASS (7414), verify:gates PASS, build PASS, verify:chunks PASS (107 chunks, 575 static edges, precache 121 entries / 4685 KiB of 4686 KiB, boot 18 chunks / 1216 KiB); landed merge hash is reported in the AR round.
+- Do not repeat: Nothing from the owner unless the Merge Train refuses; no prompt, scoreboard, deploy file, budget, keep-off list, AGENTS.md or packages/engine file was touched.
+
 ### 2026-12-21 22:49 CST — bo (chat: chats)
 
 - Did: Recorded the measured dev preview precache: 133 entries, not 134. Lowered devPreview.precacheEntries 134 to 133 in scripts/chunk-budget.json with a one-line reason: assets/backupArchive-*.js left the precache on merge e9e355683 (KEEPER-PRECACHE-TRIM-1, globIgnores in vite.config.ts). Keeper precache ceiling, keeper boot ceiling and every other budget field are untouched.
@@ -1535,7 +1654,7 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 ### 2026-12-14 19:57 CST — bo
 
-- Did: Fixed keeper-walk finding 6 (exporters): the Formal Pedigree card heading was 'Formal Pedigree (.HTM / PDF)' with a .HTM badge, so the button read 'Export Formal Pedigree (.HTM / PDF) (.HTM)' — the extension twice, and PDF is not a file that exporter makes. The heading is now 'Formal Pedigree', the badge stays .HTM, and the button reads 'Export Formal Pedigree (.HTM)'. Every exporter was run on the sample herd and the file it made was read: 11 exporters, 11 files, one mismatch (formal-pedigree-htm wrote pedigree-nzr-101-5gen-2026-12-15.htm); the other ten already matched. New src/domain/exporters/exporterLabels.ts holds the rule and the button text the screen renders; new src/domain/__tests__/exporterLabelsMatchFiles.test.ts runs every exporter and fails a heading that names a format, a badge that disagrees with the file, or a button with two extensions. Red first: the test named the old heading and the two-extension button; green after. Seen: the new test 4/4, exportersRegistry and backupExportSurfaces 26 tests across three files, tsc 0, build 0, verify:chunks PASS, verify:gates PASS, audit:docs 0 findings.
+- Did: Fixed keeper-walk finding 6 (exporters): the Formal Pedigree card heading was 'Formal Pedigree (.HTM / PDF)' with a .HTM badge, so the button read 'Export Formal Pedigree (.HTM / PDF) (.HTM)' — the extension twice, and PDF is not a file that exporter makes. The heading is now 'Formal Pedigree', the badge stays .HTM, and the button reads 'Export Formal Pedigree (.HTM)'. Every exporter was run on the sample herd and the file it made was read: 11 exporters, 11 files, one mismatch (formal-pedigree-htm wrote pedigree-nzr-101-5gen-2026-12-15.htm); the other ten already matched. New src/domain/exporters/exporterLabels.ts holds the rule and the button text the screen renders; new src/domain/__tests__/exportHelpers.test.ts runs every exporter and fails a heading that names a format, a badge that disagrees with the file, or a button with two extensions. Red first: the test named the old heading and the two-extension button; green after. Seen: the new test 4/4, exportersRegistry and backupExportSurfaces 26 tests across three files, tsc 0, build 0, verify:chunks PASS, verify:gates PASS, audit:docs 0 findings.
 - Ref: Finding 6 of docs/agent/findings/KEEPER_WALK_IMPORT_EXPORT_FLOWS_2026-12-14.md is closed for the exporter cards; commit 1b8780287, state page docs/agent/state/exporter-labels-match-files.md
 - Do not repeat: Kim: the walk's own suggestion 'Formal Pedigree (.HTM — print to PDF)' is a hint about the browser print dialog, not a format claim, so it was not added — that wording is yours. The animal page's own .HTM / PDF button and the print-photo toggles are a different surface and are untouched. Do not put a format in a card heading: the badge shows it, and the test now fails a heading that names one.
 
@@ -1680,7 +1799,7 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 ### 2026-12-14 15:31 CST — bo
 
 - Did: fixed the three importer calls Bea made. (1) A weight column whose header names kilograms is read as kilograms and converted to grams ('4.2' with 'Weight (kg)' is 4200 g); a mapped Weight Unit column still wins, and the staging screen says which unit it is reading and that re-mapping overrides it. (2) A duplicate-only import now says 'all N rows were already here; nothing new was added' instead of finishing in silence; the sentence is built in the importer's preview beside the counts it quotes, so the boot chunk stays inside its budget. (3) Confirmed_Carrier_Of, Suspected_Carrier_Of and Cleared_Carrier_Of are mapped on import, so the app's own export round-trips its carrier flags; Cleared_Carrier_Of is parsed back into trait plus proof (DNA Clear, Test Bred 4x, Homozygous Locus, Verified Clear) and a bare locus pair is left to the Genotype column. Lineage_Potential_Carriers stays unmapped on purpose: it is computed from the pedigree, not stored, and the pedigree travels in the same file. Photo_Count and Primary_Photo_File stay in the export and stay unmapped (the count and the file come from the photos, which travel in the ZIP); Updated_At_UTC stays in the export and stays unmapped (the import writes its own stamp). The staging screen now also names the columns that were not mapped, so Photo Path and Phone are told, not left to notice. -- Buffy
-- Ref: npx vitest run src/domain/__tests__/csvSelfExportRoundTrip.test.ts src/domain/__tests__/csvWeightUnitHint.test.ts src/hooks/__tests__/platformImportApply.test.tsx src/domain/__tests__/importMessyFiles.test.ts src/domain/__tests__/universalPedigreeImporterFlows.test.ts src/components/__tests__/externalImporterPanel.deep.render.test.tsx -> 75 passed (16 in the two rewritten suites); npx tsc --noEmit clean; npm run build exit 0 with index 380,896 B under the 372 KiB largest-chunk budget; npm…
+- Ref: npx vitest run src/domain/__tests__/csvSelfExportRoundTrip.test.ts src/domain/__tests__/csvImportHelpers.test.ts src/hooks/__tests__/platformImportApply.test.tsx src/domain/__tests__/importMessyFiles.test.ts src/domain/__tests__/universalPedigreeImporterFlows.test.ts src/components/__tests__/externalImporterPanel.deep.render.test.tsx -> 75 passed (16 in the two rewritten suites); npx tsc --noEmit clean; npm run build exit 0 with index 380,896 B under the 372 KiB largest-chunk budget; npm…
 - Do not repeat: do not read a weight column as pounds when its header names kg, and do not silence a duplicate-only import. Lineage_Potential_Carriers is not a stored field - do not add one; the lineage is recomputed from the parents. -- Buffy
 
 ### 2026-12-14 15:18 CST — bo
@@ -1919,7 +2038,7 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
   a landed change whose tests were not updated: Shows hidden in `05e4a3b15` (16:15 UTC) breaks
   `breedingCalendarPanelFlows` x3, `speciesDashboardHub` x1 and `speciesDashboardScreenFlows` x2;
   `cc1c9ad12` switching E-Legs off breaks `componentsScreenResiduals` x2, and adding the `tasks` route
-  to `deepLinkRoutes.ts` without updating `deepLinkRoutes.test.ts` breaks that one and
+  to `deepLinkRoutes.ts` without updating `routingAndReleaseHelpers.test.ts` breaks that one and
   `deepLinkRouteNotice` x1. Two more are wording: `importExportHubModes` still expects the raw thrown
   text that the plain-sentence commits (`c5e607e50`, `be32e2690`) replaced; `backupVaultMergeRefusals`
   still expects a `.txt` manifest row to come back as a photo, which the rewrite in `428375c1b` refuses.

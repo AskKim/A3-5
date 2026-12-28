@@ -27,7 +27,6 @@ import {
   initPwaUpdater,
   purgePrecacheCaches,
   resetPwaUpdateManagerForTests,
-  setPwaUpdatePolicy,
   usePwaUpdateStatus,
 } from '../pwaUpdateManager';
 import { resetConnectivityStateForTests, setManualOfflineMode } from '../storageProtection';

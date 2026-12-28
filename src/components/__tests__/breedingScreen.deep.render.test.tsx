@@ -640,7 +640,7 @@ describe('BreedingScreen ledger', () => {
       onDeleteBreeding,
       onRecalculatePostBirthTasks,
     });
-    fireEvent.click(screen.getAllByRole('button', { name: 'Delete breeding record' })[0]);
+    fireEvent.click(screen.getAllByRole('button', { name: /Delete breeding record for/ })[0]);
     // One press only arms the delete; the record is untouched until the confirm press.
     expect(onDeleteBreeding).not.toHaveBeenCalled();
     expect(screen.getByRole('alert').textContent).toContain('This cannot be undone.');
@@ -658,7 +658,7 @@ describe('BreedingScreen ledger', () => {
     const onDeleteBreeding = vi.fn();
     renderScreen({ onDeleteBreeding });
 
-    fireEvent.click(screen.getAllByRole('button', { name: 'Delete breeding record' })[0]);
+    fireEvent.click(screen.getAllByRole('button', { name: /Delete breeding record for/ })[0]);
     expect(screen.getByRole('alert').textContent).toMatch(
       /Delete the pairing of .* This cannot be undone\./
     );
@@ -669,17 +669,53 @@ describe('BreedingScreen ledger', () => {
     expect(screen.queryByRole('alert')).toBeNull();
     expect(onDeleteBreeding).not.toHaveBeenCalled();
 
-    fireEvent.click(screen.getAllByRole('button', { name: 'Delete breeding record' })[0]);
+    fireEvent.click(screen.getAllByRole('button', { name: /Delete breeding record for/ })[0]);
     fireEvent.keyDown(screen.getByRole('button', { name: 'Keep' }), { key: 'Escape' });
     expect(screen.queryByRole('button', { name: 'Yes, delete' })).toBeNull();
     expect(screen.queryByRole('alert')).toBeNull();
     expect(onDeleteBreeding).not.toHaveBeenCalled();
   });
 
+  it('moves focus to the ledger heading after a confirmed breeding delete', () => {
+    const onDeleteBreeding = vi.fn();
+    renderScreen({ onDeleteBreeding });
+    fireEvent.click(screen.getAllByRole('button', { name: /Delete breeding record for/ })[0]);
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, delete' }));
+    expect(onDeleteBreeding).toHaveBeenCalledTimes(1);
+    expect(document.activeElement).toBe(
+      screen.getByRole('heading', { name: /Rabbit Breeding & Kindling Ledger/ })
+    );
+  });
+
+  it('focuses the logger after a hub edit jump and returns focus to the ledger heading on cancel or Escape', () => {
+    window.sessionStorage.setItem('pedigree:edit-pairing', bredRecord.id);
+    const first = renderScreen();
+    expect(document.activeElement).toBe(
+      screen.getByRole('heading', { name: /Rabbit Breeding Record/ })
+    );
+    const cancel = screen.getByRole('button', { name: 'Cancel edit' });
+    cancel.focus();
+    fireEvent.click(cancel);
+    expect(screen.queryByRole('button', { name: 'Cancel edit' })).toBeNull();
+    expect(document.activeElement).toBe(
+      screen.getByRole('heading', { name: /Rabbit Breeding & Kindling Ledger/ })
+    );
+    first.unmount();
+
+    window.sessionStorage.setItem('pedigree:edit-pairing', bredRecord.id);
+    renderScreen();
+    fireEvent.keyDown(screen.getByLabelText('Breeding notes'), { key: 'Escape' });
+    expect(screen.queryByRole('button', { name: 'Cancel edit' })).toBeNull();
+    expect(document.activeElement).toBe(
+      screen.getByRole('heading', { name: /Rabbit Breeding & Kindling Ledger/ })
+    );
+    window.sessionStorage.clear();
+  });
+
   it('returns focus to the row Delete button after the prompt is kept or closed with Escape', () => {
     const onDeleteBreeding = vi.fn();
     renderScreen({ onDeleteBreeding });
-    const firstDelete = () => screen.getAllByRole('button', { name: 'Delete breeding record' })[0];
+    const firstDelete = () => screen.getAllByRole('button', { name: /Delete breeding record for/ })[0];
 
     firstDelete().focus();
     fireEvent.click(firstDelete());
@@ -699,11 +735,11 @@ describe('BreedingScreen ledger', () => {
     const onDeleteBreeding = vi.fn();
     renderScreen({ onDeleteBreeding });
 
-    fireEvent.click(screen.getAllByRole('button', { name: 'Delete breeding record' })[0]);
+    fireEvent.click(screen.getAllByRole('button', { name: /Delete breeding record for/ })[0]);
     expect(screen.getAllByRole('button', { name: 'Yes, delete' })).toHaveLength(1);
 
     // Tapping another row's trash moves the prompt to that row, and its confirm deletes only it.
-    fireEvent.click(screen.getAllByRole('button', { name: 'Delete breeding record' })[0]);
+    fireEvent.click(screen.getAllByRole('button', { name: /Delete breeding record for/ })[0]);
     expect(screen.getAllByRole('button', { name: 'Yes, delete' })).toHaveLength(1);
     fireEvent.click(screen.getByRole('button', { name: 'Yes, delete' }));
     expect(onDeleteBreeding).toHaveBeenCalledTimes(1);

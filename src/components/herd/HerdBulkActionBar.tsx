@@ -17,6 +17,8 @@ import type { HerdScreenStore } from '../herdScreenStoreProps';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 import { SaveFailureNotice } from '../SaveFailureNotice';
 
+const SHARED_CLASS_1 = 'min-h-11 px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap';
+
 interface HerdBulkActionBarProps {
   checkedIds: string[];
   setCheckedIds: React.Dispatch<React.SetStateAction<string[]>>;
@@ -62,7 +64,7 @@ export function HerdBulkActionBar({
             type="button"
             onClick={openBatchPrintPreview}
             title={`Print ${isAppRouteEnabled('cage-cards') ? 'cage cards, ' : ''}4-up mini pedigree sheets, 4×6 photo cards, or stacked pedigrees in one pass`}
-            className="min-h-[36px] px-3.5 py-1.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 inline-flex items-center gap-1.5 whitespace-nowrap"
+            className="min-h-11 px-3.5 py-1.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <Printer className="w-3.5 h-3.5" aria-hidden="true" />
             Batch Print ({checkedIds.length})
@@ -72,7 +74,7 @@ export function HerdBulkActionBar({
             type="button"
             onClick={openStockSheetPreview}
             title="Print a tick sheet: one portrait page, a tick box and one line for each of up to 12 selected animals"
-            className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+            className={SHARED_CLASS_1}
           >
             <Printer className="w-3.5 h-3.5" aria-hidden="true" />
             Tick Sheet (up to 12)
@@ -82,7 +84,7 @@ export function HerdBulkActionBar({
             <button
               type="button"
               onClick={() => store.openGrowthCompareForAnimals(checkedIds)}
-              className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+              className={SHARED_CLASS_1}
             >
               <TrendingUp className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
               Compare Rate of Gain ({checkedIds.length})
@@ -103,7 +105,7 @@ export function HerdBulkActionBar({
                     setCheckedIds([]);
                     setConfirmBatchDelete(false);
                   }}
-                  className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+                  className={SHARED_CLASS_1}
                 >
                   <Icon className="w-3.5 h-3.5" aria-hidden="true" />
                   {text}
@@ -116,7 +118,7 @@ export function HerdBulkActionBar({
             onClick={() =>
               setMigrationModalState({ mode: 'multi-select', animalIds: checkedIds })
             }
-            className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+            className={SHARED_CLASS_1}
           >
             <ArrowRightLeft className="w-3.5 h-3.5" aria-hidden="true" />
             Move to Species
@@ -131,14 +133,14 @@ export function HerdBulkActionBar({
                   setCheckedIds([]);
                   setConfirmBatchDelete(false);
                 }}
-                className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[var(--workspace-danger)] text-[var(--workspace-on-danger)] text-xs font-semibold whitespace-nowrap"
+                className="min-h-11 px-3 py-1.5 rounded-xl bg-[var(--workspace-danger)] text-[var(--workspace-on-danger)] text-xs font-semibold whitespace-nowrap"
               >
                 Confirm Delete ({checkedIds.length})
               </button>
               <button
                 type="button"
                 onClick={() => setConfirmBatchDelete(false)}
-                className="min-h-[36px] px-2.5 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs"
+                className="min-h-11 px-2.5 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs"
               >
                 Cancel
               </button>
@@ -147,7 +149,7 @@ export function HerdBulkActionBar({
             <button
               type="button"
               onClick={() => setConfirmBatchDelete(true)}
-              className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-medium text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+              className="min-h-11 px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-medium text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
             >
               <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
               Delete Selected
@@ -160,7 +162,7 @@ export function HerdBulkActionBar({
               setCheckedIds([]);
               setConfirmBatchDelete(false);
             }}
-            className="min-h-[36px] px-2.5 py-1.5 text-xs underline text-[var(--workspace-muted)]"
+            className="min-h-11 px-2.5 py-1.5 text-xs underline text-[var(--workspace-muted)]"
           >
             Clear
           </button>

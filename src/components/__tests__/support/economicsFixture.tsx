@@ -19,7 +19,7 @@ import type { WorkspaceSettings } from '../../../domain/models';
 
 const TS = '2026-01-15T12:00:00.000Z';
 
-export const ledgerEntry = (o: Partial<LedgerEntry> & Pick<LedgerEntry, 'id'>): LedgerEntry => ({
+const ledgerEntry = (o: Partial<LedgerEntry> & Pick<LedgerEntry, 'id'>): LedgerEntry => ({
   species: 'Rabbit',
   dateIso: '2026-11-05',
   entryType: 'expense',

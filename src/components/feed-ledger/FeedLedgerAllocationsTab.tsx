@@ -24,6 +24,7 @@ import {
   formatReadableDate,
 } from '../../domain/models';
 
+import { isAppRouteEnabled } from '@app/ModuleHider';
 import type { FeedLedgerBindings } from './useFeedLedgerBindings';
 import { ConfirmDeletePrompt } from '../ConfirmDeletePrompt';
 import { SampleDataModuleNote } from '../SampleDataModuleNote';
@@ -112,6 +113,7 @@ export function FeedLedgerAllocationsTab({
   speciesProfile,
   syncLinkedCageFeed,
 }: FeedLedgerAllocationsTabProps) {
+  const cagesEnabled = isAppRouteEnabled('cages');
   return (
     <>
       {/* TAB 2: INTAKE ALLOCATIONS */}
@@ -124,8 +126,9 @@ export function FeedLedgerAllocationsTab({
             <div className="space-y-0.5">
               <h2 className="font-display text-lg font-semibold">Log Intake / Allocation</h2>
               <p className="text-xs text-[var(--workspace-muted)]">
-                Deducts feed from the selected batch and links the lot directly to a pen, litter,
-                or animal for full biosecurity traceability.
+                Deducts feed from the selected batch and links the lot directly to a{' '}
+                {cagesEnabled ? 'pen, litter, or animal' : 'litter or animal'} for full biosecurity
+                traceability.
               </p>
             </div>
 
@@ -152,6 +155,8 @@ export function FeedLedgerAllocationsTab({
                       const matched = batchById.get(nextId);
                       if (matched) setAllocUnit(matched.bagWeightUnit || 'lbs');
                     }}
+                    aria-describedby={allocFeedback ? 'feed-alloc-error' : undefined}
+                    aria-invalid={Boolean(allocFeedback)}
                     className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs sm:text-sm"
                   >
                     {feedBatches.map((b) => (
@@ -172,9 +177,11 @@ export function FeedLedgerAllocationsTab({
                       onChange={(e) =>
                         setAllocTargetType(e.target.value as FeedAllocationTargetType)
                       }
+                      aria-describedby={allocFeedback ? 'feed-alloc-error' : undefined}
+                      aria-invalid={Boolean(allocFeedback)}
                       className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs sm:text-sm"
                     >
-                      <option value="cage">Cage / Pen ({cages.length})</option>
+                      {cagesEnabled && <option value="cage">Cage / Pen ({cages.length})</option>}
                       <option value="litter">Litter / Pairing ({breedings.length})</option>
                       <option value="animal">Individual {speciesProfile.name} ({activeAnimals.length})</option>
                       <option value="general">Whole Facility</option>
@@ -192,7 +199,7 @@ export function FeedLedgerAllocationsTab({
                   </label>
                 </div>
 
-                {allocTargetType === 'cage' && (
+                {cagesEnabled && allocTargetType === 'cage' && (
                   <div className="space-y-2">
                     <label className="block space-y-1">
                       <span className="text-xs font-medium text-[var(--workspace-muted)]">
@@ -201,6 +208,8 @@ export function FeedLedgerAllocationsTab({
                       <select
                         value={allocTargetId}
                         onChange={(e) => setAllocTargetId(e.target.value)}
+                        aria-describedby={allocFeedback ? 'feed-alloc-error' : undefined}
+                        aria-invalid={Boolean(allocFeedback)}
                         className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs sm:text-sm"
                       >
                         {cages.length === 0 ? (
@@ -237,6 +246,8 @@ export function FeedLedgerAllocationsTab({
                     <select
                       value={allocTargetId}
                       onChange={(e) => setAllocTargetId(e.target.value)}
+                      aria-describedby={allocFeedback ? 'feed-alloc-error' : undefined}
+                      aria-invalid={Boolean(allocFeedback)}
                       className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs sm:text-sm"
                     >
                       {breedings.length === 0 ? (
@@ -268,6 +279,8 @@ export function FeedLedgerAllocationsTab({
                     <select
                       value={allocTargetId}
                       onChange={(e) => setAllocTargetId(e.target.value)}
+                      aria-describedby={allocFeedback ? 'feed-alloc-error' : undefined}
+                      aria-invalid={Boolean(allocFeedback)}
                       className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs sm:text-sm"
                     >
                       {activeAnimals.length === 0 ? (
@@ -310,6 +323,8 @@ export function FeedLedgerAllocationsTab({
                       value={allocQty}
                       onChange={(e) => setAllocQty(e.target.value)}
                       placeholder="e.g. 25"
+                      aria-describedby={allocFeedback ? 'feed-alloc-error' : undefined}
+                      aria-invalid={Boolean(allocFeedback)}
                       className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs sm:text-sm font-mono tabular-nums"
                     />
                   </label>
@@ -338,6 +353,7 @@ export function FeedLedgerAllocationsTab({
 
                 {allocFeedback && (
                   <div
+                    id="feed-alloc-error"
                     role="alert"
                     className="rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] px-3 py-2 text-xs text-[var(--workspace-ink)]"
                   >
@@ -366,7 +382,8 @@ export function FeedLedgerAllocationsTab({
               <div className="py-4 space-y-1">
                 <p className="text-xs text-[var(--workspace-muted)]">
                   No intake allocations logged for {speciesProfile.name} yet. Every bag or scoop
-                  allocated here automatically tracks lot exposure by pen or litter.
+                  allocated here automatically tracks lot exposure by{' '}
+                  {cagesEnabled ? 'pen or litter' : 'litter, animal or facility'}.
                 </p>
                 <SampleDataModuleNote />
               </div>
@@ -400,7 +417,7 @@ export function FeedLedgerAllocationsTab({
                             </span>
                           )}
                           <span className="text-base uppercase tracking-wider text-[var(--workspace-muted)]">
-                            ({al.targetType})
+                            ({al.targetType === 'cage' && !cagesEnabled ? 'group' : al.targetType})
                           </span>
                         </div>
                         <div className="text-[11px] text-[var(--workspace-muted)] flex flex-wrap gap-x-2">

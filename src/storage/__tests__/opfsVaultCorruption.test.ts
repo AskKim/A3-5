@@ -69,7 +69,9 @@ describe('OPFS vault corrupt-backup handling', () => {
     setOpfsRootResolverForTest(async () => opfs.rootHandle);
     await seedOpfsFile(opfs.rootHandle, 'backups', 'broken-manual.json', '{ not a vault }');
 
-    await expect(loadOpfsVaultBackup('broken-manual.json')).rejects.toThrow();
+    await expect(loadOpfsVaultBackup('broken-manual.json')).rejects.toThrow(
+      /Backup file is not valid JSON/
+    );
   });
 
   it('returns null for an empty backup file rather than fabricating a snapshot', async () => {

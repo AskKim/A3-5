@@ -13,6 +13,8 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AdminScreen } from '../AdminScreen';
+import { saveBackupNowAction } from '../../app/backupNowAction';
+import { buildAdminSubViewPluginProps } from '../../app/adminViewHost';
 import { makeAnimal, makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
 import { parseWorkspaceBackupJson } from '../../domain/syncAndExports';
 
@@ -77,6 +79,12 @@ function renderRescueAdmin() {
     onOpenWorkflows: vi.fn(),
     snapshot,
     store: { snapshot, hydrateSnapshotForExport, recordBackupExport },
+    projectRulesMarkdown: '',
+    agentExpectationsMarkdown: '',
+    preReleaseVerificationMarkdown: '',
+    humanRegisterOpenItems: [],
+    saveBackupNow: saveBackupNowAction,
+    ...buildAdminSubViewPluginProps(),
   };
   render(<AdminScreen {...props} />);
   return { snapshot, props, hydrateSnapshotForExport, recordBackupExport };
@@ -104,7 +112,7 @@ describe('Back Up Now on the Admin rescue screen', () => {
       Iterable<string>,
       string,
     ];
-    expect(filename).toMatch(/^pedigree-full-backup-\d{4}-\d{2}-\d{2}-\d{6}\.json$/);
+    expect(filename).toMatch(/^pedigree-full-backup-\d{4}-\d{2}-\d{2}-\d{6}-[0-9a-z]{4}\.json$/);
     expect(mimeType).toBe('application/json');
     expect(chunks).toBeTruthy();
     expect(savedText.length).toBeGreaterThan(0);
@@ -128,6 +136,12 @@ describe('Back Up Now on the Admin rescue screen', () => {
         onOpenModules={vi.fn()}
         onOpenWorkflows={vi.fn()}
         snapshot={undefined}
+        projectRulesMarkdown=""
+        agentExpectationsMarkdown=""
+        preReleaseVerificationMarkdown=""
+        humanRegisterOpenItems={[]}
+        saveBackupNow={saveBackupNowAction}
+        {...buildAdminSubViewPluginProps()}
       />
     );
 

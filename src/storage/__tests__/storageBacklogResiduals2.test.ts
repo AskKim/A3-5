@@ -368,7 +368,7 @@ describe('the OPFS prune warning is read back honestly', () => {
 
   it('recognises a VersionError by name or by message', () => {
     expect(isVersionError({ name: 'VersionError', message: 'nope' })).toBe(true);
-    expect(isVersionError({ name: 'Other', message: 'schema version mismatch' })).toBe(true);
+    expect(isVersionError({ name: 'Other', message: 'schema version mismatch' })).toBe(false);
     expect(isVersionError(new Error('quota exceeded'))).toBe(false);
     expect(isVersionError(null)).toBe(false);
   });

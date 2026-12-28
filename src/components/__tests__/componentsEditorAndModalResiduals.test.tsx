@@ -9,7 +9,7 @@
  * breeder would see; the modules are real, only the ports and handlers are spies.
  */
 
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AnimalEditorModal } from '../AnimalEditorModal';
 import {
@@ -23,11 +23,12 @@ import {
   resolveElementOwnership,
   setModuleBadgeEnabled,
   useModuleBadgeEnabled,
-} from '../ModuleBadgeInspector';
+} from '../ModuleBadgeInspectorHost';
 import { EconomicsLedgerScreen } from '../EconomicsLedgerScreen';
 import { AnimalPhotoGallery } from '../AnimalPhotoGallery';
 import { FounderAndHeritabilityPanel } from '../FounderAndHeritabilityPanel';
 import { HealthReferencePanel } from '../HealthReferencePanel';
+import * as vetDocsPort from '../../app/ports/vetDocsFolder';
 import { activeDataFrom } from './activeSpeciesDataFixture';
 import { workspace } from './support/economicsFixture';
 import type { AnimalPhoto, BreedingRecord, FeedBatch } from '../../domain/models';
@@ -347,7 +348,7 @@ const healthMocks = vi.hoisted(() => {
     hasHardwareBackNavigation: false,
     hasNfc: false,
   });
-  const openExternalUrl = vi.fn(async () => true);
+  const openExternalUrl = vi.fn(async (_url: string, _purpose?: string) => true);
   const downloadBlobDirect = vi.fn(async (_name: string, _blob: Blob) => undefined);
   const readPdf = vi.fn(async (_handle: unknown, name: string) => ({
     blob: new Blob(['%PDF-1.4'], { type: 'application/pdf' }),
@@ -427,7 +428,17 @@ vi.mock('@utils/webFileActions', async (importOriginal) => {
 });
 
 function renderHealthPanel() {
-  return render(<HealthReferencePanel speciesName={speciesProfile.name} onStatusNotice={vi.fn()} />);
+  return render(
+    <HealthReferencePanel
+      speciesName={speciesProfile.name}
+      onStatusNotice={vi.fn()}
+      isOnline
+      offlineLinkMessage="Turn off Manual Offline Mode to open links."
+      vetDocs={vetDocsPort}
+      openExternalUrl={(url, purpose) => Boolean(healthMocks.openExternalUrl(url, purpose))}
+      downloadPdf={(name, blob) => healthMocks.downloadBlobDirect(name, blob)}
+    />
+  );
 }
 
 describe('HealthReferencePanel residual arms', () => {
@@ -454,7 +465,7 @@ describe('HealthReferencePanel residual arms', () => {
     healthMocks.state.connectError = abort;
     renderHealthPanel();
     fireEvent.click(screen.getByRole('button', { name: /Connect Vet PDF Folder/ }));
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await act(async () => {});
     expect(screen.queryByRole('alert')).toBeNull();
     healthMocks.state.connectError = null;
   });
@@ -475,7 +486,7 @@ describe('HealthReferencePanel residual arms', () => {
       lastModified: 1_700_000_000_000,
     });
     fireEvent.change(input, { target: { files: [file] } });
-    expect(screen.getByText(/Showing 1 PDF/)).toBeTruthy();
+    expect(await screen.findByText(/Showing 1 PDF/)).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Open PDF' }));
     await screen.findAllByText('anatomy.pdf');

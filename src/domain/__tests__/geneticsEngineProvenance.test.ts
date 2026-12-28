@@ -223,7 +223,7 @@ describe('simulatePairingGenetics — what a pairing can produce', () => {
 
     expect(result.locusBreakdowns.map((b) => b.locus)).toEqual(['B']);
     expect(result.hasUnknownAlleles).toBe(true);
-    expect(result.uncertainLociNotes).toHaveLength(1);
+    expect(result.uncertainLociNotes).toHaveLength(2); // missing-parent note + unrecorded core loci
     expect(result.uncertainLociNotes[0]).toContain('Recorded on Animal sire only');
     expect(result.uncertainLociNotes[0]).toContain('enter D on Animal dam to simulate this locus');
   });

@@ -15,16 +15,15 @@ import { ConfirmDeletePrompt } from '../ConfirmDeletePrompt';
 import { ModuleOwned } from '../ModuleOwned';
 import { listBreedingLitterKits } from '../../domain/animalConflicts';
 import { litterKitCount, litterKitCountMessage } from '../../domain/litterKitCount';
-import { formatPairingLabel } from '../../domain/pairingLabel';
+import { formatKeeperBreedingStatus, formatPairingLabel } from '../../domain/pairingLabel';
 import {
   BREEDING_STATUSES,
   BreedingStatus,
-  formatBreedingStatusForSpecies,
   formatCurrencyCents,
   formatReadableDate,
 } from '../../domain/models';
 
-import type { BreedingBindings } from './useBreedingBindings';
+import { focusHeading, type BreedingBindings } from './useBreedingBindings';
 
 const SAGE_ICON = 'w-3.5 h-3.5 text-[var(--workspace-sage)]';
 const MUTED_BODY = 'text-sm text-[var(--workspace-muted)]';
@@ -32,11 +31,9 @@ const SPIN_ICON = 'w-3.5 h-3.5 animate-spin';
 
 export function keeperBreedingStatus(
   status: BreedingStatus,
-  speciesProfile: Parameters<typeof formatBreedingStatusForSpecies>[1]
+  speciesProfile: Parameters<typeof formatKeeperBreedingStatus>[1]
 ): string {
-  if (status === 'Palpated Positive') return 'Pregnancy check confirmed';
-  if (status === 'Missed') return 'Missed or slipped';
-  return formatBreedingStatusForSpecies(status, speciesProfile);
+  return formatKeeperBreedingStatus(status, speciesProfile);
 }
 
 const sageButton =
@@ -83,7 +80,11 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
     {/* Species Breeding & Litter History Ledger */}
     <section className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-6 space-y-4">
       <div className="flex flex-wrap flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <h2 className="font-display text-lg font-semibold">
+        <h2
+          id="bl"
+          tabIndex={-1}
+          className="font-display text-lg font-semibold"
+        >
           {speciesProfile.name} Breeding &amp; {speciesProfile.birthEventLabel} Ledger (
           {filteredBreedings.length}
           {filteredBreedings.length !== breedings.length ? ` of ${breedings.length}` : ''})
@@ -191,9 +192,9 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
                   <div
                     key={b.id}
                     ref={breedingVirtual.measureRowRef(rowIndex)}
-                    className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                    className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 min-w-0"
                   >
-                    <div className="space-y-1">
+                    <div className="space-y-1 min-w-0">
                       <div className="text-sm font-semibold">
                         {formatPairingLabel(b.damName, b.sireName)}{' '}
                         <span className="text-xs font-normal text-[var(--workspace-muted)]">
@@ -237,7 +238,7 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
                             : ''}
                         </ModuleOwned>
                       </div>
-                      {b.notes && <div className="text-xs text-[var(--workspace-muted)]">{b.notes}</div>}
+                      {b.notes && <div className="text-xs text-[var(--workspace-muted)] break-words">{b.notes}</div>}
                       {kindlingResult && (
                         <div
                           role="status"
@@ -259,7 +260,7 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
                         </div>
                       )}
                       {litterCount.needsAnswer && (
-                        <p role="alert" className="text-xs font-semibold text-[var(--workspace-terracotta)]">
+                        <p role="status" className="text-xs font-semibold text-[var(--workspace-terracotta)]">
                           {litterKitCountMessage(litterCount, speciesProfile.offspringLabel.toLowerCase() || 'kit')}
                         </p>
                       )}
@@ -312,7 +313,7 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
                       )}
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-2 max-w-full">
+                    <div className="flex flex-wrap items-center gap-3 max-w-full">
                       {onRecalculatePostBirthTasks &&
                         (stalePostBirthByBreedingId.get(b.id) ?? 0) > 0 && (
                           <button
@@ -336,6 +337,7 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
                         )}
                       <button
                         type="button"
+                        aria-label={`Record births / counts for ${b.damName} and ${b.sireName}, bred ${formatReadableDate(b.bredDateIso)}`}
                         onClick={() => openOutcomeModal(b)}
                         className="min-h-[44px] px-3.5 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] whitespace-nowrap"
                       >
@@ -360,6 +362,7 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
                             returnFocusBreedingIdRef.current = null;
                             setPendingDeleteBreedingId(null);
                             onDeleteBreeding(b.id);
+                            focusHeading('bl');
                           }}
                           onCancel={() => {
                             returnFocusBreedingIdRef.current = b.id;
@@ -376,7 +379,7 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
                             }
                           }}
                           onClick={() => setPendingDeleteBreedingId(b.id)}
-                          aria-label="Delete breeding record"
+                          aria-label={`Delete breeding record for ${b.damName} and ${b.sireName}, bred ${formatReadableDate(b.bredDateIso)}`}
                           title="Delete breeding record"
                           className="min-h-[44px] min-w-[44px] px-2 rounded-lg flex items-center justify-center text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)]"
                         >

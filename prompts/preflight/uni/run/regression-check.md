@@ -3,7 +3,7 @@
 
 **Last-Edited Timestamp:** 2026-12-01
 **Prompt Reusability:** Tuned to this repository (domain families, fixture owners, schema facts); reuse elsewhere by replacing §3's family table with the target tree's own
-**Preflight Lifecycle:** `[REUSABLE]` — scheduled on every sweep in Phase A of `prompts/preflight/uni/pf-launcher-uni.md`; never retired by `AGENT_SKIP_LINE`
+**Preflight Lifecycle:** `[REUSABLE]` — scheduled on every sweep in Phase A of `prompts/preflight/uni/pf-launcher.md`; recorded in `docs/preflight-state.json`
 
 - **Step ID:** regression-check
 - **Phase & Lifecycle:** Phase A (ai-studio / freebuff) \[REUSABLE\]; read-only, needs no browser or dev server — a shell is used for one `git fetch` and one `git diff`, nothing else. The upgrade rehearsal needs a previous build, so it is recorded as `deferred_gates` for `backup-check` when that build is absent.
@@ -34,7 +34,7 @@ Do not restate or re-derive rules another step owns. Point at them and move on:
 
 - PII, identity exemption, real addresses, local paths — `prompts/preflight/uni/run/engine-hygiene.md` Track B.
 - Secrets, advisories, egress, CSP, injection sinks — `prompts/preflight/uni/run/security-check.md` and `hardening-check.md`.
-- Allocation shape and leaks — `memory-audit.md`. Licence attribution — `audit.md`. Version strings agreeing — `ver-update.md` and `verify:versions`. A backup surviving *within one build* — `backup-check.md`.
+- Allocation shape and leaks — `memory-audit.md`. Licence attribution — `audit.md`. Version strings agreeing — `ver-update.md`, the owner of `verify:versions`; quote its recorded result. A backup surviving *within one build* — `backup-check.md`.
 - A check you did not run is `UNVERIFIED`, never `PASS` (guardrails §4).
 
 This step owns exactly one question: **did a user-visible result, or an existing user's data, change without the diff saying so?**
@@ -45,7 +45,7 @@ This step owns exactly one question: **did a user-visible result, or an existing
 |---|---|---|
 | Inheritance / genetics | `src/domain/geneticsEngine.ts` | `src/domain/__tests__/geneticsEngine.test.ts` |
 | Lineage / pedigree graph | `src/domain/pedigreeCalculator.ts` | `src/domain/__tests__/pedigreeCalculator.test.ts`, `pedigreeAnalysis.test.ts` |
-| Dates, schedules, reminders | `src/domain/scheduler.ts`, `src/domain/models.ts` | `src/domain/__tests__/scheduler.test.ts`, `modelsDateParsing.test.ts` |
+| Dates, schedules, reminders | `src/domain/scheduler.ts`, `src/domain/models.ts` | `src/domain/__tests__/scheduler.test.ts`, `dateAndAgeHelpers.test.ts` |
 | Schema version and refusal | `src/domain/upgradeGate.ts`, `src/domain/speciesMigration.ts` | `src/domain/__tests__/upgradeGate.test.ts`, `src/storage/__tests__/schemaMigrations.test.ts`, `speciesMigration.test.ts` |
 | Archived-row mapping | `src/domain/syncAndExports.ts` (`parseWorkspaceBackupJson`) | `src/domain/__tests__/syncAndExports.test.ts`, `herdBossImporter.test.ts` |
 | Seeded sample data | `src/domain/sampleData.ts`, `src/domain/__tests__/testFixtures.ts` | `src/domain/__tests__/sampleData.test.ts` |

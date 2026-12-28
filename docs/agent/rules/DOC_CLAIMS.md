@@ -39,7 +39,7 @@ it is invisible to it.
 
 | It reads | Why |
 | --- | --- |
-| `docs/**/*.md`, minus `docs/plans/`, `docs/archive/` and all of `docs/specs/` (the `V4_CONCEPT_*` proposals and the product specs) | The pages readers act on. A plan describes work not done, an archive is superseded, and a spec page states a proposal or a product plan, not a current promise. |
+| `docs/**/*.md`, minus `docs/plans/` and all of `docs/specs/` (the `V4_CONCEPT_*` proposals and the product specs) | The pages readers act on. A plan describes work not done, and a spec page states a proposal or a product plan, not a current promise. |
 | Top-level `*.md` | `README.md`, `AGENTS.md`, `ROADMAP.md` carry the same promises. |
 | The first 40 lines of every `scripts/**` and `src/**` `.ts`/`.tsx` code file (test files skipped) | That is where the `moduleHiderIds` lie was written. |
 | Every line containing `console.log(` in `scripts/` and `src/` (only that line is read; a message on the next line of a multi-line call is not, and the `verify-dev-preview-admin` PASS text sits there today) | That is where the `verify-dev-preview-admin` lie was printed. |

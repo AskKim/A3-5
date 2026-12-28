@@ -31,7 +31,7 @@ import {
   setHighlightHeavyPanelsEnabled,
   setModuleBadgeEnabled,
   setPreviewHiddenPanelsEnabled,
-} from '../ModuleBadgeInspector';
+} from '../ModuleBadgeInspectorHost';
 import { AnimalPhotoGallery } from '../AnimalPhotoGallery';
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
 import {
@@ -1429,7 +1429,7 @@ describe('SpeciesDashboardScreen hub backlog', () => {
         /Genetics Lab/,
         /^Tasks$/,
         /Personal Journal/,
-        /Economics, Yields/i,
+        /Economics.*Yields/i,
         /Health Wikis/i,
       ]) {
         const button = screen.queryByRole('button', { name: label });

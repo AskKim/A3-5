@@ -64,8 +64,19 @@ const oldestFirst = (a: SyncOperation, b: SyncOperation): number => {
 export function planSyncOperationRetention(
   operations: readonly SyncOperation[],
   policy: SyncRetentionPolicy = DEFAULT_SYNC_RETENTION_POLICY,
-  nowIso: string = new Date().toISOString()
+  nowIso: string = new Date().toISOString(),
+  protect?: { localDeviceId?: string; exportedUpTo?: number }
 ): SyncRetentionPlan {
+  // Unexported local work is never dropped silently (Helium 6.6): a rewound device
+  // clock makes a brand-new op look ancient, and the cap must not eat work no peer
+  // has seen. Without an exported counter, every local op is protected.
+  const isProtected = (op: SyncOperation): boolean =>
+    Boolean(protect?.localDeviceId) &&
+    op.device_id === protect?.localDeviceId &&
+    (typeof protect?.exportedUpTo !== 'number' ||
+      !Number.isFinite(protect.exportedUpTo) ||
+      typeof op.logical_counter !== 'number' ||
+      op.logical_counter > protect.exportedUpTo);
   const maxOperations = Math.max(1, Math.floor(policy.maxOperations));
   const retentionDays = Math.max(0, policy.retentionDays);
   if (operations.length === 0) return { retained: [], dropped: [] };
@@ -80,7 +91,7 @@ export function planSyncOperationRetention(
   const expired: SyncOperation[] = [];
   const fresh: SyncOperation[] = [];
   for (const op of sortedOldestFirst) {
-    if (cutoff !== null && timestampOf(op) > 0 && timestampOf(op) < cutoff) expired.push(op);
+    if (!isProtected(op) && cutoff !== null && timestampOf(op) > 0 && timestampOf(op) < cutoff) expired.push(op);
     else fresh.push(op);
   }
 
@@ -90,9 +101,19 @@ export function planSyncOperationRetention(
     return { retained: operations.filter((op) => keep.has(op)), dropped: expired };
   }
 
-  const keepFromFresh = fresh.length - maxOperations;
-  const droppedFromFresh = fresh.slice(0, keepFromFresh);
-  const remaining = fresh.slice(keepFromFresh);
+  // Over the cap, only unprotected ops go, oldest first; protected work may hold
+  // the log past the ceiling rather than vanish (policy choice: human queue).
+  let overflow = fresh.length - maxOperations;
+  const droppedFromFresh: SyncOperation[] = [];
+  const remaining: SyncOperation[] = [];
+  for (const op of fresh) {
+    if (overflow > 0 && !isProtected(op)) {
+      droppedFromFresh.push(op);
+      overflow -= 1;
+    } else {
+      remaining.push(op);
+    }
+  }
   const keepIds = new Set(remaining);
 
   return {

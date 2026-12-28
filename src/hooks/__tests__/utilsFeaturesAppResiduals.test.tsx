@@ -61,8 +61,6 @@ import {
   fetchUpcomingGoogleCalendarEvents,
   getCurrentGoogleCalendarUser,
   getGoogleCalendarAccessToken,
-  getGoogleCalendarRedirectUri,
-  getShippedGoogleCalendarClientId,
   hasShippedGoogleCalendarClientId,
   initGoogleCalendarAuth,
   listWritableGoogleCalendars,
@@ -135,10 +133,11 @@ import {
   isRouteVisibleWithHidden,
   MODULE_STATUS,
   resetSandboxModuleOverridesCache,
-  SANDBOX_MODULE_OVERRIDES_STORAGE_KEY,
   setSandboxModuleOverride,
   subscribeSandboxModuleOverrides,
 } from '@app/moduleHiderIds';
+
+const SANDBOX_MODULE_OVERRIDES_STORAGE_KEY = 'pedigree.dev.moduleStatusOverrides.v1';
 
 type AnyFn = (...args: unknown[]) => unknown;
 const asFn = (value: unknown): AnyFn => value as AnyFn;
@@ -314,8 +313,7 @@ describe('es2018Shims', () => {
     queueMicrotask(() => {
       ran = true;
     });
-    await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(ran).toBe(true);
+    await vi.waitFor(() => expect(ran).toBe(true));
   });
 
   it('falls back to setTimeout for queueMicrotask when the host Promise has no resolve', async () => {
@@ -328,8 +326,7 @@ describe('es2018Shims', () => {
       ran = true;
     });
     expect(ran).toBe(false);
-    await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(ran).toBe(true);
+    await vi.waitFor(() => expect(ran).toBe(true));
   });
 
   it('skips installing a shim when a host constructor has no prototype', () => {
@@ -927,13 +924,9 @@ describe('googleCalendarClient', () => {
   });
 
   it('resolves the shipped and typed client ids', () => {
-    expect(getShippedGoogleCalendarClientId()).toBe('');
     expect(hasShippedGoogleCalendarClientId()).toBe(false);
     expect(resolveGoogleCalendarClientId(' typed ')).toBe('typed');
     expect(resolveGoogleCalendarClientId(null)).toBe('');
-    vi.stubEnv('BASE_URL', '/Pedigree/');
-    stubLocation('https://app.test/Pedigree/');
-    expect(getGoogleCalendarRedirectUri()).toBe('https://app.test/Pedigree/');
   });
 
   it('accepts a pasted token and refuses a blank one', () => {

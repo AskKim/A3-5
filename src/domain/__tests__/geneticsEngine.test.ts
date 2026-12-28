@@ -242,7 +242,8 @@ describe('geneticsEngine — genotype parsing, allele inference & Punnett simula
 
     const sim = simulatePairingGenetics(buck, doe, 'Rabbit');
 
-    expect(sim.hasUnknownAlleles).toBe(false);
+    // V/Du core loci are unrecorded, so the prediction is honestly uncertain.
+    expect(sim.hasUnknownAlleles).toBe(true);
     const aLocus = sim.locusBreakdowns.find((l) => l.locus === 'A');
     expect(aLocus?.outcomes).toEqual([
       { genotype: 'Aa', probabilityPercent: 50, hasUnknownCarrier: false },

@@ -75,6 +75,23 @@ describe('backup reminder storage', () => {
     expect(readStoredLastBackupMeta(null)).toBeNull();
   });
 
+  it('treats stored backup metadata with a missing or bad format or date as absent', () => {
+    const badValues = [
+      { exportedAtIso: '2026-01-01T00:00:00.000Z' },
+      { exportedAtIso: 'not-a-date', format: 'zip' },
+      { exportedAtIso: '2026-01-01T00:00:00.000Z', format: 'pdf' },
+      [],
+      null,
+    ];
+    for (const value of badValues) {
+      expect(
+        readStoredLastBackupMeta(
+          fakeStorage({ [LAST_BACKUP_META_STORAGE_KEY]: JSON.stringify(value) })
+        )
+      ).toBeNull();
+    }
+  });
+
   it('clears the reminder state (both keys) at once', () => {
     const storage = fakeStorage({
       [LAST_BACKUP_META_STORAGE_KEY]: '{}',

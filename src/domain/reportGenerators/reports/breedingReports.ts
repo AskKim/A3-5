@@ -12,7 +12,8 @@
  */
 import { ReportRow } from '../reportTypes';
 import { AnimalCarrierLineageAnalysis, analyzeAnimalCarrierLineage, analyzePairingCarrierRisksFromAnalyses } from '../../carrierGenetics';
-import { Animal, formatBreedingStatusForSpecies, formatCurrencyCents, formatReadableDate, formatWeight, isAnimalAvailableForBreeding } from '../../models';
+import { Animal, formatCurrencyCents, formatReadableDate, formatWeight, isAnimalAvailableForBreeding } from '../../models';
+import { formatKeeperBreedingStatus } from '../../pairingLabel';
 import { evaluateLitterSurvivalAndMilestones } from '../../growthAnalytics';
 import { createSpeciesCoiEvaluator } from '../../pedigreeCalculator';
 import { isIsoWithinRange, formatAnimalRef, formatWeightRatePerDay } from '../reportHelpers';
@@ -76,7 +77,7 @@ export function breedingHistoryReport(ctx: ReportContext, helpers: ReportBodyHel
         bredDate: formatReadableDate(b.bredDateIso),
         dam: formatAnimalRef(dam, b.damName),
         sire: formatAnimalRef(sire, b.sireName),
-        status: formatBreedingStatusForSpecies(b.status, speciesProfile),
+        status: formatKeeperBreedingStatus(b.status, speciesProfile),
         dueDate: formatReadableDate(b.ultrasoundProjectedDueIso || b.expectedDueDateIso),
         actualBirth: b.actualBirthDateIso ? formatReadableDate(b.actualBirthDateIso) : '—',
         live: b.liveCount,

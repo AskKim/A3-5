@@ -11,7 +11,6 @@
  */
 
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { strToU8, zipSync } from 'fflate';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Animal, AnimalPhoto, SpeciesProfile } from '../../domain/models';
 import type { AnimalImportConflict } from '../../domain/importers/conflictResolver';
@@ -23,6 +22,7 @@ import type {
 } from '../../domain/importers/importerTypes';
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
 import { HERD_ROSTER_CSV_HEADERS } from '../../domain/csvExport';
+import { CSV_REBUILT_COLUMN_REASONS } from '../../domain/importers/csvColumnMapper';
 import { STARTER_CSV_REAL_ANIMALS_SENTENCE } from '../../domain/importers/csvStarterTemplate';
 import {
   DEVICE_CAPABILITY_TIERS,
@@ -234,6 +234,7 @@ afterEach(() => {
     };
   });
   parseExternalImportMock.mockClear();
+  localStorage.clear();
   resetImageOptimizerPort();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
@@ -734,17 +735,21 @@ describe('ExternalImporterPanel spreadsheet review', () => {
     expect(within(region).queryByText('Not mapped yet')).toBeNull();
   });
 
-  it('accounts for all 41 columns in the summary and the table line without a missing-column fraction', async () => {
+  it('accounts for all 48 columns in the summary and the table line without a missing-column fraction', async () => {
     const { container } = renderPanel();
-    const columns: CsvColumnPreviewItem[] = HERD_ROSTER_CSV_HEADERS.map((header, index) => ({
-      header,
-      normalizedKey: header.toLowerCase().replace(/[^a-z0-9]/g, ''),
-      assignedField: index < 38 ? 'name' : '',
-      autoMatchedField: index < 38 ? 'name' : '',
-      isUserOverride: false,
-      sampleValues: ['Bramble'],
-      ...(index >= 38 ? { rebuiltByApp: 'Rebuilt by the app from the rest of the row.' } : {}),
-    }));
+    const columns: CsvColumnPreviewItem[] = HERD_ROSTER_CSV_HEADERS.map((header) => {
+      const normalizedKey = header.toLowerCase().replace(/[^a-z0-9]/g, '');
+      const rebuiltByApp = CSV_REBUILT_COLUMN_REASONS[normalizedKey];
+      return {
+        header,
+        normalizedKey,
+        assignedField: rebuiltByApp ? '' : 'name',
+        autoMatchedField: rebuiltByApp ? '' : 'name',
+        isUserOverride: false,
+        sampleValues: ['Bramble'],
+        ...(rebuiltByApp ? { rebuiltByApp } : {}),
+      };
+    });
     await stageAndPreview(
       container,
       buildPreview({
@@ -759,25 +764,29 @@ describe('ExternalImporterPanel spreadsheet review', () => {
 
     const region = screen.getByRole('region', { name: 'Spreadsheet Column Mapping' });
     expect(
-      within(region).getByText(/All 41 columns are accounted for: 38 mapped, 3 rebuilt by the app\./i)
+      within(region).getByText(/All 48 columns are accounted for: 44 mapped, 4 rebuilt by the app\./i)
     ).toBeTruthy();
     expect(
-      within(region).getByText('293 rows · 41 columns: 38 mapped, 3 rebuilt by the app')
+      within(region).getByText('293 rows · 48 columns: 44 mapped, 4 rebuilt by the app')
     ).toBeTruthy();
-    expect(within(region).queryByText(/38\/41 mapped/)).toBeNull();
+    expect(within(region).queryByText(/44\/48 mapped/)).toBeNull();
   });
 
   it('recognises the app\'s own roster export, uses one commit button, and keeps the columns viewable', async () => {
     const { container, onCommitImport } = renderPanel();
-    const columns: CsvColumnPreviewItem[] = HERD_ROSTER_CSV_HEADERS.map((header, index) => ({
-      header,
-      normalizedKey: header.toLowerCase().replace(/[^a-z0-9]/g, ''),
-      assignedField: index < 38 ? 'name' : '',
-      autoMatchedField: index < 38 ? 'name' : '',
-      isUserOverride: false,
-      sampleValues: ['Bramble'],
-      ...(index >= 38 ? { rebuiltByApp: 'Rebuilt by the app from the rest of the row.' } : {}),
-    }));
+    const columns: CsvColumnPreviewItem[] = HERD_ROSTER_CSV_HEADERS.map((header) => {
+      const normalizedKey = header.toLowerCase().replace(/[^a-z0-9]/g, '');
+      const rebuiltByApp = CSV_REBUILT_COLUMN_REASONS[normalizedKey];
+      return {
+        header,
+        normalizedKey,
+        assignedField: rebuiltByApp ? '' : 'name',
+        autoMatchedField: rebuiltByApp ? '' : 'name',
+        isUserOverride: false,
+        sampleValues: ['Bramble'],
+        ...(rebuiltByApp ? { rebuiltByApp } : {}),
+      };
+    });
     await stageAndPreview(
       container,
       buildPreview({
@@ -806,11 +815,11 @@ describe('ExternalImporterPanel spreadsheet review', () => {
     expect(screen.queryByRole('button', { name: /From This Export/i })).toBeNull();
     expect(screen.getAllByRole('button', { name: /Merge 1 Animal/i })).toHaveLength(1);
     expect(screen.queryAllByText('Samples: Bramble')).toHaveLength(0);
-    fireEvent.click(screen.getByRole('button', { name: /View 41 columns/i }));
+    fireEvent.click(screen.getByRole('button', { name: /View 48 columns/i }));
     expect(
-      screen.getByText('1 row · 41 columns: 38 mapped, 3 rebuilt by the app')
+      screen.getByText('1 row · 48 columns: 44 mapped, 4 rebuilt by the app')
     ).toBeTruthy();
-    expect(screen.getAllByText('Samples: Bramble')).toHaveLength(41);
+    expect(screen.getAllByText('Samples: Bramble')).toHaveLength(48);
     fireEvent.click(screen.getByRole('button', { name: /Merge 1 Animal Into This App/i }));
 
     await waitFor(() => expect(onCommitImport).toHaveBeenCalledTimes(1));
@@ -819,15 +828,19 @@ describe('ExternalImporterPanel spreadsheet review', () => {
   it('shows the no-new warning and one commit button on an own-export conflict review', async () => {
     const { container } = renderPanel();
     const incoming = incomingAnimal();
-    const columns: CsvColumnPreviewItem[] = HERD_ROSTER_CSV_HEADERS.map((header, index) => ({
-      header,
-      normalizedKey: header.toLowerCase().replace(/[^a-z0-9]/g, ''),
-      assignedField: index < 38 ? 'name' : '',
-      autoMatchedField: index < 38 ? 'name' : '',
-      isUserOverride: false,
-      sampleValues: ['Bramble'],
-      ...(index >= 38 ? { rebuiltByApp: 'Rebuilt by the app from the rest of the row.' } : {}),
-    }));
+    const columns: CsvColumnPreviewItem[] = HERD_ROSTER_CSV_HEADERS.map((header) => {
+      const normalizedKey = header.toLowerCase().replace(/[^a-z0-9]/g, '');
+      const rebuiltByApp = CSV_REBUILT_COLUMN_REASONS[normalizedKey];
+      return {
+        header,
+        normalizedKey,
+        assignedField: rebuiltByApp ? '' : 'name',
+        autoMatchedField: rebuiltByApp ? '' : 'name',
+        isUserOverride: false,
+        sampleValues: ['Bramble'],
+        ...(rebuiltByApp ? { rebuiltByApp } : {}),
+      };
+    });
     const warning =
       'No new animals will be added: all 1 animals in this file already match animals in this workspace.';
     await stageAndPreview(
@@ -1305,5 +1318,110 @@ describe('ExternalImporterPanel commit and diagnostics', () => {
     expect(
       (screen.getByLabelText(/Importer photo compression preset/i) as HTMLSelectElement).value
     ).toBe('compact');
+  });
+});
+
+describe('ExternalImporterPanel review draft and leave guard', () => {
+  const DRAFT_KEY = 'pedigree.formDraft.external-importer:review';
+  const fileBody = 'Name,Species\nBramble,Rabbit\n';
+  const fileSize = new TextEncoder().encode(fileBody).length;
+
+  function reviewPreview(): PlatformImportPreview {
+    const incoming = incomingAnimal();
+    return buildPreview({
+      animals: [incoming],
+      conflicts: [conflictFor(incoming)],
+      csvTables: [
+        {
+          archiveName: 'herd.csv',
+          entryPath: 'herd.csv',
+          rowCount: 1,
+          columns: [
+            {
+              header: 'Ear Tag',
+              normalizedKey: 'eartag',
+              assignedField: '',
+              autoMatchedField: '',
+              isUserOverride: false,
+              sampleValues: ['A1'],
+            },
+          ],
+        },
+      ],
+    });
+  }
+
+  it('restores staged names, sizes, mapping and conflict choices, then clears the draft on commit', async () => {
+    const first = renderPanel();
+    await stageAndPreview(first.container, reviewPreview());
+
+    const mapping = screen.getByRole('region', { name: 'Spreadsheet Column Mapping' });
+    const beforeMap = parseExternalImportMock.mock.calls.length;
+    fireEvent.change(within(mapping).getByLabelText('Ear Tag'), {
+      target: { value: 'tattoo' },
+    });
+    await waitForParseSettled(beforeMap);
+    fireEvent.click(screen.getByRole('button', { name: 'Use All Incoming' }));
+
+    const rawDraft = localStorage.getItem(DRAFT_KEY);
+    expect(rawDraft).toBeTruthy();
+    const stored = JSON.parse(rawDraft ?? '{}') as {
+      data: { stagedFiles: Array<{ fileName: string; byteLength: number }>; bytes?: unknown };
+    };
+    expect(stored.data.stagedFiles).toEqual([{ fileName: 'herd.csv', byteLength: fileSize }]);
+    expect(JSON.stringify(stored.data)).not.toContain('bytes');
+
+    parseExternalImportMock.mockClear();
+    first.unmount();
+    const second = renderPanel();
+    expect(screen.getByText(/Draft restored/i)).toBeTruthy();
+    expect(screen.getByText('herd.csv')).toBeTruthy();
+    expect(screen.getByText(`(${fileSize} B)`)).toBeTruthy();
+    expect(parseExternalImportMock).not.toHaveBeenCalled();
+
+    await stageAndPreview(second.container, reviewPreview());
+    expect(lastParseOptions()?.csvColumnMapping).toEqual({ 'herd.csv::Ear Tag': 'tattoo' });
+    fireEvent.click(screen.getByRole('button', { name: /Merge 1 Animal/ }));
+    await waitFor(() => expect(second.onCommitImport).toHaveBeenCalledTimes(1));
+    expect(second.onCommitImport.mock.calls[0][2]).toEqual({
+      'import-1::name': 'incoming',
+      'import-1::notes': 'incoming',
+    });
+    await waitFor(() => expect(localStorage.getItem(DRAFT_KEY)).toBeNull());
+  });
+
+  it('clears the draft when the keeper cancels staged files', async () => {
+    const { container } = renderPanel();
+    await stageAndPreview(container, reviewPreview());
+    expect(localStorage.getItem(DRAFT_KEY)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Remove all files' }));
+
+    expect(localStorage.getItem(DRAFT_KEY)).toBeNull();
+    expect(screen.queryByText(/Staged Export Archives|Files to import/i)).toBeNull();
+  });
+
+  it('asks before Back drops staged work and keeps editing when asked', async () => {
+    const { container } = renderPanel();
+    await stageAndPreview(container, reviewPreview());
+
+    await act(async () => {
+      window.dispatchEvent(new PopStateEvent('popstate', { state: { pedigreeRoute: 'home' } }));
+    });
+    expect(screen.getByRole('alert').textContent).toContain('Leave without finishing?');
+    expect(screen.getByRole('button', { name: 'Discard changes' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Keep editing' })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Keep editing' }));
+    expect(screen.queryByText(/Leave without finishing/i)).toBeNull();
+    expect(screen.getAllByText('herd.csv').length).toBeGreaterThan(0);
+
+    await act(async () => {
+      window.dispatchEvent(new PopStateEvent('popstate', { state: { pedigreeRoute: 'home' } }));
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Discard changes' }));
+    expect(screen.queryByText(/Leave without finishing/i)).toBeNull();
+    expect(screen.queryByText('herd.csv')).toBeNull();
+    expect(localStorage.getItem(DRAFT_KEY)).toBeNull();
   });
 });

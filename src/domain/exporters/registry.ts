@@ -123,7 +123,9 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
         snapshot.speciesProfiles,
         snapshot.settings,
         scopedSpecies,
-        snapshot.animalPhotos ?? []
+        snapshot.animalPhotos ?? [],
+        snapshot.shows ?? [],
+        snapshot.careLogs ?? []
       );
       return {
         exporterId: 'clean-csv',
@@ -559,7 +561,7 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
         content: generated.icsContent,
         recordCount: generated.eventCount,
         summary: `Exported ${generated.eventCount} open scheduled task(s) to ${generated.filename}.`,
-        warnings: [],
+        warnings: generated.warnings,
       };
     },
   },
@@ -840,8 +842,8 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
     supportsSpeciesFilter: true,
     status: 'ready',
     description: 'Per-species worksheet for registration forms and show entries.',
-    compatibilityNote: 'RFC-4180 UTF-8 BOM CSV with ID, Reg #, GC #, Legs and 3-gen Reg #s.',
-    schemaFields: ['ID', 'Reg #', 'Legs / GC'],
+    compatibilityNote: 'RFC-4180 UTF-8 BOM CSV with ID, Reg #, GC #, Show Legs and 3-gen Reg #s.',
+    schemaFields: ['ID', 'Reg #', 'Show Legs / GC'],
     exportPayload(context: ExporterExecutionContext): ExportedArtifactPayload {
       const { snapshot, speciesName } = context;
       const targetSpecies =
@@ -888,7 +890,7 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
         'Weight',
         'Registration_No',
         'Grand_Champion_No',
-        'Legs_Earned',
+        'Show_Legs',
         'Sire_Name',
         'Sire_Tattoo',
         'Sire_Reg_No',
@@ -901,7 +903,7 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
         'Gen3_Mat_Granddam',
         'Genotype',
         'Carrier_Disclosures',
-        'Breeder_Contact',
+        'Breeder',
         'Owner_Name',
         'Status',
       ];

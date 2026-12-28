@@ -10,6 +10,7 @@
  * given.
  */
 
+import { CLASSES } from './developmentClasses';
 import type { DeviceCapabilityController } from '../../app/ports/deviceCapabilityDetector';
 import type { DevelopmentScreenProps } from './developmentTypes';
 import { DeveloperConsoleSubunitId } from '../../domain/developmentGuardrails';
@@ -30,28 +31,28 @@ export function CapabilityMatrix({ assessment, snapshot, deviceCapability, baseI
       <section
         data-permanent-tier-hierarchy="true"
         aria-labelledby={`${baseId}-tier-hierarchy-title`}
-        className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 sm:p-5 space-y-4"
+        className={`${CLASSES.n} ${CLASSES.v} p-4 sm:p-5 space-y-4`}
       >
         <button
           type="button"
           aria-expanded={subunitOpen.tier_hierarchy}
           aria-controls={`${baseId}-tier-hierarchy-panel`}
           onClick={() => toggleSubunit('tier_hierarchy')}
-          className="w-full text-left flex items-start justify-between gap-3 group"
+          className={CLASSES.D}
         >
           <div className="space-y-0.5 min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono text-[var(--workspace-sage)]">
+            <div className={`flex ${CLASSES.E} text-[11px] font-mono text-[var(--workspace-sage)]`}>
               <Cpu className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>PERMANENT REFERENCE · NON-CLOSEABLE MATRIX</span>
             </div>
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
               <h2
                 id={`${baseId}-tier-hierarchy-title`}
-                className="font-display text-lg font-bold text-[var(--workspace-ink)]"
+                className={`font-display text-lg ${CLASSES.z}`}
               >
                 Device Tier &amp; Memory Hierarchy Guidelines (Tiers 1–5)
               </h2>
-              <span className="font-mono text-[11px] text-[var(--workspace-muted)]">
+              <span className={`font-mono ${CLASSES.c}`}>
                 Tier {assessment.tier} ({assessment.definition.title}) ·{' '}
                 {assessment.definition.recommendedImagePreset} ·{' '}
                 {assessment.definition.recommendedDefaultGenerations}G
@@ -60,12 +61,12 @@ export function CapabilityMatrix({ assessment, snapshot, deviceCapability, baseI
           </div>
           {subunitOpen.tier_hierarchy ? (
             <ChevronUp
-              className="w-4 h-4 text-[var(--workspace-muted)] group-hover:text-[var(--workspace-ink)] shrink-0 mt-1"
+              className={`w-4 h-4 ${CLASSES.h} shrink-0 mt-1`}
               aria-hidden="true"
             />
           ) : (
             <ChevronDown
-              className="w-4 h-4 text-[var(--workspace-muted)] group-hover:text-[var(--workspace-ink)] shrink-0 mt-1"
+              className={`w-4 h-4 ${CLASSES.h} shrink-0 mt-1`}
               aria-hidden="true"
             />
           )}
@@ -73,8 +74,8 @@ export function CapabilityMatrix({ assessment, snapshot, deviceCapability, baseI
 
         {subunitOpen.tier_hierarchy && (
           <div id={`${baseId}-tier-hierarchy-panel`} className="space-y-4 pt-1">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-xs text-[var(--workspace-muted)] leading-relaxed flex-1 min-w-[220px]">
+            <div className={`flex flex-wrap ${CLASSES.r} gap-3`}>
+              <p className={`${CLASSES.A} leading-relaxed flex-1 min-w-[220px]`}>
                 Host hardware is currently classified as{' '}
                 <strong className="text-[var(--workspace-ink)]">
                   Tier {assessment.tier} ({assessment.definition.title})
@@ -97,7 +98,7 @@ export function CapabilityMatrix({ assessment, snapshot, deviceCapability, baseI
               <button
                 type="button"
                 onClick={() => deviceCapability.refreshDetection()}
-                className="min-h-[38px] sm:min-h-[34px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5 shrink-0"
+                className={`min-h-[38px] ${CLASSES.t} ${CLASSES.b} inline-flex items-center gap-1.5 shrink-0`}
               >
                 <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
                 Re-probe Hardware
@@ -109,11 +110,11 @@ export function CapabilityMatrix({ assessment, snapshot, deviceCapability, baseI
               role="region"
               tabIndex={0}
               aria-label="Device capability tier comparison table"
-              className="overflow-x-auto border border-[var(--workspace-border)] rounded-xl"
+              className={`overflow-x-auto border ${CLASSES.o}`}
             >
               <table aria-label="Device capability tier comparison" className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="bg-[var(--workspace-canvas)] border-b border-[var(--workspace-border)] text-[11px] font-mono uppercase tracking-wide text-[var(--workspace-muted)]">
+                  <tr className={CLASSES.I}>
                     <th scope="col" className="py-2.5 px-3">Tier &amp; Class</th>
                     <th scope="col" className="py-2.5 px-3">Hardware &amp; JS Heap Reality</th>
                     <th scope="col" className="py-2.5 px-3">Workload Cap &amp; Defaults</th>
@@ -121,7 +122,7 @@ export function CapabilityMatrix({ assessment, snapshot, deviceCapability, baseI
                     <th scope="col" className="py-2.5 px-3">Warning Banner Rules</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[var(--workspace-border)]">
+                <tbody className={CLASSES.H}>
                   {DEVICE_CAPABILITY_TIER_LIST.map((def) => {
                     const isCurrent = def.tier === assessment.tier;
                     const tierPolicy = getTierStoragePolicy(def.tier);
@@ -143,7 +144,7 @@ export function CapabilityMatrix({ assessment, snapshot, deviceCapability, baseI
                               </span>
                             )}
                           </div>
-                          <div className="text-[11px] text-[var(--workspace-muted)] whitespace-normal mt-0.5 max-w-[170px]">
+                          <div className={`${CLASSES.c} whitespace-normal mt-0.5 max-w-[170px]`}>
                             {def.title}
                           </div>
                         </td>
@@ -175,7 +176,7 @@ export function CapabilityMatrix({ assessment, snapshot, deviceCapability, baseI
                             {tierPolicy.dehydrateMirrorPhotos ? 'Dehydrate' : 'Full-res mirror'}
                           </div>
                         </td>
-                        <td className="py-2.5 px-3 align-top text-[11px] text-[var(--workspace-muted)] min-w-[160px]">
+                        <td className={`py-2.5 px-3 align-top ${CLASSES.c} min-w-[160px]`}>
                           Home: {def.homeClosable ? 'Closable' : 'Locked visible'}
                           {' · '}
                           Settings: {def.settingsClosable ? 'Closable' : 'Permanent'}
@@ -189,9 +190,9 @@ export function CapabilityMatrix({ assessment, snapshot, deviceCapability, baseI
             </div>
 
             {/* Compact 3-Layer Hybrid Storage & Browser Reality Footer */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-[11px] text-[var(--workspace-muted)] pt-2 border-t border-[var(--workspace-border)]">
+            <div className={`grid grid-cols-1 md:grid-cols-2 gap-3 ${CLASSES.c} pt-2 ${CLASSES.p}`}>
               <div>
-                <span className="font-semibold text-[var(--workspace-ink)]">3-Layer Hybrid Storage: </span>
+                <span className={CLASSES.e}>3-Layer Hybrid Storage: </span>
                 Primary SQLite WASM / IndexedDB snapshot · OPFS{' '}
                 <span className="font-mono">/backups</span> &amp;{' '}
                 <span className="font-mono">/cold</span> + streamed{' '}
@@ -199,7 +200,7 @@ export function CapabilityMatrix({ assessment, snapshot, deviceCapability, baseI
                 offload.
               </div>
               <div>
-                <span className="font-semibold text-[var(--workspace-ink)]">Active Memory Guardrails: </span>
+                <span className={CLASSES.e}>Active Memory Guardrails: </span>
                 Tiers 1–3 dehydrate full-res photos from 15s IDB fallback mirrors &amp; rolling
                 backups (3–4× heap reduction) while preserving primary SQLite full-res &amp;
                 thumbnails.

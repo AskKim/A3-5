@@ -104,6 +104,7 @@ function normalizeValue(value: unknown): unknown {
   if (value !== null && typeof value === 'object') {
     const out: Record<string, unknown> = {};
     for (const [key, inner] of Object.entries(value as Record<string, unknown>)) {
+      if (inner === undefined) continue;
       if (key === 'deviceId' || key === 'device_id') {
         out[key] = '<device>';
         continue;

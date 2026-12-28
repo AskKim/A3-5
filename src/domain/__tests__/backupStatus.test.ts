@@ -122,6 +122,17 @@ describe('backupStatus — freshness evaluation, sample gating & readable timest
     expect(getLatestSnapshotTimestamp(snap)).toBe('2026-05-02T14:15:00.000Z');
   });
 
+  it('ignores stored last-backup metadata with a date but no usable format', () => {
+    const nowMs = new Date('2026-06-15T12:00:00.000Z').getTime();
+    const snap = makeEmptySnapshot({
+      settings: makeSettings({ updatedAt: '2026-06-14T10:00:00.000Z' }),
+      animals: [makeAnimal('real-1', { updatedAt: '2026-06-14T11:00:00.000Z' })],
+    });
+    const badMeta = { exportedAtIso: '2026-06-15T11:00:00.000Z' } as unknown as LastBackupMeta;
+    const status = evaluateBackupStatus(snap, badMeta, nowMs, 0);
+    expect(status.level).toBe('never_backed_up');
+  });
+
   it('evaluates never_backed_up, up_to_date, changes_pending, overdue, and 24h snooze states', () => {
     const nowMs = new Date('2026-06-15T12:00:00.000Z').getTime();
     const snap = makeEmptySnapshot({

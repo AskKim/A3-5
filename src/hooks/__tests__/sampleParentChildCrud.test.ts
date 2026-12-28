@@ -41,6 +41,7 @@ function makeDeps(animals: Animal[]) {
       saveAnimalsBatch: vi.fn(async () => undefined),
       saveBreeding: vi.fn(async () => undefined),
       deleteAnimalsBatch: vi.fn(async () => undefined),
+      replaceAnimalsWithStubsBatch: vi.fn(async () => undefined),
     },
     deviceId: 'dev-1',
     nextEntityRev: vi.fn((_id: string, rev?: number) => (rev ?? 0) + 1),

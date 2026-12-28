@@ -116,7 +116,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Route id — hiding it removes the page, the header Admin button, its Settings launcher, and the Prompts Directory and Suggestion Backlog it owns, plus the Module reference page it hosts. The change lands at the next build.',
+      'Hidden in the keeper build because Admin is the dev team’s tool and is meant to be hidden out of a release build; only the owner’s dev preview compiles it on. Route id — hiding it removes the page, the header Admin button, its Settings launcher, and the Prompts Directory and Suggestion Backlog it owns, plus the Module reference page it hosts. The change lands at the next build.',
   },
   development: {
     id: 'development',
@@ -126,6 +126,17 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote: 'Removes the console route, so a link to /development/ says it is switched off.',
+  },
+  'read-only-safe-mode': {
+    id: 'read-only-safe-mode',
+    title: 'Read-Only Safe Mode',
+    summary:
+      'Blocks all herd data writes while browsing and exporting stay available, with a persistent top banner and an explicit exit.',
+    suite: 'src/domain/__tests__/readOnlySafeMode.test.ts',
+    evidence: 'tested',
+    hideEffect: 'launcher',
+    hideNote:
+      'No route: ships hidden by default. The shell banner is gated on this module at runtime; the Developer page toggle and the ?safe=1 recovery link set a browser-local override that turns the feature and its banner on without a rebuild. Exiting safe mode clears the override.',
   },
   documentation: {
     id: 'documentation',
@@ -245,7 +256,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'The Offline Paper & PDF Pedigree Scanner leaves the importer it stages into, its engine folder leaves the release, and the scanner panel is stubbed out of the import hub’s chunk at the next build. The importer itself stays while one of its own modules is active.',
+      'Hidden for its payload size. The Offline Paper & PDF Pedigree Scanner leaves the importer it stages into, its engine folder leaves the release, and the scanner panel is stubbed out of the import hub’s chunk at the next build. The importer itself stays while one of its own modules is active.',
   },
   'p2p-sync': {
     id: 'p2p-sync',
@@ -278,7 +289,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'Both directions leave together — the HerdBoss entry in the File type selector and the HerdBoss Transfer Tables card leave the hub, and its reader is stubbed out of the build at the next build, taking the four-table parsing files with it. The transfer-table exporter descriptor stays in the shared exporters registry, where the hub still lists it.',
+      'Hidden and stubbed out of the keeper build as an unproven import until a real export proves it; the 2026-12-21 Evans ruling names HerdBoss as the same unproven-import case (EVANS-READER-1). Both directions leave together — the HerdBoss entry in the File type selector and the HerdBoss Transfer Tables card leave the hub, and its reader is stubbed out of the build at the next build, taking the four-table parsing files with it. The transfer-table exporter descriptor stays in the shared exporters registry, where the hub still lists it.',
   },
   evans: {
     id: 'evans',
@@ -311,7 +322,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'The two shareable document cards leave the hub, the herd toolbar loses its For-Sale Catalog button, the animal page loses Showcase, and the animal editor stops offering the For Sale listing block. The formal certificate, its print/save and Share .HTM stay. The exporter section is stubbed only once every export format is hidden.',
+      'Hidden because the sales/showcase documents were never proven on a device, and the core promise is the ordinary pedigree. The two shareable document cards leave the hub, the herd toolbar loses its For-Sale Catalog button, the animal page loses Showcase, and the animal editor stops offering the For Sale listing block. The formal certificate, its print/save and Share .HTM stay. The exporter section is stubbed only once every export format is hidden.',
   },
   'cage-cards': {
     id: 'cage-cards',
@@ -322,7 +333,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'The animal page loses Cage Card, the facility pen board loses its plain card buttons, and batch print loses its Cage Cards layout; the pedigree layouts and the shared card builders stay. The QR card buttons belong to `qr-codes`, not to this module, and keep printing with QR codes still inside them.',
+      'Hidden for this tag because the printed card surface has not been verified against a real thermal printer or sheet cut. The animal page loses Cage Card, the facility pen board loses its plain card buttons, and batch print loses its Cage Cards layout; the pedigree layouts and the shared card builders stay. The QR card buttons belong to `qr-codes`, not to this module, and keep printing with QR codes still inside them.',
   },
   'binder-export': {
     id: 'binder-export',
@@ -333,7 +344,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'One card leaves the hub. The Binder content module and its print preview are separate and stay. The exporter section is stubbed only once every export format is hidden.',
+      'Hidden as a scope cut, not by a ruling. The Printable Binder card leaves the Import/Export hub, so a keeper can no longer export the binder as a standalone .HTM file. The Binder content module and its print preview are separate and stay. The exporter section is stubbed only once every export format is hidden.',
   },
   'report-dto': {
     id: 'report-dto',
@@ -344,7 +355,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'One card leaves the hub. The Reports screen and its own report catalogue are a separate module. The exporter section is stubbed only once every export format is hidden.',
+      'The Normalized Species Report DTO (.JSON) card leaves the Import/Export hub, so a keeper can no longer download the PDF-ready report data. The Reports screen and its own report catalogue are a separate module. The exporter section is stubbed only once every export format is hidden.',
   },
   importExport: {
     id: 'importExport',
@@ -412,7 +423,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Route id — owned by breeding; hiding it removes the Growth & Survival Lab screen, its Breeding page button, the top-bar link, the animal-page Growth Chart button, the herd bulk Compare Rate of Gain button and the litter outcome milestones card. Stored weights, target curves and milestones stay readable in backups and imports.',
+      'Hidden by Kim’s HIDE-GROWTH-1 ruling (2026-12-15). Route id — owned by breeding; hiding it removes the Growth & Survival Lab screen, its Breeding page button, the top-bar link, the animal-page Growth Chart button, the herd bulk Compare Rate of Gain button and the litter outcome milestones card. Stored weights, target curves and milestones stay readable in backups and imports.',
   },
   pedigree: {
     id: 'pedigree',
@@ -442,7 +453,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Route id — also removed from the dashboard cards. The change lands at the next build.',
+      'Hidden by Kim’s decision of 2026-12-14: Feed stays off for now; it is intertwined with the other four and returning alone will be messy, so it needs its own proof. Route id — also removed from the dashboard cards. The change lands at the next build.',
   },
   economics: {
     id: 'economics',
@@ -464,7 +475,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Route id — also removed from the dashboard cards. The change lands at the next build.',
+      'Hidden by Kim’s decision of 2026-12-14: Client CRM stays off for now, not ready; it is not bundled with the other four and may return on its own with its own proof. Route id — also removed from the dashboard cards. The change lands at the next build.',
   },
   reports: {
     id: 'reports',
@@ -475,7 +486,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Route id — hiding it removes the reports screen, its report catalogue and its nav entry. The change lands at the next build.',
+      'Hidden for this release as a scope cut, not a fault (switched off 2026-12-07 in commit d8a2db74b; recorded in REPORTS_MODULE_OFF_BY_DEFAULT). Route id — hiding it removes the reports screen, its report catalogue and its nav entry. The change lands at the next build.',
   },
   memo: {
     id: 'memo',
@@ -496,7 +507,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Route id — also removed from the dashboard cards. The change lands at the next build.',
+      'Hidden by Kim’s choice (2026-12-12) for the lean V3 release; turning it on needs a real door in the same change. Route id — also removed from the dashboard cards. The change lands at the next build.',
   },
   judge: {
     id: 'judge',
@@ -506,7 +517,8 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     suite: 'src/components/__tests__/judgeNotebook.render.test.tsx',
     evidence: 'tested',
     hideEffect: 'screen',
-    hideNote: 'Route id — also removed from the dashboard cards.',
+    hideNote:
+      'Hidden by Kim’s decision of 2026-12-14: Judge’s Notebook stays off for now and may return on its own with its own proof. Route id — also removed from the dashboard cards.',
   },
   genetics: {
     id: 'genetics',
@@ -517,7 +529,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Hides the Genetics Lab screen and the hub launcher; the carrier engine still ships inside breeding and the bench, so those keep their predictions.',
+      'Hidden by Kim’s decision of 2026-12-14: the Genetics Lab stays off for now and may return on its own with its own proof. Hides the Genetics Lab screen and the hub launcher; the carrier engine still ships inside breeding and the bench, so those keep their predictions.',
   },
   tasks: {
     id: 'tasks',
@@ -539,7 +551,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Hides the Shows & Events screen and its screen chunk, the "Open Shows & Events" button on the species hub card (the card keeps its upcoming and recorded counts), and the show columns and metrics in the Male and Female reports; show records stay and the judge notebook in judge is unaffected.',
+      'Hidden by Kim’s ruling (2026-12-13): Shows goes out of sight and returns later with legs and judges. Hides the Shows & Events screen and its screen chunk, the "Open Shows & Events" button on the species hub card (the card keeps its upcoming and recorded counts), and the show columns and metrics in the Male and Female reports; show records stay and the judge notebook in judge is unaffected.',
   },
   'e-legs': {
     id: 'e-legs',
@@ -550,7 +562,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Hides the E-Legs screen and its screen chunk plus the E-Legs button on the herd screen (stubbed out of the build); show records and certificate photos stay in shows, the animal profile keeps its read-only leg summary, and no leg count changes.',
+      'Hidden by Kim’s ruling (2026-12-13): E-Legs is hidden and the legs an animal earned stay on the animal; the screen returns with legs and judges. Hides the E-Legs screen and its screen chunk plus the E-Legs button on the herd screen (stubbed out of the build); show records and certificate photos stay in shows, the animal profile keeps its read-only leg summary, and no leg count changes.',
   },
   calendar: {
     id: 'calendar',
@@ -561,7 +573,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Hides the Calendar screen and its screen chunk; show, task and breeding records stay, and the breeding calendar in Breeding keeps its own month grid.',
+      'Hidden by Kim’s decision of 2026-12-14: Calendar stays off for now, and it has no door in the app, so switching it on alone opens a screen nobody can reach until that door is built. Hides the Calendar screen and its screen chunk; show, task and breeding records stay, and the breeding calendar in Breeding keeps its own month grid.',
   },
   healthReference: {
     id: 'healthReference',
@@ -572,7 +584,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'No route: it is a modal gated at three launchers (Settings, the animal page and the species dashboard), and its module is stubbed out of the build at the next build; the reminder engine stays in the shell.',
+      'No route: hiding it removes the Health Library button from Settings, the animal page and the species dashboard, and closes the Health Library modal. Its module is stubbed out of the build at the next build; the reminder engine stays in the shell.',
   },
   binder: {
     id: 'binder',
@@ -583,7 +595,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'No route: a print modal gated on the species dashboard hub block. Nothing is stubbed — the print modal and the binder generator are shared with screens that stay, which `MODULE_SHARED_CODE` records.',
+      'No route: hiding it removes the Binder block from the species dashboard hub and closes its print modal, so a keeper can no longer open the printable per-species reference book from there. Nothing is stubbed — the print modal and the binder generator are shared with screens that stay, which `MODULE_SHARED_CODE` records.',
   },
   'qr-codes': {
     id: 'qr-codes',
@@ -627,7 +639,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'No route: while hidden the species hub cage block and its over-capacity alert, the animal profile/list/editor cage fields and the Bench cage walkthrough, row filter and cage move leave the app; Bench runs its animal walkthrough lane over stored cage assignments. Stored cages and cage assignments, backups, CSV import/export and restores stay untouched.',
+      'Hidden by Kim’s HIDE-CAGES-1 ruling (2026-12-15) for V3. No route: while hidden the species hub cage block and its over-capacity alert, the animal profile/list/editor cage fields and the Bench cage walkthrough, row filter and cage move leave the app; Bench runs its animal walkthrough lane over stored cage assignments. Stored cages and cage assignments, backups, CSV import/export and restores stay untouched.',
   },
   wool: {
     id: 'wool',
@@ -638,7 +650,60 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'No route: while hidden the animal-profile panel and its save/delete controls are stubbed out of the build and do not mount, the IAGARB layout leaves the pedigree print panel, and wool lines, sections and Fur/Wool document columns are omitted. Stored wool records, backups and restores stay untouched.',
+      'Hidden by Kim’s WOOL-HIDE-1 ruling (2026-12-15): wool has many problems and is a specialty she is not qualified to assess, so the module ships hidden until it is proved right. No route: while hidden the animal-profile panel and its save/delete controls are stubbed out of the build and do not mount, the IAGARB layout leaves the pedigree print panel, and wool lines, sections and Fur/Wool document columns are omitted. Stored wool records, backups and restores stay untouched.',
+  },
+  'storage-forecast': {
+    id: 'storage-forecast',
+    title: 'Storage Forecast',
+    summary:
+      'A card inside Device Storage that shows quota used, recent growth, an honest fill-up window when history supports one, and the top space contributors with safe trim links.',
+    suite: 'src/domain/__tests__/storageForecast.test.ts',
+    evidence: 'tested',
+    hideEffect: 'launcher',
+    hideNote:
+      'Hidden by Kim’s rule of 2026-12-27 for a new feature beyond a small quality-of-life item. No route: while hidden the Settings Storage section omits the card and the card module is stubbed out of the keeper build. Nothing is deleted automatically, and stored sample history stays in localStorage untouched.',
+  },
+  'rescue-bundle': {
+    id: 'rescue-bundle',
+    title: 'Rescue Bundle',
+    summary:
+      'A one-tap Download Rescue Bundle button on the Developer page and a quiet link in Backup Copies that packs the database image, JSON mirror, rolling safety copies, diagnostics, recent error log and storage lane summary into one zip with an honest MANIFEST.txt.',
+    suite: 'src/domain/__tests__/rescueBundleManifest.test.ts',
+    evidence: 'tested',
+    hideEffect: 'launcher',
+    hideNote:
+      'Hidden by Kim’s rule of 2026-12-27 for a new feature beyond a small quality-of-life item. No route: while hidden the Developer page omits the Rescue Bundle card, Backup Copies omits the quiet link, and both exports are stubbed out of the keeper build. Assembly is read-only and never writes or deletes stored data.',
+  },
+  'withdrawal-poster': {
+    id: 'withdrawal-poster',
+    title: 'Withdrawal Hold Poster',
+    summary: 'Active withdrawal hold barn poster.',
+    suite: 'src/domain/__tests__/withdrawalHoldPoster.test.ts',
+    evidence: 'tested',
+    hideEffect: 'launcher',
+    hideNote: 'Hidden by Kim’s rule; no route. Set `withdrawal-poster` ACTIVE.',
+  },
+  'scoped-cache-reset': {
+    id: 'scoped-cache-reset',
+    title: 'Scoped Cache Reset',
+    summary:
+      'A path-scoped preview and reset inside the Developer page cache recovery card that lists which browser caches and service workers belong to this deployment path, then clears only those and leaves sibling deployments and herd data alone.',
+    suite: 'src/domain/__tests__/scopedCacheFilter.test.ts',
+    evidence: 'tested',
+    hideEffect: 'launcher',
+    hideNote:
+      'Hidden by Kim’s rule of 2026-12-27 for a new feature beyond a small quality-of-life item. No route: while hidden the Developer page cache recovery card omits the Scoped Cache Reset preview and button, and the panel module is stubbed out of the keeper build. Clearing is path-scoped and never deletes IndexedDB, OPFS or localStorage herd data.',
+  },
+  'vet-visit-packet': {
+    id: 'vet-visit-packet',
+    title: 'Veterinary Visit Packet',
+    summary:
+      'A one-page printable vet summary on the animal profile with signalment, recent weights, active withdrawal holds and the last 14 days of care notes.',
+    suite: 'src/domain/__tests__/vetVisitPacket.test.ts',
+    evidence: 'tested',
+    hideEffect: 'launcher',
+    hideNote:
+      'Hidden by Kim’s rule; no route. Set `vet-visit-packet` ACTIVE in src/app/moduleHiderIds.ts. While hidden the profile omits the Vet Visit Packet button and the panel module is stubbed out of the keeper build.',
   },
 };
 

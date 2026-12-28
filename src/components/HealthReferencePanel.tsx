@@ -40,44 +40,48 @@ import {
   PreferredWikiSource,
   RestrictedWikiSource,
   VetDocFileEntry,
+  VetDocsFolderMeta,
   VetDocsReminderIntervalDays,
 } from '../domain/healthReference';
 import { formatByteSizePure } from '../domain/imageOptimizationSpec';
-import { validateUploadFileSize } from '../domain/inputSanitization';
+import { sanitizeFileName, validateUploadFileSize } from '../domain/inputSanitization';
 import { formatIsoDateForDisplay } from '../domain/models';
 import { usePlatformBridge } from '@app/PlatformBridgeContext';
-import type { SyncFileHandleLike } from '../app/ports/localSyncChannels';
-import { MANUAL_OFFLINE_LINK_MESSAGE, useConnectivityStatus } from '../app/ports/storageProtection';
+import * as vetDocsPort from '../app/ports/vetDocsFolder';
 import {
-  addCustomPreferredWikiSource,
-  addCustomRestrictedWikiSource,
-  connectVetDocsFolder,
-  disconnectVetDocsFolder,
-  getVetDocsFolderStatus,
-  markVetDocsBackedUpNow,
-  readAllowedWikiLanguages,
-  readPreferredWikiSources,
-  readRestrictedWikiSources,
-  readVetPdfFromHandle,
-  reauthorizeVetDocsFolder,
-  refreshVetDocsFolderScan,
-  removeCustomPreferredWikiSource,
-  removeCustomRestrictedWikiSource,
-  saveVetDocsLocationNote,
-  setVetDocsReminderIntervalDays,
-  snoozeVetDocsBackupReminder,
-  subscribeAllowedWikiLanguagesChange,
-  subscribePreferredWikiSourcesChange,
-  subscribeRestrictedWikiSourcesChange,
-  subscribeVetDocsMetaChange,
-  VetDocsFolderStatus,
-} from '../app/ports/vetDocsFolder';
+  MANUAL_OFFLINE_LINK_MESSAGE,
+  useConnectivityStatus,
+} from '../app/ports/storageProtection';
+import { downloadBlobDirect } from '@utils/webFileActions';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
-import { downloadBlobDirect } from '@utils/webFileActions';
 import { DialogShell } from './DialogShell';
-import { ModuleBadge } from './ModuleBadgeInspector';
+import { ModuleBadge } from './ModuleBadgeInspectorHost';
 import { HealthWikiCardsSection } from './settings-sync/HealthReferenceCards';
+import type {
+  HealthReferenceModalProps,
+  HealthReferencePanelProps,
+  HealthReferenceVetDocsStatus,
+  HealthReferenceVetFileHandle,
+} from './HealthReferencePanelPluginProps';
+
+export type {
+  HealthReferenceModalProps,
+  HealthReferencePanelProps,
+  HealthReferenceVetDocsPermissionState,
+  HealthReferenceVetDocsPort,
+  HealthReferenceVetDocsScan,
+  HealthReferenceVetDocsStatus,
+  HealthReferenceVetFileHandle,
+} from './HealthReferencePanelPluginProps';
+
+function fieldLengthHint(value: string, max: number): string {
+  const remaining = Math.max(0, max - value.length);
+  const maxLabel = max.toLocaleString('en-US');
+  return remaining === 0
+    ? `Field is full (${maxLabel} characters max). Extra text is not added.`
+    : `${remaining.toLocaleString('en-US')} character${remaining === 1 ? '' : 's'} left (${maxLabel} max).`;
+}
 
 interface ActivePdfPreview {
   id: string;
@@ -87,16 +91,15 @@ interface ActivePdfPreview {
   blob: Blob;
 }
 
-interface HealthReferencePanelProps {
-  speciesName: string;
-  initialSection?: 'all' | 'wikis' | 'pdfs';
-  onStatusNotice?: (msg: string) => void;
-}
-
 export function HealthReferencePanel({
   speciesName,
   initialSection = 'all',
   onStatusNotice,
+  isOnline,
+  offlineLinkMessage,
+  vetDocs,
+  openExternalUrl,
+  downloadPdf,
 }: HealthReferencePanelProps) {
   const headingId = useId();
   const folderDisabledReasonId = useId();
@@ -109,32 +112,28 @@ export function HealthReferencePanel({
   const restrictedReasonInputId = useId();
   const pdfFileInputRef = useRef<HTMLInputElement | null>(null);
 
-  const connectivity = useConnectivityStatus();
-  const isOnline = connectivity.navigatorOnline;
-
   const [wikiScope, setWikiScope] = useState<'species' | 'all'>('species');
   const [allowedLanguages, setAllowedLanguages] = useState<string[]>(() =>
-    readAllowedWikiLanguages()
+    vetDocs.readAllowedWikiLanguages()
   );
   const [preferredSources, setPreferredSources] = useState<PreferredWikiSource[]>(() =>
-    readPreferredWikiSources()
+    vetDocs.readPreferredWikiSources()
   );
   const [showPreferredSources, setShowPreferredSources] = useState(false);
   const [preferredNameDraft, setPreferredNameDraft] = useState('');
   const [preferredDomainDraft, setPreferredDomainDraft] = useState('');
   const [preferredDescDraft, setPreferredDescDraft] = useState('');
   const [restrictedSources, setRestrictedSources] = useState<RestrictedWikiSource[]>(() =>
-    readRestrictedWikiSources()
+    vetDocs.readRestrictedWikiSources()
   );
   const [showRestrictedSources, setShowRestrictedSources] = useState(false);
   const [restrictedNameDraft, setRestrictedNameDraft] = useState('');
   const [restrictedDomainDraft, setRestrictedDomainDraft] = useState('');
   const [restrictedReasonDraft, setRestrictedReasonDraft] = useState('');
-  const [status, setStatus] = useState<VetDocsFolderStatus | null>(null);
+  const [status, setStatus] = useState<HealthReferenceVetDocsStatus | null>(null);
   const [folderEntries, setFolderEntries] = useState<VetDocFileEntry[]>([]);
   const [pickedEntries, setPickedEntries] = useState<VetDocFileEntry[]>([]);
   const [scanTruncated, setScanTruncated] = useState(false);
-  const platformBridge = usePlatformBridge();
   const [pdfQuery, setPdfQuery] = useState('');
   const deferredPdfQuery = useDeferredValue(pdfQuery);
   const [locationNoteDraft, setLocationNoteDraft] = useState('');
@@ -142,7 +141,7 @@ export function HealthReferencePanel({
   const [panelError, setPanelError] = useState<string | null>(null);
   const [preview, setPreview] = useState<ActivePdfPreview | null>(null);
 
-  const handleMapRef = useRef<Map<string, SyncFileHandleLike>>(new Map());
+  const handleMapRef = useRef<Map<string, HealthReferenceVetFileHandle>>(new Map());
   const pickedFileMapRef = useRef<Map<string, File>>(new Map());
   const activePreviewUrlRef = useRef<string | null>(null);
 
@@ -180,7 +179,7 @@ export function HealthReferencePanel({
 
   const loadFolderAndScan = useCallback(async () => {
     try {
-      const currentStatus = await getVetDocsFolderStatus();
+      const currentStatus = await vetDocs.getVetDocsFolderStatus();
       setStatus(currentStatus);
       setLocationNoteDraft((prev) =>
         noteDirty ? prev : currentStatus.meta.folderLocationNote || ''
@@ -190,7 +189,7 @@ export function HealthReferencePanel({
         currentStatus.hasDirectoryHandle &&
         currentStatus.permissionState === 'granted'
       ) {
-        const refreshed = await refreshVetDocsFolderScan();
+        const refreshed = await vetDocs.refreshVetDocsFolderScan();
         setStatus(refreshed.status);
         if (refreshed.scan) {
           handleMapRef.current = refreshed.scan.fileHandles;
@@ -208,7 +207,7 @@ export function HealthReferencePanel({
 
   useEffect(() => {
     void loadFolderAndScan();
-    const unsubscribeMeta = subscribeVetDocsMetaChange((nextMeta) => {
+    const unsubscribeMeta = vetDocs.subscribeVetDocsMetaChange((nextMeta) => {
       setStatus((prev) => {
         if (!prev) return prev;
         return {
@@ -222,13 +221,13 @@ export function HealthReferencePanel({
         };
       });
     });
-    const unsubscribeRestricted = subscribeRestrictedWikiSourcesChange((nextSources) => {
+    const unsubscribeRestricted = vetDocs.subscribeRestrictedWikiSourcesChange((nextSources) => {
       setRestrictedSources(nextSources);
     });
-    const unsubscribePreferred = subscribePreferredWikiSourcesChange((nextSources) => {
+    const unsubscribePreferred = vetDocs.subscribePreferredWikiSourcesChange((nextSources) => {
       setPreferredSources(nextSources);
     });
-    const unsubscribeLanguages = subscribeAllowedWikiLanguagesChange((nextLanguages) => {
+    const unsubscribeLanguages = vetDocs.subscribeAllowedWikiLanguagesChange((nextLanguages) => {
       setAllowedLanguages(nextLanguages);
     });
     return () => {
@@ -267,7 +266,7 @@ export function HealthReferencePanel({
   const handleOpenWiki = (ref: HealthWikiReference) => {
     setPanelError(null);
     if (!isOnline) {
-      setPanelError(MANUAL_OFFLINE_LINK_MESSAGE);
+      setPanelError(offlineLinkMessage);
       return;
     }
     const matchedRestriction = findMatchingRestrictedWikiSource(ref, restrictedSources);
@@ -277,7 +276,7 @@ export function HealthReferencePanel({
       );
       return;
     }
-    const opened = Boolean(platformBridge.openExternalUrl?.(ref.url, 'health_wiki'));
+    const opened = Boolean(openExternalUrl?.(ref.url, 'health_wiki'));
     if (!opened) {
       setPanelError(`Could not open external link for "${ref.title}".`);
     }
@@ -292,7 +291,7 @@ export function HealthReferencePanel({
       setPanelError('Enter a restricted source name or domain (e.g., example.org).');
       return;
     }
-    const next = addCustomRestrictedWikiSource({
+    const next = vetDocs.addCustomRestrictedWikiSource({
       name: cleanName || cleanDomain,
       domain: cleanDomain,
       reason: restrictedReasonDraft.trim(),
@@ -307,7 +306,7 @@ export function HealthReferencePanel({
   const handleRemoveRestrictedSource = (source: RestrictedWikiSource) => {
     if (source.builtIn) return;
     setPanelError(null);
-    const next = removeCustomRestrictedWikiSource(source.id);
+    const next = vetDocs.removeCustomRestrictedWikiSource(source.id);
     setRestrictedSources(next);
     onStatusNotice?.(`Removed "${source.name}" from custom restricted wiki sources.`);
   };
@@ -322,7 +321,7 @@ export function HealthReferencePanel({
       return;
     }
     const isSuffix = cleanDomain.startsWith('.');
-    const next = addCustomPreferredWikiSource({
+    const next = vetDocs.addCustomPreferredWikiSource({
       name: cleanName || cleanDomain,
       domain: isSuffix ? undefined : cleanDomain,
       domainSuffix: isSuffix ? cleanDomain : undefined,
@@ -338,7 +337,7 @@ export function HealthReferencePanel({
   const handleRemovePreferredSource = (source: PreferredWikiSource) => {
     if (source.builtIn) return;
     setPanelError(null);
-    const next = removeCustomPreferredWikiSource(source.id);
+    const next = vetDocs.removeCustomPreferredWikiSource(source.id);
     setPreferredSources(next);
     onStatusNotice?.(`Removed "${source.name}" from custom preferred wiki sources.`);
   };
@@ -347,7 +346,7 @@ export function HealthReferencePanel({
     folderLock.runLocked(async () => {
       setPanelError(null);
       try {
-        const { status: nextStatus, scan } = await connectVetDocsFolder();
+        const { status: nextStatus, scan } = await vetDocs.connectVetDocsFolder();
         handleMapRef.current = scan.fileHandles;
         setFolderEntries(scan.entries);
         setScanTruncated(scan.truncated);
@@ -370,7 +369,7 @@ export function HealthReferencePanel({
     folderLock.runLocked(async () => {
       setPanelError(null);
       try {
-        const { status: nextStatus, scan } = await reauthorizeVetDocsFolder();
+        const { status: nextStatus, scan } = await vetDocs.reauthorizeVetDocsFolder();
         setStatus(nextStatus);
         if (scan) {
           handleMapRef.current = scan.fileHandles;
@@ -388,7 +387,7 @@ export function HealthReferencePanel({
     folderLock.runLocked(async () => {
       setPanelError(null);
       try {
-        const { status: nextStatus, scan } = await refreshVetDocsFolderScan();
+        const { status: nextStatus, scan } = await vetDocs.refreshVetDocsFolderScan();
         setStatus(nextStatus);
         if (scan) {
           handleMapRef.current = scan.fileHandles;
@@ -408,7 +407,7 @@ export function HealthReferencePanel({
       handleMapRef.current.clear();
       setFolderEntries([]);
       setScanTruncated(false);
-      const nextStatus = await disconnectVetDocsFolder();
+      const nextStatus = await vetDocs.disconnectVetDocsFolder();
       setStatus(nextStatus);
       onStatusNotice?.('Disconnected local veterinary PDF folder pointer.');
     });
@@ -423,7 +422,7 @@ export function HealthReferencePanel({
     setBlockedNoteKey(key);
     window.setTimeout(() => setBlockedNoteKey((cur) => (cur === key ? null : cur)), 400);
     setPanelError(null);
-    const updated = saveVetDocsLocationNote(locationNoteDraft);
+    const updated = vetDocs.saveVetDocsLocationNote(locationNoteDraft);
     setLocationNoteDraft(updated.folderLocationNote);
     setNoteDirty(false);
     setStatus((prev) =>
@@ -442,7 +441,7 @@ export function HealthReferencePanel({
     );
   };
 
-  const handlePickedPdfFiles = (files: FileList | null) => {
+  const handlePickedPdfFiles = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
     setPanelError(null);
     const added: VetDocFileEntry[] = [];
@@ -450,12 +449,13 @@ export function HealthReferencePanel({
 
     for (let i = 0; i < files.length; i += 1) {
       const f = files[i];
+      const safeName = sanitizeFileName(f.name);
       if (!isPdfFileName(f.name, f.type)) {
-        skipped.push(`${f.name} (not a PDF)`);
+        skipped.push(`${safeName} (not a PDF)`);
         continue;
       }
       const sizeCheck = validateUploadFileSize(
-        f.name,
+        safeName,
         f.size,
         MAX_VET_PDF_PREVIEW_BYTES,
         'a veterinary PDF'
@@ -464,13 +464,23 @@ export function HealthReferencePanel({
         skipped.push(sizeCheck.error);
         continue;
       }
-      const id = `picked:${f.name}:${f.size}:${f.lastModified}`;
+      let head = new Uint8Array(0);
+      try {
+        head = new Uint8Array(await f.slice(0, 4).arrayBuffer());
+      } catch {
+        // An unreadable pick is reported with the same non-PDF sentence below.
+      }
+      if (!(head[0] === 0x25 && head[1] === 0x50 && head[2] === 0x44 && head[3] === 0x46)) {
+        skipped.push(`${safeName} (not a PDF)`);
+        continue;
+      }
+      const id = `picked:${safeName}:${f.size}:${f.lastModified}`;
       pickedFileMapRef.current.set(id, f);
       if (!pickedEntries.some((item) => item.id === id) && !added.some((item) => item.id === id)) {
         added.push({
           id,
-          name: f.name,
-          relativePath: f.name,
+          name: safeName,
+          relativePath: safeName,
           sizeBytes: f.size,
           lastModifiedMs: f.lastModified || 0,
           source: 'picked_file',
@@ -504,7 +514,7 @@ export function HealthReferencePanel({
               'PDF file handle is unavailable. Click "Refresh List" to re-scan the folder.'
             );
           }
-          const loaded = await readVetPdfFromHandle(fileHandle, entry.name);
+          const loaded = await vetDocs.readVetPdfFromHandle(fileHandle, entry.name);
           blob = loaded.blob;
           fileName = loaded.fileName;
           sizeBytes = loaded.sizeBytes;
@@ -546,14 +556,14 @@ export function HealthReferencePanel({
     if (!preview) return;
     setPanelError(null);
     try {
-      await downloadBlobDirect(preview.fileName, preview.blob);
+      await downloadPdf(preview.fileName, preview.blob);
     } catch (err: unknown) {
       // Surfaced to user via setPanelError.
       setPanelError(err instanceof Error ? err.message : 'Could not save PDF copy.');
     }
   };
 
-  const applyReminderMeta = (updated: ReturnType<typeof markVetDocsBackedUpNow>) => {
+  const applyReminderMeta = (updated: VetDocsFolderMeta) => {
     setStatus((prev) =>
       prev
         ? {
@@ -567,18 +577,18 @@ export function HealthReferencePanel({
 
   const handleMarkBackedUpToday = () => {
     setPanelError(null);
-    applyReminderMeta(markVetDocsBackedUpNow());
+    applyReminderMeta(vetDocs.markVetDocsBackedUpNow());
     onStatusNotice?.('Recorded external veterinary PDF folder backup date.');
   };
 
   const handleSnooze7Days = () => {
     setPanelError(null);
-    applyReminderMeta(snoozeVetDocsBackupReminder(7));
+    applyReminderMeta(vetDocs.snoozeVetDocsBackupReminder(7));
   };
 
   const handleIntervalChange = (days: VetDocsReminderIntervalDays) => {
     setPanelError(null);
-    applyReminderMeta(setVetDocsReminderIntervalDays(days));
+    applyReminderMeta(vetDocs.setVetDocsReminderIntervalDays(days));
   };
 
   const totalWikiCount =
@@ -765,7 +775,7 @@ export function HealthReferencePanel({
                 accept="application/pdf,.pdf"
                 multiple
                 aria-label="Open local veterinary PDF files directly"
-                onChange={(e) => handlePickedPdfFiles(e.target.files)}
+                onChange={(e) => void handlePickedPdfFiles(e.target.files)}
                 className="hidden"
               />
               <button
@@ -803,6 +813,9 @@ export function HealthReferencePanel({
                 }}
                 className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
               />
+              <p className="text-[11px] text-[var(--workspace-muted)] tabular-nums">
+                {fieldLengthHint(locationNoteDraft, 180)}
+              </p>
             </div>
             <div className="flex items-center gap-1.5 shrink-0">
               <button
@@ -819,7 +832,7 @@ export function HealthReferencePanel({
                   onClick={() => {
                     setLocationNoteDraft('');
                     setNoteDirty(false);
-                    const updated = saveVetDocsLocationNote('');
+                    const updated = vetDocs.saveVetDocsLocationNote('');
                     setStatus((prev) =>
                       prev
                         ? {
@@ -867,9 +880,18 @@ export function HealthReferencePanel({
               </div>
 
               {combinedPdfEntries.length === 0 ? (
-                <p className="text-xs text-[var(--workspace-muted)] py-2">
-                  No PDF filenames matched &ldquo;{pdfQuery}&rdquo;.
-                </p>
+                <div className="flex flex-wrap items-center justify-between gap-2 py-2 text-xs text-[var(--workspace-muted)]">
+                  <p>
+                    No PDF filenames matched &ldquo;{pdfQuery}&rdquo;.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setPdfQuery('')}
+                    className="min-h-[36px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-medium whitespace-nowrap"
+                  >
+                    Clear search
+                  </button>
+                </div>
               ) : (
                 <div className="max-h-64 overflow-y-auto divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-xl bg-[var(--workspace-canvas)] scrollbar-themed">
                   {combinedPdfEntries.map((entry) => (
@@ -934,7 +956,7 @@ export function HealthReferencePanel({
                     type="button"
                     onClick={revokePreview}
                     aria-label="Close PDF preview"
-                    className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs inline-flex items-center gap-1"
+                    className="min-h-11 rounded-lg border border-[var(--workspace-border)] px-2.5 py-1 text-xs hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1 sm:min-h-[34px]"
                   >
                     <X className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Close</span>
@@ -1038,19 +1060,14 @@ export function HealthReferencePanel({
   );
 }
 
-interface HealthReferenceModalProps {
-  speciesName: string;
-  initialSection?: 'all' | 'wikis' | 'pdfs';
-  onStatusNotice?: (msg: string) => void;
-  onClose: () => void;
-}
-
 export function HealthReferenceModal({
   speciesName,
   initialSection = 'all',
   onStatusNotice,
   onClose,
 }: HealthReferenceModalProps) {
+  const connectivity = useConnectivityStatus();
+  const platformBridge = usePlatformBridge();
   const dialogRef = useAccessibleDialog<HTMLDivElement>({
     isOpen: true,
     onClose,
@@ -1088,6 +1105,13 @@ export function HealthReferenceModal({
           speciesName={speciesName}
           initialSection={initialSection}
           onStatusNotice={onStatusNotice}
+          isOnline={connectivity.navigatorOnline}
+          offlineLinkMessage={MANUAL_OFFLINE_LINK_MESSAGE}
+          vetDocs={vetDocsPort}
+          openExternalUrl={(url, purpose) =>
+            Boolean(platformBridge.openExternalUrl?.(url, purpose))
+          }
+          downloadPdf={(fileName, blob) => downloadBlobDirect(fileName, blob)}
         />
       </DialogShell>
     </div>

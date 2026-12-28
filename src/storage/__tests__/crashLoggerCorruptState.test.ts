@@ -42,8 +42,8 @@ const RING_KEY = 'pedigree_crash_ring_v1';
 function entry(over: Partial<DiagnosticLogEntry> = {}): DiagnosticLogEntry {
   return {
     id: 'e1',
-    timestampIso: new Date().toISOString(),
-    timestampMs: Date.now(),
+    timestampIso: '2026-12-13T06:00:00.000Z',
+    timestampMs: Date.parse('2026-12-13T06:00:00.000Z'),
     sessionId: 'sess-test',
     level: 'error',
     category: 'runtime',
@@ -54,6 +54,7 @@ function entry(over: Partial<DiagnosticLogEntry> = {}): DiagnosticLogEntry {
 }
 
 beforeEach(async () => {
+  vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-12-13T06:00:00.000Z'));
   localStorage.clear();
   resetAsyncErrorToastsForTests();
   await clearAllDiagnosticLogs();
@@ -94,10 +95,10 @@ describe('damaged stored state is treated as absent, never as data', () => {
     localStorage.setItem(
       RING_KEY,
       JSON.stringify([
-        entry({ id: 'good', message: 'save failed', timestampMs: Date.now() }),
+        entry({ id: 'good', message: 'save failed', timestampMs: Date.parse('2026-12-13T06:00:00.000Z') }),
         { message: 'no id or timestamp' },
         null,
-        entry({ id: 'also-good', message: 'sync failed', timestampMs: Date.now() - 1_000 }),
+        entry({ id: 'also-good', message: 'sync failed', timestampMs: Date.parse('2026-12-13T06:00:00.000Z') - 1_000 }),
       ])
     );
 
@@ -116,7 +117,7 @@ describe('damaged stored state is treated as absent, never as data', () => {
   });
 
   it('merges the ring and the emergency trace by id, newest first', async () => {
-    const now = Date.now();
+    const now = Date.parse('2026-12-13T06:00:00.000Z');
     localStorage.setItem(
       RING_KEY,
       JSON.stringify([
@@ -147,7 +148,7 @@ describe('damaged stored state is treated as absent, never as data', () => {
   it('rewrites the heartbeat as inactive on a clean exit', () => {
     localStorage.setItem(
       HEARTBEAT_KEY,
-      JSON.stringify({ sessionId: 'sess-old', active: true, lastAliveMs: Date.now() })
+      JSON.stringify({ sessionId: 'sess-old', active: true, lastAliveMs: Date.parse('2026-12-13T06:00:00.000Z') })
     );
 
     markCleanSessionExit();

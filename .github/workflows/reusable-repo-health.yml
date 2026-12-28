@@ -229,6 +229,42 @@ jobs:
                   deferrals = JSON.parse(fs.readFileSync(".github/repo-health.json", "utf8")).deferredMajor || {};
                 }
               } catch { deferralConfigNote = "- (note) `.github/repo-health.json` is not valid JSON — major bumps are reported as findings"; }
+              // Semver order for the backwards-move guard: an installed prerelease can be newer
+              // than the registry `latest` tag (for example 0.1.0-alpha.5 vs 0.1.0-alpha.3), and
+              // `npm outdated` still reports it as an update. A backwards move is skipped, not listed.
+              const parseVersion = (v) => {
+                const s = String(v).replace(/^v/, "");
+                const dash = s.indexOf("-");
+                const core = dash < 0 ? s : s.slice(0, dash);
+                const pre = dash < 0 ? "" : s.slice(dash + 1);
+                return { nums: core.split(".").map((n) => Number(n) || 0), pre: pre ? pre.split(".") : [] };
+              };
+              const compareVersions = (a, b) => {
+                const pa = parseVersion(a);
+                const pb = parseVersion(b);
+                for (let i = 0; i < 3; i++) {
+                  const d = (pa.nums[i] || 0) - (pb.nums[i] || 0);
+                  if (d) return d > 0 ? 1 : -1;
+                }
+                if (!pa.pre.length && !pb.pre.length) return 0;
+                if (!pa.pre.length) return 1;
+                if (!pb.pre.length) return -1;
+                const len = Math.max(pa.pre.length, pb.pre.length);
+                for (let i = 0; i < len; i++) {
+                  const x = pa.pre[i];
+                  const y = pb.pre[i];
+                  if (x === undefined) return -1;
+                  if (y === undefined) return 1;
+                  const xn = /^\d+$/.test(x);
+                  const yn = /^\d+$/.test(y);
+                  if (xn && yn) {
+                    const d = Number(x) - Number(y);
+                    if (d) return d > 0 ? 1 : -1;
+                  } else if (xn !== yn) return xn ? -1 : 1;
+                  else if (x !== y) return x > y ? 1 : -1;
+                }
+                return 0;
+              };
               const outdated = safeFile("npm", ["outdated", "--json", "--long"]);
               try {
                 const parsed = JSON.parse(outdated || "{}");
@@ -237,9 +273,12 @@ jobs:
                 const inRange = [];
                 const major = [];
                 const deferred = [];
+                const backwards = [];
                 const usedDeferral = new Set();
                 for (const [name, r] of rows) {
-                  const line = `${name} ${r.current}→${r.latest}`;
+                  const isBackwards = compareVersions(r.current, r.latest) > 0;
+                  const line = `${name} ${r.current}→${r.latest}${isBackwards ? " (backwards move: installed newer than registry latest — skipped)" : ""}`;
+                  if (isBackwards) { backwards.push(line); continue; }
                   const latestMajor = String(r.latest).split(".")[0];
                   if (latestMajor === String(r.current).split(".")[0]) { inRange.push(line); continue; }
                   if (deferrals[name] && runtimeMajor && Number(latestMajor) > Number(runtimeMajor)) {
@@ -253,6 +292,7 @@ jobs:
                 if (inRange.length) findings.push(`- **dependencies (patch/minor):** ${inRange.length} — ${sample(inRange)}`);
                 if (major.length) findings.push(`- **dependencies (major):** ${major.length} — ${sample(major)} (isolated testing before any bump)`);
                 if (deferred.length) findings.push(`- (deferred) major bump held back: ${deferred.join("; ")}`);
+                if (backwards.length) findings.push(`- (note) dependency check skipped ${backwards.length} backwards move(s): ${sample(backwards)}`);
                 if (deferralConfigNote) findings.push(deferralConfigNote);
                 if (Object.keys(deferrals).length && !runtimeMajor) findings.push("- (note) deferrals not applied: `.nvmrc` does not name a major");
                 const present = new Set(rows.map(([name]) => name));

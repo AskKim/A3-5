@@ -32,28 +32,15 @@ import {
   getGenericTierStoragePolicy,
   getSnapshotThumbnailBudgetCharsForTier,
   GENERIC_TIER_SHARED_COPY,
-  type BrowserBrandId,
   type BrowserCompatibilityAssessment,
   type BrowserFeatureSignals,
-  type BrowserIdentity,
-  type BrowserInstallPathKind,
-  type BrowserNextAction,
-  type BrowserPlatformId,
-  type BrowserRuntimeReport,
-  type BrowserRuntimeSignals,
-  type BrowserRuntimeSurfaceId,
-  type BrowserRuntimeSurfaceProfile,
-  type BrowserSupportLevel,
   type DeviceCapabilityTierNumber,
-  type DeviceFormFactor,
   type DeviceHardwareSignals,
   type DeviceTierSeverity,
   type GenericDeviceCapabilityAssessment,
   type GenericWorkloadEvaluation,
   type HeavyZipExportGate,
-  type OptionalBrowserFeatureKey,
   type TierStoragePolicy,
-  type UnavailableBrowserFeature,
 } from '@engine/primitives/deviceCapabilityProfile';
 
 /** Browser identity, install path and per-platform option guidance from the engine layer. */
@@ -64,26 +51,12 @@ export { getSnapshotThumbnailBudgetCharsForTier };
 
 /** Capability types re-exported from the engine layer. */
 export type {
-  BrowserBrandId,
   BrowserCompatibilityAssessment,
-  BrowserIdentity,
-  BrowserInstallPathKind,
-  BrowserNextAction,
-  BrowserPlatformId,
-  BrowserRuntimeReport,
-  BrowserRuntimeSignals,
-  BrowserRuntimeSurfaceId,
-  BrowserRuntimeSurfaceProfile,
-  BrowserSupportLevel,
   BrowserFeatureSignals,
   DeviceCapabilityTierNumber,
-  DeviceFormFactor,
   DeviceHardwareSignals,
-  DeviceTierSeverity,
   HeavyZipExportGate,
-  OptionalBrowserFeatureKey,
   TierStoragePolicy,
-  UnavailableBrowserFeature,
 };
 
 /** Hardware tier description and its limits. */

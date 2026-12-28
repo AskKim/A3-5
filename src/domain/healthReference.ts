@@ -13,10 +13,11 @@
  */
 
 import { escapeRegExp } from '@engine/primitives/sanitization';
-import { SLUG_NON_ALNUM_PATTERN, sanitizeSafeExternalHttpUrl, sanitizeSingleLineText } from './inputSanitization';
+import { SLUG_NON_ALNUM_PATTERN, foldSearchText, sanitizeSafeExternalHttpUrl, sanitizeSingleLineText } from './inputSanitization';
 import {
   APP_LOCALE,
   extractBaseLanguageCode,
+  localDayIso,
   normalizeBcp47LanguageTag,
   nowEpochMs,
   PREDEFINED_SPECIES_PRESETS,
@@ -1038,11 +1039,12 @@ export function filterAndSortVetPdfEntries(
   entries: ReadonlyArray<VetDocFileEntry>,
   query: string
 ): VetDocFileEntry[] {
-  const q = query.trim().toLowerCase();
+  const q = foldSearchText(query);
   const filtered = q
     ? entries.filter(
         (item) =>
-          item.name.toLowerCase().includes(q) || item.relativePath.toLowerCase().includes(q)
+          foldSearchText(item.name).includes(q) ||
+          foldSearchText(item.relativePath).includes(q)
       )
     : entries.slice();
 
@@ -1127,7 +1129,7 @@ export function evaluateVetDocsBackupReminder(
         ageDays,
         nextDueAtIso,
         headline: 'External veterinary PDF folder backup recorded',
-        detail: `Marked backed up ${Math.floor(ageDays)}d ago · Next ${intervalDays}-day reminder scheduled for ${nextDueAtIso.slice(0, 10)}.`,
+        detail: `Marked backed up ${Math.floor(ageDays)}d ago · Next ${intervalDays}-day reminder scheduled for ${localDayIso(nextDueAtIso)}.`,
       };
     }
   }

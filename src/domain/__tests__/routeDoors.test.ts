@@ -101,7 +101,7 @@ const ROUTE_DOORS: Readonly<Record<string, Door>> = {
   },
   memo: {
     control: 'Memo Pad card on the species hub',
-    file: 'src/components/SpeciesDashboardScreen.tsx',
+    file: 'src/components/speciesDashboard/SpeciesDashboardEmptyState.tsx',
     needle: "onNavigate('memo')",
   },
   tasks: {

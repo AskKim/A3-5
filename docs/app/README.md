@@ -13,7 +13,7 @@ do not leave A3-5.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-- The Admin owner queue (`src/components/HumanAttentionRegisterPage.tsx`, fed by
+- The Admin human queue (`src/components/HumanAttentionRegisterPage.tsx`, fed by
   `src/domain/humanAttentionRegister.ts`) reads the pages under `admin/` as evidence: `npm run
   verify:human-register` checks each path and anchor.
 - Kim's 2026-12-19 ruling: app-read documents live under `docs/app/`, admin ones under

@@ -54,7 +54,7 @@ export const ASK_INDEX_PATH = `${ASK_DIR}/INDEX.md`;
 /** The roster is the seven people: the wire's shared `chats` file has no ask file of its own. */
 export const ASK_AUTHORS = PERSON_AUTHORS;
 /** The clock and plain-text helpers are the wire's, reused so both channels read a stamp the same way. */
-export { centralStamp, isCentralClock, isWireAuthor, oneLine, resolveAuthor, WireRefusal } from './teamWire';
+export { WireRefusal } from './teamWire';
 type AskAuthor = (typeof ASK_AUTHORS)[number];
 
 /** Where an entry is inserted: after this line, newest first, with the older entries below it. */
@@ -194,7 +194,7 @@ export function parseAskEntries(text: string, file: string): AskEntry[] {
  * problems, not silence: the index cannot list a file that is gone, and a sixth file is an author
  * nobody declared.
  */
-export function readAskFiles(
+function readAskFiles(
   root: string = process.cwd(),
   askDir: string = ASK_DIR
 ): { files: AskFile[]; problems: string[] } {
@@ -281,55 +281,8 @@ function findQuestion(
   return file.entries.find((entry) => entry.clock === target.clock && entry.question !== '') ?? null;
 }
 
-/**
- * The problems in the entries themselves. `verify:ask` prints these; the index gate only cares that
- * the page matches the files.
- */
-export function askEntryProblems(files: AskFile[], askDir: string = ASK_DIR): string[] {
-  const problems: string[] = [];
-  for (const file of files) {
-    for (const entry of file.entries) {
-      const at = `${entry.file}:${entry.line} entry "${entry.writtenAuthor || entry.heading}"`;
-      if (!isCentralClock(entry.clock)) {
-        problems.push(
-          `${at} is missing a readable Central time (heading must read "### YYYY-MM-DD HH:MM CST|CDT — ${file.author}")`
-        );
-      }
-      if (entry.writtenAuthor === '') {
-        problems.push(`${at} is missing its author (end the heading with "— ${file.author}")`);
-      } else if (entry.author === null) {
-        problems.push(`${at} names the author "${entry.writtenAuthor}" — write one of ${ASK_AUTHORS.join(', ')}`);
-      } else if (entry.author !== file.author) {
-        problems.push(
-          `${at} was written by ${entry.author} but sits in ${file.file}; only ${file.author} writes there — move the entry to ${askDir}/${entry.author}.md`
-        );
-      }
-      if (entry.question === '' && entry.answer === '') {
-        problems.push(`${at} carries neither a question nor an answer (add "- Question: ..." or "- Answer: ...")`);
-      }
-      if (entry.answer !== '') {
-        if (entry.question !== '') {
-          problems.push(`${at} carries a question and an answer — an answer goes in the answerer's own file, with "- Answers:"`);
-        }
-        if (entry.answered === '') {
-          problems.push(`${at} has an answer but its "- Answered:" line is empty — write the time and the commit, number or command the answer rests on`);
-        }
-        if (entry.answers === '') {
-          problems.push(`${at} has an answer but no "- Answers:" line — name the question it answers, as "bo.md 2026-12-13 15:50 CST"`);
-        } else if (findQuestion(files, entry.answers, askDir) === null) {
-          problems.push(`${at} answers ${entry.answers}, and no file holds that question — check the file name and the clock, or ask it first`);
-        }
-      }
-      if (entry.answer === '' && entry.answered !== '') {
-        problems.push(`${at} has "- Answered:" but no answer — remove one, or write the answer`);
-      }
-    }
-  }
-  return problems;
-}
-
 /** Whether any answer anywhere names this question. */
-export function isAnswered(files: AskFile[], entry: AskEntry, askDir: string = ASK_DIR): boolean {
+function isAnswered(files: AskFile[], entry: AskEntry, askDir: string = ASK_DIR): boolean {
   return files.some((file) =>
     file.entries.some((candidate) => {
       if (candidate.answer === '') return false;

@@ -56,7 +56,7 @@ import {
 } from '../../domain/models';
 import {
   buildSpeciesHerdMap,
-  createSpeciesCoiEvaluator,
+  getSpeciesCoiEvaluator,
   type CoiAnalysis,
 } from '../../domain/pedigreeCalculator';
 import {
@@ -292,13 +292,13 @@ export function buildSpeciesCoiMap(
       baseSpeciesData.animals[0] ||
       null;
     if (targetSubject) {
-      const evaluator = createSpeciesCoiEvaluator(baseSpeciesData.herdById);
+      const evaluator = getSpeciesCoiEvaluator(baseSpeciesData.herdById);
       map.set(targetSubject.id, evaluator.calculateAnimalCoi(targetSubject));
     }
   } else if (route === 'herd' && selectedAnimalId) {
     const selected = baseSpeciesData.herdById.get(selectedAnimalId);
     if (selected) {
-      const evaluator = createSpeciesCoiEvaluator(baseSpeciesData.herdById);
+      const evaluator = getSpeciesCoiEvaluator(baseSpeciesData.herdById);
       map.set(selected.id, evaluator.calculateAnimalCoi(selected));
     }
   }

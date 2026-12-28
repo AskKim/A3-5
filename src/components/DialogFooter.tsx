@@ -12,9 +12,9 @@
  * used by the CRM forms or the 42px/px-5 pair used by the judge modals.
  */
 
-export type DialogFooterSize = 'sm' | 'md';
+type DialogFooterSize = 'sm' | 'md';
 
-export interface DialogFooterProps {
+interface DialogFooterProps {
   /** Closes the dialog; wired to the Cancel button's click. */
   onCancel: () => void;
   /** The submit button's label while idle. */

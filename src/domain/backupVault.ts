@@ -25,6 +25,7 @@ import {
   MAX_ZIP_ARCHIVE_BYTES,
   safeUnzipArchiveStrict,
   sanitizeSingleLineText,
+  utf8ByteLengthOverCap,
   validateUploadFileSize,
 } from './inputSanitization';
 import {
@@ -66,22 +67,9 @@ export function decodeBase64GzipJson<T>(base64Gzip: string): T {
   }
 }
 
-/** Kinds of vault backup the app can write. */
-export type VaultBackupKind =
-  | 'monthly'
-  | 'pre_upgrade'
-  | 'manual'
-  | 'pre_reset'
-  | 'recovery_dump';
-
-/** Display labels for each vault backup kind. */
-export const VAULT_KIND_LABELS: Record<VaultBackupKind, string> = {
-  monthly: 'Monthly Backup Copy',
-  pre_upgrade: 'Pre-Upgrade Backup Copy',
-  manual: 'Manual Backup Copy',
-  pre_reset: 'Pre-Reset Backup Copy',
-  recovery_dump: 'Recovery Backup Copy',
-};
+import type { VaultBackupKind } from './vaultKindLabels';
+export { VAULT_KIND_LABELS } from './vaultKindLabels';
+export type { VaultBackupKind } from './vaultKindLabels';
 
 /** Metadata stamped on a vault backup envelope. */
 export interface VaultBackupMetadata {
@@ -394,6 +382,9 @@ export function extractVaultJsonTextFromPayload(
   fileName = 'vault-backup'
 ): string {
   if (typeof payload === 'string') {
+    if (utf8ByteLengthOverCap(payload, MAX_JSON_BACKUP_BYTES) > MAX_JSON_BACKUP_BYTES) {
+      throw new Error('Vault backup JSON exceeds the maximum safe JSON size limit.');
+    }
     return payload;
   }
   if (isZipMagicBytes(payload) || fileName.toLowerCase().endsWith('.zip')) {
@@ -417,7 +408,13 @@ export function extractVaultJsonTextFromPayload(
     if (!inner || inner.byteLength === 0) {
       throw new Error('Compressed vault backup archive does not contain vault-backup.json.');
     }
+    if (inner.byteLength > MAX_JSON_BACKUP_BYTES) {
+      throw new Error('Vault backup JSON inside the archive exceeds the maximum safe JSON size limit.');
+    }
     return strFromU8(inner);
+  }
+  if (payload.byteLength > MAX_JSON_BACKUP_BYTES) {
+    throw new Error('Vault backup JSON exceeds the maximum safe JSON size limit.');
   }
   return strFromU8(payload);
 }
@@ -467,7 +464,7 @@ export function verifyDownloadedVaultBackupZip(
   const jsonText = strFromU8(inner);
   const textCheck = validateUploadFileSize(
     'vault-backup.json',
-    jsonText.length,
+    inner.byteLength,
     MAX_JSON_BACKUP_BYTES,
     'a JSON backup file'
   );
@@ -535,7 +532,7 @@ export function migrateAndValidateBackupEnvelope(
   if (typeof rawInput === 'string') {
     const sizeCheck = validateUploadFileSize(
       'vault-backup.json',
-      rawInput.length,
+      utf8ByteLengthOverCap(rawInput, MAX_JSON_BACKUP_BYTES),
       MAX_JSON_BACKUP_BYTES,
       'a JSON backup file'
     );
@@ -608,14 +605,12 @@ export function migrateAndValidateBackupEnvelope(
     const rawSnapshotJson = JSON.stringify(rawSnapshotObj);
     const declaredChecksum =
       typeof record.checksumSha256 === 'string' ? record.checksumSha256.trim().toLowerCase() : '';
-    // Every envelope this build writes carries a checksum. One that claims the current schema
-    // (or carries no schema stamp at all — every envelope has one, so no stamp is not an old v3
-    // file) without it was edited or rebuilt by something else, so it is refused rather than
-    // accepted as "nothing to verify" — that silent path is how an unverifiable file used to
-    // restore clean. An older stamped v3-v5 envelope may still arrive with no checksum.
-    const declaresCurrentSchema =
-      declaredSchemaVersion === null || declaredSchemaVersion >= CURRENT_BACKUP_SCHEMA_VERSION;
-    if (!declaredChecksum && declaresCurrentSchema) {
+    // Every envelope this build writes carries a checksum. One without it was edited, rebuilt
+    // by something else, or relabelled to an older schema stamp to dodge verification, so it
+    // is refused rather than accepted as "nothing to verify" — that silent path is how a
+    // tampered file restored clean. A genuinely old checksum-less envelope is refused too
+    // until the keeper chooses a legacy remedy (human attention register).
+    if (!declaredChecksum) {
       throw new Error(
         'Vault backup is missing its SHA-256 checksum, so it cannot be verified. It was not restored — re-export it from the app instead.'
       );

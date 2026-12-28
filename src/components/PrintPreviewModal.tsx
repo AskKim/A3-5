@@ -20,12 +20,13 @@ import {
   getPendingPdfPrintWarning,
   subscribePdfPrintWarning,
 } from '../app/pdfPrintWarningStore';
-import { sanitizeSafeRasterImageDataUrl } from '../domain/inputSanitization';
+import { isImageFileLike, sanitizeSafeRasterImageDataUrl } from '../domain/inputSanitization';
 import {
   computePrintFitScale,
   MIN_READABLE_BLANK_PRINT_SCALE,
 } from '../domain/printPageBox';
 import { usePlatformBridge } from '@app/PlatformBridgeContext';
+import { isAppRouteEnabled } from '@app/ModuleHider';
 import {
   clampPreviewZoom,
   detectDocumentPrintOrientation,
@@ -41,16 +42,17 @@ import { getDiagnosticsPort } from '../app/ports/diagnostics';
 import { getImageOptimizerPort } from '../app/ports/imageOptimizer';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { DialogShell } from './DialogShell';
-import { ModuleBadge } from './ModuleBadgeInspector';
+import { ModuleBadge } from './ModuleBadgeInspectorHost';
 import {
   canShareHtmlDocument,
   downloadTextFile,
   SHARE_SHEET_MAX_FILE_BYTES,
   shareTextFileOrDownload,
 } from '@utils/webFileActions';
-import { BinderOptionsPanel } from './print-preview/BinderOptionsPanel';
+import { BinderOptionsPanel, Ink, ink } from './print-preview/BinderOptionsPanel';
 import { BatchPrintPanel } from './print-preview/BatchPrintPanel';
 import { PedigreeStylePanel } from './print-preview/PedigreeStylePanel';
+import { Watermark } from './Watermark';
 import { PreviewNotices } from './print-preview/PreviewNotices';
 import { PreviewStage } from './print-preview/PreviewStage';
 import { PreviewToolbar } from './print-preview/PreviewToolbar';
@@ -598,6 +600,20 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
     e.target.value = '';
     if (!file || !onChangePedigreePrintOptions || !pedigreePrintOptions) return;
     dismissFileActionError();
+    const showLogoError = () => {
+      if (isMountedRef.current) {
+        setFileActionError({
+          action: 'download',
+          title: 'Could Not Load Farm Logo',
+          detail:
+            'Choose a JPG or PNG logo image.',
+        });
+      }
+    };
+    if (!isImageFileLike(file)) {
+      showLogoError();
+      return;
+    }
     setLogoUploading(true);
     try {
       const optimized = await getImageOptimizerPort().optimizeImageFile(file, 'compact');
@@ -615,14 +631,7 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
       });
     } catch {
       // Surfaced to user via setFileActionError when still mounted.
-      if (isMountedRef.current) {
-        setFileActionError({
-          action: 'download',
-          title: 'Could Not Load Farm Logo',
-          detail:
-            'Could not use the selected logo image. Choose a JPG, PNG, or WebP image and try again.',
-        });
-      }
+      showLogoError();
     } finally {
       if (isMountedRef.current) {
         setLogoUploading(false);
@@ -688,6 +697,7 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
 
     const parsedFallback = new DOMParser().parseFromString(htmlContent, 'text/html');
     const sourceDoc = iframeRef.current?.contentDocument ?? parsedFallback;
+    const nativeHtml = ink(htmlContent, sourceDoc) || htmlContent;
     const bodyHtml = sourceDoc.body?.innerHTML || parsedFallback.body?.innerHTML || '';
     const docTitle = sourceDoc.title || parsedFallback.title || title;
 
@@ -722,7 +732,7 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
         .printDocument({
           title: docTitle,
           orientation,
-          htmlContent,
+          htmlContent: nativeHtml,
         })
         .then((dispatched) => {
           if (!dispatched) {
@@ -869,7 +879,7 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
       const printRequest = platformBridge.printDocument({
         title: docTitle,
         orientation,
-        htmlContent,
+        htmlContent: nativeHtml,
       });
       if (platformBridge.shellType === 'desktop-tauri') {
         // The Tauri bridge prints from its own hidden window and its own copy of the HTML, so the
@@ -991,9 +1001,16 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
       <div className="print-preview-panel relative bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-5xl h-full max-h-full flex flex-col overflow-auto shadow-2xl">
         {moduleBadgeId ? <ModuleBadge moduleId={moduleBadgeId} /> : null}
         <PreviewToolbar {...props} {...controller} />
+        <Ink frame={iframeRef} />
         <PedigreeStylePanel {...props} {...controller} />
         <BinderOptionsPanel {...props} {...controller} />
-        <BatchPrintPanel {...props} {...controller} />
+        <Watermark {...props} />
+        <BatchPrintPanel
+          {...props}
+          {...controller}
+          cageCardsEnabled={isAppRouteEnabled('cage-cards')}
+          qrCodesEnabled={isAppRouteEnabled('qr-codes')}
+        />
         <PreviewNotices {...props} {...controller} />
         <PreviewStage {...props} {...controller} />
       </div>

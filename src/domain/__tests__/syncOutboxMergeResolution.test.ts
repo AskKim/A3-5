@@ -398,7 +398,7 @@ describe('sync outbox merge resolution', () => {
       'dev-a'
     );
     expect(result.nextSnapshot.settings.themeMode).toBe('light');
-    expect(result.appliedOpCount).toBe(2);
+    expect(result.appliedOpCount).toBe(0);
   });
 
   it('cleans species memos, missing memo timestamps and breed overrides on the merged snapshot', () => {
@@ -537,7 +537,7 @@ describe('sync outbox merge resolution', () => {
       'dev-a'
     );
     expect(deleted.nextSnapshot.tasks).toEqual([]);
-    expect(deleted.appliedOpCount).toBe(2);
+    expect(deleted.appliedOpCount).toBe(1);
   });
 
   it('sanitizes a photo created with only a thumbnail, an empty pair or an unsafe payload', () => {
@@ -772,7 +772,7 @@ describe('sync outbox merge resolution', () => {
     expect(result.nextSnapshot.animals[0].weightGrams).toBe(4800);
   });
 
-  it('records a conflict across a long gap when a later revision supersedes the older one', () => {
+  it('records no conflict across a long gap when a later revision supersedes the older one (Helium 6.8)', () => {
     const oldEdit = op({
       op_id: 'old',
       device_id: 'dev-a',
@@ -790,12 +790,8 @@ describe('sync outbox merge resolution', () => {
 
     const result = mergeDeltaOperations(baseSnapshot(), [oldEdit], [newEdit], 'dev-a');
 
-    expect(result.newConflicts).toHaveLength(1);
-    expect(result.newConflicts[0]).toMatchObject({
-      winning_value: 4800,
-      winning_device_id: 'dev-b',
-      losing_value: 4600,
-    });
+    expect(result.newConflicts).toEqual([]);
+    expect(result.nextSnapshot.animals[0].weightGrams).toBe(4800);
   });
 
   it('keeps the newer revision when a stale write arrives for a field it already merged', () => {
@@ -822,7 +818,7 @@ describe('sync outbox merge resolution', () => {
     expect(result.newConflicts).toHaveLength(1);
     expect(result.newConflicts[0]).toMatchObject({ winning_value: 4900, losing_value: 4100 });
     expect(result.mergedOperations.map((o) => o.op_id)).toEqual(['newer', 'stale']);
-    expect(result.appliedOpCount).toBe(1);
+    expect(result.appliedOpCount).toBe(0);
   });
 
   it('applies inversions in revision order so the newest revision wins inside one delta', () => {

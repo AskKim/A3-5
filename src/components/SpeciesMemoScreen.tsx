@@ -30,8 +30,9 @@ import {
   Trash2,
 } from 'lucide-react';
 import React, { useEffect, useRef, useState } from 'react';
+import { onBeforeUnload } from '@utils/browserUiHelpers';
 import { BackControl } from './BackControl';
-import { formatReadableDate, SpeciesProfile, todayDateIso } from '../domain/models';
+import { formatReadableDate, localDayIso, SpeciesProfile, todayDateIso } from '../domain/models';
 import {
   applyMemoFormatAction,
   MAX_SPECIES_MEMO_CHARS,
@@ -42,6 +43,19 @@ import {
   sanitizeSpeciesMemo,
   toggleMemoChecklistLine,
 } from '../domain/speciesMemo';
+
+const SHARED_CLASS_1 = 'min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1';
+const SHARED_CLASS_2 = 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]';
+const SHARED_CLASS_3 = 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]';
+const SHARED_CLASS_4 = 'text-xs text-[var(--workspace-muted)]';
+
+function fieldLengthHint(value: string, max: number): string {
+  const remaining = Math.max(0, max - value.length);
+  const maxLabel = max.toLocaleString('en-US');
+  return remaining === 0
+    ? `Field is full (${maxLabel} characters max). Extra text is not added.`
+    : `${remaining.toLocaleString('en-US')} character${remaining === 1 ? '' : 's'} left (${maxLabel} max).`;
+}
 
 type MemoScope = 'species' | 'all';
 
@@ -265,10 +279,6 @@ export function SpeciesMemoScreen({
   const hasUnsavedChanges = draft !== lastSavedRef.current;
   useEffect(() => {
     if (!hasUnsavedChanges) return;
-    const onBeforeUnload = (event: BeforeUnloadEvent) => {
-      event.preventDefault();
-      event.returnValue = '';
-    };
     window.addEventListener('beforeunload', onBeforeUnload);
     return () => window.removeEventListener('beforeunload', onBeforeUnload);
   }, [hasUnsavedChanges]);
@@ -294,7 +304,7 @@ export function SpeciesMemoScreen({
             >
               Memo Pad
             </h1>
-            <p className="text-xs text-[var(--workspace-muted)]">
+            <p className={SHARED_CLASS_4}>
               {isAllSpecies
                 ? 'Permanent local scratch pad shared across every species on this device. Saved automatically on this device.'
                 : `Permanent local scratch pad for ${speciesProfile.name.toLowerCase()} notes, feed ratios, show reminders, and quick checklists. Saved automatically on this device.`}
@@ -305,7 +315,7 @@ export function SpeciesMemoScreen({
             <div className="flex items-center gap-2">
               <label
                 htmlFor="memo-pad-scope"
-                className="text-xs text-[var(--workspace-muted)]"
+                className={SHARED_CLASS_4}
               >
                 Memo pad:
               </label>
@@ -338,8 +348,8 @@ export function SpeciesMemoScreen({
                 onClick={() => setViewMode('edit')}
                 className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-colors ${
                   viewMode === 'edit'
-                    ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
-                    : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
+                    ? SHARED_CLASS_2
+                    : SHARED_CLASS_3
                 }`}
               >
                 <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
@@ -351,8 +361,8 @@ export function SpeciesMemoScreen({
                 onClick={() => setViewMode('preview')}
                 className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-colors ${
                   viewMode === 'preview'
-                    ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
-                    : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
+                    ? SHARED_CLASS_2
+                    : SHARED_CLASS_3
                 }`}
               >
                 <Eye className="w-3.5 h-3.5" aria-hidden="true" />
@@ -429,7 +439,7 @@ export function SpeciesMemoScreen({
                 onClick={() => handleFormat({ type: 'heading' })}
                 title="Heading (## )"
                 aria-label="Heading"
-                className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1"
+                className={SHARED_CLASS_1}
               >
                 <Heading2 className="w-3.5 h-3.5" aria-hidden="true" />
                 <span className="hidden sm:inline">Heading</span>
@@ -439,7 +449,7 @@ export function SpeciesMemoScreen({
                 onClick={() => handleFormat({ type: 'bullet' })}
                 title="Bullet list (- )"
                 aria-label="Bullet List"
-                className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1"
+                className={SHARED_CLASS_1}
               >
                 <List className="w-3.5 h-3.5" aria-hidden="true" />
                 <span className="hidden sm:inline">List</span>
@@ -449,7 +459,7 @@ export function SpeciesMemoScreen({
                 onClick={() => handleFormat({ type: 'checklist' })}
                 title="Checklist item (- [ ] )"
                 aria-label="Checklist Item"
-                className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1"
+                className={SHARED_CLASS_1}
               >
                 <CheckSquare className="w-3.5 h-3.5" aria-hidden="true" />
                 <span className="hidden sm:inline">Checklist</span>
@@ -459,7 +469,7 @@ export function SpeciesMemoScreen({
                 onClick={() => handleFormat({ type: 'date', dateLabel: todayLabel })}
                 title="Insert today's date stamp"
                 aria-label="Insert Date"
-                className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1"
+                className={SHARED_CLASS_1}
               >
                 <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
                 <span className="hidden sm:inline">Date</span>
@@ -574,8 +584,11 @@ export function SpeciesMemoScreen({
               placeholder={`Write permanent ${isAllSpecies ? 'notes for all species' : `${speciesProfile.name.toLowerCase()} scratch notes`} here...\n\nTips:\n## Section Heading\n**Bold** or *italic* text\n- Bullet item\n- [ ] Checklist item\nType any emoji from your keyboard or tap the bar above.`}
               className="w-full min-h-[320px] p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] focus:outline-none focus:ring-2 focus:ring-[var(--workspace-sage)] text-sm leading-relaxed resize-y"
             />
+            <p className="text-[11px] text-[var(--workspace-muted)] tabular-nums">
+              {fieldLengthHint(draft, MAX_SPECIES_MEMO_CHARS)}
+            </p>
             {draft.length === 0 && (
-              <p className="text-xs text-[var(--workspace-muted)]">
+              <p className={SHARED_CLASS_4}>
                 Nothing written in {targetName} Memo Pad yet. Start typing to add an entry.
               </p>
             )}
@@ -654,7 +667,7 @@ export function SpeciesMemoScreen({
           </span>
           <span>
             {persistedUpdatedAt
-              ? `Last saved ${formatReadableDate(persistedUpdatedAt.slice(0, 10))}`
+              ? `Last saved ${formatReadableDate(localDayIso(persistedUpdatedAt))}`
               : 'Stored locally on device'}
           </span>
         </div>

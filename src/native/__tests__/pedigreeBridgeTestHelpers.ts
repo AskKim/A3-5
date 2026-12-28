@@ -8,7 +8,7 @@ import { createPedigreeBridgePlatformAdapter } from '../pedigreeBridge';
  * them optional only because other shells may not. Narrowing here lets a test call the member it is
  * asserting instead of optional-chaining every call site.
  */
-export type AdapterFullSurface = IPlatformBridge & {
+type AdapterFullSurface = IPlatformBridge & {
   openExternalUrl: NonNullable<IPlatformBridge['openExternalUrl']>;
   invokeStorageBridge: NonNullable<IPlatformBridge['invokeStorageBridge']>;
   getDiagnosticEvents: NonNullable<IPlatformBridge['getDiagnosticEvents']>;
@@ -20,9 +20,6 @@ export const createAdapter = (
   ...args: Parameters<typeof createPedigreeBridgePlatformAdapter>
 ): AdapterFullSurface => createPedigreeBridgePlatformAdapter(...args) as AdapterFullSurface;
 
-export const asAdapter = (adapter: IPlatformBridge): AdapterFullSurface =>
-  adapter as AdapterFullSurface;
-
 export const sentEnvelopes = (post: ReturnType<typeof vi.fn>): Array<Record<string, unknown>> =>
   post.mock.calls
     .map((call) => call[0])
@@ -33,7 +30,7 @@ interface DiagnosticSource {
   getDiagnosticEvents: () => Array<{ level: string; code: string; message: string }>;
 }
 
-export function diagnosticEvents(bridge: DiagnosticSource): Array<{ level: string; code: string; message: string }> {
+function diagnosticEvents(bridge: DiagnosticSource): Array<{ level: string; code: string; message: string }> {
   return bridge.getDiagnosticEvents();
 }
 

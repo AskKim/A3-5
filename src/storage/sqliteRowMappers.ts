@@ -92,6 +92,12 @@ import { normalizeCalendarImportSettings } from '../domain/calendarImportSetting
 import { sanitizeSpeciesMemo } from '../domain/speciesMemo';
 import { normalizeIagarbScorecard } from '../domain/woolFiber';
 import { getAdjustedNowIsoUtc } from './storageProtection';
+import {
+  attachUnknownFields,
+  extractUnknownFields,
+  isKnownAnimalField,
+  isKnownSettingsField,
+} from './sqliteRowWriters';
 
 const VALID_BREEDING_STATUSES: ReadonlySet<BreedingStatus> = new Set([
   'Planned',
@@ -248,7 +254,7 @@ export function mapSettingsRow(
       ? rawPreviewGen
       : undefined;
 
-  return {
+  const mapped: WorkspaceSettings = {
     id: String(sRow.id),
     workspaceName: String(sRow.workspace_name),
     breederName: String(sRow.breeder_name),
@@ -372,6 +378,8 @@ export function mapSettingsRow(
     showShowBreederTerms: extraSettings.showShowBreederTerms !== false,
     updatedAt: String(sRow.updated_at || getAdjustedNowIsoUtc()),
   };
+  // Fields a newer build wrote stay on the settings object instead of being dropped on read.
+  return attachUnknownFields(mapped, extraSettings, isKnownSettingsField);
 }
 
 export function mapSpeciesProfileRow(
@@ -490,7 +498,7 @@ export function mapSqliteAnimalRow(
     typeof r.status === 'string' ? r.status : undefined
   );
 
-  return {
+  const mapped: Animal = {
     id: String(r.id),
     tattoo: String(r.tattoo),
     name: String(r.name),
@@ -558,6 +566,13 @@ export function mapSqliteAnimalRow(
     createdAt: String(r.created_at),
     updatedAt: String(r.updated_at),
   };
+  // Fields a newer build wrote stay on the animal instead of being dropped on read.
+  const extras = safeParseJson<Record<string, unknown>>(
+    r.extra_json || '{}',
+    {},
+    `animals(${animalLabel}).extra_json`
+  );
+  return Object.assign(mapped, extractUnknownFields(extras, isKnownAnimalField));
 }
 
 export function mapAnimalPhotoRow(

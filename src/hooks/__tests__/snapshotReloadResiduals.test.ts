@@ -284,7 +284,7 @@ describe('reloadFromAdapterSilently', () => {
 
     await act(async () => {
       channels.handlers[0]({ epoch: 1, writerTabId: 'other-tab', committedAtIso: '2026-01-01T00:00:00.000Z' });
-      await new Promise((resolve) => setTimeout(resolve, 0));
+      for (let tick = 0; tick < 6; tick += 1) await Promise.resolve();
     });
 
     expect(h.spies.enqueueStoreMutation).toHaveBeenCalledTimes(1);
@@ -371,7 +371,7 @@ describe('freeze lifecycle listener', () => {
 
     await act(async () => {
       freeze.listeners[0].onVisible?.();
-      await new Promise((resolve) => setTimeout(resolve, 0));
+      for (let tick = 0; tick < 6; tick += 1) await Promise.resolve();
     });
 
     expect(sync).toHaveBeenCalledTimes(1);
@@ -402,7 +402,7 @@ describe('freeze lifecycle listener', () => {
     // Tab B wakes (visible): it syncs once and reloads the moved image once.
     await act(async () => {
       freeze.listeners[0].onVisible?.();
-      await new Promise((resolve) => setTimeout(resolve, 0));
+      for (let tick = 0; tick < 6; tick += 1) await Promise.resolve();
     });
 
     expect(sync).toHaveBeenCalledTimes(1);
@@ -417,7 +417,7 @@ describe('freeze lifecycle listener', () => {
     sync.mockImplementation(async () => false);
     await act(async () => {
       freeze.listeners[0].onVisible?.();
-      await new Promise((resolve) => setTimeout(resolve, 0));
+      for (let tick = 0; tick < 6; tick += 1) await Promise.resolve();
     });
 
     expect(sync).toHaveBeenCalledTimes(2);
@@ -433,7 +433,7 @@ describe('freeze lifecycle listener', () => {
 
     await act(async () => {
       freeze.listeners[0].onVisible?.();
-      await new Promise((resolve) => setTimeout(resolve, 0));
+      for (let tick = 0; tick < 6; tick += 1) await Promise.resolve();
     });
 
     expect(h.spies.loadSnapshot).not.toHaveBeenCalled();

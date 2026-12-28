@@ -13,8 +13,8 @@
  * throwing — private browsing and sandboxed iframes reject `localStorage` at runtime.
  */
 import type { LastBackupMeta } from '../../domain/backupStatus';
-import { computeBackupContentFingerprint } from '../../domain/backupStatus';
-import type { WorkspaceSnapshot } from '../../domain/models';
+import { computeBackupContentFingerprint, normalizeLastBackupMeta } from '../../domain/backupStatus';
+import { defaultStorage, type WorkspaceSnapshot } from '../../domain/models';
 import { scopeStorageKey } from '../../storage/storageNamespace';
 
 /** Boot-side wrapper so lazy notice code calls the fingerprint through the entry chunk. */
@@ -27,15 +27,6 @@ export const BACKUP_REMINDER_SNOOZE_STORAGE_KEY = scopeStorageKey('pedigree.back
 
 /** The subset of `Storage` this policy needs, so tests can pass a fake without a DOM. */
 export type ReminderStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
-
-function defaultStorage(): ReminderStorage | null {
-  try {
-    return typeof localStorage === 'undefined' ? null : localStorage;
-  } catch {
-    // Capability probe: restricted storage returns null.
-    return null;
-  }
-}
 
 /** Reads the snooze deadline; anything unparsable (or unavailable storage) counts as "not snoozed". */
 export function readStoredSnoozedUntilMs(storage: ReminderStorage | null = defaultStorage()): number {
@@ -72,7 +63,7 @@ export function readStoredLastBackupMeta(
 ): LastBackupMeta | null {
   try {
     const raw = storage?.getItem(LAST_BACKUP_META_STORAGE_KEY);
-    return raw ? (JSON.parse(raw) as LastBackupMeta) : null;
+    return raw ? normalizeLastBackupMeta(JSON.parse(raw)) : null;
   } catch {
     // Absence is the answer: unreadable or corrupt backup meta returns null.
     return null;

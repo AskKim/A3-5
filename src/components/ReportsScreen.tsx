@@ -55,6 +55,7 @@ import {
   REPORT_AUDIENCE_FILTERS,
   ReportAudienceFilter,
 } from '../domain/reportGenerators';
+import { foldSearchText } from '../domain/inputSanitization';
 import { useVirtualWindow } from '@utils/useVirtualWindow';
 import { downloadTextFile } from '@utils/webFileActions';
 import { PrintPreviewModal } from './PrintPreviewModal';
@@ -135,10 +136,15 @@ export function ReportsScreen({
     );
   }, [speciesProfiles, selectedSpeciesName, activeSpeciesName]);
 
+  const youth4hBooksEnabled = isAppRouteEnabled('youth-4h-books');
+  const youthFfaBooksEnabled = isAppRouteEnabled('youth-ffa-books');
   const catalogEntries = useMemo(() => {
     if (!selectedSpeciesProfile) return [];
-    return buildReportCatalogForSpecies(selectedSpeciesProfile);
-  }, [selectedSpeciesProfile]);
+    return buildReportCatalogForSpecies(selectedSpeciesProfile, {
+      youth4hBooksEnabled,
+      youthFfaBooksEnabled,
+    });
+  }, [selectedSpeciesProfile, youth4hBooksEnabled, youthFfaBooksEnabled]);
 
   const categories = useMemo(() => {
     const set = new Set<string>();
@@ -149,16 +155,16 @@ export function ReportsScreen({
   }, [catalogEntries]);
 
   const filteredCatalogEntries = useMemo(() => {
-    const q = deferredCatalogSearch.trim().toLowerCase();
+    const q = foldSearchText(deferredCatalogSearch);
     return catalogEntries.filter((entry) => {
       if (selectedCategory !== 'All' && entry.category !== selectedCategory) {
         return false;
       }
       if (!q) return true;
       return (
-        entry.title.toLowerCase().includes(q) ||
-        entry.description.toLowerCase().includes(q) ||
-        entry.category.toLowerCase().includes(q)
+        foldSearchText(entry.title).includes(q) ||
+        foldSearchText(entry.description).includes(q) ||
+        foldSearchText(entry.category).includes(q)
       );
     });
   }, [catalogEntries, deferredCatalogSearch, selectedCategory]);
@@ -205,13 +211,11 @@ export function ReportsScreen({
 
   const displayedRows = useMemo(() => {
     if (!activeReport) return [];
-    const q = deferredTableSearch.trim().toLowerCase();
+    const q = foldSearchText(deferredTableSearch);
     if (!q) return activeReport.rows;
     return activeReport.rows.filter((row) =>
       activeReport.columns.some((col) =>
-        String(row.cells[col.key] ?? '')
-          .toLowerCase()
-          .includes(q)
+        foldSearchText(String(row.cells[col.key] ?? '')).includes(q)
       )
     );
   }, [activeReport, deferredTableSearch]);
@@ -502,6 +506,7 @@ export function ReportsScreen({
 
       {csvError && (
         <div
+          id="report-csv-error"
           role="alert"
           className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-base flex flex-wrap items-center justify-between gap-2"
         >
@@ -660,6 +665,7 @@ export function ReportsScreen({
                 <button
                   type="button"
                   onClick={handleDownloadCsv}
+                  aria-describedby={csvError ? 'report-csv-error' : undefined}
                   className="min-h-[44px] max-w-full px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5 transition-colors"
                 >
                   <Download className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -695,6 +701,15 @@ export function ReportsScreen({
                           : 'text-[var(--workspace-ink)]'
                       }`}
                     >
+                      {metric.tone === 'danger' && (
+                        <>
+                          <ShieldAlert
+                            className="inline w-4 h-4 mr-1 align-[-2px]"
+                            aria-hidden="true"
+                          />
+                          <span className="sr-only">Alert: </span>
+                        </>
+                      )}
                       {metric.value}
                     </div>
                   </div>
@@ -827,7 +842,7 @@ export function ReportsScreen({
                             aria-rowindex={rowIndex + 2}
                             className={`${rowBg} transition-colors`}
                           >
-                            {activeReport.columns.map((col) => {
+                            {activeReport.columns.map((col, colIdx) => {
                               const val = row.cells[col.key] ?? '';
                               return (
                                 <td
@@ -838,6 +853,15 @@ export function ReportsScreen({
                                       : 'text-left'
                                   }`}
                                 >
+                                  {colIdx === 0 && row.highlightTone === 'danger' && (
+                                    <>
+                                      <ShieldAlert
+                                        className="inline w-3.5 h-3.5 mr-1 text-red-700 dark:text-red-400 align-[-2px]"
+                                        aria-hidden="true"
+                                      />
+                                      <span className="sr-only">Alert: </span>
+                                    </>
+                                  )}
                                   {String(val)}
                                 </td>
                               );

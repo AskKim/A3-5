@@ -20,6 +20,7 @@
  * door and the screen are switched by the same word.
  */
 
+import { CLASSES } from './hubClasses';
 import { FileSpreadsheet } from 'lucide-react';
 
 interface PrintableReportsButtonProps {
@@ -32,9 +33,9 @@ export function PrintableReportsButton({ onOpen }: PrintableReportsButtonProps) 
     <button
       type="button"
       onClick={onOpen}
-      className="min-h-[44px] max-w-full px-3.5 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-base font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5"
+      className={`min-h-[44px] max-w-full px-3.5 py-1.5 rounded-xl border ${CLASSES.g} ${CLASSES.v} ${CLASSES.y} gap-1.5`}
     >
-      <FileSpreadsheet className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+      <FileSpreadsheet className={`w-3.5 h-3.5 ${CLASSES.n}`} aria-hidden="true" />
       <span>Printable Reports</span>
     </button>
   );

@@ -42,7 +42,6 @@ stale() {
     echo "[merge] !!! Do not commit, push or trust this tree until the render has run:"
     echo "[merge] !!!   npm ci"
     echo "[merge] !!!   npx tsx scripts/list-modules.ts --write"
-    echo "[merge] !!!   npx tsx scripts/verify-inventory.ts --write"
     echo "[merge] !!!   npm run knowledge:write"
     echo "[merge] !!!   npm run regen:agent-config"
     echo "[merge] !!!   npm run rules:load"
@@ -70,10 +69,6 @@ must() {
 # page or a plan count.
 
 must 'module list' npx tsx scripts/list-modules.ts --write
-# `EXTRACTION_INVENTORY.md` carries rendered heading counts per layer, so another chat adding a
-# module makes every one of them stale on the next merge; the count is rebuilt here beside the other
-# renders instead of being patched after the fact.
-must 'inventory counts' npx tsx scripts/verify-inventory.ts --write
 # `KNOWLEDGE_BASE.md` is a render like the ledgers are: a gate compares it against the tree, so a
 # merge that does not rebuild it lands the pre-merge copy. It was missing from this list, and on
 # 2026-12-03 a sibling fix that added it was itself lost in a landing merge — which is the second

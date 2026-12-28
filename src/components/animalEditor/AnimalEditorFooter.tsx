@@ -8,7 +8,7 @@
  * Moved verbatim out of `AnimalEditorModal`; the modal keeps the state and save lock and passes props.
  */
 
-import React, { type RefObject } from 'react';
+import React, { type RefObject, useEffect, useRef } from 'react';
 import { Loader2 } from 'lucide-react';
 import { DeleteAnimalDialog } from './DeleteAnimalDialog';
 import { countAnimalUsage, type AnimalUsage } from '../../domain/animalUsage';
@@ -35,7 +35,7 @@ function describeDeletedAnimal(nm: string, usage: AnimalUsage | null, weightGram
   return `${nm} moved to Deleted. Cleared with it: ${cleared.join(', ') || 'none'}. Still linked to its marker: ${linked.join(', ') || 'none'}. Restore to Active brings the row back, but cleared details stay cleared.${below} Backups: Hub → System Backup.`;
 }
 
-export interface AnimalEditorFooterProps {
+interface AnimalEditorFooterProps {
   aw: string | null;
   sn: string;
   nm: string;
@@ -76,6 +76,15 @@ export function AnimalEditorFooter({
   oa,
   sdn,
 }: AnimalEditorFooterProps): React.ReactElement {
+  // Keep it closes the delete ask in place; return focus to the Delete Animal button that opened it.
+  const deleteTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const wasDeleteOpenRef = useRef(false);
+  useEffect(() => {
+    if (wasDeleteOpenRef.current && !cd) {
+      deleteTriggerRef.current?.focus();
+    }
+    wasDeleteOpenRef.current = cd;
+  }, [cd]);
   return (
           <div
             data-dialog-footer=""
@@ -130,6 +139,7 @@ export function AnimalEditorFooter({
                 />
               ) : (
                 <button
+                  ref={deleteTriggerRef}
                   type="button"
                   disabled={sl.isSubmitting}
                   onClick={() => scd(true)}
@@ -159,7 +169,7 @@ export function AnimalEditorFooter({
                 <button
                   type="button"
                   onClick={oc}
-                  className="min-h-[32px] px-2.5 py-1 rounded-lg bg-[var(--workspace-danger)] text-[var(--workspace-on-danger)] text-[11px] font-semibold"
+                  className="min-h-11 rounded-lg bg-[var(--workspace-danger)] px-2.5 py-1 text-[11px] font-semibold text-[var(--workspace-on-danger)] sm:min-h-[32px]"
                 >
                   Discard changes
                 </button>

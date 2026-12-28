@@ -39,7 +39,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { FormEvent, useCallback, useDeferredValue, useId, useMemo, useRef, useState } from 'react';
+import { FormEvent, useCallback, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { ConfirmDeletePrompt } from './ConfirmDeletePrompt';
 import {
   createJournalEntryDraft,
@@ -81,6 +81,14 @@ import { DialogShell } from './DialogShell';
 import { SampleDataModuleNote } from './SampleDataModuleNote';
 import { renderInlineTokens } from './SpeciesMemoScreen';
 
+function fieldLengthHint(value: string, max: number): string {
+  const remaining = Math.max(0, max - value.length);
+  const maxLabel = max.toLocaleString('en-US');
+  return remaining === 0
+    ? `Field is full (${maxLabel} characters max). Extra text is not added.`
+    : `${remaining.toLocaleString('en-US')} character${remaining === 1 ? '' : 's'} left (${maxLabel} max).`;
+}
+
 export interface JournalScreenProps {
   activeData: ActiveSpeciesData;
   settings: WorkspaceSettings;
@@ -95,7 +103,7 @@ export interface JournalScreenProps {
 
 interface JournalEditorState {
   id?: string;
-  entryDateIso: string;
+  entryDateIso: string | null;
   title: string;
   body: string;
   colorCategory: JournalColorCategory;
@@ -108,7 +116,7 @@ interface JournalEditorState {
 function makeEmptyEditorState(): JournalEditorState {
   const draft = createJournalEntryDraft('Rabbit');
   return {
-    entryDateIso: draft.entryDateIso,
+    entryDateIso: null,
     title: '',
     body: '',
     colorCategory: draft.colorCategory,
@@ -244,6 +252,12 @@ export function JournalScreen({
 
   const stats = useMemo(() => summarizeJournalStats(journalEntries), [journalEntries]);
 
+  useEffect(() => {
+    if (activeMonthFilter !== 'all' && !stats.monthKeys.includes(activeMonthFilter)) {
+      setActiveMonthFilter('all');
+    }
+  }, [activeMonthFilter, stats.monthKeys]);
+
   const deferredQuery = useDeferredValue(query);
 
   const filteredEntries = useMemo(() => {
@@ -355,10 +369,9 @@ export function JournalScreen({
 
   const handleQuickUpdateEntry = async (
     entry: JournalEntry,
-    patch: Partial<JournalEntry>,
-    lockKey: string
+    patch: Partial<JournalEntry>
   ) => {
-    await entryActionLock.runKeyLocked(lockKey, async () => {
+    await entryActionLock.runKeyLocked(entry.id, async () => {
       const saved = await onSaveJournalEntry({
         ...entry,
         ...patch,
@@ -675,11 +688,14 @@ export function JournalScreen({
                     <div className="space-y-3">
                       {dateGroup.entries.map((entry) => {
                         const catMeta = getJournalCategoryMeta(entry.colorCategory);
-                        const linkedAnimals = (entry.linkedAnimalIds ?? [])
-                          .map((id) => herdById.get(id))
-                          .filter((a): a is NonNullable<typeof a> => Boolean(a));
+                        // Keep a link to an animal that left the herd visible as Unknown Animal
+                        // instead of dropping it without a note.
+                        const linkedAnimals = (entry.linkedAnimalIds ?? []).map((id) => ({
+                          id,
+                          animal: herdById.get(id),
+                        }));
                         const busy =
-                          entryActionLock.isKeyLocked(`pin:${entry.id}`) ||
+                          entryActionLock.isKeyLocked(entry.id) ||
                           entryActionLock.isKeyLocked(`del:${entry.id}`);
 
                         return (
@@ -725,8 +741,7 @@ export function JournalScreen({
                                               {
                                                 starRating:
                                                   entry.starRating === star ? 0 : star,
-                                              },
-                                              `star:${entry.id}`
+                                              }
                                             )
                                           }
                                           aria-label={`Set ${star} star rating`}
@@ -758,8 +773,7 @@ export function JournalScreen({
                                   onClick={() =>
                                     void handleQuickUpdateEntry(
                                       entry,
-                                      { pinned: !entry.pinned },
-                                      `pin:${entry.id}`
+                                      { pinned: !entry.pinned }
                                     )
                                   }
                                   aria-label={entry.pinned ? 'Unpin entry' : 'Pin entry'}
@@ -816,8 +830,7 @@ export function JournalScreen({
                                 const nextBody = toggleMemoChecklistLine(entry.body, lineIdx);
                                 void handleQuickUpdateEntry(
                                   entry,
-                                  { body: nextBody },
-                                  `chk:${entry.id}:${lineIdx}`
+                                  { body: nextBody }
                                 );
                               }}
                             />
@@ -834,17 +847,27 @@ export function JournalScreen({
                                     #{tag}
                                   </button>
                                 ))}
-                                {linkedAnimals.map((a) => (
-                                  <button
-                                    key={a.id}
-                                    type="button"
-                                    onClick={() => onOpenAnimal(a.id)}
-                                    className="px-2 py-0.5 rounded-md bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/40 text-[11px] font-medium text-[var(--workspace-sage)] hover:underline"
-                                  >
-                                    {a.name}
-                                    {a.tattoo ? ` (${a.tattoo})` : ''}
-                                  </button>
-                                ))}
+                                {linkedAnimals.map(({ id, animal: a }) =>
+                                  a ? (
+                                    <button
+                                      key={id}
+                                      type="button"
+                                      onClick={() => onOpenAnimal(a.id)}
+                                      className="px-2 py-0.5 rounded-md bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/40 text-[11px] font-medium text-[var(--workspace-sage)] hover:underline"
+                                    >
+                                      {a.name}
+                                      {a.tattoo ? ` (${a.tattoo})` : ''}
+                                    </button>
+                                  ) : (
+                                    <span
+                                      key={id}
+                                      title="This animal is no longer in the herd"
+                                      className="px-2 py-0.5 rounded-md bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[11px] font-medium text-[var(--workspace-muted)]"
+                                    >
+                                      Unknown Animal
+                                    </span>
+                                  )
+                                )}
                               </div>
                             )}
                           </article>
@@ -892,6 +915,7 @@ export function JournalScreen({
 
             {formError && (
               <div
+                id={`${baseId}-form-error`}
                 role="alert"
                 className="p-2.5 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs font-semibold text-[var(--workspace-danger)]"
               >
@@ -914,6 +938,8 @@ export function JournalScreen({
                   placeholder="e.g. Spring Show Coat Evaluations"
                   value={editor.title}
                   onChange={(e) => setEditor((p) => ({ ...p, title: e.target.value }))}
+                  aria-invalid={Boolean(formError) || undefined}
+                  aria-describedby={formError ? `${baseId}-form-error` : undefined}
                   className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-medium"
                 />
               </div>
@@ -928,7 +954,7 @@ export function JournalScreen({
                   id={`${baseId}-date`}
                   type="date"
                   required
-                  value={editor.entryDateIso}
+                  value={editor.entryDateIso ?? todayDateIso()}
                   onChange={(e) => setEditor((p) => ({ ...p, entryDateIso: e.target.value }))}
                   className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono"
                 />
@@ -1140,8 +1166,13 @@ export function JournalScreen({
                     placeholder="Write formatted workspace notes using **bold**, *italic*, ## headings, - bullets, or - [ ] checklists..."
                     value={editor.body}
                     onChange={(e) => setEditor((p) => ({ ...p, body: e.target.value }))}
+                    aria-invalid={Boolean(formError) || undefined}
+                    aria-describedby={formError ? `${baseId}-form-error` : undefined}
                     className="w-full p-3 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs sm:text-sm leading-relaxed resize-y"
                   />
+                  <p className="mt-1 text-[11px] text-[var(--workspace-muted)] tabular-nums">
+                    {fieldLengthHint(editor.body, MAX_SPECIES_MEMO_CHARS)}
+                  </p>
                 </div>
               ) : (
                 <div className="p-4 min-h-[180px] bg-[var(--workspace-surface)]">

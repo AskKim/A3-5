@@ -11,6 +11,11 @@ import { copyTextWithFallback } from '@utils/webFileActions';
 import { getDiagnosticsPort } from '../../app/ports/diagnostics';
 import type { PrintPreviewBindings } from './printPreviewTypes';
 
+const SHARED_CLASS_1 = 'min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-base font-medium transition-colors inline-flex items-center gap-1.5';
+const SHARED_CLASS_2 = 'min-h-[44px] min-w-[38px] rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center';
+const SHARED_CLASS_3 = 'rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]';
+const SHARED_CLASS_4 = 'hover:bg-[var(--workspace-subtle)]';
+
 type PreviewToolbarProps = Pick<
   PrintPreviewBindings,
   | 'applyZoomCentered'
@@ -96,7 +101,7 @@ export function PreviewToolbar(props: PreviewToolbarProps) {
                   type="checkbox"
                   checked={Boolean(includePrimaryPhoto)}
                   onChange={(e) => onToggleIncludePrimaryPhoto(e.target.checked)}
-                  className="rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
+                  className={SHARED_CLASS_3}
                 />
                 <span>Include primary photo</span>
               </label>
@@ -108,18 +113,18 @@ export function PreviewToolbar(props: PreviewToolbarProps) {
                   type="checkbox"
                   checked={Boolean(includeCageCardQr)}
                   onChange={(e) => onToggleIncludeCageCardQr(e.target.checked)}
-                  className="rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
+                  className={SHARED_CLASS_3}
                 />
                 <span>QR Profile Code</span>
               </label>
             )}
 
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => applyZoomCentered(zoom - 0.15)}
                 aria-label="Zoom out preview"
-                className="min-h-[44px] min-w-[38px] rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
+                className={SHARED_CLASS_2}
               >
                 <ZoomOut className="w-4 h-4" />
               </button>
@@ -139,7 +144,7 @@ export function PreviewToolbar(props: PreviewToolbarProps) {
                 type="button"
                 onClick={() => applyZoomCentered(zoom + 0.15)}
                 aria-label="Zoom in preview"
-                className="min-h-[44px] min-w-[38px] rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
+                className={SHARED_CLASS_2}
               >
                 <ZoomIn className="w-4 h-4" />
               </button>
@@ -158,7 +163,7 @@ export function PreviewToolbar(props: PreviewToolbarProps) {
               }
               className={`min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-base font-medium transition-colors inline-flex items-center gap-1.5 ${
                 fileActionBusy === null
-                  ? 'hover:bg-[var(--workspace-subtle)]'
+                  ? SHARED_CLASS_4
                   : 'bg-[var(--workspace-canvas)] text-[var(--workspace-muted)] opacity-55 cursor-not-allowed'
               }`}
             >
@@ -182,7 +187,7 @@ export function PreviewToolbar(props: PreviewToolbarProps) {
               title="Save the .HTM file to this device"
               className={`min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-base font-medium transition-colors inline-flex items-center gap-1.5 ${
                 fileActionBusy === null
-                  ? 'hover:bg-[var(--workspace-subtle)]'
+                  ? SHARED_CLASS_4
                   : 'opacity-60 cursor-not-allowed'
               }`}
             >
@@ -202,7 +207,7 @@ export function PreviewToolbar(props: PreviewToolbarProps) {
                 title="Build and save the .PDF file on this device, offline"
                 className={`min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-base font-medium transition-colors inline-flex items-center gap-1.5 ${
                   fileActionBusy === null
-                    ? 'hover:bg-[var(--workspace-subtle)]'
+                    ? SHARED_CLASS_4
                     : 'opacity-60 cursor-not-allowed'
                 }`}
               >
@@ -263,7 +268,7 @@ export function PreviewToolbar(props: PreviewToolbarProps) {
                   }
                 }}
                 title="Copy plain-text summary for email or messaging"
-                className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-base font-medium transition-colors inline-flex items-center gap-1.5"
+                className={SHARED_CLASS_1}
               >
                 {copiedSummary ? (
                   <Check className="w-4 h-4 text-[var(--workspace-sage)]" aria-hidden="true" />
@@ -277,7 +282,7 @@ export function PreviewToolbar(props: PreviewToolbarProps) {
               <a
                 href={mailtoUrl}
                 title="Compose email with pre-filled show entry summary"
-                className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-base font-medium transition-colors inline-flex items-center gap-1.5"
+                className={SHARED_CLASS_1}
               >
                 <Mail className="w-4 h-4" aria-hidden="true" />
                 Email Entry

@@ -14,7 +14,7 @@
  */
 
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { beginBoot, finishBoot, readBootLog, recordBootEntry } from '../../storage/bootLog';
 import { BootLogPanel } from '../BootLogPanel';
 

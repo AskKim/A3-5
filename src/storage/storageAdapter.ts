@@ -59,6 +59,12 @@ export interface SnapshotLoadOptions {
    * sample herds back. Takes precedence over `allowSeedFresh`.
    */
   initialSeed?: 'sample' | 'empty';
+  /**
+   * Explicit reset only: do not auto-restore from the fallback mirror or rolling
+   * backups during this initialize. The copies stay on disk for a manual restore;
+   * without this, "start over empty" resurrects the herd it just cleared.
+   */
+  skipRecoveryRestore?: boolean;
 }
 
 export interface StorageAdapter {
@@ -67,6 +73,9 @@ export interface StorageAdapter {
 
   /** Initializes tables and seeds starter multi-species sample data on first launch if empty. */
   initialize(options?: SnapshotLoadOptions): Promise<WorkspaceSnapshot>;
+
+  /** Releases the open database handle. One-shot readers (support snapshot) must call this. */
+  close?(): void;
 
   /** Reads the complete current database snapshot from local storage. */
   loadSnapshot(options?: SnapshotLoadOptions): Promise<WorkspaceSnapshot>;
@@ -111,6 +120,8 @@ export interface StorageAdapter {
   saveAnimalsBatch(animals: Animal[]): Promise<void>;
   deleteAnimal(id: string): Promise<void>;
   deleteAnimalsBatch(ids: string[]): Promise<void>;
+  /** One write: pedigree stubs replace the rows; their photos/care/wool/reservations are removed. */
+  replaceAnimalsWithStubsBatch(stubs: Animal[]): Promise<void>;
 
   /** Upserts or deletes optimized AnimalPhoto records (single or batch). */
   saveAnimalPhoto(photo: AnimalPhoto): Promise<void>;

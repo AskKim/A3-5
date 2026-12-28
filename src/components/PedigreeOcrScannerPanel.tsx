@@ -46,7 +46,7 @@ import {
   scanPedigreeDocumentFile,
 } from '../app/ports/pedigreeOcrScanner';
 import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
-import { ModuleBadge } from './ModuleBadgeInspector';
+import { ModuleBadge } from './ModuleBadgeInspectorHost';
 
 interface PedigreeOcrScannerPanelProps {
   snapshot: WorkspaceSnapshot;
@@ -122,7 +122,14 @@ export function PedigreeOcrScannerPanel({
       setPreviewObjectUrl(null);
       return;
     }
-    const url = URL.createObjectURL(blob);
+    let url: string;
+    try {
+      url = URL.createObjectURL(blob);
+    } catch {
+      // A failed preview is no preview; the scan review still works without it.
+      setPreviewObjectUrl(null);
+      return;
+    }
     setPreviewObjectUrl(url);
     return () => {
       URL.revokeObjectURL(url);
@@ -378,6 +385,7 @@ export function PedigreeOcrScannerPanel({
           type="file"
           accept="image/*"
           capture="environment"
+          aria-describedby={scanError ? `${baseId}-scan-error` : undefined}
           className="hidden"
           onChange={(e) => {
             void handleSelectedFile(e.target.files?.[0]);
@@ -388,6 +396,7 @@ export function PedigreeOcrScannerPanel({
           ref={fileInputRef}
           type="file"
           accept="image/*,.pdf,application/pdf"
+          aria-describedby={scanError ? `${baseId}-scan-error` : undefined}
           className="hidden"
           onChange={(e) => {
             void handleSelectedFile(e.target.files?.[0]);
@@ -399,6 +408,7 @@ export function PedigreeOcrScannerPanel({
           type="button"
           disabled={scanLock.isSubmitting}
           aria-busy={scanLock.isSubmitting}
+          aria-describedby={scanError ? `${baseId}-scan-error` : undefined}
           onClick={() => cameraInputRef.current?.click()}
           className="min-h-[44px] px-4 py-2.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 disabled:opacity-60 inline-flex items-center gap-2"
         >
@@ -409,6 +419,7 @@ export function PedigreeOcrScannerPanel({
         <button
           type="button"
           disabled={scanLock.isSubmitting}
+          aria-describedby={scanError ? `${baseId}-scan-error` : undefined}
           onClick={() => fileInputRef.current?.click()}
           className="min-h-[44px] px-4 py-2.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-semibold text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] disabled:opacity-60 inline-flex items-center gap-2"
         >
@@ -466,6 +477,7 @@ export function PedigreeOcrScannerPanel({
 
       {scanError && (
         <div
+          id={`${baseId}-scan-error`}
           role="alert"
           className="p-3.5 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs text-[var(--workspace-ink)] font-medium"
         >

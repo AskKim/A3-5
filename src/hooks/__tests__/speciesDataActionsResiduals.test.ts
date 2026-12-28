@@ -490,7 +490,7 @@ describe('purges that clear sample links', () => {
     );
   });
 
-  it('removes a real animal linked to a sample parent together with the sample data', async () => {
+  it('keeps a real animal linked to a sample parent and clears the parent link', async () => {
     const recorded = emptyRecorded();
     const snapshot = makeEmptySnapshot({
       speciesProfiles: [makeSpeciesProfile('Rabbit')],
@@ -508,9 +508,11 @@ describe('purges that clear sample links', () => {
     await removeAllSampleDataAction(deps);
 
     const next = recorded.replaced.at(-1)!;
-    expect(next.animals.find((animal) => animal.id === 'rabbit-real-1')).toBeUndefined();
-    expect(next.animals).toHaveLength(0);
-    expect(recorded.notifications[0]).toContain('Removed 2 sample animals');
-    expect(recorded.notifications[0]).not.toContain('sample parent link');
+    const kept = next.animals.find((animal) => animal.id === 'rabbit-real-1');
+    expect(kept).toBeTruthy();
+    expect(kept?.sireId).toBe('');
+    expect(next.animals).toHaveLength(1);
+    expect(recorded.notifications[0]).toContain('Removed 1 sample animals');
+    expect(recorded.notifications[0]).toContain('Cleared 1 sample parent link on real animals.');
   });
 });

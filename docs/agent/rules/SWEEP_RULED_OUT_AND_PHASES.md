@@ -144,13 +144,13 @@ set — `verify:gates`, `build`, `verify:chunks`, `verify:hidden-omission` — w
 | IMP-578 | The receipt batch reader keeps one id-only path. | `src/storage/__tests__/webSqlitePhotoReads.test.ts` |
 | IMP-579 | A lightweight read refuses a preview over `MAX_SNAPSHOT_THUMBNAIL_DATA_URL_CHARS`. | `src/storage/__tests__/lightweightSnapshotThumbnailCap.test.ts` |
 | IMP-583 | A logical counter never reverses under a refused storage write: the allocator is monotonic per tab through `lastIssuedLogicalCounter`. | `src/storage/__tests__/logicalCounterMonotonic.test.ts` |
-| IMP-584 | The same-entity operation order is one total key, revision first, so the order is transitive across deltas. | `src/domain/__tests__/sameEntityOrderTransitive.test.ts` |
-| IMP-586 | *Repair workspace* survives a photo row with no timestamp: the Cover Photo sort defaults `sortOrder` and `createdAt` instead of throwing `undefined.localeCompare`, so the repair completes on the corrupt rows it exists for. | `src/domain/__tests__/healthRepairMissingPhotoTimestamp.test.ts` |
+| IMP-584 | The same-entity operation order is one total key, revision first, so the order is transitive across deltas. | `src/domain/__tests__/syncHelpers.test.ts` |
+| IMP-586 | *Repair workspace* survives a photo row with no timestamp: the Cover Photo sort defaults `sortOrder` and `createdAt` instead of throwing `undefined.localeCompare`, so the repair completes on the corrupt rows it exists for. | `src/domain/__tests__/backupAndRepair.test.ts` |
 | IMP-589 | CSV import reads a lone dot triplet as a decimal (`1.234` was 1234) and refuses a file that ends inside a quoted field instead of importing the rest of the line as one cell; the engine weight parser reads a grouping comma (`1,234 lbs` was 454 g). | `src/features/csv-importer/__tests__/csvNumericAndTruncation.test.ts` |
-| IMP-588 | Date arithmetic refuses a non-finite day offset: `addDaysIso` returned the literal string `NaN-NaN-NaN`, which passed every `if (!iso)` guard and was stored as a real due date; it now answers `''`, the same "no date" a missing base date gets. | `src/domain/__tests__/addDaysIsoNonFiniteOffset.test.ts` |
-| IMP-591 | A task whose due date is impossible (`2026-13-01`, `2026-02-30`) exported `DTSTART:20261301` / `DTSTART:20260230` — a value no calendar client can parse, so the event was dropped on import while the export reported success. The three emitters now gate on `isRealIsoCalendarDate`, which keeps the `YYYY-MM-DD` shape and confirms the day exists. | `src/domain/__tests__/calendarImpossibleDueDate.test.ts` |
+| IMP-588 | Date arithmetic refuses a non-finite day offset: `addDaysIso` returned the literal string `NaN-NaN-NaN`, which passed every `if (!iso)` guard and was stored as a real due date; it now answers `''`, the same "no date" a missing base date gets. | `src/domain/__tests__/dateAndAgeHelpers.test.ts` |
+| IMP-591 | A task whose due date is impossible (`2026-13-01`, `2026-02-30`) exported `DTSTART:20261301` / `DTSTART:20260230` — a value no calendar client can parse, so the event was dropped on import while the export reported success. The three emitters now gate on `isRealIsoCalendarDate`, which keeps the `YYYY-MM-DD` shape and confirms the day exists. | `src/domain/__tests__/breedingHelpers.test.ts` |
 | IMP-600 | A merge rebuilt four of the six derived documents, and the pre-push check rebuilt all six inside a throwaway worktree — so `verify:knowledge-base` and `verify:human-ack` passed on a tree no commit carried, and `main`'s tip was red for the next chat (twice in one morning). `KNOWLEDGE_BASE.md` is now part of `scripts/post-git-merge.sh` and staged with the commit that carries the merge (`HUMAN_ACK.md` was retired on 2026-12-09), and `scripts/pre-merge-check.ts` refuses the commits being landed when their own renders are stale, naming the four commands that fix them. | `src/domain/__tests__/postGitMergeHook.test.ts` |
-| IMP-590 | A cloud 403 whose body merely contained the word "space" ("Workspace not found", "namespace not found") was classified as a storage-quota failure, which pauses automated sync and schedules pruning of older cloud backups; the hint is now `storage space` / `out of space`. A peer wire payload declaring a protocol kind this app does not speak is refused instead of applied as if it were v1, and a mistyped pairing code reports the pairing-code message instead of `Unexpected token …`. | `src/domain/__tests__/cloudHttpQuotaHintNarrowing.test.ts`, `src/domain/__tests__/p2pWireKindAndTokenErrors.test.ts` |
+| IMP-590 | A cloud 403 whose body merely contained the word "space" ("Workspace not found", "namespace not found") was classified as a storage-quota failure, which pauses automated sync and schedules pruning of older cloud backups; the hint is now `storage space` / `out of space`. A peer wire payload declaring a protocol kind this app does not speak is refused instead of applied as if it were v1, and a mistyped pairing code reports the pairing-code message instead of `Unexpected token …`. | `src/domain/__tests__/syncTransportErrors.test.ts` |
 | IMP-612 | Saving a species calendar code another species owns keeps the code it had: the writer refuses a taken code instead of deleting the old entry and dropping the new one. The registry row was restored in this landing after a stale-base landing deleted it. | `src/domain/__tests__/calendarImportSettings.test.ts` |
 
 Each witness asserts the fixed behavior through the real exported function, so reverting its fix
@@ -684,7 +684,7 @@ the exported function rather than reading it.
   than a defect to patch quietly.
 - **Closed this cycle (networking):** *P2P envelope validation (the version/kind half)*, which landed as IMP-590
   with the wire-kind row above, and the pairing-code message beside it. Re-prove with
-  `npx vitest run src/domain/__tests__/p2pWireKindAndTokenErrors.test.ts` (6 tests). Still not
+  `npx vitest run src/domain/__tests__/syncTransportErrors.test.ts` (9 tests). Still not
   driven on that surface: a message addressed to another workspace (the wire packet carries no
   workspace id, so this is a design question, not a check) and a repeated nonce.
 - **Owner decision: what a 403 on a write with no permission wording means** —
@@ -722,11 +722,10 @@ the exported function rather than reading it.
 npm run verify:decisions      # every settled choice is still one valid row (the improvement registry is retired)
 npm run verify:inventory      # every catalogued file is still listed (the entry/claim pair is retired)
 npm run verify:gates          # no gate regressed while a row was re-worded (59 chained gates)
-npx vitest run src/domain/__tests__/addDaysIsoNonFiniteOffset.test.ts \
+npx vitest run src/domain/__tests__/dateAndAgeHelpers.test.ts \
   src/features/csv-importer/__tests__/csvNumericAndTruncation.test.ts \
-  src/domain/__tests__/cloudHttpQuotaHintNarrowing.test.ts \
-  src/domain/__tests__/p2pWireKindAndTokenErrors.test.ts \
-  src/domain/__tests__/calendarImpossibleDueDate.test.ts \
+  src/domain/__tests__/syncTransportErrors.test.ts \
+  src/domain/__tests__/breedingHelpers.test.ts \
   src/domain/__tests__/postGitMergeHook.test.ts \
   src/domain/__tests__/exportersRegistry.test.ts
 npx vitest run src/storage/__tests__/lightweightSnapshotThumbnailCap.test.ts \
@@ -734,7 +733,7 @@ npx vitest run src/storage/__tests__/lightweightSnapshotThumbnailCap.test.ts \
   src/storage/__tests__/workerTimeoutRejectsJob.test.ts \
   src/storage/__tests__/webSqlitePhotoReads.test.ts \
   src/storage/__tests__/logicalCounterMonotonic.test.ts \
-  src/domain/__tests__/sameEntityOrderTransitive.test.ts
+  src/domain/__tests__/syncHelpers.test.ts
 ```
 
 Every current path this page names resolves on the landing tip, apart from the retired or archive-only

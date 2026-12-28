@@ -15,7 +15,12 @@ import 'fake-indexeddb/auto';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Animal } from '../../domain/models';
-import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
+import { diffEntityFieldsToOperations } from '../../domain/syncOutbox';
+import {
+  makeAnimal,
+  makeCompactSampleSnapshot,
+  makeEmptySnapshot,
+} from '../../domain/__tests__/testFixtures';
 import { logDiagnosticEvent } from '../../storage/crashLogger';
 import { useWorkspaceStore } from '../useWorkspaceStore';
 import { createMemoryStorageAdapter } from './support/memoryStorageAdapter';
@@ -27,8 +32,10 @@ vi.mock('../../storage/crashLogger', async (importOriginal) => {
 
 /** Lets one test make the background cloud scheduler throw without breaking boot. */
 const cloudState = vi.hoisted(() => ({ throwOnRead: false }));
-vi.mock('../../storage/cloudAppFolderSync', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../storage/cloudAppFolderSync')>();
+vi.mock('../../storage/cloudAppFolderSyncClientState', async (importOriginal) => {
+  const actual = await importOriginal<
+    typeof import('../../storage/cloudAppFolderSyncClientState')
+  >();
   return {
     ...actual,
     getCloudSyncClientState: () => {
@@ -38,11 +45,27 @@ vi.mock('../../storage/cloudAppFolderSync', async (importOriginal) => {
   };
 });
 
+const syncChannels = vi.hoisted(() => ({ replaceFailure: null as unknown }));
+vi.mock('../../storage/localSyncChannels', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../storage/localSyncChannels')>();
+  return {
+    ...actual,
+    replaceSyncOperationsInIdb: async (
+      ops: Parameters<typeof actual.replaceSyncOperationsInIdb>[0]
+    ) => {
+      if (syncChannels.replaceFailure) throw syncChannels.replaceFailure;
+      return actual.replaceSyncOperationsInIdb(ops);
+    },
+  };
+});
+
 const logDiagnosticEventMock = vi.mocked(logDiagnosticEvent);
 
 afterEach(() => {
   cleanup();
   cloudState.throwOnRead = false;
+  syncChannels.replaceFailure = null;
+  window.localStorage.clear();
   logDiagnosticEventMock.mockClear();
 });
 
@@ -107,6 +130,51 @@ describe('reportPersistenceFailure — the real reporter', () => {
     expect(logDiagnosticEventMock).toHaveBeenCalledWith(
       expect.objectContaining({ level: 'error', message: 'save Render Test Ewe failed' })
     );
+  });
+
+  it('surfaces a quota sync write as the full-storage sentence and another sync write error as a failure line', async () => {
+    const cases: ReadonlyArray<readonly [Error, string]> = [
+      [
+        Object.assign(new Error('QuotaExceededError'), { name: 'QuotaExceededError' }),
+        "This app's storage in this browser is full. Free some space, or export a backup first.",
+      ],
+      [
+        new Error('sync write blocked'),
+        'Could not apply delta sync operations. Nothing was saved; try again.',
+      ],
+    ];
+    for (const [failure, expectedLine] of cases) {
+      syncChannels.replaceFailure = failure;
+      const adapter = createMemoryStorageAdapter(
+        makeEmptySnapshot({ animals: [makeAnimal('sync-write-animal')] })
+      );
+      const view = renderHook(() => useWorkspaceStore({ storageAdapter: adapter }));
+      await waitFor(() => expect(view.result.current.isLoading).toBe(false), { timeout: 10_000 });
+      await waitFor(() => expect(view.result.current.snapshot).not.toBeNull(), { timeout: 10_000 });
+      const base = view.result.current.snapshot!.animals[0];
+      const nextRev = (base._rev ?? 0) + 1;
+      const op = diffEntityFieldsToOperations({
+        entityType: 'animal',
+        previous: base,
+        next: {
+          ...base,
+          name: 'Peer Rename',
+          _rev: nextRev,
+          updatedAt: '2026-12-27T01:00:00.000Z',
+        },
+        deviceId: 'peer-device',
+        nextCounter: () => 9,
+        timestamp: '2026-12-27T01:00:00.000Z',
+        recordRev: nextRev,
+      })[0]!;
+
+      await act(async () => {
+        await expect(view.result.current.importDeltaOperations([op])).rejects.toThrow();
+      });
+
+      expect(view.result.current.errorMessage).toBe(expectedLine);
+      view.unmount();
+    }
   });
 
   it('keeps the local write when the background cloud scheduler throws', async () => {

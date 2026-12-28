@@ -45,6 +45,40 @@ describe('a keeper file with one wrong thing', () => {
     expect(readWarnings.join(' ')).toContain('1 record id(s) appeared more than once');
   });
 
+  it('keeps the last copy of repeated ids in every collection and names each one', () => {
+    const json = JSON.stringify({
+      format: 'pedigree-backup',
+      _schemaVersion: 6,
+      exportedAtIsoUtc: '2026-12-12T05:09:47.535Z',
+      animals: [{ id: 'a1', name: 'Doe', species: 'Rabbit' }],
+      tasks: [
+        { id: 'dup', title: 'First task' },
+        { id: 'dup', title: 'Second task' },
+      ],
+      careLogs: [
+        { id: 'dup', animalId: 'a1', dateIso: '2026-01-01', type: 'Weight Check', title: 'First log' },
+        { id: 'dup', animalId: 'a1', dateIso: '2026-01-01', type: 'Weight Check', title: 'Second log' },
+      ],
+      breedings: [
+        { id: 'dup', species: 'Rabbit', bredDateIso: '2026-01-01', notes: 'First breeding' },
+        { id: 'dup', species: 'Rabbit', bredDateIso: '2026-01-01', notes: 'Second breeding' },
+      ],
+    });
+    const { snapshot, readWarnings } = parseWorkspaceBackupJsonWithStamp(json, makeSettings());
+    const warning = readWarnings.join(' ');
+
+    expect(snapshot.tasks).toHaveLength(1);
+    expect(snapshot.tasks[0]?.title).toBe('Second task');
+    expect(snapshot.careLogs).toHaveLength(1);
+    expect(snapshot.careLogs[0]?.title).toBe('Second log');
+    expect(snapshot.breedings).toHaveLength(1);
+    expect(snapshot.breedings[0]?.notes).toBe('Second breeding');
+    expect(warning).toContain('1 record id(s) appeared more than once');
+    expect(warning).toContain('tasks');
+    expect(warning).toContain('careLogs');
+    expect(warning).toContain('breedings');
+  });
+
   it('blanks a 0000-00-00 birth date instead of storing a date that never existed', () => {
     const { snapshot, readWarnings } = parseFixture('14-zero-date.json');
     const animal = snapshot.animals.find((a) => a.id === 'zero-date');
@@ -73,6 +107,41 @@ describe('a keeper file with one wrong thing', () => {
     expect(describeSkippedImportedAnimals(skipped.length)).toContain('needs a name or a tattoo');
   });
 
+  it('cleans bad parent links on restore and reports the count with the same warnings as CSV import', () => {
+    const json = JSON.stringify({
+      format: 'pedigree-backup',
+      _schemaVersion: 6,
+      exportedAtIsoUtc: '2026-12-12T05:09:47.535Z',
+      animals: [
+        { id: 'self', name: 'Self Link', species: 'Rabbit', sex: 'Female', sireId: 'self' },
+        {
+          id: 'same',
+          name: 'Same Parent',
+          species: 'Rabbit',
+          sex: 'Female',
+          sireId: 'parent',
+          damId: 'parent',
+        },
+        { id: 'parent', name: 'Parent', species: 'Rabbit', sex: 'Male' },
+        { id: 'cyc-a', name: 'Cycle A', species: 'Rabbit', sex: 'Female', sireId: 'cyc-b' },
+        { id: 'cyc-b', name: 'Cycle B', species: 'Rabbit', sex: 'Male', sireId: 'cyc-a' },
+      ],
+    });
+
+    const { snapshot, readWarnings } = parseWorkspaceBackupJsonWithStamp(json, makeSettings());
+    const byId = new Map(snapshot.animals.map((a) => [a.id, a]));
+    const warning = readWarnings.join(' ');
+
+    expect(byId.get('self')?.sireId).toBe('');
+    expect(byId.get('same')?.damId).toBe('');
+    expect(byId.get('same')?.sireId).toBe('parent');
+    expect(byId.get('cyc-a')?.sireId).not.toBe('cyc-b');
+    expect(warning).toContain('3 bad parent link(s) cleared from this backup.');
+    expect(warning).toContain('names itself as a parent');
+    expect(warning).toContain('same animal as sire and dam');
+    expect(warning).toContain('pedigree cycle');
+  });
+
   it('dates a row that carries no stamp by its own file, never by the moment of import', () => {
     const fileStamp = '2020-01-01T00:00:00.000Z';
     const json = JSON.stringify({
@@ -86,6 +155,41 @@ describe('a keeper file with one wrong thing', () => {
 
     expect(snapshot.animals[0].updatedAt).toBe(fileStamp);
     expect(snapshot.animals[0].createdAt).toBe(fileStamp);
+  });
+});
+
+describe('restored task, breeding and care-log dates', () => {
+  it('blanks impossible dates and reports one restore warning', () => {
+    const json = JSON.stringify({
+      format: 'pedigree-backup',
+      _schemaVersion: 6,
+      exportedAtIsoUtc: '2026-06-01T00:00:00.000Z',
+      animals: [],
+      breedings: [
+        { id: 'b-bad', species: 'Rabbit', status: 'Bred', expectedDueDateIso: '2026-02-29' },
+        { id: 'b-good', species: 'Rabbit', status: 'Bred', expectedDueDateIso: '2026-03-01' },
+      ],
+      tasks: [
+        { id: 't-bad', species: 'Rabbit', title: 'Bad due', category: 'Care', priority: 'Normal', dueDateIso: '2026-02-29' },
+        { id: 't-good', species: 'Rabbit', title: 'Good due', category: 'Care', priority: 'Normal', dueDateIso: '2026-03-01' },
+      ],
+      careLogs: [
+        { id: 'l-bad', species: 'Rabbit', animalId: '', dateIso: '2026-02-29', type: 'Weight Check' },
+        { id: 'l-good', species: 'Rabbit', animalId: '', dateIso: '2026-03-01', type: 'Weight Check' },
+      ],
+    });
+
+    const { snapshot, readWarnings } = parseWorkspaceBackupJsonWithStamp(json, makeSettings());
+
+    expect(snapshot.breedings.find((b) => b.id === 'b-bad')?.expectedDueDateIso).toBe('');
+    expect(snapshot.breedings.find((b) => b.id === 'b-good')?.expectedDueDateIso).toBe('2026-03-01');
+    expect(snapshot.tasks.find((t) => t.id === 't-bad')?.dueDateIso).toBe('');
+    expect(snapshot.tasks.find((t) => t.id === 't-good')?.dueDateIso).toBe('2026-03-01');
+    expect(snapshot.careLogs.find((l) => l.id === 'l-bad')?.dateIso).toBe('');
+    expect(snapshot.careLogs.find((l) => l.id === 'l-good')?.dateIso).toBe('2026-03-01');
+    expect(readWarnings.join(' ')).toContain(
+      '3 invalid date(s).'
+    );
   });
 });
 

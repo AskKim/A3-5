@@ -32,15 +32,28 @@ import {
   Sprout,
   Upload,
 } from 'lucide-react';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { type WorkspaceSettings, type WorkspaceSnapshot } from '../domain/models';
 import { SLUG_NON_ALNUM_PATTERN } from '../domain/inputSanitization';
-import { DEFAULT_WORKSPACE_NAME, evaluateSampleSizeBudget } from '../domain/onboarding';
+import {
+  DEFAULT_WORKSPACE_NAME,
+  evaluateSampleSizeBudget,
+  type GettingStartedSaveOutcome,
+} from '../domain/onboarding';
+import { clearFormDraft, readFormDraft, writeFormDraft } from '../domain/models/helpers';
 import type { DeviceCapabilityController } from '../app/ports/deviceCapabilityDetector';
 import { isAppRouteEnabled } from '../app/ModuleHider';
+import { usePlatformBridge } from '../app/PlatformBridgeContext';
 import { UI_YIELD_MS } from '@utils/timingConstants';
 import { DeviceCapabilityCard } from './DeviceCapabilityCard';
 import { WelcomeBackPanel } from './WelcomeBackPanel';
+
+const SHARED_CLASS_1 = 'min-h-[44px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-50';
+const SHARED_CLASS_2 = 'block text-[11px] text-[var(--workspace-muted)] mt-0.5';
+const SHARED_CLASS_3 = 'flex flex-wrap items-center gap-2 text-sm font-semibold';
+const SHARED_CLASS_4 = 'text-[11px] text-[var(--workspace-muted)]';
+const SHARED_CLASS_5 = 'border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)]';
+const SHARED_CLASS_6 = 'border-[var(--workspace-border)]';
 
 export interface GettingStartedChoice {
   workspaceName: string;
@@ -53,7 +66,9 @@ export interface GettingStartedScreenProps {
   /** The shell's save-failure message, shown at the button as well as in the banner. */
   errorMessage?: string | null;
   deviceCapability?: DeviceCapabilityController;
-  onComplete: (choice: GettingStartedChoice) => Promise<void> | void;
+  onComplete: (
+    choice: GettingStartedChoice
+  ) => GettingStartedSaveOutcome | Promise<GettingStartedSaveOutcome>;
   onOpenImport: () => void;
   onApplyLowMemorySettings?: (patch: Partial<WorkspaceSettings>) => void;
   onOpenSettings?: () => void;
@@ -76,7 +91,11 @@ const STEP_LABELS = ['Farm', 'Species', 'Start'] as const;
  * and its helper text support.
  */
 const STEP_ONE_EXPLANATION =
-  'Name your farm so it appears on your dashboard and printed pedigrees, and you can change it any time in Settings.';
+  'Name your farm so it appears on the All Species Home screen and printed pedigrees, and you can change it any time in Settings.';
+
+/** The settled sentence when the browser store has no room for the setup write. */
+const FIRST_RUN_STORAGE_FULL_SENTENCE =
+  'Could not save your workspace to browser storage — storage is full. Free some space, or export a backup, then try again.';
 
 function speciesKey(name: string): string {
   return name.trim().toLowerCase();
@@ -96,19 +115,29 @@ export function GettingStartedScreen({
   onApplyLowMemorySettings,
   onOpenSettings,
 }: GettingStartedScreenProps) {
-  const [step, setStep] = useState<1 | 2 | 3>(1);
+  // Onboarding progress survives a call or refresh: restore the half-finished setup.
+  const [restoredDraft] = useState(() =>
+    readFormDraft<{ step: 1 | 2 | 3; workspaceName: string; selected: string[]; mode: 'sample' | 'empty' | 'import' }>(
+      'getting-started'
+    )
+  );
+  const [step, setStep] = useState<1 | 2 | 3>(restoredDraft?.step ?? 1);
+  const [storageFullRefusal, setStorageFullRefusal] = useState(false);
   const [welcomeBackOpen, setWelcomeBackOpen] = useState(false);
   const welcomeBackTriggerRef = useRef<HTMLButtonElement | null>(null);
   const welcomeBackWasOpenRef = useRef(false);
-  const [workspaceName, setWorkspaceName] = useState('');
-  const [selected, setSelected] = useState<string[]>(() =>
-    defaultSpeciesNames(snapshot.speciesProfiles)
+  const [workspaceName, setWorkspaceName] = useState(restoredDraft?.workspaceName ?? '');
+  const [selected, setSelected] = useState<string[]>(
+    () =>
+      restoredDraft?.selected?.filter(Boolean).length
+        ? restoredDraft.selected.filter(Boolean)
+        : defaultSpeciesNames(snapshot.speciesProfiles)
   );
   // Kim's ruling of 2026-12-14 (`docs/decisions/decisions.json`): encourage the starter herd, because a
   // keeper must test with the sample before their own animals go in. So the sample is the card that
   // opens selected and the card marked Recommended. A device that cannot hold the sample falls back
   // to the empty workspace below, and that fallback is the only thing that may move this default.
-  const [mode, setMode] = useState<'sample' | 'empty' | 'import'>('sample');
+  const [mode, setMode] = useState<'sample' | 'empty' | 'import'>(restoredDraft?.mode ?? 'sample');
   const [estimates, setEstimates] = useState<Record<string, SampleEstimate> | null>(null);
   const [estimatesComplete, setEstimatesComplete] = useState(false);
   // The keeper can untick a species while the counts are still being built, so the run reads this
@@ -119,6 +148,10 @@ export function GettingStartedScreen({
   const nameInputId = useId();
   const headingRef = useRef<HTMLHeadingElement | null>(null);
   const sectionRef = useRef<HTMLElement | null>(null);
+  const activeBridge = usePlatformBridge();
+  const isNativeBridge = activeBridge.getCapabilities().hasNativeBridge;
+  const setupHistoryInitializedRef = useRef(false);
+  const pendingHistoryBackRef = useRef(false);
 
   const profiles = snapshot.speciesProfiles;
 
@@ -294,15 +327,128 @@ export function GettingStartedScreen({
     }
   };
 
+  useEffect(() => {
+    if (step === 1 && !workspaceName && mode === 'sample') {
+      clearFormDraft('getting-started');
+      return;
+    }
+    writeFormDraft('getting-started', { step, workspaceName, selected, mode });
+  }, [step, workspaceName, selected, mode]);
+
+  const pushSetupHistoryEntry = useCallback(
+    (targetStep: 1 | 2 | 3) => {
+      if (isNativeBridge || typeof window === 'undefined') return;
+      try {
+        const currentState =
+          window.history.state && typeof window.history.state === 'object'
+            ? (window.history.state as Record<string, unknown>)
+            : {};
+        window.history.pushState(
+          { ...currentState, pedigreeSetupStep: targetStep },
+          '',
+          window.location.href
+        );
+      } catch {
+        // Ignore history restriction; the Back button still moves one step.
+      }
+    },
+    [isNativeBridge]
+  );
+
+  // A restored draft on step 2 or 3 gets one history entry for each step above 1, so browser
+  // Back always has somewhere to land inside the wizard. A reload already holds those entries.
+  useEffect(() => {
+    if (setupHistoryInitializedRef.current) return;
+    setupHistoryInitializedRef.current = true;
+    if (isNativeBridge || typeof window === 'undefined') return;
+    const currentState =
+      window.history.state && typeof window.history.state === 'object'
+        ? (window.history.state as Record<string, unknown>)
+        : {};
+    const recordedStep = currentState.pedigreeSetupStep;
+    if (step > 1 && recordedStep === step) return;
+    if ('pedigreeSetupStep' in currentState) {
+      const nextState = { ...currentState };
+      delete nextState.pedigreeSetupStep;
+      try {
+        window.history.replaceState(nextState, '', window.location.href);
+      } catch {
+        // Ignore history restriction.
+      }
+    }
+    for (let next = 2; next <= step; next += 1) {
+      pushSetupHistoryEntry(next as 1 | 2 | 3);
+    }
+  }, [isNativeBridge, pushSetupHistoryEntry, step]);
+
+  const advanceToStep = (targetStep: 1 | 2 | 3) => {
+    if (targetStep <= step) return;
+    setStep(targetStep);
+    pushSetupHistoryEntry(targetStep);
+  };
+
+  const stepBack = useCallback((): boolean => {
+    if (busy) return true;
+    if (step <= 1) return false;
+    const previousStep = (step - 1) as 1 | 2 | 3;
+    if (!isNativeBridge && typeof window !== 'undefined') {
+      const state = window.history.state as { pedigreeSetupStep?: unknown } | null;
+      if (state && state.pedigreeSetupStep === step) {
+        setStep(previousStep);
+        pendingHistoryBackRef.current = true;
+        try {
+          window.history.back();
+        } catch {
+          // History call blocked: keep the step change already made.
+          pendingHistoryBackRef.current = false;
+        }
+        return true;
+      }
+    }
+    setStep(previousStep);
+    return true;
+  }, [busy, isNativeBridge, step]);
+
+  useEffect(() => {
+    if (isNativeBridge || typeof window === 'undefined') return;
+    const onSetupPopState = (event: PopStateEvent) => {
+      if (pendingHistoryBackRef.current) {
+        pendingHistoryBackRef.current = false;
+        return;
+      }
+      const state = event.state as { pedigreeSetupStep?: unknown } | null;
+      const nextStep = state?.pedigreeSetupStep;
+      if (nextStep === 2 || nextStep === 3) {
+        setStep(nextStep);
+        return;
+      }
+      setStep((current) => (current === 1 ? current : 1));
+    };
+    window.addEventListener('popstate', onSetupPopState);
+    return () => window.removeEventListener('popstate', onSetupPopState);
+  }, [isNativeBridge]);
+
+  useEffect(() => {
+    if (step <= 1) return;
+    return activeBridge.registerBackHandler(() => stepBack(), 20);
+  }, [activeBridge, step, stepBack]);
+
   const finishOnboarding = async (chosenMode: 'sample' | 'empty' | 'import') => {
     if (busy) return;
     setBusy(true);
+    setStorageFullRefusal(false);
     try {
-      await onComplete({
+      const outcome = await onComplete({
         workspaceName: workspaceName.trim() || DEFAULT_WORKSPACE_NAME,
         speciesNames: selected,
         mode: chosenMode,
       });
+      if (outcome === 'storage-full') {
+        setStorageFullRefusal(true);
+        return;
+      }
+      if (outcome === 'failed') return;
+      clearFormDraft('getting-started');
       if (chosenMode === 'import') onOpenImport();
     } finally {
       setBusy(false);
@@ -314,13 +460,13 @@ export function GettingStartedScreen({
     if (step === 1) {
       // Accept the default name and move on; the species and start cards are untouched.
       setWorkspaceName('');
-      setStep(2);
+      advanceToStep(2);
       return;
     }
     if (step === 2) {
       // Accept the default species and move on; the farm name and start mode are untouched.
       setSelected(defaultSpeciesNames(profiles));
-      setStep(3);
+      advanceToStep(3);
       return;
     }
     if (estimatesPending || selected.length === 0) return;
@@ -462,7 +608,7 @@ export function GettingStartedScreen({
               autoComplete="organization"
               className="gs-name-input w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
             />
-            <p className="text-[11px] text-[var(--workspace-muted)]">
+            <p className={SHARED_CLASS_4}>
               Leave this blank to keep <span className="font-semibold">{DEFAULT_WORKSPACE_NAME}</span>.
             </p>
           </div>
@@ -508,7 +654,7 @@ export function GettingStartedScreen({
                 );
               })}
             </ul>
-            <p className="text-[11px] text-[var(--workspace-muted)]">
+            <p className={SHARED_CLASS_4}>
               {selected.length} of {profiles.length} selected. At least one species is required.
             </p>
           </div>
@@ -538,16 +684,16 @@ export function GettingStartedScreen({
                   className="mt-0.5 h-4 w-4"
                 />
                 <span className="min-w-0">
-                  <span className="flex flex-wrap items-center gap-2 text-sm font-semibold">
+                  <span className={SHARED_CLASS_3}>
                     <Database className="w-4 h-4" aria-hidden="true" /> Explore with a sample herd
                     <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--workspace-sage)]">
                       Recommended
                     </span>
                   </span>
-                  <span className="block text-[11px] text-[var(--workspace-muted)] mt-0.5">
+                  <span className={SHARED_CLASS_2}>
                     {`Explore the app with sample animals. You can remove them any time.${snapshot.animals.length > 0 ? ' Your own herd is untouched.' : ''}`}
                   </span>
-                  <span className="block text-[11px] text-[var(--workspace-muted)] mt-0.5">
+                  <span className={SHARED_CLASS_2}>
                     {estimatesPending
                       ? 'Calculating sample herd size…'
                       : `${sampleAnimals.toLocaleString()} sample animals · ${sampleRecords.toLocaleString()} sample records across ${selected.length} species.`}
@@ -574,8 +720,8 @@ export function GettingStartedScreen({
               <label
                 className={`flex items-start gap-3 p-3 rounded-xl border cursor-pointer min-h-[44px] ${
                   mode === 'empty'
-                    ? 'border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)]'
-                    : 'border-[var(--workspace-border)]'
+                    ? SHARED_CLASS_5
+                    : SHARED_CLASS_6
                 }`}
               >
                 <input
@@ -587,10 +733,10 @@ export function GettingStartedScreen({
                   className="mt-0.5 h-4 w-4"
                 />
                 <span className="min-w-0">
-                  <span className="flex flex-wrap items-center gap-2 text-sm font-semibold">
+                  <span className={SHARED_CLASS_3}>
                     <Sprout className="w-4 h-4" aria-hidden="true" /> Add your first animal
                   </span>
-                  <span className="block text-[11px] text-[var(--workspace-muted)] mt-0.5">
+                  <span className={SHARED_CLASS_2}>
                     Your chosen species and nothing else. Add the animals you keep, one at a time.
                     Nothing is preloaded.
                   </span>
@@ -600,8 +746,8 @@ export function GettingStartedScreen({
               <label
                 className={`flex items-start gap-3 p-3 rounded-xl border cursor-pointer min-h-[44px] ${
                   mode === 'import'
-                    ? 'border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)]'
-                    : 'border-[var(--workspace-border)]'
+                    ? SHARED_CLASS_5
+                    : SHARED_CLASS_6
                 }`}
               >
                 <input
@@ -613,18 +759,18 @@ export function GettingStartedScreen({
                   className="mt-0.5 h-4 w-4"
                 />
                 <span className="min-w-0">
-                  <span className="flex flex-wrap items-center gap-2 text-sm font-semibold">
+                  <span className={SHARED_CLASS_3}>
                     <Upload className="w-4 h-4" aria-hidden="true" /> Import my records
                   </span>
-                  <span className="block text-[11px] text-[var(--workspace-muted)] mt-0.5">
+                  <span className={SHARED_CLASS_2}>
                     Finish setup and open Import / Export to bring in a backup, a spreadsheet or
                     another file.
                   </span>
                 </span>
               </label>
             </fieldset>
-            <p className="text-[11px] text-[var(--workspace-muted)]">
-              You can add or remove sample data at any time from Home or Settings.
+            <p className={SHARED_CLASS_4}>
+              You can remove sample data at any time from Home or Settings.
             </p>
           </div>
         )}
@@ -632,7 +778,9 @@ export function GettingStartedScreen({
         <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
           <button
             type="button"
-            onClick={() => setStep((prev) => (prev === 1 ? 1 : ((prev - 1) as 1 | 2 | 3)))}
+            onClick={() => {
+              stepBack();
+            }}
             disabled={step === 1 || busy}
             className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-40"
           >
@@ -642,9 +790,9 @@ export function GettingStartedScreen({
           {step < 3 ? (
             <button
               type="button"
-              onClick={() => setStep((prev) => ((prev + 1) as 1 | 2 | 3))}
+              onClick={() => advanceToStep((step + 1) as 1 | 2 | 3)}
               disabled={step === 2 && selected.length === 0}
-              className="min-h-[44px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-50"
+              className={SHARED_CLASS_1}
             >
               Continue <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -656,7 +804,7 @@ export function GettingStartedScreen({
               // screen cannot promise this device holds it, and the over-budget fallback has not run.
               disabled={busy || selected.length === 0 || (mode === 'sample' && estimatesPending)}
               aria-busy={busy}
-              className="min-h-[44px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-50"
+              className={SHARED_CLASS_1}
             >
               {mode === 'import' ? (
                 <>
@@ -673,11 +821,28 @@ export function GettingStartedScreen({
           )}
         </div>
 
+        {storageFullRefusal && (
+          <div className="space-y-2">
+            <div
+              role="alert"
+              className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs font-medium text-[var(--workspace-ink)]"
+            >
+              {FIRST_RUN_STORAGE_FULL_SENTENCE}
+            </div>
+            <button
+              type="button"
+              onClick={onOpenImport}
+              className="min-h-[40px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95"
+            >
+              Open Recovery &amp; Backups
+            </button>
+          </div>
+        )}
         {busy && (
           <p
             role="status"
             aria-live="polite"
-            className="text-[11px] text-[var(--workspace-muted)]"
+            className={SHARED_CLASS_4}
           >
             {mode === 'sample'
               ? `Saving ${sampleAnimals.toLocaleString()} animals and ${sampleRecords.toLocaleString()} records. This can take a few seconds on a phone — keep this screen open.`

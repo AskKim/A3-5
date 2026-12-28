@@ -23,13 +23,16 @@ import { CheckCircle2, Circle, Edit3, ListChecks, Trash2 } from 'lucide-react';
 import { BackControl } from './BackControl';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
-import { countOpenTasks, formatReadableDate, isTaskOpen, linkedAnimalStatusLabel, todayDateIso, type TaskCategory, type TaskPriority, type WorkspaceSettings, type WorkspaceTask } from '../domain/models';
+import { countOpenTasks, formatReadableDate, isTaskOpen, linkedAnimalStatusLabel, type TaskCategory, type TaskPriority, type WorkspaceSettings, type WorkspaceTask } from '../domain/models';
 import { selectOutdatedTasks } from '../domain/taskMaster';
 import { BreedingTickSheetPrintButton } from './breeding/BreedingTickSheetPrintButton';
 import { TasksPrintButton } from './tasks/TasksPrintButton';
+import { TasksCsvImportCard } from './tasks/TasksCsvImportCard';
+import { formatPairingLabel } from '../domain/pairingLabel';
 import { NewTaskForm } from './speciesDashboard/NewTaskForm';
 import { SaveFailureNotice } from './SaveFailureNotice';
 import { ActionNotice } from './ActionNotice';
+import { useDefaultDateIso, useTodayDateIso } from '../hooks/useTodayDateIso';
 import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { useVirtualWindow } from '@utils/useVirtualWindow';
 import { useActionNotice } from '@utils/useActionNotice';
@@ -44,7 +47,9 @@ interface TasksScreenProps {
   onBackToHub: () => void;
   onOpenAnimal: (animalId: string) => void;
   onSaveTask: (
-    draft: Omit<WorkspaceTask, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
+    draft:
+      | (Omit<WorkspaceTask, 'id' | 'createdAt' | 'updatedAt'> & { id?: string })
+      | WorkspaceTask[]
   ) => Promise<boolean>;
   onToggleTaskCompleted: (task: WorkspaceTask) => Promise<boolean> | boolean | void;
   onDeleteTask: (taskId: string) => Promise<void> | void;
@@ -140,7 +145,7 @@ export function TasksScreen({
   onDeleteTasks,
 }: TasksScreenProps) {
   const { speciesProfile, tasks, activeAnimals, breedings, herdById } = activeData;
-  const todayIso = todayDateIso();
+  const todayIso = useTodayDateIso();
   const [filter, setFilter] = useState<TaskFilter>('open');
   const [heldDoneTasks, setHeldDoneTasks] = useState<Record<string, WorkspaceTask>>({});
   const [releasedDoneTaskIds, setReleasedDoneTaskIds] = useState<Set<string>>(new Set());
@@ -199,7 +204,7 @@ export function TasksScreen({
   const [taskTitleError, setTaskTitleError] = useState(false);
   const [taskCategory, setTaskCategory] = useState<TaskCategory>('Care');
   const [taskPriority, setTaskPriority] = useState<TaskPriority>('Normal');
-  const [taskDueIso, setTaskDueIso] = useState(todayDateIso());
+  const [taskDueIso, setTaskDueIso, resetTaskDueIso] = useDefaultDateIso(todayIso);
   const [taskAnimalId, setTaskAnimalId] = useState('');
 
   const sorted = useMemo(
@@ -289,6 +294,7 @@ export function TasksScreen({
     setHeldDoneTasks({});
     setNoticeTaskId(null);
     actionNotice.dismiss();
+    scrollTo(0, 0);
   }, [filter, actionNotice.dismiss]);
   // The row stays until its confirmation has been seen (or dismissed).
   useEffect(() => {
@@ -307,6 +313,12 @@ export function TasksScreen({
     });
     setNoticeTaskId(null);
   }, [actionNotice.notice, noticeTaskId]);
+  const breedingById = useMemo(() => new Map(breedings.map((b) => [b.id, b])), [breedings]);
+  const linkedBreedingLabelFor = (task: WorkspaceTask) => {
+    if (!task.linkedBreedingId) return '';
+    const breeding = breedingById.get(task.linkedBreedingId);
+    return breeding ? formatPairingLabel(breeding.damName, breeding.sireName) : task.linkedBreedingId;
+  };
   const linkedStatusFor = (task: WorkspaceTask) =>
     linkedAnimalStatusLabel(task.linkedAnimalId ? herdById.get(task.linkedAnimalId) : undefined);
   const inactiveLinkedOpenCount = sorted.filter(
@@ -472,7 +484,7 @@ export function TasksScreen({
         if (!editingTask) {
           setTaskTitle('');
           setTaskAnimalId('');
-          setTaskDueIso(todayDateIso());
+          resetTaskDueIso();
         }
         closeTaskForm();
         bringSavedTaskBannerIntoView(title);
@@ -498,6 +510,11 @@ export function TasksScreen({
           </p>
         </div>
       </header>
+
+      <TasksCsvImportCard
+        speciesName={speciesProfile.name}
+        onSave={(tasks) => onSaveTask(tasks)}
+      />
 
       {inactiveLinkedOpenCount > 0 && (
         <p className="text-[11px] text-[var(--workspace-muted)]">
@@ -555,7 +572,7 @@ export function TasksScreen({
             setEditingTaskId(null);
             setTaskTitle('');
             setTaskAnimalId('');
-            setTaskDueIso(todayDateIso());
+            resetTaskDueIso();
             setShowForm(true);
           }}
           className="min-h-11 px-3 py-1 rounded-xl border border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5 sm:ml-auto"
@@ -664,6 +681,7 @@ export function TasksScreen({
           {windowedTasks.map((baseTask) => {
             const task = heldDoneTasks[baseTask.id] ?? baseTask;
             const linkedStatus = linkedStatusFor(task);
+            const linkedBreedingLabel = linkedBreedingLabelFor(task);
             const statusWord = statusWordFor(task, todayIso);
             return (
             <div key={task.id} className="p-3 sm:px-4 flex flex-wrap items-start gap-2.5">
@@ -743,6 +761,14 @@ export function TasksScreen({
                   {linkedStatus && (
                     <span className="px-1.5 py-0.5 rounded bg-[var(--workspace-subtle)] border border-[var(--workspace-border)] text-[var(--workspace-muted)] font-semibold">
                       {linkedStatus}
+                    </span>
+                  )}
+                  {linkedBreedingLabel && (
+                    <span
+                      aria-label={`Linked breeding ${linkedBreedingLabel}`}
+                      className="max-w-full break-words px-1.5 py-0.5 rounded bg-[var(--workspace-subtle)] border border-[var(--workspace-border)] text-[var(--workspace-muted)]"
+                    >
+                      {linkedBreedingLabel}
                     </span>
                   )}
                 </div>

@@ -19,8 +19,14 @@
  */
 
 import { detectDesktopShellType, type DesktopHostLike } from '@engine/bridge/desktopBridgeAdapter';
+import { withCrossTabLock } from '@engine/storage/crossTabSync';
 import { logDiagnosticEvent } from './crashLogger';
 import { scopeStorageKey } from './storageNamespace';
+import {
+  clearStorageFullKnown,
+  isQuotaExceededError,
+  reportStorageWriteFailure,
+} from './storageProtection';
 
 interface TauriEventHost {
   __TAURI_INTERNALS__?: { invoke?: (cmd: string, args?: Record<string, unknown>) => Promise<unknown> };
@@ -64,6 +70,7 @@ export interface ReminderPersistedState {
   enabled: boolean;
   snoozes: ReminderSnoozeEntry[];
   deliveredKeys: string[];
+  deliveredAt?: Record<string, string>;
   lastRunIso?: string;
 }
 
@@ -75,7 +82,7 @@ export interface ReminderDeliveryResult {
 }
 
 const STORAGE_KEY = scopeStorageKey('pedigree.reminders.v1');
-const MAX_DELIVERED_KEYS = 200;
+const DELIVERY_LOCK_NAME = scopeStorageKey('reminders.delivery');
 
 const EMPTY_STATE: ReminderPersistedState = {
   enabled: false,
@@ -111,10 +118,17 @@ function safeParse(raw: string | null): ReminderPersistedState {
     const deliveredKeys = Array.isArray(record.deliveredKeys)
       ? record.deliveredKeys.filter((key): key is string => typeof key === 'string')
       : [];
+    const deliveredAt: Record<string, string> = {};
+    if (record.deliveredAt && typeof record.deliveredAt === 'object') {
+      for (const [key, stamp] of Object.entries(record.deliveredAt as Record<string, unknown>)) {
+        if (typeof stamp === 'string' && Number.isFinite(Date.parse(stamp))) deliveredAt[key] = stamp;
+      }
+    }
     return {
       enabled: record.enabled === true,
       snoozes,
       deliveredKeys,
+      ...(Object.keys(deliveredAt).length > 0 ? { deliveredAt } : {}),
       lastRunIso: typeof record.lastRunIso === 'string' ? record.lastRunIso : undefined,
     };
   } catch {
@@ -151,8 +165,10 @@ function persist(state: ReminderPersistedState): ReminderPersistedState {
   if (storage) {
     try {
       storage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch {
+      clearStorageFullKnown();
+    } catch (err) {
       // Quota/private mode: delivery still works for this session, persistence is best effort.
+      if (isQuotaExceededError(err)) reportStorageWriteFailure('save reminder settings', err);
     }
   }
   return state;
@@ -239,8 +255,36 @@ async function serviceWorkerRegistration(): Promise<ServiceWorkerRegistration | 
   }
 }
 
-function capDelivered(keys: string[]): string[] {
-  return keys.length > MAX_DELIVERED_KEYS ? keys.slice(keys.length - MAX_DELIVERED_KEYS) : keys;
+function pruneDelivered(
+  state: ReminderPersistedState,
+  entries: readonly ReminderDeliveryEntry[],
+  nowIso: string
+): { deliveredKeys: string[]; deliveredAt: Record<string, string> } {
+  const currentKeys = new Set(entries.map((entry) => entry.key));
+  const fallbackAt =
+    state.lastRunIso && Number.isFinite(Date.parse(state.lastRunIso)) ? state.lastRunIso : nowIso;
+  const deliveredKeys: string[] = [];
+  const deliveredAt: Record<string, string> = {};
+  for (const key of state.deliveredKeys) {
+    if (!currentKeys.has(key)) continue;
+    deliveredKeys.push(key);
+    const stamp = state.deliveredAt?.[key];
+    deliveredAt[key] = stamp && Number.isFinite(Date.parse(stamp)) ? stamp : fallbackAt;
+  }
+  return { deliveredKeys, deliveredAt };
+}
+
+function deliveredStateChanged(
+  state: ReminderPersistedState,
+  next: { deliveredKeys: string[]; deliveredAt: Record<string, string> }
+): boolean {
+  return (
+    next.deliveredKeys.length !== state.deliveredKeys.length ||
+    next.deliveredKeys.some(
+      (key, index) =>
+        key !== state.deliveredKeys[index] || next.deliveredAt[key] !== state.deliveredAt?.[key]
+    )
+  );
 }
 
 /**
@@ -296,63 +340,103 @@ export async function deliverDueReminders(
     return { delivered: [], skipped: 0, permission };
   }
 
-  const state = loadReminderState();
-  const delivered = new Set(state.deliveredKeys);
-  const due = entries.filter((entry) => {
-    const fireMs = Date.parse(entry.fireAtIso);
-    return Number.isFinite(fireMs) && fireMs <= nowMs && !delivered.has(entry.key);
-  });
-  if (due.length === 0) return { delivered: [], skipped: 0, permission };
+  // One delivery at a time, across calls in this tab and across tabs through the Web Locks API:
+  // two tabs showing the same due entry is the duplicate this lock prevents.
+  return withCrossTabLock(
+    DELIVERY_LOCK_NAME,
+    async () => {
+      const state = loadReminderState();
+      const pruned = pruneDelivered(state, entries, nowIso);
+      const delivered = new Set(pruned.deliveredKeys);
+      const due = entries.filter((entry) => {
+        const fireMs = Date.parse(entry.fireAtIso);
+        return Number.isFinite(fireMs) && fireMs <= nowMs && !delivered.has(entry.key);
+      });
+      if (due.length === 0) {
+        if (deliveredStateChanged(state, pruned)) {
+          persist({ ...state, deliveredKeys: pruned.deliveredKeys, deliveredAt: pruned.deliveredAt });
+        }
+        return { delivered: [], skipped: 0, permission };
+      }
 
-  if (permission !== 'granted' || !state.enabled || isFrozen()) {
-    return { delivered: [], skipped: due.length, permission };
-  }
+      if (permission !== 'granted' || !state.enabled || isFrozen()) {
+        return { delivered: [], skipped: due.length, permission };
+      }
 
-  const registration = shellInvoke ? null : await serviceWorkerRegistration();
-  if (!shellInvoke && (!registration || typeof registration.showNotification !== 'function')) {
-    return { delivered: [], skipped: due.length, permission };
-  }
+      const registration = shellInvoke ? null : await serviceWorkerRegistration();
+      if (!shellInvoke && (!registration || typeof registration.showNotification !== 'function')) {
+        return { delivered: [], skipped: due.length, permission };
+      }
 
-  const shown: string[] = [];
-  for (const entry of due) {
-    try {
-      if (shellInvoke) {
-        await shellInvoke('plugin:notification|notify', {
-          options: {
-            title: entry.title,
-            body: entry.detail,
-          },
-        });
-      } else if (registration) {
-        await registration.showNotification(entry.title, {
-          ...notificationArtwork(),
-          body: entry.detail,
-          tag: entry.key,
-          data: { key: entry.key, fireAtIso: entry.fireAtIso },
+      // Claim every due key before the first notification is shown, so a reload or another call
+      // cannot show the same reminder again while this batch is still being delivered.
+      const claimedAt = { ...pruned.deliveredAt };
+      const dueKeys = due.map((entry) => entry.key);
+      for (const key of dueKeys) claimedAt[key] = nowIso;
+      persist({
+        ...state,
+        deliveredKeys: [...pruned.deliveredKeys, ...dueKeys],
+        deliveredAt: claimedAt,
+        lastRunIso: nowIso,
+      });
+
+      const shown: string[] = [];
+      for (const entry of due) {
+        try {
+          if (shellInvoke) {
+            await shellInvoke('plugin:notification|notify', {
+              options: {
+                title: entry.title,
+                body: entry.detail,
+              },
+            });
+          } else if (registration) {
+            await registration.showNotification(entry.title, {
+              ...notificationArtwork(),
+              body: entry.detail,
+              tag: entry.key,
+              data: { key: entry.key, fireAtIso: entry.fireAtIso },
+            });
+          }
+          shown.push(entry.key);
+        } catch (err) {
+          // One failing notification must not block the rest of the batch; the reminder that was
+          // dropped is released below so the next run can retry it.
+          logDiagnosticEvent({
+            level: 'warn',
+            category: 'lifecycle',
+            message: 'A due reminder could not be shown',
+            error: err,
+          });
+        }
+      }
+
+      if (shown.length !== due.length) {
+        // Release the keys that were not shown; keep exactly what reached the user.
+        const shownAt: Record<string, string> = { ...pruned.deliveredAt };
+        for (const key of shown) shownAt[key] = claimedAt[key] || nowIso;
+        persist({
+          ...state,
+          deliveredKeys: [...pruned.deliveredKeys, ...shown],
+          deliveredAt: shownAt,
+          ...(shown.length > 0 ? { lastRunIso: nowIso } : {}),
         });
       }
-      shown.push(entry.key);
-    } catch (err) {
-      // One failing notification must not block the rest of the batch — and the reminder that was
-      // dropped is recorded, because nothing else in the app knows it never reached the user.
-      logDiagnosticEvent({
-        level: 'warn',
-        category: 'lifecycle',
-        message: 'A due reminder could not be shown',
-        error: err,
-      });
+
+      return { delivered: shown, skipped: due.length - shown.length, permission };
+    },
+    {
+      diagnosticSink: {
+        log: (event) =>
+          logDiagnosticEvent({
+            level: 'warn',
+            category: 'lifecycle',
+            message: event.message,
+            details: event.context,
+          }),
+      },
     }
-  }
-
-  if (shown.length > 0) {
-    persist({
-      ...state,
-      deliveredKeys: capDelivered([...state.deliveredKeys, ...shown]),
-      lastRunIso: nowIso,
-    });
-  }
-
-  return { delivered: shown, skipped: due.length - shown.length, permission };
+  );
 }
 
 /** Clears the persisted state. Tests only. */

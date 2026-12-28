@@ -1,21 +1,21 @@
 <!-- DO_NOT_REMOVE_WITHOUT_CONFIRMATION: true -->
 # Agent Instructions: The Free Pedigree Project
 
-**Last-Edited Timestamp:** 2026-12-22
+**Last-Edited Timestamp:** 2026-12-27
 
 <SYSTEM_RULES_DIRECTIVE>
-Before reading code, answering questions, or proposing edits, the runner loads this file. Read `prompts/master_system_prompt.md`, `docs/user-terms/USER_TERMS.md` and `docs/user-terms/HOUSEKEEPING.md` in full, once each. Then run `npm run rules:load`. Follow every rule, token-spend limit and coding invariant in them.
+Before reading code, answering questions, or proposing edits, the runner loads this file. Read `prompts/master_system_prompt.md` in full, plus `docs/user-terms/USER_TERMS.md`, `docs/user-terms/HOUSEKEEPING.md` and `npm run rules:load` when not in a lean AI Studio repo (`.ai-studio-slim-meta.json` absent). Follow every rule, token-spend limit and coding invariant in them.
 </SYSTEM_RULES_DIRECTIVE>
 
 ---
 
 ## 0. AI Studio GitHub Import Fast-Boot & Compact Output
 
-Import with no feature edits: read `prompts/master_system_prompt.md` first, then follow [`rules/AI_STUDIO_FAST_BOOT.md`](docs/agent/rules/AI_STUDIO_FAST_BOOT.md); reply only `ALIGNED` / `Ready: The Free Pedigree Project (port 3000).` / `NOW: <YYYY-MM-DD HH:MM CST|CDT>`.
+Import with no feature edits: read `prompts/master_system_prompt.md` first, then follow `GEMINI.md` § AI Studio Platform Rules (and [`rules/AI_STUDIO_FAST_BOOT.md`](docs/agent/rules/AI_STUDIO_FAST_BOOT.md) if present); reply only `ALIGNED` / `Ready: The Free Pedigree Project (port 3000).` / `NOW: <YYYY-MM-DD HH:MM CST|CDT>` (plus the commit counter line from `GEMINI.md`).
 
 ### AI Studio Platform Rules (lean dev repo only)
 
-These two rules bind only when `.ai-studio-slim-meta.json` exists at the repo root and live in `docs/agent/platforms/gemini.md`.
+These rules bind only when `.ai-studio-slim-meta.json` exists at the repo root and live in `docs/agent/platforms/gemini.md` (rendered into `GEMINI.md`).
 
 Generator, reset and sync-back details for that repo: [`rules/AI_STUDIO_FAST_BOOT.md`](docs/agent/rules/AI_STUDIO_FAST_BOOT.md).
 
@@ -35,7 +35,7 @@ Generator, reset and sync-back details for that repo: [`rules/AI_STUDIO_FAST_BOO
 - **Repo Home, Live Copy, Dev Copy:** `https://github.com/AskKim/Pedigree` is the permanent home and the **live** repo; its Pages site (`https://askkim.github.io/Pedigree/`) serves off `release`, is **behind on purpose**, and agents have **no write rights** there — never open a pull request, push, dispatch a workflow or change a setting on it, and never "fix" the live site. Any other repo, fork, AI Studio import, sandbox, export, foreign branch or the copy you are in (check `git remote -v`; `AskKim/A3-5` at this writing, with its own `/A3-5/` Pages preview to fall back on when a built-in preview fails) is a **development copy**: its branch name, workflow failures and missing Pages site are not facts about the home repo. The `@engine/*`, `@features/*` split does not change that: this app's home stays `AskKim/Pedigree`.
 - **Boot-Entry Lock Guardrail:** Boot and entry initialization files (`src/main.tsx`, `src/App.tsx`, `index.html`) are protected by SHA-256 `BOOT_ENTRY_LOCK_CHECKSUMS` in `src/domain/bootEntryLocks.ts`. Do NOT alter active boot/entry initialization unless explicitly requested and safe.
 - **Architecture & Recovery Reference:** `ARCHITECTURE.md`, `android-wrapper/README.md`, `ROADMAP.md`, `docs/decisions/decisions.json` — consult only for code-editing tasks.
-- **Preflight Launch, Reset & Re-arm Runbook:** `prompts/preflight/uni/pf-launcher-uni-readme.md` § *Resetting The Launcher (Agent Runbook)* — the only way to reset, re-arm, reopen a phase or start fresh; generator and reset flags: RULE_DETAILS.md.
+- **Preflight Launch, Reset & Re-arm Runbook:** `prompts/preflight/uni/pf-launcher-readme.md` § *Resetting The Launcher (Agent Runbook)* — the only way to reset, re-arm, reopen a phase or start fresh; generator and reset flags: RULE_DETAILS.md.
 - **Plan File Home:** Work orders and handoffs live in `AskKim/staging` `plans/`; work chats treat that folder as read-only. A finished plan is deleted there in the run that finishes it; keep one only when the owner says to.
 - **Work-Order Slice Sizing:** a work order/plan holds the fewest steps that still fit one run on the smallest common agent platform (five-minute shell, one context window) — one checkpoint per slice; record any remainder in its own row.
 - **Project Prompt Cap and Durable Work:** one project gets at most three prompts, and a project that needs more than three is a work order. Make the work durable in the same turn, because a chat's memory dies with the chat.
@@ -192,9 +192,3 @@ Trigger: an architecture pass or a multi-round audit — "what is broken, what i
 ## Receipts
 
 Trigger: `receipts`, "use receipts", or "receipts on" in a prompt. Report the non-blocking 5-line block (`RECEIPTS:` / `Compaction:` / `Read:` / `Gaps:` / `Impact:`) right after `STATUS:`, once per reply, with `Need from you:` still last. Full spec: [`docs/RECEIPTS_SKILL.md`](docs/RECEIPTS_SKILL.md).
-
----
-
-## Reports, not screenshots
-
-Reports, not screenshots. A walk or audit writes a report that lists only findings that can be fixed. Remove a finding from the report when it is fixed. A walk that finds fixable items also writes one work order under `AskKim/staging` `plans/reports/` and adds one row for it to `AskKim/staging` `plans/suggestions-backlog.md`. Do not take or commit screenshots, and do not run a script that saves them, unless the work order or the user asks for them.

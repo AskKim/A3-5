@@ -5,6 +5,7 @@
  * PART 1 — FOR HUMANS: inspect the ZIP manifest and merge the reviewed import into the workspace.
  * PART 2 — FOR AI / DEVELOPERS: the diagnostics inspector and the merge button with its running progress.
  */
+import { CLASSES } from '../hub/hubClasses';
 import {
   Check,
   ChevronDown,
@@ -43,12 +44,12 @@ export function ImportCommitSection(props: ImportCommitSectionProps) {
   return (
     <>
           {/* Privacy-Safe ZIP Manifest & Column Header QA Inspector */}
-          <div className="border border-[var(--workspace-border)] rounded-xl bg-[var(--workspace-canvas)] overflow-hidden">
+          <div className={`${CLASSES.a} ${CLASSES.m} overflow-hidden`}>
             <button
               type="button"
               aria-expanded={showDiagnostics}
               onClick={() => setShowDiagnostics((v) => !v)}
-              className="w-full min-h-[44px] px-3.5 py-2.5 text-base font-medium flex items-center justify-between hover:bg-[var(--workspace-subtle)] transition-colors"
+              className={`w-full min-h-[44px] px-3.5 py-2.5 ${CLASSES.v} flex items-center justify-between hover:bg-[var(--workspace-subtle)] transition-colors`}
             >
               <span>
                 View file details and column names ({tableCount} table
@@ -64,13 +65,13 @@ export function ImportCommitSection(props: ImportCommitSectionProps) {
             {showDiagnostics && (
               <div className="p-3.5 border-t border-[var(--workspace-border)] space-y-2.5 text-base">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-base text-[var(--workspace-muted)]">
+                  <span className={CLASSES.b}>
                     File names and column names only. No animal details.
                   </span>
                   <button
                     type="button"
                     onClick={handleCopyDiagnostic}
-                    className="min-h-[44px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-base font-medium inline-flex items-center gap-1 hover:bg-[var(--workspace-subtle)] shrink-0"
+                    className={`${CLASSES.G} border ${CLASSES.d} ${CLASSES.v} inline-flex items-center gap-1 hover:bg-[var(--workspace-subtle)] shrink-0`}
                   >
                     {copiedReport ? (
                       <>
@@ -98,7 +99,7 @@ export function ImportCommitSection(props: ImportCommitSectionProps) {
                       onFocus={(e) => e.currentTarget.select()}
                       onClick={(e) => e.currentTarget.select()}
                       rows={8}
-                      className="w-full p-2.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono text-[11px]"
+                      className={`w-full p-2.5 ${CLASSES.A} ${CLASSES.a} font-mono text-[11px]`}
                     />
                   </div>
                 ) : (
@@ -106,7 +107,7 @@ export function ImportCommitSection(props: ImportCommitSectionProps) {
                     role="region"
                     tabIndex={0}
                     aria-label="Schema diagnostic report"
-                    className="max-h-48 overflow-auto p-2.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono text-[11px] whitespace-pre-wrap scrollbar-themed"
+                    className={`max-h-48 overflow-auto p-2.5 ${CLASSES.A} ${CLASSES.a} font-mono text-[11px] whitespace-pre-wrap scrollbar-themed`}
                   >
                     {preview.schemaDiagnosticReport}
                   </pre>
@@ -121,7 +122,7 @@ export function ImportCommitSection(props: ImportCommitSectionProps) {
             onClick={() => {
               void commitImportPreview();
             }}
-            className="w-full min-h-[44px] px-5 py-2.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-base font-semibold hover:opacity-95 disabled:opacity-40 disabled:pointer-events-none transition-opacity"
+            className={`w-full min-h-[44px] px-5 py-2.5 rounded-xl ${CLASSES.r} ${CLASSES.o} hover:opacity-95 disabled:opacity-40 disabled:pointer-events-none transition-opacity`}
           >
             {isImporting
               ? photoProgress

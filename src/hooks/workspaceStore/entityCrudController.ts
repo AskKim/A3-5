@@ -46,7 +46,7 @@ export interface EntityCrudPorts {
   recordOutboxOps: (ops: SyncOperation[]) => Promise<unknown>;
   reloadFromAdapter: () => Promise<void>;
   notify: (message: string) => void;
-  reportPersistenceFailure: (action: string, error: unknown) => void;
+  reportPersistenceFailure: (action: string, error: unknown, options?: { partial?: boolean }) => void;
   deviceId: string;
   allocateNextLogicalCounter: () => number;
   nowIsoUtc: () => string;
@@ -146,8 +146,10 @@ export async function saveEntityRecord<TRow extends SyncableRow, TDraft>(
       spec.onAborted?.(latestSnapshot);
       return null;
     }
+    let primaryWritten = false;
     try {
       await spec.persist(row);
+      primaryWritten = true;
       const context = { row, prev, snapshot: latestSnapshot, timestamp: ts, ops: [] as SyncOperation[] };
       context.ops.push(
         ...diffEntityFieldsToOperations({
@@ -170,7 +172,13 @@ export async function saveEntityRecord<TRow extends SyncableRow, TDraft>(
       );
       return row;
     } catch (err) {
-      ports.reportPersistenceFailure(spec.failureLabel(row), err);
+      if (primaryWritten) {
+        // The row is on disk; resync the screen and say so instead of "nothing was saved".
+        await ports.reloadFromAdapter().catch(() => undefined);
+        ports.reportPersistenceFailure(spec.failureLabel(row), err, { partial: true });
+      } else {
+        ports.reportPersistenceFailure(spec.failureLabel(row), err);
+      }
       return null;
     }
   });
@@ -183,10 +191,12 @@ export async function deleteEntityRecord<TRow extends SyncableRow>(
   id: string
 ): Promise<void> {
   return ports.enqueueStoreMutation(async () => {
-    const target = spec.readRows(ports.snapshotRef.current)?.find((row) => row.id === id);
+    const target = spec.readRows(ports.snapshotRef.current ?? ports.fallbackSnapshot())?.find((row) => row.id === id);
     const ts = ports.nowIsoUtc();
+    let primaryWritten = false;
     try {
       await spec.remove(id);
+      primaryWritten = true;
       const context = {
         target,
         snapshot: ports.snapshotRef.current,
@@ -209,7 +219,12 @@ export async function deleteEntityRecord<TRow extends SyncableRow>(
       await ports.reloadFromAdapter();
       if (spec.message) ports.notify(localSaveNotice(spec.message));
     } catch (err) {
-      ports.reportPersistenceFailure(spec.failureLabel, err);
+      if (primaryWritten) {
+        await ports.reloadFromAdapter().catch(() => undefined);
+        ports.reportPersistenceFailure(spec.failureLabel, err, { partial: true });
+      } else {
+        ports.reportPersistenceFailure(spec.failureLabel, err);
+      }
     }
   });
 }

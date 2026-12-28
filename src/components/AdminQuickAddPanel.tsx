@@ -6,13 +6,13 @@
  * chosen count of random made-up rabbits; Clear removes only the rabbits this tool made.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Admin-owned mounted panel (`AdminQuickAddPanel`). `MODULE_MOUNTED_PANELS.admin` stubs this file
- * to `() => null` in a keeper build, and `ModuleOwned` drops it at runtime while `admin` is hidden.
- * It reaches the open adapter through the existing `getStorageStressAdapter` port and asks the
- * parent to refresh the snapshot after a direct batch write or clear.
+ * Admin-owned mounted panel (`AdminQuickAddPanel`). `MODULE_MOUNTED_PANELS.admin` stubs its host
+ * wrapper to `() => null` in a keeper build, and `ModuleOwned` drops it at runtime while `admin` is
+ * hidden. All app callbacks arrive as `services`; the panel imports no app or storage code.
  */
 
 import { useEffect, useMemo, useState } from 'react';
+import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import {
   ADMIN_QUICK_ADD_COUNT_PRESETS,
   ADMIN_QUICK_ADD_CUSTOM_MAX,
@@ -24,25 +24,17 @@ import {
   type AdminQuickAddPhoto,
 } from '../domain/adminQuickAdd';
 import type { SpeciesProfile, WorkspaceSnapshot } from '../domain/models';
-import { getStorageStressAdapter } from '../app/ports/storageStress';
-import {
-  clearAdminQuickAddIds,
-  writeAdminQuickAddBatch,
-  type AdminQuickAddWriteAdapter,
-} from '../app/ports/adminQuickAddRun';
-import {
-  loadCachedAdminQuickAddPack,
-  type AdminQuickAddPackLoad,
-} from '../app/adminQuickAddPack';
+import type {
+  AdminQuickAddServices,
+  AdminQuickAddWriteAdapter,
+} from '../domain/adminPluginTypes';
 
-interface AdminQuickAddPanelProps {
+export interface AdminQuickAddPanelProps {
   readonly speciesProfile: SpeciesProfile;
   readonly snapshot: WorkspaceSnapshot;
   readonly onRefreshWorkspace?: () => Promise<void> | void;
-  /** Test seam: real screens use the open adapter from the Storage Stress port. */
-  readonly adapter?: AdminQuickAddWriteAdapter | null;
-  /** Test seam: real screens read the device cache only. */
-  readonly loadPack?: () => Promise<AdminQuickAddPackLoad>;
+  /** Host-supplied adapter, batch write, clear and cached pack callbacks. */
+  readonly services: AdminQuickAddServices;
   /** Test seam for reproducible batches. */
   readonly now?: () => number;
   readonly random?: () => number;
@@ -57,15 +49,16 @@ export function AdminQuickAddPanel({
   speciesProfile,
   snapshot,
   onRefreshWorkspace,
-  adapter,
-  loadPack = loadCachedAdminQuickAddPack,
+  services,
   now = Date.now,
   random,
 }: AdminQuickAddPanelProps) {
+  const { getAdapter, writeBatch, clearIds, loadPack } = services;
   const [open, setOpen] = useState(false);
   const [selectedPreset, setSelectedPreset] = useState<number | null>(10);
   const [customCount, setCustomCount] = useState('');
   const [busy, setBusy] = useState(false);
+  const submitLock = useAsyncSubmitLock({ postSettleCooldownMs: 250 });
   const [error, setError] = useState<string | null>(null);
   const [packPhotos, setPackPhotos] = useState<AdminQuickAddPhoto[]>([]);
   const [packLoading, setPackLoading] = useState(true);
@@ -76,7 +69,7 @@ export function AdminQuickAddPanel({
     let active = true;
     void loadPack().then((loaded) => {
       if (active) {
-        setPackPhotos(loaded.photos);
+        setPackPhotos([...loaded.photos]);
         setPackLoading(false);
       }
     });
@@ -105,8 +98,7 @@ export function AdminQuickAddPanel({
     };
   }, [snapshot, added, cleared]);
   const clearableCount = animalIds.length + photoIds.length;
-  const resolveAdapter = (): AdminQuickAddWriteAdapter | null =>
-    adapter === undefined ? getStorageStressAdapter() : adapter;
+  const resolveAdapter = (): AdminQuickAddWriteAdapter | null => getAdapter();
 
   const handleAdd = async () => {
     setError(null);
@@ -119,28 +111,30 @@ export function AdminQuickAddPanel({
       setError('Database not ready.');
       return;
     }
-    setBusy(true);
-    try {
-      const batch = buildAdminQuickAddBatch({
-        species: speciesProfile.name,
-        count,
-        photos: packPhotos,
-        exampleBreeds: speciesProfile.exampleBreeds,
-        now: new Date(now()).toISOString(),
-        random,
-      });
-      await writeAdminQuickAddBatch(writeAdapter, batch);
-      setAdded((prev) => ({
-        a: [...prev.a, ...batch.animals.map((row) => row.id)],
-        p: [...prev.p, ...batch.photos.map((row) => row.id)],
-      }));
-      await onRefreshWorkspace?.();
-    } catch (err) {
-      // Shown in the panel alert; the workspace refresh and other rows stay untouched.
-      setError(err instanceof Error && err.message ? err.message : 'Could not add.');
-    } finally {
-      setBusy(false);
-    }
+    await submitLock.runLocked(async () => {
+      setBusy(true);
+      try {
+        const batch = buildAdminQuickAddBatch({
+          species: speciesProfile.name,
+          count,
+          photos: packPhotos,
+          exampleBreeds: speciesProfile.exampleBreeds,
+          now: new Date(now()).toISOString(),
+          random,
+        });
+        await writeBatch(writeAdapter, batch);
+        setAdded((prev) => ({
+          a: [...prev.a, ...batch.animals.map((row) => row.id)],
+          p: [...prev.p, ...batch.photos.map((row) => row.id)],
+        }));
+        await onRefreshWorkspace?.();
+      } catch (err) {
+        // Shown in the panel alert; the workspace refresh and other rows stay untouched.
+        setError(err instanceof Error && err.message ? err.message : 'Could not add.');
+      } finally {
+        setBusy(false);
+      }
+    });
   };
 
   const handleClear = async () => {
@@ -154,7 +148,7 @@ export function AdminQuickAddPanel({
     setBusy(true);
     const ids = { animalIds, photoIds };
     try {
-      await clearAdminQuickAddIds(writeAdapter, ids);
+      await clearIds(writeAdapter, ids);
       setCleared((prev) => ({
         a: [...prev.a, ...animalIds],
         p: [...prev.p, ...photoIds],
@@ -237,11 +231,13 @@ export function AdminQuickAddPanel({
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              disabled={busy || !customInRange}
+              disabled={busy || submitLock.isSubmitting || !customInRange}
               onClick={() => void handleAdd()}
               className={CUSTOM_BUTTON_CLASS}
             >
-              {busy ? 'Working…' : `Add ${count} quick-add rabbit${count > 1 ? 's' : ''}`}
+              {busy || submitLock.isSubmitting
+                ? 'Working…'
+                : `Add ${count} quick-add rabbit${count > 1 ? 's' : ''}`}
             </button>
             <button
               type="button"

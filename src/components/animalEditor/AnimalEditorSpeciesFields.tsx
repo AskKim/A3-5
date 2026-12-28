@@ -23,6 +23,7 @@ import { SpeciesProfile } from '../../domain/models';
 import { CageLocation } from '../../domain/models';
 import { AnimalEditorCageField } from './AnimalEditorCageField';
 import { BreedPicker } from '../BreedPicker';
+import { SMALL_ICON_CLASS } from './animalEditorClasses';
 
 interface AnimalEditorSpeciesFieldsProps {
   speciesProfile: SpeciesProfile;
@@ -94,7 +95,7 @@ export const AnimalEditorSpeciesFields: React.FC<AnimalEditorSpeciesFieldsProps>
                   role="note"
                   className="mt-1 flex items-start gap-1.5 text-[11px] text-[var(--workspace-terracotta)]"
                 >
-                  <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" aria-hidden="true" />
+                  <AlertTriangle className={SMALL_ICON_CLASS} aria-hidden="true" />
                   <span>
                     Did you mean {breedSpellingSuggestion}? Saving keeps {breed.trim()} as typed.
                   </span>
@@ -135,7 +136,7 @@ export const AnimalEditorSpeciesFields: React.FC<AnimalEditorSpeciesFieldsProps>
           role="note"
           className="flex items-start gap-1.5 text-[11px] text-[var(--workspace-terracotta)]"
         >
-          <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" aria-hidden="true" />
+          <AlertTriangle className={SMALL_ICON_CLASS} aria-hidden="true" />
           <span>
             Both parents are recorded as non-Broken. Check their varieties, or change this
             one's variety before you save.

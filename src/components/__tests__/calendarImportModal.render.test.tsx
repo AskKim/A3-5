@@ -236,7 +236,7 @@ describe('CalendarImportModal', () => {
       const label = Array.from(container.querySelectorAll('label')).find(
         (item) => item.textContent?.trim() === text
       );
-      expect(label?.className).toContain('min-h-[44px]');
+      expect(label?.className).toContain('min-h-11');
       expect(label?.className).toContain('px-2');
     }
     expect(bodyText()).toContain('Read 3 entries in Sample calendar — no breeding pairings ready.');
@@ -695,6 +695,22 @@ describe('CalendarImportModal', () => {
     });
     await waitFor(() => expect(document.body.textContent).toContain('3 entries'));
     expect(screen.queryByText(/Reading long-export\.ics/)).toBeNull();
+  });
+
+  it('refuses a non-.ics pick before reading and sanitizes its name', async () => {
+    render(<Harness />);
+    openFromTheButton();
+    await screen.findByRole('dialog');
+    const input = screen.getByLabelText(/Calendar file \(\.ics\)/) as HTMLInputElement;
+    const file = new File([ICS], 'C:\\secret\\notes.txt', { type: 'text/plain' });
+    const read = vi.spyOn(file, 'text');
+    fireEvent.change(input, { target: { files: [file] } });
+    expect(
+      await screen.findByText(
+        '“C:secretnotes.txt” is not a calendar .ics file.'
+      )
+    ).toBeTruthy();
+    expect(read).not.toHaveBeenCalled();
   });
 
   it('says a file that is not a calendar export, instead of going blank', async () => {

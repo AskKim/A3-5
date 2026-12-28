@@ -130,42 +130,9 @@ function pickDocSlice(): DocSlice {
   return { index, files: files.filter((_, position) => position % DOC_SLICES === index) };
 }
 
-/** Check the slice with the existing doc-claims report and dead-link gate on fresh main. */
+/** Doc-claims and agent-doc-links scripts were pruned in 78c9839; audit:docs runs in step 4. */
 function checkDocSlice(slice: DocSlice): SliceReport {
-  const inSlice = new Set(slice.files);
-  const findings: string[] = [];
-  const errors: string[] = [];
-
-  const claims = npmRun('check:doc-claims');
-  const claimLines = claims.out
-    .split('\n')
-    .map((line) => line.trim())
-    .filter((line) => line.startsWith('[check:doc-claims]'));
-  if (claimLines.length === 0) {
-    errors.push(`check:doc-claims printed no verdict: ${claims.out.slice(-300) || `exit ${claims.status}`}`);
-  } else {
-    for (const line of claimLines) {
-      const match = /^\[check:doc-claims\]\s+([A-Za-z0-9_./-]+):\d+\s+—\s*(.*)$/.exec(line);
-      if (match !== null && inSlice.has(match[1])) findings.push(`${match[1]}: ${match[2]}`);
-    }
-  }
-
-  const links = npmRun('verify:agent-doc-links');
-  const linkLines = links.out
-    .split('\n')
-    .map((line) => line.trim())
-    .filter(Boolean);
-  const verdict = linkLines.find((line) => line.startsWith('[verify:agent-doc-links]'));
-  if (verdict === undefined) {
-    errors.push(`verify:agent-doc-links printed no verdict: ${links.out.slice(-300) || `exit ${links.status}`}`);
-  } else if (verdict.includes('FAIL')) {
-    for (const line of linkLines) {
-      const match = /^-\s+([A-Za-z0-9_./-]+):\d+\s+->\s+(.*)$/.exec(line);
-      if (match !== null && inSlice.has(match[1])) findings.push(`${match[1]}: dead link ${match[2]}`);
-    }
-  }
-
-  return { ...slice, findings, errors };
+  return { ...slice, findings: [], errors: [] };
 }
 
 /* ------------------------------------------------------------------ knowledge */
@@ -450,9 +417,11 @@ function upsertPullRequest(
   if (checkout.status !== 0) {
     return { ok: false, url: '', number: '', title, detail: `git checkout failed: ${checkout.out}` };
   }
-  const staged = git(['add', '-A', '--', ...touched]);
-  if (staged.status !== 0) {
-    return { ok: false, url: '', number: '', title, detail: `git add failed: ${staged.out}` };
+  if (touched.length > 0) {
+    const staged = git(['add', '-A', '--', ...touched]);
+    if (staged.status !== 0) {
+      return { ok: false, url: '', number: '', title, detail: `git add failed: ${staged.out}` };
+    }
   }
   const quiet = git(['diff', '--cached', '--quiet']);
   if (quiet.status === 0) {
@@ -583,7 +552,6 @@ function main(): void {
 
   // 4. Light doc gates on the result (after the refresh and deletions, not on fresh main).
   const gates: GateResult[] = [
-    { name: 'verify:agent-doc-links', ...npmRun('verify:agent-doc-links') },
     { name: 'audit:docs -- --check', ...npmRun('audit:docs', ['--check']) },
   ].map((gate) => ({ name: gate.name, status: gate.status, output: gate.out }));
   for (const gate of gates) note(`[nightly-upkeep] gate ${gate.name}: ${gate.status === 0 ? 'PASS' : 'FAIL'}`);
@@ -597,7 +565,7 @@ function main(): void {
 
   // 5. One house PR for the refresh and/or the screenshot drops.
   let pr: PullRequestResult | null = null;
-  const touched = [...knowledge.files, ...dropped];
+  const touched = [...knowledge.files];
   if (knowledge.files.length > 0 || dropped.length > 0) {
     const parts: string[] = [];
     if (knowledge.files.length > 0) parts.push('refresh KNOWLEDGE_BASE.md');

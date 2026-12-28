@@ -60,7 +60,9 @@ const ports = vi.hoisted(() => ({
   decryptTextWithPassphrase: vi.fn(async () => '{"animals":[]}'),
   decryptBytesWithPassphrase: vi.fn(async () => new Uint8Array([7, 7])),
   readBlobAsText: vi.fn(async () => '{"animals":[]}'),
-  readBlobAsArrayBuffer: vi.fn(async () => new Uint8Array([1, 2, 3]).buffer),
+  readBlobAsArrayBuffer: vi.fn(async (blob: Blob) =>
+    typeof blob?.arrayBuffer === 'function' ? blob.arrayBuffer() : new Uint8Array([1, 2, 3]).buffer
+  ),
   tryParseEncryptedEnvelopeJson: vi.fn(() => null),
   tryExtractEncryptedEnvelopeFromZip: vi.fn(() => null),
   wrapEncryptedZipContainer: vi.fn(() => new Uint8Array([9, 9])),
@@ -150,6 +152,7 @@ const bridgePorts = vi.hoisted(() => ({
   usePlatformBridge: vi.fn(() => ({
     getCapabilities: () => ({ hasNativeBridge: false }),
     openExternalUrl: bridgePorts.openExternalUrl,
+    registerBackHandler: vi.fn(() => () => undefined),
   })),
 }));
 
@@ -263,7 +266,13 @@ function makeBackupParams(
 }
 
 const fileWithSize = (name: string, size: number): File => {
-  const file = new File(['x'], name);
+  const lower = name.toLowerCase();
+  const content = lower.endsWith('.json')
+    ? '{"animals":[]}'
+    : lower.endsWith('.zip')
+      ? new Uint8Array([0x50, 0x4b, 0x03, 0x04, 0, 0])
+      : 'x';
+  const file = new File([content], name);
   Object.defineProperty(file, 'size', { value: size });
   return file;
 };
@@ -1213,7 +1222,7 @@ describe('useSettingsSyncBindings — preference form, notices and launchers', (
       } as unknown as ChangeEvent<HTMLInputElement>);
     });
     expect(result.current.logoError).toBe(
-      'Could not use the selected logo image. Choose a JPG, PNG, or WebP image and try again.'
+      'Choose a JPG or PNG logo image.'
     );
 
     optimizerPorts.optimizeImageFile.mockResolvedValueOnce({
@@ -1614,7 +1623,7 @@ describe('useFeedLedgerBindings — batch, allocation and recall writes', () => 
     await act(async () => {
       await result.current.handleSubmitAllocation({ preventDefault: vi.fn() } as unknown as FormEvent);
     });
-    expect(result.current.allocFeedback).toContain('Choose a cage');
+    expect(result.current.allocFeedback).toContain('Choose a target or switch target type to Whole Facility.');
     expect(props.onLogFeedAllocation).not.toHaveBeenCalled();
   });
 
@@ -1832,7 +1841,7 @@ function makeImporterProps(
 }
 
 const fileOf = (name: string, size: number): File => {
-  const file = new File(['x'], name);
+  const file = new File(['abc'], name);
   Object.defineProperty(file, 'size', { value: size });
   return file;
 };

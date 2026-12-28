@@ -14,7 +14,6 @@
 export {
   BackgroundPausedError,
   assertForegroundOrPause,
-  checkpointAwareStep,
   clearPausedBackgroundJob,
   getPausedBackgroundJobs,
   isDocumentHidden,
@@ -25,7 +24,6 @@ export {
   resetBackgroundFreezeCoordinatorForTests,
   resumePausedBackgroundJob,
   subscribePausedBackgroundJobs,
-  yieldToEventLoop,
   type FreezeLifecycleListener,
   type PausedBackgroundJob,
   type PausedJobsSubscriber,

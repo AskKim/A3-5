@@ -9,10 +9,11 @@
  * and an in-memory module override; no network, browser cache or real database is touched.
  */
 
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AnimalEditorModal } from '../AnimalEditorModal';
 import { AdminQuickAddPanel } from '../AdminQuickAddPanel';
+import { buildAdminQuickAddServices } from '../../app/adminViewHost';
 import {
   clearSandboxModuleOverrides,
   setSandboxModuleOverride,
@@ -70,6 +71,20 @@ function makeSnapshot(): WorkspaceSnapshot {
       makePhoto('qadd-p-old-1', qadd.id, `${ADMIN_QUICK_ADD_TAG} | old.jpg`),
       makePhoto('keeper-photo', keeper.id, 'keeper photo'),
     ],
+  });
+}
+
+function panelServices(
+  adapter: {
+    saveAnimalsBatch: (rows: Animal[]) => Promise<void>;
+    saveAnimalPhotosBatch: (rows: AnimalPhoto[]) => Promise<void>;
+    deleteAnimalsBatch: (ids: string[]) => Promise<void>;
+    deleteAnimalPhotosBatch?: (ids: string[]) => Promise<void>;
+  } | null
+) {
+  return buildAdminQuickAddServices({
+    getAdapter: () => adapter,
+    loadPack: async () => ({ photos: [], source: 'none' }),
   });
 }
 
@@ -156,7 +171,7 @@ describe('Add Rabbit header layout at phone and desktop widths', () => {
     expect(titleBlock.className).not.toContain('mr-auto');
     expect(titleBlock.style.flex).not.toBe('');
     expect(titleBlock.style.minWidth).toBe('0px');
-    expect(close.className).toContain('min-w-[40px]');
+    expect(close.className).toContain('min-w-11');
   });
 });
 
@@ -166,8 +181,7 @@ describe('Admin Quick Add panel', () => {
       <AdminQuickAddPanel
         speciesProfile={makeSpeciesProfile('Rabbit')}
         snapshot={makeSnapshot()}
-        adapter={null}
-        loadPack={async () => ({ photos: [], source: 'none' })}
+        services={panelServices(null)}
       />
     );
     fireEvent.click(screen.getByRole('button', { name: /^Admin Quick Add$/i }));
@@ -194,8 +208,7 @@ describe('Admin Quick Add panel', () => {
       <AdminQuickAddPanel
         speciesProfile={makeSpeciesProfile('Rabbit')}
         snapshot={snapshot}
-        adapter={adapter}
-        loadPack={async () => ({ photos: [], source: 'none' })}
+        services={panelServices(adapter)}
       />
     );
     fireEvent.click(screen.getByRole('button', { name: /^Admin Quick Add$/i }));
@@ -215,6 +228,34 @@ describe('Admin Quick Add panel', () => {
     expect(adapter.saveAnimalsBatch.mock.calls[0]?.[0]).toHaveLength(1);
   });
 
+  it('adds one batch when Add is double-tapped as a fast save settles', async () => {
+    const snapshot = makeSnapshot();
+    const adapter = {
+      saveAnimalsBatch: vi.fn(async (_rows: Animal[]) => undefined),
+      saveAnimalPhotosBatch: vi.fn(async (_rows: AnimalPhoto[]) => undefined),
+      deleteAnimalsBatch: vi.fn(async (_ids: string[]) => undefined),
+      deleteAnimalPhotosBatch: vi.fn(async (_ids: string[]) => undefined),
+    };
+    render(
+      <AdminQuickAddPanel
+        speciesProfile={makeSpeciesProfile('Rabbit')}
+        snapshot={snapshot}
+        services={panelServices(adapter)}
+      />
+    );
+    fireEvent.click(screen.getByRole('button', { name: /^Admin Quick Add$/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^5$/ }));
+    const add = screen.getByRole('button', { name: /Add 5 quick-add rabbits/i });
+    fireEvent.click(add);
+    await waitFor(() => expect(adapter.saveAnimalsBatch).toHaveBeenCalledTimes(1));
+    fireEvent.click(add);
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    expect(adapter.saveAnimalsBatch).toHaveBeenCalledTimes(1);
+  });
+
   it('adds qadd-tagged rabbits and Clear deletes only qadd rows', async () => {
     const snapshot = makeSnapshot();
     const adapter = {
@@ -228,9 +269,8 @@ describe('Admin Quick Add panel', () => {
       <AdminQuickAddPanel
         speciesProfile={makeSpeciesProfile('Rabbit')}
         snapshot={snapshot}
-        adapter={adapter}
+        services={panelServices(adapter)}
         onRefreshWorkspace={onRefreshWorkspace}
-        loadPack={async () => ({ photos: [], source: 'none' })}
       />
     );
 

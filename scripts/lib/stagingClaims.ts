@@ -227,13 +227,6 @@ function holdTarget(hold: ClaimHold): string {
   return `${hold.plan} (whole plan)`;
 }
 
-/** A human line for one takeable hold, shared by the CLI and tests. */
-export function takeableLine(hold: ClaimHold): string {
-  return (
-    `[verify:claims] TAKEABLE — ${fileLabel(hold)}: ${holdTarget(hold)} held by ${hold.chat} (${hold.holder}) ` +
-    `passed its ${HOLD_HOURS[hold.holder]}-hour hold at ${new Date(hold.expiresMs).toISOString()}`
-  );
-}
 
 /** Read the claims folder, already parsed and with conflicts checked at `nowMs`. */
 export function checkStagingClaims(claimsDir: string, nowMs: number = Date.now()): StagingClaimsResult {

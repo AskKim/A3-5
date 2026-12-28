@@ -25,6 +25,7 @@ import {
   formatReadableDate,
   formatWeight,
   recordDateRefusalMessage,
+  recordDateUpperBoundIso,
   resolveSpeciesWeightUnit,
   todayDateIso,
 } from '../../domain/models';
@@ -43,6 +44,16 @@ import {
   OLD_BODY_CONDITION_NOTE,
   resolveBodyConditionScale,
 } from '../../domain/bodyConditionScale';
+
+const SHARED_CLASS_1 = 'min-h-[44px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono tabular-nums';
+const SHARED_CLASS_2 = 'min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1 whitespace-nowrap';
+const SHARED_CLASS_3 = 'block w-full min-h-[44px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]';
+const SHARED_CLASS_4 = 'min-h-[44px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]';
+const SHARED_CLASS_5 = 'p-3 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] space-y-2';
+const SHARED_CLASS_6 = 'font-semibold text-[var(--workspace-ink)]';
+const SHARED_CLASS_7 = 'text-[11px] text-[var(--workspace-danger)]';
+const SHARED_CLASS_8 = 'text-[11px] text-[var(--workspace-muted)]';
+const SHARED_CLASS_9 = 'w-3.5 h-3.5 text-[var(--workspace-sage)]';
 
 const CARE_FIELD_LABEL_CLASS = 'block text-xs font-medium text-[var(--workspace-muted)] mb-1';
 
@@ -64,7 +75,7 @@ interface HerdCareJournalProps {
   logWeightInput: string;
   setLogWeightInput: React.Dispatch<React.SetStateAction<string>>;
   logWeightUnit?: WeightUnit;
-  setLogWeightUnit?: React.Dispatch<React.SetStateAction<WeightUnit>>;
+  setLogWeightUnit?: React.Dispatch<React.SetStateAction<WeightUnit | null>>;
   logTitle: string;
   setLogTitle: React.Dispatch<React.SetStateAction<string>>;
   currentLegCount: number;
@@ -159,10 +170,29 @@ export function HerdCareJournal({
   const [dateRefusal, setDateRefusal] = useState<string | null>(null);
   const dateInputRef = useRef<HTMLInputElement | null>(null);
   const weightInputRef = useRef<HTMLInputElement | null>(null);
-  const [fallbackWeightUnit, setFallbackWeightUnit] = useState<WeightUnit>(effectiveWeightUnit);
-  const activeWeightUnit = logWeightUnit ?? fallbackWeightUnit;
+  const logToggleRef = useRef<HTMLButtonElement | null>(null);
+  const logFormWasOpenRef = useRef(false);
+  const returnFocusAfterDeleteRef = useRef(false);
+  // Opening the panel puts focus on its first field; closing by save/cancel returns it to the toggle.
+  useEffect(() => {
+    if (showLogForm && !logFormWasOpenRef.current) weightInputRef.current?.focus({ preventScroll: true });
+    if (!showLogForm && logFormWasOpenRef.current && document.activeElement === document.body) {
+      logToggleRef.current?.focus({ preventScroll: true });
+    }
+    logFormWasOpenRef.current = showLogForm;
+  }, [showLogForm]);
+  const cancelCareDelete = () => {
+    returnFocusAfterDeleteRef.current = true;
+    setPendingDeleteLogId(null);
+  };
+  const activeWeightUnit = logWeightUnit ?? effectiveWeightUnit;
   const activeWeightMeta = getWeightInputMeta(activeWeightUnit);
-  const weightInputError = getWeightInputError(logWeightInput, activeWeightUnit);
+  // The care log's own submit refusal names the unit and example, so only the ounces-overflow
+  // message shows live here; unreadable text is refused in those words on Save.
+  const rawWeightInputError = getWeightInputError(logWeightInput, activeWeightUnit);
+  const weightInputError = rawWeightInputError?.startsWith('Ounces must be')
+    ? rawWeightInputError
+    : null;
   const showLegSubmitLock = useAsyncSubmitLock({ postSettleCooldownMs: 250 });
   const showLegNotice = useActionNotice({ paused: showLegSubmitLock.isSubmitting });
   const dismissShowLegNotice = showLegNotice.dismiss;
@@ -195,7 +225,7 @@ export function HerdCareJournal({
     : CARE_LOG_TYPES.filter((type) => type !== 'Show / Leg');
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between gap-3">
+      <div className="care-journal-head flex items-center justify-between gap-3">
         <div>
           <h3 className="text-sm font-semibold">
             {showsEnabled ? 'Weights, Show Legs & Care Journal' : 'Weights & Care Journal'} (
@@ -208,9 +238,9 @@ export function HerdCareJournal({
             <button
               type="button"
               onClick={() => onOpenHealthReference('all')}
-              className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1 whitespace-nowrap"
+              className={SHARED_CLASS_2}
             >
-              <HeartPulse className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
+              <HeartPulse className={SHARED_CLASS_9} aria-hidden="true" />
               Health Wikis &amp; Vet PDFs
             </button>
           )}
@@ -218,13 +248,14 @@ export function HerdCareJournal({
             <button
               type="button"
               onClick={() => onCompareGrowthForAnimals([activeAnimal.id])}
-              className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1 whitespace-nowrap"
+              className={SHARED_CLASS_2}
             >
-              <TrendingUp className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
+              <TrendingUp className={SHARED_CLASS_9} aria-hidden="true" />
               Growth Chart
             </button>
           )}
           <button
+            ref={logToggleRef}
             type="button"
             aria-expanded={showLogForm}
             onClick={() => {
@@ -233,7 +264,7 @@ export function HerdCareJournal({
               if (showLogForm || editingCareLogId) resetLogFields();
               setShowLogForm((v) => !v);
             }}
-            className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1 whitespace-nowrap"
+            className={SHARED_CLASS_2}
           >
             <Plus className="w-3.5 h-3.5" aria-hidden="true" />
             Log weight or care
@@ -248,8 +279,22 @@ export function HerdCareJournal({
       {showLogForm && (
         <form
           noValidate
+          aria-label="Log weight or care"
+          onKeyDown={(event) => {
+            if (event.key === 'Escape') {
+              event.preventDefault();
+              resetLogFields();
+              setShowLogForm(false);
+              logToggleRef.current?.focus();
+            }
+          }}
           onSubmit={(event) => {
-            const dateMessage = recordDateRefusalMessage(logDateIso, activeAnimal.birthDateIso);
+            const dateMessage = recordDateRefusalMessage(
+              logDateIso,
+              activeAnimal.birthDateIso,
+              undefined,
+              +logWithdrawalDays
+            );
             if (dateMessage) {
               event.preventDefault();
               setDateRefusal(dateMessage);
@@ -268,7 +313,7 @@ export function HerdCareJournal({
             }
             void submitCareLog(event);
           }}
-          className="p-1 sm:p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-3 text-xs"
+          className="k p-1 sm:p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-3 text-xs"
         >
           <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
             <label className={CARE_FIELD_LABEL_CLASS}>
@@ -276,7 +321,7 @@ export function HerdCareJournal({
               <select
                 value={logType}
                 onChange={(e) => setLogType(e.target.value as CareLogType)}
-                className="block w-full min-h-[44px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]"
+                className={SHARED_CLASS_3}
               >
                 {careLogTypes.map((t) => (
                   <option key={t} value={t}>
@@ -296,7 +341,7 @@ export function HerdCareJournal({
                 ref={dateInputRef}
                 type="date"
                 min={activeAnimal.birthDateIso || undefined}
-                max={todayDateIso()}
+                max={recordDateUpperBoundIso()}
                 value={logDateIso}
                 aria-invalid={dateRefusal ? true : undefined}
                 aria-describedby={dateRefusal ? 'care-log-date-error' : undefined}
@@ -330,7 +375,6 @@ export function HerdCareJournal({
                   setLogWeightInput(value);
                 }}
                 onUnitChange={(nextUnit) => {
-                  setFallbackWeightUnit(nextUnit);
                   setLogWeightUnit?.(nextUnit);
                   setWeightRefusal(false);
                 }}
@@ -347,14 +391,14 @@ export function HerdCareJournal({
             // reading of what was typed. The stored value stays in grams either way.
             if (weightInputError) {
               return (
-                <p id="care-log-weight-error">
+                <p id="care-log-weight-error" role="alert" className={SHARED_CLASS_7}>
                   {weightInputError}
                 </p>
               );
             }
             if (weightRefusal) {
               return (
-                <p id="care-log-weight-error" role="alert" className="text-[11px] text-[var(--workspace-danger)]">
+                <p id="care-log-weight-error" role="alert" className={SHARED_CLASS_7}>
                   {`Type a weight in ${activeWeightMeta.shortUnit} (for example ${activeWeightMeta.placeholder.replace('e.g. ', '')}). Nothing saved.`}
                 </p>
               );
@@ -362,7 +406,7 @@ export function HerdCareJournal({
             const grams = parseWeightInputToGrams(logWeightInput, activeWeightUnit);
             if (!(/(oz|ounce|lb|pound|kg|g\b)/i.test(logWeightInput) && grams > 0)) return null;
             return (
-              <p className="text-[11px] text-[var(--workspace-muted)]">
+              <p className={SHARED_CLASS_8}>
                 {logWeightInput.trim()} = {formatWeight(grams, activeWeightUnit)}
               </p>
             );
@@ -375,7 +419,7 @@ export function HerdCareJournal({
                 placeholder="Short note (e.g. 12-week weight check)"
                 value={logTitle}
                 onChange={(e) => setLogTitle(e.target.value)}
-                className="block w-full min-h-[44px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]"
+                className={SHARED_CLASS_3}
               />
             </label>
             {showsEnabled && !editingCareLogId && (
@@ -421,13 +465,13 @@ export function HerdCareJournal({
               placeholder="Anything else to remember"
               value={logNotes}
               onChange={(e) => setLogNotes(e.target.value)}
-              className="block w-full min-h-[44px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]"
+              className={SHARED_CLASS_3}
             />
           </label>
 
           {logType === 'Health / Vet' && (
-            <div className="p-3 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] space-y-2">
-              <div className="font-semibold text-[var(--workspace-ink)]">
+            <div className={SHARED_CLASS_5}>
+              <div className={SHARED_CLASS_6}>
                 Medication &amp; Withdrawal Details
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
@@ -437,7 +481,7 @@ export function HerdCareJournal({
                   placeholder="Medication / vaccine name"
                   value={logMedicationName}
                   onChange={(e) => setLogMedicationName(e.target.value)}
-                  className="min-h-[44px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
+                  className={SHARED_CLASS_4}
                 />
                 <input
                   type="text"
@@ -445,7 +489,7 @@ export function HerdCareJournal({
                   placeholder="Dosage (e.g. 0.5 mL)"
                   value={logDosage}
                   onChange={(e) => setLogDosage(e.target.value)}
-                  className="min-h-[44px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
+                  className={SHARED_CLASS_4}
                 />
                 <div>
                   <input
@@ -473,7 +517,7 @@ export function HerdCareJournal({
                   placeholder="Withdrawal days"
                   value={logWithdrawalDays}
                   onChange={(e) => setLogWithdrawalDays(e.target.value)}
-                  className="min-h-[44px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono tabular-nums"
+                  className={SHARED_CLASS_1}
                 />
               </div>
               {(Number(logWithdrawalDays) || 0) > 0 && (logDateIso || todayDateIso()) && (
@@ -491,8 +535,8 @@ export function HerdCareJournal({
           )}
 
           {logType === 'Health Score / BCS' && (
-            <div className="p-3 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] space-y-2">
-              <div className="font-semibold text-[var(--workspace-ink)]">
+            <div className={SHARED_CLASS_5}>
+              <div className={SHARED_CLASS_6}>
                 Body Condition &amp; Parasite Scores
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -506,7 +550,7 @@ export function HerdCareJournal({
                   placeholder="BCS (1–9 scale)"
                   value={logBodyConditionScore}
                   onChange={(e) => setLogBodyConditionScore(e.target.value)}
-                  className="min-h-[44px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono tabular-nums"
+                  className={SHARED_CLASS_1}
                 />
                 <input
                   type="number"
@@ -517,7 +561,7 @@ export function HerdCareJournal({
                   placeholder="FAMACHA eye score (1–5)"
                   value={logFamachaScore}
                   onChange={(e) => setLogFamachaScore(e.target.value)}
-                  className="min-h-[44px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono tabular-nums"
+                  className={SHARED_CLASS_1}
                 />
                 <input
                   type="number"
@@ -527,18 +571,18 @@ export function HerdCareJournal({
                   placeholder="Fecal Egg Count (EPG)"
                   value={logFecalEggCount}
                   onChange={(e) => setLogFecalEggCount(e.target.value)}
-                  className="min-h-[44px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono tabular-nums"
+                  className={SHARED_CLASS_1}
                 />
               </div>
-              <p id="care-log-bcs-scale" className="text-[11px] text-[var(--workspace-muted)]">
+              <p id="care-log-bcs-scale" className={SHARED_CLASS_8}>
                 1–9 scale: 1 = thin, 5 = ideal, 9 = obese
               </p>
             </div>
           )}
 
           {(logType === 'Ultrasound' || logType === 'Palpation') && (
-            <div className="p-3 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] space-y-2">
-              <div className="font-semibold text-[var(--workspace-ink)]">
+            <div className={SHARED_CLASS_5}>
+              <div className={SHARED_CLASS_6}>
                 {logType === 'Ultrasound' ? 'Ultrasound Scan Result' : 'Palpation Finding'}
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -548,7 +592,7 @@ export function HerdCareJournal({
                   onChange={(e) =>
                     setLogUltrasoundResult(e.target.value as UltrasoundResult)
                   }
-                  className="min-h-[44px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
+                  className={SHARED_CLASS_4}
                 >
                   {ULTRASOUND_RESULTS.map((opt) => (
                     <option key={opt.value || 'none'} value={opt.value}>
@@ -564,13 +608,13 @@ export function HerdCareJournal({
                   placeholder="Estimated offspring count (optional)"
                   value={logUltrasoundFetalCount}
                   onChange={(e) => setLogUltrasoundFetalCount(e.target.value)}
-                  className="min-h-[44px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono tabular-nums"
+                  className={SHARED_CLASS_1}
                 />
               </div>
             </div>
           )}
 
-          <div className="flex justify-end gap-2">
+          <div className="sticky l z-(--z-sticky) flex justify-end gap-3 rounded-xl bg-[var(--workspace-canvas)]/95 backdrop-blur-sm p-1 shadow-md">
             <button
               type="button"
               disabled={careLogSubmitLock.isSubmitting}
@@ -639,20 +683,26 @@ export function HerdCareJournal({
             return (
               <div
                 key={log.id}
-                className="flex items-center justify-between gap-2 py-2.5 text-xs"
+                className="clr flex items-center justify-between gap-2 py-2.5 text-xs"
               >
-                <div>
+                <div className="min-w-0 break-words">
                   <div className="font-medium">
                     {displayLogTitle}
                     {log.weightGrams > 0 && (
-                      <span className="font-mono tabular-nums text-[var(--workspace-sage)] ml-2">
-                        {formatWeight(log.weightGrams, effectiveWeightUnit)}
-                      </span>
+                      <>
+                        {' '}
+                        <span className="font-mono tabular-nums text-[var(--workspace-sage)]">
+                          {formatWeight(log.weightGrams, effectiveWeightUnit)}
+                        </span>
+                      </>
                     )}
                     {log.showLegEarned && (
-                      <span className="text-[var(--workspace-terracotta)] ml-2 font-semibold">
-                        +{formatLegCount(1)}
-                      </span>
+                      <>
+                        {' '}
+                        <span className="text-[var(--workspace-terracotta)] font-semibold">
+                          +{formatLegCount(1)}
+                        </span>
+                      </>
                     )}
                   </div>
                   <div className="text-[var(--workspace-muted)]">
@@ -666,7 +716,15 @@ export function HerdCareJournal({
                   )}
                 </div>
                 {pendingDeleteLogId === log.id ? (
-                  <div className="basis-full flex flex-wrap items-center gap-2 rounded-lg border border-[var(--workspace-danger)]/60 bg-[var(--workspace-terracotta-tint)]/40 p-2">
+                  <div
+                    onKeyDown={(event) => {
+                      if (event.key === 'Escape') {
+                        event.preventDefault();
+                        cancelCareDelete();
+                      }
+                    }}
+                    className="basis-full flex flex-wrap items-center gap-2 rounded-lg border border-[var(--workspace-danger)]/60 bg-[var(--workspace-terracotta-tint)]/40 p-2"
+                  >
                     <span role="alert" className="flex-1 min-w-[160px] text-[11px] font-medium text-[var(--workspace-danger)]">
                       Delete this {log.type.toLowerCase()} entry from {formatReadableDate(log.dateIso)}?
                       This cannot be undone.
@@ -674,23 +732,26 @@ export function HerdCareJournal({
                     <button
                       type="button"
                       onClick={() => {
+                        returnFocusAfterDeleteRef.current = false;
                         setPendingDeleteLogId(null);
                         onDeleteCareLog(log.id);
+                        logToggleRef.current?.focus();
                       }}
                       className="min-h-[44px] px-2.5 py-1 rounded-md bg-[var(--workspace-danger)] text-[var(--workspace-on-danger)] text-[11px] font-semibold"
                     >
                       Yes, delete
                     </button>
                     <button
+                      autoFocus
                       type="button"
-                      onClick={() => setPendingDeleteLogId(null)}
+                      onClick={cancelCareDelete}
                       className="min-h-[44px] px-2.5 py-1 rounded-md border border-[var(--workspace-border)] text-[11px]"
                     >
                       Keep
                     </button>
                   </div>
                 ) : (
-                  <div className="flex items-center gap-0.5 shrink-0">
+                  <div className="cla flex items-center gap-2 shrink-0">
                     {onEditCareLog && (
                       <button
                         type="button"
@@ -705,6 +766,12 @@ export function HerdCareJournal({
                       </button>
                     )}
                     <button
+                      ref={(e) => {
+                        if (e && returnFocusAfterDeleteRef.current) {
+                          returnFocusAfterDeleteRef.current = false;
+                          e.focus();
+                        }
+                      }}
                       type="button"
                       onClick={() => setPendingDeleteLogId(log.id)}
                       aria-label={`Delete ${log.type} entry from ${formatReadableDate(log.dateIso)}`}

@@ -58,23 +58,22 @@ import { usePlatformBridge } from '@app/PlatformBridgeContext';
 import { supportsPassphraseCrypto } from '../app/ports/passphraseCrypto';
 import { useAsyncKeyedLock, useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { ExportersSection } from './importExport/ExportersSection';
-import { useSyncConflictSlice } from '../hooks/workspaceStore/syncConflictSlice';
-import { useSyncStateSlice } from '../hooks/workspaceStore/syncStateSlice';
-import { useVaultSlice } from '../hooks/workspaceStore/vaultSlice';
+import { useImportExportHub } from './importExport/useImportExportHub';
 import { isAppRouteEnabled } from '@app/ModuleHider';
 import { HubHeader } from './hub/HubHeader';
 import { HubSyncPanel } from './hub/HubSyncPanel';
 import { HubBackupPanel } from './hub/HubBackupPanel';
 import { describeImportApplied, HubImportsPanel } from './hub/HubImportsPanel';
 import { RestoreResultCard } from './hub/RestoreResultCard';
-import { useHubBackupActions } from './hub/useHubBackupActions';
-import { useHubImportActions } from './hub/useHubImportActions';
+import { clearRestoreDraft, readRestoreDraft } from './hub/hubBackupImportActions';
+import type { RestoreDraft } from './hub/hubBackupActionTypes';
 import { ColdStoreModal } from './ColdStoreModal';
 import { CalendarImportModal } from './CalendarImportModal';
 import { buildCalendarImportBreedingWriter } from './calendarImportWrite';
 import type { WorkspaceStore } from '../hooks/workspaceStore/storeFacades';
 import { normalizeCalendarImportSettings } from '../domain/calendarImportSettings';
 import { isHerdRosterCsvText } from '../domain/csvExport';
+import { MAX_CSV_TEXT_BYTES, sanitizeFileName, validateUploadFileSize } from '../domain/inputSanitization';
 import { readBlobAsText } from '@utils/es2018Shims';
 import { SampleDataNudges } from './SampleDataNudges';
 
@@ -144,7 +143,7 @@ interface ImportExportHubScreenProps {
     mode: 'merge' | 'replace'
   ) => Promise<string[] | undefined>;
   onImportDeltaOperations: (ops: SyncOperation[]) => Promise<void>;
-  onBuildLocalDeltaJson: () => { filename: string; content: string };
+  onBuildLocalDeltaJson: () => { filename: string; content: string; markExported?: () => void };
   onExportSqliteBytes: () => Promise<Uint8Array | null>;
   onInspectSqliteRestoreBytes?: (
     bytes: Uint8Array,
@@ -217,43 +216,6 @@ export function ImportExportHubScreen({
   saveTask,
   deleteTasks,
 }: ImportExportHubScreenProps) {
-  const {
-    syncConflicts: syncConflictsProp,
-    resolveSyncConflict,
-    dismissSyncConflict,
-  } = useSyncConflictSlice();
-  const {
-    opfsSupported,
-    opfsVaultBackups,
-    rollingBackups,
-    coldStoreBundles,
-    onSaveManualOpfsVaultBackup,
-    onCreateVerifiedPreUpgradeBackup,
-    onRestoreOpfsVaultBackup,
-    onDeleteOpfsVaultBackup,
-    onRestoreRollingBackup,
-  } = useVaultSlice();
-  const {
-    backupStatus,
-    syncOperations,
-    backupSyncStatus,
-    pruneSyncWarning,
-    storageStatus,
-    cloudSyncState,
-    cloudSyncBusy,
-    onConnectBackupSync,
-    onReauthorizeBackupSync,
-    onDisconnectBackupSync,
-    onSyncVaultToSyncNow,
-    onDismissPruneWarning,
-    onUpdateCloudSyncSettings,
-    onConnectCloudSyncToken,
-    onDisconnectCloudSync,
-    onStartCloudSyncPkce,
-    onRunManualCloudSyncNow,
-    onResetAndRetryCloudSync,
-    onDismissCloudCircuitBreakerWarning,
-  } = useSyncStateSlice();
   const platformBridge = usePlatformBridge();
   const baseId = useId();
   const [sectionView, setSectionView] = useState<ImportExportHubSection>(initialSection);
@@ -275,6 +237,9 @@ export function ImportExportHubScreen({
   // System Backup state
   const [encryptBackupExport, setEncryptBackupExport] = useState(false);
   const [excludeSampleDataFromBackups, setExcludeSampleDataFromBackups] = useState(false);
+  // Binder pages are the slow, heavy part of a complete backup at herd scale,
+  // so including them is the keeper's per-backup choice (batch 11), on by default.
+  const [includeBindersInBackup, setIncludeBindersInBackup] = useState(true);
   const [backupExportPassphrase, setBackupExportPassphrase] = useState('');
   const [showBackupExportPassphrase, setShowBackupExportPassphrase] = useState(false);
   const [zipExportBusy, setZipExportBusy] = useState<
@@ -294,6 +259,11 @@ export function ImportExportHubScreen({
   // The restore's own summary. It lives here, not in the import panel, so the panel can unmount
   // without taking the keeper's words with it.
   const [restoreResultLines, setRestoreResultLines] = useState<string[] | null>(null);
+  const [restoreDraft, setRestoreDraft] = useState<RestoreDraft | null>(() => readRestoreDraft());
+  const discardRestoreDraft = () => {
+    clearRestoreDraft();
+    setRestoreDraft(null);
+  };
   const restoreResultRef = useRef<HTMLDivElement | null>(null);
   // The result card sits above the panels; after a restore confirm, bring it into view so the
   // keeper sees what was restored without scrolling back up.
@@ -417,8 +387,6 @@ export function ImportExportHubScreen({
   // Inside the Android/iOS wrapper the delta export shares through the native bridge rather than
   // `navigator.share`, so the shell's own share capability has to count here too.
   const nativeShareSupported = platformBridge.getCapabilities().canShareBinary;
-  const unresolvedConflicts = syncConflictsProp.filter((c) => !c.resolved);
-  const totalVaultEntries = opfsVaultBackups.length + rollingBackups.length;
 
   // Keep animal selector synced with exporter species scope
   const scopedExporterAnimals = useMemo(() => {
@@ -455,50 +423,121 @@ export function ImportExportHubScreen({
   // =========================================================================
 
   const {
-    handleDownloadRecordsCsv,
-    handleDownloadTimestampedFullBackup,
-    handleDownloadDatabaseOnlyBackup,
-    handleDownloadCompleteZip,
-    handleDownloadPhotosOnlyZip,
-    handleDownloadSqlite,
-    handleBackupArchiveUpload,
-    handleDecryptAndInspectBackup,
-    handleConfirmPendingRestore,
-    handleSqliteUpload,
-  } = useHubBackupActions({
-    activeDeviceTier,
-    activeTierPolicy,
-    allPhotos,
-    archiveExportLock,
-    backupExportPassphrase,
-    encryptBackupExport,
-    excludeSampleDataFromBackups,
-    heavyZipGate,
-    includeBinders: binderExportEnabled,
-    pendingRestoreInspection,
-    pendingRestorePassphrasePrompt,
-    restoreCommitLock,
-    setBackupError,
-    setBackupFeedback,
-    setImportError,
-    setImportFeedback,
-    onRestoreSummary: setRestoreResultLines,
-    setPendingHeavyZipExport,
-    setPendingLargeRestore,
-    setPendingRestoreInspection,
-    setPendingRestorePassphrasePrompt,
-    setRestoreInspectBusy,
-    setZipExportBusy,
-    sqliteExportLock,
-    onHydrateSnapshotForExport,
-    onInspectSqliteRestoreBytes,
-    onImportBackupArchive,
-    snapshot,
-    onImportSqliteBytes,
-    onImportJson,
-    onExportSqliteBytes,
-    recordBackupExport,
+    syncConflict: { syncConflicts: syncConflictsProp, resolveSyncConflict, dismissSyncConflict },
+    vault: {
+      opfsSupported,
+      opfsVaultBackups,
+      rollingBackups,
+      coldStoreBundles,
+      onSaveManualOpfsVaultBackup,
+      onCreateVerifiedPreUpgradeBackup,
+      onRestoreOpfsVaultBackup,
+      onDeleteOpfsVaultBackup,
+      onRestoreRollingBackup,
+    },
+    syncState: {
+      backupStatus,
+      syncOperations,
+      backupSyncStatus,
+      pruneSyncWarning,
+      storageStatus,
+      cloudSyncState,
+      cloudSyncBusy,
+      onConnectBackupSync,
+      onReauthorizeBackupSync,
+      onDisconnectBackupSync,
+      onSyncVaultToSyncNow,
+      onDismissPruneWarning,
+      onUpdateCloudSyncSettings,
+      onConnectCloudSyncToken,
+      onDisconnectCloudSync,
+      onStartCloudSyncPkce,
+      onRunManualCloudSyncNow,
+      onResetAndRetryCloudSync,
+      onDismissCloudCircuitBreakerWarning,
+    },
+    backup: {
+      handleDownloadRecordsCsv,
+      handleDownloadTimestampedFullBackup,
+      handleDownloadDatabaseOnlyBackup,
+      handleDownloadCompleteZip,
+      handleDownloadPhotosOnlyZip,
+      handleDownloadSqlite,
+      handleBackupArchiveUpload,
+      handleDecryptAndInspectBackup,
+      handleConfirmPendingRestore,
+      handleSqliteUpload,
+    },
+    imports: {
+      handleDeltaFilesUpload,
+      syncContextRef,
+      executeResumeDirectorySync,
+      handleDirectorySync,
+      handleRunExporter,
+    },
+  } = useImportExportHub({
+    backup: {
+      activeDeviceTier,
+      activeTierPolicy,
+      allPhotos,
+      archiveExportLock,
+      backupExportPassphrase,
+      encryptBackupExport,
+      excludeSampleDataFromBackups,
+      heavyZipGate,
+      includeBinders: binderExportEnabled && includeBindersInBackup,
+      pendingRestoreInspection,
+      pendingRestorePassphrasePrompt,
+      restoreCommitLock,
+      setBackupError,
+      setBackupFeedback,
+      setImportError,
+      setImportFeedback,
+      onRestoreSummary: setRestoreResultLines,
+      onRestoreDraftChange: setRestoreDraft,
+      setPendingHeavyZipExport,
+      setPendingLargeRestore,
+      setPendingRestoreInspection,
+      setPendingRestorePassphrasePrompt,
+      setRestoreInspectBusy,
+      setZipExportBusy,
+      sqliteExportLock,
+      onHydrateSnapshotForExport,
+      onInspectSqliteRestoreBytes,
+      onImportBackupArchive,
+      snapshot,
+      onImportSqliteBytes,
+      onImportJson,
+      onExportSqliteBytes,
+      recordBackupExport,
+    },
+    imports: {
+      activeDeviceTier,
+      binderIncludeArchived,
+      deltaUploadLock,
+      encryptOutgoingSync,
+      exporterActionLock,
+      exporterAnimalId,
+      exporterGenerations,
+      exporterSpeciesScope,
+      folderSyncLock,
+      resolvedBinderSpecies,
+      setExporterError,
+      setExporterFeedback,
+      setFolderSyncBusy,
+      setSyncError,
+      setSyncFeedback,
+      setSyncNeutral,
+      settings,
+      syncPassphrase,
+      onHydrateSnapshotForExport,
+      onImportDeltaOperations,
+      deviceId,
+      snapshot,
+    },
   });
+  const unresolvedConflicts = syncConflictsProp.filter((c) => !c.resolved);
+  const totalVaultEntries = opfsVaultBackups.length + rollingBackups.length;
   const incomingUploadRef = useRef({
     archive: handleBackupArchiveUpload,
     sqlite: handleSqliteUpload,
@@ -523,37 +562,6 @@ export function ImportExportHubScreen({
     });
   }, []);
 
-  const {
-    handleDeltaFilesUpload,
-    syncContextRef,
-    executeResumeDirectorySync,
-    handleDirectorySync,
-    handleRunExporter,
-  } = useHubImportActions({
-    activeDeviceTier,
-    binderIncludeArchived,
-    deltaUploadLock,
-    encryptOutgoingSync,
-    exporterActionLock,
-    exporterAnimalId,
-    exporterGenerations,
-    exporterSpeciesScope,
-    folderSyncLock,
-    resolvedBinderSpecies,
-    setExporterError,
-    setExporterFeedback,
-    setFolderSyncBusy,
-    setSyncError,
-    setSyncFeedback,
-    setSyncNeutral,
-    settings,
-    syncOperations,
-    syncPassphrase,
-    onHydrateSnapshotForExport,
-    onImportDeltaOperations,
-    deviceId,
-    snapshot,
-  });
   // The restore door's refusal belongs to its own attempt: a file picked for the external importer
   // starts a new one, and a finished external import answers with its own sentence and counts.
   const handleExternalImportAttempted = () => {
@@ -569,6 +577,17 @@ export function ImportExportHubScreen({
   const handleNativeCsvFilePicked = async (file: File | undefined) => {
     if (!file) return;
     handleExternalImportAttempted();
+    const safeName = sanitizeFileName(file.name);
+    const sizeCheck = validateUploadFileSize(
+      safeName,
+      file.size,
+      MAX_CSV_TEXT_BYTES,
+      'an import table / pedigree file'
+    );
+    if (!sizeCheck.ok) {
+      setImportError(sizeCheck.error);
+      return;
+    }
     let isOwnRoster = false;
     try {
       isOwnRoster = isHerdRosterCsvText(await readBlobAsText(file));
@@ -577,13 +596,13 @@ export function ImportExportHubScreen({
     }
     if (!isOwnRoster) {
       setImportError(
-        `"${file.name}" belongs in section 2B below if it is the 15-column starter template or another program's spreadsheet. Import Herd (.CSV) in 2A takes only the 41-column Herd export this app writes in 01 · System Backup. Nothing in your records was changed.`
+        `"${safeName}" belongs in section 2B below if it is the 15-column starter template or another program's spreadsheet. Import Herd (.CSV) in 2A takes only the 41-column Herd export this app writes in 01 · System Backup. Nothing in your records was changed.`
       );
       return;
     }
     nativeCsvSeedSeqRef.current += 1;
     setNativeCsvSeed({
-      key: `native-roster-csv-${nativeCsvSeedSeqRef.current}-${file.name}`,
+      key: `native-roster-csv-${nativeCsvSeedSeqRef.current}-${safeName}`,
       file,
     });
     if (typeof document !== 'undefined') {
@@ -752,7 +771,9 @@ export function ImportExportHubScreen({
           cryptoSupported,
           encryptBackupExport,
           excludeSampleDataFromBackups,
-          binderExportEnabled,
+          binderExportEnabled: binderExportEnabled && includeBindersInBackup,
+          includeBindersInBackup,
+          setIncludeBindersInBackup,
           handleDownloadRecordsCsv,
           handleDownloadCompleteZip,
           handleDownloadDatabaseOnlyBackup,
@@ -821,6 +842,8 @@ export function ImportExportHubScreen({
           pendingLargeRestore,
           pendingRestoreInspection,
           pendingRestorePassphrasePrompt,
+          restoreDraft,
+          onDiscardRestoreDraft: discardRestoreDraft,
           platformImporterIds,
           replaceFileRef,
           restoreCommitLock,
@@ -839,6 +862,10 @@ export function ImportExportHubScreen({
           onExternalImportCommitted: handleExternalImportCommitted,
           snapshot,
           onOpenCalendarImport: () => setShowCalendarImport(true),
+          onOpenBackupSection: () => {
+            setSectionView('backup');
+            sectionPanelRef.current?.scrollIntoView?.({ block: 'start' });
+          },
         }}
       />
       {/* =================================================================== */}

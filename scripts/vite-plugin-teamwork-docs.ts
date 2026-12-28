@@ -20,7 +20,7 @@
  * Markdown assets outside the service-worker precache glob (`**\/*.{js,css,html,ico,png,svg,wasm,
  * woff,woff2}`), so no bundle or precache number moves. The keeper build omits them with Admin.
  */
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import type { Plugin } from 'vite';
 import { hiddenModuleIdsForBuild, isRouteVisibleWithHidden } from '../src/app/moduleHiderIds.ts';
@@ -33,10 +33,18 @@ const TEAMWORK_DOC_FILES: readonly { readonly id: string; readonly source: strin
   { id: 'LANDED', source: 'src/app/adminDocs/team/LANDED.md' },
 ];
 
-function readTeamworkDocs(root: string): Record<string, string> {
+function readTeamworkDocs(
+  root: string,
+  warnMissing: (source: string) => void
+): Record<string, string> {
   const docs: Record<string, string> = {};
   for (const file of TEAMWORK_DOC_FILES) {
-    docs[file.id] = readFileSync(path.join(root, ...file.source.split('/')), 'utf8');
+    const fullPath = path.join(root, ...file.source.split('/'));
+    if (!existsSync(fullPath)) {
+      warnMissing(file.source);
+      continue;
+    }
+    docs[file.id] = readFileSync(fullPath, 'utf8');
   }
   return docs;
 }
@@ -51,6 +59,13 @@ function readTeamworkDocs(root: string): Record<string, string> {
 export function teamworkDocsPlugin(options: { devPreview?: boolean } = {}): Plugin {
   let root = process.cwd();
   const devPreview = options.devPreview === true;
+  const warnedMissing = new Set<string>();
+  /** Prints one plain warning per missing file; a missing team doc never stops the build or dev server. */
+  const warnMissing = (source: string): void => {
+    if (warnedMissing.has(source)) return;
+    warnedMissing.add(source);
+    console.warn(`[teamwork-docs] Missing team doc ${source}. Skipping it in this build.`);
+  };
   return {
     name: 'teamwork-docs',
     configResolved(config) {
@@ -71,18 +86,28 @@ export function teamworkDocsPlugin(options: { devPreview?: boolean } = {}): Plug
           next();
           return;
         }
+        const fullPath = path.join(root, ...file.source.split('/'));
+        if (!existsSync(fullPath)) {
+          warnMissing(file.source);
+          res.statusCode = 404;
+          res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+          res.setHeader('Cache-Control', 'no-store, max-age=0');
+          res.end('This file is not included in this build.\n');
+          return;
+        }
         res.statusCode = 200;
         res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
         res.setHeader('Cache-Control', 'no-store, max-age=0');
-        res.end(readFileSync(path.join(root, ...file.source.split('/')), 'utf8'));
+        res.end(readFileSync(fullPath, 'utf8'));
       });
     },
     generateBundle() {
       const auditBuild = process.env.PEDIGREE_HIDDEN_AUDIT === '1';
       const hiddenIds = hiddenModuleIdsForBuild(auditBuild, devPreview);
       if (!isRouteVisibleWithHidden(hiddenIds, 'admin')) return;
-      const docs = readTeamworkDocs(root);
+      const docs = readTeamworkDocs(root, warnMissing);
       for (const file of TEAMWORK_DOC_FILES) {
+        if (!(file.id in docs)) continue;
         this.emitFile({
           type: 'asset',
           fileName: `assets/teamwork/${file.id}.md`,

@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { renderHook } from '@testing-library/react';
 import type { Animal, WorkspaceSnapshot, WorkspaceTask, BreedingRecord } from '../../domain/models';
 import type { BreedingDeps } from '../workspaceStore/useBreeding';
+import { PENDING_KEEPER_ACTION_STORAGE_KEY } from '../workspaceStore/pendingKeeperAction';
 import { planKindlingImport } from '../../domain/importers/kindlingCsvImport';
 import {
   countHerdFilterTabCounts,
@@ -159,6 +160,66 @@ describe('logBreedingAction', () => {
     expect(deps.reloadFromAdapter).not.toHaveBeenCalled();
   });
 
+  it('TAB-CLOSE-FORM-NO-MARK-1: writes a pending save mark while logging a pairing and clears it after', async () => {
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const deps = makeDeps();
+    deps.adapter.saveBreeding = vi.fn(() => gate);
+    window.localStorage.clear();
+
+    const saving = logBreedingAction(deps, {
+      sire,
+      dam,
+      bredDateIso: '2026-02-01',
+      status: 'Bred',
+      notes: '',
+      autoScheduleChores: false,
+    });
+    await vi.waitFor(() => expect(deps.adapter.saveBreeding).toHaveBeenCalled());
+
+    const raw = window.localStorage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY);
+    expect(raw).toBeTruthy();
+    expect(JSON.parse(raw ?? '{}')).toMatchObject({ v: 1, action: 'save' });
+    expect(typeof JSON.parse(raw ?? '{}').tabId).toBe('string');
+
+    release();
+    await expect(saving).resolves.toBe(true);
+    expect(window.localStorage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY)).toBeNull();
+  });
+
+  it('TAB-CLOSE-FORM-NO-MARK-1: writes a pending save mark while editing a pairing and clears it after', async () => {
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const deps = makeDeps();
+    deps.adapter.saveBreeding = vi.fn(() => gate);
+    window.localStorage.clear();
+
+    const saving = logBreedingAction(deps, {
+      sire,
+      dam,
+      bredDateIso: '2026-02-01',
+      status: 'Bred',
+      notes: 'Edited pairing',
+      autoScheduleChores: false,
+      editBreeding: breeding(),
+      editBreedingBaseRev: 1,
+    });
+    await vi.waitFor(() => expect(deps.adapter.saveBreeding).toHaveBeenCalled());
+
+    const raw = window.localStorage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY);
+    expect(raw).toBeTruthy();
+    expect(JSON.parse(raw ?? '{}')).toMatchObject({ v: 1, action: 'save' });
+    expect(typeof JSON.parse(raw ?? '{}').tabId).toBe('string');
+
+    release();
+    await expect(saving).resolves.toBe(true);
+    expect(window.localStorage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY)).toBeNull();
+  });
+
   it('quick-adds a missing dam when only her name is given', async () => {
     const deps = makeDeps();
     const ok = await logBreedingAction(deps, {
@@ -212,6 +273,30 @@ describe('logBreedingAction', () => {
     expect(parents[0].name).toBe('New Buck');
     expect(parents[0].needsAttention).toBe(true);
     expect(deps.notify).toHaveBeenCalledWith(expect.stringContaining('New Buck'));
+  });
+
+  it('refuses a pairing when a chosen sire or dam is gone from the fresh snapshot', async () => {
+    for (const [label, presentAnimals] of [
+      ['sire', [dam]],
+      ['dam', [sire]],
+    ] as const) {
+      const deps = makeDeps({ animals: [...presentAnimals] });
+      const ok = await logBreedingAction(deps, {
+        sire,
+        dam,
+        bredDateIso: '2026-02-01',
+        status: 'Bred',
+        notes: '',
+        autoScheduleChores: true,
+      });
+      expect(ok, label).toBe(false);
+      expect(deps.adapter.saveBreeding, label).not.toHaveBeenCalled();
+      expect(deps.adapter.saveAnimalsBatch, label).not.toHaveBeenCalled();
+      expect(deps.adapter.saveTasksBatch, label).not.toHaveBeenCalled();
+      expect(deps.recordOutboxOps, label).not.toHaveBeenCalled();
+      expect(deps.reloadFromAdapter, label).not.toHaveBeenCalled();
+      expect(deps.notify, label).not.toHaveBeenCalled();
+    }
   });
 });
 
@@ -711,6 +796,30 @@ describe('completeBreedingTaskWithOutcomeAction', () => {
       .calls[0][0] as BreedingRecord;
     expect(saved.status).toBe('Palpated Positive');
     expect(saved._rev).toBe(2);
+  });
+
+  it('defaults a palpation date to the keeper local day near a UTC day boundary', async () => {
+    const prevTz = process.env.TZ;
+    process.env.TZ = 'America/Chicago';
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date('2026-12-27T02:00:00.000Z'));
+      const deps = makeDeps();
+      (deps.nowIsoUtc as unknown as ReturnType<typeof vi.fn>).mockImplementation(() =>
+        new Date().toISOString()
+      );
+      const ok = await completeBreedingTaskWithOutcomeAction(deps, task(), {
+        kind: 'palpated_positive',
+      });
+      expect(ok).toBe(true);
+      const saved = (deps.adapter.saveBreeding as unknown as ReturnType<typeof vi.fn>).mock
+        .calls[0][0] as BreedingRecord;
+      expect(saved.palpationDateIso).toBe('2026-12-26');
+    } finally {
+      vi.useRealTimers();
+      if (prevTz === undefined) delete process.env.TZ;
+      else process.env.TZ = prevTz;
+    }
   });
 
   it('saves a palpation result with its date and promotes Probably pregnant', async () => {
@@ -1235,7 +1344,8 @@ describe('useBreeding — saveImportedBreedings', () => {
 describe('kindling CSV import', () => {
   const HEADER =
     'Species,Sire,Dam,Bred_Date,Due_Date,Kindled_Date,Status,Live_Born,Stillborn,Fostered,Weaned,Notes';
-  const stamp = { nowIso: '2026-12-12T00:00:00.000Z', newId: () => `rec-${Math.random().toString(36).slice(2)}` };
+  let nextId = 0;
+  const stamp = { nowIso: '2026-12-12T00:00:00.000Z', newId: () => `rec-${(nextId += 1)}` };
 
   it('imports a two-row file once, and says the same rows are already here the second time', async () => {
     const deps = makeDeps();

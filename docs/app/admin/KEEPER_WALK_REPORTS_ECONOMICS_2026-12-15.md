@@ -106,7 +106,7 @@ item was written red-first and checked in the browser at both widths.
    `src/components/economics/EconomicsModals.tsx:325-343` also maps all `youthProjectBooks`
    without filtering by `youth-4h-books` / `youth-ffa-books`, so saved books from a hidden
    organisation would still be listed. Hiding the field or filtering its options changes data
-   entry behaviour, so it is an owner register row, not a silent change.
+   entry behaviour, so it is a human queue row, not a silent change.
 
 9. **OPEN — A failed Mileage `Export Tax CSV` shows the global background-task alert instead of an
    inline action notice.** Screen: Economics → Mileage & Tax Log → `Export Tax CSV`, at 390
@@ -126,7 +126,7 @@ item was written red-first and checked in the browser at both widths.
     the youth modules are hidden.** Screen: Rabbit hub, 390 and 1280 (observed when opening
     Economics from the hub: `Economics & 4-H Ledger · 4 ledger · 1 yield · 0 4-H`). The dashboard
     card is outside the two screen files this walk could edit; gating the 4-H word and count on
-    `youth-4h-books` / `youth-ffa-books` is an owner register row.
+    `youth-4h-books` / `youth-ffa-books` is a human queue row.
 
 12. **OPEN — Empty Reports use one generic sentence, including for hidden-module reports.**
     Screen: Reports → Roster with no animals (`12` at 1280, `13` at 390) and Youth report (`59`).
@@ -188,47 +188,47 @@ All 70 PNGs are under
 The key frames:
 
 - Empty and setup: [`00`–`13`](../../agent/state/reports-economics-walk-2026-12-15/) (onboarding, Reports
-  off/on, empty Reports and Roster); [`36`](../../agent/state/reports-economics-walk-2026-12-15/36-economics-empty-390.webp),
-  [`37`](../../agent/state/reports-economics-walk-2026-12-15/37-economics-empty-1280.webp) (empty
-  Economics before header fix); [`38`](../../agent/state/reports-economics-walk-2026-12-15/38-ledger-entry-modal-empty-390.webp)
-  (ledger modal hidden 4-H field); [`45`](../../agent/state/reports-economics-walk-2026-12-15/45-processing-empty-390.webp),
-  [`46`](../../agent/state/reports-economics-walk-2026-12-15/46-processing-empty-1280.webp),
-  [`51`](../../agent/state/reports-economics-walk-2026-12-15/51-mileage-empty-390.webp),
-  [`52`](../../agent/state/reports-economics-walk-2026-12-15/52-mileage-empty-1280.webp).
-- Populated Reports: [`28`](../../agent/state/reports-economics-walk-2026-12-15/28-reports-populated-catalog-390.webp),
-  [`29`](../../agent/state/reports-economics-walk-2026-12-15/29-roster-populated-390.webp),
-  [`32`](../../agent/state/reports-economics-walk-2026-12-15/32-roster-populated-1280.webp),
-  [`30`](../../agent/state/reports-economics-walk-2026-12-15/30-roster-search-pebble-390.webp),
-  [`31`](../../agent/state/reports-economics-walk-2026-12-15/31-print-preview-search-390.webp),
-  [`33`](../../agent/state/reports-economics-walk-2026-12-15/33-breeding-history-1280.webp),
-  [`34`](../../agent/state/reports-economics-walk-2026-12-15/34-litter-survival-1280.webp),
-  [`35`](../../agent/state/reports-economics-walk-2026-12-15/35-medicine-report-1280.webp),
-  [`57`](../../agent/state/reports-economics-walk-2026-12-15/57-reports-economics-pnl-1280.webp),
-  [`58`](../../agent/state/reports-economics-walk-2026-12-15/58-reports-meat-pelt-1280.webp),
-  [`59`](../../agent/state/reports-economics-walk-2026-12-15/59-reports-youth-hidden-module-1280.webp).
-- Before fixes: [`43`](../../agent/state/reports-economics-walk-2026-12-15/43-economics-date-filter-receipt-count-bug-390.webp),
-  [`44`](../../agent/state/reports-economics-walk-2026-12-15/44-economics-date-filter-receipt-count-bug-1280.webp)
-  (receipt count 1 in a no-receipt window); [`60`](../../agent/state/reports-economics-walk-2026-12-15/60-reports-download-csv-silent-failure-390.webp)
-  (no error after CSV failure); [`61`](../../agent/state/reports-economics-walk-2026-12-15/61-mileage-export-silent-failure-390.webp)
+  off/on, empty Reports and Roster); `36`,
+  `37` (empty
+  Economics before header fix); `38`
+  (ledger modal hidden 4-H field); `45`,
+  `46`,
+  `51`,
+  `52`.
+- Populated Reports: `28`,
+  `29`,
+  `32`,
+  `30`,
+  `31`,
+  `33`,
+  `34`,
+  `35`,
+  `57`,
+  `58`,
+  `59`.
+- Before fixes: `43`,
+  `44`
+  (receipt count 1 in a no-receipt window); `60`
+  (no error after CSV failure); `61`
   (generic background-task alert).
-- Populated Economics: [`40`](../../agent/state/reports-economics-walk-2026-12-15/40-economics-populated-ledger-390.webp),
-  [`42`](../../agent/state/reports-economics-walk-2026-12-15/42-ledger-edit-receipt-390.webp),
-  [`49`](../../agent/state/reports-economics-walk-2026-12-15/49-processing-populated-390.webp),
-  [`50`](../../agent/state/reports-economics-walk-2026-12-15/50-economics-ledger-with-processing-390.webp),
-  [`55`](../../agent/state/reports-economics-walk-2026-12-15/55-mileage-populated-390.webp),
-  [`56`](../../agent/state/reports-economics-walk-2026-12-15/56-mileage-annual-report-390.webp).
+- Populated Economics: `40`,
+  `42`,
+  `49`,
+  `50`,
+  `55`,
+  `56`.
 - After fixes (390 × 844 then 1280 × 900):
-  [`70`](../../agent/state/reports-economics-walk-2026-12-15/70-reports-unit-search-footer-fixed-390.webp)
-  (unit and search), [`78`](../../agent/state/reports-economics-walk-2026-12-15/78-reports-search-footer-fixed-390.webp)
-  (search footer), [`71`](../../agent/state/reports-economics-walk-2026-12-15/71-reports-csv-error-visible-fixed-390.webp)
-  (CSV error alert), [`72`](../../agent/state/reports-economics-walk-2026-12-15/72-reports-unit-search-footer-fixed-1280.webp),
-  [`73`](../../agent/state/reports-economics-walk-2026-12-15/73-reports-csv-error-visible-fixed-1280.webp),
-  [`74`](../../agent/state/reports-economics-walk-2026-12-15/74-economics-header-fixed-390.webp),
-  [`75`](../../agent/state/reports-economics-walk-2026-12-15/75-economics-date-filter-receipts-fixed-390.webp),
-  [`76`](../../agent/state/reports-economics-walk-2026-12-15/76-economics-header-fixed-1280.webp),
-  [`77`](../../agent/state/reports-economics-walk-2026-12-15/77-economics-date-filter-receipts-fixed-1280.webp).
+  `70`
+  (unit and search), `78`
+  (search footer), `71`
+  (CSV error alert), `72`,
+  `73`,
+  `74`,
+  `75`,
+  `76`,
+  `77`.
 
-### Owner register rows
+### Human queue rows
 
 1. Reports catalogue hidden-module policy (finding 7): filter or keep the 28-report catalogue
    when `economics`, `crm`, `youth-4h-books`, `youth-ffa-books` or `calendar` are off; reword

@@ -10,6 +10,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { hasWorkspaceDataToProtect } from '../domain/backupStatus';
+import { setFormDraftStorageFullHandler } from '../domain/models/helpers';
 import { getTierStoragePolicy } from '../domain/deviceCapability';
 import {
   WorkspaceSnapshot,
@@ -17,25 +18,20 @@ import {
   nowEpochMs,
   nowIsoUtc,
   setCoreClockSkewMs,
-  setCoreLastKnownGoodMs,
 } from '../domain/models';
-import type {
-  DiagnosticQuotaOperationKind,
-  StorageQuotaEvaluationResult,
-} from '../domain/developmentGuardrails';
 import type { IPlatformBridge, PlatformContainerInfo } from '@engine/bridge/index';
 import type { IStorageAdapter } from '@engine/storage/storageAdapter.interface';
 import { isQuotaExceededError } from '@engine/storage/browserProbes';
 import { runTrackedTx } from '@engine/storage/trackedTransaction';
 import { logDiagnosticEvent } from './crashLogger';
 import { detectCurrentDeviceCapability } from './deviceCapabilityDetector';
-import { isOpfsSupported } from '@engine/storage/opfsStream';
 import { stripPhotoDataUrlsFromSnapshot } from './photoHydration';
 import {
   getSafeIndexedDb,
   getSafeLocalStorage,
   getSafeStorageManager,
   trackActiveIdbConnection,
+  isVersionError,
   triggerIndexedDbOpfsDump,
 } from './storageProbes';
 import { scopeStorageKey } from './storageNamespace';
@@ -59,20 +55,63 @@ export const STORAGE_FULL_BANNER_MESSAGE =
   "This app's storage in this browser is full. Free some space, or export a backup first.";
 /** Scoped marker that lets the known full state survive a reload without ever throwing. */
 export const STORAGE_FULL_MARKER_KEY = scopeStorageKey('sf');
+const STORAGE_FULL_DISMISSED_KEY = scopeStorageKey('sf-d');
+
+type PersistenceFailureReporter = (
+  actionLabel: string,
+  err: unknown,
+  options?: { partial?: boolean }
+) => void;
+
+let persistenceFailureReporter: PersistenceFailureReporter | null = null;
+let storageFullClearedHandler: (() => void) | null = null;
+
+/** Registers the one store path that shows failure sentences and clears the live full banner. */
+export function setStorageWriteHandlers(
+  reporter: PersistenceFailureReporter | null,
+  clearer: (() => void) | null
+): void {
+  persistenceFailureReporter = reporter;
+  storageFullClearedHandler = clearer;
+}
+
+/** Sends a storage write failure through the existing `reportPersistenceFailure` path. */
+export function reportStorageWriteFailure(actionLabel: string, err: unknown): void {
+  if (persistenceFailureReporter) persistenceFailureReporter(actionLabel, err);
+  else if (isQuotaExceededError(err)) writeStorageFullKnown();
+}
 
 /** Reads the persisted full-storage marker; blocked storage reads false and never throws. */
 export function readStorageFullKnown(): boolean {
   return readStored(STORAGE_FULL_MARKER_KEY) === '1';
 }
 
-/** Persists the full-storage marker; blocked storage writes are swallowed and still notify. */
-export function writeStorageFullKnown(): void {
-  writeStored(STORAGE_FULL_MARKER_KEY, '1');
+/** True when the keeper dismissed this full-storage event; the marker stays written. */
+export function isStorageFullBannerDismissed(): boolean {
+  return readStorageFullKnown() && readStored(STORAGE_FULL_DISMISSED_KEY) === '1';
 }
 
-/** Clears the persisted full-storage marker after a successful save or import commit. */
+/** Hides the full banner for the current full-store event across reloads. */
+export function dismissStorageFullBanner(): void {
+  writeStored(STORAGE_FULL_DISMISSED_KEY, '1');
+}
+
+/** Persists the full-storage marker for a new full-store event; blocked writes are swallowed. */
+export function writeStorageFullKnown(): void {
+  writeStored(STORAGE_FULL_MARKER_KEY, '1');
+  writeStored(STORAGE_FULL_DISMISSED_KEY);
+}
+
+// Form drafts live in the domain layer; register their quota and success bridges when storage loads.
+setFormDraftStorageFullHandler((err) =>
+  err === null ? clearStorageFullKnown() : reportStorageWriteFailure('save draft', err)
+);
+
+/** Clears the persisted full-storage marker after any successful write or commit. */
 export function clearStorageFullKnown(): void {
   writeStored(STORAGE_FULL_MARKER_KEY);
+  writeStored(STORAGE_FULL_DISMISSED_KEY);
+  storageFullClearedHandler?.();
 }
 
 /**
@@ -271,11 +310,15 @@ export function checkStorageStatus(): Promise<StorageProtectionStatus> {
 }
 
 
-function openRollingIdb(): Promise<IDBDatabase> {
-  return openRollingIdbNamed(ROLLING_IDB_NAME);
+function openRollingIdb(options?: { createIfMissing?: boolean }): Promise<IDBDatabase> {
+  return openRollingIdbNamed(ROLLING_IDB_NAME, options);
 }
 
-function openRollingIdbNamed(dbName: string): Promise<IDBDatabase> {
+function openRollingIdbNamed(
+  dbName: string,
+  options: { createIfMissing?: boolean } = {}
+): Promise<IDBDatabase> {
+  const createIfMissing = options.createIfMissing !== false;
   return new Promise((resolve, reject) => {
     const idb = getSafeIndexedDb();
     if (!idb) {
@@ -304,6 +347,16 @@ function openRollingIdbNamed(dbName: string): Promise<IDBDatabase> {
     try {
       const req = idb.open(dbName, 1);
       req.onupgradeneeded = () => {
+        if (!createIfMissing) {
+          // Read-only callers never create the rolling store just to find it empty.
+          try {
+            req.transaction?.abort();
+          } catch {
+            // The rejection below is the answer; a failed abort changes nothing.
+          }
+          rejectRollingBackupDb(new Error('Rolling backup store is absent.'));
+          return;
+        }
         try {
           const db = req.result;
           if (!db.objectStoreNames.contains(ROLLING_STORE_NAME)) {
@@ -340,7 +393,7 @@ function openRollingIdbNamed(dbName: string): Promise<IDBDatabase> {
       };
       req.onerror = () => {
         const err = req.error;
-        if (err && (err.name === 'VersionError' || /version/i.test(String(err.message || '')))) {
+        if (isVersionError(err)) {
           triggerIndexedDbOpfsDump(
             ROLLING_IDB_NAME,
             'Rolling backup IndexedDB VersionError'
@@ -447,6 +500,7 @@ export async function saveRollingSnapshotBackup(
     }
     return true;
   } catch (err) {
+    if (isQuotaExceededError(err)) reportStorageWriteFailure('save backup', err);
     logDiagnosticEvent({
       level: 'warn',
       category: isQuotaExceededError(err) ? 'memory' : 'storage',
@@ -458,10 +512,12 @@ export async function saveRollingSnapshotBackup(
 }
 
 /** Lists rolling backups, newest first. */
-export async function listRollingSnapshotBackups(): Promise<RollingBackupMeta[]> {
+export async function listRollingSnapshotBackups(
+  options: { createIfMissing?: boolean } = {}
+): Promise<RollingBackupMeta[]> {
   if (!getSafeIndexedDb()) return [];
   try {
-    const db = await openRollingIdb();
+    const db = await openRollingIdb(options);
     const untrackDb = trackActiveIdbConnection(db);
     try {
       return await runTrackedTx<RollingBackupMeta[]>(
@@ -519,11 +575,12 @@ export async function listRollingSnapshotBackups(): Promise<RollingBackupMeta[]>
 
 /** Loads one rolling backup by key, or `null` when it is gone. */
 export async function loadRollingSnapshotBackup(
-  key: string
+  key: string,
+  options: { createIfMissing?: boolean } = {}
 ): Promise<WorkspaceSnapshot | null> {
   if (!getSafeIndexedDb()) return null;
   try {
-    const db = await openRollingIdb();
+    const db = await openRollingIdb(options);
     const untrackDb = trackActiveIdbConnection(db);
     try {
       return await runTrackedTx<WorkspaceSnapshot | null>(
@@ -615,9 +672,11 @@ export async function deleteRollingSnapshotBackup(key: string): Promise<boolean>
 const MANUAL_OFFLINE_STORAGE_KEY = scopeStorageKey('pedigree_manual_offline_v1');
 /** Skew above this is surfaced to the user as a clock warning. */
 export const CLOCK_DRIFT_WARNING_THRESHOLD_MS = 5 * 60_000; // 5 minutes
+/** Device clocks off by more than this get the keeper clock-wrong warning on the first screen. */
+export const CLOCK_WRONG_WARNING_THRESHOLD_MS = 60 * 60_000; // 1 hour
 
 /** Why the app considers itself online or offline. */
-export type ConnectivityReason =
+type ConnectivityReason =
   | 'online'
   | 'manual_offline'
   | 'navigator_offline'
@@ -658,6 +717,7 @@ function writeStored(key: string, value?: string): void {
   }
 }
 
+let manualOfflineControllerHookAttached = false;
 let manualOfflineState: boolean = readStored(MANUAL_OFFLINE_STORAGE_KEY) === 'true';
 notifyServiceWorkerManualOffline(manualOfflineState);
 let probeStatusState: ConnectivityStatusSnapshot['probeStatus'] = 'idle';
@@ -667,20 +727,6 @@ let lastProbeAtIsoState: string | null = null;
 // change or a long sleep. The next server Date header measures it fresh.
 let clockSkewMsState: number | null = null;
 setCoreClockSkewMs(clockSkewMsState);
-
-const LAST_KNOWN_GOOD_STORAGE_KEY = scopeStorageKey('pedigree_last_known_good_ms_v1');
-
-// The latest server time seen from an accepted response survives a reload, so an offline load can
-// still tell that a device clock is ahead of the last moment the app knew to be good. A first boot
-// with no stored reading keeps its own start time as the last moment it knew to be good.
-let lastKnownGoodMsState: number | null = Date.now();
-{
-  const raw = readStored(LAST_KNOWN_GOOD_STORAGE_KEY);
-  const ms = Number(raw);
-  if (raw && ms > 0 && isFinite(ms)) lastKnownGoodMsState = ms;
-  else writeStored(LAST_KNOWN_GOOD_STORAGE_KEY, `${lastKnownGoodMsState}`);
-}
-setCoreLastKnownGoodMs(lastKnownGoodMsState);
 
 const connectivityListeners = new Set<() => void>();
 let browserConnectivityHooksAttached = false;
@@ -742,11 +788,6 @@ export function recordServerDateHeaderSkew(
   const skewMs = parsedServerMs - localNowMs;
   clockSkewMsState = skewMs;
   setCoreClockSkewMs(skewMs);
-  if (!lastKnownGoodMsState || parsedServerMs > lastKnownGoodMsState) {
-    lastKnownGoodMsState = parsedServerMs;
-    setCoreLastKnownGoodMs(parsedServerMs);
-    writeStored(LAST_KNOWN_GOOD_STORAGE_KEY, `${parsedServerMs}`);
-  }
   notifyConnectivityListeners();
   return skewMs;
 }
@@ -844,8 +885,17 @@ export function markNetworkUnreachable(): void {
 
 /** Tells the controlling service worker whether Manual Offline Mode is on (OFFLINE-NET-1). */
 function notifyServiceWorkerManualOffline(enabled: boolean): void {
-  const sw = navigator.serviceWorker;
-  if (sw?.controller) sw.controller.postMessage({ type: 'OFFLINE', on: enabled });
+  const sw = typeof navigator !== 'undefined' ? navigator.serviceWorker : undefined;
+  if (!sw) return;
+  // A toggle with no controller yet must not be dropped: re-send once the worker claims
+  // the page (Helium 7-7).
+  if (!manualOfflineControllerHookAttached && typeof sw.addEventListener === 'function') {
+    manualOfflineControllerHookAttached = true;
+    sw.addEventListener('controllerchange', () => {
+      notifyServiceWorkerManualOffline(manualOfflineState);
+    });
+  }
+  if (sw.controller) sw.controller.postMessage({ type: 'OFFLINE', on: enabled });
 }
 
 /** Toggles manual offline mode for the session and notifies subscribers. */
@@ -874,11 +924,8 @@ export function resetConnectivityStateForTests(): void {
   lastProbeAtIsoState = null;
   clockSkewMsState = null;
   setCoreClockSkewMs(0);
-  lastKnownGoodMsState = null;
-  setCoreLastKnownGoodMs(null);
   connectivityListeners.clear();
   writeStored(MANUAL_OFFLINE_STORAGE_KEY);
-  writeStored(LAST_KNOWN_GOOD_STORAGE_KEY);
 }
 
 /** Actively probes connectivity with a bounded request, honouring manual offline. */
@@ -1173,46 +1220,8 @@ export function usePWAInstall() {
   };
 }
 
-/** Quota preflight result with the operation label and verdict. */
-export interface DiagnosticQuotaPreflightResult extends StorageQuotaEvaluationResult {
-  statusSnapshot: StorageProtectionStatus;
-}
+// One probe at start and on every reload: a warm cached app behind a sign-in portal
+// marks the network unreachable and shows the banner without the keeper doing anything.
+if (import.meta.env.MODE !== 'test' && !manualOfflineState) void probeNetworkConnectivity();
 
-/**
- * Checks OPFS availability and IndexedDB/StorageManager quota headroom before running
- * heavy diagnostic ZIP dumps, photo re-optimization, or cache clearing / DB rebuilds.
- */
-export async function verifyStorageQuotaForDiagnosticAction(options: {
-  operation: DiagnosticQuotaOperationKind;
-  operationLabel: string;
-  estimatedRequiredBytes: number;
-  requiresOpfsPreferred?: boolean;
-}): Promise<DiagnosticQuotaPreflightResult> {
-  const [{ evaluateStorageQuotaForOperation }, statusSnapshot] = await Promise.all([
-    import('../domain/developmentGuardrails'),
-    checkStorageStatus(),
-  ]);
-  const opfsSupported = isOpfsSupported();
-  const evalResult = evaluateStorageQuotaForOperation({
-    operation: options.operation,
-    operationLabel: options.operationLabel,
-    estimatedRequiredBytes: options.estimatedRequiredBytes,
-    storageStatus: statusSnapshot,
-    opfsSupported,
-    requiresOpfsPreferred: options.requiresOpfsPreferred,
-  });
-
-  if (evalResult.level !== 'ok') {
-    logDiagnosticEvent({
-      level: evalResult.level === 'blocked' ? 'error' : 'warn',
-      category: 'storage',
-      message: `${evalResult.headline}: ${evalResult.detail}`,
-    });
-  }
-
-  return {
-    ...evalResult,
-    statusSnapshot,
-  };
-}
 

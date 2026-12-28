@@ -110,13 +110,53 @@ describe('completeReservationSaleAction', () => {
       completeReservationSaleAction(deps, { reservationId: 'res-1', recordLedgerIncome: true })
     ).resolves.toBe(false);
 
-    expect(deps.reportPersistenceFailure).toHaveBeenCalledWith(
-      'complete sale AGR-7',
-      expect.any(Error)
-    );
+    expect(deps.notify).toHaveBeenCalledWith(expect.stringContaining('partly saved'));
     expect(deps.recordOutboxOps).not.toHaveBeenCalled();
-    expect(deps.notify).not.toHaveBeenCalled();
     expect(calls).not.toContain('outbox');
+  });
+
+  it('9.4: refuses completed/cancelled reservations (double-submit)', async () => {
+    for (const status of ['Picked Up / Completed', 'Cancelled']) {
+      const snap = snapshotOf();
+      (snap.animalReservations![0] as { status: string }).status = status;
+      const { deps, adapter } = makeDeps({ snapshotRef: { current: snap } });
+      await expect(completeReservationSaleAction(deps,
+        { reservationId: 'res-1', recordLedgerIncome: true })).resolves.toBe(false);
+      expect(adapter.saveLedgerEntry).not.toHaveBeenCalled();
+      expect(adapter.saveAnimalReservation).not.toHaveBeenCalled();
+    }
+  });
+
+  it('9.4: NaN price falls back to deposit; cross-species links are untouched', async () => {
+    const snap = snapshotOf({ animals: [{ id: 'a1', species: 'Goat', name: 'Doe', status: 'Active', _rev: 1 }],
+      waitlistEntries: [{ id: 'w1', _rev: 1, status: 'Waiting', species: 'Goat' }] });
+    (snap.animalReservations![0] as { totalPriceCents: number }).totalPriceCents = NaN;
+    const { deps, adapter } = makeDeps({ snapshotRef: { current: snap } });
+    await expect(completeReservationSaleAction(deps,
+      { reservationId: 'res-1', recordLedgerIncome: true })).resolves.toBe(true);
+    const entry = (adapter.saveLedgerEntry as unknown as ReturnType<typeof vi.fn>).mock.calls[0][0];
+    expect(entry.amountCents).toBe(4000);
+    expect(adapter.saveAnimal).not.toHaveBeenCalled();
+    expect(adapter.saveWaitlistEntry).not.toHaveBeenCalled();
+  });
+
+  it('9.4: retry after a partial commit does not double-book income', async () => {
+    const { deps, adapter } = makeDeps();
+    (adapter.saveAnimalReservation as unknown as ReturnType<typeof vi.fn>)
+      .mockRejectedValueOnce(new Error('quota'));
+    await expect(completeReservationSaleAction(deps,
+      { reservationId: 'res-1', recordLedgerIncome: true })).resolves.toBe(false);
+    expect(deps.notify).toHaveBeenCalledWith(expect.stringContaining('partly saved'));
+    expect(deps.reloadFromAdapter).toHaveBeenCalled();
+    // Reloaded state: ledger row landed, reservation did not.
+    const written = (adapter.saveLedgerEntry as unknown as ReturnType<typeof vi.fn>).mock.calls[0][0];
+    const snap = snapshotOf({ ledgerEntries: [written] });
+    deps.snapshotRef.current = snap;
+    await expect(completeReservationSaleAction(deps,
+      { reservationId: 'res-1', recordLedgerIncome: true })).resolves.toBe(true);
+    expect(adapter.saveLedgerEntry).toHaveBeenCalledTimes(1);
+    const res = (adapter.saveAnimalReservation as unknown as ReturnType<typeof vi.fn>).mock.calls.at(-1)![0];
+    expect(res.ledgerEntryId).toBe(written.id);
   });
 
   it('returns false for an unknown reservation without touching the adapter', async () => {

@@ -20,10 +20,11 @@ import {
   type PendingGoogleCalendarSync,
 } from '../domain/calendarExport';
 import { CalendarSyncSettings, YMD_DATE, formatReadableDate } from '../domain/models';
+import { P_GOOGLE_BLUE, P_GOOGLE_GREEN, P_GOOGLE_RED, P_GOOGLE_YELLOW } from '../domain/themePaletteGoogle';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { DialogShell } from './DialogShell';
 import { GoogleSignInNotice } from './ActionNotice';
-import { ModuleBadge } from './ModuleBadgeInspector';
+import { ModuleBadge } from './ModuleBadgeInspectorHost';
 
 function SignInWithGoogleButton({
   onClick,
@@ -49,19 +50,19 @@ function SignInWithGoogleButton({
           style={{ display: 'block' }}
         >
           <path
-            fill="#EA4335"
+            fill={P_GOOGLE_RED}
             d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
           />
           <path
-            fill="#4285F4"
+            fill={P_GOOGLE_BLUE}
             d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"
           />
           <path
-            fill="#FBBC05"
+            fill={P_GOOGLE_YELLOW}
             d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"
           />
           <path
-            fill="#34A853"
+            fill={P_GOOGLE_GREEN}
             d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
           />
           <path fill="none" d="M0 0h48v48H0z" />
@@ -127,11 +128,11 @@ export function CalendarSyncConfirmModal({
     <DialogShell
       dialogRef={dialogRef}
       ariaLabel="Confirm Online Calendar Sync"
-      className="fixed inset-0 z-(--z-modal) bg-black/60 backdrop-blur-xs flex items-center justify-center kb-overlay"
+      className="fixed inset-0 z-(--z-modal) bg-black/60 backdrop-blur-xs flex items-center justify-center kb-overlay cal-sync-ov"
     >
-      <div className="relative bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-lg kb-sheet-88 flex flex-col overflow-hidden">
+      <div className="relative bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-lg kb-sheet-88 flex flex-col overflow-hidden cal-sync-sheet">
         <ModuleBadge moduleId="ics-calendar" />
-        <div className="flex items-start justify-between gap-3 px-5 py-4 border-b border-[var(--workspace-border)]">
+        <div className="flex items-start justify-between gap-3 px-5 py-4 border-b border-[var(--workspace-border)] cal-sync-header">
           <div className="min-w-0">
             <h2 className="font-display text-lg font-semibold flex items-center gap-2">
               <CalendarPlus className="w-5 h-5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
@@ -159,7 +160,7 @@ export function CalendarSyncConfirmModal({
           </button>
         </div>
 
-        <div className="p-5 overflow-y-auto space-y-4 text-xs scrollbar-themed">
+        <div className="p-5 overflow-y-auto space-y-4 text-xs scrollbar-themed cal-sync-body">
           <GoogleSignInNotice />
           {!isOnline && (
             <div className="p-3 rounded-xl bg-[var(--workspace-terracotta)]/10 border border-[var(--workspace-terracotta)]/40 flex items-start gap-2.5 text-[var(--workspace-ink)]">
@@ -182,29 +183,30 @@ export function CalendarSyncConfirmModal({
             role="region"
             tabIndex={0}
             aria-label="Tasks scheduled for this date"
-            className="rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] divide-y divide-[var(--workspace-border)] max-h-48 overflow-y-auto scrollbar-themed"
+            className="rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] divide-y divide-[var(--workspace-border)] max-h-48 overflow-y-auto scrollbar-themed cal-sync-list"
           >
             {datedTasks.map((t) => {
               const title = formatExternalCalendarTaskSummary(t, config, context);
+              const taskWebUrls =
+                datedTasks.length > 1 && isOnline
+                  ? buildExternalCalendarWebUrls(t, config, workspaceName, context)
+                  : null;
               return (
-                <div key={t.id} className="px-3.5 py-2.5 flex items-center justify-between gap-3">
-                  <span className="font-medium text-[var(--workspace-ink)] min-w-0 truncate">
+                <div key={t.id} className="px-3.5 py-2.5 flex items-center justify-between gap-3 cal-sync-row">
+                  <span className="font-medium text-[var(--workspace-ink)] min-w-0 break-words cal-sync-title">
                     {title}
                   </span>
-                  {datedTasks.length > 1 && isOnline && (
+                  {taskWebUrls && (
                     <a
-                      href={
-                        buildExternalCalendarWebUrls(t, config, workspaceName, context)!
-                          .googleWebUrl
-                      }
+                      href={taskWebUrls.googleWebUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="underline"
+                      className="underline cal-sync-link"
                     >
                       Google Calendar Web
                     </a>
                   )}
-                  <span className="font-mono tabular-nums text-[var(--workspace-muted)] shrink-0">
+                  <span className="font-mono tabular-nums text-[var(--workspace-muted)] shrink-0 cal-sync-date">
                     {formatReadableDate(t.dueDateIso)}
                   </span>
                 </div>
@@ -264,7 +266,7 @@ export function CalendarSyncConfirmModal({
           )}
         </div>
 
-        <div className="px-5 py-3.5 border-t border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/50 flex flex-wrap items-center justify-end gap-2">
+        <div className="px-5 py-3.5 border-t border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/50 flex flex-wrap items-center justify-end gap-2 cal-sync-footer">
           <button
             type="button"
             onClick={onCancel}

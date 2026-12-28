@@ -12,9 +12,26 @@
  * still the load order index.html had — do not move it above #root or add defer/async.
  */
 (function () {
-  var CRASH_TS_KEY = 'pedigree_boot_crash_ts';
-  var PENDING_BOOT_KEY = 'pedigree_pending_boot_ts';
-  var PREBOOT_RELOAD_KEY = 'pedigree_preboot_reload_ts';
+  // Deployment base from this script's address: siblings keep worker/caches/markers (7-2/7-5).
+  // `/` and `/Pedigree/` keep historic unprefixed keys.
+  var DEPLOY_BASE = '/';
+  try {
+    var scriptSrc =
+      document.currentScript && document.currentScript.src ? String(document.currentScript.src) : '';
+    var scriptPath = scriptSrc ? new URL(scriptSrc).pathname : '';
+    if (/\/boot\/guard\.js$/.test(scriptPath)) {
+      DEPLOY_BASE = scriptPath.replace(/boot\/guard\.js$/, '');
+    }
+  } catch (e) {
+    DEPLOY_BASE = '/';
+  }
+  var deploySlug = DEPLOY_BASE.replace(/^\/+|\/+$/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9_-]+/g, '_');
+  var KEY_PREFIX = !deploySlug || deploySlug === 'pedigree' ? '' : deploySlug + '__';
+  var CRASH_TS_KEY = KEY_PREFIX + 'pedigree_boot_crash_ts';
+  var PENDING_BOOT_KEY = KEY_PREFIX + 'pedigree_pending_boot_ts';
+  var PREBOOT_RELOAD_KEY = KEY_PREFIX + 'pedigree_preboot_reload_ts';
   var CRASH_WINDOW_MS = 60000;
   var PREBOOT_RELOAD_COOLDOWN_MS = 15000;
   var MAX_CRASHES = 3;
@@ -50,18 +67,23 @@
 
   function writeSessionValue(key, val) {
     try {
-      if (!window.sessionStorage) return;
+      if (!window.sessionStorage) return false;
       if (val === null) {
         window.sessionStorage.removeItem(key);
       } else {
         window.sessionStorage.setItem(key, val);
       }
+      return true;
     } catch (e) {
       // Ignore private/restricted sessionStorage
+      return false;
     }
   }
 
   function purgeSwAndCachesPreservingDb(onDone) {
+    // Only this deployment; Manual Offline + share-inbox caches stay whole (7-2).
+    var scopeUrl = window.location.origin + DEPLOY_BASE;
+    var siblingScopes = [];
     var tasks = [];
     try {
       if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
@@ -69,6 +91,10 @@
           navigator.serviceWorker.getRegistrations().then(function (regs) {
             return Promise.all(
               regs.map(function (reg) {
+                if (reg.scope !== scopeUrl) {
+                  siblingScopes.push(reg.scope);
+                  return undefined;
+                }
                 return reg.unregister();
               })
             );
@@ -81,12 +107,36 @@
     try {
       if ('caches' in window && window.caches && window.caches.keys) {
         tasks.push(
-          window.caches.keys().then(function (keys) {
-            return Promise.all(
-              keys.map(function (key) {
-                return window.caches.delete(key);
-              })
-            );
+          Promise.all(tasks.slice()).then(function () {
+            return window.caches.keys().then(function (keys) {
+              return Promise.all(
+                keys.map(function (key) {
+                  if (key === 'pedigree-manual-offline' || key === 'pedigree-share-inbox') {
+                    return undefined;
+                  }
+                  var ownPrecache =
+                    key.slice(-scopeUrl.length) === scopeUrl ||
+                    (/workbox|precache/i.test(key) && key.indexOf('://') === -1);
+                  if (ownPrecache) return window.caches.delete(key);
+                  if (/workbox|precache/i.test(key) && key.indexOf('://') !== -1) return undefined;
+                  return window.caches.open(key).then(function (cache) {
+                    return cache.keys().then(function (requests) {
+                      return Promise.all(
+                        requests.map(function (request) {
+                          var sibling = siblingScopes.some(function (scope) {
+                            return request.url.indexOf(scope) === 0;
+                          });
+                          if (request.url.indexOf(scopeUrl) === 0 && !sibling) {
+                            return cache.delete(request);
+                          }
+                          return undefined;
+                        })
+                      );
+                    });
+                  });
+                })
+              );
+            });
           })
         );
       }
@@ -150,7 +200,7 @@
   }
 
   function renderNoticeCard(opts) {
-    window.__PEDIGREE_PREFLIGHT_BLOCKED__ = true;
+    window.__PEDIGREE_PREFLIGHT_BLOCKED__ = !opts.w;
     var rootEl = document.getElementById('root');
     if (rootEl) {
       rootEl.style.display = 'none';
@@ -178,11 +228,13 @@
       footer.appendChild(typeof part === 'string' ? document.createTextNode(part) : part);
     });
     card.appendChild(footer);
-    var actionBtn = makeEl('button', 'pedigree-preflight-btn', opts.buttonLabel);
-    actionBtn.type = 'button';
-    actionBtn.id = 'pedigree-preflight-action-btn';
-    actionBtn.onclick = opts.onAction;
-    card.appendChild(actionBtn);
+    if (opts.buttonLabel) {
+      var actionBtn = makeEl('button', 'pedigree-preflight-btn', opts.buttonLabel);
+      actionBtn.type = 'button';
+      actionBtn.id = 'pedigree-preflight-action-btn';
+      actionBtn.onclick = opts.onAction;
+      card.appendChild(actionBtn);
+    }
     wrap.appendChild(card);
     guardEl.appendChild(wrap);
   }
@@ -191,8 +243,29 @@
   var isEmergencyReset = /(?:^|[?&])emergency_reset=true(?:&|$)/i.test(searchStr);
 
   if (isEmergencyReset) {
-    writeSessionValue(CRASH_TS_KEY, null);
-    writeSessionValue(PENDING_BOOT_KEY, null);
+    var isEmergencyOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
+    if (isEmergencyOffline) {
+      renderNoticeCard({
+        badge: 'Emergency Cache Reset',
+        title: 'Network Needed for Emergency Cache Reset',
+        intro:
+          'The Free Pedigree Project detected ?emergency_reset=true. This reset needs the network to load fresh app files, so nothing was cleared while you are offline.',
+        bullets: [
+          'Your IndexedDB / SQLite herd records and animal photos stay as they are.',
+          'The current app and its caches stay as they are.'
+        ],
+        footer: [
+          'You are offline. The network is needed for this reset. Reconnect, then open the ?emergency_reset=true link again.'
+        ]
+      });
+      window.__PEDIGREE_PREFLIGHT__ = {
+        passed: false,
+        wasmSupported: false,
+        blockedReasons: ['Emergency cache reset requested via ?emergency_reset=true']
+      };
+      return;
+    }
+    clearBootMarkers();
     purgeSwAndCachesPreservingDb(function () {
       try {
         if (window.history && window.history.replaceState) {
@@ -224,7 +297,28 @@
       ],
       buttonLabel: 'Launch Fresh App',
       onAction: function () {
-        window.location.href = window.location.pathname + (window.location.hash || '');
+        var btn = this;
+        var loc = window.location;
+        var target = loc.pathname + (loc.hash || '');
+        var offline = function () {
+          btn.previousSibling.textContent =
+            'The app needs the network to reopen. The records on this device are safe. Reconnect and press the button again.';
+        };
+        if (!navigator.onLine) {
+          offline();
+          return;
+        }
+        fetch(target, { cache: 'no-store' })
+          .then(function (res) {
+            return res.text().then(function (body) {
+              if (res.ok && body.includes('pedigree-preflight-guard')) {
+                loc.href = target;
+              } else {
+                offline();
+              }
+            });
+          })
+          .catch(offline);
       }
     });
     window.__PEDIGREE_PREFLIGHT__ = {
@@ -246,8 +340,7 @@
   }
 
   if (recentCrashes.length >= MAX_CRASHES) {
-    writeSessionValue(CRASH_TS_KEY, null);
-    writeSessionValue(PENDING_BOOT_KEY, null);
+    clearBootMarkers();
     purgeSwAndCachesPreservingDb();
     var isOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
     renderNoticeCard({
@@ -387,6 +480,12 @@
 
   writeSessionValue(PENDING_BOOT_KEY, String(bootStartedAt));
   window.__PEDIGREE_BOOT_OK__ = false;
+  // Clean exit, not a crash (7-8).
+  var clearPendingOnExit = function () {
+    writeSessionValue(PENDING_BOOT_KEY, null);
+  };
+  window.addEventListener('pagehide', clearPendingOnExit);
+  window.addEventListener('beforeunload', clearPendingOnExit);
 
   var preBootSyntaxHandled = false;
   function attemptOneShotPreBootReload() {
@@ -400,8 +499,20 @@
       if (isFinite(prevTs) && prevTs > 0 && now - prevTs < PREBOOT_RELOAD_COOLDOWN_MS) {
         return false;
       }
-      writeSessionValue(PREBOOT_RELOAD_KEY, String(now));
+      var stored = writeSessionValue(PREBOOT_RELOAD_KEY, String(now));
       writeSessionValue(PENDING_BOOT_KEY, null);
+      if (!stored || readSessionValue(PREBOOT_RELOAD_KEY) !== String(now)) {
+        // Blocked storage: ?fresh= is the surviving loop brake.
+        var freshRaw = new URLSearchParams(window.location.search).get('fresh');
+        var freshTs = freshRaw ? Number(freshRaw) : 0;
+        if (isFinite(freshTs) && freshTs > 0 && now - freshTs >= 0 && now - freshTs < 300000) {
+          return false;
+        }
+        var target = new URL(window.location.href);
+        target.searchParams.set('fresh', String(now));
+        window.location.replace(target.toString());
+        return true;
+      }
       window.location.reload();
       return true;
     } catch (e) {
@@ -409,14 +520,15 @@
     }
   }
 
-  function handlePreBootTransientFetchFailure(detailMsg) {
+  function handlePreBootTransientFetchFailure(detailMsg, skipReload, warning) {
     if (window.__PEDIGREE_BOOT_OK__ || preBootSyntaxHandled) return;
-    if (attemptOneShotPreBootReload()) {
+    if (!skipReload && attemptOneShotPreBootReload()) {
       preBootSyntaxHandled = true;
       return;
     }
     preBootSyntaxHandled = true;
     renderNoticeCard({
+      w: warning,
       badge: 'App Script Reload Needed',
       title: 'App Modules Could Not Finish Loading',
       intro:
@@ -494,8 +606,11 @@
 
   window.setTimeout(function () {
     if (!window.__PEDIGREE_BOOT_OK__ && !window.__PEDIGREE_PREFLIGHT_BLOCKED__) {
+      // Slow parse: card only, no auto-reload (7-8).
       handlePreBootTransientFetchFailure(
-        'Modern ES module startup did not finish within 30 seconds on this browser or connection.'
+        'Your connection is slow and the app is still loading.',
+        true,
+        true
       );
     }
   }, 30000);
@@ -528,6 +643,9 @@
       }
       if (appPainted) {
         if (block.parentNode) block.parentNode.removeChild(block);
+        var guardEl = document.getElementById('pedigree-preflight-guard');
+        if (guardEl) guardEl.style.display = 'none';
+        root.style.display = '';
         observer.disconnect();
         return;
       }
@@ -539,4 +657,4 @@
   })();
 })();
 
-(function(){var s="%OFF_SCREEN_NAMES%",o=s.charAt(0)==="["?JSON.parse(s):[],r=new URLSearchParams(location.search).get("route");r&&o.indexOf(r)>-1&&location.replace(location.pathname.replace(/[^/]*$/,"")+r+"/")})();
+(function(){var s="%OFF_SCREEN_NAMES%",o=s.charAt(0)==="["?JSON.parse(s):[],r=new URLSearchParams(location.search).get("route");if(!r)return;var slug=r.replace(/([a-z0-9])([A-Z])/g,"$1-$2").toLowerCase();if(o.indexOf(slug)===-1)return;var base="/",src=document.currentScript&&document.currentScript.src?String(document.currentScript.src):"";try{var p=new URL(src).pathname;if(/\/boot\/guard\.js$/.test(p))base=p.replace(/boot\/guard\.js$/,"");}catch(e){}if(base==="/")base=location.pathname.replace(/[^/]*$/,"")||"/";location.replace(base+slug+"/")})();

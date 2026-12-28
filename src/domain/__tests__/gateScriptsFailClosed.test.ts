@@ -1,4 +1,3 @@
-import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -64,29 +63,5 @@ describe('gate scripts fail closed', () => {
     fs.rmSync(path.join(dir, 'src/components/__static.tsx'));
     fs.writeFileSync(path.join(dir, 'src/components/__clean.tsx'), 'export const x = 1;\n');
     expect(runGate('verify-facades.ts', dir).code).toBe(0);
-  });
-
-  it('verify:contract fails a snapshot change with no fingerprint in the changelog', () => {
-    const dir = scratchRepo();
-    const snapshotPath = path.join(dir, 'src/hooks/__tests__/storeContract.keys.json');
-    fs.mkdirSync(path.dirname(snapshotPath), { recursive: true });
-    fs.mkdirSync(path.join(dir, 'docs/contracts'), { recursive: true });
-    const bytes = Buffer.from(JSON.stringify(['addAnimal', 'removeAnimal'], null, 2));
-    fs.writeFileSync(snapshotPath, bytes);
-    const hash = createHash('sha256').update(bytes).digest('hex');
-    const doc = (changelogTail: string) =>
-      `# Contract\n\n## Rules\n\n## Current\n\n- Keys: 2\n- SHA-256: ${hash}\n\n## Changelog\n\n- 2026-11-27 · 2 keys · Initial freeze (IMP-101).\n${changelogTail}`;
-    const docPath = path.join(dir, 'docs/contracts/store-contract.md');
-
-    fs.writeFileSync(docPath, doc(''));
-    const stale = runGate('verify-contract-changelog.ts', dir);
-    expect(stale.code).not.toBe(0);
-    expect(stale.output).toContain('carries the current snapshot fingerprint');
-
-    fs.writeFileSync(
-      docPath,
-      doc(`- 2026-12-02 · 2 keys · Added a key · sha256:${hash.slice(0, 12)}\n`)
-    );
-    expect(runGate('verify-contract-changelog.ts', dir).code).toBe(0);
   });
 });

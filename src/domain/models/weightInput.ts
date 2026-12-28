@@ -41,15 +41,24 @@ const META: Record<WeightUnit, [string, string, string]> = {
 
 /** Formats integer grams for numeric text input in the active weight unit. */
 export function formatWeightInputValue(weightGrams: number, unit: WeightUnit): string {
-  if (!weightGrams || weightGrams <= 0) return '';
+  if (!weightGrams || !finite(weightGrams) || weightGrams <= 0) return '';
+  const targetGrams = round(weightGrams);
+  // Kilogram and decimal-pound boxes keep two decimals when that reads back as the same grams;
+  // otherwise one more decimal keeps a unit switch from moving the stored weight.
+  if (unit === 'kg') {
+    const twoDecimals = (weightGrams / 1000).toFixed(2);
+    return gramsFromKilograms(Number(twoDecimals)) === targetGrams
+      ? twoDecimals
+      : (weightGrams / 1000).toFixed(3);
+  }
+  if (unit === 'lbs') {
+    const twoDecimals = poundsFromGrams(weightGrams).toFixed(2);
+    return gramsFromPounds(Number(twoDecimals)) === targetGrams
+      ? twoDecimals
+      : poundsFromGrams(weightGrams).toFixed(3);
+  }
   // Pound-ounce units show the same words as the rest of the app.
-  return unit === 'grams'
-    ? String(round(weightGrams))
-    : unit === 'kg'
-      ? (weightGrams / 1000).toFixed(2)
-      : unit === 'lbs'
-        ? poundsFromGrams(weightGrams).toFixed(2)
-        : formatWeight(weightGrams, unit);
+  return unit === 'grams' ? String(round(weightGrams)) : formatWeight(weightGrams, unit);
 }
 
 /**
@@ -77,11 +86,22 @@ export function getWeightInputMeta(unit: WeightUnit): {
 
 /** Returns the plain inline message for ounces 16 or more, or `null` when readable. The unit no longer matters: a dot is decimal in every unit, so only `#` and compound ounces can overflow. */
 export function getWeightInputError(input: string, unit: WeightUnit): string | null {
-  const match = /^(\d+)\s*(#|(?:lbs?|pounds?)\s+)(\d+)\s*(?:oz|ounces?)?$/i.exec(input.trim());
-  if (!match || num(match[3]) < 16) return null;
+  const clean = input.trim();
+  if (!clean) return null;
+  const match =
+    /^(\d+(?:\.\d+)?)\s*(#|(?:lbs?|pounds?)\b)\s*(\d+(?:\.\d+)?)\s*(?:oz|ounces?)?$/i.exec(
+      input.trim()
+    );
+  if (!match || num(match[3]) < 16) {
+    // Typed text that reads as no weight at all is named, never saved as "unweighed".
+    return parseWeightInputToGrams(clean, unit) > 0
+      ? null
+      : 'That weight could not be read. Type it like 9.5, 9#5, or 9 lb 5 oz — or clear the box for no weight.';
+  }
   const totalOunces = num(match[1]) * 16 + num(match[3]);
+  if (!finite(totalOunces)) return null;
   const lbs = Math.floor(totalOunces / 16);
-  const oz = totalOunces % 16;
+  const oz = Math.round((totalOunces - lbs * 16) * 100) / 100;
   return `Ounces must be 15 or less. Use ${match[2] === '#' ? `${lbs}#${oz}` : `${lbs} lb ${oz} oz`}.`;
 }
 

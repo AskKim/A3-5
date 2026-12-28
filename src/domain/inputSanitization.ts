@@ -55,6 +55,7 @@ export interface SyncOperation {
 import type { CustomThemeColors } from './themePalette';
 import {
   safeUnzipArchive as engineSafeUnzipArchive,
+  sanitizeSingleLineText,
   type SafeUnzipOptions,
 } from '@engine/primitives/sanitization';
 import {
@@ -76,9 +77,6 @@ export {
   MAX_ZIP_ARCHIVE_BYTES,
   MAX_EXTERNAL_IMPORT_FILES,
   MAX_EXTERNAL_IMPORT_TOTAL_BYTES,
-  MAX_ZIP_ENTRY_BYTES,
-  MAX_ZIP_UNCOMPRESSED_TOTAL_BYTES,
-  MAX_ZIP_ENTRY_COUNT,
   MAX_CSV_TEXT_BYTES,
   MAX_CSV_ROWS,
   MAX_SQLITE_DB_BYTES,
@@ -89,18 +87,49 @@ export {
   sanitizeSingleLineText,
   sanitizeSafeRasterImageDataUrl,
   isSvgImageInput,
-  sanitizeCssHexColor,
-  sanitizeCsvFormulaCell,
   escapeSafeHtml,
   sanitizeSafeExternalHttpUrl,
   isSafeRecordKey,
   sanitizePlainDictionary,
-  escapeRegExp,
   slugifySegment,
 } from '@engine/primitives/sanitization';
 
+/** Safe display and storage name: strips control characters and path separators, capped at 180. */
+export function sanitizeFileName(value: unknown): string {
+  return sanitizeSingleLineText(value, 180).replace(/[\\/]+/g, '') || 'selected file';
+}
+
+/** True when a picked file claims an image by MIME type or extension. */
+export function isImageFileLike(file: { name: string; type: string }): boolean {
+  return file.type.startsWith('image/') || /\.(jpe?g|png|webp|avif|gif|bmp|heic|heif)$/i.test(file.name);
+}
+
+export function hasZipMagic(bytes: Uint8Array): boolean {
+  return bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 0x03 && bytes[3] === 0x04;
+}
+
+export function hasJsonMagic(bytes: Uint8Array): boolean {
+  const head = new TextDecoder().decode(bytes).replace(/^\uFEFF/, '').trimStart();
+  return /^[{[]/.test(head);
+}
+
 /** One run of characters outside `a-z` and `0-9`, the separator a slug replaces with `-`. */
 export const SLUG_NON_ALNUM_PATTERN = /[^a-z0-9]+/g;
+
+/**
+ * Folds text for search: lower case, strip accents, turn hyphen and underscore into a space, and
+ * collapse space runs. Compare the folded query with folded text so one name finds the same record
+ * however the keeper types its case, accents, hyphen or spacing.
+ */
+export function foldSearchText(value: string | null | undefined): string {
+  return String(value ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[-_]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
 
 const ALLOWED_CUSTOM_COLOR_KEYS: ReadonlyArray<keyof CustomThemeColors> = [
   'lightPrimary',
@@ -141,6 +170,34 @@ export function isZipMagicBytes(bytes: Uint8Array): boolean {
     (bytes[2] === 0x03 || bytes[2] === 0x05 || bytes[2] === 0x07) &&
     (bytes[3] === 0x04 || bytes[3] === 0x06 || bytes[3] === 0x08)
   );
+}
+
+/** A cold-store key becomes an OPFS file name, so it may only hold safe segment characters. */
+export function sanitizeColdKey(raw: unknown): string {
+  return String(raw ?? '').trim().replace(/[^A-Za-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 160).replace(/-+$/g, '');
+}
+
+/** The image type the first bytes actually are, or null when they are not a raster image. */
+export function rasterMimeTypeFromBytes(bytes: Uint8Array): string | null {
+  const byteAt = (i: number) => bytes[i] ?? 0;
+  const ascii = (from: number, len: number) => String.fromCharCode(...bytes.slice(from, from + len));
+  if (byteAt(0) === 0x89 && byteAt(1) === 0x50 && byteAt(2) === 0x4e && byteAt(3) === 0x47) return 'image/png';
+  if (byteAt(0) === 0xff && byteAt(1) === 0xd8 && byteAt(2) === 0xff) return 'image/jpeg';
+  if (byteAt(0) === 0x47 && byteAt(1) === 0x49 && byteAt(2) === 0x46 && byteAt(3) === 0x38) return 'image/gif';
+  if (byteAt(0) === 0x42 && byteAt(1) === 0x4d) return 'image/bmp';
+  if (bytes.length >= 12 && ascii(0, 4) === 'RIFF' && ascii(8, 4) === 'WEBP') return 'image/webp';
+  if (bytes.length >= 12 && ascii(4, 4) === 'ftyp') {
+    // Any ftyp container (MP4/MOV/HEIC) is not AVIF: the major brand must say so.
+    const brand = ascii(8, 4);
+    if (brand === 'avif' || brand === 'avis' || brand === 'mif1') return 'image/avif';
+  }
+  return null;
+}
+
+/** UTF-8 byte length; only encodes when the UTF-16 length could possibly exceed `cap`. */
+export function utf8ByteLengthOverCap(text: string, cap: number): number {
+  if (text.length <= cap / 3) return text.length;
+  return new TextEncoder().encode(text).byteLength;
 }
 
 /**
@@ -295,6 +352,7 @@ const ALLOWED_SYNC_FIELDS_BY_ENTITY: Record<SyncEntityType, ReadonlySet<string>>
     'eventDateIso',
     'entryDeadlineIso',
     'enteredAnimalIds',
+    'results',
     'notes',
     '_rev',
   ]),
@@ -655,4 +713,19 @@ const PEDIGREE_SYNC_SCHEMA: GenericSyncSchema<SyncEntityType> = {
  */
 export function isValidSyncOperation(op: unknown): op is SyncOperation {
   return isValidGenericSyncOperation(op, PEDIGREE_SYNC_SCHEMA);
+}
+
+/** Key-order-insensitive JSON for deterministic merge tie-breaks. */
+export function canonicalJsonValue(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(canonicalJsonValue).join(',')}]`;
+  if (value && typeof value === 'object') {
+    const rec = value as Record<string, unknown>;
+    return `{${Object.keys(rec).sort().map((k) => `${JSON.stringify(k)}:${canonicalJsonValue(rec[k])}`).join(',')}}`;
+  }
+  return JSON.stringify(value) ?? 'null';
+}
+
+/** Whether a peer delta may carry this field for this entity (create-payload filter). */
+export function isAllowedSyncField(entityType: SyncEntityType, fieldName: string): boolean {
+  return ALLOWED_SYNC_FIELDS_BY_ENTITY[entityType]?.has(fieldName) === true;
 }

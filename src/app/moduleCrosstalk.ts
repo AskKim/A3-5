@@ -86,6 +86,7 @@ export const MODULE_TALKS_TO: Readonly<Record<AppModuleId, readonly AppModuleId[
   'hide-module': ['hider-helper'],
   workflows: ['admin'],
   development: [],
+  'read-only-safe-mode': ['development'],
 
   // ── Content: screens ────────────────────────────────────────────────────────────────────────
   dashboard: [
@@ -128,7 +129,18 @@ export const MODULE_TALKS_TO: Readonly<Record<AppModuleId, readonly AppModuleId[
   // The wool panel is mounted by the herd screen and its harvest lines feed pedigree and show
   // documents; while hidden those surfaces omit it.
   wool: ['herd', 'pedigree', 'shows'],
+  // The storage forecast card is mounted inside the Settings Storage section and reads only props
+  // that screen already passes; it names no other module's panel.
+  'storage-forecast': [],
+  // The Rescue Bundle panel is mounted on the Developer page and its quiet link inside Backup Copies.
+  'rescue-bundle': ['development', 'importExport'],
+  // The Withdrawal Hold wall poster strip is mounted on the species dashboard and reads its care logs.
+  'withdrawal-poster': ['dashboard'],
+  // The Veterinary Visit Packet button is mounted on the animal profile and reads its care logs.
+  'vet-visit-packet': ['herd'],
   // The cages module owns the species hub's cage block, the animal profile/editor cage fields and
   // the Bench cage walkthrough; while hidden those surfaces omit cages and stored data stays.
   cages: ['dashboard', 'herd', 'bench', 'breeding'],
+  // The Scoped Cache Reset panel is mounted inside the Developer page's cache recovery card.
+  'scoped-cache-reset': ['development'],
 });

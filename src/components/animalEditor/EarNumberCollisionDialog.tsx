@@ -18,6 +18,7 @@ import type { Animal, EarNumberUniquenessLevel } from '../../domain/models';
 import { EAR_NUMBER_UNIQUENESS_EXAMPLES } from '../../domain/models';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { DialogScrollBody, DialogShell } from '../DialogShell';
+import { ICON_ACTION_REST, MUTED_TEXT_XS_CLASS, SECONDARY_ACTION_REST } from './animalEditorClasses';
 
 interface EarNumberCollisionDialogProps {
   tattoo: string;
@@ -73,7 +74,7 @@ export function EarNumberCollisionDialog({
               <h2 id={headingId} className="font-display text-lg font-semibold">
                 {idLabel} already used
               </h2>
-              <p className="text-xs text-[var(--workspace-muted)]">
+              <p className={MUTED_TEXT_XS_CLASS}>
                 {idLabel} “{tattoo.trim()}” in {speciesName}
               </p>
             </div>
@@ -82,7 +83,7 @@ export function EarNumberCollisionDialog({
             type="button"
             onClick={onClose}
             aria-label="Close dialog"
-            className="min-h-[40px] min-w-[40px] rounded-lg hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
+            className={`min-h-[40px] ${ICON_ACTION_REST}`}
           >
             <X className="w-5 h-5" />
           </button>
@@ -106,7 +107,7 @@ export function EarNumberCollisionDialog({
             ))}
           </ul>
           {hiddenCount > 0 && (
-            <p className="text-xs text-[var(--workspace-muted)]">+{hiddenCount} more</p>
+            <p className={MUTED_TEXT_XS_CLASS}>+{hiddenCount} more</p>
           )}
         </DialogScrollBody>
 
@@ -129,7 +130,7 @@ export function EarNumberCollisionDialog({
             <button
               type="button"
               onClick={onOpenSpeciesSettings}
-              className="min-h-[40px] rounded-lg border border-[var(--workspace-border)] px-3 text-sm hover:bg-[var(--workspace-subtle)] whitespace-nowrap"
+              className={`min-h-[40px] ${SECONDARY_ACTION_REST}`}
             >
               Open {speciesName} settings
             </button>
@@ -137,7 +138,7 @@ export function EarNumberCollisionDialog({
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[40px] rounded-lg border border-[var(--workspace-border)] px-3 text-sm hover:bg-[var(--workspace-subtle)] whitespace-nowrap"
+            className={`min-h-[40px] ${SECONDARY_ACTION_REST}`}
           >
             Cancel
           </button>

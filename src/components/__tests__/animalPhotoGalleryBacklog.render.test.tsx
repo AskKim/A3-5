@@ -72,7 +72,7 @@ function optimized(name: string) {
 }
 
 function imageFile(name: string, size = 1024): File {
-  const file = new File(['x'], name, { type: 'image/jpeg' });
+  const file = new File([new Uint8Array([0xff, 0xd8, 0xff, 0xe0])], name, { type: 'image/jpeg' });
   Object.defineProperty(file, 'size', { value: size });
   return file;
 }
@@ -175,7 +175,7 @@ describe('AnimalPhotoGallery — upload edges', () => {
 
     expect(
       await screen.findByText(
-        'Could not decode 2 file(s): bad-a.jpg, bad-b.jpg. These files are not images the app can read.'
+        'Could not decode 2 file(s): bad-a.jpg, bad-b.jpg. These files are not readable images.'
       )
     ).toBeTruthy();
     expect(onAddPhotos).not.toHaveBeenCalled();
@@ -184,7 +184,7 @@ describe('AnimalPhotoGallery — upload edges', () => {
   it('PHOTO-GALLERY-DIM-1 keeps the optimizer pixel-limit reason for a huge-dimension PNG', async () => {
     optimizeImageFile.mockRejectedValueOnce(
       new Error(
-        'This photo is too large to add. Choose a smaller photo, or resize it and try again.'
+        'This photo is too large to add. Resize it and try again.'
       )
     );
     const onAddPhotos = vi.fn(async () => undefined);
@@ -194,10 +194,10 @@ describe('AnimalPhotoGallery — upload edges', () => {
 
     expect(
       await screen.findByText(
-        'This photo is too large to add. Choose a smaller photo, or resize it and try again.'
+        'This photo is too large to add. Resize it and try again.'
       )
     ).toBeTruthy();
-    expect(screen.queryByText(/not an image the app can read/)).toBeNull();
+    expect(screen.queryByText(/not a readable image/)).toBeNull();
     expect(onAddPhotos).not.toHaveBeenCalled();
   });
 
@@ -212,7 +212,7 @@ describe('AnimalPhotoGallery — upload edges', () => {
 
       expect(
         await screen.findByText(
-          `Could not decode 1 file(s): ${name}. This file is not an image the app can read.`
+          `Could not decode 1 file(s): ${name}. This file is not a readable image.`
         )
       ).toBeTruthy();
       cleanup();
@@ -518,7 +518,7 @@ describe('AnimalPhotoGallery — hydration edges', () => {
     unmount();
     await act(async () => {
       answers.get('p1')!.resolve('blob:late-p1');
-      await new Promise((resolve) => setTimeout(resolve, 0));
+      await Promise.resolve();
     });
 
     expect(revoke).toHaveBeenCalledWith('blob:late-p1');
@@ -537,7 +537,7 @@ describe('AnimalPhotoGallery — hydration edges', () => {
     unmount();
     await act(async () => {
       answer.reject(new Error('late failure'));
-      await new Promise((resolve) => setTimeout(resolve, 0));
+      await Promise.resolve();
     });
 
     expect(screen.queryByRole('alert')).toBeNull();

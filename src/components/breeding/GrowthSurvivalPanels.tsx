@@ -19,6 +19,7 @@ import {
 } from '../../domain/growthAnalytics';
 import { formatReadableDate, formatWeight } from '../../domain/models';
 import { formatPairingLabel } from '../../domain/pairingLabel';
+import { foldSearchText } from '../../domain/inputSanitization';
 
 const HEAD_CELL_RIGHT = 'text-right font-semibold px-3 py-2';
 const NUM_CELL_NOWRAP = 'px-3 py-2 text-right font-mono tabular-nums whitespace-nowrap';
@@ -116,12 +117,12 @@ export type GrowthSort = 'chart' | 'name' | 'adg-desc' | 'goal-desc';
  * lab built; a missing measureGrowth sorts last instead of pretending to be zero.
  */
 function orderedSeries(series: GrowthSeries[], query: string, sort: GrowthSort): GrowthSeries[] {
-  const needle = query.trim().toLowerCase();
+  const needle = foldSearchText(query);
   const filtered = needle
     ? series.filter((s) =>
         [s.animal.name, s.animal.tattoo, s.animal.breed]
           .filter(Boolean)
-          .some((field) => (field as string).toLowerCase().includes(needle))
+          .some((field) => foldSearchText(field as string).includes(needle))
       )
     : series;
   if (sort === 'chart') return filtered;
@@ -175,7 +176,7 @@ export function GrowthAdgSummaryTable({
           value={query}
           onChange={(event) => onQueryChange(event.target.value)}
           placeholder="Filter by name, tattoo or breed"
-          className="min-w-0 flex-1 basis-40 min-h-[38px] rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] px-2.5 text-xs"
+          className="min-w-0 flex-1 basis-40 min-h-[44px] rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] px-2.5 text-xs"
         />
         <label htmlFor={sortId} className="sr-only">
           Sort animals
@@ -184,7 +185,7 @@ export function GrowthAdgSummaryTable({
           id={sortId}
           value={sort}
           onChange={(event) => onSortChange(event.target.value as GrowthSort)}
-          className="min-h-[38px] rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] px-2 text-xs"
+          className="min-h-[44px] rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] px-2 text-xs"
         >
           <option value="chart">Chart order</option>
           <option value="name">Name, A to Z</option>
@@ -196,7 +197,9 @@ export function GrowthAdgSummaryTable({
         </span>
       </div>
       {rows.length === 0 && (
-        <p className="text-xs text-[var(--workspace-muted)]">No animal matches this filter.</p>
+        <p className="text-xs text-[var(--workspace-muted)]">
+          No animal matches this filter. Clear the filter to show every animal.
+        </p>
       )}
       {/* The hint stays, but only where the table actually scrolls: below `sm` the cards answer it,
           and from `md` up the 38 rem table fits the pane again. */}
@@ -219,7 +222,7 @@ export function GrowthAdgSummaryTable({
                 className="w-2.5 h-2.5 rounded-full shrink-0"
                 style={{ backgroundColor: s.color }}
               />
-              <span className="font-medium text-sm break-words min-w-0">{s.animal.name}</span>
+              <span className="font-medium text-sm max-[13rem]:text-[9px] max-[13rem]:leading-tight break-words min-w-0">{s.animal.name}</span>
               {s.animal.tattoo && (
                 <span className={MONO_MUTED_SMALL}>
                   {s.animal.tattoo}
@@ -323,6 +326,9 @@ export function SurvivalParentPerformancePanel({
 }) {
   return (
   <div className="space-y-3">
+    <p className="md:hidden text-[11px] text-[var(--workspace-muted)]">
+      Swipe the table sideways to see every column.
+    </p>
     <div
       role="region"
       tabIndex={0}
@@ -376,7 +382,8 @@ export function SurvivalParentPerformancePanel({
                       e.stopPropagation();
                       setExpandedParentKey(key);
                     }}
-                    className="text-left font-medium hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--workspace-sage)] rounded"
+                    style={{ whiteSpace: 'nowrap' }}
+                    className="text-left font-medium hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--workspace-sage)] rounded inline-flex items-center min-h-[44px] min-w-[44px]"
                   >
                     {p.parentName}
                   </button>
@@ -466,7 +473,7 @@ export function SurvivalParentPerformancePanel({
                 <button
                   type="button"
                   onClick={() => onOpenBreedingOutcome(litter.breeding)}
-                  className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)] whitespace-nowrap self-start sm:self-center"
+                  className="min-h-[44px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)] whitespace-nowrap self-start sm:self-center"
                 >
                   Log / Edit Litter Weights
                 </button>

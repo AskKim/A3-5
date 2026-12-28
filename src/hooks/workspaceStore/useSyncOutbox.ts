@@ -16,22 +16,28 @@ import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
 import { bumpRecordRevision, SyncOperation } from '../../domain/syncOutbox';
 import { planSyncOperationRetention } from '../../domain/syncRetention';
 import { logDiagnosticEvent } from '../../storage/crashLogger';
-import { loadAllSyncOperationsFromIdb, replaceSyncOperationsInIdb } from '../../storage/localSyncChannels';
+import { getExportedSyncCounter, loadAllSyncOperationsFromIdb, replaceSyncOperationsInIdb } from '../../storage/localSyncChannels';
 
 interface UseSyncOutboxOptions {
   syncOperationsRef: MutableRefObject<SyncOperation[]>;
   setSyncOperations: Dispatch<SetStateAction<SyncOperation[]>>;
+  deviceId?: string;
 }
 
-export function useSyncOutbox({ syncOperationsRef, setSyncOperations }: UseSyncOutboxOptions) {
+export function useSyncOutbox({ syncOperationsRef, setSyncOperations, deviceId }: UseSyncOutboxOptions) {
   const maxRevByEntityRef = useRef<Map<string, number>>(new Map());
   const maxRevIndexReadyRef = useRef<boolean>(false);
   const maxRevIndexPromiseRef = useRef<Promise<void> | null>(null);
   const syncOperationsHydratedRef = useRef<boolean>(false);
 
   // Bound the sync outbox on every full rewrite; the storage layer stays policy-free.
-  const replaceSyncOperationsWithRetention = useCallback(async (operations: SyncOperation[]) => {
-    const { retained, dropped } = planSyncOperationRetention(operations);
+  const replaceSyncOperationsWithRetention = useCallback(async (operations: SyncOperation[]): Promise<SyncOperation[]> => {
+    const { retained, dropped } = planSyncOperationRetention(
+      operations,
+      undefined,
+      undefined,
+      deviceId ? { localDeviceId: deviceId, exportedUpTo: getExportedSyncCounter(deviceId) } : undefined
+    );
     if (dropped.length > 0) {
       logDiagnosticEvent({
         level: 'info',
@@ -40,7 +46,8 @@ export function useSyncOutbox({ syncOperationsRef, setSyncOperations }: UseSyncO
       });
     }
     await replaceSyncOperationsInIdb(retained);
-  }, []);
+    return retained;
+  }, [deviceId]);
 
   const rebuildMaxRevIndex = useCallback((ops: SyncOperation[]) => {
     const map = new Map<string, number>();

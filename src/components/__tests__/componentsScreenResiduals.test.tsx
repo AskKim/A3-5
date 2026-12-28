@@ -30,7 +30,12 @@ import { ModuleReferenceScreen } from '../ModuleReferenceScreen';
 import { ReportsScreen } from '../ReportsScreen';
 import { SpeciesDashboardScreen } from '../SpeciesDashboardScreen';
 import { SuggestionsBacklogScreen } from '../SuggestionsBacklogScreen';
-import { IdeasBacklogPortProvider, type IdeasBacklogPort } from '../../app/ports/ideasBacklog';
+import type { IdeasBacklogPort } from '../../app/ports/ideasBacklog';
+import {
+  buildAdminHiderHelperProps,
+  buildAdminPluginProps,
+  buildAdminSuggestionsServices,
+} from '../../app/adminViewHost';
 import { buildEmptyShellSnapshot } from '../../domain/models';
 import {
   makeAnimal,
@@ -172,7 +177,7 @@ describe('CalendarScreen residuals', () => {
 
 describe('ModuleReferenceScreen residuals', () => {
   it('jumps to the admin-framework and not-hideable groups', () => {
-    render(<ModuleReferenceScreen />);
+    render(<ModuleReferenceScreen hiderHelper={buildAdminHiderHelperProps()} />);
 
     fireEvent.click(screen.getByRole('button', { name: /Travels with Admin/ }));
     fireEvent.click(screen.getByRole('button', { name: /Not hideable/ }));
@@ -190,6 +195,7 @@ describe('AdminScreen residuals', () => {
         onOpenSuggestions={vi.fn()}
         onOpenModules={vi.fn()}
         onOpenWorkflows={vi.fn()}
+        {...buildAdminPluginProps()}
       />
     );
 
@@ -236,7 +242,7 @@ describe('GettingStartedScreen residuals', () => {
   }
 
   function renderScreen(overrides: { deviceCapability?: DeviceCapabilityController } = {}) {
-    const onComplete = vi.fn(async () => undefined);
+    const onComplete = vi.fn(async () => 'saved' as const);
     render(
       <GettingStartedScreen
         snapshot={twoSpecies}
@@ -823,9 +829,10 @@ describe('SuggestionsBacklogScreen residuals', () => {
 
   function renderScreen(port: IdeasBacklogPort) {
     render(
-      <IdeasBacklogPortProvider value={port}>
-        <SuggestionsBacklogScreen onBackToAdmin={vi.fn()} />
-      </IdeasBacklogPortProvider>
+      <SuggestionsBacklogScreen
+        onBackToAdmin={vi.fn()}
+        {...buildAdminSuggestionsServices({ ideasBacklog: port, backlogMarkdown: '' })}
+      />
     );
   }
 
@@ -896,9 +903,10 @@ describe('SuggestionsBacklogScreen residuals', () => {
   it('drops a pending load when the screen unmounts first', async () => {
     const port = buildPort({ load: vi.fn(() => new Promise<CapturedIdeaEntry[]>(() => {})) });
     const view = render(
-      <IdeasBacklogPortProvider value={port}>
-        <SuggestionsBacklogScreen onBackToAdmin={vi.fn()} />
-      </IdeasBacklogPortProvider>
+      <SuggestionsBacklogScreen
+        onBackToAdmin={vi.fn()}
+        {...buildAdminSuggestionsServices({ ideasBacklog: port, backlogMarkdown: '' })}
+      />
     );
     view.unmount();
     expect(document.body.textContent).not.toContain('Could not load');

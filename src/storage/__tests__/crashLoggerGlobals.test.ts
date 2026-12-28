@@ -27,6 +27,7 @@ const HEARTBEAT_KEY = 'pedigree_session_heartbeat_v1';
 interface Heartbeat {
   sessionId: string;
   active: boolean;
+  backgrounded?: boolean;
   lastRoute: string;
   lastHeapPercent: number | null;
 }
@@ -41,7 +42,7 @@ async function messages(): Promise<string[]> {
 }
 
 async function flush(): Promise<void> {
-  await new Promise((resolve) => setTimeout(resolve, 10));
+  for (let tick = 0; tick < 20; tick += 1) await Promise.resolve();
 }
 
 function stubHeap(usedBytes: number, limitBytes = 1_000_000_000): void {
@@ -190,10 +191,12 @@ describe('global crash handlers', () => {
     expect(heartbeat?.lastRoute).toBe('/herd');
   });
 
-  it('freezes the heartbeat while hidden and revives it when visible', async () => {
+  it('keeps the heartbeat active-but-backgrounded while hidden and revives it when visible', async () => {
     setVisibility('hidden');
     document.dispatchEvent(new Event('visibilitychange'));
-    expect(readHeartbeat()?.active).toBe(false);
+    // Backgrounding is not a clean exit: an OS kill while hidden must still be reported.
+    expect(readHeartbeat()?.active).toBe(true);
+    expect(readHeartbeat()?.backgrounded).toBe(true);
 
     setVisibility('visible');
     document.dispatchEvent(new Event('visibilitychange'));

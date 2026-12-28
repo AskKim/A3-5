@@ -25,4 +25,4 @@ This readme is **dual-audience**: **Part 1** explains the step in plain English 
 - **Pass signal:** `OK [crawl-setup] files=<count> issues=<n>`.
 - **Fail signal:** `STEP_BLOCKED [crawl-setup]: ... issues=<n>`.
 - **Human-only:** Search Console / Bing verification, sitemap submission, "Request Indexing" - reported `UNRESOLVED` and counted, never claimed.
-- **Notes:** Absolute URLs only - the Pages subpath breaks relative ones. Manifest `id`/`scope`/`start_url` stay `./`. The step also measures the crawler view (page text and `<h1>` with JavaScript off), the indexable URL budget and any large non-page artifact, and every report's issue count must equal the exit line's count.
+- **Notes:** Absolute URLs only - the Pages subpath breaks relative ones. Manifest `id`/`scope`/`start_url` stay `./`. Every build-dependent crawl test (crawler view, indexable URL budget, crawl traps, structured data, link graph, `verify:site-identity`, `verify:indexability`) belongs to `crawl-guide`; this step records `deferred_gates`, never builds, and never reads `dist/`. Every report's issue count must equal the exit line's count.

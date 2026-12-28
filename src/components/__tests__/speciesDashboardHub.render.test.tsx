@@ -266,6 +266,12 @@ describe('SpeciesDashboardScreen module blocks', () => {
     ]);
   });
 
+  it('offers the drag wording only where the drag affordance shows', () => {
+    renderHub();
+    const hint = screen.getByText(/Use ↑ ↓ arrows/);
+    expect(within(hint).getByText('(or drag a block)').className).toContain('hidden sm:inline');
+  });
+
   it('shows the kit count on the hub pairing row', () => {
     const kindledAtHub: BreedingRecord = {
       ...breeding,
@@ -296,6 +302,8 @@ describe('SpeciesDashboardScreen module blocks', () => {
       },
     });
 
+    expect(screen.getByText(/4 live kits/)).toBeTruthy();
+    expect(screen.queryByText(/4 live Kits/)).toBeNull();
     expect(screen.getByText(/4 kits in the herd/)).toBeTruthy();
   });
 

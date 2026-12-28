@@ -160,10 +160,7 @@ describe('incoming file port arms', () => {
         mimeType: 'application/json',
         sizeBytes: 0,
       });
-      const file = await fresh.webIncomingFilePort.toFile(handoff);
-      expect(file?.name).toBe('empty.json');
-      expect(file?.size).toBe(0);
-      expect(await file?.text()).toBe('');
+      expect(await fresh.webIncomingFilePort.toFile(handoff)).toBeNull();
     } finally {
       stop();
     }

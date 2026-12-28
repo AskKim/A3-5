@@ -9,7 +9,6 @@
  * owns every handler, lock and piece of state; this module renders the same element tree in the
  * same order and keeps the same guards and formatting.
  */
-import { isAppRouteEnabled } from '@app/ModuleHider';
 import {
   Camera,
   Check,
@@ -35,7 +34,11 @@ import {
   YouthOrgType,
   YouthProjectBook,
 } from '../../domain/models';
-import { getWeightInputError, getWeightInputMeta } from '../../domain/models/weightInput';
+import {
+  getWeightInputError,
+  getWeightInputMeta,
+  parseWeightInputToGrams,
+} from '../../domain/models/weightInput';
 import { WeightField } from '../WeightUnitSelect';
 import type {
   LedgerFormDraft,
@@ -48,8 +51,10 @@ import { DialogShell } from '../DialogShell';
 import type { Dispatch, RefObject, SetStateAction } from 'react';
 import type { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import type { Animal, BreedingRecord, FeedBatch, SpeciesProfile } from '../../domain/models';
+import { formatYouthBooksLabel } from './EconomicsHeaderBar';
+import type { Youth4hBooksProps, YouthFfaBooksProps } from './EconomicsHeaderBar';
 
-interface EconomicsModalsProps {
+export interface EconomicsModalsProps extends Youth4hBooksProps, YouthFfaBooksProps {
   animals: Animal[];
   breedings: BreedingRecord[];
   currencyCode: string;
@@ -135,13 +140,31 @@ export function EconomicsModals({
   speciesProfile,
   weightUnit,
   youthProjectBooks,
+  youth4hBooksEnabled,
+  youthFfaBooksEnabled,
 }: EconomicsModalsProps) {
+  const youthBooksLabel = formatYouthBooksLabel(youth4hBooksEnabled, youthFfaBooksEnabled);
+  const visibleYouthBooks = youthProjectBooks.filter((book) =>
+    book.organization === '4-H' ? youth4hBooksEnabled : youthFfaBooksEnabled
+  );
+  const projectOrgFieldLabel =
+    youth4hBooksEnabled && youthFfaBooksEnabled
+      ? 'Club / FFA Chapter'
+      : youthFfaBooksEnabled
+        ? 'FFA Chapter'
+        : 'Club / Chapter';
   const liveWeightUnit = procDraft.liveWeightUnit ?? weightUnit;
   const dressedWeightUnit = procDraft.dressedWeightUnit ?? weightUnit;
   const liveWeightMeta = getWeightInputMeta(liveWeightUnit);
   const dressedWeightMeta = getWeightInputMeta(dressedWeightUnit);
   const liveWeightError = getWeightInputError(procDraft.liveWeightInput, liveWeightUnit);
   const dressedWeightError = getWeightInputError(procDraft.dressedWeightInput, dressedWeightUnit);
+  const liveWeightGrams = parseWeightInputToGrams(procDraft.liveWeightInput, liveWeightUnit);
+  const dressedWeightGrams = parseWeightInputToGrams(
+    procDraft.dressedWeightInput,
+    dressedWeightUnit
+  );
+  const dressedExceedsLive = liveWeightGrams > 0 && dressedWeightGrams > liveWeightGrams;
   const ledgerReceiptPreview = sanitizeSafeRasterImageDataUrl(
     ledgerDraft.receiptPhotoThumbnailDataUrl || ledgerDraft.receiptPhotoDataUrl
   );
@@ -184,6 +207,7 @@ export function EconomicsModals({
 
       {ledgerError && (
         <div
+          id="ledger-error"
           role="alert"
           className="rounded-xl border border-[var(--workspace-terracotta)] bg-[var(--workspace-terracotta-tint)] px-3 py-2 text-xs"
         >
@@ -241,6 +265,8 @@ export function EconomicsModals({
             onChange={(e) =>
               setLedgerDraft((prev) => ({ ...prev, title: e.target.value }))
             }
+            aria-describedby={ledgerError ? 'ledger-error' : undefined}
+            aria-invalid={Boolean(ledgerError)}
             placeholder="e.g. Pine shavings & nest box hay, or Buck stud service fee"
             className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
           />
@@ -249,14 +275,15 @@ export function EconomicsModals({
         <label className="block space-y-1">
           <span className="font-semibold">Amount ({currencyCode}) *</span>
           <input
-            type="number"
-            step="0.01"
-            min="0.01"
+            type="text"
+            inputMode="decimal"
             required
             value={ledgerDraft.amount}
             onChange={(e) =>
               setLedgerDraft((prev) => ({ ...prev, amount: e.target.value }))
             }
+            aria-describedby={ledgerError ? 'ledger-error' : undefined}
+            aria-invalid={Boolean(ledgerError)}
             placeholder="0.00"
             className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono"
           />
@@ -342,23 +369,25 @@ export function EconomicsModals({
           </select>
         </label>
 
-        <label className="block space-y-1">
-          <span className="font-semibold">Link 4-H / FFA Project Book (optional)</span>
-          <select
-            value={ledgerDraft.linkedProjectId}
-            onChange={(e) =>
-              setLedgerDraft((prev) => ({ ...prev, linkedProjectId: e.target.value }))
-            }
-            className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
-          >
-            <option value="">None</option>
-            {youthProjectBooks.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.organization} — {p.projectTitle} ({p.projectYear})
-              </option>
-            ))}
-          </select>
-        </label>
+        {youthBooksLabel && (
+          <label className="block space-y-1">
+            <span className="font-semibold">Link {youthBooksLabel} Project Book (optional)</span>
+            <select
+              value={ledgerDraft.linkedProjectId}
+              onChange={(e) =>
+                setLedgerDraft((prev) => ({ ...prev, linkedProjectId: e.target.value }))
+              }
+              className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
+            >
+              <option value="">None</option>
+              {visibleYouthBooks.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.organization} — {p.projectTitle} ({p.projectYear})
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
       </div>
 
       {/* Compressed Receipt Photo Attachment */}
@@ -528,6 +557,7 @@ export function EconomicsModals({
 
       {procError && (
         <div
+          id="proc-error"
           role="alert"
           className="rounded-xl border border-[var(--workspace-terracotta)] bg-[var(--workspace-terracotta-tint)] px-3 py-2 text-xs"
         >
@@ -543,6 +573,8 @@ export function EconomicsModals({
             required
             value={procDraft.title}
             onChange={(e) => setProcDraft((prev) => ({ ...prev, title: e.target.value }))}
+            aria-describedby={procError ? 'proc-error' : undefined}
+            aria-invalid={Boolean(procError)}
             placeholder="e.g. October Grow-Out Fryer Pen #4"
             className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
           />
@@ -587,6 +619,8 @@ export function EconomicsModals({
             onChange={(e) =>
               setProcDraft((prev) => ({ ...prev, scheduledDateIso: e.target.value }))
             }
+            aria-describedby={procError ? 'proc-error' : undefined}
+            aria-invalid={Boolean(procError)}
             className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
           />
         </label>
@@ -613,6 +647,8 @@ export function EconomicsModals({
             unit={liveWeightUnit}
             placeholder={liveWeightMeta.placeholder}
             ariaLabel={`Live Weight (${liveWeightMeta.shortUnit})`}
+            ariaInvalid={Boolean(liveWeightError)}
+            ariaDescribedBy={liveWeightError ? 'proc-live-weight-error' : undefined}
             onValueChange={(value) =>
               setProcDraft((prev) => ({ ...prev, liveWeightInput: value }))
             }
@@ -621,7 +657,11 @@ export function EconomicsModals({
             }
           />
           {liveWeightError && (
-            <span role="alert" className="block text-xs text-[var(--workspace-terracotta)]">
+            <span
+              id="proc-live-weight-error"
+              role="alert"
+              className="block text-xs text-[var(--workspace-terracotta)]"
+            >
               {liveWeightError}
             </span>
           )}
@@ -642,6 +682,8 @@ export function EconomicsModals({
             unit={dressedWeightUnit}
             placeholder={dressedWeightMeta.placeholder}
             ariaLabel={`Dressed Carcass Weight (${dressedWeightMeta.shortUnit})`}
+            ariaInvalid={Boolean(dressedWeightError)}
+            ariaDescribedBy={dressedWeightError ? 'proc-dressed-weight-error' : undefined}
             onValueChange={(value) =>
               setProcDraft((prev) => ({ ...prev, dressedWeightInput: value }))
             }
@@ -650,11 +692,46 @@ export function EconomicsModals({
             }
           />
           {dressedWeightError && (
-            <span role="alert" className="block text-xs text-[var(--workspace-terracotta)]">
+            <span
+              id="proc-dressed-weight-error"
+              role="alert"
+              className="block text-xs text-[var(--workspace-terracotta)]"
+            >
               {dressedWeightError}
             </span>
           )}
         </div>
+
+        {dressedExceedsLive && (
+          <div
+            id="proc-dressed-above-live-warning"
+            role="alert"
+            className="sm:col-span-2 rounded-xl border border-[var(--workspace-terracotta)] bg-[var(--workspace-terracotta-tint)] px-3 py-2 text-xs space-y-2"
+          >
+            <p className="font-medium">
+              Dressed weight is greater than live weight. Check the two weights; you can still save.
+            </p>
+            <button
+              type="button"
+              onClick={() =>
+                setProcDraft((prev) => {
+                  const liveUnit = prev.liveWeightUnit ?? weightUnit;
+                  const dressedUnit = prev.dressedWeightUnit ?? weightUnit;
+                  return {
+                    ...prev,
+                    liveWeightInput: prev.dressedWeightInput,
+                    dressedWeightInput: prev.liveWeightInput,
+                    liveWeightUnit: dressedUnit,
+                    dressedWeightUnit: liveUnit,
+                  };
+                })
+              }
+              className="min-h-[36px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] font-semibold"
+            >
+              Swap live and dressed weights
+            </button>
+          </div>
+        )}
 
         <label className="block space-y-1">
           <span className="font-semibold">Pelts Saved Count</span>
@@ -739,9 +816,8 @@ export function EconomicsModals({
         <label className="block space-y-1">
           <span className="font-semibold">Processing Cost ({currencyCode})</span>
           <input
-            type="number"
-            step="0.01"
-            min="0"
+            type="text"
+            inputMode="decimal"
             value={procDraft.processingCost}
             onChange={(e) =>
               setProcDraft((prev) => ({ ...prev, processingCost: e.target.value }))
@@ -755,9 +831,8 @@ export function EconomicsModals({
           <label className="block space-y-1">
             <span className="font-semibold">Meat Value ({currencyCode})</span>
             <input
-              type="number"
-              step="0.01"
-              min="0"
+              type="text"
+              inputMode="decimal"
               value={procDraft.meatValue}
               onChange={(e) =>
                 setProcDraft((prev) => ({ ...prev, meatValue: e.target.value }))
@@ -769,9 +844,8 @@ export function EconomicsModals({
           <label className="block space-y-1">
             <span className="font-semibold">Pelt Value ({currencyCode})</span>
             <input
-              type="number"
-              step="0.01"
-              min="0"
+              type="text"
+              inputMode="decimal"
               value={procDraft.peltValue}
               onChange={(e) =>
                 setProcDraft((prev) => ({ ...prev, peltValue: e.target.value }))
@@ -828,7 +902,7 @@ export function EconomicsModals({
     >
       <div className="flex items-center justify-between gap-2">
         <h2 id="project-modal-title" className="text-base font-bold">
-          {projectDraft.id ? 'Edit 4-H / FFA Project Book' : 'Create 4-H / FFA Project Book'}
+          {`${projectDraft.id ? 'Edit' : 'Create'} ${youthBooksLabel ? `${youthBooksLabel} ` : ''}Project Book`}
         </h2>
         <button
           type="button"
@@ -842,6 +916,7 @@ export function EconomicsModals({
 
       {projectError && (
         <div
+          id="project-error"
           role="alert"
           className="rounded-xl border border-[var(--workspace-terracotta)] bg-[var(--workspace-terracotta-tint)] px-3 py-2 text-xs"
         >
@@ -863,9 +938,7 @@ export function EconomicsModals({
             className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
           >
             {YOUTH_ORG_OPTIONS.filter((opt) =>
-              opt.value === '4-H'
-                ? isAppRouteEnabled('youth-4h-books')
-                : isAppRouteEnabled('youth-ffa-books')
+              opt.value === '4-H' ? youth4hBooksEnabled : youthFfaBooksEnabled
             ).map((opt) => (
               <option key={opt.value} value={opt.value}>
                 {opt.label}
@@ -910,6 +983,8 @@ export function EconomicsModals({
             onChange={(e) =>
               setProjectDraft((prev) => ({ ...prev, projectTitle: e.target.value }))
             }
+            aria-describedby={projectError ? 'project-error' : undefined}
+            aria-invalid={Boolean(projectError)}
             placeholder={`e.g. ${speciesProfile.name} Market & Breeding SAE Project`}
             className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
           />
@@ -928,7 +1003,7 @@ export function EconomicsModals({
         </label>
 
         <label className="block space-y-1">
-          <span className="font-semibold">Club / FFA Chapter</span>
+          <span className="font-semibold">{projectOrgFieldLabel}</span>
           <input
             type="text"
             value={projectDraft.clubOrChapter}
@@ -979,9 +1054,8 @@ export function EconomicsModals({
         <label className="block space-y-1">
           <span className="font-semibold">Starting Inventory Value ({currencyCode})</span>
           <input
-            type="number"
-            step="0.01"
-            min="0"
+            type="text"
+            inputMode="decimal"
             value={projectDraft.startingInventoryValue}
             onChange={(e) =>
               setProjectDraft((prev) => ({
@@ -997,9 +1071,8 @@ export function EconomicsModals({
         <label className="block space-y-1">
           <span className="font-semibold">Ending Inventory Value ({currencyCode})</span>
           <input
-            type="number"
-            step="0.01"
-            min="0"
+            type="text"
+            inputMode="decimal"
             value={projectDraft.endingInventoryValue}
             onChange={(e) =>
               setProjectDraft((prev) => ({

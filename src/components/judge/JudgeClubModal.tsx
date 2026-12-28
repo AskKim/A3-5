@@ -76,6 +76,7 @@ export function JudgeClubModal({
 
       {clubError && (
         <div
+          id={`${baseId}-club-error`}
           role="alert"
           className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs font-medium"
         >
@@ -94,6 +95,8 @@ export function JudgeClubModal({
             required
             value={clubForm.clubName}
             onChange={(e) => setClubForm((p) => ({ ...p, clubName: e.target.value }))}
+            aria-invalid={Boolean(clubError)}
+            aria-describedby={clubError ? `${baseId}-club-error` : undefined}
             className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
           />
         </div>

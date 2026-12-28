@@ -36,6 +36,7 @@ import { getAdjustedNowIsoUtc } from '../../storage/storageProtection';
 import { localSaveNotice } from '../../app/localSaveNotice';
 import { runMutation, storageNotReadyError } from './slicePorts';
 import { applySnapshotWritePatch, type SnapshotWritePatch } from './snapshotWritePatch';
+import { loadPendingKeeperAction } from './pendingKeeperActionLazy';
 
 /**
  * The four persistence calls these actions need. Narrow on purpose: the store passes its full
@@ -95,7 +96,8 @@ export async function addCareLogAction(
     const adapter = deps.adapterRef.current;
     if (!currentSnapshot || !adapter) return false;
     const animal = currentSnapshot.animals.find((a) => a.id === draft.animalId);
-    if (animal && recordDateRefusalMessage(draft.dateIso, animal.birthDateIso)) {
+    if (!animal) return false;
+    if (recordDateRefusalMessage(draft.dateIso, animal.birthDateIso)) {
       return false;
     }
     const ts = getAdjustedNowIsoUtc();
@@ -106,9 +108,11 @@ export async function addCareLogAction(
       createdAt: ts,
       updatedAt: ts,
     };
+    const pending = await loadPendingKeeperAction();
     try {
+      await pending.b('save', currentSnapshot);
       let nextAnimal: Animal | undefined;
-      if (animal && draft.weightGrams > 0) {
+      if (draft.weightGrams > 0) {
         const animalRev = deps.nextEntityRev(animal.id, animal._rev);
         // A logged show leg stays in its CareLog only: `computeAnimalShowSummary` is the one rule
         // that counts it beside show results, so `Animal.legsCount` is never incremented here.
@@ -146,7 +150,7 @@ export async function addCareLogAction(
         recordRev: 1,
       });
 
-      if (animal && nextAnimal) {
+      if (nextAnimal) {
         ops.push(
           ...diffEntityFieldsToOperations({
             entityType: 'animal',
@@ -165,6 +169,8 @@ export async function addCareLogAction(
     } catch (err) {
       deps.reportPersistenceFailure(`save ${draft.type} entry`, err);
       return false;
+    } finally {
+      await pending.c();
     }
   });
 }
@@ -195,7 +201,9 @@ export async function updateCareLogAction(
       createdAt: prev.createdAt,
       updatedAt: ts,
     };
+    const pending = await loadPendingKeeperAction();
     try {
+      await pending.b('save', currentSnapshot);
       let nextAnimal: Animal | undefined;
       if (animal && (prev.weightGrams > 0 || log.weightGrams > 0)) {
         const nextWeight = latestWeighInWeightGrams(currentSnapshot.careLogs, animal.id, {
@@ -247,6 +255,8 @@ export async function updateCareLogAction(
     } catch (err) {
       deps.reportPersistenceFailure(`save ${draft.type} entry`, err);
       return false;
+    } finally {
+      await pending.c();
     }
   });
 }
@@ -279,7 +289,9 @@ export async function commitBenchEntryAction(
       return { ok: false, animalId: animal.id, summary: [] };
     }
 
+    const pending = await loadPendingKeeperAction();
     try {
+      await pending.b('save', currentSnapshot);
       const ops: SyncOperation[] = [];
 
       if (plan.careLogs.length > 0) {
@@ -332,6 +344,8 @@ export async function commitBenchEntryAction(
     } catch (err) {
       deps.reportPersistenceFailure(`save Bench entry for ${animal.name}`, err);
       return { ok: false, animalId: animal.id, summary: [] };
+    } finally {
+      await pending.c();
     }
   });
 }

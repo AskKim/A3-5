@@ -13,14 +13,13 @@ import type { HTMLAttributes, ReactNode } from 'react';
 import { Loader2, Pencil, RefreshCw } from 'lucide-react';
 import { HubCardHeader } from '../HubCardHeader';
 import {
-  formatBreedingStatusForSpecies,
   formatReadableDate,
   type Animal,
   type BreedingRecord,
   type SpeciesProfile,
 } from '../../domain/models';
 import { listBreedingLitterKits } from '../../domain/animalConflicts';
-import { formatPairingLabel } from '../../domain/pairingLabel';
+import { formatKeeperBreedingStatus, formatPairingLabel } from '../../domain/pairingLabel';
 import { SaveFailureNotice } from '../SaveFailureNotice';
 
 interface SpeciesBreedingsBlockProps {
@@ -110,7 +109,7 @@ export function SpeciesBreedingsBlock({
                   <div className="flex items-center justify-between gap-3 flex-wrap">
                     <div className="font-medium text-sm">{pairingLabel}</div>
                     <span className="text-xs font-mono tabular-nums text-[var(--workspace-sage)] font-medium">
-                      {formatBreedingStatusForSpecies(b.status, speciesProfile)} · COI{' '}
+                      {formatKeeperBreedingStatus(b.status, speciesProfile)} · COI{' '}
                       {b.projectedCoiPercent.toFixed(2)}%
                     </span>
                   </div>
@@ -124,7 +123,7 @@ export function SpeciesBreedingsBlock({
                           b.expectedDueDateIso
                         )}`}
                     {b.liveCount > 0
-                      ? ` · ${b.liveCount} live ${speciesProfile.offspringLabel}s`
+                      ? ` · ${b.liveCount} live ${speciesProfile.offspringLabel.toLowerCase()}s`
                       : ''}
                     {kitCount > 0
                       ? ` · ${kitCount} ${speciesProfile.offspringLabel.toLowerCase()}s in the herd`

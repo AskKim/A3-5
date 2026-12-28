@@ -8,7 +8,7 @@
  */
 
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -66,8 +66,8 @@ function fixture(): string {
   return dir;
 }
 
-function runGate(dir: string) {
-  return spawnSync(process.execPath, [SCRIPT, '--gate'], { cwd: dir, encoding: 'utf8' });
+function runGate(dir: string, extra: string[] = []) {
+  return spawnSync(process.execPath, [SCRIPT, '--gate', ...extra], { cwd: dir, encoding: 'utf8' });
 }
 
 describe('preflight final report gate', () => {
@@ -92,5 +92,32 @@ describe('preflight final report gate', () => {
     expect(result.status).toBe(0);
     expect(result.stdout).toContain('WARTS_REPORT_MISSING=0');
     expect(result.stdout).toContain('WART_GATE: PASS');
+  });
+
+  it('ignores an unrun release-only step in a sweep gate, and holds on it with --release', () => {
+    const dir = fixture();
+    const manifestPath = join(dir, 'prompts/preflight/uni/manifest/preflight.manifest.json');
+    const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as { steps: Record<string, unknown>[] };
+    manifest.steps.push({
+      id: 'release-step',
+      file: 'run/release-step.md',
+      track: 'release',
+      phase: 'B',
+      report: 'reports/release-step.md',
+    });
+    writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
+    writeFileSync(
+      join(dir, 'prompts/preflight/uni/reports/demo-step.md'),
+      '# Demo\n\n## Verdict\nPASS\n\n## Unresolved\nNone.\n\nSEVERITY: crit=0 high=0 med=0 low=0 info=0\n'
+    );
+
+    const sweepGate = runGate(dir);
+    expect(sweepGate.status, sweepGate.stderr).toBe(0);
+    expect(sweepGate.stdout).toContain('WARTS_NOT_RUN=1');
+    expect(sweepGate.stdout).toContain('WARTS_RELEASE_NOT_RUN=1');
+
+    const releaseGate = runGate(dir, ['--release']);
+    expect(releaseGate.status).toBe(2);
+    expect(releaseGate.stderr).toContain('WART_GATE: UNKNOWN');
   });
 });

@@ -311,7 +311,7 @@ describe('the outbox and review-log reads that fail', () => {
 });
 
 describe('a review log already over its cap', () => {
-  it('drops the oldest conflicts and keeps the newest window, newest first', async () => {
+  it('drops the oldest resolved conflicts and keeps the newest window, newest first', async () => {
     const older = [
       conflictRow('c-01', '2026-01-01T00:00:00.000Z'),
       conflictRow('c-02', '2026-01-02T00:00:00.000Z'),
@@ -320,12 +320,12 @@ describe('a review log already over its cap', () => {
       conflictRow('c-05', '2026-01-05T00:00:00.000Z'),
     ];
     const fake = createFakeSyncIndexedDb({
-      sync_conflicts: older.map((row) => ({ ...row })),
+      sync_conflicts: older.map((row) => ({ ...row, resolved: true })),
     });
     vi.stubGlobal('indexedDB', fake.indexedDb);
 
     await appendSyncConflictsToIdb(
-      [conflictRow('c-06', '2026-01-06T00:00:00.000Z'), conflictRow('c-07', '2026-01-07T00:00:00.000Z')],
+      [{ ...conflictRow('c-06', '2026-01-06T00:00:00.000Z'), resolved: true }, { ...conflictRow('c-07', '2026-01-07T00:00:00.000Z'), resolved: true }],
       { maxEntries: 3 }
     );
 

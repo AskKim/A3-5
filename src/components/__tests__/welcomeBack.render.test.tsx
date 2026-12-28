@@ -11,7 +11,7 @@
  * cases render it directly with a fake backup loader so the list is deterministic and no storage is read.
  */
 
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   WelcomeBackPanel,
@@ -117,6 +117,15 @@ describe('WelcomeBackPanel', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Finish and open Import' }));
 
     expect(onOpenBackupLoader).toHaveBeenCalledTimes(1);
+  });
+
+  it('offers a Back control in the setup step style that returns to setup', () => {
+    const { onBackToSetup } = renderPanel();
+    const back = screen.getByRole('button', { name: 'Back' });
+    expect(back.className).toContain('min-h-[44px]');
+    expect(back.className).toContain('border-[var(--workspace-border)]');
+    fireEvent.click(back);
+    expect(onBackToSetup).toHaveBeenCalledTimes(1);
   });
 
   it('carries the way back on every step', async () => {

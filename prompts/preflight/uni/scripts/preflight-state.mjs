@@ -11,7 +11,7 @@
 //   node prompts/preflight/uni/scripts/preflight-state.mjs --write-hash
 //   node prompts/preflight/uni/scripts/preflight-state.mjs --require-sweep
 //
-// `--require-sweep` is what the release runner tells a person to run: it exits 1 with
+// `--require-sweep` is what the release track tells a person to run: it exits 1 with
 // `sweep_incomplete` when any sweep step has no `completed` entry for this branch and version,
 // using the same rule as the writer's RELEASE_BLOCKED guard.
 //
@@ -22,12 +22,11 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from '
 import { dirname } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { sweepStatus, trackOf } from './sweep-status.mjs';
-import { anchorSummary, phaseAScopeHash, retiredStepIds } from './state-facts.mjs';
+import { anchorSummary, phaseAScopeHash } from './state-facts.mjs';
 
 const STATE_PATH = 'docs/preflight-state.json';
 const CONFIG_PATH = 'prompts/preflight/uni/preflight.config.json';
 const MANIFEST_PATH = 'prompts/preflight/uni/manifest/preflight.manifest.json';
-const LAUNCHER_PATH = 'prompts/preflight/uni/pf-launcher-uni.md';
 const ANCHOR_FILE = 'CHANGELOG.md';
 const DEFAULT_SCOPE = ['src/', 'public/', 'index.html', 'package.json', 'manifest*'];
 const DEFAULT_STALE_HOURS = 24;
@@ -108,12 +107,26 @@ const configResult = readJsonSafe(CONFIG_PATH);
 const manifestResult = readJsonSafe(MANIFEST_PATH);
 
 if (!stateResult.ok) {
+  // A missing state file is a freshly rearmed launcher (preflight-reset --full deletes it and the
+  // run reports): every sweep step is owed and nothing is recorded. Print the same summary shape as any other read, so
+  // a caller that reads `sweep` and `blocked_reasons` (the release freshness check) sees the whole
+  // list missing rather than a different object.
+  const stepsForSweep = Array.isArray(manifestResult.data?.steps) ? manifestResult.data.steps : [];
+  const sweep = sweepStatus({ active_branch: null, target_version: null, history: [] }, stepsForSweep);
+  const firstSweepStep = stepsForSweep.find((step) => trackOf(step) === 'preflight') ?? null;
+  const stateMissing = !existsSync(STATE_PATH);
   console.log(
     JSON.stringify(
       {
         ok: false,
-        state_present: existsSync(STATE_PATH),
+        state_present: !stateMissing,
         error: `${STATE_PATH}: ${stateResult.error}`,
+        sweep,
+        blocked_reasons: stateMissing ? ['state_missing', 'phase_a_incomplete'] : ['state_invalid'],
+        resume_cursor: null,
+        resume_step_id: firstSweepStep?.id ?? null,
+        resume_phase: firstSweepStep?.phase ?? null,
+        validation_errors: [stateResult.error],
         next_action: 'Run the seed-handshake step to create the Schema v2 state file.',
       },
       null,
@@ -159,8 +172,7 @@ const storedAnchor = state.improvement_log_anchor ?? null;
 
 // Shared with the writer's release guard, never re-derived: a check that answers a different
 // question than the gate it advertises is worse than no check at all.
-const retired = retiredStepIds(LAUNCHER_PATH);
-const sweep = sweepStatus(state, manifestSteps, retired);
+const sweep = sweepStatus(state, manifestSteps);
 const requireSweep = args.includes('--require-sweep');
 
 const reasons = [];
@@ -204,11 +216,11 @@ const completedForRun = new Set(
 );
 
 // Resume belongs to the sweep, and only to the sweep. Scanning every manifest step handed a runner
-// `release-check-p1` as "next" the moment the sweep finished, which points it straight at work that
-// is opened deliberately from `pf-release-uni.md` and ends in a human gate. The HEAD-pinned
+// `release-check-p1` as "next" the moment the sweep finished, which points it straight at release
+// work that is opened deliberately when cutting a release. The HEAD-pinned
 // freshness rule above is unchanged; only the step set is scoped here.
 const sweepSteps = manifestSteps.filter((step) => trackOf(step) === 'preflight');
-const nextStep = sweepSteps.find((step) => !completedForRun.has(step.id) && !retired.has(step.id));
+const nextStep = sweepSteps.find((step) => !completedForRun.has(step.id));
 
 const summary = {
   ok: reasons.length === 0,
@@ -235,11 +247,11 @@ const summary = {
   blocked_reasons: reasons,
   next_action:
     requireSweep && sweep.missing.length > 0
-      ? `Sweep incomplete for ${state.active_branch} @ ${state.target_version}; run pf-launcher-uni.md to the end. Missing: ${sweep.missing.join(', ')}.`
+      ? `Sweep incomplete for ${state.active_branch} @ ${state.target_version}; run the sweep steps of pf-launcher.md to the end. Missing: ${sweep.missing.join(', ')}.`
       : nextStep
         ? `Run step ${nextStep.id} (${nextStep.file}).`
         : reasons.length === 0
-          ? 'Sweep complete for this branch, version and HEAD. The release tail is a separate runner: `prompts/preflight/uni/pf-release-uni.md`, gated by this file with --require-sweep.'
+          ? 'Sweep complete for this branch, version and HEAD. The release-track steps are in `prompts/preflight/uni/pf-launcher.md` and stay gated by this file with --require-sweep.'
           : 'Resolve blocked_reasons, run --write-hash after copying sandbox edits, then resume.',
 };
 

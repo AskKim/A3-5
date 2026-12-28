@@ -32,6 +32,7 @@ import {
 import {
   Animal,
   WorkspaceSettings,
+  chunkArray,
   formatBreedVariety,
   formatReadableDate,
   formatSexForSpecies,
@@ -283,15 +284,6 @@ export function buildBatchPrintFileName(
   const stamp = dateSlug || todayDateIso();
   const count = Math.max(0, Math.floor(animalCount));
   return `${prefix}-${spSlug}-${layoutSlug}-${count}-${stamp}.htm`;
-}
-
-function chunkArray<T>(items: readonly T[], size: number): T[][] {
-  const safeSize = Math.max(1, size);
-  const chunks: T[][] = [];
-  for (let i = 0; i < items.length; i += safeSize) {
-    chunks.push(items.slice(i, i + safeSize));
-  }
-  return chunks;
 }
 
 function resolveSafePhoto(

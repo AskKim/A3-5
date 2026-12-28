@@ -155,7 +155,7 @@ describe('feed tag-photo auto-purge effect', () => {
     });
     const { adapter } = await bootStore(snapshot);
 
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await act(async () => {});
     expect(adapter.writes.some((write) => write.startsWith('save:feedBatch'))).toBe(false);
   });
 

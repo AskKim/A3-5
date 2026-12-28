@@ -29,6 +29,7 @@ import {
   type Dispatch,
   type SetStateAction,
 } from 'react';
+import { foldSearchText } from '../domain/inputSanitization';
 import { clampComboboxIndex, stepEnabledComboboxIndex } from '@utils/comboboxNav';
 import {
   COMBOBOX_LIST_MAX_HEIGHT_PX,
@@ -136,18 +137,31 @@ export function BreedPicker({
   if (pickerInstanceRef.current === 0) pickerInstanceRef.current = ++pickerInstanceSeq;
   const inputId = `${baseId}-${idSuffix}`;
   const listboxId = `${baseId}-${idSuffix}-listbox`;
-  const query = value.trim().toLowerCase();
+  const query = foldSearchText(value);
   const filtered = useMemo(
     () =>
       query
-        ? suggestions.filter((breed) => breed.toLowerCase().includes(query))
+        ? suggestions.filter((breed) => foldSearchText(breed).includes(query))
         : suggestions,
     [suggestions, query]
   );
+  const [announcedMatches, setAnnouncedMatches] = useState('');
+  useEffect(() => {
+    if (!listOpen) return;
+    const message = `${filtered.length} ${suggestionNoun} match${filtered.length === 1 ? '' : 'es'}`;
+    const timer = window.setTimeout(() => setAnnouncedMatches(message), 400);
+    return () => window.clearTimeout(timer);
+  }, [listOpen, filtered.length, suggestionNoun]);
+
+  const openList = useCallback(() => {
+    setAnnouncedMatches('');
+    setListOpen(true);
+  }, []);
 
   const closeList = useCallback(() => {
     setListOpen(false);
     setActiveIndex(-1);
+    setAnnouncedMatches('');
   }, []);
 
   const chooseBreed = (next: string) => {
@@ -357,17 +371,17 @@ export function BreedPicker({
           aria-autocomplete="list"
           value={value}
           placeholder={placeholder}
-          onFocus={() => setListOpen(true)}
+          onFocus={openList}
           onBlur={(e) => {
             if (!pickerRef.current?.contains(e.relatedTarget as Node | null)) closeList();
           }}
           onClick={() => {
-            if (!listOpen) setListOpen(true);
+            if (!listOpen) openList();
           }}
           onChange={(e) => {
             onChange(e.target.value);
             setActiveIndex(-1);
-            if (!listOpen) setListOpen(true);
+            if (!listOpen) openList();
           }}
           onKeyDown={(e) => {
             if (e.key === 'Escape' && listOpen) {
@@ -381,7 +395,7 @@ export function BreedPicker({
                 filtered.length,
                 e.key
               );
-              if (!listOpen) setListOpen(true);
+              if (!listOpen) openList();
               setActiveIndex(next);
             } else if ((e.key === 'Home' || e.key === 'End') && listOpen && filtered.length > 0) {
               e.preventDefault();
@@ -401,7 +415,7 @@ export function BreedPicker({
               }
             }
           }}
-          className="w-full min-h-[42px] pl-3 pr-10 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--workspace-sage)]"
+          className="w-full min-h-11 pl-3 pr-10 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--workspace-sage)]"
         />
         <span
           id={`${inputId}-toggle`}
@@ -413,7 +427,7 @@ export function BreedPicker({
             if (listOpen) {
               closeList();
             } else {
-              setListOpen(true);
+              openList();
             }
           }}
           className="absolute right-1.5 top-1/2 -translate-y-1/2 min-h-[32px] min-w-[32px] rounded-md flex items-center justify-center text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] cursor-pointer"
@@ -422,6 +436,9 @@ export function BreedPicker({
             className={`w-4 h-4 transition-transform ${listOpen ? 'rotate-180' : ''}`}
             aria-hidden="true"
           />
+        </span>
+        <span className="sr-only" aria-live="polite">
+          {announcedMatches}
         </span>
         {listOpen && (
           <div

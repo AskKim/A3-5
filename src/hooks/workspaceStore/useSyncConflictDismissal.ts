@@ -39,6 +39,7 @@ interface SyncConflictDismissalDeps {
   syncConflicts: readonly SyncConflictEntry[];
   setSyncConflicts: Dispatch<SetStateAction<SyncConflictEntry[]>>;
   saveConflict: (conflict: SyncConflictEntry) => Promise<unknown>;
+  reportPersistenceFailure?: (action: string, error: unknown) => void;
   /** Injectable clock so the resolution stamp (and therefore retention) is testable. */
   nowIsoUtc?: () => string;
 }
@@ -57,7 +58,12 @@ export async function dismissSyncConflictAction(
     conflict,
     (deps.nowIsoUtc ?? (() => new Date().toISOString()))()
   );
-  await deps.saveConflict(resolvedConflict);
+  try {
+    await deps.saveConflict(resolvedConflict);
+  } catch (err) {
+    deps.reportPersistenceFailure?.('dismiss sync conflict', err);
+    throw err;
+  }
   deps.setSyncConflicts((prev) => markSyncConflictResolved(prev, resolvedConflict));
 }
 
@@ -68,12 +74,15 @@ interface SyncConflictDismissal {
 export function useSyncConflictDismissal(
   deps: SyncConflictDismissalDeps
 ): SyncConflictDismissal {
-  const { syncConflicts, setSyncConflicts, saveConflict } = deps;
+  const { syncConflicts, setSyncConflicts, saveConflict, reportPersistenceFailure, nowIsoUtc } = deps;
 
   const dismissSyncConflict = useCallback(
     (conflictId: string) =>
-      dismissSyncConflictAction({ syncConflicts, setSyncConflicts, saveConflict }, conflictId),
-    [syncConflicts, setSyncConflicts, saveConflict]
+      dismissSyncConflictAction(
+        { syncConflicts, setSyncConflicts, saveConflict, reportPersistenceFailure, nowIsoUtc },
+        conflictId
+      ),
+    [syncConflicts, setSyncConflicts, saveConflict, reportPersistenceFailure, nowIsoUtc]
   );
 
   return { dismissSyncConflict };

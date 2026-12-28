@@ -1,6 +1,6 @@
 # Per-Release Attribution And Licensing Audit
 
-**Last Updated:** December 2, 2026 **Execution & Standalone Mode:** sweep track (AI Studio) \[REUSABLE\] in `pf-launcher-uni.md`; runnable standalone.
+**Last Updated:** December 2, 2026 **Execution & Standalone Mode:** sweep track (AI Studio) \[REUSABLE\] in `pf-launcher.md`; runnable standalone.
 
 - **Step ID:** attribution-audit
 - **Track & Lifecycle:** sweep track (ai-studio / freebuff) \[REUSABLE\] (never retired by AGENT\_SKIP\_LINE); reads `package-lock.json` and the notices files only

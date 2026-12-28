@@ -373,12 +373,14 @@ describe('WipedStorageRecoveryModal backlog arms', () => {
     await waitFor(() => expect(handlers.onImportJsonReplace).toHaveBeenCalledWith('{"workspace":true}'));
 
     fireEvent.change(input, {
-      target: { files: [new File([new Uint8Array([1, 2])], 'backup.zip', { type: 'application/zip' })] },
+      target: { files: [new File([new Uint8Array([0x50, 0x4b, 0x03, 0x04])], 'backup.zip', { type: 'application/zip' })] },
     });
     await waitFor(() => expect(handlers.onImportArchiveReplace).toHaveBeenCalled());
 
+    const sqliteBytes = new Uint8Array(512);
+    sqliteBytes.set(new TextEncoder().encode('SQLite format 3\0'));
     fireEvent.change(input, {
-      target: { files: [new File([new Uint8Array([3])], 'herd.sqlite')] },
+      target: { files: [new File([sqliteBytes], 'herd.sqlite')] },
     });
     await waitFor(() => expect(handlers.onImportSqlite).toHaveBeenCalled());
 

@@ -9,7 +9,6 @@
  */
 import 'fake-indexeddb/auto';
 import { cleanup, render, screen, within } from '@testing-library/react';
-import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 import { SyncConflictSliceProvider } from '../../hooks/workspaceStore/syncConflictSlice';

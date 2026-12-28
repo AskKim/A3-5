@@ -5,6 +5,7 @@
  * PART 1 — FOR HUMANS: what the staged files will bring in, before anything is written.
  * PART 2 — FOR AI / DEVELOPERS: the preview card and its summary grid; it mounts the mapping, review and commit sections.
  */
+import { CLASSES } from '../hub/hubClasses';
 import { useEffect, useRef } from 'react';
 import { ImportMappingSection } from './ImportMappingSection';
 import { STARTER_CSV_REAL_ANIMALS_SENTENCE } from '../../domain/importers/csvStarterTemplate';
@@ -157,17 +158,17 @@ export function ImportPreviewSection(props: ImportPreviewSectionProps) {
             ).map(([label, value, detail]) => (
               <div
                 key={label}
-                className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
+                className={`p-3 ${CLASSES.m} ${CLASSES.a}`}
               >
                 <div className="text-[var(--workspace-muted)]">{label}</div>
                 <div className="font-mono text-lg font-semibold tabular-nums mt-0.5">{value}</div>
-                <div className="text-base text-[var(--workspace-muted)]">{detail}</div>
+                <div className={CLASSES.b}>{detail}</div>
               </div>
             ))}
           </div>
 
           {preview.speciesDetected.length > 0 && (
-            <div className="text-base text-[var(--workspace-muted)]">
+            <div className={CLASSES.b}>
               <strong>Species in this file:</strong>{' '}
               <span className="text-[var(--workspace-ink)]">
                 {preview.speciesDetected.join(', ')}
@@ -178,7 +179,7 @@ export function ImportPreviewSection(props: ImportPreviewSectionProps) {
           {isStarterTemplatePreview && (
             <div
               role="note"
-              className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-base font-medium text-[var(--workspace-ink)]"
+              className={`p-3 rounded-xl ${CLASSES.c} text-base ${CLASSES.R}`}
             >
               {STARTER_CSV_REAL_ANIMALS_SENTENCE}
             </div>
@@ -188,7 +189,7 @@ export function ImportPreviewSection(props: ImportPreviewSectionProps) {
           {replacingSampleData && (
             <div
               role="note"
-              className="p-3 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] text-base text-[var(--workspace-ink)]"
+              className={`p-3 rounded-xl ${CLASSES.k} ${CLASSES.x}`}
             >
               <strong>Sample data will be replaced:</strong> importing{' '}
               {sampleReplacementRows.map((row) => row.name).join(', ')} will replace{' '}
@@ -219,7 +220,7 @@ export function ImportPreviewSection(props: ImportPreviewSectionProps) {
               <div
                 role="group"
                 aria-label="Sample parent choice"
-                className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] space-y-2"
+                className={`p-3 rounded-xl ${CLASSES.c} space-y-2`}
               >
                 <p>{preview.sampleParentImpact.warning}</p>
                 {(

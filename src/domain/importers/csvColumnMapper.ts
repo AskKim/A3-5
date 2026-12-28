@@ -34,17 +34,16 @@ interface CsvTargetFieldOption {
  *
  * `Lineage_Potential_Carriers`: computed from the pedigree by `analyzeAnimalCarrierLineage`, and
  * the parents travel in the same roster file, so the lineage is recomputed after the merge.
- * `Photo_Count` and `Primary_Photo_File`: read from the `AnimalPhoto` records, which travel in a
- * ZIP or backup, not in the roster CSV; storing a count or file name without its photo would be
- * detached bookkeeping.
+ * `COI_Percent`, `COI_3Gen_Ancestors` and `COI_3Gen_Percent`: computed from the same pedigree on
+ * import; they are shown for reading, not stored on the animal.
  */
+const COI_REBUILT_REASON = 'Computed from the pedigree on import — rebuilt from the parents in this file.';
 export const CSV_REBUILT_COLUMN_REASONS: Readonly<Record<string, string>> = {
   lineagepotentialcarriers:
     'Computed from the pedigree, not stored — rebuilt from the parents in this file.',
-  photocount:
-    'Not imported by a CSV file — photo records travel in a .ZIP or .JSON backup, so this count is rebuilt from your photos.',
-  primaryphotofile:
-    'Not imported by a CSV file — a photo file travels in a .ZIP or .JSON backup, so this name is rebuilt from your photos.',
+  coipercent: COI_REBUILT_REASON,
+  coi3genancestors: COI_REBUILT_REASON,
+  coi3genpercent: COI_REBUILT_REASON,
 };
 
 export const CSV_TARGET_FIELD_OPTIONS: readonly CsvTargetFieldOption[] = [
@@ -347,6 +346,42 @@ export const CSV_TARGET_FIELD_OPTIONS: readonly CsvTargetFieldOption[] = [
     aliases: ['cullreason', 'reasonculled', 'cullnote'],
   },
   {
+    key: 'cullKind',
+    label: 'Cull Kind',
+    group: 'details',
+    aliases: ['cullkind'],
+  },
+  {
+    key: 'forSale',
+    label: 'For Sale',
+    group: 'details',
+    aliases: ['forsale'],
+  },
+  {
+    key: 'askingPriceCents',
+    label: 'Asking Price',
+    group: 'details',
+    aliases: ['askingprice'],
+  },
+  {
+    key: 'saleNotes',
+    label: 'Sale Notes',
+    group: 'details',
+    aliases: ['salenotes'],
+  },
+  {
+    key: 'photoCount',
+    label: 'Photo Count',
+    group: 'details',
+    aliases: ['photocount'],
+  },
+  {
+    key: 'primaryPhotoFile',
+    label: 'Primary Photo File',
+    group: 'details',
+    aliases: ['primaryphotofile'],
+  },
+  {
     key: 'soldDateIso',
     label: 'Sold Date',
     group: 'details',
@@ -445,8 +480,11 @@ export function resolveCsvColumnAssignments(
     const autoMatchedField = autoMatchCsvHeader(header);
 
     const scopedKey = entryPath ? makeCsvColumnOverrideKey(entryPath, header) : '';
-    const override =
-      (scopedKey && customMapping?.[scopedKey]) || customMapping?.[header] || undefined;
+    const ownOverride = (key: string) =>
+      customMapping && Object.prototype.hasOwnProperty.call(customMapping, key)
+        ? customMapping[key]
+        : undefined;
+    const override = (scopedKey && ownOverride(scopedKey)) || ownOverride(header) || undefined;
 
     let assignedField: CsvTargetFieldKey | '' = autoMatchedField;
     let isUserOverride = false;
@@ -461,7 +499,10 @@ export function resolveCsvColumnAssignments(
     const sampleValues: string[] = [];
     if (isSafeRecordKey(header)) {
       for (let i = 0; i < rows.length && sampleValues.length < 3; i++) {
-        const sampleText = (rows[i]?.[header] || '').trim();
+        const cell = rows[i] && Object.prototype.hasOwnProperty.call(rows[i], header)
+          ? rows[i][header]
+          : '';
+        const sampleText = (typeof cell === 'string' ? cell : '').trim();
         if (!sampleText) continue;
         const cleanSample = sanitizeSingleLineText(sampleText, 48);
         if (cleanSample && !sampleValues.includes(cleanSample)) {
@@ -481,7 +522,9 @@ export function resolveCsvColumnAssignments(
     }
     const rebuiltReason =
       !assignedField && override !== '__ignore__'
-        ? CSV_REBUILT_COLUMN_REASONS[normalizedKey]
+        ? (Object.prototype.hasOwnProperty.call(CSV_REBUILT_COLUMN_REASONS, normalizedKey)
+            ? CSV_REBUILT_COLUMN_REASONS[normalizedKey]
+            : undefined)
         : undefined;
 
     columns.push({

@@ -120,7 +120,7 @@ if (!fs.existsSync(workflowFile)) {
     // The guard runs on a bare runner: it needs the script from the checkout and Bun to run it. A
     // guard that fails for a missing tool refuses every run, including the dev repo's own.
     for (const [needle, description] of [
-      ['actions/checkout@v4', 'the checkout the guard script needs'],
+      ['actions/checkout@v7', 'the checkout the guard script needs'],
       ['oven-sh/setup-bun@v2', 'the Bun runtime the guard script needs'],
     ] as const) {
       const at = workflow.indexOf(needle);

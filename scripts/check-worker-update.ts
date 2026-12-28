@@ -33,6 +33,7 @@ import os from 'node:os';
 import path from 'node:path';
 import type { Browser, BrowserContext, Page } from 'playwright';
 import { visibleDeepLinkRoutes } from './hidden-omission-plan';
+import { HIDDEN_MODULE_IDS } from '../src/app/moduleHiderIds';
 import {
   applyPrivateBrowserLibs,
   applyUserFontConfig,
@@ -183,7 +184,7 @@ async function main(): Promise<void> {
     log(`  shell entry: ${entry}`);
   }
 
-  const routes = visibleDeepLinkRoutes([] as string[]);
+  const routes = visibleDeepLinkRoutes(HIDDEN_MODULE_IDS);
   await context.setOffline(true);
   // The landing page's heading says which build's shell the worker is serving now, so the route
   // results below are tied to a build instead of guessed from a screen that has no marker.

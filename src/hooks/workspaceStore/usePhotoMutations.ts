@@ -29,6 +29,7 @@ import {
 import { calculateSavingsPercent, formatByteSizePure } from '../../domain/imageOptimizationSpec';
 import { localSaveNotice } from '../../app/localSaveNotice';
 import { runMutation } from './slicePorts';
+import { loadPendingKeeperAction } from './pendingKeeperActionLazy';
 
 const NO_BLOB_FIELDS = ['dataUrl', 'thumbnailDataUrl'] as const;
 
@@ -68,9 +69,12 @@ export async function addOptimizedAnimalPhotosAction(
   if (payloads.length === 0) return 0;
   return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current;
+    if (!currentSnapshot) return 0;
+    const freshAnimal = currentSnapshot.animals.find((a) => a.id === animal.id);
+    if (!freshAnimal) return 0;
     const ts = deps.nowIsoUtc();
-    const existingPhotos = (currentSnapshot?.animalPhotos ?? []).filter(
-      (p) => p.animalId === animal.id
+    const existingPhotos = (currentSnapshot.animalPhotos ?? []).filter(
+      (p) => p.animalId === freshAnimal.id
     );
     const hasPrimary = existingPhotos.some((p) => p.isPrimary);
 
@@ -82,8 +86,8 @@ export async function addOptimizedAnimalPhotosAction(
       storedSum += pay.storedBytes;
       return {
         id: generateUuid(),
-        species: animal.species,
-        animalId: animal.id,
+        species: freshAnimal.species,
+        animalId: freshAnimal.id,
         isPrimary: !hasPrimary && idx === 0,
         sortOrder: existingPhotos.length + idx,
         caption: (pay.caption || '').trim(),
@@ -101,7 +105,9 @@ export async function addOptimizedAnimalPhotosAction(
       };
     });
 
+    const pending = await loadPendingKeeperAction();
     try {
+      await pending.b('save', currentSnapshot);
       await deps.adapter.saveAnimalPhotosBatch(records);
       for (const rec of records) {
         deps.rememberPhoto(rec.id, rec.dataUrl);
@@ -129,15 +135,17 @@ export async function addOptimizedAnimalPhotosAction(
         localSaveNotice(
           pct > 0
             ? `Added ${records.length} photo${records.length === 1 ? '' : 's'} to ${
-                animal.name
+                freshAnimal.name
               } (${formatByteSizePure(origSum)} → ${formatByteSizePure(storedSum)} · saved ${pct}%).`
-            : `Added ${records.length} photo${records.length === 1 ? '' : 's'} to ${animal.name}.`
+            : `Added ${records.length} photo${records.length === 1 ? '' : 's'} to ${freshAnimal.name}.`
         )
       );
       return totalAfter;
     } catch (err) {
-      deps.reportPersistenceFailure(`save photo(s) for ${animal.name}`, err);
+      deps.reportPersistenceFailure(`save photo(s) for ${freshAnimal.name}`, err);
       throw err;
+    } finally {
+      await pending.c();
     }
   });
 }
@@ -171,7 +179,9 @@ export async function setPrimaryAnimalPhotoAction(
       _rev: deps.nextEntityRev(p.id, p._rev),
       updatedAt: ts,
     }));
+    const pending = await loadPendingKeeperAction();
     try {
+      await pending.b('save', currentSnapshot);
       await deps.adapter.saveAnimalPhotosBatch(updated);
       const photoOps = updated.flatMap((nextPhoto) =>
         diffEntityFieldsToOperations({
@@ -192,6 +202,8 @@ export async function setPrimaryAnimalPhotoAction(
       );
     } catch (err) {
       deps.reportPersistenceFailure('update primary cover photo', err);
+    } finally {
+      await pending.c();
     }
   });
 }
@@ -222,7 +234,9 @@ export async function updateAnimalPhotoCaptionAction(
       _rev: deps.nextEntityRev(found.id, found._rev),
       updatedAt: ts,
     };
+    const pending = await loadPendingKeeperAction();
     try {
+      await pending.b('save', currentSnapshot);
       await deps.adapter.saveAnimalPhoto(nextPhoto);
       await deps.recordOutboxOps(
         diffEntityFieldsToOperations({
@@ -239,6 +253,8 @@ export async function updateAnimalPhotoCaptionAction(
       await deps.reloadFromAdapter();
     } catch (err) {
       deps.reportPersistenceFailure('update photo caption', err);
+    } finally {
+      await pending.c();
     }
   });
 }
@@ -254,7 +270,9 @@ export async function deleteAnimalPhotoAction(
     const all = currentSnapshot.animalPhotos ?? [];
     const target = all.find((p) => p.id === photoId);
     const ts = deps.nowIsoUtc();
+    const pending = await loadPendingKeeperAction();
     try {
+      await pending.b('save', currentSnapshot);
       await deps.adapter.deleteAnimalPhoto(photoId);
       deps.forgetPhoto(photoId);
       const ops: SyncOperation[] = [
@@ -301,6 +319,8 @@ export async function deleteAnimalPhotoAction(
       deps.notify(localSaveNotice('Photo removed.'));
     } catch (err) {
       deps.reportPersistenceFailure('delete photo', err);
+    } finally {
+      await pending.c();
     }
   });
 }

@@ -38,6 +38,24 @@ import {
   writeFileToOpfsDir,
 } from '@engine/storage/opfsStream';
 import { COLD_STORE_MIGRATION_FAILED_NOTICE, LEGACY_COLD_DIR } from '../domain/coldStoreNotice';
+import { reportStorageWriteFailure } from './storageProtection';
+
+const STORAGE_WRITE_MESSAGE = 'PEDIGREE_STORAGE_WRITE';
+
+if (typeof navigator !== 'undefined' && typeof navigator.serviceWorker?.addEventListener === 'function') {
+  navigator.serviceWorker.addEventListener('message', (event) => {
+    const data = (event as MessageEvent).data as
+      | { type?: unknown; actionLabel?: unknown; message?: unknown }
+      | null;
+    if (!data || data.type !== STORAGE_WRITE_MESSAGE) return;
+    const err = new Error(typeof data.message === 'string' ? data.message : 'QuotaExceededError');
+    err.name = 'QuotaExceededError';
+    reportStorageWriteFailure(
+      typeof data.actionLabel === 'string' ? data.actionLabel : 'save offline file',
+      err
+    );
+  });
+}
 
 export { COLD_STORE_MIGRATION_FAILED_NOTICE, LEGACY_COLD_DIR };
 
@@ -109,8 +127,14 @@ async function copyBundleInChunks(
       await writer.write(new Uint8Array(await chunk.arrayBuffer()));
     }
     await writer.close();
+    // Verify before the legacy copy may be deleted: a short copy is a failed move.
+    const destHandle = await destDir.getFileHandle(destName, { create: false });
+    if ((await destHandle.getFile()).size !== file.size) {
+      throw new Error('copied bundle size does not match the saved bundle');
+    }
   } catch (error) {
-    await writer.abort();
+    await writer.abort().catch(() => undefined);
+    await removeOpfsEntrySafe(destDir, destName);
     throw error;
   }
 }
@@ -152,13 +176,22 @@ export async function migrateLegacyColdStore(): Promise<ColdStoreMigrationResult
   if (!indexText) return { status: 'none' };
   const rows = readLegacyRows(indexText);
   if (!rows) return { status: 'none' };
+  // Duplicate or path-bearing keys would overwrite each other under one file
+  // name before both legacy files are deleted: refuse the whole move instead.
+  const seenKeys = new Set<string>();
+  for (const row of rows) {
+    if (seenKeys.has(row.coldKey) || /[/\\]|\.\./.test(row.coldKey)) {
+      return { status: 'failed' };
+    }
+    seenKeys.add(row.coldKey);
+  }
 
   const written: string[] = [];
   try {
     for (const row of rows) {
       const nextFileName = `${row.coldKey}.cold.zip`;
-      await copyBundleInChunks(legacyDir, row.legacyFileName, coldDir, nextFileName);
       written.push(nextFileName);
+      await copyBundleInChunks(legacyDir, row.legacyFileName, coldDir, nextFileName);
     }
     // The index goes last: its presence is what tells the next boot the move finished.
     await writeFileToOpfsDir(

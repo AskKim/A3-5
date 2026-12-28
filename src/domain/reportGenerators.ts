@@ -195,6 +195,48 @@ export function generateSpeciesReport(
   };
 }
 
+type ReportBodyHandler = (ctx: ReportContext, helpers: ReportBodyHelpers) => ReportBody;
+
+function unknownReportBody(ctx: ReportContext): ReportBody {
+  return {
+    columns: [{ key: 'notice', label: 'Notice' }],
+    rows: [],
+    summaryMetrics: [{ label: 'Report ID', value: ctx.spec.id, tone: 'warning' }],
+    emptyMessage: `Unknown report template "${ctx.spec.id}".`,
+  };
+}
+
+const REPORT_BODY_HANDLERS: Record<string, ReportBodyHandler> = {
+  'birth-calendar-marks': birthCalendarMarksReport,
+  'birth-calendar-ultrasounds': birthCalendarUltrasoundsReport,
+  'roster-report': rosterReport,
+  'label-report': labelReport,
+  'male-income-report': maleIncomeReport,
+  'female-income-report': femaleIncomeReport,
+  'unmarked-report': unmarkedReport,
+  'weight-gain-report': weightGainReport,
+  'breeding-history-report': breedingHistoryReport,
+  'litter-survival-performance-report': litterSurvivalPerformanceReport,
+  'medicine-report': medicineReport,
+  'health-score-report': healthScoreReport,
+  'ultrasound-report': ultrasoundReport,
+  'death-report': deathReport,
+  'sold-stock-report': soldStockReport,
+  'non-adult-report': nonAdultReport,
+  'male-report': maleReport,
+  'female-report': femaleReport,
+  'cull-report': cullReport,
+  'id-mark-crossref-report': idMarkCrossrefReport,
+  'breed-with-report': breedWithReport,
+  'my-owned-stock-report': myOwnedStockReport,
+  'outside-reference-stock-report': outsideReferenceStockReport,
+  'economics-report': economicsReport,
+  'meat-pelt-yield-report': meatPeltYieldReport,
+  'youth-project-report': youthProjectReport,
+  'crm-waitlist-report': crmWaitlistReport,
+  'crm-reservations-deposits-report': crmReservationsDepositsReport,
+};
+
 function buildReportBody(ctx: ReportContext): ReportBody {
   const { speciesProfile, filter, referenceDateIso, animalById } = ctx;
 
@@ -220,127 +262,8 @@ function buildReportBody(ctx: ReportContext): ReportBody {
     matchesBreedingFilter,
   };
 
-  switch (ctx.spec.id) {
-    // 1. Birth Calendar (By ID)
-    case 'birth-calendar-marks':
-      return birthCalendarMarksReport(ctx, helpers);
-
-    // 2. Birth Calendar (Ultrasounds)
-    case 'birth-calendar-ultrasounds':
-      return birthCalendarUltrasoundsReport(ctx, helpers);
-
-    // 3. Roster Report
-    case 'roster-report':
-      return rosterReport(ctx, helpers);
-
-    // 4. ID Tags & Housing Labels Report
-    case 'label-report':
-      return labelReport(ctx, helpers);
-
-    // 5. Male Income Report
-    case 'male-income-report':
-      return maleIncomeReport(ctx, helpers);
-
-    // 6. Female Income Report
-    case 'female-income-report':
-      return femaleIncomeReport(ctx, helpers);
-
-    // 7. Unidentified / Missing ID Report
-    case 'unmarked-report':
-      return unmarkedReport(ctx, helpers);
-
-    // 8. Weight Gain Report
-    case 'weight-gain-report':
-      return weightGainReport(ctx, helpers);
-
-    // 9. Breeding History Report
-    case 'breeding-history-report':
-      return breedingHistoryReport(ctx, helpers);
-
-    // 9b. Litter Survival & Parent Performance Report
-    case 'litter-survival-performance-report':
-      return litterSurvivalPerformanceReport(ctx, helpers);
-
-    // 10. Medicine & Treatment Report
-    case 'medicine-report':
-      return medicineReport(ctx, helpers);
-
-    // 11. Body Condition & Parasite Score Report
-    case 'health-score-report':
-      return healthScoreReport(ctx, helpers);
-
-    // 12. Ultrasound & Pregnancy Scan Report
-    case 'ultrasound-report':
-      return ultrasoundReport(ctx, helpers);
-
-    // 13. Mortality / Loss Report
-    case 'death-report':
-      return deathReport(ctx, helpers);
-
-    // 14. Sold Stock Report
-    case 'sold-stock-report':
-      return soldStockReport(ctx, helpers);
-
-    // 15. Non-Adults (Male & Female) Report
-    case 'non-adult-report':
-      return nonAdultReport(ctx, helpers);
-
-    // 16. Male Report
-    case 'male-report':
-      return maleReport(ctx, helpers);
-
-    // 17. Female Report
-    case 'female-report':
-      return femaleReport(ctx, helpers);
-
-    // 18. Cull Decision Report
-    case 'cull-report':
-      return cullReport(ctx, helpers);
-
-    // 19. ID Cross-Reference Report
-    case 'id-mark-crossref-report':
-      return idMarkCrossrefReport(ctx, helpers);
-
-    // 20. Breed With Compatibility Report
-    case 'breed-with-report':
-      return breedWithReport(ctx, helpers);
-
-    // 21. My Owned Stock Report
-    case 'my-owned-stock-report':
-      return myOwnedStockReport(ctx, helpers);
-
-    // 22. Outside / Reference Stock Report
-    case 'outside-reference-stock-report':
-      return outsideReferenceStockReport(ctx, helpers);
-
-    // 23. Workspace Economics & P&L Margin Report
-    case 'economics-report':
-      return economicsReport(ctx, helpers);
-
-    // 24. Meat & Pelt Processing Yield Report
-    case 'meat-pelt-yield-report':
-      return meatPeltYieldReport(ctx, helpers);
-
-    // 25. 4-H / FFA Youth Project Books Report
-    case 'youth-project-report':
-      return youthProjectReport(ctx, helpers);
-
-    // 26. CRM Buyer Waitlist Queue Report
-    case 'crm-waitlist-report':
-      return crmWaitlistReport(ctx, helpers);
-
-    // 27. CRM Reservations & Deposit Tracking Report
-    case 'crm-reservations-deposits-report':
-      return crmReservationsDepositsReport(ctx, helpers);
-    default: {
-      return {
-        columns: [{ key: 'notice', label: 'Notice' }],
-        rows: [],
-        summaryMetrics: [{ label: 'Report ID', value: ctx.spec.id, tone: 'warning' }],
-        emptyMessage: `Unknown report template "${ctx.spec.id}".`,
-      };
-    }
-  }
+  const handler = REPORT_BODY_HANDLERS[ctx.spec.id] ?? unknownReportBody;
+  return handler(ctx, helpers);
 }
 
 export {

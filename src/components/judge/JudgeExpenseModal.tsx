@@ -81,6 +81,7 @@ export function JudgeExpenseModal({
 
       {expenseError && (
         <div
+          id={`${baseId}-exp-error`}
           role="alert"
           className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs font-medium"
         >
@@ -160,6 +161,8 @@ export function JudgeExpenseModal({
               setExpenseForm((p) => ({ ...p, description: e.target.value }))
             }
             placeholder="2-night hotel near fairgrounds"
+            aria-invalid={Boolean(expenseError)}
+            aria-describedby={expenseError ? `${baseId}-exp-error` : undefined}
             className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
           />
         </div>
@@ -183,15 +186,16 @@ export function JudgeExpenseModal({
           </label>
           <input
             id={`${baseId}-eAmt`}
-            type="number"
+            type="text"
+            inputMode="decimal"
             required
-            min="0.01"
-            step="0.01"
             value={expenseForm.amountDollars}
             onChange={(e) =>
               setExpenseForm((p) => ({ ...p, amountDollars: e.target.value }))
             }
             placeholder="0.00"
+            aria-invalid={Boolean(expenseError)}
+            aria-describedby={expenseError ? `${baseId}-exp-error` : undefined}
             className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono"
           />
         </div>

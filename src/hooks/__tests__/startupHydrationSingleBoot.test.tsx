@@ -42,15 +42,23 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+function deferred(): { promise: Promise<void>; resolve: () => void } {
+  let resolve!: () => void;
+  const promise = new Promise<void>((done) => {
+    resolve = done;
+  });
+  return { promise, resolve };
+}
+
 /** The adapter as the real one behaves: a fresh initialize re-reads, and finds nothing wiped. */
-function makeAdapter() {
+function makeAdapter(loadGate: Promise<void> = Promise.resolve()) {
   let calls = 0;
   const adapter = {
     engineName: 'sqlite-wasm',
     initialize: vi.fn(async () => {
       calls += 1;
-      // A slow first load is what leaves the boot in flight long enough for a re-run to overlap it.
-      await new Promise((resolve) => setTimeout(resolve, 20));
+      // Hold the first load open so a dependency change lands while the boot is in flight.
+      await loadGate;
       return makeEmptySnapshot();
     }),
     getWipedRecoveryContext: vi.fn(() =>
@@ -93,7 +101,8 @@ function makeDeps(spies: Spies, adapter: StorageAdapter, refreshVaultAndColdStor
 
 describe('startup hydration makes one boot pass and one recovery decision', () => {
   it('does not boot again when a dependency changes identity mid-load, and keeps the decision', async () => {
-    const adapter = makeAdapter();
+    const loadGate = deferred();
+    const adapter = makeAdapter(loadGate.promise);
     // Both dependency objects share one set of spies, so every pass records into the same log.
     const spies: Spies = {
       setIsLoading: vi.fn(),
@@ -111,9 +120,9 @@ describe('startup hydration makes one boot pass and one recovery decision', () =
     // tears the effect down and starts a second adapter.initialize(), whose re-read finds no wiped
     // evidence and clears the prompt.
     view.rerender(makeDeps(spies, adapter, async () => {}));
+    loadGate.resolve();
 
     await waitFor(() => expect(spies.setIsLoading).toHaveBeenCalled(), { timeout: 5000 });
-    await new Promise((resolve) => setTimeout(resolve, 80));
 
     expect(adapter.initialize).toHaveBeenCalledTimes(1);
     const contextWrites = spies.setWipedRecoveryContext.mock.calls.map((call) => call[0]);

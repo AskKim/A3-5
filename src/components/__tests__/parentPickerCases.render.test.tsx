@@ -9,7 +9,7 @@
  * `SearchableParentPicker.tsx`, the picker the animal editor and the breeding logger both use.
  */
 
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ParentPicker, SearchableParentPicker } from '../SearchableParentPicker';
 import { makeAnimal } from '../../domain/__tests__/testFixtures';
@@ -127,5 +127,40 @@ describe('SearchableParentPicker tab stop', () => {
     fireEvent.keyDown(input, { key: 'ArrowDown' });
     fireEvent.keyDown(input, { key: 'Enter' });
     expect(onChange).toHaveBeenLastCalledWith(candidates[1].id);
+  });
+
+  it('announces the match count only after typing pauses', () => {
+    vi.useFakeTimers();
+    try {
+      const candidates = [
+        makeAnimal('a1', { name: 'Alpha', tattoo: 'A1', sex: 'Male' }),
+        makeAnimal('a2', { name: 'Beta', tattoo: 'B2', sex: 'Male' }),
+      ];
+      const { container } = render(
+        <SearchableParentPicker
+          id="sire"
+          label="Sire"
+          value=""
+          candidates={candidates}
+          placeholder="Search..."
+          onChange={vi.fn()}
+        />
+      );
+      const input = screen.getByRole('combobox');
+      const live = container.querySelector('[aria-live="polite"]')!;
+      fireEvent.focus(input);
+      fireEvent.change(input, { target: { value: 'Alpha' } });
+      expect(live.textContent).toBe('');
+      act(() => {
+        vi.advanceTimersByTime(399);
+      });
+      expect(live.textContent).toBe('');
+      act(() => {
+        vi.advanceTimersByTime(1);
+      });
+      expect(live.textContent).toBe('1 Sire match');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

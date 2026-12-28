@@ -26,13 +26,15 @@ describe('cleanWorkspacePersonName', () => {
  * value. No rendering, no storage, no clock beyond the skew the helper itself owns.
  */
 
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   ADAPTER_NOT_READY_MESSAGE,
   addDaysIso,
   chartXAt,
   requireAdapter,
   isValidYmdIso,
+  MONEY_INPUT_ERROR,
+  moneyInputError,
   parseDollarsToCents,
   isSampleRecordAnimal,
   applyAnimalNamePrefix,
@@ -94,14 +96,18 @@ describe('models helpers — identity and stamps', () => {
   });
 
   it('applies and clears the clock skew the domain timestamps read', () => {
-    const before = Date.now();
-    setCoreClockSkewMs(5000);
+    const nowSpy = vi.spyOn(Date, 'now').mockReturnValue(1_700_000_000_000);
+    try {
+      setCoreClockSkewMs(5000);
 
-    expect(getCoreClockSkewMs()).toBe(5000);
-    expect(nowEpochMs()).toBeGreaterThanOrEqual(before + 5000);
+      expect(getCoreClockSkewMs()).toBe(5000);
+      expect(nowEpochMs()).toBe(1_700_000_005_000);
 
-    setCoreClockSkewMs(Number.NaN);
-    expect(getCoreClockSkewMs()).toBe(0);
+      setCoreClockSkewMs(Number.NaN);
+      expect(getCoreClockSkewMs()).toBe(0);
+    } finally {
+      nowSpy.mockRestore();
+    }
   });
 });
 
@@ -394,6 +400,20 @@ describe('the Kit to Junior line', () => {
     expect(resolveAgeStatus('2026-01-01', rabbit, '2026-12-12')).toBe('Junior');
   });
 
+  it('counts calendar months on the birth day number, clamped to short months', () => {
+    const rabbit = { name: 'Rabbit', juniorAgeMonths: 6 };
+    const cavy = { name: 'Guinea Pig' };
+    // Jan 31 reaches six months on Jul 31, not a day earlier.
+    expect(resolveAgeStatus('2026-01-31', rabbit, '2026-07-31')).toBe('Junior');
+    expect(resolveAgeStatus('2026-01-31', rabbit, '2026-07-30')).toBe('Kit');
+    // Feb 29 reaches six months on Aug 29.
+    expect(resolveAgeStatus('2024-02-29', rabbit, '2024-08-29')).toBe('Junior');
+    expect(resolveAgeStatus('2024-02-29', rabbit, '2024-08-28')).toBe('Kit');
+    // Oct 31 reaches four months for a cavy on Feb 29 (clamped to the short month).
+    expect(resolveAgeStatus('2023-10-31', cavy, '2024-02-29')).toBe('Junior');
+    expect(resolveAgeStatus('2023-10-31', cavy, '2024-02-28')).toBe('Kit');
+  });
+
   it('uses 6 months for a rabbit and 4 for a cavy unless the profile says otherwise', () => {
     expect(juniorAgeMonthsForSpecies({ name: 'Rabbit' })).toBe(6);
     expect(juniorAgeMonthsForSpecies({ name: 'Guinea Pig' })).toBe(4);
@@ -458,6 +478,16 @@ describe('shared W7 helpers — money, dates and chart x positions', () => {
     expect(parseDollarsToCents('')).toBe(0);
     expect(parseDollarsToCents('abc')).toBe(0);
     expect(parseDollarsToCents('-5')).toBe(0);
+  });
+
+  it('refuses exponent and hex money text with the keeper-facing message', () => {
+    expect(parseDollarsToCents('1e5')).toBe(0);
+    expect(parseDollarsToCents('0x10')).toBe(0);
+    expect(moneyInputError('1e5')).toBe(MONEY_INPUT_ERROR);
+    expect(moneyInputError('0x10')).toBe(MONEY_INPUT_ERROR);
+    expect(MONEY_INPUT_ERROR).toBe('Please enter an amount like 15.00.');
+    expect(moneyInputError('15.00')).toBeNull();
+    expect(moneyInputError('$15.00')).toBeNull();
   });
 
   it('accepts only real YYYY-MM-DD calendar days after trimming', () => {

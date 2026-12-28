@@ -74,6 +74,16 @@ describe('the storage warning banner', () => {
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
+  it('opens Recovery & Backups from the warning', () => {
+    const onOpenRecoveryBackups = vi.fn();
+    render(<StorageWarningBanner onOpenRecoveryBackups={onOpenRecoveryBackups} />);
+    act(() => reportStorageWarning('write-refused', STORAGE_WARNING_TEXT['write-refused']));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open Recovery & Backups' }));
+    expect(onOpenRecoveryBackups).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('alert')).toBeTruthy();
+  });
+
   it('shows the follower saving line quietly as a status, never an alert', () => {
     render(<StorageWarningBanner />);
     act(() => reportStorageWarning('follower', STORAGE_WARNING_TEXT.follower));

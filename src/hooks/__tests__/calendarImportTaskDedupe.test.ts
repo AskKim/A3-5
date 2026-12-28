@@ -13,7 +13,7 @@
  * write runs with those chores already in the snapshot and must save none of them.
  */
 import { describe, expect, it, vi } from 'vitest';
-import type { Animal, WorkspaceSnapshot, WorkspaceTask } from '../../domain/models';
+import type { WorkspaceSnapshot, WorkspaceTask } from '../../domain/models';
 import type { BreedingDeps } from '../workspaceStore/useBreeding';
 import { logBreedingAction } from '../workspaceStore/useBreeding';
 import { makeAnimal, makeEmptySnapshot, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';

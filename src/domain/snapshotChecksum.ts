@@ -116,9 +116,16 @@ function canonicalize(value: unknown): unknown {
         (item) => typeof item === 'object' && item !== null && 'id' in (item as Record<string, unknown>)
       );
     if (!allRowsHaveIds) return items;
-    return [...items].sort((a, b) =>
-      String((a as { id: unknown }).id).localeCompare(String((b as { id: unknown }).id))
-    );
+    // Code-unit order, never localeCompare: the same snapshot must hash the same on every
+    // device, and duplicate ids tie-break on their canonical row so input order cannot matter.
+    return [...items].sort((a, b) => {
+      const aId = String((a as { id: unknown }).id);
+      const bId = String((b as { id: unknown }).id);
+      if (aId !== bId) return aId < bId ? -1 : 1;
+      const aJson = JSON.stringify(a);
+      const bJson = JSON.stringify(b);
+      return aJson < bJson ? -1 : aJson > bJson ? 1 : 0;
+    });
   }
   if (value && typeof value === 'object') {
     const source = value as Record<string, unknown>;
@@ -192,14 +199,38 @@ export function snapshotStatedValuesSurvived(
   if (!committed) return false;
   const stated = loaded as unknown as Record<string, unknown>;
   const agree = (a: unknown, b: unknown): boolean => {
-    if (isBlank(a) || isBlank(b)) return isBlank(a) && isBlank(b);
+    // Unstated in the file matches any writer default in the read. A stated blank is data:
+    // 0 is not false and '' is not 0, so stated blanks must match exactly.
+    if (a === undefined || a === null) return true;
+    if ((b === undefined || b === null) && isBlank(a)) return true;
+    if (isBlank(a) || isBlank(b)) {
+      if (Array.isArray(a) && Array.isArray(b)) return a.length === 0 && b.length === 0;
+      if (a && typeof a === 'object' && b && typeof b === 'object') {
+        return Object.keys(a).length === 0 && Object.keys(b).length === 0;
+      }
+      return a === b;
+    }
     if (Array.isArray(a) && Array.isArray(b)) {
       if (a.length !== b.length) return false;
-      const byId = new Map<string, unknown>(
-        (b as Array<{ id?: unknown }>).filter((r) => r?.id !== undefined).map((r) => [String(r.id), r])
-      );
-      if (byId.size === a.length) {
-        return (a as Array<{ id?: unknown }>).every((row) => agree(row, byId.get(String(row?.id))));
+      const byId = new Map<string, unknown[]>();
+      for (const row of b as Array<{ id?: unknown }>) {
+        if (row?.id === undefined) continue;
+        const key = String(row.id);
+        byId.set(key, [...(byId.get(key) ?? []), row]);
+      }
+      const statedRows = a as Array<{ id?: unknown }>;
+      if (statedRows.every((row) => row?.id !== undefined)) {
+        // Duplicate ids: each stated row must claim a distinct committed row that agrees,
+        // so a restore that duplicated one row over another cannot pass.
+        const claimed = new Set<unknown>();
+        return statedRows.every((row) => {
+          const match = (byId.get(String(row.id)) ?? []).find(
+            (candidate) => !claimed.has(candidate) && agree(row, candidate)
+          );
+          if (!match) return false;
+          claimed.add(match);
+          return true;
+        });
       }
       return a.every((row, index) => agree(row, (b as unknown[])[index]));
     }

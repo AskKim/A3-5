@@ -20,8 +20,6 @@ export type { PedigreeScreenProps } from './usePedigreeScreenBindings';
 export {
   MAX_TREE_ZOOM,
   MIN_TREE_ZOOM,
-  clampTreeZoom,
-  resolveOpeningTreeScroll,
   resolveOpeningTreeZoom,
 } from './usePedigreeScreenBindings';
 

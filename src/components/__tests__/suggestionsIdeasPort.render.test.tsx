@@ -8,7 +8,8 @@
  */
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi, type Mock } from 'vitest';
-import { IdeasBacklogPortProvider, type IdeasBacklogPort } from '../../app/ports/ideasBacklog';
+import type { IdeasBacklogPort } from '../../app/ports/ideasBacklog';
+import { buildAdminSuggestionsServices } from '../../app/adminViewHost';
 import type { CapturedIdeaEntry } from '../../domain/suggestionsBacklog';
 import { SuggestionsBacklogScreen } from '../SuggestionsBacklogScreen';
 
@@ -26,11 +27,13 @@ const buildPort = (over: Partial<IdeasBacklogPort> = {}): IdeasBacklogPort => ({
   ...over,
 });
 
-const renderScreen = (port: IdeasBacklogPort) =>
+const renderScreen = (port: IdeasBacklogPort, onOpenRecoveryBackups?: () => void) =>
   render(
-    <IdeasBacklogPortProvider value={port}>
-      <SuggestionsBacklogScreen onBackToAdmin={() => {}} />
-    </IdeasBacklogPortProvider>
+    <SuggestionsBacklogScreen
+      onBackToAdmin={() => {}}
+      onOpenRecoveryBackups={onOpenRecoveryBackups}
+      {...buildAdminSuggestionsServices({ ideasBacklog: port })}
+    />
   );
 
 afterEach(cleanup);
@@ -104,6 +107,34 @@ describe('captured ideas port', () => {
     expect(await screen.findByText(/removed idea from offline pending list/i)).toBeTruthy();
   });
 
+  it('removes an idea through the current port after the provider changes', async () => {
+    const oldRemove = vi.fn(async () => [IDEA]);
+    const newRemove = vi.fn(async () => [] as CapturedIdeaEntry[]);
+    const oldPort = buildPort({ remove: oldRemove });
+    const newPort = buildPort({ remove: newRemove });
+    const view = render(
+      <SuggestionsBacklogScreen
+        onBackToAdmin={() => {}}
+        {...buildAdminSuggestionsServices({ ideasBacklog: oldPort })}
+      />
+    );
+    await screen.findByText(IDEA.text);
+
+    view.rerender(
+      <SuggestionsBacklogScreen
+        onBackToAdmin={() => {}}
+        {...buildAdminSuggestionsServices({ ideasBacklog: newPort })}
+      />
+    );
+    await waitFor(() => expect(newPort.load).toHaveBeenCalled());
+
+    fireEvent.click(screen.getByRole('button', { name: /remove captured idea/i }));
+
+    const written = await waitForPortSettled<CapturedIdeaEntry[]>(newRemove, IDEA.id);
+    expect(written).toEqual([]);
+    expect(oldRemove).not.toHaveBeenCalled();
+  });
+
   it('clears the list through the injected port', async () => {
     const clear = vi.fn(async () => [] as CapturedIdeaEntry[]);
     const port = buildPort({ clear });
@@ -117,5 +148,46 @@ describe('captured ideas port', () => {
     expect(
       await screen.findByText('Cleared all pending captured ideas from offline storage.')
     ).toBeTruthy();
+  });
+
+  it('shows Retry after a failed ideas load and hides the empty-list sentence', async () => {
+    const load = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('Could not load offline captured ideas.'))
+      .mockResolvedValueOnce([IDEA]);
+    const port = buildPort({ load });
+    renderScreen(port);
+
+    expect(await screen.findByRole('alert')).toBeTruthy();
+    expect(screen.getByRole('alert').textContent).toContain(
+      'Could not load offline captured ideas.'
+    );
+    expect(screen.queryByText(/No pending ideas captured yet/i)).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    expect(await screen.findByText(IDEA.text)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull();
+    expect(load).toHaveBeenCalledTimes(2);
+  });
+
+  it('opens Recovery & Backups from the composer storage-full alert', async () => {
+    const save = vi.fn(async () => {
+      throw new Error('QuotaExceededError: browser storage is full');
+    });
+    const onOpenRecoveryBackups = vi.fn();
+    const port = buildPort({ save });
+    renderScreen(port, onOpenRecoveryBackups);
+    await screen.findByText(IDEA.text);
+
+    fireEvent.click(screen.getByRole('button', { name: 'New Idea' }));
+    fireEvent.change(screen.getByLabelText('Describe your suggestion or feature idea'), {
+      target: { value: 'Add a feeding reminder to the herd screen' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Submit Idea/ }));
+
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toContain("This app's storage in this browser is full.");
+    fireEvent.click(screen.getByRole('button', { name: 'Open Recovery & Backups' }));
+    expect(onOpenRecoveryBackups).toHaveBeenCalledTimes(1);
   });
 });

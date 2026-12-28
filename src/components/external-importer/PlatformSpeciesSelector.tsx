@@ -5,6 +5,7 @@
  * PART 1 — FOR HUMANS: pick the source platform and the default species for rows with no species column.
  * PART 2 — FOR AI / DEVELOPERS: the platform `<select>` plus the accessible species combobox and its listbox.
  */
+import { CLASSES } from '../hub/hubClasses';
 import {
   Check,
   ChevronDown,
@@ -50,7 +51,7 @@ export function PlatformSpeciesSelector(props: PlatformSpeciesSelectorProps) {
         <div>
           <label
             htmlFor={`${baseId}-platform`}
-            className="block text-base font-medium text-[var(--workspace-muted)] mb-1"
+            className={`block text-base ${CLASSES.M} mb-1`}
           >
             File type
           </label>
@@ -61,7 +62,7 @@ export function PlatformSpeciesSelector(props: PlatformSpeciesSelectorProps) {
               setSelectedPlatformId(e.target.value);
               setCsvColumnMapping({});
             }}
-            className="w-full min-h-[44px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-base font-semibold"
+            className={`w-full min-h-[44px] px-3 py-2 rounded-lg ${CLASSES.e} ${CLASSES.f} font-semibold`}
           >
             {platformImporters.map((imp) => (
               <option key={imp.id} value={imp.id}>
@@ -85,7 +86,7 @@ export function PlatformSpeciesSelector(props: PlatformSpeciesSelectorProps) {
         >
           <label
             htmlFor="importer-default-species-input"
-            className="block text-base font-medium text-[var(--workspace-muted)] mb-1"
+            className={`block text-base ${CLASSES.M} mb-1`}
           >
             Default Species (Pick from list or type custom)
           </label>
@@ -159,7 +160,7 @@ export function PlatformSpeciesSelector(props: PlatformSpeciesSelectorProps) {
               }}
               placeholder="Species..."
               title="Select or type any species (e.g. Goat, Yak, Duck)..."
-              className="w-full min-w-0 min-h-[44px] pl-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-base font-medium"
+              className={`w-full min-w-0 min-h-[44px] pl-3 py-2 rounded-lg ${CLASSES.e} ${CLASSES.f} font-medium`}
             />
             <button
               type="button"
@@ -193,7 +194,7 @@ export function PlatformSpeciesSelector(props: PlatformSpeciesSelectorProps) {
               id="importer-species-listbox"
               role="listbox"
               aria-label="Default species options"
-              className="absolute z-(--z-chrome) left-0 right-0 mt-1 max-h-64 overflow-y-auto p-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] shadow-xl divide-y divide-[var(--workspace-border)] scrollbar-themed"
+              className={`absolute z-(--z-chrome) left-0 right-0 mt-1 max-h-64 overflow-y-auto p-1.5 ${CLASSES.O} ${CLASSES.a} shadow-xl divide-y divide-[var(--workspace-border)] scrollbar-themed`}
             >
               {speciesDisplayOptions.map((opt, idx) => {
                 const optionId = `importer-species-opt-${idx}`;
@@ -223,14 +224,14 @@ export function PlatformSpeciesSelector(props: PlatformSpeciesSelectorProps) {
                       }`}
                     >
                       <div className="min-w-0">
-                        <div className="font-semibold text-[var(--workspace-ink)] truncate">
+                        <div className={`${CLASSES.h} truncate`}>
                           + Use Custom Species: &ldquo;{opt.name}&rdquo;
                         </div>
-                        <div className="text-base text-[var(--workspace-muted)]">
+                        <div className={CLASSES.b}>
                           Not in predefined list — schedule will be created automatically
                         </div>
                       </div>
-                      <Check className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+                      <Check className={`w-4 h-4 ${CLASSES.n}`} aria-hidden="true" />
                     </button>
                   );
                 }
@@ -266,23 +267,23 @@ export function PlatformSpeciesSelector(props: PlatformSpeciesSelectorProps) {
                       <div className="flex items-center gap-1.5">
                         <span className="truncate">{opt.name}</span>
                         {opt.isCustomConfigured && (
-                          <span className="px-1.5 py-0.5 rounded bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[10px] text-[var(--workspace-muted)]">
+                          <span className={`px-1.5 py-0.5 rounded bg-[var(--workspace-canvas)] ${CLASSES.a} text-[10px] text-[var(--workspace-muted)]`}>
                             Custom
                           </span>
                         )}
                       </div>
-                      <div className="text-base text-[var(--workspace-muted)] truncate">
+                      <div className={`${CLASSES.b} truncate`}>
                         {opt.subtitle}
                       </div>
                     </div>
                     {isSelected && (
-                      <Check className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+                      <Check className={`w-3.5 h-3.5 ${CLASSES.n}`} aria-hidden="true" />
                     )}
                   </button>
                 );
               })}
 
-              <div className="px-3 py-2 bg-[var(--workspace-canvas)] text-base text-[var(--workspace-muted)]">
+              <div className={`px-3 py-2 bg-[var(--workspace-canvas)] ${CLASSES.b}`}>
                 Tip: Type any custom livestock name above (e.g. Kunekune, Yak, Duck, Donkey) if not
                 listed.
               </div>
@@ -291,7 +292,7 @@ export function PlatformSpeciesSelector(props: PlatformSpeciesSelectorProps) {
         </div>
       </div>
 
-      <div className="text-base text-[var(--workspace-muted)] bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] rounded-xl px-3.5 py-2.5 space-y-1">
+      <div className={`${CLASSES.b} bg-[var(--workspace-canvas)] ${CLASSES.a} rounded-xl px-3.5 py-2.5 space-y-1`}>
         <p>{importer.instructions}</p>
         <p className="text-base">
           <strong className="text-[var(--workspace-ink)]">What happens on import:</strong>{' '}

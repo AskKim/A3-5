@@ -152,8 +152,12 @@ export function budgetFailureLine(label: string, stderr: string): string {
   const biggest = biggestEmittedChunk();
   return failures
     .map((detail) => {
-      const withoutHead = detail.replace(/^[^:]+:\s*/, '');
       const countName = countNameFor(direction, detail);
+      if (/^boot closure gained\b/.test(detail)) {
+        const chunks = detail.replace(/^[^:]+:\s*/, '').trim();
+        return `${countName}: unlisted boot chunk(s): ${chunks} (not over size ceiling — group in vite.config.ts or lazy-load)`;
+      }
+      const withoutHead = detail.replace(/^[^:]+:\s*/, '');
       const withFile =
         withoutHead.includes('biggest file') || biggest === null
           ? withoutHead

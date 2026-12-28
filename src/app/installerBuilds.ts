@@ -29,6 +29,8 @@
  * from this browser and never guesses that the internet connection is down.
  */
 
+import { padTwoDigits } from '../domain/syncAndExports';
+import { createAbortOnParent } from '../utils/browserUiHelpers';
 import { isOfflineNow } from './ports/storageProtection';
 
 const INSTALLER_REPO_OWNER = 'AskKim';
@@ -233,10 +235,9 @@ export function formatUtc(iso: string | null): string | null {
   const ms = Date.parse(iso);
   if (Number.isNaN(ms)) return null;
   const date = new Date(ms);
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${date.getUTCFullYear()}-${pad(date.getUTCMonth() + 1)}-${pad(date.getUTCDate())} ${pad(
+  return `${date.getUTCFullYear()}-${padTwoDigits(date.getUTCMonth() + 1)}-${padTwoDigits(date.getUTCDate())} ${padTwoDigits(
     date.getUTCHours()
-  )}:${pad(date.getUTCMinutes())} UTC`;
+  )}:${padTwoDigits(date.getUTCMinutes())} UTC`;
 }
 
 /** Whole days from `nowMs` until an ISO date (rounded up), or null when unreadable. */
@@ -584,7 +585,7 @@ export async function fetchInstallerBuilds(
   const timeoutMs = options.timeoutMs ?? INSTALLER_FETCH_TIMEOUT_MS;
   const timeoutController = typeof AbortController === 'function' ? new AbortController() : null;
   const signal = timeoutController ? timeoutController.signal : parentSignal;
-  const abortOnParent = () => timeoutController?.abort();
+  const abortOnParent = createAbortOnParent(timeoutController);
   if (parentSignal && timeoutController) {
     if (parentSignal.aborted) timeoutController.abort();
     else parentSignal.addEventListener('abort', abortOnParent);

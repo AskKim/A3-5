@@ -31,7 +31,7 @@ import { DEEP_LINKABLE_ROUTE_NAMES, type DeepLinkableRouteName } from './deepLin
  * segment keeps working: `routeNameFromPathname` accepts both, and a clean boot rewrites the
  * address bar to the published one, so an old bookmark opens the page and leaves the clean URL.
  */
-export const ROUTE_PATH_SLUGS: Partial<Record<DeepLinkableRouteName, string>> = {
+const ROUTE_PATH_SLUGS: Partial<Record<DeepLinkableRouteName, string>> = {
   importExport: 'import-export',
 };
 

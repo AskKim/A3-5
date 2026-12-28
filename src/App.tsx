@@ -24,8 +24,8 @@ import {
   BookOpen,
   Clock,
   HelpCircle,
+  Menu,
   RefreshCw,
-  Settings,
   ShieldAlert,
   WifiOff,
 } from "lucide-react";
@@ -43,15 +43,13 @@ import { getDefaultPedigreeBridge } from "@app/pedigreeAppWiring";
 import { PlatformBridgeProvider } from "@app/PlatformBridgeContext";
 import type { IPlatformBridge } from "@engine/bridge/index";
 import { AsyncErrorToastHost } from "./components/AsyncErrorToastHost";
-import { AdminHeaderButton } from "./components/AdminHeaderButton";
 import { DevBuildBanner } from "./components/DevBuildBanner";
 import { PrimaryNav } from "./components/PrimaryNav";
 import { MobileBottomNav } from "./components/MobileBottomNav";
-import { PwaInstallBanner } from "./components/PwaInstallBanner";
 import { RouteHeading } from "./components/RouteHeading";
 import { EmptyWorkspaceNotice } from "./components/EmptyWorkspaceNotice";
 import { ActiveSpeciesSwitcher } from "./components/ActiveSpeciesSwitcher";
-import { routeHrefFor } from "./domain/routePaths";
+import { routeHrefFor, staticFileHrefFor } from "./domain/routePaths";
 import {
   createDefaultVetDocsFolderMeta,
   evaluateVetDocsBackupReminder,
@@ -65,6 +63,7 @@ import type { StorageAdapter } from "./storage/storageAdapter";
 import { useDeviceCapability } from "./storage/deviceCapabilityDetector";
 import { usePwaUpdateStatus } from "./storage/pwaUpdateManager";
 import {
+  CLOCK_WRONG_WARNING_THRESHOLD_MS,
   formatClockSkewHuman,
   shouldShowInstallReminder,
   useConnectivityStatus,
@@ -89,6 +88,8 @@ import { useAsyncSubmitLock } from "./utils/useAsyncSubmitLock";
 import type { ImportExportHubSection } from "./components/ImportExportHubScreen";
 import {
   AppShellModals,
+  PwaInstallBanner,
+  TopMenu,
   type AppShellModalDeps,
 } from "./components/ShellModals";
 
@@ -140,13 +141,36 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
     state: pwaUpdate,
     applyUpdate: applyPwaUpdate,
     dismissUpdate: dismissPwaUpdate,
+    checkNow: checkPwaUpdate,
   } = usePwaUpdateStatus();
 
   const [showHerdSpeciesPicker, setShowHerdSpeciesPicker] = useState(false);
   const [showShortcutsHelp, setShowShortcutsHelp] = useState(false);
+  const [showTopMenu, setShowTopMenu] = useState(false);
+  const [firstRunRecoveryOpen, setFirstRunRecoveryOpen] = useState(false);
   // Publishes the on-screen keyboard's covered height as `--kb-inset`; the sheet utilities in
   // `src/index.css` subtract it, because Safari ignores `interactive-widget=resizes-content`.
   useKeyboardInset();
+  useEffect(() => {
+    if (import.meta.env.PROD && connectivity.isEffectivelyOnline && connectivity.clockSkewMs === null)
+      void checkPwaUpdate(true);
+  }, []);
+  // Root font size above 150% (24 px): mark <html data-large-text> so the header wraps its
+  // Settings button under the wordmark and the Settings back control wraps its label. Media
+  // queries cannot detect a root font size set on <html>.
+  useEffect(() => {
+    const root = document.documentElement;
+    const syncLargeText = () =>
+      root.toggleAttribute(
+        "data-large-text",
+        parseFloat(getComputedStyle(root).fontSize) > 24,
+      );
+    syncLargeText();
+    const observer = new MutationObserver(syncLargeText);
+    observer.observe(root, { attributes: true });
+    observer.observe(document.head, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, []);
   const [showHelpDocs, setShowHelpDocs] = useState(false);
   const [dismissedCompatBanner, setDismissedCompatBanner] = useState(false);
   const [dismissedClockDriftBanner, setDismissedClockDriftBanner] =
@@ -455,7 +479,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
   // the store. The guarded `route` below keeps the first render off the hidden screen; this effect
   // brings the stored route back in line with the registry afterwards.
   useEffect(() => {
-    if (store.route !== ROUTES.home && !isAppRouteEnabled(store.route)) {
+    if (store.route !== ROUTES.home && store.route !== "admin" && !isAppRouteEnabled(store.route)) {
       store.setRoute(ROUTES.home);
     }
   }, [store.route, store.setRoute]);
@@ -641,11 +665,13 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
   // Single visibility gate for the whole shell: a route whose module is hidden falls back to All
   // Species before any screen renders, so its lazy chunk is never requested and no navigation —
   // shortcut, deep link, header button or dashboard card — can land on it.
-  const route: WorkspaceRoute = isAppRouteEnabled(store.route)
-    ? store.route
-    : ROUTES.home;
+  // Sandbox layout test: admin exempted so the top-bar Admin button can open it.
+  const route: WorkspaceRoute =
+    isAppRouteEnabled(store.route) || store.route === "admin"
+      ? store.route
+      : ROUTES.home;
   const setRoute = (next: WorkspaceRoute) =>
-    setStoredRoute(isAppRouteEnabled(next) ? next : ROUTES.home);
+    setStoredRoute(isAppRouteEnabled(next) || next === "admin" ? next : ROUTES.home);
   // DEFECT "WIZARD SWALLOWS DEEP LINKS": Getting Started used to own the first run on every route,
   // so `/herd/` and `/breeding/` opened on the welcome screen and the visitor never saw the page
   // asked for. The wizard lives at the root now; every other route renders its own screen and
@@ -654,9 +680,10 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
   const showGettingStarted = shouldShowFirstRunWizard(
     route,
     setupState.needsGettingStarted,
+    firstRunRecoveryOpen,
   );
   const showEmptyWorkspaceNotice =
-    setupState.needsGettingStarted && !showGettingStarted;
+    setupState.needsGettingStarted && !showGettingStarted && !firstRunRecoveryOpen;
   // Modules with no route of their own are gated at their opener: `undefined` here removes every
   // launcher at once (species hub, animal page, Settings, reminder banner) and keeps the lazy modal
   // unmounted, so a screen never has to re-ask whether the library is available.
@@ -744,7 +771,6 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
     isIos,
   );
 
-  const settingsOpen = route === ROUTES.settings;
   const shellModalDeps: AppShellModalDeps = {
     activeSpeciesName,
     calendarModuleEnabled,
@@ -785,7 +811,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
 
         {/* 3-Zone Top Navigation Bar */}
         <header className="sticky top-0 z-(--z-chrome) min-h-14 safe-area-top safe-area-header w-full bg-(--workspace-surface)/95 backdrop-blur-md border-b border-(--workspace-border) flex items-center justify-between gap-2 md:gap-3 lg:gap-6 overflow-x-clip">
-          {/* Zone 1: Single-line Brand Wordmark */}
+          {/* Zone 1: Double-stacked Brand Wordmark (left block, centered text) */}
           <a
             href={routeHrefFor("home", import.meta.env.BASE_URL)}
             onClick={(event) => {
@@ -804,9 +830,12 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
             }}
             // A 44 px tap area on a phone, without a second line: the header is already 56 px tall,
             // so the link fills its height and the wordmark still fits one line at 320 px.
-            className="inline-flex items-center shrink-0 min-h-11 whitespace-nowrap font-display text-xs sm:text-sm font-semibold tracking-tight text-left"
+            className="inline-flex shrink-0 min-h-11 w-[7.75rem] sm:w-auto items-center justify-center font-display text-[15px] sm:text-base font-semibold tracking-tight leading-[1.05] text-center"
           >
-            The Free Pedigree Project
+            <span className="block w-full">
+              <span className="block w-full text-center">The Free Pedigree</span>
+              <span className="block w-full text-center">Project</span>
+            </span>
           </a>
 
           {/* Zone 2: Concise Single-Line Navigation Links */}
@@ -866,24 +895,34 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
               <HelpCircle className="w-4 h-4" />
             </button>
 
-            <AdminHeaderButton onOpen={setRoute} />
-
-            {/* Settings stays labeled Settings on its own page, marked as the current page. It no
-                longer flips into a green Back control: the Settings screen's one way back is its
-                own shared Back to All Species at the top-left of the screen's top bar. Keeping the
-                slot filled means the header keeps its three zones with no gap. */}
+            {/* Hamburger menu (all widths): Settings, Search sketch, Admin,
+                Developer, Import/Export, Documentation. */}
             <button
               type="button"
-              onClick={() => setRoute(ROUTES.settings)}
-              aria-current={settingsOpen ? "page" : undefined}
-              aria-keyshortcuts="s"
-              title="Settings (Shortcut: S)"
-              aria-label="Settings"
-              className="min-h-11 sm:min-h-[38px] px-2.5 sm:px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 border border-(--workspace-border) hover:bg-(--workspace-subtle)"
+              onClick={() => setShowTopMenu((v) => !v)}
+              aria-expanded={showTopMenu}
+              aria-haspopup="menu"
+              title="Menu"
+              aria-label="Menu"
+              className="min-h-11 min-w-11 rounded-xl border border-(--workspace-border) hover:bg-(--workspace-subtle) inline-flex items-center justify-center shrink-0"
             >
-              <Settings className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              Settings
+              <Menu className="w-5 h-5" aria-hidden="true" />
             </button>
+            {showTopMenu && (
+              <Suspense fallback={null}>
+                <TopMenu
+                  onClose={() => setShowTopMenu(false)}
+                  onSettings={() => setRoute(ROUTES.settings)}
+                  onDeveloper={() => setRoute(ROUTES.development)}
+                  onImportExport={() => setRoute(ROUTES.importExport)}
+                  onAdmin={() => setRoute("admin")}
+                  memoEnabled={isAppRouteEnabled("memo")}
+                  onMemoPad={() => store.openAllSpeciesMemo()}
+                  documentationEnabled={isAppRouteEnabled("documentation")}
+                  onDocumentation={() => setShowHelpDocs(true)}
+                />
+              </Suspense>
+            )}
           </div>
         </header>
 
@@ -891,7 +930,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
         <main
           id="main-content"
           tabIndex={-1}
-          className="flex-1 w-full min-w-0 max-w-7xl mx-auto safe-area-inline pt-5 space-y-5 focus:outline-none"
+          className="flex-1 w-full min-w-0 max-w-7xl mx-auto safe-area-inline pt-5 pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))] md:pb-5 space-y-5 focus:outline-none"
         >
           {/* Actionable Error / Quota / Persistence Failure Recovery Banner */}
           {store.errorMessage && (
@@ -937,10 +976,11 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                 snapshot={snapshot}
                 errorMessage={store.errorMessage}
                 deviceCapability={deviceCapability}
-                onComplete={async (choice) => {
-                  await store.completeGettingStarted(choice);
+                onComplete={(choice) => store.completeGettingStarted(choice)}
+                onOpenImport={() => {
+                  setFirstRunRecoveryOpen(true);
+                  openImportExportHub("imports");
                 }}
-                onOpenImport={() => openImportExportHub("imports")}
                 onApplyLowMemorySettings={(patch) => {
                   void store.updateSettings(patch, { silent: true });
                 }}
@@ -1083,6 +1123,18 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                       </span>
                     </span>
                     <div className={APP_ALERT_ACTIONS}>
+                      <button
+                        type="button"
+                        disabled={hasOpenModal || databaseWritePending || pwaUpdate.applying}
+                        onClick={() => void applyPwaUpdate()}
+                        className="min-h-11 max-w-full px-3 py-1 rounded-lg bg-(--workspace-sage) text-(--workspace-on-sage) text-[11px] font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
+                        {pwaUpdate.applying
+                          ? "Applying Update..."
+                          : hasOpenModal
+                            ? "Finish Editing First"
+                            : "Apply Update & Reload"}
+                      </button>
                       {route !== ROUTES.settings && (
                         <button
                           type="button"
@@ -1114,13 +1166,13 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                       />
                       <div className={APP_ALERT_TEXT_BLOCK}>
                         <div className="font-semibold">
-                          App Update Ready Offline
+                          App Update Ready
                         </div>
                         <div className={APP_SMALL_MUTED}>
                           {hasOpenModal
                             ? "Update deferred while a dialog or editor is open. Save and close your open window before applying so unsaved edits are protected."
                             : pwaUpdate.applyError ||
-                              "A newer cached version of The Free Pedigree Project is ready. Apply now to reload cleanly across open tabs."}
+                              "A newer version of The Free Pedigree Project is ready. Apply now to reload cleanly across open tabs."}
                         </div>
                       </div>
                     </div>
@@ -1154,12 +1206,16 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                 ))}
 
               {/* Home Screen Install & Storage Eviction Defense Prompt */}
-              <PwaInstallBanner
-                visible={showInstallReminder}
-                isIos={isIos}
-                canPromptInstall={canPromptInstall}
-                onInstall={() => void promptInstall()}
-              />
+              {showInstallReminder && (
+                <Suspense fallback={null}>
+                  <PwaInstallBanner
+                    visible={showInstallReminder}
+                    isIos={isIos}
+                    canPromptInstall={canPromptInstall}
+                    onInstall={() => void promptInstall()}
+                  />
+                </Suspense>
+              )}
 
               {/* Idle Export Canary Warning Banner (IMP-018) */}
               {store.exportCanaryWarning && (
@@ -1363,7 +1419,8 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                 )}
 
               {/* Clock Skew / Drift Nudge Banner (IMP-023) */}
-              {connectivity.clockDriftWarning && !dismissedClockDriftBanner && (
+              {Math.abs(connectivity.clockSkewMs ?? 0) > CLOCK_WRONG_WARNING_THRESHOLD_MS &&
+                !dismissedClockDriftBanner && (
                 <div
                   role="status"
                   className={APP_TERRACOTTA_BANNER}
@@ -1375,13 +1432,14 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                     />
                     <div className={APP_ALERT_TEXT_BLOCK}>
                       <div className="font-semibold">
-                        {`This device's clock is about ` +
-                          formatClockSkewHuman(connectivity.clockSkewMs)}
+                        {`This device's clock looks wrong: about ` +
+                          formatClockSkewHuman(connectivity.clockSkewMs) +
+                          '.'}
                       </div>
                       <div className={APP_SMALL_MUTED}>
-                        Your edits are still saved in the right order. Set this
-                        device&apos;s date and time to automatic so due-date
-                        alerts ring on time.
+                        Dates saved now may be wrong. Set this device&apos;s
+                        date and time to automatic so due-date alerts ring on
+                        time.
                       </div>
                     </div>
                   </div>
@@ -1451,7 +1509,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
               {store.statusMessage && (
                 <div
                   role="status"
-                  className="bg-(--workspace-sage-tint) border border-(--workspace-sage) text-(--workspace-ink) rounded-xl px-4 py-2.5 text-xs font-medium flex flex-wrap items-center justify-between gap-3"
+                  className="bg-(--workspace-sage-tint) border border-(--workspace-sage) text-(--workspace-ink) rounded-lg px-3 py-0 text-xs leading-tight font-medium flex items-center justify-between gap-2" style={{height:30,minHeight:30}}
                 >
                   <span className="min-w-0 flex-1 break-words">
                     {store.statusMessage}
@@ -1460,7 +1518,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                     type="button"
                     onClick={store.clearStatusMessage}
                     aria-label="Dismiss save notice"
-                    className="inline-flex items-center justify-center min-h-11 min-w-11 underline text-[11px] shrink-0"
+                    className="inline-flex items-center justify-center min-h-11 min-w-11 px-1 underline text-[11px] shrink-0"
                   >
                     Dismiss
                   </button>
@@ -1576,7 +1634,18 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                 </span>
               ))}
             </span>
+            <span className="shrink-0">
+              {snapshot.settings.lastBackupMeta?.exportedAtIso
+                ? `Last backup: ${new Date(snapshot.settings.lastBackupMeta.exportedAtIso).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })}`
+                : "No backup yet"}
+            </span>
             <div className="flex items-center gap-3 shrink-0">
+              <a
+                href={staticFileHrefFor("privacy.html", import.meta.env.BASE_URL || "/")}
+                className={APP_FOOTER_LINK}
+              >
+                Privacy Policy
+              </a>
               {/* The guides are a hideable module (`documentation`): a hidden one must have no door,
                   including this footer button. */}
               {isAppRouteEnabled("documentation") && (

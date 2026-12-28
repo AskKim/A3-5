@@ -28,6 +28,7 @@ const createWorker = vi.fn();
 
 vi.mock('../webImageOptimizer', () => ({
   optimizeImageBlob: (...args: unknown[]) => optimizeImageBlob(...args),
+  validateImageUploadBeforeDecode: async () => undefined,
 }));
 
 vi.mock('@utils/canvasUtils', () => ({
@@ -265,6 +266,16 @@ describe('feed tag capture before compression', () => {
     expect(result.status).toBe('detected');
     expect(result.engine).toBe('tesseract-js');
     expect(result.parsed.bestLotNumber).toBe('5512B-0093');
+  });
+
+  it('refuses a non-image before decode and keeps the name safe', async () => {
+    const file = new File(['notes'], 'C:\\secret\\tag.txt', { type: 'text/plain' });
+
+    await expect(captureFeedTagWithPreCompressionOcr(file)).rejects.toThrow(
+      '"C:secrettag.txt" is not an image file. Choose a JPG, PNG, or WebP photo.'
+    );
+    expect(decodeBlobToCanvasSource).not.toHaveBeenCalled();
+    expect(optimizeImageBlob).not.toHaveBeenCalled();
   });
 
   it('surfaces a decode failure instead of saving an image it never read', async () => {

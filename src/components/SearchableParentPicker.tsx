@@ -13,8 +13,14 @@
  */
 
 import { Check, Search, X } from 'lucide-react';
-import { useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { Animal, doesAnimalNeedAttention, isAnimalArchived } from '../domain/models';
+import { useCallback, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react';
+import {
+  Animal,
+  collectSampleManagedAnimalIds,
+  doesAnimalNeedAttention,
+  isAnimalArchived,
+} from '../domain/models';
+import { foldSearchText } from '../domain/inputSanitization';
 import { clampComboboxIndex, stepEnabledComboboxIndex } from '@utils/comboboxNav';
 import { useVirtualWindow } from '@utils/useVirtualWindow';
 
@@ -46,14 +52,16 @@ interface SearchableParentPickerProps {
   onChange: (animalId: string) => void;
 }
 
-function matchesParentCandidateQuery(candidate: Animal, lowerQuery: string): boolean {
-  return (
-    candidate.name.toLowerCase().includes(lowerQuery) ||
-    candidate.tattoo.toLowerCase().includes(lowerQuery) ||
-    candidate.breed.toLowerCase().includes(lowerQuery) ||
-    candidate.variety.toLowerCase().includes(lowerQuery) ||
-    candidate.registrationNumber.toLowerCase().includes(lowerQuery)
-  );
+function matchesParentCandidateQuery(candidate: Animal, foldedQuery: string): boolean {
+  return foldSearchText(
+    [
+      candidate.name,
+      candidate.tattoo,
+      candidate.breed,
+      candidate.variety,
+      candidate.registrationNumber,
+    ].join(' ')
+  ).includes(foldedQuery);
 }
 
 interface ParentPickerProps {
@@ -144,6 +152,15 @@ export function SearchableParentPicker({
   const deferredQuery = useDeferredValue(query);
   const [isOpen, setIsOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
+  const [announcedMatches, setAnnouncedMatches] = useState('');
+  const openList = useCallback(() => {
+    setAnnouncedMatches('');
+    setIsOpen(true);
+  }, []);
+  const closeList = useCallback(() => {
+    setIsOpen(false);
+    setAnnouncedMatches('');
+  }, []);
 
   const selectedAnimal = useMemo(() => {
     if (!value) return undefined;
@@ -157,8 +174,12 @@ export function SearchableParentPicker({
     Boolean(value) && !selectedAnimal && !showSexMismatch && Boolean(missingIdLabel);
   const clearOptionLabel = unknownLabel ?? blankOptionLabel;
 
+  const sampleManagedIds = useMemo(
+    () => collectSampleManagedAnimalIds(groups ? groups.flatMap((g) => g.candidates) : candidates),
+    [candidates, groups]
+  );
   const filteredCandidates = useMemo(() => {
-    const q = deferredQuery.trim().toLowerCase();
+    const q = foldSearchText(deferredQuery);
     const filterList = (list: Animal[]) =>
       q ? list.filter((c) => matchesParentCandidateQuery(c, q)) : list;
     if (groups) return groups.flatMap((group) => filterList(group.candidates));
@@ -167,7 +188,7 @@ export function SearchableParentPicker({
 
   const filteredGroups = useMemo(() => {
     if (!groups) return null;
-    const q = deferredQuery.trim().toLowerCase();
+    const q = foldSearchText(deferredQuery);
     return groups
       .map((group) => ({
         label: group.label,
@@ -201,6 +222,13 @@ export function SearchableParentPicker({
     }
     return items;
   }, [unknownLabel, blankOptionLabel, clearOptionLabel, deferredQuery, filteredCandidates, filteredGroups]);
+  useEffect(() => {
+    if (!isOpen) return;
+    const message = `${filteredCandidates.length} ${label} match${filteredCandidates.length === 1 ? '' : 'es'}`;
+    const timer = window.setTimeout(() => setAnnouncedMatches(message), 400);
+    return () => window.clearTimeout(timer);
+  }, [isOpen, filteredCandidates.length, label]);
+
   const isGroupRow = (index: number) => selectableOptions[index]?.kind === 'group';
 
   const virtualWindow = useVirtualWindow({
@@ -237,7 +265,7 @@ export function SearchableParentPicker({
   const handleSelect = (nextId: string) => {
     onChange(nextId);
     setQuery('');
-    setIsOpen(false);
+    closeList();
     setActiveIndex(-1);
   };
 
@@ -271,7 +299,7 @@ export function SearchableParentPicker({
       ref={containerRef}
       onBlur={(e) => {
         if (!containerRef.current?.contains(e.relatedTarget as Node | null)) {
-          setIsOpen(false);
+          closeList();
           setActiveIndex(-1);
         }
       }}
@@ -293,17 +321,17 @@ export function SearchableParentPicker({
           aria-label={inputAriaLabel || `Search ${label}`}
           placeholder={placeholder || `Search ${label} by name, ID, or breed...`}
           value={query}
-          onFocus={() => setIsOpen(true)}
+          onFocus={openList}
           onChange={(e) => {
             setQuery(e.target.value);
             setActiveIndex(-1);
-            if (!isOpen) setIsOpen(true);
+            if (!isOpen) openList();
           }}
           onKeyDown={(e) => {
             if (e.key === 'Escape' && isOpen) {
               e.preventDefault();
               e.stopPropagation();
-              setIsOpen(false);
+              closeList();
               setActiveIndex(-1);
             } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
               e.preventDefault();
@@ -313,7 +341,7 @@ export function SearchableParentPicker({
                 e.key,
                 isGroupRow
               );
-              if (!isOpen) setIsOpen(true);
+              if (!isOpen) openList();
               setActiveIndex(next);
             } else if ((e.key === 'Home' || e.key === 'End') && isOpen && selectableOptions.length > 0) {
               e.preventDefault();
@@ -343,7 +371,7 @@ export function SearchableParentPicker({
             onClick={() => {
               setQuery('');
               setActiveIndex(-1);
-              setIsOpen(true);
+              openList();
             }}
             aria-label="Clear search query"
             className="absolute right-1 top-1/2 inline-flex min-h-[44px] min-w-[44px] -translate-y-1/2 items-center justify-center rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]"
@@ -389,8 +417,8 @@ export function SearchableParentPicker({
             {showSexMismatch && currentParent
               ? `[Sex Mismatch: ${currentParent.name} (${currentParent.sex}) — unlink or change parent sex]`
               : showMissingSelection
-                ? `[Unlisted / Missing ${missingIdLabel} ID: ${value.slice(0, 8)} — select Unknown to unlink]`
-                : `Unlisted ID: ${value.slice(0, 8)} — search above to change`}
+                ? `[Unlisted / Missing ${missingIdLabel} ID: ${Array.from(value).slice(0, 8).join('')} — select Unknown to unlink]`
+                : `Unlisted ID: ${Array.from(value).slice(0, 8).join('')} — search above to change`}
           </span>
         ) : (
           <span className="text-[var(--workspace-muted)] truncate">
@@ -399,6 +427,9 @@ export function SearchableParentPicker({
         )}
       </div>
 
+      <span className="sr-only" aria-live="polite">
+        {announcedMatches}
+      </span>
       {/* Searchable Results Dropdown List */}
       {isOpen && (
         <div
@@ -483,17 +514,22 @@ export function SearchableParentPicker({
                 <span className="min-w-0 truncate">
                   <span className="text-[var(--workspace-ink)]">{cand.name}</span>
                   {(showBlankTattooParens || cand.tattoo) && (
-                    <span className="font-mono text-[var(--workspace-muted)] ml-1.5">
+                    <>{' '}<span className="font-mono text-[var(--workspace-muted)]">
                       ({cand.tattoo})
-                    </span>
+                    </span></>
                   )}
                   {cand.breed && (
-                    <span className="text-[11px] text-[var(--workspace-muted)] ml-1.5">
+                    <>{' '}<span className="text-[11px] text-[var(--workspace-muted)]">
                       · {cand.breed}
-                    </span>
+                    </span></>
                   )}
                 </span>
                 <span className="inline-flex items-center gap-1 shrink-0">
+                  {sampleManagedIds.has(cand.id) && (
+                    <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[var(--workspace-sage-tint)] text-[var(--workspace-sage)]">
+                      Sample
+                    </span>
+                  )}
                   {archived && (
                     <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[var(--workspace-subtle)] text-[var(--workspace-muted)]">
                       Archived

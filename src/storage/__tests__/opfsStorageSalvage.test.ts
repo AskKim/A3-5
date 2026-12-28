@@ -262,6 +262,29 @@ describe('opfsStorage vault readers, monthly cadence and archive reads', () => {
     expect(rebuilt.some((entry) => entry.fileName === 'broken.cold.zip')).toBe(false);
     expect(await listOpfsColdBundles()).toHaveLength(2);
   });
+
+  it('drops a cold index row with a bad date without emptying the list or touching bundles', async () => {
+    const mock = createInMemoryOpfsMock();
+    setOpfsRootResolverForTest(async () => mock.rootHandle);
+    const rabbits = SAMPLE_SNAPSHOT.animals.filter((animal) => animal.species === 'Rabbit');
+    const first = buildColdStoreBundle(SAMPLE_SNAPSHOT, [rabbits[0].id]);
+    const second = buildColdStoreBundle(SAMPLE_SNAPSHOT, [rabbits[1].id]);
+    const savedFirst = await saveOpfsColdBundle(first.indexEntry, first.zipBytes);
+    const savedSecond = await saveOpfsColdBundle(second.indexEntry, second.zipBytes);
+    const coldDir = mock.rootNode.dirs.get('cold')!;
+    const goodRows = JSON.parse(
+      new TextDecoder().decode(coldDir.files.get('cold-index.json')!.bytes)
+    ) as Array<Record<string, unknown>>;
+    const badRows = goodRows.map((row) =>
+      row.coldKey === savedFirst!.coldKey ? { ...row, createdAtIso: 'not-a-date' } : row
+    );
+    coldDir.files.get('cold-index.json')!.bytes = new TextEncoder().encode(JSON.stringify(badRows));
+
+    const listed = await listOpfsColdBundles();
+    expect(listed.map((entry) => entry.coldKey)).toEqual([savedSecond!.coldKey]);
+    expect(coldDir.files.has(savedFirst!.fileName)).toBe(true);
+    expect(coldDir.files.has(savedSecond!.fileName)).toBe(true);
+  });
 });
 
 describe('opfsStorage wiped-storage evidence and the export canary schedule', () => {
@@ -686,6 +709,35 @@ describe('opfsStorage vault index self-heal', () => {
     const indexEntry = backupFiles(mock).files.get('vault-index.json');
     expect(indexEntry).toBeTruthy();
     expect(JSON.parse(new TextDecoder().decode(indexEntry!.bytes))).toHaveLength(5);
+  });
+
+  it('drops a vault index row with a bad date without emptying the list or touching backups', async () => {
+    const mock = createInMemoryOpfsMock();
+    setOpfsRootResolverForTest(async () => mock.rootHandle);
+    const first = await saveOpfsVaultBackup(SAMPLE_SNAPSHOT, {
+      kind: 'manual',
+      policyOverride: { compressVaultBackups: false },
+    });
+    const second = await saveOpfsVaultBackup(SAMPLE_SNAPSHOT, {
+      kind: 'pre_upgrade',
+      policyOverride: { compressVaultBackups: false },
+    });
+    const indexEntry = backupFiles(mock).files.get('vault-index.json')!;
+    const rows = JSON.parse(new TextDecoder().decode(indexEntry.bytes)) as Array<
+      Record<string, unknown>
+    >;
+    indexEntry.bytes = new TextEncoder().encode(
+      JSON.stringify(
+        rows.map((row) =>
+          row.key === first!.key ? { ...row, createdAtIso: undefined } : row
+        )
+      )
+    );
+
+    const listed = await listOpfsVaultBackups();
+    expect(listed.map((item) => item.key)).toEqual([second!.key]);
+    expect(backupFiles(mock).files.has(first!.fileName)).toBe(true);
+    expect(backupFiles(mock).files.has(second!.fileName)).toBe(true);
   });
 
   it('returns an empty list for a backups folder with no candidate files', async () => {

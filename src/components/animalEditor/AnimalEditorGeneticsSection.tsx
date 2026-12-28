@@ -35,6 +35,7 @@ import {
 } from '../../domain/models';
 import { CarrierTraitCombobox } from '../CarrierTraitCombobox';
 import { ColorGeneticsNotice } from '../ColorGeneticsNotice';
+import { CARD_BODY_CLASS, CHECKBOX_CLASS, FIELD_HINT_BLOCK_CLASS, FIELD_INPUT_CLASS, FIELD_LABEL_CLASS, INK_SEMIBOLD_CLASS, MONO_INPUT_SMALL_CLASS, MUTED_TEXT_11_CLASS, MUTED_TEXT_XS_MEDIUM_CLASS, ROW_BETWEEN_CLASS, ROW_CLASS, SECTION_DIVIDER_CLASS, TEXT_INK_CLASS } from './animalEditorClasses';
 
 export interface AnimalEditorGeneticsSectionProps {
   speciesProfile: SpeciesProfile;
@@ -100,12 +101,12 @@ export const AnimalEditorGeneticsSection: React.FC<AnimalEditorGeneticsSectionPr
   updateClearedProof,
   liveHomozygousClearances,
 }) => (
-<div className="border-t border-[var(--workspace-border)] pt-4 space-y-3">
-  <div className="flex flex-wrap items-center justify-between gap-2">
-    <div className="flex flex-wrap items-center gap-2">
+<div className={SECTION_DIVIDER_CLASS}>
+  <div className={ROW_BETWEEN_CLASS}>
+    <div className={ROW_CLASS}>
       <label
         htmlFor={`${baseId}-genotype`}
-        className="text-xs font-medium text-[var(--workspace-muted)]"
+        className={MUTED_TEXT_XS_MEDIUM_CLASS}
       >
         {speciesGeneticsSpec
           ? `${speciesProfile.name} Coat Color Genotype Loci (${speciesGeneticsSpec.loci.map((l) => l.locus).join(', ')})`
@@ -134,12 +135,12 @@ export const AnimalEditorGeneticsSection: React.FC<AnimalEditorGeneticsSectionPr
 
   {stagedPreset && (
     <div className="p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-sage)] space-y-2.5 text-xs">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className={ROW_BETWEEN_CLASS}>
         <div>
-          <div className="font-semibold text-[var(--workspace-ink)]">
+          <div className={INK_SEMIBOLD_CLASS}>
             Verify Optional Modifiers for &ldquo;{stagedPreset.variety}&rdquo;
           </div>
-          <div className="text-[11px] text-[var(--workspace-muted)]">
+          <div className={MUTED_TEXT_11_CLASS}>
             Conservative baseline:{' '}
             <code className="font-mono text-[var(--workspace-ink)]">
               {buildPresetGenotypeWithConfirmations(
@@ -167,18 +168,18 @@ export const AnimalEditorGeneticsSection: React.FC<AnimalEditorGeneticsSectionPr
                 [opt.locus]: e.target.checked,
               }))
             }
-            className="mt-0.5 rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
+            className={CHECKBOX_CLASS}
           />
           <span>
-            <strong className="text-[var(--workspace-ink)]">{opt.label}</strong>
-            <span className="block text-[11px] text-[var(--workspace-muted)] mt-0.5">
+            <strong className={TEXT_INK_CLASS}>{opt.label}</strong>
+            <span className={FIELD_HINT_BLOCK_CLASS}>
               {opt.explanation}
             </span>
           </span>
         </label>
       ))}
       {stagedPreset.note && (
-        <p className="text-[11px] text-[var(--workspace-muted)]">{stagedPreset.note}</p>
+        <p className={MUTED_TEXT_11_CLASS}>{stagedPreset.note}</p>
       )}
       <div className="flex justify-end gap-2">
         <button
@@ -250,9 +251,9 @@ export const AnimalEditorGeneticsSection: React.FC<AnimalEditorGeneticsSectionPr
     })()}
 
   {speciesGeneticsSpec && showLocusBuilder && (
-    <div className="p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-3">
+    <div className={CARD_BODY_CLASS}>
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-        <span className="font-semibold text-[var(--workspace-ink)]">
+        <span className={INK_SEMIBOLD_CLASS}>
           {speciesProfile.name} Locus Allele Builder
         </span>
         {genotypeRaw.trim() && (
@@ -325,7 +326,7 @@ export const AnimalEditorGeneticsSection: React.FC<AnimalEditorGeneticsSectionPr
                       )
                     )
                   }
-                  className="flex-1 min-w-0 min-h-[34px] px-2 py-1 rounded-md bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-mono"
+                  className={MONO_INPUT_SMALL_CLASS}
                 >
                   {renderGeneticsAlleleOptions()}
                 </select>
@@ -349,7 +350,7 @@ export const AnimalEditorGeneticsSection: React.FC<AnimalEditorGeneticsSectionPr
                         )
                       )
                     }
-                    className="flex-1 min-w-0 min-h-[34px] px-2 py-1 rounded-md bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-mono"
+                    className={MONO_INPUT_SMALL_CLASS}
                   >
                     {renderGeneticsAlleleOptions()}
                   </select>
@@ -366,7 +367,7 @@ export const AnimalEditorGeneticsSection: React.FC<AnimalEditorGeneticsSectionPr
   )}
 
   {!speciesGeneticsSpec && (
-    <p className="text-[11px] text-[var(--workspace-muted)]">
+    <p className={MUTED_TEXT_11_CLASS}>
       Custom species stores genotypes as plain-text breeder notes without Rabbit locus assumptions.
     </p>
   )}
@@ -376,7 +377,7 @@ export const AnimalEditorGeneticsSection: React.FC<AnimalEditorGeneticsSectionPr
       <div>
         <label
           htmlFor="editor-rufus-select"
-          className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
+          className={FIELD_LABEL_CLASS}
         >
           Rufus Intensity (Polygenic Pigment Richness)
         </label>
@@ -384,7 +385,7 @@ export const AnimalEditorGeneticsSection: React.FC<AnimalEditorGeneticsSectionPr
           id="editor-rufus-select"
           value={rufusLevel}
           onChange={(e) => setRufusLevel(normalizeRufusLevel(e.target.value))}
-          className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
+          className={FIELD_INPUT_CLASS}
         >
           {RUFUS_LEVEL_OPTIONS.map((opt) => (
             <option key={opt.value || 'none'} value={opt.value}>
@@ -404,10 +405,10 @@ export const AnimalEditorGeneticsSection: React.FC<AnimalEditorGeneticsSectionPr
 
   <div className="pt-2 space-y-3">
     <div className="flex flex-wrap items-baseline justify-between gap-2">
-      <span className="text-xs font-medium text-[var(--workspace-muted)]">
+      <span className={MUTED_TEXT_XS_MEDIUM_CLASS}>
         Hidden Genetic Traits, Carrier Disclosures &amp; Branch Clearances
       </span>
-      <span className="text-[11px] text-[var(--workspace-muted)]">
+      <span className={MUTED_TEXT_11_CLASS}>
         Displayed compactly on this animal&apos;s and descendants&apos; pedigrees
       </span>
     </div>

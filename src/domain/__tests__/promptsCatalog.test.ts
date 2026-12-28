@@ -53,8 +53,7 @@ describe('promptsCatalog — /prompts/ inventory, protection flags & active/arch
         'prompts/resume_backlog_plan_prompt.md',
         'prompts/start_new_backlog_prompt.md',
         'prompts/preflight/uni/human-review-needed.md',
-        'prompts/preflight/uni/pf-launcher-uni.md',
-        'prompts/preflight/uni/pf-release-uni.md',
+        'prompts/preflight/uni/pf-launcher.md',
         'prompts/preflight/uni/run/a11y-check.md',
         'prompts/preflight/uni/run/a11y.md',
         'prompts/preflight/uni/run/agent-optimization-audit.md',
@@ -75,7 +74,8 @@ describe('promptsCatalog — /prompts/ inventory, protection flags & active/arch
         'prompts/preflight/uni/run/memory-audit.md',
         'prompts/preflight/uni/run/modularity-check.md',
         'prompts/preflight/uni/run/platform-check.md',
-        'prompts/preflight/uni/run/release-check.md',
+        'prompts/preflight/uni/run/release-check-p1.md',
+        'prompts/preflight/uni/run/release-check-p2.md',
         'prompts/preflight/uni/run/release-recovery.md',
         'prompts/preflight/uni/run/release-plan.md',
         'prompts/preflight/uni/run/release-recovery.md',
@@ -95,8 +95,8 @@ describe('promptsCatalog — /prompts/ inventory, protection flags & active/arch
     expect(paths.some((entryPath) => entryPath.includes('/read/'))).toBe(false);
     expect(paths.some((entryPath) => entryPath.includes('/templates/'))).toBe(false);
     expect(paths.some((entryPath) => entryPath.includes('/reports/'))).toBe(false);
-    expect(paths).not.toContain('prompts/preflight/uni/pf-launcher-uni-readme.md');
-    expect(paths).not.toContain('prompts/preflight/uni/pf-launcher-uni-wiring.md');
+    expect(paths).not.toContain('prompts/preflight/uni/pf-launcher-readme.md');
+    expect(paths).not.toContain('prompts/preflight/uni/pf-launcher-wiring.md');
     expect(paths.some((entryPath) => entryPath.endsWith('.schema.json.md'))).toBe(false);
 
     const rootPrompts = manifest.entries.filter(
@@ -112,7 +112,7 @@ describe('promptsCatalog — /prompts/ inventory, protection flags & active/arch
     const stepPrompts = manifest.entries.filter((entry) =>
       entry.relativePath.startsWith('prompts/preflight/uni/run/')
     );
-    expect(stepPrompts).toHaveLength(31);
+    expect(stepPrompts).toHaveLength(32);
     for (const entry of stepPrompts) {
       expect(entry.title.length).toBeGreaterThan(3);
       expect(entry.summary.length).toBeGreaterThan(20);

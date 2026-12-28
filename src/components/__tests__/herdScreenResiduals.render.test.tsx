@@ -260,7 +260,7 @@ describe('HerdScreen — cage-side care log', () => {
     const harness = renderHerd({ selectedAnimalId: willow.id });
     fireEvent.click(screen.getByRole('button', { name: /Log weight or care/ }));
     const input = screen.getByLabelText('Weight') as HTMLInputElement;
-    expect(input.getAttribute('inputmode')).toBe('text');
+    expect(input.getAttribute('inputmode')).toBe('decimal');
     fireEvent.change(input, { target: { value: '10#8' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save Entry' }));
     await waitFor(() => expect(harness.addCareLog).toHaveBeenCalledTimes(1));

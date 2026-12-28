@@ -20,6 +20,7 @@ import type { SyncOperation } from '../../domain/syncOutbox';
 import {
   allocateNextLogicalCounter,
   buildDeltaFilePayload,
+  recordExportedSyncOperations,
   getExportedSyncCounter,
   selectExportedOperationsToTrim,
 } from '../localSyncChannels';
@@ -79,10 +80,10 @@ describe('a logical counter never goes backwards under a refused storage write',
     const afterRecovery = allocateNextLogicalCounter();
 
     // A delta file carried everything issued before the recovery, and nothing after it.
-    buildDeltaFilePayload(deviceId, [
+    recordExportedSyncOperations(buildDeltaFilePayload(deviceId, [
       ...[before[0], before[1], before[2]].map((counter) => operation(deviceId, counter)),
       operation(deviceId, duringRefusal),
-    ]);
+    ]).operations);
     const watermark = getExportedSyncCounter(deviceId);
     expect(watermark).toBeGreaterThanOrEqual(duringRefusal);
 

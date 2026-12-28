@@ -84,7 +84,7 @@ export async function rasterDataUrlToPdfJpeg(
           resolve(undefined);
           return;
         }
-        ctx.fillStyle = '#FFFFFF';
+        ctx.fillStyle = 'white';
         ctx.fillRect(0, 0, targetW, targetH);
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = 'high';

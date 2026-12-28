@@ -11,7 +11,7 @@
  * adjustment, maintenance logging and delete).
  */
 
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { useMemo, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildFacilityBoardModel } from '../../domain/facilityBoard';
@@ -93,6 +93,10 @@ const boardModel = buildFacilityBoardModel({
 
 type BoardProps = Parameters<typeof FacilityPenBoard>[0];
 
+function moduleOn(id: string, defaultOn = false): boolean {
+  return !HIDDEN_MODULES.has(id) && (FORCED_MODULES.has(id) || defaultOn);
+}
+
 function boardProps(over: Partial<BoardProps> = {}): BoardProps {
   return {
     speciesProfile,
@@ -107,6 +111,10 @@ function boardProps(over: Partial<BoardProps> = {}): BoardProps {
     onSaveTask: vi.fn(async () => true),
     onPrintCageCardsForAnimals: vi.fn(),
     feedBatches: [],
+    feedEnabled: moduleOn('feed'),
+    cageCardsEnabled: moduleOn('cage-cards'),
+    qrCodesEnabled: moduleOn('qr-codes'),
+    tasksEnabled: moduleOn('tasks', true),
     ...over,
   };
 }
@@ -382,7 +390,7 @@ describe('FacilityPenBoard — maintenance scheduling', () => {
     });
     fireEvent.click(within(dialog).getByRole('button', { name: /Log Done/ }));
     await waitFor(() => expect(onSaveCageSpy).toHaveBeenCalledTimes(2));
-    await new Promise((resolve) => setTimeout(resolve, 25));
+    await act(async () => {});
 
     expect(onSaveTaskSpy).toHaveBeenCalledTimes(1);
     expect(screen.queryByText(/2 open tasks:/)).toBeNull();

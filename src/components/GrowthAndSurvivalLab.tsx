@@ -43,9 +43,11 @@ import {
   getWeightInputMeta,
   parseWeightInputToGrams,
 } from '../domain/models/weightInput';
+import { foldSearchText } from '../domain/inputSanitization';
 import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
 import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { useSpeciesReset } from '../hooks/useSpeciesReset';
+import { useTabListKeyboard } from '../hooks/useTabListKeyboard';
 import {
   GrowthAdgSummaryTable,
   type GrowthSort,
@@ -77,6 +79,7 @@ interface GrowthAndSurvivalLabProps {
 }
 
 type LabTab = 'growth' | 'survival';
+const LAB_TABS: readonly LabTab[] = ['growth', 'survival'];
 
 export function GrowthAndSurvivalLab({
   activeData,
@@ -100,6 +103,11 @@ export function GrowthAndSurvivalLab({
   const weightMeta = getWeightInputMeta(unit);
 
   const [activeTab, setActiveTab] = useState<LabTab>('growth');
+  const onTabKeyDown = useTabListKeyboard();
+  const selectTabAt = (index: number) => {
+    const next = LAB_TABS[index];
+    if (next) setActiveTab(next);
+  };
   const [chartMode, setChartMode] = useState<ChartMetricMode>('weight');
   const [animalSearch, setAnimalSearch] = useState<string>('');
   const [animalSexFilter, setAnimalSexFilter] = useState<'all' | 'Male' | 'Female'>('all');
@@ -118,6 +126,7 @@ export function GrowthAndSurvivalLab({
 
   // Target Curve Inline Editor
   const [editingTargetCurve, setEditingTargetCurve] = useState<boolean>(false);
+  const [targetCurveSaveError, setTargetCurveSaveError] = useState<string | null>(null);
   const [draftTargetPoints, setDraftTargetPoints] = useState<
     Array<{ id: string; ageDaysInput: string; weightInput: string; weightUnit: WeightUnit; label: string }>
   >([]);
@@ -244,6 +253,7 @@ export function GrowthAndSurvivalLab({
     setAnimalSexFilter('all');
     setInspectedPoint(null);
     setEditingTargetCurve(false);
+    setTargetCurveSaveError(null);
     setSeasonFilter('all');
     setExpandedParentKey(null);
     setInspectedSeason(null);
@@ -267,7 +277,7 @@ export function GrowthAndSurvivalLab({
   const selectedIdSet = useMemo(() => new Set(selectedAnimalIds), [selectedAnimalIds]);
 
   const candidateAnimals = useMemo(() => {
-    const q = animalSearch.trim().toLowerCase();
+    const q = foldSearchText(animalSearch);
     return animals
       .filter((a) => {
         if (!includeArchivedAnimals && isAnimalArchived(a) && !selectedIdSet.has(a.id)) {
@@ -276,9 +286,9 @@ export function GrowthAndSurvivalLab({
         if (animalSexFilter !== 'all' && a.sex !== animalSexFilter) return false;
         if (!q) return true;
         return (
-          a.name.toLowerCase().includes(q) ||
-          (a.tattoo || '').toLowerCase().includes(q) ||
-          (a.breed || '').toLowerCase().includes(q)
+          foldSearchText(a.name).includes(q) ||
+          foldSearchText(a.tattoo).includes(q) ||
+          foldSearchText(a.breed).includes(q)
         );
       })
       .sort((a, b) => {
@@ -329,7 +339,7 @@ export function GrowthAndSurvivalLab({
       return;
     }
     if (preset === 'multi') {
-      const ids = animals
+      const ids = candidateAnimals
         .filter((a) => (weightLogCountByAnimalId.get(a.id) || 0) >= 2 && Boolean(a.birthDateIso))
         .sort(
           (a, b) =>
@@ -338,21 +348,33 @@ export function GrowthAndSurvivalLab({
         )
         .slice(0, 6)
         .map((a) => a.id);
+      if (ids.length === 0) {
+        setSelectionCapNotice(
+          `No ${speciesProfile.name.toLowerCase()} has two or more weight logs yet.`
+        );
+        return;
+      }
       setSelectedAnimalIds(ids);
       return;
     }
     if (preset === 'juniors') {
-      const ids = animals
+      const ids = candidateAnimals
         .filter((a) => !isAnimalArchived(a) && a.status === 'Junior' && Boolean(a.birthDateIso))
         .slice(0, 6)
         .map((a) => a.id);
+      if (ids.length === 0) {
+        setSelectionCapNotice(
+          `No active junior ${speciesProfile.name.toLowerCase()}s match this preset.`
+        );
+        return;
+      }
       setSelectedAnimalIds(ids);
       return;
     }
     if (preset === 'littermates') {
       // Find largest group of animals sharing (damId + birthDateIso)
       const groups = new Map<string, Animal[]>();
-      for (const a of animals) {
+      for (const a of candidateAnimals) {
         if (!a.birthDateIso || !a.damId) continue;
         const key = `${a.damId}::${a.birthDateIso}`;
         const list = groups.get(key) || [];
@@ -362,6 +384,10 @@ export function GrowthAndSurvivalLab({
       const best = Array.from(groups.values()).sort((a, b) => b.length - a.length)[0];
       if (best && best.length > 0) {
         setSelectedAnimalIds(best.slice(0, 8).map((a) => a.id));
+      } else {
+        setSelectionCapNotice(
+          `No ${speciesProfile.name.toLowerCase()} group shares a dam and birth date yet.`
+        );
       }
     }
   };
@@ -380,6 +406,7 @@ export function GrowthAndSurvivalLab({
   );
 
   const openTargetEditor = () => {
+    setTargetCurveSaveError(null);
     const existing = normalizeTargetWeightCurve(speciesProfile.targetWeightCurve);
     if (existing.length > 0) {
       setDraftTargetPoints(
@@ -410,6 +437,7 @@ export function GrowthAndSurvivalLab({
 
   const handleSaveTargetCurve = async () => {
     if (!onSaveTargetWeightCurve) return;
+    setTargetCurveSaveError(null);
     await targetSaveLock.runLocked(async () => {
       const points: TargetWeightPoint[] = [];
       for (const row of draftTargetPoints) {
@@ -422,10 +450,18 @@ export function GrowthAndSurvivalLab({
           ...(row.label.trim() ? { label: row.label.trim() } : {}),
         });
       }
+      if (points.length === 0) {
+        setTargetCurveSaveError(
+          'Add at least one goal point with a weight above zero before saving.'
+        );
+        return;
+      }
       const ok = await onSaveTargetWeightCurve(speciesProfile.id, points);
       if (ok) {
         setEditingTargetCurve(false);
         setShowTargetCurve(true);
+      } else {
+        setTargetCurveSaveError('Could not save the goal curve. Try again.');
       }
     });
   };
@@ -532,7 +568,7 @@ export function GrowthAndSurvivalLab({
   );
 
   const { wrapperRef: growthChartRef, positionedHits: growthHitTargets } =
-    useSpreadChartHits(growthHitPoints);
+    useSpreadChartHits(growthHitPoints, true);
 
   return (
     <section
@@ -562,8 +598,10 @@ export function GrowthAndSurvivalLab({
             type="button"
             role="tab"
             aria-selected={activeTab === 'growth'}
+            tabIndex={activeTab === 'growth' ? 0 : -1}
+            onKeyDown={(event) => onTabKeyDown(event, selectTabAt)}
             onClick={() => setActiveTab('growth')}
-            className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors inline-flex items-center gap-1.5 whitespace-nowrap ${
+            className={`min-h-[44px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors inline-flex items-center gap-1.5 whitespace-nowrap ${
               activeTab === 'growth'
                 ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
                 : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
@@ -576,8 +614,10 @@ export function GrowthAndSurvivalLab({
             type="button"
             role="tab"
             aria-selected={activeTab === 'survival'}
+            tabIndex={activeTab === 'survival' ? 0 : -1}
+            onKeyDown={(event) => onTabKeyDown(event, selectTabAt)}
             onClick={() => setActiveTab('survival')}
-            className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors inline-flex items-center gap-1.5 whitespace-nowrap ${
+            className={`min-h-[44px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors inline-flex items-center gap-1.5 whitespace-nowrap ${
               activeTab === 'survival'
                 ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
                 : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
@@ -634,6 +674,7 @@ export function GrowthAndSurvivalLab({
               setDraftTargetPoints={setDraftTargetPoints}
               handleSaveTargetCurve={handleSaveTargetCurve}
               targetSaveLock={targetSaveLock}
+              targetCurveSaveError={targetCurveSaveError}
               onSaveTargetWeightCurve={onSaveTargetWeightCurve}
             />
           </div>
@@ -647,7 +688,7 @@ export function GrowthAndSurvivalLab({
                   onClick={() => setChartMode('weight')}
                   // A filter chip: it says which chart is showing, so a screen reader hears the state.
                   aria-pressed={chartMode === 'weight'}
-                  className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-medium whitespace-nowrap ${
+                  className={`min-h-[44px] px-3 py-1 rounded-lg text-xs font-medium whitespace-nowrap ${
                     chartMode === 'weight'
                       ? 'bg-[var(--workspace-surface)] text-[var(--workspace-ink)] border border-[var(--workspace-border)]'
                       : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
@@ -659,7 +700,7 @@ export function GrowthAndSurvivalLab({
                   type="button"
                   onClick={() => setChartMode('adg')}
                   aria-pressed={chartMode === 'adg'}
-                  className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-medium whitespace-nowrap ${
+                  className={`min-h-[44px] px-3 py-1 rounded-lg text-xs font-medium whitespace-nowrap ${
                     chartMode === 'adg'
                       ? 'bg-[var(--workspace-surface)] text-[var(--workspace-ink)] border border-[var(--workspace-border)]'
                       : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
@@ -673,7 +714,7 @@ export function GrowthAndSurvivalLab({
                 {cohortBenchmarkOn && chartModel.cohortCurve.length > 0 && (
                   <span className="inline-flex items-center gap-1.5">
                     <span className="w-4 border-t-2 border-dotted border-[var(--workspace-muted)]" />
-                    Farm Cohort Avg
+                    Workspace Cohort Avg
                   </span>
                 )}
                 {showTargetCurve && chartModel.targetCurve.length > 0 && chartMode === 'weight' && (

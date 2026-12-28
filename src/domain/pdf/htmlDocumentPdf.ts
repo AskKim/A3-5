@@ -62,7 +62,9 @@ function decodeHtmlEntities(raw: string): string {
     const lower = key.toLowerCase();
     if (lower.startsWith('#')) {
       const codePoint = lower[1] === 'x' ? parseInt(lower.slice(2), 16) : Number(lower.slice(1));
-      return Number.isFinite(codePoint) && codePoint > 0 ? String.fromCodePoint(codePoint) : match;
+      return codePoint > 0 && codePoint <= 0x10ffff && !(codePoint >= 0xd800 && codePoint <= 0xdfff)
+        ? String.fromCodePoint(codePoint)
+        : match;
     }
     return HTML_ENTITIES[lower] ?? match;
   });

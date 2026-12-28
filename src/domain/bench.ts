@@ -16,6 +16,7 @@
  */
 
 import { isCageOccupyingAnimal, normalizeCageLabelKey } from './alerts';
+import { foldSearchText } from './inputSanitization';
 import {
   BodyConditionScale,
   NEW_BODY_CONDITION_SCALE,
@@ -133,7 +134,7 @@ export function buildBenchQueue(params: {
   const speciesName = options.speciesName;
   const sectionFilter = options.sectionFilter || BENCH_SECTION_ALL;
   const statusFilter = options.statusFilter || 'housing';
-  const query = (options.searchQuery || '').trim().toLowerCase();
+  const query = foldSearchText(options.searchQuery);
   const breedKey = (options.breedFilter || '').trim().toLowerCase();
   const ignoreCages = Boolean(options.ignoreCages);
 
@@ -150,7 +151,7 @@ export function buildBenchQueue(params: {
   // Single O(L) pass to gather latest BCS & latest Grooming & Hoof date per animal
   const latestBcsByAnimal = new Map<
     string,
-    { score: number; dateIso: string; scale: BodyConditionScale }
+    { score: number; dateIso: string; scale: BodyConditionScale; recordTimeIso: string }
   >();
   const latestTrimByAnimal = new Map<string, string>();
 
@@ -160,11 +161,18 @@ export function buildBenchQueue(params: {
 
     if (typeof log.bodyConditionScore === 'number' && log.bodyConditionScore > 0) {
       const prev = latestBcsByAnimal.get(log.animalId);
-      if (!prev || logDate.localeCompare(prev.dateIso) > 0) {
+      const logTime = (log.updatedAt || log.createdAt || '').trim();
+      const dateOrder = prev ? logDate.localeCompare(prev.dateIso) : 0;
+      if (
+        !prev ||
+        dateOrder > 0 ||
+        (dateOrder === 0 && logTime.localeCompare(prev.recordTimeIso) >= 0)
+      ) {
         latestBcsByAnimal.set(log.animalId, {
           score: log.bodyConditionScore,
           dateIso: logDate,
           scale: resolveBodyConditionScale(log),
+          recordTimeIso: logTime,
         });
       }
     }
@@ -212,12 +220,12 @@ export function buildBenchQueue(params: {
 
     if (query) {
       const matches =
-        animal.name.toLowerCase().includes(query) ||
-        animal.tattoo.toLowerCase().includes(query) ||
-        rawCageLabel.toLowerCase().includes(query) ||
-        sectionLabel.toLowerCase().includes(query) ||
-        animal.breed.toLowerCase().includes(query) ||
-        animal.variety.toLowerCase().includes(query);
+        foldSearchText(animal.name).includes(query) ||
+        foldSearchText(animal.tattoo).includes(query) ||
+        foldSearchText(rawCageLabel).includes(query) ||
+        foldSearchText(sectionLabel).includes(query) ||
+        foldSearchText(animal.breed).includes(query) ||
+        foldSearchText(animal.variety).includes(query);
       if (!matches) continue;
     }
 

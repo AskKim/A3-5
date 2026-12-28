@@ -60,6 +60,11 @@ const EXEMPTIONS: readonly Exemption[] = [
       'AI Studio export bundles are gitignored on purpose and used only by the AI Studio import flow; nothing here is part of a build or a landing.',
   },
   {
+    path: 'aistudio-io/',
+    reason:
+      'Owner-curated two-way handoff folder for AI Studio (ai-studio-1-launch-dev-repo.yml / ai-studio-2-sync-back-pr.yml); files here are chosen by a person, not test output.',
+  },
+  {
     path: 'import/',
     reason: 'The keeper drops files here for a deliberate import; they are the owner’s data, not test output.',
   },

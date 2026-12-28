@@ -20,14 +20,11 @@
 
 import { ArrowLeft, ClipboardList, Info, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import {
-  ADMIN_WORKFLOW_SECTIONS,
-  ADMIN_WORKFLOWS,
-  type AdminWorkflowEntry,
-} from '../app/adminWorkflows';
+import type { AdminWorkflowsData, AdminWorkflowEntryView } from '../domain/adminPluginTypes';
 import { DialogShell } from './DialogShell';
+import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 
-interface AdminWorkflowsScreenProps {
+interface AdminWorkflowsScreenProps extends AdminWorkflowsData {
   onBackToAdmin: () => void;
 }
 
@@ -46,28 +43,48 @@ function readWorkflowHash(): string {
 }
 
 /** A workflow by its file path, its bare file name, or its title. */
-function findWorkflow(id: string): AdminWorkflowEntry | null {
+function findWorkflow(
+  workflows: readonly AdminWorkflowEntryView[],
+  id: string
+): AdminWorkflowEntryView | null {
   if (!id) return null;
   return (
-    ADMIN_WORKFLOWS.find(
+    workflows.find(
       (entry) => entry.file === id || entry.file.endsWith(`/${id}`) || entry.name === id
     ) ?? null
   );
 }
 
-export function AdminWorkflowsScreen({ onBackToAdmin }: AdminWorkflowsScreenProps) {
+export function AdminWorkflowsScreen({
+  onBackToAdmin,
+  workflows,
+  sections,
+}: AdminWorkflowsScreenProps) {
   const [openFile, setOpenFile] = useState<string | null>(null);
   const [hashId, setHashId] = useState(readWorkflowHash);
   useEffect(() => {
-    const onHashChange = () => setHashId(readWorkflowHash());
+    // The address hash owns the open summary: browser Back/Forward that moves the hash must close
+    // or swap the panel, even when the panel was opened by pressing an info button on a row.
+    const onHashChange = () => {
+      setOpenFile(null);
+      setHashId(readWorkflowHash());
+    };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
-  const hashEntry = findWorkflow(hashId);
-  const openEntry: AdminWorkflowEntry | null =
-    ADMIN_WORKFLOWS.find((entry) => entry.file === openFile) ?? hashEntry;
+  const hashEntry = findWorkflow(workflows, hashId);
+  const openEntry: AdminWorkflowEntryView | null =
+    workflows.find((entry) => entry.file === openFile) ?? hashEntry;
   // An id that names nothing is said out loud, not left as a blank panel.
   const missingId = hashId && !hashEntry ? hashId : null;
+  const closeSummary = () => {
+    setOpenFile(null);
+    setHashId('');
+  };
+  const summaryDialogRef = useAccessibleDialog({
+    isOpen: Boolean(openEntry),
+    onClose: closeSummary,
+  });
 
   return (
     <section className="space-y-5" aria-labelledby="page-title">
@@ -83,7 +100,7 @@ export function AdminWorkflowsScreen({ onBackToAdmin }: AdminWorkflowsScreenProp
             </h1>
           </div>
           <p className="text-xs text-[var(--workspace-muted)] max-w-2xl leading-relaxed">
-            {ADMIN_WORKFLOWS.length} GitHub workflows from{' '}
+            {workflows.length} GitHub workflows from{' '}
             <span className="font-mono">.github/workflows</span>, grouped by the work they do. Open
             a row&apos;s info button for its own summary.
           </p>
@@ -117,7 +134,7 @@ export function AdminWorkflowsScreen({ onBackToAdmin }: AdminWorkflowsScreenProp
         </p>
       )}
 
-      {ADMIN_WORKFLOW_SECTIONS.map((section) => (
+      {sections.map((section) => (
         <section key={section.group} className="space-y-3" aria-labelledby={`workflows-${section.group}`}>
           <div className="flex items-center gap-2">
             <h2
@@ -137,7 +154,7 @@ export function AdminWorkflowsScreen({ onBackToAdmin }: AdminWorkflowsScreenProp
                 className="flex items-start justify-between gap-3 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] px-3 py-2.5"
               >
                 <div className="min-w-0 space-y-0.5">
-                  <p className="text-xs font-semibold text-[var(--workspace-ink)] truncate">
+                  <p className="text-xs font-semibold text-[var(--workspace-ink)] line-clamp-2 min-h-8 break-words sm:block sm:min-h-0 sm:truncate">
                     {entry.name}
                   </p>
                   <p className="text-[11px] text-[var(--workspace-muted)] font-mono truncate">
@@ -148,8 +165,7 @@ export function AdminWorkflowsScreen({ onBackToAdmin }: AdminWorkflowsScreenProp
                   type="button"
                   onClick={() => {
                     setOpenFile(entry.file);
-                    window.history.replaceState(null, '', `#${entry.file.split('/').pop()}`);
-                    setHashId(entry.file.split('/').pop() ?? '');
+                    setHashId('');
                   }}
                   aria-label={`Read the human summary for ${entry.name}`}
                   className="min-h-[32px] min-w-[32px] shrink-0 inline-flex items-center justify-center rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)]"
@@ -164,8 +180,9 @@ export function AdminWorkflowsScreen({ onBackToAdmin }: AdminWorkflowsScreenProp
 
       {openEntry ? (
         <DialogShell
+          dialogRef={summaryDialogRef}
           ariaLabelledBy="admin-workflow-summary-title"
-          onBackdropDismiss={() => setOpenFile(null)}
+          onBackdropDismiss={closeSummary}
           tabIndex={undefined}
           className="fixed inset-0 kb-overlay-lg z-(--z-modal) flex items-start justify-center overflow-hidden bg-black/40"
         >
@@ -187,11 +204,7 @@ export function AdminWorkflowsScreen({ onBackToAdmin }: AdminWorkflowsScreenProp
               </div>
               <button
                 type="button"
-                onClick={() => {
-                  setOpenFile(null);
-                  window.history.replaceState(null, '', window.location.pathname);
-                  setHashId('');
-                }}
+                onClick={closeSummary}
                 className="min-h-[36px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
               >
                 <X className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />

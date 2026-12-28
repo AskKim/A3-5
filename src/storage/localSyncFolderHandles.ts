@@ -40,9 +40,14 @@ import {
   getSafeIndexedDb,
   getSafeLocalStorage,
   trackActiveIdbConnection,
+  isVersionError,
   triggerIndexedDbOpfsDump,
 } from './storageProbes';
-import { getAdjustedNowIsoUtc } from './storageProtection';
+import {
+  getAdjustedNowIsoUtc,
+  isQuotaExceededError,
+  reportStorageWriteFailure,
+} from './storageProtection';
 import { runTrackedTx } from '@engine/storage/trackedTransaction';
 import { scopeStorageKey } from './storageNamespace';
 
@@ -65,6 +70,13 @@ const SYNC_EXPORTED_COUNTERS_LS_KEY = scopeStorageKey('pedigree.syncExportedCoun
 const DEVICE_ID_LS_KEY = scopeStorageKey('pedigree_device_id_v1');
 export const LOGICAL_COUNTER_LS_KEY = scopeStorageKey('pedigree_logical_counter_v1');
 const SYNC_IDB_TIMEOUT_MS = 7000;
+const SYNC_TX_ABORTED = 'Transaction aborted';
+const INVALID_DELTA_MESSAGE = 'Selected file is not a valid Pedigree delta log.';
+const BACKUP_SYNC_FOLDER_NAME = 'Backup Sync Folder';
+
+function reportSyncWriteFailure(err: unknown): void {
+  if (isQuotaExceededError(err)) reportStorageWriteFailure('save sync state', err);
+}
 export const SYNC_OUTBOX_LOCK_NAME = scopeStorageKey('pedigree_sync_outbox_v1');
 export function withCrossTabLock<T>(
   lockName: string,
@@ -73,6 +85,16 @@ export function withCrossTabLock<T>(
 ): Promise<T> {
   return withCrossTabLockCore(lockName, task, options);
 }
+/** One warning for a failed IndexedDB read, said once even when onerror and onabort both fire. */
+export function createReadFailureReporter(): (message: string, error?: unknown) => void {
+  let reportedFailure = false;
+  return (message, error) => {
+    if (reportedFailure) return;
+    reportedFailure = true;
+    logDiagnosticEvent({ level: 'warn', category: 'storage', message, error });
+  };
+}
+
 export interface SyncCheckpointRecord {
   taskId: string;
   folderName: string;
@@ -153,7 +175,8 @@ export function getOrCreateLocalDeviceId(): string {
     const shortId = `dev-${generateUuid().slice(0, 8)}`;
     ls.setItem(DEVICE_ID_LS_KEY, shortId);
     return shortId;
-  } catch {
+  } catch (err) {
+    reportSyncWriteFailure(err);
     // Capability probe: blocked localStorage falls back to ephemeral device id.
     return `dev-${generateUuid().slice(0, 8)}`;
   }
@@ -237,7 +260,7 @@ async function openSyncIdb(): Promise<IDBDatabase> {
       };
       req.onerror = () => {
         const err = req.error;
-        if (err && (err.name === 'VersionError' || /version/i.test(String(err.message || '')))) {
+        if (isVersionError(err)) {
           triggerIndexedDbOpfsDump(dbName, 'Sync outbox IndexedDB VersionError');
         }
         rejectSyncFolderDb(err);
@@ -283,7 +306,8 @@ export async function saveSyncCheckpointToIdb(
           tx.objectStore(STORE_CHECKPOINTS).put(checkpoint);
         }, 'Sync checkpoint aborted')
     );
-  } catch {
+  } catch (err) {
+    reportSyncWriteFailure(err);
     // Non-blocking safeguard
   }
 }
@@ -294,7 +318,7 @@ export async function clearSyncCheckpointFromIdb(taskId: string): Promise<void> 
       (db) =>
         runTrackedTx<void>(db, STORE_CHECKPOINTS, 'readwrite', (tx) => {
           tx.objectStore(STORE_CHECKPOINTS).delete(taskId);
-        }, 'Transaction aborted', { settleOnFailure: () => undefined })
+        }, SYNC_TX_ABORTED, { settleOnFailure: () => undefined })
     );
   } catch {
     // Ignore
@@ -398,7 +422,8 @@ export async function appendSyncOperationsToIdb(
                       counter = Math.max(currentMax, lsMax) + 1;
                       try {
                         ls?.setItem(LOGICAL_COUNTER_LS_KEY, String(counter));
-                      } catch {
+                      } catch (err) {
+                        reportSyncWriteFailure(err);
                         // Non-fatal
                       }
                     }
@@ -505,7 +530,8 @@ export function recordExportedSyncOperations(ops: SyncOperation[]): void {
   if (!changed) return;
   try {
     ls.setItem(SYNC_EXPORTED_COUNTERS_LS_KEY, JSON.stringify(counters));
-  } catch {
+  } catch (err) {
+    reportSyncWriteFailure(err);
     // Non-fatal: the outbox simply keeps more than it needs to.
   }
 }
@@ -534,12 +560,23 @@ export function selectExportedOperationsToTrim(params: {
     .slice(0, params.overflow);
 }
 
+/** UTF-8 byte length (TextEncoder is native; importing a counter pulled a chunk into boot). */
+export function utf8ByteLength(text: string): number {
+  return typeof TextEncoder !== 'undefined' ? new TextEncoder().encode(text).length : text.length;
+}
+
+/** Filesystem-safe device segment for delta filenames (device ids are not trusted paths). */
+export function safeDeltaDeviceSegment(deviceId: string): string {
+  return deviceId.replace(/[^A-Za-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80) || 'device';
+}
+
 export function buildDeltaFilePayload(
   deviceId: string,
   operations: SyncOperation[]
 ): DeltaExportFile {
+  // Pure (Helium 6.7): building a payload proves nothing reached a peer. Callers
+  // recordExportedSyncOperations only after the write/share actually succeeds.
   const localOperations = operations.filter((op) => op.device_id === deviceId);
-  recordExportedSyncOperations(localOperations);
   return {
     format: 'pedigree-delta-v1',
     device_id: deviceId,
@@ -549,7 +586,7 @@ export function buildDeltaFilePayload(
 }
 
 export function parseDeltaFileJson(text: string): SyncOperation[] {
-  const sizeCheck = validateUploadFileSize('delta.json', text.length, MAX_DELTA_JSON_BYTES, 'a sync delta file');
+  const sizeCheck = validateUploadFileSize('delta.json', utf8ByteLength(text), MAX_DELTA_JSON_BYTES, 'a sync delta file');
   if (!sizeCheck.ok) {
     throw new Error(sizeCheck.error);
   }
@@ -564,7 +601,7 @@ export function parseDeltaFileJson(text: string): SyncOperation[] {
   try {
     parsed = JSON.parse(text);
   } catch {
-    throw new Error('Selected file is not a valid Pedigree delta log.');
+    throw new Error(INVALID_DELTA_MESSAGE);
   }
   const parsedRecord =
     parsed && typeof parsed === 'object' && !Array.isArray(parsed)
@@ -577,7 +614,7 @@ export function parseDeltaFileJson(text: string): SyncOperation[] {
       ? parsed
       : null;
   if (!rawOps) {
-    throw new Error('Selected file is not a valid Pedigree delta log.');
+    throw new Error(INVALID_DELTA_MESSAGE);
   }
   if (rawOps.length > MAX_DELTA_OPERATIONS) {
     throw new Error(
@@ -591,7 +628,7 @@ export async function parseDeltaFileTextAsync(
   text: string,
   passphrase?: string
 ): Promise<{ operations: SyncOperation[]; wasEncrypted: boolean }> {
-  const sizeCheck = validateUploadFileSize('delta.json', text.length, MAX_DELTA_JSON_BYTES, 'a sync delta file');
+  const sizeCheck = validateUploadFileSize('delta.json', utf8ByteLength(text), MAX_DELTA_JSON_BYTES, 'a sync delta file');
   if (!sizeCheck.ok) {
     throw new Error(sizeCheck.error);
   }
@@ -659,7 +696,8 @@ function writeLocalSyncMeta(meta: StoredSyncMeta | null): void {
     } else {
       ls.setItem(BACKUP_SYNC_META_LS_KEY, JSON.stringify(meta));
     }
-  } catch {
+  } catch (err) {
+    reportSyncWriteFailure(err);
     // Non-fatal
   }
 }
@@ -690,7 +728,8 @@ async function saveBackupSyncHandleToIdb(
             store.put(rec);
         }, 'Sync handle write aborted')
     );
-  } catch {
+  } catch (err) {
+    reportSyncWriteFailure(err);
     // Non-fatal
   }
 }
@@ -718,7 +757,7 @@ async function loadBackupSyncHandleRecord(): Promise<StoredHandleRecord | null> 
             req.onerror = () => {
               resolve(null);
             };
-        }, 'Transaction aborted', { settleOnFailure: () => null })
+        }, SYNC_TX_ABORTED, { settleOnFailure: () => null })
     );
   } catch {
     // Absence is the answer: missing sync folder handle returns null.
@@ -782,12 +821,7 @@ export async function loadNamedDirectoryHandleFromIdb(
   if (!getSafeIndexedDb()) return null;
   // A stored handle that cannot be read is not the same as one that was never saved: the user must
   // reconnect the sync folder, and this line is the only record that it happened.
-  let reportedFailure = false;
-  const reportReadFailure = (message: string, error?: unknown) => {
-    if (reportedFailure) return;
-    reportedFailure = true;
-    logDiagnosticEvent({ level: 'warn', category: 'storage', message, error });
-  };
+  const reportReadFailure = createReadFailureReporter();
   try {
     return await withSyncIdb(
       (db) =>
@@ -801,7 +835,7 @@ export async function loadNamedDirectoryHandleFromIdb(
             reportReadFailure('Saved sync folder handle could not be read; reconnect the folder to resume automatic sync', req.error);
             resolve(null);
           };
-        }, 'Transaction aborted', {
+        }, SYNC_TX_ABORTED, {
           settleOnFailure: (error, phase) => {
             reportReadFailure(
               phase === 'abort'
@@ -826,7 +860,7 @@ export async function deleteNamedDirectoryHandleFromIdb(key: string): Promise<vo
       (db) =>
         runTrackedTx<void>(db, STORE_HANDLES, 'readwrite', (tx) => {
             tx.objectStore(STORE_HANDLES).delete(key);
-        }, 'Transaction aborted', { settleOnFailure: () => undefined })
+        }, SYNC_TX_ABORTED, { settleOnFailure: () => undefined })
     );
   } catch {
     // Ignore
@@ -897,7 +931,7 @@ export async function configureBackupSyncFolder(): Promise<BackupSyncStatus> {
       throw new Error('Read/write folder permission was not granted.');
     }
   }
-  await saveBackupSyncHandleToIdb(handle, String(handle.name || 'Backup Sync Folder'));
+  await saveBackupSyncHandleToIdb(handle, String(handle.name || BACKUP_SYNC_FOLDER_NAME));
   return getPersistedBackupSyncStatus();
 }
 
@@ -921,7 +955,7 @@ export async function disconnectBackupSyncFolder(): Promise<BackupSyncStatus> {
           runTrackedTx<void>(db, STORE_HANDLES, 'readwrite', (tx) => {
               const store = tx.objectStore(STORE_HANDLES);
               store.delete(BACKUP_SYNC_HANDLE_KEY);
-          }, 'Transaction aborted', { settleOnFailure: () => undefined })
+          }, SYNC_TX_ABORTED, { settleOnFailure: () => undefined })
       );
     } catch {
       // Ignore
@@ -984,7 +1018,7 @@ export async function pushBackupPayloadToSyncFolder(
     }
     const prev = readLocalSyncMeta();
     writeLocalSyncMeta({
-      folderName: prev?.folderName || record.folderName || 'Backup Sync Folder',
+      folderName: prev?.folderName || record.folderName || BACKUP_SYNC_FOLDER_NAME,
       configuredAtIso: prev?.configuredAtIso || record.configuredAtIso,
       lastPushAtIso: getAdjustedNowIsoUtc(),
       lastPushFileName: fileName,
@@ -992,6 +1026,7 @@ export async function pushBackupPayloadToSyncFolder(
     });
     return { ok: true };
   } catch (err) {
+    reportSyncWriteFailure(err);
     // Returned { ok: false, error } surfaces folder write failure to caller.
     const msg = err instanceof Error ? err.message : 'Folder write failed';
     const prev = readLocalSyncMeta();
@@ -1072,7 +1107,7 @@ async function runDirectorySyncWithHandle(params: {
     if (
       handle.kind === 'file' &&
       /^delta_.*\.json$/i.test(name) &&
-      name !== `delta_${params.deviceId}.json`
+      name !== `delta_${safeDeltaDeviceSegment(params.deviceId)}.json`
     ) {
       try {
         if (typeof handle.getFile !== 'function') continue;
@@ -1110,12 +1145,9 @@ async function runDirectorySyncWithHandle(params: {
   }
 
   // Write this device's own immutable delta file (optionally encrypted)
-  const deltaFilename = `delta_${params.deviceId}.json`;
-  const plainDeltaJson = JSON.stringify(
-    buildDeltaFilePayload(params.deviceId, params.localOperations),
-    null,
-    2
-  );
+  const deltaFilename = `delta_${safeDeltaDeviceSegment(params.deviceId)}.json`;
+  const deltaFilePayload = buildDeltaFilePayload(params.deviceId, params.localOperations);
+  const plainDeltaJson = JSON.stringify(deltaFilePayload, null, 2);
   const deltaPayload = activePassphrase
     ? JSON.stringify(
         await encryptTextWithPassphrase(plainDeltaJson, activePassphrase, {
@@ -1140,6 +1172,8 @@ async function runDirectorySyncWithHandle(params: {
   } finally {
     await safeAwaitOpfsClose(deltaWritable);
   }
+  // The delta file is on disk: only now may these ops be trimmed as exported.
+  recordExportedSyncOperations(deltaFilePayload.operations);
 
   if (isDocumentHidden(params.visibilityDoc)) {
     await checkpointDirectorySyncPause({

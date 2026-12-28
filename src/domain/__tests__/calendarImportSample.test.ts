@@ -13,12 +13,13 @@
  * is assigned or the herd holds no animal to match — the two states it used to paper over with `SAM`
  * and placeholder names, and the dead end a keeper hit on a fresh workspace.
  */
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   buildCalendarImportSample,
   calendarImportSampleGuidance,
 } from '../calendarImportSample';
 import { createEmptyAnimal, type SpeciesProfile } from '../models';
+import { setCoreClockSkewMs } from '../models/helpers';
 import { makeSpeciesProfile } from './testFixtures';
 import { parseIcsEvents } from '@features/ics-calendar';
 import { matchCalendarEvents } from '../calendarImportMatching';
@@ -51,6 +52,32 @@ describe('buildCalendarImportSample', () => {
     expect(sample.speciesName).toBe('Rabbit');
     expect(sample.usesHerdNames).toBe(true);
     expect(parseIcsEvents(sample.ics)).toHaveLength(4);
+  });
+
+  it('dates the sample from the clock-skew-adjusted local day, not the raw device clock', () => {
+    const originalTz = process.env.TZ;
+    process.env.TZ = 'America/Chicago';
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date('2026-12-15T02:00:00Z')); // Dec 14, 20:00 CST on the raw clock
+      setCoreClockSkewMs(24 * 60 * 60 * 1000); // the app's adjusted local day is Dec 15
+      const sample = buildCalendarImportSample({
+        speciesProfiles: [rabbit],
+        animals: [buck, doe],
+        settings,
+      });
+      expect(parseIcsEvents(sample.ics).map((event) => event.startIso)).toEqual([
+        '2026-12-18',
+        '2026-12-25',
+        '2026-12-31',
+        '2027-01-02',
+      ]);
+    } finally {
+      vi.useRealTimers();
+      setCoreClockSkewMs(0);
+      if (originalTz === undefined) delete process.env.TZ;
+      else process.env.TZ = originalTz;
+    }
   });
 
   it('covers a match, a near miss, an unknown code and a non-pairing', () => {

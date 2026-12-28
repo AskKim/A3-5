@@ -14,6 +14,7 @@
  * `getExporterCategoryIcon` moved with the grid that uses it.
  */
 
+import { CLASSES } from '../hub/hubClasses';
 import {
   AlertTriangle,
   Calendar,
@@ -106,9 +107,9 @@ export function ExportersSection({
       <section
         id="hub-section-exporters"
         aria-labelledby={`${baseId}-exporters-heading`}
-        className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-5 sm:p-6 space-y-5"
+        className={`bg-[var(--workspace-surface)] ${CLASSES.a} rounded-2xl p-5 sm:p-6 space-y-5`}
       >
-        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--workspace-border)] pb-4">
+        <div className={`${CLASSES.L} gap-3 border-b border-[var(--workspace-border)] pb-4`}>
           <div className="space-y-1">
             <div className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[var(--workspace-sage)]">
               Section 03 · Open &amp; Extensible Output Registry
@@ -116,22 +117,22 @@ export function ExportersSection({
             <h2 id={`${baseId}-exporters-heading`} className="font-display text-xl sm:text-2xl font-semibold">
               Exporters (Non-Native Formats)
             </h2>
-            <p className="text-base text-[var(--workspace-muted)]">
+            <p className={CLASSES.b}>
               Generate the open formats below; each card names the file it writes, and a
               switched-off module leaves this list. A spreadsheet is not a backup: photos and
               archived records travel only in Complete Backup (.ZIP) or the raw .SQLITE backup.
               For a full copy with photos, use Complete Backup (.ZIP) in Backup.
             </p>
           </div>
-          <FileSpreadsheet className="w-5 h-5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+          <FileSpreadsheet className={`w-5 h-5 ${CLASSES.n}`} aria-hidden="true" />
         </div>
 
         {/* Scope Bar */}
-        <div className="p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-base">
+        <div className={`p-3.5 ${CLASSES.m} ${CLASSES.a} grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-base`}>
           <div>
             <label
               htmlFor={`${baseId}-exporter-species-scope`}
-              className="block text-base font-medium text-[var(--workspace-muted)] mb-1"
+              className={`block text-base ${CLASSES.M} mb-1`}
             >
               Export Species Scope
             </label>
@@ -139,7 +140,7 @@ export function ExportersSection({
               id={`${baseId}-exporter-species-scope`}
               value={exporterSpeciesScope}
               onChange={(e) => setExporterSpeciesScope(e.target.value)}
-              className="w-full min-h-[44px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-base font-semibold"
+              className={`w-full min-h-[44px] px-3 py-1.5 ${CLASSES.A} border ${CLASSES.f} font-semibold`}
             >
               <option value="">All Livestock Species ({snapshot.animals.length})</option>
               {snapshot.speciesProfiles.map((sp) => {
@@ -157,7 +158,7 @@ export function ExportersSection({
             <div>
               <label
                 htmlFor={`${baseId}-exporter-pedigree-depth`}
-                className="block text-base font-medium text-[var(--workspace-muted)] mb-1"
+                className={`block text-base ${CLASSES.M} mb-1`}
               >
                 Pedigree Depth{hasBinder ? ' (Formal Pedigree & Binder)' : ''}
               </label>
@@ -167,7 +168,7 @@ export function ExportersSection({
                 onChange={(e) =>
                   setExporterGenerations(normalizePedigreeGenerationDepth(Number(e.target.value), 3))
                 }
-                className="w-full min-h-[44px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-base font-medium"
+                className={`w-full min-h-[44px] px-3 py-1.5 ${CLASSES.A} border ${CLASSES.f} font-medium`}
               >
                 <option value={3}>3 Generations (Standard 1-Page)</option>
                 <option value={4}>4 Generations</option>
@@ -181,12 +182,12 @@ export function ExportersSection({
 
           {hasBinder && (
             <div className="flex items-end">
-              <label className="w-full min-h-[44px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] flex items-center gap-2 cursor-pointer text-base">
+              <label className={`w-full min-h-[44px] px-3 py-1.5 ${CLASSES.A} ${CLASSES.a} flex items-center gap-2 cursor-pointer text-base`}>
                 <input
                   type="checkbox"
                   checked={binderIncludeArchived}
                   onChange={(e) => setBinderIncludeArchived(e.target.checked)}
-                  className="rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
+                  className={CLASSES.t}
                 />
                 <span>Include archived / sold in Binder</span>
               </label>
@@ -197,7 +198,7 @@ export function ExportersSection({
         {exporterError && (
           <div
             role="alert"
-            className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-base text-[var(--workspace-ink)] font-medium"
+            className={`p-3 rounded-xl ${CLASSES.c} ${CLASSES.x} font-medium`}
           >
             {exporterError}
           </div>
@@ -207,11 +208,11 @@ export function ExportersSection({
           <div
             role="status"
             aria-live="polite"
-            className="p-3 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] text-base space-y-1"
+            className={`p-3 rounded-xl ${CLASSES.k} text-base space-y-1`}
           >
             <div>{exporterFeedback.message}</div>
             {exporterFeedback.warnings.map((w) => (
-              <div key={w} className="text-base text-[var(--workspace-muted)] flex items-center gap-1.5">
+              <div key={w} className={`${CLASSES.b} flex items-center gap-1.5`}>
                 <AlertTriangle className="w-3.5 h-3.5 text-[var(--workspace-terracotta)] shrink-0" aria-hidden="true" />
                 <span>{w}</span>
               </div>
@@ -235,39 +236,39 @@ export function ExportersSection({
             return (
               <article
                 key={exp.id}
-                className="p-4 rounded-2xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] flex flex-col justify-between gap-3.5"
+                className={`p-4 rounded-2xl bg-[var(--workspace-canvas)] ${CLASSES.a} flex flex-col justify-between gap-3.5`}
               >
                 <div className="space-y-2">
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-start gap-2.5 min-w-0">
                       <Icon
-                        className="w-4 h-4 text-[var(--workspace-sage)] shrink-0 mt-0.5"
+                        className={`w-4 h-4 ${CLASSES.n} mt-0.5`}
                         aria-hidden="true"
                       />
                       <div className="min-w-0">
-                        <h3 className="text-base font-semibold text-[var(--workspace-ink)]">
+                        <h3 className={`text-base ${CLASSES.h}`}>
                           {exp.name}
                         </h3>
-                        <p className="text-base text-[var(--workspace-muted)]">
+                        <p className={CLASSES.b}>
                           {exp.targetPlatform}
                         </p>
                       </div>
                     </div>
-                    <span className="font-mono text-[11px] font-semibold text-[var(--workspace-ink)] px-2 py-0.5 rounded bg-[var(--workspace-surface)] border border-[var(--workspace-border)] shrink-0">
+                    <span className={`font-mono text-[11px] ${CLASSES.h} px-2 py-0.5 rounded bg-[var(--workspace-surface)] ${CLASSES.a} shrink-0`}>
                       {exp.formatExtension}
                     </span>
                   </div>
 
-                  <p className="text-base text-[var(--workspace-muted)] leading-relaxed">
+                  <p className={`text-base ${CLASSES.N}`}>
                     {exp.description}
                   </p>
 
-                  <p className="text-base text-[var(--workspace-muted)] leading-relaxed">
+                  <p className={`text-base ${CLASSES.N}`}>
                     {exp.compatibilityNote}
                   </p>
 
                   {exp.schemaFields && exp.schemaFields.length > 0 && (
-                    <div className="text-[10px] font-mono text-[var(--workspace-muted)] pt-0.5">
+                    <div className={`text-[10px] ${CLASSES.I} pt-0.5`}>
                       Schema: {exp.schemaFields.join(' · ')}
                     </div>
                   )}
@@ -276,7 +277,7 @@ export function ExportersSection({
                     <div className="pt-1">
                       <label
                         htmlFor={subjectAnimalSelectId}
-                        className="block text-base font-medium text-[var(--workspace-muted)] mb-1"
+                        className={`block text-base ${CLASSES.M} mb-1`}
                       >
                         Subject Animal
                       </label>
@@ -285,7 +286,7 @@ export function ExportersSection({
                         value={exporterAnimalId}
                         onChange={(e) => setExporterAnimalId(e.target.value)}
                         disabled={scopedExporterAnimals.length === 0}
-                        className="w-full min-h-[44px] px-2.5 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-base font-medium"
+                        className={`w-full min-h-[44px] px-2.5 py-1.5 ${CLASSES.A} border ${CLASSES.f} font-medium`}
                       >
                         {scopedExporterAnimals.length === 0 ? (
                           <option value="">
@@ -315,7 +316,7 @@ export function ExportersSection({
                     disabled={isBusy || Boolean(disabledReason)}
                     aria-busy={isBusy}
                     onClick={() => void handleRunExporter(exp)}
-                    className="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] text-base font-semibold text-[var(--workspace-ink)] inline-flex items-center justify-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                    className={`w-full min-h-[44px] px-3.5 py-2 ${CLASSES.O} ${CLASSES.a} hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] text-base ${CLASSES.h} ${CLASSES.p} gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed transition-colors`}
                   >
                     {isBusy ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin text-[var(--workspace-sage)]" aria-hidden="true" />
@@ -337,7 +338,7 @@ export function ExportersSection({
                     </span>
                   </button>
                   {disabledReason && (
-                    <p className="text-base text-[var(--workspace-muted)]">{disabledReason}</p>
+                    <p className={CLASSES.b}>{disabledReason}</p>
                   )}
                 </div>
               </article>
