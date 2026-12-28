@@ -2,6 +2,9 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
+ * PART 1 — FOR HUMANS: Builds the example herd for one species: animals, cages, breedings, chores, logs and a show.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
  * Builds the complete sample herd bundle for one species: animals, cages, breedings, tasks and logs.
  */
 

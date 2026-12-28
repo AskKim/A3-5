@@ -29,6 +29,7 @@ export const reportsRoute = {
         store.setSelectedAnimalId(animalId);
         navigate('herd');
       }}
+      onGoToHerd={() => navigate('herd')}
     />
   ),
 } as const satisfies RouteView;

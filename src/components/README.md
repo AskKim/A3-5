@@ -111,6 +111,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | File | Owns |
 | --- | --- |
 | `HerdScreen.tsx` | The herd page's composition shell: it owns the remaining state, handlers and effects, and composes the panels, list and overlays below. |
+| `herd/HerdScreenView.tsx` | The herd screen's render and its care-log, show-leg and print-preview actions; state and hooks stay in `HerdScreen`. |
 
 | `herd/herdSelectors.ts` | The herd list's derivation maths — filter-tab counts, the filter+sort pass, the virtual-window slice, the carrier-lineage maps and the COI map — as pure functions the screen memoises. |
 | `herd/useHerdFilterState.ts` | The herd list's state — search query, filter tab, sort order, carrier filters, ticked ids and the batch-delete flag — as one action-typed reducer with memoised setters that still accept a value or an updater. |
@@ -172,6 +173,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `BreedingCalendarPanel.tsx` | The offline month calendar with moon phases and the opt-in weather strip. |
 | `CalendarIntegrationModals.tsx` | Google Calendar dispatch dialogs and their offline fallback. |
 | `CalendarImportModal.tsx` | Calendar-import review: matched rows from an `.ics` file or from entries a caller already fetched (`initialEvents`, same matcher), every entry behind one checkbox, three answers per row (use a herd animal, create the animal the title names, or skip), a named count of the rows that stay behind, and an injected `onCreateBreedings` write path that creates breedings only for confirmed rows (read-only when the host supplies none). |
+| `calendarImport/CalendarImportSections.tsx` | The calendar import dialog render — modal shell and chrome, date window, file picker, status and empty states, review list and apply panel; moved out of `CalendarImportModal`. |
 | `calendarImportWrite.ts` | The one writer behind both calendar-review doors: saves the animal a title names (name and species from the row), then writes the breeding through the store's cascade so it reaches the Breeding page's month grid. |
 | `CoatExplorerSandbox.tsx` | What-if pairing playground for coat colors. |
 | `ColoredGenotypeDisplay.tsx` | Color-coded genotype rendering with its legend. |
@@ -221,9 +223,21 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `bench/benchHelpers.ts` | Small pure Bench helpers: the focus mode list, the short cage-code label shown where a photo would be, and shared button and icon props. |
 | `WeightUnitSelect.tsx` | Shared weight field (number box and unit drop-down) used by every screen that types a weight: Bench, Quick Add, Care Journal, the animal editor, litter milestones, goal curves, wool harvests and processing logs. Compact unit labels (lb/oz, lb#oz, lb, kg, g) keep both 44px targets on one line with a 16px gap at 200% phone width. |
 | `SchedulerGantt.tsx` | The drag-and-drop barn timeline, priority warnings and device reconciliation. |
+| `schedulerGantt/SchedulerGanttImplementation.tsx` | The scheduler gantt component itself — the drag-and-drop timeline, priority warnings and device reconciliation panel; re-exported by `SchedulerGantt.tsx`. |
 | `JournalScreen.tsx` | The private, date-organised journal per species. |
 | `journal/JournalEditorActions.tsx` | The Journal editor Cancel and Save/Create action buttons, moved from `JournalScreen`. |
 | `journal/JournalEditorAttachments.tsx` | The Journal editor's tags input with preview chips and linked-animal checkboxes, moved from `JournalScreen`. |
+| `journal/JournalEditorForm.tsx` | The Add/Edit Journal Entry dialog form with title, date, color, rating, pin, body, tags, linked animals and save actions; moved out of `JournalScreen`. |
+| `journal/JournalEditorToolbar.tsx` | The Journal editor formatting toolbar, emoji bar, write area and rich-text preview; moved out of `JournalScreen`. |
+| `journal/JournalEmptyState.tsx` | The Journal empty or no-match panel with its create or reset button; moved out of `JournalScreen`. |
+| `journal/JournalEntryCard.tsx` | One Journal timeline card with its rating, pin, edit, delete, body, tags and linked animals; moved out of `JournalScreen`. |
+| `journal/JournalEntryDeleteControl.tsx` | The Journal entry delete button and its confirm prompt; moved out of `JournalScreen`. |
+| `journal/JournalEntryTimeline.tsx` | The month-and-date grouped Journal entry list; moved out of `JournalScreen`. |
+| `journal/JournalHeaderSection.tsx` | The Personal Journal header, back and memo links, and export/create buttons; moved out of `JournalScreen`. |
+| `journal/JournalRichTextBody.tsx` | The safe rich-text body renderer for a Journal entry, with checklist toggles; moved out of `JournalScreen`. |
+| `journal/JournalSearchFilterSection.tsx` | The Personal Journal search box, rating/pin filters, color categories and month jump; moved out of `JournalScreen`. |
+| `journal/JournalSummaryStats.tsx` | The four Personal Journal summary stat cards; moved out of `JournalScreen`. |
+| `journal/editorState.ts` | The Journal editor state shape and the two small helpers that create or load an entry draft; moved out of `JournalScreen`. |
 | `SpeciesHubBlocks.tsx` | The species-hub block map: task, breeding, cage and show panels wired to the dashboard's handlers. |
 | `FacilityPenBoard.tsx` | The visual cage/hutch/pasture board by barn row and occupancy. |
 | `FacilityPenBoardPluginProps.ts` | Standalone prop contract for the `cages` plugin package: the inputs the full facility pen board takes from the dashboard, with only types crossing the boundary. |
@@ -440,6 +454,7 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `settings-sync/useSettingsCalendarImportState.ts` | The settings screen's Google Calendar import and event-preview state, split out of `useSettingsSyncBindings`. |
 | `settings-sync/useSettingsViewDerived.tsx` | Install probes, photo and record totals, jump items, storage summary and view helpers for the settings screen. |
 | `settings-sync/StorageForecastCard.tsx` | The Storage Forecast card inside Device Storage: how full storage is and what it projects it to become. |
+| `settings-sync/StorageForecastCardPluginProps.ts` | Standalone prop contract for the `storage-forecast` plugin package: the inputs the Storage Forecast card takes from Device Storage, with only types crossing the boundary. |
 | `settings-sync/useSettingsAppearanceBindings.ts` | The Settings screen's appearance controls: theme colors and the breeder logo upload and clear actions. |
 | `settings-sync/useSettingsCalendarIntegration.ts` | The Settings screen's calendar integration: calendar sync settings, `.ics` import, Google Calendar connect, preview and download. |
 | `settings-sync/useSettingsInstallEnvironment.ts` | Install probes, the platform bridge and the Android APK releases link for Settings. |

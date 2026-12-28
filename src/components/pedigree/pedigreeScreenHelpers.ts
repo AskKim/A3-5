@@ -43,6 +43,8 @@ export interface PedigreeScreenProps {
     animalIds: string[]
   ) => Promise<Record<string, boolean>>;
   onUpdateBreederLogo?: (dataUrl: string | undefined) => void;
+  onGoToHerd?: () => void;
+  onOpenHerd?: () => void;
 }
 
 export const MIN_TREE_ZOOM = 0.2;

@@ -124,21 +124,21 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 1039 TypeScript/TSX/CSS files, 278,897 lines.
-- **Tests:** 1008 test files, 306,814 lines, run by Vitest.
-- **Module split:** 1138 non-test modules — 111 reusable framework modules (engine, features, reusable utils) and 1027 content-specific modules.
+- **Source files:** 1051 TypeScript/TSX/CSS files, 280,428 lines.
+- **Tests:** 1010 test files, 307,400 lines, run by Vitest.
+- **Module split:** 1150 non-test modules — 111 reusable framework modules (engine, features, reusable utils) and 1039 content-specific modules.
 - **npm scripts:** 105 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 504 | 127,710 |
-| `src/domain/` | 261 | 85,325 |
-| `src/storage/` | 72 | 25,412 |
+| `src/components/` | 505 | 128,747 |
+| `src/domain/` | 262 | 85,578 |
+| `src/storage/` | 82 | 25,647 |
 | `src/hooks/` | 119 | 21,752 |
 | `src/app/` | 65 | 9,945 |
 | `src/utils/` | 12 | 2,519 |
 | `src/index.css/` | 1 | 2,259 |
-| `src/App.tsx/` | 1 | 1,700 |
+| `src/App.tsx/` | 1 | 1,706 |
 | `src/native/` | 1 | 1,399 |
 | `src/sw.ts/` | 1 | 750 |
 | `src/main.tsx/` | 1 | 88 |
@@ -153,14 +153,14 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Engine foundation (`packages/engine/src/engine/`) | 62 | 5.4% |
 | Non-content features (`packages/engine/src/features/`) | 30 | 2.6% |
 | Reusable utilities (`packages/engine/src/utils/`) | 19 | 1.7% |
-| Domain engines (`src/domain/`) | 261 | 22.9% |
+| Domain engines (`src/domain/`) | 262 | 22.8% |
 | App composition (`src/app/`) | 65 | 5.7% |
-| Storage adapters (`src/storage/`) | 72 | 6.3% |
+| Storage adapters (`src/storage/`) | 82 | 7.1% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
-| State hooks (`src/hooks/`) | 119 | 10.5% |
-| UI screens (`src/components/`) | 504 | 44.3% |
+| State hooks (`src/hooks/`) | 119 | 10.3% |
+| UI screens (`src/components/`) | 505 | 43.9% |
 | Root entry & styles (`src/`) | 5 | 0.4% |
-| **Total** | 1138 | 100% |
+| **Total** | 1150 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
@@ -232,16 +232,16 @@ A route that is not deep-linkable is reachable by in-app navigation only: a `?ro
 | `herd` | Herd Registry | yes | active | `src/components/routes/herd.tsx` | 58 |
 | `bench` | Bench | yes | active | `src/components/routes/bench.tsx` | 43 |
 | `breeding` | Breeding Record | yes | active | `src/components/routes/breeding.tsx` | 47 |
-| `growth` | Growth & Survival Lab | yes | hidden | `src/components/routes/growth.tsx` | 34 |
-| `genetics` | Genetics Lab | no | hidden | `src/components/routes/genetics.tsx` | 34 |
+| `growth` | Growth & Survival Lab | yes | hidden | `src/components/routes/growth.tsx` | 35 |
+| `genetics` | Genetics Lab | no | hidden | `src/components/routes/genetics.tsx` | 36 |
 | `tasks` | Tasks | yes | active | `src/components/routes/tasks.tsx` | 42 |
 | `shows` | Shows & Events | yes | hidden | `src/components/routes/shows.tsx` | 48 |
-| `calendar` | Calendar | yes | hidden | `src/components/routes/calendar.tsx` | 46 |
-| `pedigree` | Pedigree Explorer | yes | active | `src/components/routes/pedigree.tsx` | 58 |
+| `calendar` | Calendar | yes | hidden | `src/components/routes/calendar.tsx` | 48 |
+| `pedigree` | Pedigree Explorer | yes | active | `src/components/routes/pedigree.tsx` | 59 |
 | `feed` | Feed Ledger | no | hidden | `src/components/routes/feed.tsx` | 44 |
 | `economics` | Economics & Yields | yes | hidden | `src/components/routes/economics.tsx` | 43 |
 | `crm` | Client CRM & Waitlist | no | hidden | `src/components/routes/crm.tsx` | 43 |
-| `reports` | Reports | yes | hidden | `src/components/routes/reports.tsx` | 35 |
+| `reports` | Reports | yes | hidden | `src/components/routes/reports.tsx` | 36 |
 | `memo` | Memo Pad | yes | active | `src/components/routes/memo.tsx` | 50 |
 | `journal` | Personal Journal | yes | hidden | `src/components/routes/journal.tsx` | 37 |
 | `judge` | Judge's Notebook | no | hidden | `src/components/routes/judge.tsx` | 40 |
@@ -1310,8 +1310,8 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `@askkim/offline-pwa-engine` | `0.1.0-alpha.5` | 3 | Standalone React-free offline PWA engine (`@engine/*`, `@features/*`, and optional `./react/*` hooks) published on npm. |
 | `@sqlite.org/sqlite-wasm` | `3.55.0-build1` | 2 | SQLite compiled to WebAssembly with the OPFS SAH-pool VFS: the S1 pool driver, loaded only through `await import()` inside its capability-probe branch; the wasm binary is served from `public/sqlite-wasm/`, never a CDN. |
 | `fflate` | `0.8.4` | 15 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
-| `lucide-react` | `1.96.0` | 239 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
-| `react` | `19.3.1` | 397 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
+| `lucide-react` | `1.96.0` | 240 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
+| `react` | `19.3.1` | 400 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
 | `react-dom` | `19.3.1` | 4 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
 | `sql.js` | `1.17.0` | 15 | SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes. |
 | `tesseract.js` | `7.0.0` | 4 | The OCR engine for paper pedigrees and feed tags. It is loaded lazily from same-origin files in `public/ocr/`, never from a CDN (IMP-387). |

@@ -141,6 +141,7 @@ export function FeedLedgerScreen(props: FeedLedgerScreenProps) {
         setDirSearch={bindings.setDirSearch}
         setDirSpeciesOnly={bindings.setDirSpeciesOnly}
         setLotTraceQuery={bindings.setLotTraceQuery}
+        setActiveTab={bindings.setActiveTab}
         speciesProfile={bindings.speciesProfile}
         summary={bindings.summary}
       />

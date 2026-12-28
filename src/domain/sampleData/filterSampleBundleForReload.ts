@@ -2,6 +2,9 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
+ * PART 1 — FOR HUMANS: Makes an example herd safe to load again: drops seeded rows already in the workspace and keeps the keeper's own species memo.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
  * Reload filter for sample bundles: drops seed rows already present and keeps the keeper memo.
  */
 

@@ -35,9 +35,15 @@ interface GeneticsScreenProps {
   onBackToHub: () => void;
   /** The pairing matrix hands a chosen mating to the breeding lab, which owns the pairing logger. */
   onOpenBreeding: () => void;
+  onGoToHerd?: () => void;
+  onOpenHerd?: () => void;
+  onAddRabbit?: () => void;
+  onAddAnimal?: () => void;
 }
 
-export function GeneticsScreen({ activeData, onBackToHub, onOpenBreeding }: GeneticsScreenProps) {
+export function GeneticsScreen({ activeData, onBackToHub, onOpenBreeding, onGoToHerd, onOpenHerd, onAddRabbit, onAddAnimal }: GeneticsScreenProps) {
+  const openHerd = onGoToHerd ?? onOpenHerd;
+  const addRabbit = onAddRabbit ?? onAddAnimal;
   const { speciesProfile, animals } = activeData;
   const herdById = useMemo(() => new Map(animals.map((animal) => [animal.id, animal])), [animals]);
   const males = useMemo(
@@ -87,6 +93,14 @@ export function GeneticsScreen({ activeData, onBackToHub, onOpenBreeding }: Gene
               No carrier disclosures, cleared proofs or genotype records yet — add them on an animal
               record and they appear here.
             </p>
+            <div className="flex flex-wrap items-center gap-2">
+              {openHerd && (
+                <button type="button" onClick={openHerd} className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5">Open Herd</button>
+              )}
+              {addRabbit && (
+                <button type="button" onClick={addRabbit} className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--workspace-sage)] text-white text-xs font-semibold inline-flex items-center gap-1.5">Add Rabbit</button>
+              )}
+            </div>
             <SampleDataModuleNote />
           </>
         ) : (
@@ -144,6 +158,8 @@ export function GeneticsScreen({ activeData, onBackToHub, onOpenBreeding }: Gene
         females={females}
         herdById={herdById}
         onLoadPairingInLogger={() => onOpenBreeding()}
+        onGoToHerd={openHerd}
+        onAddRabbit={addRabbit}
       />
 
       <CoatExplorerSandbox speciesProfile={speciesProfile} males={males} females={females} />

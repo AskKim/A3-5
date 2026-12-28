@@ -51,6 +51,18 @@ interface CalendarScreenProps {
   today: string;
   onBackToHub: () => void;
   onOpenShow: () => void;
+  onOpenShowScreen?: () => void;
+  onAddShow?: () => void;
+  onOpenTasks?: () => void;
+  onOpenTask?: () => void;
+  onAddTask?: () => void;
+  onOpenTasksScreen?: () => void;
+  onOpenBreeding?: () => void;
+  onAddBreeding?: () => void;
+  onOpenBreedings?: () => void;
+  onOpenBreedingScreen?: () => void;
+  onGoToHerd?: () => void;
+  onOpenHerd?: () => void;
 }
 
 type CalendarView = 'month' | 'agenda';
@@ -100,7 +112,23 @@ export function CalendarScreen({
   today,
   onBackToHub,
   onOpenShow,
+  onOpenShowScreen,
+  onAddShow,
+  onOpenTasks,
+  onOpenTask,
+  onAddTask,
+  onOpenTasksScreen,
+  onOpenBreeding,
+  onAddBreeding,
+  onOpenBreedings,
+  onOpenBreedingScreen,
+  onGoToHerd,
+  onOpenHerd,
 }: CalendarScreenProps) {
+  const openShow = onOpenShow ?? onOpenShowScreen ?? onAddShow;
+  const openTask = onOpenTasks ?? onOpenTask ?? onAddTask ?? onOpenTasksScreen;
+  const openBreeding = onOpenBreeding ?? onAddBreeding ?? onOpenBreedings ?? onOpenBreedingScreen;
+  const openHerd = onGoToHerd ?? onOpenHerd;
   const todayMonthKey = today.slice(0, 7);
   const [monthKey, setMonthKey] = useState(todayMonthKey);
   const [selectedDateIso, setSelectedDateIso] = useState(today);
@@ -320,10 +348,23 @@ export function CalendarScreen({
                   </div>
                 )}
                 {selectedCell.events.length === 0 ? (
-                  <p className="text-base text-[var(--workspace-muted)] italic">
-                    Nothing dated for {speciesProfile.name} on this day. Add a show, task, or
-                    breeding to put it on the calendar.
-                  </p>
+                  <div className="space-y-2">
+                    <p className="text-base text-[var(--workspace-muted)] italic">
+                      Nothing dated for {speciesProfile.name} on this day. Add a show, task, or
+                      breeding to put it on the calendar.
+                    </p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {openTask && (
+                        <button type="button" onClick={openTask} className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5">Add Task</button>
+                      )}
+                      {openShow && (
+                        <button type="button" onClick={openShow} className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5">Add Show</button>
+                      )}
+                      {openBreeding && (
+                        <button type="button" onClick={openBreeding} className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5">Add Breeding</button>
+                      )}
+                    </div>
+                  </div>
                 ) : (
                   <div className="space-y-1.5">
                     {selectedCell.events.map((event) => (
@@ -354,10 +395,23 @@ export function CalendarScreen({
           className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl divide-y divide-[var(--workspace-border)]"
         >
           {agendaEvents.length === 0 ? (
-            <p className="p-5 text-base text-[var(--workspace-muted)]">
-              Nothing dated in {model.monthLabel} for {speciesProfile.name}. Add a show, task, or
-              breeding to put it on the calendar.
-            </p>
+            <div className="p-5 text-base text-[var(--workspace-muted)] space-y-2">
+              <p>
+                Nothing dated in {model.monthLabel} for {speciesProfile.name}. Add a show, task, or
+                breeding to put it on the calendar.
+              </p>
+              <div className="flex flex-wrap items-center gap-2">
+                {openTask && (
+                  <button type="button" onClick={openTask} className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5">Add Task</button>
+                )}
+                {openShow && (
+                  <button type="button" onClick={openShow} className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5">Add Show</button>
+                )}
+                {openBreeding && (
+                  <button type="button" onClick={openBreeding} className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5">Add Breeding</button>
+                )}
+              </div>
+            </div>
           ) : (
             agendaEvents.map((event) => (
               <div key={event.id} className="p-3 sm:px-4 flex flex-wrap items-start gap-2.5">
