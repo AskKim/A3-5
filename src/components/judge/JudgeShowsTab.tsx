@@ -289,19 +289,19 @@ export function JudgeShowsTab({
                   <span>
                     Fee+PerDiem:{' '}
                     <strong>
-                      {formatCurrencyCents(fin.grossFeeAndPerDiemCents, currencyCode)}
+                      <span className="privacy-sensitive">{formatCurrencyCents(fin.grossFeeAndPerDiemCents, currencyCode)}</span>
                     </strong>
                   </span>
                   <span>
                     Miles: <strong>{fin.effectiveMiles.toFixed(1)} mi</strong> (
-                    {formatCurrencyCents(fin.mileageAllowanceCents, currencyCode)})
+                    <span className="privacy-sensitive">{formatCurrencyCents(fin.mileageAllowanceCents, currencyCode)}</span>)
                     {linkedTrip ? ` · Trip: ${linkedTrip.destination || linkedTrip.dateIso}` : ''}
                   </span>
                   <span>
                     Expenses:{' '}
-                    <strong>{formatCurrencyCents(fin.totalExpensesCents, currencyCode)}</strong>
+                    <strong className="privacy-sensitive">{formatCurrencyCents(fin.totalExpensesCents, currencyCode)}</strong>
                     {fin.pendingReimbursementCents > 0
-                      ? ` (${formatCurrencyCents(fin.pendingReimbursementCents, currencyCode)} reimb. due)`
+                      ? <> (<span className="privacy-sensitive">{formatCurrencyCents(fin.pendingReimbursementCents, currencyCode)}</span> reimb. due)</>
                       : ''}
                   </span>
                   <span>

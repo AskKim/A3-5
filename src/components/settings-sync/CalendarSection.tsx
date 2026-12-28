@@ -164,17 +164,17 @@ export function CalendarSection(props: CalendarSectionProps) {
                           {
                             id: 'google_calendar' as CalendarDeliveryMode,
                             title: 'Google Calendar Web Links + .ICS Fallback',
-                            desc: 'Preview tasks with online links and offline .ICS fallback.',
+                            desc: 'Preview tasks with links and offline .ICS fallback.',
                           },
                           {
                             id: 'external_app_or_ics' as CalendarDeliveryMode,
-                            title: 'External / Desktop Calendar App (Outlook, Apple, Android)',
-                            desc: 'Hand .ICS to your device calendar app, no cloud connection needed.',
+                            title: 'External / Desktop Calendar App',
+                            desc: 'Open .ICS in your device calendar app.',
                           },
                           {
                             id: 'offline_ics' as CalendarDeliveryMode,
                             title: 'Offline .ICS File Download Only',
-                            desc: 'Download standard .ICS files locally; no external account.',
+                            desc: 'Download .ICS files locally.',
                           },
                         ] as const
                       ).map((mode) => (
@@ -213,13 +213,10 @@ export function CalendarSection(props: CalendarSectionProps) {
                         {!googleAuthConnected ? (
                           <div className="space-y-2.5">
                             <p className={`text-[11px] ${CLASSES.r}`}>
-                              Connect your own Google account. Nothing leaves this device until you press
-                              a button.
+                              Connect your Google account; nothing leaves this device until you press a button.
                             </p>
                             <p className={`text-[11px] ${CLASSES.r}`}>
-                              What Google sees, only when you send or fetch: task titles, dates,
-                              reminders and your calendar list. Consent is yours; the token stays in this
-                              tab, and signing out forgets it.
+                              Google sees task titles, dates, reminders and your calendar list only when you send or fetch. The token stays in this tab.
                             </p>
                             {!shippedGoogleClientId && <GoogleSignInNotice />}
                             {shippedGoogleClientId ? (
@@ -272,7 +269,7 @@ export function CalendarSection(props: CalendarSectionProps) {
                               </summary>
                               <div className="mt-1.5 space-y-1.5">
                                 <p className={CLASSES.b}>
-                                  For a wrapped build whose origin cannot complete the redirect.
+                                  For wrapped builds whose redirect fails.
                                 </p>
                                 <input
                                   id="google-access-token"
@@ -369,8 +366,7 @@ export function CalendarSection(props: CalendarSectionProps) {
                                 Get your Google Calendar out
                               </div>
                               <p className={`text-[11px] ${CLASSES.r}`}>
-                                Reads every calendar and event in this account, expands repeating
-                                entries, and builds one .ics file on this device.
+                                Reads every calendar and event in this account and builds one .ics file on this device.
                               </p>
                               <div className={`flex ${CLASSES.C}`}>
                                 <button
@@ -461,18 +457,16 @@ export function CalendarSection(props: CalendarSectionProps) {
                       Calendar import &mdash; incoming
                     </div>
                     <p className={`text-[11px] ${CLASSES.r}`}>
-                      Reads pairings from Google Calendar or a calendar file into your herd. Titles like{' '}
+                      Reads pairings from Google Calendar or a file. Titles like{' '}
                       <code>RAB - bred Buck x Dam</code>, <code>Bred - Buck x Dam</code> or{' '}
-                      <code>Due - Buck x Dam</code> become breeding records; other dated titles, such as
-                      tasks and vet visits, stay unread.
+                      <code>Due - Buck x Dam</code> become breeding records; other dated titles stay unread.
                     </p>
                     <div className="space-y-2">
                       <div className={`text-[11px] ${CLASSES.c}`}>
                         Matching
                       </div>
                       <p className={`text-[11px] ${CLASSES.r}`}>
-                        Each species code is set on its species page, beside the name. It only matches
-                        an entry once a code has identified the species.
+                        Species codes are set on each species page.
                       </p>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         <label className={CLASSES.b}>
@@ -522,9 +516,7 @@ export function CalendarSection(props: CalendarSectionProps) {
                             </span>
                             <span className={`${CLASSES.B} mt-0.5 leading-relaxed`}>
                               Entries like <code>Bred - Daisy x Buck</code> or{' '}
-                              <code>Due - Daisy x Buck</code>. The species is settled from both animals
-                              when both are in your herd; the species you pick here is used when a name
-                              is missing.
+                              <code>Due - Daisy x Buck</code>. Species comes from both herd animals, or this pick when a name is missing.
                             </span>
                           </span>
                         </label>
@@ -570,10 +562,7 @@ export function CalendarSection(props: CalendarSectionProps) {
                           Test the import
                         </div>
                         <p className={`text-[11px] ${CLASSES.r}`}>
-                          Loads a small sample calendar from your herd — one match, one misspelt name,
-                          one unknown code and one non-pairing — so you can walk the whole review
-                          without a file. Nothing is saved. It needs an animal in the herd and a
-                          species code, so it can match.
+                          Loads a small sample calendar from your herd to walk the review without a file. Nothing is saved.
                         </p>
                         <button
                           type="button"

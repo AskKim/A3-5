@@ -501,7 +501,7 @@ export function EconomicsModals({
           <h3 className="text-sm font-bold truncate" title={lightboxEntry.title}>{lightboxEntry.title}</h3>
           <p className="text-[11px] text-[var(--workspace-muted)]">
             {formatReadableDate(lightboxEntry.dateIso)} ·{' '}
-            {formatCurrencyCents(lightboxEntry.amountCents, currencyCode)}
+            <span className="privacy-sensitive">{formatCurrencyCents(lightboxEntry.amountCents, currencyCode)}</span>
           </p>
         </div>
         <button

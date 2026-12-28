@@ -23,7 +23,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ComponentType } from 'react';
 import {
   calculateSavingsPercent,
   formatByteSizePure,
@@ -40,6 +40,7 @@ import {
   validateUploadFileSize,
 } from '../domain/inputSanitization';
 import { Animal, AnimalPhoto } from '../domain/models';
+import type { PhotoCompareDialogProps } from './PhotoCompareDialog';
 import { getDiagnosticsPort } from '../app/ports/diagnostics';
 import { revokeBlobUrlIfNeeded } from '../app/ports/photoHydration';
 import {
@@ -92,6 +93,9 @@ interface AnimalPhotoGalleryProps {
  */
 export const MAX_DECODED_GALLERY_PHOTOS = 3;
 
+const RESTORE_PHOTO_HINT =
+  'Restore a Photos Folder Backup or Complete Backup (.ZIP) to view this image.';
+
 export function AnimalPhotoGallery({
   animal,
   photos,
@@ -127,6 +131,7 @@ export function AnimalPhotoGallery({
   const [showPrimaryPrompt, setShowPrimaryPrompt] = useState<boolean>(false);
   const [hydratedUrls, setHydratedUrls] = useState<Record<string, string>>({});
   const [loadingPhotoId, setLoadingPhotoId] = useState<string | null>(null);
+  const [CompareDialog, setCompareDialog] = useState<ComponentType<PhotoCompareDialogProps> | null>(null);
 
   const preset = resolveImageOptimizationPreset(optimizationPresetId);
   const photoOffNotice =
@@ -170,6 +175,13 @@ export function AnimalPhotoGallery({
     isOpen: Boolean(lightboxOpen && activePhoto),
     onClose: () => setLightboxOpen(false),
   });
+
+  const openCompare = () => {
+    void import('./PhotoCompareDialog').then(
+      (module) => setCompareDialog(() => module.default),
+      () => setUploadError('Photo Compare needs internet.')
+    );
+  };
 
   // The photo delete confirmation replaces the Delete photo button in place: move focus to Cancel
   // while it is open, and put it back on the Delete photo button (or Add Photos if the last photo
@@ -641,7 +653,7 @@ export function AnimalPhotoGallery({
                       {activeMetaName}
                     </div>
                     <p className="text-[11px] text-white/65 max-w-xs">
-                      Photo metadata synced. Restore a Photos Folder Backup or Complete Backup (.ZIP) to view this image.
+                      Photo metadata synced. {RESTORE_PHOTO_HINT}
                     </p>
                   </div>
                 )}
@@ -820,6 +832,13 @@ export function AnimalPhotoGallery({
                   )}
                 </div>
 
+                <button
+                  onClick={openCompare}
+                  className="min-h-11 px-3 rounded border font-semibold"
+                >
+                  Compare 2 Photos
+                </button>
+
                 <div className="flex items-center gap-2 overflow-x-auto pb-1">
                   {photos.map((p, idx) => {
                     const isCurrent = p.id === activePhoto.id;
@@ -943,9 +962,7 @@ export function AnimalPhotoGallery({
                   <div className="font-medium max-w-full break-words">
                     {activeMetaName}
                   </div>
-                  <div className="text-[11px] text-white/65">
-                    Restore a Photos Folder Backup or Complete Backup (.ZIP) to view this image.
-                  </div>
+                  <div className="text-[11px] text-white/65">{RESTORE_PHOTO_HINT}</div>
                 </div>
               )}
               {photos.length > 1 && (
@@ -977,6 +994,10 @@ export function AnimalPhotoGallery({
             </div>
           </div>
         </DialogShell>
+      )}
+
+      {CompareDialog && (
+        <CompareDialog photos={photos} onClose={() => setCompareDialog(null)} />
       )}
     </div>
   );
