@@ -39,10 +39,10 @@ import { EmptyWorkspaceNotice } from "./components/EmptyWorkspaceNotice";
 import { routeHrefFor, staticFileHrefFor } from "./domain/routePaths";
 import {
   createDefaultVetDocsFolderMeta,
-  evaluateVetDocsBackupReminder,
   normalizeVetDocsFolderMeta,
-  VetDocsFolderMeta,
-} from "./domain/healthReference";
+} from "./domain/healthReferenceConcerns/vetDocsFolder";
+import { evaluateVetDocsBackupReminder } from "./domain/healthReferenceConcerns/vetDocsReminder";
+import type { VetDocsFolderMeta } from "./domain/healthReferenceConcerns/shared";
 import { isSameSpecies } from "./domain/models";
 import { useWorkspaceStore, WorkspaceRoute } from "./hooks/useWorkspaceStore";
 import { useKeyboardInset } from "./hooks/useKeyboardInset";

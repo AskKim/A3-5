@@ -12,7 +12,7 @@
  * species resolution, and reminder math remain unit-testable and portable.
  *
  * Re-export barrel. The wiki source catalogs and matching rules, curated references,
- * vet PDF folder metadata helpers and reminder engine live under `./healthReference/`
+ * vet PDF folder metadata helpers and reminder engine live under `./healthReferenceConcerns/`
  * by concern (R10(a)); every existing public export stays at this path so all
  * importers are unchanged.
  */
@@ -26,7 +26,7 @@ export {
   MAX_VET_PDF_PREVIEW_BYTES,
   MAX_VET_PDF_SCAN_DEPTH,
   normalizeReminderIntervalDays,
-} from './healthReference/shared';
+} from './healthReferenceConcerns/shared';
 
 export type {
   HealthWikiReference,
@@ -36,7 +36,7 @@ export type {
   VetDocsBackupReminderEvaluation,
   VetDocsFolderMeta,
   VetDocsReminderIntervalDays,
-} from './healthReference/shared';
+} from './healthReferenceConcerns/shared';
 
 export {
   DEFAULT_PREFERRED_WIKI_SOURCES,
@@ -53,20 +53,20 @@ export {
   normalizeRestrictedDomain,
   normalizeRestrictedWikiSources,
   sortHealthWikiReferencesWithPreferred,
-} from './healthReference/wikiSources';
+} from './healthReferenceConcerns/wikiSources';
 
 export {
   filterAllowedHealthWikiReferences,
   getHealthWikiLinksForSpecies,
   HEALTH_REFERENCE_SPECIES_ALIASES,
   HEALTH_WIKI_REFERENCES,
-} from './healthReference/wikiReferences';
+} from './healthReferenceConcerns/wikiReferences';
 
 export {
   createDefaultVetDocsFolderMeta,
   filterAndSortVetPdfEntries,
   isPdfFileName,
   normalizeVetDocsFolderMeta,
-} from './healthReference/vetDocsFolder';
+} from './healthReferenceConcerns/vetDocsFolder';
 
-export { evaluateVetDocsBackupReminder } from './healthReference/vetDocsReminder';
+export { evaluateVetDocsBackupReminder } from './healthReferenceConcerns/vetDocsReminder';

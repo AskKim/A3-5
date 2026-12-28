@@ -274,11 +274,11 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/growthAnalytics.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/handoverPack.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/healthReference.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/healthReference/shared.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/healthReference/vetDocsFolder.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/healthReference/vetDocsReminder.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/healthReference/wikiReferences.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/healthReference/wikiSources.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/healthReferenceConcerns/shared.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/healthReferenceConcerns/vetDocsFolder.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/healthReferenceConcerns/vetDocsReminder.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/healthReferenceConcerns/wikiReferences.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/healthReferenceConcerns/wikiSources.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/humanAttentionRegister.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/imageOptimizationSpec.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importedAnimalCompleteness.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
