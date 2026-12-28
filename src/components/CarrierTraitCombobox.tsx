@@ -258,7 +258,6 @@ export function CarrierTraitCombobox({
         />
         <button
           type="button"
-          tabIndex={-1}
           aria-label={isOpen ? `Close ${label} options` : `Open ${label} options`}
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => {

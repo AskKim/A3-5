@@ -138,6 +138,11 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
   const [showHerdSpeciesPicker, setShowHerdSpeciesPicker] = useState(false);
   const [showShortcutsHelp, setShowShortcutsHelp] = useState(false);
   const [showTopMenu, setShowTopMenu] = useState(false);
+  const topMenuButtonRef = useRef<HTMLButtonElement | null>(null);
+  const closeTopMenu = () => {
+    setShowTopMenu(false);
+    topMenuButtonRef.current?.focus();
+  };
   const [firstRunRecoveryOpen, setFirstRunRecoveryOpen] = useState(false);
   // Publishes the on-screen keyboard's covered height as `--kb-inset`; the sheet utilities in
   // `src/index.css` subtract it, because Safari ignores `interactive-widget=resizes-content`.
@@ -883,6 +888,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
             {/* Hamburger menu (all widths): Settings, Search sketch, Admin,
                 Developer, Import/Export, Documentation. */}
             <button
+              ref={topMenuButtonRef}
               type="button"
               onClick={() => setShowTopMenu((v) => !v)}
               aria-expanded={showTopMenu}
@@ -896,7 +902,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
             {showTopMenu && (
               <Suspense fallback={null}>
                 <TopMenu
-                  onClose={() => setShowTopMenu(false)}
+                  onClose={closeTopMenu}
                   onSettings={() => setRoute(ROUTES.settings)}
                   onDeveloper={() => setRoute(ROUTES.development)}
                   onImportExport={() => setRoute(ROUTES.importExport)}
