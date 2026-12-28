@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-24 — header refreshed to the extracted engine and current catalog counts  
 **Target Architecture:** Alpha 3 Three-Layer Modularity (`@engine/*`, `@features/*`, `@app/*`) — baseline lock  
-**Status:** 100% non-test file classification across `src/domain/`, `src/features/`, `src/app/`, `src/storage/`, and `src/utils/`; boot-entry lock verified; zero domain terms in shared/reusable modules; zero component→storage runtime edges; the engine, features and utils now live in `packages/engine/` (extracted to `AskKim/offline-pwa-engine` at `c169fd1`, published as npm `0.1.0-alpha.5`), and they name no domain/app/storage/hooks/components code in sources or tests. The tree it classifies is the one `npx tsx scripts/list-modules.ts --check` renders: 111 framework/non-content modules and 965 content-specific ones (1076 total), all accounted for here and in `MODULES.md`.
+**Status:** 100% non-test file classification across `src/domain/`, `src/features/`, `src/app/`, `src/storage/`, and `src/utils/`; boot-entry lock verified; zero domain terms in shared/reusable modules; zero component→storage runtime edges; the engine, features and utils now live in `packages/engine/` (extracted to `AskKim/offline-pwa-engine` at `c169fd1`, published as npm `0.1.0-alpha.5`), and they name no domain/app/storage/hooks/components code in sources or tests. The tree it classifies is the one `npx tsx scripts/list-modules.ts --check` renders: 111 framework/non-content modules and 982 content-specific ones (1093 total), all accounted for here and in `MODULES.md`.
 
 ---
 
@@ -30,7 +30,7 @@ The following startup/entry files are locked during the modularity pass to prese
 
 ---
 
-## 1. `src/engine/` & `src/domain/` File-by-File Inventory (301 Non-Test Files: 62 in `src/engine/`, 239 in `src/domain/`)
+## 1. `src/engine/` & `src/domain/` File-by-File Inventory (307 Non-Test Files: 62 in `src/engine/`, 245 in `src/domain/`)
 
 
 Entry and prose modules are one group bullet per family in §1.3, so adding an improvement entry updates one count and never grows this list.
@@ -129,7 +129,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/snapshotChecksum.ts` — `pedigree-domain` — Canonical snapshot SHA-256 (payload/order normalized) behind restore checksum verification.
 - `src/domain/themePalette.ts` — `pedigree-domain` — Delegates palette math and CSS variable generation to `@engine/primitives/themeColor`.
 
-### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 213 files)
+### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 219 files)
 - `src/domain/adminPluginTypes.ts` — `pedigree-domain` — Plain host-prop contracts (`AdminPluginProps` and service slices) shared by the Admin screens and `adminViewHost`.
 - `src/domain/adminQuickAdd.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/alerts.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
@@ -155,6 +155,12 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/bench.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/binder.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/binderSections.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/binderSections/animalDossiers.ts` — `pedigree-domain` — Per-animal binder dossiers: pedigree, profile and genetics, health and litters, shows, photos and notes.
+- `src/domain/binderSections/coverPage.ts` — `pedigree-domain` — Binder cover page: herd totals, workspace standards and breeder transfer certification.
+- `src/domain/binderSections/emptyDossierFallback.ts` — `pedigree-domain` — Binder empty-scope notice when the selected scope holds no animals.
+- `src/domain/binderSections/helpers.ts` — `pedigree-domain` — Shared binder helpers: photo payload pick, multiline HTML escape, unit labels, pedigree table HTML and document stylesheet.
+- `src/domain/binderSections/speciesOverview.ts` — `pedigree-domain` — Binder species overview: herd index, care milestones, species memo, cage directory and shows.
+- `src/domain/binderSections/types.ts` — `pedigree-domain` — Public binder section types: paper mode, options, resolved palette, related-animal entries, kinship summary and context.
 - `src/domain/bodyConditionScale.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/bootEntryLocks.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/breederShowcase.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
@@ -483,13 +489,13 @@ All legacy browser/worker storage modules are classified `pedigree-domain` in Ph
 - `src/storage/storageNamespace.ts` — `pedigree-domain` — BASE_URL storage key and OPFS namespace wrapper over `@engine/storage/storageNamespace`.
 - `src/storage/sqliteIdbPersistence.ts` — `pedigree-domain` — IndexedDB persistence, quota recovery, and browser cache purge helpers for `WebSqliteAdapter`.
 - `src/storage/sqliteRowMappers.ts` — `pedigree-domain` — SQLite row-to-domain mappers (`mapSettingsRow`, `mapSqliteAnimalRow`, `mapCageRow`, …) that rebuild barn models from query rows for `WebSqliteAdapter`.
-- `src/storage/sqliteRowMappers/context.ts` — `pedigree-domain` — Row mapper context, numeric counters and the four fixed-choice sanitizers.
-- `src/storage/sqliteRowMappers/settingsRows.ts` — `pedigree-domain` — Workspace settings and species profile row mappers.
-- `src/storage/sqliteRowMappers/animalRows.ts` — `pedigree-domain` — Animal, photo, cage, breeding, care-log and show row mappers.
-- `src/storage/sqliteRowMappers/feedAndLedgerRows.ts` — `pedigree-domain` — Feed batch, feed allocation, ledger entry and processing log row mappers.
-- `src/storage/sqliteRowMappers/recordRows.ts` — `pedigree-domain` — Youth project book, wool harvest, mileage log, journal entry and task row mappers.
-- `src/storage/sqliteRowMappers/crmRows.ts` — `pedigree-domain` — Client contact, waitlist entry and animal reservation row mappers.
-- `src/storage/sqliteRowMappers/judgeRows.ts` — `pedigree-domain` — Judge club, judge assignment and judge expense row mappers.
+- `src/storage/sqliteRowMappers/animalRows.ts` — `pedigree-domain` — Maps animal, photo, cage, breeding, care-log and show rows back into app records.
+- `src/storage/sqliteRowMappers/context.ts` — `pedigree-domain` — The row mapper context, its counters and the four fixed-choice sanitizers.
+- `src/storage/sqliteRowMappers/crmRows.ts` — `pedigree-domain` — Maps client contact, waitlist entry and animal reservation rows back into app records.
+- `src/storage/sqliteRowMappers/feedAndLedgerRows.ts` — `pedigree-domain` — Maps feed batch, feed allocation, ledger entry and processing log rows back into app records.
+- `src/storage/sqliteRowMappers/judgeRows.ts` — `pedigree-domain` — Maps judge club, judge assignment and judge expense rows back into app records.
+- `src/storage/sqliteRowMappers/recordRows.ts` — `pedigree-domain` — Maps youth project book, wool harvest, mileage log, journal entry and task rows back into app records.
+- `src/storage/sqliteRowMappers/settingsRows.ts` — `pedigree-domain` — Maps the workspace settings row and species profile rows back into app records.
 - `src/storage/sqliteMutationHelpers.ts` — `pedigree-domain` — Transaction envelope plus generic batch-write and multi-row delete helpers (`runSqliteTransaction`, `writeRowsInTransaction`, `deleteRowsForIds`) shared by every `WebSqliteAdapter` write path.
 - `src/storage/sqliteRowWriters.ts` — `pedigree-domain` — SQLite row upsert/delete writers (`upsertSettingsRow`, `upsertAnimalRow`, …) that bind barn models to statements inside `WebSqliteAdapter` transactions.
 - `src/storage/sqliteSnapshotReaders.ts` — `pedigree-domain` — Snapshot row readers (`readSnapshotFromDatabase`, `queryObjectsFromDb`, `mapAnimalRow`) that rebuild every barn table into a `WorkspaceSnapshot` for `WebSqliteAdapter`.
