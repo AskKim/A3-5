@@ -529,23 +529,25 @@ export function useSpeciesEditorForm({
         createdAt: initialProfile?.createdAt || ts,
         updatedAt: ts,
       });
-      if (saved !== false) {
-        // The code is written with the species, not before it: a refused save leaves the map alone,
-        // and a code another species already holds is dropped rather than stolen (the hint says so).
-        const nextCode = calendarCode.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 3);
-        const ownedBy =
-          nextCode.length >= 2
-            ? calendarCodeOwner?.(nextCode, initialProfile?.name ?? cleanName) ?? null
-            : null;
-        if (
-          onSaveCalendarCode &&
-          !ownedBy &&
-          nextCode !== (initialCalendarCode ?? '')
-        ) {
-          onSaveCalendarCode(cleanName, nextCode);
-        }
-        onClose();
+      if (saved === false) {
+        setErrorMsg('Could not save the species. Try again.');
+        return;
       }
+      // The code is written with the species, not before it: a failed save leaves the map alone,
+      // and a code another species already holds is dropped rather than stolen (the hint says so).
+      const nextCode = calendarCode.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 3);
+      const ownedBy =
+        nextCode.length >= 2
+          ? calendarCodeOwner?.(nextCode, initialProfile?.name ?? cleanName) ?? null
+          : null;
+      if (
+        onSaveCalendarCode &&
+        !ownedBy &&
+        nextCode !== (initialCalendarCode ?? '')
+      ) {
+        onSaveCalendarCode(cleanName, nextCode);
+      }
+      onClose();
     });
   };
 

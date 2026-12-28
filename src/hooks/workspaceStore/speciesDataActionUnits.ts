@@ -420,10 +420,10 @@ export async function deleteAllSpeciesRecordsAction(
 /** Clears every animal, photo, breeding and chore record while keeping the species profiles. */
 export async function clearAllRecordsKeepSpeciesAction(
   deps: SpeciesDataActionsDeps
-): Promise<void> {
+): Promise<boolean> {
   return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current;
-    if (!currentSnapshot) return;
+    if (!currentSnapshot) return false;
     try {
       await deps.saveSafetyRollingBackup(currentSnapshot);
       const empty = {
@@ -445,14 +445,18 @@ export async function clearAllRecordsKeepSpeciesAction(
       deps.setPedigreeAnimalId(null);
       await deps.reloadFromAdapter();
       deps.notify('Deleted all animal, photo, breeding, and task data across all species.');
+      return true;
     } catch (err) {
       deps.reportPersistenceFailure('clear all animal data', err);
+      return false;
     }
   });
 }
 
 /** Restores the factory workspace: default palettes, settings and the nine starter herds. */
-export async function restoreFactoryDefaultsAction(deps: SpeciesDataActionsDeps): Promise<void> {
+export async function restoreFactoryDefaultsAction(
+  deps: SpeciesDataActionsDeps
+): Promise<boolean> {
   return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current;
     try {
@@ -473,8 +477,10 @@ export async function restoreFactoryDefaultsAction(deps: SpeciesDataActionsDeps)
       deps.setRoute('home');
       await deps.reloadFromAdapter();
       deps.notify('Restored app to factory settings, theme palette, and 9 starter species herds.');
+      return true;
     } catch (err) {
       deps.reportPersistenceFailure('restore factory defaults', err);
+      return false;
     }
   });
 }

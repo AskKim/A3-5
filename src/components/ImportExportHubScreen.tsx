@@ -377,6 +377,7 @@ export function ImportExportHubScreen({
     sqlite: handleSqliteUpload,
   });
   incomingUploadRef.current = { archive: handleBackupArchiveUpload, sqlite: handleSqliteUpload };
+  const setImportError = stateProps.ba.setImportError;
   useEffect(() => {
     const port = getIncomingFilePort();
     if (!port.isSupported()) return;
@@ -392,9 +393,11 @@ export function ImportExportHubScreen({
         } else {
           await incomingUploadRef.current.archive(file, 'replace');
         }
-      })();
+      })().catch(() => {
+        setImportError('Could not open the handed-off file. Try again.');
+      });
     });
-  }, []);
+  }, [setImportError]);
 
   const csvImportEnabled = isAppRouteEnabled('csv-importer');
   const platformImporterIds = IMPORTER_MODULE_FLAGS.filter((entry) =>

@@ -33,6 +33,8 @@ import { KindlingCsvImportCard } from './breeding/KindlingCsvImportCard';
 import { NestboxPlannerStrip } from './breeding/NestboxPlannerStrip';
 import type { BreedingScreenDeps, BreedingScreenProps } from './breeding/useBreedingBindings';
 
+const HEADER_BTN = 'inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-sm font-medium text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] transition-colors';
+
 export function BreedingScreen(props: BreedingScreenProps) {
   const [calendarModalOpen, setCalendarModalOpen] = useState(false);
   // The logger gives up its right-hand columns only while the genetics card below is actually
@@ -179,7 +181,7 @@ export function BreedingScreen(props: BreedingScreenProps) {
             <button
               type="button"
               onClick={props.onOpenGrowthLab}
-              className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-sm font-medium text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] transition-colors"
+              className={HEADER_BTN}
             >
               <TrendingUp className="w-4 h-4 text-[var(--workspace-sage)]" aria-hidden="true" />
               <span>Growth &amp; Survival Lab</span>
@@ -189,7 +191,7 @@ export function BreedingScreen(props: BreedingScreenProps) {
         <button
           type="button"
           onClick={() => setCalendarModalOpen(true)}
-          className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-sm font-medium text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] transition-colors"
+          className={HEADER_BTN}
         >
           <CalendarDays className="w-4 h-4 text-[var(--workspace-terracotta)]" aria-hidden="true" />
           <span>Breeding Calendar</span>

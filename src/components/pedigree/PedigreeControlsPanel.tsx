@@ -67,6 +67,10 @@ import {
  * PART 2 — FOR AI / DEVELOPERS: the subject picker, generation depth, zoom, photo, flag and dimming controls, the population-conflict alert, the retained soft warning and the ARBA readiness banner. Moved verbatim from `PedigreeScreen`; every value it
  * reads arrives through the Pick below, so the markup and its class names are unchanged.
  */
+const MUTED_XS = 'text-[11px] text-[var(--workspace-muted)]';
+const ROW = 'flex items-start gap-2 min-w-0 flex-1';
+const BUTTON = 'min-h-[30px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)]';
+
 type PedigreeControlsPanelProps = Pick<
   PedigreeScreenModel,
   | 'animals'
@@ -221,7 +225,7 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
                       </div>
                     )}
                     {comp?.isIncompleteZeroOutcross && (
-                      <div className="text-[11px] text-[var(--workspace-muted)]">
+                      <div className={MUTED_XS}>
                         Incomplete pedigree ({comp.known3Gen}/{comp.max3Gen} 3-gen ancestors recorded) — 0.00% reflects missing ancestry.
                       </div>
                     )}
@@ -460,7 +464,7 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
                   : 'bg-[var(--workspace-canvas)] border-[var(--workspace-terracotta)]/55 text-[var(--workspace-ink)]'
               }`}
             >
-              <div className="flex items-start gap-2 min-w-0 flex-1">
+              <div className={ROW}>
                 {hasUrgent ? (
                   <ShieldAlert
                     className="w-4 h-4 text-[var(--workspace-terracotta)] shrink-0 mt-0.5"
@@ -481,14 +485,14 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
                       : `Pedigree Notices (${treeUniqueConflicts.length} conflicted ancestor${treeUniqueConflicts.length === 1 ? '' : 's'})`}
                   </div>
                   {subjectConflict?.hasAnyConflict ? (
-                    <div className="text-[11px] text-[var(--workspace-muted)]">
+                    <div className={MUTED_XS}>
                       {subjectConflict.headlineReasons.join(' · ')}
                       {subjectConflict.isIgnoredWithSoftWarning
                         ? ' (Alert ignored; soft warning stays visible until resolved.)'
                         : ''}
                     </div>
                   ) : (
-                    <div className="text-[11px] text-[var(--workspace-muted)]">
+                    <div className={MUTED_XS}>
                       Highlighted cards in this chart have duplicate IDs/tattoos or parent sex mismatches.
                     </div>
                   )}
@@ -499,7 +503,7 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
                 <button
                   type="button"
                   onClick={() => onOpenAnimalInHerd(subject.id)}
-                  className="min-h-[30px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)]"
+                  className={BUTTON}
                 >
                   Open Profile in Herd
                 </button>
@@ -507,7 +511,7 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
                   <button
                     type="button"
                     onClick={() => onIgnoreConflicts(subject.id, subjectConflict.activeKinds)}
-                    className="min-h-[30px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)]"
+                    className={BUTTON}
                   >
                     Ignore Conflict
                   </button>
@@ -546,7 +550,7 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
             role="status"
             className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] px-3.5 py-2.5 text-xs flex flex-wrap items-start justify-between gap-2.5"
           >
-            <div className="flex items-start gap-2 min-w-0 flex-1">
+            <div className={ROW}>
               <ShieldAlert
                 className="w-4 h-4 text-[var(--workspace-sage)] shrink-0 mt-0.5"
                 aria-hidden="true"
@@ -560,7 +564,7 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
                     : ''}
                 </div>
                 {/* The heading names ARBA show registration; this sentence says what to type and what still works. */}
-                <div className="text-[11px] text-[var(--workspace-muted)]">
+                <div className={MUTED_XS}>
                   Type {parentLabels.sire}, {parentLabels.dam} and their parents back 3 generations. It blocks nothing else: herd records, weights, breedings and backups still work.
                 </div>
                 {treeAnalysis.subjectRegistration?.isBlocking && (
@@ -575,7 +579,7 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
                   A filled node that lacks a field was never "not filled", so the words name both
                   parts instead of calling all of the total unfilled nodes.
                 */}
-                <div className="text-[11px] text-[var(--workspace-muted)]">
+                <div className={MUTED_XS}>
                   {treeAnalysis.blockingNodeCount} still needed:{' '}
                   {treeAnalysis.blockingAnimalNodeCount > 0
                     ? `${treeAnalysis.blockingAnimalNodeCount} recorded ${

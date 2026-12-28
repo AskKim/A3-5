@@ -7,18 +7,18 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1209
-- **Reusable Framework (non-content-specific):** 112 (9.3%)
+- **Total Non-Test Source Modules:** 1217
+- **Reusable Framework (non-content-specific):** 112 (9.2%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 20
-- **Content-Specific Modules:** 1097 (90.7%)
+- **Content-Specific Modules:** 1105 (90.8%)
   - Domain Engines (`src/domain/`): 306
   - App Composition & Configs (`src/app/`): 67
   - Storage Adapters & Workers (`src/storage/`): 73
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 120
-  - UI Screens & Modals (`src/components/`): 525
+  - UI Screens & Modals (`src/components/`): 533
   - Root Entry & Styles (`src/`): 5
 
 ```bash
@@ -165,7 +165,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1097)
+## 2. Content-Specific Modules (1105)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (306)
 
@@ -759,7 +759,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/workspaceStoreConcerns.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceStoreTypes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (525)
+### Content-Specific UI Screens & Modals (`src/components/`) (533)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -832,6 +832,9 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/BreedingScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/BreedPicker.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/calendar/MonthGrid.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/calendarImport/CalendarImportSections.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/calendarImport/shared.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/calendarImport/tasks.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/CalendarImportModal.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/calendarImportWrite.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/CalendarIntegrationModals.tsx` | Content-specific React screen, panel, or modal component. |
@@ -987,6 +990,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/herd/HerdModalSuspenseBoundary.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/herd/HerdOverlays.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/herd/HerdSavedViewsBar.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/herd/HerdScreenView.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/herd/herdSelectors.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/herd/LegEntryButton.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/herd/ParentScorecardCard.tsx` | Content-specific React screen, panel, or modal component. |
@@ -1165,6 +1169,10 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/SaveFailureNotice.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/saveFailureScope.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/SchedulerGantt.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/schedulerGantt/SchedulerGanttChart.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/schedulerGantt/SchedulerGanttImplementation.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/schedulerGantt/SchedulerGanttP2pDrawer.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/schedulerGantt/shared.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/SearchableParentPicker.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/settings-sync/AppearanceSection.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/settings-sync/BackupInstallShortcutsSection.tsx` | Content-specific React screen, panel, or modal component. |

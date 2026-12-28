@@ -16,6 +16,8 @@ import { HomeSpeciesCardAlerts, type HomeSpeciesAlertRow } from './HomeSpeciesCa
 
 export type { HomeSpeciesAlertRow } from './HomeSpeciesCardAlerts';
 
+const ICON_BTN = 'h-6 min-h-6 w-6 min-w-6 p-0 text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition-colors';
+
 export function HomeSpeciesCard(
   row: HomeSpeciesAlertRow,
   index: number,
@@ -151,7 +153,7 @@ export function HomeSpeciesCard(
                           disabled={isFirst}
                           onClick={() => onMoveSpeciesCard(sp.id, 'up')}
                           aria-label={`Move ${sp.name} up`}
-                          className="h-6 min-h-6 w-6 min-w-6 p-0 text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition-colors"
+                          className={ICON_BTN}
                         >
                           <ArrowUp className="w-3 h-3" />
                         </button>
@@ -160,7 +162,7 @@ export function HomeSpeciesCard(
                           disabled={isLast}
                           onClick={() => onMoveSpeciesCard(sp.id, 'down')}
                           aria-label={`Move ${sp.name} down`}
-                          className="h-6 min-h-6 w-6 min-w-6 p-0 text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition-colors"
+                          className={ICON_BTN}
                         >
                           <ArrowDown className="w-3 h-3" />
                         </button>

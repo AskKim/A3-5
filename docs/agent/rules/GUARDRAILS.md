@@ -1,6 +1,10 @@
 # Guardrails — hard stops
 
+## PART 1 — FOR HUMANS
+
 Binding on every agent on every platform. Loaded by `npm run rules:load`.
+
+## PART 2 — FOR AI / DEVELOPERS
 
 1. Off-limits files and places
 - Never delete, move or edit `AGENTS.md`, `prompts/master_system_prompt.md` or a GitHub deploy file without Kim's explicit permission for that edit.

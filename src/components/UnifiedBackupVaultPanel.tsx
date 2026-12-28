@@ -216,28 +216,6 @@ export function UnifiedBackupVaultPanel({
     }
   };
 
-  const restoreVaultOpfs = async (key: string) => {
-    setVaultError(null);
-    setBusyKey(key);
-    try {
-      await onRestoreOpfsBackup(key);
-      setConfirmRestoreKey(null);
-    } catch (err: unknown) {
-      // Surfaced to user via setVaultError.
-      const rawErr = String(err);
-      const v = /older version.*?v(\d+)/.exec(rawErr);
-      const damaged = /could not open zip archive|vault-backup\.json|checksum|sha-256|truncat|corrupt|damaged|malformed|json|notreadable|invalid state|could not be read|unable to read|read error/i.test(rawErr);
-      setVaultError(
-        v
-          ? `Could not restore this Backup Copy: it was written by an older version (schema v${v[1]}). If it holds an animal list, Import from a file in 2B can read it. Nothing was saved.`
-          : damaged
-          ? 'Could not restore this Backup Copy: the file is damaged and cannot be read. Nothing was saved. If you have another Backup Copy, pick that one.'
-          : 'Could not restore this Backup Copy. Try again, or pick another backup.'
-      );
-    } finally {
-      setBusyKey(null);
-    }
-  };
 
   const handleOpenBackupCopyFile = async (file: File | undefined) => {
     if (!file) return;
@@ -281,19 +259,52 @@ export function UnifiedBackupVaultPanel({
     }
   };
 
-  const restoreVaultRolling = async (key: string) => {
+  const runVaultAction = async (
+    key: string,
+    run: (key: string) => Promise<void>,
+    error: string | ((err: unknown) => string),
+    done?: () => void
+  ) => {
+    if (busyKey) return;
     setVaultError(null);
     setBusyKey(key);
     try {
-      await onRestoreRollingBackup(key);
-      setConfirmRestoreKey(null);
+      await run(key);
+      done?.();
     } catch (err: unknown) {
-      // Surfaced to user via setVaultError.
-      setVaultError('Could not restore this local backup. Try again, or pick another backup.');
+      // Surfaced to user via setVaultError; the panel and any delete prompt stay open.
+      setVaultError(typeof error === 'string' ? error : error(err));
     } finally {
       setBusyKey(null);
     }
   };
+
+  const restoreVaultOpfs = (key: string) =>
+    runVaultAction(
+      key,
+      onRestoreOpfsBackup,
+      (err) => {
+        const rawErr = String(err);
+        const v = /older version.*?v(\d+)/.exec(rawErr);
+        const damaged = /could not open zip archive|vault-backup\.json|checksum|sha-256|truncat|corrupt|damaged|malformed|json|notreadable|invalid state|could not be read|unable to read|read error/i.test(rawErr);
+        return v
+          ? `Could not restore this Backup Copy: it was written by an older version (schema v${v[1]}). If it holds an animal list, Import from a file in 2B can read it. Nothing was saved.`
+          : damaged
+          ? 'Could not restore this Backup Copy: the file is damaged and cannot be read. Nothing was saved. If you have another Backup Copy, pick that one.'
+          : 'Could not restore this Backup Copy. Try again, or pick another backup.';
+      },
+      () => setConfirmRestoreKey(null)
+    );
+
+  const restoreVaultRolling = (key: string) =>
+    runVaultAction(
+      key,
+      onRestoreRollingBackup,
+      'Could not restore this local backup. Try again, or pick another backup.',
+      () => setConfirmRestoreKey(null)
+    );
+
+  const DELETE_VAULT_ERROR = 'Could not delete this Backup Copy. Try again.';
 
   const shownOpfsBackups =
     openedBackup && !opfsBackups.some((backup) => backup.key === openedBackup.key)
@@ -812,26 +823,29 @@ export function UnifiedBackupVaultPanel({
                     <ConfirmDeletePrompt
                       message={`Delete the Backup Copy “${item.fileName}”? Your live workspace stays. This cannot be undone.`}
                       busy={isBusy}
-                      onConfirm={() => {
-                        setConfirmDeleteKey(null);
-                        if (openedBackup?.key === item.key) setOpenedBackup(null);
-                        const stampKey = `opfs:${item.key}`;
-                        removeBackupDrillStamp(stampKey);
-                        setDrillStamps((prev) => {
-                          if (!(stampKey in prev)) return prev;
-                          const next = { ...prev };
-                          delete next[stampKey];
-                          return next;
-                        });
-                        void onDeleteOpfsBackup(item.key);
-                      }}
+                      onConfirm={() =>
+                        void runVaultAction(item.key, onDeleteOpfsBackup, DELETE_VAULT_ERROR, () => {
+                          setConfirmDeleteKey(null);
+                          if (openedBackup?.key === item.key) setOpenedBackup(null);
+                          const stampKey = `opfs:${item.key}`;
+                          removeBackupDrillStamp(stampKey);
+                          setDrillStamps((prev) => {
+                            if (!(stampKey in prev)) return prev;
+                            const next = { ...prev };
+                            delete next[stampKey];
+                            return next;
+                          });
+                        })
+                      }
                       onCancel={() => setConfirmDeleteKey(null)}
                     />
                   ) : (
                     <>
                       <button
                         type="button"
-                        onClick={() => void onDownloadOpfsBackup(item.key)}
+                        disabled={isBusy}
+                        aria-busy={isBusy}
+                        onClick={() => void runVaultAction(item.key, onDownloadOpfsBackup, 'Could not download this Backup Copy. Try again.')}
                         aria-label={`Download ${item.fileName}`}
                         className={SHARED_CLASS_1}
                       >
@@ -871,6 +885,7 @@ export function UnifiedBackupVaultPanel({
                       </button>
                       <button
                         type="button"
+                        disabled={isBusy}
                         onClick={() => {
                           setConfirmRestoreKey(null);
                           setConfirmDeleteKey(`opfs:${item.key}`);
@@ -940,18 +955,19 @@ export function UnifiedBackupVaultPanel({
                     <ConfirmDeletePrompt
                       message={`Delete the Backup Copy from ${new Date(rb.savedAtIso).toLocaleString('en-US')}? Your live workspace stays. This cannot be undone.`}
                       busy={isBusy}
-                      onConfirm={() => {
-                        setConfirmDeleteKey(null);
-                        const stampKey = `idb:${rb.key}`;
-                        removeBackupDrillStamp(stampKey);
-                        setDrillStamps((prev) => {
-                          if (!(stampKey in prev)) return prev;
-                          const next = { ...prev };
-                          delete next[stampKey];
-                          return next;
-                        });
-                        void onDeleteRollingBackup(rb.key);
-                      }}
+                      onConfirm={() =>
+                        void runVaultAction(rb.key, onDeleteRollingBackup, DELETE_VAULT_ERROR, () => {
+                          setConfirmDeleteKey(null);
+                          const stampKey = `idb:${rb.key}`;
+                          removeBackupDrillStamp(stampKey);
+                          setDrillStamps((prev) => {
+                            if (!(stampKey in prev)) return prev;
+                            const next = { ...prev };
+                            delete next[stampKey];
+                            return next;
+                          });
+                        })
+                      }
                       onCancel={() => setConfirmDeleteKey(null)}
                     />
                   ) : (
@@ -990,6 +1006,7 @@ export function UnifiedBackupVaultPanel({
                       </button>
                       <button
                         type="button"
+                        disabled={isBusy}
                         onClick={() => {
                           setConfirmRestoreKey(null);
                           setConfirmDeleteKey(`idb:${rb.key}`);

@@ -124,21 +124,21 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 1110 TypeScript/TSX/CSS files, 303,904 lines.
-- **Tests:** 1066 test files, 315,755 lines, run by Vitest.
-- **Module split:** 1209 non-test modules — 112 reusable framework modules (engine, features, reusable utils) and 1097 content-specific modules.
+- **Source files:** 1118 TypeScript/TSX/CSS files, 304,501 lines.
+- **Tests:** 1066 test files, 315,798 lines, run by Vitest.
+- **Module split:** 1217 non-test modules — 112 reusable framework modules (engine, features, reusable utils) and 1105 content-specific modules.
 - **npm scripts:** 105 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 525 | 141,709 |
-| `src/domain/` | 306 | 95,459 |
+| `src/components/` | 533 | 142,190 |
+| `src/domain/` | 306 | 95,462 |
 | `src/storage/` | 73 | 25,538 |
-| `src/hooks/` | 120 | 22,371 |
+| `src/hooks/` | 120 | 22,420 |
 | `src/app/` | 67 | 10,029 |
-| `src/utils/` | 13 | 2,509 |
+| `src/utils/` | 13 | 2,538 |
 | `src/index.css/` | 1 | 2,349 |
-| `src/App.tsx/` | 1 | 1,665 |
+| `src/App.tsx/` | 1 | 1,700 |
 | `src/native/` | 1 | 1,399 |
 | `src/sw.ts/` | 1 | 750 |
 | `src/main.tsx/` | 1 | 88 |
@@ -152,15 +152,15 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | --- | --- | --- |
 | Engine foundation (`packages/engine/src/engine/`) | 62 | 5.1% |
 | Non-content features (`packages/engine/src/features/`) | 30 | 2.5% |
-| Reusable utilities (`packages/engine/src/utils/`) | 20 | 1.7% |
-| Domain engines (`src/domain/`) | 306 | 25.3% |
+| Reusable utilities (`packages/engine/src/utils/`) | 20 | 1.6% |
+| Domain engines (`src/domain/`) | 306 | 25.1% |
 | App composition (`src/app/`) | 67 | 5.5% |
 | Storage adapters (`src/storage/`) | 73 | 6.0% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
 | State hooks (`src/hooks/`) | 120 | 9.9% |
-| UI screens (`src/components/`) | 525 | 43.4% |
+| UI screens (`src/components/`) | 533 | 43.8% |
 | Root entry & styles (`src/`) | 5 | 0.4% |
-| **Total** | 1209 | 100% |
+| **Total** | 1217 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
@@ -1310,8 +1310,8 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `@askkim/offline-pwa-engine` | `0.1.0-alpha.5` | 3 | Standalone React-free offline PWA engine (`@engine/*`, `@features/*`, and optional `./react/*` hooks) published on npm. |
 | `@sqlite.org/sqlite-wasm` | `3.55.0-build1` | 2 | SQLite compiled to WebAssembly with the OPFS SAH-pool VFS: the S1 pool driver, loaded only through `await import()` inside its capability-probe branch; the wasm binary is served from `public/sqlite-wasm/`, never a CDN. |
 | `fflate` | `0.8.4` | 15 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
-| `lucide-react` | `1.96.0` | 269 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
-| `react` | `19.3.1` | 430 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
+| `lucide-react` | `1.96.0` | 270 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
+| `react` | `19.3.1` | 434 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
 | `react-dom` | `19.3.1` | 6 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
 | `sql.js` | `1.17.0` | 15 | SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes. |
 | `tesseract.js` | `7.0.0` | 4 | The OCR engine for paper pedigrees and feed tags. It is loaded lazily from same-origin files in `public/ocr/`, never from a CDN (IMP-387). |
@@ -1339,7 +1339,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `tailwindcss` | `^4.3.3` | 1 | The Tailwind v4 engine loaded by the Vite plugin; not imported by app code. |
 | `tsx` | `^4.23.16` | 5 | Runs the TypeScript gates and generators under `scripts/` without a separate build step. |
 | `typescript` | `^7.1.2` | 2 | The typechecker behind `npm run lint`, `verify:engine` and the isolated extraction rehearsal. |
-| `vite` | `^8.4.6` | 14 | Dev server and production bundler (Rolldown-backed in Vite 8), with the custom plugins in `vite.config.ts`. |
+| `vite` | `^8.4.6` | 15 | Dev server and production bundler (Rolldown-backed in Vite 8), with the custom plugins in `vite.config.ts`. |
 | `vite-plugin-pwa` | `^2.0.0` | 2 | PWA manifest, service-worker packaging (`injectManifest`) and precache injection. |
 | `vitest` | `^5.1.0` | 9 | The test runner for the suite under `src/**/__tests__`. |
 
