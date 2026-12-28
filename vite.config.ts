@@ -812,6 +812,10 @@ export default defineConfig(() => {
             // .ZIP export path, so it stays out of the precache and is fetched on first use. The
             // ceiling stays 4,639 KiB; the boot closure is unchanged.
             'assets/backupArchive-*.js',
+            // WO-72 Before & After photo compare: the dialog is reached only through a dynamic
+            // `import()` when Compare 2 Photos is pressed, so it stays out of the precache and is
+            // fetched on first use; the gallery shows a plain message if that first load is offline.
+            'assets/PhotoCompareDialog-*.js',
             // The Admin Simulate errors page is a dev-preview-only test tool, loaded lazily from
             // AdminScreen and never part of a keeper build. It is precached so the screen opens
             // cold offline in the dev preview; a keeper build omits the chunk whole.
