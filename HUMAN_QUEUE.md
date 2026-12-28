@@ -352,7 +352,7 @@ Choices about which tasks show and how a task row behaves.
 - **note:** Raised by the 2026-12-22 Tasks screen keeper walk (WALK-TASKS-1).
 - **evidence:**
   - `src/components/home/HomeWeekAheadAgenda.tsx` :: !task.linkedBreedingId
-  - `src/components/TasksScreen.tsx` :: linkedBreedingId: editingTask.linkedBreedingId
+  - `src/components/tasksScreen/TasksScreen.tsx` :: linkedBreedingId: editingTask.linkedBreedingId
 
 ### Decide the control size on the Tasks screen with a mouse
 
@@ -364,7 +364,7 @@ Choices about which tasks show and how a task row behaves.
 - **note:** Raised by the 2026-12-22 Tasks screen keeper walk (WALK-TASKS-1).
 - **evidence:**
   - `src/index.css` :: @media (hover: none)
-  - `src/components/TasksScreen.tsx` :: min-h-11 min-w-11
+  - `src/components/tasksScreen/TasksScreen.tsx` :: min-h-11 min-w-11
 
 ### Decide the empty sentence when every task is done
 
@@ -375,7 +375,7 @@ Choices about which tasks show and how a task row behaves.
 - **done when:** The Open filter says why it is empty in wording you chose, or the findings page records that the sentence is accepted.
 - **note:** Raised by the 2026-12-22 Tasks screen keeper walk (WALK-TASKS-1).
 - **evidence:**
-  - `src/components/TasksScreen.tsx` :: 'No tasks yet — press Add Task above to add one.'
+  - `src/components/tasksScreen/TasksScreen.tsx` :: 'No tasks yet — press Add Task above to add one.'
 
 ### Decide whether deleting a task shows a notice
 
@@ -386,7 +386,7 @@ Choices about which tasks show and how a task row behaves.
 - **done when:** The delete result shows the notice you chose, or the findings page records that no notice is wanted.
 - **note:** Raised by the 2026-12-22 Tasks screen keeper walk (WALK-TASKS-1).
 - **evidence:**
-  - `src/components/TasksScreen.tsx` :: onDeleteTask(task.id);
+  - `src/components/tasksScreen/TasksScreen.tsx` :: onDeleteTask(task.id);
 
 ## Dashboard hub
 
@@ -1652,14 +1652,14 @@ Decisions about data with no screen or CSV column.
   - `docs/agent/state/OWNER-CALLS-2026-12-23.md` :: | D1 |
   - `src/domain/models/herdRecords.ts` :: cullKind
 
-### Decide whether the engine CSV export gets a local-day date slug
+### Engine CSV export local-day date slug (closed)
 
 - **id:** `decision-engine-csv-local-day-slug`
 - **tier:** `soft`
-- **summary:** The engine CSV exporter's default file-name date slug (`localDateSlug`) uses the raw device clock, so when the device clock is off the export file name can carry the wrong day. The fix lives in the separate engine repository and needs a version bump of the pinned engine package.
-- **action:** Say whether the engine CSV date-slug fix goes into the engine with a pinned package bump now, or stays as it is.
-- **done when:** The engine CSV export file name uses the skew-adjusted local day, or you have said the raw-clock name stays.
-- **note:** Open gap for Kim from the 2026-12-26 shape 62 locale sweep.
+- **summary:** Closed: the engine CSV exporter now uses the skew-adjusted local calendar day for its default date slug through the clock-skew helpers in `AskKim/offline-pwa-engine` commit `b56b7ce` on `main`. The app still uses the raw local day until alpha.6 is pinned and the app feeds its skew into `setCoreClockSkewMs`.
+- **action:** No action needed — closed by `AskKim/offline-pwa-engine` commit `b56b7ce` on `main`.
+- **done when:** Met: the engine default `dateSlug` uses the skew-adjusted local day through `nowEpochMs` and `setCoreClockSkewMs`, and a caller-supplied `dateSlug` keeps the `YYYY-MM-DD` filename shape.
+- **note:** Closed by `AskKim/offline-pwa-engine` commit `b56b7ce` on `main`. The app still uses the raw local day until alpha.6 is pinned and the app feeds its skew into `setCoreClockSkewMs`. Open gap for Kim from the 2026-12-26 shape 62 locale sweep.
 - **evidence:**
   - `packages/engine/src/features/csv-exporter/csvExporter.ts` :: localDateIsoFromDate(new Date())
 
