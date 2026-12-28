@@ -78,7 +78,7 @@ interface IndexedEntry {
   readonly switchSpeciesLabel?: string;
 }
 
-export interface QuickJumpDialogProps {
+interface QuickJumpDialogProps {
   snapshot: WorkspaceSnapshot;
   activeSpeciesName: string;
   isRouteEnabled: (route: string) => boolean;

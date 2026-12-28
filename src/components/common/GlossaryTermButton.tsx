@@ -19,7 +19,7 @@ import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { getGlossaryEntry, type GlossaryTermId } from '../../domain/plainEnglishGlossary';
 import { DialogShell } from '../DialogShell';
 
-export interface GlossaryTermButtonProps {
+interface GlossaryTermButtonProps {
   termId: GlossaryTermId;
   className?: string;
 }

@@ -20,7 +20,7 @@ import {
   type SnapshotDiffSummary,
 } from '../../domain/snapshotCompare';
 
-export interface BackupCompareModalProps {
+interface BackupCompareModalProps {
   title: string;
   subtitle?: string;
   diff: SnapshotDiffSummary;
