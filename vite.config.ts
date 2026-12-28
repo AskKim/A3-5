@@ -1048,6 +1048,15 @@ export default defineConfig(() => {
                 priority: 42,
               },
               {
+                // The paper-pedigree OCR scanner and its PDF parser were the largest subtree inside
+                // the lazy Import/Export hub chunk. They are reached only from that screen (never
+                // the boot closure), so they load with it in their own chunk instead of inflating it.
+                name: 'PedigreeOcrScannerPanel',
+                test: /[\\/]src[\\/]components[\\/]PedigreeOcrScannerPanel\.tsx$|[\\/]src[\\/]domain[\\/]importers[\\/](?:pedigreeOcrLayoutAndPreview|pedigreeOcrParser|pdfScanExtractor)\.ts$|[\\/]src[\\/]storage[\\/]pedigreeOcrScanner\.ts$|[\\/]src[\\/]app[\\/]ports[\\/]pedigreeOcrScanner\.ts$|[\\/]node_modules[\\/]@askkim[\\/]offline-pwa-engine[\\/]src[\\/]engine[\\/]primitives[\\/]pdfDocumentExtractor\.ts$/,
+                includeDependenciesRecursively: false,
+                priority: 42,
+              },
+              {
                 name: 'SettingsRouteView',
                 test: /[\\/]src[\\/]app[\\/]pedigreeCalendarClient\.ts$|[\\/]src[\\/]node_modules[\\/]@askkim[\\/]offline-pwa-engine[\\/]src[\\/]features[\\/]google-calendar[\\/]googleCalendarTransport\.ts$/,
                 includeDependenciesRecursively: false,
