@@ -7,17 +7,17 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1288
+- **Total Non-Test Source Modules:** 1289
 - **Reusable Framework (non-content-specific):** 112 (8.7%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 20
-- **Content-Specific Modules:** 1176 (91.3%)
+- **Content-Specific Modules:** 1177 (91.3%)
   - Domain Engines (`src/domain/`): 332
   - App Composition & Configs (`src/app/`): 67
   - Storage Adapters & Workers (`src/storage/`): 101
   - Native Bridge (`src/native/`): 4
-  - State Store Hook (`src/hooks/`): 122
+  - State Store Hook (`src/hooks/`): 123
   - UI Screens & Modals (`src/components/`): 545
   - Root Entry & Styles (`src/`): 5
 
@@ -165,7 +165,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1176)
+## 2. Content-Specific Modules (1177)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (332)
 
@@ -691,7 +691,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/native/pedigreeBridge/factory.ts` | App-specific native wrapper bridge adapter. |
 | `src/native/pedigreeBridge/shared.ts` | App-specific native wrapper bridge adapter. |
 
-### Content-Specific State Controller Hook (`src/hooks/`) (122)
+### Content-Specific State Controller Hook (`src/hooks/`) (123)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -742,6 +742,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/photoCacheBudget.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/platformImportApplyTypes.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/restoreOrchestrator.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/showAndFeedActionUnits.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/slicePorts.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/snapshotReloadActions.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/snapshotReloadDeps.ts` | Content-specific application state hook. |
