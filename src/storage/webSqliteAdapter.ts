@@ -2,6 +2,9 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
+ * PART 1 — FOR HUMANS: The browser database adapter: saves the herd in a local SQLite file held in browser storage, with the same tables as the phone app's database.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
  * Unencrypted local SQLite browser adapter (`sql.js` WebAssembly + IndexedDB persistence) using the
  * same relational tables as native `expo-sqlite`; stores the raw `.sqlite` bytes in IndexedDB for
  * offline persistence and 1-click download/import on Google Drive / OneDrive / SyncThing. Wiring:

@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Saves the local database file to browser storage, with a fallback snapshot and a rolling backup in case a save is cut short.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Disk save seam for `WebSqliteAdapter`: `persistToDiskLocked` raises the write epoch in the SQLite header, writes and reads back the bytes, and refreshes the stripped JSON fallback mirror and rolling backup under the write lock.
  */
 
 import type { Database } from 'sql.js';
