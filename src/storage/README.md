@@ -21,6 +21,12 @@ the native store as `backingStore`. That seam, and the iOS eviction reason behin
 | `databaseChange.ts` | The one `storage` change event: the listener set the database owner publishes to after a committed save or clear, and the shape every reader follows. Kept apart from `databaseStore.ts` so a listener does not pull the file-system code into its chunk. |
 | `sqliteIdbPersistence.ts` | IndexedDB persistence primitives (the fallback lane's file key, the write epoch), quota recovery and browser cache cleanup. |
 | `sqliteRowMappers.ts` | Row → domain mappers and numeric/enum sanitizers. |
+| `sqliteRowMappers/animalRows.ts` | Maps animal, photo, cage, breeding, care-log and show rows back into app records; moved out of `sqliteRowMappers.ts`. |
+| `sqliteRowMappers/crmRows.ts` | Maps client contact, waitlist entry and animal reservation rows back into app records; moved out of `sqliteRowMappers.ts`. |
+| `sqliteRowMappers/feedAndLedgerRows.ts` | Maps feed batch, feed allocation, ledger entry and processing log rows back into app records; moved out of `sqliteRowMappers.ts`. |
+| `sqliteRowMappers/judgeRows.ts` | Maps judge club, judge assignment and judge expense rows back into app records; moved out of `sqliteRowMappers.ts`. |
+| `sqliteRowMappers/recordRows.ts` | Maps youth project book, wool harvest, mileage log, journal entry and task rows back into app records; moved out of `sqliteRowMappers.ts`. |
+| `sqliteRowMappers/settingsRows.ts` | Maps the workspace settings row and species profile rows back into app records; moved out of `sqliteRowMappers.ts`. |
 | `sqliteRowWriters.ts` | Domain → row upsert writers. |
 | `sqliteMutationHelpers.ts` | Transaction envelope plus the generic batch-write and multi-row-delete shapes every write path shares. |
 | `sqliteSnapshotReaders.ts` | Reads every barn table back out of the in-memory database and rebuilds the domain snapshot. |

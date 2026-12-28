@@ -1,3 +1,13 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Shared styles and the typed dialog bindings used by the litter outcome dialog parts.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Shared Tailwind class strings, select-all focus helper and the `LitterOutcomeModalProps` `Pick<BreedingBindings, …>` slice used by `LitterOutcomeModal.tsx` and `LitterMilestonesPanel.tsx`.
+ */
+
 import { type FocusEvent } from 'react';
 import type { BreedingBindings } from '../useBreedingBindings';
 

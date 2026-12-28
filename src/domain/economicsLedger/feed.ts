@@ -2,6 +2,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
+ * PART 1 — FOR HUMANS: Works out how much each feed allocation cost from its batch's total cost and quantity.
  * PART 2 — FOR AI / DEVELOPERS: Feed allocation cost helpers.
  * Split unchanged out of `economicsLedger.ts`.
  */
