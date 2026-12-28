@@ -26,7 +26,7 @@ import {
   parseWorkspaceBackupSettings,
   parseWorkspaceBackupSpeciesProfiles,
 } from '../workspaceBackupParsing';
-import { describeUnknownBackupFields } from './shared';
+import { keepUnknownRawFields, safeId } from '../workspaceBackupParsing/shared';
 import { moveTransferSpeciesMemoToAnimalNote } from './speciesBackup';
 
 /**
@@ -116,17 +116,25 @@ export function parseWorkspaceBackupJsonWithStamp(
     judgeExpenses,
   };
   for (const key in snapshot) {
-    if (key !== 'settings') {
-      const rows = snapshot[key as keyof WorkspaceSnapshot] as { id: string }[];
-      const byId = new Map(rows.map((row) => [row.id, row]));
-      const duplicateIds = rows.length - byId.size;
-      if (duplicateIds) {
-        readWarnings.push(
-          `${duplicateIds} record id(s) appeared more than once ${key}`
-        );
+    if (key === 'settings') continue;
+    const rows = snapshot[key as keyof WorkspaceSnapshot] as { id: string }[];
+    const byId = new Map(rows.map((row) => [row.id, row]));
+    const rawKey = key === 'speciesProfiles' && !Array.isArray(raw[key]) ? 'speciesConfigs' : key;
+    const rawRows = raw[rawKey];
+    if (Array.isArray(rawRows)) {
+      for (const rawRow of rawRows) {
+        if (!rawRow || typeof rawRow !== 'object' || Array.isArray(rawRow)) continue;
+        const target =
+          byId.get(String((rawRow as { id?: unknown }).id ?? '')) ??
+          byId.get(safeId((rawRow as { id?: unknown }).id));
+        if (target) keepUnknownRawFields(target, rawRow as Record<string, unknown>);
       }
-      (snapshot as unknown as Record<string, unknown>)[key] = [...byId.values()];
     }
+    const duplicateIds = rows.length - byId.size;
+    if (duplicateIds) {
+      readWarnings.push(`${duplicateIds} record id(s) appeared more than once ${key}`);
+    }
+    (snapshot as unknown as Record<string, unknown>)[key] = [...byId.values()];
   }
   const countParentLinks = (rows: WorkspaceSnapshot['animals']): number =>
     rows.reduce((total, animal) => total + (animal.sireId ? 1 : 0) + (animal.damId ? 1 : 0), 0);
@@ -141,8 +149,6 @@ export function parseWorkspaceBackupJsonWithStamp(
     }
     readWarnings.push(...pedigreeWarnings);
   }
-  const unknownFieldWarning = describeUnknownBackupFields(raw, snapshot);
-  if (unknownFieldWarning) readWarnings.push(unknownFieldWarning);
   const transferShape = raw.transferShape === 'single-animal' ? 'single-animal' : null;
   // An Animal Transfer File carries the sender's species memo, which is their scratch pad. It
   // never lands in the receiver's species Memo Pad: it becomes a labeled note on the imported

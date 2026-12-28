@@ -31,6 +31,7 @@ import {
 import {
   NEWER_COPY_IN_ANOTHER_TAB_SENTENCE,
   keeperMessageError,
+  repairSchemaAndLog,
 } from './shared';
 
 export abstract class WebSqliteAdapterRecoverySync extends WebSqliteEntityWrites {
@@ -125,8 +126,9 @@ export abstract class WebSqliteAdapterRecoverySync extends WebSqliteEntityWrites
             reportObservedDatabaseUserVersion(reloadedVersion, SQLITE_SCHEMA_VERSION);
             if (reloadedVersion > SQLITE_SCHEMA_VERSION) {
               reportNewerDatabaseInOpenTab(reloadedVersion, SQLITE_SCHEMA_VERSION);
-            } else if (reloadedVersion < SQLITE_SCHEMA_VERSION) {
-              applySchemaMigrations(reloadedDb);
+            } else {
+              if (reloadedVersion < SQLITE_SCHEMA_VERSION) applySchemaMigrations(reloadedDb);
+              repairSchemaAndLog(reloadedDb);
             }
           } catch (reloadErr) {
             try { reloadedDb.close(); } catch { /* dropped either way */ }
