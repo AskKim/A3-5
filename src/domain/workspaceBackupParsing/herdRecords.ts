@@ -30,6 +30,7 @@ import {
   normalizeUltrasoundResult,
 } from '../models';
 import { mergeEnteredAnimalIdsWithResults, normalizeShowResults } from '../showResults';
+import { normalizeTaskZone } from '../taskZoneFilter';
 import {
   isSafeRecordKey,
   sanitizePlainText,
@@ -166,6 +167,7 @@ export function parseWorkspaceBackupHerdRecords(
         settings.defaultSpecies ||
         'Rabbit';
       const startDateIso = validIsoDateOrBlank(t.startDateIso);
+      const assigneeZone = normalizeTaskZone(t.assigneeZone);
       return {
         id: safeId(t.id),
         species: inferredSpecies,
@@ -180,6 +182,7 @@ export function parseWorkspaceBackupHerdRecords(
           typeof t.linkedBreedingId === 'string' && isSafeRecordKey(t.linkedBreedingId)
             ? t.linkedBreedingId
             : '',
+        ...(assigneeZone ? { assigneeZone } : {}),
         completed: Boolean(t.completed),
         createdAt: stampOrFileStamp(t.createdAt, ts),
         updatedAt: stampOrFileStamp(t.updatedAt, ts),

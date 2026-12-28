@@ -39,6 +39,7 @@ export const calendarRoute = {
       today={todayDateIso()}
       onBackToHub={() => navigate('dashboard')}
       onOpenShow={() => navigate('shows')}
+      onOpenTask={() => navigate('tasks')}
       onOpenTasks={() => navigate('tasks')}
       onOpenBreeding={() => navigate('breeding')}
       key={store.activeSpeciesData?.speciesProfile.name}

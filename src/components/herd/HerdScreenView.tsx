@@ -10,8 +10,8 @@
  * closes over the same callbacks.
  */
 
-import React, { type ComponentProps } from 'react';
-import { ChevronDown, ClipboardCheck, Plus, Search, Tag, X } from 'lucide-react';
+import React, { useMemo, type ComponentProps } from 'react';
+import { ChevronDown, ClipboardCheck, Plus, QrCode, Search, Tag, X } from 'lucide-react';
 import { AnimalProfileView } from './AnimalProfileView';
 import { SaveFailureNotice } from '../SaveFailureNotice';
 import { ModuleOwned } from '../ModuleOwned';
@@ -20,8 +20,11 @@ import { HerdBulkActionBar } from './HerdBulkActionBar';
 import { HerdSaleSheetModal } from './HerdSaleSheetModal';
 import { HerdListCard } from './HerdListCard';
 import { HerdOverlays } from './HerdOverlays';
+import { HerdSavedViewsBar } from './HerdSavedViewsBar';
+import { CompareTwoAnimalsModal } from './CompareTwoAnimalsModal';
 import { LegEntryButton } from './LegEntryButton';
 import { HERD_AGE_BRACKETS, HERD_NO_BREED_FILTER } from './herdSelectors';
+import { countThreeGenKnownSlots } from '../../domain/pedigreeCalculator';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 import { lazyNamedRoute } from '@utils/lazyRoute';
 import { buildPetBirthCertificateFileName, generatePetBirthCertificateHtml } from '../../domain/alternativeCertificates';
@@ -52,11 +55,35 @@ type BreedState = ReturnType<typeof import('./useHerdBreedFilters').useHerdBreed
 type FilterState = ReturnType<typeof import('./useHerdFilterState').useHerdFilterState>;
 type HerdActions = ReturnType<typeof import('../herdScreenStoreProps').bindHerdScreenActions>;
 
+export interface HerdScreenExtras {
+  herdViewsScope: string;
+  missingPhotoOnly: FilterState['missingPhotoOnly'];
+  setMissingPhotoOnly: FilterState['setMissingPhotoOnly'];
+  pendingPedigreeOnly: FilterState['pendingPedigreeOnly'];
+  setPendingPedigreeOnly: FilterState['setPendingPedigreeOnly'];
+  savedPresets: FilterState['savedPresets'];
+  activePresetId: FilterState['activePresetId'];
+  savedViewWarning: FilterState['savedViewWarning'];
+  saveCurrentAsPreset: FilterState['saveCurrentAsPreset'];
+  applyPreset: FilterState['applyPreset'];
+  deletePreset: FilterState['deletePreset'];
+  comparePair: [string, string] | null;
+  setComparePair: React.Dispatch<React.SetStateAction<[string, string] | null>>;
+  compareTriggerRef: React.MutableRefObject<HTMLButtonElement | null>;
+  qrScannerOpen: boolean;
+  setQrScannerOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  qrTriggerRef: React.MutableRefObject<HTMLButtonElement | null>;
+}
+
 const SHARED_CLASS_1 = 'min-h-11 max-w-full px-2 py-0.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-[11px] font-medium shrink-0';
 const SHARED_CLASS_2 = 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]';
 const SHARED_CLASS_3 = 'min-h-11 max-w-full px-3 py-2 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-medium shrink-0';
 const SHARED_CLASS_4 = 'hover:bg-[var(--workspace-subtle)]';
 const SHARED_CLASS_5 = 'w-4 h-4 text-[var(--workspace-sage)] shrink-0';
+
+const QrCardScannerModal = lazyNamedRoute<
+  ComponentProps<typeof import('../common/QrCardScannerModal')['QrCardScannerModal']>
+>(() => import('../common/QrCardScannerModal'), 'QrCardScannerModal', 'QR Card Scanner');
 
 const WoolHarvestPanel = lazyNamedRoute<
   ComponentProps<typeof import('../WoolHarvestPanel')['WoolHarvestPanel']>
@@ -98,7 +125,8 @@ export function renderHerdScreenView(
     filteredAnimals, breedScopedAnimals, herdBreeds, noBreedCount, breedGroupCount,
     breedChoiceLabel, ageCountByGroup, activeCount, cullCount, archivedOptionCount, maleCount,
     femaleCount, , , , forSaleCount, sampleCount, withdrawalCount,
-    needsAttentionCount, needsFixCount, conflictsCount, activeAnimal, activeAnimalLogs,
+    needsAttentionCount, needsFixCount, conflictsCount, missingPhotoCount, pendingPedigreeCount,
+    activeAnimal, activeAnimalLogs,
     activeAnimalWithdrawal, activeAnimalShowSummary, woolModuleVisible, activeAnimalWoolHarvests,
     eLegLightbox, setELegLightbox, closeELegLightbox, eLegLightboxRef, editingAnimalCareLogs,
     visibleCareLogCount, setVisibleCareLogCount, careLogSubmitLock, inlineAnimalLock, weightPoints,
@@ -169,12 +197,40 @@ export function renderHerdScreenView(
     onOpenHealthReference?: AnimalProfileViewDeps['onOpenHealthReference'];
     onOpenImportExportHub?: HerdOverlaysDeps['onOpenImportExportHub'];
   },
+  herdExtras: HerdScreenExtras,
 ) {
+  const {
+    herdViewsScope, missingPhotoOnly, setMissingPhotoOnly, pendingPedigreeOnly,
+    setPendingPedigreeOnly, savedPresets, activePresetId, savedViewWarning,
+    saveCurrentAsPreset, applyPreset, deletePreset,
+    comparePair, setComparePair, compareTriggerRef, qrScannerOpen, setQrScannerOpen, qrTriggerRef,
+  } = herdExtras;
+  const qrCodesEnabled = isAppRouteEnabled('qr-codes');
   const weightMeta = getWeightInputMeta(effectiveWeightUnit);
   const idLabels = getSpeciesIdentifierLabels(speciesProfile.name);
   // The species' identifier has one name in speech: the first term of its short label. "Ear Tattoo
   // / ID" is the header a printed table needs; a search sentence says "Ear Tattoo" once.
   const identifierSearchTerm = (idLabels.shortLabel.split('/')[0] ?? '').trim() || 'ID';
+  const filteredIds = useMemo(() => filteredAnimals.map((a) => a.id), [filteredAnimals]);
+  const pedigreeRouteEnabled = isAppRouteEnabled('pedigree');
+  const showPedigreeCompleteness = pedigreeRouteEnabled && settings.showShowBreederTerms !== false;
+  const pedigreeCompletenessCache = useMemo(
+    () => new Map<string, number>(),
+    [herdById, speciesProfile]
+  );
+  const pedigreeKnown3GenById = useMemo(() => {
+    if (!showPedigreeCompleteness) return undefined;
+    const map = new Map<string, number>();
+    for (const animal of visibleAnimals) {
+      let known = pedigreeCompletenessCache.get(animal.id);
+      if (known === undefined) {
+        known = countThreeGenKnownSlots(animal, herdById, speciesProfile).known;
+        pedigreeCompletenessCache.set(animal.id, known);
+      }
+      map.set(animal.id, known);
+    }
+    return map;
+  }, [showPedigreeCompleteness, visibleAnimals, herdById, speciesProfile, pedigreeCompletenessCache]);
 
   const startEditCareLog = (log: CareLog) => {
     setEditingCareLogId(log.id);
@@ -521,6 +577,7 @@ export function renderHerdScreenView(
             visibleCoiByAnimalId,
             weightMeta,
             weightPoints,
+            orderedAnimalIds: filteredIds,
           }}
         />
       ) : (
@@ -558,6 +615,17 @@ export function renderHerdScreenView(
                 )}
               </div>
             </div>
+
+            <HerdSavedViewsBar
+              scopeKey={herdViewsScope}
+              presets={savedPresets}
+              activePresetId={activePresetId}
+              currentQuery={query}
+              warning={savedViewWarning}
+              onSavePreset={saveCurrentAsPreset}
+              onApplyPreset={applyPreset}
+              onDeletePreset={deletePreset}
+            />
 
             <div className="max-sm:order-2 max-sm:gap-2 max-sm:p-0 w-full lg:w-auto flex flex-wrap items-center gap-2 p-0.5 sm:p-1 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)]">
                 <label htmlFor="herd-status-select" className="sr-only">
@@ -645,6 +713,44 @@ export function renderHerdScreenView(
                     {label}
                   </button>
                 ))}
+                {(missingPhotoCount > 0 || missingPhotoOnly) && (
+                  <button
+                    type="button"
+                    aria-pressed={missingPhotoOnly}
+                    onClick={() => setMissingPhotoOnly((prev) => !prev)}
+                    className={`min-h-11 px-2 py-0.5 rounded-lg text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 tabular-nums focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)] ${
+                      missingPhotoOnly
+                        ? SHARED_CLASS_2
+                        : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
+                    }`}
+                  >
+                    {`No Photo Yet (${missingPhotoCount})`}
+                  </button>
+                )}
+                {missingPhotoOnly && (
+                  <span aria-live="polite" className="sr-only">
+                    {`Showing ${filteredAnimals.length} ${filteredAnimals.length === 1 ? 'animal' : 'animals'} with no photo yet.`}
+                  </span>
+                )}
+                {(pendingPedigreeCount > 0 || pendingPedigreeOnly) && (
+                  <button
+                    type="button"
+                    aria-pressed={pendingPedigreeOnly}
+                    onClick={() => setPendingPedigreeOnly((prev) => !prev)}
+                    className={`min-h-11 px-2 py-0.5 rounded-lg text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 tabular-nums focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)] ${
+                      pendingPedigreeOnly
+                        ? SHARED_CLASS_2
+                        : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
+                    }`}
+                  >
+                    {`Pending Pedigree (${pendingPedigreeCount})`}
+                  </button>
+                )}
+                {pendingPedigreeOnly && (
+                  <span aria-live="polite" className="sr-only">
+                    {`Showing ${filteredAnimals.length} ${filteredAnimals.length === 1 ? 'animal' : 'animals'} waiting on a paper pedigree.`}
+                  </span>
+                )}
             </div>
 
             {/* Phone: sort/view controls sit above the list (order 3) alongside Add so keepers
@@ -822,6 +928,18 @@ export function renderHerdScreenView(
                 </button>
               )}
 
+              {qrCodesEnabled && (
+                <button
+                  ref={qrTriggerRef}
+                  type="button"
+                  onClick={() => setQrScannerOpen(true)}
+                  className="min-h-11 max-w-full px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center justify-center gap-1.5"
+                >
+                  <QrCode className={SHARED_CLASS_5} aria-hidden="true" />
+                  <span>Scan Card</span>
+                </button>
+              )}
+
               {/* The button belongs to the `e-legs` module, which is hidden today; one switch
                   turns on the E-Legs screen and this Herd door together. */}
               {onOpenELegs && (
@@ -885,6 +1003,10 @@ export function renderHerdScreenView(
             openSaleSheetPreview,
             onDeleteAnimalsBatch,
             setMigrationModalState,
+            onCompareTwo: (firstId, secondId, triggerEl) => {
+              compareTriggerRef.current = triggerEl ?? null;
+              setComparePair([firstId, secondId]);
+            },
             animals,
             weightUnit: effectiveWeightUnit,
             }}
@@ -901,6 +1023,7 @@ export function renderHerdScreenView(
             filteredAnimals,
             hasActiveHerdFilters,
             herdVirtual,
+            pedigreeKnown3GenById,
             photosByAnimalId,
             primaryPhotoByAnimalId,
             query,
@@ -999,6 +1122,36 @@ export function renderHerdScreenView(
             store,
         }}
       />
+
+      <CompareTwoAnimalsModal
+        open={comparePair !== null}
+        onClose={() => {
+          setComparePair(null);
+          queueMicrotask(() => compareTriggerRef.current?.focus());
+        }}
+        animalA={comparePair ? herdById.get(comparePair[0]) ?? null : null}
+        animalB={comparePair ? herdById.get(comparePair[1]) ?? null : null}
+        herdById={herdById}
+        photosByAnimalId={photosByAnimalId}
+        primaryPhotoByAnimalId={primaryPhotoByAnimalId}
+        effectiveWeightUnit={effectiveWeightUnit}
+        todayIso={todayDateIso()}
+        speciesProfile={speciesProfile}
+      />
+
+      {qrCodesEnabled && qrScannerOpen && (
+        <QrCardScannerModal
+          open={qrScannerOpen}
+          onClose={() => {
+            setQrScannerOpen(false);
+            queueMicrotask(() => qrTriggerRef.current?.focus());
+          }}
+          animals={animals}
+          cages={cages}
+          onSelectAnimal={(animalId) => store.setSelectedAnimalId(animalId)}
+        />
+      )}
+
       {saleSheetOpen && (
         <HerdSaleSheetModal
           snapshot={snapshot}

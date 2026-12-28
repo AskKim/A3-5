@@ -25,6 +25,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
 import { countOpenTasks, formatReadableDate, isTaskOpen, linkedAnimalStatusLabel, type TaskCategory, type TaskPriority, type WorkspaceSettings, type WorkspaceTask } from '../domain/models';
 import { selectOutdatedTasks } from '../domain/taskMaster';
+import { addLocalIsoDays, canSnoozeTask, listOverdueTasks } from '../domain/taskSnooze';
 import { BreedingTickSheetPrintButton } from './breeding/BreedingTickSheetPrintButton';
 import { TasksPrintButton } from './tasks/TasksPrintButton';
 import { TasksCsvImportCard } from './tasks/TasksCsvImportCard';
@@ -37,6 +38,19 @@ import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { useVirtualWindow } from '@utils/useVirtualWindow';
 import { useActionNotice } from '@utils/useActionNotice';
 import { localSaveNotice } from '../app/localSaveNotice';
+import { isAppRouteEnabled } from '../app/ModuleHider';
+import {
+  SEASONAL_TASK_PACKS,
+  planSeasonalPackTasks,
+  type SeasonalPackId,
+} from '../domain/seasonalTaskPacks';
+import {
+  collectDistinctZones,
+  filterTasksByZone,
+  normalizeTaskZone,
+  TASK_ZONE_ALL,
+  TASK_ZONE_UNASSIGNED,
+} from '../domain/taskZoneFilter';
 
 type TaskFilter = 'open' | 'done' | 'all';
 
@@ -207,6 +221,34 @@ export function TasksScreen({
   const [taskPriority, setTaskPriority] = useState<TaskPriority>('Normal');
   const [taskDueIso, setTaskDueIso, resetTaskDueIso] = useDefaultDateIso(todayIso);
   const [taskAnimalId, setTaskAnimalId] = useState('');
+  const [taskZone, setTaskZone] = useState('');
+  const [zoneFilter, setZoneFilter] = useState<string>(TASK_ZONE_ALL);
+
+  const distinctZones = useMemo(() => collectDistinctZones(tasks), [tasks]);
+  const hasUnassignedTasks = useMemo(
+    () => tasks.some((task) => !normalizeTaskZone(task.assigneeZone)),
+    [tasks]
+  );
+
+  useEffect(() => {
+    setZoneFilter(TASK_ZONE_ALL);
+  }, [speciesProfile.name]);
+
+  useEffect(() => {
+    if (distinctZones.length === 0) {
+      if (zoneFilter !== TASK_ZONE_ALL) setZoneFilter(TASK_ZONE_ALL);
+      return;
+    }
+    if (zoneFilter === TASK_ZONE_ALL) return;
+    if (zoneFilter === TASK_ZONE_UNASSIGNED) {
+      if (!hasUnassignedTasks) setZoneFilter(TASK_ZONE_ALL);
+      return;
+    }
+    const stillExists = distinctZones.some(
+      (zone) => zone.toLowerCase() === zoneFilter.toLowerCase()
+    );
+    if (!stillExists) setZoneFilter(TASK_ZONE_ALL);
+  }, [distinctZones, hasUnassignedTasks, zoneFilter]);
 
   const sorted = useMemo(
     () =>
@@ -221,8 +263,198 @@ export function TasksScreen({
   const [clearOverdueConfirmOpen, setClearOverdueConfirmOpen] = useState(false);
   const [clearOverdueBusy, setClearOverdueBusy] = useState(false);
   const [clearOverdueMessage, setClearOverdueMessage] = useState('');
+  const [seasonalMenuOpen, setSeasonalMenuOpen] = useState(false);
+  const [selectedPackId, setSelectedPackId] = useState<SeasonalPackId | null>(null);
+  const [seasonalBusy, setSeasonalBusy] = useState(false);
+  const [seasonalMessage, setSeasonalMessage] = useState('');
+  const seasonalBusyRef = useRef(false);
+  const seasonalCancelRef = useRef<HTMLButtonElement | null>(null);
+  const seasonalTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const showsEnabled = isAppRouteEnabled('shows');
+  const visibleSeasonalPacks = useMemo(
+    () =>
+      SEASONAL_TASK_PACKS.filter((pack) => pack.id !== 'show-season' || showsEnabled),
+    [showsEnabled]
+  );
+  const selectedSeasonalPack = useMemo(
+    () => visibleSeasonalPacks.find((pack) => pack.id === selectedPackId) ?? null,
+    [visibleSeasonalPacks, selectedPackId]
+  );
+  const seasonalPlan = useMemo(() => {
+    if (!selectedSeasonalPack) return null;
+    return planSeasonalPackTasks(
+      selectedSeasonalPack.id,
+      tasks,
+      speciesProfile.name,
+      todayIso
+    );
+  }, [selectedSeasonalPack, tasks, speciesProfile.name, todayIso]);
+
+  useEffect(() => {
+    if (!selectedSeasonalPack) return;
+    seasonalCancelRef.current?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        if (seasonalBusyRef.current) return;
+        event.preventDefault();
+        setSelectedPackId(null);
+        seasonalTriggerRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [selectedSeasonalPack]);
+
+  const confirmAddSeasonalPack = async () => {
+    if (!selectedSeasonalPack || !seasonalPlan || seasonalPlan.toCreate.length === 0) return;
+    if (seasonalBusyRef.current) return;
+    seasonalBusyRef.current = true;
+    setSeasonalBusy(true);
+    setSeasonalMessage('');
+    let okCount = 0;
+    const total = seasonalPlan.toCreate.length;
+    try {
+      for (const item of seasonalPlan.toCreate) {
+        try {
+          const ok = await onSaveTask({
+            species: item.species,
+            title: item.title,
+            category: item.category,
+            priority: item.priority,
+            dueDateIso: item.dueDateIso,
+            linkedAnimalId: '',
+            linkedAnimalName: '',
+            linkedBreedingId: '',
+            completed: false,
+          });
+          if (ok) okCount += 1;
+        } catch {
+          // Count as failed below; keep trying remaining items.
+        }
+      }
+      const failedCount = total - okCount;
+      if (failedCount === 0) {
+        const msg = `Added ${okCount} ${okCount === 1 ? 'task' : 'tasks'} from ${selectedSeasonalPack.label}.`;
+        setSeasonalMessage(msg);
+        actionNotice.showSuccess(localSaveNotice(msg));
+        setSelectedPackId(null);
+        requestAnimationFrame(() => seasonalTriggerRef.current?.focus());
+      } else {
+        const msg = `Added ${okCount} of ${total} tasks — ${failedCount} failed to save.`;
+        setSeasonalMessage(msg);
+        actionNotice.showError(msg);
+      }
+    } finally {
+      seasonalBusyRef.current = false;
+      setSeasonalBusy(false);
+    }
+  };
+  const [pushOverdueConfirmOpen, setPushOverdueConfirmOpen] = useState(false);
+  const [pushOverdueBusy, setPushOverdueBusy] = useState(false);
+  const [pushOverdueMessage, setPushOverdueMessage] = useState('');
+  const pushOverdueCancelRef = useRef<HTMLButtonElement | null>(null);
+  const pushOverdueTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const returnFocusToPushTriggerRef = useRef(false);
   const outdatedTasks = useMemo(() => selectOutdatedTasks(tasks, todayIso), [tasks, todayIso]);
+  const snoozableOverdueTasks = useMemo(
+    () => listOverdueTasks(tasks, todayIso),
+    [tasks, todayIso]
+  );
+  const tomorrowIso = useMemo(() => addLocalIsoDays(todayIso, 1), [todayIso]);
+  const tomorrowReadable = tomorrowIso ? formatReadableDate(tomorrowIso) : '';
   const outdatedLabel = `${outdatedTasks.length} overdue ${outdatedTasks.length === 1 ? 'task' : 'tasks'}`;
+  useEffect(() => {
+    if (pushOverdueConfirmOpen && snoozableOverdueTasks.length < 2) {
+      setPushOverdueConfirmOpen(false);
+    }
+  }, [pushOverdueConfirmOpen, snoozableOverdueTasks.length]);
+  useEffect(() => {
+    if (!pushOverdueConfirmOpen) {
+      if (returnFocusToPushTriggerRef.current) {
+        returnFocusToPushTriggerRef.current = false;
+        pushOverdueTriggerRef.current?.focus();
+      }
+      return;
+    }
+    pushOverdueCancelRef.current?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        returnFocusToPushTriggerRef.current = true;
+        setPushOverdueConfirmOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [pushOverdueConfirmOpen]);
+  const toTaskDraftWithDue = (task: WorkspaceTask, dueDateIso: string) => {
+    const assigneeZone = normalizeTaskZone(task.assigneeZone);
+    return {
+      id: task.id,
+      species: task.species,
+      title: task.title,
+      category: task.category,
+      priority: task.priority,
+      ...(task.startDateIso !== undefined ? { startDateIso: task.startDateIso } : {}),
+      dueDateIso,
+      linkedAnimalId: task.linkedAnimalId,
+      linkedAnimalName: task.linkedAnimalName,
+      linkedBreedingId: task.linkedBreedingId,
+      ...(assigneeZone ? { assigneeZone } : {}),
+      completed: task.completed,
+    };
+  };
+  const snoozeTask = async (task: WorkspaceTask, days: number) => {
+    if (busyTaskId !== null) return;
+    const nextDue = addLocalIsoDays(todayIso, days);
+    if (!nextDue) return;
+    setBusyTaskId(task.id);
+    setNoticeTaskId(task.id);
+    setPushOverdueMessage('');
+    try {
+      const ok = await onSaveTask(toTaskDraftWithDue(task, nextDue));
+      if (ok) {
+        const readable = formatReadableDate(nextDue);
+        actionNotice.showSuccess(localSaveNotice(`Moved ${task.title} to ${readable}.`));
+        setPushOverdueMessage(`Moved ${task.title} to ${readable}.`);
+      } else {
+        actionNotice.showError(`Could not move ${task.title}. Try again.`);
+      }
+    } catch {
+      // The failure is shown to the user in this panel's error message.
+      actionNotice.showError(`Could not move ${task.title}. Try again.`);
+    } finally {
+      setBusyTaskId(null);
+    }
+  };
+  const pushAllOverdueToTomorrow = async () => {
+    if (!tomorrowIso || snoozableOverdueTasks.length < 2 || pushOverdueBusy) return;
+    setPushOverdueBusy(true);
+    setPushOverdueMessage('');
+    const targets = [...snoozableOverdueTasks];
+    let moved = 0;
+    try {
+      for (const task of targets) {
+        const ok = await onSaveTask(toTaskDraftWithDue(task, tomorrowIso));
+        if (!ok) {
+          setPushOverdueMessage(
+            `Moved ${moved} of ${targets.length} tasks to ${tomorrowReadable}. Some could not be updated.`
+          );
+          return;
+        }
+        moved += 1;
+      }
+      setPushOverdueMessage(`Moved ${moved} tasks to ${tomorrowReadable}.`);
+    } catch {
+      // The failure is shown to the user in this panel's error message.
+      setPushOverdueMessage(
+        `Moved ${moved} of ${targets.length} tasks. Could not update the remaining tasks.`
+      );
+    } finally {
+      setPushOverdueBusy(false);
+      setPushOverdueConfirmOpen(false);
+    }
+  };
   const clearOverdueTasks = async () => {
     if (outdatedTasks.length === 0 || clearOverdueBusy) return;
     setClearOverdueBusy(true);
@@ -254,11 +486,15 @@ export function TasksScreen({
     const sortedIds = new Set(openSorted.map((task) => task.id));
     return [...openSorted, ...held.filter((task) => !sortedIds.has(task.id))];
   }, [sorted, heldDoneTasks, releasedDoneTaskIds, filter]);
-  const visible = displayTasks.filter((task) => {
+  const statusVisible = displayTasks.filter((task) => {
     if (filter === 'all') return true;
     if (filter === 'done') return !isTaskOpen(task);
     return isTaskOpen(task) || Boolean(heldDoneTasks[task.id]);
   });
+  const visible = useMemo(
+    () => filterTasksByZone(statusVisible, zoneFilter),
+    [statusVisible, zoneFilter]
+  );
   // BIG-HERD-1: a 200-animal herd carries hundreds of chores, so draw only the rows in view
   // against the page scroll instead of every row at once. Filter changes reset the window to the
   // top; each row's measured height keeps long wrapped titles from overlapping their neighbours.
@@ -267,7 +503,7 @@ export function TasksScreen({
     estimateSize: 92,
     overscan: 6,
     initialFallbackCount: 20,
-    resetKey: `${speciesProfile.name}::${filter}`,
+    resetKey: `${speciesProfile.name}::${filter}::${zoneFilter}`,
     scrollTarget: 'window',
   });
   const windowedTasks = useMemo(
@@ -325,7 +561,15 @@ export function TasksScreen({
   const inactiveLinkedOpenCount = sorted.filter(
     (task) => isTaskOpen(task) && Boolean(linkedStatusFor(task))
   ).length;
-  const filterLabel = FILTERS.find((entry) => entry.id === filter)?.label ?? '';
+  const baseFilterLabel = FILTERS.find((entry) => entry.id === filter)?.label ?? '';
+  const canonicalZoneLabel =
+    distinctZones.find((zone) => zone.toLowerCase() === zoneFilter.toLowerCase()) ?? zoneFilter;
+  const filterLabel =
+    zoneFilter === TASK_ZONE_ALL
+      ? baseFilterLabel
+      : zoneFilter === TASK_ZONE_UNASSIGNED
+        ? `${baseFilterLabel} · Zone: Unassigned`
+        : `${baseFilterLabel} · Zone: ${canonicalZoneLabel}`;
   // The paper copy keeps the rows the screen shows, with any ticked row still held for its Undo.
   const printableTasks = visible.map((task) => heldDoneTasks[task.id] ?? task);
 
@@ -448,6 +692,7 @@ export function TasksScreen({
     setTaskPriority(task.priority);
     setTaskDueIso(task.dueDateIso || '');
     setTaskAnimalId(task.linkedAnimalId || '');
+    setTaskZone(normalizeTaskZone(task.assigneeZone) ?? '');
     setShowForm(true);
   };
 
@@ -458,6 +703,7 @@ export function TasksScreen({
       setTaskTitleError(true);
       return;
     }
+    const normalizedZone = normalizeTaskZone(taskZone);
     void submitLock.runLocked(async () => {
       const editingTask = editingTaskRef.current;
       const linked = taskAnimalId
@@ -479,6 +725,7 @@ export function TasksScreen({
               linkedAnimalId: linked?.id || '',
               linkedAnimalName: linked?.name || '',
               linkedBreedingId: editingTask.linkedBreedingId,
+              assigneeZone: normalizedZone,
               completed: editingTask.completed,
             }
           : {
@@ -490,6 +737,7 @@ export function TasksScreen({
               linkedAnimalId: linked?.id || '',
               linkedAnimalName: linked?.name || '',
               linkedBreedingId: '',
+              ...(normalizedZone ? { assigneeZone: normalizedZone } : {}),
               completed: false,
             }
       );
@@ -497,6 +745,7 @@ export function TasksScreen({
         if (!editingTask) {
           setTaskTitle('');
           setTaskAnimalId('');
+          setTaskZone('');
           resetTaskDueIso();
         }
         closeTaskForm();
@@ -575,6 +824,22 @@ export function TasksScreen({
           Clear outdated and overdue tasks
         </button>
         <button
+          ref={seasonalTriggerRef}
+          type="button"
+          disabled={seasonalBusy}
+          aria-expanded={seasonalMenuOpen}
+          onClick={() => {
+            setSeasonalMenuOpen((prev) => {
+              const next = !prev;
+              if (!next) setSelectedPackId(null);
+              return next;
+            });
+          }}
+          className="min-h-11 px-3 py-1 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-semibold text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] disabled:opacity-50"
+        >
+          Seasonal Checklists
+        </button>
+        <button
           type="button"
           ref={addTaskButtonRef}
           onClick={() => {
@@ -585,6 +850,7 @@ export function TasksScreen({
             setEditingTaskId(null);
             setTaskTitle('');
             setTaskAnimalId('');
+            setTaskZone('');
             resetTaskDueIso();
             setShowForm(true);
           }}
@@ -593,6 +859,228 @@ export function TasksScreen({
           {showForm ? 'Cancel' : 'Add Task'}
         </button>
       </div>
+
+      {distinctZones.length > 0 && (
+        <div
+          role="group"
+          aria-label="Filter tasks by zone or person"
+          className="flex flex-wrap items-center gap-2"
+        >
+          <button
+            type="button"
+            aria-pressed={zoneFilter === TASK_ZONE_ALL}
+            onClick={() => setZoneFilter(TASK_ZONE_ALL)}
+            className={`min-h-11 px-3 py-1 rounded-xl border text-xs font-semibold inline-flex items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)] ${
+              zoneFilter === TASK_ZONE_ALL
+                ? 'border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] text-[var(--workspace-ink)]'
+                : 'border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[var(--workspace-muted)] hover:bg-[var(--workspace-subtle)]'
+            }`}
+          >
+            All zones
+          </button>
+          {distinctZones.map((zone) => {
+            const selected = zoneFilter.toLowerCase() === zone.toLowerCase();
+            return (
+              <button
+                key={zone.toLowerCase()}
+                type="button"
+                aria-pressed={selected}
+                onClick={() => setZoneFilter(selected ? TASK_ZONE_ALL : zone)}
+                className={`min-h-11 px-3 py-1 rounded-xl border text-xs font-semibold inline-flex items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)] ${
+                  selected
+                    ? 'border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] text-[var(--workspace-ink)]'
+                    : 'border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[var(--workspace-muted)] hover:bg-[var(--workspace-subtle)]'
+                }`}
+              >
+                {zone}
+              </button>
+            );
+          })}
+          {hasUnassignedTasks && (
+            <button
+              type="button"
+              aria-pressed={zoneFilter === TASK_ZONE_UNASSIGNED}
+              onClick={() =>
+                setZoneFilter(zoneFilter === TASK_ZONE_UNASSIGNED ? TASK_ZONE_ALL : TASK_ZONE_UNASSIGNED)
+              }
+              className={`min-h-11 px-3 py-1 rounded-xl border text-xs font-semibold inline-flex items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)] ${
+                zoneFilter === TASK_ZONE_UNASSIGNED
+                  ? 'border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] text-[var(--workspace-ink)]'
+                  : 'border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[var(--workspace-muted)] hover:bg-[var(--workspace-subtle)]'
+              }`}
+            >
+              Unassigned
+            </button>
+          )}
+        </div>
+      )}
+
+      {seasonalMenuOpen && (
+        <div className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-3 space-y-2.5">
+          <div className="text-xs font-semibold text-[var(--workspace-ink)]">
+            Choose a seasonal barn checklist to preview
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {visibleSeasonalPacks.map((pack) => {
+              const selected = selectedPackId === pack.id;
+              return (
+                <button
+                  key={pack.id}
+                  type="button"
+                  aria-pressed={selected}
+                  disabled={seasonalBusy}
+                  onClick={() => {
+                    setSeasonalMessage('');
+                    setSelectedPackId(selected ? null : pack.id);
+                  }}
+                  className={`min-h-11 px-3 py-1.5 rounded-xl border text-xs font-semibold transition-colors disabled:opacity-50 ${
+                    selected
+                      ? 'border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] text-[var(--workspace-ink)]'
+                      : 'border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)]'
+                  }`}
+                >
+                  {pack.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {selectedSeasonalPack && seasonalPlan && (
+            <div
+              role="region"
+              aria-label="Seasonal checklist preview"
+              className="rounded-xl border border-[var(--workspace-sage)]/60 bg-[var(--workspace-canvas)] p-3 space-y-2"
+            >
+              <div>
+                <div className="text-xs font-semibold text-[var(--workspace-ink)]">
+                  {selectedSeasonalPack.label}
+                </div>
+                <p className="text-[11px] text-[var(--workspace-muted)]">
+                  {selectedSeasonalPack.description}
+                </p>
+              </div>
+              {seasonalPlan.toCreate.length > 0 ? (
+                <div className="space-y-1">
+                  <div className="text-[11px] font-semibold text-[var(--workspace-ink)]">
+                    To add ({seasonalPlan.toCreate.length})
+                  </div>
+                  <ul className="list-disc pl-5 text-xs text-[var(--workspace-ink)] space-y-0.5">
+                    {seasonalPlan.toCreate.map((item) => (
+                      <li key={item.title}>
+                        {item.title} — {item.category}, {item.priority}
+                        {item.dueDateIso ? `, due ${formatReadableDate(item.dueDateIso)}` : ''}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : (
+                <p className="text-xs text-[var(--workspace-muted)]">
+                  Every chore in this checklist already exists as an open task for {speciesProfile.name}.
+                </p>
+              )}
+              {seasonalPlan.skippedTitles.length > 0 && (
+                <div className="space-y-1">
+                  <div className="text-[11px] font-semibold text-[var(--workspace-muted)]">
+                    Skipped open duplicates ({seasonalPlan.skippedTitles.length})
+                  </div>
+                  <ul className="list-disc pl-5 text-[11px] text-[var(--workspace-muted)] space-y-0.5">
+                    {seasonalPlan.skippedTitles.map((title) => (
+                      <li key={title}>{title}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              <div className="flex flex-wrap gap-2 pt-1">
+                <button
+                  type="button"
+                  disabled={seasonalPlan.toCreate.length === 0 || seasonalBusy}
+                  onClick={() => void confirmAddSeasonalPack()}
+                  className="min-h-11 px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold disabled:opacity-50"
+                >
+                  {seasonalBusy
+                    ? 'Adding…'
+                    : `Add ${seasonalPlan.toCreate.length} ${seasonalPlan.toCreate.length === 1 ? 'task' : 'tasks'}`}
+                </button>
+                <button
+                  ref={seasonalCancelRef}
+                  type="button"
+                  disabled={seasonalBusy}
+                  onClick={() => {
+                    setSelectedPackId(null);
+                    seasonalTriggerRef.current?.focus();
+                  }}
+                  className="min-h-11 px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-semibold disabled:opacity-50"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {seasonalMessage && (
+        <p role="status" aria-live="polite" className="text-xs font-medium text-[var(--workspace-ink)]">
+          {seasonalMessage}
+        </p>
+      )}
+
+      {snoozableOverdueTasks.length >= 2 && tomorrowIso && (
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            ref={pushOverdueTriggerRef}
+            type="button"
+            onClick={() => setPushOverdueConfirmOpen(true)}
+            disabled={pushOverdueBusy}
+            className="min-h-11 px-3 py-1.5 rounded-xl border border-[var(--workspace-sage)] bg-[var(--workspace-surface)] text-xs font-semibold text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] disabled:opacity-50"
+          >
+            Push all overdue to Tomorrow ({snoozableOverdueTasks.length})
+          </button>
+        </div>
+      )}
+
+      {pushOverdueConfirmOpen && snoozableOverdueTasks.length >= 2 && tomorrowIso && (
+        <div
+          role="region"
+          aria-label="Confirm push overdue tasks to tomorrow"
+          className="rounded-xl border border-[var(--workspace-sage)]/60 bg-[var(--workspace-canvas)] p-3 space-y-2"
+        >
+          <p className="text-xs font-semibold text-[var(--workspace-ink)]">
+            {`Move ${snoozableOverdueTasks.length} overdue tasks to ${tomorrowReadable}?`}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => void pushAllOverdueToTomorrow()}
+              disabled={pushOverdueBusy}
+              className="min-h-11 px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold disabled:opacity-60"
+            >
+              {pushOverdueBusy ? 'Moving…' : `Move ${snoozableOverdueTasks.length} tasks`}
+            </button>
+            <button
+              ref={pushOverdueCancelRef}
+              type="button"
+              onClick={() => {
+                returnFocusToPushTriggerRef.current = true;
+                setPushOverdueConfirmOpen(false);
+              }}
+              className="min-h-11 px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-semibold"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
+
+      {pushOverdueMessage && (
+        <p
+          role="status"
+          aria-live="polite"
+          className="text-xs font-medium text-[var(--workspace-sage)]"
+        >
+          {pushOverdueMessage}
+        </p>
+      )}
 
       {clearOverdueConfirmOpen && (
         <div
@@ -658,6 +1146,9 @@ export function TasksScreen({
           setTaskDueIso={setTaskDueIso}
           taskAnimalId={taskAnimalId}
           setTaskAnimalId={setTaskAnimalId}
+          assigneeZone={taskZone}
+          setAssigneeZone={setTaskZone}
+          zoneSuggestions={distinctZones}
           submitTask={submitTaskForm}
           isSubmitting={isSubmitting}
           onCancel={closeTaskForm}
@@ -745,6 +1236,14 @@ export function TasksScreen({
                   <span className="px-1.5 py-0.5 rounded bg-[var(--workspace-subtle)] border border-[var(--workspace-border)]">
                     {task.category}
                   </span>
+                  {(() => {
+                    const zoneLabel = normalizeTaskZone(task.assigneeZone);
+                    return zoneLabel ? (
+                      <span className="px-1.5 py-0.5 rounded bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-muted)]">
+                        {zoneLabel}
+                      </span>
+                    ) : null;
+                  })()}
                   {task.priority !== 'Normal' && (
                     <span
                       className={`px-1.5 py-0.5 rounded border font-semibold ${
@@ -785,6 +1284,26 @@ export function TasksScreen({
                     </span>
                   )}
                 </div>
+                {canSnoozeTask(task, todayIso) && (
+                  <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                    {([
+                      [1, 'Tomorrow', 'to tomorrow'],
+                      [3, '+3d', '+3 days'],
+                      [7, '+1 wk', '+1 week'],
+                    ] as const).map(([days, label, spoken]) => (
+                      <button
+                        key={label}
+                        type="button"
+                        disabled={busyTaskId !== null || pushOverdueBusy}
+                        onClick={() => void snoozeTask(task, days)}
+                        aria-label={`Snooze ${task.title} ${spoken}`}
+                        className="min-h-11 min-w-11 px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[11px] font-semibold hover:bg-[var(--workspace-subtle)] disabled:opacity-50"
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                )}
                 <ActionNotice
                   notice={noticeTaskId === task.id ? actionNotice.notice : null}
                   onDismiss={actionNotice.dismiss}

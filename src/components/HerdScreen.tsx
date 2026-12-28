@@ -10,8 +10,11 @@
  * Strictly shows ONLY animals where `animal.species === activeData.speciesProfile.name`.
  */
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useHerdFilterState } from './herd/useHerdFilterState';
+import { isAppRouteEnabled } from '../app/ModuleHider';
+import { evaluateSetupState } from '../domain/onboarding';
+import { resolveSavedViewsScope } from '../domain/savedViews';
 import { useHerdBreedFilters } from './herd/useHerdBreedFilters';
 import { useHerdCareLogForm } from './herd/useHerdCareLogForm';
 import { useHerdPrintState } from './herd/useHerdPrintState';
@@ -72,6 +75,10 @@ export function HerdScreen({
     shows,
     woolHarvests = [],
   } = activeData;
+  const [comparePair, setComparePair] = useState<[string, string] | null>(null);
+  const compareTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const [qrScannerOpen, setQrScannerOpen] = useState(false);
+  const qrTriggerRef = useRef<HTMLButtonElement | null>(null);
 
   // The species' herd view setting: every breed in one list, or a breed picker that opens already
   // sorted by breed. The Bench and the other screens keep their own behavior until this is proven.
@@ -86,7 +93,10 @@ export function HerdScreen({
 
   // A workspace that holds only sample records opens on the live herd: the sample data ships
   // archived ancestors and opening on `all` would show them before the keeper's own records.
-  useMemo(() => 0, []);
+  const sampleOnlyWorkspace = useMemo(() => {
+    const setup = evaluateSetupState(snapshot);
+    return setup.sampleRecordCount > 0 && setup.realRecordCount === 0;
+  }, [snapshot]);
   const speciesSampleRecordCount = useMemo(
     () => countSpeciesTestingRecords(snapshot, speciesProfile.name),
     [snapshot, speciesProfile.name]
@@ -98,11 +108,14 @@ export function HerdScreen({
     [snapshot.animals]
   );
   const isSampleAnimal = (animal: { id: string }) => sampleManagedIds.has(animal.id);
+  const herdViewsScope = resolveSavedViewsScope(speciesProfile.name, sampleOnlyWorkspace);
   const {
     query, setQuery, statusFilter, setStatusFilter, filterKey, setFilterKey, sortBy, setSortBy,
-    carrierFilterMode, setCarrierFilterMode, carrierTraitQuery, setCarrierTraitQuery, checkedIds,
+    carrierFilterMode, setCarrierFilterMode, carrierTraitQuery, setCarrierTraitQuery,
+    missingPhotoOnly, setMissingPhotoOnly, pendingPedigreeOnly, setPendingPedigreeOnly, checkedIds,
     setCheckedIds, confirmBatchDelete, setConfirmBatchDelete,
-  } = useHerdFilterState('all', herdViewMode === 'by-breed' ? 'breed' : 'default');
+    savedPresets, activePresetId, savedViewWarning, saveCurrentAsPreset, applyPreset, deletePreset,
+  } = useHerdFilterState('all', herdViewMode === 'by-breed' ? 'breed' : 'default', herdViewsScope);
   const [migrationModalState, setMigrationModalState] = useState<{
     mode: 'single' | 'multi-select';
     animalIds: string[];
@@ -117,6 +130,8 @@ export function HerdScreen({
     printState[27](false);
     setCarrierFilterMode('all');
     setCarrierTraitQuery('');
+    setMissingPhotoOnly(false);
+    setPendingPedigreeOnly(false);
     setBreedFilter('');
     setSexFilter('all');
     setAgeFilter('all');
@@ -131,6 +146,8 @@ export function HerdScreen({
     setAgeFilter('all');
     setCarrierFilterMode('all');
     setCarrierTraitQuery('');
+    setMissingPhotoOnly(false);
+    setPendingPedigreeOnly(false);
     setQuery('');
     setBreedMenuOpen(false);
   };
@@ -142,7 +159,9 @@ export function HerdScreen({
     sexFilter !== 'all' ||
     ageFilter !== 'all' ||
     carrierFilterMode !== 'all' ||
-    carrierTraitQuery.trim().length > 0;
+    carrierTraitQuery.trim().length > 0 ||
+    missingPhotoOnly ||
+    pendingPedigreeOnly;
 
   useEffect(() => {
     if (speciesSampleRecordCount === 0 && filterKey === 'Sample') setFilterKey('all');
@@ -207,7 +226,7 @@ export function HerdScreen({
   const careLogForm = useHerdCareLogForm(effectiveWeightUnit);
 
   const viewData = useHerdViewData(
-    careLogs, shows, woolHarvests, animals, herdById, coiByAnimalId, conflictsByAnimalId, sampleManagedIds, speciesProfile, statusFilter, filterKey, sortBy, breedFilter, sexFilter, ageFilter, query, carrierFilterMode, carrierTraitQuery, herdViewMode, setBreedMenuOpen, selectedAnimalId, interaction[0], checkedIds, confirmBatchDelete, isConstrainedDevice, setCheckedIds, setConfirmBatchDelete,     careLogForm[0], careLogForm[1], careLogForm[35], careLogForm[3]
+    careLogs, shows, woolHarvests, animals, herdById, coiByAnimalId, photosByAnimalId, conflictsByAnimalId, sampleManagedIds, speciesProfile, statusFilter, filterKey, sortBy, breedFilter, sexFilter, ageFilter, query, carrierFilterMode, carrierTraitQuery, missingPhotoOnly, pendingPedigreeOnly, herdViewMode, setBreedMenuOpen, selectedAnimalId, interaction[0], checkedIds, confirmBatchDelete, isConstrainedDevice, setCheckedIds, setConfirmBatchDelete, careLogForm[0], careLogForm[1], careLogForm[35], careLogForm[3]
   );
   const [saleSheetOpen, setSaleSheetOpen] = useState(false);
   return renderHerdScreenView(
@@ -260,5 +279,24 @@ export function HerdScreen({
     hasActiveHerdFilters,
     resetHerdFilters,
     viewProps,
+    {
+      herdViewsScope,
+      missingPhotoOnly,
+      setMissingPhotoOnly,
+      pendingPedigreeOnly,
+      setPendingPedigreeOnly,
+      savedPresets,
+      activePresetId,
+      savedViewWarning,
+      saveCurrentAsPreset,
+      applyPreset,
+      deletePreset,
+      comparePair,
+      setComparePair,
+      compareTriggerRef,
+      qrScannerOpen,
+      setQrScannerOpen,
+      qrTriggerRef,
+    },
   );
 }

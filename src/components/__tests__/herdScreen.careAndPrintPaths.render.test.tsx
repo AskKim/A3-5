@@ -106,7 +106,7 @@ afterEach(() => {
 describe('HerdScreen care log, breed menu and print previews', () => {
   it('edits the care log from the animal page and saves the updated entry', async () => {
     const { updateCareLog } = renderHerd({ selectedAnimalId: willow.id });
-    expect(screen.getByText('Deworming')).toBeTruthy();
+    expect(screen.getAllByText('Deworming').length).toBeGreaterThan(0);
 
     fireEvent.click(screen.getByRole('button', { name: /Edit Health \/ Vet entry from/ }));
     const title = screen.getByDisplayValue('Deworming');

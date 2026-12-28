@@ -10,6 +10,7 @@
  */
 import { Suspense } from 'react';
 import { HerdCareJournal } from '../HerdCareJournal';
+import { AnimalTimelineSection } from '../AnimalTimelineSection';
 import { ModuleOwned } from '../../ModuleOwned';
 import type { AnimalProfileViewDeps } from './types';
 import { CLASSES } from './classes';
@@ -75,6 +76,14 @@ export function renderAnimalProfileCare(
       onDeleteCareLog={deps.onDeleteCareLog}
       onCompareGrowthForAnimals={store.openGrowthCompareForAnimals}
       onOpenHealthReference={deps.onOpenHealthReference}
+    />
+
+    {/* Chronological Lifetime Highlights Timeline (WO-43) */}
+    <AnimalTimelineSection
+      animal={activeAnimal}
+      careLogs={deps.activeAnimalLogs}
+      breedings={deps.breedings}
+      weightUnit={effectiveWeightUnit}
     />
 
     {/* Wool / Fiber Harvests & IAGARB Angora Evaluation */}

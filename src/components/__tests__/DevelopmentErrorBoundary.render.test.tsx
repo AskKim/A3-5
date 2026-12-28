@@ -12,7 +12,7 @@
  * crash-log export success and failure feedback.
  */
 
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ReactNode } from 'react';
 
@@ -65,7 +65,7 @@ function MaybeBoom(): ReactNode {
   return <p>developer panel ready</p>;
 }
 
-function renderBoundary() {
+async function renderBoundary() {
   const onExitToSettings = vi.fn();
   const onExitToHome = vi.fn();
   const view = render(
@@ -76,6 +76,9 @@ function renderBoundary() {
       <MaybeBoom />
     </DevelopmentErrorBoundary>
   );
+  await act(async () => {
+    await import('../DevelopmentErrorBoundaryImpl');
+  });
   return { ...view, onExitToSettings, onExitToHome };
 }
 
@@ -89,16 +92,16 @@ afterEach(() => {
 });
 
 describe('DevelopmentErrorBoundary', () => {
-  it('renders its children while nothing has failed', () => {
-    renderBoundary();
+  it('renders its children while nothing has failed', async () => {
+    await renderBoundary();
     expect(screen.getByText('developer panel ready')).toBeTruthy();
     expect(diagnostics.recordReactCrash).not.toHaveBeenCalled();
   });
 
-  it('traps a child fault, records it and shows the recovery screen', () => {
+  it('traps a child fault, records it and shows the recovery screen', async () => {
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     shouldThrow = true;
-    renderBoundary();
+    await renderBoundary();
 
     expect(screen.getByRole('alert')).toBeTruthy();
     expect(screen.getByText('kaboom in developer tools')).toBeTruthy();
@@ -108,7 +111,7 @@ describe('DevelopmentErrorBoundary', () => {
     consoleError.mockRestore();
   });
 
-  it('passes a route chunk update failure to the outer refresh notice instead of the crash panel', () => {
+  it('passes a route chunk update failure to the outer refresh notice instead of the crash panel', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const onReactCrash = vi.fn();
     configureLazyRouteDefaults({ onReactCrash });
@@ -116,13 +119,16 @@ describe('DevelopmentErrorBoundary', () => {
       throw new RouteChunkError('Admin', 'AdminScreen-uVPd_qko.js', true);
     };
 
-    render(
-      <RouteErrorBoundary routeLabel="Admin" routeKey="admin">
-        <DevelopmentErrorBoundary onExitToSettings={vi.fn()} onExitToHome={vi.fn()}>
-          <MissingAdminChunk />
-        </DevelopmentErrorBoundary>
-      </RouteErrorBoundary>
-    );
+    await act(async () => {
+      render(
+        <RouteErrorBoundary routeLabel="Admin" routeKey="admin">
+          <DevelopmentErrorBoundary onExitToSettings={vi.fn()} onExitToHome={vi.fn()}>
+            <MissingAdminChunk />
+          </DevelopmentErrorBoundary>
+        </RouteErrorBoundary>
+      );
+      await import('../DevelopmentErrorBoundaryImpl');
+    });
 
     expect(screen.getByRole('status')).toBeTruthy();
     expect(screen.getByText(/Admin could not open/i)).toBeTruthy();
@@ -133,10 +139,10 @@ describe('DevelopmentErrorBoundary', () => {
     expect(onReactCrash).not.toHaveBeenCalled();
   });
 
-  it('toggles the technical stack trace and exits to settings or home', () => {
+  it('toggles the technical stack trace and exits to settings or home', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     shouldThrow = true;
-    const harness = renderBoundary();
+    const harness = await renderBoundary();
 
     fireEvent.click(screen.getByRole('button', { name: /Show Technical Stack Trace/ }));
     expect(screen.getByRole('button', { name: /Hide Technical Stack Trace/ })).toBeTruthy();
@@ -148,10 +154,10 @@ describe('DevelopmentErrorBoundary', () => {
     expect(harness.onExitToHome).toHaveBeenCalledTimes(1);
   });
 
-  it('retries the panel and renders the children again once the fault is gone', () => {
+  it('retries the panel and renders the children again once the fault is gone', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     shouldThrow = true;
-    renderBoundary();
+    await renderBoundary();
 
     shouldThrow = false;
     fireEvent.click(screen.getByRole('button', { name: /Retry Developer Panel/ }));
@@ -163,7 +169,7 @@ describe('DevelopmentErrorBoundary', () => {
   it('downloads the crash log through webFileActions and reports the entry count', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     shouldThrow = true;
-    renderBoundary();
+    await renderBoundary();
 
     fireEvent.click(screen.getByRole('button', { name: /Download Crash Logs/ }));
 
@@ -193,7 +199,7 @@ describe('DevelopmentErrorBoundary', () => {
   it('CRASH-REPORT-6: puts the typed keeper action in the Developer crash TXT report', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     shouldThrow = true;
-    renderBoundary();
+    await renderBoundary();
 
     const actionBox = await screen.findByLabelText(/What were you doing\?/i);
     expect(screen.getByText(/Optional\. Type what you did\. It goes in the report\./)).toBeTruthy();

@@ -31,6 +31,7 @@ import {
   localDayIso,
 } from '../../domain/models';
 import {
+  AlertTriangle,
   Edit3,
   Flag,
   Package,
@@ -66,6 +67,7 @@ type FeedLedgerInventoryTabProps = Pick<
   | 'setBatchFilter'
   | 'setBatchSearch'
   | 'setConfirmDeleteBatchId'
+  | 'setExposureModalBatch'
   | 'setLightboxBatch'
   | 'setRecallEditBatchId'
   | 'setRecallNoteDraft'
@@ -100,6 +102,7 @@ export function FeedLedgerInventoryTab({
   setBatchFilter,
   setBatchSearch,
   setConfirmDeleteBatchId,
+  setExposureModalBatch,
   setLightboxBatch,
   setRecallEditBatchId,
   setRecallNoteDraft,
@@ -212,8 +215,9 @@ export function FeedLedgerInventoryTab({
                             {[batch.brand, batch.productName].filter(Boolean).join(' · ') || 'Feed Batch'}
                           </h2>
                           {batch.recallFlagged && (
-                            <span className="px-2 py-0.5 rounded-md bg-[var(--workspace-danger)] text-white text-[10.5px] font-semibold">
-                              RECALL WATCH
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[var(--workspace-danger)] text-white text-[10.5px] font-semibold">
+                              <AlertTriangle className="w-3 h-3" aria-hidden="true" />
+                              RECALLED
                             </span>
                           )}
                           {lowStock && (
@@ -388,14 +392,24 @@ export function FeedLedgerInventoryTab({
                           Log Intake
                         </button>
                         {batch.recallFlagged ? (
-                          <button
-                            type="button"
-                            disabled={rowActionLock.isKeyLocked(`recall:${batch.id}`)}
-                            onClick={() => void handleSaveRecallFlag(batch, false, '')}
-                            className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] disabled:opacity-50"
-                          >
-                            Clear Recall Flag
-                          </button>
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => setExposureModalBatch(batch)}
+                              className="min-h-11 px-3 py-1.5 rounded-lg border border-[var(--workspace-danger)] bg-[var(--workspace-terracotta-tint)] text-xs font-semibold text-[var(--workspace-danger)] hover:opacity-90 inline-flex items-center gap-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)]"
+                            >
+                              <AlertTriangle className="w-3.5 h-3.5" aria-hidden="true" />
+                              View Impact List
+                            </button>
+                            <button
+                              type="button"
+                              disabled={rowActionLock.isKeyLocked(`recall:${batch.id}`)}
+                              onClick={() => void handleSaveRecallFlag(batch, false, '')}
+                              className="min-h-11 px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] disabled:opacity-50"
+                            >
+                              Clear Recall Flag
+                            </button>
+                          </>
                         ) : (
                           <button
                             type="button"

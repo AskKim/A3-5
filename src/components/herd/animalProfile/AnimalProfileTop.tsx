@@ -9,7 +9,7 @@
  * `src/components/herd/animalProfile/AnimalProfileTop.tsx`.
  */
 import React from 'react';
-import { AlertCircle, AlertTriangle, Archive, ArchiveRestore, ArrowRightLeft, CheckCircle2, Edit3, RotateCcw, ShieldAlert } from 'lucide-react';
+import { AlertCircle, AlertTriangle, Archive, ArchiveRestore, ArrowRightLeft, CheckCircle2, ChevronLeft, ChevronRight, Edit3, RotateCcw, ShieldAlert } from 'lucide-react';
 import { BackControl } from '../../BackControl';
 import { SaveFailureNotice } from '../../SaveFailureNotice';
 import { doesAnimalNeedAttention, formatIsoDateForDisplay, formatReadableDate, formatSexForSpecies, isAnimalArchived } from '../../../domain/models';
@@ -48,7 +48,10 @@ export function renderAnimalProfileTop(
   inlineAnimalLock: AnimalProfileViewDeps['inlineAnimalLock'],
   onSaveAnimal: AnimalProfileViewDeps['onSaveAnimal'],
   setEditingAnimal: AnimalProfileViewDeps['setEditingAnimal'],
-  setShowAnimalModal: AnimalProfileViewDeps['setShowAnimalModal']
+  setShowAnimalModal: AnimalProfileViewDeps['setShowAnimalModal'],
+  showAdjacentNav: boolean,
+  adjacentNav: { prevId: string | null; nextId: string | null; index: number; total: number },
+  onNavigateAdjacent: (targetId: string | null) => void
 ) {
   const { activeAnimalWithdrawal, idLabels, onIgnoreConflicts, onRestoreConflictAlert } = deps;
   return (
@@ -56,6 +59,37 @@ export function renderAnimalProfileTop(
   {/* One shared top row: Back top-left, with the two record moves beside it on a phone. */}
   <div className="flex flex-wrap items-center gap-3">
     <BackControl onBack={() => store.setSelectedAnimalId(null)} />
+    {showAdjacentNav && (
+      <div
+        role="group"
+        aria-label="Step between animals"
+        className="inline-flex items-center gap-1 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-0.5"
+      >
+        <button
+          type="button"
+          aria-label="Previous animal"
+          disabled={!adjacentNav.prevId}
+          onClick={() => onNavigateAdjacent(adjacentNav.prevId)}
+          className="min-h-11 min-w-11 px-2 rounded-lg text-xs font-medium inline-flex items-center justify-center gap-1 hover:bg-[var(--workspace-subtle)] disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)]"
+        >
+          <ChevronLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
+          <span className="hidden sm:inline">Prev</span>
+        </button>
+        <span className="px-1.5 text-xs font-mono tabular-nums text-[var(--workspace-muted)] whitespace-nowrap">
+          {adjacentNav.index + 1} of {adjacentNav.total}
+        </span>
+        <button
+          type="button"
+          aria-label="Next animal"
+          disabled={!adjacentNav.nextId}
+          onClick={() => onNavigateAdjacent(adjacentNav.nextId)}
+          className="min-h-11 min-w-11 px-2 rounded-lg text-xs font-medium inline-flex items-center justify-center gap-1 hover:bg-[var(--workspace-subtle)] disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)]"
+        >
+          <span className="hidden sm:inline">Next</span>
+          <ChevronRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+        </button>
+      </div>
+    )}
       {/* A finished hard cull is final: no restore control, and the line below says which archive it is. */}
       {!(isAnimalArchived(activeAnimal) && cullKind === 'Hard') && (
       <button

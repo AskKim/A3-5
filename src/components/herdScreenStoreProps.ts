@@ -53,6 +53,7 @@ export type HerdScreenStore = Pick<
   | 'addCareLog'
   | 'addOptimizedAnimalPhotos'
   | 'archiveAnimals'
+  | 'restoreAnimalsForUndo'
   | 'coldStoreBundles'
   | 'deleteAnimal'
   | 'deleteAnimalPhoto'

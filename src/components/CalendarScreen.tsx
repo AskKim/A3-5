@@ -20,10 +20,16 @@
  * that module is hidden the show name is plain text, so a hidden screen is never linked to.
  */
 
-import { useMemo, useRef, useState } from 'react';
-import { CalendarDays, ChevronLeft, ChevronRight, List } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { CalendarDays, Check, ChevronLeft, ChevronRight, List, Plus } from 'lucide-react';
 import { HubPageHeader } from './HubPageHeader';
 import { isAppRouteEnabled } from '@app/ModuleHider';
+import {
+  filterCalendarEvents,
+  loadDisabledCalendarCategories,
+  saveCalendarFilterPrefs,
+  type CalendarCategoryId,
+} from '../domain/calendarFilters';
 import {
   BreedingCalendarEvent,
   buildBreedingCalendarMonth,
@@ -51,13 +57,14 @@ interface CalendarScreenProps {
   today: string;
   onBackToHub: () => void;
   onOpenShow: () => void;
+  onOpenTask?: ((taskId?: string) => void) | undefined;
+  onOpenBreeding?: ((breedingId?: string) => void) | undefined;
+  onAddTaskForDate?: ((dateIso: string) => void) | undefined;
   onOpenShowScreen?: () => void;
   onAddShow?: () => void;
   onOpenTasks?: () => void;
-  onOpenTask?: () => void;
   onAddTask?: () => void;
   onOpenTasksScreen?: () => void;
-  onOpenBreeding?: () => void;
   onAddBreeding?: () => void;
   onOpenBreedings?: () => void;
   onOpenBreedingScreen?: () => void;
@@ -112,13 +119,14 @@ export function CalendarScreen({
   today,
   onBackToHub,
   onOpenShow,
+  onOpenTask,
+  onOpenBreeding,
+  onAddTaskForDate,
   onOpenShowScreen,
   onAddShow,
   onOpenTasks,
-  onOpenTask,
   onAddTask,
   onOpenTasksScreen,
-  onOpenBreeding,
   onAddBreeding,
   onOpenBreedings,
   onOpenBreedingScreen,
@@ -129,6 +137,7 @@ export function CalendarScreen({
   const openTask = onOpenTasks ?? onOpenTask ?? onAddTask ?? onOpenTasksScreen;
   const openBreeding = onOpenBreeding ?? onAddBreeding ?? onOpenBreedings ?? onOpenBreedingScreen;
   const openHerd = onGoToHerd ?? onOpenHerd;
+  void openHerd;
   const todayMonthKey = today.slice(0, 7);
   const [monthKey, setMonthKey] = useState(todayMonthKey);
   const [selectedDateIso, setSelectedDateIso] = useState(today);
@@ -162,35 +171,145 @@ export function CalendarScreen({
     [monthKey, speciesProfile, breedings, tasks, shows, animals, showMoonPhases, showHolidays, today]
   );
 
+  const showsOpen = isAppRouteEnabled('shows');
+  const tasksOpen = isAppRouteEnabled('tasks');
+  const breedingOpen = isAppRouteEnabled('breeding');
+
+  const enabledCategories = useMemo<Array<{ id: CalendarCategoryId; label: string }>>(
+    () => [
+      { id: 'shows', label: 'Shows' },
+      { id: 'tasks', label: 'Tasks' },
+      { id: 'breedings', label: 'Breedings' },
+    ],
+    []
+  );
+
+  const [disabledCategories, setDisabledCategories] = useState<Set<CalendarCategoryId>>(() =>
+    loadDisabledCalendarCategories()
+  );
+  const didMountFiltersRef = useRef(false);
+
+  useEffect(() => {
+    if (!didMountFiltersRef.current) {
+      didMountFiltersRef.current = true;
+      return;
+    }
+    saveCalendarFilterPrefs(disabledCategories);
+  }, [disabledCategories]);
+
+  const activeCategories = useMemo(() => {
+    const active = new Set<CalendarCategoryId>();
+    for (const cat of enabledCategories) {
+      if (!disabledCategories.has(cat.id)) {
+        active.add(cat.id);
+      }
+    }
+    return active;
+  }, [enabledCategories, disabledCategories]);
+
+  const allCategoriesOff = enabledCategories.length > 0 && activeCategories.size === 0;
+
+  const toggleCategory = (categoryId: CalendarCategoryId) => {
+    setDisabledCategories((prev) => {
+      const next = new Set(prev);
+      if (next.has(categoryId)) {
+        next.delete(categoryId);
+      } else {
+        next.add(categoryId);
+      }
+      return next;
+    });
+  };
+
+  const showAllCategories = () => {
+    setDisabledCategories((prev) => {
+      const next = new Set(prev);
+      for (const cat of enabledCategories) {
+        next.delete(cat.id);
+      }
+      return next;
+    });
+  };
+
+  const filteredWeeks = useMemo(
+    () =>
+      model.weeks.map((week) =>
+        week.map((cell) => ({
+          ...cell,
+          events: filterCalendarEvents(cell.events, activeCategories),
+        }))
+      ),
+    [model.weeks, activeCategories]
+  );
+
   const selectedCell = useMemo(() => {
-    const cells = model.weeks.flat();
+    const cells = filteredWeeks.flat();
     return cells.find((cell) => cell.dateIso === selectedDateIso) ?? cells.find((c) => c.inCurrentMonth) ?? null;
-  }, [model.weeks, selectedDateIso]);
+  }, [filteredWeeks, selectedDateIso]);
 
   const agendaEvents = useMemo(
     () =>
-      model.weeks
+      filteredWeeks
         .flat()
         .filter((cell) => cell.inCurrentMonth)
         .flatMap((cell) => cell.events)
         .sort((a, b) => a.dateIso.localeCompare(b.dateIso) || a.title.localeCompare(b.title)),
-    [model.weeks]
+    [filteredWeeks]
   );
 
-  const showsOpen = isAppRouteEnabled('shows');
+  const visibleCounts = useMemo(() => {
+    let showCount = 0;
+    let taskCount = 0;
+    let dueCount = 0;
+    for (const event of agendaEvents) {
+      if (event.kind === 'show' || event.kind === 'show_deadline') showCount += 1;
+      else if (event.kind === 'task') taskCount += 1;
+      else if (event.kind === 'breeding_due') dueCount += 1;
+    }
+    return {
+      eventCount: agendaEvents.length,
+      showCount,
+      taskCount,
+      dueCount,
+    };
+  }, [agendaEvents]);
 
-  const renderEventName = (event: BreedingCalendarEvent) =>
-    event.showId && showsOpen ? (
-      <button
-        type="button"
-        onClick={onOpenShow}
-        className="underline-offset-2 hover:underline text-left font-semibold"
-      >
-        {event.title}
-      </button>
-    ) : (
-      <span className="font-semibold">{event.title}</span>
-    );
+  const renderEventName = (event: BreedingCalendarEvent) => {
+    if (event.showId && showsOpen) {
+      return (
+        <button
+          type="button"
+          onClick={onOpenShow}
+          className="underline-offset-2 hover:underline text-left font-semibold min-h-11 inline-flex items-center"
+        >
+          {event.title}
+        </button>
+      );
+    }
+    if (event.taskId && tasksOpen && onOpenTask) {
+      return (
+        <button
+          type="button"
+          onClick={() => onOpenTask(event.taskId!)}
+          className="underline-offset-2 hover:underline text-left font-semibold min-h-11 inline-flex items-center"
+        >
+          {event.title}
+        </button>
+      );
+    }
+    if (event.breedingId && breedingOpen && onOpenBreeding) {
+      return (
+        <button
+          type="button"
+          onClick={() => onOpenBreeding(event.breedingId!)}
+          className="underline-offset-2 hover:underline text-left font-semibold min-h-11 inline-flex items-center"
+        >
+          {event.title}
+        </button>
+      );
+    }
+    return <span className="font-semibold">{event.title}</span>;
+  };
 
   return (
     <div className="space-y-5">
@@ -288,24 +407,61 @@ export function CalendarScreen({
 
       <div className="flex flex-wrap items-center gap-2 text-base font-mono tabular-nums">
         <span className="px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
-          Events: <strong>{model.eventCount}</strong>
+          Events: <strong>{visibleCounts.eventCount}</strong>
         </span>
         <span className="px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
-          Shows: <strong>{model.showCount}</strong>
+          Shows: <strong>{visibleCounts.showCount}</strong>
         </span>
         <span className="px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
-          Tasks: <strong>{model.taskCount}</strong>
+          Tasks: <strong>{visibleCounts.taskCount}</strong>
         </span>
         <span className="px-2.5 py-1 rounded-lg bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)]/40 text-[var(--workspace-terracotta)]">
-          Due: <strong>{model.dueCount}</strong>
+          Due: <strong>{visibleCounts.dueCount}</strong>
         </span>
       </div>
+
+      {enabledCategories.length > 0 && (
+        <div
+          role="group"
+          aria-label="Filter calendar events"
+          className="flex flex-wrap items-center gap-2"
+        >
+          {enabledCategories.map((cat) => {
+            const isOn = activeCategories.has(cat.id);
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                aria-pressed={isOn}
+                onClick={() => toggleCategory(cat.id)}
+                className={`min-h-11 min-w-11 px-3 py-1.5 rounded-xl border text-sm font-semibold inline-flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--workspace-sage)] ${
+                  isOn
+                    ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] border-[var(--workspace-sage)]'
+                    : 'bg-[var(--workspace-canvas)] text-[var(--workspace-muted)] border-[var(--workspace-border)] hover:text-[var(--workspace-ink)]'
+                }`}
+              >
+                {isOn && <Check className="w-4 h-4 shrink-0" aria-hidden="true" />}
+                <span>{cat.label}</span>
+              </button>
+            );
+          })}
+          {disabledCategories.size > 0 && enabledCategories.some((c) => disabledCategories.has(c.id)) && (
+            <button
+              type="button"
+              onClick={showAllCategories}
+              className="min-h-11 px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--workspace-sage)]"
+            >
+              Show all
+            </button>
+          )}
+        </div>
+      )}
 
       {view === 'month' ? (
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
           <div className="xl:col-span-8 overflow-x-auto">
             <MonthGrid
-              weeks={model.weeks}
+              weeks={filteredWeeks}
               selectedDateIso={selectedDateIso}
               onSelectDate={selectDay}
               showMoonPhases={showMoonPhases}
@@ -350,20 +506,32 @@ export function CalendarScreen({
                 {selectedCell.events.length === 0 ? (
                   <div className="space-y-2">
                     <p className="text-base text-[var(--workspace-muted)] italic">
-                      Nothing dated for {speciesProfile.name} on this day. Add a show, task, or
-                      breeding to put it on the calendar.
+                      {allCategoriesOff
+                        ? 'All calendar event filters are turned off.'
+                        : `Nothing dated for ${speciesProfile.name} on this day. Add a show, task, or breeding to put it on the calendar.`}
                     </p>
-                    <div className="flex flex-wrap items-center gap-2">
-                      {openTask && (
-                        <button type="button" onClick={openTask} className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5">Add Task</button>
-                      )}
-                      {openShow && (
-                        <button type="button" onClick={openShow} className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5">Add Show</button>
-                      )}
-                      {openBreeding && (
-                        <button type="button" onClick={openBreeding} className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5">Add Breeding</button>
-                      )}
-                    </div>
+                    {allCategoriesOff && (
+                      <button
+                        type="button"
+                        onClick={showAllCategories}
+                        className="min-h-11 px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--workspace-sage)]"
+                      >
+                        Show all
+                      </button>
+                    )}
+                    {!allCategoriesOff && (
+                      <div className="flex flex-wrap items-center gap-2">
+                        {openTask && (
+                          <button type="button" onClick={() => openTask()} className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5">Add Task</button>
+                        )}
+                        {openShow && (
+                          <button type="button" onClick={() => openShow()} className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5">Add Show</button>
+                        )}
+                        {openBreeding && (
+                          <button type="button" onClick={() => openBreeding()} className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5">Add Breeding</button>
+                        )}
+                      </div>
+                    )}
                   </div>
                 ) : (
                   <div className="space-y-1.5">
@@ -381,6 +549,17 @@ export function CalendarScreen({
                     ))}
                   </div>
                 )}
+                {tasksOpen && onAddTaskForDate && (
+                  <button
+                    type="button"
+                    onClick={() => onAddTaskForDate(selectedCell.dateIso)}
+                    aria-label={`Add task for ${formatReadableDate(selectedCell.dateIso)}`}
+                    className="w-full min-h-11 px-3.5 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-sm font-semibold inline-flex items-center justify-center gap-1.5 hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--workspace-sage)]"
+                  >
+                    <Plus className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <span>Add Task for {formatReadableDate(selectedCell.dateIso)}</span>
+                  </button>
+                )}
               </>
             ) : (
               <p className="text-base text-[var(--workspace-muted)]">
@@ -395,22 +574,34 @@ export function CalendarScreen({
           className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl divide-y divide-[var(--workspace-border)]"
         >
           {agendaEvents.length === 0 ? (
-            <div className="p-5 text-base text-[var(--workspace-muted)] space-y-2">
-              <p>
-                Nothing dated in {model.monthLabel} for {speciesProfile.name}. Add a show, task, or
-                breeding to put it on the calendar.
+            <div className="p-5 space-y-3">
+              <p className="text-base text-[var(--workspace-muted)]">
+                {allCategoriesOff
+                  ? 'All calendar event filters are turned off. Turn a filter back on to see events.'
+                  : `Nothing dated in ${model.monthLabel} for ${speciesProfile.name}. Add a show, task, or breeding to put it on the calendar.`}
               </p>
-              <div className="flex flex-wrap items-center gap-2">
-                {openTask && (
-                  <button type="button" onClick={openTask} className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5">Add Task</button>
-                )}
-                {openShow && (
-                  <button type="button" onClick={openShow} className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5">Add Show</button>
-                )}
-                {openBreeding && (
-                  <button type="button" onClick={openBreeding} className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5">Add Breeding</button>
-                )}
-              </div>
+              {allCategoriesOff && (
+                <button
+                  type="button"
+                  onClick={showAllCategories}
+                  className="min-h-11 px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--workspace-sage)]"
+                >
+                  Show all
+                </button>
+              )}
+              {!allCategoriesOff && (
+                <div className="flex flex-wrap items-center gap-2">
+                  {openTask && (
+                    <button type="button" onClick={() => openTask()} className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5">Add Task</button>
+                  )}
+                  {openShow && (
+                    <button type="button" onClick={() => openShow()} className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5">Add Show</button>
+                  )}
+                  {openBreeding && (
+                    <button type="button" onClick={() => openBreeding()} className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5">Add Breeding</button>
+                  )}
+                </div>
+              )}
             </div>
           ) : (
             agendaEvents.map((event) => (
