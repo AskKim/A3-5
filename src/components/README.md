@@ -122,6 +122,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `herd/useHerdScreenInteraction.ts` | The herd screen's interaction state and effects — the animal editor and sample-data ask, the pending editor draft banner, the first-animal arrival ask, and the cold store and species-settings modal flags, split out of `HerdScreen`. |
 | `herd/HerdListCard.tsx` | The herd list card — the header row, virtualised animal rows with their tick boxes, withdrawal and conflict chips, the footer count and the taught empty state. |
 | `herd/HerdBulkActionBar.tsx` | The bulk action bar shown while animals are ticked: batch print, growth compare, archive/restore, species migration, the two-step delete and clear. |
+| `herd/HerdBulkActionDialogs.tsx` | The three small dialogs behind the herd bulk bar — assign a cage, set a status or For Sale flag, and log one care or weight entry — each with a count preview, inline validation and a keyboard-safe close; the bar owns the store writes. |
 | `herd/HerdCarrierFilter.tsx` | The list's carrier finder — disclosure-mode select, trait search with its datalist, the match count and the clear button. |
 | `herd/AnimalProfileView.tsx` | The full animal profile page — header and actions, vital cards, genetics, pedigree, photos, care journal, shows and sales panels. |
 | `herd/animalProfile/AnimalProfileBreeding.tsx` | The animal profile's doe breeding and litter section: Start a breeding, each breeding event and the litter outcome rows; moved out of `AnimalProfileView`. |
@@ -238,8 +239,14 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `journal/JournalSummaryStats.tsx` | The four Personal Journal summary stat cards; moved out of `JournalScreen`. |
 | `journal/editorState.ts` | The Journal editor state shape and the two small helpers that create or load an entry draft; moved out of `JournalScreen`. |
 | `SpeciesHubBlocks.tsx` | The species-hub block map: task, breeding, cage and show panels wired to the dashboard's handlers. |
+| `speciesHubBlocks/otherBlocks.tsx` | The species hub breedings, cages, shows and feed blocks, moved out of `SpeciesHubBlocks` unchanged. |
+| `speciesHubBlocks/tasksBlock.tsx` | The species hub tasks block, moved out of `SpeciesHubBlocks` unchanged. |
 | `FacilityPenBoard.tsx` | The visual cage/hutch/pasture board by barn row and occupancy. |
 | `FacilityPenBoardPluginProps.ts` | Standalone prop contract for the `cages` plugin package: the inputs the full facility pen board takes from the dashboard, with only types crossing the boundary. |
+| `speciesDashboard/CageOccupantChipsPluginProps.ts` | Standalone prop contract for the `cages` plugin package: the inputs the cage occupant chips take from the Cages & Pens list, with only types crossing the boundary. |
+| `speciesDashboard/CagesNewCageFormPluginProps.ts` | Standalone prop contract for the `cages` plugin package: the inputs the Add Location form takes from the species hub, with only types crossing the boundary. |
+| `speciesDashboard/SpeciesCagesHeaderPluginProps.ts` | Standalone prop contract for the `cages` plugin package: the inputs the Cages & Pens card header takes from the species hub, with only types crossing the boundary. |
+| `speciesDashboard/SpeciesCagesListPluginProps.ts` | Standalone prop contract for the `cages` plugin package: the inputs the Cages & Pens list takes from the species hub, with only types crossing the boundary. |
 | `facility/FacilityPenCard.tsx` | One pen card on the board: label, capacity, occupants, feed and maintenance strips, edit and assign mounts. |
 | `facility/FacilityPenEditDraft.tsx` | The inline pen editor and `buildEditDraftFromCage`, moved out of the board verbatim. |
 | `facility/FacilityPenAssignment.tsx` | The + Assign menu and the soft over-capacity confirmation it raises. |
@@ -532,6 +539,14 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `economics/ProcessingTab.tsx` | The meat and pelt section: butcher-schedule alerts, yield KPIs, the status filter and the harvest log list. |
 | `economics/ProjectsTab.tsx` | The 4-H / FFA section: project book cards with their financial strip and inline feed-log drawer. |
 | `economics/EconomicsModals.tsx` | The economics overlay stack: ledger editor, receipt lightbox, harvest editor, project editor and the completion report preview. |
+| `storageStress/ClearedPanel.tsx` | The Storage Stress Cleared panel — rows removed, time taken and the browser storage estimate change; moved out of `StorageStressPage`. |
+| `storageStress/ConfirmPress.tsx` | One in-page confirm question and two buttons used by the Storage Stress write and remove panels; moved out of `StorageStressPage`. |
+| `storageStress/EdgeReportPanel.tsx` | The Storage Stress Find the edge report panel — where the phone refused or where the tool stopped at its cap; moved out of `StorageStressPage`. |
+| `storageStress/FailurePanel.tsx` | The Storage Stress Failed panel — the named failure, its numbers and the way forward; moved out of `StorageStressPage`. |
+| `storageStress/FinishedReportPanel.tsx` | The Storage Stress Finished panel — rows, seconds, rows per second, bytes written and the space the site uses; moved out of `StorageStressPage`. |
+| `storageStress/LastNumbersPanel.tsx` | The Storage Stress Last numbers panel — the live counter and its time, kept until the keeper presses Dismiss; moved out of `StorageStressPage`. |
+| `storageStress/LastRunPanel.tsx` | The Storage Stress Last run panel — the record a hard crash could not take with it; moved out of `StorageStressPage`. |
+| `storageStress/OutsideToolsPanel.tsx` | The Storage Stress Tools on other sites panel — the hand-back warning and the outside links; moved out of `StorageStressPage`. |
 
 - `SyncConflictHarnessPanel.tsx` — development-only panel that runs the sync conflict harness; renders only with `?devHarness=1`.
 - `dev/syncConflictHarness.ts` — development-only harness: fabricates a second device that edits the same `weightGrams` field on up to 2,500 animals and calls the real `mergeDeltaOperations`. It exercises op validation, field-level replay and the conflict rule; it does not exercise transport, the resolution UI or persisting the merged copy.
