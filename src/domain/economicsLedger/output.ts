@@ -2,6 +2,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
+ * PART 1 — FOR HUMANS: Writes the economics ledger and processing logs as CSV and builds the youth-project report HTML.
  * PART 2 — FOR AI / DEVELOPERS: CSV/HTML output formatters.
  * Split unchanged out of `economicsLedger.ts`.
  */

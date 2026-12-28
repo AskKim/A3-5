@@ -47,6 +47,9 @@ evictable IndexedDB.
 | --- | --- |
 | `opfsStorage.ts` | OPFS detection, `/tmp`, `/backups` and `/cold` namespaces, vault snapshots. Re-exports the `/backups` namespace core, canary, rescue dump and inspection from `opfsNamespaceAndCanary.ts`. |
 | `opfsNamespaceAndCanary.ts` | `/backups` namespace lock, vault index, retention pruning and save; idle export canary, IndexedDB rescue dump, read-only namespace inspection. |
+| `opfsNamespaceAndCanary/namespaceLock.ts` | Runs storage work one step at a time per folder, picks the storage limits for this device and logs a file that the index lists but cannot be read; moved out of `opfsNamespaceAndCanary.ts`. |
+| `opfsNamespaceAndCanary/pruneWarning.ts` | Remembers a Backup Sync warning when an old local backup could not be copied off the device or was rolled off without a sync copy; moved out of `opfsNamespaceAndCanary.ts`. |
+| `opfsNamespaceAndCanary/rawDump.ts` | Rescues what it can from the local database into a recovery file in the backup folder when an upgrade or database error stops the app opening normally; moved out of `opfsNamespaceAndCanary.ts`. |
 | `opfsTempStream.ts` | Worker-safe `/tmp` scratchpad and incremental chunk streaming (engine-delegated). |
 | `coldStoreMigration.ts` | The one-time startup move of an older build's offloaded bundles into `/cold`: copies and indexes them first, deletes the old files only after the cold index is written, and reports one plain line when it cannot finish. |
 | `archiveAndImport.worker.ts` | Off-thread ZIP compression/extraction, large external pedigree parsing, support-bundle packaging. |
@@ -68,6 +71,8 @@ evictable IndexedDB.
 | `localSyncFolderHandles/syncPassphraseAndCounters.ts` | The encrypted-sync passphrase error and the counters for operations already written to delta files; moved out of `localSyncFolderHandles.ts`. |
 | `p2pLanChannel.ts` | LAN WebRTC data channel facade (`@engine/storage/lanWebRtcTransport`) with the `CP-LAN1:` signalling prefix. |
 | `cloudAppFolderSync.ts` | Optional cloud app-folder transport with a memory-only OAuth token store. |
+| `cloudAppFolderSync/httpHelpers.ts` | Shared HTTP helpers for optional cloud app-folder sync: timeout, response and token checks, paged file listing and uploaded operation ids. |
+| `cloudAppFolderSync/transports.ts` | Google Drive AppFolder and OneDrive AppRoot transport builders for optional cloud app-folder sync. |
 | `cloudAppFolderSyncClientState.ts` | Optional cloud sync settings and memory-only OAuth tokens, plus the PKCE sign-in start, split out so the boot hook and store do not pull in the whole transport. |
 
 ## Protection, updates and device state

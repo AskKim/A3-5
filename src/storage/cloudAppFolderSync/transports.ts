@@ -1,3 +1,13 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Builds the Google Drive AppFolder and OneDrive AppRoot connections for optional cloud app-folder sync so backups can be listed, downloaded, uploaded and deleted.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Cloud App-Folder Sync transports: `createGoogleDriveAppFolderTransport`, `createOneDriveAppRootTransport` and `createCloudSyncTransport(provider)`; each implements `CloudSyncTransport` for its provider.
+ */
+
 import {
   CloudRemoteFileEntry,
   CloudSyncProvider,

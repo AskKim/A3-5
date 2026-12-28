@@ -1,3 +1,13 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The litter weight-gain milestones panel in the litter outcome dialog: adds 3-week, 6-week or 8-week weaning checkpoints or a custom one, and edits the age, label, live count and weight for each checkpoint.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Split out of `LitterOutcomeModal.tsx`; takes the milestone state, live count, weight unit, species profile and id base from the dialog and renders the editable milestone rows.
+ */
+
 import { ModuleOwned } from '../../ModuleOwned';
 import { WeightField } from '../../WeightUnitSelect';
 import { Plus, Trash2 } from 'lucide-react';

@@ -1,3 +1,13 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Shared helpers for optional cloud app-folder sync: adds a request timeout, checks failed responses and tokens, reads file lists page by page and tracks uploaded operation ids.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * HTTP helpers for optional Cloud App-Folder Sync: `fetchWithTimeout`, `assertCloudResponseOk`, `requireCloudSyncToken`, `listPagedFiles`, `appendUploadedOpIds`, `CloudSyncTransportError` and the `CloudSyncTransport` interface.
+ */
+
 import {
   CloudHttpClassification,
   CloudRemoteFileEntry,

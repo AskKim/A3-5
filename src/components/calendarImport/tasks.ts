@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Works out the tasks each imported pairing implies for the calendar import review, using the same dates as the Breeding page so the review cannot promise a chore the write would not make.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Builds one `CalendarImportTaskPlan` per pairing with `planCalendarImportTasks` for each event id in the resolved import plan.
  */
 import type { BreedingRecord, SpeciesProfile, WorkspaceTask } from '../../domain/models';
 import { addDaysIso, resolveSpeciesProfile } from '../../domain/models';
