@@ -7,5 +7,4 @@
  *
  * Re-exports `TasksScreen` and the `TasksScreenProps` type from `./tasksScreen/`.
  */
-export { TasksScreen } from './tasksScreen/TasksScreen';
-export type { TasksScreenProps } from './tasksScreen/shared';
+export { TasksScreen, type TasksScreenProps } from './tasksScreen';

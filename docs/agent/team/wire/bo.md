@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-28 17:54 CST — bo
+
+- Did: Completed the Tasks screen split: split src/components/tasksScreen/TasksScreen.tsx (1302 lines) by job into TasksHeaderSection.tsx (66 lines), TasksToolbar.tsx (150), TaskZoneFilter.tsx (84), SeasonalChecklistPanel.tsx (158), OverdueTasksPanel.tsx (160), TaskFormSection.tsx (94) and TaskListPanel.tsx (314), with a new index.ts barrel (11 lines) exporting TasksScreen and TasksScreenProps; TasksScreen.tsx is now 800 lines and src/components/TasksScreen.tsx stays the 11-line public barrel at the same path with the same exports. Code moved as it is, no renamed import, behaviour, wording or storage key change, no test changed, no lazy-chunk boundary moved, and the three moved evidence anchors were updated to TaskListPanel.tsx. MODULES.md regenerated.
+- Ref: Checks confirmed: npx tsc --noEmit PASS, npm run build PASS, npm run verify:gates PASS, focused Tasks screen tests (5 files, 59 tests) PASS. No report or findings file added.
+- Do not repeat: Nothing; merge through the Merge Train on green.
+
 ### 2026-12-28 17:29 CST — bo
 
 - Did: Split the remaining src/components/breeding/litterOutcome/LitterOutcomeModal.tsx (1146 lines) by job into six part files in the same litterOutcome/ folder: LitterOutcomeDateFields.tsx, LitterOutcomeCountsPanel.tsx, LitterOutcomeHerdToggle.tsx, LitterOutcomeOffspringPanel.tsx, LitterOutcomeGrowoutPanel.tsx and LitterOutcomeFooter.tsx, plus index.ts re-exporting only LitterOutcomeModal. The dialog file is now 454 lines and the public barrel src/components/breeding/LitterOutcomeModal.tsx keeps its path and export name. Code moved as it is, no renamed imported name, no behaviour, wording or storage key change, no test changed, no lazy-chunk boundary moved, and no other component touched. MODULES.md regenerated.
