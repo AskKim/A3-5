@@ -18,6 +18,11 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-28 14:57 CST — bo
+
+- Did: Dead-export cleanup on current A3-5 main: removed 20 exported names across 15 files in four area commits (64d226802 batch print and thermal labels, c751c34c6 animal and task helpers, 7bf42a92d pref and pack helpers, ed7043f3a route and import helpers). Deleted the dead PhotoCardPaperMode type and getThermalLabelPreset function, and removed only the export keyword from 18 declarations still used inside their own files. Skipped the exporter registry split, precache, Gantt/sample builder and Tasks screen files. Kept every name read by imports, re-exports, registry tables, dynamic import, require or tests, including storage and engine surface re-exports.
+- Ref: Checks confirmed: npx tsc --noEmit PASS, npm run build PASS, npm run verify:gates PASS, focused tests for every touched area PASS. No report or findings file added.
+- Do not repeat: Nothing; 166 candidates remain for a later bounded pass.
 ### 2026-12-28 14:22 CST — bo
 
 - Did: Fixed the docs audit failure on A3-5 main: audit:docs -- --check reported 44 findings, 32 code files without the PART 1 / PART 2 header and 12 src modules no README names. Added the PART 1 / PART 2 header comment to the 32 files (components barrels and gantt, tasks and litter-outcome concerns, batchPrint, economicsLedger feed and summaries, native pedigreeBridge barrel, bridge and factory, storage cloudAppFolderSync barrel, runner and shared, and 10 crashLogStore concerns) and added the missing catalog rows to src/native/README.md and src/storage/README.md. No logic, check, allowlist, gate or prompt changed, and this wire entry is the only docs file change after it.

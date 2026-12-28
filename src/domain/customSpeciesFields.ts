@@ -23,7 +23,7 @@ export type AnimalCustomFieldsMap = Record<string, CustomFieldValue>;
 
 export const MAX_CUSTOM_FIELDS_PER_SPECIES = 5;
 export const MAX_CUSTOM_FIELD_LABEL_LENGTH = 32;
-export const MAX_CUSTOM_FIELD_CHOICES = 12;
+const MAX_CUSTOM_FIELD_CHOICES = 12;
 export const CUSTOM_FIELD_CSV_PREFIX = 'custom:';
 
 const VALID_FIELD_TYPES: ReadonlySet<string> = new Set<CustomFieldType>([

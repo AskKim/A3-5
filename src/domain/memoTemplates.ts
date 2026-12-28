@@ -90,7 +90,7 @@ function getDefaultStorage(): MemoPinStorageAdapter | null {
   }
 }
 
-export function normalizeMemoPinSpeciesKey(speciesKey: string): string {
+function normalizeMemoPinSpeciesKey(speciesKey: string): string {
   return String(speciesKey || '').trim().toLowerCase();
 }
 

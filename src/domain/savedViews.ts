@@ -120,7 +120,7 @@ export function createEmptySavedViewsStore<TFilter>(): ScopedSavedViewsStore<TFi
 }
 
 /** Cleans a saved view name: strips control characters, trims, and caps at 40 characters. */
-export function normalizeSavedViewName(raw: unknown): string {
+function normalizeSavedViewName(raw: unknown): string {
   if (typeof raw !== 'string') return '';
   let cleaned = '';
   for (let i = 0; i < raw.length; i += 1) {

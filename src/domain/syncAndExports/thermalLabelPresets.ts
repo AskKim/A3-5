@@ -62,10 +62,6 @@ export function isThermalLabelPresetId(value: unknown): value is ThermalLabelPre
   return typeof value === 'string' && PRESET_BY_ID.has(value);
 }
 
-export function getThermalLabelPreset(id: ThermalLabelPresetId): ThermalLabelPreset | undefined {
-  return PRESET_BY_ID.get(id);
-}
-
 function getDefaultStorage(): Pick<Storage, 'getItem' | 'setItem'> | undefined {
   try {
     return typeof localStorage !== 'undefined' ? localStorage : undefined;

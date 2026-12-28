@@ -139,7 +139,7 @@ function formatOffsetUtcDate(
   return `${y}-${m}-${d}`;
 }
 
-export function getSeasonalTaskPack(packId: SeasonalPackId): SeasonalPackDef | undefined {
+function getSeasonalTaskPack(packId: SeasonalPackId): SeasonalPackDef | undefined {
   return SEASONAL_TASK_PACKS.find((pack) => pack.id === packId);
 }
 

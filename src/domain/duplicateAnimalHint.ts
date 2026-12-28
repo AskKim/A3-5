@@ -33,7 +33,7 @@ const STATUS_PRIORITY: Record<DuplicateAnimalSuggestion['statusLabel'], number> 
   Offloaded: 2,
 };
 
-export function normalizeDuplicateCheckName(raw: string): string {
+function normalizeDuplicateCheckName(raw: string): string {
   return (raw ?? '')
     .normalize('NFC')
     .trim()
