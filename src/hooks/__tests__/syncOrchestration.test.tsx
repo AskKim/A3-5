@@ -23,7 +23,7 @@ import { createDefaultCloudSyncState } from '../../domain/cloudAppFolderSync';
 import type { WorkspaceTask } from '../../domain/models';
 import { diffEntityFieldsToOperations } from '../../domain/syncOutbox';
 import type { SyncOperation } from '../../domain/syncOutbox';
-import { makeAnimal, makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
+import { makeAnimal, makeEmptySnapshot, makeTask} from '../../domain/__tests__/testFixtures';
 import { BoundedPhotoDataCache } from '../../storage/photoHydration';
 import type { CloudSyncClientState, RunCloudAppFolderSyncResult } from '../../storage/cloudAppFolderSync';
 import type { WipedStorageRecoveryContext } from '../../storage/opfsStorage';
@@ -160,26 +160,6 @@ function syncResult(
     uploadedRollingBackupName: null,
     chunkStrategy: 'normal',
     state: cloudState(),
-    ...overrides,
-  };
-}
-
-function makeTask(overrides: Partial<WorkspaceTask> = {}): WorkspaceTask {
-  return {
-    id: 'task-1',
-    species: 'Rabbit',
-    title: 'Clean nestbox',
-    category: 'Nestbox',
-    priority: 'Normal',
-    startDateIso: '',
-    dueDateIso: '2026-12-01',
-    linkedAnimalId: '',
-    linkedAnimalName: '',
-    linkedBreedingId: '',
-    completed: false,
-    _rev: 1,
-    createdAt: TS,
-    updatedAt: TS,
     ...overrides,
   };
 }

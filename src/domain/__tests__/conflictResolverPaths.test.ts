@@ -25,32 +25,7 @@ import {
   type SampleParentImportImpact,
 } from '../importers/conflictResolver';
 import type { Animal, BreedingRecord } from '../models';
-import { makeAnimal, makeEmptySnapshot } from './testFixtures';
-
-function makeBreeding(id: string, overrides: Partial<BreedingRecord> = {}): BreedingRecord {
-  return {
-    id,
-    species: 'Rabbit',
-    sireId: 's1',
-    damId: 'd1',
-    sireName: 'Buck One',
-    damName: 'Doe One',
-    bredDateIso: '2026-10-16',
-    expectedDueDateIso: '2026-11-16',
-    actualBirthDateIso: '',
-    projectedCoiPercent: 0,
-    liveCount: 0,
-    stillbornCount: 0,
-    fosteredCount: 0,
-    weanedCount: 0,
-    offspringCreated: false,
-    status: 'Bred',
-    notes: '',
-    createdAt: '2026-10-16T10:00:00.000Z',
-    updatedAt: '2026-10-16T10:00:00.000Z',
-    ...overrides,
-  };
-}
+import { makeAnimal, makeEmptySnapshot, makeBreeding} from './testFixtures';
 
 const profileOptions = () => ({
   preferredUnit: 'lbs_oz' as const,

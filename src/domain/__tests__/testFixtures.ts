@@ -1,7 +1,12 @@
 import {
   Animal,
+  AnimalPhoto,
   WorkspaceSnapshot,
   WorkspaceSettings,
+  WorkspaceTask,
+  BreedingRecord,
+  CageLocation,
+  ShowEvent,
   PREDEFINED_SPECIES_PRESETS,
   SpeciesProfile,
 } from '../models';
@@ -518,3 +523,125 @@ export function makeCompactSampleSnapshot(
   return { ...base, ...overrides };
 }
 
+
+export function makePhoto(
+  id: string,
+  animalId: string,
+  overrides: Partial<AnimalPhoto> = {}
+): AnimalPhoto {
+  return {
+    id,
+    species: 'Rabbit',
+    animalId,
+    isPrimary: false,
+    sortOrder: 0,
+    caption: '',
+    originalFileName: `${id}.jpg`,
+    mimeType: 'image/jpeg',
+    width: 100,
+    height: 100,
+    originalBytes: 1000,
+    storedBytes: 400,
+    thumbnailDataUrl: 'data:image/jpeg;base64,AAAA',
+    dataUrl: 'data:image/jpeg;base64,AAAA',
+    createdAt: '2026-02-01T00:00:00.000Z',
+    updatedAt: '2026-02-01T00:00:00.000Z',
+    ...overrides,
+  };
+}
+
+export function makeTask(overrides: Partial<WorkspaceTask> = {}): WorkspaceTask {
+  return {
+    id: 'task-1',
+    species: 'Rabbit',
+    title: 'Clean nestbox',
+    category: 'Nestbox',
+    priority: 'Normal',
+    startDateIso: '',
+    dueDateIso: '2026-12-01',
+    linkedAnimalId: '',
+    linkedAnimalName: '',
+    linkedBreedingId: '',
+    completed: false,
+    _rev: 1,
+    createdAt: TS,
+    updatedAt: TS,
+    ...overrides,
+  };
+}
+
+export function makeBreeding(
+  id: string,
+  overrides: Partial<BreedingRecord> = {}
+): BreedingRecord {
+  return {
+    id,
+    species: 'Rabbit',
+    sireId: 's1',
+    damId: 'd1',
+    sireName: 'Buck One',
+    damName: 'Doe One',
+    bredDateIso: '2026-10-16',
+    expectedDueDateIso: '2026-11-16',
+    actualBirthDateIso: '',
+    projectedCoiPercent: 0,
+    liveCount: 0,
+    stillbornCount: 0,
+    fosteredCount: 0,
+    weanedCount: 0,
+    offspringCreated: false,
+    status: 'Bred',
+    notes: '',
+    createdAt: '2026-10-16T10:00:00.000Z',
+    updatedAt: '2026-10-16T10:00:00.000Z',
+    ...overrides,
+  };
+}
+
+export function makeCage(
+  id: string,
+  overrides: Partial<CageLocation> = {}
+): CageLocation {
+  return {
+    id,
+    species: 'Rabbit',
+    label: 'R-1',
+    section: 'Barn',
+    capacity: 2,
+    notes: '',
+    createdAt: TS,
+    updatedAt: TS,
+    ...overrides,
+  };
+}
+
+export function makeShow(
+  id: string,
+  overrides: Partial<ShowEvent> = {}
+): ShowEvent {
+  return {
+    id,
+    species: 'Rabbit',
+    name: 'Spring Show',
+    location: 'Fairgrounds',
+    sanctioningBody: 'ARBA',
+    eventDateIso: '2026-04-01',
+    entryDeadlineIso: '',
+    enteredAnimalIds: [],
+    notes: '',
+    createdAt: TS,
+    updatedAt: TS,
+    ...overrides,
+  };
+}
+
+export function snapshotOf(
+  animals: Animal[],
+  settings: Record<string, unknown> = {}
+): WorkspaceSnapshot {
+  return {
+    ...makeEmptySnapshot(),
+    animals,
+    settings: { ...makeSettings(), ...settings } as WorkspaceSettings,
+  };
+}
