@@ -59,8 +59,7 @@ export function TopMenu({
       const items = event.currentTarget.children;
       const last = items[documentationEnabled ? items.length - 1 : items.length - 3] as HTMLElement;
       const first = items[0] as HTMLElement;
-      const edge = event.shiftKey ? first : last;
-      if (document.activeElement !== edge) return;
+      if (document.activeElement !== (event.shiftKey ? first : last)) return;
       event.preventDefault();
       (event.shiftKey ? last : first).focus();
     }
@@ -94,7 +93,7 @@ export function TopMenu({
         type="button"
         tabIndex={-1}
         aria-label="Close menu"
-        className="fixed inset-0 z-(--z-chrome) cursor-default"
+        className="fixed inset-0 z-(--z-chrome)"
         onClick={onClose}
       />
       <div
@@ -109,10 +108,8 @@ export function TopMenu({
             role="menuitem"
             disabled={disabled}
             autoFocus={index === 0}
-            title={disabled ? label : undefined}
-            style={dashed ? { borderStyle: 'dashed' } : undefined}
             onClick={action ? go(action) : undefined}
-            className={disabled ? MENU_ITEM_DISABLED : MENU_ITEM}
+            className={disabled ? (dashed ? `${MENU_ITEM_DISABLED} border-dashed` : MENU_ITEM_DISABLED) : MENU_ITEM}
           >
             <Icon className={MENU_ICON} aria-hidden="true" />{label}
           </button>
