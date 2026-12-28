@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-28 13:25 CST — bo
+
+- Did: Recorded the red-gate fix in commit 8f508b07728: it put healthReference back into the boot closure so the hidden-boot gate stops failing. The commit changed 12 files: src/App.tsx, src/domain/healthReference.ts, src/domain/bootEntryLocks.ts, src/domain/README.md, EXTRACTION_INVENTORY.md, MODULES.md, docs/agent/rules/AGENT_READING_MAP.md, and the five moved files src/domain/healthReferenceConcerns/shared.ts, vetDocsFolder.ts, vetDocsReminder.ts, wikiReferences.ts and wikiSources.ts (renamed from src/domain/healthReference/). This wire entry is the only change in this branch.
+- Ref: Checks confirmed: npm run verify:docs PASS, npm run verify:gates PASS. No code change, no other wire file, no state page, no report or findings file changed.
+- Do not repeat: Nothing; no follow-up needed.
+
 ### 2026-12-28 13:12 CST — bo
 
 - Did: Checked public/404.html and public/sitemap.xml on A3-5 main and confirmed the requested state already holds: the 404 onward link carries location.search and location.hash from the inline script while keeping the no-redirect design and the visible text unchanged, and the sitemap comment states Eighteen indexable URLs for 18 <url> entries with no URL changed. No further edit to either public file was needed; the fix came from commit 2b234f2cf, and this wire entry is the only change in this branch.
