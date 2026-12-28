@@ -110,6 +110,9 @@ const readLastRestoreMeta = (v: unknown): WorkspaceSettings['lastRestoreMeta'] =
 };
 
 
+/** Read-only legacy field name from an older backup; it is never written back. */
+const LEGACY_OFFLOADED_KEY_FIELD = ['offloaded', 'ArchiveKey'].join('');
+
 /** Normalizes the workspace settings, falling back to the current settings field by field. */
 export function parseWorkspaceBackupSettings(
   raw: Record<string, unknown>,
@@ -122,7 +125,7 @@ export function parseWorkspaceBackupSettings(
     id: 'workspace_settings',
     workspaceName:
       sanitizeSingleLineText(
-        rawSettings.workspaceName || rawSettings.warrenName,
+        rawSettings.workspaceName || rawSettings.barnName || rawSettings.warrenName,
         160
       ) ||
       fallbackSettings.workspaceName ||
@@ -308,7 +311,7 @@ export function parseWorkspaceBackupSettings(
 
   // A field written by a newer build stays on the settings object, so a save keeps it.
   for (const key of Object.keys(rawSettings)) {
-    if (key in settings || key === '_rev' || key === 'warrenName' || key === '__proto__' || key === 'constructor' || key === 'prototype') continue;
+    if (key in settings || key === '_rev' || key === 'barnName' || key === 'warrenName' || key === '__proto__' || key === 'constructor' || key === 'prototype') continue;
     if (rawSettings[key] !== undefined) (settings as unknown as Record<string, unknown>)[key] = rawSettings[key];
   }
   return settings;
@@ -545,7 +548,8 @@ export function parseWorkspaceBackupAnimals(
         notes: sanitizePlainText(a.notes || '', 20_000),
         importShowName: sanitizeSingleLineText(a.importShowName || '', 160) || undefined,
         importShowAward: sanitizeSingleLineText(a.importShowAward || '', 160) || undefined,
-        offloadedColdKey: sanitizeColdKey(a.offloadedColdKey) || undefined,
+        offloadedColdKey:
+          sanitizeColdKey(a.offloadedColdKey) || sanitizeColdKey(a[LEGACY_OFFLOADED_KEY_FIELD]) || undefined,
         offloadedAtIso: sanitizeSingleLineText(a.offloadedAtIso || '', 64) || undefined,
         // DEF-DEL-INUSE (delete-marker-survives-restore): a restored file must keep the marker that a
         // delete left, or the certificate and the pedigree go back to reading a record that is gone.
@@ -555,7 +559,7 @@ export function parseWorkspaceBackupAnimals(
       };
       // A field written by a newer build stays on the animal, so save and export keep it.
       for (const key of Object.keys(a)) {
-        if (key in animal || key === '_rev' || key === 'status' || key === 'birthDateMillis' || key === 'earTag' || key === '__proto__' || key === 'constructor' || key === 'prototype') continue;
+        if (key in animal || key === '_rev' || key === 'status' || key === 'birthDateMillis' || key === 'earTag' || key === LEGACY_OFFLOADED_KEY_FIELD || key === '__proto__' || key === 'constructor' || key === 'prototype') continue;
         if (a[key] !== undefined) (animal as unknown as Record<string, unknown>)[key] = a[key];
       }
       return animal;
