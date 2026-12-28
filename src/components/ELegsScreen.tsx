@@ -381,6 +381,7 @@ export function ELegsScreen({
       : [...results, nextResult];
     const saved = await onSaveShow({
       id: show.id,
+      ...(show._rev !== undefined ? { _rev: show._rev } : {}),
       species: show.species,
       name: show.name,
       location: show.location,

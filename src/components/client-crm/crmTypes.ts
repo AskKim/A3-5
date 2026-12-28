@@ -72,6 +72,7 @@ export type WaitlistFilter = 'all' | 'active_matched' | 'deposited' | 'fulfilled
 
 export interface ClientFormDraft {
   id?: string;
+  _rev?: number;
   fullName: string;
   ranchOrHerdName: string;
   email: string;
@@ -86,6 +87,7 @@ export interface ClientFormDraft {
 
 export interface WaitlistFormDraft {
   id?: string;
+  _rev?: number;
   clientId: string;
   clientName: string;
   priorityRank: string;
@@ -105,6 +107,7 @@ export interface WaitlistFormDraft {
 
 export interface ReservationFormDraft {
   id?: string;
+  _rev?: number;
   agreementNumber: string;
   clientId: string;
   clientName: string;

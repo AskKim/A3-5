@@ -139,6 +139,31 @@ afterEach(() => {
 });
 
 describe('useShowAndFeedActions paths', () => {
+  it('refuses stale and deleted show and feed batch drafts without writing', async () => {
+    const storedBatch = makeFeedBatch('batch-1', { _rev: 2 });
+    const h = createHarness({
+      shows: [{ id: 'show-1', _rev: 2 } as never],
+      feedBatches: [storedBatch],
+    });
+    const { result } = renderHook(() => useShowAndFeedActions(h.deps));
+    const { createdAt: _createdAt, updatedAt: _updatedAt, ...batchDraft } = makeFeedBatch('batch-1');
+
+    await expect(result.current.saveShow({ id: 'show-1', _rev: 1 } as never)).resolves.toBe(
+      false
+    );
+    await expect(
+      result.current.saveFeedBatch({ ...batchDraft, _rev: 1 })
+    ).resolves.toBe(false);
+    await expect(
+      result.current.saveFeedBatch({ ...batchDraft, id: 'deleted-batch', _rev: 1 })
+    ).resolves.toBe(false);
+
+    expect(h.reloadFromAdapter).not.toHaveBeenCalled();
+    expect(h.notify).toHaveBeenCalledWith(
+      'Not saved: this record changed in another tab. Reload and try again.'
+    );
+  });
+
   it('reports a failed feed allocation write through the failure label', async () => {
     const h = createHarness({ feedBatches: [makeFeedBatch('batch-1')] });
     const { result } = renderHook(() => useShowAndFeedActions(h.deps));

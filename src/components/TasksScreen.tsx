@@ -184,6 +184,7 @@ export function TasksScreen({
   }, [pendingDeleteId]);
   const [showForm, setShowForm] = useState(false);
   const [editingTaskId, setEditingTaskId] = useState<string | null>(null);
+  const [editingTaskRev, setEditingTaskRev] = useState<number | undefined>(undefined);
   // An opened edit form sits above the list, so scrollTaskBannerIntoView focus into its first field; when the form
   // closes, put focus back on the button that opened it (the row Edit or Add Task).
   useEffect(() => {
@@ -436,6 +437,7 @@ export function TasksScreen({
       : { kind: 'add' };
     setTaskTitleError(false);
     setEditingTaskId(null);
+    setEditingTaskRev(undefined);
     setShowForm(false);
   };
 
@@ -443,6 +445,7 @@ export function TasksScreen({
     setPendingDeleteId(null);
     setTaskTitleError(false);
     setEditingTaskId(task.id);
+    setEditingTaskRev(task._rev);
     setTaskTitle(task.title);
     setTaskCategory(task.category);
     setTaskPriority(task.priority);
@@ -459,6 +462,10 @@ export function TasksScreen({
       return;
     }
     void submitLock.runLocked(async () => {
+      if (editingTaskId && !editingTask) {
+        actionNotice.showError('Not saved: this task changed in another tab. Reload and try again.');
+        return;
+      }
       const linked = taskAnimalId
         ? activeAnimals.find((animal) => animal.id === taskAnimalId) ?? herdById.get(taskAnimalId)
         : undefined;
@@ -466,6 +473,7 @@ export function TasksScreen({
         editingTask
           ? {
               id: editingTask.id,
+              ...(editingTaskRev !== undefined ? { _rev: editingTaskRev } : {}),
               species: editingTask.species,
               title,
               category: taskCategory,

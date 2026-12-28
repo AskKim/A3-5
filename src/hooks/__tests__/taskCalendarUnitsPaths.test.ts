@@ -278,6 +278,25 @@ afterEach(() => {
 });
 
 describe('task write actions', () => {
+  it('refuses stale and deleted task toggles and reschedules without writing', async () => {
+    const staleTask = makeTask('t1', { _rev: 1 });
+    const saved = makeTask('t1', { _rev: 2, updatedAt: '2026-12-02T00:00:00.000Z' });
+    const h = createDeps(snapshotWithTasks([saved]));
+
+    await expect(toggleTaskCompletedAction(h.deps, staleTask)).resolves.toBe(false);
+    await expect(
+      rescheduleTaskAction(h.deps, staleTask, { dueDateIso: '2026-12-20' })
+    ).resolves.toBe(false);
+    await expect(
+      toggleTaskCompletedAction(h.deps, makeTask('deleted-task', { _rev: 1 }))
+    ).resolves.toBe(false);
+
+    expect(h.savedTasks).toHaveLength(0);
+    expect(h.notices).toContain(
+      'Not saved: this record changed in another tab. Reload and try again.'
+    );
+  });
+
   it('toggles completion, bumps the revision, records the diff and reloads', async () => {
     const task = makeTask('t1', { completed: false });
     const h = createDeps(snapshotWithTasks([task]));

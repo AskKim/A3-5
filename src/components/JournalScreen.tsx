@@ -103,6 +103,7 @@ export interface JournalScreenProps {
 
 interface JournalEditorState {
   id?: string;
+  _rev?: number;
   entryDateIso: string | null;
   title: string;
   body: string;
@@ -130,6 +131,7 @@ function makeEmptyEditorState(): JournalEditorState {
 function entryToEditorState(entry: JournalEntry): JournalEditorState {
   return {
     id: entry.id,
+    ...(entry._rev !== undefined ? { _rev: entry._rev } : {}),
     entryDateIso: entry.entryDateIso,
     title: entry.title,
     body: entry.body,
@@ -347,6 +349,7 @@ export function JournalScreen({
     const res = await submitLock.runLocked(async () => {
       const saved = await onSaveJournalEntry({
         ...(editor.id ? { id: editor.id } : {}),
+        ...(editor._rev !== undefined ? { _rev: editor._rev } : {}),
         species: speciesProfile.name,
         entryDateIso: editor.entryDateIso || todayDateIso(),
         title: cleanTitle || 'Journal Entry',

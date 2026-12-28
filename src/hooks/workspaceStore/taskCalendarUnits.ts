@@ -11,7 +11,7 @@
  */
 import { requireAdapter } from '../../domain/models/helpers';
 import { todayDateIso, type WorkspaceTask, normalizeCalendarSyncSettings, YMD_DATE } from '../../domain/models';
-import { buildDiffEnvelope, createOutboxOperation, diffEntityFieldsToOperations, type SyncOperation } from '../../domain/syncOutbox';
+import { buildDiffEnvelope, createOutboxOperation, diffEntityFieldsToOperations, isStaleRecord, STALE_RECORD_SAVE_NOTICE, type SyncOperation } from '../../domain/syncOutbox';
 import { runMutation, loadCalendarExport, loadPedigreeCalendarClient } from './slicePorts';
 import { deleteEntityRecord } from './entityCrudController';
 import type { TaskCalendarActionsDeps } from './taskCalendarActionDeps';
@@ -25,11 +25,18 @@ export async function toggleTaskCompletedAction(
   task: WorkspaceTask
 ): Promise<boolean> {
   return runMutation(deps, async () => {
+    const current = (deps.snapshotRef.current ?? deps.snapshot)?.tasks.find(
+      (row) => row.id === task.id
+    );
+    if (!current || isStaleRecord(current, { rev: task._rev, updatedAt: task.updatedAt })) {
+      deps.notify(STALE_RECORD_SAVE_NOTICE);
+      return false;
+    }
     const ts = deps.nowIsoUtc();
-    const rev = deps.nextEntityRev(task.id, task._rev);
+    const rev = deps.nextEntityRev(current.id, current._rev);
     const updated: WorkspaceTask = {
-      ...task,
-      completed: !task.completed,
+      ...current,
+      completed: !current.completed,
       _rev: rev,
       updatedAt: ts,
     };
@@ -37,7 +44,7 @@ export async function toggleTaskCompletedAction(
       await requireAdapter(deps.adapterRef).saveTask(updated);
       await deps.recordOutboxOps(
         diffEntityFieldsToOperations(
-          buildDiffEnvelope(deps, 'task', task, updated, ts, rev)
+          buildDiffEnvelope(deps, 'task', current, updated, ts, rev)
         )
       );
       await deps.reloadFromAdapter();
@@ -55,13 +62,20 @@ export async function rescheduleTaskAction(
   nextDates: { startDateIso?: string; dueDateIso: string }
 ): Promise<boolean> {
   return runMutation(deps, async () => {
+    const current = (deps.snapshotRef.current ?? deps.snapshot)?.tasks.find(
+      (row) => row.id === task.id
+    );
+    if (!current || isStaleRecord(current, { rev: task._rev, updatedAt: task.updatedAt })) {
+      deps.notify(STALE_RECORD_SAVE_NOTICE);
+      return false;
+    }
     const ts = deps.nowIsoUtc();
-    const rev = deps.nextEntityRev(task.id, task._rev);
+    const rev = deps.nextEntityRev(current.id, current._rev);
     const cleanStart = nextDates.startDateIso?.trim() || '';
     const updated: WorkspaceTask = {
-      ...task,
+      ...current,
       ...(cleanStart ? { startDateIso: cleanStart } : { startDateIso: '' }),
-      dueDateIso: nextDates.dueDateIso.trim() || task.dueDateIso,
+      dueDateIso: nextDates.dueDateIso.trim() || current.dueDateIso,
       _rev: rev,
       updatedAt: ts,
     };
@@ -69,7 +83,7 @@ export async function rescheduleTaskAction(
       await requireAdapter(deps.adapterRef).saveTask(updated);
       await deps.recordOutboxOps(
         diffEntityFieldsToOperations(
-          buildDiffEnvelope(deps, 'task', task, updated, ts, rev)
+          buildDiffEnvelope(deps, 'task', current, updated, ts, rev)
         )
       );
       await deps.reloadFromAdapter();

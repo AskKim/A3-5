@@ -110,6 +110,7 @@ function makeEmptyAssignmentForm(species: string, club?: JudgeClubContact): Assi
 function assignmentToForm(a: JudgeAssignment): AssignmentFormState {
   return {
     id: a.id,
+    ...(a._rev !== undefined ? { _rev: a._rev } : {}),
     showName: a.showName,
     clubId: a.clubId || '',
     clubName: a.clubName,
@@ -158,6 +159,7 @@ function makeEmptyClubForm(species: string): ClubFormState {
 function clubToForm(c: JudgeClubContact): ClubFormState {
   return {
     id: c.id,
+    ...(c._rev !== undefined ? { _rev: c._rev } : {}),
     clubName: c.clubName,
     sanctioningBody: c.sanctioningBody,
     contactPerson: c.contactPerson,
@@ -190,6 +192,7 @@ function makeEmptyExpenseForm(species: string, assignmentId = ''): ExpenseFormSt
 function expenseToForm(e: JudgeExpense): ExpenseFormState {
   return {
     id: e.id,
+    ...(e._rev !== undefined ? { _rev: e._rev } : {}),
     assignmentId: e.assignmentId || '',
     dateIso: e.dateIso,
     category: e.category,
@@ -475,6 +478,7 @@ export function JudgeNotebookScreen({
       );
       await onSaveJudgeAssignment({
         ...(assignmentForm.id ? { id: assignmentForm.id } : {}),
+        ...(assignmentForm._rev !== undefined ? { _rev: assignmentForm._rev } : {}),
         species: speciesProfile.name,
         showName: assignmentForm.showName.trim(),
         ...(assignmentForm.clubId ? { clubId: assignmentForm.clubId } : {}),
@@ -547,6 +551,7 @@ export function JudgeNotebookScreen({
     await submitLock.runLocked(async () => {
       await onSaveJudgeClub({
         ...(clubForm.id ? { id: clubForm.id } : {}),
+        ...(clubForm._rev !== undefined ? { _rev: clubForm._rev } : {}),
         species: speciesProfile.name,
         clubName: clubForm.clubName.trim(),
         sanctioningBody: clubForm.sanctioningBody.trim() || 'ARBA',
@@ -594,6 +599,7 @@ export function JudgeNotebookScreen({
     await submitLock.runLocked(async () => {
       await onSaveJudgeExpense({
         ...(expenseForm.id ? { id: expenseForm.id } : {}),
+        ...(expenseForm._rev !== undefined ? { _rev: expenseForm._rev } : {}),
         species: speciesProfile.name,
         ...(expenseForm.assignmentId ? { assignmentId: expenseForm.assignmentId } : {}),
         dateIso: expenseForm.dateIso || todayDateIso(),

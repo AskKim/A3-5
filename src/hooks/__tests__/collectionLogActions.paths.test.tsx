@@ -64,8 +64,11 @@ const journalDraft = (overrides: Partial<JournalDraft> = {}): JournalDraft => ({
   ...overrides,
 });
 
-function makeHarness(fail?: keyof AdapterPort) {
-  const snapshot = makeEmptySnapshot();
+function makeHarness(
+  fail?: keyof AdapterPort,
+  overrides: Partial<ReturnType<typeof makeEmptySnapshot>> = {}
+) {
+  const snapshot = makeEmptySnapshot(overrides);
   const snapshotRef = { current: snapshot };
   const persist = (method: keyof AdapterPort) =>
     vi.fn(async () => {
@@ -123,6 +126,31 @@ function makeHarness(fail?: keyof AdapterPort) {
 }
 
 describe('useCollectionLogActions path coverage', () => {
+  it('refuses stale and deleted log records without writing', async () => {
+    const h = makeHarness(undefined, {
+      woolHarvests: [{ id: 'wool-1', _rev: 2 } as WoolHarvest],
+      mileageLogs: [{ id: 'trip-1', _rev: 2 } as MileageLog],
+      journalEntries: [{ id: 'journal-1', _rev: 2 } as JournalEntry],
+    });
+
+    await expect(
+      h.actions.saveWoolHarvest({ ...woolDraft(), id: 'wool-1', _rev: 1 })
+    ).resolves.toBeNull();
+    await expect(
+      h.actions.saveMileageLog({ ...mileageDraft(), id: 'trip-1', _rev: 1 })
+    ).resolves.toBeNull();
+    await expect(
+      h.actions.saveJournalEntry({ ...journalDraft(), id: 'journal-1', _rev: 1 })
+    ).resolves.toBeNull();
+    await expect(
+      h.actions.saveJournalEntry({ ...journalDraft(), id: 'deleted-journal', _rev: 1 })
+    ).resolves.toBeNull();
+
+    expect(h.notify).toHaveBeenCalledWith(
+      'Not saved: this record changed in another tab. Reload and try again.'
+    );
+  });
+
   it('reads the previous row when updating existing log records', async () => {
     const h = makeHarness();
 

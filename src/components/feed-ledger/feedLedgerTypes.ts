@@ -58,6 +58,7 @@ export type BatchFilter = 'all' | 'active' | 'low_stock' | 'recalled' | 'has_pho
 
 export interface BatchFormDraft {
   id?: string;
+  _rev?: number;
   brand: string;
   productName: string;
   lotNumber: string;
@@ -119,6 +120,7 @@ export function makeEmptyBatchDraft(): BatchFormDraft {
 export function batchToFormDraft(batch: FeedBatch): BatchFormDraft {
   return {
     id: batch.id,
+    ...(batch._rev !== undefined ? { _rev: batch._rev } : {}),
     brand: batch.brand,
     productName: batch.productName,
     lotNumber: batch.lotNumber,

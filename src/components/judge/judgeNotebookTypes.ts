@@ -13,6 +13,7 @@ import type { JudgeBidStatus, JudgeContractStatus, JudgeExpenseCategory } from '
 export type JudgeTabId = 'assignments' | 'contracts' | 'expenses' | 'clubs';
 export interface AssignmentFormState {
   id?: string;
+  _rev?: number;
   showName: string;
   clubId: string;
   clubName: string;
@@ -43,6 +44,7 @@ export interface AssignmentFormState {
 }
 export interface ClubFormState {
   id?: string;
+  _rev?: number;
   clubName: string;
   sanctioningBody: string;
   contactPerson: string;
@@ -55,6 +57,7 @@ export interface ClubFormState {
 }
 export interface ExpenseFormState {
   id?: string;
+  _rev?: number;
   assignmentId: string;
   dateIso: string;
   category: JudgeExpenseCategory;

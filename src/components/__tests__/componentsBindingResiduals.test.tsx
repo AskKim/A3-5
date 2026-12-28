@@ -1128,6 +1128,37 @@ function mountSettings(over: Partial<SettingsAndSyncScreenProps> = {}) {
 }
 
 describe('useSettingsSyncBindings — preference form, notices and launchers', () => {
+  it('keeps unsaved edits, merges clean fields and warns on a settings reload conflict', () => {
+    const baseSnapshot = makeEmptySnapshot();
+    const props = makeSettingsProps({
+      snapshot: {
+        ...baseSnapshot,
+        settings: { ...baseSnapshot.settings, workspaceName: 'Old', breederName: 'Old Breeder' },
+      },
+    });
+    const { result, rerender } = renderHook(
+      ({ current }) => useSettingsSyncBindings(current),
+      { initialProps: { current: props } }
+    );
+
+    act(() => result.current.setWorkspaceName('My Unsaved'));
+    const next = makeSettingsProps({
+      snapshot: {
+        ...baseSnapshot,
+        settings: {
+          ...baseSnapshot.settings,
+          workspaceName: 'Other Tab',
+          breederName: 'Remote Breeder',
+        },
+      },
+    });
+    rerender({ current: next });
+
+    expect(result.current.workspaceName).toBe('My Unsaved');
+    expect(result.current.breederName).toBe('Remote Breeder');
+    expect(result.current.savedError).toContain('another tab');
+  });
+
   it('saves trimmed preferences and defaults a blank workspace name', () => {
     const props = makeSettingsProps();
     const { result } = renderHook(() => useSettingsSyncBindings(props));
