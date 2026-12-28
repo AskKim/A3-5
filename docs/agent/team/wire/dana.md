@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-27 18:25 CST — dana
+
+- Did: closed the last two coverage floors with real tests only: components 95.04/87.11/93.18/96.30 (floor 91/82/86/92) and hooks 99.21/92.11/99.40/99.58 (floor 97/85/96/97); 86 new test files, 590 tests; fixed one leaked scrollIntoView stub and dropped one lowercase duplicate in existing component tests; no production or config change. Tests commit 7dfe4f644, merge 426068e05; full verify:coverage passes every area floor.
+- Ref: Nothing.
+- Do not repeat: Nothing.
+
 ### 2026-12-27 15:37 CST — dana
 
 - Did: Closed the domain and storage coverage floors with real tests (domain 94.15% statements / 96.35% lines; storage 92.21% / 94.30%, branches 80.40%, functions 91.89%); 7,889 tests pass.
