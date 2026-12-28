@@ -125,8 +125,13 @@ describe('the page heading', () => {
     const workspace = await mountWorkspace();
     const problems: string[] = [];
 
-    for (const route of ROUTE_IDS) {
-      const { container, unmount } = render(
+    // Mount every route first and wait for all lazy screens together. React holds a resolved
+    // Suspense fallback for a 300 ms throttle before swapping in the screen; waiting route by
+    // route paid that throttle 27 times. Each route still renders its own heading and screen, and
+    // every route's problem lands in the same list instead of stopping the sweep at the first one.
+    const mounted = ROUTE_IDS.map((route) => ({
+      route,
+      ...render(
         <>
           <RouteHeading route={route} />
           {/* The fallback marks the moment the lazy screen is still loading. Waiting for the text
@@ -137,15 +142,19 @@ describe('the page heading', () => {
             {ROUTE_VIEWS[route].render(workspace.context)}
           </Suspense>
         </>
-      );
+      ),
+    }));
 
-      // Wait for the lazy screen to mount, then read the finished page rather than one mid-load, so
-      // every route's problem lands in the same list instead of stopping the sweep at the first one.
-      await waitFor(
-        () => expect(container.querySelector('[data-lazy-pending]')).toBeNull(),
-        lazyRouteWait
-      ).catch(() => undefined);
+    await waitFor(
+      () => {
+        for (const { container } of mounted) {
+          expect(container.querySelector('[data-lazy-pending]')).toBeNull();
+        }
+      },
+      lazyRouteWait
+    ).catch(() => undefined);
 
+    for (const { route, container, unmount } of mounted) {
       const headings = Array.from(container.querySelectorAll('h1'));
       if (headings.length !== 1) {
         problems.push(`${route}: ${headings.length} <h1> element(s)`);

@@ -9,7 +9,7 @@
  */
 
 import { spawnSync } from 'node:child_process';
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, dirname, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -29,16 +29,22 @@ import {
 
 const ROOT = process.cwd();
 
-// Built once per test process: a bare repository carrying the seed commit. Each test clones from
-// this template instead of re-writing the seed files, re-committing and re-pushing, so the repeated
-// fixture setup is paid once. Kept local to this file (not a shared helper) until another test file
-// needs the same seed.
-let templateBare: string | null = null;
-function getTemplateBare(): string {
-  if (templateBare && existsSync(templateBare)) return templateBare;
+// Built once per test process: the seed origin bare repo plus pre-built dev and train clones.
+// Each test copies these templates into its own temp directory and repoints each clone's origin at
+// the copied bare repo, so the seed commit and clone setup are paid once per file, not per test.
+interface FixtureTemplates {
+  bare: string;
+  dev: string;
+  train: string;
+}
+
+let fixtureTemplates: FixtureTemplates | null = null;
+function getFixtureTemplates(): FixtureTemplates {
+  if (fixtureTemplates && existsSync(fixtureTemplates.bare)) return fixtureTemplates;
   const base = mkdtempSync(join(tmpdir(), 'merge-train-template-'));
   const bare = join(base, 'origin.git');
   const dev = join(base, 'dev');
+  const train = join(base, 'train');
   git(base, ['init', '--bare', '-q', '-b', 'main', bare]);
   git(base, ['clone', '-q', bare, dev]);
   git(dev, ['config', 'user.name', 'Test User']);
@@ -78,8 +84,11 @@ function getTemplateBare(): string {
   git(dev, ['add', '-A']);
   git(dev, ['commit', '-q', '-m', 'init']);
   git(dev, ['push', '-q', '-u', 'origin', 'main']);
-  templateBare = bare;
-  return bare;
+  git(base, ['clone', '-q', bare, train]);
+  git(train, ['config', 'user.name', 'Merge Train']);
+  git(train, ['config', 'user.email', 'train@example.com']);
+  fixtureTemplates = { bare, dev, train };
+  return fixtureTemplates;
 }
 
 function git(cwd: string, args: string[]): string {
@@ -108,17 +117,17 @@ function setupBareFixture(): RepoFixture {
   const bare = join(base, 'origin.git');
   const dev = join(base, 'dev');
   const train = join(base, 'train');
+  const templates = getFixtureTemplates();
 
-  // Clone the cached template bare repo instead of rebuilding the seed commit each time.
-  git(base, ['clone', '--bare', '-q', getTemplateBare(), bare]);
-  git(base, ['clone', '-q', bare, dev]);
-  git(dev, ['config', 'user.name', 'Test User']);
-  git(dev, ['config', 'user.email', 'test@example.com']);
-  git(dev, ['checkout', '-q', '-B', 'main']);
-
-  git(base, ['clone', '-q', bare, train]);
-  git(train, ['config', 'user.name', 'Merge Train']);
-  git(train, ['config', 'user.email', 'train@example.com']);
+  // Copy the cached template repos instead of re-running the seed commit and three clones per test,
+  // then point both working clones at this fixture's own bare origin.
+  cpSync(templates.bare, bare, { recursive: true });
+  cpSync(templates.dev, dev, { recursive: true });
+  cpSync(templates.train, train, { recursive: true });
+  for (const repo of [dev, train]) {
+    const configPath = join(repo, '.git', 'config');
+    writeFileSync(configPath, readFileSync(configPath, 'utf8').split(templates.bare).join(bare), 'utf8');
+  }
   symlinkSync(join(ROOT, 'node_modules'), join(train, 'node_modules'), 'dir');
 
   return { bare, train, dev, statuses: [] };
