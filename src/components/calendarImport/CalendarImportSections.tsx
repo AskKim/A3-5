@@ -19,13 +19,43 @@ import { defaultCalendarImportChoice, type CalendarImportRowChoice } from '../..
 import type { CalendarImportTaskPlan } from '../../domain/calendarImportTasks';
 import { DialogShell } from '../DialogShell';
 import { ModuleBadge } from '../ModuleBadgeInspectorHost';
-import {
-  formatCalendarAnimalLabel,
-  type CalendarImportApplyRow,
-  type EmptyCalendarKind,
-  type ManualPick,
-} from './shared';
-import type { CalendarImportSkippedRow } from './summary';
+import { MAX_ICS_EVENTS, MAX_ICS_LINES, type CalendarImportApplyRow, type CalendarImportPlan, type CalendarImportSkippedRow, type EmptyCalendarKind, type ManualPick } from './shared';
+
+export function icsRefusal(fileName: string, problem: string): string {
+  return `“${fileName}” ${problem} Pick a smaller .ics file.`;
+}
+
+export function icsTextCapRefusal(text: string, fileName: string): string | null {
+  if (!text) return null;
+  let lines = 1;
+  let events = 0;
+  let lineStart = 0;
+  for (let i = 0; i <= text.length; i += 1) {
+    const atEnd = i === text.length;
+    const code = atEnd ? -1 : text.charCodeAt(i);
+    if (!atEnd && code !== 10 && code !== 13) continue;
+    if (text.slice(lineStart, i).trim().toUpperCase() === 'BEGIN:VEVENT') {
+      events += 1;
+      if (events > MAX_ICS_EVENTS) return icsRefusal(fileName, 'has over 1,000 events, so it was not opened.');
+    }
+    if (atEnd) break;
+    if (code === 13 && text.charCodeAt(i + 1) === 10) i += 1;
+    lines += 1;
+    if (lines > MAX_ICS_LINES) return icsRefusal(fileName, 'has over 10,000 lines, so it was not opened.');
+    lineStart = i + 1;
+  }
+  return null;
+}
+
+export function emptyCalendarKindFor(text: string): EmptyCalendarKind {
+  return /\bBEGIN:VCALENDAR\b/i.test(text) ? 'calendar-no-events' : 'not-calendar';
+}
+
+export function formatCalendarAnimalLabel(animal: Animal | undefined): string {
+  if (!animal) return '';
+  const tattoo = animal.tattoo ? ` · ${animal.tattoo}` : '';
+  return `${animal.name || '(unnamed)'}${tattoo}`;
+}
 
 const MUTED_11 = 'text-[11px] text-[var(--workspace-muted)]';
 const SEMIBOLD_11 = 'text-[11px] font-semibold text-[var(--workspace-ink)]';
@@ -40,7 +70,7 @@ const IC = 'items-center';
 const SAGE_BUTTON = `inline-flex ${IC} min-h-11 px-3 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs ${FS} disabled:opacity-60`;
 const ROW_BETWEEN = `flex flex-wrap ${IC} justify-between gap-2`;
 
-export function renderCalendarImportDialog(
+export default (
   dialogRef: RefObject<HTMLDivElement | null>,
   onClose: () => void,
   notice: string | undefined,
@@ -57,7 +87,8 @@ export function renderCalendarImportDialog(
   clearBusy: boolean,
   clearConfirmOpen: boolean,
   setClearConfirmOpen: Dispatch<SetStateAction<boolean>>,
-  clearCalendarOutdatedTasks: () => Promise<void>,
+  setClearBusy: Dispatch<SetStateAction<boolean>>,
+  setClearMessage: Dispatch<SetStateAction<string>>,
   clearMessage: string,
   fileInputRef: RefObject<HTMLInputElement | null>,
   readBusy: string | null,
@@ -83,38 +114,26 @@ export function renderCalendarImportDialog(
   onCreateBreedings: ((rows: CalendarImportApplyRow[]) => Promise<number>) | undefined,
   applyBusy: boolean,
   applyConfirmed: () => Promise<void>
-) {
+) => {
   const outdatedLabel = `${outdatedTasks.length} outdated ${outdatedTasks.length === 1 ? 'task' : 'tasks'}`;
   // What the picker shows: the confirmed animal, else the suggestion, so a near miss is one click
   // from right. What counts as matched: only a real match or the keeper's own pick — a suggestion
   // that nobody confirmed must not be reported as a match.
-  const rowSire = (row: CalendarImportRow): string =>
-    picks[row.eventId]?.sireId || row.sireId || row.sireSuggestionId;
-  const rowDam = (row: CalendarImportRow): string =>
-    picks[row.eventId]?.damId || row.damId || row.damSuggestionId;
   const rowConfirmedSire = (row: CalendarImportRow): string =>
     picks[row.eventId]?.sireId || row.sireId;
   const rowConfirmedDam = (row: CalendarImportRow): string =>
     picks[row.eventId]?.damId || row.damId;
   const rowMatched = (row: CalendarImportRow): boolean =>
-    Boolean(rowConfirmedSire(row) && rowConfirmedDam(row));
+    !!(rowConfirmedSire(row) && rowConfirmedDam(row));
   // Sample-parent guard: a pairing matched to a sample animal is flagged in the review, so the
   // keeper picks a different animal or Skip instead of landing offspring that are sample data
   // without ever being told (audit #4 finding 1, calendar variant).
   const sampleManagedIds = collectSampleManagedAnimalIds(animals);
-  const rowSampleParentNames = (row: CalendarImportRow): string[] =>
-    [rowConfirmedSire(row), rowConfirmedDam(row)]
-      .filter((id) => id && (sampleManagedIds.has(id) || id.startsWith('seed-')))
-      .map((id) => animalsById.get(id)?.name || id);
 
   const rowLabel = (row: CalendarImportRow): string => row.summary || 'Entry with no title';
   const rowChoice = (row: CalendarImportRow): CalendarImportRowChoice =>
     choices[row.eventId] ?? defaultCalendarImportChoice(row);
 
-  const setChoice = (row: CalendarImportRow, choice: CalendarImportRowChoice) =>
-    setChoices((current) => ({ ...current, [row.eventId]: choice }));
-
-  const matchedCount = rows.filter(rowMatched).length;
   // Show every pairing row by default (matched, animal-unmatched, species-unknown) and a row
   // answered `create`. A species-unknown row stays skipped and its Create/Herd controls stay
   // disabled, so no parent or mate is guessed for it. Rows that are not a pairing or carry no
@@ -207,16 +226,6 @@ export function renderCalendarImportDialog(
       );
     }
   }
-  const setPick = (row: CalendarImportRow, side: 'sireId' | 'damId', value: string) => {
-    setPicks((current) => ({
-      ...current,
-      [row.eventId]: {
-        sireId: current[row.eventId]?.sireId || row.sireId || row.sireSuggestionId,
-        damId: current[row.eventId]?.damId || row.damId || row.damSuggestionId,
-        ...{ [side]: value },
-      },
-    }));
-  };
   return (
     <DialogShell
       dialogRef={dialogRef}
@@ -348,7 +357,28 @@ export function renderCalendarImportDialog(
                 <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
-                    onClick={() => void clearCalendarOutdatedTasks()}
+                    onClick={async () => {
+                          if ((!onDeleteTask && !onDeleteTasks) || outdatedTasks.length === 0 || clearBusy) return;
+                          setClearBusy(true);
+                          setClearMessage('');
+                          try {
+                            if (onDeleteTasks) {
+                              await onDeleteTasks(outdatedTasks.map((task) => task.id));
+                            } else if (onDeleteTask) {
+                              for (const task of outdatedTasks) {
+                                await onDeleteTask(task.id);
+                              }
+                            }
+                            setClearMessage(`Cleared ${outdatedLabel}.`);
+                          } catch {
+                            // The clear button reports the failure in its own line; no store notice is duplicated here.
+                            setClearMessage('Could not clear all outdated tasks. Try again.');
+                          } finally {
+                            setClearBusy(false);
+                            setClearConfirmOpen(false);
+                          }
+
+                        }}
                     disabled={clearBusy}
                     className={`min-h-11 px-3 py-1.5 rounded-lg bg-[var(--workspace-terracotta-button)] text-white text-xs ${FS} disabled:opacity-60`}
                   >
@@ -389,7 +419,7 @@ export function renderCalendarImportDialog(
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            disabled={Boolean(readBusy)}
+            disabled={!!readBusy}
             className={SAGE_BUTTON}
           >
             Choose calendar file
@@ -434,7 +464,7 @@ export function renderCalendarImportDialog(
                 <span>
                   {pendingRows.length === 0
                     ? `Read ${rows.length} entr${rows.length === 1 ? 'y' : 'ies'}${fileName ? ` in ${fileName}` : ''} — no breeding pairings ready.`
-                    : `${rows.length} entr${rows.length === 1 ? 'y' : 'ies'}${fileName ? ` in ${fileName}` : ''} · ${matchedCount} matched · ${pendingRows.length} ready · ${skippedRows.length} skipped`}
+                    : `${rows.length} entr${rows.length === 1 ? 'y' : 'ies'}${fileName ? ` in ${fileName}` : ''} · ${rows.filter(rowMatched).length} matched · ${pendingRows.length} ready · ${skippedRows.length} skipped`}
                 </span>
                 <label className={`min-h-11 inline-flex ${IC} gap-1.5`}>
                   <input
@@ -485,6 +515,9 @@ export function renderCalendarImportDialog(
                 const savedDate = savedMatchByEvent.get(row.eventId);
                 const choice = savedDate && !choices[row.eventId] ? 'skip' : rowChoice(row);
                 const taskPlan = taskPlans.get(row.eventId);
+                const sampleParentNames = [rowConfirmedSire(row), rowConfirmedDam(row)]
+                  .filter((id) => id && (sampleManagedIds.has(id) || id.startsWith('seed-')))
+                  .map((id) => animalsById.get(id)?.name || id);
                 return (
                   <li
                     key={row.eventId}
@@ -512,10 +545,10 @@ export function renderCalendarImportDialog(
                         gestation.
                       </p>
                     )}
-                    {choice !== 'skip' && rowSampleParentNames(row).length > 0 && (
+                    {choice !== 'skip' && sampleParentNames.length > 0 && (
                       <p className={`${T11} text-[var(--workspace-terracotta)]`}>
-                        Sample parent warning: {rowSampleParentNames(row).join(', ')}{' '}
-                        {rowSampleParentNames(row).length === 1 ? 'is a sample animal' : 'are sample animals'}
+                        Sample parent warning: {sampleParentNames.join(', ')}{' '}
+                        {sampleParentNames.length === 1 ? 'is a sample animal' : 'are sample animals'}
                         , so offspring will be sample data too. Pick another animal, Skip, or import knowingly.
                       </p>
                     )}
@@ -543,7 +576,7 @@ export function renderCalendarImportDialog(
                               (!row.speciesName && option !== 'skip') ||
                               (option === 'create' && row.skipKind === 'unknown-parent')
                             }
-                            onChange={() => setChoice(row, option)}
+                            onChange={() => setChoices((current) => ({ ...current, [row.eventId]: option }))}
                             className="w-4 h-4 accent-[var(--workspace-sage)]"
                           />
                           {option === 'herd'
@@ -605,8 +638,17 @@ export function renderCalendarImportDialog(
                               >
                                 {side === 'sireId' ? 'Sire' : 'Dam'}
                                 <select
-                                  value={side === 'sireId' ? rowSire(row) : rowDam(row)}
-                                  onChange={(event) => setPick(row, side, event.target.value)}
+                                  value={side === 'sireId' ? picks[row.eventId]?.sireId || row.sireId || row.sireSuggestionId : picks[row.eventId]?.damId || row.damId || row.damSuggestionId}
+                                  onChange={(event) =>
+                                  setPicks((current) => ({
+                                    ...current,
+                                    [row.eventId]: {
+                                      sireId: current[row.eventId]?.sireId || row.sireId || row.sireSuggestionId,
+                                      damId: current[row.eventId]?.damId || row.damId || row.damSuggestionId,
+                                      ...{ [side]: event.target.value },
+                                    },
+                                  }))
+                                }
                                   className={`mt-1 w-full min-h-11 px-2 rounded-lg border ${WB} ${WC} text-xs`}
                                 >
                                   <option value="">Choose an animal…</option>
@@ -635,7 +677,7 @@ export function renderCalendarImportDialog(
               <div className={`space-y-2 border-t ${WB} pt-2`}>
                 <button
                   type="button"
-                  onClick={() => void applyConfirmed()}
+                  onClick={applyConfirmed}
                   disabled={applyBusy || pendingRows.length === 0}
                   className={SAGE_BUTTON}
                 >

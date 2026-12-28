@@ -41,31 +41,8 @@ export const MAX_ICS_FILE_BYTES = 2 * 1024 * 1024;
 export const MAX_ICS_LINES = 10_000;
 export const MAX_ICS_EVENTS = 1_000;
 
-export function icsRefusal(fileName: string, problem: string): string {
-  return `“${fileName}” ${problem} Pick a smaller .ics file.`;
-}
-
-export function icsTextCapRefusal(text: string, fileName: string): string | null {
-  if (!text) return null;
-  let lines = 1;
-  let events = 0;
-  let lineStart = 0;
-  for (let i = 0; i <= text.length; i += 1) {
-    const atEnd = i === text.length;
-    const code = atEnd ? -1 : text.charCodeAt(i);
-    if (!atEnd && code !== 10 && code !== 13) continue;
-    if (text.slice(lineStart, i).trim().toUpperCase() === 'BEGIN:VEVENT') {
-      events += 1;
-      if (events > MAX_ICS_EVENTS) return icsRefusal(fileName, 'has over 1,000 events, so it was not opened.');
-    }
-    if (atEnd) break;
-    if (code === 13 && text.charCodeAt(i + 1) === 10) i += 1;
-    lines += 1;
-    if (lines > MAX_ICS_LINES) return icsRefusal(fileName, 'has over 10,000 lines, so it was not opened.');
-    lineStart = i + 1;
-  }
-  return null;
-}
+export type CalendarImportPlan = ReturnType<typeof import('../../domain/calendarImportApply').resolveCalendarImportPlan>;
+export type CalendarImportSkippedRow = CalendarImportPlan['skipped'][number];
 
 export interface ManualPick {
   sireId: string;
@@ -73,13 +50,3 @@ export interface ManualPick {
 }
 
 export type EmptyCalendarKind = 'calendar-no-events' | 'not-calendar';
-
-export function emptyCalendarKindFor(text: string): EmptyCalendarKind {
-  return /\bBEGIN:VCALENDAR\b/i.test(text) ? 'calendar-no-events' : 'not-calendar';
-}
-
-export function formatCalendarAnimalLabel(animal: Animal | undefined): string {
-  if (!animal) return '';
-  const tattoo = animal.tattoo ? ` · ${animal.tattoo}` : '';
-  return `${animal.name || '(unnamed)'}${tattoo}`;
-}

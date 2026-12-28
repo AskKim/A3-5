@@ -1,24 +1,15 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
- *
- * PART 1 — FOR HUMANS: Works out the task previews for the calendar import plan.
- * PART 2 — FOR AI / DEVELOPERS:
- *
- * Pure calendar-import task plan builder moved from `src/components/CalendarImportModal.tsx` verbatim.
  */
 import type { BreedingRecord, SpeciesProfile, WorkspaceTask } from '../../domain/models';
 import { addDaysIso, resolveSpeciesProfile } from '../../domain/models';
-import type { CalendarImportTaskPlan } from '../../domain/calendarImportTasks';
-import { planCalendarImportTasks } from '../../domain/calendarImportTasks';
+import type { CalendarImportPlan } from './shared';
+import type { resolveCalendarImportPlan } from '../../domain/calendarImportApply';
+import { planCalendarImportTasks, type CalendarImportTaskPlan } from '../../domain/calendarImportTasks';
 
-export type CalendarImportPlan = ReturnType<
-  typeof import('../../domain/calendarImportApply').resolveCalendarImportPlan
->;
-export type CalendarImportSkippedRow = CalendarImportPlan['skipped'][number];
-
-export function buildTaskPlans(
-  plan: CalendarImportPlan,
+export function buildCalendarImportTaskPlans(
+  plan: ReturnType<typeof resolveCalendarImportPlan>,
   speciesProfiles: SpeciesProfile[],
   tasks: WorkspaceTask[]
 ): Map<string, CalendarImportTaskPlan> {

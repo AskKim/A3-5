@@ -36,48 +36,17 @@
  * status messages, review list and apply panel. This file keeps the exported component and its props.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type {
-  Animal,
-  BreedingRecord,
-  SpeciesProfile,
-  WorkspaceTask,
-} from '../domain/models';
-import { todayDateIso } from '../domain/models';
-import {
-  calendarImportDateWindowPreset,
-  countCalendarImportEventsLeftOut,
-  isCalendarImportDateInWindow,
-  isCalendarImportDateUnreadable,
-  matchCalendarEvents,
-  type CalendarImportDateWindow,
-  type CalendarImportEventInput,
-  type CalendarImportRow,
-} from '../domain/calendarImportMatching';
-import {
-  findExistingBreeding,
-  resolveCalendarImportPlan,
-  type CalendarImportRowAnswer,
-  type CalendarImportRowChoice,
-} from '../domain/calendarImportApply';
+import { todayDateIso, type Animal, type BreedingRecord, type SpeciesProfile, type WorkspaceTask } from '../domain/models';
+import { calendarImportDateWindowPreset, countCalendarImportEventsLeftOut, isCalendarImportDateInWindow, isCalendarImportDateUnreadable, matchCalendarEvents, type CalendarImportDateWindow, type CalendarImportEventInput, type CalendarImportRow } from '../domain/calendarImportMatching';
+import { CALENDAR_IMPORT_DUPLICATE_REASON, findExistingBreeding, resolveCalendarImportPlan, type CalendarImportRowAnswer, type CalendarImportRowChoice } from '../domain/calendarImportApply';
 import { selectOutdatedTasks } from '../domain/calendarImportTasks';
 import type { CalendarImportSettings } from '../domain/calendarImportSettings';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
+import { parseIcsEntries } from '@features/ics-calendar/icsReader';
 import { sanitizeFileName } from '../domain/inputSanitization';
-import { renderCalendarImportDialog } from './calendarImport/CalendarImportSections';
-import { mapIcsEvents, mapSourceEvents, seedRefusalFor } from './calendarImport/parsers';
-import { buildTaskPlans } from './calendarImport/summary';
-import { applyConfirmedCalendarImport } from './calendarImport/actions';
-import {
-  ICS_READ_TIMEOUT_MS,
-  MAX_ICS_FILE_BYTES,
-  emptyCalendarKindFor,
-  icsRefusal,
-  icsTextCapRefusal,
-  type CalendarImportApplyRow,
-  type CalendarImportSourceEvent,
-  type EmptyCalendarKind,
-  type ManualPick,
-} from './calendarImport/shared';
+import renderCalendarImportDialog, { emptyCalendarKindFor, icsRefusal, icsTextCapRefusal } from './calendarImport/CalendarImportSections';
+import { buildCalendarImportTaskPlans } from './calendarImport/tasks';
+import { ICS_READ_TIMEOUT_MS, MAX_ICS_EVENTS, MAX_ICS_FILE_BYTES, type CalendarImportApplyRow, type CalendarImportSourceEvent, type EmptyCalendarKind, type ManualPick } from './calendarImport/shared';
 
 export { MAX_ICS_EVENTS, MAX_ICS_FILE_BYTES } from './calendarImport/shared';
 export type { CalendarImportApplyRow, CalendarImportSourceEvent } from './calendarImport/shared';
@@ -139,12 +108,48 @@ export function CalendarImportModal({
   const today = todayIso ?? todayDateIso();
   // One parser for both sources: a VEVENT and a fetched account entry become the same review row,
   // so a spelling the `.ics` path understands is understood here too.
-  const eventsFromSource = useCallback(mapSourceEvents, []);
+  const eventsFromSource = useCallback(
+    (events: CalendarImportSourceEvent[]): CalendarImportEventInput[] =>
+      events.map((event, index) => ({
+        eventId: event.id || `event-${index}`,
+        summary: event.summary,
+        dateIso: event.dateIso,
+        allDay: event.allDay ?? false,
+      })),
+    []
+  );
 
-  const eventsFromIcs = useCallback(mapIcsEvents, []);
+  const eventsFromIcs = useCallback(
+    (text: string): CalendarImportEventInput[] =>
+      parseIcsEntries(text).map((entry, index) =>
+        entry.kind === 'event'
+          ? {
+              eventId: entry.uid || `event-${index}`,
+              summary: entry.summary,
+              dateIso: entry.startIso,
+              allDay: entry.allDay,
+            }
+          : {
+              eventId: entry.uid || `event-${index}`,
+              summary: '',
+              dateIso: entry.startIso,
+              allDay: entry.allDay,
+              skipReason: 'This calendar entry has no title, so there is nothing to save.',
+            }
+      ),
+    []
+  );
 
   const seedLabel = initialIcsText ? 'Sample calendar' : initialEvents ? 'Google Calendar' : '';
-  const seedRefusal = seedRefusalFor(seedLabel, initialIcsText, initialEvents);
+  const seedRefusal = (() => {
+    if (!seedLabel) return null;
+    if (initialIcsText) {
+      if (initialIcsText.length > MAX_ICS_FILE_BYTES) return icsRefusal(seedLabel, 'is over the 2 MB calendar file limit.');
+      return icsTextCapRefusal(initialIcsText, seedLabel);
+    }
+    if (initialEvents && initialEvents.length > MAX_ICS_EVENTS) return icsRefusal(seedLabel, 'has over 1,000 events, so it was not opened.');
+    return null;
+  })();
 
   const [sourceEvents, setSourceEvents] = useState<CalendarImportEventInput[]>(() => {
     if (seedRefusal) return [];
@@ -191,7 +196,7 @@ export function CalendarImportModal({
   // open never shows the previous file's rows beside an empty file box.
   useEffect(() => {
     if (!open) return;
-    const seeded = Boolean(initialIcsText || initialEvents);
+    const seeded = !!(initialIcsText || initialEvents);
     const seededEvents = seedRefusal
       ? []
       : initialIcsText
@@ -270,29 +275,7 @@ export function CalendarImportModal({
     return [...names.values()].sort((a, b) => a.localeCompare(b));
   }, [rows]);
   const outdatedTasks = useMemo(() => selectOutdatedTasks(tasks, today), [tasks, today]);
-  const outdatedLabel = `${outdatedTasks.length} outdated ${outdatedTasks.length === 1 ? 'task' : 'tasks'}`;
 
-  const clearCalendarOutdatedTasks = async () => {
-    if ((!onDeleteTask && !onDeleteTasks) || outdatedTasks.length === 0 || clearBusy) return;
-    setClearBusy(true);
-    setClearMessage('');
-    try {
-      if (onDeleteTasks) {
-        await onDeleteTasks(outdatedTasks.map((task) => task.id));
-      } else if (onDeleteTask) {
-        for (const task of outdatedTasks) {
-          await onDeleteTask(task.id);
-        }
-      }
-      setClearMessage(`Cleared ${outdatedLabel}.`);
-    } catch {
-      // The clear button reports the failure in its own line; no store notice is duplicated here.
-      setClearMessage('Could not clear all outdated tasks. Try again.');
-    } finally {
-      setClearBusy(false);
-      setClearConfirmOpen(false);
-    }
-  };
 
   const { plan, savedMatchByEvent } = useMemo(() => {
     // The keeper's three answers become pairings and a named skip list. A row with no species, no date,
@@ -339,23 +322,60 @@ export function CalendarImportModal({
   const skippedRows = plan.skipped;
 
   const taskPlans = useMemo(
-    () => buildTaskPlans(plan, speciesProfiles, tasks),
+    () => buildCalendarImportTaskPlans(plan, speciesProfiles, tasks),
     [plan, speciesProfiles, tasks]
   );
 
-  const applyConfirmed = () =>
-    applyConfirmedCalendarImport(
-      onCreateBreedings,
-      applyBusy,
-      pendingRows,
-      plan,
-      skippedRows,
-      setApplyBusy,
-      setApplyMessage,
-      setSourceEvents,
-      setPicks,
-      setChoices
-    );
+  const applyConfirmed = async () => {
+    if (!onCreateBreedings || applyBusy || pendingRows.length === 0) return;
+    setApplyBusy(true);
+    setApplyMessage('');
+    try {
+      const created = await onCreateBreedings(pendingRows);
+      if (created >= pendingRows.length) {
+        const applied = new Set(pendingRows.map((row) => row.eventId));
+        // A Bred entry's matching Due entry (or a repeated title on the same day) is skipped as a
+        // duplicate of a row that is now saved. Remove it too, or re-planning the rows left in the
+        // dialog would see it as the first of its pairing and offer to create it a second time.
+        const duplicateIds = new Set(
+          plan.skipped
+            .filter((skipped) => skipped.reason === CALENDAR_IMPORT_DUPLICATE_REASON)
+            .map((skipped) => skipped.eventId)
+        );
+        const consumed = new Set([...applied, ...duplicateIds]);
+        setSourceEvents((current) => current.filter((event) => !consumed.has(event.eventId)));
+        setPicks((current) => {
+          const next = { ...current };
+          consumed.forEach((eventId) => delete next[eventId]);
+          return next;
+        });
+        setChoices((current) => {
+          const next = { ...current };
+          consumed.forEach((eventId) => delete next[eventId]);
+          return next;
+        });
+      }
+      // The closing count names the rows that stayed behind: a skipped entry is reported here, never
+      // dropped in silence.
+      const skippedNote =
+        skippedRows.length === 0
+          ? ''
+          : ` ${skippedRows.length} entr${skippedRows.length === 1 ? 'y' : 'ies'} skipped.`;
+      setApplyMessage(
+        (created === 1
+          ? 'Created 1 breeding record.'
+          : created >= pendingRows.length
+            ? `Created ${created} breeding records.`
+            : `Created ${created} of ${pendingRows.length} breeding records.`) + skippedNote
+      );
+    } catch {
+      // Silent by design: the store already reports a persistence failure to the keeper, and the
+      // status line below is this dialog's whole error surface.
+      setApplyMessage('Nothing was written because the pairings could not be created. Try again.');
+    } finally {
+      setApplyBusy(false);
+    }
+  };
 
   const readFile = async (file: File | undefined) => {
     if (!file) return;
@@ -402,7 +422,7 @@ export function CalendarImportModal({
         setEmptyCalendarKind(null);
         return;
       }
-      const entries = mapIcsEvents(text);
+      const entries = eventsFromIcs(text);
       setSourceEvents(entries);
       setEmptyCalendarKind(entries.length === 0 ? emptyCalendarKindFor(text) : null);
     } catch {
@@ -421,7 +441,7 @@ export function CalendarImportModal({
 
   if (!open) return null;
 
-  return renderCalendarImportDialog.call(null,
-    dialogRef, onClose, notice, dateWindow, setDateWindow, recentWindow, widerWindow, sourceEvents, leftOutMessage, leftOutEvents, outdatedTasks, onDeleteTask, onDeleteTasks, clearBusy, clearConfirmOpen, setClearConfirmOpen, clearCalendarOutdatedTasks, clearMessage, fileInputRef, readBusy, readFile, readError, fileName, applyMessage, emptyCalendarKind, rows, pendingRows, skippedRows, showAll, setShowAll, unknownAnimalNames, animals, animalsById, picks, savedMatchByEvent, choices, setChoices, setPicks, taskPlans, onCreateBreedings, applyBusy, applyConfirmed
+  return renderCalendarImportDialog(
+    dialogRef, onClose, notice, dateWindow, setDateWindow, recentWindow, widerWindow, sourceEvents, leftOutMessage, leftOutEvents, outdatedTasks, onDeleteTask, onDeleteTasks, clearBusy, clearConfirmOpen, setClearConfirmOpen, setClearBusy, setClearMessage, clearMessage, fileInputRef, readBusy, readFile, readError, fileName, applyMessage, emptyCalendarKind, rows, pendingRows, skippedRows, showAll, setShowAll, unknownAnimalNames, animals, animalsById, picks, savedMatchByEvent, choices, setChoices, setPicks, taskPlans, onCreateBreedings, applyBusy, applyConfirmed
   );
 }
