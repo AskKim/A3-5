@@ -42,21 +42,42 @@ import { StorageWorkspace } from './development/StorageWorkspace';
 import type { DevelopmentScreenProps } from './development/developmentTypes';
 import { usePlatformBridge } from '@app/PlatformBridgeContext';
 import type { PlatformDiagnosticEvent } from '@engine/bridge/index';
-import { getPausedBackgroundJobs, PausedBackgroundJob, subscribePausedBackgroundJobs } from '../app/ports/backgroundFreezeCoordinator';
-import { getDiagnosticsPort } from '../app/ports/diagnostics';
-import { isModulePanelOn } from '../app/moduleHiderIds';
-import { detectCurrentBrowserCompatibility } from '../app/ports/deviceCapabilityDetector';
-import { getCurrentTabId, loadAllSyncConflictsFromIdb, loadAllSyncOperationsFromIdb, subscribeCrossTabDbCommits } from '../app/ports/localSyncChannels';
-import { terminateIdleArchiveWorker } from '../app/ports/offThreadWorkerClient';
+import {
+  getPausedBackgroundJobs,
+  subscribePausedBackgroundJobs,
+  getDiagnosticsPort,
+  detectCurrentBrowserCompatibility,
+  getCurrentTabId,
+  loadAllSyncConflictsFromIdb,
+  loadAllSyncOperationsFromIdb,
+  subscribeCrossTabDbCommits,
+  terminateIdleArchiveWorker,
+  flushOpfsBackupsToSyncFolder,
+  getActiveOpfsHandleCount,
+  getActiveTempFiles,
+  inspectOpfsNamespaces,
+  readOpfsPruneSyncWarning,
+  readPriorUseSentinel,
+  runOpfsExportCanary,
+  sweepOrphanedOpfsTmpOnBoot,
+  usePwaUpdateStatus,
+  getTrackedActiveResourceCounts,
+  probeBroadcastChannelSupport,
+  probeLocalStorageSupport,
+  getSafeSessionStorage,
+  getSafeWebLocks,
+  isStandalonePwa,
+  useConnectivityStatus,
+  verifyStorageQuotaForDiagnosticAction,
+} from './developmentScreenPorts';
 import type {
+  PausedBackgroundJob,
   OpfsNamespacesInspectionReport,
   OpfsPruneSyncWarning,
   PriorUseSentinel,
-} from '../app/ports/opfsStorage';
-import { flushOpfsBackupsToSyncFolder, getActiveOpfsHandleCount, getActiveTempFiles, inspectOpfsNamespaces, readOpfsPruneSyncWarning, readPriorUseSentinel, runOpfsExportCanary, sweepOrphanedOpfsTmpOnBoot } from '../app/ports/opfsStorage';
-import { usePwaUpdateStatus } from '../app/ports/pwaUpdateManager';
-import { getTrackedActiveResourceCounts, probeBroadcastChannelSupport, probeLocalStorageSupport, getSafeSessionStorage, getSafeWebLocks } from '../app/ports/storageProbes';
-import { DiagnosticQuotaPreflightResult, isStandalonePwa, useConnectivityStatus, verifyStorageQuotaForDiagnosticAction } from '../app/ports/storageProtection';
+  DiagnosticQuotaPreflightResult,
+} from './developmentScreenPorts';
+import { isModulePanelOn } from '../app/moduleHiderIds';
 import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { downloadTextChunks } from '@utils/webFileActions';
 import { staticFileHrefFor } from '@domain/routePaths';

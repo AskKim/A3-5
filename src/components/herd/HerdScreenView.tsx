@@ -27,14 +27,21 @@ import { HERD_AGE_BRACKETS, HERD_NO_BREED_FILTER } from './herdSelectors';
 import { countThreeGenKnownSlots } from '../../domain/pedigreeCalculator';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 import { lazyNamedRoute } from '@utils/lazyRoute';
-import { buildPetBirthCertificateFileName, generatePetBirthCertificateHtml } from '../../domain/alternativeCertificates';
-import { buildBreederShowcaseFileName, generateBreederShowcaseHtml } from '../../domain/breederShowcase';
-import { buildShareablePedigreeCardFileName, generateShareablePedigreeCardHtml } from '../../domain/shareablePedigreeCard';
-import { buildDefaultBreederContactLine, generateFormalPedigreeHtml, generateThermalCageCardHtml } from '../../domain/syncAndExports';
-import { resolveBatchPrintAnimals } from '../../domain/batchPrint';
-import { buildStockSheetPrintHtml } from '../../domain/stockSheetPrint';
-import { computeAnimalShowSummary } from '../../domain/showResults';
-import { NEW_BODY_CONDITION_SCALE } from '../../domain/bodyConditionScale';
+import {
+  buildPetBirthCertificateFileName,
+  generatePetBirthCertificateHtml,
+  buildBreederShowcaseFileName,
+  generateBreederShowcaseHtml,
+  buildShareablePedigreeCardFileName,
+  generateShareablePedigreeCardHtml,
+  buildDefaultBreederContactLine,
+  generateFormalPedigreeHtml,
+  generateThermalCageCardHtml,
+  resolveBatchPrintAnimals,
+  buildStockSheetPrintHtml,
+  computeAnimalShowSummary,
+  NEW_BODY_CONDITION_SCALE,
+} from './herdScreenViewPrintImports';
 import { formatWeightInputValue, parseWeightInputToGrams } from '../../domain/models/weightInput';
 import { addDaysIso, getSpeciesIdentifierLabels, safeNonNegNumber, todayDateIso } from '../../domain/models';
 import { getWeightInputMeta } from '../../domain/models/weightInput';
