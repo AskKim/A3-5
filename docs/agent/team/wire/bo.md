@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-28 12:13 CST — bo
+
+- Did: Split src/storage/storageProtection.ts (1227 lines) into a re-export barrel (86 lines) plus seven concern modules under src/storage/storageProtection/: shared.ts (35 lines), fullState.ts (121), platformBridge.ts (58), connectivity.ts (407), storageStatus.ts (88), rollingBackups.ts (437) and pwaInstall.ts (162, the new largest file); all existing names and types stay at src/storage/storageProtection.ts, no call sites changed, no new dynamic imports or top-level await, and no vite.config entry or bundle entry edited. Added the seven files to EXTRACTION_INVENTORY.md and src/storage/README.md. Landed on A3-5 main in merge commit 286b5c48ca385ffb30d017854fc6319f212eeb31 (branch commits 922bb393e and 97285e445, queue branch queue-1798480412700-375e977d9).
+- Ref: checks confirmed: verify:hidden-boot PASS, verify:chunks PASS (103 chunks, 575 static edges, 0 cycles, boot 18 chunks / 1211 KiB), verify:bundle-budget PASS in both directions, typecheck PASS, build PASS, focused storageProtection tests 72 passed and modularLayerArchitecture 15 passed.
+- Do not repeat: Nothing; no follow-up needed.
+
 ### 2026-12-28 11:09 CST — bo
 
 - Did: Removed retired docs on A3-5 main per decision 2026-12-25-retired-docs-stay-retired: deleted 7 pages (findings KEPT_HEADS_REVIEW_2026-12-28.md, OFFLINE_COLD_BOOT_KEEPER_2026-12-28.md, PHONE_WIDTH_TAP_TARGETS_AND_CONTRAST_2026-12-27.md, SHOWS_TRANSFER_REVIEW_306.md, STARTUP_PATH_ALIAS_REWRITE_REGRESSION_2026-12-28.md, TEAM_DOCS_BUNDLE_AUDIT_307.md; state repeat-questions-2026-12-16.md); kept OWNER-CALLS-2026-12-23.md and windows-shell-phase2-2026-12-21.md because gates verify:human-register and verify:decisions read them, and kept MODULE_KEEP_OFF.md, REMAINING_WORK.md and SITE_FIELD_GUIDE.md; removed the matching rows from docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt (SHOWS_TRANSFER_REVIEW_306.md and TEAM_DOCS_BUNDLE_AUDIT_307.md had no LIVE_DOCS row).
