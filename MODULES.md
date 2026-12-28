@@ -7,12 +7,12 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1302
+- **Total Non-Test Source Modules:** 1308
 - **Reusable Framework (non-content-specific):** 112 (8.6%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 20
-- **Content-Specific Modules:** 1190 (91.4%)
+- **Content-Specific Modules:** 1196 (91.4%)
   - Domain Engines (`src/domain/`): 338
   - App Composition & Configs (`src/app/`): 67
   - Storage Adapters & Workers (`src/storage/`): 108
@@ -165,7 +165,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1190)
+## 2. Content-Specific Modules (1196)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (338)
 
