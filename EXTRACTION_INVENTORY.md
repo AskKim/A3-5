@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-24 — header refreshed to the extracted engine and current catalog counts  
 **Target Architecture:** Alpha 3 Three-Layer Modularity (`@engine/*`, `@features/*`, `@app/*`) — baseline lock  
-**Status:** 100% non-test file classification across `src/domain/`, `src/features/`, `src/app/`, `src/storage/`, and `src/utils/`; boot-entry lock verified; zero domain terms in shared/reusable modules; zero component→storage runtime edges; the engine, features and utils now live in `packages/engine/` (extracted to `AskKim/offline-pwa-engine` at `c169fd1`, published as npm `0.1.0-alpha.5`), and they name no domain/app/storage/hooks/components code in sources or tests. The tree it classifies is the one `npx tsx scripts/list-modules.ts --check` renders: 111 framework/non-content modules and 994 content-specific ones (1105 total), all accounted for here and in `MODULES.md`.
+**Status:** 100% non-test file classification across `src/domain/`, `src/features/`, `src/app/`, `src/storage/`, and `src/utils/`; boot-entry lock verified; zero domain terms in shared/reusable modules; zero component→storage runtime edges; the engine, features and utils now live in `packages/engine/` (extracted to `AskKim/offline-pwa-engine` at `c169fd1`, published as npm `0.1.0-alpha.5`), and they name no domain/app/storage/hooks/components code in sources or tests. The tree it classifies is the one `npx tsx scripts/list-modules.ts --check` renders: 111 framework/non-content modules and 1002 content-specific ones (1113 total), all accounted for here and in `MODULES.md`.
 
 ---
 
@@ -465,7 +465,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 
 ---
 
-## 4. `src/storage/` File-by-File Inventory (58 Non-Test Files — Phase 3 Storage Alignment)
+## 4. `src/storage/` File-by-File Inventory (66 Non-Test Files — Phase 3 Storage Alignment)
 
 All legacy browser/worker storage modules are classified `pedigree-domain` in Phases 1–3 (`storageProbes`, `opfsTempStream`, `passphraseCrypto`, `backgroundFreezeCoordinator`, `p2pLanChannel`, `photoHydration`, `localSyncChannels`, `storageProtection`, `cloudAppFolderSync`, and `weatherForecast` delegate engine primitives to `@engine/storage/*` & `@engine/primitives/*`):
 - `src/storage/activeWorkspaceAdapter.ts` — `pedigree-domain` — The one open adapter handle: the setter the workspace store calls where it builds the adapter, and the getter the Admin Storage Stress port reads. Two importers, enforced by `verify:active-adapter`.
@@ -487,7 +487,16 @@ All legacy browser/worker storage modules are classified `pedigree-domain` in Ph
 - `src/storage/factoryWipe.ts` — `pedigree-domain` — The raw factory wipe: releases tracked IndexedDB connections, deletes every database on the origin, unregisters the service worker, deletes every cache, empties `localStorage` and `sessionStorage`, and removes every OPFS entry, reporting any store that refused. No adapter, so a database that will not open cannot refuse the clean-up.
 - `src/storage/feedTagOcr.ts` — `pedigree-domain` — Feed tag image OCR runner.
 - `src/storage/localSyncChannels.ts` — `pedigree-domain` — Cross-tab mutex/commit bus facade over `@engine/storage/crossTabSync` and directory handle store.
-- `src/storage/localSyncFolderHandles.ts` — `pedigree-domain` — Sync IndexedDB core, delta payloads, device counter, persisted folder handles and File System Access folder sync, re-exported by `localSyncChannels.ts`.
+- `src/storage/localSyncFolderHandles.ts` — `pedigree-domain` — Re-export barrel for the storage constants, handle types, device id, IndexedDB core, delta files, counters and folder-sync modules under `localSyncFolderHandles/`; re-exported by `localSyncChannels.ts`.
+- `src/storage/localSyncFolderHandles/shared.ts` — `pedigree-domain` — Shared sync storage constants (`STORE_OUTBOX`, `STORE_CONFLICTS`, `STORE_CHECKPOINTS`, `LOGICAL_COUNTER_LS_KEY`, `SYNC_OUTBOX_LOCK_NAME`), `withCrossTabLock`, `reportSyncWriteFailure` and `createReadFailureReporter`.
+- `src/storage/localSyncFolderHandles/types.ts` — `pedigree-domain` — Handle and record interfaces (`SyncCheckpointRecord`, `BackupSyncStatus`, `StoredSyncMeta`, `SyncWritableFileStreamLike`, `SyncFileHandleLike`, `SyncDirectoryHandleLike`, `StoredHandleRecord`) plus the test handle override.
+- `src/storage/localSyncFolderHandles/deviceId.ts` — `pedigree-domain` — `getOrCreateLocalDeviceId` persistent local device identifier.
+- `src/storage/localSyncFolderHandles/indexedDb.ts` — `pedigree-domain` — Sync IndexedDB open/lock helpers (`withSyncIdb`), checkpoint save/clear and outbox append/queue operations.
+- `src/storage/localSyncFolderHandles/syncPassphraseAndCounters.ts` — `pedigree-domain` — `EncryptedSyncPassphraseError`, exported-sync counters and the exported-operation trim selection.
+- `src/storage/localSyncFolderHandles/deltaFiles.ts` — `pedigree-domain` — Delta payload builder and parsers, UTF-8 byte length and filesystem-safe device segment helpers.
+- `src/storage/localSyncFolderHandles/folderHandles.ts` — `pedigree-domain` — Folder picker support, local sync meta, saved handle reads/writes/deletes, permission queries, backup sync status and configure/reauthorize/disconnect paths.
+- `src/storage/localSyncFolderHandles/folderSync.ts` — `pedigree-domain` — Backup push, directory sync and resume, picked-directory sync, directory-sync pause checkpoint and file share/download.
+
 - `src/storage/offThreadWorkerClient.ts` — `pedigree-domain` — Main-thread Web Worker RPC client with fallback.
 - `src/storage/opfsStorage.ts` — `pedigree-domain` — OPFS `/tmp`, `/backups`, `/cold` vault manager and IDB rescue dumps.
 - `src/storage/opfsNamespaceAndCanary.ts` — `pedigree-domain` — `/backups` namespace lock, vault index, retention and save; export canary, IDB rescue dump and namespace inspection, re-exported by `opfsStorage.ts`.
