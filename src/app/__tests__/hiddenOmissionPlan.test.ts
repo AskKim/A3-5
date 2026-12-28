@@ -239,6 +239,9 @@ describe('hidden module stubs', () => {
       'VetPacketButton',
       // WO-67: the Linebreeding Map layer is stubbed out of the keeper build.
       'LinebreedingMap',
+      // WO-69: the Co-Ownership / Lease fields and attribution helper are stubbed out of the keeper build.
+      'Ownership',
+      'ownershipLine',
       // WO-64: Photo Watermark controls and their overlay helper follow the hidden `pedigree-cards`
       // module that already owns the shareable card and breeder showcase.
       'Watermark',

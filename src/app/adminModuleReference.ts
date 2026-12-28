@@ -704,6 +704,15 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     hideNote:
       'Hidden by Kim’s rule; no route. Set `linebreeding-map` ACTIVE in src/app/moduleHiderIds.ts. While hidden the Pedigree canvas omits the map controls and overlay, and the panel module is stubbed out of the keeper build.',
   },
+  ownership: {
+    id: 'ownership',
+    title: 'Ownership',
+    summary: 'Lease and co-ownership.',
+    suite: 'src/domain/__tests__/ownershipAttribution.test.ts',
+    evidence: 'tested',
+    hideEffect: 'launcher',
+    hideNote: 'Hidden; set ownership active in moduleHiderIds.ts.',
+  },
   'vet-visit-packet': {
     id: 'vet-visit-packet',
     title: 'Veterinary Visit Packet',
