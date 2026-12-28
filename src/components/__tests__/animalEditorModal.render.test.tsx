@@ -758,7 +758,11 @@ describe('AnimalEditorModal save failures', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Open Recovery & Backups' }));
       expect(onOpenRecoveryBackups).toHaveBeenCalledTimes(1);
     } finally {
-      HTMLElement.prototype.scrollIntoView = original;
+      if (original) {
+        HTMLElement.prototype.scrollIntoView = original;
+      } else {
+        Reflect.deleteProperty(HTMLElement.prototype, 'scrollIntoView');
+      }
     }
   });
 });
