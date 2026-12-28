@@ -1652,14 +1652,14 @@ Decisions about data with no screen or CSV column.
   - `docs/agent/state/OWNER-CALLS-2026-12-23.md` :: | D1 |
   - `src/domain/models/herdRecords.ts` :: cullKind
 
-### Decide whether the engine CSV export gets a local-day date slug
+### Engine CSV export local-day date slug (closed)
 
 - **id:** `decision-engine-csv-local-day-slug`
 - **tier:** `soft`
-- **summary:** The engine CSV exporter's default file-name date slug (`localDateSlug`) uses the raw device clock, so when the device clock is off the export file name can carry the wrong day. The fix lives in the separate engine repository and needs a version bump of the pinned engine package.
-- **action:** Say whether the engine CSV date-slug fix goes into the engine with a pinned package bump now, or stays as it is.
-- **done when:** The engine CSV export file name uses the skew-adjusted local day, or you have said the raw-clock name stays.
-- **note:** Open gap for Kim from the 2026-12-26 shape 62 locale sweep.
+- **summary:** Closed: the engine CSV exporter now uses the skew-adjusted local calendar day for its default date slug through the clock-skew helpers in `AskKim/offline-pwa-engine` commit `b56b7ce` on `main`. The app still uses the raw local day until alpha.6 is pinned and the app feeds its skew into `setCoreClockSkewMs`.
+- **action:** No action needed — closed by `AskKim/offline-pwa-engine` commit `b56b7ce` on `main`.
+- **done when:** Met: the engine default `dateSlug` uses the skew-adjusted local day through `nowEpochMs` and `setCoreClockSkewMs`, and a caller-supplied `dateSlug` keeps the `YYYY-MM-DD` filename shape.
+- **note:** Closed by `AskKim/offline-pwa-engine` commit `b56b7ce` on `main`. The app still uses the raw local day until alpha.6 is pinned and the app feeds its skew into `setCoreClockSkewMs`. Open gap for Kim from the 2026-12-26 shape 62 locale sweep.
 - **evidence:**
   - `packages/engine/src/features/csv-exporter/csvExporter.ts` :: localDateIsoFromDate(new Date())
 
