@@ -13,7 +13,7 @@
 import type { useAsyncKeyedLock, useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import type { ComponentProps, ComponentType, Dispatch, FormEvent, LazyExoticComponent, SetStateAction } from 'react';
-import { AlertCircle, AlertTriangle, Archive, ArchiveRestore, ArrowRightLeft, Award, CheckCircle2, Edit3, FileText, GitFork, Maximize2, Plus, Printer, RotateCcw, ShieldAlert, Tag } from 'lucide-react';
+import { AlertCircle, AlertTriangle, Archive, ArchiveRestore, ArrowRightLeft, Award, CheckCircle2, ChevronLeft, ChevronRight, Edit3, FileText, GitFork, Maximize2, Plus, Printer, RotateCcw, ShieldAlert, Tag } from 'lucide-react';
 import { BackControl } from '../BackControl';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
@@ -65,6 +65,14 @@ import { computeAnimalShowSummary, formatLegCount } from '../../domain/showResul
 import type { AnimalSaveDraft } from '../../domain/animalConflicts';
 import { buildBreederShowcaseFileName } from '../../domain/breederShowcase';
 import { generateThermalCageCardHtml } from '../../domain/syncAndExports/thermalCageCard';
+import {
+  loadThermalLabelPreset,
+  resolveThermalPresetOptions,
+} from '../../domain/syncAndExports/thermalLabelPresets';
+import {
+  getAdjacentAnimalIds,
+  resolveSwipeDirection,
+} from '../../domain/adjacentAnimalNav';
 import type { OptimizedImagePayload } from '../../domain/imageOptimizationSpec';
 import type { HerdScreenStore } from '../herdScreenStoreProps';
 import type { PreviewDocument } from './HerdOverlays';
@@ -74,6 +82,8 @@ import { ColorGeneticsNotice } from '../ColorGeneticsNotice';
 import { ColoredGenotypeDisplay } from '../ColoredGenotypeDisplay';
 import { ModuleOwned } from '../ModuleOwned';
 import { HerdCareJournal, type ShowLegRecordResult } from './HerdCareJournal';
+import { AnimalTimelineSection } from './AnimalTimelineSection';
+import { ParentScorecardCard } from './ParentScorecardCard';
 import { SaveFailureNotice } from '../SaveFailureNotice';
 import { hasVeryLongWord } from '../../utils/browserUiHelpers';
 
@@ -186,6 +196,7 @@ export interface AnimalProfileViewDeps {
   visibleCoiByAnimalId: Map<string, CoiAnalysis>;
   weightMeta: { unitLabel: string; shortUnit: string; placeholder: string; };
   weightPoints: CareLog[];
+  orderedAnimalIds?: readonly string[];
 }
 
 export type AnimalProfileViewProps = AnimalProfileViewDeps;
@@ -236,10 +247,97 @@ export function AnimalProfileView({ deps }: { deps: AnimalProfileViewDeps }) {
   // the first screen. This door in the header opens the same full-size viewer on the primary photo.
   const [inspectPhotoRequest, setInspectPhotoRequest] = useState<{ photoId: string; token: number } | null>(null);
   const detailHeadingRef = useRef<HTMLHeadingElement | null>(null);
+  const swipeStartRef = useRef<{ x: number; y: number; active: boolean } | null>(null);
+  const steppedViaNavRef = useRef(false);
+  const [navAnnouncement, setNavAnnouncement] = useState('');
+  const adjacentNav = useMemo(
+    () => getAdjacentAnimalIds(deps.orderedAnimalIds ?? [], activeAnimal.id),
+    [deps.orderedAnimalIds, activeAnimal.id]
+  );
+  const showAdjacentNav = adjacentNav.index !== -1 && adjacentNav.total > 1;
   // Opening an animal announces it: focus lands on its name heading, not on <body>.
   useEffect(() => {
     detailHeadingRef.current?.focus({ preventScroll: true });
   }, [activeAnimal.id]);
+
+  useEffect(() => {
+    if (steppedViaNavRef.current && adjacentNav.index !== -1 && adjacentNav.total > 1) {
+      setNavAnnouncement(
+        `Showing ${activeAnimal.name || 'animal'}, ${adjacentNav.index + 1} of ${adjacentNav.total}.`
+      );
+      steppedViaNavRef.current = false;
+    }
+  }, [activeAnimal.id, activeAnimal.name, adjacentNav.index, adjacentNav.total]);
+
+  const navigateAdjacentAnimal = (targetId: string | null) => {
+    if (!targetId) return;
+    steppedViaNavRef.current = true;
+    store.setSelectedAnimalId(targetId);
+  };
+
+  const isSwipeGestureAllowed = (target: EventTarget | null): boolean => {
+    if (!(target instanceof Element)) return false;
+    if (
+      target.closest(
+        'input, textarea, select, button, a, [contenteditable="true"], [role="slider"], .overflow-x-auto'
+      )
+    ) {
+      return false;
+    }
+    let node: Element | null = target;
+    while (node && node !== document.body) {
+      if (node.scrollWidth > node.clientWidth + 2) {
+        const overflowX =
+          typeof window !== 'undefined' ? window.getComputedStyle(node).overflowX : '';
+        if (overflowX === 'auto' || overflowX === 'scroll') {
+          return false;
+        }
+      }
+      node = node.parentElement;
+    }
+    return true;
+  };
+
+  const handleProfileTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (!showAdjacentNav || e.touches.length !== 1) {
+      swipeStartRef.current = null;
+      return;
+    }
+    if (typeof window !== 'undefined' && window.getSelection()?.toString()) {
+      swipeStartRef.current = null;
+      return;
+    }
+    if (!isSwipeGestureAllowed(e.target)) {
+      swipeStartRef.current = null;
+      return;
+    }
+    const touch = e.touches[0];
+    swipeStartRef.current = { x: touch.clientX, y: touch.clientY, active: true };
+  };
+
+  const handleProfileTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (e.touches.length > 1) {
+      swipeStartRef.current = null;
+    }
+  };
+
+  const handleProfileTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
+    const start = swipeStartRef.current;
+    swipeStartRef.current = null;
+    if (!start || !start.active || !showAdjacentNav || e.changedTouches.length !== 1) {
+      return;
+    }
+    if (typeof window !== 'undefined' && window.getSelection()?.toString()) {
+      return;
+    }
+    const touch = e.changedTouches[0];
+    const direction = resolveSwipeDirection(touch.clientX - start.x, touch.clientY - start.y);
+    if (direction === 'prev') {
+      navigateAdjacentAnimal(adjacentNav.prevId);
+    } else if (direction === 'next') {
+      navigateAdjacentAnimal(adjacentNav.nextId);
+    }
+  };
   const profilePhotos = photosByAnimalId.get(activeAnimal.id) || [];
   const photoDoor = primaryPhotoByAnimalId.get(activeAnimal.id) ?? profilePhotos[0] ?? null;
   const doeBreedings = useMemo(
@@ -260,10 +358,54 @@ export function AnimalProfileView({ deps }: { deps: AnimalProfileViewDeps }) {
     : 'Inbreeding: 0% means the parents are unrelated. A higher number means shared ancestors.';
   return (
     <>
-<div className="space-y-2 sm:space-y-4">
+<div
+  className="space-y-2 sm:space-y-4"
+  onTouchStart={handleProfileTouchStart}
+  onTouchMove={handleProfileTouchMove}
+  onTouchEnd={handleProfileTouchEnd}
+  onTouchCancel={() => {
+    swipeStartRef.current = null;
+  }}
+>
+  {navAnnouncement && (
+    <p role="status" aria-live="polite" className="sr-only">
+      {navAnnouncement}
+    </p>
+  )}
   {/* One shared top row: Back top-left, with the two record moves beside it on a phone. */}
   <div className="flex flex-wrap items-center gap-3">
     <BackControl onBack={() => store.setSelectedAnimalId(null)} />
+    {showAdjacentNav && (
+      <div
+        role="group"
+        aria-label="Step between animals"
+        className="inline-flex items-center gap-1 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-0.5"
+      >
+        <button
+          type="button"
+          aria-label="Previous animal"
+          disabled={!adjacentNav.prevId}
+          onClick={() => navigateAdjacentAnimal(adjacentNav.prevId)}
+          className="min-h-11 min-w-11 px-2 rounded-lg text-xs font-medium inline-flex items-center justify-center gap-1 hover:bg-[var(--workspace-subtle)] disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)]"
+        >
+          <ChevronLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
+          <span className="hidden sm:inline">Prev</span>
+        </button>
+        <span className="px-1.5 text-xs font-mono tabular-nums text-[var(--workspace-muted)] whitespace-nowrap">
+          {adjacentNav.index + 1} of {adjacentNav.total}
+        </span>
+        <button
+          type="button"
+          aria-label="Next animal"
+          disabled={!adjacentNav.nextId}
+          onClick={() => navigateAdjacentAnimal(adjacentNav.nextId)}
+          className="min-h-11 min-w-11 px-2 rounded-lg text-xs font-medium inline-flex items-center justify-center gap-1 hover:bg-[var(--workspace-subtle)] disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)]"
+        >
+          <span className="hidden sm:inline">Next</span>
+          <ChevronRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+        </button>
+      </div>
+    )}
       {/* A finished hard cull is final: no restore control, and the line below says which archive it is. */}
       {!(isAnimalArchived(activeAnimal) && cullKind === 'Hard') && (
       <button
@@ -688,7 +830,12 @@ export function AnimalProfileView({ deps }: { deps: AnimalProfileViewDeps }) {
           {isAppRouteEnabled('cage-cards') && (
           <button
             type="button"
-            onClick={() =>
+            onClick={() => {
+              const qrAllowed = isAppRouteEnabled('qr-codes') && Boolean(deps.appBaseUrl);
+              const savedPreset = loadThermalLabelPreset();
+              const presetOpts = savedPreset
+                ? resolveThermalPresetOptions(savedPreset, qrAllowed)
+                : {};
               setPreviewDoc({
                 title: `Cage Card — ${activeAnimal.name}`,
                 filename: `cage-card-${activeAnimal.tattoo || activeAnimal.id}.htm`,
@@ -698,16 +845,19 @@ export function AnimalProfileView({ deps }: { deps: AnimalProfileViewDeps }) {
                   deps.speciesProfiles,
                   deps.settings,
                   {
-                    includeQrCode: isAppRouteEnabled('qr-codes') && deps.includeThermalCageCardQr,
+                    includeQrCode: savedPreset
+                      ? Boolean(presetOpts.includeQrCode)
+                      : qrAllowed && deps.includeThermalCageCardQr,
                     appBaseUrl: deps.appBaseUrl,
+                    ...presetOpts,
                   }
                 ),
                 cageCardSubject: activeAnimal,
                 hasGenetics: Boolean(
                   activeAnimal.genotypeRaw || activeAnimal.genotype.length > 0
                 ),
-              })
-            }
+              });
+            }}
             className={SHARED_CLASS_1}
           >
             <Printer className="w-3.5 h-3.5" aria-hidden="true" />
@@ -862,6 +1012,16 @@ export function AnimalProfileView({ deps }: { deps: AnimalProfileViewDeps }) {
         </div>
       </div>
     </div>
+
+    {(activeAnimal.sex === 'Female' || activeAnimal.sex === 'Male') && (
+      <ParentScorecardCard
+        key={activeAnimal.id}
+        animalId={activeAnimal.id}
+        role={activeAnimal.sex === 'Female' ? 'dam' : 'sire'}
+        breedings={breedings}
+        speciesKey={speciesProfile.id || speciesProfile.name}
+      />
+    )}
 
     {/* Multi-Photo Optimized Animal Gallery */}
     <AnimalPhotoGallery
@@ -1411,6 +1571,14 @@ export function AnimalProfileView({ deps }: { deps: AnimalProfileViewDeps }) {
       onDeleteCareLog={deps.onDeleteCareLog}
       onCompareGrowthForAnimals={store.openGrowthCompareForAnimals}
       onOpenHealthReference={deps.onOpenHealthReference}
+    />
+
+    {/* Chronological Lifetime Highlights Timeline (WO-43) */}
+    <AnimalTimelineSection
+      animal={activeAnimal}
+      careLogs={deps.activeAnimalLogs}
+      breedings={deps.breedings}
+      weightUnit={effectiveWeightUnit}
     />
 
     {/* Wool / Fiber Harvests & IAGARB Angora Evaluation */}

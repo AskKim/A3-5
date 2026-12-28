@@ -117,6 +117,13 @@ export interface HubImportsPanelProps {
   activeSpeciesName: string;
   deviceCapability?: DeviceCapabilityController;
   onApplyPlatformImport: ( preview: PlatformImportPreview, optimizedPhotos?: AnimalPhoto[], conflictSelections?: ConflictSelectionMap ) => Promise<PlatformImportApplySummary | void>;
+  onRollbackImportBatch?: (batchId: string) => Promise<{
+    ok: boolean;
+    removedCount: number;
+    keptBecauseReferenced: Array<{ id: string; name: string; reason: string }>;
+    alreadyUndone?: boolean;
+    error?: string;
+  }>;
   /** A file was picked for the external importer, so the restore door's refusal must go. */
   onExternalImportAttempted: () => void;
   /** The external importer finished; the screen writes the sentence below into the section. */
@@ -163,6 +170,7 @@ export function HubImportsPanel({
   onExternalImportCommitted,
   onOpenCalendarImport,
   onOpenBackupSection,
+  onRollbackImportBatch,
   snapshot,
   activeDeviceTier,
   activeTierPolicy,
@@ -938,6 +946,7 @@ export function HubImportsPanel({
         nativeCsvSeed={nativeCsvSeed}
         availablePlatformIds={platformImporterIds}
         onCommitImport={onApplyPlatformImport}
+        onRollbackImportBatch={onRollbackImportBatch}
         onImportAttempted={onExternalImportAttempted}
         onImportCommitted={onExternalImportCommitted}
         onOwnExportChange={setOwnExportStaged}

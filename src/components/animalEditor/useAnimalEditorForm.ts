@@ -42,6 +42,8 @@ interface AnimalEditorFormState {
   status: AnimalStatus;
   archived: boolean;
   needsAttention: boolean;
+  pedigreePending: boolean;
+  pedigreeRequestedDate: string;
   includeArchivedParents: boolean;
   birthDateIso: string;
   weightInput: string;
@@ -123,6 +125,8 @@ export function buildAnimalEditorFormState(init: AnimalEditorFormInit): AnimalEd
     status: initialAnimal?.status || 'Active',
     archived: initialAnimal ? isAnimalArchived(initialAnimal) : false,
     needsAttention: initialAnimal ? doesAnimalNeedAttention(initialAnimal) : false,
+    pedigreePending: Boolean(initialAnimal?.pedigreePending),
+    pedigreeRequestedDate: initialAnimal?.pedigreeRequestedDate || '',
     includeArchivedParents: buildIncludeArchivedParents(initialAnimal, speciesAnimals),
     birthDateIso: initialAnimal?.birthDateIso || '',
     weightInput: formatWeightInputValue(initialAnimal?.weightGrams || 0, preferredUnit),
@@ -171,6 +175,8 @@ type AnimalEditorFormSetters = {
   setStatus: Setter<AnimalEditorFormState['status']>;
   setArchived: Setter<AnimalEditorFormState['archived']>;
   setNeedsAttention: Setter<AnimalEditorFormState['needsAttention']>;
+  setPedigreePending: Setter<AnimalEditorFormState['pedigreePending']>;
+  setPedigreeRequestedDate: Setter<AnimalEditorFormState['pedigreeRequestedDate']>;
   setIncludeArchivedParents: Setter<AnimalEditorFormState['includeArchivedParents']>;
   setBirthDateIso: Setter<AnimalEditorFormState['birthDateIso']>;
   setWeightInput: Setter<AnimalEditorFormState['weightInput']>;
@@ -253,6 +259,12 @@ const applyAnimalEditorFormArchived: AnimalEditorFormHandler<'archived'> = (stat
 
 const applyAnimalEditorFormNeedsAttention: AnimalEditorFormHandler<'needsAttention'> = (state, action) =>
   applyAnimalEditorFormField(state, 'needsAttention', action);
+
+const applyAnimalEditorFormPedigreePending: AnimalEditorFormHandler<'pedigreePending'> = (state, action) =>
+  applyAnimalEditorFormField(state, 'pedigreePending', action);
+
+const applyAnimalEditorFormPedigreeRequestedDate: AnimalEditorFormHandler<'pedigreeRequestedDate'> = (state, action) =>
+  applyAnimalEditorFormField(state, 'pedigreeRequestedDate', action);
 
 const applyAnimalEditorFormIncludeArchivedParents: AnimalEditorFormHandler<'includeArchivedParents'> = (state, action) =>
   applyAnimalEditorFormField(state, 'includeArchivedParents', action);
@@ -367,6 +379,8 @@ const ANIMAL_EDITOR_FORM_HANDLERS: {
   status: applyAnimalEditorFormStatus,
   archived: applyAnimalEditorFormArchived,
   needsAttention: applyAnimalEditorFormNeedsAttention,
+  pedigreePending: applyAnimalEditorFormPedigreePending,
+  pedigreeRequestedDate: applyAnimalEditorFormPedigreeRequestedDate,
   includeArchivedParents: applyAnimalEditorFormIncludeArchivedParents,
   birthDateIso: applyAnimalEditorFormBirthDateIso,
   weightInput: applyAnimalEditorFormWeightInput,
@@ -434,6 +448,8 @@ export function useAnimalEditorForm(init: AnimalEditorFormInit): AnimalEditorFor
     setStatus: (value) => dispatch({ type: 'status', value }),
     setArchived: (value) => dispatch({ type: 'archived', value }),
     setNeedsAttention: (value) => dispatch({ type: 'needsAttention', value }),
+    setPedigreePending: (value) => dispatch({ type: 'pedigreePending', value }),
+    setPedigreeRequestedDate: (value) => dispatch({ type: 'pedigreeRequestedDate', value }),
     setIncludeArchivedParents: (value) => dispatch({ type: 'includeArchivedParents', value }),
     setBirthDateIso: (value) => dispatch({ type: 'birthDateIso', value }),
     setWeightInput: (value) => dispatch({ type: 'weightInput', value }),

@@ -24,6 +24,7 @@ import { isAppRouteEnabled } from '@app/ModuleHider';
 import { getSafeSessionStorage } from '../../app/ports/storageProbes';
 import { FIRST_ANIMAL_DOOR_KEY } from '../../domain/models';
 import type { SpeciesDashboardStoreProps } from '../speciesDashboardStoreProps';
+import { PinnedMemoCard } from './PinnedMemoCard';
 
 const BUTTON_BASE_CLASS =
   'min-h-[44px] px-4 py-2.5 rounded-xl border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)]';
@@ -65,6 +66,10 @@ export function SpeciesDashboardEmptyState({
   ];
   return (
     <div className="space-y-6">
+      <PinnedMemoCard
+        speciesProfile={speciesProfile}
+        onOpenMemo={() => onNavigate('memo')}
+      />
       <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-8 text-center space-y-4">
         <h2 className="font-display text-2xl font-semibold">
           {speciesProfile.name} Hub is Ready

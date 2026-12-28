@@ -47,10 +47,17 @@ function previewAllowedHosts(): string[] {
   const fromEnv = process.env.PREVIEW_ALLOWED_HOSTS?.trim();
   const text =
     fromEnv ?? (existsSync('.preview-hosts') ? readFileSync('.preview-hosts', 'utf8') : '');
-  return text
+  const hosts = text
     .split(/[\s,]+/)
     .map((host) => host.trim())
     .filter(Boolean);
+  // Lean AI Studio dev repos carry `.ai-studio-slim-meta.json`; admitting `.run.app` here lets
+  // first boot serve the preview iframe without a manual `.preview-hosts` file, while keeping the
+  // home repo unchanged and preserving the array shape for `__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS`.
+  if (existsSync('.ai-studio-slim-meta.json') && !hosts.includes('.run.app')) {
+    hosts.push('.run.app');
+  }
+  return hosts;
 }
 
 async function collectPromptFiles(

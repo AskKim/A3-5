@@ -108,7 +108,7 @@ export function HomeSpeciesCard(
                             <span className="px-1 -mx-1 inline-block break-words">{sp.name}</span>
                           )}
                         </h3>
-                        <div className="flex flex-nowrap items-center gap-1.5 min-w-0">
+                        <div className="flex flex-wrap items-center gap-1.5 min-w-0">
                           {sampleCount > 0 && (
                             <span
                               title="This species still holds sample records — remove them from the sample-data strip"

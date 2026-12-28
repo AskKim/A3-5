@@ -30,11 +30,14 @@ import {
   isAnimalArchived,
   isAnimalAvailableForSale,
   normalizeOwnershipType,
+  todayDateIso,
 } from '../../domain/models';
+import { resolveAnimalAgeBadge } from '../../domain/ageBadge';
 import type { AnimalCarrierLineageAnalysis } from '../../domain/carrierGenetics';
 import type { AnimalWithdrawalEvaluation } from '../../domain/alerts';
 import type { HerdScreenStore } from '../herdScreenStoreProps';
 import type { HerdStatusFilter } from './useHerdFilterState';
+import { isAnimalPhotoStale } from './herdSelectors';
 import { hasVeryLongWord } from '../../utils/browserUiHelpers';
 
 const SHARED_CLASS_1 = 'min-h-11 px-4 py-1.5 rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium';
@@ -51,6 +54,7 @@ interface HerdListCardProps {
   filteredAnimals: Animal[];
   hasActiveHerdFilters: boolean;
   herdVirtual: ReturnType<typeof useVirtualWindow>;
+  pedigreeKnown3GenById?: ReadonlyMap<string, number>;
   photosByAnimalId: ActiveSpeciesData['photosByAnimalId'];
   primaryPhotoByAnimalId: ActiveSpeciesData['primaryPhotoByAnimalId'];
   query: string;
@@ -80,6 +84,7 @@ export function HerdListCard({
   filteredAnimals,
   hasActiveHerdFilters,
   herdVirtual,
+  pedigreeKnown3GenById,
   photosByAnimalId,
   primaryPhotoByAnimalId,
   query,
@@ -99,6 +104,9 @@ export function HerdListCard({
   setShowAnimalModal,
 }: HerdListCardProps) {
   const speciesName = speciesProfile.name.toLowerCase();
+  const todayIso = todayDateIso();
+  const showPedigreeCompleteness =
+    isAppRouteEnabled('pedigree') && settings.showShowBreederTerms !== false;
   const [announcedCount, setAnnouncedCount] = useState('');
   useEffect(() => {
     const count = filteredAnimals.length;
@@ -217,7 +225,14 @@ export function HerdListCard({
               const statusLabel = a.deletedAtIso ? 'Deleted' : a.status;
               const coi = visibleCoiByAnimalId.get(a.id);
               const coverPhoto = primaryPhotoByAnimalId.get(a.id);
-              const photoCount = photosByAnimalId.get(a.id)?.length || 0;
+              const animalPhotos = photosByAnimalId.get(a.id);
+              const photoCount = animalPhotos?.length || 0;
+              const isPhotoStale = photoCount > 0 && isAnimalPhotoStale(animalPhotos, todayIso);
+              const known3GenRaw = showPedigreeCompleteness ? pedigreeKnown3GenById?.get(a.id) : undefined;
+              const known3Gen =
+                typeof known3GenRaw === 'number' && Number.isFinite(known3GenRaw)
+                  ? Math.max(0, Math.min(14, Math.trunc(known3GenRaw)))
+                  : undefined;
               const sexColor = isChecked
                 ? 'text-[var(--workspace-ink)]'
                 : a.sex === 'Male'
@@ -237,6 +252,7 @@ export function HerdListCard({
               if (cullKind) rowSubtitle += ` · ${cullKind === 'Hard' ? 'Hard cull (terminal)' : 'Soft cull (to sell)'}`;
               if (a.offloadedColdKey) rowSubtitle += ' · Offloaded animal';
               if (cagesEnabled && a.cageLocation) rowSubtitle += ` · ${a.cageLocation}`;
+              const ageBadge = resolveAnimalAgeBadge(a, todayIso);
 
               return (
                 <div
@@ -389,12 +405,74 @@ export function HerdListCard({
                             );
                           })()}
                         </div>
-                        <div
-                          title={rowSubtitle}
-                          className="hs text-xs text-(--workspace-muted) mt-0.5 break-words whitespace-normal"
-                        >
-                          <span className={`font-medium ${sexColor}`}>{sexLabel}</span>
-                          {rowSubtitle.slice(sexLabel.length)}
+                        <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 mt-0.5">
+                          <div
+                            title={rowSubtitle}
+                            className="hs min-w-0 text-xs text-(--workspace-muted) break-words whitespace-normal"
+                          >
+                            <span className={`font-medium ${sexColor}`}>{sexLabel}</span>
+                            {rowSubtitle.slice(sexLabel.length)}
+                          </div>
+                          {ageBadge && (
+                            <span
+                              aria-label={ageBadge.spokenLabel}
+                              title={ageBadge.spokenLabel}
+                              className="inline-flex items-center px-1.5 py-0.5 rounded-md border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-mono font-medium text-[var(--workspace-ink)] tabular-nums shrink-0 leading-tight"
+                            >
+                              <span aria-hidden="true">{ageBadge.shortLabel}</span>
+                            </span>
+                          )}
+                          {isPhotoStale && (
+                            <span
+                              title="Newest photo is more than 6 months old"
+                              className="text-xs text-[var(--workspace-ink)]/80 shrink-0 leading-tight"
+                            >
+                              Photo &gt; 6m
+                            </span>
+                          )}
+                          {known3Gen !== undefined && (() => {
+                            const ringCirc = 2 * Math.PI * 5.5;
+                            const ringOffset = ringCirc * (1 - known3Gen / 14);
+                            const label = `3-generation pedigree: ${known3Gen} of 14 ancestors filled`;
+                            return (
+                              <span
+                                aria-label={label}
+                                title={label}
+                                className="inline-flex items-center gap-1 text-xs tabular-nums text-[var(--workspace-ink)]/80 shrink-0 leading-tight"
+                              >
+                                <svg
+                                  width="14"
+                                  height="14"
+                                  viewBox="0 0 14 14"
+                                  aria-hidden="true"
+                                  className="shrink-0 -rotate-90"
+                                >
+                                  <circle
+                                    cx="7"
+                                    cy="7"
+                                    r="5.5"
+                                    fill="none"
+                                    stroke="var(--workspace-border)"
+                                    strokeWidth="1.75"
+                                  />
+                                  {known3Gen > 0 && (
+                                    <circle
+                                      cx="7"
+                                      cy="7"
+                                      r="5.5"
+                                      fill="none"
+                                      stroke="var(--workspace-sage)"
+                                      strokeWidth="1.75"
+                                      strokeDasharray={ringCirc}
+                                      strokeDashoffset={ringOffset}
+                                      strokeLinecap="round"
+                                    />
+                                  )}
+                                </svg>
+                                <span>3G: {known3Gen}/14</span>
+                              </span>
+                            );
+                          })()}
                         </div>
                         {matchedFields(a).length > 0 && (
                           <div className="text-[11px] text-[var(--workspace-muted)] mt-0.5">

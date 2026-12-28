@@ -17,6 +17,10 @@ import { listBreedingLitterKits } from '../../domain/animalConflicts';
 import { litterKitCount, litterKitCountMessage } from '../../domain/litterKitCount';
 import { formatPairingLabel } from '../../domain/pairingLabel';
 import {
+  canRebreedRow,
+  type RebreedPairRequest,
+} from '../../domain/rebreedPrefill';
+import {
   BREEDING_STATUSES,
   BreedingStatus,
   formatBreedingStatusForSpecies,
@@ -73,10 +77,13 @@ type BreedingLedgerSectionProps = Pick<
   | 'weanedKitBusyId'
   | 'weanedKitsResultByBreedingId'
   | 'windowedBreedings'
-> & { onGoToHerd?: () => void };
+> & {
+  onGoToHerd?: () => void;
+  onRebreedPair?: (pairing: RebreedPairRequest) => void;
+};
 
 export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
-  const { addWeanedKitsToHerd, animals, breedingVirtual, breedings, filteredBreedings, kindlingKitsResultByBreedingId, ledgerQuery, ledgerStatusFilter, onDeleteBreeding, onGoToHerd, onRecalculatePostBirthTasks, openOutcomeModal, pendingDeleteBreedingId, recalcTasksLock, resolvedCurrency, setBreedingCertPreview, setLedgerQuery, setLedgerStatusFilter, setPendingDeleteBreedingId, speciesProfile, stalePostBirthByBreedingId, weanedKitBusyId, weanedKitsResultByBreedingId, windowedBreedings } = props;
+  const { addWeanedKitsToHerd, animals, breedingVirtual, breedings, filteredBreedings, kindlingKitsResultByBreedingId, ledgerQuery, ledgerStatusFilter, onDeleteBreeding, onGoToHerd, onRebreedPair, onRecalculatePostBirthTasks, openOutcomeModal, pendingDeleteBreedingId, recalcTasksLock, resolvedCurrency, setBreedingCertPreview, setLedgerQuery, setLedgerStatusFilter, setPendingDeleteBreedingId, speciesProfile, stalePostBirthByBreedingId, weanedKitBusyId, weanedKitsResultByBreedingId, windowedBreedings } = props;
   const returnFocusBreedingIdRef = useRef<string | null>(null);
   return (
     <>
@@ -353,6 +360,23 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
                         <FileText className={SAGE_ICON} aria-hidden="true" />
                         Breeding Certificate
                       </button>
+                      {onRebreedPair && canRebreedRow(b.status) && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onRebreedPair({
+                              sireId: b.sireId,
+                              damId: b.damId,
+                              sireName: b.sireName,
+                              damName: b.damName,
+                            })
+                          }
+                          aria-label={`Rebreed ${b.damName} and ${b.sireName}`}
+                          className="min-h-[44px] min-w-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] text-xs font-semibold text-[var(--workspace-ink)] hover:brightness-95 whitespace-nowrap"
+                        >
+                          Rebreed
+                        </button>
+                      )}
                       {pendingDeleteBreedingId === b.id ? (
                         <ConfirmDeletePrompt
                           message={`Delete the pairing of ${b.damName} and ${b.sireName} bred ${formatReadableDate(b.bredDateIso)}? Its linked post-birth tasks are removed too. This cannot be undone.`}

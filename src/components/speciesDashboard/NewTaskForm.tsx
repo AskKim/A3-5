@@ -11,7 +11,7 @@
  * category and priority a breeder last picked. Every prop name mirrors the variable the JSX used, so
  * the markup is byte-for-byte the panel that used to sit inline.
  */
-import type { FormEvent, Dispatch, RefObject, SetStateAction } from 'react';
+import { useId, type FormEvent, type Dispatch, type RefObject, type SetStateAction } from 'react';
 import { Loader2 } from 'lucide-react';
 import {
   TASK_CATEGORIES,
@@ -39,6 +39,9 @@ interface NewTaskFormProps {
   setTaskDueIso: Dispatch<SetStateAction<string>>;
   taskAnimalId: string;
   setTaskAnimalId: Dispatch<SetStateAction<string>>;
+  assigneeZone?: string;
+  setAssigneeZone?: Dispatch<SetStateAction<string>>;
+  zoneSuggestions?: readonly string[];
   submitTask: (event: FormEvent) => void;
   isSubmitting: boolean;
   onCancel: () => void;
@@ -59,10 +62,15 @@ export function NewTaskForm({
   setTaskDueIso,
   taskAnimalId,
   setTaskAnimalId,
+  assigneeZone = '',
+  setAssigneeZone,
+  zoneSuggestions = [],
   submitTask,
   isSubmitting,
   onCancel,
 }: NewTaskFormProps) {
+  const zoneInputId = useId();
+  const zoneDatalistId = useId();
   return (
                     <form
                       onSubmit={submitTask}
@@ -146,6 +154,28 @@ export function NewTaskForm({
                           </select>
                         </label>
                       </div>
+                      {setAssigneeZone && (
+                        <div>
+                          <label htmlFor={zoneInputId} className={TASK_FIELD_LABEL_CLASS}>
+                            Zone / Person (optional)
+                          </label>
+                          <input
+                            id={zoneInputId}
+                            type="text"
+                            maxLength={32}
+                            list={zoneDatalistId}
+                            value={assigneeZone}
+                            onChange={(e) => setAssigneeZone(e.target.value)}
+                            placeholder="e.g. South Barn, Quarantine Shed, Kids"
+                            className="block w-full min-h-11 px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)]"
+                          />
+                          <datalist id={zoneDatalistId}>
+                            {zoneSuggestions.map((zone) => (
+                              <option key={zone} value={zone} />
+                            ))}
+                          </datalist>
+                        </div>
+                      )}
                       <div className="flex justify-end gap-2">
                         <button
                           type="button"

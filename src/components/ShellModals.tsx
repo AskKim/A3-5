@@ -53,7 +53,8 @@ import { RouteErrorBoundary, RouteLoadingFallback } from '@utils/lazyRoute';
 
 import { isAppRouteEnabled } from '@app/ModuleHider';
 import { ArrowRight, X } from 'lucide-react';
-import { Suspense, useEffect } from 'react';
+import { Suspense, useEffect, useState } from 'react';
+import { QUICK_JUMP_OPEN_EVENT } from '@utils/quickJumpTrigger';
 
 const MODAL_OVERLAY = 'fixed inset-0 kb-overlay z-(--z-modal) bg-black/60 backdrop-blur-xs flex items-center justify-center';
 
@@ -63,6 +64,10 @@ const ShortcutsHelpDialog = lazyNamedRoute<{
   onOpenHelpDocs: () => void;
   isRouteEnabled: (route: string) => boolean;
 }>(() => import('./ShortcutsHelpDialog'), 'ShortcutsHelpDialog', 'Keyboard Shortcuts');
+
+const QuickJumpDialog = lazyNamedRoute<
+  ComponentProps<typeof import('./QuickJumpDialog')['QuickJumpDialog']>
+>(() => import('./QuickJumpDialog'), 'QuickJumpDialog', 'Quick-Jump Finder');
 
 /** The App bindings the shell modals read: their visibility state, refs and handlers. */
 export interface AppShellModalDeps {
@@ -106,12 +111,100 @@ export function AppShellModals({ deps }: { deps: AppShellModalDeps }) {
     snapshot,
     store,
   } = deps;
+  const [showQuickJump, setShowQuickJump] = useState(false);
+
   // C15: before setup finishes, the Getting Started wizard owns the screen. Herd from the phone or
   // desktop nav sets the picker flag; close it at once so the picker never stacks over the setup card.
   const gettingStartedOpen = evaluateSetupState(snapshot).needsGettingStarted;
   useEffect(() => {
     if (gettingStartedOpen && showHerdSpeciesPicker) setShowHerdSpeciesPicker(false);
-  }, [gettingStartedOpen, showHerdSpeciesPicker, setShowHerdSpeciesPicker]);
+    if (gettingStartedOpen && showQuickJump) setShowQuickJump(false);
+  }, [gettingStartedOpen, showHerdSpeciesPicker, setShowHerdSpeciesPicker, showQuickJump]);
+
+  // Global Quick-Jump Finder triggers: `/` (outside inputs), `Ctrl/Cmd+K`, and Find button event.
+  useEffect(() => {
+    const canOpenQuickJump = () => {
+      if (gettingStartedOpen || store.wipedRecoveryContext?.detected) return false;
+      if (
+        showHerdSpeciesPicker ||
+        showShortcutsHelp ||
+        showHelpDocs ||
+        showQuickJump ||
+        healthReferenceSection !== null ||
+        store.pendingCalendarSync
+      ) {
+        return false;
+      }
+      if (
+        typeof document !== 'undefined' &&
+        document.querySelector('[role="dialog"], [aria-modal="true"]')
+      ) {
+        return false;
+      }
+      return true;
+    };
+
+    const isEditableTarget = (target: EventTarget | null): boolean => {
+      if (!(target instanceof HTMLElement)) return false;
+      const tag = target.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable) {
+        return true;
+      }
+      return Boolean(
+        target.closest(
+          '[contenteditable=""], [contenteditable="true"], [contenteditable="plaintext-only"], [role="textbox"], [role="combobox"], [role="listbox"], [role="menu"], [role="slider"], [role="application"]'
+        )
+      );
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.isComposing || event.defaultPrevented || event.repeat) return;
+
+      const isModK =
+        (event.ctrlKey || event.metaKey) &&
+        !event.altKey &&
+        !event.shiftKey &&
+        event.key.toLowerCase() === 'k';
+
+      // If Quick-Jump is already open, Ctrl/Cmd+K closes it instead of letting the browser hijack focus.
+      if (showQuickJump && isModK) {
+        event.preventDefault();
+        setShowQuickJump(false);
+        return;
+      }
+
+      if (!canOpenQuickJump()) return;
+      if (isEditableTarget(event.target)) return;
+
+      const isSlash =
+        event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey;
+
+      if (!isSlash && !isModK) return;
+      event.preventDefault();
+      setShowQuickJump(true);
+    };
+
+    const handleOpenEvent = () => {
+      if (!canOpenQuickJump()) return;
+      setShowQuickJump(true);
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener(QUICK_JUMP_OPEN_EVENT, handleOpenEvent);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener(QUICK_JUMP_OPEN_EVENT, handleOpenEvent);
+    };
+  }, [
+    gettingStartedOpen,
+    healthReferenceSection,
+    showHelpDocs,
+    showHerdSpeciesPicker,
+    showQuickJump,
+    showShortcutsHelp,
+    store.pendingCalendarSync,
+    store.wipedRecoveryContext?.detected,
+  ]);
   return (
     <>
       <StorageWarningBanner />
@@ -314,6 +407,68 @@ export function AppShellModals({ deps }: { deps: AppShellModalDeps }) {
                 setShowHelpDocs(true);
               }}
               isRouteEnabled={isAppRouteEnabled}
+            />
+          </Suspense>
+        </RouteErrorBoundary>
+      )}
+
+      {/* Global Quick-Jump Finder Modal (lazy: zero bytes until opened, zero hidden-module imports) */}
+      {showQuickJump && !gettingStartedOpen && (
+        <RouteErrorBoundary
+          routeKey="quick-jump-finder"
+          routeLabel="Quick-Jump Finder"
+          onNavigateHome={() => setShowQuickJump(false)}
+        >
+          <Suspense fallback={null}>
+            <QuickJumpDialog
+              snapshot={snapshot}
+              activeSpeciesName={activeSpeciesName}
+              isRouteEnabled={isAppRouteEnabled}
+              onClose={() => setShowQuickJump(false)}
+              onSelectRoute={(nextRoute) => {
+                setRoute(nextRoute);
+              }}
+              onSelectAnimal={(animalId, species, isCrossSpecies) => {
+                // Match Herd list navigation path so Back returns to Herd cleanly.
+                if (isCrossSpecies || (!activeSpeciesName && species)) {
+                  store.selectSpeciesWorkspace(species, ROUTES.herd);
+                  store.setSelectedAnimalId(animalId);
+                } else {
+                  store.setSelectedAnimalId(animalId);
+                  setRoute(ROUTES.herd);
+                }
+                // After the dialog unmounts (and its trigger-focus RAF settles), land focus
+                // predictably on the opened animal heading even when already on the Herd route.
+                if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+                  window.requestAnimationFrame(() => {
+                    window.requestAnimationFrame(() => {
+                      const heading = document.querySelector<HTMLElement>('main h1,#page-title');
+                      if (heading) {
+                        if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1');
+                        heading.focus({ preventScroll: true });
+                      }
+                    });
+                  });
+                }
+              }}
+              onSelectTask={(taskId, species, isCrossSpecies) => {
+                if (isCrossSpecies || (!activeSpeciesName && species)) {
+                  store.selectSpeciesWorkspace(species, ROUTES.tasks);
+                  store.setHighlightedTaskId(taskId);
+                } else {
+                  store.setHighlightedTaskId(taskId);
+                  setRoute(ROUTES.tasks);
+                }
+              }}
+              onSelectMemo={(scope, species, isCrossSpecies) => {
+                if (scope === 'all') {
+                  store.openAllSpeciesMemo();
+                } else if ((isCrossSpecies || !activeSpeciesName) && species) {
+                  store.selectSpeciesWorkspace(species, ROUTES.memo);
+                } else {
+                  setRoute(ROUTES.memo);
+                }
+              }}
             />
           </Suspense>
         </RouteErrorBoundary>

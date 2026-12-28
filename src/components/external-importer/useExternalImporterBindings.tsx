@@ -61,6 +61,7 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
     nativeCsvSeed = null,
     availablePlatformIds,
     onCommitImport,
+    onRollbackImportBatch,
   } = props;
   const [
     baseId,
@@ -347,6 +348,9 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
     const key = makeCsvColumnOverrideKey(entryPath, header);
     setCsvColumnMapping((prev) => {
       const next = { ...prev };
+      if (header !== key) {
+        delete next[header];
+      }
       if (nextValue === '') {
         if (autoMatchedField) {
           next[key] = '__ignore__';
@@ -376,6 +380,8 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
     dismissImportReceipt,
     commitImportPreview,
     hasImportableRecords,
+    markNewPedigreePending,
+    setMarkNewPedigreePending,
   ] = useExternalImporterCommit(
     snapshot,
     preview,
@@ -406,6 +412,7 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
     onClearExternalOcrPreview,
     availablePlatformIds,
     onCommitImport,
+    onRollbackImportBatch,
     baseId,
     platformImporters,
     fallbackPlatformId,
@@ -499,6 +506,8 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
     handleCsvColumnSelectionChange,
     commitImportPreview,
     hasImportableRecords,
+    markNewPedigreePending,
+    setMarkNewPedigreePending,
     importReceipt,
     dismissImportReceipt,
   };

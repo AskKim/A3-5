@@ -25,6 +25,8 @@ import { normalizeMileageLog } from './mileageTaxLog';
 import { normalizeWoolHarvest } from './woolFiber';
 import { mergeEnteredAnimalIdsWithResults, normalizeShowResults } from './showResults';
 import { sanitizeSpeciesMemo } from './speciesMemo';
+import { sanitizeCustomFieldDefinitions } from './customSpeciesFields';
+import { normalizeTaskZone } from './taskZoneFilter';
 import { isSafeRecordKey, MAX_JSON_BACKUP_BYTES, sanitizeColdKey, sanitizeCustomColors, sanitizePlainDictionary, sanitizePlainText, sanitizeSafeRasterImageDataUrl, sanitizeSingleLineText, utf8ByteLengthOverCap, validateUploadFileSize } from './inputSanitization';
 
 /** The parsed document root plus the schema number the file itself declared. */
@@ -497,6 +499,10 @@ export function parseWorkspaceBackupSpeciesProfiles(
               recordStillbornOffspring: normalizeRecordStillbornOffspring(
                 item.recordStillbornOffspring
               ),
+              ...(() => {
+                const parsedCustomFields = sanitizeCustomFieldDefinitions(item.customFields);
+                return parsedCustomFields.length > 0 ? { customFields: parsedCustomFields } : {};
+              })(),
               createdAt: typeof item.createdAt === 'string' && item.createdAt ? item.createdAt : ts,
               updatedAt: typeof item.updatedAt === 'string' && item.updatedAt ? item.updatedAt : ts,
             };
@@ -808,6 +814,7 @@ export function parseWorkspaceBackupHerdRecords(
         settings.defaultSpecies ||
         'Rabbit';
       const startDateIso = validIsoDateOrBlank(t.startDateIso);
+      const assigneeZone = normalizeTaskZone(t.assigneeZone);
       return {
         id: safeId(t.id),
         species: inferredSpecies,
@@ -824,6 +831,7 @@ export function parseWorkspaceBackupHerdRecords(
           typeof t.linkedBreedingId === 'string' && isSafeRecordKey(t.linkedBreedingId)
             ? t.linkedBreedingId
             : '',
+        ...(assigneeZone ? { assigneeZone } : {}),
         completed: Boolean(t.completed),
         createdAt: typeof t.createdAt === 'string' && t.createdAt ? t.createdAt : ts,
         updatedAt: typeof t.updatedAt === 'string' && t.updatedAt ? t.updatedAt : ts,

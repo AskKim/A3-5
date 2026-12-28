@@ -17,12 +17,21 @@ import {
   Archive,
   ArchiveRestore,
   Download,
+  Eye,
   Search,
+  Tag,
   Trash2,
   X,
 } from 'lucide-react';
-import { useMemo, useState } from 'react';
-import { ColdStoreIndexEntry } from '../domain/backupVault';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import type { ColdStoreIndexEntry, UnpackedColdStoreBundle } from '../domain/backupVaultMerge';
+import {
+  MAX_COLD_STORE_PEEK_ROWS,
+  MAX_COLD_STORE_TAG_LENGTH,
+  filterColdStorePreviewAnimals,
+  loadColdStoreTags,
+  saveColdStoreTag,
+} from '../domain/coldStorePeek';
 import { formatBreedVariety } from '../domain/models';
 import { formatByteSizePure } from '../domain/imageOptimizationSpec';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
@@ -41,6 +50,7 @@ interface ColdStoreModalProps {
   ) => Promise<void>;
   onDownloadArchive: (coldKey: string) => Promise<void>;
   onDeleteArchive: (coldKey: string) => Promise<void>;
+  onPeekArchive?: (coldKey: string) => Promise<UnpackedColdStoreBundle | null>;
   onClose: () => void;
 }
 
@@ -53,15 +63,126 @@ export function ColdStoreModal({
   onRestoreArchive,
   onDownloadArchive,
   onDeleteArchive,
+  onPeekArchive,
   onClose,
 }: ColdStoreModalProps) {
+  const baseId = useId();
   const [query, setQuery] = useState('');
   const [speciesFilter, setSpeciesFilter] = useState('all');
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const [confirmDeleteKey, setConfirmDeleteKey] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [tags, setTags] = useState<Record<string, string>>(() => loadColdStoreTags());
+  const [editingTagKey, setEditingTagKey] = useState<string | null>(null);
+  const [tagDraft, setTagDraft] = useState('');
+  const [tagStatusMessage, setTagStatusMessage] = useState('');
+  const [peekKey, setPeekKey] = useState<string | null>(null);
+  const [peekLoading, setPeekLoading] = useState(false);
+  const [peekError, setPeekError] = useState<string | null>(null);
+  const [peekBundle, setPeekBundle] = useState<UnpackedColdStoreBundle | null>(null);
+  const [peekQuery, setPeekQuery] = useState('');
+  const mountedRef = useRef(true);
+  const peekRequestIdRef = useRef(0);
+  const peekTriggerRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
+  const lastPeekTriggerKeyRef = useRef<string | null>(null);
 
-  const dialogRef = useAccessibleDialog({ isOpen, onClose });
+  const closePeek = useCallback(() => {
+    peekRequestIdRef.current += 1;
+    setPeekKey(null);
+    setPeekLoading(false);
+    setPeekError(null);
+    setPeekBundle(null);
+    setPeekQuery('');
+    const returnKey = lastPeekTriggerKeyRef.current;
+    lastPeekTriggerKeyRef.current = null;
+    if (returnKey) {
+      queueMicrotask(() => {
+        peekTriggerRefs.current.get(returnKey)?.focus({ preventScroll: true });
+      });
+    }
+  }, []);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      peekRequestIdRef.current += 1;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (isOpen) {
+      setTags(loadColdStoreTags());
+    } else {
+      peekRequestIdRef.current += 1;
+      setPeekKey(null);
+      setPeekLoading(false);
+      setPeekError(null);
+      setPeekBundle(null);
+      setPeekQuery('');
+      setEditingTagKey(null);
+      setTagDraft('');
+    }
+  }, [isOpen]);
+
+  const dialogRef = useAccessibleDialog({
+    isOpen: isOpen && !peekKey,
+    onClose,
+  });
+  const peekDialogRef = useAccessibleDialog({
+    isOpen: isOpen && Boolean(peekKey),
+    onClose: closePeek,
+  });
+
+  const handleOpenPeek = async (coldKey: string) => {
+    if (!onPeekArchive) return;
+    const requestId = peekRequestIdRef.current + 1;
+    peekRequestIdRef.current = requestId;
+    lastPeekTriggerKeyRef.current = coldKey;
+    setPeekKey(coldKey);
+    setPeekQuery('');
+    setPeekError(null);
+    setPeekBundle(null);
+    setPeekLoading(true);
+    try {
+      const unpacked = await onPeekArchive(coldKey);
+      if (!mountedRef.current || peekRequestIdRef.current !== requestId) return;
+      if (!unpacked) {
+        setPeekError('Could not open this offloaded bundle. It may be missing or unreadable.');
+        return;
+      }
+      setPeekBundle(unpacked);
+    } catch {
+      if (!mountedRef.current || peekRequestIdRef.current !== requestId) return;
+      setPeekError('Could not read inside this offloaded bundle. Try again or download it.');
+    } finally {
+      if (mountedRef.current && peekRequestIdRef.current === requestId) {
+        setPeekLoading(false);
+      }
+    }
+  };
+
+  const handleSaveTag = (coldKey: string) => {
+    const { ok, tags: nextTags } = saveColdStoreTag(coldKey, tagDraft);
+    setTags(nextTags);
+    setEditingTagKey(null);
+    setTagDraft('');
+    if (ok) {
+      setTagStatusMessage(nextTags[coldKey] ? 'Bundle tag saved.' : 'Bundle tag removed.');
+    } else {
+      setTagStatusMessage('Could not save bundle tag in this browser.');
+    }
+  };
+
+  const filteredPeekAnimals = useMemo(
+    () =>
+      filterColdStorePreviewAnimals(
+        peekBundle?.animals ?? [],
+        peekQuery,
+        MAX_COLD_STORE_PEEK_ROWS
+      ),
+    [peekBundle, peekQuery]
+  );
 
   const availableSpecies = useMemo(() => {
     const set = new Set<string>();
@@ -84,6 +205,7 @@ export function ColdStoreModal({
       }
       if (!q) return true;
       return (
+        (tags[entry.coldKey] ?? '').toLowerCase().includes(q) ||
         entry.speciesSummary.some((sp) => sp.toLowerCase().includes(q)) ||
         entry.animals.some(
           (a) =>
@@ -95,7 +217,7 @@ export function ColdStoreModal({
         )
       );
     });
-  }, [coldBundles, query, speciesFilter]);
+  }, [coldBundles, query, speciesFilter, tags]);
 
   if (!isOpen) return null;
 
@@ -115,7 +237,33 @@ export function ColdStoreModal({
     }
   };
 
+  const handleDelete = async (coldKey: string) => {
+    setActionError(null);
+    setConfirmDeleteKey(null);
+    setBusyKey(coldKey);
+    try {
+      await onDeleteArchive(coldKey);
+      const { tags: nextTags } = saveColdStoreTag(coldKey, '');
+      if (mountedRef.current) {
+        setTags(nextTags);
+      }
+    } catch {
+      if (mountedRef.current) {
+        setActionError('Could not delete the offloaded bundle. Check device storage, then try again.');
+      }
+    } finally {
+      if (mountedRef.current) {
+        setBusyKey(null);
+      }
+    }
+  };
+
+  const peekBundleEntry = peekKey
+    ? coldBundles.find((entry) => entry.coldKey === peekKey) ?? null
+    : null;
+
   return (
+    <>
     <DialogShell
       dialogRef={dialogRef}
       ariaLabelledBy="archived-herds-modal-title"
@@ -243,14 +391,25 @@ export function ColdStoreModal({
                 const isBusy = busyKey === bundle.coldKey;
                 const isConfirmDelete = confirmDeleteKey === bundle.coldKey;
                 const stubCount = bundle.animals.filter((a) => a.hasPedigreeStubInDb).length;
+                const savedTag = tags[bundle.coldKey] ?? '';
+                const isEditingTag = editingTagKey === bundle.coldKey;
+                const tagInputId = `${baseId}-tag-${bundle.coldKey}`;
 
                 return (
                   <div key={bundle.coldKey} className="p-4 space-y-2.5 text-base">
                     <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
-                      <div className="space-y-0.5 min-w-0">
-                        <div className="font-semibold text-[var(--workspace-ink)]">
-                          {bundle.speciesSummary.join(', ')} · {bundle.animalCount} animal
-                          {bundle.animalCount === 1 ? '' : 's'}
+                      <div className="space-y-1 min-w-0">
+                        <div className="flex flex-wrap items-center gap-2 font-semibold text-[var(--workspace-ink)]">
+                          <span>
+                            {bundle.speciesSummary.join(', ')} · {bundle.animalCount} animal
+                            {bundle.animalCount === 1 ? '' : 's'}
+                          </span>
+                          {savedTag && !isEditingTag && (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/40 text-xs font-medium text-[var(--workspace-ink)] break-words">
+                              <Tag className="w-3 h-3 shrink-0" aria-hidden="true" />
+                              <span>{savedTag}</span>
+                            </span>
+                          )}
                         </div>
                         <div className="text-base font-mono tabular-nums text-[var(--workspace-muted)]">
                           Offloaded {new Date(bundle.createdAtIso).toLocaleString('en-US')} ·{' '}
@@ -259,6 +418,51 @@ export function ColdStoreModal({
                           {formatByteSizePure(bundle.byteSize)}
                           {stubCount > 0 ? ` · ${stubCount} linked pedigree record${stubCount === 1 ? '' : 's'}` : ''}
                         </div>
+                        {isEditingTag && (
+                          <div className="flex flex-wrap items-center gap-2 pt-1">
+                            <label htmlFor={tagInputId} className="sr-only">
+                              Reason tag for {bundle.fileName}
+                            </label>
+                            <input
+                              id={tagInputId}
+                              type="text"
+                              autoFocus
+                              maxLength={MAX_COLD_STORE_TAG_LENGTH}
+                              value={tagDraft}
+                              onChange={(e) => setTagDraft(e.target.value)}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Escape') {
+                                  e.preventDefault();
+                                  e.stopPropagation();
+                                  setEditingTagKey(null);
+                                  setTagDraft('');
+                                } else if (e.key === 'Enter') {
+                                  e.preventDefault();
+                                  handleSaveTag(bundle.coldKey);
+                                }
+                              }}
+                              placeholder="e.g. 2025 Foundation Line"
+                              className="min-h-11 px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-sm w-full sm:w-64"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => handleSaveTag(bundle.coldKey)}
+                              className="min-h-11 px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)]"
+                            >
+                              Save tag
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditingTagKey(null);
+                                setTagDraft('');
+                              }}
+                              className="min-h-11 px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-sm font-medium hover:bg-[var(--workspace-subtle)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)]"
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        )}
                       </div>
 
                       <div className="flex flex-wrap items-center gap-1.5 max-w-full">
@@ -267,8 +471,7 @@ export function ColdStoreModal({
                             message={`Delete the offloaded animals from ${new Date(bundle.createdAtIso).toLocaleDateString('en-US')}? Their ${bundle.photoCount} photo${bundle.photoCount === 1 ? '' : 's'} and ${bundle.careLogCount} care log${bundle.careLogCount === 1 ? '' : 's'} go with them. This cannot be undone.`}
                             busy={isBusy}
                             onConfirm={() => {
-                              setConfirmDeleteKey(null);
-                              void onDeleteArchive(bundle.coldKey);
+                              void handleDelete(bundle.coldKey);
                             }}
                             onCancel={() => setConfirmDeleteKey(null)}
                           />
@@ -290,6 +493,36 @@ export function ColdStoreModal({
                               className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-base font-medium hover:bg-[var(--workspace-subtle)] whitespace-nowrap disabled:opacity-50"
                             >
                               Restore as Archived
+                            </button>
+                            {onPeekArchive && (
+                              <button
+                                type="button"
+                                ref={(el) => {
+                                  if (el) {
+                                    peekTriggerRefs.current.set(bundle.coldKey, el);
+                                  } else {
+                                    peekTriggerRefs.current.delete(bundle.coldKey);
+                                  }
+                                }}
+                                onClick={() => void handleOpenPeek(bundle.coldKey)}
+                                aria-label={`Peek inside ${bundle.fileName}`}
+                                className="min-h-11 min-w-11 px-2.5 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-base font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-center gap-1"
+                              >
+                                <Eye className="w-3.5 h-3.5" aria-hidden="true" />
+                                <span>Peek</span>
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditingTagKey(bundle.coldKey);
+                                setTagDraft(savedTag);
+                              }}
+                              aria-label={savedTag ? `Edit tag for ${bundle.fileName}` : `Add tag for ${bundle.fileName}`}
+                              className="min-h-11 min-w-11 px-2.5 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-base font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-center gap-1"
+                            >
+                              <Tag className="w-3.5 h-3.5" aria-hidden="true" />
+                              <span>{savedTag ? 'Edit tag' : 'Tag'}</span>
                             </button>
                             <button
                               type="button"
@@ -360,5 +593,119 @@ export function ColdStoreModal({
         </DialogScrollBody>
       </div>
     </DialogShell>
+    {tagStatusMessage && (
+      <p role="status" aria-live="polite" className="sr-only">
+        {tagStatusMessage}
+      </p>
+    )}
+    {peekKey && (
+      <DialogShell
+        dialogRef={peekDialogRef}
+        ariaLabelledBy={`${baseId}-peek-title`}
+        onBackdropDismiss={closePeek}
+        className="fixed inset-0 kb-overlay z-(--z-modal) bg-black/65 backdrop-blur-xs flex items-center justify-center"
+      >
+        <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-2xl kb-sheet-90vh flex flex-col overflow-hidden focus:outline-none">
+          <div className="flex items-start justify-between gap-3 px-5 py-4 border-b border-[var(--workspace-border)]">
+            <div className="space-y-0.5 min-w-0">
+              <h3
+                id={`${baseId}-peek-title`}
+                className="font-display text-lg font-semibold flex items-center gap-2"
+              >
+                <Eye className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+                <span>Peek inside bundle (read-only)</span>
+              </h3>
+              {peekBundleEntry && (
+                <p className="text-sm text-[var(--workspace-muted)] break-words">
+                  {peekBundleEntry.fileName}
+                  {tags[peekBundleEntry.coldKey] ? ` · ${tags[peekBundleEntry.coldKey]}` : ''}
+                </p>
+              )}
+              {peekBundle?.refusedPhotos && peekBundle.refusedPhotos.length > 0 && (
+                <p className="text-xs text-[var(--workspace-muted)]">
+                  Note: {peekBundle.refusedPhotos.length} photo file
+                  {peekBundle.refusedPhotos.length === 1 ? '' : 's'} could not be read as an image.
+                </p>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={closePeek}
+              aria-label="Close bundle peek dialog"
+              className="min-h-11 min-w-11 rounded-lg hover:bg-[var(--workspace-subtle)] flex items-center justify-center shrink-0"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+
+          <DialogScrollBody className="p-5" contentClassName="space-y-3">
+            {peekLoading ? (
+              <p role="status" aria-live="polite" className="text-sm text-[var(--workspace-muted)]">
+                Reading offloaded bundle...
+              </p>
+            ) : peekError ? (
+              <div
+                role="alert"
+                className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-sm text-[var(--workspace-ink)]"
+              >
+                {peekError}
+              </div>
+            ) : (
+              <>
+                <div>
+                  <label htmlFor={`${baseId}-peek-search`} className="block text-xs font-medium text-[var(--workspace-muted)] mb-1">
+                    Filter animals in this bundle
+                  </label>
+                  <input
+                    id={`${baseId}-peek-search`}
+                    type="search"
+                    value={peekQuery}
+                    onChange={(e) => setPeekQuery(e.target.value)}
+                    placeholder="Search name, ID, species, breed, or variety..."
+                    className="w-full min-h-11 px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
+                  />
+                </div>
+                {filteredPeekAnimals.items.length === 0 ? (
+                  <p className="text-sm text-[var(--workspace-muted)]">
+                    No animals in this bundle match your search.
+                  </p>
+                ) : (
+                  <div className="divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-xl bg-[var(--workspace-canvas)] overflow-hidden">
+                    {filteredPeekAnimals.items.map((animal) => (
+                      <div key={animal.id} className="p-3 text-sm space-y-0.5">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                          <strong className="font-semibold text-[var(--workspace-ink)] break-words">
+                            {animal.name || 'Unnamed'}
+                          </strong>
+                          <span className="font-mono text-[var(--workspace-muted)]">
+                            {animal.tattoo || 'No ID'}
+                          </span>
+                        </div>
+                        <div className="text-xs text-[var(--workspace-muted)] flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                          <span>{animal.species || 'Unknown species'}</span>
+                          <span aria-hidden="true">·</span>
+                          <span>{animal.sex || 'Unknown sex'}</span>
+                          <span aria-hidden="true">·</span>
+                          <span>DOB: {animal.birthDateIso || 'Unknown'}</span>
+                          <span aria-hidden="true">·</span>
+                          <span>{animal.status || 'Unknown status'}</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {filteredPeekAnimals.hiddenCount > 0 && (
+                  <p role="status" aria-live="polite" className="text-xs text-[var(--workspace-muted)] font-medium">
+                    + {filteredPeekAnimals.hiddenCount} more matching animal
+                    {filteredPeekAnimals.hiddenCount === 1 ? '' : 's'}
+                  </p>
+                )}
+              </>
+            )}
+          </DialogScrollBody>
+        </div>
+      </DialogShell>
+    )}
+    </>
   );
 }

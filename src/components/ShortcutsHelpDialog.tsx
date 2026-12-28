@@ -43,6 +43,7 @@ const SHORTCUT_HELP_ENTRIES: ReadonlyArray<{
   { key: 'O', label: 'Reports', desc: 'Reports, printable herd rosters & inventory summaries', route: 'reports' },
   { key: 'I', label: 'Import/Export', desc: 'System backups, native restores, sync & external exporters', route: 'importExport' },
   { key: 'S', label: 'Settings', desc: 'App preferences, calendar sync, appearance & diagnostics', route: 'settings' },
+  { key: '/ or Ctrl+K', label: 'Quick-Jump Finder', desc: 'Search active screens, animals, open tasks & memo notes' },
   { key: '?', label: 'Shortcuts Help', desc: 'Open this quick keyboard reference' },
   { key: 'Tab / Esc', label: 'Dialog Controls', desc: 'Cycle controls inside modals or press Esc to close' },
 ];

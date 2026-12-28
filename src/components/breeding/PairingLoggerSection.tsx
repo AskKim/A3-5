@@ -9,20 +9,28 @@
  * stays in the screen's bindings hook, and this panel takes a `Pick<BreedingBindings, …>` slice.
  */
 
-import { useRef, useSyncExternalStore } from 'react';
-import { Loader2, UserPlus } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { CheckCircle2, Clock, Loader2, UserPlus } from 'lucide-react';
 import { ActionNotice } from '../ActionNotice';
 import { useActionNotice } from '@utils/useActionNotice';
 import { localSaveNotice } from '../../app/localSaveNotice';
 import {
   addDaysIso,
+  BreedingRecord,
   BreedingStatus,
   formatBreedingStatusForSpecies,
   formatReadableDate,
   collectSampleManagedAnimalIds,
   getSpeciesParentLabels,
   ServiceFeeDirection,
+  todayDateIso,
 } from '../../domain/models';
+import {
+  evaluateDamRestStatus,
+  loadRestWindowDays,
+  REST_WINDOW_PRESETS,
+  saveRestWindowDays,
+} from '../../domain/breedingRestWindow';
 import { SampleParentWarning } from '../SampleParentWarning';
 import { formatPairingLabel } from '../../domain/pairingLabel';
 
@@ -98,6 +106,8 @@ type PairingLoggerSectionProps = Pick<
    * twelve-column row instead of leaving the right half of a desktop window empty.
    */
   readonly geneticsPanelOn: boolean;
+  readonly rebreedNotice?: string;
+  readonly breedings?: ReadonlyArray<Pick<BreedingRecord, 'damId' | 'actualBirthDateIso' | 'status'>>;
 };
 
 /**
@@ -142,7 +152,7 @@ function buildChorePreviewHint(args: {
 }
 
 export function PairingLoggerSection(props: PairingLoggerSectionProps) {
-  const { animals, archivedCount, archivedDamSelection, archivedSireSelection, autoCascade, baseId, bredDateIso, breedingDraftRestored, breedingSubmitLock, canSubmitBreeding, cancelEditPairing, damId, editingPairing, females, geneticsPanelOn, handleLogSubmit, includeArchivedParents, loggerSectionRef, males, notes, previewTasks, quickDamName, quickSireName, resolvedCurrency, resolvedSchedule, serviceFeeDirection, serviceFeeInput, setAutoCascade, setBredDateIso, setDamId, setIncludeArchivedParents, setNotes, setQuickAddDam, setQuickAddSire, setQuickDamName, setQuickSireName, setServiceFeeDirection, setServiceFeeInput, setSireId, setStatus, sireId, speciesProfile, status, usingQuickDam, usingQuickSire } = props;
+  const { animals, archivedCount, archivedDamSelection, archivedSireSelection, autoCascade, baseId, bredDateIso, breedingDraftRestored, breedingSubmitLock, breedings, canSubmitBreeding, cancelEditPairing, damId, editingPairing, females, geneticsPanelOn, handleLogSubmit, includeArchivedParents, loggerSectionRef, males, notes, previewTasks, quickDamName, quickSireName, rebreedNotice, resolvedCurrency, resolvedSchedule, serviceFeeDirection, serviceFeeInput, setAutoCascade, setBredDateIso, setDamId, setIncludeArchivedParents, setNotes, setQuickAddDam, setQuickAddSire, setQuickDamName, setQuickSireName, setServiceFeeDirection, setServiceFeeInput, setSireId, setStatus, sireId, speciesProfile, status, usingQuickDam, usingQuickSire } = props;
   // A browser sandbox override must re-gate the genetics panel live; one subscription here covers
   // the check below, the same way `ModuleOwned` does it.
   useSyncExternalStore(
@@ -173,6 +183,27 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
   const selectedDamName =
     females.find((female) => female.id === damId)?.name ??
     (archivedDamSelection?.id === damId ? archivedDamSelection.name : '');
+  const [minRestDays, setMinRestDays] = useState<number>(() =>
+    loadRestWindowDays(speciesProfile.name)
+  );
+  useEffect(() => {
+    setMinRestDays(loadRestWindowDays(speciesProfile.name));
+  }, [speciesProfile.name]);
+  const handleSelectRestDays = (days: number) => {
+    setMinRestDays(days);
+    saveRestWindowDays(speciesProfile.name, days);
+  };
+  const todayIso = todayDateIso();
+  const damRestStatus = useMemo(() => {
+    if (usingQuickDam || !damId) return null;
+    return evaluateDamRestStatus(
+      damId,
+      breedings ?? [],
+      todayIso,
+      minRestDays,
+      editingPairing?.id
+    );
+  }, [usingQuickDam, damId, breedings, todayIso, minRestDays, editingPairing?.id]);
   const actionNotice = useActionNotice({ paused: breedingSubmitLock.isSubmitting });
   const loggerHeadingRef = useRef<HTMLHeadingElement | null>(null);
   const submitPairing = async (event: React.FormEvent) => {
@@ -235,9 +266,23 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
       >
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
-            <h2 ref={loggerHeadingRef} tabIndex={-1} className="font-display text-xl font-semibold focus:outline-none">
+            <h2
+              id="pairing-logger-heading"
+              ref={loggerHeadingRef}
+              tabIndex={-1}
+              className="font-display text-xl font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--workspace-sage)] rounded"
+            >
               {speciesProfile.name} Breeding Record
             </h2>
+            {rebreedNotice && (
+              <p
+                role="status"
+                aria-live="polite"
+                className="mt-2 rounded-lg border border-[var(--workspace-sage)]/50 bg-[var(--workspace-sage-tint)] px-3 py-2 text-xs font-medium text-[var(--workspace-ink)]"
+              >
+                {rebreedNotice}
+              </p>
+            )}
             <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
               Pick a {speciesProfile.maleLabel} and a {speciesProfile.femaleLabel}, or type a new
               name, to{' '}
@@ -412,6 +457,49 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
                   emptySearchHint={NO_MATCH_HINT}
                   onChange={(id) => setDamId(id)}
                 />
+              )}
+              {!usingQuickDam && (
+                <div className="mt-2 space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={`Minimum rest window for ${speciesProfile.name}`}>
+                    <span className="text-xs text-[var(--workspace-muted)] mr-1">Rest window:</span>
+                    {REST_WINDOW_PRESETS.map((days) => (
+                      <button
+                        key={days}
+                        type="button"
+                        aria-pressed={minRestDays === days}
+                        onClick={() => handleSelectRestDays(days)}
+                        className={`min-h-11 min-w-11 px-2.5 py-1 rounded-lg border text-xs font-medium tabular-nums transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)] ${
+                          minRestDays === days
+                            ? 'border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] text-[var(--workspace-ink)] font-semibold'
+                            : 'border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
+                        }`}
+                      >
+                        {days}d
+                      </button>
+                    ))}
+                  </div>
+                  {damRestStatus && damRestStatus.status === 'rested' && (
+                    <p className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--workspace-sage)]">
+                      <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                      <span>{`Rested — ${damRestStatus.daysSince}d since last litter`}</span>
+                    </p>
+                  )}
+                  {damRestStatus && damRestStatus.status === 'resting' && (
+                    <p
+                      role="status"
+                      aria-live="polite"
+                      className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--workspace-terracotta)]"
+                    >
+                      <Clock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                      <span>{`Resting — ${damRestStatus.daysRemaining}d left of ${minRestDays}d window`}</span>
+                    </p>
+                  )}
+                  {damRestStatus && damRestStatus.status === 'no-history' && (
+                    <p className="text-xs text-[var(--workspace-muted)]">
+                      No prior recorded litter date.
+                    </p>
+                  )}
+                </div>
               )}
             </div>
           </div>

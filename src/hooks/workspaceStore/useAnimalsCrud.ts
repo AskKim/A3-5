@@ -365,11 +365,26 @@ export async function saveAnimalAction(
   });
 }
 
+/** Record captured during archive/restore so Undo can safely revert only unchanged rows. */
+export interface ArchiveUndoRecord {
+  id: string;
+  previousArchived: boolean;
+  previousStatus: Animal['status'];
+  expectedRev: number | undefined;
+}
+
+export interface UndoRestoreResult {
+  ok: boolean;
+  conflict?: boolean;
+  reason?: string;
+}
+
 /** Archive or restore a batch of animals, auto-offloading retired stock when configured. */
 export async function archiveAnimalsAction(
   deps: AnimalsCrudDeps,
   animalIds: string[],
-  archived: boolean
+  archived: boolean,
+  onUndoRecords?: (records: ArchiveUndoRecord[]) => void
 ): Promise<void> {
   if (animalIds.length === 0) return;
   return runMutation(deps, async () => {
@@ -379,6 +394,7 @@ export async function archiveAnimalsAction(
     const ts = deps.nowIsoUtc();
     const ops: SyncOperation[] = [];
     const updatedBatch: Animal[] = [];
+    const undoRecords: ArchiveUndoRecord[] = [];
 
     for (const animal of currentSnapshot.animals) {
       if (!idSet.has(animal.id)) continue;
@@ -405,6 +421,12 @@ export async function archiveAnimalsAction(
         updatedAt: ts,
       };
       updatedBatch.push(updated);
+      undoRecords.push({
+        id: animal.id,
+        previousArchived: Boolean(animal.archived),
+        previousStatus: animal.status,
+        expectedRev: rev,
+      });
       ops.push(
         ...diffEntityFieldsToOperations({
           entityType: 'animal',
@@ -451,6 +473,7 @@ export async function archiveAnimalsAction(
               openChoresArchived === 1 ? 'stays' : 'stay'
             } in Tasks, marked Sold or Archived.`
           : '';
+      onUndoRecords?.(undoRecords);
       deps.notify(
         localSaveNotice(
           archived
@@ -684,6 +707,66 @@ export async function deleteAnimalsBatchAction(
   });
 }
 
+/** Revert a bulk archive/restore only if every affected animal is still present and unchanged. */
+export async function restoreAnimalsForUndoAction(
+  deps: AnimalsCrudDeps,
+  records: ArchiveUndoRecord[]
+): Promise<UndoRestoreResult> {
+  if (records.length === 0) return { ok: true };
+  return runMutation(deps, async () => {
+    const currentSnapshot = deps.snapshotRef.current;
+    if (!currentSnapshot) {
+      return { ok: false, reason: 'Storage is not ready yet. Nothing was undone.' };
+    }
+    const ts = deps.nowIsoUtc();
+    const updatedBatch: Animal[] = [];
+    const ops: SyncOperation[] = [];
+    for (const rec of records) {
+      const current = currentSnapshot.animals.find((a) => a.id === rec.id);
+      if (!current || current._rev !== rec.expectedRev) {
+        const message =
+          'A record changed or was removed in another tab. Nothing was undone.';
+        deps.notify(message);
+        return { ok: false, conflict: true, reason: message };
+      }
+      const nextRev = deps.nextEntityRev(current.id, current._rev);
+      const updated: Animal = {
+        ...current,
+        archived: rec.previousArchived,
+        status: rec.previousStatus,
+        _rev: nextRev,
+        updatedAt: ts,
+      };
+      updatedBatch.push(updated);
+      ops.push(
+        ...diffEntityFieldsToOperations({
+          entityType: 'animal',
+          previous: current,
+          next: updated,
+          deviceId: deps.deviceId,
+          nextCounter: deps.allocateNextLogicalCounter,
+          timestamp: ts,
+          recordRev: nextRev,
+        })
+      );
+    }
+    try {
+      await deps.adapter.saveAnimalsBatch(updatedBatch);
+      await deps.recordOutboxOps(ops);
+      await deps.reloadFromAdapter();
+      deps.notify(
+        localSaveNotice(
+          `Undid change for ${updatedBatch.length} animal${updatedBatch.length === 1 ? '' : 's'}.`
+        )
+      );
+      return { ok: true };
+    } catch (err) {
+      deps.reportPersistenceFailure('undo archive change', err);
+      return { ok: false, reason: 'Could not undo that change. Please check your device storage.' };
+    }
+  });
+}
+
 /** Delete a single animal; a thin wrapper so callers never re-implement the batch path. */
 export function deleteAnimalAction(deps: AnimalsCrudDeps, animal: Animal): Promise<boolean> {
   return deleteAnimalsBatchAction(deps, [animal.id]);
@@ -695,7 +778,12 @@ export interface AnimalsCrud {
     linkParentTarget?: { childId: string; asSire: boolean },
     initialPhotos?: Array<OptimizedImagePayload & { caption?: string }>
   ) => Promise<string | null>;
-  archiveAnimals: (animalIds: string[], archived: boolean) => Promise<void>;
+  archiveAnimals: (
+    animalIds: string[],
+    archived: boolean,
+    onUndoRecords?: (records: ArchiveUndoRecord[]) => void
+  ) => Promise<void>;
+  restoreAnimalsForUndo: (records: ArchiveUndoRecord[]) => Promise<UndoRestoreResult>;
   deleteAnimalsBatch: (animalIds: string[]) => Promise<boolean>;
   deleteAnimal: (animal: Animal) => Promise<boolean>;
 }
@@ -723,8 +811,17 @@ export function useAnimalsCrud(deps: AnimalsCrudDeps): AnimalsCrud {
   );
 
   const archiveAnimals = useCallback(
-    (animalIds: string[], archived: boolean) => archiveAnimalsAction(deps, animalIds, archived),
+    (
+      animalIds: string[],
+      archived: boolean,
+      onUndoRecords?: (records: ArchiveUndoRecord[]) => void
+    ) => archiveAnimalsAction(deps, animalIds, archived, onUndoRecords),
     [deps.enqueueStoreMutation, deps.deviceId, deps.nextEntityRev, deps.recordOutboxOps, deps.reloadFromAdapter, deps.notify, deps.reportPersistenceFailure, deps.adapter, deps.getOffloadAnimals, deps.isOpfsSupported]
+  );
+
+  const restoreAnimalsForUndo = useCallback(
+    (records: ArchiveUndoRecord[]) => restoreAnimalsForUndoAction(deps, records),
+    [deps.enqueueStoreMutation, deps.deviceId, deps.nextEntityRev, deps.recordOutboxOps, deps.reloadFromAdapter, deps.notify, deps.reportPersistenceFailure, deps.adapter]
   );
 
   const deleteAnimalsBatch = useCallback(
@@ -737,5 +834,5 @@ export function useAnimalsCrud(deps: AnimalsCrudDeps): AnimalsCrud {
     [deleteAnimalsBatch, deps]
   );
 
-  return { saveAnimal, archiveAnimals, deleteAnimalsBatch, deleteAnimal };
+  return { saveAnimal, archiveAnimals, restoreAnimalsForUndo, deleteAnimalsBatch, deleteAnimal };
 }

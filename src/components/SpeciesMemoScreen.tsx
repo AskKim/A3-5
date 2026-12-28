@@ -20,10 +20,12 @@ import {
   Check,
   CheckSquare,
   Eye,
+  FilePlus2,
   Heading2,
   Italic,
   List,
   Pencil,
+  Pin,
   Save,
   Smile,
   Square,
@@ -33,6 +35,13 @@ import React, { useEffect, useRef, useState } from 'react';
 import { onBeforeUnload } from '@utils/browserUiHelpers';
 import { BackControl } from './BackControl';
 import { formatReadableDate, localDayIso, SpeciesProfile, todayDateIso } from '../domain/models';
+import {
+  appendMemoTemplate,
+  loadMemoPinPreference,
+  MEMO_STARTER_TEMPLATES,
+  saveMemoPinPreference,
+  type MemoTemplate,
+} from '../domain/memoTemplates';
 import {
   applyMemoFormatAction,
   MAX_SPECIES_MEMO_CHARS,
@@ -135,8 +144,15 @@ export function SpeciesMemoScreen({
   const [viewMode, setViewMode] = useState<'edit' | 'preview'>('edit');
   const [showEmojiBar, setShowEmojiBar] = useState<boolean>(true);
   const [confirmClear, setConfirmClear] = useState<boolean>(false);
+  const [templateMenuOpen, setTemplateMenuOpen] = useState<boolean>(false);
+  const [templateNotice, setTemplateNotice] = useState<string>('');
+  const [pinToDashboard, setPinToDashboard] = useState<boolean>(() =>
+    isAllSpecies ? false : loadMemoPinPreference(speciesProfile.name)
+  );
 
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const templateButtonRef = useRef<HTMLButtonElement | null>(null);
+  const templateMenuWrapRef = useRef<HTMLDivElement | null>(null);
   const pendingSelectionRef = useRef<{ start: number; end: number } | null>(null);
   const activeTargetIdRef = useRef<string>(targetId);
   const draftRef = useRef<string>(draft);
@@ -174,7 +190,25 @@ export function SpeciesMemoScreen({
     lastSavedRef.current = clean;
     setDraft(clean);
     setConfirmClear(false);
-  }, [targetId, isAllSpecies, speciesProfile.memoText, allSpeciesMemoText]);
+    setTemplateMenuOpen(false);
+    setTemplateNotice('');
+    setPinToDashboard(isAllSpecies ? false : loadMemoPinPreference(speciesProfile.name));
+  }, [targetId, isAllSpecies, speciesProfile.name, speciesProfile.memoText, allSpeciesMemoText]);
+
+  // Close template menu when clicking outside
+  useEffect(() => {
+    if (!templateMenuOpen) return;
+    const handlePointerDown = (event: MouseEvent) => {
+      if (
+        templateMenuWrapRef.current &&
+        !templateMenuWrapRef.current.contains(event.target as Node)
+      ) {
+        setTemplateMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    return () => document.removeEventListener('mousedown', handlePointerDown);
+  }, [templateMenuOpen]);
 
   // Flush any pending unsaved text when navigating away (e.g. straight to Settings & Backups)
   useEffect(() => {
@@ -259,6 +293,46 @@ export function SpeciesMemoScreen({
     setDraft(next);
     lastSavedRef.current = next;
     void onSaveTargetRef.current(targetId, next, { silent: true });
+  };
+
+  const handleInsertTemplate = (template: MemoTemplate) => {
+    const result = appendMemoTemplate(draftRef.current, template.body, MAX_SPECIES_MEMO_CHARS);
+    setTemplateMenuOpen(false);
+    setViewMode('edit');
+    setDraft(result.nextText);
+    lastSavedRef.current = result.nextText;
+    void onSaveTargetRef.current(targetId, result.nextText, { silent: true });
+    pendingSelectionRef.current = {
+      start: result.nextText.length,
+      end: result.nextText.length,
+    };
+    if (result.truncated) {
+      setTemplateNotice(
+        `Added part of ${template.label} template — reached the ${MAX_SPECIES_MEMO_CHARS.toLocaleString('en-US')}-character limit. Existing notes were kept.`
+      );
+    } else {
+      setTemplateNotice(`Added ${template.label} template below your note.`);
+    }
+  };
+
+  const handleTogglePin = () => {
+    if (isAllSpecies) return;
+    const next = !pinToDashboard;
+    setPinToDashboard(next);
+    const ok = saveMemoPinPreference(speciesProfile.name, next);
+    if (!ok) {
+      setTemplateNotice(
+        next
+          ? 'Pinned for this session only — device storage is full or blocked.'
+          : 'Unpinned for this session only — device storage is full or blocked.'
+      );
+    } else {
+      setTemplateNotice(
+        next
+          ? `Pinned ${speciesProfile.name} memo excerpt to Dashboard.`
+          : `Unpinned ${speciesProfile.name} memo excerpt from Dashboard.`
+      );
+    }
   };
 
   const handleClearMemo = () => {
@@ -480,6 +554,71 @@ export function SpeciesMemoScreen({
                 <Smile className="w-3.5 h-3.5" aria-hidden="true" />
                 Emoji
               </button>
+
+              <div ref={templateMenuWrapRef} className="relative">
+                <button
+                  ref={templateButtonRef}
+                  type="button"
+                  aria-haspopup="menu"
+                  aria-expanded={templateMenuOpen}
+                  onClick={() => setTemplateMenuOpen((v) => !v)}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Escape' && templateMenuOpen) {
+                      event.preventDefault();
+                      setTemplateMenuOpen(false);
+                      templateButtonRef.current?.focus();
+                    }
+                  }}
+                  className="min-h-11 min-w-11 px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--workspace-sage)]"
+                >
+                  <FilePlus2 className="w-4 h-4 text-[var(--workspace-sage)]" aria-hidden="true" />
+                  <span>Insert Template</span>
+                </button>
+                {templateMenuOpen && (
+                  <div
+                    role="menu"
+                    aria-label="Insert starter memo template"
+                    onKeyDown={(event) => {
+                      if (event.key === 'Escape') {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        setTemplateMenuOpen(false);
+                        templateButtonRef.current?.focus();
+                      }
+                    }}
+                    className="absolute left-0 mt-1.5 z-20 w-60 max-w-[calc(100vw-3rem)] rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] shadow-lg p-1.5 space-y-1"
+                  >
+                    {MEMO_STARTER_TEMPLATES.map((template) => (
+                      <button
+                        key={template.id}
+                        type="button"
+                        role="menuitem"
+                        onClick={() => handleInsertTemplate(template)}
+                        className="w-full min-h-11 px-3 py-2 rounded-lg text-left text-sm font-medium text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--workspace-sage)]"
+                      >
+                        {template.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {!isAllSpecies && (
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={pinToDashboard}
+                  onClick={handleTogglePin}
+                  className={`min-h-11 min-w-11 px-3 py-1.5 rounded-lg border text-xs font-semibold inline-flex items-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--workspace-sage)] ${
+                    pinToDashboard
+                      ? 'border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] text-[var(--workspace-ink)]'
+                      : 'border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)]'
+                  }`}
+                >
+                  <Pin className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>Pin excerpt to Dashboard</span>
+                </button>
+              )}
             </div>
 
             {draft.length > 0 && !confirmClear && (
@@ -500,6 +639,16 @@ export function SpeciesMemoScreen({
               </button>
             )}
           </div>
+
+          {templateNotice && (
+            <div
+              role="status"
+              aria-live="polite"
+              className="px-3 py-2 rounded-lg border border-[var(--workspace-sage)]/50 bg-[var(--workspace-sage-tint)] text-xs font-medium text-[var(--workspace-ink)]"
+            >
+              {templateNotice}
+            </div>
+          )}
 
           {showEmojiBar && (
             <div

@@ -18,6 +18,7 @@ import {
   ChevronDown,
   ChevronUp,
   Dna,
+  HelpCircle,
   RotateCcw,
   Sparkles,
 } from 'lucide-react';
@@ -40,6 +41,7 @@ import {
 } from '../domain/genetics/pairingSimulation';
 import { Animal, BiologicalSex, getSpeciesParentLabels, SpeciesProfile } from '../domain/models';
 import { ColorGeneticsNotice } from './ColorGeneticsNotice';
+import { VarietyIdentifierModal } from './common/VarietyIdentifierModal';
 
 type SandboxMode = 'single' | 'cross';
 
@@ -83,10 +85,12 @@ function SandboxGenotypeEditor({
   const [stagedPreset, setStagedPreset] = useState<VarietyPresetDefinition | null>(null);
   const [stagedChecks, setStagedChecks] = useState<Record<string, boolean>>({});
   const [showLocusGrid, setShowLocusGrid] = useState(true);
+  const [varietyHelperOpen, setVarietyHelperOpen] = useState(false);
 
   useSpeciesReset(speciesProfile.name, () => {
     setStagedPreset(null);
     setStagedChecks({});
+    setVarietyHelperOpen(false);
   });
 
   const parsedByLocus = useMemo(() => {
@@ -167,19 +171,36 @@ function SandboxGenotypeEditor({
             </select>
           )}
           {varietyPresets.length > 0 && (
-            <select
-              aria-label={`Load variety preset for ${title}`}
-              value=""
-              onChange={(e) => handleSelectPreset(e.target.value)}
-              className="min-h-[32px] max-w-[200px] px-2 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-[11px]"
-            >
-              <option value="">Variety preset...</option>
-              {varietyPresets.map((preset) => (
-                <option key={preset.variety} value={preset.variety}>
-                  {preset.variety} ({preset.conservativeGenotype})
-                </option>
-              ))}
-            </select>
+            <>
+              <button
+                type="button"
+                onClick={() => setVarietyHelperOpen(true)}
+                className="min-h-11 px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-medium text-[var(--workspace-ink)] inline-flex items-center gap-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)]"
+              >
+                <HelpCircle className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
+                Help identify color
+              </button>
+              <select
+                aria-label={`Load variety preset for ${title}`}
+                value=""
+                onChange={(e) => handleSelectPreset(e.target.value)}
+                className="min-h-11 max-w-[200px] px-2 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-[11px]"
+              >
+                <option value="">Variety preset...</option>
+                {varietyPresets.map((preset) => (
+                  <option key={preset.variety} value={preset.variety}>
+                    {preset.variety} ({preset.conservativeGenotype})
+                  </option>
+                ))}
+              </select>
+              <VarietyIdentifierModal
+                open={varietyHelperOpen}
+                onClose={() => setVarietyHelperOpen(false)}
+                speciesName={speciesProfile.name}
+                varietyPresets={varietyPresets}
+                onSelectVariety={(variety) => handleSelectPreset(variety)}
+              />
+            </>
           )}
           {genotypeRaw.trim() && (
             <button

@@ -345,8 +345,10 @@ export function evaluateJudgeAssignmentFinancials(
       ? assignment.mileageReimbursementRateCents
       : DEFAULT_IRS_MILEAGE_RATE_CENTS;
   const mileageAllowanceCents = Math.round(effectiveMiles * rate);
+  const safePositiveCents = (v: unknown): number =>
+    typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : 0;
   const grossFeeAndPerDiemCents =
-    Math.max(0, assignment.judgingFeeCents) + Math.max(0, assignment.perDiemCents);
+    safePositiveCents(assignment.judgingFeeCents) + safePositiveCents(assignment.perDiemCents);
 
   let totalExpensesCents = 0;
   let reimbursableExpensesCents = 0;
@@ -354,7 +356,7 @@ export function evaluateJudgeAssignmentFinancials(
   let taxDeductibleExpensesCents = 0;
 
   for (const exp of linkedExpenses) {
-    const amt = Math.max(0, exp.amountCents);
+    const amt = safePositiveCents(exp.amountCents);
     totalExpensesCents += amt;
     if (exp.reimbursable) {
       reimbursableExpensesCents += amt;
@@ -504,7 +506,7 @@ export function summarizeJudgeNotebook(
   }
 
   for (const exp of orphanExpenses) {
-    const amt = Math.max(0, exp.amountCents);
+    const amt = safeCents(exp.amountCents);
     totalExpensesCents += amt;
     if (exp.reimbursable && !exp.reimbursed) {
       pendingReimbursementCents += amt;
@@ -534,6 +536,41 @@ export function summarizeJudgeNotebook(
     taxDeductibleExpensesCents,
     netJudgingEarningsCents,
   };
+}
+
+export type JudgeQuickFilterMode = 'all' | 'pending-contract' | 'unpaid-fee';
+
+const safeCents = (v: unknown): number =>
+  typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : 0;
+
+/** Matches an assignment against the Judge's Notebook quick-filter chips using exact contract literals. */
+export function matchesJudgeQuickFilter(
+  a: JudgeAssignment,
+  mode: JudgeQuickFilterMode
+): boolean {
+  if (mode === 'all') return true;
+  if (a.bidStatus === 'Declined' || a.bidStatus === 'Cancelled') return false;
+  if (mode === 'unpaid-fee') {
+    return !a.feePaid && safeCents(a.judgingFeeCents) + safeCents(a.perDiemCents) > 0;
+  }
+  return (
+    a.contractStatus === 'Not Sent' ||
+    a.contractStatus === 'Draft' ||
+    a.contractStatus === 'Sent to Club'
+  );
+}
+
+/** Counts assignments matching each quick-filter mode in one pass. */
+export function countJudgeQuickFilters(
+  assignments: readonly JudgeAssignment[]
+): { all: number; pendingContract: number; unpaidFee: number } {
+  let pendingContract = 0;
+  let unpaidFee = 0;
+  for (const a of assignments) {
+    if (matchesJudgeQuickFilter(a, 'pending-contract')) pendingContract += 1;
+    if (matchesJudgeQuickFilter(a, 'unpaid-fee')) unpaidFee += 1;
+  }
+  return { all: assignments.length, pendingContract, unpaidFee };
 }
 
 interface JudgeAssignmentFilter {
@@ -585,7 +622,7 @@ export function filterJudgeAssignments(
           a.feePaid ||
           a.bidStatus === 'Declined' ||
           a.bidStatus === 'Cancelled' ||
-          a.judgingFeeCents + a.perDiemCents <= 0
+          safeCents(a.judgingFeeCents) + safeCents(a.perDiemCents) <= 0
         ) {
           return false;
         }

@@ -18,7 +18,7 @@
  * Wiring: docs/WIRING_GUIDE.md § 1 — receives the adapter and bridge, hands each slice its ports.
  */
 
-import { requireAdapter } from '../domain/models/helpers';
+import { requireAdapter, todayDateIso } from '../domain/models/helpers';
 
 import {
   useCallback,
@@ -40,6 +40,8 @@ import { PEDIGREE_PREVIEW_DEFAULT_GENERATIONS } from '../domain/pedigreeDepthRul
 
 import { PEDIGREE_APP_CONFIG } from '../app/ModuleHider';
 import { clearSaveFailureNotice, recordSaveFailure } from '../app/saveFailureNoticeStore';
+import { publishSpeciesDueCounts } from '../app/speciesDueCountsStore';
+import { computeDueCountsBySpecies } from '../domain/speciesDueCounts';
 import { LastBackupMeta } from '../domain/backupStatus';
 import type {
   ColdStoreIndexEntry,
@@ -828,6 +830,17 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     selectedAnimalId,
   });
 
+  const dueTodayIso = todayDateIso();
+  const snapshotTasks = snapshot?.tasks;
+  const speciesDueCounts = useMemo(
+    () => (snapshotTasks ? computeDueCountsBySpecies(snapshotTasks, dueTodayIso) : {}),
+    [snapshotTasks, dueTodayIso]
+  );
+
+  useEffect(() => {
+    publishSpeciesDueCounts(speciesDueCounts);
+  }, [speciesDueCounts]);
+
   const activeSpeciesData: ActiveSpeciesData | null = useMemo(() => {
     if (!baseSpeciesData) return null;
     return {
@@ -1086,6 +1099,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
   const {
     saveAnimal,
     archiveAnimals,
+    restoreAnimalsForUndo,
     deleteAnimalsBatch,
     deleteAnimal,
     addOptimizedAnimalPhotos,
@@ -1168,7 +1182,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
   // Care logs
   // =============================================================================================
 
-  const { addCareLog, updateCareLog, commitBenchEntry, deleteCareLog } = useCareLogActions({
+  const { addCareLog, updateCareLog, commitBenchEntry, revertBenchEntry, deleteCareLog } = useCareLogActions({
     ...sliceCorePorts,
     adapterRef,
     snapshot,
@@ -1375,6 +1389,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     startFreshAfterWipedRecovery,
     startOverEmptyAfterWipedRecovery,
     applyPlatformImportPreview,
+    rollbackImportBatch,
     exportSqliteBytes,
     inspectSqliteRestoreBytes,
     importSqliteBytes,
@@ -1606,6 +1621,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     ignoreAnimalConflicts,
     restoreAnimalConflictAlert,
     archiveAnimals,
+    restoreAnimalsForUndo,
     deleteAnimalsBatch,
     migrateAnimalsSpecies,
     addOptimizedAnimalPhotos,
@@ -1659,6 +1675,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     addCareLog,
     updateCareLog,
     commitBenchEntry,
+    revertBenchEntry,
     deleteCareLog,
     saveShow,
     deleteShow,
@@ -1706,6 +1723,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     importJsonBackup,
     importBackupArchiveBytes,
     applyPlatformImportPreview,
+    rollbackImportBatch,
     exportSqliteBytes,
     inspectSqliteRestoreBytes,
     importSqliteBytes,

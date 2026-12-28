@@ -345,6 +345,7 @@ export function useAnimalEditorModalState({
     form.registrationNumber, form.legsCount, form.cageLocation, form.breederName, form.ownerName, form.culled, form.cullKind,
     form.cullDateIso, form.cullReason, form.deceasedDateIso, form.deathCause, form.soldDateIso, form.salePriceInput,
     form.purchaseCostInput, form.buyerName, form.forSale, form.askingPriceInput, form.saleNotes, form.sireId, form.damId, form.notes,
+    form.pedigreePending, form.pedigreeRequestedDate,
   ]);
   const openedSnapshotRef = useRef(typedSnapshot);
   const hasUnsavedTypedFields = typedSnapshot !== openedSnapshotRef.current;

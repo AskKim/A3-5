@@ -33,6 +33,14 @@ import type {
   PlatformImportPreview,
 } from '../../domain/importers/importerTypes';
 import {
+  createImportBatchId,
+  loadImportBatches,
+  markBatchUndone,
+  planImportBatchRollback,
+  recordImportBatch,
+  type ImportBatchSummary,
+} from '../../domain/importers/importBatchHistory';
+import {
   applyImportConflictAttentionFlags,
   describeImportConflictCard,
 } from '../../domain/animalConflicts';
@@ -98,12 +106,21 @@ export interface BackupFileTransfersDeps {
   setActiveSpeciesName: (name: string) => void;
 }
 
+export interface ImportBatchRollbackOutcome {
+  ok: boolean;
+  removedCount: number;
+  keptBecauseReferenced: Array<{ id: string; name: string; reason: string }>;
+  alreadyUndone?: boolean;
+  error?: string;
+}
+
 interface BackupFileTransfers {
   applyPlatformImportPreview: (
     preview: PlatformImportPreview,
     optimizedPhotos?: AnimalPhoto[],
     conflictSelections?: ConflictSelectionMap
   ) => Promise<PlatformImportApplySummary | void>;
+  rollbackImportBatch: (batchId: string) => Promise<ImportBatchRollbackOutcome>;
   exportSqliteBytes: () => Promise<Uint8Array | null>;
   inspectSqliteRestoreBytes: (
     bytes: Uint8Array,
@@ -368,6 +385,64 @@ export function useBackupFileTransfers(deps: BackupFileTransfersDeps): BackupFil
             finalSnapshot = purge.snapshot;
             return purge.note;
           })();
+          const preExistingAnimalIds = new Set(
+            currentSnapshot.animals.map((a) => a.id)
+          );
+          const nowIsoForBatch = getAdjustedNowIsoUtc();
+          const nowMsForBatch = Date.parse(nowIsoForBatch);
+          const usedBatchIds = new Set<string>();
+          const batchesBySpecies = new Map<
+            string,
+            { batchId: string; species: string; addedAnimalIds: string[]; latestUpdatedAtMs: number }
+          >();
+          const getOrCreateSpeciesBatch = (rawSpecies: string) => {
+            const species = rawSpecies.trim() || preview.speciesDetected[0] || '';
+            const key = species.toLowerCase();
+            let entry = batchesBySpecies.get(key);
+            if (!entry) {
+              let id = createImportBatchId(nowIsoForBatch);
+              while (usedBatchIds.has(id)) {
+                id = createImportBatchId(nowIsoForBatch);
+              }
+              usedBatchIds.add(id);
+              entry = {
+                batchId: id,
+                species,
+                addedAnimalIds: [],
+                latestUpdatedAtMs: nowMsForBatch,
+              };
+              batchesBySpecies.set(key, entry);
+            }
+            return entry;
+          };
+
+          const addedAnimalIds: string[] = [];
+          finalSnapshot = {
+            ...finalSnapshot,
+            animals: finalSnapshot.animals.map((animal) => {
+              if (
+                !animal.deletedAtIso &&
+                importedIds.has(animal.id) &&
+                !preExistingAnimalIds.has(animal.id)
+              ) {
+                const spBatch = getOrCreateSpeciesBatch(animal.species);
+                spBatch.addedAnimalIds.push(animal.id);
+                addedAnimalIds.push(animal.id);
+                const parsedMs = animal.updatedAt ? Date.parse(animal.updatedAt) : NaN;
+                if (Number.isFinite(parsedMs) && parsedMs > spBatch.latestUpdatedAtMs) {
+                  spBatch.latestUpdatedAtMs = parsedMs;
+                }
+                return {
+                  ...animal,
+                  importBatchId: spBatch.batchId,
+                  ...(preview.markNewAnimalsPedigreePending ? { pedigreePending: true } : {}),
+                };
+              }
+              return animal;
+            }),
+          };
+          const speciesBatchList = Array.from(batchesBySpecies.values());
+          const primaryBatchId = speciesBatchList[0]?.batchId;
           if (hasWorkspaceDataToProtect(currentSnapshot)) {
             await saveSafetyRollingBackup(
               currentSnapshot,
@@ -381,6 +456,33 @@ export function useBackupFileTransfers(deps: BackupFileTransfersDeps): BackupFil
           await requireAdapter(adapterRef).replaceSnapshot(finalSnapshot);
           await reloadFromAdapter();
           clearStorageFullKnown();
+          if (speciesBatchList.length > 0) {
+            const matchedCountBySpecies = new Map<string, number>();
+            for (const resolved of resolvedAnimals) {
+              if (!preExistingAnimalIds.has(resolved.id)) continue;
+              const key = (resolved.species || preview.speciesDetected[0] || '').trim().toLowerCase();
+              matchedCountBySpecies.set(key, (matchedCountBySpecies.get(key) ?? 0) + 1);
+            }
+            for (const spBatch of speciesBatchList) {
+              const batchImportedAt = Number.isFinite(spBatch.latestUpdatedAtMs)
+                ? new Date(spBatch.latestUpdatedAtMs).toISOString()
+                : nowIsoForBatch;
+              const rowsMatched =
+                speciesBatchList.length === 1
+                  ? preview.matchedExistingAnimalsCount
+                  : matchedCountBySpecies.get(spBatch.species.toLowerCase()) ?? 0;
+              const batchSummary: ImportBatchSummary = {
+                batchId: spBatch.batchId,
+                species: spBatch.species,
+                platformName: preview.platformName,
+                importedAt: batchImportedAt,
+                addedAnimalIds: spBatch.addedAnimalIds,
+                rowsAdded: spBatch.addedAnimalIds.length,
+                rowsMatched,
+              };
+              recordImportBatch(batchSummary);
+            }
+          }
           const conflictCard = describeImportConflictCard(flagRes);
           if (conflictCard) {
             setImportConflictAlert(conflictCard);
@@ -437,6 +539,9 @@ export function useBackupFileTransfers(deps: BackupFileTransfersDeps): BackupFil
             weightCount: gained.weights,
             recordCount: countPlatformImportAddedRecords(currentSnapshot, finalSnapshot),
             sampleRemovedNote: `${removedSampleNote}${sampleChoiceNote}`,
+            ...(primaryBatchId && addedAnimalIds.length > 0
+              ? { batchId: primaryBatchId, addedAnimalIds }
+              : {}),
           };
         } catch (err) {
           reportPersistenceFailure(`import ${preview.platformName} data`, err);
@@ -446,7 +551,87 @@ export function useBackupFileTransfers(deps: BackupFileTransfersDeps): BackupFil
         }
       });
     },
-    [enqueueStoreMutation, reloadFromAdapter, notify, reportPersistenceFailure]
+    [enqueueStoreMutation, reloadFromAdapter, notify, reportPersistenceFailure, saveSafetyRollingBackup]
+  );
+
+  const rollbackImportBatch = useCallback(
+    async (batchId: string): Promise<ImportBatchRollbackOutcome> => {
+      return enqueueStoreMutation(async (): Promise<ImportBatchRollbackOutcome> => {
+        const currentSnapshot = snapshotRef.current;
+        if (!currentSnapshot) {
+          return {
+            ok: false,
+            removedCount: 0,
+            keptBecauseReferenced: [],
+            error: 'Workspace is not ready yet. Try again in a moment.',
+          };
+        }
+        const batch = loadImportBatches().find((item) => item.batchId === batchId);
+        if (!batch || batch.undoneAt) {
+          return {
+            ok: true,
+            removedCount: 0,
+            keptBecauseReferenced: [],
+            alreadyUndone: true,
+          };
+        }
+        const plan = planImportBatchRollback(currentSnapshot, batch);
+        if (plan.removableAnimalIds.length === 0) {
+          markBatchUndone(batchId, getAdjustedNowIsoUtc());
+          return {
+            ok: true,
+            removedCount: 0,
+            keptBecauseReferenced: plan.keptBecauseReferenced,
+          };
+        }
+        // Mandatory pre-rollback safety copy: abort rollback if it fails.
+        try {
+          await saveSafetyRollingBackup(
+            currentSnapshot,
+            `Safety copy before undoing ${batch.platformName} import`
+          );
+        } catch {
+          return {
+            ok: false,
+            removedCount: 0,
+            keptBecauseReferenced: plan.keptBecauseReferenced,
+            error: 'Could not save a safety backup copy first, so no imported animals were removed.',
+          };
+        }
+        try {
+          const removeSet = new Set(plan.removableAnimalIds);
+          const nextSnapshot: WorkspaceSnapshot = {
+            ...currentSnapshot,
+            animals: currentSnapshot.animals.filter((animal) => !removeSet.has(animal.id)),
+            animalPhotos: currentSnapshot.animalPhotos.filter((photo) => !removeSet.has(photo.animalId)),
+          };
+          await (await loadPendingKeeperAction()).b('save', currentSnapshot);
+          await requireAdapter(adapterRef).replaceSnapshot(nextSnapshot);
+          await reloadFromAdapter();
+          markBatchUndone(batchId, getAdjustedNowIsoUtc());
+          const removedCount = plan.removableAnimalIds.length;
+          notify(
+            `Removed ${removedCount} ${removedCount === 1 ? 'animal' : 'animals'} from ${batch.platformName} import.`
+          );
+          return {
+            ok: true,
+            removedCount,
+            keptBecauseReferenced: plan.keptBecauseReferenced,
+          };
+        } catch (err) {
+          reportPersistenceFailure(`undo ${batch.platformName} import`, err);
+          return {
+            ok: false,
+            removedCount: 0,
+            keptBecauseReferenced: plan.keptBecauseReferenced,
+            error: 'Could not finish undoing this import. Your safety backup copy was saved.',
+          };
+        } finally {
+          await (await loadPendingKeeperAction()).c();
+        }
+      });
+    },
+    [enqueueStoreMutation, reloadFromAdapter, notify, reportPersistenceFailure, saveSafetyRollingBackup]
   );
 
   const exportSqliteBytes = useCallback(
@@ -505,6 +690,6 @@ export function useBackupFileTransfers(deps: BackupFileTransfersDeps): BackupFil
     ]
   );
 
-  return { applyPlatformImportPreview, exportSqliteBytes, inspectSqliteRestoreBytes, importSqliteBytes };
+  return { applyPlatformImportPreview, rollbackImportBatch, exportSqliteBytes, inspectSqliteRestoreBytes, importSqliteBytes };
 }
 

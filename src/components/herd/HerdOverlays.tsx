@@ -48,8 +48,15 @@ import { HerdBatchPrintPreview } from './HerdBatchPrintPreview';
 import type { HerdScreenStore } from '../herdScreenStoreProps';
 import { HerdLegLightbox } from './HerdLegLightbox';
 import { HerdModalSuspenseBoundary } from './HerdModalSuspenseBoundary';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
+import {
+  loadThermalLabelPreset,
+  resolveThermalPresetOptions,
+  saveThermalLabelPreset,
+  type ThermalLabelPresetId,
+} from '../../domain/syncAndExports/thermalLabelPresets';
+import { ThermalLabelPresetChips } from './ThermalLabelPresetChips';
 
 const AnimalEditorModal = lazyNamedRoute<ComponentProps<typeof import('../AnimalEditorModal')['AnimalEditorModal']>>(() => import('../AnimalEditorModal'), 'AnimalEditorModal', 'Animal Editor');
 const PrintPreviewModal = lazyNamedRoute<ComponentProps<typeof import('../PrintPreviewModal')['PrintPreviewModal']>>(() => import('../PrintPreviewModal'), 'PrintPreviewModal', 'Print Preview');
@@ -185,6 +192,29 @@ export function HerdOverlays({ deps }: { deps: HerdOverlaysDeps }) {
     onClose: deps.onDismissSampleBeforeAdd,
     initialFocusRef: keepBothRef,
   });
+  const [thermalLabelPreset, setThermalLabelPreset] = useState<ThermalLabelPresetId | null>(() =>
+    loadThermalLabelPreset()
+  );
+  const qrCodesEnabled = isAppRouteEnabled('qr-codes');
+  const thermalQrAllowed = qrCodesEnabled && Boolean(appBaseUrl);
+  const handleSelectThermalPreset = (presetId: ThermalLabelPresetId) => {
+    setThermalLabelPreset(presetId);
+    saveThermalLabelPreset(presetId);
+    if (presetId === 'qr-barn-card' && thermalQrAllowed) {
+      deps.setIncludeThermalCageCardQr(true);
+    } else if (presetId !== 'qr-barn-card') {
+      deps.setIncludeThermalCageCardQr(false);
+    }
+  };
+  const handleToggleThermalQr = (next: boolean) => {
+    deps.setIncludeThermalCageCardQr(next);
+    if (thermalLabelPreset) {
+      const presetOpts = resolveThermalPresetOptions(thermalLabelPreset, thermalQrAllowed);
+      if (Boolean(presetOpts.includeQrCode) !== next) {
+        setThermalLabelPreset(null);
+      }
+    }
+  };
   return (
     <>
 {showSampleBeforeAdd && (
@@ -290,6 +320,10 @@ export function HerdOverlays({ deps }: { deps: HerdOverlaysDeps }) {
             }
           : undefined
       }
+      onOpenExistingAnimal={(animalId) => {
+        setShowAnimalModal(false);
+        store.setSelectedAnimalId(animalId);
+      }}
       onClose={() => setShowAnimalModal(false)}
     />
   </HerdModalSuspenseBoundary>
@@ -340,6 +374,11 @@ export function HerdOverlays({ deps }: { deps: HerdOverlaysDeps }) {
         if (store.deleteColdStoreBundle) {
           await store.deleteColdStoreBundle(coldKey);
         }
+      }}
+      onPeekArchive={async (coldKey) => {
+        const { loadOpfsColdBundle } = await import('../../app/ports/opfsStorage');
+        const loaded = await loadOpfsColdBundle(coldKey, settings);
+        return loaded?.unpacked ?? null;
       }}
       onClose={() => setShowColdStoreModal(false)}
     />
@@ -477,16 +516,24 @@ export function HerdOverlays({ deps }: { deps: HerdOverlaysDeps }) {
                   }
                 )
               : previewDoc.cageCardSubject
-                ? deps.generateThermalCageCardHtml(
-                    previewDoc.cageCardSubject,
-                    allAnimals,
-                    speciesProfiles,
-                    settings,
-                    {
-                      includeQrCode: includeThermalCageCardQr,
-                      appBaseUrl: appBaseUrl,
-                    }
-                  )
+                ? (() => {
+                    const presetOpts = thermalLabelPreset
+                      ? resolveThermalPresetOptions(thermalLabelPreset, thermalQrAllowed)
+                      : {};
+                    return deps.generateThermalCageCardHtml(
+                      previewDoc.cageCardSubject,
+                      allAnimals,
+                      speciesProfiles,
+                      settings,
+                      {
+                        ...presetOpts,
+                        includeQrCode: thermalLabelPreset
+                          ? thermalQrAllowed && Boolean(presetOpts.includeQrCode)
+                          : thermalQrAllowed && includeThermalCageCardQr,
+                        appBaseUrl: appBaseUrl,
+                      }
+                    );
+                  })()
                 : showcaseSnapshot
                   ? deps.generateBreederShowcaseHtml(showcaseSnapshot, {
                       speciesName: showcaseSpeciesFilter,
@@ -521,13 +568,15 @@ export function HerdOverlays({ deps }: { deps: HerdOverlaysDeps }) {
                 : undefined
         }
         includeCageCardQr={
-          previewDoc.cageCardSubject && isAppRouteEnabled('qr-codes')
-            ? includeThermalCageCardQr
+          previewDoc.cageCardSubject && qrCodesEnabled
+            ? thermalLabelPreset
+              ? thermalQrAllowed && Boolean(resolveThermalPresetOptions(thermalLabelPreset, thermalQrAllowed).includeQrCode)
+              : includeThermalCageCardQr
             : undefined
         }
         onToggleIncludeCageCardQr={
-          previewDoc.cageCardSubject && isAppRouteEnabled('qr-codes')
-            ? deps.setIncludeThermalCageCardQr
+          previewDoc.cageCardSubject && qrCodesEnabled
+            ? handleToggleThermalQr
             : undefined
         }
         pedigreePrintOptions={previewDoc.isPedigree ? pedigreePrintOptions : undefined}
@@ -657,6 +706,13 @@ export function HerdOverlays({ deps }: { deps: HerdOverlaysDeps }) {
                 <option value="stock_sheet_only">Compact Stock Sheet Only</option>
               </select>
             </div>
+          ) : previewDoc.cageCardSubject ? (
+            <ThermalLabelPresetChips
+              selectedPreset={thermalLabelPreset}
+              qrAllowed={thermalQrAllowed}
+              showQrPreset={qrCodesEnabled}
+              onSelectPreset={handleSelectThermalPreset}
+            />
           ) : undefined
         }
         headerNotice={

@@ -13,7 +13,7 @@
  */
 
 import { X } from 'lucide-react';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import {
   useAnimalEditorModalState,
 } from './animalEditor/useAnimalEditorModalState';
@@ -27,6 +27,12 @@ import { AnimalEditorOffloadPrompt } from './animalEditor/AnimalEditorOffloadPro
 import { AnimalEditorPhotoSection } from './animalEditor/AnimalEditorPhotoSection';
 import { AnimalEditorSpeciesFields } from './animalEditor/AnimalEditorSpeciesFields';
 import {
+  AnimalEditorCustomFieldsSection,
+  customFieldsToDraftMap,
+  type CustomFieldDraftMap,
+} from './animalEditor/AnimalEditorCustomFieldsSection';
+import { sanitizeAnimalCustomFields } from '../domain/customSpeciesFields';
+import {
   AnimalEditorOptionalDetailsFields,
   AnimalEditorDetailsFields,
 } from './animalEditor/AnimalEditorDetailsFields';
@@ -39,7 +45,9 @@ import { AnimalEditorSaveFeedback } from './animalEditor/AnimalEditorSaveFeedbac
 import {
   resolveHerdBreedSpelling,
 } from '../domain/breedSpelling';
+import { buildLittermateDraft } from '../domain/cloneLittermateDraft';
 import type { ShowEvent, WorkspaceSnapshot } from '../domain/models';
+import { isValidCalendarIsoDate } from '../domain/animalTimeline';
 import { ModuleOwned } from './ModuleOwned';
 import { AdminQuickAddPanel } from './AdminQuickAddPanel';
 import {
@@ -91,6 +99,9 @@ import {
   AnimalEditorDuplicateNote,
   AnimalEditorSexAndStatusFields,
 } from './herd/AnimalEditorSections';
+import { NextTattooChip } from './common/NextTattooChip';
+import { DuplicateAnimalHint } from './common/DuplicateAnimalHint';
+import { findSimilarExistingAnimals } from '../domain/duplicateAnimalHint';
 
 export const parseMoneyToCents = (raw: string): number => {
   const parsed = Number.parseFloat(raw.trim());
@@ -139,6 +150,8 @@ interface AnimalEditorModalProps {
   onRememberWeightUnit?: (unit: WeightUnit) => void | Promise<void>;
   /** Opens Recovery & Backups from the save-failure alert while this editor is open. */
   onOpenRecoveryBackups?: () => void;
+  /** Opens an existing matching animal record from the duplicate hint (new-animal mode only). */
+  onOpenExistingAnimal?: (animalId: string) => void;
   onClose: () => void;
 }
 
@@ -169,6 +182,7 @@ export function AnimalEditorModal({
   onOpenSpeciesSettings,
   onRememberWeightUnit,
   onOpenRecoveryBackups,
+  onOpenExistingAnimal,
   onClose,
 }: AnimalEditorModalProps) {
   const modalState = useAnimalEditorModalState({
@@ -188,7 +202,7 @@ export function AnimalEditorModal({
   const { form, state } = modalState;
   const {
     tattoo, setTattoo, name, setName, breed, setBreed, variety, setVariety, sex, setSex, status, setStatus,
-    archived, setArchived, needsAttention, setNeedsAttention, includeArchivedParents, setIncludeArchivedParents, birthDateIso, setBirthDateIso, weightInput, setWeightInput, genotypeRaw, setGenotypeRaw,
+    archived, setArchived, needsAttention, setNeedsAttention, pedigreePending, pedigreeRequestedDate, includeArchivedParents, setIncludeArchivedParents, birthDateIso, setBirthDateIso, weightInput, setWeightInput, genotypeRaw, setGenotypeRaw,
     showLocusBuilder, setShowLocusBuilder, rufusLevel, setRufusLevel, stagedPreset, setStagedPreset, stagedPresetChecks, setStagedPresetChecks, suspectedCarrierOf, setSuspectedCarrierOf, confirmedCarrierOf, setConfirmedCarrierOf,
     clearedCarrierOf, setClearedCarrierOf, registrationNumber, setRegistrationNumber, grandChampionNumber, setGrandChampionNumber, legsCount, setLegsCount, cageLocation, setCageLocation, breederName, setBreederName,
     ownerName, setOwnerName, ownershipType, setOwnershipType, culled, setCulled, cullKind, setCullKind, cullDateIso, setCullDateIso, cullReason, setCullReason, deceasedDateIso, setDeceasedDateIso,
@@ -203,6 +217,30 @@ export function AnimalEditorModal({
     f1: stagedPhotos, g1: setStagedPhotos, h1: photosOffNotice, i1: isOptimizingPhotos, j1: photoError, k1: photoInputRef, l1: activePreset, m1: baseId,
     n1: confirmDiscard, o1: setConfirmDiscard, p1: deletedNotice, q1: setDeletedNotice, r1: confirmDiscardRowRef, s1: lastEditedFieldRef, t1: returnToEditedField, u1: requestClose, v1: dialogRef, w1: handleSelectModalPhotos,
   } = state;
+
+  const speciesCustomFields = speciesProfile.customFields;
+  const [customFieldDraft, setCustomFieldDraft] = useState<CustomFieldDraftMap>(() =>
+    customFieldsToDraftMap(speciesCustomFields, initialAnimal?.customFields)
+  );
+  const [customFieldErrors, setCustomFieldErrors] = useState<Record<string, string>>({});
+  const [cloneStatusMessage, setCloneStatusMessage] = useState('');
+  const cloneAfterSaveRef = useRef(false);
+  const editorFormRef = useRef<HTMLFormElement | null>(null);
+
+  useEffect(() => {
+    setCustomFieldDraft(customFieldsToDraftMap(speciesCustomFields, initialAnimal?.customFields));
+    setCustomFieldErrors({});
+  }, [initialAnimal?.id, speciesProfile.name, speciesCustomFields]);
+
+  const handleCustomFieldChange = (fieldId: string, value: string) => {
+    setCustomFieldDraft((prev) => ({ ...prev, [fieldId]: value }));
+    setCustomFieldErrors((prev) => {
+      if (!prev[fieldId]) return prev;
+      const next = { ...prev };
+      delete next[fieldId];
+      return next;
+    });
+  };
 
   const rules = useAnimalEditorRules({
     a: form,
@@ -220,6 +258,30 @@ export function AnimalEditorModal({
     B: handleSelectVarietyPreset, C: applyAnimalEditorPreset, D: handleClearedTraitsChange, E: updateClearedProof,
   } = rules;
 
+  const deferredName = useDeferredValue(name);
+  const deferredTattoo = useDeferredValue(tattoo);
+  const duplicateSuggestions = useMemo(() => {
+    if (initialAnimal) return [];
+    const matches = findSimilarExistingAnimals(
+      { name: deferredName, tattoo: deferredTattoo, species: speciesProfile.name },
+      speciesAnimals,
+      { sampleManagedIds }
+    );
+    if (allSameSpeciesTattooPeers.length === 0) return matches;
+    const shownTattooPeerIds = new Set(allSameSpeciesTattooPeers.map((p) => p.id));
+    return matches.filter(
+      (s) => !(s.reason === 'exact_tattoo' && shownTattooPeerIds.has(s.animal.id))
+    );
+  }, [
+    initialAnimal,
+    deferredName,
+    deferredTattoo,
+    speciesProfile.name,
+    speciesAnimals,
+    sampleManagedIds,
+    allSameSpeciesTattooPeers,
+  ]);
+
   // Typed birth-date parts that are partial or impossible must be named, never saved as unset.
   const birthDateTouched = Boolean(
     birthDateParts.month || birthDateParts.day || birthDateParts.year
@@ -235,6 +297,7 @@ export function AnimalEditorModal({
     registrationNumber, legsCount, cageLocation, breederName, ownerName, culled, cullKind,
     cullDateIso, cullReason, deceasedDateIso, deathCause, soldDateIso, salePriceInput,
     purchaseCostInput, buyerName, forSale, askingPriceInput, saleNotes, sireId, damId, notes,
+    pedigreePending, pedigreeRequestedDate,
   ]);
   const openedSnapshotRef = useRef(typedSnapshot);
   // Draft recovery: typed fields persist on this device across a refresh or interruption, and
@@ -246,7 +309,7 @@ export function AnimalEditorModal({
     if (draftCheckedRef.current) return;
     draftCheckedRef.current = true;
     const draft = readFormDraft<{ fields: unknown[]; weightUnit?: WeightUnit }>(draftKey);
-    if (!draft || !Array.isArray(draft.fields) || draft.fields.length !== 31) return;
+    if (!draft || !Array.isArray(draft.fields) || (draft.fields.length !== 31 && draft.fields.length !== 33)) return;
     if (JSON.stringify(draft.fields) === openedSnapshotRef.current) return;
     const f = draft.fields as never[];
     setTattoo(f[0]); setName(f[1]); setBreed(f[2]); setVariety(f[3]); setSex(f[4]);
@@ -258,6 +321,10 @@ export function AnimalEditorModal({
     setPurchaseCostInput(f[23]); setBuyerName(f[24]); setForSale(f[25]);
     setAskingPriceInput(f[26]); setSaleNotes(f[27]); setSireId(f[28]); setDamId(f[29]);
     setNotes(f[30]);
+    if (f.length >= 33) {
+      form.setPedigreePending(Boolean(f[31]));
+      form.setPedigreeRequestedDate(typeof f[32] === 'string' ? f[32] : '');
+    }
     if (draft.weightUnit) setWeightUnit(draft.weightUnit);
     setDraftRestored(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -274,6 +341,12 @@ export function AnimalEditorModal({
     if (!markNeedsFixLater && earNumberCollisions.length > 0) {
       // Never a refused save: the dialog offers Edit, the species settings and Add anyway.
       setPendingEarNumberCollisions(earNumberCollisions);
+      return;
+    }
+    const cleanRequestedDate = pedigreeRequestedDate.trim();
+    if (pedigreePending && cleanRequestedDate && !isValidCalendarIsoDate(cleanRequestedDate)) {
+      cloneAfterSaveRef.current = false;
+      setSubmitGuardError('Enter a valid pedigree requested date (YYYY-MM-DD).');
       return;
     }
     setSubmitGuardError(null);
@@ -293,6 +366,42 @@ export function AnimalEditorModal({
         (status === 'Sold' || status === 'Deceased') &&
         !wasRetired &&
         !initialAnimal?.offloadedColdKey;
+
+      const nextCustomFieldErrors: Record<string, string> = {};
+      const mergedCustomFieldsRaw: Record<string, string | number | boolean> = {
+        ...(initialAnimal?.customFields ?? {}),
+      };
+      for (const def of speciesCustomFields ?? []) {
+        const rawText = (customFieldDraft[def.id] ?? '').trim();
+        if (!rawText) {
+          delete mergedCustomFieldsRaw[def.id];
+          continue;
+        }
+        if (def.type === 'number') {
+          const parsed = /^-?\d+(?:\.\d+)?$/.test(rawText) ? Number(rawText) : NaN;
+          if (!Number.isFinite(parsed)) {
+            nextCustomFieldErrors[def.id] = rawText.includes('#')
+              ? 'Use a plain decimal number (pound#ounce weights are not converted here).'
+              : 'Enter a valid number.';
+            continue;
+          }
+          mergedCustomFieldsRaw[def.id] = parsed;
+        } else if (def.type === 'yesno') {
+          mergedCustomFieldsRaw[def.id] = rawText === 'Yes' || rawText === 'true';
+        } else {
+          mergedCustomFieldsRaw[def.id] = rawText;
+        }
+      }
+      if (Object.keys(nextCustomFieldErrors).length > 0) {
+        cloneAfterSaveRef.current = false;
+        setCustomFieldErrors(nextCustomFieldErrors);
+        setSubmitGuardError('Fix the highlighted custom field values before saving.');
+        return;
+      }
+      const nextCustomFields = sanitizeAnimalCustomFields(
+        speciesCustomFields,
+        mergedCustomFieldsRaw
+      );
 
       let savedResult: string | null | void = undefined;
       try {
@@ -316,6 +425,11 @@ export function AnimalEditorModal({
               markNeedsFixLater ||
               (initialAnimal?.needsFixLater && tattoo.trim() === initialAnimal.tattoo)
                 ? true
+                : undefined,
+            pedigreePending: pedigreePending ? true : undefined,
+            pedigreeRequestedDate:
+              pedigreePending && isValidCalendarIsoDate(pedigreeRequestedDate.trim())
+                ? pedigreeRequestedDate.trim()
                 : undefined,
             birthDateIso,
             weightGrams: parseWeightInputToGrams(weightInput, weightUnit),
@@ -356,6 +470,8 @@ export function AnimalEditorModal({
             notes: notes.trim(),
             deletedAtIso: initialAnimal?.deletedAtIso,
             weanedDateIso: initialAnimal?.weanedDateIso,
+            importBatchId: initialAnimal?.importBatchId,
+            ...(nextCustomFields ? { customFields: nextCustomFields } : {}),
             offloadedColdKey: initialAnimal?.offloadedColdKey,
             offloadedAtIso: initialAnimal?.offloadedAtIso,
           },
@@ -364,6 +480,7 @@ export function AnimalEditorModal({
       } catch (err) {
         // Surfaces concurrent-edit conflict or save error in modal UI.
         if (err instanceof ConcurrentEditConflictError) {
+          cloneAfterSaveRef.current = false;
           setConcurrentConflict({
             conflictingFields: err.conflictingFields,
             mergedRemoteFields: err.mergedRemoteFields,
@@ -374,6 +491,7 @@ export function AnimalEditorModal({
           });
           return;
         }
+        cloneAfterSaveRef.current = false;
         setSubmitGuardError(
           'Could not save this record. Your typed entries are still here. Open Recovery & Backups to export a backup or free space, then try again.'
         );
@@ -381,6 +499,7 @@ export function AnimalEditorModal({
       }
 
       if (savedResult === null) {
+        cloneAfterSaveRef.current = false;
         setSubmitGuardError(
           'Could not save record to browser storage — your typed entries have been kept intact. Open Recovery & Backups to export or free space, then try again.'
         );
@@ -403,6 +522,7 @@ export function AnimalEditorModal({
           : initialAnimal?.id || '';
 
       if (becomingRetired && opfsSupported && onOffloadRetiredAnimal && savedId) {
+        cloneAfterSaveRef.current = false;
         if (autoOffloadRetiredToOpfs) {
           setOffloadingNow(true);
           try {
@@ -423,7 +543,76 @@ export function AnimalEditorModal({
         return;
       }
 
+      const shouldClone = cloneAfterSaveRef.current && !isEditing;
+      cloneAfterSaveRef.current = false;
+      const savedName = name.trim() || tattoo.trim() || speciesProfile.name;
+
       clearFormDraft(draftKey);
+      if (shouldClone) {
+        const cloned = buildLittermateDraft({
+          species: speciesProfile.name,
+          breed: resolveHerdBreedSpelling(speciesAnimals, breed, ''),
+          variety: variety.trim(),
+          birthDateIso,
+          sireId,
+          damId,
+          cageLocation: cageLocation.trim(),
+          breederName: breederName.trim(),
+        });
+        setName(cloned.name);
+        setTattoo(cloned.tattoo);
+        setRegistrationNumber(cloned.registrationNumber);
+        setGrandChampionNumber('');
+        setLegsCount('0');
+        setBreed(cloned.breed);
+        setVariety(cloned.variety);
+        setBirthDateIso(cloned.birthDateIso);
+        setSireId(cloned.sireId);
+        setDamId(cloned.damId);
+        setCageLocation(cloned.cageLocation);
+        setBreederName(cloned.breederName);
+        setSex('Unknown');
+        setStatus('Active');
+        setArchived(false);
+        setNeedsAttention(false);
+        setCulled(false);
+        setCullKind('Soft');
+        setCullDateIso('');
+        setCullReason('');
+        setDeceasedDateIso('');
+        setDeathCause('');
+        setSoldDateIso('');
+        setSalePriceInput('');
+        setPurchaseCostInput('');
+        setBuyerName('');
+        setForSale(false);
+        setAskingPriceInput('');
+        setSaleNotes('');
+        setNotes(cloned.notes);
+        setWeightInput('');
+        setGenotypeRaw('');
+        setRufusLevel('');
+        setStagedPreset(null);
+        setStagedPresetChecks({});
+        setSuspectedCarrierOf([]);
+        setConfirmedCarrierOf([]);
+        setClearedCarrierOf([]);
+        setStagedPhotos([]);
+        setCustomFieldDraft(customFieldsToDraftMap(speciesCustomFields, undefined));
+        setCustomFieldErrors({});
+        setNameFieldError(null);
+        setGrandChampionFieldError(null);
+        setLegsFieldError(null);
+        setSubmitGuardError(null);
+        setPendingDuplicateTattoo(null);
+        setPendingEarNumberCollisions(null);
+        setPendingCapacityWarning(null);
+        setPendingWithdrawalWarning(null);
+        setConcurrentConflict(null);
+        setCloneStatusMessage(`Saved ${savedName}. Ready to add littermate.`);
+        requestAnimationFrame(() => nameInputRef.current?.focus());
+        return;
+      }
       onClose();
     });
   };
@@ -443,12 +632,14 @@ export function AnimalEditorModal({
     setNameFieldError(identityError);
     if (identityError) {
       // `required` passes for whitespace, so name the blank field instead of a silent no-op.
+      cloneAfterSaveRef.current = false;
       setSubmitGuardError(null);
       nameInputRef.current?.focus();
       return;
     }
     const futureBirthError = futureBirthDateMessage(birthDateIso, todayDateIso());
     if (futureBirthError || birthDateError) {
+      cloneAfterSaveRef.current = false;
       setSubmitGuardError(futureBirthError);
       birthMonthInputRef.current?.focus();
       return;
@@ -458,10 +649,12 @@ export function AnimalEditorModal({
         ? deceasedBeforeBirthDateMessage(birthDateIso, deceasedDateIso)
         : null;
     if (deceasedBeforeBirthError) {
+      cloneAfterSaveRef.current = false;
       setSubmitGuardError(deceasedBeforeBirthError);
       return;
     }
     if (weightError) {
+      cloneAfterSaveRef.current = false;
       document.getElementById(`${baseId}-weight`)?.focus();
       document
         .getElementById(`${baseId}-weight-error`)
@@ -470,6 +663,7 @@ export function AnimalEditorModal({
     }
     const parentOrderError = parentBirthOrderMessage(birthDateIso, speciesAnimals, sireId, damId);
     if (parentOrderError) {
+      cloneAfterSaveRef.current = false;
       setSubmitGuardError(parentOrderError);
         setPendingDuplicateTattoo(null);
       return;
@@ -487,6 +681,7 @@ export function AnimalEditorModal({
     setGrandChampionFieldError(gcError);
     setLegsFieldError(legsError);
     if (gcError || legsError) {
+      cloneAfterSaveRef.current = false;
       setSubmitGuardError(null);
       document
         .getElementById(`${baseId}-${gcError ? 'gc' : 'legs'}`)
@@ -504,6 +699,7 @@ export function AnimalEditorModal({
       return;
     }
     if (sexChangeMismatchError) {
+      cloneAfterSaveRef.current = false;
       setSubmitGuardError(sexChangeMismatchError);
       return;
     }
@@ -525,6 +721,12 @@ export function AnimalEditorModal({
   const submitAnimalEditor = async (e: React.FormEvent) => {
     e.preventDefault();
     await submitAnimalForm();
+  };
+
+  const handleSaveAndClone = () => {
+    if (isEditing || submitLock.isSubmitting) return;
+    cloneAfterSaveRef.current = true;
+    editorFormRef.current?.requestSubmit();
   };
 
   const reloadConflictAnimal = () => {
@@ -616,6 +818,7 @@ export function AnimalEditorModal({
           </div>
         ) : (
         <form
+          ref={editorFormRef}
           noValidate
           onSubmit={(e) => void submitAnimalEditor(e)}
           onFocusCapture={(e) => {
@@ -632,6 +835,15 @@ export function AnimalEditorModal({
           className="aad-f flex-1 flex flex-col min-h-0"
         >
           <DialogScrollBody className="aad-b p-6" contentClassName="space-y-5">
+          {cloneStatusMessage && (
+            <p
+              role="status"
+              aria-live="polite"
+              className="p-3 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/60 text-xs font-medium text-[var(--workspace-ink)]"
+            >
+              {cloneStatusMessage}
+            </p>
+          )}
           {draftRestored && (
             <p role="status" className="p-3 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/50 text-xs font-medium text-[var(--workspace-ink)]">
               Draft restored — your typed entries are back. Save to keep them, or Discard changes to throw them away.
@@ -657,6 +869,20 @@ export function AnimalEditorModal({
                 setPendingDuplicateTattoo(null);
                 setNameFieldError(null);
               }}
+              tattooHelper={
+                <NextTattooChip
+                  species={speciesProfile.name}
+                  animals={speciesAnimals}
+                  isNewAnimal={!initialAnimal}
+                  tattoo={tattoo}
+                  onFillTattoo={(nextValue) => {
+                    setTattoo(nextValue);
+                    setSubmitGuardError(null);
+                    setPendingDuplicateTattoo(null);
+                    setNameFieldError(null);
+                  }}
+                />
+              }
             />
 
           {allSameSpeciesTattooPeers.length > 0 && (
@@ -664,6 +890,13 @@ export function AnimalEditorModal({
               tattoo={tattoo}
               allSameSpeciesTattooPeers={allSameSpeciesTattooPeers}
               speciesProfile={speciesProfile}
+            />
+          )}
+
+          {!initialAnimal && duplicateSuggestions.length > 0 && (
+            <DuplicateAnimalHint
+              suggestions={duplicateSuggestions}
+              onOpenExistingAnimal={onOpenExistingAnimal}
             />
           )}
 
@@ -734,6 +967,13 @@ export function AnimalEditorModal({
             n="Rabbit Note"
           />
 
+          <AnimalEditorCustomFieldsSection
+            fields={speciesCustomFields}
+            values={customFieldDraft}
+            errors={customFieldErrors}
+            onChange={handleCustomFieldChange}
+          />
+
           <AnimalEditorPhotoSection
             inputRef={photoInputRef}
             stagedPhotos={stagedPhotos}
@@ -757,9 +997,15 @@ export function AnimalEditorModal({
             cc={concurrentConflict}
             sge={submitGuardError}
             sfar={saveFailureAlertRef}
-            ocww={() => setPendingWithdrawalWarning(null)}
+            ocww={() => {
+              cloneAfterSaveRef.current = false;
+              setPendingWithdrawalWarning(null);
+            }}
             ocws={() => void checkCapacityThenSave()}
-            occw={() => setPendingCapacityWarning(null)}
+            occw={() => {
+              cloneAfterSaveRef.current = false;
+              setPendingCapacityWarning(null);
+            }}
             occsv={() => void executeSave()}
             orca={reloadConflictAnimal}
             ooca={() => void executeSave(true)}
@@ -790,6 +1036,10 @@ export function AnimalEditorModal({
             ds={deleteSnapshot}
             oa={onArchive}
             sdn={setDeletedNotice}
+            onSaveAndClone={!isEditing ? handleSaveAndClone : undefined}
+            onSaveClick={() => {
+              cloneAfterSaveRef.current = false;
+            }}
           />
         </form>
         )}
@@ -803,6 +1053,7 @@ export function AnimalEditorModal({
         idLabel={idLabels.shortLabel}
         speciesName={speciesProfile.name}
         onEdit={() => {
+          cloneAfterSaveRef.current = false;
           setPendingEarNumberCollisions(null);
           const field = document.getElementById(`${baseId}-tattoo`);
           if (field instanceof HTMLInputElement) field.focus();
@@ -810,6 +1061,7 @@ export function AnimalEditorModal({
         onOpenSpeciesSettings={
           onOpenSpeciesSettings
             ? () => {
+                cloneAfterSaveRef.current = false;
                 setPendingEarNumberCollisions(null);
                 onOpenSpeciesSettings();
               }
@@ -819,7 +1071,10 @@ export function AnimalEditorModal({
           setPendingEarNumberCollisions(null);
           void executeSave(false, true);
         }}
-        onClose={() => setPendingEarNumberCollisions(null)}
+        onClose={() => {
+          cloneAfterSaveRef.current = false;
+          setPendingEarNumberCollisions(null);
+        }}
       />
     )}
     </>

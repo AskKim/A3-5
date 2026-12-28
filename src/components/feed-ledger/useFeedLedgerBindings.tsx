@@ -97,6 +97,7 @@ export function useFeedLedgerBindings({
   const [confirmDeleteAllocId, setConfirmDeleteAllocId] = useState<string | null>(null);
   const [recallEditBatchId, setRecallEditBatchId] = useState<string | null>(null);
   const [recallNoteDraft, setRecallNoteDraft] = useState('');
+  const [exposureModalBatch, setExposureModalBatch] = useState<FeedBatch | null>(null);
 
   // Allocation Form state
   const [allocBatchId, setAllocBatchId] = useState('');
@@ -625,6 +626,7 @@ export function useFeedLedgerBindings({
     dirSpeciesOnly,
     directoryMatches,
     distinctIndexedLots,
+    exposureModalBatch,
     feedAllocations,
     feedBatches,
     fileInputRef,
@@ -632,6 +634,7 @@ export function useFeedLedgerBindings({
     handleCopyPhone,
     downloadFeedLedgerCsv,
     handleSaveRecallFlag,
+    setExposureModalBatch,
     handleSubmitAllocation,
     handleSubmitBatch,
     handleTagPhotoSelected,
