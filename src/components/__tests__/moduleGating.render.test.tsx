@@ -37,7 +37,9 @@ import type { BackupStatusEvaluation } from '../../domain/backupStatus';
 import type { StorageProtectionStatus } from '../../storage/storageProtection';
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
 
-const { HIDDEN_MODULES, FORCED_ENABLED, mocks } = vi.hoisted(() => ({
+const { HIDDEN_MODULES, FORCED_ENABLED, mocks, sharedSnapshot } = vi.hoisted(() => ({
+  /** Holds the full snapshot built inside the store mock so the suite does not build it twice. */
+  sharedSnapshot: { current: null as unknown },
   /** Modules this file treats as flipped to `hidden`; each case adds what it needs. */
   HIDDEN_MODULES: new Set<string>(['breeding']),
   /**
@@ -98,6 +100,7 @@ vi.mock('../../hooks/useWorkspaceStore', async (importOriginal) => {
     '../../domain/sampleData'
   );
   const snapshot = buildSnapshot();
+  sharedSnapshot.current = snapshot;
   const speciesProfile = snapshot.speciesProfiles[0];
   const activeAnimals = snapshot.animals.filter(
     (animal) => animal.species === speciesProfile.name && animal.status !== 'Archived'
@@ -187,7 +190,9 @@ vi.mock('../../hooks/useWorkspaceStore', async (importOriginal) => {
   return { ...actual, useWorkspaceStore: () => store };
 });
 
-const snapshot = buildFullPredefinedSampleSnapshot();
+const snapshot = sharedSnapshot.current
+  ? structuredClone(sharedSnapshot.current as WorkspaceSnapshot)
+  : buildFullPredefinedSampleSnapshot();
 const speciesProfile = snapshot.speciesProfiles[0];
 
 function renderHub(options?: {
