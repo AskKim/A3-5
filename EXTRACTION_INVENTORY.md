@@ -185,6 +185,11 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/developmentGuardrails.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/displayPrefs.ts` — `pedigree-domain` — Local display preferences and privacy-blur masking helper.
 - `src/domain/economicsLedger.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/economicsLedger/feed.ts` — `pedigree-domain` — Feed allocation cost helpers (split from `economicsLedger.ts`).
+- `src/domain/economicsLedger/margins.ts` — `pedigree-domain` — Per-animal and per-litter profit margins (split from `economicsLedger.ts`).
+- `src/domain/economicsLedger/output.ts` — `pedigree-domain` — CSV/HTML output formatters (split from `economicsLedger.ts`).
+- `src/domain/economicsLedger/shared.ts` — `pedigree-domain` — Shared types and helpers (split from `economicsLedger.ts`).
+- `src/domain/economicsLedger/summaries.ts` — `pedigree-domain` — Species, processing and youth-project summaries (split from `economicsLedger.ts`).
 - `src/domain/engineNamePolicy.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/exporters/exporterLabels.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/facilityBoard.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
