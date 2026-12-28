@@ -2,10 +2,10 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * Printable & copyable exposure impact modal for recall-flagged feed batches (WO-54).
- * Reuses `FeedBatch.recallFlagged` / `recallNote`, joins by `feedBatchId` (works even with blank
- * `lotNumber`), never auto-emails buyers, and delegates printing to `PrintPreviewModal` with
- * `escapeSafeHtml`-escaped HTML.
+ * PART 1 — FOR HUMANS: Shows every cage, litter, animal and buyer linked to a recalled feed batch, with a Copy button and a Print button so the keeper can tell buyers directly; nothing is sent automatically.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Printable and copyable exposure impact modal for recall-flagged feed batches (WO-54). Reuses `FeedBatch.recallFlagged` / `recallNote`, joins by `feedBatchId` (works even with blank `lotNumber`), never auto-emails buyers, and delegates printing to `PrintPreviewModal` with `escapeSafeHtml`-escaped HTML.
  */
 
 import { AlertTriangle, Copy, Printer, X } from 'lucide-react';
