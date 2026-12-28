@@ -65,6 +65,8 @@ Earlier alpha releases predate this file; `IMPROVEMENTS.md` carries the full eng
 - Linebreeding Map is not in this build (`linebreeding-map` is switched off for now).
 - Co-Ownership / Lease Attribution is not in this build (`ownership-attribution` is switched off for now).
 - Ownership is not in this build (`ownership` is switched off for now).
+- Descendant Poster is not in this build (`descendant-poster` is switched off for now).
+- Descendants is not in this build (`descendants` is switched off for now).
 
 ## v0.1.0-alpha.3 - 2026-11-28
 
