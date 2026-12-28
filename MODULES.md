@@ -7,13 +7,13 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1129
+- **Total Non-Test Source Modules:** 1134
 - **Reusable Framework (non-content-specific):** 111 (9.8%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 19
-- **Content-Specific Modules:** 1018 (90.2%)
-  - Domain Engines (`src/domain/`): 260
+- **Content-Specific Modules:** 1023 (90.2%)
+  - Domain Engines (`src/domain/`): 265
   - App Composition & Configs (`src/app/`): 65
   - Storage Adapters & Workers (`src/storage/`): 72
   - Native Bridge (`src/native/`): 1
@@ -164,9 +164,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1018)
+## 2. Content-Specific Modules (1023)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (260)
+### Domain Engines & Compatibility Facades (`src/domain/`) (265)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -247,6 +247,11 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/growthAnalytics.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/handoverPack.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/healthReference.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/healthReference/shared.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/healthReference/vetDocsFolder.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/healthReference/vetDocsReminder.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/healthReference/wikiReferences.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/healthReference/wikiSources.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/humanAttentionRegister.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/imageOptimizationSpec.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importedAnimalCompleteness.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
