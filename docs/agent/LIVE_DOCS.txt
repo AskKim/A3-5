@@ -83,7 +83,6 @@ docs/agent/state/REMAINING_WORK.md — no render: the plans live in `AskKim/stag
 docs/agent/state/SITE_FIELD_GUIDE.md — rule: docs/agent/rules/ARCHITECTURE_PASS.md says to re-check it
 docs/app/admin/V4_ENGINE_SHAPE_SURVEY.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)
 docs/app/admin/calendar-import-bred-due-2026-12-17.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)
-docs/agent/state/repeat-questions-2026-12-16.md — rule: AGENTS.md §1 names it
 docs/app/admin/screenshot-cleanup-2026-12-16.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)
 docs/app/admin/spaghetti-w6-coat-explorer-allele-options.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)
 docs/agent/team/ASK.md — poll: docs/agent/rules/READING_CYCLE.md names it
@@ -137,7 +136,3 @@ docs/decisions/INDEX.md — live reader: short index of the decision ledger, one
 
 
 
-docs/agent/findings/PHONE_WIDTH_TAP_TARGETS_AND_CONTRAST_2026-12-27.md — live reader: kept shape 21 finding about phone-width tap targets and contrast at 390 x 844 and 360 x 800 on the keeper build
-docs/agent/findings/STARTUP_PATH_ALIAS_REWRITE_REGRESSION_2026-12-28.md — live reader: kept shape 19 finding about the startup path/alias address rewrite regression
-docs/agent/findings/KEPT_HEADS_REVIEW_2026-12-28.md — live reader: kept heads review of the 2026-12-28 failed-* branch cleanup with unique work still held
-docs/agent/findings/OFFLINE_COLD_BOOT_KEEPER_2026-12-28.md — live reader: kept shape 47 finding about offline cold boot of the keeper build
