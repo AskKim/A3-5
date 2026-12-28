@@ -226,7 +226,7 @@ export function JudgeHeader({
       {summary.totalMiles.toFixed(1)} mi
     </div>
     <div className="text-[11px] text-[var(--workspace-muted)] font-mono tabular-nums">
-      Allowance est. {formatCurrencyCents(summary.mileageAllowanceCents, currencyCode)}
+      Allowance est. <span className="privacy-sensitive">{formatCurrencyCents(summary.mileageAllowanceCents, currencyCode)}</span>
     </div>
   </div>
 
@@ -235,14 +235,16 @@ export function JudgeHeader({
       Net Judging Earnings
     </div>
     <div className="font-mono text-xl font-bold tabular-nums">
-      {formatCurrencyCents(summary.netJudgingEarningsCents, currencyCode)}
+      <span className="privacy-sensitive">{formatCurrencyCents(summary.netJudgingEarningsCents, currencyCode)}</span>
     </div>
     <div className="text-[11px] text-[var(--workspace-muted)] font-mono tabular-nums">
       Unpaid fees/reimb:{' '}
-      {formatCurrencyCents(
-        summary.unpaidFeesCents + summary.pendingReimbursementCents,
-        currencyCode
-      )}
+      <span className="privacy-sensitive">
+        {formatCurrencyCents(
+          summary.unpaidFeesCents + summary.pendingReimbursementCents,
+          currencyCode
+        )}
+      </span>
     </div>
   </div>
 </section>

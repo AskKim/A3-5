@@ -72,9 +72,9 @@ export function ClientsTab({ bindings }: { bindings: Pick<
                         <div className="space-y-2">
                           <div className="flex items-start justify-between gap-2">
                             <div className="min-w-0 flex-1">
-                              <h3 className="text-sm font-semibold truncate" title={client.fullName}>{client.fullName}</h3>
+                              <h3 className="privacy-sensitive text-sm font-semibold truncate" title={client.fullName}>{client.fullName}</h3>
                               {client.ranchOrHerdName && (
-                                <div className="text-xs text-[var(--workspace-muted)] truncate" title={client.ranchOrHerdName}>
+                                <div className="privacy-sensitive text-xs text-[var(--workspace-muted)] truncate" title={client.ranchOrHerdName}>
                                   {client.ranchOrHerdName}
                                 </div>
                               )}
@@ -92,19 +92,19 @@ export function ClientsTab({ bindings }: { bindings: Pick<
                             {client.phone && (
                               <span className="inline-flex items-center gap-1 min-w-0 max-w-full">
                                 <Phone className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                                <span className="min-w-0 break-words">{client.phone}</span>
+                                <span className="privacy-sensitive min-w-0 break-words">{client.phone}</span>
                               </span>
                             )}
                             {client.email && (
                               <span className="inline-flex items-center gap-1 min-w-0 max-w-full">
                                 <Mail className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                                <span className="min-w-0 break-words">{client.email}</span>
+                                <span className="privacy-sensitive min-w-0 break-words">{client.email}</span>
                               </span>
                             )}
                             {client.cityState && (
                               <span className="inline-flex items-center gap-1 min-w-0 max-w-full">
                                 <MapPin className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                                <span className="min-w-0 break-words">{client.cityState}</span>
+                                <span className="privacy-sensitive min-w-0 break-words">{client.cityState}</span>
                               </span>
                             )}
                           </div>

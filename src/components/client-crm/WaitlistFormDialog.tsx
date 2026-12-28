@@ -99,7 +99,7 @@ export function WaitlistFormDialog({ bindings }: { bindings: Pick<
                         prev ? { ...prev, clientName: e.target.value } : prev
                       )
                     }
-                    className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
+                    className="privacy-sensitive w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                   />
                 </label>
 
@@ -275,7 +275,7 @@ export function WaitlistFormDialog({ bindings }: { bindings: Pick<
                         prev ? { ...prev, maxBudget: e.target.value } : prev
                       )
                     }
-                    className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
+                    className="privacy-sensitive w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                   />
                 </label>
 

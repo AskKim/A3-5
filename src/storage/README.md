@@ -84,6 +84,7 @@ evictable IndexedDB.
 | File | Owns |
 | --- | --- |
 | `webImageOptimizer.ts` | Photo compression and thumbnail generation. |
+| `imageMetadataStrip.ts` | Pure byte-level strippers for JPEG and WebP images: drop EXIF/GPS/XMP metadata and appended bytes without re-encoding, and return `null` when the container cannot be parsed so the caller falls back to a re-encoded image. |
 | `photoHydration.ts` | Bounded LRU full-resolution photo cache; snapshot state keeps thumbnails only. |
 | `pedigreeOcrScanner.ts` | Offline paper-pedigree OCR and scanned-PDF pipeline. |
 | `feedTagOcr.ts` | Pre-compression feed-tag/receipt OCR capture. |

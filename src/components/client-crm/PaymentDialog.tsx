@@ -56,7 +56,7 @@ export function PaymentDialog({ bindings }: { bindings: Pick<
                     Record Payment — {paymentModalRes.agreementNumber}
                   </h2>
                   <p className="text-xs text-[var(--workspace-muted)]">
-                    {paymentModalRes.clientName} · {paymentModalRes.itemLabel}
+                    <span className="privacy-sensitive">{paymentModalRes.clientName}</span> · {paymentModalRes.itemLabel}
                   </p>
                 </div>
                 <button
@@ -84,7 +84,7 @@ export function PaymentDialog({ bindings }: { bindings: Pick<
                     required
                     value={paymentAmountInput}
                     onChange={(e) => setPaymentAmountInput(e.target.value)}
-                    className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono"
+                    className="privacy-sensitive w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono"
                   />
                 </label>
 

@@ -88,7 +88,7 @@ export function WaitlistTab({ bindings }: { bindings: Pick<
                             <span className="px-2 py-0.5 rounded-md bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-[11px] text-[var(--workspace-muted)]">
                               {entry.intent}
                             </span>
-                            <h3 className="text-sm font-semibold text-[var(--workspace-ink)]">
+                            <h3 className="privacy-sensitive text-sm font-semibold text-[var(--workspace-ink)]">
                               {client?.fullName || entry.clientName}
                             </h3>
                           </div>
@@ -111,7 +111,7 @@ export function WaitlistTab({ bindings }: { bindings: Pick<
                               <span>Follow-up: {formatReadableDate(entry.followUpDateIso)}</span>
                             )}
                             {entry.maxBudgetCents && entry.maxBudgetCents > 0 && (
-                              <span>
+                              <span className="privacy-sensitive">
                                 Budget: {formatCurrencyCents(entry.maxBudgetCents, currencyCode)}
                               </span>
                             )}

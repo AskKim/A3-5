@@ -61,7 +61,7 @@ export function SpeciesStandardsSection(props: SpeciesStandardsSectionProps) {
               icon={Sparkles}
               title="Species & Pedigree Standards"
               meta={`${defaultSpecies} · ${WEIGHT_UNIT_LABELS[preferredUnit]} · ${currencyCode} · ${defaultGenerations} Gen`}
-              description="Primary species, startup landing page, weight units, currency, and pedigree depth"
+              description="Primary species, startup page, units, currency and pedigree depth"
               open={subunitOpen.species_standards}
               onToggle={() => toggleSubunit('species_standards')}
             >

@@ -206,7 +206,7 @@ const {
           type="text"
           value={breederName}
           onChange={(e) => setBreederName(e.target.value)}
-          className={FIELD_INPUT_CLASS}
+          className={`${FIELD_INPUT_CLASS} privacy-sensitive`}
         />
       </RecordField>
       <RecordField
@@ -219,7 +219,7 @@ const {
           type="text"
           value={ownerName}
           onChange={(e) => setOwnerName(e.target.value)}
-          className={FIELD_INPUT_CLASS}
+          className={`${FIELD_INPUT_CLASS} privacy-sensitive`}
         />
       </RecordField>
     </div>

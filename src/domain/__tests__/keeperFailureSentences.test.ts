@@ -59,6 +59,7 @@ const NOT_KEEPER_COPY: Record<string, string> = {
   'Passphrase required to unlock encrypted Pedigree file.': 'internal throw, callers use their own sentence',
   'IndexedDB is unavailable in this browser context.': 'internal storage error, mapped',
   'IndexedDB unavailable': 'internal storage error, mapped',
+  'SQLite WebAssembly engine is not available in this browser.': 'internal storage error, mapped',
   'Diagnostics IndexedDB schema upgrade failed': 'diagnostics log only',
   'Backup Sync folder write failed': 'internal status string only',
   'TypeError: Failed to fetch dynamically imported module: …': 'error-shape detector, not keeper copy',
