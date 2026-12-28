@@ -21,3 +21,4 @@ export names; callers do not change. Behaviour, wording, ids and test selectors 
 | `AnimalEditorDetailsFields.tsx` | The folded optional details group (owner, cost, sale, loss, visibility, showcase, cull) and the genetics, registry and notes group. |
 | `AnimalEditorBasicFields.tsx` | The basic field group — birth date parts, weight and show legs — and the open Parents block. |
 | `animalEditorClasses.ts` | The shared Tailwind class strings used across the animal editor files. |
+| `AnimalEditorCustomFieldsSection.tsx` | Shows optional custom fields defined for this species inside the animal editor form; hidden when the species defines no custom fields, and orphan dropdown values and hidden removed-field values are preserved. |
