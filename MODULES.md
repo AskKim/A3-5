@@ -7,17 +7,17 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1296
+- **Total Non-Test Source Modules:** 1302
 - **Reusable Framework (non-content-specific):** 112 (8.6%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 20
-- **Content-Specific Modules:** 1184 (91.4%)
+- **Content-Specific Modules:** 1190 (91.4%)
   - Domain Engines (`src/domain/`): 338
   - App Composition & Configs (`src/app/`): 67
   - Storage Adapters & Workers (`src/storage/`): 102
   - Native Bridge (`src/native/`): 4
-  - State Store Hook (`src/hooks/`): 123
+  - State Store Hook (`src/hooks/`): 129
   - UI Screens & Modals (`src/components/`): 545
   - Root Entry & Styles (`src/`): 5
 
@@ -165,7 +165,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1184)
+## 2. Content-Specific Modules (1190)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (338)
 
@@ -698,7 +698,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/native/pedigreeBridge/factory.ts` | App-specific native wrapper bridge adapter. |
 | `src/native/pedigreeBridge/shared.ts` | App-specific native wrapper bridge adapter. |
 
-### Content-Specific State Controller Hook (`src/hooks/`) (123)
+### Content-Specific State Controller Hook (`src/hooks/`) (129)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -740,6 +740,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/entityCrudController.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/entityWriteActions.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/importDownloadedBackupCopy.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/index.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/logBreedingActionLazy.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/opfsVaultDeps.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/opfsVaultUnits.ts` | Content-specific application state hook. |
@@ -819,6 +820,11 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/useSyncOutbox.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useTaskCalendarActions.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useWorkspaceShellEffects.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/useWorkspaceStoreDataAccess.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/useWorkspaceStorePersistence.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/useWorkspaceStoreSpeciesView.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/useWorkspaceStoreStartup.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/useWorkspaceStoreState.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/vaultSlice.tsx` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceRoutes.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceShellEffectsDeps.ts` | Content-specific application state hook. |
