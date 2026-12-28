@@ -218,6 +218,8 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | File | Owns |
 | --- | --- |
 | `economicsLedger.ts` | Costs, income, meat/pelt yields and 4-H record-book figures. |
+| `economicsLedger/margins.ts` | Per-animal and per-litter profit margins; moved out of `economicsLedger.ts`. |
+| `economicsLedger/output.ts` | CSV and HTML output formatters for the economics ledger, processing logs and youth-project report; moved out of `economicsLedger.ts`. |
 | `lostAndFound.ts` | The Admin Lost & Found list as data: each row's door (a route, the 404 document, or a panel demo), the 30-day window arithmetic, and the rule that shows the newer of the committed log and the browser's own. |
 | `mileageTaxLog.ts` | Business mileage and the tax-ready report. |
 | `clientCrm.ts` | Buyers, waitlists, reservations and sales agreements. |

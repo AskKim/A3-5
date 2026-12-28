@@ -2,6 +2,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
+ * PART 1 — FOR HUMANS: Works out per-animal and per-litter profit margins from animals, breedings, ledger entries, feed batches, feed allocations and processing logs.
  * PART 2 — FOR AI / DEVELOPERS: Per-animal and per-litter profit margins.
  * Split unchanged out of `economicsLedger.ts`.
  */
