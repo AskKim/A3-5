@@ -497,6 +497,10 @@ All legacy browser/worker storage modules are classified `pedigree-domain` in Ph
 - `src/storage/ocrEngineAssets.ts` — `pedigree-domain` — The single `OCR_ENGINE_PATHS` object both tesseract `createWorker` call sites spread, so the engine resolves from the app origin instead of a CDN (IMP-387).
 - `src/storage/capturedIdeasStore.ts` — `pedigree-domain` — Local storage store for captured user ideas.
 - `src/storage/cloudAppFolderSync.ts` — `pedigree-domain` — File System Access API / OAuth cloud folder sync driver.
+- `src/storage/cloudAppFolderSync/shared.ts` — `pedigree-domain` — Shared imports for the cloud app folder sync concerns.
+- `src/storage/cloudAppFolderSync/httpHelpers.ts` — `pedigree-domain` — HTTP helpers (fetch, assert, token, paging, op ids).
+- `src/storage/cloudAppFolderSync/transports.ts` — `pedigree-domain` — Google Drive and OneDrive app-folder transports.
+- `src/storage/cloudAppFolderSync/runner.ts` — `pedigree-domain` — Sync runner and rolling-backup pruning.
 - `src/storage/cloudAppFolderSyncClientState.ts` — `pedigree-domain` — Client-state and memory-only OAuth token helpers for optional cloud app-folder sync.
 - `src/storage/browserCachePurge.ts` — `pedigree-domain` — Standalone deployment-scoped browser cache and fallback-snapshot cleanup helper.
 - `src/storage/coldStoreMigration.ts` — `pedigree-domain` — One-time, chunked move of an older build's offloaded bundles into `/cold`, writing the cold index last and deleting the old folder only after the move finishes.
