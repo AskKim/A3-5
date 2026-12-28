@@ -219,15 +219,30 @@ export function beginPendingKeeperAction(
   }
 }
 
-/** Removes the mark. Safe when storage is unavailable. */
-export function clearPendingKeeperAction(): void {
+/**
+ * Removes the mark. Safe when storage is unavailable.
+ *
+ * A shared mark from a fresh other tab is kept only while that tab still holds its liveness
+ * lock. The boot read treats a free lock as an interrupted action and shows its notice, so
+ * dismissing that notice (or finishing a retry after it) must remove the same mark.
+ */
+export async function clearPendingKeeperAction(): Promise<void> {
   const storage = safeStorage();
   if (!storage) return;
   try {
     storage.removeItem(`${PENDING_KEEPER_ACTION_STORAGE_KEY}.${currentTabId()}`);
     const raw = storage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY);
-    if (!raw || isOwnOrStaleMark(parseMark(raw))) {
+    if (!raw) return;
+    const mark = parseMark(raw);
+    if (isOwnOrStaleMark(mark)) {
       storage.removeItem(PENDING_KEEPER_ACTION_STORAGE_KEY);
+      return;
+    }
+    if (mark && mark.tabId && (await writerTabIsAlive(mark.tabId)) === false) {
+      // Compare before removing: another tab may have replaced the mark while the lock probe ran.
+      if (storage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY) === raw) {
+        storage.removeItem(PENDING_KEEPER_ACTION_STORAGE_KEY);
+      }
     }
   } catch {
     // Blocked storage: nothing to clear.
