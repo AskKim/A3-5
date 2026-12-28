@@ -178,7 +178,8 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `milestones.ts` | Release milestones and what each must deliver. |
 | `storageStress.ts` | The deterministic Admin storage-stress generator: four named sizes of animal, breeding, weigh-in and photo rows, the growing batches of `Find the edge` (thirteen sizes from 200 to 25,973 animals, 93,031 rows in all, capped at 100,000 rows or 2 GiB written by the run; each batch's ids continue where the last stopped), the `stress-` marker that Clear trusts, the safety count that refuses a species holding keeper rows, and the failure naming used on screen. |
 | `adminQuickAdd.ts` | Admin Quick Add's generator and strict row ownership: fresh random `qadd-a-` rabbits with varied names, breeds, dates, weights, tattoos, notes and edge cases, optional `qadd-p-` photos from the cached pack, the `admin-quick-add` tag, count presets/custom clamp, and predicates/selection that never match keeper, `seed-` or `stress-` rows. |
-| `humanAttentionRegister.ts` | The owner's attention register: every row that waits on a person, each anchored to the file that keeps it true, checked by `verify:human-register`. |
+| `humanAttentionRegister.data.json` | Owner-register rows, section definitions and reviewed-on stamp read by `humanAttentionRegister.ts`; one row per line. |
+| `humanAttentionRegister.ts` | The owner's attention register logic and types; rows and sections live in `humanAttentionRegister.data.json`, anchored to the files that keep them true and checked by `verify:human-register`. |
 
 ## Subfolders
 
@@ -237,8 +238,3 @@ These are re-exported from the module they came out of, so no call site moved.
 | `syncAndExports/thermalCageCard.ts` | The thermal cage card and PDF-ready snapshot builders. |
 | `syncOutbox/diffing.ts` | Turning two workspace snapshots into field-level sync operations. |
 | `syncOutbox/merge.ts` | Replaying a peer delta field by field and recording same-field collisions. |
-| `humanAttentionRegister/callsOther.ts` | Owner-register rows for open owner calls about Breeding Record and task verbs, E-Legs, data exports with no screen, the desktop look, and prompts, engines and standing checks. |
-| `humanAttentionRegister/callsScreens.ts` | Owner-register rows for open owner calls about navigation and Settings doors, the Import/Export hub, Settings sections and weight units, and the animal form and record. |
-| `humanAttentionRegister/releaseAndSecrets.ts` | Owner-register rows for before the release, version and V4, build budget and browsers, first-run and phone wording, repo gates and housekeeping, accounts and secrets, and repository and policy settings. |
-| `humanAttentionRegister/screensAndDevices.ts` | Owner-register rows for Herd and Shows, Tasks, Dashboard hub, Reports and Economics, imports and offline, big-herd performance, pedigree and printing, and device proofs. |
-| `humanAttentionRegister/unassignedDecisions.ts` | Owner-register decision rows carried in the item list but referenced by no register section. |
