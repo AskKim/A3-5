@@ -82,7 +82,7 @@ function moduleExtractionTier(id: AppModuleId): ModuleExtractionTier {
 }
 
 /** One package that is meant to leave, and the command that proves its boundary from disk. */
-export interface ExtractionSurface {
+interface ExtractionSurface {
   /** The import path as the rest of the code writes it, e.g. `@engine/storage`. */
   readonly path: string;
   /** One sentence: what moves with it. */

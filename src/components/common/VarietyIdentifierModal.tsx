@@ -20,7 +20,7 @@ import {
 } from '../../domain/varietyIdentifier';
 import { DialogScrollBody, DialogShell } from '../DialogShell';
 
-export interface VarietyIdentifierModalProps {
+interface VarietyIdentifierModalProps {
   open: boolean;
   onClose: () => void;
   speciesName: string;

@@ -15,7 +15,7 @@ import { useStartupHydration } from './useStartupHydration';
 import type { WorkspaceShellEffectsDeps } from './workspaceShellEffectsDeps';
 import type { StartupHydrationDeps } from './startupHydrationTypes';
 
-export interface UseWorkspaceStoreStartupDeps
+interface UseWorkspaceStoreStartupDeps
   extends WorkspaceShellEffectsDeps,
     StartupHydrationDeps {
   activeBridge: IPlatformBridge;

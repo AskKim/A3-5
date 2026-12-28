@@ -21,7 +21,7 @@ const FOCUS_RING =
 
 export type CustomFieldDraftMap = Record<string, string>;
 
-export interface AnimalEditorCustomFieldsSectionProps {
+interface AnimalEditorCustomFieldsSectionProps {
   fields: readonly CustomFieldDefinition[] | undefined;
   values: CustomFieldDraftMap;
   errors: Record<string, string>;

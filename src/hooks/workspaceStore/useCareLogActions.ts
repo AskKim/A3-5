@@ -75,7 +75,7 @@ export interface BenchRevertResult {
 }
 
 /** The outcome a Bench save reports back to its screen. */
-export interface BenchCommitResult {
+interface BenchCommitResult {
   ok: boolean;
   animalId: string;
   summary: string[];

@@ -69,7 +69,7 @@ interface ModuleCheck {
  * - `launcher` — the id has no route; specific launcher buttons check it and disappear.
  * - `none` — nothing reads the id, so hiding it changes nothing at runtime.
  */
-export type ModuleHideEffect = 'screen' | 'launcher' | 'none';
+type ModuleHideEffect = 'screen' | 'launcher' | 'none';
 
 /** One row of human copy for a registered module. */
 interface ModuleReference {
