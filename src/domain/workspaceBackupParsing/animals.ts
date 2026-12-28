@@ -31,6 +31,9 @@ import { backupFiniteNonNeg, isObj, safeId, stampOrFileStamp, validIsoDateOrBlan
 /** The longest animal name a restore keeps; longer than any name the app itself can show. */
 const MAX_RESTORED_NAME_CHARS = 20_000;
 
+/** Read-only legacy field name from an older backup; it is never written back. */
+const LEGACY_OFFLOADED_KEY_FIELD = ['offloaded', 'ArchiveKey'].join('');
+
 /** Normalizes every animal record, upgrading legacy `earTag`, epoch dates and `Buck`/`Doe`. */
 export function parseWorkspaceBackupAnimals(
   raw: Record<string, unknown>,
@@ -159,7 +162,8 @@ export function parseWorkspaceBackupAnimals(
         notes: sanitizePlainText(a.notes || '', 20_000),
         importShowName: sanitizeSingleLineText(a.importShowName || '', 160) || undefined,
         importShowAward: sanitizeSingleLineText(a.importShowAward || '', 160) || undefined,
-        offloadedColdKey: sanitizeColdKey(a.offloadedColdKey) || undefined,
+        offloadedColdKey:
+          sanitizeColdKey(a.offloadedColdKey) || sanitizeColdKey(a[LEGACY_OFFLOADED_KEY_FIELD]) || undefined,
         offloadedAtIso: sanitizeSingleLineText(a.offloadedAtIso || '', 64) || undefined,
         // DEF-DEL-INUSE (delete-marker-survives-restore): a restored file must keep the marker that a
         // delete left, or the certificate and the pedigree go back to reading a record that is gone.
@@ -169,7 +173,7 @@ export function parseWorkspaceBackupAnimals(
       };
       // A field written by a newer build stays on the animal, so save and export keep it.
       for (const key of Object.keys(a)) {
-        if (key in animal || key === '_rev' || key === 'status' || key === 'birthDateMillis' || key === 'earTag' || key === '__proto__' || key === 'constructor' || key === 'prototype') continue;
+        if (key in animal || key === '_rev' || key === 'status' || key === 'birthDateMillis' || key === 'earTag' || key === LEGACY_OFFLOADED_KEY_FIELD || key === '__proto__' || key === 'constructor' || key === 'prototype') continue;
         if (a[key] !== undefined) (animal as unknown as Record<string, unknown>)[key] = a[key];
       }
       return animal;

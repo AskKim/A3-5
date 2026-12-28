@@ -28,6 +28,7 @@ function getStorage(): Storage | null {
     const w = g.window;
     return (w && w.localStorage) || g.localStorage || null;
   } catch {
+    // Blocked storage access is a capability answer: no storage, so defaults apply.
     return null;
   }
 }
@@ -39,6 +40,7 @@ export function loadDisplayPrefs(): DisplayPrefs {
     const parsed: unknown = raw ? JSON.parse(raw) : null;
     return { privacyBlur: !!parsed && (parsed as { privacyBlur?: unknown }).privacyBlur === true };
   } catch {
+    // Unreadable or blocked prefs must not break the screen: default Privacy Blur to off.
     return DEFAULT_DISPLAY_PREFS;
   }
 }

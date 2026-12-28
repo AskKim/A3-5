@@ -705,6 +705,15 @@ function buildStackedPedigreesDocument(params: {
         }
       </section>`;
     })
+    .filter((html) => html.trim().length > 0)
+    .map((html, idx, sections) =>
+      idx < sections.length - 1
+        ? html.replace(
+            '<section class="batch-page ped-page"',
+            '<section class="batch-page ped-page" data-has-next-sheet="true"'
+          )
+        : html
+    )
     .join('\n');
 
   const docTitle = `Stacked Pedigrees (${subjects.length} ${sp.name}, ${generations}G) - ${settings.workspaceName || 'The Free Pedigree Project'}`;
@@ -716,7 +725,7 @@ function buildStackedPedigreesDocument(params: {
   :root, html, body { color-scheme: light only; background: #ffffff; color: #1e241e; }
   body { font-family: Georgia, "Times New Roman", serif; margin: 0; padding: ${compactMode ? '8px' : '14px'}; }
   .batch-page { background: #ffffff; margin: 0 auto 20px auto; max-width: 10.2in; box-sizing: border-box; }
-  .batch-page:not(:last-child) { break-after: page; page-break-after: always; }
+  .batch-page[data-has-next-sheet="true"] { break-after: page; page-break-after: always; }
   .header { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; border-bottom: 2px solid #2d5a3d; padding-bottom: 6px; margin-bottom: 8px; }
   .workspace-title { font-size: 19px; font-weight: bold; color: #1e3f2a; }
   .sub-title { font-size: 11px; color: #434d42; }
@@ -724,11 +733,13 @@ function buildStackedPedigreesDocument(params: {
   .subject-photo { width: 76px; height: 76px; object-fit: cover; border-radius: 6px; border: 1px solid #8c8678; flex-shrink: 0; }
   .subject-box { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; flex: 1; }
   table.pedigree { width: 100%; border-collapse: collapse; table-layout: fixed; background: #ffffff; }
+  table.pedigree thead { display: table-header-group; }
+  table.pedigree tr { break-inside: avoid; page-break-inside: avoid; }
   table.pedigree th { background: #ffffff; color: #1e3f2a; font-size: ${compactMode ? '9.5px' : '11.5px'}; padding: ${compactMode ? '3px 4px' : '5px 6px'}; text-align: left; border: 1px solid #2d5a3d; border-bottom: 2px solid #2d5a3d; }
-  td.cell { border: 1px solid #b8b3a8; padding: ${compactMode ? '2px 4px' : '5px 7px'}; vertical-align: middle; font-size: ${compactMode ? '8.5px' : '11px'}; line-height: ${compactMode ? '1.15' : '1.3'}; word-break: break-word; background: #ffffff; }
+  td.cell { border: 1px solid #b8b3a8; padding: ${compactMode ? '2px 4px' : '5px 7px'}; vertical-align: middle; font-size: ${compactMode ? '8.5px' : '11px'}; line-height: ${compactMode ? '1.15' : '1.3'}; word-break: break-word; background: #ffffff; break-inside: avoid; page-break-inside: avoid; }
   td.sire { border-left: 3px solid #366685; }
   td.dam { border-left: 3px solid #8c3f20; }
-  td.empty { color: #555555; font-style: italic; }
+  td.empty { color: #555555; font-style: italic; break-inside: avoid; page-break-inside: avoid; }
   .name { font-weight: bold; font-size: ${compactMode ? '9px' : '12px'}; color: #111111; }
   .meta { color: #333333; font-family: "Courier New", monospace; font-size: ${compactMode ? '8px' : '10px'}; }
   .geno { color: #1e3f2a; font-family: "Courier New", monospace; font-size: 9.5px; margin-top: 2px; }
@@ -1123,7 +1134,6 @@ export function generateBatchPrintHtml(params: {
   const weightUnit = resolveSpeciesWeightUnit(sp, settings, speciesProfiles);
   const herdById = buildSpeciesHerdMap(allAnimals, sp.name);
 
-  // Deduplicate & strictly enforce active species isolation
   const seen = new Set<string>();
   const scopedSubjects: Animal[] = [];
   for (const animal of subjects) {

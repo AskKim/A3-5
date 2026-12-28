@@ -2,10 +2,10 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Shared pure binder helpers: photo payload pick, multiline HTML escaping, weight unit labels, pedigree table HTML and the printable document stylesheet.
+ * PART 1 — FOR HUMANS: Shared binder code used by more than one section: photo payload pick, multiline HTML escaping, weight unit labels, pedigree table HTML and the printable document stylesheet.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Moved verbatim out of `src/domain/binderSections.ts` (R10(a), fifth file); the barrel re-exports `escapeHtml` and `renderBinderDocumentStyles`, and the builders import the shared helpers.
+ * Moved verbatim out of `src/domain/binderSections.ts` (R10(a), fifth file); the barrel re-exports `escapeHtml` and `renderBinderDocumentStyles`, and the section builders import the shared helpers from here.
  */
 
 import { buildPedigreeSubjectGenetics } from '../carrierGenetics';
@@ -402,6 +402,8 @@ export function renderBinderDocumentStyles(palette: ResolvedBinderPalette): stri
     background: #ffffff;
     margin-bottom: 10px;
   }
+  table.ped-table thead { display: table-header-group; }
+  table.ped-table tr { break-inside: avoid; page-break-inside: avoid; }
   table.ped-table th {
     background: #ffffff;
     color: ${palette.primary};
@@ -420,6 +422,8 @@ export function renderBinderDocumentStyles(palette: ResolvedBinderPalette): stri
     font-size: 10px;
     line-height: 1.25;
     word-break: break-word;
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
   td.ped-sire { border-left: 3px solid ${palette.male}; }
   td.ped-dam { border-left: 3px solid ${palette.female}; }
@@ -439,6 +443,8 @@ export function renderBinderDocumentStyles(palette: ResolvedBinderPalette): stri
     font-size: 10.5px;
   }
   table.data-table.compact { font-size: 10px; }
+  table.data-table thead { display: table-header-group; }
+  table.data-table tr, table.data-table th, table.data-table td { break-inside: avoid; page-break-inside: avoid; }
   table.data-table th {
     background: #ffffff;
     color: ${palette.primary};

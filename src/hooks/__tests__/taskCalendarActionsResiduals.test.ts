@@ -16,7 +16,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { WorkspaceSnapshot, WorkspaceTask } from '../../domain/models';
-import { makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
+import { makeEmptySnapshot, makeTask} from '../../domain/__tests__/testFixtures';
 import type { EntityCrudPorts } from '../workspaceStore/entityCrudController';
 import type { TaskCalendarActionsDeps } from '../workspaceStore/useTaskCalendarActions';
 import { useTaskCalendarActions } from '../workspaceStore/useTaskCalendarActions';
@@ -79,26 +79,6 @@ vi.mock('../../app/pedigreeCalendarClient', () => ({
 }));
 
 const TS = '2026-01-15T12:00:00.000Z';
-
-function makeTask(overrides: Partial<WorkspaceTask> = {}): WorkspaceTask {
-  return {
-    id: 'task-1',
-    species: 'Rabbit',
-    title: 'Clean nestbox',
-    category: 'Nestbox',
-    priority: 'Normal',
-    startDateIso: '',
-    dueDateIso: '2026-12-01',
-    linkedAnimalId: '',
-    linkedAnimalName: '',
-    linkedBreedingId: '',
-    completed: false,
-    _rev: 1,
-    createdAt: TS,
-    updatedAt: TS,
-    ...overrides,
-  };
-}
 
 function snapshotWith(calendarSync: Record<string, unknown> = {}): WorkspaceSnapshot {
   return makeEmptySnapshot({

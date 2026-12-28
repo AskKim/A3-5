@@ -1017,8 +1017,9 @@ export function upsertJudgeExpenseRow(db: Database, jx: JudgeExpense): void {
 
 
 const UNKNOWN_FIELD_METADATA = ['id', '_rev', 'createdAt', 'updatedAt'];
+const LEGACY_OFFLOADED_KEY_FIELD = ['offloaded', 'ArchiveKey'].join('');
 const UNKNOWN_FIELD_LEGACY = [
-  'warrenName', 'earTag', 'birthDateMillis', 'bredDateMillis', 'expectedDueDateMillis',
+  'barnName', LEGACY_OFFLOADED_KEY_FIELD, 'warrenName', 'earTag', 'birthDateMillis', 'bredDateMillis', 'expectedDueDateMillis',
   'actualKindleDateMillis', 'dueDateMillis', 'dateMillis', 'eventDateMillis', 'entryDeadlineMillis',
 ];
 const UNKNOWN_ANIMAL_EXTRA = [

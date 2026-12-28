@@ -17,7 +17,7 @@ import { PEDIGREE_SQLITE_SCHEMA } from './sqliteSchema';
 export const SQLITE_SCHEMA_VERSION = 20;
 
 /** Tables the migration-failure rescue streams out, in this order, when no snapshot can be read. */
-const SALVAGE_TABLE_NAMES = ['animals', 'species_profiles'] as const;
+export const SALVAGE_TABLE_NAMES = ['animals', 'species_profiles'] as const;
 
 
 const ALTER_TABLE_ADD_COLUMN_RE =

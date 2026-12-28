@@ -1123,7 +1123,7 @@ export default defineConfig(() => {
                 name: 'storage-sync',
                 // The engine cross-tab lock matches its physical path and `@engine/*` outside `src/engine/`
                 // (V4 B7), so extraction cannot rebuild the storage chunk cycle.
-                test: /[\\/]src[\\/]storage[\\/](?:localSyncChannels|localSyncFolderHandles|cloudAppFolderSyncClientState|browserCachePurge|passphraseCrypto)\.ts$|(?:^|[\\/])@?engine[\\/]storage[\\/]crossTabSync\.ts$/,
+                test: /[\\/]src[\\/]storage[\\/](?:localSyncChannels|localSyncFolderHandles(?:[\\/][A-Za-z0-9]+)?|cloudAppFolderSyncClientState|browserCachePurge|passphraseCrypto)\.ts$|(?:^|[\\/])@?engine[\\/]storage[\\/]crossTabSync\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 13,
               },

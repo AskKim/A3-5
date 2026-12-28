@@ -145,6 +145,7 @@ import {
   loadLedgerEntryReceiptPhotoDataUrlsBatchFromDb,
 } from './webSqlitePhotoReads';
 import {
+  SALVAGE_TABLE_NAMES,
   SQLITE_SCHEMA_VERSION,
   applySchemaMigrations,
   assertDatabaseIsAppBackup,
@@ -159,9 +160,6 @@ import {
 } from './databaseChange';
 
 const SQLITE_WASM_UNAVAILABLE_MESSAGE = 'SQLite WebAssembly engine is not available in this browser.';
-
-/** Tables the migration-failure rescue streams out, in this order, when no snapshot can be read. */
-const SALVAGE_TABLE_NAMES = ['animals', 'species_profiles'] as const;
 
 const purgePrimaryQuotaCaches = async (): Promise<void> => {
   await purgeOpfsTmp().catch(() => null);
@@ -573,7 +571,6 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
         return finalizeSnapshot(seeded);
       }
 
-      // Parallelize SQLite WASM download/compile with IndexedDB / native backing-store reads
       const sqlPromise = createSqlJsStatic();
       const storeReadPromise = (async () => {
         if (this.backingStore) {
@@ -629,7 +626,6 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
         }
         this.db = new this.SQL.Database(savedBytes);
 
-        // Automated pre-upgrade OPFS snapshot before migrating older schema versions
         const prevSchemaVer = readSqliteUserVersion(this.db);
         reportObservedDatabaseUserVersion(prevSchemaVer, SQLITE_SCHEMA_VERSION);
         if (prevSchemaVer > SQLITE_SCHEMA_VERSION) {

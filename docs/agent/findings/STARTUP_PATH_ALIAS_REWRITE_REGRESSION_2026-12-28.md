@@ -4,6 +4,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # Boot rewrite still follows the alias when a path wins — 2026-12-28
 
 **Last-Edited Timestamp:** 2026-12-28
+**Status:** Fixed in commit `6328b6e34` (2026-12-28): `useStartupHydration.ts` restores the path-wins branch, and `startupHydrationArms.test.ts` covers `/herd/?route=dashboard` keeping `/herd/`.
 
 ## PART 1 — FOR HUMANS
 

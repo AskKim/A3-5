@@ -38,7 +38,7 @@ export function parseWorkspaceBackupSettings(
     id: 'workspace_settings',
     workspaceName:
       sanitizeSingleLineText(
-        rawSettings.workspaceName || rawSettings.warrenName,
+        rawSettings.workspaceName || rawSettings.barnName || rawSettings.warrenName,
         160
       ) ||
       fallbackSettings.workspaceName ||
@@ -224,7 +224,7 @@ export function parseWorkspaceBackupSettings(
 
   // A field written by a newer build stays on the settings object, so a save keeps it.
   for (const key of Object.keys(rawSettings)) {
-    if (key in settings || key === '_rev' || key === 'warrenName' || key === '__proto__' || key === 'constructor' || key === 'prototype') continue;
+    if (key in settings || key === '_rev' || key === 'barnName' || key === 'warrenName' || key === '__proto__' || key === 'constructor' || key === 'prototype') continue;
     if (rawSettings[key] !== undefined) (settings as unknown as Record<string, unknown>)[key] = rawSettings[key];
   }
   return settings;
