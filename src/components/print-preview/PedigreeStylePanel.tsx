@@ -400,6 +400,7 @@ export function PedigreeStylePanel(props: PedigreeStylePanelProps) {
               accept="image/png,image/jpeg,image/webp,image/gif"
               onChange={handleUploadPreviewLogo}
               className="sr-only"
+              tabIndex={-1}
               aria-label="Upload breeder logo for pedigree header"
             />
             {effectiveBreederLogoUrl ? (
