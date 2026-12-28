@@ -1,0 +1,16 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+/** A newer copy exists in another tab; this session must reload before it writes. */
+export const NEWER_COPY_IN_ANOTHER_TAB_SENTENCE =
+  'A newer copy of your records was saved in another tab but could not be read here. Reload this tab before editing.';
+
+/** Marks an error whose own sentence the keeper should read instead of the generic save line. */
+export function keeperMessageError(message: string): Error {
+  const error = new Error(message);
+  (error as Error & { keeperMessage?: boolean }).keeperMessage = true;
+  return error;
+}
+

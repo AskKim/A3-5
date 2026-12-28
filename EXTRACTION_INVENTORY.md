@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-24 — header refreshed to the extracted engine and current catalog counts  
 **Target Architecture:** Alpha 3 Three-Layer Modularity (`@engine/*`, `@features/*`, `@app/*`) — baseline lock  
-**Status:** 100% non-test file classification across `src/domain/`, `src/features/`, `src/app/`, `src/storage/`, and `src/utils/`; boot-entry lock verified; zero domain terms in shared/reusable modules; zero component→storage runtime edges; the engine, features and utils now live in `packages/engine/` (extracted to `AskKim/offline-pwa-engine` at `c169fd1`, published as npm `0.1.0-alpha.5`), and they name no domain/app/storage/hooks/components code in sources or tests. The tree it classifies is the one `npx tsx scripts/list-modules.ts --check` renders: 111 framework/non-content modules and 1004 content-specific ones (1115 total), all accounted for here and in `MODULES.md`.
+**Status:** 100% non-test file classification across `src/domain/`, `src/features/`, `src/app/`, `src/storage/`, and `src/utils/`; boot-entry lock verified; zero domain terms in shared/reusable modules; zero component→storage runtime edges; the engine, features and utils now live in `packages/engine/` (extracted to `AskKim/offline-pwa-engine` at `c169fd1`, published as npm `0.1.0-alpha.5`), and they name no domain/app/storage/hooks/components code in sources or tests. The tree it classifies is the one `npx tsx scripts/list-modules.ts --check` renders: 111 framework/non-content modules and 1011 content-specific ones (1122 total), all accounted for here and in `MODULES.md`.
 
 ---
 
@@ -533,6 +533,12 @@ All legacy browser/worker storage modules are classified `pedigree-domain` in Ph
 - `src/storage/imageMetadataStrip.ts` — `pedigree-domain` — Pure byte-level EXIF/XMP/polyglot metadata strippers shared by the image optimizer and its tests.
 - `src/storage/webImageOptimizer.ts` — `pedigree-domain` — Offscreen/Canvas WebP/JPEG image compressor.
 - `src/storage/webSqliteAdapter.ts` — `pedigree-domain` — Alpha 2 SQLite WASM + IndexedDB barn database engine with optional `IStorageAdapter` backing store seam for iOS `WKWebView`.
+- `src/storage/webSqliteAdapter/shared.ts` — `pedigree-domain` — Shared message strings and helpers for the adapter's concern mixins.
+- `src/storage/webSqliteAdapter/recoverySync.ts` — `pedigree-domain` — Persisted-store write-epoch sync and backup snapshot recovery mixin.
+- `src/storage/webSqliteAdapter/diskPersistence.ts` — `pedigree-domain` — Disk write, mirror fallback and salvage streaming mixin.
+- `src/storage/webSqliteAdapter/loads.ts` — `pedigree-domain` — Snapshot, photo and pedigree-neighborhood load mixin.
+- `src/storage/webSqliteAdapter/snapshotReplacement.ts` — `pedigree-domain` — Snapshot replacement and newer-database write guard mixin.
+- `src/storage/webSqliteAdapter/rawBytes.ts` — `pedigree-domain` — Raw SQLite byte export/import and connection reset mixin.
 - `src/storage/webSqliteEntityWrites.ts` — `pedigree-domain` — The abstract base class for the adapter's entity writes: every `save*`/`delete*` method, the shared write helpers and the fallback snapshot mergers (IMP-555).
 - `src/storage/webSqliteSchema.ts` — `pedigree-domain` — The schema version, the forward-only `ALTER TABLE ... ADD COLUMN` ladder, `applySchemaMigrations`, `readSqliteUserVersion` and the newer-build guard, re-exported through the adapter (IMP-552).
 - `src/storage/webSqliteRuntime.ts` — `pedigree-domain` — The memoized lazy `sql.js` runtime and WASM URL loader the adapter opens on its first storage call (IMP-552).
@@ -612,7 +618,7 @@ here so the inventory keeps matching the tree without rewriting the sections abo
 
 ### 8.2 `src/storage/` split (`pedigree-domain`, browser implementation)
 
-`webSqliteAdapter.ts` now delegates to ten modules that carry no UI concerns of their own:
+`webSqliteAdapter.ts` now delegates to ten modules that carry no UI concerns of their own, and its remaining class concerns live in six modules under `webSqliteAdapter/` (`shared.ts`, `recoverySync.ts`, `diskPersistence.ts`, `loads.ts`, `snapshotReplacement.ts`, `rawBytes.ts`):
 `sqliteSchema.ts` (canonical DDL, shared with the native wrappers), `sqliteIdbPersistence.ts`
 (persistence, quota recovery, cache cleanup), `sqliteRowMappers.ts` (row → domain),
 `sqliteSnapshotReaders.ts` (SELECTs + snapshot assembly), `sqliteRowWriters.ts` (domain → row),
