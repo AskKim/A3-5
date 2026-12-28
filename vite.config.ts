@@ -834,6 +834,8 @@ export default defineConfig(() => {
             // `import()` when Compare 2 Photos is pressed, so it stays out of the precache and is
             // fetched on first use; the gallery shows a plain message if that first load is offline.
             'assets/PhotoCompareDialog-*.js',
+            // The PDF action loader is reached only through dynamic `import()` when a PDF export is pressed, so it stays out of the precache and is fetched on first use.
+            'assets/pedigreePdfActions-*.js',
             // The Admin Simulate errors page is a dev-preview-only test tool, loaded lazily from
             // AdminScreen and never part of a keeper build. It is precached so the screen opens
             // cold offline in the dev preview; a keeper build omits the chunk whole.

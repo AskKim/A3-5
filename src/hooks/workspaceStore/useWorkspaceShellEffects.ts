@@ -67,32 +67,11 @@ export function useWorkspaceShellEffects(deps: WorkspaceShellEffectsDeps): void 
     }
     void import('../../storage/displayPrefsStorage').then((prefsModule) => {
       if (cancelled) return;
-      const applyDisplayAndChrome = () => {
-        const displayPrefs = prefsModule.readDisplayPrefs();
-        if (snapshot) {
-          // Pause `.dark` while Barn Sunlight is ON so `dark:*` utilities never paint pale ink on white paper.
-          root.classList.toggle(
-            'dark',
-            snapshot.settings.themeMode === 'dark' && !displayPrefs.barnSunlight
-          );
-          // Restore the mode's theme-color first; applyDisplayPrefsToDocument overrides to white when Sunlight is ON.
-          syncThemeColorMeta(snapshot.settings.themeMode);
-        } else if (displayPrefs.barnSunlight) {
-          root.classList.remove('dark');
-        }
-        prefsModule.applyDisplayPrefsToDocument(displayPrefs, document);
-      };
-      applyDisplayAndChrome();
-      const prefsKey = prefsModule.getScopedDisplayPrefsStorageKey();
-      const handleStorage = (event: StorageEvent) => {
-        if (event.key === null || event.key === prefsKey) applyDisplayAndChrome();
-      };
-      window.addEventListener(prefsModule.DISPLAY_PREFS_CHANGE_EVENT, applyDisplayAndChrome);
-      window.addEventListener('storage', handleStorage);
-      removeListeners = () => {
-        window.removeEventListener(prefsModule.DISPLAY_PREFS_CHANGE_EVENT, applyDisplayAndChrome);
-        window.removeEventListener('storage', handleStorage);
-      };
+      removeListeners = prefsModule.bindDisplayPrefsToDocument(
+        root,
+        snapshot ? snapshot.settings.themeMode : null,
+        syncThemeColorMeta
+      );
     });
     return () => {
       cancelled = true;

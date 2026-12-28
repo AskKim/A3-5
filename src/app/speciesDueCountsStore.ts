@@ -13,33 +13,21 @@
 
 import type { SpeciesDueSummary } from '../domain/speciesDueCounts';
 
-const EMPTY_COUNTS: Readonly<Record<string, SpeciesDueSummary>> = Object.freeze({});
-
-let currentCounts: Readonly<Record<string, SpeciesDueSummary>> = EMPTY_COUNTS;
+type DueMap = Readonly<Record<string, SpeciesDueSummary>>;
+const EMPTY: DueMap = Object.freeze({});
+let current: DueMap = EMPTY;
 const listeners = new Set<() => void>();
 
-function areDueCountMapsEqual(
-  a: Readonly<Record<string, SpeciesDueSummary>>,
-  b: Readonly<Record<string, SpeciesDueSummary>>
-): boolean {
+const same = (a: DueMap, b: DueMap) => {
   if (a === b) return true;
-  const aKeys = Object.keys(a);
-  const bKeys = Object.keys(b);
-  if (aKeys.length !== bKeys.length) return false;
-  for (const key of aKeys) {
-    const left = a[key];
-    const right = b[key];
-    if (
-      !right ||
-      left.dueToday !== right.dueToday ||
-      left.overdue !== right.overdue ||
-      left.totalAttention !== right.totalAttention
-    ) {
-      return false;
-    }
-  }
-  return true;
-}
+  const keys = Object.keys(a);
+  if (keys.length !== Object.keys(b).length) return false;
+  return keys.every((k) => {
+    const l = a[k];
+    const r = b[k];
+    return !!r && l.dueToday === r.dueToday && l.overdue === r.overdue && l.totalAttention === r.totalAttention;
+  });
+};
 
 export function subscribeSpeciesDueCounts(listener: () => void): () => void {
   listeners.add(listener);
@@ -49,21 +37,19 @@ export function subscribeSpeciesDueCounts(listener: () => void): () => void {
 }
 
 /** Current memoized counts map; stable reference until values actually change. */
-export function getSpeciesDueCounts(): Readonly<Record<string, SpeciesDueSummary>> {
-  return currentCounts;
+export function getSpeciesDueCounts(): DueMap {
+  return current;
 }
 
 /** Publishes updated per-species due counts only when a count changed. */
-export function publishSpeciesDueCounts(
-  next: Readonly<Record<string, SpeciesDueSummary>>
-): void {
-  if (areDueCountMapsEqual(currentCounts, next)) return;
-  currentCounts = Object.keys(next).length === 0 ? EMPTY_COUNTS : next;
-  for (const listener of listeners) listener();
+export function publishSpeciesDueCounts(next: DueMap): void {
+  if (same(current, next)) return;
+  current = Object.keys(next).length === 0 ? EMPTY : next;
+  listeners.forEach((l) => l());
 }
 
 /** Resets the store to empty. Test seam so one test cannot leak into the next. */
 export function resetSpeciesDueCountsForTests(): void {
-  currentCounts = EMPTY_COUNTS;
+  current = EMPTY;
   listeners.clear();
 }

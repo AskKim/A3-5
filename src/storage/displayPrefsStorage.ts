@@ -107,3 +107,32 @@ export function updateDisplayPrefs(
   }
   return next;
 }
+
+/** Applies saved display preferences and keeps them in step with other tabs; returns the cleanup. */
+export function bindDisplayPrefsToDocument(
+  root: HTMLElement,
+  themeMode: 'light' | 'dark' | null,
+  syncThemeColorMeta: (mode: 'light' | 'dark') => void
+): () => void {
+  const apply = () => {
+    const prefs = readDisplayPrefs();
+    if (themeMode) {
+      root.classList.toggle('dark', themeMode === 'dark' && !prefs.barnSunlight);
+      syncThemeColorMeta(themeMode);
+    } else if (prefs.barnSunlight) {
+      root.classList.remove('dark');
+    }
+    applyDisplayPrefsToDocument(prefs, document);
+  };
+  apply();
+  const prefsKey = getScopedDisplayPrefsStorageKey();
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === null || event.key === prefsKey) apply();
+  };
+  window.addEventListener(DISPLAY_PREFS_CHANGE_EVENT, apply);
+  window.addEventListener('storage', onStorage);
+  return () => {
+    window.removeEventListener(DISPLAY_PREFS_CHANGE_EVENT, apply);
+    window.removeEventListener('storage', onStorage);
+  };
+}

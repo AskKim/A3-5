@@ -13,6 +13,5 @@
 export const QUICK_JUMP_OPEN_EVENT = 'pedigree:open-quick-jump';
 
 export function requestQuickJumpOpen(): void {
-  if (typeof window === 'undefined') return;
-  window.dispatchEvent(new CustomEvent(QUICK_JUMP_OPEN_EVENT));
+  globalThis.window?.dispatchEvent(new CustomEvent(QUICK_JUMP_OPEN_EVENT));
 }
