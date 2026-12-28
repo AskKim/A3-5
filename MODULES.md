@@ -7,13 +7,13 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1275
+- **Total Non-Test Source Modules:** 1280
 - **Reusable Framework (non-content-specific):** 112 (8.8%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 20
-- **Content-Specific Modules:** 1163 (91.2%)
-  - Domain Engines (`src/domain/`): 324
+- **Content-Specific Modules:** 1168 (91.3%)
+  - Domain Engines (`src/domain/`): 329
   - App Composition & Configs (`src/app/`): 67
   - Storage Adapters & Workers (`src/storage/`): 101
   - Native Bridge (`src/native/`): 4
@@ -165,9 +165,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1163)
+## 2. Content-Specific Modules (1168)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (324)
+### Domain Engines & Compatibility Facades (`src/domain/`) (329)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -251,6 +251,11 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/displayPrefs.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/duplicateAnimalHint.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/economicsLedger.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/economicsLedger/feed.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/economicsLedger/margins.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/economicsLedger/output.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/economicsLedger/shared.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/economicsLedger/summaries.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/eLegFilters.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/encryptedExport.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/engineNamePolicy.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
