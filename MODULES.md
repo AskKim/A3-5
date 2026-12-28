@@ -7,13 +7,13 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1100
+- **Total Non-Test Source Modules:** 1095
 - **Reusable Framework (non-content-specific):** 111 (10.1%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 19
-- **Content-Specific Modules:** 989 (89.9%)
-  - Domain Engines (`src/domain/`): 252
+- **Content-Specific Modules:** 984 (89.9%)
+  - Domain Engines (`src/domain/`): 247
   - App Composition & Configs (`src/app/`): 65
   - Storage Adapters & Workers (`src/storage/`): 58
   - Native Bridge (`src/native/`): 1
@@ -164,9 +164,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (989)
+## 2. Content-Specific Modules (984)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (252)
+### Domain Engines & Compatibility Facades (`src/domain/`) (247)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -246,11 +246,6 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/handoverPack.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/healthReference.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/humanAttentionRegister.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/humanAttentionRegister/callsOther.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/humanAttentionRegister/callsScreens.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/humanAttentionRegister/releaseAndSecrets.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/humanAttentionRegister/screensAndDevices.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/humanAttentionRegister/unassignedDecisions.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/imageOptimizationSpec.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importedAnimalCompleteness.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/conflictResolver.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
