@@ -20,6 +20,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `snapshotChecksum.ts` | The snapshot fingerprint a restore uses to prove it brought back exactly what was saved. |
 | `backupIntegrity.ts` | The JSON backup seal (`_backupByteLength`, `_backupSha256`) and the exact mismatch refusal and older-file warning sentences. |
 | `dataHealthCheck.ts` | Database inspection and the safe subset of repair that never destroys good records. |
+| `dataHealthFixers.ts` | Turns herd health checks into a calm step-by-step tidy list with plain-English wording, inline quick fixes and pedigree cycle protection. |
 | `moduleCatalog.ts` | Which modules are generic and which are animal-specific; read by the modularity gates. |
 | `bootEntryLocks.ts` | The SHA-256 lock on `src/main.tsx`, `src/App.tsx` and `index.html`, re-pinned only by `npm run relock:boot -- --write`. |
 | `namingPolicy.ts` | The retired-brand rule `verify:naming` applies, including its three exemptions; unit-tested so the gate cannot be widened by accident. |
@@ -48,6 +49,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `formatTags.ts` | Persisted format tags: writers and readers share the canonical `pedigree-*` spelling through one matcher. |
 | `geneticsEngine.ts` | Coat-color gene maths facade re-exporting `genetics/` (`speciesSpecs.ts`, `genotypeParsing.ts`, `alleleInference.ts`, `pairingSimulation.ts`; still marked under development). |
 | `pairingMatrix.ts` | One candidate compared against several partners. |
+| `geneticGoalFinder.ts` | Ranks active male × female pairings to work backward from a target coat variety, COI limit and carrier-free filter. |
 | `breedingCalendar.ts` | Breeding dates, moon phases, holidays and seasonal markers. |
 | `breedingRestWindow.ts` | A species' minimum breeding rest window (14, 21 or 30 days) and the soft advisory status under the dam picker when logging a pairing. |
 | `pairingLabel.ts` | One "Dam × Sire" name for every screen that prints a pairing, with "Unknown Sire" when the father was never recorded. |
@@ -64,18 +66,22 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `benchSession.ts` | Keeps the Bench walk-through checkmarks and "Repeat last" template saved across reloads per species, and computes weight changes since the previous weigh-in. |
 | `bodyConditionScale.ts` | Body-condition score scale labels: new scores 1–9, old untagged scores 1–5, the quiet old-scale note, and formatting that never renumbers a stored value. |
 | `animalConflicts.ts` | Import clashes — duplicate tattoos, contradictory records — flagged instead of overwritten. |
+| `duplicateAnimalHint.ts` | Checks whether a new animal's name or ear/tattoo ID looks like an animal already in the records. |
 | `litterKitCount.ts` | One rule for how many kit records a litter holds, the missing-kit prompt, and counting Deceased litter records. |
 | `cloneLittermateDraft.ts` | Builds a clean next-littermate form draft that keeps shared litter fields — species, breed, variety, birth date, sire, dam, cage, breeder — and clears unique identity fields. |
+| `litterNameThemes.ts` | Optional offline litter naming themes — pool, letter and custom — for naming a litter. |
 | `animalUsage.ts` | Every place an animal is used — breedings, pedigrees, litters, shows, care records, photos — counted exactly before a delete, plus the stub left in its place so no pedigree breaks. |
 | `breedSpelling.ts` | One herd, one spelling per breed key: adopts the herd's existing spelling for the same trimmed-lowercase breed text on save, without adding an alias table. |
 | `speciesMigration.ts` | Moving animals and linked records between species. |
 | `speciesMemo.ts` | Per-species scratch-pad tidying and formatting. |
+| `memoTemplates.ts` | Ready-made plain-text templates for each species memo pad, plus the helper that pins a short safe preview to that species' dashboard. |
 
 ## Herd, housing and daily work
 
 | File | Owns |
 | --- | --- |
 | `facilityBoard.ts` | Cages, hutches and pastures grouped by barn row, with occupancy. |
+| `growoutSpaceCalc.ts` | Calculates separate male, female and unknown-sex growout pen counts so known males and females are never planned in the same pen. |
 | `journal.ts` | Private, date-organised journal entries. |
 | `alerts.ts` | Which alerts a species shows: overdue breedings, low feed, chores due. |
 | `bulkHerdUpdates.ts` | Exact field changes for the bulk herd actions — assign a cage, set a status or the For Sale flag, and log one care or weight entry — so a batch update changes only what the keeper chose. |
@@ -90,6 +96,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `growthAnalytics.ts` | Weight gain, comparative weights and litter survival. |
 | `feedInventory.ts` | Feed stock, lot numbers read from a tag photo, expiry clearing. |
 | `feedManufacturerDirectory.ts` | An on-device feed-manufacturer contact directory for recalls. |
+| `feedRecallImpact.ts` | Builds feed batch recall exposure impact summaries, tracing every linked cage, litter, animal and buyer by feed batch id even when the lot number is blank. |
 | `healthReference.ts` | Health reading links, the vet-PDF folder pointer and its backup reminder. |
 | `healthReference/vetDocsFolder.ts` | Vet PDF folder metadata normalization and PDF list filtering; moved out of `healthReference.ts`. |
 | `healthReference/vetDocsReminder.ts` | The external vet PDF backup reminder schedule and messages; moved out of `healthReference.ts`. |
@@ -187,6 +194,9 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `showDocuments.ts` | Show entry forms and remark cards. |
 | `showResults.ts` | Show results, awards and grand-championship progress. |
 | `showsTransfer.ts` | Show JSON export/import file: kind, version, dated filename, and an import plan reporting rows read and rows added through the shared backup show parser. |
+| `eLegFilters.ts` | Filter and attachment-integrity checks for the E-Legs screen ("All", "Missing Photo", "Missing Cert #"), evaluated strictly per leg. |
+| `syncAndExports/thermalLabelPresetTypes.ts` | The names of the ready-made thermal cage card presets, shared so the card builder and the preset list do not import each other. |
+| `syncAndExports/thermalLabelPresets.ts` | Ready-made layout presets for thermal cage cards — big print for quick barn reads, QR barn cards and show carrier tags. |
 
 ## Money, people and fiber
 
@@ -215,6 +225,8 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `themePalettePrint.ts` | Fixed pedigree print preset colours. |
 | `styleTokens.ts` | Shared pixel breakpoints and media-query strings for the app and generated pages (audit 93). |
 | `displayPrefs.ts` | Local display preferences that change how screens look without changing saved records, including the Privacy Blur mask for screenshots and screen shares. |
+| `dashboardPresets.ts` | Saved dashboard layout presets ("Daily Chores", "Show Season", "Minimal") that temporarily hide quiet hub blocks without deleting records or changing block order. |
+| `dashboardQuickActions.ts` | Settings and slot-swapping logic for the 4-button quick-action thumb bar on the species dashboard. |
 | `upgradeGate.ts` | Evaluating the published version/status manifests before an update installs. |
 | `sampleData.ts` | Example animals for trying the app safely. |
 | `sampleData/buildFullPredefinedSampleSnapshot.ts` | Builds the starting workspace snapshot filled with example data for every predefined species. |
