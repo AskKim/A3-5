@@ -85,6 +85,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `healthReference/vetDocsReminder.ts` | The external vet PDF backup reminder schedule and messages; moved out of `healthReference.ts`. |
 | `healthReference/wikiReferences.ts` | Curated health reading links, with filtering and per-species matching; moved out of `healthReference.ts`. |
 | `healthReference/wikiSources.ts` | Built-in health wiki source policy — restricted and preferred source catalogs, plus the domain, URL and language rules that match them; moved out of `healthReference.ts`. |
+| `vetVisitPacket.ts` | Builds a one-page Veterinary Visit Packet from records the app already holds — signalment, age, body condition score, recent weights, active withdrawal holds and the last 14 days of care notes; missing fields print "Not recorded". |
 
 ## Backups, sync and storage policy
 
@@ -105,10 +106,16 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `archiveInspector.ts` | Dry-run inspection of a backup before a restore. |
 | `encryptedExport.ts` | Password-protected export envelopes. |
 | `workspaceBackupParsing.ts` | Readers that normalize a JSON backup one entity family at a time; `syncAndExports.ts` keeps the entry point. |
+| `workspaceBackupParsing/clientRegisters.ts` | Reads client contacts, waitlist entries and animal reservations from a backup; moved out of `workspaceBackupParsing.ts`. |
+| `workspaceBackupParsing/speciesProfiles.ts` | Reads the species profile list from a backup, or the shipped presets when none exist; moved out of `workspaceBackupParsing.ts`. |
 | `workspaceBackupHeader.ts` | Checks a JSON backup's envelope — size, JSON syntax, format tag, schema version and a known root collection — before the full backup reader loads. |
 | `syncAndExports.ts` | Multi-device merging and the export formats. |
 | `syncAndExports/backupEnvelope.ts` | Builds the JSON backup envelope, strips sample data and streams backup chunks; moved out of `syncAndExports.ts`. |
 | `syncAndExports/backupFileNames.ts` | Builds the clean, timestamped names for backup files; moved out of `syncAndExports.ts`. |
+| `syncAndExports/parseBackup.ts` | Reads a JSON backup into a workspace snapshot and reports its schema stamp; moved out of `syncAndExports.ts`. |
+| `syncAndExports/platformImport.ts` | Counts what one platform import added and writes the sentence a keeper reads; moved out of `syncAndExports.ts`. |
+| `syncAndExports/singleAnimalTransfer.ts` | Builds the single-animal transfer file; moved out of `syncAndExports.ts`. |
+| `syncAndExports/speciesBackup.ts` | Species backup reasons and the transfer-file memo move helper; moved out of `syncAndExports.ts`. |
 | `syncExportBuilders.ts` | Pure HTML formal pedigree and blank-template export builders extracted from `syncAndExports.ts`. |
 | `syncOutbox.ts` | The pending-change queue and field-level collision settlement. |
 | `breedingPairingEdit.ts` | Edit an existing pairing: update the same record, recompute due date and COI, and reconcile pending linked chores without duplicates. Loaded on demand through the existing `syncAndExports` chunk. |

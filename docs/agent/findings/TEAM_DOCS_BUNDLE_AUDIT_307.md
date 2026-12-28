@@ -1,5 +1,17 @@
 # Team docs bundle audit (307)
 
+## PART 1 — FOR HUMANS
+
+Audit of how the Admin pages and the team markdown reach the browser. The six Admin pages in
+`src/app/adminDocs/` are not imported by app source: three load at build time into the lazy Admin
+chunk, and three are not bundled at all. Team markdown is served as plain files and fetched only
+when a file is opened. No doc text reaches the main bundle or the boot path.
+
+No source change was made. The keeper build stayed the same: main bundle 340 KiB, precache 121
+entries / 4407.96 KiB.
+
+## PART 2 — FOR AI / DEVELOPERS
+
 Audit of how `src/app/adminDocs/` pages and the team markdown reach the browser.
 
 ## Findings
