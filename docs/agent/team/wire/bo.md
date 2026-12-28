@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-28 13:12 CST — bo
+
+- Did: Checked public/404.html and public/sitemap.xml on A3-5 main and confirmed the requested state already holds: the 404 onward link carries location.search and location.hash from the inline script while keeping the no-redirect design and the visible text unchanged, and the sitemap comment states Eighteen indexable URLs for 18 <url> entries with no URL changed. No further edit to either public file was needed; the fix came from commit 2b234f2cf, and this wire entry is the only change in this branch.
+- Ref: Checks confirmed: npm run verify:gates PASS. URL count: 18. No app code, prompt, AGENTS.md, deploy file, report file or findings file changed.
+- Do not repeat: Nothing; no follow-up needed.
+
 ### 2026-12-28 12:52 CST — bo
 
 - Did: Confirmed the Settings privacy link in src/components/SettingsAndSyncScreen.tsx stays a plain div inside main with no footer role, so the App shell keeps the one contentinfo footer outside main; added regression assertions to src/components/__tests__/privacyLinks.render.test.tsx that the Settings privacy link has no footer ancestor and the screen adds no contentinfo landmark. No other screen, styling, palette colour or aria-sort changed; no report page or findings file added.
