@@ -30,7 +30,7 @@ import { usePedigreeLookup } from './usePedigreeLookup';
 import { useSnapshotReload } from './useSnapshotReload';
 import { createSliceRestorePorts, type SliceRestorePorts } from './slicePorts';
 
-export interface UseWorkspaceStoreDataAccessDeps {
+interface UseWorkspaceStoreDataAccessDeps {
   snapshot: WorkspaceSnapshot | null;
   localLastBackupMeta: LastBackupMeta | null;
   localSnoozedUntilMs: number;
