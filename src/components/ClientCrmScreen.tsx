@@ -199,6 +199,7 @@ export function ClientCrmScreen({
   const openEditClientModal = (c: ClientContact) => {
     setClientDraft({
       id: c.id,
+      ...(c._rev !== undefined ? { _rev: c._rev } : {}),
       fullName: c.fullName,
       ranchOrHerdName: c.ranchOrHerdName,
       email: c.email,
@@ -243,6 +244,7 @@ export function ClientCrmScreen({
     setCrmFormError(null);
     setWaitlistDraft({
       id: w.id,
+      ...(w._rev !== undefined ? { _rev: w._rev } : {}),
       clientId: w.clientId,
       clientName: w.clientName,
       priorityRank: String(w.priorityRank || 1),
@@ -325,6 +327,7 @@ export function ClientCrmScreen({
     setCrmFormError(null);
     setReservationDraft({
       id: r.id,
+      ...(r._rev !== undefined ? { _rev: r._rev } : {}),
       agreementNumber: r.agreementNumber,
       clientId: r.clientId,
       clientName: r.clientName,
@@ -360,6 +363,7 @@ export function ClientCrmScreen({
         .filter(Boolean);
       const savedId = await onSaveClient({
         id: clientDraft.id,
+        ...(clientDraft._rev !== undefined ? { _rev: clientDraft._rev } : {}),
         species: speciesName,
         fullName: clientDraft.fullName,
         ranchOrHerdName: clientDraft.ranchOrHerdName,
@@ -391,6 +395,7 @@ export function ClientCrmScreen({
       const maxBudgetCents = parseInputToCents(waitlistDraft.maxBudget);
       const savedId = await onSaveWaitlistEntry({
         id: waitlistDraft.id,
+        ...(waitlistDraft._rev !== undefined ? { _rev: waitlistDraft._rev } : {}),
         species: speciesName,
         clientId: waitlistDraft.clientId,
         clientName: waitlistDraft.clientName,
@@ -429,6 +434,7 @@ export function ClientCrmScreen({
       setCrmFormError(null);
       const savedId = await onSaveReservation({
         id: reservationDraft.id,
+        ...(reservationDraft._rev !== undefined ? { _rev: reservationDraft._rev } : {}),
         species: speciesName,
         agreementNumber: reservationDraft.agreementNumber,
         clientId: reservationDraft.clientId,

@@ -12,6 +12,7 @@ import type { JournalEntry, JournalColorCategory, JournalStarRating } from '../.
 
 export interface JournalEditorState {
   id?: string;
+  _rev?: number;
   entryDateIso: string | null;
   title: string;
   body: string;
@@ -39,6 +40,7 @@ export function makeEmptyEditorState(): JournalEditorState {
 export function entryToEditorState(entry: JournalEntry): JournalEditorState {
   return {
     id: entry.id,
+    ...(entry._rev !== undefined ? { _rev: entry._rev } : {}),
     entryDateIso: entry.entryDateIso,
     title: entry.title,
     body: entry.body,

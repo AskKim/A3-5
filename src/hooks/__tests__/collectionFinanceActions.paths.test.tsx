@@ -13,7 +13,7 @@
 
 import { renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import type { ProcessingLog, YouthProjectBook } from '../../domain/models';
+import type { LedgerEntry, ProcessingLog, YouthProjectBook } from '../../domain/models';
 import { makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
 import { BoundedPhotoDataCache } from '../../storage/photoHydration';
 import type { EntityCrudPorts } from '../workspaceStore/entityCrudController';
@@ -23,6 +23,7 @@ import { useCollectionFinanceActions } from '../workspaceStore/collectionFinance
 const TS = '2026-03-01T12:00:00.000Z';
 
 type AdapterPort = NonNullable<CollectionActionsDeps['adapterRef']['current']>;
+type LedgerDraft = Omit<LedgerEntry, 'id' | 'createdAt' | 'updatedAt'>;
 type ProcessingDraft = Omit<ProcessingLog, 'id' | 'createdAt' | 'updatedAt'>;
 type YouthDraft = Omit<YouthProjectBook, 'id' | 'createdAt' | 'updatedAt'>;
 
@@ -64,8 +65,11 @@ const youthDraft = (overrides: Partial<YouthDraft> = {}): YouthDraft => ({
   ...overrides,
 });
 
-function makeHarness(fail?: keyof AdapterPort) {
-  const snapshot = makeEmptySnapshot();
+function makeHarness(
+  fail?: keyof AdapterPort,
+  overrides: Partial<ReturnType<typeof makeEmptySnapshot>> = {}
+) {
+  const snapshot = makeEmptySnapshot(overrides);
   const snapshotRef = { current: snapshot };
   const persist = (method: keyof AdapterPort) =>
     vi.fn(async () => {
@@ -123,6 +127,31 @@ function makeHarness(fail?: keyof AdapterPort) {
 }
 
 describe('useCollectionFinanceActions path coverage', () => {
+  it('refuses stale and deleted finance records without writing', async () => {
+    const h = makeHarness(undefined, {
+      ledgerEntries: [{ id: 'ledger-1', _rev: 2 } as LedgerEntry],
+      processingLogs: [{ id: 'log-1', _rev: 2 } as ProcessingLog],
+      youthProjectBooks: [{ id: 'book-1', _rev: 2 } as YouthProjectBook],
+    });
+
+    await expect(
+      h.actions.saveLedgerEntry({ id: 'ledger-1', _rev: 1 } as unknown as LedgerDraft)
+    ).resolves.toBe(false);
+    await expect(
+      h.actions.saveProcessingLog({ ...processingDraft(), id: 'log-1', _rev: 1 })
+    ).resolves.toBe(false);
+    await expect(
+      h.actions.saveYouthProjectBook({ ...youthDraft(), id: 'book-1', _rev: 1 })
+    ).resolves.toBe(false);
+    await expect(
+      h.actions.saveLedgerEntry({ id: 'deleted-ledger', _rev: 1 } as unknown as LedgerDraft)
+    ).resolves.toBe(false);
+
+    expect(h.notify).toHaveBeenCalledWith(
+      'Not saved: this record changed in another tab. Reload and try again.'
+    );
+  });
+
   it('reads the previous row when updating existing finance records', async () => {
     const h = makeHarness();
 

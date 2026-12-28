@@ -211,6 +211,7 @@ export function JournalScreen({
     const res = await submitLock.runLocked(async () => {
       const saved = await onSaveJournalEntry({
         ...(editor.id ? { id: editor.id } : {}),
+        ...(editor._rev !== undefined ? { _rev: editor._rev } : {}),
         species: speciesProfile.name,
         entryDateIso: editor.entryDateIso || todayDateIso(),
         title: cleanTitle || 'Journal Entry',

@@ -86,8 +86,11 @@ const expenseDraft = (overrides: Partial<JudgeExpenseDraft> = {}): JudgeExpenseD
   ...overrides,
 });
 
-function makeHarness(fail?: keyof AdapterPort) {
-  const snapshot = makeEmptySnapshot();
+function makeHarness(
+  fail?: keyof AdapterPort,
+  overrides: Partial<ReturnType<typeof makeEmptySnapshot>> = {}
+) {
+  const snapshot = makeEmptySnapshot(overrides);
   const snapshotRef = { current: snapshot };
   const persist = (method: keyof AdapterPort) =>
     vi.fn(async () => {
@@ -145,6 +148,31 @@ function makeHarness(fail?: keyof AdapterPort) {
 }
 
 describe('useCollectionJudgeNotebookActions path coverage', () => {
+  it('refuses stale and deleted judge notebook records without writing', async () => {
+    const h = makeHarness(undefined, {
+      judgeClubs: [{ id: 'club-1', _rev: 2 } as JudgeClubContact],
+      judgeAssignments: [{ id: 'assign-1', _rev: 2 } as JudgeAssignment],
+      judgeExpenses: [{ id: 'expense-1', _rev: 2 } as JudgeExpense],
+    });
+
+    await expect(
+      h.actions.saveJudgeClub({ ...clubDraft(), id: 'club-1', _rev: 1 })
+    ).resolves.toBeNull();
+    await expect(
+      h.actions.saveJudgeAssignment({ ...assignmentDraft(), id: 'assign-1', _rev: 1 })
+    ).resolves.toBeNull();
+    await expect(
+      h.actions.saveJudgeExpense({ ...expenseDraft(), id: 'expense-1', _rev: 1 })
+    ).resolves.toBeNull();
+    await expect(
+      h.actions.saveJudgeClub({ ...clubDraft(), id: 'deleted-club', _rev: 1 })
+    ).resolves.toBeNull();
+
+    expect(h.notify).toHaveBeenCalledWith(
+      'Not saved: this record changed in another tab. Reload and try again.'
+    );
+  });
+
   it('reads the previous row when updating existing judge records', async () => {
     const h = makeHarness();
 

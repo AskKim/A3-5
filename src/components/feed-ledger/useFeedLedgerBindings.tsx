@@ -411,6 +411,7 @@ export function useFeedLedgerBindings({
 
       const ok = await onSaveFeedBatch({
         id: batchDraft.id,
+        ...(batchDraft._rev !== undefined ? { _rev: batchDraft._rev } : {}),
         species: speciesProfile.name,
         brand: batchDraft.brand.trim(),
         productName: batchDraft.productName.trim(),

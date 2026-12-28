@@ -121,6 +121,7 @@ export function ShowsScreen({
   const addShowButtonRef = useRef<HTMLButtonElement>(null);
   const [showEditorOpen, setShowEditorOpen] = useState(false);
   const [editingShowId, setEditingShowId] = useState<string | null>(null);
+  const [editingShowRev, setEditingShowRev] = useState<number | undefined>(undefined);
   const showSubmitLock = useAsyncSubmitLock({ postSettleCooldownMs: 250 });
 
   // Show & Results modal state
@@ -191,6 +192,7 @@ export function ShowsScreen({
 
   const openNewShowEditor = () => {
     setEditingShowId(null);
+    setEditingShowRev(undefined);
     setShowName('');
     setShowLocation('');
     setShowSanction(SHOW_SANCTIONS[0]);
@@ -209,6 +211,7 @@ export function ShowsScreen({
 
   const openEditShowEditor = (show: ShowEvent) => {
     setEditingShowId(show.id);
+    setEditingShowRev(show._rev);
     setShowName(show.name);
     setShowLocation(show.location || '');
     setShowSanction(show.sanctioningBody || SHOW_SANCTIONS[0]);
@@ -470,7 +473,12 @@ export function ShowsScreen({
         .filter((r): r is ShowAnimalResult => Boolean(r));
       const cleanResults = normalizeShowResults(rawResults, { dropEmpty: true });
       const saved = await onSaveShow({
-        ...(editingShowId ? { id: editingShowId } : {}),
+        ...(editingShowId
+          ? {
+              id: editingShowId,
+              ...(editingShowRev !== undefined ? { _rev: editingShowRev } : {}),
+            }
+          : {}),
         species: speciesProfile.name,
         name: showName.trim(),
         location: showLocation.trim(),
@@ -483,6 +491,7 @@ export function ShowsScreen({
       });
       if (saved !== false) {
         setEditingShowId(null);
+        setEditingShowRev(undefined);
         setShowName('');
         setShowLocation('');
         setShowNotes('');

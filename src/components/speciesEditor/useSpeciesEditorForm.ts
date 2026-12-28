@@ -348,6 +348,7 @@ export function useSpeciesEditorForm({
 
       const saved = await onSave({
         id: initialProfile?.id || `species-${slug || generateUuid()}`,
+        _rev: initialProfile?._rev,
         sortOrder: initialProfile?.sortOrder,
         name: cleanName,
         defaultAnimalPrefix: defaultAnimalPrefix.trim(),
