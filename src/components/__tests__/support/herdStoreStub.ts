@@ -40,6 +40,7 @@ export function buildHerdStoreStub(
     requestedHerdConflictNonce: 0,
     resetDatabaseConnection: vi.fn(async () => undefined),
     restoreAnimalConflictAlert: vi.fn(),
+    restoreAnimalsForUndo: vi.fn(async () => ({ ok: true })),
     restoreColdStoreBundle: vi.fn(async () => undefined),
     saveAnimal: vi.fn(async () => null),
     saveSpeciesProfile: vi.fn(async () => true),

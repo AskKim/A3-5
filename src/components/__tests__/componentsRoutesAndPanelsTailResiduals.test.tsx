@@ -203,6 +203,26 @@ const judgeProps = (overrides: Partial<JudgeShowsTabProps> = {}): JudgeShowsTabP
     runKeyLocked: async (_key: string, fn: () => unknown) => ({ skipped: false, value: await fn() }),
   } as unknown as JudgeShowsTabProps['actionLock'],
   activeTab: 'assignments',
+  quickFilterCounts: { all: 1, pendingContract: 0, unpaidFee: 0 },
+  summary: {
+    yearLabel: '2026',
+    totalAssignments: 1,
+    upcomingAssignmentsCount: 0,
+    pendingBidsCount: 0,
+    unsignedContractsCount: 0,
+    completedShowsCount: 0,
+    totalClubsCount: 0,
+    totalMiles: 0,
+    mileageAllowanceCents: 0,
+    grossFeesCents: 0,
+    totalExpensesCents: 0,
+    pendingReimbursementCents: 0,
+    unpaidFeesCents: 0,
+    taxDeductibleExpensesCents: 0,
+    netJudgingEarningsCents: 0,
+  },
+  quickFilterMode: 'all',
+  setQuickFilterMode: vi.fn(),
   bidStatusFilter: 'all',
   confirmDeleteAssignmentId: null,
   contractStatusFilter: 'all',
@@ -288,6 +308,7 @@ describe('HerdBulkActionBar refusals', () => {
       openGrowthCompareForAnimals: vi.fn(),
       openBatchPrintPreview: vi.fn(),
       openStockSheetPreview: vi.fn(),
+      openSaleSheetPreview: vi.fn(),
       onDeleteAnimalsBatch: vi.fn(),
       setCheckedIds: vi.fn(),
       setConfirmBatchDelete: vi.fn(),
@@ -303,6 +324,7 @@ describe('HerdBulkActionBar refusals', () => {
         store={spy as unknown as HerdScreenStore}
         openBatchPrintPreview={spy.openBatchPrintPreview}
         openStockSheetPreview={spy.openStockSheetPreview}
+        openSaleSheetPreview={spy.openSaleSheetPreview}
         onDeleteAnimalsBatch={spy.onDeleteAnimalsBatch}
         setMigrationModalState={spy.setMigrationModalState}
         {...overrides}
@@ -326,11 +348,34 @@ describe('HerdBulkActionBar refusals', () => {
     expect(screen.getByRole('button', { name: /Batch Print \(1\)/ })).toBeTruthy();
   });
 
+  it('enables Sale Sheet for 2 to 8 animals and shows a calm hint above 8', () => {
+    const two = bar({ checkedIds: ['a-1', 'a-2'] });
+    const active = screen.getByRole('button', { name: 'Sale Sheet' }) as HTMLButtonElement;
+    expect(active.disabled).toBe(false);
+    fireEvent.click(active);
+    expect(two.openSaleSheetPreview).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText(/Sale Sheet fits 2 to 8 animals/)).toBeNull();
+    cleanup();
+
+    bar({ checkedIds: ['a-1'] });
+    expect((screen.getByRole('button', { name: 'Sale Sheet' }) as HTMLButtonElement).disabled).toBe(true);
+    cleanup();
+
+    const nine = bar({ checkedIds: Array.from({ length: 9 }, (_, i) => `a-${i}`) });
+    const blocked = screen.getByRole('button', { name: 'Sale Sheet' }) as HTMLButtonElement;
+    expect(blocked.disabled).toBe(true);
+    expect(blocked.getAttribute('aria-describedby')).toBe('sale-sheet-limit-hint');
+    expect(screen.getByText(/Sale Sheet fits 2 to 8 animals/)).toBeTruthy();
+    fireEvent.click(blocked);
+    expect(nine.openSaleSheetPreview).not.toHaveBeenCalled();
+  });
+
   it('hides the growth compare when the workspace has no such action', () => {
     const spy = {
       archiveAnimals: vi.fn(),
       openBatchPrintPreview: vi.fn(),
       openStockSheetPreview: vi.fn(),
+      openSaleSheetPreview: vi.fn(),
     };
     render(
       <HerdBulkActionBar
@@ -342,6 +387,7 @@ describe('HerdBulkActionBar refusals', () => {
         store={spy as unknown as HerdScreenStore}
         openBatchPrintPreview={spy.openBatchPrintPreview}
         openStockSheetPreview={spy.openStockSheetPreview}
+        openSaleSheetPreview={spy.openSaleSheetPreview}
         onDeleteAnimalsBatch={vi.fn()}
         setMigrationModalState={vi.fn()}
       />
@@ -355,7 +401,7 @@ describe('HerdBulkActionBar refusals', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Move to Archived/ }));
 
-    expect(spy.archiveAnimals).toHaveBeenCalledWith(['a-1', 'a-2'], true);
+    expect(spy.archiveAnimals).toHaveBeenCalledWith(['a-1', 'a-2'], true, expect.any(Function));
     expect(spy.setCheckedIds).toHaveBeenCalledWith([]);
     // Otherwise the next selection opens with a red "Confirm Delete" one click away.
     expect(spy.setConfirmBatchDelete).toHaveBeenCalledWith(false);

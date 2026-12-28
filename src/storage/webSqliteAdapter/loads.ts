@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Reads the saved records back from the local database, including animals, photos, receipts and pedigree branches, and uses a fallback copy when the database is not open.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Load seam for `WebSqliteAdapter`: `loadSnapshot` with write-epoch staleness sync and tier photo budget, batched photo and receipt reads, and bounded pedigree neighbourhood and ancestor-existence queries.
  */
 
 import {

@@ -147,6 +147,7 @@ export function FeedLedgerBatchModal({
                     type="file"
                     accept="image/*"
                     capture="environment"
+                    tabIndex={-1}
                     onChange={(e) => void handleTagPhotoSelected(e)}
                     className="sr-only"
                   />

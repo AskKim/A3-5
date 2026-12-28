@@ -24,7 +24,7 @@ import {
 import React from 'react';
 
 // Kept in the existing recovery-modal lazy chunk so the rescue link does not spend boot bytes.
-const DeveloperRescueLink = React.lazy(() =>
+const DeveloperRescueLink = retryableLazy<Record<string, never>>(() =>
   import('./WipedStorageRecoveryModal').then((module) => ({ default: module.DeveloperRescueLink }))
 );
 import type { WorkspaceSnapshot } from '../domain/models';
@@ -42,6 +42,8 @@ import { purgeStaleBrowserCaches } from '../app/ports/webSqliteMaintenance';
 import { runningShellBuildInfo } from '@utils/staleShell';
 import { downloadTextFile, shareBinaryFileOrDownload } from '@utils/webFileActions';
 import { KeeperActionField, readKeeperAction } from '@utils/keeperActionField';
+import { InlineChunkBoundary, retryableLazy } from '@utils/lazyRoute';
+import { routeHrefFor } from '@domain/routePaths';
 
 const SHARE_CANCELLED_MESSAGE = 'Share sheet canceled — no file was saved.';
 const CRASH_RESET_OFFLINE_MESSAGE =
@@ -449,9 +451,24 @@ export class CrashErrorBoundary extends React.Component<
               Clear Cache and Reset
             </button>
           </div>
-          <React.Suspense fallback={null}>
-            <DeveloperRescueLink />
-          </React.Suspense>
+          <InlineChunkBoundary
+            label="the developer rescue links"
+            fallback={() => (
+              <p className="text-xs space-y-1">
+                <a
+                  href={routeHrefFor('development', import.meta.env.BASE_URL || '/')}
+                  className="underline font-semibold inline-flex min-h-11 items-center"
+                >
+                  Open the Developer page
+                </a>{' '}
+                — the extra rescue links did not load. Reload the app to try again.
+              </p>
+            )}
+          >
+            <React.Suspense fallback={null}>
+              <DeveloperRescueLink />
+            </React.Suspense>
+          </InlineChunkBoundary>
 
           <div className={`border-t ${CL0} pt-4 space-y-3`}>
             <div className={`text-xs ${CN2}`}>

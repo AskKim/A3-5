@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Saves the local database file to browser storage, with a fallback snapshot and a rolling backup in case a save is cut short.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Disk save seam for `WebSqliteAdapter`: `persistToDiskLocked` raises the write epoch in the SQLite header, writes and reads back the bytes, and refreshes the stripped JSON fallback mirror and rolling backup under the write lock.
  */
 
 import type { Database } from 'sql.js';
@@ -85,8 +90,8 @@ export abstract class WebSqliteAdapterDiskPersistence extends WebSqliteAdapterRe
     if (this.backingStore?.isFollower?.()) return;
     // Another tab erased this deployment after this tab booted: saving would resurrect it.
     assertNoFactoryWipeSince(this.wipeTombstoneIdAtBoot);
-    if (this.ephemeralMode || (!this.backingStore && !getSafeIndexedDb())) {
-      this.ephemeralMode = true;
+    // A session that booted ephemeral has no disk copy: the save lands in its in-memory store.
+    if (this.ephemeralMode) {
       this.loadedEpoch = this.loadedEpoch + 1;
       publishCrossTabDbCommit({
         epoch: this.loadedEpoch,
@@ -94,6 +99,12 @@ export abstract class WebSqliteAdapterDiskPersistence extends WebSqliteAdapterRe
         reason,
       });
       return;
+    }
+    // A persistent session whose storage disappeared cannot land this save; never pretend it did.
+    if (!this.backingStore && !getSafeIndexedDb()) {
+      throw keeperMessageError(
+        'Browser storage is unavailable. This change was not saved; restore site storage or export a backup before closing this tab.'
+      );
     }
 
     const persisted = await this.readPersistedWriteEpoch();
@@ -188,21 +199,33 @@ export abstract class WebSqliteAdapterDiskPersistence extends WebSqliteAdapterRe
         throw err;
       }
       if (!this.backingStore && !isQuotaExceededError(err) && isIndexedDbBlockedError(err)) {
-        this.ephemeralMode = true;
-        this.loadedEpoch = nextEpoch;
+        if (reason?.startsWith('initialize')) {
+          // Startup cannot open storage; finish in the disclosed ephemeral session instead of failing boot.
+          this.ephemeralMode = true;
+          this.loadedEpoch = nextEpoch;
+          logDiagnosticEvent({
+            level: 'warn',
+            category: 'storage',
+            message:
+              'IndexedDB write blocked by browser privacy/lockdown policy — degrading cleanly to ephemeral in-memory session mode',
+            error: err,
+          });
+          publishCrossTabDbCommit({
+            epoch: nextEpoch,
+            writerTabId: this.tabId,
+            reason,
+          });
+          return;
+        }
         logDiagnosticEvent({
           level: 'warn',
           category: 'storage',
-          message:
-            'IndexedDB write blocked by browser privacy/lockdown policy — degrading cleanly to ephemeral in-memory session mode',
+          message: 'IndexedDB write blocked by browser privacy/lockdown policy; save was not persisted',
           error: err,
         });
-        publishCrossTabDbCommit({
-          epoch: nextEpoch,
-          writerTabId: this.tabId,
-          reason,
-        });
-        return;
+        throw keeperMessageError(
+          'Browser storage is blocked. This change was not saved; allow site storage or export a backup before closing this tab.'
+        );
       }
       logDiagnosticEvent({
         level: 'error',

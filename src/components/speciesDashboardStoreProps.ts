@@ -90,6 +90,7 @@ export type SpeciesDashboardStore = Pick<
   | 'reconcileP2pOutboxOps'
   | 'reorderSpeciesHubBlocks'
   | 'rescheduleTask'
+  | 'saveAnimal'
   | 'saveCage'
   | 'saveShow'
   | 'saveSpeciesProfile'

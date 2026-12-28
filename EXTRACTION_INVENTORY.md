@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-24 — header refreshed to the extracted engine and current catalog counts  
 **Target Architecture:** Alpha 3 Three-Layer Modularity (`@engine/*`, `@features/*`, `@app/*`) — baseline lock  
-**Status:** 100% non-test file classification across `src/domain/`, `src/features/`, `src/app/`, `src/storage/`, and `src/utils/`; boot-entry lock verified; zero domain terms in shared/reusable modules; zero component→storage runtime edges; the engine, features and utils now live in `packages/engine/` (extracted to `AskKim/offline-pwa-engine` at `c169fd1`, published as npm `0.1.0-alpha.5`), and they name no domain/app/storage/hooks/components code in sources or tests. The tree it classifies is the one `npx tsx scripts/list-modules.ts --check` renders: 111 framework/non-content modules and 1012 content-specific ones (1123 total), all accounted for here and in `MODULES.md`.
+**Status:** 100% non-test file classification across `src/domain/`, `src/features/`, `src/app/`, `src/storage/`, and `src/utils/`; boot-entry lock verified; zero domain terms in shared/reusable modules; zero component→storage runtime edges; the engine, features and utils now live in `packages/engine/` (extracted to `AskKim/offline-pwa-engine` at `c169fd1`, published as npm `0.1.0-alpha.5`), and they name no domain/app/storage/hooks/components code in sources or tests. The tree it classifies is the one `npx tsx scripts/list-modules.ts --check` renders: 111 framework/non-content modules and 1037 content-specific ones (1148 total), all accounted for here and in `MODULES.md`.
 
 ---
 
@@ -14,7 +14,7 @@
 ### 0.2 Boot-Entry Lock Baseline (Read-Only Checksums)
 The following startup/entry files are locked during the modularity pass to preserve active boot testing and ES2018 boot stability:
 - `src/main.tsx` — SHA-256: `b77239b90e2ab0ca96469ccd8692531d17fddc73267cc9aab3a3638a49a663dc`
-- `src/App.tsx` — SHA-256: `52f504652ddee6a69154bdfaadbb40136adcae85ed7c7b89d60420cd1980262b`
+- `src/App.tsx` — SHA-256: `a0612df11c99fc78945a9a8703902be41812d6211431a84436d0a047ca1a16cc`
 - `index.html` — SHA-256: `f1315fbddec105706f5aa28cccb939499e606b475bc0e91fdda43d6b79f041c2`
 ### 0.3 Build & Test Configuration Parity Audit (Read-Only Verified)
 - `tsconfig.json`: `"target": "ES2018"`, `"lib": ["ES2018", ...]`, `"exclude": ["dist", "import"]`, path aliases `@engine/*`, `@features/*`, `@app/*` active.
@@ -30,7 +30,7 @@ The following startup/entry files are locked during the modularity pass to prese
 
 ---
 
-## 1. `src/engine/` & `src/domain/` File-by-File Inventory (316 Non-Test Files: 62 in `src/engine/`, 254 in `src/domain/`)
+## 1. `src/engine/` & `src/domain/` File-by-File Inventory (315 Non-Test Files: 62 in `src/engine/`, 253 in `src/domain/`)
 
 
 Entry and prose modules are one group bullet per family in §1.3, so adding an improvement entry updates one count and never grows this list.
@@ -98,14 +98,13 @@ Note: `src/engine/` now lives in `AskKim/offline-pwa-engine`, so these numbers d
 - `src/engine/storage/trackedTransaction.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
 - `src/engine/sync/cloudSyncProvider.interface.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
 - `src/engine/sync/index.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
-### 1.2 Alpha 2 Compatibility Facades in `src/domain/` (`pedigree-domain` — 22 files)
+### 1.2 Alpha 2 Compatibility Facades in `src/domain/` (`pedigree-domain` — 21 files)
 
 - `src/domain/humanAttentionRegister.ts` — `pedigree-domain` — The owner's attention register: rows in one JSON data file (`humanAttentionRegister.data.json`), each anchored to the file and substring that make it true. Consumed by `HumanAttentionRegisterPage` and gated by `scripts/verify-human-register.ts`.
 
 These files preserve 100% of Alpha 2 public exports and domain defaults while delegating engine algorithms to `@engine/primitives/*`:
 - `src/domain/archiveInspector.ts` — `pedigree-domain` — Delegates set impact math to `@engine/primitives/genericSync`.
 - `src/domain/deviceCapability.ts` — `pedigree-domain` — Delegates hardware/browser classification and gates to `@engine/primitives/deviceCapabilityProfile`.
-- `src/domain/displayPrefs.ts` — `pedigree-domain` — Safe localStorage display preferences (Privacy Blur), root attribute application and pure `maskIfPrivate` text helper.
 - `src/domain/encryptedExport.ts` — `pedigree-domain` — Delegates envelope validation, ZIP wrapping, and extraction to `@engine/primitives/crypto`.
 - `src/domain/exporters/exporterTypes.ts` — `pedigree-domain` — Binds `GenericExporterDescriptor` to Pedigree snapshot payloads.
 - `src/domain/exporters/registry.ts` — `pedigree-domain` — Delegates exporter catalog/registry mechanics to `@engine/primitives/genericRegistries`.
@@ -147,7 +146,12 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/backupVault.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/backupVaultMerge.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/binderDividerTabs.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
-- `src/domain/batchPrint.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/batchPrint/documents.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/batchPrint/fileName.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/batchPrint/generate.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/batchPrint/index.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/batchPrint/layouts.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/batchPrint/options.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/bench.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/binder.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/binderSections.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
@@ -164,6 +168,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/breedingPairingEdit.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/breedingTickSheetPrint.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/breedSpelling.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/bulkHerdUpdates.ts` — `pedigree-domain` — Pure, deterministic patch builders for the bulk herd actions: assign a cage, set a status or the For Sale flag, and log one care or weight entry per animal.
 - `src/domain/calendarExport.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/calendarImportApply.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/calendarImportMatching.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
@@ -178,6 +183,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/csvExport.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/dataHealthCheck.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/developmentGuardrails.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/displayPrefs.ts` — `pedigree-domain` — Local display preferences and privacy-blur masking helper.
 - `src/domain/economicsLedger.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/engineNamePolicy.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/exporters/exporterLabels.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
@@ -195,6 +201,11 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/growthAnalytics.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/handoverPack.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/healthReference.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/healthReferenceConcerns/shared.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/healthReferenceConcerns/vetDocsFolder.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/healthReferenceConcerns/vetDocsReminder.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/healthReferenceConcerns/wikiReferences.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/healthReferenceConcerns/wikiSources.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/imageOptimizationSpec.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/importedAnimalCompleteness.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/importers/conflictResolver.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
@@ -214,6 +225,11 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/importers/herdBossTables.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/importers/kindlingCsvImport.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/importers/pedigreeImportEngine.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/importers/pedigreeImportEngine/shared.ts` — `pedigree-domain` — Shared imports for the pedigree import engine concerns.
+- `src/domain/importers/pedigreeImportEngine/textParsing.ts` — `pedigree-domain` — Text parsing helpers (name match, show lines, ancestor cells, sex, species).
+- `src/domain/importers/pedigreeImportEngine/types.ts` — `pedigree-domain` — IDs and shared types (entity id, parsed cell meta, scope, state).
+- `src/domain/importers/pedigreeImportEngine/state.ts` — `pedigree-domain` — Import state factory and parent-link bookkeeping.
+- `src/domain/importers/pedigreeImportEngine/preview.ts` — `pedigree-domain` — Preview builders and merge.
 - `src/domain/importers/pedigreeOcrLayoutAndPreview.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/importers/pedigreeOcrParser.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/importers/sharedImportReaders.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
@@ -276,8 +292,8 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/pedigreeCalculator.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/pedigreeDepthRules.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/pedigreePrintStyles.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/photoCompare.ts` — `pedigree-domain` — Pure Before & After photo compare helpers: oldest-to-newest order, UTC day gap and honest missing-date labels.
 - `src/domain/photoMaintenance.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
-- `src/domain/photoCompare.ts` — `pedigree-domain` — Before & After photo compare helpers: oldest-to-newest photo order, UTC day gap, and missing-date labels (WO-72).
 - `src/domain/photoWatermark.ts` — `pedigree-domain` — Optional photo watermark label and overlay HTML helper (WO-64).
 - `src/domain/printCardTranslations.ts` — `pedigree-domain` — Static print-only English, Spanish, French and German labels for pedigree and sale cards.
 - `src/domain/printPageBox.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
@@ -307,6 +323,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/sampleData/filterSampleBundleForReload.ts` — `pedigree-domain` — Filter for reloading a sample bundle without overwriting edited seed rows; keeps a keeper memo.
 - `src/domain/sampleData/sampleAncestors.ts` — `pedigree-domain` — Sample animal parameters, seed bundle shape and the archived ancestor builder.
 - `src/domain/sampleData/samplePhoto.ts` — `pedigree-domain` — Inline 96×128 PNG sample photo data URL and its byte size.
+- `src/domain/saleSheetExport.ts` — `pedigree-domain` — Offline sale-ready showcase sheet HTML builder for 2 to 8 selected animals (WO-73).
 - `src/domain/sampleData/seedSpecs.ts` — `pedigree-domain` — Sample herd seed specifications: species, breeds, varieties, names and deterministic seed IDs.
 - `src/domain/sampleDataNudges.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/sampleDataPurge.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
@@ -317,6 +334,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/scopedCacheFilter.ts` — `pedigree-domain` — Pure path-boundary filter for scoped cache clearing and service-worker unregistration (WO-61).
 - `src/domain/showDocuments.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/showResults.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/showsTransfer.ts` — `pedigree-domain` — Show JSON export/import file: kind, version, dated filename, and an import plan reporting rows read and rows added.
 - `src/domain/speciesMemo.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/speciesMigration.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/speciesRecordBreakdown.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
@@ -469,7 +487,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 
 ---
 
-## 4. `src/storage/` File-by-File Inventory (66 Non-Test Files — Phase 3 Storage Alignment)
+## 4. `src/storage/` File-by-File Inventory (76 Non-Test Files — Phase 3 Storage Alignment)
 
 All legacy browser/worker storage modules are classified `pedigree-domain` in Phases 1–3 (`storageProbes`, `opfsTempStream`, `passphraseCrypto`, `backgroundFreezeCoordinator`, `p2pLanChannel`, `photoHydration`, `localSyncChannels`, `storageProtection`, `cloudAppFolderSync`, and `weatherForecast` delegate engine primitives to `@engine/storage/*` & `@engine/primitives/*`):
 - `src/storage/activeWorkspaceAdapter.ts` — `pedigree-domain` — The one open adapter handle: the setter the workspace store calls where it builds the adapter, and the getter the Admin Storage Stress port reads. Two importers, enforced by `verify:active-adapter`.
@@ -479,12 +497,26 @@ All legacy browser/worker storage modules are classified `pedigree-domain` in Ph
 - `src/storage/ocrEngineAssets.ts` — `pedigree-domain` — The single `OCR_ENGINE_PATHS` object both tesseract `createWorker` call sites spread, so the engine resolves from the app origin instead of a CDN (IMP-387).
 - `src/storage/capturedIdeasStore.ts` — `pedigree-domain` — Local storage store for captured user ideas.
 - `src/storage/cloudAppFolderSync.ts` — `pedigree-domain` — File System Access API / OAuth cloud folder sync driver.
+- `src/storage/cloudAppFolderSync/shared.ts` — `pedigree-domain` — Shared imports for the cloud app folder sync concerns.
+- `src/storage/cloudAppFolderSync/httpHelpers.ts` — `pedigree-domain` — HTTP helpers (fetch, assert, token, paging, op ids).
+- `src/storage/cloudAppFolderSync/transports.ts` — `pedigree-domain` — Google Drive and OneDrive app-folder transports.
+- `src/storage/cloudAppFolderSync/runner.ts` — `pedigree-domain` — Sync runner and rolling-backup pruning.
 - `src/storage/cloudAppFolderSyncClientState.ts` — `pedigree-domain` — Client-state and memory-only OAuth token helpers for optional cloud app-folder sync.
 - `src/storage/browserCachePurge.ts` — `pedigree-domain` — Standalone deployment-scoped browser cache and fallback-snapshot cleanup helper.
 - `src/storage/coldStoreMigration.ts` — `pedigree-domain` — One-time, chunked move of an older build's offloaded bundles into `/cold`, writing the cold index last and deleting the old folder only after the move finishes.
 - `src/storage/bootLog.ts` — `pedigree-domain` — Boot and crash record: one entry per opening and per notice, in a bounded localStorage ring written before the database opens.
 - `src/storage/crashLogger.ts` — `pedigree-domain` — Boot crash loop guard and diagnostic ring buffer.
-- `src/storage/crashLogStore.ts` — `pedigree-domain` — Diagnostic ring buffer, IndexedDB log store, retention pruning, and async error toasts.
+- `src/storage/crashLogStore.ts` — `pedigree-domain` — Re-export barrel for the diagnostic log store concerns under `crashLogStore/`.
+- `src/storage/crashLogStore/shared.ts` — `pedigree-domain` — Shared diagnostic types, storage keys, limits, session identity, current route and retention cutoff.
+- `src/storage/crashLogStore/selfReport.ts` — `pedigree-domain` — Last-resort logger self-failure fallback and console reporting.
+- `src/storage/crashLogStore/eventBus.ts` — `pedigree-domain` — In-memory debug ring and diagnostic-log subscribers.
+- `src/storage/crashLogStore/asyncToasts.ts` — `pedigree-domain` — Async error toast queue, timers, deduplication and subscribers.
+- `src/storage/crashLogStore/sanitize.ts` — `pedigree-domain` — Shared log-string sanitization.
+- `src/storage/crashLogStore/config.ts` — `pedigree-domain` — Stored diagnostic config read and support-email normalization.
+- `src/storage/crashLogStore/memory.ts` — `pedigree-domain` — Memory and storage sampling, memory-like error detection and pressure log policy.
+- `src/storage/crashLogStore/ringBuffer.ts` — `pedigree-domain` — Console-noise filter, stored-entry normalization, synchronous localStorage ring and emergency session trace.
+- `src/storage/crashLogStore/idbLogHistory.ts` — `pedigree-domain` — IndexedDB open, persist, retention prune, read, clear and quota-loss fallback.
+- `src/storage/crashLogStore/lifecycle.ts` — `pedigree-domain` — Diagnostics summary, route tracking, config updates and session heartbeat.
 - `src/storage/databaseChange.ts` — `pedigree-domain` — The one `storage` change event: the listener set the database owner publishes to after a committed save or a clear, kept apart from the store so a listener does not pull file-system code into its chunk.
 - `src/storage/databaseStore.ts` — `pedigree-domain` — The one owner of the saved database image: lane choice (`/db` on OPFS, IndexedDB on an older browser), a save verified by reading it back, the one-time verified migration of the old copy, a `/db`-only reset, and the one `storage` change event every reader follows.
 - `src/storage/deviceCapabilityDetector.ts` — `pedigree-domain` — Browser hardware signal probe and capability hook.
@@ -503,7 +535,14 @@ All legacy browser/worker storage modules are classified `pedigree-domain` in Ph
 
 - `src/storage/offThreadWorkerClient.ts` — `pedigree-domain` — Main-thread Web Worker RPC client with fallback.
 - `src/storage/opfsStorage.ts` — `pedigree-domain` — OPFS `/tmp`, `/backups`, `/cold` vault manager and IDB rescue dumps.
-- `src/storage/opfsNamespaceAndCanary.ts` — `pedigree-domain` — `/backups` namespace lock, vault index, retention and save; export canary, IDB rescue dump and namespace inspection, re-exported by `opfsStorage.ts`.
+- `src/storage/opfsNamespaceAndCanary.ts` — `pedigree-domain` — Re-export barrel for the OPFS namespace lock, vault index, export canary, rescue dump and inspection concerns under `opfsNamespaceAndCanary/`.
+- `src/storage/opfsNamespaceAndCanary/shared.ts` — `pedigree-domain` — Shared helpers (UTF-8 byte length, compact stamp, ISO date validation, sort).
+- `src/storage/opfsNamespaceAndCanary/pruneWarning.ts` — `pedigree-domain` — Backup-sync prune warning state.
+- `src/storage/opfsNamespaceAndCanary/namespaceLock.ts` — `pedigree-domain` — OPFS namespace lock and effective storage policy.
+- `src/storage/opfsNamespaceAndCanary/vault.ts` — `pedigree-domain` — Vault index, retention, save and import.
+- `src/storage/opfsNamespaceAndCanary/canary.ts` — `pedigree-domain` — Idle background export canary.
+- `src/storage/opfsNamespaceAndCanary/rawDump.ts` — `pedigree-domain` — IndexedDB rescue dumps.
+- `src/storage/opfsNamespaceAndCanary/inspection.ts` — `pedigree-domain` — Read-only namespace inspection.
 - `src/storage/opfsTempStream.ts` — `pedigree-domain` — Streaming OPFS temporary export writer facade over `@engine/storage/opfsStream`.
 - `src/storage/p2pLanChannel.ts` — `pedigree-domain` — WebRTC DataChannel peer sync facade over `@engine/storage/lanWebRtcTransport`.
 - `src/storage/passphraseCrypto.ts` — `pedigree-domain` — WebCrypto PBKDF2 + AES-256-GCM passphrase encryption facade over `@engine/primitives/crypto`.
@@ -679,3 +718,56 @@ and the layer READMEs in `src/engine/`, `src/features/`, `src/storage/`, `src/ho
   `src/engine`, `src/features` or `src/utils` — tests included — imports from `src/domain`,
   `src/app`, `src/storage`, `src/hooks` or `src/components`: the reach-back `tsc` cannot see, because
   it skips `__tests__`.
+
+### 8.8 AI Studio sync domain additions
+
+- `src/domain/animalTimeline.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/rebreedPrefill.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/backupSafetyCheck.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/parentProductionScorecard.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/litterNameThemes.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/breedingRestWindow.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/mobileNavPrefs.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/ageBadge.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/nestboxPlanner.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/eLegFilters.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/quickJumpIndex.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/geneticGoalFinder.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/dataHealthFixers.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/varietyIdentifier.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/cloneLittermateDraft.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/plainEnglishGlossary.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/customSpeciesFields.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/carrierTestCandidates.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/taskZoneFilter.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/duplicateAnimalHint.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/dashboardPresets.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/adjacentAnimalNav.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/memoTemplates.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/sourceBreederDirectory.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/quietHours.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/transferPacket.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/qrCardDeepLink.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/compareTwoAnimals.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/seasonalTaskPacks.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/calendarFilters.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/feedRecallImpact.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/benchSession.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/taskSnooze.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/savedViews.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/growoutSpaceCalc.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/pedigreeGapFinder.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/sequentialTattooId.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/dashboardQuickActions.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/speciesDueCounts.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/coldStorePeek.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/snapshotCompare.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/settingsSearchIndex.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/importers/csvMappingRecipes.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/importers/importBatchHistory.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/syncAndExports/thermalLabelPresetTypes.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/syncAndExports/thermalLabelPresets.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/app/speciesDueCountsStore.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/app/displayPrefsPort.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/storage/displayPrefsStorage.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/utils/quickJumpTrigger.ts` — `extractable-ui-util` — Reusable UI/runtime utility from AI Studio sync.

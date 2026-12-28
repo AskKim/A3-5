@@ -15,6 +15,10 @@ import { formatGrandChampionNumber } from '../../../domain/grandChampionLabel';
 import { getPedigreeCompletenessSummary } from '../../../domain/pedigreeCalculator';
 import { buildBreederShowcaseFileName } from '../../../domain/breederShowcase';
 import { generateThermalCageCardHtml } from '../../../domain/syncAndExports/thermalCageCard';
+import {
+  loadThermalLabelPreset,
+  resolveThermalPresetOptions,
+} from '../../../domain/syncAndExports/thermalLabelPresets';
 import { computeAnimalShowSummary } from '../../../domain/showResults';
 import { formatLegCount } from '../../../domain/showResults';
 import { formatBreedVariety, formatCurrencyCents, formatReadableDate, formatSexForSpecies, formatWeight, isAnimalAvailableForSale, isAnimalArchived, isAnimalCullPending, normalizeOwnershipType, speciesAgeWarning, todayDateIso } from '../../../domain/models';
@@ -163,7 +167,12 @@ export function renderAnimalProfileHeader(
           {isAppRouteEnabled('cage-cards') && (
           <button
             {...BUTTON_PROPS}
-            onClick={() =>
+            onClick={() => {
+              const qrAllowed = isAppRouteEnabled('qr-codes') && Boolean(deps.appBaseUrl);
+              const savedPreset = loadThermalLabelPreset();
+              const presetOpts = savedPreset
+                ? resolveThermalPresetOptions(savedPreset, qrAllowed)
+                : {};
               setPreviewDoc({
                 title: `Cage Card — ${activeAnimal.name}`,
                 filename: `cage-card-${activeAnimal.tattoo || activeAnimal.id}.htm`,
@@ -173,16 +182,19 @@ export function renderAnimalProfileHeader(
                   deps.speciesProfiles,
                   deps.settings,
                   {
-                    includeQrCode: isAppRouteEnabled('qr-codes') && deps.includeThermalCageCardQr,
+                    includeQrCode: savedPreset
+                      ? Boolean(presetOpts.includeQrCode)
+                      : qrAllowed && deps.includeThermalCageCardQr,
                     appBaseUrl: deps.appBaseUrl,
+                    ...presetOpts,
                   }
                 ),
                 cageCardSubject: activeAnimal,
                 hasGenetics: Boolean(
                   activeAnimal.genotypeRaw || activeAnimal.genotype.length > 0
                 ),
-              })
-            }
+              });
+            }}
             className={CLASSES.a}
           >
             <Printer className="w-3.5 h-3.5" {...ICON_PROPS} />

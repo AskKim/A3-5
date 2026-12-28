@@ -9,7 +9,7 @@
 
 import type { Animal, CareLog, SpeciesProfile } from '../domain/models';
 
-export interface WithdrawalPosterState {
+interface WithdrawalPosterState {
   readonly activeData: {
     readonly speciesProfile: SpeciesProfile;
     readonly activeAnimals: Animal[];

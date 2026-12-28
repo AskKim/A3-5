@@ -60,7 +60,7 @@ export interface ClientCrmScreenProps {
   onCreateReminderTask: (speciesName: string, reminder: CrmFollowUpReminder) => Promise<boolean>;
 }
 
-export type CrmTab = 'reservations' | 'waitlist' | 'clients';
+export type CrmTab = 'reservations' | 'waitlist' | 'clients' | 'source_breeders';
 export type ReservationFilter =
   | 'all'
   | 'active'

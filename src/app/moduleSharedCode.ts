@@ -64,7 +64,7 @@ export const MODULE_SHARED_CODE: Readonly<Partial<Record<AppModuleId, SharedModu
     'p2p-sync': {
       reason:
         'The hub panel is stubbed out of the release, but the delta outbox and the All Species Gantt keep driving the protocol facades, so that code stays for the store and the scheduler.',
-      keptBy: ['src/components/SchedulerGantt.tsx', 'src/domain/syncOutbox.ts'],
+      keptBy: ['src/components/schedulerGantt/SchedulerGanttImplementation.tsx', 'src/domain/syncOutbox.ts'],
     },
     healthReference: {
       reason:
@@ -109,13 +109,13 @@ export const MODULE_SHARED_CODE: Readonly<Partial<Record<AppModuleId, SharedModu
     'qr-codes': {
       reason:
         'The QR matrix and the animal deep-link payload are rendered inside the cage-card, pedigree and binder documents, so the QR launchers leave while the shared codec and payload stay.',
-      keptBy: ['src/domain/batchPrint.ts', 'src/domain/syncAndExports/thermalCageCard.ts'],
+      keptBy: ['src/domain/batchPrint/index.ts', 'src/domain/syncAndExports/thermalCageCard.ts'],
     },
     'cage-cards': {
       reason:
         'The cage, hutch and pen card builders are the batch-print and print-preview document code the pedigree sheets also use — and the QR card buttons keep printing through them on `qr-codes` — so the plain launchers leave while the builders stay.',
       keptBy: [
-        'src/domain/batchPrint.ts',
+        'src/domain/batchPrint/index.ts',
         'src/domain/syncAndExports/thermalCageCard.ts',
         'src/components/print-preview/BatchPrintPanel.tsx',
       ],

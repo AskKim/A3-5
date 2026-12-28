@@ -43,6 +43,13 @@ afterEach(() => {
       if (key?.startsWith('pedigree.formDraft.')) draftKeys.push(key);
     }
     for (const key of draftKeys) localStorage.removeItem(key);
+    // Herd saved views also persist the last list filter between mounts; a test's chosen filter
+    // must not restore into the next test. Within one test, remount restore still works.
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const key = localStorage.key(i);
+      if (key?.includes('pedigree.herd.savedViews.v1')) localStorage.removeItem(key);
+      if (key?.startsWith('pedigree.benchSession.v1.')) localStorage.removeItem(key);
+    }
   } catch {
     // No storage in this environment.
   }

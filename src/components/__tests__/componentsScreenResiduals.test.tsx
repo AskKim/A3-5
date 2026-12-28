@@ -1358,6 +1358,6 @@ describe('SpeciesDashboardScreen residuals', () => {
         onOpenHealthReference={vi.fn()}
       />
     );
-    expect(screen.getByText(/Bench|Quick/i)).toBeTruthy();
+    expect(screen.getAllByText(/Bench|Quick/i).length).toBeGreaterThan(0);
   });
 });

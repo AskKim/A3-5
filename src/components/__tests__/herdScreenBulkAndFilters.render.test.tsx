@@ -542,7 +542,9 @@ describe('HerdScreen multi-select bulk actions', () => {
     fireEvent.click(screen.getByLabelText('Select Willow'));
     fireEvent.click(screen.getByRole('button', { name: 'Move to Archived' }));
 
-    await waitFor(() => expect(harness.onArchiveAnimals).toHaveBeenCalledWith(['a-doe'], true));
+    await waitFor(() =>
+      expect(harness.onArchiveAnimals).toHaveBeenCalledWith(['a-doe'], true, expect.any(Function))
+    );
     expect(screen.queryByText('1 Rabbit selected')).toBeNull();
   });
 
@@ -555,7 +557,9 @@ describe('HerdScreen multi-select bulk actions', () => {
     expect(screen.getByRole('button', { name: 'Restore to Active' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Restore to Active' }));
 
-    await waitFor(() => expect(harness.onArchiveAnimals).toHaveBeenCalledWith(['a-arch'], false));
+    await waitFor(() =>
+      expect(harness.onArchiveAnimals).toHaveBeenCalledWith(['a-arch'], false, expect.any(Function))
+    );
   });
 
   it('hands the checked ids to the growth comparison', () => {

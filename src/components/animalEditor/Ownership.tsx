@@ -18,14 +18,14 @@ import {
   normalizeOwnershipArrangement,
 } from '../../domain/ownershipAttribution';
 
-export type OwnershipInitialAnimal = {
+type OwnershipInitialAnimal = {
   ownershipArrangement?: OwnershipArrangement;
   ownershipPartnerName?: string;
   ownershipReturnDateIso?: string;
   ownershipAttributionLine?: string;
 };
 
-export type OwnershipProps = {
+type OwnershipProps = {
   p: readonly [baseId: string, initialAnimal?: OwnershipInitialAnimal | null];
 };
 

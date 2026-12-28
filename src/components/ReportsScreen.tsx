@@ -14,7 +14,7 @@
  * white-paper PDF printing via `PrintPreviewModal`.
  */
 
-import { useDeferredValue, useEffect, useMemo, useState } from 'react';
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -82,6 +82,8 @@ interface ReportsScreenProps {
   speciesProfiles: SpeciesProfile[];
   onSelectSpecies?: (speciesName: string) => void;
   onOpenAnimal?: (animalId: string) => void;
+  onGoToHerd?: () => void;
+  onOpenHerd?: () => void;
 }
 
 export function ReportsScreen({
@@ -90,7 +92,10 @@ export function ReportsScreen({
   speciesProfiles,
   onSelectSpecies,
   onOpenAnimal,
+  onGoToHerd,
+  onOpenHerd,
 }: ReportsScreenProps) {
+  const openHerd = onGoToHerd ?? onOpenHerd;
   const [selectedSpeciesName, setSelectedSpeciesName] = useState<string>(activeSpeciesName);
   const [selectedReportId, setSelectedReportId] = useState<string>('roster-report');
   const [mobileView, setMobileView] = useState<'catalog' | 'preview'>('catalog');
@@ -109,6 +114,8 @@ export function ReportsScreen({
     filename: string;
     html: string;
   } | null>(null);
+  const previewBackButtonRef = useRef<HTMLButtonElement | null>(null);
+  const reportToRefocusRef = useRef<string | null>(null);
 
   useEffect(() => {
     const matchesActive = speciesProfiles.some((sp) => sp.name === activeSpeciesName);
@@ -259,6 +266,17 @@ export function ReportsScreen({
     setCsvError(null);
     setMobileView('preview');
   };
+
+  useEffect(() => {
+    if (mobileView === 'preview') {
+      // On phones the chosen catalog button is now display:none, so focus falls to <body>.
+      if (document.activeElement === document.body) previewBackButtonRef.current?.focus();
+      return;
+    }
+    const reportId = reportToRefocusRef.current;
+    reportToRefocusRef.current = null;
+    if (reportId) document.getElementById(`report-option-${reportId}`)?.focus();
+  }, [mobileView]);
 
   const handleDownloadCsv = async () => {
     if (!activeReport) return;
@@ -556,10 +574,11 @@ export function ReportsScreen({
                   return (
                     <li key={entry.id}>
                       <button
+                        id={`report-option-${entry.id}`}
                         type="button"
                         onClick={() => handleSelectReport(entry.id)}
                         aria-current={isActive ? 'true' : undefined}
-                        className={`text-left px-2 py-3 flex flex-wrap items-center justify-between gap-3 transition-colors ${
+                        className={`text-left px-2 py-3 flex flex-wrap items-center justify-between gap-3 transition-colors focus-visible:outline-offset-[-2px] ${
                           isActive
                             ? 'bg-[var(--workspace-sage-tint)] text-[var(--workspace-ink)]'
                             : 'hover:bg-[var(--workspace-canvas)]/70'
@@ -623,8 +642,12 @@ export function ReportsScreen({
             {/* Mobile Back-to-Catalog Bar */}
             <div className="rpt-b lg:hidden px-3.5 py-2.5 border-b border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/70 flex items-center justify-between gap-2">
               <button
+                ref={previewBackButtonRef}
                 type="button"
-                onClick={() => setMobileView('catalog')}
+                onClick={() => {
+                  reportToRefocusRef.current = selectedReportId;
+                  setMobileView('catalog');
+                }}
                 className="rpt-k min-h-[44px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium inline-flex items-center gap-1.5"
               >
                 <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
@@ -662,11 +685,27 @@ export function ReportsScreen({
               </div>
 
               <div className="rpt-x flex flex-wrap items-center gap-2 max-w-full">
+                {openHerd && (
+                  <button
+                    type="button"
+                    onClick={openHerd}
+                    className="min-h-[44px] max-w-full px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5 transition-colors"
+                  >
+                    Open Herd
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={handleDownloadCsv}
-                  aria-describedby={csvError ? 'report-csv-error' : undefined}
-                  className="min-h-[44px] max-w-full px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5 transition-colors"
+                  disabled={displayedRows.length === 0}
+                  aria-describedby={
+                    displayedRows.length === 0
+                      ? 'report-export-disabled-reason'
+                      : csvError
+                      ? 'report-csv-error'
+                      : undefined
+                  }
+                  className="min-h-[44px] max-w-full px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5 transition-colors disabled:opacity-45 disabled:cursor-not-allowed"
                 >
                   <Download className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>Download CSV</span>
@@ -674,11 +713,23 @@ export function ReportsScreen({
                 <button
                   type="button"
                   onClick={handleOpenPrintPreview}
-                  className="min-h-[44px] max-w-full px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] hover:opacity-95 text-xs font-semibold inline-flex items-center gap-1.5 transition-opacity"
+                  disabled={displayedRows.length === 0}
+                  aria-describedby={
+                    displayedRows.length === 0 ? 'report-export-disabled-reason' : undefined
+                  }
+                  className="min-h-[44px] max-w-full px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] hover:opacity-95 text-xs font-semibold inline-flex items-center gap-1.5 transition-opacity disabled:opacity-45 disabled:cursor-not-allowed"
                 >
                   <Printer className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>Print / Save PDF</span>
                 </button>
+                {displayedRows.length === 0 && (
+                  <p
+                    id="report-export-disabled-reason"
+                    className="text-xs text-[var(--workspace-muted)]"
+                  >
+                    Export is off because this report has no rows.
+                  </p>
+                )}
               </div>
             </div>
 

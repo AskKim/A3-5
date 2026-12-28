@@ -42,6 +42,12 @@ import {
   linkedAnimalStatusLabel,
   YMD_DATE,
 } from './models';
+import {
+  loadQuietHoursPrefs,
+  parseTimeMinutes,
+  resolveEffectiveReminderTime,
+  type QuietHoursPrefs,
+} from './quietHours';
 
 
 export const CALENDAR_ALARM_LEAD_OPTIONS: Array<{ minutes: number; label: string }> = [
@@ -61,6 +67,8 @@ export interface CalendarExportContext {
   /** Show dates and entry deadlines join the feed beside the chores, when supplied. */
   shows?: ShowEvent[];
   appBaseUrl?: string;
+  /** Optional Quiet Hours override; defaults to saved localStorage prefs when omitted. */
+  quietHours?: QuietHoursPrefs;
 }
 
 export interface PendingGoogleCalendarSync {
@@ -343,7 +351,11 @@ export function buildIcsCalendarForTasks(
   context?: CalendarExportContext
 ): GeneratedCalendarIcs | null {
   const config = normalizeCalendarSyncSettings(rawConfig);
-  const isAllDay = config.reminderTimeLocal === 'VALUE=DATE';
+  const effectiveReminderTime = resolveEffectiveReminderTime(
+    config.reminderTimeLocal,
+    context?.quietHours ?? loadQuietHoursPrefs()
+  );
+  const isAllDay = effectiveReminderTime === 'VALUE=DATE';
   const dateOk = (iso: string | undefined): iso is string =>
     isRealIsoCalendarDate(iso) && (!isAllDay || Boolean(addDaysIso(iso, 1)));
   const skippedTasks = tasks.filter(
@@ -355,9 +367,9 @@ export function buildIcsCalendarForTasks(
   const warnings = skippedTasks.map(
     (task) => `Skipped "${(task.title || '').trim() || 'Task'}": no next day.`
   );
-  const [hourStr, minStr] = isAllDay ? ['08', '00'] : config.reminderTimeLocal.split(':');
-  const startHour = Number(hourStr);
-  const startMin = Number(minStr);
+  const effectiveMinutes = isAllDay ? null : parseTimeMinutes(effectiveReminderTime);
+  const startHour = effectiveMinutes !== null ? Math.floor(effectiveMinutes / 60) : 8;
+  const startMin = effectiveMinutes !== null ? effectiveMinutes % 60 : 0;
   const durationMinutes = 30;
 
   // One UTC span rule for every entry in the feed, so a show day is formatted exactly like a chore.
@@ -608,10 +620,14 @@ function buildTaskCalendarMetadata(
   startUtcIso: string;
   endUtcIso: string;
 } {
-  const isAllDay = config.reminderTimeLocal === 'VALUE=DATE';
-  const [hourStr, minStr] = isAllDay ? ['08', '00'] : config.reminderTimeLocal.split(':');
-  const startHour = Number(hourStr);
-  const startMin = Number(minStr);
+  const effectiveReminderTime = resolveEffectiveReminderTime(
+    config.reminderTimeLocal,
+    context?.quietHours ?? loadQuietHoursPrefs()
+  );
+  const isAllDay = effectiveReminderTime === 'VALUE=DATE';
+  const effectiveMinutes = isAllDay ? null : parseTimeMinutes(effectiveReminderTime);
+  const startHour = effectiveMinutes !== null ? Math.floor(effectiveMinutes / 60) : 8;
+  const startMin = effectiveMinutes !== null ? effectiveMinutes % 60 : 0;
   const startMs = localOccurrenceToUtcMs(task.dueDateIso, startHour, startMin);
   const endMs = startMs + 30 * 60_000;
 

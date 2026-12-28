@@ -17,7 +17,7 @@ import { canonicalJsonValue } from '../inputSanitization';
  * When two devices edit records offline (e.g. via Google Drive, OneDrive, or SyncThing),
  * unique UUID records union cleanly and matching UUIDs keep whichever copy has the newer `updatedAt`.
  */
-export type MergeableRecord = { id: string; updatedAt: string; _rev?: number };
+type MergeableRecord = { id: string; updatedAt: string; _rev?: number };
 
 /**
  * Direction-independent record winner: higher `_rev` first (a skewed clock must not

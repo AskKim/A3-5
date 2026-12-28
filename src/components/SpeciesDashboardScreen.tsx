@@ -96,9 +96,12 @@ export function SpeciesDashboardScreen({
       onNavigate={onNavigate}
       onOpenAnimal={onOpenAnimal}
       onOpenHealthReference={onOpenHealthReference}
+      onOpenImportExportHub={onOpenImportExportHub}
       overlayDeps={overlayDeps}
       hubBlockDeps={hubBlockDeps}
       speciesSettingsSection={speciesSettingsSection}
+      snapshot={snapshot}
+      onSaveAnimalDraft={(draft) => store.saveAnimal(draft)}
     />
   );
 }

@@ -48,7 +48,7 @@ import {
   type YouthFfaBooksProps,
 } from './EconomicsHeaderBar';
 
-export interface ProjectsTabProps extends Youth4hBooksProps, YouthFfaBooksProps {
+interface ProjectsTabProps extends Youth4hBooksProps, YouthFfaBooksProps {
   activeTab: EconomicsTab;
   confirmDeleteProjectId: string | null;
   currencyCode: string;

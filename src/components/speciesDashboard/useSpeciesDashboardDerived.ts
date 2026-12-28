@@ -29,7 +29,7 @@ import {
   resolveEffectiveSpeciesProfileForBreeding,
 } from '../../domain/taskMaster';
 
-export type SpeciesDashboardDerivedInput = [
+type SpeciesDashboardDerivedInput = [
   animals: WorkspaceSnapshot['animals'],
   breedings: BreedingRecord[],
   tasks: WorkspaceSnapshot['tasks'],

@@ -124,6 +124,7 @@ export interface AnimalProfileViewDeps {
   visibleCoiByAnimalId: Map<string, CoiAnalysis>;
   weightMeta: { unitLabel: string; shortUnit: string; placeholder: string; };
   weightPoints: CareLog[];
+  orderedAnimalIds?: readonly string[];
 }
 
 export type AnimalProfileViewProps = AnimalProfileViewDeps;

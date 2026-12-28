@@ -91,6 +91,7 @@ export interface ExternalImportReceipt {
   rowsLeftOutByDateWindow: number;
   sampleRemovedNote: string;
   ownHerdCsv: boolean;
+  batchId?: string;
 }
 
 function sumAnimalTableRows(preview: PlatformImportPreview, readRows: boolean): number {

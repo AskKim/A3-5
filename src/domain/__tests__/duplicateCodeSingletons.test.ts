@@ -136,7 +136,7 @@ describe('R1 duplicate code singletons', () => {
     expect(calendarImportMatching.text).not.toContain('padIsoPart');
 
     expect(declaring('normalizeSexLoose')).toEqual([
-      'src/domain/importers/pedigreeImportEngine.ts',
+      'src/domain/importers/pedigreeImportEngine/textParsing.ts',
     ]);
     expect(declaring('isZipMagicBytes')).toEqual(['src/domain/inputSanitization.ts']);
 
@@ -174,7 +174,7 @@ describe('R1 duplicate code singletons', () => {
     for (const file of [
       'src/domain/syncExportBuilders.ts',
       'src/domain/binderSections/shared.ts',
-      'src/domain/batchPrint.ts',
+      'src/domain/batchPrint/documents.ts',
       'src/domain/syncAndExports/thermalCageCard.ts',
     ]) {
       const source = sources.find((candidate) => candidate.path === file);
@@ -190,7 +190,7 @@ describe('R1 duplicate code singletons', () => {
     for (const file of [
       'src/domain/syncExportBuilders.ts',
       'src/domain/binderSections/shared.ts',
-      'src/domain/batchPrint.ts',
+      'src/domain/batchPrint/documents.ts',
     ]) {
       const source = sources.find((candidate) => candidate.path === file);
       expect(source, file).toBeDefined();
@@ -233,7 +233,7 @@ describe('R1 duplicate code singletons', () => {
     for (const file of [
       'src/domain/syncExportBuilders.ts',
       'src/domain/binderSections/shared.ts',
-      'src/domain/batchPrint.ts',
+      'src/domain/batchPrint/documents.ts',
       'src/domain/shareablePedigreeCard.ts',
       'src/domain/pdf/pedigreePdf.ts',
     ]) {
@@ -263,7 +263,7 @@ describe('R1 duplicate code singletons', () => {
       'src/domain/stockSheetPrint.ts',
       'src/domain/showDocuments.ts',
       'src/domain/breederShowcase.ts',
-      'src/domain/batchPrint.ts',
+      'src/domain/batchPrint/documents.ts',
       'src/domain/tasksScreenPrint.ts',
       'src/domain/economicsLedger.ts',
       'src/domain/taskListPrint.ts',

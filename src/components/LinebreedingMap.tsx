@@ -24,7 +24,7 @@ type CanvasNodeBox = {
   slot: PedigreeSlot;
 };
 
-export type LinebreedingMapProps = {
+type LinebreedingMapProps = {
   slots: readonly PedigreeSlot[];
   nodeCoords: ReadonlyMap<string, CanvasNodeBox>;
   stageRef: RefObject<HTMLDivElement | null>;

@@ -9,6 +9,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Animal,
+  type AnimalPhoto,
   selectDefaultPedigreeSubjectId,
 } from '../../domain/models';
 
@@ -16,7 +17,7 @@ export function usePedigreeHistory(
   selectedSubjectId: string | null,
   herdById: Map<string, Animal>,
   animals: Animal[],
-  primaryPhotoByAnimalId: Map<string, { id: string; dataUrl?: string; thumbnailDataUrl?: string }>,
+  primaryPhotoByAnimalId: Map<string, AnimalPhoto>,
   speciesProfileName: string,
   onSelectSubject: (id: string) => void
 ) {

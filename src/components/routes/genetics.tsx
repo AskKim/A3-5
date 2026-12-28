@@ -23,11 +23,17 @@ const GeneticsScreen = lazyNamedRoute<
 export const geneticsRoute = {
   id: 'genetics',
   label: 'Genetics Lab',
-  render: ({ activeSpeciesData, navigate }: RouteRenderContext) => (
+  render: ({ store, activeSpeciesData, navigate }: RouteRenderContext) => (
     <GeneticsScreen
       activeData={activeSpeciesData}
       onBackToHub={() => navigate('dashboard')}
       onOpenBreeding={() => navigate('breeding')}
+      onOpenAnimal={(animalId) => {
+        store.setSelectedAnimalId(animalId);
+        navigate('herd');
+      }}
+      onGoToHerd={() => navigate('herd')}
+      onAddRabbit={() => navigate('herd')}
     />
   ),
 } as const satisfies RouteView;

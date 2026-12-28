@@ -21,6 +21,11 @@ import { clearFormDraft, readFormDraft, writeFormDraft } from '../../domain/mode
 import { foldSearchText } from '../../domain/inputSanitization';
 import type { BreedingOutcomePatch } from '../../domain/models/breedingOutcomePatch';
 import {
+  evaluateRebreedPrefill,
+  type RebreedPairRequest,
+} from '../../domain/rebreedPrefill';
+import { resolveEffectiveSpeciesProfileForBreeding } from '../../domain/taskMaster';
+import {
   Animal,
   BreedingRecord,
   BreedingStatus,
@@ -121,10 +126,15 @@ export function useBreedingBindings(props: BreedingScreenProps) {
   const { speciesProfile, animals, herdById, breedings, tasks, shows } = activeData;
   const baseId = useId();
   const loggerSectionRef = useRef<HTMLElement | null>(null);
+  const [rebreedNotice, setRebreedNotice] = useState<string>('');
   const scrollLoggerIntoView = () => {
     const el = loggerSectionRef.current;
     if (el && typeof el.scrollIntoView === 'function') {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const reduced =
+        typeof window !== 'undefined' &&
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
     }
   };
   const [editingPairingId, setEditingPairingId] = useState<string | null>(null);
@@ -265,6 +275,7 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     clearParentSelection(true, true);
     setLedgerQuery('');
     setLedgerStatusFilter('all');
+    setRebreedNotice('');
   });
 
   // A doe's record hands her here so the keeper does not pick her again from the dropdown.
@@ -309,6 +320,7 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     setServiceFeeDirection('none');
     setServiceFeeInput('');
     setNotes('');
+    setRebreedNotice('');
     setAutoCascade(true);
     focusHeading('bl');
   }, [males.length, females.length]);
@@ -514,6 +526,7 @@ export function useBreedingBindings(props: BreedingScreenProps) {
       clearParentSelection(usingQuickSire, usingQuickDam);
       setBredDateIso(todayDateIso());
       setStatus('Bred');
+      setRebreedNotice('');
     });
     return result;
   };
@@ -522,11 +535,57 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     (nextSireId: string, nextDamId: string) => {
       setQuickAddSire(false);
       setQuickAddDam(false);
+      setRebreedNotice('');
       setSireId(nextSireId);
       setDamId(nextDamId);
       scrollLoggerIntoView()
     },
     []
+  );
+
+  const handleRebreedPair = useCallback(
+    (request: RebreedPairRequest) => {
+      const localToday = todayDateIso();
+      const targetDam = request.damId ? herdById.get(request.damId) : undefined;
+      const targetSire = request.sireId ? herdById.get(request.sireId) : undefined;
+      const effectiveSchedule = resolveEffectiveSpeciesProfileForBreeding(
+        speciesProfile,
+        targetDam,
+        targetSire
+      );
+      const result = evaluateRebreedPrefill({
+        request,
+        activeSpecies: speciesProfile.name,
+        animals,
+        breedings,
+        todayIso: localToday,
+        damRestDays: effectiveSchedule.profile.rebreedDaysAfterBirth,
+      });
+      // Always clear editing mode and leftover fields so saving creates a clean NEW record.
+      setEditingPairingId(null);
+      editingPairingBaseRevRef.current = null;
+      setBreedingDraftRestored(false);
+      setNotes('');
+      setServiceFeeDirection('none');
+      setServiceFeeInput('');
+      setQuickAddSire(false);
+      setQuickAddDam(false);
+      setQuickSireName('');
+      setQuickDamName('');
+      setSireId(result.sireId);
+      setDamId(result.damId);
+      setBredDateIso(localToday);
+      setStatus('Bred');
+      setRebreedNotice(result.notice);
+      scrollLoggerIntoView();
+      if (typeof document !== 'undefined') {
+        const heading = document.getElementById('pl');
+        if (heading instanceof HTMLElement) {
+          heading.focus({ preventScroll: true });
+        }
+      }
+    },
+    [animals, breedings, herdById, speciesProfile]
   );
 
   return {
@@ -555,6 +614,7 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     filteredBreedings,
     geneticsPreview,
     handleLoadPairingFromMatrix,
+    handleRebreedPair,
     handleLogSubmit,
     hasLitterTattooConflict,
     herdById,
@@ -611,6 +671,7 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     quickDamName,
     quickSireName,
     recalcTasksLock,
+    rebreedNotice,
     resolvedCurrency,
     resolvedSchedule,
     selectedDam,

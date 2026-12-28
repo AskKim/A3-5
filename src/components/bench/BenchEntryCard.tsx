@@ -26,9 +26,15 @@ import {
   Scale,
   Scissors,
   ShieldAlert,
+  RotateCcw,
   SkipForward,
   Sparkles,
 } from 'lucide-react';
+import { resolveAnimalAgeBadge } from '../../domain/ageBadge';
+import {
+  describeRepeatLastTemplate,
+  type BenchLastEntryTemplate,
+} from '../../domain/benchSession';
 import { BENCH_BCS_PRESETS, buildBenchQueue, type BenchFocusMode } from '../../domain/bench';
 import {
   buildWithdrawalByAnimalMap,
@@ -44,6 +50,7 @@ import {
   getWeightInputMeta,
 } from '../../domain/models/weightInput';
 import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
+import type { WeightDeltaSummary } from '../../domain/benchSession';
 import { useActionNotice } from '@utils/useActionNotice';
 import { ActionNotice } from '../ActionNotice';
 import { WeightField } from '../WeightUnitSelect';
@@ -110,6 +117,12 @@ type BenchEntryCardArgs = readonly [
   ReturnType<typeof evaluateCageAssignmentCapacityWarning>,
   boolean,
   Dispatch<SetStateAction<boolean>>,
+  ReturnType<typeof resolveAnimalAgeBadge>,
+  WeightDeltaSummary | null,
+  BenchLastEntryTemplate | undefined,
+  boolean,
+  string,
+  Dispatch<SetStateAction<string>>,
 ];
 
 
@@ -170,6 +183,12 @@ export function renderBenchEntryCard([
   cageCapacityWarning,
   confirmOverCapacity,
   setConfirmOverCapacity,
+  activeAgeBadge,
+  activeWeightDelta,
+  lastEntryTemplate,
+  currentInputsBlank,
+  repeatAnnouncement,
+  setRepeatAnnouncement,
 ]: BenchEntryCardArgs) {
   return (
     <section
@@ -259,6 +278,15 @@ export function renderBenchEntryCard([
               </span>
               <span>{formatSexForSpecies(activeAnimal.sex, speciesProfile)}</span>
               <span>{activeAnimal.status}</span>
+              {activeAgeBadge && (
+                <span
+                  aria-label={activeAgeBadge.spokenLabel}
+                  title={activeAgeBadge.spokenLabel}
+                  className="inline-flex items-center px-1.5 py-0.5 rounded-md border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-mono font-medium text-[var(--workspace-ink)] tabular-nums shrink-0 leading-tight"
+                >
+                  <span aria-hidden="true">{activeAgeBadge.shortLabel}</span>
+                </span>
+              )}
               {(activeAnimal.breed || activeAnimal.variety) && (
                 <span>
                   {[activeAnimal.breed, activeAnimal.variety].filter(Boolean).join(' · ')}
@@ -345,9 +373,22 @@ export function renderBenchEntryCard([
                   <Scale className={CLASSES.q} {...ICON_PROPS} />
                   <span>Weight</span>
                 </label>
-                <span className={CLASSES.p}>
-                  Current: {formatWeight(activeAnimal.weightGrams, weightUnit)}
-                </span>
+                <div className="flex flex-wrap items-center justify-end gap-2">
+                  <span className={CLASSES.p}>
+                    Current: {formatWeight(activeAnimal.weightGrams, weightUnit)}
+                  </span>
+                  {activeWeightDelta && (
+                    <span
+                      className={`text-xs font-semibold tabular-nums px-2 py-0.5 rounded-md border ${
+                        activeWeightDelta.isDrop
+                          ? 'bg-[var(--workspace-terracotta-tint)] border-[var(--workspace-terracotta)] text-[var(--workspace-ink)]'
+                          : 'bg-[var(--workspace-sage-tint)] border-[var(--workspace-sage)] text-[var(--workspace-ink)]'
+                      }`}
+                    >
+                      {activeWeightDelta.text}
+                    </span>
+                  )}
+                </div>
               </div>
 
               <WeightField
@@ -595,14 +636,49 @@ export function renderBenchEntryCard([
           </div>
         )}
 
-        {/* Quick Note Input */}
-        <div>
-          <label
-            htmlFor={`${baseId}-notes`}
-            className="block text-xs font-medium text-[var(--workspace-muted)] mb-1.5"
-          >
-            Quick Bench Note (optional — saves to this animal&apos;s Care Log)
-          </label>
+        {/* Quick Note Input + Repeat Last shortcut (prefill only, never auto-saves) */}
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <label
+              htmlFor={`${baseId}-notes`}
+              className="block text-xs font-medium text-[var(--workspace-muted)]"
+            >
+              Quick Bench Note (optional — saves to this animal&apos;s Care Log)
+            </label>
+            {lastEntryTemplate && currentInputsBlank && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (lastEntryTemplate.weightUnit) {
+                    setWeightUnit(lastEntryTemplate.weightUnit);
+                  }
+                  if (lastEntryTemplate.weightValue) {
+                    setWeightInput(lastEntryTemplate.weightValue);
+                  }
+                  if (lastEntryTemplate.notes) {
+                    setNotesInput(lastEntryTemplate.notes);
+                  }
+                  if (lastEntryTemplate.actionTag === 'Nail trim') {
+                    setNailTrimDone(true);
+                  }
+                  setRepeatAnnouncement('Filled from last entry — tap Save to record.');
+                }}
+                className="min-h-11 min-w-11 px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5"
+              >
+                <RotateCcw className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+                <span>Repeat last ({describeRepeatLastTemplate(lastEntryTemplate)})</span>
+              </button>
+            )}
+          </div>
+          {repeatAnnouncement && (
+            <p
+              role="status"
+              aria-live="polite"
+              className="text-xs font-medium text-[var(--workspace-ink)]"
+            >
+              {repeatAnnouncement}
+            </p>
+          )}
           <input
             id={`${baseId}-notes`}
             type="text"

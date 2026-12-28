@@ -135,7 +135,7 @@ export function writeIosStorageBridgeMissingKnown(): void {
 }
 
 /** Clears the persisted iOS missing-bridge marker. */
-export function clearIosStorageBridgeMissingKnown(): void {
+function clearIosStorageBridgeMissingKnown(): void {
   writeStored(IOS_STORAGE_BRIDGE_MISSING_MARKER_KEY);
 }
 

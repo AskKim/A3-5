@@ -91,7 +91,7 @@ interface ModuleReference {
 }
 
 /** A registered module joined to its copy, ready for rendering. */
-export interface AdminModuleRow extends ModuleReference {
+interface AdminModuleRow extends ModuleReference {
   readonly category: ModuleCategory;
   readonly status: ModuleStatus;
 }

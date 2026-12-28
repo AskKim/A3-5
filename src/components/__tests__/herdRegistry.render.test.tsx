@@ -804,7 +804,7 @@ describe('HerdScreen registry list', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Move to Archived/ }));
     await waitForWrite<undefined>(harness.onArchiveAnimals, 0);
-    expect(harness.onArchiveAnimals).toHaveBeenCalledWith(['a-buck'], true);
+    expect(harness.onArchiveAnimals).toHaveBeenCalledWith(['a-buck'], true, expect.any(Function));
     expect(screen.queryByText('1 Rabbit selected')).toBeNull();
 
     // Restore to Active is hidden while in Active scope (HERD-KEEP-3).
@@ -832,7 +832,7 @@ describe('HerdScreen animal page care log', () => {
     expect(screen.getAllByText(/Oxytetracycline/).length).toBeGreaterThan(0);
     expect(screen.getByLabelText(/Weight trend chart from/)).toBeTruthy();
     expect(screen.getByText('+1 leg')).toBeTruthy();
-    expect(screen.getByText('Respiratory check')).toBeTruthy();
+    expect(screen.getAllByText('Respiratory check').length).toBeGreaterThan(0);
     expect(screen.getByText(/via SubQ/)).toBeTruthy();
   });
 
@@ -842,7 +842,7 @@ describe('HerdScreen animal page care log', () => {
 
     expect(screen.queryByRole('img', { name: /Weight trend chart/ })).toBeNull();
     expect(screen.getAllByText('Weigh-in').length).toBeGreaterThanOrEqual(2);
-    expect(screen.getByText('Respiratory check')).toBeTruthy();
+    expect(screen.getAllByText('Respiratory check').length).toBeGreaterThan(0);
     expect(screen.getByRole('button', { name: /Log weight or care/ })).toBeTruthy();
     cleanup();
 
@@ -851,7 +851,7 @@ describe('HerdScreen animal page care log', () => {
 
     expect(screen.getByRole('img', { name: /Weight trend chart/ })).toBeTruthy();
     expect(screen.getAllByText('Weigh-in').length).toBeGreaterThanOrEqual(2);
-    expect(screen.getByText('Respiratory check')).toBeTruthy();
+    expect(screen.getAllByText('Respiratory check').length).toBeGreaterThan(0);
     expect(screen.getByRole('button', { name: /Log weight or care/ })).toBeTruthy();
   });
 

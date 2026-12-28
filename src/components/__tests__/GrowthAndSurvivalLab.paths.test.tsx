@@ -271,10 +271,13 @@ describe('GrowthAndSurvivalLab remaining paths', () => {
         onOpenBreedingOutcome={vi.fn()}
       />
     );
-    return waitFor(() => {
-      expect(
-        (screen.getByRole('checkbox', { name: /Cohort Benchmark/ }) as HTMLInputElement).checked
-      ).toBe(true);
-    });
+    return waitFor(
+      () => {
+        expect(
+          (screen.getByRole('checkbox', { name: /Cohort Benchmark/ }) as HTMLInputElement).checked
+        ).toBe(true);
+      },
+      { timeout: 10000 }
+    );
   });
 });

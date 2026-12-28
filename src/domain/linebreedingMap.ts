@@ -14,9 +14,9 @@ import type { Animal } from './models';
 
 export const MAX_LINEBREEDING_GENERATIONS = 8;
 
-export type LinebreedingSide = 'sire' | 'dam';
+type LinebreedingSide = 'sire' | 'dam';
 
-export interface LinebreedingOccurrence {
+interface LinebreedingOccurrence {
   readonly slotKey: string;
   readonly generation: number;
   readonly slotIndex: number;
@@ -35,7 +35,7 @@ export interface RepeatedAncestor {
   readonly occurrences: readonly LinebreedingOccurrence[];
 }
 
-export interface LinebreedingMapResult {
+interface LinebreedingMapResult {
   readonly rootId: string;
   readonly maxGenerations: number;
   readonly repeatedAncestors: readonly RepeatedAncestor[];
@@ -43,7 +43,7 @@ export interface LinebreedingMapResult {
   readonly byAnimalId: ReadonlyMap<string, RepeatedAncestor>;
 }
 
-export type AnimalByIdIndex =
+type AnimalByIdIndex =
   | ReadonlyMap<string, Animal>
   | Readonly<Record<string, Animal | undefined>>;
 

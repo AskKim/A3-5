@@ -30,6 +30,7 @@ import {
   normalizeUltrasoundResult,
 } from '../models';
 import { mergeEnteredAnimalIdsWithResults, normalizeShowResults } from '../showResults';
+import { normalizeTaskZone } from '../taskZoneFilter';
 import {
   isSafeRecordKey,
   sanitizePlainText,
@@ -64,16 +65,16 @@ export function parseWorkspaceBackupHerdRecords(
     .filter(isObj)
     .map((c: Record<string, unknown>) => {
       const unitType = normalizeHousingUnitType(c.unitType);
-      const feedLotName = sanitizeSingleLineText(c.feedLotName || '', 120);
+      const feedLotName = sanitizeSingleLineText(c.feedLotName, 120);
       const feedStockRemaining = backupFiniteNonNeg(c.feedStockRemaining, 0);
-      const feedStockUnit = sanitizeSingleLineText(c.feedStockUnit || '', 30);
-      const dailyRationNote = sanitizeSingleLineText(c.dailyRationNote || '', 120);
+      const feedStockUnit = sanitizeSingleLineText(c.feedStockUnit, 30);
+      const dailyRationNote = sanitizeSingleLineText(c.dailyRationNote, 120);
       const feedLowThreshold = backupFiniteNonNeg(c.feedLowThreshold, 0);
       const maintenanceIntervalDays = Math.min(
         3650,
         Math.round(backupFiniteNonNeg(c.maintenanceIntervalDays, 0))
       );
-      const maintenanceTaskLabel = sanitizeSingleLineText(c.maintenanceTaskLabel || '', 120);
+      const maintenanceTaskLabel = sanitizeSingleLineText(c.maintenanceTaskLabel, 120);
       const rawLastMaint =
         typeof c.lastMaintenanceDateIso === 'string' ? c.lastMaintenanceDateIso.trim() : '';
       const lastMaintenanceDateIso = YMD_DATE.test(rawLastMaint) ? rawLastMaint : '';
@@ -81,10 +82,10 @@ export function parseWorkspaceBackupHerdRecords(
       return {
         id: safeId(c.id),
         species: sanitizeSingleLineText(c.species, 100) || 'Rabbit',
-        label: sanitizeSingleLineText(c.label || '', 120),
-        section: sanitizeSingleLineText(c.section || '', 120),
+        label: sanitizeSingleLineText(c.label, 120),
+        section: sanitizeSingleLineText(c.section, 120),
         capacity: Math.max(1, Math.round(backupFiniteNonNeg(c.capacity, 1))),
-        notes: sanitizePlainText(c.notes || '', 10_000),
+        notes: sanitizePlainText(c.notes, 10_000),
         ...(unitType ? { unitType } : {}),
         ...(feedLotName ? { feedLotName } : {}),
         ...(feedStockRemaining > 0 ? { feedStockRemaining } : {}),
@@ -135,19 +136,19 @@ export function parseWorkspaceBackupHerdRecords(
         stillbornCount: Math.round(backupFiniteNonNeg(b.stillbornCount, 0)),
         fosteredCount: Math.round(backupFiniteNum(b.fosteredCount, 0)),
         weanedCount: Math.round(backupFiniteNonNeg(b.weanedCount, 0)),
-        weanedDateIso: sanitizeSingleLineText(b.weanedDateIso || '', 32),
+        weanedDateIso: sanitizeSingleLineText(b.weanedDateIso, 32),
         offspringCreated: Boolean(b.offspringCreated),
         status: mapLegacyBreedingStatus(String(b.status || 'Bred')),
         serviceFeeCents: Math.round(backupFiniteNonNeg(b.serviceFeeCents, 0)),
         serviceFeeDirection: normalizeServiceFeeDirection(b.serviceFeeDirection),
-        ultrasoundDateIso: sanitizeSingleLineText(b.ultrasoundDateIso || '', 32),
+        ultrasoundDateIso: sanitizeSingleLineText(b.ultrasoundDateIso, 32),
         ultrasoundResult: normalizeUltrasoundResult(b.ultrasoundResult),
         ultrasoundFetalCount: Math.round(backupFiniteNonNeg(b.ultrasoundFetalCount, 0)),
-        ultrasoundProjectedDueIso: sanitizeSingleLineText(b.ultrasoundProjectedDueIso || '', 32),
+        ultrasoundProjectedDueIso: sanitizeSingleLineText(b.ultrasoundProjectedDueIso, 32),
         palpationResult: normalizePalpationResult(b.palpationResult),
-        palpationDateIso: sanitizeSingleLineText(b.palpationDateIso || '', 32),
+        palpationDateIso: sanitizeSingleLineText(b.palpationDateIso, 32),
         litterWeightMilestones: normalizeLitterWeightMilestones(b.litterWeightMilestones),
-        notes: sanitizePlainText(b.notes || '', 20_000),
+        notes: sanitizePlainText(b.notes, 20_000),
         createdAt: stampOrFileStamp(b.createdAt, ts),
         updatedAt: stampOrFileStamp(b.updatedAt, ts),
       };
@@ -166,6 +167,7 @@ export function parseWorkspaceBackupHerdRecords(
         settings.defaultSpecies ||
         'Rabbit';
       const startDateIso = validIsoDateOrBlank(t.startDateIso);
+      const assigneeZone = normalizeTaskZone(t.assigneeZone);
       return {
         id: safeId(t.id),
         species: inferredSpecies,
@@ -175,11 +177,12 @@ export function parseWorkspaceBackupHerdRecords(
         ...(startDateIso ? { startDateIso } : {}),
         dueDateIso: readRestoredDate(t.dueDateIso, t.dueDateMillis),
         linkedAnimalId,
-        linkedAnimalName: sanitizeSingleLineText(t.linkedAnimalName || '', 140),
+        linkedAnimalName: sanitizeSingleLineText(t.linkedAnimalName, 140),
         linkedBreedingId:
           typeof t.linkedBreedingId === 'string' && isSafeRecordKey(t.linkedBreedingId)
             ? t.linkedBreedingId
             : '',
+        ...(assigneeZone ? { assigneeZone } : {}),
         completed: Boolean(t.completed),
         createdAt: stampOrFileStamp(t.createdAt, ts),
         updatedAt: stampOrFileStamp(t.updatedAt, ts),
@@ -205,21 +208,21 @@ export function parseWorkspaceBackupHerdRecords(
         animalId,
         dateIso: readRestoredDate(l.dateIso, l.dateMillis),
         type: (l.type as CareLogType) || 'Weight Check',
-        title: sanitizeSingleLineText(l.title || '', 200),
+        title: sanitizeSingleLineText(l.title, 200),
         weightGrams: Math.round(backupFiniteNonNeg(l.weightGrams, 0)),
         showLegEarned: Boolean(l.showLegEarned),
-        medicationName: sanitizeSingleLineText(l.medicationName || '', 140),
-        dosage: sanitizeSingleLineText(l.dosage || '', 100),
-        administrationRoute: sanitizeSingleLineText(l.administrationRoute || '', 100),
+        medicationName: sanitizeSingleLineText(l.medicationName, 140),
+        dosage: sanitizeSingleLineText(l.dosage, 100),
+        administrationRoute: sanitizeSingleLineText(l.administrationRoute, 100),
         withdrawalDays: Math.round(backupFiniteNonNeg(l.withdrawalDays, 0)),
-        withdrawalClearDateIso: sanitizeSingleLineText(l.withdrawalClearDateIso || '', 32),
+        withdrawalClearDateIso: sanitizeSingleLineText(l.withdrawalClearDateIso, 32),
         bodyConditionScore: backupFiniteNonNeg(l.bodyConditionScore, 0),
         ...(bodyConditionScale !== undefined ? { bodyConditionScale } : {}),
         famachaScore: Math.round(backupFiniteNonNeg(l.famachaScore, 0)),
         fecalEggCount: Math.round(backupFiniteNonNeg(l.fecalEggCount, 0)),
         ultrasoundResult: normalizeUltrasoundResult(l.ultrasoundResult),
         ultrasoundFetalCount: Math.round(backupFiniteNonNeg(l.ultrasoundFetalCount, 0)),
-        notes: sanitizePlainText(l.notes || '', 20_000),
+        notes: sanitizePlainText(l.notes, 20_000),
         createdAt: stampOrFileStamp(l.createdAt, ts),
         updatedAt: stampOrFileStamp(l.updatedAt, ts),
       };
@@ -243,7 +246,7 @@ export function parseWorkspaceBackupHerdRecords(
           (firstEntered ? animalById.get(firstEntered)?.species : '') ||
           'Rabbit',
         name: sanitizeSingleLineText(s.name, 180) || 'Show Event',
-        location: sanitizeSingleLineText(s.location || '', 200),
+        location: sanitizeSingleLineText(s.location, 200),
         sanctioningBody: sanitizeSingleLineText(s.sanctioningBody || 'ARBA', 80) || 'ARBA',
         eventDateIso:
           (typeof s.eventDateIso === 'string' && s.eventDateIso) ||
@@ -253,7 +256,7 @@ export function parseWorkspaceBackupHerdRecords(
           millisToDateIso(backupFiniteNonNeg(s.entryDeadlineMillis, 0)),
         enteredAnimalIds: mergeEnteredAnimalIdsWithResults(enteredIds, cleanResults),
         results: cleanResults.length > 0 ? cleanResults : undefined,
-        notes: sanitizePlainText(s.notes || '', 20_000),
+        notes: sanitizePlainText(s.notes, 20_000),
         createdAt: stampOrFileStamp(s.createdAt, ts),
         updatedAt: stampOrFileStamp(s.updatedAt, ts),
       };
@@ -278,7 +281,7 @@ export function parseWorkspaceBackupHerdRecords(
         isPrimary: Boolean(p.isPrimary),
         sortOrder: typeof p.sortOrder === 'number' && Number.isFinite(p.sortOrder) ? p.sortOrder : idx,
         caption: sanitizePlainText(p.caption || '', 2000),
-        originalFileName: sanitizeSingleLineText(p.originalFileName || '', 260),
+        originalFileName: sanitizeSingleLineText(p.originalFileName, 260),
         mimeType: sanitizeSingleLineText(p.mimeType || 'image/webp', 80) || 'image/webp',
         width: Math.max(0, Number(p.width) || 0),
         height: Math.max(0, Number(p.height) || 0),
