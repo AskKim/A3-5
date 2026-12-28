@@ -124,8 +124,8 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 988 TypeScript/TSX/CSS files, 278,985 lines.
-- **Tests:** 1002 test files, 305,812 lines, run by Vitest.
+- **Source files:** 988 TypeScript/TSX/CSS files, 279,057 lines.
+- **Tests:** 1002 test files, 305,875 lines, run by Vitest.
 - **Module split:** 1087 non-test modules — 111 reusable framework modules (engine, features, reusable utils) and 976 content-specific modules.
 - **npm scripts:** 105 declared in `package.json`.
 
@@ -133,9 +133,9 @@ claim to be current.
 | --- | --- | --- |
 | `src/components/` | 489 | 126,365 |
 | `src/domain/` | 239 | 86,970 |
-| `src/storage/` | 58 | 25,413 |
-| `src/hooks/` | 119 | 21,659 |
-| `src/app/` | 65 | 9,851 |
+| `src/storage/` | 58 | 25,443 |
+| `src/hooks/` | 119 | 21,665 |
+| `src/app/` | 65 | 9,887 |
 | `src/utils/` | 12 | 2,490 |
 | `src/index.css/` | 1 | 2,257 |
 | `src/App.tsx/` | 1 | 1,707 |
@@ -1535,10 +1535,11 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-`docs/decisions/decisions.json` holds 146 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
+`docs/decisions/decisions.json` holds 147 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
 
 | Date | Decision |
 | --- | --- |
+| 2026-12-27 | We never drop the ball on the keeper. Always tell the keeper first, and always enable an informed decision: when something can harm their records, the app says so plainly and up front, protects them from bad choices as far as it can (safety copies, confirmation, clear limits), and still lets the keeper take that choice if they really want to. A silent risk with no warning is a bug, and so is a quiet fallback that hides one. This is an overarching rule over every screen, warning, fallback and error path, not one feature. It builds on 2026-12-24-never-cause-them-data-loss and 2026-12-24-hand-the-user-their-choices. |
 | 2026-12-26 | On the new homepage, the up-down arrow controls stay small tap targets. This is an accepted accessibility override: the owner weighed keeping the arrows small against removing them and chose to keep them. Scorecards, keeper walks and tap-target checks must not raise these arrows as a defect. |
 | 2026-12-25 | Retired docs stay retired. AskKim/A3-5 keeps no walk pages, no findings pages, no evidence images, no dated report pages, no archive copies and no one-job state pages. A work chat or walk reports as text in its chat only. Images or screenshots go back only when Kim asks, and then to `AskKim/staging` under `workchat/<NAME>-<DATE>/`. `docs/agent/state/` keeps only the standing pages a real gate or rule reads. Do not re-add these folders or pages on a later job, and do not add a check or test that only guards report pages, screenshots or index rows. Git tags keep old copies; a pointer page earns nothing. The rule page is `docs/agent/rules/REPORTING_RULES.md`. All items that need human attention go into the human queue only. No other page holds an owner row. In pages a person reads, call it the human queue; do not call it the human register there. The one owner queue in code is `src/domain/humanAttentionRegister.ts`. |
 | 2026-12-24 | Never cause them data loss: destructive actions need safety copies and/or confirmation before they run, and an action that silently fails while reporting success is a bug, not a completed action. This builds on `2026-11-27-single-restore-orchestrator` and `2026-12-05-product-charter-and-data-ownership`. |
@@ -1550,7 +1551,6 @@ usually a scar.
 | 2026-12-23 | While main CI is red, the Merge Train tests queue branches in FIFO order, at most 3 per pass, putting branches it already tested without clearing the red after untested ones so a branch beyond the cap gets its turn on the next pass. A branch that makes `verify:test-baseline` pass on the merged tree lands after its own gates pass; an unrelated branch stays queued with a plain held status. The main CI reader reads the completed CI run for the current main tip, never a stale or cancelled run from an older tip. |
 | 2026-12-23 | An edit to src/App.tsx, src/main.tsx or index.html must re-pin BOOT_ENTRY_LOCK_CHECKSUMS in src/domain/bootEntryLocks.ts in the same landing; a local check mirrors the boot-lock test and is not gated yet. |
 | 2026-12-23 | A change to a schema-guarded storage file must change the schema version in src/storage/webSqliteSchema.ts; a local check mirrors the CI schema-guard rule on a git range and is not gated yet. |
-| 2026-12-23 | A defect found by a walk gets one deterministic check that fails on today's code before its fix. While it is red, the check stays out of scripts/gates.json and out of docs/agent/known-red-tests.json (that list may only shrink), is marked pending fix with the defect id, and runs only by its own npm script; it passes only when the fix makes either guard fire. |
 
 A full list is `docs/decisions/decisions.json`, checked by `npm run verify:decisions`; the prose record behind the four original architecture decisions stays in `docs/decisions/0001…0004-*.md`.
 
