@@ -177,7 +177,7 @@ export function FeedLedgerHeader({
             Total Logged Spend
           </div>
           <div className="font-mono text-lg sm:text-xl font-semibold tabular-nums text-[var(--workspace-ink)]">
-            {formatCurrencyCents(summary.totalSpendCents, settings.currencyCode || 'USD')}
+            <span className="privacy-sensitive">{formatCurrencyCents(summary.totalSpendCents, settings.currencyCode || 'USD')}</span>
           </div>
           <div className="text-base text-[var(--workspace-muted)] font-mono tabular-nums">
             {summary.totalBatches} batch{summary.totalBatches === 1 ? '' : 'es'} recorded

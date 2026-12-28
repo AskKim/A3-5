@@ -24,6 +24,7 @@ import { useEffect, useRef } from 'react';
 import { isInterruptedActionNotice } from '../../domain/interruptedActionNotice';
 import { loadPendingKeeperAction } from './pendingKeeperActionLazy';
 import { resolveThemeCssVariables } from '../../domain/themePalette';
+import { applyPrivacyBlurToDocument, loadDisplayPrefs } from '../../domain/displayPrefs';
 import { setCurrentDiagnosticRoute } from '../../storage/crashLogger';
 import { syncThemeColorMeta } from '../../storage/themeColorSync';
 import { STATUS_MESSAGE_DURATION_MS } from '@utils/timingConstants';
@@ -32,6 +33,9 @@ import {
   useWorkspaceShellCalendarEffect,
   useWorkspaceShellOutboxEffect,
 } from './workspaceShellEffectsUnits';
+
+// Apply the saved Privacy Blur display pref as soon as the shell loads; visual only.
+applyPrivacyBlurToDocument(loadDisplayPrefs().privacyBlur);
 
 export type { WorkspaceShellEffectsDeps } from './workspaceShellEffectsDeps';
 export {
