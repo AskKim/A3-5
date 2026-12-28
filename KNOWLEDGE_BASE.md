@@ -124,22 +124,22 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 1189 TypeScript/TSX/CSS files, 309,980 lines.
+- **Source files:** 1196 TypeScript/TSX/CSS files, 310,192 lines.
 - **Tests:** 1071 test files, 317,346 lines, run by Vitest.
-- **Module split:** 1288 non-test modules — 112 reusable framework modules (engine, features, reusable utils) and 1176 content-specific modules.
+- **Module split:** 1295 non-test modules — 112 reusable framework modules (engine, features, reusable utils) and 1183 content-specific modules.
 - **npm scripts:** 105 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 545 | 144,062 |
-| `src/domain/` | 332 | 97,717 |
-| `src/storage/` | 101 | 26,530 |
-| `src/hooks/` | 122 | 22,546 |
+| `src/components/` | 545 | 144,071 |
+| `src/domain/` | 338 | 97,833 |
+| `src/storage/` | 101 | 26,540 |
+| `src/hooks/` | 123 | 22,607 |
 | `src/app/` | 67 | 10,015 |
 | `src/utils/` | 13 | 2,713 |
 | `src/index.css/` | 1 | 2,349 |
 | `src/App.tsx/` | 1 | 1,728 |
-| `src/native/` | 4 | 1,444 |
+| `src/native/` | 4 | 1,460 |
 | `src/sw.ts/` | 1 | 750 |
 | `src/main.tsx/` | 1 | 88 |
 | `src/virtualModules.d.ts/` | 1 | 38 |
@@ -152,15 +152,15 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | --- | --- | --- |
 | Engine foundation (`packages/engine/src/engine/`) | 62 | 4.8% |
 | Non-content features (`packages/engine/src/features/`) | 30 | 2.3% |
-| Reusable utilities (`packages/engine/src/utils/`) | 20 | 1.6% |
-| Domain engines (`src/domain/`) | 332 | 25.8% |
+| Reusable utilities (`packages/engine/src/utils/`) | 20 | 1.5% |
+| Domain engines (`src/domain/`) | 338 | 26.1% |
 | App composition (`src/app/`) | 67 | 5.2% |
 | Storage adapters (`src/storage/`) | 101 | 7.8% |
 | Native bridge (`src/native/`) | 4 | 0.3% |
-| State hooks (`src/hooks/`) | 122 | 9.5% |
-| UI screens (`src/components/`) | 545 | 42.3% |
+| State hooks (`src/hooks/`) | 123 | 9.5% |
+| UI screens (`src/components/`) | 545 | 42.1% |
 | Root entry & styles (`src/`) | 5 | 0.4% |
-| **Total** | 1288 | 100% |
+| **Total** | 1295 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
@@ -290,7 +290,7 @@ directly instead of going through a facade.
 **The store.** `src/hooks/useWorkspaceStore.ts` is the one public state surface — a flat object of
 state plus actions with **207 frozen keys**, checked by `verify:contract` against
 `src/hooks/__tests__/storeContract.keys.json` and documented in `docs/contracts/store-contract.md`.
-Its internals are 114 modules under `src/hooks/workspaceStore/`, split by concern rather
+Its internals are 115 modules under `src/hooks/workspaceStore/`, split by concern rather
 than by feature: pure policy (`backupReminder`, `photoCacheBudget`, `speciesSelectors`), controllers
 (`entityCrudController`, `backupImportController`, `restoreOrchestrator`), ports and slice plumbing
 (`slicePorts`, `storePorts`, `collectionActionDeps`), context slices (`syncStateSlice`,
@@ -1311,7 +1311,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `@sqlite.org/sqlite-wasm` | `3.55.0-build1` | 2 | SQLite compiled to WebAssembly with the OPFS SAH-pool VFS: the S1 pool driver, loaded only through `await import()` inside its capability-probe branch; the wasm binary is served from `public/sqlite-wasm/`, never a CDN. |
 | `fflate` | `0.8.4` | 15 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
 | `lucide-react` | `1.96.0` | 274 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
-| `react` | `19.3.1` | 445 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
+| `react` | `19.3.1` | 446 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
 | `react-dom` | `19.3.1` | 6 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
 | `sql.js` | `1.17.0` | 15 | SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes. |
 | `tesseract.js` | `7.0.0` | 4 | The OCR engine for paper pedigrees and feed tags. It is loaded lazily from same-origin files in `public/ocr/`, never from a CDN (IMP-387). |
