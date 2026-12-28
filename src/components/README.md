@@ -95,8 +95,14 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `DialogFooter.tsx` | The Cancel and submit buttons at the bottom of the five CRM dialogs and three judge modals: one shared footer that keeps each site's button order, classes, disabled state and labels. |
 | `HubPageHeader.tsx` | The heading row shared by the Genetics, Calendar and E-Legs module hubs: icon and title on the left, one description line, and the Back to Home control. |
 | `RecordField.tsx` | The one-label-above-control field row shared by the animal editor, litter outcome and pairing logger forms. |
+| `DuplicateAnimalHint.tsx` | Quiet, non-blocking reminder shown while adding an animal if another record has a similar name or the same ID; never blocks saving or steals focus. |
+| `GlossaryTermButton.tsx` | A small "?" button that opens a plain-English explanation and short farm example for a technical breeding or barn term, with no internet required; the dialog uses a body portal and returns focus to the trigger on close. |
 | `PrimaryNav.tsx` | The desktop primary navigation: real anchors, filtered once, and the parent route lit for a nested screen. |
+| `PrimaryNavEnhanced.tsx` | The row of screen links in the top bar on a wide screen: real anchors keep prerendered screens crawlable, in-app clicks stay instant, a nested route lights its parent, and it renders nothing when no entry is enabled. |
 | `MobileBottomNav.tsx` | The phone bottom bar: one grid track per rendered button, safe-area and 44px targets from the shell CSS, parent lit for a nested screen. |
+| `MobileBottomNavEnhanced.tsx` | Customizable phone bottom bar (up to 4 pinned screens) plus a More sheet with every remaining enabled screen, Quick Find and slot customization. |
+| `QuickJumpDialog.tsx` | The Quick-Jump Finder (`/` or `Ctrl/Cmd+K`, or the Find button): type a screen name, animal name, ear # or tattoo, open task or memo pad to jump there offline; the index is built lazily only while the dialog is open. |
+| `QuickJumpHost.tsx` | Lazy Quick-Jump host: owns the global `/` and `Ctrl/Cmd+K` triggers and renders the lazy finder. |
 | `PwaInstallBanner.tsx` | The shell's install offer: one line on a phone, the full line at `sm` and up, the in-flow tap note that replaces the bar while it shows, and the one persisted dismissal flag. |
 | `InstallTapNotice.tsx` | The exact install tap lines and the in-flow note that takes the bar's place under the header, never covering it. |
 | `WipedStorageRecoveryModal.tsx` | Detecting browser-cleared storage and offering recovery instead of an empty barn. |
@@ -209,6 +215,8 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `ImportExportHubScreen.tsx` | The single place for backups, imports, device-to-device sync and exports. |
 | `importExport/useImportExportHubScreenState.ts` | The Import / Export Hub screen's own local state, state-owned refs, effects and state-only handlers, lifted out of `ImportExportHubScreen` as one hook with a flat return tuple. |
 | `UnifiedBackupVaultPanel.tsx` | Every backup the app holds, with restore and export. |
+| `backup/BackupCompareModal.tsx` | Read-only preview dialog comparing a saved backup with the live herd before a restore; Escape closes, focus moves into Close on open and returns to the trigger on close. |
+| `backup/BackupSafetyCheckCard.tsx` | Plain-English 3-2-1 backup safety check card with the real vault check date, an honest Downloads reminder, the keeper-logged USB/SD copy date and short Android/computer copy steps; never invents unverified dates. |
 | `CloudAppFolderSyncPanel.tsx` | The optional cloud app-folder sync panel with a stop switch. |
 
 ## Barn operations
@@ -284,6 +292,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `ImageCompressionNotice.tsx` | What the chosen image quality costs in storage. |
 | `DevelopmentScreen.tsx` | The developer/troubleshooting console workspaces. |
 | `DevelopmentErrorBoundary.tsx` | Fault containment for those developer screens. |
+| `DevelopmentErrorBoundaryImpl.tsx` | Contains faults inside the developer screens, so a problem there cannot take down the rest of the app; logs crash telemetry and lets the keeper recover locally or exit safely. |
 | `development/RescueBundlePanel.tsx` | The one-tap Rescue Bundle controls on the Developer page and the quiet link in Backup Copies: one read-only button gathers the diagnostics, error logs, database image, JSON mirror, rolling safety copies and storage lane summary into one zip. |
 | `development/RescueBundlePanelPluginProps.ts` | Standalone prop contract for the `rescue-bundle` plugin package: the inputs the Rescue Bundle card and backup link take from the app, with only types crossing the boundary. |
 | `BootLogPanel.tsx` | The "Boot and crash log" card beside Logs & Support: the last twenty openings and every boot notice in full, newest first, with one button that copies the whole record as plain text. |
@@ -446,6 +455,7 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `client-crm/CrmOptionList.tsx` | The shared saved-client and pairing option lists used by the reservation and waitlist dialogs. |
 | `client-crm/PaymentDialog.tsx` | Record-payment dialog. |
 | `client-crm/CompleteSaleDialog.tsx` | Complete-handoff dialog, including the active-withdrawal disclosure. |
+| `client-crm/SourceBreedersPanel.tsx` | Read-only Source Breeders directory aggregated from `Animal.breederName`, with search and expandable groups; never creates CRM contacts or mixes in owner or buyer names. |
 | `client-crm/crmSelectors.ts` | Pure selectors: client map, reservable-stock and open-pairing lists, the three tab filters and the next queue rank. |
 | `client-crm/crmTypes.ts` | The CRM props interface, tab/filter unions, the three editor drafts, the cents parsers and the `CrmBindings` surface. |
 | `settings-sync/SettingsOverviewPanel.tsx` | The settings page's top panel: title, version, Offline-First badge, Open All / Collapse All, quick launchers, section jump navigation and the live status ribbon. |
@@ -513,6 +523,7 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `breeding/useBreedingOutcomeFormState.ts` | The litter outcome modal's counts, ultrasound, milestones and task state, split out of `useBreedingBindings`. |
 | `breeding/useBreedingOutcomeModal.ts` | Litter outcome modal open/close, submission and follow-up actions, split out of `useBreedingBindings`. |
 | `breeding/useBreedingPairingPreview.ts` | Pairing preview calculations and conflict checks, split out of `useBreedingBindings`. |
+| `breeding/NestboxPlannerStrip.tsx` | Compact strip showing expected births per week this month and whether the available nestboxes cover each week; filters to the active species and always announces a shortfall in plain text. |
 | `external-importer/ExternalImporterHeader.tsx` | The importer header: title, platform badge and summary line. |
 | `external-importer/PlatformSpeciesSelector.tsx` | Source-platform picker plus the instant-open default-species combobox, its listbox and its hint line. |
 | `external-importer/ArchiveStagingSection.tsx` | The multi-ZIP/CSV/JSON staging controls, the staged-file tray, the starter template download and the parse notices. |
