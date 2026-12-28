@@ -44,3 +44,8 @@ The rule is [`AGENTS.md` §4.2](../../../AGENTS.md#42-ios-native-bridge--native-
 - Desktop shells keep the same `IStorageAdapter` contract, but do not currently use the native
   storage seam. The Windows Tauri shell keeps SQLite WASM + OPFS in WebView2 and exposes a dormant
   `bridge_storage_op`; Electron remains a fallback contract.
+
+When the native storage port is missing on an iOS shell, the wiring still starts the app on the
+browser store, records `IOS_STORAGE_BRIDGE_MISSING`, and shows the keeper the warning. It must
+never fall back silently and must not refuse by default. This case is one application of the
+overarching rule in `docs/decisions/decisions.json` (`2026-12-27-never-drop-the-ball-tell-them-first`).

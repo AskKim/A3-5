@@ -155,3 +155,4 @@ This is a hand-kept index of `decisions.json` for reading.
 - 2026-12-24-always-show-summary-strip : The summary strip always shows; Hide strip and the Settings toggle are gone, and old backups ignore the removed setting.
 - 2026-12-25-retired-docs-stay-retired : Retired docs stay retired; reports go back as chat text, and images only on request into staging.
 - 2026-12-26-home-up-down-arrows-stay-small : Homepage up-down arrows stay small; the owner chose to keep them over removing them.
+- 2026-12-27-never-drop-the-ball-tell-them-first : We never drop the ball on the keeper: tell them first and enable an informed decision; a silent risk or quiet fallback is a bug.

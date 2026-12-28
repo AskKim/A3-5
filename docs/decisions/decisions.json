@@ -1873,6 +1873,15 @@
       "level": "rule",
       "status": "active",
       "where": "src/components/home/HomeSpeciesCard.tsx"
+    },
+    {
+      "id": "2026-12-27-never-drop-the-ball-tell-them-first",
+      "decidedOn": "2026-12-27",
+      "decision": "We never drop the ball on the keeper. Always tell the keeper first, and always enable an informed decision: when something can harm their records, the app says so plainly and up front, protects them from bad choices as far as it can (safety copies, confirmation, clear limits), and still lets the keeper take that choice if they really want to. A silent risk with no warning is a bug, and so is a quiet fallback that hides one. This is an overarching rule over every screen, warning, fallback and error path, not one feature. It builds on 2026-12-24-never-cause-them-data-loss and 2026-12-24-hand-the-user-their-choices.",
+      "why": "Kim, 2026-12-27: a rule the whole app answers to, stated in her words as we never drop the ball on this for them, we always tell them first, we always enable informed decisions, and we do our best to protect them from bad choices while still letting them make them if they really, really, really want to. She named it while settling the iOS missing-bridge case, which is one application of the rule: keep the app usable, warn the keeper plainly about the risk, never fall back silently and do not refuse by default.",
+      "level": "rule",
+      "status": "active",
+      "where": "src/storage/storageProtection.ts"
     }
   ]
 }
