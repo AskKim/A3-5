@@ -8,6 +8,7 @@
  * Core herd-management record interfaces (zero DOM dependencies).
  */
 
+import type { OwnershipArrangement } from '../ownershipAttribution';
 import type {
   AnimalConflictKind,
   AnimalStatus,
@@ -67,6 +68,11 @@ export interface Animal {
   breederName: string;
   ownerName: string;
   ownershipType?: OwnershipType;
+  /** Optional co-ownership, lease or stud-service arrangement. Blank means no arrangement. */
+  ownershipArrangement?: OwnershipArrangement;
+  ownershipPartnerName?: string;
+  ownershipReturnDateIso?: string;
+  ownershipAttributionLine?: string;
   culled?: boolean;
   /** Which cull the flag marks; absent on an older flagged record reads as `Soft`. */
   cullKind?: CullKind;
