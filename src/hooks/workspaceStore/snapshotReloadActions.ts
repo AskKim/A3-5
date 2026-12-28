@@ -26,7 +26,7 @@ export interface SnapshotReloadEpochRefs {
   lastAppliedDatabaseEpochRef: MutableRefObject<number>;
 }
 
-export type ReloadSelectionSetters = Pick<
+type ReloadSelectionSetters = Pick<
   SnapshotReloadDeps,
   | 'setSelectedAnimalId'
   | 'setPedigreeAnimalId'
@@ -143,7 +143,7 @@ export function reconcileActiveSpecies(fresh: WorkspaceSnapshot, prev: string): 
 }
 
 /** Both the full reload used by restores and the silent reload validate all four selections here. */
-export function reconcileReloadSelectionsIntoState(
+function reconcileReloadSelectionsIntoState(
   fresh: WorkspaceSnapshot,
   setters: ReloadSelectionSetters
 ): void {

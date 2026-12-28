@@ -1245,6 +1245,9 @@ export default defineConfig(() => {
               },
               {
                 name: 'domain-backups',
+                // The backup parser joins this chunk: the Shows transfer planner reads shows through
+                // the same parser, and left alone that second importer split the parser into an
+                // extra chunk.
                 test: /[\\/]src[\\/](?:domain[\\/](?:syncAndExports(?:[\\/](?!thermalCageCard\.ts$)[A-Za-z0-9]+)?|syncAndExports[\\/]thermalCageCard\.ts|syncExportBuilders|backupVault|backupVaultMerge|binder|binderSections(?:[\\/][A-Za-z0-9]+)?|breedingPairingEdit|csvExport|themePaletteBinder|workspaceBackupParsing(?:[\\/][A-Za-z0-9]+)?)\.ts|components[\\/]herd[\\/]ThermalLabelPresetChips\.tsx)|[\\/]node_modules[\\/]@askkim[\\/]offline-pwa-engine[\\/]src[\\/]engine[\\/]primitives[\\/]jsonStream\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 12,

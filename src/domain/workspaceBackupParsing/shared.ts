@@ -63,16 +63,13 @@ export const safeId = (v: unknown): string => {
  */
 export const validIsoDateOrBlank = (v: unknown): string => {
   if (typeof v !== 'string') return '';
-  const text = v.trim();
+  const raw = v.trim();
+  const text = raw.slice(0, 10);
+  if (raw.length > 10 && raw[10] !== 'T') return '';
   if (!YMD_DATE.test(text)) return '';
-  const [year, month, day] = text.split('-').map((part) => Number(part));
+  const [year, month, day] = text.split('-').map(Number);
   if (year < 1800) return '';
-  const probe = new Date(Date.UTC(year, month - 1, day));
-  return probe.getUTCFullYear() === year &&
-    probe.getUTCMonth() === month - 1 &&
-    probe.getUTCDate() === day
-    ? text
-    : '';
+  return new Date(Date.UTC(year, month - 1, day)).toISOString().slice(0, 10) === text ? text : '';
 };
 
 /**
@@ -84,7 +81,7 @@ export const stampOrFileStamp = (v: unknown, fileStamp: string): string =>
   typeof v === 'string' && v.trim() ? v.trim() : fileStamp;
 
 /** Reads a backup format tag only when it is one the app writes. */
-export const readBackupFormat = (v: unknown): 'zip' | 'sqlite' | 'json' | undefined =>
+const readBackupFormat = (v: unknown): 'zip' | 'sqlite' | 'json' | undefined =>
   v === 'zip' || v === 'sqlite' || v === 'json' ? v : undefined;
 
 /** Validates `lastBackupMeta` from a backup file; an invalid shape is ignored, not invented. */

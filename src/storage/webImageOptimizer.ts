@@ -56,7 +56,7 @@ import {
 } from './deviceCapabilityDetector';
 import { stripImageMetadataBytes } from './imageMetadataStrip';
 
-export { releaseCanvas, type ReleasableCanvas } from '@utils/canvasUtils';
+export { releaseCanvas } from '@utils/canvasUtils';
 
 /**
  * Verifies both `OffscreenCanvas` global presence and a live 2D context before worker canvas usage.

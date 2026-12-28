@@ -23,7 +23,7 @@ import {
 } from '@utils/webFileActions';
 import type { DiagnosticsAndSupportPanelProps } from './diagnosticsTypes';
 
-export interface DiagnosticsLogTransferDeps {
+interface DiagnosticsLogTransferDeps {
   snapshot: DiagnosticsAndSupportPanelProps['snapshot'];
   actionLock: ReturnType<typeof useAsyncSubmitLock>;
   keeperAction: string;

@@ -10,7 +10,7 @@ import type { GanttWindowDays } from '../../domain/scheduler';
 import type { Animal, WorkspaceSettings, WorkspaceTask, SpeciesProfile } from '../../domain/models';
 import { getBarToneClasses } from './shared';
 
-export interface SchedulerGanttChartProps {
+interface SchedulerGanttChartProps {
   timeline: ReturnType<typeof buildGanttTimeline>;
   windowDays: GanttWindowDays;
   timelineGridRef: React.RefObject<HTMLDivElement | null>;

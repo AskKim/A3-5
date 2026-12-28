@@ -24,7 +24,7 @@ import {
   StickyNote,
 } from 'lucide-react';
 
-export interface TopMenuProps {
+interface TopMenuProps {
   onClose: () => void;
   onSettings: () => void;
   onDeveloper: () => void;

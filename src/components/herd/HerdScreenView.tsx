@@ -17,6 +17,7 @@ import { SaveFailureNotice } from '../SaveFailureNotice';
 import { ModuleOwned } from '../ModuleOwned';
 import { HerdCarrierFilter } from './HerdCarrierFilter';
 import { HerdBulkActionBar } from './HerdBulkActionBar';
+import { HerdSaleSheetModal } from './HerdSaleSheetModal';
 import { HerdListCard } from './HerdListCard';
 import { HerdOverlays } from './HerdOverlays';
 import { HerdSavedViewsBar } from './HerdSavedViewsBar';
@@ -176,6 +177,8 @@ export function renderHerdScreenView(
   migrationModalState: HerdOverlaysDeps['migrationModalState'],
   setCheckedIds: FilterState['setCheckedIds'],
   snapshot: WorkspaceSnapshot,
+  saleSheetOpen: boolean,
+  setSaleSheetOpen: (open: boolean) => void,
   hasActiveHerdFilters: boolean,
   resetHerdFilters: () => void,
 
@@ -454,6 +457,13 @@ export function renderHerdScreenView(
     setBatchPrintSubjects(null);
     setPreviewDoc({ title: sheet.title, filename: sheet.filename, html: sheet.html });
   };
+
+  /** Sale-ready showcase sheet: an offline .html page for 2 to 8 ticked animals. */
+  const openSaleSheetPreview = () => {
+    if (visibleCheckedIds.length < 2 || visibleCheckedIds.length > 8) return;
+    setSaleSheetOpen(true);
+  };
+
   const appBaseUrl =
     typeof window !== 'undefined' ? `${window.location.origin}${window.location.pathname}` : '';
 
@@ -990,6 +1000,7 @@ export function renderHerdScreenView(
             store,
             openBatchPrintPreview,
             openStockSheetPreview,
+            openSaleSheetPreview,
             onDeleteAnimalsBatch,
             setMigrationModalState,
             onCompareTwo: (firstId, secondId, triggerEl) => {
@@ -1138,6 +1149,14 @@ export function renderHerdScreenView(
           animals={animals}
           cages={cages}
           onSelectAnimal={(animalId) => store.setSelectedAnimalId(animalId)}
+        />
+      )}
+
+      {saleSheetOpen && (
+        <HerdSaleSheetModal
+          snapshot={snapshot}
+          selectedIds={visibleCheckedIds}
+          onClose={() => setSaleSheetOpen(false)}
         />
       )}
     </div>

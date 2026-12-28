@@ -13,7 +13,7 @@ import type { WorkspaceSnapshot } from '../../domain/models';
 import type { SyncOperation } from '../../domain/syncOutbox';
 
 /** The one persistence call migration needs; the store's full `StorageAdapter` satisfies it. */
-export interface SpeciesBackupAndMigrationAdapterPort {
+interface SpeciesBackupAndMigrationAdapterPort {
   replaceSnapshot(snapshot: WorkspaceSnapshot): Promise<void>;
 }
 

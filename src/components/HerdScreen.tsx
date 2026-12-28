@@ -228,6 +228,7 @@ export function HerdScreen({
   const viewData = useHerdViewData(
     careLogs, shows, woolHarvests, animals, herdById, coiByAnimalId, photosByAnimalId, conflictsByAnimalId, sampleManagedIds, speciesProfile, statusFilter, filterKey, sortBy, breedFilter, sexFilter, ageFilter, query, carrierFilterMode, carrierTraitQuery, missingPhotoOnly, pendingPedigreeOnly, herdViewMode, setBreedMenuOpen, selectedAnimalId, interaction[0], checkedIds, confirmBatchDelete, isConstrainedDevice, setCheckedIds, setConfirmBatchDelete, careLogForm[0], careLogForm[1], careLogForm[35], careLogForm[3]
   );
+  const [saleSheetOpen, setSaleSheetOpen] = useState(false);
   return renderHerdScreenView(
     breedState,
     interaction,
@@ -273,6 +274,8 @@ export function HerdScreen({
     migrationModalState,
     setCheckedIds,
     snapshot,
+    saleSheetOpen,
+    setSaleSheetOpen,
     hasActiveHerdFilters,
     resetHerdFilters,
     viewProps,

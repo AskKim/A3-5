@@ -23,7 +23,7 @@ export interface BinderOptionsPanelProps {
   onChangeBinderPrintOptions?: (next: BinderOptions) => void;
 }
 
-export interface BinderDividerTabsProps {
+interface BinderDividerTabsProps {
   animals: readonly Animal[];
   base: string;
   onHtml: (html: string) => void;

@@ -41,7 +41,7 @@ const SQLITE_SEAL_LENGTH = SQLITE_SEAL_MAGIC.length + SQLITE_SEAL_HASH_LENGTH;
 export const SQLITE_BACKUP_SEAL_MISMATCH_ERROR =
   'SQLite backup is damaged or malformed: its contents do not match the check saved with it.';
 
-export type SqliteBackupSealState = 'sealed' | 'unsealed' | 'mismatch';
+type SqliteBackupSealState = 'sealed' | 'unsealed' | 'mismatch';
 
 function readAscii(bytes: Uint8Array, start: number, end: number): string {
   let text = '';

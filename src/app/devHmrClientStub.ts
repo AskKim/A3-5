@@ -50,7 +50,7 @@ export const injectQuery = (url, query) => {
   const next = path + (path.includes('?') ? '&' : '?') + query;
   return hash ? next + '#' + hash : next;
 };
-export class ErrorOverlay extends HTMLElement {
+class ErrorOverlay extends HTMLElement {
   constructor(message) {
     super();
     console.error(message);

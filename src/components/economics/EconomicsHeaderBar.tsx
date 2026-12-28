@@ -65,7 +65,7 @@ export interface YouthFfaBooksProps {
   readonly youthFfaBooksEnabled: boolean;
 }
 
-export interface EconomicsHeaderBarProps extends Youth4hBooksProps, YouthFfaBooksProps {
+interface EconomicsHeaderBarProps extends Youth4hBooksProps, YouthFfaBooksProps {
   onTabKeyDown: (event: KeyboardEvent<HTMLElement>, select: (index: number) => void) => void;
   actionNotice: string | null;
   activeTab: EconomicsTab;
