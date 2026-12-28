@@ -20,12 +20,16 @@ const BACKUP_CONSUMED_ALIASES = new Set(
   )
 );
 const UNSAFE_BACKUP_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+/** Known fields the parsers omit when the raw value is not usable; never treat them as future fields. */
+const BACKUP_OPTIONAL_FIELD =
+  /^(?:_rev|animalId|bodyConditionScale|breedingId|contentFingerprint|dailyRationNote|dressOutPercent|feed(?:LotName|LowThreshold|StockRemaining|StockUnit)|fileName|format|lastMaintenanceDateIso|ledgerEntryId|linked(?:Animal|Breeding|FeedBatch|Project)Id|maintenance(?:IntervalDays|TaskLabel)|maxBudgetCents|meatValueCents|ocr(?:Confidence|ManualOverride|RawText)|peltValueCents|pickOrder|preferredBreedingId|processingCostCents|recall(?:Flagged|Note)|(?:tag|receipt)Photo(?:Bytes|BytesReclaimed|CapturedDateIso|DataUrl|MimeType|PurgedAtIso|ThumbnailDataUrl)|startDateIso|unitType|waitlistEntryId)$/;
 
 /** Copies raw fields this reader does not know onto the parsed record, so newer-build fields survive. */
 export function keepUnknownRawFields<T extends object>(record: T, raw: Record<string, unknown>): T {
   for (const key of Object.keys(raw)) {
     if (
       key in record ||
+      BACKUP_OPTIONAL_FIELD.test(key) ||
       BACKUP_CONSUMED_ALIASES.has(key) ||
       UNSAFE_BACKUP_KEYS.has(key) ||
       raw[key] === undefined

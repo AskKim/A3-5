@@ -125,7 +125,7 @@ const ALTER_STATEMENTS: readonly string[] = [
     ...alterTable('species_profiles', ["record_stillborn_offspring INTEGER NOT NULL DEFAULT 0"]),
     ...alterTable('care_logs', ["body_condition_scale INTEGER NOT NULL DEFAULT 0"]),
     ...alterTable('animals', ["extra_json TEXT NOT NULL DEFAULT '{}'"]),
-    ...[...PEDIGREE_SQLITE_SCHEMA.matchAll(/CREATE TABLE IF NOT EXISTS (\w+)\(/g)].map(
+    ...[...PEDIGREE_SQLITE_SCHEMA.matchAll(/CREATE TABLE (?:IF NOT EXISTS )?(\w+)\(/g)].map(
       ([, table]) => `ALTER TABLE ${table} ADD COLUMN unknown_json TEXT NOT NULL DEFAULT '{}';`
     ),
 ];
@@ -149,7 +149,7 @@ const ALTER_BY_COLUMN = new Map(
 
 /** Tables and columns the current schema must have, parsed from the same DDL normal migration runs. */
 const EXPECTED_COLUMNS = new Map(
-  [...PEDIGREE_SQLITE_SCHEMA.matchAll(/CREATE TABLE IF NOT EXISTS (\w+)\(([\s\S]*?)\);/g)].map(
+  [...PEDIGREE_SQLITE_SCHEMA.matchAll(/CREATE TABLE (?:IF NOT EXISTS )?(\w+)\(([\s\S]*?)\);/g)].map(
     (match) => [
       match[1].toLowerCase(),
       new Map(

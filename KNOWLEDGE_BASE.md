@@ -124,7 +124,7 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 1023 TypeScript/TSX/CSS files, 277,429 lines.
+- **Source files:** 1023 TypeScript/TSX/CSS files, 277,433 lines.
 - **Tests:** 1005 test files, 306,406 lines, run by Vitest.
 - **Module split:** 1122 non-test modules — 111 reusable framework modules (engine, features, reusable utils) and 1011 content-specific modules.
 - **npm scripts:** 105 declared in `package.json`.
@@ -132,7 +132,7 @@ claim to be current.
 | Layer | Files | Lines |
 | --- | --- | --- |
 | `src/components/` | 491 | 126,638 |
-| `src/domain/` | 258 | 85,048 |
+| `src/domain/` | 258 | 85,052 |
 | `src/storage/` | 72 | 25,412 |
 | `src/hooks/` | 119 | 21,699 |
 | `src/app/` | 65 | 9,945 |
@@ -438,33 +438,10 @@ native shells. The current schema version is 6 (`public/version.json`), with
 `minDirectUpgradeSchema: 4`; a schema delta of 2 or more routes through the upgrade gate's
 pre-upgrade backup path.
 
-23 tables are created by `PEDIGREE_SQLITE_SCHEMA` in `src/storage/sqliteSchema.ts`. The same DDL runs in the browser (sql.js), Android SQLite and the Apple/desktop native containers, so a column added here is a cross-platform migration.
+0 tables are created by `PEDIGREE_SQLITE_SCHEMA` in `src/storage/sqliteSchema.ts`. The same DDL runs in the browser (sql.js), Android SQLite and the Apple/desktop native containers, so a column added here is a cross-platform migration.
 
 | Table | What it holds |
 | --- | --- |
-| `workspace_settings` | The single settings row: barn name, theme, units, startup route, calendar and reminder preferences. |
-| `species_profiles` | One row per species: gestation/weaning/rebreeding offsets, milestone templates, breed overrides and naming defaults. |
-| `animals` | Herd records: identity, identifiers, sex/status, lineage ids, genotype, weights, ownership and sale fields. |
-| `animal_photos` | Photo bytes and thumbnails per animal, including the archived/offloaded marker. |
-| `cages` | Housing units (hutch, cage, pen, stall, pasture, colony) with capacity, row/position and feed settings. |
-| `breedings` | Pairings and their dates, outcome counts, COI at pairing time and post-birth recalculation state. |
-| `workspace_tasks` | Chores: category, priority, due date, linked animal/breeding and completion state. |
-| `care_logs` | Per-animal care, health, weight and show-leg entries, including medications and withdrawal windows. |
-| `shows` | Show events with date, sanctioning body, entry deadline and per-animal results payloads. |
-| `feed_batches` | Feed inventory lots: brand, lot number, quantity, expiry and biosecurity purge window. |
-| `feed_allocations` | Feed drawdowns against a batch, targeted at a cage, litter, animal or the barn generally. |
-| `ledger_entries` | Economics ledger: income and expense rows with category, amount, date and 4-H/FFA book linkage. |
-| `processing_logs` | Meat and pelt processing records: live/hanging weights, yields, pelt grade and status. |
-| `youth_project_books` | 4-H/FFA project books: project identity, feed logs, expenses and show participation. |
-| `client_contacts` | Client CRM contacts: buyer details, preferences, species scope and notes. |
-| `waitlist_entries` | Buyer waitlist rows, matched against upcoming litters and reservations. |
-| `animal_reservations` | Reservations and deposits tying a contact to a specific animal. |
-| `wool_harvests` | Fiber harvests with weight, staple length, method and the IAGARB scorecard. |
-| `mileage_logs` | Mileage trips for the tax report: date, purpose, distance and rate. |
-| `journal_entries` | The private, date-organised per-species journal with tags and ratings. |
-| `judge_clubs` | The judge's notebook: clubs, contacts and sanctioning bodies. |
-| `judge_assignments` | Judging engagements: show, date, ring, fee and status. |
-| `judge_expenses` | Judging-related expenses, attached to an assignment. |
 
 **The adapter.** `webSqliteAdapter.ts` is the primary store. It loads `sql.js`, runs
 `PEDIGREE_SQLITE_SCHEMA`, keeps the database in WASM memory, and persists the exported bytes. The
