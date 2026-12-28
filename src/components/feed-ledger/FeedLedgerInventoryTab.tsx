@@ -232,7 +232,7 @@ export function FeedLedgerInventoryTab({
                           )}
                           {typeof batch.totalCostCents === 'number' && batch.totalCostCents > 0 && (
                             <span className="font-mono tabular-nums text-[var(--workspace-ink)]">
-                              {formatCurrencyCents(batch.totalCostCents, settings.currencyCode || 'USD')}
+                              <span className="privacy-sensitive">{formatCurrencyCents(batch.totalCostCents, settings.currencyCode || 'USD')}</span>
                             </span>
                           )}
                         </div>

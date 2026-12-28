@@ -140,7 +140,7 @@ export function LedgerTab({
           Gross Revenue
         </div>
         <div className="text-lg sm:text-xl font-bold font-mono tabular-nums text-[var(--workspace-ink)]">
-          {formatCurrencyCents(econSummary.totalRevenueCents, currencyCode)}
+          <span className="privacy-sensitive">{formatCurrencyCents(econSummary.totalRevenueCents, currencyCode)}</span>
         </div>
         <div className="text-[11px] text-[var(--workspace-muted)]">
           Sales + stud fees + ledger + meat/pelts
@@ -153,7 +153,7 @@ export function LedgerTab({
           Total Expenses
         </div>
         <div className="text-lg sm:text-xl font-bold font-mono tabular-nums text-[var(--workspace-ink)]">
-          {formatCurrencyCents(econSummary.totalExpenseCents, currencyCode)}
+          <span className="privacy-sensitive">{formatCurrencyCents(econSummary.totalExpenseCents, currencyCode)}</span>
         </div>
         <div className="text-[11px] text-[var(--workspace-muted)]">
           Feed, bedding, vet, gear &amp; stock buys
@@ -171,7 +171,7 @@ export function LedgerTab({
               : 'text-[var(--workspace-terracotta)]'
           }`}
         >
-          {formatCurrencyCents(econSummary.netProfitCents, currencyCode)}
+          <span className="privacy-sensitive">{formatCurrencyCents(econSummary.netProfitCents, currencyCode)}</span>
         </div>
         <div className="text-[11px] text-[var(--workspace-muted)] font-mono">
           Margin:{' '}
@@ -207,7 +207,7 @@ export function LedgerTab({
               <div className="flex items-center justify-between text-xs gap-2">
                 <span className="font-medium truncate">{item.label}</span>
                 <span className="font-mono tabular-nums whitespace-nowrap">
-                  {formatCurrencyCents(item.amountCents, currencyCode)} (
+                  <span className="privacy-sensitive">{formatCurrencyCents(item.amountCents, currencyCode)}</span> (
                   {item.sharePercent.toFixed(1)}%)
                 </span>
               </div>
@@ -381,7 +381,7 @@ export function LedgerTab({
 
                     <div className="text-[11px] text-[var(--workspace-muted)] flex flex-wrap items-center gap-x-3 gap-y-0.5">
                       <span>{formatReadableDate(entry.dateIso)}</span>
-                      {entry.vendorOrParty && <span>Party: {entry.vendorOrParty}</span>}
+                      {entry.vendorOrParty && <span className="privacy-sensitive">Party: {entry.vendorOrParty}</span>}
                       {linkedAnimal && (
                         <button
                           type="button"
@@ -412,7 +412,7 @@ export function LedgerTab({
                     }`}
                   >
                     {entry.entryType === 'income' ? '+' : '-'}
-                    {formatCurrencyCents(entry.amountCents, currencyCode)}
+                    <span className="privacy-sensitive">{formatCurrencyCents(entry.amountCents, currencyCode)}</span>
                   </span>
 
                   <button
@@ -532,17 +532,17 @@ export function LedgerTab({
                       </div>
                     </td>
                     <td className="py-2.5 px-2 text-right font-mono tabular-nums">
-                      {formatCurrencyCents(row.totalRevenueCents, currencyCode)}
+                      <span className="privacy-sensitive">{formatCurrencyCents(row.totalRevenueCents, currencyCode)}</span>
                     </td>
                     <td className="py-2.5 px-2 text-right font-mono tabular-nums">
-                      {formatCurrencyCents(row.allocatedFeedCostCents, currencyCode)}
+                      <span className="privacy-sensitive">{formatCurrencyCents(row.allocatedFeedCostCents, currencyCode)}</span>
                     </td>
                     <td className="py-2.5 px-2 text-right font-mono tabular-nums">
-                      {formatCurrencyCents(row.totalCostCents, currencyCode)}
+                      <span className="privacy-sensitive">{formatCurrencyCents(row.totalCostCents, currencyCode)}</span>
                     </td>
                     <td className="py-2.5 px-2 text-right font-mono tabular-nums">
                       {row.costPerWeanedCents !== null
-                        ? formatCurrencyCents(row.costPerWeanedCents, currencyCode)
+                        ? <span className="privacy-sensitive">{formatCurrencyCents(row.costPerWeanedCents, currencyCode)}</span>
                         : '—'}
                     </td>
                     <td
@@ -552,7 +552,7 @@ export function LedgerTab({
                           : 'text-[var(--workspace-terracotta)]'
                       }`}
                     >
-                      {formatCurrencyCents(row.netProfitCents, currencyCode)}
+                      <span className="privacy-sensitive">{formatCurrencyCents(row.netProfitCents, currencyCode)}</span>
                       {row.marginPercent !== null ? ` (${row.marginPercent.toFixed(0)}%)` : ''}
                     </td>
                   </tr>
@@ -597,19 +597,23 @@ export function LedgerTab({
                     </button>
                   </td>
                   <td className="py-2.5 px-2 text-right font-mono tabular-nums">
-                    {formatCurrencyCents(
-                      row.directSaleCents + row.studFeesEarnedCents,
-                      currencyCode
-                    )}
+                    <span className="privacy-sensitive">
+                      {formatCurrencyCents(
+                        row.directSaleCents + row.studFeesEarnedCents,
+                        currencyCode
+                      )}
+                    </span>
                   </td>
                   <td className="py-2.5 px-2 text-right font-mono tabular-nums">
-                    {formatCurrencyCents(
-                      row.processingRevenueCents + row.ledgerIncomeCents,
-                      currencyCode
-                    )}
+                    <span className="privacy-sensitive">
+                      {formatCurrencyCents(
+                        row.processingRevenueCents + row.ledgerIncomeCents,
+                        currencyCode
+                      )}
+                    </span>
                   </td>
                   <td className="py-2.5 px-2 text-right font-mono tabular-nums">
-                    {formatCurrencyCents(row.totalCostCents, currencyCode)}
+                    <span className="privacy-sensitive">{formatCurrencyCents(row.totalCostCents, currencyCode)}</span>
                   </td>
                   <td
                     className={`py-2.5 pl-2 text-right font-mono font-bold tabular-nums ${
@@ -618,7 +622,7 @@ export function LedgerTab({
                         : 'text-[var(--workspace-terracotta)]'
                     }`}
                   >
-                    {formatCurrencyCents(row.netProfitCents, currencyCode)}
+                    <span className="privacy-sensitive">{formatCurrencyCents(row.netProfitCents, currencyCode)}</span>
                     {row.marginPercent !== null ? ` (${row.marginPercent.toFixed(0)}%)` : ''}
                   </td>
                 </tr>

@@ -72,9 +72,9 @@ export function ClientsTab({ bindings }: { bindings: Pick<
                         <div className="space-y-2">
                           <div className="flex items-start justify-between gap-2">
                             <div className="min-w-0">
-                              <h3 className="text-sm font-semibold truncate">{client.fullName}</h3>
+                              <h3 className="privacy-sensitive text-sm font-semibold truncate">{client.fullName}</h3>
                               {client.ranchOrHerdName && (
-                                <div className="text-xs text-[var(--workspace-muted)] truncate">
+                                <div className="privacy-sensitive text-xs text-[var(--workspace-muted)] truncate">
                                   {client.ranchOrHerdName}
                                 </div>
                               )}
@@ -92,19 +92,19 @@ export function ClientsTab({ bindings }: { bindings: Pick<
                             {client.phone && (
                               <span className="inline-flex items-center gap-1">
                                 <Phone className="w-3.5 h-3.5" aria-hidden="true" />
-                                {client.phone}
+                                <span className="privacy-sensitive">{client.phone}</span>
                               </span>
                             )}
                             {client.email && (
                               <span className="inline-flex items-center gap-1">
                                 <Mail className="w-3.5 h-3.5" aria-hidden="true" />
-                                {client.email}
+                                <span className="privacy-sensitive">{client.email}</span>
                               </span>
                             )}
                             {client.cityState && (
                               <span className="inline-flex items-center gap-1">
                                 <MapPin className="w-3.5 h-3.5" aria-hidden="true" />
-                                {client.cityState}
+                                <span className="privacy-sensitive">{client.cityState}</span>
                               </span>
                             )}
                           </div>

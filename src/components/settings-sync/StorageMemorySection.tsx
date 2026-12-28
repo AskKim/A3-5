@@ -63,7 +63,7 @@ export function StorageMemorySection(props: StorageMemorySectionProps) {
               meta={`${storageQuotaSummary} · ${allPhotos.length} photo${allPhotos.length === 1 ? '' : 's'} · ${IMAGE_OPTIMIZATION_PRESETS[imageOptimizationPreset].shortBadge}`}
               metaClass="tabular-nums"
               note={storageFullKnown ? STORAGE_FULL_SETTINGS_NOTE : undefined}
-              description="Storage quotas, photo compression presets, offloaded animals, and device tier"
+              description="Storage quotas, photo presets, offloaded animals and device tier"
               open={subunitOpen.storage_memory}
               onToggle={() => toggleSubunit('storage_memory')}
             >

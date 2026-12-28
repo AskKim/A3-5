@@ -164,17 +164,17 @@ export function CalendarSection(props: CalendarSectionProps) {
                           {
                             id: 'google_calendar' as CalendarDeliveryMode,
                             title: 'Google Calendar Web Links + .ICS Fallback',
-                            desc: 'Preview tasks with online links and offline .ICS fallback.',
+                            desc: 'Preview tasks with links and offline .ICS fallback.',
                           },
                           {
                             id: 'external_app_or_ics' as CalendarDeliveryMode,
-                            title: 'External / Desktop Calendar App (Outlook, Apple, Android)',
-                            desc: 'Hand .ICS to your device calendar app, no cloud connection needed.',
+                            title: 'External / Desktop Calendar App',
+                            desc: 'Open .ICS in your device calendar app.',
                           },
                           {
                             id: 'offline_ics' as CalendarDeliveryMode,
                             title: 'Offline .ICS File Download Only',
-                            desc: 'Download standard .ICS files locally; no external account.',
+                            desc: 'Download .ICS files locally.',
                           },
                         ] as const
                       ).map((mode) => (

@@ -151,7 +151,7 @@ export function BackupInstallShortcutsSection(props: BackupInstallShortcutsSecti
                         </span>
                       </div>
                       <p className={`text-[11px] ${CLASSES.r}`}>
-                        Direct peer delta syncing and cloud folder previews are experimental. For reliable cross-device transfers today, export a full <strong>.ZIP</strong> or <strong>.JSON</strong> backup in the Hub.
+                        Peer sync and cloud previews are experimental; export a .ZIP or .JSON backup.
                       </p>
                     </div>
                     )}

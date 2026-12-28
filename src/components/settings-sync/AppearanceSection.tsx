@@ -7,16 +7,16 @@
  */
 
 import { CLASSES } from './settingsClasses';
-import {
-  Moon,
-  Palette,
-  RotateCcw,
-  Sun,
-} from 'lucide-react';
+import { Moon, Palette, RotateCcw, Sun } from 'lucide-react';
 
 import { lowContrastThemePairs, WARM_THEME_PRESETS } from '../../domain/themePalette';
+import {
+  applyPrivacyBlurToDocument,
+  loadDisplayPrefs,
+  saveDisplayPrefs,
+} from '../../domain/displayPrefs';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { SettingsSyncBindings } from './useSettingsSyncBindings';
 import { SettingsSectionFrame } from './SettingsSectionFrame';
 
@@ -41,7 +41,19 @@ type AppearanceSectionProps = Pick<
 export function AppearanceSection(props: AppearanceSectionProps) {
   const { activeColorValue, activeThemeName, baseId, colorPickersForMode, customColors, handleApplyPreset, handleColorPick, handleResetColors, isDark, onUpdateSettings, setShowShowBreederTerms, showShowBreederTerms, subunitOpen, toggleSubunit } = props;
   const [blockedThemeKey, setBlockedThemeKey] = useState<string | null>(null);
+  const privacySwitchId = `${baseId}-privacy-blur`;
+  const [privacyBlur, setPrivacyBlur] = useState(() => loadDisplayPrefs().privacyBlur);
   const lastThemeActionRef = useRef<{ key: string; at: number } | null>(null);
+
+  useEffect(() => {
+    applyPrivacyBlurToDocument(privacyBlur);
+  }, [privacyBlur]);
+
+  const handleTogglePrivacyBlur = () => {
+    const next = !privacyBlur;
+    setPrivacyBlur(next);
+    saveDisplayPrefs({ privacyBlur: next });
+  };
   const runThemeAction = (key: string, fn: () => void) => {
     const now = Date.now();
     const last = lastThemeActionRef.current;
@@ -60,7 +72,7 @@ export function AppearanceSection(props: AppearanceSectionProps) {
               icon={Palette}
               title="Appearance & Custom Color Studio"
               meta={isDark ? 'Dark' : 'Light'}
-              description="Light & dark display modes, theme palette presets, display options, and custom theme color pickers"
+              description="Light/dark modes, theme presets, display options and custom colors"
               open={subunitOpen.appearance}
               onToggle={() => toggleSubunit('appearance')}
             >
@@ -177,15 +189,37 @@ export function AppearanceSection(props: AppearanceSectionProps) {
         </span>
       </label>
       <p className={CLASSES.b}>
-        Off hides the inbreeding percentage, its band and the registration-blocker banner.
-        The animal page still explains inbreeding in plain words.
+        Off hides inbreeding percentage, band and blocker banner.
       </p>
+
+      <label htmlFor={privacySwitchId} className={CLASSES.c}>
+        Privacy Blur
+      </label>
+      <button
+        id={privacySwitchId}
+        type="button"
+        role="switch"
+        aria-checked={privacyBlur}
+        onClick={handleTogglePrivacyBlur}
+        className="min-h-11 rounded-xl border px-3 text-xs font-semibold"
+      >
+        {privacyBlur ? 'On' : 'Off'}
+      </button>
+      {privacyBlur && (
+        <p
+          role="status"
+          aria-live="polite"
+          className={`${CLASSES.n} ${CLASSES.a} inline-block p-1 text-[11px]`}
+        >
+          Privacy Blur is on
+        </p>
+      )}
     </div>
 
     {/* Fine-Grained Custom Colors */}
     <div className={`${CLASSES.f} pt-4 space-y-3`}>
       <div className={`text-xs ${CLASSES.c}`}>
-        Fine-Grained Color Controls ({isDark ? 'Dark Mode' : 'Light Mode'})
+        Color Controls
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">

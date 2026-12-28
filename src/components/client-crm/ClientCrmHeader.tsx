@@ -123,19 +123,19 @@ export function ClientCrmHeader({ bindings }: { bindings: Pick<
           </div>
           <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 space-y-1">
             <div className="text-[11px] font-medium text-[var(--workspace-muted)]">Collected Deposits</div>
-            <div className="text-xl font-bold font-mono tabular-nums text-[var(--workspace-sage)]">
+            <div className="privacy-sensitive text-xl font-bold font-mono tabular-nums text-[var(--workspace-sage)]">
               {formatCurrencyCents(crmSummary.collectedDepositsCents, currencyCode)}
             </div>
             <div className="text-[11px] text-[var(--workspace-muted)]">
-              of {formatCurrencyCents(crmSummary.reservedRevenueCents, currencyCode)} reserved
+              of <span className="privacy-sensitive">{formatCurrencyCents(crmSummary.reservedRevenueCents, currencyCode)}</span> reserved
             </div>
           </div>
           <div className="col-span-2 lg:col-span-1 bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 space-y-1">
             <div className="text-[11px] font-medium text-[var(--workspace-muted)]">Balances Due</div>
-            <div className="text-xl font-bold font-mono tabular-nums">
+            <div className="privacy-sensitive text-xl font-bold font-mono tabular-nums">
               {formatCurrencyCents(crmSummary.outstandingBalancesCents, currencyCode)}
             </div>
-            <div className="text-[11px] text-[var(--workspace-muted)]">
+            <div className="privacy-sensitive text-[11px] text-[var(--workspace-muted)]">
               {formatCurrencyCents(crmSummary.outstandingDepositsCents, currencyCode)} deposits pending
             </div>
           </div>
