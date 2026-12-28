@@ -7,18 +7,18 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1037
-- **Reusable Framework (non-content-specific):** 111 (10.7%)
+- **Total Non-Test Source Modules:** 1050
+- **Reusable Framework (non-content-specific):** 111 (10.6%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 19
-- **Content-Specific Modules:** 926 (89.3%)
-  - Domain Engines (`src/domain/`): 227
+- **Content-Specific Modules:** 939 (89.4%)
+  - Domain Engines (`src/domain/`): 233
   - App Composition & Configs (`src/app/`): 65
   - Storage Adapters & Workers (`src/storage/`): 51
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 119
-  - UI Screens & Modals (`src/components/`): 458
+  - UI Screens & Modals (`src/components/`): 465
   - Root Entry & Styles (`src/`): 5
 
 ```bash
@@ -164,9 +164,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (926)
+## 2. Content-Specific Modules (939)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (227)
+### Domain Engines & Compatibility Facades (`src/domain/`) (233)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -180,6 +180,12 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/arbaIdentity.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/archiveInspector.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/backupArchive.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/backupArchive/archiveBuilders.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/backupArchive/archiveShared.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/backupArchive/parseMerge.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/backupArchive/photoEntries.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/backupArchive/streamingZip.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/backupArchive/types.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/backupIntegrity.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/backupStatus.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/backupTimestampSlug.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -654,7 +660,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/workspaceStoreConcerns.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceStoreTypes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (458)
+### Content-Specific UI Screens & Modals (`src/components/`) (465)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -692,6 +698,12 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/AnimalPhotoGallery.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/AsyncErrorToastHost.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/BackControl.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/bench/benchClasses.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/bench/BenchEmptyQueue.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/bench/BenchEntryCard.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/bench/BenchHeaderSection.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/bench/benchHelpers.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/bench/BenchQueueList.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/bench/BenchQuickAddModal.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/BenchScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/BootLogPanel.tsx` | Content-specific React screen, panel, or modal component. |
@@ -896,6 +908,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/ImageCompressionNotice.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/importExport/ExportersSection.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/importExport/useImportExportHub.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/importExport/useImportExportHubScreenState.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/ImportExportHubScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/importExportHubStoreProps.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/InstallTapNotice.tsx` | Content-specific React screen, panel, or modal component. |
