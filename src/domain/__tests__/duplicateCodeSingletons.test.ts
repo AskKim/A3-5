@@ -93,7 +93,7 @@ describe('R1 duplicate code singletons', () => {
     const dayDiffAdapters = [
       { file: 'src/domain/alerts.ts', name: 'calendarDaysBetweenOrNaN' },
       { file: 'src/domain/woolFiber.ts', name: 'computeDaysBetweenDateIso' },
-      { file: 'src/domain/growthAnalytics.ts', name: 'diffCalendarDaysSigned' },
+      { file: 'src/domain/growthAnalytics/dayMath.ts', name: 'diffCalendarDaysSigned' },
       { file: 'src/domain/reportGenerators/reportHelpers.ts', name: 'diffDaysIso' },
     ];
     expect(declaring('diffYmdDays')).toEqual([]);
