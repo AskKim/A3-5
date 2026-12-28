@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * PART 1 — FOR HUMANS: The one plain line the keeper sees after a cut-off save, import, backup,
- * restore or factory wipe comes back in the old state.
+ * restore or factory wipe, including a save that left the animal without its staged photos.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Pure notice text for HALF-WRITE-NOTICE-1. The sentences live here once; nothing rewords,
@@ -12,6 +12,8 @@
 
 export const INTERRUPTED_ACTION_NOTICES = {
   save: 'Your last save was cut off. Go back to the screen you were on and save again.',
+  savePhotos:
+    'Your last save was cut off. The animal was saved without all its photos. Open its record and add the missing photos again.',
   import:
     'Your last import did not finish. Nothing was changed. Open Import / Export and import the file again.',
   backup:

@@ -547,7 +547,10 @@ export async function saveAnimalAction(
     let primaryWritten = false;
     try {
       const beforeSnapshot = latestSnapshot ?? snapshotRef.current ?? fallbackSnapshot;
-      await (await loadPendingKeeperAction()).b('save', beforeSnapshot);
+      await (await loadPendingKeeperAction()).b('save', beforeSnapshot, {
+        animalId: animal.id,
+        count: initialPhotos?.length ?? 0,
+      });
       await adapter.saveAnimal(animal);
       primaryWritten = true;
       await recordOutboxOps(
