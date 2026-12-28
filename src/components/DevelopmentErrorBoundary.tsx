@@ -10,9 +10,9 @@ interface Props {
   onExitToSettings: () => void;
   onExitToHome: () => void;
 }
-const Inner = lazy(async () => ({
-  default: (await import('./DevelopmentErrorBoundaryImpl')).DevelopmentErrorBoundaryImpl,
-}));
+const Inner = lazy(() =>
+  import('./DevelopmentErrorBoundaryImpl').then((m) => ({ default: m.DevelopmentErrorBoundaryImpl })),
+);
 export class DevelopmentErrorBoundary extends Component<Props, { failed: boolean }> {
   state = { failed: false };
   static getDerivedStateFromError() {
@@ -22,7 +22,7 @@ export class DevelopmentErrorBoundary extends Component<Props, { failed: boolean
     if (!this.state.failed) return this.props.children;
     return (
       <Suspense fallback={null}>
-        <Inner {...this.props}>{this.props.children}</Inner>
+        <Inner {...this.props} />
       </Suspense>
     );
   }
