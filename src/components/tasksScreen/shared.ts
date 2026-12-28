@@ -1,3 +1,13 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Shared task helpers and types for the Tasks screen: filters, due labels and tones, status words, the Tidy reminder check, a four-month date shift and scrolling a saved-task banner into view.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * `TasksScreenProps`, `TaskFilter`, `FILTERS`, `TIDY_REMINDER_TITLE`, `isTidyReminderTask`, `addFourCalendarMonths`, `dueTone`, `dueLabel`, `statusWordFor` and `bringSavedTaskBannerIntoView`; split out with the Tasks screen parts.
+ */
+
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 import type { WorkspaceSettings, WorkspaceTask, TaskCategory, TaskPriority } from '../../domain/models';
 import { formatReadableDate } from '../../domain/models';
