@@ -46,6 +46,12 @@ export function buildBinderAnimalDossiersHtml(ctx: BinderSectionContext): string
       const lineageAnalysis = analyzeAnimalCarrierLineage(animal, herdById);
       const showLegLogs = animalCareLogs.filter((l) => l.type === 'Show / Leg' || l.showLegEarned);
       const animalShowSummary = computeAnimalShowSummary(animal, animalShows, animalCareLogs);
+      const hasHealthAndLitters = options.includeHealthAndLitters && (animalCareLogs.length > 0 || animalBreedings.length > 0);
+      const hasShowRows = animalShows.length > 0 || showLegLogs.length > 0;
+      const hasShowCard = options.includeShowsAndKinship && (hasShowRows || animalShowSummary.eLegAttachments.length > 0);
+      const hasPhotoRows = options.includePhotos && animalPhotos.length > 0;
+      const hasNotes = Boolean(animal.notes?.trim());
+      const showSheet4 = hasShowCard || hasPhotoRows || hasNotes;
 
       // Sheet 1: Pedigree
       const sheet1Html = renderPedigreeTableHtml(
@@ -166,75 +172,71 @@ export function buildBinderAnimalDossiersHtml(ctx: BinderSectionContext): string
         </div>
 
         ${
-          options.includeShowsAndKinship
+          options.includeShowsAndKinship && kinship.directOffspring.length > 0
             ? `<div class="sub-card">
                 <div class="sub-card-title">Direct Offspring (${kinship.directOffspring.length})</div>
-                ${
-                  kinship.directOffspring.length === 0
-                    ? '<p class="empty-msg">No recorded offspring in this species herd.</p>'
-                    : `<table class="data-table compact">
-                        <thead>
-                          <tr>
-                            <th>Offspring Name</th>
-                            <th>ID</th>
-                            <th>Relationship / Mate</th>
-                            <th>DOB</th>
-                            <th>Herd Status</th>
-                            <th>Titles / Reg #</th>
-                          </tr>
-                        </thead>
-                        <tbody>${renderRelRows(kinship.directOffspring, true)}</tbody>
-                      </table>`
-                }
-              </div>
+                <table class="data-table compact">
+                  <thead>
+                    <tr>
+                      <th>Offspring Name</th>
+                      <th>ID</th>
+                      <th>Relationship / Mate</th>
+                      <th>DOB</th>
+                      <th>Herd Status</th>
+                      <th>Titles / Reg #</th>
+                    </tr>
+                  </thead>
+                  <tbody>${renderRelRows(kinship.directOffspring, true)}</tbody>
+                </table>
+              </div>`
+            : ''
+        }
 
-              <div class="sub-card">
+        ${
+          options.includeShowsAndKinship && kinship.inHerdRelatives.length > 0
+            ? `<div class="sub-card">
                 <div class="sub-card-title">Related Animals Still Within the Herd (${kinship.inHerdRelatives.length})</div>
-                ${
-                  kinship.inHerdRelatives.length === 0
-                    ? '<p class="empty-msg">No active/in-herd parents, siblings, or extended relatives recorded.</p>'
-                    : `<table class="data-table compact">
-                        <thead>
-                          <tr>
-                            <th>Relative Name</th>
-                            <th>ID</th>
-                            <th>Relationship</th>
-                            <th>DOB</th>
-                            <th>Herd Status</th>
-                            <th>Titles / Reg #</th>
-                          </tr>
-                        </thead>
-                        <tbody>${renderRelRows(kinship.inHerdRelatives, false)}</tbody>
-                      </table>`
-                }
-              </div>
+                <table class="data-table compact">
+                  <thead>
+                    <tr>
+                      <th>Relative Name</th>
+                      <th>ID</th>
+                      <th>Relationship</th>
+                      <th>DOB</th>
+                      <th>Herd Status</th>
+                      <th>Titles / Reg #</th>
+                    </tr>
+                  </thead>
+                  <tbody>${renderRelRows(kinship.inHerdRelatives, false)}</tbody>
+                </table>
+              </div>`
+            : ''
+        }
 
-              <div class="sub-card">
+        ${
+          options.includeShowsAndKinship && kinship.noteworthyRelatives.length > 0
+            ? `<div class="sub-card">
                 <div class="sub-card-title">Noteworthy &amp; Titled Relatives Across Lineage (${kinship.noteworthyRelatives.length})</div>
-                ${
-                  kinship.noteworthyRelatives.length === 0
-                    ? '<p class="empty-msg">No Grand Champions or Show Leg winners recorded among ancestors, siblings, or offspring.</p>'
-                    : `<table class="data-table compact">
-                        <thead>
-                          <tr>
-                            <th>Titled Relative</th>
-                            <th>ID</th>
-                            <th>Relationship</th>
-                            <th>DOB</th>
-                            <th>Current / Historical Status</th>
-                            <th>Accomplishments</th>
-                          </tr>
-                        </thead>
-                        <tbody>${renderRelRows(kinship.noteworthyRelatives, false)}</tbody>
-                      </table>`
-                }
+                <table class="data-table compact">
+                  <thead>
+                    <tr>
+                      <th>Titled Relative</th>
+                      <th>ID</th>
+                      <th>Relationship</th>
+                      <th>DOB</th>
+                      <th>Current / Historical Status</th>
+                      <th>Accomplishments</th>
+                    </tr>
+                  </thead>
+                  <tbody>${renderRelRows(kinship.noteworthyRelatives, false)}</tbody>
+                </table>
               </div>`
             : ''
         }
       </div>`;
 
       // Sheet 3: Medical / Health History & Litters / Birthings
-      const sheet3Html = options.includeHealthAndLitters
+      const sheet3Html = hasHealthAndLitters
         ? `<div class="binder-sheet">
             <div class="sheet-banner">
               <div>
@@ -246,12 +248,11 @@ export function buildBinderAnimalDossiersHtml(ctx: BinderSectionContext): string
               </div>
             </div>
 
-            <div class="sub-card">
+            ${
+              animalCareLogs.length > 0
+                ? `<div class="sub-card">
               <div class="sub-card-title">Medical, Health, Weight &amp; Care History (${animalCareLogs.length})</div>
-              ${
-                animalCareLogs.length === 0
-                  ? '<p class="empty-msg">No medical, weight, palpation, or care history entries logged for this animal.</p>'
-                  : `<table class="data-table">
+              <table class="data-table">
                       <thead>
                         <tr>
                           <th>Date</th>
@@ -274,16 +275,16 @@ export function buildBinderAnimalDossiersHtml(ctx: BinderSectionContext): string
                           )
                           .join('')}
                       </tbody>
-                    </table>`
-              }
-            </div>
+              </table>
+            </div>`
+                : ''
+            }
 
-            <div class="sub-card">
+            ${
+              animalBreedings.length > 0
+                ? `<div class="sub-card">
               <div class="sub-card-title">${escapeHtml(sp.birthEventLabel)}s, Pairings &amp; Litter Records (${animalBreedings.length})</div>
-              ${
-                animalBreedings.length === 0
-                  ? `<p class="empty-msg">No ${escapeHtml(sp.birthEventLabel.toLowerCase())} or breeding pairings recorded as ${escapeHtml(sp.maleLabel)} or ${escapeHtml(sp.femaleLabel)}.</p>`
-                  : `<table class="data-table">
+              <table class="data-table">
                       <thead>
                         <tr>
                           <th>Role &amp; Mate</th>
@@ -328,15 +329,15 @@ export function buildBinderAnimalDossiersHtml(ctx: BinderSectionContext): string
                           })
                           .join('')}
                       </tbody>
-                    </table>`
-              }
-            </div>
+              </table>
+            </div>`
+                : ''
+            }
           </div>`
         : '';
 
       // Sheet 4: Shows, Uploaded Photos + Captions, & Remaining Animal Notes
-      const sheet4Html =
-        options.includeShowsAndKinship || options.includePhotos || Boolean(animal.notes?.trim())
+      const sheet4Html = showSheet4
           ? `<div class="binder-sheet">
               <div class="sheet-banner">
                 <div>
@@ -350,7 +351,7 @@ export function buildBinderAnimalDossiersHtml(ctx: BinderSectionContext): string
               </div>
 
               ${
-                options.includeShowsAndKinship
+                hasShowCard
                   ? `<div class="sub-card">
                       <div class="sub-card-title">Show Winnings, Show Legs &amp; E-Leg Vault</div>
                       <div class="reg-summary-bar">
@@ -360,9 +361,8 @@ export function buildBinderAnimalDossiersHtml(ctx: BinderSectionContext): string
                         ${animalShowSummary.totalPoints > 0 ? `<span><strong>Points:</strong> <span class="mono">${animalShowSummary.totalPoints}</span></span>` : ''}
                       </div>
                       ${
-                        showLegLogs.length === 0 && animalShows.length === 0
-                          ? '<p class="empty-msg">No show events or show leg winnings recorded yet.</p>'
-                          : `<table class="data-table compact">
+                        hasShowRows
+                          ? `<table class="data-table compact">
                               <thead>
                                 <tr>
                                   <th>Date</th>
@@ -412,6 +412,7 @@ export function buildBinderAnimalDossiersHtml(ctx: BinderSectionContext): string
                                   .join('')}
                               </tbody>
                             </table>`
+                          : ''
                       }
                       ${
                         animalShowSummary.eLegAttachments.length > 0
@@ -437,12 +438,12 @@ export function buildBinderAnimalDossiersHtml(ctx: BinderSectionContext): string
                   : ''
               }
 
-              <div class="sub-card">
+              ${
+                animalPhotos.length > 0
+                  ? `<div class="sub-card">
                 <div class="sub-card-title">Uploaded Photographs &amp; Photo Notes (${animalPhotos.length})</div>
                 ${
-                  animalPhotos.length === 0
-                    ? '<p class="empty-msg">No uploaded photographs attached to this animal.</p>'
-                    : !options.includePhotos
+                  !options.includePhotos
                     ? `<p class="empty-msg">Image rendering disabled by preview setting (${animalPhotos.length} photo caption${animalPhotos.length === 1 ? '' : 's'} summarized): ${escapeHtml(
                         animalPhotos
                           .map((p, pIdx) => `#${pIdx + 1}${p.caption ? `: ${p.caption}` : ''}`)
@@ -463,16 +464,18 @@ export function buildBinderAnimalDossiersHtml(ctx: BinderSectionContext): string
                           .join('')}
                       </div>`
                 }
-              </div>
+              </div>`
+                  : ''
+              }
 
-              <div class="sub-card">
+              ${
+                hasNotes
+                  ? `<div class="sub-card">
                 <div class="sub-card-title">Additional / General Profile Notes</div>
-                <div class="prose-note">${
-                  animal.notes && animal.notes.trim()
-                    ? escapeMultilineHtml(animal.notes.trim())
-                    : '<span class="muted">No additional general notes recorded on this animal&rsquo;s profile.</span>'
-                }</div>
-              </div>
+                <div class="prose-note">${escapeMultilineHtml((animal.notes ?? '').trim())}</div>
+              </div>`
+                  : ''
+              }
             </div>`
           : '';
 

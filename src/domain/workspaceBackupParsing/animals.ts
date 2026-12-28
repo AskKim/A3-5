@@ -26,7 +26,14 @@ import {
   sanitizePlainText,
   sanitizeSingleLineText,
 } from '../inputSanitization';
-import { backupFiniteNonNeg, isObj, safeId, stampOrFileStamp, validIsoDateOrBlank } from './shared';
+import {
+  LEGACY_BACKUP_OFFLOADED_KEY_FIELD,
+  backupFiniteNonNeg,
+  isObj,
+  safeId,
+  stampOrFileStamp,
+  validIsoDateOrBlank,
+} from './shared';
 
 /** The longest animal name a restore keeps; longer than any name the app itself can show. */
 const MAX_RESTORED_NAME_CHARS = 20_000;
@@ -60,7 +67,8 @@ export function parseWorkspaceBackupAnimals(
   };
   const animals: Animal[] = (Array.isArray(raw.animals) ? raw.animals : [])
     .filter(isObj)
-    .map((a: Record<string, unknown>) => {
+    .map((rawAnimal: Record<string, unknown>) => {
+      const { [LEGACY_BACKUP_OFFLOADED_KEY_FIELD]: legacyColdKey, ...a } = rawAnimal;
       const speciesName = sanitizeSingleLineText(a.species, 100) || 'Rabbit';
       const genoArray = Array.isArray(a.genotype)
         ? a.genotype.filter(isObj).flatMap((g) => {
@@ -159,7 +167,8 @@ export function parseWorkspaceBackupAnimals(
         notes: sanitizePlainText(a.notes || '', 20_000),
         importShowName: sanitizeSingleLineText(a.importShowName || '', 160) || undefined,
         importShowAward: sanitizeSingleLineText(a.importShowAward || '', 160) || undefined,
-        offloadedColdKey: sanitizeColdKey(a.offloadedColdKey) || undefined,
+        offloadedColdKey:
+          sanitizeColdKey(a.offloadedColdKey) || sanitizeColdKey(legacyColdKey) || undefined,
         offloadedAtIso: sanitizeSingleLineText(a.offloadedAtIso || '', 64) || undefined,
         // DEF-DEL-INUSE (delete-marker-survives-restore): a restored file must keep the marker that a
         // delete left, or the certificate and the pedigree go back to reading a record that is gone.

@@ -24,7 +24,12 @@ import {
   sanitizeSafeRasterImageDataUrl,
   sanitizeSingleLineText,
 } from '../inputSanitization';
-import { isObj, readLastBackupMeta, readLastRestoreMeta } from './shared';
+import {
+  LEGACY_BACKUP_WORKSPACE_FIELD,
+  isObj,
+  readLastBackupMeta,
+  readLastRestoreMeta,
+} from './shared';
 
 /** Normalizes the workspace settings, falling back to the current settings field by field. */
 export function parseWorkspaceBackupSettings(
@@ -33,12 +38,16 @@ export function parseWorkspaceBackupSettings(
   ts: string
 ): WorkspaceSettings {
   const rawSettingsCand = raw.settings ?? raw.profile;
-  const rawSettings = isObj(rawSettingsCand) ? rawSettingsCand : {};
+  const { [LEGACY_BACKUP_WORKSPACE_FIELD]: legacyWorkspaceName, ...rawSettings } = isObj(
+    rawSettingsCand
+  )
+    ? rawSettingsCand
+    : {};
   const settings: WorkspaceSettings = {
     id: 'workspace_settings',
     workspaceName:
       sanitizeSingleLineText(
-        rawSettings.workspaceName || rawSettings.warrenName,
+        rawSettings.workspaceName || legacyWorkspaceName || rawSettings.warrenName,
         160
       ) ||
       fallbackSettings.workspaceName ||
