@@ -9,7 +9,7 @@
  * pure builders stay behind dynamic imports so seeding code does not become part of the store's
  * eager graph.
  */
-import { requireAdapter } from '../../domain/models/helpers';
+import { animalEditorDraftKey, clearFormDraft, requireAdapter } from '../../domain/models/helpers';
 import { isSameSpecies, isSampleTestingId, PREDEFINED_SPECIES_PRESETS, type SpeciesProfile, type WorkspaceSettings, type WorkspaceSnapshot, editedSampleAnimalsSentence } from '../../domain/models';
 import { UI_YIELD_MS } from '@utils/timingConstants';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
@@ -596,6 +596,18 @@ async function reconcilePurgeSyncState(
   }
 }
 
+function clearRemovedAnimalDrafts(
+  current: WorkspaceSnapshot,
+  removedAnimalIds: ReadonlySet<string>
+): void {
+  const restoreAtIso = current.settings.lastRestoreMeta?.restoredAtIso;
+  for (const animal of current.animals) {
+    if (removedAnimalIds.has(animal.id)) {
+      clearFormDraft(animalEditorDraftKey(restoreAtIso, animal.species, animal.id));
+    }
+  }
+}
+
 /** Safety backup, one write, sync cleanup, photo/selection cleanup and the toast — every purge door's ending. */
 export async function writePurgedSnapshot(
   deps: SpeciesDataActionsDeps,
@@ -610,6 +622,7 @@ export async function writePurgedSnapshot(
     await reconcilePurgeSyncState(deps, current, result.nextSnapshot);
     forgetRemovedPhotos(deps, current, result.nextSnapshot);
     clearSelectionForRemovedAnimals(deps, result.removedAnimalIds);
+    clearRemovedAnimalDrafts(current, result.removedAnimalIds);
     await deps.reloadFromAdapter();
     deps.notify(localSaveNotice(message));
   } catch (err) {

@@ -573,6 +573,80 @@ describe('SpeciesHubBlockMap task completion and checkoff trays', () => {
     expect(screen.queryByRole('group', { name: 'Palpation result' })).toBeNull();
   });
 
+  it('reverts the linked breeding outcome on Undo and writes nothing when the row was deleted', async () => {
+    const palpationTask = task({
+      id: 't-palp-undo',
+      title: 'Palpation check',
+      category: 'Palpation',
+      linkedBreedingId: breeding.id,
+    });
+    const completeBreedingTaskWithOutcome = vi.fn(async () => true);
+    const toggleTaskCompleted = vi.fn(async () => true);
+    const store = {
+      deleteTask: vi.fn(async () => undefined),
+      toggleTaskCompleted,
+      completeBreedingTaskWithOutcome,
+      copyTaskAppLink: vi.fn(async () => undefined),
+      setHighlightedTaskId: vi.fn(),
+      recalculateBreedingPostBirthTasks: vi.fn(),
+    };
+    const view = renderStatefulTasks({
+      tasks: [palpationTask],
+      visibleTasks: [palpationTask],
+      openTasksCount: 1,
+      store,
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Palpate' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Probably pregnant' }));
+    await waitFor(() => expect(completeBreedingTaskWithOutcome).toHaveBeenCalledTimes(1));
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Undo Palpation check' }));
+    await waitFor(() => expect(completeBreedingTaskWithOutcome).toHaveBeenCalledTimes(2));
+    expect(completeBreedingTaskWithOutcome.mock.calls[1]).toEqual([
+      palpationTask,
+      expect.objectContaining({
+        kind: 'undo_recorded',
+        previous: expect.objectContaining({ status: 'Born' }),
+        suppressStatusMessage: true,
+      }),
+    ]);
+    expect(toggleTaskCompleted).not.toHaveBeenCalled();
+    cleanup();
+
+    const deletedTask = task({
+      id: 't-birth-undo-deleted',
+      title: 'Birth check scan',
+      category: 'Birth Check',
+      linkedBreedingId: breeding.id,
+    });
+    const deletedComplete = vi.fn(async () => true);
+    const deletedToggle = vi.fn(async () => true);
+    const deletedStore = { ...store, completeBreedingTaskWithOutcome: deletedComplete, toggleTaskCompleted: deletedToggle };
+    const deletedView = renderStatefulTasks({
+      tasks: [deletedTask],
+      visibleTasks: [deletedTask],
+      openTasksCount: 1,
+      store: deletedStore,
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Record Kindling' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save & Complete' }));
+    await waitFor(() => expect(deletedComplete).toHaveBeenCalledTimes(1));
+    deletedView.rerender(
+      <HubStateHarness
+        overrides={{
+          tasks: [],
+          visibleTasks: [],
+          openTasksCount: 0,
+          store: deletedStore,
+        }}
+      />
+    );
+    fireEvent.click(await screen.findByRole('button', { name: 'Undo Birth check scan' }));
+    await waitFor(() => expect(screen.queryByText('Done: Birth check scan.')).toBeNull());
+    expect(deletedComplete).toHaveBeenCalledTimes(1);
+    expect(deletedToggle).not.toHaveBeenCalled();
+  });
+
   it('renders the cages header, prints QR cards and cancels the new-cage form', () => {
     const handlePrintCageCardsForAnimals = vi.fn();
     const setShowNewCageForm = vi.fn();

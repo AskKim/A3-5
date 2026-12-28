@@ -1361,6 +1361,27 @@ describe('HerdScreen sample data', () => {
     }
   });
 
+  it('does not revive a draft for an animal that was deleted', () => {
+    const deleted = makeAnimal('deleted-draft', {
+      name: 'Deleted Willow',
+      deletedAtIso: '2026-12-01T00:00:00.000Z',
+    });
+    const draftKey = 'pedigree.formDraft.animal-editor:initial|Rabbit|deleted-draft';
+    const fields = Array<unknown>(31).fill('');
+    fields[1] = 'Deleted Willow';
+    window.localStorage.setItem(
+      draftKey,
+      JSON.stringify({ v: 1, at: Date.now(), data: { version: 2, fields } })
+    );
+    try {
+      renderHerd({ logs: [], roster: [deleted] });
+      expect(screen.queryByText(/Draft waiting/)).toBeNull();
+      expect(window.localStorage.getItem(draftKey)).toBeNull();
+    } finally {
+      window.localStorage.removeItem(draftKey);
+    }
+  });
+
   it('asks before writing an own animal into a species that still holds sample rows', async () => {
     const view = renderHerd({ logs: [], roster: [seedDoe] });
     fireEvent.click(screen.getByRole('button', { name: /Add Rabbit/ }));
