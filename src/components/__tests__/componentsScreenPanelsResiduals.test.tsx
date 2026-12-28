@@ -73,6 +73,10 @@ import {
 
 // The Gantt child has its own suites; the hub only has to hand it the task list here. One test
 // flips `real` so the shipped timeline mounts instead of the stub and the block's Gantt arm runs.
+// The full predefined sample snapshot takes ~150 ms to build; build it once and clone per test.
+const fullSampleSnapshot = buildFullPredefinedSampleSnapshot();
+const freshFullSampleSnapshot = () => structuredClone(fullSampleSnapshot);
+
 const ganttMode = vi.hoisted(() => ({ real: false, throwing: false }));
 vi.mock('../SchedulerGantt', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../SchedulerGantt')>();
@@ -173,7 +177,7 @@ describe('SampleDataNotice residuals', () => {
   });
 
   it('offers the missing profiles, then confirms and cancels a full removal', async () => {
-    const snapshot = buildFullPredefinedSampleSnapshot();
+    const snapshot = freshFullSampleSnapshot();
     const onLoadSampleData = vi.fn();
     const onRemoveAllSampleData = vi.fn();
     render(
@@ -210,7 +214,7 @@ describe('SampleDataNotice residuals', () => {
     const onRemoveAllSampleData = vi.fn(() => pending.promise);
     render(
       <SampleDataNotice
-        snapshot={buildFullPredefinedSampleSnapshot()}
+        snapshot={freshFullSampleSnapshot()}
         onRemoveAllSampleData={onRemoveAllSampleData}
       />
     );

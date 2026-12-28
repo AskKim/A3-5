@@ -140,8 +140,12 @@ describe('the diagnostics database that will not open', () => {
       vi.stubGlobal('localStorage', undefined);
       // The request is handed back but no arm ever fires: the state a frozen browser leaves behind.
       vi.stubGlobal('indexedDB', { open: () => newOpenRequest() });
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
 
-      await store.persistEntryToIdb(entry());
+      const pending = store.persistEntryToIdb(entry());
+      await vi.advanceTimersByTimeAsync(6_000);
+      await pending;
+      vi.useRealTimers();
 
       expect(sink).toHaveBeenCalledTimes(1);
       expect(String(sink.mock.calls[0][0])).toContain(
