@@ -164,7 +164,6 @@ export function PlatformSpeciesSelector(props: PlatformSpeciesSelectorProps) {
             />
             <button
               type="button"
-              tabIndex={-1}
               aria-label={speciesMenuOpen ? 'Close species list' : 'Open species list'}
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => {
