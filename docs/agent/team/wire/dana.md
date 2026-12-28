@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-28 11:02 CST — dana
+
+- Did: Split src/storage/cloudAppFolderSync.ts (1153 lines, 41520 B) into a 23-line barrel plus src/storage/cloudAppFolderSync/ (shared.ts 55, httpHelpers.ts 160, transports.ts 242, runner.ts 736); total 43384 B vs 41520 B (+4.49%, under 5% cap); merged types into httpHelpers, googleDrive+oneDrive into transports, oauth into runner to cut overhead; export-name JSON diff empty (19 names); tsc/tests (cloudAppFolderSync, syncTransportErrors, windowsShellSignInLoopback, cloudOAuthCallbackEffect, cloudSyncActions, syncActionsResiduals, syncCloudActions.paths, CloudAppFolderSyncPanel, modularLayerArchitecture) all pass; verify:gates, build, verify:chunks (103 chunks, 576 edges, 105 precache entries / 4668 KiB, boot 18 chunks / 1211 KiB), verify:bundle-budget both directions pass; landed cb6a62bea (split commit 0838747, branch r10a-cloud-app-folder-sync-split).
+- Ref: SWEEP-2026-12-27 R10(a) row cloudAppFolderSync; AskKim/A3-5 split commit 0838747 (branch r10a-cloud-app-folder-sync-split, landing merge cb6a62bea, auto-claim 8b2c282d4); src/storage/cloudAppFolderSync.ts + src/storage/cloudAppFolderSync/*; EXTRACTION_INVENTORY.md, MODULES.md; tests: src/storage/__tests__/cloudAppFolderSync.test.ts path updated to runner.ts for QUOTA-MESSAGE-1.
+- Do not repeat: Do not re-add bodies to src/storage/cloudAppFolderSync.ts or bypass the concern modules; keep all 19 public exports at the barrel path and names; keep total byte growth under 5%; leave vite.config.ts, chunk-budget.json, App.tsx untouched; other R10(a) rows stay open.
+
 ### 2026-12-28 10:02 CST — dana
 
 - Did: Split src/domain/importers/pedigreeImportEngine.ts (1284 lines) into a 14-line barrel plus src/domain/importers/pedigreeImportEngine/ (shared.ts 20, textParsing.ts 327, types.ts 43, state.ts 514, preview.ts 420); total 55697 B vs 53896 B (+3.3%); export diff empty (10 names); tsc/tests/gates/build/chunks/bundle-budget all pass; landed b21721ef9.
