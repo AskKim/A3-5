@@ -1120,7 +1120,9 @@ export default defineConfig(() => {
               },
               {
                 name: 'showResults',
-                test: /[\\/]src[\\/]domain[\\/]showResults\.ts$|[\\/]src[\\/]domain[\\/]syncOutbox(?:[\\/][A-Za-z0-9]+)?\.ts$/,
+                // `syncOutbox/merge.ts` is not here: only an action applies a peer delta, so it
+                // loads on demand with the lazy `domain-backups` chunk instead of riding boot.
+                test: /[\\/]src[\\/]domain[\\/]showResults\.ts$|[\\/]src[\\/]domain[\\/]syncOutbox(?:\.ts|[\\/](?!merge\.ts$)[A-Za-z0-9]+\.ts)$/,
                 includeDependenciesRecursively: false,
                 priority: 18,
               },
@@ -1246,11 +1248,19 @@ export default defineConfig(() => {
                 priority: 13,
               },
               {
+                name: 'woolFiber',
+                // Keep these three modules in their existing boot chunk when the lazy restore
+                // checksum reads calendar import settings.
+                test: /[\\/]src[\\/]domain[\\/](?:calendarImportSettings|taskZoneFilter|woolFiber)\.ts$/,
+                includeDependenciesRecursively: false,
+                priority: 17,
+              },
+              {
                 name: 'domain-backups',
                 // The backup parser joins this chunk: the Shows transfer planner reads shows through
                 // the same parser, and left alone that second importer split the parser into an
                 // extra chunk.
-                test: /[\\/]src[\\/](?:domain[\\/](?:syncAndExports(?:[\\/](?!thermalCageCard\.ts$)[A-Za-z0-9]+)?|syncAndExports[\\/]thermalCageCard\.ts|syncExportBuilders|backupVault|backupVaultMerge|binder|binderSections(?:[\\/][A-Za-z0-9]+)?|breedingPairingEdit|csvExport|themePaletteBinder|workspaceBackupParsing(?:[\\/][A-Za-z0-9]+)?)\.ts|components[\\/]herd[\\/]ThermalLabelPresetChips\.tsx)|[\\/]node_modules[\\/]@askkim[\\/]offline-pwa-engine[\\/]src[\\/]engine[\\/]primitives[\\/]jsonStream\.ts$/,
+                test: /[\\/]src[\\/](?:domain[\\/](?:syncAndExports(?:[\\/](?!thermalCageCard\.ts$)[A-Za-z0-9]+)?|syncAndExports[\\/]thermalCageCard\.ts|syncExportBuilders|backupVault|backupVaultMerge|binder|binderSections(?:[\\/][A-Za-z0-9]+)?|breedingPairingEdit|csvExport|themePaletteBinder|workspaceBackupParsing(?:[\\/][A-Za-z0-9]+)?|syncOutbox[\\/]merge|snapshotChecksum)\.ts|components[\\/]herd[\\/]ThermalLabelPresetChips\.tsx)|[\\/]node_modules[\\/]@askkim[\\/]offline-pwa-engine[\\/]src[\\/]engine[\\/]primitives[\\/]jsonStream\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 12,
               },

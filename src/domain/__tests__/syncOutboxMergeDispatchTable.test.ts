@@ -13,7 +13,7 @@ import {
   makeSettings,
   makeSpeciesProfile,
 } from './testFixtures';
-import { mergeDeltaOperations } from '../syncOutbox';
+import { mergeDeltaOperations } from '../syncOutbox/merge';
 import type {
   AnimalPhoto,
   AnimalReservation,

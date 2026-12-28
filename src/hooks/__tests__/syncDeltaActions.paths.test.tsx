@@ -13,8 +13,8 @@ const hoisted = vi.hoisted(() => ({
   recordExported: vi.fn(async (_ops: SyncOperation[]) => {}),
 }));
 
-vi.mock('../../domain/syncOutbox', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../domain/syncOutbox')>();
+vi.mock('../../domain/syncOutbox/merge', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../domain/syncOutbox/merge')>();
   return {
     ...actual,
     mergeDeltaOperations: (...args: unknown[]) => hoisted.mergeDeltaOperations(...args),

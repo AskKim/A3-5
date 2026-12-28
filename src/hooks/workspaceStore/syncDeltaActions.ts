@@ -12,7 +12,7 @@
 import { useCallback } from 'react';
 import { requireAdapter } from '../../domain/models/helpers';
 import type { P2pReconciliationSummary } from '../../domain/p2pSyncProtocol';
-import { mergeDeltaOperations, type SyncOperation } from '../../domain/syncOutbox';
+import type { SyncOperation } from '../../domain/syncOutbox';
 import {
   appendSyncConflictsToIdb,
   buildDeltaFilePayload,
@@ -63,6 +63,7 @@ export function useSyncDeltaActions(deps: SyncActionsDeps) {
           const baseOps = syncOperationsHydratedRef.current
             ? syncOperationsRef.current
             : await loadSyncOperationsFromIdbAndIndex();
+          const { mergeDeltaOperations } = await import('../../domain/syncOutbox/merge');
           const result = mergeDeltaOperations(
             currentSnapshot,
             baseOps,
@@ -110,7 +111,10 @@ export function useSyncDeltaActions(deps: SyncActionsDeps) {
     ): Promise<P2pReconciliationSummary> => {
       return enqueueStoreMutation(async () => {
         const currentSnapshot = snapshotRef.current ?? snapshot;
-        const { summarizeTaskReconciliation } = await import('../../domain/p2pSyncProtocol');
+        const [{ mergeDeltaOperations }, { summarizeTaskReconciliation }] = await Promise.all([
+          import('../../domain/syncOutbox/merge'),
+          import('../../domain/p2pSyncProtocol'),
+        ]);
         if (!currentSnapshot) {
           return summarizeTaskReconciliation({
             peerDeviceId: peerDeviceId || 'peer',
@@ -124,6 +128,7 @@ export function useSyncDeltaActions(deps: SyncActionsDeps) {
           const baseOps = syncOperationsHydratedRef.current
             ? syncOperationsRef.current
             : await loadSyncOperationsFromIdbAndIndex();
+          const { mergeDeltaOperations } = await import('../../domain/syncOutbox/merge');
           const result = mergeDeltaOperations(
             currentSnapshot,
             baseOps,

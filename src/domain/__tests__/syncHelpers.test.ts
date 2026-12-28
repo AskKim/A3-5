@@ -12,8 +12,8 @@ import {
   compareSameEntitySyncOperations,
   createOutboxOperation,
   diffEntityFieldsToOperations,
-  mergeDeltaOperations,
 } from '../syncOutbox';
+import { mergeDeltaOperations } from '../syncOutbox/merge';
 import {
   DEFAULT_SYNC_CONFLICT_RETENTION_DAYS,
   planSyncConflictRetention,
