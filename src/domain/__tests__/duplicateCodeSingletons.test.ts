@@ -265,7 +265,7 @@ describe('R1 duplicate code singletons', () => {
       'src/domain/breederShowcase.ts',
       'src/domain/batchPrint/documents.ts',
       'src/domain/tasksScreenPrint.ts',
-      'src/domain/economicsLedger.ts',
+      'src/domain/economicsLedger/output.ts',
       'src/domain/taskListPrint.ts',
       'src/domain/binder.ts',
       'src/domain/syncExportBuilders.ts',
