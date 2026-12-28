@@ -180,6 +180,12 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/calendarImportTasks.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/carrierGenetics.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/clientCrm.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/clientCrm/shared.ts` — `pedigree-domain` — Shared types, imports and label helpers for the client CRM split.
+- `src/domain/clientCrm/reservations.ts` — `pedigree-domain` — Reservation financial evaluation and suggested agreement number.
+- `src/domain/clientCrm/reminders.ts` — `pedigree-domain` — CRM follow-up reminder evaluation.
+- `src/domain/clientCrm/waitlist.ts` — `pedigree-domain` — Waitlist match finding.
+- `src/domain/clientCrm/csv.ts` — `pedigree-domain` — Client, waitlist and reservation CSV formatters.
+- `src/domain/clientCrm/agreement.ts` — `pedigree-domain` — Sales agreement HTML generation.
 - `src/domain/cloudAppFolderSync.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/coldStoreGlossary.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/coldStoreNotice.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.

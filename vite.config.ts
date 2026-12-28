@@ -1114,7 +1114,7 @@ export default defineConfig(() => {
               },
               {
                 name: 'SpeciesDashboardScreen',
-                test: /[\\/]src[\\/](?:components[\\/](?:SpeciesMemoScreen|SpeciesMigrationModal)\.tsx|domain[\\/](?:memoTemplates|speciesMigration|facilityBoard|feedInventory|clientCrm)\.ts)$/,
+                test: /[\\/]src[\\/](?:components[\\/](?:SpeciesMemoScreen|SpeciesMigrationModal)\.tsx|domain[\\/](?:memoTemplates|speciesMigration|facilityBoard|feedInventory)\.ts|domain[\\/](?:clientCrm)(?:\.ts|[\\/].*))$/,
                 includeDependenciesRecursively: false,
                 priority: 42,
               },
