@@ -32,6 +32,9 @@ import {
   type RefObject,
 } from 'react';
 
+const CUE_ROW = 'flex shrink-0 justify-center py-0.5';
+const CUE_PILL = 'inline-flex items-center gap-1 rounded-full border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] px-2.5 py-1 text-[10px] font-medium leading-none text-[var(--workspace-muted)]';
+
 interface DialogShellProps {
   dialogRef?: RefObject<HTMLDivElement | null>;
   className: string;
@@ -165,9 +168,9 @@ export function DialogScrollBody({
         <div
           data-dialog-scroll-cue="top"
           aria-hidden="true"
-          className="flex shrink-0 justify-center py-0.5"
+          className={CUE_ROW}
         >
-          <span className="inline-flex items-center gap-1 rounded-full border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] px-2.5 py-1 text-[10px] font-medium leading-none text-[var(--workspace-muted)]">
+          <span className={CUE_PILL}>
             <ChevronUp className="h-3 w-3" />
             More above
           </span>
@@ -190,9 +193,9 @@ export function DialogScrollBody({
         <div
           data-dialog-scroll-cue="bottom"
           aria-hidden="true"
-          className="flex shrink-0 justify-center py-0.5"
+          className={CUE_ROW}
         >
-          <span className="inline-flex items-center gap-1 rounded-full border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] px-2.5 py-1 text-[10px] font-medium leading-none text-[var(--workspace-muted)]">
+          <span className={CUE_PILL}>
             More below
             <ChevronDown className="h-3 w-3" />
           </span>

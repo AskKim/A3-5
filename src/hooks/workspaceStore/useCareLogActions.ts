@@ -76,7 +76,11 @@ export interface CareLogActionDeps {
   recordOutboxOps: (operations: SyncOperation[]) => Promise<void>;
   reloadFromAdapter: (patch?: SnapshotWritePatch) => Promise<void>;
   notify: (message: string) => void;
-  reportPersistenceFailure: (action: string, error: unknown) => void;
+  reportPersistenceFailure: (
+    action: string,
+    error: unknown,
+    options?: { partial?: boolean }
+  ) => void;
 }
 
 function outboxMeta(deps: CareLogActionDeps, timestamp: string) {
@@ -358,6 +362,7 @@ export async function deleteCareLogAction(deps: CareLogActionDeps, id: string): 
       ? currentSnapshot?.animals.find((a) => a.id === target.animalId)
       : undefined;
     const ts = getAdjustedNowIsoUtc();
+    let careLogDeleted = false;
     try {
       const adapter = deps.adapterRef.current;
       if (!adapter) throw storageNotReadyError();
@@ -376,6 +381,7 @@ export async function deleteCareLogAction(deps: CareLogActionDeps, id: string): 
         }
       }
       await adapter.deleteCareLog(id);
+      careLogDeleted = true;
       if (nextAnimal) await adapter.saveAnimal(nextAnimal);
       const ops: SyncOperation[] = [
         createOutboxOperation({
@@ -403,7 +409,12 @@ export async function deleteCareLogAction(deps: CareLogActionDeps, id: string): 
       await deps.recordOutboxOps(ops);
       await deps.reloadFromAdapter();
     } catch (err) {
-      deps.reportPersistenceFailure('delete care log entry', err);
+      if (careLogDeleted) {
+        await deps.reloadFromAdapter().catch(() => undefined);
+        deps.reportPersistenceFailure('delete care log entry', err, { partial: true });
+      } else {
+        deps.reportPersistenceFailure('delete care log entry', err);
+      }
     }
   });
 }

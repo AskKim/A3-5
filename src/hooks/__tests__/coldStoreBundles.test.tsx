@@ -247,7 +247,9 @@ describe('Archived herd bundles', () => {
     const { view } = await bootStore();
 
     await act(async () => {
-      await view.result.current.downloadColdStoreBundle('archive-1');
+      await expect(view.result.current.downloadColdStoreBundle('archive-1')).rejects.toThrow(
+        'Could not find the saved offload file. Reload and try again.'
+      );
     });
 
     expect(files.downloadBlob).not.toHaveBeenCalled();
@@ -278,7 +280,9 @@ describe('Archived herd bundles', () => {
     const { view } = await bootStore({ animals: [offloadedStub()] });
 
     await act(async () => {
-      await view.result.current.deleteColdStoreBundle('archive-1');
+      await expect(view.result.current.deleteColdStoreBundle('archive-1')).rejects.toThrow(
+        'archive is read-only'
+      );
     });
 
     expect(view.result.current.errorMessage).toBe(

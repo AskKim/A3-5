@@ -68,7 +68,7 @@ interface SpeciesMemoScreenProps {
     speciesId: string,
     memoText: string,
     options?: { silent?: boolean }
-  ) => Promise<void> | void;
+  ) => Promise<boolean | void> | boolean | void;
   onBackToHub: () => void;
   onOpenJournal?: () => void;
   /** Every species pad offered in the scope dropdown, beside the All species entry. */
@@ -143,15 +143,17 @@ export function SpeciesMemoScreen({
   const [viewMode, setViewMode] = useState<'edit' | 'preview'>('edit');
   const [showEmojiBar, setShowEmojiBar] = useState<boolean>(true);
   const [confirmClear, setConfirmClear] = useState<boolean>(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const pendingSelectionRef = useRef<{ start: number; end: number } | null>(null);
   const activeTargetIdRef = useRef<string>(targetId);
   const draftRef = useRef<string>(draft);
   const lastSavedRef = useRef<string>(persistedMemo);
+  const inFlightSaveRef = useRef<{ id: string; text: string } | null>(null);
   const wasConfirmClearRef = useRef(false);
   const onSaveTargetRef = useRef<
-    (id: string, text: string, options?: { silent?: boolean }) => Promise<unknown> | void
+    (id: string, text: string, options?: { silent?: boolean }) => Promise<unknown> | boolean | void
   >(() => {});
 
   draftRef.current = draft;
@@ -163,6 +165,28 @@ export function SpeciesMemoScreen({
       );
     }
     return onSaveMemo(id, text, options);
+  };
+
+  const persistMemo = async (
+    id: string,
+    text: string,
+    options?: { silent?: boolean }
+  ): Promise<void> => {
+    inFlightSaveRef.current = { id, text };
+    try {
+      if ((await onSaveTargetRef.current(id, text, options)) === false) throw 0;
+      setSaveError(null);
+      if (activeTargetIdRef.current === id && draftRef.current === text) {
+        lastSavedRef.current = text;
+      }
+    } catch {
+      // The alert below reports the failed save.
+      setSaveError('Could not save this memo. Try again.');
+    } finally {
+      if (inFlightSaveRef.current?.id === id && inFlightSaveRef.current.text === text) {
+        inFlightSaveRef.current = null;
+      }
+    }
   };
 
   // Reset local editor cleanly when switching species or between a species pad and All species.
@@ -179,6 +203,13 @@ export function SpeciesMemoScreen({
       isAllSpecies ? allSpeciesMemoText ?? '' : speciesProfile.memoText ?? ''
     );
     if (!targetChanged && clean === lastSavedRef.current) return;
+    if (
+      !targetChanged &&
+      inFlightSaveRef.current?.id === targetId &&
+      inFlightSaveRef.current.text === clean
+    ) {
+      return;
+    }
     lastSavedRef.current = clean;
     setDraft(clean);
     setConfirmClear(false);
@@ -189,7 +220,6 @@ export function SpeciesMemoScreen({
     return () => {
       const clean = sanitizeSpeciesMemo(draftRef.current);
       if (clean !== lastSavedRef.current) {
-        lastSavedRef.current = clean;
         void onSaveTargetRef.current(activeTargetIdRef.current, clean, { silent: true });
       }
     };
@@ -201,8 +231,7 @@ export function SpeciesMemoScreen({
     const targetIdForSave = targetId;
     const nextValue = sanitizeSpeciesMemo(draft);
     const timer = window.setTimeout(() => {
-      lastSavedRef.current = nextValue;
-      void onSaveTargetRef.current(targetIdForSave, nextValue, { silent: true });
+      void persistMemo(targetIdForSave, nextValue, { silent: true });
     }, 450);
     return () => window.clearTimeout(timer);
   }, [draft, targetId]);
@@ -217,13 +246,14 @@ export function SpeciesMemoScreen({
     el.setSelectionRange(pending.start, pending.end);
   }, [draft]);
 
-  const flushSaveNow = (silent: boolean) => {
+  const flushSaveNow = async (silent: boolean) => {
     const clean = sanitizeSpeciesMemo(draftRef.current);
     if (clean !== draftRef.current) {
+      draftRef.current = clean;
       setDraft(clean);
     }
-    lastSavedRef.current = clean;
-    void onSaveTargetRef.current(targetId, clean, { silent });
+    if (clean === lastSavedRef.current) return;
+    await persistMemo(targetId, clean, { silent });
   };
 
   const handleDraftChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
@@ -257,7 +287,7 @@ export function SpeciesMemoScreen({
         handleFormat({ type: 'italic' });
       } else if (key === 's') {
         e.preventDefault();
-        flushSaveNow(false);
+        void flushSaveNow(false);
       }
     }
   };
@@ -265,15 +295,15 @@ export function SpeciesMemoScreen({
   const handleTogglePreviewChecklist = (lineIndex: number) => {
     const next = toggleMemoChecklistLine(draft, lineIndex);
     setDraft(next);
-    lastSavedRef.current = next;
-    void onSaveTargetRef.current(targetId, next, { silent: true });
+    draftRef.current = next;
+    void persistMemo(targetId, next, { silent: true });
   };
 
   const handleClearMemo = () => {
     setDraft('');
-    lastSavedRef.current = '';
+    draftRef.current = '';
     setConfirmClear(false);
-    void onSaveTargetRef.current(targetId, '', { silent: false });
+    void persistMemo(targetId, '', { silent: false });
   };
 
   const hasUnsavedChanges = draft !== lastSavedRef.current;
@@ -294,7 +324,7 @@ export function SpeciesMemoScreen({
             <BackControl
               place={isAllSpecies ? 'All Species' : `${speciesProfile.name} Hub`}
               onBack={() => {
-                flushSaveNow(true);
+                void flushSaveNow(true);
                 onBackToHub();
               }}
             />
@@ -372,7 +402,7 @@ export function SpeciesMemoScreen({
 
             <button
               type="button"
-              onClick={() => flushSaveNow(false)}
+              onClick={() => void flushSaveNow(false)}
               className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
             >
               {hasUnsavedChanges ? (
@@ -391,7 +421,7 @@ export function SpeciesMemoScreen({
               <button
                 type="button"
                 onClick={() => {
-                  flushSaveNow(true);
+                  void flushSaveNow(true);
                   onOpenJournal();
                 }}
                 className="min-h-[38px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
@@ -403,6 +433,12 @@ export function SpeciesMemoScreen({
           </div>
         </div>
       </section>
+
+      {saveError && (
+        <p role="alert" className="text-xs font-medium text-(--workspace-danger)">
+          {saveError}
+        </p>
+      )}
 
       {/* Formatting Bar + Emoji Strip + Scratchpad Surface */}
       <section className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl overflow-hidden">
@@ -578,7 +614,7 @@ export function SpeciesMemoScreen({
               value={draft}
               onChange={handleDraftChange}
               onKeyDown={handleMemoKeyDown}
-              onBlur={() => flushSaveNow(true)}
+              onBlur={() => void flushSaveNow(true)}
               rows={14}
               maxLength={MAX_SPECIES_MEMO_CHARS}
               placeholder={`Write permanent ${isAllSpecies ? 'notes for all species' : `${speciesProfile.name.toLowerCase()} scratch notes`} here...\n\nTips:\n## Section Heading\n**Bold** or *italic* text\n- Bullet item\n- [ ] Checklist item\nType any emoji from your keyboard or tap the bar above.`}
