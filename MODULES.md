@@ -7,18 +7,18 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1280
-- **Reusable Framework (non-content-specific):** 112 (8.8%)
+- **Total Non-Test Source Modules:** 1283
+- **Reusable Framework (non-content-specific):** 112 (8.7%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 20
-- **Content-Specific Modules:** 1168 (91.3%)
+- **Content-Specific Modules:** 1171 (91.3%)
   - Domain Engines (`src/domain/`): 329
   - App Composition & Configs (`src/app/`): 67
   - Storage Adapters & Workers (`src/storage/`): 101
   - Native Bridge (`src/native/`): 4
   - State Store Hook (`src/hooks/`): 122
-  - UI Screens & Modals (`src/components/`): 540
+  - UI Screens & Modals (`src/components/`): 543
   - Root Entry & Styles (`src/`): 5
 
 ```bash
@@ -165,7 +165,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1168)
+## 2. Content-Specific Modules (1171)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (329)
 
@@ -815,7 +815,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/workspaceStoreConcerns.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceStoreTypes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (540)
+### Content-Specific UI Screens & Modals (`src/components/`) (543)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -878,6 +878,9 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/breeding/GrowthSurvivalTab.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/breeding/GrowthTargetCurveEditor.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/breeding/KindlingCsvImportCard.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/breeding/litterOutcome/LitterMilestonesPanel.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/breeding/litterOutcome/LitterOutcomeModal.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/breeding/litterOutcome/shared.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/breeding/LitterOutcomeModal.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/breeding/NestboxPlannerStrip.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/breeding/PairingLoggerSection.tsx` | Content-specific React screen, panel, or modal component. |
