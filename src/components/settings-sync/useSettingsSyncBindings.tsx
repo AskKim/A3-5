@@ -9,7 +9,7 @@
 
 import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 
-import { normalizeCurrencyCode, selectOpenTasks } from '../../domain/models';
+import { selectOpenTasks } from '../../domain/models';
 import type { SettingsAndSyncScreenProps, SettingsSectionId, SettingsSubunitId } from './settingsSyncTypes';
 import {
   SETTINGS_SECTION_IDS,
@@ -201,90 +201,14 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     }
   }, [openAddSpeciesOnMount, onConsumedOpenAddSpecies]);
 
-  // Merge a reloaded settings row into the form: take new remote values for fields the user has
-  // not edited, keep unsaved local edits, and warn when another tab also changed an edited field.
+  // Keep the form's unsaved edits when another tab changes settings, and tell the user to reload.
   const prevSettingsRef = useRef(settings);
   useEffect(() => {
     const prevSettings = prevSettingsRef.current;
     prevSettingsRef.current = settings;
-    let conflict = false;
-    const merge = <T,>(local: T, prevRemote: T, remote: T): T => {
-      if (local === prevRemote || local === remote) return remote;
-      if (remote !== prevRemote) conflict = true;
-      return local;
-    };
-    setWorkspaceName(merge(workspaceName, prevSettings.workspaceName, settings.workspaceName));
-    setBreederName(merge(breederName, prevSettings.breederName, settings.breederName));
-    setBreederEmail(merge(breederEmail, prevSettings.breederEmail || '', settings.breederEmail || ''));
-    setBreederPhone(merge(breederPhone, prevSettings.breederPhone || '', settings.breederPhone || ''));
-    setBreederAddress(merge(breederAddress, prevSettings.breederAddress || '', settings.breederAddress || ''));
-    setBreederLocation(merge(breederLocation, prevSettings.breederLocation || '', settings.breederLocation || ''));
-    setBreederZip(merge(breederZip, prevSettings.breederZip || '', settings.breederZip || ''));
-    setBreederCountry(merge(breederCountry, prevSettings.breederCountry || '', settings.breederCountry || ''));
-    setBreederWebsite(merge(breederWebsite, prevSettings.breederWebsite || '', settings.breederWebsite || ''));
-    setShowcaseTagline(merge(showcaseTagline, prevSettings.showcaseTagline || '', settings.showcaseTagline || ''));
-    setPreferredUnit(merge(preferredUnit, prevSettings.preferredUnit, settings.preferredUnit));
-    setCurrencyCode(
-      merge(
-        currencyCode,
-        normalizeCurrencyCode(prevSettings.currencyCode, 'USD'),
-        normalizeCurrencyCode(settings.currencyCode, 'USD')
-      )
-    );
-    setDefaultSpecies(merge(defaultSpecies, prevSettings.defaultSpecies, settings.defaultSpecies));
-    setPinnedLandingSpecies(
-      merge(pinnedLandingSpecies, prevSettings.pinnedLandingSpecies, settings.pinnedLandingSpecies)
-    );
-    setDefaultGenerations(
-      merge(defaultGenerations, prevSettings.defaultGenerations, settings.defaultGenerations)
-    );
-    setImageOptimizationPreset(
-      merge(
-        imageOptimizationPreset,
-        prevSettings.imageOptimizationPreset || 'balanced',
-        settings.imageOptimizationPreset || 'balanced'
-      )
-    );
-    setIncludePhotoOnPedigree(
-      merge(
-        includePhotoOnPedigree,
-        Boolean(prevSettings.includePhotoOnPedigree),
-        Boolean(settings.includePhotoOnPedigree)
-      )
-    );
-    setShowShowBreederTerms(
-      merge(
-        showShowBreederTerms,
-        prevSettings.showShowBreederTerms !== false,
-        settings.showShowBreederTerms !== false
-      )
-    );
-    setBreederLogoDataUrl(
-      merge(
-        breederLogoDataUrl,
-        prevSettings.breederLogoDataUrl || '',
-        safeSettingsLogoDataUrl
-      )
-    );
-    setAutoOffloadRetiredToOpfs(
-      merge(
-        autoOffloadRetiredToOpfs,
-        Boolean(prevSettings.autoOffloadRetiredToOpfs),
-        Boolean(settings.autoOffloadRetiredToOpfs)
-      )
-    );
-    setEnableJudgeNotebook(
-      merge(
-        enableJudgeNotebook,
-        Boolean(prevSettings.enableJudgeNotebook),
-        Boolean(settings.enableJudgeNotebook)
-      )
-    );
-    if (conflict) {
+    if (prevSettings !== settings && !savedNotice) {
       setSavedNotice(null);
-      setSavedError(
-        'Settings changed in another tab. Your unsaved edits were kept; review them before saving.'
-      );
+      setSavedError('Settings changed in another tab. Reload to see the latest values.');
     }
   }, [settings]);
 

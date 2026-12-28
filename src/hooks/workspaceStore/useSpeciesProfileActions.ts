@@ -28,7 +28,6 @@ import { sanitizeSpeciesMemo } from '../../domain/speciesMemo';
 import { renameSpeciesInCalendarImportSettings } from '../../domain/calendarImportSettings';
 import {
   diffEntityFieldsToOperations,
-  draftRevisionBase,
   isStaleRecord,
   STALE_RECORD_SAVE_NOTICE,
 } from '../../domain/syncOutbox';
@@ -56,13 +55,7 @@ export async function saveSpeciesProfileAction(
     const currentSnapshot = deps.snapshotRef.current;
     const ts = deps.nowIsoUtc();
     const existing = currentSnapshot?.speciesProfiles.find((sp) => sp.id === profile.id);
-    if (
-      profile.id &&
-      isStaleRecord(
-        existing,
-        draftRevisionBase(profile as { _rev?: number; _baseRev?: number; _baseUpdatedAt?: string })
-      )
-    ) {
+    if (profile.id && isStaleRecord(existing, profile._rev)) {
       deps.notify(STALE_RECORD_SAVE_NOTICE);
       return false;
     }

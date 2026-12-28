@@ -28,7 +28,7 @@ export async function toggleTaskCompletedAction(
     const current = (deps.snapshotRef.current ?? deps.snapshot)?.tasks.find(
       (row) => row.id === task.id
     );
-    if (!current || isStaleRecord(current, { rev: task._rev, updatedAt: task.updatedAt })) {
+    if (!current || isStaleRecord(current, task._rev)) {
       deps.notify(STALE_RECORD_SAVE_NOTICE);
       return false;
     }
@@ -65,7 +65,7 @@ export async function rescheduleTaskAction(
     const current = (deps.snapshotRef.current ?? deps.snapshot)?.tasks.find(
       (row) => row.id === task.id
     );
-    if (!current || isStaleRecord(current, { rev: task._rev, updatedAt: task.updatedAt })) {
+    if (!current || isStaleRecord(current, task._rev)) {
       deps.notify(STALE_RECORD_SAVE_NOTICE);
       return false;
     }

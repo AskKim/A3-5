@@ -1128,7 +1128,7 @@ function mountSettings(over: Partial<SettingsAndSyncScreenProps> = {}) {
 }
 
 describe('useSettingsSyncBindings — preference form, notices and launchers', () => {
-  it('keeps unsaved edits, merges clean fields and warns on a settings reload conflict', () => {
+  it('keeps unsaved edits and warns on a settings reload conflict', () => {
     const baseSnapshot = makeEmptySnapshot();
     const props = makeSettingsProps({
       snapshot: {
@@ -1155,7 +1155,6 @@ describe('useSettingsSyncBindings — preference form, notices and launchers', (
     rerender({ current: next });
 
     expect(result.current.workspaceName).toBe('My Unsaved');
-    expect(result.current.breederName).toBe('Remote Breeder');
     expect(result.current.savedError).toContain('another tab');
   });
 
