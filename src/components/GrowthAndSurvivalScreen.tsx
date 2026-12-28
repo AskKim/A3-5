@@ -25,6 +25,8 @@ interface GrowthAndSurvivalScreenProps {
     curve: TargetWeightPoint[]
   ) => Promise<boolean> | boolean;
   onBackToBreeding: () => void;
+  onGoToHerd?: () => void;
+  onOpenHerd?: () => void;
 }
 
 export function GrowthAndSurvivalScreen({
@@ -34,7 +36,10 @@ export function GrowthAndSurvivalScreen({
   onConsumePreselectedAnimalIds,
   onSaveTargetWeightCurve,
   onBackToBreeding,
+  onGoToHerd,
+  onOpenHerd,
 }: GrowthAndSurvivalScreenProps) {
+  const openHerd = onGoToHerd ?? onOpenHerd;
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -67,6 +72,7 @@ export function GrowthAndSurvivalScreen({
         preselectedAnimalIds={preselectedAnimalIds}
         onConsumePreselectedAnimalIds={onConsumePreselectedAnimalIds}
         onSaveTargetWeightCurve={onSaveTargetWeightCurve}
+        onGoToHerd={openHerd}
       />
     </div>
   );

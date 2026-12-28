@@ -28,6 +28,7 @@ export const growthRoute = {
       onConsumePreselectedAnimalIds={() => store.setPreselectedGrowthAnimalIds(null)}
       onSaveTargetWeightCurve={store.updateSpeciesTargetWeightCurve}
       onBackToBreeding={() => navigate('breeding')}
+      onGoToHerd={() => navigate('herd')}
     />
   ),
 } as const satisfies RouteView;

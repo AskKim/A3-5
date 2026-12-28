@@ -2,6 +2,9 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
+ * PART 1 — FOR HUMANS: Removes hidden photo data such as camera details and location from JPEG and WebP images, without re-encoding the picture.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
  * Pure byte-level metadata strippers shared by the browser image optimizer and its tests.
  */
 /**
