@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-28 10:02 CST — dana
+
+- Did: Split src/domain/importers/pedigreeImportEngine.ts (1284 lines) into a 14-line barrel plus src/domain/importers/pedigreeImportEngine/ (shared.ts 20, textParsing.ts 327, types.ts 43, state.ts 514, preview.ts 420); total 55697 B vs 53896 B (+3.3%); export diff empty (10 names); tsc/tests/gates/build/chunks/bundle-budget all pass; landed b21721ef9.
+- Ref: SWEEP-2026-12-27 R10(a) row pedigreeImportEngine.
+- Do not repeat: Keep total byte growth under 5% on the next split; centralise imports in shared.ts to avoid the 21% growth of the opfs split.
+
 ### 2026-12-28 09:30 CST — dana
 
 - Did: SWEEP-2026-12-27 R10(a) opfsNamespaceAndCanary split landed on A3-5 main: src/storage/opfsNamespaceAndCanary.ts 1,324 lines -> 62-line barrel plus src/storage/opfsNamespaceAndCanary/ (shared.ts 83, pruneWarning.ts 152, namespaceLock.ts 87, vault.ts 481, canary.ts 165, rawDump.ts 478, inspection.ts 166). Public export-name JSON diff empty (27 names: CANARY_FAILURE_COOLDOWN_MS, EXPORT_CANARY_INTERVAL_MS, OpfsNamespaceEntryInfo, OpfsNamespaceSummary, OpfsNamespacesInspectionReport, OpfsPruneSyncWarning, PrePruneOffloadHandler, RawStoreBatch, clearOpfsPruneSyncWarning, compareCreatedAtIsoDesc, dumpIndexedDbDatabaseToOpfs, dumpRawRecordsToOpfsRecoveryBackup, enforceVaultRetention, importOpfsVaultBackup, inspectOpfsNamespaces, isValidIsoDateString, isVersionError, readOpfsPruneSyncWarning, readVaultIndex, reportLostOpfsRead, resolveEffectiveStoragePolicy, runOpfsExportCanary, saveOpfsVaultBackup, shouldRunExportCanary, sweepOrphanedZeroByteVaultFilesOnBoot, withOpfsNamespaceLock, writeVaultIndex). No behavior, as any, @ts-ignore, dependency, gate, floor, ceiling, precache/chunk/edge change (vite.config.ts storage-sqlite regex extended to group the new folder; keeper 121 entries / 4411 KiB, 105 chunks / 587 edges, boot 18 chunks / 1216 KiB; dev preview same). Split commit 02662445c, merge b1557cf98, landing merge 228dfdc21. First queue quarantined on keeperFailureSentences (before-window skip broke); fixed by collapsing the logDiagnosticEvent call and requeued once. Checks: tsc, opfsNamespaceArms (tests), opfsNamespaceRescue, storageBacklogResiduals, storageBacklogResiduals2, storageTailResiduals, batch9StorageBackup, modularLayerArchitecture, verify:gates, build, verify:chunks, verify:bundle-budget both directions, export-name diff empty.
