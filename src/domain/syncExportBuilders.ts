@@ -555,7 +555,7 @@ ${woolModuleVisible ? `  .wool-line { color: ${theme.primaryHex}; font-family: A
   td.cell.leaf { padding: 1px 3px; font-size: 6.8px; line-height: 1.05; }
   td.sire { background: #ffffff; border-left: ${ultraCompactMode ? '2px' : '3px'} solid ${theme.sireHex}; }
   td.dam { background: #ffffff; border-left: ${ultraCompactMode ? '2px' : '3px'} solid ${theme.damHex}; }
-  td.empty { color: #555555; font-style: italic; background: #ffffff; }
+  td.empty { color: #555555; font-style: italic; background: #ffffff; break-inside: avoid; page-break-inside: avoid; }
   .name { font-weight: bold; font-size: ${ultraCompactMode ? '7.5px' : compactMode ? '9px' : sheetFit && depth >= 4 ? '9.8px' : sheetFit ? '11.5px' : tightMode ? '11px' : '12.5px'}; color: #111; }
   td.cell.leaf .name { font-size: 7px; }
   .meta { color: #333; font-family: "Courier New", monospace; font-size: ${ultraCompactMode ? '6.8px' : compactMode ? '8px' : sheetFit && depth >= 4 ? '8.2px' : sheetFit ? '9.4px' : tightMode ? '9.5px' : '10.5px'}; }
@@ -567,14 +567,12 @@ ${woolModuleVisible ? `  .wool-line { color: ${theme.primaryHex}; font-family: A
   .page-notice { border: 1.5px solid ${theme.borderHex}; padding: ${theme.layoutPreset === 'compact_ledger' ? '4px 8px' : sheetFit ? '5px 9px' : '6px 10px'}; margin-bottom: ${theme.layoutPreset === 'compact_ledger' ? '5px' : sheetFit ? '6px' : '8px'}; background: #ffffff; color: ${theme.primaryHex}; font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: ${ultraCompactMode ? '10.5px' : isPortrait ? '11.5px' : '12.5px'}; line-height: 1.25; }
   .sheet-label { border: 1px solid ${theme.borderHex}; padding: ${theme.layoutPreset === 'compact_ledger' ? '3px 7px' : '4px 8px'}; margin-bottom: ${theme.layoutPreset === 'compact_ledger' ? '5px' : sheetFit ? '6px' : '8px'}; background: #ffffff; color: ${theme.primaryHex}; font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: ${ultraCompactMode ? '9.5px' : isPortrait ? '10px' : '11px'}; }
   .pedigree-sheet + .pedigree-sheet { margin-top: 18px; }
+  .sheet-head, .header { break-inside: avoid; page-break-inside: avoid; }
   @media print {
     body { max-width: none; margin: 0; }
     .sheet-head { break-inside: avoid; page-break-inside: avoid; }
     .pedigree-sheet + .pedigree-sheet { margin-top: 0; }
     .pedigree-sheet:not(:last-child) { break-after: page; page-break-after: always; }
-    /* A rowspan cell covers many table rows, so an avoid rule on the cell makes the whole chart one
-       unbreakable box. Letting the cells break keeps a 4- or 6-generation chart to a few pages. */
-    table.pedigree tr, table.pedigree td.cell, table.pedigree td.empty { break-inside: auto; page-break-inside: auto; }
     :root, html, body, .pedigree-frame, .sheet-head, .header, .subject-wrap, .page-notice, .sheet-label, .family-strip, .fp-card${woolModuleVisible ? ', .iagarb-panel, .iag-pos' : ''}, table.pedigree, table.pedigree th, td.cell, td.sire, td.dam, td.empty, .genetics-notice, .footer {
       color-scheme: light only !important;
       background: #ffffff !important;
