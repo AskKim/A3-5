@@ -7,15 +7,15 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1050
-- **Reusable Framework (non-content-specific):** 111 (10.6%)
+- **Total Non-Test Source Modules:** 1057
+- **Reusable Framework (non-content-specific):** 111 (10.5%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 19
-- **Content-Specific Modules:** 939 (89.4%)
+- **Content-Specific Modules:** 946 (89.5%)
   - Domain Engines (`src/domain/`): 233
   - App Composition & Configs (`src/app/`): 65
-  - Storage Adapters & Workers (`src/storage/`): 51
+  - Storage Adapters & Workers (`src/storage/`): 58
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 119
   - UI Screens & Modals (`src/components/`): 465
@@ -164,7 +164,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (939)
+## 2. Content-Specific Modules (946)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (233)
 
@@ -474,7 +474,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/app/storageStressRun.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/uiItemSwitches.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 
-### Content-Bound Storage Adapters & Workers (`src/storage/`) (51)
+### Content-Bound Storage Adapters & Workers (`src/storage/`) (58)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -512,6 +512,13 @@ npx tsx scripts/list-modules.ts --check
 | `src/storage/sqliteIdbPersistence.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
 | `src/storage/sqliteMutationHelpers.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
 | `src/storage/sqliteRowMappers.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
+| `src/storage/sqliteRowMappers/animalRows.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
+| `src/storage/sqliteRowMappers/context.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
+| `src/storage/sqliteRowMappers/crmRows.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
+| `src/storage/sqliteRowMappers/feedAndLedgerRows.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
+| `src/storage/sqliteRowMappers/judgeRows.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
+| `src/storage/sqliteRowMappers/recordRows.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
+| `src/storage/sqliteRowMappers/settingsRows.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
 | `src/storage/sqliteRowWriters.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
 | `src/storage/sqliteSchema.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
 | `src/storage/sqliteSnapshotReaders.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
