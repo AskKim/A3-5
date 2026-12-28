@@ -22,6 +22,10 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 - Did: Expanded npm run check:worker-update to cover seven update-set items and fail when any is missing, while keeping its passing output unchanged: the landing route / (this repo builds at / and has no /app/), /index.html, /sw.js, /manifest.webmanifest, /404.html (this repo's offline fallback in place of offline.html), the app shell entry chunk read from the second build's build.json, and the workbox precache cache name workbox-precache-v2-<origin>/. Changed only scripts/check-worker-update.ts, scripts/lib/worker-update.ts and src/app/__tests__/workerUpdate.test.ts; no app code, prompt, AGENTS.md, deploy file, report file or findings file changed.
 - Ref: Checks confirmed: npx vitest run src/app/__tests__/workerUpdate.test.ts 14 passed, npx tsc --noEmit PASS, npm run check:worker-update PASS (workbox-precache-v2-http://127.0.0.1:47831/, 105 entries, 1 shell revision, 10 of 10 offline routes on the second build), npm run verify:gates PASS.
+### 2026-12-28 13:25 CST — bo
+
+- Did: Recorded the red-gate fix in commit 8f508b07728: it put healthReference back into the boot closure so the hidden-boot gate stops failing. The commit changed 12 files: src/App.tsx, src/domain/healthReference.ts, src/domain/bootEntryLocks.ts, src/domain/README.md, EXTRACTION_INVENTORY.md, MODULES.md, docs/agent/rules/AGENT_READING_MAP.md, and the five moved files src/domain/healthReferenceConcerns/shared.ts, vetDocsFolder.ts, vetDocsReminder.ts, wikiReferences.ts and wikiSources.ts (renamed from src/domain/healthReference/). This wire entry is the only change in this branch.
+- Ref: Checks confirmed: npm run verify:docs PASS, npm run verify:gates PASS. No code change, no other wire file, no state page, no report or findings file changed.
 - Do not repeat: Nothing; no follow-up needed.
 
 ### 2026-12-28 13:12 CST — bo
