@@ -7,13 +7,13 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1125
-- **Reusable Framework (non-content-specific):** 111 (9.9%)
+- **Total Non-Test Source Modules:** 1130
+- **Reusable Framework (non-content-specific):** 111 (9.8%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 19
-- **Content-Specific Modules:** 1014 (90.1%)
-  - Domain Engines (`src/domain/`): 260
+- **Content-Specific Modules:** 1019 (90.2%)
+  - Domain Engines (`src/domain/`): 265
   - App Composition & Configs (`src/app/`): 65
   - Storage Adapters & Workers (`src/storage/`): 72
   - Native Bridge (`src/native/`): 1
@@ -164,9 +164,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1014)
+## 2. Content-Specific Modules (1019)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (260)
+### Domain Engines & Compatibility Facades (`src/domain/`) (265)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -191,7 +191,12 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/backupTimestampSlug.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/backupVault.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/backupVaultMerge.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/batchPrint.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/batchPrint/documents.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/batchPrint/fileName.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/batchPrint/generate.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/batchPrint/index.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/batchPrint/layouts.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/batchPrint/options.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/bench.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/binder.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/binderDividerTabs.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
