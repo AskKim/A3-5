@@ -107,8 +107,7 @@ export function SettingsOverviewHeader(props: SettingsOverviewPanelProps) {
             </h1>
 
             <p className={`text-xs sm:text-sm ${CLASSES.r}`}>
-              Farm identity, species, appearance
-              {isAppRouteEnabled('ics-calendar') ? ', calendar' : ''}, storage and tool links.
+              Settings overview.
             </p>
           </div>
 

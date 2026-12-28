@@ -41,7 +41,7 @@ type AppearanceSectionProps = Pick<
 export function AppearanceSection(props: AppearanceSectionProps) {
   const { activeColorValue, activeThemeName, baseId, colorPickersForMode, customColors, handleApplyPreset, handleColorPick, handleResetColors, isDark, onUpdateSettings, setShowShowBreederTerms, showShowBreederTerms, subunitOpen, toggleSubunit } = props;
   const [blockedThemeKey, setBlockedThemeKey] = useState<string | null>(null);
-  const privacySwitchId = `${baseId}-privacy-blur`;
+  const privacySwitchId = baseId + '-pb';
   const [privacyBlur, setPrivacyBlur] = useState(() => loadDisplayPrefs().privacyBlur);
   const lastThemeActionRef = useRef<{ key: string; at: number } | null>(null);
 
@@ -72,7 +72,7 @@ export function AppearanceSection(props: AppearanceSectionProps) {
               icon={Palette}
               title="Appearance & Custom Color Studio"
               meta={isDark ? 'Dark' : 'Light'}
-              description="Light/dark modes, theme presets, display options and custom colors"
+              description="Display modes, themes and colors"
               open={subunitOpen.appearance}
               onToggle={() => toggleSubunit('appearance')}
             >
