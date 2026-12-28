@@ -124,14 +124,14 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 1039 TypeScript/TSX/CSS files, 279,716 lines.
+- **Source files:** 1039 TypeScript/TSX/CSS files, 279,956 lines.
 - **Tests:** 1009 test files, 307,238 lines, run by Vitest.
 - **Module split:** 1138 non-test modules — 111 reusable framework modules (engine, features, reusable utils) and 1027 content-specific modules.
 - **npm scripts:** 105 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 504 | 128,372 |
+| `src/components/` | 504 | 128,612 |
 | `src/domain/` | 261 | 85,465 |
 | `src/storage/` | 72 | 25,423 |
 | `src/hooks/` | 119 | 21,752 |
@@ -232,16 +232,16 @@ A route that is not deep-linkable is reachable by in-app navigation only: a `?ro
 | `herd` | Herd Registry | yes | active | `src/components/routes/herd.tsx` | 58 |
 | `bench` | Bench | yes | active | `src/components/routes/bench.tsx` | 43 |
 | `breeding` | Breeding Record | yes | active | `src/components/routes/breeding.tsx` | 47 |
-| `growth` | Growth & Survival Lab | yes | hidden | `src/components/routes/growth.tsx` | 34 |
-| `genetics` | Genetics Lab | no | hidden | `src/components/routes/genetics.tsx` | 34 |
+| `growth` | Growth & Survival Lab | yes | hidden | `src/components/routes/growth.tsx` | 35 |
+| `genetics` | Genetics Lab | no | hidden | `src/components/routes/genetics.tsx` | 36 |
 | `tasks` | Tasks | yes | active | `src/components/routes/tasks.tsx` | 42 |
 | `shows` | Shows & Events | yes | hidden | `src/components/routes/shows.tsx` | 48 |
-| `calendar` | Calendar | yes | hidden | `src/components/routes/calendar.tsx` | 46 |
-| `pedigree` | Pedigree Explorer | yes | active | `src/components/routes/pedigree.tsx` | 58 |
+| `calendar` | Calendar | yes | hidden | `src/components/routes/calendar.tsx` | 48 |
+| `pedigree` | Pedigree Explorer | yes | active | `src/components/routes/pedigree.tsx` | 59 |
 | `feed` | Feed Ledger | no | hidden | `src/components/routes/feed.tsx` | 44 |
 | `economics` | Economics & Yields | yes | hidden | `src/components/routes/economics.tsx` | 43 |
 | `crm` | Client CRM & Waitlist | no | hidden | `src/components/routes/crm.tsx` | 43 |
-| `reports` | Reports | yes | hidden | `src/components/routes/reports.tsx` | 35 |
+| `reports` | Reports | yes | hidden | `src/components/routes/reports.tsx` | 36 |
 | `memo` | Memo Pad | yes | active | `src/components/routes/memo.tsx` | 50 |
 | `journal` | Personal Journal | yes | hidden | `src/components/routes/journal.tsx` | 37 |
 | `judge` | Judge's Notebook | no | hidden | `src/components/routes/judge.tsx` | 40 |
