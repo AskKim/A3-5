@@ -12,7 +12,7 @@ import { spawnSync } from 'node:child_process';
 import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, dirname, join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   type CommitStatusUpdate,
   type PagesPublishUpdate,
@@ -28,6 +28,27 @@ import {
 } from '../../../scripts/merge-train';
 
 const ROOT = process.cwd();
+
+// Every fixture repo sets its own user.name/user.email, so the host's system and global git config
+// are never needed. Skipping them keeps the fixtures hermetic and stops each of the ~2,000 git
+// child processes this file spawns from reading the host config on every start.
+const GIT_HERMETIC_ENV: Record<string, string> = {
+  GIT_CONFIG_NOSYSTEM: '1',
+  GIT_CONFIG_GLOBAL: process.platform === 'win32' ? 'NUL' : '/dev/null',
+};
+const savedGitEnv: Record<string, string | undefined> = {};
+beforeAll(() => {
+  for (const [key, value] of Object.entries(GIT_HERMETIC_ENV)) {
+    savedGitEnv[key] = process.env[key];
+    process.env[key] = value;
+  }
+});
+afterAll(() => {
+  for (const [key, value] of Object.entries(savedGitEnv)) {
+    if (value === undefined) delete process.env[key];
+    else process.env[key] = value;
+  }
+});
 
 // Built once per test process: the seed origin bare repo plus pre-built dev and train clones.
 // Each test copies these templates into its own temp directory and repoints each clone's origin at
@@ -45,8 +66,13 @@ function getFixtureTemplates(): FixtureTemplates {
   const bare = join(base, 'origin.git');
   const dev = join(base, 'dev');
   const train = join(base, 'train');
-  git(base, ['init', '--bare', '-q', '-b', 'main', bare]);
-  git(base, ['clone', '-q', bare, dev]);
+  // An empty template skips the sample hooks git otherwise writes into every repo (42 files per
+  // per-test fixture copy) while keeping the bare repo's hooks directory for the proof test's hook.
+  const emptyTemplate = join(base, 'empty-template');
+  mkdirSync(emptyTemplate);
+  git(base, ['init', '--bare', '-q', '-b', 'main', `--template=${emptyTemplate}`, bare]);
+  mkdirSync(join(bare, 'hooks'), { recursive: true });
+  git(base, ['clone', '-q', `--template=${emptyTemplate}`, bare, dev]);
   git(dev, ['config', 'user.name', 'Test User']);
   git(dev, ['config', 'user.email', 'test@example.com']);
   git(dev, ['checkout', '-q', '-B', 'main']);
@@ -84,7 +110,7 @@ function getFixtureTemplates(): FixtureTemplates {
   git(dev, ['add', '-A']);
   git(dev, ['commit', '-q', '-m', 'init']);
   git(dev, ['push', '-q', '-u', 'origin', 'main']);
-  git(base, ['clone', '-q', bare, train]);
+  git(base, ['clone', '-q', `--template=${emptyTemplate}`, bare, train]);
   git(train, ['config', 'user.name', 'Merge Train']);
   git(train, ['config', 'user.email', 'train@example.com']);
   fixtureTemplates = { bare, dev, train };
