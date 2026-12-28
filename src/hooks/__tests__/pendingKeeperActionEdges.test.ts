@@ -43,6 +43,8 @@ function installBrowser(options: { locksThrow?: boolean; held?: Set<string> } = 
         if (opts?.ifAvailable) return callback(null);
         return new Promise(() => {});
       }
+      // An ifAvailable probe is released when its callback returns; it does not hold the lock.
+      if (opts?.ifAvailable) return callback({ name });
       held.add(name);
       return callback({ name });
     },
@@ -128,6 +130,24 @@ describe('pendingKeeperAction edge paths', () => {
 
     expect(local.has(`${KEY}.${ownTabId}`)).toBe(false);
     expect(local.has(KEY)).toBe(true);
+  });
+
+  it('clears a fresh shared mark whose writer tab is gone after its notice is shown', async () => {
+    const { local } = installBrowser();
+    const mod = await freshModule();
+    const snapshot = makeEmptySnapshot({ animals: [makeAnimal('a1')] });
+
+    mod.beginPendingKeeperAction('save', snapshot);
+    const raw = JSON.parse(local.get(KEY) ?? '{}');
+    local.set(KEY, JSON.stringify({ ...raw, tabId: 'closed-tab' }));
+
+    expect(await mod.readInterruptedActionNotice(snapshot)).toBe(INTERRUPTED_ACTION_NOTICES.save);
+    expect(local.has(KEY)).toBe(true);
+
+    await mod.clearPendingKeeperAction();
+
+    expect(local.has(KEY)).toBe(false);
+    expect(await mod.readInterruptedActionNotice(snapshot)).toBeNull();
   });
 
   it('removes a shared mark that is its own or stale', async () => {
