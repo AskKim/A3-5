@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-24 — header refreshed to the extracted engine and current catalog counts  
 **Target Architecture:** Alpha 3 Three-Layer Modularity (`@engine/*`, `@features/*`, `@app/*`) — baseline lock  
-**Status:** 100% non-test file classification across `src/domain/`, `src/features/`, `src/app/`, `src/storage/`, and `src/utils/`; boot-entry lock verified; zero domain terms in shared/reusable modules; zero component→storage runtime edges; the engine, features and utils now live in `packages/engine/` (extracted to `AskKim/offline-pwa-engine` at `c169fd1`, published as npm `0.1.0-alpha.5`), and they name no domain/app/storage/hooks/components code in sources or tests. The tree it classifies is the one `npx tsx scripts/list-modules.ts --check` renders: 111 framework/non-content modules and 1002 content-specific ones (1113 total), all accounted for here and in `MODULES.md`.
+**Status:** 100% non-test file classification across `src/domain/`, `src/features/`, `src/app/`, `src/storage/`, and `src/utils/`; boot-entry lock verified; zero domain terms in shared/reusable modules; zero component→storage runtime edges; the engine, features and utils now live in `packages/engine/` (extracted to `AskKim/offline-pwa-engine` at `c169fd1`, published as npm `0.1.0-alpha.5`), and they name no domain/app/storage/hooks/components code in sources or tests. The tree it classifies is the one `npx tsx scripts/list-modules.ts --check` renders: 111 framework/non-content modules and 1004 content-specific ones (1115 total), all accounted for here and in `MODULES.md`.
 
 ---
 
@@ -30,7 +30,7 @@ The following startup/entry files are locked during the modularity pass to prese
 
 ---
 
-## 1. `src/engine/` & `src/domain/` File-by-File Inventory (318 Non-Test Files: 62 in `src/engine/`, 256 in `src/domain/`)
+## 1. `src/engine/` & `src/domain/` File-by-File Inventory (319 Non-Test Files: 62 in `src/engine/`, 257 in `src/domain/`)
 
 
 Entry and prose modules are one group bullet per family in §1.3, so adding an improvement entry updates one count and never grows this list.
@@ -124,7 +124,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/snapshotChecksum.ts` — `pedigree-domain` — Canonical snapshot SHA-256 (payload/order normalized) behind restore checksum verification.
 - `src/domain/themePalette.ts` — `pedigree-domain` — Delegates palette math and CSS variable generation to `@engine/primitives/themeColor`.
 
-### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 235 files)
+### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 236 files)
 - `src/domain/adminPluginTypes.ts` — `pedigree-domain` — Plain host-prop contracts (`AdminPluginProps` and service slices) shared by the Admin screens and `adminViewHost`.
 - `src/domain/adminQuickAdd.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/alerts.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
@@ -177,6 +177,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/csvExport.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/dataHealthCheck.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/developmentGuardrails.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/descendantTree.ts` — `pedigree-domain` — Cycle-safe descendant tree builder and printable poster HTML with a 100-node print cap (WO-68).
 - `src/domain/economicsLedger.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/engineNamePolicy.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/exporters/exporterLabels.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
