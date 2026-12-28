@@ -8,7 +8,7 @@
  * One JSON transfer envelope for `ShowEvent` rows. The file names its own kind and version; the
  * planner reads rows through the shared backup show parser and reports rows read and rows added.
  */
-import { buildEmptyFallbackSettings, isSameSpecies, nowIsoUtc, type Animal, type ShowEvent } from './models';
+import { buildEmptyFallbackSettings, isSameSpecies, nowIsoUtc, type Animal, type ShowEvent, SHOW_AWARD_OPTIONS } from './models';
 import { slugifySegment } from './inputSanitization';
 import { normalizeShowResults, mergeEnteredAnimalIdsWithResults } from './showResults';
 import { parseWorkspaceBackupHerdRecords } from './workspaceBackupParsing';
@@ -29,6 +29,7 @@ export interface ShowsImportPlan {
   rowsRead: number;
   rowsAdded: number;
   existing: number;
+  notes: string[];
 }
 
 /** Dated filename for a show transfer file. */
@@ -53,8 +54,10 @@ export function exportShowsTransferJson(
     .filter((show) => !species || isSameSpecies(show.species, species))
     .map((show) => {
       const results = normalizeShowResults(show.results ?? [], { dropEmpty: false });
+      const showWithoutRev = { ...show };
+      delete showWithoutRev._rev;
       return {
-        ...show,
+        ...showWithoutRev,
         enteredAnimalIds: mergeEnteredAnimalIdsWithResults(show.enteredAnimalIds ?? [], results),
         ...(results.length > 0 ? { results } : { results: undefined }),
       };
@@ -91,25 +94,88 @@ export function planShowsTransferImport(
   if (envelope.version !== SHOWS_TRANSFER_VERSION) {
     throw new Error(`Shows file version ${String(envelope.version)} is not supported by this build.`);
   }
-  const rawShows = Array.isArray(envelope.shows) ? envelope.shows : [];
+  if (!Array.isArray(envelope.shows)) {
+    throw new Error('Shows file has no shows array.');
+  }
+  const rawShows = envelope.shows;
   const animalById = new Map(animals.map((animal) => [animal.id, animal]));
-  const parsedShows = parseWorkspaceBackupHerdRecords(
-    { shows: rawShows },
-    options.nowIso || nowIsoUtc(),
-    animalById,
-    buildEmptyFallbackSettings()
-  ).shows;
   const knownIds = new Set(existingShows.map((show) => show.id));
+  const allowedAwards = new Set<string>(SHOW_AWARD_OPTIONS.map((opt) => opt.code));
+  const notes: string[] = [];
+  const noteSet = new Set<string>();
+  const addNote = (note: string) => {
+    if (!noteSet.has(note)) {
+      noteSet.add(note);
+      notes.push(note);
+    }
+  };
   const shows: ShowEvent[] = [];
-  for (const show of parsedShows) {
-    if (knownIds.has(show.id)) continue;
-    knownIds.add(show.id);
-    shows.push(show);
+  let existing = 0;
+  for (const rawRow of rawShows) {
+    if (!rawRow || typeof rawRow !== 'object' || Array.isArray(rawRow)) {
+      addNote('Skipped: this row has no usable show name.');
+      continue;
+    }
+    const row = rawRow as Record<string, unknown>;
+    const rowName = typeof row.name === 'string' ? row.name.trim() : '';
+    if (!rowName) {
+      addNote('Skipped: this row has no usable show name.');
+      continue;
+    }
+    const rawAwards = Array.isArray(row.results)
+      ? (row.results as unknown[]).flatMap((r) =>
+          r && typeof r === 'object' && !Array.isArray(r) && Array.isArray((r as Record<string, unknown>).awards)
+            ? ((r as Record<string, unknown>).awards as unknown[]).filter((a): a is string => typeof a === 'string')
+            : []
+        )
+      : [];
+    const hasUnknownAward = rawAwards.some((a) => !allowedAwards.has(a.trim().toUpperCase()));
+    const parsedShow = parseWorkspaceBackupHerdRecords(
+      { shows: [row] },
+      options.nowIso || nowIsoUtc(),
+      animalById,
+      buildEmptyFallbackSettings()
+    ).shows[0];
+    if (!parsedShow) {
+      addNote('Skipped: this row has no usable show name.');
+      continue;
+    }
+    if (knownIds.has(parsedShow.id)) {
+      existing += 1;
+      addNote('Already in this workspace, so it was skipped.');
+      continue;
+    }
+    let missingAnimal = false;
+    const knownAnimalIds = new Set(animals.map((a) => a.id));
+    const keptResults = (parsedShow.results ?? []).filter((r) => {
+      if (knownAnimalIds.has(r.animalId)) return true;
+      missingAnimal = true;
+      return false;
+    });
+    const keptEntered = parsedShow.enteredAnimalIds.filter((id) => {
+      if (knownAnimalIds.has(id)) return true;
+      missingAnimal = true;
+      return false;
+    });
+    if (missingAnimal) {
+      addNote('Some linked animals were not found, so their links were left empty.');
+    }
+    if (hasUnknownAward) {
+      addNote('Awards not in the list were left out.');
+    }
+    const cleanedShow: ShowEvent = {
+      ...parsedShow,
+      enteredAnimalIds: mergeEnteredAnimalIdsWithResults(keptEntered, keptResults),
+      results: keptResults.length > 0 ? keptResults : undefined,
+    };
+    knownIds.add(cleanedShow.id);
+    shows.push(cleanedShow);
   }
   return {
     shows,
     rowsRead: rawShows.length,
     rowsAdded: shows.length,
-    existing: rawShows.length - shows.length,
+    existing,
+    notes,
   };
 }
