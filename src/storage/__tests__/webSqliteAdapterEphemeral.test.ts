@@ -31,8 +31,8 @@ import { PEDIGREE_SQLITE_SCHEMA } from '../sqliteSchema';
 import {
   SQLITE_SCHEMA_ALTER_COLUMNS,
   SQLITE_SCHEMA_VERSION,
-  WebSqliteAdapter,
-} from '../webSqliteAdapter';
+} from '../webSqliteSchema';
+import { WebSqliteAdapter } from '../webSqliteAdapter';
 
 function makeAnimal(id: string, name: string): Animal {
   const now = '2026-04-01T12:00:00.000Z';

@@ -2,18 +2,11 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Runs the local database inside the browser, using the same tables as the phone versions.
- * PART 2 — FOR AI / DEVELOPERS:
- *
- * Unencrypted Local SQLite Browser Adapter (`sql.js` WebAssembly + IndexedDB Persistence).
- *
- * Uses standard relational SQLite tables identical to what `expo-sqlite` executes on
- * native Android and iOS, and saves the unencrypted `.sqlite` binary file inside the
- * browser's local IndexedDB so users have 100% offline persistence AND 1-click access
- * to download or import the raw `.sqlite` file for Google Drive / OneDrive / SyncThing.
- *
- * Wiring: docs/WIRING_GUIDE.md § 2 — the adapter is built by the composition root and takes the native
- * store as `backingStore`.
+ * Unencrypted local SQLite browser adapter (`sql.js` WebAssembly + IndexedDB persistence) using the
+ * same relational tables as native `expo-sqlite`; stores the raw `.sqlite` bytes in IndexedDB for
+ * offline persistence and 1-click download/import on Google Drive / OneDrive / SyncThing. Wiring:
+ * `docs/WIRING_GUIDE.md` §2 — the composition root builds it and passes the native store as
+ * `backingStore`.
  */
 
 import type { Database, SqlJsStatic } from 'sql.js';
@@ -138,11 +131,6 @@ import {
   saveRollingSnapshotBackup,
 } from './storageProtection';
 
-export {
-  executeIdbWriteWithQuotaRecovery,
-  IDB_WRITE_EPOCH_KEY,
-  type PersistedWriteEpochMeta,
-};
 export { purgeStaleBrowserCaches } from './browserCachePurge';
 
 import { WebSqliteEntityWrites } from './webSqliteEntityWrites';
@@ -169,14 +157,6 @@ import {
   reportNewerDatabaseInOpenTab,
   reportObservedDatabaseUserVersion,
 } from './databaseChange';
-
-export {
-  SQLITE_SCHEMA_ALTER_COLUMNS,
-  SQLITE_SCHEMA_VERSION,
-  applySchemaMigrations,
-  readSqliteUserVersion,
-  type SqliteSchemaAlterColumn,
-} from './webSqliteSchema';
 
 const SQLITE_WASM_UNAVAILABLE_MESSAGE = 'SQLite WebAssembly engine is not available in this browser.';
 
@@ -443,21 +423,8 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
       };
     }
 
-    // Audit probe (development builds only): a session flag makes the rolling backups count as
-    // "not restorable" so the wiped-storage decision runs and its `seed-` rule can be observed in
-    // the running app. `import.meta.env.DEV` is false in every release build, so the branch is dead
-    // code there and no keeper can reach it.
-    let skipRollingRestore = false;
-    if (import.meta.env.DEV) {
-      try {
-        skipRollingRestore =
-          globalThis.sessionStorage?.getItem('pedigree.audit.skipRollingRestore') === '1';
-      } catch {
-        // A browser that refuses sessionStorage has no probe set, which is the normal state.
-      }
-    }
     try {
-      const rollingList = skipRollingRestore ? [] : await listRollingSnapshotBackups();
+      const rollingList = await listRollingSnapshotBackups();
       for (const item of rollingList) {
         const recovered = await loadRollingSnapshotBackup(item.key);
         if (

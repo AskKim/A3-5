@@ -163,4 +163,3 @@ export {
   sweepExpiredFormDrafts,
   writeFormDraft,
 } from './helpers/formDrafts';
-export type { StoredFormDraft } from './helpers/formDrafts';

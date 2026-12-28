@@ -2,19 +2,10 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: A private, date-organised journal for each species, kept on your device.
- * PART 2 — FOR AI / DEVELOPERS:
- *
- * Species-Isolated Personal Journal Screen (`src/components/JournalScreen.tsx`).
- *
- * Date-organized private journal featuring:
- * - Rich-text notes reusing safe plain-text AST rendering (`parseMemoBlocks`) & formatting toolbar
- * - Interactive checklists toggleable directly inside timeline cards
- * - Color categories, 0–5 star ratings, pinning & #tag normalization
- * - Multi-token full-text search across titles, bodies, tags, categories, and linked animals
- * - Markdown, CSV & printable journal book exports (`PrintPreviewModal`)
- *
- * The screen keeps all state and handlers; section pieces live under `src/components/journal/`.
+ * Species-isolated private journal screen: date-organized entries with plain-text rich notes and
+ * checklists, color categories, 0–5 stars, pinning, normalized #tags, full-text search, and
+ * Markdown/CSV/print exports. State and handlers live here; section pieces live under
+ * `src/components/journal/`.
  */
 
 import { useCallback, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react';

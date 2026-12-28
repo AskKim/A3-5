@@ -3,17 +3,11 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The settings hub is where an owner changes the workspace, its units, its
- * colours, the calendar connection and the backup/install surfaces. This suite drives the real
- * screen through those flows and reads back what the owner sees — the save confirmation, the quota
- * warning, the calendar errors, the logo messages — plus the settings patch each button sends.
- * PART 2 — FOR AI / DEVELOPERS:
- *
- * Mounts the exported `SettingsAndSyncScreen` with real sample data and real child panels. Only
- * outside capabilities are replaced: the platform bridge (no native shell here), the PWA-install
- * hook, the image-optimizer port (no canvas encoder in jsdom), the Google Calendar HTTP client and
- * the "shipped client id" probe. Every assertion reads rendered text, an ARIA role/label, or the
- * `onUpdateSettings` patch a breeder's click produced — never a private helper or component state.
+ * Drives the real `SettingsAndSyncScreen` through its flows and asserts rendered text/roles or the
+ * `onUpdateSettings` patch: save confirmation, quota warning, calendar errors, logo messages. Uses
+ * real sample data and child panels; only outside capabilities are replaced (platform bridge,
+ * PWA-install hook, image-optimizer port, Google Calendar HTTP client, shipped-client-id probe).
+ * Never asserts a private helper or component state.
  */
 
 import fs from 'node:fs';

@@ -2,18 +2,10 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Tests the single-writer merge train against throwaway local git
- * repositories: FIFO draining of `queue-*` branches, a branch whose only conflict is a regenerated
- * file landing on the merged copy while a concurrent non-overlapping branch lands behind it,
- * quarantine to `failed-*` on a real source conflict while keeping subsequent clean branches
- * flowing, and quarantine when a gate fails. It also holds the three promises a green run makes: a
- * retried commit whose work is already on `main` lands as already landed instead of failing an empty
- * commit, no `success` status is written when the `origin/main` proof cannot be fetched, and a run
- * that quarantined a branch or lost one is never green.
- * PART 2 — FOR AI / DEVELOPERS:
- *
- * Drives `drainQueue()` from `scripts/merge-train.ts` against temporary bare `origin` + worktree
- * repos without touching GitHub.
+ * Drives `drainQueue()` against throwaway local bare-origin + worktree repos without touching GitHub:
+ * FIFO draining, regenerated-file conflicts, quarantine to `failed-*` on conflicts/gate failures, and
+ * the green-run promises (already-landed retry not an empty commit, no `success` without the
+ * `origin/main` proof, quarantined/lost branch never green).
  */
 
 import { spawnSync } from 'node:child_process';

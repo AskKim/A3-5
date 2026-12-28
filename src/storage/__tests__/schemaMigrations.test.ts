@@ -31,7 +31,7 @@ import {
   SQLITE_SCHEMA_ALTER_COLUMNS,
   SQLITE_SCHEMA_VERSION,
   type SqliteSchemaAlterColumn,
-} from '../webSqliteAdapter';
+} from '../webSqliteSchema';
 
 const MIGRATED_TABLES = ['animals', 'workspace_settings'] as const;
 
