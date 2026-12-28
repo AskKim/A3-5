@@ -2,6 +2,9 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
+ * PART 1 — FOR HUMANS: Lists the animals for the active species, with search, filters, bulk actions and a full profile page for each animal.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
  * Herd registry and single-animal profile screen for one species: multi-select and bulk actions,
  * status-filtered counts, the dedicated profile page, and the primary-photo print option.
  * Strictly shows ONLY animals where `animal.species === activeData.speciesProfile.name`.
