@@ -37,8 +37,7 @@ export function PedigreeEmptyState({
   return (
     <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-8 text-center text-sm text-[var(--workspace-muted)] space-y-4">
       <p>
-        Add a {speciesProfile.name.toLowerCase()} in the Herd tab to explore multi-generation
-        pedigree charts.
+        Add a {speciesProfile.name.toLowerCase()} in the Herd tab to browse pedigrees.
       </p>
       <div className="flex justify-center">
         <button

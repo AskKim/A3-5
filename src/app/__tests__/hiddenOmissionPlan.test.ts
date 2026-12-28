@@ -239,6 +239,8 @@ describe('hidden module stubs', () => {
       'VetPacketButton',
       // WO-67: the Linebreeding Map layer is stubbed out of the keeper build.
       'LinebreedingMap',
+      // WO-68: the Descendant Poster button is stubbed out of the keeper build.
+      'Descendants',
       // WO-69: the Co-Ownership / Lease fields and attribution helper are stubbed out of the keeper build.
       'Ownership',
       'ownershipLine',
