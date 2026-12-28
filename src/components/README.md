@@ -124,6 +124,14 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `herd/HerdBulkActionBar.tsx` | The bulk action bar shown while animals are ticked: batch print, growth compare, archive/restore, species migration, the two-step delete and clear. |
 | `herd/HerdCarrierFilter.tsx` | The list's carrier finder — disclosure-mode select, trait search with its datalist, the match count and the clear button. |
 | `herd/AnimalProfileView.tsx` | The full animal profile page — header and actions, vital cards, genetics, pedigree, photos, care journal, shows and sales panels. |
+| `herd/animalProfile/AnimalProfileBreeding.tsx` | The animal profile's doe breeding and litter section: Start a breeding, each breeding event and the litter outcome rows; moved out of `AnimalProfileView`. |
+| `herd/animalProfile/AnimalProfileCare.tsx` | The animal profile's weight sparkline, care journal, wool harvests and notes section; moved out of `AnimalProfileView`. |
+| `herd/animalProfile/AnimalProfileGallery.tsx` | The animal profile's multi-photo gallery section; moved out of `AnimalProfileView`. |
+| `herd/animalProfile/AnimalProfileGenetics.tsx` | The animal profile's coat color genotype, carrier disclosures and allele inference section; moved out of `AnimalProfileView`. |
+| `herd/animalProfile/AnimalProfileHeader.tsx` | The animal profile's identity, core facts and action bar; moved out of `AnimalProfileView`. |
+| `herd/animalProfile/AnimalProfileLineage.tsx` | The animal profile's parents and offspring lineage links; moved out of `AnimalProfileView`. |
+| `herd/animalProfile/AnimalProfileShows.tsx` | The animal profile's show honors, Grand Champion progress and e-leg certificates; moved out of `AnimalProfileView`. |
+| `herd/animalProfile/AnimalProfileTop.tsx` | The animal profile's top action row, status banners and offloaded-animal block; moved out of `AnimalProfileView`. |
 | `herd/HerdOverlays.tsx` | Every overlay the herd page opens: the sample-data question, the animal editor, cold store, print preview, species migration, wool harvests and the E-Leg lightbox. |
 | `AnimalEditorModal.tsx` | Add/edit one animal, with species-matched sire and dam pickers. |
 | `herd/LegEntryButton.tsx` | The E-Legs button on the herd screen; owned by the hidden `e-legs` module, so the build stubs it out while the module is off. |
@@ -195,6 +203,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `PedigreeOcrScannerPanel.tsx` | Paper-pedigree OCR from a photo or scanned PDF, queued for review. |
 | `ExternalImporterPanel.tsx` | Importing from other apps (including the two-file HerdBoss export) with staged files. |
 | `ImportExportHubScreen.tsx` | The single place for backups, imports, device-to-device sync and exports. |
+| `importExport/useImportExportHubScreenState.ts` | The Import / Export Hub screen's own local state, state-owned refs, effects and state-only handlers, lifted out of `ImportExportHubScreen` as one hook with a flat return tuple. |
 | `UnifiedBackupVaultPanel.tsx` | Every backup the app holds, with restore and export. |
 | `CloudAppFolderSyncPanel.tsx` | The optional cloud app-folder sync panel with a stop switch. |
 
@@ -208,9 +217,13 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `bench/BenchEntryCard.tsx` | The active Bench entry card: the working-on bar, animal identity banner, entry form with notes and the save/next action footer; markup moved from `BenchScreen` and state kept in the host. |
 | `bench/BenchHeaderSection.tsx` | The Bench header: back link, entry date, sheet reset, row and herd filters, breed chips, focus modes and session progress; markup moved from `BenchScreen` and state kept in the host. |
 | `bench/BenchQueueList.tsx` | The Bench walkthrough queue: the tappable list of animals with cage, name, ID, sex, weight and session status; markup moved from `BenchScreen` and state kept in the host. |
+| `bench/benchClasses.ts` | The shared Tailwind class strings for the Bench screen, kept in one table so every Bench panel uses the same buttons, inputs and cards. |
+| `bench/benchHelpers.ts` | Small pure Bench helpers: the focus mode list, the short cage-code label shown where a photo would be, and shared button and icon props. |
 | `WeightUnitSelect.tsx` | Shared weight field (number box and unit drop-down) used by every screen that types a weight: Bench, Quick Add, Care Journal, the animal editor, litter milestones, goal curves, wool harvests and processing logs. Compact unit labels (lb/oz, lb#oz, lb, kg, g) keep both 44px targets on one line with a 16px gap at 200% phone width. |
 | `SchedulerGantt.tsx` | The drag-and-drop barn timeline, priority warnings and device reconciliation. |
 | `JournalScreen.tsx` | The private, date-organised journal per species. |
+| `journal/JournalEditorActions.tsx` | The Journal editor Cancel and Save/Create action buttons, moved from `JournalScreen`. |
+| `journal/JournalEditorAttachments.tsx` | The Journal editor's tags input with preview chips and linked-animal checkboxes, moved from `JournalScreen`. |
 | `SpeciesHubBlocks.tsx` | The species-hub block map: task, breeding, cage and show panels wired to the dashboard's handlers. |
 | `FacilityPenBoard.tsx` | The visual cage/hutch/pasture board by barn row and occupancy. |
 | `FacilityPenBoardPluginProps.ts` | Standalone prop contract for the `cages` plugin package: the inputs the full facility pen board takes from the dashboard, with only types crossing the boundary. |
@@ -248,6 +261,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `DevelopmentScreen.tsx` | The developer/troubleshooting console workspaces. |
 | `DevelopmentErrorBoundary.tsx` | Fault containment for those developer screens. |
 | `development/RescueBundlePanel.tsx` | The one-tap Rescue Bundle controls on the Developer page and the quiet link in Backup Copies: one read-only button gathers the diagnostics, error logs, database image, JSON mirror, rolling safety copies and storage lane summary into one zip. |
+| `development/RescueBundlePanelPluginProps.ts` | Standalone prop contract for the `rescue-bundle` plugin package: the inputs the Rescue Bundle card and backup link take from the app, with only types crossing the boundary. |
 | `BootLogPanel.tsx` | The "Boot and crash log" card beside Logs & Support: the last twenty openings and every boot notice in full, newest first, with one button that copies the whole record as plain text. |
 | `DiagnosticsAndSupportPanel.tsx` | Crash and memory collection into one support file; the composition shell over the nine `diagnostics/` cards and the group guards. |
 | `diagnostics/useDiagnosticsBindings.ts` | Every hook, handler, probe, lock and reset-phrase gate behind the diagnostics panel, returning one typed binding bag. |
@@ -261,6 +275,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `diagnostics/DiagnosticsDatabaseHealthCard.tsx` | Diagnostics card: self-service health scan and non-destructive repair. |
 | `diagnostics/DiagnosticsCacheRecoveryCard.tsx` | Diagnostics card: connection reset and corrupted-cache recovery with its phrase gate. |
 | `diagnostics/ScopedCacheResetPanel.tsx` | The path-scoped cache and service-worker reset on the Developer page: previews which browser caches and workers belong to this deployment path, clears only those, and leaves sibling deployments, herd records and photos untouched. |
+| `diagnostics/ScopedCacheResetPanelPluginProps.ts` | Standalone prop contract for the `scoped-cache-reset` plugin package: the inputs the Scoped Cache Reset panel takes from the Developer page, with no imports. |
 | `diagnostics/diagnosticsSupportBundleTypes.ts` | The support bundle parameter type and the mailto link builder for the built bundle. |
 | `diagnostics/useDiagnosticsLogTransfer.ts` | Downloading the support log text or JSON, and copying the support text. |
 | `diagnostics/useDiagnosticsSupportBundle.ts` | The support bundle builder — include options, heavy-bundle and quota warnings, the built bundle share or download, and the mailto link to attach it. |

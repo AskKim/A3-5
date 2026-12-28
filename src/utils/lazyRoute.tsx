@@ -516,6 +516,7 @@ interface RouteErrorBoundaryState {
   /** The route this boundary last rendered; a change clears a caught error on the next render. */
   routeKey: string;
   updateReloading: boolean;
+  reportError: string | null;
 }
 
 declare global {
@@ -536,6 +537,7 @@ export class RouteErrorBoundary extends React.Component<
       retryNonce: 0,
       routeKey: props.routeKey,
       updateReloading: false,
+      reportError: null,
     };
   }
 
@@ -551,20 +553,47 @@ export class RouteErrorBoundary extends React.Component<
     state: RouteErrorBoundaryState,
   ): Partial<RouteErrorBoundaryState> | null {
     if (state.routeKey === props.routeKey) return null;
-    return { routeKey: props.routeKey, hasError: false, error: null };
+    return {
+      routeKey: props.routeKey,
+      hasError: false,
+      error: null,
+      reportError: null,
+    };
   }
 
+  private handleDownloadReportClick = async () => {
+    if (this.state.updateReloading) return;
+    this.setState({ updateReloading: true, reportError: null });
+    try {
+      if (!window.__RECOVERY_REPORT__) throw 0;
+      await window.__RECOVERY_REPORT__();
+    } catch {
+      // The alert below reports the failed download.
+      this.setState({ reportError: 'Could not download error logs. Try again.' });
+    } finally {
+      this.setState({ updateReloading: false });
+    }
+  };
+
   private renderReportActions(): React.ReactNode {
+    const { updateReloading, reportError } = this.state;
     return (
-      <div className={`border-t ${CL0} pt-3`}>
+      <div className={`border-t ${CL0} pt-3 space-y-2`}>
         <KeeperActionField />
         <button
           type="button"
-          onClick={() => void window.__RECOVERY_REPORT__?.()}
+          disabled={updateReloading}
+          aria-busy={updateReloading}
+          onClick={() => void this.handleDownloadReportClick()}
           className={`${CN4} text-xs underline`}
         >
-          Download Error Logs (.TXT)
+          {updateReloading ? 'Preparing…' : 'Download Error Logs (.TXT)'}
         </button>
+        {reportError && (
+          <p role="alert" className="text-xs font-medium text-(--workspace-danger)">
+            {reportError}
+          </p>
+        )}
       </div>
     );
   }
