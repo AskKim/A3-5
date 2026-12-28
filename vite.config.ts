@@ -784,6 +784,16 @@ export default defineConfig(() => {
             'mask-icon.svg',
             'favicon-16x16.png',
             'favicon-32x32.png',
+            // Install art the app never fetches at runtime: the home-screen and maskable icons are
+            // read by the browser from the manifest when the user installs (online), and the iOS
+            // touch icon only when a home-screen shortcut is added. The installed copy keeps the
+            // OS icon after that, so they are not needed for an offline open. `pedigree-192x192.png`
+            // stays: reminder notifications use it as their icon, and `notification-badge-72x72.png`
+            // is their badge.
+            'pedigree-512x512.png',
+            'pedigree-maskable-192x192.png',
+            'pedigree-maskable-512x512.png',
+            'apple-touch-icon.png',
             // ADMIN-DEV-BULLETPROOF-1: Kim ruled on 2026-12-17 that Admin and Developer have to be
             // reachable even offline and after an update, because a rescue is impossible without
             // them. Her ruling overrides the earlier online-only rule for the Admin cluster
@@ -828,8 +838,18 @@ export default defineConfig(() => {
             'assets/photoMaintenance-*.js',
             'assets/vetDocsFolder-*.js',
             'assets/sampleSeedSnapshot-*.js',
+            // The sample herd builder itself (`sample-tools`): only the sample-seed and sample-purge
+            // actions load it through `await import()`, never an offline boot. Its sibling
+            // `sampleSeedSnapshot` above is already out, so the whole sample path loads on first
+            // use together.
+            'assets/sample-tools-*.js',
             'assets/economicsLedger-*.js',
             'assets/closeKindlingCheckChoresLazy-*.js',
+            // The Tasks Gantt chart (`SchedulerGantt` and its shared sub-chunk) opens only when the
+            // user switches the Tasks block to Gantt; the Tasks list and every other screen open
+            // offline from the precache, and the chart loads through a dynamic import with its own
+            // route boundary when first opened.
+            'assets/SchedulerGantt-*.js',
             // WO-72 Before & After photo compare: the dialog is reached only through a dynamic
             // `import()` when Compare 2 Photos is pressed, so it stays out of the precache and is
             // fetched on first use; the gallery shows a plain message if that first load is offline.

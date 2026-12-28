@@ -2,8 +2,10 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Shared field styles and small types for the litter and birth outcome dialog.
- * PART 2 — FOR AI / DEVELOPERS: Shared class-name constants and prop types for `litterOutcome/`; holds no runtime state.
+ * PART 1 — FOR HUMANS: Shared styles and the typed dialog bindings used by the litter outcome dialog parts.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Shared Tailwind class strings, select-all focus helper and the `LitterOutcomeModalProps` `Pick<BreedingBindings, …>` slice used by `LitterOutcomeModal.tsx` and `LitterMilestonesPanel.tsx`.
  */
 
 import { type FocusEvent } from 'react';

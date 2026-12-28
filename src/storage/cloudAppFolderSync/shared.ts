@@ -2,8 +2,10 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Shared re-exports for optional cloud app-folder sync: delta bundles, backup names, HTTP checks and persistence helpers.
- * PART 2 — FOR AI / DEVELOPERS: Re-export barrel for `cloudAppFolderSync/` shared helpers from domain and sibling modules.
+ * PART 1 — FOR HUMANS: The shared imports for the optional cloud app-folder sync parts: cloud backup helpers, sign-in state, storage status and connectivity checks.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Re-export barrel for the cloud app-folder sync concern modules: domain `cloudAppFolderSync` helpers, `cloudAppFolderSyncClientState`, storage protection, local sync channels and related app services. The Android wrapper redirect URI `'org.askkim.wrapper.oauth:/oauth2redirect'` lives in `../cloudAppFolderSyncClientState.ts`.
  */
 
 export {

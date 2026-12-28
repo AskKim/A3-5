@@ -2,8 +2,10 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Shared props and small types for the Tasks screen.
- * PART 2 — FOR AI / DEVELOPERS: Props boundary and shared types for `tasksScreen/`; the screen imports these instead of concrete store types.
+ * PART 1 — FOR HUMANS: Shared task helpers and types for the Tasks screen: filters, due labels and tones, status words, the Tidy reminder check, a four-month date shift and scrolling a saved-task banner into view.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * `TasksScreenProps`, `TaskFilter`, `FILTERS`, `TIDY_REMINDER_TITLE`, `isTidyReminderTask`, `addFourCalendarMonths`, `dueTone`, `dueLabel`, `statusWordFor` and `bringSavedTaskBannerIntoView`; split out with the Tasks screen parts.
  */
 
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
