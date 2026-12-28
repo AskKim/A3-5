@@ -19,6 +19,7 @@ into storage or the domain to get its work done.
 | `lazyRoute.tsx` | Route-level code splitting: `lazyNamedRoute`, `RouteLoadingFallback`, chunk-reload recovery and `RouteErrorBoundary`. |
 | `packages/engine/src/utils/perfTiming.ts` | Labeled duration ring (last 50 samples) for restores, offloads and exports; never throws into the operation it measures. The app-wide recorder runs only in development builds (inert in production), and the destructive restore is its one caller today. |
 | `staleShell.ts` | Load-time stale-copy check: compares this shell's compiled build stamp and entry chunk with the deployed `/build.json`, so a route can say "this copy is older" instead of failing on a chunk the deploy removed (IMP-618). |
+| `quickJumpTrigger.ts` | Lets the Find buttons open the Quick-Jump Finder without pulling its dialog into the initial download; lightweight window event helper so `PrimaryNav` and `MobileBottomNav` can open the lazy `QuickJumpDialog` mounted inside `AppShellModals`. |
 | `timingConstants.ts` | Named millisecond waits shared by two or more modules, such as the UI yield, brief feedback, zoom sync and copy confirmation delays (audit 78). |
 | `useAccessibleDialog.ts` | Shared modal behavior: focus restore on close, `Tab` trapping inside the topmost dialog, `Escape` handling, initial focus. |
 | `packages/engine/src/utils/useActionNotice.ts` | One placed success/error notice: readable minimum time, dismiss, scroll/busy pause, and errors that stay until dismissed. |

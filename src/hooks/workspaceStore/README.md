@@ -147,6 +147,7 @@ store may gain a wiring call and a key, never a body.
 | `useBackupRestoreSlice.ts` | The backup, restore and wipe seam: one call that wires `useSyncActions` and `useBackupFileTransfers` with their dependency objects and keeps the `scheduleBackgroundCloudSync` ref current. Same returned names, so the store contract does not move. |
 | `animalCrudUnits.ts` | Archiving, restoring and deleting animals with one stub left behind for pedigrees; every changed row gets a `_rev` bump and outbox operation, and a delete takes a safety snapshot first. |
 | `animalUndo.ts` | Lazy archive/restore undo action, loaded only when Undo is pressed on an archive batch. |
+| `benchEntryRevert.ts` | Lazy Bench-entry revert action, loaded only when Undo is pressed on a Bench save; atomically reverts only if every created care log and animal revision still match. |
 | `backupExportUnits.ts` | Makes a snapshot export-ready by hydrating its photos, and writes the rolling, OPFS and native safety copies. |
 | `backupFileTransferUnits.ts` | The three SQLite file transfer actions: export the database with the empty-file guard, inspect before restore, and restore after a safety rolling backup. |
 | `collectionArchiveBackupImport.ts` | The archive backup import door of the collection actions. |
