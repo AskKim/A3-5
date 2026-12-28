@@ -564,7 +564,7 @@ export function AnimalPhotoGallery({
       </div>
 
       {photoOffNotice && photos.length > 0 && (
-        <p className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] px-3 py-2 text-xs leading-relaxed text-[var(--workspace-ink)]">
+        <p className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] px-3 py-2 text-xs leading-relaxed text-[var(--workspace-ink)] break-words">
           {photoOffNotice}
         </p>
       )}
@@ -575,7 +575,7 @@ export function AnimalPhotoGallery({
       {uploadError && (
         <div
           role="alert"
-          className="p-2.5 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs"
+          className="p-2.5 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs break-words"
         >
           {uploadError}
         </div>
@@ -590,7 +590,7 @@ export function AnimalPhotoGallery({
       {/* Empty State Dropzone */}
       {photos.length === 0 ? (
         photoOffNotice ? (
-          <p className="w-full p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs leading-relaxed text-[var(--workspace-ink)]">
+          <p className="w-full p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs leading-relaxed text-[var(--workspace-ink)] break-words">
             {photoOffNotice}
           </p>
         ) : (
@@ -604,7 +604,7 @@ export function AnimalPhotoGallery({
               <Camera className="w-4 h-4 text-[var(--workspace-muted)]" aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <div className="text-xs font-medium text-[var(--workspace-ink)]">
+              <div className="text-xs font-medium text-[var(--workspace-ink)] break-words">
                 Add 1 or multiple photos for {animal.name}
               </div>
               <div className="text-[11px] text-[var(--workspace-muted)] break-words whitespace-normal">
@@ -637,7 +637,7 @@ export function AnimalPhotoGallery({
                 ) : (
                   <div className="w-full py-10 px-4 flex flex-col items-center justify-center text-center gap-1.5 text-xs text-white/85">
                     <Camera className="w-6 h-6 text-white/70" aria-hidden="true" />
-                    <div className="font-medium">
+                    <div className="font-medium max-w-full break-words">
                       {activeMetaName}
                     </div>
                     <p className="text-[11px] text-white/65 max-w-xs">
@@ -897,20 +897,25 @@ export function AnimalPhotoGallery({
             onClick={(e) => e.stopPropagation()}
             className="relative max-w-5xl w-full flex flex-col items-center gap-3"
           >
-            <div className="w-full flex items-center justify-between text-white text-xs px-1">
-              <div className="truncate">
-                <span className="font-semibold">{animal.name}</span>
-                {activePhoto.caption ? ` — ${activePhoto.caption}` : ''}{' '}
-                <span className="text-white/65 font-mono">
-                  ({activeIndex + 1}/{photos.length} · {activePhoto.width}×{activePhoto.height} ·{' '}
-                  {formatByteSizePure(activePhoto.storedBytes)})
-                </span>
+            <div className="w-full flex items-center justify-between gap-2 text-white text-xs px-1">
+              <div className="min-w-0 flex-1">
+                <div
+                  className="truncate"
+                  title={`${animal.name}${activePhoto.caption ? ` — ${activePhoto.caption}` : ''}`}
+                >
+                  <span className="font-semibold">{animal.name}</span>
+                  {activePhoto.caption ? ` — ${activePhoto.caption}` : ''}{' '}
+                  <span className="text-white/65 font-mono">
+                    ({activeIndex + 1}/{photos.length} · {activePhoto.width}×{activePhoto.height} ·{' '}
+                    {formatByteSizePure(activePhoto.storedBytes)})
+                  </span>
+                </div>
               </div>
               <button
                 type="button"
                 onClick={() => setLightboxOpen(false)}
                 aria-label="Close photo viewer"
-                className="min-h-[44px] min-w-[44px] rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center"
+                className="min-h-[44px] min-w-[44px] rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -919,7 +924,7 @@ export function AnimalPhotoGallery({
             {uploadError && (
               <div
                 role="alert"
-                className="w-11/12 max-w-md px-2.5 py-2 rounded-lg bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-[var(--workspace-ink)] text-xs text-center"
+                className="w-11/12 max-w-md px-2.5 py-2 rounded-lg bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-[var(--workspace-ink)] text-xs text-center break-words"
               >
                 {uploadError}
               </div>
@@ -935,7 +940,7 @@ export function AnimalPhotoGallery({
               ) : (
                 <div className="p-8 rounded-xl bg-black/50 border border-white/15 text-center text-white/85 text-xs space-y-1.5">
                   <Camera className="w-7 h-7 mx-auto text-white/70" aria-hidden="true" />
-                  <div className="font-medium">
+                  <div className="font-medium max-w-full break-words">
                     {activeMetaName}
                   </div>
                   <div className="text-[11px] text-white/65">
