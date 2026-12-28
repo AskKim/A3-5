@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Keeps open tabs in step with the newest saved copy, and finds a backup copy to restore when the database is missing or damaged.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Recovery and sync seam for `WebSqliteAdapter`: persisted write-epoch reads, stale-tab reload under the write lock, fallback and rolling backup discovery, and restore into a fresh SQLite database.
  */
 
 import type { Database, SqlJsStatic } from 'sql.js';
