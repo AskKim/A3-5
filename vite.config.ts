@@ -24,6 +24,7 @@ import {
 import { cspMetaPlugin } from './scripts/vite-plugin-csp.ts';
 import { llmsAlternateLinkPlugin } from './scripts/vite-plugin-llms-alternate.ts';
 import { omitHiddenScreensPlugin } from './scripts/vite-plugin-omit-hidden-screens.ts';
+import { keeperCssSourcesPlugin } from './scripts/vite-plugin-keeper-css-sources.ts';
 import { omitHiddenPayloadsPlugin } from './scripts/vite-plugin-omit-hidden-payloads.ts';
 import { minifyBootAssetsPlugin } from './scripts/vite-plugin-minify-boot-assets.ts';
 import { bootMapPlugin } from './scripts/vite-plugin-boot-map.ts';
@@ -723,6 +724,7 @@ export default defineConfig(() => {
       stripViteHmrClientPlugin(),
       stubViteHmrClientPlugin(),
       react(),
+      keeperCssSourcesPlugin({ devPreview }),
       tailwindcss(),
       importFolderGuardPlugin(),
       oldFolderGuardPlugin(),
