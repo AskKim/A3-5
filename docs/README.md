@@ -131,6 +131,7 @@ A page under `rules/` is never deleted alone: deleting it deletes a rule's expla
 
 #### `findings/` — walk and defect records
 
+- [`INTERRUPTED-SAVE-DISMISS-2026-12-28.md`](./agent/findings/INTERRUPTED-SAVE-DISMISS-2026-12-28.md) — cause and fix for the interrupted-save notice returning after Dismiss: the clear path now removes a fresh shared mark when its writer tab's Web Lock is gone, while keeping a live tab's mark.
 
 #### `rules/` — the detail behind a one-line rule
 
