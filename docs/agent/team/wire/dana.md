@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-28 04:50 CST — dana
+
+- Did: SWEEP-2026-12-27 R10(a) crash log store split landed on A3-5 main: src/storage/crashLogStore.ts 1,140 lines -> 80-line export barrel plus src/storage/crashLogStore/ 10 concern files (shared 114, selfReport 49, eventBus 47, asyncToasts 165, sanitize 28, config 46, memory 99, ringBuffer 194, idbLogHistory 412, lifecycle 120; folder 1,274 lines). Public export-name JSON diff against main empty (48 names). No behavior, as any, @ts-ignore, dependency, gate, floor, ceiling, vite.config.ts or App.tsx change. Split commit 0ee55778b, branch head 6c8864b59, landing merge d7e60409d; merge-forced inventory fixes in 6c8864b59 for src/domain/bulkHerdUpdates.ts and the App.tsx boot-lock hash. First queue quarantined on modularLayerArchitecture for those merge-forced gaps; fixed and requeued once. Keeper: 121 entries, 4,496,986 B = 4,391.59 KiB of 4,689 KiB, 105 chunks / 586 edges of 112 / 641 (baseline main 6ad3f245a 4,496,911 B; +75 B, 0 entries/chunks/edges). Dev preview: 130 entries, 4,864,929 B = 4,750.91 KiB total (4,835,389 B code + 29,540 B prompts-prose data) of 5,022 KiB, 114 chunks / 656 edges of 115 / 658 (baseline 4,864,848 B; +81 B, 0 entries/chunks/edges). Enqueued 2026-12-28T10:42:09Z, merged 2026-12-28T10:43:43Z (wait 1 min 34 s). Checks: tsc, focused crash-log/importer tests 7 files 155 tests plus modularLayerArchitecture 15 tests, verify:gates, build, verify:chunks, verify:bundle-budget both directions, export diff empty.
+- Ref: SWEEP-2026-12-27 R10(a); AskKim/A3-5 commit 0ee55778b (branch head 6c8864b59; landing merge d7e60409d); src/storage/crashLogStore.ts + src/storage/crashLogStore/*.ts; EXTRACTION_INVENTORY.md, MODULES.md, KNOWLEDGE_BASE.md, docs/agent/rules/AGENT_READING_MAP.md.
+- Do not repeat: Do not re-add bodies to src/storage/crashLogStore.ts or bypass the crashLogStore/ concern modules; keep every public export at the same crashLogStore import path and names; keep vite.config.ts chunk grouping and all ceilings unchanged; other R10(a) files stay open.
+
 ### 2026-12-28 03:39 CST — dana
 
 - Did: split src/components/CalendarImportModal.tsx (1,207 -> 447 lines) into src/components/calendarImport/ (CalendarImportSections.tsx 729, shared.ts 52, tasks.ts 49); kept public exports identical; keeper precache 4,801,490 -> 4,801,484 B, dev preview 5,171,378 -> 5,171,374 B (no cached bytes added); commit 6e26aaec6 landed in merge 4581692db
