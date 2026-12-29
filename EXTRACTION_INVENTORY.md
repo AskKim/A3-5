@@ -295,6 +295,8 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/linebreedingMap.ts` — `pedigree-domain` — Shared-ancestor linebreeding map calculations behind the hidden Linebreeding Map view.
 - `src/domain/litterKitCount.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/lostAndFound.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/memorialKeepsakeDocument.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/memorialSummary.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/mileageTaxLog.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/milestones.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/models.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.

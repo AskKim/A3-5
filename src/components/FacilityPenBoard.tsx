@@ -20,17 +20,17 @@ import {
 } from '../domain/alerts';
 import {
   buildCageMaintenanceTaskDraft,
-  FacilityBoardFilter,
-  FacilityBoardModel,
-  FacilityPenCardModel,
+  type FacilityBoardFilter,
+  type FacilityBoardModel,
+  type FacilityPenCardModel,
   matchesFacilityBoardFilter,
 } from '../domain/facilityBoard';
 import {
-  Animal,
-  WorkspaceTask,
-  CageLocation,
-  FeedBatch,
-  SpeciesProfile,
+  type Animal,
+  type WorkspaceTask,
+  type CageLocation,
+  type FeedBatch,
+  type SpeciesProfile,
   todayDateIso,
 } from '../domain/models';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
