@@ -12,10 +12,11 @@ when you need them, the pages you can skip, and where each rule lives.
 
 **Last-Edited:** 2026-12-24
 
-The runner loads `AGENTS.md` on its own. Read `prompts/master_system_prompt.md`,
-`docs/user-terms/USER_TERMS.md` and `docs/user-terms/HOUSEKEEPING.md` in full, once each, then run
-`npm run rules:load` once per session: it checks the three and writes a receipt. Do not open any of
-these files again.
+The runner loads `AGENTS.md` on its own. At startup, read `prompts/master_system_prompt.md`,
+`docs/user-terms/USER_TERMS.md` and `docs/user-terms/HOUSEKEEPING.md` in full, once each, and open
+`docs/agent/rules/GUARDRAILS.md` now; read `docs/user-terms/LANDING.md` before queuing and
+`docs/agent/rules/REPORTING_RULES.md` before saving. Run `npm run rules:load` once per session: it
+hashes all six files and writes a receipt. Do not open a file again once read.
 A Gemini session opens `GEMINI.md` directly. Freebuff does not load `FREEBUFF.md` on its own: a Freebuff chat opens it once when it follows the platform-file line in `AGENTS.md` §1, and holds it for the Freebuff delta alone.
 
 ## 1. Read these pages only when they apply
@@ -34,10 +35,28 @@ larger than every source file in the project:
 
 | File | Bytes | Ask it this way instead |
 | --- | --- | --- |
-| `EXTRACTION_INVENTORY.md` | 117,047 | grep the file path you care about |
-| `MODULES.md` | 164,607 | `npm run list:modules` |
+| `EXTRACTION_INVENTORY.md` | 117,603 | grep the file path you care about |
+| `MODULES.md` | 166,414 | `npm run list:modules` |
 | `KNOWLEDGE_BASE.md` | 150,023 | `rg` it for one answer — never read the whole render; the prose lives in `docs/knowledge/01-system-overview.md` onward |
 | `docs/decisions/decisions.json` | 146,785 | grep the decision id you need; `docs/decisions/INDEX.md` lists the ids — measure it, never open the whole file |
+| `HUMAN_QUEUE.md` | 123,336 | `npm run owner:queue` |
+| `docs/agent/team/wire/chats.md` | 1,014,091 | read the newest lines only (`tail -n 40 docs/agent/team/wire/chats.md`), never the whole file |
+| `docs/agent/team/wire/bea.md` | 59,966 | read the newest lines only (`tail -n 40 docs/agent/team/wire/bea.md`), never the whole author file |
+| `docs/agent/team/wire/bo.md` | 455,096 | read the newest lines only (`tail -n 40 docs/agent/team/wire/bo.md`), never the whole author file |
+| `docs/agent/team/wire/casey.md` | 58,433 | read the newest lines only (`tail -n 40 docs/agent/team/wire/casey.md`), never the whole author file |
+| `docs/agent/team/wire/dana.md` | 258,768 | read the newest lines only (`tail -n 40 docs/agent/team/wire/dana.md`), never the whole author file |
+| `docs/agent/team/wire/frank.md` | 939 | read the newest lines only (`tail -n 40 docs/agent/team/wire/frank.md`), never the whole author file |
+| `docs/agent/team/wire/jamie.md` | 717 | read the newest lines only (`tail -n 40 docs/agent/team/wire/jamie.md`), never the whole author file |
+| `docs/agent/team/wire/nora.md` | 10,775 | read the newest lines only (`tail -n 40 docs/agent/team/wire/nora.md`), never the whole author file |
+| `docs/agent/team/wire/terry.md` | 717 | read the newest lines only (`tail -n 40 docs/agent/team/wire/terry.md`), never the whole author file |
+| `docs/agent/rules/COVERAGE.md` | 176,368 | `rg` it for one test or area — never read the whole page |
+| `docs/agent/rules/SWEEP_RULED_OUT_AND_PHASES.md` | 94,219 | `rg` it for the finding or surface you care about |
+| `docs/agent/rules/PLATFORM_RULES_FINDINGS.md` | 29,858 | `rg` it for one platform or finding |
+| `src/components/README.md` | 100,840 | `rg` it for the component name |
+| `src/domain/README.md` | 48,111 | `rg` it for the module name |
+| `scripts/README.md` | 49,033 | `rg` it for the script or npm name |
+| `scripts/SCRIPT_GATE_MAP.md` | 41,073 | `rg` it for the gate name |
+| `src/app/adminDocs/team/LANDED.md` | 203,362 | `rg` it for the landing or topic you need |
 
 Also skip unless the task names them: `import/` and `old/` (never imported, never built), `export/`,
 `docs/archive/`, `android-wrapper/` on an import-only boot, and `dist/` — read the source, not the

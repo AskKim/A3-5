@@ -43,6 +43,10 @@ interface GateResult {
   output: string;
 }
 
+/** Failing-gate output keeps at most this many lines from the head and tail of its log. */
+const FAIL_OUTPUT_HEAD_LINES = 40;
+const FAIL_OUTPUT_TAIL_LINES = 20;
+
 const ROOT = process.cwd();
 const LIST_PATH = path.join(ROOT, 'scripts', 'gates.json');
 /** Gates the rest are read against: types, the engine-in-isolation types, and the merge history. */
@@ -234,7 +238,21 @@ async function main(): Promise<void> {
 
   for (const result of failed) {
     process.stdout.write(`[verify:gates] FAIL ${result.entry}\n`);
-    if (result.output.trim() !== '') process.stdout.write(`${result.output.trimEnd()}\n`);
+    const output = result.output.trimEnd();
+    if (output !== '') {
+      const lines = output.split('\n');
+      const maxLines = FAIL_OUTPUT_HEAD_LINES + FAIL_OUTPUT_TAIL_LINES;
+      if (lines.length <= maxLines) {
+        process.stdout.write(`${output}\n`);
+      } else {
+        const omitted = lines.length - maxLines;
+        process.stdout.write(`${lines.slice(0, FAIL_OUTPUT_HEAD_LINES).join('\n')}\n`);
+        process.stdout.write(
+          `[verify:gates] ... ${omitted} line(s) omitted; run \`npm run ${result.entry}\` alone for the full log ...\n`
+        );
+        process.stdout.write(`${lines.slice(-FAIL_OUTPUT_TAIL_LINES).join('\n')}\n`);
+      }
+    }
   }
   process.stdout.write(
     `[verify:gates] FAIL — ${failed.length} of ${gates.length} gate(s) are red: ` +

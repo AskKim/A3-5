@@ -18,8 +18,9 @@
  * `npm run rules:load` — load the binding rules and record that they were loaded.
  *
  * Modes:
- *   `--load`  read the six rule files, print each one's size and digest, print the required
- *             output protocol, and write the session receipt outside the tree.
+ *   `--load`  read the six rule files, print each one's size and digest, print the startup
+ *             read list and a pointer to AGENTS.md and GUARDRAILS.md, and write the session
+ *             receipt outside the tree.
  *   `--check` (default) compare an existing receipt against the files on disk and fail when a
  *             digest is stale. No receipt is not a failure: a fresh checkout (CI) never ran a
  *             session, so there is nothing to compare.
@@ -57,36 +58,6 @@ const RULES: readonly { path: string; role: string }[] = [
   { path: 'docs/agent/rules/GUARDRAILS.md', role: 'guardrails — hard stops, binds every platform' },
 ];
 
-/** The opener and closer every reply owes the owner, copied from `AGENTS.md` §7 and §8. */
-const PROTOCOL: readonly string[] = [
-  'ALIGNED',
-  'PLANS: mine=<topic|none> claimed=<n> open=<n>',
-  'EXISTING INCOMPLETE: <names>',
-  'STATUS: <what the work is now, ≤ 45 characters>',
-  'NOW: <YYYY-MM-DD HH:MM CST|CDT>',
-  'Need from you: <the one thing that unblocks it, or "nothing.">',
-];
-
-/**
- * The binding core: the rules that bite a run within its first few tool calls, distilled from the
- * binding documents and printed first. The documents stay the authority — but 68 KB of rules is a
- * reason to skip the load, not a reason to read it, and a reason-based skip is how a session can
- * follow one file for hundreds of tool calls while never opening the others. One screen of the rules
- * that are actually enforced, with the files named, is the cheap path that removes the excuse.
- */
-const CORE: readonly string[] = [
-  'Hard stops live in docs/agent/rules/GUARDRAILS.md — read it; print GUARDED after it loads.',
-  '`AGENTS.md` wins; the protected `prompts/master_system_prompt.md` (never edit unasked) binds too.',
-  'React + Vite + TypeScript — never convert; `android-wrapper/` stays a WebView shell.',
-  '`@engine` (no domain terms) → `@features` (no siblings) → `@domain` (no DOM) → `@app` composes.',
-  'No `as any` / `@ts-ignore` / `@ts-expect-error`; fix the root type.',
-  'Diff-first, read the window not the file, scratch in `/tmp`.',
-  'Gates: `npm run verify` (two halves) + `npm run build`; name a half you skipped.',
-  'MUST read `docs/user-terms/LANDING.md` before queuing: direct pushes to `main` are blocked, and local green still quarantines without pre-queue hygiene (`origin/main` merge, `verify:landing-tree`, `gen-preflight.mjs --check`, `verify:gates -- --skip-build`) → `npm run land`.',
-  'Off-limits: `release`, `deploy-pages.yml`, the Pages source; tags and releases are the owner’s.',
-  'A settled cross-cutting choice is a `soft`/`rule`/`gated` row in `docs/decisions/decisions.json`.',
-];
-
 const sha256 = (text: string): string => createHash('sha256').update(text, 'utf8').digest('hex');
 
 function readRule(rule: { path: string; role: string }): { path: string; text: string } | undefined {
@@ -105,7 +76,7 @@ function readRule(rule: { path: string; role: string }): { path: string; text: s
 
 function load(printFull: boolean): number {
   const loaded: { path: string; role: string; text: string }[] = [];
-  console.log('[rules:load] REQUIRED READING — open and follow all six binding rule files:');
+  console.log('[rules:load] Rule files hashed for the session receipt (six files):');
   for (const rule of RULES) {
     const file = readRule(rule);
     if (file === undefined) return 1;
@@ -115,6 +86,10 @@ function load(printFull: boolean): number {
       `[rules:load]   ${rule.path} — ${bytes} B, sha256 ${sha256(file.text).slice(0, 12)} (${rule.role})`
     );
   }
+
+  console.log(
+    '[rules:load] Startup read list: read `prompts/master_system_prompt.md`, `docs/user-terms/USER_TERMS.md` and `docs/user-terms/HOUSEKEEPING.md` in full; open `docs/agent/rules/GUARDRAILS.md` now; read `docs/user-terms/LANDING.md` before queuing; read `docs/agent/rules/REPORTING_RULES.md` before saving.'
+  );
 
   const receipt = {
     version: 1,
@@ -129,19 +104,14 @@ function load(printFull: boolean): number {
     }
   }
 
-  console.log('[rules:load] The rules that bite in the first few tool calls:');
-  for (const line of CORE) console.log(`  - ${line}`);
   console.log(
-    '[rules:load] Map, not a rule: `docs/agent/rules/AGENT_READING_MAP.md` is the read-once route, and `KNOWLEDGE_BASE.md` is the whole-repository render — read the map, `rg` the render for one answer, never read it whole.'
+    '[rules:load] Reply shape and hard stops: see `AGENTS.md` §7–§8 and `docs/agent/rules/GUARDRAILS.md` (print GUARDED after it loads); on-demand map: `docs/agent/rules/AGENT_READING_MAP.md`.'
   );
-
-  console.log('[rules:load] Output protocol these documents require, on every coding reply:');
-  for (const line of PROTOCOL) console.log(`  ${line}`);
   console.log(
     `[rules:load] Receipt written to ${RECEIPT_PATH}; \`npm run land\` and \`npm run verify:docs\` enforce this receipt against all six files.`
   );
   console.log(
-    '[rules:load] Loaded — these lines summarize the six files above and NEVER replace reading them (pass `--print` to dump full text); follow every rule in them for this session.'
+    '[rules:load] Loaded — this receipt covers the six files above and NEVER replaces reading them (pass `--print` to dump full text); follow every rule in them for this session.'
   );
   return 0;
 }
