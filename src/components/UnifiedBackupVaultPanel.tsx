@@ -49,6 +49,7 @@ import type {
   SnapshotDiffSummary,
   StoredBackupDrillStamp,
 } from '../domain/snapshotCompare';
+import type { PreRestoreArchiveInspection } from '../domain/archiveInspector';
 import { BackupSyncStatus } from '../app/ports/localSyncChannels';
 import {
   loadOpfsVaultBackup,
@@ -101,6 +102,160 @@ function fieldLengthHint(value: string, max: number): string {
 const ROLLING_BACKUP_KIND_LABEL = 'Backup Copy (Fallback)';
 const RESTORE_REPLACES_NOTICE =
   'Restoring replaces all records on this device with the backup. It does not merge. A Backup Copy of your current workspace is saved first in Local Backups when there are records to save.';
+const BACKUP_COPY_CHECK_UNREADABLE =
+  'Could not read this Backup Copy. Its contents cannot be checked, so Confirm Restore is not available. Nothing in your records was changed. Pick another Backup Copy.';
+const BACKUP_COPY_CHECK_WORKSPACE_LOADING =
+  'Live workspace records are still loading. Wait a moment, then try again.';
+
+interface BackupCopyRestoreCheckState {
+  status: 'loading' | 'ready' | 'error';
+  inspection?: PreRestoreArchiveInspection;
+  message?: string;
+}
+
+function copyCountLabel(count: number, singular: string): string {
+  return `${count} ${count === 1 ? singular : `${singular}s`}`;
+}
+
+function backupDeltaLabel(delta: number): string {
+  if (delta === 0) return 'same number of animals';
+  return delta > 0
+    ? copyCountLabel(delta, 'more animal')
+    : copyCountLabel(-delta, 'fewer animal');
+}
+
+function BackupCopyRestoreCheckView({
+  state,
+  fallbackFileName,
+}: {
+  state: BackupCopyRestoreCheckState;
+  fallbackFileName: string;
+}) {
+  if (state.status === 'loading') {
+    return (
+      <div
+        role="status"
+        className={`basis-full min-w-0 p-3 rounded-xl ${C} border ${B} text-base ${MUTED}`}
+      >
+        Reading this Backup Copy to check what is inside...
+      </div>
+    );
+  }
+  if (state.status === 'error' || !state.inspection) {
+    return (
+      <div
+        role="alert"
+        className={`basis-full min-w-0 p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-base ${INK}`}
+      >
+        {state.message ?? BACKUP_COPY_CHECK_UNREADABLE}
+      </div>
+    );
+  }
+  const inspection = state.inspection;
+  const replaceImpact = inspection.replaceImpact;
+  const fileName = sanitizeFileName(inspection.fileName || fallbackFileName);
+  const statCard = `p-2.5 rounded-lg ${S} border ${B} min-w-0`;
+
+  return (
+    <div
+      role="region"
+      aria-label="Backup Copy check"
+      className={`basis-full min-w-0 p-3 rounded-xl ${C} border-2 border-[var(--workspace-sage)] text-base space-y-2.5`}
+    >
+      <div>
+        <div className={`font-semibold ${INK} flex flex-wrap items-center gap-1.5`}>
+          <ShieldCheck
+            className="w-4 h-4 text-[var(--workspace-sage)] shrink-0"
+            aria-hidden="true"
+          />
+          <span>Backup Copy check: {fileName}</span>
+          <span
+            className={`px-1.5 py-0.5 rounded ${S} ${MUTED} font-mono text-[10px] uppercase`}
+          >
+            {inspection.sourceFormat}
+          </span>
+        </div>
+        <p className={`${SHARED_CLASS_11} mt-0.5`}>
+          {inspection.workspaceName} ·{' '}
+          <strong className={INK}>Replace all data on this device</strong>
+        </p>
+      </div>
+
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-base">
+        <div className={statCard}>
+          <div className={SHARED_CLASS_11}>Animals</div>
+          <div className={`font-semibold ${INK} tabular-nums break-words`}>
+            {inspection.animalCount} ({inspection.activeAnimalCount} active /{' '}
+            {inspection.archivedAnimalCount} archived)
+          </div>
+        </div>
+        <div className={statCard}>
+          <div className={SHARED_CLASS_11}>Photos</div>
+          <div className={`font-semibold ${INK} tabular-nums break-words`}>
+            {inspection.photoCount} · {formatByteSizePure(inspection.photoBytes)}
+          </div>
+        </div>
+        <div className={statCard}>
+          <div className={SHARED_CLASS_11}>Breedings / Tasks</div>
+          <div className={`font-semibold ${INK} tabular-nums break-words`}>
+            {inspection.breedingCount} / {inspection.taskCount}
+          </div>
+        </div>
+        <div className={statCard}>
+          <div className={SHARED_CLASS_11}>Shows</div>
+          <div className={`font-semibold ${INK} tabular-nums break-words`}>
+            {inspection.showCount > 0 ? inspection.showCount : 'No shows'}
+          </div>
+        </div>
+        <div className={statCard}>
+          <div className={SHARED_CLASS_11}>Record checks</div>
+          <div className={`${INK} tabular-nums break-words`}>
+            <div>{`Duplicate tattoos: ${inspection.duplicateTattooCount}`}</div>
+            <div>{`Parent sex mismatch: ${inspection.parentSexMismatchCount}`}</div>
+            <div>{`Health issues: ${inspection.healthIssueCount}`}</div>
+            {inspection.healthIssueCount > 0 &&
+              (inspection.healthIssueLines ?? []).length > 0 && (
+                <div className={`space-y-0.5 ${SHARED_CLASS_11}`}>
+                  {(inspection.healthIssueLines ?? []).slice(0, 2).map((line, idx) => (
+                    <div key={`${idx}-${line}`}>· {line}</div>
+                  ))}
+                  {(inspection.healthIssueLines ?? []).length > 2 && (
+                    <div>
+                      · and {(inspection.healthIssueLines ?? []).length - 2} more
+                    </div>
+                  )}
+                </div>
+              )}
+          </div>
+        </div>
+      </div>
+
+      {replaceImpact && (
+        <div className={`p-2.5 rounded-lg ${S} border ${B} text-base space-y-0.5`}>
+          <div className={`font-semibold ${INK}`}>What replacing will change</div>
+          <p className={SHARED_CLASS_6}>
+            Current workspace ({copyCountLabel(replaceImpact.currentAnimalCount, 'animal')}:{' '}
+            {replaceImpact.currentActiveAnimalCount} active,{' '}
+            {replaceImpact.currentArchivedAnimalCount} archived) → Incoming (
+            {copyCountLabel(inspection.animalCount, 'animal')}:{' '}
+            {inspection.activeAnimalCount} active, {inspection.archivedAnimalCount} archived,{' '}
+            {backupDeltaLabel(replaceImpact.netAnimalDelta)}).{' '}
+            {replaceImpact.currentAnimalsNotInIncoming > 0 && (
+              <>
+                {copyCountLabel(
+                  replaceImpact.currentAnimalsNotInIncoming,
+                  'existing local animal'
+                )}{' '}
+                {replaceImpact.currentAnimalsNotInIncoming === 1 ? 'is' : 'are'} not in this
+                Backup Copy.
+              </>
+            )}
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
 
 function restoreBackupButtonName(kindLabel: string, timestampIso: string, byteSize: number): string {
   return `Restore ${kindLabel} from ${new Date(timestampIso).toLocaleString('en-US')}, ${formatByteSizePure(byteSize)}`;
@@ -166,6 +321,7 @@ export function UnifiedBackupVaultPanel({
   const [confirmDeleteKey, setConfirmDeleteKey] = useState<string | null>(null);
   const [vaultError, setVaultError] = useState<string | null>(null);
   const [openedBackup, setOpenedBackup] = useState<VaultBackupMetadata | null>(null);
+  const [opfsRestoreChecks, setOpfsRestoreChecks] = useState<Record<string, BackupCopyRestoreCheckState>>({});
   const [openingBackupFile, setOpeningBackupFile] = useState(false);
   const [comparingKey, setComparingKey] = useState<string | null>(null);
   const [compareState, setCompareState] = useState<{
@@ -218,6 +374,57 @@ export function UnifiedBackupVaultPanel({
   };
 
 
+  const loadOpfsRestoreCheck = async (
+    key: string,
+    fileName: string,
+    fallbackSchemaVersion: number
+  ) => {
+    const rowKey = `opfs:${key}`;
+    const snapshotForCheck = currentSnapshot;
+    setOpfsRestoreChecks((prev) => ({ ...prev, [rowKey]: { status: 'loading' } }));
+    if (!snapshotForCheck) {
+      setOpfsRestoreChecks((prev) => ({
+        ...prev,
+        [rowKey]: { status: 'error', message: BACKUP_COPY_CHECK_WORKSPACE_LOADING },
+      }));
+      return;
+    }
+    try {
+      const loaded = await loadOpfsVaultBackup(key, snapshotForCheck.settings);
+      if (!isMountedRef.current) return;
+      if (!loaded) {
+        setOpfsRestoreChecks((prev) => ({
+          ...prev,
+          [rowKey]: { status: 'error', message: BACKUP_COPY_CHECK_UNREADABLE },
+        }));
+        return;
+      }
+      const { inspectSnapshotBeforeRestorePure } = await import('../domain/archiveInspector');
+      if (!isMountedRef.current) return;
+      const inspection = inspectSnapshotBeforeRestorePure(
+        loaded.migrated.snapshot,
+        snapshotForCheck,
+        {
+          fileName: loaded.meta?.fileName ?? fileName,
+          sourceFormat: 'zip',
+          schemaVersion: loaded.meta?.schemaVersion ?? fallbackSchemaVersion,
+          encrypted: false,
+        }
+      );
+      setOpfsRestoreChecks((prev) => ({
+        ...prev,
+        [rowKey]: { status: 'ready', inspection },
+      }));
+    } catch {
+      // The plain unreadable-check message is the only outcome the keeper needs; raw error stays hidden.
+      if (!isMountedRef.current) return;
+      setOpfsRestoreChecks((prev) => ({
+        ...prev,
+        [rowKey]: { status: 'error', message: BACKUP_COPY_CHECK_UNREADABLE },
+      }));
+    }
+  };
+
   const handleOpenBackupCopyFile = async (file: File | undefined) => {
     if (!file) return;
     setVaultError(null);
@@ -246,6 +453,7 @@ export function UnifiedBackupVaultPanel({
       setOpenedBackup(imported);
       setConfirmDeleteKey(null);
       setConfirmRestoreKey(`opfs:${imported.key}`);
+      void loadOpfsRestoreCheck(imported.key, safeName, imported.schemaVersion);
     } catch (err: unknown) {
       // Surfaced to user via setVaultError.
       const rawDetail =
@@ -773,14 +981,18 @@ export function UnifiedBackupVaultPanel({
       ) : (
         <div className={`divide-y divide-[var(--workspace-border)] border ${B} rounded-xl ${C} overflow-hidden`}>
           {shownOpfsBackups.map((item) => {
-            const isConfirmRestore = confirmRestoreKey === `opfs:${item.key}`;
-            const isConfirmDelete = confirmDeleteKey === `opfs:${item.key}`;
+            const rowKey = `opfs:${item.key}`;
+            const isConfirmRestore = confirmRestoreKey === rowKey;
+            const isConfirmDelete = confirmDeleteKey === rowKey;
             const isBusy = busyKey === item.key;
+            const restoreCheck = isConfirmRestore ? opfsRestoreChecks[rowKey] : undefined;
+            const hasRestoreCheck = Boolean(restoreCheck);
+            const canShowConfirmRestore = !restoreCheck || restoreCheck.status === 'ready';
 
             return (
               <div
-                key={`opfs:${item.key}`}
-                className={SHARED_CLASS_5}
+                key={rowKey}
+                className={`${SHARED_CLASS_5}${hasRestoreCheck ? ' flex-wrap' : ''}`}
               >
                 <div className="min-w-0 space-y-0.5">
                   <div className={SHARED_CLASS_7}>
@@ -800,20 +1012,34 @@ export function UnifiedBackupVaultPanel({
                   </div>
                 </div>
 
-                <div className={SHARED_CLASS_9}>
+                <div
+                  className={
+                    hasRestoreCheck
+                      ? 'basis-full min-w-0 flex flex-wrap items-center gap-1.5'
+                      : SHARED_CLASS_9
+                  }
+                >
                   {isConfirmRestore ? (
                     <>
+                      {restoreCheck && (
+                        <BackupCopyRestoreCheckView
+                          state={restoreCheck}
+                          fallbackFileName={item.fileName}
+                        />
+                      )}
                       <p className={SHARED_CLASS_6}>
                         {RESTORE_REPLACES_NOTICE}
                       </p>
-                      <button
-                        type="button"
-                        disabled={isBusy}
-                        onClick={() => void restoreVaultOpfs(item.key)}
-                        className={SHARED_CLASS_3}
-                      >
-                        {isBusy ? 'Restoring...' : 'Confirm Restore'}
-                      </button>
+                      {canShowConfirmRestore && (
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => void restoreVaultOpfs(item.key)}
+                          className={SHARED_CLASS_3}
+                        >
+                          {isBusy ? 'Restoring...' : 'Confirm Restore'}
+                        </button>
+                      )}
                       <button
                         type="button"
                         onClick={() => setConfirmRestoreKey(null)}
@@ -831,6 +1057,12 @@ export function UnifiedBackupVaultPanel({
                           setConfirmDeleteKey(null);
                           if (openedBackup?.key === item.key) setOpenedBackup(null);
                           const stampKey = `opfs:${item.key}`;
+                          setOpfsRestoreChecks((prev) => {
+                            if (!(stampKey in prev)) return prev;
+                            const next = { ...prev };
+                            delete next[stampKey];
+                            return next;
+                          });
                           removeBackupDrillStamp(stampKey);
                           setDrillStamps((prev) => {
                             if (!(stampKey in prev)) return prev;
