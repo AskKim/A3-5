@@ -29,7 +29,6 @@ import {
   normalizeCalendarSyncSettings,
   YMD_DATE,
 } from '../../domain/models';
-import { downloadTextFile } from '@utils/webFileActions';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 import { saveEntityRecord, type EntityCrudPorts } from './entityCrudController';
 import { loadCalendarExport, type SliceCorePorts } from './slicePorts';
@@ -140,6 +139,7 @@ export async function saveTaskAction(
           }
         );
         if (!ics || !ics.eventCount) return ics?.warnings.join(' ');
+        const { downloadTextFile } = await import('@utils/webFileActions');
         await downloadTextFile(ics.filename, ics.icsContent, 'text/calendar');
         const offlineGoogle = calConfig.deliveryMode === 'google_calendar' && !isOnline;
         if (calConfig.alarmEnabled) {

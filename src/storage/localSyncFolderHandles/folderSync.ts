@@ -15,7 +15,7 @@ import {
   validateUploadFileSize,
 } from '../../domain/inputSanitization';
 import { SyncOperation } from '../../domain/syncOutbox';
-import { FileShareOutcome, shareTextFileOrDownload } from '@utils/webFileActions';
+import type { FileShareOutcome } from '@utils/webFileActions';
 import { readBlobAsText } from '@utils/es2018Shims';
 import { BackgroundPausedError, isDocumentHidden } from '../backgroundFreezeCoordinator';
 import { logDiagnosticEvent } from '../crashLogger';
@@ -408,5 +408,6 @@ export async function shareOrDownloadFile(params: {
   mimeType: string;
   title: string;
 }): Promise<FileShareOutcome> {
+  const { shareTextFileOrDownload } = await import('@utils/webFileActions');
   return shareTextFileOrDownload(params);
 }

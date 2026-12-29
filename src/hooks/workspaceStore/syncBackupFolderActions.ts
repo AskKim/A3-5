@@ -21,7 +21,6 @@ import {
   saveOpfsVaultBackup,
 } from '../../storage/opfsStorage';
 import { markPreUpgradeBackupVerified } from '../../storage/pwaUpdateManager';
-import { downloadTextFile } from '@utils/webFileActions';
 import { loadBackupVault, loadSyncAndExports } from './slicePorts';
 import type { SyncActionsDeps } from './syncActionTypes';
 
@@ -55,6 +54,7 @@ export function useSyncBackupFolderActions(deps: SyncActionsDeps) {
       );
       const stampSlug = formatTimestampedBackupSlug();
       const fileName = `pedigree-pre-upgrade-backup-${stampSlug}.json`;
+      const { downloadTextFile } = await import('@utils/webFileActions');
       await downloadTextFile(fileName, jsonText, 'application/json');
       const mirroredNative = await mirrorSnapshotToNativeVaultIfWrapped(hydrated, 'pre_upgrade');
       if (isOpfsSupported()) {

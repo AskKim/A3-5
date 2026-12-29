@@ -32,7 +32,6 @@ import {
   resolveEffectiveSpeciesProfileForBreeding,
 } from '../../domain/taskMaster';
 import { buildSpeciesHerdMap, calculatePairingCoi } from '../../domain/pedigreeCalculator';
-import { downloadTextFile } from '@utils/webFileActions';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 import type { SyncOperation } from '../../domain/syncOutbox';
 import type { SnapshotWritePatch } from './snapshotWritePatch';
@@ -128,7 +127,6 @@ export const logBreedingExternalRuntime = {
   buildSpeciesHerdMap,
   calculatePairingCoi,
   createEmptyAnimal,
-  downloadTextFile,
   findCoveringTask,
   generateCascadedTasksForBreeding,
   generateUuid,
