@@ -8,8 +8,7 @@
   "overrides": [
     {
       "files": [
-        "src/domain/speciesMemo.ts",
-        "src/features/document-export/printStagePresenters.ts"
+        "src/domain/speciesMemo.ts"
       ],
       "rules": {
         "no-control-regex": "off"
