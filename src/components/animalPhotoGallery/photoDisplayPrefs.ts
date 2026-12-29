@@ -17,6 +17,7 @@ export function readPhotoFocalPoint(animalId: string): PhotoFocalPoint {
     const saved = localStorage.getItem(PREFIX + animalId);
     return saved === 'top' || saved === 'left' || saved === 'right' ? saved : 'center';
   } catch {
+    // Blocked storage: fall back to the default focal point.
     return 'center';
   }
 }
