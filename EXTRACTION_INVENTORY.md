@@ -813,6 +813,9 @@ and the layer READMEs in `src/engine/`, `src/features/`, `src/storage/`, `src/ho
 - `src/domain/eLegFilters.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/domain/quickJumpIndex.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/domain/quickSnapPhotoTarget.ts` — `pedigree-domain` — Pure helper: chooses the default animal target for a quick-snap photo from the recent and active animals.
+- `src/domain/memorialKeepsakeDocument.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/memorialSummary.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/quarantineSummary.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/domain/geneticGoalFinder.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/domain/dataHealthFixers.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/domain/varietyIdentifier.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
