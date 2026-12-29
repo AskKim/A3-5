@@ -13,6 +13,7 @@
  */
 
 import type { KeyboardEvent } from 'react';
+import { isAppRouteEnabled } from '@app/ModuleHider';
 import {
   ArrowLeftRight,
   BookOpen,
@@ -69,6 +70,7 @@ export function TopMenu({
     onClose();
     action();
   };
+  const adminEnabled = isAppRouteEnabled('admin');
   const items: Array<{
     label: string;
     icon: typeof Settings;
@@ -79,7 +81,7 @@ export function TopMenu({
     { label: 'Settings', icon: Settings, action: onSettings },
     { label: 'Developer', icon: ShieldAlert, action: onDeveloper },
     { label: 'Import / Export', icon: ArrowLeftRight, action: onImportExport },
-    { label: 'Admin', icon: ShieldCheck, action: onAdmin },
+    ...(adminEnabled ? [{ label: 'Admin', icon: ShieldCheck, action: onAdmin }] : []),
     ...(memoEnabled ? [{ label: 'Memo Pad', icon: StickyNote, action: onMemoPad }] : []),
     { label: 'Refresh app', icon: RefreshCw, action: () => window.location.reload() },
     { label: 'Search (coming soon)', icon: Search, disabled: true, dashed: true },
