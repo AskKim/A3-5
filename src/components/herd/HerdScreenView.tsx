@@ -17,11 +17,9 @@ import { SaveFailureNotice } from '../SaveFailureNotice';
 import { ModuleOwned } from '../ModuleOwned';
 import { HerdCarrierFilter } from './HerdCarrierFilter';
 import { HerdBulkActionBar } from './HerdBulkActionBar';
-import { HerdSaleSheetModal } from './HerdSaleSheetModal';
 import { HerdListCard } from './HerdListCard';
 import { HerdOverlays } from './HerdOverlays';
 import { HerdSavedViewsBar } from './HerdSavedViewsBar';
-import { CompareTwoAnimalsModal } from './CompareTwoAnimalsModal';
 import { LegEntryButton } from './LegEntryButton';
 import { HERD_AGE_BRACKETS, HERD_NO_BREED_FILTER } from './herdSelectors';
 import { countThreeGenKnownSlots } from '../../domain/pedigreeCalculator';
@@ -91,6 +89,14 @@ const SHARED_CLASS_5 = 'w-4 h-4 text-[var(--workspace-sage)] shrink-0';
 const QrCardScannerModal = lazyNamedRoute<
   ComponentProps<typeof import('../common/QrCardScannerModal')['QrCardScannerModal']>
 >(() => import('../common/QrCardScannerModal'), 'QrCardScannerModal', 'QR Card Scanner');
+
+const CompareTwoAnimalsModal = lazyNamedRoute<
+  ComponentProps<typeof import('./CompareTwoAnimalsModal')['CompareTwoAnimalsModal']>
+>(() => import('./HerdDeferredDialogs'), 'CompareTwoAnimalsModal', 'Compare two animals');
+
+const HerdSaleSheetModal = lazyNamedRoute<
+  ComponentProps<typeof import('./HerdSaleSheetModal')['HerdSaleSheetModal']>
+>(() => import('./HerdDeferredDialogs'), 'HerdSaleSheetModal', 'Sale Sheet');
 
 const WoolHarvestPanel = lazyNamedRoute<
   ComponentProps<typeof import('../WoolHarvestPanel')['WoolHarvestPanel']>
@@ -1130,21 +1136,23 @@ export function renderHerdScreenView(
         }}
       />
 
-      <CompareTwoAnimalsModal
-        open={comparePair !== null}
-        onClose={() => {
-          setComparePair(null);
-          queueMicrotask(() => compareTriggerRef.current?.focus());
-        }}
-        animalA={comparePair ? herdById.get(comparePair[0]) ?? null : null}
-        animalB={comparePair ? herdById.get(comparePair[1]) ?? null : null}
-        herdById={herdById}
-        photosByAnimalId={photosByAnimalId}
-        primaryPhotoByAnimalId={primaryPhotoByAnimalId}
-        effectiveWeightUnit={effectiveWeightUnit}
-        todayIso={todayDateIso()}
-        speciesProfile={speciesProfile}
-      />
+      {comparePair && (
+        <CompareTwoAnimalsModal
+          open
+          onClose={() => {
+            setComparePair(null);
+            queueMicrotask(() => compareTriggerRef.current?.focus());
+          }}
+          animalA={herdById.get(comparePair[0]) ?? null}
+          animalB={herdById.get(comparePair[1]) ?? null}
+          herdById={herdById}
+          photosByAnimalId={photosByAnimalId}
+          primaryPhotoByAnimalId={primaryPhotoByAnimalId}
+          effectiveWeightUnit={effectiveWeightUnit}
+          todayIso={todayDateIso()}
+          speciesProfile={speciesProfile}
+        />
+      )}
 
       {qrCodesEnabled && qrScannerOpen && (
         <QrCardScannerModal

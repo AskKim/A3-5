@@ -25,7 +25,7 @@ export const DEV_PREVIEW_NUMBER_KEYS = [
 
 export type DevPreviewNumbers = Record<(typeof DEV_PREVIEW_NUMBER_KEYS)[number], number>;
 
-export interface DevPreviewBlock extends DevPreviewNumbers {
+interface DevPreviewBlock extends DevPreviewNumbers {
   /** Why this build has a budget of its own, in words, written by a person. */
   reason: string;
   /** The only extra boot the dev direction may take, in KiB. A keeper build never reads it. */
