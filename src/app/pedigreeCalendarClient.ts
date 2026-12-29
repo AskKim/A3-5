@@ -184,30 +184,6 @@ const googleCalendarTransport = createGoogleCalendarTransport({
   onServerDateHeader: (dateHeader) => currentCalendarClientHooks().onServerDateHeader?.(dateHeader),
 });
 
-export function initGoogleCalendarAuth(
-  _onAuthSuccess?: (user: GoogleCalendarUser, token: string) => void,
-  onAuthFailure?: (user: GoogleCalendarUser | null) => void
-): () => void {
-  cachedAccessToken = null;
-  onAuthFailure?.(null);
-  return () => {};
-}
-
-export async function signInGoogleCalendar(): Promise<{
-  user: GoogleCalendarUser;
-  accessToken: string;
-}> {
-  currentCalendarClientHooks().onDiagnosticEvent?.({
-    level: 'info',
-    category: 'runtime',
-    message:
-      'Corrective action: Direct Google Calendar sign-in unavailable (Firebase removed) — use offline .ICS export or calendar web links',
-  });
-  throw new Error(
-    'Direct Google Calendar sign-in is disabled (Firebase removed). Use offline .ICS export or browser calendar links instead.'
-  );
-}
-
 export async function signOutGoogleCalendar(): Promise<void> {
   cachedAccessToken = null;
   cachedUser = null;
