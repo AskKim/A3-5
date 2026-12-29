@@ -806,6 +806,7 @@ and the layer READMEs in `src/engine/`, `src/features/`, `src/storage/`, `src/ho
 - `src/domain/animalTimeline.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/domain/animalExit.ts` — `pedigree-domain` — Pure exit patch helper for the Record Exit dialog (WO-78).
 - `src/domain/fosterPairing.ts` — `pedigree-domain` — Foster-kit pairing helper between simultaneous litters (WO-80).
+- `src/domain/animalEditorGeneticsSectionTypes.ts` — `pedigree-domain` — Prop and state types for the animal editor genetics section parts (R10(b)).
 - `src/domain/rebreedPrefill.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/domain/backupSafetyCheck.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/domain/parentProductionScorecard.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
