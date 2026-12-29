@@ -195,6 +195,9 @@ jobs:
       - name: Verify no retired pre-rename brand spelling returns
         run: npm run verify:naming
 
+      - name: Verify the three admin team doc copies match the pinned AskKim/buffy source
+        run: npm run verify:team-copy-drift
+
       - name: Verify repository map, licence terms and rule duplication
         run: npm run verify:docs
 
