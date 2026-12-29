@@ -562,24 +562,24 @@ async function main(): Promise<void> {
   void artifacts;
 
   // Enforce that this session loaded and kept current with all six binding rule files (including
-  // `docs/user-terms/LANDING.md`) before queuing. Skipped only in automated CI environments.
-  if (!process.env.CI) {
-    try {
-      execFileSync('npx', ['tsx', 'scripts/agent-rules.ts', '--check', '--require'], {
-        encoding: 'utf8',
-        stdio: ['ignore', 'pipe', 'pipe'],
-      });
-    } catch (error) {
-      // fail(1) exits with the child check's refusal output, so the missing/stale receipt is never swallowed.
-      const detail = error as { status?: number; stdout?: string; stderr?: string };
-      const msg = (detail.stderr || detail.stdout || '').trim();
-      fail(
-        1,
-        `binding rules not loaded or stale — run \`npm run rules:load\` and read \`docs/user-terms/LANDING.md\` before queuing${
-          msg ? `:\n${msg}` : '.'
-        }`
-      );
-    }
+  // `docs/user-terms/LANDING.md`) before queuing. There is no CI bypass: the Merge Train runs
+  // `npm run rules:load` itself, and no workflow calls `npm run land`, so a CI-like environment is
+  // never a reason to land without a fresh receipt.
+  try {
+    execFileSync('npx', ['tsx', 'scripts/agent-rules.ts', '--check', '--require'], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+  } catch (error) {
+    // fail(1) exits with the child check's refusal output, so the missing/stale receipt is never swallowed.
+    const detail = error as { status?: number; stdout?: string; stderr?: string };
+    const msg = (detail.stderr || detail.stdout || '').trim();
+    fail(
+      1,
+      `binding rules not loaded or stale — run \`npm run rules:load\` and read \`docs/user-terms/LANDING.md\` before queuing${
+        msg ? `:\n${msg}` : '.'
+      }`
+    );
   }
 
   // No `/` in the name, for the reason in the header: `branches: ["*"]` does not match it.
