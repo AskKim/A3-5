@@ -145,7 +145,7 @@ export function HerdListCard({
             : animals.length === 0
             ? `No ${speciesName} in your herd yet. Add the first one to start.`
             : query.trim()
-            ? `No ${speciesName} animals match this filter. Change the search, or clear it to see all your ${speciesName}s.`
+            ? `No ${speciesName} animals match this filter. Change the search, or clear it to see all your ${speciesName}s. This search looks at ${speciesName}s only, and Quick jump search searches every species.`
             : `No ${speciesName} animals match this filter. Change the Herd Status, sex, age or breed filter above, or press Reset Herd Filters to see all ${speciesName}s.`}
         </p>
         {animals.length > 0 && query.trim() && (

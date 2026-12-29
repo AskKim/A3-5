@@ -32,7 +32,12 @@ from the Herd screen to the animal record open.
    opened `DOG-103 · Dog · Active`. From the Herd screen as it opens on Rabbit, the same
    words give `No rabbit animals match this filter. Change the search, or clear it to see
    all your rabbits.` and `Clear Search “Suncrest Maverick”`; the box covers only the
-   selected species.
+   selected species. **Fixed 2026-12-29 on 695c35a9 / index-DFxU0M7e.js:** the search
+   no-match line keeps every old word and adds `This search looks at dogs only, and Quick
+   jump search searches every species.` (shown on the Dog herd with `Zephyr Blue` at
+   390 × 844: `No dog animals match this filter. Change the search, or clear it to see all
+   your dogs. This search looks at dogs only, and Quick jump search searches every
+   species.`); the `Clear Search “…”` button is unchanged.
 
 2. **Herd search box — ear number.** Typed `DOG-103` with Dog selected. **2 taps +
    7 keystrokes**. Found: **yes** — `Select All Shown (1)`, opened the same record. The
@@ -129,7 +134,8 @@ count; with matches it shows `1 result shown` or `25 results shown`.
 - From the Herd screen as it first opens on Rabbit, only Quick jump (rows 3–5) reaches
   the record without first choosing the species; the Species choice (row 6) opens rows
   1–2 and 7–15.
-- No row needed a small fix.
+- Row 1 got one wording fix on 2026-12-29 (`695c35a9 / index-DFxU0M7e.js`), noted
+  beside row 1.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
