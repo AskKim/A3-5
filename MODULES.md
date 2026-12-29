@@ -7,13 +7,13 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1373
+- **Total Non-Test Source Modules:** 1379
 - **Reusable Framework (non-content-specific):** 113 (8.2%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 21
-- **Content-Specific Modules:** 1260 (91.8%)
-  - Domain Engines (`src/domain/`): 375
+- **Content-Specific Modules:** 1266 (91.8%)
+  - Domain Engines (`src/domain/`): 381
   - App Composition & Configs (`src/app/`): 67
   - Storage Adapters & Workers (`src/storage/`): 108
   - Native Bridge (`src/native/`): 4
@@ -166,9 +166,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1260)
+## 2. Content-Specific Modules (1266)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (375)
+### Domain Engines & Compatibility Facades (`src/domain/`) (381)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -329,6 +329,12 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/imageOptimizationSpec.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importedAnimalCompleteness.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/conflictResolver.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/importers/conflictResolver/conflictResolution.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/importers/conflictResolver/conflictTypes.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/importers/conflictResolver/contradictionBuilder.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/importers/conflictResolver/pedigreeLinkSanitization.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/importers/conflictResolver/preexistingMatchIndex.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/importers/conflictResolver/sampleParentImport.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/csvColumnMapper.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/csvDateWindow.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/csvMappingRecipes.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
