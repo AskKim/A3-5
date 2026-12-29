@@ -13,7 +13,7 @@
 import type { BreedingRecord } from './models';
 import { parseIsoUtcMs } from './models';
 
-export interface ParentProductionScorecard {
+interface ParentProductionScorecard {
   litterCount: number;
   totalLiveBorn: number;
   totalStillborn: number;

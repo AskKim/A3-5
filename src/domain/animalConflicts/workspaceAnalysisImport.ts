@@ -265,7 +265,7 @@ interface DuplicateTattooPeer {
   sameSex: boolean;
 }
 
-export interface ParentSexMismatchDetail {
+interface ParentSexMismatchDetail {
   role: 'sire' | 'dam';
   expectedSex: 'Male' | 'Female';
   parent: Animal;

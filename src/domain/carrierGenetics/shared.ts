@@ -22,7 +22,7 @@ export {
 
 // ─── Coat-Locus Homozygous Clearance Detection ─────────────────────────────────
 
-export interface CoatLocusClearRule {
+interface CoatLocusClearRule {
   speciesKey: string;
   traitLabel: string;
   locus: string;

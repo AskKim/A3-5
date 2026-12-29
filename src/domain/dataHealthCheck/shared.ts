@@ -83,7 +83,7 @@ export function safeStr(v: unknown, fallback = ''): string {
 }
 
 /** Collections that carry a `species` field; one loop keeps this list complete and cheap. */
-export const SPECIES_BEARING_COLLECTIONS = [
+const SPECIES_BEARING_COLLECTIONS = [
   'animals',
   'breedings',
   'cages',
