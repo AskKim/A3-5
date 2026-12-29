@@ -8,6 +8,7 @@ import { MIN_READABLE_BLANK_PRINT_SCALE } from '../domain/printPageBox';
 import { isAppRouteEnabled } from '@app/ModuleHider';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { DialogShell } from './DialogShell';
+import { ModuleBadge } from './ModuleBadgeInspectorHost';
 import { BinderOptionsPanel, Ink } from './print-preview/BinderOptionsPanel';
 import { BatchPrintPanel } from './print-preview/BatchPrintPanel';
 import { PedigreeStylePanel } from './print-preview/PedigreeStylePanel';
@@ -145,7 +146,7 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
       className="print-preview-dialog fixed inset-0 kb-overlay z-(--z-modal) bg-black/55 backdrop-blur-xs flex items-center justify-center"
     >
       <div className="print-preview-panel relative bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-5xl h-full max-h-full flex flex-col overflow-auto shadow-2xl">
-        <HeaderBlock moduleBadgeId={moduleBadgeId} />
+        <HeaderBlock moduleBadgeId={moduleBadgeId} badge={ModuleBadge} />
         <FooterActionRow {...props} {...controller} />
         <Ink frame={z.iframeRef} />
         <PedigreeStylePanel {...props} {...controller} />
