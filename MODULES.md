@@ -7,18 +7,18 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1478
+- **Total Non-Test Source Modules:** 1481
 - **Reusable Framework (non-content-specific):** 113 (7.6%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 21
-- **Content-Specific Modules:** 1365 (92.4%)
-  - Domain Engines (`src/domain/`): 389
+- **Content-Specific Modules:** 1368 (92.4%)
+  - Domain Engines (`src/domain/`): 390
   - App Composition & Configs (`src/app/`): 67
   - Storage Adapters & Workers (`src/storage/`): 108
   - Native Bridge (`src/native/`): 4
   - State Store Hook (`src/hooks/`): 130
-  - UI Screens & Modals (`src/components/`): 662
+  - UI Screens & Modals (`src/components/`): 664
   - Root Entry & Styles (`src/`): 5
 
 ```bash
@@ -166,9 +166,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1365)
+## 2. Content-Specific Modules (1368)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (389)
+### Domain Engines & Compatibility Facades (`src/domain/`) (390)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -454,6 +454,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/qrCardDeepLink.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/qrCode.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/quickJumpIndex.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/quickSnapPhotoTarget.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/quietHours.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/readOnlySafeMode.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/rebreedPrefill.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -891,7 +892,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/workspaceStoreConcerns.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceStoreTypes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (662)
+### Content-Specific UI Screens & Modals (`src/components/`) (664)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -1329,6 +1330,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/PedigreeOcrScannerPanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/PedigreeScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/PhotoCompareDialog.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/photoUploadPipeline.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/PrimaryNav.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/PrimaryNavEnhanced.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/print-preview/BatchPrintPanel.tsx` | Content-specific React screen, panel, or modal component. |
@@ -1458,6 +1460,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/speciesDashboard/NewTaskForm.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/speciesDashboard/PinnedMemoCard.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/speciesDashboard/QuickActionThumbBar.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/speciesDashboard/QuickSnapPhotoButton.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/speciesDashboard/SampleHerdTourCard.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/speciesDashboard/SpeciesAttentionAlerts.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/speciesDashboard/SpeciesBreedingsBlock.tsx` | Content-specific React screen, panel, or modal component. |
