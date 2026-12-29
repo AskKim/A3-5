@@ -1,13 +1,7 @@
-/**
- * @license
- * SPDX-License-Identifier: AGPL-3.0-or-later
- */
-
 import { Download, Plus, Printer } from 'lucide-react';
 import { makeEmptyForm } from './shared';
 import type { MileageTaxPanelHandle } from './useMileageTaxPanel';
 import { MileageTripPurpose } from '../../domain/models';
-
 export function MileageToolbar({ ctx }: { ctx: MileageTaxPanelHandle }) {
   return (
     <section className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-3">
@@ -28,7 +22,6 @@ export function MileageToolbar({ ctx }: { ctx: MileageTaxPanelHandle }) {
             </option>
           ))}
         </select>
-
         <select
           aria-label="Filter by trip purpose"
           value={ctx.purposeFilter}
@@ -43,7 +36,6 @@ export function MileageToolbar({ ctx }: { ctx: MileageTaxPanelHandle }) {
           ))}
         </select>
       </div>
-
       <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"

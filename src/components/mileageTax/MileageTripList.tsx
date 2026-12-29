@@ -1,14 +1,8 @@
-/**
- * @license
- * SPDX-License-Identifier: AGPL-3.0-or-later
- */
-
 import { Car, Edit3, Plus, Search, Trash2, X } from 'lucide-react';
 import { ConfirmDeletePrompt } from '../ConfirmDeletePrompt';
 import { makeEmptyForm, logToFormState } from './shared';
 import { computeMileageLogDeductionCents } from '../../domain/mileageTaxLog';
 import type { MileageTaxPanelHandle } from './useMileageTaxPanel';
-
 export function MileageTripList({ ctx }: { ctx: MileageTaxPanelHandle }) {
   const {
     filteredLogs,
@@ -27,7 +21,6 @@ export function MileageTripList({ ctx }: { ctx: MileageTaxPanelHandle }) {
     formatCurrencyCents,
     formatReadableDate,
   } = ctx;
-
   return (
     <section className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 sm:p-5 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -59,7 +52,6 @@ export function MileageTripList({ ctx }: { ctx: MileageTaxPanelHandle }) {
           )}
         </div>
       </div>
-
       {filteredLogs.length === 0 ? (
         <div className="rounded-xl border border-dashed border-[var(--workspace-border)] p-6 text-center space-y-2">
           <Car className="w-6 h-6 text-[var(--workspace-muted)] mx-auto" aria-hidden="true" />
@@ -90,7 +82,6 @@ export function MileageTripList({ ctx }: { ctx: MileageTaxPanelHandle }) {
               ? clientById.get(log.linkedClientId)
               : undefined;
             const deleting = deleteLock.isKeyLocked(`mile:${log.id}`);
-
             return (
               <div
                 key={log.id}
@@ -115,7 +106,6 @@ export function MileageTripList({ ctx }: { ctx: MileageTaxPanelHandle }) {
                       </span>
                     )}
                   </div>
-
                   <div className="text-[11px] text-[var(--workspace-muted)] flex flex-wrap items-center gap-x-3 gap-y-0.5 font-mono tabular-nums">
                     <span>{formatReadableDate(log.dateIso)}</span>
                     <span className="privacy-sensitive">
@@ -133,7 +123,6 @@ export function MileageTripList({ ctx }: { ctx: MileageTaxPanelHandle }) {
                       </span>
                     )}
                   </div>
-
                   {(log.vehicleLabel || linkedShow || linkedClient || log.notes) && (
                     <div className="text-[11px] text-[var(--workspace-muted)] flex flex-wrap items-center gap-x-3 gap-y-0.5">
                       {log.vehicleLabel && <span>Vehicle: {log.vehicleLabel}</span>}
@@ -143,12 +132,10 @@ export function MileageTripList({ ctx }: { ctx: MileageTaxPanelHandle }) {
                     </div>
                   )}
                 </div>
-
                 <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2 shrink-0">
                   <span className="privacy-sensitive text-sm font-bold font-mono tabular-nums text-[var(--workspace-sage)]">
                     {formatCurrencyCents(bd.deductibleCents, currencyCode)}
                   </span>
-
                   <button
                     type="button"
                     onClick={() => {
@@ -162,7 +149,6 @@ export function MileageTripList({ ctx }: { ctx: MileageTaxPanelHandle }) {
                     <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
                     Edit
                   </button>
-
                   {confirmDeleteId === log.id ? (
                     <ConfirmDeletePrompt
                       message={`Delete the trip to ${log.destination} on ${formatReadableDate(log.dateIso)}? Only this trip is removed. This cannot be undone.`}

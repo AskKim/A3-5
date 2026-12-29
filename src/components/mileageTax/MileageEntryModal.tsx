@@ -1,13 +1,8 @@
-/**
- * @license
- * SPDX-License-Identifier: AGPL-3.0-or-later
- */
-
 import { X } from 'lucide-react';
 import { DialogShell } from '../DialogShell';
-import { MileageEntryForm } from './MileageEntryForm';
+import { MileageEntryFormTop } from './MileageEntryFormTop';
+import { MileageEntryFormBottom } from './MileageEntryFormBottom';
 import type { MileageTaxPanelHandle } from './useMileageTaxPanel';
-
 export function MileageEntryModal({ ctx }: { ctx: MileageTaxPanelHandle }) {
   const { baseId, form, formError, setFormError, setModalOpen, submitLock, closeModal, submitMileageEntry } = ctx;
   return (
@@ -39,7 +34,6 @@ export function MileageEntryModal({ ctx }: { ctx: MileageTaxPanelHandle }) {
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
-
         {formError && (
           <div
             id={`${baseId}-form-error`}
@@ -49,9 +43,8 @@ export function MileageEntryModal({ ctx }: { ctx: MileageTaxPanelHandle }) {
             {formError}
           </div>
         )}
-
-        <MileageEntryForm ctx={ctx} />
-
+        <MileageEntryFormTop ctx={ctx} />
+        <MileageEntryFormBottom ctx={ctx} />
         <div className="flex justify-end gap-2 pt-1">
           <button
             type="button"
