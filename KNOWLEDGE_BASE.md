@@ -124,16 +124,16 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 1377 TypeScript/TSX/CSS files, 315,275 lines.
-- **Tests:** 1073 test files, 318,396 lines, run by Vitest.
-- **Module split:** 1476 non-test modules — 113 reusable framework modules (engine, features, reusable utils) and 1363 content-specific modules.
+- **Source files:** 1379 TypeScript/TSX/CSS files, 315,584 lines.
+- **Tests:** 1074 test files, 318,563 lines, run by Vitest.
+- **Module split:** 1478 non-test modules — 113 reusable framework modules (engine, features, reusable utils) and 1365 content-specific modules.
 - **npm scripts:** 107 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 660 | 147,568 |
-| `src/domain/` | 389 | 98,559 |
-| `src/storage/` | 108 | 26,708 |
+| `src/components/` | 661 | 147,704 |
+| `src/domain/` | 390 | 98,726 |
+| `src/storage/` | 108 | 26,714 |
 | `src/hooks/` | 130 | 23,302 |
 | `src/app/` | 67 | 10,019 |
 | `src/utils/` | 14 | 2,745 |
@@ -153,14 +153,14 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Engine foundation (`packages/engine/src/engine/`) | 62 | 4.2% |
 | Non-content features (`packages/engine/src/features/`) | 30 | 2.0% |
 | Reusable utilities (`packages/engine/src/utils/`) | 21 | 1.4% |
-| Domain engines (`src/domain/`) | 389 | 26.4% |
+| Domain engines (`src/domain/`) | 390 | 26.4% |
 | App composition (`src/app/`) | 67 | 4.5% |
 | Storage adapters (`src/storage/`) | 108 | 7.3% |
 | Native bridge (`src/native/`) | 4 | 0.3% |
 | State hooks (`src/hooks/`) | 130 | 8.8% |
-| UI screens (`src/components/`) | 660 | 44.7% |
+| UI screens (`src/components/`) | 661 | 44.7% |
 | Root entry & styles (`src/`) | 5 | 0.3% |
-| **Total** | 1476 | 100% |
+| **Total** | 1478 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
@@ -1314,8 +1314,8 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `@askkim/offline-pwa-engine` | `0.1.0-alpha.5` | 3 | Standalone React-free offline PWA engine (`@engine/*`, `@features/*`, and optional `./react/*` hooks) published on npm. |
 | `@sqlite.org/sqlite-wasm` | `3.55.0-build1` | 2 | SQLite compiled to WebAssembly with the OPFS SAH-pool VFS: the S1 pool driver, loaded only through `await import()` inside its capability-probe branch; the wasm binary is served from `public/sqlite-wasm/`, never a CDN. |
 | `fflate` | `0.8.4` | 16 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
-| `lucide-react` | `1.96.0` | 308 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
-| `react` | `19.3.1` | 489 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
+| `lucide-react` | `1.96.0` | 309 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
+| `react` | `19.3.1` | 490 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
 | `react-dom` | `19.3.1` | 6 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
 | `sql.js` | `1.17.0` | 15 | SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes. |
 | `tesseract.js` | `7.0.0` | 4 | The OCR engine for paper pedigrees and feed tags. It is loaded lazily from same-origin files in `public/ocr/`, never from a CDN (IMP-387). |
@@ -1516,10 +1516,11 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-`docs/decisions/decisions.json` holds 147 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
+`docs/decisions/decisions.json` holds 148 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
 
 | Date | Decision |
 | --- | --- |
+| 2026-12-29 | The leaked Google API key stays in the repo and in the owner row `settings-rotate-leaked-key`. We do not rotate or remove it, because Google does not let the owner delete that key ID directly and the Google Cloud project that owns the key is scheduled for deletion in a few days, which removes the key with it. |
 | 2026-12-27 | We never drop the ball on the keeper. Always tell the keeper first, and always enable an informed decision: when something can harm their records, the app says so plainly and up front, protects them from bad choices as far as it can (safety copies, confirmation, clear limits), and still lets the keeper take that choice if they really want to. A silent risk with no warning is a bug, and so is a quiet fallback that hides one. This is an overarching rule over every screen, warning, fallback and error path, not one feature. It builds on 2026-12-24-never-cause-them-data-loss and 2026-12-24-hand-the-user-their-choices. |
 | 2026-12-26 | On the new homepage, the up-down arrow controls stay small tap targets. This is an accepted accessibility override: the owner weighed keeping the arrows small against removing them and chose to keep them. Scorecards, keeper walks and tap-target checks must not raise these arrows as a defect. |
 | 2026-12-25 | Retired docs stay retired. AskKim/A3-5 keeps no walk pages, no findings pages, no evidence images, no dated report pages, no archive copies and no one-job state pages. A work chat or walk reports as text in its chat only. Images or screenshots go back only when Kim asks, and then to `AskKim/staging` under `workchat/<NAME>-<DATE>/`. `docs/agent/state/` keeps only the standing pages a real gate or rule reads. Do not re-add these folders or pages on a later job, and do not add a check or test that only guards report pages, screenshots or index rows. Git tags keep old copies; a pointer page earns nothing. The rule page is `docs/agent/rules/REPORTING_RULES.md`. All items that need human attention go into the human queue only. No other page holds an owner row. In pages a person reads, call it the human queue; do not call it the human register there. The one owner queue in code is `src/domain/humanAttentionRegister.ts`. |
@@ -1531,7 +1532,6 @@ usually a scar.
 | 2026-12-24 | The app keeps the v0.1.0-alpha.1 warm theme look: the alpha-1 derived tones (soft warm borders, muted text and terracotta text in both themes), the Appearance color pickers shown open on Settings, and a readable color picker in dark mode. Where an accessibility or contrast check fails on these alpha-1 tones, the palette wins and that check is commented out with a note naming this row. Documented exception (Kim, 2026-12-25): interactive control borders must clear 3:1, and that beats this warm-palette row for borders. Interactive borders use the contrast-clearing --workspace-control-border token (dark #8C8F87); decorative borders stay soft on --workspace-border. |
 | 2026-12-23 | While main CI is red, the Merge Train tests queue branches in FIFO order, at most 3 per pass, putting branches it already tested without clearing the red after untested ones so a branch beyond the cap gets its turn on the next pass. A branch that makes `verify:test-baseline` pass on the merged tree lands after its own gates pass; an unrelated branch stays queued with a plain held status. The main CI reader reads the completed CI run for the current main tip, never a stale or cancelled run from an older tip. |
 | 2026-12-23 | An edit to src/App.tsx, src/main.tsx or index.html must re-pin BOOT_ENTRY_LOCK_CHECKSUMS in src/domain/bootEntryLocks.ts in the same landing; a local check mirrors the boot-lock test and is not gated yet. |
-| 2026-12-23 | A change to a schema-guarded storage file must change the schema version in src/storage/webSqliteSchema.ts; a local check mirrors the CI schema-guard rule on a git range and is not gated yet. |
 
 A full list is `docs/decisions/decisions.json`, checked by `npm run verify:decisions`; the prose record behind the four original architecture decisions stays in `docs/decisions/0001…0004-*.md`.
 
