@@ -7,18 +7,18 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1357
-- **Reusable Framework (non-content-specific):** 113 (8.3%)
+- **Total Non-Test Source Modules:** 1481
+- **Reusable Framework (non-content-specific):** 113 (7.6%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 21
-- **Content-Specific Modules:** 1244 (91.7%)
-  - Domain Engines (`src/domain/`): 358
+- **Content-Specific Modules:** 1368 (92.4%)
+  - Domain Engines (`src/domain/`): 391
   - App Composition & Configs (`src/app/`): 67
   - Storage Adapters & Workers (`src/storage/`): 108
   - Native Bridge (`src/native/`): 4
-  - State Store Hook (`src/hooks/`): 129
-  - UI Screens & Modals (`src/components/`): 573
+  - State Store Hook (`src/hooks/`): 130
+  - UI Screens & Modals (`src/components/`): 663
   - Root Entry & Styles (`src/`): 5
 
 ```bash
@@ -166,9 +166,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1244)
+## 2. Content-Specific Modules (1368)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (358)
+### Domain Engines & Compatibility Facades (`src/domain/`) (391)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -179,6 +179,10 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/alerts.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/alternativeCertificates.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/animalConflicts.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/animalConflicts/breedingLitter.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/animalConflicts/concurrentEdit.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/animalConflicts/earNumberTattooCollisions.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/animalConflicts/workspaceAnalysisImport.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/animalTimeline.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/animalUsage.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/arbaBreeds.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -191,12 +195,18 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/backupArchive/photoEntries.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/backupArchive/streamingZip.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/backupArchive/types.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/backupDrillReminder.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/backupDrillStamps.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/backupIntegrity.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/backupSafetyCheck.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/backupStatus.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/backupTimestampSlug.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/backupVault.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/backupVaultMerge.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/backupVaultMerge/coldStoreBundle.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/backupVaultMerge/coldStoreBundleUnpack.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/backupVaultMerge/exportCanary.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/backupVaultMerge/restoredBundleMerge.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/batchPrint/documents.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/batchPrint/fileName.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/batchPrint/generate.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -224,6 +234,11 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/breedSpelling.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/bulkHerdUpdates.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/calendarExport.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/calendarExport/genericIcs.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/calendarExport/googleCalendar.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/calendarExport/multiSpeciesAgenda.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/calendarExport/taskIcsBuilder.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/calendarExport/taskTitlesAndDeepLinks.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/calendarFilters.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/calendarImportApply.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/calendarImportMatching.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -257,6 +272,11 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/dashboardPresets.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/dashboardQuickActions.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/dataHealthCheck.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/dataHealthCheck/animalStructureIssues.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/dataHealthCheck/recordIntegrityIssues.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/dataHealthCheck/repair.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/dataHealthCheck/report.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/dataHealthCheck/shared.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/dataHealthFixers.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/deepLinkRoutes.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/descendantTree.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -311,6 +331,12 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/imageOptimizationSpec.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importedAnimalCompleteness.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/conflictResolver.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/importers/conflictResolver/conflictResolution.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/importers/conflictResolver/conflictTypes.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/importers/conflictResolver/contradictionBuilder.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/importers/conflictResolver/pedigreeLinkSanitization.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/importers/conflictResolver/preexistingMatchIndex.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/importers/conflictResolver/sampleParentImport.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/csvColumnMapper.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/csvDateWindow.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/csvMappingRecipes.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -411,6 +437,11 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/pedigreeAnalytics.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/pedigreeAncestorCell.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/pedigreeCalculator.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/pedigreeCalculator/coiRisk.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/pedigreeCalculator/cycleAndAncestorAnalysis.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/pedigreeCalculator/pedigreeCompletenessAndHerdMap.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/pedigreeCalculator/pedigreeSlotsAndSheet.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/pedigreeCalculator/speciesCoiEvaluator.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/pedigreeDepthRules.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/pedigreeGapFinder.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/pedigreePrintStyles.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -423,6 +454,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/promptsCatalog.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/qrCardDeepLink.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/qrCode.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/quarantineSummary.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/quickJumpIndex.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/quietHours.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/readOnlySafeMode.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -480,6 +512,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/storageForecast.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/storageStress.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/styleTokens.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/subsetExport.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/suggestionsBacklog.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/supportBundle.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/supportBundleText.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -725,7 +758,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/native/pedigreeBridge/factory.ts` | App-specific native wrapper bridge adapter. |
 | `src/native/pedigreeBridge/shared.ts` | App-specific native wrapper bridge adapter. |
 
-### Content-Specific State Controller Hook (`src/hooks/`) (129)
+### Content-Specific State Controller Hook (`src/hooks/`) (130)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -786,6 +819,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/speciesBackupMigrationUnits.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/speciesDataActionUnits.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/speciesDataTypes.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/speciesSampleActionUnits.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/speciesSelectors.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/startupHydrationTypes.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/startupLanding.ts` | Content-specific application state hook. |
@@ -859,7 +893,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/workspaceStoreConcerns.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceStoreTypes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (573)
+### Content-Specific UI Screens & Modals (`src/components/`) (663)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -880,24 +914,35 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/animalEditor/AnimalEditorDetailsFields.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/animalEditor/AnimalEditorFooter.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/animalEditor/AnimalEditorGeneticsSection.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/animalEditor/AnimalEditorModalSections.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/animalEditor/AnimalEditorOffloadPrompt.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/animalEditor/AnimalEditorPhotoSection.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/animalEditor/AnimalEditorSaveFeedback.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/animalEditor/animalEditorSaveHandlers.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/animalEditor/AnimalEditorSpeciesFields.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/animalEditor/DeleteAnimalDialog.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/animalEditor/EarNumberCollisionDialog.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/animalEditor/EditorWarning.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/animalEditor/Ownership.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/animalEditor/shared.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/animalEditor/useAnimalEditorConflictState.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/animalEditor/useAnimalEditorFieldInputs.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/animalEditor/useAnimalEditorForm.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/animalEditor/useAnimalEditorGeneticsRules.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/animalEditor/useAnimalEditorModalController.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/animalEditor/useAnimalEditorModalState.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/animalEditor/useAnimalEditorModalUnits.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/animalEditor/useAnimalEditorRules.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/AnimalEditorModal.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/animalEditorModalDomainRules.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/AnimalPhotoGallery.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/animalPhotoGallery/AnimalPhotoEmptyState.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/animalPhotoGallery/AnimalPhotoLightbox.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/animalPhotoGallery/AnimalPhotoPrimaryPicker.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/animalPhotoGallery/AnimalPhotoShowcase.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/animalPhotoGallery/AnimalPhotoUploadHeader.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/animalPhotoGallery/galleryText.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/AnimalSubsetExportPanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/AsyncErrorToastHost.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/BackControl.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/backup/BackupCompareModal.tsx` | Content-specific React screen, panel, or modal component. |
@@ -952,6 +997,11 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/calendarImportWrite.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/CalendarIntegrationModals.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/CalendarScreen.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/calendarScreen/CalendarAgenda.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/calendarScreen/CalendarDayPanel.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/calendarScreen/CalendarMonthGrid.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/calendarScreen/shared.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/calendarScreen/useCalendarScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/CarrierTraitCombobox.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/client-crm/ClientCrmHeader.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/client-crm/ClientFormDialog.tsx` | Content-specific React screen, panel, or modal component. |
@@ -1029,8 +1079,19 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/DialogShell.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/economics/EconomicsHeaderBar.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/economics/EconomicsModals.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/economics/economicsModals/LedgerEntryModal.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/economics/economicsModals/ProcessingModal.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/economics/economicsModals/ProjectBookModal.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/economics/economicsModals/ReceiptLightboxModal.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/economics/economicsModals/shared.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/economics/economicsModals/useEconomicsModals.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/economics/ledgerDrafts.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/economics/LedgerTab.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/economics/ledgerTab/LedgerFilterBar.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/economics/ledgerTab/LedgerKpiCards.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/economics/ledgerTab/LedgerMargins.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/economics/ledgerTab/LedgerTable.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/economics/ledgerTab/shared.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/economics/ProcessingTab.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/economics/ProjectsTab.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/EconomicsLedgerScreen.tsx` | Content-specific React screen, panel, or modal component. |
@@ -1078,6 +1139,12 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/GettingStartedScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/GrowthAndSurvivalLab.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/GrowthAndSurvivalScreen.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/healthReference/HealthReferenceBackupReminder.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/healthReference/HealthReferencePdfFolder.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/healthReference/shared.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/healthReference/useHealthReferencePanel.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/healthReference/useHealthReferencePanelActions.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/healthReference/useHealthReferencePanelState.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/HealthReferencePanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/HealthReferencePanelPluginProps.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/HelpDocumentationModal.tsx` | Content-specific React screen, panel, or modal component. |
@@ -1102,6 +1169,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/herd/HerdBulkActionDialogs.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/herd/HerdCareJournal.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/herd/HerdCarrierFilter.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/herd/HerdDeferredDialogs.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/herd/HerdLegLightbox.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/herd/HerdListCard.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/herd/HerdModalSuspenseBoundary.tsx` | Content-specific React screen, panel, or modal component. |
@@ -1109,6 +1177,16 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/herd/HerdSaleSheetModal.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/herd/HerdSavedViewsBar.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/herd/HerdScreenView.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/herd/herdScreenView/HerdBulkActionBarSection.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/herd/herdScreenView/HerdFilterBar.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/herd/herdScreenView/HerdListCardSection.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/herd/herdScreenView/HerdListHeader.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/herd/herdScreenView/HerdOverlaysSection.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/herd/herdScreenView/HerdPendingDraftBanner.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/herd/herdScreenView/HerdProfilePanel.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/herd/herdScreenView/HerdToolbarActions.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/herd/herdScreenView/shared.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/herd/herdScreenView/useHerdScreenView.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/herd/herdScreenViewPrintImports.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/herd/herdSelectors.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/herd/LegEntryButton.tsx` | Content-specific React screen, panel, or modal component. |
@@ -1141,11 +1219,18 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/hub/hubBackupJsonActions.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/hub/hubBackupMessages.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/hub/HubBackupPanel.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/hub/HubCalendarImportSection.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/hub/hubClasses.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/hub/hubDirectorySyncTypes.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/hub/HubExternalImportsSection.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/hub/HubHeader.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/hub/hubImportActionsTypes.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/hub/hubImportsClasses.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/hub/HubImportsHeader.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/hub/HubImportsPanel.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/hub/hubImportsTypes.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/hub/HubNativeRestoreSection.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/hub/HubRestoreInspectionPanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/hub/HubSyncPanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/hub/PrintableReportsButton.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/hub/RestoreResultCard.tsx` | Content-specific React screen, panel, or modal component. |
@@ -1195,6 +1280,17 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/LinebreedingMap.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/LostAndFoundPage.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/MarkdownLite.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/mileageTax/MileageEntryFormBottom.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/mileageTax/MileageEntryFormTop.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/mileageTax/MileageEntryModal.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/mileageTax/MileageKpiCards.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/mileageTax/MileagePurposeBreakdown.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/mileageTax/MileageToolbar.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/mileageTax/MileageTripList.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/mileageTax/shared.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/mileageTax/useMileageTaxPanel.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/mileageTax/useMileageTaxPanelActions.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/mileageTax/useMileageTaxPanelState.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/MileageTaxPanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/MobileBottomNav.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/MobileBottomNavEnhanced.tsx` | Content-specific React screen, panel, or modal component. |
@@ -1245,16 +1341,35 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/print-preview/PreviewStage.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/print-preview/PreviewToolbar.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/print-preview/printPreviewTypes.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/printPreview/attempts.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/printPreview/FooterActionRow.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/printPreview/HeaderBlock.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/printPreview/PdfPrintWarningBanner.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/printPreview/PreviewStageBlock.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/printPreview/shared.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/printPreview/usePrintPreviewFileActions.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/printPreview/usePrintPreviewLogoSummary.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/printPreview/usePrintPreviewPrintStage.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/printPreview/usePrintPreviewZoom.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/PrintPreviewButton.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/printPreviewGestures.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/PrintPreviewModal.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/PromptsDirectoryScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/PwaInstallBanner.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/quickJump/Results.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/quickJump/shared.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/quickJump/useQuickJumpIndex.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/QuickJumpDialog.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/QuickJumpHost.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/ReadOnlySafeModeBanner.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/RecordField.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/ReportsScreen.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/reportsScreen/EmptyStates.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/reportsScreen/ReportsDirectory.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/reportsScreen/ReportsPreview.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/reportsScreen/ReportTable.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/reportsScreen/shared.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/reportsScreen/useReportsScreen.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/RouteHeading.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/routes/admin.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/routes/bench.tsx` | Content-specific React screen, panel, or modal component. |
@@ -1335,6 +1450,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/shows/ShowsTransferCard.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/ShowsScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/SimulateErrorsPage.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/speciesDashboard/BackupDrillReminderStrip.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/speciesDashboard/CageOccupantChips.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/speciesDashboard/CageOccupantChipsPluginProps.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/speciesDashboard/CagesNewCageForm.tsx` | Content-specific React screen, panel, or modal component. |
@@ -1385,6 +1501,11 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/speciesHubBlocks/shared.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/speciesHubBlocks/tasksBlock.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/SpeciesMemoScreen.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/speciesMigration/FooterActions.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/speciesMigration/MigrationPreview.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/speciesMigration/shared.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/speciesMigration/TargetSpeciesPicker.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/speciesMigration/useSpeciesMigration.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/SpeciesMigrationModal.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/storageStress/classNames.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/storageStress/ClearedPanel.tsx` | Content-specific React screen, panel, or modal component. |
@@ -1431,6 +1552,9 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/Watermark.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/WeightUnitSelect.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/WelcomeBackPanel.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/wipedStorageRecovery/sections.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/wipedStorageRecovery/shared.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/wipedStorageRecovery/useWipedStorageRecovery.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/WipedStorageRecoveryModal.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/WithdrawalPoster.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/WithdrawalPosterPluginProps.ts` | Content-specific React screen, panel, or modal component. |
