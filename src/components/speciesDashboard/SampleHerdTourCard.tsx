@@ -34,7 +34,7 @@ export interface SampleTourStep {
   route?: WorkspaceRoute;
 }
 
-export const ALL_SAMPLE_TOUR_STEPS: readonly SampleTourStep[] = [
+const ALL_SAMPLE_TOUR_STEPS: readonly SampleTourStep[] = [
   {
     id: 'herd',
     title: 'Meet your sample animals',
@@ -70,7 +70,7 @@ export function filterActiveSampleTourSteps(
   return ALL_SAMPLE_TOUR_STEPS.filter((step) => !step.route || isRouteEnabled(step.route));
 }
 
-export function loadSampleTourState(): SampleTourState {
+function loadSampleTourState(): SampleTourState {
   try {
     if (typeof localStorage === 'undefined') return { dismissed: false, step: 0 };
     const raw = localStorage.getItem(SAMPLE_TOUR_STORAGE_KEY);
@@ -88,7 +88,7 @@ export function loadSampleTourState(): SampleTourState {
   }
 }
 
-export function saveSampleTourState(state: SampleTourState): void {
+function saveSampleTourState(state: SampleTourState): void {
   try {
     if (typeof localStorage === 'undefined') return;
     localStorage.setItem(SAMPLE_TOUR_STORAGE_KEY, JSON.stringify(state));

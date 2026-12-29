@@ -21,7 +21,7 @@ export type DashboardQuickActionRouteId =
   | 'calendar';
 
 export const DASHBOARD_QUICK_ACTIONS_STORAGE_KEY = 'pedigree.dashboardQuickActions.v1';
-export const MAX_QUICK_ACTIONS = 4;
+const MAX_QUICK_ACTIONS = 4;
 
 export type DashboardQuickActionId =
   | 'bench'
