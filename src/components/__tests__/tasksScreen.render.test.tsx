@@ -651,7 +651,9 @@ describe('Tasks screen', () => {
     fireEvent.submit(screen.getByLabelText('Task title').closest('form') as HTMLFormElement);
 
     const alert = screen.getByRole('alert');
-    expect(alert.textContent).toBe('Task title is required.');
+    expect(alert.textContent).toBe(
+      'Task title is required. Type a title in the Task title box, then press Save Task.'
+    );
     const titleInput = screen.getByLabelText('Task title');
     expect(titleInput.getAttribute('aria-invalid')).toBe('true');
     expect(titleInput.getAttribute('aria-describedby')).toBe('err');

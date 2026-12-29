@@ -824,7 +824,7 @@ describe('UnifiedBackupVaultPanel', () => {
     const onDeleteRollingBackup = vi.fn(async () => undefined);
     renderPanel({ rollingBackups: [makeRollingBackup()], onDeleteRollingBackup });
 
-    fireEvent.click(screen.getByRole('button', { name: /Delete IndexedDB Backup Copy/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Delete Backup Copy/i }));
     fireEvent.click(screen.getByRole('button', { name: 'Yes, delete' }));
     await waitFor(() => expect(onDeleteRollingBackup).toHaveBeenCalledWith('rolling-1'));
   });

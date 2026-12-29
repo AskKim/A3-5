@@ -870,7 +870,7 @@ describe('restore preview and commit', () => {
 
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toBe(
-      '"evans-pedigree.htm" is an Evans .HTM pedigree chart, not an app backup. The .HTM reader is not built yet. Nothing in your records was changed.'
+      '"evans-pedigree.htm" is an Evans .HTM pedigree chart, not an app backup. The .HTM reader is not built yet. Pick a .JSON, .ZIP or .SQLITE backup instead. Nothing in your records was changed.'
     );
     expect(alert.textContent).not.toMatch(/could not be read as a backup|Try that file again/);
     expect(onImportJson).not.toHaveBeenCalled();

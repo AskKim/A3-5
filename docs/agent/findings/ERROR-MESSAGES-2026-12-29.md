@@ -46,7 +46,8 @@ it is not a plain sentence with a way out: **why = no**, or **next = no and way 
    Action: enter name, ear `TST-1`, birth date `12/31/2027`, press `Save Rabbit`. Exact words:
    `Birth date cannot be in the future.` Why plain: **yes**. Next: **no**; nothing says to pick
    today or an earlier date. Way out: **nothing** (the dialog stays open on the birth date field).
-   Gap? **Yes** — missing next step.
+   Gap? **Yes** — missing next step. **Fixed 2026-12-29:** new words `Birth date cannot be in the
+   future. Pick today or an earlier date.`
 
 5. **[bd151a65 / index-B6Bc9c9V.js] Herd — Add Rabbit, child born before its sire.**
    Action: pick sample sire `Copper Creek Firestorm` and birth date `01/01/2020`, press `Save
@@ -98,7 +99,8 @@ it is not a plain sentence with a way out: **why = no**, or **next = no and way 
 13. **[bd151a65 / index-B6Bc9c9V.js] Tasks — Add Task, missing title.**
     Action: press `Save Task` with an empty title. Exact words: `Task title is required.` Why
     plain: **yes**. Next: **no**; nothing says to type a title (the field label is `Task title`).
-    Way out: **nothing**. Gap? **Yes** — missing next step.
+    Way out: **nothing**. Gap? **Yes** — missing next step. **Fixed 2026-12-29:** new words `Task
+    title is required. Type a title in the Task title box, then press Save Task.`
 
 14. **[bd151a65 / index-B6Bc9c9V.js] Tasks — Clear outdated and overdue tasks.**
     Action: press `Clear outdated and overdue tasks` with one overdue task present. Exact words:
@@ -134,8 +136,9 @@ it is not a plain sentence with a way out: **why = no**, or **next = no and way 
     alive.**
     Action: Born (kits) 4, Weaned (kits) 5, press `Save kindling outcome`. Exact words: `More kit
     are weaned or died than were born alive. Lower Weaned or Died to fit Born alive.` Why plain:
-    **yes** (meaning is clear; grammar is wrong: `More kit are`). Next: **yes**. Way out:
-    **nothing** (change the count fields). Gap? No; one-sentence wording fix.
+    **yes** (meaning is clear; grammar is wrong: `More kit are`). Next: **yes**.     Way out: **nothing** (change the count fields). Gap? No; one-sentence wording fix. **Fixed
+    2026-12-29:** typo corrected to `More kits are weaned or died than were born alive. Lower
+    Weaned or Died to fit Born alive.`
 
 20. **[bd151a65 / index-B6Bc9c9V.js] Breeding — Update Kindling, weaning before kindling.**
     Action: Weaning Date `2026-11-20` with kindling date `2026-12-01`, press `Save kindling
@@ -236,7 +239,9 @@ it is not a plain sentence with a way out: **why = no**, or **next = no and way 
     Action: choose `pedigree.htm`. Exact words: `"pedigree.htm" is an Evans .HTM pedigree chart, not
     an app backup. The .HTM reader is not built yet. Nothing in your records was changed.` Why
     plain: **yes**. Next: **no**; nothing says to use 2B or pick another file. Way out: **nothing**.
-    Gap? **Yes** — missing next step.
+    Gap? **Yes** — missing next step. **Fixed 2026-12-29:** new words `"pedigree.htm" is an Evans
+    .HTM pedigree chart, not an app backup. The .HTM reader is not built yet. Pick a .JSON, .ZIP or
+    .SQLITE backup instead. Nothing in your records was changed.`
 
 37. **[bd151a65 / index-B6Bc9c9V.js] Import/Export — Restore backup file, Evans .XPEDX file.**
     Action: choose `chart.xpedx`. Exact words: `"chart.xpedx" is an Evans .XPEDX pedigree file, not
@@ -280,13 +285,16 @@ it is not a plain sentence with a way out: **why = no**, or **next = no and way 
     Action: choose `corrupt-copy.zip` in `Downloaded Backup Copy file`. Exact words: `File
     "corrupt-copy.zip" is not a valid Backup Copy .ZIP file. Nothing in your records were changed.`
     Why plain: **yes**. Next: **no**; nothing says to pick another copy or try again. Way out:
-    **nothing**. Gap? **Yes** — missing next step.
+    **nothing**. Gap? **Yes** — missing next step. **Fixed 2026-12-29:** new words `File
+    "corrupt-copy.zip" is not a valid Backup Copy .ZIP file. Pick another Backup Copy .ZIP file with
+    Open Backup Copy from Device. Nothing in your records were changed.`
 
 44. **[bd151a65 / index-B6Bc9c9V.js] Import/Export — Single-Animal Transfer Packet, wrong JSON.**
     Action: choose `bad-transfer.json` containing `{"foo":1}`. Exact words: `This file is not a Free
     Pedigree transfer packet.` Why plain: **yes**. Next: **no**; nothing says to pick a transfer
     packet or clear the file. Way out: **nothing** (the `Clear` button removes it). Gap? **Yes** —
-    missing next step.
+    missing next step. **Fixed 2026-12-29:** new words `This file is not a Free Pedigree transfer
+    packet. Press Clear, then choose a .pedigree-transfer.json file.`
 
 45. **[bd151a65 / index-B6Bc9c9V.js] Import/Export — Calendar file import, not a calendar export.**
     Action: choose `bad-calendar.ics` containing plain text in `Review a Calendar (.ICS) File`.
@@ -298,10 +306,11 @@ it is not a plain sentence with a way out: **why = no**, or **next = no and way 
 - Numbered rows: **45**.
 - Rows not a plain sentence with a way out (gaps): **5** — row 4 (future birth date), row 13 (task
   title required), row 36 (restore picker .HTM chart), row 43 (damaged Backup Copy .ZIP), row 44
-  (wrong transfer packet).
+  (wrong transfer packet). **All five fixed 2026-12-29**; see the Fixed note in each row.
 - One-sentence wording fix named, not a gap: row 19 (`More kit are weaned or died...` should be
-  `More kits are weaned or died...`, one word).
-- No app code changed. No message fixed.
+  `More kits are weaned or died...`, one word). **Fixed 2026-12-29.**
+- The original walk changed no app code. The 2026-12-29 message-only fix changed only those six
+  message strings and their matching test expectations.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
