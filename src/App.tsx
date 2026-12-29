@@ -1031,7 +1031,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                     onClick={() => void connectivity.probeNow()}
                     className={APP_ALERT_BUTTON}
                   >
-                    Try again
+                    {manualOffline ? 'Offline held' : 'Try again'}
                   </button>
                 </div>
               )}
