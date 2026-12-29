@@ -18,6 +18,7 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { PreRestoreArchiveInspection } from '../../domain/archiveInspector';
+import type { ImportSummaryLine } from '../../domain/importedAnimalCompleteness';
 import { EncryptedPayloadEnvelope } from '../../domain/encryptedExport';
 import {
   normalizePedigreeGenerationDepth,
@@ -90,7 +91,7 @@ export function useImportExportHubScreenState(
   const [importFeedback, setImportFeedback] = useState<string | null>(null);
   // The restore's own summary. It lives here, not in the import panel, so the panel can unmount
   // without taking the keeper's words with it.
-  const [restoreResultLines, setRestoreResultLines] = useState<string[] | null>(null);
+  const [restoreResultLines, setRestoreResultLines] = useState<ImportSummaryLine[] | null>(null);
   const [restoreDraft, setRestoreDraft] = useState<RestoreDraft | null>(() => readRestoreDraft());
   const discardRestoreDraft = () => {
     clearRestoreDraft();

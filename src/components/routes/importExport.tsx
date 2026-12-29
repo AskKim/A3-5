@@ -80,6 +80,10 @@ export const importExportRoute = {
               navigateToSettings: () => navigate('settings'),
               navigateToReports: () => navigate('reports'),
             })}
+            onOpen={(animalId) => {
+              store.setSelectedAnimalId(animalId);
+              navigate('herd');
+            }}
           />
         </SyncStateSliceProvider>
       </VaultSliceProvider>

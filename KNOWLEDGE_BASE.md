@@ -124,17 +124,17 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 1408 TypeScript/TSX/CSS files, 318,754 lines.
+- **Source files:** 1408 TypeScript/TSX/CSS files, 318,818 lines.
 - **Tests:** 1083 test files, 319,999 lines, run by Vitest.
 - **Module split:** 1507 non-test modules — 113 reusable framework modules (engine, features, reusable utils) and 1394 content-specific modules.
 - **npm scripts:** 108 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 681 | 149,532 |
-| `src/domain/` | 399 | 99,931 |
+| `src/components/` | 681 | 149,556 |
+| `src/domain/` | 399 | 99,968 |
 | `src/storage/` | 108 | 26,787 |
-| `src/hooks/` | 130 | 23,313 |
+| `src/hooks/` | 130 | 23,316 |
 | `src/app/` | 67 | 10,046 |
 | `src/utils/` | 14 | 2,745 |
 | `src/index.css/` | 1 | 2,336 |
@@ -245,7 +245,7 @@ A route that is not deep-linkable is reachable by in-app navigation only: a `?ro
 | `memo` | Memo Pad | yes | active | `src/components/routes/memo.tsx` | 50 |
 | `journal` | Personal Journal | yes | hidden | `src/components/routes/journal.tsx` | 37 |
 | `judge` | Judge's Notebook | no | hidden | `src/components/routes/judge.tsx` | 40 |
-| `importExport` | Import/Export | yes | active | `src/components/routes/importExport.tsx` | 89 |
+| `importExport` | Import/Export | yes | active | `src/components/routes/importExport.tsx` | 93 |
 | `settings` | Settings | yes | shell | `src/components/routes/settings.tsx` | 32 |
 | `development` | Development | yes | active | `src/components/routes/development.tsx` | 31 |
 | `prompts` | Prompts Directory | no | active | `src/components/routes/prompts.tsx` | 36 |
