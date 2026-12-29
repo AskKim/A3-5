@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-29 09:57 CST — dana
+
+- Did: Lowered keeper precacheKiB ceiling in scripts/chunk-budget.json from 4689 to 4688 KiB at Kim's word (2026-12-29). The 1 KiB raised on 2026-12-28 for the iOS missing-storage-bridge warning is no longer needed after PRECACHE-DEDUP-1 freed about 318 KiB; keeper build measures about 4,378 KiB, well under 4688 KiB. Field changed: scripts/chunk-budget.json precacheKiB 4689 -> 4688 (keeper block only); precacheKiBReason sentence appended. HUMAN_QUEUE.md and src/domain/humanAttentionRegister.data.json evidence anchors updated from 4689 to 4688 to keep verify:human-register green. No other budget file, gate, workflow, AGENTS.md, prompt or src/App.tsx change. Checks: npm run build PASS (keeper precache 100 entries / 4643 KiB, under 4688); npm run verify:chunks PASS (102 chunks, 573 edges, 0 cycles, precache 100 entries / 4643 KiB, boot 16 chunks / 1187 KiB); npm run verify:bundle-budget PASS both directions (keeper 4643 KiB under 4688, dev preview 4995 KiB under 5022); npm run verify:gates PASS (34 gates). Landed merge SHA 67e9782bf.
+- Ref: Keeper precache ceiling back to 4688 KiB
+- Do not repeat: nothing
+
 ### 2026-12-29 09:29 CST — dana
 
 - Did: R10(b) second pass on HealthReferencePanel parts: split the three over-300 parts into under-300 files under src/components/healthReference/. Host HealthReferencePanel.tsx 269 lines / 9654 B. New files: useHealthReferencePanelActionsFolder.ts (278 / 9808), useHealthReferencePanelActionsWiki.ts (165 / 6332), composer useHealthReferencePanelActions.ts (18 / 713); HealthReferencePdfFolder.tsx (224 / 9783), HealthReferencePdfList.tsx (148 / 6710); useHealthReferencePanelState.ts (264 / 8824), healthReferencePanelStateType.ts (87 / 4036). Plus existing HealthReferenceBackupReminder.tsx (91 / 3855), shared.ts (20 / 580), useHealthReferencePanel.ts (14 / 545). Total 60840 B vs 65000 B cap (under by 4160 B); every file under 300 lines. Export path and props unchanged. No behavior change; data-testids kept. Checks: tsc, 4 health reference render test files (49 tests), verify:gates, build, verify:chunks, verify:bundle-budget, verify:a11y-targets, verify:silent-catches, verify:modules, verify:landing-tree PASS. Landed merge SHA 6a4218a03.
