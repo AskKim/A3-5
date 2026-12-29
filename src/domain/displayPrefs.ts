@@ -25,7 +25,7 @@ export interface DisplayAccessibilityPrefs {
 }
 
 /** Combined display preferences: readability options plus Privacy Blur. */
-interface DisplayPrefs extends DisplayAccessibilityPrefs {
+export interface DisplayPrefs extends DisplayAccessibilityPrefs {
   readonly privacyBlur: boolean;
 }
 
@@ -162,8 +162,8 @@ export function saveDisplayPrefs(patch: Partial<DisplayPrefs>): DisplayPrefs {
   return next;
 }
 
-export function applyPrivacyBlurToDocument(enabled: boolean): void {
-  const root = (globalThis as unknown as { document?: { documentElement?: Element } }).document?.documentElement;
+export function applyPrivacyBlurToDocument(enabled: boolean, doc?: Document): void {
+  const root = (doc ?? (globalThis as unknown as { document?: Document }).document)?.documentElement;
   if (!root) return;
   enabled ? root.setAttribute('data-privacy-blur', 'true') : root.removeAttribute('data-privacy-blur');
 }

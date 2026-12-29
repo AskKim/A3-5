@@ -15,11 +15,7 @@ import {
   type TextScalePreset,
 } from '../../domain/displayPrefs';
 import { lowContrastThemePairs, WARM_THEME_PRESETS } from '../../domain/themePalette';
-import {
-  applyPrivacyBlurToDocument,
-  loadDisplayPrefs,
-  saveDisplayPrefs,
-} from '../../domain/displayPrefs';
+import { applyPrivacyBlurToDocument } from '../../domain/displayPrefs';
 import {
   DISPLAY_PREFS_CHANGE_EVENT,
   getScopedDisplayPrefsStorageKey,
@@ -55,7 +51,7 @@ export function AppearanceSection(props: AppearanceSectionProps) {
   const [displayAnnouncement, setDisplayAnnouncement] = useState('');
   const [blockedThemeKey, setBlockedThemeKey] = useState<string | null>(null);
   const privacySwitchId = baseId + '-pb';
-  const [privacyBlur, setPrivacyBlur] = useState(() => loadDisplayPrefs().privacyBlur);
+  const [privacyBlur, setPrivacyBlur] = useState(() => readDisplayPrefs().privacyBlur);
   const lastThemeActionRef = useRef<{ key: string; at: number } | null>(null);
   const themeBlockTimerRef = useRef<number | null>(null);
   const scaleRadioRefs = useRef<Array<HTMLButtonElement | null>>([]);
@@ -67,14 +63,15 @@ export function AppearanceSection(props: AppearanceSectionProps) {
   }, [privacyBlur]);
 
   const handleTogglePrivacyBlur = () => {
-    const next = !privacyBlur;
-    setPrivacyBlur(next);
-    saveDisplayPrefs({ privacyBlur: next });
+    const next = updateDisplayPrefs({ privacyBlur: !privacyBlur });
+    setPrivacyBlur(next.privacyBlur);
   };
 
   useEffect(() => {
     const syncFromStorage = () => {
-      setDisplayPrefs(readDisplayPrefs());
+      const prefs = readDisplayPrefs();
+      setDisplayPrefs(prefs);
+      setPrivacyBlur(prefs.privacyBlur);
     };
     const prefsKey = getScopedDisplayPrefsStorageKey();
     const handleStorage = (event: StorageEvent) => {

@@ -19,9 +19,11 @@ import {
   DEFAULT_DISPLAY_PREFS,
   DISPLAY_PREFS_STORAGE_KEY,
   TEXT_SCALE_MULTIPLIERS,
+  applyPrivacyBlurToDocument,
   normalizeDisplayPrefs,
   parseDisplayPrefsJson,
   type DisplayAccessibilityPrefs,
+  type DisplayPrefs,
 } from '../domain/displayPrefs';
 import { scopeStorageKey } from './storageNamespace';
 
@@ -34,7 +36,7 @@ export function getScopedDisplayPrefsStorageKey(): string {
 }
 
 /** Reads saved display preferences from `localStorage`, falling back silently to defaults. */
-export function readDisplayPrefs(): DisplayAccessibilityPrefs {
+export function readDisplayPrefs(): DisplayPrefs {
   try {
     if (typeof window === 'undefined' || !window.localStorage) {
       return { ...DEFAULT_DISPLAY_PREFS };
@@ -47,7 +49,9 @@ export function readDisplayPrefs(): DisplayAccessibilityPrefs {
 }
 
 /** Persists normalized display preferences to `localStorage`. Never throws. */
-export function writeDisplayPrefs(prefs: DisplayAccessibilityPrefs): DisplayAccessibilityPrefs {
+export function writeDisplayPrefs(
+  prefs: DisplayAccessibilityPrefs & { privacyBlur?: boolean }
+): DisplayPrefs {
   const normalized = normalizeDisplayPrefs(prefs);
   try {
     if (typeof window !== 'undefined' && window.localStorage) {
@@ -64,14 +68,15 @@ export function writeDisplayPrefs(prefs: DisplayAccessibilityPrefs): DisplayAcce
  * When `barnSunlight` is ON, also updates the `theme-color` meta to white paper.
  */
 export function applyDisplayPrefsToDocument(
-  prefs: DisplayAccessibilityPrefs,
+  prefs: DisplayAccessibilityPrefs & { privacyBlur?: boolean },
   doc: Document = document
-): DisplayAccessibilityPrefs {
+): DisplayPrefs {
   const normalized = normalizeDisplayPrefs(prefs);
   const root = doc.documentElement;
   root.style.setProperty('--app-text-scale', String(TEXT_SCALE_MULTIPLIERS[normalized.textScale]));
   root.dataset.contrast = normalized.barnSunlight ? 'sunlight' : 'default';
   root.dataset.calm = normalized.calmInterface ? 'on' : 'off';
+  applyPrivacyBlurToDocument(normalized.privacyBlur, doc);
 
   if (normalized.barnSunlight && doc.head) {
     const meta = doc.head.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
@@ -87,13 +92,14 @@ export function applyDisplayPrefsToDocument(
  * and notifies same-tab listeners.
  */
 export function updateDisplayPrefs(
-  patch: Partial<DisplayAccessibilityPrefs>
-): DisplayAccessibilityPrefs {
+  patch: Partial<DisplayPrefs>
+): DisplayPrefs {
   const current = readDisplayPrefs();
   const next = writeDisplayPrefs({
     textScale: patch.textScale ?? current.textScale,
     barnSunlight: patch.barnSunlight ?? current.barnSunlight,
     calmInterface: patch.calmInterface ?? current.calmInterface,
+    privacyBlur: patch.privacyBlur ?? current.privacyBlur,
   });
   if (typeof document !== 'undefined') {
     applyDisplayPrefsToDocument(next, document);
