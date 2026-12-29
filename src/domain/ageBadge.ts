@@ -15,21 +15,21 @@
 type AgeStageHint = 'nestbox' | 'junior' | 'adult' | 'senior';
 
 /** Displayable age badge with both compact visual text and spoken screen-reader label. */
-export interface BreederAgeBadge {
+interface BreederAgeBadge {
   shortLabel: string;
   spokenLabel: string;
   stageHint?: AgeStageHint;
 }
 
 /** Optional species-specific age thresholds for stage-hint classification. */
-export interface AgeStageThresholds {
+interface AgeStageThresholds {
   nestboxMaxDays?: number;
   juniorMaxDays?: number;
   seniorMinYears?: number;
 }
 
 /** Optional formatting settings for `formatBreederAgeBadge`. */
-export interface BreederAgeBadgeOptions {
+interface BreederAgeBadgeOptions {
   estimated?: boolean;
   speciesThresholds?: AgeStageThresholds;
 }
@@ -151,7 +151,7 @@ export function formatBreederAgeBadge(
 }
 
 /** Minimal animal shape needed to resolve a live or deceased-frozen age badge. */
-export interface AgeBadgeAnimalLike {
+interface AgeBadgeAnimalLike {
   birthDateIso?: string | null;
   status?: string;
   deceasedDateIso?: string | null;

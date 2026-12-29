@@ -22,9 +22,9 @@
 
 import { WorkspaceSnapshot } from '../models';
 
-export type HealthIssueSeverity = 'warn' | 'error';
+type HealthIssueSeverity = 'warn' | 'error';
 
-export type HealthIssueCode =
+type HealthIssueCode =
   | 'ORPHANED_SPECIES'
   | 'DUPLICATE_SPECIES_PROFILE'
   | 'DANGLING_PARENT_LINK'
