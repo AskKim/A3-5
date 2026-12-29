@@ -743,6 +743,76 @@ describe('ExternalImporterPanel', () => {
     expect(snapshot.animals.length).toBe(herdCountBefore);
   });
 
+  it('SHAPE-24-RENAMED-JSON-2B-UNREFUSED-1: a PNG renamed .json refuses in the 2B preview and leaves the herd unchanged', async () => {
+    const snapshot = cloneSampleSnapshot();
+    const herdCountBefore = snapshot.animals.length;
+    const pngBytes = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]);
+    parseExternalImportMock.mockImplementation(async (_id, inputs, existing, options) =>
+      UniversalPedigreeImporter.parse(inputs, existing, options)
+    );
+    const { container, onCommitImport } = renderPanel({ snapshot });
+    const callsBefore = parseExternalImportMock.mock.calls.length;
+
+    fireEvent.change(container.querySelector('input[type="file"]') as HTMLInputElement, {
+      target: {
+        files: [new File([pngBytes], 'photo-renamed.json', { type: 'application/json' })],
+      },
+    });
+
+    await waitFor(() =>
+      expect(parseExternalImportMock.mock.calls.length).toBeGreaterThan(callsBefore)
+    );
+    const result = parseExternalImportMock.mock.results.at(-1);
+    expect(result?.type).toBe('return');
+    await act(async () => {
+      await expect(result?.value).rejects.toThrow(/Unsupported binary file renamed/);
+    });
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toBe(
+      `"photo-renamed.json" is not a JSON file: it is another type. Nothing changed. Pick CSV, JSON, ZIP.`
+    );
+    expect(screen.queryByRole('button', { name: /Merge/i })).toBeNull();
+    expect(screen.queryByText(/Skipped unsupported file/i)).toBeNull();
+    expect(onCommitImport).not.toHaveBeenCalled();
+    expect(snapshot.animals.length).toBe(herdCountBefore);
+  });
+
+  it('SHAPE-24-RENAMED-ZIP-2B-UNCLEAR-1: a text file renamed .zip refuses with a plain ZIP sentence and leaves the herd unchanged', async () => {
+    const snapshot = cloneSampleSnapshot();
+    const herdCountBefore = snapshot.animals.length;
+    parseExternalImportMock.mockImplementation(async (_id, inputs, existing, options) =>
+      UniversalPedigreeImporter.parse(inputs, existing, options)
+    );
+    const { container, onCommitImport } = renderPanel({ snapshot });
+    const callsBefore = parseExternalImportMock.mock.calls.length;
+
+    fireEvent.change(container.querySelector('input[type="file"]') as HTMLInputElement, {
+      target: {
+        files: [
+          new File(['This is a plain text note, not a ZIP archive.\n'], 'notes-renamed.zip', {
+            type: 'application/zip',
+          }),
+        ],
+      },
+    });
+
+    await waitFor(() =>
+      expect(parseExternalImportMock.mock.calls.length).toBeGreaterThan(callsBefore)
+    );
+    const result = parseExternalImportMock.mock.results.at(-1);
+    expect(result?.type).toBe('return');
+    await act(async () => {
+      await expect(result?.value).rejects.toThrow(/Could not open ZIP archive/);
+    });
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toBe(
+      `"notes-renamed.zip" is not a ZIP file: it does not open as ZIP. Nothing changed. Pick CSV, JSON, ZIP.`
+    );
+    expect(screen.queryByRole('button', { name: /Merge/i })).toBeNull();
+    expect(onCommitImport).not.toHaveBeenCalled();
+    expect(snapshot.animals.length).toBe(herdCountBefore);
+  });
+
   it('surfaces an off-thread parse failure instead of offering a merge', async () => {
     parseExternalImportMock.mockRejectedValue(new Error('Unreadable spreadsheet table'));
     const { container } = renderPanel();
