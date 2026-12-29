@@ -207,6 +207,9 @@ jobs:
       - name: Verify every framework import has a package export
         run: npm run verify:framework-manifest
 
+      - name: Verify extracted plugin npm packages match pinned versions and manifests
+        run: npm run verify:plugin-packages
+
       - name: Verify the decision ledger, its gates and its on-disk invariants
         run: npm run verify:decisions
 

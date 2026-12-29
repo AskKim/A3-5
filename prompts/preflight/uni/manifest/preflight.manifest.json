@@ -357,7 +357,8 @@
       "verify:dev-preview-admin": "Runs as part of verify:gates on every landing, which the merge train always runs. The preflight launcher does not run it a second time because it would rebuild the dev-preview bundle for the same answer.",
       "verify:hidden-boot": "Build-only: it needs the keeper build, and it runs where landings happen — the CI build job after verify:chunks — so no preflight step pays for a second build.",
       "audit:docs": "Documentation drift audit restored on 2026-12-26 as a manual check (not in scripts/gates.json or CI); no preflight step runs it, so it is listed here with its reason.",
-      "verify:live-docs": "Live-docs allowlist check restored on 2026-12-26 as a manual check (not in scripts/gates.json or CI); no preflight step runs it, so it is listed here with its reason."
+      "verify:live-docs": "Live-docs allowlist check restored on 2026-12-26 as a manual check (not in scripts/gates.json or CI); no preflight step runs it, so it is listed here with its reason.",
+      "verify:plugin-packages": "Runs in .github/workflows/ci.yml right after verify:framework-manifest to verify exact pinned @askkim/* plugin npm versions and compiled PLUGIN_MANIFEST exports; preflight steps do not duplicate that package check."
     }
   }
 }

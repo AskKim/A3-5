@@ -65,6 +65,14 @@ const CHAPTERS = [
  */
 const DEPENDENCY_PURPOSE: Readonly<Record<string, string>> = {
   '@askkim/offline-pwa-engine': 'Standalone React-free offline PWA engine (`@engine/*`, `@features/*`, and optional `./react/*` hooks) published on npm.',
+  '@askkim/pedigree-admin': 'Extracted `admin` cluster plugin package (`AdminScreen`, Prompts, Suggestions, Hide Module Helper, Workflows, Storage Stress), pinned exact on npm.',
+  '@askkim/health-reference': 'Extracted route-less `healthReference` plugin package (vet PDF folder pointer, health wikis, backup reminder), pinned exact on npm.',
+  '@askkim/binder': 'Extracted route-less `binder` plugin package (printable binder options, divider tabs, ink-saver controls), pinned exact on npm.',
+  '@askkim/qr-codes': 'Extracted route-less `qr-codes` plugin package (QR scanner modal, deep-link parser, thermal barn card), pinned exact on npm.',
+  '@askkim/youth-4h-books': 'Extracted route-less `youth-4h-books` plugin package (4-H youth project book contract and helpers), pinned exact on npm.',
+  '@askkim/youth-ffa-books': 'Extracted route-less `youth-ffa-books` plugin package (FFA youth project book contract and helpers), pinned exact on npm.',
+  '@askkim/wool': 'Extracted route-less `wool` plugin package (wool/fiber harvest panel and IAGARB scorecard), pinned exact on npm.',
+  '@askkim/cages': 'Extracted route-less `cages` plugin package (facility pen board, occupant chips, new-cage form, cage editor field), pinned exact on npm.',
   '@tailwindcss/vite': 'Tailwind CSS v4 as a Vite plugin: the utility classes every screen uses, with no PostCSS config to maintain.',
   '@vitejs/plugin-react': 'JSX transform and the React refresh runtime for `npm run dev`; production builds use the same transform.',
   oxlint: 'Fast JS/TS/React linter (`npm run lint:code`, `.oxlintrc.json`) compatible with TypeScript 7.0.2 without requiring the TS compiler JS parser API.',
