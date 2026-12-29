@@ -127,7 +127,7 @@ claim to be current.
 - **Source files:** 1377 TypeScript/TSX/CSS files, 315,653 lines.
 - **Tests:** 1074 test files, 318,563 lines, run by Vitest.
 - **Module split:** 1476 non-test modules — 113 reusable framework modules (engine, features, reusable utils) and 1363 content-specific modules.
-- **npm scripts:** 107 declared in `package.json`.
+- **npm scripts:** 108 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
@@ -1122,7 +1122,7 @@ measured 109–265 s on Freebuff / ~200 s on CI) runs in GitHub Actions (`.githu
 
 **The gate chain (generated).**
 
-`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently runs 33 commands:
+`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently runs 34 commands:
 
 - `npm run lint`
 - `npm run lint:code`
@@ -1154,6 +1154,7 @@ measured 109–265 s on Freebuff / ~200 s on CI) runs in GitHub Actions (`.githu
 - `npm run verify:memory`
 - `npm run verify:team-copy-drift`
 - `npm run verify:landing-tree`
+- `npm run verify:secret-scan`
 - `npm run verify:pages-publication`
 - `npm run verify:decisions`
 - `npm run verify:audit-budget`
@@ -1162,11 +1163,11 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 **All npm scripts (generated).**
 
-107 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+108 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
-**Verification gates (51)**
+**Verification gates (52)**
 
 | Script | Command |
 | --- | --- |
@@ -1212,6 +1213,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:silent-catches` | `tsx scripts/verify-silent-catches.ts` |
 | `npm run verify:memory` | `tsx scripts/verify-memory-budget.ts` |
 | `npm run verify:landing-tree` | `tsx scripts/verify-landing-tree.ts` |
+| `npm run verify:secret-scan` | `tsx scripts/verify-secret-scan.ts` |
 | `npm run verify:coverage` | `tsx scripts/coverage-scope.ts` |
 | `npm run verify:site-identity` | `tsx scripts/verify-site-identity.ts` |
 | `npm run verify:indexability` | `tsx scripts/verify-indexability.ts` |
