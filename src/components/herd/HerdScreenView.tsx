@@ -62,7 +62,7 @@ type BreedState = ReturnType<typeof import('./useHerdBreedFilters').useHerdBreed
 type FilterState = ReturnType<typeof import('./useHerdFilterState').useHerdFilterState>;
 type HerdActions = ReturnType<typeof import('../herdScreenStoreProps').bindHerdScreenActions>;
 
-export interface HerdScreenExtras {
+interface HerdScreenExtras {
   herdViewsScope: string;
   missingPhotoOnly: FilterState['missingPhotoOnly'];
   setMissingPhotoOnly: FilterState['setMissingPhotoOnly'];
