@@ -1,8 +1,3 @@
-/**
- * @license
- * SPDX-License-Identifier: AGPL-3.0-or-later
- */
-
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 import {
   WorkspaceSettings,
@@ -11,9 +6,6 @@ import {
   MileageTripPurpose,
 } from '../../domain/models';
 import { createMileageLogDraft } from '../../domain/mileageTaxLog';
-import { formatReadableDate } from '../../domain/models';
-
-export { formatReadableDate };
 
 export interface MileageTaxPanelProps {
   activeData: ActiveSpeciesData;
@@ -23,7 +15,6 @@ export interface MileageTaxPanelProps {
   ) => Promise<string | null> | Promise<boolean> | void;
   onDeleteMileageLog: (id: string) => Promise<void> | void;
 }
-
 export interface MileageFormState {
   id?: string;
   _rev?: number;
@@ -43,7 +34,6 @@ export interface MileageFormState {
   taxDeductible: boolean;
   notes: string;
 }
-
 export function makeEmptyForm(): MileageFormState {
   const draft = createMileageLogDraft('Rabbit');
   return {
@@ -64,7 +54,6 @@ export function makeEmptyForm(): MileageFormState {
     notes: '',
   };
 }
-
 export function logToFormState(log: MileageLog): MileageFormState {
   return {
     id: log.id,

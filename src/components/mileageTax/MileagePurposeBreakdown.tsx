@@ -1,10 +1,4 @@
-/**
- * @license
- * SPDX-License-Identifier: AGPL-3.0-or-later
- */
-
 import type { MileageTaxPanelHandle } from './useMileageTaxPanel';
-
 export function MileagePurposeBreakdown({ ctx }: { ctx: MileageTaxPanelHandle }) {
   const { summary, currencyCode } = ctx;
   if (summary.byPurpose.length === 0) return null;

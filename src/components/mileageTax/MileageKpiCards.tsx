@@ -1,10 +1,4 @@
-/**
- * @license
- * SPDX-License-Identifier: AGPL-3.0-or-later
- */
-
 import type { MileageTaxPanelHandle } from './useMileageTaxPanel';
-
 export function MileageKpiCards({ ctx }: { ctx: MileageTaxPanelHandle }) {
   const { summary, currencyCode } = ctx;
   return (
@@ -18,7 +12,6 @@ export function MileageKpiCards({ ctx }: { ctx: MileageTaxPanelHandle }) {
         </div>
         <div className="text-[11px] text-[var(--workspace-muted)]">{summary.yearLabel}</div>
       </div>
-
       <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 space-y-1">
         <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--workspace-muted)]">
           Deductible Miles
@@ -32,7 +25,6 @@ export function MileageKpiCards({ ctx }: { ctx: MileageTaxPanelHandle }) {
             : '100% IRS logged'}
         </div>
       </div>
-
       <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 space-y-1">
         <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--workspace-muted)]">
           Parking &amp; Tolls
@@ -42,7 +34,6 @@ export function MileageKpiCards({ ctx }: { ctx: MileageTaxPanelHandle }) {
         </div>
         <div className="text-[11px] text-[var(--workspace-muted)]">Added to mileage deduction</div>
       </div>
-
       <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 space-y-1">
         <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--workspace-muted)]">
           Total Tax Deduction
