@@ -205,7 +205,7 @@ describe('R1 duplicate code singletons', () => {
       'src/domain/pdf/blankPedigreePdf.ts',
       'src/domain/pdf/petBirthCertificatePdf.ts',
       'src/domain/pdf/breedingCertificatePdf.ts',
-      'src/domain/pdf/pedigreePdf/cellLayout.ts',
+      'src/domain/pdf/pedigreePdf/pdfObjects.ts',
     ]) {
       const source = sources.find((candidate) => candidate.path === file);
       expect(source, file).toBeDefined();

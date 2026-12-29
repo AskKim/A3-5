@@ -124,15 +124,15 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 1238 TypeScript/TSX/CSS files, 312,225 lines.
+- **Source files:** 1240 TypeScript/TSX/CSS files, 312,245 lines.
 - **Tests:** 1071 test files, 317,435 lines, run by Vitest.
-- **Module split:** 1337 non-test modules — 113 reusable framework modules (engine, features, reusable utils) and 1224 content-specific modules.
+- **Module split:** 1339 non-test modules — 113 reusable framework modules (engine, features, reusable utils) and 1226 content-specific modules.
 - **npm scripts:** 105 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
 | `src/components/` | 563 | 145,294 |
-| `src/domain/` | 348 | 97,974 |
+| `src/domain/` | 350 | 97,994 |
 | `src/storage/` | 108 | 26,594 |
 | `src/hooks/` | 129 | 23,215 |
 | `src/app/` | 67 | 10,019 |
@@ -153,14 +153,14 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Engine foundation (`packages/engine/src/engine/`) | 62 | 4.6% |
 | Non-content features (`packages/engine/src/features/`) | 30 | 2.2% |
 | Reusable utilities (`packages/engine/src/utils/`) | 21 | 1.6% |
-| Domain engines (`src/domain/`) | 348 | 26.0% |
+| Domain engines (`src/domain/`) | 350 | 26.1% |
 | App composition (`src/app/`) | 67 | 5.0% |
 | Storage adapters (`src/storage/`) | 108 | 8.1% |
 | Native bridge (`src/native/`) | 4 | 0.3% |
 | State hooks (`src/hooks/`) | 129 | 9.6% |
-| UI screens (`src/components/`) | 563 | 42.1% |
+| UI screens (`src/components/`) | 563 | 42.0% |
 | Root entry & styles (`src/`) | 5 | 0.4% |
-| **Total** | 1337 | 100% |
+| **Total** | 1339 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
