@@ -22,6 +22,10 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 - Did: Completed the Tasks screen split: split src/components/tasksScreen/TasksScreen.tsx (1302 lines) by job into TasksHeaderSection.tsx (66 lines), TasksToolbar.tsx (150), TaskZoneFilter.tsx (84), SeasonalChecklistPanel.tsx (158), OverdueTasksPanel.tsx (160), TaskFormSection.tsx (94) and TaskListPanel.tsx (314), with a new index.ts barrel (11 lines) exporting TasksScreen and TasksScreenProps; TasksScreen.tsx is now 800 lines and src/components/TasksScreen.tsx stays the 11-line public barrel at the same path with the same exports. Code moved as it is, no renamed import, behaviour, wording or storage key change, no test changed, no lazy-chunk boundary moved, and the three moved evidence anchors were updated to TaskListPanel.tsx. MODULES.md regenerated.
 - Ref: Checks confirmed: npx tsc --noEmit PASS, npm run build PASS, npm run verify:gates PASS, focused Tasks screen tests (5 files, 59 tests) PASS. No report or findings file added.
+### 2026-12-28 18:14 CST — bo
+
+- Did: Split src/components/PairingComparisonMatrix.tsx (1237 lines) by job into src/components/pairingComparisonMatrix/ part files: PairingComparisonMatrix.tsx (365 lines), ComparisonTableSection.tsx (445), GoalFinderPanel.tsx (221), CandidatePickerPanel.tsx (188), ComparisonControlsRow.tsx (143), PairingComparisonMatrixHeader.tsx (126), ComparisonSummaryStrip.tsx (63), shared.ts (53) and index.ts (12); the public barrel src/components/PairingComparisonMatrix.tsx is now 11 lines and exports only PairingComparisonMatrix. Code moved as it is, no renamed import, behaviour, wording or storage key change, no test changed, no lazy-chunk boundary moved, and no other component touched. MODULES.md regenerated.
+- Ref: Checks confirmed: npx tsc --noEmit PASS, npm run build PASS, npm run verify:gates PASS, focused tests for this component (5 files, 179 tests) PASS. No report or findings file added.
 - Do not repeat: Nothing; merge through the Merge Train on green.
 
 ### 2026-12-28 17:29 CST — bo
