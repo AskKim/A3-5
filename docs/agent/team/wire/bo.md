@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-28 18:52 CST — bo
+
+- Did: Fourth dead-export pass on A3-5 main: un-exported 20 internal names across 13 files in three area commits (e140a6831 script helpers, ad2cfdcde species dashboard helpers, 985823bb5 domain constants and helpers). Removed only the export keyword from names still used inside their own files; skipped storage opfs, sqlite row writers, storageProtection, storage probes and the exporter registry.
+- Ref: Checks confirmed: npx tsc --noEmit PASS, npm run build PASS, npm run verify:gates PASS, focused tests for every touched area PASS (16 test files, 132 tests). No report or findings file added.
+- Do not repeat: Nothing; about 206 candidates remain for a later bounded pass.
+
 ### 2026-12-28 17:54 CST — bo
 
 - Did: Completed the Tasks screen split: split src/components/tasksScreen/TasksScreen.tsx (1302 lines) by job into TasksHeaderSection.tsx (66 lines), TasksToolbar.tsx (150), TaskZoneFilter.tsx (84), SeasonalChecklistPanel.tsx (158), OverdueTasksPanel.tsx (160), TaskFormSection.tsx (94) and TaskListPanel.tsx (314), with a new index.ts barrel (11 lines) exporting TasksScreen and TasksScreenProps; TasksScreen.tsx is now 800 lines and src/components/TasksScreen.tsx stays the 11-line public barrel at the same path with the same exports. Code moved as it is, no renamed import, behaviour, wording or storage key change, no test changed, no lazy-chunk boundary moved, and the three moved evidence anchors were updated to TaskListPanel.tsx. MODULES.md regenerated.
