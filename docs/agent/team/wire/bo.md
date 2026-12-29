@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-28 22:59 CST — bo
+
+- Did: Fifteenth dead-export pass on A3-5 main: reviewed the 13 remaining candidates and removed none. Skipped 9 exports imported by vite.config.ts (BuildIdentity, bootMapPlugin, cspMetaPlugin, llmsAlternateLinkPlugin, minifyBootAssetsPlugin, promptsProsePlugin, runtimeCacheManifestPlugin, sharedArchiveWorkerPlugin, teamworkDocsPlugin), RouteExpectation because it is used nowhere inside its own file and is not a constant, and 3 storage port or probe types (RescueDatabaseLaneSummary, StorageStressAdapterPort, StressRows).
+- Ref: Checks confirmed on unchanged main: npx tsc --noEmit PASS, npm run build PASS, npm run verify:gates PASS, no touched area needed focused tests. No report or findings file added.
+- Do not repeat: Nothing; 13 candidates remain and all are skipped by purpose.
+
 ### 2026-12-28 22:48 CST — bo
 
 - Did: Fourteenth dead-export pass on A3-5 main: un-exported 17 internal names across 11 files in three area commits (land, doc-claim and plugin option types; species due, forecast and preset helpers; transfer, vet visit and poster types). Removed only the export keyword from types, one function and one constant still used inside their own files. Skipped storage opfs, sqlite row writers, storageProtection, storage probes, the exporter registry and BuildIdentity (imported by vite.config.ts).
