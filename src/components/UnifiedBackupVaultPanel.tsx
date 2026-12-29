@@ -49,6 +49,7 @@ import type {
   SnapshotDiffSummary,
   StoredBackupDrillStamp,
 } from '../domain/snapshotCompare';
+import { inspectSnapshotBeforeRestorePure, type PreRestoreArchiveInspection } from '../domain/archiveInspector';
 import { BackupSyncStatus } from '../app/ports/localSyncChannels';
 import {
   loadOpfsVaultBackup,
@@ -165,7 +166,9 @@ export function UnifiedBackupVaultPanel({
   const [confirmRestoreKey, setConfirmRestoreKey] = useState<string | null>(null);
   const [confirmDeleteKey, setConfirmDeleteKey] = useState<string | null>(null);
   const [vaultError, setVaultError] = useState<string | null>(null);
-  const [openedBackup, setOpenedBackup] = useState<VaultBackupMetadata | null>(null);
+  const [openedBackup, setOpenedBackup] = useState<
+    (VaultBackupMetadata & { inspection: PreRestoreArchiveInspection }) | null
+  >(null);
   const [openingBackupFile, setOpeningBackupFile] = useState(false);
   const [comparingKey, setComparingKey] = useState<string | null>(null);
   const [compareState, setCompareState] = useState<{
@@ -243,9 +246,22 @@ export function UnifiedBackupVaultPanel({
       }
       const bytes = new Uint8Array(await readBlobAsArrayBuffer(file));
       const imported = await importDownloadedOpfsVaultBackupAction(bytes, safeName);
-      setOpenedBackup(imported);
-      setConfirmDeleteKey(null);
-      setConfirmRestoreKey(`opfs:${imported.key}`);
+      try {
+        if (!currentSnapshot) throw Error();
+        const loaded = await loadOpfsVaultBackup(imported.key, currentSnapshot.settings);
+        if (!loaded) throw Error();
+        const inspection = inspectSnapshotBeforeRestorePure(
+          loaded.migrated.snapshot,
+          currentSnapshot,
+          { fileName: loaded.meta?.fileName ?? safeName }
+        );
+        setOpenedBackup({ ...imported, inspection });
+        setConfirmDeleteKey(null);
+        setConfirmRestoreKey(`opfs:${imported.key}`);
+      } catch {
+        // The outer catch gives the plain open-failure sentence; raw read details stay hidden.
+        throw new Error();
+      }
     } catch (err: unknown) {
       // Surfaced to user via setVaultError.
       const rawDetail =
@@ -773,14 +789,24 @@ export function UnifiedBackupVaultPanel({
       ) : (
         <div className={`divide-y divide-[var(--workspace-border)] border ${B} rounded-xl ${C} overflow-hidden`}>
           {shownOpfsBackups.map((item) => {
-            const isConfirmRestore = confirmRestoreKey === `opfs:${item.key}`;
-            const isConfirmDelete = confirmDeleteKey === `opfs:${item.key}`;
+            const rowKey = `opfs:${item.key}`;
+            const isConfirmRestore = confirmRestoreKey === rowKey;
+            const isConfirmDelete = confirmDeleteKey === rowKey;
             const isBusy = busyKey === item.key;
+            const inspection =
+              isConfirmRestore && openedBackup?.key === item.key
+                ? openedBackup.inspection
+                : null;
+            const ri = inspection?.replaceImpact;
+            const countWord = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+            const checkText = inspection && ri
+              ? `Backup Copy check: ${inspection.fileName}\n${inspection.workspaceName}\nAnimals: ${inspection.animalCount} (${inspection.activeAnimalCount} active / ${inspection.archivedAnimalCount} archived) · Photos: ${inspection.photoCount} · ${formatByteSizePure(inspection.photoBytes)}\nBreedings / Tasks: ${inspection.breedingCount} / ${inspection.taskCount} · Shows: ${inspection.showCount}\nDuplicate tattoos: ${inspection.duplicateTattooCount} · Parent sex mismatch: ${inspection.parentSexMismatchCount} · Health issues: ${inspection.healthIssueCount}\nCurrent workspace (${countWord(ri.currentAnimalCount, 'animal')}: ${ri.currentActiveAnimalCount} active, ${ri.currentArchivedAnimalCount} archived) → Incoming (${countWord(inspection.animalCount, 'animal')}: ${inspection.activeAnimalCount} active, ${inspection.archivedAnimalCount} archived).`
+              : '';
 
             return (
               <div
-                key={`opfs:${item.key}`}
-                className={SHARED_CLASS_5}
+                key={rowKey}
+                className={`${SHARED_CLASS_5}${inspection ? ' flex-wrap' : ''}`}
               >
                 <div className="min-w-0 space-y-0.5">
                   <div className={SHARED_CLASS_7}>
@@ -800,9 +826,22 @@ export function UnifiedBackupVaultPanel({
                   </div>
                 </div>
 
-                <div className={SHARED_CLASS_9}>
+                <div
+                  className={
+                    inspection
+                      ? 'basis-full min-w-0 flex flex-wrap items-center gap-1.5'
+                      : SHARED_CLASS_9
+                  }
+                >
                   {isConfirmRestore ? (
                     <>
+                      {checkText && (
+                        <div
+                          role="region"
+                          aria-label="Backup Copy check"
+                          className={`${SHARED_CLASS_6} whitespace-pre-line p-3 rounded-xl ${C} border ${B}`}
+                        >{checkText}</div>
+                      )}
                       <p className={SHARED_CLASS_6}>
                         {RESTORE_REPLACES_NOTICE}
                       </p>
