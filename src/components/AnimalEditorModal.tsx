@@ -103,7 +103,7 @@ export function AnimalEditorModal(props: AnimalEditorModalProps) {
               <button
                 type="button"
                 autoFocus
-                onClick={onClose}
+                onClick={() => onClose()}
                 className="min-h-[42px] px-4 py-2 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold"
               >
                 Close
