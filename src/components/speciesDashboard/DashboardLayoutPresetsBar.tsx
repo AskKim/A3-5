@@ -19,7 +19,7 @@ import {
 } from '../../domain/dashboardPresets';
 import type { SpeciesHubBlockId } from '../../domain/models';
 
-export interface DashboardLayoutPresetsBarProps {
+interface DashboardLayoutPresetsBarProps {
   enabledBlockIds: readonly SpeciesHubBlockId[];
   activePreset: DashboardPresetId;
   hiddenEnabledCount: number;
