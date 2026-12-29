@@ -750,6 +750,11 @@ export default defineConfig(() => {
       teamworkDocsPlugin({ devPreview }),
       VitePWA({
         registerType: 'prompt',
+        // `src/main.tsx` imports `virtual:pwa-register`, so the plugin builds the registration
+        // module itself and the page controls when an update takes over. Pin the script injection
+        // off: `auto` can decide to inject `registerSW.js` when its module-load check races the
+        // build's HTML pass, and the built-worker test forbids that injected registration script.
+        injectRegister: false,
         // A `share_target` with `method: POST` cannot be answered by a generated Workbox worker, so
         // the offline worker is hand-written in `src/sw.ts` and Workbox only injects the precache
         // manifest into it. `rollupFormat: 'iife'` keeps it a classic script, so registration stays
