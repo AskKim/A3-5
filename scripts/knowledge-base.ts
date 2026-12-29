@@ -65,7 +65,7 @@ const CHAPTERS = [
  */
 const DEPENDENCY_PURPOSE: Readonly<Record<string, string>> = {
   '@askkim/offline-pwa-engine': 'Standalone React-free offline PWA engine (`@engine/*`, `@features/*`, and optional `./react/*` hooks) published on npm.',
-  '@askkim/pedigree-host': 'Shared host domain models, sanitization, alerts, genetics helpers, `DialogShell`, and web file actions for the 8 `@askkim/*` pedigree plugins, pinned exact on npm.',
+  '@askkim/pedigree-host': 'Shared host domain models, sanitization, alerts, genetics helpers, `DialogShell`, and web file actions for the 24 extracted `@askkim/*` plugin packages, pinned exact on npm.',
   '@askkim/pedigree-admin': 'Extracted `admin` cluster plugin package (`AdminScreen`, Prompts, Suggestions, Hide Module Helper, Workflows, Storage Stress), pinned exact on npm.',
   '@askkim/health-reference': 'Extracted route-less `healthReference` plugin package (vet PDF folder pointer, health wikis, backup reminder), pinned exact on npm.',
   '@askkim/binder': 'Extracted route-less `binder` plugin package (printable binder options, divider tabs, ink-saver controls), pinned exact on npm.',
