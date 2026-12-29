@@ -20,6 +20,7 @@ import {
   normalizeEarNumberUniqueness,
 } from '../models';
 import { findEarNumberCollisions } from './earNumberTattooCollisions';
+import type { KitDisposition } from '../weanSplitPlan';
 
 function buildLitterNotes(sireName: string, damName: string): string {
   return `Auto-registered from ${sireName} × ${damName} litter.`;
@@ -207,7 +208,9 @@ interface LitterKitPlan {
 export function planLitterKitRecords(params: {
   breeding: BreedingRecord;
   existingKits: Animal[];
-  drafts?: Array<Pick<LitterOffspringDraft, 'name' | 'tattoo' | 'sex'>>;
+  drafts?: Array<
+    Pick<LitterOffspringDraft, 'name' | 'tattoo' | 'sex' | 'disposition' | 'variety' | 'cageLocation'>
+  >;
   effectiveCount: number;
   animals: Animal[];
   speciesName: string;
@@ -261,6 +264,15 @@ export function planLitterKitRecords(params: {
     const typedName = draftItem?.name?.trim() || '';
     const typedTattoo = draftItem?.tattoo?.trim() || '';
     const previousKit = existingKits[i - 1];
+    const disposition = draftItem?.disposition;
+    const salePatch =
+      disposition === 'for-sale'
+        ? { forSale: true }
+        : disposition === 'keep' || disposition === 'growout'
+          ? { forSale: false }
+          : {};
+    const typedVariety = draftItem?.variety?.trim() || '';
+    const typedCage = draftItem?.cageLocation?.trim() || '';
     if (previousKit) {
       const kitRev = nextRev(previousKit.id, previousKit._rev);
       kits.push({
@@ -272,7 +284,13 @@ export function planLitterKitRecords(params: {
         sex: draftItem?.sex || previousKit.sex,
         birthDateIso: birthDateIso || previousKit.birthDateIso,
         ...(weanedDateIso ? { weanedDateIso } : {}),
-        cageLocation: previousKit.cageLocation || dam?.cageLocation || '',
+        ...salePatch,
+        ...(typedVariety ? { variety: typedVariety } : {}),
+        cageLocation: typedCage || previousKit.cageLocation || dam?.cageLocation || '',
+        notes:
+          disposition === 'growout' && !(previousKit.notes || '').includes('Growout')
+            ? `${previousKit.notes || ''} Growout`.trim()
+            : previousKit.notes,
         updatedAt: ts,
         _rev: kitRev,
       });
@@ -285,10 +303,11 @@ export function planLitterKitRecords(params: {
       name: typedName ? keepValue(typedName, takenNames) : freeValue(fallbackName, takenNames),
       species: speciesName,
       breed: dam?.breed || sire?.breed || '',
-      variety: dam?.variety || sire?.variety || '',
+      variety: typedVariety || dam?.variety || sire?.variety || '',
       sex: draftItem?.sex || (i % 2 === 0 ? 'Male' : 'Female'),
       status: 'Kit',
       archived: false,
+      ...salePatch,
       birthDateIso: birthDateIso || breeding.expectedDueDateIso,
       ...(weanedDateIso ? { weanedDateIso } : {}),
       weightGrams: 0,
@@ -297,13 +316,16 @@ export function planLitterKitRecords(params: {
       registrationNumber: '',
       grandChampionNumber: '',
       legsCount: 0,
-      cageLocation: dam?.cageLocation || '',
+      cageLocation: typedCage || dam?.cageLocation || '',
       breederName,
       ownerName,
       ownershipType: 'Owned',
       sireId: breeding.sireId,
       damId: breeding.damId,
-      notes: buildLitterNotes(breeding.sireName, breeding.damName),
+      notes:
+        disposition === 'growout'
+          ? `${buildLitterNotes(breeding.sireName, breeding.damName)} Growout`
+          : buildLitterNotes(breeding.sireName, breeding.damName),
       _rev: 1,
       createdAt: ts,
       updatedAt: ts,
@@ -395,6 +417,9 @@ export interface LitterOffspringDraft {
   name: string;
   tattoo: string;
   sex: BiologicalSex;
+  disposition?: KitDisposition;
+  variety?: string;
+  cageLocation?: string;
 }
 
 interface LitterTattooConflictDetail {
