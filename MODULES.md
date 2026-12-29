@@ -7,18 +7,18 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1325
+- **Total Non-Test Source Modules:** 1337
 - **Reusable Framework (non-content-specific):** 113 (8.5%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 21
-- **Content-Specific Modules:** 1212 (91.5%)
-  - Domain Engines (`src/domain/`): 344
+- **Content-Specific Modules:** 1224 (91.5%)
+  - Domain Engines (`src/domain/`): 348
   - App Composition & Configs (`src/app/`): 67
   - Storage Adapters & Workers (`src/storage/`): 108
   - Native Bridge (`src/native/`): 4
   - State Store Hook (`src/hooks/`): 129
-  - UI Screens & Modals (`src/components/`): 555
+  - UI Screens & Modals (`src/components/`): 563
   - Root Entry & Styles (`src/`): 5
 
 ```bash
@@ -166,9 +166,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1212)
+## 2. Content-Specific Modules (1224)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (344)
+### Domain Engines & Compatibility Facades (`src/domain/`) (348)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -389,6 +389,10 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/pdf/pdfDocument.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/pdf/pdfPrimitives.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/pdf/pedigreePdf.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/pdf/pedigreePdf/bytesWriter.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/pdf/pedigreePdf/cellLayout.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/pdf/pedigreePdf/pageOps.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/pdf/pedigreePdf/shared.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/pdf/petBirthCertificatePdf.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/pdf/printPageFill.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/pdfExporter.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -845,7 +849,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/workspaceStoreConcerns.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceStoreTypes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (555)
+### Content-Specific UI Screens & Modals (`src/components/`) (563)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -1389,8 +1393,16 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/tasks/TasksCsvImportCard.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/tasks/TasksPrintButton.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/TasksScreen.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/tasksScreen/index.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/tasksScreen/OverdueTasksPanel.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/tasksScreen/SeasonalChecklistPanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/tasksScreen/shared.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/tasksScreen/TaskFormSection.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/tasksScreen/TaskListPanel.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/tasksScreen/TasksHeaderSection.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/tasksScreen/TasksScreen.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/tasksScreen/TasksToolbar.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/tasksScreen/TaskZoneFilter.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/TeamworkViewerPage.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/TopMenu.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/UiItemSwitchesSection.tsx` | Content-specific React screen, panel, or modal component. |

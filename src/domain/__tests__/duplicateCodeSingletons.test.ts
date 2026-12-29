@@ -205,7 +205,7 @@ describe('R1 duplicate code singletons', () => {
       'src/domain/pdf/blankPedigreePdf.ts',
       'src/domain/pdf/petBirthCertificatePdf.ts',
       'src/domain/pdf/breedingCertificatePdf.ts',
-      'src/domain/pdf/pedigreePdf.ts',
+      'src/domain/pdf/pedigreePdf/cellLayout.ts',
     ]) {
       const source = sources.find((candidate) => candidate.path === file);
       expect(source, file).toBeDefined();
@@ -220,7 +220,7 @@ describe('R1 duplicate code singletons', () => {
       'src/domain/pdf/blankPedigreePdf.ts',
       'src/domain/pdf/petBirthCertificatePdf.ts',
       'src/domain/pdf/breedingCertificatePdf.ts',
-      'src/domain/pdf/pedigreePdf.ts',
+      'src/domain/pdf/pedigreePdf/bytesWriter.ts',
     ]) {
       const source = sources.find((candidate) => candidate.path === file);
       expect(source, file).toBeDefined();
@@ -235,7 +235,7 @@ describe('R1 duplicate code singletons', () => {
       'src/domain/binderSections/shared.ts',
       'src/domain/batchPrint/documents.ts',
       'src/domain/shareablePedigreeCard.ts',
-      'src/domain/pdf/pedigreePdf.ts',
+      'src/domain/pdf/pedigreePdf/bytesWriter.ts',
     ]) {
       const source = sources.find((candidate) => candidate.path === file);
       expect(source, file).toBeDefined();
