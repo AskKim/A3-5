@@ -96,8 +96,16 @@ export async function pushBackupPayloadToSyncFolder(
     try {
       await writable.write(data);
       await safeAwaitOpfsFlush(writable);
-    } finally {
       await safeAwaitOpfsClose(writable);
+    } catch (err) {
+      if ('abort' in writable && typeof writable.abort === 'function') {
+        try {
+          await writable.abort();
+        } catch {
+          // Keep the original write failure.
+        }
+      }
+      throw err;
     }
     const prev = readLocalSyncMeta();
     writeLocalSyncMeta({
@@ -252,8 +260,16 @@ async function runDirectorySyncWithHandle(params: {
   try {
     await deltaWritable.write(deltaPayload);
     await safeAwaitOpfsFlush(deltaWritable);
-  } finally {
     await safeAwaitOpfsClose(deltaWritable);
+  } catch (err) {
+    if ('abort' in deltaWritable && typeof deltaWritable.abort === 'function') {
+      try {
+        await deltaWritable.abort();
+      } catch {
+        // Keep the original write failure.
+      }
+    }
+    throw err;
   }
   // The delta file is on disk: only now may these ops be trimmed as exported.
   recordExportedSyncOperations(deltaFilePayload.operations);
@@ -288,8 +304,16 @@ async function runDirectorySyncWithHandle(params: {
   try {
     await masterWritable.write(masterPayload);
     await safeAwaitOpfsFlush(masterWritable);
-  } finally {
     await safeAwaitOpfsClose(masterWritable);
+  } catch (err) {
+    if ('abort' in masterWritable && typeof masterWritable.abort === 'function') {
+      try {
+        await masterWritable.abort();
+      } catch {
+        // Keep the original write failure.
+      }
+    }
+    throw err;
   }
 
   await clearSyncCheckpointFromIdb('directory_sync');
