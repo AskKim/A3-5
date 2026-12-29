@@ -883,6 +883,12 @@ function parseTablePedigreeFiles(
         // sit on, and the export that dropped it is not what this reader reads.
         if (/\.zip$/i.test(entry.archiveName)) pendingImages.push(entry);
       } else {
+        const renamedExt = entry.extension.toLowerCase();
+        if (/^(?:csv|tsv|txt|json|zip)$/.test(renamedExt)) {
+          // Another file type renamed as a spreadsheet or archive is refused, not left as an empty
+          // preview that offers to merge zero animals.
+          throw new Error(`Unsupported binary file renamed .${renamedExt}`);
+        }
         state.binaryUnsupportedNames.push(entry.baseName);
       }
       continue;
