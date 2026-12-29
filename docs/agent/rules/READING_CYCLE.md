@@ -84,7 +84,7 @@ This page lists the four groups. The lines to read each slot are the tables in `
 
 These are rules, but each one is for a particular kind of job. They stay out of the cycle so it never becomes a pile of forced reading. Read one only when the task touches it.
 
-- `docs/agent/rules/PLAN_LIFECYCLE.md`
+- `docs/user-terms/WORK_ORDER_PROTOCOL.md`
 - `docs/user-terms/HOUSEKEEPING.md`
 - `docs/agent/team/HANDS_OFF.md`
 - `AskKim/buffy` `agent/RECAP.md`

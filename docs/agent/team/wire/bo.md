@@ -51,6 +51,11 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Did: Split src/hooks/useWorkspaceStore.ts (1327 lines) by job into five part files under src/hooks/workspaceStore/ (useWorkspaceStoreState.ts 301 lines, useWorkspaceStorePersistence.ts 178 lines, useWorkspaceStoreStartup.ts 90 lines, useWorkspaceStoreSpeciesView.ts 134 lines, useWorkspaceStoreDataAccess.ts 228 lines) plus index.ts (16 lines) re-exporting exactly the six old exports; src/hooks/useWorkspaceStore.ts is now 961 lines and keeps the adapter writer import, sliceCorePorts, the 17 slice wiring calls, idle maintenance, notices and the contract return literal; code moved as it is, no renamed import, behaviour, error text or storage key changed, and no test import path changed.
 - Ref: Checks confirmed: npx tsc --noEmit PASS, npm run build PASS, npm run verify:gates PASS, 42 hook test files / 406 tests PASS including storeSliceBoundary and storeContract. MODULES.md and wire/INDEX.md left for the Merge Train hook to rebuild. No report or findings file added.
 - Do not repeat: Nothing; merge through the Merge Train on green.
+### 2026-12-28 18:38 CST — bo
+
+- Did: Retired PLAN_LIFECYCLE.md: deleted the page, repointed its references (docs/agent/README.md, docs/agent/rules/AGENT_READING_MAP.md, ARCHITECTURE_PASS.md, READING_CYCLE.md, docs/README.md, docs/user-terms/HOUSEKEEPING.md, docs/agent/LIVE_DOCS.txt, src/app/adminDocs/team/LANDED.md) at docs/user-terms/WORK_ORDER_PROTOCOL.md, and set the three superseded decision rows' where to that page. Updated WORK_ORDER_PROTOCOL.md so a finished plan is never kept and never moved to plans/completed/ (folder retired); AGENTS.md line 39 and prompts/master_system_prompt.md line 31 still carry the old keep-one rule and were left untouched.
+- Ref: Docs-only change; verify:decisions, verify:agent-doc-links, verify:gates, audit:docs -- --check to run.
+- Do not repeat: Nothing waits; land through the Merge Train.
 
 ### 2026-12-28 15:19 CST — bo
 

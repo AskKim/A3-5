@@ -1111,7 +1111,7 @@ export default defineConfig(() => {
               },
               {
                 name: 'carrierGenetics',
-                test: /[\\/]src[\\/]domain[\\/](?:carrierGenetics\.ts|genetics[\\/](?:alleleInference|genotypeParsing|speciesSpecs)\.ts|geneticsEngine\.ts)$/,
+                test: /[\\/]src[\\/]domain[\\/](?:carrierGenetics(?:\.ts|[\\/].*)|genetics[\\/](?:alleleInference|genotypeParsing|speciesSpecs)\.ts|geneticsEngine\.ts)$/,
                 includeDependenciesRecursively: false,
                 priority: 43,
               },
