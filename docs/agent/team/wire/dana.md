@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-29 04:20 CST — dana
+
+- Did: SWEEP-2026-12-27 R10(b) third pass on src/components/PrintPreviewModal.tsx landed on A3-5 main: host is 168 lines / 6,852 B; moved file-action/share hook usePrintPreviewFileActions.ts (142 lines / 4,421 B), logo/summary hook usePrintPreviewLogoSummary.ts (90 lines / 2,821 B), header part HeaderBlock.tsx (16 lines / 431 B); host plus all parts is 42,346 B, 329 B under the 42,675 B cap; every part is under 300 lines; exports unchanged.
+- Ref: SWEEP-2026-12-27 R10(b) row PrintPreviewModal; AskKim/A3-5 split commits 5b4260220, 418869728, 471e61d41; landing merge aa55d75f0; final main bd151a65e; queue branches queue-1798537379513-5b4260220, queue-1798537379513-418869728, queue-1798538808230-471e61d41; wire sha recorded in follow-up wire update.
+- Do not repeat: Do not re-add file-action/share, logo/summary or header markup to src/components/PrintPreviewModal.tsx or bypass the printPreview parts; keep the export path and all five exports; keep ModuleBadge passed from the host to HeaderBlock so the untouched consumer-list test keeps PrintPreviewModal.tsx as the only screen importer.
+
 ### 2026-12-29 04:02 CST — dana
 
 - Did: Split src/components/AnimalEditorModal.tsx (1,150 lines / 47,360 B) into host src/components/AnimalEditorModal.tsx (181 lines / 8,450 B) plus src/components/animalEditor/shared.ts (71 / 3,004), useAnimalEditorModalController.ts (214 / 11,282), animalEditorSaveHandlers.ts (283 / 18,441), AnimalEditorModalSections.tsx (166 / 8,510). Total 915 lines / 49,687 B vs cap 49,728 B (+5.0%); every file under 300 lines. Export path and export set unchanged (AnimalEditorModal + parseMoneyToCents re-export; AnimalEditorModalProps same body and not exported, same as before). No behavior, markup, label, handler, order, focus, ARIA, data-testid, any, @ts-ignore, dependency, vite.config.ts, chunk-budget, ceiling or App.tsx change; docs updated (EXTRACTION_INVENTORY.md, MODULES.md, folder README). Checks: tsc, 32 focused test files (498 tests), verify:gates (incl a11y targets), build, verify:chunks (keeper 103 chunks / 581 edges / 0 cycles, dev 113 / 657 / 0 cycles), verify:bundle-budget both directions, verify:modules, verify:landing-tree PASS. Split commit 6f1d69e90; queue-1798537735128-5807cfb; landing merge 9d8493971 (main tip 106d5bf91).
