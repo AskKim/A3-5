@@ -20,7 +20,7 @@ interface TimelineEvent {
   detail?: string;
 }
 
-export interface BuildAnimalTimelineInput {
+interface BuildAnimalTimelineInput {
   animal: Animal;
   careLogs: readonly CareLog[];
   breedings?: readonly BreedingRecord[];

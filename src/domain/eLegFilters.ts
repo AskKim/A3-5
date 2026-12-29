@@ -24,7 +24,7 @@ export interface ELegCheckable {
   hasValidPhoto: boolean;
 }
 
-export interface ELegAttachmentCandidate {
+interface ELegAttachmentCandidate {
   mimeType?: string | null;
   dataUrl?: string | null;
   thumbnailDataUrl?: string | null;
@@ -156,7 +156,7 @@ export function rowMatchesELegVaultFilter(
   return legs.some((leg) => matchesELegVaultFilter(leg, mode));
 }
 
-export interface ELegVaultFilterCounts {
+interface ELegVaultFilterCounts {
   all: number;
   missingPhoto: number;
   missingCert: number;

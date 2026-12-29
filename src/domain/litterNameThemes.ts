@@ -10,7 +10,7 @@
 
 import { isSameSpecies } from './models';
 
-export interface LitterNameThemeOption {
+interface LitterNameThemeOption {
   readonly id: string;
   readonly label: string;
   readonly kind: 'pool' | 'letter' | 'custom';

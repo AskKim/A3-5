@@ -31,7 +31,7 @@ export interface FeedRecallLitterRef {
   isMissingRecord?: boolean;
 }
 
-export interface FeedRecallAnimalRef {
+interface FeedRecallAnimalRef {
   id: string;
   name: string;
   tattoo: string;
