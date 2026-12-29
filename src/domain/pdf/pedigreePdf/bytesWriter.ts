@@ -37,7 +37,8 @@ import {
   summarizeAnimalWoolHarvests,
 } from './shared';
 import { createPedigreePageOps, renderPedigreePageHeader } from './pageOps';
-import { assemblePedigreePdfObjects, renderPedigreeAncestorTable, renderPedigreePageFooter } from './cellLayout';
+import { renderPedigreeAncestorTable, renderPedigreePageFooter } from './renderHelpers';
+import { assemblePedigreePdfObjects } from './pdfObjects';
 
 export function buildPedigreePdfBytes(params: PedigreePdfExportParams): Uint8Array {
   const {
