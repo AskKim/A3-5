@@ -251,6 +251,23 @@ export const RELEASE_AND_SECRETS_REGISTER_ITEMS = [
         ],
       },
       {
+        id: 'decision-quarantine-store-missing',
+        title: 'Decide whether to build a storage quarantine store',
+        summary:
+          'WO-59 asked for a quarantine viewer for corrupt or set-aside database and image copies. No storage quarantine store exists in the app or in the engine, so nothing sets copies aside and the viewer can only say the list is unavailable.',
+        action:
+          'Say whether to build a storage quarantine store first, or close WO-59.',
+        doneWhen:
+          'A storage quarantine store lists set-aside copies and the viewer shows them, or WO-59 is closed as not needed.',
+        tier: 'soft',
+        evidence: [
+          {
+            path: 'src/domain/quarantineSummary.ts',
+            contains: 'no storage quarantine store exists in the app or the engine yet',
+          },
+        ],
+      },
+      {
         id: 'decision-backup-branches-and-screenshot-rule',
         title: 'Clean up old branches and staging folders',
         summary:

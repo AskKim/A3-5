@@ -143,6 +143,7 @@ const REGISTER_SECTION_DEFS: readonly {
       'decision-v4-start',
       'decision-v5-extras',
       'decision-qr-module-scope',
+      'decision-quarantine-store-missing',
     ],
   },
   {
