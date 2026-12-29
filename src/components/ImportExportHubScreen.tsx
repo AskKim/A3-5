@@ -66,6 +66,7 @@ import { CalendarImportModal } from './CalendarImportModal';
 import type { WorkspaceStore } from '../hooks/workspaceStore/storeFacades';
 import { normalizeCalendarImportSettings } from '../domain/calendarImportSettings';
 import { SampleDataNudges } from './SampleDataNudges';
+import { AnimalSubsetExportPanel } from './AnimalSubsetExportPanel';
 import {
   useImportExportHubScreenState,
   type ImportExportHubSection,
@@ -578,6 +579,15 @@ export function ImportExportHubScreen({
           onUpdateTidySettings: onUpdateSettings,
         }}
       />
+      {/* =================================================================== */}
+      {showBackupSection && (
+        <AnimalSubsetExportPanel
+          animals={snapshot.animals}
+          photos={snapshot.animalPhotos ?? []}
+          workspaceName={snapshot.settings.workspaceName}
+          heading="Export Subset (Breed / Selection)"
+        />
+      )}
       {/* =================================================================== */}
       <HubImportsPanel
         {...{

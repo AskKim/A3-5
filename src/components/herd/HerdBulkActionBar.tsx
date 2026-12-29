@@ -10,13 +10,14 @@
  * ticked-id set, the confirm flag and the batch handlers; this module renders the same element tree
  * and keeps the same guards, so nothing about the flow moved.
  */
-import { Suspense, useState } from 'react';
+import { Suspense, useRef, useState } from 'react';
 import type React from 'react';
 import type { ComponentProps } from 'react';
-import { Archive, ArchiveRestore, ArrowRightLeft, Columns2, FileText, Printer, Trash2, TrendingUp } from 'lucide-react';
+import { Archive, ArchiveRestore, ArrowRightLeft, Columns2, Download, FileText, Printer, Trash2, TrendingUp } from 'lucide-react';
+import { AnimalSubsetExportPanel } from '../AnimalSubsetExportPanel';
 import { SALE_SHEET_MAX_ANIMALS, SALE_SHEET_MIN_ANIMALS } from '../../domain/breederShowcase';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
-import type { Animal, WeightUnit } from '../../domain/models';
+import type { Animal, AnimalPhoto, WeightUnit } from '../../domain/models';
 import type { BulkHerdUpdateResult } from '../../domain/bulkHerdUpdates';
 import type { HerdScreenStore } from '../herdScreenStoreProps';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
@@ -60,6 +61,8 @@ interface HerdBulkActionBarProps {
   animals?: readonly Animal[];
   /** The active weight unit shown in the Log Group Care dialog. */
   weightUnit?: WeightUnit;
+  /** Stored photos offered by the Export Selected preview (opt-in, off by default). */
+  animalPhotos?: readonly AnimalPhoto[];
   onCompareTwo?: (
     firstId: string,
     secondId: string,
@@ -103,9 +106,12 @@ export function HerdBulkActionBar({
   setMigrationModalState,
   animals = [],
   weightUnit = 'lbs_oz',
+  animalPhotos = [],
   onCompareTwo,
 }: HerdBulkActionBarProps) {
   const undoToast = useUndoToast(8000);
+  const exportTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const [showExportPreview, setShowExportPreview] = useState(false);
   const saleSheetTooMany = checkedIds.length > SALE_SHEET_MAX_ANIMALS;
   const saleSheetReady =
     checkedIds.length >= SALE_SHEET_MIN_ANIMALS && !saleSheetTooMany;
@@ -263,6 +269,17 @@ export function HerdBulkActionBar({
           >
             <Printer className="w-3.5 h-3.5" aria-hidden="true" />
             Batch Print ({checkedIds.length})
+          </button>
+
+          <button
+            ref={exportTriggerRef}
+            type="button"
+            onClick={() => setShowExportPreview(true)}
+            title="Preview and download a JSON subset of the selected animals plus their linked ancestors"
+            className={SHARED_CLASS_1}
+          >
+            <Download className="w-3.5 h-3.5" aria-hidden="true" />
+            Export Selected
           </button>
 
           <button
@@ -453,6 +470,18 @@ export function HerdBulkActionBar({
     </div>
   )}
 
+    {showExportPreview && checkedIds.length > 0 && (
+      <AnimalSubsetExportPanel
+        modal
+        animals={animals}
+        photos={animalPhotos}
+        fixedSelectedIds={checkedIds}
+        onClose={() => {
+          setShowExportPreview(false);
+          requestAnimationFrame(() => exportTriggerRef.current?.focus());
+        }}
+      />
+    )}
     {activeDialog === 'cage' && checkedIds.length > 0 && (
       <InlineChunkBoundary label="the Assign Cage dialog">
         <Suspense fallback={null}>
