@@ -58,7 +58,7 @@ const PRESET_BY_ID = new Map<string, ThermalLabelPreset>(
   THERMAL_LABEL_PRESETS.map((preset) => [preset.id, preset])
 );
 
-export function isThermalLabelPresetId(value: unknown): value is ThermalLabelPresetId {
+function isThermalLabelPresetId(value: unknown): value is ThermalLabelPresetId {
   return typeof value === 'string' && PRESET_BY_ID.has(value);
 }
 

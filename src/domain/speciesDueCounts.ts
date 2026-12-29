@@ -19,7 +19,7 @@ export interface SpeciesDueSummary {
   totalAttention: number;
 }
 
-export interface SpeciesDueTaskLike {
+interface SpeciesDueTaskLike {
   readonly speciesId?: string;
   readonly species?: string;
   readonly dueDateIso?: string;
