@@ -110,6 +110,7 @@ the app's own shell calls. Data files and fixtures without a header comment show
 | `scripts/run-gates.ts` | `npm run verify:gates`, `prompts/preflight/uni/scripts/preflight-lint.mjs`, `scripts/verify-sweep-parity.ts`, app `src/domain/__tests__/runGatesSpawn.test.ts`, app `src/domain/__tests__/sweepParity.test.ts` | npm run verify:gates runs every static gate from one list, in parallel |
 | `scripts/scan-duplicate-helpers.ts` | `npm run scan:duplicate-helpers` | Lists helper names that two or more files define with different bodies |
 | `scripts/screens-walk.mjs` | `npm run screens:walk` | One command that drives the app in a real browser and prints… |
+| `scripts/secret-scan-allowlist.json` | `scripts/verify-secret-scan.ts` | Exact-path allowlist of harmless example secret strings with a one-line reason each |
 | `scripts/silent-catch-baseline.json` | `scripts/verify-silent-catches.ts` | no stated purpose |
 | `scripts/siteIdentity.ts` | `index.html`, `scripts/prerender.ts`, `scripts/verify-chunk-graph.ts`, `scripts/verify-dev-preview-admin.ts`, `scripts/verify-hidden-boot.ts`, `scripts/verify-indexability.ts`, `scripts/verify-offline-deep-links.ts`, `scripts/verify-reflow-browser.ts`, `scripts/verify-site-identity.ts`, `scripts/vite-plugin-llms-alternate.ts`, `vite.config.ts`, app `src/domain/__tests__/builtSiteBase.test.ts`, … | Resolves the site's public address once |
 | `scripts/sites-stage.mjs` | `npm run sites:stage` | Copies the built app into the folder Freebuff Sites uploads, leaving out… |
@@ -163,6 +164,7 @@ the app's own shell calls. Data files and fixtures without a header comment show
 | `scripts/verify-reflow-browser.ts` | `npm run verify:reflow-browser` | Opens the built app at 400% and 200% zoom and fails if… |
 | `scripts/verify-reflow.ts` | `gates.json` (`verify:reflow`), `npm run verify:reflow` | Stops a form control from pushing its neighbour off screen at 400% zoom |
 | `scripts/verify-rule-duplication.ts` | `gates.json` (`verify:docs`), `npm run verify:docs`, app `src/domain/__tests__/ruleDuplication.test.ts` | The rules an assistant reads live in AGENTS.md, the pages under docs/agent/… |
+| `scripts/verify-secret-scan.ts` | `gates.json` (`verify:secret-scan`), `npm run verify:secret-scan` | Scans tracked text files for high-confidence committed secrets without printing the value |
 | `scripts/verify-silent-catches.ts` | `gates.json` (`verify:silent-catches`), `npm run verify:silent-catches`, `scripts/count-long-functions.ts`, app `src/domain/__tests__/verifySilentCatches.test.ts` | Stops a new catch from swallowing an error without saying why |
 | `scripts/verify-site-identity.ts` | `npm run verify:site-identity`, `scripts/verify-pages-publication.ts`, workflow `deploy-pages.yml` | Checks a finished build's canonical links, sitemap and 404 redirect all agree… |
 | `scripts/verify-structure.ts` | `gates.json` (`verify:docs`), `npm run verify:docs`, app `src/domain/__tests__/verifyStructure.test.ts` | Fails when .github/structure.txt and the real tree disagree |

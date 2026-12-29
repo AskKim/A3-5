@@ -399,6 +399,7 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
             queueMicrotask(() => summaryBtnRef.current?.focus());
           }}
           speciesName={speciesProfile.name}
+          speciesProfile={speciesProfile}
           animals={animals}
         />
 

@@ -222,7 +222,10 @@ describe('saveManualOpfsVaultBackupAction', () => {
       expect(localStorage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY)).toBeNull();
 
       const quota = Object.assign(new Error('quota exceeded'), { name: 'QuotaExceededError' });
-      const port = makePort({ saveOpfsVaultBackup: vi.fn(async () => Promise.reject(quota)) });
+      const port = makePort({
+        saveOpfsVaultBackup: vi.fn(async () => Promise.reject(quota)),
+        saveRollingSnapshotBackup: vi.fn(async () => false),
+      });
       const cut = makeDeps({ storage: port });
       await expect(saveManualOpfsVaultBackupAction(cut.deps)).resolves.toBeNull();
 
@@ -243,7 +246,10 @@ describe('saveManualOpfsVaultBackupAction', () => {
 
   it('reports a full-storage OPFS refusal as a failure, with no success toast or backup record', async () => {
     const quota = Object.assign(new Error('quota exceeded'), { name: 'QuotaExceededError' });
-    const port = makePort({ saveOpfsVaultBackup: vi.fn(async () => Promise.reject(quota)) });
+    const port = makePort({
+      saveOpfsVaultBackup: vi.fn(async () => Promise.reject(quota)),
+      saveRollingSnapshotBackup: vi.fn(async () => false),
+    });
     const { deps, notify } = makeDeps({ storage: port });
 
     await expect(saveManualOpfsVaultBackupAction(deps)).resolves.toBeNull();
@@ -253,7 +259,10 @@ describe('saveManualOpfsVaultBackupAction', () => {
   });
 
   it('reports a null OPFS write as a failure when OPFS is supported', async () => {
-    const port = makePort({ saveOpfsVaultBackup: vi.fn(async () => null) });
+    const port = makePort({
+      saveOpfsVaultBackup: vi.fn(async () => null),
+      saveRollingSnapshotBackup: vi.fn(async () => false),
+    });
     const { deps, notify } = makeDeps({ storage: port });
 
     await expect(saveManualOpfsVaultBackupAction(deps)).resolves.toBeNull();
