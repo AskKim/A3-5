@@ -346,6 +346,18 @@ Wording and field choices on the Herd screen and the Shows and E-Legs screens.
 - **evidence:**
   - `src/components/animalPhotoGallery/AnimalPhotoShowcase.tsx` :: Set as Cover
 
+### Decide whether a linked foster pair needs its own record field
+
+- **id:** `decision-breeding-foster-dam-field`
+- **tier:** `soft`
+- **summary:** WO-80 keeps a litter's linked foster nurse dam in a structured `Foster pair:` line inside the breeding record's notes. A real `fosterDamId` field on `BreedingRecord` would need a new SQLite column and a schema version bump, so the note line carries the link today.
+- **action:** Say whether to add a `fosterDamId` column to the `breedings` table with a schema version bump, or keep the structured note line.
+- **done when:** Either a schema bump adds the column and moves the note line into it, or you accept the note line as the stored form.
+- **note:** Raised by WO-80 (foster-kit tracking between simultaneous litters), 2026-12-29.
+- **evidence:**
+  - `src/domain/fosterPairing.ts` :: FOSTER_PAIR_NOTE_PREFIX
+  - `src/components/breeding/useBreedingOutcomeModal.ts` :: applyFosterPairToNotes
+
 ## Tasks screen
 
 <!-- human-queue-section: tasks-screen -->
