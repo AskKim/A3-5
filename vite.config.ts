@@ -862,6 +862,9 @@ export default defineConfig(() => {
             // `import()` when Compare 2 Photos is pressed, so it stays out of the precache and is
             // fetched on first use; the gallery shows a plain message if that first load is offline.
             'assets/PhotoCompareDialog-*.js',
+            // WO-83 recurring chore templates: the repeat selector and repeat badge are lazy-loaded
+            // from `RecurringChoreControls` on first use, so this new UI stays out of the precache.
+            'assets/RecurringChoreControls-*.js',
             // WO-75 owner fallback step 3: the deferred herd bulk/dialog chunk (Assign Cage, Set Status, Log Group Care, Sale Sheet, Compare two animals) was added on 2026-12-29 behind dynamic `import()` and React.lazy; it loads on first press of those dialogs, not on an offline boot, so it stays out of the precache and frees room for the memorial keepsake.
             'assets/HerdDeferredDialogs-*.js',
             // The PDF action loader is reached only through dynamic `import()` when a PDF export or Print Keepsake is pressed, so it stays out of the precache and is fetched on first use.

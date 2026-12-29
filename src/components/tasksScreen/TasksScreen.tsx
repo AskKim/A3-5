@@ -21,7 +21,8 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
-import { countOpenTasks, formatReadableDate, isTaskOpen, linkedAnimalStatusLabel, type TaskCategory, type TaskPriority, type WorkspaceSettings, type WorkspaceTask } from '../../domain/models';
+import { countOpenTasks, formatReadableDate, generateUuid, isTaskOpen, linkedAnimalStatusLabel, type TaskCategory, type TaskPriority, type WorkspaceSettings, type WorkspaceTask } from '../../domain/models';
+import { computeNextChoreDueIso, readRecurringChoreDaysMap, setTaskRecurrenceDays, shouldQueueNextChore } from '../../domain/recurringChore';
 import { selectOutdatedTasks } from '../../domain/taskMaster';
 import { addLocalIsoDays, listOverdueTasks } from '../../domain/taskSnooze';
 import { formatPairingLabel } from '../../domain/pairingLabel';
@@ -127,6 +128,12 @@ export function TasksScreen({
   const [taskDueIso, setTaskDueIso, resetTaskDueIso] = useDefaultDateIso(todayIso);
   const [taskAnimalId, setTaskAnimalId] = useState('');
   const [taskZone, setTaskZone] = useState('');
+  // WO-83: the repeat interval is kept off the task row in a sidecar map keyed by task id.
+  const [taskRecurrenceDays, setTaskRecurrenceDaysValue] = useState(0);
+  const [recurrenceDaysByTaskId, setRecurrenceDaysByTaskId] = useState<Record<string, number>>(
+    () => readRecurringChoreDaysMap()
+  );
+  const queuedRepeatKeysRef = useRef<Set<string>>(new Set());
   const [zoneFilter, setZoneFilter] = useState<string>(TASK_ZONE_ALL);
 
   const distinctZones = useMemo(() => collectDistinctZones(tasks), [tasks]);
@@ -523,12 +530,51 @@ export function TasksScreen({
         next.delete(task.id);
         return next;
       });
+      let doneMessage = `Done: ${task.title}.`;
+      // WO-83: a repeating chore queues its next due date when it is ticked off. The guard checks
+      // both the current task list and this session's queued keys, so an uncheck/recheck cannot
+      // make a second copy of the same next chore.
+      const intervalDays = recurrenceDaysByTaskId[task.id] ?? 0;
+      if (intervalDays > 0) {
+        const nextDue = computeNextChoreDueIso(task.dueDateIso || todayIso, intervalDays);
+        const queueKey = `${task.species.trim().toLowerCase()}::${task.title.trim().toLowerCase()}::${nextDue ?? ''}`;
+        if (
+          nextDue &&
+          !queuedRepeatKeysRef.current.has(queueKey) &&
+          shouldQueueNextChore({ title: task.title, dueDateIso: nextDue, completed: false }, tasks)
+        ) {
+          const nextTaskId = generateUuid();
+          const zone = normalizeTaskZone(task.assigneeZone);
+          queuedRepeatKeysRef.current.add(queueKey);
+          const queued = await onSaveTask({
+            id: nextTaskId,
+            species: task.species,
+            title: task.title,
+            category: task.category,
+            priority: task.priority,
+            ...(task.startDateIso !== undefined ? { startDateIso: task.startDateIso } : {}),
+            dueDateIso: nextDue,
+            linkedAnimalId: task.linkedAnimalId,
+            linkedAnimalName: task.linkedAnimalName,
+            linkedBreedingId: task.linkedBreedingId,
+            ...(zone ? { assigneeZone: zone } : {}),
+            completed: false,
+          }).catch(() => false);
+          if (queued !== false) {
+            setTaskRecurrenceDays(nextTaskId, intervalDays);
+            setRecurrenceDaysByTaskId(readRecurringChoreDaysMap());
+            doneMessage = `Done: ${task.title}. Next queued for ${formatReadableDate(nextDue)}, repeats every ${intervalDays}d.`;
+          } else {
+            queuedRepeatKeysRef.current.delete(queueKey);
+          }
+        }
+      }
       setHeldDoneTasks((prev) => ({
         ...prev,
         [task.id]: { ...task, completed: true },
       }));
       setNoticeTaskId(task.id);
-      actionNotice.showSuccess(localSaveNotice(`Done: ${task.title}.`));
+      actionNotice.showSuccess(localSaveNotice(doneMessage));
       // The tidy reminder is a repeating chore: finishing it schedules the next one four months
       // out. It never runs the tidy itself, so nothing is deleted without the keeper's agreement.
       // The rule lives in `src/domain/workspaceTidy.ts`; this tiny repeat is kept inline so the
@@ -584,6 +630,7 @@ export function TasksScreen({
     setTaskTitleError(false);
     setEditingTaskId(null);
     editingTaskRef.current = null;
+    setTaskRecurrenceDaysValue(0);
     setShowForm(false);
   };
 
@@ -598,6 +645,7 @@ export function TasksScreen({
     setTaskDueIso(task.dueDateIso || '');
     setTaskAnimalId(task.linkedAnimalId || '');
     setTaskZone(normalizeTaskZone(task.assigneeZone) ?? '');
+    setTaskRecurrenceDaysValue(recurrenceDaysByTaskId[task.id] ?? 0);
     setShowForm(true);
   };
 
@@ -614,6 +662,9 @@ export function TasksScreen({
       const linked = taskAnimalId
         ? activeAnimals.find((animal) => animal.id === taskAnimalId) ?? herdById.get(taskAnimalId)
         : undefined;
+      const recurrenceDays = taskRecurrenceDays > 0 ? taskRecurrenceDays : 0;
+      // Give a new repeating chore its id up front so the sidecar map can be keyed by it.
+      const newTaskId = !editingTask && recurrenceDays > 0 ? generateUuid() : undefined;
       const saved = await onSaveTask(
         editingTask
           ? {
@@ -634,6 +685,7 @@ export function TasksScreen({
               completed: editingTask.completed,
             }
           : {
+              ...(newTaskId ? { id: newTaskId } : {}),
               species: speciesProfile.name,
               title,
               category: taskCategory,
@@ -647,6 +699,13 @@ export function TasksScreen({
             }
       );
       if (saved !== false) {
+        if (editingTask) {
+          setTaskRecurrenceDays(editingTask.id, recurrenceDays > 0 ? recurrenceDays : null);
+          setRecurrenceDaysByTaskId(readRecurringChoreDaysMap());
+        } else if (newTaskId) {
+          setTaskRecurrenceDays(newTaskId, recurrenceDays);
+          setRecurrenceDaysByTaskId(readRecurringChoreDaysMap());
+        }
         if (!editingTask) {
           setTaskTitle('');
           setTaskAnimalId('');
@@ -761,6 +820,8 @@ export function TasksScreen({
         setTaskAnimalId={setTaskAnimalId}
         taskZone={taskZone}
         setTaskZone={setTaskZone}
+        taskRecurrenceDays={taskRecurrenceDays}
+        setTaskRecurrenceDays={setTaskRecurrenceDaysValue}
         distinctZones={distinctZones}
         submitTaskForm={submitTaskForm}
         isSubmitting={isSubmitting}
@@ -777,6 +838,7 @@ export function TasksScreen({
         linkedStatusFor={linkedStatusFor}
         linkedBreedingLabelFor={linkedBreedingLabelFor}
         todayIso={todayIso}
+        recurrenceDaysFor={(task) => recurrenceDaysByTaskId[task.id] ?? null}
         toggleTask={toggleTask}
         onOpenAnimal={onOpenAnimal}
         busyTaskId={busyTaskId}

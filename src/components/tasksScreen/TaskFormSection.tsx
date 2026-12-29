@@ -31,6 +31,8 @@ interface TaskFormSectionProps {
   setTaskAnimalId: Dispatch<SetStateAction<string>>;
   taskZone: string;
   setTaskZone: Dispatch<SetStateAction<string>>;
+  taskRecurrenceDays?: number;
+  setTaskRecurrenceDays?: (days: number) => void;
   distinctZones: string[];
   submitTaskForm: (event: FormEvent) => void;
   isSubmitting: boolean;
@@ -56,6 +58,8 @@ export function TaskFormSection({
   setTaskAnimalId,
   taskZone,
   setTaskZone,
+  taskRecurrenceDays,
+  setTaskRecurrenceDays,
   distinctZones,
   submitTaskForm,
   isSubmitting,
@@ -81,6 +85,8 @@ export function TaskFormSection({
         setTaskAnimalId={setTaskAnimalId}
         assigneeZone={taskZone}
         setAssigneeZone={setTaskZone}
+        taskRecurrenceDays={taskRecurrenceDays}
+        setTaskRecurrenceDays={setTaskRecurrenceDays}
         zoneSuggestions={distinctZones}
         submitTask={submitTaskForm}
         isSubmitting={isSubmitting}
