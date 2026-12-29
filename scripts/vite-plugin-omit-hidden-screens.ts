@@ -71,7 +71,7 @@ interface StubTarget {
   readonly exportName: string;
 }
 
-export interface OmitHiddenScreensOptions {
+interface OmitHiddenScreensOptions {
   /** True for the owner's dev preview build, which keeps `DEV_PREVIEW_MODULES` on. */
   readonly devPreview?: boolean;
 }

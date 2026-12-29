@@ -24,7 +24,7 @@ import {
   keeperCssSourceNotLines,
 } from './keeper-css-sources.ts';
 
-export interface KeeperCssSourcesOptions {
+interface KeeperCssSourcesOptions {
   /** True for the owner's dev preview build, which keeps the Admin screens in the bundle. */
   readonly devPreview: boolean;
 }
